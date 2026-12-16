@@ -181,7 +181,12 @@ void main() {
       await open(tester);
       expect(_key('area-sleep-duration'), findsNothing);
       await tester.tapControl('manage-areas');
-      await tester.tapControl('area-up-sport');
+      await tester.timedDrag(
+        _key('area-drag-sport'),
+        const Offset(0, -92),
+        const Duration(milliseconds: 400),
+      );
+      await tester.pumpAndSettle();
       expect(store.listAreas().first.id, 'sport');
       await tester.tapControl('manage-sleep');
       await tester.tapControl('area-visible');
@@ -227,6 +232,7 @@ void main() {
     (tester) async {
       await open(tester);
       await tester.tapControl('add-area');
+      await tester.tapControl('area-custom');
       await tester.fillControl('area-name', ' Робота ');
       await tester.tapControl('area-save');
       expect(store.listAreas(), hasLength(4));

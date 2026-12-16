@@ -168,6 +168,50 @@ class StringsIt extends Strings {
   String get editDay => 'Apri in «Giorno»';
 
   @override
+  String get statsOverview => 'Riepilogo';
+
+  @override
+  String get calendarAll => 'Tutti gli ambiti';
+
+  @override
+  String get calendarDots => 'Pallini';
+
+  @override
+  String get calendarScores => 'Voti';
+
+  @override
+  String get calendarFaces => 'Faccine';
+
+  @override
+  String get calendarFilter => 'Ambito';
+
+  @override
+  String get calendarFilterHint => 'Cosa vuoi vedere sotto ogni data?';
+
+  @override
+  String get calendarMood => 'Umore del giorno';
+
+  @override
+  String get calendarUnrated => 'Senza voto';
+
+  @override
+  String get calendarAreaEmpty =>
+      'Nessuna pagina per questo ambito in quel giorno';
+
+  @override
+  String get calendarDotsHint =>
+      'Un pallino indica un giorno con una pagina di diario.';
+
+  @override
+  String get calendarHeartHint => 'Il cuore mostra il voto del giorno.';
+
+  @override
+  String get calendarAreaScore => 'Voto per l’ambito';
+
+  @override
+  String get calendarDayDetails => 'Pagina del giorno';
+
+  @override
   String get previousMonth => 'Mese precedente';
 
   @override
@@ -306,7 +350,42 @@ class StringsIt extends Strings {
 
   @override
   String get manageHint =>
-      'Tocca un ambito per modificarlo. Usa le frecce per cambiare l’ordine.';
+      'Tocca un ambito per modificarlo. Trascina la maniglia per cambiare l’ordine.';
+
+  @override
+  String get removeArea => 'Rimuovi ambito';
+
+  @override
+  String get removeAreaHint =>
+      'Le voci precedenti resteranno nel diario. Puoi ripristinare questo ambito da «Aggiungi ambito».';
+
+  @override
+  String get removeCycleHint =>
+      'Anche i promemoria del ciclo verranno disattivati.';
+
+  @override
+  String get removeLoveHint => 'Il contatore con emoji verrà disattivato.';
+
+  @override
+  String get dragArea => 'Trascina per riordinare';
+
+  @override
+  String get areaTemplates => 'Ambiti predefiniti';
+
+  @override
+  String get restoreArea => 'Ripristina ambito';
+
+  @override
+  String get customArea => 'Ambito personalizzato';
+
+  @override
+  String get removedAreas => 'Ambiti rimossi';
+
+  @override
+  String get activeArea => 'Già aggiunto';
+
+  @override
+  String get enableArea => 'Aggiungi al diario';
 
   @override
   String get privateTrackers => 'Monitoraggi privati';

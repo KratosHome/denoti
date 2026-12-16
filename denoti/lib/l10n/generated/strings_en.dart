@@ -167,6 +167,48 @@ class StringsEn extends Strings {
   String get editDay => 'Open in Day';
 
   @override
+  String get statsOverview => 'Overview';
+
+  @override
+  String get calendarAll => 'All areas';
+
+  @override
+  String get calendarDots => 'Dots';
+
+  @override
+  String get calendarScores => 'Scores';
+
+  @override
+  String get calendarFaces => 'Faces';
+
+  @override
+  String get calendarFilter => 'Area';
+
+  @override
+  String get calendarFilterHint => 'What should appear below each date?';
+
+  @override
+  String get calendarMood => 'Daily mood';
+
+  @override
+  String get calendarUnrated => 'Unrated';
+
+  @override
+  String get calendarAreaEmpty => 'No entry for this area on this day';
+
+  @override
+  String get calendarDotsHint => 'A dot marks a day with an entry.';
+
+  @override
+  String get calendarHeartHint => 'The heart shows the rating for the day.';
+
+  @override
+  String get calendarAreaScore => 'Area rating';
+
+  @override
+  String get calendarDayDetails => 'Daily entry';
+
+  @override
   String get previousMonth => 'Previous month';
 
   @override
@@ -305,7 +347,41 @@ class StringsEn extends Strings {
 
   @override
   String get manageHint =>
-      'Tap an area to edit it. Use the arrows to change the order.';
+      'Tap an area to edit it. Drag the handle to reorder.';
+
+  @override
+  String get removeArea => 'Remove area';
+
+  @override
+  String get removeAreaHint =>
+      'Past entries will stay. You can restore this area from “Add area”.';
+
+  @override
+  String get removeCycleHint => 'Cycle reminders will also be turned off.';
+
+  @override
+  String get removeLoveHint => 'The emoji counter will be turned off.';
+
+  @override
+  String get dragArea => 'Drag to reorder';
+
+  @override
+  String get areaTemplates => 'Built-in areas';
+
+  @override
+  String get restoreArea => 'Restore area';
+
+  @override
+  String get customArea => 'Custom area';
+
+  @override
+  String get removedAreas => 'Removed areas';
+
+  @override
+  String get activeArea => 'Already added';
+
+  @override
+  String get enableArea => 'Add to journal';
 
   @override
   String get privateTrackers => 'Private trackers';

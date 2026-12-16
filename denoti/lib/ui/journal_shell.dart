@@ -24,6 +24,7 @@ class JournalShell extends StatefulWidget {
 class _JournalShellState extends State<JournalShell>
     with WidgetsBindingObserver {
   int tab = 0, revision = 0, areaRevision = 0;
+  bool showCalendar = false;
   DateTime today = DateUtils.dateOnly(DateTime.now());
   late DateTime selected = today;
   Timer? _midnight;
@@ -81,7 +82,12 @@ class _JournalShellState extends State<JournalShell>
     if (index == tab) return;
     FocusManager.instance.primaryFocus?.unfocus();
     ScaffoldMessenger.of(context).clearSnackBars();
-    setState(() => tab = index);
+    setState(() {
+      // Keep the Calendar shortcut until Plans takes its place.
+      if (index == 1) showCalendar = true;
+      if (index == 2 && tab == 1) showCalendar = false;
+      tab = index;
+    });
   }
 
   void _edit(DateTime day) {
@@ -105,7 +111,11 @@ class _JournalShellState extends State<JournalShell>
         children: [
           Positioned.fill(
             child: IndexedStack(
-              index: tab,
+              index: switch (tab) {
+                0 => 0,
+                1 || 2 => 1,
+                _ => 2,
+              },
               children: [
                 DayPage(
                   store: store,
@@ -116,13 +126,13 @@ class _JournalShellState extends State<JournalShell>
                   areaRevision: areaRevision,
                   onAreasChanged: _areasChanged,
                 ),
-                CalendarPage(
-                  store: store,
-                  today: today,
-                  onEdit: _edit,
-                  revision: revision,
-                ),
                 StatsPage(
+                  active: tab == 1 || tab == 2,
+                  showCalendar: showCalendar,
+                  onViewChanged: (calendar) => setState(() {
+                    tab = 2;
+                    showCalendar = calendar;
+                  }),
                   store: store,
                   today: today,
                   onEdit: _edit,

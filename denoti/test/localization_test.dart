@@ -76,6 +76,27 @@ void main() {
       for (int i = 1; i < 4; i++) {
         await tester.tap(find.byKey(ValueKey('tab-$i')));
         await tester.pumpAndSettle();
+        if (i == 1 || i == 2) {
+          final calendar = i == 1;
+          await tester.tap(
+            find.byKey(ValueKey(calendar ? 'calendar-filter' : 'stats-period')),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.byKey(
+              ValueKey(calendar ? 'calendar-filter-love' : 'stats-period-year'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          if (calendar) {
+            expect(
+              find.byKey(const ValueKey('calendar-mode-hearts')),
+              findsOneWidget,
+            );
+          } else {
+            expect(find.text(s.year), findsOneWidget);
+          }
+        }
         expect(tester.takeException(), isNull);
       }
       expect(find.text(s.language), findsOneWidget);

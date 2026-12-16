@@ -168,6 +168,48 @@ class StringsPt extends Strings {
   String get editDay => 'Abrir em “Dia”';
 
   @override
+  String get statsOverview => 'Resumo';
+
+  @override
+  String get calendarAll => 'Todas as áreas';
+
+  @override
+  String get calendarDots => 'Pontos';
+
+  @override
+  String get calendarScores => 'Notas';
+
+  @override
+  String get calendarFaces => 'Carinhas';
+
+  @override
+  String get calendarFilter => 'Área';
+
+  @override
+  String get calendarFilterHint => 'O que mostrar abaixo de cada data?';
+
+  @override
+  String get calendarMood => 'Humor do dia';
+
+  @override
+  String get calendarUnrated => 'Sem nota';
+
+  @override
+  String get calendarAreaEmpty => 'Nenhum registro nesta área nesse dia';
+
+  @override
+  String get calendarDotsHint => 'Um ponto indica um dia com registro.';
+
+  @override
+  String get calendarHeartHint => 'O coração mostra a nota do dia.';
+
+  @override
+  String get calendarAreaScore => 'Nota da área';
+
+  @override
+  String get calendarDayDetails => 'Registro do dia';
+
+  @override
   String get previousMonth => 'Mês anterior';
 
   @override
@@ -306,7 +348,42 @@ class StringsPt extends Strings {
 
   @override
   String get manageHint =>
-      'Toque em uma área para editá-la. Use as setas para mudar a ordem.';
+      'Toque em uma área para editá-la. Arraste a alça para mudar a ordem.';
+
+  @override
+  String get removeArea => 'Remover área';
+
+  @override
+  String get removeAreaHint =>
+      'Os registros anteriores serão mantidos. Você pode restaurar esta área em “Adicionar área”.';
+
+  @override
+  String get removeCycleHint =>
+      'Os lembretes do ciclo também serão desativados.';
+
+  @override
+  String get removeLoveHint => 'O contador com emoji será desativado.';
+
+  @override
+  String get dragArea => 'Arraste para reordenar';
+
+  @override
+  String get areaTemplates => 'Áreas predefinidas';
+
+  @override
+  String get restoreArea => 'Restaurar área';
+
+  @override
+  String get customArea => 'Área personalizada';
+
+  @override
+  String get removedAreas => 'Áreas removidas';
+
+  @override
+  String get activeArea => 'Já adicionada';
+
+  @override
+  String get enableArea => 'Adicionar ao diário';
 
   @override
   String get privateTrackers => 'Acompanhamentos privados';

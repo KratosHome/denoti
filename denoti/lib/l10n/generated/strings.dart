@@ -436,6 +436,90 @@ abstract class Strings {
   /// **'Open in Day'**
   String get editDay;
 
+  /// No description provided for @statsOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get statsOverview;
+
+  /// No description provided for @calendarAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All areas'**
+  String get calendarAll;
+
+  /// No description provided for @calendarDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Dots'**
+  String get calendarDots;
+
+  /// No description provided for @calendarScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores'**
+  String get calendarScores;
+
+  /// No description provided for @calendarFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces'**
+  String get calendarFaces;
+
+  /// No description provided for @calendarFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get calendarFilter;
+
+  /// No description provided for @calendarFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What should appear below each date?'**
+  String get calendarFilterHint;
+
+  /// No description provided for @calendarMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily mood'**
+  String get calendarMood;
+
+  /// No description provided for @calendarUnrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrated'**
+  String get calendarUnrated;
+
+  /// No description provided for @calendarAreaEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entry for this area on this day'**
+  String get calendarAreaEmpty;
+
+  /// No description provided for @calendarDotsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A dot marks a day with an entry.'**
+  String get calendarDotsHint;
+
+  /// No description provided for @calendarHeartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The heart shows the rating for the day.'**
+  String get calendarHeartHint;
+
+  /// No description provided for @calendarAreaScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Area rating'**
+  String get calendarAreaScore;
+
+  /// No description provided for @calendarDayDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily entry'**
+  String get calendarDayDetails;
+
   /// No description provided for @previousMonth.
   ///
   /// In en, this message translates to:
@@ -709,8 +793,74 @@ abstract class Strings {
   /// No description provided for @manageHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap an area to edit it. Use the arrows to change the order.'**
+  /// **'Tap an area to edit it. Drag the handle to reorder.'**
   String get manageHint;
+
+  /// No description provided for @removeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove area'**
+  String get removeArea;
+
+  /// No description provided for @removeAreaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Past entries will stay. You can restore this area from “Add area”.'**
+  String get removeAreaHint;
+
+  /// No description provided for @removeCycleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle reminders will also be turned off.'**
+  String get removeCycleHint;
+
+  /// No description provided for @removeLoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The emoji counter will be turned off.'**
+  String get removeLoveHint;
+
+  /// No description provided for @dragArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get dragArea;
+
+  /// No description provided for @areaTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in areas'**
+  String get areaTemplates;
+
+  /// No description provided for @restoreArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore area'**
+  String get restoreArea;
+
+  /// No description provided for @customArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom area'**
+  String get customArea;
+
+  /// No description provided for @removedAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed areas'**
+  String get removedAreas;
+
+  /// No description provided for @activeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get activeArea;
+
+  /// No description provided for @enableArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to journal'**
+  String get enableArea;
 
   /// No description provided for @privateTrackers.
   ///

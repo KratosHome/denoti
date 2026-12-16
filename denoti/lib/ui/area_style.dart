@@ -11,6 +11,7 @@ String areaTitle(Strings s, Area area) => area.name.isNotEmpty
         'sport' => s.sport,
         'love' => s.love,
         'sleep' => s.sleep,
+        'cycle' => s.cycle,
         _ => area.name,
       };
 
@@ -37,6 +38,7 @@ Color areaColor(String id) => switch (id) {
   'sport' => const Color(0xFF76DDC1),
   'love' => const Color(0xFFFF93B2),
   'sleep' => const Color(0xFFC2B0FF),
+  'cycle' => const Color(0xFFFFA1C2),
   _ => const Color(0xFFF8CD86),
 };
 
@@ -45,6 +47,7 @@ IconData areaIcon(String id) => switch (id) {
   'sport' => Icons.fitness_center_rounded,
   'love' => Icons.favorite_border_rounded,
   'sleep' => Icons.nightlight_outlined,
+  'cycle' => Icons.local_florist_rounded,
   _ => Icons.star_outline_rounded,
 };
 

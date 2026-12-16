@@ -165,6 +165,48 @@ class StringsTh extends Strings {
   String get editDay => 'เปิดในแท็บรายวัน';
 
   @override
+  String get statsOverview => 'ภาพรวม';
+
+  @override
+  String get calendarAll => 'ทุกด้าน';
+
+  @override
+  String get calendarDots => 'จุด';
+
+  @override
+  String get calendarScores => 'คะแนน';
+
+  @override
+  String get calendarFaces => 'สีหน้า';
+
+  @override
+  String get calendarFilter => 'ด้าน';
+
+  @override
+  String get calendarFilterHint => 'ต้องการให้แสดงอะไรใต้วันที่?';
+
+  @override
+  String get calendarMood => 'อารมณ์ประจำวัน';
+
+  @override
+  String get calendarUnrated => 'ยังไม่ให้คะแนน';
+
+  @override
+  String get calendarAreaEmpty => 'ไม่มีบันทึกด้านนี้ในวันนั้น';
+
+  @override
+  String get calendarDotsHint => 'จุดแสดงวันที่มีบันทึก';
+
+  @override
+  String get calendarHeartHint => 'หัวใจแสดงคะแนนของวันนั้น';
+
+  @override
+  String get calendarAreaScore => 'คะแนนรายด้าน';
+
+  @override
+  String get calendarDayDetails => 'บันทึกประจำวัน';
+
+  @override
   String get previousMonth => 'เดือนก่อน';
 
   @override
@@ -302,7 +344,41 @@ class StringsTh extends Strings {
   String get invalidNumber => 'กรอกจำนวนเต็ม';
 
   @override
-  String get manageHint => 'แตะด้านที่ต้องการแก้ไข ใช้ลูกศรเพื่อเปลี่ยนลำดับ';
+  String get manageHint => 'แตะด้านที่ต้องการแก้ไข ลากที่จับเพื่อเปลี่ยนลำดับ';
+
+  @override
+  String get removeArea => 'ลบด้านนี้';
+
+  @override
+  String get removeAreaHint =>
+      'บันทึกเดิมจะยังอยู่ คุณกู้คืนด้านนี้ได้จาก “เพิ่มด้านใหม่”';
+
+  @override
+  String get removeCycleHint => 'การเตือนรอบเดือนจะถูกปิดด้วย';
+
+  @override
+  String get removeLoveHint => 'ตัวนับอีโมจิจะถูกปิด';
+
+  @override
+  String get dragArea => 'ลากเพื่อเปลี่ยนลำดับ';
+
+  @override
+  String get areaTemplates => 'ด้านที่มีให้เลือก';
+
+  @override
+  String get restoreArea => 'กู้คืนด้านนี้';
+
+  @override
+  String get customArea => 'ด้านที่กำหนดเอง';
+
+  @override
+  String get removedAreas => 'ด้านที่ลบแล้ว';
+
+  @override
+  String get activeArea => 'เพิ่มแล้ว';
+
+  @override
+  String get enableArea => 'เพิ่มในไดอารี';
 
   @override
   String get privateTrackers => 'ตัวติดตามส่วนตัว';

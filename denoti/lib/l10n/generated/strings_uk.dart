@@ -167,6 +167,48 @@ class StringsUk extends Strings {
   String get editDay => 'Відкрити в розділі «День»';
 
   @override
+  String get statsOverview => 'Огляд';
+
+  @override
+  String get calendarAll => 'Усі сфери';
+
+  @override
+  String get calendarDots => 'Крапки';
+
+  @override
+  String get calendarScores => 'Оцінки';
+
+  @override
+  String get calendarFaces => 'Смайли';
+
+  @override
+  String get calendarFilter => 'Сфера';
+
+  @override
+  String get calendarFilterHint => 'Що показувати під датами?';
+
+  @override
+  String get calendarMood => 'Настрій дня';
+
+  @override
+  String get calendarUnrated => 'Без оцінки';
+
+  @override
+  String get calendarAreaEmpty => 'За цей день у цій сфері немає запису';
+
+  @override
+  String get calendarDotsHint => 'Крапка означає день із записом.';
+
+  @override
+  String get calendarHeartHint => 'Серце показує оцінку за день.';
+
+  @override
+  String get calendarAreaScore => 'Оцінка сфери';
+
+  @override
+  String get calendarDayDetails => 'Запис за день';
+
+  @override
   String get previousMonth => 'Попередній місяць';
 
   @override
@@ -305,7 +347,41 @@ class StringsUk extends Strings {
 
   @override
   String get manageHint =>
-      'Торкнися сфери, щоб її змінити. Стрілками можна змінити порядок.';
+      'Торкнися сфери, щоб її змінити. Щоб змінити порядок, перетягни сферу за маркер.';
+
+  @override
+  String get removeArea => 'Видалити сферу';
+
+  @override
+  String get removeAreaHint =>
+      'Попередні записи збережуться. Повернути сферу можна через «Додати сферу».';
+
+  @override
+  String get removeCycleHint => 'Нагадування про цикл також вимкнуться.';
+
+  @override
+  String get removeLoveHint => 'Лічильник з емоджі вимкнеться.';
+
+  @override
+  String get dragArea => 'Перетягни, щоб змінити порядок';
+
+  @override
+  String get areaTemplates => 'Готові сфери';
+
+  @override
+  String get restoreArea => 'Відновити сферу';
+
+  @override
+  String get customArea => 'Власна сфера';
+
+  @override
+  String get removedAreas => 'Видалені сфери';
+
+  @override
+  String get activeArea => 'Уже додано';
+
+  @override
+  String get enableArea => 'Додати в щоденник';
 
   @override
   String get privateTrackers => 'Приватні трекери';

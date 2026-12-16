@@ -167,6 +167,50 @@ class StringsId extends Strings {
   String get editDay => 'Buka di tab Hari';
 
   @override
+  String get statsOverview => 'Ringkasan';
+
+  @override
+  String get calendarAll => 'Semua aspek';
+
+  @override
+  String get calendarDots => 'Titik';
+
+  @override
+  String get calendarScores => 'Skor';
+
+  @override
+  String get calendarFaces => 'Ekspresi';
+
+  @override
+  String get calendarFilter => 'Aspek';
+
+  @override
+  String get calendarFilterHint =>
+      'Apa yang ingin ditampilkan di bawah tanggal?';
+
+  @override
+  String get calendarMood => 'Suasana hati harian';
+
+  @override
+  String get calendarUnrated => 'Tanpa nilai';
+
+  @override
+  String get calendarAreaEmpty =>
+      'Tidak ada entri untuk aspek ini pada hari tersebut';
+
+  @override
+  String get calendarDotsHint => 'Titik menandai hari dengan entri.';
+
+  @override
+  String get calendarHeartHint => 'Ikon hati menunjukkan nilai hari itu.';
+
+  @override
+  String get calendarAreaScore => 'Nilai aspek';
+
+  @override
+  String get calendarDayDetails => 'Entri harian';
+
+  @override
   String get previousMonth => 'Bulan sebelumnya';
 
   @override
@@ -305,7 +349,42 @@ class StringsId extends Strings {
 
   @override
   String get manageHint =>
-      'Ketuk aspek untuk mengeditnya. Gunakan panah untuk mengubah urutan.';
+      'Ketuk aspek untuk mengeditnya. Seret gagang untuk mengubah urutan.';
+
+  @override
+  String get removeArea => 'Hapus aspek';
+
+  @override
+  String get removeAreaHint =>
+      'Catatan sebelumnya tetap tersimpan. Kamu bisa memulihkan aspek ini lewat “Tambah aspek”.';
+
+  @override
+  String get removeCycleHint =>
+      'Pengingat siklus haid juga akan dinonaktifkan.';
+
+  @override
+  String get removeLoveHint => 'Penghitung emoji akan dinonaktifkan.';
+
+  @override
+  String get dragArea => 'Seret untuk mengubah urutan';
+
+  @override
+  String get areaTemplates => 'Aspek bawaan';
+
+  @override
+  String get restoreArea => 'Pulihkan aspek';
+
+  @override
+  String get customArea => 'Aspek khusus';
+
+  @override
+  String get removedAreas => 'Aspek yang dihapus';
+
+  @override
+  String get activeArea => 'Sudah ditambahkan';
+
+  @override
+  String get enableArea => 'Tambahkan ke jurnal';
 
   @override
   String get privateTrackers => 'Pelacak pribadi';

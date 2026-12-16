@@ -167,6 +167,48 @@ class StringsRu extends Strings {
   String get editDay => 'Открыть в разделе «День»';
 
   @override
+  String get statsOverview => 'Обзор';
+
+  @override
+  String get calendarAll => 'Все сферы';
+
+  @override
+  String get calendarDots => 'Точки';
+
+  @override
+  String get calendarScores => 'Оценки';
+
+  @override
+  String get calendarFaces => 'Смайлы';
+
+  @override
+  String get calendarFilter => 'Сфера';
+
+  @override
+  String get calendarFilterHint => 'Что показывать под датами?';
+
+  @override
+  String get calendarMood => 'Настроение дня';
+
+  @override
+  String get calendarUnrated => 'Без оценки';
+
+  @override
+  String get calendarAreaEmpty => 'За этот день в этой сфере нет записи';
+
+  @override
+  String get calendarDotsHint => 'Точка отмечает день с записью.';
+
+  @override
+  String get calendarHeartHint => 'Сердце показывает оценку за день.';
+
+  @override
+  String get calendarAreaScore => 'Оценка сферы';
+
+  @override
+  String get calendarDayDetails => 'Запись за день';
+
+  @override
   String get previousMonth => 'Предыдущий месяц';
 
   @override
@@ -305,7 +347,41 @@ class StringsRu extends Strings {
 
   @override
   String get manageHint =>
-      'Нажми на сферу, чтобы изменить её. Стрелками можно менять порядок.';
+      'Нажми на сферу, чтобы изменить её. Для изменения порядка перетащи сферу за маркер.';
+
+  @override
+  String get removeArea => 'Удалить сферу';
+
+  @override
+  String get removeAreaHint =>
+      'Предыдущие записи сохранятся. Вернуть сферу можно через «Добавить сферу».';
+
+  @override
+  String get removeCycleHint => 'Напоминания о цикле тоже отключатся.';
+
+  @override
+  String get removeLoveHint => 'Счётчик с эмодзи отключится.';
+
+  @override
+  String get dragArea => 'Перетащи, чтобы изменить порядок';
+
+  @override
+  String get areaTemplates => 'Готовые сферы';
+
+  @override
+  String get restoreArea => 'Восстановить сферу';
+
+  @override
+  String get customArea => 'Своя сфера';
+
+  @override
+  String get removedAreas => 'Удалённые сферы';
+
+  @override
+  String get activeArea => 'Уже добавлено';
+
+  @override
+  String get enableArea => 'Добавить в дневник';
 
   @override
   String get privateTrackers => 'Личные трекеры';

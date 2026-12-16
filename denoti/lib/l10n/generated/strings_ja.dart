@@ -164,6 +164,48 @@ class StringsJa extends Strings {
   String get editDay => '「日記」で開く';
 
   @override
+  String get statsOverview => '概要';
+
+  @override
+  String get calendarAll => 'すべての項目';
+
+  @override
+  String get calendarDots => '点';
+
+  @override
+  String get calendarScores => '点数';
+
+  @override
+  String get calendarFaces => '顔マーク';
+
+  @override
+  String get calendarFilter => '項目';
+
+  @override
+  String get calendarFilterHint => '日付の下に何を表示しますか？';
+
+  @override
+  String get calendarMood => 'その日の気分';
+
+  @override
+  String get calendarUnrated => '評価なし';
+
+  @override
+  String get calendarAreaEmpty => 'この日のこの項目には記録がありません';
+
+  @override
+  String get calendarDotsHint => '点がある日は記録があります。';
+
+  @override
+  String get calendarHeartHint => 'ハートはその日の評価を表します。';
+
+  @override
+  String get calendarAreaScore => '項目の評価';
+
+  @override
+  String get calendarDayDetails => 'その日の記録';
+
+  @override
   String get previousMonth => '前の月';
 
   @override
@@ -299,7 +341,40 @@ class StringsJa extends Strings {
   String get invalidNumber => '整数を入力してください';
 
   @override
-  String get manageHint => '項目をタップすると編集できます。矢印で順番を変更できます。';
+  String get manageHint => '項目をタップして編集できます。ハンドルをドラッグすると並べ替えられます。';
+
+  @override
+  String get removeArea => '項目を削除';
+
+  @override
+  String get removeAreaHint => 'これまでの記録は残ります。「項目を追加」からこの項目を復元できます。';
+
+  @override
+  String get removeCycleHint => '生理周期のリマインダーもオフになります。';
+
+  @override
+  String get removeLoveHint => '絵文字カウンターがオフになります。';
+
+  @override
+  String get dragArea => 'ドラッグして並べ替え';
+
+  @override
+  String get areaTemplates => '標準の項目';
+
+  @override
+  String get restoreArea => '項目を復元';
+
+  @override
+  String get customArea => 'カスタム項目';
+
+  @override
+  String get removedAreas => '削除した項目';
+
+  @override
+  String get activeArea => '追加済み';
+
+  @override
+  String get enableArea => '日記に追加';
 
   @override
   String get privateTrackers => 'プライベート記録';

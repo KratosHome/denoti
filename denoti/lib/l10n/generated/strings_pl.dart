@@ -167,6 +167,48 @@ class StringsPl extends Strings {
   String get editDay => 'Otwórz w zakładce „Dzień”';
 
   @override
+  String get statsOverview => 'Przegląd';
+
+  @override
+  String get calendarAll => 'Wszystkie sfery';
+
+  @override
+  String get calendarDots => 'Kropki';
+
+  @override
+  String get calendarScores => 'Oceny';
+
+  @override
+  String get calendarFaces => 'Buźki';
+
+  @override
+  String get calendarFilter => 'Sfera';
+
+  @override
+  String get calendarFilterHint => 'Co pokazać pod datami?';
+
+  @override
+  String get calendarMood => 'Nastrój dnia';
+
+  @override
+  String get calendarUnrated => 'Bez oceny';
+
+  @override
+  String get calendarAreaEmpty => 'Tego dnia nie ma wpisu w tej sferze';
+
+  @override
+  String get calendarDotsHint => 'Kropka oznacza dzień z wpisem.';
+
+  @override
+  String get calendarHeartHint => 'Serce pokazuje ocenę za dany dzień.';
+
+  @override
+  String get calendarAreaScore => 'Ocena sfery';
+
+  @override
+  String get calendarDayDetails => 'Wpis z danego dnia';
+
+  @override
   String get previousMonth => 'Poprzedni miesiąc';
 
   @override
@@ -305,7 +347,42 @@ class StringsPl extends Strings {
 
   @override
   String get manageHint =>
-      'Stuknij sferę, aby ją edytować. Zmień kolejność za pomocą strzałek.';
+      'Stuknij sferę, aby ją edytować. Przeciągnij uchwyt, aby zmienić kolejność.';
+
+  @override
+  String get removeArea => 'Usuń sferę';
+
+  @override
+  String get removeAreaHint =>
+      'Dotychczasowe wpisy zostaną zachowane. Możesz przywrócić tę sferę za pomocą opcji „Dodaj sferę”.';
+
+  @override
+  String get removeCycleHint =>
+      'Przypomnienia o cyklu również zostaną wyłączone.';
+
+  @override
+  String get removeLoveHint => 'Licznik z emoji zostanie wyłączony.';
+
+  @override
+  String get dragArea => 'Przeciągnij, aby zmienić kolejność';
+
+  @override
+  String get areaTemplates => 'Gotowe sfery';
+
+  @override
+  String get restoreArea => 'Przywróć sferę';
+
+  @override
+  String get customArea => 'Własna sfera';
+
+  @override
+  String get removedAreas => 'Usunięte sfery';
+
+  @override
+  String get activeArea => 'Już dodano';
+
+  @override
+  String get enableArea => 'Dodaj do dziennika';
 
   @override
   String get privateTrackers => 'Prywatne rejestry';

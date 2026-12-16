@@ -163,6 +163,48 @@ class StringsZh extends Strings {
   String get editDay => '在“日记”中打开';
 
   @override
+  String get statsOverview => '概览';
+
+  @override
+  String get calendarAll => '全部分类';
+
+  @override
+  String get calendarDots => '圆点';
+
+  @override
+  String get calendarScores => '评分';
+
+  @override
+  String get calendarFaces => '表情';
+
+  @override
+  String get calendarFilter => '分类';
+
+  @override
+  String get calendarFilterHint => '在日期下方显示什么？';
+
+  @override
+  String get calendarMood => '当天心情';
+
+  @override
+  String get calendarUnrated => '未评分';
+
+  @override
+  String get calendarAreaEmpty => '这一天该分类下没有记录';
+
+  @override
+  String get calendarDotsHint => '圆点表示当天有记录。';
+
+  @override
+  String get calendarHeartHint => '爱心表示当天的评分。';
+
+  @override
+  String get calendarAreaScore => '分类评分';
+
+  @override
+  String get calendarDayDetails => '当天日记';
+
+  @override
   String get previousMonth => '上个月';
 
   @override
@@ -298,7 +340,40 @@ class StringsZh extends Strings {
   String get invalidNumber => '请输入整数';
 
   @override
-  String get manageHint => '轻点分类即可编辑。用箭头调整顺序。';
+  String get manageHint => '轻点分类即可编辑。拖动手柄可调整顺序。';
+
+  @override
+  String get removeArea => '移除分类';
+
+  @override
+  String get removeAreaHint => '之前的记录会保留。你可以通过“添加分类”恢复此分类。';
+
+  @override
+  String get removeCycleHint => '月经周期提醒也会关闭。';
+
+  @override
+  String get removeLoveHint => '表情计数器将关闭。';
+
+  @override
+  String get dragArea => '拖动以调整顺序';
+
+  @override
+  String get areaTemplates => '内置分类';
+
+  @override
+  String get restoreArea => '恢复分类';
+
+  @override
+  String get customArea => '自定义分类';
+
+  @override
+  String get removedAreas => '已移除的分类';
+
+  @override
+  String get activeArea => '已添加';
+
+  @override
+  String get enableArea => '添加到日记';
 
   @override
   String get privateTrackers => '私密记录';

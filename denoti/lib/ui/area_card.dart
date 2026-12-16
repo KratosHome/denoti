@@ -195,6 +195,7 @@ class AreaCard extends StatelessWidget {
     final s = Strings.of(context);
     final id = area.id;
     final title = areaTitle(s, area);
+    final noteLabel = '${s.areaNote} · $title';
     final color = areaColor(id);
     final scale = entry.rating == null ? area.scale : entry.scale;
     final hasMetric = entry.metric != null;
@@ -240,29 +241,41 @@ class AreaCard extends StatelessWidget {
             ),
           ?counter,
           const SizedBox(height: 12),
-          TextFormField(
-            key: ValueKey('area-$id-note'),
-            initialValue: entry.note,
-            minLines: 1,
-            maxLines: 7,
-            textCapitalization: TextCapitalization.sentences,
-            cursorColor: color,
-            style: const TextStyle(
-              fontSize: 15,
-              color: Color(0xfff6f6ff),
-              height: 1.45,
-            ),
-            onChanged: (note) => onChanged(entry.copyWith(note: note)),
-            decoration: _input(color).copyWith(
-              hintText: '${s.areaNote} · $title',
-              hintMaxLines: 1,
-              prefixIconConstraints: const BoxConstraints(minWidth: 38),
-              prefixIcon: Icon(Icons.edit_outlined, size: 18, color: color),
-              contentPadding: const EdgeInsetsDirectional.fromSTEB(
-                0,
-                11,
-                12,
-                11,
+          Semantics(
+            label: noteLabel,
+            child: TextFormField(
+              key: ValueKey('area-$id-note'),
+              initialValue: entry.note,
+              minLines: 3,
+              maxLines: 9,
+              textAlignVertical: TextAlignVertical.top,
+              textCapitalization: TextCapitalization.sentences,
+              cursorColor: color,
+              style: const TextStyle(
+                fontSize: 15,
+                color: Color(0xfff6f6ff),
+                height: 1.45,
+              ),
+              onChanged: (note) => onChanged(entry.copyWith(note: note)),
+              decoration: _input(color).copyWith(
+                hint: ExcludeSemantics(
+                  child: Text(
+                    noteLabel,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xff9ca6c3),
+                      fontSize: 15,
+                      height: 1.45,
+                    ),
+                  ),
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                prefix: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: Icon(Icons.edit_outlined, size: 18, color: color),
+                ),
+                contentPadding: const EdgeInsets.all(12),
               ),
             ),
           ),

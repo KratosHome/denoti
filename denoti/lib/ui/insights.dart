@@ -5,6 +5,9 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
 
+part 'stats_calendar.dart';
+part 'stats_overview.dart';
+
 const _accent = Color(0xFFC2B0FF);
 const _ink = Color(0xFF211A3F);
 const _muted = Color(0xFFBDC4DD);
@@ -31,14 +34,24 @@ bool _editable(DateTime day, DateTime today) =>
 String _mood(Strings s, int? mood) =>
     [s.noMood, s.mood1, s.mood2, s.mood3, s.mood4, s.mood5][mood ?? 0];
 
-Widget _panel(Widget child) => Material(
-  color: const Color(0xFF181D32),
-  shape: RoundedRectangleBorder(
-    side: const BorderSide(color: Color(0xFF2B314A)),
-    borderRadius: BorderRadius.circular(20),
-  ),
-  child: Padding(padding: const EdgeInsets.all(16), child: child),
-);
+Widget _panel(Widget child, {Key? key, VoidCallback? onTap}) {
+  final body = Padding(padding: const EdgeInsets.all(16), child: child);
+  return Material(
+    color: const Color(0xFF181D32),
+    shape: RoundedRectangleBorder(
+      side: const BorderSide(color: Color(0xFF2B314A)),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: onTap == null
+        ? body
+        : InkWell(
+            key: key,
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: body,
+          ),
+  );
+}
 
 typedef _RangeData = ({
   Map<DateTime, Entry> entries,
@@ -46,36 +59,76 @@ typedef _RangeData = ({
   Map<DateTime, Map<String, AreaEntry>> byDay,
 });
 
-class _JournalRange extends StatefulWidget {
-  const _JournalRange({
-    required this.store,
-    required this.revision,
-    required this.first,
-    required this.last,
-    required this.title,
-    required this.builder,
-  });
-  final JournalStore store;
-  final int revision;
-  final DateTime first, last;
-  final String title;
-  final Widget Function(_RangeData) builder;
+enum _Period {
+  week,
+  month,
+  year;
 
-  @override
-  State<_JournalRange> createState() => _JournalRangeState();
+  String title(Strings s) => switch (this) {
+    week => s.week,
+    month => s.month,
+    year => s.year,
+  };
 }
 
-class _JournalRangeState extends State<_JournalRange> {
+class StatsPage extends StatefulWidget {
+  const StatsPage({
+    super.key,
+    required this.store,
+    required this.today,
+    required this.onEdit,
+    required this.revision,
+    required this.showCalendar,
+    required this.active,
+    required this.onViewChanged,
+  });
+
+  final JournalStore store;
+  final DateTime today;
+  final ValueChanged<DateTime> onEdit;
+  final int revision;
+  final bool showCalendar, active;
+  final ValueChanged<bool> onViewChanged;
+
+  @override
+  State<StatsPage> createState() => _StatsPageState();
+}
+
+class _StatsPageState extends State<StatsPage> {
+  late DateTime _selected = widget.today;
+  _Period _period = _Period.week;
+  _MarkMode _mode = _MarkMode.dots;
+  String? _areaId;
   _RangeData? _data;
 
+  DateTime get _first {
+    if (widget.showCalendar) return DateTime(_selected.year, _selected.month);
+    final today = widget.today;
+    return switch (_period) {
+      _Period.week => _offset(today, -6),
+      _Period.month => DateTime(today.year, today.month),
+      _Period.year => DateTime(today.year),
+    };
+  }
+
   void _read() {
+    if (!widget.active) {
+      _data = null;
+      return;
+    }
+    final first = _first;
+    final last = widget.showCalendar
+        ? DateTime(first.year, first.month + 1, 0)
+        : widget.today;
     try {
       final store = widget.store;
+      final areas = store.historyAreas();
       _data = (
-        entries: store.readBetween(widget.first, widget.last),
-        areas: store.listAreas(),
-        byDay: store.readAreasBetween(widget.first, widget.last),
+        entries: store.readBetween(first, last),
+        areas: areas,
+        byDay: store.readAreasBetween(first, last),
       );
+      if (!areas.any((a) => a.id == _areaId)) _areaId = null;
     } on Object {
       _data = null;
     }
@@ -88,41 +141,152 @@ class _JournalRangeState extends State<_JournalRange> {
   }
 
   @override
-  void didUpdateWidget(_JournalRange oldWidget) {
+  void didUpdateWidget(StatsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.store != oldWidget.store ||
-        widget.revision != oldWidget.revision ||
-        widget.first != oldWidget.first ||
-        widget.last != oldWidget.last) {
+    if (_selected == oldWidget.today || _selected.isAfter(widget.today)) {
+      _selected = widget.today;
+    }
+    if (oldWidget.active != widget.active ||
+        oldWidget.showCalendar != widget.showCalendar ||
+        oldWidget.revision != widget.revision ||
+        oldWidget.today != widget.today ||
+        oldWidget.store != widget.store) {
       _read();
     }
   }
 
+  void _month(int delta) {
+    final last = DateTime(_selected.year, _selected.month + delta + 1, 0);
+    setState(() {
+      _selected = last.isAfter(widget.today) ? widget.today : last;
+      _read();
+    });
+  }
+
+  void _filter(String? id) => setState(() => _areaId = id);
+
+  Future<void> _pickPeriod() async {
+    final s = Strings.of(context);
+    final value = await _choose<_Period>(context, s.statsOverview, [
+      for (final p in _Period.values)
+        _choice('stats-period-${p.name}', p.title(s), p, p == _period),
+    ]);
+    if (!mounted || value == null || value == _period) return;
+    setState(() {
+      _period = value;
+      _read();
+    });
+  }
+
+  Future<void> _pickArea(_RangeData data) async {
+    final s = Strings.of(context);
+    final value = await _choose<String>(context, s.calendarFilter, [
+      _choice(
+        'calendar-filter-all',
+        s.calendarAll,
+        '',
+        _areaId == null,
+        subtitle: s.calendarMood,
+        icon: Icons.tune_rounded,
+      ),
+      for (final a in data.areas)
+        _choice(
+          'calendar-filter-${a.id}',
+          areaTitle(s, a),
+          a.id,
+          a.id == _areaId,
+          subtitle: scaleTitle(s, a.scale),
+          icon: areaIcon(a.id),
+          color: areaColor(a.id),
+        ),
+    ], hint: s.calendarFilterHint);
+    if (!mounted || value == null) return;
+    _filter(value.isEmpty ? null : value);
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!widget.active) return const SizedBox.shrink();
     final s = Strings.of(context);
+    final data = _data;
+    final area = data?.areas.where((a) => a.id == _areaId).firstOrNull;
+    final calendar = widget.showCalendar;
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
+        key: PageStorageKey(calendar ? 'calendar-scroll' : 'overview-scroll'),
         primary: false,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 108),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 116),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  widget.title,
-                  style: _heading.copyWith(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            s.stats,
+                            style: _heading.copyWith(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: _Picker(
+                        key: ValueKey(
+                          calendar ? 'calendar-filter' : 'stats-period',
+                        ),
+                        label: calendar
+                            ? (area == null
+                                  ? s.calendarAll
+                                  : areaTitle(s, area))
+                            : _period.title(s),
+                        color: area == null || !calendar
+                            ? _accent
+                            : areaColor(area.id),
+                        icon: calendar
+                            ? (area == null
+                                  ? Icons.tune_rounded
+                                  : areaIcon(area.id))
+                            : Icons.date_range_outlined,
+                        onTap: calendar
+                            ? (data == null ? null : () => _pickArea(data))
+                            : _pickPeriod,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 18),
-                if (_data case final data?)
-                  widget.builder(data)
-                else
+                const SizedBox(height: 12),
+                _SwitchBar(
+                  selected: calendar,
+                  options: [
+                    (
+                      id: 'stats-overview',
+                      value: false,
+                      label: s.statsOverview,
+                      icon: null,
+                    ),
+                    (
+                      id: 'stats-calendar',
+                      value: true,
+                      label: s.calendar,
+                      icon: null,
+                    ),
+                  ],
+                  onSelect: widget.onViewChanged,
+                ),
+                const SizedBox(height: 14),
+                if (data == null)
                   _panel(
                     Column(
                       children: [
@@ -133,6 +297,27 @@ class _JournalRangeState extends State<_JournalRange> {
                         ),
                       ],
                     ),
+                  )
+                else if (calendar)
+                  _Calendar(
+                    data: data,
+                    area: area,
+                    selected: _selected,
+                    today: widget.today,
+                    mode: _mode,
+                    onMonth: _month,
+                    onSelect: (d) => setState(() => _selected = d),
+                    onFilter: _filter,
+                    onMode: (m) => setState(() => _mode = m),
+                    onEdit: widget.onEdit,
+                  )
+                else
+                  _Overview(
+                    data: data,
+                    today: widget.today,
+                    onEdit: widget.onEdit,
+                    period: _period,
+                    first: _first,
                   ),
               ],
             ),
@@ -143,203 +328,249 @@ class _JournalRangeState extends State<_JournalRange> {
   }
 }
 
-class CalendarPage extends StatefulWidget {
-  const CalendarPage({
+class _Picker extends StatelessWidget {
+  const _Picker({
     super.key,
-    required this.store,
-    required this.today,
-    required this.onEdit,
-    required this.revision,
+    required this.label,
+    required this.color,
+    required this.icon,
+    required this.onTap,
   });
-  final JournalStore store;
-  final DateTime today;
-  final ValueChanged<DateTime> onEdit;
-  final int revision;
+  final String label;
+  final Color color;
+  final IconData icon;
+  final VoidCallback? onTap;
 
   @override
-  State<CalendarPage> createState() => _CalendarPageState();
+  Widget build(BuildContext context) => OutlinedButton(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: color,
+      backgroundColor: const Color(0xff181d32),
+      minimumSize: const Size(0, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 11),
+      side: const BorderSide(color: Color(0xff2b314a)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    onPressed: onTap,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 17),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(width: 4),
+        const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+      ],
+    ),
+  );
 }
 
-class _CalendarPageState extends State<CalendarPage> {
-  late DateTime _selected = widget.today;
-
+class _SwitchBar<T> extends StatelessWidget {
+  const _SwitchBar({
+    required this.selected,
+    required this.options,
+    required this.onSelect,
+  });
+  final T selected;
+  final List<({String id, T value, String label, IconData? icon})> options;
+  final ValueChanged<T> onSelect;
   @override
-  void didUpdateWidget(CalendarPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (_selected == oldWidget.today || _selected.isAfter(widget.today)) {
-      _selected = widget.today;
-    }
-  }
-
-  void _changeMonth(int delta) {
-    final end = DateTime(_selected.year, _selected.month + delta + 1, 0);
-    setState(() => _selected = end.isAfter(widget.today) ? widget.today : end);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Strings.of(context);
-    final first = DateTime(_selected.year, _selected.month);
-    final last = DateTime(first.year, first.month + 1, 0);
-    final firstWeekday = MaterialLocalizations.of(context).firstDayOfWeekIndex;
-    final leading = (first.weekday - firstWeekday) % 7;
-    final weekday = DateFormat.E(s.localeName);
-    final date = DateFormat.MMMMEEEEd(s.localeName);
-    final number = NumberFormat.decimalPattern(s.localeName);
-    return _JournalRange(
-      title: s.calendar,
-      store: widget.store,
-      revision: widget.revision,
-      first: first,
-      last: last,
-      builder: (data) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Material(
+    shape: RoundedRectangleBorder(
+      side: const BorderSide(color: Color(0xff2b314a)),
+      borderRadius: BorderRadius.circular(15),
+    ),
+    color: const Color(0xff12172c),
+    child: Padding(
+      padding: const EdgeInsets.all(3),
+      child: Row(
         children: [
-          _panel(
-            Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        DateFormat.yMMMM(s.localeName).format(first),
-                        style: _heading,
+          for (final item in options)
+            Expanded(
+              child: Builder(
+                builder: (context) {
+                  final on = item.value == selected;
+                  final tint = on ? const Color(0xffd6c7ff) : _muted;
+                  return Semantics(
+                    button: true,
+                    selected: on,
+                    child: Ink(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: on ? const Color(0xff3b355d) : null,
                       ),
-                    ),
-                    IconButton(
-                      tooltip: s.previousMonth,
-                      onPressed: first.year == 1 && first.month == 1
-                          ? null
-                          : () => _changeMonth(-1),
-                      icon: const Icon(Icons.chevron_left_rounded),
-                    ),
-                    IconButton(
-                      tooltip: s.nextMonth,
-                      onPressed: last.isBefore(widget.today)
-                          ? () => _changeMonth(1)
-                          : null,
-                      icon: const Icon(Icons.chevron_right_rounded),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Table(
-                  children: [
-                    TableRow(
-                      children: [
-                        for (var i = 0; i < 7; i++)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
-                            child: _fit(
-                              weekday.format(_offset(first, i - leading)),
+                      child: InkWell(
+                        key: ValueKey(item.id),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => onSelect(item.value),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 40),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 5,
+                            ),
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                final style = TextStyle(
+                                  fontSize: item.icon == null ? 15 : 14,
+                                  color: tint,
+                                  fontWeight: FontWeight.w700,
+                                );
+                                final painter = TextPainter(
+                                  text: TextSpan(
+                                    text: item.label,
+                                    style: DefaultTextStyle.of(context).style
+                                        .merge(style),
+                                  ),
+                                  textDirection: Directionality.of(context),
+                                  textScaler: MediaQuery.textScalerOf(context),
+                                )..layout();
+                                final fits = painter.width + 22 <= box.maxWidth;
+                                painter.dispose();
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (item.icon != null && fits) ...[
+                                      Icon(item.icon, size: 17, color: tint),
+                                      const SizedBox(width: 4),
+                                    ],
+                                    Flexible(
+                                      child: Text(
+                                        item.label,
+                                        textAlign: TextAlign.center,
+                                        style: style,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
-                      ],
-                    ),
-                    for (int row = -leading; row < last.day; row += 7)
-                      TableRow(
-                        children: [
-                          for (var i = row; i < row + 7; i++)
-                            if (i < 0 || i >= last.day)
-                              const SizedBox.shrink()
-                            else
-                              _day(
-                                _offset(first, i),
-                                data.entries,
-                                date,
-                                number,
-                                s,
-                              ),
-                        ],
+                        ),
                       ),
-                  ],
-                ),
-              ],
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: 22),
-          Text(date.format(_selected), style: _heading),
-          const SizedBox(height: 12),
-          _preview(
-            s,
-            _selected,
-            data,
-            number,
-            widget.today,
-            widget.onEdit,
-            empty: data.entries.isEmpty ? s.monthEmpty : s.noEntry,
-          ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
-  Widget _day(
-    DateTime day,
-    Map<DateTime, Entry> data,
-    DateFormat date,
-    NumberFormat number,
-    Strings s,
-  ) {
-    final entry = data[day];
-    final active = day == _selected;
-    final enabled = !day.isAfter(widget.today);
-    final radius = BorderRadius.circular(13);
-    return Semantics(
-      button: true,
-      selected: active,
-      enabled: enabled,
-      label: date.format(day),
-      value: entry == null ? null : _mood(s, entry.mood),
-      child: Ink(
-        decoration: BoxDecoration(
-          color: active ? _accent : null,
-          borderRadius: radius,
-          border: !active && day == widget.today
-              ? Border.all(color: _accent)
-              : null,
-        ),
-        child: InkWell(
-          borderRadius: radius,
-          onTap: enabled ? () => setState(() => _selected = day) : null,
-          child: ExcludeSemantics(
-            child: SizedBox(
-              height: 46,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: _fit(
-                      number.format(day.day),
-                      color: active
-                          ? _ink
-                          : enabled
-                          ? const Color(0xFFF6F6FF)
-                          : const Color(0xFF737C99),
-                      size: 15,
-                    ),
+Widget _choice<T>(
+  String key,
+  String title,
+  T value,
+  bool selected, {
+  String? subtitle,
+  IconData? icon,
+  Color color = _accent,
+}) => Builder(
+  builder: (sheet) => ListTile(
+    key: ValueKey(key),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+    selected: selected,
+    selectedColor: color,
+    leading: icon == null
+        ? null
+        : DecoratedBox(
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SizedBox.square(
+              dimension: 38,
+              child: Icon(icon, color: color, size: 21),
+            ),
+          ),
+    title: Text(title, style: _heading.copyWith(fontSize: 16)),
+    subtitle: subtitle == null
+        ? null
+        : Text(subtitle, style: _sub.copyWith(fontSize: 13)),
+    trailing: selected ? const Icon(Icons.check_rounded, color: _accent) : null,
+    onTap: () => Navigator.pop(sheet, value),
+  ),
+);
+
+Future<T?> _choose<T>(
+  BuildContext context,
+  String title,
+  List<Widget> choices, {
+  String? hint,
+}) => showModalBottomSheet<T>(
+  context: context,
+  useSafeArea: true,
+  isScrollControlled: true,
+  showDragHandle: true,
+  constraints: const BoxConstraints(maxWidth: 520),
+  backgroundColor: const Color(0xff181d32),
+  builder: (sheet) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: _heading.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(height: 3),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: entry == null
-                          ? Colors.transparent
-                          : active
-                          ? _ink
-                          : _moodColors[entry.mood ?? 0],
-                    ),
-                    child: const SizedBox.square(dimension: 5),
-                  ),
-                ],
+                ),
+              ),
+              IconButton(
+                tooltip: Strings.of(sheet).close,
+                icon: const Icon(Icons.close_rounded, color: _muted),
+                onPressed: () => Navigator.pop(sheet),
+              ),
+            ],
+          ),
+          if (hint != null) Text(hint, style: _sub),
+          const SizedBox(height: 16),
+          Flexible(
+            child: Material(
+              color: const Color(0xff111629),
+              borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final item in choices) ...[
+                      if (item != choices.first)
+                        const Divider(
+                          height: 1,
+                          indent: 16,
+                          endIndent: 16,
+                          color: Color(0xff2b314a),
+                        ),
+                      item,
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ),
-    );
-  }
-}
+    ),
+  ),
+);
 
 Widget _fit(String text, {Color color = _muted, double size = 13}) => Center(
   child: FittedBox(
@@ -355,6 +586,66 @@ Widget _fit(String text, {Color color = _muted, double size = 13}) => Center(
   ),
 );
 
+Future<void> _showDayDetails(
+  BuildContext context,
+  DateTime selected,
+  _RangeData data,
+  DateTime today,
+  ValueChanged<DateTime> onEdit,
+) async {
+  final s = Strings.of(context);
+  final edit = await showModalBottomSheet<DateTime>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    constraints: const BoxConstraints(maxWidth: 560),
+    showDragHandle: true,
+    backgroundColor: const Color(0xff101528),
+    builder: (sheet) => SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(s.calendarDayDetails, style: _heading)),
+                IconButton(
+                  key: const ValueKey('archive-close'),
+                  tooltip: s.close,
+                  onPressed: () => Navigator.pop(sheet),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Flexible(
+              child: SingleChildScrollView(
+                child: _preview(
+                  s,
+                  selected,
+                  data,
+                  NumberFormat.decimalPattern(s.localeName),
+                  today,
+                  (day) => Navigator.pop(sheet, day),
+                  empty: s.noEntry,
+                  full: true,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (edit != null &&
+      context.mounted &&
+      _editable(edit, DateUtils.dateOnly(DateTime.now()))) {
+    onEdit(edit);
+  }
+}
+
 Widget _preview(
   Strings s,
   DateTime day,
@@ -363,23 +654,44 @@ Widget _preview(
   DateTime today,
   ValueChanged<DateTime> edit, {
   String? empty,
+  Area? filter,
+  VoidCallback? onDetails,
+  bool full = false,
 }) {
-  final entry = data.entries[day];
   final values = data.byDay[day];
+  final hasMatch = filter == null || values?[filter.id]?.isEmpty == false;
+  final entry = hasMatch ? data.entries[day] : null;
   final compact = empty == null;
   final color = _moodColors[entry?.mood ?? 0];
+  final open = entry == null ? null : onDetails;
   return _panel(
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (compact) ...[
-          Text(DateFormat.MMMEd(s.localeName).format(day), style: _sub),
-          const SizedBox(height: 6),
-        ],
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                (compact
+                        ? DateFormat.MMMEd(s.localeName)
+                        : DateFormat.MMMMEEEEd(s.localeName))
+                    .format(day),
+                style: compact ? _sub : _heading.copyWith(fontSize: 17),
+              ),
+            ),
+            if (open != null)
+              const Icon(Icons.chevron_right_rounded, color: _muted),
+          ],
+        ),
+        if (compact)
+          const SizedBox(height: 6)
+        else
+          const Divider(color: Color(0xff303750), height: 20),
         if (entry == null)
           Text(empty ?? s.noEntry, style: _sub)
         else ...[
-          if (entry.mood != null || values == null || values.isEmpty)
+          if (filter == null &&
+              (entry.mood != null || values == null || values.isEmpty))
             Row(
               children: [
                 Icon(Icons.circle, color: color, size: 10),
@@ -392,12 +704,12 @@ Widget _preview(
                 ),
               ],
             ),
-          if (entry.note.trim().isNotEmpty) ...[
+          if (filter == null && entry.note.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
               entry.note,
-              maxLines: compact ? 3 : null,
-              overflow: compact ? TextOverflow.ellipsis : null,
+              maxLines: full ? null : 3,
+              overflow: full ? null : TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 16,
                 height: 1.5,
@@ -407,16 +719,32 @@ Widget _preview(
           ],
           if (values != null)
             for (final area in data.areas)
-              if (values[area.id] case final value? when !value.isEmpty)
-                _areaPreview(s, number, area, value, compact: compact),
+              if (values[area.id] case final value?
+                  when !value.isEmpty &&
+                      (filter == null || area.id == filter.id))
+                _areaPreview(
+                  s,
+                  number,
+                  area,
+                  value,
+                  compact: compact,
+                  full: full,
+                ),
         ],
         if (_editable(day, today))
           TextButton(
+            key: compact
+                ? null
+                : ValueKey(full ? 'archive-edit' : 'calendar-edit'),
             onPressed: () => edit(day),
             child: Text(s.editDay, style: const TextStyle(color: _accent)),
           ),
       ],
     ),
+    key: compact
+        ? ValueKey('recent-${day.toIso8601String().split('T').first}')
+        : const ValueKey('calendar-details'),
+    onTap: open,
   );
 }
 
@@ -426,6 +754,7 @@ Widget _areaPreview(
   Area area,
   AreaEntry value, {
   required bool compact,
+  required bool full,
 }) {
   final color = areaColor(area.id);
   final details = [
@@ -440,7 +769,9 @@ Widget _areaPreview(
       ].where((part) => part.isNotEmpty).join(' '),
   ];
   return Padding(
-    key: compact ? null : ValueKey('calendar-area-${area.id}'),
+    key: compact
+        ? null
+        : ValueKey('${full ? 'archive' : 'calendar'}-area-${area.id}'),
     padding: const EdgeInsets.only(top: 12),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -461,9 +792,11 @@ Widget _areaPreview(
                     areaTitle(s, area),
                     style: _heading.copyWith(fontSize: 16),
                   ),
-                  if (value.rating case final rating?)
+                  if (value.rating != null || !compact)
                     Text(
-                      ratingLabel(s, value.scale, rating),
+                      value.rating == null
+                          ? s.calendarUnrated
+                          : ratingLabel(s, value.scale, value.rating!),
                       style: _sub.copyWith(
                         color: color,
                         fontWeight: FontWeight.w700,
@@ -477,8 +810,8 @@ Widget _areaPreview(
                 Text(
                   value.note,
                   style: _sub.copyWith(fontSize: 15),
-                  maxLines: compact ? 2 : null,
-                  overflow: compact ? TextOverflow.ellipsis : null,
+                  maxLines: full ? null : 2,
+                  overflow: full ? null : TextOverflow.ellipsis,
                 ),
             ],
           ),
@@ -486,301 +819,4 @@ Widget _areaPreview(
       ],
     ),
   );
-}
-
-class StatsPage extends StatelessWidget {
-  const StatsPage({
-    super.key,
-    required this.store,
-    required this.today,
-    required this.onEdit,
-    required this.revision,
-  });
-  final JournalStore store;
-  final DateTime today;
-  final ValueChanged<DateTime> onEdit;
-  final int revision;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Strings.of(context);
-    final number = NumberFormat.decimalPattern(s.localeName);
-    final weekday = DateFormat.E(s.localeName);
-    final days = List.generate(7, (i) => _offset(today, i - 6));
-    return _JournalRange(
-      title: s.stats,
-      store: store,
-      revision: revision,
-      first: days.first,
-      last: today,
-      builder: (data) {
-        final entries = data.entries;
-        if (entries.isEmpty) {
-          return _panel(
-            Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(
-                    'assets/landscape.png',
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: 140,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(s.lastWeek, style: _heading),
-                const SizedBox(height: 8),
-                Text(s.weekEmpty, style: _sub, textAlign: TextAlign.center),
-                const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => onEdit(today),
-                  child: Text(s.editDay),
-                ),
-              ],
-            ),
-          );
-        }
-        final moods = entries.values
-            .map((e) => e.mood)
-            .whereType<int>()
-            .toList();
-        final activeAreas = data.areas
-            .where(
-              (area) => data.byDay.values.any(
-                (values) => values[area.id]?.isEmpty == false,
-              ),
-            )
-            .toList();
-        final average = moods.isEmpty
-            ? '—'
-            : NumberFormat(
-                '0.0',
-                s.localeName,
-              ).format(moods.reduce((a, b) => a + b) / moods.length);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _panel(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(s.lastWeek, style: _heading),
-                  const SizedBox(height: 16),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: _metric(s.averageMood, average)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _metric(
-                          s.entries,
-                          number.format(entries.length),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      for (final date in days)
-                        Expanded(
-                          child: _bar(s, date, entries[date], weekday, number),
-                        ),
-                    ],
-                  ),
-                  if (activeAreas.isNotEmpty) ...[
-                    const Divider(color: Color(0xFF303750), height: 30),
-                    _areaWeek(
-                      s,
-                      activeAreas,
-                      days,
-                      data.byDay,
-                      weekday,
-                      number,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 22),
-            Text(s.recentEntries, style: _heading),
-            for (final day in days.reversed)
-              if (entries.containsKey(day)) ...[
-                const SizedBox(height: 12),
-                _preview(s, day, data, number, today, onEdit),
-              ],
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _areaWeek(
-    Strings s,
-    List<Area> areas,
-    List<DateTime> days,
-    Map<DateTime, Map<String, AreaEntry>> byDay,
-    DateFormat weekday,
-    NumberFormat number,
-  ) {
-    final date = DateFormat.MMMEd(s.localeName);
-    return Table(
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      columnWidths: const {0: FlexColumnWidth(6)},
-      children: [
-        TableRow(
-          children: [
-            Text(s.areas, style: _heading.copyWith(fontSize: 15)),
-            for (final day in days)
-              _fit(
-                weekday.format(day),
-                size: 11,
-                color: day == today ? _accent : _muted,
-              ),
-          ],
-        ),
-        for (final area in areas)
-          TableRow(
-            children: [
-              Padding(
-                key: ValueKey('weekly-area-${area.id}'),
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 4, 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      areaIcon(area.id),
-                      color: areaColor(area.id),
-                      size: 17,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        areaTitle(s, area),
-                        style: _sub.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              for (final day in days)
-                _weekMark(
-                  s,
-                  area,
-                  byDay[day]?[area.id],
-                  date.format(day),
-                  number,
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-
-  Widget _weekMark(
-    Strings s,
-    Area area,
-    AreaEntry? value,
-    String date,
-    NumberFormat number,
-  ) {
-    if (value == null || value.isEmpty) {
-      return const Center(
-        child: Icon(Icons.circle, size: 5, color: Color(0xFF434A65)),
-      );
-    }
-    final rating = value.rating;
-    final color = areaColor(area.id);
-    final summary = rating == null
-        ? s.savedState
-        : ratingLabel(s, value.scale, rating);
-    // Use the scale saved with each score, even if it changed during the week.
-    final mark = rating == null
-        ? Icon(Icons.check_rounded, size: 17, color: color)
-        : switch (value.scale) {
-            AreaScale.hearts => Icon(
-              rating == 1
-                  ? Icons.heart_broken_outlined
-                  : Icons.favorite_rounded,
-              color: color,
-              size: 17,
-            ),
-            AreaScale.faces => FaceIcon(rating, color: color, size: 18),
-            AreaScale.points => Text(
-              number.format(rating),
-              style: _heading.copyWith(fontSize: 14, color: color),
-            ),
-          };
-    return Tooltip(
-      message: '${areaTitle(s, area)} · $date · $summary',
-      child: ExcludeSemantics(
-        child: Center(
-          child: FittedBox(fit: BoxFit.scaleDown, child: mark),
-        ),
-      ),
-    );
-  }
-
-  Widget _metric(String title, String value) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(title, style: _sub),
-      Text(
-        value,
-        style: _heading.copyWith(
-          color: _accent,
-          fontSize: 31,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    ],
-  );
-
-  Widget _bar(
-    Strings s,
-    DateTime date,
-    Entry? entry,
-    DateFormat weekday,
-    NumberFormat number,
-  ) {
-    final mood = entry?.mood;
-    final color = _moodColors[mood ?? 0];
-    return Semantics(
-      label: DateFormat.MMMEd(s.localeName).format(date),
-      value: entry == null ? s.noEntry : _mood(s, mood),
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Column(
-            children: [
-              _fit(mood == null ? '—' : number.format(mood), color: color),
-              const SizedBox(height: 6),
-              Container(
-                width: 22,
-                height: mood == null ? 3 : mood * 19.0,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      color.withValues(alpha: mood == null ? .28 : 1),
-                      color.withValues(alpha: .36),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              _fit(
-                weekday.format(date),
-                color: date == today ? _accent : _muted,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

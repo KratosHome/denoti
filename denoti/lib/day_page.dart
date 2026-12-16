@@ -147,15 +147,15 @@ class _DayPageState extends State<DayPage> {
           ),
       };
       _drafts.removeWhere((date, _) => !_dates.contains(date));
-      _restoreHiddenNumbers();
+      _reconcileDrafts();
       _error = false;
     } on Object {
       _error = true;
     }
   }
 
-  // A hidden input can no longer display a validation error. Keep all valid edits.
-  void _restoreHiddenNumbers() {
+  void _reconcileDrafts() {
+    final active = _areas.map((area) => area.id).toSet();
     for (final date in _drafts.keys.toList()) {
       final draft = _drafts[date]!;
       final saved = _saved[date] ?? const _Day();
@@ -166,8 +166,13 @@ class _DayPageState extends State<DayPage> {
                 ? draft.tracking.count
                 : saved.tracking.count,
           );
-      if (draft.valid && tracking == draft.tracking) continue;
-      final areas = {...draft.areas};
+      // Keep old records in history, never save an edit to a removed input.
+      final areas = {
+        for (final e in saved.areas.entries)
+          if (!active.contains(e.key)) e.key: e.value,
+        for (final e in draft.areas.entries)
+          if (active.contains(e.key)) e.key: e.value,
+      };
       for (final area in _areas.where((a) => !a.visible)) {
         final id = area.id;
         var value = areas[id];
@@ -490,49 +495,55 @@ class _DayPageState extends State<DayPage> {
           Padding(
             key: ValueKey('card-${area.id}'),
             padding: const EdgeInsets.only(bottom: 12),
-            child: AreaCard(
-              area: area,
-              entry: _current.areas[area.id] ?? AreaEntry(scale: area.scale),
-              counter: area.id == 'love' && _counterVisible
-                  ? EmojiCounter(
-                      emoji: _settings.emoji,
-                      value: _current.tracking.count,
-                      onChanged: (value) => _updateTracking(
-                        _current.tracking.copyWith(count: value),
-                      ),
-                      onHistory: () =>
-                          showCounterHistory(context, widget.store),
-                    )
-                  : null,
-              onChanged: (v) => _updateArea(area, v),
-              onEdit: () => editArea(
-                context,
-                widget.store,
-                widget.onAreasChanged,
-                area: area,
-              ),
-            ),
+            child: area.id == 'cycle'
+                ? CycleCard(
+                    key: const ValueKey('cycle-card'),
+                    store: widget.store,
+                    day: _day,
+                    today: widget.today,
+                    periods: _periods,
+                    settings: _settings,
+                    entry: _current.tracking,
+                    onChanged: _updateTracking,
+                    onPeriodsChanged: _periodsChanged,
+                    onHistory: () => showPeriodHistory(
+                      context,
+                      widget.store,
+                      _periodsChanged,
+                    ),
+                    onEdit: () => showTrackerSettings(
+                      context,
+                      widget.store,
+                      widget.onAreasChanged,
+                    ),
+                  )
+                : AreaCard(
+                    area: area,
+                    entry:
+                        _current.areas[area.id] ?? AreaEntry(scale: area.scale),
+                    counter: area.id == 'love' && _counterVisible
+                        ? EmojiCounter(
+                            emoji: _settings.emoji,
+                            value: _current.tracking.count,
+                            onChanged: (value) => _updateTracking(
+                              _current.tracking.copyWith(count: value),
+                            ),
+                            onHistory: () =>
+                                showCounterHistory(context, widget.store),
+                          )
+                        : null,
+                    onChanged: (v) => _updateArea(area, v),
+                    onEdit: () => editArea(
+                      context,
+                      widget.store,
+                      widget.onAreasChanged,
+                      area: area,
+                    ),
+                  ),
           ),
-      if (_settings.cycle)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: CycleCard(
-            key: const ValueKey('cycle-card'),
-            store: widget.store,
-            day: _day,
-            today: widget.today,
-            periods: _periods,
-            settings: _settings,
-            entry: _current.tracking,
-            onChanged: _updateTracking,
-            onPeriodsChanged: _periodsChanged,
-            onHistory: () =>
-                showPeriodHistory(context, widget.store, _periodsChanged),
-          ),
-        ),
       FilledButton.icon(
         key: const ValueKey('add-area'),
-        onPressed: () => editArea(context, widget.store, widget.onAreasChanged),
+        onPressed: () => addArea(context, widget.store, widget.onAreasChanged),
         icon: const Icon(Icons.add_rounded),
         label: Text(s.addArea),
         style: FilledButton.styleFrom(

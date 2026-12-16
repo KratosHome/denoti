@@ -167,6 +167,48 @@ class StringsHi extends Strings {
   String get editDay => '‘दिन’ टैब में खोलें';
 
   @override
+  String get statsOverview => 'सारांश';
+
+  @override
+  String get calendarAll => 'सभी पहलू';
+
+  @override
+  String get calendarDots => 'बिंदु';
+
+  @override
+  String get calendarScores => 'अंक';
+
+  @override
+  String get calendarFaces => 'चेहरे';
+
+  @override
+  String get calendarFilter => 'पहलू';
+
+  @override
+  String get calendarFilterHint => 'तारीखों के नीचे क्या दिखाएँ?';
+
+  @override
+  String get calendarMood => 'दिन का मूड';
+
+  @override
+  String get calendarUnrated => 'बिना रेटिंग';
+
+  @override
+  String get calendarAreaEmpty => 'इस दिन इस पहलू के लिए कोई प्रविष्टि नहीं है';
+
+  @override
+  String get calendarDotsHint => 'बिंदु का मतलब है कि उस दिन की प्रविष्टि है।';
+
+  @override
+  String get calendarHeartHint => 'दिल का निशान दिन की रेटिंग दिखाता है।';
+
+  @override
+  String get calendarAreaScore => 'पहलू की रेटिंग';
+
+  @override
+  String get calendarDayDetails => 'दिन की प्रविष्टि';
+
+  @override
   String get previousMonth => 'पिछला महीना';
 
   @override
@@ -305,7 +347,41 @@ class StringsHi extends Strings {
 
   @override
   String get manageHint =>
-      'बदलाव करने के लिए किसी पहलू पर टैप करें। क्रम बदलने के लिए तीरों का इस्तेमाल करें।';
+      'बदलाव करने के लिए किसी पहलू पर टैप करें। क्रम बदलने के लिए हैंडल खींचें।';
+
+  @override
+  String get removeArea => 'पहलू हटाएँ';
+
+  @override
+  String get removeAreaHint =>
+      'पिछली एंट्रियाँ सुरक्षित रहेंगी। “पहलू जोड़ें” से इस पहलू को वापस ला सकते हैं।';
+
+  @override
+  String get removeCycleHint => 'मासिक चक्र के रिमाइंडर भी बंद हो जाएँगे।';
+
+  @override
+  String get removeLoveHint => 'इमोजी काउंटर बंद हो जाएगा।';
+
+  @override
+  String get dragArea => 'क्रम बदलने के लिए खींचें';
+
+  @override
+  String get areaTemplates => 'पहले से तय पहलू';
+
+  @override
+  String get restoreArea => 'पहलू वापस लाएँ';
+
+  @override
+  String get customArea => 'अपना पहलू';
+
+  @override
+  String get removedAreas => 'हटाए गए पहलू';
+
+  @override
+  String get activeArea => 'पहले ही जोड़ा गया';
+
+  @override
+  String get enableArea => 'डायरी में जोड़ें';
 
   @override
   String get privateTrackers => 'निजी ट्रैकर';

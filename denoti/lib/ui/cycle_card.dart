@@ -24,6 +24,7 @@ class CycleCard extends StatelessWidget {
     required this.onChanged,
     required this.onPeriodsChanged,
     required this.onHistory,
+    required this.onEdit,
   });
 
   final JournalStore store;
@@ -32,7 +33,7 @@ class CycleCard extends StatelessWidget {
   final TrackerSettings settings;
   final TrackDay entry;
   final ValueChanged<TrackDay> onChanged;
-  final VoidCallback onPeriodsChanged, onHistory;
+  final VoidCallback onPeriodsChanged, onHistory, onEdit;
 
   // Period dates belong to the timeline. Only daily details go into the draft.
   Future<void> _mark(BuildContext context, Period? open) async {
@@ -161,6 +162,13 @@ class CycleCard extends StatelessWidget {
                   onPressed: onHistory,
                   icon: const Icon(Icons.calendar_month_outlined, size: 21),
                 ),
+              IconButton(
+                key: const ValueKey('cycle-edit'),
+                tooltip: s.privateTrackers,
+                color: _muted,
+                onPressed: onEdit,
+                icon: const Icon(Icons.tune_rounded, size: 21),
+              ),
             ],
           ),
           if (estimate != null) ...[

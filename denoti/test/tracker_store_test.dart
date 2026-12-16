@@ -45,9 +45,13 @@ void main() {
       ..saveDay(day, journal, {'love': area})
       ..close();
     final db = sqlite3.open('${dir.path}/denoti.sqlite');
-    db.execute(
-      'DROP TABLE tracker_settings; DROP TABLE tracking; DROP TABLE periods;',
-    );
+    db.execute('''
+      DELETE FROM areas WHERE id = 'cycle';
+      ALTER TABLE areas DROP COLUMN removed;
+      DROP TABLE tracker_settings;
+      DROP TABLE tracking;
+      DROP TABLE periods;
+    ''');
     if (conflict) db.execute('CREATE TABLE periods(dummy INTEGER)');
     db.userVersion = 2;
     db.close();

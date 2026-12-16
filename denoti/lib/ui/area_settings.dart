@@ -12,11 +12,33 @@ const _line = Color(0xff303854);
 const _muted = Color(0xffb7bfd9);
 const _caption = TextStyle(color: _muted, fontSize: 14, height: 1.45);
 
+const _danger = Color(0xffff93a7);
+
 Future<void> manageAreas(
   BuildContext context,
   JournalStore store,
   VoidCallback onChanged,
-) => _sheet(context, Strings.of(context).areas, _AreaManager(store, onChanged));
+) => _sheet<void>(
+  context,
+  Strings.of(context).areas,
+  _AreaManager(store, onChanged),
+  scrolls: true,
+);
+
+Future<void> addArea(
+  BuildContext context,
+  JournalStore store,
+  VoidCallback onChanged,
+) async {
+  final create = await _sheet<bool>(
+    context,
+    Strings.of(context).addArea,
+    _AreaPicker(store, onChanged),
+  );
+  if (create == true && context.mounted) {
+    await editArea(context, store, onChanged);
+  }
+}
 
 Future<void> editArea(
   BuildContext context,
@@ -24,31 +46,40 @@ Future<void> editArea(
   VoidCallback onChanged, {
   Area? area,
 }) {
+  if (area?.id == 'cycle') {
+    return showTrackerSettings(context, store, onChanged);
+  }
   final s = Strings.of(context);
-  return _sheet(
+  return _sheet<void>(
     context,
-    area == null ? s.addArea : s.editArea,
+    area == null ? s.customArea : s.editArea,
     _AreaEditor(store, onChanged, area, area == null ? '' : areaTitle(s, area)),
   );
 }
 
-Future<void> _sheet(BuildContext context, String title, Widget body) {
+Future<T?> _sheet<T>(
+  BuildContext context,
+  String title,
+  Widget body, {
+  bool scrolls = false,
+}) {
   FocusManager.instance.primaryFocus?.unfocus();
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<T>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,
+    enableDrag: !scrolls,
     constraints: const BoxConstraints(maxWidth: 520),
     backgroundColor: const Color(0xff101528),
     builder: (context) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
@@ -74,7 +105,15 @@ Future<void> _sheet(BuildContext context, String title, Widget body) {
                 ],
               ),
               const SizedBox(height: 12),
-              body,
+              Flexible(
+                child: scrolls
+                    ? body
+                    : SingleChildScrollView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        child: body,
+                      ),
+              ),
             ],
           ),
         ),
@@ -94,6 +133,194 @@ ButtonStyle _buttonStyle({bool secondary = false}) => FilledButton.styleFrom(
     fontSize: 16,
   ),
 );
+
+class _AreaPicker extends StatefulWidget {
+  const _AreaPicker(this.store, this.onChanged);
+  final JournalStore store;
+  final VoidCallback onChanged;
+
+  @override
+  State<_AreaPicker> createState() => _AreaPickerState();
+}
+
+class _AreaPickerState extends State<_AreaPicker> {
+  static const _builtIn = ['love', 'cycle', 'sleep', 'work', 'sport'];
+  Map<String, Area>? _choices;
+  Set<String> _active = {};
+  bool _error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    try {
+      _active = widget.store.listAreas().map((a) => a.id).toSet();
+      _choices = {
+        for (final area in widget.store.listAreas(includeRemoved: true))
+          area.id: area,
+      };
+    } on Object {
+      _choices = null;
+    }
+  }
+
+  void _restore(Area area) {
+    try {
+      widget.store.restoreArea(area.id);
+    } on Object {
+      setState(() => _error = true);
+      return;
+    }
+    widget.onChanged();
+    Navigator.pop(context);
+  }
+
+  Widget _section(String title, List<Area> items) {
+    final s = Strings.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(3, 18, 3, 9),
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+        ),
+        Material(
+          color: _card,
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final item in items) ...[
+                if (item != items.first)
+                  const Divider(height: 1, indent: 58, color: _line),
+                _choice(s, item),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _choice(Strings s, Area area) {
+    final added = _active.contains(area.id) && area.visible;
+    final label = added
+        ? s.activeArea
+        : _builtIn.contains(area.id)
+        ? s.enableArea
+        : s.restoreArea;
+    final name = areaTitle(s, area);
+    final original = _builtIn.contains(area.id)
+        ? areaTitle(s, area.copyWith(name: ''))
+        : name;
+    return ListTile(
+      key: ValueKey('template-${area.id}'),
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 0, 12, 0),
+      leading: AreaBadge(area.id),
+      title: Text(
+        name == original ? name : '$name · $original',
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: added ? _muted : Colors.white,
+        ),
+      ),
+      subtitle: added
+          ? Text(label, style: _caption.copyWith(fontSize: 12))
+          : null,
+      trailing: Icon(
+        added ? Icons.check_rounded : Icons.add_circle_outline_rounded,
+        semanticLabel: added ? null : label,
+        color: added ? _muted : _accent,
+      ),
+      enabled: !added,
+      onTap: added ? null : () => _restore(area),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final choices = _choices;
+    if (choices == null) {
+      return Column(
+        children: [
+          Text(s.readError),
+          TextButton(onPressed: () => setState(_load), child: Text(s.retry)),
+        ],
+      );
+    }
+    final templates = [for (final id in _builtIn) ?choices[id]];
+    final removed = choices.values
+        .where((a) => !_builtIn.contains(a.id) && !_active.contains(a.id))
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          key: const ValueKey('area-custom'),
+          onPressed: () => Navigator.pop(context, true),
+          style: _buttonStyle(),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(s.customArea),
+        ),
+        if (_error) Text(s.saveError, style: const TextStyle(color: _danger)),
+        if (removed.isNotEmpty) _section(s.removedAreas, removed),
+        _section(s.areaTemplates, templates),
+      ],
+    );
+  }
+}
+
+Future<bool> _confirmRemove(
+  BuildContext context,
+  JournalStore store,
+  Area area,
+) async {
+  final s = Strings.of(context);
+  final settings = store.trackerSettings;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      scrollable: true,
+      backgroundColor: _card,
+      title: Text('${s.removeArea} · ${areaTitle(s, area)}'),
+      content: Text(
+        [
+          s.removeAreaHint,
+          if (area.id == 'cycle' && settings.reminders) s.removeCycleHint,
+          if (area.id == 'love' && settings.counter) s.removeLoveHint,
+        ].join(' '),
+      ),
+      actions: [
+        TextButton(
+          key: const ValueKey('remove-cancel'),
+          onPressed: () => Navigator.pop(dialog, false),
+          child: Text(s.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('remove-confirm'),
+          onPressed: () => Navigator.pop(dialog, true),
+          style: FilledButton.styleFrom(
+            backgroundColor: _danger,
+            foregroundColor: const Color(0xff3d1020),
+          ),
+          child: Text(s.removeArea),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return false;
+  store.removeArea(area.id);
+  if (area.id == 'cycle') refreshTrackReminder(context, store);
+  return true;
+}
 
 class _AreaManager extends StatefulWidget {
   const _AreaManager(this.store, this.onChanged);
@@ -128,9 +355,20 @@ class _AreaManagerState extends State<_AreaManager> {
     widget.onChanged();
   }
 
-  void _move(String id, int to) {
+  Future<void> _remove(Area area) async {
     try {
-      widget.store.moveArea(id, to);
+      if (await _confirmRemove(context, widget.store, area) && mounted) {
+        _changed();
+      }
+    } on Object {
+      if (mounted) setState(() => _saveError = true);
+    }
+  }
+
+  void _move(int from, int to) {
+    if (from == to) return;
+    try {
+      widget.store.moveArea(_areas![from].id, to);
     } on Object {
       setState(() => _saveError = true);
       return;
@@ -138,60 +376,89 @@ class _AreaManagerState extends State<_AreaManager> {
     _changed();
   }
 
-  Widget _row(Area area, int index, int count) {
+  Widget _row(Area area, int index) {
     final s = Strings.of(context);
     final title = areaTitle(s, area);
-    return Row(
+    final detail = area.id == 'cycle'
+        ? s.periodHistory
+        : area.visible
+        ? scaleTitle(s, area.scale)
+        : s.hidden;
+    return Padding(
       key: ValueKey(area.id),
-      children: [
-        Expanded(
-          child: InkWell(
-            key: ValueKey('manage-${area.id}'),
-            onTap: () => editArea(context, widget.store, _changed, area: area),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 4, 14),
-              child: Row(
-                children: [
-                  AreaBadge(area.id),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: area.visible ? Colors.white : _muted,
-                          ),
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Material(
+        color: _card,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: _line),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                key: ValueKey('manage-${area.id}'),
+                onTap: () =>
+                    editArea(context, widget.store, _changed, area: area),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 13, 2, 13),
+                  child: Row(
+                    children: [
+                      AreaBadge(area.id),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: area.visible ? Colors.white : _muted,
+                              ),
+                            ),
+                            Text(
+                              detail,
+                              style: _caption.copyWith(fontSize: 13),
+                            ),
+                          ],
                         ),
-                        Text(
-                          area.visible ? scaleTitle(s, area.scale) : s.hidden,
-                          style: _caption,
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
-        for (final up in [true, false])
-          IconButton(
-            key: ValueKey('area-${up ? 'up' : 'down'}-${area.id}'),
-            tooltip: '${up ? s.moveUp : s.moveDown} · $title',
-            onPressed: (up ? index == 0 : index == count - 1)
-                ? null
-                : () => _move(area.id, index + (up ? -1 : 1)),
-            color: _accent,
-            icon: Icon(
-              up ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-              size: 21,
+            IconButton(
+              key: ValueKey('area-remove-${area.id}'),
+              tooltip: '${s.removeArea} · $title',
+              onPressed: () => _remove(area),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                size: 21,
+                color: _danger,
+              ),
             ),
-          ),
-      ],
+            ReorderableDragStartListener(
+              key: ValueKey('area-drag-${area.id}'),
+              index: index,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.grab,
+                child: SizedBox.square(
+                  dimension: 48,
+                  child: Icon(
+                    Icons.drag_handle_rounded,
+                    color: _muted,
+                    semanticLabel: '${s.dragArea} · $title',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -199,43 +466,61 @@ class _AreaManagerState extends State<_AreaManager> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final areas = _areas;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (areas == null) ...[
+    if (areas == null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           Text(s.readError),
           TextButton(onPressed: () => setState(_load), child: Text(s.retry)),
-        ] else ...[
-          Text(s.manageHint, style: _caption),
-          const SizedBox(height: 16),
-          Material(
-            color: _card,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: _line),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: ReorderableListView.builder(
+            key: const ValueKey('manage-area-list'),
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            primary: false,
+            buildDefaultDragHandles: false,
+            header: areas.isEmpty
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(s.manageHint, style: _caption),
+                  ),
+            itemCount: areas.length,
+            itemBuilder: (context, index) => _row(areas[index], index),
+            onReorderItem: _move,
+            proxyDecorator: (child, index, animation) => Material(
+              color: Colors.transparent,
+              elevation: 8,
+              shadowColor: Colors.black54,
+              borderRadius: BorderRadius.circular(16),
+              child: child,
             ),
-            child: Column(
+            footer: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (int i = 0; i < areas.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: _line),
-                  _row(areas[i], i, areas.length),
-                ],
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  key: const ValueKey('area-new'),
+                  style: _buttonStyle(secondary: true),
+                  onPressed: () => addArea(context, widget.store, _changed),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(s.addArea),
+                ),
+                _privateSettings(widget.store, _changed),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          if (_saveError) Text(s.saveError, style: _caption),
-          FilledButton.icon(
-            key: const ValueKey('area-new'),
-            style: _buttonStyle(secondary: true),
-            onPressed: () => editArea(context, widget.store, _changed),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(s.addArea),
-          ),
-          _privateSettings(widget.store, _changed),
-        ],
-        const SizedBox(height: 12),
+        ),
+        if (_saveError)
+          Text(s.saveError, style: const TextStyle(color: _danger)),
+        const SizedBox(height: 10),
         FilledButton(
           key: const ValueKey('area-done'),
           style: _buttonStyle(),
@@ -318,11 +603,13 @@ class _AreaEditorState extends State<_AreaEditor> {
       unit: field.isEmpty ? '' : _unit.text.trim(),
     );
     try {
-      final duplicate = widget.store.listAreas().any(
-        (other) =>
-            other.id != area.id &&
-            areaTitle(s, other).toLowerCase() == name.toLowerCase(),
-      );
+      final duplicate = widget.store
+          .listAreas(includeRemoved: true)
+          .any(
+            (other) =>
+                other.id != area.id &&
+                areaTitle(s, other).toLowerCase() == name.toLowerCase(),
+          );
       if (duplicate) {
         _invalidName(s.duplicateName);
         return;
@@ -522,6 +809,24 @@ class _AreaEditorState extends State<_AreaEditor> {
           onPressed: _save,
           child: Text(s.saveArea, textAlign: TextAlign.center),
         ),
+        if (widget.area case final area?)
+          TextButton.icon(
+            key: const ValueKey('area-editor-remove'),
+            style: TextButton.styleFrom(foregroundColor: _danger),
+            onPressed: () async {
+              try {
+                if (await _confirmRemove(context, widget.store, area) &&
+                    context.mounted) {
+                  widget.onChanged();
+                  Navigator.pop(context);
+                }
+              } on Object {
+                if (mounted) setState(() => _saveError = true);
+              }
+            },
+            icon: const Icon(Icons.delete_outline_rounded, size: 20),
+            label: Text(s.removeArea),
+          ),
       ],
     );
   }

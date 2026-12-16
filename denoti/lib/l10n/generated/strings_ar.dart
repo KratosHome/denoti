@@ -166,6 +166,48 @@ class StringsAr extends Strings {
   String get editDay => 'فتح في تبويب «اليوم»';
 
   @override
+  String get statsOverview => 'نظرة عامة';
+
+  @override
+  String get calendarAll => 'كل الجوانب';
+
+  @override
+  String get calendarDots => 'نقاط';
+
+  @override
+  String get calendarScores => 'درجات';
+
+  @override
+  String get calendarFaces => 'وجوه';
+
+  @override
+  String get calendarFilter => 'الجانب';
+
+  @override
+  String get calendarFilterHint => 'ماذا تريد أن يظهر تحت كل تاريخ؟';
+
+  @override
+  String get calendarMood => 'مزاج اليوم';
+
+  @override
+  String get calendarUnrated => 'بلا تقييم';
+
+  @override
+  String get calendarAreaEmpty => 'لا توجد تدوينة لهذا الجانب في هذا اليوم';
+
+  @override
+  String get calendarDotsHint => 'تشير النقطة إلى يوم فيه تدوينة.';
+
+  @override
+  String get calendarHeartHint => 'يُظهر القلب تقييم اليوم.';
+
+  @override
+  String get calendarAreaScore => 'تقييم الجانب';
+
+  @override
+  String get calendarDayDetails => 'تدوينة اليوم';
+
+  @override
   String get previousMonth => 'الشهر السابق';
 
   @override
@@ -304,7 +346,41 @@ class StringsAr extends Strings {
 
   @override
   String get manageHint =>
-      'اضغط على أحد الجوانب لتعديله. استخدم الأسهم لتغيير الترتيب.';
+      'اضغط على أحد الجوانب لتعديله. اسحب المقبض لتغيير الترتيب.';
+
+  @override
+  String get removeArea => 'إزالة الجانب';
+
+  @override
+  String get removeAreaHint =>
+      'ستبقى تدويناتك السابقة محفوظة. يمكنك استعادة هذا الجانب من «إضافة جانب».';
+
+  @override
+  String get removeCycleHint => 'سيتم أيضًا إيقاف تذكيرات الدورة الشهرية.';
+
+  @override
+  String get removeLoveHint => 'سيتم إيقاف عدّاد الرموز التعبيرية.';
+
+  @override
+  String get dragArea => 'اسحب لتغيير الترتيب';
+
+  @override
+  String get areaTemplates => 'جوانب جاهزة';
+
+  @override
+  String get restoreArea => 'استعادة الجانب';
+
+  @override
+  String get customArea => 'جانب مخصص';
+
+  @override
+  String get removedAreas => 'الجوانب المُزالة';
+
+  @override
+  String get activeArea => 'تمت الإضافة مسبقًا';
+
+  @override
+  String get enableArea => 'إضافة إلى اليوميات';
 
   @override
   String get privateTrackers => 'المتتبّعات الخاصة';

@@ -168,6 +168,50 @@ class StringsDe extends Strings {
   String get editDay => 'In „Tag“ öffnen';
 
   @override
+  String get statsOverview => 'Übersicht';
+
+  @override
+  String get calendarAll => 'Alle Bereiche';
+
+  @override
+  String get calendarDots => 'Punkte';
+
+  @override
+  String get calendarScores => 'Zahlen';
+
+  @override
+  String get calendarFaces => 'Smileys';
+
+  @override
+  String get calendarFilter => 'Bereich';
+
+  @override
+  String get calendarFilterHint => 'Was soll unter dem Datum stehen?';
+
+  @override
+  String get calendarMood => 'Tagesstimmung';
+
+  @override
+  String get calendarUnrated => 'Unbewertet';
+
+  @override
+  String get calendarAreaEmpty =>
+      'Für diesen Bereich gibt es an diesem Tag keinen Eintrag';
+
+  @override
+  String get calendarDotsHint => 'Ein Punkt markiert einen Tag mit Eintrag.';
+
+  @override
+  String get calendarHeartHint =>
+      'Das Herz zeigt die Bewertung für diesen Tag.';
+
+  @override
+  String get calendarAreaScore => 'Bewertung des Bereichs';
+
+  @override
+  String get calendarDayDetails => 'Tageseintrag';
+
+  @override
   String get previousMonth => 'Vorheriger Monat';
 
   @override
@@ -306,7 +350,42 @@ class StringsDe extends Strings {
 
   @override
   String get manageHint =>
-      'Tippe auf einen Bereich, um ihn zu bearbeiten. Mit den Pfeilen änderst du die Reihenfolge.';
+      'Tippe auf einen Bereich, um ihn zu bearbeiten. Ziehe am Griff, um die Reihenfolge zu ändern.';
+
+  @override
+  String get removeArea => 'Bereich entfernen';
+
+  @override
+  String get removeAreaHint =>
+      'Deine bisherigen Einträge bleiben erhalten. Über „Bereich hinzufügen“ kannst du diesen Bereich wiederherstellen.';
+
+  @override
+  String get removeCycleHint =>
+      'Auch die Zykluserinnerungen werden deaktiviert.';
+
+  @override
+  String get removeLoveHint => 'Der Emoji-Zähler wird deaktiviert.';
+
+  @override
+  String get dragArea => 'Zum Sortieren ziehen';
+
+  @override
+  String get areaTemplates => 'Vorgegebene Bereiche';
+
+  @override
+  String get restoreArea => 'Bereich wiederherstellen';
+
+  @override
+  String get customArea => 'Eigener Bereich';
+
+  @override
+  String get removedAreas => 'Entfernte Bereiche';
+
+  @override
+  String get activeArea => 'Bereits hinzugefügt';
+
+  @override
+  String get enableArea => 'Zum Tagebuch hinzufügen';
 
   @override
   String get privateTrackers => 'Private Tracker';

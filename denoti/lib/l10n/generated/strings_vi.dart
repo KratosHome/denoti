@@ -167,6 +167,48 @@ class StringsVi extends Strings {
   String get editDay => 'Mở trong mục Ngày';
 
   @override
+  String get statsOverview => 'Tổng quan';
+
+  @override
+  String get calendarAll => 'Tất cả các mục';
+
+  @override
+  String get calendarDots => 'Chấm';
+
+  @override
+  String get calendarScores => 'Điểm';
+
+  @override
+  String get calendarFaces => 'Biểu cảm';
+
+  @override
+  String get calendarFilter => 'Mục';
+
+  @override
+  String get calendarFilterHint => 'Hiển thị gì dưới mỗi ngày?';
+
+  @override
+  String get calendarMood => 'Tâm trạng trong ngày';
+
+  @override
+  String get calendarUnrated => 'Chưa chấm điểm';
+
+  @override
+  String get calendarAreaEmpty => 'Ngày này chưa có ghi chép cho mục này';
+
+  @override
+  String get calendarDotsHint => 'Dấu chấm đánh dấu ngày có ghi chép.';
+
+  @override
+  String get calendarHeartHint => 'Trái tim cho biết đánh giá của ngày đó.';
+
+  @override
+  String get calendarAreaScore => 'Điểm của mục';
+
+  @override
+  String get calendarDayDetails => 'Nhật ký trong ngày';
+
+  @override
   String get previousMonth => 'Tháng trước';
 
   @override
@@ -305,7 +347,41 @@ class StringsVi extends Strings {
 
   @override
   String get manageHint =>
-      'Chạm vào một mục để chỉnh sửa. Dùng mũi tên để thay đổi thứ tự.';
+      'Chạm vào một mục để chỉnh sửa. Kéo tay nắm để thay đổi thứ tự.';
+
+  @override
+  String get removeArea => 'Xóa mục';
+
+  @override
+  String get removeAreaHint =>
+      'Các ghi chép cũ vẫn được giữ lại. Bạn có thể khôi phục mục này qua “Thêm mục”.';
+
+  @override
+  String get removeCycleHint => 'Lời nhắc về chu kỳ kinh nguyệt cũng sẽ tắt.';
+
+  @override
+  String get removeLoveHint => 'Bộ đếm emoji sẽ tắt.';
+
+  @override
+  String get dragArea => 'Kéo để đổi thứ tự';
+
+  @override
+  String get areaTemplates => 'Mục có sẵn';
+
+  @override
+  String get restoreArea => 'Khôi phục mục';
+
+  @override
+  String get customArea => 'Mục tùy chỉnh';
+
+  @override
+  String get removedAreas => 'Mục đã xóa';
+
+  @override
+  String get activeArea => 'Đã thêm';
+
+  @override
+  String get enableArea => 'Thêm vào nhật ký';
 
   @override
   String get privateTrackers => 'Theo dõi riêng tư';

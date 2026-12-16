@@ -168,6 +168,49 @@ class StringsBn extends Strings {
   String get editDay => '‘দিন’ ট্যাবে খুলুন';
 
   @override
+  String get statsOverview => 'সারাংশ';
+
+  @override
+  String get calendarAll => 'সব বিষয়';
+
+  @override
+  String get calendarDots => 'বিন্দু';
+
+  @override
+  String get calendarScores => 'স্কোর';
+
+  @override
+  String get calendarFaces => 'মুখভঙ্গি';
+
+  @override
+  String get calendarFilter => 'বিষয়';
+
+  @override
+  String get calendarFilterHint => 'তারিখের নিচে কী দেখাবেন?';
+
+  @override
+  String get calendarMood => 'দিনের মেজাজ';
+
+  @override
+  String get calendarUnrated => 'মূল্যায়ন নেই';
+
+  @override
+  String get calendarAreaEmpty => 'এই দিনে এই বিষয়ে কোনো লেখা নেই';
+
+  @override
+  String get calendarDotsHint =>
+      'যেদিন কিছু লিখেছেন, সেদিন একটি বিন্দু দেখা যায়।';
+
+  @override
+  String get calendarHeartHint => 'হৃদয় চিহ্নটি দিনের মূল্যায়ন দেখায়।';
+
+  @override
+  String get calendarAreaScore => 'বিষয়ের মূল্যায়ন';
+
+  @override
+  String get calendarDayDetails => 'দিনের লেখা';
+
+  @override
   String get previousMonth => 'আগের মাস';
 
   @override
@@ -306,7 +349,41 @@ class StringsBn extends Strings {
 
   @override
   String get manageHint =>
-      'সম্পাদনা করতে কোনো বিষয়ে ট্যাপ করুন। ক্রম বদলাতে তীরচিহ্নগুলো ব্যবহার করুন।';
+      'কোনো বিষয় সম্পাদনা করতে সেটিতে ট্যাপ করুন। ক্রম বদলাতে হাতলটি টেনে সরান।';
+
+  @override
+  String get removeArea => 'বিষয় সরান';
+
+  @override
+  String get removeAreaHint =>
+      'আগের লেখাগুলো থেকে যাবে। “বিষয় যোগ করুন” থেকে এই বিষয়টি ফিরিয়ে আনতে পারবেন।';
+
+  @override
+  String get removeCycleHint => 'মাসিক চক্রের রিমাইন্ডারও বন্ধ হয়ে যাবে।';
+
+  @override
+  String get removeLoveHint => 'ইমোজি কাউন্টার বন্ধ হয়ে যাবে।';
+
+  @override
+  String get dragArea => 'ক্রম বদলাতে টেনে সরান';
+
+  @override
+  String get areaTemplates => 'পূর্বনির্ধারিত বিষয়';
+
+  @override
+  String get restoreArea => 'বিষয় ফিরিয়ে আনুন';
+
+  @override
+  String get customArea => 'নিজস্ব বিষয়';
+
+  @override
+  String get removedAreas => 'সরানো বিষয়';
+
+  @override
+  String get activeArea => 'ইতিমধ্যে যোগ করা হয়েছে';
+
+  @override
+  String get enableArea => 'ডায়েরিতে যোগ করুন';
 
   @override
   String get privateTrackers => 'ব্যক্তিগত ট্র্যাকার';

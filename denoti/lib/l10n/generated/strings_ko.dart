@@ -164,6 +164,48 @@ class StringsKo extends Strings {
   String get editDay => '‘하루’에서 열기';
 
   @override
+  String get statsOverview => '요약';
+
+  @override
+  String get calendarAll => '모든 영역';
+
+  @override
+  String get calendarDots => '점';
+
+  @override
+  String get calendarScores => '점수';
+
+  @override
+  String get calendarFaces => '표정';
+
+  @override
+  String get calendarFilter => '영역';
+
+  @override
+  String get calendarFilterHint => '날짜 아래에 무엇을 표시할까요?';
+
+  @override
+  String get calendarMood => '하루 기분';
+
+  @override
+  String get calendarUnrated => '평가 없음';
+
+  @override
+  String get calendarAreaEmpty => '이날은 이 영역에 기록이 없어요';
+
+  @override
+  String get calendarDotsHint => '기록이 있는 날은 점으로 표시돼요.';
+
+  @override
+  String get calendarHeartHint => '하트는 그날의 평가를 나타내요.';
+
+  @override
+  String get calendarAreaScore => '영역별 평가';
+
+  @override
+  String get calendarDayDetails => '하루 기록';
+
+  @override
   String get previousMonth => '이전 달';
 
   @override
@@ -299,7 +341,40 @@ class StringsKo extends Strings {
   String get invalidNumber => '정수를 입력해 주세요';
 
   @override
-  String get manageHint => '영역을 눌러 편집하고 화살표로 순서를 바꿀 수 있어요.';
+  String get manageHint => '영역을 눌러 편집하세요. 손잡이를 드래그하면 순서를 바꿀 수 있어요.';
+
+  @override
+  String get removeArea => '영역 삭제';
+
+  @override
+  String get removeAreaHint => '이전 기록은 그대로 남아요. ‘영역 추가’에서 이 영역을 복원할 수 있어요.';
+
+  @override
+  String get removeCycleHint => '생리 주기 알림도 꺼져요.';
+
+  @override
+  String get removeLoveHint => '이모지 카운터가 꺼져요.';
+
+  @override
+  String get dragArea => '드래그하여 순서 변경';
+
+  @override
+  String get areaTemplates => '기본 영역';
+
+  @override
+  String get restoreArea => '영역 복원';
+
+  @override
+  String get customArea => '나만의 영역';
+
+  @override
+  String get removedAreas => '삭제한 영역';
+
+  @override
+  String get activeArea => '이미 추가됨';
+
+  @override
+  String get enableArea => '일기에 추가';
 
   @override
   String get privateTrackers => '비공개 기록';

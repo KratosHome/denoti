@@ -14,7 +14,7 @@ typedef Entry = ({int? mood, String note});
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 3;
+  static const _schemaVersion = 4;
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),
@@ -109,7 +109,13 @@ class JournalStore {
         );
       ''');
       for (final area in _defaults) {
-        putArea(area);
+        _db.execute(
+          '''
+          INSERT INTO areas(id, name, scale, visible, field, unit, position)
+          VALUES (?, '', ?, ?, '', '', (SELECT count(*) FROM areas))
+          ''',
+          [area.id, area.scale.name, area.visible ? 1 : 0],
+        );
       }
     }
     if (version < 3) {
@@ -139,7 +145,17 @@ class JournalStore {
           end TEXT CHECK (end IS NULL OR end >= start)
         );
       ''');
-      setTrackerSettings(const TrackerSettings());
+      _writeTrackerSettings(const TrackerSettings());
+    }
+    if (version < 4) {
+      // The cycle row only participates in ordering. Its entries remain private.
+      _db.execute('''
+        ALTER TABLE areas ADD COLUMN removed INTEGER NOT NULL DEFAULT 0
+          CHECK (removed IN (0,1));
+        INSERT INTO areas(id, name, scale, visible, field, unit, position, removed)
+        SELECT 'cycle', '', 'faces', 1, '', '', (SELECT count(*) FROM areas), 1 - cycle
+        FROM tracker_settings WHERE id = 1;
+      ''');
     }
     _db.userVersion = _schemaVersion;
   }
@@ -179,6 +195,17 @@ class JournalStore {
   }
 
   void setTrackerSettings(TrackerSettings value) {
+    _transaction(() {
+      final previous = trackerSettings;
+      _writeTrackerSettings(value);
+      if (value.cycle != previous.cycle) {
+        _markRemoved('cycle', !value.cycle);
+      }
+      if (value.counter && !previous.counter) _markRemoved('love', false);
+    });
+  }
+
+  void _writeTrackerSettings(TrackerSettings value) {
     if (value.emoji.trim().isEmpty) throw ArgumentError('Missing emoji');
     if ((value.cycleLength ?? 1) <= 0 || (value.periodLength ?? 1) <= 0) {
       throw ArgumentError('Lengths must be positive');
@@ -201,7 +228,7 @@ class JournalStore {
         value.emoji,
         value.cycleLength,
         value.periodLength,
-        value.reminders ? 1 : 0,
+        value.cycle && value.reminders ? 1 : 0,
         value.reminderMinutes,
       ],
     );
@@ -308,22 +335,41 @@ class JournalStore {
     };
   }
 
-  List<Area> listAreas() {
-    final rows = _db.select('SELECT * FROM areas ORDER BY position');
-    return [
-      for (final row in rows)
-        Area(
-          id: row['id'] as String,
-          name: row['name'] as String,
-          scale: AreaScale.values.byName(row['scale'] as String),
-          visible: row['visible'] == 1,
-          field: row['field'] as String,
-          unit: row['unit'] as String,
-        ),
-    ];
+  /// History and the restore picker can also request removed definitions.
+  List<Area> listAreas({bool includeRemoved = false}) {
+    final rows = _db.select(
+      'SELECT * FROM areas WHERE removed = 0 OR ? ORDER BY position',
+      [includeRemoved ? 1 : 0],
+    );
+    return rows.map(_area).toList();
   }
 
+  // Hidden and archived definitions are needed when browsing older records.
+  List<Area> historyAreas() => _db
+      .select('''
+    SELECT * FROM areas
+    WHERE id <> 'cycle' AND (
+      (removed = 0 AND visible = 1)
+      OR id IN (SELECT area_id FROM area_entries)
+    )
+    ORDER BY removed, position
+  ''')
+      .map(_area)
+      .toList();
+
+  static Area _area(Row row) => Area(
+    id: row['id'] as String,
+    name: row['name'] as String,
+    scale: AreaScale.values.byName(row['scale'] as String),
+    visible: row['visible'] == 1,
+    field: row['field'] as String,
+    unit: row['unit'] as String,
+  );
+
   void putArea(Area value) {
+    if (value.id == 'cycle') {
+      throw ArgumentError('Use tracker settings to configure the cycle');
+    }
     if (value.id.trim().isEmpty ||
         (value.name.trim().isEmpty &&
             !_defaults.any((a) => a.id == value.id))) {
@@ -336,6 +382,7 @@ class JournalStore {
       ON CONFLICT(id) DO UPDATE SET
         name = excluded.name, scale = excluded.scale, visible = excluded.visible,
         field = excluded.field, unit = excluded.unit
+      WHERE areas.removed = 0
     ''',
       [
         value.id,
@@ -346,29 +393,65 @@ class JournalStore {
         value.unit,
       ],
     );
+    if (_db.updatedRows == 0) {
+      throw StateError('Restore the removed area before editing it');
+    }
+  }
+
+  void _markRemoved(String id, bool removed) {
+    _db.execute(
+      removed
+          ? 'UPDATE areas SET removed = 1 WHERE id = ?'
+          : 'UPDATE areas SET removed = 0, visible = 1 WHERE id = ?',
+      [id],
+    );
+    if (_db.updatedRows == 0) {
+      throw ArgumentError.value(id, 'id', 'Unknown area');
+    }
+  }
+
+  void removeArea(String id) {
+    _transaction(() {
+      _markRemoved(id, true);
+      if (id == 'cycle') {
+        _db.execute('UPDATE tracker_settings SET cycle = 0, reminders = 0');
+      } else if (id == 'love') {
+        _db.execute('UPDATE tracker_settings SET counter = 0');
+      }
+    });
+  }
+
+  void restoreArea(String id) {
+    _transaction(() {
+      _markRemoved(id, false);
+      if (id == 'cycle') {
+        _db.execute(
+          'UPDATE tracker_settings SET cycle = 1, reminders = 0 WHERE cycle = 0',
+        );
+      }
+    });
   }
 
   void moveArea(String id, int newIndex) {
     _transaction(() {
-      final rows = _db.select('SELECT id FROM areas ORDER BY position');
+      final rows = _db.select(
+        'SELECT id, position FROM areas WHERE removed = 0 ORDER BY position',
+      );
       final oldIndex = rows.indexWhere((row) => row['id'] == id);
       if (oldIndex == -1) throw ArgumentError.value(id, 'id', 'Unknown area');
       RangeError.checkValidIndex(newIndex, rows, 'newIndex');
       if (newIndex == oldIndex) return;
       final down = oldIndex < newIndex;
+      // Indices refer to the active list. The database also keeps removed rows.
+      final from = rows[oldIndex]['position'] as int;
+      final to = rows[newIndex]['position'] as int;
       _db.execute(
         '''
         UPDATE areas
         SET position = CASE WHEN id = ? THEN ? ELSE position + ? END
         WHERE position BETWEEN ? AND ?
       ''',
-        [
-          id,
-          newIndex,
-          down ? -1 : 1,
-          down ? oldIndex : newIndex,
-          down ? newIndex : oldIndex,
-        ],
+        [id, to, down ? -1 : 1, down ? from : to, down ? to : from],
       );
     });
   }
@@ -418,7 +501,8 @@ class JournalStore {
     );
   }
 
-  /// Replaces the entire day. Include hidden areas to keep their data.
+  /// Replaces the active day. Include hidden areas to keep their data.
+  /// Removed areas retain their last saved values until restored.
   /// Omitting tracking preserves any stored private data.
   void saveDay(
     DateTime day,
@@ -427,19 +511,36 @@ class JournalStore {
     TrackDay? tracking,
   }) {
     final key = _key(day);
-    final records = areas.entries.where((e) => !e.value.isEmpty).toList();
     _transaction(() {
+      if (areas.containsKey('cycle')) {
+        throw ArgumentError('Cycle details belong in private tracking');
+      }
+      final removed = _db.select(
+        '''
+        SELECT a.id, e.day FROM areas a
+        LEFT JOIN area_entries e ON e.area_id = a.id AND e.day = ?
+        WHERE a.removed = 1
+        ''',
+        [key],
+      );
+      final ids = removed.map((r) => r['id'] as String).toSet();
+      final records = areas.entries
+          .where((e) => !e.value.isEmpty && !ids.contains(e.key))
+          .toList();
+      final hasAreas =
+          records.isNotEmpty || removed.any((r) => r['day'] != null);
       if (tracking != null) {
         _writeTracking(key, tracking);
-        if (entry.mood == null &&
-            entry.note.trim().isEmpty &&
-            records.isEmpty) {
+        if (entry.mood == null && entry.note.trim().isEmpty && !hasAreas) {
           _db.execute('DELETE FROM entries WHERE day = ?', [key]);
           return;
         }
       }
-      _writeEntry(key, entry, records.isNotEmpty);
-      _db.execute('DELETE FROM area_entries WHERE day = ?', [key]);
+      _writeEntry(key, entry, hasAreas);
+      _db.execute(
+        'DELETE FROM area_entries WHERE day = ? AND area_id IN (SELECT id FROM areas WHERE removed = 0)',
+        [key],
+      );
       if (records.isEmpty) return;
       final insert = _db.prepare('''
         INSERT INTO area_entries(day, area_id, scale, rating, note, duration, walk, metric, field, unit)

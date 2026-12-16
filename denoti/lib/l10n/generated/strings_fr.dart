@@ -168,6 +168,48 @@ class StringsFr extends Strings {
   String get editDay => 'Ouvrir dans « Jour »';
 
   @override
+  String get statsOverview => 'Aperçu';
+
+  @override
+  String get calendarAll => 'Tous les domaines';
+
+  @override
+  String get calendarDots => 'Points';
+
+  @override
+  String get calendarScores => 'Notes';
+
+  @override
+  String get calendarFaces => 'Visages';
+
+  @override
+  String get calendarFilter => 'Domaine';
+
+  @override
+  String get calendarFilterHint => 'Que veux-tu voir sous chaque date ?';
+
+  @override
+  String get calendarMood => 'Humeur du jour';
+
+  @override
+  String get calendarUnrated => 'Sans note';
+
+  @override
+  String get calendarAreaEmpty => 'Aucune entrée pour ce domaine ce jour-là';
+
+  @override
+  String get calendarDotsHint => 'Un point indique un jour avec une entrée.';
+
+  @override
+  String get calendarHeartHint => 'Le cœur indique la note du jour.';
+
+  @override
+  String get calendarAreaScore => 'Note du domaine';
+
+  @override
+  String get calendarDayDetails => 'Entrée du jour';
+
+  @override
   String get previousMonth => 'Mois précédent';
 
   @override
@@ -306,7 +348,42 @@ class StringsFr extends Strings {
 
   @override
   String get manageHint =>
-      'Touche un domaine pour le modifier. Utilise les flèches pour changer l’ordre.';
+      'Touche un domaine pour le modifier. Fais glisser la poignée pour changer l’ordre.';
+
+  @override
+  String get removeArea => 'Retirer le domaine';
+
+  @override
+  String get removeAreaHint =>
+      'Tes entrées précédentes seront conservées. Tu pourras rétablir ce domaine via « Ajouter un domaine ».';
+
+  @override
+  String get removeCycleHint =>
+      'Les rappels du cycle seront également désactivés.';
+
+  @override
+  String get removeLoveHint => 'Le compteur avec emoji sera désactivé.';
+
+  @override
+  String get dragArea => 'Fais glisser pour réorganiser';
+
+  @override
+  String get areaTemplates => 'Domaines prédéfinis';
+
+  @override
+  String get restoreArea => 'Rétablir le domaine';
+
+  @override
+  String get customArea => 'Domaine personnalisé';
+
+  @override
+  String get removedAreas => 'Domaines retirés';
+
+  @override
+  String get activeArea => 'Déjà ajouté';
+
+  @override
+  String get enableArea => 'Ajouter au journal';
 
   @override
   String get privateTrackers => 'Suivis privés';

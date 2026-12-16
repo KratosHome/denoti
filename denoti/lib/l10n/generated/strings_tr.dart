@@ -168,6 +168,48 @@ class StringsTr extends Strings {
   String get editDay => 'Gün sekmesinde aç';
 
   @override
+  String get statsOverview => 'Genel bakış';
+
+  @override
+  String get calendarAll => 'Tüm alanlar';
+
+  @override
+  String get calendarDots => 'Noktalar';
+
+  @override
+  String get calendarScores => 'Puanlar';
+
+  @override
+  String get calendarFaces => 'İfadeler';
+
+  @override
+  String get calendarFilter => 'Alan';
+
+  @override
+  String get calendarFilterHint => 'Tarihlerin altında ne gösterilsin?';
+
+  @override
+  String get calendarMood => 'Günün ruh hâli';
+
+  @override
+  String get calendarUnrated => 'Puansız';
+
+  @override
+  String get calendarAreaEmpty => 'O gün bu alanda kayıt yok';
+
+  @override
+  String get calendarDotsHint => 'Nokta, kayıt olan günü gösterir.';
+
+  @override
+  String get calendarHeartHint => 'Kalp, o günün puanını gösterir.';
+
+  @override
+  String get calendarAreaScore => 'Alan puanı';
+
+  @override
+  String get calendarDayDetails => 'Günün kaydı';
+
+  @override
   String get previousMonth => 'Önceki ay';
 
   @override
@@ -306,7 +348,41 @@ class StringsTr extends Strings {
 
   @override
   String get manageHint =>
-      'Düzenlemek için bir alana dokun. Sıralamayı değiştirmek için okları kullan.';
+      'Düzenlemek için bir alana dokun. Sıralamayı değiştirmek için tutamacı sürükle.';
+
+  @override
+  String get removeArea => 'Alanı kaldır';
+
+  @override
+  String get removeAreaHint =>
+      'Önceki kayıtların saklanır. Bu alanı “Alan ekle” seçeneğiyle geri yükleyebilirsin.';
+
+  @override
+  String get removeCycleHint => 'Döngü hatırlatıcıları da kapatılacak.';
+
+  @override
+  String get removeLoveHint => 'Emojili sayaç kapatılacak.';
+
+  @override
+  String get dragArea => 'Sıralamak için sürükle';
+
+  @override
+  String get areaTemplates => 'Hazır alanlar';
+
+  @override
+  String get restoreArea => 'Alanı geri yükle';
+
+  @override
+  String get customArea => 'Özel alan';
+
+  @override
+  String get removedAreas => 'Kaldırılan alanlar';
+
+  @override
+  String get activeArea => 'Zaten eklendi';
+
+  @override
+  String get enableArea => 'Günlüğe ekle';
 
   @override
   String get privateTrackers => 'Özel takipler';

@@ -168,6 +168,48 @@ class StringsNl extends Strings {
   String get editDay => 'Open in ‘Dag’';
 
   @override
+  String get statsOverview => 'Overzicht';
+
+  @override
+  String get calendarAll => 'Alle gebieden';
+
+  @override
+  String get calendarDots => 'Stippen';
+
+  @override
+  String get calendarScores => 'Scores';
+
+  @override
+  String get calendarFaces => 'Smileys';
+
+  @override
+  String get calendarFilter => 'Gebied';
+
+  @override
+  String get calendarFilterHint => 'Wat wil je onder elke datum zien?';
+
+  @override
+  String get calendarMood => 'Stemming van de dag';
+
+  @override
+  String get calendarUnrated => 'Geen score';
+
+  @override
+  String get calendarAreaEmpty => 'Geen notitie voor dit gebied op deze dag';
+
+  @override
+  String get calendarDotsHint => 'Een stip markeert een dag met een notitie.';
+
+  @override
+  String get calendarHeartHint => 'Het hartje toont de score voor die dag.';
+
+  @override
+  String get calendarAreaScore => 'Score per gebied';
+
+  @override
+  String get calendarDayDetails => 'Dagboekpagina';
+
+  @override
   String get previousMonth => 'Vorige maand';
 
   @override
@@ -306,7 +348,42 @@ class StringsNl extends Strings {
 
   @override
   String get manageHint =>
-      'Tik op een gebied om het te wijzigen. Verander de volgorde met de pijlen.';
+      'Tik op een gebied om het te wijzigen. Versleep de greep om de volgorde te veranderen.';
+
+  @override
+  String get removeArea => 'Verwijder gebied';
+
+  @override
+  String get removeAreaHint =>
+      'Je eerdere notities blijven bewaard. Je kunt dit gebied herstellen via ‘Voeg gebied toe’.';
+
+  @override
+  String get removeCycleHint =>
+      'Ook de herinneringen voor je cyclus worden uitgeschakeld.';
+
+  @override
+  String get removeLoveHint => 'De teller met emoji wordt uitgeschakeld.';
+
+  @override
+  String get dragArea => 'Sleep om de volgorde te wijzigen';
+
+  @override
+  String get areaTemplates => 'Standaardgebieden';
+
+  @override
+  String get restoreArea => 'Herstel gebied';
+
+  @override
+  String get customArea => 'Eigen gebied';
+
+  @override
+  String get removedAreas => 'Verwijderde gebieden';
+
+  @override
+  String get activeArea => 'Al toegevoegd';
+
+  @override
+  String get enableArea => 'Voeg toe aan dagboek';
 
   @override
   String get privateTrackers => 'Privétrackers';

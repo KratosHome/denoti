@@ -8,6 +8,7 @@ import '../l10n/generated/strings.dart';
 import '../welcome_page.dart';
 import 'area_settings.dart';
 import 'alerts.dart';
+import 'alarm_session.dart';
 import 'sound_settings.dart';
 import 'insights.dart';
 import 'languages.dart';
@@ -50,9 +51,14 @@ class _JournalShellState extends State<JournalShell>
     WidgetsBinding.instance.addObserver(this);
     _updateDay();
     _refill = Timer.periodic(const Duration(hours: 1), (_) {
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
       final alerts = alertsFor(widget.store);
-      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
-          alerts.state.value.needed) {
+      if (alarmsFor(widget.store).state.value.needed) {
+        unawaited(alarmsFor(widget.store).refresh(Strings.of(context)));
+      }
+      if (alerts.state.value.needed) {
         unawaited(alerts.refresh());
       }
     });
@@ -75,6 +81,7 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _refreshAlerts() {
+    unawaited(alarmsFor(widget.store).refresh(Strings.of(context)));
     unawaited(alertsFor(widget.store).refresh());
     unawaited(syncTrackReminder(widget.store, Strings.of(context)));
   }

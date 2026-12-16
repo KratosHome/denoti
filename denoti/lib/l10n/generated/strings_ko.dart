@@ -74,6 +74,101 @@ class StringsKo extends Strings {
   String get reminders => '미리 알림';
 
   @override
+  String get alarms => '알람';
+
+  @override
+  String get alarm => '알람';
+
+  @override
+  String get alarmAdd => '알람 추가';
+
+  @override
+  String get alarmNew => '새 알람';
+
+  @override
+  String get alarmEdit => '알람 편집';
+
+  @override
+  String get alarmDelete => '알람 삭제';
+
+  @override
+  String get alarmRemoveHint => '이 알람을 삭제하면 미뤄 둔 알람도 취소돼요.';
+
+  @override
+  String get alarmName => '알람 이름';
+
+  @override
+  String get alarmWake => '기상';
+
+  @override
+  String get alarmNext => '다음 알람';
+
+  @override
+  String get alarmEmpty => '아직 알람이 없어요';
+
+  @override
+  String get alarmNoNext => '예정된 알람이 없어요';
+
+  @override
+  String get alarmSnooze => '10분 후 다시 알림';
+
+  @override
+  String get alarmStop => '정지';
+
+  @override
+  String get alarmSnoozed => '다시 알림 대기 중';
+
+  @override
+  String get alarmRinging => '시간이 됐어요';
+
+  @override
+  String get alarmTest => '소리 미리 듣기';
+
+  @override
+  String get alarmPermission => '알람 허용';
+
+  @override
+  String get alarmDenied => '시스템 설정에서 알람이 꺼져 있어요. 일정은 저장됐어요.';
+
+  @override
+  String get alarmFallback =>
+      '이 기기에서는 일반 미리 알림만 사용할 수 있어요. 알림 소리는 알림 및 집중 모드 설정에 따라 달라져요.';
+
+  @override
+  String get alarmLimit => '일부 알람을 예약하지 못했어요. 사용하지 않는 알람을 끄거나 예약 기간을 줄여 주세요.';
+
+  @override
+  String get alarmPast => '현재보다 늦은 시간을 선택하거나 반복 설정을 변경해 주세요.';
+
+  @override
+  String get alarmSignal => '알람 시간';
+
+  @override
+  String get alarmEnabled => '켜짐';
+
+  @override
+  String get alarmDisabled => '꺼짐';
+
+  @override
+  String get alarmUnavailable => '알람을 설정하지 못했어요. 권한을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get alarmHorizon =>
+      '복잡한 일정의 경우 Denoti는 가까운 알람부터 미리 예약해요. 다음 알람을 예약하려면 주기적으로 앱을 열어 주세요.';
+
+  @override
+  String get alarmUsage => 'Denoti는 화면이 잠겨 있어도 설정한 시간에 알람을 울려요.';
+
+  @override
+  String get alarmPreview => '테스트';
+
+  @override
+  String get alarmCancelSnooze => '다시 알림 취소';
+
+  @override
+  String get alarmCheck => '알람 테스트';
+
+  @override
   String get newReminder => '새 미리 알림';
 
   @override

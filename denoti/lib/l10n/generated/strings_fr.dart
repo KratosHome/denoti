@@ -76,6 +76,106 @@ class StringsFr extends Strings {
   String get reminders => 'Rappels';
 
   @override
+  String get alarms => 'Alarmes';
+
+  @override
+  String get alarm => 'Alarme';
+
+  @override
+  String get alarmAdd => 'Ajouter une alarme';
+
+  @override
+  String get alarmNew => 'Nouvelle alarme';
+
+  @override
+  String get alarmEdit => 'Modifier l’alarme';
+
+  @override
+  String get alarmDelete => 'Supprimer l’alarme';
+
+  @override
+  String get alarmRemoveHint =>
+      'Cette alarme sera supprimée, y compris tout rappel reporté.';
+
+  @override
+  String get alarmName => 'Nom de l’alarme';
+
+  @override
+  String get alarmWake => 'Réveil';
+
+  @override
+  String get alarmNext => 'Prochaine alarme';
+
+  @override
+  String get alarmEmpty => 'Pas encore d’alarme';
+
+  @override
+  String get alarmNoNext => 'Aucune alarme prévue';
+
+  @override
+  String get alarmSnooze => 'Reporter de 10 min';
+
+  @override
+  String get alarmStop => 'Arrêter';
+
+  @override
+  String get alarmSnoozed => 'Reportée';
+
+  @override
+  String get alarmRinging => 'C’est l’heure';
+
+  @override
+  String get alarmTest => 'Tester le son';
+
+  @override
+  String get alarmPermission => 'Autoriser les alarmes';
+
+  @override
+  String get alarmDenied =>
+      'Les alarmes sont désactivées dans les réglages système. Ton programme est enregistré.';
+
+  @override
+  String get alarmFallback =>
+      'Seuls les rappels ordinaires sont disponibles sur cet appareil. Le son dépend des réglages de notifications et du mode de concentration.';
+
+  @override
+  String get alarmLimit =>
+      'Certaines alarmes n’ont pas pu être programmées. Désactive celles que tu n’utilises pas ou raccourcis la période prévue.';
+
+  @override
+  String get alarmPast => 'Choisis une heure à venir ou modifie la répétition.';
+
+  @override
+  String get alarmSignal => 'Heure de l’alarme';
+
+  @override
+  String get alarmEnabled => 'Activée';
+
+  @override
+  String get alarmDisabled => 'Désactivée';
+
+  @override
+  String get alarmUnavailable =>
+      'Impossible de programmer l’alarme. Vérifie les autorisations et réessaie.';
+
+  @override
+  String get alarmHorizon =>
+      'Pour les horaires complexes, Denoti programme les prochaines alarmes à l’avance. Ouvre régulièrement l’app pour ajouter les suivantes.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti utilise des alarmes pour te prévenir à l’heure choisie, même quand l’écran est verrouillé.';
+
+  @override
+  String get alarmPreview => 'Test';
+
+  @override
+  String get alarmCancelSnooze => 'Annuler le report';
+
+  @override
+  String get alarmCheck => 'Tester l’alarme';
+
+  @override
   String get newReminder => 'Nouveau rappel';
 
   @override

@@ -76,6 +76,106 @@ class StringsHi extends Strings {
   String get reminders => 'रिमाइंडर';
 
   @override
+  String get alarms => 'अलार्म';
+
+  @override
+  String get alarm => 'अलार्म';
+
+  @override
+  String get alarmAdd => 'अलार्म जोड़ें';
+
+  @override
+  String get alarmNew => 'नया अलार्म';
+
+  @override
+  String get alarmEdit => 'अलार्म बदलें';
+
+  @override
+  String get alarmDelete => 'अलार्म हटाएँ';
+
+  @override
+  String get alarmRemoveHint =>
+      'यह अलार्म हटा दिया जाएगा। अगर इसे स्नूज़ किया गया है, तो वह भी रद्द हो जाएगा।';
+
+  @override
+  String get alarmName => 'अलार्म का नाम';
+
+  @override
+  String get alarmWake => 'जागना';
+
+  @override
+  String get alarmNext => 'अगला अलार्म';
+
+  @override
+  String get alarmEmpty => 'अभी कोई अलार्म नहीं है';
+
+  @override
+  String get alarmNoNext => 'कोई अलार्म तय नहीं है';
+
+  @override
+  String get alarmSnooze => '10 मिनट के लिए स्नूज़ करें';
+
+  @override
+  String get alarmStop => 'रोकें';
+
+  @override
+  String get alarmSnoozed => 'स्नूज़ किया गया';
+
+  @override
+  String get alarmRinging => 'समय हो गया';
+
+  @override
+  String get alarmTest => 'आवाज़ जाँचें';
+
+  @override
+  String get alarmPermission => 'अलार्म की अनुमति दें';
+
+  @override
+  String get alarmDenied =>
+      'सिस्टम सेटिंग्स में अलार्म बंद हैं। शेड्यूल सहेज लिया गया है।';
+
+  @override
+  String get alarmFallback =>
+      'इस डिवाइस पर सिर्फ़ सामान्य रिमाइंडर उपलब्ध हैं। आवाज़ सूचनाओं और फ़ोकस मोड की सेटिंग्स पर निर्भर करती है।';
+
+  @override
+  String get alarmLimit =>
+      'कुछ अलार्म सेट नहीं हो सके। ज़रूरत न होने पर कुछ अलार्म बंद करें या शेड्यूल की अवधि घटाएँ।';
+
+  @override
+  String get alarmPast => 'आगे का समय चुनें या दोहराने की सेटिंग्स बदलें।';
+
+  @override
+  String get alarmSignal => 'अलार्म का समय';
+
+  @override
+  String get alarmEnabled => 'चालू';
+
+  @override
+  String get alarmDisabled => 'बंद';
+
+  @override
+  String get alarmUnavailable =>
+      'अलार्म सेट नहीं हो सका। अनुमतियाँ जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get alarmHorizon =>
+      'जटिल शेड्यूल के लिए Denoti अगले कुछ अलार्म पहले ही सेट कर देता है। आगे के अलार्म सेट करने के लिए नियमित रूप से ऐप खोलें।';
+
+  @override
+  String get alarmUsage =>
+      'Denoti आपके चुने हुए समय पर आपको सूचित करने के लिए अलार्म का उपयोग करता है, भले ही स्क्रीन लॉक हो।';
+
+  @override
+  String get alarmPreview => 'परीक्षण';
+
+  @override
+  String get alarmCancelSnooze => 'स्नूज़ रद्द करें';
+
+  @override
+  String get alarmCheck => 'अलार्म जाँचें';
+
+  @override
   String get newReminder => 'नया रिमाइंडर';
 
   @override

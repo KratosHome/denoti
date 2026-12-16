@@ -76,6 +76,107 @@ class StringsTr extends Strings {
   String get reminders => 'Hatırlatmalar';
 
   @override
+  String get alarms => 'Alarmlar';
+
+  @override
+  String get alarm => 'Alarm';
+
+  @override
+  String get alarmAdd => 'Alarm ekle';
+
+  @override
+  String get alarmNew => 'Yeni alarm';
+
+  @override
+  String get alarmEdit => 'Alarmı düzenle';
+
+  @override
+  String get alarmDelete => 'Alarmı sil';
+
+  @override
+  String get alarmRemoveHint =>
+      'Bu alarm ve varsa ertelenen uyarısı silinecek.';
+
+  @override
+  String get alarmName => 'Alarm adı';
+
+  @override
+  String get alarmWake => 'Uyan';
+
+  @override
+  String get alarmNext => 'Sonraki alarm';
+
+  @override
+  String get alarmEmpty => 'Henüz alarm yok';
+
+  @override
+  String get alarmNoNext => 'Planlanmış alarm yok';
+
+  @override
+  String get alarmSnooze => '10 dk ertele';
+
+  @override
+  String get alarmStop => 'Durdur';
+
+  @override
+  String get alarmSnoozed => 'Ertelendi';
+
+  @override
+  String get alarmRinging => 'Vakit geldi';
+
+  @override
+  String get alarmTest => 'Sesi dene';
+
+  @override
+  String get alarmPermission => 'Alarmlara izin ver';
+
+  @override
+  String get alarmDenied =>
+      'Sistem ayarlarında alarmlar kapalı. Programın kaydedildi.';
+
+  @override
+  String get alarmFallback =>
+      'Bu aygıtta yalnızca standart anımsatıcılar kullanılabilir. Ses, bildirim ve Odak ayarlarına bağlıdır.';
+
+  @override
+  String get alarmLimit =>
+      'Bazı alarmlar planlanamadı. Kullanmadığın alarmları kapat veya programı kısalt.';
+
+  @override
+  String get alarmPast =>
+      'İleri bir saat seç veya yineleme ayarlarını değiştir.';
+
+  @override
+  String get alarmSignal => 'Alarm saati';
+
+  @override
+  String get alarmEnabled => 'Açık';
+
+  @override
+  String get alarmDisabled => 'Kapalı';
+
+  @override
+  String get alarmUnavailable =>
+      'Alarm kurulamadı. İzinleri kontrol edip tekrar dene.';
+
+  @override
+  String get alarmHorizon =>
+      'Karmaşık programlarda Denoti yaklaşan alarmları önceden ayarlar. Sonraki alarmları planlamak için uygulamayı düzenli olarak aç.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti, ekran kilitliyken bile seçtiğin saatte seni uyarmak için alarmları kullanır.';
+
+  @override
+  String get alarmPreview => 'Test';
+
+  @override
+  String get alarmCancelSnooze => 'Ertelemeyi iptal et';
+
+  @override
+  String get alarmCheck => 'Alarmı dene';
+
+  @override
   String get newReminder => 'Yeni hatırlatma';
 
   @override

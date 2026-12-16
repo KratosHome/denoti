@@ -76,6 +76,106 @@ class StringsId extends Strings {
   String get reminders => 'Pengingat';
 
   @override
+  String get alarms => 'Alarm';
+
+  @override
+  String get alarm => 'Alarm';
+
+  @override
+  String get alarmAdd => 'Tambah alarm';
+
+  @override
+  String get alarmNew => 'Alarm baru';
+
+  @override
+  String get alarmEdit => 'Edit alarm';
+
+  @override
+  String get alarmDelete => 'Hapus alarm';
+
+  @override
+  String get alarmRemoveHint =>
+      'Alarm ini dan bunyi alarm yang ditunda akan dihapus.';
+
+  @override
+  String get alarmName => 'Nama alarm';
+
+  @override
+  String get alarmWake => 'Bangun tidur';
+
+  @override
+  String get alarmNext => 'Alarm berikutnya';
+
+  @override
+  String get alarmEmpty => 'Belum ada alarm';
+
+  @override
+  String get alarmNoNext => 'Tidak ada alarm terjadwal';
+
+  @override
+  String get alarmSnooze => 'Tunda 10 menit';
+
+  @override
+  String get alarmStop => 'Hentikan';
+
+  @override
+  String get alarmSnoozed => 'Ditunda';
+
+  @override
+  String get alarmRinging => 'Sudah waktunya';
+
+  @override
+  String get alarmTest => 'Uji bunyi';
+
+  @override
+  String get alarmPermission => 'Izinkan alarm';
+
+  @override
+  String get alarmDenied =>
+      'Alarm dinonaktifkan di pengaturan sistem. Jadwal sudah disimpan.';
+
+  @override
+  String get alarmFallback =>
+      'Perangkat ini hanya mendukung pengingat biasa. Bunyi bergantung pada pengaturan notifikasi dan mode Fokus.';
+
+  @override
+  String get alarmLimit =>
+      'Beberapa alarm tidak dapat dijadwalkan. Matikan alarm yang tidak digunakan atau perpendek jadwal.';
+
+  @override
+  String get alarmPast => 'Pilih waktu yang akan datang atau ubah pengulangan.';
+
+  @override
+  String get alarmSignal => 'Waktu alarm';
+
+  @override
+  String get alarmEnabled => 'Aktif';
+
+  @override
+  String get alarmDisabled => 'Nonaktif';
+
+  @override
+  String get alarmUnavailable =>
+      'Alarm tidak dapat dijadwalkan. Periksa izin lalu coba lagi.';
+
+  @override
+  String get alarmHorizon =>
+      'Untuk jadwal yang rumit, Denoti menyiapkan beberapa alarm terdekat. Buka aplikasi secara berkala untuk menjadwalkan alarm berikutnya.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti menggunakan alarm untuk memberi tahu Anda pada waktu yang dipilih, meskipun layar terkunci.';
+
+  @override
+  String get alarmPreview => 'Uji coba';
+
+  @override
+  String get alarmCancelSnooze => 'Batalkan penundaan';
+
+  @override
+  String get alarmCheck => 'Uji alarm';
+
+  @override
   String get newReminder => 'Pengingat baru';
 
   @override

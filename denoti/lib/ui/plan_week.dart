@@ -44,7 +44,7 @@ class _PlanWeek extends StatelessWidget {
     );
   }
 
-  Widget header(BuildContext context, {required bool reminders}) {
+  Widget header(BuildContext context, {required _PlansTab tab}) {
     final s = Strings.of(context);
     return Row(
       children: [
@@ -63,7 +63,7 @@ class _PlanWeek extends StatelessWidget {
             ),
           ),
         ),
-        if (!reminders && selected != today)
+        if (tab == _PlansTab.tasks && selected != today)
           IconButton(
             key: const ValueKey('plan-today'),
             tooltip: s.today,
@@ -71,7 +71,7 @@ class _PlanWeek extends StatelessWidget {
             color: _lavender,
             icon: const Icon(Icons.today_outlined, size: 21),
           ),
-        if (!reminders)
+        if (tab == _PlansTab.tasks)
           IconButton(
             key: const ValueKey('plan-prev-week'),
             tooltip: s.planPrevWeek,
@@ -79,7 +79,7 @@ class _PlanWeek extends StatelessWidget {
             color: _lavender,
             icon: const Icon(Icons.chevron_left_rounded),
           ),
-        if (!reminders)
+        if (tab == _PlansTab.tasks)
           IconButton(
             key: const ValueKey('plan-next-week'),
             tooltip: s.planNextWeek,
@@ -89,8 +89,16 @@ class _PlanWeek extends StatelessWidget {
           ),
         const SizedBox(width: 8),
         IconButton.filled(
-          key: ValueKey(reminders ? 'reminder-add' : 'plan-add'),
-          tooltip: reminders ? s.addReminder : s.planAdd,
+          key: ValueKey(switch (tab) {
+            _PlansTab.tasks => 'plan-add',
+            _PlansTab.reminders => 'reminder-add',
+            _PlansTab.alarms => 'alarm-add',
+          }),
+          tooltip: switch (tab) {
+            _PlansTab.tasks => s.planAdd,
+            _PlansTab.reminders => s.addReminder,
+            _PlansTab.alarms => s.alarmAdd,
+          },
           style: IconButton.styleFrom(
             backgroundColor: _lavender,
             foregroundColor: _ink,

@@ -1,7 +1,12 @@
 import 'package:sqlite3/sqlite3.dart';
 
-/// Remove only the 06 additions when building a legacy database for tests.
+void restoreV7Fixture(Database db) {
+  db.execute('DROP TABLE alarms');
+  db.userVersion = 7;
+}
+
 void restoreV6Fixture(Database db) {
+  restoreV7Fixture(db);
   db.execute('''
     DROP TABLE reminders;
     DROP TABLE sound_settings;

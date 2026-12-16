@@ -73,6 +73,99 @@ class StringsZh extends Strings {
   String get reminders => '提醒';
 
   @override
+  String get alarms => '闹钟';
+
+  @override
+  String get alarm => '闹钟';
+
+  @override
+  String get alarmAdd => '添加闹钟';
+
+  @override
+  String get alarmNew => '新建闹钟';
+
+  @override
+  String get alarmEdit => '编辑闹钟';
+
+  @override
+  String get alarmDelete => '删除闹钟';
+
+  @override
+  String get alarmRemoveHint => '删除此闹钟后，稍后提醒也将取消。';
+
+  @override
+  String get alarmName => '闹钟名称';
+
+  @override
+  String get alarmWake => '起床';
+
+  @override
+  String get alarmNext => '下次响铃';
+
+  @override
+  String get alarmEmpty => '还没有闹钟';
+
+  @override
+  String get alarmNoNext => '暂无响铃计划';
+
+  @override
+  String get alarmSnooze => '10 分钟后再响';
+
+  @override
+  String get alarmStop => '停止';
+
+  @override
+  String get alarmSnoozed => '已推迟';
+
+  @override
+  String get alarmRinging => '时间到了';
+
+  @override
+  String get alarmTest => '试听铃声';
+
+  @override
+  String get alarmPermission => '允许闹钟';
+
+  @override
+  String get alarmDenied => '系统设置中的闹钟权限已关闭。计划已保存。';
+
+  @override
+  String get alarmFallback => '此设备仅支持普通提醒。提示音取决于通知和专注模式的设置。';
+
+  @override
+  String get alarmLimit => '部分闹钟无法安排。请关闭不需要的闹钟或缩短重复周期。';
+
+  @override
+  String get alarmPast => '请选择未来的时间或更改重复设置。';
+
+  @override
+  String get alarmSignal => '响铃时间';
+
+  @override
+  String get alarmEnabled => '已开启';
+
+  @override
+  String get alarmDisabled => '已关闭';
+
+  @override
+  String get alarmUnavailable => '无法设置闹钟。请检查权限后重试。';
+
+  @override
+  String get alarmHorizon => '对于复杂的时间表，Denoti 会预先安排最近几次响铃。请定期打开应用以安排后续响铃。';
+
+  @override
+  String get alarmUsage => 'Denoti 使用闹钟在你选择的时间提醒你，即使屏幕已锁定也能响铃。';
+
+  @override
+  String get alarmPreview => '测试';
+
+  @override
+  String get alarmCancelSnooze => '取消稍后提醒';
+
+  @override
+  String get alarmCheck => '测试闹钟';
+
+  @override
   String get newReminder => '新建提醒';
 
   @override

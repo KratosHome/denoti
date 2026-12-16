@@ -16,11 +16,13 @@ import FlutterMacOS
 final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
   private let center = UNUserNotificationCenter.current()
   private var lastUpdate: Task<Void, Never>?
+  private var alarmChannel: FlutterMethodChannel?
   private var player: AVAudioPlayer?
   private var pickerResult: FlutterResult?
 
   func register(_ messenger: FlutterBinaryMessenger) {
     center.delegate = self
+    connectAlarms(messenger)
     let alerts = FlutterMethodChannel(name: "app.denoti.journal/alerts", binaryMessenger: messenger)
     alerts.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
@@ -35,11 +37,94 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
     }
   }
 
+  private func connectAlarms(_ messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "app.denoti.journal/alarms", binaryMessenger: messenger)
+    alarmChannel = channel
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self else { return result(FlutterMethodNotImplemented) }
+      let args = call.arguments as? [String: Any] ?? [:]
+      if call.method == "settings" {
+        #if os(iOS) && canImport(AlarmKit) && !targetEnvironment(macCatalyst)
+        if #available(iOS 26.0, *), let url = URL(string: UIApplication.openSettingsURLString) {
+          UIApplication.shared.open(url, options: [:]) { result($0) }
+          return
+        }
+        #endif
+        self.openSettings(result)
+        return
+      }
+      self.enqueue {
+        let id = args["id"] as? Int ?? 0
+        let action = args["action"] as? String ?? ""
+        #if os(iOS) && canImport(AlarmKit) && !targetEnvironment(macCatalyst)
+        if #available(iOS 26.0, *) {
+          let system = DenotiSystemAlarms.shared
+          switch call.method {
+          case "sync": result(await system.sync(args))
+          case "snapshot": result(system.snapshot())
+          case "control": result(await system.control(action, id: id))
+          default: result(FlutterMethodNotImplemented)
+          }
+          return
+        }
+        #endif
+        let local = DenotiAlarmReminders.shared
+        switch call.method {
+        case "sync": result(await local.sync(args))
+        case "snapshot": result(await local.snapshot())
+        case "control": result(await local.control(action, id: id))
+        default: result(FlutterMethodNotImplemented)
+        }
+      }
+    }
+    #if os(iOS) && canImport(AlarmKit) && !targetEnvironment(macCatalyst)
+    if #available(iOS 26.0, *) {
+      DenotiSystemAlarms.shared.startObserving { [weak self] in
+        self?.alarmChannel?.invokeMethod("changed", arguments: nil)
+      }
+      // Remove any old notification-based schedules left after upgrading iOS.
+      enqueue { await DenotiAlarmReminders.shared.clear() }
+      return
+    }
+    #endif
+    enqueue { await DenotiAlarmReminders.shared.startup() }
+  }
+
+  private func enqueue(_ work: @escaping @MainActor () async -> Void) {
+    let previous = lastUpdate
+    lastUpdate = Task {
+      await previous?.value
+      await work()
+    }
+  }
+
+  nonisolated func userNotificationCenter(
+    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    guard response.notification.request.identifier.hasPrefix("denoti.alarm.") else {
+      return completionHandler()
+    }
+    Task { @MainActor in
+      enqueue {
+        await DenotiAlarmReminders.shared.handle(response)
+        self.alarmChannel?.invokeMethod("changed", arguments: nil)
+        completionHandler()
+      }
+    }
+  }
+
   nonisolated func userNotificationCenter(
     _ center: UNUserNotificationCenter,
     willPresent notification: UNNotification,
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
+    if notification.request.identifier.hasPrefix("denoti.alarm.") {
+      Task { @MainActor in
+        DenotiAlarmReminders.shared.presented(notification)
+        alarmChannel?.invokeMethod("changed", arguments: nil)
+      }
+    }
     let sound = notification.request.content.sound
     completionHandler(sound == nil ? [.banner, .list] : [.banner, .list, .sound])
   }
@@ -63,6 +148,14 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
       case "preview":
         player?.stop()
         player = nil
+        if sound == "system" {
+          #if os(iOS)
+          AudioServicesPlayAlertSound(1005)
+          #else
+          NSSound.beep()
+          #endif
+          return result(1000)
+        }
         if sound != "silent" {
           let preview = try AVAudioPlayer(contentsOf: SoundFiles.location(sound))
           guard preview.play() else { throw SoundError.invalid }
@@ -316,7 +409,7 @@ private enum SoundError: String, Error {
   }
 }
 
-private enum SoundFiles {
+enum SoundFiles {
   private static let builtins: Set<String> = ["dew", "orbit", "chime", "tide"]
 
   private static func customID(_ uuid: UUID) -> String {

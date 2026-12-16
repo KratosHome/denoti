@@ -76,6 +76,106 @@ class StringsIt extends Strings {
   String get reminders => 'Promemoria';
 
   @override
+  String get alarms => 'Sveglie';
+
+  @override
+  String get alarm => 'Sveglia';
+
+  @override
+  String get alarmAdd => 'Aggiungi sveglia';
+
+  @override
+  String get alarmNew => 'Nuova sveglia';
+
+  @override
+  String get alarmEdit => 'Modifica sveglia';
+
+  @override
+  String get alarmDelete => 'Elimina sveglia';
+
+  @override
+  String get alarmRemoveHint =>
+      'La sveglia verrà eliminata insieme all’eventuale avviso posticipato.';
+
+  @override
+  String get alarmName => 'Nome della sveglia';
+
+  @override
+  String get alarmWake => 'Sveglia mattutina';
+
+  @override
+  String get alarmNext => 'Prossima sveglia';
+
+  @override
+  String get alarmEmpty => 'Non hai ancora sveglie';
+
+  @override
+  String get alarmNoNext => 'Nessuna sveglia programmata';
+
+  @override
+  String get alarmSnooze => 'Posticipa di 10 min';
+
+  @override
+  String get alarmStop => 'Interrompi';
+
+  @override
+  String get alarmSnoozed => 'Posticipata';
+
+  @override
+  String get alarmRinging => 'È ora';
+
+  @override
+  String get alarmTest => 'Prova suono';
+
+  @override
+  String get alarmPermission => 'Consenti sveglie';
+
+  @override
+  String get alarmDenied =>
+      'Le sveglie sono disattivate nelle impostazioni di sistema. La programmazione è salvata.';
+
+  @override
+  String get alarmFallback =>
+      'Su questo dispositivo sono disponibili solo i normali promemoria. Il suono dipende dalle impostazioni delle notifiche e della modalità Full immersion.';
+
+  @override
+  String get alarmLimit =>
+      'Non è stato possibile programmare alcune sveglie. Disattiva quelle che non usi o riduci il periodo di ripetizione.';
+
+  @override
+  String get alarmPast => 'Scegli un orario futuro o modifica la ripetizione.';
+
+  @override
+  String get alarmSignal => 'Ora della sveglia';
+
+  @override
+  String get alarmEnabled => 'Attiva';
+
+  @override
+  String get alarmDisabled => 'Disattivata';
+
+  @override
+  String get alarmUnavailable =>
+      'Impossibile impostare la sveglia. Controlla le autorizzazioni e riprova.';
+
+  @override
+  String get alarmHorizon =>
+      'Per le ripetizioni complesse, Denoti imposta in anticipo le prossime sveglie. Apri regolarmente l’app per programmare le successive.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti usa le sveglie per avvisarti all’ora che hai scelto, anche con lo schermo bloccato.';
+
+  @override
+  String get alarmPreview => 'Prova';
+
+  @override
+  String get alarmCancelSnooze => 'Annulla il posticipo';
+
+  @override
+  String get alarmCheck => 'Prova sveglia';
+
+  @override
   String get newReminder => 'Nuovo promemoria';
 
   @override

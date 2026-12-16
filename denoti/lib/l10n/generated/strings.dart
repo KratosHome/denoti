@@ -256,6 +256,192 @@ abstract class Strings {
   /// **'Reminders'**
   String get reminders;
 
+  /// No description provided for @alarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms'**
+  String get alarms;
+
+  /// No description provided for @alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alarm;
+
+  /// No description provided for @alarmAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add alarm'**
+  String get alarmAdd;
+
+  /// No description provided for @alarmNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New alarm'**
+  String get alarmNew;
+
+  /// No description provided for @alarmEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit alarm'**
+  String get alarmEdit;
+
+  /// No description provided for @alarmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete alarm'**
+  String get alarmDelete;
+
+  /// No description provided for @alarmRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This alarm and any snoozed alert will be deleted.'**
+  String get alarmRemoveHint;
+
+  /// No description provided for @alarmName.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm name'**
+  String get alarmName;
+
+  /// No description provided for @alarmWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up'**
+  String get alarmWake;
+
+  /// No description provided for @alarmNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next alarm'**
+  String get alarmNext;
+
+  /// No description provided for @alarmEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No alarms yet'**
+  String get alarmEmpty;
+
+  /// No description provided for @alarmNoNext.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming alarms'**
+  String get alarmNoNext;
+
+  /// No description provided for @alarmSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze for 10 min'**
+  String get alarmSnooze;
+
+  /// No description provided for @alarmStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get alarmStop;
+
+  /// No description provided for @alarmSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed'**
+  String get alarmSnoozed;
+
+  /// No description provided for @alarmRinging.
+  ///
+  /// In en, this message translates to:
+  /// **'It’s time'**
+  String get alarmRinging;
+
+  /// No description provided for @alarmTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test sound'**
+  String get alarmTest;
+
+  /// No description provided for @alarmPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow alarms'**
+  String get alarmPermission;
+
+  /// No description provided for @alarmDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms are off in system settings. Your schedule is saved.'**
+  String get alarmDenied;
+
+  /// No description provided for @alarmFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Only standard reminders are available on this device. Sound depends on your notification and Focus settings.'**
+  String get alarmFallback;
+
+  /// No description provided for @alarmLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Some alarms couldn’t be scheduled. Turn off unused alarms or shorten the schedule.'**
+  String get alarmLimit;
+
+  /// No description provided for @alarmPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a future time or change the repeat settings.'**
+  String get alarmPast;
+
+  /// No description provided for @alarmSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm time'**
+  String get alarmSignal;
+
+  /// No description provided for @alarmEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get alarmEnabled;
+
+  /// No description provided for @alarmDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get alarmDisabled;
+
+  /// No description provided for @alarmUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t schedule the alarm. Check permissions and try again.'**
+  String get alarmUnavailable;
+
+  /// No description provided for @alarmHorizon.
+  ///
+  /// In en, this message translates to:
+  /// **'For custom schedules, Denoti sets the next few alarms in advance. Open the app regularly to schedule more.'**
+  String get alarmHorizon;
+
+  /// No description provided for @alarmUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti uses alarms to alert you at the time you choose, even when your screen is locked.'**
+  String get alarmUsage;
+
+  /// No description provided for @alarmPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get alarmPreview;
+
+  /// No description provided for @alarmCancelSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel snooze'**
+  String get alarmCancelSnooze;
+
+  /// No description provided for @alarmCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Test alarm'**
+  String get alarmCheck;
+
   /// No description provided for @newReminder.
   ///
   /// In en, this message translates to:

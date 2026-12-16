@@ -11,6 +11,7 @@ export 'area.dart';
 export 'recurrence.dart';
 export 'trackers.dart';
 
+part 'alarms.dart';
 part 'plans.dart';
 part 'reminders.dart';
 
@@ -19,7 +20,7 @@ typedef Entry = ({int? mood, String note});
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 7;
+  static const _schemaVersion = 8;
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),
@@ -169,6 +170,9 @@ class JournalStore {
     }
     if (version < 7) {
       _db.execute(_reminderSchema);
+    }
+    if (version < 8) {
+      _db.execute(_alarmSchema);
     }
     _db.userVersion = _schemaVersion;
   }

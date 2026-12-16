@@ -77,6 +77,107 @@ class StringsBn extends Strings {
   String get reminders => 'রিমাইন্ডার';
 
   @override
+  String get alarms => 'অ্যালার্ম';
+
+  @override
+  String get alarm => 'অ্যালার্ম';
+
+  @override
+  String get alarmAdd => 'অ্যালার্ম যোগ করুন';
+
+  @override
+  String get alarmNew => 'নতুন অ্যালার্ম';
+
+  @override
+  String get alarmEdit => 'অ্যালার্ম বদলান';
+
+  @override
+  String get alarmDelete => 'অ্যালার্ম মুছুন';
+
+  @override
+  String get alarmRemoveHint =>
+      'এই অ্যালার্মটি মুছে যাবে এবং স্নুজ করা থাকলে সেটিও বাতিল হবে।';
+
+  @override
+  String get alarmName => 'অ্যালার্মের নাম';
+
+  @override
+  String get alarmWake => 'ঘুম থেকে ওঠা';
+
+  @override
+  String get alarmNext => 'পরবর্তী অ্যালার্ম';
+
+  @override
+  String get alarmEmpty => 'এখনও কোনো অ্যালার্ম নেই';
+
+  @override
+  String get alarmNoNext => 'কোনো অ্যালার্ম সেট করা নেই';
+
+  @override
+  String get alarmSnooze => '১০ মিনিট স্নুজ করুন';
+
+  @override
+  String get alarmStop => 'থামান';
+
+  @override
+  String get alarmSnoozed => 'স্নুজ করা হয়েছে';
+
+  @override
+  String get alarmRinging => 'সময় হয়েছে';
+
+  @override
+  String get alarmTest => 'শব্দ পরীক্ষা করুন';
+
+  @override
+  String get alarmPermission => 'অ্যালার্মের অনুমতি দিন';
+
+  @override
+  String get alarmDenied =>
+      'সিস্টেম সেটিংসে অ্যালার্ম বন্ধ আছে। সময়সূচি সংরক্ষিত হয়েছে।';
+
+  @override
+  String get alarmFallback =>
+      'এই ডিভাইসে শুধু সাধারণ রিমাইন্ডার পাওয়া যায়। শব্দ হবে কি না তা বিজ্ঞপ্তি ও ফোকাস মোডের সেটিংসের ওপর নির্ভর করে।';
+
+  @override
+  String get alarmLimit =>
+      'কিছু অ্যালার্ম সেট করা যায়নি। অপ্রয়োজনীয় অ্যালার্ম বন্ধ করুন বা সময়সূচির মেয়াদ কমান।';
+
+  @override
+  String get alarmPast =>
+      'পরবর্তী কোনো সময় বেছে নিন বা পুনরাবৃত্তির সেটিংস বদলান।';
+
+  @override
+  String get alarmSignal => 'অ্যালার্মের সময়';
+
+  @override
+  String get alarmEnabled => 'চালু';
+
+  @override
+  String get alarmDisabled => 'বন্ধ';
+
+  @override
+  String get alarmUnavailable =>
+      'অ্যালার্ম সেট করা যায়নি। অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।';
+
+  @override
+  String get alarmHorizon =>
+      'জটিল সময়সূচির ক্ষেত্রে Denoti আসন্ন কয়েকটি অ্যালার্ম আগেই সেট করে। পরের অ্যালার্মগুলো সেট করতে নিয়মিত অ্যাপ খুলুন।';
+
+  @override
+  String get alarmUsage =>
+      'স্ক্রিন লক থাকলেও আপনার বেছে নেওয়া সময়ে জানাতে Denoti অ্যালার্ম ব্যবহার করে।';
+
+  @override
+  String get alarmPreview => 'পরীক্ষা';
+
+  @override
+  String get alarmCancelSnooze => 'স্নুজ বাতিল করুন';
+
+  @override
+  String get alarmCheck => 'অ্যালার্ম পরীক্ষা করুন';
+
+  @override
   String get newReminder => 'নতুন রিমাইন্ডার';
 
   @override

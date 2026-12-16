@@ -76,6 +76,107 @@ class StringsDe extends Strings {
   String get reminders => 'Erinnerungen';
 
   @override
+  String get alarms => 'Wecker';
+
+  @override
+  String get alarm => 'Wecker';
+
+  @override
+  String get alarmAdd => 'Wecker hinzufügen';
+
+  @override
+  String get alarmNew => 'Neuer Wecker';
+
+  @override
+  String get alarmEdit => 'Wecker bearbeiten';
+
+  @override
+  String get alarmDelete => 'Wecker löschen';
+
+  @override
+  String get alarmRemoveHint =>
+      'Dieser Wecker wird gelöscht, auch wenn gerade die Schlummerfunktion aktiv ist.';
+
+  @override
+  String get alarmName => 'Name des Weckers';
+
+  @override
+  String get alarmWake => 'Aufstehen';
+
+  @override
+  String get alarmNext => 'Nächster Weckruf';
+
+  @override
+  String get alarmEmpty => 'Noch keine Wecker';
+
+  @override
+  String get alarmNoNext => 'Keine Weckrufe geplant';
+
+  @override
+  String get alarmSnooze => '10 Min. schlummern';
+
+  @override
+  String get alarmStop => 'Stopp';
+
+  @override
+  String get alarmSnoozed => 'Schlummern';
+
+  @override
+  String get alarmRinging => 'Es ist Zeit';
+
+  @override
+  String get alarmTest => 'Ton testen';
+
+  @override
+  String get alarmPermission => 'Wecker erlauben';
+
+  @override
+  String get alarmDenied =>
+      'Wecker sind in den Systemeinstellungen deaktiviert. Dein Zeitplan wurde gespeichert.';
+
+  @override
+  String get alarmFallback =>
+      'Auf diesem Gerät sind nur normale Erinnerungen verfügbar. Der Ton hängt von deinen Einstellungen für Mitteilungen und Fokus ab.';
+
+  @override
+  String get alarmLimit =>
+      'Einige Weckrufe konnten nicht geplant werden. Schalte ungenutzte Wecker aus oder verkürze den Zeitplan.';
+
+  @override
+  String get alarmPast =>
+      'Wähle eine zukünftige Uhrzeit oder ändere die Wiederholung.';
+
+  @override
+  String get alarmSignal => 'Weckzeit';
+
+  @override
+  String get alarmEnabled => 'Ein';
+
+  @override
+  String get alarmDisabled => 'Aus';
+
+  @override
+  String get alarmUnavailable =>
+      'Der Wecker konnte nicht gestellt werden. Prüfe die Berechtigungen und versuche es erneut.';
+
+  @override
+  String get alarmHorizon =>
+      'Bei komplexen Zeitplänen plant Denoti die nächsten Weckrufe im Voraus. Öffne die App regelmäßig, um weitere zu planen.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti nutzt Wecker, um dich zur gewählten Uhrzeit zu benachrichtigen, auch bei gesperrtem Bildschirm.';
+
+  @override
+  String get alarmPreview => 'Test';
+
+  @override
+  String get alarmCancelSnooze => 'Schlummern beenden';
+
+  @override
+  String get alarmCheck => 'Wecker testen';
+
+  @override
   String get newReminder => 'Neue Erinnerung';
 
   @override

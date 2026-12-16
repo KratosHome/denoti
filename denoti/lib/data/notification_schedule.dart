@@ -97,7 +97,7 @@ Iterable<PlannedAlert> _taskAlerts(
 }
 
 DateTime? _taskTime(PlanOccurrence item) {
-  final start = _localTime(item.date, item.plan.minutes);
+  final start = localScheduleTime(item.date, item.plan.minutes);
   return start?.subtract(Duration(minutes: item.plan.notifyBefore!));
 }
 
@@ -134,7 +134,7 @@ List<PlannedAlert> upcomingReminders(
     for (final minutes in draft.times) {
       if (elapsedSlots == count) return result;
       elapsedSlots++;
-      final date = _localTime(day, minutes);
+      final date = localScheduleTime(day, minutes);
       if (date == null || !date.isAfter(now)) continue;
       result.add(
         PlannedAlert(
@@ -153,7 +153,7 @@ List<PlannedAlert> upcomingReminders(
 
 // Floating local times follow the device's time zone. Skip a nonexistent
 // minute in a spring gap and use the first occurrence of a repeated minute.
-DateTime? _localTime(DateTime day, int minutes) {
+DateTime? localScheduleTime(DateTime day, int minutes) {
   final hour = minutes ~/ 60, minute = minutes % 60;
   bool matches(DateTime t) =>
       t.day == day.day && t.hour == hour && t.minute == minute;

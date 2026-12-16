@@ -76,6 +76,106 @@ class StringsEn extends Strings {
   String get reminders => 'Reminders';
 
   @override
+  String get alarms => 'Alarms';
+
+  @override
+  String get alarm => 'Alarm';
+
+  @override
+  String get alarmAdd => 'Add alarm';
+
+  @override
+  String get alarmNew => 'New alarm';
+
+  @override
+  String get alarmEdit => 'Edit alarm';
+
+  @override
+  String get alarmDelete => 'Delete alarm';
+
+  @override
+  String get alarmRemoveHint =>
+      'This alarm and any snoozed alert will be deleted.';
+
+  @override
+  String get alarmName => 'Alarm name';
+
+  @override
+  String get alarmWake => 'Wake up';
+
+  @override
+  String get alarmNext => 'Next alarm';
+
+  @override
+  String get alarmEmpty => 'No alarms yet';
+
+  @override
+  String get alarmNoNext => 'No upcoming alarms';
+
+  @override
+  String get alarmSnooze => 'Snooze for 10 min';
+
+  @override
+  String get alarmStop => 'Stop';
+
+  @override
+  String get alarmSnoozed => 'Snoozed';
+
+  @override
+  String get alarmRinging => 'It’s time';
+
+  @override
+  String get alarmTest => 'Test sound';
+
+  @override
+  String get alarmPermission => 'Allow alarms';
+
+  @override
+  String get alarmDenied =>
+      'Alarms are off in system settings. Your schedule is saved.';
+
+  @override
+  String get alarmFallback =>
+      'Only standard reminders are available on this device. Sound depends on your notification and Focus settings.';
+
+  @override
+  String get alarmLimit =>
+      'Some alarms couldn’t be scheduled. Turn off unused alarms or shorten the schedule.';
+
+  @override
+  String get alarmPast => 'Choose a future time or change the repeat settings.';
+
+  @override
+  String get alarmSignal => 'Alarm time';
+
+  @override
+  String get alarmEnabled => 'On';
+
+  @override
+  String get alarmDisabled => 'Off';
+
+  @override
+  String get alarmUnavailable =>
+      'Couldn’t schedule the alarm. Check permissions and try again.';
+
+  @override
+  String get alarmHorizon =>
+      'For custom schedules, Denoti sets the next few alarms in advance. Open the app regularly to schedule more.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti uses alarms to alert you at the time you choose, even when your screen is locked.';
+
+  @override
+  String get alarmPreview => 'Test';
+
+  @override
+  String get alarmCancelSnooze => 'Cancel snooze';
+
+  @override
+  String get alarmCheck => 'Test alarm';
+
+  @override
   String get newReminder => 'New reminder';
 
   @override

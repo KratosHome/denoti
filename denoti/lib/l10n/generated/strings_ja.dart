@@ -74,6 +74,101 @@ class StringsJa extends Strings {
   String get reminders => 'リマインダー';
 
   @override
+  String get alarms => 'アラーム';
+
+  @override
+  String get alarm => 'アラーム';
+
+  @override
+  String get alarmAdd => 'アラームを追加';
+
+  @override
+  String get alarmNew => '新規アラーム';
+
+  @override
+  String get alarmEdit => 'アラームを編集';
+
+  @override
+  String get alarmDelete => 'アラームを削除';
+
+  @override
+  String get alarmRemoveHint => 'このアラームを削除すると、スヌーズも解除されます。';
+
+  @override
+  String get alarmName => 'アラーム名';
+
+  @override
+  String get alarmWake => '起床';
+
+  @override
+  String get alarmNext => '次のアラーム';
+
+  @override
+  String get alarmEmpty => 'アラームはまだありません';
+
+  @override
+  String get alarmNoNext => '次のアラームはありません';
+
+  @override
+  String get alarmSnooze => '10分後に再通知';
+
+  @override
+  String get alarmStop => '停止';
+
+  @override
+  String get alarmSnoozed => 'スヌーズ中';
+
+  @override
+  String get alarmRinging => '時間です';
+
+  @override
+  String get alarmTest => 'サウンドを試聴';
+
+  @override
+  String get alarmPermission => 'アラームを許可';
+
+  @override
+  String get alarmDenied => 'システム設定でアラームがオフになっています。スケジュールは保存されました。';
+
+  @override
+  String get alarmFallback =>
+      'このデバイスでは通常のリマインダーのみ利用できます。通知音は通知設定や集中モードによって変わります。';
+
+  @override
+  String get alarmLimit => '一部のアラームを設定できませんでした。不要なアラームをオフにするか、設定期間を短くしてください。';
+
+  @override
+  String get alarmPast => 'これからの時刻を選ぶか、繰り返し設定を変更してください。';
+
+  @override
+  String get alarmSignal => 'アラーム時刻';
+
+  @override
+  String get alarmEnabled => 'オン';
+
+  @override
+  String get alarmDisabled => 'オフ';
+
+  @override
+  String get alarmUnavailable => 'アラームを設定できませんでした。アクセス権を確認して、もう一度お試しください。';
+
+  @override
+  String get alarmHorizon =>
+      '複雑なスケジュールでは、Denoti は直近のアラームを先に設定します。続きのアラームを設定するには、定期的にアプリを開いてください。';
+
+  @override
+  String get alarmUsage => 'Denoti は画面がロックされているときでも、設定した時刻にアラームを鳴らします。';
+
+  @override
+  String get alarmPreview => 'テスト';
+
+  @override
+  String get alarmCancelSnooze => 'スヌーズを解除';
+
+  @override
+  String get alarmCheck => 'アラームをテスト';
+
+  @override
   String get newReminder => '新しいリマインダー';
 
   @override

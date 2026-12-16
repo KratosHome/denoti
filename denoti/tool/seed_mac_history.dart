@@ -34,8 +34,8 @@ int fillMissingDays(Directory directory, DateTime before) {
   );
   final db = sqlite3.open(path, mode: OpenMode.readWrite);
   try {
-    if (db.userVersion < 5 || db.userVersion > 7) {
-      throw StateError('Expected a v5, v6 or v7 journal');
+    if (db.userVersion < 5 || db.userVersion > 8) {
+      throw StateError('Expected a journal with schema v5 through v8');
     }
     db.execute('PRAGMA foreign_keys = ON');
     db.execute('VACUUM INTO ?', [backup]);

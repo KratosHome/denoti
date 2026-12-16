@@ -1,0 +1,438 @@
+import 'dart:async';
+
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../data/alarm_schedule.dart';
+import '../data/journal_store.dart';
+import '../l10n/generated/strings.dart';
+import 'alarm_session.dart';
+
+const _bg = Color(0xff0c1020);
+const _lavender = Color(0xffc2b0ff);
+const _muted = Color(0xffc7cbe1);
+
+class AlarmWarning extends StatelessWidget {
+  const AlarmWarning({super.key, required this.store});
+  final JournalStore store;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<AlarmState>(
+    valueListenable: alarmsFor(store).state,
+    builder: (context, state, _) {
+      final s = Strings.of(context);
+      final action = state.blocked && (state.needed || state.status == 'error');
+      if (!state.fallback && !action) return const SizedBox.shrink();
+      final text = action ? state.message(s) : s.alarmFallback;
+      final color = action ? const Color(0xffffccac) : _muted;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+        child: Material(
+          color: action ? const Color(0xff302536) : const Color(0xff181d32),
+          borderRadius: BorderRadius.circular(14),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: const ValueKey('alarm-permission'),
+            onTap: action ? () => enableAlarms(context, store) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(
+                    action
+                        ? Icons.notifications_off_outlined
+                        : Icons.info_outline_rounded,
+                    size: 20,
+                    color: color,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: TextStyle(color: color, fontSize: 13, height: 1.4),
+                    ),
+                  ),
+                  if (action) Icon(Icons.chevron_right_rounded, color: color),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Future<void> showAlarmPreview(
+  BuildContext context,
+  JournalStore store,
+  AlarmItem item,
+) async {
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => _Signal(
+        store: store,
+        item: item,
+        preview: true,
+        fallback: alarmsFor(store).state.value.fallback,
+        canSnooze: item.draft.snooze,
+      ),
+    ),
+  );
+}
+
+/// Keep the navigator and any unsaved edits alive behind a live signal.
+class AlarmHost extends StatefulWidget {
+  const AlarmHost({super.key, required this.child, required this.store});
+  final Widget child;
+  final JournalStore? store;
+  @override
+  State<AlarmHost> createState() => _AlarmHostState();
+}
+
+class _AlarmHostState extends State<AlarmHost> {
+  Timer? _recheck;
+  @override
+  void initState() {
+    super.initState();
+    alarmsChannel.setMethodCallHandler((call) async {
+      if (call.method == 'changed' && mounted && widget.store != null) {
+        await alarmsFor(widget.store!).snapshot();
+      }
+    });
+    _attach(widget.store);
+  }
+
+  void _attach(JournalStore? store) {
+    if (store != null) alarmsFor(store).state.addListener(_watch);
+    _watch();
+  }
+
+  @override
+  void didUpdateWidget(AlarmHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.store != oldWidget.store) {
+      if (oldWidget.store != null) {
+        alarmsFor(oldWidget.store!).state.removeListener(_watch);
+      }
+      _attach(widget.store);
+    }
+  }
+
+  void _watch() {
+    _recheck?.cancel();
+    final store = widget.store;
+    if (store == null) return;
+    final session = alarmsFor(store);
+    if (session.state.value.ringing.isNotEmpty) {
+      _recheck = Timer(
+        const Duration(seconds: 4),
+        () => unawaited(session.snapshot()),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _recheck?.cancel();
+    if (widget.store != null) {
+      alarmsFor(widget.store!).state.removeListener(_watch);
+    }
+    alarmsChannel.setMethodCallHandler(null);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = widget.store;
+    if (store == null) return widget.child;
+    return ValueListenableBuilder<AlarmState>(
+      valueListenable: alarmsFor(store).state,
+      child: widget.child,
+      builder: (context, state, child) {
+        final item = state.ringing.isEmpty
+            ? null
+            : store
+                  .alarms()
+                  .where((a) => !a.paused && state.ringing.contains(a.id))
+                  .firstOrNull;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(
+              excluding: item != null,
+              child: ExcludeFocus(excluding: item != null, child: child!),
+            ),
+            if (item != null)
+              _Signal(
+                key: ValueKey(item.id),
+                store: store,
+                item: item,
+                preview: false,
+                fallback: state.fallback,
+                canSnooze:
+                    item.draft.snooze &&
+                    !state.snoozedRinging.contains(item.id),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Signal extends StatefulWidget {
+  const _Signal({
+    super.key,
+    required this.store,
+    required this.item,
+    required this.preview,
+    required this.fallback,
+    required this.canSnooze,
+  });
+  final JournalStore store;
+  final AlarmItem item;
+  final bool preview, fallback, canSnooze;
+  @override
+  State<_Signal> createState() => _SignalState();
+}
+
+class _SignalState extends State<_Signal> {
+  bool _busy = false, _failed = false, _deferred = false;
+  late final DateTime _when;
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _when = widget.preview ? nextAlarm(widget.item.draft, now) ?? now : now;
+    if (widget.preview) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(
+            previewAlarmSound(
+              context,
+              alarmSound(widget.store, widget.item.draft),
+            ),
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.preview) unawaited(stopAlarmPreview());
+    super.dispose();
+  }
+
+  Future<void> _act(bool snooze) async {
+    if (_busy) return;
+    if (widget.preview) {
+      if (!snooze) {
+        Navigator.pop(context);
+        return;
+      }
+      unawaited(stopAlarmPreview());
+      setState(() => _deferred = true);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    final ok = await alarmsFor(widget.store)
+        .control(snooze ? 'snooze' : 'stop', widget.item.id);
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _failed = !ok;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final moment = _deferred ? _when.add(const Duration(minutes: 10)) : _when;
+    final time = TimeOfDay.fromDateTime(moment).format(context);
+    final day = DateFormat.MMMMEEEEd(s.localeName).format(moment);
+    final tag = _deferred
+        ? s.alarmSnoozed
+        : widget.fallback
+        ? s.reminderLabel
+        : s.alarm;
+    final canDefer = widget.canSnooze && !_deferred;
+    return Material(
+      color: _bg,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth > 720;
+          final artHeight = (box.maxHeight * .535).clamp(160.0, 520.0);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  width: wide ? 840 : double.infinity,
+                  height: artHeight,
+                  child: ShaderMask(
+                    shaderCallback: (r) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xddffffff),
+                        Colors.white,
+                        Colors.transparent,
+                      ],
+                      stops: [0, .52, 1],
+                    ).createShader(r),
+                    blendMode: BlendMode.dstIn,
+                    child: Image.asset(
+                      'assets/landscape.png',
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(.73, -.17),
+                    ),
+                  ),
+                ),
+              ),
+              SafeArea(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 450),
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+                            child: Column(
+                              children: [
+                                const Spacer(flex: 5),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      _deferred
+                                          ? Icons.timer_outlined
+                                          : Icons.notifications_none_rounded,
+                                      color: _lavender,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        widget.preview
+                                            ? '${s.alarmPreview} · $tag'
+                                            : tag,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: _lavender,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    time,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 76,
+                                      height: 1.32,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                Text(
+                                  widget.item.draft.title,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 9),
+                                Text(
+                                  day,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: _muted,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                const Spacer(flex: 3),
+                                if (_failed)
+                                  Text(
+                                    s.alarmUnavailable,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Color(0xffffa99b),
+                                    ),
+                                  ),
+                                const SizedBox(height: 16),
+                                if (canDefer) ...[
+                                  FilledButton.icon(
+                                    key: const ValueKey('alarm-ring-snooze'),
+                                    onPressed: _busy ? null : () => _act(true),
+                                    style: FilledButton.styleFrom(
+                                      minimumSize: const Size.fromHeight(56),
+                                      backgroundColor: _lavender,
+                                      foregroundColor: const Color(0xff211a3f),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                    ),
+                                    icon: const Icon(Icons.timer_outlined),
+                                    label: Text(
+                                      s.alarmSnooze,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                                FilledButton(
+                                  key: const ValueKey('alarm-ring-stop'),
+                                  onPressed: _busy ? null : () => _act(false),
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(56),
+                                    backgroundColor: const Color(0xff222943),
+                                    foregroundColor: _lavender,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _deferred ? s.close : s.alarmStop,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

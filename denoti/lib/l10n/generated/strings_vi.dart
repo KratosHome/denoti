@@ -76,6 +76,106 @@ class StringsVi extends Strings {
   String get reminders => 'Lời nhắc';
 
   @override
+  String get alarms => 'Báo thức';
+
+  @override
+  String get alarm => 'Báo thức';
+
+  @override
+  String get alarmAdd => 'Thêm báo thức';
+
+  @override
+  String get alarmNew => 'Báo thức mới';
+
+  @override
+  String get alarmEdit => 'Sửa báo thức';
+
+  @override
+  String get alarmDelete => 'Xóa báo thức';
+
+  @override
+  String get alarmRemoveHint => 'Báo thức này và lần báo lại đã hẹn sẽ bị xóa.';
+
+  @override
+  String get alarmName => 'Tên báo thức';
+
+  @override
+  String get alarmWake => 'Thức dậy';
+
+  @override
+  String get alarmNext => 'Lần báo tiếp theo';
+
+  @override
+  String get alarmEmpty => 'Chưa có báo thức';
+
+  @override
+  String get alarmNoNext => 'Không có báo thức sắp tới';
+
+  @override
+  String get alarmSnooze => 'Báo lại sau 10 phút';
+
+  @override
+  String get alarmStop => 'Dừng';
+
+  @override
+  String get alarmSnoozed => 'Đã hoãn';
+
+  @override
+  String get alarmRinging => 'Đến giờ rồi';
+
+  @override
+  String get alarmTest => 'Thử âm thanh';
+
+  @override
+  String get alarmPermission => 'Cho phép báo thức';
+
+  @override
+  String get alarmDenied =>
+      'Báo thức đã bị tắt trong cài đặt hệ thống. Lịch của bạn đã được lưu.';
+
+  @override
+  String get alarmFallback =>
+      'Thiết bị này chỉ hỗ trợ lời nhắc thông thường. Âm thanh tùy thuộc vào cài đặt thông báo và chế độ Tập trung.';
+
+  @override
+  String get alarmLimit =>
+      'Không thể lên lịch cho một số báo thức. Hãy tắt các báo thức không dùng hoặc rút ngắn lịch.';
+
+  @override
+  String get alarmPast =>
+      'Chọn một thời điểm trong tương lai hoặc thay đổi lịch lặp lại.';
+
+  @override
+  String get alarmSignal => 'Giờ báo thức';
+
+  @override
+  String get alarmEnabled => 'Đã bật';
+
+  @override
+  String get alarmDisabled => 'Đã tắt';
+
+  @override
+  String get alarmUnavailable =>
+      'Không thể đặt báo thức. Hãy kiểm tra quyền truy cập rồi thử lại.';
+
+  @override
+  String get alarmHorizon =>
+      'Với lịch phức tạp, Denoti đặt trước các lần báo gần nhất. Hãy mở ứng dụng thường xuyên để lên lịch cho những lần tiếp theo.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti dùng báo thức để báo cho bạn vào giờ đã chọn, ngay cả khi màn hình bị khóa.';
+
+  @override
+  String get alarmPreview => 'Thử';
+
+  @override
+  String get alarmCancelSnooze => 'Hủy báo lại';
+
+  @override
+  String get alarmCheck => 'Thử báo thức';
+
+  @override
   String get newReminder => 'Lời nhắc mới';
 
   @override

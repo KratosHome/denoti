@@ -76,6 +76,106 @@ class StringsPt extends Strings {
   String get reminders => 'Lembretes';
 
   @override
+  String get alarms => 'Alarmes';
+
+  @override
+  String get alarm => 'Alarme';
+
+  @override
+  String get alarmAdd => 'Adicionar alarme';
+
+  @override
+  String get alarmNew => 'Novo alarme';
+
+  @override
+  String get alarmEdit => 'Editar alarme';
+
+  @override
+  String get alarmDelete => 'Apagar alarme';
+
+  @override
+  String get alarmRemoveHint =>
+      'Este alarme e qualquer aviso adiado serão apagados.';
+
+  @override
+  String get alarmName => 'Nome do alarme';
+
+  @override
+  String get alarmWake => 'Acordar';
+
+  @override
+  String get alarmNext => 'Próximo alarme';
+
+  @override
+  String get alarmEmpty => 'Nenhum alarme ainda';
+
+  @override
+  String get alarmNoNext => 'Nenhum alarme agendado';
+
+  @override
+  String get alarmSnooze => 'Adiar por 10 min';
+
+  @override
+  String get alarmStop => 'Parar';
+
+  @override
+  String get alarmSnoozed => 'Adiado';
+
+  @override
+  String get alarmRinging => 'Está na hora';
+
+  @override
+  String get alarmTest => 'Testar som';
+
+  @override
+  String get alarmPermission => 'Permitir alarmes';
+
+  @override
+  String get alarmDenied =>
+      'Os alarmes estão desativados nos ajustes do sistema. A programação foi salva.';
+
+  @override
+  String get alarmFallback =>
+      'Este dispositivo só permite lembretes comuns. O som depende dos ajustes de notificações e do modo Foco.';
+
+  @override
+  String get alarmLimit =>
+      'Não foi possível agendar alguns alarmes. Desative os que não usa ou reduza o período de repetição.';
+
+  @override
+  String get alarmPast => 'Escolha um horário futuro ou altere a repetição.';
+
+  @override
+  String get alarmSignal => 'Horário do alarme';
+
+  @override
+  String get alarmEnabled => 'Ativado';
+
+  @override
+  String get alarmDisabled => 'Desativado';
+
+  @override
+  String get alarmUnavailable =>
+      'Não foi possível agendar o alarme. Verifique as permissões e tente de novo.';
+
+  @override
+  String get alarmHorizon =>
+      'Para horários complexos, o Denoti agenda os próximos alarmes com antecedência. Abra o app regularmente para agendar os seguintes.';
+
+  @override
+  String get alarmUsage =>
+      'O Denoti usa alarmes para avisar você no horário escolhido, mesmo com a tela bloqueada.';
+
+  @override
+  String get alarmPreview => 'Teste';
+
+  @override
+  String get alarmCancelSnooze => 'Cancelar adiamento';
+
+  @override
+  String get alarmCheck => 'Testar alarme';
+
+  @override
   String get newReminder => 'Novo lembrete';
 
   @override

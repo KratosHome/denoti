@@ -76,6 +76,106 @@ class StringsUk extends Strings {
   String get reminders => 'Нагадування';
 
   @override
+  String get alarms => 'Будильники';
+
+  @override
+  String get alarm => 'Будильник';
+
+  @override
+  String get alarmAdd => 'Додати будильник';
+
+  @override
+  String get alarmNew => 'Новий будильник';
+
+  @override
+  String get alarmEdit => 'Редагувати будильник';
+
+  @override
+  String get alarmDelete => 'Видалити будильник';
+
+  @override
+  String get alarmRemoveHint =>
+      'Будильник і його відкладений сигнал буде видалено.';
+
+  @override
+  String get alarmName => 'Назва будильника';
+
+  @override
+  String get alarmWake => 'Прокинутися';
+
+  @override
+  String get alarmNext => 'Наступний сигнал';
+
+  @override
+  String get alarmEmpty => 'Будильників поки немає';
+
+  @override
+  String get alarmNoNext => 'Немає запланованих сигналів';
+
+  @override
+  String get alarmSnooze => 'Відкласти на 10 хв';
+
+  @override
+  String get alarmStop => 'Зупинити';
+
+  @override
+  String get alarmSnoozed => 'Відкладено';
+
+  @override
+  String get alarmRinging => 'Час настав';
+
+  @override
+  String get alarmTest => 'Перевірити звук';
+
+  @override
+  String get alarmPermission => 'Дозволити будильники';
+
+  @override
+  String get alarmDenied =>
+      'Будильники вимкнено в системних налаштуваннях. Розклад збережено.';
+
+  @override
+  String get alarmFallback =>
+      'На цьому пристрої доступні лише звичайні нагадування. Звук залежить від налаштувань сповіщень і режиму фокусування.';
+
+  @override
+  String get alarmLimit =>
+      'Частину сигналів не заплановано. Вимкніть зайві будильники або скоротіть розклад.';
+
+  @override
+  String get alarmPast => 'Виберіть майбутній час або змініть повторення.';
+
+  @override
+  String get alarmSignal => 'Час сигналу';
+
+  @override
+  String get alarmEnabled => 'Увімкнено';
+
+  @override
+  String get alarmDisabled => 'Вимкнено';
+
+  @override
+  String get alarmUnavailable =>
+      'Не вдалося запланувати сигнал. Перевірте доступ і спробуйте ще раз.';
+
+  @override
+  String get alarmHorizon =>
+      'Для складних розкладів Denoti готує найближчі сигнали. Відкривайте застосунок, щоб оновлювати чергу.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti використовує будильники, щоб подавати сигнал у вибраний вами час, навіть коли екран заблоковано.';
+
+  @override
+  String get alarmPreview => 'Перевірка';
+
+  @override
+  String get alarmCancelSnooze => 'Скасувати відкладання';
+
+  @override
+  String get alarmCheck => 'Перевірити сигнал';
+
+  @override
   String get newReminder => 'Нове нагадування';
 
   @override

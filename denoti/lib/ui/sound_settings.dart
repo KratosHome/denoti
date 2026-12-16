@@ -7,6 +7,7 @@ import '../data/journal_store.dart';
 import '../data/notification_schedule.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart';
+import 'alarm_session.dart';
 import 'area_style.dart';
 import 'track_reminder.dart';
 
@@ -172,6 +173,9 @@ class _SoundsState extends State<_Sounds> {
     final s = Strings.of(context);
     final refreshCycle = store.trackerSettings.reminders;
     await syncAlerts(context, store);
+    if (mounted && store.alarms().isNotEmpty) {
+      await syncAlarms(context, store);
+    }
     if (refreshCycle && !await syncTrackReminder(store, s)) {
       _error(s.reminderError);
     }
@@ -351,6 +355,11 @@ class _SoundsState extends State<_Sounds> {
           s.reminders,
           _badge(Icons.notifications_none_rounded, _mint),
         ),
+        row(
+          'alarm',
+          s.alarms,
+          _badge(Icons.alarm_rounded, const Color(0xffffd598)),
+        ),
         row('cycle', s.cycle, const AreaBadge('cycle')),
       ]),
       _heading(s.soundCustom),
@@ -368,6 +377,7 @@ class _SoundsState extends State<_Sounds> {
         _hint(s.soundAreaHint),
       ],
       _hint(s.alertHorizon),
+      _hint(s.alarmHorizon),
     ];
   }
 
@@ -391,7 +401,7 @@ class _SoundsState extends State<_Sounds> {
                   ),
           ),
         _sound(s, 'system'),
-        _sound(s, 'silent'),
+        if (group != 'alarm') _sound(s, 'silent'),
       ]),
       _heading(s.soundBuiltIn),
       _panel([for (final id in builtInSounds) _sound(s, id)]),

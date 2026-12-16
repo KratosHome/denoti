@@ -4,6 +4,9 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
+import '../data/alarm_schedule.dart';
+import 'alarm_session.dart';
+import 'alarm_screen.dart';
 import '../data/notification_schedule.dart';
 import 'alerts.dart';
 import 'sound_settings.dart';
@@ -20,8 +23,10 @@ part 'repeat_widgets.dart';
 part 'reminders.dart';
 part 'reminder_editor.dart';
 part 'reminder_times.dart';
+part 'alarms.dart';
+part 'alarm_editor.dart';
 
-enum _PlansTab { tasks, reminders }
+enum _PlansTab { tasks, reminders, alarms }
 
 const _lavender = Color(0xffc2b0ff);
 const _mint = Color(0xff76ddc1);
@@ -238,8 +243,12 @@ class _PlansPageState extends State<PlansPage> {
     final pending = items.where((e) => !e.done).toList();
     final completed = items.where((e) => e.done).toList();
     final reminders = _tab == _PlansTab.reminders;
+    final alarms = _tab == _PlansTab.alarms;
+    void newAlarm() => _openAlarmEditor(context, widget.store, _changed);
     final week = _PlanWeek(
-      onAdd: reminders
+      onAdd: alarms
+          ? newAlarm
+          : reminders
           ? () => _newReminder(context, widget.store, _changed)
           : _editor,
       start: _first,
@@ -260,13 +269,14 @@ class _PlansPageState extends State<PlansPage> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                 child: Column(
                   children: [
-                    week.header(context, reminders: reminders),
+                    week.header(context, tab: _tab),
                     const SizedBox(height: 12),
                     _Segments<_PlansTab>(
                       prefix: 'plans',
                       options: {
                         _PlansTab.tasks: s.tasks,
                         _PlansTab.reminders: s.reminders,
+                        _PlansTab.alarms: s.alarms,
                       },
                       selected: _tab,
                       onChanged: (tab) => setState(() => _tab = tab),
@@ -274,9 +284,18 @@ class _PlansPageState extends State<PlansPage> {
                   ],
                 ),
               ),
-              AlertsWarning(store: widget.store),
+              if (alarms)
+                AlarmWarning(store: widget.store)
+              else
+                AlertsWarning(store: widget.store),
               Expanded(
-                child: reminders
+                child: alarms
+                    ? _AlarmsList(
+                        store: widget.store,
+                        onAdd: newAlarm,
+                        onChanged: _changed,
+                      )
+                    : reminders
                     ? _ReminderList(
                         store: widget.store,
                         revision: _revision,

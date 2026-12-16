@@ -75,6 +75,106 @@ class StringsTh extends Strings {
   String get reminders => 'รายการเตือน';
 
   @override
+  String get alarms => 'นาฬิกาปลุก';
+
+  @override
+  String get alarm => 'นาฬิกาปลุก';
+
+  @override
+  String get alarmAdd => 'เพิ่มเวลาปลุก';
+
+  @override
+  String get alarmNew => 'เวลาปลุกใหม่';
+
+  @override
+  String get alarmEdit => 'แก้ไขเวลาปลุก';
+
+  @override
+  String get alarmDelete => 'ลบเวลาปลุก';
+
+  @override
+  String get alarmRemoveHint =>
+      'ระบบจะลบเวลาปลุกนี้และยกเลิกการปลุกซ้ำที่เลื่อนไว้';
+
+  @override
+  String get alarmName => 'ชื่อเวลาปลุก';
+
+  @override
+  String get alarmWake => 'ตื่นนอน';
+
+  @override
+  String get alarmNext => 'ปลุกครั้งถัดไป';
+
+  @override
+  String get alarmEmpty => 'ยังไม่ได้ตั้งปลุก';
+
+  @override
+  String get alarmNoNext => 'ไม่มีกำหนดปลุก';
+
+  @override
+  String get alarmSnooze => 'เลื่อนปลุก 10 นาที';
+
+  @override
+  String get alarmStop => 'หยุด';
+
+  @override
+  String get alarmSnoozed => 'เลื่อนปลุกแล้ว';
+
+  @override
+  String get alarmRinging => 'ถึงเวลาแล้ว';
+
+  @override
+  String get alarmTest => 'ทดสอบเสียง';
+
+  @override
+  String get alarmPermission => 'อนุญาตให้ตั้งปลุก';
+
+  @override
+  String get alarmDenied =>
+      'การตั้งปลุกถูกปิดไว้ในการตั้งค่าระบบ บันทึกตารางเวลาแล้ว';
+
+  @override
+  String get alarmFallback =>
+      'อุปกรณ์นี้รองรับเฉพาะรายการเตือนทั่วไป เสียงขึ้นอยู่กับการตั้งค่าการแจ้งเตือนและโหมดโฟกัส';
+
+  @override
+  String get alarmLimit =>
+      'ตั้งปลุกบางรายการไม่ได้ ปิดเวลาปลุกที่ไม่ใช้หรือลดช่วงเวลาที่ตั้งไว้';
+
+  @override
+  String get alarmPast => 'เลือกเวลาในอนาคตหรือเปลี่ยนการตั้งค่าการปลุกซ้ำ';
+
+  @override
+  String get alarmSignal => 'เวลาปลุก';
+
+  @override
+  String get alarmEnabled => 'เปิด';
+
+  @override
+  String get alarmDisabled => 'ปิด';
+
+  @override
+  String get alarmUnavailable =>
+      'ตั้งปลุกไม่ได้ โปรดตรวจสอบสิทธิ์แล้วลองอีกครั้ง';
+
+  @override
+  String get alarmHorizon =>
+      'สำหรับตารางเวลาที่ซับซ้อน Denoti จะตั้งปลุกล่วงหน้าไว้จำนวนหนึ่ง เปิดแอปเป็นระยะเพื่อตั้งปลุกครั้งต่อไป';
+
+  @override
+  String get alarmUsage =>
+      'Denoti ใช้นาฬิกาปลุกเพื่อเตือนคุณตามเวลาที่เลือกแม้ในขณะที่หน้าจอล็อกอยู่';
+
+  @override
+  String get alarmPreview => 'ทดสอบ';
+
+  @override
+  String get alarmCancelSnooze => 'ยกเลิกการเลื่อนปลุก';
+
+  @override
+  String get alarmCheck => 'ทดสอบการปลุก';
+
+  @override
   String get newReminder => 'รายการเตือนใหม่';
 
   @override

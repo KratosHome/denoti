@@ -76,6 +76,107 @@ class StringsNl extends Strings {
   String get reminders => 'Herinneringen';
 
   @override
+  String get alarms => 'Wekkers';
+
+  @override
+  String get alarm => 'Wekker';
+
+  @override
+  String get alarmAdd => 'Wekker toevoegen';
+
+  @override
+  String get alarmNew => 'Nieuwe wekker';
+
+  @override
+  String get alarmEdit => 'Wekker bewerken';
+
+  @override
+  String get alarmDelete => 'Wekker verwijderen';
+
+  @override
+  String get alarmRemoveHint =>
+      'Deze wekker wordt verwijderd, ook als je hem hebt gesluimerd.';
+
+  @override
+  String get alarmName => 'Naam van wekker';
+
+  @override
+  String get alarmWake => 'Opstaan';
+
+  @override
+  String get alarmNext => 'Volgende wekker';
+
+  @override
+  String get alarmEmpty => 'Nog geen wekkers';
+
+  @override
+  String get alarmNoNext => 'Geen wekkers gepland';
+
+  @override
+  String get alarmSnooze => '10 min sluimeren';
+
+  @override
+  String get alarmStop => 'Stop';
+
+  @override
+  String get alarmSnoozed => 'Sluimert';
+
+  @override
+  String get alarmRinging => 'Het is tijd';
+
+  @override
+  String get alarmTest => 'Geluid testen';
+
+  @override
+  String get alarmPermission => 'Wekkers toestaan';
+
+  @override
+  String get alarmDenied =>
+      'Wekkers staan uit in de systeeminstellingen. Je planning is opgeslagen.';
+
+  @override
+  String get alarmFallback =>
+      'Op dit apparaat zijn alleen gewone herinneringen beschikbaar. Het geluid hangt af van je instellingen voor meldingen en Focus.';
+
+  @override
+  String get alarmLimit =>
+      'Niet alle wekkers konden worden ingepland. Schakel ongebruikte wekkers uit of verkort de planning.';
+
+  @override
+  String get alarmPast =>
+      'Kies een tijd in de toekomst of pas de herhaling aan.';
+
+  @override
+  String get alarmSignal => 'Wektijd';
+
+  @override
+  String get alarmEnabled => 'Aan';
+
+  @override
+  String get alarmDisabled => 'Uit';
+
+  @override
+  String get alarmUnavailable =>
+      'De wekker kon niet worden ingesteld. Controleer de toegangsrechten en probeer het opnieuw.';
+
+  @override
+  String get alarmHorizon =>
+      'Bij complexe schema’s plant Denoti de eerstvolgende wektijden vooruit. Open de app regelmatig om nieuwe wektijden in te plannen.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti gebruikt wekkers om je op de gekozen tijd te waarschuwen, ook als je scherm is vergrendeld.';
+
+  @override
+  String get alarmPreview => 'Test';
+
+  @override
+  String get alarmCancelSnooze => 'Sluimeren annuleren';
+
+  @override
+  String get alarmCheck => 'Wekker testen';
+
+  @override
   String get newReminder => 'Nieuwe herinnering';
 
   @override

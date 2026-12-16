@@ -42,6 +42,7 @@ AlertSession alertsFor(JournalStore store) =>
 class AlertSession {
   AlertSession(this.store);
   final JournalStore store;
+  int limit = 60;
   final state = ValueNotifier<AlertState>((status: 'unset', needed: false));
   Future<void> _queue = Future.value();
 
@@ -50,7 +51,7 @@ class AlertSession {
       var needed = state.value.needed;
       String status;
       try {
-        final upcoming = plannedAlerts(store, DateTime.now());
+        final upcoming = plannedAlerts(store, DateTime.now(), limit: limit);
         needed = upcoming.isNotEmpty;
         if (upcoming.any((alert) => builtInSounds.contains(alert.sound))) {
           await installSounds();

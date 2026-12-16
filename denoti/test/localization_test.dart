@@ -125,6 +125,13 @@ void main() {
           await tap('repeat-apply');
           expect(find.text(s.planNew), findsOneWidget);
           await tap('plan-back');
+          await tap('plans-alarms');
+          expect(find.text(s.alarmEmpty), findsOneWidget);
+          await tap('alarm-add');
+          expect(find.text(s.alarmNew), findsOneWidget);
+          expect(find.byKey(const ValueKey('alarm-title')), findsOneWidget);
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
         }
         if (i == 2) {
           await tap('stats-period');

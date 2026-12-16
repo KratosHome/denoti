@@ -75,6 +75,105 @@ class StringsAr extends Strings {
   String get reminders => 'التذكيرات';
 
   @override
+  String get alarms => 'المنبّهات';
+
+  @override
+  String get alarm => 'منبّه';
+
+  @override
+  String get alarmAdd => 'إضافة منبّه';
+
+  @override
+  String get alarmNew => 'منبّه جديد';
+
+  @override
+  String get alarmEdit => 'تعديل المنبّه';
+
+  @override
+  String get alarmDelete => 'حذف المنبّه';
+
+  @override
+  String get alarmRemoveHint => 'سيُحذف هذا المنبّه ويُلغى أي رنين مؤجّل له.';
+
+  @override
+  String get alarmName => 'اسم المنبّه';
+
+  @override
+  String get alarmWake => 'الاستيقاظ';
+
+  @override
+  String get alarmNext => 'الرنين التالي';
+
+  @override
+  String get alarmEmpty => 'لا توجد منبّهات بعد';
+
+  @override
+  String get alarmNoNext => 'لا توجد منبّهات مجدولة';
+
+  @override
+  String get alarmSnooze => 'غفوة لمدة ١٠ دقائق';
+
+  @override
+  String get alarmStop => 'إيقاف';
+
+  @override
+  String get alarmSnoozed => 'غفوة';
+
+  @override
+  String get alarmRinging => 'حان الوقت';
+
+  @override
+  String get alarmTest => 'اختبار الصوت';
+
+  @override
+  String get alarmPermission => 'السماح بالمنبّهات';
+
+  @override
+  String get alarmDenied =>
+      'المنبّهات متوقفة في إعدادات النظام. تم حفظ الجدول.';
+
+  @override
+  String get alarmFallback =>
+      'لا يدعم هذا الجهاز سوى التذكيرات العادية. يعتمد الصوت على إعدادات الإشعارات ونمط التركيز.';
+
+  @override
+  String get alarmLimit =>
+      'تعذّرت جدولة بعض المنبّهات. أوقف المنبّهات غير المستخدمة أو قلّص مدة الجدول.';
+
+  @override
+  String get alarmPast => 'اختر وقتًا لاحقًا أو غيّر إعدادات التكرار.';
+
+  @override
+  String get alarmSignal => 'وقت الرنين';
+
+  @override
+  String get alarmEnabled => 'مفعّل';
+
+  @override
+  String get alarmDisabled => 'متوقف';
+
+  @override
+  String get alarmUnavailable =>
+      'تعذّر ضبط المنبّه. تحقّق من الأذونات وحاول مجددًا.';
+
+  @override
+  String get alarmHorizon =>
+      'للجداول المعقدة، يضبط Denoti المنبّهات الأقرب مسبقًا. افتح التطبيق بانتظام لجدولة المنبّهات التالية.';
+
+  @override
+  String get alarmUsage =>
+      'يستخدم Denoti المنبّهات لتنبيهك في الوقت الذي تختاره، حتى عندما تكون الشاشة مقفلة.';
+
+  @override
+  String get alarmPreview => 'اختبار';
+
+  @override
+  String get alarmCancelSnooze => 'إلغاء الغفوة';
+
+  @override
+  String get alarmCheck => 'اختبار المنبّه';
+
+  @override
   String get newReminder => 'تذكير جديد';
 
   @override

@@ -76,6 +76,107 @@ class StringsPl extends Strings {
   String get reminders => 'Przypomnienia';
 
   @override
+  String get alarms => 'Budziki';
+
+  @override
+  String get alarm => 'Budzik';
+
+  @override
+  String get alarmAdd => 'Dodaj budzik';
+
+  @override
+  String get alarmNew => 'Nowy budzik';
+
+  @override
+  String get alarmEdit => 'Edytuj budzik';
+
+  @override
+  String get alarmDelete => 'Usuń budzik';
+
+  @override
+  String get alarmRemoveHint =>
+      'Budzik zostanie usunięty razem z odłożonym alarmem.';
+
+  @override
+  String get alarmName => 'Nazwa budzika';
+
+  @override
+  String get alarmWake => 'Pobudka';
+
+  @override
+  String get alarmNext => 'Następny alarm';
+
+  @override
+  String get alarmEmpty => 'Nie masz jeszcze budzików';
+
+  @override
+  String get alarmNoNext => 'Brak zaplanowanych alarmów';
+
+  @override
+  String get alarmSnooze => 'Drzemka na 10 min';
+
+  @override
+  String get alarmStop => 'Zatrzymaj';
+
+  @override
+  String get alarmSnoozed => 'Drzemka';
+
+  @override
+  String get alarmRinging => 'Już czas';
+
+  @override
+  String get alarmTest => 'Sprawdź dźwięk';
+
+  @override
+  String get alarmPermission => 'Zezwól na alarmy';
+
+  @override
+  String get alarmDenied =>
+      'Alarmy są wyłączone w ustawieniach systemowych. Harmonogram został zapisany.';
+
+  @override
+  String get alarmFallback =>
+      'Na tym urządzeniu dostępne są tylko zwykłe przypomnienia. Dźwięk zależy od ustawień powiadomień i trybu skupienia.';
+
+  @override
+  String get alarmLimit =>
+      'Nie udało się zaplanować części alarmów. Wyłącz zbędne budziki lub skróć harmonogram.';
+
+  @override
+  String get alarmPast =>
+      'Wybierz późniejszą godzinę lub zmień ustawienia powtarzania.';
+
+  @override
+  String get alarmSignal => 'Godzina alarmu';
+
+  @override
+  String get alarmEnabled => 'Włączony';
+
+  @override
+  String get alarmDisabled => 'Wyłączony';
+
+  @override
+  String get alarmUnavailable =>
+      'Nie udało się ustawić alarmu. Sprawdź uprawnienia i spróbuj ponownie.';
+
+  @override
+  String get alarmHorizon =>
+      'Przy złożonych harmonogramach Denoti ustawia z wyprzedzeniem kilka najbliższych alarmów. Otwieraj aplikację, by zaplanować kolejne.';
+
+  @override
+  String get alarmUsage =>
+      'Denoti używa alarmów, by dać Ci znać o wybranej godzinie, nawet gdy ekran jest zablokowany.';
+
+  @override
+  String get alarmPreview => 'Test';
+
+  @override
+  String get alarmCancelSnooze => 'Anuluj drzemkę';
+
+  @override
+  String get alarmCheck => 'Sprawdź budzik';
+
+  @override
   String get newReminder => 'Nowe przypomnienie';
 
   @override

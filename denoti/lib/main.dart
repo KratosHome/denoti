@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'data/journal_store.dart';
 import 'l10n/generated/strings.dart';
 import 'ui/journal_shell.dart';
+import 'ui/alarm_screen.dart';
 import 'ui/languages.dart';
 import 'welcome_page.dart';
 
@@ -80,7 +81,8 @@ class _BootstrapState extends State<_Bootstrap> {
 }
 
 class _Application extends StatelessWidget {
-  const _Application({required this.home, this.language});
+  const _Application({required this.home, this.language, this.store});
+  final JournalStore? store;
   final Widget home;
   final String? language;
 
@@ -111,6 +113,7 @@ class _Application extends StatelessWidget {
           insetPadding: EdgeInsets.fromLTRB(18, 8, 18, 110),
         ),
       ),
+      builder: (context, child) => AlarmHost(store: store, child: child!),
       home: home,
     );
   }
@@ -140,6 +143,7 @@ class _DenotiState extends State<Denoti> {
       onChange: _changeLanguage,
       child: _Application(
         language: language,
+        store: started ? widget.store : null,
         home: started
             ? JournalShell(store: widget.store)
             : Builder(

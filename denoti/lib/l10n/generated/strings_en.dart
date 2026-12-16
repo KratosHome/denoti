@@ -13,8 +13,22 @@ class StringsEn extends Strings {
   String get welcomeTitle => 'What makes your\nday better?';
 
   @override
-  String get welcomeBody =>
-      'Track your mood and jot down what happened. In a week, see which days felt better and what they had in common.';
+  String get welcomeJournal => 'Mood and notes';
+
+  @override
+  String get welcomeJournalDetail => 'Rate work, exercise and relationships.';
+
+  @override
+  String get welcomePlans => 'Recurring plans';
+
+  @override
+  String get welcomePlansDetail => 'Tasks, reminders and alarms.';
+
+  @override
+  String get welcomeStats => 'Stats and calendar';
+
+  @override
+  String get welcomeStatsDetail => 'See which days you felt better.';
 
   @override
   String get localPhone => 'Entries stay on your phone';
@@ -23,7 +37,7 @@ class StringsEn extends Strings {
   String get localMac => 'Entries stay on your Mac';
 
   @override
-  String get localDetail => 'No sign-up. Your journal is free.';
+  String get localDetail => 'Free, no sign-up needed.';
 
   @override
   String get sync => 'Sync across devices';
@@ -605,6 +619,55 @@ class StringsEn extends Strings {
 
   @override
   String get settings => 'Settings';
+
+  @override
+  String get settingsJournal => 'My journal';
+
+  @override
+  String get settingsData => 'My data';
+
+  @override
+  String get settingsOffline => 'Works offline';
+
+  @override
+  String get settingsOn => 'On';
+
+  @override
+  String get settingsOff => 'Off';
+
+  @override
+  String get settingsVisibleAreas => 'In journal';
+
+  @override
+  String get settingsCustomSounds => 'Customised sounds';
+
+  @override
+  String get settingsSystemSounds => 'System sounds';
+
+  @override
+  String get settingsSync => 'Sync';
+
+  @override
+  String get settingsSoon => 'Coming soon';
+
+  @override
+  String get settingsFree => 'Free';
+
+  @override
+  String get settingsNow => 'Now';
+
+  @override
+  String get settingsPrice => '\$5 a month';
+
+  @override
+  String get settingsPhone => 'On your phone';
+
+  @override
+  String get settingsMac => 'On your Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'You’ll be able to keep one journal across devices.';
 
   @override
   String get myDay => 'My day';

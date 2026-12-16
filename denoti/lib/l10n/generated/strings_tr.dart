@@ -13,8 +13,23 @@ class StringsTr extends Strings {
   String get welcomeTitle => 'Gününü ne\ngüzelleştirir?';
 
   @override
-  String get welcomeBody =>
-      'Ruh hâlini işaretle ve neler olduğunu yaz. Bir hafta sonra hangi günlerde kendini daha iyi hissettiğini ve o günlerin ortak yönlerini gör.';
+  String get welcomeJournal => 'Ruh hâli ve notlar';
+
+  @override
+  String get welcomeJournalDetail =>
+      'İş, spor ve ilişkilerini ayrı ayrı puanla.';
+
+  @override
+  String get welcomePlans => 'Tekrarlanan planlar';
+
+  @override
+  String get welcomePlansDetail => 'Görevler, hatırlatmalar ve alarmlar.';
+
+  @override
+  String get welcomeStats => 'İstatistikler ve takvim';
+
+  @override
+  String get welcomeStatsDetail => 'Hangi günler daha iyi hissettin?';
 
   @override
   String get localPhone => 'Kayıtların telefonunda kalır';
@@ -23,7 +38,7 @@ class StringsTr extends Strings {
   String get localMac => 'Kayıtların Mac’inde kalır';
 
   @override
-  String get localDetail => 'Üyelik gerekmez. Günlüğün ücretsiz.';
+  String get localDetail => 'Ücretsiz, kayıt gerekmez.';
 
   @override
   String get sync => 'Cihazlar arası eşzamanlama';
@@ -604,6 +619,55 @@ class StringsTr extends Strings {
 
   @override
   String get settings => 'Ayarlar';
+
+  @override
+  String get settingsJournal => 'Günlüğüm';
+
+  @override
+  String get settingsData => 'Verilerim';
+
+  @override
+  String get settingsOffline => 'İnternetsiz çalışır';
+
+  @override
+  String get settingsOn => 'Açık';
+
+  @override
+  String get settingsOff => 'Kapalı';
+
+  @override
+  String get settingsVisibleAreas => 'Günlükte';
+
+  @override
+  String get settingsCustomSounds => 'Değiştirilen sesler';
+
+  @override
+  String get settingsSystemSounds => 'Sistem sesleri';
+
+  @override
+  String get settingsSync => 'Eşzamanlama';
+
+  @override
+  String get settingsSoon => 'Yakında';
+
+  @override
+  String get settingsFree => 'Ücretsiz';
+
+  @override
+  String get settingsNow => 'Şimdi';
+
+  @override
+  String get settingsPrice => 'Aylık 5 ABD doları';
+
+  @override
+  String get settingsPhone => 'Telefonunda';
+
+  @override
+  String get settingsMac => 'Mac’inde';
+
+  @override
+  String get settingsSyncInfo =>
+      'Aynı günlüğü birden fazla cihazda tutabileceksin.';
 
   @override
   String get myDay => 'Günüm';

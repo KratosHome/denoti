@@ -13,8 +13,23 @@ class StringsTh extends Strings {
   String get welcomeTitle => 'อะไรทำให้คุณ\nมีวันที่ดีขึ้น?';
 
   @override
-  String get welcomeBody =>
-      'บันทึกอารมณ์และเรื่องราวในแต่ละวัน พอครบสัปดาห์ ลองย้อนดูว่าวันไหนที่คุณรู้สึกดีขึ้น และวันเหล่านั้นมีอะไรเหมือนกันบ้าง';
+  String get welcomeJournal => 'อารมณ์และบันทึก';
+
+  @override
+  String get welcomeJournalDetail =>
+      'แยกให้คะแนนงาน การออกกำลังกาย และความสัมพันธ์';
+
+  @override
+  String get welcomePlans => 'แผนที่ทำซ้ำ';
+
+  @override
+  String get welcomePlansDetail => 'งาน รายการเตือน และนาฬิกาปลุก';
+
+  @override
+  String get welcomeStats => 'สถิติและปฏิทิน';
+
+  @override
+  String get welcomeStatsDetail => 'ดูว่าวันไหนคุณอารมณ์ดีขึ้น';
 
   @override
   String get localPhone => 'เก็บบันทึกไว้ในโทรศัพท์เท่านั้น';
@@ -23,7 +38,7 @@ class StringsTh extends Strings {
   String get localMac => 'เก็บบันทึกไว้ใน Mac เท่านั้น';
 
   @override
-  String get localDetail => 'ใช้ฟรีโดยไม่ต้องลงทะเบียน';
+  String get localDetail => 'ใช้ฟรี ไม่ต้องลงทะเบียน';
 
   @override
   String get sync => 'ซิงค์ระหว่างอุปกรณ์';
@@ -601,6 +616,55 @@ class StringsTh extends Strings {
 
   @override
   String get settings => 'การตั้งค่า';
+
+  @override
+  String get settingsJournal => 'ไดอารีของฉัน';
+
+  @override
+  String get settingsData => 'ข้อมูลของฉัน';
+
+  @override
+  String get settingsOffline => 'ใช้ได้โดยไม่ต้องต่ออินเทอร์เน็ต';
+
+  @override
+  String get settingsOn => 'เปิด';
+
+  @override
+  String get settingsOff => 'ปิด';
+
+  @override
+  String get settingsVisibleAreas => 'ในไดอารี';
+
+  @override
+  String get settingsCustomSounds => 'เสียงที่เปลี่ยน';
+
+  @override
+  String get settingsSystemSounds => 'เสียงระบบ';
+
+  @override
+  String get settingsSync => 'ซิงค์';
+
+  @override
+  String get settingsSoon => 'เร็ว ๆ นี้';
+
+  @override
+  String get settingsFree => 'ฟรี';
+
+  @override
+  String get settingsNow => 'ตอนนี้';
+
+  @override
+  String get settingsPrice => '\$5 ต่อเดือน';
+
+  @override
+  String get settingsPhone => 'เก็บในโทรศัพท์';
+
+  @override
+  String get settingsMac => 'เก็บใน Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'คุณจะใช้ไดอารีเล่มเดียวกันได้บนอุปกรณ์หลายเครื่อง';
 
   @override
   String get myDay => 'วันของฉัน';

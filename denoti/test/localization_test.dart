@@ -86,7 +86,10 @@ void main() {
         code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
       );
       expect(find.text(s.welcomeTitle), findsOneWidget);
-      await tester.ensureVisible(find.text(s.start));
+      expect(find.text(s.welcomeJournal), findsOneWidget);
+      expect(find.text(s.welcomePlans), findsOneWidget);
+      expect(find.text(s.welcomeStats), findsOneWidget);
+      expect(find.text(s.start).hitTestable(), findsOneWidget);
       await tester.tap(find.text(s.start));
       await tester.pumpAndSettle();
       expect(find.text(s.myDay), findsOneWidget);

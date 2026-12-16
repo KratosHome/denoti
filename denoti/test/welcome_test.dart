@@ -1,5 +1,5 @@
 import 'package:denoti/data/journal_store.dart';
-
+import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,13 +47,24 @@ void main() {
         tester.getTopLeft(find.text('Denoti')).dy,
         greaterThanOrEqualTo(top),
       );
-      expect(find.text('Почати').hitTestable(), findsOneWidget);
+      final s = Strings.of(tester.element(find.byType(Scaffold)));
+      for (final label in [
+        s.welcomeJournal,
+        s.welcomeJournalDetail,
+        s.welcomePlans,
+        s.welcomePlansDetail,
+        s.welcomeStats,
+        s.welcomeStatsDetail,
+        s.start,
+      ]) {
+        expect(find.text(label).hitTestable(), findsOneWidget, reason: label);
+      }
       final button = tester.getRect(find.byType(FilledButton));
       expect(button.bottom, lessThanOrEqualTo(size.height - bottom + .1));
       expect(tester.takeException(), isNull);
     });
   }
-  testWidgets('Fold / unfold and show the storage sheet', (tester) async {
+  testWidgets('Fold / unfold and open storage', (tester) async {
     await load(tester, const Size(466, 678));
     final title = find.text('Що робить твій\nдень кращим?');
     expect(tester.getTopLeft(title).dx, lessThan(60));
@@ -70,9 +81,15 @@ void main() {
 
   testWidgets('Small screen with enlarged text scrolls', (tester) async {
     await load(tester, const Size(360, 510), scale: 1.6);
-    await tester.ensureVisible(find.text('Почати'));
+    final start = find.text('Почати');
+    final initial = tester.getRect(start);
+    expect(start.hitTestable(), findsOneWidget);
+    final sync = find.text('Синхронізація між пристроями');
+    await tester.ensureVisible(sync);
     await tester.pumpAndSettle();
-    expect(find.text('Почати').hitTestable(), findsOneWidget);
+    expect(sync.hitTestable(), findsOneWidget);
+    expect(tester.getRect(start), initial);
+    expect(start.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

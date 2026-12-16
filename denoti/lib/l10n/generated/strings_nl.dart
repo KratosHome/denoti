@@ -13,8 +13,22 @@ class StringsNl extends Strings {
   String get welcomeTitle => 'Wat maakt je\ndag beter?';
 
   @override
-  String get welcomeBody =>
-      'Houd je stemming bij en schrijf op wat er gebeurde. Na een week zie je op welke dagen je je beter voelde en wat die dagen gemeen hadden.';
+  String get welcomeJournal => 'Stemming en notities';
+
+  @override
+  String get welcomeJournalDetail => 'Beoordeel werk, sport en relaties apart.';
+
+  @override
+  String get welcomePlans => 'Terugkerende plannen';
+
+  @override
+  String get welcomePlansDetail => 'Taken, herinneringen en wekkers.';
+
+  @override
+  String get welcomeStats => 'Statistieken en kalender';
+
+  @override
+  String get welcomeStatsDetail => 'Op welke dagen voelde je je beter?';
 
   @override
   String get localPhone => 'Je dagboek blijft op je telefoon';
@@ -23,7 +37,7 @@ class StringsNl extends Strings {
   String get localMac => 'Je dagboek blijft op je Mac';
 
   @override
-  String get localDetail => 'Gratis, zonder aanmelding.';
+  String get localDetail => 'Gratis en zonder aanmelding.';
 
   @override
   String get sync => 'Synchronisatie tussen apparaten';
@@ -609,6 +623,55 @@ class StringsNl extends Strings {
 
   @override
   String get settings => 'Instellingen';
+
+  @override
+  String get settingsJournal => 'Mijn dagboek';
+
+  @override
+  String get settingsData => 'Mijn gegevens';
+
+  @override
+  String get settingsOffline => 'Werkt offline';
+
+  @override
+  String get settingsOn => 'Aan';
+
+  @override
+  String get settingsOff => 'Uit';
+
+  @override
+  String get settingsVisibleAreas => 'In dagboek';
+
+  @override
+  String get settingsCustomSounds => 'Aangepaste geluiden';
+
+  @override
+  String get settingsSystemSounds => 'Systeemgeluiden';
+
+  @override
+  String get settingsSync => 'Synchronisatie';
+
+  @override
+  String get settingsSoon => 'Binnenkort';
+
+  @override
+  String get settingsFree => 'Gratis';
+
+  @override
+  String get settingsNow => 'Nu';
+
+  @override
+  String get settingsPrice => '5 USD per maand';
+
+  @override
+  String get settingsPhone => 'Op je telefoon';
+
+  @override
+  String get settingsMac => 'Op je Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'Je kunt straks één dagboek bijhouden op meerdere apparaten.';
 
   @override
   String get myDay => 'Mijn dag';

@@ -13,8 +13,23 @@ class StringsHi extends Strings {
   String get welcomeTitle => 'आपका दिन कैसे\nबेहतर बनता है?';
 
   @override
-  String get welcomeBody =>
-      'अपना मूड दर्ज करें और दिन की बातें लिखें। एक हफ़्ते बाद देखें कि कौन से दिन बेहतर रहे और उनमें क्या समान था।';
+  String get welcomeJournal => 'मूड और नोट्स';
+
+  @override
+  String get welcomeJournalDetail =>
+      'काम, व्यायाम और रिश्तों को अलग-अलग आँकें।';
+
+  @override
+  String get welcomePlans => 'दोहराए जाने वाले प्लान';
+
+  @override
+  String get welcomePlansDetail => 'काम, रिमाइंडर और अलार्म।';
+
+  @override
+  String get welcomeStats => 'आँकड़े और कैलेंडर';
+
+  @override
+  String get welcomeStatsDetail => 'देखें किन दिनों आपका मूड बेहतर था।';
 
   @override
   String get localPhone => 'डायरी सिर्फ़ आपके फ़ोन पर';
@@ -23,7 +38,7 @@ class StringsHi extends Strings {
   String get localMac => 'डायरी सिर्फ़ आपके Mac पर';
 
   @override
-  String get localDetail => 'डायरी मुफ़्त है। साइन अप की ज़रूरत नहीं है।';
+  String get localDetail => 'मुफ़्त, बिना साइन अप के।';
 
   @override
   String get sync => 'डिवाइसों के बीच सिंक';
@@ -604,6 +619,54 @@ class StringsHi extends Strings {
 
   @override
   String get settings => 'सेटिंग्स';
+
+  @override
+  String get settingsJournal => 'मेरी डायरी';
+
+  @override
+  String get settingsData => 'मेरा डेटा';
+
+  @override
+  String get settingsOffline => 'बिना इंटरनेट के चलता है';
+
+  @override
+  String get settingsOn => 'चालू';
+
+  @override
+  String get settingsOff => 'बंद';
+
+  @override
+  String get settingsVisibleAreas => 'डायरी में';
+
+  @override
+  String get settingsCustomSounds => 'बदली गई ध्वनियाँ';
+
+  @override
+  String get settingsSystemSounds => 'सिस्टम की ध्वनियाँ';
+
+  @override
+  String get settingsSync => 'सिंक';
+
+  @override
+  String get settingsSoon => 'जल्द ही';
+
+  @override
+  String get settingsFree => 'मुफ़्त';
+
+  @override
+  String get settingsNow => 'अभी';
+
+  @override
+  String get settingsPrice => '5 अमेरिकी डॉलर प्रति माह';
+
+  @override
+  String get settingsPhone => 'आपके फ़ोन पर';
+
+  @override
+  String get settingsMac => 'आपके Mac पर';
+
+  @override
+  String get settingsSyncInfo => 'आप कई डिवाइस पर एक ही डायरी रख सकेंगे।';
 
   @override
   String get myDay => 'मेरा दिन';

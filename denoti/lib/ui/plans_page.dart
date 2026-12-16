@@ -75,10 +75,10 @@ class PlansPage extends StatefulWidget {
   final int areaRevision;
 
   @override
-  State<PlansPage> createState() => _PlansPageState();
+  State<PlansPage> createState() => PlansPageState();
 }
 
-class _PlansPageState extends State<PlansPage> {
+class PlansPageState extends State<PlansPage> {
   late DateTime _selected = widget.today;
   int? _firstWeekday;
   DateTime get _first =>
@@ -90,6 +90,8 @@ class _PlansPageState extends State<PlansPage> {
   bool _failed = false;
   _PlansTab _tab = _PlansTab.tasks;
   int _revision = 0;
+
+  void showReminders() => setState(() => _tab = _PlansTab.reminders);
 
   void _changed() {
     if (mounted) setState(_load);

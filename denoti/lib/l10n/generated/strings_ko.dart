@@ -13,8 +13,22 @@ class StringsKo extends Strings {
   String get welcomeTitle => '무엇이 내 하루를\n더 좋게 만들까요?';
 
   @override
-  String get welcomeBody =>
-      '그날의 기분과 있었던 일을 적어 보세요. 일주일 뒤에 기분이 좋았던 날들을 돌아보고 공통점을 찾아보세요.';
+  String get welcomeJournal => '기분과 메모';
+
+  @override
+  String get welcomeJournalDetail => '일, 운동, 인간관계를 각각 평가해 보세요.';
+
+  @override
+  String get welcomePlans => '반복 일정';
+
+  @override
+  String get welcomePlansDetail => '할 일, 미리 알림, 알람을 설정하세요.';
+
+  @override
+  String get welcomeStats => '통계와 달력';
+
+  @override
+  String get welcomeStatsDetail => '기분이 더 좋았던 날을 확인하세요.';
 
   @override
   String get localPhone => '일기는 휴대폰에만 저장돼요';
@@ -23,7 +37,7 @@ class StringsKo extends Strings {
   String get localMac => '일기는 Mac에만 저장돼요';
 
   @override
-  String get localDetail => '가입 없이 무료로 쓸 수 있어요.';
+  String get localDetail => '가입 없이 무료로 이용하세요.';
 
   @override
   String get sync => '기기 간 동기화';
@@ -589,6 +603,54 @@ class StringsKo extends Strings {
 
   @override
   String get settings => '설정';
+
+  @override
+  String get settingsJournal => '내 일기';
+
+  @override
+  String get settingsData => '내 데이터';
+
+  @override
+  String get settingsOffline => '오프라인 사용 가능';
+
+  @override
+  String get settingsOn => '켜짐';
+
+  @override
+  String get settingsOff => '꺼짐';
+
+  @override
+  String get settingsVisibleAreas => '일기에 표시';
+
+  @override
+  String get settingsCustomSounds => '변경한 소리';
+
+  @override
+  String get settingsSystemSounds => '시스템 소리';
+
+  @override
+  String get settingsSync => '동기화';
+
+  @override
+  String get settingsSoon => '출시 예정';
+
+  @override
+  String get settingsFree => '무료';
+
+  @override
+  String get settingsNow => '현재';
+
+  @override
+  String get settingsPrice => '월 \$5';
+
+  @override
+  String get settingsPhone => '휴대폰에 저장';
+
+  @override
+  String get settingsMac => 'Mac에 저장';
+
+  @override
+  String get settingsSyncInfo => '여러 기기에서 같은 일기를 쓸 수 있게 돼요.';
 
   @override
   String get myDay => '나의 하루';

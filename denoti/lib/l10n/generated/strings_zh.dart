@@ -13,7 +13,22 @@ class StringsZh extends Strings {
   String get welcomeTitle => '是什么让你\n过得更开心？';
 
   @override
-  String get welcomeBody => '记下心情和当天发生的事。一周后，回顾一下哪些日子过得更开心，看看它们有什么共同点。';
+  String get welcomeJournal => '心情与笔记';
+
+  @override
+  String get welcomeJournalDetail => '分别为工作、运动和人际关系打分。';
+
+  @override
+  String get welcomePlans => '重复计划';
+
+  @override
+  String get welcomePlansDetail => '设置任务、提醒和闹钟。';
+
+  @override
+  String get welcomeStats => '统计与日历';
+
+  @override
+  String get welcomeStatsDetail => '看看哪些日子心情更好。';
 
   @override
   String get localPhone => '日记只保存在手机上';
@@ -22,7 +37,7 @@ class StringsZh extends Strings {
   String get localMac => '日记只保存在 Mac 上';
 
   @override
-  String get localDetail => '无需注册，免费写日记。';
+  String get localDetail => '免费使用，无需注册。';
 
   @override
   String get sync => '跨设备同步';
@@ -583,6 +598,54 @@ class StringsZh extends Strings {
 
   @override
   String get settings => '设置';
+
+  @override
+  String get settingsJournal => '我的日记';
+
+  @override
+  String get settingsData => '我的数据';
+
+  @override
+  String get settingsOffline => '可离线使用';
+
+  @override
+  String get settingsOn => '已开启';
+
+  @override
+  String get settingsOff => '已关闭';
+
+  @override
+  String get settingsVisibleAreas => '日记中显示';
+
+  @override
+  String get settingsCustomSounds => '已更改的声音';
+
+  @override
+  String get settingsSystemSounds => '系统声音';
+
+  @override
+  String get settingsSync => '同步';
+
+  @override
+  String get settingsSoon => '即将推出';
+
+  @override
+  String get settingsFree => '免费';
+
+  @override
+  String get settingsNow => '当前';
+
+  @override
+  String get settingsPrice => '每月 \$5';
+
+  @override
+  String get settingsPhone => '保存在手机上';
+
+  @override
+  String get settingsMac => '保存在 Mac 上';
+
+  @override
+  String get settingsSyncInfo => '你将可以在多台设备上使用同一本日记。';
 
   @override
   String get myDay => '我的一天';

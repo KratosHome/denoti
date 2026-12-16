@@ -13,8 +13,23 @@ class StringsAr extends Strings {
   String get welcomeTitle => 'ما الذي يجعل\nيومك أفضل؟';
 
   @override
-  String get welcomeBody =>
-      'سجّل مزاجك ودوّن ما حدث. بعد أسبوع، ستعرف في أي الأيام شعرت بتحسّن وما الذي يجمع بينها.';
+  String get welcomeJournal => 'المزاج والملاحظات';
+
+  @override
+  String get welcomeJournalDetail =>
+      'قيّم العمل والرياضة والعلاقات كلًّا على حدة.';
+
+  @override
+  String get welcomePlans => 'خطط متكررة';
+
+  @override
+  String get welcomePlansDetail => 'مهام وتذكيرات ومنبّهات.';
+
+  @override
+  String get welcomeStats => 'الإحصاءات والتقويم';
+
+  @override
+  String get welcomeStatsDetail => 'اكتشف في أي أيام كان مزاجك أفضل.';
 
   @override
   String get localPhone => 'تدويناتك تبقى على هاتفك';
@@ -23,7 +38,7 @@ class StringsAr extends Strings {
   String get localMac => 'تدويناتك تبقى على جهاز Mac';
 
   @override
-  String get localDetail => 'يومياتك مجانية ولا حاجة للتسجيل.';
+  String get localDetail => 'مجانًا وبدون تسجيل.';
 
   @override
   String get sync => 'المزامنة بين الأجهزة';
@@ -600,6 +615,55 @@ class StringsAr extends Strings {
 
   @override
   String get settings => 'الإعدادات';
+
+  @override
+  String get settingsJournal => 'يومياتي';
+
+  @override
+  String get settingsData => 'بياناتي';
+
+  @override
+  String get settingsOffline => 'يعمل دون إنترنت';
+
+  @override
+  String get settingsOn => 'مفعّل';
+
+  @override
+  String get settingsOff => 'متوقف';
+
+  @override
+  String get settingsVisibleAreas => 'في اليوميات';
+
+  @override
+  String get settingsCustomSounds => 'الأصوات المعدّلة';
+
+  @override
+  String get settingsSystemSounds => 'أصوات النظام';
+
+  @override
+  String get settingsSync => 'المزامنة';
+
+  @override
+  String get settingsSoon => 'قريبًا';
+
+  @override
+  String get settingsFree => 'مجانًا';
+
+  @override
+  String get settingsNow => 'الآن';
+
+  @override
+  String get settingsPrice => '5 دولارات أمريكية شهريًا';
+
+  @override
+  String get settingsPhone => 'على هاتفك';
+
+  @override
+  String get settingsMac => 'على جهاز Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'ستتمكن من تدوين يومياتك في دفتر واحد على أجهزة مختلفة.';
 
   @override
   String get myDay => 'يومي';

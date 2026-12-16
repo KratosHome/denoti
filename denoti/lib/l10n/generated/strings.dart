@@ -136,11 +136,41 @@ abstract class Strings {
   /// **'What makes your\nday better?'**
   String get welcomeTitle;
 
-  /// No description provided for @welcomeBody.
+  /// No description provided for @welcomeJournal.
   ///
   /// In en, this message translates to:
-  /// **'Track your mood and jot down what happened. In a week, see which days felt better and what they had in common.'**
-  String get welcomeBody;
+  /// **'Mood and notes'**
+  String get welcomeJournal;
+
+  /// No description provided for @welcomeJournalDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate work, exercise and relationships.'**
+  String get welcomeJournalDetail;
+
+  /// No description provided for @welcomePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring plans'**
+  String get welcomePlans;
+
+  /// No description provided for @welcomePlansDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks, reminders and alarms.'**
+  String get welcomePlansDetail;
+
+  /// No description provided for @welcomeStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats and calendar'**
+  String get welcomeStats;
+
+  /// No description provided for @welcomeStatsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'See which days you felt better.'**
+  String get welcomeStatsDetail;
 
   /// No description provided for @localPhone.
   ///
@@ -157,7 +187,7 @@ abstract class Strings {
   /// No description provided for @localDetail.
   ///
   /// In en, this message translates to:
-  /// **'No sign-up. Your journal is free.'**
+  /// **'Free, no sign-up needed.'**
   String get localDetail;
 
   /// No description provided for @sync.
@@ -1251,6 +1281,102 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settings;
+
+  /// No description provided for @settingsJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'My journal'**
+  String get settingsJournal;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In en, this message translates to:
+  /// **'My data'**
+  String get settingsData;
+
+  /// No description provided for @settingsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get settingsOffline;
+
+  /// No description provided for @settingsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsOn;
+
+  /// No description provided for @settingsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsOff;
+
+  /// No description provided for @settingsVisibleAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'In journal'**
+  String get settingsVisibleAreas;
+
+  /// No description provided for @settingsCustomSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Customised sounds'**
+  String get settingsCustomSounds;
+
+  /// No description provided for @settingsSystemSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'System sounds'**
+  String get settingsSystemSounds;
+
+  /// No description provided for @settingsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get settingsSync;
+
+  /// No description provided for @settingsSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get settingsSoon;
+
+  /// No description provided for @settingsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get settingsFree;
+
+  /// No description provided for @settingsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get settingsNow;
+
+  /// No description provided for @settingsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'\$5 a month'**
+  String get settingsPrice;
+
+  /// No description provided for @settingsPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On your phone'**
+  String get settingsPhone;
+
+  /// No description provided for @settingsMac.
+  ///
+  /// In en, this message translates to:
+  /// **'On your Mac'**
+  String get settingsMac;
+
+  /// No description provided for @settingsSyncInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll be able to keep one journal across devices.'**
+  String get settingsSyncInfo;
 
   /// No description provided for @myDay.
   ///

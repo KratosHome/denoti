@@ -13,8 +13,23 @@ class StringsVi extends Strings {
   String get welcomeTitle => 'Điều gì giúp bạn\ncó một ngày vui?';
 
   @override
-  String get welcomeBody =>
-      'Ghi lại tâm trạng và những gì đã xảy ra. Sau một tuần, hãy nhìn lại xem những ngày bạn thấy vui hơn có điểm gì chung.';
+  String get welcomeJournal => 'Tâm trạng và ghi chú';
+
+  @override
+  String get welcomeJournalDetail =>
+      'Đánh giá riêng công việc, tập luyện và các mối quan hệ.';
+
+  @override
+  String get welcomePlans => 'Lịch lặp lại';
+
+  @override
+  String get welcomePlansDetail => 'Việc cần làm, lời nhắc và báo thức.';
+
+  @override
+  String get welcomeStats => 'Thống kê và lịch';
+
+  @override
+  String get welcomeStatsDetail => 'Xem ngày nào bạn thấy vui hơn.';
 
   @override
   String get localPhone => 'Nhật ký chỉ lưu trên điện thoại';
@@ -604,6 +619,55 @@ class StringsVi extends Strings {
 
   @override
   String get settings => 'Cài đặt';
+
+  @override
+  String get settingsJournal => 'Nhật ký của tôi';
+
+  @override
+  String get settingsData => 'Dữ liệu của tôi';
+
+  @override
+  String get settingsOffline => 'Dùng được khi ngoại tuyến';
+
+  @override
+  String get settingsOn => 'Đã bật';
+
+  @override
+  String get settingsOff => 'Đã tắt';
+
+  @override
+  String get settingsVisibleAreas => 'Trong nhật ký';
+
+  @override
+  String get settingsCustomSounds => 'Âm thanh đã đổi';
+
+  @override
+  String get settingsSystemSounds => 'Âm thanh hệ thống';
+
+  @override
+  String get settingsSync => 'Đồng bộ';
+
+  @override
+  String get settingsSoon => 'Sắp ra mắt';
+
+  @override
+  String get settingsFree => 'Miễn phí';
+
+  @override
+  String get settingsNow => 'Hiện tại';
+
+  @override
+  String get settingsPrice => '\$5/tháng';
+
+  @override
+  String get settingsPhone => 'Trên điện thoại';
+
+  @override
+  String get settingsMac => 'Trên máy Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'Bạn sẽ có thể dùng cùng một nhật ký trên nhiều thiết bị.';
 
   @override
   String get myDay => 'Ngày của tôi';

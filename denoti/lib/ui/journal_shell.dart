@@ -5,16 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../l10n/generated/strings.dart';
-import '../welcome_page.dart';
-import 'area_settings.dart';
 import 'alerts.dart';
 import 'alarm_session.dart';
-import 'sound_settings.dart';
 import 'insights.dart';
-import 'languages.dart';
 import 'plans_page.dart';
+import 'settings_page.dart';
 import 'tabs.dart';
-import 'tracker_settings.dart';
 import 'track_reminder.dart';
 
 class JournalShell extends StatefulWidget {
@@ -27,6 +23,7 @@ class JournalShell extends StatefulWidget {
 
 class _JournalShellState extends State<JournalShell>
     with WidgetsBindingObserver {
+  final _plans = GlobalKey<PlansPageState>();
   int tab = 0, revision = 0, areaRevision = 0;
   bool showCalendar = false;
   DateTime today = DateUtils.dateOnly(DateTime.now());
@@ -148,6 +145,7 @@ class _JournalShellState extends State<JournalShell>
                   onAreasChanged: _areasChanged,
                 ),
                 PlansPage(
+                  key: _plans,
                   active: tab == 1,
                   store: store,
                   today: today,
@@ -163,15 +161,18 @@ class _JournalShellState extends State<JournalShell>
                   onEdit: _edit,
                   revision: revision,
                 ),
-                _Settings(
-                  onSounds: () => showSoundSettings(context, store),
-                  onManageAreas: () =>
-                      manageAreas(context, store, _areasChanged),
-                  onTrackers: () =>
-                      showTrackerSettings(context, store, _areasChanged),
-                  onDay: () => _selectTab(0),
-                  skippedImports: store.skippedImports,
-                ),
+                if (tab == 3)
+                  SettingsPage(
+                    store: store,
+                    onAreasChanged: _areasChanged,
+                    onDay: () => _selectTab(0),
+                    onReminders: () {
+                      _plans.currentState?.showReminders();
+                      _selectTab(1);
+                    },
+                  )
+                else
+                  const SizedBox.shrink(),
               ],
             ),
           ),
@@ -187,182 +188,6 @@ class _JournalShellState extends State<JournalShell>
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _Settings extends StatelessWidget {
-  const _Settings({
-    required this.onDay,
-    required this.skippedImports,
-    required this.onManageAreas,
-    required this.onTrackers,
-    required this.onSounds,
-  });
-  final VoidCallback onDay, onManageAreas, onTrackers, onSounds;
-  final int skippedImports;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Strings.of(context);
-    final selected = LanguageScope.of(context).selected;
-    final current =
-        languageNames[Localizations.localeOf(context).languageCode]!;
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 112),
-            children: [
-              Text(
-                s.settings,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xfff6f6ff),
-                ),
-              ),
-              const SizedBox(height: 22),
-              Material(
-                color: const Color(0xff181d32),
-                shape: RoundedRectangleBorder(
-                  side: const BorderSide(color: Color(0xff2b314a)),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    ListTile(
-                      key: const ValueKey('settings-areas'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      leading: const Icon(
-                        Icons.tune_rounded,
-                        color: Color(0xff93bfff),
-                      ),
-                      title: Text(
-                        s.areas,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: onManageAreas,
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: 56,
-                      endIndent: 16,
-                      color: Color(0xff2b314a),
-                    ),
-                    ListTile(
-                      key: const ValueKey('settings-trackers'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      leading: const Icon(
-                        Icons.visibility_off_outlined,
-                        color: Color(0xffffa1c2),
-                      ),
-                      title: Text(
-                        s.privateTrackers,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: onTrackers,
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: 56,
-                      endIndent: 16,
-                      color: Color(0xff2b314a),
-                    ),
-                    ListTile(
-                      key: const ValueKey('settings-sounds'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      leading: const Icon(
-                        Icons.notifications_active_outlined,
-                        color: Color(0xffffd598),
-                      ),
-                      title: Text(
-                        s.alertSounds,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: onSounds,
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: 56,
-                      endIndent: 16,
-                      color: Color(0xff2b314a),
-                    ),
-                    ListTile(
-                      key: const ValueKey('settings-language'),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      leading: const Icon(
-                        Icons.language_rounded,
-                        color: Color(0xffc2b0ff),
-                      ),
-                      title: Text(
-                        s.language,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        selected == null
-                            ? '${s.systemLanguage} · $current'
-                            : current,
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => chooseLanguage(context),
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: 56,
-                      endIndent: 16,
-                      color: Color(0xff2b314a),
-                    ),
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      leading: const Icon(
-                        Icons.lock_outline_rounded,
-                        color: Color(0xff76ddc1),
-                      ),
-                      title: Text(
-                        s.storage,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(s.localOnly),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => showStorage(context, onDay),
-                    ),
-                  ],
-                ),
-              ),
-              if (skippedImports > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 18),
-                  child: Text(
-                    s.migrationWarning,
-                    style: const TextStyle(color: Color(0xfff8cd86)),
-                  ),
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }

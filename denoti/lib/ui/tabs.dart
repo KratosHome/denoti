@@ -17,7 +17,7 @@ class JournalTabs extends StatelessWidget {
   final ValueChanged<int> onSelect;
   static const icons = [
     Icons.menu_book_rounded,
-    Icons.checklist_rounded,
+    Icons.check_circle_outline_rounded,
     Icons.bar_chart_rounded,
     Icons.settings_outlined,
   ];
@@ -114,18 +114,20 @@ class JournalTabs extends StatelessWidget {
                                       children: [
                                         Icon(icons[i], size: 23, color: tint),
                                         const SizedBox(height: 2),
-                                        FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            labels[i],
-                                            maxLines: 1,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              height: 1.35,
-                                              fontWeight: active
-                                                  ? FontWeight.w800
-                                                  : FontWeight.w600,
-                                              color: tint,
+                                        Flexible(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              labels[i],
+                                              maxLines: 1,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                height: 1.35,
+                                                fontWeight: active
+                                                    ? FontWeight.w800
+                                                    : FontWeight.w600,
+                                                color: tint,
+                                              ),
                                             ),
                                           ),
                                         ),

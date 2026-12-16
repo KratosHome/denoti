@@ -13,8 +13,22 @@ class StringsDe extends Strings {
   String get welcomeTitle => 'Was macht deinen\nTag besser?';
 
   @override
-  String get welcomeBody =>
-      'Halte fest, wie du dich fühlst und was passiert ist. Nach einer Woche siehst du, an welchen Tagen es dir besser ging und was sie gemeinsam hatten.';
+  String get welcomeJournal => 'Stimmung und Notizen';
+
+  @override
+  String get welcomeJournalDetail => 'Bewerte Arbeit, Sport und Beziehungen.';
+
+  @override
+  String get welcomePlans => 'Wiederkehrende Pläne';
+
+  @override
+  String get welcomePlansDetail => 'Aufgaben, Erinnerungen und Wecker.';
+
+  @override
+  String get welcomeStats => 'Statistik und Kalender';
+
+  @override
+  String get welcomeStatsDetail => 'Wann war deine Stimmung besser?';
 
   @override
   String get localPhone => 'Einträge bleiben auf deinem Handy';
@@ -23,7 +37,7 @@ class StringsDe extends Strings {
   String get localMac => 'Einträge bleiben auf deinem Mac';
 
   @override
-  String get localDetail => 'Ohne Anmeldung. Dein Tagebuch ist kostenlos.';
+  String get localDetail => 'Kostenlos und ohne Anmeldung.';
 
   @override
   String get sync => 'Geräte synchronisieren';
@@ -609,6 +623,55 @@ class StringsDe extends Strings {
 
   @override
   String get settings => 'Einstellungen';
+
+  @override
+  String get settingsJournal => 'Mein Tagebuch';
+
+  @override
+  String get settingsData => 'Meine Daten';
+
+  @override
+  String get settingsOffline => 'Funktioniert offline';
+
+  @override
+  String get settingsOn => 'Ein';
+
+  @override
+  String get settingsOff => 'Aus';
+
+  @override
+  String get settingsVisibleAreas => 'Im Tagebuch';
+
+  @override
+  String get settingsCustomSounds => 'Geänderte Töne';
+
+  @override
+  String get settingsSystemSounds => 'Systemtöne';
+
+  @override
+  String get settingsSync => 'Synchronisierung';
+
+  @override
+  String get settingsSoon => 'Demnächst';
+
+  @override
+  String get settingsFree => 'Kostenlos';
+
+  @override
+  String get settingsNow => 'Jetzt';
+
+  @override
+  String get settingsPrice => '5 US-\$ im Monat';
+
+  @override
+  String get settingsPhone => 'Auf deinem Handy';
+
+  @override
+  String get settingsMac => 'Auf deinem Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'Du wirst ein Tagebuch auf mehreren Geräten führen können.';
 
   @override
   String get myDay => 'Mein Tag';

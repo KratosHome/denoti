@@ -13,8 +13,22 @@ class StringsId extends Strings {
   String get welcomeTitle => 'Apa yang membuat\nharimu lebih baik?';
 
   @override
-  String get welcomeBody =>
-      'Catat suasana hatimu dan apa yang terjadi. Setelah seminggu, lihat hari mana yang terasa lebih baik dan apa kesamaannya.';
+  String get welcomeJournal => 'Suasana hati dan catatan';
+
+  @override
+  String get welcomeJournalDetail => 'Nilai pekerjaan, olahraga, dan hubungan.';
+
+  @override
+  String get welcomePlans => 'Jadwal berulang';
+
+  @override
+  String get welcomePlansDetail => 'Tugas, pengingat, dan alarm.';
+
+  @override
+  String get welcomeStats => 'Statistik dan kalender';
+
+  @override
+  String get welcomeStatsDetail => 'Kapan suasana hatimu lebih baik?';
 
   @override
   String get localPhone => 'Catatan hanya di ponselmu';
@@ -23,7 +37,7 @@ class StringsId extends Strings {
   String get localMac => 'Catatan hanya di Mac milikmu';
 
   @override
-  String get localDetail => 'Jurnalmu gratis tanpa perlu mendaftar.';
+  String get localDetail => 'Gratis tanpa perlu mendaftar.';
 
   @override
   String get sync => 'Sinkronisasi antarperangkat';
@@ -606,6 +620,55 @@ class StringsId extends Strings {
 
   @override
   String get settings => 'Pengaturan';
+
+  @override
+  String get settingsJournal => 'Jurnal saya';
+
+  @override
+  String get settingsData => 'Data saya';
+
+  @override
+  String get settingsOffline => 'Bisa digunakan offline';
+
+  @override
+  String get settingsOn => 'Aktif';
+
+  @override
+  String get settingsOff => 'Nonaktif';
+
+  @override
+  String get settingsVisibleAreas => 'Di jurnal';
+
+  @override
+  String get settingsCustomSounds => 'Bunyi yang diubah';
+
+  @override
+  String get settingsSystemSounds => 'Bunyi sistem';
+
+  @override
+  String get settingsSync => 'Sinkronisasi';
+
+  @override
+  String get settingsSoon => 'Segera hadir';
+
+  @override
+  String get settingsFree => 'Gratis';
+
+  @override
+  String get settingsNow => 'Sekarang';
+
+  @override
+  String get settingsPrice => 'US\$5 per bulan';
+
+  @override
+  String get settingsPhone => 'Di ponselmu';
+
+  @override
+  String get settingsMac => 'Di Mac milikmu';
+
+  @override
+  String get settingsSyncInfo =>
+      'Kamu akan bisa menggunakan satu jurnal di berbagai perangkat.';
 
   @override
   String get myDay => 'Hariku';

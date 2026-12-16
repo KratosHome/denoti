@@ -1,0 +1,294 @@
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../data/journal_store.dart';
+import '../l10n/generated/strings.dart';
+import 'area_settings.dart';
+import 'languages.dart';
+import 'plans_page.dart';
+import 'sound_settings.dart';
+import 'storage_page.dart';
+import 'tracker_settings.dart';
+
+const _line = Color(0xff2b314a);
+const _white = Color(0xfff6f6ff);
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({
+    super.key,
+    required this.store,
+    required this.onAreasChanged,
+    required this.onReminders,
+    required this.onDay,
+  });
+
+  final JournalStore store;
+  final VoidCallback onAreasChanged, onReminders, onDay;
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  Future<void> _sounds() async {
+    await showSoundSettings(context, widget.store);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final store = widget.store;
+    final number = NumberFormat.decimalPattern(s.localeName);
+    final system = LanguageScope.of(context).selected == null;
+    final language =
+        languageNames[Localizations.localeOf(context).languageCode]!;
+    final trackers = store.trackerSettings;
+    final areas = store
+        .listAreas()
+        .where((a) => a.id != 'cycle' && a.visible)
+        .length;
+    final changedSounds = store.changedSoundCount;
+
+    return SafeArea(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: SingleChildScrollView(
+            key: const PageStorageKey('settings'),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 90),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  s.settings,
+                  style: const TextStyle(
+                    color: _white,
+                    fontSize: 28,
+                    height: 38 / 28,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const LocalStorageBanner(),
+                _Group(
+                  title: s.settingsJournal,
+                  rows: [
+                    _Row(
+                      key: const ValueKey('settings-areas'),
+                      icon: Icons.tune_rounded,
+                      color: const Color(0xff93bfff),
+                      title: s.areas,
+                      detail: Text(
+                        '${s.settingsVisibleAreas} · ${number.format(areas)}',
+                      ),
+                      onTap: () =>
+                          manageAreas(context, store, widget.onAreasChanged),
+                    ),
+                    _Row(
+                      key: const ValueKey('settings-trackers'),
+                      icon: Icons.visibility_off_outlined,
+                      color: const Color(0xffffa1c2),
+                      title: s.privateTrackers,
+                      detail: Text(
+                        trackers.cycle || trackers.counter
+                            ? s.settingsOn
+                            : s.settingsOff,
+                      ),
+                      onTap: () => showTrackerSettings(
+                        context,
+                        store,
+                        widget.onAreasChanged,
+                      ),
+                    ),
+                    _Row(
+                      key: const ValueKey('settings-reminders'),
+                      icon: Icons.notifications_none_rounded,
+                      color: const Color(0xffffd598),
+                      title: s.reminders,
+                      detail: ActiveReminderCount(store: store),
+                      onTap: widget.onReminders,
+                    ),
+                    _Row(
+                      key: const ValueKey('settings-sounds'),
+                      icon: Icons.graphic_eq_rounded,
+                      color: const Color(0xffc2b0ff),
+                      title: s.alertSounds,
+                      detail: Text(
+                        changedSounds == 0
+                            ? s.settingsSystemSounds
+                            : '${s.settingsCustomSounds} · ${number.format(changedSounds)}',
+                      ),
+                      onTap: _sounds,
+                    ),
+                  ],
+                ),
+                _Group(
+                  title: s.settingsData,
+                  rows: [
+                    _Row(
+                      key: const ValueKey('settings-language'),
+                      icon: Icons.language_rounded,
+                      color: const Color(0xff93bfff),
+                      title: s.language,
+                      detail: Text(
+                        system ? '${s.systemLanguage} · $language' : language,
+                      ),
+                      onTap: () => chooseLanguage(context),
+                    ),
+                    _Row(
+                      key: const ValueKey('settings-storage'),
+                      icon: Icons.cloud_outlined,
+                      color: const Color(0xff76ddc1),
+                      title: s.storage,
+                      detail: Text('${s.settingsSync} · ${s.settingsSoon}'),
+                      onTap: () => showStorage(context, widget.onDay),
+                    ),
+                  ],
+                ),
+                if (store.skippedImports > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 18),
+                    child: Text(
+                      s.migrationWarning,
+                      style: const TextStyle(color: Color(0xfff8cd86)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Group extends StatelessWidget {
+  const _Group({required this.title, required this.rows});
+  final String title;
+  final List<_Row> rows;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: 18),
+      Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: const TextStyle(
+            color: _white,
+            fontSize: 18,
+            height: 26 / 18,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Material(
+        color: const Color(0xff181d32),
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: _line),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            for (final row in rows) ...[
+              if (row != rows.first)
+                const Divider(
+                  height: 1,
+                  indent: 70,
+                  endIndent: 16,
+                  color: _line,
+                ),
+              row,
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required super.key,
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final Widget detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            child: Row(
+              children: [
+                Container(
+                  height: 40,
+                  width: 40,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(13),
+                    color: color.withValues(alpha: .12),
+                  ),
+                  child: Icon(icon, size: 22, color: color),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 22 / 16,
+                          fontWeight: FontWeight.w700,
+                          color: _white,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      DefaultTextStyle(
+                        style: DefaultTextStyle.of(context).style.copyWith(
+                          fontSize: 13,
+                          height: 18 / 13,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xffbdc4dd),
+                        ),
+                        child: detail,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: Color(0xff9fa9c7),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

@@ -13,8 +13,22 @@ class StringsIt extends Strings {
   String get welcomeTitle => 'Cosa migliora\nla tua giornata?';
 
   @override
-  String get welcomeBody =>
-      'Annota il tuo umore e cosa è successo. Tra una settimana vedrai in quali giorni ti sentivi meglio e cosa avevano in comune.';
+  String get welcomeJournal => 'Umore e note';
+
+  @override
+  String get welcomeJournalDetail => 'Valuta lavoro, sport e relazioni.';
+
+  @override
+  String get welcomePlans => 'Piani ricorrenti';
+
+  @override
+  String get welcomePlansDetail => 'Attività, promemoria e sveglie.';
+
+  @override
+  String get welcomeStats => 'Statistiche e calendario';
+
+  @override
+  String get welcomeStatsDetail => 'Scopri in quali giorni stavi meglio.';
 
   @override
   String get localPhone => 'Il diario resta sul telefono';
@@ -23,7 +37,7 @@ class StringsIt extends Strings {
   String get localMac => 'Il diario resta sul Mac';
 
   @override
-  String get localDetail => 'Diario gratuito, senza registrazione.';
+  String get localDetail => 'Gratis, senza registrazione.';
 
   @override
   String get sync => 'Sincronizzazione tra dispositivi';
@@ -608,6 +622,55 @@ class StringsIt extends Strings {
 
   @override
   String get settings => 'Impostazioni';
+
+  @override
+  String get settingsJournal => 'Il mio diario';
+
+  @override
+  String get settingsData => 'I miei dati';
+
+  @override
+  String get settingsOffline => 'Funziona offline';
+
+  @override
+  String get settingsOn => 'Attivo';
+
+  @override
+  String get settingsOff => 'Disattivato';
+
+  @override
+  String get settingsVisibleAreas => 'Nel diario';
+
+  @override
+  String get settingsCustomSounds => 'Suoni modificati';
+
+  @override
+  String get settingsSystemSounds => 'Suoni di sistema';
+
+  @override
+  String get settingsSync => 'Sincronizzazione';
+
+  @override
+  String get settingsSoon => 'In arrivo';
+
+  @override
+  String get settingsFree => 'Gratis';
+
+  @override
+  String get settingsNow => 'Ora';
+
+  @override
+  String get settingsPrice => '5 USD al mese';
+
+  @override
+  String get settingsPhone => 'Sul telefono';
+
+  @override
+  String get settingsMac => 'Sul Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'Potrai tenere lo stesso diario su più dispositivi.';
 
   @override
   String get myDay => 'La mia giornata';

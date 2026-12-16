@@ -170,6 +170,14 @@ extension ReminderStore on JournalStore {
     if (_db.updatedRows == 0) throw StateError('Missing reminder');
   }
 
+  int get changedSoundCount =>
+      _db.select('''
+    SELECT COUNT(*) AS count FROM sound_settings
+    WHERE (group_id NOT LIKE 'area:%' AND sound <> 'system')
+      OR group_id IN (SELECT 'area:' || id FROM areas WHERE visible = 1 AND removed = 0 AND id <> 'cycle')
+  ''').single['count']
+          as int;
+
   String? soundFor(String group) =>
       _db.select('SELECT sound FROM sound_settings WHERE group_id = ?', [
             group,

@@ -94,6 +94,35 @@ Future<void> _switchReminder(
   await syncAlerts(context, store, ask: item.paused);
 }
 
+class ActiveReminderCount extends StatefulWidget {
+  const ActiveReminderCount({super.key, required this.store});
+  final JournalStore store;
+
+  @override
+  State<ActiveReminderCount> createState() => _ActiveReminderCountState();
+}
+
+class _ActiveReminderCountState extends State<ActiveReminderCount>
+    with _ReminderClock<ActiveReminderCount> {
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final now = DateTime.now();
+    final int count;
+    try {
+      count = widget.store
+          .reminders()
+          .where((item) => !item.paused && _nextReminder(item, now) != null)
+          .length;
+    } on Object {
+      return Text(s.readError);
+    }
+    return Text(
+      '${s.activeReminders} · ${NumberFormat.decimalPattern(s.localeName).format(count)}',
+    );
+  }
+}
+
 class _ReminderList extends StatefulWidget {
   const _ReminderList({
     required this.store,

@@ -13,8 +13,23 @@ class StringsBn extends Strings {
   String get welcomeTitle => 'কী করলে আপনার\nদিনটা ভালো কাটে?';
 
   @override
-  String get welcomeBody =>
-      'আজ মন কেমন ছিল আর কী কী ঘটল, লিখে রাখুন। এক সপ্তাহ পর দেখুন কোন দিনগুলো ভালো কেটেছে আর সেগুলোর মধ্যে কী মিল ছিল।';
+  String get welcomeJournal => 'মনের অবস্থা ও নোট';
+
+  @override
+  String get welcomeJournalDetail =>
+      'কাজ, ব্যায়াম ও সম্পর্ক আলাদা করে মূল্যায়ন করুন।';
+
+  @override
+  String get welcomePlans => 'পুনরাবৃত্তির সূচি';
+
+  @override
+  String get welcomePlansDetail => 'কাজ, রিমাইন্ডার ও অ্যালার্ম।';
+
+  @override
+  String get welcomeStats => 'পরিসংখ্যান ও ক্যালেন্ডার';
+
+  @override
+  String get welcomeStatsDetail => 'কোন দিনগুলোতে মন ভালো ছিল দেখুন।';
 
   @override
   String get localPhone => 'ডায়েরি শুধু আপনার ফোনে';
@@ -23,8 +38,7 @@ class StringsBn extends Strings {
   String get localMac => 'ডায়েরি শুধু আপনার Mac-এ';
 
   @override
-  String get localDetail =>
-      'ডায়েরি বিনামূল্যে ব্যবহার করুন। সাইন আপ করতে হবে না।';
+  String get localDetail => 'বিনামূল্যে, সাইন আপ ছাড়াই।';
 
   @override
   String get sync => 'ডিভাইসগুলোর মধ্যে সিঙ্ক';
@@ -606,6 +620,55 @@ class StringsBn extends Strings {
 
   @override
   String get settings => 'সেটিংস';
+
+  @override
+  String get settingsJournal => 'আমার ডায়েরি';
+
+  @override
+  String get settingsData => 'আমার তথ্য';
+
+  @override
+  String get settingsOffline => 'ইন্টারনেট ছাড়াই চলে';
+
+  @override
+  String get settingsOn => 'চালু';
+
+  @override
+  String get settingsOff => 'বন্ধ';
+
+  @override
+  String get settingsVisibleAreas => 'ডায়েরিতে';
+
+  @override
+  String get settingsCustomSounds => 'পরিবর্তিত শব্দ';
+
+  @override
+  String get settingsSystemSounds => 'সিস্টেমের শব্দ';
+
+  @override
+  String get settingsSync => 'সিঙ্ক';
+
+  @override
+  String get settingsSoon => 'শিগগিরই';
+
+  @override
+  String get settingsFree => 'বিনামূল্যে';
+
+  @override
+  String get settingsNow => 'এখন';
+
+  @override
+  String get settingsPrice => 'মাসে ৫ মার্কিন ডলার';
+
+  @override
+  String get settingsPhone => 'আপনার ফোনে';
+
+  @override
+  String get settingsMac => 'আপনার Mac-এ';
+
+  @override
+  String get settingsSyncInfo =>
+      'একই ডায়েরি একাধিক ডিভাইসে ব্যবহার করতে পারবেন।';
 
   @override
   String get myDay => 'আমার দিন';

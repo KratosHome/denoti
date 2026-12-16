@@ -13,8 +13,22 @@ class StringsUk extends Strings {
   String get welcomeTitle => 'Що робить твій\nдень кращим?';
 
   @override
-  String get welcomeBody =>
-      'Позначай настрій і записуй, що відбулося. За тиждень побачиш, у які дні тобі було краще і що їх об’єднує.';
+  String get welcomeJournal => 'Настрій і нотатки';
+
+  @override
+  String get welcomeJournalDetail => 'Оцінюй роботу, спорт і стосунки окремо.';
+
+  @override
+  String get welcomePlans => 'Плани з повторами';
+
+  @override
+  String get welcomePlansDetail => 'Задачі, нагадування й будильники.';
+
+  @override
+  String get welcomeStats => 'Статистика й календар';
+
+  @override
+  String get welcomeStatsDetail => 'Дивись, у які дні настрій був кращим.';
 
   @override
   String get localPhone => 'Записи тільки на телефоні';
@@ -23,7 +37,7 @@ class StringsUk extends Strings {
   String get localMac => 'Записи тільки на Mac';
 
   @override
-  String get localDetail => 'Без реєстрації. Щоденник безкоштовний.';
+  String get localDetail => 'Безкоштовно й без реєстрації.';
 
   @override
   String get sync => 'Синхронізація між пристроями';
@@ -604,6 +618,55 @@ class StringsUk extends Strings {
 
   @override
   String get settings => 'Налаштування';
+
+  @override
+  String get settingsJournal => 'Мій щоденник';
+
+  @override
+  String get settingsData => 'Мої дані';
+
+  @override
+  String get settingsOffline => 'Працює без інтернету';
+
+  @override
+  String get settingsOn => 'Увімкнено';
+
+  @override
+  String get settingsOff => 'Вимкнено';
+
+  @override
+  String get settingsVisibleAreas => 'У щоденнику';
+
+  @override
+  String get settingsCustomSounds => 'Змінені звуки';
+
+  @override
+  String get settingsSystemSounds => 'Системні звуки';
+
+  @override
+  String get settingsSync => 'Синхронізація';
+
+  @override
+  String get settingsSoon => 'Згодом';
+
+  @override
+  String get settingsFree => 'Безкоштовно';
+
+  @override
+  String get settingsNow => 'Зараз';
+
+  @override
+  String get settingsPrice => '\$5 на місяць';
+
+  @override
+  String get settingsPhone => 'На телефоні';
+
+  @override
+  String get settingsMac => 'На Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'Зможеш вести один щоденник на різних пристроях.';
 
   @override
   String get myDay => 'Мій день';

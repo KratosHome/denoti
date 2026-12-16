@@ -13,8 +13,23 @@ class StringsRu extends Strings {
   String get welcomeTitle => 'Что делает твой\nдень лучше?';
 
   @override
-  String get welcomeBody =>
-      'Отмечай настроение и записывай, что произошло. Через неделю увидишь, в какие дни тебе было лучше и что их объединяет.';
+  String get welcomeJournal => 'Настроение и заметки';
+
+  @override
+  String get welcomeJournalDetail =>
+      'Оценивай работу, спорт и отношения отдельно.';
+
+  @override
+  String get welcomePlans => 'Планы с повторами';
+
+  @override
+  String get welcomePlansDetail => 'Задачи, напоминания и будильники.';
+
+  @override
+  String get welcomeStats => 'Статистика и календарь';
+
+  @override
+  String get welcomeStatsDetail => 'Смотри, в какие дни настроение было лучше.';
 
   @override
   String get localPhone => 'Записи только на телефоне';
@@ -23,7 +38,7 @@ class StringsRu extends Strings {
   String get localMac => 'Записи только на Mac';
 
   @override
-  String get localDetail => 'Без регистрации. Дневник бесплатный.';
+  String get localDetail => 'Бесплатно и без регистрации.';
 
   @override
   String get sync => 'Синхронизация между устройствами';
@@ -606,6 +621,55 @@ class StringsRu extends Strings {
 
   @override
   String get settings => 'Настройки';
+
+  @override
+  String get settingsJournal => 'Мой дневник';
+
+  @override
+  String get settingsData => 'Мои данные';
+
+  @override
+  String get settingsOffline => 'Работает без интернета';
+
+  @override
+  String get settingsOn => 'Включено';
+
+  @override
+  String get settingsOff => 'Выключено';
+
+  @override
+  String get settingsVisibleAreas => 'В дневнике';
+
+  @override
+  String get settingsCustomSounds => 'Изменённые звуки';
+
+  @override
+  String get settingsSystemSounds => 'Системные звуки';
+
+  @override
+  String get settingsSync => 'Синхронизация';
+
+  @override
+  String get settingsSoon => 'Скоро';
+
+  @override
+  String get settingsFree => 'Бесплатно';
+
+  @override
+  String get settingsNow => 'Сейчас';
+
+  @override
+  String get settingsPrice => '5 \$ в месяц';
+
+  @override
+  String get settingsPhone => 'На телефоне';
+
+  @override
+  String get settingsMac => 'На Mac';
+
+  @override
+  String get settingsSyncInfo =>
+      'Сможешь вести один дневник на разных устройствах.';
 
   @override
   String get myDay => 'Мой день';

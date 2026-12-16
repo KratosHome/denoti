@@ -13,8 +13,22 @@ class StringsJa extends Strings {
   String get welcomeTitle => 'どんなときに\nいい一日になる？';
 
   @override
-  String get welcomeBody =>
-      'その日の気分や出来事を記録しましょう。1週間後に振り返ると、気分のよかった日の共通点が見えてきます。';
+  String get welcomeJournal => '気分とメモ';
+
+  @override
+  String get welcomeJournalDetail => '仕事・運動・人間関係を個別に評価。';
+
+  @override
+  String get welcomePlans => '繰り返しの予定';
+
+  @override
+  String get welcomePlansDetail => 'タスク、リマインダー、アラーム。';
+
+  @override
+  String get welcomeStats => '統計とカレンダー';
+
+  @override
+  String get welcomeStatsDetail => '気分がよかった日を振り返ろう。';
 
   @override
   String get localPhone => '日記はスマホにのみ保存';
@@ -23,7 +37,7 @@ class StringsJa extends Strings {
   String get localMac => '日記はMacにのみ保存';
 
   @override
-  String get localDetail => '登録不要。無料で使えます。';
+  String get localDetail => '登録不要で無料。';
 
   @override
   String get sync => 'デバイス間で同期';
@@ -587,6 +601,54 @@ class StringsJa extends Strings {
 
   @override
   String get settings => '設定';
+
+  @override
+  String get settingsJournal => 'マイ日記';
+
+  @override
+  String get settingsData => 'マイデータ';
+
+  @override
+  String get settingsOffline => 'オフラインで利用可能';
+
+  @override
+  String get settingsOn => 'オン';
+
+  @override
+  String get settingsOff => 'オフ';
+
+  @override
+  String get settingsVisibleAreas => '日記に表示';
+
+  @override
+  String get settingsCustomSounds => '変更した通知音';
+
+  @override
+  String get settingsSystemSounds => 'システム音';
+
+  @override
+  String get settingsSync => '同期';
+
+  @override
+  String get settingsSoon => '近日公開';
+
+  @override
+  String get settingsFree => '無料';
+
+  @override
+  String get settingsNow => '現在';
+
+  @override
+  String get settingsPrice => '月額\$5';
+
+  @override
+  String get settingsPhone => 'スマホに保存';
+
+  @override
+  String get settingsMac => 'Macに保存';
+
+  @override
+  String get settingsSyncInfo => '複数のデバイスで同じ日記を使えるようになります。';
 
   @override
   String get myDay => '私の一日';

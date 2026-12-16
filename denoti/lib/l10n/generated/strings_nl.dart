@@ -67,6 +67,263 @@ class StringsNl extends Strings {
   String get calendar => 'Kalender';
 
   @override
+  String get plans => 'Plannen';
+
+  @override
+  String get planAdd => 'Voeg taak toe';
+
+  @override
+  String get planNew => 'Nieuwe taak';
+
+  @override
+  String get planCreate => 'Maak taak aan';
+
+  @override
+  String get planNameHint => 'Bijvoorbeeld een wandeling langs de rivier';
+
+  @override
+  String get planEdit => 'Wijzig taak';
+
+  @override
+  String get planRemove => 'Verwijder taak';
+
+  @override
+  String get planRemoveConfirm => 'Taak verwijderen?';
+
+  @override
+  String get planOnlyThis => 'Alleen deze taak';
+
+  @override
+  String get planFollowing => 'Deze en volgende taken';
+
+  @override
+  String get planOnce => 'Eenmalig';
+
+  @override
+  String get planDaily => 'Dagelijks';
+
+  @override
+  String get planWeekly => 'Kies dagen';
+
+  @override
+  String get planWeekdays => 'Op werkdagen';
+
+  @override
+  String get planRepeat => 'Herhaling';
+
+  @override
+  String get planChooseDays => 'Kies minstens één dag van de week';
+
+  @override
+  String get planNoArea => 'Geen gebied';
+
+  @override
+  String get planDate => 'Datum';
+
+  @override
+  String get planTime => 'Tijd';
+
+  @override
+  String get planPending => 'Gepland';
+
+  @override
+  String get planCompleted => 'Voltooid';
+
+  @override
+  String get planEmpty => 'Geen taken voor deze dag';
+
+  @override
+  String get planNext => 'Volgende keer';
+
+  @override
+  String get planPrevWeek => 'Vorige week';
+
+  @override
+  String get planNextWeek => 'Volgende week';
+
+  @override
+  String get planError =>
+      'Je wijzigingen zijn niet opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String get planUndo => 'Markeer als openstaand';
+
+  @override
+  String get planCheck => 'Markeer als voltooid';
+
+  @override
+  String get planAllDone => 'Alle taken zijn voltooid';
+
+  @override
+  String get planOnceHint => 'Na voltooiing wordt deze taak niet herhaald.';
+
+  @override
+  String get planDailyHint => 'Deze taak verschijnt elke dag.';
+
+  @override
+  String get planScope => 'Wat wil je wijzigen?';
+
+  @override
+  String get planSeriesHint => 'Eerdere dagen blijven ongewijzigd.';
+
+  @override
+  String get repeatNone => 'Niet herhalen';
+
+  @override
+  String get repeatWeekends => 'In het weekend';
+
+  @override
+  String get repeatWeekly => 'Wekelijks';
+
+  @override
+  String get repeatMonthly => 'Maandelijks';
+
+  @override
+  String get repeatYearly => 'Jaarlijks';
+
+  @override
+  String get repeatCustom => 'Eigen schema';
+
+  @override
+  String get repeatCustomHint => 'Interval, dagen van de week of maand';
+
+  @override
+  String get repeatApply => 'Toepassen';
+
+  @override
+  String get repeatEnd => 'Einde';
+
+  @override
+  String get repeatNever => 'Nooit';
+
+  @override
+  String get repeatUnlimited => 'Geen einddatum';
+
+  @override
+  String get repeatUntil => 'Op een datum';
+
+  @override
+  String get repeatCount => 'Na een aantal herhalingen';
+
+  @override
+  String get repeatCountHint => 'Elke herhaling telt apart mee.';
+
+  @override
+  String get repeatInclusive => 'Inclusief deze datum';
+
+  @override
+  String get repeatEndTitle => 'Wanneer stopt de herhaling?';
+
+  @override
+  String get repeatDays => 'Dagen';
+
+  @override
+  String get repeatWeeks => 'Weken';
+
+  @override
+  String get repeatMonths => 'Maanden';
+
+  @override
+  String get repeatYears => 'Jaren';
+
+  @override
+  String get repeatDayUnit => 'd';
+
+  @override
+  String get repeatWeekUnit => 'wk';
+
+  @override
+  String get repeatMonthUnit => 'mnd';
+
+  @override
+  String get repeatYearUnit => 'jr';
+
+  @override
+  String get repeatEvery => 'Herhaal elke';
+
+  @override
+  String get repeatOnDays => 'Dagen van de week';
+
+  @override
+  String get repeatByDate => 'Op datum';
+
+  @override
+  String get repeatByWeekday => 'Op weekdag';
+
+  @override
+  String get repeatOrdinal => 'Week van de maand';
+
+  @override
+  String get repeatFirst => 'Eerste';
+
+  @override
+  String get repeatSecond => 'Tweede';
+
+  @override
+  String get repeatThird => 'Derde';
+
+  @override
+  String get repeatFourth => 'Vierde';
+
+  @override
+  String get repeatLast => 'Laatste';
+
+  @override
+  String get repeatDayOfMonth => 'Dag van de maand';
+
+  @override
+  String get repeatSchedule => 'Schema';
+
+  @override
+  String get repeatNoDates =>
+      'Geen enkele datum past bij dit schema. Pas de herhaling of einddatum aan.';
+
+  @override
+  String get repeatMonday => 'De week begint op maandag.';
+
+  @override
+  String get repeatUpcoming => 'Komende datums';
+
+  @override
+  String get repeatShortMonth =>
+      'Als de gekozen dag niet in een maand voorkomt, valt de taak op de laatste dag van die maand. De oorspronkelijke dag blijft gelden voor volgende herhalingen.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'Elke $value dagen';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'Elke $value weken';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'Elke $value maanden';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'Elke $value jaar';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return 'Dag $value';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return 'Tot en met $value';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return 'Na $value keer';
+  }
+
+  @override
   String get stats => 'Statistieken';
 
   @override

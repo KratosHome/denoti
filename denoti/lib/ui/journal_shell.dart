@@ -9,6 +9,7 @@ import '../welcome_page.dart';
 import 'area_settings.dart';
 import 'insights.dart';
 import 'languages.dart';
+import 'plans_page.dart';
 import 'tabs.dart';
 import 'tracker_settings.dart';
 import 'track_reminder.dart';
@@ -82,12 +83,7 @@ class _JournalShellState extends State<JournalShell>
     if (index == tab) return;
     FocusManager.instance.primaryFocus?.unfocus();
     ScaffoldMessenger.of(context).clearSnackBars();
-    setState(() {
-      // Keep the Calendar shortcut until Plans takes its place.
-      if (index == 1) showCalendar = true;
-      if (index == 2 && tab == 1) showCalendar = false;
-      tab = index;
-    });
+    setState(() => tab = index);
   }
 
   void _edit(DateTime day) {
@@ -111,11 +107,7 @@ class _JournalShellState extends State<JournalShell>
         children: [
           Positioned.fill(
             child: IndexedStack(
-              index: switch (tab) {
-                0 => 0,
-                1 || 2 => 1,
-                _ => 2,
-              },
+              index: tab,
               children: [
                 DayPage(
                   store: store,
@@ -126,13 +118,17 @@ class _JournalShellState extends State<JournalShell>
                   areaRevision: areaRevision,
                   onAreasChanged: _areasChanged,
                 ),
+                PlansPage(
+                  active: tab == 1,
+                  store: store,
+                  today: today,
+                  areaRevision: areaRevision,
+                ),
                 StatsPage(
-                  active: tab == 1 || tab == 2,
+                  active: tab == 2,
                   showCalendar: showCalendar,
-                  onViewChanged: (calendar) => setState(() {
-                    tab = 2;
-                    showCalendar = calendar;
-                  }),
+                  onViewChanged: (calendar) =>
+                      setState(() => showCalendar = calendar),
                   store: store,
                   today: today,
                   onEdit: _edit,
@@ -156,7 +152,7 @@ class _JournalShellState extends State<JournalShell>
               right: 0,
               child: JournalTabs(
                 selected: tab,
-                labels: [s.day, s.calendar, s.stats, s.settings],
+                labels: [s.day, s.plans, s.stats, s.settings],
                 onSelect: _selectTab,
               ),
             ),

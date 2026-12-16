@@ -65,6 +65,261 @@ class StringsKo extends Strings {
   String get calendar => '달력';
 
   @override
+  String get plans => '계획';
+
+  @override
+  String get planAdd => '할 일 추가';
+
+  @override
+  String get planNew => '새 할 일';
+
+  @override
+  String get planCreate => '할 일 만들기';
+
+  @override
+  String get planNameHint => '예를 들어 강변 산책하기';
+
+  @override
+  String get planEdit => '할 일 편집';
+
+  @override
+  String get planRemove => '할 일 삭제';
+
+  @override
+  String get planRemoveConfirm => '이 할 일을 삭제할까요?';
+
+  @override
+  String get planOnlyThis => '이번만';
+
+  @override
+  String get planFollowing => '이번과 이후 모두';
+
+  @override
+  String get planOnce => '한 번만';
+
+  @override
+  String get planDaily => '매일';
+
+  @override
+  String get planWeekly => '요일 선택';
+
+  @override
+  String get planWeekdays => '평일';
+
+  @override
+  String get planRepeat => '반복';
+
+  @override
+  String get planChooseDays => '요일을 하나 이상 선택해 주세요';
+
+  @override
+  String get planNoArea => '영역 없음';
+
+  @override
+  String get planDate => '날짜';
+
+  @override
+  String get planTime => '시간';
+
+  @override
+  String get planPending => '예정';
+
+  @override
+  String get planCompleted => '완료';
+
+  @override
+  String get planEmpty => '이날은 할 일이 없어요';
+
+  @override
+  String get planNext => '다음 반복일';
+
+  @override
+  String get planPrevWeek => '이전 주';
+
+  @override
+  String get planNextWeek => '다음 주';
+
+  @override
+  String get planError => '변경 사항을 저장하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get planUndo => '완료 취소';
+
+  @override
+  String get planCheck => '완료로 표시';
+
+  @override
+  String get planAllDone => '할 일을 모두 마쳤어요';
+
+  @override
+  String get planOnceHint => '완료하면 이 할 일은 반복되지 않아요.';
+
+  @override
+  String get planDailyHint => '이 할 일은 매일 표시돼요.';
+
+  @override
+  String get planScope => '어디까지 변경할까요?';
+
+  @override
+  String get planSeriesHint => '이전 날짜의 할 일은 그대로 유지돼요.';
+
+  @override
+  String get repeatNone => '반복 안 함';
+
+  @override
+  String get repeatWeekends => '주말';
+
+  @override
+  String get repeatWeekly => '매주';
+
+  @override
+  String get repeatMonthly => '매월';
+
+  @override
+  String get repeatYearly => '매년';
+
+  @override
+  String get repeatCustom => '사용자 지정 일정';
+
+  @override
+  String get repeatCustomHint => '반복 간격, 요일 또는 날짜 선택';
+
+  @override
+  String get repeatApply => '적용';
+
+  @override
+  String get repeatEnd => '종료 조건';
+
+  @override
+  String get repeatNever => '없음';
+
+  @override
+  String get repeatUnlimited => '종료일 없음';
+
+  @override
+  String get repeatUntil => '날짜 지정';
+
+  @override
+  String get repeatCount => '횟수 지정';
+
+  @override
+  String get repeatCountHint => '반복할 때마다 한 번씩 계산해요.';
+
+  @override
+  String get repeatInclusive => '이 날짜 포함';
+
+  @override
+  String get repeatEndTitle => '언제 반복을 종료할까요?';
+
+  @override
+  String get repeatDays => '일';
+
+  @override
+  String get repeatWeeks => '주';
+
+  @override
+  String get repeatMonths => '개월';
+
+  @override
+  String get repeatYears => '년';
+
+  @override
+  String get repeatDayUnit => '일';
+
+  @override
+  String get repeatWeekUnit => '주';
+
+  @override
+  String get repeatMonthUnit => '개월';
+
+  @override
+  String get repeatYearUnit => '년';
+
+  @override
+  String get repeatEvery => '반복 간격';
+
+  @override
+  String get repeatOnDays => '요일';
+
+  @override
+  String get repeatByDate => '날짜로 지정';
+
+  @override
+  String get repeatByWeekday => '요일로 지정';
+
+  @override
+  String get repeatOrdinal => '몇 번째 주';
+
+  @override
+  String get repeatFirst => '첫 번째';
+
+  @override
+  String get repeatSecond => '두 번째';
+
+  @override
+  String get repeatThird => '세 번째';
+
+  @override
+  String get repeatFourth => '네 번째';
+
+  @override
+  String get repeatLast => '마지막';
+
+  @override
+  String get repeatDayOfMonth => '매월 반복할 날';
+
+  @override
+  String get repeatSchedule => '일정';
+
+  @override
+  String get repeatNoDates => '이 일정에 맞는 날짜가 없어요. 반복 규칙이나 종료일을 변경해 주세요.';
+
+  @override
+  String get repeatMonday => '한 주는 월요일에 시작해요.';
+
+  @override
+  String get repeatUpcoming => '다가오는 일정';
+
+  @override
+  String get repeatShortMonth =>
+      '선택한 날짜가 없는 달에는 말일에 할 일이 예정돼요. 이후에도 처음 선택한 날짜를 기준으로 반복해요.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return '$value일마다';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return '$value주마다';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return '$value개월마다';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return '$value년마다';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return '$value일';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return '$value까지(당일 포함)';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return '$value회 후 종료';
+  }
+
+  @override
   String get stats => '통계';
 
   @override

@@ -67,6 +67,262 @@ class StringsEn extends Strings {
   String get calendar => 'Calendar';
 
   @override
+  String get plans => 'Plans';
+
+  @override
+  String get planAdd => 'Add task';
+
+  @override
+  String get planNew => 'New task';
+
+  @override
+  String get planCreate => 'Create task';
+
+  @override
+  String get planNameHint => 'For example, a walk by the river';
+
+  @override
+  String get planEdit => 'Edit task';
+
+  @override
+  String get planRemove => 'Delete task';
+
+  @override
+  String get planRemoveConfirm => 'Delete task?';
+
+  @override
+  String get planOnlyThis => 'This task only';
+
+  @override
+  String get planFollowing => 'This and future tasks';
+
+  @override
+  String get planOnce => 'Once';
+
+  @override
+  String get planDaily => 'Daily';
+
+  @override
+  String get planWeekly => 'Pick days';
+
+  @override
+  String get planWeekdays => 'Weekdays';
+
+  @override
+  String get planRepeat => 'Repeat';
+
+  @override
+  String get planChooseDays => 'Choose at least one day of the week';
+
+  @override
+  String get planNoArea => 'No area';
+
+  @override
+  String get planDate => 'Date';
+
+  @override
+  String get planTime => 'Time';
+
+  @override
+  String get planPending => 'Planned';
+
+  @override
+  String get planCompleted => 'Completed';
+
+  @override
+  String get planEmpty => 'No tasks for this day';
+
+  @override
+  String get planNext => 'Next occurrence';
+
+  @override
+  String get planPrevWeek => 'Previous week';
+
+  @override
+  String get planNextWeek => 'Next week';
+
+  @override
+  String get planError => 'Couldn’t save changes. Try again.';
+
+  @override
+  String get planUndo => 'Mark as incomplete';
+
+  @override
+  String get planCheck => 'Mark as complete';
+
+  @override
+  String get planAllDone => 'All tasks completed';
+
+  @override
+  String get planOnceHint => 'This task won’t repeat after you complete it.';
+
+  @override
+  String get planDailyHint => 'This task will appear every day.';
+
+  @override
+  String get planScope => 'What would you like to change?';
+
+  @override
+  String get planSeriesHint => 'Previous days won’t change.';
+
+  @override
+  String get repeatNone => 'Don’t repeat';
+
+  @override
+  String get repeatWeekends => 'Weekends';
+
+  @override
+  String get repeatWeekly => 'Weekly';
+
+  @override
+  String get repeatMonthly => 'Monthly';
+
+  @override
+  String get repeatYearly => 'Yearly';
+
+  @override
+  String get repeatCustom => 'Custom schedule';
+
+  @override
+  String get repeatCustomHint => 'Interval, days of the week or month';
+
+  @override
+  String get repeatApply => 'Apply';
+
+  @override
+  String get repeatEnd => 'Ends';
+
+  @override
+  String get repeatNever => 'Never';
+
+  @override
+  String get repeatUnlimited => 'No end date';
+
+  @override
+  String get repeatUntil => 'On a date';
+
+  @override
+  String get repeatCount => 'After a set number';
+
+  @override
+  String get repeatCountHint => 'Each occurrence counts separately.';
+
+  @override
+  String get repeatInclusive => 'Including this date';
+
+  @override
+  String get repeatEndTitle => 'When should the repeats end?';
+
+  @override
+  String get repeatDays => 'Days';
+
+  @override
+  String get repeatWeeks => 'Weeks';
+
+  @override
+  String get repeatMonths => 'Months';
+
+  @override
+  String get repeatYears => 'Years';
+
+  @override
+  String get repeatDayUnit => 'd';
+
+  @override
+  String get repeatWeekUnit => 'wk';
+
+  @override
+  String get repeatMonthUnit => 'mo';
+
+  @override
+  String get repeatYearUnit => 'yr';
+
+  @override
+  String get repeatEvery => 'Repeat every';
+
+  @override
+  String get repeatOnDays => 'Days of the week';
+
+  @override
+  String get repeatByDate => 'By date';
+
+  @override
+  String get repeatByWeekday => 'By weekday';
+
+  @override
+  String get repeatOrdinal => 'Week of the month';
+
+  @override
+  String get repeatFirst => 'First';
+
+  @override
+  String get repeatSecond => 'Second';
+
+  @override
+  String get repeatThird => 'Third';
+
+  @override
+  String get repeatFourth => 'Fourth';
+
+  @override
+  String get repeatLast => 'Last';
+
+  @override
+  String get repeatDayOfMonth => 'Day of the month';
+
+  @override
+  String get repeatSchedule => 'Schedule';
+
+  @override
+  String get repeatNoDates =>
+      'No dates match this schedule. Change the rule or end date.';
+
+  @override
+  String get repeatMonday => 'The week starts on Monday.';
+
+  @override
+  String get repeatUpcoming => 'Upcoming dates';
+
+  @override
+  String get repeatShortMonth =>
+      'If the selected day doesn’t exist in a month, the task falls on that month’s last day. Later dates still follow the original schedule.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'Every $value days';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'Every $value weeks';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'Every $value months';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'Every $value years';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return 'Day $value';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return 'Through $value';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return 'End after $value';
+  }
+
+  @override
   String get stats => 'Stats';
 
   @override

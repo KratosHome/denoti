@@ -1,0 +1,280 @@
+part of 'plans_page.dart';
+
+final _earliest = DateTime(1900);
+final _latest = DateTime(9999, 12, 31);
+DateTime _offset(DateTime date, int delta) =>
+    DateTime(date.year, date.month, date.day + delta);
+
+class _PlanWeek extends StatelessWidget {
+  const _PlanWeek({
+    required this.onAdd,
+    required this.start,
+    required this.selected,
+    required this.today,
+    required this.week,
+    required this.onSelect,
+  });
+  final VoidCallback onAdd;
+  final DateTime start, selected, today;
+  final Map<DateTime, List<PlanOccurrence>> week;
+  final ValueChanged<DateTime> onSelect;
+
+  Future<void> _chooseDate(BuildContext context) async {
+    final result = await showDatePicker(
+      context: context,
+      currentDate: today,
+      initialDate: selected,
+      firstDate: _earliest,
+      lastDate: _latest,
+    );
+    if (result != null && context.mounted) onSelect(result);
+  }
+
+  bool get _canBack => start.isAfter(_earliest);
+  bool get _canForward => _offset(start, 6).isBefore(_latest);
+  void _changeWeek(bool forward) {
+    if (forward ? !_canForward : !_canBack) return;
+    final target = _offset(selected, forward ? 7 : -7);
+    onSelect(
+      target.isBefore(_earliest)
+          ? _earliest
+          : target.isAfter(_latest)
+          ? _latest
+          : target,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final locale = s.localeName;
+    final number = NumberFormat.decimalPattern(locale);
+    final short = DateFormat.E(locale), long = DateFormat.yMMMMEEEEd(locale);
+    final formatted =
+        (selected.year == today.year
+                ? DateFormat.MMMMd(locale)
+                : DateFormat.yMMMd(locale))
+            .format(selected);
+    final title = selected == today ? '${s.today}, $formatted' : formatted;
+    final tasks = week[selected] ?? const <PlanOccurrence>[];
+    final count = tasks.where((p) => p.done).length;
+    final ratio = tasks.isEmpty ? 0.0 : count / tasks.length;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    s.plans,
+                    style: _title.copyWith(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (selected != today)
+              IconButton(
+                key: const ValueKey('plan-today'),
+                tooltip: s.today,
+                onPressed: () => onSelect(today),
+                color: _lavender,
+                icon: const Icon(Icons.today_outlined, size: 21),
+              ),
+            IconButton(
+              key: const ValueKey('plan-prev-week'),
+              tooltip: s.planPrevWeek,
+              onPressed: _canBack ? () => _changeWeek(false) : null,
+              color: _lavender,
+              icon: const Icon(Icons.chevron_left_rounded),
+            ),
+            IconButton(
+              key: const ValueKey('plan-next-week'),
+              tooltip: s.planNextWeek,
+              onPressed: _canForward ? () => _changeWeek(true) : null,
+              color: _lavender,
+              icon: const Icon(Icons.chevron_right_rounded),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filled(
+              key: const ValueKey('plan-add'),
+              tooltip: s.planAdd,
+              style: IconButton.styleFrom(
+                backgroundColor: _lavender,
+                foregroundColor: _ink,
+                minimumSize: const Size.square(44),
+              ),
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded, size: 26),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: InkWell(
+                  key: const ValueKey('plan-select-date'),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => _chooseDate(context),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            style: _title.copyWith(fontSize: 18),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.expand_more_rounded,
+                          size: 18,
+                          color: _lavender,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (tasks.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Text(
+                '${number.format(count)} / ${number.format(tasks.length)}',
+                key: const ValueKey('plan-progress'),
+                style: _title.copyWith(fontSize: 15, color: _mint),
+              ),
+              const SizedBox(width: 9),
+              SizedBox.square(
+                dimension: 19,
+                child: CircularProgressIndicator(
+                  value: ratio,
+                  strokeWidth: 3,
+                  strokeCap: StrokeCap.round,
+                  color: _mint,
+                  backgroundColor: const Color(0xff373f5b),
+                  semanticsLabel: s.planCompleted,
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 5),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragEnd: (details) {
+            final speed = details.primaryVelocity ?? 0;
+            if (speed.abs() > 80) _changeWeek(rtl ? speed > 0 : speed < 0);
+          },
+          child: Row(
+            children: [
+              for (int i = 0; i < 7; i++) ...[
+                if (i > 0) const SizedBox(width: 5),
+                Expanded(child: _day(_offset(start, i), number, short, long)),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _day(
+    DateTime date,
+    NumberFormat number,
+    DateFormat short,
+    DateFormat long,
+  ) {
+    final isSelected = date == selected;
+    final enabled = !date.isBefore(_earliest) && !date.isAfter(_latest);
+    final items = week[date] ?? const <PlanOccurrence>[];
+    final done = items.where((task) => task.done).length;
+    final color = done == items.length ? _mint : _lavender;
+    final radius = BorderRadius.circular(15);
+    final id = date.toIso8601String().split('T').first;
+    return Semantics(
+      label: long.format(date),
+      selected: isSelected,
+      button: true,
+      enabled: enabled,
+      value: items.isEmpty
+          ? null
+          : '${number.format(done)} / ${number.format(items.length)}',
+      child: Material(
+        color: isSelected ? _lavender : _card,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: isSelected
+              ? BorderSide.none
+              : BorderSide(color: date == today ? _lavender : _line),
+        ),
+        child: InkWell(
+          key: ValueKey('plan-day-$id'),
+          borderRadius: radius,
+          onTap: enabled ? () => onSelect(date) : null,
+          child: ExcludeSemantics(
+            child: Opacity(
+              opacity: enabled ? 1 : .4,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(3, 7, 3, 6),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 17,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          short.format(date),
+                          style: _meta.copyWith(
+                            fontSize: 12,
+                            color: isSelected ? _ink : _soft,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 25,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          number.format(date.day),
+                          style: _title.copyWith(
+                            color: isSelected ? _ink : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    SizedBox.square(
+                      dimension: 5,
+                      child: items.isEmpty
+                          ? null
+                          : DecoratedBox(
+                              key: ValueKey('plan-dot-$id'),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isSelected ? _ink : color,
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

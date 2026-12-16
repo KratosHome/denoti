@@ -67,6 +67,262 @@ class StringsTr extends Strings {
   String get calendar => 'Takvim';
 
   @override
+  String get plans => 'Planlar';
+
+  @override
+  String get planAdd => 'Görev ekle';
+
+  @override
+  String get planNew => 'Yeni görev';
+
+  @override
+  String get planCreate => 'Görev oluştur';
+
+  @override
+  String get planNameHint => 'Örneğin, nehir kenarında yürüyüş';
+
+  @override
+  String get planEdit => 'Görevi düzenle';
+
+  @override
+  String get planRemove => 'Görevi sil';
+
+  @override
+  String get planRemoveConfirm => 'Görev silinsin mi?';
+
+  @override
+  String get planOnlyThis => 'Yalnızca bu görev';
+
+  @override
+  String get planFollowing => 'Bu ve sonraki görevler';
+
+  @override
+  String get planOnce => 'Bir kez';
+
+  @override
+  String get planDaily => 'Her gün';
+
+  @override
+  String get planWeekly => 'Gün seç';
+
+  @override
+  String get planWeekdays => 'Hafta içi';
+
+  @override
+  String get planRepeat => 'Tekrar';
+
+  @override
+  String get planChooseDays => 'Haftanın en az bir gününü seç';
+
+  @override
+  String get planNoArea => 'Alan yok';
+
+  @override
+  String get planDate => 'Tarih';
+
+  @override
+  String get planTime => 'Saat';
+
+  @override
+  String get planPending => 'Planlananlar';
+
+  @override
+  String get planCompleted => 'Tamamlananlar';
+
+  @override
+  String get planEmpty => 'Bu gün için görev yok';
+
+  @override
+  String get planNext => 'Sonraki tekrar';
+
+  @override
+  String get planPrevWeek => 'Önceki hafta';
+
+  @override
+  String get planNextWeek => 'Sonraki hafta';
+
+  @override
+  String get planError => 'Değişiklikler kaydedilemedi. Tekrar dene.';
+
+  @override
+  String get planUndo => 'Tamamlanmadı olarak işaretle';
+
+  @override
+  String get planCheck => 'Tamamlandı olarak işaretle';
+
+  @override
+  String get planAllDone => 'Tüm görevler tamamlandı';
+
+  @override
+  String get planOnceHint => 'Bu görev tamamlandıktan sonra tekrarlanmaz.';
+
+  @override
+  String get planDailyHint => 'Bu görev her gün görünecek.';
+
+  @override
+  String get planScope => 'Neyi değiştirmek istiyorsun?';
+
+  @override
+  String get planSeriesHint => 'Önceki günler değişmeyecek.';
+
+  @override
+  String get repeatNone => 'Tekrarlama';
+
+  @override
+  String get repeatWeekends => 'Hafta sonu';
+
+  @override
+  String get repeatWeekly => 'Her hafta';
+
+  @override
+  String get repeatMonthly => 'Her ay';
+
+  @override
+  String get repeatYearly => 'Her yıl';
+
+  @override
+  String get repeatCustom => 'Özel program';
+
+  @override
+  String get repeatCustomHint => 'Aralık, haftanın veya ayın günleri';
+
+  @override
+  String get repeatApply => 'Uygula';
+
+  @override
+  String get repeatEnd => 'Bitiş';
+
+  @override
+  String get repeatNever => 'Hiçbir zaman';
+
+  @override
+  String get repeatUnlimited => 'Bitiş tarihi yok';
+
+  @override
+  String get repeatUntil => 'Belirli bir tarihte';
+
+  @override
+  String get repeatCount => 'Belirli sayıda tekrardan sonra';
+
+  @override
+  String get repeatCountHint => 'Her tekrar ayrı sayılır.';
+
+  @override
+  String get repeatInclusive => 'Bu tarih dahil';
+
+  @override
+  String get repeatEndTitle => 'Tekrarlar ne zaman bitsin?';
+
+  @override
+  String get repeatDays => 'Gün';
+
+  @override
+  String get repeatWeeks => 'Hafta';
+
+  @override
+  String get repeatMonths => 'Ay';
+
+  @override
+  String get repeatYears => 'Yıl';
+
+  @override
+  String get repeatDayUnit => 'gün';
+
+  @override
+  String get repeatWeekUnit => 'hafta';
+
+  @override
+  String get repeatMonthUnit => 'ay';
+
+  @override
+  String get repeatYearUnit => 'yıl';
+
+  @override
+  String get repeatEvery => 'Tekrar aralığı';
+
+  @override
+  String get repeatOnDays => 'Haftanın günleri';
+
+  @override
+  String get repeatByDate => 'Tarihe göre';
+
+  @override
+  String get repeatByWeekday => 'Haftanın gününe göre';
+
+  @override
+  String get repeatOrdinal => 'Ayın haftası';
+
+  @override
+  String get repeatFirst => 'Birinci';
+
+  @override
+  String get repeatSecond => 'İkinci';
+
+  @override
+  String get repeatThird => 'Üçüncü';
+
+  @override
+  String get repeatFourth => 'Dördüncü';
+
+  @override
+  String get repeatLast => 'Son';
+
+  @override
+  String get repeatDayOfMonth => 'Ayın günü';
+
+  @override
+  String get repeatSchedule => 'Program';
+
+  @override
+  String get repeatNoDates =>
+      'Bu programa uyan tarih yok. Tekrar kuralını veya bitiş tarihini değiştir.';
+
+  @override
+  String get repeatMonday => 'Hafta pazartesi günü başlar.';
+
+  @override
+  String get repeatUpcoming => 'Yaklaşan tarihler';
+
+  @override
+  String get repeatShortMonth =>
+      'Seçilen gün o ayda yoksa görev ayın son gününe denk gelir. Sonraki tekrarlar yine seçilen güne göre hesaplanır.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return '$value günde bir';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return '$value haftada bir';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return '$value ayda bir';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return '$value yılda bir';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return 'Ayın $value. günü';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return '$value dahil';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return '$value tekrardan sonra';
+  }
+
+  @override
   String get stats => 'İstatistikler';
 
   @override

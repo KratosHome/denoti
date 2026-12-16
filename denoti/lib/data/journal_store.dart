@@ -4,17 +4,21 @@ import 'dart:io';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'area.dart';
+import 'recurrence.dart';
 import 'trackers.dart';
 
 export 'area.dart';
+export 'recurrence.dart';
 export 'trackers.dart';
+
+part 'plans.dart';
 
 typedef Entry = ({int? mood, String note});
 
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 4;
+  static const _schemaVersion = 6;
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),
@@ -156,6 +160,11 @@ class JournalStore {
         SELECT 'cycle', '', 'faces', 1, '', '', (SELECT count(*) FROM areas), 1 - cycle
         FROM tracker_settings WHERE id = 1;
       ''');
+    }
+    if (version < 5) {
+      _db.execute(_planSchema);
+    } else if (version == 5) {
+      _db.execute(_upgradePlanSchedules);
     }
     _db.userVersion = _schemaVersion;
   }

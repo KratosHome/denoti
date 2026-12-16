@@ -66,6 +66,262 @@ class StringsTh extends Strings {
   String get calendar => 'ปฏิทิน';
 
   @override
+  String get plans => 'แผน';
+
+  @override
+  String get planAdd => 'เพิ่มงาน';
+
+  @override
+  String get planNew => 'งานใหม่';
+
+  @override
+  String get planCreate => 'สร้างงาน';
+
+  @override
+  String get planNameHint => 'เช่น เดินเล่นริมแม่น้ำ';
+
+  @override
+  String get planEdit => 'แก้ไขงาน';
+
+  @override
+  String get planRemove => 'ลบงาน';
+
+  @override
+  String get planRemoveConfirm => 'ลบงานนี้ไหม?';
+
+  @override
+  String get planOnlyThis => 'เฉพาะครั้งนี้';
+
+  @override
+  String get planFollowing => 'ครั้งนี้และครั้งถัดไปทั้งหมด';
+
+  @override
+  String get planOnce => 'ครั้งเดียว';
+
+  @override
+  String get planDaily => 'ทุกวัน';
+
+  @override
+  String get planWeekly => 'เลือกวัน';
+
+  @override
+  String get planWeekdays => 'วันจันทร์ถึงศุกร์';
+
+  @override
+  String get planRepeat => 'ทำซ้ำ';
+
+  @override
+  String get planChooseDays => 'เลือกอย่างน้อยหนึ่งวันในสัปดาห์';
+
+  @override
+  String get planNoArea => 'ไม่ระบุด้าน';
+
+  @override
+  String get planDate => 'วันที่';
+
+  @override
+  String get planTime => 'เวลา';
+
+  @override
+  String get planPending => 'วางแผนไว้';
+
+  @override
+  String get planCompleted => 'เสร็จแล้ว';
+
+  @override
+  String get planEmpty => 'ไม่มีงานในวันที่เลือก';
+
+  @override
+  String get planNext => 'ทำซ้ำครั้งถัดไป';
+
+  @override
+  String get planPrevWeek => 'สัปดาห์ก่อน';
+
+  @override
+  String get planNextWeek => 'สัปดาห์ถัดไป';
+
+  @override
+  String get planError => 'บันทึกการเปลี่ยนแปลงไม่สำเร็จ ลองอีกครั้ง';
+
+  @override
+  String get planUndo => 'ทำเครื่องหมายว่ายังไม่เสร็จ';
+
+  @override
+  String get planCheck => 'ทำเครื่องหมายว่าเสร็จแล้ว';
+
+  @override
+  String get planAllDone => 'ทำงานเสร็จครบทุกงานแล้ว';
+
+  @override
+  String get planOnceHint => 'เมื่อทำเสร็จแล้ว งานนี้จะไม่เกิดซ้ำ';
+
+  @override
+  String get planDailyHint => 'งานนี้จะแสดงทุกวัน';
+
+  @override
+  String get planScope => 'ต้องการเปลี่ยนแปลงครั้งไหนบ้าง?';
+
+  @override
+  String get planSeriesHint => 'งานในวันก่อนหน้าจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get repeatNone => 'ไม่ทำซ้ำ';
+
+  @override
+  String get repeatWeekends => 'วันเสาร์และอาทิตย์';
+
+  @override
+  String get repeatWeekly => 'ทุกสัปดาห์';
+
+  @override
+  String get repeatMonthly => 'ทุกเดือน';
+
+  @override
+  String get repeatYearly => 'ทุกปี';
+
+  @override
+  String get repeatCustom => 'กำหนดตารางเอง';
+
+  @override
+  String get repeatCustomHint => 'ช่วงเวลา วันในสัปดาห์ หรือวันที่ในเดือน';
+
+  @override
+  String get repeatApply => 'ใช้';
+
+  @override
+  String get repeatEnd => 'สิ้นสุด';
+
+  @override
+  String get repeatNever => 'ไม่สิ้นสุด';
+
+  @override
+  String get repeatUnlimited => 'ไม่กำหนดวันสิ้นสุด';
+
+  @override
+  String get repeatUntil => 'ตามวันที่กำหนด';
+
+  @override
+  String get repeatCount => 'ตามจำนวนครั้ง';
+
+  @override
+  String get repeatCountHint => 'การทำซ้ำแต่ละครั้งจะนับแยกกัน';
+
+  @override
+  String get repeatInclusive => 'รวมวันที่นี้ด้วย';
+
+  @override
+  String get repeatEndTitle => 'หยุดทำซ้ำเมื่อใด';
+
+  @override
+  String get repeatDays => 'วัน';
+
+  @override
+  String get repeatWeeks => 'สัปดาห์';
+
+  @override
+  String get repeatMonths => 'เดือน';
+
+  @override
+  String get repeatYears => 'ปี';
+
+  @override
+  String get repeatDayUnit => 'วัน';
+
+  @override
+  String get repeatWeekUnit => 'สัปดาห์';
+
+  @override
+  String get repeatMonthUnit => 'เดือน';
+
+  @override
+  String get repeatYearUnit => 'ปี';
+
+  @override
+  String get repeatEvery => 'ทำซ้ำทุก';
+
+  @override
+  String get repeatOnDays => 'วันในสัปดาห์';
+
+  @override
+  String get repeatByDate => 'ตามวันที่';
+
+  @override
+  String get repeatByWeekday => 'ตามวันในสัปดาห์';
+
+  @override
+  String get repeatOrdinal => 'สัปดาห์ของเดือน';
+
+  @override
+  String get repeatFirst => 'แรก';
+
+  @override
+  String get repeatSecond => 'ที่สอง';
+
+  @override
+  String get repeatThird => 'ที่สาม';
+
+  @override
+  String get repeatFourth => 'ที่สี่';
+
+  @override
+  String get repeatLast => 'สุดท้าย';
+
+  @override
+  String get repeatDayOfMonth => 'วันที่ในเดือน';
+
+  @override
+  String get repeatSchedule => 'ตารางเวลา';
+
+  @override
+  String get repeatNoDates =>
+      'ไม่มีวันที่ตรงกับตารางนี้ โปรดเปลี่ยนเงื่อนไขการทำซ้ำหรือวันสิ้นสุด';
+
+  @override
+  String get repeatMonday => 'สัปดาห์เริ่มวันจันทร์';
+
+  @override
+  String get repeatUpcoming => 'วันที่ถัดไป';
+
+  @override
+  String get repeatShortMonth =>
+      'หากเดือนใดไม่มีวันที่เลือก งานจะตรงกับวันสุดท้ายของเดือนนั้น โดยครั้งถัดไปจะยังยึดวันที่เลือกไว้เดิม';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'ทุก $value วัน';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'ทุก $value สัปดาห์';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'ทุก $value เดือน';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'ทุก $value ปี';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return 'วันที่ $value';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return 'ถึง $value รวมวันนั้นด้วย';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return 'หลังจาก $value ครั้ง';
+  }
+
+  @override
   String get stats => 'สถิติ';
 
   @override

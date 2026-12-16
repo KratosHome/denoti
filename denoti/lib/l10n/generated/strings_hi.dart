@@ -67,6 +67,262 @@ class StringsHi extends Strings {
   String get calendar => 'कैलेंडर';
 
   @override
+  String get plans => 'योजनाएँ';
+
+  @override
+  String get planAdd => 'काम जोड़ें';
+
+  @override
+  String get planNew => 'नया काम';
+
+  @override
+  String get planCreate => 'काम बनाएँ';
+
+  @override
+  String get planNameHint => 'जैसे, नदी किनारे सैर';
+
+  @override
+  String get planEdit => 'काम में बदलाव करें';
+
+  @override
+  String get planRemove => 'काम हटाएँ';
+
+  @override
+  String get planRemoveConfirm => 'यह काम हटाएँ?';
+
+  @override
+  String get planOnlyThis => 'सिर्फ़ इस बार';
+
+  @override
+  String get planFollowing => 'इस बार और आगे हर बार';
+
+  @override
+  String get planOnce => 'एक बार';
+
+  @override
+  String get planDaily => 'रोज़';
+
+  @override
+  String get planWeekly => 'चुने हुए दिन';
+
+  @override
+  String get planWeekdays => 'कामकाजी दिन';
+
+  @override
+  String get planRepeat => 'दोहराएँ';
+
+  @override
+  String get planChooseDays => 'हफ़्ते का कम से कम एक दिन चुनें';
+
+  @override
+  String get planNoArea => 'कोई पहलू नहीं';
+
+  @override
+  String get planDate => 'तारीख';
+
+  @override
+  String get planTime => 'समय';
+
+  @override
+  String get planPending => 'तय किए गए';
+
+  @override
+  String get planCompleted => 'पूरे हुए';
+
+  @override
+  String get planEmpty => 'इस दिन के लिए कोई काम नहीं है';
+
+  @override
+  String get planNext => 'अगली बार';
+
+  @override
+  String get planPrevWeek => 'पिछला हफ़्ता';
+
+  @override
+  String get planNextWeek => 'अगला हफ़्ता';
+
+  @override
+  String get planError => 'बदलाव सेव नहीं हो पाए। फिर कोशिश करें।';
+
+  @override
+  String get planUndo => '‘अधूरा’ मार्क करें';
+
+  @override
+  String get planCheck => '‘पूरा हुआ’ मार्क करें';
+
+  @override
+  String get planAllDone => 'सभी काम पूरे हो गए';
+
+  @override
+  String get planOnceHint => 'पूरा होने के बाद यह काम दोहराया नहीं जाएगा।';
+
+  @override
+  String get planDailyHint => 'यह काम रोज़ दिखेगा।';
+
+  @override
+  String get planScope => 'क्या बदलना है?';
+
+  @override
+  String get planSeriesHint => 'पिछले दिनों में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get repeatNone => 'दोहराएँ नहीं';
+
+  @override
+  String get repeatWeekends => 'सप्ताहांत पर';
+
+  @override
+  String get repeatWeekly => 'हर हफ़्ते';
+
+  @override
+  String get repeatMonthly => 'हर महीने';
+
+  @override
+  String get repeatYearly => 'हर साल';
+
+  @override
+  String get repeatCustom => 'अपना शेड्यूल';
+
+  @override
+  String get repeatCustomHint => 'अंतराल, हफ़्ते के दिन या महीने की तारीखें';
+
+  @override
+  String get repeatApply => 'लागू करें';
+
+  @override
+  String get repeatEnd => 'समाप्ति';
+
+  @override
+  String get repeatNever => 'कभी नहीं';
+
+  @override
+  String get repeatUnlimited => 'समाप्ति की तारीख नहीं';
+
+  @override
+  String get repeatUntil => 'किसी तारीख को';
+
+  @override
+  String get repeatCount => 'तय संख्या में दोहराने के बाद';
+
+  @override
+  String get repeatCountHint => 'हर बार की गिनती अलग होती है।';
+
+  @override
+  String get repeatInclusive => 'इस तारीख को भी शामिल करें';
+
+  @override
+  String get repeatEndTitle => 'कब तक दोहराना है?';
+
+  @override
+  String get repeatDays => 'दिन';
+
+  @override
+  String get repeatWeeks => 'हफ़्ते';
+
+  @override
+  String get repeatMonths => 'महीने';
+
+  @override
+  String get repeatYears => 'साल';
+
+  @override
+  String get repeatDayUnit => 'दिन';
+
+  @override
+  String get repeatWeekUnit => 'सप्ताह';
+
+  @override
+  String get repeatMonthUnit => 'महीने';
+
+  @override
+  String get repeatYearUnit => 'साल';
+
+  @override
+  String get repeatEvery => 'कितने अंतराल पर दोहराएँ';
+
+  @override
+  String get repeatOnDays => 'हफ़्ते के दिन';
+
+  @override
+  String get repeatByDate => 'तारीख के हिसाब से';
+
+  @override
+  String get repeatByWeekday => 'वार के हिसाब से';
+
+  @override
+  String get repeatOrdinal => 'महीने का हफ़्ता';
+
+  @override
+  String get repeatFirst => 'पहला';
+
+  @override
+  String get repeatSecond => 'दूसरा';
+
+  @override
+  String get repeatThird => 'तीसरा';
+
+  @override
+  String get repeatFourth => 'चौथा';
+
+  @override
+  String get repeatLast => 'आखिरी';
+
+  @override
+  String get repeatDayOfMonth => 'महीने का दिन';
+
+  @override
+  String get repeatSchedule => 'शेड्यूल';
+
+  @override
+  String get repeatNoDates =>
+      'इस शेड्यूल से कोई तारीख मेल नहीं खाती। दोहराने का नियम या समाप्ति की तारीख बदलें।';
+
+  @override
+  String get repeatMonday => 'हफ़्ता सोमवार से शुरू होता है।';
+
+  @override
+  String get repeatUpcoming => 'आने वाली तारीखें';
+
+  @override
+  String get repeatShortMonth =>
+      'अगर किसी महीने में चुनी गई तारीख नहीं है, तो काम उस महीने के आखिरी दिन होगा। आगे भी तारीखें मूल चयन के आधार पर तय होंगी।';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'हर $value दिन में';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'हर $value हफ़्ते में';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'हर $value महीने में';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'हर $value साल में';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return '$value तारीख को';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return '$value तक, उस दिन सहित';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return '$value बार के बाद';
+  }
+
+  @override
   String get stats => 'आँकड़े';
 
   @override

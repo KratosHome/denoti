@@ -65,6 +65,261 @@ class StringsJa extends Strings {
   String get calendar => 'カレンダー';
 
   @override
+  String get plans => '予定';
+
+  @override
+  String get planAdd => 'タスクを追加';
+
+  @override
+  String get planNew => '新しいタスク';
+
+  @override
+  String get planCreate => 'タスクを作成';
+
+  @override
+  String get planNameHint => '川沿いを散歩するなど';
+
+  @override
+  String get planEdit => 'タスクを編集';
+
+  @override
+  String get planRemove => 'タスクを削除';
+
+  @override
+  String get planRemoveConfirm => 'このタスクを削除しますか？';
+
+  @override
+  String get planOnlyThis => '今回のみ';
+
+  @override
+  String get planFollowing => '今回とそれ以降';
+
+  @override
+  String get planOnce => '1回のみ';
+
+  @override
+  String get planDaily => '毎日';
+
+  @override
+  String get planWeekly => '曜日指定';
+
+  @override
+  String get planWeekdays => '平日';
+
+  @override
+  String get planRepeat => '繰り返し';
+
+  @override
+  String get planChooseDays => '曜日を1つ以上選んでください';
+
+  @override
+  String get planNoArea => '項目なし';
+
+  @override
+  String get planDate => '日付';
+
+  @override
+  String get planTime => '時刻';
+
+  @override
+  String get planPending => '予定済み';
+
+  @override
+  String get planCompleted => '完了';
+
+  @override
+  String get planEmpty => 'この日のタスクはありません';
+
+  @override
+  String get planNext => '次回の予定';
+
+  @override
+  String get planPrevWeek => '前の週';
+
+  @override
+  String get planNextWeek => '次の週';
+
+  @override
+  String get planError => '変更を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get planUndo => '未完了に戻す';
+
+  @override
+  String get planCheck => '完了にする';
+
+  @override
+  String get planAllDone => 'すべてのタスクが完了しました';
+
+  @override
+  String get planOnceHint => '完了したタスクは繰り返されません。';
+
+  @override
+  String get planDailyHint => 'このタスクは毎日表示されます。';
+
+  @override
+  String get planScope => 'どのタスクを変更しますか？';
+
+  @override
+  String get planSeriesHint => 'それより前の日のタスクは変更されません。';
+
+  @override
+  String get repeatNone => '繰り返さない';
+
+  @override
+  String get repeatWeekends => '週末';
+
+  @override
+  String get repeatWeekly => '毎週';
+
+  @override
+  String get repeatMonthly => '毎月';
+
+  @override
+  String get repeatYearly => '毎年';
+
+  @override
+  String get repeatCustom => 'カスタム設定';
+
+  @override
+  String get repeatCustomHint => '繰り返す間隔、曜日、日付を指定';
+
+  @override
+  String get repeatApply => '適用';
+
+  @override
+  String get repeatEnd => '終了条件';
+
+  @override
+  String get repeatNever => '終了しない';
+
+  @override
+  String get repeatUnlimited => '終了日なし';
+
+  @override
+  String get repeatUntil => '日付を指定';
+
+  @override
+  String get repeatCount => '回数を指定';
+
+  @override
+  String get repeatCountHint => '繰り返すたびに1回と数えます。';
+
+  @override
+  String get repeatInclusive => 'この日を含む';
+
+  @override
+  String get repeatEndTitle => 'いつ繰り返しを終了しますか？';
+
+  @override
+  String get repeatDays => '日';
+
+  @override
+  String get repeatWeeks => '週';
+
+  @override
+  String get repeatMonths => '月';
+
+  @override
+  String get repeatYears => '年';
+
+  @override
+  String get repeatDayUnit => '日';
+
+  @override
+  String get repeatWeekUnit => '週間';
+
+  @override
+  String get repeatMonthUnit => 'か月';
+
+  @override
+  String get repeatYearUnit => '年';
+
+  @override
+  String get repeatEvery => '繰り返す間隔';
+
+  @override
+  String get repeatOnDays => '曜日';
+
+  @override
+  String get repeatByDate => '日付で指定';
+
+  @override
+  String get repeatByWeekday => '曜日で指定';
+
+  @override
+  String get repeatOrdinal => '何週目';
+
+  @override
+  String get repeatFirst => '第1';
+
+  @override
+  String get repeatSecond => '第2';
+
+  @override
+  String get repeatThird => '第3';
+
+  @override
+  String get repeatFourth => '第4';
+
+  @override
+  String get repeatLast => '最終';
+
+  @override
+  String get repeatDayOfMonth => '毎月の繰り返し日';
+
+  @override
+  String get repeatSchedule => 'スケジュール';
+
+  @override
+  String get repeatNoDates => '条件に合う日付がありません。繰り返しの設定か終了日を変更してください。';
+
+  @override
+  String get repeatMonday => '週は月曜日から始まります。';
+
+  @override
+  String get repeatUpcoming => '今後の日程';
+
+  @override
+  String get repeatShortMonth =>
+      '指定した日がない月は、その月の最終日にタスクが入ります。以降も元の日付を基準に繰り返します。';
+
+  @override
+  String repeatEveryDays(String value) {
+    return '$value日ごと';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return '$value週間ごと';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return '$valueか月ごと';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return '$value年ごと';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return '$value日';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return '$valueまで（当日を含む）';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return '$value回で終了';
+  }
+
+  @override
   String get stats => '統計';
 
   @override

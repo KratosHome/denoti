@@ -46,6 +46,9 @@ void main() {
       ..close();
     final db = sqlite3.open('${dir.path}/denoti.sqlite');
     db.execute('''
+      DROP TABLE plan_days;
+      DROP TABLE plan_schedules;
+      DROP TABLE plans;
       DELETE FROM areas WHERE id = 'cycle';
       ALTER TABLE areas DROP COLUMN removed;
       DROP TABLE tracker_settings;

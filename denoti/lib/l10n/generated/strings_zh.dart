@@ -64,6 +64,260 @@ class StringsZh extends Strings {
   String get calendar => '日历';
 
   @override
+  String get plans => '计划';
+
+  @override
+  String get planAdd => '添加任务';
+
+  @override
+  String get planNew => '新任务';
+
+  @override
+  String get planCreate => '创建任务';
+
+  @override
+  String get planNameHint => '例如，去河边散步';
+
+  @override
+  String get planEdit => '编辑任务';
+
+  @override
+  String get planRemove => '删除任务';
+
+  @override
+  String get planRemoveConfirm => '删除这项任务？';
+
+  @override
+  String get planOnlyThis => '仅本次';
+
+  @override
+  String get planFollowing => '本次及以后';
+
+  @override
+  String get planOnce => '仅一次';
+
+  @override
+  String get planDaily => '每天';
+
+  @override
+  String get planWeekly => '指定星期几';
+
+  @override
+  String get planWeekdays => '周一至周五';
+
+  @override
+  String get planRepeat => '重复';
+
+  @override
+  String get planChooseDays => '请在一周中至少选择一天';
+
+  @override
+  String get planNoArea => '未分类';
+
+  @override
+  String get planDate => '日期';
+
+  @override
+  String get planTime => '时间';
+
+  @override
+  String get planPending => '已安排';
+
+  @override
+  String get planCompleted => '已完成';
+
+  @override
+  String get planEmpty => '这一天没有任务';
+
+  @override
+  String get planNext => '下次重复';
+
+  @override
+  String get planPrevWeek => '上一周';
+
+  @override
+  String get planNextWeek => '下一周';
+
+  @override
+  String get planError => '无法保存更改，请重试。';
+
+  @override
+  String get planUndo => '标记为未完成';
+
+  @override
+  String get planCheck => '标记为已完成';
+
+  @override
+  String get planAllDone => '所有任务已完成';
+
+  @override
+  String get planOnceHint => '这项任务完成后不会再重复。';
+
+  @override
+  String get planDailyHint => '这项任务每天都会出现。';
+
+  @override
+  String get planScope => '要更改哪些任务？';
+
+  @override
+  String get planSeriesHint => '之前的任务保持不变。';
+
+  @override
+  String get repeatNone => '不重复';
+
+  @override
+  String get repeatWeekends => '周末';
+
+  @override
+  String get repeatWeekly => '每周';
+
+  @override
+  String get repeatMonthly => '每月';
+
+  @override
+  String get repeatYearly => '每年';
+
+  @override
+  String get repeatCustom => '自定义计划';
+
+  @override
+  String get repeatCustomHint => '设置间隔、星期或每月的日期';
+
+  @override
+  String get repeatApply => '应用';
+
+  @override
+  String get repeatEnd => '结束条件';
+
+  @override
+  String get repeatNever => '永不';
+
+  @override
+  String get repeatUnlimited => '无结束日期';
+
+  @override
+  String get repeatUntil => '指定日期';
+
+  @override
+  String get repeatCount => '指定次数';
+
+  @override
+  String get repeatCountHint => '每次重复单独计数。';
+
+  @override
+  String get repeatInclusive => '包含当天';
+
+  @override
+  String get repeatEndTitle => '何时结束重复？';
+
+  @override
+  String get repeatDays => '天';
+
+  @override
+  String get repeatWeeks => '周';
+
+  @override
+  String get repeatMonths => '月';
+
+  @override
+  String get repeatYears => '年';
+
+  @override
+  String get repeatDayUnit => '天';
+
+  @override
+  String get repeatWeekUnit => '周';
+
+  @override
+  String get repeatMonthUnit => '个月';
+
+  @override
+  String get repeatYearUnit => '年';
+
+  @override
+  String get repeatEvery => '重复间隔';
+
+  @override
+  String get repeatOnDays => '星期';
+
+  @override
+  String get repeatByDate => '按日期';
+
+  @override
+  String get repeatByWeekday => '按星期';
+
+  @override
+  String get repeatOrdinal => '每月第几周';
+
+  @override
+  String get repeatFirst => '第一';
+
+  @override
+  String get repeatSecond => '第二';
+
+  @override
+  String get repeatThird => '第三';
+
+  @override
+  String get repeatFourth => '第四';
+
+  @override
+  String get repeatLast => '最后一个';
+
+  @override
+  String get repeatDayOfMonth => '每月的日期';
+
+  @override
+  String get repeatSchedule => '计划';
+
+  @override
+  String get repeatNoDates => '没有符合此计划的日期。请修改重复规则或结束日期。';
+
+  @override
+  String get repeatMonday => '每周从星期一开始。';
+
+  @override
+  String get repeatUpcoming => '接下来的日期';
+
+  @override
+  String get repeatShortMonth => '如果当月没有所选日期，任务将安排在当月最后一天。之后仍按原定日期重复。';
+
+  @override
+  String repeatEveryDays(String value) {
+    return '每 $value 天';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return '每 $value 周';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return '每 $value 个月';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return '每 $value 年';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return '$value 日';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return '截至 $value（含当天）';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return '重复 $value 次后结束';
+  }
+
+  @override
   String get stats => '统计';
 
   @override

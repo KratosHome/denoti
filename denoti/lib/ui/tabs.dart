@@ -17,7 +17,7 @@ class JournalTabs extends StatelessWidget {
   final ValueChanged<int> onSelect;
   static const icons = [
     Icons.menu_book_rounded,
-    Icons.calendar_month_outlined,
+    Icons.checklist_rounded,
     Icons.bar_chart_rounded,
     Icons.settings_outlined,
   ];

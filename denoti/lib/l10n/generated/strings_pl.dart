@@ -67,6 +67,262 @@ class StringsPl extends Strings {
   String get calendar => 'Kalendarz';
 
   @override
+  String get plans => 'Plany';
+
+  @override
+  String get planAdd => 'Dodaj zadanie';
+
+  @override
+  String get planNew => 'Nowe zadanie';
+
+  @override
+  String get planCreate => 'Utwórz zadanie';
+
+  @override
+  String get planNameHint => 'Na przykład spacer nad rzeką';
+
+  @override
+  String get planEdit => 'Edytuj zadanie';
+
+  @override
+  String get planRemove => 'Usuń zadanie';
+
+  @override
+  String get planRemoveConfirm => 'Usunąć zadanie?';
+
+  @override
+  String get planOnlyThis => 'Tylko to zadanie';
+
+  @override
+  String get planFollowing => 'To i kolejne zadania';
+
+  @override
+  String get planOnce => 'Raz';
+
+  @override
+  String get planDaily => 'Codziennie';
+
+  @override
+  String get planWeekly => 'Wybierz dni';
+
+  @override
+  String get planWeekdays => 'W dni robocze';
+
+  @override
+  String get planRepeat => 'Powtarzanie';
+
+  @override
+  String get planChooseDays => 'Wybierz co najmniej jeden dzień tygodnia';
+
+  @override
+  String get planNoArea => 'Bez sfery';
+
+  @override
+  String get planDate => 'Data';
+
+  @override
+  String get planTime => 'Godzina';
+
+  @override
+  String get planPending => 'Zaplanowane';
+
+  @override
+  String get planCompleted => 'Wykonane';
+
+  @override
+  String get planEmpty => 'Na ten dzień nie ma żadnych zadań';
+
+  @override
+  String get planNext => 'Następne powtórzenie';
+
+  @override
+  String get planPrevWeek => 'Poprzedni tydzień';
+
+  @override
+  String get planNextWeek => 'Następny tydzień';
+
+  @override
+  String get planError => 'Nie udało się zapisać zmian. Spróbuj ponownie.';
+
+  @override
+  String get planUndo => 'Oznacz jako niewykonane';
+
+  @override
+  String get planCheck => 'Oznacz jako wykonane';
+
+  @override
+  String get planAllDone => 'Wszystkie zadania wykonane';
+
+  @override
+  String get planOnceHint => 'To zadanie nie powtórzy się po wykonaniu.';
+
+  @override
+  String get planDailyHint => 'To zadanie będzie pojawiać się codziennie.';
+
+  @override
+  String get planScope => 'Co chcesz zmienić?';
+
+  @override
+  String get planSeriesHint => 'Poprzednie dni pozostaną bez zmian.';
+
+  @override
+  String get repeatNone => 'Nie powtarzaj';
+
+  @override
+  String get repeatWeekends => 'W weekendy';
+
+  @override
+  String get repeatWeekly => 'Co tydzień';
+
+  @override
+  String get repeatMonthly => 'Co miesiąc';
+
+  @override
+  String get repeatYearly => 'Co rok';
+
+  @override
+  String get repeatCustom => 'Własny harmonogram';
+
+  @override
+  String get repeatCustomHint => 'Odstęp, dni tygodnia lub miesiąca';
+
+  @override
+  String get repeatApply => 'Zastosuj';
+
+  @override
+  String get repeatEnd => 'Zakończenie';
+
+  @override
+  String get repeatNever => 'Nigdy';
+
+  @override
+  String get repeatUnlimited => 'Bez daty końcowej';
+
+  @override
+  String get repeatUntil => 'W wybranym dniu';
+
+  @override
+  String get repeatCount => 'Po określonej liczbie powtórzeń';
+
+  @override
+  String get repeatCountHint => 'Każde powtórzenie liczy się osobno.';
+
+  @override
+  String get repeatInclusive => 'Włącznie z tym dniem';
+
+  @override
+  String get repeatEndTitle => 'Kiedy zakończyć powtarzanie?';
+
+  @override
+  String get repeatDays => 'Dni';
+
+  @override
+  String get repeatWeeks => 'Tygodnie';
+
+  @override
+  String get repeatMonths => 'Miesiące';
+
+  @override
+  String get repeatYears => 'Lata';
+
+  @override
+  String get repeatDayUnit => 'd';
+
+  @override
+  String get repeatWeekUnit => 'tyg.';
+
+  @override
+  String get repeatMonthUnit => 'mies.';
+
+  @override
+  String get repeatYearUnit => 'r.';
+
+  @override
+  String get repeatEvery => 'Powtarzaj co';
+
+  @override
+  String get repeatOnDays => 'Dni tygodnia';
+
+  @override
+  String get repeatByDate => 'Według daty';
+
+  @override
+  String get repeatByWeekday => 'Według dnia tygodnia';
+
+  @override
+  String get repeatOrdinal => 'Tydzień miesiąca';
+
+  @override
+  String get repeatFirst => 'Pierwszy';
+
+  @override
+  String get repeatSecond => 'Drugi';
+
+  @override
+  String get repeatThird => 'Trzeci';
+
+  @override
+  String get repeatFourth => 'Czwarty';
+
+  @override
+  String get repeatLast => 'Ostatni';
+
+  @override
+  String get repeatDayOfMonth => 'Dzień miesiąca';
+
+  @override
+  String get repeatSchedule => 'Harmonogram';
+
+  @override
+  String get repeatNoDates =>
+      'Żadna data nie pasuje do harmonogramu. Zmień regułę lub datę końcową.';
+
+  @override
+  String get repeatMonday => 'Tydzień zaczyna się w poniedziałek.';
+
+  @override
+  String get repeatUpcoming => 'Najbliższe terminy';
+
+  @override
+  String get repeatShortMonth =>
+      'Jeśli w danym miesiącu brakuje wybranego dnia, zadanie przypada na ostatni dzień miesiąca. Kolejne terminy nadal zależą od pierwotnie wybranego dnia.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'Co $value dni';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'Co $value tyg.';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'Co $value mies.';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'Co $value r.';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return '$value. dnia miesiąca';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return 'Do $value włącznie';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return 'Po $value powt.';
+  }
+
+  @override
   String get stats => 'Statystyki';
 
   @override

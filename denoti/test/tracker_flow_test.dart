@@ -106,6 +106,8 @@ void main() {
       expect(find.textContaining('🍒'), findsNothing);
       await tester.tapItem('tab-2');
       expect(find.textContaining('🍒'), findsNothing);
+      await tester.tapItem('stats-calendar');
+      expect(find.textContaining('🍒'), findsNothing);
       await tester.tapItem('tab-0');
       await tester.tapItem('counter-minus');
       await tester.tapItem('counter-minus');

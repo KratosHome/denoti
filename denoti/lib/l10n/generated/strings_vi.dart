@@ -67,6 +67,262 @@ class StringsVi extends Strings {
   String get calendar => 'Lịch';
 
   @override
+  String get plans => 'Kế hoạch';
+
+  @override
+  String get planAdd => 'Thêm việc cần làm';
+
+  @override
+  String get planNew => 'Việc cần làm mới';
+
+  @override
+  String get planCreate => 'Tạo việc cần làm';
+
+  @override
+  String get planNameHint => 'Ví dụ như đi dạo ven sông';
+
+  @override
+  String get planEdit => 'Sửa việc cần làm';
+
+  @override
+  String get planRemove => 'Xóa việc cần làm';
+
+  @override
+  String get planRemoveConfirm => 'Xóa việc này?';
+
+  @override
+  String get planOnlyThis => 'Chỉ lần này';
+
+  @override
+  String get planFollowing => 'Lần này và các lần sau';
+
+  @override
+  String get planOnce => 'Một lần';
+
+  @override
+  String get planDaily => 'Hằng ngày';
+
+  @override
+  String get planWeekly => 'Chọn ngày';
+
+  @override
+  String get planWeekdays => 'Thứ Hai đến thứ Sáu';
+
+  @override
+  String get planRepeat => 'Lặp lại';
+
+  @override
+  String get planChooseDays => 'Chọn ít nhất một ngày trong tuần';
+
+  @override
+  String get planNoArea => 'Không thuộc mục nào';
+
+  @override
+  String get planDate => 'Ngày';
+
+  @override
+  String get planTime => 'Giờ';
+
+  @override
+  String get planPending => 'Đã lên lịch';
+
+  @override
+  String get planCompleted => 'Đã hoàn thành';
+
+  @override
+  String get planEmpty => 'Không có việc nào cho ngày này';
+
+  @override
+  String get planNext => 'Lần lặp tiếp theo';
+
+  @override
+  String get planPrevWeek => 'Tuần trước';
+
+  @override
+  String get planNextWeek => 'Tuần sau';
+
+  @override
+  String get planError => 'Không thể lưu thay đổi. Vui lòng thử lại.';
+
+  @override
+  String get planUndo => 'Đánh dấu là chưa hoàn thành';
+
+  @override
+  String get planCheck => 'Đánh dấu là đã hoàn thành';
+
+  @override
+  String get planAllDone => 'Đã hoàn thành mọi việc';
+
+  @override
+  String get planOnceHint => 'Việc này sẽ không lặp lại sau khi hoàn thành.';
+
+  @override
+  String get planDailyHint => 'Việc này sẽ xuất hiện hằng ngày.';
+
+  @override
+  String get planScope => 'Bạn muốn thay đổi những lần nào?';
+
+  @override
+  String get planSeriesHint => 'Các ngày trước đó sẽ được giữ nguyên.';
+
+  @override
+  String get repeatNone => 'Không lặp lại';
+
+  @override
+  String get repeatWeekends => 'Cuối tuần';
+
+  @override
+  String get repeatWeekly => 'Hằng tuần';
+
+  @override
+  String get repeatMonthly => 'Hằng tháng';
+
+  @override
+  String get repeatYearly => 'Hằng năm';
+
+  @override
+  String get repeatCustom => 'Lịch tùy chỉnh';
+
+  @override
+  String get repeatCustomHint => 'Khoảng cách, ngày trong tuần hoặc tháng';
+
+  @override
+  String get repeatApply => 'Áp dụng';
+
+  @override
+  String get repeatEnd => 'Kết thúc';
+
+  @override
+  String get repeatNever => 'Không bao giờ';
+
+  @override
+  String get repeatUnlimited => 'Không có ngày kết thúc';
+
+  @override
+  String get repeatUntil => 'Vào một ngày cụ thể';
+
+  @override
+  String get repeatCount => 'Sau một số lần';
+
+  @override
+  String get repeatCountHint => 'Mỗi lần lặp được tính riêng.';
+
+  @override
+  String get repeatInclusive => 'Bao gồm cả ngày này';
+
+  @override
+  String get repeatEndTitle => 'Khi nào ngừng lặp lại?';
+
+  @override
+  String get repeatDays => 'Ngày';
+
+  @override
+  String get repeatWeeks => 'Tuần';
+
+  @override
+  String get repeatMonths => 'Tháng';
+
+  @override
+  String get repeatYears => 'Năm';
+
+  @override
+  String get repeatDayUnit => 'ngày';
+
+  @override
+  String get repeatWeekUnit => 'tuần';
+
+  @override
+  String get repeatMonthUnit => 'tháng';
+
+  @override
+  String get repeatYearUnit => 'năm';
+
+  @override
+  String get repeatEvery => 'Lặp lại sau mỗi';
+
+  @override
+  String get repeatOnDays => 'Ngày trong tuần';
+
+  @override
+  String get repeatByDate => 'Theo ngày trong tháng';
+
+  @override
+  String get repeatByWeekday => 'Theo thứ trong tuần';
+
+  @override
+  String get repeatOrdinal => 'Tuần trong tháng';
+
+  @override
+  String get repeatFirst => 'Đầu tiên';
+
+  @override
+  String get repeatSecond => 'Thứ hai';
+
+  @override
+  String get repeatThird => 'Thứ ba';
+
+  @override
+  String get repeatFourth => 'Thứ tư';
+
+  @override
+  String get repeatLast => 'Cuối cùng';
+
+  @override
+  String get repeatDayOfMonth => 'Ngày trong tháng';
+
+  @override
+  String get repeatSchedule => 'Lịch';
+
+  @override
+  String get repeatNoDates =>
+      'Không có ngày nào khớp với lịch này. Hãy đổi quy tắc lặp hoặc ngày kết thúc.';
+
+  @override
+  String get repeatMonday => 'Tuần bắt đầu từ thứ Hai.';
+
+  @override
+  String get repeatUpcoming => 'Các ngày sắp tới';
+
+  @override
+  String get repeatShortMonth =>
+      'Nếu tháng nào không có ngày đã chọn, công việc sẽ rơi vào ngày cuối tháng đó. Các lần lặp sau vẫn dựa trên ngày đã chọn.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'Mỗi $value ngày';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'Mỗi $value tuần';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'Mỗi $value tháng';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'Mỗi $value năm';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return 'Ngày $value';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return 'Đến hết $value';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return 'Sau $value lần';
+  }
+
+  @override
   String get stats => 'Thống kê';
 
   @override

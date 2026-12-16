@@ -17,9 +17,21 @@ void main() {
     )..addFont(rootBundle.load('assets/Manrope.ttf'))).load();
   });
   test('No missing or empty strings in any supported language', () {
-    Map<String, dynamic> source(String code) =>
-        jsonDecode(File('lib/l10n/app_$code.arb').readAsStringSync())
-            as Map<String, dynamic>;
+    Map<String, String> source(String code) {
+      final arb = jsonDecode(
+        File('lib/l10n/app_$code.arb').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      expect(arb['@@locale'], code);
+      return {
+        for (final entry in arb.entries)
+          if (!entry.key.startsWith('@')) entry.key: entry.value as String,
+      };
+    }
+
+    final placeholder = RegExp(r'\{\w+\}');
+    List<String> parameters(String message) =>
+        placeholder.allMatches(message).map((m) => m[0]!).toList()..sort();
+
     final reference = source('en');
     expect(
       Strings.supportedLocales.map((l) => l.languageCode).toSet(),
@@ -28,15 +40,20 @@ void main() {
     for (final code in languageNames.keys) {
       final translated = source(code);
       expect(translated.keys.toSet(), reference.keys.toSet(), reason: code);
-      expect(translated['@@locale'], code);
-      for (final text in translated.values) {
-        expect((text as String).trim().isNotEmpty, isTrue, reason: code);
+      for (final key in translated.keys) {
+        final text = translated[key]!;
+        expect(text.trim().isNotEmpty, isTrue, reason: '$code.$key');
+        expect(
+          parameters(text),
+          parameters(reference[key]!),
+          reason: '$code.$key',
+        );
       }
     }
   });
 
   for (final code in languageNames.keys) {
-    testWidgets('Welcome, Day, Calendar, Stats, Settings in $code', (
+    testWidgets('Welcome, Day, Plans, Calendar, Stats, Settings in $code', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
@@ -76,26 +93,50 @@ void main() {
       for (int i = 1; i < 4; i++) {
         await tester.tap(find.byKey(ValueKey('tab-$i')));
         await tester.pumpAndSettle();
-        if (i == 1 || i == 2) {
-          final calendar = i == 1;
-          await tester.tap(
-            find.byKey(ValueKey(calendar ? 'calendar-filter' : 'stats-period')),
-          );
-          await tester.pumpAndSettle();
-          await tester.tap(
-            find.byKey(
-              ValueKey(calendar ? 'calendar-filter-love' : 'stats-period-year'),
-            ),
-          );
-          await tester.pumpAndSettle();
-          if (calendar) {
-            expect(
-              find.byKey(const ValueKey('calendar-mode-hearts')),
-              findsOneWidget,
+        Future<void> tap(String id) async {
+          final target = find.byKey(ValueKey(id));
+          if (target.hitTestable().evaluate().isEmpty) {
+            await Scrollable.ensureVisible(
+              tester.element(target),
+              alignment: .5,
             );
-          } else {
-            expect(find.text(s.year), findsOneWidget);
+            await tester.pumpAndSettle();
           }
+          await tester.tap(target);
+          await tester.pumpAndSettle();
+        }
+
+        if (i == 1) {
+          expect(find.text(s.planEmpty), findsOneWidget);
+          await tap('plan-add');
+          expect(find.text(s.planNew), findsOneWidget);
+          await tap('plan-weekly');
+          expect(find.byKey(const ValueKey('plan-weekday-7')), findsOneWidget);
+          await tap('plan-repeat-row');
+          await tap('repeat-custom');
+          expect(find.text(s.repeatCustom), findsOneWidget);
+          await tap('repeat-unit-month');
+          await tap('repeat-by-weekday');
+          await tap('repeat-ordinal--1');
+          await tap('repeat-ordinal-done');
+          await tap('repeat-end');
+          await tap('repeat-end-count');
+          await tap('repeat-end-done');
+          await tap('repeat-apply');
+          expect(find.text(s.planNew), findsOneWidget);
+          await tap('plan-back');
+        }
+        if (i == 2) {
+          await tap('stats-period');
+          await tap('stats-period-year');
+          expect(find.text(s.year), findsOneWidget);
+          await tap('stats-calendar');
+          await tap('calendar-filter');
+          await tap('calendar-filter-love');
+          expect(
+            find.byKey(const ValueKey('calendar-mode-hearts')),
+            findsOneWidget,
+          );
         }
         expect(tester.takeException(), isNull);
       }

@@ -1,0 +1,563 @@
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../data/journal_store.dart';
+import '../l10n/generated/strings.dart';
+import 'area_style.dart';
+
+part 'plan_actions.dart';
+part 'plan_editor.dart';
+part 'plan_week.dart';
+part 'repeat_editor.dart';
+part 'repeat_custom.dart';
+part 'repeat_end.dart';
+part 'repeat_widgets.dart';
+
+const _lavender = Color(0xffc2b0ff);
+const _mint = Color(0xff76ddc1);
+const _ink = Color(0xff211a3f);
+const _soft = Color(0xffbdc4dd);
+const _card = Color(0xff181d32);
+const _line = Color(0xff2b314a);
+const _text = Color(0xfff6f6ff);
+const _title = TextStyle(
+  color: _text,
+  fontWeight: FontWeight.w700,
+  fontSize: 17,
+);
+const _meta = TextStyle(
+  color: _soft,
+  fontSize: 13,
+  fontWeight: FontWeight.w500,
+);
+const _shape = RoundedRectangleBorder(
+  side: BorderSide(color: _line),
+  borderRadius: BorderRadius.all(Radius.circular(20)),
+);
+
+String _time(BuildContext context, int minutes) =>
+    TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
+
+String _repeat(BuildContext context, PlanDraft plan) {
+  final s = Strings.of(context);
+  final rule = plan.rule;
+  final text = _ruleName(s, rule, plan.start);
+  if (rule.count == null && rule.until == null) return text;
+  return '$text · ${_endLabel(s, rule)}';
+}
+
+class PlansPage extends StatefulWidget {
+  const PlansPage({
+    super.key,
+    required this.store,
+    required this.today,
+    required this.active,
+    required this.areaRevision,
+  });
+  final JournalStore store;
+  final DateTime today;
+  final bool active;
+  final int areaRevision;
+
+  @override
+  State<PlansPage> createState() => _PlansPageState();
+}
+
+class _PlansPageState extends State<PlansPage> {
+  late DateTime _selected = widget.today;
+  int? _firstWeekday;
+  DateTime get _first =>
+      _offset(_selected, -((_selected.weekday - _firstWeekday!) % 7));
+  Map<DateTime, List<PlanOccurrence>> _week = {};
+  Map<String, Area> _areas = {};
+  List<Area> _visible = [];
+  PlanOccurrence? _next;
+  bool _failed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final start = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+    if (_firstWeekday != start) {
+      _firstWeekday = start;
+      _load();
+    }
+  }
+
+  @override
+  void didUpdateWidget(PlansPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.today != widget.today && _selected == oldWidget.today) {
+      _selected = widget.today;
+      _next = null;
+    }
+    if (oldWidget.active != widget.active ||
+        oldWidget.today != widget.today ||
+        oldWidget.store != widget.store ||
+        oldWidget.areaRevision != widget.areaRevision) {
+      _load();
+    }
+  }
+
+  void _load() {
+    if (!widget.active) return;
+    final store = widget.store;
+    try {
+      final areas = store.listAreas(includeRemoved: true);
+      _areas = {
+        for (final a in areas)
+          if (a.id != 'cycle') a.id: a,
+      };
+      _visible = store
+          .listAreas()
+          .where((a) => a.visible && a.id != 'cycle')
+          .toList();
+      final first = _first;
+      final last = _offset(first, 6);
+      final items = store.plansBetween(
+        first,
+        last.isAfter(_latest) ? _latest : last,
+      );
+      _week = {};
+      for (final item in items) {
+        (_week[item.date] ??= []).add(item);
+      }
+      _failed = false;
+    } on Object {
+      _failed = true;
+    }
+  }
+
+  void _select(DateTime day) {
+    if (day == _selected) return;
+    setState(() {
+      final start = _first;
+      _selected = day;
+      _next = null;
+      if (start != _first || _failed) _load();
+    });
+  }
+
+  void _write(VoidCallback operation) {
+    try {
+      operation();
+      setState(_load);
+    } on Object {
+      setState(_load);
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(Strings.of(context).planError)));
+    }
+  }
+
+  void _toggle(PlanOccurrence item) {
+    final store = widget.store;
+    _write(() {
+      store.setPlanDone(item, !item.done);
+      _next = null;
+      if (!item.done && item.plan.repeating) {
+        final date = store.nextPlanDate(item);
+        if (date != null && !date.isAfter(_latest)) {
+          _next = store
+              .plansBetween(date, date)
+              .where((p) => p.id == item.id)
+              .firstOrNull;
+        }
+      }
+    });
+  }
+
+  Future<void> _editor({PlanOccurrence? item, bool onlyThis = false}) async {
+    final areaId = onlyThis ? item?.plan.areaId : item?.series.areaId;
+    final current = _areas[areaId];
+    final draft = await _showPlanEditor(
+      context,
+      date: _selected,
+      item: item,
+      onlyThis: onlyThis,
+      areas: [
+        ..._visible,
+        if (current != null && !_visible.any((a) => a.id == areaId)) current,
+      ],
+    );
+    if (!mounted || draft == null) return;
+    _write(() {
+      if (item == null) {
+        widget.store.addPlan(draft);
+      } else {
+        widget.store.updatePlan(item, draft, onlyThis: onlyThis);
+      }
+      _next = null;
+      _selected = onlyThis && item != null ? item.date : draft.firstDate;
+    });
+  }
+
+  Future<void> _open(PlanOccurrence item) async {
+    final action = await _chooseAction(context, item, _areas[item.plan.areaId]);
+    if (!mounted || action == null) return;
+    final remove = action == _Action.remove;
+    final onlyThis = item.plan.repeating
+        ? await _chooseScope(context, remove)
+        : false;
+    if (!mounted || onlyThis == null) return;
+    if (!remove) {
+      await _editor(item: item, onlyThis: onlyThis);
+      return;
+    }
+    final confirm = await _confirmRemove(context, item, onlyThis);
+    if (!mounted || !confirm) return;
+    _write(() {
+      widget.store.removePlan(item, onlyThis: onlyThis);
+      _next = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.active) return const SizedBox.shrink();
+    final s = Strings.of(context);
+    final items = _week[_selected] ?? const <PlanOccurrence>[];
+    final pending = items.where((e) => !e.done).toList();
+    final completed = items.where((e) => e.done).toList();
+    return SafeArea(
+      bottom: false,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: ListView(
+            primary: false,
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+            children: [
+              if (_failed)
+                Material(
+                  color: _card,
+                  shape: _shape,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        Text(s.readError),
+                        TextButton(
+                          onPressed: () => setState(_load),
+                          child: Text(s.retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else ...[
+                _PlanWeek(
+                  onAdd: _editor,
+                  start: _first,
+                  selected: _selected,
+                  today: widget.today,
+                  week: _week,
+                  onSelect: _select,
+                ),
+                const SizedBox(height: 22),
+                if (items.isEmpty)
+                  _EmptyDay(onAdd: _editor)
+                else ...[
+                  if (pending.isNotEmpty) ...[
+                    Text(s.planPending, style: _title),
+                    const SizedBox(height: 12),
+                    _group(pending),
+                    const SizedBox(height: 20),
+                  ],
+                  if (completed.isNotEmpty) ...[
+                    Row(
+                      children: [
+                        if (pending.isEmpty) ...[
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: _mint,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Expanded(
+                          child: Text(
+                            pending.isEmpty ? s.planAllDone : s.planCompleted,
+                            style: _title.copyWith(
+                              color: pending.isEmpty ? _mint : _soft,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _group(completed),
+                    const SizedBox(height: 18),
+                  ],
+                  if (_next case final next?)
+                    _NextRepeat(item: next, onTap: () => _select(next.date))
+                  else
+                    _AddTask(onAdd: _editor),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _group(List<PlanOccurrence> items) => Material(
+    color: _card,
+    shape: _shape,
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final item in items) ...[
+          if (item != items.first)
+            const Divider(height: 1, indent: 54, endIndent: 14, color: _line),
+          _TaskRow(
+            item: item,
+            area: _areas[item.plan.areaId],
+            onToggle: () => _toggle(item),
+            onOpen: () => _open(item),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
+    required this.item,
+    required this.area,
+    required this.onToggle,
+    required this.onOpen,
+  });
+  final PlanOccurrence item;
+  final Area? area;
+  final VoidCallback onToggle, onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final done = item.done;
+    final plan = item.plan;
+    final check = done ? s.planUndo : s.planCheck;
+    final color = done ? const Color(0xff9ba3bf) : _soft;
+    final label = area == null ? s.planNoArea : areaTitle(s, area!);
+    return Row(
+      children: [
+        Semantics(
+          checked: done,
+          label: '$check · ${plan.title}',
+          child: IconButton(
+            key: ValueKey('plan-toggle-${item.id}'),
+            onPressed: onToggle,
+            style: IconButton.styleFrom(minimumSize: const Size(52, 56)),
+            icon: AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 160),
+              width: 23,
+              height: 23,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: done ? _mint : null,
+                border: done
+                    ? null
+                    : Border.all(color: const Color(0xff8890ad), width: 1.65),
+              ),
+              child: done
+                  ? const Icon(Icons.check_rounded, color: _ink, size: 17)
+                  : null,
+            ),
+          ),
+        ),
+        Expanded(
+          child: InkWell(
+            key: ValueKey('plan-open-${item.id}'),
+            onTap: onOpen,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(0, 13, 14, 13),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          plan.title,
+                          style: _title.copyWith(
+                            fontSize: 16,
+                            color: done ? _soft : null,
+                            decoration: done
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                            decorationColor: _soft,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 7,
+                          runSpacing: 3,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.access_time_rounded,
+                                  size: 14,
+                                  color: color,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    _time(context, plan.minutes),
+                                    style: _meta.copyWith(color: color),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  plan.repeating
+                                      ? Icons.repeat_rounded
+                                      : Icons.circle,
+                                  size: plan.repeating ? 14 : 4,
+                                  color: color,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    _repeat(context, plan),
+                                    style: _meta.copyWith(color: color),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Tooltip(message: label, child: AreaBadge(area?.id ?? '')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NextRepeat extends StatelessWidget {
+  const _NextRepeat({required this.item, required this.onTap});
+  final PlanOccurrence item;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final date = DateFormat.MMMEd(s.localeName).format(item.date);
+    return Material(
+      color: const Color(0xff142d33),
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: Color(0xff24504e)),
+        borderRadius: BorderRadius.circular(17),
+      ),
+      child: InkWell(
+        key: const ValueKey('plan-next-repeat'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(17),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Row(
+            children: [
+              const Icon(Icons.repeat_rounded, color: _mint),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${s.planNext} · ${_time(context, item.plan.minutes)}',
+                      style: _title.copyWith(fontSize: 15, color: _mint),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '$date · ${item.plan.title}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: _meta.copyWith(fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: _mint),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyDay extends StatelessWidget {
+  const _EmptyDay({required this.onAdd});
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return Material(
+      color: _card,
+      shape: _shape,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Image.asset(
+            'assets/landscape.png',
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: 148,
+            excludeFromSemantics: true,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(s.planEmpty, textAlign: TextAlign.center, style: _title),
+                const SizedBox(height: 18),
+                _AddTask(onAdd: onAdd),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddTask extends StatelessWidget {
+  const _AddTask({required this.onAdd});
+  final VoidCallback onAdd;
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    key: const ValueKey('plan-add-bottom'),
+    onPressed: onAdd,
+    icon: const Icon(Icons.add_rounded),
+    style: FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(52),
+      foregroundColor: _lavender,
+      backgroundColor: const Color(0xff222944),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+    ),
+    label: Text(
+      Strings.of(context).planAdd,
+      style: _title.copyWith(fontSize: 16, color: _lavender),
+    ),
+  );
+}

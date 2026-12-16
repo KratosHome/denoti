@@ -67,6 +67,262 @@ class StringsRu extends Strings {
   String get calendar => 'Календарь';
 
   @override
+  String get plans => 'Планы';
+
+  @override
+  String get planAdd => 'Добавить задачу';
+
+  @override
+  String get planNew => 'Новая задача';
+
+  @override
+  String get planCreate => 'Создать задачу';
+
+  @override
+  String get planNameHint => 'Например, прогулка у реки';
+
+  @override
+  String get planEdit => 'Изменить задачу';
+
+  @override
+  String get planRemove => 'Удалить задачу';
+
+  @override
+  String get planRemoveConfirm => 'Удалить задачу?';
+
+  @override
+  String get planOnlyThis => 'Только эту задачу';
+
+  @override
+  String get planFollowing => 'Эту и следующие';
+
+  @override
+  String get planOnce => 'Один раз';
+
+  @override
+  String get planDaily => 'Ежедневно';
+
+  @override
+  String get planWeekly => 'По дням';
+
+  @override
+  String get planWeekdays => 'По будням';
+
+  @override
+  String get planRepeat => 'Повторение';
+
+  @override
+  String get planChooseDays => 'Выбери хотя бы один день недели';
+
+  @override
+  String get planNoArea => 'Без сферы';
+
+  @override
+  String get planDate => 'Дата';
+
+  @override
+  String get planTime => 'Время';
+
+  @override
+  String get planPending => 'Запланировано';
+
+  @override
+  String get planCompleted => 'Выполнено';
+
+  @override
+  String get planEmpty => 'На этот день задач нет';
+
+  @override
+  String get planNext => 'Следующий повтор';
+
+  @override
+  String get planPrevWeek => 'Предыдущая неделя';
+
+  @override
+  String get planNextWeek => 'Следующая неделя';
+
+  @override
+  String get planError => 'Не удалось сохранить изменения. Попробуй ещё раз.';
+
+  @override
+  String get planUndo => 'Отметить невыполненной';
+
+  @override
+  String get planCheck => 'Отметить выполненной';
+
+  @override
+  String get planAllDone => 'Все задачи выполнены';
+
+  @override
+  String get planOnceHint => 'После выполнения задача не повторится.';
+
+  @override
+  String get planDailyHint => 'Задача будет появляться каждый день.';
+
+  @override
+  String get planScope => 'Что изменить?';
+
+  @override
+  String get planSeriesHint => 'Предыдущие дни останутся без изменений.';
+
+  @override
+  String get repeatNone => 'Не повторять';
+
+  @override
+  String get repeatWeekends => 'По выходным';
+
+  @override
+  String get repeatWeekly => 'Еженедельно';
+
+  @override
+  String get repeatMonthly => 'Ежемесячно';
+
+  @override
+  String get repeatYearly => 'Ежегодно';
+
+  @override
+  String get repeatCustom => 'Своё расписание';
+
+  @override
+  String get repeatCustomHint => 'Интервал, дни недели или месяца';
+
+  @override
+  String get repeatApply => 'Применить';
+
+  @override
+  String get repeatEnd => 'Завершение';
+
+  @override
+  String get repeatNever => 'Никогда';
+
+  @override
+  String get repeatUnlimited => 'Без даты окончания';
+
+  @override
+  String get repeatUntil => 'В определённую дату';
+
+  @override
+  String get repeatCount => 'По числу повторов';
+
+  @override
+  String get repeatCountHint => 'Каждый повтор учитывается отдельно.';
+
+  @override
+  String get repeatInclusive => 'Включая эту дату';
+
+  @override
+  String get repeatEndTitle => 'Когда завершить повторение?';
+
+  @override
+  String get repeatDays => 'Дни';
+
+  @override
+  String get repeatWeeks => 'Недели';
+
+  @override
+  String get repeatMonths => 'Месяцы';
+
+  @override
+  String get repeatYears => 'Годы';
+
+  @override
+  String get repeatDayUnit => 'дн.';
+
+  @override
+  String get repeatWeekUnit => 'нед.';
+
+  @override
+  String get repeatMonthUnit => 'мес.';
+
+  @override
+  String get repeatYearUnit => 'г.';
+
+  @override
+  String get repeatEvery => 'Повторять раз в';
+
+  @override
+  String get repeatOnDays => 'Дни недели';
+
+  @override
+  String get repeatByDate => 'По числу';
+
+  @override
+  String get repeatByWeekday => 'По дню недели';
+
+  @override
+  String get repeatOrdinal => 'Неделя месяца';
+
+  @override
+  String get repeatFirst => 'Первый';
+
+  @override
+  String get repeatSecond => 'Второй';
+
+  @override
+  String get repeatThird => 'Третий';
+
+  @override
+  String get repeatFourth => 'Четвёртый';
+
+  @override
+  String get repeatLast => 'Последний';
+
+  @override
+  String get repeatDayOfMonth => 'День месяца';
+
+  @override
+  String get repeatSchedule => 'Расписание';
+
+  @override
+  String get repeatNoDates =>
+      'Нет подходящих дат. Измени правило или дату окончания.';
+
+  @override
+  String get repeatMonday => 'Неделя начинается в понедельник.';
+
+  @override
+  String get repeatUpcoming => 'Ближайшие даты';
+
+  @override
+  String get repeatShortMonth =>
+      'Если выбранного числа нет, задача придётся на последний день месяца. Для следующих повторов сохранится выбранное число.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'Раз в $value дн.';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'Раз в $value нед.';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'Раз в $value мес.';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'Раз в $value г.';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return '$value-го числа';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return 'До $value включительно';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return 'После $value повт.';
+  }
+
+  @override
   String get stats => 'Статистика';
 
   @override

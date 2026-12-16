@@ -93,7 +93,7 @@ private final class DenotiTabs: NSObject, FlutterPlatformView, UITabBarDelegate 
   private let channel: FlutterMethodChannel
   private let bar: UITabBar
   private var labels = [String]()
-  private let symbols = ["book", "calendar", "chart.bar", "gearshape"]
+  private let symbols = ["book", "checklist", "chart.bar", "gearshape"]
 
   init(frame: CGRect, id: Int64, args: Any?, messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "app.denoti.journal/tabs/\(id)", binaryMessenger: messenger)

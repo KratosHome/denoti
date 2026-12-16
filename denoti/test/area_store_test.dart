@@ -63,7 +63,7 @@ void main() {
     expect(legacy.existsSync(), isTrue);
     final check = sqlite3.open('${dir.path}/denoti.sqlite');
     addTearDown(check.close);
-    expect(check.userVersion, 4);
+    expect(check.userVersion, 6);
   });
 
   test('A failed v2 migration leaves all v1 data and schema intact', () {

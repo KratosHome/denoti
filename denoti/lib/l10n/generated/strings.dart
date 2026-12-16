@@ -238,6 +238,486 @@ abstract class Strings {
   /// **'Calendar'**
   String get calendar;
 
+  /// No description provided for @plans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get plans;
+
+  /// No description provided for @planAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task'**
+  String get planAdd;
+
+  /// No description provided for @planNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get planNew;
+
+  /// No description provided for @planCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create task'**
+  String get planCreate;
+
+  /// No description provided for @planNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, a walk by the river'**
+  String get planNameHint;
+
+  /// No description provided for @planEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get planEdit;
+
+  /// No description provided for @planRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task'**
+  String get planRemove;
+
+  /// No description provided for @planRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete task?'**
+  String get planRemoveConfirm;
+
+  /// No description provided for @planOnlyThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This task only'**
+  String get planOnlyThis;
+
+  /// No description provided for @planFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'This and future tasks'**
+  String get planFollowing;
+
+  /// No description provided for @planOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get planOnce;
+
+  /// No description provided for @planDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get planDaily;
+
+  /// No description provided for @planWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick days'**
+  String get planWeekly;
+
+  /// No description provided for @planWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get planWeekdays;
+
+  /// No description provided for @planRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get planRepeat;
+
+  /// No description provided for @planChooseDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day of the week'**
+  String get planChooseDays;
+
+  /// No description provided for @planNoArea.
+  ///
+  /// In en, this message translates to:
+  /// **'No area'**
+  String get planNoArea;
+
+  /// No description provided for @planDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get planDate;
+
+  /// No description provided for @planTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get planTime;
+
+  /// No description provided for @planPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get planPending;
+
+  /// No description provided for @planCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get planCompleted;
+
+  /// No description provided for @planEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks for this day'**
+  String get planEmpty;
+
+  /// No description provided for @planNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next occurrence'**
+  String get planNext;
+
+  /// No description provided for @planPrevWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get planPrevWeek;
+
+  /// No description provided for @planNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get planNextWeek;
+
+  /// No description provided for @planError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save changes. Try again.'**
+  String get planError;
+
+  /// No description provided for @planUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as incomplete'**
+  String get planUndo;
+
+  /// No description provided for @planCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as complete'**
+  String get planCheck;
+
+  /// No description provided for @planAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks completed'**
+  String get planAllDone;
+
+  /// No description provided for @planOnceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This task won’t repeat after you complete it.'**
+  String get planOnceHint;
+
+  /// No description provided for @planDailyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This task will appear every day.'**
+  String get planDailyHint;
+
+  /// No description provided for @planScope.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to change?'**
+  String get planScope;
+
+  /// No description provided for @planSeriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous days won’t change.'**
+  String get planSeriesHint;
+
+  /// No description provided for @repeatNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t repeat'**
+  String get repeatNone;
+
+  /// No description provided for @repeatWeekends.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekends'**
+  String get repeatWeekends;
+
+  /// No description provided for @repeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get repeatWeekly;
+
+  /// No description provided for @repeatMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get repeatMonthly;
+
+  /// No description provided for @repeatYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get repeatYearly;
+
+  /// No description provided for @repeatCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom schedule'**
+  String get repeatCustom;
+
+  /// No description provided for @repeatCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval, days of the week or month'**
+  String get repeatCustomHint;
+
+  /// No description provided for @repeatApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get repeatApply;
+
+  /// No description provided for @repeatEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get repeatEnd;
+
+  /// No description provided for @repeatNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get repeatNever;
+
+  /// No description provided for @repeatUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get repeatUnlimited;
+
+  /// No description provided for @repeatUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'On a date'**
+  String get repeatUntil;
+
+  /// No description provided for @repeatCount.
+  ///
+  /// In en, this message translates to:
+  /// **'After a set number'**
+  String get repeatCount;
+
+  /// No description provided for @repeatCountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each occurrence counts separately.'**
+  String get repeatCountHint;
+
+  /// No description provided for @repeatInclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Including this date'**
+  String get repeatInclusive;
+
+  /// No description provided for @repeatEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When should the repeats end?'**
+  String get repeatEndTitle;
+
+  /// No description provided for @repeatDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get repeatDays;
+
+  /// No description provided for @repeatWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks'**
+  String get repeatWeeks;
+
+  /// No description provided for @repeatMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get repeatMonths;
+
+  /// No description provided for @repeatYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get repeatYears;
+
+  /// No description provided for @repeatDayUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'d'**
+  String get repeatDayUnit;
+
+  /// No description provided for @repeatWeekUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'wk'**
+  String get repeatWeekUnit;
+
+  /// No description provided for @repeatMonthUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'mo'**
+  String get repeatMonthUnit;
+
+  /// No description provided for @repeatYearUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'yr'**
+  String get repeatYearUnit;
+
+  /// No description provided for @repeatEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat every'**
+  String get repeatEvery;
+
+  /// No description provided for @repeatOnDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of the week'**
+  String get repeatOnDays;
+
+  /// No description provided for @repeatByDate.
+  ///
+  /// In en, this message translates to:
+  /// **'By date'**
+  String get repeatByDate;
+
+  /// No description provided for @repeatByWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'By weekday'**
+  String get repeatByWeekday;
+
+  /// No description provided for @repeatOrdinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of the month'**
+  String get repeatOrdinal;
+
+  /// No description provided for @repeatFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First'**
+  String get repeatFirst;
+
+  /// No description provided for @repeatSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Second'**
+  String get repeatSecond;
+
+  /// No description provided for @repeatThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Third'**
+  String get repeatThird;
+
+  /// No description provided for @repeatFourth.
+  ///
+  /// In en, this message translates to:
+  /// **'Fourth'**
+  String get repeatFourth;
+
+  /// No description provided for @repeatLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last'**
+  String get repeatLast;
+
+  /// No description provided for @repeatDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month'**
+  String get repeatDayOfMonth;
+
+  /// No description provided for @repeatSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get repeatSchedule;
+
+  /// No description provided for @repeatNoDates.
+  ///
+  /// In en, this message translates to:
+  /// **'No dates match this schedule. Change the rule or end date.'**
+  String get repeatNoDates;
+
+  /// No description provided for @repeatMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'The week starts on Monday.'**
+  String get repeatMonday;
+
+  /// No description provided for @repeatUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming dates'**
+  String get repeatUpcoming;
+
+  /// No description provided for @repeatShortMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'If the selected day doesn’t exist in a month, the task falls on that month’s last day. Later dates still follow the original schedule.'**
+  String get repeatShortMonth;
+
+  /// No description provided for @repeatEveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {value} days'**
+  String repeatEveryDays(String value);
+
+  /// No description provided for @repeatEveryWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {value} weeks'**
+  String repeatEveryWeeks(String value);
+
+  /// No description provided for @repeatEveryMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {value} months'**
+  String repeatEveryMonths(String value);
+
+  /// No description provided for @repeatEveryYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {value} years'**
+  String repeatEveryYears(String value);
+
+  /// No description provided for @repeatOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {value}'**
+  String repeatOnDate(String value);
+
+  /// No description provided for @repeatUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Through {value}'**
+  String repeatUpTo(String value);
+
+  /// No description provided for @repeatAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'End after {value}'**
+  String repeatAfter(String value);
+
   /// No description provided for @stats.
   ///
   /// In en, this message translates to:

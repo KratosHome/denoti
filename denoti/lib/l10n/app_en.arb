@@ -18,6 +18,135 @@
   "goJournal": "Open journal",
   "day": "Day",
   "calendar": "Calendar",
+  "plans": "Plans",
+  "planAdd": "Add task",
+  "planNew": "New task",
+  "planCreate": "Create task",
+  "planNameHint": "For example, a walk by the river",
+  "planEdit": "Edit task",
+  "planRemove": "Delete task",
+  "planRemoveConfirm": "Delete task?",
+  "planOnlyThis": "This task only",
+  "planFollowing": "This and future tasks",
+  "planOnce": "Once",
+  "planDaily": "Daily",
+  "planWeekly": "Pick days",
+  "planWeekdays": "Weekdays",
+  "planRepeat": "Repeat",
+  "planChooseDays": "Choose at least one day of the week",
+  "planNoArea": "No area",
+  "planDate": "Date",
+  "planTime": "Time",
+  "planPending": "Planned",
+  "planCompleted": "Completed",
+  "planEmpty": "No tasks for this day",
+  "planNext": "Next occurrence",
+  "planPrevWeek": "Previous week",
+  "planNextWeek": "Next week",
+  "planError": "Couldn’t save changes. Try again.",
+  "planUndo": "Mark as incomplete",
+  "planCheck": "Mark as complete",
+  "planAllDone": "All tasks completed",
+  "planOnceHint": "This task won’t repeat after you complete it.",
+  "planDailyHint": "This task will appear every day.",
+  "planScope": "What would you like to change?",
+  "planSeriesHint": "Previous days won’t change.",
+  "repeatNone": "Don’t repeat",
+  "repeatWeekends": "Weekends",
+  "repeatWeekly": "Weekly",
+  "repeatMonthly": "Monthly",
+  "repeatYearly": "Yearly",
+  "repeatCustom": "Custom schedule",
+  "repeatCustomHint": "Interval, days of the week or month",
+  "repeatApply": "Apply",
+  "repeatEnd": "Ends",
+  "repeatNever": "Never",
+  "repeatUnlimited": "No end date",
+  "repeatUntil": "On a date",
+  "repeatCount": "After a set number",
+  "repeatCountHint": "Each occurrence counts separately.",
+  "repeatInclusive": "Including this date",
+  "repeatEndTitle": "When should the repeats end?",
+  "repeatDays": "Days",
+  "repeatWeeks": "Weeks",
+  "repeatMonths": "Months",
+  "repeatYears": "Years",
+  "repeatDayUnit": "d",
+  "repeatWeekUnit": "wk",
+  "repeatMonthUnit": "mo",
+  "repeatYearUnit": "yr",
+  "repeatEvery": "Repeat every",
+  "repeatOnDays": "Days of the week",
+  "repeatByDate": "By date",
+  "repeatByWeekday": "By weekday",
+  "repeatOrdinal": "Week of the month",
+  "repeatFirst": "First",
+  "repeatSecond": "Second",
+  "repeatThird": "Third",
+  "repeatFourth": "Fourth",
+  "repeatLast": "Last",
+  "repeatDayOfMonth": "Day of the month",
+  "repeatSchedule": "Schedule",
+  "repeatNoDates": "No dates match this schedule. Change the rule or end date.",
+  "repeatMonday": "The week starts on Monday.",
+  "repeatUpcoming": "Upcoming dates",
+  "repeatShortMonth": "If the selected day doesn’t exist in a month, the task falls on that month’s last day. Later dates still follow the original schedule.",
+  "repeatEveryDays": "Every {value} days",
+  "@repeatEveryDays": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatEveryWeeks": "Every {value} weeks",
+  "@repeatEveryWeeks": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatEveryMonths": "Every {value} months",
+  "@repeatEveryMonths": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatEveryYears": "Every {value} years",
+  "@repeatEveryYears": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatOnDate": "Day {value}",
+  "@repeatOnDate": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatUpTo": "Through {value}",
+  "@repeatUpTo": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatAfter": "End after {value}",
+  "@repeatAfter": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "stats": "Stats",
   "settings": "Settings",
   "myDay": "My day",

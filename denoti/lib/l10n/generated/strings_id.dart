@@ -67,6 +67,263 @@ class StringsId extends Strings {
   String get calendar => 'Kalender';
 
   @override
+  String get plans => 'Rencana';
+
+  @override
+  String get planAdd => 'Tambah tugas';
+
+  @override
+  String get planNew => 'Tugas baru';
+
+  @override
+  String get planCreate => 'Buat tugas';
+
+  @override
+  String get planNameHint => 'Misalnya, jalan santai di tepi sungai';
+
+  @override
+  String get planEdit => 'Edit tugas';
+
+  @override
+  String get planRemove => 'Hapus tugas';
+
+  @override
+  String get planRemoveConfirm => 'Hapus tugas ini?';
+
+  @override
+  String get planOnlyThis => 'Hanya tugas ini';
+
+  @override
+  String get planFollowing => 'Tugas ini dan seterusnya';
+
+  @override
+  String get planOnce => 'Sekali';
+
+  @override
+  String get planDaily => 'Setiap hari';
+
+  @override
+  String get planWeekly => 'Pilih hari';
+
+  @override
+  String get planWeekdays => 'Hari kerja';
+
+  @override
+  String get planRepeat => 'Ulangi';
+
+  @override
+  String get planChooseDays => 'Pilih setidaknya satu hari dalam seminggu';
+
+  @override
+  String get planNoArea => 'Tanpa aspek';
+
+  @override
+  String get planDate => 'Tanggal';
+
+  @override
+  String get planTime => 'Waktu';
+
+  @override
+  String get planPending => 'Terjadwal';
+
+  @override
+  String get planCompleted => 'Selesai';
+
+  @override
+  String get planEmpty => 'Tidak ada tugas pada tanggal ini';
+
+  @override
+  String get planNext => 'Pengulangan berikutnya';
+
+  @override
+  String get planPrevWeek => 'Minggu sebelumnya';
+
+  @override
+  String get planNextWeek => 'Minggu berikutnya';
+
+  @override
+  String get planError => 'Gagal menyimpan perubahan. Coba lagi.';
+
+  @override
+  String get planUndo => 'Tandai belum selesai';
+
+  @override
+  String get planCheck => 'Tandai selesai';
+
+  @override
+  String get planAllDone => 'Semua tugas selesai';
+
+  @override
+  String get planOnceHint => 'Tugas ini tidak akan berulang setelah selesai.';
+
+  @override
+  String get planDailyHint => 'Tugas ini akan muncul setiap hari.';
+
+  @override
+  String get planScope => 'Apa yang ingin kamu ubah?';
+
+  @override
+  String get planSeriesHint => 'Hari-hari sebelumnya tidak akan berubah.';
+
+  @override
+  String get repeatNone => 'Jangan ulangi';
+
+  @override
+  String get repeatWeekends => 'Akhir pekan';
+
+  @override
+  String get repeatWeekly => 'Setiap minggu';
+
+  @override
+  String get repeatMonthly => 'Setiap bulan';
+
+  @override
+  String get repeatYearly => 'Setiap tahun';
+
+  @override
+  String get repeatCustom => 'Jadwal khusus';
+
+  @override
+  String get repeatCustomHint =>
+      'Interval, hari dalam seminggu atau tanggal dalam sebulan';
+
+  @override
+  String get repeatApply => 'Terapkan';
+
+  @override
+  String get repeatEnd => 'Berakhir';
+
+  @override
+  String get repeatNever => 'Tidak pernah';
+
+  @override
+  String get repeatUnlimited => 'Tanpa tanggal akhir';
+
+  @override
+  String get repeatUntil => 'Pada tanggal tertentu';
+
+  @override
+  String get repeatCount => 'Setelah beberapa kali';
+
+  @override
+  String get repeatCountHint => 'Setiap pengulangan dihitung terpisah.';
+
+  @override
+  String get repeatInclusive => 'Termasuk tanggal ini';
+
+  @override
+  String get repeatEndTitle => 'Kapan pengulangan berakhir?';
+
+  @override
+  String get repeatDays => 'Hari';
+
+  @override
+  String get repeatWeeks => 'Minggu';
+
+  @override
+  String get repeatMonths => 'Bulan';
+
+  @override
+  String get repeatYears => 'Tahun';
+
+  @override
+  String get repeatDayUnit => 'hari';
+
+  @override
+  String get repeatWeekUnit => 'minggu';
+
+  @override
+  String get repeatMonthUnit => 'bulan';
+
+  @override
+  String get repeatYearUnit => 'tahun';
+
+  @override
+  String get repeatEvery => 'Ulangi setiap';
+
+  @override
+  String get repeatOnDays => 'Hari dalam seminggu';
+
+  @override
+  String get repeatByDate => 'Berdasarkan tanggal';
+
+  @override
+  String get repeatByWeekday => 'Berdasarkan hari';
+
+  @override
+  String get repeatOrdinal => 'Minggu dalam bulan';
+
+  @override
+  String get repeatFirst => 'Pertama';
+
+  @override
+  String get repeatSecond => 'Kedua';
+
+  @override
+  String get repeatThird => 'Ketiga';
+
+  @override
+  String get repeatFourth => 'Keempat';
+
+  @override
+  String get repeatLast => 'Terakhir';
+
+  @override
+  String get repeatDayOfMonth => 'Tanggal dalam bulan';
+
+  @override
+  String get repeatSchedule => 'Jadwal';
+
+  @override
+  String get repeatNoDates =>
+      'Tidak ada tanggal yang sesuai. Ubah pola pengulangan atau tanggal akhir.';
+
+  @override
+  String get repeatMonday => 'Minggu dimulai pada hari Senin.';
+
+  @override
+  String get repeatUpcoming => 'Tanggal mendatang';
+
+  @override
+  String get repeatShortMonth =>
+      'Jika tanggal yang dipilih tidak ada, tugas dijadwalkan pada hari terakhir bulan itu. Pengulangan berikutnya tetap mengikuti tanggal awal.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'Setiap $value hari';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'Setiap $value minggu';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'Setiap $value bulan';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'Setiap $value tahun';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return 'Tanggal $value';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return 'Sampai dengan $value';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return 'Setelah $value kali';
+  }
+
+  @override
   String get stats => 'Statistik';
 
   @override

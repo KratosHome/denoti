@@ -66,6 +66,262 @@ class StringsAr extends Strings {
   String get calendar => 'التقويم';
 
   @override
+  String get plans => 'الخطط';
+
+  @override
+  String get planAdd => 'إضافة مهمة';
+
+  @override
+  String get planNew => 'مهمة جديدة';
+
+  @override
+  String get planCreate => 'إنشاء مهمة';
+
+  @override
+  String get planNameHint => 'مثلًا، المشي على ضفة النهر';
+
+  @override
+  String get planEdit => 'تعديل المهمة';
+
+  @override
+  String get planRemove => 'حذف المهمة';
+
+  @override
+  String get planRemoveConfirm => 'هل تريد حذف المهمة؟';
+
+  @override
+  String get planOnlyThis => 'هذه المرة فقط';
+
+  @override
+  String get planFollowing => 'هذه المرة وكل ما يليها';
+
+  @override
+  String get planOnce => 'مرة واحدة';
+
+  @override
+  String get planDaily => 'يوميًا';
+
+  @override
+  String get planWeekly => 'أيام محددة';
+
+  @override
+  String get planWeekdays => 'أيام العمل';
+
+  @override
+  String get planRepeat => 'التكرار';
+
+  @override
+  String get planChooseDays => 'اختر يومًا واحدًا على الأقل من أيام الأسبوع';
+
+  @override
+  String get planNoArea => 'بلا جانب محدد';
+
+  @override
+  String get planDate => 'التاريخ';
+
+  @override
+  String get planTime => 'الوقت';
+
+  @override
+  String get planPending => 'مجدولة';
+
+  @override
+  String get planCompleted => 'مكتملة';
+
+  @override
+  String get planEmpty => 'لا توجد مهام لهذا اليوم';
+
+  @override
+  String get planNext => 'التكرار التالي';
+
+  @override
+  String get planPrevWeek => 'الأسبوع السابق';
+
+  @override
+  String get planNextWeek => 'الأسبوع التالي';
+
+  @override
+  String get planError => 'تعذّر حفظ التغييرات. حاول مرة أخرى.';
+
+  @override
+  String get planUndo => 'التراجع عن إكمال المهمة';
+
+  @override
+  String get planCheck => 'وضع علامة على المهمة كمكتملة';
+
+  @override
+  String get planAllDone => 'اكتملت جميع المهام';
+
+  @override
+  String get planOnceHint => 'لن تتكرر المهمة بعد إكمالها.';
+
+  @override
+  String get planDailyHint => 'ستظهر المهمة كل يوم.';
+
+  @override
+  String get planScope => 'ما الذي تريد تعديله؟';
+
+  @override
+  String get planSeriesHint => 'لن تتغير الأيام السابقة.';
+
+  @override
+  String get repeatNone => 'بلا تكرار';
+
+  @override
+  String get repeatWeekends => 'عطلة نهاية الأسبوع';
+
+  @override
+  String get repeatWeekly => 'أسبوعيًا';
+
+  @override
+  String get repeatMonthly => 'شهريًا';
+
+  @override
+  String get repeatYearly => 'سنويًا';
+
+  @override
+  String get repeatCustom => 'جدول مخصص';
+
+  @override
+  String get repeatCustomHint => 'الفاصل الزمني وأيام الأسبوع أو الشهر';
+
+  @override
+  String get repeatApply => 'تطبيق';
+
+  @override
+  String get repeatEnd => 'انتهاء التكرار';
+
+  @override
+  String get repeatNever => 'أبدًا';
+
+  @override
+  String get repeatUnlimited => 'بلا تاريخ انتهاء';
+
+  @override
+  String get repeatUntil => 'في تاريخ محدد';
+
+  @override
+  String get repeatCount => 'بعد عدد محدد من المرات';
+
+  @override
+  String get repeatCountHint => 'يُحتسب كل تكرار على حدة.';
+
+  @override
+  String get repeatInclusive => 'يشمل هذا التاريخ';
+
+  @override
+  String get repeatEndTitle => 'متى يتوقف التكرار؟';
+
+  @override
+  String get repeatDays => 'أيام';
+
+  @override
+  String get repeatWeeks => 'أسابيع';
+
+  @override
+  String get repeatMonths => 'أشهر';
+
+  @override
+  String get repeatYears => 'سنوات';
+
+  @override
+  String get repeatDayUnit => 'يوم';
+
+  @override
+  String get repeatWeekUnit => 'أسبوع';
+
+  @override
+  String get repeatMonthUnit => 'شهر';
+
+  @override
+  String get repeatYearUnit => 'سنة';
+
+  @override
+  String get repeatEvery => 'تكرار كل';
+
+  @override
+  String get repeatOnDays => 'أيام الأسبوع';
+
+  @override
+  String get repeatByDate => 'حسب التاريخ';
+
+  @override
+  String get repeatByWeekday => 'حسب يوم الأسبوع';
+
+  @override
+  String get repeatOrdinal => 'الأسبوع من الشهر';
+
+  @override
+  String get repeatFirst => 'الأول';
+
+  @override
+  String get repeatSecond => 'الثاني';
+
+  @override
+  String get repeatThird => 'الثالث';
+
+  @override
+  String get repeatFourth => 'الرابع';
+
+  @override
+  String get repeatLast => 'الأخير';
+
+  @override
+  String get repeatDayOfMonth => 'اليوم من الشهر';
+
+  @override
+  String get repeatSchedule => 'الجدول';
+
+  @override
+  String get repeatNoDates =>
+      'لا توجد تواريخ تطابق هذا الجدول. غيّر نمط التكرار أو تاريخ الانتهاء.';
+
+  @override
+  String get repeatMonday => 'يبدأ الأسبوع يوم الاثنين.';
+
+  @override
+  String get repeatUpcoming => 'التواريخ القادمة';
+
+  @override
+  String get repeatShortMonth =>
+      'إذا لم يكن اليوم المحدد موجودًا في أحد الأشهر، فستقع المهمة في آخر يوم من الشهر. وتظل التكرارات التالية مرتبطة باليوم الأصلي.';
+
+  @override
+  String repeatEveryDays(String value) {
+    return 'كل $value أيام';
+  }
+
+  @override
+  String repeatEveryWeeks(String value) {
+    return 'كل $value أسابيع';
+  }
+
+  @override
+  String repeatEveryMonths(String value) {
+    return 'كل $value أشهر';
+  }
+
+  @override
+  String repeatEveryYears(String value) {
+    return 'كل $value سنوات';
+  }
+
+  @override
+  String repeatOnDate(String value) {
+    return 'اليوم $value';
+  }
+
+  @override
+  String repeatUpTo(String value) {
+    return 'حتى $value شاملًا';
+  }
+
+  @override
+  String repeatAfter(String value) {
+    return 'عدد التكرارات $value';
+  }
+
+  @override
   String get stats => 'الإحصاءات';
 
   @override

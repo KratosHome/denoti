@@ -213,7 +213,8 @@ void main() {
       expect(areas['sport']!.rating, 4);
       expect(areas['love']!.scale, AreaScale.hearts);
       expect(areas['love']!.rating, 2);
-      await tester.tapControl('tab-1');
+      await tester.tapControl('tab-2');
+      await tester.tapControl('stats-calendar');
       expect(
         find.descendant(
           of: _key('calendar-area-sleep'),
@@ -221,7 +222,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tapControl('tab-2');
+      await tester.tapControl('stats-overview');
       expect(_key('weekly-area-sport'), findsOneWidget);
       expect(_key('weekly-area-work'), findsNothing);
     },

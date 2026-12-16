@@ -1,0 +1,523 @@
+part of 'plans_page.dart';
+
+Future<PlanDraft?> _showPlanEditor(
+  BuildContext context, {
+  required DateTime date,
+  required List<Area> areas,
+  PlanOccurrence? item,
+  bool onlyThis = false,
+}) {
+  FocusScope.of(context).unfocus();
+  final single = onlyThis && item?.series.repeating == true;
+  final initial = single ? item!.plan : item?.series;
+  return Navigator.of(context).push<PlanDraft>(
+    MaterialPageRoute(
+      builder: (_) => _PlanEditor(
+        date: item?.date ?? date,
+        areas: [
+          for (final area in areas)
+            if (area.id != 'cycle' &&
+                (area.visible || area.id == initial?.areaId))
+              area,
+        ],
+        initial: initial,
+        single: single,
+      ),
+    ),
+  );
+}
+
+enum _Repeat { once, daily, weekly }
+
+class _PlanEditor extends StatefulWidget {
+  const _PlanEditor({
+    required this.date,
+    required this.areas,
+    required this.initial,
+    required this.single,
+  });
+
+  final DateTime date;
+  final List<Area> areas;
+  final PlanDraft? initial;
+  final bool single;
+
+  @override
+  State<_PlanEditor> createState() => _PlanEditorState();
+}
+
+class _PlanEditorState extends State<_PlanEditor> {
+  late final _nameController = TextEditingController(
+    text: widget.initial?.title,
+  );
+  final _titleFocus = FocusNode();
+  late DateTime _date = widget.date;
+  late String? _areaId = widget.initial?.areaId;
+  late Recurrence _rule = widget.single || widget.initial == null
+      ? Recurrence(unit: RepeatUnit.once)
+      : widget.initial!.rule.startingAt(widget.initial!.start, widget.date);
+  Set<int>? _quickDays;
+  late TimeOfDay _time = _initialTime();
+  bool _blank = false;
+
+  _Repeat? get _repeat => switch (_rule.unit) {
+    RepeatUnit.once => _Repeat.once,
+    RepeatUnit.day when _rule.interval == 1 => _Repeat.daily,
+    RepeatUnit.week when _rule.interval == 1 => _Repeat.weekly,
+    _ => null,
+  };
+
+  void _quick(_Repeat mode) {
+    setState(() {
+      _quickDays = mode == _Repeat.weekly
+          ? {..._rule.weekdays, if (_rule.weekdays.isEmpty) _date.weekday}
+          : null;
+      _rule = switch (mode) {
+        _Repeat.once => _Preset.none.rule(_date, _rule),
+        _Repeat.daily => _Preset.daily.rule(_date, _rule),
+        _Repeat.weekly => _weekly(),
+      };
+    });
+  }
+
+  Recurrence _weekly() => Recurrence(
+    unit: RepeatUnit.week,
+    weekdays: _quickDays!,
+    until: _rule.until,
+    count: _rule.count,
+  );
+
+  void _toggleDay(int day) {
+    setState(() {
+      final days = _quickDays!;
+      if (!days.remove(day)) days.add(day);
+      if (days.isNotEmpty) _rule = _weekly();
+    });
+  }
+
+  Future<void> _chooseRepeat() async {
+    FocusScope.of(context).unfocus();
+    final value = await Navigator.push<Recurrence>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _RepeatEditor(start: _date, initial: _rule),
+      ),
+    );
+    if (mounted && value != null) {
+      setState(() {
+        _rule = value;
+        _quickDays = null;
+      });
+    }
+  }
+
+  TimeOfDay _initialTime() {
+    final minutes = widget.initial?.minutes;
+    if (minutes != null) {
+      return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+    }
+    final hour = TimeOfDay.now().hour;
+    return hour < 23
+        ? TimeOfDay(hour: hour + 1, minute: 0)
+        : const TimeOfDay(hour: 23, minute: 59);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _titleFocus.dispose();
+    super.dispose();
+  }
+
+  PlanDraft get _draft => PlanDraft(
+    title: _nameController.text.trim(),
+    start: _date,
+    minutes: _time.hour * 60 + _time.minute,
+    areaId: _areaId,
+    rule: _rule,
+  );
+
+  DateTime? get _firstDate =>
+      _quickDays?.isEmpty == true ? null : _rule.onOrAfter(_date, _date);
+
+  void _save() {
+    if (_nameController.text.trim().isEmpty) {
+      setState(() => _blank = true);
+      _titleFocus.requestFocus();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (_titleFocus.context case final field?) {
+          Scrollable.ensureVisible(field, alignment: .35);
+        }
+      });
+      return;
+    }
+    Navigator.pop(context, _draft);
+  }
+
+  Future<void> _chooseDate() async {
+    FocusScope.of(context).unfocus();
+    final s = Strings.of(context);
+    final value = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: widget.initial?.repeating == true ? widget.date : _earliest,
+      lastDate: _latest,
+      helpText: s.planDate,
+      cancelText: s.cancel,
+      confirmText: s.done,
+    );
+    if (!mounted || value == null || value == _date) return;
+    setState(() {
+      if (_rule.unit == RepeatUnit.year && _rule.monthDay != null) {
+        _rule = Recurrence(
+          unit: RepeatUnit.year,
+          interval: _rule.interval,
+          until: _rule.until,
+          count: _rule.count,
+        );
+      }
+      _date = value;
+    });
+  }
+
+  Future<void> _chooseTime() async {
+    FocusScope.of(context).unfocus();
+    final s = Strings.of(context);
+    final value = await showTimePicker(
+      context: context,
+      initialTime: _time,
+      initialEntryMode: Theme.of(context).platform == TargetPlatform.macOS
+          ? TimePickerEntryMode.input
+          : TimePickerEntryMode.dial,
+      helpText: s.planTime,
+      cancelText: s.cancel,
+      confirmText: s.done,
+    );
+    if (mounted && value != null) setState(() => _time = value);
+  }
+
+  Future<void> _chooseArea() async {
+    FocusScope.of(context).unfocus();
+    final s = Strings.of(context);
+    final id = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      backgroundColor: const Color(0xff101528),
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+          children: [
+            ListTile(
+              title: Text(
+                s.calendarFilter,
+                style: _title.copyWith(fontSize: 22),
+              ),
+              trailing: IconButton(
+                tooltip: s.close,
+                onPressed: () => Navigator.pop(sheet),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+            for (final area in <Area?>[null, ...widget.areas])
+              ListTile(
+                key: ValueKey('plan-area-${area?.id ?? 'none'}'),
+                leading: area == null
+                    ? const Icon(Icons.layers_clear_outlined, size: 28)
+                    : AreaBadge(area.id),
+                title: Text(area == null ? s.planNoArea : areaTitle(s, area)),
+                selected: _areaId == area?.id,
+                selectedTileColor: _card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                trailing: _areaId == area?.id
+                    ? const Icon(Icons.check_rounded, color: _lavender)
+                    : null,
+                onTap: () => Navigator.pop(sheet, area?.id ?? ''),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && id != null) setState(() => _areaId = id.isEmpty ? null : id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final isNew = widget.initial == null;
+    return Scaffold(
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: _form(s, isNew)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: _saveButton(isNew ? s.planCreate : s.save),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _form(Strings s, bool isNew) {
+    final first = _firstDate;
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                key: const ValueKey('plan-back'),
+                onPressed: () => Navigator.pop(context),
+                tooltip: s.back,
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: _lavender,
+                  size: 20,
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  isNew ? s.planNew : s.planEdit,
+                  style: _title.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(s.areaName, style: _title),
+          const SizedBox(height: 12),
+          _titleInput(s),
+          const SizedBox(height: 18),
+          _options(s),
+          const SizedBox(height: 24),
+          if (widget.single)
+            _RepeatNote(s.planOnlyThis)
+          else ...[
+            _ScheduleLink(
+              id: 'plan-repeat-row',
+              icon: Icons.repeat_rounded,
+              label: s.planRepeat,
+              detail: _quickDays?.isEmpty == true
+                  ? s.planWeekly
+                  : _ruleName(s, _rule, _date),
+              end: _rule.repeating ? _endLabel(s, _rule) : null,
+              onTap: _chooseRepeat,
+            ),
+            const SizedBox(height: 12),
+            _Segments<_Repeat>(
+              prefix: 'plan',
+              options: {
+                _Repeat.once: s.planOnce,
+                _Repeat.daily: s.planDaily,
+                _Repeat.weekly: s.planWeekly,
+              },
+              selected: _repeat,
+              onChanged: _quick,
+            ),
+            if (_quickDays case final days?) ...[
+              const SizedBox(height: 14),
+              _Weekdays(
+                prefix: 'plan-weekday',
+                selected: days,
+                onTap: _toggleDay,
+              ),
+            ],
+            if (first == null || first != _date) ...[
+              const SizedBox(height: 12),
+              if (first == null || first.isAfter(_latest))
+                _RepeatNote(
+                  _quickDays?.isEmpty == true
+                      ? s.planChooseDays
+                      : s.repeatNoDates,
+                  error: true,
+                )
+              else
+                _RepeatNote(
+                  '${s.planNext} · ${DateFormat.yMMMEd(s.localeName).format(first)}',
+                ),
+            ],
+            if (widget.initial?.repeating == true) ...[
+              const SizedBox(height: 12),
+              _RepeatNote(s.planSeriesHint),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _titleInput(Strings s) {
+    final inputBorder = OutlineInputBorder(
+      borderSide: const BorderSide(color: _line),
+      borderRadius: BorderRadius.circular(16),
+    );
+    return TextField(
+      key: const ValueKey('plan-title'),
+      controller: _nameController,
+      focusNode: _titleFocus,
+      maxLength: PlanDraft.maxTitleLength,
+      textCapitalization: TextCapitalization.sentences,
+      textInputAction: TextInputAction.done,
+      style: const TextStyle(
+        color: _text,
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+      ),
+      onChanged: (value) {
+        if (_blank && value.trim().isNotEmpty) {
+          setState(() => _blank = false);
+        }
+      },
+      decoration: InputDecoration(
+        hintText: s.planNameHint,
+        hintStyle: const TextStyle(color: _soft),
+        errorText: _blank ? s.emptyName : null,
+        counterText: '',
+        suffixIcon: const Icon(Icons.edit_outlined, size: 21, color: _lavender),
+        filled: true,
+        fillColor: _card,
+        border: inputBorder,
+        enabledBorder: inputBorder,
+        contentPadding: const EdgeInsets.all(16),
+      ),
+    );
+  }
+
+  Widget _options(Strings s) {
+    final area = widget.areas.where((area) => area.id == _areaId).firstOrNull;
+    final dateFormat = _date.year == DateTime.now().year
+        ? DateFormat.MMMMd(s.localeName)
+        : DateFormat.yMMMd(s.localeName);
+    return Material(
+      color: _card,
+      shape: _shape,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          _row(
+            'plan-area',
+            s.calendarFilter,
+            area == null ? s.planNoArea : areaTitle(s, area),
+            area == null ? Icons.layers_outlined : areaIcon(area.id),
+            _chooseArea,
+            color: area == null ? _lavender : areaColor(area.id),
+          ),
+          const Divider(height: 1, indent: 56, color: _line),
+          _row(
+            'plan-date',
+            s.planDate,
+            dateFormat.format(_date),
+            Icons.calendar_today_outlined,
+            widget.single ? null : _chooseDate,
+          ),
+          const Divider(height: 1, indent: 56, color: _line),
+          _row(
+            'plan-time',
+            s.planTime,
+            _time.format(context),
+            Icons.schedule_rounded,
+            _chooseTime,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _saveButton(String label) => FilledButton(
+    key: const ValueKey('plan-save'),
+    onPressed: _firstDate?.isAfter(_latest) == false ? _save : null,
+    style: _planActionStyle,
+    child: Text(label, textAlign: TextAlign.center),
+  );
+
+  Widget _row(
+    String key,
+    String title,
+    String value,
+    IconData icon,
+    VoidCallback? onTap, {
+    Color color = _lavender,
+  }) {
+    return InkWell(
+      key: ValueKey(key),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 55),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: SizedBox.square(
+                  dimension: 32,
+                  child: Icon(icon, color: color, size: 19),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  title,
+                  style: _title.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                flex: 3,
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox.square(
+                dimension: 18,
+                child: onTap == null
+                    ? null
+                    : const Icon(
+                        Icons.chevron_right_rounded,
+                        color: _soft,
+                        size: 18,
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

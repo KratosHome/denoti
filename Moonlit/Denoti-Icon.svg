@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1024" height="1024" fill="none">
+  <title>Denoti</title>
+  <defs>
+    <radialGradient id="indigo" gradientUnits="userSpaceOnUse" cx="631" cy="568" r="735">
+      <stop stop-color="#0102ae"/>
+      <stop offset=".32" stop-color="#010189"/>
+      <stop offset=".65" stop-color="#01014a"/>
+      <stop offset="1" stop-color="#00002a"/>
+    </radialGradient>
+    <linearGradient id="lilac" gradientUnits="userSpaceOnUse" x1="468" y1="217" x2="440" y2="374">
+      <stop stop-color="#ecd8ff"/>
+      <stop offset=".44" stop-color="#b49cff"/>
+      <stop offset="1" stop-color="#5544e9"/>
+    </linearGradient>
+    <linearGradient id="ice" gradientUnits="userSpaceOnUse" x1="730" y1="207" x2="814" y2="360">
+      <stop stop-color="#f1f6ff"/>
+      <stop offset=".31" stop-color="#c5daff"/>
+      <stop offset="1" stop-color="#88adff"/>
+    </linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="628" y1="407" x2="904" y2="334">
+      <stop stop-color="#3342db"/>
+      <stop offset=".49" stop-color="#5e74f8"/>
+      <stop offset="1" stop-color="#929dff"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="802" y1="352" x2="852" y2="642">
+      <stop stop-color="#695aff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5842fd" stop-opacity=".84"/>
+    </linearGradient>
+    <radialGradient id="paper" cx="485" cy="600" r="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffdfb"/>
+      <stop offset=".43" stop-color="#faf5fb"/>
+      <stop offset=".62" stop-color="#dbd8ff"/>
+      <stop offset=".87" stop-color="#898ffd"/>
+      <stop offset="1" stop-color="#6058ed"/>
+    </radialGradient>
+    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="641" y1="730" x2="638" y2="1082">
+      <stop stop-color="#f9f1fc" stop-opacity="0"/>
+      <stop offset="1" stop-color="#f7ecff" stop-opacity=".77"/>
+    </linearGradient>
+    <linearGradient id="honey" gradientUnits="userSpaceOnUse" x1="650" y1="550" x2="724" y2="586">
+      <stop stop-color="#ffab2d"/>
+      <stop offset="1" stop-color="#ffbb55"/>
+    </linearGradient>
+  </defs>
+  <rect id="Night" width="1254" height="1254" fill="url(#indigo)"/>
+  <path id="Page-Violet" d="M353 233C431 205 582 222 624 339L624 412C535 349 393 374 372 278Q365 252 353 233Z" fill="url(#lilac)"/>
+  <path id="Page-Ice" d="M623 339C659 235 790 166 902 189Q886 213 879 246C862 304 679 296 623 397Z" fill="url(#ice)"/>
+  <path id="Turn" d="M623 395C681 293 860 308 880 241C849 377 902 420 946 567Q950 582 950 602L890 594Z" fill="url(#fold)"/>
+  <path id="Turn-Light" d="M623 395C681 293 860 308 880 241C849 377 902 420 946 567Q950 582 950 602L890 594Z" fill="url(#edge)"/>
+  <path id="Nib" d="M373 276C397 342 539 350 624 395C740 456 945 512 950 600C951 624 944 639 925 662C819 789 721 917 635 1068H618C533 917 432 786 328 663C301 631 297 605 309 567C350 442 405 399 373 276Z" fill="url(#paper)"/>
+  <path id="Tip-Light" d="M373 276C397 342 539 350 624 395C740 456 945 512 950 600C951 624 944 639 925 662C819 789 721 917 635 1068H618C533 917 432 786 328 663C301 631 297 605 309 567C350 442 405 399 373 276Z" fill="url(#shine)"/>
+  <path id="Moon-Ink" d="M618 1069V792C618 773 607 763 587 758C512 736 466 663 480 586C492 524 541 476 608 469C542 508 531 591 574 647C627 715 728 706 772 636C763 697 718 743 667 758C647 763 635 773 635 792V1069Z" fill="#030344"/>
+  <circle id="Sun" cx="688" cy="566" r="41" fill="url(#honey)"/>
+</svg>

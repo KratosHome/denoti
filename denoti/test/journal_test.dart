@@ -1,0 +1,75 @@
+import 'dart:io';
+
+import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/main.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await (FontLoader(
+      'Manrope',
+    )..addFont(rootBundle.load('assets/Manrope.ttf'))).load();
+  });
+  testWidgets(
+    'Draft survives tab navigation, saved mood and note survive restart',
+    (tester) async {
+      final directory = Directory.systemTemp.createTempSync('denoti_stage2_');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(402, 874);
+      addTearDown(tester.view.reset);
+      var db = JournalStore.open(directory)..setLanguage('uk');
+      await tester.pumpWidget(Denoti(store: db));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Почати'));
+      await tester.pumpAndSettle();
+      expect(find.text('Мій день'), findsOneWidget);
+      expect(db.started, isTrue);
+      Future<void> tab(int index) async {
+        await tester.tap(find.byKey(ValueKey('tab-$index')));
+        await tester.pumpAndSettle();
+      }
+
+      await tester.tap(find.byTooltip('Добре'));
+      await tester.enterText(find.byType(TextField), 'Вечірня прогулянка');
+      await tester.pumpAndSettle();
+      await tab(1);
+      expect(find.text('Цього місяця записів ще немає'), findsOneWidget);
+      await tab(0);
+      expect(find.text('Вечірня прогулянка'), findsOneWidget);
+      await tester.ensureVisible(find.text('Зберегти'));
+      await tester.tap(find.text('Зберегти'));
+      await tester.pumpAndSettle();
+      expect(find.text('Запис збережено'), findsOneWidget);
+      final now = DateTime.now();
+      expect(db.readBetween(now, now).values.single, (
+        mood: 4,
+        note: 'Вечірня прогулянка',
+      ));
+      await tab(2);
+      expect(find.text('Вечірня прогулянка'), findsOneWidget);
+      await tab(1);
+      expect(find.text('Вечірня прогулянка'), findsOneWidget);
+      await tab(3);
+      await tester.tap(find.byKey(const ValueKey('settings-language')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('language-en')));
+      await tester.pumpAndSettle();
+      expect(find.text('Language'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      db.close();
+
+      db = JournalStore.open(directory);
+      addTearDown(db.close);
+      await tester.pumpWidget(Denoti(store: db));
+      await tester.pumpAndSettle();
+      expect(find.text('My day'), findsOneWidget);
+      expect(find.text('Вечірня прогулянка'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+}

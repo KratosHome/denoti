@@ -1,0 +1,75 @@
+import Flutter
+import UIKit
+
+@main
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiTabs") {
+      registrar.register(DenotiTabsFactory(registrar.messenger()), withId: "app.denoti.journal/tabs")
+    }
+  }
+}
+
+private final class DenotiTabsFactory: NSObject, FlutterPlatformViewFactory {
+  let messenger: FlutterBinaryMessenger
+
+  init(_ messenger: FlutterBinaryMessenger) {
+    self.messenger = messenger
+    super.init()
+  }
+
+  func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
+    FlutterStandardMessageCodec.sharedInstance()
+  }
+
+  func create(withFrame frame: CGRect, viewIdentifier id: Int64, arguments args: Any?) -> FlutterPlatformView {
+    DenotiTabs(frame: frame, id: id, args: args, messenger: messenger)
+  }
+}
+
+private final class DenotiTabs: NSObject, FlutterPlatformView, UITabBarDelegate {
+  private let channel: FlutterMethodChannel
+  private let bar: UITabBar
+  private var labels = [String]()
+  private let symbols = ["book", "calendar", "chart.bar", "gearshape"]
+
+  init(frame: CGRect, id: Int64, args: Any?, messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "app.denoti.journal/tabs/\(id)", binaryMessenger: messenger)
+    bar = UITabBar(frame: frame)
+    super.init()
+    bar.overrideUserInterfaceStyle = .dark
+    bar.tintColor = UIColor(red: 0.79, green: 0.72, blue: 1, alpha: 1)
+    bar.delegate = self
+    update(args)
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "update" else { result(FlutterMethodNotImplemented); return }
+      self?.update(call.arguments)
+      result(nil)
+    }
+  }
+
+  deinit { channel.setMethodCallHandler(nil) }
+
+  private func update(_ args: Any?) {
+    guard let data = args as? [String: Any],
+          let values = data["labels"] as? [String], values.count == symbols.count,
+          let index = data["index"] as? Int, values.indices.contains(index) else { return }
+    bar.semanticContentAttribute = data["rtl"] as? Bool == true ? .forceRightToLeft : .forceLeftToRight
+    if labels != values {
+      labels = values
+      bar.items = values.enumerated().map { i, title in
+        let item = UITabBarItem(title: title, image: UIImage(systemName: symbols[i]), tag: i)
+        item.selectedImage = UIImage(systemName: symbols[i] + ".fill") ?? item.image
+        return item
+      }
+    }
+    bar.selectedItem = bar.items?[index]
+  }
+
+  func view() -> UIView { bar }
+
+  func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+    channel.invokeMethod("select", arguments: item.tag)
+  }
+}

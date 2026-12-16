@@ -70,6 +70,185 @@ class StringsEs extends Strings {
   String get plans => 'Planes';
 
   @override
+  String get tasks => 'Tareas';
+
+  @override
+  String get reminders => 'Recordatorios';
+
+  @override
+  String get newReminder => 'Nuevo recordatorio';
+
+  @override
+  String get editReminder => 'Editar recordatorio';
+
+  @override
+  String get addReminder => 'Añadir recordatorio';
+
+  @override
+  String get createReminder => 'Crear recordatorio';
+
+  @override
+  String get deleteReminder => 'Eliminar recordatorio';
+
+  @override
+  String get deleteReminderHint =>
+      'Se eliminarán este recordatorio y todas sus notificaciones futuras.';
+
+  @override
+  String get reminderText => 'Texto del recordatorio';
+
+  @override
+  String get reminderPlaceholder => 'Por ejemplo, regar las plantas';
+
+  @override
+  String get reminderTimes => 'Horas de aviso';
+
+  @override
+  String get reminderTimeHint =>
+      'Hasta tres veces al día. Cada notificación cuenta por separado.';
+
+  @override
+  String get addTime => 'Añadir hora';
+
+  @override
+  String get removeTime => 'Eliminar hora';
+
+  @override
+  String get duplicateTime => 'Ya has seleccionado esta hora';
+
+  @override
+  String get noReminderTimes =>
+      'Ya pasaron todas las horas de aviso. Cambia la hora o la fecha.';
+
+  @override
+  String get activeReminders => 'Activos';
+
+  @override
+  String get taskReminders => 'Recordatorios de tareas';
+
+  @override
+  String get noReminders => 'Aún no hay recordatorios';
+
+  @override
+  String get noRemindersHint =>
+      'Elige los días y las horas en que quieres recibir notificaciones.';
+
+  @override
+  String get pauseReminder => 'Pausar';
+
+  @override
+  String get resumeReminder => 'Reanudar';
+
+  @override
+  String get paused => 'En pausa';
+
+  @override
+  String get active => 'Activo';
+
+  @override
+  String get ended => 'Finalizado';
+
+  @override
+  String get nextAlert => 'Próxima notificación';
+
+  @override
+  String get alertSound => 'Sonido';
+
+  @override
+  String get alertSounds => 'Sonidos de notificación';
+
+  @override
+  String get alerts => 'Notificaciones';
+
+  @override
+  String get alertOff => 'Sin notificación';
+
+  @override
+  String get alertAtStart => 'Al empezar';
+
+  @override
+  String get alertBefore => 'Antes de empezar';
+
+  @override
+  String get alertDenied =>
+      'Las notificaciones están desactivadas. Permítelas en los ajustes del sistema.';
+
+  @override
+  String get alertFailed =>
+      'No se pudieron actualizar las notificaciones. Inténtalo de nuevo.';
+
+  @override
+  String get enableAlerts => 'Activar notificaciones';
+
+  @override
+  String get alertEnabled => 'Notificaciones permitidas';
+
+  @override
+  String get alertHorizon =>
+      'Denoti programa hasta 60 notificaciones próximas. Abre la app para actualizar la programación.';
+
+  @override
+  String get soundSystem => 'Del sistema';
+
+  @override
+  String get soundSilent => 'Sin sonido';
+
+  @override
+  String get soundInherit => 'Predeterminado';
+
+  @override
+  String get soundDew => 'Rocío';
+
+  @override
+  String get soundOrbit => 'Órbita';
+
+  @override
+  String get soundChime => 'Campanilla';
+
+  @override
+  String get soundTide => 'Marea';
+
+  @override
+  String get soundAdd => 'Importar sonido';
+
+  @override
+  String get soundBuiltIn => 'Sonidos integrados';
+
+  @override
+  String get soundCustom => 'Mis sonidos';
+
+  @override
+  String get soundPreview => 'Escuchar';
+
+  @override
+  String get soundRemove => 'Eliminar sonido';
+
+  @override
+  String get soundRemoveHint =>
+      'Se usará el sonido predeterminado en lugar de este sonido.';
+
+  @override
+  String get soundInvalid =>
+      'No se pudo abrir el sonido. Elige otro archivo de audio.';
+
+  @override
+  String get soundLimit => 'Elige un archivo de audio de menos de 30 segundos.';
+
+  @override
+  String get soundGroups => 'Tipos de notificación';
+
+  @override
+  String get soundAreaHint =>
+      'El sonido del área tiene prioridad sobre el del grupo. También puedes elegir un sonido para un recordatorio concreto.';
+
+  @override
+  String get soundImportHint =>
+      'El audio debe durar menos de 30 segundos. El archivo se guarda en este dispositivo.';
+
+  @override
+  String get reminderLabel => 'Recordatorio';
+
+  @override
   String get planAdd => 'Añadir tarea';
 
   @override

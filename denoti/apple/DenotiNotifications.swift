@@ -1,0 +1,453 @@
+import AudioToolbox
+import AVFoundation
+import UniformTypeIdentifiers
+import UserNotifications
+#if os(iOS)
+import Flutter
+import UIKit
+#else
+import Cocoa
+import FlutterMacOS
+#endif
+
+/// Both runners retain one instance. Cycle notifications use their own identifier
+/// so replacing the planner's queue cannot cancel a private cycle reminder.
+@MainActor
+final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
+  private let center = UNUserNotificationCenter.current()
+  private var lastUpdate: Task<Void, Never>?
+  private var player: AVAudioPlayer?
+  private var pickerResult: FlutterResult?
+
+  func register(_ messenger: FlutterBinaryMessenger) {
+    center.delegate = self
+    let alerts = FlutterMethodChannel(name: "app.denoti.journal/alerts", binaryMessenger: messenger)
+    alerts.setMethodCallHandler { [weak self] call, result in
+      self?.handle(call, result)
+    }
+    let cycle = FlutterMethodChannel(name: "app.denoti.journal/reminder", binaryMessenger: messenger)
+    cycle.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "sync", let args = call.arguments as? [String: Any] else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      self?.schedule(args, cycle: true, result: result)
+    }
+  }
+
+  nonisolated func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    let sound = notification.request.content.sound
+    completionHandler(sound == nil ? [.banner, .list] : [.banner, .list, .sound])
+  }
+
+  private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
+    let args = call.arguments as? [String: Any] ?? [:]
+    let sound = args["sound"] as? String ?? ""
+    do {
+      switch call.method {
+      case "sync":
+        schedule(args, cycle: false, result: result)
+      case "status":
+        Task { result(await permission()) }
+      case "settings":
+        openSettings(result)
+      case "installSounds":
+        try SoundFiles.install(args)
+        result(true)
+      case "importSound":
+        pickSound(result)
+      case "preview":
+        player?.stop()
+        player = nil
+        if sound != "silent" {
+          let preview = try AVAudioPlayer(contentsOf: SoundFiles.location(sound))
+          guard preview.play() else { throw SoundError.invalid }
+          player = preview
+        }
+        result(Int(((player?.duration ?? 0) * 1000).rounded(.up)))
+      case "stopPreview":
+        player?.stop()
+        player = nil
+        result(true)
+      case "deleteSound":
+        player?.stop()
+        player = nil
+        try SoundFiles.remove(sound)
+        result(true)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    } catch {
+      result(SoundError.invalid.flutterError)
+    }
+  }
+
+  private func permission(ask: Bool = false) async -> String {
+    let settings = await center.notificationSettings()
+    if ask && settings.authorizationStatus == .notDetermined {
+      do {
+        let granted = try await center.requestAuthorization(options: [.alert, .sound])
+        return granted ? "ok" : "denied"
+      } catch {
+        return "error"
+      }
+    }
+    switch settings.authorizationStatus {
+    case .authorized, .provisional: return "ok"
+    case .notDetermined: return "unset"
+    default: return "denied"
+    }
+  }
+
+  private func openSettings(_ result: @escaping FlutterResult) {
+    #if os(iOS)
+    let address: String
+    if #available(iOS 16, *) {
+      address = UIApplication.openNotificationSettingsURLString
+    } else {
+      address = UIApplication.openSettingsURLString
+    }
+    guard let url = URL(string: address) else { return result(false) }
+    UIApplication.shared.open(url, options: [:]) { result($0) }
+    #else
+    let pane: String
+    if #available(macOS 13, *) {
+      pane = "com.apple.Notifications-Settings.extension"
+    } else {
+      pane = "com.apple.preference.notifications"
+    }
+    let url = URL(string: "x-apple.systempreferences:\(pane)?id=\(Bundle.main.bundleIdentifier ?? "")")
+    result(url.map { NSWorkspace.shared.open($0) } ?? false)
+    #endif
+  }
+
+  private func schedule(_ args: [String: Any], cycle: Bool, result: @escaping FlutterResult) {
+    let ask = args["requestPermission"] as? Bool == true
+    let previous = lastUpdate
+    lastUpdate = Task {
+      await previous?.value
+      do {
+        let incoming = try Alert.parse(args, cycle: cycle)
+        let status = await permission(ask: ask)
+        if status != "error" {
+          try await reconcile(status == "ok" ? incoming : [], cycle: cycle)
+        }
+        if cycle {
+          result(status == "ok" || (incoming.isEmpty && !ask))
+        } else {
+          result(status)
+        }
+      } catch {
+        if cycle { result(false) } else { result("error") }
+      }
+    }
+  }
+
+  private func reconcile(_ requested: [Alert], cycle: Bool) async throws {
+    let pending = await center.pendingNotificationRequests()
+    let delivered = await center.deliveredNotifications()
+    let changes = requested.filter { $0.trigger.nextTriggerDate() != nil }
+    let wanted = Set(changes.map(\.id))
+    func expired(_ id: String) -> Bool {
+      (cycle ? id == Alert.cycleID : Alert.isPlanner(id)) && !wanted.contains(id)
+    }
+    let obsolete = pending.map(\.identifier).filter(expired)
+    if !obsolete.isEmpty {
+      center.removePendingNotificationRequests(withIdentifiers: obsolete)
+    }
+    let old = delivered.map(\.request.identifier).filter(expired)
+    if !old.isEmpty {
+      center.removeDeliveredNotifications(withIdentifiers: old)
+    }
+    // Adding an existing identifier replaces it atomically. Avoid re-registering
+    // identical notifications on every foreground transition.
+    let scheduled = Dictionary(uniqueKeysWithValues: pending.map { ($0.identifier, $0) })
+    var failed = false
+    for alert in changes where !alert.matches(scheduled[alert.id]) {
+      do {
+        try await center.add(alert.request)
+      } catch {
+        center.removePendingNotificationRequests(withIdentifiers: [alert.id])
+        failed = true
+      }
+    }
+    if failed { throw AlertError.scheduling }
+  }
+
+  private func pickSound(_ result: @escaping FlutterResult) {
+    guard pickerResult == nil else { return result(SoundError.invalid.flutterError) }
+    player?.stop()
+    player = nil
+    #if os(iOS)
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    guard let presenter = scenes.first(where: { $0.activationState == .foregroundActive })?
+      .windows.first(where: { $0.isKeyWindow })?.rootViewController,
+      presenter.presentedViewController == nil else {
+      return result(SoundError.invalid.flutterError)
+    }
+    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.audio], asCopy: false)
+    picker.delegate = self
+    picker.allowsMultipleSelection = false
+    picker.isModalInPresentation = true
+    pickerResult = result
+    presenter.present(picker, animated: true)
+    #else
+    guard let window = NSApp.keyWindow ?? NSApp.mainWindow, window.attachedSheet == nil else {
+      return result(SoundError.invalid.flutterError)
+    }
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.audio]
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    pickerResult = result
+    panel.beginSheetModal(for: window) { [weak self] response in
+      self?.importSelection(response == .OK ? panel.url : nil)
+    }
+    #endif
+  }
+
+  private func importSelection(_ url: URL?) {
+    guard let result = pickerResult else { return }
+    pickerResult = nil
+    guard let url else { return result(nil) }
+    Task {
+      do {
+        let info = try await Task.detached(priority: .userInitiated) {
+          try SoundFiles.importAudio(url)
+        }.value
+        result(info)
+      } catch {
+        result(((error as? SoundError) ?? .invalid).flutterError)
+      }
+    }
+  }
+}
+
+#if os(iOS)
+extension DenotiNotifications: UIDocumentPickerDelegate {
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    importSelection(urls.first)
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    importSelection(nil)
+  }
+}
+#endif
+
+private enum AlertError: Error {
+  case invalid, scheduling
+}
+
+private struct Alert {
+  static let cycleID = "app.denoti.journal.reminder"
+  let id: String
+  let components: DateComponents
+  let body: String
+  let sound: String
+
+  static func isPlanner(_ id: String) -> Bool {
+    id.hasPrefix("denoti.plan.") || id.hasPrefix("denoti.reminder.")
+  }
+
+  static func parse(_ args: [String: Any], cycle: Bool) throws -> [Alert] {
+    let items: [[String: Any]]
+    if cycle {
+      if args["date"] == nil || args["date"] is NSNull { return [] }
+      items = [args]
+    } else {
+      guard let list = args["alerts"] as? [[String: Any]], list.count <= 60 else {
+        throw AlertError.invalid
+      }
+      items = list
+    }
+    var ids: Set<String> = []
+    return try items.map { data in
+      guard let id = cycle ? cycleID : data["id"] as? String,
+            cycle || isPlanner(id), ids.insert(id).inserted,
+            let body = data["body"] as? String, !body.isEmpty,
+            let date = data["date"] as? [Int], date.count == 5 else {
+        throw AlertError.invalid
+      }
+      // Deliberately leave the time zone unspecified to follow local wall time.
+      let components = DateComponents(
+        calendar: Calendar(identifier: .gregorian),
+        year: date[0], month: date[1], day: date[2], hour: date[3], minute: date[4], second: 0
+      )
+      guard components.isValidDate else { throw AlertError.invalid }
+      return Alert(id: id, components: components, body: body, sound: data["sound"] as? String ?? "system")
+    }
+  }
+
+  var trigger: UNCalendarNotificationTrigger {
+    UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+  }
+
+  var request: UNNotificationRequest {
+    let content = UNMutableNotificationContent()
+    content.title = "Denoti"
+    content.body = body
+    content.sound = SoundFiles.notificationSound(sound)
+    content.userInfo = ["denotiSound": sound]
+    return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+  }
+
+  func matches(_ existing: UNNotificationRequest?) -> Bool {
+    guard let existing, let old = existing.trigger as? UNCalendarNotificationTrigger else {
+      return false
+    }
+    let previous = old.dateComponents
+    return existing.content.body == body && existing.content.userInfo["denotiSound"] as? String == sound
+      && previous.year == components.year && previous.month == components.month
+      && previous.day == components.day && previous.hour == components.hour
+      && previous.minute == components.minute
+  }
+}
+
+private enum SoundError: String, Error {
+  case invalid, tooLong
+
+  var flutterError: FlutterError {
+    FlutterError(code: rawValue, message: nil, details: nil)
+  }
+}
+
+private enum SoundFiles {
+  private static let builtins: Set<String> = ["dew", "orbit", "chime", "tide"]
+
+  private static func customID(_ uuid: UUID) -> String {
+    "custom_\(uuid.uuidString.lowercased()).wav"
+  }
+
+  static func location(_ id: String) throws -> URL {
+    let name: String
+    if builtins.contains(id) {
+      name = id + ".wav"
+    } else {
+      // Only accept identifiers minted here, never a path provided by Dart.
+      let text = String(id.dropFirst("custom_".count).dropLast(".wav".count))
+      guard let uuid = UUID(uuidString: text), customID(uuid) == id else {
+        throw SoundError.invalid
+      }
+      name = id
+    }
+    let manager = FileManager.default
+    let library = try manager.url(for: .libraryDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    let sounds = library.appendingPathComponent("Sounds", isDirectory: true)
+    try manager.createDirectory(at: sounds, withIntermediateDirectories: true)
+    return sounds.appendingPathComponent(name)
+  }
+
+  static func notificationSound(_ id: String) -> UNNotificationSound? {
+    if id == "silent" { return nil }
+    guard let url = try? location(id), FileManager.default.fileExists(atPath: url.path) else {
+      return .default
+    }
+    return UNNotificationSound(named: UNNotificationSoundName(rawValue: url.lastPathComponent))
+  }
+
+  static func install(_ sounds: [String: Any]) throws {
+    for (id, value) in sounds {
+      guard builtins.contains(id), let bytes = (value as? FlutterStandardTypedData)?.data,
+            bytes.count > 44, bytes.starts(with: "RIFF".utf8),
+            bytes[8..<12].elementsEqual("WAVE".utf8) else { throw SoundError.invalid }
+      let url = try location(id)
+      if (try? Data(contentsOf: url)) != bytes { try bytes.write(to: url, options: .atomic) }
+    }
+  }
+
+  static func remove(_ id: String) throws {
+    guard !builtins.contains(id) else { throw SoundError.invalid }
+    let url = try location(id)
+    if FileManager.default.fileExists(atPath: url.path) {
+      try FileManager.default.removeItem(at: url)
+    }
+  }
+
+  static func importAudio(_ source: URL) throws -> [String: String] {
+    let scoped = source.startAccessingSecurityScopedResource()
+    defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+    let id = customID(UUID())
+    let destination = try location(id)
+    var coordinationError: NSError?
+    var outcome: Result<Void, Error>?
+    NSFileCoordinator().coordinate(
+      readingItemAt: source, options: .withoutChanges, error: &coordinationError
+    ) { url in
+      outcome = Result { try transcode(url, to: destination) }
+    }
+    do {
+      guard coordinationError == nil, let outcome else { throw SoundError.invalid }
+      try outcome.get()
+    } catch {
+      try? FileManager.default.removeItem(at: destination)
+      throw error
+    }
+    let label = source.deletingPathExtension().lastPathComponent
+      .components(separatedBy: .controlCharacters).joined()
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    return ["id": id, "label": String((label.isEmpty ? source.lastPathComponent : label).prefix(60))]
+  }
+
+  // Decode in bounded buffers, checking actual output duration as well as
+  // the container's estimate. Apple notification sounds must be under 30 s.
+  static func transcode(_ source: URL, to destination: URL) throws {
+    let input = try AVAudioFile(forReading: source)
+    let format = input.processingFormat
+    let sampleRate = 44_100.0
+    guard input.length > 0, (1...8).contains(format.channelCount),
+          (8_000...192_000).contains(format.sampleRate) else { throw SoundError.invalid }
+    if Double(input.length) / format.sampleRate >= 30 { throw SoundError.tooLong }
+    guard let target = AVAudioFormat(
+      commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true
+    ), let converter = AVAudioConverter(from: format, to: target),
+       let incoming = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096),
+       let outgoing = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: 4096) else {
+      throw SoundError.invalid
+    }
+    converter.downmix = true
+    let output = try AVAudioFile(
+      forWriting: destination, settings: target.settings, commonFormat: .pcmFormatInt16, interleaved: true
+    )
+    var frames = 0
+    while true {
+      var conversionError: NSError?
+      var readError: Error?
+      let status = converter.convert(to: outgoing, error: &conversionError) { size, state in
+        guard input.framePosition < input.length else {
+          state.pointee = .endOfStream
+          return nil
+        }
+        do {
+          try input.read(into: incoming, frameCount: min(size, incoming.frameCapacity))
+          if incoming.frameLength > 0 {
+            state.pointee = .haveData
+            return incoming
+          }
+        } catch let error as NSError {
+          // Some compressed formats estimate length and return eofErr on the final read.
+          if error.domain != NSOSStatusErrorDomain || error.code != Int(kAudioFileEndOfFileError) {
+            readError = error
+          }
+        }
+        state.pointee = .endOfStream
+        return nil
+      }
+      guard conversionError == nil, readError == nil, status != .error else {
+        throw SoundError.invalid
+      }
+      if outgoing.frameLength > 0 {
+        frames += Int(outgoing.frameLength)
+        if frames >= Int(sampleRate * 30) { throw SoundError.tooLong }
+        try output.write(from: outgoing)
+      }
+      if status == .endOfStream { break }
+      if outgoing.frameLength == 0 { throw SoundError.invalid }
+    }
+    if frames == 0 { throw SoundError.invalid }
+  }
+}

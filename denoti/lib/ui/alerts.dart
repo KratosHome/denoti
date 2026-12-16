@@ -1,0 +1,150 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/journal_store.dart';
+import '../data/notification_schedule.dart';
+import '../l10n/generated/strings.dart';
+
+const alertsChannel = MethodChannel('app.denoti.journal/alerts');
+const builtInSounds = ['dew', 'orbit', 'chime', 'tide'];
+
+Future<void>? _installation;
+bool _installed = false;
+Future<void> installSounds() =>
+    _installed ? Future.value() : (_installation ??= _install());
+
+Future<void> _install() async {
+  try {
+    final sounds = <String, Uint8List>{};
+    for (final name in builtInSounds) {
+      final data = await rootBundle.load('assets/alerts/$name.wav');
+      sounds[name] = Uint8List.sublistView(data);
+    }
+    if (await alertsChannel.invokeMethod<bool>('installSounds', sounds) !=
+        true) {
+      throw StateError('Sound installation failed');
+    }
+    _installed = true;
+  } finally {
+    _installation = null;
+  }
+}
+
+typedef AlertState = ({String status, bool needed});
+final _sessions = Expando<AlertSession>();
+AlertSession alertsFor(JournalStore store) =>
+    _sessions[store] ??= AlertSession(store);
+
+/// Queue writes and permission prompts so an old snapshot can never replace
+/// a newer edit, even if the app resumes during the permission dialog.
+class AlertSession {
+  AlertSession(this.store);
+  final JournalStore store;
+  final state = ValueNotifier<AlertState>((status: 'unset', needed: false));
+  Future<void> _queue = Future.value();
+
+  Future<void> refresh({bool ask = false}) {
+    _queue = _queue.then((_) async {
+      var needed = state.value.needed;
+      String status;
+      try {
+        final upcoming = plannedAlerts(store, DateTime.now());
+        needed = upcoming.isNotEmpty;
+        if (upcoming.any((alert) => builtInSounds.contains(alert.sound))) {
+          await installSounds();
+        }
+        status =
+            await alertsChannel.invokeMethod<String>('sync', {
+              'requestPermission': ask,
+              'alerts': upcoming.map((a) => a.toMap()).toList(),
+            }) ??
+            'error';
+      } on MissingPluginException {
+        status = needed || ask ? 'error' : 'unset';
+      } on Object {
+        status = 'error';
+      }
+      state.value = (status: status, needed: needed);
+    });
+    return _queue;
+  }
+}
+
+Future<void> syncAlerts(
+  BuildContext context,
+  JournalStore store, {
+  bool ask = false,
+}) async {
+  final session = alertsFor(store);
+  await session.refresh(ask: ask);
+  if (!context.mounted) return;
+  final status = session.state.value.status;
+  if (status != 'error' && (!ask || status == 'ok')) return;
+  final s = Strings.of(context);
+  ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(status == 'error' ? s.alertFailed : s.alertDenied),
+      ),
+    );
+}
+
+Future<void> enableAlerts(BuildContext context, JournalStore store) async {
+  if (alertsFor(store).state.value.status != 'denied') {
+    await syncAlerts(context, store, ask: true);
+    return;
+  }
+  try {
+    if (await alertsChannel.invokeMethod<bool>('settings') == true) return;
+  } on Object {
+    // Keep the permission hint visible if the OS declines the deep link.
+  }
+  if (context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(Strings.of(context).alertDenied)));
+  }
+}
+
+class AlertsWarning extends StatelessWidget {
+  const AlertsWarning({super.key, required this.store});
+  final JournalStore store;
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return ValueListenableBuilder<AlertState>(
+      valueListenable: alertsFor(store).state,
+      builder: (context, value, _) {
+        if (!value.needed || value.status == 'ok') {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+          child: Material(
+            color: const Color(0xff302536),
+            borderRadius: BorderRadius.circular(14),
+            child: ListTile(
+              key: const ValueKey('plans-notifications-warning'),
+              leading: const Icon(
+                Icons.notifications_off_outlined,
+                color: Color(0xffffbd98),
+              ),
+              title: Text(
+                switch (value.status) {
+                  'error' => s.alertFailed,
+                  'denied' => s.alertDenied,
+                  _ => s.enableAlerts,
+                },
+                style: const TextStyle(color: Color(0xffffe1ce), fontSize: 13),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => enableAlerts(context, store),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

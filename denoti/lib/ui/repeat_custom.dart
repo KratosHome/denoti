@@ -1,7 +1,8 @@
 part of 'plans_page.dart';
 
 class _CustomRepeat extends StatefulWidget {
-  const _CustomRepeat({required this.start, required this.initial});
+  const _CustomRepeat({required this.start, required this.initial, this.times});
+  final List<int>? times;
   final DateTime start;
   final Recurrence initial;
   @override
@@ -73,11 +74,29 @@ class _CustomRepeatState extends State<_CustomRepeat> {
     final rule = _rule;
     final start = widget.start;
     final date = DateFormat.yMMMEd(s.localeName);
-    final upcoming =
-        rule?.datesBetween(start, start, _latest).take(4).toList() ??
-        const <DateTime>[];
-    final valid = upcoming.isNotEmpty;
-    final format = valid && upcoming.last.year != upcoming.first.year
+    final valid = rule?.onOrAfter(start, start) != null;
+    final times = widget.times;
+    final upcoming = !valid || rule == null
+        ? <DateTime>[]
+        : times == null
+        ? rule.datesBetween(start, start, _latest).take(4).toList()
+        : upcomingReminders(
+            ReminderItem(
+              id: 0,
+              draft: ReminderDraft(
+                title: s.reminderLabel,
+                start: start,
+                times: times,
+                rule: rule,
+              ),
+            ),
+            DateTime.now(),
+          ).map((alert) => alert.date).toList();
+    String preview(DateFormat format, DateTime date) => times == null
+        ? format.format(date)
+        : '${format.format(date)} · ${_time(context, date.hour * 60 + date.minute)}';
+    final format =
+        upcoming.isNotEmpty && upcoming.last.year != upcoming.first.year
         ? DateFormat.yMMMd(s.localeName)
         : DateFormat.MMMd(s.localeName);
     return _RepeatPage(
@@ -205,8 +224,9 @@ class _CustomRepeatState extends State<_CustomRepeat> {
             _RepeatSummary(
               label: s.repeatSchedule,
               value: _ruleName(s, rule, start),
-              detail:
-                  '${s.repeatUpcoming}\n${upcoming.map(format.format).join('  ·  ')}',
+              detail: upcoming.isEmpty
+                  ? s.noReminderTimes
+                  : '${s.repeatUpcoming}\n${upcoming.map((d) => preview(format, d)).join(times == null ? '  ·  ' : '\n')}',
             )
           else
             _RepeatNote(s.repeatNoDates, error: true),

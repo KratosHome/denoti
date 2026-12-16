@@ -70,6 +70,183 @@ class StringsHi extends Strings {
   String get plans => 'योजनाएँ';
 
   @override
+  String get tasks => 'काम';
+
+  @override
+  String get reminders => 'रिमाइंडर';
+
+  @override
+  String get newReminder => 'नया रिमाइंडर';
+
+  @override
+  String get editReminder => 'रिमाइंडर में बदलाव करें';
+
+  @override
+  String get addReminder => 'रिमाइंडर जोड़ें';
+
+  @override
+  String get createReminder => 'रिमाइंडर बनाएँ';
+
+  @override
+  String get deleteReminder => 'रिमाइंडर हटाएँ';
+
+  @override
+  String get deleteReminderHint =>
+      'यह रिमाइंडर और इसकी सभी आने वाली सूचनाएँ हटा दी जाएँगी।';
+
+  @override
+  String get reminderText => 'रिमाइंडर का संदेश';
+
+  @override
+  String get reminderPlaceholder => 'जैसे, पौधों को पानी देना';
+
+  @override
+  String get reminderTimes => 'सूचनाओं का समय';
+
+  @override
+  String get reminderTimeHint =>
+      'दिन में ज़्यादा से ज़्यादा तीन बार। हर सूचना अलग से गिनी जाती है।';
+
+  @override
+  String get addTime => 'समय जोड़ें';
+
+  @override
+  String get removeTime => 'समय हटाएँ';
+
+  @override
+  String get duplicateTime => 'यह समय पहले से चुना हुआ है';
+
+  @override
+  String get noReminderTimes =>
+      'सभी सूचनाओं का समय बीत चुका है। समय या तारीख बदलें।';
+
+  @override
+  String get activeReminders => 'चालू';
+
+  @override
+  String get taskReminders => 'काम के रिमाइंडर';
+
+  @override
+  String get noReminders => 'अभी कोई रिमाइंडर नहीं है';
+
+  @override
+  String get noRemindersHint =>
+      'वे दिन और समय चुनें जब आप सूचनाएँ पाना चाहते हैं।';
+
+  @override
+  String get pauseReminder => 'रोकें';
+
+  @override
+  String get resumeReminder => 'फिर से चालू करें';
+
+  @override
+  String get paused => 'रुका हुआ';
+
+  @override
+  String get active => 'चालू';
+
+  @override
+  String get ended => 'समाप्त';
+
+  @override
+  String get nextAlert => 'अगली सूचना';
+
+  @override
+  String get alertSound => 'ध्वनि';
+
+  @override
+  String get alertSounds => 'सूचनाओं की ध्वनियाँ';
+
+  @override
+  String get alerts => 'सूचनाएँ';
+
+  @override
+  String get alertOff => 'कोई सूचना नहीं';
+
+  @override
+  String get alertAtStart => 'शुरू होने पर';
+
+  @override
+  String get alertBefore => 'शुरू होने से पहले';
+
+  @override
+  String get alertDenied =>
+      'सूचनाएँ बंद हैं। सिस्टम सेटिंग में इन्हें अनुमति दें।';
+
+  @override
+  String get alertFailed => 'सूचनाएँ अपडेट नहीं हो पाईं। फिर कोशिश करें।';
+
+  @override
+  String get enableAlerts => 'सूचनाएँ चालू करें';
+
+  @override
+  String get alertEnabled => 'सूचनाओं की अनुमति है';
+
+  @override
+  String get alertHorizon =>
+      'Denoti आने वाली 60 सूचनाओं तक का शेड्यूल बनाता है। शेड्यूल अपडेट करने के लिए ऐप खोलें।';
+
+  @override
+  String get soundSystem => 'सिस्टम की ध्वनि';
+
+  @override
+  String get soundSilent => 'मौन';
+
+  @override
+  String get soundInherit => 'डिफ़ॉल्ट';
+
+  @override
+  String get soundDew => 'ओस';
+
+  @override
+  String get soundOrbit => 'कक्षा';
+
+  @override
+  String get soundChime => 'घंटी';
+
+  @override
+  String get soundTide => 'ज्वार';
+
+  @override
+  String get soundAdd => 'ध्वनि इंपोर्ट करें';
+
+  @override
+  String get soundBuiltIn => 'ऐप की ध्वनियाँ';
+
+  @override
+  String get soundCustom => 'मेरी ध्वनियाँ';
+
+  @override
+  String get soundPreview => 'सुनें';
+
+  @override
+  String get soundRemove => 'ध्वनि हटाएँ';
+
+  @override
+  String get soundRemoveHint =>
+      'इस ध्वनि का इस्तेमाल करने वाली सेटिंग फिर से डिफ़ॉल्ट हो जाएँगी।';
+
+  @override
+  String get soundInvalid => 'यह ध्वनि नहीं खुल पाई। दूसरी ऑडियो फ़ाइल चुनें।';
+
+  @override
+  String get soundLimit => '30 सेकंड से छोटी ऑडियो फ़ाइल चुनें।';
+
+  @override
+  String get soundGroups => 'सूचनाओं के प्रकार';
+
+  @override
+  String get soundAreaHint =>
+      'पहलू की ध्वनि को समूह की ध्वनि पर प्राथमिकता मिलती है। आप हर रिमाइंडर के लिए अलग ध्वनि भी चुन सकते हैं।';
+
+  @override
+  String get soundImportHint =>
+      'ऑडियो 30 सेकंड से छोटा होना चाहिए। फ़ाइल इसी डिवाइस पर सेव होती है।';
+
+  @override
+  String get reminderLabel => 'रिमाइंडर';
+
+  @override
   String get planAdd => 'काम जोड़ें';
 
   @override

@@ -70,6 +70,182 @@ class StringsTr extends Strings {
   String get plans => 'Planlar';
 
   @override
+  String get tasks => 'Görevler';
+
+  @override
+  String get reminders => 'Hatırlatmalar';
+
+  @override
+  String get newReminder => 'Yeni hatırlatma';
+
+  @override
+  String get editReminder => 'Hatırlatmayı düzenle';
+
+  @override
+  String get addReminder => 'Hatırlatma ekle';
+
+  @override
+  String get createReminder => 'Hatırlatma oluştur';
+
+  @override
+  String get deleteReminder => 'Hatırlatmayı sil';
+
+  @override
+  String get deleteReminderHint =>
+      'Bu hatırlatma ve gelecekteki tüm bildirimleri silinecek.';
+
+  @override
+  String get reminderText => 'Hatırlatma metni';
+
+  @override
+  String get reminderPlaceholder => 'Örneğin, çiçekleri sula';
+
+  @override
+  String get reminderTimes => 'Bildirim saatleri';
+
+  @override
+  String get reminderTimeHint =>
+      'Günde en fazla üç kez. Her bildirim ayrı sayılır.';
+
+  @override
+  String get addTime => 'Saat ekle';
+
+  @override
+  String get removeTime => 'Saati kaldır';
+
+  @override
+  String get duplicateTime => 'Bu saat zaten seçili';
+
+  @override
+  String get noReminderTimes =>
+      'Tüm bildirim saatleri geçti. Saati veya tarihi değiştir.';
+
+  @override
+  String get activeReminders => 'Etkin';
+
+  @override
+  String get taskReminders => 'Görev hatırlatmaları';
+
+  @override
+  String get noReminders => 'Henüz hatırlatma yok';
+
+  @override
+  String get noRemindersHint =>
+      'Bildirim almak istediğin günleri ve saatleri seç.';
+
+  @override
+  String get pauseReminder => 'Duraklat';
+
+  @override
+  String get resumeReminder => 'Sürdür';
+
+  @override
+  String get paused => 'Duraklatıldı';
+
+  @override
+  String get active => 'Etkin';
+
+  @override
+  String get ended => 'Sona erdi';
+
+  @override
+  String get nextAlert => 'Sonraki bildirim';
+
+  @override
+  String get alertSound => 'Ses';
+
+  @override
+  String get alertSounds => 'Bildirim sesleri';
+
+  @override
+  String get alerts => 'Bildirimler';
+
+  @override
+  String get alertOff => 'Bildirim yok';
+
+  @override
+  String get alertAtStart => 'Başlangıçta';
+
+  @override
+  String get alertBefore => 'Başlangıçtan önce';
+
+  @override
+  String get alertDenied =>
+      'Bildirimler kapalı. Sistem ayarlarından bildirimlere izin ver.';
+
+  @override
+  String get alertFailed => 'Bildirimler güncellenemedi. Tekrar dene.';
+
+  @override
+  String get enableAlerts => 'Bildirimleri aç';
+
+  @override
+  String get alertEnabled => 'Bildirimlere izin verildi';
+
+  @override
+  String get alertHorizon =>
+      'Denoti sıradaki en fazla 60 bildirimi planlar. Programı güncellemek için uygulamayı aç.';
+
+  @override
+  String get soundSystem => 'Sistem sesi';
+
+  @override
+  String get soundSilent => 'Sessiz';
+
+  @override
+  String get soundInherit => 'Varsayılan';
+
+  @override
+  String get soundDew => 'Çiy';
+
+  @override
+  String get soundOrbit => 'Yörünge';
+
+  @override
+  String get soundChime => 'Çan';
+
+  @override
+  String get soundTide => 'Gelgit';
+
+  @override
+  String get soundAdd => 'Sesi içe aktar';
+
+  @override
+  String get soundBuiltIn => 'Yerleşik sesler';
+
+  @override
+  String get soundCustom => 'Seslerim';
+
+  @override
+  String get soundPreview => 'Dinle';
+
+  @override
+  String get soundRemove => 'Sesi sil';
+
+  @override
+  String get soundRemoveHint => 'Bu sesi kullanan ayarlar varsayılana dönecek.';
+
+  @override
+  String get soundInvalid => 'Ses açılamadı. Başka bir ses dosyası seç.';
+
+  @override
+  String get soundLimit => '30 saniyeden kısa bir ses dosyası seç.';
+
+  @override
+  String get soundGroups => 'Bildirim türleri';
+
+  @override
+  String get soundAreaHint =>
+      'Alan sesi grup sesinden önceliklidir. Her hatırlatma için ayrı bir ses de seçebilirsin.';
+
+  @override
+  String get soundImportHint =>
+      'Ses 30 saniyeden kısa olmalıdır. Dosya bu cihazda saklanır.';
+
+  @override
+  String get reminderLabel => 'Hatırlatma';
+
+  @override
   String get planAdd => 'Görev ekle';
 
   @override

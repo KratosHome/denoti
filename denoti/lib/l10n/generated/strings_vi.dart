@@ -70,6 +70,183 @@ class StringsVi extends Strings {
   String get plans => 'Kế hoạch';
 
   @override
+  String get tasks => 'Việc cần làm';
+
+  @override
+  String get reminders => 'Lời nhắc';
+
+  @override
+  String get newReminder => 'Lời nhắc mới';
+
+  @override
+  String get editReminder => 'Sửa lời nhắc';
+
+  @override
+  String get addReminder => 'Thêm lời nhắc';
+
+  @override
+  String get createReminder => 'Tạo lời nhắc';
+
+  @override
+  String get deleteReminder => 'Xóa lời nhắc';
+
+  @override
+  String get deleteReminderHint =>
+      'Lời nhắc này và tất cả thông báo sắp tới của lời nhắc sẽ bị xóa.';
+
+  @override
+  String get reminderText => 'Nội dung lời nhắc';
+
+  @override
+  String get reminderPlaceholder => 'Ví dụ như tưới cây';
+
+  @override
+  String get reminderTimes => 'Giờ thông báo';
+
+  @override
+  String get reminderTimeHint =>
+      'Tối đa ba lần mỗi ngày. Mỗi thông báo được tính riêng.';
+
+  @override
+  String get addTime => 'Thêm giờ';
+
+  @override
+  String get removeTime => 'Xóa giờ';
+
+  @override
+  String get duplicateTime => 'Bạn đã chọn giờ này';
+
+  @override
+  String get noReminderTimes =>
+      'Tất cả các giờ thông báo đều đã qua. Hãy đổi giờ hoặc ngày.';
+
+  @override
+  String get activeReminders => 'Đang bật';
+
+  @override
+  String get taskReminders => 'Lời nhắc cho việc cần làm';
+
+  @override
+  String get noReminders => 'Chưa có lời nhắc';
+
+  @override
+  String get noRemindersHint => 'Chọn ngày và giờ bạn muốn nhận thông báo.';
+
+  @override
+  String get pauseReminder => 'Tạm dừng';
+
+  @override
+  String get resumeReminder => 'Tiếp tục';
+
+  @override
+  String get paused => 'Đã tạm dừng';
+
+  @override
+  String get active => 'Đang bật';
+
+  @override
+  String get ended => 'Đã kết thúc';
+
+  @override
+  String get nextAlert => 'Thông báo tiếp theo';
+
+  @override
+  String get alertSound => 'Âm thanh';
+
+  @override
+  String get alertSounds => 'Âm báo';
+
+  @override
+  String get alerts => 'Thông báo';
+
+  @override
+  String get alertOff => 'Không thông báo';
+
+  @override
+  String get alertAtStart => 'Khi bắt đầu';
+
+  @override
+  String get alertBefore => 'Trước khi bắt đầu';
+
+  @override
+  String get alertDenied =>
+      'Thông báo đang tắt. Hãy cho phép thông báo trong phần cài đặt hệ thống.';
+
+  @override
+  String get alertFailed => 'Không thể cập nhật thông báo. Vui lòng thử lại.';
+
+  @override
+  String get enableAlerts => 'Bật thông báo';
+
+  @override
+  String get alertEnabled => 'Đã cho phép thông báo';
+
+  @override
+  String get alertHorizon =>
+      'Denoti lên lịch tối đa 60 thông báo sắp tới. Hãy mở ứng dụng để cập nhật lịch.';
+
+  @override
+  String get soundSystem => 'Âm hệ thống';
+
+  @override
+  String get soundSilent => 'Im lặng';
+
+  @override
+  String get soundInherit => 'Mặc định';
+
+  @override
+  String get soundDew => 'Giọt sương';
+
+  @override
+  String get soundOrbit => 'Quỹ đạo';
+
+  @override
+  String get soundChime => 'Tiếng chuông';
+
+  @override
+  String get soundTide => 'Thủy triều';
+
+  @override
+  String get soundAdd => 'Nhập âm thanh';
+
+  @override
+  String get soundBuiltIn => 'Âm thanh có sẵn';
+
+  @override
+  String get soundCustom => 'Âm thanh của tôi';
+
+  @override
+  String get soundPreview => 'Nghe thử';
+
+  @override
+  String get soundRemove => 'Xóa âm thanh';
+
+  @override
+  String get soundRemoveHint =>
+      'Các mục dùng âm thanh này sẽ trở về cài đặt mặc định.';
+
+  @override
+  String get soundInvalid =>
+      'Không thể mở âm thanh này. Hãy chọn tệp âm thanh khác.';
+
+  @override
+  String get soundLimit => 'Chọn tệp âm thanh ngắn hơn 30 giây.';
+
+  @override
+  String get soundGroups => 'Loại thông báo';
+
+  @override
+  String get soundAreaHint =>
+      'Âm báo của mục được ưu tiên hơn âm báo của nhóm. Bạn cũng có thể chọn âm riêng cho từng lời nhắc.';
+
+  @override
+  String get soundImportHint =>
+      'Âm thanh phải ngắn hơn 30 giây. Tệp được lưu trên thiết bị này.';
+
+  @override
+  String get reminderLabel => 'Lời nhắc';
+
+  @override
   String get planAdd => 'Thêm việc cần làm';
 
   @override

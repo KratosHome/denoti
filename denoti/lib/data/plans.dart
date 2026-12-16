@@ -1,8 +1,26 @@
 part of 'journal_store.dart';
 
+const _ruleColumns = '''
+    repeat_unit TEXT NOT NULL CHECK (repeat_unit IN ('once','day','week','month','year')),
+    repeat_interval INTEGER NOT NULL CHECK (repeat_interval BETWEEN 1 AND 99),
+    weekdays INTEGER NOT NULL CHECK (weekdays BETWEEN 0 AND 127),
+    month_day INTEGER CHECK (month_day BETWEEN 1 AND 31),
+    ordinal INTEGER CHECK (ordinal IN (1,2,3,4,-1)),
+    until_day TEXT CHECK (until_day >= start),
+    repeat_count INTEGER CHECK (repeat_count BETWEEN 1 AND 99)
+''';
+
+const _ruleConstraints = '''
+    CHECK ((repeat_unit = 'week' OR ordinal IS NOT NULL) = (weekdays <> 0)),
+    CHECK (month_day IS NULL OR repeat_unit IN ('month','year')),
+    CHECK (ordinal IS NULL OR (repeat_unit = 'month' AND month_day IS NULL)),
+    CHECK (until_day IS NULL OR repeat_count IS NULL)
+''';
+
 // through_day bounds the effective segment. A later edit can cut it short
 // without changing the user's original until_day or repeat_count.
-const _scheduleSchema = '''
+const _scheduleSchema =
+    '''
   CREATE TABLE plan_schedules (
     plan_id INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
     start TEXT NOT NULL,
@@ -10,20 +28,11 @@ const _scheduleSchema = '''
     title TEXT NOT NULL CHECK (length(trim(title)) > 0),
     minutes INTEGER NOT NULL CHECK (minutes BETWEEN 0 AND 1439),
     area_id TEXT REFERENCES areas(id) CHECK (area_id <> 'cycle'),
-    repeat_unit TEXT NOT NULL CHECK (repeat_unit IN ('once','day','week','month','year')),
-    repeat_interval INTEGER NOT NULL CHECK (repeat_interval BETWEEN 1 AND 99),
-    weekdays INTEGER NOT NULL CHECK (weekdays BETWEEN 0 AND 127),
-    month_day INTEGER CHECK (month_day BETWEEN 1 AND 31),
-    ordinal INTEGER CHECK (ordinal IN (1,2,3,4,-1)),
-    until_day TEXT CHECK (until_day >= start),
-    repeat_count INTEGER CHECK (repeat_count BETWEEN 1 AND 99),
+    $_ruleColumns,
     PRIMARY KEY (plan_id, start),
     CHECK (repeat_unit <> 'once' OR (through_day IS start AND repeat_interval = 1
       AND until_day IS NULL AND repeat_count IS NULL)),
-    CHECK ((repeat_unit = 'week' OR ordinal IS NOT NULL) = (weekdays <> 0)),
-    CHECK (month_day IS NULL OR repeat_unit IN ('month','year')),
-    CHECK (ordinal IS NULL OR (repeat_unit = 'month' AND month_day IS NULL)),
-    CHECK (until_day IS NULL OR repeat_count IS NULL)
+    $_ruleConstraints
   );
   CREATE INDEX plan_end ON plan_schedules(through_day);
 ''';
@@ -68,12 +77,40 @@ const _planSchema =
 DateTime _planDay(DateTime date, [int offset = 0]) =>
     DateTime(date.year, date.month, date.day + offset);
 
+Recurrence _readRule(Row row) {
+  final mask = row['weekdays'] as int;
+  final until = row['until_day'] as String?;
+  return Recurrence(
+    unit: RepeatUnit.values.byName(row['repeat_unit'] as String),
+    interval: row['repeat_interval'] as int,
+    weekdays: {
+      for (var i = 0; i < 7; i++)
+        if (mask & (1 << i) != 0) i + 1,
+    },
+    monthDay: row['month_day'] as int?,
+    ordinal: row['ordinal'] as int?,
+    until: until == null ? null : DateTime.parse(until),
+    count: row['repeat_count'] as int?,
+  );
+}
+
+List<Object?> _ruleValues(Recurrence rule) => [
+  rule.unit.name,
+  rule.interval,
+  rule.weekdays.fold<int>(0, (mask, day) => mask | (1 << (day - 1))),
+  rule.monthDay,
+  rule.ordinal,
+  rule.until == null ? null : JournalStore._key(rule.until!),
+  rule.count,
+];
+
 final class PlanDraft {
   PlanDraft({
     required String title,
     required DateTime start,
     required this.minutes,
     this.areaId,
+    this.notifyBefore,
     Recurrence? rule,
     Set<int> weekdays = const {},
   }) : title = title.trim(),
@@ -83,6 +120,9 @@ final class PlanDraft {
       throw ArgumentError('Choose either rule or weekdays');
     }
     if (areaId == 'cycle') throw ArgumentError('The cycle is private');
+    if (notifyBefore != null && !notificationOffsets.contains(notifyBefore)) {
+      throw ArgumentError.value(notifyBefore, 'notifyBefore');
+    }
     RangeError.checkValueInInterval(minutes, 0, 1439, 'minutes');
     RangeError.checkValueInInterval(start.year, 1, 9999, 'start.year');
     firstDate =
@@ -91,10 +131,14 @@ final class PlanDraft {
   }
 
   static const maxTitleLength = 120;
+  static const notificationOffsets = [0, 5, 10, 30, 60];
   final String title;
   final DateTime start;
   final int minutes;
   final String? areaId;
+
+  /// Minutes before the task. Zero means at start, null disables the alert.
+  final int? notifyBefore;
   final Recurrence rule;
   late final DateTime firstDate;
 
@@ -114,28 +158,12 @@ final class PlanDraft {
       : rule.weekdays;
   bool get repeating => rule.repeating;
 
-  static Recurrence _readRule(Row row) {
-    final mask = row['weekdays'] as int;
-    final until = row['until_day'] as String?;
-    return Recurrence(
-      unit: RepeatUnit.values.byName(row['repeat_unit'] as String),
-      interval: row['repeat_interval'] as int,
-      weekdays: {
-        for (var i = 0; i < 7; i++)
-          if (mask & (1 << i) != 0) i + 1,
-      },
-      monthDay: row['month_day'] as int?,
-      ordinal: row['ordinal'] as int?,
-      until: until == null ? null : DateTime.parse(until),
-      count: row['repeat_count'] as int?,
-    );
-  }
-
   factory PlanDraft._read(Row row, [PlanDraft? series]) => PlanDraft(
     title: row['title'] as String,
     start: series?.start ?? DateTime.parse(row['start'] as String),
     minutes: row['minutes'] as int,
     areaId: row['area_id'] as String?,
+    notifyBefore: row['notify_before'] as int?,
     rule: series?.rule ?? _readRule(row),
   );
 }
@@ -174,23 +202,18 @@ extension PlanStore on JournalStore {
         area == existing?.series.areaId) {
       return;
     }
-    if (_db.select('SELECT 1 FROM areas WHERE id = ? AND removed = 0', [
-      area,
-    ]).isEmpty) {
-      throw ArgumentError.value(area, 'areaId', 'Unknown or removed area');
-    }
+    _checkScheduleArea(area);
   }
 
   void _insertSchedule(int id, PlanDraft draft) {
     final rule = draft.rule;
     final through = rule.lastDate(draft.start);
-    final until = rule.until;
     _db.execute(
       '''
       INSERT INTO plan_schedules(plan_id, start, through_day, title, minutes,
         area_id, repeat_unit, repeat_interval, weekdays, month_day, ordinal,
-        until_day, repeat_count)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        until_day, repeat_count, notify_before)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ''',
       [
         id,
@@ -199,13 +222,8 @@ extension PlanStore on JournalStore {
         draft.title,
         draft.minutes,
         draft.areaId,
-        rule.unit.name,
-        rule.interval,
-        rule.weekdays.fold<int>(0, (mask, day) => mask | (1 << (day - 1))),
-        rule.monthDay,
-        rule.ordinal,
-        until == null ? null : JournalStore._key(until),
-        rule.count,
+        ..._ruleValues(rule),
+        draft.notifyBefore,
       ],
     );
   }
@@ -213,7 +231,29 @@ extension PlanStore on JournalStore {
   List<PlanOccurrence> plansBetween(DateTime first, DateTime last) =>
       _occurrences(_planDay(first), _planDay(last));
 
-  List<PlanOccurrence> _occurrences(DateTime first, DateTime last, {int? id}) {
+  /// Up to [limit] open occurrences per plan, starting on [from]'s calendar
+  /// day. [include] filters individual alert times before applying the limit.
+  List<PlanOccurrence> notifiedPlans(
+    DateTime from,
+    int limit, {
+    bool Function(PlanOccurrence)? include,
+  }) {
+    if (limit <= 0) return [];
+    return _occurrences(
+      _planDay(from),
+      DateTime(9999, 12, 31),
+      notificationLimit: limit,
+      include: include,
+    );
+  }
+
+  List<PlanOccurrence> _occurrences(
+    DateTime first,
+    DateTime last, {
+    int? id,
+    int? notificationLimit,
+    bool Function(PlanOccurrence)? include,
+  }) {
     if (last.isBefore(first)) return [];
     final from = JournalStore._key(first), to = JournalStore._key(last);
     final whereId = id == null ? '' : ' AND plan_id = ?';
@@ -221,35 +261,67 @@ extension PlanStore on JournalStore {
       '''
       SELECT * FROM plan_schedules WHERE start <= ?
         AND (through_day IS NULL OR through_day >= ?)$whereId
+      ORDER BY plan_id, start
     ''',
       [to, from, ?id],
     );
     if (schedules.isEmpty) return [];
     final changes = _db.select(
-      'SELECT * FROM plan_days WHERE day BETWEEN ? AND ?$whereId',
+      'SELECT * FROM plan_days WHERE day BETWEEN ? AND ?$whereId ORDER BY day',
       [from, to, ?id],
     );
-    final overrides = {
-      for (final row in changes) (row['plan_id'], row['day']): row,
-    };
+    final overrides = <(int, String), Row>{};
+    final enabledDays = <int, List<DateTime>>{};
+    for (final row in changes) {
+      final planId = row['plan_id'] as int;
+      final day = row['day'] as String;
+      overrides[(planId, day)] = row;
+      if (notificationLimit != null && row['notify_before'] != null) {
+        (enabledDays[planId] ??= []).add(DateTime.parse(day));
+      }
+    }
     final result = <PlanOccurrence>[];
+    int? current;
+    var count = 0;
     for (final row in schedules) {
       final planId = row['plan_id'] as int;
+      if (current != planId) {
+        current = planId;
+        count = 0;
+      }
+      if (count == notificationLimit) continue;
+      final overridesOnly =
+          notificationLimit != null && row['notify_before'] == null;
+      if (overridesOnly && !enabledDays.containsKey(planId)) continue;
       final series = PlanDraft._read(row);
       final through = row['through_day'] as String?;
       final end = through == null || through.compareTo(to) >= 0
           ? last
           : DateTime.parse(through);
-      for (final day in series.rule.datesBetween(series.start, first, end)) {
+      // An unbounded silent series may have a single enabled date years
+      // later. Look at its overrides instead of expanding the entire series.
+      final dates = overridesOnly
+          ? enabledDays[planId]!.where(
+              (day) =>
+                  !day.isBefore(series.start) &&
+                  !day.isAfter(end) &&
+                  series.rule.matches(series.start, day),
+            )
+          : series.rule.datesBetween(series.start, first, end);
+      for (final day in dates) {
         final change = overrides[(planId, JournalStore._key(day))];
-        if (change?['skipped'] != 1) {
-          final plan = change?['title'] == null
-              ? series
-              : PlanDraft._read(change!, series);
-          result.add(
-            PlanOccurrence._(planId, day, series, plan, change?['done'] == 1),
-          );
+        if (change?['skipped'] == 1) continue;
+        final done = change?['done'] == 1;
+        final plan = change?['title'] == null
+            ? series
+            : PlanDraft._read(change!, series);
+        if (notificationLimit != null && (done || plan.notifyBefore == null)) {
+          continue;
         }
+        final item = PlanOccurrence._(planId, day, series, plan, done);
+        if (include != null && !include(item)) continue;
+        result.add(item);
+        if (++count == notificationLimit) break;
       }
     }
     return result..sort((a, b) {
@@ -333,11 +405,20 @@ extension PlanStore on JournalStore {
       if (onlyThis && current.series.repeating) {
         _db.execute(
           '''
-          INSERT INTO plan_days(plan_id, day, title, minutes, area_id) VALUES (?, ?, ?, ?, ?)
+          INSERT INTO plan_days(plan_id, day, title, minutes, area_id, notify_before)
+          VALUES (?, ?, ?, ?, ?, ?)
           ON CONFLICT(plan_id, day) DO UPDATE SET
-            title = excluded.title, minutes = excluded.minutes, area_id = excluded.area_id
+            title = excluded.title, minutes = excluded.minutes,
+            area_id = excluded.area_id, notify_before = excluded.notify_before
         ''',
-          [item.id, key, draft.title, draft.minutes, draft.areaId],
+          [
+            item.id,
+            key,
+            draft.title,
+            draft.minutes,
+            draft.areaId,
+            draft.notifyBefore,
+          ],
         );
         return;
       }

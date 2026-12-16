@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'alerts.dart';
 
 const _channel = MethodChannel('app.denoti.journal/reminder');
 final _lastSync = Expando<Future<bool>>();
@@ -26,12 +27,15 @@ Future<bool> syncTrackReminder(
           : DateTime(day.year, day.month, day.day, minutes ~/ 60, minutes % 60);
       final schedule = date != null && date.isAfter(DateTime.now());
       needsNotifications = schedule || ask;
+      final sound = store.soundFor('cycle') ?? 'system';
+      if (schedule && builtInSounds.contains(sound)) await installSounds();
       final ok = await _channel.invokeMethod<bool>('sync', {
         'requestPermission': ask,
         'date': schedule
             ? [date.year, date.month, date.day, date.hour, date.minute]
             : null,
         'body': strings.reminderBody,
+        if (sound != 'system') 'sound': sound,
       });
       return ok == true;
     } on MissingPluginException {

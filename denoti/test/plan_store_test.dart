@@ -4,6 +4,8 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'v6_fixture.dart';
+
 void main() {
   final mon = DateTime(2026, 12, 14);
   final tue = DateTime(2026, 12, 15);
@@ -51,6 +53,7 @@ void main() {
       ..removeArea('work')
       ..close();
     final db = sqlite3.open('${dir.path}/denoti.sqlite');
+    restoreV6Fixture(db);
     db.execute('''
       DROP TABLE plan_days;
       DROP TABLE plan_schedules;
@@ -76,7 +79,7 @@ void main() {
       expect(db.plansBetween(mon, wed), isEmpty);
       final check = sqlite3.open('${dir.path}/denoti.sqlite');
       addTearDown(check.close);
-      expect(check.userVersion, 6);
+      expect(check.userVersion, 7);
       expect(check.select('PRAGMA foreign_key_check'), isEmpty);
     },
   );

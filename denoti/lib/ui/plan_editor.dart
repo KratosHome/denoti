@@ -52,6 +52,7 @@ class _PlanEditorState extends State<_PlanEditor> {
   );
   final _titleFocus = FocusNode();
   late DateTime _date = widget.date;
+  late int? _notifyBefore = widget.initial?.notifyBefore;
   late String? _areaId = widget.initial?.areaId;
   late Recurrence _rule = widget.single || widget.initial == null
       ? Recurrence(unit: RepeatUnit.once)
@@ -134,6 +135,7 @@ class _PlanEditorState extends State<_PlanEditor> {
     start: _date,
     minutes: _time.hour * 60 + _time.minute,
     areaId: _areaId,
+    notifyBefore: _notifyBefore,
     rule: _rule,
   );
 
@@ -198,53 +200,7 @@ class _PlanEditorState extends State<_PlanEditor> {
   }
 
   Future<void> _chooseArea() async {
-    FocusScope.of(context).unfocus();
-    final s = Strings.of(context);
-    final id = await showModalBottomSheet<String>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 560),
-      backgroundColor: const Color(0xff101528),
-      builder: (sheet) => SafeArea(
-        top: false,
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-          children: [
-            ListTile(
-              title: Text(
-                s.calendarFilter,
-                style: _title.copyWith(fontSize: 22),
-              ),
-              trailing: IconButton(
-                tooltip: s.close,
-                onPressed: () => Navigator.pop(sheet),
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ),
-            for (final area in <Area?>[null, ...widget.areas])
-              ListTile(
-                key: ValueKey('plan-area-${area?.id ?? 'none'}'),
-                leading: area == null
-                    ? const Icon(Icons.layers_clear_outlined, size: 28)
-                    : AreaBadge(area.id),
-                title: Text(area == null ? s.planNoArea : areaTitle(s, area)),
-                selected: _areaId == area?.id,
-                selectedTileColor: _card,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                trailing: _areaId == area?.id
-                    ? const Icon(Icons.check_rounded, color: _lavender)
-                    : null,
-                onTap: () => Navigator.pop(sheet, area?.id ?? ''),
-              ),
-          ],
-        ),
-      ),
-    );
+    final id = await _pickPlanArea(context, widget.areas, _areaId);
     if (mounted && id != null) setState(() => _areaId = id.isEmpty ? null : id);
   }
 
@@ -363,9 +319,84 @@ class _PlanEditorState extends State<_PlanEditor> {
               _RepeatNote(s.planSeriesHint),
             ],
           ],
+          const SizedBox(height: 18),
+          _ScheduleLink(
+            id: 'plan-notification',
+            label: s.alerts,
+            detail: _leadLabel(s, _notifyBefore),
+            color: _notifyBefore == null ? _soft : _mint,
+            icon: _notifyBefore == null
+                ? Icons.notifications_off_outlined
+                : Icons.notifications_active_outlined,
+            onTap: _chooseNotification,
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _chooseNotification() async {
+    FocusScope.of(context).unfocus();
+    final s = Strings.of(context);
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      backgroundColor: const Color(0xff101528),
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(s.alerts, style: _title.copyWith(fontSize: 22)),
+                  ),
+                  IconButton(
+                    tooltip: s.close,
+                    onPressed: () => Navigator.pop(sheet),
+                    icon: const Icon(Icons.close_rounded, color: _soft),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _RepeatGroup(
+                children: [
+                  for (final lead in <int?>[
+                    null,
+                    ...PlanDraft.notificationOffsets,
+                  ])
+                    _RepeatOption(
+                      id: 'plan-notify-${lead ?? 'off'}',
+                      icon: lead == null
+                          ? Icons.notifications_off_outlined
+                          : lead == 0
+                          ? Icons.notifications_active_outlined
+                          : Icons.schedule_rounded,
+                      color: lead == null
+                          ? _soft
+                          : lead == 0
+                          ? _mint
+                          : _lavender,
+                      selected: lead == _notifyBefore,
+                      label: _leadLabel(s, lead),
+                      onTap: () => Navigator.pop(sheet, lead ?? -1),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted && picked != null) {
+      setState(() => _notifyBefore = picked < 0 ? null : picked);
+    }
   }
 
   Widget _titleInput(Strings s) {
@@ -521,3 +552,62 @@ class _PlanEditorState extends State<_PlanEditor> {
     );
   }
 }
+
+Future<String?> _pickPlanArea(
+  BuildContext context,
+  List<Area> areas,
+  String? selected, {
+  String prefix = 'plan',
+}) {
+  FocusScope.of(context).unfocus();
+  final s = Strings.of(context);
+  return showModalBottomSheet<String>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 560),
+    backgroundColor: const Color(0xff101528),
+    builder: (sheet) => SafeArea(
+      top: false,
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+        children: [
+          ListTile(
+            title: Text(s.calendarFilter, style: _title.copyWith(fontSize: 22)),
+            trailing: IconButton(
+              tooltip: s.close,
+              onPressed: () => Navigator.pop(sheet),
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ),
+          for (final area in <Area?>[null, ...areas])
+            ListTile(
+              key: ValueKey('$prefix-area-${area?.id ?? 'none'}'),
+              leading: area == null
+                  ? const Icon(Icons.layers_clear_outlined, size: 28)
+                  : AreaBadge(area.id),
+              title: Text(area == null ? s.planNoArea : areaTitle(s, area)),
+              selected: selected == area?.id,
+              selectedTileColor: _card,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              trailing: selected == area?.id
+                  ? const Icon(Icons.check_rounded, color: _lavender)
+                  : null,
+              onTap: () => Navigator.pop(sheet, area?.id ?? ''),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+String _leadLabel(Strings s, int? lead) => switch (lead) {
+  null => s.alertOff,
+  0 => s.alertAtStart,
+  _ =>
+    '${s.alertBefore} · ${NumberFormat.decimalPattern(s.localeName).format(lead)} ${s.minutes}',
+};

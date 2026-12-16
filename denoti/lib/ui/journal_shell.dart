@@ -7,6 +7,8 @@ import '../day_page.dart';
 import '../l10n/generated/strings.dart';
 import '../welcome_page.dart';
 import 'area_settings.dart';
+import 'alerts.dart';
+import 'sound_settings.dart';
 import 'insights.dart';
 import 'languages.dart';
 import 'plans_page.dart';
@@ -29,6 +31,7 @@ class _JournalShellState extends State<JournalShell>
   DateTime today = DateUtils.dateOnly(DateTime.now());
   late DateTime selected = today;
   Timer? _midnight;
+  Timer? _refill;
   Locale? _locale;
 
   @override
@@ -37,7 +40,7 @@ class _JournalShellState extends State<JournalShell>
     final next = Localizations.localeOf(context);
     if (_locale != next) {
       _locale = next;
-      unawaited(syncTrackReminder(widget.store, Strings.of(context)));
+      _refreshAlerts();
     }
   }
 
@@ -46,18 +49,34 @@ class _JournalShellState extends State<JournalShell>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _updateDay();
+    _refill = Timer.periodic(const Duration(hours: 1), (_) {
+      final alerts = alertsFor(widget.store);
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          alerts.state.value.needed) {
+        unawaited(alerts.refresh());
+      }
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
+    _refill?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _updateDay();
+    if (state == AppLifecycleState.resumed) {
+      _updateDay();
+      _refreshAlerts();
+    }
+  }
+
+  void _refreshAlerts() {
+    unawaited(alertsFor(widget.store).refresh());
+    unawaited(syncTrackReminder(widget.store, Strings.of(context)));
   }
 
   void _updateDay() {
@@ -75,7 +94,10 @@ class _JournalShellState extends State<JournalShell>
     _midnight?.cancel();
     _midnight = Timer(
       DateTime(now.year, now.month, now.day + 1).difference(now),
-      _updateDay,
+      () {
+        _updateDay();
+        _refreshAlerts();
+      },
     );
   }
 
@@ -135,6 +157,7 @@ class _JournalShellState extends State<JournalShell>
                   revision: revision,
                 ),
                 _Settings(
+                  onSounds: () => showSoundSettings(context, store),
                   onManageAreas: () =>
                       manageAreas(context, store, _areasChanged),
                   onTrackers: () =>
@@ -168,8 +191,9 @@ class _Settings extends StatelessWidget {
     required this.skippedImports,
     required this.onManageAreas,
     required this.onTrackers,
+    required this.onSounds,
   });
-  final VoidCallback onDay, onManageAreas, onTrackers;
+  final VoidCallback onDay, onManageAreas, onTrackers, onSounds;
   final int skippedImports;
 
   @override
@@ -243,6 +267,29 @@ class _Settings extends StatelessWidget {
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: onTrackers,
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 56,
+                      endIndent: 16,
+                      color: Color(0xff2b314a),
+                    ),
+                    ListTile(
+                      key: const ValueKey('settings-sounds'),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      leading: const Icon(
+                        Icons.notifications_active_outlined,
+                        color: Color(0xffffd598),
+                      ),
+                      title: Text(
+                        s.alertSounds,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: onSounds,
                     ),
                     const Divider(
                       height: 1,

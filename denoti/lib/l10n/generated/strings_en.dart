@@ -70,6 +70,184 @@ class StringsEn extends Strings {
   String get plans => 'Plans';
 
   @override
+  String get tasks => 'Tasks';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get newReminder => 'New reminder';
+
+  @override
+  String get editReminder => 'Edit reminder';
+
+  @override
+  String get addReminder => 'Add reminder';
+
+  @override
+  String get createReminder => 'Create reminder';
+
+  @override
+  String get deleteReminder => 'Delete reminder';
+
+  @override
+  String get deleteReminderHint =>
+      'This reminder and all its upcoming notifications will be deleted.';
+
+  @override
+  String get reminderText => 'Reminder text';
+
+  @override
+  String get reminderPlaceholder => 'For example, water the plants';
+
+  @override
+  String get reminderTimes => 'Notification times';
+
+  @override
+  String get reminderTimeHint =>
+      'Up to three times a day. Each notification counts separately.';
+
+  @override
+  String get addTime => 'Add time';
+
+  @override
+  String get removeTime => 'Remove time';
+
+  @override
+  String get duplicateTime => 'This time is already selected';
+
+  @override
+  String get noReminderTimes =>
+      'All notification times have passed. Change the time or date.';
+
+  @override
+  String get activeReminders => 'Active';
+
+  @override
+  String get taskReminders => 'Task reminders';
+
+  @override
+  String get noReminders => 'No reminders yet';
+
+  @override
+  String get noRemindersHint =>
+      'Choose the days and times when you want to be notified.';
+
+  @override
+  String get pauseReminder => 'Pause';
+
+  @override
+  String get resumeReminder => 'Resume';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get ended => 'Ended';
+
+  @override
+  String get nextAlert => 'Next notification';
+
+  @override
+  String get alertSound => 'Sound';
+
+  @override
+  String get alertSounds => 'Notification sounds';
+
+  @override
+  String get alerts => 'Notifications';
+
+  @override
+  String get alertOff => 'No notification';
+
+  @override
+  String get alertAtStart => 'At start';
+
+  @override
+  String get alertBefore => 'Before start';
+
+  @override
+  String get alertDenied =>
+      'Notifications are turned off. Allow them in system settings.';
+
+  @override
+  String get alertFailed => 'Couldn’t update notifications. Try again.';
+
+  @override
+  String get enableAlerts => 'Enable notifications';
+
+  @override
+  String get alertEnabled => 'Notifications allowed';
+
+  @override
+  String get alertHorizon =>
+      'Denoti schedules up to 60 upcoming notifications. Open the app to refresh the schedule.';
+
+  @override
+  String get soundSystem => 'System sound';
+
+  @override
+  String get soundSilent => 'Silent';
+
+  @override
+  String get soundInherit => 'Default';
+
+  @override
+  String get soundDew => 'Dew';
+
+  @override
+  String get soundOrbit => 'Orbit';
+
+  @override
+  String get soundChime => 'Chime';
+
+  @override
+  String get soundTide => 'Tide';
+
+  @override
+  String get soundAdd => 'Import sound';
+
+  @override
+  String get soundBuiltIn => 'Built-in sounds';
+
+  @override
+  String get soundCustom => 'My sounds';
+
+  @override
+  String get soundPreview => 'Preview sound';
+
+  @override
+  String get soundRemove => 'Delete sound';
+
+  @override
+  String get soundRemoveHint =>
+      'Selections using this sound will revert to their defaults.';
+
+  @override
+  String get soundInvalid =>
+      'Couldn’t open this sound. Choose another audio file.';
+
+  @override
+  String get soundLimit => 'Choose an audio file shorter than 30 seconds.';
+
+  @override
+  String get soundGroups => 'Notification types';
+
+  @override
+  String get soundAreaHint =>
+      'The area sound overrides the group sound. You can also choose a sound for an individual reminder.';
+
+  @override
+  String get soundImportHint =>
+      'Audio must be under 30 seconds. The file is stored on this device.';
+
+  @override
+  String get reminderLabel => 'Reminder';
+
+  @override
   String get planAdd => 'Add task';
 
   @override

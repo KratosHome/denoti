@@ -70,6 +70,186 @@ class StringsDe extends Strings {
   String get plans => 'Pläne';
 
   @override
+  String get tasks => 'Aufgaben';
+
+  @override
+  String get reminders => 'Erinnerungen';
+
+  @override
+  String get newReminder => 'Neue Erinnerung';
+
+  @override
+  String get editReminder => 'Erinnerung bearbeiten';
+
+  @override
+  String get addReminder => 'Erinnerung hinzufügen';
+
+  @override
+  String get createReminder => 'Erinnerung erstellen';
+
+  @override
+  String get deleteReminder => 'Erinnerung löschen';
+
+  @override
+  String get deleteReminderHint =>
+      'Diese Erinnerung und alle zugehörigen künftigen Mitteilungen werden gelöscht.';
+
+  @override
+  String get reminderText => 'Erinnerungstext';
+
+  @override
+  String get reminderPlaceholder => 'Zum Beispiel die Pflanzen gießen';
+
+  @override
+  String get reminderTimes => 'Uhrzeiten';
+
+  @override
+  String get reminderTimeHint =>
+      'Bis zu dreimal am Tag. Jede Mitteilung zählt einzeln.';
+
+  @override
+  String get addTime => 'Uhrzeit hinzufügen';
+
+  @override
+  String get removeTime => 'Uhrzeit entfernen';
+
+  @override
+  String get duplicateTime => 'Diese Uhrzeit ist bereits ausgewählt';
+
+  @override
+  String get noReminderTimes =>
+      'Alle Termine sind verstrichen. Ändere die Uhrzeit oder das Datum.';
+
+  @override
+  String get activeReminders => 'Aktiv';
+
+  @override
+  String get taskReminders => 'Aufgabenerinnerungen';
+
+  @override
+  String get noReminders => 'Noch keine Erinnerungen';
+
+  @override
+  String get noRemindersHint =>
+      'Wähle die Tage und Uhrzeiten, an denen du Mitteilungen erhalten möchtest.';
+
+  @override
+  String get pauseReminder => 'Pausieren';
+
+  @override
+  String get resumeReminder => 'Fortsetzen';
+
+  @override
+  String get paused => 'Pausiert';
+
+  @override
+  String get active => 'Aktiv';
+
+  @override
+  String get ended => 'Beendet';
+
+  @override
+  String get nextAlert => 'Nächste Mitteilung';
+
+  @override
+  String get alertSound => 'Ton';
+
+  @override
+  String get alertSounds => 'Mitteilungstöne';
+
+  @override
+  String get alerts => 'Mitteilungen';
+
+  @override
+  String get alertOff => 'Keine Mitteilung';
+
+  @override
+  String get alertAtStart => 'Zu Beginn';
+
+  @override
+  String get alertBefore => 'Vor Beginn';
+
+  @override
+  String get alertDenied =>
+      'Mitteilungen sind deaktiviert. Erlaube sie in den Systemeinstellungen.';
+
+  @override
+  String get alertFailed =>
+      'Mitteilungen konnten nicht aktualisiert werden. Versuche es erneut.';
+
+  @override
+  String get enableAlerts => 'Mitteilungen aktivieren';
+
+  @override
+  String get alertEnabled => 'Mitteilungen erlaubt';
+
+  @override
+  String get alertHorizon =>
+      'Denoti plant bis zu 60 anstehende Mitteilungen. Öffne die App, um den Zeitplan zu aktualisieren.';
+
+  @override
+  String get soundSystem => 'Systemton';
+
+  @override
+  String get soundSilent => 'Lautlos';
+
+  @override
+  String get soundInherit => 'Standard';
+
+  @override
+  String get soundDew => 'Tau';
+
+  @override
+  String get soundOrbit => 'Umlaufbahn';
+
+  @override
+  String get soundChime => 'Glöckchen';
+
+  @override
+  String get soundTide => 'Flut';
+
+  @override
+  String get soundAdd => 'Ton importieren';
+
+  @override
+  String get soundBuiltIn => 'Integrierte Töne';
+
+  @override
+  String get soundCustom => 'Meine Töne';
+
+  @override
+  String get soundPreview => 'Anhören';
+
+  @override
+  String get soundRemove => 'Ton löschen';
+
+  @override
+  String get soundRemoveHint =>
+      'Statt dieses Tons wird wieder der Standardton verwendet.';
+
+  @override
+  String get soundInvalid =>
+      'Der Ton konnte nicht geöffnet werden. Wähle eine andere Audiodatei.';
+
+  @override
+  String get soundLimit =>
+      'Wähle eine Audiodatei, die kürzer als 30 Sekunden ist.';
+
+  @override
+  String get soundGroups => 'Mitteilungsarten';
+
+  @override
+  String get soundAreaHint =>
+      'Der Ton des Bereichs hat Vorrang vor dem Gruppenton. Für einzelne Erinnerungen kannst du einen eigenen Ton wählen.';
+
+  @override
+  String get soundImportHint =>
+      'Die Audiodatei muss kürzer als 30 Sekunden sein. Sie wird auf diesem Gerät gespeichert.';
+
+  @override
+  String get reminderLabel => 'Erinnerung';
+
+  @override
   String get planAdd => 'Aufgabe hinzufügen';
 
   @override

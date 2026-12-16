@@ -70,6 +70,184 @@ class StringsPl extends Strings {
   String get plans => 'Plany';
 
   @override
+  String get tasks => 'Zadania';
+
+  @override
+  String get reminders => 'Przypomnienia';
+
+  @override
+  String get newReminder => 'Nowe przypomnienie';
+
+  @override
+  String get editReminder => 'Edytuj przypomnienie';
+
+  @override
+  String get addReminder => 'Dodaj przypomnienie';
+
+  @override
+  String get createReminder => 'Utwórz przypomnienie';
+
+  @override
+  String get deleteReminder => 'Usuń przypomnienie';
+
+  @override
+  String get deleteReminderHint =>
+      'To przypomnienie i wszystkie jego przyszłe powiadomienia zostaną usunięte.';
+
+  @override
+  String get reminderText => 'Treść przypomnienia';
+
+  @override
+  String get reminderPlaceholder => 'Na przykład podlać kwiaty';
+
+  @override
+  String get reminderTimes => 'Godziny powiadomień';
+
+  @override
+  String get reminderTimeHint =>
+      'Do trzech razy dziennie. Każde powiadomienie liczy się osobno.';
+
+  @override
+  String get addTime => 'Dodaj godzinę';
+
+  @override
+  String get removeTime => 'Usuń godzinę';
+
+  @override
+  String get duplicateTime => 'Ta godzina jest już wybrana';
+
+  @override
+  String get noReminderTimes =>
+      'Wszystkie terminy już minęły. Zmień godzinę lub datę.';
+
+  @override
+  String get activeReminders => 'Aktywne';
+
+  @override
+  String get taskReminders => 'Przypomnienia o zadaniach';
+
+  @override
+  String get noReminders => 'Brak przypomnień';
+
+  @override
+  String get noRemindersHint =>
+      'Wybierz dni i godziny, w których chcesz otrzymywać powiadomienia.';
+
+  @override
+  String get pauseReminder => 'Wstrzymaj';
+
+  @override
+  String get resumeReminder => 'Wznów';
+
+  @override
+  String get paused => 'Wstrzymane';
+
+  @override
+  String get active => 'Aktywne';
+
+  @override
+  String get ended => 'Zakończone';
+
+  @override
+  String get nextAlert => 'Następne powiadomienie';
+
+  @override
+  String get alertSound => 'Dźwięk';
+
+  @override
+  String get alertSounds => 'Dźwięki powiadomień';
+
+  @override
+  String get alerts => 'Powiadomienia';
+
+  @override
+  String get alertOff => 'Bez powiadomienia';
+
+  @override
+  String get alertAtStart => 'Na początku';
+
+  @override
+  String get alertBefore => 'Przed rozpoczęciem';
+
+  @override
+  String get alertDenied =>
+      'Powiadomienia są wyłączone. Zezwól na nie w ustawieniach systemu.';
+
+  @override
+  String get alertFailed =>
+      'Nie udało się zaktualizować powiadomień. Spróbuj ponownie.';
+
+  @override
+  String get enableAlerts => 'Włącz powiadomienia';
+
+  @override
+  String get alertEnabled => 'Powiadomienia dozwolone';
+
+  @override
+  String get alertHorizon =>
+      'Denoti planuje do 60 najbliższych powiadomień. Otwieraj aplikację, aby odświeżać harmonogram.';
+
+  @override
+  String get soundSystem => 'Systemowy';
+
+  @override
+  String get soundSilent => 'Bez dźwięku';
+
+  @override
+  String get soundInherit => 'Domyślny';
+
+  @override
+  String get soundDew => 'Rosa';
+
+  @override
+  String get soundOrbit => 'Orbita';
+
+  @override
+  String get soundChime => 'Dzwonek';
+
+  @override
+  String get soundTide => 'Przypływ';
+
+  @override
+  String get soundAdd => 'Importuj dźwięk';
+
+  @override
+  String get soundBuiltIn => 'Wbudowane dźwięki';
+
+  @override
+  String get soundCustom => 'Moje dźwięki';
+
+  @override
+  String get soundPreview => 'Odsłuchaj';
+
+  @override
+  String get soundRemove => 'Usuń dźwięk';
+
+  @override
+  String get soundRemoveHint => 'Ten dźwięk zostanie zastąpiony domyślnym.';
+
+  @override
+  String get soundInvalid =>
+      'Nie udało się otworzyć dźwięku. Wybierz inny plik audio.';
+
+  @override
+  String get soundLimit => 'Wybierz plik audio krótszy niż 30 sekund.';
+
+  @override
+  String get soundGroups => 'Typy powiadomień';
+
+  @override
+  String get soundAreaHint =>
+      'Dźwięk sfery ma pierwszeństwo przed dźwiękiem grupy. Dla pojedynczego przypomnienia możesz wybrać osobny dźwięk.';
+
+  @override
+  String get soundImportHint =>
+      'Nagranie musi trwać krócej niż 30 sekund. Plik jest przechowywany na tym urządzeniu.';
+
+  @override
+  String get reminderLabel => 'Przypomnienie';
+
+  @override
   String get planAdd => 'Dodaj zadanie';
 
   @override

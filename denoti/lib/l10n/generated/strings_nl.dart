@@ -70,6 +70,186 @@ class StringsNl extends Strings {
   String get plans => 'Plannen';
 
   @override
+  String get tasks => 'Taken';
+
+  @override
+  String get reminders => 'Herinneringen';
+
+  @override
+  String get newReminder => 'Nieuwe herinnering';
+
+  @override
+  String get editReminder => 'Wijzig herinnering';
+
+  @override
+  String get addReminder => 'Voeg herinnering toe';
+
+  @override
+  String get createReminder => 'Maak herinnering aan';
+
+  @override
+  String get deleteReminder => 'Verwijder herinnering';
+
+  @override
+  String get deleteReminderHint =>
+      'Deze herinnering en alle bijbehorende toekomstige meldingen worden verwijderd.';
+
+  @override
+  String get reminderText => 'Tekst van de herinnering';
+
+  @override
+  String get reminderPlaceholder => 'Bijvoorbeeld de planten water geven';
+
+  @override
+  String get reminderTimes => 'Tijdstippen van meldingen';
+
+  @override
+  String get reminderTimeHint =>
+      'Tot drie keer per dag. Elke melding telt apart mee.';
+
+  @override
+  String get addTime => 'Voeg tijdstip toe';
+
+  @override
+  String get removeTime => 'Verwijder tijdstip';
+
+  @override
+  String get duplicateTime => 'Dit tijdstip is al gekozen';
+
+  @override
+  String get noReminderTimes =>
+      'Alle tijdstippen zijn verstreken. Wijzig de tijd of de datum.';
+
+  @override
+  String get activeReminders => 'Actief';
+
+  @override
+  String get taskReminders => 'Taakherinneringen';
+
+  @override
+  String get noReminders => 'Nog geen herinneringen';
+
+  @override
+  String get noRemindersHint =>
+      'Kies op welke dagen en tijdstippen je meldingen wilt ontvangen.';
+
+  @override
+  String get pauseReminder => 'Pauzeer';
+
+  @override
+  String get resumeReminder => 'Hervat';
+
+  @override
+  String get paused => 'Gepauzeerd';
+
+  @override
+  String get active => 'Actief';
+
+  @override
+  String get ended => 'Beëindigd';
+
+  @override
+  String get nextAlert => 'Volgende melding';
+
+  @override
+  String get alertSound => 'Geluid';
+
+  @override
+  String get alertSounds => 'Meldingsgeluiden';
+
+  @override
+  String get alerts => 'Meldingen';
+
+  @override
+  String get alertOff => 'Geen melding';
+
+  @override
+  String get alertAtStart => 'Bij aanvang';
+
+  @override
+  String get alertBefore => 'Voor aanvang';
+
+  @override
+  String get alertDenied =>
+      'Meldingen zijn uitgeschakeld. Sta ze toe in de systeeminstellingen.';
+
+  @override
+  String get alertFailed =>
+      'De meldingen konden niet worden bijgewerkt. Probeer het opnieuw.';
+
+  @override
+  String get enableAlerts => 'Schakel meldingen in';
+
+  @override
+  String get alertEnabled => 'Meldingen toegestaan';
+
+  @override
+  String get alertHorizon =>
+      'Denoti plant tot 60 komende meldingen. Open de app om de planning bij te werken.';
+
+  @override
+  String get soundSystem => 'Systeemgeluid';
+
+  @override
+  String get soundSilent => 'Stil';
+
+  @override
+  String get soundInherit => 'Standaard';
+
+  @override
+  String get soundDew => 'Dauw';
+
+  @override
+  String get soundOrbit => 'Omloopbaan';
+
+  @override
+  String get soundChime => 'Belletje';
+
+  @override
+  String get soundTide => 'Vloed';
+
+  @override
+  String get soundAdd => 'Importeer geluid';
+
+  @override
+  String get soundBuiltIn => 'Ingebouwde geluiden';
+
+  @override
+  String get soundCustom => 'Mijn geluiden';
+
+  @override
+  String get soundPreview => 'Beluister';
+
+  @override
+  String get soundRemove => 'Verwijder geluid';
+
+  @override
+  String get soundRemoveHint =>
+      'Het standaardgeluid wordt weer gebruikt in plaats van dit geluid.';
+
+  @override
+  String get soundInvalid =>
+      'Kan dit geluid niet openen. Kies een ander audiobestand.';
+
+  @override
+  String get soundLimit =>
+      'Kies een audiobestand dat korter is dan 30 seconden.';
+
+  @override
+  String get soundGroups => 'Soorten meldingen';
+
+  @override
+  String get soundAreaHint =>
+      'Het geluid van het gebied gaat voor dat van de groep. Je kunt ook voor een aparte herinnering een geluid kiezen.';
+
+  @override
+  String get soundImportHint =>
+      'Het geluid moet korter zijn dan 30 seconden. Het bestand wordt op dit apparaat bewaard.';
+
+  @override
+  String get reminderLabel => 'Herinnering';
+
+  @override
   String get planAdd => 'Voeg taak toe';
 
   @override

@@ -69,6 +69,181 @@ class StringsAr extends Strings {
   String get plans => 'الخطط';
 
   @override
+  String get tasks => 'المهام';
+
+  @override
+  String get reminders => 'التذكيرات';
+
+  @override
+  String get newReminder => 'تذكير جديد';
+
+  @override
+  String get editReminder => 'تعديل التذكير';
+
+  @override
+  String get addReminder => 'إضافة تذكير';
+
+  @override
+  String get createReminder => 'إنشاء تذكير';
+
+  @override
+  String get deleteReminder => 'حذف التذكير';
+
+  @override
+  String get deleteReminderHint => 'سيُحذف هذا التذكير وجميع إشعاراته القادمة.';
+
+  @override
+  String get reminderText => 'نص التذكير';
+
+  @override
+  String get reminderPlaceholder => 'مثلًا، ريّ النباتات';
+
+  @override
+  String get reminderTimes => 'أوقات الإشعارات';
+
+  @override
+  String get reminderTimeHint =>
+      'حتى ثلاث مرات يوميًا. يُحتسب كل إشعار على حدة.';
+
+  @override
+  String get addTime => 'إضافة وقت';
+
+  @override
+  String get removeTime => 'إزالة الوقت';
+
+  @override
+  String get duplicateTime => 'سبق اختيار هذا الوقت';
+
+  @override
+  String get noReminderTimes =>
+      'مضت كل أوقات الإشعارات. غيّر الوقت أو التاريخ.';
+
+  @override
+  String get activeReminders => 'النشطة';
+
+  @override
+  String get taskReminders => 'تذكيرات المهام';
+
+  @override
+  String get noReminders => 'لا توجد تذكيرات بعد';
+
+  @override
+  String get noRemindersHint =>
+      'اختر الأيام والأوقات التي تريد تلقّي الإشعارات فيها.';
+
+  @override
+  String get pauseReminder => 'إيقاف مؤقت';
+
+  @override
+  String get resumeReminder => 'استئناف';
+
+  @override
+  String get paused => 'متوقف مؤقتًا';
+
+  @override
+  String get active => 'نشط';
+
+  @override
+  String get ended => 'انتهى';
+
+  @override
+  String get nextAlert => 'الإشعار التالي';
+
+  @override
+  String get alertSound => 'الصوت';
+
+  @override
+  String get alertSounds => 'أصوات الإشعارات';
+
+  @override
+  String get alerts => 'الإشعارات';
+
+  @override
+  String get alertOff => 'بلا إشعار';
+
+  @override
+  String get alertAtStart => 'عند البدء';
+
+  @override
+  String get alertBefore => 'قبل البدء';
+
+  @override
+  String get alertDenied => 'الإشعارات معطّلة. اسمح بها في إعدادات النظام.';
+
+  @override
+  String get alertFailed => 'تعذّر تحديث الإشعارات. حاول مرة أخرى.';
+
+  @override
+  String get enableAlerts => 'تفعيل الإشعارات';
+
+  @override
+  String get alertEnabled => 'الإشعارات مسموح بها';
+
+  @override
+  String get alertHorizon =>
+      'يجدول Denoti ما يصل إلى ٦٠ إشعارًا قادمًا. افتح التطبيق لتحديث الجدول.';
+
+  @override
+  String get soundSystem => 'صوت النظام';
+
+  @override
+  String get soundSilent => 'صامت';
+
+  @override
+  String get soundInherit => 'افتراضي';
+
+  @override
+  String get soundDew => 'الندى';
+
+  @override
+  String get soundOrbit => 'المدار';
+
+  @override
+  String get soundChime => 'الرنين';
+
+  @override
+  String get soundTide => 'المدّ';
+
+  @override
+  String get soundAdd => 'استيراد صوت';
+
+  @override
+  String get soundBuiltIn => 'أصوات مدمجة';
+
+  @override
+  String get soundCustom => 'أصواتي';
+
+  @override
+  String get soundPreview => 'استماع';
+
+  @override
+  String get soundRemove => 'حذف الصوت';
+
+  @override
+  String get soundRemoveHint =>
+      'ستعود العناصر التي تستخدم هذا الصوت إلى إعداداتها الافتراضية.';
+
+  @override
+  String get soundInvalid => 'تعذّر فتح الصوت. اختر ملفًا صوتيًا آخر.';
+
+  @override
+  String get soundLimit => 'اختر ملفًا صوتيًا تقلّ مدته عن ٣٠ ثانية.';
+
+  @override
+  String get soundGroups => 'أنواع الإشعارات';
+
+  @override
+  String get soundAreaHint =>
+      'لصوت الجانب أولوية على صوت المجموعة. يمكنك أيضًا اختيار صوت خاص لكل تذكير.';
+
+  @override
+  String get soundImportHint =>
+      'يجب أن تقلّ مدة الصوت عن ٣٠ ثانية. يُحفظ الملف على هذا الجهاز.';
+
+  @override
+  String get reminderLabel => 'تذكير';
+
+  @override
   String get planAdd => 'إضافة مهمة';
 
   @override

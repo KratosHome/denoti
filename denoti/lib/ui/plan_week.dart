@@ -44,6 +44,65 @@ class _PlanWeek extends StatelessWidget {
     );
   }
 
+  Widget header(BuildContext context, {required bool reminders}) {
+    final s = Strings.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                s.plans,
+                style: _title.copyWith(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (!reminders && selected != today)
+          IconButton(
+            key: const ValueKey('plan-today'),
+            tooltip: s.today,
+            onPressed: () => onSelect(today),
+            color: _lavender,
+            icon: const Icon(Icons.today_outlined, size: 21),
+          ),
+        if (!reminders)
+          IconButton(
+            key: const ValueKey('plan-prev-week'),
+            tooltip: s.planPrevWeek,
+            onPressed: _canBack ? () => _changeWeek(false) : null,
+            color: _lavender,
+            icon: const Icon(Icons.chevron_left_rounded),
+          ),
+        if (!reminders)
+          IconButton(
+            key: const ValueKey('plan-next-week'),
+            tooltip: s.planNextWeek,
+            onPressed: _canForward ? () => _changeWeek(true) : null,
+            color: _lavender,
+            icon: const Icon(Icons.chevron_right_rounded),
+          ),
+        const SizedBox(width: 8),
+        IconButton.filled(
+          key: ValueKey(reminders ? 'reminder-add' : 'plan-add'),
+          tooltip: reminders ? s.addReminder : s.planAdd,
+          style: IconButton.styleFrom(
+            backgroundColor: _lavender,
+            foregroundColor: _ink,
+            minimumSize: const Size.square(44),
+          ),
+          onPressed: onAdd,
+          icon: const Icon(Icons.add_rounded, size: 26),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
@@ -62,60 +121,6 @@ class _PlanWeek extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    s.plans,
-                    style: _title.copyWith(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (selected != today)
-              IconButton(
-                key: const ValueKey('plan-today'),
-                tooltip: s.today,
-                onPressed: () => onSelect(today),
-                color: _lavender,
-                icon: const Icon(Icons.today_outlined, size: 21),
-              ),
-            IconButton(
-              key: const ValueKey('plan-prev-week'),
-              tooltip: s.planPrevWeek,
-              onPressed: _canBack ? () => _changeWeek(false) : null,
-              color: _lavender,
-              icon: const Icon(Icons.chevron_left_rounded),
-            ),
-            IconButton(
-              key: const ValueKey('plan-next-week'),
-              tooltip: s.planNextWeek,
-              onPressed: _canForward ? () => _changeWeek(true) : null,
-              color: _lavender,
-              icon: const Icon(Icons.chevron_right_rounded),
-            ),
-            const SizedBox(width: 8),
-            IconButton.filled(
-              key: const ValueKey('plan-add'),
-              tooltip: s.planAdd,
-              style: IconButton.styleFrom(
-                backgroundColor: _lavender,
-                foregroundColor: _ink,
-                minimumSize: const Size.square(44),
-              ),
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_rounded, size: 26),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(

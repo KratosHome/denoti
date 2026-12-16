@@ -68,6 +68,176 @@ class StringsKo extends Strings {
   String get plans => '계획';
 
   @override
+  String get tasks => '할 일';
+
+  @override
+  String get reminders => '미리 알림';
+
+  @override
+  String get newReminder => '새 미리 알림';
+
+  @override
+  String get editReminder => '미리 알림 편집';
+
+  @override
+  String get addReminder => '미리 알림 추가';
+
+  @override
+  String get createReminder => '미리 알림 만들기';
+
+  @override
+  String get deleteReminder => '미리 알림 삭제';
+
+  @override
+  String get deleteReminderHint => '이 미리 알림과 앞으로 예정된 관련 알림이 모두 삭제돼요.';
+
+  @override
+  String get reminderText => '미리 알림 내용';
+
+  @override
+  String get reminderPlaceholder => '예를 들어 화분에 물 주기';
+
+  @override
+  String get reminderTimes => '알림 시간';
+
+  @override
+  String get reminderTimeHint => '하루 최대 3번까지 설정할 수 있어요. 알림이 울릴 때마다 1회로 계산해요.';
+
+  @override
+  String get addTime => '시간 추가';
+
+  @override
+  String get removeTime => '시간 삭제';
+
+  @override
+  String get duplicateTime => '이미 선택한 시간이에요';
+
+  @override
+  String get noReminderTimes => '모든 알림 시간이 지났어요. 시간이나 날짜를 바꿔 주세요.';
+
+  @override
+  String get activeReminders => '활성';
+
+  @override
+  String get taskReminders => '할 일 미리 알림';
+
+  @override
+  String get noReminders => '아직 미리 알림이 없어요';
+
+  @override
+  String get noRemindersHint => '알림을 받고 싶은 날짜와 시간을 선택해 주세요.';
+
+  @override
+  String get pauseReminder => '일시 정지';
+
+  @override
+  String get resumeReminder => '재개';
+
+  @override
+  String get paused => '일시 정지됨';
+
+  @override
+  String get active => '활성';
+
+  @override
+  String get ended => '종료됨';
+
+  @override
+  String get nextAlert => '다음 알림';
+
+  @override
+  String get alertSound => '소리';
+
+  @override
+  String get alertSounds => '알림음';
+
+  @override
+  String get alerts => '알림';
+
+  @override
+  String get alertOff => '알림 없음';
+
+  @override
+  String get alertAtStart => '시작할 때';
+
+  @override
+  String get alertBefore => '시작 전';
+
+  @override
+  String get alertDenied => '알림이 꺼져 있어요. 시스템 설정에서 알림을 허용해 주세요.';
+
+  @override
+  String get alertFailed => '알림을 업데이트하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get enableAlerts => '알림 켜기';
+
+  @override
+  String get alertEnabled => '알림 허용됨';
+
+  @override
+  String get alertHorizon =>
+      'Denoti는 곧 다가올 알림을 최대 60개까지 예약해요. 앱을 열면 일정이 업데이트돼요.';
+
+  @override
+  String get soundSystem => '시스템 알림음';
+
+  @override
+  String get soundSilent => '무음';
+
+  @override
+  String get soundInherit => '기본값';
+
+  @override
+  String get soundDew => '이슬';
+
+  @override
+  String get soundOrbit => '궤도';
+
+  @override
+  String get soundChime => '종소리';
+
+  @override
+  String get soundTide => '밀물';
+
+  @override
+  String get soundAdd => '소리 가져오기';
+
+  @override
+  String get soundBuiltIn => '기본 제공 소리';
+
+  @override
+  String get soundCustom => '내 소리';
+
+  @override
+  String get soundPreview => '미리 듣기';
+
+  @override
+  String get soundRemove => '소리 삭제';
+
+  @override
+  String get soundRemoveHint => '이 소리를 사용하는 항목은 기본 설정으로 돌아가요.';
+
+  @override
+  String get soundInvalid => '소리를 열 수 없어요. 다른 오디오 파일을 선택해 주세요.';
+
+  @override
+  String get soundLimit => '30초 미만의 오디오 파일을 선택해 주세요.';
+
+  @override
+  String get soundGroups => '알림 유형';
+
+  @override
+  String get soundAreaHint =>
+      '영역별 알림음이 그룹 알림음보다 우선해요. 미리 알림마다 소리를 따로 선택할 수도 있어요.';
+
+  @override
+  String get soundImportHint => '오디오는 30초 미만이어야 해요. 파일은 이 기기에 저장돼요.';
+
+  @override
+  String get reminderLabel => '미리 알림';
+
+  @override
   String get planAdd => '할 일 추가';
 
   @override

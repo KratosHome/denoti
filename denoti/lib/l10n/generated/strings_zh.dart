@@ -67,6 +67,174 @@ class StringsZh extends Strings {
   String get plans => '计划';
 
   @override
+  String get tasks => '任务';
+
+  @override
+  String get reminders => '提醒';
+
+  @override
+  String get newReminder => '新建提醒';
+
+  @override
+  String get editReminder => '编辑提醒';
+
+  @override
+  String get addReminder => '添加提醒';
+
+  @override
+  String get createReminder => '创建提醒';
+
+  @override
+  String get deleteReminder => '删除提醒';
+
+  @override
+  String get deleteReminderHint => '此提醒及其所有待发送的通知都将被删除。';
+
+  @override
+  String get reminderText => '提醒内容';
+
+  @override
+  String get reminderPlaceholder => '例如，给花浇水';
+
+  @override
+  String get reminderTimes => '通知时间';
+
+  @override
+  String get reminderTimeHint => '每天最多三次，每次通知单独计数。';
+
+  @override
+  String get addTime => '添加时间';
+
+  @override
+  String get removeTime => '移除时间';
+
+  @override
+  String get duplicateTime => '已选择此时间';
+
+  @override
+  String get noReminderTimes => '所有通知时间都已过，请更改时间或日期。';
+
+  @override
+  String get activeReminders => '已启用';
+
+  @override
+  String get taskReminders => '任务提醒';
+
+  @override
+  String get noReminders => '暂无提醒';
+
+  @override
+  String get noRemindersHint => '选择要接收通知的日期和时间。';
+
+  @override
+  String get pauseReminder => '暂停';
+
+  @override
+  String get resumeReminder => '恢复';
+
+  @override
+  String get paused => '已暂停';
+
+  @override
+  String get active => '已启用';
+
+  @override
+  String get ended => '已结束';
+
+  @override
+  String get nextAlert => '下次通知';
+
+  @override
+  String get alertSound => '声音';
+
+  @override
+  String get alertSounds => '通知声音';
+
+  @override
+  String get alerts => '通知';
+
+  @override
+  String get alertOff => '不通知';
+
+  @override
+  String get alertAtStart => '开始时';
+
+  @override
+  String get alertBefore => '开始前';
+
+  @override
+  String get alertDenied => '通知已关闭，请在系统设置中允许通知。';
+
+  @override
+  String get alertFailed => '无法更新通知，请重试。';
+
+  @override
+  String get enableAlerts => '启用通知';
+
+  @override
+  String get alertEnabled => '已允许通知';
+
+  @override
+  String get alertHorizon => 'Denoti 会预先安排最近的 60 条通知。打开应用即可更新计划。';
+
+  @override
+  String get soundSystem => '系统声音';
+
+  @override
+  String get soundSilent => '静音';
+
+  @override
+  String get soundInherit => '默认';
+
+  @override
+  String get soundDew => '露珠';
+
+  @override
+  String get soundOrbit => '轨道';
+
+  @override
+  String get soundChime => '风铃';
+
+  @override
+  String get soundTide => '潮汐';
+
+  @override
+  String get soundAdd => '导入声音';
+
+  @override
+  String get soundBuiltIn => '内置声音';
+
+  @override
+  String get soundCustom => '我的声音';
+
+  @override
+  String get soundPreview => '试听';
+
+  @override
+  String get soundRemove => '删除声音';
+
+  @override
+  String get soundRemoveHint => '使用此声音的项目将恢复为默认设置。';
+
+  @override
+  String get soundInvalid => '无法打开此声音，请选择其他音频文件。';
+
+  @override
+  String get soundLimit => '请选择时长不足 30 秒的音频文件。';
+
+  @override
+  String get soundGroups => '通知类型';
+
+  @override
+  String get soundAreaHint => '分类声音优先于分组声音。你也可以为单条提醒单独设置声音。';
+
+  @override
+  String get soundImportHint => '音频时长须少于 30 秒，文件会保存在此设备上。';
+
+  @override
+  String get reminderLabel => '提醒';
+
+  @override
   String get planAdd => '添加任务';
 
   @override

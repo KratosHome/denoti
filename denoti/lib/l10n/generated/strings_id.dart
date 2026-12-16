@@ -70,6 +70,184 @@ class StringsId extends Strings {
   String get plans => 'Rencana';
 
   @override
+  String get tasks => 'Tugas';
+
+  @override
+  String get reminders => 'Pengingat';
+
+  @override
+  String get newReminder => 'Pengingat baru';
+
+  @override
+  String get editReminder => 'Edit pengingat';
+
+  @override
+  String get addReminder => 'Tambah pengingat';
+
+  @override
+  String get createReminder => 'Buat pengingat';
+
+  @override
+  String get deleteReminder => 'Hapus pengingat';
+
+  @override
+  String get deleteReminderHint =>
+      'Pengingat ini beserta semua notifikasi mendatangnya akan dihapus.';
+
+  @override
+  String get reminderText => 'Teks pengingat';
+
+  @override
+  String get reminderPlaceholder => 'Misalnya, menyiram tanaman';
+
+  @override
+  String get reminderTimes => 'Waktu notifikasi';
+
+  @override
+  String get reminderTimeHint =>
+      'Hingga tiga kali sehari. Setiap notifikasi dihitung terpisah.';
+
+  @override
+  String get addTime => 'Tambah waktu';
+
+  @override
+  String get removeTime => 'Hapus waktu';
+
+  @override
+  String get duplicateTime => 'Waktu ini sudah dipilih';
+
+  @override
+  String get noReminderTimes =>
+      'Semua waktu notifikasi sudah lewat. Ubah waktu atau tanggalnya.';
+
+  @override
+  String get activeReminders => 'Aktif';
+
+  @override
+  String get taskReminders => 'Pengingat tugas';
+
+  @override
+  String get noReminders => 'Belum ada pengingat';
+
+  @override
+  String get noRemindersHint =>
+      'Pilih hari dan waktu untuk menerima notifikasi.';
+
+  @override
+  String get pauseReminder => 'Jeda';
+
+  @override
+  String get resumeReminder => 'Lanjutkan';
+
+  @override
+  String get paused => 'Dijeda';
+
+  @override
+  String get active => 'Aktif';
+
+  @override
+  String get ended => 'Selesai';
+
+  @override
+  String get nextAlert => 'Notifikasi berikutnya';
+
+  @override
+  String get alertSound => 'Bunyi';
+
+  @override
+  String get alertSounds => 'Bunyi notifikasi';
+
+  @override
+  String get alerts => 'Notifikasi';
+
+  @override
+  String get alertOff => 'Tanpa notifikasi';
+
+  @override
+  String get alertAtStart => 'Saat mulai';
+
+  @override
+  String get alertBefore => 'Sebelum mulai';
+
+  @override
+  String get alertDenied =>
+      'Notifikasi dinonaktifkan. Izinkan notifikasi di pengaturan sistem.';
+
+  @override
+  String get alertFailed => 'Gagal memperbarui notifikasi. Coba lagi.';
+
+  @override
+  String get enableAlerts => 'Aktifkan notifikasi';
+
+  @override
+  String get alertEnabled => 'Notifikasi diizinkan';
+
+  @override
+  String get alertHorizon =>
+      'Denoti menjadwalkan hingga 60 notifikasi berikutnya. Buka aplikasi untuk memperbarui jadwal.';
+
+  @override
+  String get soundSystem => 'Bunyi sistem';
+
+  @override
+  String get soundSilent => 'Hening';
+
+  @override
+  String get soundInherit => 'Default';
+
+  @override
+  String get soundDew => 'Embun';
+
+  @override
+  String get soundOrbit => 'Orbit';
+
+  @override
+  String get soundChime => 'Lonceng';
+
+  @override
+  String get soundTide => 'Pasang';
+
+  @override
+  String get soundAdd => 'Impor bunyi';
+
+  @override
+  String get soundBuiltIn => 'Bunyi bawaan';
+
+  @override
+  String get soundCustom => 'Bunyi saya';
+
+  @override
+  String get soundPreview => 'Dengarkan';
+
+  @override
+  String get soundRemove => 'Hapus bunyi';
+
+  @override
+  String get soundRemoveHint =>
+      'Pengaturan yang menggunakan bunyi ini akan kembali ke default.';
+
+  @override
+  String get soundInvalid =>
+      'Tidak dapat membuka bunyi ini. Pilih file audio lain.';
+
+  @override
+  String get soundLimit => 'Pilih file audio berdurasi kurang dari 30 detik.';
+
+  @override
+  String get soundGroups => 'Jenis notifikasi';
+
+  @override
+  String get soundAreaHint =>
+      'Bunyi aspek lebih diutamakan daripada bunyi grup. Kamu juga bisa memilih bunyi khusus untuk setiap pengingat.';
+
+  @override
+  String get soundImportHint =>
+      'Audio harus berdurasi kurang dari 30 detik. File disimpan di perangkat ini.';
+
+  @override
+  String get reminderLabel => 'Pengingat';
+
+  @override
   String get planAdd => 'Tambah tugas';
 
   @override

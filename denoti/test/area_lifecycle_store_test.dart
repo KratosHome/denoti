@@ -4,6 +4,8 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'v6_fixture.dart';
+
 void main() {
   final day = DateTime(2024, 2, 29);
   final period = Period(start: day, end: day);
@@ -62,6 +64,7 @@ void main() {
           ..saveDay(day, noEntry, {'custom': record}, tracking: tracking)
           ..close();
         final db = sqlite3.open('${dir.path}/denoti.sqlite');
+        restoreV6Fixture(db);
         db.execute('''
         DROP TABLE plan_days;
         DROP TABLE plan_schedules;

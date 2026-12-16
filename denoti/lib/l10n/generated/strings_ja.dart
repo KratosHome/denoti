@@ -68,6 +68,174 @@ class StringsJa extends Strings {
   String get plans => '予定';
 
   @override
+  String get tasks => 'タスク';
+
+  @override
+  String get reminders => 'リマインダー';
+
+  @override
+  String get newReminder => '新しいリマインダー';
+
+  @override
+  String get editReminder => 'リマインダーを編集';
+
+  @override
+  String get addReminder => 'リマインダーを追加';
+
+  @override
+  String get createReminder => 'リマインダーを作成';
+
+  @override
+  String get deleteReminder => 'リマインダーを削除';
+
+  @override
+  String get deleteReminderHint => 'このリマインダーと今後の通知がすべて削除されます。';
+
+  @override
+  String get reminderText => 'リマインダーの内容';
+
+  @override
+  String get reminderPlaceholder => '例：植物に水をやる';
+
+  @override
+  String get reminderTimes => '通知時刻';
+
+  @override
+  String get reminderTimeHint => '1日3回まで。通知ごとに1回として数えます。';
+
+  @override
+  String get addTime => '時刻を追加';
+
+  @override
+  String get removeTime => '時刻を削除';
+
+  @override
+  String get duplicateTime => 'この時刻はすでに選択されています';
+
+  @override
+  String get noReminderTimes => 'すべての通知時刻が過ぎています。時刻または日付を変更してください。';
+
+  @override
+  String get activeReminders => '有効';
+
+  @override
+  String get taskReminders => 'タスクのリマインダー';
+
+  @override
+  String get noReminders => 'リマインダーはまだありません';
+
+  @override
+  String get noRemindersHint => '通知を受け取りたい日と時刻を選んでください。';
+
+  @override
+  String get pauseReminder => '一時停止';
+
+  @override
+  String get resumeReminder => '再開';
+
+  @override
+  String get paused => '一時停止中';
+
+  @override
+  String get active => '有効';
+
+  @override
+  String get ended => '終了';
+
+  @override
+  String get nextAlert => '次の通知';
+
+  @override
+  String get alertSound => 'サウンド';
+
+  @override
+  String get alertSounds => '通知音';
+
+  @override
+  String get alerts => '通知';
+
+  @override
+  String get alertOff => '通知なし';
+
+  @override
+  String get alertAtStart => '開始時';
+
+  @override
+  String get alertBefore => '開始前';
+
+  @override
+  String get alertDenied => '通知がオフになっています。システム設定で許可してください。';
+
+  @override
+  String get alertFailed => '通知を更新できませんでした。もう一度お試しください。';
+
+  @override
+  String get enableAlerts => '通知をオンにする';
+
+  @override
+  String get alertEnabled => '通知は許可されています';
+
+  @override
+  String get alertHorizon => 'Denoti は直近の通知を最大60件まで予約します。アプリを開くとスケジュールが更新されます。';
+
+  @override
+  String get soundSystem => 'システムの通知音';
+
+  @override
+  String get soundSilent => '消音';
+
+  @override
+  String get soundInherit => 'デフォルト';
+
+  @override
+  String get soundDew => '朝露';
+
+  @override
+  String get soundOrbit => '軌道';
+
+  @override
+  String get soundChime => 'チャイム';
+
+  @override
+  String get soundTide => '潮騒';
+
+  @override
+  String get soundAdd => 'サウンドを読み込む';
+
+  @override
+  String get soundBuiltIn => '内蔵サウンド';
+
+  @override
+  String get soundCustom => 'マイサウンド';
+
+  @override
+  String get soundPreview => '試聴';
+
+  @override
+  String get soundRemove => 'サウンドを削除';
+
+  @override
+  String get soundRemoveHint => 'このサウンドを使っている項目はデフォルト設定に戻ります。';
+
+  @override
+  String get soundInvalid => 'サウンドを開けませんでした。別の音声ファイルを選んでください。';
+
+  @override
+  String get soundLimit => '30秒未満の音声ファイルを選んでください。';
+
+  @override
+  String get soundGroups => '通知の種類';
+
+  @override
+  String get soundAreaHint => '項目の通知音はグループの通知音より優先されます。リマインダーごとに個別の通知音も選べます。';
+
+  @override
+  String get soundImportHint => '30秒未満の音声に対応しています。ファイルはこのデバイスに保存されます。';
+
+  @override
+  String get reminderLabel => 'リマインダー';
+
+  @override
   String get planAdd => 'タスクを追加';
 
   @override

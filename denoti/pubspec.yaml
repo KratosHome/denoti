@@ -25,6 +25,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/alerts/
     - assets/icon.png
     - assets/landscape.png
     - assets/OFL.txt

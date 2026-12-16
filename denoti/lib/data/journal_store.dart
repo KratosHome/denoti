@@ -12,13 +12,14 @@ export 'recurrence.dart';
 export 'trackers.dart';
 
 part 'plans.dart';
+part 'reminders.dart';
 
 typedef Entry = ({int? mood, String note});
 
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 6;
+  static const _schemaVersion = 7;
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),
@@ -166,6 +167,9 @@ class JournalStore {
     } else if (version == 5) {
       _db.execute(_upgradePlanSchedules);
     }
+    if (version < 7) {
+      _db.execute(_reminderSchema);
+    }
     _db.userVersion = _schemaVersion;
   }
 
@@ -189,6 +193,16 @@ class JournalStore {
 
   // A journal day is a calendar date, independent of UTC offsets and DST.
   static String _key(DateTime day) => day.toIso8601String().split('T').first;
+
+  void _checkScheduleArea(String? id) {
+    if (id == null) return;
+    if (id == 'cycle' ||
+        _db.select('SELECT 1 FROM areas WHERE id = ? AND removed = 0', [
+          id,
+        ]).isEmpty) {
+      throw ArgumentError.value(id, 'areaId', 'Unknown or unavailable area');
+    }
+  }
 
   TrackerSettings get trackerSettings {
     final row = _db.select('SELECT * FROM tracker_settings').single;

@@ -244,6 +244,342 @@ abstract class Strings {
   /// **'Plans'**
   String get plans;
 
+  /// No description provided for @tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasks;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @newReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'New reminder'**
+  String get newReminder;
+
+  /// No description provided for @editReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get editReminder;
+
+  /// No description provided for @addReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminder'**
+  String get addReminder;
+
+  /// No description provided for @createReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create reminder'**
+  String get createReminder;
+
+  /// No description provided for @deleteReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder'**
+  String get deleteReminder;
+
+  /// No description provided for @deleteReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder and all its upcoming notifications will be deleted.'**
+  String get deleteReminderHint;
+
+  /// No description provided for @reminderText.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder text'**
+  String get reminderText;
+
+  /// No description provided for @reminderPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, water the plants'**
+  String get reminderPlaceholder;
+
+  /// No description provided for @reminderTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification times'**
+  String get reminderTimes;
+
+  /// No description provided for @reminderTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to three times a day. Each notification counts separately.'**
+  String get reminderTimeHint;
+
+  /// No description provided for @addTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time'**
+  String get addTime;
+
+  /// No description provided for @removeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove time'**
+  String get removeTime;
+
+  /// No description provided for @duplicateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This time is already selected'**
+  String get duplicateTime;
+
+  /// No description provided for @noReminderTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'All notification times have passed. Change the time or date.'**
+  String get noReminderTimes;
+
+  /// No description provided for @activeReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeReminders;
+
+  /// No description provided for @taskReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Task reminders'**
+  String get taskReminders;
+
+  /// No description provided for @noReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders yet'**
+  String get noReminders;
+
+  /// No description provided for @noRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the days and times when you want to be notified.'**
+  String get noRemindersHint;
+
+  /// No description provided for @pauseReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseReminder;
+
+  /// No description provided for @resumeReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeReminder;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get active;
+
+  /// No description provided for @ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get ended;
+
+  /// No description provided for @nextAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Next notification'**
+  String get nextAlert;
+
+  /// No description provided for @alertSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get alertSound;
+
+  /// No description provided for @alertSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification sounds'**
+  String get alertSounds;
+
+  /// No description provided for @alerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get alerts;
+
+  /// No description provided for @alertOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No notification'**
+  String get alertOff;
+
+  /// No description provided for @alertAtStart.
+  ///
+  /// In en, this message translates to:
+  /// **'At start'**
+  String get alertAtStart;
+
+  /// No description provided for @alertBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before start'**
+  String get alertBefore;
+
+  /// No description provided for @alertDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off. Allow them in system settings.'**
+  String get alertDenied;
+
+  /// No description provided for @alertFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update notifications. Try again.'**
+  String get alertFailed;
+
+  /// No description provided for @enableAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get enableAlerts;
+
+  /// No description provided for @alertEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications allowed'**
+  String get alertEnabled;
+
+  /// No description provided for @alertHorizon.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti schedules up to 60 upcoming notifications. Open the app to refresh the schedule.'**
+  String get alertHorizon;
+
+  /// No description provided for @soundSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System sound'**
+  String get soundSystem;
+
+  /// No description provided for @soundSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get soundSilent;
+
+  /// No description provided for @soundInherit.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get soundInherit;
+
+  /// No description provided for @soundDew.
+  ///
+  /// In en, this message translates to:
+  /// **'Dew'**
+  String get soundDew;
+
+  /// No description provided for @soundOrbit.
+  ///
+  /// In en, this message translates to:
+  /// **'Orbit'**
+  String get soundOrbit;
+
+  /// No description provided for @soundChime.
+  ///
+  /// In en, this message translates to:
+  /// **'Chime'**
+  String get soundChime;
+
+  /// No description provided for @soundTide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tide'**
+  String get soundTide;
+
+  /// No description provided for @soundAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Import sound'**
+  String get soundAdd;
+
+  /// No description provided for @soundBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in sounds'**
+  String get soundBuiltIn;
+
+  /// No description provided for @soundCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'My sounds'**
+  String get soundCustom;
+
+  /// No description provided for @soundPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview sound'**
+  String get soundPreview;
+
+  /// No description provided for @soundRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sound'**
+  String get soundRemove;
+
+  /// No description provided for @soundRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Selections using this sound will revert to their defaults.'**
+  String get soundRemoveHint;
+
+  /// No description provided for @soundInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open this sound. Choose another audio file.'**
+  String get soundInvalid;
+
+  /// No description provided for @soundLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an audio file shorter than 30 seconds.'**
+  String get soundLimit;
+
+  /// No description provided for @soundGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification types'**
+  String get soundGroups;
+
+  /// No description provided for @soundAreaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The area sound overrides the group sound. You can also choose a sound for an individual reminder.'**
+  String get soundAreaHint;
+
+  /// No description provided for @soundImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio must be under 30 seconds. The file is stored on this device.'**
+  String get soundImportHint;
+
+  /// No description provided for @reminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminderLabel;
+
   /// No description provided for @planAdd.
   ///
   /// In en, this message translates to:

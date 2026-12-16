@@ -71,6 +71,183 @@ class StringsBn extends Strings {
   String get plans => 'পরিকল্পনা';
 
   @override
+  String get tasks => 'কাজ';
+
+  @override
+  String get reminders => 'রিমাইন্ডার';
+
+  @override
+  String get newReminder => 'নতুন রিমাইন্ডার';
+
+  @override
+  String get editReminder => 'রিমাইন্ডার সম্পাদনা করুন';
+
+  @override
+  String get addReminder => 'রিমাইন্ডার যোগ করুন';
+
+  @override
+  String get createReminder => 'রিমাইন্ডার তৈরি করুন';
+
+  @override
+  String get deleteReminder => 'রিমাইন্ডার মুছুন';
+
+  @override
+  String get deleteReminderHint =>
+      'এই রিমাইন্ডার ও এর জন্য নির্ধারিত সব আসন্ন বিজ্ঞপ্তি মুছে যাবে।';
+
+  @override
+  String get reminderText => 'রিমাইন্ডারের বার্তা';
+
+  @override
+  String get reminderPlaceholder => 'যেমন, গাছে পানি দেওয়া';
+
+  @override
+  String get reminderTimes => 'বিজ্ঞপ্তির সময়';
+
+  @override
+  String get reminderTimeHint =>
+      'দিনে সর্বোচ্চ তিনবার। প্রতিটি বিজ্ঞপ্তি আলাদাভাবে গণনা করা হয়।';
+
+  @override
+  String get addTime => 'সময় যোগ করুন';
+
+  @override
+  String get removeTime => 'সময় সরান';
+
+  @override
+  String get duplicateTime => 'এই সময়টি আগেই বেছে নেওয়া হয়েছে';
+
+  @override
+  String get noReminderTimes =>
+      'সব বিজ্ঞপ্তির সময় পেরিয়ে গেছে। সময় বা তারিখ বদলান।';
+
+  @override
+  String get activeReminders => 'সক্রিয়';
+
+  @override
+  String get taskReminders => 'কাজের রিমাইন্ডার';
+
+  @override
+  String get noReminders => 'এখনও কোনো রিমাইন্ডার নেই';
+
+  @override
+  String get noRemindersHint =>
+      'যে দিন ও সময়ে বিজ্ঞপ্তি পেতে চান, তা বেছে নিন।';
+
+  @override
+  String get pauseReminder => 'বিরতি দিন';
+
+  @override
+  String get resumeReminder => 'আবার চালু করুন';
+
+  @override
+  String get paused => 'বিরতিতে আছে';
+
+  @override
+  String get active => 'সক্রিয়';
+
+  @override
+  String get ended => 'শেষ হয়েছে';
+
+  @override
+  String get nextAlert => 'পরের বিজ্ঞপ্তি';
+
+  @override
+  String get alertSound => 'শব্দ';
+
+  @override
+  String get alertSounds => 'বিজ্ঞপ্তির শব্দ';
+
+  @override
+  String get alerts => 'বিজ্ঞপ্তি';
+
+  @override
+  String get alertOff => 'কোনো বিজ্ঞপ্তি নয়';
+
+  @override
+  String get alertAtStart => 'শুরুতে';
+
+  @override
+  String get alertBefore => 'শুরুর আগে';
+
+  @override
+  String get alertDenied =>
+      'বিজ্ঞপ্তি বন্ধ আছে। সিস্টেম সেটিংসে বিজ্ঞপ্তির অনুমতি দিন।';
+
+  @override
+  String get alertFailed => 'বিজ্ঞপ্তি আপডেট করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get enableAlerts => 'বিজ্ঞপ্তি চালু করুন';
+
+  @override
+  String get alertEnabled => 'বিজ্ঞপ্তির অনুমতি আছে';
+
+  @override
+  String get alertHorizon =>
+      'Denoti পরবর্তী সর্বোচ্চ ৬০টি বিজ্ঞপ্তির সময় নির্ধারণ করে। সময়সূচি আপডেট করতে অ্যাপটি খুলুন।';
+
+  @override
+  String get soundSystem => 'সিস্টেমের শব্দ';
+
+  @override
+  String get soundSilent => 'নিঃশব্দ';
+
+  @override
+  String get soundInherit => 'ডিফল্ট';
+
+  @override
+  String get soundDew => 'শিশির';
+
+  @override
+  String get soundOrbit => 'কক্ষপথ';
+
+  @override
+  String get soundChime => 'ঘণ্টা';
+
+  @override
+  String get soundTide => 'জোয়ার';
+
+  @override
+  String get soundAdd => 'শব্দ আমদানি করুন';
+
+  @override
+  String get soundBuiltIn => 'অ্যাপের শব্দ';
+
+  @override
+  String get soundCustom => 'আমার শব্দ';
+
+  @override
+  String get soundPreview => 'শুনুন';
+
+  @override
+  String get soundRemove => 'শব্দ মুছুন';
+
+  @override
+  String get soundRemoveHint =>
+      'এই শব্দ ব্যবহার করা সেটিংগুলো আবার ডিফল্ট হয়ে যাবে।';
+
+  @override
+  String get soundInvalid => 'এই শব্দটি খোলা যায়নি। অন্য অডিও ফাইল বেছে নিন।';
+
+  @override
+  String get soundLimit => '৩০ সেকেন্ডের কম দৈর্ঘ্যের অডিও ফাইল বেছে নিন।';
+
+  @override
+  String get soundGroups => 'বিজ্ঞপ্তির ধরন';
+
+  @override
+  String get soundAreaHint =>
+      'বিষয়ের শব্দ গ্রুপের শব্দের চেয়ে অগ্রাধিকার পায়। প্রতিটি রিমাইন্ডারের জন্য আলাদা শব্দও বেছে নিতে পারেন।';
+
+  @override
+  String get soundImportHint =>
+      'অডিওর দৈর্ঘ্য ৩০ সেকেন্ডের কম হতে হবে। ফাইলটি এই ডিভাইসে সংরক্ষিত থাকবে।';
+
+  @override
+  String get reminderLabel => 'রিমাইন্ডার';
+
+  @override
   String get planAdd => 'কাজ যোগ করুন';
 
   @override

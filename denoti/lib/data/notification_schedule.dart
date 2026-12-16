@@ -1,0 +1,181 @@
+import 'journal_store.dart';
+
+/// One local notification. Keep the linked record in Dart only.
+final class PlannedAlert {
+  const PlannedAlert({
+    required this.id,
+    required this.date,
+    required this.body,
+    required this.sound,
+    this.plan,
+    this.reminder,
+  });
+
+  final String id, body, sound;
+  final DateTime date;
+  final PlanOccurrence? plan;
+  final ReminderItem? reminder;
+
+  Map<String, Object> toMap() => {
+    'id': id,
+    'date': [date.year, date.month, date.day, date.hour, date.minute],
+    'body': body,
+    'sound': sound,
+  };
+}
+
+String effectiveSound(
+  JournalStore store,
+  String group, {
+  String? areaId,
+  String? override,
+}) =>
+    override ??
+    (areaId == null ? null : store.soundFor('area:$areaId')) ??
+    store.soundFor(group) ??
+    'system';
+
+/// Merge all enabled sources before applying the native pending-request limit.
+List<PlannedAlert> plannedAlerts(
+  JournalStore store,
+  DateTime now, {
+  int limit = 60,
+}) {
+  if (limit <= 0) return const [];
+  return _soonest([
+    ..._taskAlerts(store, now, limit),
+    for (final item in store.reminders())
+      if (!item.paused)
+        ...upcomingReminders(item, now, limit: limit, store: store),
+  ], limit);
+}
+
+/// One row per task series, even if many dates are queued on the device.
+List<PlannedAlert> upcomingTasks(
+  JournalStore store,
+  DateTime now, {
+  int limit = 100,
+}) {
+  if (limit <= 0) return const [];
+  final next = <int, PlannedAlert>{};
+  for (final alert in _taskAlerts(store, now, 1)) {
+    final id = alert.plan!.id;
+    final previous = next[id];
+    if (previous == null || _compare(alert, previous) < 0) next[id] = alert;
+  }
+  return _soonest(next.values.toList(), limit);
+}
+
+Iterable<PlannedAlert> _taskAlerts(
+  JournalStore store,
+  DateTime now,
+  int limit,
+) sync* {
+  final local = now.toLocal();
+  final today = DateTime(local.year, local.month, local.day);
+  // A single-day override at 00:00 can fire before the preceding day's
+  // late task. Include one extra date per series before sorting by alert.
+  final tasks = store.notifiedPlans(
+    today,
+    limit + 1,
+    include: (item) => _taskTime(item)?.isAfter(now) ?? false,
+  );
+  final sounds = <String?, String>{};
+  for (final item in tasks) {
+    final task = item.plan;
+    yield PlannedAlert(
+      id: 'denoti.plan.${item.id}.${_dayKey(item.date)}',
+      date: _taskTime(item)!,
+      body: task.title,
+      sound: sounds.putIfAbsent(
+        task.areaId,
+        () => effectiveSound(store, 'task', areaId: task.areaId),
+      ),
+      plan: item,
+    );
+  }
+}
+
+DateTime? _taskTime(PlanOccurrence item) {
+  final start = _localTime(item.date, item.plan.minutes);
+  return start?.subtract(Duration(minutes: item.plan.notifyBefore!));
+}
+
+/// Preview the schedule even while paused. Past slots use their original
+/// position in a counted series, so resuming never replays missed alerts.
+List<PlannedAlert> upcomingReminders(
+  ReminderItem item,
+  DateTime now, {
+  int limit = 4,
+  JournalStore? store,
+}) {
+  if (limit <= 0) return const [];
+  final draft = item.draft;
+  final count = draft.rule.count;
+  final sound = store == null
+      ? draft.sound ?? 'system'
+      : effectiveSound(
+          store,
+          'reminder',
+          areaId: draft.areaId,
+          override: draft.sound,
+        );
+  // Unbounded series jump straight to today. Counted series have at most
+  // 99 slots and must count each selected time, not just each calendar day.
+  final first = count == null ? now.toLocal() : draft.start;
+  final dates = draft.rule.datesBetween(
+    draft.start,
+    first,
+    DateTime(9999, 12, 31),
+  );
+  final result = <PlannedAlert>[];
+  var elapsedSlots = 0;
+  for (final day in dates) {
+    for (final minutes in draft.times) {
+      if (elapsedSlots == count) return result;
+      elapsedSlots++;
+      final date = _localTime(day, minutes);
+      if (date == null || !date.isAfter(now)) continue;
+      result.add(
+        PlannedAlert(
+          id: 'denoti.reminder.${item.id}.${_dayKey(day)}.$minutes',
+          date: date,
+          body: draft.title,
+          sound: sound,
+          reminder: item,
+        ),
+      );
+      if (result.length == limit) return result;
+    }
+  }
+  return result;
+}
+
+// Floating local times follow the device's time zone. Skip a nonexistent
+// minute in a spring gap and use the first occurrence of a repeated minute.
+DateTime? _localTime(DateTime day, int minutes) {
+  final hour = minutes ~/ 60, minute = minutes % 60;
+  bool matches(DateTime t) =>
+      t.day == day.day && t.hour == hour && t.minute == minute;
+  final date = DateTime(day.year, day.month, day.day, hour, minute);
+  if (!matches(date)) return null;
+  final shift = day.timeZoneOffset - date.timeZoneOffset;
+  if (shift > Duration.zero) {
+    final earlier = date.subtract(shift);
+    if (matches(earlier)) return earlier;
+  }
+  return date;
+}
+
+int _dayKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
+
+int _compare(PlannedAlert a, PlannedAlert b) {
+  final byTime = a.date.compareTo(b.date);
+  return byTime == 0 ? a.id.compareTo(b.id) : byTime;
+}
+
+List<PlannedAlert> _soonest(List<PlannedAlert> alerts, int limit) {
+  alerts.sort(_compare);
+  if (alerts.length > limit) alerts.length = limit;
+  return alerts;
+}

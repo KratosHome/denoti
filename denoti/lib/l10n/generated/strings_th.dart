@@ -69,6 +69,181 @@ class StringsTh extends Strings {
   String get plans => 'แผน';
 
   @override
+  String get tasks => 'งาน';
+
+  @override
+  String get reminders => 'รายการเตือน';
+
+  @override
+  String get newReminder => 'รายการเตือนใหม่';
+
+  @override
+  String get editReminder => 'แก้ไขรายการเตือน';
+
+  @override
+  String get addReminder => 'เพิ่มรายการเตือน';
+
+  @override
+  String get createReminder => 'สร้างรายการเตือน';
+
+  @override
+  String get deleteReminder => 'ลบรายการเตือน';
+
+  @override
+  String get deleteReminderHint =>
+      'ระบบจะลบรายการเตือนนี้และการแจ้งเตือนทั้งหมดที่ตั้งไว้สำหรับรายการนี้';
+
+  @override
+  String get reminderText => 'ข้อความเตือน';
+
+  @override
+  String get reminderPlaceholder => 'เช่น รดน้ำต้นไม้';
+
+  @override
+  String get reminderTimes => 'เวลาแจ้งเตือน';
+
+  @override
+  String get reminderTimeHint =>
+      'ตั้งได้สูงสุดวันละ 3 ครั้ง การแจ้งเตือนแต่ละครั้งจะนับแยกกัน';
+
+  @override
+  String get addTime => 'เพิ่มเวลา';
+
+  @override
+  String get removeTime => 'ลบเวลา';
+
+  @override
+  String get duplicateTime => 'เลือกเวลานี้ไว้แล้ว';
+
+  @override
+  String get noReminderTimes =>
+      'เลยเวลาแจ้งเตือนทั้งหมดแล้ว โปรดเปลี่ยนเวลาหรือวันที่';
+
+  @override
+  String get activeReminders => 'เปิดใช้งาน';
+
+  @override
+  String get taskReminders => 'รายการเตือนงาน';
+
+  @override
+  String get noReminders => 'ยังไม่มีรายการเตือน';
+
+  @override
+  String get noRemindersHint => 'เลือกวันและเวลาที่ต้องการรับการแจ้งเตือน';
+
+  @override
+  String get pauseReminder => 'หยุดชั่วคราว';
+
+  @override
+  String get resumeReminder => 'ทำต่อ';
+
+  @override
+  String get paused => 'หยุดชั่วคราวอยู่';
+
+  @override
+  String get active => 'เปิดใช้งาน';
+
+  @override
+  String get ended => 'สิ้นสุดแล้ว';
+
+  @override
+  String get nextAlert => 'การแจ้งเตือนครั้งถัดไป';
+
+  @override
+  String get alertSound => 'เสียง';
+
+  @override
+  String get alertSounds => 'เสียงแจ้งเตือน';
+
+  @override
+  String get alerts => 'การแจ้งเตือน';
+
+  @override
+  String get alertOff => 'ไม่แจ้งเตือน';
+
+  @override
+  String get alertAtStart => 'เมื่อเริ่ม';
+
+  @override
+  String get alertBefore => 'ก่อนเริ่ม';
+
+  @override
+  String get alertDenied =>
+      'ปิดการแจ้งเตือนอยู่ โปรดอนุญาตการแจ้งเตือนในการตั้งค่าระบบ';
+
+  @override
+  String get alertFailed => 'อัปเดตการแจ้งเตือนไม่สำเร็จ ลองอีกครั้ง';
+
+  @override
+  String get enableAlerts => 'เปิดการแจ้งเตือน';
+
+  @override
+  String get alertEnabled => 'อนุญาตการแจ้งเตือนแล้ว';
+
+  @override
+  String get alertHorizon =>
+      'Denoti ตั้งเวลาแจ้งเตือนล่วงหน้าได้สูงสุด 60 ครั้ง เปิดแอปเพื่ออัปเดตตารางเวลา';
+
+  @override
+  String get soundSystem => 'เสียงระบบ';
+
+  @override
+  String get soundSilent => 'ปิดเสียง';
+
+  @override
+  String get soundInherit => 'ค่าเริ่มต้น';
+
+  @override
+  String get soundDew => 'หยดน้ำค้าง';
+
+  @override
+  String get soundOrbit => 'วงโคจร';
+
+  @override
+  String get soundChime => 'กระดิ่ง';
+
+  @override
+  String get soundTide => 'น้ำขึ้น';
+
+  @override
+  String get soundAdd => 'นำเข้าเสียง';
+
+  @override
+  String get soundBuiltIn => 'เสียงในแอป';
+
+  @override
+  String get soundCustom => 'เสียงของฉัน';
+
+  @override
+  String get soundPreview => 'ฟังตัวอย่าง';
+
+  @override
+  String get soundRemove => 'ลบเสียง';
+
+  @override
+  String get soundRemoveHint => 'รายการที่ใช้เสียงนี้จะกลับไปใช้ค่าเริ่มต้น';
+
+  @override
+  String get soundInvalid => 'เปิดเสียงนี้ไม่ได้ โปรดเลือกไฟล์เสียงอื่น';
+
+  @override
+  String get soundLimit => 'เลือกไฟล์เสียงที่สั้นกว่า 30 วินาที';
+
+  @override
+  String get soundGroups => 'ประเภทการแจ้งเตือน';
+
+  @override
+  String get soundAreaHint =>
+      'เสียงที่เลือกให้แต่ละด้านจะใช้แทนเสียงกลุ่ม คุณยังเลือกเสียงเฉพาะสำหรับรายการเตือนแต่ละรายการได้ด้วย';
+
+  @override
+  String get soundImportHint =>
+      'เสียงต้องสั้นกว่า 30 วินาที ไฟล์จะเก็บไว้ในอุปกรณ์นี้';
+
+  @override
+  String get reminderLabel => 'รายการเตือน';
+
+  @override
   String get planAdd => 'เพิ่มงาน';
 
   @override

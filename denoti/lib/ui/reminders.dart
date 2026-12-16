@@ -1,0 +1,584 @@
+part of 'plans_page.dart';
+
+String _reminderTimeText(BuildContext context, List<int> times) =>
+    times.map((minutes) => _time(context, minutes)).join('  ·  ');
+
+String _alertDate(BuildContext context, DateTime date) {
+  final s = Strings.of(context);
+  final day = DateUtils.isSameDay(date, DateTime.now())
+      ? s.today
+      : DateFormat.yMMMd(s.localeName).format(date);
+  return '$day · ${TimeOfDay.fromDateTime(date).format(context)}';
+}
+
+DateTime? _nextReminder(ReminderItem item, DateTime now) =>
+    upcomingReminders(item, now, limit: 1).firstOrNull?.date;
+
+String _reminderSound(
+  Strings s,
+  JournalStore store,
+  String? area,
+  String? sound,
+) {
+  final actual = effectiveSound(
+    store,
+    'reminder',
+    areaId: area,
+    override: sound,
+  );
+  final label = soundLabel(s, store, actual);
+  return sound == null ? '${s.soundInherit} · $label' : label;
+}
+
+// The next alert and the ended state can change without a database write.
+mixin _ReminderClock<T extends StatefulWidget> on State<T> {
+  Timer? _timer;
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(onResume: _refresh);
+    _tick();
+  }
+
+  void _tick() {
+    final now = DateTime.now();
+    _timer?.cancel();
+    _timer = Timer(
+      const Duration(minutes: 1) -
+          Duration(seconds: now.second, milliseconds: now.millisecond),
+      _refresh,
+    );
+  }
+
+  void _refresh() {
+    if (!mounted) return;
+    _tick();
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _listener.dispose();
+    super.dispose();
+  }
+}
+
+bool _writeReminder(BuildContext context, VoidCallback operation) {
+  try {
+    operation();
+    return true;
+  } on Object {
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(Strings.of(context).planError)));
+    return false;
+  }
+}
+
+Future<void> _switchReminder(
+  BuildContext context,
+  JournalStore store,
+  ReminderItem item,
+  VoidCallback onChanged,
+) async {
+  if (!_writeReminder(
+    context,
+    () => store.pauseReminder(item.id, !item.paused),
+  )) {
+    return;
+  }
+  onChanged();
+  await syncAlerts(context, store, ask: item.paused);
+}
+
+class _ReminderList extends StatefulWidget {
+  const _ReminderList({
+    required this.store,
+    required this.revision,
+    required this.onChanged,
+    required this.onTask,
+  });
+  final JournalStore store;
+  final int revision;
+  final VoidCallback onChanged;
+  final ValueChanged<PlanOccurrence> onTask;
+
+  @override
+  State<_ReminderList> createState() => _ReminderListState();
+}
+
+class _ReminderListState extends State<_ReminderList>
+    with _ReminderClock<_ReminderList> {
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final now = DateTime.now();
+    final store = widget.store;
+    final List<({ReminderItem item, DateTime? next, int rank})> rows;
+    final List<PlannedAlert> tasks;
+    try {
+      rows =
+          store.reminders().map((item) {
+            final next = _nextReminder(item, now);
+            return (
+              item: item,
+              next: next,
+              rank: next == null
+                  ? 2
+                  : item.paused
+                  ? 1
+                  : 0,
+            );
+          }).toList()..sort((a, b) {
+            final group = a.rank.compareTo(b.rank);
+            if (group != 0) return group;
+            final date = a.next?.compareTo(b.next!) ?? 0;
+            return date != 0 ? date : a.item.id.compareTo(b.item.id);
+          });
+      tasks = upcomingTasks(store, now);
+    } on Object {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(s.readError, style: _meta),
+              TextButton(onPressed: widget.onChanged, child: Text(s.retry)),
+            ],
+          ),
+        ),
+      );
+    }
+    final active = rows.where((row) => row.rank == 0).length;
+    return ListView(
+      primary: false,
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+      children: [
+        if (rows.isEmpty)
+          _RepeatGroup(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 24,
+                  horizontal: 20,
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.notifications_none_rounded,
+                      color: _lavender,
+                      size: 34,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      s.noReminders,
+                      textAlign: TextAlign.center,
+                      style: _title,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      s.noRemindersHint,
+                      textAlign: TextAlign.center,
+                      style: _meta.copyWith(fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          )
+        else ...[
+          Row(
+            children: [
+              Expanded(child: Text(s.activeReminders, style: _title)),
+              Text(
+                NumberFormat.decimalPattern(s.localeName).format(active),
+                style: _title.copyWith(color: _mint),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _RepeatGroup(
+            children: [for (final row in rows) _row(s, row.item, row.next)],
+          ),
+        ],
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          key: const ValueKey('reminder-add-inline'),
+          onPressed: () => _newReminder(context, store, widget.onChanged),
+          style: _planActionStyle,
+          icon: const Icon(Icons.add_rounded),
+          label: Text(s.addReminder, textAlign: TextAlign.center),
+        ),
+        if (tasks.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text(s.taskReminders, style: _title),
+          const SizedBox(height: 12),
+          _RepeatGroup(
+            children: [
+              for (final alert in tasks)
+                _ReminderLine(
+                  id: 'reminder-task-${alert.plan!.id}',
+                  icon: Icons.checklist_rounded,
+                  label: alert.body,
+                  value: _alertDate(context, alert.date),
+                  titleFirst: true,
+                  onTap: () => widget.onTask(alert.plan!),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _row(Strings s, ReminderItem item, DateTime? next) {
+    final draft = item.draft;
+    final area = draft.areaId;
+    final status = next == null
+        ? s.ended
+        : item.paused
+        ? s.paused
+        : null;
+    return _ReminderLine(
+      id: 'reminder-open-${item.id}',
+      icon: area == null ? Icons.notifications_none_rounded : areaIcon(area),
+      color: status != null
+          ? _soft
+          : area == null
+          ? _mint
+          : areaColor(area),
+      label: draft.title,
+      titleFirst: true,
+      value: _reminderTimeText(context, draft.times),
+      note: [
+        ?status,
+        _ruleName(s, draft.rule, draft.start),
+        if (draft.rule.count != null || draft.rule.until != null)
+          _endLabel(s, draft.rule),
+        if (!draft.rule.repeating)
+          DateFormat.yMMMd(s.localeName).format(draft.start),
+      ].join(' · '),
+      onTap: () => Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => _ReminderDetails(
+            item: item,
+            store: widget.store,
+            onChanged: widget.onChanged,
+          ),
+        ),
+      ),
+      trailing: next == null
+          ? null
+          : _ReminderSwitch(
+              id: 'reminder-toggle-${item.id}',
+              item: item,
+              onToggle: () => _switchReminder(
+                context,
+                widget.store,
+                item,
+                widget.onChanged,
+              ),
+            ),
+    );
+  }
+}
+
+class _ReminderSwitch extends StatelessWidget {
+  const _ReminderSwitch({
+    required this.id,
+    required this.item,
+    required this.onToggle,
+  });
+  final String id;
+  final ReminderItem item;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return Semantics(
+      label:
+          '${item.paused ? s.resumeReminder : s.pauseReminder} · ${item.draft.title}',
+      child: Switch.adaptive(
+        key: ValueKey(id),
+        value: !item.paused,
+        onChanged: (_) => onToggle(),
+        activeTrackColor: _mint,
+      ),
+    );
+  }
+}
+
+class _ReminderDetails extends StatefulWidget {
+  const _ReminderDetails({
+    required this.item,
+    required this.store,
+    required this.onChanged,
+  });
+  final ReminderItem item;
+  final JournalStore store;
+  final VoidCallback onChanged;
+  @override
+  State<_ReminderDetails> createState() => _ReminderDetailsState();
+}
+
+class _ReminderDetailsState extends State<_ReminderDetails>
+    with _ReminderClock<_ReminderDetails> {
+  late ReminderItem _item = widget.item;
+
+  void _changed() {
+    widget.onChanged();
+    final updated = widget.store
+        .reminders()
+        .where((item) => item.id == _item.id)
+        .firstOrNull;
+    if (updated != null && mounted) setState(() => _item = updated);
+  }
+
+  Future<void> _remove() async {
+    final s = Strings.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        backgroundColor: _card,
+        title: Text(s.deleteReminder, style: _title.copyWith(fontSize: 20)),
+        content: Text(
+          '${_item.draft.title}\n${s.deleteReminderHint}',
+          style: _meta.copyWith(fontSize: 16, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(s.cancel),
+          ),
+          TextButton(
+            key: const ValueKey('reminder-confirm-delete'),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(
+              s.deleteReminder,
+              style: const TextStyle(color: _danger),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    if (!_writeReminder(context, () => widget.store.removeReminder(_item.id))) {
+      return;
+    }
+    widget.onChanged();
+    Navigator.pop(context);
+    await syncAlerts(context, widget.store, ask: false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final draft = _item.draft;
+    final next = _nextReminder(_item, DateTime.now());
+    final area = widget.store
+        .listAreas(includeRemoved: true)
+        .where((a) => a.id == draft.areaId)
+        .firstOrNull;
+    final status = next == null
+        ? s.ended
+        : _item.paused
+        ? s.paused
+        : s.active;
+    return _RepeatPage(
+      title: s.reminderLabel,
+      action: s.editReminder,
+      actionKey: 'reminder-edit',
+      onApply: () => _editReminder(context, widget.store, _changed, _item),
+      children: [
+        Material(
+          color: const Color(0xff25213f),
+          shape: _shape.copyWith(
+            side: const BorderSide(color: Color(0xff514879)),
+          ),
+          child: Column(
+            children: [
+              _ReminderLine(
+                icon: area == null
+                    ? Icons.notifications_none_rounded
+                    : areaIcon(area.id),
+                color: area == null ? _mint : areaColor(area.id),
+                label: draft.title,
+                titleFirst: true,
+                value: area == null ? s.planNoArea : areaTitle(s, area),
+              ),
+              const Divider(color: _line, height: 1, indent: 16, endIndent: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 9,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        status,
+                        style: _title.copyWith(color: _lavender, fontSize: 16),
+                      ),
+                    ),
+                    if (next != null)
+                      _ReminderSwitch(
+                        id: 'reminder-details-toggle',
+                        item: _item,
+                        onToggle: () => _switchReminder(
+                          context,
+                          widget.store,
+                          _item,
+                          _changed,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 22),
+        Text(s.repeatSchedule, style: _title.copyWith(fontSize: 19)),
+        const SizedBox(height: 14),
+        _RepeatGroup(
+          children: [
+            _ReminderLine(
+              label: s.reminderTimes,
+              value: _reminderTimeText(context, draft.times),
+              icon: Icons.schedule_rounded,
+            ),
+            _ReminderLine(
+              label: s.planRepeat,
+              value: _ruleName(s, draft.rule, draft.start),
+              icon: Icons.repeat_rounded,
+              color: const Color(0xff9dc0ff),
+            ),
+            _ReminderLine(
+              label: s.startDate,
+              value: DateFormat.yMMMd(s.localeName).format(draft.start),
+              icon: Icons.calendar_today_outlined,
+              color: _mint,
+            ),
+            if (draft.rule.repeating)
+              _ReminderLine(
+                label: s.repeatEnd,
+                value: _endLabel(s, draft.rule),
+                icon: Icons.event_available_outlined,
+                color: const Color(0xffffd598),
+              ),
+            _ReminderLine(
+              label: s.alertSound,
+              value: _reminderSound(s, widget.store, area?.id, draft.sound),
+              icon: Icons.volume_up_outlined,
+            ),
+          ],
+        ),
+        if (next != null && !_item.paused) ...[
+          const SizedBox(height: 16),
+          _RepeatSummary(label: s.nextAlert, value: _alertDate(context, next)),
+        ],
+        const SizedBox(height: 12),
+        TextButton.icon(
+          key: const ValueKey('reminder-delete'),
+          icon: const Icon(Icons.delete_outline_rounded),
+          style: TextButton.styleFrom(foregroundColor: _danger),
+          onPressed: _remove,
+          label: Text(s.deleteReminder, textAlign: TextAlign.center),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReminderLine extends StatelessWidget {
+  const _ReminderLine({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.color = _lavender,
+    this.titleFirst = false,
+    this.note,
+    this.id,
+    this.onTap,
+    this.trailing,
+  });
+  final String? id, note;
+  final String label, value;
+  final IconData icon;
+  final Color color;
+  final bool titleFirst;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        14,
+        13,
+        trailing == null ? 14 : 4,
+        13,
+      ),
+      child: Row(
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: SizedBox.square(
+              dimension: 36,
+              child: Icon(icon, color: color, size: 20),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: titleFirst ? _title.copyWith(fontSize: 16) : _meta,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: titleFirst
+                      ? _meta.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        )
+                      : _title.copyWith(fontSize: 15),
+                ),
+                if (note case final detail?) ...[
+                  const SizedBox(height: 5),
+                  Text(detail, style: _meta),
+                ],
+              ],
+            ),
+          ),
+          if (onTap != null && trailing == null)
+            const Icon(Icons.chevron_right_rounded, color: _soft, size: 20),
+        ],
+      ),
+    );
+    if (onTap == null) return content;
+    final link = InkWell(key: ValueKey(id!), onTap: onTap, child: content);
+    if (trailing == null) return link;
+    return Row(
+      children: [
+        Expanded(child: link),
+        trailing!,
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+}

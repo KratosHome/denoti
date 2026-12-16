@@ -70,6 +70,184 @@ class StringsRu extends Strings {
   String get plans => 'Планы';
 
   @override
+  String get tasks => 'Задачи';
+
+  @override
+  String get reminders => 'Напоминания';
+
+  @override
+  String get newReminder => 'Новое напоминание';
+
+  @override
+  String get editReminder => 'Изменить напоминание';
+
+  @override
+  String get addReminder => 'Добавить напоминание';
+
+  @override
+  String get createReminder => 'Создать напоминание';
+
+  @override
+  String get deleteReminder => 'Удалить напоминание';
+
+  @override
+  String get deleteReminderHint =>
+      'Напоминание и все его будущие уведомления будут удалены.';
+
+  @override
+  String get reminderText => 'Текст напоминания';
+
+  @override
+  String get reminderPlaceholder => 'Например, полить цветы';
+
+  @override
+  String get reminderTimes => 'Время уведомлений';
+
+  @override
+  String get reminderTimeHint =>
+      'До трёх раз в день. Каждое уведомление считается отдельно.';
+
+  @override
+  String get addTime => 'Добавить время';
+
+  @override
+  String get removeTime => 'Удалить время';
+
+  @override
+  String get duplicateTime => 'Это время уже выбрано';
+
+  @override
+  String get noReminderTimes =>
+      'Время всех уведомлений уже прошло. Измени время или дату.';
+
+  @override
+  String get activeReminders => 'Активные';
+
+  @override
+  String get taskReminders => 'Напоминания о задачах';
+
+  @override
+  String get noReminders => 'Напоминаний пока нет';
+
+  @override
+  String get noRemindersHint => 'Выбери дни и время для уведомлений.';
+
+  @override
+  String get pauseReminder => 'Приостановить';
+
+  @override
+  String get resumeReminder => 'Возобновить';
+
+  @override
+  String get paused => 'На паузе';
+
+  @override
+  String get active => 'Активно';
+
+  @override
+  String get ended => 'Завершено';
+
+  @override
+  String get nextAlert => 'Следующее уведомление';
+
+  @override
+  String get alertSound => 'Звук';
+
+  @override
+  String get alertSounds => 'Звуки уведомлений';
+
+  @override
+  String get alerts => 'Уведомления';
+
+  @override
+  String get alertOff => 'Без уведомления';
+
+  @override
+  String get alertAtStart => 'В начале';
+
+  @override
+  String get alertBefore => 'До начала';
+
+  @override
+  String get alertDenied =>
+      'Уведомления отключены. Разреши их в системных настройках.';
+
+  @override
+  String get alertFailed =>
+      'Не удалось обновить уведомления. Попробуй ещё раз.';
+
+  @override
+  String get enableAlerts => 'Включить уведомления';
+
+  @override
+  String get alertEnabled => 'Уведомления разрешены';
+
+  @override
+  String get alertHorizon =>
+      'Denoti планирует до 60 ближайших уведомлений. Открывай приложение, чтобы обновить расписание.';
+
+  @override
+  String get soundSystem => 'Системный';
+
+  @override
+  String get soundSilent => 'Без звука';
+
+  @override
+  String get soundInherit => 'По умолчанию';
+
+  @override
+  String get soundDew => 'Роса';
+
+  @override
+  String get soundOrbit => 'Орбита';
+
+  @override
+  String get soundChime => 'Колокольчик';
+
+  @override
+  String get soundTide => 'Прилив';
+
+  @override
+  String get soundAdd => 'Импортировать звук';
+
+  @override
+  String get soundBuiltIn => 'Встроенные звуки';
+
+  @override
+  String get soundCustom => 'Мои звуки';
+
+  @override
+  String get soundPreview => 'Прослушать';
+
+  @override
+  String get soundRemove => 'Удалить звук';
+
+  @override
+  String get soundRemoveHint =>
+      'Вместо этого звука будет использоваться звук по умолчанию.';
+
+  @override
+  String get soundInvalid =>
+      'Не удалось открыть звук. Выбери другой аудиофайл.';
+
+  @override
+  String get soundLimit => 'Выбери аудиофайл короче 30 секунд.';
+
+  @override
+  String get soundGroups => 'Типы уведомлений';
+
+  @override
+  String get soundAreaHint =>
+      'Звук сферы имеет приоритет над звуком группы. Для отдельного напоминания можно выбрать свой звук.';
+
+  @override
+  String get soundImportHint =>
+      'Аудио должно длиться меньше 30 секунд. Файл хранится на этом устройстве.';
+
+  @override
+  String get reminderLabel => 'Напоминание';
+
+  @override
   String get planAdd => 'Добавить задачу';
 
   @override

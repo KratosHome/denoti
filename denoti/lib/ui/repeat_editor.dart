@@ -112,7 +112,8 @@ enum _Preset {
 }
 
 class _RepeatEditor extends StatefulWidget {
-  const _RepeatEditor({required this.start, required this.initial});
+  const _RepeatEditor({required this.start, required this.initial, this.times});
+  final List<int>? times;
   final DateTime start;
   final Recurrence initial;
   @override
@@ -126,7 +127,11 @@ class _RepeatEditorState extends State<_RepeatEditor> {
     final result = await Navigator.push<Recurrence>(
       context,
       MaterialPageRoute(
-        builder: (_) => _CustomRepeat(start: widget.start, initial: _rule),
+        builder: (_) => _CustomRepeat(
+          start: widget.start,
+          initial: _rule,
+          times: widget.times,
+        ),
       ),
     );
     if (mounted && result != null) Navigator.pop(context, result);
@@ -242,12 +247,12 @@ class _RepeatEditorState extends State<_RepeatEditor> {
               _RepeatNote(s.repeatNoDates, error: true)
             else if (next != start)
               _RepeatNote(
-                '${s.planNext} · ${DateFormat.yMMMEd(s.localeName).format(next)}',
+                '${widget.times == null ? s.planNext : s.startDate} · ${DateFormat.yMMMEd(s.localeName).format(next)}',
               )
             else
               _RepeatNote(s.repeatShortMonth),
           ],
-        ] else
+        ] else if (widget.times == null)
           _RepeatNote(s.planOnceHint),
       ],
     );

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'area_style.dart';
 
 const _accent = Color(0xFFC2B0FF);
 const _ink = Color(0xFF211A3F);
@@ -39,6 +40,12 @@ Widget _panel(Widget child) => Material(
   child: Padding(padding: const EdgeInsets.all(16), child: child),
 );
 
+typedef _RangeData = ({
+  Map<DateTime, Entry> entries,
+  List<Area> areas,
+  Map<DateTime, Map<String, AreaEntry>> byDay,
+});
+
 class _JournalRange extends StatefulWidget {
   const _JournalRange({
     required this.store,
@@ -52,20 +59,25 @@ class _JournalRange extends StatefulWidget {
   final int revision;
   final DateTime first, last;
   final String title;
-  final Widget Function(Map<DateTime, Entry>) builder;
+  final Widget Function(_RangeData) builder;
 
   @override
   State<_JournalRange> createState() => _JournalRangeState();
 }
 
 class _JournalRangeState extends State<_JournalRange> {
-  Map<DateTime, Entry>? _entries;
+  _RangeData? _data;
 
   void _read() {
     try {
-      _entries = widget.store.readBetween(widget.first, widget.last);
+      final store = widget.store;
+      _data = (
+        entries: store.readBetween(widget.first, widget.last),
+        areas: store.listAreas(),
+        byDay: store.readAreasBetween(widget.first, widget.last),
+      );
     } on Object {
-      _entries = null;
+      _data = null;
     }
   }
 
@@ -108,7 +120,7 @@ class _JournalRangeState extends State<_JournalRange> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                if (_entries case final data?)
+                if (_data case final data?)
                   widget.builder(data)
                 else
                   _panel(
@@ -180,7 +192,7 @@ class _CalendarPageState extends State<CalendarPage> {
       revision: widget.revision,
       first: first,
       last: last,
-      builder: (entries) => Column(
+      builder: (data) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _panel(
@@ -231,7 +243,13 @@ class _CalendarPageState extends State<CalendarPage> {
                             if (i < 0 || i >= last.day)
                               const SizedBox.shrink()
                             else
-                              _day(_offset(first, i), entries, date, number, s),
+                              _day(
+                                _offset(first, i),
+                                data.entries,
+                                date,
+                                number,
+                                s,
+                              ),
                         ],
                       ),
                   ],
@@ -245,10 +263,11 @@ class _CalendarPageState extends State<CalendarPage> {
           _preview(
             s,
             _selected,
-            entries[_selected],
+            data,
+            number,
             widget.today,
             widget.onEdit,
-            empty: entries.isEmpty ? s.monthEmpty : s.noEntry,
+            empty: data.entries.isEmpty ? s.monthEmpty : s.noEntry,
           ),
         ],
       ),
@@ -339,41 +358,46 @@ Widget _fit(String text, {Color color = _muted, double size = 13}) => Center(
 Widget _preview(
   Strings s,
   DateTime day,
-  Entry? entry,
+  _RangeData data,
+  NumberFormat number,
   DateTime today,
   ValueChanged<DateTime> edit, {
   String? empty,
 }) {
+  final entry = data.entries[day];
+  final values = data.byDay[day];
+  final compact = empty == null;
   final color = _moodColors[entry?.mood ?? 0];
   return _panel(
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (empty == null) ...[
+        if (compact) ...[
           Text(DateFormat.MMMEd(s.localeName).format(day), style: _sub),
           const SizedBox(height: 6),
         ],
         if (entry == null)
           Text(empty ?? s.noEntry, style: _sub)
         else ...[
-          Row(
-            children: [
-              Icon(Icons.circle, color: color, size: 10),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _mood(s, entry.mood),
-                  style: _heading.copyWith(fontSize: 16, color: color),
+          if (entry.mood != null || values == null || values.isEmpty)
+            Row(
+              children: [
+                Icon(Icons.circle, color: color, size: 10),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _mood(s, entry.mood),
+                    style: _heading.copyWith(fontSize: 16, color: color),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           if (entry.note.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
               entry.note,
-              maxLines: empty == null ? 3 : null,
-              overflow: empty == null ? TextOverflow.ellipsis : null,
+              maxLines: compact ? 3 : null,
+              overflow: compact ? TextOverflow.ellipsis : null,
               style: const TextStyle(
                 fontSize: 16,
                 height: 1.5,
@@ -381,12 +405,84 @@ Widget _preview(
               ),
             ),
           ],
+          if (values != null)
+            for (final area in data.areas)
+              if (values[area.id] case final value? when !value.isEmpty)
+                _areaPreview(s, number, area, value, compact: compact),
         ],
         if (_editable(day, today))
           TextButton(
             onPressed: () => edit(day),
             child: Text(s.editDay, style: const TextStyle(color: _accent)),
           ),
+      ],
+    ),
+  );
+}
+
+Widget _areaPreview(
+  Strings s,
+  NumberFormat number,
+  Area area,
+  AreaEntry value, {
+  required bool compact,
+}) {
+  final color = areaColor(area.id);
+  final details = [
+    if (value.duration case final minutesOrHours?)
+      '${number.format(minutesOrHours)} ${area.id == 'sleep' ? s.hours : s.minutes}',
+    if (value.walk) s.walk,
+    if (value.metric case final metric?)
+      [
+        value.field,
+        number.format(metric),
+        value.unit,
+      ].where((part) => part.isNotEmpty).join(' '),
+  ];
+  return Padding(
+    key: compact ? null : ValueKey('calendar-area-${area.id}'),
+    padding: const EdgeInsets.only(top: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AreaBadge(area.id),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 2,
+                children: [
+                  Text(
+                    areaTitle(s, area),
+                    style: _heading.copyWith(fontSize: 16),
+                  ),
+                  if (value.rating case final rating?)
+                    Text(
+                      ratingLabel(s, value.scale, rating),
+                      style: _sub.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                ],
+              ),
+              if (details.isNotEmpty)
+                Text(details.join(' · '), style: _sub.copyWith(color: color)),
+              if (value.note.trim().isNotEmpty)
+                Text(
+                  value.note,
+                  style: _sub.copyWith(fontSize: 15),
+                  maxLines: compact ? 2 : null,
+                  overflow: compact ? TextOverflow.ellipsis : null,
+                ),
+            ],
+          ),
+        ),
       ],
     ),
   );
@@ -417,7 +513,8 @@ class StatsPage extends StatelessWidget {
       revision: revision,
       first: days.first,
       last: today,
-      builder: (entries) {
+      builder: (data) {
+        final entries = data.entries;
         if (entries.isEmpty) {
           return _panel(
             Column(
@@ -448,6 +545,13 @@ class StatsPage extends StatelessWidget {
         final moods = entries.values
             .map((e) => e.mood)
             .whereType<int>()
+            .toList();
+        final activeAreas = data.areas
+            .where(
+              (area) => data.byDay.values.any(
+                (values) => values[area.id]?.isEmpty == false,
+              ),
+            )
             .toList();
         final average = moods.isEmpty
             ? '—'
@@ -487,6 +591,17 @@ class StatsPage extends StatelessWidget {
                         ),
                     ],
                   ),
+                  if (activeAreas.isNotEmpty) ...[
+                    const Divider(color: Color(0xFF303750), height: 30),
+                    _areaWeek(
+                      s,
+                      activeAreas,
+                      days,
+                      data.byDay,
+                      weekday,
+                      number,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -495,11 +610,116 @@ class StatsPage extends StatelessWidget {
             for (final day in days.reversed)
               if (entries.containsKey(day)) ...[
                 const SizedBox(height: 12),
-                _preview(s, day, entries[day], today, onEdit),
+                _preview(s, day, data, number, today, onEdit),
               ],
           ],
         );
       },
+    );
+  }
+
+  Widget _areaWeek(
+    Strings s,
+    List<Area> areas,
+    List<DateTime> days,
+    Map<DateTime, Map<String, AreaEntry>> byDay,
+    DateFormat weekday,
+    NumberFormat number,
+  ) {
+    final date = DateFormat.MMMEd(s.localeName);
+    return Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: const {0: FlexColumnWidth(6)},
+      children: [
+        TableRow(
+          children: [
+            Text(s.areas, style: _heading.copyWith(fontSize: 15)),
+            for (final day in days)
+              _fit(
+                weekday.format(day),
+                size: 11,
+                color: day == today ? _accent : _muted,
+              ),
+          ],
+        ),
+        for (final area in areas)
+          TableRow(
+            children: [
+              Padding(
+                key: ValueKey('weekly-area-${area.id}'),
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 4, 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      areaIcon(area.id),
+                      color: areaColor(area.id),
+                      size: 17,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        areaTitle(s, area),
+                        style: _sub.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              for (final day in days)
+                _weekMark(
+                  s,
+                  area,
+                  byDay[day]?[area.id],
+                  date.format(day),
+                  number,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _weekMark(
+    Strings s,
+    Area area,
+    AreaEntry? value,
+    String date,
+    NumberFormat number,
+  ) {
+    if (value == null || value.isEmpty) {
+      return const Center(
+        child: Icon(Icons.circle, size: 5, color: Color(0xFF434A65)),
+      );
+    }
+    final rating = value.rating;
+    final color = areaColor(area.id);
+    final summary = rating == null
+        ? s.savedState
+        : ratingLabel(s, value.scale, rating);
+    // Use the scale saved with each score, even if it changed during the week.
+    final mark = rating == null
+        ? Icon(Icons.check_rounded, size: 17, color: color)
+        : switch (value.scale) {
+            AreaScale.hearts => Icon(
+              rating == 1
+                  ? Icons.heart_broken_outlined
+                  : Icons.favorite_rounded,
+              color: color,
+              size: 17,
+            ),
+            AreaScale.faces => FaceIcon(rating, color: color, size: 18),
+            AreaScale.points => Text(
+              number.format(rating),
+              style: _heading.copyWith(fontSize: 14, color: color),
+            ),
+          };
+    return Tooltip(
+      message: '${areaTitle(s, area)} · $date · $summary',
+      child: ExcludeSemantics(
+        child: Center(
+          child: FittedBox(fit: BoxFit.scaleDown, child: mark),
+        ),
+      ),
     );
   }
 

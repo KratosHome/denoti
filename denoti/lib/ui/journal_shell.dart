@@ -6,9 +6,12 @@ import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../l10n/generated/strings.dart';
 import '../welcome_page.dart';
+import 'area_settings.dart';
 import 'insights.dart';
 import 'languages.dart';
 import 'tabs.dart';
+import 'tracker_settings.dart';
+import 'track_reminder.dart';
 
 class JournalShell extends StatefulWidget {
   const JournalShell({super.key, required this.store});
@@ -20,10 +23,21 @@ class JournalShell extends StatefulWidget {
 
 class _JournalShellState extends State<JournalShell>
     with WidgetsBindingObserver {
-  int tab = 0, revision = 0;
+  int tab = 0, revision = 0, areaRevision = 0;
   DateTime today = DateUtils.dateOnly(DateTime.now());
   late DateTime selected = today;
   Timer? _midnight;
+  Locale? _locale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = Localizations.localeOf(context);
+    if (_locale != next) {
+      _locale = next;
+      unawaited(syncTrackReminder(widget.store, Strings.of(context)));
+    }
+  }
 
   @override
   void initState() {
@@ -75,6 +89,13 @@ class _JournalShellState extends State<JournalShell>
     _selectTab(0);
   }
 
+  void _areasChanged() {
+    setState(() {
+      areaRevision++;
+      revision++;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
@@ -92,6 +113,8 @@ class _JournalShellState extends State<JournalShell>
                   selected: selected,
                   onSelect: (value) => setState(() => selected = value),
                   onSave: () => setState(() => revision++),
+                  areaRevision: areaRevision,
+                  onAreasChanged: _areasChanged,
                 ),
                 CalendarPage(
                   store: store,
@@ -106,6 +129,10 @@ class _JournalShellState extends State<JournalShell>
                   revision: revision,
                 ),
                 _Settings(
+                  onManageAreas: () =>
+                      manageAreas(context, store, _areasChanged),
+                  onTrackers: () =>
+                      showTrackerSettings(context, store, _areasChanged),
                   onDay: () => _selectTab(0),
                   skippedImports: store.skippedImports,
                 ),
@@ -130,8 +157,13 @@ class _JournalShellState extends State<JournalShell>
 }
 
 class _Settings extends StatelessWidget {
-  const _Settings({required this.onDay, required this.skippedImports});
-  final VoidCallback onDay;
+  const _Settings({
+    required this.onDay,
+    required this.skippedImports,
+    required this.onManageAreas,
+    required this.onTrackers,
+  });
+  final VoidCallback onDay, onManageAreas, onTrackers;
   final int skippedImports;
 
   @override
@@ -166,6 +198,52 @@ class _Settings extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
+                    ListTile(
+                      key: const ValueKey('settings-areas'),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      leading: const Icon(
+                        Icons.tune_rounded,
+                        color: Color(0xff93bfff),
+                      ),
+                      title: Text(
+                        s.areas,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: onManageAreas,
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 56,
+                      endIndent: 16,
+                      color: Color(0xff2b314a),
+                    ),
+                    ListTile(
+                      key: const ValueKey('settings-trackers'),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      leading: const Icon(
+                        Icons.visibility_off_outlined,
+                        color: Color(0xffffa1c2),
+                      ),
+                      title: Text(
+                        s.privateTrackers,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: onTrackers,
+                    ),
+                    const Divider(
+                      height: 1,
+                      indent: 56,
+                      endIndent: 16,
+                      color: Color(0xff2b314a),
+                    ),
                     ListTile(
                       key: const ValueKey('settings-language'),
                       contentPadding: const EdgeInsets.symmetric(

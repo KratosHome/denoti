@@ -188,4 +188,286 @@ class StringsZh extends Strings {
 
   @override
   String get done => '完成';
+
+  @override
+  String get areas => '生活各方面';
+
+  @override
+  String get manageAreas => '管理分类';
+
+  @override
+  String get manage => '管理';
+
+  @override
+  String get addArea => '添加分类';
+
+  @override
+  String get editArea => '编辑分类';
+
+  @override
+  String get areaName => '名称';
+
+  @override
+  String get areaExample => '如阅读';
+
+  @override
+  String get areaScale => '评分方式';
+
+  @override
+  String get faces => '表情';
+
+  @override
+  String get points => '1–5 分';
+
+  @override
+  String get hearts => '爱心';
+
+  @override
+  String get heartLow => '有些难熬';
+
+  @override
+  String get heartHigh => '在一起';
+
+  @override
+  String get scaleHint => '新评分将使用这种方式，已有的评分保持不变。';
+
+  @override
+  String get metricName => '附加数值项';
+
+  @override
+  String get metricExample => '如页数';
+
+  @override
+  String get unit => '单位';
+
+  @override
+  String get showInJournal => '在日记中显示';
+
+  @override
+  String get saveArea => '保存分类';
+
+  @override
+  String get emptyName => '请输入名称';
+
+  @override
+  String get duplicateName => '已有同名分类';
+
+  @override
+  String get hidden => '已隐藏';
+
+  @override
+  String get moveUp => '上移';
+
+  @override
+  String get moveDown => '下移';
+
+  @override
+  String get work => '工作';
+
+  @override
+  String get sport => '运动';
+
+  @override
+  String get love => '人际关系';
+
+  @override
+  String get sleep => '睡眠';
+
+  @override
+  String get duration => '时长';
+
+  @override
+  String get minutes => '分钟';
+
+  @override
+  String get hours => '小时';
+
+  @override
+  String get walk => '散步';
+
+  @override
+  String get draft => '草稿';
+
+  @override
+  String get savedState => '已保存';
+
+  @override
+  String get areaNote => '随记';
+
+  @override
+  String get invalidNumber => '请输入整数';
+
+  @override
+  String get manageHint => '轻点分类即可编辑。用箭头调整顺序。';
+
+  @override
+  String get privateTrackers => '私密记录';
+
+  @override
+  String get privacyHint => '数据仅保存在这台设备上，不会显示在主日历和常规统计中。关闭记录功能后，历史记录仍会保留。';
+
+  @override
+  String get emojiCounter => '表情计数器';
+
+  @override
+  String get counterHint => '显示在“人际关系”中。请选择一个只有自己知道含义的表情。';
+
+  @override
+  String get counterStats => '计数历史';
+
+  @override
+  String get counterUp => '加一';
+
+  @override
+  String get counterDown => '减一';
+
+  @override
+  String get activeDays => '活跃天数';
+
+  @override
+  String get totalCount => '总计';
+
+  @override
+  String get week => '周';
+
+  @override
+  String get month => '月';
+
+  @override
+  String get year => '年';
+
+  @override
+  String get withEvents => '有事件的日子';
+
+  @override
+  String get withoutEvents => '其他有记录的日子';
+
+  @override
+  String get noEvents => '这段时间没有保存的事件';
+
+  @override
+  String get cycle => '月经周期';
+
+  @override
+  String get cycleDay => '周期日';
+
+  @override
+  String get periodDay => '经期日';
+
+  @override
+  String get estimatedStart => '预计下次开始日期';
+
+  @override
+  String get estimateHint => '日期仅供参考，请勿用于避孕。';
+
+  @override
+  String get periodStart => '月经开始';
+
+  @override
+  String get periodEnd => '月经结束';
+
+  @override
+  String get periodHistory => '经期日历';
+
+  @override
+  String get periodOverlap => '请核对日期。经期不能重叠，开始日期不能晚于今天。';
+
+  @override
+  String get flow => '经量';
+
+  @override
+  String get lightFlow => '少';
+
+  @override
+  String get mediumFlow => '中等';
+
+  @override
+  String get heavyFlow => '多';
+
+  @override
+  String get feeling => '身体感受';
+
+  @override
+  String get symptoms => '症状';
+
+  @override
+  String get pain => '疼痛';
+
+  @override
+  String get tired => '疲劳';
+
+  @override
+  String get bloating => '腹胀';
+
+  @override
+  String get confirm => '确认';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get cycleDayHint => '请将详细信息与当天的日记一起保存。';
+
+  @override
+  String get addPeriod => '添加经期';
+
+  @override
+  String get editPeriod => '编辑日期';
+
+  @override
+  String get startDate => '开始日期';
+
+  @override
+  String get endDate => '最后一天';
+
+  @override
+  String get ongoing => '进行中';
+
+  @override
+  String get removePeriod => '删除日期';
+
+  @override
+  String get removePeriodHint => '只会删除日期，每天的详细记录都会保留。';
+
+  @override
+  String get noPeriods => '添加上次月经的日期，开始记录。';
+
+  @override
+  String get cycleLength => '周期长度';
+
+  @override
+  String get periodLength => '经期时长';
+
+  @override
+  String get daysUnit => '天';
+
+  @override
+  String get optional => '选填';
+
+  @override
+  String get cycleHint => '如果知道平时的天数，请在此填写。记录三个完整周期后，将根据近期记录进行预测。';
+
+  @override
+  String get reminder => '私密提醒';
+
+  @override
+  String get reminderHint => '在预计开始当天提醒，不显示个人信息。';
+
+  @override
+  String get reminderBody => '给自己留一点时间。';
+
+  @override
+  String get reminderError => '无法设置提醒，请检查通知权限。';
+
+  @override
+  String get reminderTime => '提醒时间';
+
+  @override
+  String get lengthError => '天数请填写整数。经期不能长于月经周期。';
+
+  @override
+  String get privateHistory => '私密历史记录';
+
+  @override
+  String get cycleDetails => '每日记录';
 }

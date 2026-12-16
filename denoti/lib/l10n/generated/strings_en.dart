@@ -193,4 +193,298 @@ class StringsEn extends Strings {
 
   @override
   String get done => 'Done';
+
+  @override
+  String get areas => 'Life areas';
+
+  @override
+  String get manageAreas => 'Manage areas';
+
+  @override
+  String get manage => 'Manage';
+
+  @override
+  String get addArea => 'Add area';
+
+  @override
+  String get editArea => 'Edit area';
+
+  @override
+  String get areaName => 'Name';
+
+  @override
+  String get areaExample => 'For example, reading';
+
+  @override
+  String get areaScale => 'Rating scale';
+
+  @override
+  String get faces => 'Faces';
+
+  @override
+  String get points => 'Points 1–5';
+
+  @override
+  String get hearts => 'Hearts';
+
+  @override
+  String get heartLow => 'Difficult';
+
+  @override
+  String get heartHigh => 'Together';
+
+  @override
+  String get scaleHint =>
+      'New ratings will use this scale. Past ratings keep their original scale.';
+
+  @override
+  String get metricName => 'Extra number field';
+
+  @override
+  String get metricExample => 'For example, pages';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get showInJournal => 'Show in journal';
+
+  @override
+  String get saveArea => 'Save area';
+
+  @override
+  String get emptyName => 'Enter a name';
+
+  @override
+  String get duplicateName => 'This name is already taken';
+
+  @override
+  String get hidden => 'Hidden';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get work => 'Work';
+
+  @override
+  String get sport => 'Exercise';
+
+  @override
+  String get love => 'Relationships';
+
+  @override
+  String get sleep => 'Sleep';
+
+  @override
+  String get duration => 'Duration';
+
+  @override
+  String get minutes => 'min';
+
+  @override
+  String get hours => 'h';
+
+  @override
+  String get walk => 'Walk';
+
+  @override
+  String get draft => 'Draft';
+
+  @override
+  String get savedState => 'Saved';
+
+  @override
+  String get areaNote => 'Note';
+
+  @override
+  String get invalidNumber => 'Enter a whole number';
+
+  @override
+  String get manageHint =>
+      'Tap an area to edit it. Use the arrows to change the order.';
+
+  @override
+  String get privateTrackers => 'Private trackers';
+
+  @override
+  String get privacyHint =>
+      'Only on this device. Hidden from the main calendar and stats. Turning a tracker off keeps its history.';
+
+  @override
+  String get emojiCounter => 'Emoji counter';
+
+  @override
+  String get counterHint =>
+      'Appears in Relationships. Choose a symbol that only you understand.';
+
+  @override
+  String get counterStats => 'Counter history';
+
+  @override
+  String get counterUp => 'Add one';
+
+  @override
+  String get counterDown => 'Subtract one';
+
+  @override
+  String get activeDays => 'Active days';
+
+  @override
+  String get totalCount => 'Total';
+
+  @override
+  String get week => 'Week';
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String get year => 'Year';
+
+  @override
+  String get withEvents => 'Days with events';
+
+  @override
+  String get withoutEvents => 'Other recorded days';
+
+  @override
+  String get noEvents => 'No saved events for this period';
+
+  @override
+  String get cycle => 'Cycle';
+
+  @override
+  String get cycleDay => 'Cycle day';
+
+  @override
+  String get periodDay => 'Day of period';
+
+  @override
+  String get estimatedStart => 'Estimated next start';
+
+  @override
+  String get estimateHint =>
+      'Dates are approximate. Do not use them for contraception.';
+
+  @override
+  String get periodStart => 'Start period';
+
+  @override
+  String get periodEnd => 'End period';
+
+  @override
+  String get periodHistory => 'Period calendar';
+
+  @override
+  String get periodOverlap =>
+      'Check the dates. Periods cannot overlap or start in the future.';
+
+  @override
+  String get flow => 'Flow';
+
+  @override
+  String get lightFlow => 'Light';
+
+  @override
+  String get mediumFlow => 'Medium';
+
+  @override
+  String get heavyFlow => 'Heavy';
+
+  @override
+  String get feeling => 'How you feel';
+
+  @override
+  String get symptoms => 'Symptoms';
+
+  @override
+  String get pain => 'Pain';
+
+  @override
+  String get tired => 'Fatigue';
+
+  @override
+  String get bloating => 'Bloating';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get cycleDayHint => 'Save daily details with the day.';
+
+  @override
+  String get addPeriod => 'Add period';
+
+  @override
+  String get editPeriod => 'Edit dates';
+
+  @override
+  String get startDate => 'Start date';
+
+  @override
+  String get endDate => 'Last day';
+
+  @override
+  String get ongoing => 'Ongoing';
+
+  @override
+  String get removePeriod => 'Delete dates';
+
+  @override
+  String get removePeriodHint =>
+      'Only the dates will be deleted. Daily details will stay.';
+
+  @override
+  String get noPeriods =>
+      'Add the dates of your last period to start tracking.';
+
+  @override
+  String get cycleLength => 'Cycle length';
+
+  @override
+  String get periodLength => 'Period length';
+
+  @override
+  String get daysUnit => 'days';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get cycleHint =>
+      'Enter your usual lengths in days if known. After three full cycles, estimates use your recent history.';
+
+  @override
+  String get reminder => 'Private reminder';
+
+  @override
+  String get reminderHint =>
+      'On the estimated start date, without personal details.';
+
+  @override
+  String get reminderBody => 'Take a moment for yourself.';
+
+  @override
+  String get reminderError =>
+      'Couldn’t set the reminder. Check notification permissions.';
+
+  @override
+  String get reminderTime => 'Reminder time';
+
+  @override
+  String get lengthError =>
+      'Use whole days. Period length cannot exceed cycle length.';
+
+  @override
+  String get privateHistory => 'Private history';
+
+  @override
+  String get cycleDetails => 'Daily check-ins';
 }

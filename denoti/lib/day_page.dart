@@ -1,8 +1,31 @@
-import 'package:intl/intl.dart';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import 'data/journal_store.dart';
 import 'l10n/generated/strings.dart';
+import 'ui/area_card.dart';
+import 'ui/area_settings.dart';
+import 'ui/area_style.dart';
+import 'ui/counter_history.dart';
+import 'ui/cycle_card.dart';
+import 'ui/emoji_counter.dart';
+import 'ui/period_history.dart';
+import 'ui/tracker_settings.dart';
+
+const _bg = Color(0xff0c1020);
+const _accent = Color(0xffc2b0ff);
+const _ink = Color(0xff211a3f);
+const _muted = Color(0xffbdc4dd);
+const _white = Color(0xfff6f6ff);
+const _title = TextStyle(
+  color: _white,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+);
 
 class DayPage extends StatefulWidget {
   const DayPage({
@@ -12,39 +35,75 @@ class DayPage extends StatefulWidget {
     required this.selected,
     required this.onSelect,
     required this.onSave,
+    required this.areaRevision,
+    required this.onAreasChanged,
   });
+
   final JournalStore store;
   final DateTime today, selected;
   final ValueChanged<DateTime> onSelect;
-  final VoidCallback onSave;
+  final VoidCallback onSave, onAreasChanged;
+  final int areaRevision;
 
   @override
   State<DayPage> createState() => _DayPageState();
 }
 
+class _Day {
+  const _Day({
+    this.entry = (mood: null, note: ''),
+    this.areas = const {},
+    this.tracking = const TrackDay(),
+  });
+  final Entry entry;
+  final Map<String, AreaEntry> areas;
+  final TrackDay tracking;
+
+  _Day copyWith({
+    Entry? entry,
+    Map<String, AreaEntry>? areas,
+    TrackDay? tracking,
+  }) => _Day(
+    entry: entry ?? this.entry,
+    areas: areas ?? this.areas,
+    tracking: tracking ?? this.tracking,
+  );
+
+  bool get hasJournalEntry =>
+      entry.mood != null ||
+      entry.note.trim().isNotEmpty ||
+      areas.values.any((a) => !a.isEmpty);
+
+  bool get valid => areas.entries.every(
+    (record) =>
+        record.value.validDuration(record.key) && record.value.validMetric,
+  );
+
+  bool sameAs(_Day other) =>
+      entry == other.entry &&
+      tracking == other.tracking &&
+      mapEquals(areas, other.areas);
+}
+
 class _DayPageState extends State<DayPage> {
-  static const _bg = Color(0xFF0C1020);
-  static const _accent = Color(0xFFC2B0FF);
-  static const _ink = Color(0xFF211A3F);
-  static const _sub = Color(0xFFBDC4DD);
-  static const _white = Color(0xFFF6F6FF);
-  static const _empty = (mood: null, note: '');
-  final _note = TextEditingController();
-  final _drafts = <DateTime, Entry>{};
-  Map<DateTime, Entry> _saved = {};
+  final _drafts = <DateTime, _Day>{};
+  Map<DateTime, _Day> _saved = {};
+  List<Area> _areas = const [];
+  TrackerSettings _settings = const TrackerSettings();
+  List<Period> _periods = const [];
+  bool _counterVisible = false;
   late List<DateTime> _dates;
   bool _error = false;
   Strings get s => Strings.of(context);
   DateTime get _day => widget.selected;
-  Entry get _entry => _drafts[_day] ?? _saved[_day] ?? _empty;
-  List<(IconData, String)> get _moods => [
-    (Icons.sentiment_very_dissatisfied_outlined, s.mood1),
-    (Icons.sentiment_dissatisfied_outlined, s.mood2),
-    (Icons.sentiment_neutral_outlined, s.mood3),
-    (Icons.sentiment_satisfied_alt_outlined, s.mood4),
-    (Icons.sentiment_very_satisfied_outlined, s.mood5),
-  ];
-  String _label(DateTime d) => DateFormat.MMMMd(s.localeName).format(d);
+  _Day get _current => _drafts[_day] ?? _saved[_day] ?? const _Day();
+  Entry get _entry => _current.entry;
+  bool get _dirty => _drafts.containsKey(_day);
+  bool _visible(_Day? day) =>
+      day != null &&
+      (day.hasJournalEntry ||
+          (_counterVisible && day.tracking.count > 0) ||
+          (_settings.cycle && day.tracking.hasCycleData));
 
   @override
   void initState() {
@@ -55,17 +114,12 @@ class _DayPageState extends State<DayPage> {
   @override
   void didUpdateWidget(covariant DayPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.today != oldWidget.today || widget.store != oldWidget.store) {
+    if (widget.store != oldWidget.store) _drafts.clear();
+    if (widget.today != oldWidget.today ||
+        widget.store != oldWidget.store ||
+        widget.areaRevision != oldWidget.areaRevision) {
       _load();
-    } else if (oldWidget.selected != _day) {
-      _note.text = _entry.note;
     }
-  }
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
   }
 
   void _load() {
@@ -75,30 +129,123 @@ class _DayPageState extends State<DayPage> {
       (i) => DateTime(now.year, now.month, now.day - 5 + i),
     );
     try {
-      _saved = widget.store.readBetween(_dates.first, now);
-      _note.text = _entry.note;
+      final store = widget.store;
+      _areas = store.listAreas();
+      _settings = store.trackerSettings;
+      _counterVisible =
+          _settings.counter && _areas.any((a) => a.id == 'love' && a.visible);
+      _periods = _settings.cycle ? store.periods() : const [];
+      final notes = store.readBetween(_dates.first, now);
+      final details = store.readAreasBetween(_dates.first, now);
+      final tracking = store.readTracking(_dates.first, now);
+      _saved = {
+        for (final date in {...notes.keys, ...tracking.keys})
+          date: _Day(
+            entry: notes[date] ?? (mood: null, note: ''),
+            areas: details[date] ?? const {},
+            tracking: tracking[date] ?? const TrackDay(),
+          ),
+      };
+      _drafts.removeWhere((date, _) => !_dates.contains(date));
+      _restoreHiddenNumbers();
       _error = false;
     } on Object {
       _error = true;
     }
   }
 
-  void _select(DateTime value) {
-    FocusScope.of(context).unfocus();
-    widget.onSelect(value);
+  // A hidden input can no longer display a validation error. Keep all valid edits.
+  void _restoreHiddenNumbers() {
+    for (final date in _drafts.keys.toList()) {
+      final draft = _drafts[date]!;
+      final saved = _saved[date] ?? const _Day();
+      // Switching off one tracker must not save unsaved changes to hidden fields.
+      final tracking = (_settings.cycle ? draft.tracking : saved.tracking)
+          .copyWith(
+            count: _counterVisible
+                ? draft.tracking.count
+                : saved.tracking.count,
+          );
+      if (draft.valid && tracking == draft.tracking) continue;
+      final areas = {...draft.areas};
+      for (final area in _areas.where((a) => !a.visible)) {
+        final id = area.id;
+        var value = areas[id];
+        if (value == null) continue;
+        final original = saved.areas[id];
+        if (!value.validDuration(id)) {
+          value = value.copyWith(duration: original?.duration);
+        }
+        if (!value.validMetric) {
+          value = value.copyWith(
+            metric: original?.metric,
+            field: original?.field ?? '',
+            unit: original?.unit ?? '',
+          );
+        }
+        if (value.isEmpty) {
+          areas.remove(id);
+        } else {
+          areas[id] = value;
+        }
+      }
+      final restored = draft.copyWith(areas: areas, tracking: tracking);
+      if (restored.sameAs(saved)) {
+        _drafts.remove(date);
+      } else {
+        _drafts[date] = restored;
+      }
+    }
+  }
+
+  void _update(_Day next) {
+    setState(() {
+      if (next.sameAs(_saved[_day] ?? const _Day())) {
+        _drafts.remove(_day);
+      } else {
+        _drafts[_day] = next;
+      }
+    });
+  }
+
+  void _updateArea(Area area, AreaEntry value) {
+    final areas = {..._current.areas};
+    if (value.isEmpty) {
+      areas.remove(area.id);
+    } else {
+      areas[area.id] = value;
+    }
+    _update(_current.copyWith(areas: areas));
+  }
+
+  void _updateTracking(TrackDay value) =>
+      _update(_current.copyWith(tracking: value));
+
+  void _periodsChanged() {
+    widget.onAreasChanged();
+    refreshTrackReminder(context, widget.store);
   }
 
   void _save() {
     FocusScope.of(context).unfocus();
-    final entry = _entry;
+    final snapshot = _current;
     try {
-      widget.store.save(_day, entry);
+      widget.store.saveDay(
+        _day,
+        snapshot.entry,
+        snapshot.areas,
+        tracking: snapshot.tracking,
+      );
     } on Object {
       _notify(s.saveError);
       return;
     }
     setState(() {
-      _saved[_day] = entry;
+      if (snapshot.hasJournalEntry || !snapshot.tracking.isEmpty) {
+        _saved[_day] = snapshot;
+      } else {
+        _saved.remove(_day);
+      }
       _drafts.remove(_day);
     });
     widget.onSave();
@@ -113,49 +260,66 @@ class _DayPageState extends State<DayPage> {
       );
   }
 
-  Widget _dateTile(DateTime date) {
+  Widget _dateTile(DateTime date, int offset) {
     final active = date == _day;
-    final color = active ? _ink : _white;
+    final draft = _drafts.containsKey(date);
+    final filled = _visible(_saved[date]);
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Semantics(
           selected: active,
-          label: _label(date),
+          label: DateFormat.MMMMd(s.localeName).format(date),
+          value: draft
+              ? s.draft
+              : filled
+              ? s.savedState
+              : null,
           child: Material(
-            color: active ? _accent : const Color(0xFF141B34),
-            borderRadius: BorderRadius.circular(14),
+            color: active ? _accent : const Color(0xff141b34),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: active ? _accent : const Color(0xff303856),
+              ),
+            ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => _select(date),
+              key: ValueKey('day-$offset'),
+              onTap: () {
+                FocusScope.of(context).unfocus();
+                ScaffoldMessenger.of(context).clearSnackBars();
+                widget.onSelect(date);
+              },
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
+                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
                 child: Column(
                   children: [
-                    Text(
-                      DateFormat.E(s.localeName).format(date),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: active ? _ink : _sub,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        DateFormat.E(s.localeName).format(date),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: active ? _ink : _muted,
+                        ),
                       ),
                     ),
                     Text(
                       DateFormat.d(s.localeName).format(date),
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: color,
-                      ),
+                      style: _title.copyWith(color: active ? _ink : _white),
                     ),
                     const SizedBox(height: 3),
                     CircleAvatar(
                       radius: 2.5,
-                      backgroundColor: !_saved.containsKey(date)
-                          ? Colors.transparent
-                          : active
-                          ? _ink
-                          : _accent,
+                      backgroundColor: draft
+                          ? (active
+                                ? const Color(0xff874902)
+                                : const Color(0xfff8cd86))
+                          : filled
+                          ? (active ? _ink : const Color(0xff76ddc1))
+                          : Colors.transparent,
                     ),
                   ],
                 ),
@@ -167,208 +331,386 @@ class _DayPageState extends State<DayPage> {
     );
   }
 
-  Widget _card(String title, Widget child) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: const Color(0xFF181D32),
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0xFF2B314A)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: _white,
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
+  Widget _header() {
+    final prefix = _day == _dates.last
+        ? '${s.today} · '
+        : _day == _dates[4]
+        ? '${s.yesterday} · '
+        : '';
+    return Padding(
+      padding: const EdgeInsets.only(top: 9, bottom: 17),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            s.myDay,
+            style: _title.copyWith(fontSize: 29, fontWeight: FontWeight.w800),
           ),
-        ),
-        const SizedBox(height: 12),
-        child,
-      ],
-    ),
-  );
-
-  Widget _moodButton(int value) {
-    final (icon, label) = _moods[value - 1];
-    final active = _entry.mood == value;
-    return Semantics(
-      selected: active,
-      child: IconButton(
-        tooltip: label,
-        icon: Icon(icon, size: 30),
-        style: IconButton.styleFrom(
-          backgroundColor: active ? _accent : const Color(0xFF222941),
-          foregroundColor: active ? _ink : _sub,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+          Text(
+            '$prefix${DateFormat.MMMMd(s.localeName).format(_day)}',
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: _white,
+            ),
           ),
-          minimumSize: const Size(46, 46),
-        ),
-        onPressed: () => setState(() {
-          _drafts[_day] = (mood: active ? null : value, note: _note.text);
-        }),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              for (var i = 0; i < _dates.length; i++)
+                _dateTile(_dates[i], 5 - i),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _editor() {
-    final canSave =
-        _entry != (_saved[_day] ?? _empty) &&
-        (_entry.mood != null || _entry.note.trim().isNotEmpty);
+  Widget _mainFields() {
+    final mood = _entry.mood;
     return Column(
+      key: ValueKey(('main', _day)),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(children: _dates.map(_dateTile).toList()),
-        const SizedBox(height: 20),
-        _card(
-          s.moodTitle,
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            runSpacing: 6,
-            children: [for (int i = 1; i <= 5; i++) _moodButton(i)],
+        JournalCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(s.moodTitle, style: _title),
+                  if (mood != null)
+                    Text(
+                      ratingLabel(s, AreaScale.faces, mood),
+                      style: const TextStyle(
+                        color: _accent,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              RatingRow(
+                scale: AreaScale.faces,
+                rating: mood,
+                onChanged: (value) => _update(
+                  _current.copyWith(entry: (mood: value, note: _entry.note)),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
-        _card(
-          s.note,
-          TextField(
-            controller: _note,
-            minLines: 4,
-            maxLines: 9,
-            textCapitalization: TextCapitalization.sentences,
-            cursorColor: _accent,
-            style: const TextStyle(color: _white, fontSize: 16, height: 1.5),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              hintText: s.noteHint,
-              hintStyle: TextStyle(color: Color(0xFF969FBD)),
-              isCollapsed: true,
-            ),
-            onChanged: (text) => setState(() {
-              _drafts[_day] = (mood: _entry.mood, note: text);
-            }),
+        JournalCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(s.note, style: _title),
+                  if (_dirty)
+                    Text(
+                      s.draft,
+                      style: const TextStyle(
+                        color: Color(0xfff8cd86),
+                        fontSize: 13,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const ValueKey('day-note'),
+                initialValue: _entry.note,
+                minLines: 3,
+                maxLines: 9,
+                textCapitalization: TextCapitalization.sentences,
+                cursorColor: _accent,
+                style: const TextStyle(
+                  color: _white,
+                  fontSize: 16,
+                  height: 1.5,
+                ),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  hintText: s.noteHint,
+                  hintStyle: const TextStyle(color: Color(0xff9ca6c3)),
+                  isCollapsed: true,
+                ),
+                onChanged: (text) => _update(
+                  _current.copyWith(entry: (mood: _entry.mood, note: text)),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 24),
-        FilledButton(
-          onPressed: canSave ? _save : null,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+      ],
+    );
+  }
+
+  Widget _areaFields() => Column(
+    key: ValueKey(('areas', _day)),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 5,
+        children: [
+          Text(
+            s.areas,
+            style: _title.copyWith(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
+          TextButton.icon(
+            key: const ValueKey('manage-areas'),
+            icon: const Icon(Icons.tune_rounded, size: 18),
+            label: Text(
+              s.manage,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
-            backgroundColor: _accent,
-            foregroundColor: _ink,
-            disabledBackgroundColor: const Color(0xFF383652),
-            disabledForegroundColor: const Color(0xFFAAA6C5),
-            textStyle: const TextStyle(
-              fontFamily: 'Manrope',
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+            style: TextButton.styleFrom(
+              foregroundColor: _accent,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
+            onPressed: () =>
+                manageAreas(context, widget.store, widget.onAreasChanged),
+          ),
+        ],
+      ),
+      for (final area in _areas)
+        if (area.visible)
+          Padding(
+            key: ValueKey('card-${area.id}'),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: AreaCard(
+              area: area,
+              entry: _current.areas[area.id] ?? AreaEntry(scale: area.scale),
+              counter: area.id == 'love' && _counterVisible
+                  ? EmojiCounter(
+                      emoji: _settings.emoji,
+                      value: _current.tracking.count,
+                      onChanged: (value) => _updateTracking(
+                        _current.tracking.copyWith(count: value),
+                      ),
+                      onHistory: () =>
+                          showCounterHistory(context, widget.store),
+                    )
+                  : null,
+              onChanged: (v) => _updateArea(area, v),
+              onEdit: () => editArea(
+                context,
+                widget.store,
+                widget.onAreasChanged,
+                area: area,
+              ),
             ),
           ),
-          child: Text(s.save),
+      if (_settings.cycle)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: CycleCard(
+            key: const ValueKey('cycle-card'),
+            store: widget.store,
+            day: _day,
+            today: widget.today,
+            periods: _periods,
+            settings: _settings,
+            entry: _current.tracking,
+            onChanged: _updateTracking,
+            onPeriodsChanged: _periodsChanged,
+            onHistory: () =>
+                showPeriodHistory(context, widget.store, _periodsChanged),
+          ),
         ),
+      FilledButton.icon(
+        key: const ValueKey('add-area'),
+        onPressed: () => editArea(context, widget.store, widget.onAreasChanged),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(s.addArea),
+        style: FilledButton.styleFrom(
+          backgroundColor: const Color(0xff222941),
+          foregroundColor: _accent,
+          minimumSize: const Size.fromHeight(48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'Manrope',
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _saveBar(bool keyboard) {
+    final original = _saved[_day];
+    final saved = !_dirty && _visible(original);
+    final changedPrivate =
+        _current.tracking != (original?.tracking ?? const TrackDay());
+    final canSave =
+        _dirty &&
+        (_current.hasJournalEntry || changedPrivate) &&
+        _current.valid;
+    return Container(
+      decoration: const BoxDecoration(
+        color: _bg,
+        border: Border(top: BorderSide(color: Color(0xff252c46))),
+      ),
+      padding: EdgeInsets.symmetric(vertical: keyboard ? 5 : 12),
+      child: FilledButton(
+        key: const ValueKey('save-day'),
+        onPressed: canSave ? _save : null,
+        style: FilledButton.styleFrom(
+          minimumSize: Size.fromHeight(keyboard ? 44 : 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          backgroundColor: _accent,
+          foregroundColor: _ink,
+          disabledBackgroundColor: saved
+              ? const Color(0xff203739)
+              : const Color(0xff383652),
+          disabledForegroundColor: saved
+              ? const Color(0xff86e6c8)
+              : const Color(0xffbdb8d6),
+          textStyle: const TextStyle(
+            fontFamily: 'Manrope',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        child: saved
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.done_all_rounded, size: 21),
+                  const SizedBox(width: 7),
+                  Flexible(child: Text(s.savedState)),
+                ],
+              )
+            : Text(s.save),
+      ),
+    );
+  }
+
+  Widget _scroll(List<Widget> children, {bool isSide = false}) =>
+      SingleChildScrollView(
+        primary: false,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.only(top: isSide ? 7 : 0, bottom: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      );
+
+  Widget _journal(bool wide, bool keyboard, double available) {
+    final pin =
+        !keyboard &&
+        available >= 450 &&
+        MediaQuery.textScalerOf(context).scale(16) <= 21;
+    final expanded = Expanded(
+      child: _scroll([
+        if (!pin && !keyboard) _header(),
+        _mainFields(),
+        if (!wide) ...[const SizedBox(height: 12), _areaFields()],
+      ]),
+    );
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [if (pin) _header(), expanded, _saveBar(keyboard)],
+    );
+    if (!wide) return column;
+    return Row(
+      children: [
+        Expanded(child: column),
+        const SizedBox(width: 24),
+        Expanded(child: _scroll([_areaFields()], isSide: true)),
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final prefix = _day == _dates.last
-        ? '${s.today} · '
-        : _day == _dates[4]
-        ? '${s.yesterday} · '
-        : '';
-    return SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      child: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 200,
-            child: Image.asset('assets/landscape.png', fit: BoxFit.cover),
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
+    final nav = keyboard
+        ? 0.0
+        : Platform.isIOS
+        ? safeBottom + 66
+        : math.max(safeBottom, 14.0) + 64;
+    final top = MediaQuery.paddingOf(context).top;
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 175 + top,
+          child: Image.asset(
+            'assets/landscape.png',
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
           ),
-          const Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 201,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x550C1020), Color(0x330C1020), _bg],
-                  stops: [0, .5, 1],
-                ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 176 + top,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x550c1020), Color(0x330c1020), _bg],
+                stops: [0, .5, 1],
               ),
             ),
           ),
-          SafeArea(
-            bottom: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    20,
-                    12,
-                    20,
-                    MediaQuery.viewInsetsOf(context).bottom > 0 ? 24 : 108,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
+        ),
+        SafeArea(
+          bottom: false,
+          child: LayoutBuilder(
+            builder: (context, size) {
+              final wide = size.maxWidth >= 810;
+              final margin = size.maxWidth < 370 ? 14.0 : 20.0;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: wide ? 1000 : 560),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(margin, 0, margin, nav),
+                    child: _error
+                        ? Center(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  s.myDay,
-                                  style: TextStyle(
-                                    fontSize: 29,
-                                    fontWeight: FontWeight.w800,
-                                    color: _white,
-                                  ),
-                                ),
-                                Text(
-                                  '$prefix${_label(_day)}',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: _white,
-                                  ),
+                                Text(s.readError),
+                                TextButton(
+                                  onPressed: () => setState(_load),
+                                  child: Text(s.retry),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      if (_error) ...[
-                        Text(s.readError),
-                        TextButton(
-                          onPressed: () => setState(_load),
-                          child: Text(s.retry),
-                        ),
-                      ] else
-                        _editor(),
-                    ],
+                          )
+                        : _journal(wide, keyboard, size.maxHeight - nav),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

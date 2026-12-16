@@ -1,0 +1,135 @@
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../data/journal_store.dart';
+import '../l10n/generated/strings.dart';
+
+String areaTitle(Strings s, Area area) => area.name.isNotEmpty
+    ? area.name
+    : switch (area.id) {
+        'work' => s.work,
+        'sport' => s.sport,
+        'love' => s.love,
+        'sleep' => s.sleep,
+        _ => area.name,
+      };
+
+String scaleTitle(Strings s, AreaScale scale) => switch (scale) {
+  AreaScale.points => s.points,
+  AreaScale.faces => s.faces,
+  AreaScale.hearts => s.hearts,
+};
+
+String ratingLabel(Strings s, AreaScale scale, int rating) {
+  switch (scale) {
+    case AreaScale.points:
+      final n = NumberFormat.decimalPattern(s.localeName);
+      return '${n.format(rating)} / ${n.format(5)}';
+    case AreaScale.faces:
+      return [s.mood1, s.mood2, s.mood3, s.mood4, s.mood5][rating - 1];
+    case AreaScale.hearts:
+      return rating == 1 ? s.heartLow : s.heartHigh;
+  }
+}
+
+Color areaColor(String id) => switch (id) {
+  'work' => const Color(0xFF93BFFF),
+  'sport' => const Color(0xFF76DDC1),
+  'love' => const Color(0xFFFF93B2),
+  'sleep' => const Color(0xFFC2B0FF),
+  _ => const Color(0xFFF8CD86),
+};
+
+IconData areaIcon(String id) => switch (id) {
+  'work' => Icons.work_outline_rounded,
+  'sport' => Icons.fitness_center_rounded,
+  'love' => Icons.favorite_border_rounded,
+  'sleep' => Icons.nightlight_outlined,
+  _ => Icons.star_outline_rounded,
+};
+
+class AreaBadge extends StatelessWidget {
+  const AreaBadge(this.id, {super.key});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = areaColor(id);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: SizedBox.square(
+        dimension: 32,
+        child: Icon(areaIcon(id), size: 19, color: color),
+      ),
+    );
+  }
+}
+
+class FaceIcon extends StatelessWidget {
+  const FaceIcon(this.value, {super.key, required this.color, this.size = 26})
+    : assert(value >= 1 && value <= 5);
+
+  final int value;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _FacePainter(value, color));
+}
+
+class _FacePainter extends CustomPainter {
+  const _FacePainter(this.value, this.color);
+  final int value;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 28);
+    final pen = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawCircle(const Offset(14, 14), 12.3, pen);
+    for (final x in [9.7, 18.3]) {
+      canvas.drawLine(Offset(x, 10.8), Offset(x, 12.1), pen);
+    }
+    if (value == 1) {
+      canvas.drawLine(const Offset(7.5, 9.4), const Offset(11.3, 10.6), pen);
+      canvas.drawLine(const Offset(16.7, 10.6), const Offset(20.5, 9.4), pen);
+    }
+    final mouth = Path();
+    switch (value) {
+      case 1:
+      case 2:
+        mouth
+          ..moveTo(9.9, 20)
+          ..quadraticBezierTo(14, 15.6, 18.1, 20);
+      case 3:
+        mouth
+          ..moveTo(10.2, 18.7)
+          ..lineTo(17.8, 18.7);
+      case 4:
+        mouth
+          ..moveTo(9.6, 17)
+          ..quadraticBezierTo(14, 22.7, 18.4, 17);
+      case 5:
+        mouth
+          ..moveTo(8.4, 16.2)
+          ..lineTo(19.6, 16.2)
+          ..cubicTo(18.8, 23.6, 9.2, 23.6, 8.4, 16.2)
+          ..close();
+    }
+    canvas.drawPath(mouth, pen);
+  }
+
+  @override
+  bool shouldRepaint(_FacePainter oldDelegate) =>
+      value != oldDelegate.value || color != oldDelegate.color;
+}

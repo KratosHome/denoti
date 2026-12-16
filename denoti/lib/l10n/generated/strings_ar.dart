@@ -192,4 +192,295 @@ class StringsAr extends Strings {
 
   @override
   String get done => 'تم';
+
+  @override
+  String get areas => 'جوانب حياتي';
+
+  @override
+  String get manageAreas => 'إدارة الجوانب';
+
+  @override
+  String get manage => 'إدارة';
+
+  @override
+  String get addArea => 'إضافة جانب';
+
+  @override
+  String get editArea => 'تعديل الجانب';
+
+  @override
+  String get areaName => 'الاسم';
+
+  @override
+  String get areaExample => 'مثلًا، القراءة';
+
+  @override
+  String get areaScale => 'مقياس التقييم';
+
+  @override
+  String get faces => 'وجوه تعبيرية';
+
+  @override
+  String get points => 'نقاط من 1 إلى 5';
+
+  @override
+  String get hearts => 'قلوب';
+
+  @override
+  String get heartLow => 'صعب';
+
+  @override
+  String get heartHigh => 'معًا';
+
+  @override
+  String get scaleHint =>
+      'سيُطبّق هذا المقياس على التقييمات الجديدة. وستحتفظ التقييمات السابقة بمقياسها الأصلي.';
+
+  @override
+  String get metricName => 'حقل رقمي إضافي';
+
+  @override
+  String get metricExample => 'مثلًا، عدد الصفحات';
+
+  @override
+  String get unit => 'وحدة القياس';
+
+  @override
+  String get showInJournal => 'إظهار في اليوميات';
+
+  @override
+  String get saveArea => 'حفظ الجانب';
+
+  @override
+  String get emptyName => 'أدخل اسمًا';
+
+  @override
+  String get duplicateName => 'يوجد جانب بهذا الاسم بالفعل';
+
+  @override
+  String get hidden => 'مخفي';
+
+  @override
+  String get moveUp => 'نقل لأعلى';
+
+  @override
+  String get moveDown => 'نقل لأسفل';
+
+  @override
+  String get work => 'العمل';
+
+  @override
+  String get sport => 'الرياضة';
+
+  @override
+  String get love => 'العلاقات';
+
+  @override
+  String get sleep => 'النوم';
+
+  @override
+  String get duration => 'المدة';
+
+  @override
+  String get minutes => 'د';
+
+  @override
+  String get hours => 'س';
+
+  @override
+  String get walk => 'المشي';
+
+  @override
+  String get draft => 'مسودة';
+
+  @override
+  String get savedState => 'تم الحفظ';
+
+  @override
+  String get areaNote => 'ملاحظة';
+
+  @override
+  String get invalidNumber => 'أدخل عددًا صحيحًا';
+
+  @override
+  String get manageHint =>
+      'اضغط على أحد الجوانب لتعديله. استخدم الأسهم لتغيير الترتيب.';
+
+  @override
+  String get privateTrackers => 'المتتبّعات الخاصة';
+
+  @override
+  String get privacyHint =>
+      'تُحفظ البيانات على هذا الجهاز فقط، ولا تظهر في التقويم العام أو الإحصاءات العامة. يبقى السجل محفوظًا عند إيقاف التتبّع.';
+
+  @override
+  String get emojiCounter => 'عدّاد الرموز التعبيرية';
+
+  @override
+  String get counterHint =>
+      'يظهر في قسم «العلاقات». اختر رمزًا لا يعرف معناه سواك.';
+
+  @override
+  String get counterStats => 'سجل العدّاد';
+
+  @override
+  String get counterUp => 'زيادة واحد';
+
+  @override
+  String get counterDown => 'إنقاص واحد';
+
+  @override
+  String get activeDays => 'الأيام النشطة';
+
+  @override
+  String get totalCount => 'المجموع';
+
+  @override
+  String get week => 'أسبوع';
+
+  @override
+  String get month => 'شهر';
+
+  @override
+  String get year => 'سنة';
+
+  @override
+  String get withEvents => 'أيام فيها أحداث';
+
+  @override
+  String get withoutEvents => 'بقية الأيام المسجّلة';
+
+  @override
+  String get noEvents => 'لا توجد أحداث محفوظة خلال هذه الفترة';
+
+  @override
+  String get cycle => 'الدورة الشهرية';
+
+  @override
+  String get cycleDay => 'يوم الدورة';
+
+  @override
+  String get periodDay => 'يوم الحيض';
+
+  @override
+  String get estimatedStart => 'موعد الحيض القادم المتوقع';
+
+  @override
+  String get estimateHint => 'التواريخ تقريبية. لا تعتمدي عليها لمنع الحمل.';
+
+  @override
+  String get periodStart => 'بدأ الحيض';
+
+  @override
+  String get periodEnd => 'تسجيل انتهاء الحيض';
+
+  @override
+  String get periodHistory => 'تقويم الحيض';
+
+  @override
+  String get periodOverlap =>
+      'راجعي التواريخ. لا يمكن أن تتداخل فترات الحيض أو أن تبدأ في المستقبل.';
+
+  @override
+  String get flow => 'كمية دم الحيض';
+
+  @override
+  String get lightFlow => 'قليلة';
+
+  @override
+  String get mediumFlow => 'متوسطة';
+
+  @override
+  String get heavyFlow => 'غزيرة';
+
+  @override
+  String get feeling => 'كيف تشعرين؟';
+
+  @override
+  String get symptoms => 'الأعراض';
+
+  @override
+  String get pain => 'ألم';
+
+  @override
+  String get tired => 'إرهاق';
+
+  @override
+  String get bloating => 'انتفاخ';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get cycleDayHint => 'احفظي التفاصيل مع تدوينة اليوم.';
+
+  @override
+  String get addPeriod => 'إضافة فترة حيض';
+
+  @override
+  String get editPeriod => 'تعديل التواريخ';
+
+  @override
+  String get startDate => 'تاريخ البدء';
+
+  @override
+  String get endDate => 'آخر يوم';
+
+  @override
+  String get ongoing => 'الحيض مستمر';
+
+  @override
+  String get removePeriod => 'حذف التواريخ';
+
+  @override
+  String get removePeriodHint =>
+      'ستُحذف التواريخ فقط. ستبقى التفاصيل اليومية محفوظة.';
+
+  @override
+  String get noPeriods => 'أضيفي تواريخ آخر حيض لبدء التتبّع.';
+
+  @override
+  String get cycleLength => 'طول الدورة';
+
+  @override
+  String get periodLength => 'مدة الحيض';
+
+  @override
+  String get daysUnit => 'أيام';
+
+  @override
+  String get optional => 'اختياري';
+
+  @override
+  String get cycleHint =>
+      'أدخلي المدة المعتادة بالأيام إن كنتِ تعرفينها. بعد ثلاث دورات كاملة، ستعتمد التقديرات على سجلك الأخير.';
+
+  @override
+  String get reminder => 'تذكير خاص';
+
+  @override
+  String get reminderHint => 'يوم البدء المتوقع، من دون تفاصيل شخصية.';
+
+  @override
+  String get reminderBody => 'لحظة من الوقت لنفسك.';
+
+  @override
+  String get reminderError =>
+      'تعذّر ضبط التذكير. يُرجى التحقق من أذونات الإشعارات.';
+
+  @override
+  String get reminderTime => 'وقت التذكير';
+
+  @override
+  String get lengthError =>
+      'أدخلي عدد الأيام بالأعداد الصحيحة. لا يمكن أن تتجاوز مدة الحيض طول الدورة.';
+
+  @override
+  String get privateHistory => 'السجل الخاص';
+
+  @override
+  String get cycleDetails => 'المتابعة اليومية';
 }

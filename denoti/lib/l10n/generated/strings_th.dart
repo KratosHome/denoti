@@ -191,4 +191,295 @@ class StringsTh extends Strings {
 
   @override
   String get done => 'เสร็จสิ้น';
+
+  @override
+  String get areas => 'ด้านต่าง ๆ ของชีวิต';
+
+  @override
+  String get manageAreas => 'จัดการด้านต่าง ๆ';
+
+  @override
+  String get manage => 'จัดการ';
+
+  @override
+  String get addArea => 'เพิ่มด้านใหม่';
+
+  @override
+  String get editArea => 'แก้ไขด้านนี้';
+
+  @override
+  String get areaName => 'ชื่อ';
+
+  @override
+  String get areaExample => 'เช่น การอ่าน';
+
+  @override
+  String get areaScale => 'วิธีให้คะแนน';
+
+  @override
+  String get faces => 'สีหน้า';
+
+  @override
+  String get points => 'คะแนน 1–5';
+
+  @override
+  String get hearts => 'หัวใจ';
+
+  @override
+  String get heartLow => 'มีปัญหา';
+
+  @override
+  String get heartHigh => 'อยู่ด้วยกัน';
+
+  @override
+  String get scaleHint =>
+      'คะแนนใหม่จะใช้วิธีนี้ ส่วนคะแนนที่ให้ไว้แล้วจะคงรูปแบบเดิม';
+
+  @override
+  String get metricName => 'ช่องตัวเลขเพิ่มเติม';
+
+  @override
+  String get metricExample => 'เช่น จำนวนหน้า';
+
+  @override
+  String get unit => 'หน่วย';
+
+  @override
+  String get showInJournal => 'แสดงในไดอารี';
+
+  @override
+  String get saveArea => 'บันทึกด้านนี้';
+
+  @override
+  String get emptyName => 'กรอกชื่อ';
+
+  @override
+  String get duplicateName => 'มีด้านที่ใช้ชื่อนี้อยู่แล้ว';
+
+  @override
+  String get hidden => 'ซ่อนอยู่';
+
+  @override
+  String get moveUp => 'เลื่อนขึ้น';
+
+  @override
+  String get moveDown => 'เลื่อนลง';
+
+  @override
+  String get work => 'งาน';
+
+  @override
+  String get sport => 'ออกกำลังกาย';
+
+  @override
+  String get love => 'ความสัมพันธ์';
+
+  @override
+  String get sleep => 'การนอน';
+
+  @override
+  String get duration => 'ระยะเวลา';
+
+  @override
+  String get minutes => 'นาที';
+
+  @override
+  String get hours => 'ชม.';
+
+  @override
+  String get walk => 'เดินเล่น';
+
+  @override
+  String get draft => 'ฉบับร่าง';
+
+  @override
+  String get savedState => 'บันทึกแล้ว';
+
+  @override
+  String get areaNote => 'โน้ต';
+
+  @override
+  String get invalidNumber => 'กรอกจำนวนเต็ม';
+
+  @override
+  String get manageHint => 'แตะด้านที่ต้องการแก้ไข ใช้ลูกศรเพื่อเปลี่ยนลำดับ';
+
+  @override
+  String get privateTrackers => 'ตัวติดตามส่วนตัว';
+
+  @override
+  String get privacyHint =>
+      'เก็บข้อมูลไว้ในอุปกรณ์นี้เท่านั้น ไม่แสดงในปฏิทินและสถิติหลัก ประวัติจะยังอยู่แม้ปิดการติดตาม';
+
+  @override
+  String get emojiCounter => 'ตัวนับอีโมจิ';
+
+  @override
+  String get counterHint =>
+      'แสดงในด้านความสัมพันธ์ เลือกสัญลักษณ์ที่คุณรู้ความหมายเพียงคนเดียว';
+
+  @override
+  String get counterStats => 'ประวัติการนับ';
+
+  @override
+  String get counterUp => 'เพิ่มหนึ่ง';
+
+  @override
+  String get counterDown => 'ลดหนึ่ง';
+
+  @override
+  String get activeDays => 'วันที่มีกิจกรรม';
+
+  @override
+  String get totalCount => 'รวม';
+
+  @override
+  String get week => 'สัปดาห์';
+
+  @override
+  String get month => 'เดือน';
+
+  @override
+  String get year => 'ปี';
+
+  @override
+  String get withEvents => 'วันที่มีเหตุการณ์';
+
+  @override
+  String get withoutEvents => 'วันอื่นที่มีบันทึก';
+
+  @override
+  String get noEvents => 'ไม่มีเหตุการณ์ที่บันทึกไว้ในช่วงนี้';
+
+  @override
+  String get cycle => 'รอบเดือน';
+
+  @override
+  String get cycleDay => 'วันที่ของรอบเดือน';
+
+  @override
+  String get periodDay => 'วันที่มีประจำเดือน';
+
+  @override
+  String get estimatedStart => 'คาดว่าครั้งถัดไปจะเริ่ม';
+
+  @override
+  String get estimateHint =>
+      'วันที่เป็นเพียงค่าประมาณ ห้ามใช้เพื่อการคุมกำเนิด';
+
+  @override
+  String get periodStart => 'ประจำเดือนมาแล้ว';
+
+  @override
+  String get periodEnd => 'ประจำเดือนหมดแล้ว';
+
+  @override
+  String get periodHistory => 'ปฏิทินประจำเดือน';
+
+  @override
+  String get periodOverlap =>
+      'ตรวจสอบวันที่อีกครั้ง ช่วงที่มีประจำเดือนต้องไม่ซ้อนกันและต้องไม่เริ่มในอนาคต';
+
+  @override
+  String get flow => 'ปริมาณประจำเดือน';
+
+  @override
+  String get lightFlow => 'น้อย';
+
+  @override
+  String get mediumFlow => 'ปานกลาง';
+
+  @override
+  String get heavyFlow => 'มาก';
+
+  @override
+  String get feeling => 'รู้สึกอย่างไรบ้าง';
+
+  @override
+  String get symptoms => 'อาการ';
+
+  @override
+  String get pain => 'ปวด';
+
+  @override
+  String get tired => 'อ่อนเพลีย';
+
+  @override
+  String get bloating => 'ท้องอืด';
+
+  @override
+  String get confirm => 'ยืนยัน';
+
+  @override
+  String get cancel => 'ยกเลิก';
+
+  @override
+  String get cycleDayHint => 'บันทึกรายละเอียดพร้อมกับบันทึกของวันนั้น';
+
+  @override
+  String get addPeriod => 'เพิ่มประจำเดือน';
+
+  @override
+  String get editPeriod => 'แก้ไขวันที่';
+
+  @override
+  String get startDate => 'วันที่เริ่ม';
+
+  @override
+  String get endDate => 'วันสุดท้าย';
+
+  @override
+  String get ongoing => 'ยังมีประจำเดือนอยู่';
+
+  @override
+  String get removePeriod => 'ลบวันที่';
+
+  @override
+  String get removePeriodHint => 'ลบเฉพาะวันที่ ข้อมูลรายวันจะยังอยู่';
+
+  @override
+  String get noPeriods => 'เพิ่มวันที่มีประจำเดือนครั้งล่าสุดเพื่อเริ่มติดตาม';
+
+  @override
+  String get cycleLength => 'ความยาวรอบเดือน';
+
+  @override
+  String get periodLength => 'ระยะเวลาที่มีประจำเดือน';
+
+  @override
+  String get daysUnit => 'วัน';
+
+  @override
+  String get optional => 'ไม่บังคับ';
+
+  @override
+  String get cycleHint =>
+      'หากทราบ ให้กรอกจำนวนวันตามปกติ เมื่อครบ 3 รอบเดือน ระบบจะคาดการณ์จากประวัติล่าสุด';
+
+  @override
+  String get reminder => 'การเตือนส่วนตัว';
+
+  @override
+  String get reminderHint =>
+      'เตือนในวันที่คาดว่าจะเริ่ม โดยไม่แสดงข้อมูลส่วนตัว';
+
+  @override
+  String get reminderBody => 'ให้เวลากับตัวเองสักครู่';
+
+  @override
+  String get reminderError =>
+      'ตั้งการเตือนไม่สำเร็จ โปรดตรวจสอบสิทธิ์การแจ้งเตือน';
+
+  @override
+  String get reminderTime => 'เวลาเตือน';
+
+  @override
+  String get lengthError =>
+      'กรอกจำนวนวันเป็นจำนวนเต็ม ระยะเวลาที่มีประจำเดือนต้องไม่ยาวกว่ารอบเดือน';
+
+  @override
+  String get privateHistory => 'ประวัติส่วนตัว';
+
+  @override
+  String get cycleDetails => 'บันทึกประจำวัน';
 }

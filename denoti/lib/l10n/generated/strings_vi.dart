@@ -193,4 +193,297 @@ class StringsVi extends Strings {
 
   @override
   String get done => 'Xong';
+
+  @override
+  String get areas => 'Các mặt cuộc sống';
+
+  @override
+  String get manageAreas => 'Quản lý các mục';
+
+  @override
+  String get manage => 'Quản lý';
+
+  @override
+  String get addArea => 'Thêm mục';
+
+  @override
+  String get editArea => 'Sửa mục';
+
+  @override
+  String get areaName => 'Tên';
+
+  @override
+  String get areaExample => 'Ví dụ như đọc sách';
+
+  @override
+  String get areaScale => 'Thang đánh giá';
+
+  @override
+  String get faces => 'Biểu cảm';
+
+  @override
+  String get points => 'Điểm 1–5';
+
+  @override
+  String get hearts => 'Trái tim';
+
+  @override
+  String get heartLow => 'Khó khăn';
+
+  @override
+  String get heartHigh => 'Bên nhau';
+
+  @override
+  String get scaleHint =>
+      'Thang này sẽ áp dụng cho các đánh giá mới. Các đánh giá trước đây vẫn giữ nguyên thang cũ.';
+
+  @override
+  String get metricName => 'Trường số bổ sung';
+
+  @override
+  String get metricExample => 'Ví dụ như số trang';
+
+  @override
+  String get unit => 'Đơn vị';
+
+  @override
+  String get showInJournal => 'Hiện trong nhật ký';
+
+  @override
+  String get saveArea => 'Lưu mục';
+
+  @override
+  String get emptyName => 'Nhập tên';
+
+  @override
+  String get duplicateName => 'Tên này đã được sử dụng';
+
+  @override
+  String get hidden => 'Đã ẩn';
+
+  @override
+  String get moveUp => 'Chuyển lên';
+
+  @override
+  String get moveDown => 'Chuyển xuống';
+
+  @override
+  String get work => 'Công việc';
+
+  @override
+  String get sport => 'Tập luyện';
+
+  @override
+  String get love => 'Mối quan hệ';
+
+  @override
+  String get sleep => 'Giấc ngủ';
+
+  @override
+  String get duration => 'Thời lượng';
+
+  @override
+  String get minutes => 'phút';
+
+  @override
+  String get hours => 'giờ';
+
+  @override
+  String get walk => 'Đi dạo';
+
+  @override
+  String get draft => 'Bản nháp';
+
+  @override
+  String get savedState => 'Đã lưu';
+
+  @override
+  String get areaNote => 'Ghi chú';
+
+  @override
+  String get invalidNumber => 'Nhập số nguyên';
+
+  @override
+  String get manageHint =>
+      'Chạm vào một mục để chỉnh sửa. Dùng mũi tên để thay đổi thứ tự.';
+
+  @override
+  String get privateTrackers => 'Theo dõi riêng tư';
+
+  @override
+  String get privacyHint =>
+      'Dữ liệu chỉ lưu trên thiết bị này và không hiện trong lịch hay thống kê chung. Khi tắt theo dõi, lịch sử vẫn được giữ lại.';
+
+  @override
+  String get emojiCounter => 'Bộ đếm emoji';
+
+  @override
+  String get counterHint =>
+      'Hiển thị trong mục Mối quan hệ. Hãy chọn biểu tượng chỉ mình bạn hiểu.';
+
+  @override
+  String get counterStats => 'Lịch sử bộ đếm';
+
+  @override
+  String get counterUp => 'Tăng một';
+
+  @override
+  String get counterDown => 'Giảm một';
+
+  @override
+  String get activeDays => 'Số ngày hoạt động';
+
+  @override
+  String get totalCount => 'Tổng';
+
+  @override
+  String get week => 'Tuần';
+
+  @override
+  String get month => 'Tháng';
+
+  @override
+  String get year => 'Năm';
+
+  @override
+  String get withEvents => 'Ngày có sự kiện';
+
+  @override
+  String get withoutEvents => 'Các ngày khác đã ghi';
+
+  @override
+  String get noEvents => 'Không có sự kiện nào được lưu trong khoảng này';
+
+  @override
+  String get cycle => 'Chu kỳ kinh nguyệt';
+
+  @override
+  String get cycleDay => 'Ngày trong chu kỳ';
+
+  @override
+  String get periodDay => 'Ngày hành kinh';
+
+  @override
+  String get estimatedStart => 'Dự kiến bắt đầu kỳ tiếp theo';
+
+  @override
+  String get estimateHint =>
+      'Ngày dự kiến chỉ mang tính tham khảo. Không dùng để tránh thai.';
+
+  @override
+  String get periodStart => 'Bắt đầu kỳ kinh';
+
+  @override
+  String get periodEnd => 'Kết thúc kỳ kinh';
+
+  @override
+  String get periodHistory => 'Lịch kinh nguyệt';
+
+  @override
+  String get periodOverlap =>
+      'Kiểm tra lại ngày. Các kỳ kinh không được trùng ngày hoặc bắt đầu trong tương lai.';
+
+  @override
+  String get flow => 'Lượng kinh';
+
+  @override
+  String get lightFlow => 'Ít';
+
+  @override
+  String get mediumFlow => 'Vừa';
+
+  @override
+  String get heavyFlow => 'Nhiều';
+
+  @override
+  String get feeling => 'Bạn cảm thấy thế nào?';
+
+  @override
+  String get symptoms => 'Triệu chứng';
+
+  @override
+  String get pain => 'Đau';
+
+  @override
+  String get tired => 'Mệt mỏi';
+
+  @override
+  String get bloating => 'Đầy hơi';
+
+  @override
+  String get confirm => 'Xác nhận';
+
+  @override
+  String get cancel => 'Hủy';
+
+  @override
+  String get cycleDayHint => 'Lưu thông tin cùng nhật ký của ngày đó.';
+
+  @override
+  String get addPeriod => 'Thêm kỳ kinh';
+
+  @override
+  String get editPeriod => 'Sửa ngày';
+
+  @override
+  String get startDate => 'Ngày bắt đầu';
+
+  @override
+  String get endDate => 'Ngày cuối cùng';
+
+  @override
+  String get ongoing => 'Đang diễn ra';
+
+  @override
+  String get removePeriod => 'Xóa ngày';
+
+  @override
+  String get removePeriodHint =>
+      'Chỉ xóa ngày tháng. Thông tin hằng ngày vẫn được giữ lại.';
+
+  @override
+  String get noPeriods => 'Thêm ngày của kỳ kinh gần nhất để bắt đầu theo dõi.';
+
+  @override
+  String get cycleLength => 'Độ dài chu kỳ';
+
+  @override
+  String get periodLength => 'Số ngày hành kinh';
+
+  @override
+  String get daysUnit => 'ngày';
+
+  @override
+  String get optional => 'Không bắt buộc';
+
+  @override
+  String get cycleHint =>
+      'Nếu biết, hãy nhập số ngày thông thường. Sau ba chu kỳ đầy đủ, ngày dự kiến sẽ được tính theo lịch sử gần đây.';
+
+  @override
+  String get reminder => 'Lời nhắc riêng tư';
+
+  @override
+  String get reminderHint =>
+      'Nhắc vào ngày dự kiến bắt đầu, không kèm thông tin cá nhân.';
+
+  @override
+  String get reminderBody => 'Hãy dành chút thời gian cho bản thân.';
+
+  @override
+  String get reminderError =>
+      'Không thể đặt lời nhắc. Hãy kiểm tra quyền gửi thông báo.';
+
+  @override
+  String get reminderTime => 'Giờ nhắc';
+
+  @override
+  String get lengthError =>
+      'Nhập số ngày dưới dạng số nguyên. Kỳ kinh không thể kéo dài hơn chu kỳ.';
+
+  @override
+  String get privateHistory => 'Lịch sử riêng tư';
+
+  @override
+  String get cycleDetails => 'Ghi chép hằng ngày';
 }

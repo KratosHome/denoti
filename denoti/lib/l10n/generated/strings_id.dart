@@ -193,4 +193,297 @@ class StringsId extends Strings {
 
   @override
   String get done => 'Selesai';
+
+  @override
+  String get areas => 'Aspek kehidupan';
+
+  @override
+  String get manageAreas => 'Kelola aspek';
+
+  @override
+  String get manage => 'Kelola';
+
+  @override
+  String get addArea => 'Tambah aspek';
+
+  @override
+  String get editArea => 'Edit aspek';
+
+  @override
+  String get areaName => 'Nama';
+
+  @override
+  String get areaExample => 'Misalnya, membaca';
+
+  @override
+  String get areaScale => 'Skala penilaian';
+
+  @override
+  String get faces => 'Ekspresi';
+
+  @override
+  String get points => 'Skor 1–5';
+
+  @override
+  String get hearts => 'Hati';
+
+  @override
+  String get heartLow => 'Sulit';
+
+  @override
+  String get heartHigh => 'Bersama';
+
+  @override
+  String get scaleHint =>
+      'Penilaian baru akan menggunakan skala ini. Penilaian sebelumnya tetap menggunakan skala semula.';
+
+  @override
+  String get metricName => 'Kolom angka tambahan';
+
+  @override
+  String get metricExample => 'Misalnya, jumlah halaman';
+
+  @override
+  String get unit => 'Satuan';
+
+  @override
+  String get showInJournal => 'Tampilkan di jurnal';
+
+  @override
+  String get saveArea => 'Simpan aspek';
+
+  @override
+  String get emptyName => 'Masukkan nama';
+
+  @override
+  String get duplicateName => 'Nama ini sudah digunakan';
+
+  @override
+  String get hidden => 'Tersembunyi';
+
+  @override
+  String get moveUp => 'Geser ke atas';
+
+  @override
+  String get moveDown => 'Geser ke bawah';
+
+  @override
+  String get work => 'Pekerjaan';
+
+  @override
+  String get sport => 'Olahraga';
+
+  @override
+  String get love => 'Hubungan';
+
+  @override
+  String get sleep => 'Tidur';
+
+  @override
+  String get duration => 'Durasi';
+
+  @override
+  String get minutes => 'mnt';
+
+  @override
+  String get hours => 'jam';
+
+  @override
+  String get walk => 'Jalan kaki';
+
+  @override
+  String get draft => 'Draf';
+
+  @override
+  String get savedState => 'Tersimpan';
+
+  @override
+  String get areaNote => 'Catatan';
+
+  @override
+  String get invalidNumber => 'Masukkan bilangan bulat';
+
+  @override
+  String get manageHint =>
+      'Ketuk aspek untuk mengeditnya. Gunakan panah untuk mengubah urutan.';
+
+  @override
+  String get privateTrackers => 'Pelacak pribadi';
+
+  @override
+  String get privacyHint =>
+      'Data hanya disimpan di perangkat ini dan tidak muncul di kalender atau statistik utama. Jika pelacak dimatikan, riwayatnya tetap tersimpan.';
+
+  @override
+  String get emojiCounter => 'Penghitung emoji';
+
+  @override
+  String get counterHint =>
+      'Muncul di Hubungan. Pilih simbol yang hanya kamu pahami.';
+
+  @override
+  String get counterStats => 'Riwayat hitungan';
+
+  @override
+  String get counterUp => 'Tambah satu';
+
+  @override
+  String get counterDown => 'Kurangi satu';
+
+  @override
+  String get activeDays => 'Hari aktif';
+
+  @override
+  String get totalCount => 'Total';
+
+  @override
+  String get week => 'Minggu';
+
+  @override
+  String get month => 'Bulan';
+
+  @override
+  String get year => 'Tahun';
+
+  @override
+  String get withEvents => 'Hari dengan peristiwa';
+
+  @override
+  String get withoutEvents => 'Hari lain yang tercatat';
+
+  @override
+  String get noEvents => 'Tidak ada peristiwa yang tersimpan untuk rentang ini';
+
+  @override
+  String get cycle => 'Siklus haid';
+
+  @override
+  String get cycleDay => 'Hari siklus';
+
+  @override
+  String get periodDay => 'Hari haid';
+
+  @override
+  String get estimatedStart => 'Perkiraan awal haid berikutnya';
+
+  @override
+  String get estimateHint =>
+      'Tanggal ini hanya perkiraan. Jangan gunakan sebagai metode kontrasepsi.';
+
+  @override
+  String get periodStart => 'Haid dimulai';
+
+  @override
+  String get periodEnd => 'Akhiri haid';
+
+  @override
+  String get periodHistory => 'Kalender haid';
+
+  @override
+  String get periodOverlap =>
+      'Periksa tanggalnya. Periode haid tidak boleh tumpang tindih atau dimulai di masa depan.';
+
+  @override
+  String get flow => 'Volume darah haid';
+
+  @override
+  String get lightFlow => 'Sedikit';
+
+  @override
+  String get mediumFlow => 'Sedang';
+
+  @override
+  String get heavyFlow => 'Banyak';
+
+  @override
+  String get feeling => 'Bagaimana rasanya?';
+
+  @override
+  String get symptoms => 'Gejala';
+
+  @override
+  String get pain => 'Nyeri';
+
+  @override
+  String get tired => 'Lelah';
+
+  @override
+  String get bloating => 'Kembung';
+
+  @override
+  String get confirm => 'Konfirmasi';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get cycleDayHint => 'Simpan detail bersama entri hari tersebut.';
+
+  @override
+  String get addPeriod => 'Tambah haid';
+
+  @override
+  String get editPeriod => 'Edit tanggal';
+
+  @override
+  String get startDate => 'Tanggal mulai';
+
+  @override
+  String get endDate => 'Hari terakhir';
+
+  @override
+  String get ongoing => 'Masih berlangsung';
+
+  @override
+  String get removePeriod => 'Hapus tanggal';
+
+  @override
+  String get removePeriodHint =>
+      'Hanya tanggal yang akan dihapus. Detail harian tetap tersimpan.';
+
+  @override
+  String get noPeriods => 'Masukkan tanggal haid terakhir untuk mulai melacak.';
+
+  @override
+  String get cycleLength => 'Panjang siklus';
+
+  @override
+  String get periodLength => 'Durasi haid';
+
+  @override
+  String get daysUnit => 'hari';
+
+  @override
+  String get optional => 'Opsional';
+
+  @override
+  String get cycleHint =>
+      'Jika tahu, masukkan jumlah hari yang biasa kamu alami. Setelah tiga siklus penuh, perkiraan akan didasarkan pada riwayat terbarumu.';
+
+  @override
+  String get reminder => 'Pengingat pribadi';
+
+  @override
+  String get reminderHint =>
+      'Pada perkiraan tanggal mulai, tanpa detail pribadi.';
+
+  @override
+  String get reminderBody => 'Luangkan waktu sejenak untuk dirimu.';
+
+  @override
+  String get reminderError =>
+      'Pengingat tidak dapat diatur. Periksa izin notifikasi.';
+
+  @override
+  String get reminderTime => 'Waktu pengingat';
+
+  @override
+  String get lengthError =>
+      'Masukkan jumlah hari dalam bilangan bulat. Durasi haid tidak boleh melebihi panjang siklus.';
+
+  @override
+  String get privateHistory => 'Riwayat pribadi';
+
+  @override
+  String get cycleDetails => 'Catatan harian';
 }

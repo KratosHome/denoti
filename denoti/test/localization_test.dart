@@ -44,7 +44,20 @@ void main() {
       addTearDown(tester.view.reset);
       final store = JournalStore.memory()
         ..setLanguage(code)
-        ..save(DateTime.now(), (mood: 5, note: 'Мій запис'));
+        ..saveDay(
+          DateTime.now(),
+          (mood: 5, note: 'Мій запис'),
+          const {
+            'sport': AreaEntry(
+              scale: AreaScale.faces,
+              rating: 4,
+              walk: true,
+              duration: 45,
+              note: 'Тренування',
+            ),
+            'love': AreaEntry(scale: AreaScale.hearts, rating: 2),
+          },
+        );
       addTearDown(store.close);
       await tester.pumpWidget(Denoti(store: store));
       await tester.pumpAndSettle();

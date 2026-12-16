@@ -189,4 +189,287 @@ class StringsJa extends Strings {
 
   @override
   String get done => '完了';
+
+  @override
+  String get areas => '暮らしの記録';
+
+  @override
+  String get manageAreas => '項目を管理';
+
+  @override
+  String get manage => '管理';
+
+  @override
+  String get addArea => '項目を追加';
+
+  @override
+  String get editArea => '項目を編集';
+
+  @override
+  String get areaName => '名前';
+
+  @override
+  String get areaExample => '読書など';
+
+  @override
+  String get areaScale => '評価方法';
+
+  @override
+  String get faces => '顔マーク';
+
+  @override
+  String get points => '1〜5点';
+
+  @override
+  String get hearts => 'ハート';
+
+  @override
+  String get heartLow => 'つらい';
+
+  @override
+  String get heartHigh => '一緒にいた';
+
+  @override
+  String get scaleHint => '次の評価からこの方法を使います。これまでの評価は元の形式で残ります。';
+
+  @override
+  String get metricName => '追加の数値項目';
+
+  @override
+  String get metricExample => 'ページ数など';
+
+  @override
+  String get unit => '単位';
+
+  @override
+  String get showInJournal => '日記に表示';
+
+  @override
+  String get saveArea => '項目を保存';
+
+  @override
+  String get emptyName => '名前を入力してください';
+
+  @override
+  String get duplicateName => 'この名前はすでに使われています';
+
+  @override
+  String get hidden => '非表示';
+
+  @override
+  String get moveUp => '上に移動';
+
+  @override
+  String get moveDown => '下に移動';
+
+  @override
+  String get work => '仕事';
+
+  @override
+  String get sport => '運動';
+
+  @override
+  String get love => '人間関係';
+
+  @override
+  String get sleep => '睡眠';
+
+  @override
+  String get duration => '時間';
+
+  @override
+  String get minutes => '分';
+
+  @override
+  String get hours => '時間';
+
+  @override
+  String get walk => '散歩';
+
+  @override
+  String get draft => '下書き';
+
+  @override
+  String get savedState => '保存済み';
+
+  @override
+  String get areaNote => 'メモ';
+
+  @override
+  String get invalidNumber => '整数を入力してください';
+
+  @override
+  String get manageHint => '項目をタップすると編集できます。矢印で順番を変更できます。';
+
+  @override
+  String get privateTrackers => 'プライベート記録';
+
+  @override
+  String get privacyHint =>
+      'このデバイスにのみ保存され、通常のカレンダーや統計には表示されません。記録機能をオフにしても履歴は残ります。';
+
+  @override
+  String get emojiCounter => '絵文字カウンター';
+
+  @override
+  String get counterHint => '「人間関係」に表示されます。自分だけが意味を知っている絵文字を選びましょう。';
+
+  @override
+  String get counterStats => 'カウンターの履歴';
+
+  @override
+  String get counterUp => '1増やす';
+
+  @override
+  String get counterDown => '1減らす';
+
+  @override
+  String get activeDays => '記録した日数';
+
+  @override
+  String get totalCount => '合計';
+
+  @override
+  String get week => '週';
+
+  @override
+  String get month => '月';
+
+  @override
+  String get year => '年';
+
+  @override
+  String get withEvents => 'カウントのある日';
+
+  @override
+  String get withoutEvents => 'その他の記録日';
+
+  @override
+  String get noEvents => 'この期間に保存されたイベントはありません';
+
+  @override
+  String get cycle => '生理周期';
+
+  @override
+  String get cycleDay => '周期開始から';
+
+  @override
+  String get periodDay => '生理開始から';
+
+  @override
+  String get estimatedStart => '次回の生理開始予定日';
+
+  @override
+  String get estimateHint => '日付は目安です。避妊には使用しないでください。';
+
+  @override
+  String get periodStart => '生理が始まった';
+
+  @override
+  String get periodEnd => '生理が終わった';
+
+  @override
+  String get periodHistory => '生理カレンダー';
+
+  @override
+  String get periodOverlap => '日付を確認してください。生理期間が重なっていたり、開始日が未来だったりすると登録できません。';
+
+  @override
+  String get flow => '経血量';
+
+  @override
+  String get lightFlow => '少ない';
+
+  @override
+  String get mediumFlow => '普通';
+
+  @override
+  String get heavyFlow => '多い';
+
+  @override
+  String get feeling => '体調';
+
+  @override
+  String get symptoms => '症状';
+
+  @override
+  String get pain => '痛み';
+
+  @override
+  String get tired => '疲れ';
+
+  @override
+  String get bloating => 'お腹の張り';
+
+  @override
+  String get confirm => '確認';
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get cycleDayHint => '詳細はその日の日記と一緒に保存してください。';
+
+  @override
+  String get addPeriod => '生理を追加';
+
+  @override
+  String get editPeriod => '日付を編集';
+
+  @override
+  String get startDate => '開始日';
+
+  @override
+  String get endDate => '最終日';
+
+  @override
+  String get ongoing => '継続中';
+
+  @override
+  String get removePeriod => '日付を削除';
+
+  @override
+  String get removePeriodHint => '日付だけが削除されます。毎日の記録は残ります。';
+
+  @override
+  String get noPeriods => '前回の生理の日付を追加して記録を始めましょう。';
+
+  @override
+  String get cycleLength => '生理周期';
+
+  @override
+  String get periodLength => '生理期間';
+
+  @override
+  String get daysUnit => '日';
+
+  @override
+  String get optional => '任意';
+
+  @override
+  String get cycleHint => '普段の日数が分かれば入力してください。3周期分の記録がそろうと、最近の履歴から予測します。';
+
+  @override
+  String get reminder => 'プライベートリマインダー';
+
+  @override
+  String get reminderHint => '開始予定日に、個人的な内容を含めずにお知らせします。';
+
+  @override
+  String get reminderBody => '自分のために少し時間を取りましょう。';
+
+  @override
+  String get reminderError => 'リマインダーを設定できませんでした。通知の許可を確認してください。';
+
+  @override
+  String get reminderTime => '通知時刻';
+
+  @override
+  String get lengthError => '日数は整数で入力してください。生理の日数は周期の日数を超えられません。';
+
+  @override
+  String get privateHistory => 'プライベート履歴';
+
+  @override
+  String get cycleDetails => '日々の体調記録';
 }

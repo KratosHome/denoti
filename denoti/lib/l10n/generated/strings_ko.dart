@@ -189,4 +189,288 @@ class StringsKo extends Strings {
 
   @override
   String get done => '완료';
+
+  @override
+  String get areas => '일상의 영역';
+
+  @override
+  String get manageAreas => '영역 관리';
+
+  @override
+  String get manage => '관리';
+
+  @override
+  String get addArea => '영역 추가';
+
+  @override
+  String get editArea => '영역 편집';
+
+  @override
+  String get areaName => '이름';
+
+  @override
+  String get areaExample => '예를 들어 독서';
+
+  @override
+  String get areaScale => '평가 방식';
+
+  @override
+  String get faces => '표정';
+
+  @override
+  String get points => '1~5점';
+
+  @override
+  String get hearts => '하트';
+
+  @override
+  String get heartLow => '힘들었어요';
+
+  @override
+  String get heartHigh => '함께했어요';
+
+  @override
+  String get scaleHint => '새 평가부터 이 방식을 사용해요. 이전 평가는 원래 방식 그대로 남아요.';
+
+  @override
+  String get metricName => '추가 숫자 항목';
+
+  @override
+  String get metricExample => '예를 들어 페이지 수';
+
+  @override
+  String get unit => '단위';
+
+  @override
+  String get showInJournal => '일기에 표시';
+
+  @override
+  String get saveArea => '영역 저장';
+
+  @override
+  String get emptyName => '이름을 입력해 주세요';
+
+  @override
+  String get duplicateName => '이미 사용 중인 이름이에요';
+
+  @override
+  String get hidden => '숨김';
+
+  @override
+  String get moveUp => '위로 이동';
+
+  @override
+  String get moveDown => '아래로 이동';
+
+  @override
+  String get work => '일';
+
+  @override
+  String get sport => '운동';
+
+  @override
+  String get love => '인간관계';
+
+  @override
+  String get sleep => '수면';
+
+  @override
+  String get duration => '시간';
+
+  @override
+  String get minutes => '분';
+
+  @override
+  String get hours => '시간';
+
+  @override
+  String get walk => '산책';
+
+  @override
+  String get draft => '초안';
+
+  @override
+  String get savedState => '저장됨';
+
+  @override
+  String get areaNote => '메모';
+
+  @override
+  String get invalidNumber => '정수를 입력해 주세요';
+
+  @override
+  String get manageHint => '영역을 눌러 편집하고 화살표로 순서를 바꿀 수 있어요.';
+
+  @override
+  String get privateTrackers => '비공개 기록';
+
+  @override
+  String get privacyHint =>
+      '이 기기에만 저장되며 기본 달력과 통계에는 표시되지 않아요. 기록 기능을 꺼도 이전 기록은 남아요.';
+
+  @override
+  String get emojiCounter => '이모지 카운터';
+
+  @override
+  String get counterHint => '‘인간관계’에 표시돼요. 나만 의미를 아는 이모지를 골라 보세요.';
+
+  @override
+  String get counterStats => '카운터 기록';
+
+  @override
+  String get counterUp => '1 더하기';
+
+  @override
+  String get counterDown => '1 빼기';
+
+  @override
+  String get activeDays => '기록한 날 수';
+
+  @override
+  String get totalCount => '합계';
+
+  @override
+  String get week => '주';
+
+  @override
+  String get month => '월';
+
+  @override
+  String get year => '년';
+
+  @override
+  String get withEvents => '횟수를 기록한 날';
+
+  @override
+  String get withoutEvents => '기록이 있는 다른 날';
+
+  @override
+  String get noEvents => '이 기간에 저장된 이벤트가 없어요';
+
+  @override
+  String get cycle => '생리 주기';
+
+  @override
+  String get cycleDay => '주기 일차';
+
+  @override
+  String get periodDay => '생리 일차';
+
+  @override
+  String get estimatedStart => '다음 생리 시작 예정일';
+
+  @override
+  String get estimateHint => '예상일은 참고용이에요. 피임 목적으로 사용하지 마세요.';
+
+  @override
+  String get periodStart => '생리 시작';
+
+  @override
+  String get periodEnd => '생리 종료';
+
+  @override
+  String get periodHistory => '생리 달력';
+
+  @override
+  String get periodOverlap => '날짜를 확인해 주세요. 생리 기간이 겹치거나 시작일이 오늘보다 늦을 수 없어요.';
+
+  @override
+  String get flow => '생리량';
+
+  @override
+  String get lightFlow => '적음';
+
+  @override
+  String get mediumFlow => '보통';
+
+  @override
+  String get heavyFlow => '많음';
+
+  @override
+  String get feeling => '몸 상태';
+
+  @override
+  String get symptoms => '증상';
+
+  @override
+  String get pain => '통증';
+
+  @override
+  String get tired => '피로';
+
+  @override
+  String get bloating => '복부 팽만';
+
+  @override
+  String get confirm => '확인';
+
+  @override
+  String get cancel => '취소';
+
+  @override
+  String get cycleDayHint => '세부 정보는 해당 날짜의 일기와 함께 저장해 주세요.';
+
+  @override
+  String get addPeriod => '생리 추가';
+
+  @override
+  String get editPeriod => '날짜 수정';
+
+  @override
+  String get startDate => '시작일';
+
+  @override
+  String get endDate => '마지막 날';
+
+  @override
+  String get ongoing => '진행 중';
+
+  @override
+  String get removePeriod => '날짜 삭제';
+
+  @override
+  String get removePeriodHint => '날짜만 삭제돼요. 일별 기록은 그대로 남아요.';
+
+  @override
+  String get noPeriods => '지난 생리 날짜를 추가해 기록을 시작하세요.';
+
+  @override
+  String get cycleLength => '주기 길이';
+
+  @override
+  String get periodLength => '생리 기간';
+
+  @override
+  String get daysUnit => '일';
+
+  @override
+  String get optional => '선택 사항';
+
+  @override
+  String get cycleHint =>
+      '평소 기간을 안다면 일수로 입력해 주세요. 세 번의 주기가 끝나면 최근 기록을 바탕으로 예상일을 계산해요.';
+
+  @override
+  String get reminder => '비공개 알림';
+
+  @override
+  String get reminderHint => '시작 예정일에 개인 정보 없이 알려 드려요.';
+
+  @override
+  String get reminderBody => '잠시 나를 위한 시간을 가져 보세요.';
+
+  @override
+  String get reminderError => '알림을 설정하지 못했어요. 알림 권한을 확인해 주세요.';
+
+  @override
+  String get reminderTime => '알림 시간';
+
+  @override
+  String get lengthError => '일수는 정수로 입력해 주세요. 생리 기간은 주기보다 길 수 없어요.';
+
+  @override
+  String get privateHistory => '비공개 기록 내역';
+
+  @override
+  String get cycleDetails => '매일의 몸 상태';
 }

@@ -193,4 +193,298 @@ class StringsHi extends Strings {
 
   @override
   String get done => 'हो गया';
+
+  @override
+  String get areas => 'जीवन के पहलू';
+
+  @override
+  String get manageAreas => 'पहलू मैनेज करें';
+
+  @override
+  String get manage => 'मैनेज करें';
+
+  @override
+  String get addArea => 'पहलू जोड़ें';
+
+  @override
+  String get editArea => 'पहलू में बदलाव करें';
+
+  @override
+  String get areaName => 'नाम';
+
+  @override
+  String get areaExample => 'जैसे, पढ़ना';
+
+  @override
+  String get areaScale => 'रेटिंग का पैमाना';
+
+  @override
+  String get faces => 'चेहरे';
+
+  @override
+  String get points => '1 से 5 अंक';
+
+  @override
+  String get hearts => 'दिल';
+
+  @override
+  String get heartLow => 'मुश्किल';
+
+  @override
+  String get heartHigh => 'साथ में';
+
+  @override
+  String get scaleHint =>
+      'नई रेटिंग के लिए इस पैमाने का इस्तेमाल होगा। पुरानी रेटिंग का पैमाना नहीं बदलेगा।';
+
+  @override
+  String get metricName => 'संख्या के लिए अतिरिक्त फ़ील्ड';
+
+  @override
+  String get metricExample => 'जैसे, पन्नों की संख्या';
+
+  @override
+  String get unit => 'इकाई';
+
+  @override
+  String get showInJournal => 'डायरी में दिखाएँ';
+
+  @override
+  String get saveArea => 'पहलू सेव करें';
+
+  @override
+  String get emptyName => 'नाम लिखें';
+
+  @override
+  String get duplicateName => 'इस नाम का पहलू पहले से मौजूद है';
+
+  @override
+  String get hidden => 'छिपा हुआ';
+
+  @override
+  String get moveUp => 'ऊपर ले जाएँ';
+
+  @override
+  String get moveDown => 'नीचे ले जाएँ';
+
+  @override
+  String get work => 'काम';
+
+  @override
+  String get sport => 'व्यायाम';
+
+  @override
+  String get love => 'रिश्ते';
+
+  @override
+  String get sleep => 'नींद';
+
+  @override
+  String get duration => 'अवधि';
+
+  @override
+  String get minutes => 'मिनट';
+
+  @override
+  String get hours => 'घंटे';
+
+  @override
+  String get walk => 'सैर';
+
+  @override
+  String get draft => 'ड्राफ़्ट';
+
+  @override
+  String get savedState => 'सेव हो गया';
+
+  @override
+  String get areaNote => 'नोट';
+
+  @override
+  String get invalidNumber => 'पूर्णांक दर्ज करें';
+
+  @override
+  String get manageHint =>
+      'बदलाव करने के लिए किसी पहलू पर टैप करें। क्रम बदलने के लिए तीरों का इस्तेमाल करें।';
+
+  @override
+  String get privateTrackers => 'निजी ट्रैकर';
+
+  @override
+  String get privacyHint =>
+      'डेटा सिर्फ़ इस डिवाइस पर रहता है। यह मुख्य कैलेंडर या आँकड़ों में नहीं दिखता। ट्रैकर बंद करने पर भी पुराना रिकॉर्ड बना रहता है।';
+
+  @override
+  String get emojiCounter => 'इमोजी काउंटर';
+
+  @override
+  String get counterHint =>
+      'यह ‘रिश्ते’ में दिखता है। ऐसा चिह्न चुनें जिसका मतलब सिर्फ़ आप जानते हों।';
+
+  @override
+  String get counterStats => 'काउंटर का इतिहास';
+
+  @override
+  String get counterUp => 'एक जोड़ें';
+
+  @override
+  String get counterDown => 'एक घटाएँ';
+
+  @override
+  String get activeDays => 'सक्रिय दिन';
+
+  @override
+  String get totalCount => 'कुल';
+
+  @override
+  String get week => 'हफ़्ता';
+
+  @override
+  String get month => 'महीना';
+
+  @override
+  String get year => 'साल';
+
+  @override
+  String get withEvents => 'घटना वाले दिन';
+
+  @override
+  String get withoutEvents => 'रिकॉर्ड वाले अन्य दिन';
+
+  @override
+  String get noEvents => 'इस अवधि में कोई घटना सेव नहीं की गई';
+
+  @override
+  String get cycle => 'मासिक चक्र';
+
+  @override
+  String get cycleDay => 'चक्र का दिन';
+
+  @override
+  String get periodDay => 'पीरियड का दिन';
+
+  @override
+  String get estimatedStart => 'अगले पीरियड की अनुमानित तारीख';
+
+  @override
+  String get estimateHint =>
+      'तारीखें अनुमानित हैं। गर्भनिरोध के लिए इन पर भरोसा न करें।';
+
+  @override
+  String get periodStart => 'पीरियड शुरू हुआ';
+
+  @override
+  String get periodEnd => 'पीरियड खत्म हुआ';
+
+  @override
+  String get periodHistory => 'पीरियड कैलेंडर';
+
+  @override
+  String get periodOverlap =>
+      'तारीखें जाँचें। एक ही दिन दो पीरियड में नहीं आ सकता। शुरुआत की तारीख भविष्य की नहीं हो सकती।';
+
+  @override
+  String get flow => 'रक्तस्राव';
+
+  @override
+  String get lightFlow => 'हल्का';
+
+  @override
+  String get mediumFlow => 'मध्यम';
+
+  @override
+  String get heavyFlow => 'ज़्यादा';
+
+  @override
+  String get feeling => 'कैसा लग रहा है?';
+
+  @override
+  String get symptoms => 'लक्षण';
+
+  @override
+  String get pain => 'दर्द';
+
+  @override
+  String get tired => 'थकान';
+
+  @override
+  String get bloating => 'पेट फूलना';
+
+  @override
+  String get confirm => 'पुष्टि करें';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get cycleDayHint => 'जानकारी उस दिन की प्रविष्टि के साथ सेव करें।';
+
+  @override
+  String get addPeriod => 'पीरियड जोड़ें';
+
+  @override
+  String get editPeriod => 'तारीखें बदलें';
+
+  @override
+  String get startDate => 'शुरू होने की तारीख';
+
+  @override
+  String get endDate => 'आखिरी दिन';
+
+  @override
+  String get ongoing => 'जारी है';
+
+  @override
+  String get removePeriod => 'तारीखें हटाएँ';
+
+  @override
+  String get removePeriodHint =>
+      'सिर्फ़ तारीखें हटेंगी। रोज़ की जानकारी बनी रहेगी।';
+
+  @override
+  String get noPeriods =>
+      'ट्रैक करना शुरू करने के लिए पिछले पीरियड की तारीखें जोड़ें।';
+
+  @override
+  String get cycleLength => 'चक्र की अवधि';
+
+  @override
+  String get periodLength => 'पीरियड की अवधि';
+
+  @override
+  String get daysUnit => 'दिन';
+
+  @override
+  String get optional => 'वैकल्पिक';
+
+  @override
+  String get cycleHint =>
+      'अगर मालूम हो तो सामान्य अवधि दिनों में दर्ज करें। तीन चक्र पूरे होने के बाद, अनुमान आपके हाल के रिकॉर्ड पर आधारित होगा।';
+
+  @override
+  String get reminder => 'निजी रिमाइंडर';
+
+  @override
+  String get reminderHint =>
+      'शुरुआत की अनुमानित तारीख पर, बिना किसी निजी जानकारी के।';
+
+  @override
+  String get reminderBody => 'अपने लिए थोड़ा समय निकालें।';
+
+  @override
+  String get reminderError =>
+      'रिमाइंडर सेट नहीं हो सका। सूचनाओं की अनुमति जाँचें।';
+
+  @override
+  String get reminderTime => 'रिमाइंडर का समय';
+
+  @override
+  String get lengthError =>
+      'दिनों की संख्या पूर्णांक में लिखें। पीरियड की अवधि चक्र से ज़्यादा नहीं हो सकती।';
+
+  @override
+  String get privateHistory => 'निजी इतिहास';
+
+  @override
+  String get cycleDetails => 'रोज़ की जानकारी';
 }

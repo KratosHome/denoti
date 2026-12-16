@@ -33,8 +33,13 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tester.tap(find.byTooltip('Добре'));
-      await tester.enterText(find.byType(TextField), 'Вечірня прогулянка');
+      await tester.tap(find.byKey(const ValueKey('mood-4')));
+      await tester.pumpAndSettle();
+      expect(find.text('Добре'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('day-note')),
+        'Вечірня прогулянка',
+      );
       await tester.pumpAndSettle();
       await tab(1);
       expect(find.text('Цього місяця записів ще немає'), findsOneWidget);

@@ -1,0 +1,409 @@
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../data/journal_store.dart';
+import '../l10n/generated/strings.dart';
+import 'area_card.dart';
+import 'area_style.dart';
+
+const _pink = Color(0xffffa1c2);
+const _muted = Color(0xffbdc4dd);
+const _tile = Color(0xff1a2036);
+const _ink = Color(0xff30172c);
+const _caption = TextStyle(color: _muted, fontSize: 14, height: 1.4);
+const _title = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
+
+Future<void> showCounterHistory(
+  BuildContext context,
+  JournalStore store,
+) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  final s = Strings.of(context);
+  final TrackerSettings settings;
+  try {
+    settings = store.trackerSettings;
+  } on Object {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.readError)));
+    return;
+  }
+  if (!settings.counter) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 520),
+    backgroundColor: const Color(0xff101528),
+    builder: (context) => SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.counterStats,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                IconButton.filledTonal(
+                  key: const ValueKey('counter-close'),
+                  tooltip: s.close,
+                  onPressed: () => Navigator.pop(context),
+                  style: IconButton.styleFrom(
+                    backgroundColor: _tile,
+                    foregroundColor: _muted,
+                  ),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Flexible(child: _History(store, settings.emoji)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+enum _Span { week, month, year }
+
+class _History extends StatefulWidget {
+  const _History(this.store, this.emoji);
+  final JournalStore store;
+  final String emoji;
+
+  @override
+  State<_History> createState() => _HistoryState();
+}
+
+class _HistoryState extends State<_History> {
+  final _today = DateUtils.dateOnly(DateTime.now());
+  late DateTime _day = _today;
+  _Span _span = _Span.month;
+  bool _failed = false;
+  late Map<DateTime, int> _counts, _moods;
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  void _read() {
+    // Include the edges of weeks crossing New Year. Only keep numbers here.
+    final first = DateTime(_day.year - 1, 12, 26);
+    final last = _day.year == _today.year
+        ? _today
+        : DateTime(_day.year + 1, 1, 6);
+    try {
+      _counts = {
+        for (final e in widget.store.readTracking(first, last).entries)
+          if (e.value.count > 0) e.key: e.value.count,
+      };
+      _moods = {
+        for (final e in widget.store.readBetween(first, last).entries)
+          if (e.value.mood case final int mood) e.key: mood,
+      };
+      _failed = false;
+    } on Object {
+      _failed = true;
+    }
+  }
+
+  void _move(int delta) {
+    final last = DateTime(_day.year, _day.month + delta + 1, 0);
+    setState(() {
+      final year = _day.year;
+      _day = last.isAfter(_today) ? _today : last;
+      if (year != _day.year) _read();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    if (_failed) {
+      return SingleChildScrollView(
+        child: Column(
+          children: [
+            Text(s.readError),
+            TextButton(onPressed: () => setState(_read), child: Text(s.retry)),
+          ],
+        ),
+      );
+    }
+    final number = NumberFormat.decimalPattern(s.localeName);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: 6,
+            children: [
+              for (final span in _Span.values)
+                Expanded(
+                  child: Semantics(
+                    selected: span == _span,
+                    child: FilledButton(
+                      key: ValueKey('counter-${span.name}'),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 10,
+                        ),
+                        minimumSize: const Size(0, 44),
+                        backgroundColor: span == _span ? _pink : _tile,
+                        foregroundColor: span == _span ? _ink : _muted,
+                      ),
+                      onPressed: () => setState(() => _span = span),
+                      child: Text(switch (span) {
+                        _Span.week => s.week,
+                        _Span.month => s.month,
+                        _Span.year => s.year,
+                      }, textAlign: TextAlign.center),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _summary(s, number),
+          const SizedBox(height: 10),
+          _calendar(s, number),
+        ],
+      ),
+    );
+  }
+
+  Widget _summary(Strings s, NumberFormat number) {
+    final offset =
+        (_day.weekday - MaterialLocalizations.of(context).firstDayOfWeekIndex) %
+        7;
+    final (start, end) = switch (_span) {
+      _Span.week => (
+        DateUtils.addDaysToDate(_day, -offset),
+        DateUtils.addDaysToDate(_day, 6 - offset),
+      ),
+      _Span.month => (
+        DateTime(_day.year, _day.month),
+        DateTime(_day.year, _day.month + 1, 0),
+      ),
+      _Span.year => (DateTime(_day.year), DateTime(_day.year, 12, 31)),
+    };
+    bool inRange(DateTime d) =>
+        !d.isBefore(start) && !d.isAfter(end) && !d.isAfter(_today);
+    final counts = _counts.entries.where((e) => inRange(e.key)).toList();
+    final total = counts.fold(0, (sum, e) => sum + e.value);
+    final withEvents = <int>[], withoutEvents = <int>[];
+    for (final e in _moods.entries) {
+      if (!inRange(e.key)) continue;
+      (_counts.containsKey(e.key) ? withEvents : withoutEvents).add(e.value);
+    }
+    final date = DateFormat.yMMMd(s.localeName);
+    final title = switch (_span) {
+      _Span.week => '${date.format(start)} – ${date.format(end)}',
+      _Span.month => DateFormat.yMMMM(s.localeName).format(start),
+      _Span.year => DateFormat.y(s.localeName).format(start),
+    };
+    return JournalCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: _title, textAlign: TextAlign.center),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _metric(s.totalCount, '${widget.emoji} ${number.format(total)}'),
+              _metric(s.activeDays, number.format(counts.length)),
+            ],
+          ),
+          if (counts.isEmpty) ...[
+            const SizedBox(height: 10),
+            Text(s.noEvents, style: _caption, textAlign: TextAlign.center),
+          ],
+          if (withEvents.isNotEmpty && withoutEvents.isNotEmpty) ...[
+            const Divider(height: 24, color: Color(0xff333b57)),
+            Text(s.averageMood, style: _title),
+            _average(s.withEvents, withEvents, s.localeName),
+            _average(s.withoutEvents, withoutEvents, s.localeName),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _metric(String label, String value) => Expanded(
+    child: Column(
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: _title.copyWith(color: _pink, fontSize: 24),
+          ),
+        ),
+        Text(label, style: _caption, textAlign: TextAlign.center),
+      ],
+    ),
+  );
+
+  Widget _average(String label, List<int> moods, String locale) {
+    final average = moods.reduce((a, b) => a + b) / moods.length;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(child: Text(label, style: _caption)),
+          FaceIcon(average.round(), color: _pink, size: 20),
+          Text(NumberFormat('0.0', locale).format(average), style: _title),
+        ],
+      ),
+    );
+  }
+
+  Widget _calendar(Strings s, NumberFormat number) {
+    final first = DateTime(_day.year, _day.month);
+    final last = DateTime(_day.year, _day.month + 1, 0);
+    final leading = DateUtils.firstDayOffset(
+      first.year,
+      first.month,
+      MaterialLocalizations.of(context),
+    );
+    final weekday = DateFormat.E(s.localeName);
+    final date = DateFormat.yMMMd(s.localeName);
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                DateFormat.yMMMM(s.localeName).format(first),
+                style: _title,
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('counter-prev'),
+              tooltip: s.previousMonth,
+              onPressed: first.year == 1 && first.month == 1
+                  ? null
+                  : () => _move(-1),
+              icon: const Icon(Icons.chevron_left_rounded),
+            ),
+            IconButton(
+              key: const ValueKey('counter-next'),
+              tooltip: s.nextMonth,
+              onPressed: last.isBefore(_today) ? () => _move(1) : null,
+              icon: const Icon(Icons.chevron_right_rounded),
+            ),
+          ],
+        ),
+        Table(
+          children: [
+            TableRow(
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 0, 2, 6),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          weekday.format(
+                            DateUtils.addDaysToDate(first, i - leading),
+                          ),
+                          style: _caption,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            for (var row = 1 - leading; row <= last.day; row += 7)
+              TableRow(
+                children: [
+                  for (var n = row; n < row + 7; n++)
+                    if (n < 1 || n > last.day)
+                      const SizedBox.shrink()
+                    else
+                      _cell(DateTime(first.year, first.month, n), date, number),
+                ],
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          '${date.format(_day)} · ${widget.emoji} ${number.format(_counts[_day] ?? 0)}',
+          textAlign: TextAlign.center,
+          style: _title,
+        ),
+      ],
+    );
+  }
+
+  Widget _cell(DateTime day, DateFormat date, NumberFormat number) {
+    final selected = day == _day;
+    final enabled = !day.isAfter(_today);
+    final count = _counts[day];
+    final radius = BorderRadius.circular(12);
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      selected: selected,
+      label: date.format(day),
+      value: count == null ? null : '${widget.emoji} ${number.format(count)}',
+      child: Material(
+        color: selected ? _pink : Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          key: ValueKey('counter-day-${day.day}'),
+          borderRadius: radius,
+          onTap: enabled ? () => setState(() => _day = day) : null,
+          child: ExcludeSemantics(
+            child: SizedBox(
+              height: 44,
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    children: [
+                      Text(
+                        number.format(day.day),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: selected
+                              ? _ink
+                              : enabled
+                              ? Colors.white
+                              : const Color(0xff737c99),
+                        ),
+                      ),
+                      Text(
+                        count == null ? '' : '×${number.format(count)}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: selected ? _ink : _pink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

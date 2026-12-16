@@ -1,0 +1,97 @@
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/generated/strings.dart';
+
+class EmojiCounter extends StatelessWidget {
+  const EmojiCounter({
+    super.key,
+    required this.emoji,
+    required this.value,
+    required this.onChanged,
+    required this.onHistory,
+  });
+
+  final String emoji;
+  final int value;
+  final ValueChanged<int> onChanged;
+  final VoidCallback onHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final number = NumberFormat.decimalPattern(s.localeName).format(value);
+    const tint = Color(0xffffa1c2);
+    const muted = Color(0xffbdc4dd);
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 4, 4),
+      decoration: BoxDecoration(
+        color: const Color(0xff11162b),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xff333b57)),
+      ),
+      child: Row(
+        children: [
+          Text(
+            emoji,
+            semanticsLabel: s.emojiCounter,
+            style: const TextStyle(fontSize: 23),
+            textScaler: TextScaler.noScaling,
+          ),
+          IconButton(
+            key: const ValueKey('counter-history'),
+            tooltip: s.counterStats,
+            icon: const Icon(Icons.insights_rounded, size: 21),
+            color: muted,
+            onPressed: onHistory,
+          ),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  key: const ValueKey('counter-minus'),
+                  tooltip: s.counterDown,
+                  onPressed: value > 0 ? () => onChanged(value - 1) : null,
+                  icon: const Icon(Icons.remove_rounded),
+                  color: tint,
+                ),
+                Flexible(
+                  child: SizedBox(
+                    width: 54,
+                    child: Semantics(
+                      liveRegion: true,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          number,
+                          key: const ValueKey('counter-value'),
+                          style: TextStyle(
+                            color: value == 0 ? muted : Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton.filledTonal(
+                  key: const ValueKey('counter-plus'),
+                  tooltip: s.counterUp,
+                  onPressed: value < 999 ? () => onChanged(value + 1) : null,
+                  style: IconButton.styleFrom(
+                    foregroundColor: tint,
+                    backgroundColor: const Color(0xff38263e),
+                  ),
+                  icon: const Icon(Icons.add_rounded),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

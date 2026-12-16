@@ -194,4 +194,297 @@ class StringsTr extends Strings {
 
   @override
   String get done => 'Bitti';
+
+  @override
+  String get areas => 'Hayatımın alanları';
+
+  @override
+  String get manageAreas => 'Alanları yönet';
+
+  @override
+  String get manage => 'Yönet';
+
+  @override
+  String get addArea => 'Alan ekle';
+
+  @override
+  String get editArea => 'Alanı düzenle';
+
+  @override
+  String get areaName => 'Ad';
+
+  @override
+  String get areaExample => 'Örneğin, kitap okuma';
+
+  @override
+  String get areaScale => 'Değerlendirme ölçeği';
+
+  @override
+  String get faces => 'Yüz ifadeleri';
+
+  @override
+  String get points => '1–5 puan';
+
+  @override
+  String get hearts => 'Kalpler';
+
+  @override
+  String get heartLow => 'Zor';
+
+  @override
+  String get heartHigh => 'Birlikte';
+
+  @override
+  String get scaleHint =>
+      'Yeni değerlendirmelerde bu ölçek kullanılır. Önceki değerlendirmelerin ölçeği değişmez.';
+
+  @override
+  String get metricName => 'Ek sayı alanı';
+
+  @override
+  String get metricExample => 'Örneğin, sayfa sayısı';
+
+  @override
+  String get unit => 'Birim';
+
+  @override
+  String get showInJournal => 'Günlükte göster';
+
+  @override
+  String get saveArea => 'Alanı kaydet';
+
+  @override
+  String get emptyName => 'Bir ad gir';
+
+  @override
+  String get duplicateName => 'Bu adda bir alan zaten var';
+
+  @override
+  String get hidden => 'Gizli';
+
+  @override
+  String get moveUp => 'Yukarı taşı';
+
+  @override
+  String get moveDown => 'Aşağı taşı';
+
+  @override
+  String get work => 'İş';
+
+  @override
+  String get sport => 'Spor';
+
+  @override
+  String get love => 'İlişkiler';
+
+  @override
+  String get sleep => 'Uyku';
+
+  @override
+  String get duration => 'Süre';
+
+  @override
+  String get minutes => 'dk';
+
+  @override
+  String get hours => 'sa';
+
+  @override
+  String get walk => 'Yürüyüş';
+
+  @override
+  String get draft => 'Taslak';
+
+  @override
+  String get savedState => 'Kaydedildi';
+
+  @override
+  String get areaNote => 'Not';
+
+  @override
+  String get invalidNumber => 'Tam sayı gir';
+
+  @override
+  String get manageHint =>
+      'Düzenlemek için bir alana dokun. Sıralamayı değiştirmek için okları kullan.';
+
+  @override
+  String get privateTrackers => 'Özel takipler';
+
+  @override
+  String get privacyHint =>
+      'Veriler yalnızca bu cihazda saklanır. Ana takvimde ve genel istatistiklerde görünmez. Takibi kapattığında geçmişin korunur.';
+
+  @override
+  String get emojiCounter => 'Emojili sayaç';
+
+  @override
+  String get counterHint =>
+      '“İlişkiler” alanında görünür. Anlamını yalnızca senin bildiğin bir simge seç.';
+
+  @override
+  String get counterStats => 'Sayaç geçmişi';
+
+  @override
+  String get counterUp => 'Bir ekle';
+
+  @override
+  String get counterDown => 'Bir çıkar';
+
+  @override
+  String get activeDays => 'Aktif günler';
+
+  @override
+  String get totalCount => 'Toplam';
+
+  @override
+  String get week => 'Hafta';
+
+  @override
+  String get month => 'Ay';
+
+  @override
+  String get year => 'Yıl';
+
+  @override
+  String get withEvents => 'Etkinlik olan günler';
+
+  @override
+  String get withoutEvents => 'Kayıtlı diğer günler';
+
+  @override
+  String get noEvents => 'Bu dönemde kayıtlı etkinlik yok';
+
+  @override
+  String get cycle => 'Döngü';
+
+  @override
+  String get cycleDay => 'Döngü günü';
+
+  @override
+  String get periodDay => 'Adet günü';
+
+  @override
+  String get estimatedStart => 'Tahmini başlangıç';
+
+  @override
+  String get estimateHint =>
+      'Tarihler yaklaşık değerlerdir. Doğum kontrolü için bu tahminlere güvenme.';
+
+  @override
+  String get periodStart => 'Adet başladı';
+
+  @override
+  String get periodEnd => 'Adet bitti';
+
+  @override
+  String get periodHistory => 'Adet takvimi';
+
+  @override
+  String get periodOverlap =>
+      'Tarihleri kontrol et. Adet dönemleri çakışamaz veya ileri bir tarihte başlayamaz.';
+
+  @override
+  String get flow => 'Kanama miktarı';
+
+  @override
+  String get lightFlow => 'Az';
+
+  @override
+  String get mediumFlow => 'Orta';
+
+  @override
+  String get heavyFlow => 'Yoğun';
+
+  @override
+  String get feeling => 'Nasıl hissediyorsun?';
+
+  @override
+  String get symptoms => 'Belirtiler';
+
+  @override
+  String get pain => 'Ağrı';
+
+  @override
+  String get tired => 'Yorgunluk';
+
+  @override
+  String get bloating => 'Şişkinlik';
+
+  @override
+  String get confirm => 'Onayla';
+
+  @override
+  String get cancel => 'İptal';
+
+  @override
+  String get cycleDayHint => 'Bu bilgileri günlük kaydınla birlikte kaydet.';
+
+  @override
+  String get addPeriod => 'Adet ekle';
+
+  @override
+  String get editPeriod => 'Tarihleri düzenle';
+
+  @override
+  String get startDate => 'Başlangıç tarihi';
+
+  @override
+  String get endDate => 'Son gün';
+
+  @override
+  String get ongoing => 'Devam ediyor';
+
+  @override
+  String get removePeriod => 'Tarihleri sil';
+
+  @override
+  String get removePeriodHint =>
+      'Yalnızca tarihler silinecek. Günlük kayıtların korunacak.';
+
+  @override
+  String get noPeriods => 'Takibe başlamak için son adetinin tarihlerini ekle.';
+
+  @override
+  String get cycleLength => 'Döngü süresi';
+
+  @override
+  String get periodLength => 'Adet süresi';
+
+  @override
+  String get daysUnit => 'gün';
+
+  @override
+  String get optional => 'İsteğe bağlı';
+
+  @override
+  String get cycleHint =>
+      'Biliyorsan normal süreleri gün olarak gir. Üç tam döngüden sonra tahminler son kayıtlarına göre yapılır.';
+
+  @override
+  String get reminder => 'Özel hatırlatıcı';
+
+  @override
+  String get reminderHint =>
+      'Tahmini başlangıç gününde, kişisel ayrıntı vermeden.';
+
+  @override
+  String get reminderBody => 'Kendine bir an ayır.';
+
+  @override
+  String get reminderError =>
+      'Hatırlatıcı ayarlanamadı. Bildirim izinlerini kontrol et.';
+
+  @override
+  String get reminderTime => 'Hatırlatma saati';
+
+  @override
+  String get lengthError =>
+      'Gün sayısını tam sayı olarak gir. Adet süresi döngü süresini aşamaz.';
+
+  @override
+  String get privateHistory => 'Özel geçmiş';
+
+  @override
+  String get cycleDetails => 'Günlük kayıtlar';
 }

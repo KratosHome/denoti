@@ -194,4 +194,298 @@ class StringsNl extends Strings {
 
   @override
   String get done => 'Klaar';
+
+  @override
+  String get areas => 'Levensgebieden';
+
+  @override
+  String get manageAreas => 'Gebieden beheren';
+
+  @override
+  String get manage => 'Beheer';
+
+  @override
+  String get addArea => 'Voeg gebied toe';
+
+  @override
+  String get editArea => 'Wijzig gebied';
+
+  @override
+  String get areaName => 'Naam';
+
+  @override
+  String get areaExample => 'Bijvoorbeeld lezen';
+
+  @override
+  String get areaScale => 'Beoordelingsschaal';
+
+  @override
+  String get faces => 'Smileys';
+
+  @override
+  String get points => '1–5 punten';
+
+  @override
+  String get hearts => 'Hartjes';
+
+  @override
+  String get heartLow => 'Moeilijk';
+
+  @override
+  String get heartHigh => 'Samen';
+
+  @override
+  String get scaleHint =>
+      'Deze schaal geldt voor nieuwe beoordelingen. Eerdere beoordelingen behouden hun oorspronkelijke schaal.';
+
+  @override
+  String get metricName => 'Extra getalveld';
+
+  @override
+  String get metricExample => 'Bijvoorbeeld aantal pagina’s';
+
+  @override
+  String get unit => 'Eenheid';
+
+  @override
+  String get showInJournal => 'Toon in dagboek';
+
+  @override
+  String get saveArea => 'Bewaar gebied';
+
+  @override
+  String get emptyName => 'Vul een naam in';
+
+  @override
+  String get duplicateName => 'Deze naam is al in gebruik';
+
+  @override
+  String get hidden => 'Verborgen';
+
+  @override
+  String get moveUp => 'Verplaats omhoog';
+
+  @override
+  String get moveDown => 'Verplaats omlaag';
+
+  @override
+  String get work => 'Werk';
+
+  @override
+  String get sport => 'Sport';
+
+  @override
+  String get love => 'Relaties';
+
+  @override
+  String get sleep => 'Slaap';
+
+  @override
+  String get duration => 'Duur';
+
+  @override
+  String get minutes => 'min';
+
+  @override
+  String get hours => 'uur';
+
+  @override
+  String get walk => 'Wandeling';
+
+  @override
+  String get draft => 'Concept';
+
+  @override
+  String get savedState => 'Bewaard';
+
+  @override
+  String get areaNote => 'Notitie';
+
+  @override
+  String get invalidNumber => 'Vul een geheel getal in';
+
+  @override
+  String get manageHint =>
+      'Tik op een gebied om het te wijzigen. Verander de volgorde met de pijlen.';
+
+  @override
+  String get privateTrackers => 'Privétrackers';
+
+  @override
+  String get privacyHint =>
+      'Je gegevens blijven op dit apparaat en zijn verborgen in de hoofdkalender en algemene statistieken. Als je een tracker uitschakelt, blijft de geschiedenis bewaard.';
+
+  @override
+  String get emojiCounter => 'Teller met emoji';
+
+  @override
+  String get counterHint =>
+      'Verschijnt bij ‘Relaties’. Kies een symbool waarvan alleen jij de betekenis kent.';
+
+  @override
+  String get counterStats => 'Geschiedenis van de teller';
+
+  @override
+  String get counterUp => 'Eén erbij';
+
+  @override
+  String get counterDown => 'Eén eraf';
+
+  @override
+  String get activeDays => 'Actieve dagen';
+
+  @override
+  String get totalCount => 'Totaal';
+
+  @override
+  String get week => 'Week';
+
+  @override
+  String get month => 'Maand';
+
+  @override
+  String get year => 'Jaar';
+
+  @override
+  String get withEvents => 'Dagen met gebeurtenissen';
+
+  @override
+  String get withoutEvents => 'Andere dagen met een registratie';
+
+  @override
+  String get noEvents => 'Geen gebeurtenissen opgeslagen in deze periode';
+
+  @override
+  String get cycle => 'Cyclus';
+
+  @override
+  String get cycleDay => 'Cyclusdag';
+
+  @override
+  String get periodDay => 'Menstruatiedag';
+
+  @override
+  String get estimatedStart => 'Volgende menstruatie (schatting)';
+
+  @override
+  String get estimateHint =>
+      'De datums zijn schattingen. Gebruik ze niet als anticonceptie.';
+
+  @override
+  String get periodStart => 'Menstruatie begonnen';
+
+  @override
+  String get periodEnd => 'Menstruatie afgelopen';
+
+  @override
+  String get periodHistory => 'Menstruatiekalender';
+
+  @override
+  String get periodOverlap =>
+      'Controleer de datums. Menstruaties mogen elkaar niet overlappen of in de toekomst beginnen.';
+
+  @override
+  String get flow => 'Bloedverlies';
+
+  @override
+  String get lightFlow => 'Licht';
+
+  @override
+  String get mediumFlow => 'Matig';
+
+  @override
+  String get heavyFlow => 'Hevig';
+
+  @override
+  String get feeling => 'Hoe voel je je?';
+
+  @override
+  String get symptoms => 'Klachten';
+
+  @override
+  String get pain => 'Pijn';
+
+  @override
+  String get tired => 'Vermoeidheid';
+
+  @override
+  String get bloating => 'Opgeblazen gevoel';
+
+  @override
+  String get confirm => 'Bevestig';
+
+  @override
+  String get cancel => 'Annuleer';
+
+  @override
+  String get cycleDayHint => 'Bewaar deze gegevens samen met je dagboekpagina.';
+
+  @override
+  String get addPeriod => 'Menstruatie toevoegen';
+
+  @override
+  String get editPeriod => 'Datums wijzigen';
+
+  @override
+  String get startDate => 'Begindatum';
+
+  @override
+  String get endDate => 'Laatste dag';
+
+  @override
+  String get ongoing => 'Nog bezig';
+
+  @override
+  String get removePeriod => 'Datums verwijderen';
+
+  @override
+  String get removePeriodHint =>
+      'Alleen de datums worden verwijderd. Je dagelijkse gegevens blijven bewaard.';
+
+  @override
+  String get noPeriods =>
+      'Voer de datums van je laatste menstruatie in om te beginnen.';
+
+  @override
+  String get cycleLength => 'Cyclusduur';
+
+  @override
+  String get periodLength => 'Menstruatieduur';
+
+  @override
+  String get daysUnit => 'dagen';
+
+  @override
+  String get optional => 'Optioneel';
+
+  @override
+  String get cycleHint =>
+      'Vul de gebruikelijke duur in dagen in als je die weet. Na drie volledige cycli zijn de schattingen gebaseerd op je recente gegevens.';
+
+  @override
+  String get reminder => 'Privéherinnering';
+
+  @override
+  String get reminderHint =>
+      'Op de verwachte begindatum, zonder persoonlijke details.';
+
+  @override
+  String get reminderBody => 'Neem even tijd voor jezelf.';
+
+  @override
+  String get reminderError =>
+      'De herinnering kon niet worden ingesteld. Controleer of meldingen zijn toegestaan.';
+
+  @override
+  String get reminderTime => 'Tijdstip van herinnering';
+
+  @override
+  String get lengthError =>
+      'Vul hele dagen in. De menstruatie kan niet langer duren dan de cyclus.';
+
+  @override
+  String get privateHistory => 'Privégeschiedenis';
+
+  @override
+  String get cycleDetails => 'Dagelijkse registraties';
 }

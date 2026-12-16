@@ -1,0 +1,412 @@
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../data/journal_store.dart';
+import '../l10n/generated/strings.dart';
+import 'area_card.dart';
+import 'area_style.dart';
+import 'journal_integer.dart';
+import 'period_history.dart';
+import 'track_reminder.dart';
+
+const _accent = Color(0xffc2b0ff);
+const _muted = Color(0xffbdc4dd);
+const _caption = TextStyle(fontSize: 14, color: _muted, height: 1.45);
+const _title = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+
+Future<void> refreshTrackReminder(
+  BuildContext context,
+  JournalStore store,
+) async {
+  final strings = Strings.of(context);
+  if (!await syncTrackReminder(store, strings) && context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(strings.reminderError)));
+  }
+}
+
+Future<void> showTrackerSettings(
+  BuildContext context,
+  JournalStore store,
+  VoidCallback onChanged,
+) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  final setup = await showModalBottomSheet<bool>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 540),
+    backgroundColor: const Color(0xff101528),
+    builder: (_) => _TrackerEditor(store, onChanged),
+  );
+  if (setup == true && context.mounted) {
+    await showPeriodHistory(context, store, () {
+      onChanged();
+      refreshTrackReminder(context, store);
+    });
+  }
+}
+
+class _TrackerEditor extends StatefulWidget {
+  const _TrackerEditor(this.store, this.onChanged);
+  final JournalStore store;
+  final VoidCallback onChanged;
+
+  @override
+  State<_TrackerEditor> createState() => _TrackerEditorState();
+}
+
+class _TrackerEditorState extends State<_TrackerEditor> {
+  late final _initial = widget.store.trackerSettings;
+  late final _relationship = widget.store
+      .listAreas()
+      .where((a) => a.id == 'love')
+      .firstOrNull;
+  late TrackerSettings _settings = _initial;
+  bool _saving = false;
+  String? _error;
+
+  Strings get s => Strings.of(context);
+
+  void _set(TrackerSettings value) => setState(() {
+    _settings = value;
+    _error = null;
+  });
+
+  Future<void> _save() async {
+    if (_saving) return;
+    FocusScope.of(context).unfocus();
+    final strings = s;
+    final store = widget.store;
+    final cycle = _settings.cycleLength;
+    final period = _settings.periodLength;
+    if (_settings.cycle &&
+        (cycle == 0 ||
+            period == 0 ||
+            (cycle != null && period != null && period > cycle))) {
+      setState(() => _error = strings.lengthError);
+      return;
+    }
+    final settings = _settings.cycle
+        ? _settings
+        : _settings.copyWith(
+            reminders: false,
+            cycleLength: _initial.cycleLength,
+            periodLength: _initial.periodLength,
+          );
+    setState(() => _saving = true);
+    try {
+      store.setTrackerSettings(settings);
+      if (settings.reminders || _initial.reminders) {
+        final ok = await syncTrackReminder(
+          store,
+          strings,
+          requestPermission: settings.reminders && !_initial.reminders,
+        );
+        if (!ok) {
+          // The trackers work offline even when notifications are unavailable.
+          final disabled = settings.copyWith(reminders: false);
+          store.setTrackerSettings(disabled);
+          if (!mounted) return;
+          widget.onChanged();
+          setState(() {
+            _settings = disabled;
+            _saving = false;
+            _error = strings.reminderError;
+          });
+          return;
+        }
+      }
+      if (!mounted) return;
+      widget.onChanged();
+      Navigator.pop(
+        context,
+        settings.cycle && !_initial.cycle && store.periods().isEmpty,
+      );
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = strings.saveError;
+      });
+    }
+  }
+
+  Future<void> _chooseTime() async {
+    final picked = await showTimePicker(context: context, initialTime: _time);
+    if (mounted && picked != null) {
+      _set(
+        _settings.copyWith(reminderMinutes: picked.hour * 60 + picked.minute),
+      );
+    }
+  }
+
+  TimeOfDay get _time => TimeOfDay(
+    hour: _settings.reminderMinutes ~/ 60,
+    minute: _settings.reminderMinutes % 60,
+  );
+
+  Widget _toggle(
+    String key,
+    String title,
+    bool value,
+    ValueChanged<bool> change,
+  ) => SwitchListTile.adaptive(
+    key: ValueKey(key),
+    contentPadding: EdgeInsets.zero,
+    activeTrackColor: _accent,
+    title: Text(title, style: _title),
+    value: value,
+    onChanged: change,
+  );
+
+  Widget _length(
+    String key,
+    String label,
+    int? days,
+    ValueChanged<int?> change,
+  ) => Row(
+    children: [
+      Expanded(
+        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ),
+      const SizedBox(width: 10),
+      SizedBox(
+        width: 96,
+        child: TextFormField(
+          key: ValueKey(key),
+          initialValue: days == null
+              ? ''
+              : NumberFormat('0', s.localeName).format(days),
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.done,
+          textAlign: TextAlign.center,
+          maxLength: 3,
+          inputFormatters: [JournalIntegerFormatter()],
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: '—',
+            counterText: '',
+            filled: true,
+            fillColor: const Color(0xff11162b),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          ),
+          onChanged: (value) => change(int.tryParse(asciiDigits(value))),
+        ),
+      ),
+    ],
+  );
+
+  Widget _counter() {
+    final area = _relationship;
+    return JournalCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _toggle(
+            'tracker-counter',
+            s.emojiCounter,
+            _settings.counter,
+            (v) => _set(_settings.copyWith(counter: v)),
+          ),
+          Text(s.counterHint, style: _caption),
+          if (_settings.counter) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 4,
+              runSpacing: 6,
+              children: [
+                for (final emoji in ['❤️‍🔥', '🔥', '💋', '🍒', '✨'])
+                  Semantics(
+                    button: true,
+                    selected: _settings.emoji == emoji,
+                    child: InkWell(
+                      key: ValueKey('emoji-$emoji'),
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => _set(_settings.copyWith(emoji: emoji)),
+                      child: Container(
+                        alignment: Alignment.center,
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: _settings.emoji == emoji
+                              ? const Color(0xff393157)
+                              : const Color(0xff222941),
+                          border: Border.all(
+                            color: _settings.emoji == emoji
+                                ? _accent
+                                : const Color(0xff333b57),
+                          ),
+                        ),
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 22),
+                          textScaler: TextScaler.noScaling,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (area != null && !area.visible)
+              Text(
+                '${areaTitle(s, area)} · ${s.hidden}',
+                style: const TextStyle(color: Color(0xffffcc90)),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _cycle() => JournalCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _toggle(
+          'tracker-cycle',
+          s.cycle,
+          _settings.cycle,
+          (v) => _set(_settings.copyWith(cycle: v)),
+        ),
+        if (_settings.cycle) ...[
+          Text(s.cycleHint, style: _caption),
+          const SizedBox(height: 14),
+          _length(
+            'cycle-length',
+            s.cycleLength,
+            _settings.cycleLength,
+            (v) => _set(_settings.copyWith(cycleLength: v)),
+          ),
+          const SizedBox(height: 10),
+          _length(
+            'period-length',
+            s.periodLength,
+            _settings.periodLength,
+            (v) => _set(_settings.copyWith(periodLength: v)),
+          ),
+          const SizedBox(height: 10),
+          const Divider(color: Color(0xff333b57)),
+          _toggle(
+            'tracker-reminders',
+            s.reminder,
+            _settings.reminders,
+            (v) => _set(_settings.copyWith(reminders: v)),
+          ),
+          Text(s.reminderHint, style: _caption),
+          if (_settings.reminders)
+            ListTile(
+              key: const ValueKey('tracker-time'),
+              contentPadding: EdgeInsets.zero,
+              onTap: _chooseTime,
+              title: Text(s.reminderTime),
+              subtitle: Text(s.reminderBody, style: _caption),
+              trailing: Text(
+                _time.format(context),
+                style: _title.copyWith(color: _accent),
+              ),
+            ),
+        ] else
+          Text(s.periodHistory, style: _caption),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !_saving,
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.privateTrackers,
+                      style: _title.copyWith(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: s.close,
+                    onPressed: _saving ? null : () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: IgnorePointer(
+                ignoring: _saving,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _counter(),
+                      const SizedBox(height: 12),
+                      _cycle(),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.visibility_off_outlined,
+                            color: _muted,
+                            size: 19,
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(child: Text(s.privacyHint, style: _caption)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: Color(0xffff93b2)),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+              child: FilledButton(
+                key: const ValueKey('tracker-save'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                  foregroundColor: const Color(0xff211a3f),
+                  backgroundColor: _accent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  textStyle: _title.copyWith(fontFamily: 'Manrope'),
+                ),
+                onPressed: _saving ? null : _save,
+                child: Text(s.save),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

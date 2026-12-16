@@ -194,4 +194,298 @@ class StringsDe extends Strings {
 
   @override
   String get done => 'Fertig';
+
+  @override
+  String get areas => 'Lebensbereiche';
+
+  @override
+  String get manageAreas => 'Bereiche verwalten';
+
+  @override
+  String get manage => 'Verwalten';
+
+  @override
+  String get addArea => 'Bereich hinzufügen';
+
+  @override
+  String get editArea => 'Bereich bearbeiten';
+
+  @override
+  String get areaName => 'Name';
+
+  @override
+  String get areaExample => 'Zum Beispiel Lesen';
+
+  @override
+  String get areaScale => 'Bewertungsskala';
+
+  @override
+  String get faces => 'Smileys';
+
+  @override
+  String get points => '1–5 Punkte';
+
+  @override
+  String get hearts => 'Herzen';
+
+  @override
+  String get heartLow => 'Schwierig';
+
+  @override
+  String get heartHigh => 'Zusammen';
+
+  @override
+  String get scaleHint =>
+      'Die neue Skala gilt nur für neue Bewertungen. Frühere Bewertungen behalten ihre ursprüngliche Skala.';
+
+  @override
+  String get metricName => 'Zusätzliches Zahlenfeld';
+
+  @override
+  String get metricExample => 'Zum Beispiel Seiten';
+
+  @override
+  String get unit => 'Einheit';
+
+  @override
+  String get showInJournal => 'Im Tagebuch anzeigen';
+
+  @override
+  String get saveArea => 'Bereich speichern';
+
+  @override
+  String get emptyName => 'Gib einen Namen ein';
+
+  @override
+  String get duplicateName => 'Dieser Name ist schon vergeben';
+
+  @override
+  String get hidden => 'Ausgeblendet';
+
+  @override
+  String get moveUp => 'Nach oben';
+
+  @override
+  String get moveDown => 'Nach unten';
+
+  @override
+  String get work => 'Arbeit';
+
+  @override
+  String get sport => 'Sport';
+
+  @override
+  String get love => 'Beziehungen';
+
+  @override
+  String get sleep => 'Schlaf';
+
+  @override
+  String get duration => 'Dauer';
+
+  @override
+  String get minutes => 'Min.';
+
+  @override
+  String get hours => 'Std.';
+
+  @override
+  String get walk => 'Spaziergang';
+
+  @override
+  String get draft => 'Entwurf';
+
+  @override
+  String get savedState => 'Gespeichert';
+
+  @override
+  String get areaNote => 'Notiz';
+
+  @override
+  String get invalidNumber => 'Gib eine ganze Zahl ein';
+
+  @override
+  String get manageHint =>
+      'Tippe auf einen Bereich, um ihn zu bearbeiten. Mit den Pfeilen änderst du die Reihenfolge.';
+
+  @override
+  String get privateTrackers => 'Private Tracker';
+
+  @override
+  String get privacyHint =>
+      'Die Daten bleiben auf diesem Gerät und erscheinen weder im Hauptkalender noch in der allgemeinen Statistik. Wenn du einen Tracker ausschaltest, bleibt der Verlauf erhalten.';
+
+  @override
+  String get emojiCounter => 'Emoji-Zähler';
+
+  @override
+  String get counterHint =>
+      'Erscheint unter „Beziehungen“. Wähle ein Symbol, dessen Bedeutung nur du kennst.';
+
+  @override
+  String get counterStats => 'Zählerverlauf';
+
+  @override
+  String get counterUp => 'Eins hinzufügen';
+
+  @override
+  String get counterDown => 'Eins abziehen';
+
+  @override
+  String get activeDays => 'Aktive Tage';
+
+  @override
+  String get totalCount => 'Gesamt';
+
+  @override
+  String get week => 'Woche';
+
+  @override
+  String get month => 'Monat';
+
+  @override
+  String get year => 'Jahr';
+
+  @override
+  String get withEvents => 'Tage mit Ereignissen';
+
+  @override
+  String get withoutEvents => 'Andere Tage mit Einträgen';
+
+  @override
+  String get noEvents => 'Keine Ereignisse in diesem Zeitraum gespeichert';
+
+  @override
+  String get cycle => 'Zyklus';
+
+  @override
+  String get cycleDay => 'Zyklustag';
+
+  @override
+  String get periodDay => 'Periodentag';
+
+  @override
+  String get estimatedStart => 'Nächster Beginn (geschätzt)';
+
+  @override
+  String get estimateHint =>
+      'Die Daten sind Schätzungen. Verwende sie nicht zur Verhütung.';
+
+  @override
+  String get periodStart => 'Periode hat begonnen';
+
+  @override
+  String get periodEnd => 'Periode beenden';
+
+  @override
+  String get periodHistory => 'Periodenkalender';
+
+  @override
+  String get periodOverlap =>
+      'Prüfe die Daten. Perioden dürfen sich nicht überschneiden oder in der Zukunft beginnen.';
+
+  @override
+  String get flow => 'Blutungsstärke';
+
+  @override
+  String get lightFlow => 'Schwach';
+
+  @override
+  String get mediumFlow => 'Mittel';
+
+  @override
+  String get heavyFlow => 'Stark';
+
+  @override
+  String get feeling => 'Befinden';
+
+  @override
+  String get symptoms => 'Symptome';
+
+  @override
+  String get pain => 'Schmerzen';
+
+  @override
+  String get tired => 'Müdigkeit';
+
+  @override
+  String get bloating => 'Blähbauch';
+
+  @override
+  String get confirm => 'Bestätigen';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get cycleDayHint => 'Speichere diese Angaben mit deinem Tageseintrag.';
+
+  @override
+  String get addPeriod => 'Periode hinzufügen';
+
+  @override
+  String get editPeriod => 'Daten ändern';
+
+  @override
+  String get startDate => 'Startdatum';
+
+  @override
+  String get endDate => 'Letzter Tag';
+
+  @override
+  String get ongoing => 'Dauert noch an';
+
+  @override
+  String get removePeriod => 'Datumsangaben löschen';
+
+  @override
+  String get removePeriodHint =>
+      'Nur die Datumsangaben werden gelöscht. Deine täglichen Angaben bleiben erhalten.';
+
+  @override
+  String get noPeriods =>
+      'Trage die Daten deiner letzten Periode ein, um zu beginnen.';
+
+  @override
+  String get cycleLength => 'Zykluslänge';
+
+  @override
+  String get periodLength => 'Dauer der Periode';
+
+  @override
+  String get daysUnit => 'Tage';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get cycleHint =>
+      'Wenn du die übliche Dauer kennst, gib sie in Tagen an. Nach drei vollständigen Zyklen basiert die Schätzung auf deinen letzten Einträgen.';
+
+  @override
+  String get reminder => 'Private Erinnerung';
+
+  @override
+  String get reminderHint =>
+      'Am voraussichtlichen ersten Tag, ohne persönliche Details.';
+
+  @override
+  String get reminderBody => 'Nimm dir einen Moment für dich.';
+
+  @override
+  String get reminderError =>
+      'Die Erinnerung konnte nicht eingerichtet werden. Prüfe, ob Mitteilungen erlaubt sind.';
+
+  @override
+  String get reminderTime => 'Uhrzeit der Erinnerung';
+
+  @override
+  String get lengthError =>
+      'Gib ganze Tage an. Die Periode darf nicht länger als der Zyklus sein.';
+
+  @override
+  String get privateHistory => 'Privater Verlauf';
+
+  @override
+  String get cycleDetails => 'Tägliche Einträge';
 }

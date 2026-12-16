@@ -3,12 +3,24 @@ import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
 
+import 'area.dart';
+import 'trackers.dart';
+
+export 'area.dart';
+export 'trackers.dart';
+
 typedef Entry = ({int? mood, String note});
 
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 1;
+  static const _schemaVersion = 3;
+  static const _defaults = [
+    Area(id: 'work', scale: AreaScale.points),
+    Area(id: 'sport', scale: AreaScale.faces),
+    Area(id: 'love', scale: AreaScale.hearts),
+    Area(id: 'sleep', scale: AreaScale.faces, visible: false),
+  ];
   final Database _db;
 
   static JournalStore open(Directory directory) {
@@ -27,37 +39,109 @@ class JournalStore {
       db.execute('PRAGMA busy_timeout = 1500');
       db.execute('PRAGMA foreign_keys = ON');
       if (db.userVersion != _schemaVersion) {
-        db.execute('BEGIN IMMEDIATE');
-        final version = db.userVersion;
-        if (version > _schemaVersion) {
-          throw StateError('Unsupported journal database version $version');
-        }
-        if (version < 1) {
-          db.execute('''
-            CREATE TABLE entries (
-              day TEXT NOT NULL PRIMARY KEY,
-              mood INTEGER CHECK (mood BETWEEN 1 AND 5),
-              note TEXT NOT NULL
-            );
-            CREATE TABLE preferences (
-              id INTEGER PRIMARY KEY CHECK (id = 1),
-              started INTEGER NOT NULL DEFAULT 0 CHECK (started IN (0, 1)),
-              language TEXT,
-              skipped_imports INTEGER NOT NULL DEFAULT 0
-            );
-            INSERT INTO preferences(id) VALUES (1);
-          ''');
-          if (directory != null) store._importLegacy(directory);
-          db.userVersion = 1;
-        }
-        db.execute('COMMIT');
+        store._transaction(() => store._migrate(directory));
       }
       return store;
     } catch (_) {
-      if (!db.autocommit) db.execute('ROLLBACK');
       db.close();
       rethrow;
     }
+  }
+
+  void _transaction(void Function() write) {
+    _db.execute('BEGIN IMMEDIATE');
+    try {
+      write();
+      _db.execute('COMMIT');
+    } catch (_) {
+      if (!_db.autocommit) _db.execute('ROLLBACK');
+      rethrow;
+    }
+  }
+
+  void _migrate(Directory? directory) {
+    final version = _db.userVersion;
+    if (version > _schemaVersion) {
+      throw StateError('Unsupported journal database version $version');
+    }
+    if (version < 1) {
+      _db.execute('''
+        CREATE TABLE entries (
+          day TEXT NOT NULL PRIMARY KEY,
+          mood INTEGER CHECK (mood BETWEEN 1 AND 5),
+          note TEXT NOT NULL
+        );
+        CREATE TABLE preferences (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          started INTEGER NOT NULL DEFAULT 0 CHECK (started IN (0, 1)),
+          language TEXT,
+          skipped_imports INTEGER NOT NULL DEFAULT 0
+        );
+        INSERT INTO preferences(id) VALUES (1);
+      ''');
+      if (directory != null) _importLegacy(directory);
+    }
+    if (version < 2) {
+      _db.execute('''
+        CREATE TABLE areas (
+          id TEXT NOT NULL PRIMARY KEY,
+          name TEXT NOT NULL,
+          scale TEXT NOT NULL CHECK (scale IN ('faces','points','hearts')),
+          visible INTEGER NOT NULL CHECK (visible IN (0,1)),
+          field TEXT NOT NULL,
+          unit TEXT NOT NULL,
+          position INTEGER NOT NULL CHECK (position >= 0)
+        );
+        CREATE TABLE area_entries (
+          day TEXT NOT NULL REFERENCES entries(day) ON DELETE CASCADE,
+          area_id TEXT NOT NULL REFERENCES areas(id),
+          scale TEXT NOT NULL CHECK (scale IN ('faces','points','hearts')),
+          rating INTEGER CHECK (rating BETWEEN 1 AND (CASE scale WHEN 'hearts' THEN 2 ELSE 5 END)),
+          note TEXT NOT NULL,
+          duration INTEGER CHECK (duration IS NULL OR
+            (area_id = 'sport' AND duration BETWEEN 0 AND 1440) OR
+            (area_id = 'sleep' AND duration BETWEEN 0 AND 24)),
+          walk INTEGER NOT NULL CHECK (walk = 0 OR (area_id = 'sport' AND walk = 1)),
+          metric INTEGER CHECK (metric BETWEEN 0 AND 999999),
+          field TEXT NOT NULL,
+          unit TEXT NOT NULL,
+          PRIMARY KEY(day, area_id)
+        );
+      ''');
+      for (final area in _defaults) {
+        putArea(area);
+      }
+    }
+    if (version < 3) {
+      // Private days have no parent in entries and never mark a public calendar.
+      _db.execute('''
+        CREATE TABLE tracker_settings (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          counter INTEGER NOT NULL CHECK (counter IN (0,1)),
+          cycle INTEGER NOT NULL CHECK (cycle IN (0,1)),
+          emoji TEXT NOT NULL CHECK (length(trim(emoji)) > 0),
+          cycle_length INTEGER CHECK (cycle_length > 0),
+          period_length INTEGER CHECK (period_length > 0),
+          reminders INTEGER NOT NULL CHECK (reminders IN (0,1)),
+          reminder_minutes INTEGER NOT NULL CHECK (reminder_minutes BETWEEN 0 AND 1439)
+        );
+        CREATE TABLE tracking (
+          day TEXT NOT NULL PRIMARY KEY,
+          count INTEGER NOT NULL CHECK (count BETWEEN 0 AND 999),
+          flow INTEGER NOT NULL CHECK (flow BETWEEN 0 AND 3),
+          feeling INTEGER NOT NULL CHECK (feeling BETWEEN 0 AND 3),
+          pain INTEGER NOT NULL CHECK (pain IN (0,1)),
+          tired INTEGER NOT NULL CHECK (tired IN (0,1)),
+          bloating INTEGER NOT NULL CHECK (bloating IN (0,1))
+        );
+        CREATE TABLE periods (
+          start TEXT NOT NULL PRIMARY KEY,
+          end TEXT CHECK (end IS NULL OR end >= start)
+        );
+      ''');
+      setTrackerSettings(const TrackerSettings());
+    }
+    _db.userVersion = _schemaVersion;
   }
 
   void close() => _db.close();
@@ -81,6 +165,135 @@ class JournalStore {
   // A journal day is a calendar date, independent of UTC offsets and DST.
   static String _key(DateTime day) => day.toIso8601String().split('T').first;
 
+  TrackerSettings get trackerSettings {
+    final row = _db.select('SELECT * FROM tracker_settings').single;
+    return TrackerSettings(
+      counter: row['counter'] == 1,
+      cycle: row['cycle'] == 1,
+      emoji: row['emoji'] as String,
+      cycleLength: row['cycle_length'] as int?,
+      periodLength: row['period_length'] as int?,
+      reminders: row['reminders'] == 1,
+      reminderMinutes: row['reminder_minutes'] as int,
+    );
+  }
+
+  void setTrackerSettings(TrackerSettings value) {
+    if (value.emoji.trim().isEmpty) throw ArgumentError('Missing emoji');
+    if ((value.cycleLength ?? 1) <= 0 || (value.periodLength ?? 1) <= 0) {
+      throw ArgumentError('Lengths must be positive');
+    }
+    RangeError.checkValueInInterval(
+      value.reminderMinutes,
+      0,
+      1439,
+      'reminderMinutes',
+    );
+    _db.execute(
+      '''
+      INSERT OR REPLACE INTO tracker_settings(
+        id, counter, cycle, emoji, cycle_length, period_length, reminders, reminder_minutes
+      ) VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+    ''',
+      [
+        value.counter ? 1 : 0,
+        value.cycle ? 1 : 0,
+        value.emoji,
+        value.cycleLength,
+        value.periodLength,
+        value.reminders ? 1 : 0,
+        value.reminderMinutes,
+      ],
+    );
+  }
+
+  Map<DateTime, TrackDay> readTracking(DateTime first, DateTime last) {
+    final rows = _db.select(
+      'SELECT * FROM tracking WHERE day BETWEEN ? AND ? ORDER BY day',
+      [_key(first), _key(last)],
+    );
+    return {
+      for (final row in rows)
+        DateTime.parse(row['day'] as String): TrackDay(
+          count: row['count'] as int,
+          flow: row['flow'] as int,
+          feeling: row['feeling'] as int,
+          pain: row['pain'] == 1,
+          tired: row['tired'] == 1,
+          bloating: row['bloating'] == 1,
+        ),
+    };
+  }
+
+  void _writeTracking(String key, TrackDay value) {
+    if (value.isEmpty) {
+      _db.execute('DELETE FROM tracking WHERE day = ?', [key]);
+      return;
+    }
+    RangeError.checkValueInInterval(value.count, 0, 999, 'count');
+    RangeError.checkValueInInterval(value.flow, 0, 3, 'flow');
+    RangeError.checkValueInInterval(value.feeling, 0, 3, 'feeling');
+    _db.execute(
+      '''
+      INSERT OR REPLACE INTO tracking(day, count, flow, feeling, pain, tired, bloating)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    ''',
+      [
+        key,
+        value.count,
+        value.flow,
+        value.feeling,
+        value.pain ? 1 : 0,
+        value.tired ? 1 : 0,
+        value.bloating ? 1 : 0,
+      ],
+    );
+  }
+
+  List<Period> periods() => [
+    for (final row in _db.select('SELECT * FROM periods ORDER BY start'))
+      Period(
+        start: DateTime.parse(row['start'] as String),
+        end: row['end'] == null ? null : DateTime.parse(row['end'] as String),
+      ),
+  ];
+
+  /// Both ends are inclusive. Pass the original start for edits, even if unchanged.
+  void putPeriod(Period value, {DateTime? replacing}) {
+    final today = DateTime.now();
+    final start = value.start;
+    final end = value.end;
+    if (start.year < 1 ||
+        dayDistance(start, today) < 0 ||
+        (end != null &&
+            (dayDistance(start, end) < 0 || dayDistance(end, today) < 0))) {
+      throw ArgumentError('Invalid period dates');
+    }
+    final first = _key(start);
+    final last = end == null ? null : _key(end);
+    _transaction(() {
+      if (replacing != null) {
+        removePeriod(replacing);
+        if (_db.updatedRows == 0) throw ArgumentError('Missing period');
+      }
+      final overlap = _db.select(
+        '''
+        SELECT 1 FROM periods WHERE (end IS NULL OR end >= ?)
+          AND (? IS NULL OR start <= ?) LIMIT 1
+      ''',
+        [first, last, last],
+      );
+      if (overlap.isNotEmpty) throw ArgumentError('Overlapping periods');
+      _db.execute('INSERT INTO periods(start, end) VALUES (?, ?)', [
+        first,
+        last,
+      ]);
+    });
+  }
+
+  void removePeriod(DateTime start) =>
+      _db.execute('DELETE FROM periods WHERE start = ?', [_key(start)]);
+
   Map<DateTime, Entry> readBetween(DateTime first, DateTime last) {
     final rows = _db.select(
       'SELECT day, mood, note FROM entries WHERE day BETWEEN ? AND ? ORDER BY day',
@@ -95,22 +308,189 @@ class JournalStore {
     };
   }
 
-  void save(DateTime day, Entry entry) {
+  List<Area> listAreas() {
+    final rows = _db.select('SELECT * FROM areas ORDER BY position');
+    return [
+      for (final row in rows)
+        Area(
+          id: row['id'] as String,
+          name: row['name'] as String,
+          scale: AreaScale.values.byName(row['scale'] as String),
+          visible: row['visible'] == 1,
+          field: row['field'] as String,
+          unit: row['unit'] as String,
+        ),
+    ];
+  }
+
+  void putArea(Area value) {
+    if (value.id.trim().isEmpty ||
+        (value.name.trim().isEmpty &&
+            !_defaults.any((a) => a.id == value.id))) {
+      throw ArgumentError('An area requires an id and a display name');
+    }
+    _db.execute(
+      '''
+      INSERT INTO areas(id, name, scale, visible, field, unit, position)
+      VALUES (?, ?, ?, ?, ?, ?, (SELECT count(*) FROM areas))
+      ON CONFLICT(id) DO UPDATE SET
+        name = excluded.name, scale = excluded.scale, visible = excluded.visible,
+        field = excluded.field, unit = excluded.unit
+    ''',
+      [
+        value.id,
+        value.name,
+        value.scale.name,
+        value.visible ? 1 : 0,
+        value.field,
+        value.unit,
+      ],
+    );
+  }
+
+  void moveArea(String id, int newIndex) {
+    _transaction(() {
+      final rows = _db.select('SELECT id FROM areas ORDER BY position');
+      final oldIndex = rows.indexWhere((row) => row['id'] == id);
+      if (oldIndex == -1) throw ArgumentError.value(id, 'id', 'Unknown area');
+      RangeError.checkValidIndex(newIndex, rows, 'newIndex');
+      if (newIndex == oldIndex) return;
+      final down = oldIndex < newIndex;
+      _db.execute(
+        '''
+        UPDATE areas
+        SET position = CASE WHEN id = ? THEN ? ELSE position + ? END
+        WHERE position BETWEEN ? AND ?
+      ''',
+        [
+          id,
+          newIndex,
+          down ? -1 : 1,
+          down ? oldIndex : newIndex,
+          down ? newIndex : oldIndex,
+        ],
+      );
+    });
+  }
+
+  Map<DateTime, Map<String, AreaEntry>> readAreasBetween(
+    DateTime first,
+    DateTime last,
+  ) {
+    final rows = _db.select(
+      '''
+      SELECT e.* FROM area_entries e JOIN areas a ON a.id = e.area_id
+      WHERE e.day BETWEEN ? AND ? ORDER BY e.day, a.position
+    ''',
+      [_key(first), _key(last)],
+    );
+    final result = <DateTime, Map<String, AreaEntry>>{};
+    for (final row in rows) {
+      final day = DateTime.parse(row['day'] as String);
+      (result[day] ??= {})[row['area_id'] as String] = AreaEntry(
+        scale: AreaScale.values.byName(row['scale'] as String),
+        rating: row['rating'] as int?,
+        note: row['note'] as String,
+        duration: row['duration'] as int?,
+        walk: row['walk'] == 1,
+        metric: row['metric'] as int?,
+        field: row['field'] as String,
+        unit: row['unit'] as String,
+      );
+    }
+    return result;
+  }
+
+  void save(DateTime day, Entry entry) => _writeEntry(_key(day), entry, false);
+
+  void _writeEntry(String key, Entry entry, bool hasAreas) {
     if (entry.mood case final int mood) {
       RangeError.checkValueInInterval(mood, 1, 5, 'mood');
-    } else if (entry.note.trim().isEmpty) {
-      throw ArgumentError('An entry needs a mood or a note');
+    } else if (!hasAreas && entry.note.trim().isEmpty) {
+      throw ArgumentError('An entry needs a mood, a note or an area');
     }
     _db.execute(
       '''
       INSERT INTO entries(day, mood, note) VALUES (?, ?, ?)
       ON CONFLICT(day) DO UPDATE SET mood = excluded.mood, note = excluded.note
     ''',
-      [_key(day), entry.mood, entry.note],
+      [key, entry.mood, entry.note],
     );
   }
 
-  // Version 1 and the import commit together. The JSON files remain untouched.
+  /// Replaces the entire day. Include hidden areas to keep their data.
+  /// Omitting tracking preserves any stored private data.
+  void saveDay(
+    DateTime day,
+    Entry entry,
+    Map<String, AreaEntry> areas, {
+    TrackDay? tracking,
+  }) {
+    final key = _key(day);
+    final records = areas.entries.where((e) => !e.value.isEmpty).toList();
+    _transaction(() {
+      if (tracking != null) {
+        _writeTracking(key, tracking);
+        if (entry.mood == null &&
+            entry.note.trim().isEmpty &&
+            records.isEmpty) {
+          _db.execute('DELETE FROM entries WHERE day = ?', [key]);
+          return;
+        }
+      }
+      _writeEntry(key, entry, records.isNotEmpty);
+      _db.execute('DELETE FROM area_entries WHERE day = ?', [key]);
+      if (records.isEmpty) return;
+      final insert = _db.prepare('''
+        INSERT INTO area_entries(day, area_id, scale, rating, note, duration, walk, metric, field, unit)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ''');
+      try {
+        for (final record in records) {
+          final id = record.key;
+          final value = record.value;
+          _validate(id, value);
+          insert.execute([
+            key,
+            id,
+            value.scale.name,
+            value.rating,
+            value.note,
+            value.duration,
+            value.walk ? 1 : 0,
+            value.metric,
+            value.field,
+            value.unit,
+          ]);
+        }
+      } finally {
+        insert.close();
+      }
+    });
+  }
+
+  static void _validate(String id, AreaEntry value) {
+    if (value.rating case final int rating) {
+      RangeError.checkValueInInterval(
+        rating,
+        1,
+        value.scale.maxRating,
+        'rating',
+      );
+    }
+    if (value.duration case final int duration) {
+      final max = AreaEntry.maxDuration(id);
+      RangeError.checkValueInInterval(duration, 0, max, 'duration');
+    }
+    if (value.walk && id != 'sport') {
+      throw ArgumentError('Walk is only available in the sport area');
+    }
+    if (value.metric case final int metric) {
+      RangeError.checkValueInInterval(metric, 0, AreaEntry.maxMetric, 'metric');
+    }
+  }
+
+  // The initial schema and import commit together. The JSON files remain untouched.
   void _importLegacy(Directory directory) {
     if (File('${directory.path}/started').existsSync()) markStarted();
     final entries = Directory('${directory.path}/entries');

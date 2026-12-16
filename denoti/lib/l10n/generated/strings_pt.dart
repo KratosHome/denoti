@@ -194,4 +194,298 @@ class StringsPt extends Strings {
 
   @override
   String get done => 'Concluído';
+
+  @override
+  String get areas => 'Áreas da minha vida';
+
+  @override
+  String get manageAreas => 'Gerenciar áreas';
+
+  @override
+  String get manage => 'Gerenciar';
+
+  @override
+  String get addArea => 'Adicionar área';
+
+  @override
+  String get editArea => 'Editar área';
+
+  @override
+  String get areaName => 'Nome';
+
+  @override
+  String get areaExample => 'Por exemplo, leitura';
+
+  @override
+  String get areaScale => 'Escala de avaliação';
+
+  @override
+  String get faces => 'Carinhas';
+
+  @override
+  String get points => 'De 1 a 5 pontos';
+
+  @override
+  String get hearts => 'Corações';
+
+  @override
+  String get heartLow => 'Difícil';
+
+  @override
+  String get heartHigh => 'Juntos';
+
+  @override
+  String get scaleHint =>
+      'As novas avaliações usarão esta escala. As anteriores manterão a escala original.';
+
+  @override
+  String get metricName => 'Campo numérico extra';
+
+  @override
+  String get metricExample => 'Por exemplo, páginas';
+
+  @override
+  String get unit => 'Unidade';
+
+  @override
+  String get showInJournal => 'Mostrar no diário';
+
+  @override
+  String get saveArea => 'Salvar área';
+
+  @override
+  String get emptyName => 'Digite um nome';
+
+  @override
+  String get duplicateName => 'Já existe uma área com esse nome';
+
+  @override
+  String get hidden => 'Oculta';
+
+  @override
+  String get moveUp => 'Mover para cima';
+
+  @override
+  String get moveDown => 'Mover para baixo';
+
+  @override
+  String get work => 'Trabalho';
+
+  @override
+  String get sport => 'Exercício';
+
+  @override
+  String get love => 'Relacionamentos';
+
+  @override
+  String get sleep => 'Sono';
+
+  @override
+  String get duration => 'Duração';
+
+  @override
+  String get minutes => 'min';
+
+  @override
+  String get hours => 'h';
+
+  @override
+  String get walk => 'Caminhada';
+
+  @override
+  String get draft => 'Rascunho';
+
+  @override
+  String get savedState => 'Salvo';
+
+  @override
+  String get areaNote => 'Nota';
+
+  @override
+  String get invalidNumber => 'Digite um número inteiro';
+
+  @override
+  String get manageHint =>
+      'Toque em uma área para editá-la. Use as setas para mudar a ordem.';
+
+  @override
+  String get privateTrackers => 'Acompanhamentos privados';
+
+  @override
+  String get privacyHint =>
+      'Os dados ficam só neste dispositivo e não aparecem no calendário principal nem nas estatísticas gerais. Ao desativar um acompanhamento, você mantém o histórico.';
+
+  @override
+  String get emojiCounter => 'Contador com emoji';
+
+  @override
+  String get counterHint =>
+      'Aparece em “Relacionamentos”. Escolha um símbolo que só você entenda.';
+
+  @override
+  String get counterStats => 'Histórico do contador';
+
+  @override
+  String get counterUp => 'Somar um';
+
+  @override
+  String get counterDown => 'Subtrair um';
+
+  @override
+  String get activeDays => 'Dias ativos';
+
+  @override
+  String get totalCount => 'Total';
+
+  @override
+  String get week => 'Semana';
+
+  @override
+  String get month => 'Mês';
+
+  @override
+  String get year => 'Ano';
+
+  @override
+  String get withEvents => 'Dias com eventos';
+
+  @override
+  String get withoutEvents => 'Outros dias com registros';
+
+  @override
+  String get noEvents => 'Nenhum evento salvo nesse período';
+
+  @override
+  String get cycle => 'Ciclo';
+
+  @override
+  String get cycleDay => 'Dia do ciclo';
+
+  @override
+  String get periodDay => 'Dia da menstruação';
+
+  @override
+  String get estimatedStart => 'Próximo início previsto';
+
+  @override
+  String get estimateHint =>
+      'As datas são aproximadas. Não as use como método contraceptivo.';
+
+  @override
+  String get periodStart => 'A menstruação começou';
+
+  @override
+  String get periodEnd => 'A menstruação terminou';
+
+  @override
+  String get periodHistory => 'Calendário menstrual';
+
+  @override
+  String get periodOverlap =>
+      'Confira as datas. As menstruações não podem se sobrepor nem começar em uma data futura.';
+
+  @override
+  String get flow => 'Fluxo';
+
+  @override
+  String get lightFlow => 'Leve';
+
+  @override
+  String get mediumFlow => 'Moderado';
+
+  @override
+  String get heavyFlow => 'Intenso';
+
+  @override
+  String get feeling => 'Como você se sente?';
+
+  @override
+  String get symptoms => 'Sintomas';
+
+  @override
+  String get pain => 'Dor';
+
+  @override
+  String get tired => 'Cansaço';
+
+  @override
+  String get bloating => 'Inchaço';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get cycleDayHint => 'Salve esses dados junto com o registro do dia.';
+
+  @override
+  String get addPeriod => 'Adicionar menstruação';
+
+  @override
+  String get editPeriod => 'Editar datas';
+
+  @override
+  String get startDate => 'Data de início';
+
+  @override
+  String get endDate => 'Último dia';
+
+  @override
+  String get ongoing => 'Em andamento';
+
+  @override
+  String get removePeriod => 'Excluir datas';
+
+  @override
+  String get removePeriodHint =>
+      'Apenas as datas serão excluídas. Seus registros diários serão mantidos.';
+
+  @override
+  String get noPeriods =>
+      'Adicione as datas da sua última menstruação para começar o acompanhamento.';
+
+  @override
+  String get cycleLength => 'Duração do ciclo';
+
+  @override
+  String get periodLength => 'Duração da menstruação';
+
+  @override
+  String get daysUnit => 'dias';
+
+  @override
+  String get optional => 'Opcional';
+
+  @override
+  String get cycleHint =>
+      'Se souber as durações habituais, informe os valores em dias. Após três ciclos completos, as estimativas usarão seus registros recentes.';
+
+  @override
+  String get reminder => 'Lembrete privado';
+
+  @override
+  String get reminderHint =>
+      'Na data de início prevista, sem detalhes pessoais.';
+
+  @override
+  String get reminderBody => 'Reserve um momento para você.';
+
+  @override
+  String get reminderError =>
+      'Não foi possível agendar o lembrete. Verifique as permissões de notificação.';
+
+  @override
+  String get reminderTime => 'Horário do lembrete';
+
+  @override
+  String get lengthError =>
+      'Use dias inteiros. A menstruação não pode durar mais que o ciclo.';
+
+  @override
+  String get privateHistory => 'Histórico privado';
+
+  @override
+  String get cycleDetails => 'Registros diários';
 }

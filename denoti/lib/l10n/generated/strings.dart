@@ -489,6 +489,570 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Done'**
   String get done;
+
+  /// No description provided for @areas.
+  ///
+  /// In en, this message translates to:
+  /// **'Life areas'**
+  String get areas;
+
+  /// No description provided for @manageAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage areas'**
+  String get manageAreas;
+
+  /// No description provided for @manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get manage;
+
+  /// No description provided for @addArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Add area'**
+  String get addArea;
+
+  /// No description provided for @editArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit area'**
+  String get editArea;
+
+  /// No description provided for @areaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get areaName;
+
+  /// No description provided for @areaExample.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, reading'**
+  String get areaExample;
+
+  /// No description provided for @areaScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating scale'**
+  String get areaScale;
+
+  /// No description provided for @faces.
+  ///
+  /// In en, this message translates to:
+  /// **'Faces'**
+  String get faces;
+
+  /// No description provided for @points.
+  ///
+  /// In en, this message translates to:
+  /// **'Points 1–5'**
+  String get points;
+
+  /// No description provided for @hearts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearts'**
+  String get hearts;
+
+  /// No description provided for @heartLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficult'**
+  String get heartLow;
+
+  /// No description provided for @heartHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Together'**
+  String get heartHigh;
+
+  /// No description provided for @scaleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New ratings will use this scale. Past ratings keep their original scale.'**
+  String get scaleHint;
+
+  /// No description provided for @metricName.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra number field'**
+  String get metricName;
+
+  /// No description provided for @metricExample.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, pages'**
+  String get metricExample;
+
+  /// No description provided for @unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unit;
+
+  /// No description provided for @showInJournal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in journal'**
+  String get showInJournal;
+
+  /// No description provided for @saveArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Save area'**
+  String get saveArea;
+
+  /// No description provided for @emptyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get emptyName;
+
+  /// No description provided for @duplicateName.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is already taken'**
+  String get duplicateName;
+
+  /// No description provided for @hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hidden;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
+
+  /// No description provided for @work.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get work;
+
+  /// No description provided for @sport.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get sport;
+
+  /// No description provided for @love.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationships'**
+  String get love;
+
+  /// No description provided for @sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get sleep;
+
+  /// No description provided for @duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get duration;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get minutes;
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get hours;
+
+  /// No description provided for @walk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get walk;
+
+  /// No description provided for @draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get draft;
+
+  /// No description provided for @savedState.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedState;
+
+  /// No description provided for @areaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get areaNote;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number'**
+  String get invalidNumber;
+
+  /// No description provided for @manageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an area to edit it. Use the arrows to change the order.'**
+  String get manageHint;
+
+  /// No description provided for @privateTrackers.
+  ///
+  /// In en, this message translates to:
+  /// **'Private trackers'**
+  String get privateTrackers;
+
+  /// No description provided for @privacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this device. Hidden from the main calendar and stats. Turning a tracker off keeps its history.'**
+  String get privacyHint;
+
+  /// No description provided for @emojiCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji counter'**
+  String get emojiCounter;
+
+  /// No description provided for @counterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Appears in Relationships. Choose a symbol that only you understand.'**
+  String get counterHint;
+
+  /// No description provided for @counterStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter history'**
+  String get counterStats;
+
+  /// No description provided for @counterUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one'**
+  String get counterUp;
+
+  /// No description provided for @counterDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtract one'**
+  String get counterDown;
+
+  /// No description provided for @activeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get activeDays;
+
+  /// No description provided for @totalCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get totalCount;
+
+  /// No description provided for @week.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get week;
+
+  /// No description provided for @month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get month;
+
+  /// No description provided for @year.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get year;
+
+  /// No description provided for @withEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with events'**
+  String get withEvents;
+
+  /// No description provided for @withoutEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Other recorded days'**
+  String get withoutEvents;
+
+  /// No description provided for @noEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved events for this period'**
+  String get noEvents;
+
+  /// No description provided for @cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle'**
+  String get cycle;
+
+  /// No description provided for @cycleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle day'**
+  String get cycleDay;
+
+  /// No description provided for @periodDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of period'**
+  String get periodDay;
+
+  /// No description provided for @estimatedStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated next start'**
+  String get estimatedStart;
+
+  /// No description provided for @estimateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates are approximate. Do not use them for contraception.'**
+  String get estimateHint;
+
+  /// No description provided for @periodStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start period'**
+  String get periodStart;
+
+  /// No description provided for @periodEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End period'**
+  String get periodEnd;
+
+  /// No description provided for @periodHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Period calendar'**
+  String get periodHistory;
+
+  /// No description provided for @periodOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the dates. Periods cannot overlap or start in the future.'**
+  String get periodOverlap;
+
+  /// No description provided for @flow.
+  ///
+  /// In en, this message translates to:
+  /// **'Flow'**
+  String get flow;
+
+  /// No description provided for @lightFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get lightFlow;
+
+  /// No description provided for @mediumFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get mediumFlow;
+
+  /// No description provided for @heavyFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy'**
+  String get heavyFlow;
+
+  /// No description provided for @feeling.
+  ///
+  /// In en, this message translates to:
+  /// **'How you feel'**
+  String get feeling;
+
+  /// No description provided for @symptoms.
+  ///
+  /// In en, this message translates to:
+  /// **'Symptoms'**
+  String get symptoms;
+
+  /// No description provided for @pain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pain'**
+  String get pain;
+
+  /// No description provided for @tired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fatigue'**
+  String get tired;
+
+  /// No description provided for @bloating.
+  ///
+  /// In en, this message translates to:
+  /// **'Bloating'**
+  String get bloating;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @cycleDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save daily details with the day.'**
+  String get cycleDayHint;
+
+  /// No description provided for @addPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Add period'**
+  String get addPeriod;
+
+  /// No description provided for @editPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dates'**
+  String get editPeriod;
+
+  /// No description provided for @startDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get startDate;
+
+  /// No description provided for @endDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get endDate;
+
+  /// No description provided for @ongoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get ongoing;
+
+  /// No description provided for @removePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete dates'**
+  String get removePeriod;
+
+  /// No description provided for @removePeriodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the dates will be deleted. Daily details will stay.'**
+  String get removePeriodHint;
+
+  /// No description provided for @noPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the dates of your last period to start tracking.'**
+  String get noPeriods;
+
+  /// No description provided for @cycleLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle length'**
+  String get cycleLength;
+
+  /// No description provided for @periodLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Period length'**
+  String get periodLength;
+
+  /// No description provided for @daysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get daysUnit;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
+
+  /// No description provided for @cycleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your usual lengths in days if known. After three full cycles, estimates use your recent history.'**
+  String get cycleHint;
+
+  /// No description provided for @reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Private reminder'**
+  String get reminder;
+
+  /// No description provided for @reminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On the estimated start date, without personal details.'**
+  String get reminderHint;
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment for yourself.'**
+  String get reminderBody;
+
+  /// No description provided for @reminderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t set the reminder. Check notification permissions.'**
+  String get reminderError;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get reminderTime;
+
+  /// No description provided for @lengthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use whole days. Period length cannot exceed cycle length.'**
+  String get lengthError;
+
+  /// No description provided for @privateHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Private history'**
+  String get privateHistory;
+
+  /// No description provided for @cycleDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily check-ins'**
+  String get cycleDetails;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

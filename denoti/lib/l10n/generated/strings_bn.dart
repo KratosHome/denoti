@@ -194,4 +194,296 @@ class StringsBn extends Strings {
 
   @override
   String get done => 'হয়েছে';
+
+  @override
+  String get areas => 'জীবনের নানা দিক';
+
+  @override
+  String get manageAreas => 'বিষয়গুলো সাজান';
+
+  @override
+  String get manage => 'সাজান';
+
+  @override
+  String get addArea => 'বিষয় যোগ করুন';
+
+  @override
+  String get editArea => 'বিষয় সম্পাদনা করুন';
+
+  @override
+  String get areaName => 'নাম';
+
+  @override
+  String get areaExample => 'যেমন, বই পড়া';
+
+  @override
+  String get areaScale => 'রেটিং স্কেল';
+
+  @override
+  String get faces => 'মুখভঙ্গি';
+
+  @override
+  String get points => '১–৫ পয়েন্ট';
+
+  @override
+  String get hearts => 'হৃদয়';
+
+  @override
+  String get heartLow => 'কঠিন';
+
+  @override
+  String get heartHigh => 'একসঙ্গে';
+
+  @override
+  String get scaleHint =>
+      'নতুন রেটিংয়ের জন্য এই স্কেল ব্যবহার করা হবে। আগের রেটিংগুলোর স্কেল বদলাবে না।';
+
+  @override
+  String get metricName => 'সংখ্যার জন্য বাড়তি ঘর';
+
+  @override
+  String get metricExample => 'যেমন, পৃষ্ঠার সংখ্যা';
+
+  @override
+  String get unit => 'একক';
+
+  @override
+  String get showInJournal => 'ডায়েরিতে দেখান';
+
+  @override
+  String get saveArea => 'বিষয় সংরক্ষণ করুন';
+
+  @override
+  String get emptyName => 'নাম লিখুন';
+
+  @override
+  String get duplicateName => 'এই নামে একটি বিষয় আগেই আছে';
+
+  @override
+  String get hidden => 'লুকানো';
+
+  @override
+  String get moveUp => 'ওপরে নিন';
+
+  @override
+  String get moveDown => 'নিচে নিন';
+
+  @override
+  String get work => 'কাজ';
+
+  @override
+  String get sport => 'ব্যায়াম';
+
+  @override
+  String get love => 'সম্পর্ক';
+
+  @override
+  String get sleep => 'ঘুম';
+
+  @override
+  String get duration => 'সময়কাল';
+
+  @override
+  String get minutes => 'মিনিট';
+
+  @override
+  String get hours => 'ঘণ্টা';
+
+  @override
+  String get walk => 'হাঁটা';
+
+  @override
+  String get draft => 'খসড়া';
+
+  @override
+  String get savedState => 'সংরক্ষিত';
+
+  @override
+  String get areaNote => 'নোট';
+
+  @override
+  String get invalidNumber => 'একটি পূর্ণসংখ্যা লিখুন';
+
+  @override
+  String get manageHint =>
+      'সম্পাদনা করতে কোনো বিষয়ে ট্যাপ করুন। ক্রম বদলাতে তীরচিহ্নগুলো ব্যবহার করুন।';
+
+  @override
+  String get privateTrackers => 'ব্যক্তিগত ট্র্যাকার';
+
+  @override
+  String get privacyHint =>
+      'তথ্য শুধু এই ডিভাইসে থাকে। মূল ক্যালেন্ডার বা পরিসংখ্যানে দেখা যায় না। ট্র্যাকার বন্ধ করলেও আগের তথ্য থেকে যায়।';
+
+  @override
+  String get emojiCounter => 'ইমোজি কাউন্টার';
+
+  @override
+  String get counterHint =>
+      '‘সম্পর্ক’ বিভাগে দেখা যাবে। এমন একটি চিহ্ন বেছে নিন যার অর্থ শুধু আপনিই জানেন।';
+
+  @override
+  String get counterStats => 'কাউন্টারের ইতিহাস';
+
+  @override
+  String get counterUp => 'এক বাড়ান';
+
+  @override
+  String get counterDown => 'এক কমান';
+
+  @override
+  String get activeDays => 'সক্রিয় দিন';
+
+  @override
+  String get totalCount => 'মোট';
+
+  @override
+  String get week => 'সপ্তাহ';
+
+  @override
+  String get month => 'মাস';
+
+  @override
+  String get year => 'বছর';
+
+  @override
+  String get withEvents => 'যেসব দিনে ঘটনা আছে';
+
+  @override
+  String get withoutEvents => 'অন্য যে দিনগুলোর তথ্য আছে';
+
+  @override
+  String get noEvents => 'এই সময়ে কোনো ঘটনা সংরক্ষণ করা হয়নি';
+
+  @override
+  String get cycle => 'মাসিক চক্র';
+
+  @override
+  String get cycleDay => 'চক্রের দিন';
+
+  @override
+  String get periodDay => 'মাসিকের দিন';
+
+  @override
+  String get estimatedStart => 'পরবর্তী মাসিক শুরুর সম্ভাব্য তারিখ';
+
+  @override
+  String get estimateHint =>
+      'তারিখগুলো আনুমানিক। গর্ভনিরোধের জন্য এগুলোর ওপর নির্ভর করবেন না।';
+
+  @override
+  String get periodStart => 'মাসিক শুরু হয়েছে';
+
+  @override
+  String get periodEnd => 'মাসিক শেষ হয়েছে';
+
+  @override
+  String get periodHistory => 'মাসিকের ক্যালেন্ডার';
+
+  @override
+  String get periodOverlap =>
+      'তারিখগুলো যাচাই করুন। একই দিন দুটি মাসিকের মধ্যে পড়তে পারে না। শুরুর তারিখ ভবিষ্যতের হতে পারে না।';
+
+  @override
+  String get flow => 'রক্তপাতের মাত্রা';
+
+  @override
+  String get lightFlow => 'অল্প';
+
+  @override
+  String get mediumFlow => 'মাঝারি';
+
+  @override
+  String get heavyFlow => 'বেশি';
+
+  @override
+  String get feeling => 'কেমন লাগছে?';
+
+  @override
+  String get symptoms => 'উপসর্গ';
+
+  @override
+  String get pain => 'ব্যথা';
+
+  @override
+  String get tired => 'ক্লান্তি';
+
+  @override
+  String get bloating => 'পেট ফাঁপা';
+
+  @override
+  String get confirm => 'নিশ্চিত করুন';
+
+  @override
+  String get cancel => 'বাতিল';
+
+  @override
+  String get cycleDayHint => 'দিনের লেখার সঙ্গে বিস্তারিত তথ্য সংরক্ষণ করুন।';
+
+  @override
+  String get addPeriod => 'মাসিক যোগ করুন';
+
+  @override
+  String get editPeriod => 'তারিখ বদলান';
+
+  @override
+  String get startDate => 'শুরুর তারিখ';
+
+  @override
+  String get endDate => 'শেষ দিন';
+
+  @override
+  String get ongoing => 'চলছে';
+
+  @override
+  String get removePeriod => 'তারিখ মুছুন';
+
+  @override
+  String get removePeriodHint =>
+      'শুধু তারিখগুলো মুছে যাবে। প্রতিদিনের তথ্য থেকে যাবে।';
+
+  @override
+  String get noPeriods => 'শুরু করতে আপনার শেষ মাসিকের তারিখগুলো যোগ করুন।';
+
+  @override
+  String get cycleLength => 'চক্রের দৈর্ঘ্য';
+
+  @override
+  String get periodLength => 'মাসিকের সময়কাল';
+
+  @override
+  String get daysUnit => 'দিন';
+
+  @override
+  String get optional => 'ঐচ্ছিক';
+
+  @override
+  String get cycleHint =>
+      'জানা থাকলে সাধারণত কত দিন চলে তা লিখুন। তিনটি পূর্ণ চক্রের পর সাম্প্রতিক তথ্যের ভিত্তিতে তারিখ অনুমান করা হবে।';
+
+  @override
+  String get reminder => 'ব্যক্তিগত রিমাইন্ডার';
+
+  @override
+  String get reminderHint => 'শুরুর সম্ভাব্য তারিখে, ব্যক্তিগত তথ্য ছাড়া।';
+
+  @override
+  String get reminderBody => 'নিজের জন্য একটু সময় নিন।';
+
+  @override
+  String get reminderError =>
+      'রিমাইন্ডার সেট করা যায়নি। বিজ্ঞপ্তির অনুমতি আছে কি না দেখুন।';
+
+  @override
+  String get reminderTime => 'মনে করানোর সময়';
+
+  @override
+  String get lengthError =>
+      'দিন পূর্ণসংখ্যায় লিখুন। মাসিকের সময়কাল চক্রের দৈর্ঘ্যের চেয়ে বেশি হতে পারে না।';
+
+  @override
+  String get privateHistory => 'ব্যক্তিগত ইতিহাস';
+
+  @override
+  String get cycleDetails => 'দৈনিক তথ্য';
 }

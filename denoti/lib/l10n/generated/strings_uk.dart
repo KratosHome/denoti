@@ -193,4 +193,298 @@ class StringsUk extends Strings {
 
   @override
   String get done => 'Готово';
+
+  @override
+  String get areas => 'Сфери дня';
+
+  @override
+  String get manageAreas => 'Налаштувати сфери';
+
+  @override
+  String get manage => 'Налаштувати';
+
+  @override
+  String get addArea => 'Додати сферу';
+
+  @override
+  String get editArea => 'Редагувати сферу';
+
+  @override
+  String get areaName => 'Назва';
+
+  @override
+  String get areaExample => 'Наприклад, читання';
+
+  @override
+  String get areaScale => 'Шкала оцінювання';
+
+  @override
+  String get faces => 'Смайлики';
+
+  @override
+  String get points => 'Бали 1–5';
+
+  @override
+  String get hearts => 'Серця';
+
+  @override
+  String get heartLow => 'Складно';
+
+  @override
+  String get heartHigh => 'Разом';
+
+  @override
+  String get scaleHint =>
+      'Нова шкала діятиме для нових оцінок. Попередні збережуться у вихідному форматі.';
+
+  @override
+  String get metricName => 'Додаткове числове поле';
+
+  @override
+  String get metricExample => 'Наприклад, сторінки';
+
+  @override
+  String get unit => 'Одиниця виміру';
+
+  @override
+  String get showInJournal => 'Показувати у щоденнику';
+
+  @override
+  String get saveArea => 'Зберегти сферу';
+
+  @override
+  String get emptyName => 'Введи назву';
+
+  @override
+  String get duplicateName => 'Сфера з такою назвою вже є';
+
+  @override
+  String get hidden => 'Приховано';
+
+  @override
+  String get moveUp => 'Вище';
+
+  @override
+  String get moveDown => 'Нижче';
+
+  @override
+  String get work => 'Робота';
+
+  @override
+  String get sport => 'Спорт';
+
+  @override
+  String get love => 'Стосунки';
+
+  @override
+  String get sleep => 'Сон';
+
+  @override
+  String get duration => 'Тривалість';
+
+  @override
+  String get minutes => 'хв';
+
+  @override
+  String get hours => 'год';
+
+  @override
+  String get walk => 'Прогулянка';
+
+  @override
+  String get draft => 'Чернетка';
+
+  @override
+  String get savedState => 'Збережено';
+
+  @override
+  String get areaNote => 'Нотатка';
+
+  @override
+  String get invalidNumber => 'Введи ціле число';
+
+  @override
+  String get manageHint =>
+      'Торкнися сфери, щоб її змінити. Стрілками можна змінити порядок.';
+
+  @override
+  String get privateTrackers => 'Приватні трекери';
+
+  @override
+  String get privacyHint =>
+      'Лише на цьому пристрої. Дані приховано із загального календаря та статистики. Вимкнення трекера зберігає історію.';
+
+  @override
+  String get emojiCounter => 'Лічильник з емоджі';
+
+  @override
+  String get counterHint =>
+      'З’явиться у сфері «Стосунки». Вибери символ, значення якого знаєш лише ти.';
+
+  @override
+  String get counterStats => 'Історія лічильника';
+
+  @override
+  String get counterUp => 'Додати один';
+
+  @override
+  String get counterDown => 'Відняти один';
+
+  @override
+  String get activeDays => 'Активні дні';
+
+  @override
+  String get totalCount => 'Усього';
+
+  @override
+  String get week => 'Тиждень';
+
+  @override
+  String get month => 'Місяць';
+
+  @override
+  String get year => 'Рік';
+
+  @override
+  String get withEvents => 'Дні з подіями';
+
+  @override
+  String get withoutEvents => 'Інші дні із записами';
+
+  @override
+  String get noEvents => 'За цей період немає збережених подій';
+
+  @override
+  String get cycle => 'Цикл';
+
+  @override
+  String get cycleDay => 'День циклу';
+
+  @override
+  String get periodDay => 'День менструації';
+
+  @override
+  String get estimatedStart => 'Орієнтовний початок';
+
+  @override
+  String get estimateHint =>
+      'Дати приблизні. Не використовуй прогноз для контрацепції.';
+
+  @override
+  String get periodStart => 'Почалася менструація';
+
+  @override
+  String get periodEnd => 'Завершити менструацію';
+
+  @override
+  String get periodHistory => 'Календар менструацій';
+
+  @override
+  String get periodOverlap =>
+      'Перевір дати. Менструації не можуть перетинатися чи починатися в майбутньому.';
+
+  @override
+  String get flow => 'Інтенсивність';
+
+  @override
+  String get lightFlow => 'Слабка';
+
+  @override
+  String get mediumFlow => 'Помірна';
+
+  @override
+  String get heavyFlow => 'Рясна';
+
+  @override
+  String get feeling => 'Самопочуття';
+
+  @override
+  String get symptoms => 'Симптоми';
+
+  @override
+  String get pain => 'Біль';
+
+  @override
+  String get tired => 'Втома';
+
+  @override
+  String get bloating => 'Здуття';
+
+  @override
+  String get confirm => 'Підтвердити';
+
+  @override
+  String get cancel => 'Скасувати';
+
+  @override
+  String get cycleDayHint => 'Збережи деталі разом із записом за день.';
+
+  @override
+  String get addPeriod => 'Додати менструацію';
+
+  @override
+  String get editPeriod => 'Змінити дати';
+
+  @override
+  String get startDate => 'Дата початку';
+
+  @override
+  String get endDate => 'Останній день';
+
+  @override
+  String get ongoing => 'Триває';
+
+  @override
+  String get removePeriod => 'Видалити дати';
+
+  @override
+  String get removePeriodHint =>
+      'Видаляться лише дати. Щоденні записи залишаться.';
+
+  @override
+  String get noPeriods =>
+      'Додай дати останньої менструації, щоб почати відстеження.';
+
+  @override
+  String get cycleLength => 'Тривалість циклу';
+
+  @override
+  String get periodLength => 'Тривалість менструації';
+
+  @override
+  String get daysUnit => 'дн.';
+
+  @override
+  String get optional => 'Необов’язково';
+
+  @override
+  String get cycleHint =>
+      'За бажанням вкажи звичну тривалість у днях. Після трьох повних циклів прогноз спиратиметься на останні записи.';
+
+  @override
+  String get reminder => 'Приватне нагадування';
+
+  @override
+  String get reminderHint =>
+      'У день очікуваного початку, без особистих подробиць.';
+
+  @override
+  String get reminderBody => 'Знайди хвилинку для себе.';
+
+  @override
+  String get reminderError =>
+      'Не вдалося встановити нагадування. Перевір дозвіл на сповіщення.';
+
+  @override
+  String get reminderTime => 'Час нагадування';
+
+  @override
+  String get lengthError =>
+      'Вкажи цілі дні. Менструація не може бути довшою за цикл.';
+
+  @override
+  String get privateHistory => 'Приватна історія';
+
+  @override
+  String get cycleDetails => 'Щоденні відмітки';
 }

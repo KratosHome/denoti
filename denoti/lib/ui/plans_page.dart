@@ -20,6 +20,7 @@ part 'plan_week.dart';
 part 'repeat_editor.dart';
 part 'repeat_custom.dart';
 part 'repeat_end.dart';
+part 'schedule_date.dart';
 part 'repeat_widgets.dart';
 part 'reminders.dart';
 part 'reminder_editor.dart';
@@ -175,6 +176,20 @@ class PlansPageState extends State<PlansPage> {
       _failed = false;
     } on Object {
       _failed = true;
+    }
+  }
+
+  void openTask(DateTime day, int id) {
+    if (_failed || _tab != _PlansTab.tasks || _selected != day) return;
+    final item = _week[day]?.where((task) => task.id == id).firstOrNull;
+    if (item != null) unawaited(_open(item));
+  }
+
+  void openReminder(int id) {
+    if (_tab != _PlansTab.reminders) return;
+    final item = widget.store.reminderById(id);
+    if (item != null) {
+      _showReminderDetails(context, widget.store, item, _changed);
     }
   }
 

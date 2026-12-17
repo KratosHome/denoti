@@ -20,14 +20,29 @@ String _reminderSound(
   String? area,
   String? sound,
 ) {
-  final actual = effectiveSound(
-    store,
-    'reminder',
-    areaId: area,
-    override: sound,
+  final choice = resolveSound(store, 'reminder', areaId: area, override: sound);
+  final source = switch (choice.source) {
+    SoundSource.individual => s.soundForReminder,
+    SoundSource.area => s.soundFromArea,
+    SoundSource.group => s.soundFromGroup,
+    SoundSource.system => s.soundInherit,
+  };
+  return '$source · ${soundLabel(s, store, choice.id)}';
+}
+
+void _showReminderDetails(
+  BuildContext context,
+  JournalStore store,
+  ReminderItem item,
+  VoidCallback onChanged,
+) {
+  Navigator.push<void>(
+    context,
+    MaterialPageRoute(
+      builder: (_) =>
+          _ReminderDetails(item: item, store: store, onChanged: onChanged),
+    ),
   );
-  final label = soundLabel(s, store, actual);
-  return sound == null ? '${s.soundInherit} · $label' : label;
 }
 
 // The next alert and the ended state can change without a database write.
@@ -150,10 +165,11 @@ class _ReminderListState extends State<_ReminderList>
     final List<PlannedAlert> tasks;
     final JournalReminder journal;
     final DateTime? nextJournal;
-    final Map<String, String> icons;
+    final Map<String, Area> areas;
     try {
-      icons = {
-        for (final a in store.listAreas(includeRemoved: true)) a.id: a.icon,
+      areas = {
+        for (final a in store.listAreas(includeRemoved: true))
+          if (a.id != 'cycle') a.id: a,
       };
       rows =
           store.reminders().map((item) {
@@ -269,7 +285,12 @@ class _ReminderListState extends State<_ReminderList>
           _RepeatGroup(
             children: [
               for (final row in rows)
-                _row(s, row.item, row.next, icons[row.item.draft.areaId] ?? ''),
+                _row(
+                  s,
+                  row.item,
+                  row.next,
+                  areas[row.item.draft.areaId]?.icon ?? '',
+                ),
             ],
           ),
         ],
@@ -288,18 +309,44 @@ class _ReminderListState extends State<_ReminderList>
           _RepeatGroup(
             children: [
               for (final alert in tasks)
-                _ReminderLine(
-                  id: 'reminder-task-${alert.plan!.id}',
-                  icon: Icons.checklist_rounded,
-                  label: alert.body,
-                  value: _alertDate(context, alert.date),
-                  titleFirst: true,
-                  onTap: () => widget.onTask(alert.plan!),
-                ),
+                _taskRow(alert, areas[alert.plan!.plan.areaId]),
             ],
           ),
         ],
       ],
+    );
+  }
+
+  Widget _taskRow(PlannedAlert alert, Area? area) {
+    final s = Strings.of(context);
+    final occurrence = alert.plan!;
+    final task = occurrence.plan;
+    final now = DateTime.now();
+    final date = alert.date;
+    final dayFormat = date.year == now.year && occurrence.date.year == now.year
+        ? DateFormat.MMMd(s.localeName)
+        : DateFormat.yMMMd(s.localeName);
+    final day = DateUtils.isSameDay(now, date)
+        ? s.today
+        : dayFormat.format(date);
+    final at = TimeOfDay.fromDateTime(date).format(context);
+    final lead = task.notifyBefore;
+    return _ReminderLine(
+      id: 'reminder-task-${occurrence.id}',
+      icon: area == null
+          ? Icons.checklist_rounded
+          : areaIcon(area.id, icon: area.icon),
+      color: area == null ? _lavender : areaColor(area.id),
+      label: task.title,
+      value: '$day · $at · ${_leadLabel(s, lead)}',
+      note: [
+        if (area != null) areaTitle(s, area),
+        if (!DateUtils.isSameDay(date, occurrence.date))
+          dayFormat.format(occurrence.date),
+        if (lead != 0) s.scheduleTaskAt(_time(context, task.minutes)),
+      ].join(' · '),
+      titleFirst: true,
+      onTap: () => widget.onTask(occurrence),
     );
   }
 
@@ -332,16 +379,8 @@ class _ReminderListState extends State<_ReminderList>
         if (!draft.rule.repeating)
           DateFormat.yMMMd(s.localeName).format(draft.start),
       ].join(' · '),
-      onTap: () => Navigator.push<void>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => _ReminderDetails(
-            item: item,
-            store: widget.store,
-            onChanged: widget.onChanged,
-          ),
-        ),
-      ),
+      onTap: () =>
+          _showReminderDetails(context, widget.store, item, widget.onChanged),
       trailing: next == null
           ? null
           : _ReminderSwitch(
@@ -403,10 +442,7 @@ class _ReminderDetailsState extends State<_ReminderDetails>
 
   void _changed() {
     widget.onChanged();
-    final updated = widget.store
-        .reminders()
-        .where((item) => item.id == _item.id)
-        .firstOrNull;
+    final updated = widget.store.reminderById(_item.id);
     if (updated != null && mounted) setState(() => _item = updated);
   }
 
@@ -628,7 +664,7 @@ class _ReminderLine extends StatelessWidget {
                         )
                       : _title.copyWith(fontSize: 15),
                 ),
-                if (note case final detail?) ...[
+                if (note case final detail? when detail.isNotEmpty) ...[
                   const SizedBox(height: 5),
                   Text(detail, style: _meta),
                 ],

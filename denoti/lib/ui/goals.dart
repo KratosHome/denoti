@@ -7,7 +7,7 @@ import '../l10n/generated/strings.dart';
 import 'alerts.dart' show AlertsWarning;
 import 'area_style.dart';
 import 'day_goal.dart';
-import 'insights.dart' show showGoalEntry;
+import 'insights.dart' show showArchiveDay;
 import 'plans_page.dart' show editWeeklyGoal;
 
 part 'goal_progress.dart';

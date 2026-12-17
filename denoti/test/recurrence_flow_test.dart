@@ -289,13 +289,22 @@ void main() {
     (tester) async {
       await editMondayToFriday(tester);
       await tester.follow(['repeat-end', 'repeat-until-date']);
-      final calendar = find.byType(DatePickerDialog);
-      for (final text in ['16', 'Готово']) {
-        await tester.tap(
-          find.descendant(of: calendar, matching: find.text(text)),
+      final calendar = find.byType(CalendarDatePicker);
+      await tester.tap(
+        find.descendant(of: calendar, matching: find.text('16')),
+      );
+      await tester.pumpAndSettle();
+      final bounds = find.byKey(const ValueKey('repeat-date-bounds'));
+      for (final day in [monday, DateTime(2026, 12, 16)]) {
+        expect(
+          find.descendant(
+            of: bounds,
+            matching: find.text(DateFormat.yMMMMd('uk').format(day)),
+          ),
+          findsOneWidget,
         );
-        await tester.pumpAndSettle();
       }
+      await tester.follow(['repeat-date-save']);
       await tester.follow(['repeat-end-done', 'repeat-apply', 'plan-save']);
       expect(series().map((item) => item.date), [
         monday,

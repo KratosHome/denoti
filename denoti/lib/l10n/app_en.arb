@@ -95,8 +95,8 @@
   "soundSystem": "System sound",
   "soundSilent": "Silent",
   "soundInherit": "Default",
-  "soundDew": "Dew",
-  "soundOrbit": "Orbit",
+  "soundDew": "Drop",
+  "soundOrbit": "Soft notes",
   "soundChime": "Chime",
   "soundTide": "Tide",
   "soundAdd": "Import sound",
@@ -798,5 +798,40 @@
       }
     }
   },
-  "planHourBefore": "1 hour before"
+  "planHourBefore": "1 hour before",
+  "repeatReminderMonth": "If the date is missing, the reminder falls on the last day of that month. Later dates follow the original schedule.",
+  "repeatAlarmMonth": "If the date is missing, the alarm rings on the last day of that month. Later dates follow the original schedule.",
+  "repeatTaskCount": "Each scheduled task counts once, even if you skip it.",
+  "repeatReminderCount": "Each reminder time counts separately. Pausing does not extend the schedule.",
+  "repeatAlarmCount": "Each scheduled alarm counts once. Snoozing does not add a repeat.",
+  "repeatSlotsPerDay": "Per day — {times} · Scheduled days — {days}",
+  "@repeatSlotsPerDay": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatLastAlert": "Last notification",
+  "repeatLastAlarm": "Last alarm",
+  "soundRemoveFailed": "Couldn’t remove the sound. Try again.",
+  "soundFromArea": "Area sound",
+  "soundFromGroup": "Group sound",
+  "soundForReminder": "This reminder",
+  "scheduleStartHint": "The schedule starts on this day.",
+  "scheduleEndTitle": "End date",
+  "scheduleEndHint": "The schedule includes this day.",
+  "scheduleChooseEnd": "Select a date",
+  "scheduleTaskAt": "Task at {time}",
+  "@scheduleTaskAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleStartInvalid": "Choose a start date on or before the last day."
 }

@@ -175,15 +175,13 @@ class _PlanEditorState extends State<_PlanEditor> {
 
   Future<void> _chooseDate() async {
     FocusScope.of(context).unfocus();
-    final s = Strings.of(context);
-    final value = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: widget.initial?.repeating == true ? widget.date : _earliest,
-      lastDate: _latest,
-      helpText: s.planDate,
-      cancelText: s.cancel,
-      confirmText: s.done,
+    final value = await _pickScheduleDate(
+      context,
+      start: _date,
+      until: _rule.until,
+      choosingEnd: false,
+      earliest: widget.initial?.repeating == true ? widget.date : _earliest,
+      rule: _rule,
     );
     if (!mounted || value == null || value == _date) return;
     setState(() {

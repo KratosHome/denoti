@@ -184,7 +184,7 @@ class _ProgressPageState extends State<_ProgressPage> {
     final walk = _goal.rule.minimum > 0;
     return _Box(
       key: ValueKey('goal-entry-${day.day}'),
-      onTap: () => showGoalEntry(
+      onTap: () => showArchiveDay(
         context,
         widget.store,
         day,

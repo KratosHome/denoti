@@ -307,10 +307,10 @@ class StringsAr extends Strings {
   String get soundInherit => 'افتراضي';
 
   @override
-  String get soundDew => 'الندى';
+  String get soundDew => 'قطرة';
 
   @override
-  String get soundOrbit => 'المدار';
+  String get soundOrbit => 'نغمات هادئة';
 
   @override
   String get soundChime => 'الرنين';
@@ -2107,4 +2107,67 @@ class StringsAr extends Strings {
 
   @override
   String get planHourBefore => 'قبل ساعة';
+
+  @override
+  String get repeatReminderMonth =>
+      'إذا لم يتوفر التاريخ المحدد في أحد الأشهر، فسيأتي التذكير في آخر يوم من ذلك الشهر. تتبع التذكيرات اللاحقة الجدول الأصلي.';
+
+  @override
+  String get repeatAlarmMonth =>
+      'إذا لم يتوفر التاريخ المحدد في أحد الأشهر، فسيرنّ المنبّه في آخر يوم من ذلك الشهر. تتبع التنبيهات اللاحقة الجدول الأصلي.';
+
+  @override
+  String get repeatTaskCount =>
+      'تُحتسب كل مهمة مجدولة مرة واحدة حتى إذا تخطّيتها.';
+
+  @override
+  String get repeatReminderCount =>
+      'يُحتسب كل موعد تذكير على حدة. لا يمدد الإيقاف المؤقت مدة الجدول.';
+
+  @override
+  String get repeatAlarmCount =>
+      'تُحتسب كل رنّة مجدولة للمنبّه مرة واحدة. لا تُحتسب الغفوة كتكرار إضافي.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return 'عدد المرات يوميًا — $times · عدد الأيام المجدولة — $days';
+  }
+
+  @override
+  String get repeatLastAlert => 'آخر إشعار';
+
+  @override
+  String get repeatLastAlarm => 'آخر رنّة للمنبّه';
+
+  @override
+  String get soundRemoveFailed => 'تعذّر حذف الصوت. حاول مرة أخرى.';
+
+  @override
+  String get soundFromArea => 'صوت الجانب';
+
+  @override
+  String get soundFromGroup => 'صوت المجموعة';
+
+  @override
+  String get soundForReminder => 'هذا التذكير';
+
+  @override
+  String get scheduleStartHint => 'يبدأ الجدول في هذا اليوم.';
+
+  @override
+  String get scheduleEndTitle => 'تاريخ الانتهاء';
+
+  @override
+  String get scheduleEndHint => 'يشمل الجدول هذا اليوم.';
+
+  @override
+  String get scheduleChooseEnd => 'اختر تاريخًا';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'المهمة الساعة $time';
+  }
+
+  @override
+  String get scheduleStartInvalid => 'اختر تاريخ بدء يوافق آخر يوم أو يسبقه.';
 }

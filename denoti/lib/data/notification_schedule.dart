@@ -25,16 +25,30 @@ final class PlannedAlert {
   };
 }
 
+enum SoundSource { individual, area, group, system }
+
+({String id, SoundSource source}) resolveSound(
+  JournalStore store,
+  String group, {
+  String? areaId,
+  String? override,
+}) {
+  if (override != null) return (id: override, source: SoundSource.individual);
+  if (areaId != null) {
+    final area = store.soundFor('area:$areaId');
+    if (area != null) return (id: area, source: SoundSource.area);
+  }
+  final sound = store.soundFor(group);
+  if (sound != null) return (id: sound, source: SoundSource.group);
+  return (id: 'system', source: SoundSource.system);
+}
+
 String effectiveSound(
   JournalStore store,
   String group, {
   String? areaId,
   String? override,
-}) =>
-    override ??
-    (areaId == null ? null : store.soundFor('area:$areaId')) ??
-    store.soundFor(group) ??
-    'system';
+}) => resolveSound(store, group, areaId: areaId, override: override).id;
 
 /// Merge all enabled sources before applying the native pending-request limit.
 List<PlannedAlert> plannedAlerts(

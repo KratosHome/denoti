@@ -727,7 +727,7 @@ _RangeData _readRange(JournalStore store, DateTime first, DateTime last) => (
   byDay: store.readAreasBetween(first, last),
 );
 
-Future<void> showGoalEntry(
+Future<void> showArchiveDay(
   BuildContext context,
   JournalStore store,
   DateTime day,

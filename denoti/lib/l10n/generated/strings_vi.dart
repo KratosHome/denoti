@@ -310,10 +310,10 @@ class StringsVi extends Strings {
   String get soundInherit => 'Mặc định';
 
   @override
-  String get soundDew => 'Giọt sương';
+  String get soundDew => 'Giọt nước';
 
   @override
-  String get soundOrbit => 'Quỹ đạo';
+  String get soundOrbit => 'Nốt nhạc dịu nhẹ';
 
   @override
   String get soundChime => 'Tiếng chuông';
@@ -2128,4 +2128,68 @@ class StringsVi extends Strings {
 
   @override
   String get planHourBefore => 'Trước 1 giờ';
+
+  @override
+  String get repeatReminderMonth =>
+      'Nếu tháng nào không có ngày đã chọn, bạn sẽ nhận lời nhắc vào ngày cuối tháng đó. Các lần sau vẫn theo lịch ban đầu.';
+
+  @override
+  String get repeatAlarmMonth =>
+      'Nếu tháng nào không có ngày đã chọn, báo thức sẽ reo vào ngày cuối tháng đó. Các lần sau vẫn theo lịch ban đầu.';
+
+  @override
+  String get repeatTaskCount =>
+      'Mỗi việc đã lên lịch được tính một lần, kể cả khi bạn bỏ qua.';
+
+  @override
+  String get repeatReminderCount =>
+      'Mỗi giờ nhắc được tính riêng. Tạm dừng không kéo dài lịch nhắc.';
+
+  @override
+  String get repeatAlarmCount =>
+      'Mỗi lần báo thức đã lên lịch được tính một lần. Báo lại không làm tăng số lần lặp.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return '$times lần mỗi ngày · Tổng cộng $days ngày';
+  }
+
+  @override
+  String get repeatLastAlert => 'Thông báo cuối cùng';
+
+  @override
+  String get repeatLastAlarm => 'Báo thức cuối cùng';
+
+  @override
+  String get soundRemoveFailed => 'Không thể xóa âm thanh. Hãy thử lại.';
+
+  @override
+  String get soundFromArea => 'Âm báo của mục';
+
+  @override
+  String get soundFromGroup => 'Âm báo của nhóm';
+
+  @override
+  String get soundForReminder => 'Lời nhắc này';
+
+  @override
+  String get scheduleStartHint => 'Lịch bắt đầu từ ngày đã chọn.';
+
+  @override
+  String get scheduleEndTitle => 'Ngày kết thúc';
+
+  @override
+  String get scheduleEndHint => 'Lịch bao gồm cả ngày đã chọn.';
+
+  @override
+  String get scheduleChooseEnd => 'Chọn ngày';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'Việc cần làm lúc $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'Chọn ngày bắt đầu trùng với hoặc trước ngày cuối cùng.';
 }

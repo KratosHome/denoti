@@ -36,6 +36,8 @@ void main() {
   late JournalStore store;
   late List<MethodCall> calls;
   late Future<Object?> Function() file;
+  late String permission;
+  late bool allowDeletion;
 
   setUpAll(() async {
     await (FontLoader(
@@ -49,12 +51,17 @@ void main() {
       ..markStarted()
       ..setLanguage('uk');
     calls = [];
+    permission = 'unset';
+    allowDeletion = true;
     file = () async => {'id': _custom, 'label': 'Моя мелодія'};
     messenger.setMockMethodCallHandler(alertsChannel, (call) async {
       calls.add(call);
       switch (call.method) {
         case 'sync':
-          return 'unset';
+          return permission;
+        case 'deleteSound':
+          if (!allowDeletion) throw PlatformException(code: 'invalid');
+          return true;
         case 'preview':
           return 1500;
         case 'importSound':
@@ -140,10 +147,92 @@ void main() {
       expect(store.customSounds, isEmpty);
       expect(store.soundFor('task'), isNull);
       expect(store.soundFor('reminder'), isNull);
-      expect(calls.last.method, 'deleteSound');
-      expect(calls.last.arguments['sound'], _custom);
+      final deletion = calls.singleWhere(
+        (call) => call.method == 'deleteSound',
+      );
+      expect(deletion.arguments['sound'], _custom);
+      expect(calls.last.method, 'sync');
     },
   );
+
+  testWidgets(
+    'A failed deletion can be retried and queued sounds inherit again',
+    (t) async {
+      final now = DateTime.now();
+      store
+        ..addSound(_custom, 'Ліс')
+        ..setSound('area:sport', 'chime')
+        ..setSound('reminder', 'dew')
+        ..addReminder(
+          ReminderDraft(
+            title: 'Розминка',
+            areaId: 'sport',
+            sound: _custom,
+            start: DateTime(now.year, now.month, now.day + 1),
+            times: [540, 1080],
+            rule: Recurrence(unit: RepeatUnit.once),
+          ),
+        );
+      permission = 'ok';
+      allowDeletion = false;
+      await open(t);
+      calls.clear();
+      await t.choose('sound-delete-$_custom');
+      await t.choose('sound-delete-confirm');
+      expect(find.text(StringsUk().soundRemoveFailed), findsOneWidget);
+      expect(store.customSounds, {_custom: 'Ліс'});
+      expect(store.reminders().single.draft.sound, _custom);
+      expect(calls.where((c) => c.method == 'sync'), isEmpty);
+
+      allowDeletion = true;
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      await t.choose('sound-delete-$_custom');
+      await t.choose('sound-delete-confirm');
+      expect(store.customSounds, isEmpty);
+      expect(store.reminders().single.draft.sound, isNull);
+      final updated = calls.singleWhere((c) => c.method == 'sync').arguments;
+      expect(updated['requestPermission'], isFalse);
+      expect((updated['alerts'] as List).map((a) => a['sound']), [
+        'chime',
+        'chime',
+      ]);
+    },
+  );
+
+  testWidgets('Denied permission opens settings and refreshes on resume', (
+    t,
+  ) async {
+    final now = DateTime.now();
+    store.addReminder(
+      ReminderDraft(
+        title: 'Розминка',
+        start: DateTime(now.year, now.month, now.day + 1),
+        times: [540, 1080],
+        rule: Recurrence(unit: RepeatUnit.day, count: 6),
+      ),
+    );
+    permission = 'denied';
+    await open(t);
+    expect(find.text(StringsUk().alertDenied), findsWidgets);
+    await t.choose('notifications-permission');
+    expect(calls.last.method, 'settings');
+    expect(store.reminders().single.paused, isFalse);
+
+    final lifecycle = t.binding.handleAppLifecycleStateChanged;
+    lifecycle(AppLifecycleState.inactive);
+    await t.pump();
+    permission = 'ok';
+    lifecycle(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(find.text(StringsUk().alertEnabled), findsOneWidget);
+    final updates = calls.where((c) => c.method == 'sync');
+    expect(
+      updates.every((c) => c.arguments['requestPermission'] == false),
+      isTrue,
+    );
+    expect(updates.last.arguments['alerts'], hasLength(6));
+  });
 
   testWidgets('Cancel and overlong audio preserve existing setting', (t) async {
     store.setSound('task', 'orbit');

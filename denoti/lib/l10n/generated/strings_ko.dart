@@ -298,10 +298,10 @@ class StringsKo extends Strings {
   String get soundInherit => '기본값';
 
   @override
-  String get soundDew => '이슬';
+  String get soundDew => '물방울';
 
   @override
-  String get soundOrbit => '궤도';
+  String get soundOrbit => '부드러운 선율';
 
   @override
   String get soundChime => '종소리';
@@ -2055,4 +2055,65 @@ class StringsKo extends Strings {
 
   @override
   String get planHourBefore => '1시간 전';
+
+  @override
+  String get repeatReminderMonth =>
+      '선택한 날짜가 없는 달에는 말일에 미리 알림을 보내요. 이후에는 원래 일정을 따라요.';
+
+  @override
+  String get repeatAlarmMonth => '선택한 날짜가 없는 달에는 말일에 알람이 울려요. 이후에는 원래 일정을 따라요.';
+
+  @override
+  String get repeatTaskCount => '예정된 할 일은 건너뛰어도 한 번으로 계산해요.';
+
+  @override
+  String get repeatReminderCount =>
+      '미리 알림은 설정한 시간마다 한 번씩 계산해요. 일시 정지해도 일정은 늘어나지 않아요.';
+
+  @override
+  String get repeatAlarmCount =>
+      '예정된 알람은 한 번씩 계산해요. 다시 알림을 사용해도 반복 횟수는 늘어나지 않아요.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return '하루 $times회 · 총 $days일';
+  }
+
+  @override
+  String get repeatLastAlert => '마지막 알림';
+
+  @override
+  String get repeatLastAlarm => '마지막 알람';
+
+  @override
+  String get soundRemoveFailed => '소리를 삭제하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get soundFromArea => '영역별 알림음';
+
+  @override
+  String get soundFromGroup => '그룹 알림음';
+
+  @override
+  String get soundForReminder => '이 미리 알림';
+
+  @override
+  String get scheduleStartHint => '선택한 날부터 일정을 시작해요.';
+
+  @override
+  String get scheduleEndTitle => '종료일';
+
+  @override
+  String get scheduleEndHint => '이날도 일정에 포함돼요.';
+
+  @override
+  String get scheduleChooseEnd => '날짜 선택';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return '$time에 할 일';
+  }
+
+  @override
+  String get scheduleStartInvalid => '시작일은 마지막 날과 같거나 그보다 빠른 날짜로 선택해 주세요.';
 }

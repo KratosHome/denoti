@@ -1,7 +1,13 @@
 part of 'plans_page.dart';
 
 class _CustomRepeat extends StatefulWidget {
-  const _CustomRepeat({required this.start, required this.initial, this.times});
+  const _CustomRepeat({
+    required this.start,
+    required this.initial,
+    required this.kind,
+    this.times,
+  });
+  final _RepeatKind kind;
   final List<int>? times;
   final DateTime start;
   final Recurrence initial;
@@ -60,7 +66,15 @@ class _CustomRepeatState extends State<_CustomRepeat> {
   }
 
   Future<void> _chooseEnd() async {
-    final value = await _pickEnd(context, widget.start, _until, _count);
+    final value = await _pickEnd(
+      context,
+      widget.start,
+      _until,
+      _count,
+      rule: _rule,
+      kind: widget.kind,
+      times: widget.times,
+    );
     if (!mounted || value == null) return;
     setState(() {
       _until = value.until;
@@ -75,30 +89,6 @@ class _CustomRepeatState extends State<_CustomRepeat> {
     final start = widget.start;
     final date = DateFormat.yMMMEd(s.localeName);
     final valid = rule?.onOrAfter(start, start) != null;
-    final times = widget.times;
-    final upcoming = !valid || rule == null
-        ? <DateTime>[]
-        : times == null
-        ? rule.datesBetween(start, start, _latest).take(4).toList()
-        : upcomingReminders(
-            ReminderItem(
-              id: 0,
-              draft: ReminderDraft(
-                title: s.reminderLabel,
-                start: start,
-                times: times,
-                rule: rule,
-              ),
-            ),
-            DateTime.now(),
-          ).map((alert) => alert.date).toList();
-    String preview(DateFormat format, DateTime date) => times == null
-        ? format.format(date)
-        : '${format.format(date)} · ${_time(context, date.hour * 60 + date.minute)}';
-    final format =
-        upcoming.isNotEmpty && upcoming.last.year != upcoming.first.year
-        ? DateFormat.yMMMd(s.localeName)
-        : DateFormat.MMMd(s.localeName);
     return _RepeatPage(
       title: s.repeatCustom,
       action: s.repeatApply,
@@ -207,7 +197,7 @@ class _CustomRepeatState extends State<_CustomRepeat> {
           _RepeatNote('${s.startDate} · ${date.format(start)}'),
         if (rule != null && _canClamp(rule, start)) ...[
           const SizedBox(height: 12),
-          _RepeatNote(s.repeatShortMonth),
+          _RepeatNote(widget.kind.shortMonth(s)),
         ],
         const SizedBox(height: 20),
         _ScheduleLink(
@@ -221,13 +211,7 @@ class _CustomRepeatState extends State<_CustomRepeat> {
         if (rule != null) ...[
           const SizedBox(height: 16),
           if (valid)
-            _RepeatSummary(
-              label: s.repeatSchedule,
-              value: _ruleName(s, rule, start),
-              detail: upcoming.isEmpty
-                  ? s.noReminderTimes
-                  : '${s.repeatUpcoming}\n${upcoming.map((d) => preview(format, d)).join(times == null ? '  ·  ' : '\n')}',
-            )
+            _upcomingSummary(context, rule, start, widget.kind, widget.times)
           else
             _RepeatNote(s.repeatNoDates, error: true),
         ],
@@ -236,8 +220,39 @@ class _CustomRepeatState extends State<_CustomRepeat> {
   }
 }
 
+Widget _upcomingSummary(
+  BuildContext context,
+  Recurrence rule,
+  DateTime start,
+  _RepeatKind kind,
+  List<int>? times,
+) {
+  final s = Strings.of(context);
+  final upcoming = _repeatDates(rule, start, times);
+  final format =
+      upcoming.isNotEmpty && upcoming.last.year != upcoming.first.year
+      ? DateFormat.yMMMd(s.localeName)
+      : DateFormat.MMMd(s.localeName);
+  String preview(DateTime date) => times == null
+      ? format.format(date)
+      : '${format.format(date)} · ${_time(context, date.hour * 60 + date.minute)}';
+  return _RepeatSummary(
+    key: const ValueKey('repeat-upcoming'),
+    label: s.repeatSchedule,
+    value: _ruleName(s, rule, start),
+    detail: upcoming.isEmpty
+        ? kind.noDates(s)
+        : '${s.repeatUpcoming}\n${upcoming.map(preview).join(times == null ? '  ·  ' : '\n')}',
+  );
+}
+
 class _RepeatSummary extends StatelessWidget {
-  const _RepeatSummary({required this.label, required this.value, this.detail});
+  const _RepeatSummary({
+    super.key,
+    required this.label,
+    required this.value,
+    this.detail,
+  });
   final String label, value;
   final String? detail;
 

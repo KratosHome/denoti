@@ -169,14 +169,21 @@ class _SoundsState extends State<_Sounds> {
     }
   }
 
-  Future<void> _reschedule() async {
-    final s = Strings.of(context);
-    final refreshCycle = store.trackerSettings.reminders;
-    await syncAlerts(context, store);
-    if (mounted && store.alarms().isNotEmpty) {
-      await syncAlarms(context, store);
+  Future<void> _reschedule(JournalStore db, Strings s) async {
+    // Finish replacing queued notifications even if settings closed during I/O.
+    if (mounted) {
+      await syncAlerts(context, db);
+    } else {
+      await alertsFor(db).refresh();
     }
-    if (refreshCycle && !await syncTrackReminder(store, s)) {
+    if (db.alarms().isNotEmpty) {
+      if (mounted) {
+        await syncAlarms(context, db);
+      } else {
+        await alarmsFor(db).refresh(s);
+      }
+    }
+    if (db.trackerSettings.reminders && !await syncTrackReminder(db, s)) {
       _error(s.reminderError);
     }
   }
@@ -202,15 +209,24 @@ class _SoundsState extends State<_Sounds> {
       ),
     );
     if (!mounted || confirmed != true) return;
+    final db = store;
+    var removed = false;
     setState(() => _busy = true);
     try {
       await _stop();
-      if (!mounted) return;
-      store.removeSound(id);
-      await _reschedule();
-      await alertsChannel.invokeMethod<bool>('deleteSound', {'sound': id});
+      // Native removal is idempotent. Keep the library entry for retries.
+      final deleted = await alertsChannel.invokeMethod<bool>('deleteSound', {
+        'sound': id,
+      });
+      if (deleted != true) {
+        _error(s.soundRemoveFailed);
+        return;
+      }
+      db.removeSound(id);
+      removed = true;
+      await _reschedule(db, s);
     } on Object {
-      _error(s.soundInvalid);
+      _error(removed ? s.alertFailed : s.soundRemoveFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -235,7 +251,7 @@ class _SoundsState extends State<_Sounds> {
     try {
       store.setSound(key, choice == 'inherit' ? null : choice);
       setState(() {});
-      await _reschedule();
+      await _reschedule(store, s);
     } on Object {
       _error(s.alertFailed);
     }

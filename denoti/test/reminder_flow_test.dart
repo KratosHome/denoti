@@ -3,6 +3,7 @@ import 'package:denoti/main.dart';
 import 'package:denoti/ui/alerts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 Finder _key(String id) => find.byKey(ValueKey(id));
@@ -75,6 +76,90 @@ void main() {
   }
 
   List<dynamic> pending() => syncs.last['alerts']! as List<dynamic>;
+
+  testWidgets('Task alerts distinguish the previous evening from task day', (
+    tester,
+  ) async {
+    final day = DateTime(tomorrow.year, tomorrow.month, tomorrow.day + 1);
+    final early = store.addPlan(
+      PlanDraft(
+        title: 'Розминка',
+        start: day,
+        minutes: 5,
+        notifyBefore: 10,
+        areaId: 'sport',
+      ),
+    );
+    final onTime = store.addPlan(
+      PlanDraft(
+        title: 'Зустріч',
+        start: day,
+        minutes: 600,
+        notifyBefore: 0,
+        areaId: 'work',
+      ),
+    );
+    await open(tester);
+    final earlyRow = _key('reminder-task-$early');
+    expect(
+      find.descendant(
+        of: earlyRow,
+        matching: find.byIcon(Icons.fitness_center_rounded),
+      ),
+      findsOneWidget,
+    );
+    for (final text in ['23:55', 'За 10 хвилин', 'Спорт', '00:05']) {
+      expect(
+        find.descendant(of: earlyRow, matching: find.textContaining(text)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(
+        of: _key('reminder-task-$onTime'),
+        matching: find.textContaining('На початку'),
+      ),
+      findsOneWidget,
+    );
+    await tester.follow(['reminder-task-$early', 'plan-action-edit']);
+    expect(
+      tester.widget<TextField>(_key('plan-title')).controller!.text,
+      'Розминка',
+    );
+  });
+
+  testWidgets(
+    'The date picker counts every daily slot when displaying both boundaries',
+    (tester) async {
+      final id = store.addReminder(
+        ReminderDraft(
+          title: 'Вода',
+          start: tomorrow,
+          times: [540, 1080],
+          rule: Recurrence(unit: RepeatUnit.day, count: 6),
+        ),
+      );
+      await open(tester);
+      await tester.follow([
+        'reminder-open-$id',
+        'reminder-edit',
+        'reminder-date',
+      ]);
+      final last = DateTime(tomorrow.year, tomorrow.month, tomorrow.day + 2);
+      final date = DateFormat.yMMMMd('uk');
+      for (final day in [tomorrow, last]) {
+        expect(
+          find.descendant(
+            of: _key('repeat-date-bounds'),
+            matching: find.text(date.format(day)),
+          ),
+          findsOneWidget,
+        );
+      }
+      await tester.tapKey('repeat-back');
+      expect(store.reminders().single.draft.start, tomorrow);
+    },
+  );
 
   testWidgets(
     'Create, change sound, pause, edit, resume and remove a reminder',
@@ -149,9 +234,9 @@ void main() {
       await open(tester);
       await tester.tapKey('reminder-add');
       await tester.enterText(_key('reminder-title'), 'Розминка');
-      expect(find.text('За замовчуванням · Орбіта'), findsOneWidget);
+      expect(find.text('Звук групи · М’які ноти'), findsOneWidget);
       await tester.follow(['reminder-area', 'reminder-area-sport']);
-      expect(find.text('За замовчуванням · Ліс'), findsOneWidget);
+      expect(find.text('Звук сфери · Ліс'), findsOneWidget);
       await tester.follow([
         'reminder-sound',
         'sound-item-silent',

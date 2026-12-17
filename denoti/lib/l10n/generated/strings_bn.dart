@@ -312,10 +312,10 @@ class StringsBn extends Strings {
   String get soundInherit => 'ডিফল্ট';
 
   @override
-  String get soundDew => 'শিশির';
+  String get soundDew => 'জলের ফোঁটা';
 
   @override
-  String get soundOrbit => 'কক্ষপথ';
+  String get soundOrbit => 'কোমল সুর';
 
   @override
   String get soundChime => 'ঘণ্টা';
@@ -2123,4 +2123,68 @@ class StringsBn extends Strings {
 
   @override
   String get planHourBefore => '১ ঘণ্টা আগে';
+
+  @override
+  String get repeatReminderMonth =>
+      'কোনো মাসে বেছে নেওয়া তারিখটি না থাকলে সেই মাসের শেষ দিনে রিমাইন্ডার আসবে। এরপর মূল সময়সূচি অনুযায়ী রিমাইন্ডার আসবে।';
+
+  @override
+  String get repeatAlarmMonth =>
+      'কোনো মাসে বেছে নেওয়া তারিখটি না থাকলে সেই মাসের শেষ দিনে অ্যালার্ম বাজবে। এরপর মূল সময়সূচি অনুযায়ী অ্যালার্ম বাজবে।';
+
+  @override
+  String get repeatTaskCount =>
+      'নির্ধারিত প্রতিটি কাজ একবার করে গণনা করা হয়, এমনকি আপনি তা এড়িয়ে গেলেও।';
+
+  @override
+  String get repeatReminderCount =>
+      'রিমাইন্ডারের প্রতিটি সময় আলাদাভাবে গণনা করা হয়। বিরতি দিলে সময়সূচির মেয়াদ বাড়ে না।';
+
+  @override
+  String get repeatAlarmCount =>
+      'নির্ধারিত প্রতিটি অ্যালার্ম একবার করে গণনা করা হয়। স্নুজ করলে পুনরাবৃত্তির সংখ্যা বাড়ে না।';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return 'দিনে $times বার · মোট $days দিন';
+  }
+
+  @override
+  String get repeatLastAlert => 'শেষ বিজ্ঞপ্তি';
+
+  @override
+  String get repeatLastAlarm => 'শেষ অ্যালার্ম';
+
+  @override
+  String get soundRemoveFailed => 'শব্দটি মোছা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get soundFromArea => 'বিষয়ের শব্দ';
+
+  @override
+  String get soundFromGroup => 'গ্রুপের শব্দ';
+
+  @override
+  String get soundForReminder => 'এই রিমাইন্ডার';
+
+  @override
+  String get scheduleStartHint => 'এই দিন থেকে সময়সূচি শুরু হবে।';
+
+  @override
+  String get scheduleEndTitle => 'শেষের তারিখ';
+
+  @override
+  String get scheduleEndHint => 'এই দিনটিও সময়সূচির অন্তর্ভুক্ত।';
+
+  @override
+  String get scheduleChooseEnd => 'একটি তারিখ বেছে নিন';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'কাজের সময় $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'শুরুর তারিখ হিসেবে শেষ দিন বা তার আগের কোনো দিন বেছে নিন।';
 }

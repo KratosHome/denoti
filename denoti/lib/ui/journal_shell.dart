@@ -141,26 +141,67 @@ class _JournalShellState extends State<JournalShell>
       case ['goal', final raw]:
         final id = int.tryParse(raw);
         if (id != null && id > 0) unawaited(_openGoals(focusId: id));
-      case ['journal']:
+      case ['journal'] || ['day']:
         _updateDay();
         FocusManager.instance.primaryFocus?.unfocus();
-        setState(() => selected = today);
-        _selectTab(0);
-        if (_dayScroll.hasClients) _dayScroll.jumpTo(0);
-      case ['day']:
-        _selectTab(0);
+        _edit(today);
+      case ['journal', final key]:
+        _updateDay();
+        final day = _destinationDate(key);
+        if (day == null || day.isAfter(today)) return;
+        FocusManager.instance.primaryFocus?.unfocus();
+        if (day.isBefore(_firstEditableDay)) {
+          unawaited(showArchiveDay(context, widget.store, day, today, _edit));
+        } else {
+          _edit(day);
+        }
       case ['reminders']:
         _showReminders();
-      case ['task', final key] when key.length == 8:
-        final day = DateTime.tryParse(key);
-        if (day == null) return;
-        // DateTime rolls an invalid date into the next month.
-        final actual = day.year * 10000 + day.month * 100 + day.day;
-        if (actual == int.tryParse(key) &&
-            _plans.currentState?.showTasks(day) == true) {
+      case ['reminder', final raw]:
+        final id = _destinationId(raw);
+        if (id == null) return;
+        _showReminders();
+        _openAfterTabChange(tap, (plans) => plans.openReminder(id));
+      case ['task', final key, ...final args]:
+        final id = args.length == 1 ? _destinationId(args.single) : null;
+        if (args.isNotEmpty && id == null) return;
+        final day = _destinationDate(key);
+        if (day != null && _plans.currentState?.showTasks(day) == true) {
           _selectTab(1);
+          if (id != null) {
+            _openAfterTabChange(tap, (plans) => plans.openTask(day, id));
+          }
         }
     }
+  }
+
+  DateTime? _destinationDate(String key) {
+    if (key.length != 8) return null;
+    final date = DateTime.tryParse(key);
+    if (date == null || date.year < 1900) return null;
+    // DateTime rolls invalid dates into the next month.
+    final actual = date.year * 10000 + date.month * 100 + date.day;
+    return actual.toString() == key ? date : null;
+  }
+
+  int? _destinationId(String raw) {
+    final id = int.tryParse(raw);
+    return id != null && id > 0 && id.toString() == raw ? id : null;
+  }
+
+  // The plans tab loads its week when it becomes active. Never push a
+  // detail route behind the lock or over a newly opened editor.
+  void _openAfterTabChange(String tap, void Function(PlansPageState) open) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _checkTap || _pendingTap != null || tab != 1) return;
+      if (!_canNavigate) {
+        _pendingTap = tap;
+        _scheduleTap();
+        return;
+      }
+      if (_plans.currentState case final plans?) open(plans);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _showReminders() {
@@ -179,16 +220,18 @@ class _JournalShellState extends State<JournalShell>
     unawaited(syncTrackReminder(widget.store, Strings.of(context)));
   }
 
+  DateTime get _firstEditableDay =>
+      DateTime(today.year, today.month, today.day - 5);
+
   void _updateDay() {
     final now = DateTime.now();
     final current = DateUtils.dateOnly(now);
     if (current != today) {
       setState(() {
-        final first = DateTime(now.year, now.month, now.day - 5);
-        if (selected.isBefore(first) || selected.isAfter(current)) {
+        _dayClock.value = current;
+        if (selected.isBefore(_firstEditableDay) || selected.isAfter(current)) {
           selected = current;
         }
-        _dayClock.value = current;
       });
     }
     _midnight?.cancel();

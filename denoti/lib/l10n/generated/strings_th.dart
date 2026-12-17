@@ -309,10 +309,10 @@ class StringsTh extends Strings {
   String get soundInherit => 'ค่าเริ่มต้น';
 
   @override
-  String get soundDew => 'หยดน้ำค้าง';
+  String get soundDew => 'หยดน้ำ';
 
   @override
-  String get soundOrbit => 'วงโคจร';
+  String get soundOrbit => 'ทำนองนุ่มนวล';
 
   @override
   String get soundChime => 'กระดิ่ง';
@@ -2110,4 +2110,68 @@ class StringsTh extends Strings {
 
   @override
   String get planHourBefore => 'ก่อน 1 ชั่วโมง';
+
+  @override
+  String get repeatReminderMonth =>
+      'หากเดือนใดไม่มีวันที่เลือก ระบบจะเตือนในวันสุดท้ายของเดือนนั้น ครั้งถัดไปจะเป็นไปตามตารางเวลาเดิม';
+
+  @override
+  String get repeatAlarmMonth =>
+      'หากเดือนใดไม่มีวันที่เลือก นาฬิกาปลุกจะดังในวันสุดท้ายของเดือนนั้น ครั้งถัดไปจะเป็นไปตามตารางเวลาเดิม';
+
+  @override
+  String get repeatTaskCount =>
+      'งานที่กำหนดไว้แต่ละงานจะนับเป็นหนึ่งครั้ง แม้คุณจะข้ามงานนั้น';
+
+  @override
+  String get repeatReminderCount =>
+      'เวลาเตือนแต่ละเวลาจะนับแยกกัน การหยุดชั่วคราวจะไม่ขยายระยะเวลาของตาราง';
+
+  @override
+  String get repeatAlarmCount =>
+      'การปลุกแต่ละครั้งที่กำหนดไว้จะนับเป็นหนึ่งครั้ง การเลื่อนปลุกจะไม่เพิ่มจำนวนครั้งที่ทำซ้ำ';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return 'วันละ $times ครั้ง · รวม $days วัน';
+  }
+
+  @override
+  String get repeatLastAlert => 'การแจ้งเตือนครั้งสุดท้าย';
+
+  @override
+  String get repeatLastAlarm => 'การปลุกครั้งสุดท้าย';
+
+  @override
+  String get soundRemoveFailed => 'ลบเสียงไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get soundFromArea => 'เสียงประจำด้าน';
+
+  @override
+  String get soundFromGroup => 'เสียงกลุ่ม';
+
+  @override
+  String get soundForReminder => 'รายการเตือนนี้';
+
+  @override
+  String get scheduleStartHint => 'ตารางเวลาเริ่มในวันที่เลือก';
+
+  @override
+  String get scheduleEndTitle => 'วันที่สิ้นสุด';
+
+  @override
+  String get scheduleEndHint => 'วันที่เลือกจะรวมอยู่ในตารางเวลานี้ด้วย';
+
+  @override
+  String get scheduleChooseEnd => 'เลือกวันที่';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'งานเวลา $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'เลือกวันที่เริ่มให้ตรงกับหรือก่อนวันสุดท้าย';
 }

@@ -111,8 +111,63 @@ enum _Preset {
   }
 }
 
+enum _RepeatKind {
+  task,
+  reminder,
+  alarm;
+
+  String shortMonth(Strings s) => switch (this) {
+    task => s.repeatShortMonth,
+    reminder => s.repeatReminderMonth,
+    alarm => s.repeatAlarmMonth,
+  };
+
+  String countHint(Strings s) => switch (this) {
+    task => s.repeatTaskCount,
+    reminder => s.repeatReminderCount,
+    alarm => s.repeatAlarmCount,
+  };
+
+  String noDates(Strings s) => switch (this) {
+    task => s.repeatNoDates,
+    reminder => s.noReminderTimes,
+    alarm => s.alarmNoNext,
+  };
+}
+
+// A counted reminder uses one slot per time, not per date. Use the
+// scheduler for both the next slots and the last one in the whole series.
+List<DateTime> _repeatDates(
+  Recurrence rule,
+  DateTime start,
+  List<int>? times, {
+  bool wholeSeries = false,
+}) {
+  final limit = wholeSeries ? rule.count! : 4;
+  if (times == null) {
+    return rule.datesBetween(start, start, _latest).take(limit).toList();
+  }
+  final draft = ReminderDraft(
+    title: '',
+    start: start,
+    times: times,
+    rule: rule,
+  );
+  return upcomingReminders(
+    ReminderItem(id: 0, draft: draft),
+    wholeSeries ? start.subtract(const Duration(seconds: 1)) : DateTime.now(),
+    limit: limit,
+  ).map((alert) => alert.date).toList();
+}
+
 class _RepeatEditor extends StatefulWidget {
-  const _RepeatEditor({required this.start, required this.initial, this.times});
+  const _RepeatEditor({
+    required this.start,
+    required this.initial,
+    this.kind = _RepeatKind.task,
+    this.times,
+  }) : assert((kind == _RepeatKind.task) == (times == null));
+  final _RepeatKind kind;
   final List<int>? times;
   final DateTime start;
   final Recurrence initial;
@@ -130,6 +185,7 @@ class _RepeatEditorState extends State<_RepeatEditor> {
         builder: (_) => _CustomRepeat(
           start: widget.start,
           initial: _rule,
+          kind: widget.kind,
           times: widget.times,
         ),
       ),
@@ -143,19 +199,12 @@ class _RepeatEditorState extends State<_RepeatEditor> {
       widget.start,
       _rule.until,
       _rule.count,
+      rule: _rule,
+      kind: widget.kind,
+      times: widget.times,
     );
     if (!mounted || value == null) return;
-    setState(
-      () => _rule = Recurrence(
-        unit: _rule.unit,
-        interval: _rule.interval,
-        weekdays: _rule.weekdays,
-        monthDay: _rule.monthDay,
-        ordinal: _rule.ordinal,
-        until: value.until,
-        count: value.count,
-      ),
-    );
+    setState(() => _rule = _withEnd(_rule, value));
   }
 
   @override
@@ -241,18 +290,16 @@ class _RepeatEditorState extends State<_RepeatEditor> {
             color: _mint,
             onTap: _end,
           ),
-          if (!valid || next != start || _canClamp(_rule, start)) ...[
+          const SizedBox(height: 14),
+          if (valid && _canClamp(_rule, start)) ...[
+            _RepeatNote(widget.kind.shortMonth(s)),
             const SizedBox(height: 14),
-            if (!valid)
-              _RepeatNote(s.repeatNoDates, error: true)
-            else if (next != start)
-              _RepeatNote(
-                '${widget.times == null ? s.planNext : s.startDate} · ${DateFormat.yMMMEd(s.localeName).format(next)}',
-              )
-            else
-              _RepeatNote(s.repeatShortMonth),
           ],
-        ] else if (widget.times == null)
+          if (valid)
+            _upcomingSummary(context, _rule, start, widget.kind, widget.times)
+          else
+            _RepeatNote(s.repeatNoDates, error: true),
+        ] else if (widget.kind == _RepeatKind.task)
           _RepeatNote(s.planOnceHint),
       ],
     );

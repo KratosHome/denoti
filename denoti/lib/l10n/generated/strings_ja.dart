@@ -297,10 +297,10 @@ class StringsJa extends Strings {
   String get soundInherit => 'デフォルト';
 
   @override
-  String get soundDew => '朝露';
+  String get soundDew => 'しずく';
 
   @override
-  String get soundOrbit => '軌道';
+  String get soundOrbit => 'やさしい音色';
 
   @override
   String get soundChime => 'チャイム';
@@ -2047,4 +2047,63 @@ class StringsJa extends Strings {
 
   @override
   String get planHourBefore => '1時間前';
+
+  @override
+  String get repeatReminderMonth =>
+      '指定した日がない月は、月末にリマインダーが届きます。以降は元のスケジュールに従います。';
+
+  @override
+  String get repeatAlarmMonth => '指定した日がない月は、月末にアラームが鳴ります。以降は元のスケジュールに従います。';
+
+  @override
+  String get repeatTaskCount => '予定したタスクは、スキップしても1回と数えます。';
+
+  @override
+  String get repeatReminderCount => 'リマインダーは設定した時刻ごとに1回と数えます。一時停止しても期間は延びません。';
+
+  @override
+  String get repeatAlarmCount => '予定したアラームはそれぞれ1回と数えます。スヌーズしても回数は増えません。';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return '1日$times回 · 計$days日';
+  }
+
+  @override
+  String get repeatLastAlert => '最後の通知';
+
+  @override
+  String get repeatLastAlarm => '最後のアラーム';
+
+  @override
+  String get soundRemoveFailed => 'サウンドを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get soundFromArea => '項目の通知音';
+
+  @override
+  String get soundFromGroup => 'グループの通知音';
+
+  @override
+  String get soundForReminder => 'このリマインダー';
+
+  @override
+  String get scheduleStartHint => '選択した日から開始します。';
+
+  @override
+  String get scheduleEndTitle => '終了日';
+
+  @override
+  String get scheduleEndHint => 'この日もスケジュールに含まれます。';
+
+  @override
+  String get scheduleChooseEnd => '日付を選択';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return '$timeのタスク';
+  }
+
+  @override
+  String get scheduleStartInvalid => '開始日には最終日以前の日付を選んでください。';
 }

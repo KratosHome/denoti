@@ -310,10 +310,10 @@ class StringsUk extends Strings {
   String get soundInherit => 'За замовчуванням';
 
   @override
-  String get soundDew => 'Роса';
+  String get soundDew => 'Крапля';
 
   @override
-  String get soundOrbit => 'Орбіта';
+  String get soundOrbit => 'М’які ноти';
 
   @override
   String get soundChime => 'Дзвіночок';
@@ -2121,4 +2121,68 @@ class StringsUk extends Strings {
 
   @override
   String get planHourBefore => 'За годину';
+
+  @override
+  String get repeatReminderMonth =>
+      'Якщо обраного числа немає, нагадування припаде на останній день місяця. Далі діятиме початковий розклад.';
+
+  @override
+  String get repeatAlarmMonth =>
+      'Якщо обраного числа немає, будильник спрацює в останній день місяця. Далі діятиме початковий розклад.';
+
+  @override
+  String get repeatTaskCount =>
+      'Кожна запланована задача рахується один раз, навіть якщо її пропустити.';
+
+  @override
+  String get repeatReminderCount =>
+      'Кожен час нагадування рахується окремо. Пауза не подовжує розклад.';
+
+  @override
+  String get repeatAlarmCount =>
+      'Кожен запланований сигнал рахується один раз. Відкладання не додає повтору.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return 'Сповіщень на день — $times · Днів у розкладі — $days';
+  }
+
+  @override
+  String get repeatLastAlert => 'Останнє сповіщення';
+
+  @override
+  String get repeatLastAlarm => 'Останній сигнал';
+
+  @override
+  String get soundRemoveFailed => 'Не вдалося видалити звук. Спробуй ще раз.';
+
+  @override
+  String get soundFromArea => 'Звук сфери';
+
+  @override
+  String get soundFromGroup => 'Звук групи';
+
+  @override
+  String get soundForReminder => 'Для цього нагадування';
+
+  @override
+  String get scheduleStartHint => 'Розклад діє з вибраної дати.';
+
+  @override
+  String get scheduleEndTitle => 'Дата завершення';
+
+  @override
+  String get scheduleEndHint => 'Цей день входить до розкладу.';
+
+  @override
+  String get scheduleChooseEnd => 'Вибери дату';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'Задача о $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'Вибери дату початку не пізніше останнього дня.';
 }

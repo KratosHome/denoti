@@ -397,22 +397,30 @@ private struct Alert {
 
   static func destination(for id: String) -> String? {
     if id == cycleID { return "day" }
-    if id.hasPrefix(journalPrefix) { return journalSlot(id) == nil ? nil : "journal" }
+    if id.hasPrefix(journalPrefix) {
+      guard journalSlot(id) != nil else { return nil }
+      return "journal:\(id.dropFirst(journalPrefix.count).prefix(8))"
+    }
     guard isPlanner(id) else { return nil }
     let parts = id.split(separator: ".", omittingEmptySubsequences: false)
-    guard parts.count >= 4, let item = Int(parts[2]), item > 0,
+    guard parts.count >= 4, let item = Int(parts[2]), item > 0, String(item) == parts[2],
           parts[3].count == 8, let key = Int(parts[3]), key >= 19000101,
           DateComponents(calendar: Calendar(identifier: .gregorian),
                          year: key / 10000, month: key / 100 % 100, day: key % 100).isValidDate
     else { return nil }
-    if parts[1] == "goal" {
-      return parts.count == 4 && String(item) == parts[2] ? "goal:\(item)" : nil
+    switch parts[1] {
+    case "goal" where parts.count == 4:
+      return "goal:\(item)"
+    case "plan" where parts.count == 4:
+      // An advance alert can fire the previous evening. Keep the occurrence date.
+      return "task:\(key):\(item)"
+    case "reminder" where parts.count == 5:
+      guard let minute = Int(parts[4]), (0..<1440).contains(minute), String(minute) == parts[4]
+      else { return nil }
+      return "reminder:\(item)"
+    default:
+      return nil
     }
-    // A task alert can fire the previous evening. Use the occurrence date in the ID.
-    if parts[1] == "plan" { return parts.count == 4 ? "task:\(key)" : nil }
-    guard parts.count == 5, let minute = Int(parts[4]), (0..<1440).contains(minute)
-    else { return nil }
-    return "reminders"
   }
 
   static func parse(_ args: [String: Any], cycle: Bool) throws -> [Alert] {

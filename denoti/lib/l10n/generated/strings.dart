@@ -703,13 +703,13 @@ abstract class Strings {
   /// No description provided for @soundDew.
   ///
   /// In en, this message translates to:
-  /// **'Dew'**
+  /// **'Drop'**
   String get soundDew;
 
   /// No description provided for @soundOrbit.
   ///
   /// In en, this message translates to:
-  /// **'Orbit'**
+  /// **'Soft notes'**
   String get soundOrbit;
 
   /// No description provided for @soundChime.
@@ -4113,6 +4113,114 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'1 hour before'**
   String get planHourBefore;
+
+  /// No description provided for @repeatReminderMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'If the date is missing, the reminder falls on the last day of that month. Later dates follow the original schedule.'**
+  String get repeatReminderMonth;
+
+  /// No description provided for @repeatAlarmMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'If the date is missing, the alarm rings on the last day of that month. Later dates follow the original schedule.'**
+  String get repeatAlarmMonth;
+
+  /// No description provided for @repeatTaskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Each scheduled task counts once, even if you skip it.'**
+  String get repeatTaskCount;
+
+  /// No description provided for @repeatReminderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Each reminder time counts separately. Pausing does not extend the schedule.'**
+  String get repeatReminderCount;
+
+  /// No description provided for @repeatAlarmCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Each scheduled alarm counts once. Snoozing does not add a repeat.'**
+  String get repeatAlarmCount;
+
+  /// No description provided for @repeatSlotsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day — {times} · Scheduled days — {days}'**
+  String repeatSlotsPerDay(String times, String days);
+
+  /// No description provided for @repeatLastAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Last notification'**
+  String get repeatLastAlert;
+
+  /// No description provided for @repeatLastAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Last alarm'**
+  String get repeatLastAlarm;
+
+  /// No description provided for @soundRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t remove the sound. Try again.'**
+  String get soundRemoveFailed;
+
+  /// No description provided for @soundFromArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area sound'**
+  String get soundFromArea;
+
+  /// No description provided for @soundFromGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group sound'**
+  String get soundFromGroup;
+
+  /// No description provided for @soundForReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder'**
+  String get soundForReminder;
+
+  /// No description provided for @scheduleStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule starts on this day.'**
+  String get scheduleStartHint;
+
+  /// No description provided for @scheduleEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get scheduleEndTitle;
+
+  /// No description provided for @scheduleEndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The schedule includes this day.'**
+  String get scheduleEndHint;
+
+  /// No description provided for @scheduleChooseEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date'**
+  String get scheduleChooseEnd;
+
+  /// No description provided for @scheduleTaskAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Task at {time}'**
+  String scheduleTaskAt(String time);
+
+  /// No description provided for @scheduleStartInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a start date on or before the last day.'**
+  String get scheduleStartInvalid;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

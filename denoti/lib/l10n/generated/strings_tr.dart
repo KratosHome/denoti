@@ -312,10 +312,10 @@ class StringsTr extends Strings {
   String get soundInherit => 'Varsayılan';
 
   @override
-  String get soundDew => 'Çiy';
+  String get soundDew => 'Damla';
 
   @override
-  String get soundOrbit => 'Yörünge';
+  String get soundOrbit => 'Yumuşak notalar';
 
   @override
   String get soundChime => 'Çan';
@@ -2126,4 +2126,68 @@ class StringsTr extends Strings {
 
   @override
   String get planHourBefore => '1 saat önce';
+
+  @override
+  String get repeatReminderMonth =>
+      'Seçilen gün o ayda yoksa hatırlatma ayın son gününe denk gelir. Sonraki tarihler değişmez.';
+
+  @override
+  String get repeatAlarmMonth =>
+      'Seçilen gün o ayda yoksa alarm ayın son günü çalar. Sonraki tarihler değişmez.';
+
+  @override
+  String get repeatTaskCount =>
+      'Her planlı görev, atlasan bile bir kez sayılır.';
+
+  @override
+  String get repeatReminderCount =>
+      'Her hatırlatma saati ayrı sayılır. Duraklatmak programın süresini uzatmaz.';
+
+  @override
+  String get repeatAlarmCount =>
+      'Planlanan her alarm bir kez sayılır. Ertelemek yeni bir tekrar eklemez.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return 'Günlük bildirim sayısı – $times · Gün sayısı – $days';
+  }
+
+  @override
+  String get repeatLastAlert => 'Son bildirim';
+
+  @override
+  String get repeatLastAlarm => 'Son alarm';
+
+  @override
+  String get soundRemoveFailed => 'Ses silinemedi. Tekrar dene.';
+
+  @override
+  String get soundFromArea => 'Alan sesi';
+
+  @override
+  String get soundFromGroup => 'Grup sesi';
+
+  @override
+  String get soundForReminder => 'Bu hatırlatma için';
+
+  @override
+  String get scheduleStartHint => 'Program seçilen tarihte başlar.';
+
+  @override
+  String get scheduleEndTitle => 'Bitiş tarihi';
+
+  @override
+  String get scheduleEndHint => 'Bu gün de programa dahildir.';
+
+  @override
+  String get scheduleChooseEnd => 'Tarih seç';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'Görev saati $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'Başlangıç tarihi olarak son günü veya daha önceki bir günü seç.';
 }

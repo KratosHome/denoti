@@ -310,10 +310,10 @@ class StringsId extends Strings {
   String get soundInherit => 'Default';
 
   @override
-  String get soundDew => 'Embun';
+  String get soundDew => 'Tetes air';
 
   @override
-  String get soundOrbit => 'Orbit';
+  String get soundOrbit => 'Nada lembut';
 
   @override
   String get soundChime => 'Lonceng';
@@ -2138,4 +2138,68 @@ class StringsId extends Strings {
 
   @override
   String get planHourBefore => '1 jam sebelumnya';
+
+  @override
+  String get repeatReminderMonth =>
+      'Jika tanggal yang dipilih tidak ada, pengingat akan muncul pada hari terakhir bulan itu. Pengingat berikutnya tetap mengikuti jadwal awal.';
+
+  @override
+  String get repeatAlarmMonth =>
+      'Jika tanggal yang dipilih tidak ada, alarm akan berbunyi pada hari terakhir bulan itu. Alarm berikutnya tetap mengikuti jadwal awal.';
+
+  @override
+  String get repeatTaskCount =>
+      'Setiap tugas terjadwal dihitung satu kali, sekalipun kamu melewatinya.';
+
+  @override
+  String get repeatReminderCount =>
+      'Setiap waktu pengingat dihitung terpisah. Menjeda pengingat tidak memperpanjang jadwal.';
+
+  @override
+  String get repeatAlarmCount =>
+      'Setiap alarm terjadwal dihitung satu kali. Menunda alarm tidak menambah jumlah pengulangan.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return '$times kali sehari · $days hari terjadwal';
+  }
+
+  @override
+  String get repeatLastAlert => 'Notifikasi terakhir';
+
+  @override
+  String get repeatLastAlarm => 'Alarm terakhir';
+
+  @override
+  String get soundRemoveFailed => 'Bunyi tidak dapat dihapus. Coba lagi.';
+
+  @override
+  String get soundFromArea => 'Bunyi aspek';
+
+  @override
+  String get soundFromGroup => 'Bunyi grup';
+
+  @override
+  String get soundForReminder => 'Pengingat ini';
+
+  @override
+  String get scheduleStartHint => 'Jadwal dimulai pada tanggal yang dipilih.';
+
+  @override
+  String get scheduleEndTitle => 'Tanggal berakhir';
+
+  @override
+  String get scheduleEndHint => 'Tanggal yang dipilih termasuk dalam jadwal.';
+
+  @override
+  String get scheduleChooseEnd => 'Pilih tanggal';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'Tugas pukul $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'Pilih tanggal mulai pada atau sebelum hari terakhir.';
 }

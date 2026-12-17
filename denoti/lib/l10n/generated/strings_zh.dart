@@ -295,10 +295,10 @@ class StringsZh extends Strings {
   String get soundInherit => '默认';
 
   @override
-  String get soundDew => '露珠';
+  String get soundDew => '水滴';
 
   @override
-  String get soundOrbit => '轨道';
+  String get soundOrbit => '轻柔音符';
 
   @override
   String get soundChime => '风铃';
@@ -2037,4 +2037,62 @@ class StringsZh extends Strings {
 
   @override
   String get planHourBefore => '提前1小时';
+
+  @override
+  String get repeatReminderMonth => '如果当月没有所选日期，将在当月最后一天提醒你。之后仍按原计划提醒。';
+
+  @override
+  String get repeatAlarmMonth => '如果当月没有所选日期，闹钟将在当月最后一天响起。之后仍按原计划响起。';
+
+  @override
+  String get repeatTaskCount => '每项已安排的任务计一次，即使跳过也会计入。';
+
+  @override
+  String get repeatReminderCount => '每个提醒时间单独计数。暂停提醒不会延长计划。';
+
+  @override
+  String get repeatAlarmCount => '每次预定的闹钟响铃计一次。稍后再响不会增加重复次数。';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return '每天 $times 次 · 共 $days 天';
+  }
+
+  @override
+  String get repeatLastAlert => '最后一次通知';
+
+  @override
+  String get repeatLastAlarm => '最后一次闹钟';
+
+  @override
+  String get soundRemoveFailed => '无法删除声音，请重试。';
+
+  @override
+  String get soundFromArea => '分类声音';
+
+  @override
+  String get soundFromGroup => '分组声音';
+
+  @override
+  String get soundForReminder => '此提醒';
+
+  @override
+  String get scheduleStartHint => '计划从所选日期开始。';
+
+  @override
+  String get scheduleEndTitle => '结束日期';
+
+  @override
+  String get scheduleEndHint => '计划包含所选日期当天。';
+
+  @override
+  String get scheduleChooseEnd => '选择日期';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return '$time 的任务';
+  }
+
+  @override
+  String get scheduleStartInvalid => '请选择不晚于最后一天的开始日期。';
 }

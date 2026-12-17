@@ -141,16 +141,15 @@ class _AlarmEditorState extends State<_AlarmEditor>
 
   Future<void> _chooseDate() async {
     _focus.unfocus();
-    final s = Strings.of(context);
     final today = DateUtils.dateOnly(DateTime.now());
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _start,
-      firstDate: _start.isBefore(today) ? _start : today,
-      lastDate: _latest,
-      helpText: s.startDate,
-      cancelText: s.cancel,
-      confirmText: s.done,
+    final date = await _pickScheduleDate(
+      context,
+      start: _start,
+      until: _rule.until,
+      choosingEnd: false,
+      earliest: _start.isBefore(today) ? _start : today,
+      rule: _rule,
+      times: [_minutes],
     );
     if (!mounted || date == null) return;
     setState(() {
@@ -164,8 +163,12 @@ class _AlarmEditorState extends State<_AlarmEditor>
     final value = await Navigator.push<Recurrence>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            _RepeatEditor(start: _start, initial: _rule, times: [_minutes]),
+        builder: (_) => _RepeatEditor(
+          kind: _RepeatKind.alarm,
+          start: _start,
+          initial: _rule,
+          times: [_minutes],
+        ),
       ),
     );
     if (!mounted || value == null) return;

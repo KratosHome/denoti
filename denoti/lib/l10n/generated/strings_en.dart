@@ -310,10 +310,10 @@ class StringsEn extends Strings {
   String get soundInherit => 'Default';
 
   @override
-  String get soundDew => 'Dew';
+  String get soundDew => 'Drop';
 
   @override
-  String get soundOrbit => 'Orbit';
+  String get soundOrbit => 'Soft notes';
 
   @override
   String get soundChime => 'Chime';
@@ -2123,4 +2123,68 @@ class StringsEn extends Strings {
 
   @override
   String get planHourBefore => '1 hour before';
+
+  @override
+  String get repeatReminderMonth =>
+      'If the date is missing, the reminder falls on the last day of that month. Later dates follow the original schedule.';
+
+  @override
+  String get repeatAlarmMonth =>
+      'If the date is missing, the alarm rings on the last day of that month. Later dates follow the original schedule.';
+
+  @override
+  String get repeatTaskCount =>
+      'Each scheduled task counts once, even if you skip it.';
+
+  @override
+  String get repeatReminderCount =>
+      'Each reminder time counts separately. Pausing does not extend the schedule.';
+
+  @override
+  String get repeatAlarmCount =>
+      'Each scheduled alarm counts once. Snoozing does not add a repeat.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return 'Per day — $times · Scheduled days — $days';
+  }
+
+  @override
+  String get repeatLastAlert => 'Last notification';
+
+  @override
+  String get repeatLastAlarm => 'Last alarm';
+
+  @override
+  String get soundRemoveFailed => 'Couldn’t remove the sound. Try again.';
+
+  @override
+  String get soundFromArea => 'Area sound';
+
+  @override
+  String get soundFromGroup => 'Group sound';
+
+  @override
+  String get soundForReminder => 'This reminder';
+
+  @override
+  String get scheduleStartHint => 'The schedule starts on this day.';
+
+  @override
+  String get scheduleEndTitle => 'End date';
+
+  @override
+  String get scheduleEndHint => 'The schedule includes this day.';
+
+  @override
+  String get scheduleChooseEnd => 'Select a date';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'Task at $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'Choose a start date on or before the last day.';
 }

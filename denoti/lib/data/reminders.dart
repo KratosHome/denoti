@@ -107,6 +107,12 @@ final class ReminderItem {
   final int id;
   final ReminderDraft draft;
   final bool paused;
+
+  factory ReminderItem._read(Row row) => ReminderItem(
+    id: row['id'] as int,
+    draft: ReminderDraft._read(row),
+    paused: row['paused'] == 1,
+  );
 }
 
 extension ReminderStore on JournalStore {
@@ -114,12 +120,15 @@ extension ReminderStore on JournalStore {
     for (final row in _db.select(
       'SELECT * FROM reminders ORDER BY first_minute, id',
     ))
-      ReminderItem(
-        id: row['id'] as int,
-        draft: ReminderDraft._read(row),
-        paused: row['paused'] == 1,
-      ),
+      ReminderItem._read(row),
   ];
+
+  ReminderItem? reminderById(int id) {
+    final row = _db.select('SELECT * FROM reminders WHERE id = ?', [
+      id,
+    ]).singleOrNull;
+    return row == null ? null : ReminderItem._read(row);
+  }
 
   void _checkReminder(ReminderDraft draft, [String? previousArea]) {
     if (draft.title.isEmpty || draft.title.contains('\u0000')) {

@@ -312,10 +312,10 @@ class StringsRu extends Strings {
   String get soundInherit => 'По умолчанию';
 
   @override
-  String get soundDew => 'Роса';
+  String get soundDew => 'Капля';
 
   @override
-  String get soundOrbit => 'Орбита';
+  String get soundOrbit => 'Мягкие ноты';
 
   @override
   String get soundChime => 'Колокольчик';
@@ -2131,4 +2131,68 @@ class StringsRu extends Strings {
 
   @override
   String get planHourBefore => 'За час';
+
+  @override
+  String get repeatReminderMonth =>
+      'Если выбранного числа нет, напоминание придёт в последний день месяца. Дальше действует исходное расписание.';
+
+  @override
+  String get repeatAlarmMonth =>
+      'Если выбранного числа нет, будильник сработает в последний день месяца. Дальше действует исходное расписание.';
+
+  @override
+  String get repeatTaskCount =>
+      'Каждая запланированная задача учитывается один раз, даже если её пропустить.';
+
+  @override
+  String get repeatReminderCount =>
+      'Каждое время напоминания учитывается отдельно. Пауза не продлевает расписание.';
+
+  @override
+  String get repeatAlarmCount =>
+      'Каждый запланированный сигнал учитывается один раз. Если отложить сигнал, повтор не добавится.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return 'Уведомлений в день — $times · Дней в расписании — $days';
+  }
+
+  @override
+  String get repeatLastAlert => 'Последнее уведомление';
+
+  @override
+  String get repeatLastAlarm => 'Последний сигнал';
+
+  @override
+  String get soundRemoveFailed => 'Не удалось удалить звук. Попробуй ещё раз.';
+
+  @override
+  String get soundFromArea => 'Звук сферы';
+
+  @override
+  String get soundFromGroup => 'Звук группы';
+
+  @override
+  String get soundForReminder => 'Для этого напоминания';
+
+  @override
+  String get scheduleStartHint => 'Расписание действует с выбранной даты.';
+
+  @override
+  String get scheduleEndTitle => 'Дата окончания';
+
+  @override
+  String get scheduleEndHint => 'Этот день входит в расписание.';
+
+  @override
+  String get scheduleChooseEnd => 'Выбери дату';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'Задача в $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'Выбери дату начала не позднее последнего дня.';
 }

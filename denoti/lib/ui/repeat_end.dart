@@ -5,12 +5,25 @@ typedef _OrdinalChoice = ({int ordinal, Set<int> weekdays});
 
 enum _EndMode { never, until, count }
 
+Recurrence _withEnd(Recurrence rule, _EndChoice end) => Recurrence(
+  unit: rule.unit,
+  interval: rule.interval,
+  weekdays: rule.weekdays,
+  monthDay: rule.monthDay,
+  ordinal: rule.ordinal,
+  until: end.until,
+  count: end.count,
+);
+
 Future<_EndChoice?> _pickEnd(
   BuildContext context,
   DateTime start,
   DateTime? until,
-  int? count,
-) {
+  int? count, {
+  required Recurrence? rule,
+  required _RepeatKind kind,
+  required List<int>? times,
+}) {
   var mode = switch ((until, count)) {
     (DateTime(), _) => _EndMode.until,
     (_, int()) => _EndMode.count,
@@ -29,14 +42,11 @@ Future<_EndChoice?> _pickEnd(
           final s = Strings.of(context);
           final selectedDate = date;
           Future<void> chooseDate() async {
-            final selected = await showDatePicker(
-              context: context,
-              initialDate: selectedDate ?? firstDate,
-              firstDate: firstDate,
-              lastDate: _latest,
-              helpText: s.repeatInclusive,
-              cancelText: s.cancel,
-              confirmText: s.done,
+            final selected = await _pickScheduleDate(
+              context,
+              start: firstDate,
+              until: selectedDate,
+              choosingEnd: true,
             );
             if (selected == null || !context.mounted) return;
             update(() {
@@ -45,17 +55,22 @@ Future<_EndChoice?> _pickEnd(
             });
           }
 
-          final invalid = mode == _EndMode.until && selectedDate == null;
+          final choice = (
+            until: mode == _EndMode.until ? selectedDate : null,
+            count: mode == _EndMode.count ? limit : null,
+          );
+          final candidate = rule == null ? null : _withEnd(rule, choice);
+          final invalid =
+              (mode == _EndMode.until && selectedDate == null) ||
+              (candidate != null &&
+                  candidate.onOrAfter(firstDate, firstDate) == null);
           return _RepeatPage(
             title: s.repeatEnd,
             action: s.done,
             actionKey: 'repeat-end-done',
             onApply: invalid
                 ? null
-                : () => Navigator.pop<_EndChoice>(context, (
-                    until: mode == _EndMode.until ? selectedDate : null,
-                    count: mode == _EndMode.count ? limit : null,
-                  )),
+                : () => Navigator.pop<_EndChoice>(context, choice),
             children: [
               Text(s.repeatEndTitle, style: _title.copyWith(fontSize: 19)),
               const SizedBox(height: 16),
@@ -75,7 +90,7 @@ Future<_EndChoice?> _pickEnd(
                       label: s.repeatUntil,
                       detail: selectedDate != null
                           ? DateFormat.yMMMMd(s.localeName).format(selectedDate)
-                          : s.repeatInclusive,
+                          : s.scheduleChooseEnd,
                       selected: mode == _EndMode.until,
                       arrow: true,
                       onTap: chooseDate,
@@ -112,15 +127,57 @@ Future<_EndChoice?> _pickEnd(
                 ],
               ),
               const SizedBox(height: 20),
-              _RepeatNote(switch (mode) {
-                _EndMode.until => invalid ? s.repeatNoDates : s.repeatInclusive,
-                _EndMode.count => s.repeatCountHint,
-                _EndMode.never => s.repeatUnlimited,
-              }, error: invalid),
+              if (invalid)
+                _RepeatNote(s.repeatNoDates, error: true)
+              else
+                _RepeatNote(switch (mode) {
+                  _EndMode.until => s.repeatInclusive,
+                  _EndMode.count => kind.countHint(s),
+                  _EndMode.never => s.repeatUnlimited,
+                }),
+              if (!invalid && mode == _EndMode.count && candidate != null) ...[
+                const SizedBox(height: 16),
+                _countSummary(context, candidate, firstDate, kind, times),
+              ],
             ],
           );
         },
       ),
+    ),
+  );
+}
+
+Widget _countSummary(
+  BuildContext context,
+  Recurrence rule,
+  DateTime start,
+  _RepeatKind kind,
+  List<int>? times,
+) {
+  final s = Strings.of(context);
+  final dates = _repeatDates(rule, start, times, wholeSeries: true);
+  if (dates.isEmpty) return _RepeatNote(kind.noDates(s), error: true);
+  final last = dates.last;
+  final day = DateFormat.yMMMMd(s.localeName).format(last);
+  final number = NumberFormat.decimalPattern(s.localeName);
+  return Semantics(
+    liveRegion: true,
+    child: _RepeatSummary(
+      key: const ValueKey('repeat-count-summary'),
+      label: switch (kind) {
+        _RepeatKind.task => s.repeatEnd,
+        _RepeatKind.reminder => s.repeatLastAlert,
+        _RepeatKind.alarm => s.repeatLastAlarm,
+      },
+      value: times == null
+          ? day
+          : '$day · ${_time(context, last.hour * 60 + last.minute)}',
+      detail: kind == _RepeatKind.reminder
+          ? s.repeatSlotsPerDay(
+              number.format(times!.length),
+              number.format(dates.map(DateUtils.dateOnly).toSet().length),
+            )
+          : null,
     ),
   );
 }

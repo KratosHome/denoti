@@ -312,10 +312,10 @@ class StringsNl extends Strings {
   String get soundInherit => 'Standaard';
 
   @override
-  String get soundDew => 'Dauw';
+  String get soundDew => 'Druppel';
 
   @override
-  String get soundOrbit => 'Omloopbaan';
+  String get soundOrbit => 'Zachte tonen';
 
   @override
   String get soundChime => 'Belletje';
@@ -2148,4 +2148,69 @@ class StringsNl extends Strings {
 
   @override
   String get planHourBefore => '1 uur van tevoren';
+
+  @override
+  String get repeatReminderMonth =>
+      'Komt de gekozen dag niet voor, dan valt de herinnering op de laatste dag van die maand. De volgende datums blijven gelijk.';
+
+  @override
+  String get repeatAlarmMonth =>
+      'Komt de gekozen dag niet voor, dan gaat de wekker op de laatste dag van die maand. De volgende datums blijven gelijk.';
+
+  @override
+  String get repeatTaskCount =>
+      'Elke geplande taak telt één keer mee, ook als je die overslaat.';
+
+  @override
+  String get repeatReminderCount =>
+      'Elk tijdstip telt apart mee. De einddatum schuift niet op als je de herinnering pauzeert.';
+
+  @override
+  String get repeatAlarmCount =>
+      'Elke geplande wekker telt één keer mee. Sluimeren telt niet als extra herhaling.';
+
+  @override
+  String repeatSlotsPerDay(String times, String days) {
+    return 'Per dag – $times · Geplande dagen – $days';
+  }
+
+  @override
+  String get repeatLastAlert => 'Laatste melding';
+
+  @override
+  String get repeatLastAlarm => 'Laatste wekker';
+
+  @override
+  String get soundRemoveFailed =>
+      'Kan het geluid niet verwijderen. Probeer het opnieuw.';
+
+  @override
+  String get soundFromArea => 'Geluid van het gebied';
+
+  @override
+  String get soundFromGroup => 'Groepsgeluid';
+
+  @override
+  String get soundForReminder => 'Voor deze herinnering';
+
+  @override
+  String get scheduleStartHint => 'De planning begint op deze dag.';
+
+  @override
+  String get scheduleEndTitle => 'Einddatum';
+
+  @override
+  String get scheduleEndHint => 'Deze dag telt mee in de planning.';
+
+  @override
+  String get scheduleChooseEnd => 'Kies een datum';
+
+  @override
+  String scheduleTaskAt(String time) {
+    return 'Taak om $time';
+  }
+
+  @override
+  String get scheduleStartInvalid =>
+      'Kies een begindatum op of vóór de einddatum.';
 }

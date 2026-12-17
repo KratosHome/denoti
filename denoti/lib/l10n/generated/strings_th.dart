@@ -1999,4 +1999,75 @@ class StringsTh extends Strings {
 
   @override
   String get statsNoRatings => 'ให้คะแนนอารมณ์เพื่อดูค่าเฉลี่ย';
+
+  @override
+  String get statsFieldSummary => 'ช่องข้อมูลเพิ่มเติม';
+
+  @override
+  String get statsAverage => 'ค่าเฉลี่ย';
+
+  @override
+  String get statsWalks => 'จำนวนครั้งที่เดินเล่น';
+
+  @override
+  String get statsWalkTime => 'เวลาเดินเล่นรวม';
+
+  @override
+  String get statsTimedWalks => 'จำนวนครั้งที่ระบุเวลาเดินเล่น';
+
+  @override
+  String get statsScaleNote => 'เปรียบเทียบเฉพาะคะแนนที่ใช้เกณฑ์เดียวกัน';
+
+  @override
+  String get statsNoAreaScore => 'ยังไม่มีคะแนนสำหรับด้านนี้ในช่วงเวลานี้';
+
+  @override
+  String get statsRelated => 'บันทึกที่เกี่ยวข้อง';
+
+  @override
+  String get statsWalkMood => 'การเดินเล่นกับอารมณ์';
+
+  @override
+  String get statsWithWalk => 'ทำเครื่องหมายว่าเดินเล่น';
+
+  @override
+  String get statsNoWalkMark => 'ไม่ได้ทำเครื่องหมายว่าเดินเล่น';
+
+  @override
+  String get statsWalkMissing =>
+      'หากต้องการเปรียบเทียบ ให้คะแนนอารมณ์ทั้งวันที่ทำเครื่องหมายว่าเดินเล่นและวันที่ไม่ได้ทำเครื่องหมาย';
+
+  @override
+  String get statsWalkCaution =>
+      'ข้อมูลเพียงสัปดาห์เดียวยังไม่พอให้สรุปได้ คุณอาจไปเดินเล่นในวันที่ไม่ได้ทำเครื่องหมายด้วย';
+
+  @override
+  String get statsLocalTip => 'อิงจากบันทึกของคุณ · ประมวลผลบนอุปกรณ์นี้';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'ลองไปเดินเล่นสัก $minutes นาทีไหม แล้วค่อยให้คะแนนอารมณ์หลังเดินเล่น';
+  }
+
+  @override
+  String get statsWalkPlan => 'ดูแผนการเดินเล่น';
+
+  @override
+  String get statsCreateWalk => 'วางแผนเดินเล่น';
+
+  @override
+  String get statsEnableSport =>
+      'เปิดใช้ด้าน “ออกกำลังกาย” เพื่อวางแผนเดินเล่น';
+
+  @override
+  String get statsWalkDiff => 'ผลต่างของคะแนนอารมณ์เฉลี่ย';
+
+  @override
+  String get statsRatedDays => 'วันที่ให้คะแนน';
+
+  @override
+  String get statsWalkDays => 'วันที่ทำเครื่องหมายว่าเดินเล่น';
+
+  @override
+  String get statsLowest => 'คะแนนอารมณ์ต่ำสุด';
 }

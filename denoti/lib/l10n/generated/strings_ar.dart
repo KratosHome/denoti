@@ -1997,4 +1997,74 @@ class StringsAr extends Strings {
 
   @override
   String get statsNoRatings => 'أضف تقييمًا لمزاجك لعرض المتوسط.';
+
+  @override
+  String get statsFieldSummary => 'حقول إضافية';
+
+  @override
+  String get statsAverage => 'المتوسط';
+
+  @override
+  String get statsWalks => 'مرات المشي';
+
+  @override
+  String get statsWalkTime => 'إجمالي وقت المشي';
+
+  @override
+  String get statsTimedWalks => 'مرات المشي المسجّلة بمدة';
+
+  @override
+  String get statsScaleNote => 'تُقارن التقييمات التي تستخدم المقياس نفسه فقط.';
+
+  @override
+  String get statsNoAreaScore => 'لا توجد تقييمات لهذا الجانب خلال هذه الفترة.';
+
+  @override
+  String get statsRelated => 'تدوينات ذات صلة';
+
+  @override
+  String get statsWalkMood => 'المشي والمزاج';
+
+  @override
+  String get statsWithWalk => 'مع علامة المشي';
+
+  @override
+  String get statsNoWalkMark => 'بلا علامة المشي';
+
+  @override
+  String get statsWalkMissing =>
+      'للمقارنة، قيّم مزاجك في أيام وضعت فيها علامة المشي وأيام لم تضع فيها العلامة.';
+
+  @override
+  String get statsWalkCaution =>
+      'أسبوع واحد لا يكفي لاستخلاص النتائج. ربما مشيت أيضًا في أيام لم تضع فيها العلامة.';
+
+  @override
+  String get statsLocalTip => 'استنادًا إلى تدويناتك · على هذا الجهاز';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'ما رأيك بالمشي لمدة $minutes د؟ قيّم مزاجك بعدها.';
+  }
+
+  @override
+  String get statsWalkPlan => 'عرض خطة المشي';
+
+  @override
+  String get statsCreateWalk => 'التخطيط للمشي';
+
+  @override
+  String get statsEnableSport => 'فعّل جانب «الرياضة» للتخطيط للمشي.';
+
+  @override
+  String get statsWalkDiff => 'الفرق بين متوسطَي المزاج';
+
+  @override
+  String get statsRatedDays => 'الأيام المقيّمة';
+
+  @override
+  String get statsWalkDays => 'الأيام التي تحمل علامة المشي';
+
+  @override
+  String get statsLowest => 'أدنى تقييم للمزاج';
 }

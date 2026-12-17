@@ -1,0 +1,391 @@
+part of 'insights.dart';
+
+Future<void> _openAreaReport(
+  BuildContext context,
+  Area area,
+  _RangeData data,
+  _Period period,
+  DateTime first,
+  DateTime today,
+  ValueChanged<DateTime> onEdit, {
+  required bool allowWeek,
+}) async {
+  final records = {
+    for (final day in data.entries.keys)
+      if (data.byDay[day]?[area.id] case final value? when !value.isEmpty)
+        day: value,
+  };
+  if (records.isEmpty || area.id == 'cycle') return;
+  final ratings = <AreaScale, List<int>>{};
+  for (final value in records.values) {
+    if (value.rating case final score?) {
+      (ratings[value.scale] ??= []).add(score);
+    }
+  }
+  _WeekChange? change;
+  if (period == _Period.week &&
+      ratings.length == 1 &&
+      ratings.keys.single != AreaScale.hearts) {
+    try {
+      final scale = ratings.keys.single;
+      final end = period.end(first);
+      final previous = data.store.readAreasBetween(
+        _offset(first, -7),
+        _offset(end.isAfter(today) ? today : end, -7),
+      );
+      change = _compareWeeks(
+        {for (final e in records.entries) e.key: ?e.value.rating},
+        (day) {
+          final entry = previous[day]?[area.id];
+          return entry?.scale == scale ? entry?.rating : null;
+        },
+      );
+    } on Object {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(Strings.of(context).readError)));
+    }
+  }
+
+  final days = records.keys.toList()..sort((a, b) => b.compareTo(a));
+  final edit = await Navigator.push<DateTime>(
+    context,
+    MaterialPageRoute(
+      builder: (page) {
+        final s = Strings.of(page);
+        final number = NumberFormat.decimalPattern(s.localeName);
+        void open(DateTime day) => _showDayDetails(
+          page,
+          day,
+          data,
+          today,
+          (edit) => Navigator.pop(page, edit),
+          allowWeek: allowWeek,
+        );
+        return _ReportPage(
+          key: ValueKey('report-${area.id}'),
+          backKey: 'report-back',
+          title: areaTitle(s, area),
+          icon: AreaBadge(area.id, icon: area.icon),
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _panel(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      period.range(s, first),
+                      style: _heading.copyWith(fontSize: 17),
+                    ),
+                    const SizedBox(height: 12),
+                    _AreaRatings(
+                      area: area,
+                      records: records,
+                      ratings: ratings,
+                    ),
+                    if (period == _Period.week) ...[
+                      const SizedBox(height: 16),
+                      _AreaChart(
+                        area: area,
+                        first: first,
+                        today: today,
+                        records: records,
+                        onDay: open,
+                      ),
+                    ],
+                    if (change case final delta?) ...[
+                      const Divider(height: 26, color: Color(0xff303750)),
+                      _changeRow(s, delta, 'report-change'),
+                    ],
+                  ],
+                ),
+              ),
+              if (area.id == 'sport') ...[
+                const SizedBox(height: 12),
+                _WalkSummary(records: records.values),
+              ],
+              _FieldSummary(area: area, values: records.values),
+              const SizedBox(height: 22),
+              Text(
+                '${s.statsRelated} · ${number.format(days.length)}',
+                style: _heading,
+              ),
+            ],
+          ),
+          itemCount: days.length,
+          itemBuilder: (context, i) {
+            final day = days[i];
+            return _ReportEntry(
+              day: day,
+              area: area,
+              entry: records[day]!,
+              onTap: () => open(day),
+            );
+          },
+        );
+      },
+    ),
+  );
+  if (context.mounted && edit != null) onEdit(edit);
+}
+
+class _ReportPage extends StatelessWidget {
+  const _ReportPage({
+    super.key,
+    required this.backKey,
+    required this.icon,
+    required this.title,
+    required this.header,
+    this.itemCount = 0,
+    this.itemBuilder,
+  });
+  final String backKey, title;
+  final Widget icon, header;
+  final int itemCount;
+  final IndexedWidgetBuilder? itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 18, 10),
+                  child: Row(
+                    children: [
+                      BackButton(key: ValueKey(backKey), color: _accent),
+                      icon,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: _heading.copyWith(fontSize: 22),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                    itemCount: itemCount + 1,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) =>
+                        index == 0 ? header : itemBuilder!(context, index - 1),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AreaRatings extends StatelessWidget {
+  const _AreaRatings({
+    required this.area,
+    required this.records,
+    required this.ratings,
+  });
+  final Area area;
+  final Map<DateTime, AreaEntry> records;
+  final Map<AreaScale, List<int>> ratings;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final number = NumberFormat.decimalPattern(s.localeName);
+    final decimal = NumberFormat('0.0', s.localeName);
+    final color = areaColor(area.id);
+    final scales = records.values.map((v) => v.scale).toSet();
+    Widget heart(int score, List<int> scores) {
+      final count = scores.where((v) => v == score).length;
+      return Row(
+        children: [
+          Icon(
+            score == 2 ? Icons.favorite_rounded : Icons.heart_broken_outlined,
+            color: color,
+            size: 20,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              ratingLabel(s, AreaScale.hearts, score, areaId: area.id),
+              style: _sub,
+            ),
+          ),
+          Text(
+            number.format(count),
+            key: ValueKey('report-heart-${score == 2 ? "high" : "low"}'),
+            style: _heading.copyWith(color: color, fontSize: 23),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (ratings.isEmpty) ...[
+          Text(s.statsNoAreaScore, style: _sub),
+          const SizedBox(height: 8),
+          Text(
+            '${s.areaScale} · ${scales.map((v) => scaleTitle(s, v)).join(" · ")}',
+            style: _sub,
+          ),
+        ],
+        for (final (index, group) in ratings.entries.indexed) ...[
+          if (index > 0) const Divider(height: 24, color: Color(0xff303750)),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              Text(
+                scaleTitle(s, group.key),
+                style: _sub.copyWith(color: color, fontWeight: FontWeight.w700),
+              ),
+              Text(
+                '${s.statsRatedDays} · ${number.format(group.value.length)}',
+                style: _sub,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (group.key == AreaScale.hearts) ...[
+            heart(2, group.value),
+            heart(1, group.value),
+          ] else
+            Text(
+              '${decimal.format(group.value.reduce((a, b) => a + b) / group.value.length)} / ${number.format(5)}',
+              key: ValueKey('report-average-${group.key.name}'),
+              style: _heading.copyWith(
+                color: color,
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+        ],
+        if (scales.length > 1) ...[
+          const SizedBox(height: 6),
+          Text(s.statsScaleNote, style: _sub),
+        ],
+      ],
+    );
+  }
+}
+
+class _WalkSummary extends StatelessWidget {
+  const _WalkSummary({required this.records});
+  final Iterable<AreaEntry> records;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final number = NumberFormat.decimalPattern(s.localeName);
+    final walks = records.where((value) => value.walk).toList();
+    final times = walks.map((v) => v.duration).whereType<int>().toList();
+    final total = times.fold(0, (a, b) => a + b);
+    String duration(num n) => '${number.format(n)} ${s.minutes}';
+    Widget line(String key, String label, String value) => Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(label, style: _sub),
+        Text(
+          value,
+          key: ValueKey('report-walk-$key'),
+          style: _heading.copyWith(fontSize: 17, color: areaColor('sport')),
+        ),
+      ],
+    );
+    return _panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          line('count', s.statsWalks, number.format(walks.length)),
+          if (walks.length != times.length) ...[
+            const SizedBox(height: 8),
+            line('timed', s.statsTimedWalks, number.format(times.length)),
+          ],
+          if (times.isNotEmpty) ...[
+            const Divider(height: 20, color: Color(0xff303750)),
+            line('total', s.statsWalkTime, duration(total)),
+            const SizedBox(height: 8),
+            line('average', s.statsAverage, duration(total / times.length)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportEntry extends StatelessWidget {
+  const _ReportEntry({
+    required this.day,
+    required this.area,
+    required this.entry,
+    required this.onTap,
+  });
+  final DateTime day;
+  final Area area;
+  final AreaEntry entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final number = NumberFormat.decimalPattern(s.localeName);
+    final color = areaColor(area.id);
+    final label = _dateLabel(DateFormat.MMMMEEEEd(s.localeName).format(day), s);
+    final details = _areaDetails(s, number, area, entry);
+    return _panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(label, style: _heading.copyWith(fontSize: 16)),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: _muted, size: 20),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            [
+              if (entry.rating case final rating?)
+                ratingLabel(s, entry.scale, rating, areaId: area.id),
+              ...details,
+              if (entry.rating == null && details.isEmpty) s.calendarUnrated,
+            ].join(' · '),
+            style: _sub.copyWith(color: color, fontWeight: FontWeight.w600),
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (entry.note.trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              entry.note,
+              style: _sub.copyWith(color: _heading.color),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ],
+      ),
+      key: ValueKey('report-entry-${day.toIso8601String().split("T").first}'),
+      onTap: onTap,
+    );
+  }
+}

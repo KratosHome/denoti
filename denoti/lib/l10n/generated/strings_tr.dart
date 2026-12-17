@@ -2013,4 +2013,76 @@ class StringsTr extends Strings {
 
   @override
   String get statsNoRatings => 'Ortalamayı görmek için ruh hâline puan ver.';
+
+  @override
+  String get statsFieldSummary => 'Ek alanlar';
+
+  @override
+  String get statsAverage => 'Ortalama';
+
+  @override
+  String get statsWalks => 'Yürüyüşler';
+
+  @override
+  String get statsWalkTime => 'Yürüyüş süresi';
+
+  @override
+  String get statsTimedWalks => 'Süresi belirtilen yürüyüşler';
+
+  @override
+  String get statsScaleNote =>
+      'Yalnızca aynı ölçekteki puanlar karşılaştırılır.';
+
+  @override
+  String get statsNoAreaScore => 'Bu dönemde bu alana puan verilmemiş.';
+
+  @override
+  String get statsRelated => 'İlgili kayıtlar';
+
+  @override
+  String get statsWalkMood => 'Yürüyüşler ve ruh hâli';
+
+  @override
+  String get statsWithWalk => 'Yürüyüş işaretli';
+
+  @override
+  String get statsNoWalkMark => 'Yürüyüş işaretli değil';
+
+  @override
+  String get statsWalkMissing =>
+      'Karşılaştırma için hem yürüyüşü işaretlediğin hem de işaretlemediğin günlerde ruh hâline puan ver.';
+
+  @override
+  String get statsWalkCaution =>
+      'Bir hafta sonuç çıkarmak için çok kısa. Başka günlerde de yürüyüş yapmış ama işaretlememiş olabilirsin.';
+
+  @override
+  String get statsLocalTip => 'Kayıtlarına göre · Bu cihazda';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return '$minutes dakikalık bir yürüyüşe ne dersin? Sonrasında ruh hâline puan ver.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Yürüyüş planını gör';
+
+  @override
+  String get statsCreateWalk => 'Yürüyüş planla';
+
+  @override
+  String get statsEnableSport =>
+      'Yürüyüş planlamak için Spor alanını etkinleştir.';
+
+  @override
+  String get statsWalkDiff => 'Ortalama ruh hâli puanı farkı';
+
+  @override
+  String get statsRatedDays => 'Puan verilen günler';
+
+  @override
+  String get statsWalkDays => 'Yürüyüş işaretlenen günler';
+
+  @override
+  String get statsLowest => 'En düşük ruh hâli puanı';
 }

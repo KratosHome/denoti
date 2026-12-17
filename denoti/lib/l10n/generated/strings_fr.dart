@@ -2032,4 +2032,77 @@ class StringsFr extends Strings {
 
   @override
   String get statsNoRatings => 'Évalue ton humeur pour voir ta moyenne.';
+
+  @override
+  String get statsFieldSummary => 'Champs supplémentaires';
+
+  @override
+  String get statsAverage => 'Moyenne';
+
+  @override
+  String get statsWalks => 'Promenades';
+
+  @override
+  String get statsWalkTime => 'Temps de promenade';
+
+  @override
+  String get statsTimedWalks => 'Promenades avec durée renseignée';
+
+  @override
+  String get statsScaleNote =>
+      'Seules les notes sur une même échelle sont comparées.';
+
+  @override
+  String get statsNoAreaScore =>
+      'Aucune note pour ce domaine sur cette période.';
+
+  @override
+  String get statsRelated => 'Entrées associées';
+
+  @override
+  String get statsWalkMood => 'Promenades et humeur';
+
+  @override
+  String get statsWithWalk => 'Promenade indiquée';
+
+  @override
+  String get statsNoWalkMark => 'Aucune promenade indiquée';
+
+  @override
+  String get statsWalkMissing =>
+      'Pour comparer, évalue ton humeur les jours où tu indiques une promenade et ceux où tu n’en indiques pas.';
+
+  @override
+  String get statsWalkCaution =>
+      'Une semaine ne suffit pas pour tirer des conclusions. Tu as peut-être aussi fait des promenades sans les noter.';
+
+  @override
+  String get statsLocalTip => 'D’après tes entrées · Sur cet appareil';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Et si tu faisais une promenade de $minutes minutes ? Évalue ton humeur au retour.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Voir le programme de promenades';
+
+  @override
+  String get statsCreateWalk => 'Prévoir une promenade';
+
+  @override
+  String get statsEnableSport =>
+      'Active le domaine « Sport » pour prévoir une promenade.';
+
+  @override
+  String get statsWalkDiff => 'Écart entre les notes moyennes d’humeur';
+
+  @override
+  String get statsRatedDays => 'Jours avec une note';
+
+  @override
+  String get statsWalkDays => 'Jours avec promenade indiquée';
+
+  @override
+  String get statsLowest => 'Note d’humeur la plus basse';
 }

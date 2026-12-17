@@ -1946,4 +1946,74 @@ class StringsKo extends Strings {
 
   @override
   String get statsNoRatings => '기분에 점수를 매기면 평균을 볼 수 있어요.';
+
+  @override
+  String get statsFieldSummary => '추가 항목';
+
+  @override
+  String get statsAverage => '평균';
+
+  @override
+  String get statsWalks => '산책 횟수';
+
+  @override
+  String get statsWalkTime => '총 산책 시간';
+
+  @override
+  String get statsTimedWalks => '시간을 기록한 산책 횟수';
+
+  @override
+  String get statsScaleNote => '같은 방식으로 매긴 점수만 비교해요.';
+
+  @override
+  String get statsNoAreaScore => '이 기간에는 이 영역에 매긴 점수가 없어요.';
+
+  @override
+  String get statsRelated => '관련 일기';
+
+  @override
+  String get statsWalkMood => '산책과 기분';
+
+  @override
+  String get statsWithWalk => '산책 표시 있음';
+
+  @override
+  String get statsNoWalkMark => '산책 표시 없음';
+
+  @override
+  String get statsWalkMissing =>
+      '비교하려면 산책을 표시한 날과 표시하지 않은 날 모두 기분에 점수를 매겨 주세요.';
+
+  @override
+  String get statsWalkCaution =>
+      '일주일만으로는 결론을 내리기 어려워요. 표시하지 않은 날에도 산책했을 수 있어요.';
+
+  @override
+  String get statsLocalTip => '내 기록을 바탕으로 이 기기에서 만든 제안';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return '$minutes분 동안 산책해 보는 건 어때요? 다녀온 뒤 기분에 점수를 매겨 보세요.';
+  }
+
+  @override
+  String get statsWalkPlan => '산책 계획 보기';
+
+  @override
+  String get statsCreateWalk => '산책 계획 세우기';
+
+  @override
+  String get statsEnableSport => '산책 계획을 세우려면 ‘운동’ 영역을 켜 주세요.';
+
+  @override
+  String get statsWalkDiff => '평균 기분 점수 차이';
+
+  @override
+  String get statsRatedDays => '점수를 매긴 날';
+
+  @override
+  String get statsWalkDays => '산책을 표시한 날';
+
+  @override
+  String get statsLowest => '가장 낮은 기분 점수';
 }

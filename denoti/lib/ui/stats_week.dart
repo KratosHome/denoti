@@ -1,37 +1,70 @@
 part of 'insights.dart';
 
-typedef _WeekData = ({
-  List<WeeklyGoal> goals,
-  List<DateTime> matched,
-  double? change,
-});
+typedef _WeekData = ({List<WeeklyGoal> goals, _WeekChange? change});
+typedef _WeekChange = ({double value, List<DateTime> days});
+
+_WeekChange? _compareWeeks(
+  Map<DateTime, int> ratings,
+  int? Function(DateTime) previous,
+) {
+  final days = <DateTime>[];
+  var difference = 0;
+  for (final entry in ratings.entries) {
+    final before = previous(_offset(entry.key, -7));
+    if (before == null) continue;
+    days.add(entry.key);
+    difference += entry.value - before;
+  }
+  return days.isEmpty ? null : (value: difference / days.length, days: days);
+}
 
 _WeekData _readWeek(_RangeData data, DateTime monday, DateTime today) {
-  final previous = _offset(monday, -7);
   final past = monday.isBefore(DayGoal.monday(today));
   final goals = data.store.weeklyGoals(
     monday,
     includeEnded: past,
     through: today,
   );
-  final days = <DateTime>[];
-  var difference = 0;
-  if (data.entries.values.any((e) => e.mood != null)) {
-    final last = past ? _offset(monday, -1) : _offset(today, -7);
-    final ratings = data.store.readBetween(previous, last);
-    // A missing rating in either week excludes that weekday from the delta.
-    for (final entry in data.entries.entries) {
-      final before = ratings[_offset(entry.key, -7)]?.mood;
-      final now = entry.value.mood;
-      if (before == null || now == null) continue;
-      days.add(entry.key);
-      difference += now - before;
-    }
-  }
+  final ratings = {
+    for (final day in data.entries.entries) day.key: ?day.value.mood,
+  };
+  if (ratings.isEmpty) return (goals: goals, change: null);
+  final before = data.store.readBetween(
+    _offset(monday, -7),
+    past ? _offset(monday, -1) : _offset(today, -7),
+  );
   return (
     goals: goals,
-    matched: days,
-    change: days.isEmpty ? null : difference / days.length,
+    change: _compareWeeks(ratings, (day) => before[day]?.mood),
+  );
+}
+
+String _signed(Strings s, double value) =>
+    '${value > 0 ? "+" : ""}${NumberFormat("0.0", s.localeName).format(value)}';
+
+Widget _changeRow(Strings s, _WeekChange change, String key) {
+  final weekday = DateFormat.E(s.localeName);
+  return Row(
+    children: [
+      Text(
+        _signed(s, change.value),
+        key: ValueKey(key),
+        style: _heading.copyWith(
+          color: change.value > 0
+              ? _moodColors[5]
+              : change.value < 0
+              ? _moodColors[1]
+              : _accent,
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(
+          '${s.statsChange} · ${change.days.map(weekday.format).join(", ")}',
+          style: _sub.copyWith(fontSize: 13),
+        ),
+      ),
+    ],
   );
 }
 
@@ -58,8 +91,6 @@ class _WeekChart extends StatelessWidget {
     final number = NumberFormat.decimalPattern(s.localeName);
     final date = DateFormat.yMMMMEEEEd(s.localeName);
     final change = week.change;
-    final weekday = DateFormat.E(s.localeName);
-    final decimal = NumberFormat('0.0', s.localeName);
 
     Widget bar(DateTime day) {
       final entry = entries[day];
@@ -101,28 +132,7 @@ class _WeekChart extends StatelessWidget {
         ),
         if (change != null) ...[
           const Divider(height: 26, color: Color(0xff303750)),
-          Row(
-            children: [
-              Text(
-                '${change > 0 ? "+" : ""}${decimal.format(change)}',
-                key: const ValueKey('stats-change'),
-                style: _heading.copyWith(
-                  color: change > 0
-                      ? _moodColors[5]
-                      : change < 0
-                      ? _moodColors[1]
-                      : _accent,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  '${s.statsChange} · ${week.matched.map(weekday.format).join(", ")}',
-                  style: _sub.copyWith(fontSize: 13),
-                ),
-              ),
-            ],
-          ),
+          _changeRow(s, change, 'stats-change'),
         ],
       ],
     );
@@ -174,51 +184,6 @@ class _MoodBar extends StatelessWidget {
           _fit(label!, color: _muted),
         ],
       ],
-    );
-  }
-}
-
-class _WeekInsight extends StatelessWidget {
-  const _WeekInsight({required this.entries, required this.onDay});
-  final Map<DateTime, Entry> entries;
-  final ValueChanged<DateTime> onDay;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Strings.of(context);
-    final best = entries.values.fold(
-      0,
-      (high, e) => (e.mood ?? 0) > high ? e.mood! : high,
-    );
-    final date = DateFormat.MMMEd(s.localeName);
-    return _panel(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(s.statsInsight, style: _heading.copyWith(fontSize: 16)),
-          const SizedBox(height: 6),
-          Text(
-            s.statsPeak(NumberFormat.decimalPattern(s.localeName).format(best)),
-            style: _sub,
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final day in entries.keys)
-                if (entries[day]?.mood == best)
-                  ActionChip(
-                    backgroundColor: const Color(0xff222942),
-                    side: const BorderSide(color: Color(0xff394360)),
-                    labelStyle: _sub.copyWith(fontWeight: FontWeight.w600),
-                    avatar: FaceIcon(best, size: 20, color: _moodColors[best]),
-                    label: Text(date.format(day)),
-                    onPressed: () => onDay(day),
-                  ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

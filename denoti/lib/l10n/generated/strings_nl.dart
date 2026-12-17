@@ -2033,4 +2033,77 @@ class StringsNl extends Strings {
   @override
   String get statsNoRatings =>
       'Geef je stemming een score om je gemiddelde te zien.';
+
+  @override
+  String get statsFieldSummary => 'Extra velden';
+
+  @override
+  String get statsAverage => 'Gemiddelde';
+
+  @override
+  String get statsWalks => 'Wandelingen';
+
+  @override
+  String get statsWalkTime => 'Wandeltijd';
+
+  @override
+  String get statsTimedWalks => 'Wandelingen met tijdsduur';
+
+  @override
+  String get statsScaleNote =>
+      'Alleen scores op dezelfde schaal worden vergeleken.';
+
+  @override
+  String get statsNoAreaScore =>
+      'Er zijn in deze periode geen scores voor dit gebied.';
+
+  @override
+  String get statsRelated => 'Bijbehorende pagina’s';
+
+  @override
+  String get statsWalkMood => 'Wandelingen en stemming';
+
+  @override
+  String get statsWithWalk => 'Wandeling aangevinkt';
+
+  @override
+  String get statsNoWalkMark => 'Geen wandeling aangevinkt';
+
+  @override
+  String get statsWalkMissing =>
+      'Geef je stemming een score op dagen met en zonder aangevinkte wandeling om ze te vergelijken.';
+
+  @override
+  String get statsWalkCaution =>
+      'Eén week is te kort om conclusies te trekken. Misschien heb je op andere dagen ook gewandeld zonder dat aan te vinken.';
+
+  @override
+  String get statsLocalTip => 'Op basis van je pagina’s · Op dit apparaat';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Zin in een wandeling van $minutes minuten? Geef daarna je stemming een score.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Wandelplan bekijken';
+
+  @override
+  String get statsCreateWalk => 'Een wandeling plannen';
+
+  @override
+  String get statsEnableSport =>
+      'Schakel ‘Sport’ in om een wandeling te plannen.';
+
+  @override
+  String get statsWalkDiff => 'Verschil in gemiddelde stemmingsscore';
+
+  @override
+  String get statsRatedDays => 'Dagen met een score';
+
+  @override
+  String get statsWalkDays => 'Dagen met aangevinkte wandeling';
+
+  @override
+  String get statsLowest => 'Laagste stemmingsscore';
 }

@@ -2013,4 +2013,74 @@ class StringsEn extends Strings {
 
   @override
   String get statsNoRatings => 'Add a mood rating to see your average.';
+
+  @override
+  String get statsFieldSummary => 'Additional fields';
+
+  @override
+  String get statsAverage => 'Average';
+
+  @override
+  String get statsWalks => 'Walks';
+
+  @override
+  String get statsWalkTime => 'Time spent walking';
+
+  @override
+  String get statsTimedWalks => 'Walks with a duration';
+
+  @override
+  String get statsScaleNote => 'Only ratings on the same scale are compared.';
+
+  @override
+  String get statsNoAreaScore => 'No ratings for this area in this period.';
+
+  @override
+  String get statsRelated => 'Related entries';
+
+  @override
+  String get statsWalkMood => 'Walks and mood';
+
+  @override
+  String get statsWithWalk => 'Walk marked';
+
+  @override
+  String get statsNoWalkMark => 'No walk marked';
+
+  @override
+  String get statsWalkMissing =>
+      'To compare, rate your mood on days with and without a walk marked.';
+
+  @override
+  String get statsWalkCaution =>
+      'One week is too short to draw conclusions. You may also have walked on days without a mark.';
+
+  @override
+  String get statsLocalTip => 'Based on your entries · On this device';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'How about a $minutes-minute walk? Rate your mood afterwards.';
+  }
+
+  @override
+  String get statsWalkPlan => 'View walking plan';
+
+  @override
+  String get statsCreateWalk => 'Plan a walk';
+
+  @override
+  String get statsEnableSport => 'Enable the exercise area to plan a walk.';
+
+  @override
+  String get statsWalkDiff => 'Difference in average mood';
+
+  @override
+  String get statsRatedDays => 'Days with a rating';
+
+  @override
+  String get statsWalkDays => 'Days with a walk marked';
+
+  @override
+  String get statsLowest => 'Lowest mood rating';
 }

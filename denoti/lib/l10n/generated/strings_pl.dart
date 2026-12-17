@@ -2020,4 +2020,74 @@ class StringsPl extends Strings {
 
   @override
   String get statsNoRatings => 'Oceń swój nastrój, aby zobaczyć średnią.';
+
+  @override
+  String get statsFieldSummary => 'Dodatkowe pola';
+
+  @override
+  String get statsAverage => 'Średnia';
+
+  @override
+  String get statsWalks => 'Spacery';
+
+  @override
+  String get statsWalkTime => 'Czas spacerów';
+
+  @override
+  String get statsTimedWalks => 'Spacery z podanym czasem trwania';
+
+  @override
+  String get statsScaleNote => 'Porównywane są tylko oceny w tej samej skali.';
+
+  @override
+  String get statsNoAreaScore => 'Brak ocen w tej sferze w wybranym okresie.';
+
+  @override
+  String get statsRelated => 'Powiązane wpisy';
+
+  @override
+  String get statsWalkMood => 'Spacery a nastrój';
+
+  @override
+  String get statsWithWalk => 'Zaznaczony spacer';
+
+  @override
+  String get statsNoWalkMark => 'Bez zaznaczonego spaceru';
+
+  @override
+  String get statsWalkMissing =>
+      'Aby porównać wyniki, oceń nastrój zarówno w dni z zaznaczonym spacerem, jak i w pozostałe dni.';
+
+  @override
+  String get statsWalkCaution =>
+      'Tydzień to za mało, by wyciągać wnioski. Być może nie wszystkie spacery zostały zaznaczone.';
+
+  @override
+  String get statsLocalTip => 'Na podstawie Twoich wpisów · Na tym urządzeniu';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Może spacer na $minutes min? Po powrocie oceń swój nastrój.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Zobacz plan spacerów';
+
+  @override
+  String get statsCreateWalk => 'Zaplanuj spacer';
+
+  @override
+  String get statsEnableSport => 'Włącz sferę „Sport”, aby zaplanować spacer.';
+
+  @override
+  String get statsWalkDiff => 'Różnica średnich ocen nastroju';
+
+  @override
+  String get statsRatedDays => 'Dni z oceną';
+
+  @override
+  String get statsWalkDays => 'Dni z zaznaczonym spacerem';
+
+  @override
+  String get statsLowest => 'Najniższa ocena nastroju';
 }

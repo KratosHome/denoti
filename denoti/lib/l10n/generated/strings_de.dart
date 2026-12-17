@@ -2037,4 +2037,77 @@ class StringsDe extends Strings {
   @override
   String get statsNoRatings =>
       'Bewerte deine Stimmung, um den Durchschnitt zu sehen.';
+
+  @override
+  String get statsFieldSummary => 'Zusätzliche Felder';
+
+  @override
+  String get statsAverage => 'Durchschnitt';
+
+  @override
+  String get statsWalks => 'Spaziergänge';
+
+  @override
+  String get statsWalkTime => 'Zeit beim Spazierengehen';
+
+  @override
+  String get statsTimedWalks => 'Spaziergänge mit Zeitangabe';
+
+  @override
+  String get statsScaleNote =>
+      'Nur Bewertungen auf derselben Skala werden verglichen.';
+
+  @override
+  String get statsNoAreaScore =>
+      'Für diesen Bereich gibt es im gewählten Zeitraum keine Bewertungen.';
+
+  @override
+  String get statsRelated => 'Zugehörige Einträge';
+
+  @override
+  String get statsWalkMood => 'Spaziergänge und Stimmung';
+
+  @override
+  String get statsWithWalk => 'Spaziergang markiert';
+
+  @override
+  String get statsNoWalkMark => 'Kein Spaziergang markiert';
+
+  @override
+  String get statsWalkMissing =>
+      'Bewerte deine Stimmung an Tagen mit und ohne markierten Spaziergang, um sie zu vergleichen.';
+
+  @override
+  String get statsWalkCaution =>
+      'Eine Woche reicht für Schlussfolgerungen nicht aus. Vielleicht warst du auch an anderen Tagen spazieren, ohne es zu markieren.';
+
+  @override
+  String get statsLocalTip => 'Aus deinen Einträgen · Auf diesem Gerät';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Wie wäre es mit einem Spaziergang von $minutes Minuten? Bewerte danach deine Stimmung.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Plan für Spaziergänge ansehen';
+
+  @override
+  String get statsCreateWalk => 'Spaziergang planen';
+
+  @override
+  String get statsEnableSport =>
+      'Aktiviere den Bereich „Sport“, um einen Spaziergang zu planen.';
+
+  @override
+  String get statsWalkDiff => 'Differenz der mittleren Stimmungswerte';
+
+  @override
+  String get statsRatedDays => 'Tage mit Bewertung';
+
+  @override
+  String get statsWalkDays => 'Tage mit markiertem Spaziergang';
+
+  @override
+  String get statsLowest => 'Niedrigste Stimmungsbewertung';
 }

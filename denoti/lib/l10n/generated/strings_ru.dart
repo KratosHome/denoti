@@ -2018,4 +2018,76 @@ class StringsRu extends Strings {
   @override
   String get statsNoRatings =>
       'Оцени настроение, чтобы увидеть среднее значение.';
+
+  @override
+  String get statsFieldSummary => 'Дополнительные поля';
+
+  @override
+  String get statsAverage => 'В среднем';
+
+  @override
+  String get statsWalks => 'Прогулки';
+
+  @override
+  String get statsWalkTime => 'Время прогулок';
+
+  @override
+  String get statsTimedWalks => 'Прогулки с указанной длительностью';
+
+  @override
+  String get statsScaleNote =>
+      'Сравниваются только оценки по одной и той же шкале.';
+
+  @override
+  String get statsNoAreaScore => 'За этот период в сфере нет оценок.';
+
+  @override
+  String get statsRelated => 'Связанные записи';
+
+  @override
+  String get statsWalkMood => 'Прогулки и настроение';
+
+  @override
+  String get statsWithWalk => 'Прогулка отмечена';
+
+  @override
+  String get statsNoWalkMark => 'Без отметки';
+
+  @override
+  String get statsWalkMissing =>
+      'Для сравнения нужны оценки настроения и в дни с отметкой о прогулке, и в дни без неё.';
+
+  @override
+  String get statsWalkCaution =>
+      'За одну неделю рано делать выводы. Возможно, ты гулял и в другие дни, но не отметил это.';
+
+  @override
+  String get statsLocalTip => 'По твоим записям · На этом устройстве';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Как насчёт прогулки на $minutes мин? Потом оцени своё настроение.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Посмотреть план прогулок';
+
+  @override
+  String get statsCreateWalk => 'Запланировать прогулку';
+
+  @override
+  String get statsEnableSport =>
+      'Чтобы запланировать прогулку, включи сферу «Спорт».';
+
+  @override
+  String get statsWalkDiff => 'Разница средних оценок настроения';
+
+  @override
+  String get statsRatedDays => 'Дни с оценкой';
+
+  @override
+  String get statsWalkDays => 'Дни с отметкой о прогулке';
+
+  @override
+  String get statsLowest => 'Самая низкая оценка настроения';
 }

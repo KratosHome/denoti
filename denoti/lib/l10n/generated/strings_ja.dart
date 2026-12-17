@@ -1940,4 +1940,72 @@ class StringsJa extends Strings {
 
   @override
   String get statsNoRatings => '気分に点数をつけると平均が表示されます。';
+
+  @override
+  String get statsFieldSummary => '追加の入力欄';
+
+  @override
+  String get statsAverage => '平均';
+
+  @override
+  String get statsWalks => '散歩の回数';
+
+  @override
+  String get statsWalkTime => '散歩の合計時間';
+
+  @override
+  String get statsTimedWalks => '時間を記録した散歩の回数';
+
+  @override
+  String get statsScaleNote => '同じ評価方法でつけた点数だけを比較します。';
+
+  @override
+  String get statsNoAreaScore => 'この期間にこの項目の評価はありません。';
+
+  @override
+  String get statsRelated => '関連する日記';
+
+  @override
+  String get statsWalkMood => '散歩と気分';
+
+  @override
+  String get statsWithWalk => '散歩の記録あり';
+
+  @override
+  String get statsNoWalkMark => '散歩の記録なし';
+
+  @override
+  String get statsWalkMissing => '比較するには、散歩の記録がある日とない日の両方で気分に点数をつけてください。';
+
+  @override
+  String get statsWalkCaution => '1週間だけではまだ判断できません。記録がない日にも散歩をしたかもしれません。';
+
+  @override
+  String get statsLocalTip => '日記に基づくヒント · この端末で作成';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return '$minutes分ほど散歩してみませんか？ 帰ったら気分に点数をつけてみましょう。';
+  }
+
+  @override
+  String get statsWalkPlan => '散歩の計画を見る';
+
+  @override
+  String get statsCreateWalk => '散歩の計画を立てる';
+
+  @override
+  String get statsEnableSport => '散歩の計画を立てるには「運動」を有効にしてください。';
+
+  @override
+  String get statsWalkDiff => '気分の平均点の差';
+
+  @override
+  String get statsRatedDays => '評価した日数';
+
+  @override
+  String get statsWalkDays => '散歩を記録した日数';
+
+  @override
+  String get statsLowest => '気分の最低点';
 }

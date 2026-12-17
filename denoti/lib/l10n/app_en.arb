@@ -750,5 +750,34 @@
       }
     }
   },
-  "statsNoRatings": "Add a mood rating to see your average."
+  "statsNoRatings": "Add a mood rating to see your average.",
+  "statsFieldSummary": "Additional fields",
+  "statsAverage": "Average",
+  "statsWalks": "Walks",
+  "statsWalkTime": "Time spent walking",
+  "statsTimedWalks": "Walks with a duration",
+  "statsScaleNote": "Only ratings on the same scale are compared.",
+  "statsNoAreaScore": "No ratings for this area in this period.",
+  "statsRelated": "Related entries",
+  "statsWalkMood": "Walks and mood",
+  "statsWithWalk": "Walk marked",
+  "statsNoWalkMark": "No walk marked",
+  "statsWalkMissing": "To compare, rate your mood on days with and without a walk marked.",
+  "statsWalkCaution": "One week is too short to draw conclusions. You may also have walked on days without a mark.",
+  "statsLocalTip": "Based on your entries · On this device",
+  "statsWalkIdea": "How about a {minutes}-minute walk? Rate your mood afterwards.",
+  "@statsWalkIdea": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "statsWalkPlan": "View walking plan",
+  "statsCreateWalk": "Plan a walk",
+  "statsEnableSport": "Enable the exercise area to plan a walk.",
+  "statsWalkDiff": "Difference in average mood",
+  "statsRatedDays": "Days with a rating",
+  "statsWalkDays": "Days with a walk marked",
+  "statsLowest": "Lowest mood rating"
 }

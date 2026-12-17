@@ -16,6 +16,10 @@ part 'stats_calendar.dart';
 part 'stats_overview.dart';
 part 'stats_period.dart';
 part 'stats_week.dart';
+part 'stats_area_chart.dart';
+part 'stats_report.dart';
+part 'stats_tip.dart';
+part 'stats_fields.dart';
 part 'stats_month.dart';
 part 'stats_year.dart';
 
@@ -94,6 +98,17 @@ enum _Period {
 
   DateTime end(DateTime first) => _offset(shift(first, 1), -1);
 
+  String range(Strings s, DateTime first) {
+    final last = end(first);
+    return switch (this) {
+      week when first.month == last.month && s.localeName == 'uk' =>
+        '${first.day}–${DateFormat.yMMMMd(s.localeName).format(last)}',
+      week => _archiveRange(s, first, last),
+      month => _dateLabel(DateFormat.yMMMM(s.localeName).format(first), s),
+      year => DateFormat.y(s.localeName).format(first),
+    };
+  }
+
   String title(Strings s) => switch (this) {
     week => s.week,
     month => s.month,
@@ -113,6 +128,7 @@ class StatsPage extends StatefulWidget {
     required this.onViewChanged,
     this.onGoals,
     this.onGoalsChanged,
+    this.onGoal,
   });
 
   final JournalStore store;
@@ -122,6 +138,7 @@ class StatsPage extends StatefulWidget {
   final bool showCalendar, active;
   final ValueChanged<bool> onViewChanged;
   final VoidCallback? onGoals, onGoalsChanged;
+  final ValueChanged<int>? onGoal;
 
   @override
   State<StatsPage> createState() => _StatsPageState();
@@ -159,11 +176,22 @@ class _StatsPageState extends State<StatsPage> {
     super.dispose();
   }
 
-  Future<void> _addGoal() async {
+  void _walkPlan(int? id) {
+    if (id == null) {
+      _addGoal(initialAreaId: 'sport');
+    } else if (widget.onGoal != null) {
+      widget.onGoal!(id);
+    } else {
+      widget.onGoals?.call();
+    }
+  }
+
+  Future<void> _addGoal({String? initialAreaId}) async {
     final changed = await editWeeklyGoal(
       context,
       widget.store,
       () => widget.today,
+      initialAreaId: initialAreaId,
     );
     if (!mounted || !changed) return;
     if (widget.onGoalsChanged != null) {
@@ -415,6 +443,7 @@ class _StatsPageState extends State<StatsPage> {
                     period: _period,
                     first: _first,
                     week: _week,
+                    onWalkPlan: _walkPlan,
                     onGoals: _anchor != null || widget.onGoals == null
                         ? null
                         : _week?.goals.isEmpty == true
@@ -847,6 +876,18 @@ String _answerSummary(Strings s, NumberFormat number, AreaAnswer answer) {
   ].where((part) => part.isNotEmpty).join(' ');
 }
 
+List<String> _areaDetails(
+  Strings s,
+  NumberFormat number,
+  Area area,
+  AreaEntry value,
+) => [
+  if (value.duration case final minutesOrHours?)
+    '${number.format(minutesOrHours)} ${area.id == 'sleep' ? s.hours : s.minutes}',
+  if (value.walk) s.walk,
+  for (final answer in value.allAnswers) _answerSummary(s, number, answer),
+];
+
 Widget _areaPreview(
   Strings s,
   NumberFormat number,
@@ -865,12 +906,7 @@ Widget _areaPreview(
           _MarkMode.faces => AreaScale.faces,
           _MarkMode.dots => value.scale,
         };
-  final details = [
-    if (value.duration case final minutesOrHours?)
-      '${number.format(minutesOrHours)} ${area.id == 'sleep' ? s.hours : s.minutes}',
-    if (value.walk) s.walk,
-    for (final answer in value.allAnswers) _answerSummary(s, number, answer),
-  ];
+  final details = _areaDetails(s, number, area, value);
   return Padding(
     key: compact
         ? null

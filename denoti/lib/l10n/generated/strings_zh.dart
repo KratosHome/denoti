@@ -1931,4 +1931,72 @@ class StringsZh extends Strings {
 
   @override
   String get statsNoRatings => '给心情打分后，即可查看平均分。';
+
+  @override
+  String get statsFieldSummary => '附加填写项';
+
+  @override
+  String get statsAverage => '平均值';
+
+  @override
+  String get statsWalks => '散步次数';
+
+  @override
+  String get statsWalkTime => '散步总时长';
+
+  @override
+  String get statsTimedWalks => '已记录时长的散步次数';
+
+  @override
+  String get statsScaleNote => '仅比较采用相同评分方式的分数。';
+
+  @override
+  String get statsNoAreaScore => '这段时间内，该分类暂无评分。';
+
+  @override
+  String get statsRelated => '相关日记';
+
+  @override
+  String get statsWalkMood => '散步与心情';
+
+  @override
+  String get statsWithWalk => '已勾选散步';
+
+  @override
+  String get statsNoWalkMark => '未勾选散步';
+
+  @override
+  String get statsWalkMissing => '要进行比较，请在勾选和未勾选散步的日子里都给心情打分。';
+
+  @override
+  String get statsWalkCaution => '一周的记录还不足以下结论。没勾选散步的日子，你也可能出去散过步。';
+
+  @override
+  String get statsLocalTip => '根据你的日记 · 在本设备上生成';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return '要不要散步 $minutes 分钟？回来后给心情打个分吧。';
+  }
+
+  @override
+  String get statsWalkPlan => '查看散步计划';
+
+  @override
+  String get statsCreateWalk => '安排散步';
+
+  @override
+  String get statsEnableSport => '开启“运动”分类后即可安排散步。';
+
+  @override
+  String get statsWalkDiff => '平均心情分数之差';
+
+  @override
+  String get statsRatedDays => '已评分天数';
+
+  @override
+  String get statsWalkDays => '勾选散步的天数';
+
+  @override
+  String get statsLowest => '最低心情评分';
 }

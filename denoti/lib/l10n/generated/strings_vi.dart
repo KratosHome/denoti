@@ -2014,4 +2014,77 @@ class StringsVi extends Strings {
 
   @override
   String get statsNoRatings => 'Chấm điểm tâm trạng để xem điểm trung bình.';
+
+  @override
+  String get statsFieldSummary => 'Trường thông tin bổ sung';
+
+  @override
+  String get statsAverage => 'Trung bình';
+
+  @override
+  String get statsWalks => 'Số lần đi dạo';
+
+  @override
+  String get statsWalkTime => 'Tổng thời gian đi dạo';
+
+  @override
+  String get statsTimedWalks => 'Số lần đi dạo có ghi thời lượng';
+
+  @override
+  String get statsScaleNote =>
+      'Chỉ so sánh các điểm trên cùng một thang đánh giá.';
+
+  @override
+  String get statsNoAreaScore =>
+      'Mục này chưa có điểm trong khoảng thời gian này.';
+
+  @override
+  String get statsRelated => 'Các trang nhật ký liên quan';
+
+  @override
+  String get statsWalkMood => 'Đi dạo và tâm trạng';
+
+  @override
+  String get statsWithWalk => 'Có đánh dấu đi dạo';
+
+  @override
+  String get statsNoWalkMark => 'Không đánh dấu đi dạo';
+
+  @override
+  String get statsWalkMissing =>
+      'Để so sánh, hãy chấm điểm tâm trạng cả vào những ngày có và không đánh dấu đi dạo.';
+
+  @override
+  String get statsWalkCaution =>
+      'Một tuần là quá ngắn để đưa ra kết luận. Có thể bạn cũng đi dạo vào những ngày không đánh dấu.';
+
+  @override
+  String get statsLocalTip =>
+      'Dựa trên nhật ký của bạn · Xử lý trên thiết bị này';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Bạn thử đi dạo $minutes phút nhé? Sau đó, hãy chấm điểm tâm trạng của mình.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Xem kế hoạch đi dạo';
+
+  @override
+  String get statsCreateWalk => 'Lên kế hoạch đi dạo';
+
+  @override
+  String get statsEnableSport => 'Bật mục “Tập luyện” để lên kế hoạch đi dạo.';
+
+  @override
+  String get statsWalkDiff => 'Chênh lệch điểm tâm trạng trung bình';
+
+  @override
+  String get statsRatedDays => 'Số ngày đã chấm điểm';
+
+  @override
+  String get statsWalkDays => 'Số ngày có đánh dấu đi dạo';
+
+  @override
+  String get statsLowest => 'Điểm tâm trạng thấp nhất';
 }

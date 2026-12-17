@@ -2011,4 +2011,76 @@ class StringsBn extends Strings {
 
   @override
   String get statsNoRatings => 'গড় দেখতে আপনার মেজাজের মূল্যায়ন করুন।';
+
+  @override
+  String get statsFieldSummary => 'অতিরিক্ত ঘর';
+
+  @override
+  String get statsAverage => 'গড়';
+
+  @override
+  String get statsWalks => 'হাঁটার সংখ্যা';
+
+  @override
+  String get statsWalkTime => 'হাঁটার মোট সময়';
+
+  @override
+  String get statsTimedWalks => 'সময়সহ নথিভুক্ত হাঁটার সংখ্যা';
+
+  @override
+  String get statsScaleNote =>
+      'শুধু একই স্কেলে দেওয়া মূল্যায়নের তুলনা করা হয়।';
+
+  @override
+  String get statsNoAreaScore => 'এই সময়ে এই বিষয়ের কোনো মূল্যায়ন নেই।';
+
+  @override
+  String get statsRelated => 'সংশ্লিষ্ট লেখা';
+
+  @override
+  String get statsWalkMood => 'হাঁটা ও মেজাজ';
+
+  @override
+  String get statsWithWalk => 'হাঁটা চিহ্নিত';
+
+  @override
+  String get statsNoWalkMark => 'হাঁটা চিহ্নিত নয়';
+
+  @override
+  String get statsWalkMissing =>
+      'তুলনার জন্য হাঁটা চিহ্নিত করা আর না করা দুই ধরনের দিনেই মেজাজের মূল্যায়ন করুন।';
+
+  @override
+  String get statsWalkCaution =>
+      'এক সপ্তাহের তথ্য থেকে সিদ্ধান্তে আসা যায় না। যেসব দিনে হাঁটা চিহ্নিত করেননি, সেসব দিনেও হয়তো হেঁটেছেন।';
+
+  @override
+  String get statsLocalTip => 'আপনার ডায়েরির ভিত্তিতে · এই ডিভাইসে';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return '$minutes মিনিট হাঁটলে কেমন হয়? ফিরে এসে আপনার মেজাজের মূল্যায়ন করুন।';
+  }
+
+  @override
+  String get statsWalkPlan => 'হাঁটার পরিকল্পনা দেখুন';
+
+  @override
+  String get statsCreateWalk => 'হাঁটার পরিকল্পনা করুন';
+
+  @override
+  String get statsEnableSport =>
+      'হাঁটার পরিকল্পনা করতে “ব্যায়াম” বিষয়টি চালু করুন।';
+
+  @override
+  String get statsWalkDiff => 'মেজাজের গড় মূল্যায়নের পার্থক্য';
+
+  @override
+  String get statsRatedDays => 'মূল্যায়ন করা দিন';
+
+  @override
+  String get statsWalkDays => 'হাঁটা চিহ্নিত করা দিন';
+
+  @override
+  String get statsLowest => 'মেজাজের সর্বনিম্ন মূল্যায়ন';
 }

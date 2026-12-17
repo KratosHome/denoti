@@ -281,6 +281,7 @@ class _JournalShellState extends State<JournalShell>
                   onEdit: _edit,
                   onGoals: _openGoals,
                   onGoalsChanged: _goalsChanged,
+                  onGoal: (id) => _openGoals(focusId: id),
                   revision: revision,
                 ),
                 if (tab == 3)

@@ -18,16 +18,7 @@ class _PeriodNavigator extends StatelessWidget {
     final last = period.end(first);
     final past = last.isBefore(today);
     final previous = period.shift(first, -1);
-    final title = switch (period) {
-      _Period.week when first.month == last.month && s.localeName == 'uk' =>
-        '${first.day}–${DateFormat.yMMMMd(s.localeName).format(last)}',
-      _Period.week => _archiveRange(s, first, last),
-      _Period.month => _dateLabel(
-        DateFormat.yMMMM(s.localeName).format(first),
-        s,
-      ),
-      _Period.year => DateFormat.y(s.localeName).format(first),
-    };
+    final title = period.range(s, first);
     return Column(
       children: [
         Row(

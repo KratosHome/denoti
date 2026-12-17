@@ -2024,4 +2024,77 @@ class StringsId extends Strings {
   @override
   String get statsNoRatings =>
       'Nilai suasana hatimu untuk melihat rata-ratanya.';
+
+  @override
+  String get statsFieldSummary => 'Kolom tambahan';
+
+  @override
+  String get statsAverage => 'Rata-rata';
+
+  @override
+  String get statsWalks => 'Frekuensi jalan kaki';
+
+  @override
+  String get statsWalkTime => 'Total waktu jalan kaki';
+
+  @override
+  String get statsTimedWalks => 'Jalan kaki dengan durasi tercatat';
+
+  @override
+  String get statsScaleNote =>
+      'Hanya nilai dengan skala yang sama yang dibandingkan.';
+
+  @override
+  String get statsNoAreaScore =>
+      'Belum ada nilai untuk aspek ini pada periode ini.';
+
+  @override
+  String get statsRelated => 'Entri terkait';
+
+  @override
+  String get statsWalkMood => 'Jalan kaki dan suasana hati';
+
+  @override
+  String get statsWithWalk => 'Jalan kaki ditandai';
+
+  @override
+  String get statsNoWalkMark => 'Jalan kaki tidak ditandai';
+
+  @override
+  String get statsWalkMissing =>
+      'Untuk membandingkan, beri nilai suasana hatimu pada hari saat kamu menandai jalan kaki dan saat kamu tidak menandainya.';
+
+  @override
+  String get statsWalkCaution =>
+      'Satu minggu terlalu singkat untuk menarik kesimpulan. Mungkin kamu juga berjalan kaki pada hari yang tidak kamu tandai.';
+
+  @override
+  String get statsLocalTip => 'Berdasarkan entrimu · Di perangkat ini';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Bagaimana kalau jalan kaki selama $minutes menit? Setelah itu, nilai suasana hatimu.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Lihat rencana jalan kaki';
+
+  @override
+  String get statsCreateWalk => 'Rencanakan jalan kaki';
+
+  @override
+  String get statsEnableSport =>
+      'Aktifkan aspek Olahraga untuk merencanakan jalan kaki.';
+
+  @override
+  String get statsWalkDiff => 'Selisih rata-rata suasana hati';
+
+  @override
+  String get statsRatedDays => 'Hari yang dinilai';
+
+  @override
+  String get statsWalkDays => 'Hari dengan tanda jalan kaki';
+
+  @override
+  String get statsLowest => 'Nilai suasana hati terendah';
 }

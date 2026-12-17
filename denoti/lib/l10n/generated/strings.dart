@@ -3909,6 +3909,138 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Add a mood rating to see your average.'**
   String get statsNoRatings;
+
+  /// No description provided for @statsFieldSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional fields'**
+  String get statsFieldSummary;
+
+  /// No description provided for @statsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get statsAverage;
+
+  /// No description provided for @statsWalks.
+  ///
+  /// In en, this message translates to:
+  /// **'Walks'**
+  String get statsWalks;
+
+  /// No description provided for @statsWalkTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent walking'**
+  String get statsWalkTime;
+
+  /// No description provided for @statsTimedWalks.
+  ///
+  /// In en, this message translates to:
+  /// **'Walks with a duration'**
+  String get statsTimedWalks;
+
+  /// No description provided for @statsScaleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only ratings on the same scale are compared.'**
+  String get statsScaleNote;
+
+  /// No description provided for @statsNoAreaScore.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings for this area in this period.'**
+  String get statsNoAreaScore;
+
+  /// No description provided for @statsRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related entries'**
+  String get statsRelated;
+
+  /// No description provided for @statsWalkMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Walks and mood'**
+  String get statsWalkMood;
+
+  /// No description provided for @statsWithWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk marked'**
+  String get statsWithWalk;
+
+  /// No description provided for @statsNoWalkMark.
+  ///
+  /// In en, this message translates to:
+  /// **'No walk marked'**
+  String get statsNoWalkMark;
+
+  /// No description provided for @statsWalkMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'To compare, rate your mood on days with and without a walk marked.'**
+  String get statsWalkMissing;
+
+  /// No description provided for @statsWalkCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'One week is too short to draw conclusions. You may also have walked on days without a mark.'**
+  String get statsWalkCaution;
+
+  /// No description provided for @statsLocalTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on your entries · On this device'**
+  String get statsLocalTip;
+
+  /// No description provided for @statsWalkIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'How about a {minutes}-minute walk? Rate your mood afterwards.'**
+  String statsWalkIdea(String minutes);
+
+  /// No description provided for @statsWalkPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'View walking plan'**
+  String get statsWalkPlan;
+
+  /// No description provided for @statsCreateWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a walk'**
+  String get statsCreateWalk;
+
+  /// No description provided for @statsEnableSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable the exercise area to plan a walk.'**
+  String get statsEnableSport;
+
+  /// No description provided for @statsWalkDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference in average mood'**
+  String get statsWalkDiff;
+
+  /// No description provided for @statsRatedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with a rating'**
+  String get statsRatedDays;
+
+  /// No description provided for @statsWalkDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with a walk marked'**
+  String get statsWalkDays;
+
+  /// No description provided for @statsLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest mood rating'**
+  String get statsLowest;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

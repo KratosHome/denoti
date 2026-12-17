@@ -1,0 +1,105 @@
+part of 'insights.dart';
+
+class _FieldSummary extends StatelessWidget {
+  const _FieldSummary({required this.area, required this.values});
+
+  final Area area;
+  final Iterable<AreaEntry> values;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final number = NumberFormat.decimalPattern(s.localeName);
+    // AreaField equality includes the original name, type and unit as well as ID.
+    final fields = <AreaField, List<String>>{};
+    final sleepHours = <int>[];
+    for (final value in values) {
+      if (area.id == 'sleep' && value.duration != null) {
+        sleepHours.add(value.duration!);
+      }
+      for (final answer in value.allAnswers) {
+        if (answer.valid) (fields[answer.field] ??= []).add(answer.value);
+      }
+    }
+    if (fields.isEmpty && sleepHours.isEmpty) return const SizedBox.shrink();
+
+    List<String> measurements(Iterable<num> readings, String unit) {
+      final total = readings.fold<num>(0, (a, b) => a + b);
+      String format(num value) =>
+          [number.format(value), if (unit.isNotEmpty) unit].join(' ');
+      return [
+        '${s.totalCount} · ${format(total)}',
+        '${s.statsAverage} · ${format(total / readings.length)}',
+      ];
+    }
+
+    List<String> results(
+      AreaField field,
+      List<String> answers,
+    ) => switch (field.kind) {
+      AreaFieldKind.number => measurements(
+        answers.map((v) => num.parse(v.replaceAll(',', '.'))),
+        fieldUnit(s, field),
+      ),
+      AreaFieldKind.yesNo => [
+        '${s.areaYes} · ${number.format(answers.where((v) => v == 'yes').length)}',
+        '${s.areaNo} · ${number.format(answers.where((v) => v == 'no').length)}',
+      ],
+      AreaFieldKind.text => [s.areaFieldText],
+    };
+
+    Widget row(String label, int count, List<String> items) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 22, color: Color(0xff303750)),
+        Wrap(
+          spacing: 12,
+          runSpacing: 2,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              label,
+              style: _heading.copyWith(fontSize: 15, color: areaColor(area.id)),
+            ),
+            Text(
+              '${s.entries} · ${number.format(count)}',
+              style: _sub.copyWith(fontSize: 13),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 18,
+          runSpacing: 2,
+          children: [for (final item in items) Text(item, style: _sub)],
+        ),
+      ],
+    );
+
+    return Padding(
+      key: const ValueKey('stats-fields'),
+      padding: const EdgeInsets.only(top: 12),
+      child: _panel(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(s.statsFieldSummary, style: _heading.copyWith(fontSize: 16)),
+            if (sleepHours.isNotEmpty)
+              row(
+                s.duration,
+                sleepHours.length,
+                measurements(sleepHours, s.hours),
+              ),
+            for (final entry in fields.entries)
+              row(
+                fieldTitle(s, entry.key),
+                entry.value.length,
+                results(entry.key, entry.value),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

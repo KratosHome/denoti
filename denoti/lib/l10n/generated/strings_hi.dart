@@ -2015,4 +2015,77 @@ class StringsHi extends Strings {
 
   @override
   String get statsNoRatings => 'औसत देखने के लिए अपने मूड को रेटिंग दें।';
+
+  @override
+  String get statsFieldSummary => 'अतिरिक्त फ़ील्ड';
+
+  @override
+  String get statsAverage => 'औसत';
+
+  @override
+  String get statsWalks => 'सैर की संख्या';
+
+  @override
+  String get statsWalkTime => 'सैर का कुल समय';
+
+  @override
+  String get statsTimedWalks => 'अवधि के साथ दर्ज सैर';
+
+  @override
+  String get statsScaleNote =>
+      'सिर्फ़ एक ही पैमाने पर दी गई रेटिंग की तुलना की जाती है।';
+
+  @override
+  String get statsNoAreaScore =>
+      'इस अवधि में इस पहलू को कोई रेटिंग नहीं दी गई।';
+
+  @override
+  String get statsRelated => 'संबंधित प्रविष्टियाँ';
+
+  @override
+  String get statsWalkMood => 'सैर और मूड';
+
+  @override
+  String get statsWithWalk => 'सैर दर्ज है';
+
+  @override
+  String get statsNoWalkMark => 'सैर दर्ज नहीं है';
+
+  @override
+  String get statsWalkMissing =>
+      'तुलना के लिए उन दिनों में भी अपने मूड को रेटिंग दें जब आपने सैर दर्ज की है और उन दिनों में भी जब नहीं की है।';
+
+  @override
+  String get statsWalkCaution =>
+      'नतीजा निकालने के लिए एक हफ़्ता काफ़ी नहीं है। हो सकता है आप उन दिनों भी सैर पर गए हों जब आपने इसे दर्ज नहीं किया।';
+
+  @override
+  String get statsLocalTip => 'आपकी डायरी के आधार पर · इसी डिवाइस पर';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return '$minutes मिनट की सैर कैसी रहेगी? बाद में अपने मूड को रेटिंग दें।';
+  }
+
+  @override
+  String get statsWalkPlan => 'सैर की योजना देखें';
+
+  @override
+  String get statsCreateWalk => 'सैर की योजना बनाएँ';
+
+  @override
+  String get statsEnableSport =>
+      'सैर की योजना बनाने के लिए “व्यायाम” चालू करें।';
+
+  @override
+  String get statsWalkDiff => 'मूड की औसत रेटिंग का अंतर';
+
+  @override
+  String get statsRatedDays => 'रेटिंग वाले दिन';
+
+  @override
+  String get statsWalkDays => 'सैर दर्ज किए गए दिन';
+
+  @override
+  String get statsLowest => 'मूड की सबसे कम रेटिंग';
 }

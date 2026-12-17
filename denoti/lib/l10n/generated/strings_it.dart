@@ -2030,4 +2030,77 @@ class StringsIt extends Strings {
 
   @override
   String get statsNoRatings => 'Dai un voto al tuo umore per vedere la media.';
+
+  @override
+  String get statsFieldSummary => 'Campi aggiuntivi';
+
+  @override
+  String get statsAverage => 'Media';
+
+  @override
+  String get statsWalks => 'Passeggiate';
+
+  @override
+  String get statsWalkTime => 'Durata delle passeggiate';
+
+  @override
+  String get statsTimedWalks => 'Passeggiate con durata indicata';
+
+  @override
+  String get statsScaleNote =>
+      'Vengono confrontati solo i voti sulla stessa scala.';
+
+  @override
+  String get statsNoAreaScore =>
+      'Nessun voto per quest’area nel periodo selezionato.';
+
+  @override
+  String get statsRelated => 'Pagine correlate';
+
+  @override
+  String get statsWalkMood => 'Passeggiate e umore';
+
+  @override
+  String get statsWithWalk => 'Passeggiata segnata';
+
+  @override
+  String get statsNoWalkMark => 'Nessuna passeggiata segnata';
+
+  @override
+  String get statsWalkMissing =>
+      'Per fare un confronto, dai un voto al tuo umore sia nei giorni in cui hai segnato una passeggiata sia negli altri.';
+
+  @override
+  String get statsWalkCaution =>
+      'Una settimana è troppo poco per trarre conclusioni. Forse hai fatto altre passeggiate senza segnarle.';
+
+  @override
+  String get statsLocalTip => 'In base alle tue pagine · Su questo dispositivo';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Che ne dici di una passeggiata di $minutes minuti? Al ritorno dai un voto al tuo umore.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Vedi il piano delle passeggiate';
+
+  @override
+  String get statsCreateWalk => 'Pianifica una passeggiata';
+
+  @override
+  String get statsEnableSport =>
+      'Attiva l’area «Sport» per pianificare una passeggiata.';
+
+  @override
+  String get statsWalkDiff => 'Differenza tra i voti medi dell’umore';
+
+  @override
+  String get statsRatedDays => 'Giorni con voto';
+
+  @override
+  String get statsWalkDays => 'Giorni con passeggiata segnata';
+
+  @override
+  String get statsLowest => 'Voto più basso per l’umore';
 }

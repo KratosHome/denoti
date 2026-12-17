@@ -2033,4 +2033,77 @@ class StringsEs extends Strings {
 
   @override
   String get statsNoRatings => 'Valora tu estado de ánimo para ver la media.';
+
+  @override
+  String get statsFieldSummary => 'Campos adicionales';
+
+  @override
+  String get statsAverage => 'Media';
+
+  @override
+  String get statsWalks => 'Paseos';
+
+  @override
+  String get statsWalkTime => 'Tiempo de paseo';
+
+  @override
+  String get statsTimedWalks => 'Paseos con duración registrada';
+
+  @override
+  String get statsScaleNote =>
+      'Solo se comparan las valoraciones de la misma escala.';
+
+  @override
+  String get statsNoAreaScore =>
+      'No hay valoraciones de esta área en este periodo.';
+
+  @override
+  String get statsRelated => 'Entradas relacionadas';
+
+  @override
+  String get statsWalkMood => 'Paseos y estado de ánimo';
+
+  @override
+  String get statsWithWalk => 'Paseo marcado';
+
+  @override
+  String get statsNoWalkMark => 'Sin paseo marcado';
+
+  @override
+  String get statsWalkMissing =>
+      'Para comparar, valora tu estado de ánimo en días con y sin un paseo marcado.';
+
+  @override
+  String get statsWalkCaution =>
+      'Una semana es poco para sacar conclusiones. Quizá también diste paseos otros días sin marcarlos.';
+
+  @override
+  String get statsLocalTip => 'Según tus entradas · En este dispositivo';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return '¿Qué tal un paseo de $minutes minutos? Valora tu estado de ánimo al volver.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Ver el plan de paseos';
+
+  @override
+  String get statsCreateWalk => 'Planificar un paseo';
+
+  @override
+  String get statsEnableSport =>
+      'Activa el área «Ejercicio» para planificar un paseo.';
+
+  @override
+  String get statsWalkDiff => 'Diferencia entre las medias de ánimo';
+
+  @override
+  String get statsRatedDays => 'Días con valoración';
+
+  @override
+  String get statsWalkDays => 'Días con un paseo marcado';
+
+  @override
+  String get statsLowest => 'Valoración de ánimo más baja';
 }

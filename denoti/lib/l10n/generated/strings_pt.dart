@@ -2023,4 +2023,75 @@ class StringsPt extends Strings {
 
   @override
   String get statsNoRatings => 'Dê uma nota ao seu humor para ver a média.';
+
+  @override
+  String get statsFieldSummary => 'Campos adicionais';
+
+  @override
+  String get statsAverage => 'Média';
+
+  @override
+  String get statsWalks => 'Caminhadas';
+
+  @override
+  String get statsWalkTime => 'Tempo de caminhada';
+
+  @override
+  String get statsTimedWalks => 'Caminhadas com duração informada';
+
+  @override
+  String get statsScaleNote => 'Só são comparadas notas da mesma escala.';
+
+  @override
+  String get statsNoAreaScore => 'Não há notas para esta área neste período.';
+
+  @override
+  String get statsRelated => 'Registros relacionados';
+
+  @override
+  String get statsWalkMood => 'Caminhadas e humor';
+
+  @override
+  String get statsWithWalk => 'Caminhada marcada';
+
+  @override
+  String get statsNoWalkMark => 'Sem caminhada marcada';
+
+  @override
+  String get statsWalkMissing =>
+      'Para comparar, dê uma nota ao seu humor nos dias com e sem caminhada marcada.';
+
+  @override
+  String get statsWalkCaution =>
+      'Uma semana é pouco para tirar conclusões. Talvez você também tenha caminhado em outros dias sem marcar.';
+
+  @override
+  String get statsLocalTip => 'Com base nos seus registros · Neste dispositivo';
+
+  @override
+  String statsWalkIdea(String minutes) {
+    return 'Que tal uma caminhada de $minutes minutos? Depois, dê uma nota ao seu humor.';
+  }
+
+  @override
+  String get statsWalkPlan => 'Ver plano de caminhadas';
+
+  @override
+  String get statsCreateWalk => 'Planejar uma caminhada';
+
+  @override
+  String get statsEnableSport =>
+      'Ative a área “Exercício” para planejar uma caminhada.';
+
+  @override
+  String get statsWalkDiff => 'Diferença entre as notas médias de humor';
+
+  @override
+  String get statsRatedDays => 'Dias com nota';
+
+  @override
+  String get statsWalkDays => 'Dias com caminhada marcada';
+
+  @override
+  String get statsLowest => 'Menor nota de humor';
 }

@@ -10,6 +10,7 @@ class _Overview extends StatelessWidget {
     required this.week,
     this.onMonth,
     this.onGoals,
+    this.onWalkPlan,
     this.archiveDate,
   });
 
@@ -18,6 +19,7 @@ class _Overview extends StatelessWidget {
   final ValueChanged<DateTime> onEdit;
   final ValueChanged<DateTime>? onMonth;
   final VoidCallback? onGoals;
+  final ValueChanged<int?>? onWalkPlan;
   final _Period period;
   final DateTime first;
   final DateTime? archiveDate;
@@ -48,6 +50,17 @@ class _Overview extends StatelessWidget {
     final recent = entries.keys.toList()..sort((a, b) => b.compareTo(a));
     void open(DateTime day) =>
         _showDayDetails(context, day, data, today, onEdit, allowWeek: !archive);
+
+    void report(Area area) => _openAreaReport(
+      context,
+      area,
+      data,
+      period,
+      first,
+      today,
+      onEdit,
+      allowWeek: !archive,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -182,6 +195,7 @@ class _Overview extends StatelessWidget {
                     number,
                     active,
                     decimal,
+                    report,
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -194,6 +208,7 @@ class _Overview extends StatelessWidget {
                           active[area.id]!,
                           number,
                           decimal,
+                          () => report(area),
                         ),
                     ],
                   ),
@@ -201,7 +216,14 @@ class _Overview extends StatelessWidget {
         ],
         if (period == _Period.week && ratings.isNotEmpty) ...[
           const SizedBox(height: 12),
-          _WeekInsight(entries: entries, onDay: open),
+          _WeekInsight(
+            data: data,
+            first: first,
+            today: today,
+            onDay: open,
+            onEdit: onEdit,
+            onWalkPlan: onWalkPlan,
+          ),
         ],
         if (entries.isNotEmpty) ...[
           const SizedBox(height: 22),
@@ -252,13 +274,15 @@ class _Overview extends StatelessWidget {
 
   String _weekDetails(
     Strings s,
+    Area area,
     List<AreaEntry> values,
     NumberFormat number,
     NumberFormat decimal,
   ) {
     final minutes = values.fold(0, (sum, value) => sum + (value.duration ?? 0));
     return [
-      if (minutes > 0) '${number.format(minutes)} ${s.minutes}',
+      if (minutes > 0)
+        '${number.format(minutes)} ${area.id == 'sleep' ? s.hours : s.minutes}',
       if (_score(s, values, number, decimal) case final score?)
         score
       else if (minutes == 0)
@@ -272,39 +296,45 @@ class _Overview extends StatelessWidget {
     List<AreaEntry> values,
     NumberFormat number,
     NumberFormat decimal,
+    VoidCallback onTap,
   ) {
     final details = [
       '${s.activeDays} · ${number.format(values.length)}',
       ?_score(s, values, number, decimal),
     ];
-    return Padding(
+    return InkWell(
       key: ValueKey('overview-area-${area.id}'),
-      padding: const EdgeInsets.only(top: 14),
-      child: Row(
-        children: [
-          AreaBadge(area.id, icon: area.icon),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  areaTitle(s, area),
-                  style: _sub.copyWith(
-                    color: areaColor(area.id),
-                    fontWeight: FontWeight.w700,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            AreaBadge(area.id, icon: area.icon),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    areaTitle(s, area),
+                    style: _sub.copyWith(
+                      color: areaColor(area.id),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                Wrap(
-                  spacing: 12,
-                  children: [
-                    for (final detail in details) Text(detail, style: _sub),
-                  ],
-                ),
-              ],
+                  Wrap(
+                    spacing: 12,
+                    children: [
+                      for (final detail in details) Text(detail, style: _sub),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            const Icon(Icons.chevron_right_rounded, color: _muted, size: 18),
+          ],
+        ),
       ),
     );
   }
@@ -318,30 +348,46 @@ class _Overview extends StatelessWidget {
     NumberFormat number,
     Map<String, List<AreaEntry>> active,
     NumberFormat decimal,
+    ValueChanged<Area> onReport,
   ) {
     final date = DateFormat.MMMEd(s.localeName);
-    return Table(
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      columnWidths: const {0: FlexColumnWidth(6)},
-      children: [
-        TableRow(
+    Widget line(Widget label, Widget Function(DateTime) mark, {Area? area}) =>
+        Row(
           children: [
-            Text(s.areas, style: _heading.copyWith(fontSize: 15)),
-            for (final day in days)
-              _fit(
-                weekday.format(day),
-                size: 11,
-                color: day == (archiveDate ?? today) ? _accent : _muted,
-              ),
+            Expanded(flex: 6, child: label),
+            for (final day in days) Expanded(child: mark(day)),
+            SizedBox(
+              width: 17,
+              child: area == null
+                  ? null
+                  : const Icon(
+                      Icons.chevron_right_rounded,
+                      color: _muted,
+                      size: 17,
+                    ),
+            ),
           ],
+        );
+    return Column(
+      children: [
+        line(
+          Text(s.areas, style: _heading.copyWith(fontSize: 15)),
+          (day) => _fit(
+            weekday.format(day),
+            size: 11,
+            color: day == (archiveDate ?? today) ? _accent : _muted,
+          ),
         ),
+        const SizedBox(height: 4),
         for (final area in areas)
-          TableRow(
-            children: [
-              Padding(
-                key: ValueKey('weekly-area-${area.id}'),
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 4, 8),
-                child: Row(
+          InkWell(
+            key: ValueKey('weekly-area-${area.id}'),
+            onTap: () => onReport(area),
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: line(
+                Row(
                   children: [
                     Icon(
                       areaIcon(area.id, icon: area.icon),
@@ -358,7 +404,13 @@ class _Overview extends StatelessWidget {
                             style: _sub.copyWith(fontWeight: FontWeight.w600),
                           ),
                           Text(
-                            _weekDetails(s, active[area.id]!, number, decimal),
+                            _weekDetails(
+                              s,
+                              area,
+                              active[area.id]!,
+                              number,
+                              decimal,
+                            ),
                             style: _sub.copyWith(
                               fontSize: 11,
                               color: areaColor(area.id),
@@ -369,16 +421,16 @@ class _Overview extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              for (final day in days)
-                _weekMark(
+                (day) => _weekMark(
                   s,
                   area,
                   byDay[day]?[area.id],
                   date.format(day),
                   number,
                 ),
-            ],
+                area: area,
+              ),
+            ),
           ),
       ],
     );

@@ -1407,4 +1407,124 @@ class StringsTh extends Strings {
 
   @override
   String get cycleDetails => 'บันทึกประจำวัน';
+
+  @override
+  String get areaIconTitle => 'ไอคอนประจำด้าน';
+
+  @override
+  String get areaQuestionLabel => 'คำถามชวนเขียนโน้ต';
+
+  @override
+  String get areaQuestionHint => 'มีอะไรที่น่าจดจำบ้าง?';
+
+  @override
+  String get areaWorkPrompt => 'วันนี้มีอะไรที่เป็นไปด้วยดีบ้าง?';
+
+  @override
+  String get areaSportPrompt => 'การออกกำลังกายเป็นอย่างไรบ้าง?';
+
+  @override
+  String get areaLovePrompt => 'วันนี้อะไรทำให้เราใกล้ชิดกันมากขึ้น?';
+
+  @override
+  String get areaSleepPrompt => 'นอนหลับเป็นอย่างไรบ้าง?';
+
+  @override
+  String get areaPreviewTitle => 'ตัวอย่างการ์ดในไดอารี';
+
+  @override
+  String get areaCreate => 'สร้างด้านใหม่';
+
+  @override
+  String get areaCreated => 'เพิ่มด้านใหม่แล้ว';
+
+  @override
+  String get areaFieldsTitle => 'ช่องกรอกข้อมูลรายวัน';
+
+  @override
+  String get areaAddField => 'เพิ่มช่อง';
+
+  @override
+  String get areaEditField => 'แก้ไขช่อง';
+
+  @override
+  String get areaRemoveField => 'ลบช่อง';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'ช่องนี้จะไม่ปรากฏในรายการใหม่ แต่คำตอบเดิมจะยังอยู่';
+
+  @override
+  String get areaFieldName => 'ชื่อช่อง';
+
+  @override
+  String get areaFieldDuplicate => 'มีช่องชื่อนี้อยู่แล้ว';
+
+  @override
+  String get areaFieldKind => 'รูปแบบคำตอบ';
+
+  @override
+  String get areaFieldNumber => 'ตัวเลข';
+
+  @override
+  String get areaFieldText => 'ข้อความ';
+
+  @override
+  String get areaFieldYesNo => 'ใช่หรือไม่';
+
+  @override
+  String get areaYes => 'ใช่';
+
+  @override
+  String get areaNo => 'ไม่';
+
+  @override
+  String get areaFocus => 'เวลาที่จดจ่อกับงาน';
+
+  @override
+  String get areaMeetings => 'จำนวนครั้งที่ประชุม';
+
+  @override
+  String get areaDistance => 'ระยะทาง';
+
+  @override
+  String get areaTogether => 'เวลาที่ใช้ร่วมกัน';
+
+  @override
+  String get areaKm => 'กม.';
+
+  @override
+  String get areaExpandNote => 'ขยายโน้ต';
+
+  @override
+  String get areaApplyNote => 'กลับไปที่บันทึกประจำวัน';
+
+  @override
+  String get areaDecimalHint =>
+      'กรอกตัวเลขตั้งแต่ 0 ถึง 999999 โดยมีทศนิยมได้ไม่เกิน 3 ตำแหน่ง';
+
+  @override
+  String get areaNoteLimit => 'ไม่เกิน 2,000 ตัวอักษร';
+
+  @override
+  String get areaPreviousField => 'ช่องจากรายการก่อนหน้า';
+
+  @override
+  String get areaAnswerHint => 'คำตอบของคุณ';
+
+  @override
+  String get areaFieldSample => 'ตัวอย่างในไดอารี';
+
+  @override
+  String get areaFieldOptional => 'เว้นว่างได้ทุกช่อง';
+
+  @override
+  String get areaFieldAdded => 'เพิ่มช่องแล้ว';
+
+  @override
+  String get areaDayDraft =>
+      'การเปลี่ยนแปลงจะอยู่ในฉบับร่างจนกว่าคุณจะบันทึกรายการของวันนั้น';
+
+  @override
+  String get areaGood => 'ดี';
 }

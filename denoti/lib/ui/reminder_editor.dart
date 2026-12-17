@@ -281,7 +281,9 @@ class _ReminderEditorState extends State<_ReminderEditor>
               id: 'reminder-area',
               label: s.calendarFilter,
               value: area == null ? s.planNoArea : areaTitle(s, area),
-              icon: area == null ? Icons.layers_outlined : areaIcon(area.id),
+              icon: area == null
+                  ? Icons.layers_outlined
+                  : areaIcon(area.id, icon: area.icon),
               color: area == null ? _mint : areaColor(area.id),
               onTap: _chooseArea,
             ),

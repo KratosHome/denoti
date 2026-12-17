@@ -21,7 +21,42 @@ String scaleTitle(Strings s, AreaScale scale) => switch (scale) {
   AreaScale.hearts => s.hearts,
 };
 
-String ratingLabel(Strings s, AreaScale scale, int rating) {
+String areaQuestion(Strings s, Area area) => area.question.isNotEmpty
+    ? area.question
+    : switch (area.id) {
+        'work' => s.areaWorkPrompt,
+        'sport' => s.areaSportPrompt,
+        'love' => s.areaLovePrompt,
+        'sleep' => s.areaSleepPrompt,
+        _ => s.areaQuestionHint,
+      };
+
+String fieldTitle(Strings s, AreaField field) => field.name.isNotEmpty
+    ? field.name
+    : switch (field.id) {
+        'focus' => s.areaFocus,
+        'meetings' => s.areaMeetings,
+        'distance' => s.areaDistance,
+        'together' => s.areaTogether,
+        _ => s.metricName,
+      };
+
+String fieldUnit(Strings s, AreaField field) => field.unit.isNotEmpty
+    ? field.unit
+    : switch (field.id) {
+        'focus' => s.hours,
+        'distance' => s.areaKm,
+        'together' => s.minutes,
+        _ => '',
+      };
+
+String fieldKindTitle(Strings s, AreaFieldKind kind) => switch (kind) {
+  AreaFieldKind.number => s.areaFieldNumber,
+  AreaFieldKind.text => s.areaFieldText,
+  AreaFieldKind.yesNo => s.areaFieldYesNo,
+};
+
+String ratingLabel(Strings s, AreaScale scale, int rating, {String? areaId}) {
   switch (scale) {
     case AreaScale.points:
       final n = NumberFormat.decimalPattern(s.localeName);
@@ -29,7 +64,8 @@ String ratingLabel(Strings s, AreaScale scale, int rating) {
     case AreaScale.faces:
       return [s.mood1, s.mood2, s.mood3, s.mood4, s.mood5][rating - 1];
     case AreaScale.hearts:
-      return rating == 1 ? s.heartLow : s.heartHigh;
+      if (rating == 1) return s.heartLow;
+      return areaId == null || areaId == 'love' ? s.heartHigh : s.areaGood;
   }
 }
 
@@ -42,19 +78,42 @@ Color areaColor(String id) => switch (id) {
   _ => const Color(0xFFF8CD86),
 };
 
-IconData areaIcon(String id) => switch (id) {
-  'work' => Icons.work_outline_rounded,
-  'sport' => Icons.fitness_center_rounded,
-  'love' => Icons.favorite_border_rounded,
-  'sleep' => Icons.nightlight_outlined,
-  'cycle' => Icons.local_florist_rounded,
-  _ => Icons.star_outline_rounded,
+// The stored keys are independent of font code points and the current locale.
+// Screen readers pronounce the matching symbols in the user's system language.
+const areaIcons = {
+  'star': (Icons.star_outline_rounded, '⭐'),
+  'book': (Icons.menu_book_rounded, '📖'),
+  'work': (Icons.work_outline_rounded, '💼'),
+  'sport': (Icons.fitness_center_rounded, '🏋️'),
+  'love': (Icons.favorite_border_rounded, '❤️'),
+  'sleep': (Icons.nightlight_outlined, '🌙'),
+  'walk': (Icons.directions_walk_rounded, '🚶'),
+  'home': (Icons.home_outlined, '🏠'),
+  'food': (Icons.restaurant_rounded, '🍴'),
+  'water': (Icons.water_drop_outlined, '💧'),
+  'music': (Icons.music_note_outlined, '🎵'),
+  'art': (Icons.palette_outlined, '🎨'),
+  'learn': (Icons.school_outlined, '🎓'),
+  'money': (Icons.savings_outlined, '🐷'),
+  'bike': (Icons.directions_bike_rounded, '🚲'),
+  'sun': (Icons.wb_sunny_outlined, '☀️'),
+  'pets': (Icons.pets_rounded, '🐾'),
+  'leaf': (Icons.eco_outlined, '🌿'),
 };
 
-class AreaBadge extends StatelessWidget {
-  const AreaBadge(this.id, {super.key});
+String defaultAreaIcon(String id) => switch (id) {
+  'work' || 'sport' || 'love' || 'sleep' => id,
+  _ => 'star',
+};
 
-  final String id;
+IconData areaIcon(String id, {String icon = ''}) => id == 'cycle'
+    ? Icons.local_florist_rounded
+    : (areaIcons[icon] ?? areaIcons[defaultAreaIcon(id)]!).$1;
+
+class AreaBadge extends StatelessWidget {
+  const AreaBadge(this.id, {super.key, this.icon = ''});
+
+  final String id, icon;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +125,7 @@ class AreaBadge extends StatelessWidget {
       ),
       child: SizedBox.square(
         dimension: 32,
-        child: Icon(areaIcon(id), size: 19, color: color),
+        child: Icon(areaIcon(id, icon: icon), size: 19, color: color),
       ),
     );
   }

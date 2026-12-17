@@ -1425,4 +1425,124 @@ class StringsId extends Strings {
 
   @override
   String get cycleDetails => 'Catatan harian';
+
+  @override
+  String get areaIconTitle => 'Ikon aspek';
+
+  @override
+  String get areaQuestionLabel => 'Pertanyaan untuk catatan';
+
+  @override
+  String get areaQuestionHint => 'Apa yang paling berkesan?';
+
+  @override
+  String get areaWorkPrompt => 'Apa yang berjalan lancar hari ini?';
+
+  @override
+  String get areaSportPrompt => 'Bagaimana latihanmu?';
+
+  @override
+  String get areaLovePrompt => 'Apa yang membuat kita lebih dekat hari ini?';
+
+  @override
+  String get areaSleepPrompt => 'Bagaimana tidurmu?';
+
+  @override
+  String get areaPreviewTitle => 'Pratinjau kartu jurnal';
+
+  @override
+  String get areaCreate => 'Buat aspek';
+
+  @override
+  String get areaCreated => 'Aspek ditambahkan';
+
+  @override
+  String get areaFieldsTitle => 'Kolom harian';
+
+  @override
+  String get areaAddField => 'Tambah kolom';
+
+  @override
+  String get areaEditField => 'Edit kolom';
+
+  @override
+  String get areaRemoveField => 'Hapus kolom';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'Kolom ini tidak akan muncul lagi di entri baru. Jawaban sebelumnya tetap tersimpan.';
+
+  @override
+  String get areaFieldName => 'Nama kolom';
+
+  @override
+  String get areaFieldDuplicate => 'Sudah ada kolom dengan nama ini';
+
+  @override
+  String get areaFieldKind => 'Jenis jawaban';
+
+  @override
+  String get areaFieldNumber => 'Angka';
+
+  @override
+  String get areaFieldText => 'Teks';
+
+  @override
+  String get areaFieldYesNo => 'Ya atau tidak';
+
+  @override
+  String get areaYes => 'Ya';
+
+  @override
+  String get areaNo => 'Tidak';
+
+  @override
+  String get areaFocus => 'Waktu fokus';
+
+  @override
+  String get areaMeetings => 'Jumlah rapat';
+
+  @override
+  String get areaDistance => 'Jarak';
+
+  @override
+  String get areaTogether => 'Waktu bersama';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => 'Perluas catatan';
+
+  @override
+  String get areaApplyNote => 'Kembali ke entri harian';
+
+  @override
+  String get areaDecimalHint =>
+      'Masukkan angka dari 0 hingga 999999 dengan maksimal tiga angka di belakang koma.';
+
+  @override
+  String get areaNoteLimit => 'Maksimal 2.000 karakter';
+
+  @override
+  String get areaPreviousField => 'Kolom dari entri sebelumnya';
+
+  @override
+  String get areaAnswerHint => 'Jawabanmu';
+
+  @override
+  String get areaFieldSample => 'Pratinjau jurnal';
+
+  @override
+  String get areaFieldOptional => 'Semua kolom boleh dikosongkan.';
+
+  @override
+  String get areaFieldAdded => 'Kolom ditambahkan';
+
+  @override
+  String get areaDayDraft =>
+      'Perubahan tetap ada di draf hingga kamu menyimpan entri hari itu.';
+
+  @override
+  String get areaGood => 'Baik';
 }

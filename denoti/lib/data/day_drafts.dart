@@ -45,7 +45,9 @@ final class DaySnapshot {
 
   bool get valid => areas.entries.every(
     (record) =>
-        record.value.validDuration(record.key) && record.value.validMetric,
+        record.value.validDuration(record.key) &&
+        record.value.validMetric &&
+        record.value.validAnswers,
   );
 
   bool sameAs(DaySnapshot other) =>
@@ -69,20 +71,40 @@ final class DaySnapshot {
         if (active.contains(e.key)) e.key: e.value,
     };
     // Hidden fields must not prevent saving other changes.
-    for (final area in areas.where((a) => !a.visible)) {
+    for (final area in areas) {
       final id = area.id;
       var value = restored[id];
       if (value == null) continue;
       final original = saved.areas[id];
-      if (!value.validDuration(id)) {
+      if (!area.visible && !value.validDuration(id)) {
         value = value.copyWith(duration: original?.duration);
       }
-      if (!value.validMetric) {
+      if (!area.visible && !value.validMetric) {
         value = value.copyWith(
           metric: original?.metric,
           field: original?.field ?? '',
           unit: original?.unit ?? '',
         );
+      }
+      if (!value.validAnswers) {
+        final editable = {
+          if (area.visible)
+            for (final f in area.allFields) f.id: f.kind,
+        };
+        final previous = {
+          for (final a in original?.allAnswers ?? const <AreaAnswer>[])
+            a.field.id: a,
+        };
+        final answers = <String, AreaAnswer>{};
+        for (final answer in value.answers) {
+          final field = answer.field;
+          if (answer.valid || editable[field.id] == field.kind) {
+            answers[field.id] = answer;
+          } else if (previous[field.id] case final savedAnswer?) {
+            answers[field.id] = savedAnswer;
+          }
+        }
+        value = value.copyWith(answers: answers.values.toList());
       }
       if (value.isEmpty) {
         restored.remove(id);
@@ -121,6 +143,7 @@ final class DaySnapshot {
         'metric': e.value.metric,
         'field': e.value.field,
         'unit': e.value.unit,
+        if (e.value.answers.isNotEmpty) 'answers': e.value.answers,
       },
   });
 }

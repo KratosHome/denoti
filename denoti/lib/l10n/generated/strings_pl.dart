@@ -1422,4 +1422,124 @@ class StringsPl extends Strings {
 
   @override
   String get cycleDetails => 'Codzienne wpisy';
+
+  @override
+  String get areaIconTitle => 'Ikona sfery';
+
+  @override
+  String get areaQuestionLabel => 'Pytanie do notatki';
+
+  @override
+  String get areaQuestionHint => 'Co zapadło ci w pamięć?';
+
+  @override
+  String get areaWorkPrompt => 'Co ci się dziś udało?';
+
+  @override
+  String get areaSportPrompt => 'Jak minął trening?';
+
+  @override
+  String get areaLovePrompt => 'Co nas dziś do siebie zbliżyło?';
+
+  @override
+  String get areaSleepPrompt => 'Jak ci się spało?';
+
+  @override
+  String get areaPreviewTitle => 'Podgląd karty w dzienniku';
+
+  @override
+  String get areaCreate => 'Utwórz sferę';
+
+  @override
+  String get areaCreated => 'Dodano sferę';
+
+  @override
+  String get areaFieldsTitle => 'Pola na każdy dzień';
+
+  @override
+  String get areaAddField => 'Dodaj pole';
+
+  @override
+  String get areaEditField => 'Edytuj pole';
+
+  @override
+  String get areaRemoveField => 'Usuń pole';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'To pole nie pojawi się już w nowych wpisach. Dotychczasowe odpowiedzi pozostaną zapisane.';
+
+  @override
+  String get areaFieldName => 'Nazwa pola';
+
+  @override
+  String get areaFieldDuplicate => 'Pole o tej nazwie już istnieje';
+
+  @override
+  String get areaFieldKind => 'Rodzaj odpowiedzi';
+
+  @override
+  String get areaFieldNumber => 'Liczba';
+
+  @override
+  String get areaFieldText => 'Tekst';
+
+  @override
+  String get areaFieldYesNo => 'Tak lub nie';
+
+  @override
+  String get areaYes => 'Tak';
+
+  @override
+  String get areaNo => 'Nie';
+
+  @override
+  String get areaFocus => 'Czas skupienia';
+
+  @override
+  String get areaMeetings => 'Liczba spotkań';
+
+  @override
+  String get areaDistance => 'Dystans';
+
+  @override
+  String get areaTogether => 'Wspólny czas';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => 'Rozwiń notatkę';
+
+  @override
+  String get areaApplyNote => 'Wróć do wpisu z tego dnia';
+
+  @override
+  String get areaDecimalHint =>
+      'Wpisz liczbę od 0 do 999 999 z maksymalnie trzema miejscami po przecinku.';
+
+  @override
+  String get areaNoteLimit => 'Do 2000 znaków';
+
+  @override
+  String get areaPreviousField => 'Pole z poprzedniego wpisu';
+
+  @override
+  String get areaAnswerHint => 'Twoja odpowiedź';
+
+  @override
+  String get areaFieldSample => 'Podgląd w dzienniku';
+
+  @override
+  String get areaFieldOptional => 'Wszystkie pola są opcjonalne.';
+
+  @override
+  String get areaFieldAdded => 'Dodano pole';
+
+  @override
+  String get areaDayDraft =>
+      'Zmiany pozostaną w szkicu do czasu zapisania wpisu z tego dnia.';
+
+  @override
+  String get areaGood => 'Dobrze';
 }

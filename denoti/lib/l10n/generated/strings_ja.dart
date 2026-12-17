@@ -1376,4 +1376,121 @@ class StringsJa extends Strings {
 
   @override
   String get cycleDetails => '日々の体調記録';
+
+  @override
+  String get areaIconTitle => '項目のアイコン';
+
+  @override
+  String get areaQuestionLabel => 'メモのヒントになる質問';
+
+  @override
+  String get areaQuestionHint => '心に残ったことは？';
+
+  @override
+  String get areaWorkPrompt => '今日うまくいったことは？';
+
+  @override
+  String get areaSportPrompt => '今日の運動はどうだった？';
+
+  @override
+  String get areaLovePrompt => '今日、二人の距離が縮まったのはどんなとき？';
+
+  @override
+  String get areaSleepPrompt => 'よく眠れた？';
+
+  @override
+  String get areaPreviewTitle => '日記カードのプレビュー';
+
+  @override
+  String get areaCreate => '項目を作成';
+
+  @override
+  String get areaCreated => '項目を追加しました';
+
+  @override
+  String get areaFieldsTitle => '毎日の入力欄';
+
+  @override
+  String get areaAddField => '入力欄を追加';
+
+  @override
+  String get areaEditField => '入力欄を編集';
+
+  @override
+  String get areaRemoveField => '入力欄を削除';
+
+  @override
+  String get areaRemoveFieldHint => '新しい日記にはこの入力欄が表示されなくなります。これまでの回答は残ります。';
+
+  @override
+  String get areaFieldName => '入力欄の名前';
+
+  @override
+  String get areaFieldDuplicate => '同じ名前の入力欄がすでにあります';
+
+  @override
+  String get areaFieldKind => '回答の形式';
+
+  @override
+  String get areaFieldNumber => '数値';
+
+  @override
+  String get areaFieldText => 'テキスト';
+
+  @override
+  String get areaFieldYesNo => 'はい・いいえ';
+
+  @override
+  String get areaYes => 'はい';
+
+  @override
+  String get areaNo => 'いいえ';
+
+  @override
+  String get areaFocus => '集中した時間';
+
+  @override
+  String get areaMeetings => '会議の回数';
+
+  @override
+  String get areaDistance => '距離';
+
+  @override
+  String get areaTogether => '一緒に過ごした時間';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => 'メモを広げる';
+
+  @override
+  String get areaApplyNote => 'その日の日記に戻る';
+
+  @override
+  String get areaDecimalHint => '0〜999999の数値を小数点以下3桁までで入力してください。';
+
+  @override
+  String get areaNoteLimit => '2,000文字まで';
+
+  @override
+  String get areaPreviousField => '過去の日記の入力欄';
+
+  @override
+  String get areaAnswerHint => 'あなたの回答';
+
+  @override
+  String get areaFieldSample => '日記のプレビュー';
+
+  @override
+  String get areaFieldOptional => 'どの欄も入力は任意です。';
+
+  @override
+  String get areaFieldAdded => '入力欄を追加しました';
+
+  @override
+  String get areaDayDraft => 'その日の日記を保存するまで、変更は下書きに残ります。';
+
+  @override
+  String get areaGood => 'いい';
 }

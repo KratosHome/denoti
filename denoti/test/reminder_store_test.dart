@@ -90,7 +90,7 @@ void main() {
     expect(store.notifiedPlans(mon, 60).single.date, mon);
     final check = sqlite3.open(file, mode: OpenMode.readOnly);
     addTearDown(check.close);
-    expect(check.userVersion, 10);
+    expect(check.userVersion, 11);
     expect(check.select('PRAGMA foreign_key_check'), isEmpty);
     expect(check.select('PRAGMA quick_check').single.values.single, 'ok');
   });

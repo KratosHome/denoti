@@ -22,7 +22,7 @@ typedef Entry = ({int? mood, String note});
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 10;
+  static const _schemaVersion = 11;
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),
@@ -185,6 +185,15 @@ class JournalStore {
     if (version < 10) {
       _db.execute(_dayDraftSchema);
       _db.execute(_dayGoalsSchema);
+    }
+    if (version < 11) {
+      // NULL inherits the built-in fields, while [] explicitly disables them.
+      _db.execute('''
+        ALTER TABLE areas ADD COLUMN icon TEXT NOT NULL DEFAULT '';
+        ALTER TABLE areas ADD COLUMN question TEXT NOT NULL DEFAULT '';
+        ALTER TABLE areas ADD COLUMN fields TEXT;
+        ALTER TABLE area_entries ADD COLUMN answers TEXT NOT NULL DEFAULT '[]';
+      ''');
     }
     _db.userVersion = _schemaVersion;
   }
@@ -420,10 +429,26 @@ class JournalStore {
     visible: row['visible'] == 1,
     field: row['field'] as String,
     unit: row['unit'] as String,
+    icon: row['icon'] as String,
+    question: row['question'] as String,
+    fields: row['fields'] == null
+        ? null
+        : _readList(row['fields'], AreaField.fromJson),
   );
 
+  // SQLite stores a JSON string, while a decoded draft already has the list.
+  static List<T> _readList<T>(
+    Object? value,
+    T Function(Map<String, dynamic>) decode,
+  ) {
+    if (value == null || value == '[]') return List<T>.empty();
+    final list = value is String ? jsonDecode(value) : value;
+    return List<T>.unmodifiable(
+      (list as List).cast<Map<String, dynamic>>().map(decode),
+    );
+  }
+
   void putArea(Area value) {
-    if (value.visible) return _putArea(value);
     _transaction(() {
       _putArea(value);
       _reconcileStoredDrafts();
@@ -439,13 +464,20 @@ class JournalStore {
             !_defaults.any((a) => a.id == value.id))) {
       throw ArgumentError('An area requires an id and a display name');
     }
+    final ids = <String>{};
+    for (final field in value.allFields) {
+      if (!field.valid || !ids.add(field.id)) {
+        throw ArgumentError('An area requires valid fields with unique ids');
+      }
+    }
     _db.execute(
       '''
-      INSERT INTO areas(id, name, scale, visible, field, unit, position)
-      VALUES (?, ?, ?, ?, ?, ?, (SELECT count(*) FROM areas))
+      INSERT INTO areas(id, name, scale, visible, field, unit, icon, question, fields, position)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, (SELECT count(*) FROM areas))
       ON CONFLICT(id) DO UPDATE SET
         name = excluded.name, scale = excluded.scale, visible = excluded.visible,
-        field = excluded.field, unit = excluded.unit
+        field = excluded.field, unit = excluded.unit, icon = excluded.icon,
+        question = excluded.question, fields = excluded.fields
       WHERE areas.removed = 0
     ''',
       [
@@ -455,6 +487,9 @@ class JournalStore {
         value.visible ? 1 : 0,
         value.field,
         value.unit,
+        value.icon,
+        value.question,
+        jsonEncode(value.fields),
       ],
     );
     if (_db.updatedRows == 0) {
@@ -549,6 +584,7 @@ class JournalStore {
     metric: row['metric'] as int?,
     field: row['field'] as String,
     unit: row['unit'] as String,
+    answers: _readList(row['answers'], AreaAnswer.fromJson),
   );
 
   void save(DateTime day, Entry entry) => _writeEntry(_key(day), entry, false);
@@ -612,8 +648,8 @@ class JournalStore {
       );
       if (records.isEmpty) return;
       final insert = _db.prepare('''
-        INSERT INTO area_entries(day, area_id, scale, rating, note, duration, walk, metric, field, unit)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO area_entries(day, area_id, scale, rating, note, duration, walk, metric, field, unit, answers)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ''');
       try {
         for (final record in records) {
@@ -631,6 +667,7 @@ class JournalStore {
             value.metric,
             value.field,
             value.unit,
+            jsonEncode(value.answers),
           ]);
         }
       } finally {
@@ -658,6 +695,7 @@ class JournalStore {
     if (value.metric case final int metric) {
       RangeError.checkValueInInterval(metric, 0, AreaEntry.maxMetric, 'metric');
     }
+    if (!value.validAnswers) throw ArgumentError('Invalid area answers');
   }
 
   // The initial schema and import commit together. The JSON files remain untouched.

@@ -2805,6 +2805,240 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Daily check-ins'**
   String get cycleDetails;
+
+  /// No description provided for @areaIconTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Area icon'**
+  String get areaIconTitle;
+
+  /// No description provided for @areaQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note prompt'**
+  String get areaQuestionLabel;
+
+  /// No description provided for @areaQuestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What stood out?'**
+  String get areaQuestionHint;
+
+  /// No description provided for @areaWorkPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What went well today?'**
+  String get areaWorkPrompt;
+
+  /// No description provided for @areaSportPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your workout?'**
+  String get areaSportPrompt;
+
+  /// No description provided for @areaLovePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What brought us closer today?'**
+  String get areaLovePrompt;
+
+  /// No description provided for @areaSleepPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you sleep?'**
+  String get areaSleepPrompt;
+
+  /// No description provided for @areaPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal card preview'**
+  String get areaPreviewTitle;
+
+  /// No description provided for @areaCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create area'**
+  String get areaCreate;
+
+  /// No description provided for @areaCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Area added'**
+  String get areaCreated;
+
+  /// No description provided for @areaFieldsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily fields'**
+  String get areaFieldsTitle;
+
+  /// No description provided for @areaAddField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add field'**
+  String get areaAddField;
+
+  /// No description provided for @areaEditField.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit field'**
+  String get areaEditField;
+
+  /// No description provided for @areaRemoveField.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove field'**
+  String get areaRemoveField;
+
+  /// No description provided for @areaRemoveFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This field will no longer appear in new entries. Previous answers will be kept.'**
+  String get areaRemoveFieldHint;
+
+  /// No description provided for @areaFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Field name'**
+  String get areaFieldName;
+
+  /// No description provided for @areaFieldDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A field with this name already exists'**
+  String get areaFieldDuplicate;
+
+  /// No description provided for @areaFieldKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer type'**
+  String get areaFieldKind;
+
+  /// No description provided for @areaFieldNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get areaFieldNumber;
+
+  /// No description provided for @areaFieldText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get areaFieldText;
+
+  /// No description provided for @areaFieldYesNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes or no'**
+  String get areaFieldYesNo;
+
+  /// No description provided for @areaYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get areaYes;
+
+  /// No description provided for @areaNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get areaNo;
+
+  /// No description provided for @areaFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time'**
+  String get areaFocus;
+
+  /// No description provided for @areaMeetings.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetings'**
+  String get areaMeetings;
+
+  /// No description provided for @areaDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get areaDistance;
+
+  /// No description provided for @areaTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Time together'**
+  String get areaTogether;
+
+  /// No description provided for @areaKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get areaKm;
+
+  /// No description provided for @areaExpandNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand note'**
+  String get areaExpandNote;
+
+  /// No description provided for @areaApplyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to daily entry'**
+  String get areaApplyNote;
+
+  /// No description provided for @areaDecimalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 0 to 999999 with up to three decimal places.'**
+  String get areaDecimalHint;
+
+  /// No description provided for @areaNoteLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 2,000 characters'**
+  String get areaNoteLimit;
+
+  /// No description provided for @areaPreviousField.
+  ///
+  /// In en, this message translates to:
+  /// **'Field from a previous entry'**
+  String get areaPreviousField;
+
+  /// No description provided for @areaAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get areaAnswerHint;
+
+  /// No description provided for @areaFieldSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal preview'**
+  String get areaFieldSample;
+
+  /// No description provided for @areaFieldOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'All fields are optional.'**
+  String get areaFieldOptional;
+
+  /// No description provided for @areaFieldAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Field added'**
+  String get areaFieldAdded;
+
+  /// No description provided for @areaDayDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes stay in the draft until you save the day.'**
+  String get areaDayDraft;
+
+  /// No description provided for @areaGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get areaGood;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

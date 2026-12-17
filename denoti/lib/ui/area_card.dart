@@ -1,10 +1,13 @@
-import 'package:intl/intl.dart' show NumberFormat;
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
+
+part 'area_inputs.dart';
 
 const _ink = Color(0xff211a3f);
 const _accent = Color(0xffc2b0ff);
@@ -40,11 +43,13 @@ class RatingRow extends StatelessWidget {
     required this.rating,
     required this.onChanged,
     this.area,
+    this.keyPrefix,
   });
   final AreaScale scale;
   final int? rating;
   final ValueChanged<int?> onChanged;
   final Area? area;
+  final String? keyPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -54,11 +59,12 @@ class RatingRow extends StatelessWidget {
     final numbers = NumberFormat.decimalPattern(s.localeName);
     final big = area == null;
     final title = big ? s.mood : areaTitle(s, area!);
+    final prefix = keyPrefix ?? (big ? 'mood' : 'area-${area!.id}');
     final options = <Widget>[];
     for (int i = 1; i <= count; i++) {
       final value = i;
       final selected = value == rating;
-      final text = ratingLabel(s, scale, value);
+      final text = ratingLabel(s, scale, value, areaId: area?.id);
       final label = big ? text : '$title · $text';
       final fg = selected
           ? (hearts ? _pink : _ink)
@@ -77,7 +83,7 @@ class RatingRow extends StatelessWidget {
           message: label,
           excludeFromSemantics: true,
           child: InkWell(
-            key: ValueKey(big ? 'mood-$value' : 'area-${area!.id}-rate-$value'),
+            key: ValueKey(big ? '$prefix-$value' : '$prefix-rate-$value'),
             borderRadius: shape,
             onTap: () => onChanged(selected ? null : value),
             child: ExcludeSemantics(
@@ -174,10 +180,11 @@ class RatingRow extends StatelessWidget {
   }
 }
 
-class AreaCard extends StatelessWidget {
+class AreaCard extends StatefulWidget {
   const AreaCard({
     super.key,
     required this.area,
+    required this.day,
     required this.entry,
     required this.onChanged,
     required this.onEdit,
@@ -185,260 +192,345 @@ class AreaCard extends StatelessWidget {
   });
 
   final Area area;
+  final DateTime day;
   final AreaEntry entry;
   final ValueChanged<AreaEntry> onChanged;
   final VoidCallback onEdit;
   final Widget? counter;
 
   @override
+  State<AreaCard> createState() => _AreaCardState();
+}
+
+class _AreaCardState extends State<AreaCard> {
+  int _revision = 0;
+
+  Future<void> _expand() async {
+    FocusScope.of(context).unfocus();
+    final day = widget.day;
+    final area = widget.area;
+    final original = widget.entry;
+    final result = await showModalBottomSheet<AreaEntry>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      backgroundColor: const Color(0xff101528),
+      builder: (_) => _AreaEditor(area: area, day: day, initial: original),
+    );
+    if (!mounted ||
+        result == null ||
+        result == original ||
+        widget.day != day ||
+        widget.area.id != area.id ||
+        widget.entry != original) {
+      return;
+    }
+    // Recreate this card's text inputs, including their selection and undo history.
+    setState(() => _revision++);
+    widget.onChanged(result);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final area = widget.area;
     final id = area.id;
     final title = areaTitle(s, area);
-    final noteLabel = '${s.areaNote} · $title';
-    final color = areaColor(id);
-    final scale = entry.rating == null ? area.scale : entry.scale;
-    final hasMetric = entry.metric != null;
-    final field = hasMetric ? entry.field : area.field;
-    final unit = hasMetric ? entry.unit : area.unit;
-    final isSport = id == 'sport';
-
     return JournalCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              AreaBadge(id),
+              AreaBadge(id, icon: area.icon),
               const SizedBox(width: 10),
               Expanded(child: Text(title, style: _title)),
               IconButton(
+                key: ValueKey('area-$id-expand'),
+                onPressed: _expand,
+                tooltip: '${s.areaExpandNote} · $title',
+                color: areaColor(id),
+                icon: const Icon(Icons.open_in_full_rounded, size: 19),
+              ),
+              IconButton(
                 key: ValueKey('area-$id-edit'),
-                onPressed: onEdit,
+                onPressed: widget.onEdit,
                 tooltip: '${s.editArea} · $title',
-                visualDensity: VisualDensity.compact,
                 color: _muted,
                 icon: const Icon(Icons.tune_rounded, size: 20),
               ),
             ],
           ),
           const SizedBox(height: 9),
-          RatingRow(
+          _AreaFields(
+            key: ValueKey((id, widget.day, _revision)),
             area: area,
-            scale: scale,
-            rating: entry.rating,
-            onChanged: (v) => onChanged(
-              entry.copyWith(scale: v == null ? area.scale : scale, rating: v),
-            ),
+            entry: widget.entry,
+            counter: widget.counter,
+            onChanged: widget.onChanged,
           ),
-          if (scale != area.scale)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                s.scaleHint,
-                style: const TextStyle(fontSize: 12, color: _muted),
-              ),
-            ),
-          ?counter,
-          const SizedBox(height: 12),
-          Semantics(
-            label: noteLabel,
-            child: TextFormField(
-              key: ValueKey('area-$id-note'),
-              initialValue: entry.note,
-              minLines: 3,
-              maxLines: 9,
-              textAlignVertical: TextAlignVertical.top,
-              textCapitalization: TextCapitalization.sentences,
-              cursorColor: color,
-              style: const TextStyle(
-                fontSize: 15,
-                color: Color(0xfff6f6ff),
-                height: 1.45,
-              ),
-              onChanged: (note) => onChanged(entry.copyWith(note: note)),
-              decoration: _input(color).copyWith(
-                hint: ExcludeSemantics(
-                  child: Text(
-                    noteLabel,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xff9ca6c3),
-                      fontSize: 15,
-                      height: 1.45,
-                    ),
-                  ),
-                ),
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-                prefix: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: Icon(Icons.edit_outlined, size: 18, color: color),
-                ),
-                contentPadding: const EdgeInsets.all(12),
-              ),
-            ),
-          ),
-          if (isSport || id == 'sleep')
-            _Measure(
-              key: ValueKey('area-$id-duration'),
-              title: s.duration,
-              icon: Icons.timer_outlined,
-              unit: isSport ? s.minutes : s.hours,
-              max: AreaEntry.maxDuration(id),
-              color: color,
-              value: entry.duration,
-              onChange: (v) => onChanged(entry.copyWith(duration: v)),
-            ),
-          if (isSport)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FilterChip(
-                key: const ValueKey('area-sport-walk'),
-                selected: entry.walk,
-                onSelected: (v) => onChanged(entry.copyWith(walk: v)),
-                visualDensity: VisualDensity.compact,
-                backgroundColor: _well,
-                selectedColor: color.withValues(alpha: .15),
-                checkmarkColor: color,
-                avatar: entry.walk
-                    ? null
-                    : Icon(
-                        Icons.directions_walk_rounded,
-                        size: 18,
-                        color: color,
-                      ),
-                label: Text(s.walk),
-                labelStyle: TextStyle(
-                  color: entry.walk ? color : _muted,
-                  fontWeight: FontWeight.w600,
-                ),
-                side: BorderSide(color: entry.walk ? color : _edge),
-              ),
-            ),
-          if (field.isNotEmpty)
-            _Measure(
-              key: ValueKey('area-$id-metric'),
-              title: field,
-              icon: Icons.straighten_rounded,
-              unit: unit,
-              max: AreaEntry.maxMetric,
-              color: color,
-              value: entry.metric,
-              onChange: (v) => onChanged(
-                entry.copyWith(
-                  metric: v,
-                  field: v == null ? '' : field,
-                  unit: v == null ? '' : unit,
-                ),
-              ),
-            ),
         ],
       ),
     );
   }
 }
 
-InputDecoration _input(Color color) {
-  OutlineInputBorder outline(Color c) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(13),
-    borderSide: BorderSide(color: c),
-  );
-  return InputDecoration(
-    filled: true,
-    fillColor: _well,
-    isDense: true,
-    hintStyle: const TextStyle(color: Color(0xff9ca6c3)),
-    enabledBorder: outline(_edge),
-    focusedBorder: outline(color),
-    border: outline(_edge),
-  );
+class _AreaEditor extends StatefulWidget {
+  const _AreaEditor({
+    required this.area,
+    required this.day,
+    required this.initial,
+  });
+
+  final Area area;
+  final DateTime day;
+  final AreaEntry initial;
+
+  @override
+  State<_AreaEditor> createState() => _AreaEditorState();
 }
 
-class _Measure extends StatelessWidget {
-  const _Measure({
-    super.key,
-    required this.title,
-    required this.icon,
-    required this.unit,
-    required this.max,
-    required this.color,
-    required this.value,
-    required this.onChange,
-  });
-  final String title, unit;
-  final IconData icon;
-  final int max;
-  final Color color;
-  final int? value;
-  final ValueChanged<int?> onChange;
+class _AreaEditorState extends State<_AreaEditor> {
+  late AreaEntry _draft = widget.initial;
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final number = NumberFormat('0', s.localeName);
-    final range = '${number.format(0)}–${number.format(max)}';
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Row(
+    final area = widget.area;
+    final id = area.id;
+    final valid =
+        _draft.validDuration(id) && _draft.validMetric && _draft.validAnswers;
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(icon, size: 18, color: _muted),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
+              Row(
+                children: [
+                  AreaBadge(id, icon: area.icon),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          areaTitle(s, area),
+                          style: _title.copyWith(fontSize: 21),
+                        ),
+                        Text(
+                          DateFormat.MMMMEEEEd(s.localeName).format(widget.day),
+                          style: const TextStyle(fontSize: 13, color: _muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    key: ValueKey('area-$id-cancel'),
+                    onPressed: () => Navigator.pop(context),
+                    tooltip: s.cancel,
                     color: _muted,
-                    fontWeight: FontWeight.w600,
+                    icon: const Icon(Icons.close_rounded),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 146),
-                  child: TextFormField(
-                    initialValue: value == null ? '' : number.format(value),
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.done,
-                    textAlign: TextAlign.end,
-                    inputFormatters: [JournalIntegerFormatter()],
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    onChanged: (text) =>
-                        onChange(int.tryParse(asciiDigits(text))),
-                    decoration: _input(color).copyWith(
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      hintText: '—',
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 11,
-                        horizontal: 10,
-                      ),
-                      suffixText: unit.isEmpty ? null : ' $unit',
-                      suffixStyle: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      constraints: const BoxConstraints(minHeight: 44),
-                    ),
+              const SizedBox(height: 20),
+              _AreaFields(
+                area: area,
+                entry: _draft,
+                expanded: true,
+                onChanged: (v) => setState(() => _draft = v),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                s.areaDayDraft,
+                style: const TextStyle(fontSize: 13, color: _muted),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                key: ValueKey('area-$id-apply'),
+                onPressed: valid ? () => Navigator.pop(context, _draft) : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: _accent,
+                  foregroundColor: _ink,
+                  minimumSize: const Size.fromHeight(48),
+                  textStyle: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
+                child: Text(s.areaApplyNote, textAlign: TextAlign.center),
               ),
             ],
           ),
-          if (value != null && value! > max)
-            Text(
-              '${s.invalidNumber} ($range)',
-              style: const TextStyle(color: _pink),
-            ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _AreaFields extends StatelessWidget {
+  const _AreaFields({
+    super.key,
+    required this.area,
+    required this.entry,
+    required this.onChanged,
+    this.expanded = false,
+    this.counter,
+  });
+
+  final Area area;
+  final AreaEntry entry;
+  final bool expanded;
+  final ValueChanged<AreaEntry> onChanged;
+  final Widget? counter;
+
+  void _answer(AreaField field, String value) {
+    final answers = {
+      for (final answer in entry.allAnswers) answer.field.id: answer,
+    };
+    if (value.trim().isEmpty) {
+      answers.remove(field.id);
+    } else {
+      answers[field.id] = AreaAnswer(field: field, value: value);
+    }
+    onChanged(
+      entry.copyWith(
+        answers: answers.values.toList(),
+        metric: null,
+        field: '',
+        unit: '',
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final id = area.id;
+    final prefix = expanded ? 'area-$id-full' : 'area-$id';
+    final color = areaColor(id);
+    final scale = entry.rating == null ? area.scale : entry.scale;
+    final isSport = id == 'sport';
+    final configured = {for (final f in area.allFields) f.id: f};
+    final answers = {for (final a in entry.allAnswers) a.field.id: a};
+    final fields = {
+      ...configured,
+      for (final a in answers.values) a.field.id: a.field,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (expanded) ...[
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            children: [
+              Text(s.calendarAreaScore, style: _title.copyWith(fontSize: 15)),
+              if (entry.rating case final rating?)
+                Text(
+                  ratingLabel(s, scale, rating, areaId: id),
+                  style: TextStyle(color: color),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
+        RatingRow(
+          area: area,
+          scale: scale,
+          keyPrefix: prefix,
+          rating: entry.rating,
+          onChanged: (v) => onChanged(
+            entry.copyWith(scale: v == null ? area.scale : scale, rating: v),
+          ),
+        ),
+        if (scale != area.scale)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              s.scaleHint,
+              style: const TextStyle(fontSize: 12, color: _muted),
+            ),
+          ),
+        ?counter,
+        const SizedBox(height: 14),
+        Text(
+          areaQuestion(s, area),
+          style: _title.copyWith(
+            fontSize: expanded ? 16 : 14,
+            color: expanded ? _title.color : _muted,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _NoteInput(
+          inputKey: '$prefix-note',
+          label: '${s.areaNote} · ${areaTitle(s, area)}',
+          color: color,
+          expanded: expanded,
+          note: entry.note,
+          onChanged: (note) => onChanged(entry.copyWith(note: note)),
+        ),
+        if (isSport || id == 'sleep')
+          _Measure(
+            key: ValueKey('$prefix-duration'),
+            title: s.duration,
+            icon: Icons.timer_outlined,
+            unit: isSport ? s.minutes : s.hours,
+            maximum: AreaEntry.maxDuration(id),
+            integer: true,
+            valid: entry.validDuration(id),
+            color: color,
+            value: entry.duration == null
+                ? ''
+                : NumberFormat('0', s.localeName).format(entry.duration),
+            onChanged: (text) =>
+                onChanged(entry.copyWith(duration: int.tryParse(text))),
+          ),
+        if (isSport)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilterChip(
+              key: ValueKey('$prefix-walk'),
+              selected: entry.walk,
+              onSelected: (v) => onChanged(entry.copyWith(walk: v)),
+              visualDensity: VisualDensity.compact,
+              backgroundColor: _well,
+              selectedColor: color.withValues(alpha: .15),
+              checkmarkColor: color,
+              avatar: entry.walk
+                  ? null
+                  : Icon(Icons.directions_walk_rounded, size: 18, color: color),
+              label: Text(s.walk),
+              labelStyle: TextStyle(
+                color: entry.walk ? color : _muted,
+                fontWeight: FontWeight.w600,
+              ),
+              side: BorderSide(color: entry.walk ? color : _edge),
+            ),
+          ),
+        for (final field in fields.values)
+          _AnswerInput(
+            key: ValueKey(field),
+            inputKey: field.id == 'legacy'
+                ? '$prefix-metric'
+                : '$prefix-field-${field.id}',
+            field: field,
+            historical: configured[field.id] != field,
+            answer: answers[field.id],
+            color: color,
+            onChanged: (text) => _answer(field, text),
+          ),
+      ],
     );
   }
 }

@@ -1430,4 +1430,124 @@ class StringsNl extends Strings {
 
   @override
   String get cycleDetails => 'Dagelijkse registraties';
+
+  @override
+  String get areaIconTitle => 'Symbool voor het gebied';
+
+  @override
+  String get areaQuestionLabel => 'Vraag voor je notitie';
+
+  @override
+  String get areaQuestionHint => 'Wat is je bijgebleven?';
+
+  @override
+  String get areaWorkPrompt => 'Wat ging er vandaag goed?';
+
+  @override
+  String get areaSportPrompt => 'Hoe ging je training?';
+
+  @override
+  String get areaLovePrompt => 'Wat bracht ons vandaag dichter bij elkaar?';
+
+  @override
+  String get areaSleepPrompt => 'Hoe heb je geslapen?';
+
+  @override
+  String get areaPreviewTitle => 'Voorbeeld van de dagboekkaart';
+
+  @override
+  String get areaCreate => 'Maak gebied aan';
+
+  @override
+  String get areaCreated => 'Gebied toegevoegd';
+
+  @override
+  String get areaFieldsTitle => 'Dagelijkse velden';
+
+  @override
+  String get areaAddField => 'Voeg veld toe';
+
+  @override
+  String get areaEditField => 'Wijzig veld';
+
+  @override
+  String get areaRemoveField => 'Verwijder veld';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'Dit veld verschijnt niet meer op nieuwe dagboekpagina’s. Eerdere antwoorden blijven bewaard.';
+
+  @override
+  String get areaFieldName => 'Veldnaam';
+
+  @override
+  String get areaFieldDuplicate => 'Er bestaat al een veld met deze naam';
+
+  @override
+  String get areaFieldKind => 'Type antwoord';
+
+  @override
+  String get areaFieldNumber => 'Getal';
+
+  @override
+  String get areaFieldText => 'Tekst';
+
+  @override
+  String get areaFieldYesNo => 'Ja of nee';
+
+  @override
+  String get areaYes => 'Ja';
+
+  @override
+  String get areaNo => 'Nee';
+
+  @override
+  String get areaFocus => 'Focustijd';
+
+  @override
+  String get areaMeetings => 'Aantal vergaderingen';
+
+  @override
+  String get areaDistance => 'Afstand';
+
+  @override
+  String get areaTogether => 'Tijd samen';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => 'Vergroot notitie';
+
+  @override
+  String get areaApplyNote => 'Terug naar de dagboekpagina';
+
+  @override
+  String get areaDecimalHint =>
+      'Vul een getal van 0 tot en met 999999 in met maximaal drie decimalen.';
+
+  @override
+  String get areaNoteLimit => 'Maximaal 2.000 tekens';
+
+  @override
+  String get areaPreviousField => 'Veld van een eerdere pagina';
+
+  @override
+  String get areaAnswerHint => 'Je antwoord';
+
+  @override
+  String get areaFieldSample => 'Voorbeeld in het dagboek';
+
+  @override
+  String get areaFieldOptional => 'Alle velden zijn optioneel.';
+
+  @override
+  String get areaFieldAdded => 'Veld toegevoegd';
+
+  @override
+  String get areaDayDraft =>
+      'Wijzigingen blijven in het concept staan totdat je de dagboekpagina bewaart.';
+
+  @override
+  String get areaGood => 'Goed';
 }

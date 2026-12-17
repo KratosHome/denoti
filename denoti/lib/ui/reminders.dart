@@ -148,7 +148,11 @@ class _ReminderListState extends State<_ReminderList>
     final store = widget.store;
     final List<({ReminderItem item, DateTime? next, int rank})> rows;
     final List<PlannedAlert> tasks;
+    final Map<String, String> icons;
     try {
+      icons = {
+        for (final a in store.listAreas(includeRemoved: true)) a.id: a.icon,
+      };
       rows =
           store.reminders().map((item) {
             final next = _nextReminder(item, now);
@@ -231,7 +235,10 @@ class _ReminderListState extends State<_ReminderList>
           ),
           const SizedBox(height: 12),
           _RepeatGroup(
-            children: [for (final row in rows) _row(s, row.item, row.next)],
+            children: [
+              for (final row in rows)
+                _row(s, row.item, row.next, icons[row.item.draft.areaId] ?? ''),
+            ],
           ),
         ],
         const SizedBox(height: 14),
@@ -264,7 +271,7 @@ class _ReminderListState extends State<_ReminderList>
     );
   }
 
-  Widget _row(Strings s, ReminderItem item, DateTime? next) {
+  Widget _row(Strings s, ReminderItem item, DateTime? next, String icon) {
     final draft = item.draft;
     final area = draft.areaId;
     final status = next == null
@@ -274,7 +281,9 @@ class _ReminderListState extends State<_ReminderList>
         : null;
     return _ReminderLine(
       id: 'reminder-open-${item.id}',
-      icon: area == null ? Icons.notifications_none_rounded : areaIcon(area),
+      icon: area == null
+          ? Icons.notifications_none_rounded
+          : areaIcon(area, icon: icon),
       color: status != null
           ? _soft
           : area == null
@@ -436,7 +445,7 @@ class _ReminderDetailsState extends State<_ReminderDetails>
               _ReminderLine(
                 icon: area == null
                     ? Icons.notifications_none_rounded
-                    : areaIcon(area.id),
+                    : areaIcon(area.id, icon: area.icon),
                 color: area == null ? _mint : areaColor(area.id),
                 label: draft.title,
                 titleFirst: true,

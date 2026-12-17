@@ -33,6 +33,7 @@ void main() {
                 child: StatefulBuilder(
                   builder: (context, update) => AreaCard(
                     area: area,
+                    day: DateTime(2026, 12, 15),
                     entry: entry,
                     onChanged: (value) => update(() => entry = value),
                     onEdit: () {},
@@ -48,7 +49,10 @@ void main() {
         final strings = Strings.of(tester.element(field));
         final label = '${strings.areaNote} · ${strings.work}';
         final hint = find.text(label);
-        final editor = find.byType(EditableText);
+        final editor = find.descendant(
+          of: field,
+          matching: find.byType(EditableText),
+        );
         final editable = tester.widget<EditableText>(editor);
         expect(editable.minLines, 3);
         expect(editable.maxLines, 9);

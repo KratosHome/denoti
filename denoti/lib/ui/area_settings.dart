@@ -3,8 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'area_card.dart' show JournalCard, RatingRow;
+import 'area_fields_editor.dart';
 import 'area_style.dart';
 import 'tracker_settings.dart';
+
+part 'area_preview.dart';
 
 const _accent = Color(0xffc2b0ff);
 const _card = Color(0xff1a2036);
@@ -25,7 +29,7 @@ Future<void> manageAreas(
   scrolls: true,
 );
 
-Future<void> addArea(
+Future<Area?> addArea(
   BuildContext context,
   JournalStore store,
   VoidCallback onChanged,
@@ -36,21 +40,23 @@ Future<void> addArea(
     _AreaPicker(store, onChanged),
   );
   if (create == true && context.mounted) {
-    await editArea(context, store, onChanged);
+    return editArea(context, store, onChanged);
   }
+  return null;
 }
 
-Future<void> editArea(
+Future<Area?> editArea(
   BuildContext context,
   JournalStore store,
   VoidCallback onChanged, {
   Area? area,
-}) {
+}) async {
   if (area?.id == 'cycle') {
-    return showTrackerSettings(context, store, onChanged);
+    await showTrackerSettings(context, store, onChanged);
+    return null;
   }
   final s = Strings.of(context);
-  return _sheet<void>(
+  return _sheet<Area>(
     context,
     area == null ? s.customArea : s.editArea,
     _AreaEditor(store, onChanged, area, area == null ? '' : areaTitle(s, area)),
@@ -222,7 +228,7 @@ class _AreaPickerState extends State<_AreaPicker> {
     return ListTile(
       key: ValueKey('template-${area.id}'),
       contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 0, 12, 0),
-      leading: AreaBadge(area.id),
+      leading: AreaBadge(area.id, icon: area.icon),
       title: Text(
         name == original ? name : '$name · $original',
         style: TextStyle(
@@ -333,6 +339,7 @@ class _AreaManager extends StatefulWidget {
 
 class _AreaManagerState extends State<_AreaManager> {
   List<Area>? _areas;
+  Area? _added;
   bool _saveError = false;
 
   @override
@@ -351,8 +358,14 @@ class _AreaManagerState extends State<_AreaManager> {
   }
 
   void _changed() {
+    _added = null;
     setState(_load);
     widget.onChanged();
+  }
+
+  Future<void> _add() async {
+    final area = await addArea(context, widget.store, _changed);
+    if (mounted && area != null) setState(() => _added = area);
   }
 
   Future<void> _remove(Area area) async {
@@ -379,11 +392,17 @@ class _AreaManagerState extends State<_AreaManager> {
   Widget _row(Area area, int index) {
     final s = Strings.of(context);
     final title = areaTitle(s, area);
-    final detail = area.id == 'cycle'
-        ? s.periodHistory
-        : area.visible
-        ? scaleTitle(s, area.scale)
-        : s.hidden;
+    final detail = switch (area.id) {
+      'cycle' => s.periodHistory,
+      _ when !area.visible => s.hidden,
+      _ => [
+        scaleTitle(s, area.scale),
+        if (area.id == 'sport' || area.id == 'sleep')
+          s.duration
+        else if (area.allFields.firstOrNull case final first?)
+          fieldTitle(s, first),
+      ].join(' · '),
+    };
     return Padding(
       key: ValueKey(area.id),
       padding: const EdgeInsets.symmetric(vertical: 3),
@@ -405,7 +424,7 @@ class _AreaManagerState extends State<_AreaManager> {
                   padding: const EdgeInsetsDirectional.fromSTEB(12, 13, 2, 13),
                   child: Row(
                     children: [
-                      AreaBadge(area.id),
+                      AreaBadge(area.id, icon: area.icon),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -421,6 +440,8 @@ class _AreaManagerState extends State<_AreaManager> {
                             ),
                             Text(
                               detail,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: _caption.copyWith(fontSize: 13),
                             ),
                           ],
@@ -509,7 +530,7 @@ class _AreaManagerState extends State<_AreaManager> {
                 FilledButton.icon(
                   key: const ValueKey('area-new'),
                   style: _buttonStyle(secondary: true),
-                  onPressed: () => addArea(context, widget.store, _changed),
+                  onPressed: _add,
                   icon: const Icon(Icons.add_rounded),
                   label: Text(s.addArea),
                 ),
@@ -520,6 +541,11 @@ class _AreaManagerState extends State<_AreaManager> {
         ),
         if (_saveError)
           Text(s.saveError, style: const TextStyle(color: _danger)),
+        if (_added case final added?)
+          AreaCreatedNotice(
+            area: added,
+            onDismiss: () => setState(() => _added = null),
+          ),
         const SizedBox(height: 10),
         FilledButton(
           key: const ValueKey('area-done'),
@@ -560,8 +586,11 @@ class _AreaEditor extends StatefulWidget {
 
 class _AreaEditorState extends State<_AreaEditor> {
   late final _name = TextEditingController(text: widget.title);
-  late final _field = TextEditingController(text: widget.area?.field);
-  late final _unit = TextEditingController(text: widget.area?.unit);
+  late final _question = TextEditingController(text: widget.area?.question);
+  late final _id =
+      widget.area?.id ?? 'extra${DateTime.now().microsecondsSinceEpoch}';
+  late String _icon = widget.area?.icon ?? '';
+  late List<AreaField> _fields = widget.area?.allFields ?? const [];
   final _nameFocus = FocusNode();
   late bool _visible = widget.area?.visible ?? true;
   late AreaScale _scale = widget.area?.scale ?? AreaScale.faces;
@@ -572,14 +601,29 @@ class _AreaEditorState extends State<_AreaEditor> {
   void dispose() {
     _nameFocus.dispose();
     _name.dispose();
-    _field.dispose();
-    _unit.dispose();
+    _question.dispose();
     super.dispose();
   }
 
   void _invalidName(String error) {
     setState(() => _nameError = error);
     _nameFocus.requestFocus();
+  }
+
+  Area get _area => Area(
+    id: _id,
+    name: _name.text.trim(),
+    scale: _scale,
+    visible: _visible,
+    icon: _icon,
+    question: _question.text.trim(),
+    fields: _fields,
+  );
+
+  Future<void> _chooseIcon() async {
+    final selected = await _pickIcon(context, _area);
+    if (!mounted || selected == null) return;
+    setState(() => _icon = selected == defaultAreaIcon(_id) ? '' : selected);
   }
 
   void _save() {
@@ -593,15 +637,7 @@ class _AreaEditorState extends State<_AreaEditor> {
     final defaultName = existing == null
         ? ''
         : areaTitle(s, existing.copyWith(name: ''));
-    final field = _field.text.trim();
-    final area = Area(
-      id: existing?.id ?? 'extra${DateTime.now().microsecondsSinceEpoch}',
-      name: name == defaultName ? '' : name,
-      scale: _scale,
-      visible: _visible,
-      field: field,
-      unit: field.isEmpty ? '' : _unit.text.trim(),
-    );
+    final area = _area.copyWith(name: name == defaultName ? '' : name);
     try {
       final duplicate = widget.store
           .listAreas(includeRemoved: true)
@@ -620,7 +656,7 @@ class _AreaEditorState extends State<_AreaEditor> {
       return;
     }
     widget.onChanged();
-    Navigator.pop(context);
+    Navigator.pop(context, area);
   }
 
   InputDecoration _decoration(String label, {String? hint, String? error}) {
@@ -731,26 +767,48 @@ class _AreaEditorState extends State<_AreaEditor> {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final unitEnabled = _field.text.trim().isNotEmpty;
+    final area = _area;
+    final color = areaColor(_id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 8),
-        TextField(
-          key: const ValueKey('area-name'),
-          controller: _name,
-          focusNode: _nameFocus,
-          textCapitalization: TextCapitalization.sentences,
-          textInputAction: TextInputAction.next,
-          maxLength: 24,
-          decoration: _decoration(
-            s.areaName,
-            hint: s.areaExample,
-            error: _nameError,
-          ),
-          onChanged: (_) {
-            if (_nameError != null) setState(() => _nameError = null);
-          },
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconButton.filledTonal(
+              key: const ValueKey('area-icon'),
+              tooltip: s.areaIconTitle,
+              style: IconButton.styleFrom(
+                backgroundColor: color.withValues(alpha: .12),
+                foregroundColor: color,
+                minimumSize: const Size.square(56),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: color.withValues(alpha: .35)),
+                ),
+              ),
+              onPressed: _chooseIcon,
+              icon: Icon(areaIcon(_id, icon: _icon)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                key: const ValueKey('area-name'),
+                controller: _name,
+                focusNode: _nameFocus,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+                maxLength: 24,
+                decoration: _decoration(
+                  s.areaName,
+                  hint: s.areaExample,
+                  error: _nameError,
+                ),
+                onChanged: (_) => setState(() => _nameError = null),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 20),
         Text(
@@ -766,29 +824,38 @@ class _AreaEditorState extends State<_AreaEditor> {
           ),
         ),
         const SizedBox(height: 10),
-        Text(s.scaleHint, style: _caption),
+        if (widget.area != null) Text(s.scaleHint, style: _caption),
         if (widget.area?.id == 'love')
           _privateSettings(widget.store, widget.onChanged),
-        const SizedBox(height: 24),
-        TextField(
-          key: const ValueKey('area-field'),
-          controller: _field,
-          maxLength: 20,
-          textCapitalization: TextCapitalization.sentences,
-          textInputAction: TextInputAction.next,
-          decoration: _decoration(s.metricName, hint: s.metricExample),
-          onChanged: (v) {
-            if (unitEnabled != v.trim().isNotEmpty) setState(() {});
-          },
-        ),
         const SizedBox(height: 18),
-        TextField(
-          key: const ValueKey('area-unit'),
-          controller: _unit,
-          maxLength: 6,
-          enabled: unitEnabled,
-          decoration: _decoration(s.unit),
+        Text(
+          s.areaFieldsTitle,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
+        const SizedBox(height: 14),
+        TextField(
+          key: const ValueKey('area-question'),
+          controller: _question,
+          maxLength: 120,
+          minLines: 1,
+          maxLines: 3,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.done,
+          decoration: _decoration(
+            s.areaQuestionLabel,
+            hint: areaQuestion(s, area.copyWith(question: '')),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        if (_id == 'sport' || _id == 'sleep') _DurationLabel(s: s, id: _id),
+        AreaFieldsEditor(
+          areaName: area.name,
+          fields: _fields,
+          onChanged: (value) => setState(() => _fields = value),
+        ),
+        const SizedBox(height: 20),
+        _AreaPreview(key: ValueKey(_scale), area: area),
         const SizedBox(height: 12),
         SwitchListTile.adaptive(
           key: const ValueKey('area-visible'),
@@ -807,7 +874,10 @@ class _AreaEditorState extends State<_AreaEditor> {
           key: const ValueKey('area-save'),
           style: _buttonStyle(),
           onPressed: _save,
-          child: Text(s.saveArea, textAlign: TextAlign.center),
+          child: Text(
+            widget.area == null ? s.areaCreate : s.saveArea,
+            textAlign: TextAlign.center,
+          ),
         ),
         if (widget.area case final area?)
           TextButton.icon(

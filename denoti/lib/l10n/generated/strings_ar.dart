@@ -1410,4 +1410,124 @@ class StringsAr extends Strings {
 
   @override
   String get cycleDetails => 'المتابعة اليومية';
+
+  @override
+  String get areaIconTitle => 'أيقونة الجانب';
+
+  @override
+  String get areaQuestionLabel => 'سؤال لكتابة الملاحظة';
+
+  @override
+  String get areaQuestionHint => 'ما الذي علق في ذهنك؟';
+
+  @override
+  String get areaWorkPrompt => 'ما الذي سار على ما يرام اليوم؟';
+
+  @override
+  String get areaSportPrompt => 'كيف كان تمرينك؟';
+
+  @override
+  String get areaLovePrompt => 'ما الذي قرّبنا من بعضنا اليوم؟';
+
+  @override
+  String get areaSleepPrompt => 'كيف كان نومك؟';
+
+  @override
+  String get areaPreviewTitle => 'معاينة بطاقة اليوميات';
+
+  @override
+  String get areaCreate => 'إنشاء جانب';
+
+  @override
+  String get areaCreated => 'تمت إضافة الجانب';
+
+  @override
+  String get areaFieldsTitle => 'الحقول اليومية';
+
+  @override
+  String get areaAddField => 'إضافة حقل';
+
+  @override
+  String get areaEditField => 'تعديل الحقل';
+
+  @override
+  String get areaRemoveField => 'إزالة الحقل';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'لن يظهر هذا الحقل في التدوينات الجديدة. ستبقى الإجابات السابقة محفوظة.';
+
+  @override
+  String get areaFieldName => 'اسم الحقل';
+
+  @override
+  String get areaFieldDuplicate => 'يوجد حقل بهذا الاسم بالفعل';
+
+  @override
+  String get areaFieldKind => 'نوع الإجابة';
+
+  @override
+  String get areaFieldNumber => 'رقم';
+
+  @override
+  String get areaFieldText => 'نص';
+
+  @override
+  String get areaFieldYesNo => 'نعم أو لا';
+
+  @override
+  String get areaYes => 'نعم';
+
+  @override
+  String get areaNo => 'لا';
+
+  @override
+  String get areaFocus => 'وقت التركيز';
+
+  @override
+  String get areaMeetings => 'عدد الاجتماعات';
+
+  @override
+  String get areaDistance => 'المسافة';
+
+  @override
+  String get areaTogether => 'الوقت معًا';
+
+  @override
+  String get areaKm => 'كم';
+
+  @override
+  String get areaExpandNote => 'توسيع الملاحظة';
+
+  @override
+  String get areaApplyNote => 'العودة إلى تدوينة اليوم';
+
+  @override
+  String get areaDecimalHint =>
+      'أدخل عددًا من ٠ إلى ٩٩٩٩٩٩ بما لا يزيد على ثلاث منازل عشرية.';
+
+  @override
+  String get areaNoteLimit => 'حتى ٢٬٠٠٠ حرف';
+
+  @override
+  String get areaPreviousField => 'حقل من تدوينة سابقة';
+
+  @override
+  String get areaAnswerHint => 'إجابتك';
+
+  @override
+  String get areaFieldSample => 'معاينة اليوميات';
+
+  @override
+  String get areaFieldOptional => 'جميع الحقول اختيارية.';
+
+  @override
+  String get areaFieldAdded => 'تمت إضافة الحقل';
+
+  @override
+  String get areaDayDraft =>
+      'تبقى التغييرات في المسودة حتى تحفظ تدوينة ذلك اليوم.';
+
+  @override
+  String get areaGood => 'جيد';
 }

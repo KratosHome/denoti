@@ -1419,4 +1419,124 @@ class StringsBn extends Strings {
 
   @override
   String get cycleDetails => 'দৈনিক তথ্য';
+
+  @override
+  String get areaIconTitle => 'বিষয়ের আইকন';
+
+  @override
+  String get areaQuestionLabel => 'নোট লেখার জন্য প্রশ্ন';
+
+  @override
+  String get areaQuestionHint => 'কোন কথাটা মনে রয়ে গেল?';
+
+  @override
+  String get areaWorkPrompt => 'আজ কোন কাজটা ভালো হয়েছে?';
+
+  @override
+  String get areaSportPrompt => 'ব্যায়াম কেমন হলো?';
+
+  @override
+  String get areaLovePrompt => 'আজ কী আমাদের আরও কাছাকাছি এনেছে?';
+
+  @override
+  String get areaSleepPrompt => 'ঘুম কেমন হয়েছে?';
+
+  @override
+  String get areaPreviewTitle => 'ডায়েরির কার্ডের নমুনা';
+
+  @override
+  String get areaCreate => 'বিষয় তৈরি করুন';
+
+  @override
+  String get areaCreated => 'বিষয় যোগ করা হয়েছে';
+
+  @override
+  String get areaFieldsTitle => 'প্রতিদিনের ঘরগুলো';
+
+  @override
+  String get areaAddField => 'ঘর যোগ করুন';
+
+  @override
+  String get areaEditField => 'ঘর সম্পাদনা করুন';
+
+  @override
+  String get areaRemoveField => 'ঘর সরান';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'নতুন লেখায় এই ঘরটি আর দেখা যাবে না। আগের উত্তরগুলো সংরক্ষিত থাকবে।';
+
+  @override
+  String get areaFieldName => 'ঘরের নাম';
+
+  @override
+  String get areaFieldDuplicate => 'এই নামে একটি ঘর আগে থেকেই আছে';
+
+  @override
+  String get areaFieldKind => 'উত্তরের ধরন';
+
+  @override
+  String get areaFieldNumber => 'সংখ্যা';
+
+  @override
+  String get areaFieldText => 'লেখা';
+
+  @override
+  String get areaFieldYesNo => 'হ্যাঁ বা না';
+
+  @override
+  String get areaYes => 'হ্যাঁ';
+
+  @override
+  String get areaNo => 'না';
+
+  @override
+  String get areaFocus => 'মনোযোগ দিয়ে কাজের সময়';
+
+  @override
+  String get areaMeetings => 'মিটিংয়ের সংখ্যা';
+
+  @override
+  String get areaDistance => 'দূরত্ব';
+
+  @override
+  String get areaTogether => 'একসঙ্গে কাটানো সময়';
+
+  @override
+  String get areaKm => 'কিমি';
+
+  @override
+  String get areaExpandNote => 'নোট বড় করে দেখুন';
+
+  @override
+  String get areaApplyNote => 'দিনের লেখায় ফিরুন';
+
+  @override
+  String get areaDecimalHint =>
+      '০ থেকে ৯৯৯৯৯৯ পর্যন্ত একটি সংখ্যা লিখুন। দশমিকের পর সর্বোচ্চ তিনটি অঙ্ক রাখা যাবে।';
+
+  @override
+  String get areaNoteLimit => 'সর্বোচ্চ ২,০০০ অক্ষর';
+
+  @override
+  String get areaPreviousField => 'আগের লেখার ঘর';
+
+  @override
+  String get areaAnswerHint => 'আপনার উত্তর';
+
+  @override
+  String get areaFieldSample => 'ডায়েরির নমুনা';
+
+  @override
+  String get areaFieldOptional => 'যেকোনো ঘর খালি রাখতে পারেন।';
+
+  @override
+  String get areaFieldAdded => 'ঘর যোগ করা হয়েছে';
+
+  @override
+  String get areaDayDraft =>
+      'দিনের লেখা সংরক্ষণ না করা পর্যন্ত পরিবর্তনগুলো খসড়ায় থাকবে।';
+
+  @override
+  String get areaGood => 'ভালো';
 }

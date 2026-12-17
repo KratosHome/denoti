@@ -451,7 +451,9 @@ class _PlanEditorState extends State<_PlanEditor> {
             'plan-area',
             s.calendarFilter,
             area == null ? s.planNoArea : areaTitle(s, area),
-            area == null ? Icons.layers_outlined : areaIcon(area.id),
+            area == null
+                ? Icons.layers_outlined
+                : areaIcon(area.id, icon: area.icon),
             _chooseArea,
             color: area == null ? _lavender : areaColor(area.id),
           ),
@@ -587,7 +589,7 @@ Future<String?> _pickPlanArea(
               key: ValueKey('$prefix-area-${area?.id ?? 'none'}'),
               leading: area == null
                   ? const Icon(Icons.layers_clear_outlined, size: 28)
-                  : AreaBadge(area.id),
+                  : AreaBadge(area.id, icon: area.icon),
               title: Text(area == null ? s.planNoArea : areaTitle(s, area)),
               selected: selected == area?.id,
               selectedTileColor: _card,

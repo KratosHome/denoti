@@ -547,7 +547,10 @@ class _TaskRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Tooltip(message: label, child: AreaBadge(area?.id ?? '')),
+                  Tooltip(
+                    message: label,
+                    child: AreaBadge(area?.id ?? '', icon: area?.icon ?? ''),
+                  ),
                 ],
               ),
             ),

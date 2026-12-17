@@ -1424,4 +1424,124 @@ class StringsPt extends Strings {
 
   @override
   String get cycleDetails => 'Registros diários';
+
+  @override
+  String get areaIconTitle => 'Ícone da área';
+
+  @override
+  String get areaQuestionLabel => 'Pergunta para a nota';
+
+  @override
+  String get areaQuestionHint => 'O que mais marcou o dia?';
+
+  @override
+  String get areaWorkPrompt => 'O que deu certo hoje?';
+
+  @override
+  String get areaSportPrompt => 'Como foi o treino?';
+
+  @override
+  String get areaLovePrompt => 'O que nos aproximou hoje?';
+
+  @override
+  String get areaSleepPrompt => 'Como você dormiu?';
+
+  @override
+  String get areaPreviewTitle => 'Prévia do cartão no diário';
+
+  @override
+  String get areaCreate => 'Criar área';
+
+  @override
+  String get areaCreated => 'Área adicionada';
+
+  @override
+  String get areaFieldsTitle => 'Campos diários';
+
+  @override
+  String get areaAddField => 'Adicionar campo';
+
+  @override
+  String get areaEditField => 'Editar campo';
+
+  @override
+  String get areaRemoveField => 'Remover campo';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'O campo não aparecerá mais nos novos registros. As respostas anteriores serão mantidas.';
+
+  @override
+  String get areaFieldName => 'Nome do campo';
+
+  @override
+  String get areaFieldDuplicate => 'Já existe um campo com esse nome';
+
+  @override
+  String get areaFieldKind => 'Tipo de resposta';
+
+  @override
+  String get areaFieldNumber => 'Número';
+
+  @override
+  String get areaFieldText => 'Texto';
+
+  @override
+  String get areaFieldYesNo => 'Sim ou não';
+
+  @override
+  String get areaYes => 'Sim';
+
+  @override
+  String get areaNo => 'Não';
+
+  @override
+  String get areaFocus => 'Tempo de foco';
+
+  @override
+  String get areaMeetings => 'Número de reuniões';
+
+  @override
+  String get areaDistance => 'Distância';
+
+  @override
+  String get areaTogether => 'Tempo juntos';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => 'Expandir nota';
+
+  @override
+  String get areaApplyNote => 'Voltar ao registro do dia';
+
+  @override
+  String get areaDecimalHint =>
+      'Digite um número de 0 a 999999 com até três casas decimais.';
+
+  @override
+  String get areaNoteLimit => 'Até 2.000 caracteres';
+
+  @override
+  String get areaPreviousField => 'Campo de um registro anterior';
+
+  @override
+  String get areaAnswerHint => 'Sua resposta';
+
+  @override
+  String get areaFieldSample => 'Prévia no diário';
+
+  @override
+  String get areaFieldOptional => 'Todos os campos são opcionais.';
+
+  @override
+  String get areaFieldAdded => 'Campo adicionado';
+
+  @override
+  String get areaDayDraft =>
+      'As alterações ficam no rascunho até você salvar o registro do dia.';
+
+  @override
+  String get areaGood => 'Bom';
 }

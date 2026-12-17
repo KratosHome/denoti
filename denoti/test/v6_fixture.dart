@@ -1,6 +1,17 @@
 import 'package:sqlite3/sqlite3.dart';
 
+void restoreV10Fixture(Database db) {
+  db.execute('''
+    ALTER TABLE areas DROP COLUMN icon;
+    ALTER TABLE areas DROP COLUMN question;
+    ALTER TABLE areas DROP COLUMN fields;
+    ALTER TABLE area_entries DROP COLUMN answers;
+  ''');
+  db.userVersion = 10;
+}
+
 void restoreV9Fixture(Database db) {
+  restoreV10Fixture(db);
   db.execute('DROP TABLE day_drafts; DROP TABLE day_goals');
   db.userVersion = 9;
 }

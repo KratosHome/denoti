@@ -239,16 +239,21 @@ void main() {
       expect(store.listAreas(), hasLength(4));
       expect(find.text('Сфера з такою назвою вже є'), findsOneWidget);
       await tester.fillControl('area-name', 'Читання');
+      await tester.tapControl('area-add-field');
+      await tester.tapControl('field-kind-number');
       await tester.fillControl('area-field', 'Сторінки');
       await tester.fillControl('area-unit', 'стор.');
+      await tester.tapControl('field-save');
       await tester.tapControl('area-save');
       final area = store.listAreas().singleWhere((a) => a.name == 'Читання');
-      await tester.fillControl('area-${area.id}-metric', '12');
+      final field = area.allFields.single;
+      await tester.fillControl('area-${area.id}-field-${field.id}', '12');
       await tester.tapControl('save-day');
-      final record = saved(today)[area.id]!;
-      expect(record.metric, 12);
-      expect(record.field, 'Сторінки');
-      expect(record.unit, 'стор.');
+      final answer = saved(today)[area.id]!.allAnswers.single;
+      expect(answer.value, '12');
+      expect(answer.field.name, 'Сторінки');
+      expect(answer.field.unit, 'стор.');
+      expect(answer.field.kind, AreaFieldKind.number);
     },
   );
 }

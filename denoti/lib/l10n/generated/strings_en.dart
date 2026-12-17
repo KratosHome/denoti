@@ -1421,4 +1421,124 @@ class StringsEn extends Strings {
 
   @override
   String get cycleDetails => 'Daily check-ins';
+
+  @override
+  String get areaIconTitle => 'Area icon';
+
+  @override
+  String get areaQuestionLabel => 'Note prompt';
+
+  @override
+  String get areaQuestionHint => 'What stood out?';
+
+  @override
+  String get areaWorkPrompt => 'What went well today?';
+
+  @override
+  String get areaSportPrompt => 'How was your workout?';
+
+  @override
+  String get areaLovePrompt => 'What brought us closer today?';
+
+  @override
+  String get areaSleepPrompt => 'How did you sleep?';
+
+  @override
+  String get areaPreviewTitle => 'Journal card preview';
+
+  @override
+  String get areaCreate => 'Create area';
+
+  @override
+  String get areaCreated => 'Area added';
+
+  @override
+  String get areaFieldsTitle => 'Daily fields';
+
+  @override
+  String get areaAddField => 'Add field';
+
+  @override
+  String get areaEditField => 'Edit field';
+
+  @override
+  String get areaRemoveField => 'Remove field';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'This field will no longer appear in new entries. Previous answers will be kept.';
+
+  @override
+  String get areaFieldName => 'Field name';
+
+  @override
+  String get areaFieldDuplicate => 'A field with this name already exists';
+
+  @override
+  String get areaFieldKind => 'Answer type';
+
+  @override
+  String get areaFieldNumber => 'Number';
+
+  @override
+  String get areaFieldText => 'Text';
+
+  @override
+  String get areaFieldYesNo => 'Yes or no';
+
+  @override
+  String get areaYes => 'Yes';
+
+  @override
+  String get areaNo => 'No';
+
+  @override
+  String get areaFocus => 'Focus time';
+
+  @override
+  String get areaMeetings => 'Meetings';
+
+  @override
+  String get areaDistance => 'Distance';
+
+  @override
+  String get areaTogether => 'Time together';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => 'Expand note';
+
+  @override
+  String get areaApplyNote => 'Back to daily entry';
+
+  @override
+  String get areaDecimalHint =>
+      'Enter a number from 0 to 999999 with up to three decimal places.';
+
+  @override
+  String get areaNoteLimit => 'Up to 2,000 characters';
+
+  @override
+  String get areaPreviousField => 'Field from a previous entry';
+
+  @override
+  String get areaAnswerHint => 'Your answer';
+
+  @override
+  String get areaFieldSample => 'Journal preview';
+
+  @override
+  String get areaFieldOptional => 'All fields are optional.';
+
+  @override
+  String get areaFieldAdded => 'Field added';
+
+  @override
+  String get areaDayDraft =>
+      'Changes stay in the draft until you save the day.';
+
+  @override
+  String get areaGood => 'Good';
 }

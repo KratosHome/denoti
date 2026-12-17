@@ -1417,4 +1417,124 @@ class StringsVi extends Strings {
 
   @override
   String get cycleDetails => 'Ghi chép hằng ngày';
+
+  @override
+  String get areaIconTitle => 'Biểu tượng mục';
+
+  @override
+  String get areaQuestionLabel => 'Câu hỏi gợi ý viết ghi chú';
+
+  @override
+  String get areaQuestionHint => 'Điều gì khiến bạn nhớ nhất?';
+
+  @override
+  String get areaWorkPrompt => 'Hôm nay có việc gì suôn sẻ?';
+
+  @override
+  String get areaSportPrompt => 'Buổi tập của bạn thế nào?';
+
+  @override
+  String get areaLovePrompt => 'Hôm nay điều gì khiến chúng ta gần nhau hơn?';
+
+  @override
+  String get areaSleepPrompt => 'Bạn ngủ thế nào?';
+
+  @override
+  String get areaPreviewTitle => 'Xem trước thẻ nhật ký';
+
+  @override
+  String get areaCreate => 'Tạo mục';
+
+  @override
+  String get areaCreated => 'Đã thêm mục';
+
+  @override
+  String get areaFieldsTitle => 'Trường thông tin hằng ngày';
+
+  @override
+  String get areaAddField => 'Thêm trường';
+
+  @override
+  String get areaEditField => 'Chỉnh sửa trường';
+
+  @override
+  String get areaRemoveField => 'Xóa trường';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'Trường này sẽ không còn xuất hiện trong các mục nhật ký mới. Các câu trả lời trước đây vẫn được giữ lại.';
+
+  @override
+  String get areaFieldName => 'Tên trường';
+
+  @override
+  String get areaFieldDuplicate => 'Đã có trường trùng tên';
+
+  @override
+  String get areaFieldKind => 'Kiểu trả lời';
+
+  @override
+  String get areaFieldNumber => 'Số';
+
+  @override
+  String get areaFieldText => 'Văn bản';
+
+  @override
+  String get areaFieldYesNo => 'Có hoặc không';
+
+  @override
+  String get areaYes => 'Có';
+
+  @override
+  String get areaNo => 'Không';
+
+  @override
+  String get areaFocus => 'Thời gian tập trung';
+
+  @override
+  String get areaMeetings => 'Số cuộc họp';
+
+  @override
+  String get areaDistance => 'Quãng đường';
+
+  @override
+  String get areaTogether => 'Thời gian bên nhau';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => 'Mở rộng ghi chú';
+
+  @override
+  String get areaApplyNote => 'Quay lại nhật ký trong ngày';
+
+  @override
+  String get areaDecimalHint =>
+      'Nhập một số từ 0 đến 999999 với tối đa ba chữ số sau dấu phẩy.';
+
+  @override
+  String get areaNoteLimit => 'Tối đa 2.000 ký tự';
+
+  @override
+  String get areaPreviousField => 'Trường từ mục nhật ký trước';
+
+  @override
+  String get areaAnswerHint => 'Câu trả lời của bạn';
+
+  @override
+  String get areaFieldSample => 'Xem trước nhật ký';
+
+  @override
+  String get areaFieldOptional => 'Tất cả các trường đều không bắt buộc.';
+
+  @override
+  String get areaFieldAdded => 'Đã thêm trường';
+
+  @override
+  String get areaDayDraft =>
+      'Các thay đổi sẽ nằm trong bản nháp cho đến khi bạn lưu nhật ký của ngày đó.';
+
+  @override
+  String get areaGood => 'Tốt';
 }

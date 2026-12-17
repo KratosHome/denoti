@@ -216,7 +216,7 @@ class _Overview extends StatelessWidget {
       padding: const EdgeInsets.only(top: 14),
       child: Row(
         children: [
-          AreaBadge(area.id),
+          AreaBadge(area.id, icon: area.icon),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -276,7 +276,7 @@ class _Overview extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      areaIcon(area.id),
+                      areaIcon(area.id, icon: area.icon),
                       color: areaColor(area.id),
                       size: 17,
                     ),
@@ -320,7 +320,7 @@ class _Overview extends StatelessWidget {
     final color = areaColor(area.id);
     final summary = rating == null
         ? s.savedState
-        : ratingLabel(s, value.scale, rating);
+        : ratingLabel(s, value.scale, rating, areaId: area.id);
     // Use the scale saved with each score, even if it changed during the week.
     final mark = rating == null
         ? Icon(Icons.check_rounded, size: 17, color: color)

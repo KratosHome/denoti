@@ -53,6 +53,8 @@ class DayPage extends StatefulWidget {
 
 class _DayPageState extends State<DayPage> {
   final _noteFocus = FocusNode();
+  final _creationNotice = GlobalKey();
+  Area? _created;
   final _drafts = <DateTime, DaySnapshot>{};
   Map<DateTime, DaySnapshot> _saved = {};
   final _failedWrites = <DateTime>{};
@@ -114,6 +116,7 @@ class _DayPageState extends State<DayPage> {
     if (widget.selected != oldWidget.selected ||
         widget.store != oldWidget.store) {
       _editing = false;
+      _created = null;
     }
     if (widget.today != oldWidget.today ||
         widget.store != oldWidget.store ||
@@ -131,6 +134,7 @@ class _DayPageState extends State<DayPage> {
     try {
       final store = widget.store;
       _areas = store.listAreas();
+      if (!_areas.contains(_created)) _created = null;
       _settings = store.trackerSettings;
       _counterVisible =
           _settings.counter && _areas.any((a) => a.id == 'love' && a.visible);
@@ -272,6 +276,23 @@ class _DayPageState extends State<DayPage> {
     _update(_current.copyWith(areas: areas));
   }
 
+  Future<void> _addArea() async {
+    final area = await addArea(context, widget.store, widget.onAreasChanged);
+    if (!mounted || area == null) return;
+    setState(() => _created = area);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final notice = _creationNotice.currentContext;
+      if (notice == null) return;
+      Scrollable.ensureVisible(
+        notice,
+        duration: MediaQuery.disableAnimationsOf(notice)
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   void _updateTracking(TrackDay value) =>
       _update(_current.copyWith(tracking: value));
 
@@ -308,6 +329,7 @@ class _DayPageState extends State<DayPage> {
       _drafts.remove(_day);
       _failedWrites.remove(_day);
       _editing = false;
+      _created = null;
     });
     widget.onSave();
     _notify(s.saved);
@@ -585,7 +607,13 @@ class _DayPageState extends State<DayPage> {
         ],
       ),
       for (final area in _areas)
-        if (area.visible)
+        if (area.visible) ...[
+          if (area.id == _created?.id)
+            AreaCreatedNotice(
+              key: _creationNotice,
+              area: area,
+              onDismiss: () => setState(() => _created = null),
+            ),
           Padding(
             key: ValueKey('card-${area.id}'),
             padding: const EdgeInsets.only(bottom: 12),
@@ -612,6 +640,7 @@ class _DayPageState extends State<DayPage> {
                     ),
                   )
                 : AreaCard(
+                    day: _day,
                     area: area,
                     entry:
                         _current.areas[area.id] ?? AreaEntry(scale: area.scale),
@@ -635,9 +664,16 @@ class _DayPageState extends State<DayPage> {
                     ),
                   ),
           ),
+        ],
+      if (_created case final area? when !area.visible)
+        AreaCreatedNotice(
+          key: _creationNotice,
+          area: area,
+          onDismiss: () => setState(() => _created = null),
+        ),
       FilledButton.icon(
         key: const ValueKey('add-area'),
-        onPressed: () => addArea(context, widget.store, widget.onAreasChanged),
+        onPressed: _addArea,
         icon: const Icon(Icons.add_rounded),
         label: Text(s.addArea),
         style: FilledButton.styleFrom(

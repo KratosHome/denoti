@@ -1370,4 +1370,121 @@ class StringsZh extends Strings {
 
   @override
   String get cycleDetails => '每日记录';
+
+  @override
+  String get areaIconTitle => '分类图标';
+
+  @override
+  String get areaQuestionLabel => '随记提示问题';
+
+  @override
+  String get areaQuestionHint => '什么事让你印象深刻？';
+
+  @override
+  String get areaWorkPrompt => '今天有哪些事很顺利？';
+
+  @override
+  String get areaSportPrompt => '今天运动得怎么样？';
+
+  @override
+  String get areaLovePrompt => '今天是什么让我们更亲近？';
+
+  @override
+  String get areaSleepPrompt => '你睡得怎么样？';
+
+  @override
+  String get areaPreviewTitle => '日记卡片预览';
+
+  @override
+  String get areaCreate => '创建分类';
+
+  @override
+  String get areaCreated => '已添加分类';
+
+  @override
+  String get areaFieldsTitle => '每日填写项';
+
+  @override
+  String get areaAddField => '添加字段';
+
+  @override
+  String get areaEditField => '编辑字段';
+
+  @override
+  String get areaRemoveField => '移除字段';
+
+  @override
+  String get areaRemoveFieldHint => '新日记将不再显示此字段，之前填写的内容会保留。';
+
+  @override
+  String get areaFieldName => '字段名称';
+
+  @override
+  String get areaFieldDuplicate => '已存在同名字段';
+
+  @override
+  String get areaFieldKind => '回答类型';
+
+  @override
+  String get areaFieldNumber => '数字';
+
+  @override
+  String get areaFieldText => '文本';
+
+  @override
+  String get areaFieldYesNo => '是或否';
+
+  @override
+  String get areaYes => '是';
+
+  @override
+  String get areaNo => '否';
+
+  @override
+  String get areaFocus => '专注时长';
+
+  @override
+  String get areaMeetings => '会议次数';
+
+  @override
+  String get areaDistance => '距离';
+
+  @override
+  String get areaTogether => '相处时间';
+
+  @override
+  String get areaKm => '公里';
+
+  @override
+  String get areaExpandNote => '展开随记';
+
+  @override
+  String get areaApplyNote => '返回当天日记';
+
+  @override
+  String get areaDecimalHint => '请输入 0 到 999999 之间的数字，最多保留三位小数。';
+
+  @override
+  String get areaNoteLimit => '最多 2,000 个字符';
+
+  @override
+  String get areaPreviousField => '之前日记中的字段';
+
+  @override
+  String get areaAnswerHint => '你的回答';
+
+  @override
+  String get areaFieldSample => '日记预览';
+
+  @override
+  String get areaFieldOptional => '所有字段均为选填。';
+
+  @override
+  String get areaFieldAdded => '已添加字段';
+
+  @override
+  String get areaDayDraft => '更改会保留在草稿中，直到你保存当天的日记。';
+
+  @override
+  String get areaGood => '不错';
 }

@@ -1422,4 +1422,124 @@ class StringsRu extends Strings {
 
   @override
   String get cycleDetails => 'Ежедневные отметки';
+
+  @override
+  String get areaIconTitle => 'Значок сферы';
+
+  @override
+  String get areaQuestionLabel => 'Вопрос для заметки';
+
+  @override
+  String get areaQuestionHint => 'Что запомнилось?';
+
+  @override
+  String get areaWorkPrompt => 'Что сегодня удалось?';
+
+  @override
+  String get areaSportPrompt => 'Как прошла тренировка?';
+
+  @override
+  String get areaLovePrompt => 'Что нас сегодня сблизило?';
+
+  @override
+  String get areaSleepPrompt => 'Как тебе спалось?';
+
+  @override
+  String get areaPreviewTitle => 'Карточка в дневнике';
+
+  @override
+  String get areaCreate => 'Создать сферу';
+
+  @override
+  String get areaCreated => 'Сфера добавлена';
+
+  @override
+  String get areaFieldsTitle => 'Поля на день';
+
+  @override
+  String get areaAddField => 'Добавить поле';
+
+  @override
+  String get areaEditField => 'Изменить поле';
+
+  @override
+  String get areaRemoveField => 'Удалить поле';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'Поле исчезнет из новых записей. Предыдущие ответы сохранятся.';
+
+  @override
+  String get areaFieldName => 'Название поля';
+
+  @override
+  String get areaFieldDuplicate => 'Поле с таким названием уже есть';
+
+  @override
+  String get areaFieldKind => 'Тип ответа';
+
+  @override
+  String get areaFieldNumber => 'Число';
+
+  @override
+  String get areaFieldText => 'Текст';
+
+  @override
+  String get areaFieldYesNo => 'Да или нет';
+
+  @override
+  String get areaYes => 'Да';
+
+  @override
+  String get areaNo => 'Нет';
+
+  @override
+  String get areaFocus => 'Время концентрации';
+
+  @override
+  String get areaMeetings => 'Количество встреч';
+
+  @override
+  String get areaDistance => 'Дистанция';
+
+  @override
+  String get areaTogether => 'Время вместе';
+
+  @override
+  String get areaKm => 'км';
+
+  @override
+  String get areaExpandNote => 'Развернуть заметку';
+
+  @override
+  String get areaApplyNote => 'К записи за день';
+
+  @override
+  String get areaDecimalHint =>
+      'Введи число от 0 до 999 999 с точностью до трёх знаков после запятой.';
+
+  @override
+  String get areaNoteLimit => 'До 2 000 символов';
+
+  @override
+  String get areaPreviousField => 'Поле из предыдущей записи';
+
+  @override
+  String get areaAnswerHint => 'Твой ответ';
+
+  @override
+  String get areaFieldSample => 'Пример в дневнике';
+
+  @override
+  String get areaFieldOptional => 'Все поля необязательны.';
+
+  @override
+  String get areaFieldAdded => 'Поле добавлено';
+
+  @override
+  String get areaDayDraft =>
+      'Изменения останутся в черновике, пока ты не сохранишь запись за день.';
+
+  @override
+  String get areaGood => 'Хорошо';
 }

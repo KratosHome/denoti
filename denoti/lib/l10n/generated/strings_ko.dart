@@ -1379,4 +1379,121 @@ class StringsKo extends Strings {
 
   @override
   String get cycleDetails => '매일의 몸 상태';
+
+  @override
+  String get areaIconTitle => '영역 아이콘';
+
+  @override
+  String get areaQuestionLabel => '메모 작성용 질문';
+
+  @override
+  String get areaQuestionHint => '어떤 일이 기억에 남나요?';
+
+  @override
+  String get areaWorkPrompt => '오늘 잘된 일은 무엇인가요?';
+
+  @override
+  String get areaSportPrompt => '오늘 운동은 어땠나요?';
+
+  @override
+  String get areaLovePrompt => '오늘 어떤 일로 우리가 더 가까워졌나요?';
+
+  @override
+  String get areaSleepPrompt => '잠은 잘 잤나요?';
+
+  @override
+  String get areaPreviewTitle => '일기 카드 미리 보기';
+
+  @override
+  String get areaCreate => '영역 만들기';
+
+  @override
+  String get areaCreated => '영역을 추가했어요';
+
+  @override
+  String get areaFieldsTitle => '매일 입력할 항목';
+
+  @override
+  String get areaAddField => '항목 추가';
+
+  @override
+  String get areaEditField => '항목 수정';
+
+  @override
+  String get areaRemoveField => '항목 삭제';
+
+  @override
+  String get areaRemoveFieldHint => '새 일기에는 이 항목이 표시되지 않아요. 이전 답변은 그대로 남아요.';
+
+  @override
+  String get areaFieldName => '항목 이름';
+
+  @override
+  String get areaFieldDuplicate => '같은 이름의 항목이 이미 있어요';
+
+  @override
+  String get areaFieldKind => '답변 유형';
+
+  @override
+  String get areaFieldNumber => '숫자';
+
+  @override
+  String get areaFieldText => '텍스트';
+
+  @override
+  String get areaFieldYesNo => '예 또는 아니요';
+
+  @override
+  String get areaYes => '예';
+
+  @override
+  String get areaNo => '아니요';
+
+  @override
+  String get areaFocus => '집중 시간';
+
+  @override
+  String get areaMeetings => '회의 횟수';
+
+  @override
+  String get areaDistance => '거리';
+
+  @override
+  String get areaTogether => '함께한 시간';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => '메모 펼치기';
+
+  @override
+  String get areaApplyNote => '해당 날짜의 일기로 돌아가기';
+
+  @override
+  String get areaDecimalHint => '0부터 999999 사이의 숫자를 소수점 아래 세 자리까지 입력해 주세요.';
+
+  @override
+  String get areaNoteLimit => '최대 2,000자';
+
+  @override
+  String get areaPreviousField => '이전 일기의 항목';
+
+  @override
+  String get areaAnswerHint => '내 답변';
+
+  @override
+  String get areaFieldSample => '일기 미리 보기';
+
+  @override
+  String get areaFieldOptional => '모든 항목은 선택 사항이에요.';
+
+  @override
+  String get areaFieldAdded => '항목을 추가했어요';
+
+  @override
+  String get areaDayDraft => '해당 날짜의 일기를 저장할 때까지 변경 사항은 임시 저장본에 남아요.';
+
+  @override
+  String get areaGood => '좋음';
 }

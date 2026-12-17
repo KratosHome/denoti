@@ -1420,4 +1420,124 @@ class StringsHi extends Strings {
 
   @override
   String get cycleDetails => 'रोज़ की जानकारी';
+
+  @override
+  String get areaIconTitle => 'पहलू का आइकॉन';
+
+  @override
+  String get areaQuestionLabel => 'नोट लिखने के लिए सवाल';
+
+  @override
+  String get areaQuestionHint => 'कौन-सी बात याद रह गई?';
+
+  @override
+  String get areaWorkPrompt => 'आज क्या अच्छा रहा?';
+
+  @override
+  String get areaSportPrompt => 'आज व्यायाम कैसा रहा?';
+
+  @override
+  String get areaLovePrompt => 'आज कौन-सी बात हमें और करीब लाई?';
+
+  @override
+  String get areaSleepPrompt => 'नींद कैसी रही?';
+
+  @override
+  String get areaPreviewTitle => 'डायरी कार्ड की झलक';
+
+  @override
+  String get areaCreate => 'पहलू बनाएँ';
+
+  @override
+  String get areaCreated => 'पहलू जोड़ दिया गया';
+
+  @override
+  String get areaFieldsTitle => 'रोज़ाना के फ़ील्ड';
+
+  @override
+  String get areaAddField => 'फ़ील्ड जोड़ें';
+
+  @override
+  String get areaEditField => 'फ़ील्ड संपादित करें';
+
+  @override
+  String get areaRemoveField => 'फ़ील्ड हटाएँ';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'यह फ़ील्ड नई प्रविष्टियों में नहीं दिखेगा। पुराने जवाब सेव रहेंगे।';
+
+  @override
+  String get areaFieldName => 'फ़ील्ड का नाम';
+
+  @override
+  String get areaFieldDuplicate => 'इस नाम का फ़ील्ड पहले से है';
+
+  @override
+  String get areaFieldKind => 'जवाब का प्रकार';
+
+  @override
+  String get areaFieldNumber => 'संख्या';
+
+  @override
+  String get areaFieldText => 'टेक्स्ट';
+
+  @override
+  String get areaFieldYesNo => 'हाँ या नहीं';
+
+  @override
+  String get areaYes => 'हाँ';
+
+  @override
+  String get areaNo => 'नहीं';
+
+  @override
+  String get areaFocus => 'एकाग्रता से काम करने का समय';
+
+  @override
+  String get areaMeetings => 'मीटिंग की संख्या';
+
+  @override
+  String get areaDistance => 'दूरी';
+
+  @override
+  String get areaTogether => 'साथ बिताया समय';
+
+  @override
+  String get areaKm => 'किमी';
+
+  @override
+  String get areaExpandNote => 'नोट बड़ा करें';
+
+  @override
+  String get areaApplyNote => 'दिन की प्रविष्टि पर लौटें';
+
+  @override
+  String get areaDecimalHint =>
+      '0 से 999999 के बीच कोई संख्या दर्ज करें। दशमलव के बाद अधिकतम तीन अंक हो सकते हैं।';
+
+  @override
+  String get areaNoteLimit => 'अधिकतम 2,000 अक्षर';
+
+  @override
+  String get areaPreviousField => 'पुरानी प्रविष्टि का फ़ील्ड';
+
+  @override
+  String get areaAnswerHint => 'आपका जवाब';
+
+  @override
+  String get areaFieldSample => 'डायरी की झलक';
+
+  @override
+  String get areaFieldOptional => 'सभी फ़ील्ड वैकल्पिक हैं।';
+
+  @override
+  String get areaFieldAdded => 'फ़ील्ड जोड़ दिया गया';
+
+  @override
+  String get areaDayDraft =>
+      'दिन की प्रविष्टि सेव करने तक बदलाव ड्राफ़्ट में रहेंगे।';
+
+  @override
+  String get areaGood => 'अच्छा';
 }

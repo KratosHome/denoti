@@ -1420,4 +1420,124 @@ class StringsTr extends Strings {
 
   @override
   String get cycleDetails => 'Günlük kayıtlar';
+
+  @override
+  String get areaIconTitle => 'Alan simgesi';
+
+  @override
+  String get areaQuestionLabel => 'Not için soru';
+
+  @override
+  String get areaQuestionHint => 'Aklında ne kaldı?';
+
+  @override
+  String get areaWorkPrompt => 'Bugün neler yolunda gitti?';
+
+  @override
+  String get areaSportPrompt => 'Antrenmanın nasıl geçti?';
+
+  @override
+  String get areaLovePrompt => 'Bugün bizi ne yakınlaştırdı?';
+
+  @override
+  String get areaSleepPrompt => 'Nasıl uyudun?';
+
+  @override
+  String get areaPreviewTitle => 'Günlük kartı önizlemesi';
+
+  @override
+  String get areaCreate => 'Alan oluştur';
+
+  @override
+  String get areaCreated => 'Alan eklendi';
+
+  @override
+  String get areaFieldsTitle => 'Günlük bilgi alanları';
+
+  @override
+  String get areaAddField => 'Bilgi alanı ekle';
+
+  @override
+  String get areaEditField => 'Bilgi alanını düzenle';
+
+  @override
+  String get areaRemoveField => 'Bilgi alanını kaldır';
+
+  @override
+  String get areaRemoveFieldHint =>
+      'Bu bilgi alanı yeni kayıtlarda görünmeyecek. Önceki yanıtların korunacak.';
+
+  @override
+  String get areaFieldName => 'Bilgi alanının adı';
+
+  @override
+  String get areaFieldDuplicate => 'Bu adla bir bilgi alanı zaten var';
+
+  @override
+  String get areaFieldKind => 'Yanıt türü';
+
+  @override
+  String get areaFieldNumber => 'Sayı';
+
+  @override
+  String get areaFieldText => 'Metin';
+
+  @override
+  String get areaFieldYesNo => 'Evet veya hayır';
+
+  @override
+  String get areaYes => 'Evet';
+
+  @override
+  String get areaNo => 'Hayır';
+
+  @override
+  String get areaFocus => 'Odaklanma süresi';
+
+  @override
+  String get areaMeetings => 'Toplantı sayısı';
+
+  @override
+  String get areaDistance => 'Mesafe';
+
+  @override
+  String get areaTogether => 'Birlikte geçirilen süre';
+
+  @override
+  String get areaKm => 'km';
+
+  @override
+  String get areaExpandNote => 'Notu genişlet';
+
+  @override
+  String get areaApplyNote => 'Günün kaydına dön';
+
+  @override
+  String get areaDecimalHint =>
+      '0 ile 999999 arasında, virgülden sonra en fazla üç basamaklı bir sayı gir.';
+
+  @override
+  String get areaNoteLimit => 'En fazla 2.000 karakter';
+
+  @override
+  String get areaPreviousField => 'Önceki kayıttan kalan bilgi alanı';
+
+  @override
+  String get areaAnswerHint => 'Yanıtın';
+
+  @override
+  String get areaFieldSample => 'Günlük önizlemesi';
+
+  @override
+  String get areaFieldOptional => 'Tüm bilgi alanlarını boş bırakabilirsin.';
+
+  @override
+  String get areaFieldAdded => 'Bilgi alanı eklendi';
+
+  @override
+  String get areaDayDraft =>
+      'Günün kaydını kaydedene kadar değişiklikler taslakta kalır.';
+
+  @override
+  String get areaGood => 'İyi';
 }

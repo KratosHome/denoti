@@ -270,7 +270,7 @@ class _Calendar extends StatelessWidget {
         ? s.noEntry
         : rating == null
         ? s.calendarUnrated
-        : ratingLabel(s, scale, rating);
+        : ratingLabel(s, scale, rating, areaId: filter?.id);
     return Semantics(
       button: true,
       selected: selectedDay,

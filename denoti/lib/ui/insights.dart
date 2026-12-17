@@ -197,7 +197,7 @@ class _StatsPageState extends State<StatsPage> {
           a.id,
           a.id == _areaId,
           subtitle: scaleTitle(s, a.scale),
-          icon: areaIcon(a.id),
+          icon: areaIcon(a.id, icon: a.icon),
           color: areaColor(a.id),
         ),
     ], hint: s.calendarFilterHint);
@@ -258,7 +258,7 @@ class _StatsPageState extends State<StatsPage> {
                         icon: calendar
                             ? (area == null
                                   ? Icons.tune_rounded
-                                  : areaIcon(area.id))
+                                  : areaIcon(area.id, icon: area.icon))
                             : Icons.date_range_outlined,
                         onTap: calendar
                             ? (data == null ? null : () => _pickArea(data))
@@ -754,6 +754,24 @@ Widget _preview(
   );
 }
 
+String _answerSummary(Strings s, NumberFormat number, AreaAnswer answer) {
+  final field = answer.field;
+  final raw = answer.value;
+  final display = switch (field.kind) {
+    AreaFieldKind.number when answer.valid => number.format(
+      num.parse(raw.replaceAll(',', '.')),
+    ),
+    AreaFieldKind.yesNo when answer.valid =>
+      raw == 'yes' ? s.areaYes : s.areaNo,
+    _ => raw,
+  };
+  return [
+    fieldTitle(s, field),
+    display,
+    if (field.kind == AreaFieldKind.number) fieldUnit(s, field),
+  ].where((part) => part.isNotEmpty).join(' ');
+}
+
 Widget _areaPreview(
   Strings s,
   NumberFormat number,
@@ -767,12 +785,7 @@ Widget _areaPreview(
     if (value.duration case final minutesOrHours?)
       '${number.format(minutesOrHours)} ${area.id == 'sleep' ? s.hours : s.minutes}',
     if (value.walk) s.walk,
-    if (value.metric case final metric?)
-      [
-        value.field,
-        number.format(metric),
-        value.unit,
-      ].where((part) => part.isNotEmpty).join(' '),
+    for (final answer in value.allAnswers) _answerSummary(s, number, answer),
   ];
   return Padding(
     key: compact
@@ -782,7 +795,7 @@ Widget _areaPreview(
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AreaBadge(area.id),
+        AreaBadge(area.id, icon: area.icon),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -802,7 +815,12 @@ Widget _areaPreview(
                     Text(
                       value.rating == null
                           ? s.calendarUnrated
-                          : ratingLabel(s, value.scale, value.rating!),
+                          : ratingLabel(
+                              s,
+                              value.scale,
+                              value.rating!,
+                              areaId: area.id,
+                            ),
                       style: _sub.copyWith(
                         color: color,
                         fontWeight: FontWeight.w700,
@@ -811,7 +829,12 @@ Widget _areaPreview(
                 ],
               ),
               if (details.isNotEmpty)
-                Text(details.join(' · '), style: _sub.copyWith(color: color)),
+                Text(
+                  details.join(full ? '\n' : ' · '),
+                  style: _sub.copyWith(color: color),
+                  maxLines: compact ? 2 : null,
+                  overflow: compact ? TextOverflow.ellipsis : null,
+                ),
               if (value.note.trim().isNotEmpty)
                 Text(
                   value.note,

@@ -372,7 +372,11 @@ class _SoundsState extends State<_Sounds> {
         _heading(s.areas),
         _panel([
           for (final area in areas)
-            row('area:${area.id}', areaTitle(s, area), AreaBadge(area.id)),
+            row(
+              'area:${area.id}',
+              areaTitle(s, area),
+              AreaBadge(area.id, icon: area.icon),
+            ),
         ]),
         _hint(s.soundAreaHint),
       ],

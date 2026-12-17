@@ -1538,4 +1538,130 @@ class StringsJa extends Strings {
 
   @override
   String get privateSave => '非公開で保存';
+
+  @override
+  String get voiceTitle => '音声メモ';
+
+  @override
+  String get voiceStart => '録音を開始';
+
+  @override
+  String get voiceRecording => '録音中';
+
+  @override
+  String get voicePaused => '録音を一時停止中';
+
+  @override
+  String get voiceResume => '録音を再開';
+
+  @override
+  String get voicePause => '録音を一時停止';
+
+  @override
+  String get voiceFinish => '録音を終了';
+
+  @override
+  String get voicePlay => '録音を聴く';
+
+  @override
+  String get voicePausePlay => '再生を一時停止';
+
+  @override
+  String get voiceRedo => '録り直す';
+
+  @override
+  String get voiceHint => '音声はこの端末に保存されます。日記には文章も追加できます。';
+
+  @override
+  String get voicePermission => '音声メモを録音するには、端末の設定でDenotiにマイクの使用を許可してください。';
+
+  @override
+  String get voiceInterrupted => '録音が中断されました。続ける前に音声を確認してください。';
+
+  @override
+  String get voiceTooShort => '録音が短すぎます。もう一度お試しください。';
+
+  @override
+  String get voiceLimit => '録音時間が上限の10分に達しました。';
+
+  @override
+  String get voiceUnavailable => 'マイクを使用できません。入力機器を確認してください。';
+
+  @override
+  String get voiceError => '音声を利用できません。もう一度お試しください。';
+
+  @override
+  String get mediaNoSpace => '空き容量が不足しています。空き容量を増やしてからもう一度お試しください。';
+
+  @override
+  String get mediaAttach => '日記に添付';
+
+  @override
+  String get mediaDiscardTitle => '変更を破棄しますか？';
+
+  @override
+  String get mediaDiscardHint => 'この添付ファイルの未保存の変更は失われます。日記の内容は変わりません。';
+
+  @override
+  String get mediaDiscard => '変更を破棄';
+
+  @override
+  String get inkTitle => '手書きメモ';
+
+  @override
+  String get inkPen => 'ペン';
+
+  @override
+  String get inkEraser => '消しゴム';
+
+  @override
+  String get inkUndo => '元に戻す';
+
+  @override
+  String get inkRedo => 'やり直す';
+
+  @override
+  String get inkClear => 'すべて消す';
+
+  @override
+  String get inkPreview => 'プレビュー';
+
+  @override
+  String get inkEdit => '描画を編集';
+
+  @override
+  String get inkHint => 'ペンや指、マウスで書けます。メモは画像として保存されます。';
+
+  @override
+  String get inkError => '画像を開けませんでした。';
+
+  @override
+  String get inkColor => 'ペンの色';
+
+  @override
+  String get inkSize => '線の太さ';
+
+  @override
+  String get inkLimit => '描画の上限に達しました。直前の線を取り消すか、すべて消してください。';
+
+  @override
+  String get mediaVoice => '音声';
+
+  @override
+  String get mediaInk => '手書き';
+
+  @override
+  String get mediaRemove => '添付ファイルを削除';
+
+  @override
+  String get mediaRemoveHint => '変更を反映するには、この日の日記を保存してください。他のメモは残ります。';
+
+  @override
+  String get mediaOpenError => '添付ファイルを開けませんでした。もう一度お試しください。';
+
+  @override
+  String get mediaMicUsage => '日記に添付する音声メモの録音にマイクを使用します。音声はこの端末に保存されます。';
+
+  @override
+  String get voicePlaying => '再生中';
 }

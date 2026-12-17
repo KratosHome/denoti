@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show Random;
+import 'dart:typed_data';
 
 import 'package:sqlite3/sqlite3.dart';
 
@@ -12,6 +14,7 @@ export 'recurrence.dart';
 export 'trackers.dart';
 
 part 'alarms.dart';
+part 'attachments.dart';
 part 'day_drafts.dart';
 part 'day_goals.dart';
 part 'plans.dart';
@@ -22,7 +25,10 @@ typedef Entry = ({int? mood, String note});
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 11;
+  static const _schemaVersion = 12;
+
+  static bool isStorageFull(Object error) =>
+      error is SqliteException && error.resultCode == SqlError.SQLITE_FULL;
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),
@@ -195,6 +201,7 @@ class JournalStore {
         ALTER TABLE area_entries ADD COLUMN answers TEXT NOT NULL DEFAULT '[]';
       ''');
     }
+    if (version < 12) _db.execute(_attachmentSchema);
     _db.userVersion = _schemaVersion;
   }
 
@@ -354,11 +361,12 @@ class JournalStore {
             readBetween(day, day).values.firstOrNull ?? (mood: null, note: ''),
         areas: readAreasBetween(day, day).values.firstOrNull ?? const {},
         tracking: tracking,
+        attachments: readAttachments(day, day)[day] ?? const [],
       );
       if (updated.sameAs(saved)) {
         discardDraft(day);
       } else if (!updated.sameAs(draft)) {
-        writeDraft(day, updated);
+        _writeDraft(day, updated);
       }
     });
   }
@@ -635,11 +643,13 @@ class JournalStore {
 
   void save(DateTime day, Entry entry) => _writeEntry(_key(day), entry, false);
 
-  void _writeEntry(String key, Entry entry, bool hasAreas) {
+  void _writeEntry(String key, Entry entry, bool hasDetails) {
     if (entry.mood case final int mood) {
       RangeError.checkValueInInterval(mood, 1, 5, 'mood');
-    } else if (!hasAreas && entry.note.trim().isEmpty) {
-      throw ArgumentError('An entry needs a mood, a note or an area');
+    } else if (!hasDetails && entry.note.trim().isEmpty) {
+      throw ArgumentError(
+        'An entry needs a mood, a note, an area or an attachment',
+      );
     }
     _db.execute(
       '''
@@ -652,17 +662,16 @@ class JournalStore {
 
   /// Replaces the active day. Include hidden areas to keep their data.
   /// Removed areas retain their last saved values until restored.
-  /// Omitting tracking preserves any stored private data.
+  /// Omitted tracking and attachments preserve their saved values.
   void saveDay(
     DateTime day,
     Entry entry,
     Map<String, AreaEntry> areas, {
     TrackDay? tracking,
+    List<DayAttachment>? attachments,
   }) {
     final key = _key(day);
     _transaction(() {
-      // A failed write rolls back the draft removal as well.
-      discardDraft(day);
       if (areas.containsKey('cycle')) {
         throw ArgumentError('Cycle details belong in private tracking');
       }
@@ -680,14 +689,27 @@ class JournalStore {
           .toList();
       final hasAreas =
           records.isNotEmpty || removed.any((r) => r['day'] != null);
-      if (tracking != null) {
-        _writeTracking(key, tracking);
-        if (entry.mood == null && entry.note.trim().isEmpty && !hasAreas) {
-          _db.execute('DELETE FROM entries WHERE day = ?', [key]);
-          return;
-        }
+      if (tracking != null) _writeTracking(key, tracking);
+      final hasAttachments =
+          attachments?.isNotEmpty ??
+          _db.select('SELECT 1 FROM attachments WHERE saved_day = ? LIMIT 1', [
+            key,
+          ]).isNotEmpty;
+      if ((tracking != null || attachments != null) &&
+          entry.mood == null &&
+          entry.note.trim().isEmpty &&
+          !hasAreas &&
+          !hasAttachments) {
+        discardDraft(day);
+        _db.execute('DELETE FROM entries WHERE day = ?', [key]);
+        return;
       }
-      _writeEntry(key, entry, hasAreas);
+      _writeEntry(key, entry, hasAreas || hasAttachments);
+      if (attachments != null) {
+        _replaceAttachments(key, attachments, draft: false);
+      }
+      // Promote shared media before releasing the last reference in the draft.
+      discardDraft(day);
       _db.execute(
         'DELETE FROM area_entries WHERE day = ? AND area_id IN (SELECT id FROM areas WHERE removed = 0)',
         [key],

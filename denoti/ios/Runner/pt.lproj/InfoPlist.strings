@@ -1,2 +1,3 @@
 "NSAlarmKitUsageDescription" = "O Denoti usa alarmes para avisar você no horário escolhido, mesmo com a tela bloqueada.";
 "NSFaceIDUsageDescription" = "O Denoti usa o Face ID para desbloquear seu diário e confirmar alterações nos ajustes de proteção.";
+"NSMicrophoneUsageDescription" = "O Denoti usa o microfone para gravar notas de voz e anexá-las ao seu dia. O áudio fica neste dispositivo.";

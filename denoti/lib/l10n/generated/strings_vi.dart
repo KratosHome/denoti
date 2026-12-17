@@ -1588,4 +1588,140 @@ class StringsVi extends Strings {
 
   @override
   String get privateSave => 'Lưu riêng tư';
+
+  @override
+  String get voiceTitle => 'Ghi chú thoại';
+
+  @override
+  String get voiceStart => 'Bắt đầu ghi âm';
+
+  @override
+  String get voiceRecording => 'Đang ghi âm';
+
+  @override
+  String get voicePaused => 'Đã tạm dừng ghi âm';
+
+  @override
+  String get voiceResume => 'Tiếp tục ghi âm';
+
+  @override
+  String get voicePause => 'Tạm dừng ghi âm';
+
+  @override
+  String get voiceFinish => 'Kết thúc ghi âm';
+
+  @override
+  String get voicePlay => 'Nghe bản ghi';
+
+  @override
+  String get voicePausePlay => 'Tạm dừng phát';
+
+  @override
+  String get voiceRedo => 'Ghi âm lại';
+
+  @override
+  String get voiceHint =>
+      'Âm thanh chỉ lưu trên thiết bị này. Bạn cũng có thể thêm văn bản vào mục nhật ký.';
+
+  @override
+  String get voicePermission =>
+      'Để ghi chú bằng giọng nói, hãy cho phép Denoti dùng micrô trong phần cài đặt thiết bị.';
+
+  @override
+  String get voiceInterrupted =>
+      'Quá trình ghi âm bị gián đoạn. Hãy kiểm tra âm thanh trước khi tiếp tục.';
+
+  @override
+  String get voiceTooShort => 'Bản ghi quá ngắn. Vui lòng thử lại.';
+
+  @override
+  String get voiceLimit => 'Đã đạt giới hạn ghi âm 10 phút.';
+
+  @override
+  String get voiceUnavailable =>
+      'Micrô không khả dụng. Hãy kiểm tra thiết bị đầu vào.';
+
+  @override
+  String get voiceError => 'Âm thanh không khả dụng. Vui lòng thử lại.';
+
+  @override
+  String get mediaNoSpace =>
+      'Không đủ dung lượng lưu trữ. Hãy giải phóng dung lượng rồi thử lại.';
+
+  @override
+  String get mediaAttach => 'Đính kèm vào nhật ký';
+
+  @override
+  String get mediaDiscardTitle => 'Bỏ thay đổi?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Các thay đổi chưa lưu đối với tệp đính kèm này sẽ mất. Mục nhật ký vẫn giữ nguyên.';
+
+  @override
+  String get mediaDiscard => 'Bỏ thay đổi';
+
+  @override
+  String get inkTitle => 'Ghi chú viết tay';
+
+  @override
+  String get inkPen => 'Bút';
+
+  @override
+  String get inkEraser => 'Tẩy';
+
+  @override
+  String get inkUndo => 'Hoàn tác';
+
+  @override
+  String get inkRedo => 'Làm lại';
+
+  @override
+  String get inkClear => 'Xóa hết nét vẽ';
+
+  @override
+  String get inkPreview => 'Xem trước';
+
+  @override
+  String get inkEdit => 'Sửa hình vẽ';
+
+  @override
+  String get inkHint =>
+      'Viết bằng bút cảm ứng, ngón tay hoặc chuột. Ghi chú được lưu dưới dạng hình vẽ.';
+
+  @override
+  String get inkError => 'Không thể mở hình vẽ.';
+
+  @override
+  String get inkColor => 'Màu bút';
+
+  @override
+  String get inkSize => 'Độ dày nét';
+
+  @override
+  String get inkLimit =>
+      'Đã đạt giới hạn nét vẽ. Hãy hoàn tác nét vừa vẽ hoặc xóa hết các nét.';
+
+  @override
+  String get mediaVoice => 'Giọng nói';
+
+  @override
+  String get mediaInk => 'Viết tay';
+
+  @override
+  String get mediaRemove => 'Xóa tệp đính kèm';
+
+  @override
+  String get mediaRemoveHint =>
+      'Lưu mục nhật ký của ngày đó để áp dụng thay đổi. Các ghi chú khác vẫn được giữ lại.';
+
+  @override
+  String get mediaOpenError => 'Không thể mở tệp đính kèm. Vui lòng thử lại.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti cần dùng micrô để ghi âm và đính kèm ghi chú thoại vào nhật ký hằng ngày. Âm thanh chỉ lưu trên thiết bị này.';
+
+  @override
+  String get voicePlaying => 'Đang phát';
 }

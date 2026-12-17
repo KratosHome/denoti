@@ -1601,4 +1601,143 @@ class StringsEs extends Strings {
 
   @override
   String get privateSave => 'Guardar en privado';
+
+  @override
+  String get voiceTitle => 'Nota de voz';
+
+  @override
+  String get voiceStart => 'Iniciar grabación';
+
+  @override
+  String get voiceRecording => 'Grabando';
+
+  @override
+  String get voicePaused => 'Grabación en pausa';
+
+  @override
+  String get voiceResume => 'Reanudar grabación';
+
+  @override
+  String get voicePause => 'Pausar grabación';
+
+  @override
+  String get voiceFinish => 'Finalizar grabación';
+
+  @override
+  String get voicePlay => 'Escuchar grabación';
+
+  @override
+  String get voicePausePlay => 'Pausar reproducción';
+
+  @override
+  String get voiceRedo => 'Volver a grabar';
+
+  @override
+  String get voiceHint =>
+      'El audio se queda en este dispositivo. Puedes añadir texto a tu entrada.';
+
+  @override
+  String get voicePermission =>
+      'Para grabar una nota de voz, permite que Denoti acceda al micrófono en los ajustes del sistema.';
+
+  @override
+  String get voiceInterrupted =>
+      'La grabación se ha interrumpido. Escúchala antes de continuar.';
+
+  @override
+  String get voiceTooShort =>
+      'La grabación es demasiado corta. Vuelve a intentarlo.';
+
+  @override
+  String get voiceLimit =>
+      'Se ha alcanzado el límite de grabación de 10 minutos.';
+
+  @override
+  String get voiceUnavailable =>
+      'No hay ningún micrófono disponible. Comprueba el dispositivo de entrada.';
+
+  @override
+  String get voiceError => 'El audio no está disponible. Vuelve a intentarlo.';
+
+  @override
+  String get mediaNoSpace =>
+      'No hay suficiente espacio. Libera espacio y vuelve a intentarlo.';
+
+  @override
+  String get mediaAttach => 'Adjuntar a la entrada';
+
+  @override
+  String get mediaDiscardTitle => '¿Descartar cambios?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Se perderán los cambios sin guardar de este archivo adjunto. Tu entrada no cambiará.';
+
+  @override
+  String get mediaDiscard => 'Descartar cambios';
+
+  @override
+  String get inkTitle => 'Nota manuscrita';
+
+  @override
+  String get inkPen => 'Lápiz';
+
+  @override
+  String get inkEraser => 'Goma';
+
+  @override
+  String get inkUndo => 'Deshacer';
+
+  @override
+  String get inkRedo => 'Rehacer';
+
+  @override
+  String get inkClear => 'Borrar lienzo';
+
+  @override
+  String get inkPreview => 'Vista previa';
+
+  @override
+  String get inkEdit => 'Editar dibujo';
+
+  @override
+  String get inkHint =>
+      'Escribe con el lápiz digital, el dedo o el ratón. La nota se guardará como dibujo.';
+
+  @override
+  String get inkError => 'No se pudo abrir el dibujo.';
+
+  @override
+  String get inkColor => 'Color del lápiz';
+
+  @override
+  String get inkSize => 'Grosor del trazo';
+
+  @override
+  String get inkLimit =>
+      'Se alcanzó el límite de trazos. Deshaz un trazo o borra el lienzo.';
+
+  @override
+  String get mediaVoice => 'Voz';
+
+  @override
+  String get mediaInk => 'A mano';
+
+  @override
+  String get mediaRemove => 'Quitar adjunto';
+
+  @override
+  String get mediaRemoveHint =>
+      'Guarda el día para aplicar el cambio. Las demás notas se conservarán.';
+
+  @override
+  String get mediaOpenError =>
+      'No se pudo abrir el archivo adjunto. Vuelve a intentarlo.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti usa el micrófono para grabar notas de voz y adjuntarlas a tu día. El audio se queda en este dispositivo.';
+
+  @override
+  String get voicePlaying => 'Reproduciendo';
 }

@@ -1591,4 +1591,140 @@ class StringsHi extends Strings {
 
   @override
   String get privateSave => 'निजी तौर पर सेव करें';
+
+  @override
+  String get voiceTitle => 'वॉइस नोट';
+
+  @override
+  String get voiceStart => 'रिकॉर्डिंग शुरू करें';
+
+  @override
+  String get voiceRecording => 'रिकॉर्डिंग जारी है';
+
+  @override
+  String get voicePaused => 'रिकॉर्डिंग रुकी हुई है';
+
+  @override
+  String get voiceResume => 'रिकॉर्डिंग जारी रखें';
+
+  @override
+  String get voicePause => 'रिकॉर्डिंग रोकें';
+
+  @override
+  String get voiceFinish => 'रिकॉर्डिंग समाप्त करें';
+
+  @override
+  String get voicePlay => 'रिकॉर्डिंग सुनें';
+
+  @override
+  String get voicePausePlay => 'प्लेबैक रोकें';
+
+  @override
+  String get voiceRedo => 'दोबारा रिकॉर्ड करें';
+
+  @override
+  String get voiceHint =>
+      'ऑडियो इसी डिवाइस पर रहेगा। आप प्रविष्टि में टेक्स्ट भी जोड़ सकते हैं।';
+
+  @override
+  String get voicePermission =>
+      'वॉइस नोट रिकॉर्ड करने के लिए डिवाइस की सेटिंग में Denoti को माइक्रोफ़ोन इस्तेमाल करने की अनुमति दें।';
+
+  @override
+  String get voiceInterrupted =>
+      'रिकॉर्डिंग बीच में रुक गई। आगे बढ़ने से पहले ऑडियो जाँच लें।';
+
+  @override
+  String get voiceTooShort => 'रिकॉर्डिंग बहुत छोटी है। फिर कोशिश करें।';
+
+  @override
+  String get voiceLimit => 'रिकॉर्डिंग की 10 मिनट की सीमा पूरी हो गई।';
+
+  @override
+  String get voiceUnavailable =>
+      'माइक्रोफ़ोन उपलब्ध नहीं है। इनपुट डिवाइस जाँचें।';
+
+  @override
+  String get voiceError => 'ऑडियो उपलब्ध नहीं है। फिर कोशिश करें।';
+
+  @override
+  String get mediaNoSpace =>
+      'स्टोरेज में जगह कम है। कुछ जगह खाली करके फिर कोशिश करें।';
+
+  @override
+  String get mediaAttach => 'प्रविष्टि से जोड़ें';
+
+  @override
+  String get mediaDiscardTitle => 'बदलाव हटाएँ?';
+
+  @override
+  String get mediaDiscardHint =>
+      'इस अटैचमेंट के जो बदलाव सेव नहीं हुए हैं वे हट जाएँगे। आपकी प्रविष्टि जैसी है वैसी ही रहेगी।';
+
+  @override
+  String get mediaDiscard => 'बदलाव हटाएँ';
+
+  @override
+  String get inkTitle => 'हाथ से लिखा नोट';
+
+  @override
+  String get inkPen => 'पेन';
+
+  @override
+  String get inkEraser => 'रबड़';
+
+  @override
+  String get inkUndo => 'पहले जैसा करें';
+
+  @override
+  String get inkRedo => 'फिर से करें';
+
+  @override
+  String get inkClear => 'कैनवस साफ़ करें';
+
+  @override
+  String get inkPreview => 'प्रीव्यू';
+
+  @override
+  String get inkEdit => 'चित्र बदलें';
+
+  @override
+  String get inkHint =>
+      'स्टाइलस, उँगली या माउस से लिखें। नोट एक चित्र के रूप में सेव होगा।';
+
+  @override
+  String get inkError => 'चित्र नहीं खुल सका।';
+
+  @override
+  String get inkColor => 'पेन का रंग';
+
+  @override
+  String get inkSize => 'रेखा की मोटाई';
+
+  @override
+  String get inkLimit =>
+      'चित्र की सीमा पूरी हो गई। पिछली रेखा हटाएँ या कैनवस साफ़ करें।';
+
+  @override
+  String get mediaVoice => 'आवाज़';
+
+  @override
+  String get mediaInk => 'हस्तलेख';
+
+  @override
+  String get mediaRemove => 'अटैचमेंट हटाएँ';
+
+  @override
+  String get mediaRemoveHint =>
+      'बदलाव लागू करने के लिए उस दिन की प्रविष्टि सेव करें। बाकी नोट बने रहेंगे।';
+
+  @override
+  String get mediaOpenError => 'अटैचमेंट नहीं खुल सका। फिर कोशिश करें।';
+
+  @override
+  String get mediaMicUsage =>
+      'दिन की प्रविष्टि के लिए वॉइस नोट रिकॉर्ड करने में Denoti को माइक्रोफ़ोन की ज़रूरत है। ऑडियो इसी डिवाइस पर रहेगा।';
+
+  @override
+  String get voicePlaying => 'ऑडियो चल रहा है';
 }

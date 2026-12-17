@@ -1,2 +1,3 @@
 "NSAlarmKitUsageDescription" = "Denoti は画面がロックされているときでも、設定した時刻にアラームを鳴らします。";
 "NSFaceIDUsageDescription" = "Denotiは日記のロック解除と保護設定の変更確認にFace IDを使用します。";
+"NSMicrophoneUsageDescription" = "日記に添付する音声メモの録音にマイクを使用します。音声はこの端末に保存されます。";

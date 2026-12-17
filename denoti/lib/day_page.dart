@@ -12,6 +12,7 @@ import 'ui/area_style.dart';
 import 'ui/counter_history.dart';
 import 'ui/cycle_card.dart';
 import 'ui/day_actions.dart';
+import 'ui/day_media.dart';
 import 'ui/day_goal.dart';
 import 'ui/emoji_counter.dart';
 import 'ui/insights.dart' show showOlderDrafts;
@@ -57,7 +58,7 @@ class _DayPageState extends State<DayPage> {
   Area? _created;
   final _drafts = <DateTime, DaySnapshot>{};
   Map<DateTime, DaySnapshot> _saved = {};
-  final _failedWrites = <DateTime>{};
+  final _failedWrites = <DateTime, bool>{};
   List<DateTime> _olderDrafts = const [];
   int _formRevision = 0;
   bool _editing = false;
@@ -142,12 +143,14 @@ class _DayPageState extends State<DayPage> {
       final notes = store.readBetween(_dates.first, now);
       final details = store.readAreasBetween(_dates.first, now);
       final tracking = store.readTracking(_dates.first, now);
+      final attachments = store.readAttachments(_dates.first, now);
       _saved = {
         for (final date in {...notes.keys, ...tracking.keys})
           date: DaySnapshot(
             entry: notes[date] ?? (mood: null, note: ''),
             areas: details[date] ?? const {},
             tracking: tracking[date] ?? const TrackDay(),
+            attachments: attachments[date] ?? const [],
           ),
       };
       _olderDrafts = store.olderJournalDraftDates(_dates.first);
@@ -155,7 +158,7 @@ class _DayPageState extends State<DayPage> {
       // A failed write is still editable. Never overwrite the user's current
       // text with an older disk copy when returning from settings.
       for (final day in _dates) {
-        final pending = _failedWrites.contains(day);
+        final pending = _failedWrites.containsKey(day);
         final draft = pending ? _drafts[day] : stored[day];
         final original = _saved[day] ?? const DaySnapshot();
         final value = draft?.reconciled(
@@ -176,7 +179,7 @@ class _DayPageState extends State<DayPage> {
         }
       }
       _drafts.removeWhere(
-        (date, _) => !_dates.contains(date) && !_failedWrites.contains(date),
+        (date, _) => !_dates.contains(date) && !_failedWrites.containsKey(date),
       );
       _error = false;
     } on Object {
@@ -193,23 +196,43 @@ class _DayPageState extends State<DayPage> {
         widget.store.discardDraft(date);
       } else {
         widget.store.writeDraft(date, draft);
+        _drafts[date] = draft.stored;
       }
       _failedWrites.remove(date);
-    } on Object {
-      _failedWrites.add(date);
+    } on Object catch (error) {
+      _failedWrites[date] = JournalStore.isStorageFull(error);
     }
   }
 
   void _update(DaySnapshot next) {
     if (!_dates.contains(_day) || next.sameAs(_current)) return;
+    _setDraft(_day, next, _saved[_day] ?? const DaySnapshot());
+  }
+
+  void _setDraft(DateTime date, DaySnapshot next, DaySnapshot saved) {
+    final expired = date.isBefore(_dates.first);
     setState(() {
-      if (next.sameAs(_saved[_day] ?? const DaySnapshot())) {
-        _drafts.remove(_day);
+      if (next.sameAs(saved)) {
+        _drafts.remove(date);
       } else {
-        _drafts[_day] = next;
+        _drafts[date] = next;
       }
-      _persist(_day);
+      _persist(date);
+      if (expired && !_failedWrites.containsKey(date)) {
+        _drafts.remove(date);
+        _olderDrafts = [
+          if (!next.sameJournalAs(saved)) date,
+          ..._olderDrafts.where((d) => d != date),
+        ]..sort((a, b) => b.compareTo(a));
+      }
     });
+    if (expired) {
+      if (_failedWrites[date] case final full?) {
+        _notify(full ? s.mediaNoSpace : s.dayDraftError);
+      } else if (_olderDrafts.contains(date)) {
+        _notify(s.dayOlderDrafts);
+      }
+    }
   }
 
   Future<void> _actions() async {
@@ -324,14 +347,15 @@ class _DayPageState extends State<DayPage> {
         snapshot.entry,
         snapshot.areas,
         tracking: snapshot.tracking,
+        attachments: snapshot.attachments,
       );
-    } on Object {
-      _notify(s.saveError);
+    } on Object catch (error) {
+      _notify(JournalStore.isStorageFull(error) ? s.mediaNoSpace : s.saveError);
       return;
     }
     setState(() {
       if (snapshot.hasJournalEntry || !snapshot.tracking.isEmpty) {
-        _saved[_day] = snapshot;
+        _saved[_day] = snapshot.stored;
       } else {
         _saved.remove(_day);
       }
@@ -517,6 +541,10 @@ class _DayPageState extends State<DayPage> {
 
   Widget _mainFields() {
     final mood = _entry.mood;
+    final date = _day;
+    final store = widget.store;
+    final original = _current;
+    final saved = _saved[date] ?? const DaySnapshot();
     return Column(
       key: ValueKey(('main', _day, _formRevision)),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -556,35 +584,45 @@ class _DayPageState extends State<DayPage> {
         ),
         const SizedBox(height: 12),
         JournalCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(s.note, style: _title),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const ValueKey('day-note'),
-                focusNode: _noteFocus,
-                initialValue: _entry.note,
-                minLines: 3,
-                maxLines: 9,
-                textCapitalization: TextCapitalization.sentences,
-                cursorColor: _accent,
-                style: const TextStyle(
-                  color: _white,
-                  fontSize: 16,
-                  height: 1.5,
+          child: DayMedia(
+            store: store,
+            day: date,
+            attachments: original.attachments,
+            onChanged: (kind, value) {
+              if (!mounted || store != widget.store) return;
+              // The oldest editable day can move to the archive at midnight.
+              final draft = _drafts[date] ?? _saved[date] ?? original;
+              _setDraft(
+                date,
+                draft.copyWith(
+                  attachments: [
+                    for (final file in draft.attachments)
+                      if (file.kind != kind) file,
+                    ?value,
+                  ],
                 ),
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: s.noteHint,
-                  hintStyle: const TextStyle(color: Color(0xff9ca6c3)),
-                  isCollapsed: true,
-                ),
-                onChanged: (text) => _update(
-                  _current.copyWith(entry: (mood: _entry.mood, note: text)),
-                ),
+                _saved[date] ?? saved,
+              );
+            },
+            textField: TextFormField(
+              key: const ValueKey('day-note'),
+              focusNode: _noteFocus,
+              initialValue: _entry.note,
+              minLines: 3,
+              maxLines: 9,
+              textCapitalization: TextCapitalization.sentences,
+              cursorColor: _accent,
+              style: const TextStyle(color: _white, fontSize: 16, height: 1.5),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                hintText: s.noteHint,
+                hintStyle: const TextStyle(color: Color(0xff9ca6c3)),
+                isCollapsed: true,
               ),
-            ],
+              onChanged: (text) => _update(
+                _current.copyWith(entry: (mood: _entry.mood, note: text)),
+              ),
+            ),
           ),
         ),
       ],
@@ -755,14 +793,14 @@ class _DayPageState extends State<DayPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_failedWrites.contains(_day))
+          if (_failedWrites[_day] case final full?)
             Semantics(
               liveRegion: true,
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
-                      s.dayDraftError,
+                      full ? s.mediaNoSpace : s.dayDraftError,
                       style: const TextStyle(
                         fontSize: 13,
                         color: Color(0xffffa1b4),

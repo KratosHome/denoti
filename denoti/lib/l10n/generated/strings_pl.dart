@@ -1593,4 +1593,141 @@ class StringsPl extends Strings {
 
   @override
   String get privateSave => 'Zapisz prywatnie';
+
+  @override
+  String get voiceTitle => 'Notatka głosowa';
+
+  @override
+  String get voiceStart => 'Rozpocznij nagrywanie';
+
+  @override
+  String get voiceRecording => 'Nagrywanie';
+
+  @override
+  String get voicePaused => 'Nagrywanie wstrzymane';
+
+  @override
+  String get voiceResume => 'Wznów nagrywanie';
+
+  @override
+  String get voicePause => 'Wstrzymaj nagrywanie';
+
+  @override
+  String get voiceFinish => 'Zakończ nagrywanie';
+
+  @override
+  String get voicePlay => 'Odsłuchaj nagranie';
+
+  @override
+  String get voicePausePlay => 'Wstrzymaj odtwarzanie';
+
+  @override
+  String get voiceRedo => 'Nagraj ponownie';
+
+  @override
+  String get voiceHint =>
+      'Nagranie pozostaje na tym urządzeniu. Do wpisu możesz dodać tekst.';
+
+  @override
+  String get voicePermission =>
+      'Aby nagrać notatkę głosową, zezwól Denoti na dostęp do mikrofonu w ustawieniach systemu.';
+
+  @override
+  String get voiceInterrupted =>
+      'Nagrywanie przerwane. Odsłuchaj nagranie przed wznowieniem.';
+
+  @override
+  String get voiceTooShort => 'Nagranie jest za krótkie. Spróbuj ponownie.';
+
+  @override
+  String get voiceLimit => 'Osiągnięto limit nagrywania wynoszący 10 minut.';
+
+  @override
+  String get voiceUnavailable =>
+      'Mikrofon jest niedostępny. Sprawdź urządzenie wejściowe.';
+
+  @override
+  String get voiceError => 'Dźwięk jest niedostępny. Spróbuj ponownie.';
+
+  @override
+  String get mediaNoSpace =>
+      'Za mało miejsca. Zwolnij trochę miejsca i spróbuj ponownie.';
+
+  @override
+  String get mediaAttach => 'Dołącz do wpisu';
+
+  @override
+  String get mediaDiscardTitle => 'Odrzucić zmiany?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Niezapisane zmiany w tym załączniku zostaną utracone. Twój wpis pozostanie bez zmian.';
+
+  @override
+  String get mediaDiscard => 'Odrzuć zmiany';
+
+  @override
+  String get inkTitle => 'Notatka odręczna';
+
+  @override
+  String get inkPen => 'Pióro';
+
+  @override
+  String get inkEraser => 'Gumka';
+
+  @override
+  String get inkUndo => 'Cofnij';
+
+  @override
+  String get inkRedo => 'Ponów';
+
+  @override
+  String get inkClear => 'Wyczyść płótno';
+
+  @override
+  String get inkPreview => 'Podgląd';
+
+  @override
+  String get inkEdit => 'Edytuj rysunek';
+
+  @override
+  String get inkHint =>
+      'Pisz rysikiem, palcem lub myszą. Notatka zostanie zapisana jako rysunek.';
+
+  @override
+  String get inkError => 'Nie udało się otworzyć rysunku.';
+
+  @override
+  String get inkColor => 'Kolor pióra';
+
+  @override
+  String get inkSize => 'Grubość linii';
+
+  @override
+  String get inkLimit =>
+      'Osiągnięto limit linii. Cofnij ostatnią linię lub wyczyść płótno.';
+
+  @override
+  String get mediaVoice => 'Głos';
+
+  @override
+  String get mediaInk => 'Odręcznie';
+
+  @override
+  String get mediaRemove => 'Usuń załącznik';
+
+  @override
+  String get mediaRemoveHint =>
+      'Zapisz dzień, aby zastosować zmianę. Pozostałe notatki zostaną zachowane.';
+
+  @override
+  String get mediaOpenError =>
+      'Nie udało się otworzyć załącznika. Spróbuj ponownie.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti używa mikrofonu do nagrywania notatek głosowych do wpisów w dzienniku. Nagrania pozostają na tym urządzeniu.';
+
+  @override
+  String get voicePlaying => 'Odtwarzanie';
 }

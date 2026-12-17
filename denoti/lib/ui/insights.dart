@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
+import 'day_media.dart';
 
 part 'older_drafts.dart';
 part 'stats_calendar.dart';
@@ -55,6 +56,8 @@ Widget _panel(Widget child, {Key? key, VoidCallback? onTap}) {
 }
 
 typedef _RangeData = ({
+  JournalStore store,
+  Map<DateTime, List<DayAttachment>> attachments,
   Map<DateTime, Entry> entries,
   List<Area> areas,
   Map<DateTime, Map<String, AreaEntry>> byDay,
@@ -125,6 +128,8 @@ class _StatsPageState extends State<StatsPage> {
       final store = widget.store;
       final areas = store.historyAreas();
       _data = (
+        store: store,
+        attachments: store.readAttachments(first, last),
         entries: store.readBetween(first, last),
         areas: areas,
         byDay: store.readAreasBetween(first, last),
@@ -660,6 +665,7 @@ Widget _preview(
   bool full = false,
 }) {
   final values = data.byDay[day];
+  final media = data.attachments[day] ?? const <DayAttachment>[];
   final hasMatch = filter == null || values?[filter.id]?.isEmpty == false;
   final entry = hasMatch ? data.entries[day] : null;
   final compact = empty == null;
@@ -718,6 +724,13 @@ Widget _preview(
               ),
             ),
           ],
+          if (filter == null && media.isNotEmpty)
+            DayMedia(
+              store: data.store,
+              day: day,
+              attachments: media,
+              compact: !full,
+            ),
           if (values != null)
             for (final area in data.areas)
               if (values[area.id] case final value?

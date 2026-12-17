@@ -1,2 +1,3 @@
 "NSAlarmKitUsageDescription" = "Denoti utilise des alarmes pour te prévenir à l’heure choisie, même quand l’écran est verrouillé.";
 "NSFaceIDUsageDescription" = "Denoti utilise Face ID pour déverrouiller ton journal et confirmer les modifications des réglages de protection.";
+"NSMicrophoneUsageDescription" = "Denoti utilise le micro pour enregistrer des notes vocales à joindre à ta journée. L’audio reste sur cet appareil.";

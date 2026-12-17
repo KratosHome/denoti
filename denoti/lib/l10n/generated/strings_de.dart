@@ -1604,4 +1604,143 @@ class StringsDe extends Strings {
 
   @override
   String get privateSave => 'Privat speichern';
+
+  @override
+  String get voiceTitle => 'Sprachnotiz';
+
+  @override
+  String get voiceStart => 'Aufnahme starten';
+
+  @override
+  String get voiceRecording => 'Aufnahme läuft';
+
+  @override
+  String get voicePaused => 'Aufnahme pausiert';
+
+  @override
+  String get voiceResume => 'Aufnahme fortsetzen';
+
+  @override
+  String get voicePause => 'Aufnahme pausieren';
+
+  @override
+  String get voiceFinish => 'Aufnahme beenden';
+
+  @override
+  String get voicePlay => 'Aufnahme anhören';
+
+  @override
+  String get voicePausePlay => 'Wiedergabe pausieren';
+
+  @override
+  String get voiceRedo => 'Neu aufnehmen';
+
+  @override
+  String get voiceHint =>
+      'Die Aufnahme bleibt auf diesem Gerät. Du kannst deinem Eintrag Text hinzufügen.';
+
+  @override
+  String get voicePermission =>
+      'Erlaube Denoti in den Systemeinstellungen den Mikrofonzugriff, um eine Sprachnotiz aufzunehmen.';
+
+  @override
+  String get voiceInterrupted =>
+      'Aufnahme unterbrochen. Hör sie dir an, bevor du fortfährst.';
+
+  @override
+  String get voiceTooShort =>
+      'Die Aufnahme ist zu kurz. Versuch es noch einmal.';
+
+  @override
+  String get voiceLimit =>
+      'Die maximale Aufnahmedauer von 10 Minuten ist erreicht.';
+
+  @override
+  String get voiceUnavailable =>
+      'Kein Mikrofon verfügbar. Prüfe das Eingabegerät.';
+
+  @override
+  String get voiceError => 'Audio nicht verfügbar. Versuch es noch einmal.';
+
+  @override
+  String get mediaNoSpace =>
+      'Nicht genug Speicherplatz. Gib Speicherplatz frei und versuch es noch einmal.';
+
+  @override
+  String get mediaAttach => 'An Eintrag anhängen';
+
+  @override
+  String get mediaDiscardTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Ungespeicherte Änderungen an diesem Anhang gehen verloren. Dein Eintrag bleibt unverändert.';
+
+  @override
+  String get mediaDiscard => 'Änderungen verwerfen';
+
+  @override
+  String get inkTitle => 'Handschriftliche Notiz';
+
+  @override
+  String get inkPen => 'Stift';
+
+  @override
+  String get inkEraser => 'Radierer';
+
+  @override
+  String get inkUndo => 'Rückgängig';
+
+  @override
+  String get inkRedo => 'Wiederholen';
+
+  @override
+  String get inkClear => 'Zeichenfläche leeren';
+
+  @override
+  String get inkPreview => 'Vorschau';
+
+  @override
+  String get inkEdit => 'Zeichnung bearbeiten';
+
+  @override
+  String get inkHint =>
+      'Schreib mit Stift, Finger oder Maus. Deine Notiz wird als Zeichnung gespeichert.';
+
+  @override
+  String get inkError => 'Die Zeichnung konnte nicht geöffnet werden.';
+
+  @override
+  String get inkColor => 'Stiftfarbe';
+
+  @override
+  String get inkSize => 'Strichstärke';
+
+  @override
+  String get inkLimit =>
+      'Zu viele Striche. Mach einen Strich rückgängig oder leere die Zeichenfläche.';
+
+  @override
+  String get mediaVoice => 'Audio';
+
+  @override
+  String get mediaInk => 'Handschrift';
+
+  @override
+  String get mediaRemove => 'Anhang entfernen';
+
+  @override
+  String get mediaRemoveHint =>
+      'Speichere den Tag, um die Änderung zu übernehmen. Andere Notizen bleiben erhalten.';
+
+  @override
+  String get mediaOpenError =>
+      'Der Anhang konnte nicht geöffnet werden. Versuch es noch einmal.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti braucht das Mikrofon für Sprachnotizen zu deinem Tag. Die Aufnahmen bleiben auf diesem Gerät.';
+
+  @override
+  String get voicePlaying => 'Wiedergabe läuft';
 }

@@ -1,2 +1,3 @@
 "NSAlarmKitUsageDescription" = "Denoti, ekran kilitliyken bile seçtiğin saatte seni uyarmak için alarmları kullanır.";
 "NSFaceIDUsageDescription" = "Denoti, günlüğünün kilidini açmak ve güvenlik ayarlarındaki değişiklikleri onaylamak için Face ID’yi kullanır.";
+"NSMicrophoneUsageDescription" = "Denoti, gününe ekleyeceğin sesli notları kaydetmek için mikrofonu kullanır. Ses kayıtları bu cihazda kalır.";

@@ -1596,4 +1596,140 @@ class StringsId extends Strings {
 
   @override
   String get privateSave => 'Simpan secara pribadi';
+
+  @override
+  String get voiceTitle => 'Catatan suara';
+
+  @override
+  String get voiceStart => 'Mulai merekam';
+
+  @override
+  String get voiceRecording => 'Sedang merekam';
+
+  @override
+  String get voicePaused => 'Rekaman dijeda';
+
+  @override
+  String get voiceResume => 'Lanjutkan merekam';
+
+  @override
+  String get voicePause => 'Jeda rekaman';
+
+  @override
+  String get voiceFinish => 'Selesaikan rekaman';
+
+  @override
+  String get voicePlay => 'Dengarkan rekaman';
+
+  @override
+  String get voicePausePlay => 'Jeda pemutaran';
+
+  @override
+  String get voiceRedo => 'Rekam ulang';
+
+  @override
+  String get voiceHint =>
+      'Audio tetap di perangkat ini. Kamu juga bisa menambahkan teks ke entri.';
+
+  @override
+  String get voicePermission =>
+      'Untuk merekam catatan suara, izinkan Denoti mengakses mikrofon di pengaturan perangkat.';
+
+  @override
+  String get voiceInterrupted =>
+      'Rekaman terputus. Periksa audio sebelum melanjutkan.';
+
+  @override
+  String get voiceTooShort => 'Rekaman terlalu singkat. Coba lagi.';
+
+  @override
+  String get voiceLimit => 'Rekaman sudah mencapai batas 10 menit.';
+
+  @override
+  String get voiceUnavailable =>
+      'Mikrofon tidak tersedia. Periksa perangkat input.';
+
+  @override
+  String get voiceError => 'Audio tidak tersedia. Coba lagi.';
+
+  @override
+  String get mediaNoSpace =>
+      'Ruang penyimpanan tidak cukup. Kosongkan sebagian ruang lalu coba lagi.';
+
+  @override
+  String get mediaAttach => 'Lampirkan ke entri';
+
+  @override
+  String get mediaDiscardTitle => 'Buang perubahan?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Perubahan yang belum disimpan pada lampiran ini akan hilang. Entrinya tetap seperti semula.';
+
+  @override
+  String get mediaDiscard => 'Buang perubahan';
+
+  @override
+  String get inkTitle => 'Catatan tulisan tangan';
+
+  @override
+  String get inkPen => 'Pena';
+
+  @override
+  String get inkEraser => 'Penghapus';
+
+  @override
+  String get inkUndo => 'Urungkan';
+
+  @override
+  String get inkRedo => 'Ulangi';
+
+  @override
+  String get inkClear => 'Bersihkan kanvas';
+
+  @override
+  String get inkPreview => 'Pratinjau';
+
+  @override
+  String get inkEdit => 'Edit gambar';
+
+  @override
+  String get inkHint =>
+      'Tulis dengan stylus, jari, atau mouse. Catatanmu disimpan sebagai gambar.';
+
+  @override
+  String get inkError => 'Gambar tidak bisa dibuka.';
+
+  @override
+  String get inkColor => 'Warna pena';
+
+  @override
+  String get inkSize => 'Ketebalan garis';
+
+  @override
+  String get inkLimit =>
+      'Batas gambar tercapai. Urungkan satu goresan atau bersihkan kanvas.';
+
+  @override
+  String get mediaVoice => 'Suara';
+
+  @override
+  String get mediaInk => 'Tulisan tangan';
+
+  @override
+  String get mediaRemove => 'Hapus lampiran';
+
+  @override
+  String get mediaRemoveHint =>
+      'Simpan entri hari itu untuk menerapkan perubahan. Catatan lain tetap ada.';
+
+  @override
+  String get mediaOpenError => 'Lampiran tidak bisa dibuka. Coba lagi.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti perlu mikrofon untuk merekam catatan suara yang dilampirkan ke entri harianmu. Audio tetap di perangkat ini.';
+
+  @override
+  String get voicePlaying => 'Sedang diputar';
 }

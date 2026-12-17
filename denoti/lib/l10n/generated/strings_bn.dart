@@ -1590,4 +1590,140 @@ class StringsBn extends Strings {
 
   @override
   String get privateSave => 'ব্যক্তিগতভাবে সংরক্ষণ করুন';
+
+  @override
+  String get voiceTitle => 'ভয়েস নোট';
+
+  @override
+  String get voiceStart => 'রেকর্ড শুরু করুন';
+
+  @override
+  String get voiceRecording => 'রেকর্ড হচ্ছে';
+
+  @override
+  String get voicePaused => 'রেকর্ডিং সাময়িকভাবে থামানো হয়েছে';
+
+  @override
+  String get voiceResume => 'আবার রেকর্ড শুরু করুন';
+
+  @override
+  String get voicePause => 'রেকর্ডিং কিছুক্ষণ থামান';
+
+  @override
+  String get voiceFinish => 'রেকর্ড শেষ করুন';
+
+  @override
+  String get voicePlay => 'রেকর্ডিং শুনুন';
+
+  @override
+  String get voicePausePlay => 'শোনা কিছুক্ষণ থামান';
+
+  @override
+  String get voiceRedo => 'নতুন করে রেকর্ড করুন';
+
+  @override
+  String get voiceHint =>
+      'অডিও এই ডিভাইসেই থাকবে। ডায়েরিতে এর সঙ্গে লিখতেও পারবেন।';
+
+  @override
+  String get voicePermission =>
+      'ভয়েস নোট রেকর্ড করতে ডিভাইসের সেটিংসে Denoti-কে মাইক্রোফোন ব্যবহারের অনুমতি দিন।';
+
+  @override
+  String get voiceInterrupted =>
+      'রেকর্ডিংয়ে বাধা পড়েছে। চালিয়ে যাওয়ার আগে অডিও শুনে নিন।';
+
+  @override
+  String get voiceTooShort => 'রেকর্ডিংটি খুব ছোট। আবার চেষ্টা করুন।';
+
+  @override
+  String get voiceLimit => 'রেকর্ডিংয়ের সর্বোচ্চ সময় ১০ মিনিট হয়ে গেছে।';
+
+  @override
+  String get voiceUnavailable =>
+      'মাইক্রোফোন পাওয়া যাচ্ছে না। ইনপুট ডিভাইস পরীক্ষা করুন।';
+
+  @override
+  String get voiceError => 'অডিও পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।';
+
+  @override
+  String get mediaNoSpace =>
+      'যথেষ্ট জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করুন।';
+
+  @override
+  String get mediaAttach => 'লেখার সঙ্গে যুক্ত করুন';
+
+  @override
+  String get mediaDiscardTitle => 'পরিবর্তন বাতিল করবেন?';
+
+  @override
+  String get mediaDiscardHint =>
+      'এই সংযুক্তির অসংরক্ষিত পরিবর্তনগুলো হারিয়ে যাবে। আপনার লেখা আগের মতোই থাকবে।';
+
+  @override
+  String get mediaDiscard => 'পরিবর্তন বাতিল করুন';
+
+  @override
+  String get inkTitle => 'হাতে লেখা নোট';
+
+  @override
+  String get inkPen => 'কলম';
+
+  @override
+  String get inkEraser => 'রাবার';
+
+  @override
+  String get inkUndo => 'আগের অবস্থায় ফিরুন';
+
+  @override
+  String get inkRedo => 'আবার প্রয়োগ করুন';
+
+  @override
+  String get inkClear => 'ক্যানভাস মুছুন';
+
+  @override
+  String get inkPreview => 'প্রিভিউ';
+
+  @override
+  String get inkEdit => 'ছবি সম্পাদনা করুন';
+
+  @override
+  String get inkHint =>
+      'স্টাইলাস, আঙুল বা মাউস দিয়ে লিখুন। নোটটি ছবি হিসেবে সংরক্ষিত হবে।';
+
+  @override
+  String get inkError => 'ছবি খোলা যায়নি।';
+
+  @override
+  String get inkColor => 'কলমের রং';
+
+  @override
+  String get inkSize => 'রেখার পুরুত্ব';
+
+  @override
+  String get inkLimit =>
+      'আঁকার সীমায় পৌঁছেছেন। শেষ রেখাটি সরান বা ক্যানভাস মুছুন।';
+
+  @override
+  String get mediaVoice => 'ভয়েস';
+
+  @override
+  String get mediaInk => 'হাতের লেখা';
+
+  @override
+  String get mediaRemove => 'সংযুক্তি সরান';
+
+  @override
+  String get mediaRemoveHint =>
+      'পরিবর্তনটি প্রয়োগ করতে ওই দিনের লেখা সংরক্ষণ করুন। অন্য নোটগুলো থেকে যাবে।';
+
+  @override
+  String get mediaOpenError => 'সংযুক্তি খোলা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get mediaMicUsage =>
+      'দিনের লেখার সঙ্গে ভয়েস নোট যুক্ত করতে Denoti-এর মাইক্রোফোন প্রয়োজন। অডিও এই ডিভাইসেই থাকবে।';
+
+  @override
+  String get voicePlaying => 'অডিও চলছে';
 }

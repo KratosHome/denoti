@@ -1,2 +1,3 @@
 "NSAlarmKitUsageDescription" = "Denoti dùng báo thức để báo cho bạn vào giờ đã chọn, ngay cả khi màn hình bị khóa.";
 "NSFaceIDUsageDescription" = "Denoti dùng Face ID để mở khóa nhật ký và xác nhận các thay đổi trong cài đặt bảo mật.";
+"NSMicrophoneUsageDescription" = "Denoti cần dùng micrô để ghi âm và đính kèm ghi chú thoại vào nhật ký hằng ngày. Âm thanh chỉ lưu trên thiết bị này.";

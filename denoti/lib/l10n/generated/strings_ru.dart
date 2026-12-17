@@ -1593,4 +1593,140 @@ class StringsRu extends Strings {
 
   @override
   String get privateSave => 'Сохранить в личной истории';
+
+  @override
+  String get voiceTitle => 'Голосовая заметка';
+
+  @override
+  String get voiceStart => 'Начать запись';
+
+  @override
+  String get voiceRecording => 'Идёт запись';
+
+  @override
+  String get voicePaused => 'Запись приостановлена';
+
+  @override
+  String get voiceResume => 'Продолжить запись';
+
+  @override
+  String get voicePause => 'Приостановить запись';
+
+  @override
+  String get voiceFinish => 'Завершить запись';
+
+  @override
+  String get voicePlay => 'Прослушать запись';
+
+  @override
+  String get voicePausePlay => 'Приостановить воспроизведение';
+
+  @override
+  String get voiceRedo => 'Записать заново';
+
+  @override
+  String get voiceHint =>
+      'Аудио останется на этом устройстве. К записи можно добавить текст.';
+
+  @override
+  String get voicePermission =>
+      'Чтобы записать голосовую заметку, разреши Denoti доступ к микрофону в настройках устройства.';
+
+  @override
+  String get voiceInterrupted =>
+      'Запись прервана. Прослушай аудио, прежде чем продолжить.';
+
+  @override
+  String get voiceTooShort => 'Запись слишком короткая. Попробуй ещё раз.';
+
+  @override
+  String get voiceLimit => 'Достигнут лимит записи в 10 минут.';
+
+  @override
+  String get voiceUnavailable =>
+      'Микрофон недоступен. Проверь устройство ввода.';
+
+  @override
+  String get voiceError => 'Аудио недоступно. Попробуй ещё раз.';
+
+  @override
+  String get mediaNoSpace =>
+      'Недостаточно места. Освободи место на устройстве и попробуй ещё раз.';
+
+  @override
+  String get mediaAttach => 'Прикрепить к записи';
+
+  @override
+  String get mediaDiscardTitle => 'Отменить изменения?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Несохранённые изменения этого вложения будут потеряны. Запись за день останется без изменений.';
+
+  @override
+  String get mediaDiscard => 'Отменить изменения';
+
+  @override
+  String get inkTitle => 'Рукописная заметка';
+
+  @override
+  String get inkPen => 'Перо';
+
+  @override
+  String get inkEraser => 'Ластик';
+
+  @override
+  String get inkUndo => 'Отменить действие';
+
+  @override
+  String get inkRedo => 'Повторить действие';
+
+  @override
+  String get inkClear => 'Очистить холст';
+
+  @override
+  String get inkPreview => 'Предпросмотр';
+
+  @override
+  String get inkEdit => 'Изменить рисунок';
+
+  @override
+  String get inkHint =>
+      'Пиши стилусом, пальцем или мышью. Заметка сохранится в виде рисунка.';
+
+  @override
+  String get inkError => 'Не удалось открыть рисунок.';
+
+  @override
+  String get inkColor => 'Цвет пера';
+
+  @override
+  String get inkSize => 'Толщина линии';
+
+  @override
+  String get inkLimit =>
+      'Слишком много линий. Отмени последнее действие или очисти холст.';
+
+  @override
+  String get mediaVoice => 'Голос';
+
+  @override
+  String get mediaInk => 'От руки';
+
+  @override
+  String get mediaRemove => 'Удалить вложение';
+
+  @override
+  String get mediaRemoveHint =>
+      'Сохрани день, чтобы применить изменение. Другие заметки сохранятся.';
+
+  @override
+  String get mediaOpenError => 'Не удалось открыть вложение. Попробуй ещё раз.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti использует микрофон для записи голосовых заметок в дневнике. Аудио останется на этом устройстве.';
+
+  @override
+  String get voicePlaying => 'Воспроизведение';
 }

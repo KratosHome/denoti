@@ -1591,4 +1591,139 @@ class StringsTr extends Strings {
 
   @override
   String get privateSave => 'Özel olarak kaydet';
+
+  @override
+  String get voiceTitle => 'Sesli not';
+
+  @override
+  String get voiceStart => 'Kaydı başlat';
+
+  @override
+  String get voiceRecording => 'Kaydediliyor';
+
+  @override
+  String get voicePaused => 'Kayıt duraklatıldı';
+
+  @override
+  String get voiceResume => 'Kayda devam et';
+
+  @override
+  String get voicePause => 'Kaydı duraklat';
+
+  @override
+  String get voiceFinish => 'Kaydı bitir';
+
+  @override
+  String get voicePlay => 'Kaydı dinle';
+
+  @override
+  String get voicePausePlay => 'Oynatmayı duraklat';
+
+  @override
+  String get voiceRedo => 'Yeniden kaydet';
+
+  @override
+  String get voiceHint =>
+      'Ses kaydı bu cihazda kalır. Günlük kaydına metin ekleyebilirsin.';
+
+  @override
+  String get voicePermission =>
+      'Sesli not kaydetmek için sistem ayarlarından Denoti’ye mikrofon erişimi ver.';
+
+  @override
+  String get voiceInterrupted =>
+      'Kayıt kesildi. Devam etmeden önce kaydı dinle.';
+
+  @override
+  String get voiceTooShort => 'Kayıt çok kısa. Tekrar dene.';
+
+  @override
+  String get voiceLimit => '10 dakikalık kayıt sınırına ulaştın.';
+
+  @override
+  String get voiceUnavailable =>
+      'Mikrofon kullanılamıyor. Giriş aygıtını kontrol et.';
+
+  @override
+  String get voiceError => 'Ses kullanılamıyor. Tekrar dene.';
+
+  @override
+  String get mediaNoSpace => 'Yeterli alan yok. Yer açıp tekrar dene.';
+
+  @override
+  String get mediaAttach => 'Günlük kaydına ekle';
+
+  @override
+  String get mediaDiscardTitle => 'Değişiklikler silinsin mi?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Bu ekteki kaydedilmemiş değişiklikler kaybolacak. Günlük kaydın olduğu gibi kalacak.';
+
+  @override
+  String get mediaDiscard => 'Değişiklikleri sil';
+
+  @override
+  String get inkTitle => 'El yazısıyla not';
+
+  @override
+  String get inkPen => 'Kalem';
+
+  @override
+  String get inkEraser => 'Silgi';
+
+  @override
+  String get inkUndo => 'Geri al';
+
+  @override
+  String get inkRedo => 'Yinele';
+
+  @override
+  String get inkClear => 'Tuvali temizle';
+
+  @override
+  String get inkPreview => 'Önizleme';
+
+  @override
+  String get inkEdit => 'Çizimi düzenle';
+
+  @override
+  String get inkHint =>
+      'Kalem, parmak veya fareyle yaz. Notun çizim olarak kaydedilir.';
+
+  @override
+  String get inkError => 'Çizim açılamadı.';
+
+  @override
+  String get inkColor => 'Kalem rengi';
+
+  @override
+  String get inkSize => 'Çizgi kalınlığı';
+
+  @override
+  String get inkLimit =>
+      'Çizgi sınırına ulaştın. Bir çizgiyi geri al veya tuvali temizle.';
+
+  @override
+  String get mediaVoice => 'Ses';
+
+  @override
+  String get mediaInk => 'El yazısı';
+
+  @override
+  String get mediaRemove => 'Eki kaldır';
+
+  @override
+  String get mediaRemoveHint =>
+      'Değişikliği uygulamak için günü kaydet. Diğer notların korunacak.';
+
+  @override
+  String get mediaOpenError => 'Ek açılamadı. Tekrar dene.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti, gününe ekleyeceğin sesli notları kaydetmek için mikrofonu kullanır. Ses kayıtları bu cihazda kalır.';
+
+  @override
+  String get voicePlaying => 'Oynatılıyor';
 }

@@ -1542,4 +1542,132 @@ class StringsKo extends Strings {
 
   @override
   String get privateSave => '비공개로 저장';
+
+  @override
+  String get voiceTitle => '음성 메모';
+
+  @override
+  String get voiceStart => '녹음 시작';
+
+  @override
+  String get voiceRecording => '녹음 중';
+
+  @override
+  String get voicePaused => '녹음 일시 정지됨';
+
+  @override
+  String get voiceResume => '녹음 계속하기';
+
+  @override
+  String get voicePause => '녹음 일시 정지';
+
+  @override
+  String get voiceFinish => '녹음 종료';
+
+  @override
+  String get voicePlay => '녹음 듣기';
+
+  @override
+  String get voicePausePlay => '재생 일시 정지';
+
+  @override
+  String get voiceRedo => '다시 녹음';
+
+  @override
+  String get voiceHint => '오디오는 이 기기에만 저장돼요. 일기에 글도 추가할 수 있어요.';
+
+  @override
+  String get voicePermission => '음성 메모를 녹음하려면 기기 설정에서 Denoti의 마이크 사용을 허용해 주세요.';
+
+  @override
+  String get voiceInterrupted => '녹음이 중단됐어요. 계속하기 전에 녹음을 확인해 주세요.';
+
+  @override
+  String get voiceTooShort => '녹음이 너무 짧아요. 다시 시도해 주세요.';
+
+  @override
+  String get voiceLimit => '최대 녹음 시간인 10분에 도달했어요.';
+
+  @override
+  String get voiceUnavailable => '마이크를 사용할 수 없어요. 입력 기기를 확인해 주세요.';
+
+  @override
+  String get voiceError => '오디오를 사용할 수 없어요. 다시 시도해 주세요.';
+
+  @override
+  String get mediaNoSpace => '저장 공간이 부족해요. 공간을 확보한 후 다시 시도해 주세요.';
+
+  @override
+  String get mediaAttach => '일기에 첨부';
+
+  @override
+  String get mediaDiscardTitle => '변경 사항을 취소할까요?';
+
+  @override
+  String get mediaDiscardHint => '이 첨부 파일에서 저장하지 않은 변경 사항은 사라져요. 일기는 그대로 남아요.';
+
+  @override
+  String get mediaDiscard => '변경 사항 취소';
+
+  @override
+  String get inkTitle => '손글씨 메모';
+
+  @override
+  String get inkPen => '펜';
+
+  @override
+  String get inkEraser => '지우개';
+
+  @override
+  String get inkUndo => '실행 취소';
+
+  @override
+  String get inkRedo => '다시 실행';
+
+  @override
+  String get inkClear => '모두 지우기';
+
+  @override
+  String get inkPreview => '미리 보기';
+
+  @override
+  String get inkEdit => '그림 편집';
+
+  @override
+  String get inkHint => '펜, 손가락 또는 마우스로 써 보세요. 메모는 그림으로 저장돼요.';
+
+  @override
+  String get inkError => '그림을 열 수 없어요.';
+
+  @override
+  String get inkColor => '펜 색상';
+
+  @override
+  String get inkSize => '선 두께';
+
+  @override
+  String get inkLimit => '더 이상 그릴 수 없어요. 마지막 획을 취소하거나 모두 지워 주세요.';
+
+  @override
+  String get mediaVoice => '음성';
+
+  @override
+  String get mediaInk => '손글씨';
+
+  @override
+  String get mediaRemove => '첨부 파일 삭제';
+
+  @override
+  String get mediaRemoveHint =>
+      '변경 사항을 적용하려면 해당 날짜의 일기를 저장해 주세요. 다른 메모는 그대로 남아요.';
+
+  @override
+  String get mediaOpenError => '첨부 파일을 열 수 없어요. 다시 시도해 주세요.';
+
+  @override
+  String get mediaMicUsage =>
+      '일기에 첨부할 음성 메모를 녹음하려면 마이크가 필요해요. 오디오는 이 기기에만 저장돼요.';
+
+  @override
+  String get voicePlaying => '재생 중';
 }

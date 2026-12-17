@@ -1601,4 +1601,141 @@ class StringsIt extends Strings {
 
   @override
   String get privateSave => 'Salva in privato';
+
+  @override
+  String get voiceTitle => 'Nota vocale';
+
+  @override
+  String get voiceStart => 'Avvia registrazione';
+
+  @override
+  String get voiceRecording => 'Registrazione in corso';
+
+  @override
+  String get voicePaused => 'Registrazione in pausa';
+
+  @override
+  String get voiceResume => 'Riprendi registrazione';
+
+  @override
+  String get voicePause => 'Metti in pausa';
+
+  @override
+  String get voiceFinish => 'Termina registrazione';
+
+  @override
+  String get voicePlay => 'Ascolta la registrazione';
+
+  @override
+  String get voicePausePlay => 'Sospendi riproduzione';
+
+  @override
+  String get voiceRedo => 'Registra di nuovo';
+
+  @override
+  String get voiceHint =>
+      'L’audio rimane su questo dispositivo. Puoi aggiungere del testo alla pagina.';
+
+  @override
+  String get voicePermission =>
+      'Per registrare una nota vocale, consenti a Denoti di accedere al microfono nelle impostazioni di sistema.';
+
+  @override
+  String get voiceInterrupted =>
+      'Registrazione interrotta. Ascoltala prima di continuare.';
+
+  @override
+  String get voiceTooShort => 'Registrazione troppo breve. Riprova.';
+
+  @override
+  String get voiceLimit =>
+      'Hai raggiunto il limite di 10 minuti per la registrazione.';
+
+  @override
+  String get voiceUnavailable =>
+      'Nessun microfono disponibile. Controlla il dispositivo di ingresso.';
+
+  @override
+  String get voiceError => 'Audio non disponibile. Riprova.';
+
+  @override
+  String get mediaNoSpace =>
+      'Spazio insufficiente. Libera un po’ di spazio e riprova.';
+
+  @override
+  String get mediaAttach => 'Allega alla pagina';
+
+  @override
+  String get mediaDiscardTitle => 'Annullare le modifiche?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Le modifiche non salvate a questo allegato andranno perse. La pagina resterà invariata.';
+
+  @override
+  String get mediaDiscard => 'Annulla modifiche';
+
+  @override
+  String get inkTitle => 'Nota scritta a mano';
+
+  @override
+  String get inkPen => 'Penna';
+
+  @override
+  String get inkEraser => 'Gomma';
+
+  @override
+  String get inkUndo => 'Annulla';
+
+  @override
+  String get inkRedo => 'Ripristina';
+
+  @override
+  String get inkClear => 'Cancella tutto';
+
+  @override
+  String get inkPreview => 'Anteprima';
+
+  @override
+  String get inkEdit => 'Modifica disegno';
+
+  @override
+  String get inkHint =>
+      'Scrivi con una penna digitale, il dito o il mouse. La nota verrà salvata come disegno.';
+
+  @override
+  String get inkError => 'Impossibile aprire il disegno.';
+
+  @override
+  String get inkColor => 'Colore della penna';
+
+  @override
+  String get inkSize => 'Spessore del tratto';
+
+  @override
+  String get inkLimit =>
+      'Hai raggiunto il limite di tratti. Annulla un tratto o cancella tutto.';
+
+  @override
+  String get mediaVoice => 'Voce';
+
+  @override
+  String get mediaInk => 'A mano';
+
+  @override
+  String get mediaRemove => 'Rimuovi allegato';
+
+  @override
+  String get mediaRemoveHint =>
+      'Salva la giornata per applicare la modifica. Le altre note resteranno invariate.';
+
+  @override
+  String get mediaOpenError => 'Impossibile aprire l’allegato. Riprova.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti usa il microfono per registrare note vocali da allegare alla tua giornata. L’audio rimane su questo dispositivo.';
+
+  @override
+  String get voicePlaying => 'Riproduzione in corso';
 }

@@ -1587,4 +1587,140 @@ class StringsUk extends Strings {
 
   @override
   String get privateSave => 'Зберегти приватно';
+
+  @override
+  String get voiceTitle => 'Голосова нотатка';
+
+  @override
+  String get voiceStart => 'Почати запис';
+
+  @override
+  String get voiceRecording => 'Триває запис';
+
+  @override
+  String get voicePaused => 'Запис призупинено';
+
+  @override
+  String get voiceResume => 'Продовжити запис';
+
+  @override
+  String get voicePause => 'Призупинити запис';
+
+  @override
+  String get voiceFinish => 'Завершити запис';
+
+  @override
+  String get voicePlay => 'Прослухати запис';
+
+  @override
+  String get voicePausePlay => 'Призупинити відтворення';
+
+  @override
+  String get voiceRedo => 'Записати ще раз';
+
+  @override
+  String get voiceHint =>
+      'Аудіо залишиться на цьому пристрої. До нотатки можна додати текст.';
+
+  @override
+  String get voicePermission =>
+      'Щоб записати голосову нотатку, дозволь Denoti доступ до мікрофона в налаштуваннях пристрою.';
+
+  @override
+  String get voiceInterrupted =>
+      'Запис перервано. Перевір аудіо, перш ніж продовжити.';
+
+  @override
+  String get voiceTooShort => 'Запис закороткий. Спробуй ще раз.';
+
+  @override
+  String get voiceLimit => 'Досягнуто ліміту запису у 10 хвилин.';
+
+  @override
+  String get voiceUnavailable =>
+      'Мікрофон недоступний. Перевір пристрій введення.';
+
+  @override
+  String get voiceError => 'Не вдалося обробити аудіо. Спробуй ще раз.';
+
+  @override
+  String get mediaNoSpace =>
+      'Бракує місця на пристрої. Звільни місце й спробуй ще раз.';
+
+  @override
+  String get mediaAttach => 'Прикріпити до запису';
+
+  @override
+  String get mediaDiscardTitle => 'Скасувати зміни?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Незбережені зміни у вкладенні зникнуть. Запис за день залишиться без змін.';
+
+  @override
+  String get mediaDiscard => 'Скасувати зміни';
+
+  @override
+  String get inkTitle => 'Рукописна нотатка';
+
+  @override
+  String get inkPen => 'Перо';
+
+  @override
+  String get inkEraser => 'Гумка';
+
+  @override
+  String get inkUndo => 'Скасувати дію';
+
+  @override
+  String get inkRedo => 'Повторити дію';
+
+  @override
+  String get inkClear => 'Очистити полотно';
+
+  @override
+  String get inkPreview => 'Переглянути';
+
+  @override
+  String get inkEdit => 'Редагувати малюнок';
+
+  @override
+  String get inkHint =>
+      'Пиши стилусом, пальцем або мишею. Нотатка збережеться як малюнок.';
+
+  @override
+  String get inkError => 'Не вдалося відкрити малюнок.';
+
+  @override
+  String get inkColor => 'Колір пера';
+
+  @override
+  String get inkSize => 'Товщина лінії';
+
+  @override
+  String get inkLimit =>
+      'На полотні забагато ліній. Скасуй останню дію або очисти полотно.';
+
+  @override
+  String get mediaVoice => 'Голос';
+
+  @override
+  String get mediaInk => 'Рукопис';
+
+  @override
+  String get mediaRemove => 'Видалити вкладення';
+
+  @override
+  String get mediaRemoveHint =>
+      'Збережи день, щоб застосувати зміну. Інші нотатки залишаться.';
+
+  @override
+  String get mediaOpenError => 'Не вдалося відкрити вкладення. Спробуй ще раз.';
+
+  @override
+  String get mediaMicUsage =>
+      'Мікрофон потрібен для голосових нотаток за день. Аудіо залишиться на цьому пристрої.';
+
+  @override
+  String get voicePlaying => 'Відтворення';
 }

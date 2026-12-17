@@ -4,6 +4,7 @@ import FlutterMacOS
 class MainFlutterWindow: NSWindow {
   private let notifications = DenotiNotifications()
   private let protection = DenotiProtection()
+  private let voice = DenotiVoice()
   private var privacy: FlutterMethodChannel?
   private var cover: NSView?
   private var ready = false
@@ -22,6 +23,7 @@ class MainFlutterWindow: NSWindow {
     let messenger = flutterViewController.engine.binaryMessenger
     notifications.register(messenger)
     protection.register(messenger)
+    voice.register(messenger)
     privacy = FlutterMethodChannel(name: "app.denoti.journal/privacy", binaryMessenger: messenger)
     privacy?.setMethodCallHandler { [weak self] call, result in
       guard call.method == "ready" else { return result(FlutterMethodNotImplemented) }

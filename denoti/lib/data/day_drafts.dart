@@ -1,6 +1,6 @@
 part of 'journal_store.dart';
 
-// A single row is an atomic snapshot, including unfinished numeric inputs.
+// A draft and its attachment links commit together, including unfinished inputs.
 // Drafts deliberately do not reference entries or participate in statistics.
 const _dayDraftSchema = '''
   CREATE TABLE day_drafts (
@@ -22,37 +22,51 @@ final class DaySnapshot {
     this.entry = (mood: null, note: ''),
     this.areas = const {},
     this.tracking = const TrackDay(),
+    this.attachments = const [],
   });
 
   final Entry entry;
   final Map<String, AreaEntry> areas;
   final TrackDay tracking;
+  final List<DayAttachment> attachments;
 
   DaySnapshot copyWith({
     Entry? entry,
     Map<String, AreaEntry>? areas,
     TrackDay? tracking,
+    List<DayAttachment>? attachments,
   }) => DaySnapshot(
     entry: entry ?? this.entry,
     areas: areas ?? this.areas,
     tracking: tracking ?? this.tracking,
+    attachments: attachments ?? this.attachments,
   );
 
+  /// After a successful commit, keep references instead of full recordings.
+  DaySnapshot get stored => attachments.any((a) => a._source != null)
+      ? copyWith(attachments: [for (final a in attachments) a._metadata])
+      : this;
+
   bool get hasJournalEntry =>
+      attachments.isNotEmpty ||
       entry.mood != null ||
       entry.note.trim().isNotEmpty ||
       areas.values.any((area) => !area.isEmpty);
 
-  bool get valid => areas.entries.every(
-    (record) =>
-        record.value.validDuration(record.key) &&
-        record.value.validMetric &&
-        record.value.validAnswers,
-  );
+  bool get valid =>
+      _validAttachments(attachments) &&
+      areas.entries.every(
+        (record) =>
+            record.value.validDuration(record.key) &&
+            record.value.validMetric &&
+            record.value.validAnswers,
+      );
 
   /// Date markers reflect only changes to the journal, never private events.
   bool sameJournalAs(DaySnapshot other) =>
       entry == other.entry &&
+      attachments.length == other.attachments.length &&
+      attachments.every(other.attachments.contains) &&
       areas.length == other.areas.length &&
       areas.entries.every((e) => e.value == other.areas[e.key]);
 
@@ -123,7 +137,11 @@ final class DaySnapshot {
     );
   }
 
-  factory DaySnapshot._read(Row row, {bool journalOnly = false}) {
+  factory DaySnapshot._read(
+    Row row,
+    List<DayAttachment> attachments, {
+    bool journalOnly = false,
+  }) {
     final values = jsonDecode(row['areas'] as String) as Map<String, dynamic>;
     return DaySnapshot(
       entry: (mood: row['mood'] as int?, note: row['note'] as String),
@@ -132,6 +150,7 @@ final class DaySnapshot {
           e.key: JournalStore._areaEntry(e.value as Map<String, dynamic>),
       },
       tracking: journalOnly ? const TrackDay() : JournalStore._trackDay(row),
+      attachments: attachments,
     );
   }
 
@@ -157,9 +176,14 @@ extension DayDraftStore on JournalStore {
       'SELECT * FROM day_drafts WHERE day BETWEEN ? AND ? ORDER BY day',
       [JournalStore._key(first), JournalStore._key(last)],
     );
+    if (rows.isEmpty) return const {};
+    final attachments = _attachmentsBetween(first, last, draft: true);
     return {
       for (final row in rows)
-        DateTime.parse(row['day'] as String): DaySnapshot._read(row),
+        DateTime.parse(row['day'] as String): DaySnapshot._read(
+          row,
+          attachments[row['day']] ?? const [],
+        ),
     };
   }
 
@@ -200,16 +224,23 @@ extension DayDraftStore on JournalStore {
     );
     if (rows.isEmpty) return const [];
     final savedAreas = _savedDraftAreas(before: limit);
+    final savedFiles = _forDraftDates(draft: false, before: limit);
+    final draftFiles = _forDraftDates(draft: true, before: limit);
     final dates = <DateTime>[];
     for (final row in rows) {
       final key = row['day'] as String;
-      final draft = DaySnapshot._read(row, journalOnly: true);
+      final draft = DaySnapshot._read(
+        row,
+        draftFiles[key] ?? const [],
+        journalOnly: true,
+      );
       final saved = DaySnapshot(
         entry: (
           mood: row['saved_mood'] as int?,
           note: row['saved_note'] as String? ?? '',
         ),
         areas: savedAreas[key] ?? const {},
+        attachments: savedFiles[key] ?? const [],
       );
       if (!draft.sameJournalAs(saved)) dates.add(DateTime.parse(key));
     }
@@ -229,19 +260,27 @@ extension DayDraftStore on JournalStore {
     return saved;
   }
 
-  void writeDraft(DateTime day, DaySnapshot snapshot) {
+  void writeDraft(DateTime day, DaySnapshot snapshot) =>
+      _transaction(() => _writeDraft(day, snapshot));
+
+  void _writeDraft(DateTime day, DaySnapshot snapshot) {
     if (snapshot.areas.containsKey('cycle')) {
       throw ArgumentError('Cycle details belong in private tracking');
     }
+    final key = JournalStore._key(day);
     final tracking = snapshot.tracking;
     _db.execute(
       '''
-      INSERT OR REPLACE INTO day_drafts(
+      INSERT INTO day_drafts(
         day, mood, note, areas, count, flow, feeling, pain, tired, bloating
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(day) DO UPDATE SET
+        mood = excluded.mood, note = excluded.note, areas = excluded.areas,
+        count = excluded.count, flow = excluded.flow, feeling = excluded.feeling,
+        pain = excluded.pain, tired = excluded.tired, bloating = excluded.bloating
       ''',
       [
-        JournalStore._key(day),
+        key,
         snapshot.entry.mood,
         snapshot.entry.note,
         snapshot._encodedAreas,
@@ -253,6 +292,7 @@ extension DayDraftStore on JournalStore {
         tracking.bloating ? 1 : 0,
       ],
     );
+    _replaceAttachments(key, snapshot.attachments, draft: true);
   }
 
   void discardDraft(DateTime day) => _db.execute(
@@ -260,7 +300,7 @@ extension DayDraftStore on JournalStore {
     [JournalStore._key(day)],
   );
 
-  /// Cascades to area_entries only. Private tracking and periods are independent.
+  /// Releases area entries and attachments, preserving independent private data.
   void deleteDay(DateTime day) {
     _transaction(() {
       discardDraft(day);
@@ -285,6 +325,8 @@ extension DayDraftStore on JournalStore {
         row['day'] as String: JournalStore._trackDay(row),
     };
     final savedAreas = _savedDraftAreas();
+    final savedFiles = _forDraftDates(draft: false);
+    final draftFiles = _forDraftDates(draft: true);
     final areas = listAreas();
     final settings = trackerSettings;
     final counter =
@@ -293,13 +335,14 @@ extension DayDraftStore on JournalStore {
     for (final row in rows) {
       final key = row['day'] as String;
       final day = DateTime.parse(key);
-      final draft = DaySnapshot._read(row);
+      final draft = DaySnapshot._read(row, draftFiles[key] ?? const []);
       final saved = DaySnapshot(
         entry: (
           mood: row['saved_mood'] as int?,
           note: row['saved_note'] as String? ?? '',
         ),
         areas: savedAreas[key] ?? const {},
+        attachments: savedFiles[key] ?? const [],
         tracking: savedTracking[key] ?? const TrackDay(),
       );
       final updated = draft.reconciled(
@@ -311,7 +354,7 @@ extension DayDraftStore on JournalStore {
       if (updated.sameAs(saved)) {
         discardDraft(day);
       } else if (!updated.sameAs(draft)) {
-        writeDraft(day, updated);
+        _writeDraft(day, updated);
       }
     }
   }

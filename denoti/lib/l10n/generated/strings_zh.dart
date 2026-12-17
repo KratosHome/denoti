@@ -1530,4 +1530,130 @@ class StringsZh extends Strings {
 
   @override
   String get privateSave => '私密保存';
+
+  @override
+  String get voiceTitle => '语音笔记';
+
+  @override
+  String get voiceStart => '开始录音';
+
+  @override
+  String get voiceRecording => '正在录音';
+
+  @override
+  String get voicePaused => '录音已暂停';
+
+  @override
+  String get voiceResume => '继续录音';
+
+  @override
+  String get voicePause => '暂停录音';
+
+  @override
+  String get voiceFinish => '结束录音';
+
+  @override
+  String get voicePlay => '试听录音';
+
+  @override
+  String get voicePausePlay => '暂停播放';
+
+  @override
+  String get voiceRedo => '重新录音';
+
+  @override
+  String get voiceHint => '音频仅保存在此设备上。你还可以在日记中添加文字。';
+
+  @override
+  String get voicePermission => '请在系统设置中允许 Denoti 使用麦克风，以便录制语音笔记。';
+
+  @override
+  String get voiceInterrupted => '录音已中断。继续前请先检查录音。';
+
+  @override
+  String get voiceTooShort => '录音太短，请重试。';
+
+  @override
+  String get voiceLimit => '已达到 10 分钟的录音时长上限。';
+
+  @override
+  String get voiceUnavailable => '麦克风不可用，请检查输入设备。';
+
+  @override
+  String get voiceError => '音频不可用，请重试。';
+
+  @override
+  String get mediaNoSpace => '存储空间不足，请腾出空间后重试。';
+
+  @override
+  String get mediaAttach => '附加到日记';
+
+  @override
+  String get mediaDiscardTitle => '放弃更改？';
+
+  @override
+  String get mediaDiscardHint => '此附件未保存的更改将丢失，日记内容保持不变。';
+
+  @override
+  String get mediaDiscard => '放弃更改';
+
+  @override
+  String get inkTitle => '手写笔记';
+
+  @override
+  String get inkPen => '画笔';
+
+  @override
+  String get inkEraser => '橡皮擦';
+
+  @override
+  String get inkUndo => '撤销';
+
+  @override
+  String get inkRedo => '重做';
+
+  @override
+  String get inkClear => '清空画布';
+
+  @override
+  String get inkPreview => '预览';
+
+  @override
+  String get inkEdit => '编辑图画';
+
+  @override
+  String get inkHint => '可用触控笔、手指或鼠标书写。笔记会保存为图画。';
+
+  @override
+  String get inkError => '无法打开图画。';
+
+  @override
+  String get inkColor => '画笔颜色';
+
+  @override
+  String get inkSize => '笔画粗细';
+
+  @override
+  String get inkLimit => '已达到绘画上限。请撤销上一笔或清空画布。';
+
+  @override
+  String get mediaVoice => '语音';
+
+  @override
+  String get mediaInk => '手写';
+
+  @override
+  String get mediaRemove => '移除附件';
+
+  @override
+  String get mediaRemoveHint => '保存当天的日记后更改才会生效。其他笔记会保留。';
+
+  @override
+  String get mediaOpenError => '无法打开附件，请重试。';
+
+  @override
+  String get mediaMicUsage => 'Denoti 需要使用麦克风录制语音笔记并附加到当天的日记。音频仅保存在此设备上。';
+
+  @override
+  String get voicePlaying => '正在播放';
 }

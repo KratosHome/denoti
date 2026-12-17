@@ -1602,4 +1602,141 @@ class StringsNl extends Strings {
 
   @override
   String get privateSave => 'Bewaar privé';
+
+  @override
+  String get voiceTitle => 'Spraaknotitie';
+
+  @override
+  String get voiceStart => 'Opname starten';
+
+  @override
+  String get voiceRecording => 'Opname bezig';
+
+  @override
+  String get voicePaused => 'Opname gepauzeerd';
+
+  @override
+  String get voiceResume => 'Opname hervatten';
+
+  @override
+  String get voicePause => 'Opname pauzeren';
+
+  @override
+  String get voiceFinish => 'Opname stoppen';
+
+  @override
+  String get voicePlay => 'Opname beluisteren';
+
+  @override
+  String get voicePausePlay => 'Afspelen pauzeren';
+
+  @override
+  String get voiceRedo => 'Opnieuw opnemen';
+
+  @override
+  String get voiceHint =>
+      'De opname blijft op dit apparaat. Je kunt tekst aan je pagina toevoegen.';
+
+  @override
+  String get voicePermission =>
+      'Geef Denoti in de systeeminstellingen toegang tot de microfoon om een spraaknotitie op te nemen.';
+
+  @override
+  String get voiceInterrupted =>
+      'Opname onderbroken. Luister de opname terug voordat je verdergaat.';
+
+  @override
+  String get voiceTooShort => 'De opname is te kort. Probeer het opnieuw.';
+
+  @override
+  String get voiceLimit => 'De maximale opnameduur van 10 minuten is bereikt.';
+
+  @override
+  String get voiceUnavailable =>
+      'Geen microfoon beschikbaar. Controleer het invoerapparaat.';
+
+  @override
+  String get voiceError => 'Audio niet beschikbaar. Probeer het opnieuw.';
+
+  @override
+  String get mediaNoSpace =>
+      'Onvoldoende opslagruimte. Maak ruimte vrij en probeer het opnieuw.';
+
+  @override
+  String get mediaAttach => 'Aan pagina toevoegen';
+
+  @override
+  String get mediaDiscardTitle => 'Wijzigingen negeren?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Niet-bewaarde wijzigingen aan deze bijlage gaan verloren. Je pagina blijft ongewijzigd.';
+
+  @override
+  String get mediaDiscard => 'Wijzigingen negeren';
+
+  @override
+  String get inkTitle => 'Handgeschreven notitie';
+
+  @override
+  String get inkPen => 'Pen';
+
+  @override
+  String get inkEraser => 'Gum';
+
+  @override
+  String get inkUndo => 'Ongedaan maken';
+
+  @override
+  String get inkRedo => 'Opnieuw uitvoeren';
+
+  @override
+  String get inkClear => 'Tekenvlak wissen';
+
+  @override
+  String get inkPreview => 'Voorvertoning';
+
+  @override
+  String get inkEdit => 'Tekening bewerken';
+
+  @override
+  String get inkHint =>
+      'Schrijf met een stylus, je vinger of een muis. Je notitie wordt als tekening bewaard.';
+
+  @override
+  String get inkError => 'De tekening kan niet worden geopend.';
+
+  @override
+  String get inkColor => 'Penkleur';
+
+  @override
+  String get inkSize => 'Lijndikte';
+
+  @override
+  String get inkLimit =>
+      'Het maximale aantal lijnen is bereikt. Maak een lijn ongedaan of wis het tekenvlak.';
+
+  @override
+  String get mediaVoice => 'Spraak';
+
+  @override
+  String get mediaInk => 'Handschrift';
+
+  @override
+  String get mediaRemove => 'Bijlage verwijderen';
+
+  @override
+  String get mediaRemoveHint =>
+      'Bewaar je dag om de wijziging toe te passen. Andere notities blijven behouden.';
+
+  @override
+  String get mediaOpenError =>
+      'De bijlage kan niet worden geopend. Probeer het opnieuw.';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti gebruikt de microfoon om spraaknotities op te nemen en aan je dag toe te voegen. De audio blijft op dit apparaat.';
+
+  @override
+  String get voicePlaying => 'Wordt afgespeeld';
 }

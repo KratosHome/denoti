@@ -1591,4 +1591,139 @@ class StringsEn extends Strings {
 
   @override
   String get privateSave => 'Save privately';
+
+  @override
+  String get voiceTitle => 'Voice note';
+
+  @override
+  String get voiceStart => 'Start recording';
+
+  @override
+  String get voiceRecording => 'Recording';
+
+  @override
+  String get voicePaused => 'Recording paused';
+
+  @override
+  String get voiceResume => 'Resume recording';
+
+  @override
+  String get voicePause => 'Pause recording';
+
+  @override
+  String get voiceFinish => 'Finish recording';
+
+  @override
+  String get voicePlay => 'Listen to recording';
+
+  @override
+  String get voicePausePlay => 'Pause playback';
+
+  @override
+  String get voiceRedo => 'Record again';
+
+  @override
+  String get voiceHint =>
+      'Audio stays on this device. You can add text to your entry.';
+
+  @override
+  String get voicePermission =>
+      'Allow microphone access for Denoti in system settings to record a voice note.';
+
+  @override
+  String get voiceInterrupted =>
+      'Recording interrupted. Check the audio before continuing.';
+
+  @override
+  String get voiceTooShort => 'Recording too short. Try again.';
+
+  @override
+  String get voiceLimit => 'Recording limit reached (10 minutes).';
+
+  @override
+  String get voiceUnavailable =>
+      'No microphone available. Check the input device.';
+
+  @override
+  String get voiceError => 'Audio unavailable. Try again.';
+
+  @override
+  String get mediaNoSpace => 'Not enough storage. Free up space and try again.';
+
+  @override
+  String get mediaAttach => 'Attach to entry';
+
+  @override
+  String get mediaDiscardTitle => 'Discard changes?';
+
+  @override
+  String get mediaDiscardHint =>
+      'Unsaved changes to this attachment will be lost. Your entry will stay as it was.';
+
+  @override
+  String get mediaDiscard => 'Discard changes';
+
+  @override
+  String get inkTitle => 'Handwritten note';
+
+  @override
+  String get inkPen => 'Pen';
+
+  @override
+  String get inkEraser => 'Eraser';
+
+  @override
+  String get inkUndo => 'Undo';
+
+  @override
+  String get inkRedo => 'Redo';
+
+  @override
+  String get inkClear => 'Clear canvas';
+
+  @override
+  String get inkPreview => 'Preview';
+
+  @override
+  String get inkEdit => 'Edit drawing';
+
+  @override
+  String get inkHint =>
+      'Write with a stylus, finger or mouse. Your note is saved as a drawing.';
+
+  @override
+  String get inkError => 'Couldn’t open the drawing.';
+
+  @override
+  String get inkColor => 'Pen color';
+
+  @override
+  String get inkSize => 'Stroke width';
+
+  @override
+  String get inkLimit =>
+      'Drawing limit reached. Undo a stroke or clear the canvas.';
+
+  @override
+  String get mediaVoice => 'Voice';
+
+  @override
+  String get mediaInk => 'Handwriting';
+
+  @override
+  String get mediaRemove => 'Remove attachment';
+
+  @override
+  String get mediaRemoveHint =>
+      'Save the day to apply this change. Other notes will stay.';
+
+  @override
+  String get mediaOpenError => 'Couldn’t open the attachment. Try again.';
+
+  @override
+  String get mediaMicUsage =>
+      'Record a voice note to attach to your day. Audio stays on this device.';
+
+  @override
+  String get voicePlaying => 'Playing';
 }

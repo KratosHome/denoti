@@ -1578,4 +1578,140 @@ class StringsTh extends Strings {
 
   @override
   String get privateSave => 'บันทึกแบบส่วนตัว';
+
+  @override
+  String get voiceTitle => 'โน้ตเสียง';
+
+  @override
+  String get voiceStart => 'เริ่มอัดเสียง';
+
+  @override
+  String get voiceRecording => 'กำลังอัดเสียง';
+
+  @override
+  String get voicePaused => 'หยุดอัดเสียงชั่วคราวแล้ว';
+
+  @override
+  String get voiceResume => 'อัดเสียงต่อ';
+
+  @override
+  String get voicePause => 'หยุดอัดเสียงชั่วคราว';
+
+  @override
+  String get voiceFinish => 'จบการอัดเสียง';
+
+  @override
+  String get voicePlay => 'ฟังเสียงที่อัด';
+
+  @override
+  String get voicePausePlay => 'หยุดเล่นชั่วคราว';
+
+  @override
+  String get voiceRedo => 'อัดเสียงใหม่';
+
+  @override
+  String get voiceHint =>
+      'เสียงจะอยู่ในอุปกรณ์นี้เท่านั้น คุณเพิ่มข้อความในบันทึกได้ด้วย';
+
+  @override
+  String get voicePermission =>
+      'หากต้องการอัดโน้ตเสียง ให้ไปที่การตั้งค่าอุปกรณ์แล้วอนุญาตให้ Denoti ใช้ไมโครโฟน';
+
+  @override
+  String get voiceInterrupted =>
+      'การอัดเสียงหยุดชะงัก โปรดตรวจสอบเสียงก่อนอัดต่อ';
+
+  @override
+  String get voiceTooShort => 'เสียงที่อัดสั้นเกินไป ลองอีกครั้ง';
+
+  @override
+  String get voiceLimit => 'อัดเสียงครบเวลา 10 นาทีแล้ว';
+
+  @override
+  String get voiceUnavailable =>
+      'ไมโครโฟนไม่พร้อมใช้งาน โปรดตรวจสอบอุปกรณ์รับเสียง';
+
+  @override
+  String get voiceError => 'เสียงไม่พร้อมใช้งาน ลองอีกครั้ง';
+
+  @override
+  String get mediaNoSpace =>
+      'พื้นที่จัดเก็บไม่พอ โปรดเพิ่มพื้นที่ว่างแล้วลองอีกครั้ง';
+
+  @override
+  String get mediaAttach => 'แนบกับบันทึก';
+
+  @override
+  String get mediaDiscardTitle => 'ทิ้งการเปลี่ยนแปลงไหม';
+
+  @override
+  String get mediaDiscardHint =>
+      'การเปลี่ยนแปลงไฟล์แนบนี้ที่ยังไม่ได้บันทึกจะหายไป บันทึกประจำวันของคุณจะยังอยู่เหมือนเดิม';
+
+  @override
+  String get mediaDiscard => 'ทิ้งการเปลี่ยนแปลง';
+
+  @override
+  String get inkTitle => 'โน้ตลายมือ';
+
+  @override
+  String get inkPen => 'ปากกา';
+
+  @override
+  String get inkEraser => 'ยางลบ';
+
+  @override
+  String get inkUndo => 'เลิกทำ';
+
+  @override
+  String get inkRedo => 'ทำซ้ำ';
+
+  @override
+  String get inkClear => 'ล้างผืนผ้าใบ';
+
+  @override
+  String get inkPreview => 'ดูตัวอย่าง';
+
+  @override
+  String get inkEdit => 'แก้ไขภาพวาด';
+
+  @override
+  String get inkHint =>
+      'เขียนด้วยปากกาสไตลัส นิ้ว หรือเมาส์ โน้ตจะถูกบันทึกเป็นภาพวาด';
+
+  @override
+  String get inkError => 'เปิดภาพวาดไม่ได้';
+
+  @override
+  String get inkColor => 'สีปากกา';
+
+  @override
+  String get inkSize => 'ความหนาของเส้น';
+
+  @override
+  String get inkLimit =>
+      'วาดจนถึงขีดจำกัดแล้ว ให้เลิกทำเส้นล่าสุดหรือล้างผืนผ้าใบ';
+
+  @override
+  String get mediaVoice => 'เสียง';
+
+  @override
+  String get mediaInk => 'ลายมือ';
+
+  @override
+  String get mediaRemove => 'ลบไฟล์แนบ';
+
+  @override
+  String get mediaRemoveHint =>
+      'บันทึกรายการของวันนั้นเพื่อใช้การเปลี่ยนแปลง โน้ตอื่นจะยังอยู่';
+
+  @override
+  String get mediaOpenError => 'เปิดไฟล์แนบไม่ได้ ลองอีกครั้ง';
+
+  @override
+  String get mediaMicUsage =>
+      'Denoti ใช้ไมโครโฟนเพื่ออัดโน้ตเสียงแนบกับบันทึกประจำวัน เสียงจะอยู่ในอุปกรณ์นี้เท่านั้น';
+
+  @override
+  String get voicePlaying => 'กำลังเล่น';
 }

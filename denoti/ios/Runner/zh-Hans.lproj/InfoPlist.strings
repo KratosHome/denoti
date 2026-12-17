@@ -1,2 +1,3 @@
 "NSAlarmKitUsageDescription" = "Denoti 使用闹钟在你选择的时间提醒你，即使屏幕已锁定也能响铃。";
 "NSFaceIDUsageDescription" = "Denoti 使用面容 ID 解锁日记并确认保护设置的更改。";
+"NSMicrophoneUsageDescription" = "Denoti 需要使用麦克风录制语音笔记并附加到当天的日记。音频仅保存在此设备上。";

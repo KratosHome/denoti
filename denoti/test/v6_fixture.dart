@@ -1,6 +1,12 @@
 import 'package:sqlite3/sqlite3.dart';
 
+void restoreV11Fixture(Database db) {
+  db.execute('DROP TABLE attachment_bytes; DROP TABLE attachments');
+  db.userVersion = 11;
+}
+
 void restoreV10Fixture(Database db) {
+  restoreV11Fixture(db);
   db.execute('''
     ALTER TABLE areas DROP COLUMN icon;
     ALTER TABLE areas DROP COLUMN question;

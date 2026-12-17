@@ -1580,4 +1580,137 @@ class StringsAr extends Strings {
 
   @override
   String get privateSave => 'حفظ بشكل خاص';
+
+  @override
+  String get voiceTitle => 'ملاحظة صوتية';
+
+  @override
+  String get voiceStart => 'بدء التسجيل';
+
+  @override
+  String get voiceRecording => 'جارٍ التسجيل';
+
+  @override
+  String get voicePaused => 'التسجيل متوقف مؤقتًا';
+
+  @override
+  String get voiceResume => 'استئناف التسجيل';
+
+  @override
+  String get voicePause => 'إيقاف التسجيل مؤقتًا';
+
+  @override
+  String get voiceFinish => 'إنهاء التسجيل';
+
+  @override
+  String get voicePlay => 'الاستماع إلى التسجيل';
+
+  @override
+  String get voicePausePlay => 'إيقاف التشغيل مؤقتًا';
+
+  @override
+  String get voiceRedo => 'إعادة التسجيل';
+
+  @override
+  String get voiceHint =>
+      'يبقى الصوت على هذا الجهاز. يمكنك إضافة نص إلى تدوينتك.';
+
+  @override
+  String get voicePermission =>
+      'لتسجيل ملاحظة صوتية، اسمح لتطبيق Denoti باستخدام الميكروفون في إعدادات الجهاز.';
+
+  @override
+  String get voiceInterrupted => 'انقطع التسجيل. تحقّق من الصوت قبل المتابعة.';
+
+  @override
+  String get voiceTooShort => 'التسجيل قصير جدًا. حاول مرة أخرى.';
+
+  @override
+  String get voiceLimit => 'بلغ التسجيل الحد الأقصى وهو 10 دقائق.';
+
+  @override
+  String get voiceUnavailable => 'الميكروفون غير متاح. تحقّق من جهاز الإدخال.';
+
+  @override
+  String get voiceError => 'الصوت غير متاح. حاول مرة أخرى.';
+
+  @override
+  String get mediaNoSpace =>
+      'مساحة التخزين غير كافية. أفرغ بعض المساحة وحاول مرة أخرى.';
+
+  @override
+  String get mediaAttach => 'إرفاق بالتدوينة';
+
+  @override
+  String get mediaDiscardTitle => 'هل تريد تجاهل التغييرات؟';
+
+  @override
+  String get mediaDiscardHint =>
+      'ستفقد التغييرات غير المحفوظة على هذا المرفق. ستبقى تدوينتك كما هي.';
+
+  @override
+  String get mediaDiscard => 'تجاهل التغييرات';
+
+  @override
+  String get inkTitle => 'ملاحظة بخط اليد';
+
+  @override
+  String get inkPen => 'قلم';
+
+  @override
+  String get inkEraser => 'ممحاة';
+
+  @override
+  String get inkUndo => 'تراجع';
+
+  @override
+  String get inkRedo => 'إعادة';
+
+  @override
+  String get inkClear => 'مسح اللوحة';
+
+  @override
+  String get inkPreview => 'معاينة';
+
+  @override
+  String get inkEdit => 'تعديل الرسم';
+
+  @override
+  String get inkHint =>
+      'اكتب بقلم رقمي أو بإصبعك أو بالماوس. تُحفظ الملاحظة كرسم.';
+
+  @override
+  String get inkError => 'تعذّر فتح الرسم.';
+
+  @override
+  String get inkColor => 'لون القلم';
+
+  @override
+  String get inkSize => 'سُمك الخط';
+
+  @override
+  String get inkLimit => 'بلغت حد الرسم. تراجع عن آخر خط أو امسح اللوحة.';
+
+  @override
+  String get mediaVoice => 'صوت';
+
+  @override
+  String get mediaInk => 'خط اليد';
+
+  @override
+  String get mediaRemove => 'إزالة المرفق';
+
+  @override
+  String get mediaRemoveHint =>
+      'احفظ تدوينة اليوم المحدد لتطبيق التغيير. ستبقى الملاحظات الأخرى.';
+
+  @override
+  String get mediaOpenError => 'تعذّر فتح المرفق. حاول مرة أخرى.';
+
+  @override
+  String get mediaMicUsage =>
+      'يحتاج Denoti إلى الميكروفون لتسجيل ملاحظة صوتية وإرفاقها بتدوينة يومك. يبقى الصوت على هذا الجهاز.';
+
+  @override
+  String get voicePlaying => 'جارٍ التشغيل';
 }

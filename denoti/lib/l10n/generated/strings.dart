@@ -3123,6 +3123,258 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Save privately'**
   String get privateSave;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get voiceStart;
+
+  /// No description provided for @voiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get voiceRecording;
+
+  /// No description provided for @voicePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording paused'**
+  String get voicePaused;
+
+  /// No description provided for @voiceResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume recording'**
+  String get voiceResume;
+
+  /// No description provided for @voicePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause recording'**
+  String get voicePause;
+
+  /// No description provided for @voiceFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish recording'**
+  String get voiceFinish;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to recording'**
+  String get voicePlay;
+
+  /// No description provided for @voicePausePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause playback'**
+  String get voicePausePlay;
+
+  /// No description provided for @voiceRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get voiceRedo;
+
+  /// No description provided for @voiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio stays on this device. You can add text to your entry.'**
+  String get voiceHint;
+
+  /// No description provided for @voicePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access for Denoti in system settings to record a voice note.'**
+  String get voicePermission;
+
+  /// No description provided for @voiceInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording interrupted. Check the audio before continuing.'**
+  String get voiceInterrupted;
+
+  /// No description provided for @voiceTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording too short. Try again.'**
+  String get voiceTooShort;
+
+  /// No description provided for @voiceLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording limit reached (10 minutes).'**
+  String get voiceLimit;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone available. Check the input device.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio unavailable. Try again.'**
+  String get voiceError;
+
+  /// No description provided for @mediaNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough storage. Free up space and try again.'**
+  String get mediaNoSpace;
+
+  /// No description provided for @mediaAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach to entry'**
+  String get mediaAttach;
+
+  /// No description provided for @mediaDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get mediaDiscardTitle;
+
+  /// No description provided for @mediaDiscardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes to this attachment will be lost. Your entry will stay as it was.'**
+  String get mediaDiscardHint;
+
+  /// No description provided for @mediaDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get mediaDiscard;
+
+  /// No description provided for @inkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Handwritten note'**
+  String get inkTitle;
+
+  /// No description provided for @inkPen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get inkPen;
+
+  /// No description provided for @inkEraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get inkEraser;
+
+  /// No description provided for @inkUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get inkUndo;
+
+  /// No description provided for @inkRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get inkRedo;
+
+  /// No description provided for @inkClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear canvas'**
+  String get inkClear;
+
+  /// No description provided for @inkPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get inkPreview;
+
+  /// No description provided for @inkEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit drawing'**
+  String get inkEdit;
+
+  /// No description provided for @inkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write with a stylus, finger or mouse. Your note is saved as a drawing.'**
+  String get inkHint;
+
+  /// No description provided for @inkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the drawing.'**
+  String get inkError;
+
+  /// No description provided for @inkColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen color'**
+  String get inkColor;
+
+  /// No description provided for @inkSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke width'**
+  String get inkSize;
+
+  /// No description provided for @inkLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing limit reached. Undo a stroke or clear the canvas.'**
+  String get inkLimit;
+
+  /// No description provided for @mediaVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get mediaVoice;
+
+  /// No description provided for @mediaInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Handwriting'**
+  String get mediaInk;
+
+  /// No description provided for @mediaRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove attachment'**
+  String get mediaRemove;
+
+  /// No description provided for @mediaRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the day to apply this change. Other notes will stay.'**
+  String get mediaRemoveHint;
+
+  /// No description provided for @mediaOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the attachment. Try again.'**
+  String get mediaOpenError;
+
+  /// No description provided for @mediaMicUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice note to attach to your day. Audio stays on this device.'**
+  String get mediaMicUsage;
+
+  /// No description provided for @voicePlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get voicePlaying;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

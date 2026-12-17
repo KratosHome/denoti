@@ -125,6 +125,8 @@ class _DraftContent extends StatelessWidget {
               ),
             if (draft.entry.note.isNotEmpty)
               Text(draft.entry.note, style: _sub.copyWith(fontSize: 16)),
+            if (draft.attachments.isNotEmpty)
+              DayMedia(store: store, day: day, attachments: draft.attachments),
             for (final area in areas.where((a) => a.visible))
               if (draft.areas[area.id] case final value? when !value.isEmpty)
                 _areaPreview(

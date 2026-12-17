@@ -3789,6 +3789,126 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'No entries this week.'**
   String get archiveWeekEmpty;
+
+  /// No description provided for @statsRatedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated days · {count} of {total}'**
+  String statsRatedOf(String count, String total);
+
+  /// No description provided for @statsHighDays.
+  ///
+  /// In en, this message translates to:
+  /// **'You rated {count} of {total} days 4 or 5.'**
+  String statsHighDays(String count, String total);
+
+  /// No description provided for @statsViewEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'View all entries'**
+  String get statsViewEntries;
+
+  /// No description provided for @statsBestMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Best month'**
+  String get statsBestMonth;
+
+  /// No description provided for @statsStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak (days)'**
+  String get statsStreak;
+
+  /// No description provided for @statsUnrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries without a rating'**
+  String get statsUnrated;
+
+  /// No description provided for @statsRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get statsRatings;
+
+  /// No description provided for @statsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get statsPrevious;
+
+  /// No description provided for @statsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period'**
+  String get statsNext;
+
+  /// No description provided for @statsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current period'**
+  String get statsCurrent;
+
+  /// No description provided for @statsPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview period'**
+  String get statsPeriod;
+
+  /// No description provided for @statsThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Through {date}'**
+  String statsThrough(String date);
+
+  /// No description provided for @statsYearEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries this year'**
+  String get statsYearEmpty;
+
+  /// No description provided for @statsSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example · Weekly overview'**
+  String get statsSample;
+
+  /// No description provided for @statsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'What lifts your mood?'**
+  String get statsStart;
+
+  /// No description provided for @statsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your day and note what you did. After a few days, you’ll see when you felt better.'**
+  String get statsHint;
+
+  /// No description provided for @statsChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the same weekdays last week'**
+  String get statsChange;
+
+  /// No description provided for @statsInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'This week at a glance'**
+  String get statsInsight;
+
+  /// No description provided for @statsPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest mood · {score} out of 5'**
+  String statsPeak(String score);
+
+  /// No description provided for @statsNoRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a mood rating to see your average.'**
+  String get statsNoRatings;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

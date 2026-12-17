@@ -1963,4 +1963,74 @@ class StringsEs extends Strings {
 
   @override
   String get archiveWeekEmpty => 'No hay entradas esta semana.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Días valorados · $count de $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Has dado 4 o 5 puntos a $count de $total días.';
+  }
+
+  @override
+  String get statsViewEntries => 'Ver todas las entradas';
+
+  @override
+  String get statsBestMonth => 'Mejor mes';
+
+  @override
+  String get statsStreak => 'Racha más larga (días)';
+
+  @override
+  String get statsUnrated => 'Entradas sin valorar';
+
+  @override
+  String get statsRatings => 'Valoraciones';
+
+  @override
+  String get statsPrevious => 'Periodo anterior';
+
+  @override
+  String get statsNext => 'Periodo siguiente';
+
+  @override
+  String get statsCurrent => 'Periodo actual';
+
+  @override
+  String get statsPeriod => 'Periodo del resumen';
+
+  @override
+  String statsThrough(String date) {
+    return 'Hasta el $date incluido';
+  }
+
+  @override
+  String get statsYearEmpty => 'No hay entradas este año';
+
+  @override
+  String get statsSample => 'Ejemplo · Resumen semanal';
+
+  @override
+  String get statsStart => '¿Qué te levanta el ánimo?';
+
+  @override
+  String get statsHint =>
+      'Valora tu día y anota lo que hiciste. En unos días verás cuándo te sentiste mejor.';
+
+  @override
+  String get statsChange =>
+      'En comparación con los mismos días de la semana anterior';
+
+  @override
+  String get statsInsight => 'La semana de un vistazo';
+
+  @override
+  String statsPeak(String score) {
+    return 'Mejor estado de ánimo · $score de 5';
+  }
+
+  @override
+  String get statsNoRatings => 'Valora tu estado de ánimo para ver la media.';
 }

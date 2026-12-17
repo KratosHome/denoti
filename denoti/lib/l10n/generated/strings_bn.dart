@@ -1942,4 +1942,73 @@ class StringsBn extends Strings {
 
   @override
   String get archiveWeekEmpty => 'এই সপ্তাহে কোনো লেখা নেই।';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'মূল্যায়ন করা দিন · $total দিনের মধ্যে $count দিন';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return '$total দিনের মধ্যে $count দিন আপনি ৪ বা ৫ দিয়েছেন।';
+  }
+
+  @override
+  String get statsViewEntries => 'সব লেখা দেখুন';
+
+  @override
+  String get statsBestMonth => 'সেরা মাস';
+
+  @override
+  String get statsStreak => 'টানা লেখার সর্বোচ্চ সময় (দিন)';
+
+  @override
+  String get statsUnrated => 'মূল্যায়ন ছাড়া লেখা';
+
+  @override
+  String get statsRatings => 'মূল্যায়ন';
+
+  @override
+  String get statsPrevious => 'আগের সময়কাল';
+
+  @override
+  String get statsNext => 'পরের সময়কাল';
+
+  @override
+  String get statsCurrent => 'বর্তমান সময়কাল';
+
+  @override
+  String get statsPeriod => 'সারাংশের সময়কাল';
+
+  @override
+  String statsThrough(String date) {
+    return '$date পর্যন্ত';
+  }
+
+  @override
+  String get statsYearEmpty => 'এই বছরে কোনো লেখা নেই';
+
+  @override
+  String get statsSample => 'উদাহরণ · সপ্তাহের সারাংশ';
+
+  @override
+  String get statsStart => 'কী করলে আপনার মন ভালো হয়?';
+
+  @override
+  String get statsHint =>
+      'দিনটি কেমন কাটল তার মূল্যায়ন করুন আর কী করলেন লিখে রাখুন। কয়েক দিন পর বুঝতে পারবেন কখন আপনার মন বেশি ভালো ছিল।';
+
+  @override
+  String get statsChange => 'আগের সপ্তাহের একই দিনগুলোর তুলনায়';
+
+  @override
+  String get statsInsight => 'এক নজরে এই সপ্তাহ';
+
+  @override
+  String statsPeak(String score) {
+    return 'সেরা মেজাজ · ৫-এর মধ্যে $score';
+  }
+
+  @override
+  String get statsNoRatings => 'গড় দেখতে আপনার মেজাজের মূল্যায়ন করুন।';
 }

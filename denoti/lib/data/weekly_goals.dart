@@ -129,17 +129,22 @@ final class WeeklyGoal {
 
 extension WeeklyGoals on JournalStore {
   /// Read one rule per goal, then resolve all progress from the same saved week.
-  List<WeeklyGoal> weeklyGoals(DateTime day, {bool includeEnded = false}) =>
-      _weeklyGoals(
-        day,
-        includeEnded: includeEnded,
-        includeHidden: includeEnded,
-      );
+  List<WeeklyGoal> weeklyGoals(
+    DateTime day, {
+    bool includeEnded = false,
+    DateTime? through,
+  }) => _weeklyGoals(
+    day,
+    includeEnded: includeEnded,
+    includeHidden: includeEnded,
+    through: through,
+  );
 
   List<WeeklyGoal> _weeklyGoals(
     DateTime day, {
     required bool includeEnded,
     required bool includeHidden,
+    DateTime? through,
   }) {
     final monday = DayGoal.monday(day);
     final week = JournalStore._key(monday);
@@ -160,9 +165,10 @@ extension WeeklyGoals on JournalStore {
       [week, includeEnded ? 1 : 0, includeHidden ? 1 : 0],
     );
     if (rows.isEmpty) return const [];
+    final sunday = DateTime(monday.year, monday.month, monday.day + 6);
     final saved = readAreasBetween(
       monday,
-      DateTime(monday.year, monday.month, monday.day + 6),
+      through != null && through.isBefore(sunday) ? through : sunday,
     );
     return rows.map((row) {
       final rule = GoalRule._read(row);

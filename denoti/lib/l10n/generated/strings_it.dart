@@ -1960,4 +1960,74 @@ class StringsIt extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Nessuna pagina questa settimana.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Giorni con voto · $count su $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Hai dato 4 o 5 a $count giorni su $total.';
+  }
+
+  @override
+  String get statsViewEntries => 'Vedi tutte le pagine';
+
+  @override
+  String get statsBestMonth => 'Mese migliore';
+
+  @override
+  String get statsStreak => 'Serie più lunga (giorni)';
+
+  @override
+  String get statsUnrated => 'Pagine senza voto';
+
+  @override
+  String get statsRatings => 'Voti';
+
+  @override
+  String get statsPrevious => 'Periodo precedente';
+
+  @override
+  String get statsNext => 'Periodo successivo';
+
+  @override
+  String get statsCurrent => 'Periodo corrente';
+
+  @override
+  String get statsPeriod => 'Periodo del riepilogo';
+
+  @override
+  String statsThrough(String date) {
+    return 'Fino al $date incluso';
+  }
+
+  @override
+  String get statsYearEmpty => 'Nessuna pagina quest’anno';
+
+  @override
+  String get statsSample => 'Esempio · Riepilogo settimanale';
+
+  @override
+  String get statsStart => 'Cosa ti mette di buon umore?';
+
+  @override
+  String get statsHint =>
+      'Dai un voto alla giornata e annota cosa hai fatto. Dopo qualche giorno vedrai quando ti sentivi meglio.';
+
+  @override
+  String get statsChange =>
+      'Rispetto agli stessi giorni della settimana precedente';
+
+  @override
+  String get statsInsight => 'La settimana in breve';
+
+  @override
+  String statsPeak(String score) {
+    return 'Umore migliore · $score su 5';
+  }
+
+  @override
+  String get statsNoRatings => 'Dai un voto al tuo umore per vedere la media.';
 }

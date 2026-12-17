@@ -1944,4 +1944,73 @@ class StringsEn extends Strings {
 
   @override
   String get archiveWeekEmpty => 'No entries this week.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Rated days · $count of $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'You rated $count of $total days 4 or 5.';
+  }
+
+  @override
+  String get statsViewEntries => 'View all entries';
+
+  @override
+  String get statsBestMonth => 'Best month';
+
+  @override
+  String get statsStreak => 'Longest streak (days)';
+
+  @override
+  String get statsUnrated => 'Entries without a rating';
+
+  @override
+  String get statsRatings => 'Ratings';
+
+  @override
+  String get statsPrevious => 'Previous period';
+
+  @override
+  String get statsNext => 'Next period';
+
+  @override
+  String get statsCurrent => 'Current period';
+
+  @override
+  String get statsPeriod => 'Overview period';
+
+  @override
+  String statsThrough(String date) {
+    return 'Through $date';
+  }
+
+  @override
+  String get statsYearEmpty => 'No entries this year';
+
+  @override
+  String get statsSample => 'Example · Weekly overview';
+
+  @override
+  String get statsStart => 'What lifts your mood?';
+
+  @override
+  String get statsHint =>
+      'Rate your day and note what you did. After a few days, you’ll see when you felt better.';
+
+  @override
+  String get statsChange => 'Compared with the same weekdays last week';
+
+  @override
+  String get statsInsight => 'This week at a glance';
+
+  @override
+  String statsPeak(String score) {
+    return 'Highest mood · $score out of 5';
+  }
+
+  @override
+  String get statsNoRatings => 'Add a mood rating to see your average.';
 }

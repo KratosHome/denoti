@@ -1871,4 +1871,73 @@ class StringsJa extends Strings {
 
   @override
   String get archiveWeekEmpty => 'この週の記録はありません。';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return '評価した日数 · $total日中$count日';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return '$total日中$count日は4点か5点でした。';
+  }
+
+  @override
+  String get statsViewEntries => 'すべての記録を見る';
+
+  @override
+  String get statsBestMonth => '気分が最も良かった月';
+
+  @override
+  String get statsStreak => '最長連続記録（日）';
+
+  @override
+  String get statsUnrated => '評価のない記録';
+
+  @override
+  String get statsRatings => '評価数';
+
+  @override
+  String get statsPrevious => '前の期間';
+
+  @override
+  String get statsNext => '次の期間';
+
+  @override
+  String get statsCurrent => '現在の期間';
+
+  @override
+  String get statsPeriod => '集計期間';
+
+  @override
+  String statsThrough(String date) {
+    return '$dateまで';
+  }
+
+  @override
+  String get statsYearEmpty => 'この年の記録はありません';
+
+  @override
+  String get statsSample => '例 · 1週間のまとめ';
+
+  @override
+  String get statsStart => 'どんなときに気分が上がりますか？';
+
+  @override
+  String get statsHint =>
+      'その日の気分に点数をつけて、何をしたか書いてみましょう。数日たつと、どんなときに気分が良かったかが見えてきます。';
+
+  @override
+  String get statsChange => '前の週の同じ曜日と比較';
+
+  @override
+  String get statsInsight => '今週の振り返り';
+
+  @override
+  String statsPeak(String score) {
+    return '気分の最高点 · 5点満点で$score点';
+  }
+
+  @override
+  String get statsNoRatings => '気分に点数をつけると平均が表示されます。';
 }

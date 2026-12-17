@@ -1966,4 +1966,75 @@ class StringsDe extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Für diese Woche gibt es keine Einträge.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Bewertete Tage · $count von $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'An $count von $total Tagen hast du 4 oder 5 Punkte vergeben.';
+  }
+
+  @override
+  String get statsViewEntries => 'Alle Einträge ansehen';
+
+  @override
+  String get statsBestMonth => 'Bester Monat';
+
+  @override
+  String get statsStreak => 'Längste Serie (Tage)';
+
+  @override
+  String get statsUnrated => 'Einträge ohne Bewertung';
+
+  @override
+  String get statsRatings => 'Bewertungen';
+
+  @override
+  String get statsPrevious => 'Vorheriger Zeitraum';
+
+  @override
+  String get statsNext => 'Nächster Zeitraum';
+
+  @override
+  String get statsCurrent => 'Aktueller Zeitraum';
+
+  @override
+  String get statsPeriod => 'Zeitraum der Übersicht';
+
+  @override
+  String statsThrough(String date) {
+    return 'Bis einschließlich $date';
+  }
+
+  @override
+  String get statsYearEmpty => 'Keine Einträge in diesem Jahr';
+
+  @override
+  String get statsSample => 'Beispiel · Wochenübersicht';
+
+  @override
+  String get statsStart => 'Was hebt deine Stimmung?';
+
+  @override
+  String get statsHint =>
+      'Bewerte deinen Tag und halte fest, was du gemacht hast. Nach ein paar Tagen siehst du, wann du dich besser gefühlt hast.';
+
+  @override
+  String get statsChange =>
+      'Im Vergleich zu denselben Wochentagen der Vorwoche';
+
+  @override
+  String get statsInsight => 'Die Woche im Überblick';
+
+  @override
+  String statsPeak(String score) {
+    return 'Beste Stimmung · $score von 5';
+  }
+
+  @override
+  String get statsNoRatings =>
+      'Bewerte deine Stimmung, um den Durchschnitt zu sehen.';
 }

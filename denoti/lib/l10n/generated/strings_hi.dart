@@ -1946,4 +1946,73 @@ class StringsHi extends Strings {
 
   @override
   String get archiveWeekEmpty => 'इस हफ़्ते कोई प्रविष्टि नहीं है।';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'रेटिंग वाले दिन · $total में से $count';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'आपने $total में से $count दिन 4 या 5 अंक दिए।';
+  }
+
+  @override
+  String get statsViewEntries => 'सभी प्रविष्टियाँ देखें';
+
+  @override
+  String get statsBestMonth => 'सबसे अच्छा महीना';
+
+  @override
+  String get statsStreak => 'सबसे लंबा सिलसिला (दिन)';
+
+  @override
+  String get statsUnrated => 'बिना रेटिंग की प्रविष्टियाँ';
+
+  @override
+  String get statsRatings => 'रेटिंग';
+
+  @override
+  String get statsPrevious => 'पिछली अवधि';
+
+  @override
+  String get statsNext => 'अगली अवधि';
+
+  @override
+  String get statsCurrent => 'मौजूदा अवधि';
+
+  @override
+  String get statsPeriod => 'सारांश की अवधि';
+
+  @override
+  String statsThrough(String date) {
+    return '$date तक';
+  }
+
+  @override
+  String get statsYearEmpty => 'इस साल कोई प्रविष्टि नहीं है';
+
+  @override
+  String get statsSample => 'उदाहरण · हफ़्ते का सारांश';
+
+  @override
+  String get statsStart => 'आपका मूड किससे बेहतर होता है?';
+
+  @override
+  String get statsHint =>
+      'अपने दिन को रेटिंग दें और लिखें कि आपने क्या किया। कुछ दिनों बाद आप देख पाएँगे कि आपने कब बेहतर महसूस किया।';
+
+  @override
+  String get statsChange => 'पिछले हफ़्ते के उन्हीं दिनों की तुलना में';
+
+  @override
+  String get statsInsight => 'हफ़्ते पर एक नज़र';
+
+  @override
+  String statsPeak(String score) {
+    return 'सबसे अच्छा मूड · 5 में से $score';
+  }
+
+  @override
+  String get statsNoRatings => 'औसत देखने के लिए अपने मूड को रेटिंग दें।';
 }

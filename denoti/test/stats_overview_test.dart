@@ -77,7 +77,7 @@ void main() {
       ..save(DateTime(2025, 12, 31), (mood: 5, note: 'previous year'))
       ..save(DateTime(2026), (mood: 2, note: 'January'))
       ..save(DateTime(2026, 12), (mood: 2, note: 'start of month'))
-      ..save(DateTime(2026, 12, 10), (mood: 1, note: 'start of week'))
+      ..save(DateTime(2026, 12, 14), (mood: 1, note: 'start of week'))
       ..save(DateTime(2026, 12, 15), (mood: null, note: 'without a score'))
       ..save(today, (mood: 5, note: 'today'))
       ..save(DateTime(2026, 12, 17), (mood: 1, note: 'future'));

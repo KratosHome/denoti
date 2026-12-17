@@ -1928,4 +1928,73 @@ class StringsAr extends Strings {
 
   @override
   String get archiveWeekEmpty => 'لا توجد تدوينات لهذا الأسبوع.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'الأيام المقيّمة · $count من $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'عدد الأيام التي قيّمتها بـ٤ أو ٥ هو $count من أصل $total.';
+  }
+
+  @override
+  String get statsViewEntries => 'عرض كل التدوينات';
+
+  @override
+  String get statsBestMonth => 'أفضل شهر';
+
+  @override
+  String get statsStreak => 'أطول سلسلة (بالأيام)';
+
+  @override
+  String get statsUnrated => 'تدوينات بلا تقييم';
+
+  @override
+  String get statsRatings => 'التقييمات';
+
+  @override
+  String get statsPrevious => 'الفترة السابقة';
+
+  @override
+  String get statsNext => 'الفترة التالية';
+
+  @override
+  String get statsCurrent => 'الفترة الحالية';
+
+  @override
+  String get statsPeriod => 'فترة العرض';
+
+  @override
+  String statsThrough(String date) {
+    return 'حتى $date شاملًا';
+  }
+
+  @override
+  String get statsYearEmpty => 'لا توجد تدوينات لهذا العام';
+
+  @override
+  String get statsSample => 'مثال · ملخص الأسبوع';
+
+  @override
+  String get statsStart => 'ما الذي يحسّن مزاجك؟';
+
+  @override
+  String get statsHint =>
+      'قيّم يومك ودوّن ما فعلته. بعد بضعة أيام ستعرف متى كان مزاجك أفضل.';
+
+  @override
+  String get statsChange => 'مقارنةً بالأيام نفسها من الأسبوع السابق';
+
+  @override
+  String get statsInsight => 'لمحة عن الأسبوع';
+
+  @override
+  String statsPeak(String score) {
+    return 'أفضل مزاج · $score من ٥';
+  }
+
+  @override
+  String get statsNoRatings => 'أضف تقييمًا لمزاجك لعرض المتوسط.';
 }

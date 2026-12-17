@@ -1863,4 +1863,72 @@ class StringsZh extends Strings {
 
   @override
   String get archiveWeekEmpty => '这一周没有日记。';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return '已评分天数 · $count / $total 天';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return '在已评分的 $total 天中，有 $count 天你打了 4 分或 5 分。';
+  }
+
+  @override
+  String get statsViewEntries => '查看全部日记';
+
+  @override
+  String get statsBestMonth => '心情最好的月份';
+
+  @override
+  String get statsStreak => '最长连续记录天数';
+
+  @override
+  String get statsUnrated => '未评分的日记';
+
+  @override
+  String get statsRatings => '评分次数';
+
+  @override
+  String get statsPrevious => '上一时段';
+
+  @override
+  String get statsNext => '下一时段';
+
+  @override
+  String get statsCurrent => '当前时段';
+
+  @override
+  String get statsPeriod => '概览时段';
+
+  @override
+  String statsThrough(String date) {
+    return '截至$date';
+  }
+
+  @override
+  String get statsYearEmpty => '这一年没有日记';
+
+  @override
+  String get statsSample => '示例 · 每周概览';
+
+  @override
+  String get statsStart => '什么能让你的心情变好？';
+
+  @override
+  String get statsHint => '给每一天打分，记下做了什么。几天后，你就能看出自己什么时候心情更好。';
+
+  @override
+  String get statsChange => '与前一周的对应日期相比';
+
+  @override
+  String get statsInsight => '本周回顾';
+
+  @override
+  String statsPeak(String score) {
+    return '心情最高分 · $score 分，满分 5 分';
+  }
+
+  @override
+  String get statsNoRatings => '给心情打分后，即可查看平均分。';
 }

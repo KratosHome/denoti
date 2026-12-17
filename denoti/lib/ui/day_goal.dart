@@ -52,39 +52,64 @@ class GoalBar extends StatelessWidget {
 }
 
 class GoalSummaryCard extends StatelessWidget {
-  const GoalSummaryCard({
-    super.key,
-    required this.store,
-    required this.today,
-    required this.onTap,
-  });
-  final JournalStore store;
-  final DateTime today;
-  final VoidCallback onTap;
+  const GoalSummaryCard({super.key, required this.goals, this.onTap});
+  final List<WeeklyGoal> goals;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final goals = store.weeklyGoals(today);
-    final n = NumberFormat.decimalPattern(s.localeName);
-    final completed = goals.where((g) => g.complete).length;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        shape: _shape,
-        color: _panel,
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          key: const ValueKey('stats-goals'),
-          onTap: onTap,
-          leading: const Icon(Icons.flag_outlined, color: _accent),
-          title: Text(s.goalsTitle, style: _title),
-          subtitle: Text(
-            goals.isEmpty
-                ? s.dayGoalAdd
-                : '${s.goalThisWeek} · ${s.planCompleted} ${s.dayGoalProgress(n.format(completed), n.format(goals.length))}',
-            style: _hint,
+    return Material(
+      shape: _shape,
+      color: _panel,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const ValueKey('stats-goals'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.flag_outlined, color: _accent, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      goals.isEmpty ? s.dayGoalAdd : s.goalsTitle,
+                      style: _title,
+                    ),
+                  ),
+                  if (onTap != null)
+                    const Icon(Icons.chevron_right_rounded, color: _accent),
+                ],
+              ),
+              for (final goal in goals) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(child: Text(goalName(s, goal), style: _hint)),
+                    const SizedBox(width: 8),
+                    if (goal.complete)
+                      Icon(
+                        Icons.check_circle_outline_rounded,
+                        size: 18,
+                        color: areaColor(goal.area.id),
+                        semanticLabel: s.planCompleted,
+                      ),
+                    const SizedBox(width: 4),
+                    Text(
+                      goalCount(s, goal),
+                      style: _title.copyWith(color: areaColor(goal.area.id)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                GoalBar(goal),
+              ],
+            ],
           ),
-          trailing: const Icon(Icons.chevron_right_rounded, color: _accent),
         ),
       ),
     );

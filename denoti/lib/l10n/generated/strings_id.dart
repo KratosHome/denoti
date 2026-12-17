@@ -1953,4 +1953,75 @@ class StringsId extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Tidak ada entri untuk minggu ini.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Hari yang dinilai · $count dari $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Kamu memberi nilai 4 atau 5 pada $count dari $total hari.';
+  }
+
+  @override
+  String get statsViewEntries => 'Lihat semua entri';
+
+  @override
+  String get statsBestMonth => 'Bulan terbaik';
+
+  @override
+  String get statsStreak => 'Catatan beruntun terlama (hari)';
+
+  @override
+  String get statsUnrated => 'Entri tanpa nilai';
+
+  @override
+  String get statsRatings => 'Penilaian';
+
+  @override
+  String get statsPrevious => 'Periode sebelumnya';
+
+  @override
+  String get statsNext => 'Periode berikutnya';
+
+  @override
+  String get statsCurrent => 'Periode saat ini';
+
+  @override
+  String get statsPeriod => 'Periode ringkasan';
+
+  @override
+  String statsThrough(String date) {
+    return 'Hingga $date';
+  }
+
+  @override
+  String get statsYearEmpty => 'Tidak ada entri untuk tahun ini';
+
+  @override
+  String get statsSample => 'Contoh · Ringkasan mingguan';
+
+  @override
+  String get statsStart => 'Apa yang membuat suasana hatimu lebih baik?';
+
+  @override
+  String get statsHint =>
+      'Beri nilai untuk harimu dan catat apa yang kamu lakukan. Setelah beberapa hari, kamu bisa melihat kapan suasana hatimu lebih baik.';
+
+  @override
+  String get statsChange =>
+      'Dibandingkan dengan hari yang sama pada minggu sebelumnya';
+
+  @override
+  String get statsInsight => 'Sekilas tentang minggu ini';
+
+  @override
+  String statsPeak(String score) {
+    return 'Suasana hati terbaik · $score dari 5';
+  }
+
+  @override
+  String get statsNoRatings =>
+      'Nilai suasana hatimu untuk melihat rata-ratanya.';
 }

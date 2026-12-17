@@ -1930,4 +1930,73 @@ class StringsTh extends Strings {
 
   @override
   String get archiveWeekEmpty => 'ไม่มีบันทึกในสัปดาห์นี้';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'วันที่ให้คะแนน · $count จาก $total วัน';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'คุณให้ 4 หรือ 5 คะแนนใน $count จาก $total วัน';
+  }
+
+  @override
+  String get statsViewEntries => 'ดูบันทึกทั้งหมด';
+
+  @override
+  String get statsBestMonth => 'เดือนที่ดีที่สุด';
+
+  @override
+  String get statsStreak => 'บันทึกต่อเนื่องนานที่สุด (วัน)';
+
+  @override
+  String get statsUnrated => 'บันทึกที่ไม่ได้ให้คะแนน';
+
+  @override
+  String get statsRatings => 'จำนวนครั้งที่ให้คะแนน';
+
+  @override
+  String get statsPrevious => 'ช่วงเวลาก่อนหน้า';
+
+  @override
+  String get statsNext => 'ช่วงเวลาถัดไป';
+
+  @override
+  String get statsCurrent => 'ช่วงเวลาปัจจุบัน';
+
+  @override
+  String get statsPeriod => 'ช่วงเวลาสรุปผล';
+
+  @override
+  String statsThrough(String date) {
+    return 'ถึงวันที่ $date';
+  }
+
+  @override
+  String get statsYearEmpty => 'ไม่มีบันทึกในปีนี้';
+
+  @override
+  String get statsSample => 'ตัวอย่าง · สรุปรายสัปดาห์';
+
+  @override
+  String get statsStart => 'อะไรทำให้คุณอารมณ์ดีขึ้น?';
+
+  @override
+  String get statsHint =>
+      'ให้คะแนนแต่ละวันและจดสิ่งที่ทำไว้ ผ่านไปไม่กี่วันคุณจะเห็นว่าช่วงไหนที่รู้สึกดีขึ้น';
+
+  @override
+  String get statsChange => 'เทียบกับวันเดียวกันของสัปดาห์ก่อน';
+
+  @override
+  String get statsInsight => 'สัปดาห์นี้โดยสรุป';
+
+  @override
+  String statsPeak(String score) {
+    return 'คะแนนอารมณ์สูงสุด · $score จาก 5';
+  }
+
+  @override
+  String get statsNoRatings => 'ให้คะแนนอารมณ์เพื่อดูค่าเฉลี่ย';
 }

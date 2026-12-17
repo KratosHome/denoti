@@ -186,7 +186,8 @@ void main() {
         await t.pumpAndSettle();
       }
       await t.choose('tab-2');
-      expect(find.text(_s.weekEmpty), findsOneWidget);
+      expect(find.text(_s.statsSample), findsOneWidget);
+      expect(_key('stats-entries'), findsNothing);
       expect(_key('recent-$iso'), findsNothing);
       _expectNoPrivateDetails();
       await t.choose('stats-calendar');

@@ -1963,4 +1963,74 @@ class StringsNl extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Er zijn geen pagina’s voor deze week.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Dagen met een score · $count van $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Je gaf $count van de $total dagen een 4 of 5.';
+  }
+
+  @override
+  String get statsViewEntries => 'Alle pagina’s bekijken';
+
+  @override
+  String get statsBestMonth => 'Beste maand';
+
+  @override
+  String get statsStreak => 'Langste reeks (dagen)';
+
+  @override
+  String get statsUnrated => 'Pagina’s zonder score';
+
+  @override
+  String get statsRatings => 'Scores';
+
+  @override
+  String get statsPrevious => 'Vorige periode';
+
+  @override
+  String get statsNext => 'Volgende periode';
+
+  @override
+  String get statsCurrent => 'Huidige periode';
+
+  @override
+  String get statsPeriod => 'Overzichtsperiode';
+
+  @override
+  String statsThrough(String date) {
+    return 'Tot en met $date';
+  }
+
+  @override
+  String get statsYearEmpty => 'Geen dagboekpagina’s dit jaar';
+
+  @override
+  String get statsSample => 'Voorbeeld · Weekoverzicht';
+
+  @override
+  String get statsStart => 'Waar word je vrolijk van?';
+
+  @override
+  String get statsHint =>
+      'Geef je dag een score en schrijf op wat je hebt gedaan. Na een paar dagen zie je wanneer je je beter voelde.';
+
+  @override
+  String get statsChange => 'Vergeleken met dezelfde dagen van de vorige week';
+
+  @override
+  String get statsInsight => 'De week in het kort';
+
+  @override
+  String statsPeak(String score) {
+    return 'Beste stemming · $score van 5';
+  }
+
+  @override
+  String get statsNoRatings =>
+      'Geef je stemming een score om je gemiddelde te zien.';
 }

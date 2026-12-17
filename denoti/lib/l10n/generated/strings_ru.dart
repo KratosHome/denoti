@@ -1948,4 +1948,74 @@ class StringsRu extends Strings {
 
   @override
   String get archiveWeekEmpty => 'За эту неделю нет записей.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Дней с оценкой · $count из $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Дней с оценкой 4 или 5 · $count из $total';
+  }
+
+  @override
+  String get statsViewEntries => 'Все записи за месяц';
+
+  @override
+  String get statsBestMonth => 'Лучший месяц';
+
+  @override
+  String get statsStreak => 'Самая длинная серия (дней)';
+
+  @override
+  String get statsUnrated => 'Записи без оценки';
+
+  @override
+  String get statsRatings => 'Оценки';
+
+  @override
+  String get statsPrevious => 'Предыдущий период';
+
+  @override
+  String get statsNext => 'Следующий период';
+
+  @override
+  String get statsCurrent => 'Текущий период';
+
+  @override
+  String get statsPeriod => 'Период обзора';
+
+  @override
+  String statsThrough(String date) {
+    return 'По $date включительно';
+  }
+
+  @override
+  String get statsYearEmpty => 'За этот год нет записей';
+
+  @override
+  String get statsSample => 'Пример · Итоги недели';
+
+  @override
+  String get statsStart => 'Что поднимает тебе настроение?';
+
+  @override
+  String get statsHint =>
+      'Оцени день и запиши, чем занимался. Через несколько дней увидишь, когда тебе было лучше.';
+
+  @override
+  String get statsChange => 'По сравнению с теми же днями предыдущей недели';
+
+  @override
+  String get statsInsight => 'Итоги недели';
+
+  @override
+  String statsPeak(String score) {
+    return 'Лучшее настроение · $score из 5';
+  }
+
+  @override
+  String get statsNoRatings =>
+      'Оцени настроение, чтобы увидеть среднее значение.';
 }

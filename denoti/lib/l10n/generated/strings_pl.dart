@@ -1950,4 +1950,74 @@ class StringsPl extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Brak wpisów w tym tygodniu.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Ocenione dni · $count z $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Dni z oceną 4 lub 5 · $count z $total';
+  }
+
+  @override
+  String get statsViewEntries => 'Zobacz wszystkie wpisy';
+
+  @override
+  String get statsBestMonth => 'Najlepszy miesiąc';
+
+  @override
+  String get statsStreak => 'Najdłuższa seria (dni)';
+
+  @override
+  String get statsUnrated => 'Wpisy bez oceny';
+
+  @override
+  String get statsRatings => 'Oceny';
+
+  @override
+  String get statsPrevious => 'Poprzedni okres';
+
+  @override
+  String get statsNext => 'Następny okres';
+
+  @override
+  String get statsCurrent => 'Bieżący okres';
+
+  @override
+  String get statsPeriod => 'Okres podsumowania';
+
+  @override
+  String statsThrough(String date) {
+    return 'Do $date włącznie';
+  }
+
+  @override
+  String get statsYearEmpty => 'Brak wpisów w tym roku';
+
+  @override
+  String get statsSample => 'Przykład · Podsumowanie tygodnia';
+
+  @override
+  String get statsStart => 'Co poprawia Ci nastrój?';
+
+  @override
+  String get statsHint =>
+      'Oceń dzień i zapisz swoje zajęcia. Po kilku dniach zobaczysz, kiedy Twój nastrój był lepszy.';
+
+  @override
+  String get statsChange =>
+      'W porównaniu z tymi samymi dniami poprzedniego tygodnia';
+
+  @override
+  String get statsInsight => 'Tydzień w skrócie';
+
+  @override
+  String statsPeak(String score) {
+    return 'Najlepszy nastrój · $score z 5';
+  }
+
+  @override
+  String get statsNoRatings => 'Oceń swój nastrój, aby zobaczyć średnią.';
 }

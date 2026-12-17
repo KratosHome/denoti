@@ -7,82 +7,35 @@ class _Overview extends StatelessWidget {
     required this.onEdit,
     required this.period,
     required this.first,
+    required this.week,
+    this.onMonth,
+    this.onGoals,
     this.archiveDate,
   });
 
   final _RangeData data;
   final DateTime today;
   final ValueChanged<DateTime> onEdit;
+  final ValueChanged<DateTime>? onMonth;
+  final VoidCallback? onGoals;
   final _Period period;
   final DateTime first;
   final DateTime? archiveDate;
+  final _WeekData? week;
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final archive = archiveDate != null;
-    final last = archive ? _offset(first, 6) : today;
-    final title = switch (period) {
-      _Period.week when archive => _archiveRange(s, first, last),
-      _Period.week => s.lastWeek,
-      _Period.month => DateFormat.yMMMM(s.localeName).format(first),
-      _Period.year => DateFormat.y(s.localeName).format(first),
-    };
     final entries = data.entries;
-    final header = Text(
-      title,
-      key: archive ? const ValueKey('archive-week-range') : null,
-      style: _heading,
-    );
-    if (entries.isEmpty) {
-      if (archive) {
-        return _panel(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              header,
-              const SizedBox(height: 12),
-              Text(s.archiveWeekEmpty, style: _sub),
-            ],
-          ),
-        );
-      }
-      return _panel(
-        Column(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset(
-                'assets/landscape.png',
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: 140,
-                excludeFromSemantics: true,
-              ),
-            ),
-            const SizedBox(height: 20),
-            header,
-            const SizedBox(height: 8),
-            Text(
-              period == _Period.month ? s.monthEmpty : s.weekEmpty,
-              style: _sub,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => onEdit(today),
-              child: Text(s.editDay),
-            ),
-          ],
-        ),
-      );
-    }
-
     final number = NumberFormat.decimalPattern(s.localeName);
     final decimal = NumberFormat('0.0', s.localeName);
-    final weekday = DateFormat.E(s.localeName);
-    final days = [for (var d = first; !d.isAfter(last); d = _offset(d, 1)) d];
-    final average = _mean(entries.values.map((e) => e.mood).whereType<int>());
+    final ratings = entries.values.map((e) => e.mood).whereType<int>().toList();
+    final average = _mean(ratings);
+    final days = period == _Period.week
+        ? List.generate(7, (i) => _offset(first, i))
+        : const <DateTime>[];
+    final goals = week?.goals ?? const <WeeklyGoal>[];
     final active = <String, List<AreaEntry>>{};
     for (final values in data.byDay.values) {
       for (final item in values.entries) {
@@ -92,83 +45,179 @@ class _Overview extends StatelessWidget {
     final areas = data.areas
         .where((area) => active.containsKey(area.id))
         .toList();
+    final recent = entries.keys.toList()..sort((a, b) => b.compareTo(a));
+    void open(DateTime day) =>
+        _showDayDetails(context, day, data, today, onEdit, allowWeek: !archive);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _panel(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              header,
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _metric(
-                      s.averageMood,
-                      average == null ? '—' : decimal.format(average),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _metric(s.entries, number.format(entries.length)),
+        if (archive) ...[
+          Text(
+            _archiveRange(s, first, days.last),
+            key: const ValueKey('archive-week-range'),
+            style: _heading,
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (entries.isEmpty)
+          _panel(
+            Column(
+              children: [
+                const Icon(Icons.event_note_outlined, color: _accent, size: 36),
+                const SizedBox(height: 12),
+                Text(
+                  switch (period) {
+                    _Period.week => s.archiveWeekEmpty,
+                    _Period.month => s.monthEmpty,
+                    _Period.year => s.statsYearEmpty,
+                  },
+                  style: _heading.copyWith(fontSize: 16),
+                  textAlign: TextAlign.center,
+                ),
+                if (!period.end(first).isBefore(today) && !archive) ...[
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    onPressed: () => onEdit(today),
+                    child: Text(s.editDay),
                   ),
                 ],
-              ),
-              const SizedBox(height: 18),
-              if (average == null)
-                Text(s.noMood, style: _sub)
-              else
-                _chart(s, days, weekday, number, decimal),
-              if (archive) ...[
-                const SizedBox(height: 8),
+              ],
+            ),
+          )
+        else ...[
+          _panel(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final day in days)
-                      Expanded(
-                        child: _ArchiveDate(
-                          day: day,
-                          selected: day == archiveDate,
-                          future: day.isAfter(today),
-                        ),
+                    Expanded(
+                      flex: 3,
+                      child: _metric(
+                        'stats-average',
+                        s.averageMood,
+                        average == null ? '—' : decimal.format(average),
                       ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: _metric(
+                        'stats-entries',
+                        s.entries,
+                        number.format(entries.length),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: _metric(
+                        'stats-ratings',
+                        s.statsRatings,
+                        number.format(ratings.length),
+                      ),
+                    ),
                   ],
                 ),
-              ],
-              if (areas.isNotEmpty) ...[
-                const Divider(color: Color(0xFF303750), height: 30),
-                if (period == _Period.week)
-                  _areaWeek(s, areas, days, data.byDay, weekday, number)
-                else ...[
-                  Text(s.areas, style: _heading.copyWith(fontSize: 16)),
-                  for (final area in areas)
-                    _areaSummary(s, area, active[area.id]!, number, decimal),
+                if (average == null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    period.end(first).isBefore(today)
+                        ? s.noMood
+                        : s.statsNoRatings,
+                    style: _sub,
+                  ),
+                ],
+                if (week case final review?) ...[
+                  const SizedBox(height: 14),
+                  _WeekChart(
+                    days: days,
+                    today: today,
+                    entries: entries,
+                    week: review,
+                    selected: archiveDate,
+                    onDay: open,
+                  ),
                 ],
               ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 22),
-        Text(archive ? s.entries : s.recentEntries, style: _heading),
-        for (final day in days.reversed.where(entries.containsKey).take(7)) ...[
-          const SizedBox(height: 12),
-          _preview(
-            s,
-            day,
-            data,
-            number,
-            today,
-            onEdit,
-            onDetails: () => _showDayDetails(
-              context,
-              day,
-              data,
-              today,
-              onEdit,
-              allowWeek: !archive,
             ),
           ),
+          if (period == _Period.month) ...[
+            const SizedBox(height: 12),
+            _MonthOverview(
+              first: first,
+              today: today,
+              data: data,
+              onDay: open,
+              onEntries: () =>
+                  _showMonthEntries(context, data, first, today, onEdit),
+            ),
+          ],
+          if (period == _Period.year) ...[
+            const SizedBox(height: 12),
+            _YearOverview(
+              first: first,
+              today: today,
+              data: data,
+              onMonth: onMonth!,
+            ),
+          ],
+        ],
+        if (goals.isNotEmpty || onGoals != null && period == _Period.week) ...[
+          const SizedBox(height: 12),
+          GoalSummaryCard(goals: goals, onTap: onGoals),
+        ],
+        if (areas.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _panel(
+            period == _Period.week
+                ? _areaWeek(
+                    s,
+                    areas,
+                    days,
+                    data.byDay,
+                    DateFormat.E(s.localeName),
+                    number,
+                    active,
+                    decimal,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(s.areas, style: _heading.copyWith(fontSize: 16)),
+                      for (final area in areas)
+                        _areaSummary(
+                          s,
+                          area,
+                          active[area.id]!,
+                          number,
+                          decimal,
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+        if (period == _Period.week && ratings.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _WeekInsight(entries: entries, onDay: open),
+        ],
+        if (entries.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          Text(archive ? s.entries : s.recentEntries, style: _heading),
+          for (final day in recent.take(7)) ...[
+            const SizedBox(height: 12),
+            _preview(
+              s,
+              day,
+              data,
+              number,
+              today,
+              onEdit,
+              onDetails: () => open(day),
+            ),
+          ],
         ],
       ],
     );
@@ -183,54 +232,38 @@ class _Overview extends StatelessWidget {
     return count == 0 ? null : total / count;
   }
 
-  Widget _chart(
+  String? _score(
     Strings s,
-    List<DateTime> days,
-    DateFormat weekday,
+    List<AreaEntry> values,
     NumberFormat number,
     NumberFormat decimal,
   ) {
-    final date = DateFormat.MMMEd(s.localeName);
-    final month = DateFormat.MMMM(s.localeName);
-    final groups = <int, List<DateTime>>{};
-    for (final day in days) {
-      final index = switch (period) {
-        _Period.week => day.weekday,
-        _Period.month => (day.day - 1) ~/ 7,
-        _Period.year => day.month,
-      };
-      (groups[index] ??= []).add(day);
+    final rated = values.where((value) => value.rating != null).toList();
+    final scales = rated.map((value) => value.scale).toSet();
+    // The meaning of a score is the scale saved on that day.
+    if (scales.length != 1) return null;
+    if (scales.single == AreaScale.hearts) {
+      final high = rated.where((v) => v.rating == 2).length;
+      return '${s.heartHigh} · ${number.format(high)} / ${number.format(rated.length)}';
     }
+    final mean = _mean(rated.map((v) => v.rating!))!;
+    return '${decimal.format(mean)} / ${number.format(5)}';
+  }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (final group in groups.values)
-          Expanded(
-            child: _bar(
-              s,
-              group,
-              switch (period) {
-                _Period.week => weekday.format(group.first),
-                _Period.month =>
-                  group.length == 1
-                      ? number.format(group.first.day)
-                      : '${number.format(group.first.day)}–${number.format(group.last.day)}',
-                _Period.year => number.format(group.first.month),
-              },
-              switch (period) {
-                _Period.week => date.format(group.first),
-                _Period.month =>
-                  group.length == 1
-                      ? date.format(group.first)
-                      : '${date.format(group.first)} – ${date.format(group.last)}',
-                _Period.year => month.format(group.first),
-              },
-              period == _Period.week ? number : decimal,
-            ),
-          ),
-      ],
-    );
+  String _weekDetails(
+    Strings s,
+    List<AreaEntry> values,
+    NumberFormat number,
+    NumberFormat decimal,
+  ) {
+    final minutes = values.fold(0, (sum, value) => sum + (value.duration ?? 0));
+    return [
+      if (minutes > 0) '${number.format(minutes)} ${s.minutes}',
+      if (_score(s, values, number, decimal) case final score?)
+        score
+      else if (minutes == 0)
+        '${number.format(values.length)} ${s.daysUnit}',
+    ].join(' · ');
   }
 
   Widget _areaSummary(
@@ -240,21 +273,10 @@ class _Overview extends StatelessWidget {
     NumberFormat number,
     NumberFormat decimal,
   ) {
-    final rated = values.where((value) => value.rating != null).toList();
-    final scales = rated.map((value) => value.scale).toSet();
-    final details = ['${s.activeDays} · ${number.format(values.length)}'];
-    // Only aggregate scores that use a single scale throughout the period.
-    if (scales.length == 1) {
-      if (scales.single == AreaScale.hearts) {
-        final high = rated.where((v) => v.rating == 2).length;
-        details.add(
-          '${s.heartHigh} · ${number.format(high)} / ${number.format(rated.length)}',
-        );
-      } else {
-        final mean = _mean(rated.map((v) => v.rating!))!;
-        details.add('${decimal.format(mean)} / ${number.format(5)}');
-      }
-    }
+    final details = [
+      '${s.activeDays} · ${number.format(values.length)}',
+      ?_score(s, values, number, decimal),
+    ];
     return Padding(
       key: ValueKey('overview-area-${area.id}'),
       padding: const EdgeInsets.only(top: 14),
@@ -294,6 +316,8 @@ class _Overview extends StatelessWidget {
     Map<DateTime, Map<String, AreaEntry>> byDay,
     DateFormat weekday,
     NumberFormat number,
+    Map<String, List<AreaEntry>> active,
+    NumberFormat decimal,
   ) {
     final date = DateFormat.MMMEd(s.localeName);
     return Table(
@@ -326,9 +350,21 @@ class _Overview extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
-                        areaTitle(s, area),
-                        style: _sub.copyWith(fontWeight: FontWeight.w600),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            areaTitle(s, area),
+                            style: _sub.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            _weekDetails(s, active[area.id]!, number, decimal),
+                            style: _sub.copyWith(
+                              fontSize: 11,
+                              color: areaColor(area.id),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -392,7 +428,7 @@ class _Overview extends StatelessWidget {
     );
   }
 
-  Widget _metric(String title, String value) => Column(
+  Widget _metric(String key, String title, String value) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(title, style: _sub),
@@ -400,6 +436,7 @@ class _Overview extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: Text(
           value,
+          key: ValueKey(key),
           style: _heading.copyWith(
             color: _accent,
             fontSize: 31,
@@ -409,58 +446,4 @@ class _Overview extends StatelessWidget {
       ),
     ],
   );
-
-  Widget _bar(
-    Strings s,
-    List<DateTime> group,
-    String label,
-    String date,
-    NumberFormat format,
-  ) {
-    if (archiveDate != null && group.first.isAfter(today)) {
-      return const SizedBox.shrink();
-    }
-    final entries = group.map((day) => data.entries[day]).whereType<Entry>();
-    final mood = _mean(entries.map((entry) => entry.mood).whereType<int>());
-    final color = _moodColors[mood?.round() ?? 0];
-    final value = mood == null ? '—' : format.format(mood);
-    final description = switch (mood) {
-      null => entries.isEmpty ? s.noEntry : s.noMood,
-      _ when period == _Period.week => _mood(s, mood.toInt()),
-      _ => '${s.averageMood} · $value',
-    };
-    return Tooltip(
-      message: '$date · $description',
-      child: ExcludeSemantics(
-        child: Column(
-          children: [
-            _fit(value, color: color),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Container(
-                width: 22,
-                height: mood == null ? 3 : mood * 19.0,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      color.withValues(alpha: mood == null ? .28 : 1),
-                      color.withValues(alpha: .36),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (archiveDate == null) ...[
-              const SizedBox(height: 8),
-              _fit(label, color: group.last == today ? _accent : _muted),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 }

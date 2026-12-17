@@ -1945,4 +1945,73 @@ class StringsVi extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Tuần này không có trang nhật ký nào.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Số ngày đã chấm điểm · $count trên $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Bạn đã chấm 4 hoặc 5 điểm cho $count trong số $total ngày.';
+  }
+
+  @override
+  String get statsViewEntries => 'Xem tất cả các trang nhật ký';
+
+  @override
+  String get statsBestMonth => 'Tháng tốt nhất';
+
+  @override
+  String get statsStreak => 'Chuỗi viết nhật ký dài nhất (ngày)';
+
+  @override
+  String get statsUnrated => 'Trang nhật ký chưa chấm điểm';
+
+  @override
+  String get statsRatings => 'Số lượt chấm điểm';
+
+  @override
+  String get statsPrevious => 'Giai đoạn trước';
+
+  @override
+  String get statsNext => 'Giai đoạn tiếp theo';
+
+  @override
+  String get statsCurrent => 'Giai đoạn hiện tại';
+
+  @override
+  String get statsPeriod => 'Khoảng thời gian tổng hợp';
+
+  @override
+  String statsThrough(String date) {
+    return 'Đến hết $date';
+  }
+
+  @override
+  String get statsYearEmpty => 'Không có trang nhật ký nào trong năm này';
+
+  @override
+  String get statsSample => 'Ví dụ · Tổng quan tuần';
+
+  @override
+  String get statsStart => 'Điều gì giúp tâm trạng bạn tốt hơn?';
+
+  @override
+  String get statsHint =>
+      'Chấm điểm mỗi ngày và ghi lại những việc bạn đã làm. Sau vài ngày, bạn sẽ thấy khi nào mình cảm thấy tốt hơn.';
+
+  @override
+  String get statsChange => 'So với các ngày tương ứng của tuần trước';
+
+  @override
+  String get statsInsight => 'Điểm nổi bật trong tuần';
+
+  @override
+  String statsPeak(String score) {
+    return 'Điểm tâm trạng cao nhất · $score trên 5';
+  }
+
+  @override
+  String get statsNoRatings => 'Chấm điểm tâm trạng để xem điểm trung bình.';
 }

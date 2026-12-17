@@ -280,6 +280,7 @@ class _JournalShellState extends State<JournalShell>
                   today: today,
                   onEdit: _edit,
                   onGoals: _openGoals,
+                  onGoalsChanged: _goalsChanged,
                   revision: revision,
                 ),
                 if (tab == 3)

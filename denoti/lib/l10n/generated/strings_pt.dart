@@ -1953,4 +1953,74 @@ class StringsPt extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Nenhum registro nesta semana.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Dias avaliados · $count de $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Você deu nota 4 ou 5 em $count de $total dias.';
+  }
+
+  @override
+  String get statsViewEntries => 'Ver todos os registros';
+
+  @override
+  String get statsBestMonth => 'Melhor mês';
+
+  @override
+  String get statsStreak => 'Maior sequência (dias)';
+
+  @override
+  String get statsUnrated => 'Registros sem nota';
+
+  @override
+  String get statsRatings => 'Notas';
+
+  @override
+  String get statsPrevious => 'Período anterior';
+
+  @override
+  String get statsNext => 'Próximo período';
+
+  @override
+  String get statsCurrent => 'Período atual';
+
+  @override
+  String get statsPeriod => 'Período do resumo';
+
+  @override
+  String statsThrough(String date) {
+    return 'Até $date, inclusive';
+  }
+
+  @override
+  String get statsYearEmpty => 'Nenhum registro neste ano';
+
+  @override
+  String get statsSample => 'Exemplo · Resumo semanal';
+
+  @override
+  String get statsStart => 'O que melhora seu humor?';
+
+  @override
+  String get statsHint =>
+      'Avalie seu dia e anote o que fez. Em alguns dias, você verá quando se sentiu melhor.';
+
+  @override
+  String get statsChange =>
+      'Em comparação com os mesmos dias da semana anterior';
+
+  @override
+  String get statsInsight => 'Resumo da semana';
+
+  @override
+  String statsPeak(String score) {
+    return 'Melhor humor · $score de 5';
+  }
+
+  @override
+  String get statsNoRatings => 'Dê uma nota ao seu humor para ver a média.';
 }

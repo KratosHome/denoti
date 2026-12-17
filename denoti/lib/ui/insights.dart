@@ -7,12 +7,17 @@ import '../l10n/generated/strings.dart';
 import 'area_style.dart';
 import 'day_media.dart';
 import 'day_goal.dart' show GoalSummaryCard;
+import 'plans_page.dart' show editWeeklyGoal;
 
 part 'archive_day.dart';
 part 'archive_week.dart';
 part 'older_drafts.dart';
 part 'stats_calendar.dart';
 part 'stats_overview.dart';
+part 'stats_period.dart';
+part 'stats_week.dart';
+part 'stats_month.dart';
+part 'stats_year.dart';
 
 const _accent = Color(0xFFC2B0FF);
 const _ink = Color(0xFF211A3F);
@@ -75,6 +80,20 @@ enum _Period {
   month,
   year;
 
+  DateTime start(DateTime date) => switch (this) {
+    week => DayGoal.monday(date),
+    month => DateTime(date.year, date.month),
+    year => DateTime(date.year),
+  };
+
+  DateTime shift(DateTime first, int delta) => switch (this) {
+    week => _offset(first, delta * 7),
+    month => DateTime(first.year, first.month + delta),
+    year => DateTime(first.year + delta),
+  };
+
+  DateTime end(DateTime first) => _offset(shift(first, 1), -1);
+
   String title(Strings s) => switch (this) {
     week => s.week,
     month => s.month,
@@ -93,6 +112,7 @@ class StatsPage extends StatefulWidget {
     required this.active,
     required this.onViewChanged,
     this.onGoals,
+    this.onGoalsChanged,
   });
 
   final JournalStore store;
@@ -101,7 +121,7 @@ class StatsPage extends StatefulWidget {
   final int revision;
   final bool showCalendar, active;
   final ValueChanged<bool> onViewChanged;
-  final VoidCallback? onGoals;
+  final VoidCallback? onGoals, onGoalsChanged;
 
   @override
   State<StatsPage> createState() => _StatsPageState();
@@ -115,25 +135,53 @@ class _StatsPageState extends State<StatsPage> {
   _RangeData? _data;
   bool _firstEntry = false;
 
-  DateTime get _first {
-    if (widget.showCalendar) return DateTime(_selected.year, _selected.month);
-    final today = widget.today;
-    return switch (_period) {
-      _Period.week => _offset(today, -6),
-      _Period.month => DateTime(today.year, today.month),
-      _Period.year => DateTime(today.year),
-    };
+  final _overviewScroll = ScrollController();
+  DateTime? _anchor;
+  _WeekData? _week;
+
+  DateTime get _first => widget.showCalendar
+      ? _Period.month.start(_selected)
+      : _period.start(_anchor ?? widget.today);
+
+  void _navigate(_Period period, DateTime date) {
+    if (date.isAfter(widget.today) || date.year < 1) return;
+    if (_overviewScroll.hasClients) _overviewScroll.jumpTo(0);
+    setState(() {
+      _period = period;
+      _anchor = period.start(date) == period.start(widget.today) ? null : date;
+      _read();
+    });
+  }
+
+  @override
+  void dispose() {
+    _overviewScroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addGoal() async {
+    final changed = await editWeeklyGoal(
+      context,
+      widget.store,
+      () => widget.today,
+    );
+    if (!mounted || !changed) return;
+    if (widget.onGoalsChanged != null) {
+      widget.onGoalsChanged!();
+    } else {
+      setState(_read);
+    }
   }
 
   void _read() {
     if (!widget.active) {
       _data = null;
+      _week = null;
       return;
     }
     final first = _first;
-    final last = widget.showCalendar
-        ? DateTime(first.year, first.month + 1, 0)
-        : widget.today;
+    final period = widget.showCalendar ? _Period.month : _period;
+    final last = period.end(first);
     try {
       final store = widget.store;
       final data = _readRange(
@@ -141,10 +189,11 @@ class _StatsPageState extends State<StatsPage> {
         first,
         last.isAfter(widget.today) ? widget.today : last,
       );
+      _week = period == _Period.week
+          ? _readWeek(data, first, widget.today)
+          : null;
       _firstEntry =
-          widget.showCalendar &&
-          data.entries.isEmpty &&
-          !store.hasEntriesThrough(widget.today);
+          data.entries.isEmpty && !store.hasEntriesThrough(widget.today);
       _data = data;
       if (!data.areas.any((a) => a.id == _areaId)) _areaId = null;
     } on Object {
@@ -164,6 +213,7 @@ class _StatsPageState extends State<StatsPage> {
     if (_selected == oldWidget.today || _selected.isAfter(widget.today)) {
       _selected = widget.today;
     }
+    if (_anchor?.isAfter(widget.today) == true) _anchor = null;
     if (oldWidget.active != widget.active ||
         oldWidget.showCalendar != widget.showCalendar ||
         oldWidget.revision != widget.revision ||
@@ -192,15 +242,12 @@ class _StatsPageState extends State<StatsPage> {
 
   Future<void> _pickPeriod() async {
     final s = Strings.of(context);
-    final value = await _choose<_Period>(context, s.statsOverview, [
+    final value = await _choose<_Period>(context, s.statsPeriod, [
       for (final p in _Period.values)
         _choice('stats-period-${p.name}', p.title(s), p, p == _period),
     ]);
     if (!mounted || value == null || value == _period) return;
-    setState(() {
-      _period = value;
-      _read();
-    });
+    _navigate(value, _anchor ?? widget.today);
   }
 
   Future<void> _pickArea(_RangeData data) async {
@@ -243,6 +290,7 @@ class _StatsPageState extends State<StatsPage> {
       bottom: false,
       child: SingleChildScrollView(
         key: PageStorageKey(calendar ? 'calendar-scroll' : 'overview-scroll'),
+        controller: calendar ? null : _overviewScroll,
         primary: false,
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 116),
         child: Center(
@@ -268,8 +316,9 @@ class _StatsPageState extends State<StatsPage> {
                         ),
                       ),
                     ),
-                    if (!_firstEntry || data == null) const SizedBox(width: 10),
-                    if (!_firstEntry || data == null)
+                    if (!calendar || !_firstEntry || data == null)
+                      const SizedBox(width: 10),
+                    if (!calendar || !_firstEntry || data == null)
                       Flexible(
                         child: _Picker(
                           key: ValueKey(
@@ -343,19 +392,35 @@ class _StatsPageState extends State<StatsPage> {
                     onMode: (m) => setState(() => _mode = m),
                     onEdit: widget.onEdit,
                   )
+                else if (_firstEntry)
+                  _FirstOverview(
+                    period: _period,
+                    goals: _week?.goals ?? const [],
+                    onStart: () => widget.onEdit(widget.today),
+                    onGoals: widget.onGoals,
+                    onAddGoal: _addGoal,
+                  )
                 else ...[
-                  if (widget.onGoals != null && widget.active)
-                    GoalSummaryCard(
-                      store: widget.store,
-                      today: widget.today,
-                      onTap: widget.onGoals!,
-                    ),
+                  _PeriodNavigator(
+                    period: _period,
+                    first: _first,
+                    today: widget.today,
+                    onDate: (date) => _navigate(_period, date),
+                  ),
+                  const SizedBox(height: 10),
                   _Overview(
                     data: data,
                     today: widget.today,
                     onEdit: widget.onEdit,
                     period: _period,
                     first: _first,
+                    week: _week,
+                    onGoals: _anchor != null || widget.onGoals == null
+                        ? null
+                        : _week?.goals.isEmpty == true
+                        ? _addGoal
+                        : widget.onGoals,
+                    onMonth: (date) => _navigate(_Period.month, date),
                   ),
                 ],
               ],

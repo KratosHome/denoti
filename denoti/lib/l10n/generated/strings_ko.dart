@@ -1877,4 +1877,73 @@ class StringsKo extends Strings {
 
   @override
   String get archiveWeekEmpty => '이 주에는 기록이 없어요.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return '평가한 날 · $total일 중 $count일';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return '$total일 중 $count일에 4점이나 5점을 줬어요.';
+  }
+
+  @override
+  String get statsViewEntries => '모든 기록 보기';
+
+  @override
+  String get statsBestMonth => '기분이 가장 좋았던 달';
+
+  @override
+  String get statsStreak => '최장 연속 기록(일)';
+
+  @override
+  String get statsUnrated => '점수가 없는 기록';
+
+  @override
+  String get statsRatings => '평가 수';
+
+  @override
+  String get statsPrevious => '이전 기간';
+
+  @override
+  String get statsNext => '다음 기간';
+
+  @override
+  String get statsCurrent => '현재 기간';
+
+  @override
+  String get statsPeriod => '요약 기간';
+
+  @override
+  String statsThrough(String date) {
+    return '$date까지';
+  }
+
+  @override
+  String get statsYearEmpty => '이 해에는 기록이 없어요';
+
+  @override
+  String get statsSample => '예시 · 주간 요약';
+
+  @override
+  String get statsStart => '어떨 때 기분이 좋아지나요?';
+
+  @override
+  String get statsHint =>
+      '하루에 점수를 매기고 무엇을 했는지 적어 보세요. 며칠이 지나면 언제 기분이 더 좋았는지 알 수 있어요.';
+
+  @override
+  String get statsChange => '이전 주 같은 요일과 비교';
+
+  @override
+  String get statsInsight => '한눈에 보는 이번 주';
+
+  @override
+  String statsPeak(String score) {
+    return '가장 좋은 기분 · 5점 만점에 $score점';
+  }
+
+  @override
+  String get statsNoRatings => '기분에 점수를 매기면 평균을 볼 수 있어요.';
 }

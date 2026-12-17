@@ -1944,4 +1944,73 @@ class StringsTr extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Bu haftaya ait kayıt yok.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Puanlanan günler · $count / $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return '4 veya 5 puan verdiğin günler · $count / $total';
+  }
+
+  @override
+  String get statsViewEntries => 'Tüm kayıtları gör';
+
+  @override
+  String get statsBestMonth => 'En iyi ay';
+
+  @override
+  String get statsStreak => 'En uzun seri (gün)';
+
+  @override
+  String get statsUnrated => 'Puansız kayıtlar';
+
+  @override
+  String get statsRatings => 'Puanlar';
+
+  @override
+  String get statsPrevious => 'Önceki dönem';
+
+  @override
+  String get statsNext => 'Sonraki dönem';
+
+  @override
+  String get statsCurrent => 'Geçerli dönem';
+
+  @override
+  String get statsPeriod => 'Özet dönemi';
+
+  @override
+  String statsThrough(String date) {
+    return '$date dâhil';
+  }
+
+  @override
+  String get statsYearEmpty => 'Bu yıl kayıt yok';
+
+  @override
+  String get statsSample => 'Örnek · Haftalık özet';
+
+  @override
+  String get statsStart => 'Seni ne neşelendiriyor?';
+
+  @override
+  String get statsHint =>
+      'Gününe puan ver ve neler yaptığını yaz. Birkaç gün sonra ne zaman daha iyi hissettiğini göreceksin.';
+
+  @override
+  String get statsChange => 'Önceki haftanın aynı günlerine kıyasla';
+
+  @override
+  String get statsInsight => 'Haftaya genel bakış';
+
+  @override
+  String statsPeak(String score) {
+    return 'En iyi ruh hâli · 5 üzerinden $score';
+  }
+
+  @override
+  String get statsNoRatings => 'Ortalamayı görmek için ruh hâline puan ver.';
 }

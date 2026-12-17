@@ -1962,4 +1962,74 @@ class StringsFr extends Strings {
 
   @override
   String get archiveWeekEmpty => 'Aucune entrée cette semaine.';
+
+  @override
+  String statsRatedOf(String count, String total) {
+    return 'Jours notés · $count sur $total';
+  }
+
+  @override
+  String statsHighDays(String count, String total) {
+    return 'Tu as donné une note de 4 ou 5 à $count jours sur $total.';
+  }
+
+  @override
+  String get statsViewEntries => 'Voir toutes les entrées';
+
+  @override
+  String get statsBestMonth => 'Meilleur mois';
+
+  @override
+  String get statsStreak => 'Plus longue série (jours)';
+
+  @override
+  String get statsUnrated => 'Entrées sans note';
+
+  @override
+  String get statsRatings => 'Notes';
+
+  @override
+  String get statsPrevious => 'Période précédente';
+
+  @override
+  String get statsNext => 'Période suivante';
+
+  @override
+  String get statsCurrent => 'Période en cours';
+
+  @override
+  String get statsPeriod => 'Période de l’aperçu';
+
+  @override
+  String statsThrough(String date) {
+    return 'Jusqu’au $date inclus';
+  }
+
+  @override
+  String get statsYearEmpty => 'Aucune entrée cette année';
+
+  @override
+  String get statsSample => 'Exemple · Bilan de la semaine';
+
+  @override
+  String get statsStart => 'Qu’est-ce qui te met de bonne humeur ?';
+
+  @override
+  String get statsHint =>
+      'Évalue ta journée et note ce que tu as fait. Après quelques jours, tu verras quand tu te sentais mieux.';
+
+  @override
+  String get statsChange =>
+      'Par rapport aux mêmes jours de la semaine précédente';
+
+  @override
+  String get statsInsight => 'La semaine en bref';
+
+  @override
+  String statsPeak(String score) {
+    return 'Meilleure humeur · $score sur 5';
+  }
+
+  @override
+  String get statsNoRatings => 'Évalue ton humeur pour voir ta moyenne.';
 }

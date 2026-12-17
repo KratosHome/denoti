@@ -696,5 +696,59 @@
   "calendarClearFilter": "Show all areas",
   "calendarToday": "Go to today",
   "archiveWeek": "Weekly stats",
-  "archiveWeekEmpty": "No entries this week."
+  "archiveWeekEmpty": "No entries this week.",
+  "statsRatedOf": "Rated days · {count} of {total}",
+  "@statsRatedOf": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHighDays": "You rated {count} of {total} days 4 or 5.",
+  "@statsHighDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "statsViewEntries": "View all entries",
+  "statsBestMonth": "Best month",
+  "statsStreak": "Longest streak (days)",
+  "statsUnrated": "Entries without a rating",
+  "statsRatings": "Ratings",
+  "statsPrevious": "Previous period",
+  "statsNext": "Next period",
+  "statsCurrent": "Current period",
+  "statsPeriod": "Overview period",
+  "statsThrough": "Through {date}",
+  "@statsThrough": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "statsYearEmpty": "No entries this year",
+  "statsSample": "Example · Weekly overview",
+  "statsStart": "What lifts your mood?",
+  "statsHint": "Rate your day and note what you did. After a few days, you’ll see when you felt better.",
+  "statsChange": "Compared with the same weekdays last week",
+  "statsInsight": "This week at a glance",
+  "statsPeak": "Highest mood · {score} out of 5",
+  "@statsPeak": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "statsNoRatings": "Add a mood rating to see your average."
 }

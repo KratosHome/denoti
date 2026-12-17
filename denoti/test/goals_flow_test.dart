@@ -74,6 +74,24 @@ void main() {
     );
   }
 
+  testWidgets('Creating a goal from sample stats keeps the journal empty', (
+    t,
+  ) async {
+    await t.open(store);
+    await t.choose('tab-2');
+    await t.choose('stats-add-goal');
+    await t.choose('day-goal-work');
+    await t.enterText(await t.reveal('day-goal-name'), 'Reading');
+    await t.choose('day-goal-save');
+    expect(store.hasEntriesThrough(today), isFalse);
+    expect(store.weeklyGoals(today).single.rule.name, 'Reading');
+    expect(_key('stats-sample'), findsOneWidget);
+    expect(_key('stats-goals'), findsOneWidget);
+    await t.choose('tab-0');
+    expect(find.text('Reading'), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('Empty day opens goals and creation updates all entry points', (
     t,
   ) async {

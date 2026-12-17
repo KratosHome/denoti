@@ -1114,6 +1114,98 @@ class StringsNl extends Strings {
   String get savedState => 'Bewaard';
 
   @override
+  String get dayEdit => 'Bewerk';
+
+  @override
+  String get dayDiscard => 'Wijzigingen negeren';
+
+  @override
+  String get dayDiscardTitle => 'Concept verwijderen?';
+
+  @override
+  String get dayDiscardHint =>
+      'De wijzigingen die je voor deze dag nog niet hebt bewaard, gaan verloren. De bewaarde pagina blijft behouden.';
+
+  @override
+  String get dayDelete => 'Verwijder pagina';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Pagina van $date verwijderen?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'De stemming, notities, beoordelingen per levensgebied en het concept van deze dag worden verwijderd. Je privégeschiedenis blijft behouden. Je kunt dit niet ongedaan maken.';
+
+  @override
+  String get dayDeleted => 'Pagina verwijderd';
+
+  @override
+  String get dayDraftError =>
+      'Het concept kon niet op dit apparaat worden bewaard.';
+
+  @override
+  String get dayDeleteError =>
+      'De pagina kon niet worden verwijderd. Probeer het opnieuw.';
+
+  @override
+  String get dayActions => 'Pagina-acties';
+
+  @override
+  String get dayReadOnly => 'Alleen-lezen';
+
+  @override
+  String get dayOlderDrafts => 'Eerdere concepten';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Je kunt alleen de pagina’s van vandaag en de vijf voorgaande dagen bewerken.';
+
+  @override
+  String get dayGoalAdd => 'Voeg doel toe';
+
+  @override
+  String get dayGoalHint => 'Bijvoorbeeld drie keer per week wandelen.';
+
+  @override
+  String get dayGoalWalk => 'Meer wandelen';
+
+  @override
+  String get dayGoalWork => 'Notitie over werk';
+
+  @override
+  String get dayGoalFrequency => 'Dagen per week';
+
+  @override
+  String get dayGoalMinutes => 'Minimale duur per wandeling';
+
+  @override
+  String get dayGoalSave => 'Bewaar doel';
+
+  @override
+  String get dayGoalEdit => 'Bewerk doel';
+
+  @override
+  String get dayGoalRemove => 'Verwijder doel';
+
+  @override
+  String get dayGoalRule =>
+      'Alleen bewaarde pagina’s van deze week tellen mee.';
+
+  @override
+  String get dayGoalError =>
+      'Het doel kon niet worden bijgewerkt. Probeer het opnieuw.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count van $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Weekdoel';
+
+  @override
   String get areaNote => 'Notitie';
 
   @override

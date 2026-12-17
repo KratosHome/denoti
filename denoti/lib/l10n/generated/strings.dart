@@ -2218,6 +2218,168 @@ abstract class Strings {
   /// **'Saved'**
   String get savedState;
 
+  /// No description provided for @dayEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get dayEdit;
+
+  /// No description provided for @dayDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get dayDiscard;
+
+  /// No description provided for @dayDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this draft?'**
+  String get dayDiscardTitle;
+
+  /// No description provided for @dayDiscardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes for this day will be lost. Any saved entry will stay intact.'**
+  String get dayDiscardHint;
+
+  /// No description provided for @dayDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get dayDelete;
+
+  /// No description provided for @dayDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the entry for {date}?'**
+  String dayDeleteTitle(String date);
+
+  /// No description provided for @dayDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the mood, notes, area ratings and draft for this day. Your private history stays intact. You can’t undo this action.'**
+  String get dayDeleteHint;
+
+  /// No description provided for @dayDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry deleted'**
+  String get dayDeleted;
+
+  /// No description provided for @dayDraftError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the draft on this device.'**
+  String get dayDraftError;
+
+  /// No description provided for @dayDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t delete the entry. Try again.'**
+  String get dayDeleteError;
+
+  /// No description provided for @dayActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry actions'**
+  String get dayActions;
+
+  /// No description provided for @dayReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get dayReadOnly;
+
+  /// No description provided for @dayOlderDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Older drafts'**
+  String get dayOlderDrafts;
+
+  /// No description provided for @dayReadOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can edit today and the five previous days.'**
+  String get dayReadOnlyHint;
+
+  /// No description provided for @dayGoalAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal'**
+  String get dayGoalAdd;
+
+  /// No description provided for @dayGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, walk three times a week.'**
+  String get dayGoalHint;
+
+  /// No description provided for @dayGoalWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk more'**
+  String get dayGoalWalk;
+
+  /// No description provided for @dayGoalWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a work note'**
+  String get dayGoalWork;
+
+  /// No description provided for @dayGoalFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Days per week'**
+  String get dayGoalFrequency;
+
+  /// No description provided for @dayGoalMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum walk duration'**
+  String get dayGoalMinutes;
+
+  /// No description provided for @dayGoalSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save goal'**
+  String get dayGoalSave;
+
+  /// No description provided for @dayGoalEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit goal'**
+  String get dayGoalEdit;
+
+  /// No description provided for @dayGoalRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete goal'**
+  String get dayGoalRemove;
+
+  /// No description provided for @dayGoalRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Only saved entries for this week count.'**
+  String get dayGoalRule;
+
+  /// No description provided for @dayGoalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the goal. Try again.'**
+  String get dayGoalError;
+
+  /// No description provided for @dayGoalProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {target}'**
+  String dayGoalProgress(String count, String target);
+
+  /// No description provided for @dayGoalWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal'**
+  String get dayGoalWeek;
+
   /// No description provided for @areaNote.
   ///
   /// In en, this message translates to:

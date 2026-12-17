@@ -1110,6 +1110,94 @@ class StringsEn extends Strings {
   String get savedState => 'Saved';
 
   @override
+  String get dayEdit => 'Edit';
+
+  @override
+  String get dayDiscard => 'Discard changes';
+
+  @override
+  String get dayDiscardTitle => 'Discard this draft?';
+
+  @override
+  String get dayDiscardHint =>
+      'Unsaved changes for this day will be lost. Any saved entry will stay intact.';
+
+  @override
+  String get dayDelete => 'Delete entry';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Delete the entry for $date?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'This removes the mood, notes, area ratings and draft for this day. Your private history stays intact. You can’t undo this action.';
+
+  @override
+  String get dayDeleted => 'Entry deleted';
+
+  @override
+  String get dayDraftError => 'Couldn’t save the draft on this device.';
+
+  @override
+  String get dayDeleteError => 'Couldn’t delete the entry. Try again.';
+
+  @override
+  String get dayActions => 'Entry actions';
+
+  @override
+  String get dayReadOnly => 'View only';
+
+  @override
+  String get dayOlderDrafts => 'Older drafts';
+
+  @override
+  String get dayReadOnlyHint =>
+      'You can edit today and the five previous days.';
+
+  @override
+  String get dayGoalAdd => 'Add a goal';
+
+  @override
+  String get dayGoalHint => 'For example, walk three times a week.';
+
+  @override
+  String get dayGoalWalk => 'Walk more';
+
+  @override
+  String get dayGoalWork => 'Write a work note';
+
+  @override
+  String get dayGoalFrequency => 'Days per week';
+
+  @override
+  String get dayGoalMinutes => 'Minimum walk duration';
+
+  @override
+  String get dayGoalSave => 'Save goal';
+
+  @override
+  String get dayGoalEdit => 'Edit goal';
+
+  @override
+  String get dayGoalRemove => 'Delete goal';
+
+  @override
+  String get dayGoalRule => 'Only saved entries for this week count.';
+
+  @override
+  String get dayGoalError => 'Couldn’t update the goal. Try again.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count of $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Weekly goal';
+
+  @override
   String get areaNote => 'Note';
 
   @override

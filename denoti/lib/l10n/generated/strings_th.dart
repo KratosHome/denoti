@@ -1100,6 +1100,93 @@ class StringsTh extends Strings {
   String get savedState => 'บันทึกแล้ว';
 
   @override
+  String get dayEdit => 'แก้ไข';
+
+  @override
+  String get dayDiscard => 'ทิ้งการเปลี่ยนแปลง';
+
+  @override
+  String get dayDiscardTitle => 'ทิ้งฉบับร่างไหม';
+
+  @override
+  String get dayDiscardHint =>
+      'การเปลี่ยนแปลงที่ยังไม่ได้บันทึกของวันนั้นจะหายไป แต่รายการที่บันทึกไว้จะยังอยู่';
+
+  @override
+  String get dayDelete => 'ลบรายการ';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'ลบรายการวันที่ $date ไหม';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'อารมณ์ โน้ต คะแนนของแต่ละด้าน และฉบับร่างของวันนั้นจะถูกลบ ประวัติส่วนตัวจะยังอยู่ การดำเนินการนี้ไม่สามารถย้อนกลับได้';
+
+  @override
+  String get dayDeleted => 'ลบรายการแล้ว';
+
+  @override
+  String get dayDraftError => 'บันทึกฉบับร่างลงในอุปกรณ์ไม่ได้';
+
+  @override
+  String get dayDeleteError => 'ลบรายการไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get dayActions => 'จัดการรายการ';
+
+  @override
+  String get dayReadOnly => 'ดูได้อย่างเดียว';
+
+  @override
+  String get dayOlderDrafts => 'ฉบับร่างก่อนหน้า';
+
+  @override
+  String get dayReadOnlyHint => 'แก้ไขได้เฉพาะรายการของวันนี้และ 5 วันก่อนหน้า';
+
+  @override
+  String get dayGoalAdd => 'เพิ่มเป้าหมาย';
+
+  @override
+  String get dayGoalHint => 'เช่น เดินเล่นสัปดาห์ละ 3 ครั้ง';
+
+  @override
+  String get dayGoalWalk => 'เดินให้มากขึ้น';
+
+  @override
+  String get dayGoalWork => 'โน้ตเรื่องงาน';
+
+  @override
+  String get dayGoalFrequency => 'จำนวนวันต่อสัปดาห์';
+
+  @override
+  String get dayGoalMinutes => 'ระยะเวลาเดินขั้นต่ำต่อครั้ง';
+
+  @override
+  String get dayGoalSave => 'บันทึกเป้าหมาย';
+
+  @override
+  String get dayGoalEdit => 'แก้ไขเป้าหมาย';
+
+  @override
+  String get dayGoalRemove => 'ลบเป้าหมาย';
+
+  @override
+  String get dayGoalRule => 'นับเฉพาะรายการของสัปดาห์นี้ที่บันทึกแล้ว';
+
+  @override
+  String get dayGoalError => 'อัปเดตเป้าหมายไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count จาก $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'เป้าหมายประจำสัปดาห์';
+
+  @override
   String get areaNote => 'โน้ต';
 
   @override

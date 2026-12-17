@@ -5,6 +5,7 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
 
+part 'older_drafts.dart';
 part 'stats_calendar.dart';
 part 'stats_overview.dart';
 
@@ -738,6 +739,11 @@ Widget _preview(
                 : ValueKey(full ? 'archive-edit' : 'calendar-edit'),
             onPressed: () => edit(day),
             child: Text(s.editDay, style: const TextStyle(color: _accent)),
+          )
+        else if (full)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Text(s.dayReadOnly, style: _sub.copyWith(color: _muted)),
           ),
       ],
     ),

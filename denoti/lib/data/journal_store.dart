@@ -12,6 +12,8 @@ export 'recurrence.dart';
 export 'trackers.dart';
 
 part 'alarms.dart';
+part 'day_drafts.dart';
+part 'day_goals.dart';
 part 'plans.dart';
 part 'reminders.dart';
 
@@ -20,7 +22,7 @@ typedef Entry = ({int? mood, String note});
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 9;
+  static const _schemaVersion = 10;
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),
@@ -180,6 +182,10 @@ class JournalStore {
           DEFAULT 0 CHECK (protection_required IN (0, 1))
       ''');
     }
+    if (version < 10) {
+      _db.execute(_dayDraftSchema);
+      _db.execute(_dayGoalsSchema);
+    }
     _db.userVersion = _schemaVersion;
   }
 
@@ -246,6 +252,10 @@ class JournalStore {
         _markRemoved('cycle', !value.cycle);
       }
       if (value.counter && !previous.counter) _markRemoved('love', false);
+      if (previous.counter && !value.counter ||
+          previous.cycle && !value.cycle) {
+        _reconcileStoredDrafts();
+      }
     });
   }
 
@@ -285,16 +295,18 @@ class JournalStore {
     );
     return {
       for (final row in rows)
-        DateTime.parse(row['day'] as String): TrackDay(
-          count: row['count'] as int,
-          flow: row['flow'] as int,
-          feeling: row['feeling'] as int,
-          pain: row['pain'] == 1,
-          tired: row['tired'] == 1,
-          bloating: row['bloating'] == 1,
-        ),
+        DateTime.parse(row['day'] as String): _trackDay(row),
     };
   }
+
+  static TrackDay _trackDay(Row row) => TrackDay(
+    count: row['count'] as int,
+    flow: row['flow'] as int,
+    feeling: row['feeling'] as int,
+    pain: row['pain'] == 1,
+    tired: row['tired'] == 1,
+    bloating: row['bloating'] == 1,
+  );
 
   void _writeTracking(String key, TrackDay value) {
     if (value.isEmpty) {
@@ -411,6 +423,14 @@ class JournalStore {
   );
 
   void putArea(Area value) {
+    if (value.visible) return _putArea(value);
+    _transaction(() {
+      _putArea(value);
+      _reconcileStoredDrafts();
+    });
+  }
+
+  void _putArea(Area value) {
     if (value.id == 'cycle') {
       throw ArgumentError('Use tracker settings to configure the cycle');
     }
@@ -462,6 +482,7 @@ class JournalStore {
       } else if (id == 'love') {
         _db.execute('UPDATE tracker_settings SET counter = 0');
       }
+      _reconcileStoredDrafts();
     });
   }
 
@@ -514,19 +535,21 @@ class JournalStore {
     final result = <DateTime, Map<String, AreaEntry>>{};
     for (final row in rows) {
       final day = DateTime.parse(row['day'] as String);
-      (result[day] ??= {})[row['area_id'] as String] = AreaEntry(
-        scale: AreaScale.values.byName(row['scale'] as String),
-        rating: row['rating'] as int?,
-        note: row['note'] as String,
-        duration: row['duration'] as int?,
-        walk: row['walk'] == 1,
-        metric: row['metric'] as int?,
-        field: row['field'] as String,
-        unit: row['unit'] as String,
-      );
+      (result[day] ??= {})[row['area_id'] as String] = _areaEntry(row);
     }
     return result;
   }
+
+  static AreaEntry _areaEntry(Map<String, dynamic> row) => AreaEntry(
+    scale: AreaScale.values.byName(row['scale'] as String),
+    rating: row['rating'] as int?,
+    note: row['note'] as String,
+    duration: row['duration'] as int?,
+    walk: row['walk'] == 1,
+    metric: row['metric'] as int?,
+    field: row['field'] as String,
+    unit: row['unit'] as String,
+  );
 
   void save(DateTime day, Entry entry) => _writeEntry(_key(day), entry, false);
 
@@ -556,6 +579,8 @@ class JournalStore {
   }) {
     final key = _key(day);
     _transaction(() {
+      // A failed write rolls back the draft removal as well.
+      discardDraft(day);
       if (areas.containsKey('cycle')) {
         throw ArgumentError('Cycle details belong in private tracking');
       }

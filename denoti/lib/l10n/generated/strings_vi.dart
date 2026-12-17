@@ -1107,6 +1107,94 @@ class StringsVi extends Strings {
   String get savedState => 'Đã lưu';
 
   @override
+  String get dayEdit => 'Chỉnh sửa';
+
+  @override
+  String get dayDiscard => 'Bỏ thay đổi';
+
+  @override
+  String get dayDiscardTitle => 'Bỏ bản nháp?';
+
+  @override
+  String get dayDiscardHint =>
+      'Các thay đổi chưa lưu của ngày này sẽ mất. Bạn vẫn giữ được mục nhật ký đã lưu.';
+
+  @override
+  String get dayDelete => 'Xóa mục nhật ký';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Xóa mục nhật ký ngày $date?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'Tâm trạng, ghi chú, điểm đánh giá từng mặt và bản nháp của ngày này sẽ bị xóa. Lịch sử riêng tư vẫn được giữ lại. Bạn không thể hoàn tác thao tác này.';
+
+  @override
+  String get dayDeleted => 'Đã xóa mục nhật ký';
+
+  @override
+  String get dayDraftError => 'Không thể lưu bản nháp trên thiết bị.';
+
+  @override
+  String get dayDeleteError => 'Không thể xóa mục nhật ký. Hãy thử lại.';
+
+  @override
+  String get dayActions => 'Thao tác với mục nhật ký';
+
+  @override
+  String get dayReadOnly => 'Chỉ xem';
+
+  @override
+  String get dayOlderDrafts => 'Bản nháp trước đây';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Bạn chỉ có thể chỉnh sửa nhật ký hôm nay và năm ngày trước đó.';
+
+  @override
+  String get dayGoalAdd => 'Thêm mục tiêu';
+
+  @override
+  String get dayGoalHint => 'Ví dụ, đi bộ ba lần mỗi tuần.';
+
+  @override
+  String get dayGoalWalk => 'Đi bộ nhiều hơn';
+
+  @override
+  String get dayGoalWork => 'Ghi chú về công việc';
+
+  @override
+  String get dayGoalFrequency => 'Số ngày mỗi tuần';
+
+  @override
+  String get dayGoalMinutes => 'Thời gian tối thiểu mỗi lần đi bộ';
+
+  @override
+  String get dayGoalSave => 'Lưu mục tiêu';
+
+  @override
+  String get dayGoalEdit => 'Chỉnh sửa mục tiêu';
+
+  @override
+  String get dayGoalRemove => 'Xóa mục tiêu';
+
+  @override
+  String get dayGoalRule => 'Chỉ tính những mục nhật ký đã lưu của tuần này.';
+
+  @override
+  String get dayGoalError => 'Không thể cập nhật mục tiêu. Hãy thử lại.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count trên $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Mục tiêu tuần';
+
+  @override
   String get areaNote => 'Ghi chú';
 
   @override

@@ -1080,6 +1080,92 @@ class StringsKo extends Strings {
   String get savedState => '저장됨';
 
   @override
+  String get dayEdit => '수정';
+
+  @override
+  String get dayDiscard => '변경 사항 취소';
+
+  @override
+  String get dayDiscardTitle => '임시 저장본을 삭제할까요?';
+
+  @override
+  String get dayDiscardHint => '이날 저장하지 않은 변경 사항은 사라져요. 저장한 일기는 그대로 남아요.';
+
+  @override
+  String get dayDelete => '일기 삭제';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return '$date 일기를 삭제할까요?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      '이날의 기분, 메모, 영역별 평가와 임시 저장본이 삭제돼요. 비공개 기록은 그대로 남아요. 이 작업은 되돌릴 수 없어요.';
+
+  @override
+  String get dayDeleted => '일기를 삭제했어요';
+
+  @override
+  String get dayDraftError => '이 기기에 임시 저장하지 못했어요.';
+
+  @override
+  String get dayDeleteError => '일기를 삭제하지 못했어요. 다시 시도하세요.';
+
+  @override
+  String get dayActions => '일기 관리';
+
+  @override
+  String get dayReadOnly => '보기 전용';
+
+  @override
+  String get dayOlderDrafts => '이전 임시 저장본';
+
+  @override
+  String get dayReadOnlyHint => '오늘과 지난 5일간의 일기만 수정할 수 있어요.';
+
+  @override
+  String get dayGoalAdd => '목표 추가';
+
+  @override
+  String get dayGoalHint => '예를 들어 일주일에 세 번 산책해 보세요.';
+
+  @override
+  String get dayGoalWalk => '더 많이 걷기';
+
+  @override
+  String get dayGoalWork => '업무 메모';
+
+  @override
+  String get dayGoalFrequency => '주당 일수';
+
+  @override
+  String get dayGoalMinutes => '산책 한 번당 최소 시간';
+
+  @override
+  String get dayGoalSave => '목표 저장';
+
+  @override
+  String get dayGoalEdit => '목표 수정';
+
+  @override
+  String get dayGoalRemove => '목표 삭제';
+
+  @override
+  String get dayGoalRule => '이번 주 일기 중 저장한 기록만 반영해요.';
+
+  @override
+  String get dayGoalError => '목표를 업데이트하지 못했어요. 다시 시도하세요.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count / $target';
+  }
+
+  @override
+  String get dayGoalWeek => '이번 주 목표';
+
+  @override
   String get areaNote => '메모';
 
   @override

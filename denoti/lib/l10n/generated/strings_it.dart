@@ -1114,6 +1114,96 @@ class StringsIt extends Strings {
   String get savedState => 'Salvato';
 
   @override
+  String get dayEdit => 'Modifica';
+
+  @override
+  String get dayDiscard => 'Annulla modifiche';
+
+  @override
+  String get dayDiscardTitle => 'Scartare la bozza?';
+
+  @override
+  String get dayDiscardHint =>
+      'Le modifiche non salvate di questa giornata andranno perse. La pagina salvata resterà intatta.';
+
+  @override
+  String get dayDelete => 'Elimina pagina';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Eliminare la pagina del $date?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'L’umore, le note, le valutazioni degli ambiti e la bozza di questa giornata verranno eliminati. La cronologia privata resterà intatta. L’azione è irreversibile.';
+
+  @override
+  String get dayDeleted => 'Pagina eliminata';
+
+  @override
+  String get dayDraftError => 'Impossibile salvare la bozza sul dispositivo.';
+
+  @override
+  String get dayDeleteError => 'Impossibile eliminare la pagina. Riprova.';
+
+  @override
+  String get dayActions => 'Azioni sulla pagina';
+
+  @override
+  String get dayReadOnly => 'Sola lettura';
+
+  @override
+  String get dayOlderDrafts => 'Bozze precedenti';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Puoi modificare solo le pagine di oggi e dei cinque giorni precedenti.';
+
+  @override
+  String get dayGoalAdd => 'Aggiungi obiettivo';
+
+  @override
+  String get dayGoalHint =>
+      'Ad esempio, fare una passeggiata tre volte a settimana.';
+
+  @override
+  String get dayGoalWalk => 'Camminare di più';
+
+  @override
+  String get dayGoalWork => 'Nota sul lavoro';
+
+  @override
+  String get dayGoalFrequency => 'Giorni a settimana';
+
+  @override
+  String get dayGoalMinutes => 'Durata minima per passeggiata';
+
+  @override
+  String get dayGoalSave => 'Salva obiettivo';
+
+  @override
+  String get dayGoalEdit => 'Modifica obiettivo';
+
+  @override
+  String get dayGoalRemove => 'Elimina obiettivo';
+
+  @override
+  String get dayGoalRule =>
+      'Contano solo le pagine salvate di questa settimana.';
+
+  @override
+  String get dayGoalError => 'Impossibile aggiornare l’obiettivo. Riprova.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count su $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Obiettivo settimanale';
+
+  @override
   String get areaNote => 'Nota';
 
   @override

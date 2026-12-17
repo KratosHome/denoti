@@ -1107,6 +1107,96 @@ class StringsHi extends Strings {
   String get savedState => 'सेव हो गया';
 
   @override
+  String get dayEdit => 'संपादित करें';
+
+  @override
+  String get dayDiscard => 'बदलाव हटाएँ';
+
+  @override
+  String get dayDiscardTitle => 'ड्राफ़्ट हटाएँ?';
+
+  @override
+  String get dayDiscardHint =>
+      'इस दिन के जो बदलाव सेव नहीं हुए हैं वे हट जाएँगे। सेव की गई प्रविष्टि बनी रहेगी।';
+
+  @override
+  String get dayDelete => 'प्रविष्टि मिटाएँ';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return '$date की प्रविष्टि मिटाएँ?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'इस दिन का मूड, नोट्स, अलग-अलग पहलुओं की रेटिंग और ड्राफ़्ट मिट जाएँगे। निजी इतिहास बना रहेगा। इस कार्रवाई को वापस नहीं लिया जा सकता।';
+
+  @override
+  String get dayDeleted => 'प्रविष्टि मिटा दी गई';
+
+  @override
+  String get dayDraftError => 'डिवाइस पर ड्राफ़्ट सेव नहीं हो सका।';
+
+  @override
+  String get dayDeleteError =>
+      'प्रविष्टि मिटाई नहीं जा सकी। फिर से कोशिश करें।';
+
+  @override
+  String get dayActions => 'प्रविष्टि के विकल्प';
+
+  @override
+  String get dayReadOnly => 'सिर्फ़ देखने के लिए';
+
+  @override
+  String get dayOlderDrafts => 'पुराने ड्राफ़्ट';
+
+  @override
+  String get dayReadOnlyHint =>
+      'सिर्फ़ आज और पिछले पाँच दिनों की प्रविष्टियाँ संपादित की जा सकती हैं।';
+
+  @override
+  String get dayGoalAdd => 'लक्ष्य जोड़ें';
+
+  @override
+  String get dayGoalHint => 'जैसे, हफ़्ते में तीन बार टहलना।';
+
+  @override
+  String get dayGoalWalk => 'ज़्यादा टहलना';
+
+  @override
+  String get dayGoalWork => 'काम के बारे में नोट';
+
+  @override
+  String get dayGoalFrequency => 'हफ़्ते में कितने दिन';
+
+  @override
+  String get dayGoalMinutes => 'हर बार टहलने का न्यूनतम समय';
+
+  @override
+  String get dayGoalSave => 'लक्ष्य सेव करें';
+
+  @override
+  String get dayGoalEdit => 'लक्ष्य संपादित करें';
+
+  @override
+  String get dayGoalRemove => 'लक्ष्य मिटाएँ';
+
+  @override
+  String get dayGoalRule =>
+      'सिर्फ़ इस हफ़्ते की सेव की गई प्रविष्टियाँ गिनी जाती हैं।';
+
+  @override
+  String get dayGoalError => 'लक्ष्य अपडेट नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count / $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'हफ़्ते का लक्ष्य';
+
+  @override
   String get areaNote => 'नोट';
 
   @override

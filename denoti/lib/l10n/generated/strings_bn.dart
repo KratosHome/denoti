@@ -1110,6 +1110,94 @@ class StringsBn extends Strings {
   String get savedState => 'সংরক্ষিত';
 
   @override
+  String get dayEdit => 'সম্পাদনা করুন';
+
+  @override
+  String get dayDiscard => 'পরিবর্তন বাতিল করুন';
+
+  @override
+  String get dayDiscardTitle => 'খসড়া বাতিল করবেন?';
+
+  @override
+  String get dayDiscardHint =>
+      'এই দিনের অসংরক্ষিত পরিবর্তনগুলো হারিয়ে যাবে। সংরক্ষিত লেখাটি থেকে যাবে।';
+
+  @override
+  String get dayDelete => 'লেখা মুছুন';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return '$date তারিখের লেখাটি মুছবেন?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'এই দিনের মনের অবস্থা, নোট, জীবনের বিভিন্ন দিকের মূল্যায়ন ও খসড়া মুছে যাবে। ব্যক্তিগত ইতিহাস থেকে যাবে। এই কাজটি আর ফিরিয়ে নেওয়া যাবে না।';
+
+  @override
+  String get dayDeleted => 'লেখাটি মুছে ফেলা হয়েছে';
+
+  @override
+  String get dayDraftError => 'ডিভাইসে খসড়া সংরক্ষণ করা যায়নি।';
+
+  @override
+  String get dayDeleteError => 'লেখাটি মোছা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get dayActions => 'লেখার বিকল্প';
+
+  @override
+  String get dayReadOnly => 'শুধু দেখা যাবে';
+
+  @override
+  String get dayOlderDrafts => 'আগের খসড়া';
+
+  @override
+  String get dayReadOnlyHint =>
+      'শুধু আজ এবং আগের পাঁচ দিনের লেখা সম্পাদনা করতে পারবেন।';
+
+  @override
+  String get dayGoalAdd => 'লক্ষ্য যোগ করুন';
+
+  @override
+  String get dayGoalHint => 'যেমন, সপ্তাহে তিনবার হাঁটা।';
+
+  @override
+  String get dayGoalWalk => 'আরও হাঁটা';
+
+  @override
+  String get dayGoalWork => 'কাজের বিষয়ে নোট';
+
+  @override
+  String get dayGoalFrequency => 'সপ্তাহে কত দিন';
+
+  @override
+  String get dayGoalMinutes => 'প্রতিবার হাঁটার ন্যূনতম সময়';
+
+  @override
+  String get dayGoalSave => 'লক্ষ্য সংরক্ষণ করুন';
+
+  @override
+  String get dayGoalEdit => 'লক্ষ্য সম্পাদনা করুন';
+
+  @override
+  String get dayGoalRemove => 'লক্ষ্য মুছুন';
+
+  @override
+  String get dayGoalRule => 'শুধু এই সপ্তাহের সংরক্ষিত লেখাগুলো গণনা করা হয়।';
+
+  @override
+  String get dayGoalError => 'লক্ষ্য আপডেট করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count / $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'সপ্তাহের লক্ষ্য';
+
+  @override
   String get areaNote => 'নোট';
 
   @override

@@ -1108,6 +1108,95 @@ class StringsPl extends Strings {
   String get savedState => 'Zapisano';
 
   @override
+  String get dayEdit => 'Edytuj';
+
+  @override
+  String get dayDiscard => 'Odrzuć zmiany';
+
+  @override
+  String get dayDiscardTitle => 'Odrzucić szkic?';
+
+  @override
+  String get dayDiscardHint =>
+      'Niezapisane zmiany z tego dnia zostaną utracone. Zapisany wpis pozostanie bez zmian.';
+
+  @override
+  String get dayDelete => 'Usuń wpis';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Usunąć wpis z dnia $date?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'Nastrój, notatki, oceny sfer życia i szkic z tego dnia zostaną usunięte. Prywatna historia pozostanie bez zmian. Tej czynności nie można cofnąć.';
+
+  @override
+  String get dayDeleted => 'Wpis usunięty';
+
+  @override
+  String get dayDraftError => 'Nie udało się zapisać szkicu na urządzeniu.';
+
+  @override
+  String get dayDeleteError => 'Nie udało się usunąć wpisu. Spróbuj ponownie.';
+
+  @override
+  String get dayActions => 'Opcje wpisu';
+
+  @override
+  String get dayReadOnly => 'Tylko do odczytu';
+
+  @override
+  String get dayOlderDrafts => 'Wcześniejsze szkice';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Możesz edytować tylko wpisy z dzisiaj i pięciu poprzednich dni.';
+
+  @override
+  String get dayGoalAdd => 'Dodaj cel';
+
+  @override
+  String get dayGoalHint => 'Na przykład spacer trzy razy w tygodniu.';
+
+  @override
+  String get dayGoalWalk => 'Więcej spacerów';
+
+  @override
+  String get dayGoalWork => 'Notatka o pracy';
+
+  @override
+  String get dayGoalFrequency => 'Dni w tygodniu';
+
+  @override
+  String get dayGoalMinutes => 'Minimalny czas spaceru';
+
+  @override
+  String get dayGoalSave => 'Zapisz cel';
+
+  @override
+  String get dayGoalEdit => 'Edytuj cel';
+
+  @override
+  String get dayGoalRemove => 'Usuń cel';
+
+  @override
+  String get dayGoalRule => 'Liczą się tylko zapisane wpisy z tego tygodnia.';
+
+  @override
+  String get dayGoalError =>
+      'Nie udało się zaktualizować celu. Spróbuj ponownie.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count z $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Cel na tydzień';
+
+  @override
   String get areaNote => 'Notatka';
 
   @override

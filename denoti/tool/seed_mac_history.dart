@@ -34,8 +34,8 @@ int fillMissingDays(Directory directory, DateTime before) {
   );
   final db = sqlite3.open(path, mode: OpenMode.readWrite);
   try {
-    if (db.userVersion < 5 || db.userVersion > 9) {
-      throw StateError('Expected a journal with schema v5 through v9');
+    if (db.userVersion < 5 || db.userVersion > 10) {
+      throw StateError('Expected a journal with schema v5 through v10');
     }
     db.execute('PRAGMA foreign_keys = ON');
     db.execute('VACUUM INTO ?', [backup]);
@@ -46,9 +46,16 @@ int fillMissingDays(Directory directory, DateTime before) {
       ))
         row['id']: row['scale'],
     };
+    final drafts = db.userVersion >= 10
+        ? db
+              .select('SELECT day FROM day_drafts')
+              .map((row) => row['day'])
+              .toSet()
+        : const <String>{};
     var added = 0;
     for (final entry in days.entries.entries) {
       final day = entry.key.toIso8601String().split('T').first;
+      if (drafts.contains(day)) continue;
       db.execute(
         '''INSERT INTO entries(day, mood, note)
            SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM tracking WHERE day = ?)

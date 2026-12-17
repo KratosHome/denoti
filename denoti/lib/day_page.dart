@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +11,10 @@ import 'ui/area_settings.dart';
 import 'ui/area_style.dart';
 import 'ui/counter_history.dart';
 import 'ui/cycle_card.dart';
+import 'ui/day_actions.dart';
+import 'ui/day_goal.dart';
 import 'ui/emoji_counter.dart';
+import 'ui/insights.dart' show showOlderDrafts;
 import 'ui/period_history.dart';
 import 'ui/tracker_settings.dart';
 
@@ -49,45 +51,14 @@ class DayPage extends StatefulWidget {
   State<DayPage> createState() => _DayPageState();
 }
 
-class _Day {
-  const _Day({
-    this.entry = (mood: null, note: ''),
-    this.areas = const {},
-    this.tracking = const TrackDay(),
-  });
-  final Entry entry;
-  final Map<String, AreaEntry> areas;
-  final TrackDay tracking;
-
-  _Day copyWith({
-    Entry? entry,
-    Map<String, AreaEntry>? areas,
-    TrackDay? tracking,
-  }) => _Day(
-    entry: entry ?? this.entry,
-    areas: areas ?? this.areas,
-    tracking: tracking ?? this.tracking,
-  );
-
-  bool get hasJournalEntry =>
-      entry.mood != null ||
-      entry.note.trim().isNotEmpty ||
-      areas.values.any((a) => !a.isEmpty);
-
-  bool get valid => areas.entries.every(
-    (record) =>
-        record.value.validDuration(record.key) && record.value.validMetric,
-  );
-
-  bool sameAs(_Day other) =>
-      entry == other.entry &&
-      tracking == other.tracking &&
-      mapEquals(areas, other.areas);
-}
-
 class _DayPageState extends State<DayPage> {
-  final _drafts = <DateTime, _Day>{};
-  Map<DateTime, _Day> _saved = {};
+  final _noteFocus = FocusNode();
+  final _drafts = <DateTime, DaySnapshot>{};
+  Map<DateTime, DaySnapshot> _saved = {};
+  final _failedWrites = <DateTime>{};
+  List<DateTime> _olderDrafts = const [];
+  int _formRevision = 0;
+  bool _editing = false;
   List<Area> _areas = const [];
   TrackerSettings _settings = const TrackerSettings();
   List<Period> _periods = const [];
@@ -96,10 +67,11 @@ class _DayPageState extends State<DayPage> {
   bool _error = false;
   Strings get s => Strings.of(context);
   DateTime get _day => widget.selected;
-  _Day get _current => _drafts[_day] ?? _saved[_day] ?? const _Day();
+  DaySnapshot get _current =>
+      _drafts[_day] ?? _saved[_day] ?? const DaySnapshot();
   Entry get _entry => _current.entry;
   bool get _dirty => _drafts.containsKey(_day);
-  bool _visible(_Day? day) =>
+  bool _visible(DaySnapshot? day) =>
       day != null &&
       (day.hasJournalEntry ||
           (_counterVisible && day.tracking.count > 0) ||
@@ -112,9 +84,37 @@ class _DayPageState extends State<DayPage> {
   }
 
   @override
+  void dispose() {
+    _noteFocus.dispose();
+    super.dispose();
+  }
+
+  void _editNote() {
+    setState(() => _editing = true);
+    _noteFocus.requestFocus();
+    final field = _noteFocus.context;
+    if (field != null) {
+      Scrollable.ensureVisible(
+        field,
+        alignment: .35,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant DayPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.store != oldWidget.store) _drafts.clear();
+    if (widget.store != oldWidget.store) {
+      _drafts.clear();
+      _failedWrites.clear();
+      _formRevision++;
+    }
+    if (widget.selected != oldWidget.selected ||
+        widget.store != oldWidget.store) {
+      _editing = false;
+    }
     if (widget.today != oldWidget.today ||
         widget.store != oldWidget.store ||
         widget.areaRevision != oldWidget.areaRevision) {
@@ -140,77 +140,126 @@ class _DayPageState extends State<DayPage> {
       final tracking = store.readTracking(_dates.first, now);
       _saved = {
         for (final date in {...notes.keys, ...tracking.keys})
-          date: _Day(
+          date: DaySnapshot(
             entry: notes[date] ?? (mood: null, note: ''),
             areas: details[date] ?? const {},
             tracking: tracking[date] ?? const TrackDay(),
           ),
       };
-      _drafts.removeWhere((date, _) => !_dates.contains(date));
-      _reconcileDrafts();
+      _olderDrafts = store.olderDraftDates(_dates.first);
+      final stored = store.readDrafts(_dates.first, now);
+      // A failed write is still editable. Never overwrite the user's current
+      // text with an older disk copy when returning from settings.
+      for (final day in _dates) {
+        final pending = _failedWrites.contains(day);
+        final draft = pending ? _drafts[day] : stored[day];
+        final original = _saved[day] ?? const DaySnapshot();
+        final value = draft?.reconciled(
+          saved: original,
+          areas: _areas,
+          cycle: _settings.cycle,
+          counter: _counterVisible,
+        );
+        if (value == null || value.sameAs(original)) {
+          _drafts.remove(day);
+        } else {
+          _drafts[day] = value;
+        }
+        final retained = _drafts[day];
+        if (pending ||
+            (draft != null && (retained == null || !draft.sameAs(retained)))) {
+          _persist(day);
+        }
+      }
+      _drafts.removeWhere(
+        (date, _) => !_dates.contains(date) && !_failedWrites.contains(date),
+      );
       _error = false;
     } on Object {
       _error = true;
     }
   }
 
-  void _reconcileDrafts() {
-    final active = _areas.map((area) => area.id).toSet();
-    for (final date in _drafts.keys.toList()) {
-      final draft = _drafts[date]!;
-      final saved = _saved[date] ?? const _Day();
-      // Switching off one tracker must not save unsaved changes to hidden fields.
-      final tracking = (_settings.cycle ? draft.tracking : saved.tracking)
-          .copyWith(
-            count: _counterVisible
-                ? draft.tracking.count
-                : saved.tracking.count,
-          );
-      // Keep old records in history, never save an edit to a removed input.
-      final areas = {
-        for (final e in saved.areas.entries)
-          if (!active.contains(e.key)) e.key: e.value,
-        for (final e in draft.areas.entries)
-          if (active.contains(e.key)) e.key: e.value,
-      };
-      for (final area in _areas.where((a) => !a.visible)) {
-        final id = area.id;
-        var value = areas[id];
-        if (value == null) continue;
-        final original = saved.areas[id];
-        if (!value.validDuration(id)) {
-          value = value.copyWith(duration: original?.duration);
-        }
-        if (!value.validMetric) {
-          value = value.copyWith(
-            metric: original?.metric,
-            field: original?.field ?? '',
-            unit: original?.unit ?? '',
-          );
-        }
-        if (value.isEmpty) {
-          areas.remove(id);
-        } else {
-          areas[id] = value;
-        }
-      }
-      final restored = draft.copyWith(areas: areas, tracking: tracking);
-      if (restored.sameAs(saved)) {
-        _drafts.remove(date);
+  // Persist the individual date immediately. iOS can terminate a suspended
+  // process without sending another lifecycle callback.
+  void _persist(DateTime date) {
+    try {
+      final draft = _drafts[date];
+      if (draft == null) {
+        widget.store.discardDraft(date);
       } else {
-        _drafts[date] = restored;
+        widget.store.writeDraft(date, draft);
       }
+      _failedWrites.remove(date);
+    } on Object {
+      _failedWrites.add(date);
     }
   }
 
-  void _update(_Day next) {
+  void _update(DaySnapshot next) {
+    if (!_dates.contains(_day) || next.sameAs(_current)) return;
     setState(() {
-      if (next.sameAs(_saved[_day] ?? const _Day())) {
+      if (next.sameAs(_saved[_day] ?? const DaySnapshot())) {
         _drafts.remove(_day);
       } else {
         _drafts[_day] = next;
       }
+      _persist(_day);
     });
+  }
+
+  Future<void> _actions() async {
+    FocusScope.of(context).unfocus();
+    final date = _day;
+    final action = await chooseDayAction(
+      context,
+      date: date,
+      hasDraft: _dirty,
+      hasEntry: _saved[date]?.hasJournalEntry == true,
+      hasOlderDrafts: _olderDrafts.isNotEmpty,
+    );
+    if (!mounted || action == null || date != _day) return;
+    if (action == DayAction.olderDrafts) {
+      await showOlderDrafts(context, widget.store, _olderDrafts);
+      return;
+    }
+    await _confirmChange(action);
+  }
+
+  Future<void> _confirmChange(DayAction action) async {
+    final date = _day;
+    final confirmed = await confirmDayAction(context, date, action);
+    if (!mounted || !confirmed || date != _day || !_dates.contains(date)) {
+      return;
+    }
+    final deleting = action == DayAction.delete;
+    try {
+      if (deleting) {
+        widget.store.deleteDay(date);
+      } else {
+        widget.store.discardDraft(date);
+      }
+    } on Object {
+      _notify(deleting ? s.dayDeleteError : s.saveError);
+      return;
+    }
+    setState(() {
+      _drafts.remove(date);
+      _failedWrites.remove(date);
+      _editing = false;
+      // Recreate the input controllers so undo cannot bring back discarded text.
+      _formRevision++;
+      if (deleting) {
+        final private = _saved.remove(date)?.tracking;
+        if (private != null && !private.isEmpty) {
+          _saved[date] = DaySnapshot(tracking: private);
+        }
+      }
+    });
+    if (deleting) {
+      widget.onSave();
+      _notify(s.dayDeleted);
+    }
   }
 
   void _updateArea(Area area, AreaEntry value) {
@@ -233,7 +282,12 @@ class _DayPageState extends State<DayPage> {
 
   void _save() {
     FocusScope.of(context).unfocus();
+    if (!_dates.contains(_day) || !_dirty) return;
     final snapshot = _current;
+    if (!snapshot.hasJournalEntry && _saved[_day]?.hasJournalEntry == true) {
+      _confirmChange(DayAction.delete);
+      return;
+    }
     try {
       widget.store.saveDay(
         _day,
@@ -252,6 +306,8 @@ class _DayPageState extends State<DayPage> {
         _saved.remove(_day);
       }
       _drafts.remove(_day);
+      _failedWrites.remove(_day);
+      _editing = false;
     });
     widget.onSave();
     _notify(s.saved);
@@ -347,17 +403,69 @@ class _DayPageState extends State<DayPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            s.myDay,
-            style: _title.copyWith(fontSize: 29, fontWeight: FontWeight.w800),
-          ),
-          Text(
-            '$prefix${DateFormat.MMMMd(s.localeName).format(_day)}',
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: _white,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.myDay,
+                      style: _title.copyWith(
+                        fontSize: 29,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      '$prefix${DateFormat.MMMMd(s.localeName).format(_day)}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: _white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_dirty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 6,
+                    horizontal: 10,
+                  ),
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  decoration: BoxDecoration(
+                    color: const Color(0xef2b2530),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0xff755742)),
+                  ),
+                  child: Text(
+                    s.draft,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xffffd99d),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              if (_dirty ||
+                  _saved[_day]?.hasJournalEntry == true ||
+                  _olderDrafts.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 6),
+                  child: IconButton(
+                    key: const ValueKey('day-actions'),
+                    tooltip: s.dayActions,
+                    icon: const Icon(Icons.more_horiz_rounded),
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0xee222641),
+                      foregroundColor: _white,
+                    ),
+                    onPressed: _actions,
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 14),
           Row(
@@ -374,7 +482,7 @@ class _DayPageState extends State<DayPage> {
   Widget _mainFields() {
     final mood = _entry.mood;
     return Column(
-      key: ValueKey(('main', _day)),
+      key: ValueKey(('main', _day, _formRevision)),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         JournalCard(
@@ -415,25 +523,11 @@ class _DayPageState extends State<DayPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Wrap(
-                spacing: 8,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(s.note, style: _title),
-                  if (_dirty)
-                    Text(
-                      s.draft,
-                      style: const TextStyle(
-                        color: Color(0xfff8cd86),
-                        fontSize: 13,
-                      ),
-                    ),
-                ],
-              ),
+              Text(s.note, style: _title),
               const SizedBox(height: 12),
               TextFormField(
                 key: const ValueKey('day-note'),
+                focusNode: _noteFocus,
                 initialValue: _entry.note,
                 minLines: 3,
                 maxLines: 9,
@@ -462,7 +556,7 @@ class _DayPageState extends State<DayPage> {
   }
 
   Widget _areaFields() => Column(
-    key: ValueKey(('areas', _day)),
+    key: ValueKey(('areas', _day, _formRevision)),
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Wrap(
@@ -560,56 +654,139 @@ class _DayPageState extends State<DayPage> {
           ),
         ),
       ),
+      DayGoalCard(
+        store: widget.store,
+        day: _day,
+        revision: (widget.areaRevision, _saved[_day]),
+      ),
     ],
   );
 
   Widget _saveBar(bool keyboard) {
     final original = _saved[_day];
-    final saved = !_dirty && _visible(original);
+    final saved = !_dirty && !_editing && _visible(original);
     final changedPrivate =
         _current.tracking != (original?.tracking ?? const TrackDay());
+    final clearing =
+        _dirty &&
+        !_current.hasJournalEntry &&
+        original?.hasJournalEntry == true;
     final canSave =
         _dirty &&
-        (_current.hasJournalEntry || changedPrivate) &&
+        (_current.hasJournalEntry || changedPrivate || clearing) &&
         _current.valid;
+    final height = keyboard ? 44.0 : 52.0;
+    final style = FilledButton.styleFrom(
+      minimumSize: Size(0, height),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: clearing ? const Color(0xffffacbb) : _accent,
+      foregroundColor: _ink,
+      disabledBackgroundColor: const Color(0xff383652),
+      disabledForegroundColor: const Color(0xffbdb8d6),
+      textStyle: const TextStyle(
+        fontFamily: 'Manrope',
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ),
+    );
     return Container(
       decoration: const BoxDecoration(
         color: _bg,
         border: Border(top: BorderSide(color: Color(0xff252c46))),
       ),
       padding: EdgeInsets.symmetric(vertical: keyboard ? 5 : 12),
-      child: FilledButton(
-        key: const ValueKey('save-day'),
-        onPressed: canSave ? _save : null,
-        style: FilledButton.styleFrom(
-          minimumSize: Size.fromHeight(keyboard ? 44 : 52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          backgroundColor: _accent,
-          foregroundColor: _ink,
-          disabledBackgroundColor: saved
-              ? const Color(0xff203739)
-              : const Color(0xff383652),
-          disabledForegroundColor: saved
-              ? const Color(0xff86e6c8)
-              : const Color(0xffbdb8d6),
-          textStyle: const TextStyle(
-            fontFamily: 'Manrope',
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        child: saved
-            ? Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_failedWrites.contains(_day))
+            Semantics(
+              liveRegion: true,
+              child: Row(
                 children: [
-                  const Icon(Icons.done_all_rounded, size: 21),
-                  const SizedBox(width: 7),
-                  Flexible(child: Text(s.savedState)),
+                  Expanded(
+                    child: Text(
+                      s.dayDraftError,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xffffa1b4),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: s.retry,
+                    onPressed: () => setState(() => _persist(_day)),
+                    icon: const Icon(Icons.refresh_rounded),
+                  ),
                 ],
-              )
-            : Text(s.save),
+              ),
+            ),
+          if (saved)
+            Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.check_circle_outline_rounded,
+                        color: Color(0xff86e6c8),
+                        size: 21,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          s.savedState,
+                          style: const TextStyle(
+                            color: Color(0xff86e6c8),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const ValueKey('edit-day'),
+                    style: style,
+                    onPressed: _editNote,
+                    icon: MediaQuery.textScalerOf(context).scale(16) <= 18
+                        ? const Icon(Icons.edit_outlined, size: 18)
+                        : null,
+                    label: Text(s.dayEdit, textAlign: TextAlign.center),
+                  ),
+                ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                if (_editing && !_dirty)
+                  IconButton(
+                    tooltip: s.cancel,
+                    onPressed: () {
+                      FocusScope.of(context).unfocus();
+                      setState(() => _editing = false);
+                    },
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                Expanded(
+                  child: FilledButton(
+                    key: const ValueKey('save-day'),
+                    onPressed: canSave ? _save : null,
+                    style: style,
+                    child: Text(
+                      clearing ? s.dayDelete : s.save,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }

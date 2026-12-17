@@ -418,6 +418,50 @@
   "walk": "Walk",
   "draft": "Draft",
   "savedState": "Saved",
+  "dayEdit": "Edit",
+  "dayDiscard": "Discard changes",
+  "dayDiscardTitle": "Discard this draft?",
+  "dayDiscardHint": "Unsaved changes for this day will be lost. Any saved entry will stay intact.",
+  "dayDelete": "Delete entry",
+  "dayDeleteTitle": "Delete the entry for {date}?",
+  "@dayDeleteTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayDeleteHint": "This removes the mood, notes, area ratings and draft for this day. Your private history stays intact. You can’t undo this action.",
+  "dayDeleted": "Entry deleted",
+  "dayDraftError": "Couldn’t save the draft on this device.",
+  "dayDeleteError": "Couldn’t delete the entry. Try again.",
+  "dayActions": "Entry actions",
+  "dayReadOnly": "View only",
+  "dayOlderDrafts": "Older drafts",
+  "dayReadOnlyHint": "You can edit today and the five previous days.",
+  "dayGoalAdd": "Add a goal",
+  "dayGoalHint": "For example, walk three times a week.",
+  "dayGoalWalk": "Walk more",
+  "dayGoalWork": "Write a work note",
+  "dayGoalFrequency": "Days per week",
+  "dayGoalMinutes": "Minimum walk duration",
+  "dayGoalSave": "Save goal",
+  "dayGoalEdit": "Edit goal",
+  "dayGoalRemove": "Delete goal",
+  "dayGoalRule": "Only saved entries for this week count.",
+  "dayGoalError": "Couldn’t update the goal. Try again.",
+  "dayGoalProgress": "{count} of {target}",
+  "@dayGoalProgress": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "dayGoalWeek": "Weekly goal",
   "areaNote": "Note",
   "invalidNumber": "Enter a whole number",
   "manageHint": "Tap an area to edit it. Drag the handle to reorder.",

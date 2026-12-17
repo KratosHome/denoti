@@ -1113,6 +1113,95 @@ class StringsId extends Strings {
   String get savedState => 'Tersimpan';
 
   @override
+  String get dayEdit => 'Edit';
+
+  @override
+  String get dayDiscard => 'Buang perubahan';
+
+  @override
+  String get dayDiscardTitle => 'Buang draf?';
+
+  @override
+  String get dayDiscardHint =>
+      'Perubahan yang belum disimpan untuk hari itu akan hilang. Entri yang sudah disimpan tetap ada.';
+
+  @override
+  String get dayDelete => 'Hapus entri';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Hapus entri tanggal $date?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'Suasana hati, catatan, penilaian tiap aspek, dan draf untuk hari itu akan dihapus. Riwayat pribadi tetap ada. Tindakan ini tidak bisa dibatalkan.';
+
+  @override
+  String get dayDeleted => 'Entri dihapus';
+
+  @override
+  String get dayDraftError => 'Draf tidak bisa disimpan di perangkat ini.';
+
+  @override
+  String get dayDeleteError => 'Entri tidak bisa dihapus. Coba lagi.';
+
+  @override
+  String get dayActions => 'Tindakan untuk entri';
+
+  @override
+  String get dayReadOnly => 'Hanya lihat';
+
+  @override
+  String get dayOlderDrafts => 'Draf sebelumnya';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Kamu hanya bisa mengedit entri hari ini dan lima hari sebelumnya.';
+
+  @override
+  String get dayGoalAdd => 'Tambah target';
+
+  @override
+  String get dayGoalHint => 'Misalnya, berjalan kaki tiga kali seminggu.';
+
+  @override
+  String get dayGoalWalk => 'Lebih sering berjalan kaki';
+
+  @override
+  String get dayGoalWork => 'Catatan tentang pekerjaan';
+
+  @override
+  String get dayGoalFrequency => 'Jumlah hari per minggu';
+
+  @override
+  String get dayGoalMinutes => 'Durasi minimum setiap kali jalan kaki';
+
+  @override
+  String get dayGoalSave => 'Simpan target';
+
+  @override
+  String get dayGoalEdit => 'Edit target';
+
+  @override
+  String get dayGoalRemove => 'Hapus target';
+
+  @override
+  String get dayGoalRule =>
+      'Hanya entri minggu ini yang sudah disimpan yang dihitung.';
+
+  @override
+  String get dayGoalError => 'Target tidak bisa diperbarui. Coba lagi.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count dari $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Target mingguan';
+
+  @override
   String get areaNote => 'Catatan';
 
   @override

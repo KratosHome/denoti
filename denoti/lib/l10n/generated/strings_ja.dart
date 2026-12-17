@@ -1078,6 +1078,92 @@ class StringsJa extends Strings {
   String get savedState => '保存済み';
 
   @override
+  String get dayEdit => '編集';
+
+  @override
+  String get dayDiscard => '変更を破棄';
+
+  @override
+  String get dayDiscardTitle => '下書きを破棄しますか？';
+
+  @override
+  String get dayDiscardHint => 'この日の未保存の変更は失われます。保存済みの日記は残ります。';
+
+  @override
+  String get dayDelete => '日記を削除';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return '$dateの日記を削除しますか？';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'この日の気分、メモ、項目ごとの評価、下書きが削除されます。非公開の履歴は残ります。この操作は取り消せません。';
+
+  @override
+  String get dayDeleted => '日記を削除しました';
+
+  @override
+  String get dayDraftError => 'このデバイスに下書きを保存できませんでした。';
+
+  @override
+  String get dayDeleteError => '日記を削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get dayActions => '日記の操作';
+
+  @override
+  String get dayReadOnly => '閲覧のみ';
+
+  @override
+  String get dayOlderDrafts => '以前の下書き';
+
+  @override
+  String get dayReadOnlyHint => '編集できるのは今日とその前の5日間の日記です。';
+
+  @override
+  String get dayGoalAdd => '目標を追加';
+
+  @override
+  String get dayGoalHint => 'たとえば週に3回散歩する。';
+
+  @override
+  String get dayGoalWalk => 'もっと歩く';
+
+  @override
+  String get dayGoalWork => '仕事のメモ';
+
+  @override
+  String get dayGoalFrequency => '週あたりの日数';
+
+  @override
+  String get dayGoalMinutes => '1回の散歩の最低時間';
+
+  @override
+  String get dayGoalSave => '目標を保存';
+
+  @override
+  String get dayGoalEdit => '目標を編集';
+
+  @override
+  String get dayGoalRemove => '目標を削除';
+
+  @override
+  String get dayGoalRule => '今週の日記のうち、保存済みのものだけがカウントされます。';
+
+  @override
+  String get dayGoalError => '目標を更新できませんでした。もう一度お試しください。';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count / $target';
+  }
+
+  @override
+  String get dayGoalWeek => '今週の目標';
+
+  @override
   String get areaNote => 'メモ';
 
   @override

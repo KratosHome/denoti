@@ -1102,6 +1102,94 @@ class StringsAr extends Strings {
   String get savedState => 'تم الحفظ';
 
   @override
+  String get dayEdit => 'تعديل';
+
+  @override
+  String get dayDiscard => 'تجاهل التغييرات';
+
+  @override
+  String get dayDiscardTitle => 'هل تريد تجاهل المسودة؟';
+
+  @override
+  String get dayDiscardHint =>
+      'ستفقد التغييرات غير المحفوظة لهذا اليوم. ستبقى التدوينة المحفوظة كما هي.';
+
+  @override
+  String get dayDelete => 'حذف التدوينة';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'هل تريد حذف تدوينة $date؟';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'سيُحذف المزاج والملاحظات وتقييمات جوانب الحياة ومسودة ذلك اليوم. سيبقى سجلك الخاص محفوظًا. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get dayDeleted => 'تم حذف التدوينة';
+
+  @override
+  String get dayDraftError => 'تعذّر حفظ المسودة على الجهاز.';
+
+  @override
+  String get dayDeleteError => 'تعذّر حذف التدوينة. حاول مرة أخرى.';
+
+  @override
+  String get dayActions => 'خيارات التدوينة';
+
+  @override
+  String get dayReadOnly => 'للعرض فقط';
+
+  @override
+  String get dayOlderDrafts => 'المسودات السابقة';
+
+  @override
+  String get dayReadOnlyHint =>
+      'يمكنك تعديل تدوينات اليوم والأيام الخمسة السابقة فقط.';
+
+  @override
+  String get dayGoalAdd => 'إضافة هدف';
+
+  @override
+  String get dayGoalHint => 'مثلًا، المشي ثلاث مرات في الأسبوع.';
+
+  @override
+  String get dayGoalWalk => 'المشي أكثر';
+
+  @override
+  String get dayGoalWork => 'ملاحظة عن العمل';
+
+  @override
+  String get dayGoalFrequency => 'عدد الأيام في الأسبوع';
+
+  @override
+  String get dayGoalMinutes => 'أقل مدة للمشي في كل مرة';
+
+  @override
+  String get dayGoalSave => 'حفظ الهدف';
+
+  @override
+  String get dayGoalEdit => 'تعديل الهدف';
+
+  @override
+  String get dayGoalRemove => 'حذف الهدف';
+
+  @override
+  String get dayGoalRule => 'تُحتسب فقط التدوينات المحفوظة لهذا الأسبوع.';
+
+  @override
+  String get dayGoalError => 'تعذّر تحديث الهدف. حاول مرة أخرى.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count من $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'هدف الأسبوع';
+
+  @override
   String get areaNote => 'ملاحظة';
 
   @override

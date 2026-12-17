@@ -1109,6 +1109,95 @@ class StringsTr extends Strings {
   String get savedState => 'Kaydedildi';
 
   @override
+  String get dayEdit => 'Düzenle';
+
+  @override
+  String get dayDiscard => 'Değişiklikleri sil';
+
+  @override
+  String get dayDiscardTitle => 'Taslak silinsin mi?';
+
+  @override
+  String get dayDiscardHint =>
+      'Bu güne ait kaydedilmemiş değişiklikler kaybolacak. Kaydettiğin günlük kaydı korunacak.';
+
+  @override
+  String get dayDelete => 'Kaydı sil';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return '$date tarihli kayıt silinsin mi?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'O güne ait ruh hâli, notlar, alan puanları ve taslak silinecek. Özel geçmişin korunacak. Bu işlem geri alınamaz.';
+
+  @override
+  String get dayDeleted => 'Kayıt silindi';
+
+  @override
+  String get dayDraftError => 'Taslak cihaza kaydedilemedi.';
+
+  @override
+  String get dayDeleteError => 'Kayıt silinemedi. Tekrar dene.';
+
+  @override
+  String get dayActions => 'Kayıt işlemleri';
+
+  @override
+  String get dayReadOnly => 'Salt okunur';
+
+  @override
+  String get dayOlderDrafts => 'Önceki taslaklar';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Yalnızca bugünü ve önceki beş günü düzenleyebilirsin.';
+
+  @override
+  String get dayGoalAdd => 'Hedef ekle';
+
+  @override
+  String get dayGoalHint => 'Örneğin haftada üç kez yürüyüşe çıkmak.';
+
+  @override
+  String get dayGoalWalk => 'Daha çok yürümek';
+
+  @override
+  String get dayGoalWork => 'İş notu';
+
+  @override
+  String get dayGoalFrequency => 'Haftada kaç gün';
+
+  @override
+  String get dayGoalMinutes => 'Yürüyüş başına en az süre';
+
+  @override
+  String get dayGoalSave => 'Hedefi kaydet';
+
+  @override
+  String get dayGoalEdit => 'Hedefi düzenle';
+
+  @override
+  String get dayGoalRemove => 'Hedefi sil';
+
+  @override
+  String get dayGoalRule =>
+      'Yalnızca bu hafta için kaydettiğin günlük girdileri sayılır.';
+
+  @override
+  String get dayGoalError => 'Hedef güncellenemedi. Tekrar dene.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count / $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Haftalık hedef';
+
+  @override
   String get areaNote => 'Not';
 
   @override

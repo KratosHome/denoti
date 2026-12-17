@@ -1074,6 +1074,91 @@ class StringsZh extends Strings {
   String get savedState => '已保存';
 
   @override
+  String get dayEdit => '编辑';
+
+  @override
+  String get dayDiscard => '放弃更改';
+
+  @override
+  String get dayDiscardTitle => '放弃草稿？';
+
+  @override
+  String get dayDiscardHint => '当天未保存的更改将丢失，已保存的日记会保留。';
+
+  @override
+  String get dayDelete => '删除日记';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return '要删除$date的日记吗？';
+  }
+
+  @override
+  String get dayDeleteHint => '当天的心情、随记、各方面的评分和草稿都会被删除。私密记录会保留。此操作无法撤销。';
+
+  @override
+  String get dayDeleted => '已删除日记';
+
+  @override
+  String get dayDraftError => '无法将草稿保存到此设备。';
+
+  @override
+  String get dayDeleteError => '无法删除日记，请重试。';
+
+  @override
+  String get dayActions => '日记操作';
+
+  @override
+  String get dayReadOnly => '仅供查看';
+
+  @override
+  String get dayOlderDrafts => '以前的草稿';
+
+  @override
+  String get dayReadOnlyHint => '只能编辑今天和前五天的日记。';
+
+  @override
+  String get dayGoalAdd => '添加目标';
+
+  @override
+  String get dayGoalHint => '例如，每周散步三次。';
+
+  @override
+  String get dayGoalWalk => '多散步';
+
+  @override
+  String get dayGoalWork => '工作随记';
+
+  @override
+  String get dayGoalFrequency => '每周天数';
+
+  @override
+  String get dayGoalMinutes => '每次散步的最短时间';
+
+  @override
+  String get dayGoalSave => '保存目标';
+
+  @override
+  String get dayGoalEdit => '编辑目标';
+
+  @override
+  String get dayGoalRemove => '删除目标';
+
+  @override
+  String get dayGoalRule => '只统计本周已保存的日记。';
+
+  @override
+  String get dayGoalError => '无法更新目标，请重试。';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count / $target';
+  }
+
+  @override
+  String get dayGoalWeek => '本周目标';
+
+  @override
   String get areaNote => '随记';
 
   @override

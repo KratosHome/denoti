@@ -1106,6 +1106,95 @@ class StringsUk extends Strings {
   String get savedState => 'Збережено';
 
   @override
+  String get dayEdit => 'Редагувати';
+
+  @override
+  String get dayDiscard => 'Відкинути зміни';
+
+  @override
+  String get dayDiscardTitle => 'Відкинути чернетку?';
+
+  @override
+  String get dayDiscardHint =>
+      'Незбережені зміни за цей день буде втрачено. Збережений запис залишиться.';
+
+  @override
+  String get dayDelete => 'Видалити запис';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Видалити запис за $date?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'Настрій, нотатки, оцінки сфер і чернетка за цей день зникнуть. Приватна історія залишиться. Цю дію не можна скасувати.';
+
+  @override
+  String get dayDeleted => 'Запис видалено';
+
+  @override
+  String get dayDraftError => 'Не вдалося зберегти чернетку на пристрої.';
+
+  @override
+  String get dayDeleteError => 'Не вдалося видалити запис. Спробуй ще раз.';
+
+  @override
+  String get dayActions => 'Дії із записом';
+
+  @override
+  String get dayReadOnly => 'Лише перегляд';
+
+  @override
+  String get dayOlderDrafts => 'Попередні чернетки';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Редагувати можна сьогоднішній день і п’ять попередніх.';
+
+  @override
+  String get dayGoalAdd => 'Додати ціль';
+
+  @override
+  String get dayGoalHint => 'Наприклад, гуляти тричі на тиждень.';
+
+  @override
+  String get dayGoalWalk => 'Більше гуляти';
+
+  @override
+  String get dayGoalWork => 'Нотатка про роботу';
+
+  @override
+  String get dayGoalFrequency => 'Днів на тиждень';
+
+  @override
+  String get dayGoalMinutes => 'Мінімум на прогулянку';
+
+  @override
+  String get dayGoalSave => 'Зберегти ціль';
+
+  @override
+  String get dayGoalEdit => 'Редагувати ціль';
+
+  @override
+  String get dayGoalRemove => 'Видалити ціль';
+
+  @override
+  String get dayGoalRule =>
+      'Зараховуються лише збережені записи за цей тиждень.';
+
+  @override
+  String get dayGoalError => 'Не вдалося оновити ціль. Спробуй ще раз.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count із $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Ціль на тиждень';
+
+  @override
   String get areaNote => 'Нотатка';
 
   @override

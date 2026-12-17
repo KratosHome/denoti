@@ -1113,6 +1113,97 @@ class StringsFr extends Strings {
   String get savedState => 'Enregistré';
 
   @override
+  String get dayEdit => 'Modifier';
+
+  @override
+  String get dayDiscard => 'Annuler les modifications';
+
+  @override
+  String get dayDiscardTitle => 'Supprimer le brouillon ?';
+
+  @override
+  String get dayDiscardHint =>
+      'Les modifications non enregistrées de cette journée seront perdues. L’entrée enregistrée sera conservée.';
+
+  @override
+  String get dayDelete => 'Supprimer l’entrée';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Supprimer l’entrée du $date ?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'L’humeur, les notes, les évaluations par domaine et le brouillon de cette journée seront supprimés. Ton historique privé sera conservé. Cette action est irréversible.';
+
+  @override
+  String get dayDeleted => 'Entrée supprimée';
+
+  @override
+  String get dayDraftError =>
+      'Impossible d’enregistrer le brouillon sur l’appareil.';
+
+  @override
+  String get dayDeleteError => 'Impossible de supprimer l’entrée. Réessaie.';
+
+  @override
+  String get dayActions => 'Actions sur l’entrée';
+
+  @override
+  String get dayReadOnly => 'Lecture seule';
+
+  @override
+  String get dayOlderDrafts => 'Brouillons précédents';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Tu peux modifier uniquement les entrées d’aujourd’hui et des cinq jours précédents.';
+
+  @override
+  String get dayGoalAdd => 'Ajouter un objectif';
+
+  @override
+  String get dayGoalHint => 'Par exemple, se promener trois fois par semaine.';
+
+  @override
+  String get dayGoalWalk => 'Se promener davantage';
+
+  @override
+  String get dayGoalWork => 'Note sur le travail';
+
+  @override
+  String get dayGoalFrequency => 'Jours par semaine';
+
+  @override
+  String get dayGoalMinutes => 'Durée minimale par promenade';
+
+  @override
+  String get dayGoalSave => 'Enregistrer l’objectif';
+
+  @override
+  String get dayGoalEdit => 'Modifier l’objectif';
+
+  @override
+  String get dayGoalRemove => 'Supprimer l’objectif';
+
+  @override
+  String get dayGoalRule =>
+      'Seules les entrées enregistrées de cette semaine comptent.';
+
+  @override
+  String get dayGoalError =>
+      'Impossible de mettre à jour l’objectif. Réessaie.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count sur $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Objectif de la semaine';
+
+  @override
   String get areaNote => 'Note';
 
   @override

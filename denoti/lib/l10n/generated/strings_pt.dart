@@ -1109,6 +1109,97 @@ class StringsPt extends Strings {
   String get savedState => 'Salvo';
 
   @override
+  String get dayEdit => 'Editar';
+
+  @override
+  String get dayDiscard => 'Descartar alterações';
+
+  @override
+  String get dayDiscardTitle => 'Descartar o rascunho?';
+
+  @override
+  String get dayDiscardHint =>
+      'As alterações não salvas deste dia serão perdidas. O registro salvo será mantido.';
+
+  @override
+  String get dayDelete => 'Excluir registro';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Excluir o registro de $date?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'O humor, as notas, as avaliações das áreas e o rascunho deste dia serão excluídos. Seu histórico privado será mantido. Esta ação não pode ser desfeita.';
+
+  @override
+  String get dayDeleted => 'Registro excluído';
+
+  @override
+  String get dayDraftError =>
+      'Não foi possível salvar o rascunho no dispositivo.';
+
+  @override
+  String get dayDeleteError =>
+      'Não foi possível excluir o registro. Tente de novo.';
+
+  @override
+  String get dayActions => 'Ações do registro';
+
+  @override
+  String get dayReadOnly => 'Somente leitura';
+
+  @override
+  String get dayOlderDrafts => 'Rascunhos anteriores';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Você só pode editar os registros de hoje e dos cinco dias anteriores.';
+
+  @override
+  String get dayGoalAdd => 'Adicionar meta';
+
+  @override
+  String get dayGoalHint => 'Por exemplo, caminhar três vezes por semana.';
+
+  @override
+  String get dayGoalWalk => 'Caminhar mais';
+
+  @override
+  String get dayGoalWork => 'Nota sobre o trabalho';
+
+  @override
+  String get dayGoalFrequency => 'Dias por semana';
+
+  @override
+  String get dayGoalMinutes => 'Duração mínima por caminhada';
+
+  @override
+  String get dayGoalSave => 'Salvar meta';
+
+  @override
+  String get dayGoalEdit => 'Editar meta';
+
+  @override
+  String get dayGoalRemove => 'Excluir meta';
+
+  @override
+  String get dayGoalRule => 'Só contam os registros salvos desta semana.';
+
+  @override
+  String get dayGoalError =>
+      'Não foi possível atualizar a meta. Tente de novo.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count de $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Meta da semana';
+
+  @override
   String get areaNote => 'Nota';
 
   @override

@@ -1117,6 +1117,97 @@ class StringsDe extends Strings {
   String get savedState => 'Gespeichert';
 
   @override
+  String get dayEdit => 'Bearbeiten';
+
+  @override
+  String get dayDiscard => 'Änderungen verwerfen';
+
+  @override
+  String get dayDiscardTitle => 'Entwurf verwerfen?';
+
+  @override
+  String get dayDiscardHint =>
+      'Nicht gespeicherte Änderungen für diesen Tag gehen verloren. Der gespeicherte Eintrag bleibt erhalten.';
+
+  @override
+  String get dayDelete => 'Eintrag löschen';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Eintrag vom $date löschen?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'Stimmung, Notizen, Bewertungen der Lebensbereiche und Entwurf für diesen Tag werden gelöscht. Dein privater Verlauf bleibt erhalten. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get dayDeleted => 'Eintrag gelöscht';
+
+  @override
+  String get dayDraftError =>
+      'Der Entwurf konnte nicht auf dem Gerät gespeichert werden.';
+
+  @override
+  String get dayDeleteError =>
+      'Der Eintrag konnte nicht gelöscht werden. Versuch es noch einmal.';
+
+  @override
+  String get dayActions => 'Aktionen für den Eintrag';
+
+  @override
+  String get dayReadOnly => 'Nur ansehen';
+
+  @override
+  String get dayOlderDrafts => 'Ältere Entwürfe';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Du kannst nur den heutigen Tag und die fünf vorherigen Tage bearbeiten.';
+
+  @override
+  String get dayGoalAdd => 'Ziel hinzufügen';
+
+  @override
+  String get dayGoalHint => 'Zum Beispiel dreimal pro Woche spazieren gehen.';
+
+  @override
+  String get dayGoalWalk => 'Mehr spazieren gehen';
+
+  @override
+  String get dayGoalWork => 'Notiz zur Arbeit';
+
+  @override
+  String get dayGoalFrequency => 'Tage pro Woche';
+
+  @override
+  String get dayGoalMinutes => 'Mindestdauer pro Spaziergang';
+
+  @override
+  String get dayGoalSave => 'Ziel speichern';
+
+  @override
+  String get dayGoalEdit => 'Ziel bearbeiten';
+
+  @override
+  String get dayGoalRemove => 'Ziel löschen';
+
+  @override
+  String get dayGoalRule => 'Nur gespeicherte Einträge dieser Woche zählen.';
+
+  @override
+  String get dayGoalError =>
+      'Das Ziel konnte nicht aktualisiert werden. Versuch es noch einmal.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count von $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Wochenziel';
+
+  @override
   String get areaNote => 'Notiz';
 
   @override

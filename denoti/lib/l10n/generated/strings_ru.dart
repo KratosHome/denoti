@@ -1110,6 +1110,95 @@ class StringsRu extends Strings {
   String get savedState => 'Сохранено';
 
   @override
+  String get dayEdit => 'Редактировать';
+
+  @override
+  String get dayDiscard => 'Отменить изменения';
+
+  @override
+  String get dayDiscardTitle => 'Удалить черновик?';
+
+  @override
+  String get dayDiscardHint =>
+      'Несохранённые изменения за этот день будут потеряны. Сохранённая запись останется.';
+
+  @override
+  String get dayDelete => 'Удалить запись';
+
+  @override
+  String dayDeleteTitle(String date) {
+    return 'Удалить запись за $date?';
+  }
+
+  @override
+  String get dayDeleteHint =>
+      'Настроение, заметки, оценки сфер и черновик за этот день будут удалены. Личная история сохранится. Это действие нельзя отменить.';
+
+  @override
+  String get dayDeleted => 'Запись удалена';
+
+  @override
+  String get dayDraftError => 'Не удалось сохранить черновик на устройстве.';
+
+  @override
+  String get dayDeleteError => 'Не удалось удалить запись. Попробуй ещё раз.';
+
+  @override
+  String get dayActions => 'Действия с записью';
+
+  @override
+  String get dayReadOnly => 'Только просмотр';
+
+  @override
+  String get dayOlderDrafts => 'Предыдущие черновики';
+
+  @override
+  String get dayReadOnlyHint =>
+      'Можно редактировать записи за сегодня и пять предыдущих дней.';
+
+  @override
+  String get dayGoalAdd => 'Добавить цель';
+
+  @override
+  String get dayGoalHint => 'Например, гулять трижды в неделю.';
+
+  @override
+  String get dayGoalWalk => 'Больше гулять';
+
+  @override
+  String get dayGoalWork => 'Заметка о работе';
+
+  @override
+  String get dayGoalFrequency => 'Дней в неделю';
+
+  @override
+  String get dayGoalMinutes => 'Минимальная длительность прогулки';
+
+  @override
+  String get dayGoalSave => 'Сохранить цель';
+
+  @override
+  String get dayGoalEdit => 'Изменить цель';
+
+  @override
+  String get dayGoalRemove => 'Удалить цель';
+
+  @override
+  String get dayGoalRule =>
+      'Учитываются только сохранённые записи за эту неделю.';
+
+  @override
+  String get dayGoalError => 'Не удалось обновить цель. Попробуй ещё раз.';
+
+  @override
+  String dayGoalProgress(String count, String target) {
+    return '$count из $target';
+  }
+
+  @override
+  String get dayGoalWeek => 'Цель на неделю';
+
+  @override
   String get areaNote => 'Заметка';
 
   @override

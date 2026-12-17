@@ -7,7 +7,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'v6_fixture.dart';
 
 void main() {
-  test('v8 journals keep their data and persist opt-in protection in v9', () {
+  test('v8 journals keep their data and persist opt-in protection after migration', () {
     final dir = Directory.systemTemp.createTempSync('denoti_protection_');
     addTearDown(() => dir.deleteSync(recursive: true));
     final date = DateTime(2026, 12, 16);
@@ -51,7 +51,7 @@ void main() {
 
     final check = sqlite3.open(file, mode: OpenMode.readOnly);
     addTearDown(check.close);
-    expect(check.userVersion, 9);
+    expect(check.userVersion, 10);
     expect(check.select('PRAGMA quick_check').single.values.single, 'ok');
   });
 }

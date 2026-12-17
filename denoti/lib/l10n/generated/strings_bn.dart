@@ -1539,4 +1539,55 @@ class StringsBn extends Strings {
 
   @override
   String get areaGood => 'ভালো';
+
+  @override
+  String get relationshipPrivacy =>
+      'সম্পর্ক নিয়ে লেখা নোটটি দিনের রিপোর্টে দেখা যায়। কাউন্টারটি শুধু এখানে আর ব্যক্তিগত ইতিহাসে দেখা যায়।';
+
+  @override
+  String get privateBoundary =>
+      'ব্যক্তিগত চিহ্নগুলো শুধু এই ডিভাইসে থাকে। মূল ক্যালেন্ডার, রিপোর্ট বা পরামর্শে এগুলো দেখা যায় না এবং সিঙ্কও হয় না। ট্র্যাকার বন্ধ করলেও ইতিহাস থেকে যায়।';
+
+  @override
+  String get cycleNoEstimate =>
+      'সম্ভাব্য তারিখ জানতে মাসিক শুরুর তারিখ ও চক্রের স্বাভাবিক দৈর্ঘ্য লিখুন অথবা চারবার মাসিক শুরুর তারিখ লিখুন।';
+
+  @override
+  String get cycleMissed =>
+      'সম্ভাব্য তারিখ পেরিয়ে গেছে। নতুন হিসাব পেতে বাদ পড়া তারিখগুলো যোগ করুন।';
+
+  @override
+  String get cycleOpen => 'মাসিক শেষ হলে শেষ দিনের তারিখ লিখুন।';
+
+  @override
+  String get privateOnly =>
+      'ডায়েরি থেকে আলাদাভাবে সংরক্ষিত হয়। ওই দিনের অন্য লেখাগুলো বদলাবে না।';
+
+  @override
+  String get editCheckIn => 'দিনের তথ্য বদলান';
+
+  @override
+  String get privateDraft =>
+      'এই তারিখের যে পরিবর্তনগুলো এখনও সংরক্ষণ করেননি, সেগুলোও ধরা হয়েছে।';
+
+  @override
+  String get privateNoData => 'এই তারিখে কোনো চিহ্ন নেই';
+
+  @override
+  String get editCounter => 'সংখ্যা বদলান';
+
+  @override
+  String get privateCounterHint =>
+      'ঘটনা যোগ করতে বা সংখ্যা বদলাতে একটি তারিখ বেছে নিন। চিহ্ন সরাতে সংখ্যা শূন্য করুন।';
+
+  @override
+  String get privateRestore =>
+      'ইতিহাস দেখতে ট্র্যাকার আবার চালু করুন। রিমাইন্ডার আলাদাভাবে চালু করতে হবে।';
+
+  @override
+  String get privateCounterHidden =>
+      '‘আমার দিন’-এ কাউন্টার দেখতে ‘সম্পর্ক’ বিভাগটি দেখানোর বিকল্প চালু করুন।';
+
+  @override
+  String get privateSave => 'ব্যক্তিগতভাবে সংরক্ষণ করুন';
 }

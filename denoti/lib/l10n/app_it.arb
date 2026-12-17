@@ -484,5 +484,19 @@
   "areaFieldOptional": "Tutti i campi sono facoltativi.",
   "areaFieldAdded": "Campo aggiunto",
   "areaDayDraft": "Le modifiche restano nella bozza finché non salvi la pagina del giorno.",
-  "areaGood": "Bene"
+  "areaGood": "Bene",
+  "relationshipPrivacy": "La nota di «Relazioni» compare nel riepilogo del giorno. Il contatore è visibile solo qui e nella cronologia privata.",
+  "privateBoundary": "I dati privati restano su questo dispositivo. Non compaiono nel calendario principale, nei riepiloghi o nei suggerimenti e non si sincronizzano. Se disattivi un monitoraggio, la cronologia viene conservata.",
+  "cycleNoEstimate": "Per ottenere una stima, indica la data di inizio e la durata abituale del ciclo oppure registra quattro date di inizio.",
+  "cycleMissed": "La data prevista è passata. Aggiungi le date mancanti per aggiornare la stima.",
+  "cycleOpen": "Quando finiscono le mestruazioni, indica l’ultimo giorno.",
+  "privateOnly": "I dati vengono salvati separatamente dal diario. Le altre registrazioni del giorno restano invariate.",
+  "editCheckIn": "Modifica i dati del giorno",
+  "privateDraft": "Sono incluse le modifiche non salvate per questa data.",
+  "privateNoData": "Nessun dato per questa data",
+  "editCounter": "Modifica il conteggio",
+  "privateCounterHint": "Scegli una data per aggiungere eventi o modificarne il numero. Azzera il contatore per rimuovere il segno.",
+  "privateRestore": "Riattiva il monitoraggio per vedere la cronologia. I promemoria vanno riattivati separatamente.",
+  "privateCounterHidden": "Per vedere il contatore in «La mia giornata», mostra l’ambito «Relazioni».",
+  "privateSave": "Salva in privato"
 }

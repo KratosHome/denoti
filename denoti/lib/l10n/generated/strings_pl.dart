@@ -1542,4 +1542,55 @@ class StringsPl extends Strings {
 
   @override
   String get areaGood => 'Dobrze';
+
+  @override
+  String get relationshipPrivacy =>
+      'Notatka ze sfery „Relacje” pojawia się w podsumowaniu dnia. Licznik widać tylko tutaj i w prywatnej historii.';
+
+  @override
+  String get privateBoundary =>
+      'Prywatne wpisy pozostają na tym urządzeniu. Nie trafiają do głównego kalendarza, podsumowań ani sugestii i nie są synchronizowane. Wyłączenie rejestru nie usuwa historii.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Aby uzyskać prognozę, podaj datę początku miesiączki i typową długość cyklu albo wpisz cztery daty rozpoczęcia miesiączki.';
+
+  @override
+  String get cycleMissed =>
+      'Przewidywana data już minęła. Uzupełnij brakujące daty, aby zaktualizować prognozę.';
+
+  @override
+  String get cycleOpen =>
+      'Gdy miesiączka się skończy, zaznacz jej ostatni dzień.';
+
+  @override
+  String get privateOnly =>
+      'Dane są zapisywane osobno, poza dziennikiem. Pozostałe wpisy z tego dnia się nie zmienią.';
+
+  @override
+  String get editCheckIn => 'Edytuj wpisy z tego dnia';
+
+  @override
+  String get privateDraft => 'Uwzględniono niezapisane zmiany z tego dnia.';
+
+  @override
+  String get privateNoData => 'Brak wpisów z tego dnia';
+
+  @override
+  String get editCounter => 'Zmień liczbę wydarzeń';
+
+  @override
+  String get privateCounterHint =>
+      'Wybierz datę, aby dodać wydarzenia lub zmienić ich liczbę. Ustaw zero, aby usunąć oznaczenie.';
+
+  @override
+  String get privateRestore =>
+      'Włącz ponownie rejestr, aby zobaczyć historię. Przypomnienia trzeba włączyć osobno.';
+
+  @override
+  String get privateCounterHidden =>
+      'Aby zobaczyć licznik w widoku „Mój dzień”, włącz wyświetlanie sfery „Relacje”.';
+
+  @override
+  String get privateSave => 'Zapisz prywatnie';
 }

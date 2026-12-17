@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_card.dart';
-import 'area_style.dart';
+import 'counter_history.dart';
 import 'journal_integer.dart';
 import 'period_history.dart';
 import 'track_reminder.dart';
@@ -252,15 +252,46 @@ class _TrackerEditorState extends State<_TrackerEditor> {
               ],
             ),
             if (area != null && !area.visible)
-              Text(
-                '${areaTitle(s, area)} · ${s.hidden}',
-                style: const TextStyle(color: Color(0xffffcc90)),
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  s.privateCounterHidden,
+                  style: const TextStyle(color: Color(0xffffcc90)),
+                ),
               ),
+            if (_initial.counter)
+              _history(
+                'tracker-counter-history',
+                s.counterStats,
+                () =>
+                    showCounterHistory(context, widget.store, widget.onChanged),
+              ),
+          ] else if (_initial.counter) ...[
+            const SizedBox(height: 8),
+            Text(s.privateRestore, style: _caption.copyWith(color: _accent)),
           ],
         ],
       ),
     );
   }
+
+  Widget _history(String id, String label, VoidCallback onTap) => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: ListTile(
+      key: ValueKey(id),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      tileColor: const Color(0xff222941),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+      leading: const Icon(
+        Icons.calendar_month_outlined,
+        color: _accent,
+        size: 20,
+      ),
+      title: Text(label, style: _title.copyWith(color: _accent, fontSize: 14)),
+      trailing: const Icon(Icons.chevron_right_rounded, color: _muted),
+      onTap: onTap,
+    ),
+  );
 
   Widget _cycle() => JournalCard(
     child: Column(
@@ -309,8 +340,22 @@ class _TrackerEditorState extends State<_TrackerEditor> {
                 style: _title.copyWith(color: _accent),
               ),
             ),
+          if (_initial.cycle)
+            _history(
+              'tracker-cycle-history',
+              s.periodHistory,
+              () => showPeriodHistory(context, widget.store, () {
+                widget.onChanged();
+                refreshTrackReminder(context, widget.store);
+              }),
+            ),
         ] else
-          Text(s.periodHistory, style: _caption),
+          Text(
+            _initial.cycle ? s.privateRestore : s.periodHistory,
+            style: _initial.cycle
+                ? _caption.copyWith(color: _accent)
+                : _caption,
+          ),
       ],
     ),
   );
@@ -366,12 +411,14 @@ class _TrackerEditorState extends State<_TrackerEditor> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Icon(
-                            Icons.visibility_off_outlined,
+                            Icons.lock_outline_rounded,
                             color: _muted,
                             size: 19,
                           ),
                           const SizedBox(width: 9),
-                          Expanded(child: Text(s.privacyHint, style: _caption)),
+                          Expanded(
+                            child: Text(s.privateBoundary, style: _caption),
+                          ),
                         ],
                       ),
                     ],

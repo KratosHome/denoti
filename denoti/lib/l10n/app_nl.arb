@@ -484,5 +484,19 @@
   "areaFieldOptional": "Alle velden zijn optioneel.",
   "areaFieldAdded": "Veld toegevoegd",
   "areaDayDraft": "Wijzigingen blijven in het concept staan totdat je de dagboekpagina bewaart.",
-  "areaGood": "Goed"
+  "areaGood": "Goed",
+  "relationshipPrivacy": "De notitie bij ‘Relaties’ staat in je dagoverzicht. De teller zie je alleen hier en in je privégeschiedenis.",
+  "privateBoundary": "Privéregistraties blijven op dit apparaat. Ze verschijnen niet in de hoofdkalender, overzichten of suggesties en worden niet gesynchroniseerd. Als je een tracker uitschakelt, blijft de geschiedenis bewaard.",
+  "cycleNoEstimate": "Vul voor een schatting een begindatum en je gebruikelijke cyclusduur in, of registreer vier begindatums.",
+  "cycleMissed": "De geschatte datum is voorbij. Vul ontbrekende datums in om de schatting bij te werken.",
+  "cycleOpen": "Vul de laatste dag in zodra je menstruatie voorbij is.",
+  "privateOnly": "Dit wordt apart van je dagboek bewaard. Andere registraties voor deze dag blijven ongewijzigd.",
+  "editCheckIn": "Daggegevens wijzigen",
+  "privateDraft": "Je nog niet bewaarde wijzigingen voor deze datum zijn meegenomen.",
+  "privateNoData": "Geen registraties op deze datum",
+  "editCounter": "Aantal wijzigen",
+  "privateCounterHint": "Kies een datum om gebeurtenissen toe te voegen of het aantal te wijzigen. Zet de teller op nul om de markering te verwijderen.",
+  "privateRestore": "Schakel de tracker weer in om je geschiedenis te zien. Herinneringen moet je apart weer inschakelen.",
+  "privateCounterHidden": "Toon het levensgebied ‘Relaties’ om de teller bij ‘Mijn dag’ te zien.",
+  "privateSave": "Bewaar privé"
 }

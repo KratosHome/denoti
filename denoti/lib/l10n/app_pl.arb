@@ -484,5 +484,19 @@
   "areaFieldOptional": "Wszystkie pola są opcjonalne.",
   "areaFieldAdded": "Dodano pole",
   "areaDayDraft": "Zmiany pozostaną w szkicu do czasu zapisania wpisu z tego dnia.",
-  "areaGood": "Dobrze"
+  "areaGood": "Dobrze",
+  "relationshipPrivacy": "Notatka ze sfery „Relacje” pojawia się w podsumowaniu dnia. Licznik widać tylko tutaj i w prywatnej historii.",
+  "privateBoundary": "Prywatne wpisy pozostają na tym urządzeniu. Nie trafiają do głównego kalendarza, podsumowań ani sugestii i nie są synchronizowane. Wyłączenie rejestru nie usuwa historii.",
+  "cycleNoEstimate": "Aby uzyskać prognozę, podaj datę początku miesiączki i typową długość cyklu albo wpisz cztery daty rozpoczęcia miesiączki.",
+  "cycleMissed": "Przewidywana data już minęła. Uzupełnij brakujące daty, aby zaktualizować prognozę.",
+  "cycleOpen": "Gdy miesiączka się skończy, zaznacz jej ostatni dzień.",
+  "privateOnly": "Dane są zapisywane osobno, poza dziennikiem. Pozostałe wpisy z tego dnia się nie zmienią.",
+  "editCheckIn": "Edytuj wpisy z tego dnia",
+  "privateDraft": "Uwzględniono niezapisane zmiany z tego dnia.",
+  "privateNoData": "Brak wpisów z tego dnia",
+  "editCounter": "Zmień liczbę wydarzeń",
+  "privateCounterHint": "Wybierz datę, aby dodać wydarzenia lub zmienić ich liczbę. Ustaw zero, aby usunąć oznaczenie.",
+  "privateRestore": "Włącz ponownie rejestr, aby zobaczyć historię. Przypomnienia trzeba włączyć osobno.",
+  "privateCounterHidden": "Aby zobaczyć licznik w widoku „Mój dzień”, włącz wyświetlanie sfery „Relacje”.",
+  "privateSave": "Zapisz prywatnie"
 }

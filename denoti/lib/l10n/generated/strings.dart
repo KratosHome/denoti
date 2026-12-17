@@ -3039,6 +3039,90 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Good'**
   String get areaGood;
+
+  /// No description provided for @relationshipPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The relationship note appears in the day report. The counter is visible only here and in your private history.'**
+  String get relationshipPrivacy;
+
+  /// No description provided for @privateBoundary.
+  ///
+  /// In en, this message translates to:
+  /// **'Private marks stay on this device. They’re excluded from the general calendar, reports, suggestions and sync. Turning a tracker off keeps its saved history.'**
+  String get privateBoundary;
+
+  /// No description provided for @cycleNoEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a start date and your usual cycle length, or log four start dates for an estimate.'**
+  String get cycleNoEstimate;
+
+  /// No description provided for @cycleMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'The estimated date has passed. Add any missing dates to update the estimate.'**
+  String get cycleMissed;
+
+  /// No description provided for @cycleOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the last day when the period ends.'**
+  String get cycleOpen;
+
+  /// No description provided for @privateOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved separately from the journal. This won’t change the day’s other entries.'**
+  String get privateOnly;
+
+  /// No description provided for @editCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit daily details'**
+  String get editCheckIn;
+
+  /// No description provided for @privateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes your unsaved changes for this date.'**
+  String get privateDraft;
+
+  /// No description provided for @privateNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No marks on this date'**
+  String get privateNoData;
+
+  /// No description provided for @editCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit count'**
+  String get editCounter;
+
+  /// No description provided for @privateCounterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date to add or edit events. Set the count to zero to remove the mark.'**
+  String get privateCounterHint;
+
+  /// No description provided for @privateRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the tracker back on to see your history. Reminders stay off until you enable them again.'**
+  String get privateRestore;
+
+  /// No description provided for @privateCounterHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'To see the counter in your day, show the Relationships area.'**
+  String get privateCounterHidden;
+
+  /// No description provided for @privateSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save privately'**
+  String get privateSave;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

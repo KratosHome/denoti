@@ -484,5 +484,19 @@
   "areaFieldOptional": "Tous les champs sont facultatifs.",
   "areaFieldAdded": "Champ ajouté",
   "areaDayDraft": "Les modifications restent dans le brouillon jusqu’à ce que tu enregistres l’entrée du jour.",
-  "areaGood": "Bien"
+  "areaGood": "Bien",
+  "relationshipPrivacy": "La note de la rubrique « Relations » figure dans le bilan du jour. Le compteur n’est visible qu’ici et dans ton historique privé.",
+  "privateBoundary": "Tes relevés privés restent sur cet appareil. Ils sont exclus du calendrier principal, des bilans, des suggestions et de la synchronisation. Si tu désactives un suivi, son historique est conservé.",
+  "cycleNoEstimate": "Pour obtenir une estimation, indique une date de début et la durée habituelle de ton cycle, ou saisis quatre dates de début.",
+  "cycleMissed": "La date estimée est passée. Ajoute les dates manquantes pour actualiser l’estimation.",
+  "cycleOpen": "À la fin de tes règles, indique le dernier jour.",
+  "privateOnly": "L’enregistrement se fait séparément du journal. Les autres entrées du jour ne changeront pas.",
+  "editCheckIn": "Modifier le suivi du jour",
+  "privateDraft": "Tes modifications non enregistrées pour cette date sont incluses.",
+  "privateNoData": "Aucun relevé à cette date",
+  "editCounter": "Modifier le nombre",
+  "privateCounterHint": "Choisis une date pour ajouter des événements ou modifier leur nombre. Remets le compteur à zéro pour retirer la marque.",
+  "privateRestore": "Réactive le suivi pour voir ton historique. Les rappels restent désactivés jusqu’à ce que tu les réactives.",
+  "privateCounterHidden": "Pour voir le compteur dans « Ma journée », affiche le domaine « Relations ».",
+  "privateSave": "Enregistrer en privé"
 }

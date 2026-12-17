@@ -1552,4 +1552,56 @@ class StringsDe extends Strings {
 
   @override
   String get areaGood => 'Gut';
+
+  @override
+  String get relationshipPrivacy =>
+      'Die Notiz zu „Beziehungen“ erscheint im Tagesbericht. Den Zähler siehst du nur hier und im privaten Verlauf.';
+
+  @override
+  String get privateBoundary =>
+      'Private Einträge bleiben auf diesem Gerät. Sie erscheinen weder im Hauptkalender noch in Berichten oder Vorschlägen und werden nicht synchronisiert. Beim Ausschalten des Trackers bleibt der Verlauf erhalten.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Für eine Schätzung gib den Beginn deiner Periode und deine übliche Zykluslänge an oder trage vier Startdaten ein.';
+
+  @override
+  String get cycleMissed =>
+      'Der geschätzte Termin ist vorbei. Ergänze fehlende Daten, um die Schätzung zu aktualisieren.';
+
+  @override
+  String get cycleOpen =>
+      'Trage den letzten Tag ein, wenn deine Periode vorbei ist.';
+
+  @override
+  String get privateOnly =>
+      'Die Daten werden getrennt vom Tagebuch gespeichert. Andere Einträge für diesen Tag bleiben unverändert.';
+
+  @override
+  String get editCheckIn => 'Tageseinträge bearbeiten';
+
+  @override
+  String get privateDraft =>
+      'Deine ungespeicherten Änderungen für diesen Tag sind berücksichtigt.';
+
+  @override
+  String get privateNoData => 'Keine Einträge an diesem Tag';
+
+  @override
+  String get editCounter => 'Anzahl ändern';
+
+  @override
+  String get privateCounterHint =>
+      'Wähle einen Tag, um Ereignisse hinzuzufügen oder die Anzahl zu ändern. Mit null entfernst du die Markierung.';
+
+  @override
+  String get privateRestore =>
+      'Schalte den Tracker wieder ein, um deinen Verlauf zu sehen. Erinnerungen musst du separat aktivieren.';
+
+  @override
+  String get privateCounterHidden =>
+      'Blende den Bereich „Beziehungen“ ein, damit der Zähler unter „Mein Tag“ erscheint.';
+
+  @override
+  String get privateSave => 'Privat speichern';
 }

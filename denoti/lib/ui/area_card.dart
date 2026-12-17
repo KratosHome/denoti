@@ -462,7 +462,6 @@ class _AreaFields extends StatelessWidget {
               style: const TextStyle(fontSize: 12, color: _muted),
             ),
           ),
-        ?counter,
         const SizedBox(height: 14),
         Text(
           areaQuestion(s, area),
@@ -530,6 +529,7 @@ class _AreaFields extends StatelessWidget {
             color: color,
             onChanged: (text) => _answer(field, text),
           ),
+        ?counter,
       ],
     );
   }

@@ -1541,4 +1541,54 @@ class StringsEn extends Strings {
 
   @override
   String get areaGood => 'Good';
+
+  @override
+  String get relationshipPrivacy =>
+      'The relationship note appears in the day report. The counter is visible only here and in your private history.';
+
+  @override
+  String get privateBoundary =>
+      'Private marks stay on this device. They’re excluded from the general calendar, reports, suggestions and sync. Turning a tracker off keeps its saved history.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Add a start date and your usual cycle length, or log four start dates for an estimate.';
+
+  @override
+  String get cycleMissed =>
+      'The estimated date has passed. Add any missing dates to update the estimate.';
+
+  @override
+  String get cycleOpen => 'Add the last day when the period ends.';
+
+  @override
+  String get privateOnly =>
+      'Saved separately from the journal. This won’t change the day’s other entries.';
+
+  @override
+  String get editCheckIn => 'Edit daily details';
+
+  @override
+  String get privateDraft => 'Includes your unsaved changes for this date.';
+
+  @override
+  String get privateNoData => 'No marks on this date';
+
+  @override
+  String get editCounter => 'Edit count';
+
+  @override
+  String get privateCounterHint =>
+      'Pick a date to add or edit events. Set the count to zero to remove the mark.';
+
+  @override
+  String get privateRestore =>
+      'Turn the tracker back on to see your history. Reminders stay off until you enable them again.';
+
+  @override
+  String get privateCounterHidden =>
+      'To see the counter in your day, show the Relationships area.';
+
+  @override
+  String get privateSave => 'Save privately';
 }

@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'cycle_card.dart';
+
+part 'cycle_calendar.dart';
 
 const _accent = Color(0xffc2b0ff);
 const _pink = Color(0xffff93b2);
@@ -25,13 +28,21 @@ final _button = FilledButton.styleFrom(
 Future<void> showPeriodHistory(
   BuildContext context,
   JournalStore store,
-  VoidCallback onChanged,
-) {
+  VoidCallback onChanged, {
+  DateTime? initialDay,
+}) {
+  try {
+    if (!store.trackerSettings.cycle) return Future.value();
+  } on Object {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(Strings.of(context).readError)));
+    return Future.value();
+  }
   FocusManager.instance.primaryFocus?.unfocus();
   return _sheet(
     context,
     Strings.of(context).periodHistory,
-    _History(store, onChanged),
+    _History(store, onChanged, initialDay),
   );
 }
 
@@ -81,7 +92,8 @@ Future<void> _sheet(BuildContext context, String title, Widget child) =>
     );
 
 class _History extends StatefulWidget {
-  const _History(this.store, this.onChanged);
+  const _History(this.store, this.onChanged, this.initialDay);
+  final DateTime? initialDay;
   final JournalStore store;
   final VoidCallback onChanged;
 
@@ -90,6 +102,10 @@ class _History extends StatefulWidget {
 }
 
 class _HistoryState extends State<_History> {
+  final _today = DateUtils.dateOnly(DateTime.now());
+  late DateTime _month;
+  Set<DateTime> _marks = {};
+  Set<DateTime> _drafts = {};
   List<Period>? _periods;
   DateTime? _estimate;
   int? _usualLength;
@@ -97,15 +113,36 @@ class _HistoryState extends State<_History> {
   @override
   void initState() {
     super.initState();
+    final initial = widget.initialDay ?? _today;
+    _month = DateTime(initial.year, initial.month);
     _load();
   }
 
   void _load() {
     try {
       final store = widget.store;
-      final periods = store.periods();
       final settings = store.trackerSettings;
+      if (!settings.cycle) {
+        _periods = null;
+        return;
+      }
+      final periods = store.periods();
       _estimate = nextPeriod(periods, settings);
+      if (_month.isAfter(_today) && _month.isAfter(_estimate ?? _today)) {
+        _month = DateTime(_today.year, _today.month);
+      }
+      final last = DateTime(_month.year, _month.month + 1, 0);
+      final saved = store.readTracking(_month, last);
+      _marks = {
+        for (final e in saved.entries)
+          if (e.value.hasCycleData) e.key,
+      };
+      _drafts = {
+        for (final e in store.readTrackingDrafts(_month, last).entries)
+          if (e.value.copyWith(count: 0) !=
+              (saved[e.key] ?? const TrackDay()).copyWith(count: 0))
+            e.key,
+      };
       _usualLength = settings.periodLength;
       _periods = periods;
     } on Object {
@@ -113,16 +150,52 @@ class _HistoryState extends State<_History> {
     }
   }
 
+  void _changed() {
+    if (!mounted) return;
+    setState(_load);
+    widget.onChanged();
+  }
+
+  void _move(DateTime month) {
+    setState(() {
+      _month = DateTime(month.year, month.month);
+      _load();
+    });
+  }
+
+  Future<void> _editDay(BuildContext context, DateTime date) async {
+    final s = Strings.of(context);
+    final TrackDay saved;
+    final TrackDay initial;
+    final store = widget.store;
+    try {
+      if (!store.trackerSettings.cycle || date.isAfter(_today)) return;
+      saved = store.readTracking(date, date)[date] ?? const TrackDay();
+      initial = store.readTrackingDrafts(date, date)[date] ?? saved;
+    } on Object {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.readError)));
+      return;
+    }
+    await _sheet(
+      context,
+      s.editCheckIn,
+      _CycleDayEditor(
+        store: store,
+        date: date,
+        initial: initial.copyWith(count: 0),
+        saved: saved.copyWith(count: 0),
+        onSaved: _changed,
+      ),
+    );
+  }
+
   void _edit([Period? period]) {
     final s = Strings.of(context);
     _sheet(
       context,
       period == null ? s.addPeriod : s.editPeriod,
-      _Editor(widget.store, period, _usualLength, () {
-        if (!mounted) return;
-        setState(_load);
-        widget.onChanged();
-      }),
+      _Editor(widget.store, period, _usualLength, _changed),
     );
   }
 
@@ -141,13 +214,12 @@ class _HistoryState extends State<_History> {
     }
     final date = DateFormat.yMMMd(s.localeName);
     final numbers = NumberFormat.decimalPattern(s.localeName);
-    final today = DateUtils.dateOnly(DateTime.now());
     final estimate = _estimate;
+    final open = periods.isNotEmpty && periods.last.end == null;
     final showEstimate =
         estimate != null &&
-        periods.isNotEmpty &&
-        !estimate.isBefore(today) &&
-        estimate.isAfter(periods.last.end ?? periods.last.start);
+        !estimate.isBefore(_today) &&
+        !(open && estimate == _today);
     return ListView.separated(
       shrinkWrap: true,
       padding: const EdgeInsets.only(bottom: 20),
@@ -159,20 +231,53 @@ class _HistoryState extends State<_History> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (showEstimate) ...[
-                Text(s.estimatedStart, style: _caption),
-                Text(
-                  date.format(estimate),
-                  style: _title.copyWith(color: _pink, fontSize: 21),
+                Material(
+                  color: _tile,
+                  shape: _shape,
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    key: const ValueKey('cycle-forecast'),
+                    title: Text(s.estimatedStart, style: _caption),
+                    subtitle: Text(
+                      date.format(estimate),
+                      style: _title.copyWith(color: _accent, fontSize: 20),
+                    ),
+                    trailing: const Icon(
+                      Icons.calendar_month_outlined,
+                      color: _accent,
+                    ),
+                    onTap: () => _move(estimate),
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Text(s.estimateHint, style: _caption),
-                const SizedBox(height: 16),
+                const SizedBox(height: 6),
+                Text(s.estimateHint, style: _caption.copyWith(fontSize: 12)),
               ],
-              if (periods.isEmpty)
+              if (open || !showEstimate)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Text(s.noPeriods, style: _caption),
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    periods.isEmpty
+                        ? s.noPeriods
+                        : open
+                        ? s.cycleOpen
+                        : estimate == null
+                        ? s.cycleNoEstimate
+                        : s.cycleMissed,
+                    style: _caption,
+                  ),
                 ),
+              const SizedBox(height: 12),
+              _CycleCalendar(
+                month: _month,
+                today: _today,
+                periods: periods,
+                marks: _marks,
+                drafts: _drafts,
+                estimate: showEstimate ? estimate : null,
+                onMove: _move,
+                onSelect: (date) => _editDay(context, date),
+              ),
+              const SizedBox(height: 14),
               FilledButton.icon(
                 key: const ValueKey('period-add'),
                 style: _button,
@@ -184,8 +289,15 @@ class _HistoryState extends State<_History> {
               TextButton.icon(
                 key: const ValueKey('cycle-checkins'),
                 icon: const Icon(Icons.event_note_rounded),
-                onPressed: () =>
-                    _sheet(context, s.cycleDetails, _CheckIns(widget.store)),
+                onPressed: () => _sheet(
+                  context,
+                  s.cycleDetails,
+                  _CheckIns(
+                    widget.store,
+                    _month.isAfter(_today) ? _today : _month,
+                    _editDay,
+                  ),
+                ),
                 label: Text(s.cycleDetails, textAlign: TextAlign.center),
               ),
             ],
@@ -195,7 +307,7 @@ class _HistoryState extends State<_History> {
         final period = periods[index];
         final start = period.start;
         final end = period.end;
-        final duration = dayDistance(start, end ?? today) + 1;
+        final duration = dayDistance(start, end ?? _today) + 1;
         final cycleLength = index < periods.length - 1
             ? dayDistance(start, periods[index + 1].start)
             : null;
@@ -237,7 +349,9 @@ class _HistoryState extends State<_History> {
 }
 
 class _CheckIns extends StatefulWidget {
-  const _CheckIns(this.store);
+  const _CheckIns(this.store, this.initial, this.onEdit);
+  final DateTime initial;
+  final Future<void> Function(BuildContext, DateTime) onEdit;
   final JournalStore store;
 
   @override
@@ -246,7 +360,7 @@ class _CheckIns extends StatefulWidget {
 
 class _CheckInsState extends State<_CheckIns> {
   final _today = DateTime.now();
-  late DateTime _month = DateTime(_today.year, _today.month);
+  late DateTime _month = DateTime(widget.initial.year, widget.initial.month);
   List<MapEntry<DateTime, TrackDay>>? _days;
 
   @override
@@ -290,19 +404,41 @@ class _CheckInsState extends State<_CheckIns> {
       child: Material(
         shape: _shape,
         color: _tile,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(date.format(row.key), style: _title.copyWith(color: _pink)),
-              const SizedBox(height: 6),
-              if (flow.isNotEmpty) Text('${s.flow} · $flow', style: _caption),
-              if (feeling.isNotEmpty)
-                Text('${s.feeling} · $feeling', style: _caption),
-              if (symptoms.isNotEmpty)
-                Text(symptoms.join(' · '), style: _caption),
-            ],
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () async {
+            await widget.onEdit(context, row.key);
+            if (mounted) setState(_load);
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        date.format(row.key),
+                        style: _title.copyWith(color: _pink),
+                      ),
+                    ),
+                    Icon(
+                      Icons.edit_outlined,
+                      color: _accent,
+                      size: 18,
+                      semanticLabel: s.editCheckIn,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                if (flow.isNotEmpty) Text('${s.flow} · $flow', style: _caption),
+                if (feeling.isNotEmpty)
+                  Text('${s.feeling} · $feeling', style: _caption),
+                if (symptoms.isNotEmpty)
+                  Text(symptoms.join(' · '), style: _caption),
+              ],
+            ),
           ),
         ),
       ),

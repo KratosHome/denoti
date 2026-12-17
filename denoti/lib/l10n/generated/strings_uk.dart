@@ -1537,4 +1537,54 @@ class StringsUk extends Strings {
 
   @override
   String get areaGood => 'Добре';
+
+  @override
+  String get relationshipPrivacy =>
+      'Нотатка про стосунки потрапляє до звіту за день. Лічильник бачиш лише тут і в приватній історії.';
+
+  @override
+  String get privateBoundary =>
+      'Приватні позначки залишаються на пристрої. Вони не потрапляють у загальний календар, звіти, підказки й синхронізацію. Вимкнення трекера зберігає історію.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Для прогнозу додай дату початку й звичну тривалість циклу або вкажи чотири дати початку.';
+
+  @override
+  String get cycleMissed =>
+      'Орієнтовна дата вже минула. Додай пропущені дати, щоб оновити прогноз.';
+
+  @override
+  String get cycleOpen => 'Коли менструація завершиться, вкажи останній день.';
+
+  @override
+  String get privateOnly =>
+      'Зберігається окремо від щоденника. Інші записи за цей день залишаться без змін.';
+
+  @override
+  String get editCheckIn => 'Змінити відмітки за день';
+
+  @override
+  String get privateDraft => 'Враховано незбережені зміни за цю дату.';
+
+  @override
+  String get privateNoData => 'За цю дату немає позначок';
+
+  @override
+  String get editCounter => 'Змінити кількість';
+
+  @override
+  String get privateCounterHint =>
+      'Вибери дату, щоб додати або змінити кількість подій. Щоб прибрати позначку, встанови нуль.';
+
+  @override
+  String get privateRestore =>
+      'Увімкни трекер знову, щоб побачити історію. Нагадування потрібно ввімкнути окремо.';
+
+  @override
+  String get privateCounterHidden =>
+      'Щоб бачити лічильник у дні, увімкни показ сфери «Стосунки».';
+
+  @override
+  String get privateSave => 'Зберегти приватно';
 }

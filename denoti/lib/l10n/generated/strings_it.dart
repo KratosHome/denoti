@@ -1549,4 +1549,56 @@ class StringsIt extends Strings {
 
   @override
   String get areaGood => 'Bene';
+
+  @override
+  String get relationshipPrivacy =>
+      'La nota di «Relazioni» compare nel riepilogo del giorno. Il contatore è visibile solo qui e nella cronologia privata.';
+
+  @override
+  String get privateBoundary =>
+      'I dati privati restano su questo dispositivo. Non compaiono nel calendario principale, nei riepiloghi o nei suggerimenti e non si sincronizzano. Se disattivi un monitoraggio, la cronologia viene conservata.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Per ottenere una stima, indica la data di inizio e la durata abituale del ciclo oppure registra quattro date di inizio.';
+
+  @override
+  String get cycleMissed =>
+      'La data prevista è passata. Aggiungi le date mancanti per aggiornare la stima.';
+
+  @override
+  String get cycleOpen =>
+      'Quando finiscono le mestruazioni, indica l’ultimo giorno.';
+
+  @override
+  String get privateOnly =>
+      'I dati vengono salvati separatamente dal diario. Le altre registrazioni del giorno restano invariate.';
+
+  @override
+  String get editCheckIn => 'Modifica i dati del giorno';
+
+  @override
+  String get privateDraft =>
+      'Sono incluse le modifiche non salvate per questa data.';
+
+  @override
+  String get privateNoData => 'Nessun dato per questa data';
+
+  @override
+  String get editCounter => 'Modifica il conteggio';
+
+  @override
+  String get privateCounterHint =>
+      'Scegli una data per aggiungere eventi o modificarne il numero. Azzera il contatore per rimuovere il segno.';
+
+  @override
+  String get privateRestore =>
+      'Riattiva il monitoraggio per vedere la cronologia. I promemoria vanno riattivati separatamente.';
+
+  @override
+  String get privateCounterHidden =>
+      'Per vedere il contatore in «La mia giornata», mostra l’ambito «Relazioni».';
+
+  @override
+  String get privateSave => 'Salva in privato';
 }

@@ -1487,4 +1487,47 @@ class StringsZh extends Strings {
 
   @override
   String get areaGood => '不错';
+
+  @override
+  String get relationshipPrivacy => '“人际关系”中的笔记会出现在当日报告中。计数器仅在此处和私密历史记录中显示。';
+
+  @override
+  String get privateBoundary =>
+      '私密标记仅保存在这台设备上，不会出现在主日历、报告或建议中，也不会同步。关闭记录功能后，历史记录仍会保留。';
+
+  @override
+  String get cycleNoEstimate => '请输入月经开始日期和平时的周期天数，或记录四次月经开始日期，即可查看预测。';
+
+  @override
+  String get cycleMissed => '预计日期已过。请补上遗漏的日期，以更新预测。';
+
+  @override
+  String get cycleOpen => '月经结束后，请记录最后一天的日期。';
+
+  @override
+  String get privateOnly => '单独保存，不会写入日记，也不会改变当天的其他记录。';
+
+  @override
+  String get editCheckIn => '编辑当日详情';
+
+  @override
+  String get privateDraft => '已包含你在这一天尚未保存的更改。';
+
+  @override
+  String get privateNoData => '当天没有标记';
+
+  @override
+  String get editCounter => '编辑次数';
+
+  @override
+  String get privateCounterHint => '选择日期即可添加或修改次数。设为 0 可移除标记。';
+
+  @override
+  String get privateRestore => '重新开启记录功能即可查看历史记录。提醒需要单独重新开启。';
+
+  @override
+  String get privateCounterHidden => '请显示“人际关系”板块，即可在“我的一天”中查看计数器。';
+
+  @override
+  String get privateSave => '私密保存';
 }

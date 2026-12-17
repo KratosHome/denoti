@@ -1,0 +1,308 @@
+import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/l10n/generated/strings_uk.dart';
+import 'package:denoti/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+final _s = StringsUk();
+const _emoji = '🍒';
+Finder _key<T extends Object>(T value) => find.byKey(ValueKey(value));
+Finder _inside(String id, String text) =>
+    find.descendant(of: _key(id), matching: find.text(text));
+
+extension on WidgetTester {
+  Future<Finder> reveal<T extends Object>(T id) async {
+    final control = _key(id);
+    expect(control, findsOneWidget, reason: '$id');
+    if (control.hitTestable().evaluate().isEmpty) {
+      await Scrollable.ensureVisible(element(control), alignment: .5);
+      await pumpAndSettle();
+    }
+    expect(control.hitTestable(), findsOneWidget, reason: '$id');
+    return control;
+  }
+
+  Future<void> choose<T extends Object>(T id) async {
+    await tap(await reveal(id));
+    await pumpAndSettle();
+    if (id == 'save-day') {
+      await pump(const Duration(seconds: 3));
+      await pumpAndSettle();
+    }
+  }
+
+  Future<void> toggleTrackers() async {
+    await choose('tab-3');
+    await choose('settings-trackers');
+    await choose('tracker-counter');
+    await choose('tracker-cycle');
+    await choose('tracker-save');
+    await choose('tab-0');
+  }
+
+  void expectDayMark(String? state) {
+    final date = _key('day-0');
+    final dot = find.descendant(of: date, matching: find.byType(CircleAvatar));
+    expect(
+      widget<CircleAvatar>(dot).backgroundColor,
+      state == null ? equals(Colors.transparent) : isNot(Colors.transparent),
+    );
+    final tile = find
+        .ancestor(
+          of: date,
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.selected == true,
+          ),
+        )
+        .first;
+    expect(widget<Semantics>(tile).properties.value, state);
+  }
+}
+
+void _expectNoPrivateDetails({Finder? within}) {
+  for (final detail in [
+    find.textContaining(_emoji),
+    find.textContaining(_s.pain),
+    find.textContaining(_s.flow),
+    find.text(_s.relationshipPrivacy),
+    find.byTooltip(_s.counterStats),
+    find.byTooltip(_s.periodHistory),
+    _key('counter-value'),
+    _key('cycle-card'),
+  ]) {
+    expect(
+      within == null ? detail : find.descendant(of: within, matching: detail),
+      findsNothing,
+    );
+  }
+}
+
+void main() {
+  late JournalStore store;
+  late DateTime today;
+  late String iso;
+
+  setUp(() {
+    today = DateUtils.dateOnly(DateTime.now());
+    iso = today.toIso8601String().substring(0, 10);
+    store = JournalStore.memory()
+      ..markStarted()
+      ..setLanguage('uk')
+      ..setTrackerSettings(
+        const TrackerSettings(counter: true, cycle: true, emoji: _emoji),
+      );
+    addTearDown(store.close);
+  });
+
+  Future<void> open(WidgetTester t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(402, 874);
+    addTearDown(t.view.reset);
+    await t.pumpWidget(Denoti(store: store));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('The day strip marks only journal entries and journal edits', (
+    t,
+  ) async {
+    await open(t);
+    t.expectDayMark(null);
+    await t.choose('counter-plus');
+    t.expectDayMark(null);
+    await t.choose('save-day');
+    t.expectDayMark(null);
+    await t.choose('mood-4');
+    t.expectDayMark(_s.draft);
+    await t.choose('save-day');
+    t.expectDayMark(_s.savedState);
+    await t.choose('symptom-pain');
+    t.expectDayMark(_s.savedState);
+  });
+
+  testWidgets(
+    'Older drafts hide private-only changes and redact mixed drafts',
+    (t) async {
+      final mixed = DateUtils.addDaysToDate(today, -6);
+      final privateOnly = DateUtils.addDaysToDate(today, -7);
+      final privateEdit = DateUtils.addDaysToDate(today, -8);
+      const saved = (mood: 3, note: 'Запис без змін');
+      const note = (mood: null, note: 'Плани на вихідні');
+      const tracking = TrackDay(count: 2, flow: 1, pain: true);
+      store
+        ..writeDraft(mixed, const DaySnapshot(entry: note, tracking: tracking))
+        ..writeDraft(privateOnly, const DaySnapshot(tracking: tracking))
+        ..save(privateEdit, saved)
+        ..writeDraft(
+          privateEdit,
+          const DaySnapshot(entry: saved, tracking: tracking),
+        );
+      await open(t);
+      await t.choose('day-actions');
+      await t.choose('older-drafts');
+      expect(_key(('older-draft', privateOnly)), findsNothing);
+      expect(_key(('older-draft', privateEdit)), findsNothing);
+      await t.choose(('older-draft', mixed));
+      expect(find.text(note.note), findsOneWidget);
+      _expectNoPrivateDetails(within: find.byType(BottomSheet));
+      for (final date in [mixed, privateOnly, privateEdit]) {
+        expect(store.readDraft(date)?.tracking, tracking);
+      }
+    },
+  );
+
+  testWidgets(
+    'Two taps and a cycle check-in survive hiding without marking the journal',
+    (t) async {
+      store.putPeriod(Period(start: today));
+      await open(t);
+      await t.choose('counter-plus');
+      await t.choose('counter-plus');
+      await t.choose('symptom-pain');
+      await t.choose('save-day');
+      await t.toggleTrackers();
+      expect(_key('counter-history'), findsNothing);
+      expect(_key('cycle-history'), findsNothing);
+      expect(find.text(_s.relationshipPrivacy), findsNothing);
+      await t.toggleTrackers();
+      expect(find.text(_s.relationshipPrivacy), findsOneWidget);
+      await t.choose('counter-history');
+      expect(find.text('$_emoji 2'), findsOneWidget);
+      expect(_inside('counter-day-${today.day}', '×2'), findsOneWidget);
+      await t.choose('counter-close');
+      await t.choose('cycle-history');
+      expect(_key('cycle-dot-$iso'), findsOneWidget);
+      expect(_key('period-edit-$iso'), findsOneWidget);
+      await t.choose('cycle-checkins');
+      expect(_inside('cycle-checkin-$iso', _s.pain), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.textContaining(_emoji),
+        ),
+        findsNothing,
+      );
+      for (var i = 0; i < 2; i++) {
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+      }
+      await t.choose('tab-2');
+      expect(find.text(_s.weekEmpty), findsOneWidget);
+      expect(_key('recent-$iso'), findsNothing);
+      _expectNoPrivateDetails();
+      await t.choose('stats-calendar');
+      expect(_key('calendar-day-$iso'), findsOneWidget);
+      expect(_key('calendar-mark-$iso'), findsNothing);
+      expect(find.text(_s.monthEmpty), findsOneWidget);
+      _expectNoPrivateDetails();
+    },
+  );
+
+  testWidgets(
+    'Saving a draft counter privately leaves the note and cycle pending',
+    (t) async {
+      const note = 'План на завтра';
+      await open(t);
+      await t.enterText(await t.reveal('day-note'), note);
+      await t.pumpAndSettle();
+      await t.choose('counter-plus');
+      await t.choose('counter-plus');
+      await t.choose('symptom-pain');
+      await t.choose('counter-history');
+      expect(
+        _inside('counter-edit', '${_s.draft} · $_emoji ×2'),
+        findsOneWidget,
+      );
+      await t.choose('counter-edit');
+      expect(find.text(_s.privateDraft), findsOneWidget);
+      expect(
+        t.widget<TextField>(_key('private-counter-value')).controller!.text,
+        '2',
+      );
+      await t.choose('private-counter-minus');
+      await t.choose('private-counter-save');
+      expect(_inside('counter-day-${today.day}', '×1'), findsOneWidget);
+      await t.choose('counter-close');
+      expect(store.readBetween(today, today), isEmpty);
+      expect(store.readTracking(today, today)[today], const TrackDay(count: 1));
+      final draft = store.readDraft(today)!;
+      expect(draft.entry.note, note);
+      expect(draft.tracking, const TrackDay(count: 1, pain: true));
+      await t.choose('save-day');
+      expect(store.readBetween(today, today)[today]?.note, note);
+      expect(store.readTracking(today, today)[today], draft.tracking);
+      expect(store.readDraft(today), isNull);
+    },
+  );
+
+  testWidgets(
+    'Settings can add and clear a past count without publishing a day',
+    (t) async {
+      final older = DateTime(today.year, today.month - 1, 5);
+      await open(t);
+      await t.choose('tab-3');
+      await t.choose('settings-trackers');
+      await t.choose('tracker-counter-history');
+      await t.choose('counter-prev');
+      await t.choose('counter-day-5');
+      await t.choose('counter-edit');
+      await t.choose('private-counter-plus');
+      await t.choose('private-counter-save');
+      expect(_inside('counter-day-5', '×1'), findsOneWidget);
+      expect(store.readTracking(older, older)[older], const TrackDay(count: 1));
+      expect(store.readBetween(older, older), isEmpty);
+      await t.choose('counter-edit');
+      await t.enterText(await t.reveal('private-counter-value'), '0');
+      await t.pumpAndSettle();
+      await t.choose('private-counter-save');
+      expect(_inside('counter-edit', _s.privateNoData), findsOneWidget);
+      expect(store.readTracking(older, older), isEmpty);
+      expect(store.readBetween(older, older), isEmpty);
+      expect(store.readDraft(older), isNull);
+    },
+  );
+
+  testWidgets('Clearing the last note keeps a counter added in the same edit', (
+    t,
+  ) async {
+    store.save(today, (mood: null, note: 'Старий запис'));
+    await open(t);
+    await t.choose('edit-day');
+    await t.enterText(await t.reveal('day-note'), '');
+    await t.pumpAndSettle();
+    await t.choose('counter-plus');
+    await t.choose('save-day');
+    await t.choose('confirm-delete-day');
+    expect(store.readBetween(today, today), isEmpty);
+    expect(store.readTracking(today, today)[today], const TrackDay(count: 1));
+    expect(store.readDraft(today), isNull);
+    t.expectDayMark(null);
+  });
+
+  testWidgets(
+    'An ordinary relationship note remains readable without private details',
+    (t) async {
+      const note = 'Домовилися про подорож.';
+      await open(t);
+      await t.choose('flow-2');
+      await t.choose('symptom-pain');
+      await t.choose('counter-plus');
+      await t.enterText(await t.reveal('area-love-note'), note);
+      await t.pumpAndSettle();
+      await t.choose('save-day');
+      expect(
+        store.readTracking(today, today)[today],
+        const TrackDay(count: 1, flow: 2, pain: true),
+      );
+      await t.choose('tab-2');
+      _expectNoPrivateDetails();
+      await t.choose('recent-$iso');
+      expect(_inside('archive-area-love', note), findsOneWidget);
+      _expectNoPrivateDetails();
+      await t.choose('archive-close');
+      await t.choose('stats-calendar');
+      expect(_key('calendar-mark-$iso'), findsOneWidget);
+      expect(_inside('calendar-area-love', note), findsOneWidget);
+      _expectNoPrivateDetails();
+    },
+  );
+}

@@ -77,18 +77,6 @@ class CycleCard extends StatelessWidget {
     onPeriodsChanged();
   }
 
-  DateTime? _estimate() {
-    if (dayDistance(today, day) != 0 || periods.isEmpty) return null;
-    final date = nextPeriod(periods, settings);
-    final last = periods.last;
-    if (date == null ||
-        dayDistance(today, date) < 0 ||
-        dayDistance(last.end ?? last.start, date) <= 0) {
-      return null;
-    }
-    return date;
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
@@ -108,7 +96,8 @@ class CycleCard extends StatelessWidget {
       (true, null) => ('cycle-start', s.periodStart),
       (true, _) => ('cycle-end', s.periodEnd),
     };
-    final estimate = _estimate();
+    final isToday = dayDistance(today, day) == 0;
+    final estimate = isToday ? nextPeriod(periods, settings) : null;
     final number = NumberFormat.decimalPattern(s.localeName);
     final date = DateFormat.MMMMd(s.localeName);
     return JournalCard(
@@ -171,13 +160,17 @@ class CycleCard extends StatelessWidget {
               ),
             ],
           ),
-          if (estimate != null) ...[
+          if (estimate != null &&
+              dayDistance(today, estimate) >= (open == null ? 0 : 1)) ...[
             const SizedBox(height: 6),
             Text(
               '${s.estimatedStart} · ${date.format(estimate)}',
               style: _label,
             ),
             Text(s.estimateHint, style: _caption),
+          ] else if (isToday && estimate != null && open == null) ...[
+            const SizedBox(height: 6),
+            Text(s.cycleMissed, style: _caption),
           ],
           const SizedBox(height: 10),
           FilledButton(
@@ -195,50 +188,74 @@ class CycleCard extends StatelessWidget {
             child: Text(actionLabel, textAlign: TextAlign.center),
           ),
           const SizedBox(height: 12),
-          _choices(
-            'flow',
-            s.flow,
-            [s.lightFlow, s.mediumFlow, s.heavyFlow],
-            entry.flow,
-            (value) => onChanged(entry.copyWith(flow: value)),
-          ),
-          const SizedBox(height: 6),
-          _choices(
-            'feeling',
-            s.feeling,
-            [s.mood2, s.mood3, s.mood4],
-            entry.feeling,
-            (value) => onChanged(entry.copyWith(feeling: value)),
-          ),
-          const SizedBox(height: 10),
-          Text(s.symptoms, style: _label),
-          Wrap(
-            spacing: 6,
-            children: [
-              _symptom(
-                'pain',
-                s.pain,
-                entry.pain,
-                (v) => entry.copyWith(pain: v),
-              ),
-              _symptom(
-                'tired',
-                s.tired,
-                entry.tired,
-                (v) => entry.copyWith(tired: v),
-              ),
-              _symptom(
-                'bloating',
-                s.bloating,
-                entry.bloating,
-                (v) => entry.copyWith(bloating: v),
-              ),
-            ],
-          ),
+          CycleCheckInFields(entry: entry, onChanged: onChanged),
           const SizedBox(height: 4),
           Text(s.cycleDayHint, style: _caption),
         ],
       ),
+    );
+  }
+}
+
+class CycleCheckInFields extends StatelessWidget {
+  const CycleCheckInFields({
+    super.key,
+    required this.entry,
+    required this.onChanged,
+    this.keyPrefix = '',
+  });
+
+  final TrackDay entry;
+  final ValueChanged<TrackDay> onChanged;
+  final String keyPrefix;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _choices(
+          'flow',
+          s.flow,
+          [s.lightFlow, s.mediumFlow, s.heavyFlow],
+          entry.flow,
+          (value) => onChanged(entry.copyWith(flow: value)),
+        ),
+        const SizedBox(height: 6),
+        _choices(
+          'feeling',
+          s.feeling,
+          [s.mood2, s.mood3, s.mood4],
+          entry.feeling,
+          (value) => onChanged(entry.copyWith(feeling: value)),
+        ),
+        const SizedBox(height: 10),
+        Text(s.symptoms, style: _label),
+        Wrap(
+          spacing: 6,
+          children: [
+            _symptom(
+              'pain',
+              s.pain,
+              entry.pain,
+              (v) => entry.copyWith(pain: v),
+            ),
+            _symptom(
+              'tired',
+              s.tired,
+              entry.tired,
+              (v) => entry.copyWith(tired: v),
+            ),
+            _symptom(
+              'bloating',
+              s.bloating,
+              entry.bloating,
+              (v) => entry.copyWith(bloating: v),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -263,7 +280,7 @@ class CycleCard extends StatelessWidget {
           children: [
             for (int i = 1; i <= options.length; i++)
               IconButton(
-                key: ValueKey('$id-$i'),
+                key: ValueKey('$keyPrefix$id-$i'),
                 tooltip: '$label · ${options[i - 1]}',
                 isSelected: i == selected,
                 onPressed: () => onSelect(i == selected ? 0 : i),
@@ -310,7 +327,7 @@ class CycleCard extends StatelessWidget {
     bool selected,
     TrackDay Function(bool) update,
   ) => FilterChip(
-    key: ValueKey('symptom-$id'),
+    key: ValueKey('${keyPrefix}symptom-$id'),
     label: Text(label),
     selected: selected,
     backgroundColor: const Color(0xff11162b),

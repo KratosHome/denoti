@@ -1550,4 +1550,56 @@ class StringsNl extends Strings {
 
   @override
   String get areaGood => 'Goed';
+
+  @override
+  String get relationshipPrivacy =>
+      'De notitie bij ‘Relaties’ staat in je dagoverzicht. De teller zie je alleen hier en in je privégeschiedenis.';
+
+  @override
+  String get privateBoundary =>
+      'Privéregistraties blijven op dit apparaat. Ze verschijnen niet in de hoofdkalender, overzichten of suggesties en worden niet gesynchroniseerd. Als je een tracker uitschakelt, blijft de geschiedenis bewaard.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Vul voor een schatting een begindatum en je gebruikelijke cyclusduur in, of registreer vier begindatums.';
+
+  @override
+  String get cycleMissed =>
+      'De geschatte datum is voorbij. Vul ontbrekende datums in om de schatting bij te werken.';
+
+  @override
+  String get cycleOpen =>
+      'Vul de laatste dag in zodra je menstruatie voorbij is.';
+
+  @override
+  String get privateOnly =>
+      'Dit wordt apart van je dagboek bewaard. Andere registraties voor deze dag blijven ongewijzigd.';
+
+  @override
+  String get editCheckIn => 'Daggegevens wijzigen';
+
+  @override
+  String get privateDraft =>
+      'Je nog niet bewaarde wijzigingen voor deze datum zijn meegenomen.';
+
+  @override
+  String get privateNoData => 'Geen registraties op deze datum';
+
+  @override
+  String get editCounter => 'Aantal wijzigen';
+
+  @override
+  String get privateCounterHint =>
+      'Kies een datum om gebeurtenissen toe te voegen of het aantal te wijzigen. Zet de teller op nul om de markering te verwijderen.';
+
+  @override
+  String get privateRestore =>
+      'Schakel de tracker weer in om je geschiedenis te zien. Herinneringen moet je apart weer inschakelen.';
+
+  @override
+  String get privateCounterHidden =>
+      'Toon het levensgebied ‘Relaties’ om de teller bij ‘Mijn dag’ te zien.';
+
+  @override
+  String get privateSave => 'Bewaar privé';
 }

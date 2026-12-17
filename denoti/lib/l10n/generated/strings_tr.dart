@@ -1540,4 +1540,55 @@ class StringsTr extends Strings {
 
   @override
   String get areaGood => 'İyi';
+
+  @override
+  String get relationshipPrivacy =>
+      '“İlişkiler” notu günün raporunda yer alır. Sayacı yalnızca burada ve özel geçmişinde görebilirsin.';
+
+  @override
+  String get privateBoundary =>
+      'Özel kayıtlar bu cihazda kalır. Ana takvimde, raporlarda ve önerilerde görünmez, eşitlenmez. Takibi kapattığında geçmişin korunur.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Tahmin için başlangıç tarihini ve normal döngü süreni gir veya dört başlangıç tarihi kaydet.';
+
+  @override
+  String get cycleMissed =>
+      'Tahmini tarih geçti. Tahmini güncellemek için eksik tarihleri ekle.';
+
+  @override
+  String get cycleOpen => 'Adetin bittiğinde son günü işaretle.';
+
+  @override
+  String get privateOnly =>
+      'Günlükten ayrı kaydedilir. O güne ait diğer kayıtlar değişmez.';
+
+  @override
+  String get editCheckIn => 'Günlük kayıtları düzenle';
+
+  @override
+  String get privateDraft =>
+      'Bu tarih için henüz kaydetmediğin değişiklikler de dahil.';
+
+  @override
+  String get privateNoData => 'Bu tarihte kayıt yok';
+
+  @override
+  String get editCounter => 'Sayıyı değiştir';
+
+  @override
+  String get privateCounterHint =>
+      'Etkinlik eklemek veya sayısını değiştirmek için bir tarih seç. İşareti kaldırmak için sayacı sıfırla.';
+
+  @override
+  String get privateRestore =>
+      'Geçmişini görmek için takibi yeniden aç. Hatırlatmaları ayrıca açman gerekir.';
+
+  @override
+  String get privateCounterHidden =>
+      'Sayacı “Günüm” bölümünde görmek için “İlişkiler” alanını görünür yap.';
+
+  @override
+  String get privateSave => 'Özel olarak kaydet';
 }

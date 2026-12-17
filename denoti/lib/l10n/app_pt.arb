@@ -484,5 +484,19 @@
   "areaFieldOptional": "Todos os campos são opcionais.",
   "areaFieldAdded": "Campo adicionado",
   "areaDayDraft": "As alterações ficam no rascunho até você salvar o registro do dia.",
-  "areaGood": "Bom"
+  "areaGood": "Bom",
+  "relationshipPrivacy": "A nota de “Relacionamentos” aparece no resumo do dia. O contador só aparece aqui e no seu histórico privado.",
+  "privateBoundary": "Os registros privados ficam neste dispositivo. Não aparecem no calendário principal, nos resumos nem nas sugestões e não são sincronizados. Desativar o acompanhamento mantém o histórico.",
+  "cycleNoEstimate": "Para obter uma estimativa, informe a data de início e a duração habitual do ciclo ou registre quatro datas de início.",
+  "cycleMissed": "A data prevista já passou. Adicione as datas que faltam para atualizar a estimativa.",
+  "cycleOpen": "Quando a menstruação terminar, marque o último dia.",
+  "privateOnly": "Os dados são salvos separadamente do diário. Os demais registros do dia ficam como estão.",
+  "editCheckIn": "Editar registros do dia",
+  "privateDraft": "Inclui as alterações que você ainda não salvou para esta data.",
+  "privateNoData": "Nenhum registro nesta data",
+  "editCounter": "Alterar quantidade",
+  "privateCounterHint": "Escolha uma data para adicionar eventos ou alterar a quantidade. Zere o contador para remover a marcação.",
+  "privateRestore": "Reative o acompanhamento para ver o histórico. Os lembretes precisam ser reativados separadamente.",
+  "privateCounterHidden": "Para ver o contador em “Meu dia”, exiba a área “Relacionamentos”.",
+  "privateSave": "Salvar em modo privado"
 }

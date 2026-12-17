@@ -484,5 +484,19 @@
   "areaFieldOptional": "Alle Felder sind optional.",
   "areaFieldAdded": "Feld hinzugefügt",
   "areaDayDraft": "Änderungen bleiben im Entwurf, bis du den Tageseintrag speicherst.",
-  "areaGood": "Gut"
+  "areaGood": "Gut",
+  "relationshipPrivacy": "Die Notiz zu „Beziehungen“ erscheint im Tagesbericht. Den Zähler siehst du nur hier und im privaten Verlauf.",
+  "privateBoundary": "Private Einträge bleiben auf diesem Gerät. Sie erscheinen weder im Hauptkalender noch in Berichten oder Vorschlägen und werden nicht synchronisiert. Beim Ausschalten des Trackers bleibt der Verlauf erhalten.",
+  "cycleNoEstimate": "Für eine Schätzung gib den Beginn deiner Periode und deine übliche Zykluslänge an oder trage vier Startdaten ein.",
+  "cycleMissed": "Der geschätzte Termin ist vorbei. Ergänze fehlende Daten, um die Schätzung zu aktualisieren.",
+  "cycleOpen": "Trage den letzten Tag ein, wenn deine Periode vorbei ist.",
+  "privateOnly": "Die Daten werden getrennt vom Tagebuch gespeichert. Andere Einträge für diesen Tag bleiben unverändert.",
+  "editCheckIn": "Tageseinträge bearbeiten",
+  "privateDraft": "Deine ungespeicherten Änderungen für diesen Tag sind berücksichtigt.",
+  "privateNoData": "Keine Einträge an diesem Tag",
+  "editCounter": "Anzahl ändern",
+  "privateCounterHint": "Wähle einen Tag, um Ereignisse hinzuzufügen oder die Anzahl zu ändern. Mit null entfernst du die Markierung.",
+  "privateRestore": "Schalte den Tracker wieder ein, um deinen Verlauf zu sehen. Erinnerungen musst du separat aktivieren.",
+  "privateCounterHidden": "Blende den Bereich „Beziehungen“ ein, damit der Zähler unter „Mein Tag“ erscheint.",
+  "privateSave": "Privat speichern"
 }

@@ -1537,4 +1537,55 @@ class StringsVi extends Strings {
 
   @override
   String get areaGood => 'Tốt';
+
+  @override
+  String get relationshipPrivacy =>
+      'Ghi chú về mối quan hệ xuất hiện trong báo cáo ngày. Bộ đếm chỉ hiển thị ở đây và trong lịch sử riêng tư.';
+
+  @override
+  String get privateBoundary =>
+      'Các dấu riêng tư chỉ được lưu trên thiết bị này, không xuất hiện trong lịch chung, báo cáo hay gợi ý và không được đồng bộ. Khi tắt theo dõi, lịch sử vẫn được giữ lại.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Để xem dự đoán, hãy nhập ngày bắt đầu kỳ kinh và độ dài chu kỳ thông thường hoặc ghi lại ngày bắt đầu của bốn kỳ kinh.';
+
+  @override
+  String get cycleMissed =>
+      'Đã qua ngày dự kiến. Hãy thêm những ngày còn thiếu để cập nhật dự đoán.';
+
+  @override
+  String get cycleOpen => 'Khi kỳ kinh kết thúc, hãy ghi lại ngày cuối cùng.';
+
+  @override
+  String get privateOnly =>
+      'Lưu tách biệt với nhật ký. Các mục khác của ngày đó sẽ không thay đổi.';
+
+  @override
+  String get editCheckIn => 'Sửa chi tiết trong ngày';
+
+  @override
+  String get privateDraft =>
+      'Bao gồm cả những thay đổi bạn chưa lưu cho ngày này.';
+
+  @override
+  String get privateNoData => 'Không có dấu nào vào ngày này';
+
+  @override
+  String get editCounter => 'Sửa số lần';
+
+  @override
+  String get privateCounterHint =>
+      'Chọn ngày để thêm hoặc sửa số lần. Đặt số lần về 0 để xóa dấu.';
+
+  @override
+  String get privateRestore =>
+      'Bật lại tính năng theo dõi để xem lịch sử. Lời nhắc vẫn tắt cho đến khi bạn bật lại.';
+
+  @override
+  String get privateCounterHidden =>
+      'Hiển thị mục Mối quan hệ để xem bộ đếm trong Ngày của tôi.';
+
+  @override
+  String get privateSave => 'Lưu riêng tư';
 }

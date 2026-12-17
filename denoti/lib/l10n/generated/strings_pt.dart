@@ -1544,4 +1544,55 @@ class StringsPt extends Strings {
 
   @override
   String get areaGood => 'Bom';
+
+  @override
+  String get relationshipPrivacy =>
+      'A nota de “Relacionamentos” aparece no resumo do dia. O contador só aparece aqui e no seu histórico privado.';
+
+  @override
+  String get privateBoundary =>
+      'Os registros privados ficam neste dispositivo. Não aparecem no calendário principal, nos resumos nem nas sugestões e não são sincronizados. Desativar o acompanhamento mantém o histórico.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Para obter uma estimativa, informe a data de início e a duração habitual do ciclo ou registre quatro datas de início.';
+
+  @override
+  String get cycleMissed =>
+      'A data prevista já passou. Adicione as datas que faltam para atualizar a estimativa.';
+
+  @override
+  String get cycleOpen => 'Quando a menstruação terminar, marque o último dia.';
+
+  @override
+  String get privateOnly =>
+      'Os dados são salvos separadamente do diário. Os demais registros do dia ficam como estão.';
+
+  @override
+  String get editCheckIn => 'Editar registros do dia';
+
+  @override
+  String get privateDraft =>
+      'Inclui as alterações que você ainda não salvou para esta data.';
+
+  @override
+  String get privateNoData => 'Nenhum registro nesta data';
+
+  @override
+  String get editCounter => 'Alterar quantidade';
+
+  @override
+  String get privateCounterHint =>
+      'Escolha uma data para adicionar eventos ou alterar a quantidade. Zere o contador para remover a marcação.';
+
+  @override
+  String get privateRestore =>
+      'Reative o acompanhamento para ver o histórico. Os lembretes precisam ser reativados separadamente.';
+
+  @override
+  String get privateCounterHidden =>
+      'Para ver o contador em “Meu dia”, exiba a área “Relacionamentos”.';
+
+  @override
+  String get privateSave => 'Salvar em modo privado';
 }

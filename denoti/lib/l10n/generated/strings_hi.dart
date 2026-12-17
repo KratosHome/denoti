@@ -1540,4 +1540,55 @@ class StringsHi extends Strings {
 
   @override
   String get areaGood => 'अच्छा';
+
+  @override
+  String get relationshipPrivacy =>
+      'रिश्तों पर लिखा नोट दिन की रिपोर्ट में दिखता है। काउंटर सिर्फ़ यहाँ और आपके निजी इतिहास में दिखता है।';
+
+  @override
+  String get privateBoundary =>
+      'निजी निशान सिर्फ़ इस डिवाइस पर रहते हैं। ये मुख्य कैलेंडर, रिपोर्ट या सुझावों में नहीं दिखते और सिंक नहीं होते। ट्रैकर बंद करने पर भी पुराना रिकॉर्ड बना रहता है।';
+
+  @override
+  String get cycleNoEstimate =>
+      'अनुमान के लिए पीरियड शुरू होने की तारीख और चक्र की सामान्य अवधि दर्ज करें या पिछले चार पीरियड की शुरुआत की तारीखें दर्ज करें।';
+
+  @override
+  String get cycleMissed =>
+      'अनुमानित तारीख बीत गई है। नया अनुमान पाने के लिए छूटी हुई तारीखें जोड़ें।';
+
+  @override
+  String get cycleOpen => 'पीरियड खत्म होने पर आखिरी दिन की तारीख दर्ज करें।';
+
+  @override
+  String get privateOnly =>
+      'यह डायरी से अलग सेव होगा। उस दिन की बाकी प्रविष्टियाँ नहीं बदलेंगी।';
+
+  @override
+  String get editCheckIn => 'दिन की जानकारी बदलें';
+
+  @override
+  String get privateDraft =>
+      'इस तारीख के वे बदलाव भी शामिल हैं जो आपने अभी सेव नहीं किए हैं।';
+
+  @override
+  String get privateNoData => 'इस तारीख पर कोई निशान नहीं है';
+
+  @override
+  String get editCounter => 'गिनती बदलें';
+
+  @override
+  String get privateCounterHint =>
+      'घटनाएँ जोड़ने या उनकी गिनती बदलने के लिए तारीख चुनें। निशान हटाने के लिए गिनती शून्य कर दें।';
+
+  @override
+  String get privateRestore =>
+      'इतिहास देखने के लिए ट्रैकर फिर से चालू करें। रिमाइंडर अलग से चालू करने होंगे।';
+
+  @override
+  String get privateCounterHidden =>
+      '‘मेरा दिन’ में काउंटर देखने के लिए ‘रिश्ते’ दिखाने का विकल्प चालू करें।';
+
+  @override
+  String get privateSave => 'निजी तौर पर सेव करें';
 }

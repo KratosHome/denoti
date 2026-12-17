@@ -23,75 +23,104 @@ class EmojiCounter extends StatelessWidget {
     final number = NumberFormat.decimalPattern(s.localeName).format(value);
     const tint = Color(0xffffa1c2);
     const muted = Color(0xffbdc4dd);
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 4, 4),
-      decoration: BoxDecoration(
-        color: const Color(0xff11162b),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xff333b57)),
-      ),
-      child: Row(
-        children: [
-          Text(
-            emoji,
-            semanticsLabel: s.emojiCounter,
-            style: const TextStyle(fontSize: 23),
-            textScaler: TextScaler.noScaling,
-          ),
-          IconButton(
-            key: const ValueKey('counter-history'),
-            tooltip: s.counterStats,
-            icon: const Icon(Icons.insights_rounded, size: 21),
-            color: muted,
-            onPressed: onHistory,
-          ),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                IconButton(
-                  key: const ValueKey('counter-minus'),
-                  tooltip: s.counterDown,
-                  onPressed: value > 0 ? () => onChanged(value - 1) : null,
-                  icon: const Icon(Icons.remove_rounded),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 30, color: Color(0xff333b57)),
+        Row(
+          children: [
+            const Icon(Icons.lock_outline_rounded, size: 16, color: tint),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                s.privateHistory,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                   color: tint,
                 ),
-                Flexible(
-                  child: SizedBox(
-                    width: 54,
-                    child: Semantics(
-                      liveRegion: true,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          number,
-                          key: const ValueKey('counter-value'),
-                          style: TextStyle(
-                            color: value == 0 ? muted : Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          s.relationshipPrivacy,
+          style: const TextStyle(fontSize: 13, height: 1.4, color: muted),
+        ),
+        Container(
+          margin: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 4, 4),
+          decoration: BoxDecoration(
+            color: const Color(0xff11162b),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xff333b57)),
+          ),
+          child: Row(
+            children: [
+              Text(
+                emoji,
+                semanticsLabel: s.emojiCounter,
+                style: const TextStyle(fontSize: 23),
+                textScaler: TextScaler.noScaling,
+              ),
+              IconButton(
+                key: const ValueKey('counter-history'),
+                tooltip: s.counterStats,
+                icon: const Icon(Icons.insights_rounded, size: 21),
+                color: muted,
+                onPressed: onHistory,
+              ),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      key: const ValueKey('counter-minus'),
+                      tooltip: s.counterDown,
+                      onPressed: value > 0 ? () => onChanged(value - 1) : null,
+                      icon: const Icon(Icons.remove_rounded),
+                      color: tint,
+                    ),
+                    Flexible(
+                      child: SizedBox(
+                        width: 54,
+                        child: Semantics(
+                          liveRegion: true,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              number,
+                              key: const ValueKey('counter-value'),
+                              style: TextStyle(
+                                color: value == 0 ? muted : Colors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                    IconButton.filledTonal(
+                      key: const ValueKey('counter-plus'),
+                      tooltip: s.counterUp,
+                      onPressed: value < 999
+                          ? () => onChanged(value + 1)
+                          : null,
+                      style: IconButton.styleFrom(
+                        foregroundColor: tint,
+                        backgroundColor: const Color(0xff38263e),
+                      ),
+                      icon: const Icon(Icons.add_rounded),
+                    ),
+                  ],
                 ),
-                IconButton.filledTonal(
-                  key: const ValueKey('counter-plus'),
-                  tooltip: s.counterUp,
-                  onPressed: value < 999 ? () => onChanged(value + 1) : null,
-                  style: IconButton.styleFrom(
-                    foregroundColor: tint,
-                    backgroundColor: const Color(0xff38263e),
-                  ),
-                  icon: const Icon(Icons.add_rounded),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

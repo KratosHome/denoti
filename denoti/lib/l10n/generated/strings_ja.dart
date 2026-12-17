@@ -1493,4 +1493,49 @@ class StringsJa extends Strings {
 
   @override
   String get areaGood => 'いい';
+
+  @override
+  String get relationshipPrivacy =>
+      '「人間関係」のメモはその日のレポートに表示されます。カウンターが表示されるのは、こことプライベート履歴だけです。';
+
+  @override
+  String get privateBoundary =>
+      'プライベート記録はこのデバイスにのみ保存されます。通常のカレンダーやレポート、提案には反映されず、同期もされません。記録機能をオフにしても履歴は残ります。';
+
+  @override
+  String get cycleNoEstimate =>
+      '予測するには、生理開始日と普段の周期の日数を入力するか、生理開始日を4回分記録してください。';
+
+  @override
+  String get cycleMissed => '予定日を過ぎました。記録し忘れた日付を追加すると、予測が更新されます。';
+
+  @override
+  String get cycleOpen => '生理が終わったら、最終日を入力してください。';
+
+  @override
+  String get privateOnly => '日記とは別に保存されます。その日のほかの記録は変わりません。';
+
+  @override
+  String get editCheckIn => 'その日の記録を編集';
+
+  @override
+  String get privateDraft => 'この日付の未保存の変更も含まれています。';
+
+  @override
+  String get privateNoData => 'この日にマークはありません';
+
+  @override
+  String get editCounter => '回数を編集';
+
+  @override
+  String get privateCounterHint => '日付を選んで回数を追加・変更できます。回数を0にするとマークが消えます。';
+
+  @override
+  String get privateRestore => '記録機能をオンに戻すと履歴を確認できます。リマインダーは別途オンにしてください。';
+
+  @override
+  String get privateCounterHidden => '「私の一日」にカウンターを表示するには、「人間関係」を表示してください。';
+
+  @override
+  String get privateSave => '非公開で保存';
 }

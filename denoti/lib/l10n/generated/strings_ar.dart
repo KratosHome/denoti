@@ -1530,4 +1530,54 @@ class StringsAr extends Strings {
 
   @override
   String get areaGood => 'جيد';
+
+  @override
+  String get relationshipPrivacy =>
+      'تظهر ملاحظة العلاقات في تقرير اليوم. أمّا العدّاد فلا يظهر إلا هنا وفي السجل الخاص.';
+
+  @override
+  String get privateBoundary =>
+      'تُحفظ العلامات الخاصة على هذا الجهاز فقط. لا تظهر في التقويم العام أو التقارير أو الاقتراحات ولا تُزامَن. يبقى السجل محفوظًا عند إيقاف المتتبّع.';
+
+  @override
+  String get cycleNoEstimate =>
+      'لتقدير الموعد، أدخلي تاريخ بداية الحيض ومدة دورتك المعتادة، أو سجّلي تواريخ بداية الحيض أربع مرات.';
+
+  @override
+  String get cycleMissed =>
+      'مرّ الموعد المتوقع. أضيفي التواريخ الناقصة لتحديث التقدير.';
+
+  @override
+  String get cycleOpen => 'عند انتهاء الحيض، سجّلي تاريخ آخر يوم.';
+
+  @override
+  String get privateOnly =>
+      'تُحفظ البيانات بشكل منفصل عن اليوميات. تبقى تدوينات اليوم الأخرى كما هي.';
+
+  @override
+  String get editCheckIn => 'تعديل تفاصيل اليوم';
+
+  @override
+  String get privateDraft => 'يشمل التغييرات غير المحفوظة لهذا التاريخ.';
+
+  @override
+  String get privateNoData => 'لا توجد علامات في هذا التاريخ';
+
+  @override
+  String get editCounter => 'تعديل العدد';
+
+  @override
+  String get privateCounterHint =>
+      'اختر تاريخًا لإضافة أحداث أو تعديل عددها. اضبط العدد على صفر لإزالة العلامة.';
+
+  @override
+  String get privateRestore =>
+      'أعد تشغيل المتتبّع لعرض سجلك. تبقى التذكيرات متوقفة حتى تعيد تشغيلها.';
+
+  @override
+  String get privateCounterHidden =>
+      'أظهر قسم «العلاقات» ليظهر العدّاد في «يومي».';
+
+  @override
+  String get privateSave => 'حفظ بشكل خاص';
 }

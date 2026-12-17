@@ -484,5 +484,19 @@
   "areaFieldOptional": "Semua kolom boleh dikosongkan.",
   "areaFieldAdded": "Kolom ditambahkan",
   "areaDayDraft": "Perubahan tetap ada di draf hingga kamu menyimpan entri hari itu.",
-  "areaGood": "Baik"
+  "areaGood": "Baik",
+  "relationshipPrivacy": "Catatan Hubungan muncul di laporan harian. Penghitung hanya terlihat di sini dan di riwayat pribadi.",
+  "privateBoundary": "Tanda pribadi hanya tersimpan di perangkat ini. Tanda ini tidak muncul di kalender utama, laporan, atau saran, dan tidak disinkronkan. Riwayat tetap tersimpan saat pelacak dimatikan.",
+  "cycleNoEstimate": "Untuk mendapatkan perkiraan, masukkan tanggal mulai haid dan panjang siklus normalmu, atau catat tanggal mulai haid selama empat siklus.",
+  "cycleMissed": "Tanggal perkiraan sudah lewat. Tambahkan tanggal yang terlewat untuk memperbarui perkiraan.",
+  "cycleOpen": "Saat haid selesai, catat tanggal hari terakhirnya.",
+  "privateOnly": "Disimpan terpisah dari jurnal. Entri lain pada hari itu tidak akan berubah.",
+  "editCheckIn": "Edit detail harian",
+  "privateDraft": "Termasuk perubahan yang belum kamu simpan untuk tanggal ini.",
+  "privateNoData": "Tidak ada tanda pada tanggal ini",
+  "editCounter": "Edit jumlah",
+  "privateCounterHint": "Pilih tanggal untuk menambah atau mengubah jumlah kejadian. Atur jumlah ke nol untuk menghapus tanda.",
+  "privateRestore": "Aktifkan kembali pelacak untuk melihat riwayatmu. Pengingat tetap mati sampai kamu mengaktifkannya lagi.",
+  "privateCounterHidden": "Tampilkan aspek Hubungan agar penghitung muncul di Hariku.",
+  "privateSave": "Simpan secara pribadi"
 }

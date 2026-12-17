@@ -1548,4 +1548,55 @@ class StringsFr extends Strings {
 
   @override
   String get areaGood => 'Bien';
+
+  @override
+  String get relationshipPrivacy =>
+      'La note de la rubrique « Relations » figure dans le bilan du jour. Le compteur n’est visible qu’ici et dans ton historique privé.';
+
+  @override
+  String get privateBoundary =>
+      'Tes relevés privés restent sur cet appareil. Ils sont exclus du calendrier principal, des bilans, des suggestions et de la synchronisation. Si tu désactives un suivi, son historique est conservé.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Pour obtenir une estimation, indique une date de début et la durée habituelle de ton cycle, ou saisis quatre dates de début.';
+
+  @override
+  String get cycleMissed =>
+      'La date estimée est passée. Ajoute les dates manquantes pour actualiser l’estimation.';
+
+  @override
+  String get cycleOpen => 'À la fin de tes règles, indique le dernier jour.';
+
+  @override
+  String get privateOnly =>
+      'L’enregistrement se fait séparément du journal. Les autres entrées du jour ne changeront pas.';
+
+  @override
+  String get editCheckIn => 'Modifier le suivi du jour';
+
+  @override
+  String get privateDraft =>
+      'Tes modifications non enregistrées pour cette date sont incluses.';
+
+  @override
+  String get privateNoData => 'Aucun relevé à cette date';
+
+  @override
+  String get editCounter => 'Modifier le nombre';
+
+  @override
+  String get privateCounterHint =>
+      'Choisis une date pour ajouter des événements ou modifier leur nombre. Remets le compteur à zéro pour retirer la marque.';
+
+  @override
+  String get privateRestore =>
+      'Réactive le suivi pour voir ton historique. Les rappels restent désactivés jusqu’à ce que tu les réactives.';
+
+  @override
+  String get privateCounterHidden =>
+      'Pour voir le compteur dans « Ma journée », affiche le domaine « Relations ».';
+
+  @override
+  String get privateSave => 'Enregistrer en privé';
 }

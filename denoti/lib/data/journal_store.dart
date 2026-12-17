@@ -317,6 +317,52 @@ class JournalStore {
     bloating: row['bloating'] == 1,
   );
 
+  void saveCounter(DateTime day, int count) => _editTracking(
+    day,
+    enabled: (settings) => settings.counter,
+    update: (current) => current.copyWith(count: count),
+  );
+
+  /// A cycle edit never writes the counter, even if [value] includes one.
+  void saveCycleDay(DateTime day, TrackDay value) => _editTracking(
+    day,
+    enabled: (settings) => settings.cycle,
+    update: (current) => value.copyWith(count: current.count),
+  );
+
+  void _editTracking(
+    DateTime day, {
+    required bool Function(TrackerSettings) enabled,
+    required TrackDay Function(TrackDay) update,
+  }) {
+    if (day.year < 1 || dayDistance(day, DateTime.now()) < 0) {
+      throw ArgumentError('Invalid tracker date');
+    }
+    _transaction(() {
+      if (!enabled(trackerSettings)) throw StateError('Tracker disabled');
+      final current = readTracking(day, day).values.firstOrNull;
+      final tracking = update(current ?? const TrackDay());
+      _writeTracking(_key(day), tracking);
+
+      // The same date may have a pending day edit. Patch only the chosen
+      // tracker in both versions without publishing the rest of the draft.
+      final draft = readDraft(day);
+      if (draft == null) return;
+      final updated = draft.copyWith(tracking: update(draft.tracking));
+      final saved = DaySnapshot(
+        entry:
+            readBetween(day, day).values.firstOrNull ?? (mood: null, note: ''),
+        areas: readAreasBetween(day, day).values.firstOrNull ?? const {},
+        tracking: tracking,
+      );
+      if (updated.sameAs(saved)) {
+        discardDraft(day);
+      } else if (!updated.sameAs(draft)) {
+        writeDraft(day, updated);
+      }
+    });
+  }
+
   void _writeTracking(String key, TrackDay value) {
     if (value.isEmpty) {
       _db.execute('DELETE FROM tracking WHERE day = ?', [key]);

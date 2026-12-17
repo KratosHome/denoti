@@ -484,5 +484,19 @@
   "areaFieldOptional": "Tüm bilgi alanlarını boş bırakabilirsin.",
   "areaFieldAdded": "Bilgi alanı eklendi",
   "areaDayDraft": "Günün kaydını kaydedene kadar değişiklikler taslakta kalır.",
-  "areaGood": "İyi"
+  "areaGood": "İyi",
+  "relationshipPrivacy": "“İlişkiler” notu günün raporunda yer alır. Sayacı yalnızca burada ve özel geçmişinde görebilirsin.",
+  "privateBoundary": "Özel kayıtlar bu cihazda kalır. Ana takvimde, raporlarda ve önerilerde görünmez, eşitlenmez. Takibi kapattığında geçmişin korunur.",
+  "cycleNoEstimate": "Tahmin için başlangıç tarihini ve normal döngü süreni gir veya dört başlangıç tarihi kaydet.",
+  "cycleMissed": "Tahmini tarih geçti. Tahmini güncellemek için eksik tarihleri ekle.",
+  "cycleOpen": "Adetin bittiğinde son günü işaretle.",
+  "privateOnly": "Günlükten ayrı kaydedilir. O güne ait diğer kayıtlar değişmez.",
+  "editCheckIn": "Günlük kayıtları düzenle",
+  "privateDraft": "Bu tarih için henüz kaydetmediğin değişiklikler de dahil.",
+  "privateNoData": "Bu tarihte kayıt yok",
+  "editCounter": "Sayıyı değiştir",
+  "privateCounterHint": "Etkinlik eklemek veya sayısını değiştirmek için bir tarih seç. İşareti kaldırmak için sayacı sıfırla.",
+  "privateRestore": "Geçmişini görmek için takibi yeniden aç. Hatırlatmaları ayrıca açman gerekir.",
+  "privateCounterHidden": "Sayacı “Günüm” bölümünde görmek için “İlişkiler” alanını görünür yap.",
+  "privateSave": "Özel olarak kaydet"
 }

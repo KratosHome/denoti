@@ -106,31 +106,13 @@ class _DraftContent extends StatelessWidget {
     final number = NumberFormat.decimalPattern(s.localeName);
     final DaySnapshot? draft;
     final List<Area> areas;
-    final TrackerSettings settings;
     try {
       draft = store.readDraft(day);
       areas = store.listAreas();
-      settings = store.trackerSettings;
     } on Object {
       return Text(s.readError, style: _sub);
     }
     if (draft == null) return Text(s.noEntry, style: _sub);
-    final private = draft.tracking;
-    final details = [
-      if (settings.counter &&
-          areas.any((a) => a.visible && a.id == 'love') &&
-          private.count > 0)
-        '${settings.emoji}  ${number.format(private.count)}',
-      if (settings.cycle) ...[
-        if (private.flow > 0)
-          '${s.flow} · ${[s.lightFlow, s.mediumFlow, s.heavyFlow][private.flow - 1]}',
-        if (private.feeling > 0)
-          '${s.feeling} · ${[s.mood2, s.mood3, s.mood4][private.feeling - 1]}',
-        if (private.pain) s.pain,
-        if (private.tired) s.tired,
-        if (private.bloating) s.bloating,
-      ],
-    ];
     return SelectionArea(
       child: _panel(
         Column(
@@ -153,13 +135,7 @@ class _DraftContent extends StatelessWidget {
                   compact: false,
                   full: true,
                 ),
-            if (details.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(details.join(' · '), style: _sub),
-              ),
-            if (!draft.hasJournalEntry && details.isEmpty)
-              Text(s.noEntry, style: _sub),
+            if (!draft.hasJournalEntry) Text(s.noEntry, style: _sub),
           ],
         ),
       ),

@@ -1527,4 +1527,55 @@ class StringsTh extends Strings {
 
   @override
   String get areaGood => 'ดี';
+
+  @override
+  String get relationshipPrivacy =>
+      'โน้ตเรื่องความสัมพันธ์จะแสดงในรายงานประจำวัน ตัวนับจะปรากฏเฉพาะที่นี่และในประวัติส่วนตัวเท่านั้น';
+
+  @override
+  String get privateBoundary =>
+      'เครื่องหมายส่วนตัวเก็บไว้ในอุปกรณ์นี้เท่านั้น ไม่แสดงในปฏิทินหลัก รายงาน หรือคำแนะนำ และไม่ซิงค์กับอุปกรณ์อื่น ประวัติจะยังอยู่แม้ปิดตัวติดตาม';
+
+  @override
+  String get cycleNoEstimate =>
+      'หากต้องการดูวันที่คาดการณ์ ให้กรอกวันเริ่มมีประจำเดือนและความยาวรอบเดือนตามปกติ หรือบันทึกวันเริ่มมีประจำเดือน 4 ครั้ง';
+
+  @override
+  String get cycleMissed =>
+      'เลยวันที่คาดการณ์แล้ว เพิ่มวันที่ที่ตกหล่นเพื่อคำนวณใหม่';
+
+  @override
+  String get cycleOpen => 'เมื่อประจำเดือนหมด ให้ระบุวันสุดท้ายที่มีประจำเดือน';
+
+  @override
+  String get privateOnly =>
+      'บันทึกแยกจากไดอารี รายการอื่นของวันนั้นจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get editCheckIn => 'แก้ไขรายละเอียดประจำวัน';
+
+  @override
+  String get privateDraft =>
+      'รวมการเปลี่ยนแปลงของวันที่เลือกที่ยังไม่ได้บันทึกไว้ด้วย';
+
+  @override
+  String get privateNoData => 'วันที่นี้ไม่มีเครื่องหมาย';
+
+  @override
+  String get editCounter => 'แก้ไขจำนวนครั้ง';
+
+  @override
+  String get privateCounterHint =>
+      'เลือกวันที่เพื่อเพิ่มหรือแก้ไขจำนวนครั้ง ตั้งจำนวนเป็นศูนย์เพื่อลบเครื่องหมาย';
+
+  @override
+  String get privateRestore =>
+      'เปิดตัวติดตามอีกครั้งเพื่อดูประวัติ หากต้องการรับการเตือน ให้เปิดการเตือนอีกครั้งแยกต่างหาก';
+
+  @override
+  String get privateCounterHidden =>
+      'เปิดการแสดงผลด้าน “ความสัมพันธ์” เพื่อดูตัวนับใน “วันของฉัน”';
+
+  @override
+  String get privateSave => 'บันทึกแบบส่วนตัว';
 }

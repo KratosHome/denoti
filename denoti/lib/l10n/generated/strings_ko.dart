@@ -1496,4 +1496,50 @@ class StringsKo extends Strings {
 
   @override
   String get areaGood => '좋음';
+
+  @override
+  String get relationshipPrivacy =>
+      '‘인간관계’ 메모는 일일 보고서에 표시돼요. 카운터는 여기와 비공개 기록 내역에서만 볼 수 있어요.';
+
+  @override
+  String get privateBoundary =>
+      '비공개 표시는 이 기기에만 저장돼요. 기본 달력과 보고서, 추천에 반영되지 않고 동기화되지도 않아요. 기록 기능을 꺼도 내역은 남아요.';
+
+  @override
+  String get cycleNoEstimate =>
+      '예상일을 확인하려면 생리 시작일과 평소 주기를 입력하거나 생리 시작일을 네 번 기록해 주세요.';
+
+  @override
+  String get cycleMissed => '예상일이 지났어요. 빠진 날짜를 추가하면 예상일이 업데이트돼요.';
+
+  @override
+  String get cycleOpen => '생리가 끝나면 마지막 날을 입력해 주세요.';
+
+  @override
+  String get privateOnly => '일기와 별도로 저장돼요. 그날의 다른 기록은 바뀌지 않아요.';
+
+  @override
+  String get editCheckIn => '해당 날짜의 세부 정보 수정';
+
+  @override
+  String get privateDraft => '이 날짜에 아직 저장하지 않은 변경 사항도 포함돼요.';
+
+  @override
+  String get privateNoData => '이 날짜에는 표시가 없어요';
+
+  @override
+  String get editCounter => '횟수 수정';
+
+  @override
+  String get privateCounterHint =>
+      '날짜를 선택해 횟수를 추가하거나 수정하세요. 횟수를 0으로 설정하면 표시가 사라져요.';
+
+  @override
+  String get privateRestore => '기록 기능을 다시 켜면 내역을 볼 수 있어요. 알림은 따로 다시 켜야 해요.';
+
+  @override
+  String get privateCounterHidden => '‘나의 하루’에서 카운터를 보려면 ‘인간관계’ 영역을 표시해 주세요.';
+
+  @override
+  String get privateSave => '비공개로 저장';
 }

@@ -50,11 +50,14 @@ final class DaySnapshot {
         record.value.validAnswers,
   );
 
-  bool sameAs(DaySnapshot other) =>
+  /// Date markers reflect only changes to the journal, never private events.
+  bool sameJournalAs(DaySnapshot other) =>
       entry == other.entry &&
-      tracking == other.tracking &&
       areas.length == other.areas.length &&
       areas.entries.every((e) => e.value == other.areas[e.key]);
+
+  bool sameAs(DaySnapshot other) =>
+      tracking == other.tracking && sameJournalAs(other);
 
   /// Removed inputs and disabled trackers retain their saved history only.
   DaySnapshot reconciled({
@@ -120,7 +123,7 @@ final class DaySnapshot {
     );
   }
 
-  factory DaySnapshot._read(Row row) {
+  factory DaySnapshot._read(Row row, {bool journalOnly = false}) {
     final values = jsonDecode(row['areas'] as String) as Map<String, dynamic>;
     return DaySnapshot(
       entry: (mood: row['mood'] as int?, note: row['note'] as String),
@@ -128,7 +131,7 @@ final class DaySnapshot {
         for (final e in values.entries)
           e.key: JournalStore._areaEntry(e.value as Map<String, dynamic>),
       },
-      tracking: JournalStore._trackDay(row),
+      tracking: journalOnly ? const TrackDay() : JournalStore._trackDay(row),
     );
   }
 
@@ -160,6 +163,18 @@ extension DayDraftStore on JournalStore {
     };
   }
 
+  Map<DateTime, TrackDay> readTrackingDrafts(DateTime first, DateTime last) {
+    final rows = _db.select(
+      'SELECT day, count, flow, feeling, pain, tired, bloating '
+      'FROM day_drafts WHERE day BETWEEN ? AND ? ORDER BY day',
+      [JournalStore._key(first), JournalStore._key(last)],
+    );
+    return {
+      for (final row in rows)
+        DateTime.parse(row['day'] as String): JournalStore._trackDay(row),
+    };
+  }
+
   DaySnapshot? readDraft(DateTime date) =>
       readDrafts(date, date).values.firstOrNull;
 
@@ -171,7 +186,53 @@ extension DayDraftStore on JournalStore {
       DateTime.parse(row['day'] as String),
   ];
 
+  /// Only dates with journal edits belong in the general draft list.
+  List<DateTime> olderJournalDraftDates(DateTime before) {
+    final limit = JournalStore._key(before);
+    final rows = _db.select(
+      '''
+      SELECT d.day, d.mood, d.note, d.areas,
+             e.mood AS saved_mood, e.note AS saved_note
+      FROM day_drafts d LEFT JOIN entries e USING (day)
+      WHERE d.day < ? ORDER BY d.day DESC
+    ''',
+      [limit],
+    );
+    if (rows.isEmpty) return const [];
+    final savedAreas = _savedDraftAreas(before: limit);
+    final dates = <DateTime>[];
+    for (final row in rows) {
+      final key = row['day'] as String;
+      final draft = DaySnapshot._read(row, journalOnly: true);
+      final saved = DaySnapshot(
+        entry: (
+          mood: row['saved_mood'] as int?,
+          note: row['saved_note'] as String? ?? '',
+        ),
+        areas: savedAreas[key] ?? const {},
+      );
+      if (!draft.sameJournalAs(saved)) dates.add(DateTime.parse(key));
+    }
+    return dates;
+  }
+
+  Map<String, Map<String, AreaEntry>> _savedDraftAreas({String? before}) {
+    final filter = before == null ? '' : 'WHERE day < ?';
+    final saved = <String, Map<String, AreaEntry>>{};
+    for (final row in _db.select(
+      'SELECT * FROM area_entries WHERE day IN (SELECT day FROM day_drafts $filter)',
+      [?before],
+    )) {
+      final byDay = saved[row['day'] as String] ??= {};
+      byDay[row['area_id'] as String] = JournalStore._areaEntry(row);
+    }
+    return saved;
+  }
+
   void writeDraft(DateTime day, DaySnapshot snapshot) {
+    if (snapshot.areas.containsKey('cycle')) {
+      throw ArgumentError('Cycle details belong in private tracking');
+    }
     final tracking = snapshot.tracking;
     _db.execute(
       '''
@@ -223,13 +284,7 @@ extension DayDraftStore on JournalStore {
       ))
         row['day'] as String: JournalStore._trackDay(row),
     };
-    final savedAreas = <String, Map<String, AreaEntry>>{};
-    for (final row in _db.select(
-      'SELECT * FROM area_entries WHERE day IN (SELECT day FROM day_drafts)',
-    )) {
-      final byDay = savedAreas[row['day'] as String] ??= {};
-      byDay[row['area_id'] as String] = JournalStore._areaEntry(row);
-    }
+    final savedAreas = _savedDraftAreas();
     final areas = listAreas();
     final settings = trackerSettings;
     final counter =

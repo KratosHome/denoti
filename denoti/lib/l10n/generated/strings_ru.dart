@@ -1542,4 +1542,55 @@ class StringsRu extends Strings {
 
   @override
   String get areaGood => 'Хорошо';
+
+  @override
+  String get relationshipPrivacy =>
+      'Заметка об отношениях попадает в отчёт за день. Счётчик виден только здесь и в личной истории.';
+
+  @override
+  String get privateBoundary =>
+      'Личные отметки остаются на этом устройстве. Они не попадают в общий календарь, отчёты и подсказки и не синхронизируются. При отключении трекера история сохраняется.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Для прогноза укажи дату начала и обычную длительность цикла или добавь четыре даты начала.';
+
+  @override
+  String get cycleMissed =>
+      'Ожидаемая дата уже прошла. Добавь пропущенные даты, чтобы обновить прогноз.';
+
+  @override
+  String get cycleOpen =>
+      'Когда менструация закончится, отметь последний день.';
+
+  @override
+  String get privateOnly =>
+      'Данные сохраняются отдельно от дневника. Другие записи за этот день останутся без изменений.';
+
+  @override
+  String get editCheckIn => 'Изменить отметки за день';
+
+  @override
+  String get privateDraft => 'Учтены несохранённые изменения за эту дату.';
+
+  @override
+  String get privateNoData => 'За эту дату нет отметок';
+
+  @override
+  String get editCounter => 'Изменить количество';
+
+  @override
+  String get privateCounterHint =>
+      'Выбери дату, чтобы добавить события или изменить их количество. Чтобы убрать отметку, установи ноль.';
+
+  @override
+  String get privateRestore =>
+      'Снова включи трекер, чтобы увидеть историю. Напоминания нужно включить отдельно.';
+
+  @override
+  String get privateCounterHidden =>
+      'Чтобы видеть счётчик в разделе «Мой день», включи показ сферы «Отношения».';
+
+  @override
+  String get privateSave => 'Сохранить в личной истории';
 }

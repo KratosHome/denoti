@@ -150,7 +150,7 @@ class _DayPageState extends State<DayPage> {
             tracking: tracking[date] ?? const TrackDay(),
           ),
       };
-      _olderDrafts = store.olderDraftDates(_dates.first);
+      _olderDrafts = store.olderJournalDraftDates(_dates.first);
       final stored = store.readDrafts(_dates.first, now);
       // A failed write is still editable. Never overwrite the user's current
       // text with an older disk copy when returning from settings.
@@ -301,13 +301,22 @@ class _DayPageState extends State<DayPage> {
     refreshTrackReminder(context, widget.store);
   }
 
-  void _save() {
+  Future<void> _save() async {
     FocusScope.of(context).unfocus();
     if (!_dates.contains(_day) || !_dirty) return;
     final snapshot = _current;
-    if (!snapshot.hasJournalEntry && _saved[_day]?.hasJournalEntry == true) {
-      _confirmChange(DayAction.delete);
-      return;
+    final date = _day;
+    final clearing =
+        !snapshot.hasJournalEntry && _saved[date]?.hasJournalEntry == true;
+    if (clearing) {
+      final ok = await confirmDayAction(context, date, DayAction.delete);
+      if (!mounted ||
+          !ok ||
+          _day != date ||
+          !_dates.contains(date) ||
+          !_current.sameAs(snapshot)) {
+        return;
+      }
     }
     try {
       widget.store.saveDay(
@@ -330,9 +339,10 @@ class _DayPageState extends State<DayPage> {
       _failedWrites.remove(_day);
       _editing = false;
       _created = null;
+      if (clearing) _formRevision++;
     });
     widget.onSave();
-    _notify(s.saved);
+    _notify(clearing ? s.dayDeleted : s.saved);
   }
 
   void _notify(String text) {
@@ -345,8 +355,9 @@ class _DayPageState extends State<DayPage> {
 
   Widget _dateTile(DateTime date, int offset) {
     final active = date == _day;
-    final draft = _drafts.containsKey(date);
-    final filled = _visible(_saved[date]);
+    final saved = _saved[date] ?? const DaySnapshot();
+    final draft = _drafts[date]?.sameJournalAs(saved) == false;
+    final filled = saved.hasJournalEntry;
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -449,7 +460,10 @@ class _DayPageState extends State<DayPage> {
                   ],
                 ),
               ),
-              if (_dirty)
+              if (_drafts[_day]?.sameJournalAs(
+                    _saved[_day] ?? const DaySnapshot(),
+                  ) ==
+                  false)
                 Container(
                   padding: const EdgeInsets.symmetric(
                     vertical: 6,
@@ -632,6 +646,7 @@ class _DayPageState extends State<DayPage> {
                       context,
                       widget.store,
                       _periodsChanged,
+                      initialDay: _day,
                     ),
                     onEdit: () => showTrackerSettings(
                       context,
@@ -651,8 +666,12 @@ class _DayPageState extends State<DayPage> {
                             onChanged: (value) => _updateTracking(
                               _current.tracking.copyWith(count: value),
                             ),
-                            onHistory: () =>
-                                showCounterHistory(context, widget.store),
+                            onHistory: () => showCounterHistory(
+                              context,
+                              widget.store,
+                              widget.onAreasChanged,
+                              initialDay: _day,
+                            ),
                           )
                         : null,
                     onChanged: (v) => _updateArea(area, v),

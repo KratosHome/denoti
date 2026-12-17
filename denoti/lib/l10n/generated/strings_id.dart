@@ -1545,4 +1545,55 @@ class StringsId extends Strings {
 
   @override
   String get areaGood => 'Baik';
+
+  @override
+  String get relationshipPrivacy =>
+      'Catatan Hubungan muncul di laporan harian. Penghitung hanya terlihat di sini dan di riwayat pribadi.';
+
+  @override
+  String get privateBoundary =>
+      'Tanda pribadi hanya tersimpan di perangkat ini. Tanda ini tidak muncul di kalender utama, laporan, atau saran, dan tidak disinkronkan. Riwayat tetap tersimpan saat pelacak dimatikan.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Untuk mendapatkan perkiraan, masukkan tanggal mulai haid dan panjang siklus normalmu, atau catat tanggal mulai haid selama empat siklus.';
+
+  @override
+  String get cycleMissed =>
+      'Tanggal perkiraan sudah lewat. Tambahkan tanggal yang terlewat untuk memperbarui perkiraan.';
+
+  @override
+  String get cycleOpen => 'Saat haid selesai, catat tanggal hari terakhirnya.';
+
+  @override
+  String get privateOnly =>
+      'Disimpan terpisah dari jurnal. Entri lain pada hari itu tidak akan berubah.';
+
+  @override
+  String get editCheckIn => 'Edit detail harian';
+
+  @override
+  String get privateDraft =>
+      'Termasuk perubahan yang belum kamu simpan untuk tanggal ini.';
+
+  @override
+  String get privateNoData => 'Tidak ada tanda pada tanggal ini';
+
+  @override
+  String get editCounter => 'Edit jumlah';
+
+  @override
+  String get privateCounterHint =>
+      'Pilih tanggal untuk menambah atau mengubah jumlah kejadian. Atur jumlah ke nol untuk menghapus tanda.';
+
+  @override
+  String get privateRestore =>
+      'Aktifkan kembali pelacak untuk melihat riwayatmu. Pengingat tetap mati sampai kamu mengaktifkannya lagi.';
+
+  @override
+  String get privateCounterHidden =>
+      'Tampilkan aspek Hubungan agar penghitung muncul di Hariku.';
+
+  @override
+  String get privateSave => 'Simpan secara pribadi';
 }

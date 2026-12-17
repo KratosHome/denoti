@@ -1550,4 +1550,55 @@ class StringsEs extends Strings {
 
   @override
   String get areaGood => 'Bien';
+
+  @override
+  String get relationshipPrivacy =>
+      'La nota de «Relaciones» aparece en el informe del día. El contador solo se ve aquí y en tu historial privado.';
+
+  @override
+  String get privateBoundary =>
+      'Los registros privados se quedan en este dispositivo. No aparecen en el calendario principal, los informes ni las sugerencias, y no se sincronizan. Si desactivas el seguimiento, se conserva el historial.';
+
+  @override
+  String get cycleNoEstimate =>
+      'Para obtener una estimación, indica la fecha de inicio y la duración habitual del ciclo o registra cuatro fechas de inicio.';
+
+  @override
+  String get cycleMissed =>
+      'La fecha estimada ya pasó. Añade las fechas que faltan para actualizar la estimación.';
+
+  @override
+  String get cycleOpen => 'Cuando termine la regla, indica el último día.';
+
+  @override
+  String get privateOnly =>
+      'Se guarda por separado del diario. Las demás entradas del día no cambiarán.';
+
+  @override
+  String get editCheckIn => 'Editar registros del día';
+
+  @override
+  String get privateDraft =>
+      'Se incluyen tus cambios sin guardar de esta fecha.';
+
+  @override
+  String get privateNoData => 'No hay registros en esta fecha';
+
+  @override
+  String get editCounter => 'Cambiar cantidad';
+
+  @override
+  String get privateCounterHint =>
+      'Elige una fecha para añadir eventos o cambiar la cantidad. Pon el contador a cero para quitar la marca.';
+
+  @override
+  String get privateRestore =>
+      'Vuelve a activar el seguimiento para ver el historial. Los recordatorios se activan por separado.';
+
+  @override
+  String get privateCounterHidden =>
+      'Para ver el contador en «Mi día», muestra el área «Relaciones».';
+
+  @override
+  String get privateSave => 'Guardar en privado';
 }

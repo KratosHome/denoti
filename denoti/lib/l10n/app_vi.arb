@@ -484,5 +484,19 @@
   "areaFieldOptional": "Tất cả các trường đều không bắt buộc.",
   "areaFieldAdded": "Đã thêm trường",
   "areaDayDraft": "Các thay đổi sẽ nằm trong bản nháp cho đến khi bạn lưu nhật ký của ngày đó.",
-  "areaGood": "Tốt"
+  "areaGood": "Tốt",
+  "relationshipPrivacy": "Ghi chú về mối quan hệ xuất hiện trong báo cáo ngày. Bộ đếm chỉ hiển thị ở đây và trong lịch sử riêng tư.",
+  "privateBoundary": "Các dấu riêng tư chỉ được lưu trên thiết bị này, không xuất hiện trong lịch chung, báo cáo hay gợi ý và không được đồng bộ. Khi tắt theo dõi, lịch sử vẫn được giữ lại.",
+  "cycleNoEstimate": "Để xem dự đoán, hãy nhập ngày bắt đầu kỳ kinh và độ dài chu kỳ thông thường hoặc ghi lại ngày bắt đầu của bốn kỳ kinh.",
+  "cycleMissed": "Đã qua ngày dự kiến. Hãy thêm những ngày còn thiếu để cập nhật dự đoán.",
+  "cycleOpen": "Khi kỳ kinh kết thúc, hãy ghi lại ngày cuối cùng.",
+  "privateOnly": "Lưu tách biệt với nhật ký. Các mục khác của ngày đó sẽ không thay đổi.",
+  "editCheckIn": "Sửa chi tiết trong ngày",
+  "privateDraft": "Bao gồm cả những thay đổi bạn chưa lưu cho ngày này.",
+  "privateNoData": "Không có dấu nào vào ngày này",
+  "editCounter": "Sửa số lần",
+  "privateCounterHint": "Chọn ngày để thêm hoặc sửa số lần. Đặt số lần về 0 để xóa dấu.",
+  "privateRestore": "Bật lại tính năng theo dõi để xem lịch sử. Lời nhắc vẫn tắt cho đến khi bạn bật lại.",
+  "privateCounterHidden": "Hiển thị mục Mối quan hệ để xem bộ đếm trong Ngày của tôi.",
+  "privateSave": "Lưu riêng tư"
 }

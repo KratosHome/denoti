@@ -571,5 +571,19 @@
   "areaFieldOptional": "All fields are optional.",
   "areaFieldAdded": "Field added",
   "areaDayDraft": "Changes stay in the draft until you save the day.",
-  "areaGood": "Good"
+  "areaGood": "Good",
+  "relationshipPrivacy": "The relationship note appears in the day report. The counter is visible only here and in your private history.",
+  "privateBoundary": "Private marks stay on this device. They’re excluded from the general calendar, reports, suggestions and sync. Turning a tracker off keeps its saved history.",
+  "cycleNoEstimate": "Add a start date and your usual cycle length, or log four start dates for an estimate.",
+  "cycleMissed": "The estimated date has passed. Add any missing dates to update the estimate.",
+  "cycleOpen": "Add the last day when the period ends.",
+  "privateOnly": "Saved separately from the journal. This won’t change the day’s other entries.",
+  "editCheckIn": "Edit daily details",
+  "privateDraft": "Includes your unsaved changes for this date.",
+  "privateNoData": "No marks on this date",
+  "editCounter": "Edit count",
+  "privateCounterHint": "Pick a date to add or edit events. Set the count to zero to remove the mark.",
+  "privateRestore": "Turn the tracker back on to see your history. Reminders stay off until you enable them again.",
+  "privateCounterHidden": "To see the counter in your day, show the Relationships area.",
+  "privateSave": "Save privately"
 }

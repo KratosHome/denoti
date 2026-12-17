@@ -5,6 +5,9 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_card.dart';
 import 'area_style.dart';
+import 'journal_integer.dart';
+
+part 'counter_editor.dart';
 
 const _pink = Color(0xffffa1c2);
 const _muted = Color(0xffbdc4dd);
@@ -16,7 +19,9 @@ const _title = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
 Future<void> showCounterHistory(
   BuildContext context,
   JournalStore store,
-) async {
+  VoidCallback onChanged, {
+  DateTime? initialDay,
+}) async {
   FocusManager.instance.primaryFocus?.unfocus();
   final s = Strings.of(context);
   final TrackerSettings settings;
@@ -66,7 +71,9 @@ Future<void> showCounterHistory(
               ],
             ),
             const SizedBox(height: 12),
-            Flexible(child: _History(store, settings.emoji)),
+            Flexible(
+              child: _History(store, settings.emoji, onChanged, initialDay),
+            ),
           ],
         ),
       ),
@@ -77,7 +84,9 @@ Future<void> showCounterHistory(
 enum _Span { week, month, year }
 
 class _History extends StatefulWidget {
-  const _History(this.store, this.emoji);
+  const _History(this.store, this.emoji, this.onChanged, this.initialDay);
+  final VoidCallback onChanged;
+  final DateTime? initialDay;
   final JournalStore store;
   final String emoji;
 
@@ -87,10 +96,10 @@ class _History extends StatefulWidget {
 
 class _HistoryState extends State<_History> {
   final _today = DateUtils.dateOnly(DateTime.now());
-  late DateTime _day = _today;
+  late DateTime _day = widget.initialDay ?? _today;
   _Span _span = _Span.month;
   bool _failed = false;
-  late Map<DateTime, int> _counts, _moods;
+  late Map<DateTime, int> _counts, _moods, _drafts;
 
   @override
   void initState() {
@@ -101,13 +110,16 @@ class _HistoryState extends State<_History> {
   void _read() {
     // Include the edges of weeks crossing New Year. Only keep numbers here.
     final first = DateTime(_day.year - 1, 12, 26);
-    final last = _day.year == _today.year
-        ? _today
-        : DateTime(_day.year + 1, 1, 6);
+    final yearEnd = DateTime(_day.year + 1, 1, 6);
+    final last = yearEnd.isAfter(_today) ? _today : yearEnd;
     try {
       _counts = {
         for (final e in widget.store.readTracking(first, last).entries)
           if (e.value.count > 0) e.key: e.value.count,
+      };
+      _drafts = {
+        for (final e in widget.store.readTrackingDrafts(first, last).entries)
+          if (e.value.count != (_counts[e.key] ?? 0)) e.key: e.value.count,
       };
       _moods = {
         for (final e in widget.store.readBetween(first, last).entries)
@@ -126,6 +138,41 @@ class _HistoryState extends State<_History> {
       _day = last.isAfter(_today) ? _today : last;
       if (year != _day.year) _read();
     });
+  }
+
+  Future<void> _edit() async {
+    final s = Strings.of(context);
+    final store = widget.store;
+    final day = _day;
+    final saved = _counts[day] ?? 0;
+    final int value;
+    try {
+      if (!store.trackerSettings.counter) return;
+      value = _drafts[day] ?? saved;
+    } on Object {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(s.readError)));
+      return;
+    }
+    final changed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: const Color(0xff101528),
+      constraints: const BoxConstraints(maxWidth: 520),
+      builder: (context) => _CounterEditor(
+        day: day,
+        initial: value,
+        hasDraft: value != saved,
+        emoji: widget.emoji,
+        onSave: (count) => store.saveCounter(day, count),
+      ),
+    );
+    if (changed == true && mounted) {
+      setState(_read);
+      widget.onChanged();
+    }
   }
 
   @override
@@ -342,11 +389,35 @@ class _HistoryState extends State<_History> {
           ],
         ),
         const SizedBox(height: 12),
-        Text(
-          '${date.format(_day)} · ${widget.emoji} ${number.format(_counts[_day] ?? 0)}',
-          textAlign: TextAlign.center,
-          style: _title,
+        Material(
+          color: _tile,
+          borderRadius: BorderRadius.circular(16),
+          child: ListTile(
+            key: const ValueKey('counter-edit'),
+            onTap: _edit,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Text(date.format(_day), style: _title),
+            subtitle: Text(
+              _drafts.containsKey(_day)
+                  ? '${s.draft} · ${widget.emoji} ×${number.format(_drafts[_day])}'
+                  : _counts.containsKey(_day)
+                  ? '${widget.emoji} ×${number.format(_counts[_day])}'
+                  : s.privateNoData,
+              style: _drafts.containsKey(_day)
+                  ? _caption.copyWith(color: const Color(0xffffd99d))
+                  : _caption,
+            ),
+            trailing: Icon(
+              Icons.edit_outlined,
+              color: _pink,
+              semanticLabel: s.editCounter,
+            ),
+          ),
         ),
+        const SizedBox(height: 10),
+        Text(s.privateCounterHint, style: _caption),
       ],
     );
   }
@@ -354,14 +425,21 @@ class _HistoryState extends State<_History> {
   Widget _cell(DateTime day, DateFormat date, NumberFormat number) {
     final selected = day == _day;
     final enabled = !day.isAfter(_today);
-    final count = _counts[day];
+    final draft = _drafts.containsKey(day);
+    final count = _drafts[day] ?? _counts[day];
     final radius = BorderRadius.circular(12);
     return Semantics(
       button: true,
       enabled: enabled,
       selected: selected,
       label: date.format(day),
-      value: count == null ? null : '${widget.emoji} ${number.format(count)}',
+      value: count == null
+          ? null
+          : [
+              if (draft) Strings.of(context).draft,
+              widget.emoji,
+              number.format(count),
+            ].join(' '),
       child: Material(
         color: selected ? _pink : Colors.transparent,
         borderRadius: radius,
@@ -389,11 +467,17 @@ class _HistoryState extends State<_History> {
                         ),
                       ),
                       Text(
-                        count == null ? '' : '×${number.format(count)}',
+                        count == null
+                            ? ''
+                            : '${draft ? '• ' : ''}×${number.format(count)}',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: selected ? _ink : _pink,
+                          color: selected
+                              ? _ink
+                              : draft
+                              ? const Color(0xffffd99d)
+                              : _pink,
                         ),
                       ),
                     ],

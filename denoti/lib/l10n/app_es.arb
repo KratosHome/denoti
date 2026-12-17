@@ -484,5 +484,19 @@
   "areaFieldOptional": "Todos los campos son opcionales.",
   "areaFieldAdded": "Campo añadido",
   "areaDayDraft": "Los cambios permanecerán en el borrador hasta que guardes la entrada del día.",
-  "areaGood": "Bien"
+  "areaGood": "Bien",
+  "relationshipPrivacy": "La nota de «Relaciones» aparece en el informe del día. El contador solo se ve aquí y en tu historial privado.",
+  "privateBoundary": "Los registros privados se quedan en este dispositivo. No aparecen en el calendario principal, los informes ni las sugerencias, y no se sincronizan. Si desactivas el seguimiento, se conserva el historial.",
+  "cycleNoEstimate": "Para obtener una estimación, indica la fecha de inicio y la duración habitual del ciclo o registra cuatro fechas de inicio.",
+  "cycleMissed": "La fecha estimada ya pasó. Añade las fechas que faltan para actualizar la estimación.",
+  "cycleOpen": "Cuando termine la regla, indica el último día.",
+  "privateOnly": "Se guarda por separado del diario. Las demás entradas del día no cambiarán.",
+  "editCheckIn": "Editar registros del día",
+  "privateDraft": "Se incluyen tus cambios sin guardar de esta fecha.",
+  "privateNoData": "No hay registros en esta fecha",
+  "editCounter": "Cambiar cantidad",
+  "privateCounterHint": "Elige una fecha para añadir eventos o cambiar la cantidad. Pon el contador a cero para quitar la marca.",
+  "privateRestore": "Vuelve a activar el seguimiento para ver el historial. Los recordatorios se activan por separado.",
+  "privateCounterHidden": "Para ver el contador en «Mi día», muestra el área «Relaciones».",
+  "privateSave": "Guardar en privado"
 }

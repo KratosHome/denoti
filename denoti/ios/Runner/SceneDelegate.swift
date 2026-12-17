@@ -2,5 +2,65 @@ import Flutter
 import UIKit
 
 class SceneDelegate: FlutterSceneDelegate {
+  private var cover: UILabel?
+  private var ready = false
 
+  override func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
+    if let response = connectionOptions.notificationResponse {
+      DenotiNotifications.captureTap(response)
+    }
+    guard let controller = window?.rootViewController as? FlutterViewController else { return }
+    let privacy = FlutterMethodChannel(
+      name: "app.denoti.journal/privacy", binaryMessenger: controller.binaryMessenger)
+    privacy.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "ready" else { return result(FlutterMethodNotImplemented) }
+      self?.ready = true
+      self?.revealIfReady()
+      result(nil)
+    }
+  }
+
+  override func sceneWillResignActive(_ scene: UIScene) {
+    conceal()
+    super.sceneWillResignActive(scene)
+  }
+
+  override func sceneDidEnterBackground(_ scene: UIScene) {
+    conceal()
+    super.sceneDidEnterBackground(scene)
+  }
+
+  override func sceneDidBecomeActive(_ scene: UIScene) {
+    super.sceneDidBecomeActive(scene)
+    revealIfReady()
+  }
+
+  // UIKit may take the switcher snapshot before Flutter paints its next frame.
+  private func conceal() {
+    ready = false
+    guard let window else { return }
+    let label = cover ?? UILabel()
+    label.frame = window.bounds
+    label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    label.backgroundColor = UIColor(red: 12 / 255, green: 16 / 255, blue: 32 / 255, alpha: 1)
+    label.text = "Denoti"
+    label.textAlignment = .center
+    label.font = .systemFont(ofSize: 28, weight: .bold)
+    label.textColor = .white
+    label.isUserInteractionEnabled = true
+    label.accessibilityViewIsModal = true
+    window.addSubview(label)
+    cover = label
+  }
+
+  private func revealIfReady() {
+    guard ready, window?.windowScene?.activationState == .foregroundActive else { return }
+    cover?.removeFromSuperview()
+    cover = nil
+  }
 }

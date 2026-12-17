@@ -1,0 +1,229 @@
+import FlutterMacOS
+import Foundation
+import LocalAuthentication
+import Security
+
+// Test doubles in the same Swift module shadow imported APIs. check.sh checks
+// unresolved symbols before allowing execution. All credentials are synthetic.
+private var nextSalt: UInt8 = 42
+func SecRandomCopyBytes(_ random: SecRandomRef?, _ count: Int, _ bytes: UnsafeMutableRawPointer)
+  -> Int32
+{
+  precondition(count == 16)
+  memset(bytes, Int32(nextSalt), count)
+  nextSalt += 1
+  return errSecSuccess
+}
+private var keychainData: Data?
+private var readsFail = false
+private var writesFail = false
+private var permitted = true
+private var available = true
+private var bioHash = Data([1, 2, 3])
+private var bioType: LABiometryType = .faceID
+private var ownerPermitted = true
+private var lastPolicy: LAPolicy?
+private var onPrompt: (() -> Void)?
+private var biocancel = false
+func SecItemCopyMatching(_ query: CFDictionary, _ output: inout CFTypeRef?) -> OSStatus {
+  if readsFail { return errSecInteractionNotAllowed }
+  guard let data = keychainData else { return errSecItemNotFound }
+  output = data as CFTypeRef
+  return errSecSuccess
+}
+func SecItemAdd(_ query: CFDictionary, _ unused: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus {
+  guard !writesFail else { return errSecNotAvailable }
+  guard keychainData == nil else { return errSecDuplicateItem }
+  keychainData = ((query as NSDictionary)[kSecValueData] as! Data)
+  return errSecSuccess
+}
+func SecItemUpdate(_ query: CFDictionary, _ values: CFDictionary) -> OSStatus {
+  guard !writesFail else { return errSecNotAvailable }
+  guard keychainData != nil else { return errSecItemNotFound }
+  keychainData = ((values as NSDictionary)[kSecValueData] as! Data)
+  return errSecSuccess
+}
+func SecItemDelete(_ query: CFDictionary) -> OSStatus {
+  guard !writesFail else { return errSecNotAvailable }
+  guard keychainData != nil else { return errSecItemNotFound }
+  keychainData = nil
+  return errSecSuccess
+}
+final class LAContext {
+  var biometryType: LABiometryType { bioType }
+  var evaluatedPolicyDomainState: Data? { bioHash }
+  var domainState: LAContext { self }
+  var biometry: LAContext { self }
+  var stateHash: Data? { bioHash }
+  var localizedFallbackTitle: String?
+  var invalidated = false
+  func invalidate() { invalidated = true }
+  func canEvaluatePolicy(_ policy: LAPolicy, error: UnsafeMutableRawPointer?) -> Bool {
+    return available
+  }
+  @MainActor func evaluatePolicy(_ policy: LAPolicy, localizedReason: String) async throws -> Bool {
+    lastPolicy = policy
+    precondition(!localizedReason.isEmpty)
+    if policy == .deviceOwnerAuthenticationWithBiometrics {
+      precondition(localizedFallbackTitle == "")
+    }
+    onPrompt?()
+    await Task.yield()
+    if biocancel || invalidated { throw LAError(.userCancel) }
+    if policy == .deviceOwnerAuthentication { return ownerPermitted }
+    return permitted
+  }
+}
+@MainActor
+private final class Driver {
+  let bridge = DenotiProtection()
+  let send: FlutterMethodChannel.Handler
+  init() {
+    bridge.register(0)
+    send = FlutterMethodChannel.handler!
+  }
+  func call(_ method: String, _ args: [String: Any] = [:], failure: String? = nil) async -> [String:
+    Any]
+  {
+    let response: Any? = await withCheckedContinuation { ticket in
+      send(FlutterMethodCall(method: method, arguments: args)) { ticket.resume(returning: $0) }
+    }
+    if let e = response as? FlutterError {
+      precondition(e.code == failure, "\(method): \(e.code) vs \(String(describing:failure))")
+      return [:]
+    }
+    let snapshot = response as! [String: Any]
+    precondition(
+      (snapshot["accepted"] as! Bool) == (failure == nil)
+        && snapshot["error"] as? String == failure, "\(method) \(snapshot)")
+    return snapshot
+  }
+}
+@main @MainActor
+struct LocalTests {
+  static func main() async throws {
+
+    let d = Driver()
+    let password = "test\u{0000}∑abcd"
+    let args = ["password": password]
+    let wrong = ["password": "incorrect"]
+    let reason = ["reason": "test"]
+    var s = await d.call("status")
+    precondition(s["enabled"] as? Bool == false)
+    _ = await d.call("create", ["password": "short"], failure: "weak")
+    s = await d.call("create", args)
+    precondition(s["enabled"] as? Bool == true)
+    guard let saved = keychainData else { fatalError() }
+    let rec = try PropertyListSerialization.propertyList(from: saved, format: nil) as! [String: Any]
+    precondition(rec["salt"] as? Data == Data(repeating: 42, count: 16))
+    precondition(saved.range(of: Data(password.utf8)) == nil)
+    // Python hashlib.pbkdf2_hmac('sha256', password.encode(), bytes([42])*16, 600000)
+    guard let fixture = Data(base64Encoded: "jtPx+9kFDlPlWwFnbAx9u2jELCB1VjzOwX1Unm82VYg=") else {
+      fatalError()
+    }
+    precondition(rec["verifier"] as? Data == fixture)
+    _ = await d.call("create", args, failure: "denied")
+    _ = await d.call("setDelay", ["seconds": 120], failure: "denied")
+
+    s = await d.call("setDelay", ["seconds": 300])
+    precondition(s["delay"] as? Int == 300)
+
+    _ = await d.call("setBiometric", ["value": true, "reason": "bio"], failure: "denied")
+    _ = await d.call(
+      "setBiometric", ["value": true, "current": "xxxx", "reason": "bio"], failure: "invalid")
+    s = await d.call("setBiometric", ["value": true, "current": password, "reason": "bio"])
+    precondition(s["biometric"] as? Bool == true && s["kind"] as? String == "face")
+    _ = await d.call("lock")
+    _ = await d.call("setDelay", ["seconds": 60], failure: "denied")
+    _ = await d.call("disable", ["current": password], failure: "denied")
+    _ = await d.call("change", ["current": password, "password": "old-1234"], failure: "denied")
+    _ = await d.call("biometric", reason)
+    precondition(lastPolicy == .deviceOwnerAuthenticationWithBiometrics)
+    _ = await d.call("lock")
+    onPrompt = { d.send(FlutterMethodCall(method: "lock", arguments: nil)) { _ in } }
+    _ = await d.call("biometric", reason, failure: "cancelled")
+    onPrompt = nil
+    _ = await d.call("setDelay", ["seconds": 60], failure: "denied")
+    bioHash = Data([4])
+    s = await d.call("biometric", reason, failure: "unavailable")
+    precondition(s["biometric"] as? Bool == false)
+    bioHash = Data([1, 2, 3])
+    biocancel = true
+    _ = await d.call("biometric", reason, failure: "cancelled")
+    biocancel = false
+    available = false
+    _ = await d.call("biometric", reason, failure: "unavailable")
+    available = true
+    _ = await d.call("unlock", args)
+
+    _ = await d.call("change", ["password": "replacement", "current": "bad"], failure: "invalid")
+    _ = await d.call("change", ["password": "replacement", "current": password])
+    _ = await d.call("lock")
+    _ = await d.call("unlock", args, failure: "invalid")
+    _ = await d.call("unlock", ["password": "replacement"])
+    _ = await d.call("lock")
+
+    for _ in 0..<5 { _ = await d.call("unlock", wrong, failure: "invalid") }
+    s = await d.call("unlock", ["password": "replacement"], failure: "throttled")
+    precondition((s["retryAfter"] as! Int) > 0)
+    let second = Driver()
+    _ = await second.call("unlock", args, failure: "throttled")
+
+    ownerPermitted = false
+    _ = await second.call(
+      "recover", ["password": "newpassword", "reason": "recover"], failure: "cancelled")
+    precondition(lastPolicy == .deviceOwnerAuthentication)
+    ownerPermitted = true
+    s = await second.call("recover", ["password": "newpassword", "reason": "recover"])
+    precondition(
+      s["biometric"] as? Bool == false && s["delay"] as? Int == 300 && s["retryAfter"] as? Int == 0)
+    _ = await second.call("lock")
+    _ = await second.call("biometric", reason, failure: "unavailable")
+    _ = await second.call("unlock", ["password": "replacement"], failure: "invalid")
+    _ = await second.call("unlock", ["password": "newpassword"])
+    _ = await second.call("disable", ["current": "wrong"], failure: "invalid")
+    _ = await second.call("disable", ["current": "newpassword"])
+    precondition(keychainData == nil)
+
+    ownerPermitted = false
+    _ = await second.call(
+      "recover", ["password": "restored", "reason": "restore"], failure: "cancelled")
+    precondition(keychainData == nil)
+    ownerPermitted = true
+    s = await second.call("recover", ["password": "restored", "reason": "restore"])
+    precondition(s["delay"] as? Int == 0 && s["enabled"] as? Bool == true)
+    _ = await second.call("setBiometric", ["value": true, "current": "restored", "reason": "bio"])
+    _ = await second.call("change", ["password": "changed-via-bio", "reason": "bio"])
+    _ = await second.call("lock")
+    _ = await second.call("unlock", ["password": "changed-via-bio"])
+    _ = await second.call("setBiometric", ["value": false, "reason": "bio"])
+    _ = await second.call("disable", ["reason": "bio"], failure: "unavailable")
+    _ = await second.call("disable", ["current": "changed-via-bio"])
+
+    let accent = "e\u{0301}1234567"
+    _ = await second.call("create", ["password": accent])
+    _ = await second.call("lock")
+    _ = await second.call("unlock", ["password": "é1234567"])
+    _ = await second.call("disable", ["current": "é1234567"])
+
+    writesFail = true
+    _ = await d.call("create", args, failure: "protection_unavailable")
+    writesFail = false
+    readsFail = true
+    _ = await d.call("status", failure: "protection_unavailable")
+    readsFail = false
+    keychainData = Data([1, 2, 3])
+    _ = await d.call("status", failure: "protection_unavailable")
+
+    keychainData = saved
+    let stale: Any? = await withCheckedContinuation { ticket in
+      d.send(FlutterMethodCall(method: "unlock", arguments: args)) { ticket.resume(returning: $0) }
+      d.send(FlutterMethodCall(method: "lock", arguments: nil)) { _ in }
+    }
+    precondition((stale as? [String: Any])?["error"] as? String == "cancelled")
+    _ = await d.call("setDelay", ["seconds": 60], failure: "denied")
+    print(
+      "PASS: native credentials KDF, settings, biometrics, reset, lock races, persistent throttling, fail closed"
+    )
+  }
+}

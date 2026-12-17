@@ -1,1 +1,2 @@
 "NSAlarmKitUsageDescription" = "Denoti ใช้นาฬิกาปลุกเพื่อเตือนคุณตามเวลาที่เลือกแม้ในขณะที่หน้าจอล็อกอยู่";
+"NSFaceIDUsageDescription" = "Denoti ใช้ Face ID เพื่อปลดล็อกไดอารีและยืนยันการเปลี่ยนแปลงการตั้งค่าความปลอดภัย";

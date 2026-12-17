@@ -672,6 +672,179 @@ class StringsFr extends Strings {
       'Tu pourras tenir le même journal sur plusieurs appareils.';
 
   @override
+  String get protectTitle => 'Protection de l’app';
+
+  @override
+  String get protectEnabled => 'Journal protégé';
+
+  @override
+  String get protectDisabled => 'Accès sans mot de passe';
+
+  @override
+  String get protectIntro =>
+      'Crée un mot de passe pour que toi seul puisses ouvrir ton journal sur cet appareil.';
+
+  @override
+  String get protectLocal => 'Le mot de passe s’applique à cet appareil.';
+
+  @override
+  String get protectUnlocking => 'Déverrouillage';
+
+  @override
+  String get protectAppPassword => 'Mot de passe de l’app';
+
+  @override
+  String get protectPassword => 'Mot de passe';
+
+  @override
+  String get protectCreate => 'Créer un mot de passe';
+
+  @override
+  String get protectChange => 'Changer le mot de passe';
+
+  @override
+  String get protectDisable => 'Désactiver la protection';
+
+  @override
+  String get protectDisableHint =>
+      'Une fois la protection désactivée, ton journal s’ouvrira sans mot de passe.';
+
+  @override
+  String get protectBioHint => 'Pour éviter de saisir ton mot de passe';
+
+  @override
+  String get protectBioUnavailable =>
+      'Biométrie indisponible. Utilise ton mot de passe.';
+
+  @override
+  String get protectBioReason => 'Confirme l’accès à ton journal Denoti.';
+
+  @override
+  String get protectConfirm => 'Confirme l’accès';
+
+  @override
+  String get protectAuto => 'Verrouillage automatique';
+
+  @override
+  String get protectWhen =>
+      'Quand verrouiller ton journal après avoir quitté l’app ?';
+
+  @override
+  String get protectNow => 'Immédiatement';
+
+  @override
+  String get protectOne => 'Après 1 minute';
+
+  @override
+  String get protectFive => 'Après 5 minutes';
+
+  @override
+  String get protectLock => 'Verrouiller maintenant';
+
+  @override
+  String get protectNew => 'Nouveau mot de passe';
+
+  @override
+  String get protectHeading => 'Mot de passe du journal';
+
+  @override
+  String get protectCurrent => 'Mot de passe actuel';
+
+  @override
+  String get protectRepeat => 'Répète le mot de passe';
+
+  @override
+  String get protectMinimum => 'Au moins 8 caractères';
+
+  @override
+  String get protectMatches => 'Les mots de passe correspondent';
+
+  @override
+  String get protectMismatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get protectSave => 'Enregistrer le mot de passe';
+
+  @override
+  String get protectSaved => 'Mot de passe enregistré';
+
+  @override
+  String get protectChanged => 'Mot de passe modifié';
+
+  @override
+  String get protectNext =>
+      'À la prochaine ouverture, saisis ton nouveau mot de passe.';
+
+  @override
+  String get protectCheck => 'Tester le verrouillage';
+
+  @override
+  String get protectCheckHint =>
+      'Verrouille ton journal maintenant pour voir l’écran de déverrouillage.';
+
+  @override
+  String get protectLocked => 'Journal verrouillé';
+
+  @override
+  String get protectEnter => 'Saisis le mot de passe de l’app.';
+
+  @override
+  String get protectOpen => 'Ouvrir le journal';
+
+  @override
+  String get protectInvalid => 'Mot de passe incorrect. Réessaie.';
+
+  @override
+  String get protectWait =>
+      'Trop de tentatives. Attends quelques minutes ou rétablis l’accès.';
+
+  @override
+  String get protectForgot => 'Mot de passe oublié ?';
+
+  @override
+  String get protectRecover => 'Rétablir l’accès';
+
+  @override
+  String get protectRecoveryHint =>
+      'Tu peux réinitialiser ton mot de passe en confirmant ton identité sur cet appareil. Toute personne connaissant le code ou le mot de passe de l’appareil peut le faire.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Confirme ton identité pour réinitialiser ton mot de passe Denoti.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Impossible de confirmer ton identité. Vérifie les réglages de sécurité de ton appareil.';
+
+  @override
+  String get protectError =>
+      'Impossible de vérifier les réglages de protection. Réessaie.';
+
+  @override
+  String get protectShow => 'Afficher le mot de passe';
+
+  @override
+  String get protectHide => 'Masquer le mot de passe';
+
+  @override
+  String get protectBiometrics => 'Biométrie';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'Déverrouiller avec $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Saisis le mot de passe de l’app ou utilise $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'À la prochaine ouverture, saisis ton nouveau mot de passe ou utilise $method.';
+  }
+
+  @override
   String get myDay => 'Ma journée';
 
   @override

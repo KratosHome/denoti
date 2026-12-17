@@ -6,6 +6,8 @@ import '../l10n/generated/strings.dart';
 import 'area_settings.dart';
 import 'languages.dart';
 import 'plans_page.dart';
+import 'protection.dart';
+import 'protection_page.dart';
 import 'sound_settings.dart';
 import 'storage_page.dart';
 import 'tracker_settings.dart';
@@ -40,6 +42,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final s = Strings.of(context);
     final store = widget.store;
     final number = NumberFormat.decimalPattern(s.localeName);
+    final access = ProtectionScope.of(context);
     final system = LanguageScope.of(context).selected == null;
     final language =
         languageNames[Localizations.localeOf(context).languageCode]!;
@@ -70,7 +73,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 const LocalStorageBanner(),
                 _Group(
                   title: s.settingsJournal,
@@ -128,6 +131,28 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: s.settingsData,
                   rows: [
                     _Row(
+                      key: const ValueKey('settings-protection'),
+                      icon: Icons.shield_outlined,
+                      color: const Color(0xffc2b0ff),
+                      title: s.protectTitle,
+                      detail: Text(
+                        !access.enabled
+                            ? s.settingsOff
+                            : access.biometric
+                            ? '${s.protectPassword} · ${access.method}'
+                            : s.protectPassword,
+                      ),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (context) => ProtectionPage(
+                            key: ValueKey(
+                              ProtectionScope.of(context).generation,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _Row(
                       key: const ValueKey('settings-language'),
                       icon: Icons.language_rounded,
                       color: const Color(0xff93bfff),
@@ -173,7 +198,7 @@ class _Group extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const SizedBox(height: 18),
+      const SizedBox(height: 14),
       Semantics(
         header: true,
         child: Text(
@@ -186,7 +211,7 @@ class _Group extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
       Material(
         color: const Color(0xff181d32),
         shape: RoundedRectangleBorder(
@@ -236,9 +261,9 @@ class _Row extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
+          constraints: const BoxConstraints(minHeight: 64),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 16),
             child: Row(
               children: [
                 Container(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
@@ -9,6 +10,7 @@ import 'alerts.dart';
 import 'alarm_session.dart';
 import 'insights.dart';
 import 'plans_page.dart';
+import 'protection.dart';
 import 'settings_page.dart';
 import 'tabs.dart';
 import 'track_reminder.dart';
@@ -31,10 +33,20 @@ class _JournalShellState extends State<JournalShell>
   Timer? _midnight;
   Timer? _refill;
   Locale? _locale;
+  static const _navigation = OptionalMethodChannel(
+    'app.denoti.journal/navigation',
+  );
+  late ProtectionController _protection;
+  ModalRoute<dynamic>? _route;
+  bool _checkTap = true, _checkingTap = false;
+  String? _pendingTap;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _protection = ProtectionScope.of(context);
+    _route = ModalRoute.of(context);
+    _scheduleTap();
     final next = Localizations.localeOf(context);
     if (_locale != next) {
       _locale = next;
@@ -46,6 +58,11 @@ class _JournalShellState extends State<JournalShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _navigation.setMethodCallHandler((call) async {
+      if (call.method != 'pending' || !mounted) return;
+      _checkTap = true;
+      _scheduleTap();
+    });
     _updateDay();
     _refill = Timer.periodic(const Duration(hours: 1), (_) {
       if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
@@ -63,6 +80,7 @@ class _JournalShellState extends State<JournalShell>
 
   @override
   void dispose() {
+    _navigation.setMethodCallHandler(null);
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
     _refill?.cancel();
@@ -74,7 +92,66 @@ class _JournalShellState extends State<JournalShell>
     if (state == AppLifecycleState.resumed) {
       _updateDay();
       _refreshAlerts();
+      _scheduleTap();
     }
+  }
+
+  bool get _canNavigate =>
+      mounted &&
+      _route?.isCurrent == true &&
+      !_protection.blocked &&
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  // Leave a tap queued while the lock screen, editor or a modal route is open.
+  // Recheck after native I/O since the app can lose focus during the request.
+  void _scheduleTap() {
+    if (_checkingTap || (!_checkTap && _pendingTap == null) || !_canNavigate) {
+      return;
+    }
+    _checkingTap = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        if (!_canNavigate) return;
+        if (_checkTap) {
+          _checkTap = false;
+          final value = await _navigation.invokeMethod<Object?>('takePending');
+          if (value is String) _pendingTap = value;
+        }
+        if (!_canNavigate || _checkTap) return;
+        final tap = _pendingTap;
+        _pendingTap = null;
+        if (tap != null) _openTap(tap);
+      } on PlatformException {
+        // A failed notification link must not block a normal app launch.
+      } finally {
+        _checkingTap = false;
+        _scheduleTap();
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _openTap(String tap) {
+    switch (tap.split(':')) {
+      case ['day']:
+        _selectTab(0);
+      case ['reminders']:
+        _showReminders();
+      case ['task', final key] when key.length == 8:
+        final day = DateTime.tryParse(key);
+        if (day == null) return;
+        // DateTime rolls an invalid date into the next month.
+        final actual = day.year * 10000 + day.month * 100 + day.day;
+        if (actual == int.tryParse(key) &&
+            _plans.currentState?.showTasks(day) == true) {
+          _selectTab(1);
+        }
+    }
+  }
+
+  void _showReminders() {
+    _plans.currentState?.showReminders();
+    _selectTab(1);
   }
 
   void _refreshAlerts() {
@@ -166,10 +243,7 @@ class _JournalShellState extends State<JournalShell>
                     store: store,
                     onAreasChanged: _areasChanged,
                     onDay: () => _selectTab(0),
-                    onReminders: () {
-                      _plans.currentState?.showReminders();
-                      _selectTab(1);
-                    },
+                    onReminders: _showReminders,
                   )
                 else
                   const SizedBox.shrink(),

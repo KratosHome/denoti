@@ -669,6 +669,176 @@ class StringsUk extends Strings {
       'Зможеш вести один щоденник на різних пристроях.';
 
   @override
+  String get protectTitle => 'Захист застосунку';
+
+  @override
+  String get protectEnabled => 'Щоденник захищено';
+
+  @override
+  String get protectDisabled => 'Доступ без пароля';
+
+  @override
+  String get protectIntro =>
+      'Створи пароль для входу в щоденник на цьому пристрої.';
+
+  @override
+  String get protectLocal => 'Пароль діє на цьому пристрої.';
+
+  @override
+  String get protectUnlocking => 'Розблокування';
+
+  @override
+  String get protectAppPassword => 'Пароль застосунку';
+
+  @override
+  String get protectPassword => 'Пароль';
+
+  @override
+  String get protectCreate => 'Створити пароль';
+
+  @override
+  String get protectChange => 'Змінити пароль';
+
+  @override
+  String get protectDisable => 'Вимкнути захист';
+
+  @override
+  String get protectDisableHint =>
+      'Після вимкнення щоденник відкриватиметься без пароля.';
+
+  @override
+  String get protectBioHint => 'Замість введення пароля';
+
+  @override
+  String get protectBioUnavailable =>
+      'Біометрія недоступна. Скористайся паролем.';
+
+  @override
+  String get protectBioReason => 'Підтвердь доступ до щоденника Denoti.';
+
+  @override
+  String get protectConfirm => 'Підтвердь доступ';
+
+  @override
+  String get protectAuto => 'Автоблокування';
+
+  @override
+  String get protectWhen => 'Коли блокувати після виходу із застосунку?';
+
+  @override
+  String get protectNow => 'Одразу';
+
+  @override
+  String get protectOne => 'Через 1 хвилину';
+
+  @override
+  String get protectFive => 'Через 5 хвилин';
+
+  @override
+  String get protectLock => 'Заблокувати зараз';
+
+  @override
+  String get protectNew => 'Новий пароль';
+
+  @override
+  String get protectHeading => 'Пароль для щоденника';
+
+  @override
+  String get protectCurrent => 'Поточний пароль';
+
+  @override
+  String get protectRepeat => 'Повтори пароль';
+
+  @override
+  String get protectMinimum => 'Щонайменше 8 символів';
+
+  @override
+  String get protectMatches => 'Паролі збігаються';
+
+  @override
+  String get protectMismatch => 'Паролі не збігаються';
+
+  @override
+  String get protectSave => 'Зберегти пароль';
+
+  @override
+  String get protectSaved => 'Пароль збережено';
+
+  @override
+  String get protectChanged => 'Пароль змінено';
+
+  @override
+  String get protectNext => 'Під час наступного входу введи новий пароль.';
+
+  @override
+  String get protectCheck => 'Перевір блокування';
+
+  @override
+  String get protectCheckHint =>
+      'Заблокуй щоденник зараз, щоб побачити екран входу.';
+
+  @override
+  String get protectLocked => 'Щоденник заблоковано';
+
+  @override
+  String get protectEnter => 'Введи пароль застосунку.';
+
+  @override
+  String get protectOpen => 'Відкрити щоденник';
+
+  @override
+  String get protectInvalid => 'Неправильний пароль. Спробуй ще раз.';
+
+  @override
+  String get protectWait =>
+      'Забагато спроб. Зачекай кілька хвилин або віднови доступ.';
+
+  @override
+  String get protectForgot => 'Не пам’ятаєш пароль?';
+
+  @override
+  String get protectRecover => 'Відновити доступ';
+
+  @override
+  String get protectRecoveryHint =>
+      'Пароль можна скинути через системну перевірку. Це зможе зробити кожен, хто знає код або пароль пристрою.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Підтвердь особу для скидання пароля Denoti.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Не вдалося підтвердити особу. Перевір налаштування захисту пристрою.';
+
+  @override
+  String get protectError => 'Не вдалося перевірити захист. Спробуй ще раз.';
+
+  @override
+  String get protectShow => 'Показати пароль';
+
+  @override
+  String get protectHide => 'Сховати пароль';
+
+  @override
+  String get protectBiometrics => 'Біометрія';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'Вхід із $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Введи пароль застосунку або скористайся $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'Під час наступного входу введи новий пароль або скористайся $method.';
+  }
+
+  @override
   String get myDay => 'Мій день';
 
   @override

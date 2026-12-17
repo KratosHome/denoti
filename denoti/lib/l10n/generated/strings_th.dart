@@ -667,6 +667,173 @@ class StringsTh extends Strings {
       'คุณจะใช้ไดอารีเล่มเดียวกันได้บนอุปกรณ์หลายเครื่อง';
 
   @override
+  String get protectTitle => 'การป้องกันแอป';
+
+  @override
+  String get protectEnabled => 'ไดอารีได้รับการป้องกันแล้ว';
+
+  @override
+  String get protectDisabled => 'เข้าใช้โดยไม่ต้องใส่รหัสผ่าน';
+
+  @override
+  String get protectIntro =>
+      'ตั้งรหัสผ่านเพื่อให้มีเพียงคุณที่เปิดไดอารีบนอุปกรณ์นี้ได้';
+
+  @override
+  String get protectLocal => 'รหัสผ่านใช้ได้เฉพาะบนอุปกรณ์นี้';
+
+  @override
+  String get protectUnlocking => 'การปลดล็อก';
+
+  @override
+  String get protectAppPassword => 'รหัสผ่านแอป';
+
+  @override
+  String get protectPassword => 'รหัสผ่าน';
+
+  @override
+  String get protectCreate => 'ตั้งรหัสผ่าน';
+
+  @override
+  String get protectChange => 'เปลี่ยนรหัสผ่าน';
+
+  @override
+  String get protectDisable => 'ปิดการป้องกัน';
+
+  @override
+  String get protectDisableHint =>
+      'เมื่อปิดการป้องกันแล้ว จะเปิดไดอารีได้โดยไม่ต้องใส่รหัสผ่าน';
+
+  @override
+  String get protectBioHint => 'ใช้แทนการป้อนรหัสผ่าน';
+
+  @override
+  String get protectBioUnavailable => 'ใช้ข้อมูลชีวมิติไม่ได้ โปรดใช้รหัสผ่าน';
+
+  @override
+  String get protectBioReason => 'ยืนยันตัวตนเพื่อเปิดไดอารีใน Denoti';
+
+  @override
+  String get protectConfirm => 'ยืนยันตัวตน';
+
+  @override
+  String get protectAuto => 'ล็อกอัตโนมัติ';
+
+  @override
+  String get protectWhen => 'ต้องการให้ล็อกเมื่อใดหลังออกจากแอป';
+
+  @override
+  String get protectNow => 'ทันที';
+
+  @override
+  String get protectOne => 'หลังจาก 1 นาที';
+
+  @override
+  String get protectFive => 'หลังจาก 5 นาที';
+
+  @override
+  String get protectLock => 'ล็อกตอนนี้';
+
+  @override
+  String get protectNew => 'รหัสผ่านใหม่';
+
+  @override
+  String get protectHeading => 'รหัสผ่านไดอารี';
+
+  @override
+  String get protectCurrent => 'รหัสผ่านปัจจุบัน';
+
+  @override
+  String get protectRepeat => 'ป้อนรหัสผ่านอีกครั้ง';
+
+  @override
+  String get protectMinimum => 'อย่างน้อย 8 ตัวอักษร';
+
+  @override
+  String get protectMatches => 'รหัสผ่านตรงกัน';
+
+  @override
+  String get protectMismatch => 'รหัสผ่านไม่ตรงกัน';
+
+  @override
+  String get protectSave => 'บันทึกรหัสผ่าน';
+
+  @override
+  String get protectSaved => 'บันทึกรหัสผ่านแล้ว';
+
+  @override
+  String get protectChanged => 'เปลี่ยนรหัสผ่านแล้ว';
+
+  @override
+  String get protectNext => 'ครั้งต่อไปให้ป้อนรหัสผ่านใหม่';
+
+  @override
+  String get protectCheck => 'ทดสอบการล็อก';
+
+  @override
+  String get protectCheckHint => 'ล็อกไดอารีตอนนี้เพื่อดูหน้าจอเข้าใช้งาน';
+
+  @override
+  String get protectLocked => 'ไดอารีถูกล็อก';
+
+  @override
+  String get protectEnter => 'ป้อนรหัสผ่านแอป';
+
+  @override
+  String get protectOpen => 'เปิดไดอารี';
+
+  @override
+  String get protectInvalid => 'รหัสผ่านไม่ถูกต้อง โปรดลองอีกครั้ง';
+
+  @override
+  String get protectWait =>
+      'ลองหลายครั้งเกินไป โปรดรอสักครู่หรือกู้คืนสิทธิ์การเข้าถึง';
+
+  @override
+  String get protectForgot => 'ลืมรหัสผ่านใช่ไหม';
+
+  @override
+  String get protectRecover => 'กู้คืนสิทธิ์การเข้าถึง';
+
+  @override
+  String get protectRecoveryHint =>
+      'คุณรีเซ็ตรหัสผ่านได้โดยยืนยันตัวตนผ่านระบบ ทุกคนที่รู้รหัสปลดล็อกหรือรหัสผ่านของอุปกรณ์ก็ทำได้เช่นกัน';
+
+  @override
+  String get protectRecoveryReason => 'ยืนยันตัวตนเพื่อรีเซ็ตรหัสผ่าน Denoti';
+
+  @override
+  String get protectRecoveryFailed =>
+      'ยืนยันตัวตนไม่ได้ โปรดตรวจสอบการตั้งค่าความปลอดภัยของอุปกรณ์';
+
+  @override
+  String get protectError => 'ตรวจสอบการป้องกันไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get protectShow => 'แสดงรหัสผ่าน';
+
+  @override
+  String get protectHide => 'ซ่อนรหัสผ่าน';
+
+  @override
+  String get protectBiometrics => 'ข้อมูลชีวมิติ';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'เข้าใช้ด้วย $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'ป้อนรหัสผ่านแอปหรือใช้ $method';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'ครั้งต่อไปให้ป้อนรหัสผ่านใหม่หรือใช้ $method';
+  }
+
+  @override
   String get myDay => 'วันของฉัน';
 
   @override

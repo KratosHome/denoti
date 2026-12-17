@@ -648,6 +648,168 @@ class StringsZh extends Strings {
   String get settingsSyncInfo => '你将可以在多台设备上使用同一本日记。';
 
   @override
+  String get protectTitle => '应用保护';
+
+  @override
+  String get protectEnabled => '日记已受保护';
+
+  @override
+  String get protectDisabled => '无需密码即可访问';
+
+  @override
+  String get protectIntro => '设置密码，让这台设备上的日记只有你能打开。';
+
+  @override
+  String get protectLocal => '密码仅在这台设备上有效。';
+
+  @override
+  String get protectUnlocking => '解锁方式';
+
+  @override
+  String get protectAppPassword => '应用密码';
+
+  @override
+  String get protectPassword => '密码';
+
+  @override
+  String get protectCreate => '设置密码';
+
+  @override
+  String get protectChange => '更改密码';
+
+  @override
+  String get protectDisable => '关闭保护';
+
+  @override
+  String get protectDisableHint => '关闭后，无需密码即可打开日记。';
+
+  @override
+  String get protectBioHint => '无需输入密码';
+
+  @override
+  String get protectBioUnavailable => '生物识别不可用，请使用密码。';
+
+  @override
+  String get protectBioReason => '请验证身份以访问 Denoti 日记。';
+
+  @override
+  String get protectConfirm => '验证身份';
+
+  @override
+  String get protectAuto => '自动锁定';
+
+  @override
+  String get protectWhen => '离开应用后，多久自动锁定？';
+
+  @override
+  String get protectNow => '立即';
+
+  @override
+  String get protectOne => '1 分钟后';
+
+  @override
+  String get protectFive => '5 分钟后';
+
+  @override
+  String get protectLock => '立即锁定';
+
+  @override
+  String get protectNew => '新密码';
+
+  @override
+  String get protectHeading => '日记密码';
+
+  @override
+  String get protectCurrent => '当前密码';
+
+  @override
+  String get protectRepeat => '再次输入密码';
+
+  @override
+  String get protectMinimum => '至少 8 个字符';
+
+  @override
+  String get protectMatches => '两次输入的密码一致';
+
+  @override
+  String get protectMismatch => '两次输入的密码不一致';
+
+  @override
+  String get protectSave => '保存密码';
+
+  @override
+  String get protectSaved => '密码已保存';
+
+  @override
+  String get protectChanged => '密码已更改';
+
+  @override
+  String get protectNext => '下次打开日记时，请输入新密码。';
+
+  @override
+  String get protectCheck => '测试锁定';
+
+  @override
+  String get protectCheckHint => '现在锁定日记，即可查看解锁界面。';
+
+  @override
+  String get protectLocked => '日记已锁定';
+
+  @override
+  String get protectEnter => '请输入应用密码。';
+
+  @override
+  String get protectOpen => '打开日记';
+
+  @override
+  String get protectInvalid => '密码错误，请重试。';
+
+  @override
+  String get protectWait => '尝试次数过多，请稍等几分钟或恢复访问权限。';
+
+  @override
+  String get protectForgot => '忘记密码？';
+
+  @override
+  String get protectRecover => '恢复访问权限';
+
+  @override
+  String get protectRecoveryHint => '可通过系统身份验证重设密码。任何知道设备解锁码或密码的人都可以重设。';
+
+  @override
+  String get protectRecoveryReason => '请验证身份以重设 Denoti 密码。';
+
+  @override
+  String get protectRecoveryFailed => '无法验证身份，请检查设备的安全设置。';
+
+  @override
+  String get protectError => '无法检查保护状态，请重试。';
+
+  @override
+  String get protectShow => '显示密码';
+
+  @override
+  String get protectHide => '隐藏密码';
+
+  @override
+  String get protectBiometrics => '生物识别';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return '使用 $method 解锁';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return '请输入应用密码或使用 $method。';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return '下次打开日记时，请输入新密码或使用 $method。';
+  }
+
+  @override
   String get myDay => '我的一天';
 
   @override

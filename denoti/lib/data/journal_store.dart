@@ -20,7 +20,7 @@ typedef Entry = ({int? mood, String note});
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 8;
+  static const _schemaVersion = 9;
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),
@@ -174,10 +174,27 @@ class JournalStore {
     if (version < 8) {
       _db.execute(_alarmSchema);
     }
+    if (version < 9) {
+      _db.execute('''
+        ALTER TABLE preferences ADD COLUMN protection_required INTEGER NOT NULL
+          DEFAULT 0 CHECK (protection_required IN (0, 1))
+      ''');
+    }
     _db.userVersion = _schemaVersion;
   }
 
   void close() => _db.close();
+
+  // Missing Keychain credentials after a restore must never silently open a journal.
+  bool get requiresProtection =>
+      _db
+          .select('SELECT protection_required FROM preferences')
+          .single['protection_required'] ==
+      1;
+  void setProtectionRequired(bool required) => _db.execute(
+    'UPDATE preferences SET protection_required = ?',
+    [required ? 1 : 0],
+  );
 
   bool get started =>
       _db.select('SELECT started FROM preferences').single['started'] == 1;

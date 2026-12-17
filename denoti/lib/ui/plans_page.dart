@@ -152,14 +152,17 @@ class PlansPageState extends State<PlansPage> {
     }
   }
 
-  void _select(DateTime day) {
-    if (day == _selected) return;
+  bool showTasks(DateTime day) {
+    if (day.isBefore(_earliest) || day.isAfter(_latest)) return false;
+    if (day == _selected && _tab == _PlansTab.tasks) return true;
     setState(() {
       final start = _first;
+      _tab = _PlansTab.tasks;
       _selected = day;
       _next = null;
       if (start != _first || _failed) _load();
     });
+    return true;
   }
 
   void _write(VoidCallback operation, {bool ask = false}) {
@@ -257,7 +260,7 @@ class PlansPageState extends State<PlansPage> {
       selected: _selected,
       today: widget.today,
       week: _week,
-      onSelect: _select,
+      onSelect: showTasks,
     );
     return SafeArea(
       bottom: false,
@@ -369,7 +372,7 @@ class PlansPageState extends State<PlansPage> {
                               if (_next case final next?)
                                 _NextRepeat(
                                   item: next,
-                                  onTap: () => _select(next.date),
+                                  onTap: () => showTasks(next.date),
                                 )
                               else
                                 _AddTask(onAdd: _editor),

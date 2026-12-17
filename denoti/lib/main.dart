@@ -7,6 +7,8 @@ import 'l10n/generated/strings.dart';
 import 'ui/journal_shell.dart';
 import 'ui/alarm_screen.dart';
 import 'ui/languages.dart';
+import 'ui/protection.dart' as security;
+import 'ui/protection_gate.dart';
 import 'welcome_page.dart';
 
 Future<void> main() async {
@@ -81,7 +83,13 @@ class _BootstrapState extends State<_Bootstrap> {
 }
 
 class _Application extends StatelessWidget {
-  const _Application({required this.home, this.language, this.store});
+  const _Application({
+    required this.home,
+    this.language,
+    this.store,
+    this.guarded = false,
+  });
+  final bool guarded;
   final JournalStore? store;
   final Widget home;
   final String? language;
@@ -113,14 +121,24 @@ class _Application extends StatelessWidget {
           insetPadding: EdgeInsets.fromLTRB(18, 8, 18, 110),
         ),
       ),
-      builder: (context, child) => AlarmHost(store: store, child: child!),
+      builder: (context, child) => guarded
+          ? AlarmHost(
+              store: store,
+              child: ProtectionGate(child: child!),
+            )
+          : child!,
       home: home,
     );
   }
 }
 
 class Denoti extends StatefulWidget {
-  const Denoti({super.key, required this.store});
+  const Denoti({
+    super.key,
+    required this.store,
+    this.protectionChannel = security.protectionChannel,
+  });
+  final MethodChannel protectionChannel;
   final JournalStore store;
 
   @override
@@ -128,6 +146,17 @@ class Denoti extends StatefulWidget {
 }
 
 class _DenotiState extends State<Denoti> {
+  late final protection = security.ProtectionController(
+    widget.store,
+    widget.protectionChannel,
+  )..start();
+
+  @override
+  void dispose() {
+    protection.dispose();
+    super.dispose();
+  }
+
   late String? language = widget.store.language;
   late bool started = widget.store.started;
 
@@ -138,28 +167,34 @@ class _DenotiState extends State<Denoti> {
 
   @override
   Widget build(BuildContext context) {
-    return LanguageScope(
-      selected: language,
-      onChange: _changeLanguage,
-      child: _Application(
-        language: language,
-        store: started ? widget.store : null,
-        home: started
-            ? JournalShell(store: widget.store)
-            : Builder(
-                builder: (context) => WelcomePage(
-                  onStart: () {
-                    try {
-                      widget.store.markStarted();
-                      setState(() => started = true);
-                    } on Object {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(Strings.of(context).saveError)),
-                      );
-                    }
-                  },
+    return security.ProtectionScope(
+      notifier: protection,
+      child: LanguageScope(
+        selected: language,
+        onChange: _changeLanguage,
+        child: _Application(
+          guarded: true,
+          language: language,
+          store: started ? widget.store : null,
+          home: started
+              ? JournalShell(store: widget.store)
+              : Builder(
+                  builder: (context) => WelcomePage(
+                    onStart: () {
+                      try {
+                        widget.store.markStarted();
+                        setState(() => started = true);
+                      } on Object {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(Strings.of(context).saveError),
+                          ),
+                        );
+                      }
+                    },
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }

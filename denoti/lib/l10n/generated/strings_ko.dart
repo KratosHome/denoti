@@ -653,6 +653,169 @@ class StringsKo extends Strings {
   String get settingsSyncInfo => '여러 기기에서 같은 일기를 쓸 수 있게 돼요.';
 
   @override
+  String get protectTitle => '앱 보호';
+
+  @override
+  String get protectEnabled => '일기가 보호되고 있어요';
+
+  @override
+  String get protectDisabled => '비밀번호 없이 열기';
+
+  @override
+  String get protectIntro => '이 기기에서 나만 일기를 열 수 있도록 비밀번호를 설정하세요.';
+
+  @override
+  String get protectLocal => '비밀번호는 이 기기에서만 사용돼요.';
+
+  @override
+  String get protectUnlocking => '잠금 해제';
+
+  @override
+  String get protectAppPassword => '앱 비밀번호';
+
+  @override
+  String get protectPassword => '비밀번호';
+
+  @override
+  String get protectCreate => '비밀번호 설정';
+
+  @override
+  String get protectChange => '비밀번호 변경';
+
+  @override
+  String get protectDisable => '보호 끄기';
+
+  @override
+  String get protectDisableHint => '보호를 끄면 비밀번호 없이 일기를 열 수 있어요.';
+
+  @override
+  String get protectBioHint => '비밀번호 입력 대신 사용';
+
+  @override
+  String get protectBioUnavailable => '생체 인증을 사용할 수 없어요. 비밀번호를 입력하세요.';
+
+  @override
+  String get protectBioReason => 'Denoti 일기를 열려면 본인 인증을 해 주세요.';
+
+  @override
+  String get protectConfirm => '본인 인증';
+
+  @override
+  String get protectAuto => '자동 잠금';
+
+  @override
+  String get protectWhen => '앱에서 나간 후 언제 잠글까요?';
+
+  @override
+  String get protectNow => '즉시';
+
+  @override
+  String get protectOne => '1분 후';
+
+  @override
+  String get protectFive => '5분 후';
+
+  @override
+  String get protectLock => '지금 잠그기';
+
+  @override
+  String get protectNew => '새 비밀번호';
+
+  @override
+  String get protectHeading => '일기 비밀번호';
+
+  @override
+  String get protectCurrent => '현재 비밀번호';
+
+  @override
+  String get protectRepeat => '비밀번호 다시 입력';
+
+  @override
+  String get protectMinimum => '8자 이상';
+
+  @override
+  String get protectMatches => '비밀번호가 일치해요';
+
+  @override
+  String get protectMismatch => '비밀번호가 일치하지 않아요';
+
+  @override
+  String get protectSave => '비밀번호 저장';
+
+  @override
+  String get protectSaved => '비밀번호를 저장했어요';
+
+  @override
+  String get protectChanged => '비밀번호를 변경했어요';
+
+  @override
+  String get protectNext => '다음에 일기를 열 때 새 비밀번호를 입력하세요.';
+
+  @override
+  String get protectCheck => '잠금 테스트';
+
+  @override
+  String get protectCheckHint => '지금 일기를 잠그면 잠금 해제 화면을 확인할 수 있어요.';
+
+  @override
+  String get protectLocked => '일기가 잠겨 있어요';
+
+  @override
+  String get protectEnter => '앱 비밀번호를 입력하세요.';
+
+  @override
+  String get protectOpen => '일기 열기';
+
+  @override
+  String get protectInvalid => '비밀번호가 틀렸어요. 다시 시도하세요.';
+
+  @override
+  String get protectWait => '시도 횟수를 초과했어요. 몇 분 기다리거나 접근 권한을 복구하세요.';
+
+  @override
+  String get protectForgot => '비밀번호를 잊으셨나요?';
+
+  @override
+  String get protectRecover => '접근 권한 복구';
+
+  @override
+  String get protectRecoveryHint =>
+      '시스템에서 본인 인증을 하면 비밀번호를 재설정할 수 있어요. 기기 암호나 비밀번호를 아는 사람은 누구나 재설정할 수 있어요.';
+
+  @override
+  String get protectRecoveryReason => 'Denoti 비밀번호를 재설정하려면 본인 인증을 해 주세요.';
+
+  @override
+  String get protectRecoveryFailed => '본인 인증에 실패했어요. 기기의 보안 설정을 확인하세요.';
+
+  @override
+  String get protectError => '보호 상태를 확인할 수 없어요. 다시 시도하세요.';
+
+  @override
+  String get protectShow => '비밀번호 표시';
+
+  @override
+  String get protectHide => '비밀번호 가리기';
+
+  @override
+  String get protectBiometrics => '생체 인증';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return '$method로 잠금 해제';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return '앱 비밀번호를 입력하거나 $method를 사용하세요.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return '다음에 일기를 열 때 새 비밀번호를 입력하거나 $method를 사용하세요.';
+  }
+
+  @override
   String get myDay => '나의 하루';
 
   @override

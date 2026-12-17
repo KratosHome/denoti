@@ -651,6 +651,169 @@ class StringsJa extends Strings {
   String get settingsSyncInfo => '複数のデバイスで同じ日記を使えるようになります。';
 
   @override
+  String get protectTitle => 'アプリの保護';
+
+  @override
+  String get protectEnabled => '日記は保護されています';
+
+  @override
+  String get protectDisabled => 'パスワードなしでアクセス';
+
+  @override
+  String get protectIntro => 'このデバイスで自分だけが日記を開けるように、パスワードを設定しましょう。';
+
+  @override
+  String get protectLocal => 'パスワードはこのデバイスでのみ有効です。';
+
+  @override
+  String get protectUnlocking => 'ロック解除';
+
+  @override
+  String get protectAppPassword => 'アプリのパスワード';
+
+  @override
+  String get protectPassword => 'パスワード';
+
+  @override
+  String get protectCreate => 'パスワードを設定';
+
+  @override
+  String get protectChange => 'パスワードを変更';
+
+  @override
+  String get protectDisable => '保護をオフにする';
+
+  @override
+  String get protectDisableHint => '保護をオフにすると、パスワードなしで日記を開けるようになります。';
+
+  @override
+  String get protectBioHint => 'パスワード入力の代わりに使用';
+
+  @override
+  String get protectBioUnavailable => '生体認証は利用できません。パスワードを入力してください。';
+
+  @override
+  String get protectBioReason => 'Denotiの日記を開くために本人確認を行います。';
+
+  @override
+  String get protectConfirm => '本人確認';
+
+  @override
+  String get protectAuto => '自動ロック';
+
+  @override
+  String get protectWhen => 'アプリを離れてからロックするまでの時間';
+
+  @override
+  String get protectNow => 'すぐに';
+
+  @override
+  String get protectOne => '1分後';
+
+  @override
+  String get protectFive => '5分後';
+
+  @override
+  String get protectLock => '今すぐロック';
+
+  @override
+  String get protectNew => '新しいパスワード';
+
+  @override
+  String get protectHeading => '日記のパスワード';
+
+  @override
+  String get protectCurrent => '現在のパスワード';
+
+  @override
+  String get protectRepeat => 'パスワードを再入力';
+
+  @override
+  String get protectMinimum => '8文字以上';
+
+  @override
+  String get protectMatches => 'パスワードが一致しています';
+
+  @override
+  String get protectMismatch => 'パスワードが一致しません';
+
+  @override
+  String get protectSave => 'パスワードを保存';
+
+  @override
+  String get protectSaved => 'パスワードを保存しました';
+
+  @override
+  String get protectChanged => 'パスワードを変更しました';
+
+  @override
+  String get protectNext => '次回からは新しいパスワードを入力してください。';
+
+  @override
+  String get protectCheck => 'ロックを試す';
+
+  @override
+  String get protectCheckHint => '今すぐ日記をロックすると、ロック解除画面を確認できます。';
+
+  @override
+  String get protectLocked => '日記はロックされています';
+
+  @override
+  String get protectEnter => 'アプリのパスワードを入力してください。';
+
+  @override
+  String get protectOpen => '日記を開く';
+
+  @override
+  String get protectInvalid => 'パスワードが違います。もう一度お試しください。';
+
+  @override
+  String get protectWait => '試行回数が上限を超えました。数分待つか、アクセスを復旧してください。';
+
+  @override
+  String get protectForgot => 'パスワードをお忘れですか？';
+
+  @override
+  String get protectRecover => 'アクセスを復旧';
+
+  @override
+  String get protectRecoveryHint =>
+      'システムの本人確認でパスワードをリセットできます。デバイスのパスコードまたはパスワードを知っている人なら誰でもリセットできます。';
+
+  @override
+  String get protectRecoveryReason => 'Denotiのパスワードをリセットするために本人確認を行います。';
+
+  @override
+  String get protectRecoveryFailed => '本人確認ができませんでした。デバイスのセキュリティ設定を確認してください。';
+
+  @override
+  String get protectError => '保護状態を確認できませんでした。もう一度お試しください。';
+
+  @override
+  String get protectShow => 'パスワードを表示';
+
+  @override
+  String get protectHide => 'パスワードを隠す';
+
+  @override
+  String get protectBiometrics => '生体認証';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return '$methodでロック解除';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'アプリのパスワードを入力するか、$methodを使用してください。';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return '次回からは新しいパスワードを入力するか、$methodを使用してください。';
+  }
+
+  @override
   String get myDay => '私の一日';
 
   @override

@@ -4,11 +4,15 @@ import UIKit
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let notifications = DenotiNotifications()
+  private let protection = DenotiProtection()
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiReminder") {
       notifications.register(registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiProtection") {
+      protection.register(registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiTabs") {
       registrar.register(DenotiTabsFactory(registrar.messenger()), withId: "app.denoti.journal/tabs")

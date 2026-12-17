@@ -671,6 +671,176 @@ class StringsPt extends Strings {
       'Você poderá usar o mesmo diário em vários dispositivos.';
 
   @override
+  String get protectTitle => 'Proteção do app';
+
+  @override
+  String get protectEnabled => 'Diário protegido';
+
+  @override
+  String get protectDisabled => 'Acesso sem senha';
+
+  @override
+  String get protectIntro =>
+      'Crie uma senha para que só você possa abrir o diário neste dispositivo.';
+
+  @override
+  String get protectLocal => 'A senha vale para este dispositivo.';
+
+  @override
+  String get protectUnlocking => 'Desbloqueio';
+
+  @override
+  String get protectAppPassword => 'Senha do app';
+
+  @override
+  String get protectPassword => 'Senha';
+
+  @override
+  String get protectCreate => 'Criar senha';
+
+  @override
+  String get protectChange => 'Alterar senha';
+
+  @override
+  String get protectDisable => 'Desativar proteção';
+
+  @override
+  String get protectDisableHint =>
+      'Se você desativar a proteção, o diário abrirá sem pedir senha.';
+
+  @override
+  String get protectBioHint => 'Em vez de digitar a senha';
+
+  @override
+  String get protectBioUnavailable => 'Biometria indisponível. Use sua senha.';
+
+  @override
+  String get protectBioReason => 'Confirme o acesso ao seu diário do Denoti.';
+
+  @override
+  String get protectConfirm => 'Confirme o acesso';
+
+  @override
+  String get protectAuto => 'Bloqueio automático';
+
+  @override
+  String get protectWhen => 'Quando bloquear o diário após sair do app?';
+
+  @override
+  String get protectNow => 'Imediatamente';
+
+  @override
+  String get protectOne => 'Após 1 minuto';
+
+  @override
+  String get protectFive => 'Após 5 minutos';
+
+  @override
+  String get protectLock => 'Bloquear agora';
+
+  @override
+  String get protectNew => 'Nova senha';
+
+  @override
+  String get protectHeading => 'Senha do diário';
+
+  @override
+  String get protectCurrent => 'Senha atual';
+
+  @override
+  String get protectRepeat => 'Repita a senha';
+
+  @override
+  String get protectMinimum => 'Pelo menos 8 caracteres';
+
+  @override
+  String get protectMatches => 'As senhas coincidem';
+
+  @override
+  String get protectMismatch => 'As senhas não coincidem';
+
+  @override
+  String get protectSave => 'Salvar senha';
+
+  @override
+  String get protectSaved => 'Senha salva';
+
+  @override
+  String get protectChanged => 'Senha alterada';
+
+  @override
+  String get protectNext => 'No próximo acesso, digite a nova senha.';
+
+  @override
+  String get protectCheck => 'Testar o bloqueio';
+
+  @override
+  String get protectCheckHint =>
+      'Bloqueie o diário agora para ver a tela de acesso.';
+
+  @override
+  String get protectLocked => 'Diário bloqueado';
+
+  @override
+  String get protectEnter => 'Digite a senha do app.';
+
+  @override
+  String get protectOpen => 'Abrir diário';
+
+  @override
+  String get protectInvalid => 'Senha incorreta. Tente novamente.';
+
+  @override
+  String get protectWait =>
+      'Muitas tentativas. Aguarde alguns minutos ou recupere o acesso.';
+
+  @override
+  String get protectForgot => 'Esqueceu a senha?';
+
+  @override
+  String get protectRecover => 'Recuperar acesso';
+
+  @override
+  String get protectRecoveryHint =>
+      'Você pode redefinir a senha confirmando sua identidade neste dispositivo. Qualquer pessoa que saiba o código ou a senha do dispositivo também pode fazer isso.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Confirme sua identidade para redefinir a senha do Denoti.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Não foi possível confirmar sua identidade. Verifique os ajustes de segurança do dispositivo.';
+
+  @override
+  String get protectError =>
+      'Não foi possível verificar os ajustes de proteção. Tente novamente.';
+
+  @override
+  String get protectShow => 'Mostrar senha';
+
+  @override
+  String get protectHide => 'Ocultar senha';
+
+  @override
+  String get protectBiometrics => 'Biometria';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'Desbloquear com $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Digite a senha do app ou use $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'No próximo acesso, digite a nova senha ou use $method.';
+  }
+
+  @override
   String get myDay => 'Meu dia';
 
   @override

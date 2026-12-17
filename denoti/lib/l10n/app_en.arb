@@ -257,6 +257,79 @@
   "settingsPhone": "On your phone",
   "settingsMac": "On your Mac",
   "settingsSyncInfo": "You’ll be able to keep one journal across devices.",
+  "protectTitle": "App protection",
+  "protectEnabled": "Journal protected",
+  "protectDisabled": "No password required",
+  "protectIntro": "Create a password so only you can open your journal on this device.",
+  "protectLocal": "Your password applies to this device.",
+  "protectUnlocking": "Unlocking",
+  "protectAppPassword": "App password",
+  "protectPassword": "Password",
+  "protectCreate": "Create password",
+  "protectChange": "Change password",
+  "protectDisable": "Turn off protection",
+  "protectDisableHint": "If you turn off protection, your journal will open without a password.",
+  "protectBioHint": "Instead of typing your password",
+  "protectBioUnavailable": "Biometrics unavailable. Use your password.",
+  "protectBioReason": "Confirm access to your Denoti journal.",
+  "protectConfirm": "Confirm access",
+  "protectAuto": "Auto-lock",
+  "protectWhen": "When should your journal lock after you leave the app?",
+  "protectNow": "Immediately",
+  "protectOne": "After 1 minute",
+  "protectFive": "After 5 minutes",
+  "protectLock": "Lock now",
+  "protectNew": "New password",
+  "protectHeading": "Journal password",
+  "protectCurrent": "Current password",
+  "protectRepeat": "Repeat password",
+  "protectMinimum": "At least 8 characters",
+  "protectMatches": "Passwords match",
+  "protectMismatch": "Passwords don’t match",
+  "protectSave": "Save password",
+  "protectSaved": "Password saved",
+  "protectChanged": "Password changed",
+  "protectNext": "Use your new password next time you open your journal.",
+  "protectCheck": "Test the lock",
+  "protectCheckHint": "Lock your journal now to see the unlock screen.",
+  "protectLocked": "Journal locked",
+  "protectEnter": "Enter your app password.",
+  "protectOpen": "Open journal",
+  "protectInvalid": "Incorrect password. Try again.",
+  "protectWait": "Too many attempts. Wait a few minutes or recover access.",
+  "protectForgot": "Forgot your password?",
+  "protectRecover": "Recover access",
+  "protectRecoveryHint": "You can reset your password by verifying your identity on this device. Anyone who knows the device passcode or password can do this.",
+  "protectRecoveryReason": "Verify your identity to reset your Denoti password.",
+  "protectRecoveryFailed": "Couldn’t verify your identity. Check your device’s security settings.",
+  "protectError": "Couldn’t check your protection settings. Try again.",
+  "protectShow": "Show password",
+  "protectHide": "Hide password",
+  "protectBiometrics": "Biometrics",
+  "protectBiometricLogin": "Unlock with {method}",
+  "@protectBiometricLogin": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "protectEnterBio": "Enter your app password or use {method}.",
+  "@protectEnterBio": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "protectNextBio": "Next time you open your journal, enter your new password or use {method}.",
+  "@protectNextBio": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
   "myDay": "My day",
   "today": "Today",
   "yesterday": "Yesterday",

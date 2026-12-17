@@ -17,12 +17,24 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
   private let center = UNUserNotificationCenter.current()
   private var lastUpdate: Task<Void, Never>?
   private var alarmChannel: FlutterMethodChannel?
+  private var navigationChannel: FlutterMethodChannel?
+  private static var pendingTap: String?
+  private static var lastTap: (id: String, date: Date)?
   private var player: AVAudioPlayer?
   private var pickerResult: FlutterResult?
 
   func register(_ messenger: FlutterBinaryMessenger) {
     center.delegate = self
     connectAlarms(messenger)
+    let navigation = FlutterMethodChannel(
+      name: "app.denoti.journal/navigation", binaryMessenger: messenger)
+    navigationChannel = navigation
+    navigation.setMethodCallHandler { call, result in
+      guard call.method == "takePending" else { return result(FlutterMethodNotImplemented) }
+      let tap = Self.pendingTap
+      Self.pendingTap = nil
+      result(tap)
+    }
     let alerts = FlutterMethodChannel(name: "app.denoti.journal/alerts", binaryMessenger: messenger)
     alerts.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
@@ -98,12 +110,31 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
     }
   }
 
+  /// Both the scene connection and the notification delegate may report a cold launch.
+  /// Keep only the latest destination in memory until the diary is accessible.
+  static func captureTap(_ response: UNNotificationResponse) {
+    let notification = response.notification
+    let id = notification.request.identifier
+    guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+          notification.request.trigger is UNCalendarNotificationTrigger,
+          lastTap?.id != id || lastTap?.date != notification.date,
+          let destination = Alert.destination(for: id) else { return }
+    pendingTap = destination
+    lastTap = (id, notification.date)
+    let recipient = UNUserNotificationCenter.current().delegate as? DenotiNotifications
+    recipient?.navigationChannel?.invokeMethod("pending", arguments: nil)
+  }
+
   nonisolated func userNotificationCenter(
     _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
     withCompletionHandler completionHandler: @escaping () -> Void
   ) {
     guard response.notification.request.identifier.hasPrefix("denoti.alarm.") else {
-      return completionHandler()
+      Task { @MainActor in
+        Self.captureTap(response)
+        completionHandler()
+      }
+      return
     }
     Task { @MainActor in
       enqueue {
@@ -345,6 +376,22 @@ private struct Alert {
 
   static func isPlanner(_ id: String) -> Bool {
     id.hasPrefix("denoti.plan.") || id.hasPrefix("denoti.reminder.")
+  }
+
+  static func destination(for id: String) -> String? {
+    if id == cycleID { return "day" }
+    guard isPlanner(id) else { return nil }
+    let parts = id.split(separator: ".", omittingEmptySubsequences: false)
+    guard parts.count >= 4, let item = Int(parts[2]), item > 0,
+          parts[3].count == 8, let key = Int(parts[3]), key >= 19000101,
+          DateComponents(calendar: Calendar(identifier: .gregorian),
+                         year: key / 10000, month: key / 100 % 100, day: key % 100).isValidDate
+    else { return nil }
+    // A task alert can fire the previous evening. Use the occurrence date in the ID.
+    if parts[1] == "plan" { return parts.count == 4 ? "task:\(key)" : nil }
+    guard parts.count == 5, let minute = Int(parts[4]), (0..<1440).contains(minute)
+    else { return nil }
+    return "reminders"
   }
 
   static func parse(_ args: [String: Any], cycle: Bool) throws -> [Alert] {

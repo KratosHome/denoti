@@ -88,7 +88,7 @@ void main() {
     expect(migrated.alarms().single.draft.sound, custom);
     final check = sqlite3.open(file, mode: OpenMode.readOnly);
     addTearDown(check.close);
-    expect(check.userVersion, 8);
+    expect(check.userVersion, 9);
     expect(check.select('PRAGMA foreign_key_check'), isEmpty);
     expect(check.select('PRAGMA quick_check').single.values.single, 'ok');
   });

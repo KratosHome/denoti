@@ -670,6 +670,177 @@ class StringsTr extends Strings {
       'Aynı günlüğü birden fazla cihazda tutabileceksin.';
 
   @override
+  String get protectTitle => 'Uygulama koruması';
+
+  @override
+  String get protectEnabled => 'Günlük korunuyor';
+
+  @override
+  String get protectDisabled => 'Parolasız erişim';
+
+  @override
+  String get protectIntro =>
+      'Bu cihazda günlüğünü yalnızca senin açabilmen için bir parola oluştur.';
+
+  @override
+  String get protectLocal => 'Parola yalnızca bu cihazda geçerlidir.';
+
+  @override
+  String get protectUnlocking => 'Kilit açma';
+
+  @override
+  String get protectAppPassword => 'Uygulama parolası';
+
+  @override
+  String get protectPassword => 'Parola';
+
+  @override
+  String get protectCreate => 'Parola oluştur';
+
+  @override
+  String get protectChange => 'Parolayı değiştir';
+
+  @override
+  String get protectDisable => 'Korumayı kapat';
+
+  @override
+  String get protectDisableHint =>
+      'Korumayı kapattığında günlük parolasız açılır.';
+
+  @override
+  String get protectBioHint => 'Parola girmek yerine kullan';
+
+  @override
+  String get protectBioUnavailable =>
+      'Biyometrik doğrulama kullanılamıyor. Parolanı kullan.';
+
+  @override
+  String get protectBioReason =>
+      'Denoti günlüğünü açmak için kimliğini doğrula.';
+
+  @override
+  String get protectConfirm => 'Kimliğini doğrula';
+
+  @override
+  String get protectAuto => 'Otomatik kilit';
+
+  @override
+  String get protectWhen => 'Uygulamadan çıkınca günlük ne zaman kilitlensin?';
+
+  @override
+  String get protectNow => 'Hemen';
+
+  @override
+  String get protectOne => '1 dakika sonra';
+
+  @override
+  String get protectFive => '5 dakika sonra';
+
+  @override
+  String get protectLock => 'Şimdi kilitle';
+
+  @override
+  String get protectNew => 'Yeni parola';
+
+  @override
+  String get protectHeading => 'Günlük parolası';
+
+  @override
+  String get protectCurrent => 'Mevcut parola';
+
+  @override
+  String get protectRepeat => 'Parolayı tekrar gir';
+
+  @override
+  String get protectMinimum => 'En az 8 karakter';
+
+  @override
+  String get protectMatches => 'Parolalar eşleşiyor';
+
+  @override
+  String get protectMismatch => 'Parolalar eşleşmiyor';
+
+  @override
+  String get protectSave => 'Parolayı kaydet';
+
+  @override
+  String get protectSaved => 'Parola kaydedildi';
+
+  @override
+  String get protectChanged => 'Parola değiştirildi';
+
+  @override
+  String get protectNext => 'Bir sonraki girişinde yeni parolanı gir.';
+
+  @override
+  String get protectCheck => 'Kilidi dene';
+
+  @override
+  String get protectCheckHint =>
+      'Giriş ekranını görmek için günlüğünü şimdi kilitle.';
+
+  @override
+  String get protectLocked => 'Günlük kilitli';
+
+  @override
+  String get protectEnter => 'Uygulama parolanı gir.';
+
+  @override
+  String get protectOpen => 'Günlüğü aç';
+
+  @override
+  String get protectInvalid => 'Parola yanlış. Tekrar dene.';
+
+  @override
+  String get protectWait =>
+      'Çok fazla deneme yaptın. Birkaç dakika bekle veya erişimini geri al.';
+
+  @override
+  String get protectForgot => 'Parolanı mı unuttun?';
+
+  @override
+  String get protectRecover => 'Erişimi geri al';
+
+  @override
+  String get protectRecoveryHint =>
+      'Sistemin kimlik doğrulamasıyla parolanı sıfırlayabilirsin. Cihazın kilit kodunu veya parolasını bilen herkes bunu yapabilir.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Denoti parolanı sıfırlamak için kimliğini doğrula.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Kimliğin doğrulanamadı. Cihazın güvenlik ayarlarını kontrol et.';
+
+  @override
+  String get protectError => 'Koruma durumu kontrol edilemedi. Tekrar dene.';
+
+  @override
+  String get protectShow => 'Parolayı göster';
+
+  @override
+  String get protectHide => 'Parolayı gizle';
+
+  @override
+  String get protectBiometrics => 'Biyometrik doğrulama';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return '$method ile giriş yap';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Uygulama parolanı gir veya $method kullan.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'Bir sonraki girişinde yeni parolanı gir veya $method kullan.';
+  }
+
+  @override
   String get myDay => 'Günüm';
 
   @override

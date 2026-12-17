@@ -666,6 +666,175 @@ class StringsAr extends Strings {
       'ستتمكن من تدوين يومياتك في دفتر واحد على أجهزة مختلفة.';
 
   @override
+  String get protectTitle => 'حماية التطبيق';
+
+  @override
+  String get protectEnabled => 'اليوميات محمية';
+
+  @override
+  String get protectDisabled => 'الدخول دون كلمة سر';
+
+  @override
+  String get protectIntro =>
+      'أنشئ كلمة سر لتتمكّن وحدك من فتح يومياتك على هذا الجهاز.';
+
+  @override
+  String get protectLocal => 'كلمة السر خاصة بهذا الجهاز.';
+
+  @override
+  String get protectUnlocking => 'فتح القفل';
+
+  @override
+  String get protectAppPassword => 'كلمة سر التطبيق';
+
+  @override
+  String get protectPassword => 'كلمة السر';
+
+  @override
+  String get protectCreate => 'إنشاء كلمة سر';
+
+  @override
+  String get protectChange => 'تغيير كلمة السر';
+
+  @override
+  String get protectDisable => 'إيقاف الحماية';
+
+  @override
+  String get protectDisableHint =>
+      'بعد إيقاف الحماية، يمكن فتح اليوميات دون كلمة سر.';
+
+  @override
+  String get protectBioHint => 'بدلًا من إدخال كلمة السر';
+
+  @override
+  String get protectBioUnavailable =>
+      'المصادقة البيومترية غير متاحة. استخدم كلمة السر.';
+
+  @override
+  String get protectBioReason => 'أكّد هويتك لفتح يومياتك في Denoti.';
+
+  @override
+  String get protectConfirm => 'تأكيد الهوية';
+
+  @override
+  String get protectAuto => 'القفل التلقائي';
+
+  @override
+  String get protectWhen => 'متى تُقفل اليوميات بعد مغادرة التطبيق؟';
+
+  @override
+  String get protectNow => 'فورًا';
+
+  @override
+  String get protectOne => 'بعد دقيقة';
+
+  @override
+  String get protectFive => 'بعد ٥ دقائق';
+
+  @override
+  String get protectLock => 'القفل الآن';
+
+  @override
+  String get protectNew => 'كلمة سر جديدة';
+
+  @override
+  String get protectHeading => 'كلمة سر اليوميات';
+
+  @override
+  String get protectCurrent => 'كلمة السر الحالية';
+
+  @override
+  String get protectRepeat => 'أعد إدخال كلمة السر';
+
+  @override
+  String get protectMinimum => '٨ أحرف على الأقل';
+
+  @override
+  String get protectMatches => 'كلمتا السر متطابقتان';
+
+  @override
+  String get protectMismatch => 'كلمتا السر غير متطابقتين';
+
+  @override
+  String get protectSave => 'حفظ كلمة السر';
+
+  @override
+  String get protectSaved => 'تم حفظ كلمة السر';
+
+  @override
+  String get protectChanged => 'تم تغيير كلمة السر';
+
+  @override
+  String get protectNext =>
+      'أدخل كلمة السر الجديدة عند الدخول في المرة القادمة.';
+
+  @override
+  String get protectCheck => 'تجربة القفل';
+
+  @override
+  String get protectCheckHint => 'اقفل يومياتك الآن لرؤية شاشة الدخول.';
+
+  @override
+  String get protectLocked => 'اليوميات مقفلة';
+
+  @override
+  String get protectEnter => 'أدخل كلمة سر التطبيق.';
+
+  @override
+  String get protectOpen => 'فتح اليوميات';
+
+  @override
+  String get protectInvalid => 'كلمة السر غير صحيحة. حاول مرة أخرى.';
+
+  @override
+  String get protectWait =>
+      'محاولات كثيرة جدًا. انتظر بضع دقائق أو استعد إمكانية الدخول.';
+
+  @override
+  String get protectForgot => 'نسيت كلمة السر؟';
+
+  @override
+  String get protectRecover => 'استعادة إمكانية الدخول';
+
+  @override
+  String get protectRecoveryHint =>
+      'يمكن إعادة تعيين كلمة السر عبر التحقق من الهوية في النظام. يستطيع أي شخص يعرف رمز دخول الجهاز أو كلمة سره إجراء ذلك.';
+
+  @override
+  String get protectRecoveryReason => 'أكّد هويتك لإعادة تعيين كلمة سر Denoti.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'تعذّر التحقق من هويتك. راجع إعدادات أمان الجهاز.';
+
+  @override
+  String get protectError => 'تعذّر التحقق من حالة الحماية. حاول مرة أخرى.';
+
+  @override
+  String get protectShow => 'إظهار كلمة السر';
+
+  @override
+  String get protectHide => 'إخفاء كلمة السر';
+
+  @override
+  String get protectBiometrics => 'المصادقة البيومترية';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'الدخول باستخدام $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'أدخل كلمة سر التطبيق أو استخدم $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'عند الدخول في المرة القادمة، أدخل كلمة السر الجديدة أو استخدم $method.';
+  }
+
+  @override
   String get myDay => 'يومي';
 
   @override

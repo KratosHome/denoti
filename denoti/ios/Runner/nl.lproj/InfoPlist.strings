@@ -1,1 +1,2 @@
 "NSAlarmKitUsageDescription" = "Denoti gebruikt wekkers om je op de gekozen tijd te waarschuwen, ook als je scherm is vergrendeld.";
+"NSFaceIDUsageDescription" = "Denoti gebruikt Face ID om je dagboek te ontgrendelen en wijzigingen in de beveiligingsinstellingen te bevestigen.";

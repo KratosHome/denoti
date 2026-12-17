@@ -1,1 +1,2 @@
 "NSAlarmKitUsageDescription" = "Denoti menggunakan alarm untuk memberi tahu Anda pada waktu yang dipilih, meskipun layar terkunci.";
+"NSFaceIDUsageDescription" = "Denoti menggunakan Face ID untuk membuka kunci jurnal dan mengonfirmasi perubahan pengaturan keamanan.";

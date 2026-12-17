@@ -674,6 +674,178 @@ class StringsNl extends Strings {
       'Je kunt straks één dagboek bijhouden op meerdere apparaten.';
 
   @override
+  String get protectTitle => 'Appbeveiliging';
+
+  @override
+  String get protectEnabled => 'Dagboek beveiligd';
+
+  @override
+  String get protectDisabled => 'Toegang zonder wachtwoord';
+
+  @override
+  String get protectIntro =>
+      'Maak een wachtwoord aan zodat alleen jij je dagboek op dit apparaat kunt openen.';
+
+  @override
+  String get protectLocal => 'Het wachtwoord geldt voor dit apparaat.';
+
+  @override
+  String get protectUnlocking => 'Ontgrendelen';
+
+  @override
+  String get protectAppPassword => 'Appwachtwoord';
+
+  @override
+  String get protectPassword => 'Wachtwoord';
+
+  @override
+  String get protectCreate => 'Wachtwoord aanmaken';
+
+  @override
+  String get protectChange => 'Wachtwoord wijzigen';
+
+  @override
+  String get protectDisable => 'Beveiliging uitschakelen';
+
+  @override
+  String get protectDisableHint =>
+      'Als je de beveiliging uitschakelt, opent je dagboek zonder wachtwoord.';
+
+  @override
+  String get protectBioHint => 'In plaats van je wachtwoord in te voeren';
+
+  @override
+  String get protectBioUnavailable =>
+      'Biometrie is niet beschikbaar. Gebruik je wachtwoord.';
+
+  @override
+  String get protectBioReason => 'Bevestig de toegang tot je Denoti-dagboek.';
+
+  @override
+  String get protectConfirm => 'Toegang bevestigen';
+
+  @override
+  String get protectAuto => 'Automatisch vergrendelen';
+
+  @override
+  String get protectWhen =>
+      'Wanneer moet je dagboek worden vergrendeld nadat je de app verlaat?';
+
+  @override
+  String get protectNow => 'Meteen';
+
+  @override
+  String get protectOne => 'Na 1 minuut';
+
+  @override
+  String get protectFive => 'Na 5 minuten';
+
+  @override
+  String get protectLock => 'Nu vergrendelen';
+
+  @override
+  String get protectNew => 'Nieuw wachtwoord';
+
+  @override
+  String get protectHeading => 'Wachtwoord voor je dagboek';
+
+  @override
+  String get protectCurrent => 'Huidig wachtwoord';
+
+  @override
+  String get protectRepeat => 'Herhaal je wachtwoord';
+
+  @override
+  String get protectMinimum => 'Minimaal 8 tekens';
+
+  @override
+  String get protectMatches => 'De wachtwoorden komen overeen';
+
+  @override
+  String get protectMismatch => 'De wachtwoorden komen niet overeen';
+
+  @override
+  String get protectSave => 'Wachtwoord bewaren';
+
+  @override
+  String get protectSaved => 'Wachtwoord bewaard';
+
+  @override
+  String get protectChanged => 'Wachtwoord gewijzigd';
+
+  @override
+  String get protectNext => 'Voer de volgende keer je nieuwe wachtwoord in.';
+
+  @override
+  String get protectCheck => 'Vergrendeling testen';
+
+  @override
+  String get protectCheckHint =>
+      'Vergrendel je dagboek nu om het toegangsscherm te bekijken.';
+
+  @override
+  String get protectLocked => 'Dagboek vergrendeld';
+
+  @override
+  String get protectEnter => 'Voer je appwachtwoord in.';
+
+  @override
+  String get protectOpen => 'Dagboek openen';
+
+  @override
+  String get protectInvalid => 'Onjuist wachtwoord. Probeer het opnieuw.';
+
+  @override
+  String get protectWait =>
+      'Te veel pogingen. Wacht een paar minuten of herstel de toegang.';
+
+  @override
+  String get protectForgot => 'Wachtwoord vergeten?';
+
+  @override
+  String get protectRecover => 'Toegang herstellen';
+
+  @override
+  String get protectRecoveryHint =>
+      'Je kunt je wachtwoord opnieuw instellen door je identiteit te bevestigen op dit apparaat. Iedereen die de toegangscode of het wachtwoord van het apparaat kent, kan dit doen.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Bevestig je identiteit om je Denoti-wachtwoord opnieuw in te stellen.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Je identiteit kon niet worden bevestigd. Controleer de beveiligingsinstellingen van je apparaat.';
+
+  @override
+  String get protectError =>
+      'De beveiligingsinstellingen konden niet worden gecontroleerd. Probeer het opnieuw.';
+
+  @override
+  String get protectShow => 'Wachtwoord tonen';
+
+  @override
+  String get protectHide => 'Wachtwoord verbergen';
+
+  @override
+  String get protectBiometrics => 'Biometrie';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'Ontgrendelen met $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Voer je appwachtwoord in of gebruik $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'Voer de volgende keer je nieuwe wachtwoord in of gebruik $method.';
+  }
+
+  @override
   String get myDay => 'Mijn dag';
 
   @override

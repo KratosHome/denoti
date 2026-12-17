@@ -670,6 +670,176 @@ class StringsVi extends Strings {
       'Bạn sẽ có thể dùng cùng một nhật ký trên nhiều thiết bị.';
 
   @override
+  String get protectTitle => 'Bảo vệ ứng dụng';
+
+  @override
+  String get protectEnabled => 'Nhật ký được bảo vệ';
+
+  @override
+  String get protectDisabled => 'Truy cập không cần mật khẩu';
+
+  @override
+  String get protectIntro =>
+      'Tạo mật khẩu để chỉ bạn mới có thể mở nhật ký trên thiết bị này.';
+
+  @override
+  String get protectLocal => 'Mật khẩu chỉ có hiệu lực trên thiết bị này.';
+
+  @override
+  String get protectUnlocking => 'Mở khóa';
+
+  @override
+  String get protectAppPassword => 'Mật khẩu ứng dụng';
+
+  @override
+  String get protectPassword => 'Mật khẩu';
+
+  @override
+  String get protectCreate => 'Tạo mật khẩu';
+
+  @override
+  String get protectChange => 'Đổi mật khẩu';
+
+  @override
+  String get protectDisable => 'Tắt bảo vệ';
+
+  @override
+  String get protectDisableHint =>
+      'Khi tắt bảo vệ, bạn có thể mở nhật ký mà không cần mật khẩu.';
+
+  @override
+  String get protectBioHint => 'Thay cho việc nhập mật khẩu';
+
+  @override
+  String get protectBioUnavailable =>
+      'Không thể dùng sinh trắc học. Hãy nhập mật khẩu.';
+
+  @override
+  String get protectBioReason => 'Xác minh danh tính để mở nhật ký Denoti.';
+
+  @override
+  String get protectConfirm => 'Xác minh danh tính';
+
+  @override
+  String get protectAuto => 'Tự động khóa';
+
+  @override
+  String get protectWhen => 'Khóa nhật ký khi nào sau khi rời ứng dụng?';
+
+  @override
+  String get protectNow => 'Ngay lập tức';
+
+  @override
+  String get protectOne => 'Sau 1 phút';
+
+  @override
+  String get protectFive => 'Sau 5 phút';
+
+  @override
+  String get protectLock => 'Khóa ngay';
+
+  @override
+  String get protectNew => 'Mật khẩu mới';
+
+  @override
+  String get protectHeading => 'Mật khẩu nhật ký';
+
+  @override
+  String get protectCurrent => 'Mật khẩu hiện tại';
+
+  @override
+  String get protectRepeat => 'Nhập lại mật khẩu';
+
+  @override
+  String get protectMinimum => 'Ít nhất 8 ký tự';
+
+  @override
+  String get protectMatches => 'Mật khẩu trùng khớp';
+
+  @override
+  String get protectMismatch => 'Mật khẩu không khớp';
+
+  @override
+  String get protectSave => 'Lưu mật khẩu';
+
+  @override
+  String get protectSaved => 'Đã lưu mật khẩu';
+
+  @override
+  String get protectChanged => 'Đã đổi mật khẩu';
+
+  @override
+  String get protectNext => 'Nhập mật khẩu mới vào lần đăng nhập sau.';
+
+  @override
+  String get protectCheck => 'Thử khóa nhật ký';
+
+  @override
+  String get protectCheckHint => 'Khóa nhật ký ngay để xem màn hình đăng nhập.';
+
+  @override
+  String get protectLocked => 'Nhật ký đã khóa';
+
+  @override
+  String get protectEnter => 'Nhập mật khẩu ứng dụng.';
+
+  @override
+  String get protectOpen => 'Mở nhật ký';
+
+  @override
+  String get protectInvalid => 'Sai mật khẩu. Hãy thử lại.';
+
+  @override
+  String get protectWait =>
+      'Bạn đã thử quá nhiều lần. Hãy chờ vài phút hoặc khôi phục quyền truy cập.';
+
+  @override
+  String get protectForgot => 'Quên mật khẩu?';
+
+  @override
+  String get protectRecover => 'Khôi phục quyền truy cập';
+
+  @override
+  String get protectRecoveryHint =>
+      'Bạn có thể đặt lại mật khẩu qua bước xác minh của hệ thống. Bất kỳ ai biết mật mã hoặc mật khẩu thiết bị đều có thể làm vậy.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Xác minh danh tính để đặt lại mật khẩu Denoti.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Không thể xác minh danh tính. Hãy kiểm tra cài đặt bảo mật của thiết bị.';
+
+  @override
+  String get protectError =>
+      'Không thể kiểm tra trạng thái bảo vệ. Hãy thử lại.';
+
+  @override
+  String get protectShow => 'Hiện mật khẩu';
+
+  @override
+  String get protectHide => 'Ẩn mật khẩu';
+
+  @override
+  String get protectBiometrics => 'Sinh trắc học';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'Đăng nhập bằng $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Nhập mật khẩu ứng dụng hoặc dùng $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'Lần đăng nhập sau, hãy nhập mật khẩu mới hoặc dùng $method.';
+  }
+
+  @override
   String get myDay => 'Ngày của tôi';
 
   @override

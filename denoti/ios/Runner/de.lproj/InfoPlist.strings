@@ -1,1 +1,2 @@
 "NSAlarmKitUsageDescription" = "Denoti nutzt Wecker, um dich zur gewählten Uhrzeit zu benachrichtigen, auch bei gesperrtem Bildschirm.";
+"NSFaceIDUsageDescription" = "Denoti verwendet Face ID, um dein Tagebuch zu entsperren und Änderungen an den Sicherheitseinstellungen zu bestätigen.";

@@ -7,6 +7,7 @@ import '../data/alarm_schedule.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'alarm_session.dart';
+import 'protection.dart';
 
 const _bg = Color(0xff0c1020);
 const _lavender = Color(0xffc2b0ff);
@@ -91,11 +92,12 @@ class AlarmHost extends StatefulWidget {
   State<AlarmHost> createState() => _AlarmHostState();
 }
 
-class _AlarmHostState extends State<AlarmHost> {
+class _AlarmHostState extends State<AlarmHost> with WidgetsBindingObserver {
   Timer? _recheck;
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     alarmsChannel.setMethodCallHandler((call) async {
       if (call.method == 'changed' && mounted && widget.store != null) {
         await alarmsFor(widget.store!).snapshot();
@@ -105,8 +107,21 @@ class _AlarmHostState extends State<AlarmHost> {
   }
 
   void _attach(JournalStore? store) {
-    if (store != null) alarmsFor(store).state.addListener(_watch);
+    if (store != null) {
+      final session = alarmsFor(store);
+      session.state.addListener(_watch);
+      // A locked launch may not mount JournalShell to refresh alarms.
+      unawaited(session.snapshot());
+    }
     _watch();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final store = widget.store;
+    if (state == AppLifecycleState.resumed && store != null) {
+      unawaited(alarmsFor(store).snapshot());
+    }
   }
 
   @override
@@ -136,6 +151,7 @@ class _AlarmHostState extends State<AlarmHost> {
   @override
   void dispose() {
     _recheck?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     if (widget.store != null) {
       alarmsFor(widget.store!).state.removeListener(_watch);
     }
@@ -254,6 +270,10 @@ class _SignalState extends State<_Signal> {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final protection = context
+        .dependOnInheritedWidgetOfExactType<ProtectionScope>();
+    final masked =
+        protection?.notifier?.blocked ?? widget.store.requiresProtection;
     final moment = _deferred ? _when.add(const Duration(minutes: 10)) : _when;
     final time = TimeOfDay.fromDateTime(moment).format(context);
     final day = DateFormat.MMMMEEEEd(s.localeName).format(moment);
@@ -348,16 +368,18 @@ class _SignalState extends State<_Signal> {
                                   ),
                                 ),
                                 const SizedBox(height: 18),
-                                Text(
-                                  widget.item.draft.title,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
+                                if (!masked) ...[
+                                  Text(
+                                    widget.item.draft.title,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 9),
+                                  const SizedBox(height: 9),
+                                ],
                                 Text(
                                   day,
                                   textAlign: TextAlign.center,

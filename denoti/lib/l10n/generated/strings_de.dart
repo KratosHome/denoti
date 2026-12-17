@@ -674,6 +674,179 @@ class StringsDe extends Strings {
       'Du wirst ein Tagebuch auf mehreren Geräten führen können.';
 
   @override
+  String get protectTitle => 'App-Schutz';
+
+  @override
+  String get protectEnabled => 'Tagebuch geschützt';
+
+  @override
+  String get protectDisabled => 'Zugriff ohne Passwort';
+
+  @override
+  String get protectIntro =>
+      'Lege ein Passwort fest, damit nur du dein Tagebuch auf diesem Gerät öffnen kannst.';
+
+  @override
+  String get protectLocal => 'Das Passwort gilt für dieses Gerät.';
+
+  @override
+  String get protectUnlocking => 'Entsperren';
+
+  @override
+  String get protectAppPassword => 'App-Passwort';
+
+  @override
+  String get protectPassword => 'Passwort';
+
+  @override
+  String get protectCreate => 'Passwort erstellen';
+
+  @override
+  String get protectChange => 'Passwort ändern';
+
+  @override
+  String get protectDisable => 'Schutz deaktivieren';
+
+  @override
+  String get protectDisableHint =>
+      'Wenn du den Schutz deaktivierst, lässt sich dein Tagebuch ohne Passwort öffnen.';
+
+  @override
+  String get protectBioHint => 'Statt das Passwort einzugeben';
+
+  @override
+  String get protectBioUnavailable =>
+      'Biometrie nicht verfügbar. Verwende dein Passwort.';
+
+  @override
+  String get protectBioReason =>
+      'Bestätige den Zugriff auf dein Denoti-Tagebuch.';
+
+  @override
+  String get protectConfirm => 'Zugriff bestätigen';
+
+  @override
+  String get protectAuto => 'Automatische Sperre';
+
+  @override
+  String get protectWhen =>
+      'Wann soll dein Tagebuch nach dem Verlassen der App gesperrt werden?';
+
+  @override
+  String get protectNow => 'Sofort';
+
+  @override
+  String get protectOne => 'Nach 1 Minute';
+
+  @override
+  String get protectFive => 'Nach 5 Minuten';
+
+  @override
+  String get protectLock => 'Jetzt sperren';
+
+  @override
+  String get protectNew => 'Neues Passwort';
+
+  @override
+  String get protectHeading => 'Passwort fürs Tagebuch';
+
+  @override
+  String get protectCurrent => 'Aktuelles Passwort';
+
+  @override
+  String get protectRepeat => 'Passwort wiederholen';
+
+  @override
+  String get protectMinimum => 'Mindestens 8 Zeichen';
+
+  @override
+  String get protectMatches => 'Passwörter stimmen überein';
+
+  @override
+  String get protectMismatch => 'Passwörter stimmen nicht überein';
+
+  @override
+  String get protectSave => 'Passwort sichern';
+
+  @override
+  String get protectSaved => 'Passwort gesichert';
+
+  @override
+  String get protectChanged => 'Passwort geändert';
+
+  @override
+  String get protectNext => 'Gib beim nächsten Öffnen dein neues Passwort ein.';
+
+  @override
+  String get protectCheck => 'Sperre testen';
+
+  @override
+  String get protectCheckHint =>
+      'Sperre dein Tagebuch jetzt, um den Sperrbildschirm zu sehen.';
+
+  @override
+  String get protectLocked => 'Tagebuch gesperrt';
+
+  @override
+  String get protectEnter => 'Gib dein App-Passwort ein.';
+
+  @override
+  String get protectOpen => 'Tagebuch öffnen';
+
+  @override
+  String get protectInvalid => 'Falsches Passwort. Versuche es erneut.';
+
+  @override
+  String get protectWait =>
+      'Zu viele Versuche. Warte ein paar Minuten oder stelle den Zugriff wieder her.';
+
+  @override
+  String get protectForgot => 'Passwort vergessen?';
+
+  @override
+  String get protectRecover => 'Zugriff wiederherstellen';
+
+  @override
+  String get protectRecoveryHint =>
+      'Du kannst dein Passwort zurücksetzen, indem du deine Identität auf diesem Gerät bestätigst. Wer den Gerätecode oder das Gerätepasswort kennt, kann das ebenfalls tun.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Bestätige deine Identität, um dein Denoti-Passwort zurückzusetzen.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Deine Identität konnte nicht bestätigt werden. Prüfe die Sicherheitseinstellungen deines Geräts.';
+
+  @override
+  String get protectError =>
+      'Die Schutzeinstellungen konnten nicht überprüft werden. Versuche es erneut.';
+
+  @override
+  String get protectShow => 'Passwort anzeigen';
+
+  @override
+  String get protectHide => 'Passwort ausblenden';
+
+  @override
+  String get protectBiometrics => 'Biometrie';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'Mit $method entsperren';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Gib dein App-Passwort ein oder verwende $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'Gib beim nächsten Öffnen dein neues Passwort ein oder verwende $method.';
+  }
+
+  @override
   String get myDay => 'Mein Tag';
 
   @override

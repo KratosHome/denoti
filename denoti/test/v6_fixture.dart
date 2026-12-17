@@ -1,6 +1,12 @@
 import 'package:sqlite3/sqlite3.dart';
 
+void restoreV8Fixture(Database db) {
+  db.execute('ALTER TABLE preferences DROP COLUMN protection_required');
+  db.userVersion = 8;
+}
+
 void restoreV7Fixture(Database db) {
+  restoreV8Fixture(db);
   db.execute('DROP TABLE alarms');
   db.userVersion = 7;
 }

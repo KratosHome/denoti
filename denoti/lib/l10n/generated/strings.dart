@@ -1378,6 +1378,318 @@ abstract class Strings {
   /// **'You’ll be able to keep one journal across devices.'**
   String get settingsSyncInfo;
 
+  /// No description provided for @protectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App protection'**
+  String get protectTitle;
+
+  /// No description provided for @protectEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal protected'**
+  String get protectEnabled;
+
+  /// No description provided for @protectDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'No password required'**
+  String get protectDisabled;
+
+  /// No description provided for @protectIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a password so only you can open your journal on this device.'**
+  String get protectIntro;
+
+  /// No description provided for @protectLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password applies to this device.'**
+  String get protectLocal;
+
+  /// No description provided for @protectUnlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocking'**
+  String get protectUnlocking;
+
+  /// No description provided for @protectAppPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'App password'**
+  String get protectAppPassword;
+
+  /// No description provided for @protectPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get protectPassword;
+
+  /// No description provided for @protectCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create password'**
+  String get protectCreate;
+
+  /// No description provided for @protectChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get protectChange;
+
+  /// No description provided for @protectDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off protection'**
+  String get protectDisable;
+
+  /// No description provided for @protectDisableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you turn off protection, your journal will open without a password.'**
+  String get protectDisableHint;
+
+  /// No description provided for @protectBioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of typing your password'**
+  String get protectBioHint;
+
+  /// No description provided for @protectBioUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics unavailable. Use your password.'**
+  String get protectBioUnavailable;
+
+  /// No description provided for @protectBioReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm access to your Denoti journal.'**
+  String get protectBioReason;
+
+  /// No description provided for @protectConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm access'**
+  String get protectConfirm;
+
+  /// No description provided for @protectAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock'**
+  String get protectAuto;
+
+  /// No description provided for @protectWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When should your journal lock after you leave the app?'**
+  String get protectWhen;
+
+  /// No description provided for @protectNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get protectNow;
+
+  /// No description provided for @protectOne.
+  ///
+  /// In en, this message translates to:
+  /// **'After 1 minute'**
+  String get protectOne;
+
+  /// No description provided for @protectFive.
+  ///
+  /// In en, this message translates to:
+  /// **'After 5 minutes'**
+  String get protectFive;
+
+  /// No description provided for @protectLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock now'**
+  String get protectLock;
+
+  /// No description provided for @protectNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get protectNew;
+
+  /// No description provided for @protectHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal password'**
+  String get protectHeading;
+
+  /// No description provided for @protectCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get protectCurrent;
+
+  /// No description provided for @protectRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get protectRepeat;
+
+  /// No description provided for @protectMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get protectMinimum;
+
+  /// No description provided for @protectMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords match'**
+  String get protectMatches;
+
+  /// No description provided for @protectMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don’t match'**
+  String get protectMismatch;
+
+  /// No description provided for @protectSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get protectSave;
+
+  /// No description provided for @protectSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Password saved'**
+  String get protectSaved;
+
+  /// No description provided for @protectChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get protectChanged;
+
+  /// No description provided for @protectNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your new password next time you open your journal.'**
+  String get protectNext;
+
+  /// No description provided for @protectCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the lock'**
+  String get protectCheck;
+
+  /// No description provided for @protectCheckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock your journal now to see the unlock screen.'**
+  String get protectCheckHint;
+
+  /// No description provided for @protectLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal locked'**
+  String get protectLocked;
+
+  /// No description provided for @protectEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your app password.'**
+  String get protectEnter;
+
+  /// No description provided for @protectOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open journal'**
+  String get protectOpen;
+
+  /// No description provided for @protectInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password. Try again.'**
+  String get protectInvalid;
+
+  /// No description provided for @protectWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes or recover access.'**
+  String get protectWait;
+
+  /// No description provided for @protectForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get protectForgot;
+
+  /// No description provided for @protectRecover.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover access'**
+  String get protectRecover;
+
+  /// No description provided for @protectRecoveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can reset your password by verifying your identity on this device. Anyone who knows the device passcode or password can do this.'**
+  String get protectRecoveryHint;
+
+  /// No description provided for @protectRecoveryReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity to reset your Denoti password.'**
+  String get protectRecoveryReason;
+
+  /// No description provided for @protectRecoveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t verify your identity. Check your device’s security settings.'**
+  String get protectRecoveryFailed;
+
+  /// No description provided for @protectError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t check your protection settings. Try again.'**
+  String get protectError;
+
+  /// No description provided for @protectShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get protectShow;
+
+  /// No description provided for @protectHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get protectHide;
+
+  /// No description provided for @protectBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics'**
+  String get protectBiometrics;
+
+  /// No description provided for @protectBiometricLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with {method}'**
+  String protectBiometricLogin(String method);
+
+  /// No description provided for @protectEnterBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your app password or use {method}.'**
+  String protectEnterBio(String method);
+
+  /// No description provided for @protectNextBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time you open your journal, enter your new password or use {method}.'**
+  String protectNextBio(String method);
+
   /// No description provided for @myDay.
   ///
   /// In en, this message translates to:

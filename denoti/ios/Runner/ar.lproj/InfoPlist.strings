@@ -1,1 +1,2 @@
 "NSAlarmKitUsageDescription" = "يستخدم Denoti المنبّهات لتنبيهك في الوقت الذي تختاره، حتى عندما تكون الشاشة مقفلة.";
+"NSFaceIDUsageDescription" = "يستخدم Denoti بصمة الوجه لفتح يومياتك وتأكيد تغييرات إعدادات الحماية.";

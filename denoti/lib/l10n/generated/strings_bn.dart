@@ -671,6 +671,177 @@ class StringsBn extends Strings {
       'একই ডায়েরি একাধিক ডিভাইসে ব্যবহার করতে পারবেন।';
 
   @override
+  String get protectTitle => 'অ্যাপের সুরক্ষা';
+
+  @override
+  String get protectEnabled => 'ডায়েরি সুরক্ষিত';
+
+  @override
+  String get protectDisabled => 'পাসওয়ার্ড ছাড়া খুলুন';
+
+  @override
+  String get protectIntro =>
+      'পাসওয়ার্ড তৈরি করুন যাতে এই ডিভাইসে শুধু আপনিই ডায়েরি খুলতে পারেন।';
+
+  @override
+  String get protectLocal => 'এই পাসওয়ার্ড শুধু এই ডিভাইসে কার্যকর।';
+
+  @override
+  String get protectUnlocking => 'লক খোলা';
+
+  @override
+  String get protectAppPassword => 'অ্যাপের পাসওয়ার্ড';
+
+  @override
+  String get protectPassword => 'পাসওয়ার্ড';
+
+  @override
+  String get protectCreate => 'পাসওয়ার্ড তৈরি করুন';
+
+  @override
+  String get protectChange => 'পাসওয়ার্ড বদলান';
+
+  @override
+  String get protectDisable => 'সুরক্ষা বন্ধ করুন';
+
+  @override
+  String get protectDisableHint =>
+      'সুরক্ষা বন্ধ করলে পাসওয়ার্ড ছাড়াই ডায়েরি খোলা যাবে।';
+
+  @override
+  String get protectBioHint => 'পাসওয়ার্ড দেওয়ার পরিবর্তে ব্যবহার করুন';
+
+  @override
+  String get protectBioUnavailable =>
+      'বায়োমেট্রিক যাচাই করা যাচ্ছে না। পাসওয়ার্ড ব্যবহার করুন।';
+
+  @override
+  String get protectBioReason =>
+      'Denoti ডায়েরি খুলতে আপনার পরিচয় নিশ্চিত করুন।';
+
+  @override
+  String get protectConfirm => 'পরিচয় নিশ্চিত করুন';
+
+  @override
+  String get protectAuto => 'স্বয়ংক্রিয় লক';
+
+  @override
+  String get protectWhen => 'অ্যাপ থেকে বের হলে কতক্ষণ পর লক হবে?';
+
+  @override
+  String get protectNow => 'সঙ্গে সঙ্গে';
+
+  @override
+  String get protectOne => '১ মিনিট পর';
+
+  @override
+  String get protectFive => '৫ মিনিট পর';
+
+  @override
+  String get protectLock => 'এখনই লক করুন';
+
+  @override
+  String get protectNew => 'নতুন পাসওয়ার্ড';
+
+  @override
+  String get protectHeading => 'ডায়েরির পাসওয়ার্ড';
+
+  @override
+  String get protectCurrent => 'বর্তমান পাসওয়ার্ড';
+
+  @override
+  String get protectRepeat => 'আবার পাসওয়ার্ড দিন';
+
+  @override
+  String get protectMinimum => 'অন্তত ৮টি অক্ষর';
+
+  @override
+  String get protectMatches => 'পাসওয়ার্ড মিলেছে';
+
+  @override
+  String get protectMismatch => 'পাসওয়ার্ড মেলেনি';
+
+  @override
+  String get protectSave => 'পাসওয়ার্ড সেভ করুন';
+
+  @override
+  String get protectSaved => 'পাসওয়ার্ড সেভ হয়েছে';
+
+  @override
+  String get protectChanged => 'পাসওয়ার্ড বদলানো হয়েছে';
+
+  @override
+  String get protectNext => 'পরের বার ডায়েরি খোলার সময় নতুন পাসওয়ার্ড দিন।';
+
+  @override
+  String get protectCheck => 'লক পরীক্ষা করুন';
+
+  @override
+  String get protectCheckHint =>
+      'সাইন ইন করার স্ক্রিন দেখতে এখনই ডায়েরি লক করুন।';
+
+  @override
+  String get protectLocked => 'ডায়েরি লক করা আছে';
+
+  @override
+  String get protectEnter => 'অ্যাপের পাসওয়ার্ড দিন।';
+
+  @override
+  String get protectOpen => 'ডায়েরি খুলুন';
+
+  @override
+  String get protectInvalid => 'ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।';
+
+  @override
+  String get protectWait =>
+      'অনেকবার চেষ্টা করা হয়েছে। কয়েক মিনিট অপেক্ষা করুন বা অ্যাক্সেস ফিরে পান।';
+
+  @override
+  String get protectForgot => 'পাসওয়ার্ড ভুলে গেছেন?';
+
+  @override
+  String get protectRecover => 'অ্যাক্সেস ফিরে পান';
+
+  @override
+  String get protectRecoveryHint =>
+      'সিস্টেমে পরিচয় যাচাই করে পাসওয়ার্ড রিসেট করা যায়। ডিভাইসের পাসকোড বা পাসওয়ার্ড জানা থাকলে যে কেউ এটি করতে পারবেন।';
+
+  @override
+  String get protectRecoveryReason =>
+      'Denoti পাসওয়ার্ড রিসেট করতে পরিচয় নিশ্চিত করুন।';
+
+  @override
+  String get protectRecoveryFailed =>
+      'পরিচয় যাচাই করা যায়নি। ডিভাইসের সুরক্ষা সেটিংস দেখুন।';
+
+  @override
+  String get protectError => 'সুরক্ষা যাচাই করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get protectShow => 'পাসওয়ার্ড দেখান';
+
+  @override
+  String get protectHide => 'পাসওয়ার্ড লুকান';
+
+  @override
+  String get protectBiometrics => 'বায়োমেট্রিক যাচাই';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return '$method দিয়ে সাইন ইন করুন';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'অ্যাপের পাসওয়ার্ড দিন বা $method ব্যবহার করুন।';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'পরের বার ডায়েরি খোলার সময় নতুন পাসওয়ার্ড দিন বা $method ব্যবহার করুন।';
+  }
+
+  @override
   String get myDay => 'আমার দিন';
 
   @override

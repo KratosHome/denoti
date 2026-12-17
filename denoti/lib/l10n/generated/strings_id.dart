@@ -671,6 +671,179 @@ class StringsId extends Strings {
       'Kamu akan bisa menggunakan satu jurnal di berbagai perangkat.';
 
   @override
+  String get protectTitle => 'Perlindungan aplikasi';
+
+  @override
+  String get protectEnabled => 'Jurnal terlindungi';
+
+  @override
+  String get protectDisabled => 'Akses tanpa kata sandi';
+
+  @override
+  String get protectIntro =>
+      'Buat kata sandi agar hanya kamu yang bisa membuka jurnal di perangkat ini.';
+
+  @override
+  String get protectLocal => 'Kata sandi hanya berlaku di perangkat ini.';
+
+  @override
+  String get protectUnlocking => 'Buka kunci';
+
+  @override
+  String get protectAppPassword => 'Kata sandi aplikasi';
+
+  @override
+  String get protectPassword => 'Kata sandi';
+
+  @override
+  String get protectCreate => 'Buat kata sandi';
+
+  @override
+  String get protectChange => 'Ubah kata sandi';
+
+  @override
+  String get protectDisable => 'Nonaktifkan perlindungan';
+
+  @override
+  String get protectDisableHint =>
+      'Setelah perlindungan dinonaktifkan, jurnal bisa dibuka tanpa kata sandi.';
+
+  @override
+  String get protectBioHint => 'Sebagai pengganti kata sandi';
+
+  @override
+  String get protectBioUnavailable =>
+      'Biometrik tidak tersedia. Gunakan kata sandi.';
+
+  @override
+  String get protectBioReason =>
+      'Verifikasi identitasmu untuk membuka jurnal Denoti.';
+
+  @override
+  String get protectConfirm => 'Verifikasi identitas';
+
+  @override
+  String get protectAuto => 'Kunci otomatis';
+
+  @override
+  String get protectWhen =>
+      'Kapan jurnal dikunci setelah kamu keluar dari aplikasi?';
+
+  @override
+  String get protectNow => 'Segera';
+
+  @override
+  String get protectOne => 'Setelah 1 menit';
+
+  @override
+  String get protectFive => 'Setelah 5 menit';
+
+  @override
+  String get protectLock => 'Kunci sekarang';
+
+  @override
+  String get protectNew => 'Kata sandi baru';
+
+  @override
+  String get protectHeading => 'Kata sandi jurnal';
+
+  @override
+  String get protectCurrent => 'Kata sandi saat ini';
+
+  @override
+  String get protectRepeat => 'Ulangi kata sandi';
+
+  @override
+  String get protectMinimum => 'Minimal 8 karakter';
+
+  @override
+  String get protectMatches => 'Kata sandi cocok';
+
+  @override
+  String get protectMismatch => 'Kata sandi tidak cocok';
+
+  @override
+  String get protectSave => 'Simpan kata sandi';
+
+  @override
+  String get protectSaved => 'Kata sandi disimpan';
+
+  @override
+  String get protectChanged => 'Kata sandi diubah';
+
+  @override
+  String get protectNext => 'Gunakan kata sandi baru saat membuka jurnal lagi.';
+
+  @override
+  String get protectCheck => 'Coba kunci jurnal';
+
+  @override
+  String get protectCheckHint =>
+      'Kunci jurnal sekarang untuk melihat layar masuk.';
+
+  @override
+  String get protectLocked => 'Jurnal terkunci';
+
+  @override
+  String get protectEnter => 'Masukkan kata sandi aplikasi.';
+
+  @override
+  String get protectOpen => 'Buka jurnal';
+
+  @override
+  String get protectInvalid => 'Kata sandi salah. Coba lagi.';
+
+  @override
+  String get protectWait =>
+      'Terlalu banyak percobaan. Tunggu beberapa menit atau pulihkan akses.';
+
+  @override
+  String get protectForgot => 'Lupa kata sandi?';
+
+  @override
+  String get protectRecover => 'Pulihkan akses';
+
+  @override
+  String get protectRecoveryHint =>
+      'Kata sandi bisa diatur ulang melalui verifikasi sistem. Siapa pun yang tahu kode sandi atau kata sandi perangkat ini juga bisa melakukannya.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Verifikasi identitasmu untuk mengatur ulang kata sandi Denoti.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Verifikasi identitas gagal. Periksa pengaturan keamanan perangkat.';
+
+  @override
+  String get protectError =>
+      'Status perlindungan tidak bisa diperiksa. Coba lagi.';
+
+  @override
+  String get protectShow => 'Tampilkan kata sandi';
+
+  @override
+  String get protectHide => 'Sembunyikan kata sandi';
+
+  @override
+  String get protectBiometrics => 'Biometrik';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'Masuk dengan $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Masukkan kata sandi aplikasi atau gunakan $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'Saat membuka jurnal lagi, masukkan kata sandi baru atau gunakan $method.';
+  }
+
+  @override
   String get myDay => 'Hariku';
 
   @override

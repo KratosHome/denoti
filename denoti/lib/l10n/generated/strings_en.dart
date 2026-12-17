@@ -670,6 +670,179 @@ class StringsEn extends Strings {
       'You’ll be able to keep one journal across devices.';
 
   @override
+  String get protectTitle => 'App protection';
+
+  @override
+  String get protectEnabled => 'Journal protected';
+
+  @override
+  String get protectDisabled => 'No password required';
+
+  @override
+  String get protectIntro =>
+      'Create a password so only you can open your journal on this device.';
+
+  @override
+  String get protectLocal => 'Your password applies to this device.';
+
+  @override
+  String get protectUnlocking => 'Unlocking';
+
+  @override
+  String get protectAppPassword => 'App password';
+
+  @override
+  String get protectPassword => 'Password';
+
+  @override
+  String get protectCreate => 'Create password';
+
+  @override
+  String get protectChange => 'Change password';
+
+  @override
+  String get protectDisable => 'Turn off protection';
+
+  @override
+  String get protectDisableHint =>
+      'If you turn off protection, your journal will open without a password.';
+
+  @override
+  String get protectBioHint => 'Instead of typing your password';
+
+  @override
+  String get protectBioUnavailable =>
+      'Biometrics unavailable. Use your password.';
+
+  @override
+  String get protectBioReason => 'Confirm access to your Denoti journal.';
+
+  @override
+  String get protectConfirm => 'Confirm access';
+
+  @override
+  String get protectAuto => 'Auto-lock';
+
+  @override
+  String get protectWhen =>
+      'When should your journal lock after you leave the app?';
+
+  @override
+  String get protectNow => 'Immediately';
+
+  @override
+  String get protectOne => 'After 1 minute';
+
+  @override
+  String get protectFive => 'After 5 minutes';
+
+  @override
+  String get protectLock => 'Lock now';
+
+  @override
+  String get protectNew => 'New password';
+
+  @override
+  String get protectHeading => 'Journal password';
+
+  @override
+  String get protectCurrent => 'Current password';
+
+  @override
+  String get protectRepeat => 'Repeat password';
+
+  @override
+  String get protectMinimum => 'At least 8 characters';
+
+  @override
+  String get protectMatches => 'Passwords match';
+
+  @override
+  String get protectMismatch => 'Passwords don’t match';
+
+  @override
+  String get protectSave => 'Save password';
+
+  @override
+  String get protectSaved => 'Password saved';
+
+  @override
+  String get protectChanged => 'Password changed';
+
+  @override
+  String get protectNext =>
+      'Use your new password next time you open your journal.';
+
+  @override
+  String get protectCheck => 'Test the lock';
+
+  @override
+  String get protectCheckHint =>
+      'Lock your journal now to see the unlock screen.';
+
+  @override
+  String get protectLocked => 'Journal locked';
+
+  @override
+  String get protectEnter => 'Enter your app password.';
+
+  @override
+  String get protectOpen => 'Open journal';
+
+  @override
+  String get protectInvalid => 'Incorrect password. Try again.';
+
+  @override
+  String get protectWait =>
+      'Too many attempts. Wait a few minutes or recover access.';
+
+  @override
+  String get protectForgot => 'Forgot your password?';
+
+  @override
+  String get protectRecover => 'Recover access';
+
+  @override
+  String get protectRecoveryHint =>
+      'You can reset your password by verifying your identity on this device. Anyone who knows the device passcode or password can do this.';
+
+  @override
+  String get protectRecoveryReason =>
+      'Verify your identity to reset your Denoti password.';
+
+  @override
+  String get protectRecoveryFailed =>
+      'Couldn’t verify your identity. Check your device’s security settings.';
+
+  @override
+  String get protectError =>
+      'Couldn’t check your protection settings. Try again.';
+
+  @override
+  String get protectShow => 'Show password';
+
+  @override
+  String get protectHide => 'Hide password';
+
+  @override
+  String get protectBiometrics => 'Biometrics';
+
+  @override
+  String protectBiometricLogin(String method) {
+    return 'Unlock with $method';
+  }
+
+  @override
+  String protectEnterBio(String method) {
+    return 'Enter your app password or use $method.';
+  }
+
+  @override
+  String protectNextBio(String method) {
+    return 'Next time you open your journal, enter your new password or use $method.';
+  }
+
+  @override
   String get myDay => 'My day';
 
   @override

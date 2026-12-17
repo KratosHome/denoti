@@ -1800,4 +1800,141 @@ class StringsEs extends Strings {
 
   @override
   String get journalOtherReminders => 'Otros recordatorios';
+
+  @override
+  String get goalsTitle => 'Mis objetivos';
+
+  @override
+  String get goalNew => 'Nuevo objetivo';
+
+  @override
+  String get goalCreate => 'Crear objetivo';
+
+  @override
+  String get goalName => 'Nombre del objetivo';
+
+  @override
+  String get goalArea => 'Área';
+
+  @override
+  String get goalRuleTitle => 'Cómo hacer que el día cuente';
+
+  @override
+  String get goalNoteRule =>
+      'Guarda una nota en el área elegida. Solo cuenta una entrada al día.';
+
+  @override
+  String get goalWalkRule =>
+      'En «Ejercicio», selecciona «Paseo», indica la duración y guarda la entrada del día.';
+
+  @override
+  String get goalNoteDays => 'Días con una nota';
+
+  @override
+  String get goalWalkFrom => 'Paseos de al menos';
+
+  @override
+  String get goalPrefs => '¿Qué te gusta?';
+
+  @override
+  String get goalPark => 'Parque';
+
+  @override
+  String get goalMusic => 'Música';
+
+  @override
+  String get goalFriends => 'Amigos';
+
+  @override
+  String get goalPrefsHint =>
+      'Estos gustos nos ayudan a elegir tus sugerencias.';
+
+  @override
+  String get goalRemindDays => 'Días de recordatorio';
+
+  @override
+  String get goalRemindHint => 'Puedes avanzar cualquier día de la semana.';
+
+  @override
+  String get goalAlertBody => 'Es hora de dar un paso hacia tu objetivo.';
+
+  @override
+  String get goalEnd => 'Finalizar objetivo';
+
+  @override
+  String get goalEndHint =>
+      'Dejarás de recibir recordatorios. Tu progreso de esta semana y de las anteriores se guardará en el historial.';
+
+  @override
+  String get goalEnded => 'Objetivo finalizado';
+
+  @override
+  String get goalAdded => 'Objetivo añadido';
+
+  @override
+  String get goalThisWeek => 'Esta semana';
+
+  @override
+  String get goalLastWeek => 'Semana pasada';
+
+  @override
+  String get goalEmpty => 'Aún no hay objetivos activos';
+
+  @override
+  String get goalEmptyHint =>
+      'Elige un área y decide cuántos días a la semana quieres dedicarle.';
+
+  @override
+  String get goalNoAreas =>
+      'Para crear un objetivo, añade o activa un área en Ajustes.';
+
+  @override
+  String get goalIdea => 'Idea para un nuevo objetivo';
+
+  @override
+  String get goalWorkHint => 'Anota lo que has conseguido hoy.';
+
+  @override
+  String get goalParkHint => 'Recorre un camino que conozcas en el parque.';
+
+  @override
+  String get goalMusicHint => 'Pon tu música favorita mientras paseas.';
+
+  @override
+  String get goalFriendsHint => 'Invita a tus amigos a dar un paseo.';
+
+  @override
+  String get goalCounted => 'Entradas que cuentan';
+
+  @override
+  String get goalNoEntries => 'Todavía no hay entradas que cuenten';
+
+  @override
+  String get goalReward => 'Tu recompensa';
+
+  @override
+  String get goalRewardItems => 'Tema «Amanecer» y sonido «Olas»';
+
+  @override
+  String get goalRewardHint =>
+      'Se ha guardado tu recompensa por alcanzar el objetivo. Las opciones de personalización estarán disponibles más adelante.';
+
+  @override
+  String get goalArchived => 'Las semanas anteriores solo se pueden consultar.';
+
+  @override
+  String get goalHistoryEmpty => 'No hubo objetivos la semana pasada';
+
+  @override
+  String get goalInactive =>
+      'El área está oculta. Los recordatorios están en pausa.';
+
+  @override
+  String get goalProgressTitle => 'Progreso del objetivo';
+
+  @override
+  String get goalOpenEntry => 'Abrir entrada';
+
+  @override
+  String get goalCountedToday => 'El día de hoy ya cuenta';
 }

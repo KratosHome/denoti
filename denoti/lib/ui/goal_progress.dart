@@ -1,0 +1,314 @@
+part of 'goals.dart';
+
+class _ProgressPage extends StatefulWidget {
+  const _ProgressPage({
+    required this.store,
+    required this.initial,
+    required this.today,
+    required this.active,
+  });
+  final JournalStore store;
+  final WeeklyGoal initial;
+  final DateTime today;
+  final bool active;
+  @override
+  State<_ProgressPage> createState() => _ProgressPageState();
+}
+
+class _ProgressPageState extends State<_ProgressPage> {
+  late WeeklyGoal _goal = widget.initial;
+  bool get _past => _goal.monday != DayGoal.monday(widget.today);
+  bool get _editable => !_past && !_goal.ended;
+
+  Future<void> _edit() async {
+    final changed = await editWeeklyGoal(
+      context,
+      widget.store,
+      () => widget.today,
+      goal: _goal,
+    );
+    if (!mounted || !changed) return;
+    final updated = widget.store
+        .weeklyGoals(widget.today)
+        .where((g) => g.id == _goal.id)
+        .firstOrNull;
+    if (updated == null) {
+      Navigator.pop(context);
+    } else {
+      setState(() => _goal = updated);
+    }
+  }
+
+  String _duration(Strings s, int minutes) {
+    final n = NumberFormat.decimalPattern(s.localeName);
+    return [
+      if (minutes >= 60) '${n.format(minutes ~/ 60)} ${s.hours}',
+      if (minutes == 0 || minutes % 60 != 0)
+        '${n.format(minutes % 60)} ${s.minutes}',
+    ].join(' ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final g = _goal;
+    final walk = g.rule.minimum > 0;
+    final color = areaColor(g.area.id);
+    final reward = widget.store.goalReward;
+    final earned = reward?.id == g.id && reward?.monday == g.monday;
+    final prefs = g.rule.preferences;
+    return _Page(
+      title: goalName(s, g),
+      action: _editable
+          ? IconButton(
+              key: const ValueKey('goal-edit'),
+              tooltip: s.dayGoalEdit,
+              icon: const Icon(Icons.tune_rounded, color: _accent),
+              onPressed: _edit,
+            )
+          : null,
+      children: [
+        _Box(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 10,
+                runSpacing: 6,
+                children: [
+                  Text(_range(s, g.monday), style: _title),
+                  Text(
+                    g.complete ? s.planCompleted : areaTitle(s, g.area),
+                    style: _title.copyWith(
+                      color: g.complete ? _mint : color,
+                      fontSize: 15,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  Text(
+                    goalCount(s, g),
+                    style: _title.copyWith(fontSize: 30, color: color),
+                  ),
+                  if (walk)
+                    Text(
+                      _duration(s, g.minutes),
+                      style: _title.copyWith(fontSize: 20),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              GoalBar(g),
+              const SizedBox(height: 12),
+              Text('${s.dayGoalWeek} · ${_condition(s, g)}', style: _hint),
+              const SizedBox(height: 16),
+              _WeekStrip(goal: g),
+              if (_editable && g.rule.weekdays != 0) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.notifications_none_rounded,
+                      color: _accent,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(_when(context, g), style: _hint)),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (g.ended)
+          Text(widget.active ? s.goalEnded : s.goalInactive, style: _hint)
+        else if (_past)
+          Text(s.goalArchived, style: _hint)
+        else if (g.entries.containsKey(widget.today))
+          Text(s.goalCountedToday, style: _hint.copyWith(color: _mint)),
+        _section(s.goalCounted),
+        if (g.entries.isEmpty)
+          _Box(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.goalNoEntries, style: _title),
+                if (_editable) ...[
+                  const SizedBox(height: 6),
+                  Text(walk ? s.goalWalkRule : s.goalNoteRule, style: _hint),
+                ],
+              ],
+            ),
+          ),
+        for (final e in g.entries.entries) _entry(s, e.key, e.value),
+        if (earned) _rewardCard(s),
+        if (_editable && !g.complete && prefs.isNotEmpty)
+          _Box(
+            color: const Color(0xff201f3c),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.lightbulb_outline_rounded,
+                  color: _gold,
+                  size: 21,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    [
+                      if (prefs.contains('park')) s.goalParkHint,
+                      if (prefs.contains('music')) s.goalMusicHint,
+                      if (prefs.contains('friends')) s.goalFriendsHint,
+                    ].join(' '),
+                    style: _hint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _entry(Strings s, DateTime day, AreaEntry entry) {
+    final text = entry.note.trim();
+    final n = NumberFormat.decimalPattern(s.localeName);
+    final walk = _goal.rule.minimum > 0;
+    return _Box(
+      key: ValueKey('goal-entry-${day.day}'),
+      onTap: () => showGoalEntry(
+        context,
+        widget.store,
+        day,
+        widget.today,
+        (date) => Navigator.pop(context, date),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(DateFormat.MMMEd(s.localeName).format(day), style: _hint),
+                const SizedBox(height: 3),
+                Text(
+                  text.isEmpty ? s.walk : text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: _title.copyWith(fontSize: 15),
+                ),
+              ],
+            ),
+          ),
+          if (walk) ...[
+            const SizedBox(width: 6),
+            Text(
+              '${n.format(entry.duration)} ${s.minutes}',
+              style: _title.copyWith(color: _mint, fontSize: 14),
+            ),
+          ],
+          Icon(
+            Icons.chevron_right_rounded,
+            color: _accent,
+            semanticLabel: s.goalOpenEntry,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip({required this.goal});
+  final WeeklyGoal goal;
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final dow = DateFormat.E(s.localeName);
+    final n = NumberFormat.decimalPattern(s.localeName);
+    final color = areaColor(goal.area.id);
+    return Row(
+      children: List.generate(7, (i) {
+        final date = _offset(goal.monday, i);
+        final credited = goal.entries.containsKey(date);
+        return Expanded(
+          child: Semantics(
+            selected: credited,
+            label: DateFormat.MMMMEEEEd(s.localeName).format(date),
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Column(
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      dow.format(date),
+                      style: _hint.copyWith(fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: credited ? color : const Color(0xff252d46),
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(maxWidth: 36),
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            n.format(date.day),
+                            style: _title.copyWith(
+                              fontSize: 14,
+                              color: credited ? const Color(0xff0f192d) : null,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+Widget _rewardCard(Strings s) => _Box(
+  key: const ValueKey('goal-reward'),
+  color: const Color(0xff26213a),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Icon(Icons.emoji_events_outlined, color: _gold, size: 28),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.goalReward, style: _title.copyWith(color: _gold)),
+            const SizedBox(height: 4),
+            Text(s.goalRewardItems, style: _title.copyWith(fontSize: 15)),
+            const SizedBox(height: 6),
+            Text(s.goalRewardHint, style: _hint.copyWith(fontSize: 13)),
+          ],
+        ),
+      ),
+    ],
+  ),
+);

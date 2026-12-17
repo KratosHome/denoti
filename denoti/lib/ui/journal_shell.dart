@@ -8,6 +8,7 @@ import '../day_page.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart';
 import 'alarm_session.dart';
+import 'goals.dart';
 import 'insights.dart';
 import 'plans_page.dart';
 import 'protection.dart';
@@ -29,7 +30,8 @@ class _JournalShellState extends State<JournalShell>
   final _dayScroll = ScrollController();
   int tab = 0, revision = 0, areaRevision = 0;
   bool showCalendar = false;
-  DateTime today = DateUtils.dateOnly(DateTime.now());
+  final _dayClock = ValueNotifier(DateUtils.dateOnly(DateTime.now()));
+  DateTime get today => _dayClock.value;
   late DateTime selected = today;
   Timer? _midnight;
   Timer? _refill;
@@ -85,6 +87,7 @@ class _JournalShellState extends State<JournalShell>
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
     _refill?.cancel();
+    _dayClock.dispose();
     _dayScroll.dispose();
     super.dispose();
   }
@@ -135,6 +138,9 @@ class _JournalShellState extends State<JournalShell>
 
   void _openTap(String tap) {
     switch (tap.split(':')) {
+      case ['goal', final raw]:
+        final id = int.tryParse(raw);
+        if (id != null && id > 0) unawaited(_openGoals(focusId: id));
       case ['journal']:
         _updateDay();
         FocusManager.instance.primaryFocus?.unfocus();
@@ -165,8 +171,10 @@ class _JournalShellState extends State<JournalShell>
   void _refreshAlerts() {
     unawaited(alarmsFor(widget.store).refresh(Strings.of(context)));
     unawaited(
-      alertsFor(widget.store)
-          .refresh(journalBody: Strings.of(context).journalPromptBody),
+      alertsFor(widget.store).refresh(
+        journalBody: Strings.of(context).journalPromptBody,
+        goalBody: Strings.of(context).goalAlertBody,
+      ),
     );
     unawaited(syncTrackReminder(widget.store, Strings.of(context)));
   }
@@ -180,7 +188,7 @@ class _JournalShellState extends State<JournalShell>
         if (selected.isBefore(first) || selected.isAfter(current)) {
           selected = current;
         }
-        today = current;
+        _dayClock.value = current;
       });
     }
     _midnight?.cancel();
@@ -200,12 +208,29 @@ class _JournalShellState extends State<JournalShell>
     setState(() => tab = index);
   }
 
+  Future<void> _openGoals({int? focusId}) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final date = await showGoals(
+      context,
+      widget.store,
+      _dayClock,
+      focusId: focusId,
+    );
+    if (!mounted) return;
+    _goalsChanged();
+    if (date != null) _edit(date);
+  }
+
+  void _goalsChanged() => setState(() => revision++);
+
   void _edit(DateTime day) {
-    selected = day;
+    setState(() => selected = day);
     _selectTab(0);
+    if (_dayScroll.hasClients) _dayScroll.jumpTo(0);
   }
 
   void _areasChanged() {
+    unawaited(alertsFor(widget.store).refresh());
     setState(() {
       areaRevision++;
       revision++;
@@ -226,6 +251,9 @@ class _JournalShellState extends State<JournalShell>
                 DayPage(
                   store: store,
                   scrollController: _dayScroll,
+                  goalRevision: revision,
+                  onGoals: _openGoals,
+                  onGoalsChanged: _goalsChanged,
                   today: today,
                   selected: selected,
                   onSelect: (value) => setState(() => selected = value),
@@ -251,6 +279,7 @@ class _JournalShellState extends State<JournalShell>
                   store: store,
                   today: today,
                   onEdit: _edit,
+                  onGoals: _openGoals,
                   revision: revision,
                 ),
                 if (tab == 3)
@@ -259,6 +288,7 @@ class _JournalShellState extends State<JournalShell>
                     onAreasChanged: _areasChanged,
                     onDay: () => _selectTab(0),
                     onReminders: _showReminders,
+                    onGoals: _openGoals,
                   )
                 else
                   const SizedBox.shrink(),

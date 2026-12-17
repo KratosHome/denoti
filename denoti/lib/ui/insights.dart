@@ -5,6 +5,7 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
 import 'day_media.dart';
+import 'day_goal.dart' show GoalSummaryCard;
 
 part 'older_drafts.dart';
 part 'stats_calendar.dart';
@@ -85,6 +86,7 @@ class StatsPage extends StatefulWidget {
     required this.showCalendar,
     required this.active,
     required this.onViewChanged,
+    this.onGoals,
   });
 
   final JournalStore store;
@@ -93,6 +95,7 @@ class StatsPage extends StatefulWidget {
   final int revision;
   final bool showCalendar, active;
   final ValueChanged<bool> onViewChanged;
+  final VoidCallback? onGoals;
 
   @override
   State<StatsPage> createState() => _StatsPageState();
@@ -126,15 +129,9 @@ class _StatsPageState extends State<StatsPage> {
         : widget.today;
     try {
       final store = widget.store;
-      final areas = store.historyAreas();
-      _data = (
-        store: store,
-        attachments: store.readAttachments(first, last),
-        entries: store.readBetween(first, last),
-        areas: areas,
-        byDay: store.readAreasBetween(first, last),
-      );
-      if (!areas.any((a) => a.id == _areaId)) _areaId = null;
+      final data = _readRange(store, first, last);
+      _data = data;
+      if (!data.areas.any((a) => a.id == _areaId)) _areaId = null;
     } on Object {
       _data = null;
     }
@@ -317,7 +314,13 @@ class _StatsPageState extends State<StatsPage> {
                     onMode: (m) => setState(() => _mode = m),
                     onEdit: widget.onEdit,
                   )
-                else
+                else ...[
+                  if (widget.onGoals != null && widget.active)
+                    GoalSummaryCard(
+                      store: widget.store,
+                      today: widget.today,
+                      onTap: widget.onGoals!,
+                    ),
                   _Overview(
                     data: data,
                     today: widget.today,
@@ -325,6 +328,7 @@ class _StatsPageState extends State<StatsPage> {
                     period: _period,
                     first: _first,
                   ),
+                ],
               ],
             ),
           ),
@@ -591,6 +595,32 @@ Widget _fit(String text, {Color color = _muted, double size = 13}) => Center(
     ),
   ),
 );
+
+_RangeData _readRange(JournalStore store, DateTime first, DateTime last) => (
+  store: store,
+  attachments: store.readAttachments(first, last),
+  entries: store.readBetween(first, last),
+  areas: store.historyAreas(),
+  byDay: store.readAreasBetween(first, last),
+);
+
+Future<void> showGoalEntry(
+  BuildContext context,
+  JournalStore store,
+  DateTime day,
+  DateTime today,
+  ValueChanged<DateTime> onEdit,
+) async {
+  try {
+    final data = _readRange(store, day, day);
+    await _showDayDetails(context, day, data, today, onEdit);
+  } on Object {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(Strings.of(context).readError)));
+    }
+  }
+}
 
 Future<void> _showDayDetails(
   BuildContext context,

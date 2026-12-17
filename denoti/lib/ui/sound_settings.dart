@@ -355,6 +355,7 @@ class _SoundsState extends State<_Sounds> {
           s.journalPromptTitle,
           _badge(Icons.menu_book_rounded, _accent),
         ),
+        row('goal', s.goalsTitle, _badge(Icons.flag_outlined, _mint)),
         row(
           'reminder',
           s.reminders,

@@ -1783,4 +1783,140 @@ class StringsVi extends Strings {
 
   @override
   String get journalOtherReminders => 'Lời nhắc khác';
+
+  @override
+  String get goalsTitle => 'Mục tiêu của tôi';
+
+  @override
+  String get goalNew => 'Mục tiêu mới';
+
+  @override
+  String get goalCreate => 'Tạo mục tiêu';
+
+  @override
+  String get goalName => 'Tên mục tiêu';
+
+  @override
+  String get goalArea => 'Mục';
+
+  @override
+  String get goalRuleTitle => 'Cách tính một ngày';
+
+  @override
+  String get goalNoteRule =>
+      'Lưu ghi chú trong mục đã chọn. Mỗi ngày chỉ tính một lần.';
+
+  @override
+  String get goalWalkRule =>
+      'Trong mục “Tập luyện”, chọn “Đi dạo”, nhập thời lượng rồi lưu nhật ký hôm đó.';
+
+  @override
+  String get goalNoteDays => 'Ngày có ghi chú';
+
+  @override
+  String get goalWalkFrom => 'Đi bộ từ';
+
+  @override
+  String get goalPrefs => 'Bạn thích gì?';
+
+  @override
+  String get goalPark => 'Công viên';
+
+  @override
+  String get goalMusic => 'Âm nhạc';
+
+  @override
+  String get goalFriends => 'Bạn bè';
+
+  @override
+  String get goalPrefsHint => 'Gợi ý sẽ dựa trên sở thích của bạn.';
+
+  @override
+  String get goalRemindDays => 'Ngày nhắc';
+
+  @override
+  String get goalRemindHint => 'Mọi ngày trong tuần đều được tính vào tiến độ.';
+
+  @override
+  String get goalAlertBody =>
+      'Đến lúc tiến thêm một bước tới mục tiêu của bạn.';
+
+  @override
+  String get goalEnd => 'Kết thúc mục tiêu';
+
+  @override
+  String get goalEndHint =>
+      'Bạn sẽ không còn nhận lời nhắc. Tiến độ tuần này và các tuần trước vẫn được lưu trong lịch sử.';
+
+  @override
+  String get goalEnded => 'Đã kết thúc mục tiêu';
+
+  @override
+  String get goalAdded => 'Đã thêm mục tiêu';
+
+  @override
+  String get goalThisWeek => 'Tuần này';
+
+  @override
+  String get goalLastWeek => 'Tuần trước';
+
+  @override
+  String get goalEmpty => 'Chưa có mục tiêu nào đang theo dõi';
+
+  @override
+  String get goalEmptyHint =>
+      'Chọn một mục và số ngày mỗi tuần bạn muốn dành cho mục đó.';
+
+  @override
+  String get goalNoAreas =>
+      'Để tạo mục tiêu, hãy thêm hoặc bật một mục trong Cài đặt.';
+
+  @override
+  String get goalIdea => 'Ý tưởng cho mục tiêu mới';
+
+  @override
+  String get goalWorkHint => 'Ghi lại những việc bạn đã làm được hôm nay.';
+
+  @override
+  String get goalParkHint => 'Đi dạo trên lối đi quen thuộc trong công viên.';
+
+  @override
+  String get goalMusicHint => 'Bật bản nhạc yêu thích khi đi dạo.';
+
+  @override
+  String get goalFriendsHint => 'Rủ bạn bè cùng đi dạo.';
+
+  @override
+  String get goalCounted => 'Các bản ghi được tính';
+
+  @override
+  String get goalNoEntries => 'Chưa có bản ghi nào được tính';
+
+  @override
+  String get goalReward => 'Phần thưởng của bạn';
+
+  @override
+  String get goalRewardItems => 'Chủ đề “Bình minh” và âm thanh “Sóng biển”';
+
+  @override
+  String get goalRewardHint =>
+      'Đã lưu phần thưởng khi bạn đạt mục tiêu. Bạn sẽ có thể chọn giao diện sau.';
+
+  @override
+  String get goalArchived => 'Bạn chỉ có thể xem các tuần trước.';
+
+  @override
+  String get goalHistoryEmpty => 'Tuần trước không có mục tiêu nào';
+
+  @override
+  String get goalInactive => 'Mục đã ẩn. Lời nhắc tạm dừng.';
+
+  @override
+  String get goalProgressTitle => 'Tiến độ mục tiêu';
+
+  @override
+  String get goalOpenEntry => 'Mở bản ghi';
+
+  @override
+  String get goalCountedToday => 'Đã tính cho hôm nay';
 }

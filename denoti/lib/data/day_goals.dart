@@ -45,58 +45,75 @@ class DayGoal {
 }
 
 extension DayGoals on JournalStore {
-  /// Each visible template has at most one rule and one contribution per date.
-  /// Progress is derived from saved area entries, never from drafts.
-  List<DayGoal> dayGoals(DateTime day) {
-    final monday = DayGoal.monday(day);
-    final rows = _db.select(
-      '''
-      SELECT a.*, g.target, g.minutes
-      FROM areas a LEFT JOIN day_goals g
-        ON g.area_id = a.id AND g.monday = (
-          SELECT MAX(monday) FROM day_goals WHERE area_id = a.id AND monday <= ?
-        )
-      WHERE a.id IN ('sport', 'work') AND a.removed = 0 AND a.visible = 1
-      ORDER BY a.id
-    ''',
-      [JournalStore._key(monday)],
-    );
-    final sunday = DateTime(monday.year, monday.month, monday.day + 6);
-    final entries = rows.any((r) => (r['target'] as int? ?? 0) > 0)
-        ? readAreasBetween(monday, sunday)
-        : const <DateTime, Map<String, AreaEntry>>{};
-    return rows.map((row) {
-      final area = JournalStore._area(row);
-      final kind = DayGoalKind.values.firstWhere((k) => k.areaId == area.id);
-      final target = row['target'] as int? ?? 0;
-      final minimum =
-          row['minutes'] as int? ?? (kind == DayGoalKind.walk ? 20 : 0);
-      var minutes = 0;
-      final dates = <DateTime>[];
-      if (target > 0) {
-        for (final record in entries.entries) {
-          final entry = record.value[area.id];
-          if (entry == null) continue;
-          if (kind == DayGoalKind.walk) {
-            final duration = entry.duration ?? 0;
-            if (!entry.walk || duration < minimum) continue;
-            minutes += duration;
-          } else if (entry.note.trim().isEmpty) {
-            continue;
-          }
-          dates.add(record.key);
+  // A v13 stop marker applies from that Monday. Re-adding the template later
+  // starts a separate goal and keeps the previous run's last week intact.
+  void _upgradeWeeklyGoals() {
+    _db.execute(_weeklyGoalsSchema);
+    final running = <String, int>{};
+    final rows = _db.select('SELECT * FROM day_goals ORDER BY monday, area_id');
+    for (final row in rows) {
+      final areaId = row['area_id'] as String;
+      final monday = row['monday'] as String;
+      final target = row['target'] as int;
+      if (target == 0) {
+        final id = running.remove(areaId);
+        if (id != null) {
+          _db.execute('UPDATE goals SET stop_monday = ? WHERE id = ?', [
+            monday,
+            id,
+          ]);
         }
+        continue;
       }
-      return DayGoal(
-        kind: kind,
-        area: area,
-        target: target,
-        minimum: minimum,
-        dates: List.unmodifiable(dates),
-        minutes: minutes,
+      _writeGoalVersion(
+        running.putIfAbsent(areaId, _newGoal),
+        monday,
+        GoalRule(
+          name: '',
+          areaId: areaId,
+          target: target,
+          minimum: row['minutes'] as int,
+        ),
       );
-    }).toList();
+    }
+    if (rows.isNotEmpty) _awardExistingProgress();
+    _db.execute('DROP TABLE day_goals');
   }
+
+  // The original two-slot card still reads and updates the first matching
+  // template, without changing unrelated personal goals.
+  List<DayGoal> dayGoals(DateTime day) {
+    final goals = weeklyGoals(day);
+    final areas = {
+      for (final a in listAreas())
+        if (a.visible) a.id: a,
+    };
+    final slots = <DayGoal>[];
+    for (final kind in DayGoalKind.values) {
+      final area = areas[kind.areaId];
+      if (area == null) continue;
+      final goal = _template(goals, kind);
+      slots.add(
+        DayGoal(
+          kind: kind,
+          area: area,
+          target: goal?.rule.target ?? 0,
+          minimum: goal?.rule.minimum ?? (kind == DayGoalKind.walk ? 20 : 0),
+          dates: List.unmodifiable(goal?.entries.keys ?? const <DateTime>[]),
+          minutes: goal?.minutes ?? 0,
+        ),
+      );
+    }
+    return slots;
+  }
+
+  WeeklyGoal? _template(List<WeeklyGoal> goals, DayGoalKind kind) => goals
+      .where(
+        (goal) =>
+            goal.rule.areaId == kind.areaId &&
+            (kind == DayGoalKind.work || goal.rule.minimum > 0),
+      )
+      .firstOrNull;
 
   void saveDayGoal(
     DateTime day,
@@ -104,31 +121,29 @@ extension DayGoals on JournalStore {
     int target, {
     int minutes = 20,
   }) {
-    RangeError.checkValueInInterval(target, 1, 7, 'target');
     if (kind == DayGoalKind.walk && !DayGoal.thresholds.contains(minutes)) {
       throw ArgumentError.value(minutes, 'minutes');
     }
-    _setGoal(day, kind, target, minutes);
+    final goal = _template(weeklyGoals(day), kind);
+    final rule = goal?.rule;
+    saveWeeklyGoal(
+      day,
+      GoalRule(
+        name: rule?.name ?? '',
+        areaId: kind.areaId,
+        target: target,
+        minimum: kind == DayGoalKind.walk ? minutes : 0,
+        preferences: rule?.preferences ?? const {},
+        weekdays: rule?.weekdays ?? 0,
+        reminderMinutes: rule?.reminderMinutes ?? 1260,
+        sound: rule?.sound,
+      ),
+      id: goal?.id,
+    );
   }
 
-  void removeDayGoal(DateTime day, DayGoalKind kind) =>
-      _setGoal(day, kind, 0, 20);
-
-  void _setGoal(DateTime day, DayGoalKind kind, int target, int minutes) {
-    _db.execute(
-      '''
-      INSERT INTO day_goals(area_id, monday, target, minutes)
-      SELECT id, ?, ?, ? FROM areas WHERE id = ? AND removed = 0 AND visible = 1
-      ON CONFLICT(area_id, monday) DO UPDATE SET
-        target = excluded.target, minutes = excluded.minutes
-    ''',
-      [
-        JournalStore._key(DayGoal.monday(day)),
-        target,
-        kind == DayGoalKind.walk ? minutes : 0,
-        kind.areaId,
-      ],
-    );
-    if (_db.updatedRows == 0) throw StateError('Goal area unavailable');
+  void removeDayGoal(DateTime day, DayGoalKind kind) {
+    final goal = _template(weeklyGoals(day), kind);
+    if (goal != null) endWeeklyGoal(day, goal.id);
   }
 }

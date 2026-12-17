@@ -1769,4 +1769,138 @@ class StringsAr extends Strings {
 
   @override
   String get journalOtherReminders => 'تذكيرات أخرى';
+
+  @override
+  String get goalsTitle => 'أهدافي';
+
+  @override
+  String get goalNew => 'هدف جديد';
+
+  @override
+  String get goalCreate => 'إنشاء هدف';
+
+  @override
+  String get goalName => 'اسم الهدف';
+
+  @override
+  String get goalArea => 'الجانب';
+
+  @override
+  String get goalRuleTitle => 'متى يُحتسب اليوم؟';
+
+  @override
+  String get goalNoteRule =>
+      'احفظ ملاحظة في الجانب المختار. تُحتسب تدوينة واحدة في اليوم.';
+
+  @override
+  String get goalWalkRule =>
+      'اختر «المشي» في جانب «الرياضة»، ثم أدخل المدة واحفظ تدوينة اليوم.';
+
+  @override
+  String get goalNoteDays => 'أيام تدوين الملاحظات';
+
+  @override
+  String get goalWalkFrom => 'أقل مدة للمشي';
+
+  @override
+  String get goalPrefs => 'ما الذي تحبه؟';
+
+  @override
+  String get goalPark => 'الحديقة';
+
+  @override
+  String get goalMusic => 'الموسيقى';
+
+  @override
+  String get goalFriends => 'الأصدقاء';
+
+  @override
+  String get goalPrefsHint => 'تستند الاقتراحات إلى تفضيلاتك.';
+
+  @override
+  String get goalRemindDays => 'أيام التذكير';
+
+  @override
+  String get goalRemindHint => 'يُحتسب تقدّمك في أي يوم من أيام الأسبوع.';
+
+  @override
+  String get goalAlertBody => 'حان وقت اتخاذ خطوة نحو هدفك.';
+
+  @override
+  String get goalEnd => 'إنهاء الهدف';
+
+  @override
+  String get goalEndHint =>
+      'ستتوقف التذكيرات. سيبقى تقدّمك لهذا الأسبوع والأسابيع السابقة في السجل.';
+
+  @override
+  String get goalEnded => 'تم إنهاء الهدف';
+
+  @override
+  String get goalAdded => 'تمت إضافة الهدف';
+
+  @override
+  String get goalThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get goalLastWeek => 'الأسبوع الماضي';
+
+  @override
+  String get goalEmpty => 'لا توجد أهداف نشطة بعد';
+
+  @override
+  String get goalEmptyHint =>
+      'اختر جانبًا وحدّد عدد الأيام التي تود تخصيصها له كل أسبوع.';
+
+  @override
+  String get goalNoAreas => 'لإنشاء هدف، أضف جانبًا أو فعّله في الإعدادات.';
+
+  @override
+  String get goalIdea => 'فكرة لهدف جديد';
+
+  @override
+  String get goalWorkHint => 'دوّن ما أنجزته اليوم.';
+
+  @override
+  String get goalParkHint => 'تمشَّ في مسار مألوف في الحديقة.';
+
+  @override
+  String get goalMusicHint => 'شغّل موسيقاك المفضّلة أثناء المشي.';
+
+  @override
+  String get goalFriendsHint => 'ادعُ أصدقاءك للمشي معك.';
+
+  @override
+  String get goalCounted => 'التدوينات المحتسبة';
+
+  @override
+  String get goalNoEntries => 'لم تُحتسب أي تدوينة بعد';
+
+  @override
+  String get goalReward => 'مكافأتك';
+
+  @override
+  String get goalRewardItems => 'سمة «الفجر» وصوت «الأمواج»';
+
+  @override
+  String get goalRewardHint =>
+      'حُفظت مكافأة تحقيق هدفك. سيتاح اختيار المظهر لاحقًا.';
+
+  @override
+  String get goalArchived => 'الأسابيع السابقة متاحة للعرض فقط.';
+
+  @override
+  String get goalHistoryEmpty => 'لم تكن هناك أهداف الأسبوع الماضي';
+
+  @override
+  String get goalInactive => 'الجانب مخفي. توقفت التذكيرات مؤقتًا.';
+
+  @override
+  String get goalProgressTitle => 'التقدّم نحو الهدف';
+
+  @override
+  String get goalOpenEntry => 'فتح التدوينة';
+
+  @override
+  String get goalCountedToday => 'تم احتساب اليوم بالفعل';
 }

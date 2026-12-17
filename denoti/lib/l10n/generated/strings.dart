@@ -3483,6 +3483,264 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Other reminders'**
   String get journalOtherReminders;
+
+  /// No description provided for @goalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My goals'**
+  String get goalsTitle;
+
+  /// No description provided for @goalNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal'**
+  String get goalNew;
+
+  /// No description provided for @goalCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create goal'**
+  String get goalCreate;
+
+  /// No description provided for @goalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal name'**
+  String get goalName;
+
+  /// No description provided for @goalArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Life area'**
+  String get goalArea;
+
+  /// No description provided for @goalRuleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to make a day count'**
+  String get goalRuleTitle;
+
+  /// No description provided for @goalNoteRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a note in the selected area. Only one entry per day counts.'**
+  String get goalNoteRule;
+
+  /// No description provided for @goalWalkRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Exercise, select Walk, enter the duration and save your entry for the day.'**
+  String get goalWalkRule;
+
+  /// No description provided for @goalNoteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with a note'**
+  String get goalNoteDays;
+
+  /// No description provided for @goalWalkFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Walks of at least'**
+  String get goalWalkFrom;
+
+  /// No description provided for @goalPrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you enjoy?'**
+  String get goalPrefs;
+
+  /// No description provided for @goalPark.
+  ///
+  /// In en, this message translates to:
+  /// **'Park'**
+  String get goalPark;
+
+  /// No description provided for @goalMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get goalMusic;
+
+  /// No description provided for @goalFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get goalFriends;
+
+  /// No description provided for @goalPrefsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tips are based on these preferences.'**
+  String get goalPrefsHint;
+
+  /// No description provided for @goalRemindDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder days'**
+  String get goalRemindDays;
+
+  /// No description provided for @goalRemindHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can make progress any day of the week.'**
+  String get goalRemindHint;
+
+  /// No description provided for @goalAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to take a step toward your goal.'**
+  String get goalAlertBody;
+
+  /// No description provided for @goalEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End goal'**
+  String get goalEnd;
+
+  /// No description provided for @goalEndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders will stop. Your progress for this week and past weeks will stay in your history.'**
+  String get goalEndHint;
+
+  /// No description provided for @goalEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal ended'**
+  String get goalEnded;
+
+  /// No description provided for @goalAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal added'**
+  String get goalAdded;
+
+  /// No description provided for @goalThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get goalThisWeek;
+
+  /// No description provided for @goalLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week'**
+  String get goalLastWeek;
+
+  /// No description provided for @goalEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No active goals yet'**
+  String get goalEmpty;
+
+  /// No description provided for @goalEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an area and decide how many days a week you want to spend on it.'**
+  String get goalEmptyHint;
+
+  /// No description provided for @goalNoAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'To create a goal, add or enable an area in Settings.'**
+  String get goalNoAreas;
+
+  /// No description provided for @goalIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'An idea for a new goal'**
+  String get goalIdea;
+
+  /// No description provided for @goalWorkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down what you got done today.'**
+  String get goalWorkHint;
+
+  /// No description provided for @goalParkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a familiar path through the park.'**
+  String get goalParkHint;
+
+  /// No description provided for @goalMusicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put on your favorite music for your walk.'**
+  String get goalMusicHint;
+
+  /// No description provided for @goalFriendsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your friends for a walk.'**
+  String get goalFriendsHint;
+
+  /// No description provided for @goalCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries that counted'**
+  String get goalCounted;
+
+  /// No description provided for @goalNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries have counted yet'**
+  String get goalNoEntries;
+
+  /// No description provided for @goalReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reward'**
+  String get goalReward;
+
+  /// No description provided for @goalRewardItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn theme and Waves sound'**
+  String get goalRewardItems;
+
+  /// No description provided for @goalRewardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reward for reaching this goal has been saved. Customization options will be available later.'**
+  String get goalRewardHint;
+
+  /// No description provided for @goalArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Past weeks are read-only.'**
+  String get goalArchived;
+
+  /// No description provided for @goalHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals last week'**
+  String get goalHistoryEmpty;
+
+  /// No description provided for @goalInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This area is hidden. Reminders are paused.'**
+  String get goalInactive;
+
+  /// No description provided for @goalProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal progress'**
+  String get goalProgressTitle;
+
+  /// No description provided for @goalOpenEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Open entry'**
+  String get goalOpenEntry;
+
+  /// No description provided for @goalCountedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today already counts'**
+  String get goalCountedToday;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

@@ -203,6 +203,7 @@ extension ReminderStore on JournalStore {
       'task',
       'reminder',
       'journal',
+      'goal',
       'cycle',
       'alarm',
     }.contains(group)) {

@@ -1724,4 +1724,133 @@ class StringsKo extends Strings {
 
   @override
   String get journalOtherReminders => '기타 미리 알림';
+
+  @override
+  String get goalsTitle => '내 목표';
+
+  @override
+  String get goalNew => '새 목표';
+
+  @override
+  String get goalCreate => '목표 만들기';
+
+  @override
+  String get goalName => '목표 이름';
+
+  @override
+  String get goalArea => '영역';
+
+  @override
+  String get goalRuleTitle => '하루가 인정되는 조건';
+
+  @override
+  String get goalNoteRule => '선택한 영역에 메모를 저장하세요. 하루에 한 번만 인정돼요.';
+
+  @override
+  String get goalWalkRule => '‘운동’ 영역에서 ‘산책’을 선택하고 시간을 입력한 뒤 그날의 일기를 저장하세요.';
+
+  @override
+  String get goalNoteDays => '메모를 쓴 날';
+
+  @override
+  String get goalWalkFrom => '최소 산책 시간';
+
+  @override
+  String get goalPrefs => '무엇을 좋아하세요?';
+
+  @override
+  String get goalPark => '공원';
+
+  @override
+  String get goalMusic => '음악';
+
+  @override
+  String get goalFriends => '친구';
+
+  @override
+  String get goalPrefsHint => '취향에 맞춰 도움말을 보여 드려요.';
+
+  @override
+  String get goalRemindDays => '미리 알림 요일';
+
+  @override
+  String get goalRemindHint => '요일에 관계없이 매일 진행 상황에 반영돼요.';
+
+  @override
+  String get goalAlertBody => '목표를 향해 한 걸음 더 나아갈 시간이에요.';
+
+  @override
+  String get goalEnd => '목표 종료';
+
+  @override
+  String get goalEndHint => '미리 알림이 중지돼요. 이번 주와 지난주까지의 진행 상황은 기록에 남아요.';
+
+  @override
+  String get goalEnded => '목표를 종료했어요';
+
+  @override
+  String get goalAdded => '목표를 추가했어요';
+
+  @override
+  String get goalThisWeek => '이번 주';
+
+  @override
+  String get goalLastWeek => '지난주';
+
+  @override
+  String get goalEmpty => '진행 중인 목표가 없어요';
+
+  @override
+  String get goalEmptyHint => '영역을 고르고 일주일에 며칠을 투자할지 정해 보세요.';
+
+  @override
+  String get goalNoAreas => '목표를 만들려면 설정에서 영역을 추가하거나 켜 주세요.';
+
+  @override
+  String get goalIdea => '새 목표 아이디어';
+
+  @override
+  String get goalWorkHint => '오늘 해낸 일을 적어 보세요.';
+
+  @override
+  String get goalParkHint => '공원에서 익숙한 길을 걸어 보세요.';
+
+  @override
+  String get goalMusicHint => '좋아하는 음악을 들으며 산책해 보세요.';
+
+  @override
+  String get goalFriendsHint => '친구에게 함께 산책하자고 해 보세요.';
+
+  @override
+  String get goalCounted => '인정된 기록';
+
+  @override
+  String get goalNoEntries => '아직 인정된 기록이 없어요';
+
+  @override
+  String get goalReward => '내 보상';
+
+  @override
+  String get goalRewardItems => '‘새벽’ 테마와 ‘파도’ 소리';
+
+  @override
+  String get goalRewardHint => '목표 달성 보상을 저장했어요. 화면 꾸미기 기능은 추후 제공될 예정이에요.';
+
+  @override
+  String get goalArchived => '이전 주의 기록은 보기만 할 수 있어요.';
+
+  @override
+  String get goalHistoryEmpty => '지난주에는 목표가 없었어요';
+
+  @override
+  String get goalInactive => '영역이 숨겨져 있어 미리 알림을 일시 중지했어요.';
+
+  @override
+  String get goalProgressTitle => '목표 진행 상황';
+
+  @override
+  String get goalOpenEntry => '기록 열기';
+
+  @override
+  String get goalCountedToday => '오늘은 이미 인정됐어요';
 }

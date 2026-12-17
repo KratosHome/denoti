@@ -1800,4 +1800,141 @@ class StringsNl extends Strings {
 
   @override
   String get journalOtherReminders => 'Andere herinneringen';
+
+  @override
+  String get goalsTitle => 'Mijn doelen';
+
+  @override
+  String get goalNew => 'Nieuw doel';
+
+  @override
+  String get goalCreate => 'Maak doel aan';
+
+  @override
+  String get goalName => 'Naam van het doel';
+
+  @override
+  String get goalArea => 'Levensgebied';
+
+  @override
+  String get goalRuleTitle => 'Zo telt een dag mee';
+
+  @override
+  String get goalNoteRule =>
+      'Bewaar een notitie in het gekozen levensgebied. Er telt maar één pagina per dag mee.';
+
+  @override
+  String get goalWalkRule =>
+      'Kies ‘Wandeling’ bij ‘Sport’, vul de duur in en bewaar de pagina van die dag.';
+
+  @override
+  String get goalNoteDays => 'Dagen met een notitie';
+
+  @override
+  String get goalWalkFrom => 'Wandelingen van minstens';
+
+  @override
+  String get goalPrefs => 'Waar houd je van?';
+
+  @override
+  String get goalPark => 'Park';
+
+  @override
+  String get goalMusic => 'Muziek';
+
+  @override
+  String get goalFriends => 'Vrienden';
+
+  @override
+  String get goalPrefsHint => 'Je tips zijn gebaseerd op deze voorkeuren.';
+
+  @override
+  String get goalRemindDays => 'Dagen voor herinneringen';
+
+  @override
+  String get goalRemindHint => 'Je voortgang telt op elke dag van de week mee.';
+
+  @override
+  String get goalAlertBody => 'Tijd om een stap te zetten richting je doel.';
+
+  @override
+  String get goalEnd => 'Beëindig doel';
+
+  @override
+  String get goalEndHint =>
+      'De herinneringen stoppen. Je voortgang van deze en eerdere weken blijft in je geschiedenis staan.';
+
+  @override
+  String get goalEnded => 'Doel beëindigd';
+
+  @override
+  String get goalAdded => 'Doel toegevoegd';
+
+  @override
+  String get goalThisWeek => 'Deze week';
+
+  @override
+  String get goalLastWeek => 'Vorige week';
+
+  @override
+  String get goalEmpty => 'Nog geen actieve doelen';
+
+  @override
+  String get goalEmptyHint =>
+      'Kies een levensgebied en bepaal hoeveel dagen per week je er tijd aan wilt besteden.';
+
+  @override
+  String get goalNoAreas =>
+      'Voeg in Instellingen een levensgebied toe of schakel er een in om een doel te maken.';
+
+  @override
+  String get goalIdea => 'Idee voor een nieuw doel';
+
+  @override
+  String get goalWorkHint => 'Schrijf op wat je vandaag hebt gedaan.';
+
+  @override
+  String get goalParkHint => 'Volg een vertrouwd pad door het park.';
+
+  @override
+  String get goalMusicHint =>
+      'Zet je favoriete muziek op tijdens je wandeling.';
+
+  @override
+  String get goalFriendsHint => 'Vraag vrienden om mee te wandelen.';
+
+  @override
+  String get goalCounted => 'Pagina’s die meetellen';
+
+  @override
+  String get goalNoEntries => 'Er tellen nog geen pagina’s mee';
+
+  @override
+  String get goalReward => 'Je beloning';
+
+  @override
+  String get goalRewardItems => 'Thema ‘Dageraad’ en geluid ‘Golven’';
+
+  @override
+  String get goalRewardHint =>
+      'Je beloning voor het behalen van dit doel is bewaard. Je kunt de vormgeving later aanpassen.';
+
+  @override
+  String get goalArchived => 'Eerdere weken kun je alleen bekijken.';
+
+  @override
+  String get goalHistoryEmpty => 'Vorige week waren er geen doelen';
+
+  @override
+  String get goalInactive =>
+      'Dit levensgebied is verborgen. Herinneringen zijn gepauzeerd.';
+
+  @override
+  String get goalProgressTitle => 'Voortgang van je doel';
+
+  @override
+  String get goalOpenEntry => 'Open pagina';
+
+  @override
+  String get goalCountedToday => 'Vandaag telt al mee';
 }

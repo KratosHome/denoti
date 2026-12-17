@@ -24,6 +24,7 @@ part 'reminders.dart';
 part 'reminder_editor.dart';
 part 'reminder_times.dart';
 part 'journal_prompt.dart';
+part 'goal_editor.dart';
 part 'alarms.dart';
 part 'alarm_editor.dart';
 

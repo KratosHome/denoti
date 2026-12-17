@@ -1784,4 +1784,140 @@ class StringsHi extends Strings {
 
   @override
   String get journalOtherReminders => 'अन्य रिमाइंडर';
+
+  @override
+  String get goalsTitle => 'मेरे लक्ष्य';
+
+  @override
+  String get goalNew => 'नया लक्ष्य';
+
+  @override
+  String get goalCreate => 'लक्ष्य बनाएँ';
+
+  @override
+  String get goalName => 'लक्ष्य का नाम';
+
+  @override
+  String get goalArea => 'पहलू';
+
+  @override
+  String get goalRuleTitle => 'दिन कैसे गिना जाता है';
+
+  @override
+  String get goalNoteRule =>
+      'चुने हुए पहलू में नोट सेव करें। हर दिन सिर्फ़ एक प्रविष्टि गिनी जाती है।';
+
+  @override
+  String get goalWalkRule =>
+      '“व्यायाम” में “सैर” चुनें, अवधि दर्ज करें और उस दिन की डायरी सेव करें।';
+
+  @override
+  String get goalNoteDays => 'नोट लिखने के दिन';
+
+  @override
+  String get goalWalkFrom => 'सैर का न्यूनतम समय';
+
+  @override
+  String get goalPrefs => 'आपको क्या पसंद है?';
+
+  @override
+  String get goalPark => 'पार्क';
+
+  @override
+  String get goalMusic => 'संगीत';
+
+  @override
+  String get goalFriends => 'दोस्त';
+
+  @override
+  String get goalPrefsHint => 'सुझाव आपकी पसंद के आधार पर मिलेंगे।';
+
+  @override
+  String get goalRemindDays => 'रिमाइंडर के दिन';
+
+  @override
+  String get goalRemindHint => 'हफ़्ते के किसी भी दिन की प्रगति गिनी जाती है।';
+
+  @override
+  String get goalAlertBody => 'अपने लक्ष्य की ओर एक कदम बढ़ाने का समय है।';
+
+  @override
+  String get goalEnd => 'लक्ष्य समाप्त करें';
+
+  @override
+  String get goalEndHint =>
+      'रिमाइंडर बंद हो जाएँगे। इस हफ़्ते और पिछले हफ़्तों की प्रगति इतिहास में बनी रहेगी।';
+
+  @override
+  String get goalEnded => 'लक्ष्य समाप्त हुआ';
+
+  @override
+  String get goalAdded => 'लक्ष्य जोड़ दिया गया';
+
+  @override
+  String get goalThisWeek => 'इस हफ़्ते';
+
+  @override
+  String get goalLastWeek => 'पिछले हफ़्ते';
+
+  @override
+  String get goalEmpty => 'अभी कोई सक्रिय लक्ष्य नहीं है';
+
+  @override
+  String get goalEmptyHint =>
+      'कोई पहलू चुनें और तय करें कि आप उसे हफ़्ते में कितने दिन देना चाहते हैं।';
+
+  @override
+  String get goalNoAreas =>
+      'लक्ष्य बनाने के लिए सेटिंग्स में कोई पहलू जोड़ें या चालू करें।';
+
+  @override
+  String get goalIdea => 'नए लक्ष्य का सुझाव';
+
+  @override
+  String get goalWorkHint => 'आज आपने क्या कर दिखाया, उसे लिखें।';
+
+  @override
+  String get goalParkHint => 'पार्क में किसी जाने-पहचाने रास्ते पर टहलें।';
+
+  @override
+  String get goalMusicHint => 'सैर के दौरान अपना पसंदीदा संगीत सुनें।';
+
+  @override
+  String get goalFriendsHint => 'दोस्तों को साथ टहलने के लिए बुलाएँ।';
+
+  @override
+  String get goalCounted => 'गिनी गई प्रविष्टियाँ';
+
+  @override
+  String get goalNoEntries => 'अभी तक कोई प्रविष्टि नहीं गिनी गई';
+
+  @override
+  String get goalReward => 'आपका इनाम';
+
+  @override
+  String get goalRewardItems => '“भोर” थीम और “लहरें” की आवाज़';
+
+  @override
+  String get goalRewardHint =>
+      'लक्ष्य पूरा करने का इनाम सेव हो गया है। ऐप का रूप चुनने का विकल्प बाद में मिलेगा।';
+
+  @override
+  String get goalArchived => 'पिछले हफ़्तों की प्रगति सिर्फ़ देख सकते हैं।';
+
+  @override
+  String get goalHistoryEmpty => 'पिछले हफ़्ते कोई लक्ष्य नहीं था';
+
+  @override
+  String get goalInactive =>
+      'पहलू छिपा हुआ है। रिमाइंडर फ़िलहाल रोक दिए गए हैं।';
+
+  @override
+  String get goalProgressTitle => 'लक्ष्य की प्रगति';
+
+  @override
+  String get goalOpenEntry => 'प्रविष्टि खोलें';
+
+  @override
+  String get goalCountedToday => 'आज का दिन गिना जा चुका है';
 }

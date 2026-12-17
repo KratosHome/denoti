@@ -15,6 +15,7 @@ final class PlannedAlert {
   final DateTime date;
   final PlanOccurrence? plan;
   final ReminderItem? reminder;
+  bool get isJournal => id.startsWith('denoti.journal.');
 
   Map<String, Object> toMap() => {
     'id': id,
@@ -41,17 +42,28 @@ List<PlannedAlert> plannedAlerts(
   DateTime now, {
   int limit = 60,
   String? journalBody,
+  String? goalBody,
 }) {
   if (limit <= 0) return const [];
   return _soonest([
     if (journalBody != null && journalBody.isNotEmpty)
       ..._journalAlerts(store, now, limit, journalBody),
+    if (goalBody != null && goalBody.isNotEmpty)
+      ..._goalAlerts(store, now, limit, goalBody),
     ..._taskAlerts(store, now, limit),
     for (final item in store.reminders())
       if (!item.paused)
         ...upcomingReminders(item, now, limit: limit, store: store),
   ], limit);
 }
+
+Recurrence _weekly(int weekdays) => Recurrence(
+  unit: RepeatUnit.week,
+  weekdays: {
+    for (var i = 0; i < 7; i++)
+      if (weekdays & (1 << i) != 0) i + 1,
+  },
+);
 
 /// Shared by the editor preview and the native queue.
 List<DateTime> upcomingJournalTimes(
@@ -64,13 +76,7 @@ List<DateTime> upcomingJournalTimes(
   final local = now.toLocal();
   final skip = rule.skipSaved && todaySaved;
   final first = DateTime(local.year, local.month, local.day + (skip ? 1 : 0));
-  final weekly = Recurrence(
-    unit: RepeatUnit.week,
-    weekdays: {
-      for (var i = 0; i < 7; i++)
-        if (rule.weekdays & (1 << i) != 0) i + 1,
-    },
-  );
+  final weekly = _weekly(rule.weekdays);
   final times = rule.times;
   final result = <DateTime>[];
   for (final day in weekly.datesBetween(first, first, DateTime(9999, 12, 31))) {
@@ -82,6 +88,51 @@ List<DateTime> upcomingJournalTimes(
     }
   }
   return result;
+}
+
+Iterable<PlannedAlert> _goalAlerts(
+  JournalStore store,
+  DateTime now,
+  int limit,
+  String body,
+) sync* {
+  final local = now.toLocal();
+  final today = DateTime(local.year, local.month, local.day);
+  // Re-read rules only on Mondays with a scheduled change. Between changes
+  // only the current week's saved progress can affect upcoming slots.
+  final changes = [today, ...store.goalReminderWeeks.where(today.isBefore)];
+  var queued = 0;
+  for (var i = 0; i < changes.length && queued < limit; i++) {
+    final first = changes[i];
+    final next = changes.elementAtOrNull(i + 1);
+    final last = next == null
+        ? DateTime(9999, 12, 31)
+        : DateTime(next.year, next.month, next.day - 1);
+    final remaining = limit - queued;
+    for (final goal in store.weeklyGoals(first)) {
+      final rule = goal.rule;
+      if (rule.weekdays == 0) continue;
+      final monday = goal.monday;
+      final from = goal.complete
+          ? DateTime(monday.year, monday.month, monday.day + 7)
+          : first;
+      final sound = effectiveSound(store, 'goal', override: rule.sound);
+      var count = 0;
+      for (final day in _weekly(rule.weekdays).datesBetween(from, from, last)) {
+        if (goal.entries.containsKey(day)) continue;
+        final date = localScheduleTime(day, rule.reminderMinutes);
+        if (date == null || !date.isAfter(now)) continue;
+        yield PlannedAlert(
+          id: 'denoti.goal.${goal.id}.${_dayKey(day)}',
+          date: date,
+          body: body,
+          sound: sound,
+        );
+        queued++;
+        if (++count == remaining) break;
+      }
+    }
+  }
 }
 
 Iterable<PlannedAlert> _journalAlerts(

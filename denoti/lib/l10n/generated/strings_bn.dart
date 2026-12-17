@@ -1782,4 +1782,139 @@ class StringsBn extends Strings {
 
   @override
   String get journalOtherReminders => 'অন্যান্য রিমাইন্ডার';
+
+  @override
+  String get goalsTitle => 'আমার লক্ষ্য';
+
+  @override
+  String get goalNew => 'নতুন লক্ষ্য';
+
+  @override
+  String get goalCreate => 'লক্ষ্য তৈরি করুন';
+
+  @override
+  String get goalName => 'লক্ষ্যের নাম';
+
+  @override
+  String get goalArea => 'বিষয়';
+
+  @override
+  String get goalRuleTitle => 'কীভাবে দিন গোনা হয়';
+
+  @override
+  String get goalNoteRule =>
+      'বেছে নেওয়া বিষয়ে একটি নোট সংরক্ষণ করুন। দিনে একটিই লেখা গোনা হয়।';
+
+  @override
+  String get goalWalkRule =>
+      '“ব্যায়াম” বিষয়ে “হাঁটা” বেছে নিন, কতক্ষণ হেঁটেছেন লিখুন, তারপর সেদিনের ডায়েরি সংরক্ষণ করুন।';
+
+  @override
+  String get goalNoteDays => 'নোট লেখার দিন';
+
+  @override
+  String get goalWalkFrom => 'হাঁটার ন্যূনতম সময়';
+
+  @override
+  String get goalPrefs => 'আপনার কী ভালো লাগে?';
+
+  @override
+  String get goalPark => 'পার্ক';
+
+  @override
+  String get goalMusic => 'গান';
+
+  @override
+  String get goalFriends => 'বন্ধুবান্ধব';
+
+  @override
+  String get goalPrefsHint => 'আপনার পছন্দ অনুযায়ী পরামর্শ দেওয়া হবে।';
+
+  @override
+  String get goalRemindDays => 'রিমাইন্ডারের দিন';
+
+  @override
+  String get goalRemindHint => 'সপ্তাহের যেকোনো দিনের অগ্রগতি গণনা করা হয়।';
+
+  @override
+  String get goalAlertBody => 'লক্ষ্যের দিকে আরেক ধাপ এগোনোর সময় হয়েছে।';
+
+  @override
+  String get goalEnd => 'লক্ষ্য শেষ করুন';
+
+  @override
+  String get goalEndHint =>
+      'রিমাইন্ডার বন্ধ হবে। এই সপ্তাহ ও আগের সপ্তাহগুলোর অগ্রগতি ইতিহাসে থেকে যাবে।';
+
+  @override
+  String get goalEnded => 'লক্ষ্য শেষ হয়েছে';
+
+  @override
+  String get goalAdded => 'লক্ষ্য যোগ করা হয়েছে';
+
+  @override
+  String get goalThisWeek => 'এই সপ্তাহ';
+
+  @override
+  String get goalLastWeek => 'গত সপ্তাহ';
+
+  @override
+  String get goalEmpty => 'এখনো কোনো সক্রিয় লক্ষ্য নেই';
+
+  @override
+  String get goalEmptyHint =>
+      'একটি বিষয় বেছে নিয়ে ঠিক করুন সপ্তাহে কত দিন এর জন্য সময় দেবেন।';
+
+  @override
+  String get goalNoAreas =>
+      'লক্ষ্য তৈরি করতে সেটিংসে একটি বিষয় যোগ করুন বা চালু করুন।';
+
+  @override
+  String get goalIdea => 'নতুন লক্ষ্যের পরামর্শ';
+
+  @override
+  String get goalWorkHint => 'আজ কী কী করতে পেরেছেন লিখে রাখুন।';
+
+  @override
+  String get goalParkHint => 'পার্কের চেনা কোনো পথে একটু হাঁটুন।';
+
+  @override
+  String get goalMusicHint => 'হাঁটার সময় পছন্দের গান চালান।';
+
+  @override
+  String get goalFriendsHint => 'বন্ধুদেরও সঙ্গে হাঁটতে ডাকুন।';
+
+  @override
+  String get goalCounted => 'যে লেখাগুলো গণনায় এসেছে';
+
+  @override
+  String get goalNoEntries => 'এখনো কোনো লেখা গণনায় আসেনি';
+
+  @override
+  String get goalReward => 'আপনার পুরস্কার';
+
+  @override
+  String get goalRewardItems => '“ভোর” থিম ও “ঢেউ” শব্দ';
+
+  @override
+  String get goalRewardHint =>
+      'লক্ষ্য পূরণের পুরস্কার সংরক্ষিত হয়েছে। অ্যাপের সাজ বেছে নেওয়ার সুবিধা পরে আসবে।';
+
+  @override
+  String get goalArchived => 'আগের সপ্তাহগুলোর তথ্য শুধু দেখা যাবে।';
+
+  @override
+  String get goalHistoryEmpty => 'গত সপ্তাহে কোনো লক্ষ্য ছিল না';
+
+  @override
+  String get goalInactive => 'বিষয়টি লুকানো আছে। রিমাইন্ডার আপাতত বন্ধ।';
+
+  @override
+  String get goalProgressTitle => 'লক্ষ্যের অগ্রগতি';
+
+  @override
+  String get goalOpenEntry => 'লেখা খুলুন';
+
+  @override
+  String get goalCountedToday => 'আজকের দিনটি ইতিমধ্যে গোনা হয়েছে';
 }

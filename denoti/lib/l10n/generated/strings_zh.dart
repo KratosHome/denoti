@@ -1710,4 +1710,133 @@ class StringsZh extends Strings {
 
   @override
   String get journalOtherReminders => '其他提醒';
+
+  @override
+  String get goalsTitle => '我的目标';
+
+  @override
+  String get goalNew => '新目标';
+
+  @override
+  String get goalCreate => '创建目标';
+
+  @override
+  String get goalName => '目标名称';
+
+  @override
+  String get goalArea => '分类';
+
+  @override
+  String get goalRuleTitle => '如何计入天数';
+
+  @override
+  String get goalNoteRule => '在所选分类下保存随记，每天只计一次。';
+
+  @override
+  String get goalWalkRule => '在“运动”分类下勾选“散步”，填写时长并保存当天的日记。';
+
+  @override
+  String get goalNoteDays => '写随记的天数';
+
+  @override
+  String get goalWalkFrom => '最短散步时长';
+
+  @override
+  String get goalPrefs => '你喜欢什么？';
+
+  @override
+  String get goalPark => '公园';
+
+  @override
+  String get goalMusic => '音乐';
+
+  @override
+  String get goalFriends => '朋友';
+
+  @override
+  String get goalPrefsHint => '我们会根据你的喜好提供建议。';
+
+  @override
+  String get goalRemindDays => '提醒日';
+
+  @override
+  String get goalRemindHint => '一周内的每一天都可以计入进度。';
+
+  @override
+  String get goalAlertBody => '该向目标迈进一步了。';
+
+  @override
+  String get goalEnd => '结束目标';
+
+  @override
+  String get goalEndHint => '提醒将停止。本周及以往各周的进度会保留在历史记录中。';
+
+  @override
+  String get goalEnded => '目标已结束';
+
+  @override
+  String get goalAdded => '目标已添加';
+
+  @override
+  String get goalThisWeek => '本周';
+
+  @override
+  String get goalLastWeek => '上周';
+
+  @override
+  String get goalEmpty => '暂无进行中的目标';
+
+  @override
+  String get goalEmptyHint => '选择一个分类，再决定每周想为它留出几天。';
+
+  @override
+  String get goalNoAreas => '请先在设置中添加或启用一个分类，再创建目标。';
+
+  @override
+  String get goalIdea => '新目标灵感';
+
+  @override
+  String get goalWorkHint => '写下今天完成的事。';
+
+  @override
+  String get goalParkHint => '沿着公园里熟悉的小路走一走。';
+
+  @override
+  String get goalMusicHint => '散步时听听喜欢的音乐。';
+
+  @override
+  String get goalFriendsHint => '约朋友一起散步。';
+
+  @override
+  String get goalCounted => '已计入的记录';
+
+  @override
+  String get goalNoEntries => '暂无已计入的记录';
+
+  @override
+  String get goalReward => '你的奖励';
+
+  @override
+  String get goalRewardItems => '“黎明”主题和“海浪”提示音';
+
+  @override
+  String get goalRewardHint => '达成目标的奖励已保存，稍后将开放外观选择功能。';
+
+  @override
+  String get goalArchived => '过去几周的记录仅供查看。';
+
+  @override
+  String get goalHistoryEmpty => '上周没有目标';
+
+  @override
+  String get goalInactive => '分类已隐藏，提醒已暂停。';
+
+  @override
+  String get goalProgressTitle => '目标进度';
+
+  @override
+  String get goalOpenEntry => '打开记录';
+
+  @override
+  String get goalCountedToday => '今天已计入';
 }

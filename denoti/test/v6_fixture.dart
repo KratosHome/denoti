@@ -1,6 +1,25 @@
 import 'package:sqlite3/sqlite3.dart';
 
+void restoreV13Fixture(Database db) {
+  db.execute('''
+    DROP TABLE goal_rewards;
+    DROP TABLE goal_versions;
+    DROP TABLE goals;
+    CREATE TABLE day_goals (
+      area_id TEXT NOT NULL REFERENCES areas(id),
+      monday TEXT NOT NULL,
+      target INTEGER NOT NULL CHECK (target BETWEEN 0 AND 7),
+      minutes INTEGER NOT NULL,
+      CHECK ((area_id = 'sport' AND minutes IN (10, 20, 30, 45)) OR
+             (area_id = 'work' AND minutes = 0)),
+      PRIMARY KEY (area_id, monday)
+    );
+  ''');
+  db.userVersion = 13;
+}
+
 void restoreV12Fixture(Database db) {
+  restoreV13Fixture(db);
   db.execute('DROP TABLE journal_reminder');
   db.userVersion = 12;
 }

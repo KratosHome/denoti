@@ -21,11 +21,12 @@ class SettingsPage extends StatefulWidget {
     required this.store,
     required this.onAreasChanged,
     required this.onReminders,
+    required this.onGoals,
     required this.onDay,
   });
 
   final JournalStore store;
-  final VoidCallback onAreasChanged, onReminders, onDay;
+  final VoidCallback onAreasChanged, onReminders, onDay, onGoals;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -109,6 +110,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         store,
                         widget.onAreasChanged,
                       ),
+                    ),
+                    _Row(
+                      key: const ValueKey('settings-goals'),
+                      icon: Icons.flag_outlined,
+                      color: const Color(0xffc2b0ff),
+                      title: s.goalsTitle,
+                      detail: Text(s.dayGoalWeek),
+                      onTap: widget.onGoals,
                     ),
                     _Row(
                       key: const ValueKey('settings-journal'),

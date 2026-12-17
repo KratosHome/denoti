@@ -370,13 +370,15 @@ private enum AlertError: Error {
 private struct Alert {
   static let cycleID = "app.denoti.journal.reminder"
   private static let journalPrefix = "denoti.journal."
+  private static let goalPrefix = "denoti.goal."
   let id: String
   let components: DateComponents
   let body: String
   let sound: String
 
   static func isPlanner(_ id: String) -> Bool {
-    id.hasPrefix("denoti.plan.") || id.hasPrefix("denoti.reminder.") || id.hasPrefix(journalPrefix)
+    id.hasPrefix("denoti.plan.") || id.hasPrefix("denoti.reminder.")
+      || id.hasPrefix(journalPrefix) || id.hasPrefix(goalPrefix)
   }
 
   // One identifier per local minute, independent of which presets selected it.
@@ -403,6 +405,9 @@ private struct Alert {
           DateComponents(calendar: Calendar(identifier: .gregorian),
                          year: key / 10000, month: key / 100 % 100, day: key % 100).isValidDate
     else { return nil }
+    if parts[1] == "goal" {
+      return parts.count == 4 && String(item) == parts[2] ? "goal:\(item)" : nil
+    }
     // A task alert can fire the previous evening. Use the occurrence date in the ID.
     if parts[1] == "plan" { return parts.count == 4 ? "task:\(key)" : nil }
     guard parts.count == 5, let minute = Int(parts[4]), (0..<1440).contains(minute)
@@ -437,6 +442,10 @@ private struct Alert {
       guard components.isValidDate,
             !id.hasPrefix(journalPrefix) || journalSlot(id) == components
       else { throw AlertError.invalid }
+      if id.hasPrefix(goalPrefix) {
+        let key = date[0] * 10000 + date[1] * 100 + date[2]
+        guard destination(for: id) != nil, id.hasSuffix(".\(key)") else { throw AlertError.invalid }
+      }
       return Alert(id: id, components: components, body: body, sound: data["sound"] as? String ?? "system")
     }
   }

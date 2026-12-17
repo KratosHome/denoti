@@ -1798,4 +1798,140 @@ class StringsIt extends Strings {
 
   @override
   String get journalOtherReminders => 'Altri promemoria';
+
+  @override
+  String get goalsTitle => 'I miei obiettivi';
+
+  @override
+  String get goalNew => 'Nuovo obiettivo';
+
+  @override
+  String get goalCreate => 'Crea obiettivo';
+
+  @override
+  String get goalName => 'Nome dell’obiettivo';
+
+  @override
+  String get goalArea => 'Ambito';
+
+  @override
+  String get goalRuleTitle => 'Come far contare il giorno';
+
+  @override
+  String get goalNoteRule =>
+      'Salva una nota nell’ambito scelto. Conta una sola pagina al giorno.';
+
+  @override
+  String get goalWalkRule =>
+      'In «Sport», seleziona «Passeggiata», indica la durata e salva la pagina del giorno.';
+
+  @override
+  String get goalNoteDays => 'Giorni con una nota';
+
+  @override
+  String get goalWalkFrom => 'Passeggiate di almeno';
+
+  @override
+  String get goalPrefs => 'Cosa ti piace?';
+
+  @override
+  String get goalPark => 'Parco';
+
+  @override
+  String get goalMusic => 'Musica';
+
+  @override
+  String get goalFriends => 'Amici';
+
+  @override
+  String get goalPrefsHint => 'I suggerimenti si basano su queste preferenze.';
+
+  @override
+  String get goalRemindDays => 'Giorni dei promemoria';
+
+  @override
+  String get goalRemindHint =>
+      'Puoi fare progressi in qualsiasi giorno della settimana.';
+
+  @override
+  String get goalAlertBody => 'È ora di fare un passo verso il tuo obiettivo.';
+
+  @override
+  String get goalEnd => 'Termina obiettivo';
+
+  @override
+  String get goalEndHint =>
+      'Non riceverai più promemoria. I progressi di questa settimana e di quelle precedenti resteranno nella cronologia.';
+
+  @override
+  String get goalEnded => 'Obiettivo terminato';
+
+  @override
+  String get goalAdded => 'Obiettivo aggiunto';
+
+  @override
+  String get goalThisWeek => 'Questa settimana';
+
+  @override
+  String get goalLastWeek => 'Settimana scorsa';
+
+  @override
+  String get goalEmpty => 'Ancora nessun obiettivo attivo';
+
+  @override
+  String get goalEmptyHint =>
+      'Scegli un ambito e decidi quanti giorni alla settimana vuoi dedicargli.';
+
+  @override
+  String get goalNoAreas =>
+      'Per creare un obiettivo, aggiungi o attiva un ambito nelle impostazioni.';
+
+  @override
+  String get goalIdea => 'Idea per un nuovo obiettivo';
+
+  @override
+  String get goalWorkHint => 'Annota cosa hai fatto oggi.';
+
+  @override
+  String get goalParkHint => 'Segui un sentiero che conosci al parco.';
+
+  @override
+  String get goalMusicHint => 'Ascolta la tua musica preferita mentre cammini.';
+
+  @override
+  String get goalFriendsHint => 'Invita gli amici a fare una passeggiata.';
+
+  @override
+  String get goalCounted => 'Pagine conteggiate';
+
+  @override
+  String get goalNoEntries => 'Ancora nessuna pagina conteggiata';
+
+  @override
+  String get goalReward => 'La tua ricompensa';
+
+  @override
+  String get goalRewardItems => 'Tema «Alba» e suono «Onde»';
+
+  @override
+  String get goalRewardHint =>
+      'La ricompensa per aver raggiunto l’obiettivo è stata salvata. Le opzioni di personalizzazione saranno disponibili più avanti.';
+
+  @override
+  String get goalArchived => 'Le settimane precedenti sono di sola lettura.';
+
+  @override
+  String get goalHistoryEmpty => 'Nessun obiettivo la settimana scorsa';
+
+  @override
+  String get goalInactive => 'L’ambito è nascosto. I promemoria sono in pausa.';
+
+  @override
+  String get goalProgressTitle => 'Progressi verso l’obiettivo';
+
+  @override
+  String get goalOpenEntry => 'Apri pagina';
+
+  @override
+  String get goalCountedToday => 'Oggi è già stato conteggiato';
 }

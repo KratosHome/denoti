@@ -96,6 +96,8 @@ void main() {
       await t.choose('sound-item-silent');
       await t.choose('sound-group-journal');
       await t.choose('sound-item-orbit');
+      await t.choose('sound-group-goal');
+      await t.choose('sound-item-dew');
       await t.choose('sound-group-cycle');
       await t.choose('sound-item-tide');
       await t.choose('sound-group-area:sport');
@@ -104,6 +106,7 @@ void main() {
       expect(store.soundFor('reminder'), 'silent');
       expect(store.soundFor('cycle'), 'tide');
       expect(store.soundFor('journal'), 'orbit');
+      expect(store.soundFor('goal'), 'dew');
       expect(store.soundFor('area:sport'), 'chime');
       await t.choose('sound-group-area:sport');
       await t.choose('sound-item-inherit');

@@ -1783,4 +1783,139 @@ class StringsEn extends Strings {
 
   @override
   String get journalOtherReminders => 'Other reminders';
+
+  @override
+  String get goalsTitle => 'My goals';
+
+  @override
+  String get goalNew => 'New goal';
+
+  @override
+  String get goalCreate => 'Create goal';
+
+  @override
+  String get goalName => 'Goal name';
+
+  @override
+  String get goalArea => 'Life area';
+
+  @override
+  String get goalRuleTitle => 'How to make a day count';
+
+  @override
+  String get goalNoteRule =>
+      'Save a note in the selected area. Only one entry per day counts.';
+
+  @override
+  String get goalWalkRule =>
+      'Under Exercise, select Walk, enter the duration and save your entry for the day.';
+
+  @override
+  String get goalNoteDays => 'Days with a note';
+
+  @override
+  String get goalWalkFrom => 'Walks of at least';
+
+  @override
+  String get goalPrefs => 'What do you enjoy?';
+
+  @override
+  String get goalPark => 'Park';
+
+  @override
+  String get goalMusic => 'Music';
+
+  @override
+  String get goalFriends => 'Friends';
+
+  @override
+  String get goalPrefsHint => 'Your tips are based on these preferences.';
+
+  @override
+  String get goalRemindDays => 'Reminder days';
+
+  @override
+  String get goalRemindHint => 'You can make progress any day of the week.';
+
+  @override
+  String get goalAlertBody => 'Time to take a step toward your goal.';
+
+  @override
+  String get goalEnd => 'End goal';
+
+  @override
+  String get goalEndHint =>
+      'Reminders will stop. Your progress for this week and past weeks will stay in your history.';
+
+  @override
+  String get goalEnded => 'Goal ended';
+
+  @override
+  String get goalAdded => 'Goal added';
+
+  @override
+  String get goalThisWeek => 'This week';
+
+  @override
+  String get goalLastWeek => 'Last week';
+
+  @override
+  String get goalEmpty => 'No active goals yet';
+
+  @override
+  String get goalEmptyHint =>
+      'Choose an area and decide how many days a week you want to spend on it.';
+
+  @override
+  String get goalNoAreas =>
+      'To create a goal, add or enable an area in Settings.';
+
+  @override
+  String get goalIdea => 'An idea for a new goal';
+
+  @override
+  String get goalWorkHint => 'Write down what you got done today.';
+
+  @override
+  String get goalParkHint => 'Take a familiar path through the park.';
+
+  @override
+  String get goalMusicHint => 'Put on your favorite music for your walk.';
+
+  @override
+  String get goalFriendsHint => 'Invite your friends for a walk.';
+
+  @override
+  String get goalCounted => 'Entries that counted';
+
+  @override
+  String get goalNoEntries => 'No entries have counted yet';
+
+  @override
+  String get goalReward => 'Your reward';
+
+  @override
+  String get goalRewardItems => 'Dawn theme and Waves sound';
+
+  @override
+  String get goalRewardHint =>
+      'Your reward for reaching this goal has been saved. Customization options will be available later.';
+
+  @override
+  String get goalArchived => 'Past weeks are read-only.';
+
+  @override
+  String get goalHistoryEmpty => 'No goals last week';
+
+  @override
+  String get goalInactive => 'This area is hidden. Reminders are paused.';
+
+  @override
+  String get goalProgressTitle => 'Goal progress';
+
+  @override
+  String get goalOpenEntry => 'Open entry';
+
+  @override
+  String get goalCountedToday => 'Today already counts';
 }

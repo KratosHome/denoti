@@ -1787,4 +1787,139 @@ class StringsRu extends Strings {
 
   @override
   String get journalOtherReminders => 'Другие напоминания';
+
+  @override
+  String get goalsTitle => 'Мои цели';
+
+  @override
+  String get goalNew => 'Новая цель';
+
+  @override
+  String get goalCreate => 'Создать цель';
+
+  @override
+  String get goalName => 'Название цели';
+
+  @override
+  String get goalArea => 'Сфера';
+
+  @override
+  String get goalRuleTitle => 'Как засчитывается день';
+
+  @override
+  String get goalNoteRule =>
+      'Сохрани заметку в выбранной сфере. За день засчитывается только одна запись.';
+
+  @override
+  String get goalWalkRule =>
+      'В сфере «Спорт» отметь прогулку, укажи её длительность и сохрани день.';
+
+  @override
+  String get goalNoteDays => 'Дни с заметкой';
+
+  @override
+  String get goalWalkFrom => 'Прогулки от';
+
+  @override
+  String get goalPrefs => 'Что тебе по душе?';
+
+  @override
+  String get goalPark => 'Парк';
+
+  @override
+  String get goalMusic => 'Музыка';
+
+  @override
+  String get goalFriends => 'Друзья';
+
+  @override
+  String get goalPrefsHint => 'От этих предпочтений зависят подсказки.';
+
+  @override
+  String get goalRemindDays => 'Дни напоминаний';
+
+  @override
+  String get goalRemindHint => 'Прогресс засчитывается в любой день недели.';
+
+  @override
+  String get goalAlertBody => 'Пора сделать шаг к своей цели.';
+
+  @override
+  String get goalEnd => 'Завершить цель';
+
+  @override
+  String get goalEndHint =>
+      'Напоминания прекратятся. Прогресс за эту и предыдущие недели останется в истории.';
+
+  @override
+  String get goalEnded => 'Цель завершена';
+
+  @override
+  String get goalAdded => 'Цель добавлена';
+
+  @override
+  String get goalThisWeek => 'Эта неделя';
+
+  @override
+  String get goalLastWeek => 'Прошлая неделя';
+
+  @override
+  String get goalEmpty => 'Активных целей пока нет';
+
+  @override
+  String get goalEmptyHint =>
+      'Выбери сферу и реши, сколько дней в неделю хочешь уделять ей время.';
+
+  @override
+  String get goalNoAreas =>
+      'Чтобы создать цель, добавь или включи сферу в настройках.';
+
+  @override
+  String get goalIdea => 'Идея для новой цели';
+
+  @override
+  String get goalWorkHint => 'Запиши, что удалось сделать за день.';
+
+  @override
+  String get goalParkHint => 'Пройдись по знакомой тропинке в парке.';
+
+  @override
+  String get goalMusicHint => 'Включи любимую музыку на прогулке.';
+
+  @override
+  String get goalFriendsHint => 'Пригласи друзей на прогулку.';
+
+  @override
+  String get goalCounted => 'Что засчитано';
+
+  @override
+  String get goalNoEntries => 'Засчитанных записей пока нет';
+
+  @override
+  String get goalReward => 'Твоя награда';
+
+  @override
+  String get goalRewardItems => 'Тема «Рассвет» и звук «Волны»';
+
+  @override
+  String get goalRewardHint =>
+      'Награда за достижение цели сохранена. Выбрать оформление можно будет позже.';
+
+  @override
+  String get goalArchived => 'Прошлые недели доступны только для просмотра.';
+
+  @override
+  String get goalHistoryEmpty => 'За прошлую неделю целей нет';
+
+  @override
+  String get goalInactive => 'Сфера скрыта. Напоминания приостановлены.';
+
+  @override
+  String get goalProgressTitle => 'Прогресс по цели';
+
+  @override
+  String get goalOpenEntry => 'Открыть запись';
+
+  @override
+  String get goalCountedToday => 'Сегодняшний день уже засчитан';
 }

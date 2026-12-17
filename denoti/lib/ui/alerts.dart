@@ -45,40 +45,44 @@ class AlertSession {
   int limit = 60;
   final state = ValueNotifier<AlertState>((status: 'unset', needed: false));
   Future<void> _queue = Future.value();
-  String? _journalBody;
+  String? _journalBody, _goalBody;
   final journalCutoff = ValueNotifier<DateTime?>(null);
 
   Future<void> refresh({
     bool ask = false,
     String? journalBody,
+    String? goalBody,
     bool dayChanged = false,
   }) {
     // Edits from other screens also replace the entire planner queue.
     if (journalBody != null) _journalBody = journalBody;
+    if (goalBody != null) _goalBody = goalBody;
     _queue = _queue.then((_) async {
       var needed = state.value.needed;
       String status;
       try {
+        final now = DateTime.now();
         if (dayChanged) {
           final rule = store.journalReminder;
-          if (!rule.enabled || !rule.skipSaved) return;
+          if ((!rule.enabled || !rule.skipSaved) &&
+              !store.weeklyGoals(now).any((g) => g.rule.weekdays != 0)) {
+            return;
+          }
         }
+        late final strings = lookupStrings(Locale(store.language ?? 'en'));
         final upcoming = plannedAlerts(
           store,
-          DateTime.now(),
+          now,
           limit: limit,
-          journalBody:
-              _journalBody ??
-              lookupStrings(Locale(store.language ?? 'en')).journalPromptBody,
+          journalBody: _journalBody ?? strings.journalPromptBody,
+          goalBody: _goalBody ?? strings.goalAlertBody,
         );
         needed = upcoming.isNotEmpty;
         // With no journal slots in a full queue, a later time is a preview only.
         journalCutoff.value =
             needed &&
                 upcoming.length == limit &&
-                upcoming.every(
-                  (item) => item.plan != null || item.reminder != null,
-                )
+                !upcoming.any((item) => item.isJournal)
             ? upcoming.last.date
             : null;
         if (upcoming.any((alert) => builtInSounds.contains(alert.sound))) {

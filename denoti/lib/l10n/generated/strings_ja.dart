@@ -1718,4 +1718,133 @@ class StringsJa extends Strings {
 
   @override
   String get journalOtherReminders => 'その他のリマインダー';
+
+  @override
+  String get goalsTitle => '自分の目標';
+
+  @override
+  String get goalNew => '新しい目標';
+
+  @override
+  String get goalCreate => '目標を作成';
+
+  @override
+  String get goalName => '目標名';
+
+  @override
+  String get goalArea => '項目';
+
+  @override
+  String get goalRuleTitle => '日数にカウントされる条件';
+
+  @override
+  String get goalNoteRule => '選んだ項目にメモを保存すると、1日1回までカウントされます。';
+
+  @override
+  String get goalWalkRule => '「運動」で「散歩」を選び、時間を入力してその日の日記を保存してください。';
+
+  @override
+  String get goalNoteDays => 'メモを残した日数';
+
+  @override
+  String get goalWalkFrom => '散歩の最低時間';
+
+  @override
+  String get goalPrefs => '好きなものは？';
+
+  @override
+  String get goalPark => '公園';
+
+  @override
+  String get goalMusic => '音楽';
+
+  @override
+  String get goalFriends => '友達';
+
+  @override
+  String get goalPrefsHint => '好みに合わせてヒントを表示します。';
+
+  @override
+  String get goalRemindDays => 'リマインダーの曜日';
+
+  @override
+  String get goalRemindHint => 'どの曜日の記録も進捗に反映されます。';
+
+  @override
+  String get goalAlertBody => '目標に向かって一歩踏み出しましょう。';
+
+  @override
+  String get goalEnd => '目標を終了';
+
+  @override
+  String get goalEndHint => 'リマインダーが停止します。今週とそれ以前の進捗は履歴に残ります。';
+
+  @override
+  String get goalEnded => '目標を終了しました';
+
+  @override
+  String get goalAdded => '目標を追加しました';
+
+  @override
+  String get goalThisWeek => '今週';
+
+  @override
+  String get goalLastWeek => '先週';
+
+  @override
+  String get goalEmpty => '取り組み中の目標はありません';
+
+  @override
+  String get goalEmptyHint => '項目を選び、週に何日取り組むか決めましょう。';
+
+  @override
+  String get goalNoAreas => '目標を作成するには、設定で項目を追加するか有効にしてください。';
+
+  @override
+  String get goalIdea => '新しい目標のヒント';
+
+  @override
+  String get goalWorkHint => '今日できたことを書き留めましょう。';
+
+  @override
+  String get goalParkHint => '公園のおなじみの小道を歩いてみましょう。';
+
+  @override
+  String get goalMusicHint => '好きな音楽を聴きながら散歩してみましょう。';
+
+  @override
+  String get goalFriendsHint => '友達を散歩に誘ってみましょう。';
+
+  @override
+  String get goalCounted => 'カウントされた記録';
+
+  @override
+  String get goalNoEntries => 'まだカウントされた記録はありません';
+
+  @override
+  String get goalReward => 'ごほうび';
+
+  @override
+  String get goalRewardItems => 'テーマ「夜明け」とサウンド「波」';
+
+  @override
+  String get goalRewardHint => '目標達成のごほうびを保存しました。デザインの選択は今後利用できるようになります。';
+
+  @override
+  String get goalArchived => '過去の週の記録は閲覧のみ可能です。';
+
+  @override
+  String get goalHistoryEmpty => '先週の目標はありません';
+
+  @override
+  String get goalInactive => '項目が非表示のため、リマインダーを一時停止しています。';
+
+  @override
+  String get goalProgressTitle => '目標の進捗';
+
+  @override
+  String get goalOpenEntry => '記録を開く';
+
+  @override
+  String get goalCountedToday => '今日はカウント済みです';
 }

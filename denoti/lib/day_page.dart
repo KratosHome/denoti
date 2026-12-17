@@ -34,6 +34,9 @@ class DayPage extends StatefulWidget {
   const DayPage({
     super.key,
     this.scrollController,
+    this.goalRevision = 0,
+    this.onGoals,
+    this.onGoalsChanged,
     required this.store,
     required this.today,
     required this.selected,
@@ -48,7 +51,8 @@ class DayPage extends StatefulWidget {
   final DateTime today, selected;
   final ValueChanged<DateTime> onSelect;
   final VoidCallback onSave, onAreasChanged;
-  final int areaRevision;
+  final int areaRevision, goalRevision;
+  final VoidCallback? onGoals, onGoalsChanged;
 
   @override
   State<DayPage> createState() => _DayPageState();
@@ -751,8 +755,15 @@ class _DayPageState extends State<DayPage> {
       ),
       DayGoalCard(
         store: widget.store,
-        day: _day,
-        revision: (widget.areaRevision, _saved[_day]),
+        day: widget.today,
+        onGoals: widget.onGoals,
+        onChanged: widget.onGoalsChanged,
+        revision: (
+          widget.areaRevision,
+          widget.goalRevision,
+          _day,
+          _saved[_day],
+        ),
       ),
     ],
   );

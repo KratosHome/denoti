@@ -1791,4 +1791,140 @@ class StringsId extends Strings {
 
   @override
   String get journalOtherReminders => 'Pengingat lainnya';
+
+  @override
+  String get goalsTitle => 'Targetku';
+
+  @override
+  String get goalNew => 'Target baru';
+
+  @override
+  String get goalCreate => 'Buat target';
+
+  @override
+  String get goalName => 'Nama target';
+
+  @override
+  String get goalArea => 'Aspek';
+
+  @override
+  String get goalRuleTitle => 'Kapan suatu hari dihitung?';
+
+  @override
+  String get goalNoteRule =>
+      'Simpan catatan di aspek yang dipilih. Hanya satu entri per hari yang dihitung.';
+
+  @override
+  String get goalWalkRule =>
+      'Di aspek Olahraga, pilih Jalan kaki, masukkan durasi, lalu simpan entri harian.';
+
+  @override
+  String get goalNoteDays => 'Hari dengan catatan';
+
+  @override
+  String get goalWalkFrom => 'Durasi jalan kaki minimal';
+
+  @override
+  String get goalPrefs => 'Apa yang kamu suka?';
+
+  @override
+  String get goalPark => 'Taman';
+
+  @override
+  String get goalMusic => 'Musik';
+
+  @override
+  String get goalFriends => 'Teman';
+
+  @override
+  String get goalPrefsHint => 'Tips disesuaikan dengan minatmu.';
+
+  @override
+  String get goalRemindDays => 'Hari pengingat';
+
+  @override
+  String get goalRemindHint =>
+      'Progres bisa dicatat setiap hari dalam seminggu.';
+
+  @override
+  String get goalAlertBody => 'Saatnya melangkah lebih dekat ke targetmu.';
+
+  @override
+  String get goalEnd => 'Akhiri target';
+
+  @override
+  String get goalEndHint =>
+      'Pengingat akan berhenti. Progres minggu ini dan minggu sebelumnya tetap tersimpan di riwayat.';
+
+  @override
+  String get goalEnded => 'Target diakhiri';
+
+  @override
+  String get goalAdded => 'Target ditambahkan';
+
+  @override
+  String get goalThisWeek => 'Minggu ini';
+
+  @override
+  String get goalLastWeek => 'Minggu lalu';
+
+  @override
+  String get goalEmpty => 'Belum ada target aktif';
+
+  @override
+  String get goalEmptyHint =>
+      'Pilih aspek dan tentukan berapa hari dalam seminggu kamu ingin meluangkan waktu untuknya.';
+
+  @override
+  String get goalNoAreas =>
+      'Tambahkan atau aktifkan aspek di Pengaturan untuk membuat target.';
+
+  @override
+  String get goalIdea => 'Ide target baru';
+
+  @override
+  String get goalWorkHint => 'Tulis apa yang berhasil kamu lakukan hari ini.';
+
+  @override
+  String get goalParkHint => 'Susuri jalur yang kamu kenal di taman.';
+
+  @override
+  String get goalMusicHint => 'Putar musik favoritmu saat jalan kaki.';
+
+  @override
+  String get goalFriendsHint => 'Ajak teman jalan kaki bersama.';
+
+  @override
+  String get goalCounted => 'Entri yang dihitung';
+
+  @override
+  String get goalNoEntries => 'Belum ada entri yang dihitung';
+
+  @override
+  String get goalReward => 'Hadiahmu';
+
+  @override
+  String get goalRewardItems => 'Tema “Fajar” dan suara “Ombak”';
+
+  @override
+  String get goalRewardHint =>
+      'Hadiah atas tercapainya targetmu sudah disimpan. Pilihan tampilan akan tersedia nanti.';
+
+  @override
+  String get goalArchived => 'Minggu sebelumnya hanya bisa dilihat.';
+
+  @override
+  String get goalHistoryEmpty => 'Tidak ada target minggu lalu';
+
+  @override
+  String get goalInactive => 'Aspek disembunyikan. Pengingat dijeda.';
+
+  @override
+  String get goalProgressTitle => 'Progres target';
+
+  @override
+  String get goalOpenEntry => 'Buka entri';
+
+  @override
+  String get goalCountedToday => 'Hari ini sudah dihitung';
 }

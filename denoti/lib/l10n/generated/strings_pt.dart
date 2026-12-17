@@ -1791,4 +1791,140 @@ class StringsPt extends Strings {
 
   @override
   String get journalOtherReminders => 'Outros lembretes';
+
+  @override
+  String get goalsTitle => 'Minhas metas';
+
+  @override
+  String get goalNew => 'Nova meta';
+
+  @override
+  String get goalCreate => 'Criar meta';
+
+  @override
+  String get goalName => 'Nome da meta';
+
+  @override
+  String get goalArea => 'Área';
+
+  @override
+  String get goalRuleTitle => 'Como fazer o dia contar';
+
+  @override
+  String get goalNoteRule =>
+      'Salve uma nota na área escolhida. Só conta um registro por dia.';
+
+  @override
+  String get goalWalkRule =>
+      'Em “Exercício”, selecione “Caminhada”, informe a duração e salve o registro do dia.';
+
+  @override
+  String get goalNoteDays => 'Dias com nota';
+
+  @override
+  String get goalWalkFrom => 'Caminhadas de pelo menos';
+
+  @override
+  String get goalPrefs => 'Do que você gosta?';
+
+  @override
+  String get goalPark => 'Parque';
+
+  @override
+  String get goalMusic => 'Música';
+
+  @override
+  String get goalFriends => 'Amigos';
+
+  @override
+  String get goalPrefsHint => 'As dicas levam em conta essas preferências.';
+
+  @override
+  String get goalRemindDays => 'Dias dos lembretes';
+
+  @override
+  String get goalRemindHint => 'Você pode progredir em qualquer dia da semana.';
+
+  @override
+  String get goalAlertBody => 'É hora de dar um passo em direção à sua meta.';
+
+  @override
+  String get goalEnd => 'Encerrar meta';
+
+  @override
+  String get goalEndHint =>
+      'Você deixará de receber lembretes. O progresso desta semana e das anteriores ficará no histórico.';
+
+  @override
+  String get goalEnded => 'Meta encerrada';
+
+  @override
+  String get goalAdded => 'Meta adicionada';
+
+  @override
+  String get goalThisWeek => 'Esta semana';
+
+  @override
+  String get goalLastWeek => 'Semana passada';
+
+  @override
+  String get goalEmpty => 'Ainda não há metas ativas';
+
+  @override
+  String get goalEmptyHint =>
+      'Escolha uma área e decida quantos dias por semana quer dedicar a ela.';
+
+  @override
+  String get goalNoAreas =>
+      'Para criar uma meta, adicione ou ative uma área em Ajustes.';
+
+  @override
+  String get goalIdea => 'Ideia para uma nova meta';
+
+  @override
+  String get goalWorkHint => 'Anote o que você conseguiu fazer hoje.';
+
+  @override
+  String get goalParkHint => 'Siga um caminho conhecido no parque.';
+
+  @override
+  String get goalMusicHint => 'Ouça sua música favorita durante a caminhada.';
+
+  @override
+  String get goalFriendsHint => 'Convide seus amigos para caminhar.';
+
+  @override
+  String get goalCounted => 'Registros contabilizados';
+
+  @override
+  String get goalNoEntries => 'Nenhum registro contabilizado por enquanto';
+
+  @override
+  String get goalReward => 'Sua recompensa';
+
+  @override
+  String get goalRewardItems => 'Tema “Amanhecer” e som “Ondas”';
+
+  @override
+  String get goalRewardHint =>
+      'Sua recompensa por atingir a meta foi salva. As opções de personalização ficarão disponíveis mais tarde.';
+
+  @override
+  String get goalArchived =>
+      'As semanas anteriores estão disponíveis apenas para consulta.';
+
+  @override
+  String get goalHistoryEmpty => 'Nenhuma meta na semana passada';
+
+  @override
+  String get goalInactive => 'A área está oculta. Os lembretes estão pausados.';
+
+  @override
+  String get goalProgressTitle => 'Progresso da meta';
+
+  @override
+  String get goalOpenEntry => 'Abrir registro';
+
+  @override
+  String get goalCountedToday => 'O dia de hoje já foi contabilizado';
 }

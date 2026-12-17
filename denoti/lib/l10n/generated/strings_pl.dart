@@ -1789,4 +1789,139 @@ class StringsPl extends Strings {
 
   @override
   String get journalOtherReminders => 'Inne przypomnienia';
+
+  @override
+  String get goalsTitle => 'Moje cele';
+
+  @override
+  String get goalNew => 'Nowy cel';
+
+  @override
+  String get goalCreate => 'Utwórz cel';
+
+  @override
+  String get goalName => 'Nazwa celu';
+
+  @override
+  String get goalArea => 'Sfera';
+
+  @override
+  String get goalRuleTitle => 'Kiedy dzień się liczy';
+
+  @override
+  String get goalNoteRule =>
+      'Zapisz notatkę w wybranej sferze. Liczy się tylko jeden wpis dziennie.';
+
+  @override
+  String get goalWalkRule =>
+      'W sferze „Sport” wybierz „Spacer”, podaj czas trwania i zapisz wpis z tego dnia.';
+
+  @override
+  String get goalNoteDays => 'Dni z notatką';
+
+  @override
+  String get goalWalkFrom => 'Spacery trwające co najmniej';
+
+  @override
+  String get goalPrefs => 'Co lubisz?';
+
+  @override
+  String get goalPark => 'Park';
+
+  @override
+  String get goalMusic => 'Muzyka';
+
+  @override
+  String get goalFriends => 'Znajomi';
+
+  @override
+  String get goalPrefsHint => 'Wskazówki zależą od tych preferencji.';
+
+  @override
+  String get goalRemindDays => 'Dni przypomnień';
+
+  @override
+  String get goalRemindHint => 'Postępy liczą się w każdy dzień tygodnia.';
+
+  @override
+  String get goalAlertBody => 'Czas zrobić krok w stronę celu.';
+
+  @override
+  String get goalEnd => 'Zakończ cel';
+
+  @override
+  String get goalEndHint =>
+      'Przestaniesz otrzymywać przypomnienia. Postępy z tego tygodnia i poprzednich tygodni pozostaną w historii.';
+
+  @override
+  String get goalEnded => 'Cel zakończony';
+
+  @override
+  String get goalAdded => 'Dodano cel';
+
+  @override
+  String get goalThisWeek => 'Ten tydzień';
+
+  @override
+  String get goalLastWeek => 'Poprzedni tydzień';
+
+  @override
+  String get goalEmpty => 'Nie masz jeszcze aktywnych celów';
+
+  @override
+  String get goalEmptyHint =>
+      'Wybierz sferę i zdecyduj, ile dni w tygodniu chcesz jej poświęcić.';
+
+  @override
+  String get goalNoAreas =>
+      'Aby utworzyć cel, dodaj lub włącz sferę w ustawieniach.';
+
+  @override
+  String get goalIdea => 'Pomysł na nowy cel';
+
+  @override
+  String get goalWorkHint => 'Zapisz, co udało Ci się dziś zrobić.';
+
+  @override
+  String get goalParkHint => 'Przejdź się znajomą ścieżką w parku.';
+
+  @override
+  String get goalMusicHint => 'Włącz ulubioną muzykę na spacerze.';
+
+  @override
+  String get goalFriendsHint => 'Zaproś znajomych na spacer.';
+
+  @override
+  String get goalCounted => 'Zaliczone wpisy';
+
+  @override
+  String get goalNoEntries => 'Nie ma jeszcze zaliczonych wpisów';
+
+  @override
+  String get goalReward => 'Twoja nagroda';
+
+  @override
+  String get goalRewardItems => 'Motyw „Świt” i dźwięk „Fale”';
+
+  @override
+  String get goalRewardHint =>
+      'Nagroda za osiągnięcie celu została zapisana. Opcje personalizacji będą dostępne później.';
+
+  @override
+  String get goalArchived => 'Poprzednie tygodnie można tylko przeglądać.';
+
+  @override
+  String get goalHistoryEmpty => 'Brak celów w poprzednim tygodniu';
+
+  @override
+  String get goalInactive => 'Sfera jest ukryta. Przypomnienia są wstrzymane.';
+
+  @override
+  String get goalProgressTitle => 'Postępy w realizacji celu';
+
+  @override
+  String get goalOpenEntry => 'Otwórz wpis';
+
+  @override
+  String get goalCountedToday => 'Dzisiejszy dzień jest już zaliczony';
 }

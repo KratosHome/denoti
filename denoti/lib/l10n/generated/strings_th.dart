@@ -1771,4 +1771,138 @@ class StringsTh extends Strings {
 
   @override
   String get journalOtherReminders => 'รายการเตือนอื่น ๆ';
+
+  @override
+  String get goalsTitle => 'เป้าหมายของฉัน';
+
+  @override
+  String get goalNew => 'เป้าหมายใหม่';
+
+  @override
+  String get goalCreate => 'สร้างเป้าหมาย';
+
+  @override
+  String get goalName => 'ชื่อเป้าหมาย';
+
+  @override
+  String get goalArea => 'ด้าน';
+
+  @override
+  String get goalRuleTitle => 'วิธีนับวัน';
+
+  @override
+  String get goalNoteRule => 'บันทึกโน้ตในด้านที่เลือก ระบบนับวันละหนึ่งครั้ง';
+
+  @override
+  String get goalWalkRule =>
+      'ในด้าน “ออกกำลังกาย” เลือก “เดินเล่น” ระบุระยะเวลา แล้วบันทึกไดอารีของวันนั้น';
+
+  @override
+  String get goalNoteDays => 'วันที่จดโน้ต';
+
+  @override
+  String get goalWalkFrom => 'เวลาเดินขั้นต่ำ';
+
+  @override
+  String get goalPrefs => 'คุณชอบอะไร?';
+
+  @override
+  String get goalPark => 'สวนสาธารณะ';
+
+  @override
+  String get goalMusic => 'ดนตรี';
+
+  @override
+  String get goalFriends => 'เพื่อน';
+
+  @override
+  String get goalPrefsHint => 'คำแนะนำจะปรับตามความชอบของคุณ';
+
+  @override
+  String get goalRemindDays => 'วันที่ให้เตือน';
+
+  @override
+  String get goalRemindHint => 'นับความคืบหน้าได้ทุกวันในสัปดาห์';
+
+  @override
+  String get goalAlertBody => 'ได้เวลาก้าวไปอีกขั้นสู่เป้าหมายแล้ว';
+
+  @override
+  String get goalEnd => 'สิ้นสุดเป้าหมาย';
+
+  @override
+  String get goalEndHint =>
+      'การแจ้งเตือนจะหยุดลง ความคืบหน้าของสัปดาห์นี้และสัปดาห์ก่อน ๆ จะยังอยู่ในประวัติ';
+
+  @override
+  String get goalEnded => 'สิ้นสุดเป้าหมายแล้ว';
+
+  @override
+  String get goalAdded => 'เพิ่มเป้าหมายแล้ว';
+
+  @override
+  String get goalThisWeek => 'สัปดาห์นี้';
+
+  @override
+  String get goalLastWeek => 'สัปดาห์ที่แล้ว';
+
+  @override
+  String get goalEmpty => 'ยังไม่มีเป้าหมายที่กำลังทำอยู่';
+
+  @override
+  String get goalEmptyHint =>
+      'เลือกด้านที่สนใจแล้วกำหนดว่าอยากใช้เวลากับด้านนี้กี่วันต่อสัปดาห์';
+
+  @override
+  String get goalNoAreas =>
+      'เพิ่มหรือเปิดใช้ด้านที่ต้องการในการตั้งค่าเพื่อสร้างเป้าหมาย';
+
+  @override
+  String get goalIdea => 'ไอเดียสำหรับเป้าหมายใหม่';
+
+  @override
+  String get goalWorkHint => 'จดสิ่งที่คุณทำสำเร็จในวันนี้';
+
+  @override
+  String get goalParkHint => 'ลองเดินตามเส้นทางที่คุ้นเคยในสวน';
+
+  @override
+  String get goalMusicHint => 'เปิดเพลงโปรดขณะเดินเล่น';
+
+  @override
+  String get goalFriendsHint => 'ชวนเพื่อนไปเดินเล่นด้วยกัน';
+
+  @override
+  String get goalCounted => 'รายการที่นับแล้ว';
+
+  @override
+  String get goalNoEntries => 'ยังไม่มีรายการที่นับแล้ว';
+
+  @override
+  String get goalReward => 'รางวัลของคุณ';
+
+  @override
+  String get goalRewardItems => 'ธีม “รุ่งอรุณ” และเสียง “คลื่นทะเล”';
+
+  @override
+  String get goalRewardHint =>
+      'บันทึกรางวัลที่ได้จากการทำตามเป้าหมายแล้ว คุณจะเลือกรูปลักษณ์ได้ในภายหลัง';
+
+  @override
+  String get goalArchived => 'ข้อมูลของสัปดาห์ก่อน ๆ เปิดดูได้อย่างเดียว';
+
+  @override
+  String get goalHistoryEmpty => 'สัปดาห์ที่แล้วไม่มีเป้าหมาย';
+
+  @override
+  String get goalInactive => 'ด้านนี้ถูกซ่อน พักการแจ้งเตือนชั่วคราว';
+
+  @override
+  String get goalProgressTitle => 'ความคืบหน้าของเป้าหมาย';
+
+  @override
+  String get goalOpenEntry => 'เปิดบันทึก';
+
+  @override
+  String get goalCountedToday => 'นับของวันนี้แล้ว';
 }

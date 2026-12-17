@@ -1784,4 +1784,139 @@ class StringsTr extends Strings {
 
   @override
   String get journalOtherReminders => 'Diğer hatırlatmalar';
+
+  @override
+  String get goalsTitle => 'Hedeflerim';
+
+  @override
+  String get goalNew => 'Yeni hedef';
+
+  @override
+  String get goalCreate => 'Hedef oluştur';
+
+  @override
+  String get goalName => 'Hedef adı';
+
+  @override
+  String get goalArea => 'Alan';
+
+  @override
+  String get goalRuleTitle => 'Hangi günler sayılır?';
+
+  @override
+  String get goalNoteRule =>
+      'Seçtiğin alana bir not kaydet. Günde bir kayıt sayılır.';
+
+  @override
+  String get goalWalkRule =>
+      'Spor alanında Yürüyüş’ü seç, süreyi gir ve günü kaydet.';
+
+  @override
+  String get goalNoteDays => 'Not alınan günler';
+
+  @override
+  String get goalWalkFrom => 'En kısa yürüyüş';
+
+  @override
+  String get goalPrefs => 'Nelerden hoşlanırsın?';
+
+  @override
+  String get goalPark => 'Park';
+
+  @override
+  String get goalMusic => 'Müzik';
+
+  @override
+  String get goalFriends => 'Arkadaşlar';
+
+  @override
+  String get goalPrefsHint => 'İpuçları tercihlerine göre belirlenir.';
+
+  @override
+  String get goalRemindDays => 'Hatırlatma günleri';
+
+  @override
+  String get goalRemindHint => 'Haftanın her günü ilerleme kaydedebilirsin.';
+
+  @override
+  String get goalAlertBody => 'Hedefine doğru bir adım atma zamanı.';
+
+  @override
+  String get goalEnd => 'Hedefi sonlandır';
+
+  @override
+  String get goalEndHint =>
+      'Hatırlatmalar duracak. Bu hafta ve önceki haftalara ait ilerlemen geçmişte saklanacak.';
+
+  @override
+  String get goalEnded => 'Hedef sonlandırıldı';
+
+  @override
+  String get goalAdded => 'Hedef eklendi';
+
+  @override
+  String get goalThisWeek => 'Bu hafta';
+
+  @override
+  String get goalLastWeek => 'Geçen hafta';
+
+  @override
+  String get goalEmpty => 'Henüz aktif hedefin yok';
+
+  @override
+  String get goalEmptyHint =>
+      'Bir alan seç ve haftada kaç gün zaman ayırmak istediğine karar ver.';
+
+  @override
+  String get goalNoAreas =>
+      'Hedef oluşturmak için Ayarlar’dan bir alan ekle veya etkinleştir.';
+
+  @override
+  String get goalIdea => 'Yeni hedef fikri';
+
+  @override
+  String get goalWorkHint => 'Bugün neler başardığını yaz.';
+
+  @override
+  String get goalParkHint => 'Parkta bildiğin bir yolda yürü.';
+
+  @override
+  String get goalMusicHint => 'Yürüyüşe çıkarken sevdiğin müziği aç.';
+
+  @override
+  String get goalFriendsHint => 'Arkadaşlarını yürüyüşe davet et.';
+
+  @override
+  String get goalCounted => 'Sayılan kayıtlar';
+
+  @override
+  String get goalNoEntries => 'Henüz sayılan kayıt yok';
+
+  @override
+  String get goalReward => 'Ödülün';
+
+  @override
+  String get goalRewardItems => '“Şafak” teması ve “Dalgalar” sesi';
+
+  @override
+  String get goalRewardHint =>
+      'Hedefine ulaştığın için kazandığın ödül kaydedildi. Görünümünü daha sonra seçebileceksin.';
+
+  @override
+  String get goalArchived => 'Geçmiş haftaları yalnızca görüntüleyebilirsin.';
+
+  @override
+  String get goalHistoryEmpty => 'Geçen hafta hedef yoktu';
+
+  @override
+  String get goalInactive => 'Alan gizli. Hatırlatmalar duraklatıldı.';
+
+  @override
+  String get goalProgressTitle => 'Hedef ilerlemesi';
+
+  @override
+  String get goalOpenEntry => 'Kaydı aç';
+
+  @override
+  String get goalCountedToday => 'Bugün zaten sayıldı';
 }

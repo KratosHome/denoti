@@ -601,5 +601,13 @@
   "goalInactive": "الجانب مخفي. توقفت التذكيرات مؤقتًا.",
   "goalProgressTitle": "التقدّم نحو الهدف",
   "goalOpenEntry": "فتح التدوينة",
-  "goalCountedToday": "تم احتساب اليوم بالفعل"
+  "goalCountedToday": "تم احتساب اليوم بالفعل",
+  "calendarFirstTitle": "ستظهر تدويناتك هنا",
+  "calendarFirstHint": "اكتب تدوينتك الأولى لتجدها لاحقًا حسب التاريخ.",
+  "calendarFirstAction": "اكتب تدوينتك الأولى",
+  "calendarNoMatches": "لا توجد تدوينات للجانب المحدد في هذا الشهر.",
+  "calendarClearFilter": "عرض كل الجوانب",
+  "calendarToday": "الانتقال إلى اليوم",
+  "archiveWeek": "إحصاءات الأسبوع",
+  "archiveWeekEmpty": "لا توجد تدوينات لهذا الأسبوع."
 }

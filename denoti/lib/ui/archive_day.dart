@@ -1,0 +1,274 @@
+part of 'insights.dart';
+
+Future<void> _showDayDetails(
+  BuildContext context,
+  DateTime selected,
+  _RangeData data,
+  DateTime today,
+  ValueChanged<DateTime> onEdit, {
+  bool allowWeek = true,
+}) async {
+  final edit = await Navigator.push<DateTime>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => _ArchiveDay(
+        day: selected,
+        data: data,
+        today: today,
+        allowWeek: allowWeek,
+      ),
+    ),
+  );
+  if (edit != null &&
+      context.mounted &&
+      _editable(edit, DateUtils.dateOnly(DateTime.now()))) {
+    onEdit(edit);
+  }
+}
+
+class _ArchiveDay extends StatelessWidget {
+  const _ArchiveDay({
+    required this.day,
+    required this.today,
+    required this.data,
+    required this.allowWeek,
+  });
+
+  final DateTime day, today;
+  final _RangeData data;
+  final bool allowWeek;
+
+  Future<void> _week(BuildContext context) async {
+    final edit = await _showArchiveWeek(context, data.store, day, today);
+    if (context.mounted && edit != null) Navigator.pop(context, edit);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final entry = data.entries[day];
+    final media = data.attachments[day] ?? const <DayAttachment>[];
+    final values = data.byDay[day];
+    final number = NumberFormat.decimalPattern(s.localeName);
+    final areas = [
+      for (final area in data.areas)
+        if (values?[area.id] case final value? when !value.isEmpty)
+          (area, value),
+    ];
+    final editable = _editable(day, today);
+    return Scaffold(
+      key: const ValueKey('archive-day'),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 8, 10),
+                  child: Row(
+                    children: [
+                      const BackButton(
+                        key: ValueKey('archive-close'),
+                        color: _accent,
+                      ),
+                      Expanded(
+                        child: Text(
+                          s.calendarDayDetails,
+                          style: _heading.copyWith(fontSize: 23),
+                        ),
+                      ),
+                      if (editable)
+                        IconButton(
+                          key: const ValueKey('archive-edit'),
+                          tooltip: s.editDay,
+                          onPressed: () => Navigator.pop(context, day),
+                          icon: const Icon(Icons.edit_outlined, color: _accent),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 2, 18, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _DayHeader(day: day, mood: entry?.mood),
+                        if (entry != null && entry.note.trim().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(3, 16, 3, 0),
+                            child: Text(
+                              entry.note,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.55,
+                                color: Color(0xffeef0fc),
+                              ),
+                            ),
+                          ),
+                        if (media.isNotEmpty)
+                          DayMedia(
+                            store: data.store,
+                            day: day,
+                            attachments: media,
+                          ),
+                        if (areas.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          Text(s.areas, style: _heading),
+                          const SizedBox(height: 10),
+                          _panel(
+                            Column(
+                              children: [
+                                for (final (index, (area, value))
+                                    in areas.indexed) ...[
+                                  if (index > 0)
+                                    const Divider(
+                                      height: 24,
+                                      color: Color(0xff303750),
+                                    ),
+                                  _areaPreview(
+                                    s,
+                                    number,
+                                    area,
+                                    value,
+                                    compact: false,
+                                    full: true,
+                                    top: 0,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (!editable)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 18),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.visibility_outlined,
+                                  color: _muted,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(s.dayReadOnly, style: _sub),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (allowWeek)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+                    child: FilledButton.icon(
+                      key: const ValueKey('archive-week'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _accent,
+                        foregroundColor: _ink,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      onPressed: () => _week(context),
+                      icon: const Icon(Icons.bar_chart_rounded),
+                      label: Text(
+                        s.archiveWeek,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DayHeader extends StatelessWidget {
+  const _DayHeader({required this.day, required this.mood});
+  final DateTime day;
+  final int? mood;
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final color = _moodColors[mood ?? 0];
+    final locale = s.localeName;
+    final weekday = DateFormat.EEEE(locale).format(day);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 150),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xff15192f),
+        image: const DecorationImage(
+          image: AssetImage('assets/landscape.png'),
+          colorFilter: ColorFilter.mode(Color(0x26090c1b), BlendMode.srcOver),
+          fit: BoxFit.cover,
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: const Color(0xff353c56)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            DateFormat.yMMMMd(locale).format(day),
+            style: _heading.copyWith(
+              fontSize: 22,
+              shadows: const [Shadow(color: Colors.black87, blurRadius: 8)],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            _dateLabel(weekday, s),
+            style: _sub.copyWith(
+              color: const Color(0xffeceaff),
+              shadows: const [Shadow(color: Colors.black87, blurRadius: 6)],
+            ),
+          ),
+          const SizedBox(height: 20),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xd9101528),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (mood case final value?) ...[
+                    FaceIcon(value, color: color, size: 23),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      _mood(s, mood),
+                      style: _heading.copyWith(fontSize: 15, color: color),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

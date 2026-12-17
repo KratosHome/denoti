@@ -1934,4 +1934,30 @@ class StringsIt extends Strings {
 
   @override
   String get goalCountedToday => 'Oggi è già stato conteggiato';
+
+  @override
+  String get calendarFirstTitle => 'Qui appariranno le tue pagine';
+
+  @override
+  String get calendarFirstHint =>
+      'Scrivi la prima pagina. Potrai ritrovarla per data.';
+
+  @override
+  String get calendarFirstAction => 'Scrivi la prima pagina';
+
+  @override
+  String get calendarNoMatches =>
+      'Nessuna pagina per l’ambito scelto in questo mese.';
+
+  @override
+  String get calendarClearFilter => 'Mostra tutti gli ambiti';
+
+  @override
+  String get calendarToday => 'Vai a oggi';
+
+  @override
+  String get archiveWeek => 'Statistiche settimanali';
+
+  @override
+  String get archiveWeekEmpty => 'Nessuna pagina questa settimana.';
 }

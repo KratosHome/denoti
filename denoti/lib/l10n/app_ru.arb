@@ -601,5 +601,13 @@
   "goalInactive": "Сфера скрыта. Напоминания приостановлены.",
   "goalProgressTitle": "Прогресс по цели",
   "goalOpenEntry": "Открыть запись",
-  "goalCountedToday": "Сегодняшний день уже засчитан"
+  "goalCountedToday": "Сегодняшний день уже засчитан",
+  "calendarFirstTitle": "Здесь появятся твои записи",
+  "calendarFirstHint": "Сделай первую запись, чтобы потом найти её по дате.",
+  "calendarFirstAction": "К первой записи",
+  "calendarNoMatches": "В выбранной сфере за этот месяц нет записей.",
+  "calendarClearFilter": "Показать все сферы",
+  "calendarToday": "К сегодняшнему дню",
+  "archiveWeek": "Статистика недели",
+  "archiveWeekEmpty": "За эту неделю нет записей."
 }

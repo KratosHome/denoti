@@ -688,5 +688,13 @@
   "goalInactive": "This area is hidden. Reminders are paused.",
   "goalProgressTitle": "Goal progress",
   "goalOpenEntry": "Open entry",
-  "goalCountedToday": "Today already counts"
+  "goalCountedToday": "Today already counts",
+  "calendarFirstTitle": "Your entries will appear here",
+  "calendarFirstHint": "Write your first entry. You can find it by date later.",
+  "calendarFirstAction": "Write your first entry",
+  "calendarNoMatches": "No entries for the selected area this month.",
+  "calendarClearFilter": "Show all areas",
+  "calendarToday": "Go to today",
+  "archiveWeek": "Weekly stats",
+  "archiveWeekEmpty": "No entries this week."
 }

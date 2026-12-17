@@ -1937,4 +1937,30 @@ class StringsNl extends Strings {
 
   @override
   String get goalCountedToday => 'Vandaag telt al mee';
+
+  @override
+  String get calendarFirstTitle => 'Hier komen je dagboekpagina’s';
+
+  @override
+  String get calendarFirstHint =>
+      'Schrijf je eerste pagina. Je vindt die later terug op datum.';
+
+  @override
+  String get calendarFirstAction => 'Eerste pagina schrijven';
+
+  @override
+  String get calendarNoMatches =>
+      'Deze maand zijn er geen pagina’s voor het gekozen gebied.';
+
+  @override
+  String get calendarClearFilter => 'Alle gebieden tonen';
+
+  @override
+  String get calendarToday => 'Naar vandaag';
+
+  @override
+  String get archiveWeek => 'Weekstatistieken';
+
+  @override
+  String get archiveWeekEmpty => 'Er zijn geen pagina’s voor deze week.';
 }

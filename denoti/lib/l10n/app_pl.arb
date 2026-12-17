@@ -601,5 +601,13 @@
   "goalInactive": "Sfera jest ukryta. Przypomnienia są wstrzymane.",
   "goalProgressTitle": "Postępy w realizacji celu",
   "goalOpenEntry": "Otwórz wpis",
-  "goalCountedToday": "Dzisiejszy dzień jest już zaliczony"
+  "goalCountedToday": "Dzisiejszy dzień jest już zaliczony",
+  "calendarFirstTitle": "Tutaj pojawią się Twoje wpisy",
+  "calendarFirstHint": "Dodaj pierwszy wpis, by później znaleźć go po dacie.",
+  "calendarFirstAction": "Dodaj pierwszy wpis",
+  "calendarNoMatches": "Brak wpisów w wybranej sferze w tym miesiącu.",
+  "calendarClearFilter": "Pokaż wszystkie sfery",
+  "calendarToday": "Przejdź do dziś",
+  "archiveWeek": "Statystyki tygodnia",
+  "archiveWeekEmpty": "Brak wpisów w tym tygodniu."
 }

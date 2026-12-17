@@ -7,6 +7,7 @@ class _Overview extends StatelessWidget {
     required this.onEdit,
     required this.period,
     required this.first,
+    this.archiveDate,
   });
 
   final _RangeData data;
@@ -14,17 +15,38 @@ class _Overview extends StatelessWidget {
   final ValueChanged<DateTime> onEdit;
   final _Period period;
   final DateTime first;
+  final DateTime? archiveDate;
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final archive = archiveDate != null;
+    final last = archive ? _offset(first, 6) : today;
     final title = switch (period) {
+      _Period.week when archive => _archiveRange(s, first, last),
       _Period.week => s.lastWeek,
       _Period.month => DateFormat.yMMMM(s.localeName).format(first),
       _Period.year => DateFormat.y(s.localeName).format(first),
     };
     final entries = data.entries;
+    final header = Text(
+      title,
+      key: archive ? const ValueKey('archive-week-range') : null,
+      style: _heading,
+    );
     if (entries.isEmpty) {
+      if (archive) {
+        return _panel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header,
+              const SizedBox(height: 12),
+              Text(s.archiveWeekEmpty, style: _sub),
+            ],
+          ),
+        );
+      }
       return _panel(
         Column(
           children: [
@@ -39,7 +61,7 @@ class _Overview extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            Text(title, style: _heading),
+            header,
             const SizedBox(height: 8),
             Text(
               period == _Period.month ? s.monthEmpty : s.weekEmpty,
@@ -59,7 +81,7 @@ class _Overview extends StatelessWidget {
     final number = NumberFormat.decimalPattern(s.localeName);
     final decimal = NumberFormat('0.0', s.localeName);
     final weekday = DateFormat.E(s.localeName);
-    final days = [for (var d = first; !d.isAfter(today); d = _offset(d, 1)) d];
+    final days = [for (var d = first; !d.isAfter(last); d = _offset(d, 1)) d];
     final average = _mean(entries.values.map((e) => e.mood).whereType<int>());
     final active = <String, List<AreaEntry>>{};
     for (final values in data.byDay.values) {
@@ -77,7 +99,7 @@ class _Overview extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, style: _heading),
+              header,
               const SizedBox(height: 16),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,6 +121,21 @@ class _Overview extends StatelessWidget {
                 Text(s.noMood, style: _sub)
               else
                 _chart(s, days, weekday, number, decimal),
+              if (archive) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    for (final day in days)
+                      Expanded(
+                        child: _ArchiveDate(
+                          day: day,
+                          selected: day == archiveDate,
+                          future: day.isAfter(today),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
               if (areas.isNotEmpty) ...[
                 const Divider(color: Color(0xFF303750), height: 30),
                 if (period == _Period.week)
@@ -113,7 +150,7 @@ class _Overview extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        Text(s.recentEntries, style: _heading),
+        Text(archive ? s.entries : s.recentEntries, style: _heading),
         for (final day in days.reversed.where(entries.containsKey).take(7)) ...[
           const SizedBox(height: 12),
           _preview(
@@ -123,7 +160,14 @@ class _Overview extends StatelessWidget {
             number,
             today,
             onEdit,
-            onDetails: () => _showDayDetails(context, day, data, today, onEdit),
+            onDetails: () => _showDayDetails(
+              context,
+              day,
+              data,
+              today,
+              onEdit,
+              allowWeek: !archive,
+            ),
           ),
         ],
       ],
@@ -263,7 +307,7 @@ class _Overview extends StatelessWidget {
               _fit(
                 weekday.format(day),
                 size: 11,
-                color: day == today ? _accent : _muted,
+                color: day == (archiveDate ?? today) ? _accent : _muted,
               ),
           ],
         ),
@@ -373,6 +417,9 @@ class _Overview extends StatelessWidget {
     String date,
     NumberFormat format,
   ) {
+    if (archiveDate != null && group.first.isAfter(today)) {
+      return const SizedBox.shrink();
+    }
     final entries = group.map((day) => data.entries[day]).whereType<Entry>();
     final mood = _mean(entries.map((entry) => entry.mood).whereType<int>());
     final color = _moodColors[mood?.round() ?? 0];
@@ -407,8 +454,10 @@ class _Overview extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            _fit(label, color: group.last == today ? _accent : _muted),
+            if (archiveDate == null) ...[
+              const SizedBox(height: 8),
+              _fit(label, color: group.last == today ? _accent : _muted),
+            ],
           ],
         ),
       ),

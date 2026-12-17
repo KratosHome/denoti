@@ -601,5 +601,13 @@
   "goalInactive": "Dieser Bereich ist ausgeblendet. Erinnerungen sind pausiert.",
   "goalProgressTitle": "Zielfortschritt",
   "goalOpenEntry": "Eintrag öffnen",
-  "goalCountedToday": "Heute zählt schon mit"
+  "goalCountedToday": "Heute zählt schon mit",
+  "calendarFirstTitle": "Hier erscheinen deine Einträge",
+  "calendarFirstHint": "Schreibe deinen ersten Eintrag. Du findest ihn später über das Datum wieder.",
+  "calendarFirstAction": "Zum ersten Eintrag",
+  "calendarNoMatches": "Für diesen Bereich gibt es in diesem Monat keine Einträge.",
+  "calendarClearFilter": "Alle Bereiche anzeigen",
+  "calendarToday": "Zu heute",
+  "archiveWeek": "Wochenstatistik",
+  "archiveWeekEmpty": "Für diese Woche gibt es keine Einträge."
 }

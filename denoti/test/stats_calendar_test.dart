@@ -176,6 +176,13 @@ void main() {
     expect(_key('weekly-area-cycle'), findsNothing);
     expect(_key('weekly-area-love'), findsNothing);
     await tester.tapItem('stats-calendar');
+    expect(_key('calendar-first'), findsOneWidget);
+    expect(_key('calendar-filter'), findsNothing);
+    expect(_mark(today), findsNothing);
+    final older = DateTime(today.year, today.month - 1, 1);
+    store.saveDay(older, (mood: 3, note: 'Test'), const {});
+    await tester.tapItem('stats-overview');
+    await tester.tapItem('stats-calendar');
     expect(_key('calendar-day-${_date(today)}'), findsOneWidget);
     expect(_mark(today), findsNothing);
     await tester.tapItem('calendar-filter');

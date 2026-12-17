@@ -190,9 +190,10 @@ void main() {
       expect(_key('recent-$iso'), findsNothing);
       _expectNoPrivateDetails();
       await t.choose('stats-calendar');
-      expect(_key('calendar-day-$iso'), findsOneWidget);
+      expect(_key('calendar-day-$iso'), findsNothing);
       expect(_key('calendar-mark-$iso'), findsNothing);
-      expect(find.text(_s.monthEmpty), findsOneWidget);
+      expect(find.text(_s.calendarFirstTitle), findsOneWidget);
+      expect(_key('calendar-filter'), findsNothing);
       _expectNoPrivateDetails();
     },
   );

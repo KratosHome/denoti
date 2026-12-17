@@ -1905,4 +1905,29 @@ class StringsTh extends Strings {
 
   @override
   String get goalCountedToday => 'นับของวันนี้แล้ว';
+
+  @override
+  String get calendarFirstTitle => 'บันทึกของคุณจะปรากฏที่นี่';
+
+  @override
+  String get calendarFirstHint =>
+      'เขียนบันทึกแรก แล้วคุณจะค้นหาตามวันที่ได้ในภายหลัง';
+
+  @override
+  String get calendarFirstAction => 'เขียนบันทึกแรก';
+
+  @override
+  String get calendarNoMatches => 'เดือนนี้ไม่มีบันทึกในด้านที่เลือก';
+
+  @override
+  String get calendarClearFilter => 'แสดงทุกด้าน';
+
+  @override
+  String get calendarToday => 'ไปที่วันนี้';
+
+  @override
+  String get archiveWeek => 'สถิติประจำสัปดาห์';
+
+  @override
+  String get archiveWeekEmpty => 'ไม่มีบันทึกในสัปดาห์นี้';
 }

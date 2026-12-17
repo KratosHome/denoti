@@ -1927,4 +1927,30 @@ class StringsPt extends Strings {
 
   @override
   String get goalCountedToday => 'O dia de hoje já foi contabilizado';
+
+  @override
+  String get calendarFirstTitle => 'Seus registros aparecerão aqui';
+
+  @override
+  String get calendarFirstHint =>
+      'Crie seu primeiro registro para encontrá-lo depois pela data.';
+
+  @override
+  String get calendarFirstAction => 'Criar o primeiro registro';
+
+  @override
+  String get calendarNoMatches =>
+      'Nenhum registro na área selecionada neste mês.';
+
+  @override
+  String get calendarClearFilter => 'Mostrar todas as áreas';
+
+  @override
+  String get calendarToday => 'Ir para hoje';
+
+  @override
+  String get archiveWeek => 'Estatísticas da semana';
+
+  @override
+  String get archiveWeekEmpty => 'Nenhum registro nesta semana.';
 }

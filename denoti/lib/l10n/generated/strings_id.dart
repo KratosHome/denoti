@@ -1927,4 +1927,30 @@ class StringsId extends Strings {
 
   @override
   String get goalCountedToday => 'Hari ini sudah dihitung';
+
+  @override
+  String get calendarFirstTitle => 'Entrimu akan muncul di sini';
+
+  @override
+  String get calendarFirstHint =>
+      'Buat entri pertamamu agar nanti bisa kamu cari berdasarkan tanggal.';
+
+  @override
+  String get calendarFirstAction => 'Buat entri pertama';
+
+  @override
+  String get calendarNoMatches =>
+      'Tidak ada entri untuk aspek yang dipilih pada bulan ini.';
+
+  @override
+  String get calendarClearFilter => 'Tampilkan semua aspek';
+
+  @override
+  String get calendarToday => 'Ke hari ini';
+
+  @override
+  String get archiveWeek => 'Statistik mingguan';
+
+  @override
+  String get archiveWeekEmpty => 'Tidak ada entri untuk minggu ini.';
 }

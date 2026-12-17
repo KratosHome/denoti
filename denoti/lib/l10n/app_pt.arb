@@ -601,5 +601,13 @@
   "goalInactive": "A área está oculta. Os lembretes estão pausados.",
   "goalProgressTitle": "Progresso da meta",
   "goalOpenEntry": "Abrir registro",
-  "goalCountedToday": "O dia de hoje já foi contabilizado"
+  "goalCountedToday": "O dia de hoje já foi contabilizado",
+  "calendarFirstTitle": "Seus registros aparecerão aqui",
+  "calendarFirstHint": "Crie seu primeiro registro para encontrá-lo depois pela data.",
+  "calendarFirstAction": "Criar o primeiro registro",
+  "calendarNoMatches": "Nenhum registro na área selecionada neste mês.",
+  "calendarClearFilter": "Mostrar todas as áreas",
+  "calendarToday": "Ir para hoje",
+  "archiveWeek": "Estatísticas da semana",
+  "archiveWeekEmpty": "Nenhum registro nesta semana."
 }

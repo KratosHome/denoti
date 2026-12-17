@@ -1918,4 +1918,30 @@ class StringsEn extends Strings {
 
   @override
   String get goalCountedToday => 'Today already counts';
+
+  @override
+  String get calendarFirstTitle => 'Your entries will appear here';
+
+  @override
+  String get calendarFirstHint =>
+      'Write your first entry. You can find it by date later.';
+
+  @override
+  String get calendarFirstAction => 'Write your first entry';
+
+  @override
+  String get calendarNoMatches =>
+      'No entries for the selected area this month.';
+
+  @override
+  String get calendarClearFilter => 'Show all areas';
+
+  @override
+  String get calendarToday => 'Go to today';
+
+  @override
+  String get archiveWeek => 'Weekly stats';
+
+  @override
+  String get archiveWeekEmpty => 'No entries this week.';
 }

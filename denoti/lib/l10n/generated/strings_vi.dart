@@ -1919,4 +1919,30 @@ class StringsVi extends Strings {
 
   @override
   String get goalCountedToday => 'Đã tính cho hôm nay';
+
+  @override
+  String get calendarFirstTitle => 'Các trang nhật ký sẽ hiện ở đây';
+
+  @override
+  String get calendarFirstHint =>
+      'Viết trang nhật ký đầu tiên để sau này bạn có thể tìm lại theo ngày.';
+
+  @override
+  String get calendarFirstAction => 'Viết trang nhật ký đầu tiên';
+
+  @override
+  String get calendarNoMatches =>
+      'Tháng này không có trang nhật ký nào cho mục đã chọn.';
+
+  @override
+  String get calendarClearFilter => 'Hiện tất cả các mục';
+
+  @override
+  String get calendarToday => 'Về hôm nay';
+
+  @override
+  String get archiveWeek => 'Thống kê tuần';
+
+  @override
+  String get archiveWeekEmpty => 'Tuần này không có trang nhật ký nào.';
 }

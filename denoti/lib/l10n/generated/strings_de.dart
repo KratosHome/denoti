@@ -1940,4 +1940,30 @@ class StringsDe extends Strings {
 
   @override
   String get goalCountedToday => 'Heute zählt schon mit';
+
+  @override
+  String get calendarFirstTitle => 'Hier erscheinen deine Einträge';
+
+  @override
+  String get calendarFirstHint =>
+      'Schreibe deinen ersten Eintrag. Du findest ihn später über das Datum wieder.';
+
+  @override
+  String get calendarFirstAction => 'Zum ersten Eintrag';
+
+  @override
+  String get calendarNoMatches =>
+      'Für diesen Bereich gibt es in diesem Monat keine Einträge.';
+
+  @override
+  String get calendarClearFilter => 'Alle Bereiche anzeigen';
+
+  @override
+  String get calendarToday => 'Zu heute';
+
+  @override
+  String get archiveWeek => 'Wochenstatistik';
+
+  @override
+  String get archiveWeekEmpty => 'Für diese Woche gibt es keine Einträge.';
 }

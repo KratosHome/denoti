@@ -601,5 +601,13 @@
   "goalInactive": "Ce domaine est masqué. Les rappels sont en pause.",
   "goalProgressTitle": "Progression de l’objectif",
   "goalOpenEntry": "Ouvrir l’entrée",
-  "goalCountedToday": "La journée d’aujourd’hui compte déjà"
+  "goalCountedToday": "La journée d’aujourd’hui compte déjà",
+  "calendarFirstTitle": "Tes entrées apparaîtront ici",
+  "calendarFirstHint": "Rédige ta première entrée pour la retrouver plus tard par date.",
+  "calendarFirstAction": "Créer ma première entrée",
+  "calendarNoMatches": "Aucune entrée ce mois-ci pour le domaine choisi.",
+  "calendarClearFilter": "Afficher tous les domaines",
+  "calendarToday": "Revenir à aujourd’hui",
+  "archiveWeek": "Statistiques de la semaine",
+  "archiveWeekEmpty": "Aucune entrée cette semaine."
 }

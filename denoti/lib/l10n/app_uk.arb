@@ -601,5 +601,13 @@
   "goalInactive": "Сфера прихована. Нагадування призупинено.",
   "goalProgressTitle": "Прогрес цілі",
   "goalOpenEntry": "Відкрити запис",
-  "goalCountedToday": "Сьогодні вже зараховано"
+  "goalCountedToday": "Сьогодні вже зараховано",
+  "calendarFirstTitle": "Тут будуть твої записи",
+  "calendarFirstHint": "Зроби перший запис, щоб потім знайти його за датою.",
+  "calendarFirstAction": "До першого запису",
+  "calendarNoMatches": "За цей місяць у вибраній сфері немає записів.",
+  "calendarClearFilter": "Показати всі сфери",
+  "calendarToday": "До сьогодні",
+  "archiveWeek": "Статистика тижня",
+  "archiveWeekEmpty": "За цей тиждень немає записів."
 }

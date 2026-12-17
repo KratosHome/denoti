@@ -46,8 +46,10 @@ void main() {
       await tab(2);
       await tester.tap(find.byKey(const ValueKey('stats-calendar')));
       await tester.pumpAndSettle();
-      expect(find.text('Цього місяця записів ще немає'), findsOneWidget);
-      await tab(0);
+      expect(find.text('Тут будуть твої записи'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('calendar-first-action')));
+      await tester.pumpAndSettle();
+      expect(find.text('Мій день'), findsOneWidget);
       expect(find.text('Вечірня прогулянка'), findsOneWidget);
       await tester.ensureVisible(find.text('Зберегти'));
       await tester.tap(find.text('Зберегти'));

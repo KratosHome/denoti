@@ -1914,4 +1914,30 @@ class StringsUk extends Strings {
 
   @override
   String get goalCountedToday => 'Сьогодні вже зараховано';
+
+  @override
+  String get calendarFirstTitle => 'Тут будуть твої записи';
+
+  @override
+  String get calendarFirstHint =>
+      'Зроби перший запис, щоб потім знайти його за датою.';
+
+  @override
+  String get calendarFirstAction => 'До першого запису';
+
+  @override
+  String get calendarNoMatches =>
+      'За цей місяць у вибраній сфері немає записів.';
+
+  @override
+  String get calendarClearFilter => 'Показати всі сфери';
+
+  @override
+  String get calendarToday => 'До сьогодні';
+
+  @override
+  String get archiveWeek => 'Статистика тижня';
+
+  @override
+  String get archiveWeekEmpty => 'За цей тиждень немає записів.';
 }

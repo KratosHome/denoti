@@ -601,5 +601,13 @@
   "goalInactive": "पहलू छिपा हुआ है। रिमाइंडर फ़िलहाल रोक दिए गए हैं।",
   "goalProgressTitle": "लक्ष्य की प्रगति",
   "goalOpenEntry": "प्रविष्टि खोलें",
-  "goalCountedToday": "आज का दिन गिना जा चुका है"
+  "goalCountedToday": "आज का दिन गिना जा चुका है",
+  "calendarFirstTitle": "आपकी प्रविष्टियाँ यहाँ दिखेंगी",
+  "calendarFirstHint": "अपनी पहली प्रविष्टि लिखें ताकि बाद में उसे तारीख से ढूँढ सकें।",
+  "calendarFirstAction": "पहली प्रविष्टि लिखें",
+  "calendarNoMatches": "इस महीने चुने गए पहलू के लिए कोई प्रविष्टि नहीं है।",
+  "calendarClearFilter": "सभी पहलू दिखाएँ",
+  "calendarToday": "आज की तारीख पर जाएँ",
+  "archiveWeek": "हफ़्ते के आँकड़े",
+  "archiveWeekEmpty": "इस हफ़्ते कोई प्रविष्टि नहीं है।"
 }

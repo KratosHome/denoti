@@ -1903,4 +1903,29 @@ class StringsAr extends Strings {
 
   @override
   String get goalCountedToday => 'تم احتساب اليوم بالفعل';
+
+  @override
+  String get calendarFirstTitle => 'ستظهر تدويناتك هنا';
+
+  @override
+  String get calendarFirstHint =>
+      'اكتب تدوينتك الأولى لتجدها لاحقًا حسب التاريخ.';
+
+  @override
+  String get calendarFirstAction => 'اكتب تدوينتك الأولى';
+
+  @override
+  String get calendarNoMatches => 'لا توجد تدوينات للجانب المحدد في هذا الشهر.';
+
+  @override
+  String get calendarClearFilter => 'عرض كل الجوانب';
+
+  @override
+  String get calendarToday => 'الانتقال إلى اليوم';
+
+  @override
+  String get archiveWeek => 'إحصاءات الأسبوع';
+
+  @override
+  String get archiveWeekEmpty => 'لا توجد تدوينات لهذا الأسبوع.';
 }

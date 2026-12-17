@@ -601,5 +601,13 @@
   "goalInactive": "L’ambito è nascosto. I promemoria sono in pausa.",
   "goalProgressTitle": "Progressi verso l’obiettivo",
   "goalOpenEntry": "Apri pagina",
-  "goalCountedToday": "Oggi è già stato conteggiato"
+  "goalCountedToday": "Oggi è già stato conteggiato",
+  "calendarFirstTitle": "Qui appariranno le tue pagine",
+  "calendarFirstHint": "Scrivi la prima pagina. Potrai ritrovarla per data.",
+  "calendarFirstAction": "Scrivi la prima pagina",
+  "calendarNoMatches": "Nessuna pagina per l’ambito scelto in questo mese.",
+  "calendarClearFilter": "Mostra tutti gli ambiti",
+  "calendarToday": "Vai a oggi",
+  "archiveWeek": "Statistiche settimanali",
+  "archiveWeekEmpty": "Nessuna pagina questa settimana."
 }

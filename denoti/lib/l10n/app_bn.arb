@@ -601,5 +601,13 @@
   "goalInactive": "বিষয়টি লুকানো আছে। রিমাইন্ডার আপাতত বন্ধ।",
   "goalProgressTitle": "লক্ষ্যের অগ্রগতি",
   "goalOpenEntry": "লেখা খুলুন",
-  "goalCountedToday": "আজকের দিনটি ইতিমধ্যে গোনা হয়েছে"
+  "goalCountedToday": "আজকের দিনটি ইতিমধ্যে গোনা হয়েছে",
+  "calendarFirstTitle": "আপনার লেখাগুলো এখানে দেখা যাবে",
+  "calendarFirstHint": "প্রথম লেখাটি যোগ করুন। পরে তারিখ দিয়ে খুঁজে পাবেন।",
+  "calendarFirstAction": "প্রথম লেখা যোগ করুন",
+  "calendarNoMatches": "এই মাসে নির্বাচিত বিষয়ে কোনো লেখা নেই।",
+  "calendarClearFilter": "সব বিষয় দেখান",
+  "calendarToday": "আজকের তারিখে যান",
+  "archiveWeek": "সপ্তাহের পরিসংখ্যান",
+  "archiveWeekEmpty": "এই সপ্তাহে কোনো লেখা নেই।"
 }

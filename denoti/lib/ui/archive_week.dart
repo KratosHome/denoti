@@ -1,0 +1,169 @@
+part of 'insights.dart';
+
+Future<DateTime?> _showArchiveWeek(
+  BuildContext context,
+  JournalStore store,
+  DateTime selected,
+  DateTime today,
+) => Navigator.push<DateTime>(
+  context,
+  MaterialPageRoute(
+    builder: (_) =>
+        _ArchiveWeek(store: store, selected: selected, today: today),
+  ),
+);
+
+class _ArchiveWeek extends StatefulWidget {
+  const _ArchiveWeek({
+    required this.store,
+    required this.selected,
+    required this.today,
+  });
+
+  final JournalStore store;
+  final DateTime selected;
+  final DateTime today;
+
+  @override
+  State<_ArchiveWeek> createState() => _ArchiveWeekState();
+}
+
+class _ArchiveWeekState extends State<_ArchiveWeek> {
+  late final DateTime _monday = DayGoal.monday(widget.selected);
+  _RangeData? _data;
+
+  @override
+  void initState() {
+    super.initState();
+    _read();
+  }
+
+  void _read() {
+    final sunday = _offset(_monday, 6);
+    final last = sunday.isAfter(widget.today) ? widget.today : sunday;
+    try {
+      _data = _readRange(widget.store, _monday, last);
+    } on Object {
+      _data = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final data = _data;
+    return Scaffold(
+      key: const ValueKey('archive-week-page'),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 16, 12),
+                  child: Row(
+                    children: [
+                      const BackButton(
+                        key: ValueKey('archive-week-back'),
+                        color: _accent,
+                      ),
+                      Expanded(
+                        child: Text(
+                          s.archiveWeek,
+                          style: _heading.copyWith(fontSize: 23),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                    child: data == null
+                        ? _panel(
+                            Column(
+                              children: [
+                                Text(s.readError, style: _sub),
+                                TextButton(
+                                  onPressed: () => setState(_read),
+                                  child: Text(s.retry),
+                                ),
+                              ],
+                            ),
+                          )
+                        : _Overview(
+                            data: data,
+                            first: _monday,
+                            today: widget.today,
+                            period: _Period.week,
+                            archiveDate: widget.selected,
+                            onEdit: (day) => Navigator.pop(context, day),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _archiveRange(Strings s, DateTime monday, DateTime sunday) {
+  final withYear = DateFormat.yMMMd(s.localeName);
+  final start = monday.year == sunday.year
+      ? DateFormat.MMMd(s.localeName)
+      : withYear;
+  return '${start.format(monday)} – ${withYear.format(sunday)}';
+}
+
+class _ArchiveDate extends StatelessWidget {
+  const _ArchiveDate({
+    required this.day,
+    required this.selected,
+    required this.future,
+  });
+
+  final DateTime day;
+  final bool selected;
+  final bool future;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Strings.of(context).localeName;
+    final color = future ? const Color(0xff747c98) : _muted;
+    return Semantics(
+      key: selected ? const ValueKey('archive-week-selected') : null,
+      label: DateFormat.yMMMMEEEEd(locale).format(day),
+      selected: selected,
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          _fit(
+            DateFormat.E(locale).format(day),
+            size: 12,
+            color: selected ? _accent : color,
+          ),
+          const SizedBox(height: 4),
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: selected ? _accent : null,
+              shape: BoxShape.circle,
+            ),
+            padding: const EdgeInsets.all(3),
+            child: _fit(
+              NumberFormat.decimalPattern(locale).format(day.day),
+              size: 14,
+              color: selected ? _ink : color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

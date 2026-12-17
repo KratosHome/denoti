@@ -1919,4 +1919,29 @@ class StringsTr extends Strings {
 
   @override
   String get goalCountedToday => 'Bugün zaten sayıldı';
+
+  @override
+  String get calendarFirstTitle => 'Kayıtların burada görünecek';
+
+  @override
+  String get calendarFirstHint =>
+      'İlk kaydını oluştur. Daha sonra tarihe göre bulabilirsin.';
+
+  @override
+  String get calendarFirstAction => 'İlk kaydı oluştur';
+
+  @override
+  String get calendarNoMatches => 'Bu ay seçili alanda kayıt yok.';
+
+  @override
+  String get calendarClearFilter => 'Tüm alanları göster';
+
+  @override
+  String get calendarToday => 'Bugüne git';
+
+  @override
+  String get archiveWeek => 'Haftalık istatistikler';
+
+  @override
+  String get archiveWeekEmpty => 'Bu haftaya ait kayıt yok.';
 }

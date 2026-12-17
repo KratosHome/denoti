@@ -1917,4 +1917,29 @@ class StringsBn extends Strings {
 
   @override
   String get goalCountedToday => 'আজকের দিনটি ইতিমধ্যে গোনা হয়েছে';
+
+  @override
+  String get calendarFirstTitle => 'আপনার লেখাগুলো এখানে দেখা যাবে';
+
+  @override
+  String get calendarFirstHint =>
+      'প্রথম লেখাটি যোগ করুন। পরে তারিখ দিয়ে খুঁজে পাবেন।';
+
+  @override
+  String get calendarFirstAction => 'প্রথম লেখা যোগ করুন';
+
+  @override
+  String get calendarNoMatches => 'এই মাসে নির্বাচিত বিষয়ে কোনো লেখা নেই।';
+
+  @override
+  String get calendarClearFilter => 'সব বিষয় দেখান';
+
+  @override
+  String get calendarToday => 'আজকের তারিখে যান';
+
+  @override
+  String get archiveWeek => 'সপ্তাহের পরিসংখ্যান';
+
+  @override
+  String get archiveWeekEmpty => 'এই সপ্তাহে কোনো লেখা নেই।';
 }

@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
+import 'package:denoti/ui/protection.dart';
 import 'package:denoti/ui/voice_note.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +18,7 @@ class _Microphone {
   String state = 'idle';
   String? failure;
   int duration = 0;
+  Completer<void>? pendingPlay;
 
   _Microphone() {
     messenger.setMockMethodCallHandler(voiceChannel, (call) async {
@@ -36,6 +41,7 @@ class _Microphone {
         case 'stopPlayback':
           state = 'paused';
         case 'play':
+          if (pendingPlay case final pending?) await pending.future;
           state = 'playing';
         case 'pausePlayback':
           state = 'playbackPaused';
@@ -77,10 +83,25 @@ void main() {
   late _Microphone mic;
   VoiceClip? result;
 
+  ProtectionController access() {
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final controller =
+        ProtectionController(
+            store,
+            const OptionalMethodChannel('test/voice-access'),
+          )
+          ..loading = false
+          ..locked = false;
+    addTearDown(controller.dispose);
+    return controller;
+  }
+
   Future<void> open(
     WidgetTester t, {
     bool readOnly = false,
     bool existing = false,
+    ProtectionController? protection,
     String language = 'uk',
     Size size = const Size(402, 874),
   }) async {
@@ -89,28 +110,31 @@ void main() {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = size;
     addTearDown(t.view.reset);
-    await t.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: Strings.localizationsDelegates,
-        supportedLocales: Strings.supportedLocales,
-        locale: Locale(language),
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              onPressed: () async {
-                result = await showVoiceNote(
-                  context,
-                  DateTime(2026, 12, 15),
-                  initial: existing ? mic.clip : null,
-                  durationMs: existing ? 38000 : 0,
-                  readOnly: readOnly,
-                );
-              },
-              child: const Text('open'),
-            ),
+    final app = MaterialApp(
+      localizationsDelegates: Strings.localizationsDelegates,
+      supportedLocales: Strings.supportedLocales,
+      locale: Locale(language),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              result = await showVoiceNote(
+                context,
+                DateTime(2026, 12, 15),
+                initial: existing ? mic.clip : null,
+                durationMs: existing ? 38000 : 0,
+                readOnly: readOnly,
+              );
+            },
+            child: const Text('open'),
           ),
         ),
       ),
+    );
+    await t.pumpWidget(
+      protection == null
+          ? app
+          : ProtectionScope(notifier: protection, child: app),
     );
     await t.pumpAndSettle();
     await t.tap(find.text('open'));
@@ -163,6 +187,70 @@ void main() {
       expect(mic.calls.last.method, 'cancel');
     },
   );
+
+  testWidgets(
+    'Concealing an archive pauses audio immediately and never auto-resumes',
+    (t) async {
+      final controller = access();
+      await open(t, protection: controller, readOnly: true, existing: true);
+      await t.voiceTap('play');
+      expect(mic.state, 'playing');
+      controller.didChangeAppLifecycleState(AppLifecycleState.hidden);
+      expect(mic.state, 'playbackPaused');
+      await t.pumpAndSettle();
+      final count = mic.calls.length;
+      await t.pump(const Duration(seconds: 1));
+      expect(mic.calls, hasLength(count));
+      await t.voiceTap('play');
+      expect(mic.calls, hasLength(count));
+      controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(mic.state, 'playbackPaused');
+      expect(mic.calls.where((c) => c.method == 'play'), hasLength(1));
+      await t.voiceTap('play');
+      expect(mic.state, 'playing');
+      expect(
+        mic.calls.lastWhere((c) => c.method == 'play').arguments['positionMs'],
+        700,
+      );
+      await t.voiceTap('close');
+    },
+  );
+
+  testWidgets('An in-flight play cannot resume after the app was hidden', (
+    t,
+  ) async {
+    final controller = access();
+    await open(t, protection: controller, existing: true, readOnly: true);
+    mic.pendingPlay = Completer<void>();
+    await t.voiceTap('play');
+    expect(mic.calls.single.method, 'play');
+    controller.didChangeAppLifecycleState(AppLifecycleState.inactive);
+    controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    mic.pendingPlay!.complete();
+    await t.pumpAndSettle();
+    expect(mic.state, 'playbackPaused');
+    expect(mic.calls.last.method, 'pausePlayback');
+    expect(_key('play'), findsOneWidget);
+    await t.voiceTap('close');
+  });
+
+  testWidgets('Locking a recording preview keeps its unfinished take', (
+    t,
+  ) async {
+    final controller = access()..enabled = true;
+    await open(t, protection: controller);
+    await t.voiceTap('start');
+    await t.voiceTap('pause');
+    await t.voiceTap('play');
+    controller.lock();
+    await t.pumpAndSettle();
+    expect(mic.state, 'playbackPaused');
+    expect(mic.calls.any((c) => c.method == 'cancel'), isFalse);
+    expect(_key('attach'), findsOneWidget);
+    await t.voiceTap('close');
+    await t.voiceTap('discard');
+  });
 
   testWidgets(
     'Back pauses recording. Discard releases only the temporary clip',

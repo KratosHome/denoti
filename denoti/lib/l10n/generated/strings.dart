@@ -3741,6 +3741,54 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Today already counts'**
   String get goalCountedToday;
+
+  /// No description provided for @calendarFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entries will appear here'**
+  String get calendarFirstTitle;
+
+  /// No description provided for @calendarFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your first entry. You can find it by date later.'**
+  String get calendarFirstHint;
+
+  /// No description provided for @calendarFirstAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your first entry'**
+  String get calendarFirstAction;
+
+  /// No description provided for @calendarNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries for the selected area this month.'**
+  String get calendarNoMatches;
+
+  /// No description provided for @calendarClearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all areas'**
+  String get calendarClearFilter;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to today'**
+  String get calendarToday;
+
+  /// No description provided for @archiveWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly stats'**
+  String get archiveWeek;
+
+  /// No description provided for @archiveWeekEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries this week.'**
+  String get archiveWeekEmpty;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

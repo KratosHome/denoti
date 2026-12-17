@@ -2,6 +2,147 @@ part of 'insights.dart';
 
 enum _MarkMode { dots, scores, faces }
 
+// An area may have used more than one scale during the displayed month.
+Set<AreaScale> _calendarScales(_RangeData data, Area area) {
+  final scales = {
+    for (final day in data.byDay.values)
+      if (day[area.id] case final entry? when entry.rating != null) entry.scale,
+  };
+  return scales.isEmpty ? {area.scale} : scales;
+}
+
+class _FirstEntry extends StatelessWidget {
+  const _FirstEntry({required this.onStart});
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return Material(
+      key: const ValueKey('calendar-first'),
+      color: const Color(0xff181d32),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: Color(0xff303750)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 26),
+                child: AspectRatio(
+                  aspectRatio: 2.05,
+                  child: Image.asset(
+                    'assets/landscape.png',
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+              ),
+              Container(
+                width: 62,
+                height: 62,
+                decoration: BoxDecoration(
+                  color: const Color(0xff312d4c),
+                  border: Border.all(color: const Color(0xff514867)),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.calendar_month_outlined,
+                  color: _accent,
+                  size: 30,
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  s.calendarFirstTitle,
+                  style: _heading.copyWith(fontSize: 22),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  s.calendarFirstHint,
+                  style: _sub.copyWith(fontSize: 16),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  key: const ValueKey('calendar-first-action'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _accent,
+                    foregroundColor: _ink,
+                    minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: onStart,
+                  child: Text(
+                    s.calendarFirstAction,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyPeriod extends StatelessWidget {
+  const _EmptyPeriod({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.action,
+    required this.onPressed,
+  });
+  final String title, action;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => _panel(
+    Column(
+      children: [
+        Icon(icon, color: _accent, size: 26),
+        const SizedBox(height: 8),
+        Text(
+          title,
+          style: _sub.copyWith(fontSize: 15),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        TextButton(
+          key: const ValueKey('calendar-empty-action'),
+          onPressed: onPressed,
+          child: Text(
+            action,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _accent, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _Calendar extends StatelessWidget {
   const _Calendar({
     required this.data,
@@ -10,6 +151,7 @@ class _Calendar extends StatelessWidget {
     required this.today,
     required this.mode,
     required this.onMonth,
+    required this.onToday,
     required this.onSelect,
     required this.onFilter,
     required this.onMode,
@@ -21,24 +163,29 @@ class _Calendar extends StatelessWidget {
   final DateTime selected, today;
   final _MarkMode mode;
   final ValueChanged<int> onMonth;
+  final VoidCallback onToday;
   final ValueChanged<DateTime> onSelect, onEdit;
-  final ValueChanged<String> onFilter;
+  final ValueChanged<String?> onFilter;
   final ValueChanged<_MarkMode> onMode;
-
-  bool get hearts => area?.scale == AreaScale.hearts;
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final first = DateTime(selected.year, selected.month);
     final last = DateTime(first.year, first.month + 1, 0);
-    final leading =
-        (first.weekday -
-            MaterialLocalizations.of(context).firstDayOfWeekIndex) %
-        7;
+    final leading = first.weekday - DateTime.monday;
+    final scales = area == null
+        ? const <AreaScale>{}
+        : _calendarScales(data, area!);
+    final hearts =
+        area?.scale == AreaScale.hearts &&
+        scales.every((scale) => scale == AreaScale.hearts);
     final number = NumberFormat.decimalPattern(s.localeName);
     final date = DateFormat.MMMMEEEEd(s.localeName);
     final weekday = DateFormat.E(s.localeName);
+    final noMatches =
+        area != null &&
+        !data.byDay.values.any((values) => values[area!.id]?.isEmpty == false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -57,7 +204,10 @@ class _Calendar extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        DateFormat.yMMMM(s.localeName).format(first),
+                        _dateLabel(
+                          DateFormat.yMMMM(s.localeName).format(first),
+                          s,
+                        ),
                         style: _heading,
                       ),
                     ),
@@ -150,30 +300,47 @@ class _Calendar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 7),
-        _legend(s),
-        const SizedBox(height: 8),
-        _preview(
-          s,
-          selected,
-          data,
-          number,
-          today,
-          onEdit,
-          empty: area != null
-              ? s.calendarAreaEmpty
-              : data.entries.isEmpty
-              ? s.monthEmpty
-              : s.noEntry,
-          filter: area,
-          onDetails: () =>
-              _showDayDetails(context, selected, data, today, onEdit),
-        ),
+        if (data.entries.isEmpty) ...[
+          const SizedBox(height: 16),
+          _EmptyPeriod(
+            key: const ValueKey('calendar-month-empty'),
+            title: s.monthEmpty,
+            icon: Icons.calendar_month_outlined,
+            action: last.isBefore(today) ? s.calendarToday : s.editDay,
+            onPressed: last.isBefore(today) ? onToday : () => onEdit(today),
+          ),
+        ] else if (noMatches) ...[
+          const SizedBox(height: 16),
+          _EmptyPeriod(
+            key: const ValueKey('calendar-no-matches'),
+            title: s.calendarNoMatches,
+            icon: Icons.filter_alt_off_outlined,
+            action: s.calendarClearFilter,
+            onPressed: () => onFilter(null),
+          ),
+        ] else ...[
+          const SizedBox(height: 7),
+          _legend(s, scales),
+          const SizedBox(height: 8),
+          _preview(
+            s,
+            selected,
+            data,
+            number,
+            today,
+            onEdit,
+            empty: area != null ? s.calendarAreaEmpty : s.noEntry,
+            filter: area,
+            mode: mode,
+            onDetails: () =>
+                _showDayDetails(context, selected, data, today, onEdit),
+          ),
+        ],
       ],
     );
   }
 
-  Widget _legend(Strings s) {
+  Widget _legend(Strings s, Set<AreaScale> scales) {
     final active = data.areas.where(
       (a) => data.byDay.values.any((v) => v[a.id]?.isEmpty == false),
     );
@@ -213,11 +380,12 @@ class _Calendar extends StatelessWidget {
     }
     final caption = mode == _MarkMode.dots
         ? s.calendarDotsHint
-        : hearts
+        : scales.length == 1 && scales.contains(AreaScale.hearts)
         ? s.calendarHeartHint
         : [
             area == null ? s.calendarMood : s.calendarAreaScore,
             mode == _MarkMode.faces ? s.faces : s.points,
+            if (scales.contains(AreaScale.hearts)) s.hearts,
           ].join(' · ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -365,7 +533,7 @@ class _Calendar extends StatelessWidget {
         color: color,
       );
     }
-    if (mode == _MarkMode.faces && !hearts) {
+    if (mode == _MarkMode.faces) {
       return FaceIcon(rating, color: color, size: 18);
     }
     return Text(

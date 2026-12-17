@@ -601,5 +601,13 @@
   "goalInactive": "ด้านนี้ถูกซ่อน พักการแจ้งเตือนชั่วคราว",
   "goalProgressTitle": "ความคืบหน้าของเป้าหมาย",
   "goalOpenEntry": "เปิดบันทึก",
-  "goalCountedToday": "นับของวันนี้แล้ว"
+  "goalCountedToday": "นับของวันนี้แล้ว",
+  "calendarFirstTitle": "บันทึกของคุณจะปรากฏที่นี่",
+  "calendarFirstHint": "เขียนบันทึกแรก แล้วคุณจะค้นหาตามวันที่ได้ในภายหลัง",
+  "calendarFirstAction": "เขียนบันทึกแรก",
+  "calendarNoMatches": "เดือนนี้ไม่มีบันทึกในด้านที่เลือก",
+  "calendarClearFilter": "แสดงทุกด้าน",
+  "calendarToday": "ไปที่วันนี้",
+  "archiveWeek": "สถิติประจำสัปดาห์",
+  "archiveWeekEmpty": "ไม่มีบันทึกในสัปดาห์นี้"
 }

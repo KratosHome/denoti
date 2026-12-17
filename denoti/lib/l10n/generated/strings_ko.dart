@@ -1853,4 +1853,28 @@ class StringsKo extends Strings {
 
   @override
   String get goalCountedToday => '오늘은 이미 인정됐어요';
+
+  @override
+  String get calendarFirstTitle => '여기에 기록이 표시돼요';
+
+  @override
+  String get calendarFirstHint => '첫 기록을 남겨 보세요. 나중에 날짜로 찾을 수 있어요.';
+
+  @override
+  String get calendarFirstAction => '첫 기록 쓰기';
+
+  @override
+  String get calendarNoMatches => '이 달에는 선택한 영역의 기록이 없어요.';
+
+  @override
+  String get calendarClearFilter => '모든 영역 보기';
+
+  @override
+  String get calendarToday => '오늘로 이동';
+
+  @override
+  String get archiveWeek => '주간 통계';
+
+  @override
+  String get archiveWeekEmpty => '이 주에는 기록이 없어요.';
 }

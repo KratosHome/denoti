@@ -601,5 +601,13 @@
   "goalInactive": "Alan gizli. Hatırlatmalar duraklatıldı.",
   "goalProgressTitle": "Hedef ilerlemesi",
   "goalOpenEntry": "Kaydı aç",
-  "goalCountedToday": "Bugün zaten sayıldı"
+  "goalCountedToday": "Bugün zaten sayıldı",
+  "calendarFirstTitle": "Kayıtların burada görünecek",
+  "calendarFirstHint": "İlk kaydını oluştur. Daha sonra tarihe göre bulabilirsin.",
+  "calendarFirstAction": "İlk kaydı oluştur",
+  "calendarNoMatches": "Bu ay seçili alanda kayıt yok.",
+  "calendarClearFilter": "Tüm alanları göster",
+  "calendarToday": "Bugüne git",
+  "archiveWeek": "Haftalık istatistikler",
+  "archiveWeekEmpty": "Bu haftaya ait kayıt yok."
 }

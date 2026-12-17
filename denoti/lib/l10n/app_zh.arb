@@ -601,5 +601,13 @@
   "goalInactive": "分类已隐藏，提醒已暂停。",
   "goalProgressTitle": "目标进度",
   "goalOpenEntry": "打开记录",
-  "goalCountedToday": "今天已计入"
+  "goalCountedToday": "今天已计入",
+  "calendarFirstTitle": "你的日记会显示在这里",
+  "calendarFirstHint": "写下第一篇日记，以后就能按日期查找。",
+  "calendarFirstAction": "写第一篇日记",
+  "calendarNoMatches": "所选分类在这个月没有日记。",
+  "calendarClearFilter": "显示全部分类",
+  "calendarToday": "回到今天",
+  "archiveWeek": "每周统计",
+  "archiveWeekEmpty": "这一周没有日记。"
 }

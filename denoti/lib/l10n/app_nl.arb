@@ -601,5 +601,13 @@
   "goalInactive": "Dit levensgebied is verborgen. Herinneringen zijn gepauzeerd.",
   "goalProgressTitle": "Voortgang van je doel",
   "goalOpenEntry": "Open pagina",
-  "goalCountedToday": "Vandaag telt al mee"
+  "goalCountedToday": "Vandaag telt al mee",
+  "calendarFirstTitle": "Hier komen je dagboekpagina’s",
+  "calendarFirstHint": "Schrijf je eerste pagina. Je vindt die later terug op datum.",
+  "calendarFirstAction": "Eerste pagina schrijven",
+  "calendarNoMatches": "Deze maand zijn er geen pagina’s voor het gekozen gebied.",
+  "calendarClearFilter": "Alle gebieden tonen",
+  "calendarToday": "Naar vandaag",
+  "archiveWeek": "Weekstatistieken",
+  "archiveWeekEmpty": "Er zijn geen pagina’s voor deze week."
 }

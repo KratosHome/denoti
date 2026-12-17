@@ -1924,4 +1924,30 @@ class StringsPl extends Strings {
 
   @override
   String get goalCountedToday => 'Dzisiejszy dzień jest już zaliczony';
+
+  @override
+  String get calendarFirstTitle => 'Tutaj pojawią się Twoje wpisy';
+
+  @override
+  String get calendarFirstHint =>
+      'Dodaj pierwszy wpis, by później znaleźć go po dacie.';
+
+  @override
+  String get calendarFirstAction => 'Dodaj pierwszy wpis';
+
+  @override
+  String get calendarNoMatches =>
+      'Brak wpisów w wybranej sferze w tym miesiącu.';
+
+  @override
+  String get calendarClearFilter => 'Pokaż wszystkie sfery';
+
+  @override
+  String get calendarToday => 'Przejdź do dziś';
+
+  @override
+  String get archiveWeek => 'Statystyki tygodnia';
+
+  @override
+  String get archiveWeekEmpty => 'Brak wpisów w tym tygodniu.';
 }

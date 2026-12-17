@@ -601,5 +601,13 @@
   "goalInactive": "영역이 숨겨져 있어 미리 알림을 일시 중지했어요.",
   "goalProgressTitle": "목표 진행 상황",
   "goalOpenEntry": "기록 열기",
-  "goalCountedToday": "오늘은 이미 인정됐어요"
+  "goalCountedToday": "오늘은 이미 인정됐어요",
+  "calendarFirstTitle": "여기에 기록이 표시돼요",
+  "calendarFirstHint": "첫 기록을 남겨 보세요. 나중에 날짜로 찾을 수 있어요.",
+  "calendarFirstAction": "첫 기록 쓰기",
+  "calendarNoMatches": "이 달에는 선택한 영역의 기록이 없어요.",
+  "calendarClearFilter": "모든 영역 보기",
+  "calendarToday": "오늘로 이동",
+  "archiveWeek": "주간 통계",
+  "archiveWeekEmpty": "이 주에는 기록이 없어요."
 }

@@ -1922,4 +1922,30 @@ class StringsRu extends Strings {
 
   @override
   String get goalCountedToday => 'Сегодняшний день уже засчитан';
+
+  @override
+  String get calendarFirstTitle => 'Здесь появятся твои записи';
+
+  @override
+  String get calendarFirstHint =>
+      'Сделай первую запись, чтобы потом найти её по дате.';
+
+  @override
+  String get calendarFirstAction => 'К первой записи';
+
+  @override
+  String get calendarNoMatches =>
+      'В выбранной сфере за этот месяц нет записей.';
+
+  @override
+  String get calendarClearFilter => 'Показать все сферы';
+
+  @override
+  String get calendarToday => 'К сегодняшнему дню';
+
+  @override
+  String get archiveWeek => 'Статистика недели';
+
+  @override
+  String get archiveWeekEmpty => 'За эту неделю нет записей.';
 }

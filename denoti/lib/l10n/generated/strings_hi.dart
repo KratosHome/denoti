@@ -1920,4 +1920,30 @@ class StringsHi extends Strings {
 
   @override
   String get goalCountedToday => 'आज का दिन गिना जा चुका है';
+
+  @override
+  String get calendarFirstTitle => 'आपकी प्रविष्टियाँ यहाँ दिखेंगी';
+
+  @override
+  String get calendarFirstHint =>
+      'अपनी पहली प्रविष्टि लिखें ताकि बाद में उसे तारीख से ढूँढ सकें।';
+
+  @override
+  String get calendarFirstAction => 'पहली प्रविष्टि लिखें';
+
+  @override
+  String get calendarNoMatches =>
+      'इस महीने चुने गए पहलू के लिए कोई प्रविष्टि नहीं है।';
+
+  @override
+  String get calendarClearFilter => 'सभी पहलू दिखाएँ';
+
+  @override
+  String get calendarToday => 'आज की तारीख पर जाएँ';
+
+  @override
+  String get archiveWeek => 'हफ़्ते के आँकड़े';
+
+  @override
+  String get archiveWeekEmpty => 'इस हफ़्ते कोई प्रविष्टि नहीं है।';
 }

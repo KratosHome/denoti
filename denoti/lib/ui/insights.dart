@@ -1,4 +1,5 @@
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart'
+    show DateFormat, NumberFormat, toBeginningOfSentenceCase;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
@@ -7,6 +8,8 @@ import 'area_style.dart';
 import 'day_media.dart';
 import 'day_goal.dart' show GoalSummaryCard;
 
+part 'archive_day.dart';
+part 'archive_week.dart';
 part 'older_drafts.dart';
 part 'stats_calendar.dart';
 part 'stats_overview.dart';
@@ -33,6 +36,9 @@ DateTime _offset(DateTime day, int delta) =>
     DateTime(day.year, day.month, day.day + delta);
 bool _editable(DateTime day, DateTime today) =>
     !day.isBefore(_offset(today, -5)) && !day.isAfter(today);
+
+String _dateLabel(String value, Strings s) =>
+    toBeginningOfSentenceCase(value.replaceAll('ʼ', '’'), s.localeName);
 
 String _mood(Strings s, int? mood) =>
     [s.noMood, s.mood1, s.mood2, s.mood3, s.mood4, s.mood5][mood ?? 0];
@@ -107,6 +113,7 @@ class _StatsPageState extends State<StatsPage> {
   _MarkMode _mode = _MarkMode.dots;
   String? _areaId;
   _RangeData? _data;
+  bool _firstEntry = false;
 
   DateTime get _first {
     if (widget.showCalendar) return DateTime(_selected.year, _selected.month);
@@ -129,7 +136,15 @@ class _StatsPageState extends State<StatsPage> {
         : widget.today;
     try {
       final store = widget.store;
-      final data = _readRange(store, first, last);
+      final data = _readRange(
+        store,
+        first,
+        last.isAfter(widget.today) ? widget.today : last,
+      );
+      _firstEntry =
+          widget.showCalendar &&
+          data.entries.isEmpty &&
+          !store.hasEntriesThrough(widget.today);
       _data = data;
       if (!data.areas.any((a) => a.id == _areaId)) _areaId = null;
     } on Object {
@@ -168,6 +183,13 @@ class _StatsPageState extends State<StatsPage> {
 
   void _filter(String? id) => setState(() => _areaId = id);
 
+  void _toToday() {
+    setState(() {
+      _selected = widget.today;
+      _read();
+    });
+  }
+
   Future<void> _pickPeriod() async {
     final s = Strings.of(context);
     final value = await _choose<_Period>(context, s.statsOverview, [
@@ -198,7 +220,10 @@ class _StatsPageState extends State<StatsPage> {
           areaTitle(s, a),
           a.id,
           a.id == _areaId,
-          subtitle: scaleTitle(s, a.scale),
+          subtitle: _calendarScales(
+            data,
+            a,
+          ).map((scale) => scaleTitle(s, scale)).join(' · '),
           icon: areaIcon(a.id, icon: a.icon),
           color: areaColor(a.id),
         ),
@@ -243,30 +268,31 @@ class _StatsPageState extends State<StatsPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: _Picker(
-                        key: ValueKey(
-                          calendar ? 'calendar-filter' : 'stats-period',
+                    if (!_firstEntry || data == null) const SizedBox(width: 10),
+                    if (!_firstEntry || data == null)
+                      Flexible(
+                        child: _Picker(
+                          key: ValueKey(
+                            calendar ? 'calendar-filter' : 'stats-period',
+                          ),
+                          label: calendar
+                              ? (area == null
+                                    ? s.calendarAll
+                                    : areaTitle(s, area))
+                              : _period.title(s),
+                          color: area == null || !calendar
+                              ? _accent
+                              : areaColor(area.id),
+                          icon: calendar
+                              ? (area == null
+                                    ? Icons.tune_rounded
+                                    : areaIcon(area.id, icon: area.icon))
+                              : Icons.date_range_outlined,
+                          onTap: calendar
+                              ? (data == null ? null : () => _pickArea(data))
+                              : _pickPeriod,
                         ),
-                        label: calendar
-                            ? (area == null
-                                  ? s.calendarAll
-                                  : areaTitle(s, area))
-                            : _period.title(s),
-                        color: area == null || !calendar
-                            ? _accent
-                            : areaColor(area.id),
-                        icon: calendar
-                            ? (area == null
-                                  ? Icons.tune_rounded
-                                  : areaIcon(area.id, icon: area.icon))
-                            : Icons.date_range_outlined,
-                        onTap: calendar
-                            ? (data == null ? null : () => _pickArea(data))
-                            : _pickPeriod,
                       ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -301,6 +327,8 @@ class _StatsPageState extends State<StatsPage> {
                       ],
                     ),
                   )
+                else if (calendar && _firstEntry)
+                  _FirstEntry(onStart: () => widget.onEdit(widget.today))
                 else if (calendar)
                   _Calendar(
                     data: data,
@@ -309,6 +337,7 @@ class _StatsPageState extends State<StatsPage> {
                     today: widget.today,
                     mode: _mode,
                     onMonth: _month,
+                    onToday: _toToday,
                     onSelect: (d) => setState(() => _selected = d),
                     onFilter: _filter,
                     onMode: (m) => setState(() => _mode = m),
@@ -622,66 +651,6 @@ Future<void> showGoalEntry(
   }
 }
 
-Future<void> _showDayDetails(
-  BuildContext context,
-  DateTime selected,
-  _RangeData data,
-  DateTime today,
-  ValueChanged<DateTime> onEdit,
-) async {
-  final s = Strings.of(context);
-  final edit = await showModalBottomSheet<DateTime>(
-    context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    constraints: const BoxConstraints(maxWidth: 560),
-    showDragHandle: true,
-    backgroundColor: const Color(0xff101528),
-    builder: (sheet) => SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(s.calendarDayDetails, style: _heading)),
-                IconButton(
-                  key: const ValueKey('archive-close'),
-                  tooltip: s.close,
-                  onPressed: () => Navigator.pop(sheet),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Flexible(
-              child: SingleChildScrollView(
-                child: _preview(
-                  s,
-                  selected,
-                  data,
-                  NumberFormat.decimalPattern(s.localeName),
-                  today,
-                  (day) => Navigator.pop(sheet, day),
-                  empty: s.noEntry,
-                  full: true,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-  if (edit != null &&
-      context.mounted &&
-      _editable(edit, DateUtils.dateOnly(DateTime.now()))) {
-    onEdit(edit);
-  }
-}
-
 Widget _preview(
   Strings s,
   DateTime day,
@@ -691,8 +660,8 @@ Widget _preview(
   ValueChanged<DateTime> edit, {
   String? empty,
   Area? filter,
+  _MarkMode mode = _MarkMode.dots,
   VoidCallback? onDetails,
-  bool full = false,
 }) {
   final values = data.byDay[day];
   final media = data.attachments[day] ?? const <DayAttachment>[];
@@ -709,10 +678,12 @@ Widget _preview(
           children: [
             Expanded(
               child: Text(
-                (compact
-                        ? DateFormat.MMMEd(s.localeName)
-                        : DateFormat.MMMMEEEEd(s.localeName))
-                    .format(day),
+                compact
+                    ? DateFormat.MMMEd(s.localeName).format(day)
+                    : _dateLabel(
+                        DateFormat.MMMMEEEEd(s.localeName).format(day),
+                        s,
+                      ),
                 style: compact ? _sub : _heading.copyWith(fontSize: 17),
               ),
             ),
@@ -735,7 +706,9 @@ Widget _preview(
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _mood(s, entry.mood),
+                    mode == _MarkMode.scores && entry.mood != null
+                        ? ratingLabel(s, AreaScale.points, entry.mood!)
+                        : _mood(s, entry.mood),
                     style: _heading.copyWith(fontSize: 16, color: color),
                   ),
                 ),
@@ -745,8 +718,8 @@ Widget _preview(
             const SizedBox(height: 10),
             Text(
               entry.note,
-              maxLines: full ? null : 3,
-              overflow: full ? null : TextOverflow.ellipsis,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 16,
                 height: 1.5,
@@ -759,7 +732,7 @@ Widget _preview(
               store: data.store,
               day: day,
               attachments: media,
-              compact: !full,
+              compact: true,
             ),
           if (values != null)
             for (final area in data.areas)
@@ -772,21 +745,15 @@ Widget _preview(
                   area,
                   value,
                   compact: compact,
-                  full: full,
+                  full: false,
+                  mode: filter == null ? _MarkMode.dots : mode,
                 ),
         ],
         if (_editable(day, today))
           TextButton(
-            key: compact
-                ? null
-                : ValueKey(full ? 'archive-edit' : 'calendar-edit'),
+            key: compact ? null : const ValueKey('calendar-edit'),
             onPressed: () => edit(day),
             child: Text(s.editDay, style: const TextStyle(color: _accent)),
-          )
-        else if (full)
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Text(s.dayReadOnly, style: _sub.copyWith(color: _muted)),
           ),
       ],
     ),
@@ -822,8 +789,17 @@ Widget _areaPreview(
   AreaEntry value, {
   required bool compact,
   required bool full,
+  double top = 12,
+  _MarkMode mode = _MarkMode.dots,
 }) {
   final color = areaColor(area.id);
+  final scale = value.scale == AreaScale.hearts
+      ? value.scale
+      : switch (mode) {
+          _MarkMode.scores => AreaScale.points,
+          _MarkMode.faces => AreaScale.faces,
+          _MarkMode.dots => value.scale,
+        };
   final details = [
     if (value.duration case final minutesOrHours?)
       '${number.format(minutesOrHours)} ${area.id == 'sleep' ? s.hours : s.minutes}',
@@ -834,7 +810,7 @@ Widget _areaPreview(
     key: compact
         ? null
         : ValueKey('${full ? 'archive' : 'calendar'}-area-${area.id}'),
-    padding: const EdgeInsets.only(top: 12),
+    padding: EdgeInsets.only(top: top),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -860,7 +836,7 @@ Widget _areaPreview(
                           ? s.calendarUnrated
                           : ratingLabel(
                               s,
-                              value.scale,
+                              scale,
                               value.rating!,
                               areaId: area.id,
                             ),

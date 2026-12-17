@@ -601,5 +601,13 @@
   "goalInactive": "El área está oculta. Los recordatorios están en pausa.",
   "goalProgressTitle": "Progreso del objetivo",
   "goalOpenEntry": "Abrir entrada",
-  "goalCountedToday": "El día de hoy ya cuenta"
+  "goalCountedToday": "El día de hoy ya cuenta",
+  "calendarFirstTitle": "Aquí aparecerán tus entradas",
+  "calendarFirstHint": "Escribe tu primera entrada para encontrarla después por fecha.",
+  "calendarFirstAction": "Crear la primera entrada",
+  "calendarNoMatches": "No hay entradas de esta área en el mes seleccionado.",
+  "calendarClearFilter": "Mostrar todas las áreas",
+  "calendarToday": "Ir a hoy",
+  "archiveWeek": "Estadísticas semanales",
+  "archiveWeekEmpty": "No hay entradas esta semana."
 }

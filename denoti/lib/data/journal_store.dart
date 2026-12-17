@@ -444,6 +444,13 @@ class JournalStore {
   void removePeriod(DateTime start) =>
       _db.execute('DELETE FROM periods WHERE start = ?', [_key(start)]);
 
+  // Only published diary days belong in the calendar. A private tracker
+  // event or a draft alone has no row in entries.
+  bool hasEntriesThrough(DateTime today) => _db.select(
+    'SELECT 1 FROM entries WHERE day <= ? LIMIT 1',
+    [_key(today)],
+  ).isNotEmpty;
+
   Map<DateTime, Entry> readBetween(DateTime first, DateTime last) {
     final rows = _db.select(
       'SELECT day, mood, note FROM entries WHERE day BETWEEN ? AND ? ORDER BY day',

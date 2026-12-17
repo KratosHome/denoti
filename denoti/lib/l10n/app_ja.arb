@@ -601,5 +601,13 @@
   "goalInactive": "項目が非表示のため、リマインダーを一時停止しています。",
   "goalProgressTitle": "目標の進捗",
   "goalOpenEntry": "記録を開く",
-  "goalCountedToday": "今日はカウント済みです"
+  "goalCountedToday": "今日はカウント済みです",
+  "calendarFirstTitle": "ここに記録が表示されます",
+  "calendarFirstHint": "最初の記録を残しましょう。あとで日付から探せます。",
+  "calendarFirstAction": "最初の記録を書く",
+  "calendarNoMatches": "この月は選択した項目の記録がありません。",
+  "calendarClearFilter": "すべての項目を表示",
+  "calendarToday": "今日に戻る",
+  "archiveWeek": "週の統計",
+  "archiveWeekEmpty": "この週の記録はありません。"
 }

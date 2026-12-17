@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'protection.dart';
 
 part 'voice_controls.dart';
 
@@ -51,6 +52,8 @@ class _VoiceNoteState extends State<_VoiceNote> {
   _Mode _mode = _Mode.idle;
   final _levels = <double>[];
   bool _take = false, _busy = false, _closed = false;
+  bool _startingPlayback = false;
+  ProtectionController? _access;
   String? _error;
   Timer? _meter;
   int _revision = 0, _position = 0;
@@ -67,6 +70,50 @@ class _VoiceNoteState extends State<_VoiceNote> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final access = context
+        .dependOnInheritedWidgetOfExactType<ProtectionScope>()
+        ?.notifier;
+    if (access == _access) return;
+    _access?.removeListener(_protectPlayback);
+    _access = access;
+    // A hidden app may not paint another frame until it becomes visible.
+    access?.addListener(_protectPlayback);
+    _protectPlayback();
+  }
+
+  void _protectPlayback() {
+    if (_closed ||
+        _access?.blocked != true ||
+        (!_playing && !_startingPlayback)) {
+      return;
+    }
+    _meter?.cancel();
+    _revision++;
+    _startingPlayback = false;
+    _mode = _Mode.playbackPaused;
+    unawaited(_pauseForPrivacy());
+  }
+
+  Future<void> _pauseForPrivacy() async {
+    try {
+      await voiceChannel.invokeMethod<void>('pausePlayback');
+    } on Object {
+      // Stopping the player preserves an unsaved recording.
+      if (_closed) return;
+      try {
+        await voiceChannel.invokeMethod<void>('stopPlayback');
+      } on Object {
+        if (!_take && !_closed) await _cancelSession();
+      }
+      if (!_closed) {
+        setState(() => _mode = _take ? _Mode.paused : _Mode.idle);
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _release();
     super.dispose();
@@ -75,6 +122,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
   void _release() {
     if (_closed) return;
     _closed = true;
+    _access?.removeListener(_protectPlayback);
     _meter?.cancel();
     voiceChannel.setMethodCallHandler(null);
     unawaited(_cancelSession());
@@ -167,6 +215,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
     } finally {
       if (!_closed) {
         await _refresh(revision);
+        _startingPlayback = false;
         if (!_closed) setState(() => _busy = false);
       }
     }
@@ -225,16 +274,22 @@ class _VoiceNoteState extends State<_VoiceNote> {
     _mode = _Mode.recording;
   });
 
-  void _play() => _run(() async {
-    if (_playing) {
-      await voiceChannel.invokeMethod<void>('pausePlayback');
-    } else {
-      await voiceChannel.invokeMethod<void>('play', {
-        if (!_take && !_preview) 'bytes': widget.initial,
-        'positionMs': _preview ? _position : 0,
-      });
-    }
-  });
+  void _play() {
+    if (_access?.blocked == true) return;
+    _run(() async {
+      if (_playing) {
+        await voiceChannel.invokeMethod<void>('pausePlayback');
+      } else {
+        _startingPlayback = true;
+        await voiceChannel.invokeMethod<void>('play', {
+          if (!_take && !_preview) 'bytes': widget.initial,
+          'positionMs': _preview ? _position : 0,
+        });
+        // A pending player may finish loading after the lock and unlock.
+        if (!_closed && !_startingPlayback) await _pauseForPrivacy();
+      }
+    });
+  }
 
   void _toggleRecording() => _run(() async {
     if (_preview) await voiceChannel.invokeMethod<void>('stopPlayback');

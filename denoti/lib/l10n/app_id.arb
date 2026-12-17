@@ -601,5 +601,13 @@
   "goalInactive": "Aspek disembunyikan. Pengingat dijeda.",
   "goalProgressTitle": "Progres target",
   "goalOpenEntry": "Buka entri",
-  "goalCountedToday": "Hari ini sudah dihitung"
+  "goalCountedToday": "Hari ini sudah dihitung",
+  "calendarFirstTitle": "Entrimu akan muncul di sini",
+  "calendarFirstHint": "Buat entri pertamamu agar nanti bisa kamu cari berdasarkan tanggal.",
+  "calendarFirstAction": "Buat entri pertama",
+  "calendarNoMatches": "Tidak ada entri untuk aspek yang dipilih pada bulan ini.",
+  "calendarClearFilter": "Tampilkan semua aspek",
+  "calendarToday": "Ke hari ini",
+  "archiveWeek": "Statistik mingguan",
+  "archiveWeekEmpty": "Tidak ada entri untuk minggu ini."
 }

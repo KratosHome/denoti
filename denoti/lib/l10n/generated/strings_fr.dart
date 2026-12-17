@@ -1936,4 +1936,30 @@ class StringsFr extends Strings {
 
   @override
   String get goalCountedToday => 'La journée d’aujourd’hui compte déjà';
+
+  @override
+  String get calendarFirstTitle => 'Tes entrées apparaîtront ici';
+
+  @override
+  String get calendarFirstHint =>
+      'Rédige ta première entrée pour la retrouver plus tard par date.';
+
+  @override
+  String get calendarFirstAction => 'Créer ma première entrée';
+
+  @override
+  String get calendarNoMatches =>
+      'Aucune entrée ce mois-ci pour le domaine choisi.';
+
+  @override
+  String get calendarClearFilter => 'Afficher tous les domaines';
+
+  @override
+  String get calendarToday => 'Revenir à aujourd’hui';
+
+  @override
+  String get archiveWeek => 'Statistiques de la semaine';
+
+  @override
+  String get archiveWeekEmpty => 'Aucune entrée cette semaine.';
 }

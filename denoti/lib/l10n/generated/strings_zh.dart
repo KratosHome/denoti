@@ -1839,4 +1839,28 @@ class StringsZh extends Strings {
 
   @override
   String get goalCountedToday => '今天已计入';
+
+  @override
+  String get calendarFirstTitle => '你的日记会显示在这里';
+
+  @override
+  String get calendarFirstHint => '写下第一篇日记，以后就能按日期查找。';
+
+  @override
+  String get calendarFirstAction => '写第一篇日记';
+
+  @override
+  String get calendarNoMatches => '所选分类在这个月没有日记。';
+
+  @override
+  String get calendarClearFilter => '显示全部分类';
+
+  @override
+  String get calendarToday => '回到今天';
+
+  @override
+  String get archiveWeek => '每周统计';
+
+  @override
+  String get archiveWeekEmpty => '这一周没有日记。';
 }

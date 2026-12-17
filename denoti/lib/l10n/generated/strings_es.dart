@@ -1937,4 +1937,30 @@ class StringsEs extends Strings {
 
   @override
   String get goalCountedToday => 'El día de hoy ya cuenta';
+
+  @override
+  String get calendarFirstTitle => 'Aquí aparecerán tus entradas';
+
+  @override
+  String get calendarFirstHint =>
+      'Escribe tu primera entrada para encontrarla después por fecha.';
+
+  @override
+  String get calendarFirstAction => 'Crear la primera entrada';
+
+  @override
+  String get calendarNoMatches =>
+      'No hay entradas de esta área en el mes seleccionado.';
+
+  @override
+  String get calendarClearFilter => 'Mostrar todas las áreas';
+
+  @override
+  String get calendarToday => 'Ir a hoy';
+
+  @override
+  String get archiveWeek => 'Estadísticas semanales';
+
+  @override
+  String get archiveWeekEmpty => 'No hay entradas esta semana.';
 }

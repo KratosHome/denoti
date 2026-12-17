@@ -1847,4 +1847,28 @@ class StringsJa extends Strings {
 
   @override
   String get goalCountedToday => '今日はカウント済みです';
+
+  @override
+  String get calendarFirstTitle => 'ここに記録が表示されます';
+
+  @override
+  String get calendarFirstHint => '最初の記録を残しましょう。あとで日付から探せます。';
+
+  @override
+  String get calendarFirstAction => '最初の記録を書く';
+
+  @override
+  String get calendarNoMatches => 'この月は選択した項目の記録がありません。';
+
+  @override
+  String get calendarClearFilter => 'すべての項目を表示';
+
+  @override
+  String get calendarToday => '今日に戻る';
+
+  @override
+  String get archiveWeek => '週の統計';
+
+  @override
+  String get archiveWeekEmpty => 'この週の記録はありません。';
 }

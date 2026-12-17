@@ -369,17 +369,33 @@ private enum AlertError: Error {
 
 private struct Alert {
   static let cycleID = "app.denoti.journal.reminder"
+  private static let journalPrefix = "denoti.journal."
   let id: String
   let components: DateComponents
   let body: String
   let sound: String
 
   static func isPlanner(_ id: String) -> Bool {
-    id.hasPrefix("denoti.plan.") || id.hasPrefix("denoti.reminder.")
+    id.hasPrefix("denoti.plan.") || id.hasPrefix("denoti.reminder.") || id.hasPrefix(journalPrefix)
+  }
+
+  // One identifier per local minute, independent of which presets selected it.
+  private static func journalSlot(_ id: String) -> DateComponents? {
+    let parts = id.dropFirst(journalPrefix.count).split(separator: ".", omittingEmptySubsequences: false)
+    guard parts.count == 2, parts[0].count == 8, let key = Int(parts[0]), key >= 19000101,
+          let minute = Int(parts[1]), (0..<1440).contains(minute), String(minute) == parts[1]
+    else { return nil }
+    let slot = DateComponents(
+      calendar: Calendar(identifier: .gregorian),
+      year: key / 10000, month: key / 100 % 100, day: key % 100,
+      hour: minute / 60, minute: minute % 60, second: 0
+    )
+    return slot.isValidDate ? slot : nil
   }
 
   static func destination(for id: String) -> String? {
     if id == cycleID { return "day" }
+    if id.hasPrefix(journalPrefix) { return journalSlot(id) == nil ? nil : "journal" }
     guard isPlanner(id) else { return nil }
     let parts = id.split(separator: ".", omittingEmptySubsequences: false)
     guard parts.count >= 4, let item = Int(parts[2]), item > 0,
@@ -418,7 +434,9 @@ private struct Alert {
         calendar: Calendar(identifier: .gregorian),
         year: date[0], month: date[1], day: date[2], hour: date[3], minute: date[4], second: 0
       )
-      guard components.isValidDate else { throw AlertError.invalid }
+      guard components.isValidDate,
+            !id.hasPrefix(journalPrefix) || journalSlot(id) == components
+      else { throw AlertError.invalid }
       return Alert(id: id, components: components, body: body, sound: data["sound"] as? String ?? "system")
     }
   }

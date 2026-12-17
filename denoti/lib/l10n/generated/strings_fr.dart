@@ -1735,4 +1735,64 @@ class StringsFr extends Strings {
 
   @override
   String get voicePlaying => 'Lecture en cours';
+
+  @override
+  String get journalPromptTitle => 'Rappels du journal';
+
+  @override
+  String get journalPromptQuestion =>
+      'Quand veux-tu qu’on te rappelle d’écrire ?';
+
+  @override
+  String get journalPromptBody =>
+      'Comment s’est passée ta journée ? Prends un instant pour écrire.';
+
+  @override
+  String get journalMorning => 'Matin';
+
+  @override
+  String get journalNoon => 'Midi';
+
+  @override
+  String get journalEvening => 'Soir';
+
+  @override
+  String get journalCustomTime => 'Heure personnalisée';
+
+  @override
+  String get journalWeekdays => 'Jours de la semaine';
+
+  @override
+  String get journalChooseDay => 'Choisis au moins un jour de la semaine.';
+
+  @override
+  String get journalSkipSaved =>
+      'Arrêter les rappels une fois la journée enregistrée';
+
+  @override
+  String get journalSameTime =>
+      'Si deux horaires coïncident, tu ne recevras qu’une notification.';
+
+  @override
+  String get journalCustomHint =>
+      'Tu peux combiner une heure personnalisée avec les autres rappels.';
+
+  @override
+  String get journalChooseTime => 'Choisis l’heure et les minutes.';
+
+  @override
+  String get journalPermissionHint =>
+      'Autorise les notifications de Denoti pour recevoir des rappels.';
+
+  @override
+  String get journalTimeHint => 'Tu peux choisir plusieurs options.';
+
+  @override
+  String get journalChooseSlot => 'Choisis une heure de rappel.';
+
+  @override
+  String get journalSavedToday => 'Ta journée est déjà enregistrée.';
+
+  @override
+  String get journalOtherReminders => 'Autres rappels';
 }

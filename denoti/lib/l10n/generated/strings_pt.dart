@@ -1731,4 +1731,64 @@ class StringsPt extends Strings {
 
   @override
   String get voicePlaying => 'Reproduzindo';
+
+  @override
+  String get journalPromptTitle => 'Lembretes do diário';
+
+  @override
+  String get journalPromptQuestion =>
+      'Quando você quer receber um lembrete para escrever?';
+
+  @override
+  String get journalPromptBody =>
+      'Como foi seu dia? É hora de fazer uma anotação.';
+
+  @override
+  String get journalMorning => 'Manhã';
+
+  @override
+  String get journalNoon => 'Almoço';
+
+  @override
+  String get journalEvening => 'Noite';
+
+  @override
+  String get journalCustomTime => 'Horário personalizado';
+
+  @override
+  String get journalWeekdays => 'Dias da semana';
+
+  @override
+  String get journalChooseDay => 'Escolha pelo menos um dia da semana.';
+
+  @override
+  String get journalSkipSaved =>
+      'Pausar lembretes após salvar o registro do dia';
+
+  @override
+  String get journalSameTime =>
+      'Se dois horários coincidirem, você receberá uma única notificação.';
+
+  @override
+  String get journalCustomHint =>
+      'Você pode combinar um horário personalizado com outros lembretes.';
+
+  @override
+  String get journalChooseTime => 'Escolha a hora e os minutos.';
+
+  @override
+  String get journalPermissionHint =>
+      'Permita as notificações do Denoti para receber lembretes.';
+
+  @override
+  String get journalTimeHint => 'Você pode escolher mais de uma opção.';
+
+  @override
+  String get journalChooseSlot => 'Escolha um horário para o lembrete.';
+
+  @override
+  String get journalSavedToday => 'O registro de hoje já foi salvo.';
+
+  @override
+  String get journalOtherReminders => 'Outros lembretes';
 }

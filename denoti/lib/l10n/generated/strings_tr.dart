@@ -1726,4 +1726,62 @@ class StringsTr extends Strings {
 
   @override
   String get voicePlaying => 'Oynatılıyor';
+
+  @override
+  String get journalPromptTitle => 'Günlük yazma hatırlatması';
+
+  @override
+  String get journalPromptQuestion => 'Günlük yazmayı ne zaman hatırlatalım?';
+
+  @override
+  String get journalPromptBody => 'Günün nasıl geçti? Bir not alma zamanı.';
+
+  @override
+  String get journalMorning => 'Sabah';
+
+  @override
+  String get journalNoon => 'Öğle';
+
+  @override
+  String get journalEvening => 'Akşam';
+
+  @override
+  String get journalCustomTime => 'Özel saat';
+
+  @override
+  String get journalWeekdays => 'Haftanın günleri';
+
+  @override
+  String get journalChooseDay => 'Haftanın en az bir gününü seç.';
+
+  @override
+  String get journalSkipSaved =>
+      'Günlüğü kaydettikten sonra o gün tekrar hatırlatma';
+
+  @override
+  String get journalSameTime =>
+      'Saatler çakışırsa yalnızca bir bildirim alırsın.';
+
+  @override
+  String get journalCustomHint =>
+      'Diğer hatırlatmalara ek olarak özel bir saat seçebilirsin.';
+
+  @override
+  String get journalChooseTime => 'Saati ve dakikayı seç.';
+
+  @override
+  String get journalPermissionHint =>
+      'Hatırlatmaları almak için Denoti’nin bildirim göndermesine izin ver.';
+
+  @override
+  String get journalTimeHint => 'Birden fazla saat seçebilirsin.';
+
+  @override
+  String get journalChooseSlot => 'Hatırlatma için bir saat seç.';
+
+  @override
+  String get journalSavedToday => 'Bugünün günlüğü zaten kaydedildi.';
+
+  @override
+  String get journalOtherReminders => 'Diğer hatırlatmalar';
 }

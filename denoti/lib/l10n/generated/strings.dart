@@ -3375,6 +3375,114 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Playing'**
   String get voicePlaying;
+
+  /// No description provided for @journalPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal reminders'**
+  String get journalPromptTitle;
+
+  /// No description provided for @journalPromptQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'When should we remind you to write?'**
+  String get journalPromptQuestion;
+
+  /// No description provided for @journalPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'How was your day? Take a moment to write.'**
+  String get journalPromptBody;
+
+  /// No description provided for @journalMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get journalMorning;
+
+  /// No description provided for @journalNoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunchtime'**
+  String get journalNoon;
+
+  /// No description provided for @journalEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get journalEvening;
+
+  /// No description provided for @journalCustomTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom time'**
+  String get journalCustomTime;
+
+  /// No description provided for @journalWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of the week'**
+  String get journalWeekdays;
+
+  /// No description provided for @journalChooseDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day of the week.'**
+  String get journalChooseDay;
+
+  /// No description provided for @journalSkipSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip reminders after saving today’s entry'**
+  String get journalSkipSaved;
+
+  /// No description provided for @journalSameTime.
+  ///
+  /// In en, this message translates to:
+  /// **'If two times match, you’ll get just one notification.'**
+  String get journalSameTime;
+
+  /// No description provided for @journalCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can combine a custom time with other reminders.'**
+  String get journalCustomHint;
+
+  /// No description provided for @journalChooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the hour and minute.'**
+  String get journalChooseTime;
+
+  /// No description provided for @journalPermissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for Denoti to receive reminders.'**
+  String get journalPermissionHint;
+
+  /// No description provided for @journalTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can choose more than one option.'**
+  String get journalTimeHint;
+
+  /// No description provided for @journalChooseSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reminder time.'**
+  String get journalChooseSlot;
+
+  /// No description provided for @journalSavedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s entry is already saved.'**
+  String get journalSavedToday;
+
+  /// No description provided for @journalOtherReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reminders'**
+  String get journalOtherReminders;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

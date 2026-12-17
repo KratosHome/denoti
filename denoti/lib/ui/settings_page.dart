@@ -37,6 +37,11 @@ class _SettingsPageState extends State<SettingsPage> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _journal() async {
+    await showJournalPrompt(context, widget.store);
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
@@ -106,10 +111,20 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                     _Row(
+                      key: const ValueKey('settings-journal'),
+                      icon: Icons.menu_book_rounded,
+                      color: const Color(0xff76ddc1),
+                      title: s.journalPromptTitle,
+                      detail: Text(
+                        journalPromptSummary(context, store.journalReminder),
+                      ),
+                      onTap: _journal,
+                    ),
+                    _Row(
                       key: const ValueKey('settings-reminders'),
                       icon: Icons.notifications_none_rounded,
                       color: const Color(0xffffd598),
-                      title: s.reminders,
+                      title: s.journalOtherReminders,
                       detail: ActiveReminderCount(store: store),
                       onTap: widget.onReminders,
                     ),

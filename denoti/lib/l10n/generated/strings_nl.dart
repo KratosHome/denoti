@@ -1739,4 +1739,65 @@ class StringsNl extends Strings {
 
   @override
   String get voicePlaying => 'Wordt afgespeeld';
+
+  @override
+  String get journalPromptTitle => 'Dagboekherinneringen';
+
+  @override
+  String get journalPromptQuestion =>
+      'Wanneer wil je een herinnering om te schrijven?';
+
+  @override
+  String get journalPromptBody =>
+      'Hoe was je dag? Neem even de tijd om te schrijven.';
+
+  @override
+  String get journalMorning => 'Ochtend';
+
+  @override
+  String get journalNoon => 'Lunchtijd';
+
+  @override
+  String get journalEvening => 'Avond';
+
+  @override
+  String get journalCustomTime => 'Eigen tijd';
+
+  @override
+  String get journalWeekdays => 'Dagen van de week';
+
+  @override
+  String get journalChooseDay => 'Kies minstens één dag van de week.';
+
+  @override
+  String get journalSkipSaved =>
+      'Geen herinneringen meer na het opslaan van je dag';
+
+  @override
+  String get journalSameTime =>
+      'Als twee tijden samenvallen, krijg je maar één melding.';
+
+  @override
+  String get journalCustomHint =>
+      'Je kunt een eigen tijd combineren met andere herinneringen.';
+
+  @override
+  String get journalChooseTime => 'Kies het uur en de minuten.';
+
+  @override
+  String get journalPermissionHint =>
+      'Sta meldingen van Denoti toe om herinneringen te ontvangen.';
+
+  @override
+  String get journalTimeHint => 'Je kunt meerdere opties kiezen.';
+
+  @override
+  String get journalChooseSlot => 'Kies een tijd voor de herinnering.';
+
+  @override
+  String get journalSavedToday =>
+      'Je dagboeknotitie voor vandaag is al opgeslagen.';
+
+  @override
+  String get journalOtherReminders => 'Andere herinneringen';
 }

@@ -112,7 +112,7 @@ void main() {
     expect(store.readAttachments(day, next), isEmpty);
     checkRows(0);
     final check = sqlite3.open(path);
-    expect(check.userVersion, 12);
+    expect(check.userVersion, 13);
     check.close();
   });
 

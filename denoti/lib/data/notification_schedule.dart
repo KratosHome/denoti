@@ -40,14 +40,73 @@ List<PlannedAlert> plannedAlerts(
   JournalStore store,
   DateTime now, {
   int limit = 60,
+  String? journalBody,
 }) {
   if (limit <= 0) return const [];
   return _soonest([
+    if (journalBody != null && journalBody.isNotEmpty)
+      ..._journalAlerts(store, now, limit, journalBody),
     ..._taskAlerts(store, now, limit),
     for (final item in store.reminders())
       if (!item.paused)
         ...upcomingReminders(item, now, limit: limit, store: store),
   ], limit);
+}
+
+/// Shared by the editor preview and the native queue.
+List<DateTime> upcomingJournalTimes(
+  JournalReminder rule,
+  DateTime now, {
+  int limit = 4,
+  bool todaySaved = false,
+}) {
+  if (limit <= 0 || !rule.enabled || rule.weekdays == 0) return const [];
+  final local = now.toLocal();
+  final skip = rule.skipSaved && todaySaved;
+  final first = DateTime(local.year, local.month, local.day + (skip ? 1 : 0));
+  final weekly = Recurrence(
+    unit: RepeatUnit.week,
+    weekdays: {
+      for (var i = 0; i < 7; i++)
+        if (rule.weekdays & (1 << i) != 0) i + 1,
+    },
+  );
+  final times = rule.times;
+  final result = <DateTime>[];
+  for (final day in weekly.datesBetween(first, first, DateTime(9999, 12, 31))) {
+    for (final minutes in times) {
+      final date = localScheduleTime(day, minutes);
+      if (date == null || !date.isAfter(now)) continue;
+      result.add(date);
+      if (result.length == limit) return result;
+    }
+  }
+  return result;
+}
+
+Iterable<PlannedAlert> _journalAlerts(
+  JournalStore store,
+  DateTime now,
+  int limit,
+  String body,
+) sync* {
+  final rule = store.journalReminder;
+  if (!rule.enabled) return;
+  final sound = effectiveSound(store, 'journal');
+  final dates = upcomingJournalTimes(
+    rule,
+    now,
+    limit: limit,
+    todaySaved: rule.skipSaved && store.hasJournalEntry(now.toLocal()),
+  );
+  for (final date in dates) {
+    yield PlannedAlert(
+      id: 'denoti.journal.${_dayKey(date)}.${date.hour * 60 + date.minute}',
+      date: date,
+      body: body,
+      sound: sound,
+    );
+  }
 }
 
 /// One row per task series, even if many dates are queued on the device.

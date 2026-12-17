@@ -1,6 +1,12 @@
 import 'package:sqlite3/sqlite3.dart';
 
+void restoreV12Fixture(Database db) {
+  db.execute('DROP TABLE journal_reminder');
+  db.userVersion = 12;
+}
+
 void restoreV11Fixture(Database db) {
+  restoreV12Fixture(db);
   db.execute('DROP TABLE attachment_bytes; DROP TABLE attachments');
   db.userVersion = 11;
 }

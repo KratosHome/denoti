@@ -1723,4 +1723,60 @@ class StringsUk extends Strings {
 
   @override
   String get voicePlaying => 'Відтворення';
+
+  @override
+  String get journalPromptTitle => 'Нагадування про запис';
+
+  @override
+  String get journalPromptQuestion => 'Коли нагадувати про запис?';
+
+  @override
+  String get journalPromptBody => 'Як минув день? Час для нотатки.';
+
+  @override
+  String get journalMorning => 'Ранок';
+
+  @override
+  String get journalNoon => 'Обід';
+
+  @override
+  String get journalEvening => 'Вечір';
+
+  @override
+  String get journalCustomTime => 'Свій час';
+
+  @override
+  String get journalWeekdays => 'Дні тижня';
+
+  @override
+  String get journalChooseDay => 'Вибери хоча б один день тижня.';
+
+  @override
+  String get journalSkipSaved => 'Не нагадувати після збереження дня';
+
+  @override
+  String get journalSameTime => 'Коли час збігається, надійде одне сповіщення.';
+
+  @override
+  String get journalCustomHint =>
+      'Свій час можна поєднати з іншими нагадуваннями.';
+
+  @override
+  String get journalChooseTime => 'Вибери годину та хвилини.';
+
+  @override
+  String get journalPermissionHint =>
+      'Щоб отримувати нагадування, дозволь сповіщення для Denoti.';
+
+  @override
+  String get journalTimeHint => 'Можна вибрати кілька варіантів.';
+
+  @override
+  String get journalChooseSlot => 'Вибери час для нагадування.';
+
+  @override
+  String get journalSavedToday => 'Сьогоднішній запис уже збережено.';
+
+  @override
+  String get journalOtherReminders => 'Інші нагадування';
 }

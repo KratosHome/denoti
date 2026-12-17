@@ -199,7 +199,13 @@ extension ReminderStore on JournalStore {
     }
     if (group.startsWith('area:')) {
       _checkScheduleArea(group.substring(5));
-    } else if (!const {'task', 'reminder', 'cycle', 'alarm'}.contains(group)) {
+    } else if (!const {
+      'task',
+      'reminder',
+      'journal',
+      'cycle',
+      'alarm',
+    }.contains(group)) {
       throw ArgumentError.value(group, 'group', 'Unknown sound group');
     }
     if (group == 'alarm') _checkAlarmSound(sound);

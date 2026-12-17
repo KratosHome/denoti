@@ -1670,4 +1670,58 @@ class StringsKo extends Strings {
 
   @override
   String get voicePlaying => '재생 중';
+
+  @override
+  String get journalPromptTitle => '일기 쓰기 알림';
+
+  @override
+  String get journalPromptQuestion => '언제 일기를 쓰도록 알려 드릴까요?';
+
+  @override
+  String get journalPromptBody => '오늘 하루는 어땠나요? 짧게 기록해 보세요.';
+
+  @override
+  String get journalMorning => '아침';
+
+  @override
+  String get journalNoon => '점심';
+
+  @override
+  String get journalEvening => '저녁';
+
+  @override
+  String get journalCustomTime => '직접 설정';
+
+  @override
+  String get journalWeekdays => '요일';
+
+  @override
+  String get journalChooseDay => '요일을 하나 이상 선택해 주세요.';
+
+  @override
+  String get journalSkipSaved => '일기 저장 후 그날은 알림 끄기';
+
+  @override
+  String get journalSameTime => '시간이 겹치면 알림이 한 번만 와요.';
+
+  @override
+  String get journalCustomHint => '직접 설정한 시간과 다른 알림 시간을 함께 사용할 수 있어요.';
+
+  @override
+  String get journalChooseTime => '시와 분을 선택해 주세요.';
+
+  @override
+  String get journalPermissionHint => '미리 알림을 받으려면 Denoti의 알림을 허용해 주세요.';
+
+  @override
+  String get journalTimeHint => '여러 시간을 선택할 수 있어요.';
+
+  @override
+  String get journalChooseSlot => '알림을 받을 시간을 선택해 주세요.';
+
+  @override
+  String get journalSavedToday => '오늘 일기는 이미 저장했어요.';
+
+  @override
+  String get journalOtherReminders => '기타 미리 알림';
 }

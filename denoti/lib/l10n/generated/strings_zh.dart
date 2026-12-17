@@ -1656,4 +1656,58 @@ class StringsZh extends Strings {
 
   @override
   String get voicePlaying => '正在播放';
+
+  @override
+  String get journalPromptTitle => '写日记提醒';
+
+  @override
+  String get journalPromptQuestion => '什么时候提醒你写日记？';
+
+  @override
+  String get journalPromptBody => '今天过得怎么样？写几句吧。';
+
+  @override
+  String get journalMorning => '早上';
+
+  @override
+  String get journalNoon => '中午';
+
+  @override
+  String get journalEvening => '晚上';
+
+  @override
+  String get journalCustomTime => '自定义时间';
+
+  @override
+  String get journalWeekdays => '每周提醒日';
+
+  @override
+  String get journalChooseDay => '请至少选择一周中的一天。';
+
+  @override
+  String get journalSkipSaved => '保存当天日记后不再提醒';
+
+  @override
+  String get journalSameTime => '如果提醒时间相同，只会收到一条通知。';
+
+  @override
+  String get journalCustomHint => '自定义时间可与其他提醒时间一起使用。';
+
+  @override
+  String get journalChooseTime => '请选择小时和分钟。';
+
+  @override
+  String get journalPermissionHint => '要接收提醒，请允许 Denoti 发送通知。';
+
+  @override
+  String get journalTimeHint => '可以选择多个时间。';
+
+  @override
+  String get journalChooseSlot => '请选择提醒时间。';
+
+  @override
+  String get journalSavedToday => '今天的日记已保存。';
+
+  @override
+  String get journalOtherReminders => '其他提醒';
 }

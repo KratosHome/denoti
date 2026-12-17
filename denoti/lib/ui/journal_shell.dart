@@ -26,6 +26,7 @@ class JournalShell extends StatefulWidget {
 class _JournalShellState extends State<JournalShell>
     with WidgetsBindingObserver {
   final _plans = GlobalKey<PlansPageState>();
+  final _dayScroll = ScrollController();
   int tab = 0, revision = 0, areaRevision = 0;
   bool showCalendar = false;
   DateTime today = DateUtils.dateOnly(DateTime.now());
@@ -84,6 +85,7 @@ class _JournalShellState extends State<JournalShell>
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
     _refill?.cancel();
+    _dayScroll.dispose();
     super.dispose();
   }
 
@@ -133,6 +135,12 @@ class _JournalShellState extends State<JournalShell>
 
   void _openTap(String tap) {
     switch (tap.split(':')) {
+      case ['journal']:
+        _updateDay();
+        FocusManager.instance.primaryFocus?.unfocus();
+        setState(() => selected = today);
+        _selectTab(0);
+        if (_dayScroll.hasClients) _dayScroll.jumpTo(0);
       case ['day']:
         _selectTab(0);
       case ['reminders']:
@@ -156,7 +164,10 @@ class _JournalShellState extends State<JournalShell>
 
   void _refreshAlerts() {
     unawaited(alarmsFor(widget.store).refresh(Strings.of(context)));
-    unawaited(alertsFor(widget.store).refresh());
+    unawaited(
+      alertsFor(widget.store)
+          .refresh(journalBody: Strings.of(context).journalPromptBody),
+    );
     unawaited(syncTrackReminder(widget.store, Strings.of(context)));
   }
 
@@ -214,10 +225,14 @@ class _JournalShellState extends State<JournalShell>
               children: [
                 DayPage(
                   store: store,
+                  scrollController: _dayScroll,
                   today: today,
                   selected: selected,
                   onSelect: (value) => setState(() => selected = value),
-                  onSave: () => setState(() => revision++),
+                  onSave: () {
+                    setState(() => revision++);
+                    unawaited(alertsFor(store).refresh(dayChanged: true));
+                  },
                   areaRevision: areaRevision,
                   onAreasChanged: _areasChanged,
                 ),

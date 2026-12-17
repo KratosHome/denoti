@@ -1740,4 +1740,64 @@ class StringsEs extends Strings {
 
   @override
   String get voicePlaying => 'Reproduciendo';
+
+  @override
+  String get journalPromptTitle => 'Recordatorios del diario';
+
+  @override
+  String get journalPromptQuestion =>
+      '¿Cuándo quieres que te recordemos escribir?';
+
+  @override
+  String get journalPromptBody =>
+      '¿Cómo te ha ido hoy? Es hora de escribir una nota.';
+
+  @override
+  String get journalMorning => 'Mañana';
+
+  @override
+  String get journalNoon => 'Mediodía';
+
+  @override
+  String get journalEvening => 'Noche';
+
+  @override
+  String get journalCustomTime => 'Hora personalizada';
+
+  @override
+  String get journalWeekdays => 'Días de la semana';
+
+  @override
+  String get journalChooseDay => 'Elige al menos un día de la semana.';
+
+  @override
+  String get journalSkipSaved =>
+      'Dejar de avisar al guardar la entrada del día';
+
+  @override
+  String get journalSameTime =>
+      'Si dos horas coinciden, recibirás una sola notificación.';
+
+  @override
+  String get journalCustomHint =>
+      'Puedes combinar una hora personalizada con otros recordatorios.';
+
+  @override
+  String get journalChooseTime => 'Elige la hora y los minutos.';
+
+  @override
+  String get journalPermissionHint =>
+      'Permite las notificaciones de Denoti para recibir recordatorios.';
+
+  @override
+  String get journalTimeHint => 'Puedes elegir varias opciones.';
+
+  @override
+  String get journalChooseSlot => 'Elige una hora para el recordatorio.';
+
+  @override
+  String get journalSavedToday => 'Ya se ha guardado la entrada de hoy.';
+
+  @override
+  String get journalOtherReminders => 'Otros recordatorios';
 }

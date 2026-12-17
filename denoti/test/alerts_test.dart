@@ -86,6 +86,57 @@ void main() {
     },
   );
 
+  test('A full queue exposes the journal cutoff until a slot opens', () async {
+    respond((_) async => 'ok');
+    final id = store.addPlan(exercise());
+    final session = alertsFor(store)..limit = 1;
+    await session.refresh();
+    expect(
+      session.journalCutoff.value,
+      DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 8, 50),
+    );
+    final task = store.plansBetween(tomorrow, tomorrow).single;
+    expect(task.id, id);
+    store.removePlan(task, onlyThis: false);
+    await session.refresh();
+    expect(session.journalCutoff.value, isNull);
+  });
+
+  test(
+    'Saving while the initial sync is pending still updates journal alerts',
+    () async {
+      final started = Completer<void>(), resume = Completer<void>();
+      respond((_) async {
+        if (!started.isCompleted) {
+          started.complete();
+          await resume.future;
+        }
+        return 'ok';
+      });
+      store.setJournalReminder(
+        const JournalReminder(evening: true, skipSaved: true),
+        sound: 'silent',
+      );
+      final session = alertsFor(store);
+      final initial = session.refresh(
+        journalBody: StringsUk().journalPromptBody,
+      );
+      await started.future;
+      store.save(today, (mood: 3, note: ''));
+      final after = session.refresh(dayChanged: true);
+      resume.complete();
+      await Future.wait([initial, after]);
+      expect(calls, hasLength(2));
+      expect(alerts(calls.last).first['date'], [
+        tomorrow.year,
+        tomorrow.month,
+        tomorrow.day,
+        21,
+        0,
+      ]);
+    },
+  );
+
   test(
     'Editing and completing one occurrence replaces only its alert',
     () async {

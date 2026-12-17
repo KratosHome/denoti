@@ -1724,4 +1724,63 @@ class StringsVi extends Strings {
 
   @override
   String get voicePlaying => 'Đang phát';
+
+  @override
+  String get journalPromptTitle => 'Lời nhắc viết nhật ký';
+
+  @override
+  String get journalPromptQuestion =>
+      'Bạn muốn được nhắc viết nhật ký lúc nào?';
+
+  @override
+  String get journalPromptBody =>
+      'Hôm nay của bạn thế nào? Đến lúc ghi lại vài dòng rồi.';
+
+  @override
+  String get journalMorning => 'Buổi sáng';
+
+  @override
+  String get journalNoon => 'Buổi trưa';
+
+  @override
+  String get journalEvening => 'Buổi tối';
+
+  @override
+  String get journalCustomTime => 'Giờ tùy chọn';
+
+  @override
+  String get journalWeekdays => 'Ngày trong tuần';
+
+  @override
+  String get journalChooseDay => 'Chọn ít nhất một ngày trong tuần.';
+
+  @override
+  String get journalSkipSaved => 'Không nhắc lại sau khi lưu nhật ký hôm nay';
+
+  @override
+  String get journalSameTime =>
+      'Nếu trùng giờ, bạn sẽ chỉ nhận được một thông báo.';
+
+  @override
+  String get journalCustomHint =>
+      'Bạn có thể chọn giờ riêng cùng với các giờ nhắc khác.';
+
+  @override
+  String get journalChooseTime => 'Chọn giờ và phút.';
+
+  @override
+  String get journalPermissionHint =>
+      'Để nhận lời nhắc, hãy cho phép Denoti gửi thông báo.';
+
+  @override
+  String get journalTimeHint => 'Bạn có thể chọn nhiều giờ.';
+
+  @override
+  String get journalChooseSlot => 'Chọn giờ nhắc.';
+
+  @override
+  String get journalSavedToday => 'Nhật ký hôm nay đã được lưu.';
+
+  @override
+  String get journalOtherReminders => 'Lời nhắc khác';
 }

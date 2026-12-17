@@ -11,6 +11,14 @@ const _custom = 'custom_12345678-1234-1234-1234-123456789abc.wav';
 extension on WidgetTester {
   Future<void> choose(String id) async {
     final item = find.byKey(ValueKey(id));
+    if (item.evaluate().isEmpty) {
+      await scrollUntilVisible(
+        item,
+        180,
+        scrollable: find.byType(Scrollable).last,
+        maxScrolls: 10,
+      );
+    }
     expect(item, findsOneWidget, reason: id);
     if (item.hitTestable().evaluate().isEmpty) {
       await Scrollable.ensureVisible(element(item), alignment: .5);
@@ -86,6 +94,8 @@ void main() {
       await t.choose('sound-item-dew');
       await t.choose('sound-group-reminder');
       await t.choose('sound-item-silent');
+      await t.choose('sound-group-journal');
+      await t.choose('sound-item-orbit');
       await t.choose('sound-group-cycle');
       await t.choose('sound-item-tide');
       await t.choose('sound-group-area:sport');
@@ -93,6 +103,7 @@ void main() {
       expect(store.soundFor('task'), 'dew');
       expect(store.soundFor('reminder'), 'silent');
       expect(store.soundFor('cycle'), 'tide');
+      expect(store.soundFor('journal'), 'orbit');
       expect(store.soundFor('area:sport'), 'chime');
       await t.choose('sound-group-area:sport');
       await t.choose('sound-item-inherit');

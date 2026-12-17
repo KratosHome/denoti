@@ -1726,4 +1726,61 @@ class StringsEn extends Strings {
 
   @override
   String get voicePlaying => 'Playing';
+
+  @override
+  String get journalPromptTitle => 'Journal reminders';
+
+  @override
+  String get journalPromptQuestion => 'When should we remind you to write?';
+
+  @override
+  String get journalPromptBody => 'How was your day? Take a moment to write.';
+
+  @override
+  String get journalMorning => 'Morning';
+
+  @override
+  String get journalNoon => 'Lunchtime';
+
+  @override
+  String get journalEvening => 'Evening';
+
+  @override
+  String get journalCustomTime => 'Custom time';
+
+  @override
+  String get journalWeekdays => 'Days of the week';
+
+  @override
+  String get journalChooseDay => 'Choose at least one day of the week.';
+
+  @override
+  String get journalSkipSaved => 'Skip reminders after saving today’s entry';
+
+  @override
+  String get journalSameTime =>
+      'If two times match, you’ll get just one notification.';
+
+  @override
+  String get journalCustomHint =>
+      'You can combine a custom time with other reminders.';
+
+  @override
+  String get journalChooseTime => 'Choose the hour and minute.';
+
+  @override
+  String get journalPermissionHint =>
+      'Allow notifications for Denoti to receive reminders.';
+
+  @override
+  String get journalTimeHint => 'You can choose more than one option.';
+
+  @override
+  String get journalChooseSlot => 'Choose a reminder time.';
+
+  @override
+  String get journalSavedToday => 'Today’s entry is already saved.';
+
+  @override
+  String get journalOtherReminders => 'Other reminders';
 }

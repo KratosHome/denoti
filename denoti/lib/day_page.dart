@@ -33,6 +33,7 @@ const _title = TextStyle(
 class DayPage extends StatefulWidget {
   const DayPage({
     super.key,
+    this.scrollController,
     required this.store,
     required this.today,
     required this.selected,
@@ -43,6 +44,7 @@ class DayPage extends StatefulWidget {
   });
 
   final JournalStore store;
+  final ScrollController? scrollController;
   final DateTime today, selected;
   final ValueChanged<DateTime> onSelect;
   final VoidCallback onSave, onAreasChanged;
@@ -886,6 +888,7 @@ class _DayPageState extends State<DayPage> {
 
   Widget _scroll(List<Widget> children, {bool isSide = false}) =>
       SingleChildScrollView(
+        controller: isSide ? null : widget.scrollController,
         primary: false,
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.only(top: isSide ? 7 : 0, bottom: 18),

@@ -1732,4 +1732,63 @@ class StringsId extends Strings {
 
   @override
   String get voicePlaying => 'Sedang diputar';
+
+  @override
+  String get journalPromptTitle => 'Pengingat menulis jurnal';
+
+  @override
+  String get journalPromptQuestion =>
+      'Kapan kamu ingin diingatkan untuk menulis?';
+
+  @override
+  String get journalPromptBody => 'Bagaimana harimu? Saatnya menulis catatan.';
+
+  @override
+  String get journalMorning => 'Pagi';
+
+  @override
+  String get journalNoon => 'Siang';
+
+  @override
+  String get journalEvening => 'Malam';
+
+  @override
+  String get journalCustomTime => 'Waktu khusus';
+
+  @override
+  String get journalWeekdays => 'Hari dalam seminggu';
+
+  @override
+  String get journalChooseDay => 'Pilih setidaknya satu hari dalam seminggu.';
+
+  @override
+  String get journalSkipSaved =>
+      'Berhenti mengingatkan setelah entri hari ini disimpan';
+
+  @override
+  String get journalSameTime =>
+      'Jika waktunya sama, kamu hanya akan menerima satu notifikasi.';
+
+  @override
+  String get journalCustomHint =>
+      'Kamu bisa menambahkan waktu khusus di samping pengingat lainnya.';
+
+  @override
+  String get journalChooseTime => 'Pilih jam dan menit.';
+
+  @override
+  String get journalPermissionHint =>
+      'Untuk menerima pengingat, izinkan Denoti mengirim notifikasi.';
+
+  @override
+  String get journalTimeHint => 'Kamu bisa memilih beberapa waktu.';
+
+  @override
+  String get journalChooseSlot => 'Pilih waktu pengingat.';
+
+  @override
+  String get journalSavedToday => 'Entri hari ini sudah disimpan.';
+
+  @override
+  String get journalOtherReminders => 'Pengingat lainnya';
 }

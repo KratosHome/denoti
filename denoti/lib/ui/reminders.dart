@@ -148,6 +148,8 @@ class _ReminderListState extends State<_ReminderList>
     final store = widget.store;
     final List<({ReminderItem item, DateTime? next, int rank})> rows;
     final List<PlannedAlert> tasks;
+    final JournalReminder journal;
+    final DateTime? nextJournal;
     final Map<String, String> icons;
     try {
       icons = {
@@ -172,6 +174,13 @@ class _ReminderListState extends State<_ReminderList>
             return date != 0 ? date : a.item.id.compareTo(b.item.id);
           });
       tasks = upcomingTasks(store, now);
+      journal = store.journalReminder;
+      nextJournal = upcomingJournalTimes(
+        journal,
+        now,
+        limit: 1,
+        todaySaved: journal.skipSaved && store.hasJournalEntry(now),
+      ).firstOrNull;
     } on Object {
       return Center(
         child: Padding(
@@ -191,7 +200,30 @@ class _ReminderListState extends State<_ReminderList>
       primary: false,
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
       children: [
-        if (rows.isEmpty)
+        _RepeatGroup(
+          children: [
+            _ReminderLine(
+              id: 'plans-journal',
+              icon: Icons.menu_book_rounded,
+              label: s.journalPromptTitle,
+              value: nextJournal == null
+                  ? s.settingsOff
+                  : _alertDate(context, nextJournal),
+              titleFirst: true,
+              note: journal.enabled
+                  ? journalPromptSummary(context, journal)
+                  : null,
+              onTap: () async {
+                await showJournalPrompt(context, store);
+                if (mounted) widget.onChanged();
+              },
+            ),
+          ],
+        ),
+        if (nextJournal != null)
+          _JournalHorizon(store: store, next: nextJournal),
+        const SizedBox(height: 16),
+        if (rows.isEmpty && !journal.enabled)
           _RepeatGroup(
             children: [
               Padding(
@@ -223,7 +255,7 @@ class _ReminderListState extends State<_ReminderList>
               ),
             ],
           )
-        else ...[
+        else if (rows.isNotEmpty) ...[
           Row(
             children: [
               Expanded(child: Text(s.activeReminders, style: _title)),

@@ -1713,4 +1713,60 @@ class StringsAr extends Strings {
 
   @override
   String get voicePlaying => 'جارٍ التشغيل';
+
+  @override
+  String get journalPromptTitle => 'تذكير بكتابة اليوميات';
+
+  @override
+  String get journalPromptQuestion => 'متى تريد تذكيرًا بكتابة يومياتك؟';
+
+  @override
+  String get journalPromptBody => 'كيف كان يومك؟ حان وقت تدوين ملاحظة.';
+
+  @override
+  String get journalMorning => 'الصباح';
+
+  @override
+  String get journalNoon => 'الظهر';
+
+  @override
+  String get journalEvening => 'المساء';
+
+  @override
+  String get journalCustomTime => 'وقت مخصّص';
+
+  @override
+  String get journalWeekdays => 'أيام الأسبوع';
+
+  @override
+  String get journalChooseDay => 'اختر يومًا واحدًا على الأقل من أيام الأسبوع.';
+
+  @override
+  String get journalSkipSaved => 'إيقاف التذكيرات بعد حفظ تدوينة اليوم';
+
+  @override
+  String get journalSameTime => 'إذا تطابقت الأوقات، سيصلك إشعار واحد فقط.';
+
+  @override
+  String get journalCustomHint =>
+      'يمكنك إضافة وقت مخصّص إلى أوقات التذكير الأخرى.';
+
+  @override
+  String get journalChooseTime => 'اختر الساعة والدقائق.';
+
+  @override
+  String get journalPermissionHint =>
+      'لتلقّي التذكيرات، اسمح لتطبيق Denoti بإرسال الإشعارات.';
+
+  @override
+  String get journalTimeHint => 'يمكنك اختيار أكثر من وقت.';
+
+  @override
+  String get journalChooseSlot => 'اختر وقتًا للتذكير.';
+
+  @override
+  String get journalSavedToday => 'تم حفظ تدوينة اليوم بالفعل.';
+
+  @override
+  String get journalOtherReminders => 'تذكيرات أخرى';
 }

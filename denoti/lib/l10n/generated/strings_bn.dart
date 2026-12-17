@@ -1726,4 +1726,60 @@ class StringsBn extends Strings {
 
   @override
   String get voicePlaying => 'অডিও চলছে';
+
+  @override
+  String get journalPromptTitle => 'ডায়েরি লেখার রিমাইন্ডার';
+
+  @override
+  String get journalPromptQuestion => 'কখন ডায়েরি লেখার কথা মনে করিয়ে দেব?';
+
+  @override
+  String get journalPromptBody => 'দিনটা কেমন কাটল? এবার একটু লিখে রাখুন।';
+
+  @override
+  String get journalMorning => 'সকাল';
+
+  @override
+  String get journalNoon => 'দুপুর';
+
+  @override
+  String get journalEvening => 'সন্ধ্যা';
+
+  @override
+  String get journalCustomTime => 'নিজের পছন্দের সময়';
+
+  @override
+  String get journalWeekdays => 'সপ্তাহের দিন';
+
+  @override
+  String get journalChooseDay => 'সপ্তাহের অন্তত একটি দিন বেছে নিন।';
+
+  @override
+  String get journalSkipSaved => 'আজকের লেখা সংরক্ষণের পর আর মনে করাবেন না';
+
+  @override
+  String get journalSameTime => 'সময় মিলে গেলে একটিই বিজ্ঞপ্তি পাবেন।';
+
+  @override
+  String get journalCustomHint =>
+      'অন্যান্য রিমাইন্ডারের পাশাপাশি নিজের পছন্দের সময়ও যোগ করতে পারেন।';
+
+  @override
+  String get journalChooseTime => 'ঘণ্টা ও মিনিট বেছে নিন।';
+
+  @override
+  String get journalPermissionHint =>
+      'রিমাইন্ডার পেতে Denoti-কে বিজ্ঞপ্তি পাঠানোর অনুমতি দিন।';
+
+  @override
+  String get journalTimeHint => 'একাধিক সময় বেছে নিতে পারেন।';
+
+  @override
+  String get journalChooseSlot => 'রিমাইন্ডারের জন্য সময় বেছে নিন।';
+
+  @override
+  String get journalSavedToday => 'আজকের লেখা ইতিমধ্যে সংরক্ষিত হয়েছে।';
+
+  @override
+  String get journalOtherReminders => 'অন্যান্য রিমাইন্ডার';
 }

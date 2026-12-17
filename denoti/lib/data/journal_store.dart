@@ -17,6 +17,7 @@ part 'alarms.dart';
 part 'attachments.dart';
 part 'day_drafts.dart';
 part 'day_goals.dart';
+part 'journal_reminder.dart';
 part 'plans.dart';
 part 'reminders.dart';
 
@@ -25,7 +26,7 @@ typedef Entry = ({int? mood, String note});
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 12;
+  static const _schemaVersion = 13;
 
   static bool isStorageFull(Object error) =>
       error is SqliteException && error.resultCode == SqlError.SQLITE_FULL;
@@ -202,6 +203,7 @@ class JournalStore {
       ''');
     }
     if (version < 12) _db.execute(_attachmentSchema);
+    if (version < 13) _db.execute(_journalReminderSchema);
     _db.userVersion = _schemaVersion;
   }
 

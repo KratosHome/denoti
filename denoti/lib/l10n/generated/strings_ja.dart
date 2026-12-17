@@ -1664,4 +1664,58 @@ class StringsJa extends Strings {
 
   @override
   String get voicePlaying => '再生中';
+
+  @override
+  String get journalPromptTitle => '日記のリマインダー';
+
+  @override
+  String get journalPromptQuestion => '何時に日記のリマインダーを受け取りますか？';
+
+  @override
+  String get journalPromptBody => '今日はどんな一日でしたか？ひとこと書いてみましょう。';
+
+  @override
+  String get journalMorning => '朝';
+
+  @override
+  String get journalNoon => '昼';
+
+  @override
+  String get journalEvening => '夜';
+
+  @override
+  String get journalCustomTime => '時刻を指定';
+
+  @override
+  String get journalWeekdays => '曜日';
+
+  @override
+  String get journalChooseDay => '曜日を1つ以上選んでください。';
+
+  @override
+  String get journalSkipSaved => '日記を保存したらその日は通知しない';
+
+  @override
+  String get journalSameTime => '時刻が重なった場合、通知は1回だけ届きます。';
+
+  @override
+  String get journalCustomHint => '指定した時刻と他のリマインダーを組み合わせられます。';
+
+  @override
+  String get journalChooseTime => '時と分を選んでください。';
+
+  @override
+  String get journalPermissionHint => 'リマインダーを受け取るには、Denotiの通知を許可してください。';
+
+  @override
+  String get journalTimeHint => '複数の時刻を選べます。';
+
+  @override
+  String get journalChooseSlot => '通知を受け取る時刻を選んでください。';
+
+  @override
+  String get journalSavedToday => '今日の日記はすでに保存されています。';
+
+  @override
+  String get journalOtherReminders => 'その他のリマインダー';
 }

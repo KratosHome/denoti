@@ -23,6 +23,7 @@ part 'repeat_widgets.dart';
 part 'reminders.dart';
 part 'reminder_editor.dart';
 part 'reminder_times.dart';
+part 'journal_prompt.dart';
 part 'alarms.dart';
 part 'alarm_editor.dart';
 

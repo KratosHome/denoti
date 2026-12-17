@@ -116,7 +116,7 @@ void main() {
       expect(store.addPlan(draft(fri, Recurrence(unit: RepeatUnit.year))), 4);
       final db = sqlite3.open(path(), mode: OpenMode.readOnly);
       addTearDown(db.close);
-      expect(db.userVersion, 12);
+      expect(db.userVersion, 13);
       expect(db.select('PRAGMA foreign_key_check'), isEmpty);
       expect(db.select('PRAGMA quick_check').single.values.single, 'ok');
     },

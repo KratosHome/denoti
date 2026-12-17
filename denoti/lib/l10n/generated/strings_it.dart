@@ -1738,4 +1738,64 @@ class StringsIt extends Strings {
 
   @override
   String get voicePlaying => 'Riproduzione in corso';
+
+  @override
+  String get journalPromptTitle => 'Promemoria del diario';
+
+  @override
+  String get journalPromptQuestion =>
+      'Quando vuoi che ti ricordiamo di scrivere?';
+
+  @override
+  String get journalPromptBody =>
+      'Com’è andata la giornata? È ora di scrivere una nota.';
+
+  @override
+  String get journalMorning => 'Mattina';
+
+  @override
+  String get journalNoon => 'Pranzo';
+
+  @override
+  String get journalEvening => 'Sera';
+
+  @override
+  String get journalCustomTime => 'Ora personalizzata';
+
+  @override
+  String get journalWeekdays => 'Giorni della settimana';
+
+  @override
+  String get journalChooseDay => 'Scegli almeno un giorno della settimana.';
+
+  @override
+  String get journalSkipSaved =>
+      'Sospendi i promemoria dopo aver salvato la giornata';
+
+  @override
+  String get journalSameTime =>
+      'Se due orari coincidono, riceverai una sola notifica.';
+
+  @override
+  String get journalCustomHint =>
+      'Puoi combinare un’ora personalizzata con gli altri promemoria.';
+
+  @override
+  String get journalChooseTime => 'Scegli l’ora e i minuti.';
+
+  @override
+  String get journalPermissionHint =>
+      'Consenti le notifiche di Denoti per ricevere i promemoria.';
+
+  @override
+  String get journalTimeHint => 'Puoi scegliere più opzioni.';
+
+  @override
+  String get journalChooseSlot => 'Scegli l’ora del promemoria.';
+
+  @override
+  String get journalSavedToday => 'Hai già salvato la giornata di oggi.';
+
+  @override
+  String get journalOtherReminders => 'Altri promemoria';
 }

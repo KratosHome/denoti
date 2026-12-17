@@ -289,6 +289,14 @@ void main() {
       final actual = upcomingReminders(item, day.toUtc());
       expect(actual.map((a) => a.date), expected.values);
       expect(upcomingReminders(item, actual.last.date), isEmpty);
+      for (final minute in times) {
+        final rule = JournalReminder(custom: true, customMinutes: minute);
+        final slots = upcomingJournalTimes(rule, day.toUtc(), limit: 2);
+        expect(slots.where((date) => date.isBefore(tomorrow)), [
+          ?expected[minute],
+        ]);
+        expect(slots, contains(localScheduleTime(tomorrow, minute)));
+      }
     }
   });
 }

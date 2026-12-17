@@ -45,14 +45,42 @@ class AlertSession {
   int limit = 60;
   final state = ValueNotifier<AlertState>((status: 'unset', needed: false));
   Future<void> _queue = Future.value();
+  String? _journalBody;
+  final journalCutoff = ValueNotifier<DateTime?>(null);
 
-  Future<void> refresh({bool ask = false}) {
+  Future<void> refresh({
+    bool ask = false,
+    String? journalBody,
+    bool dayChanged = false,
+  }) {
+    // Edits from other screens also replace the entire planner queue.
+    if (journalBody != null) _journalBody = journalBody;
     _queue = _queue.then((_) async {
       var needed = state.value.needed;
       String status;
       try {
-        final upcoming = plannedAlerts(store, DateTime.now(), limit: limit);
+        if (dayChanged) {
+          final rule = store.journalReminder;
+          if (!rule.enabled || !rule.skipSaved) return;
+        }
+        final upcoming = plannedAlerts(
+          store,
+          DateTime.now(),
+          limit: limit,
+          journalBody:
+              _journalBody ??
+              lookupStrings(Locale(store.language ?? 'en')).journalPromptBody,
+        );
         needed = upcoming.isNotEmpty;
+        // With no journal slots in a full queue, a later time is a preview only.
+        journalCutoff.value =
+            needed &&
+                upcoming.length == limit &&
+                upcoming.every(
+                  (item) => item.plan != null || item.reminder != null,
+                )
+            ? upcoming.last.date
+            : null;
         if (upcoming.any((alert) => builtInSounds.contains(alert.sound))) {
           await installSounds();
         }

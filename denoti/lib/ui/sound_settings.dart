@@ -351,6 +351,11 @@ class _SoundsState extends State<_Sounds> {
       _panel([
         row('task', s.tasks, _badge(Icons.checklist_rounded, _accent)),
         row(
+          'journal',
+          s.journalPromptTitle,
+          _badge(Icons.menu_book_rounded, _accent),
+        ),
+        row(
           'reminder',
           s.reminders,
           _badge(Icons.notifications_none_rounded, _mint),

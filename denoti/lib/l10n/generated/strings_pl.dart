@@ -1730,4 +1730,63 @@ class StringsPl extends Strings {
 
   @override
   String get voicePlaying => 'Odtwarzanie';
+
+  @override
+  String get journalPromptTitle => 'Przypomnienia o wpisie';
+
+  @override
+  String get journalPromptQuestion =>
+      'Kiedy przypominać o wpisie do dziennika?';
+
+  @override
+  String get journalPromptBody => 'Jak minął dzień? Czas na notatkę.';
+
+  @override
+  String get journalMorning => 'Rano';
+
+  @override
+  String get journalNoon => 'W porze obiadu';
+
+  @override
+  String get journalEvening => 'Wieczorem';
+
+  @override
+  String get journalCustomTime => 'Własna godzina';
+
+  @override
+  String get journalWeekdays => 'Dni tygodnia';
+
+  @override
+  String get journalChooseDay => 'Wybierz co najmniej jeden dzień tygodnia.';
+
+  @override
+  String get journalSkipSaved =>
+      'Nie przypominaj po zapisaniu dzisiejszego wpisu';
+
+  @override
+  String get journalSameTime =>
+      'Jeśli godziny się pokrywają, otrzymasz tylko jedno powiadomienie.';
+
+  @override
+  String get journalCustomHint =>
+      'Możesz połączyć własną godzinę z innymi przypomnieniami.';
+
+  @override
+  String get journalChooseTime => 'Wybierz godzinę i minuty.';
+
+  @override
+  String get journalPermissionHint =>
+      'Aby otrzymywać przypomnienia, zezwól aplikacji Denoti na wysyłanie powiadomień.';
+
+  @override
+  String get journalTimeHint => 'Możesz wybrać kilka opcji.';
+
+  @override
+  String get journalChooseSlot => 'Wybierz godzinę przypomnienia.';
+
+  @override
+  String get journalSavedToday => 'Dzisiejszy wpis jest już zapisany.';
+
+  @override
+  String get journalOtherReminders => 'Inne przypomnienia';
 }

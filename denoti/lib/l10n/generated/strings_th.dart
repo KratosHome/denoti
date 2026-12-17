@@ -1714,4 +1714,61 @@ class StringsTh extends Strings {
 
   @override
   String get voicePlaying => 'กำลังเล่น';
+
+  @override
+  String get journalPromptTitle => 'เตือนให้เขียนไดอารี';
+
+  @override
+  String get journalPromptQuestion => 'ให้เตือนเขียนไดอารีตอนกี่โมง';
+
+  @override
+  String get journalPromptBody => 'วันนี้เป็นอย่างไรบ้าง ได้เวลาจดบันทึกแล้ว';
+
+  @override
+  String get journalMorning => 'เช้า';
+
+  @override
+  String get journalNoon => 'กลางวัน';
+
+  @override
+  String get journalEvening => 'ค่ำ';
+
+  @override
+  String get journalCustomTime => 'กำหนดเวลาเอง';
+
+  @override
+  String get journalWeekdays => 'วันในสัปดาห์';
+
+  @override
+  String get journalChooseDay => 'เลือกอย่างน้อยหนึ่งวันในสัปดาห์';
+
+  @override
+  String get journalSkipSaved => 'ไม่ต้องเตือนอีกหลังจากบันทึกไดอารีของวันนี้';
+
+  @override
+  String get journalSameTime =>
+      'หากเวลาตรงกัน คุณจะได้รับการแจ้งเตือนเพียงครั้งเดียว';
+
+  @override
+  String get journalCustomHint =>
+      'คุณใช้เวลาที่กำหนดเองร่วมกับเวลาเตือนอื่นได้';
+
+  @override
+  String get journalChooseTime => 'เลือกชั่วโมงและนาที';
+
+  @override
+  String get journalPermissionHint =>
+      'อนุญาตให้ Denoti ส่งการแจ้งเตือนเพื่อรับข้อความเตือน';
+
+  @override
+  String get journalTimeHint => 'เลือกได้หลายเวลา';
+
+  @override
+  String get journalChooseSlot => 'เลือกเวลาเตือน';
+
+  @override
+  String get journalSavedToday => 'บันทึกไดอารีของวันนี้แล้ว';
+
+  @override
+  String get journalOtherReminders => 'รายการเตือนอื่น ๆ';
 }

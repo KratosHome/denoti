@@ -1727,4 +1727,61 @@ class StringsHi extends Strings {
 
   @override
   String get voicePlaying => 'ऑडियो चल रहा है';
+
+  @override
+  String get journalPromptTitle => 'डायरी लिखने का रिमाइंडर';
+
+  @override
+  String get journalPromptQuestion => 'डायरी लिखने की याद कब दिलाएँ?';
+
+  @override
+  String get journalPromptBody => 'आज का दिन कैसा रहा? थोड़ा लिखने का समय है।';
+
+  @override
+  String get journalMorning => 'सुबह';
+
+  @override
+  String get journalNoon => 'दोपहर';
+
+  @override
+  String get journalEvening => 'शाम';
+
+  @override
+  String get journalCustomTime => 'अपना समय';
+
+  @override
+  String get journalWeekdays => 'हफ़्ते के दिन';
+
+  @override
+  String get journalChooseDay => 'हफ़्ते का कम से कम एक दिन चुनें।';
+
+  @override
+  String get journalSkipSaved =>
+      'आज की प्रविष्टि सेव करने के बाद फिर याद न दिलाएँ';
+
+  @override
+  String get journalSameTime => 'समय एक ही होने पर सिर्फ़ एक सूचना मिलेगी।';
+
+  @override
+  String get journalCustomHint =>
+      'दूसरे रिमाइंडर के साथ आप अपनी पसंद का समय भी चुन सकते हैं।';
+
+  @override
+  String get journalChooseTime => 'घंटे और मिनट चुनें।';
+
+  @override
+  String get journalPermissionHint =>
+      'रिमाइंडर पाने के लिए Denoti को सूचनाएँ भेजने की अनुमति दें।';
+
+  @override
+  String get journalTimeHint => 'आप एक से ज़्यादा समय चुन सकते हैं।';
+
+  @override
+  String get journalChooseSlot => 'रिमाइंडर का समय चुनें।';
+
+  @override
+  String get journalSavedToday => 'आज की प्रविष्टि पहले ही सेव हो चुकी है।';
+
+  @override
+  String get journalOtherReminders => 'अन्य रिमाइंडर';
 }

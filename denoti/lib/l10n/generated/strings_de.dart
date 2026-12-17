@@ -1743,4 +1743,63 @@ class StringsDe extends Strings {
 
   @override
   String get voicePlaying => 'Wiedergabe läuft';
+
+  @override
+  String get journalPromptTitle => 'Tagebucherinnerungen';
+
+  @override
+  String get journalPromptQuestion =>
+      'Wann möchtest du ans Schreiben erinnert werden?';
+
+  @override
+  String get journalPromptBody => 'Wie war dein Tag? Zeit für eine Notiz.';
+
+  @override
+  String get journalMorning => 'Morgens';
+
+  @override
+  String get journalNoon => 'Mittags';
+
+  @override
+  String get journalEvening => 'Abends';
+
+  @override
+  String get journalCustomTime => 'Eigene Uhrzeit';
+
+  @override
+  String get journalWeekdays => 'Wochentage';
+
+  @override
+  String get journalChooseDay => 'Wähle mindestens einen Wochentag aus.';
+
+  @override
+  String get journalSkipSaved => 'Nach dem Tageseintrag nicht mehr erinnern';
+
+  @override
+  String get journalSameTime =>
+      'Bei gleicher Uhrzeit erhältst du nur eine Mitteilung.';
+
+  @override
+  String get journalCustomHint =>
+      'Du kannst deine eigene Uhrzeit mit anderen Erinnerungen kombinieren.';
+
+  @override
+  String get journalChooseTime => 'Wähle die Stunde und die Minute aus.';
+
+  @override
+  String get journalPermissionHint =>
+      'Erlaube Mitteilungen für Denoti, um Erinnerungen zu erhalten.';
+
+  @override
+  String get journalTimeHint => 'Du kannst mehrere Optionen auswählen.';
+
+  @override
+  String get journalChooseSlot => 'Wähle eine Uhrzeit für die Erinnerung aus.';
+
+  @override
+  String get journalSavedToday =>
+      'Dein heutiger Eintrag ist bereits gespeichert.';
+
+  @override
+  String get journalOtherReminders => 'Weitere Erinnerungen';
 }

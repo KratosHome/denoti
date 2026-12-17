@@ -1729,4 +1729,62 @@ class StringsRu extends Strings {
 
   @override
   String get voicePlaying => 'Воспроизведение';
+
+  @override
+  String get journalPromptTitle => 'Напоминания о записи';
+
+  @override
+  String get journalPromptQuestion => 'Когда напоминать о записи?';
+
+  @override
+  String get journalPromptBody => 'Как прошёл день? Время для заметки.';
+
+  @override
+  String get journalMorning => 'Утро';
+
+  @override
+  String get journalNoon => 'Обед';
+
+  @override
+  String get journalEvening => 'Вечер';
+
+  @override
+  String get journalCustomTime => 'Своё время';
+
+  @override
+  String get journalWeekdays => 'Дни недели';
+
+  @override
+  String get journalChooseDay => 'Выбери хотя бы один день недели.';
+
+  @override
+  String get journalSkipSaved =>
+      'Не напоминать после сохранения записи за день';
+
+  @override
+  String get journalSameTime =>
+      'Если время совпадает, придёт одно уведомление.';
+
+  @override
+  String get journalCustomHint =>
+      'Своё время можно сочетать с другими напоминаниями.';
+
+  @override
+  String get journalChooseTime => 'Выбери часы и минуты.';
+
+  @override
+  String get journalPermissionHint =>
+      'Чтобы получать напоминания, разреши уведомления для Denoti.';
+
+  @override
+  String get journalTimeHint => 'Можно выбрать несколько вариантов.';
+
+  @override
+  String get journalChooseSlot => 'Выбери время для напоминания.';
+
+  @override
+  String get journalSavedToday => 'Сегодняшняя запись уже сохранена.';
+
+  @override
+  String get journalOtherReminders => 'Другие напоминания';
 }

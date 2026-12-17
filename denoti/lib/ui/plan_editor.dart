@@ -2,6 +2,7 @@ part of 'plans_page.dart';
 
 Future<PlanDraft?> _showPlanEditor(
   BuildContext context, {
+  required JournalStore store,
   required DateTime date,
   required List<Area> areas,
   PlanOccurrence? item,
@@ -20,6 +21,8 @@ Future<PlanDraft?> _showPlanEditor(
                 (area.visible || area.id == initial?.areaId))
               area,
         ],
+        store: store,
+        item: item,
         initial: initial,
         single: single,
       ),
@@ -34,11 +37,15 @@ class _PlanEditor extends StatefulWidget {
     required this.date,
     required this.areas,
     required this.initial,
+    required this.store,
+    required this.item,
     required this.single,
   });
 
   final DateTime date;
   final List<Area> areas;
+  final JournalStore store;
+  final PlanOccurrence? item;
   final PlanDraft? initial;
   final bool single;
 
@@ -130,19 +137,19 @@ class _PlanEditorState extends State<_PlanEditor> {
     super.dispose();
   }
 
-  PlanDraft get _draft => PlanDraft(
+  PlanDraft _draft(int? lead) => PlanDraft(
     title: _nameController.text.trim(),
     start: _date,
     minutes: _time.hour * 60 + _time.minute,
     areaId: _areaId,
-    notifyBefore: _notifyBefore,
+    notifyBefore: lead,
     rule: _rule,
   );
 
   DateTime? get _firstDate =>
       _quickDays?.isEmpty == true ? null : _rule.onOrAfter(_date, _date);
 
-  void _save() {
+  Future<void> _save() async {
     if (_nameController.text.trim().isEmpty) {
       setState(() => _blank = true);
       _titleFocus.requestFocus();
@@ -154,7 +161,16 @@ class _PlanEditorState extends State<_PlanEditor> {
       });
       return;
     }
-    Navigator.pop(context, _draft);
+    var draft = _draft(_notifyBefore);
+    if (_notifyBefore != null) {
+      final preview = _preview(draft);
+      if (preview.missed) {
+        final confirmed = await _confirmMissedAlert(context, preview);
+        if (!mounted || confirmed != true) return;
+        if (preview.next == null) draft = _draft(null);
+      }
+    }
+    if (mounted) Navigator.pop(context, draft);
   }
 
   Future<void> _chooseDate() async {
@@ -232,6 +248,10 @@ class _PlanEditorState extends State<_PlanEditor> {
 
   Widget _form(Strings s, bool isNew) {
     final first = _firstDate;
+    final preview =
+        _notifyBefore != null && first != null && !first.isAfter(_latest)
+        ? _preview(_draft(_notifyBefore))
+        : null;
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
@@ -324,6 +344,7 @@ class _PlanEditorState extends State<_PlanEditor> {
             id: 'plan-notification',
             label: s.alerts,
             detail: _leadLabel(s, _notifyBefore),
+            end: preview?.description(context),
             color: _notifyBefore == null ? _soft : _mint,
             icon: _notifyBefore == null
                 ? Icons.notifications_off_outlined
@@ -335,68 +356,115 @@ class _PlanEditorState extends State<_PlanEditor> {
     );
   }
 
+  _AlertPreview _preview(PlanDraft draft) {
+    final now = DateTime.now();
+    final first = taskAlertTime(
+      draft.firstDate,
+      draft.minutes,
+      draft.notifyBefore,
+    );
+    final next = nextTaskAlert(
+      widget.store,
+      draft,
+      now,
+      item: widget.item,
+      onlyThis: widget.single,
+    );
+    return _AlertPreview(
+      first: first,
+      next: next,
+      missed: first == null || !first.isAfter(now),
+    );
+  }
+
   Future<void> _chooseNotification() async {
     FocusScope.of(context).unfocus();
+    final first = _firstDate;
     final s = Strings.of(context);
-    final picked = await showModalBottomSheet<int>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 560),
-      backgroundColor: const Color(0xff101528),
-      builder: (sheet) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(s.alerts, style: _title.copyWith(fontSize: 22)),
-                  ),
-                  IconButton(
-                    tooltip: s.close,
-                    onPressed: () => Navigator.pop(sheet),
-                    icon: const Icon(Icons.close_rounded, color: _soft),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              _RepeatGroup(
-                children: [
-                  for (final lead in <int?>[
-                    null,
-                    ...PlanDraft.notificationOffsets,
-                  ])
-                    _RepeatOption(
-                      id: 'plan-notify-${lead ?? 'off'}',
-                      icon: lead == null
-                          ? Icons.notifications_off_outlined
-                          : lead == 0
-                          ? Icons.notifications_active_outlined
-                          : Icons.schedule_rounded,
-                      color: lead == null
-                          ? _soft
-                          : lead == 0
-                          ? _mint
-                          : _lavender,
-                      selected: lead == _notifyBefore,
-                      label: _leadLabel(s, lead),
-                      onTap: () => Navigator.pop(sheet, lead ?? -1),
+    final title = _nameController.text.trim();
+    var lead = _notifyBefore;
+    final previewKey = GlobalKey();
+    final applied = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StatefulBuilder(
+          builder: (page, update) {
+            final valid = first != null && !first.isAfter(_latest);
+            final preview = valid && lead != null
+                ? _preview(_draft(lead))
+                : null;
+            return _RepeatPage(
+              title: s.planWhenAlert,
+              cancelKey: 'plan-notify-cancel',
+              actionKey: 'plan-notify-apply',
+              action: s.repeatApply,
+              onApply: () => Navigator.pop(page, true),
+              children: [
+                _TaskInfo(
+                  icon: Icons.event_outlined,
+                  title: title.isEmpty ? s.planNew : title,
+                  detail: valid
+                      ? _taskDateTime(
+                          page,
+                          first,
+                          _time.hour * 60 + _time.minute,
+                        )
+                      : s.repeatNoDates,
+                ),
+                const SizedBox(height: 22),
+                Text(s.alerts, style: _title),
+                const SizedBox(height: 12),
+                _RepeatGroup(
+                  children: [
+                    for (final option in <int?>[
+                      null,
+                      ...PlanDraft.notificationOffsets,
+                    ])
+                      _RepeatOption(
+                        id: 'plan-notify-${option ?? 'off'}',
+                        icon: switch (option) {
+                          null => Icons.notifications_off_outlined,
+                          0 => Icons.notifications_active_outlined,
+                          _ => Icons.schedule_rounded,
+                        },
+                        color: lead == option ? _lavender : _soft,
+                        selected: lead == option,
+                        label: _leadLabel(s, option),
+                        onTap: () {
+                          update(() => lead = option);
+                          if (option == null) return;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (previewKey.currentContext case final target?) {
+                              Scrollable.ensureVisible(
+                                target,
+                                alignmentPolicy: ScrollPositionAlignmentPolicy
+                                    .keepVisibleAtEnd,
+                                duration: const Duration(milliseconds: 180),
+                              );
+                            }
+                          });
+                        },
+                      ),
+                  ],
+                ),
+                if (preview != null) ...[
+                  const SizedBox(height: 16),
+                  Semantics(
+                    key: const ValueKey('plan-notify-preview'),
+                    liveRegion: true,
+                    child: KeyedSubtree(
+                      key: previewKey,
+                      child: preview.info(page),
                     ),
+                  ),
                 ],
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ),
     );
-    if (mounted && picked != null) {
-      setState(() => _notifyBefore = picked < 0 ? null : picked);
-    }
+    if (mounted && applied == true) setState(() => _notifyBefore = lead);
   }
 
   Widget _titleInput(Strings s) {
@@ -610,6 +678,8 @@ Future<String?> _pickPlanArea(
 String _leadLabel(Strings s, int? lead) => switch (lead) {
   null => s.alertOff,
   0 => s.alertAtStart,
-  _ =>
-    '${s.alertBefore} · ${NumberFormat.decimalPattern(s.localeName).format(lead)} ${s.minutes}',
+  60 => s.planHourBefore,
+  _ => s.planMinutesBefore(
+    NumberFormat.decimalPattern(s.localeName).format(lead),
+  ),
 };

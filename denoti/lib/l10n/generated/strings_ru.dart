@@ -2090,4 +2090,45 @@ class StringsRu extends Strings {
 
   @override
   String get statsLowest => 'Самая низкая оценка настроения';
+
+  @override
+  String get planWhenAlert => 'Когда напомнить';
+
+  @override
+  String get planAlertPast => 'Время напоминания уже прошло.';
+
+  @override
+  String get planAlertMissing =>
+      'Из-за перевода часов в этот день нет такого времени.';
+
+  @override
+  String get planAlertNone => 'Для этой задачи нет предстоящих уведомлений.';
+
+  @override
+  String get planAlertSkip => 'Сохранить без уведомления?';
+
+  @override
+  String get planAlertLater =>
+      'Уведомления придут только для будущих повторов.';
+
+  @override
+  String get planAlertFull =>
+      'Очередь уведомлений заполнена. Открой Denoti ближе к дате задачи, чтобы обновить расписание.';
+
+  @override
+  String get planSaved => 'Задача сохранена';
+
+  @override
+  String get planAlertScheduled => 'Уведомление запланировано';
+
+  @override
+  String get planAlertNotSet => 'Уведомление не запланировано';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return 'За $minutes минут';
+  }
+
+  @override
+  String get planHourBefore => 'За час';
 }

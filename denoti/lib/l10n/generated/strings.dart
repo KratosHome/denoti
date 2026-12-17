@@ -4041,6 +4041,78 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Lowest mood rating'**
   String get statsLowest;
+
+  /// No description provided for @planWhenAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'When to remind me'**
+  String get planWhenAlert;
+
+  /// No description provided for @planAlertPast.
+  ///
+  /// In en, this message translates to:
+  /// **'The reminder time has passed.'**
+  String get planAlertPast;
+
+  /// No description provided for @planAlertMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This time doesn’t exist on that date because the clocks change.'**
+  String get planAlertMissing;
+
+  /// No description provided for @planAlertNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming notification for this task.'**
+  String get planAlertNone;
+
+  /// No description provided for @planAlertSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without a notification?'**
+  String get planAlertSkip;
+
+  /// No description provided for @planAlertLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Only future reminders will be scheduled.'**
+  String get planAlertLater;
+
+  /// No description provided for @planAlertFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The notification queue is full. Open Denoti closer to the task date to refresh it.'**
+  String get planAlertFull;
+
+  /// No description provided for @planSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Task saved'**
+  String get planSaved;
+
+  /// No description provided for @planAlertScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification scheduled'**
+  String get planAlertScheduled;
+
+  /// No description provided for @planAlertNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification not scheduled'**
+  String get planAlertNotSet;
+
+  /// No description provided for @planMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes before'**
+  String planMinutesBefore(String minutes);
+
+  /// No description provided for @planHourBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour before'**
+  String get planHourBefore;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

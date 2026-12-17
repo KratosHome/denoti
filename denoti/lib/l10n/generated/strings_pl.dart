@@ -2090,4 +2090,45 @@ class StringsPl extends Strings {
 
   @override
   String get statsLowest => 'Najniższa ocena nastroju';
+
+  @override
+  String get planWhenAlert => 'Kiedy przypomnieć';
+
+  @override
+  String get planAlertPast => 'Godzina przypomnienia już minęła.';
+
+  @override
+  String get planAlertMissing =>
+      'Z powodu zmiany czasu tego dnia nie ma takiej godziny.';
+
+  @override
+  String get planAlertNone => 'Nie ma nadchodzących powiadomień o tym zadaniu.';
+
+  @override
+  String get planAlertSkip => 'Zapisać bez powiadomienia?';
+
+  @override
+  String get planAlertLater =>
+      'Zaplanowane zostaną tylko przyszłe przypomnienia.';
+
+  @override
+  String get planAlertFull =>
+      'Kolejka powiadomień jest pełna. Otwórz Denoti bliżej terminu zadania, aby odświeżyć harmonogram.';
+
+  @override
+  String get planSaved => 'Zapisano zadanie';
+
+  @override
+  String get planAlertScheduled => 'Zaplanowano powiadomienie';
+
+  @override
+  String get planAlertNotSet => 'Nie zaplanowano powiadomienia';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes minut wcześniej';
+  }
+
+  @override
+  String get planHourBefore => 'Godzinę wcześniej';
 }

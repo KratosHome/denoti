@@ -2083,4 +2083,44 @@ class StringsEn extends Strings {
 
   @override
   String get statsLowest => 'Lowest mood rating';
+
+  @override
+  String get planWhenAlert => 'When to remind me';
+
+  @override
+  String get planAlertPast => 'The reminder time has passed.';
+
+  @override
+  String get planAlertMissing =>
+      'This time doesn’t exist on that date because the clocks change.';
+
+  @override
+  String get planAlertNone => 'No upcoming notification for this task.';
+
+  @override
+  String get planAlertSkip => 'Save without a notification?';
+
+  @override
+  String get planAlertLater => 'Only future reminders will be scheduled.';
+
+  @override
+  String get planAlertFull =>
+      'The notification queue is full. Open Denoti closer to the task date to refresh it.';
+
+  @override
+  String get planSaved => 'Task saved';
+
+  @override
+  String get planAlertScheduled => 'Notification scheduled';
+
+  @override
+  String get planAlertNotSet => 'Notification not scheduled';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes minutes before';
+  }
+
+  @override
+  String get planHourBefore => '1 hour before';
 }

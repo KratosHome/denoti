@@ -2094,4 +2094,44 @@ class StringsPt extends Strings {
 
   @override
   String get statsLowest => 'Menor nota de humor';
+
+  @override
+  String get planWhenAlert => 'Quando me avisar';
+
+  @override
+  String get planAlertPast => 'O horário do lembrete já passou.';
+
+  @override
+  String get planAlertMissing =>
+      'Esse horário não existe nessa data por causa da mudança de horário.';
+
+  @override
+  String get planAlertNone => 'Não há notificações futuras para esta tarefa.';
+
+  @override
+  String get planAlertSkip => 'Salvar sem notificação?';
+
+  @override
+  String get planAlertLater => 'Apenas os lembretes futuros serão agendados.';
+
+  @override
+  String get planAlertFull =>
+      'A fila de notificações está cheia. Abra o Denoti mais perto da data da tarefa para atualizar a programação.';
+
+  @override
+  String get planSaved => 'Tarefa salva';
+
+  @override
+  String get planAlertScheduled => 'Notificação agendada';
+
+  @override
+  String get planAlertNotSet => 'Notificação não agendada';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes minutos antes';
+  }
+
+  @override
+  String get planHourBefore => '1 hora antes';
 }

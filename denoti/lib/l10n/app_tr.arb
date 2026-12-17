@@ -651,5 +651,17 @@
   "statsWalkDiff": "Ortalama ruh hâli puanı farkı",
   "statsRatedDays": "Puan verilen günler",
   "statsWalkDays": "Yürüyüş işaretlenen günler",
-  "statsLowest": "En düşük ruh hâli puanı"
+  "statsLowest": "En düşük ruh hâli puanı",
+  "planWhenAlert": "Ne zaman hatırlatılsın?",
+  "planAlertPast": "Hatırlatma saati geçti.",
+  "planAlertMissing": "Saatler ileri alındığı için o gün bu saat yok.",
+  "planAlertNone": "Bu görev için yaklaşan bildirim yok.",
+  "planAlertSkip": "Bildirim olmadan kaydedilsin mi?",
+  "planAlertLater": "Yalnızca gelecekteki hatırlatmalar planlanacak.",
+  "planAlertFull": "Bildirim kuyruğu dolu. Programı güncellemek için görev tarihi yaklaştığında Denoti’yi aç.",
+  "planSaved": "Görev kaydedildi",
+  "planAlertScheduled": "Bildirim planlandı",
+  "planAlertNotSet": "Bildirim planlanmadı",
+  "planMinutesBefore": "{minutes} dakika önce",
+  "planHourBefore": "1 saat önce"
 }

@@ -2103,4 +2103,45 @@ class StringsIt extends Strings {
 
   @override
   String get statsLowest => 'Voto più basso per l’umore';
+
+  @override
+  String get planWhenAlert => 'Quando avvisarmi';
+
+  @override
+  String get planAlertPast => 'L’ora del promemoria è già passata.';
+
+  @override
+  String get planAlertMissing =>
+      'Questo orario non esiste in quella data a causa del cambio dell’ora.';
+
+  @override
+  String get planAlertNone =>
+      'Non ci sono notifiche in programma per questa attività.';
+
+  @override
+  String get planAlertSkip => 'Salvare senza notifica?';
+
+  @override
+  String get planAlertLater => 'Verranno programmati solo i promemoria futuri.';
+
+  @override
+  String get planAlertFull =>
+      'La coda delle notifiche è piena. Apri Denoti quando si avvicina la data dell’attività per aggiornare la programmazione.';
+
+  @override
+  String get planSaved => 'Attività salvata';
+
+  @override
+  String get planAlertScheduled => 'Notifica programmata';
+
+  @override
+  String get planAlertNotSet => 'Notifica non programmata';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes minuti prima';
+  }
+
+  @override
+  String get planHourBefore => '1 ora prima';
 }

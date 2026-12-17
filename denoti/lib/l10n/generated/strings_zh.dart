@@ -1999,4 +1999,42 @@ class StringsZh extends Strings {
 
   @override
   String get statsLowest => '最低心情评分';
+
+  @override
+  String get planWhenAlert => '提醒时间';
+
+  @override
+  String get planAlertPast => '提醒时间已过。';
+
+  @override
+  String get planAlertMissing => '当天时钟拨快，会跳过这个时间。';
+
+  @override
+  String get planAlertNone => '这项任务没有后续通知。';
+
+  @override
+  String get planAlertSkip => '不设通知，直接保存？';
+
+  @override
+  String get planAlertLater => '只会安排未来的提醒。';
+
+  @override
+  String get planAlertFull => '通知队列已满。请在任务日期临近时打开 Denoti 更新通知计划。';
+
+  @override
+  String get planSaved => '任务已保存';
+
+  @override
+  String get planAlertScheduled => '已安排通知';
+
+  @override
+  String get planAlertNotSet => '未安排通知';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '提前$minutes分钟';
+  }
+
+  @override
+  String get planHourBefore => '提前1小时';
 }

@@ -2110,4 +2110,46 @@ class StringsDe extends Strings {
 
   @override
   String get statsLowest => 'Niedrigste Stimmungsbewertung';
+
+  @override
+  String get planWhenAlert => 'Wann erinnern?';
+
+  @override
+  String get planAlertPast =>
+      'Der Zeitpunkt für die Erinnerung ist schon vorbei.';
+
+  @override
+  String get planAlertMissing =>
+      'Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht.';
+
+  @override
+  String get planAlertNone =>
+      'Für diese Aufgabe stehen keine weiteren Mitteilungen an.';
+
+  @override
+  String get planAlertSkip => 'Ohne Mitteilung speichern?';
+
+  @override
+  String get planAlertLater => 'Nur künftige Erinnerungen werden geplant.';
+
+  @override
+  String get planAlertFull =>
+      'Die Warteschlange für Mitteilungen ist voll. Öffne Denoti kurz vor dem Aufgabentermin, um den Zeitplan zu aktualisieren.';
+
+  @override
+  String get planSaved => 'Aufgabe gespeichert';
+
+  @override
+  String get planAlertScheduled => 'Mitteilung geplant';
+
+  @override
+  String get planAlertNotSet => 'Mitteilung nicht geplant';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes Minuten vorher';
+  }
+
+  @override
+  String get planHourBefore => '1 Stunde vorher';
 }

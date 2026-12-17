@@ -2105,4 +2105,44 @@ class StringsFr extends Strings {
 
   @override
   String get statsLowest => 'Note d’humeur la plus basse';
+
+  @override
+  String get planWhenAlert => 'Quand me prévenir';
+
+  @override
+  String get planAlertPast => 'L’heure du rappel est déjà passée.';
+
+  @override
+  String get planAlertMissing =>
+      'Cette heure n’existe pas ce jour-là à cause du changement d’heure.';
+
+  @override
+  String get planAlertNone => 'Aucune notification à venir pour cette tâche.';
+
+  @override
+  String get planAlertSkip => 'Enregistrer sans notification ?';
+
+  @override
+  String get planAlertLater => 'Seuls les rappels à venir seront programmés.';
+
+  @override
+  String get planAlertFull =>
+      'La file des notifications est pleine. Ouvre Denoti à l’approche de la date de la tâche pour actualiser le calendrier.';
+
+  @override
+  String get planSaved => 'Tâche enregistrée';
+
+  @override
+  String get planAlertScheduled => 'Notification programmée';
+
+  @override
+  String get planAlertNotSet => 'Notification non programmée';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes minutes avant';
+  }
+
+  @override
+  String get planHourBefore => '1 heure avant';
 }

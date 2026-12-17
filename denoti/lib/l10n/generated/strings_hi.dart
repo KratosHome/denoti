@@ -2088,4 +2088,44 @@ class StringsHi extends Strings {
 
   @override
   String get statsLowest => 'मूड की सबसे कम रेटिंग';
+
+  @override
+  String get planWhenAlert => 'कब याद दिलाएँ?';
+
+  @override
+  String get planAlertPast => 'रिमाइंडर का समय बीत चुका है।';
+
+  @override
+  String get planAlertMissing =>
+      'घड़ी आगे बढ़ने के कारण उस दिन यह समय नहीं आएगा।';
+
+  @override
+  String get planAlertNone => 'इस काम के लिए आगे कोई सूचना तय नहीं है।';
+
+  @override
+  String get planAlertSkip => 'बिना सूचना के सेव करें?';
+
+  @override
+  String get planAlertLater => 'सिर्फ़ आने वाले समय के लिए रिमाइंडर सेट होंगे।';
+
+  @override
+  String get planAlertFull =>
+      'सूचनाओं की सूची भर गई है। काम की तारीख नज़दीक आने पर शेड्यूल अपडेट करने के लिए Denoti खोलें।';
+
+  @override
+  String get planSaved => 'काम सेव हो गया';
+
+  @override
+  String get planAlertScheduled => 'सूचना का समय तय हो गया';
+
+  @override
+  String get planAlertNotSet => 'सूचना का समय तय नहीं हुआ';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes मिनट पहले';
+  }
+
+  @override
+  String get planHourBefore => '1 घंटा पहले';
 }

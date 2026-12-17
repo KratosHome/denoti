@@ -2085,4 +2085,45 @@ class StringsTr extends Strings {
 
   @override
   String get statsLowest => 'En düşük ruh hâli puanı';
+
+  @override
+  String get planWhenAlert => 'Ne zaman hatırlatılsın?';
+
+  @override
+  String get planAlertPast => 'Hatırlatma saati geçti.';
+
+  @override
+  String get planAlertMissing =>
+      'Saatler ileri alındığı için o gün bu saat yok.';
+
+  @override
+  String get planAlertNone => 'Bu görev için yaklaşan bildirim yok.';
+
+  @override
+  String get planAlertSkip => 'Bildirim olmadan kaydedilsin mi?';
+
+  @override
+  String get planAlertLater =>
+      'Yalnızca gelecekteki hatırlatmalar planlanacak.';
+
+  @override
+  String get planAlertFull =>
+      'Bildirim kuyruğu dolu. Programı güncellemek için görev tarihi yaklaştığında Denoti’yi aç.';
+
+  @override
+  String get planSaved => 'Görev kaydedildi';
+
+  @override
+  String get planAlertScheduled => 'Bildirim planlandı';
+
+  @override
+  String get planAlertNotSet => 'Bildirim planlanmadı';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes dakika önce';
+  }
+
+  @override
+  String get planHourBefore => '1 saat önce';
 }

@@ -206,9 +206,41 @@ Iterable<PlannedAlert> _taskAlerts(
   }
 }
 
-DateTime? _taskTime(PlanOccurrence item) {
-  final start = localScheduleTime(item.date, item.plan.minutes);
-  return start?.subtract(Duration(minutes: item.plan.notifyBefore!));
+DateTime? _taskTime(PlanOccurrence item) =>
+    taskAlertTime(item.date, item.plan.minutes, item.plan.notifyBefore);
+
+/// Apply the offset to the actual local instant so it may cross midnight.
+DateTime? taskAlertTime(DateTime day, int minutes, int? lead) {
+  if (lead == null) return null;
+  return localScheduleTime(day, minutes)?.subtract(Duration(minutes: lead));
+}
+
+/// Earliest possible trigger for the edited dates, before queue limits and
+/// device permissions. Previewing an occurrence never borrows the next one.
+DateTime? nextTaskAlert(
+  JournalStore store,
+  PlanDraft draft,
+  DateTime now, {
+  PlanOccurrence? item,
+  bool onlyThis = false,
+}) {
+  if (draft.notifyBefore == null) return null;
+  final dates = store.previewPlan(
+    draft,
+    now.toLocal(),
+    item: item,
+    onlyThis: onlyThis,
+  );
+  DateTime? next;
+  for (final (day, plan) in dates) {
+    final alert = taskAlertTime(day, plan.minutes, plan.notifyBefore);
+    if (alert == null || !alert.isAfter(now)) continue;
+    // A retained override on the next day can fire first, as in _taskAlerts.
+    if (next != null) return alert.isBefore(next) ? alert : next;
+    if (item == null || !draft.repeating) return alert;
+    next = alert;
+  }
+  return next;
 }
 
 /// Preview the schedule even while paused. Past slots use their original

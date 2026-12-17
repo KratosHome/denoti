@@ -651,5 +651,17 @@
   "statsWalkDiff": "Verschil in gemiddelde stemmingsscore",
   "statsRatedDays": "Dagen met een score",
   "statsWalkDays": "Dagen met aangevinkte wandeling",
-  "statsLowest": "Laagste stemmingsscore"
+  "statsLowest": "Laagste stemmingsscore",
+  "planWhenAlert": "Wanneer wil je een herinnering?",
+  "planAlertPast": "Het tijdstip voor de herinnering is al voorbij.",
+  "planAlertMissing": "Dit tijdstip bestaat op die dag niet omdat de klok wordt verzet.",
+  "planAlertNone": "Er staan geen meldingen meer gepland voor deze taak.",
+  "planAlertSkip": "Bewaren zonder melding?",
+  "planAlertLater": "Alleen toekomstige herinneringen worden ingepland.",
+  "planAlertFull": "De wachtrij voor meldingen is vol. Open Denoti kort voor de taakdatum om de planning bij te werken.",
+  "planSaved": "Taak bewaard",
+  "planAlertScheduled": "Melding ingepland",
+  "planAlertNotSet": "Melding niet ingepland",
+  "planMinutesBefore": "{minutes} minuten van tevoren",
+  "planHourBefore": "1 uur van tevoren"
 }

@@ -651,5 +651,17 @@
   "statsWalkDiff": "Diferencia entre las medias de ánimo",
   "statsRatedDays": "Días con valoración",
   "statsWalkDays": "Días con un paseo marcado",
-  "statsLowest": "Valoración de ánimo más baja"
+  "statsLowest": "Valoración de ánimo más baja",
+  "planWhenAlert": "Cuándo avisarme",
+  "planAlertPast": "Ya pasó la hora del recordatorio.",
+  "planAlertMissing": "Esa hora no existe ese día debido al cambio de hora.",
+  "planAlertNone": "No hay notificaciones pendientes para esta tarea.",
+  "planAlertSkip": "¿Guardar sin notificación?",
+  "planAlertLater": "Solo se programarán los recordatorios futuros.",
+  "planAlertFull": "La cola de notificaciones está llena. Abre Denoti cuando se acerque la fecha de la tarea para actualizar la programación.",
+  "planSaved": "Tarea guardada",
+  "planAlertScheduled": "Notificación programada",
+  "planAlertNotSet": "Notificación sin programar",
+  "planMinutesBefore": "{minutes} minutos antes",
+  "planHourBefore": "1 hora antes"
 }

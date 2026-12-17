@@ -2087,4 +2087,45 @@ class StringsVi extends Strings {
 
   @override
   String get statsLowest => 'Điểm tâm trạng thấp nhất';
+
+  @override
+  String get planWhenAlert => 'Nhắc khi nào?';
+
+  @override
+  String get planAlertPast => 'Đã qua giờ nhắc.';
+
+  @override
+  String get planAlertMissing =>
+      'Do đồng hồ được chỉnh nhanh hơn vào ngày đó nên không có thời điểm này.';
+
+  @override
+  String get planAlertNone => 'Việc này không có thông báo nào sắp tới.';
+
+  @override
+  String get planAlertSkip => 'Lưu mà không đặt thông báo?';
+
+  @override
+  String get planAlertLater =>
+      'Chỉ những lời nhắc chưa đến giờ mới được lên lịch.';
+
+  @override
+  String get planAlertFull =>
+      'Hàng đợi thông báo đã đầy. Hãy mở Denoti khi gần đến ngày thực hiện việc này để cập nhật lịch.';
+
+  @override
+  String get planSaved => 'Đã lưu việc cần làm';
+
+  @override
+  String get planAlertScheduled => 'Đã lên lịch thông báo';
+
+  @override
+  String get planAlertNotSet => 'Chưa lên lịch thông báo';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return 'Trước $minutes phút';
+  }
+
+  @override
+  String get planHourBefore => 'Trước 1 giờ';
 }

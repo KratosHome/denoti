@@ -138,6 +138,7 @@ void main() {
     expect(task.plan.weekdays, {today.weekday, second.weekday});
     await tester.tapItem('plan-toggle-${task.id}');
     final week = store.plansBetween(today, day(6));
+    expect(store.readBetween(today, day(6)), isEmpty);
     expect(week.map((item) => (item.date, item.done)), [
       (today, true),
       (second, false),

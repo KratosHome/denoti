@@ -2070,4 +2070,44 @@ class StringsTh extends Strings {
 
   @override
   String get statsLowest => 'คะแนนอารมณ์ต่ำสุด';
+
+  @override
+  String get planWhenAlert => 'เตือนเมื่อไหร่';
+
+  @override
+  String get planAlertPast => 'เลยเวลาแจ้งเตือนแล้ว';
+
+  @override
+  String get planAlertMissing =>
+      'วันนั้นมีการปรับนาฬิกาไปข้างหน้า จึงไม่มีเวลานี้';
+
+  @override
+  String get planAlertNone => 'ไม่มีการแจ้งเตือนครั้งถัดไปสำหรับงานนี้';
+
+  @override
+  String get planAlertSkip => 'บันทึกโดยไม่แจ้งเตือนไหม?';
+
+  @override
+  String get planAlertLater => 'จะตั้งเวลาเฉพาะการแจ้งเตือนที่ยังไม่ถึงเวลา';
+
+  @override
+  String get planAlertFull =>
+      'คิวการแจ้งเตือนเต็มแล้ว เปิด Denoti เมื่อใกล้ถึงวันทำงานนี้เพื่ออัปเดตตารางเวลา';
+
+  @override
+  String get planSaved => 'บันทึกงานแล้ว';
+
+  @override
+  String get planAlertScheduled => 'ตั้งเวลาแจ้งเตือนแล้ว';
+
+  @override
+  String get planAlertNotSet => 'ไม่ได้ตั้งเวลาแจ้งเตือน';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return 'ก่อน $minutes นาที';
+  }
+
+  @override
+  String get planHourBefore => 'ก่อน 1 ชั่วโมง';
 }

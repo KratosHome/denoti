@@ -651,5 +651,17 @@
   "statsWalkDiff": "Diferença entre as notas médias de humor",
   "statsRatedDays": "Dias com nota",
   "statsWalkDays": "Dias com caminhada marcada",
-  "statsLowest": "Menor nota de humor"
+  "statsLowest": "Menor nota de humor",
+  "planWhenAlert": "Quando me avisar",
+  "planAlertPast": "O horário do lembrete já passou.",
+  "planAlertMissing": "Esse horário não existe nessa data por causa da mudança de horário.",
+  "planAlertNone": "Não há notificações futuras para esta tarefa.",
+  "planAlertSkip": "Salvar sem notificação?",
+  "planAlertLater": "Apenas os lembretes futuros serão agendados.",
+  "planAlertFull": "A fila de notificações está cheia. Abra o Denoti mais perto da data da tarefa para atualizar a programação.",
+  "planSaved": "Tarefa salva",
+  "planAlertScheduled": "Notificação agendada",
+  "planAlertNotSet": "Notificação não agendada",
+  "planMinutesBefore": "{minutes} minutos antes",
+  "planHourBefore": "1 hora antes"
 }

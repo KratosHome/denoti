@@ -2083,4 +2083,44 @@ class StringsBn extends Strings {
 
   @override
   String get statsLowest => 'মেজাজের সর্বনিম্ন মূল্যায়ন';
+
+  @override
+  String get planWhenAlert => 'কখন মনে করিয়ে দেব?';
+
+  @override
+  String get planAlertPast => 'রিমাইন্ডারের সময় পেরিয়ে গেছে।';
+
+  @override
+  String get planAlertMissing =>
+      'ঘড়ির কাঁটা এগিয়ে যাওয়ায় ওই দিন এই সময়টি নেই।';
+
+  @override
+  String get planAlertNone => 'এই কাজের জন্য আর কোনো বিজ্ঞপ্তি নির্ধারিত নেই।';
+
+  @override
+  String get planAlertSkip => 'বিজ্ঞপ্তি ছাড়াই সংরক্ষণ করবেন?';
+
+  @override
+  String get planAlertLater => 'শুধু ভবিষ্যতের জন্য রিমাইন্ডার সেট করা হবে।';
+
+  @override
+  String get planAlertFull =>
+      'বিজ্ঞপ্তির তালিকা পূর্ণ। কাজের তারিখ কাছাকাছি এলে সময়সূচি আপডেট করতে Denoti খুলুন।';
+
+  @override
+  String get planSaved => 'কাজটি সংরক্ষিত হয়েছে';
+
+  @override
+  String get planAlertScheduled => 'বিজ্ঞপ্তির সময় নির্ধারিত হয়েছে';
+
+  @override
+  String get planAlertNotSet => 'বিজ্ঞপ্তির সময় নির্ধারিত হয়নি';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes মিনিট আগে';
+  }
+
+  @override
+  String get planHourBefore => '১ ঘণ্টা আগে';
 }

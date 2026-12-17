@@ -651,5 +651,17 @@
   "statsWalkDiff": "Chênh lệch điểm tâm trạng trung bình",
   "statsRatedDays": "Số ngày đã chấm điểm",
   "statsWalkDays": "Số ngày có đánh dấu đi dạo",
-  "statsLowest": "Điểm tâm trạng thấp nhất"
+  "statsLowest": "Điểm tâm trạng thấp nhất",
+  "planWhenAlert": "Nhắc khi nào?",
+  "planAlertPast": "Đã qua giờ nhắc.",
+  "planAlertMissing": "Do đồng hồ được chỉnh nhanh hơn vào ngày đó nên không có thời điểm này.",
+  "planAlertNone": "Việc này không có thông báo nào sắp tới.",
+  "planAlertSkip": "Lưu mà không đặt thông báo?",
+  "planAlertLater": "Chỉ những lời nhắc chưa đến giờ mới được lên lịch.",
+  "planAlertFull": "Hàng đợi thông báo đã đầy. Hãy mở Denoti khi gần đến ngày thực hiện việc này để cập nhật lịch.",
+  "planSaved": "Đã lưu việc cần làm",
+  "planAlertScheduled": "Đã lên lịch thông báo",
+  "planAlertNotSet": "Chưa lên lịch thông báo",
+  "planMinutesBefore": "Trước {minutes} phút",
+  "planHourBefore": "Trước 1 giờ"
 }

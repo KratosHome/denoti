@@ -651,5 +651,17 @@
   "statsWalkDiff": "Різниця середніх оцінок настрою",
   "statsRatedDays": "Дні з оцінкою",
   "statsWalkDays": "Дні з позначкою прогулянки",
-  "statsLowest": "Найнижча оцінка настрою"
+  "statsLowest": "Найнижча оцінка настрою",
+  "planWhenAlert": "Коли нагадати",
+  "planAlertPast": "Час сповіщення вже минув.",
+  "planAlertMissing": "Через переведення годинника такого часу в цей день немає.",
+  "planAlertNone": "Для цієї задачі немає майбутніх сповіщень.",
+  "planAlertSkip": "Зберегти без сповіщення?",
+  "planAlertLater": "Можна нагадати про наступні повтори.",
+  "planAlertFull": "Черга сповіщень заповнена. Відкрий Denoti ближче до дати задачі, щоб оновити розклад.",
+  "planSaved": "Задачу збережено",
+  "planAlertScheduled": "Сповіщення заплановано",
+  "planAlertNotSet": "Сповіщення не заплановано",
+  "planMinutesBefore": "За {minutes} хвилин",
+  "planHourBefore": "За годину"
 }

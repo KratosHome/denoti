@@ -2097,4 +2097,45 @@ class StringsId extends Strings {
 
   @override
   String get statsLowest => 'Nilai suasana hati terendah';
+
+  @override
+  String get planWhenAlert => 'Waktu pengingat';
+
+  @override
+  String get planAlertPast => 'Waktu pengingat sudah lewat.';
+
+  @override
+  String get planAlertMissing =>
+      'Waktu ini tidak ada pada tanggal tersebut karena jam dimajukan.';
+
+  @override
+  String get planAlertNone => 'Tidak ada notifikasi mendatang untuk tugas ini.';
+
+  @override
+  String get planAlertSkip => 'Simpan tanpa notifikasi?';
+
+  @override
+  String get planAlertLater =>
+      'Hanya pengingat yang waktunya belum lewat yang akan dijadwalkan.';
+
+  @override
+  String get planAlertFull =>
+      'Antrean notifikasi penuh. Buka Denoti saat tanggal tugas sudah dekat untuk memperbarui jadwal.';
+
+  @override
+  String get planSaved => 'Tugas tersimpan';
+
+  @override
+  String get planAlertScheduled => 'Notifikasi dijadwalkan';
+
+  @override
+  String get planAlertNotSet => 'Notifikasi tidak dijadwalkan';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes menit sebelumnya';
+  }
+
+  @override
+  String get planHourBefore => '1 jam sebelumnya';
 }

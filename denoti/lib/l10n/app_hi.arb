@@ -651,5 +651,17 @@
   "statsWalkDiff": "मूड की औसत रेटिंग का अंतर",
   "statsRatedDays": "रेटिंग वाले दिन",
   "statsWalkDays": "सैर दर्ज किए गए दिन",
-  "statsLowest": "मूड की सबसे कम रेटिंग"
+  "statsLowest": "मूड की सबसे कम रेटिंग",
+  "planWhenAlert": "कब याद दिलाएँ?",
+  "planAlertPast": "रिमाइंडर का समय बीत चुका है।",
+  "planAlertMissing": "घड़ी आगे बढ़ने के कारण उस दिन यह समय नहीं आएगा।",
+  "planAlertNone": "इस काम के लिए आगे कोई सूचना तय नहीं है।",
+  "planAlertSkip": "बिना सूचना के सेव करें?",
+  "planAlertLater": "सिर्फ़ आने वाले समय के लिए रिमाइंडर सेट होंगे।",
+  "planAlertFull": "सूचनाओं की सूची भर गई है। काम की तारीख नज़दीक आने पर शेड्यूल अपडेट करने के लिए Denoti खोलें।",
+  "planSaved": "काम सेव हो गया",
+  "planAlertScheduled": "सूचना का समय तय हो गया",
+  "planAlertNotSet": "सूचना का समय तय नहीं हुआ",
+  "planMinutesBefore": "{minutes} मिनट पहले",
+  "planHourBefore": "1 घंटा पहले"
 }

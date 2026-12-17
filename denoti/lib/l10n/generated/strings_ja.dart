@@ -2008,4 +2008,43 @@ class StringsJa extends Strings {
 
   @override
   String get statsLowest => '気分の最低点';
+
+  @override
+  String get planWhenAlert => '通知のタイミング';
+
+  @override
+  String get planAlertPast => '通知時刻を過ぎています。';
+
+  @override
+  String get planAlertMissing => 'この日は時計が進むため、この時刻は存在しません。';
+
+  @override
+  String get planAlertNone => 'このタスクの次の通知はありません。';
+
+  @override
+  String get planAlertSkip => '通知なしで保存しますか？';
+
+  @override
+  String get planAlertLater => '今後の分だけ通知が予約されます。';
+
+  @override
+  String get planAlertFull =>
+      '通知の予約件数が上限に達しました。タスクの日が近づいたら Denoti を開いてスケジュールを更新してください。';
+
+  @override
+  String get planSaved => 'タスクを保存しました';
+
+  @override
+  String get planAlertScheduled => '通知を予約しました';
+
+  @override
+  String get planAlertNotSet => '通知は予約されていません';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes分前';
+  }
+
+  @override
+  String get planHourBefore => '1時間前';
 }

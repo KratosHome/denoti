@@ -651,5 +651,17 @@
   "statsWalkDiff": "الفرق بين متوسطَي المزاج",
   "statsRatedDays": "الأيام المقيّمة",
   "statsWalkDays": "الأيام التي تحمل علامة المشي",
-  "statsLowest": "أدنى تقييم للمزاج"
+  "statsLowest": "أدنى تقييم للمزاج",
+  "planWhenAlert": "وقت التذكير",
+  "planAlertPast": "انقضى وقت التذكير.",
+  "planAlertMissing": "هذا الوقت غير موجود في ذلك اليوم بسبب تغيير الساعة.",
+  "planAlertNone": "لا توجد إشعارات قادمة لهذه المهمة.",
+  "planAlertSkip": "هل تريد الحفظ بلا إشعار؟",
+  "planAlertLater": "ستُجدول التذكيرات للأوقات القادمة فقط.",
+  "planAlertFull": "قائمة الإشعارات ممتلئة. افتح Denoti عند اقتراب موعد المهمة لتحديث الجدول.",
+  "planSaved": "تم حفظ المهمة",
+  "planAlertScheduled": "تمت جدولة الإشعار",
+  "planAlertNotSet": "لم تتم جدولة الإشعار",
+  "planMinutesBefore": "قبل {minutes} د",
+  "planHourBefore": "قبل ساعة"
 }

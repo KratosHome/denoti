@@ -332,7 +332,53 @@ extension PlanStore on JournalStore {
     });
   }
 
-  DateTime? nextPlanDate(PlanOccurrence item) {
+  /// Open dates of an unsaved edit. As in [updatePlan], a series edit
+  /// replaces the selected exception but retains matching later exceptions.
+  Iterable<(DateTime, PlanDraft)> previewPlan(
+    PlanDraft draft,
+    DateTime from, {
+    PlanOccurrence? item,
+    bool onlyThis = false,
+  }) sync* {
+    final first = _planDay(from);
+    if (item != null && onlyThis && item.series.repeating) {
+      if (!item.done && !item.date.isBefore(first)) yield (item.date, draft);
+      return;
+    }
+
+    final last = draft.rule.lastDate(draft.start) ?? DateTime(9999, 12, 31);
+    if (first.isAfter(last)) return;
+    final changes = <String, Row>{};
+    DateTime? completed;
+    if (item != null) {
+      if (item.done) {
+        completed = item.series.repeating ? item.date : draft.firstDate;
+      }
+      final rows = _db.select(
+        'SELECT * FROM plan_days WHERE plan_id = ? AND day > ? AND day BETWEEN ? AND ?',
+        [
+          item.id,
+          JournalStore._key(item.date),
+          JournalStore._key(first),
+          JournalStore._key(last),
+        ],
+      );
+      for (final row in rows) {
+        changes[row['day'] as String] = row;
+      }
+    }
+    for (final day in draft.rule.datesBetween(draft.start, first, last)) {
+      if (day == completed) continue;
+      final change = changes[JournalStore._key(day)];
+      if (change?['done'] == 1 || change?['skipped'] == 1) continue;
+      yield (
+        day,
+        change?['title'] == null ? draft : PlanDraft._read(change!, draft),
+      );
+    }
+  }
+
+  DateTime? nextPlanDate(PlanOccurrence item, {bool openOnly = false}) {
     final after = JournalStore._key(item.date);
     final schedules = _db.select(
       '''
@@ -342,10 +388,11 @@ extension PlanStore on JournalStore {
       [item.id, after],
     );
     if (schedules.isEmpty) return null;
-    final skipped = _db
+    final excluded = _db
         .select(
-          'SELECT day FROM plan_days WHERE plan_id = ? AND day > ? AND skipped = 1',
-          [item.id, after],
+          'SELECT day FROM plan_days WHERE plan_id = ? AND day > ? '
+          'AND (skipped = 1 OR (done = 1 AND ?))',
+          [item.id, after, openOnly ? 1 : 0],
         )
         .map((r) => r['day'])
         .toSet();
@@ -361,7 +408,7 @@ extension PlanStore on JournalStore {
         end,
       )) {
         final day = JournalStore._key(next);
-        if (!skipped.contains(day)) return next;
+        if (!excluded.contains(day)) return next;
       }
     }
     return null;

@@ -2106,4 +2106,45 @@ class StringsEs extends Strings {
 
   @override
   String get statsLowest => 'Valoración de ánimo más baja';
+
+  @override
+  String get planWhenAlert => 'Cuándo avisarme';
+
+  @override
+  String get planAlertPast => 'Ya pasó la hora del recordatorio.';
+
+  @override
+  String get planAlertMissing =>
+      'Esa hora no existe ese día debido al cambio de hora.';
+
+  @override
+  String get planAlertNone =>
+      'No hay notificaciones pendientes para esta tarea.';
+
+  @override
+  String get planAlertSkip => '¿Guardar sin notificación?';
+
+  @override
+  String get planAlertLater => 'Solo se programarán los recordatorios futuros.';
+
+  @override
+  String get planAlertFull =>
+      'La cola de notificaciones está llena. Abre Denoti cuando se acerque la fecha de la tarea para actualizar la programación.';
+
+  @override
+  String get planSaved => 'Tarea guardada';
+
+  @override
+  String get planAlertScheduled => 'Notificación programada';
+
+  @override
+  String get planAlertNotSet => 'Notificación sin programar';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes minutos antes';
+  }
+
+  @override
+  String get planHourBefore => '1 hora antes';
 }

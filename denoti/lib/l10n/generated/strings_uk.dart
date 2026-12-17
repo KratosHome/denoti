@@ -2081,4 +2081,44 @@ class StringsUk extends Strings {
 
   @override
   String get statsLowest => 'Найнижча оцінка настрою';
+
+  @override
+  String get planWhenAlert => 'Коли нагадати';
+
+  @override
+  String get planAlertPast => 'Час сповіщення вже минув.';
+
+  @override
+  String get planAlertMissing =>
+      'Через переведення годинника такого часу в цей день немає.';
+
+  @override
+  String get planAlertNone => 'Для цієї задачі немає майбутніх сповіщень.';
+
+  @override
+  String get planAlertSkip => 'Зберегти без сповіщення?';
+
+  @override
+  String get planAlertLater => 'Можна нагадати про наступні повтори.';
+
+  @override
+  String get planAlertFull =>
+      'Черга сповіщень заповнена. Відкрий Denoti ближче до дати задачі, щоб оновити розклад.';
+
+  @override
+  String get planSaved => 'Задачу збережено';
+
+  @override
+  String get planAlertScheduled => 'Сповіщення заплановано';
+
+  @override
+  String get planAlertNotSet => 'Сповіщення не заплановано';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return 'За $minutes хвилин';
+  }
+
+  @override
+  String get planHourBefore => 'За годину';
 }

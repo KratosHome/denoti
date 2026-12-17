@@ -651,5 +651,17 @@
   "statsWalkDiff": "Differenz der mittleren Stimmungswerte",
   "statsRatedDays": "Tage mit Bewertung",
   "statsWalkDays": "Tage mit markiertem Spaziergang",
-  "statsLowest": "Niedrigste Stimmungsbewertung"
+  "statsLowest": "Niedrigste Stimmungsbewertung",
+  "planWhenAlert": "Wann erinnern?",
+  "planAlertPast": "Der Zeitpunkt für die Erinnerung ist schon vorbei.",
+  "planAlertMissing": "Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht.",
+  "planAlertNone": "Für diese Aufgabe stehen keine weiteren Mitteilungen an.",
+  "planAlertSkip": "Ohne Mitteilung speichern?",
+  "planAlertLater": "Nur künftige Erinnerungen werden geplant.",
+  "planAlertFull": "Die Warteschlange für Mitteilungen ist voll. Öffne Denoti kurz vor dem Aufgabentermin, um den Zeitplan zu aktualisieren.",
+  "planSaved": "Aufgabe gespeichert",
+  "planAlertScheduled": "Mitteilung geplant",
+  "planAlertNotSet": "Mitteilung nicht geplant",
+  "planMinutesBefore": "{minutes} Minuten vorher",
+  "planHourBefore": "1 Stunde vorher"
 }

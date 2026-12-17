@@ -2016,4 +2016,43 @@ class StringsKo extends Strings {
 
   @override
   String get statsLowest => '가장 낮은 기분 점수';
+
+  @override
+  String get planWhenAlert => '알림을 받을 시간';
+
+  @override
+  String get planAlertPast => '알림 시간이 지났어요.';
+
+  @override
+  String get planAlertMissing => '이날은 시계를 앞으로 돌리기 때문에 이 시각이 건너뛰어져요.';
+
+  @override
+  String get planAlertNone => '이 할 일에 예정된 알림이 없어요.';
+
+  @override
+  String get planAlertSkip => '알림 없이 저장할까요?';
+
+  @override
+  String get planAlertLater => '아직 시간이 지나지 않은 알림만 예약돼요.';
+
+  @override
+  String get planAlertFull =>
+      '알림 예약 개수가 한도에 도달했어요. 할 일 날짜가 가까워지면 Denoti를 열어 일정을 업데이트해 주세요.';
+
+  @override
+  String get planSaved => '할 일을 저장했어요';
+
+  @override
+  String get planAlertScheduled => '알림을 예약했어요';
+
+  @override
+  String get planAlertNotSet => '알림이 예약되지 않았어요';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes분 전';
+  }
+
+  @override
+  String get planHourBefore => '1시간 전';
 }

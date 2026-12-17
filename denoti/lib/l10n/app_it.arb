@@ -651,5 +651,17 @@
   "statsWalkDiff": "Differenza tra i voti medi dell’umore",
   "statsRatedDays": "Giorni con voto",
   "statsWalkDays": "Giorni con passeggiata segnata",
-  "statsLowest": "Voto più basso per l’umore"
+  "statsLowest": "Voto più basso per l’umore",
+  "planWhenAlert": "Quando avvisarmi",
+  "planAlertPast": "L’ora del promemoria è già passata.",
+  "planAlertMissing": "Questo orario non esiste in quella data a causa del cambio dell’ora.",
+  "planAlertNone": "Non ci sono notifiche in programma per questa attività.",
+  "planAlertSkip": "Salvare senza notifica?",
+  "planAlertLater": "Verranno programmati solo i promemoria futuri.",
+  "planAlertFull": "La coda delle notifiche è piena. Apri Denoti quando si avvicina la data dell’attività per aggiornare la programmazione.",
+  "planSaved": "Attività salvata",
+  "planAlertScheduled": "Notifica programmata",
+  "planAlertNotSet": "Notifica non programmata",
+  "planMinutesBefore": "{minutes} minuti prima",
+  "planHourBefore": "1 ora prima"
 }

@@ -15,6 +15,7 @@ import 'area_style.dart';
 
 part 'plan_actions.dart';
 part 'plan_editor.dart';
+part 'task_notification.dart';
 part 'plan_week.dart';
 part 'repeat_editor.dart';
 part 'repeat_custom.dart';
@@ -89,11 +90,33 @@ class PlansPageState extends State<PlansPage> {
   Map<String, Area> _areas = {};
   List<Area> _visible = [];
   PlanOccurrence? _next;
+  _SavedTask? _saved;
+  final _taskList = ScrollController(keepScrollOffset: false);
+
+  @override
+  void dispose() {
+    _taskList.dispose();
+    super.dispose();
+  }
+
+  void _showFeedback() {
+    if (_taskList.hasClients) _taskList.jumpTo(0);
+  }
+
   bool _failed = false;
   _PlansTab _tab = _PlansTab.tasks;
   int _revision = 0;
 
-  void showReminders() => setState(() => _tab = _PlansTab.reminders);
+  void showReminders() => _showTab(_PlansTab.reminders);
+
+  void _showTab(_PlansTab tab) {
+    if (_tab == tab) return;
+    setState(() {
+      _tab = tab;
+      _saved = null;
+      _next = null;
+    });
+  }
 
   void _changed() {
     if (mounted) setState(_load);
@@ -114,12 +137,13 @@ class PlansPageState extends State<PlansPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.today != widget.today && _selected == oldWidget.today) {
       _selected = widget.today;
-      _next = null;
     }
     if (oldWidget.active != widget.active ||
         oldWidget.today != widget.today ||
         oldWidget.store != widget.store ||
         oldWidget.areaRevision != widget.areaRevision) {
+      _saved = null;
+      _next = null;
       _load();
     }
   }
@@ -161,22 +185,26 @@ class PlansPageState extends State<PlansPage> {
       final start = _first;
       _tab = _PlansTab.tasks;
       _selected = day;
+      _saved = null;
       _next = null;
       if (start != _first || _failed) _load();
     });
     return true;
   }
 
-  void _write(VoidCallback operation, {bool ask = false}) {
+  bool _write(VoidCallback operation, {bool sync = true}) {
     try {
       operation();
+      _saved = null;
       setState(_load);
-      unawaited(syncAlerts(context, widget.store, ask: ask));
+      if (sync) unawaited(syncAlerts(context, widget.store));
+      return true;
     } on Object {
       setState(_load);
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(SnackBar(content: Text(Strings.of(context).planError)));
+      return false;
     }
   }
 
@@ -186,7 +214,7 @@ class PlansPageState extends State<PlansPage> {
       store.setPlanDone(item, !item.done);
       _next = null;
       if (!item.done && item.plan.repeating) {
-        final date = store.nextPlanDate(item);
+        final date = store.nextPlanDate(item, openOnly: true);
         if (date != null && !date.isAfter(_latest)) {
           _next = store
               .plansBetween(date, date)
@@ -195,6 +223,7 @@ class PlansPageState extends State<PlansPage> {
         }
       }
     });
+    if (_next != null) _showFeedback();
   }
 
   Future<void> _editor({PlanOccurrence? item, bool onlyThis = false}) async {
@@ -202,6 +231,7 @@ class PlansPageState extends State<PlansPage> {
     final current = _areas[areaId];
     final draft = await _showPlanEditor(
       context,
+      store: widget.store,
       date: _selected,
       item: item,
       onlyThis: onlyThis,
@@ -211,15 +241,51 @@ class PlansPageState extends State<PlansPage> {
       ],
     );
     if (!mounted || draft == null) return;
-    _write(() {
+    final store = widget.store;
+    late int id;
+    DateTime? expected;
+    final saved = _write(() {
+      expected = nextTaskAlert(
+        store,
+        draft,
+        DateTime.now(),
+        item: item,
+        onlyThis: onlyThis,
+      );
       if (item == null) {
-        widget.store.addPlan(draft);
+        id = store.addPlan(draft);
       } else {
-        widget.store.updatePlan(item, draft, onlyThis: onlyThis);
+        store.updatePlan(item, draft, onlyThis: onlyThis);
+        id = item.id;
       }
       _next = null;
+      _tab = _PlansTab.tasks;
       _selected = onlyThis && item != null ? item.date : draft.firstDate;
-    }, ask: draft.notifyBefore != null);
+    }, sync: false);
+    if (!saved) return;
+    _showFeedback();
+    final revision = _revision;
+    final day = _selected;
+    final receipt = await alertsFor(store).syncTask(
+      id,
+      ask: expected != null,
+      onlyDay: onlyThis ? day : null,
+      fromDay: day,
+    );
+    if (!mounted ||
+        !widget.active ||
+        revision != _revision ||
+        _tab != _PlansTab.tasks ||
+        _selected != day) {
+      return;
+    }
+    setState(
+      () => _saved = (
+        receipt: receipt,
+        enabled: draft.notifyBefore != null,
+        expected: expected,
+      ),
+    );
   }
 
   Future<void> _open(PlanOccurrence item) async {
@@ -280,13 +346,16 @@ class PlansPageState extends State<PlansPage> {
                     const SizedBox(height: 12),
                     _Segments<_PlansTab>(
                       prefix: 'plans',
+                      fontSize: MediaQuery.sizeOf(context).width < 360
+                          ? 12
+                          : 14,
                       options: {
                         _PlansTab.tasks: s.tasks,
                         _PlansTab.reminders: s.reminders,
                         _PlansTab.alarms: s.alarms,
                       },
                       selected: _tab,
-                      onChanged: (tab) => setState(() => _tab = tab),
+                      onChanged: _showTab,
                     ),
                   ],
                 ),
@@ -310,7 +379,7 @@ class PlansPageState extends State<PlansPage> {
                         onTask: _open,
                       )
                     : ListView(
-                        primary: false,
+                        controller: _taskList,
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
                         children: [
                           if (_failed)
@@ -332,6 +401,20 @@ class PlansPageState extends State<PlansPage> {
                             )
                           else ...[
                             week,
+                            if (_saved case final saved?) ...[
+                              const SizedBox(height: 16),
+                              _TaskConfirmation(
+                                saved: saved,
+                                onDismiss: () => setState(() => _saved = null),
+                              ),
+                            ],
+                            if (_next case final next?) ...[
+                              const SizedBox(height: 16),
+                              _NextRepeat(
+                                item: next,
+                                onTap: () => showTasks(next.date),
+                              ),
+                            ],
                             const SizedBox(height: 22),
                             if (items.isEmpty)
                               _EmptyDay(onAdd: _editor)
@@ -371,13 +454,7 @@ class PlansPageState extends State<PlansPage> {
                                 _group(completed),
                                 const SizedBox(height: 18),
                               ],
-                              if (_next case final next?)
-                                _NextRepeat(
-                                  item: next,
-                                  onTap: () => showTasks(next.date),
-                                )
-                              else
-                                _AddTask(onAdd: _editor),
+                              _AddTask(onAdd: _editor),
                             ],
                           ],
                         ],
@@ -570,7 +647,11 @@ class _NextRepeat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final date = DateFormat.MMMEd(s.localeName).format(item.date);
+    final date =
+        (item.date.year == DateTime.now().year
+                ? DateFormat.MMMEd(s.localeName)
+                : DateFormat.yMMMEd(s.localeName))
+            .format(item.date);
     return Material(
       color: const Color(0xff142d33),
       shape: RoundedRectangleBorder(

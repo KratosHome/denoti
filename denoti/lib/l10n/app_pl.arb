@@ -651,5 +651,17 @@
   "statsWalkDiff": "Różnica średnich ocen nastroju",
   "statsRatedDays": "Dni z oceną",
   "statsWalkDays": "Dni z zaznaczonym spacerem",
-  "statsLowest": "Najniższa ocena nastroju"
+  "statsLowest": "Najniższa ocena nastroju",
+  "planWhenAlert": "Kiedy przypomnieć",
+  "planAlertPast": "Godzina przypomnienia już minęła.",
+  "planAlertMissing": "Z powodu zmiany czasu tego dnia nie ma takiej godziny.",
+  "planAlertNone": "Nie ma nadchodzących powiadomień o tym zadaniu.",
+  "planAlertSkip": "Zapisać bez powiadomienia?",
+  "planAlertLater": "Zaplanowane zostaną tylko przyszłe przypomnienia.",
+  "planAlertFull": "Kolejka powiadomień jest pełna. Otwórz Denoti bliżej terminu zadania, aby odświeżyć harmonogram.",
+  "planSaved": "Zapisano zadanie",
+  "planAlertScheduled": "Zaplanowano powiadomienie",
+  "planAlertNotSet": "Nie zaplanowano powiadomienia",
+  "planMinutesBefore": "{minutes} minut wcześniej",
+  "planHourBefore": "Godzinę wcześniej"
 }

@@ -2067,4 +2067,44 @@ class StringsAr extends Strings {
 
   @override
   String get statsLowest => 'أدنى تقييم للمزاج';
+
+  @override
+  String get planWhenAlert => 'وقت التذكير';
+
+  @override
+  String get planAlertPast => 'انقضى وقت التذكير.';
+
+  @override
+  String get planAlertMissing =>
+      'هذا الوقت غير موجود في ذلك اليوم بسبب تغيير الساعة.';
+
+  @override
+  String get planAlertNone => 'لا توجد إشعارات قادمة لهذه المهمة.';
+
+  @override
+  String get planAlertSkip => 'هل تريد الحفظ بلا إشعار؟';
+
+  @override
+  String get planAlertLater => 'ستُجدول التذكيرات للأوقات القادمة فقط.';
+
+  @override
+  String get planAlertFull =>
+      'قائمة الإشعارات ممتلئة. افتح Denoti عند اقتراب موعد المهمة لتحديث الجدول.';
+
+  @override
+  String get planSaved => 'تم حفظ المهمة';
+
+  @override
+  String get planAlertScheduled => 'تمت جدولة الإشعار';
+
+  @override
+  String get planAlertNotSet => 'لم تتم جدولة الإشعار';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return 'قبل $minutes د';
+  }
+
+  @override
+  String get planHourBefore => 'قبل ساعة';
 }

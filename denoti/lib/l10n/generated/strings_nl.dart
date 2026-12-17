@@ -2106,4 +2106,46 @@ class StringsNl extends Strings {
 
   @override
   String get statsLowest => 'Laagste stemmingsscore';
+
+  @override
+  String get planWhenAlert => 'Wanneer wil je een herinnering?';
+
+  @override
+  String get planAlertPast => 'Het tijdstip voor de herinnering is al voorbij.';
+
+  @override
+  String get planAlertMissing =>
+      'Dit tijdstip bestaat op die dag niet omdat de klok wordt verzet.';
+
+  @override
+  String get planAlertNone =>
+      'Er staan geen meldingen meer gepland voor deze taak.';
+
+  @override
+  String get planAlertSkip => 'Bewaren zonder melding?';
+
+  @override
+  String get planAlertLater =>
+      'Alleen toekomstige herinneringen worden ingepland.';
+
+  @override
+  String get planAlertFull =>
+      'De wachtrij voor meldingen is vol. Open Denoti kort voor de taakdatum om de planning bij te werken.';
+
+  @override
+  String get planSaved => 'Taak bewaard';
+
+  @override
+  String get planAlertScheduled => 'Melding ingepland';
+
+  @override
+  String get planAlertNotSet => 'Melding niet ingepland';
+
+  @override
+  String planMinutesBefore(String minutes) {
+    return '$minutes minuten van tevoren';
+  }
+
+  @override
+  String get planHourBefore => '1 uur van tevoren';
 }

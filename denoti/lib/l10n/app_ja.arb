@@ -651,5 +651,17 @@
   "statsWalkDiff": "気分の平均点の差",
   "statsRatedDays": "評価した日数",
   "statsWalkDays": "散歩を記録した日数",
-  "statsLowest": "気分の最低点"
+  "statsLowest": "気分の最低点",
+  "planWhenAlert": "通知のタイミング",
+  "planAlertPast": "通知時刻を過ぎています。",
+  "planAlertMissing": "この日は時計が進むため、この時刻は存在しません。",
+  "planAlertNone": "このタスクの次の通知はありません。",
+  "planAlertSkip": "通知なしで保存しますか？",
+  "planAlertLater": "今後の分だけ通知が予約されます。",
+  "planAlertFull": "通知の予約件数が上限に達しました。タスクの日が近づいたら Denoti を開いてスケジュールを更新してください。",
+  "planSaved": "タスクを保存しました",
+  "planAlertScheduled": "通知を予約しました",
+  "planAlertNotSet": "通知は予約されていません",
+  "planMinutesBefore": "{minutes}分前",
+  "planHourBefore": "1時間前"
 }

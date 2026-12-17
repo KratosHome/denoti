@@ -33,6 +33,7 @@ Future<void> _install() async {
 }
 
 typedef AlertState = ({String status, bool needed});
+typedef TaskAlertReceipt = ({String status, DateTime? scheduled});
 final _sessions = Expando<AlertSession>();
 AlertSession alertsFor(JournalStore store) =>
     _sessions[store] ??= AlertSession(store);
@@ -48,6 +49,23 @@ class AlertSession {
   String? _journalBody, _goalBody;
   final journalCutoff = ValueNotifier<DateTime?>(null);
 
+  /// Match the saved occurrences, not the date an advance alert fires.
+  Future<TaskAlertReceipt> syncTask(
+    int planId, {
+    required bool ask,
+    DateTime? onlyDay,
+    DateTime? fromDay,
+  }) {
+    final first = fromDay == null ? null : DateUtils.dateOnly(fromDay);
+    return _sync(
+      ask: ask,
+      matches: (item) =>
+          item.id == planId &&
+          (onlyDay == null || DateUtils.isSameDay(item.date, onlyDay)) &&
+          (first == null || !item.date.isBefore(first)),
+    );
+  }
+
   Future<void> refresh({
     bool ask = false,
     String? journalBody,
@@ -57,16 +75,25 @@ class AlertSession {
     // Edits from other screens also replace the entire planner queue.
     if (journalBody != null) _journalBody = journalBody;
     if (goalBody != null) _goalBody = goalBody;
-    _queue = _queue.then((_) async {
+    return _sync(ask: ask, dayChanged: dayChanged);
+  }
+
+  Future<TaskAlertReceipt> _sync({
+    required bool ask,
+    bool dayChanged = false,
+    bool Function(PlanOccurrence)? matches,
+  }) {
+    final result = _queue.then<TaskAlertReceipt>((_) async {
       var needed = state.value.needed;
       String status;
+      DateTime? scheduled;
       try {
         final now = DateTime.now();
         if (dayChanged) {
           final rule = store.journalReminder;
           if ((!rule.enabled || !rule.skipSaved) &&
               !store.weeklyGoals(now).any((g) => g.rule.weekdays != 0)) {
-            return;
+            return (status: state.value.status, scheduled: null);
           }
         }
         late final strings = lookupStrings(Locale(store.language ?? 'en'));
@@ -94,14 +121,29 @@ class AlertSession {
               'alerts': upcoming.map((a) => a.toMap()).toList(),
             }) ??
             'error';
+        if (status == 'ok' && matches != null) {
+          // Apple drops expired triggers while the permission prompt is open.
+          final confirmed = DateTime.now();
+          for (final alert in upcoming) {
+            final task = alert.plan;
+            if (task != null &&
+                matches(task) &&
+                alert.date.isAfter(confirmed)) {
+              scheduled = alert.date;
+              break;
+            }
+          }
+        }
       } on MissingPluginException {
         status = needed || ask ? 'error' : 'unset';
       } on Object {
         status = 'error';
       }
       state.value = (status: status, needed: needed);
+      return (status: status, scheduled: scheduled);
     });
-    return _queue;
+    _queue = result.then<void>((_) {});
+    return result;
   }
 }
 

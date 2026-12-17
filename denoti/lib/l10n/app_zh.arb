@@ -651,5 +651,17 @@
   "statsWalkDiff": "平均心情分数之差",
   "statsRatedDays": "已评分天数",
   "statsWalkDays": "勾选散步的天数",
-  "statsLowest": "最低心情评分"
+  "statsLowest": "最低心情评分",
+  "planWhenAlert": "提醒时间",
+  "planAlertPast": "提醒时间已过。",
+  "planAlertMissing": "当天时钟拨快，会跳过这个时间。",
+  "planAlertNone": "这项任务没有后续通知。",
+  "planAlertSkip": "不设通知，直接保存？",
+  "planAlertLater": "只会安排未来的提醒。",
+  "planAlertFull": "通知队列已满。请在任务日期临近时打开 Denoti 更新通知计划。",
+  "planSaved": "任务已保存",
+  "planAlertScheduled": "已安排通知",
+  "planAlertNotSet": "未安排通知",
+  "planMinutesBefore": "提前{minutes}分钟",
+  "planHourBefore": "提前1小时"
 }

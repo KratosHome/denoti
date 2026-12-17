@@ -779,5 +779,24 @@
   "statsWalkDiff": "Difference in average mood",
   "statsRatedDays": "Days with a rating",
   "statsWalkDays": "Days with a walk marked",
-  "statsLowest": "Lowest mood rating"
+  "statsLowest": "Lowest mood rating",
+  "planWhenAlert": "When to remind me",
+  "planAlertPast": "The reminder time has passed.",
+  "planAlertMissing": "This time doesn’t exist on that date because the clocks change.",
+  "planAlertNone": "No upcoming notification for this task.",
+  "planAlertSkip": "Save without a notification?",
+  "planAlertLater": "Only future reminders will be scheduled.",
+  "planAlertFull": "The notification queue is full. Open Denoti closer to the task date to refresh it.",
+  "planSaved": "Task saved",
+  "planAlertScheduled": "Notification scheduled",
+  "planAlertNotSet": "Notification not scheduled",
+  "planMinutesBefore": "{minutes} minutes before",
+  "@planMinutesBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "planHourBefore": "1 hour before"
 }

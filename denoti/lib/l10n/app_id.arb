@@ -651,5 +651,17 @@
   "statsWalkDiff": "Selisih rata-rata suasana hati",
   "statsRatedDays": "Hari yang dinilai",
   "statsWalkDays": "Hari dengan tanda jalan kaki",
-  "statsLowest": "Nilai suasana hati terendah"
+  "statsLowest": "Nilai suasana hati terendah",
+  "planWhenAlert": "Waktu pengingat",
+  "planAlertPast": "Waktu pengingat sudah lewat.",
+  "planAlertMissing": "Waktu ini tidak ada pada tanggal tersebut karena jam dimajukan.",
+  "planAlertNone": "Tidak ada notifikasi mendatang untuk tugas ini.",
+  "planAlertSkip": "Simpan tanpa notifikasi?",
+  "planAlertLater": "Hanya pengingat yang waktunya belum lewat yang akan dijadwalkan.",
+  "planAlertFull": "Antrean notifikasi penuh. Buka Denoti saat tanggal tugas sudah dekat untuk memperbarui jadwal.",
+  "planSaved": "Tugas tersimpan",
+  "planAlertScheduled": "Notifikasi dijadwalkan",
+  "planAlertNotSet": "Notifikasi tidak dijadwalkan",
+  "planMinutesBefore": "{minutes} menit sebelumnya",
+  "planHourBefore": "1 jam sebelumnya"
 }

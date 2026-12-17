@@ -651,5 +651,17 @@
   "statsWalkDiff": "Écart entre les notes moyennes d’humeur",
   "statsRatedDays": "Jours avec une note",
   "statsWalkDays": "Jours avec promenade indiquée",
-  "statsLowest": "Note d’humeur la plus basse"
+  "statsLowest": "Note d’humeur la plus basse",
+  "planWhenAlert": "Quand me prévenir",
+  "planAlertPast": "L’heure du rappel est déjà passée.",
+  "planAlertMissing": "Cette heure n’existe pas ce jour-là à cause du changement d’heure.",
+  "planAlertNone": "Aucune notification à venir pour cette tâche.",
+  "planAlertSkip": "Enregistrer sans notification ?",
+  "planAlertLater": "Seuls les rappels à venir seront programmés.",
+  "planAlertFull": "La file des notifications est pleine. Ouvre Denoti à l’approche de la date de la tâche pour actualiser le calendrier.",
+  "planSaved": "Tâche enregistrée",
+  "planAlertScheduled": "Notification programmée",
+  "planAlertNotSet": "Notification non programmée",
+  "planMinutesBefore": "{minutes} minutes avant",
+  "planHourBefore": "1 heure avant"
 }

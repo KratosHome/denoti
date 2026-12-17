@@ -5,11 +5,13 @@ class _RepeatPage extends StatelessWidget {
     required this.title,
     required this.action,
     required this.actionKey,
+    this.cancelKey,
     required this.onApply,
     required this.children,
   });
 
   final String title, action, actionKey;
+  final String? cancelKey;
   final VoidCallback? onApply;
   final List<Widget> children;
 
@@ -60,11 +62,36 @@ class _RepeatPage extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: FilledButton(
-                    key: ValueKey(actionKey),
-                    onPressed: onApply,
-                    style: _planActionStyle,
-                    child: Text(action, textAlign: TextAlign.center),
+                  child: Row(
+                    children: [
+                      if (cancelKey case final key?) ...[
+                        Flexible(
+                          flex: 2,
+                          child: TextButton(
+                            key: ValueKey(key),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size.fromHeight(52),
+                              foregroundColor: _lavender,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                            child: Text(
+                              Strings.of(context).cancel,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(
+                        flex: 3,
+                        child: FilledButton(
+                          key: ValueKey(actionKey),
+                          onPressed: onApply,
+                          style: _planActionStyle,
+                          child: Text(action, textAlign: TextAlign.center),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -330,12 +357,14 @@ class _RepeatNote extends StatelessWidget {
 
 class _Segments<T extends Enum> extends StatelessWidget {
   const _Segments({
+    this.fontSize = 14,
     required this.prefix,
     required this.options,
     required this.selected,
     required this.onChanged,
   });
   final String prefix;
+  final double fontSize;
   final Map<T, String> options;
   final T? selected;
   final ValueChanged<T> onChanged;
@@ -377,8 +406,8 @@ class _Segments<T extends Enum> extends StatelessWidget {
                     child: Text(
                       options[mode]!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style: TextStyle(
+                        fontSize: fontSize,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

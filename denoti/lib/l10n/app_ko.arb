@@ -651,5 +651,17 @@
   "statsWalkDiff": "평균 기분 점수 차이",
   "statsRatedDays": "점수를 매긴 날",
   "statsWalkDays": "산책을 표시한 날",
-  "statsLowest": "가장 낮은 기분 점수"
+  "statsLowest": "가장 낮은 기분 점수",
+  "planWhenAlert": "알림을 받을 시간",
+  "planAlertPast": "알림 시간이 지났어요.",
+  "planAlertMissing": "이날은 시계를 앞으로 돌리기 때문에 이 시각이 건너뛰어져요.",
+  "planAlertNone": "이 할 일에 예정된 알림이 없어요.",
+  "planAlertSkip": "알림 없이 저장할까요?",
+  "planAlertLater": "아직 시간이 지나지 않은 알림만 예약돼요.",
+  "planAlertFull": "알림 예약 개수가 한도에 도달했어요. 할 일 날짜가 가까워지면 Denoti를 열어 일정을 업데이트해 주세요.",
+  "planSaved": "할 일을 저장했어요",
+  "planAlertScheduled": "알림을 예약했어요",
+  "planAlertNotSet": "알림이 예약되지 않았어요",
+  "planMinutesBefore": "{minutes}분 전",
+  "planHourBefore": "1시간 전"
 }

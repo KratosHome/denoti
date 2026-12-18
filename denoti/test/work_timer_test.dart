@@ -35,8 +35,47 @@ void main() {
   late WorkTarget target;
   late List<Map> syncs;
   late String status;
-  String button() => 'work-timer-${target.key}';
+  String settings() => 'work-timer-${target.key}';
   Finder readout() => _key('work-status-${target.key}');
+
+  void expectElapsed(String value) {
+    expect(
+      find.descendant(
+        of: readout(),
+        matching: find.text(value),
+        matchRoot: true,
+      ),
+      findsOneWidget,
+    );
+  }
+
+  Future<WorkTimer> toggle(WidgetTester tester, {required bool running}) async {
+    final control = _key('work-toggle-${target.key}');
+    void expectIcon(bool active) {
+      expect(
+        find.descendant(
+          of: control,
+          matching: find.byIcon(
+            active ? Icons.pause_rounded : Icons.play_arrow_rounded,
+          ),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    expectIcon(!running);
+    expect(control.hitTestable(), findsOneWidget);
+    await tester.tap(control);
+    await tester.pumpAndSettle();
+    expectIcon(running);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+    expect(control.hitTestable(), findsOneWidget);
+    expect(_key(settings()).hitTestable(), findsOneWidget);
+    final timer = store.workTimer(target)!;
+    expect(timer.runningAt(DateTime.now()), running);
+    return timer;
+  }
 
   setUpAll(() async {
     await (FontLoader(
@@ -83,19 +122,10 @@ void main() {
         theme: ThemeData(fontFamily: 'Manrope', brightness: Brightness.dark),
         home: Scaffold(
           body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                WorkTimerButton(
-                  store: store,
-                  target: target,
-                  title: 'Робота ' * 20,
-                ),
-                SizedBox(
-                  width: 90,
-                  child: WorkTimerStatus(store: store, target: target),
-                ),
-              ],
+            child: WorkTimerButton(
+              store: store,
+              target: target,
+              title: 'Робота ' * 20,
             ),
           ),
         ),
@@ -105,15 +135,42 @@ void main() {
   }
 
   testWidgets(
-    'Stopwatch survives pause, resume and app switches. Reset is explicit.',
+    'A single tap starts, pauses or resumes, with no blocking popup',
     (tester) async {
       await open(tester);
-      expect(readout(), findsNothing);
-      await tester.follow([button(), 'work-start']);
-      expect(readout(), findsOneWidget);
-      final timer = store.workTimer(target)!;
-      expect(timer.runningAt(DateTime.now()), isTrue);
+      expect(store.workTimer(target), isNull);
+      expectElapsed('00:00:00');
+      final timer = await toggle(tester, running: true);
       expect(timer.endsAt, isNull);
+      final paused = await toggle(tester, running: false);
+      expect(paused.startedAt, isNull);
+      final held = paused.elapsed(DateTime.now());
+      final resumed = await toggle(tester, running: true);
+      expect(resumed.elapsed(resumed.startedAt!), held);
+      expect(syncs, isEmpty);
+    },
+  );
+
+  testWidgets('Two taps before the next frame start and pause exactly once', (
+    tester,
+  ) async {
+    await open(tester);
+    final button = _key('work-toggle-${target.key}');
+    await tester.tap(button);
+    expect(store.workTimer(target)!.runningAt(DateTime.now()), isTrue);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(store.workTimer(target)!.startedAt, isNull);
+    expect(button.hitTestable(), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(syncs, isEmpty);
+  });
+
+  testWidgets(
+    'Stopwatch survives app switches and external updates. Reset is explicit.',
+    (tester) async {
+      await open(tester);
+      final timer = await toggle(tester, running: true);
       final lifecycle = tester.binding.handleAppLifecycleStateChanged;
       lifecycle(AppLifecycleState.inactive);
       lifecycle(AppLifecycleState.hidden);
@@ -126,20 +183,21 @@ void main() {
       const elapsed = Duration(hours: 1, minutes: 4, seconds: 7);
       store.pauseWorkTimer(target, now: timer.startedAt!.add(elapsed));
       await tester.pumpAndSettle();
-      expect(find.text('01:04:07'), findsOneWidget);
-      await tester.follow([button()]);
+      expectElapsed('01:04:07');
+      await tester.follow([settings()]);
+      expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.text(s.paused), findsOneWidget);
-      await tester.follow(['work-start', button(), 'work-pause']);
+      await tester.follow(['work-start', settings(), 'work-pause']);
       final paused = store.workTimer(target)!;
       expect(paused.elapsed(DateTime.now()), greaterThanOrEqualTo(elapsed));
       expect(paused.startedAt, isNull);
-      await tester.follow([button(), 'work-reset']);
+      await tester.follow([settings(), 'work-reset']);
       await tester.tap(find.text(s.cancel));
       await tester.pumpAndSettle();
       expect(store.workTimer(target), isNotNull);
       await tester.follow(['work-reset', 'work-reset-confirm']);
       expect(store.workTimer(target), isNull);
-      expect(readout(), findsNothing);
+      expectElapsed('00:00:00');
       expect(syncs, isEmpty);
     },
   );
@@ -149,7 +207,7 @@ void main() {
   ) async {
     store.setSound('area:work', 'tide');
     await open(tester);
-    await tester.follow([button(), 'work-end-toggle', 'plan-time-cancel']);
+    await tester.follow([settings(), 'work-end-toggle', 'plan-time-cancel']);
     expect(_key('work-notify'), findsNothing);
     await tester.follow(['work-end-toggle', 'plan-time-done', 'work-notify']);
     expect(find.text(s.soundTide), findsOneWidget);
@@ -160,7 +218,7 @@ void main() {
     expect(first.endsAt!.isAfter(DateTime.now()), isTrue);
     expect(syncs.single['requestPermission'], isTrue);
     expect((syncs.single['alerts'] as List).single['sound'], 'dew');
-    await tester.follow([button(), 'work-end']);
+    await tester.follow([settings(), 'work-end']);
     final later = first.endsAt!.add(const Duration(minutes: 8));
     tester
         .widget<CupertinoDatePicker>(_key('plan-time-picker'))
@@ -171,22 +229,35 @@ void main() {
       (syncs.last['alerts'] as List).single['deadline'],
       later.millisecondsSinceEpoch ~/ 1000,
     );
-    await tester.follow([button(), 'work-notify', 'work-save']);
+    await tester.follow([settings(), 'work-notify', 'work-save']);
     expect(store.workTimer(target)!.notify, isFalse);
     expect(syncs.last['requestPermission'], isFalse);
     expect(syncs.last['alerts'], isEmpty);
-    await tester.follow([button(), 'work-notify', 'work-save']);
+    await tester.follow([settings(), 'work-notify', 'work-save']);
     expect(syncs.last['alerts'], hasLength(1));
-    await tester.follow([button(), 'work-pause']);
+    final activeAlert = find.descendant(
+      of: _key(settings()),
+      matching: find.byIcon(Icons.notifications_active_outlined),
+    );
+    expect(activeAlert, findsOneWidget);
+    final paused = await toggle(tester, running: false);
+    expect(activeAlert, findsNothing);
+    expect(syncs.last['requestPermission'], isFalse);
     expect(syncs.last['alerts'], isEmpty);
-    expect(store.workTimer(target)!.startedAt, isNull);
+    expect(paused.endsAt, isNull);
+    expect(paused.notify, isFalse);
+    final resumed = await toggle(tester, running: true);
+    expect(resumed.sound, 'dew');
+    expect(resumed.endsAt, isNull);
+    expect(store.pendingWorkTimers(DateTime.now()), isEmpty);
+    expect(syncs.last['alerts'], isEmpty);
   });
 
   testWidgets(
     'Midnight means tomorrow and resetting cancels the pending alert',
     (tester) async {
       await open(tester);
-      await tester.follow([button(), 'work-end-toggle']);
+      await tester.follow([settings(), 'work-end-toggle']);
       tester
           .widget<CupertinoDatePicker>(_key('plan-time-picker'))
           .onDateTimeChanged(DateTime(2000, 1, 1));
@@ -194,10 +265,10 @@ void main() {
       await tester.follow(['plan-time-done', 'work-notify', 'work-start']);
       expect(store.workTimer(target)!.endsAt, tomorrow);
       expect((syncs.single['alerts'] as List).single['sound'], 'system');
-      await tester.follow([button(), 'work-reset', 'work-reset-confirm']);
+      await tester.follow([settings(), 'work-reset', 'work-reset-confirm']);
       expect(syncs.last['requestPermission'], isFalse);
       expect(syncs.last['alerts'], isEmpty);
-      expect(readout(), findsNothing);
+      expectElapsed('00:00:00');
     },
   );
 
@@ -216,14 +287,16 @@ void main() {
         endsAt: end,
       );
       await open(tester, size: const Size(568, 320));
-      expect(find.text('00:25:00'), findsOneWidget);
-      await tester.follow([button()]);
+      expectElapsed('00:25:00');
+      await tester.follow([settings()]);
       expect(find.text(s.workTimerExpired), findsOneWidget);
       expect(_key('work-end'), findsNothing);
-      await tester.follow(['work-start']);
-      expect(store.workTimer(target)!.runningAt(DateTime.now()), isTrue);
-      expect(store.workTimer(target)!.endsAt, isNull);
-      await tester.follow([button(), 'work-reset', 'work-reset-confirm']);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      final resumed = await toggle(tester, running: true);
+      expect(resumed.elapsed(resumed.startedAt!), const Duration(minutes: 25));
+      expect(resumed.endsAt, isNull);
+      await tester.follow([settings(), 'work-reset', 'work-reset-confirm']);
       expect(store.subtasks(plan, day).single.id, subtask);
       expect(store.plansBetween(day, day).single.done, isFalse);
     },
@@ -239,7 +312,7 @@ void main() {
       status = 'denied';
       await open(tester);
       await tester.follow([
-        button(),
+        settings(),
         'work-end-toggle',
         'plan-time-done',
         'work-notify',
@@ -256,7 +329,7 @@ void main() {
     (tester) async {
       debugAppleServicesOverride = false;
       await open(tester, size: const Size(568, 320), rtl: true);
-      await tester.follow([button(), 'work-end-toggle', 'plan-time-done']);
+      await tester.follow([settings(), 'work-end-toggle', 'plan-time-done']);
       expect(_key('work-notify'), findsNothing);
       expect(_key('work-sound'), findsNothing);
       await tester.follow(['work-start']);

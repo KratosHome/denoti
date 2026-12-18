@@ -1,4 +1,47 @@
+# Local development tools and exports
 /.tooling/
-/Denoti-Flutter.zip
-/Denoti-Flutter-02.zip
-.idea
+/.local/
+/Denoti-Flutter*.zip
+/generated_images/
+/design/exports/
+/design/*.zip
+.idea/
+.DS_Store
+
+# Environment, credentials and signing
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.template
+*.p8
+*.p12
+*.pfx
+*.key
+*.pem
+*.jks
+*.keystore
+*.mobileprovision
+*.provisionprofile
+*.local.xcconfig
+
+# Local databases, journals and device exports
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+*.xcappdata/
+/app.denoti.journal */
+*.xcarchive/
+*.ipa
+*.apk
+*.aab
+
+# Backend and landing page dependencies and build output
+node_modules/
+.next/
+/backend/dist/
+/landing/dist/
+/landing/out/

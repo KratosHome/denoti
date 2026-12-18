@@ -189,24 +189,64 @@ void main() {
     }
   });
 
+  for (final browserAvailable in [true, false]) {
+    testWidgets(
+      'Source link opens GitHub or shows its URL (browser: $browserAvailable)',
+      (t) async {
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        const channel = MethodChannel('plugins.flutter.io/url_launcher');
+        final requests = <MethodCall>[];
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          requests.add(call);
+          return browserAvailable;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        await t.open(store, const Size(360, 510));
+        final s = t.strings;
+        await t.choose(find.text(s.sync));
+        expect(find.text(s.storagePrivacy), findsOneWidget);
+        expect(find.text(s.settingsSoon), findsOneWidget);
+        expect(requests, isEmpty);
+        await t.choose(_key('storage-source-code'));
+        const url = 'https://github.com/KratosHome/denoti';
+        expect(requests.single.method, 'launch');
+        expect(requests.single.arguments['url'], url);
+        expect(requests.single.arguments['useWebView'], isFalse);
+        expect(requests.single.arguments['useSafariVC'], isFalse);
+        expect(
+          find.text(url),
+          browserAvailable ? findsNothing : findsOneWidget,
+        );
+        expect(store.started, isFalse);
+      },
+    );
+  }
+
   for (final (platform, size, scale) in [
     (TargetPlatform.iOS, const Size(320, 568), 1.5),
     (TargetPlatform.macOS, const Size(940, 650), 1.0),
+    (TargetPlatform.android, const Size(360, 740), 1.2),
+    (TargetPlatform.windows, const Size(940, 650), 1.0),
+    (TargetPlatform.linux, const Size(360, 510), 1.3),
   ]) {
     testWidgets(
       'Storage is reachable on ${platform.name} at $size and scale $scale',
       (t) async {
         await t.open(store, size, scale: scale);
         final s = t.strings;
-        final isMac = platform == TargetPlatform.macOS;
-        expect(find.text(isMac ? s.localMac : s.localPhone), findsOneWidget);
+        final (title, location) = switch (platform) {
+          TargetPlatform.macOS => (s.localMac, s.settingsMac),
+          TargetPlatform.linux ||
+          TargetPlatform.windows => (s.localDevice, s.settingsDevice),
+          _ => (s.localPhone, s.settingsPhone),
+        };
+        expect(find.text(title), findsOneWidget);
         await t.choose(find.text(s.start));
         await t.choose(_key('tab-4'));
         await t.choose(_key('settings-storage'));
-        expect(
-          find.text(isMac ? s.settingsMac : s.settingsPhone),
-          findsOneWidget,
-        );
+        expect(find.text(location), findsOneWidget);
+        expect(find.text(s.sourceCode), findsOneWidget);
         expect(find.text(s.settingsFree), findsOneWidget);
         await t.choose(find.text(s.goJournal));
         expect(find.text(s.myDay), findsOneWidget);

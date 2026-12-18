@@ -6,6 +6,7 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
+import 'work_timer.dart';
 
 part 'area_inputs.dart';
 
@@ -190,8 +191,12 @@ class AreaCard extends StatefulWidget {
     required this.onEdit,
     this.counter,
     this.notes,
+    this.store,
+    this.tasks,
   });
 
+  final JournalStore? store;
+  final Widget? tasks;
   final Area area;
   final DateTime day;
   final AreaEntry entry;
@@ -250,6 +255,13 @@ class _AreaCardState extends State<AreaCard> {
               AreaBadge(id, icon: area.icon),
               const SizedBox(width: 10),
               Expanded(child: Text(title, style: _title)),
+              if (widget.store case final store?)
+                WorkTimerButton(
+                  store: store,
+                  target: WorkTarget.area(id, widget.day),
+                  title: title,
+                  areaId: id,
+                ),
               IconButton(
                 key: ValueKey('area-$id-expand'),
                 onPressed: _expand,
@@ -266,6 +278,11 @@ class _AreaCardState extends State<AreaCard> {
               ),
             ],
           ),
+          if (widget.store case final store?)
+            WorkTimerStatus(
+              store: store,
+              target: WorkTarget.area(id, widget.day),
+            ),
           const SizedBox(height: 9),
           _AreaFields(
             key: ValueKey((id, widget.day, _revision)),
@@ -275,6 +292,7 @@ class _AreaCardState extends State<AreaCard> {
             notes: widget.notes,
             onChanged: widget.onChanged,
           ),
+          ?widget.tasks,
         ],
       ),
     );

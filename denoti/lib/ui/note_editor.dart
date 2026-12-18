@@ -367,34 +367,48 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     );
   }
 
-  Widget _header(BuildContext context) {
+  Widget _header(BuildContext context, {required bool compact}) {
     final s = Strings.of(context);
     final note = _saved;
     return TextFieldTapRegion(
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 16, 10),
+        padding: compact
+            ? const EdgeInsetsDirectional.fromSTEB(0, 0, 6, 2)
+            : const EdgeInsetsDirectional.fromSTEB(4, 6, 16, 10),
         child: Row(
           children: [
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  key: const ValueKey('note-back'),
-                  onPressed: _back,
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    size: 19,
-                    color: _lavender,
-                  ),
-                  label: Text(
-                    s.notes,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _label.copyWith(color: _lavender),
+            if (compact)
+              IconButton(
+                key: const ValueKey('note-back'),
+                tooltip: s.notes,
+                onPressed: _back,
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 19,
+                  color: _lavender,
+                ),
+              )
+            else
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const ValueKey('note-back'),
+                    onPressed: _back,
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 19,
+                      color: _lavender,
+                    ),
+                    label: Text(
+                      s.notes,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _label.copyWith(color: _lavender),
+                    ),
                   ),
                 ),
               ),
-            ),
             if (_editing) ...[
               ListenableBuilder(
                 listenable: _history,
@@ -420,6 +434,15 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                   ],
                 ),
               ),
+              if (compact)
+                Expanded(
+                  flex: 3,
+                  child: _NoteToolbar(
+                    controller: _body,
+                    onFormat: _format,
+                    compact: true,
+                  ),
+                ),
               const SizedBox(width: 6),
               Flexible(
                 child: Align(
@@ -499,6 +522,12 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
         MediaQuery.sizeOf(context).height -
         MediaQuery.viewInsetsOf(context).bottom -
         MediaQuery.paddingOf(context).vertical;
+    final compact =
+        _editing &&
+        usableHeight < 250 &&
+        MediaQuery.sizeOf(context).width -
+                MediaQuery.paddingOf(context).horizontal >=
+            500;
     return PopScope<_NoteScope>(
       canPop: _state == _SaveState.idle,
       onPopInvokedWithResult: (popped, _) {
@@ -512,7 +541,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
               constraints: const BoxConstraints(maxWidth: 660),
               child: Column(
                 children: [
-                  _header(context),
+                  _header(context, compact: compact),
                   Expanded(
                     child: _editing
                         ? _writing(context, links)
@@ -530,7 +559,8 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                       color: _card,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxHeight: MediaQuery.sizeOf(context).height * .24,
+                          maxHeight:
+                              usableHeight.clamp(0, double.infinity) * .33,
                         ),
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
@@ -598,7 +628,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                         ],
                       ),
                     ),
-                  if (_editing && !error && usableHeight > 178)
+                  if (_editing && !compact && !error && usableHeight > 178)
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,

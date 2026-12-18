@@ -1177,6 +1177,10 @@ class StringsDe extends Strings {
       'Der Entwurf konnte nicht auf dem Gerät gespeichert werden.';
 
   @override
+  String get dayInvalidFields =>
+      'Prüfe die Eingaben in den Feldern der Lebensbereiche';
+
+  @override
   String get dayDeleteError =>
       'Der Eintrag konnte nicht gelöscht werden. Versuch es noch einmal.';
 
@@ -1689,6 +1693,10 @@ class StringsDe extends Strings {
 
   @override
   String get voiceError => 'Audio nicht verfügbar. Versuch es noch einmal.';
+
+  @override
+  String get voiceDraftSaved =>
+      'Sprachaufnahme im Entwurf des Tageseintrags gespeichert';
 
   @override
   String get mediaNoSpace =>
@@ -2560,4 +2568,74 @@ class StringsDe extends Strings {
   @override
   String get notesFileUnsupported =>
       'Auf diesem Gerät können keine Dateien ausgewählt werden.';
+
+  @override
+  String get hideKeyboard => 'Tastatur ausblenden';
+
+  @override
+  String get localDevice => 'Einträge nur auf diesem Gerät';
+
+  @override
+  String get settingsDevice => 'Auf diesem Gerät';
+
+  @override
+  String get storagePrivacy =>
+      'Deine Einträge werden auf diesem Gerät gespeichert. Denoti sendet sie nicht an seine Server. Die Synchronisierung zwischen Geräten ist noch nicht verfügbar.';
+
+  @override
+  String get sourceCode => 'Quellcode auf GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'Einmalige und wiederkehrende Aufgaben.';
+
+  @override
+  String get subtaskList => 'Unteraufgaben';
+
+  @override
+  String get subtaskAdd => 'Unteraufgabe hinzufügen';
+
+  @override
+  String get subtaskEdit => 'Unteraufgabe bearbeiten';
+
+  @override
+  String get subtaskDetails => 'Beschreibung';
+
+  @override
+  String get subtaskClose => 'Unteraufgabe abschließen';
+
+  @override
+  String get subtaskRemoved => 'Unteraufgabe abgeschlossen';
+
+  @override
+  String get timerEndedBody =>
+      'Die Zeit ist um. Schau in Denoti nach dem Timer.';
+
+  @override
+  String get buildLabel => 'Build';
+
+  @override
+  String get workTimer => 'Timer';
+
+  @override
+  String get workEndTime => 'Endzeit';
+
+  @override
+  String get workTimerReset => 'Timer zurücksetzen';
+
+  @override
+  String get workTimerResetHint =>
+      'Der Timer und die erfasste Zeit werden zurückgesetzt.';
+
+  @override
+  String get workTimerExpired => 'Die Zeit ist um';
+
+  @override
+  String get workTimerAlert => 'Bei Ablauf benachrichtigen';
+
+  @override
+  String get workTimerRunning => 'Läuft';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Aufgabe abschließen und ihre Unteraufgaben löschen?';
 }

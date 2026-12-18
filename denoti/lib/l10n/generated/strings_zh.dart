@@ -1128,6 +1128,9 @@ class StringsZh extends Strings {
   String get dayDraftError => '无法将草稿保存到此设备。';
 
   @override
+  String get dayInvalidFields => '请检查各分类字段中的值';
+
+  @override
   String get dayDeleteError => '无法删除日记，请重试。';
 
   @override
@@ -1606,6 +1609,9 @@ class StringsZh extends Strings {
 
   @override
   String get voiceError => '音频不可用，请重试。';
+
+  @override
+  String get voiceDraftSaved => '录音已保存到当天的日记草稿中';
 
   @override
   String get mediaNoSpace => '存储空间不足，请腾出空间后重试。';
@@ -2412,4 +2418,70 @@ class StringsZh extends Strings {
 
   @override
   String get notesFileUnsupported => '此设备不支持选择文件。';
+
+  @override
+  String get hideKeyboard => '隐藏键盘';
+
+  @override
+  String get localDevice => '日记只保存在这台设备上';
+
+  @override
+  String get settingsDevice => '保存在这台设备上';
+
+  @override
+  String get storagePrivacy => '你的日记保存在这台设备上。Denoti 不会将日记发送到自己的服务器。暂不支持跨设备同步。';
+
+  @override
+  String get sourceCode => '查看 GitHub 上的源代码';
+
+  @override
+  String get welcomeTasksDetail => '设置一次性任务和重复任务。';
+
+  @override
+  String get subtaskList => '子任务';
+
+  @override
+  String get subtaskAdd => '添加子任务';
+
+  @override
+  String get subtaskEdit => '编辑子任务';
+
+  @override
+  String get subtaskDetails => '描述';
+
+  @override
+  String get subtaskClose => '完成子任务';
+
+  @override
+  String get subtaskRemoved => '子任务已完成';
+
+  @override
+  String get timerEndedBody => '时间到了。请在 Denoti 中查看计时器。';
+
+  @override
+  String get buildLabel => '构建号';
+
+  @override
+  String get workTimer => '计时器';
+
+  @override
+  String get workEndTime => '结束时间';
+
+  @override
+  String get workTimerReset => '重置计时器';
+
+  @override
+  String get workTimerResetHint => '计时器和累计时长将被重置。';
+
+  @override
+  String get workTimerExpired => '时间到了';
+
+  @override
+  String get workTimerAlert => '结束时通知我';
+
+  @override
+  String get workTimerRunning => '计时中';
+
+  @override
+  String get subtaskClearConfirm => '完成此任务并删除其子任务？';
 }

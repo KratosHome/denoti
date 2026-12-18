@@ -157,9 +157,10 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
       ).showSnackBar(SnackBar(content: Text(Strings.of(context).dayGoalError)));
       return;
     }
-    if (weekdays == 0 &&
-        (_original?.weekdays ?? 0) == 0 &&
-        !alertsFor(store).state.value.needed) {
+    if (!hasAppleServices ||
+        weekdays == 0 &&
+            (_original?.weekdays ?? 0) == 0 &&
+            !alertsFor(store).state.value.needed) {
       Navigator.pop(context, true);
       return;
     }
@@ -504,8 +505,10 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
             ],
             _RepeatNote(_walk ? s.goalWalkRule : s.goalNoteRule),
             if (_walk) ..._walkFields(s, number),
-            const SizedBox(height: 18),
-            _reminders(s),
+            if (hasAppleServices) ...[
+              const SizedBox(height: 18),
+              _reminders(s),
+            ],
             if (!isNew) ...[
               const SizedBox(height: 12),
               TextButton(

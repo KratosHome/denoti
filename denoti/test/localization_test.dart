@@ -139,11 +139,8 @@ void main() {
         if (i == 2) {
           expect(find.byKey(const ValueKey('note-create')), findsOneWidget);
           expect(
-            find.descendant(
-              of: find.byKey(const ValueKey('tab-2')),
-              matching: find.text(s.notes),
-            ),
-            findsOneWidget,
+            tester.getSemantics(find.byKey(const ValueKey('tab-2'))),
+            isSemantics(label: s.notes, isButton: true, isSelected: true),
           );
         }
         if (i == 3) {

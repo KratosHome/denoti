@@ -1173,6 +1173,10 @@ class StringsNl extends Strings {
       'Het concept kon niet op dit apparaat worden bewaard.';
 
   @override
+  String get dayInvalidFields =>
+      'Controleer de waarden in de velden van de levensgebieden';
+
+  @override
   String get dayDeleteError =>
       'De pagina kon niet worden verwijderd. Probeer het opnieuw.';
 
@@ -1684,6 +1688,10 @@ class StringsNl extends Strings {
 
   @override
   String get voiceError => 'Audio niet beschikbaar. Probeer het opnieuw.';
+
+  @override
+  String get voiceDraftSaved =>
+      'Spraakopname opgeslagen in het concept van deze dag';
 
   @override
   String get mediaNoSpace =>
@@ -2555,4 +2563,73 @@ class StringsNl extends Strings {
   @override
   String get notesFileUnsupported =>
       'Op dit apparaat kun je geen bestanden kiezen.';
+
+  @override
+  String get hideKeyboard => 'Toetsenbord verbergen';
+
+  @override
+  String get localDevice => 'Je dagboek alleen op dit apparaat';
+
+  @override
+  String get settingsDevice => 'Op dit apparaat';
+
+  @override
+  String get storagePrivacy =>
+      'Je dagboek wordt op dit apparaat bewaard. Denoti stuurt het niet naar zijn servers. Synchronisatie tussen apparaten is nog niet beschikbaar.';
+
+  @override
+  String get sourceCode => 'Broncode op GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'Eenmalige en terugkerende taken.';
+
+  @override
+  String get subtaskList => 'Subtaken';
+
+  @override
+  String get subtaskAdd => 'Subtaak toevoegen';
+
+  @override
+  String get subtaskEdit => 'Subtaak bewerken';
+
+  @override
+  String get subtaskDetails => 'Beschrijving';
+
+  @override
+  String get subtaskClose => 'Subtaak afronden';
+
+  @override
+  String get subtaskRemoved => 'Subtaak afgerond';
+
+  @override
+  String get timerEndedBody => 'De tijd is om. Controleer de timer in Denoti.';
+
+  @override
+  String get buildLabel => 'Build';
+
+  @override
+  String get workTimer => 'Timer';
+
+  @override
+  String get workEndTime => 'Eindtijd';
+
+  @override
+  String get workTimerReset => 'Timer resetten';
+
+  @override
+  String get workTimerResetHint =>
+      'De timer en de verstreken tijd worden gereset.';
+
+  @override
+  String get workTimerExpired => 'De tijd is om';
+
+  @override
+  String get workTimerAlert => 'Meld als de tijd om is';
+
+  @override
+  String get workTimerRunning => 'Loopt';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Deze taak afronden en de subtaken verwijderen?';
 }

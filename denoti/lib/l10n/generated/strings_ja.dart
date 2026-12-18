@@ -1133,6 +1133,9 @@ class StringsJa extends Strings {
   String get dayDraftError => 'このデバイスに下書きを保存できませんでした。';
 
   @override
+  String get dayInvalidFields => '各項目の入力欄の値を確認してください';
+
+  @override
   String get dayDeleteError => '日記を削除できませんでした。もう一度お試しください。';
 
   @override
@@ -1614,6 +1617,9 @@ class StringsJa extends Strings {
 
   @override
   String get voiceError => '音声を利用できません。もう一度お試しください。';
+
+  @override
+  String get voiceDraftSaved => '音声をこの日の日記の下書きに保存しました';
 
   @override
   String get mediaNoSpace => '空き容量が不足しています。空き容量を増やしてからもう一度お試しください。';
@@ -2427,4 +2433,71 @@ class StringsJa extends Strings {
 
   @override
   String get notesFileUnsupported => 'このデバイスではファイルを選択できません。';
+
+  @override
+  String get hideKeyboard => 'キーボードを閉じる';
+
+  @override
+  String get localDevice => '日記はこのデバイスにのみ保存';
+
+  @override
+  String get settingsDevice => 'このデバイスに保存';
+
+  @override
+  String get storagePrivacy =>
+      '日記はこのデバイスに保存されます。Denoti が日記を自社のサーバーに送信することはありません。デバイス間の同期にはまだ対応していません。';
+
+  @override
+  String get sourceCode => 'GitHub でソースコードを見る';
+
+  @override
+  String get welcomeTasksDetail => '1回限りのタスクと繰り返しタスク。';
+
+  @override
+  String get subtaskList => 'サブタスク';
+
+  @override
+  String get subtaskAdd => 'サブタスクを追加';
+
+  @override
+  String get subtaskEdit => 'サブタスクを編集';
+
+  @override
+  String get subtaskDetails => '説明';
+
+  @override
+  String get subtaskClose => 'サブタスクを完了';
+
+  @override
+  String get subtaskRemoved => 'サブタスクを完了しました';
+
+  @override
+  String get timerEndedBody => '時間になりました。Denotiでタイマーを確認してください。';
+
+  @override
+  String get buildLabel => 'ビルド';
+
+  @override
+  String get workTimer => 'タイマー';
+
+  @override
+  String get workEndTime => '終了時刻';
+
+  @override
+  String get workTimerReset => 'タイマーをリセット';
+
+  @override
+  String get workTimerResetHint => 'タイマーと経過時間がリセットされます。';
+
+  @override
+  String get workTimerExpired => '時間になりました';
+
+  @override
+  String get workTimerAlert => '終了時に通知';
+
+  @override
+  String get workTimerRunning => '計測中';
+
+  @override
+  String get subtaskClearConfirm => 'このタスクを完了し、サブタスクを削除しますか？';
 }

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _channel = MethodChannel('test.denoti.protection');
+const _privacy = MethodChannel('app.denoti.journal/privacy');
 const _original = 'Весняний ранок';
 const _new = 'Сонячний день';
 const _draft = 'Незбережена думка';
@@ -25,6 +26,7 @@ Finder _input(String key) => find.descendant(
 
 class _Device {
   String? password = _original;
+  String kind = 'face';
   bool biometric = false, cancelled = false, unreadable = false;
   int delay = 0, retryAfter = 0;
   final calls = <String>[];
@@ -74,7 +76,7 @@ class _Device {
       'error': ?error,
       'enabled': password != null,
       'biometric': biometric,
-      'kind': 'face',
+      'kind': kind,
       'delay': delay,
       'retryAfter': retryAfter,
     };
@@ -461,6 +463,232 @@ void main() {
         expect(_key('protection-change'), findsOneWidget);
       },
     );
+  }
+
+  group('macOS window privacy', () {
+    late Map<String, Object?> window;
+    setUp(() {
+      window = {};
+      messenger.setMockMethodCallHandler(_privacy, (call) async {
+        window[call.method] = call.arguments;
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(_privacy, null));
+    });
+
+    void macTest(String name, WidgetTesterCallback test) => testWidgets(
+      name,
+      test,
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+
+    Future<void> native(String event, [int? sequence]) =>
+        messenger.handlePlatformMessage(
+          _privacy.name,
+          _privacy.codec.encodeMethodCall(MethodCall(event, sequence)),
+          null,
+        );
+
+    macTest('An inactive window waits for status before revealing the day', (
+      t,
+    ) async {
+      device.password = null;
+      final release = delayReply('status');
+      await t.pumpWidget(Denoti(store: store, protectionChannel: _channel));
+      await native('inactive', 7);
+      await t.pump();
+      expect(window['inactiveDelay'], 0);
+      expect(_key('day-note'), findsNothing);
+      release();
+      await t.pumpAndSettle();
+      expect(window['inactiveDelay'], -1);
+      expect(window['ready'], 7);
+      expect(_key('day-note'), findsOneWidget);
+      await native('resumed', 8);
+      await t.pumpAndSettle();
+      expect(window['ready'], 8);
+    });
+
+    macTest('An unprotected draft stays visible after losing focus', (t) async {
+      device.password = null;
+      await t.open(store);
+      await t.enterText(_key('day-note'), _draft);
+      await t.pumpAndSettle();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      expect(find.semantics.byValue(_draft), findsOneWidget);
+      await native('inactive', 1);
+      await t.pump(const Duration(minutes: 6));
+      expect(find.text(_draft), findsOneWidget);
+      expect(find.semantics.byValue(_draft), findsOneWidget);
+      await native('resumed', 2);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.text(_draft), findsOneWidget);
+      expect(device.calls, isNot(contains('lock')));
+    });
+
+    macTest('Disabling protection takes effect without relaunching', (t) async {
+      await t.open(store);
+      await t.unlock();
+      await t.protection();
+      await t.tapKey('protection-disable');
+      await t.password('current', _original);
+      await t.tapKey('protection-confirm');
+      expect(store.requiresProtection, isFalse);
+      expect(window['inactiveDelay'], -1);
+      await native('inactive');
+      await t.pump();
+      expect(_key('protection-create'), findsOneWidget);
+      expect(device.calls, isNot(contains('lock')));
+      await native('resumed');
+      await t.pumpAndSettle();
+    });
+
+    macTest('Immediate lock needs no hidden or paused event', (t) async {
+      await t.open(store);
+      await t.unlock();
+      await native('inactive');
+      await t.pump();
+      expect(_key('day-note'), findsNothing);
+      expect(device.calls, contains('lock'));
+      await native('resumed');
+      await t.pumpAndSettle();
+      expect(_key('protection-password'), findsOneWidget);
+    });
+
+    for (final seconds in [60, 300]) {
+      macTest('Lock after $seconds seconds from the first loss of focus', (
+        t,
+      ) async {
+        device.delay = seconds;
+        await t.open(store);
+        expect(window['inactiveDelay'], 0);
+        await t.unlock();
+        expect(window['inactiveDelay'], seconds);
+        final lifecycle = t.binding.handleAppLifecycleStateChanged;
+        lifecycle(AppLifecycleState.inactive);
+        await t.pump(Duration(seconds: seconds - 1));
+        expect(_key('day-note'), findsOneWidget);
+        await native('inactive', 1);
+        await t.pump();
+        expect(_key('day-note'), findsOneWidget);
+        expect(device.calls, isNot(contains('lock')));
+        if (seconds == 300) {
+          lifecycle(AppLifecycleState.hidden);
+          lifecycle(AppLifecycleState.paused);
+        }
+        await t.pump(const Duration(seconds: 1));
+        expect(device.calls.where((call) => call == 'lock'), hasLength(1));
+        expect(window['inactiveDelay'], 0);
+        if (seconds == 300) {
+          lifecycle(AppLifecycleState.hidden);
+          lifecycle(AppLifecycleState.inactive);
+        } else {
+          expect(_key('day-note'), findsNothing);
+        }
+        lifecycle(AppLifecycleState.resumed);
+        await native('resumed', 2);
+        await t.pumpAndSettle();
+        expect(window['ready'], 2);
+        expect(_key('day-note'), findsNothing);
+        expect(_key('protection-password'), findsOneWidget);
+      });
+    }
+
+    macTest('An early return cancels the timer, closing bypasses it', (
+      t,
+    ) async {
+      device.delay = 60;
+      await t.open(store);
+      await t.unlock();
+      await native('inactive', 1);
+      await t.pump(const Duration(seconds: 59));
+      expect(_key('day-note'), findsOneWidget);
+      await native('resumed', 2);
+      await t.pump(const Duration(minutes: 1));
+      expect(_key('day-note'), findsOneWidget);
+      expect(device.calls, isNot(contains('lock')));
+      await native('inactive', 3);
+      await native('close');
+      await t.pump();
+      expect(device.calls, contains('lock'));
+      expect(_key('day-note'), findsNothing);
+      await native('resumed', 5);
+      await t.pumpAndSettle();
+      expect(_key('protection-password'), findsOneWidget);
+    });
+
+    for (final close in [false, true]) {
+      macTest(
+        close
+            ? 'Closing discards a late Touch ID response'
+            : 'A Touch ID prompt can temporarily deactivate the app',
+        (t) async {
+          device
+            ..kind = 'touch'
+            ..biometric = true;
+          final release = delayReply('biometric');
+          await t.open(store);
+          await t.tap(_key('protection-bio-login'));
+          await t.pump();
+          final lifecycle = t.binding.handleAppLifecycleStateChanged;
+          await native('inactive');
+          lifecycle(AppLifecycleState.inactive);
+          await t.pump();
+          expect(device.calls, isNot(contains('lock')));
+          if (close) await native('close');
+          await native('resumed');
+          lifecycle(AppLifecycleState.resumed);
+          release();
+          await t.pumpAndSettle();
+          expect(device.calls, contains('biometric'));
+          expect(_key('day-note'), close ? findsNothing : findsOneWidget);
+          expect(
+            _key('protection-password'),
+            close ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+  });
+
+  for (final (size, side, keyboard) in [
+    (const Size(667, 375), 0.0, 260.0),
+    (const Size(844, 390), 47.0, 230.0),
+  ]) {
+    testWidgets('A focused password stays usable when rotating to $size', (
+      t,
+    ) async {
+      await t.open(store, size: Size(size.height, size.width));
+      await t.password('password', _original);
+      t.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await t.pumpAndSettle();
+      t.view.physicalSize = size;
+      t.view.padding = FakeViewPadding(left: side, right: side);
+      t.view.viewPadding = FakeViewPadding(
+        left: side,
+        right: side,
+        bottom: side == 0 ? 0 : 21,
+      );
+      t.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await t.pumpAndSettle();
+      final field = _input('password');
+      final editor = t.widget<EditableText>(field);
+      expect(editor.focusNode.hasFocus, isTrue);
+      expect(editor.obscureText, isTrue);
+      final box = t.getRect(field);
+      expect(box.left, greaterThanOrEqualTo(side));
+      expect(box.right, lessThanOrEqualTo(size.width - side));
+      expect(box.top, greaterThanOrEqualTo(0));
+      expect(box.bottom, lessThanOrEqualTo(size.height - keyboard));
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      t.view.resetViewInsets();
+      t.view.padding = t.view.viewPadding;
+      await t.pumpAndSettle();
+      expect(_key('day-note'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   }
 
   for (final locale in Strings.supportedLocales) {

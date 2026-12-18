@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart';
+import 'native_services.dart';
 
 const _channel = MethodChannel('app.denoti.journal/reminder');
 final _lastSync = Expando<Future<bool>>();
@@ -14,6 +15,7 @@ Future<bool> syncTrackReminder(
   Strings strings, {
   bool requestPermission = false,
 }) {
+  if (!hasAppleServices) return Future.value(!requestPermission);
   final pending = (_lastSync[store] ?? Future.value(true)).then((_) async {
     var needsNotifications = false;
     try {

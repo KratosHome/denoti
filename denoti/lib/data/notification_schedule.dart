@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'journal_store.dart';
 
 /// One local notification. Keep the linked record in Dart only.
@@ -9,17 +11,24 @@ final class PlannedAlert {
     required this.sound,
     this.plan,
     this.reminder,
+    this.timerTarget,
   });
 
   final String id, body, sound;
   final DateTime date;
   final PlanOccurrence? plan;
   final ReminderItem? reminder;
+  final WorkTarget? timerTarget;
   bool get isJournal => id.startsWith('denoti.journal.');
 
   Map<String, Object> toMap() => {
     'id': id,
-    'date': [date.year, date.month, date.day, date.hour, date.minute],
+    // Countdown deadlines remain fixed instants even after a time-zone change.
+    if (timerTarget == null)
+      'date': [date.year, date.month, date.day, date.hour, date.minute]
+    else
+      'deadline': (date.microsecondsSinceEpoch / Duration.microsecondsPerSecond)
+          .ceil(),
     'body': body,
     'sound': sound,
   };
@@ -57,6 +66,7 @@ List<PlannedAlert> plannedAlerts(
   int limit = 60,
   String? journalBody,
   String? goalBody,
+  String? timerBody,
 }) {
   if (limit <= 0) return const [];
   return _soonest([
@@ -64,11 +74,47 @@ List<PlannedAlert> plannedAlerts(
       ..._journalAlerts(store, now, limit, journalBody),
     if (goalBody != null && goalBody.isNotEmpty)
       ..._goalAlerts(store, now, limit, goalBody),
+    if (timerBody != null && timerBody.isNotEmpty)
+      ..._timerAlerts(store, now, limit, timerBody),
     ..._taskAlerts(store, now, limit),
     for (final item in store.reminders())
       if (!item.paused)
         ...upcomingReminders(item, now, limit: limit, store: store),
   ], limit);
+}
+
+Iterable<PlannedAlert> _timerAlerts(
+  JournalStore store,
+  DateTime now,
+  int limit,
+  String body,
+) sync* {
+  for (final timer in store.pendingWorkTimers(now).take(limit)) {
+    final target = timer.target;
+    final subtaskId = target.subtaskId;
+    final child = subtaskId == null ? null : store.subtaskById(subtaskId);
+    if (subtaskId != null && child == null) continue;
+    final day = _dayKey(child?.day ?? target.day!);
+    final area = target.areaId;
+    // A timer is independent of a scheduled task reminder. Never put names or
+    // other user-entered text in its preview or its navigation destination.
+    final String id;
+    if (area != null) {
+      final key = base64Url.encode(utf8.encode(area)).replaceAll('=', '');
+      id = 'denoti.timer.area.$day.$key';
+    } else {
+      final parent = child?.planId ?? target.planId!;
+      final suffix = subtaskId == null ? '' : '.$subtaskId';
+      id = 'denoti.timer.$parent.$day$suffix';
+    }
+    yield PlannedAlert(
+      id: id,
+      date: timer.endsAt!,
+      body: body,
+      sound: timer.sound,
+      timerTarget: target,
+    );
+  }
 }
 
 Recurrence _weekly(int weekdays) => Recurrence(

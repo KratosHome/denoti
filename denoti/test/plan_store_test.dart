@@ -79,7 +79,7 @@ void main() {
       expect(db.plansBetween(mon, wed), isEmpty);
       final check = sqlite3.open('${dir.path}/denoti.sqlite');
       addTearDown(check.close);
-      expect(check.userVersion, 15);
+      expect(check.userVersion, 16);
       expect(check.select('PRAGMA foreign_key_check'), isEmpty);
     },
   );

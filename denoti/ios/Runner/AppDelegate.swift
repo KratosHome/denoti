@@ -71,9 +71,12 @@ private final class DenotiTabs: NSObject, FlutterPlatformView, UITabBarDelegate 
     bar.semanticContentAttribute = data["rtl"] as? Bool == true ? .forceRightToLeft : .forceLeftToRight
     if labels != values {
       labels = values
-      bar.items = values.enumerated().map { i, title in
-        let item = UITabBarItem(title: title, image: UIImage(systemName: symbols[i]), tag: i)
-        item.selectedImage = UIImage(systemName: symbols[i] + ".fill") ?? item.image
+      let style = UIImage.SymbolConfiguration(pointSize: 25, weight: .medium)
+      bar.items = values.enumerated().map { i, label in
+        let image = UIImage(systemName: symbols[i], withConfiguration: style)
+        let item = UITabBarItem(title: nil, image: image, tag: i)
+        item.accessibilityLabel = label
+        item.selectedImage = UIImage(systemName: symbols[i] + ".fill", withConfiguration: style) ?? image
         return item
       }
     }

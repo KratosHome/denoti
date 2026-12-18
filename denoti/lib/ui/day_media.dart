@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'ink_note.dart';
+import 'native_services.dart';
 import 'voice_note.dart';
 
 const _lavender = Color(0xffc2b0ff);
@@ -12,6 +13,7 @@ const _pink = Color(0xffff9ebd);
 const _muted = Color(0xffbdc4dd);
 
 extension on AttachmentKind {
+  bool get available => this == AttachmentKind.ink || hasAppleServices;
   Color get color => this == AttachmentKind.voice ? _pink : _lavender;
   IconData get icon => this == AttachmentKind.voice
       ? Icons.mic_none_rounded
@@ -37,6 +39,7 @@ class DayMedia extends StatelessWidget {
     required this.attachments,
     this.onChanged,
     this.textField,
+    this.voiceDraftSaved = false,
     this.compact = false,
   }) : assert((textField == null) == (onChanged == null));
 
@@ -44,6 +47,7 @@ class DayMedia extends StatelessWidget {
   final DateTime day;
   final List<DayAttachment> attachments;
   final Widget? textField;
+  final bool voiceDraftSaved;
   final bool compact;
   final void Function(AttachmentKind kind, DayAttachment? value)? onChanged;
 
@@ -158,7 +162,9 @@ class DayMedia extends StatelessWidget {
                   ),
                 ),
               ),
-              for (final kind in AttachmentKind.values)
+              for (final kind in AttachmentKind.values.where(
+                (k) => k.available,
+              ))
                 Padding(
                   padding: const EdgeInsetsDirectional.only(start: 6),
                   child: IconButton.filledTonal(
@@ -178,6 +184,14 @@ class DayMedia extends StatelessWidget {
                 ),
             ],
           ),
+          if (voiceDraftSaved)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                s.voiceDraftSaved,
+                style: const TextStyle(fontSize: 13, color: Color(0xff86e6c8)),
+              ),
+            ),
           const SizedBox(height: 10),
           textField!,
         ],
@@ -198,7 +212,9 @@ class DayMedia extends StatelessWidget {
                       key: ValueKey(
                         '${readOnly ? "archive" : "day"}-attachment-${file.kind.name}',
                       ),
-                      onTap: () => _open(context, file.kind),
+                      onTap: file.kind.available
+                          ? () => _open(context, file.kind)
+                          : null,
                       child: Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(
                           10,
@@ -246,7 +262,7 @@ class DayMedia extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            if (readOnly)
+                            if (readOnly && file.kind.available)
                               const Icon(
                                 Icons.chevron_right_rounded,
                                 color: _muted,

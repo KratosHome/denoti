@@ -161,6 +161,34 @@ void main() {
     expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
   });
 
+  for (final (size, side) in [
+    (const Size(568, 320), 0.0),
+    (const Size(667, 375), 0.0),
+    (const Size(844, 390), 47.0),
+  ]) {
+    testWidgets('Landscape paper stays usable inside safe bounds at $size', (
+      t,
+    ) async {
+      final bottom = side == 0 ? 0.0 : 21.0;
+      t.view.padding = FakeViewPadding(left: side, right: side, bottom: bottom);
+      await open(t, size: size);
+      final canvas = t.getRect(key('canvas'));
+      expect(canvas.width, greaterThan(220));
+      expect(canvas.left, greaterThanOrEqualTo(side));
+      expect(canvas.bottom, lessThanOrEqualTo(size.height - bottom));
+      expect(t.getRect(key('pen')).left, greaterThan(canvas.right));
+      await t.line(PointerDeviceKind.touch);
+      await t.ensureVisible(key('attach'));
+      await t.pumpAndSettle();
+      final attach = t.getRect(key('attach'));
+      expect(attach.right, lessThanOrEqualTo(size.width - side));
+      expect(attach.bottom, lessThanOrEqualTo(size.height - bottom));
+      await t.hit('attach');
+      expect(result, isNotEmpty);
+      expect(t.takeException(), isNull);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }
+
   for (final lang in ['uk', 'ar', 'de']) {
     testWidgets('Narrow layout and rotation in $lang', (t) async {
       t.platformDispatcher.textScaleFactorTestValue = 1.3;

@@ -388,6 +388,7 @@ private struct Alert {
   static let cycleID = "app.denoti.journal.reminder"
   private static let journalPrefix = "denoti.journal."
   private static let goalPrefix = "denoti.goal."
+  private static let timerPrefix = "denoti.timer."
   let id: String
   let components: DateComponents
   let body: String
@@ -395,7 +396,7 @@ private struct Alert {
 
   static func isPlanner(_ id: String) -> Bool {
     id.hasPrefix("denoti.plan.") || id.hasPrefix("denoti.reminder.")
-      || id.hasPrefix(journalPrefix) || id.hasPrefix(goalPrefix)
+      || id.hasPrefix(journalPrefix) || id.hasPrefix(goalPrefix) || id.hasPrefix(timerPrefix)
   }
 
   // One identifier per local minute, independent of which presets selected it.
@@ -420,16 +421,30 @@ private struct Alert {
     }
     guard isPlanner(id) else { return nil }
     let parts = id.split(separator: ".", omittingEmptySubsequences: false)
-    guard parts.count >= 4, let item = Int(parts[2]), item > 0, String(item) == parts[2],
+    guard parts.count >= 4,
           parts[3].count == 8, let key = Int(parts[3]), key >= 19000101,
           DateComponents(calendar: Calendar(identifier: .gregorian),
                          year: key / 10000, month: key / 100 % 100, day: key % 100).isValidDate
     else { return nil }
+    if parts[1] == "timer", parts[2] == "area" {
+      guard parts.count == 5, !parts[4].isEmpty,
+            parts[4].allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") })
+      else { return nil }
+      return "journal:\(key)"
+    }
+    guard let item = Int(parts[2]), item > 0, String(item) == parts[2] else { return nil }
     switch parts[1] {
     case "goal" where parts.count == 4:
       return "goal:\(item)"
     case "plan" where parts.count == 4:
       // An advance alert can fire the previous evening. Keep the occurrence date.
+      return "task:\(key):\(item)"
+    case "timer":
+      // Open the parent task for both its own and its subtasks' timers.
+      if parts.count != 4 {
+        guard parts.count == 5, let child = Int(parts[4]), child > 0, String(child) == parts[4]
+        else { return nil }
+      }
       return "task:\(key):\(item)"
     case "reminder" where parts.count == 5:
       guard let minute = Int(parts[4]), (0..<1440).contains(minute), String(minute) == parts[4]
@@ -455,10 +470,23 @@ private struct Alert {
     return try items.map { data in
       guard let id = cycle ? cycleID : data["id"] as? String,
             cycle || isPlanner(id), ids.insert(id).inserted,
-            let body = data["body"] as? String, !body.isEmpty,
-            let date = data["date"] as? [Int], date.count == 5 else {
+            let body = data["body"] as? String, !body.isEmpty else {
         throw AlertError.invalid
       }
+      let sound = data["sound"] as? String ?? "system"
+      if id.hasPrefix(timerPrefix) {
+        guard destination(for: id) != nil, let deadline = data["deadline"] as? Int,
+              deadline > 0, deadline <= 253_402_300_799 else { throw AlertError.invalid }
+        // Pin the countdown to its absolute deadline, including repeated DST hours.
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0)!
+        let components = utc.dateComponents(
+          [.calendar, .timeZone, .year, .month, .day, .hour, .minute, .second],
+          from: Date(timeIntervalSince1970: TimeInterval(deadline))
+        )
+        return Alert(id: id, components: components, body: body, sound: sound)
+      }
+      guard let date = data["date"] as? [Int], date.count == 5 else { throw AlertError.invalid }
       // Deliberately leave the time zone unspecified to follow local wall time.
       let components = DateComponents(
         calendar: Calendar(identifier: .gregorian),
@@ -471,7 +499,7 @@ private struct Alert {
         let key = date[0] * 10000 + date[1] * 100 + date[2]
         guard destination(for: id) != nil, id.hasSuffix(".\(key)") else { throw AlertError.invalid }
       }
-      return Alert(id: id, components: components, body: body, sound: data["sound"] as? String ?? "system")
+      return Alert(id: id, components: components, body: body, sound: sound)
     }
   }
 
@@ -496,7 +524,8 @@ private struct Alert {
     return existing.content.body == body && existing.content.userInfo["denotiSound"] as? String == sound
       && previous.year == components.year && previous.month == components.month
       && previous.day == components.day && previous.hour == components.hour
-      && previous.minute == components.minute
+      && previous.minute == components.minute && previous.second == components.second
+      && previous.timeZone == components.timeZone
   }
 }
 

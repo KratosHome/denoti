@@ -6,6 +6,7 @@ import '../l10n/generated/strings.dart';
 import 'area_card.dart' show JournalCard, RatingRow;
 import 'area_fields_editor.dart';
 import 'area_style.dart';
+import 'editor_frame.dart';
 import 'tracker_settings.dart';
 
 part 'area_preview.dart';
@@ -78,53 +79,56 @@ Future<T?> _sheet<T>(
     enableDrag: !scrolls,
     constraints: const BoxConstraints(maxWidth: 520),
     backgroundColor: const Color(0xff101528),
-    builder: (context) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  IconButton.filledTonal(
-                    tooltip: Strings.of(context).close,
-                    style: IconButton.styleFrom(
-                      backgroundColor: _card,
-                      foregroundColor: _muted,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                  ),
-                ],
+    builder: (context) {
+      // The reorderable manager has no inputs. Only its nested editor needs
+      // room for the keyboard.
+      final keyboard = scrolls ? 0.0 : MediaQuery.viewInsetsOf(context).bottom;
+      final header = Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-              const SizedBox(height: 12),
-              Flexible(
-                child: scrolls
-                    ? body
-                    : SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: body,
-                      ),
+            ),
+            IconButton.filledTonal(
+              tooltip: Strings.of(context).close,
+              style: IconButton.styleFrom(
+                backgroundColor: _card,
+                foregroundColor: _muted,
               ),
-            ],
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close_rounded, size: 20),
+            ),
+          ],
+        ),
+      );
+      return Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: SafeArea(
+          top: false,
+          bottom: keyboard == 0,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(18, 0, 18, keyboard == 0 ? 16 : 0),
+            child: scrolls
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      header,
+                      Flexible(child: body),
+                    ],
+                  )
+                : EditorFrame(shrinkWrap: true, header: header, child: body),
           ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 

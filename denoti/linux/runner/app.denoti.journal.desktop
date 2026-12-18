@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Denoti
+Comment=Private journal, plans and notes
+Comment[uk]=Особистий щоденник, плани й нотатки
+Exec=denoti
+Icon=app.denoti.journal
+Terminal=false
+Categories=Office;Calendar;
+StartupWMClass=app.denoti.journal

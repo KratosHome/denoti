@@ -1,0 +1,325 @@
+part of 'journal_store.dart';
+
+// Occurrences are normally computed from a rule, without a plan_days row.
+// The day here is the occurrence's calendar date, independent of the clock.
+const _workSchema = '''
+  CREATE TABLE plan_subtasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    plan_id INTEGER NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+    details TEXT NOT NULL
+  );
+  CREATE INDEX subtasks_by_date ON plan_subtasks(plan_id, day);
+
+  CREATE TABLE work_timers (
+    area_id TEXT REFERENCES areas(id) ON DELETE CASCADE CHECK (area_id <> 'cycle'),
+    plan_id INTEGER REFERENCES plans(id) ON DELETE CASCADE,
+    subtask_id INTEGER UNIQUE REFERENCES plan_subtasks(id) ON DELETE CASCADE,
+    day TEXT,
+    elapsed_us INTEGER NOT NULL CHECK (elapsed_us >= 0),
+    started_us INTEGER,
+    ends_us INTEGER,
+    notify INTEGER NOT NULL CHECK (notify IN (0,1)),
+    sound TEXT NOT NULL DEFAULT 'system' REFERENCES notification_sounds(id) ON DELETE SET DEFAULT,
+    UNIQUE (area_id, day),
+    UNIQUE (plan_id, day),
+    CHECK ((area_id IS NOT NULL) + (plan_id IS NOT NULL) + (subtask_id IS NOT NULL) = 1),
+    CHECK ((day IS NULL) = (subtask_id IS NOT NULL)),
+    CHECK (ends_us IS NULL OR (started_us IS NOT NULL AND ends_us > started_us)),
+    CHECK (notify = 0 OR ends_us IS NOT NULL)
+  );
+  CREATE INDEX work_notifications ON work_timers(ends_us) WHERE notify = 1;
+''';
+
+final class WorkTarget {
+  WorkTarget.area(String id, DateTime date)
+    : this._(areaId: id, day: _planDay(date));
+
+  WorkTarget.plan(int id, DateTime date)
+    : this._(planId: id, day: _planDay(date));
+
+  const WorkTarget.subtask(int id) : this._(subtaskId: id);
+
+  const WorkTarget._({this.areaId, this.planId, this.day, this.subtaskId});
+
+  final String? areaId;
+  final int? planId;
+  final DateTime? day;
+  final int? subtaskId;
+
+  String? get _date => day == null ? null : JournalStore._key(day!);
+
+  String get key => subtaskId != null
+      ? 'subtask:$subtaskId'
+      : areaId != null
+      ? 'area:$areaId:$_date'
+      : 'plan:$planId:$_date';
+
+  String get _where => subtaskId != null
+      ? 'subtask_id = ?'
+      : areaId != null
+      ? 'area_id = ? AND day = ?'
+      : 'plan_id = ? AND day = ?';
+
+  List<Object> get _args => [subtaskId ?? areaId ?? planId!, ?_date];
+
+  @override
+  bool operator ==(Object other) =>
+      other is WorkTarget &&
+      areaId == other.areaId &&
+      planId == other.planId &&
+      day == other.day &&
+      subtaskId == other.subtaskId;
+
+  @override
+  int get hashCode => Object.hash(areaId, planId, day, subtaskId);
+}
+
+final class PlanSubtask {
+  PlanSubtask._read(Row row)
+    : id = row['id'] as int,
+      planId = row['plan_id'] as int,
+      day = DateTime.parse(row['day'] as String),
+      title = row['title'] as String,
+      details = row['details'] as String;
+
+  static const maxTitleLength = PlanDraft.maxTitleLength;
+  static const maxDetailsLength = 4000;
+
+  final int id;
+  final int planId;
+  final DateTime day;
+  final String title;
+  final String details;
+}
+
+final class WorkTimer {
+  WorkTimer._read(Row row)
+    : target = WorkTarget._(
+        areaId: row['area_id'] as String?,
+        planId: row['plan_id'] as int?,
+        subtaskId: row['subtask_id'] as int?,
+        day: row['day'] == null ? null : DateTime.parse(row['day'] as String),
+      ),
+      _elapsed = Duration(microseconds: row['elapsed_us'] as int),
+      startedAt = _instant(row['started_us'] as int?),
+      endsAt = _instant(row['ends_us'] as int?),
+      notify = row['notify'] == 1,
+      sound = row['sound'] as String;
+
+  static DateTime? _instant(int? us) =>
+      us == null ? null : DateTime.fromMicrosecondsSinceEpoch(us);
+
+  final WorkTarget target;
+  final Duration _elapsed;
+  final DateTime? startedAt;
+  final DateTime? endsAt;
+  final bool notify;
+  final String sound;
+
+  bool expiredAt(DateTime now) => endsAt != null && !now.isBefore(endsAt!);
+  bool runningAt(DateTime now) => startedAt != null && !expiredAt(now);
+
+  // The deadline caps this interval, even when the app was stopped at expiry.
+  Duration elapsed(DateTime now) {
+    final start = startedAt;
+    if (start == null) return _elapsed;
+    final end = expiredAt(now) ? endsAt! : now;
+    return end.isAfter(start) ? _elapsed + end.difference(start) : _elapsed;
+  }
+}
+
+extension WorkStore on JournalStore {
+  PlanSubtask? subtaskById(int id) {
+    final row = _db.select('SELECT * FROM plan_subtasks WHERE id = ?', [
+      id,
+    ]).singleOrNull;
+    return row == null ? null : PlanSubtask._read(row);
+  }
+
+  List<PlanSubtask> subtasks(int planId, DateTime day) => [
+    for (final row in _db.select(
+      'SELECT * FROM plan_subtasks WHERE plan_id = ? AND day = ? ORDER BY id',
+      [planId, JournalStore._key(day)],
+    ))
+      PlanSubtask._read(row),
+  ];
+
+  void _checkOpenPlan(int planId, DateTime day) {
+    final date = _planDay(day);
+    if (_occurrences(date, date, id: planId).singleOrNull?.done != false) {
+      throw StateError('No open task for this date');
+    }
+  }
+
+  void _checkSubtask(String title, String details) {
+    if (title.trim().isEmpty ||
+        title.contains('\u0000') ||
+        title.trim().characters.length > PlanSubtask.maxTitleLength ||
+        details.contains('\u0000') ||
+        details.characters.length > PlanSubtask.maxDetailsLength) {
+      throw ArgumentError('Invalid subtask title or details');
+    }
+  }
+
+  int addSubtask(
+    int planId,
+    DateTime day, {
+    required String title,
+    String details = '',
+  }) {
+    _checkSubtask(title, details);
+    late int id;
+    _transaction(() {
+      _checkOpenPlan(planId, day);
+      _db.execute(
+        'INSERT INTO plan_subtasks(plan_id, day, title, details) VALUES (?, ?, ?, ?)',
+        [planId, JournalStore._key(day), title.trim(), details],
+      );
+      id = _db.lastInsertRowId;
+    });
+    _workRevision.value++;
+    return id;
+  }
+
+  void editSubtask(int id, {required String title, String details = ''}) {
+    _checkSubtask(title, details);
+    _db.execute(
+      'UPDATE plan_subtasks SET title = ?, details = ? WHERE id = ?',
+      [title.trim(), details, id],
+    );
+    if (_db.updatedRows == 0) throw StateError('Missing subtask');
+    _workRevision.value++;
+  }
+
+  void removeSubtask(int id) {
+    _db.execute('DELETE FROM plan_subtasks WHERE id = ?', [id]);
+    if (_db.updatedRows == 0) throw StateError('Missing subtask');
+    _workRevision.value++;
+  }
+
+  WorkTimer? workTimer(WorkTarget target) {
+    final row = _db
+        .select(
+          'SELECT * FROM work_timers WHERE ${target._where}',
+          target._args,
+        )
+        .singleOrNull;
+    return row == null ? null : WorkTimer._read(row);
+  }
+
+  List<WorkTimer> pendingWorkTimers(DateTime now) => [
+    for (final row in _db.select(
+      'SELECT * FROM work_timers WHERE notify = 1 AND ends_us > ? ORDER BY ends_us, rowid',
+      [now.microsecondsSinceEpoch],
+    ))
+      WorkTimer._read(row),
+  ];
+
+  void startWorkTimer(
+    WorkTarget target, {
+    required DateTime now,
+    DateTime? endsAt,
+    bool notify = false,
+    String sound = 'system',
+  }) {
+    if (endsAt == null ? notify : !endsAt.isAfter(now)) {
+      throw ArgumentError('A timer alert requires a future deadline');
+    }
+    _transaction(() {
+      if (target.areaId case final id?) {
+        _checkScheduleArea(id);
+      } else if (target.planId case final id?) {
+        _checkOpenPlan(id, target.day!);
+      } else if (_db.select('SELECT 1 FROM plan_subtasks WHERE id = ?', [
+        target.subtaskId,
+      ]).isEmpty) {
+        throw StateError('Missing subtask');
+      }
+      _checkSound(sound);
+      final elapsed = workTimer(target)?.elapsed(now) ?? Duration.zero;
+      _db.execute(
+        '''
+        INSERT INTO work_timers(area_id, plan_id, subtask_id, day,
+          elapsed_us, started_us, ends_us, notify, sound)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT DO UPDATE SET
+          elapsed_us = excluded.elapsed_us, started_us = excluded.started_us,
+          ends_us = excluded.ends_us, notify = excluded.notify, sound = excluded.sound
+        ''',
+        [
+          target.areaId,
+          target.planId,
+          target.subtaskId,
+          target._date,
+          elapsed.inMicroseconds,
+          now.microsecondsSinceEpoch,
+          endsAt?.microsecondsSinceEpoch,
+          notify ? 1 : 0,
+          sound,
+        ],
+      );
+    });
+    _workRevision.value++;
+  }
+
+  void pauseWorkTimer(WorkTarget target, {required DateTime now}) {
+    var changed = false;
+    _transaction(() {
+      final timer = workTimer(target);
+      if (timer == null || !timer.runningAt(now)) return;
+      _db.execute(
+        'UPDATE work_timers SET elapsed_us = ?, started_us = NULL, '
+        'ends_us = NULL, notify = 0 WHERE ${target._where}',
+        [timer.elapsed(now).inMicroseconds, ...target._args],
+      );
+      changed = true;
+    });
+    if (changed) _workRevision.value++;
+  }
+
+  void resetWorkTimer(WorkTarget target) {
+    _db.execute('DELETE FROM work_timers WHERE ${target._where}', target._args);
+    if (_db.updatedRows > 0) _workRevision.value++;
+  }
+
+  void _removePlanWork(int planId, String day, {bool onward = false}) {
+    final operator = onward ? '>=' : '=';
+    for (final table in ['work_timers', 'plan_subtasks']) {
+      _db.execute('DELETE FROM $table WHERE plan_id = ? AND day $operator ?', [
+        planId,
+        day,
+      ]);
+    }
+  }
+
+  void _reconcilePlanWork(PlanOccurrence current, PlanDraft draft) {
+    final from = JournalStore._key(current.date);
+    final first = JournalStore._key(draft.firstDate);
+    // A rescheduled one-off is the same task. For repeating plans, only
+    // occurrences surviving the new rule keep their work.
+    if (!current.series.repeating && first != from) {
+      for (final table in ['work_timers', 'plan_subtasks']) {
+        _db.execute('UPDATE $table SET day = ? WHERE plan_id = ? AND day = ?', [
+          first,
+          current.id,
+          from,
+        ]);
+      }
+    }
+    final dates = _db.select(
+      '''
+      SELECT day FROM work_timers WHERE plan_id = ?1 AND day >= ?2
+      UNION SELECT day FROM plan_subtasks WHERE plan_id = ?1 AND day >= ?2
+      ''',
+      [current.id, from],
+    );
+    for (final row in dates) {
+      final day = row['day'] as String;
+      if (!draft.rule.matches(draft.start, DateTime.parse(day))) {
+        _removePlanWork(current.id, day);
+      }
+    }
+  }
+}

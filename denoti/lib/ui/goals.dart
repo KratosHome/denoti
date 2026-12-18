@@ -8,6 +8,7 @@ import 'alerts.dart' show AlertsWarning;
 import 'area_style.dart';
 import 'day_goal.dart';
 import 'insights.dart' show showArchiveDay;
+import 'native_services.dart';
 import 'plans_page.dart' show editWeeklyGoal;
 
 part 'goal_progress.dart';
@@ -221,7 +222,7 @@ class _GoalsPageState extends State<_GoalsPage> {
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ),
-        if (active.any((g) => g.rule.weekdays != 0))
+        if (hasAppleServices && active.any((g) => g.rule.weekdays != 0))
           AlertsWarning(store: widget.store),
         _section(s.goalThisWeek, detail: _range(s, _monday)),
         if (active.isEmpty)
@@ -342,7 +343,8 @@ class _GoalsPageState extends State<_GoalsPage> {
           ),
           const SizedBox(height: 8),
           GoalBar(g),
-          if (status != null || (!previous && g.rule.weekdays != 0)) ...[
+          if (status != null ||
+              (hasAppleServices && !previous && g.rule.weekdays != 0)) ...[
             const SizedBox(height: 12),
             Row(
               children: [

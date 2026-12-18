@@ -27,12 +27,17 @@ class JournalTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (Platform.isIOS) {
-      return SizedBox(
-        height: 66 + MediaQuery.viewPaddingOf(context).bottom,
-        child: _AppleTabs(
-          selected: selected,
-          labels: labels,
-          onSelect: onSelect,
+      return SafeArea(
+        top: false,
+        bottom: false,
+        child: SizedBox(
+          height: 66 + MediaQuery.viewPaddingOf(context).bottom,
+          child: _AppleTabs(
+            selected: selected,
+            labels: labels,
+            rtl: Directionality.of(context) == TextDirection.rtl,
+            onSelect: onSelect,
+          ),
         ),
       );
     }
@@ -95,9 +100,7 @@ class JournalTabs extends StatelessWidget {
                                       : const Duration(milliseconds: 200),
                                   curve: Curves.easeOutCubic,
                                   height: 54,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 2,
-                                  ),
+                                  alignment: Alignment.center,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(28),
                                     color: active
@@ -110,30 +113,10 @@ class JournalTabs extends StatelessWidget {
                                     ),
                                   ),
                                   child: ExcludeSemantics(
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(icons[i], size: 23, color: tint),
-                                        const SizedBox(height: 2),
-                                        Flexible(
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              labels[i],
-                                              maxLines: 1,
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                height: 1.35,
-                                                fontWeight: active
-                                                    ? FontWeight.w800
-                                                    : FontWeight.w600,
-                                                color: tint,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                    child: Icon(
+                                      icons[i],
+                                      size: 27,
+                                      color: tint,
                                     ),
                                   ),
                                 ),
@@ -158,10 +141,12 @@ class _AppleTabs extends StatefulWidget {
   const _AppleTabs({
     required this.selected,
     required this.labels,
+    required this.rtl,
     required this.onSelect,
   });
   final int selected;
   final List<String> labels;
+  final bool rtl;
   final ValueChanged<int> onSelect;
   @override
   State<_AppleTabs> createState() => _AppleTabsState();
@@ -172,7 +157,7 @@ class _AppleTabsState extends State<_AppleTabs> {
   Map<String, Object> get _config => {
     'index': widget.selected,
     'labels': widget.labels,
-    'rtl': Directionality.of(context) == TextDirection.rtl,
+    'rtl': widget.rtl,
   };
 
   @override
@@ -201,6 +186,7 @@ class _AppleTabsState extends State<_AppleTabs> {
   void didUpdateWidget(covariant _AppleTabs oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.selected != oldWidget.selected ||
+        widget.rtl != oldWidget.rtl ||
         !listEquals(widget.labels, oldWidget.labels)) {
       _channel?.invokeMethod<void>('update', _config);
     }

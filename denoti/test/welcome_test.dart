@@ -92,4 +92,71 @@ void main() {
     expect(start.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Storage can start the journal after rotating on first launch', (
+    t,
+  ) async {
+    await load(t, const Size(390, 844));
+    final s = Strings.of(t.element(find.byType(Scaffold)));
+    await t.ensureVisible(find.text(s.sync));
+    await t.pumpAndSettle();
+    await t.tap(find.text(s.sync));
+    await t.pumpAndSettle();
+    t.view.physicalSize = const Size(844, 390);
+    t.view.padding = const FakeViewPadding(left: 47, right: 47, bottom: 21);
+    await t.pumpAndSettle();
+    await t.tap(find.text(s.goJournal));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('tab-0')), findsOneWidget);
+    expect(t.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  for (final (size, side, keyboard) in [
+    (const Size(667, 375), 0.0, 260.0),
+    (const Size(844, 390), 47.0, 230.0),
+  ]) {
+    testWidgets(
+      'Language search keeps its focus and results on rotation to $size',
+      (t) async {
+        await load(t, Size(size.height, size.width));
+        await t.tap(find.byKey(const ValueKey('welcome-language')));
+        await t.pumpAndSettle();
+        final search = find.byType(TextField);
+        await t.enterText(search, 'en');
+        t.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await t.pumpAndSettle();
+        t.view.physicalSize = size;
+        t.view.padding = FakeViewPadding(left: side, right: side);
+        t.view.viewPadding = FakeViewPadding(
+          left: side,
+          right: side,
+          bottom: side == 0 ? 0 : 21,
+        );
+        t.view.viewInsets = FakeViewPadding(bottom: keyboard);
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        final input = t.widget<EditableText>(find.byType(EditableText));
+        expect(input.focusNode.hasFocus, isTrue);
+        expect(input.controller.text, 'en');
+        final english = find.byKey(const ValueKey('language-en'));
+        for (final item in [search, english]) {
+          expect(item.hitTestable(), findsOneWidget);
+          final box = t.getRect(item);
+          expect(box.left, greaterThanOrEqualTo(side));
+          expect(box.right, lessThanOrEqualTo(size.width - side));
+          expect(box.bottom, lessThanOrEqualTo(size.height - keyboard));
+        }
+        await t.tap(english);
+        t.view.resetViewInsets();
+        t.view.padding = t.view.viewPadding;
+        await t.pumpAndSettle();
+        final s = Strings.of(t.element(find.byType(Scaffold).first));
+        expect(s.localeName, 'en');
+        expect(find.text(s.start).hitTestable(), findsOneWidget);
+        expect(t.getSize(find.text('Denoti')).height, lessThanOrEqualTo(43));
+        expect(t.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
 }

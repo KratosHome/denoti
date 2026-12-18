@@ -1,6 +1,12 @@
 import 'package:sqlite3/sqlite3.dart';
 
+void restoreV15Fixture(Database db) {
+  db.execute('DROP TABLE work_timers; DROP TABLE plan_subtasks');
+  db.userVersion = 15;
+}
+
 void restoreV14Fixture(Database db) {
+  restoreV15Fixture(db);
   db.execute('''
     DROP TABLE note_tasks;
     DROP TABLE note_areas;

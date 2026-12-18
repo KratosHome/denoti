@@ -19,11 +19,13 @@ class _Microphone {
   String? failure;
   int duration = 0;
   Completer<void>? pendingPlay;
+  Completer<void>? pendingStatus, pendingFinish;
 
   _Microphone() {
     messenger.setMockMethodCallHandler(voiceChannel, (call) async {
       calls.add(call);
       if (call.method == 'status') {
+        if (pendingStatus case final pending?) await pending.future;
         return {
           'state': state,
           'positionMs': state.startsWith('play') ? 700 : duration,
@@ -46,7 +48,8 @@ class _Microphone {
         case 'pausePlayback':
           state = 'playbackPaused';
         case 'finish':
-          state = 'idle';
+          state = 'paused';
+          if (pendingFinish case final pending?) await pending.future;
           return {'bytes': clip, 'durationMs': duration};
         case 'cancel':
           state = 'idle';
@@ -166,6 +169,84 @@ void main() {
     expect(result?.durationMs, 36000);
     expect(mic.calls.last.method, 'cancel');
     expect(_key('timer'), findsNothing);
+  });
+
+  testWidgets(
+    'Landscape keeps progress, failure and retry visible above the keyboard',
+    (t) async {
+      await open(t, size: const Size(780, 360));
+      final s = Strings.of(t.element(_key('timer')));
+      await t.voiceTap('start');
+      t.view.viewInsets = const FakeViewPadding(bottom: 100);
+      await t.pumpAndSettle();
+      final attach = _key('attach');
+      expect(attach.hitTestable(), findsOneWidget);
+      expect(t.getRect(attach).bottom, lessThanOrEqualTo(260));
+      final pending = mic.pendingFinish = Completer<void>();
+      await t.tap(attach);
+      await t.pump();
+      expect(_key('attaching'), findsOneWidget);
+      expect(find.text(s.notesSaving), findsOneWidget);
+      expect(t.widget<FilledButton>(attach).onPressed, isNull);
+      await t.tap(attach);
+      await t.pump();
+      expect(mic.calls.where((c) => c.method == 'finish'), hasLength(1));
+
+      pending.completeError(PlatformException(code: 'noSpace'));
+      await t.pumpAndSettle();
+      expect(_key('attaching'), findsNothing);
+      expect(find.text(s.mediaNoSpace).hitTestable(), findsOneWidget);
+      expect(attach.hitTestable(), findsOneWidget);
+      expect(t.getRect(attach).bottom, lessThanOrEqualTo(260));
+      expect(mic.calls.any((c) => c.method == 'cancel'), isFalse);
+      expect(result, isNull);
+      mic.pendingFinish = null;
+      await t.voiceTap('attach');
+      expect(result?.bytes, mic.clip);
+      expect(result?.durationMs, 18000);
+      expect(mic.calls.last.method, 'cancel');
+    },
+  );
+
+  testWidgets('A stalled status cannot block attaching the recording', (
+    t,
+  ) async {
+    await open(t);
+    final pending = mic.pendingStatus = Completer<void>();
+    await t.tap(_key('start'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 4));
+    await t.pumpAndSettle();
+    expect(_key('error'), findsOneWidget);
+    expect(t.widget<FilledButton>(_key('attach')).onPressed, isNotNull);
+    await t.voiceTap('attach');
+    pending.complete();
+    await t.pumpAndSettle();
+    expect(result?.bytes, mic.clip);
+    expect(_key('timer'), findsNothing);
+  });
+
+  testWidgets('A late finish result never replaces a retried recording', (
+    t,
+  ) async {
+    await open(t);
+    await t.voiceTap('start');
+    final pending = mic.pendingFinish = Completer<void>();
+    await t.tap(_key('attach'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 61));
+    await t.pumpAndSettle();
+    expect(_key('error'), findsOneWidget);
+    expect(_key('resume'), findsOneWidget);
+    expect(mic.calls.any((c) => c.method == 'cancel'), isFalse);
+    pending.complete();
+    await t.pumpAndSettle();
+    expect(result, isNull);
+    mic.pendingFinish = null;
+    await t.voiceTap('resume');
+    await t.voiceTap('attach');
+    expect(result?.bytes, mic.clip);
+    expect(result?.durationMs, 36000);
   });
 
   testWidgets(

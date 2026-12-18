@@ -8,7 +8,10 @@ class MainFlutterWindow: NSWindow {
   private let markdown = DenotiMarkdownFiles()
   private var privacy: FlutterMethodChannel?
   private var cover: NSView?
-  private var ready = false
+  private var epoch = 0
+  private var inactive = false
+  private var inactiveDelay = 0
+  private var coverTimer: Timer?
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -28,9 +31,21 @@ class MainFlutterWindow: NSWindow {
     markdown.register(messenger, host: self)
     privacy = FlutterMethodChannel(name: "app.denoti.journal/privacy", binaryMessenger: messenger)
     privacy?.setMethodCallHandler { [weak self] call, result in
-      guard call.method == "ready" else { return result(FlutterMethodNotImplemented) }
-      self?.ready = true
-      self?.revealIfReady()
+      guard let self else { return result(nil) }
+      switch call.method {
+      case "inactiveDelay":
+        let delay = call.arguments as? Int ?? 0
+        self.inactiveDelay = [-1, 60, 300].contains(delay) ? delay : 0
+        if self.inactive && self.inactiveDelay == 0 { self.showCover() }
+      case "ready":
+        guard call.arguments as? Int == self.epoch,
+              (!self.inactive && NSApp.isActive) || self.inactiveDelay == -1
+        else { return result(nil) }
+        self.cover?.removeFromSuperview()
+        self.cover = nil
+      default:
+        return result(FlutterMethodNotImplemented)
+      }
       result(nil)
     }
     let center = NotificationCenter.default
@@ -38,11 +53,29 @@ class MainFlutterWindow: NSWindow {
                        name: NSApplication.willResignActiveNotification, object: NSApp)
     center.addObserver(self, selector: #selector(resume(_:)),
                        name: NSApplication.didBecomeActiveNotification, object: NSApp)
+    center.addObserver(self, selector: #selector(closing(_:)),
+                       name: NSWindow.willCloseNotification, object: self)
     super.awakeFromNib()
   }
 
   @objc private func conceal(_ notification: Notification) {
-    ready = false
+    guard !inactive else { return }
+    inactive = true
+    epoch += 1
+    if inactiveDelay == 0 {
+      showCover()
+    } else if inactiveDelay > 0 {
+      // Cover the last painted frame even if the Flutter engine is throttled.
+      let timer = Timer(timeInterval: TimeInterval(inactiveDelay), repeats: false) {
+        [weak self] _ in self?.showCover()
+      }
+      RunLoop.main.add(timer, forMode: .common)
+      coverTimer = timer
+    }
+    privacy?.invokeMethod("inactive", arguments: epoch)
+  }
+
+  private func showCover() {
     guard let contentView else { return }
     if cover == nil {
       let view = NSView(frame: contentView.bounds)
@@ -60,17 +93,20 @@ class MainFlutterWindow: NSWindow {
       contentView.addSubview(view)
       cover = view
     }
-    privacy?.invokeMethod("inactive", arguments: nil)
   }
 
   @objc private func resume(_ notification: Notification) {
-    privacy?.invokeMethod("resumed", arguments: nil)
-    revealIfReady()
+    coverTimer?.invalidate()
+    coverTimer = nil
+    inactive = false
+    epoch += 1
+    privacy?.invokeMethod("resumed", arguments: epoch)
   }
 
-  private func revealIfReady() {
-    guard ready, NSApp.isActive else { return }
-    cover?.removeFromSuperview()
-    cover = nil
+  @objc private func closing(_ notification: Notification) {
+    coverTimer?.invalidate()
+    epoch += 1
+    if inactiveDelay != -1 { showCover() }
+    privacy?.invokeMethod("close", arguments: nil)
   }
 }

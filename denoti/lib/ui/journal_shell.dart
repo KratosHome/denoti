@@ -10,6 +10,7 @@ import 'alerts.dart';
 import 'alarm_session.dart';
 import 'goals.dart';
 import 'insights.dart';
+import 'native_services.dart';
 import 'notes_page.dart';
 import 'plans_page.dart';
 import 'protection.dart';
@@ -66,12 +67,13 @@ class _JournalShellState extends State<JournalShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _updateDay();
+    if (!hasAppleServices) return;
     _navigation.setMethodCallHandler((call) async {
       if (call.method != 'pending' || !mounted) return;
       _checkTap = true;
       _scheduleTap();
     });
-    _updateDay();
     _refill = Timer.periodic(const Duration(hours: 1), (_) {
       if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
         return;
@@ -106,6 +108,18 @@ class _JournalShellState extends State<JournalShell>
     }
   }
 
+  @override
+  void reassemble() {
+    super.reassemble();
+    // Hot reload returns to today's journal without interrupting an editor,
+    // a protected session or an incoming notification.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_canNavigate || _pendingTap != null || _checkingTap) return;
+      if (hasAppleServices && _checkTap) return;
+      _openToday();
+    });
+  }
+
   bool get _canNavigate =>
       mounted &&
       _route?.isCurrent == true &&
@@ -115,6 +129,7 @@ class _JournalShellState extends State<JournalShell>
   // Leave a tap queued while the lock screen, editor or a modal route is open.
   // Recheck after native I/O since the app can lose focus during the request.
   void _scheduleTap() {
+    if (!hasAppleServices) return;
     if (_checkingTap || (!_checkTap && _pendingTap == null) || !_canNavigate) {
       return;
     }
@@ -147,9 +162,7 @@ class _JournalShellState extends State<JournalShell>
         final id = int.tryParse(raw);
         if (id != null && id > 0) unawaited(_openGoals(focusId: id));
       case ['journal'] || ['day']:
-        _updateDay();
-        FocusManager.instance.primaryFocus?.unfocus();
-        _edit(today);
+        _openToday();
       case ['journal', final key]:
         _updateDay();
         final day = _destinationDate(key);
@@ -217,11 +230,13 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _refreshAlerts() {
+    if (!hasAppleServices) return;
     unawaited(alarmsFor(widget.store).refresh(Strings.of(context)));
     unawaited(
       alertsFor(widget.store).refresh(
         journalBody: Strings.of(context).journalPromptBody,
         goalBody: Strings.of(context).goalAlertBody,
+        timerBody: Strings.of(context).timerEndedBody,
       ),
     );
     unawaited(syncTrackReminder(widget.store, Strings.of(context)));
@@ -276,6 +291,12 @@ class _JournalShellState extends State<JournalShell>
 
   void _goalsChanged() => setState(() => revision++);
 
+  void _openToday() {
+    _updateDay();
+    FocusManager.instance.primaryFocus?.unfocus();
+    _edit(today);
+  }
+
   void _edit(DateTime day) {
     setState(() => selected = day);
     _selectTab(_Tab.day);
@@ -294,7 +315,12 @@ class _JournalShellState extends State<JournalShell>
   Widget build(BuildContext context) {
     final store = widget.store;
     final s = Strings.of(context);
+    // Scaffold consumes the bottom inset before laying out its body. Read it
+    // once here and leave the journal in place behind a sheet or editor.
+    final current = ModalRoute.isCurrentOf(context) ?? true;
+    final keyboard = current && MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
+      resizeToAvoidBottomInset: current,
       body: Stack(
         children: [
           Positioned.fill(
@@ -303,6 +329,7 @@ class _JournalShellState extends State<JournalShell>
               children: [
                 DayPage(
                   store: store,
+                  keyboardVisible: keyboard,
                   scrollController: _dayScroll,
                   goalRevision: revision,
                   onGoals: _openGoals,
@@ -310,6 +337,13 @@ class _JournalShellState extends State<JournalShell>
                   today: today,
                   selected: selected,
                   onSelect: (value) => setState(() => selected = value),
+                  onOpenTask: (task) {
+                    final date = task.date
+                        .toIso8601String()
+                        .substring(0, 10)
+                        .replaceAll('-', '');
+                    _openTap('task:$date:${task.id}');
+                  },
                   onSave: () {
                     setState(() => revision++);
                     unawaited(alertsFor(store).refresh(dayChanged: true));
@@ -354,7 +388,7 @@ class _JournalShellState extends State<JournalShell>
               ],
             ),
           ),
-          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+          if (!keyboard)
             Positioned(
               bottom: 0,
               left: 0,

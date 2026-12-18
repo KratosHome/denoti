@@ -71,7 +71,18 @@ class _LanguagePickerState extends State<_LanguagePicker> {
   String query = '';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: SafeArea(
+      top: false,
+      child: SizedBox(
+        height: (MediaQuery.sizeOf(context).height * .74).clamp(260, 650),
+        child: LayoutBuilder(builder: _content),
+      ),
+    ),
+  );
+
+  Widget _content(BuildContext context, BoxConstraints box) {
     final s = Strings.of(context);
     final current = LanguageScope.of(context).selected ?? '';
     final code = Localizations.localeOf(context).languageCode;
@@ -84,91 +95,107 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                   item.key.startsWith(query),
             )
             .toList();
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: (MediaQuery.sizeOf(context).height * .74).clamp(260, 650),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 22, end: 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        s.language,
-                        style: const TextStyle(
-                          fontSize: 23,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: s.close,
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
-                child: TextField(
-                  decoration: InputDecoration(
-                    hintText: s.searchLanguage,
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    filled: true,
-                    fillColor: const Color(0xff242941),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  onChanged: (v) =>
-                      setState(() => query = v.trim().toLowerCase()),
-                ),
-              ),
-              Expanded(
-                child: options.isEmpty
-                    ? Center(child: Text(s.noResults))
-                    : ListView.builder(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        itemCount: options.length,
-                        itemBuilder: (context, i) {
-                          final item = options[i];
-                          return ListTile(
-                            key: ValueKey('language-${item.key}'),
-                            selected: current == item.key,
-                            title: Text(item.value),
-                            leading: SizedBox(
-                              width: 32,
-                              child: item.key.isEmpty
-                                  ? const Icon(Icons.language)
-                                  : Text(
-                                      item.key.toUpperCase(),
-                                      style: const TextStyle(
-                                        color: Color(0xffa6acca),
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                            ),
-                            trailing: current == item.key
-                                ? const Icon(Icons.check_circle_rounded)
-                                : null,
-                            onTap: () => Navigator.pop(context, item.key),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
+    final close = IconButton(
+      tooltip: s.close,
+      onPressed: () => Navigator.pop(context),
+      icon: const Icon(Icons.close_rounded),
+    );
+    // Keep the same focused field when the keyboard leaves only one row.
+    final short = box.maxHeight < 200;
+    final search = TextField(
+      decoration: InputDecoration(
+        hintText: s.searchLanguage,
+        prefixIcon: short ? null : const Icon(Icons.search_rounded),
+        filled: true,
+        fillColor: const Color(0xff242941),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
         ),
       ),
+      onChanged: (v) => setState(() => query = v.trim().toLowerCase()),
+    );
+
+    Widget option(BuildContext context, int i) {
+      final item = options[i];
+      return ListTile(
+        key: ValueKey('language-${item.key}'),
+        selected: current == item.key,
+        title: Text(item.value),
+        leading: short
+            ? null
+            : SizedBox(
+                width: 32,
+                child: item.key.isEmpty
+                    ? const Icon(Icons.language)
+                    : Text(
+                        item.key.toUpperCase(),
+                        style: const TextStyle(
+                          color: Color(0xffa6acca),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+              ),
+        trailing: current == item.key
+            ? const Icon(Icons.check_circle_rounded)
+            : null,
+        onTap: () => Navigator.pop(context, item.key),
+      );
+    }
+
+    return Flex(
+      direction: short ? Axis.horizontal : Axis.vertical,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!short)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 22, end: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.language,
+                    style: const TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                close,
+              ],
+            ),
+          ),
+        SizedBox(
+          key: const ValueKey('language-search'),
+          width: short ? box.maxWidth * .46 : null,
+          child: Center(
+            heightFactor: 1,
+            child: Padding(
+              padding: short
+                  ? EdgeInsets.zero
+                  : const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              child: Row(
+                children: [
+                  if (short) close,
+                  Expanded(child: search),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: options.isEmpty
+              ? Center(child: Text(s.noResults))
+              : ListView.builder(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  itemCount: options.length,
+                  itemBuilder: option,
+                ),
+        ),
+      ],
     );
   }
 }

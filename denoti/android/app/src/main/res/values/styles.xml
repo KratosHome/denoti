@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="denoti_background">#0C1020</color>
+    <color name="denoti_icon_background">#010129</color>
+
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/denoti_background</item>
+    </style>
+    <style name="LaunchTheme" parent="@style/NormalTheme" />
+</resources>

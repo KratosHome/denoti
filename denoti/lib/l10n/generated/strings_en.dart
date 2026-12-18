@@ -1168,6 +1168,9 @@ class StringsEn extends Strings {
   String get dayDraftError => 'Couldn’t save the draft on this device.';
 
   @override
+  String get dayInvalidFields => 'Check the values in the area fields';
+
+  @override
   String get dayDeleteError => 'Couldn’t delete the entry. Try again.';
 
   @override
@@ -1673,6 +1676,9 @@ class StringsEn extends Strings {
 
   @override
   String get voiceError => 'Audio unavailable. Try again.';
+
+  @override
+  String get voiceDraftSaved => 'Voice recording saved to the day’s draft';
 
   @override
   String get mediaNoSpace => 'Not enough storage. Free up space and try again.';
@@ -2526,4 +2532,73 @@ class StringsEn extends Strings {
   @override
   String get notesFileUnsupported =>
       'File selection isn’t available on this device.';
+
+  @override
+  String get hideKeyboard => 'Hide keyboard';
+
+  @override
+  String get localDevice => 'Entries only on this device';
+
+  @override
+  String get settingsDevice => 'On this device';
+
+  @override
+  String get storagePrivacy =>
+      'Your entries are stored on this device. Denoti does not send them to its servers. Sync between devices is not yet available.';
+
+  @override
+  String get sourceCode => 'Source code on GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'One-time and recurring tasks.';
+
+  @override
+  String get subtaskList => 'Subtasks';
+
+  @override
+  String get subtaskAdd => 'Add subtask';
+
+  @override
+  String get subtaskEdit => 'Edit subtask';
+
+  @override
+  String get subtaskDetails => 'Description';
+
+  @override
+  String get subtaskClose => 'Complete subtask';
+
+  @override
+  String get subtaskRemoved => 'Subtask completed';
+
+  @override
+  String get timerEndedBody => 'Time’s up. Check the timer in Denoti.';
+
+  @override
+  String get buildLabel => 'Build';
+
+  @override
+  String get workTimer => 'Timer';
+
+  @override
+  String get workEndTime => 'End time';
+
+  @override
+  String get workTimerReset => 'Reset timer';
+
+  @override
+  String get workTimerResetHint =>
+      'The timer and its elapsed time will be reset.';
+
+  @override
+  String get workTimerExpired => 'Time’s up';
+
+  @override
+  String get workTimerAlert => 'Notify when time is up';
+
+  @override
+  String get workTimerRunning => 'Running';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Complete this task and delete its subtasks?';
 }

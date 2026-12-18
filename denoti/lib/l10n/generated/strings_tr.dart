@@ -1168,6 +1168,10 @@ class StringsTr extends Strings {
   String get dayDraftError => 'Taslak cihaza kaydedilemedi.';
 
   @override
+  String get dayInvalidFields =>
+      'Yaşam alanları için girdiğin değerleri kontrol et';
+
+  @override
   String get dayDeleteError => 'Kayıt silinemedi. Tekrar dene.';
 
   @override
@@ -1674,6 +1678,9 @@ class StringsTr extends Strings {
 
   @override
   String get voiceError => 'Ses kullanılamıyor. Tekrar dene.';
+
+  @override
+  String get voiceDraftSaved => 'Ses kaydı günün taslağına kaydedildi';
 
   @override
   String get mediaNoSpace => 'Yeterli alan yok. Yer açıp tekrar dene.';
@@ -2525,4 +2532,73 @@ class StringsTr extends Strings {
 
   @override
   String get notesFileUnsupported => 'Bu cihazda dosya seçilemiyor.';
+
+  @override
+  String get hideKeyboard => 'Klavyeyi gizle';
+
+  @override
+  String get localDevice => 'Kayıtların yalnızca bu cihazda';
+
+  @override
+  String get settingsDevice => 'Bu cihazda';
+
+  @override
+  String get storagePrivacy =>
+      'Kayıtların bu cihazda saklanır. Denoti bunları kendi sunucularına göndermez. Cihazlar arasında eşzamanlama henüz kullanılamıyor.';
+
+  @override
+  String get sourceCode => 'GitHub’daki kaynak kodu';
+
+  @override
+  String get welcomeTasksDetail => 'Tek seferlik ve tekrarlanan görevler.';
+
+  @override
+  String get subtaskList => 'Alt görevler';
+
+  @override
+  String get subtaskAdd => 'Alt görev ekle';
+
+  @override
+  String get subtaskEdit => 'Alt görevi düzenle';
+
+  @override
+  String get subtaskDetails => 'Açıklama';
+
+  @override
+  String get subtaskClose => 'Alt görevi tamamla';
+
+  @override
+  String get subtaskRemoved => 'Alt görev tamamlandı';
+
+  @override
+  String get timerEndedBody =>
+      'Süre doldu. Denoti’de zamanlayıcıyı kontrol et.';
+
+  @override
+  String get buildLabel => 'Derleme';
+
+  @override
+  String get workTimer => 'Zamanlayıcı';
+
+  @override
+  String get workEndTime => 'Bitiş saati';
+
+  @override
+  String get workTimerReset => 'Zamanlayıcıyı sıfırla';
+
+  @override
+  String get workTimerResetHint => 'Zamanlayıcı ve geçen süre sıfırlanacak.';
+
+  @override
+  String get workTimerExpired => 'Süre doldu';
+
+  @override
+  String get workTimerAlert => 'Süre dolduğunda bildir';
+
+  @override
+  String get workTimerRunning => 'Çalışıyor';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Görev tamamlansın ve alt görevleri silinsin mi?';
 }

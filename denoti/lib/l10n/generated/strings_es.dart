@@ -1173,6 +1173,10 @@ class StringsEs extends Strings {
       'No se pudo guardar el borrador en el dispositivo.';
 
   @override
+  String get dayInvalidFields =>
+      'Revisa los valores de los campos de las áreas';
+
+  @override
   String get dayDeleteError =>
       'No se pudo eliminar la entrada. Vuelve a intentarlo.';
 
@@ -1686,6 +1690,10 @@ class StringsEs extends Strings {
 
   @override
   String get voiceError => 'El audio no está disponible. Vuelve a intentarlo.';
+
+  @override
+  String get voiceDraftSaved =>
+      'Grabación de voz guardada en el borrador del día';
 
   @override
   String get mediaNoSpace =>
@@ -2555,4 +2563,74 @@ class StringsEs extends Strings {
   @override
   String get notesFileUnsupported =>
       'No se pueden elegir archivos en este dispositivo.';
+
+  @override
+  String get hideKeyboard => 'Ocultar teclado';
+
+  @override
+  String get localDevice => 'Entradas solo en este dispositivo';
+
+  @override
+  String get settingsDevice => 'En este dispositivo';
+
+  @override
+  String get storagePrivacy =>
+      'Tus entradas se guardan en este dispositivo. Denoti no las envía a sus servidores. La sincronización entre dispositivos aún no está disponible.';
+
+  @override
+  String get sourceCode => 'Código fuente en GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'Tareas puntuales y recurrentes.';
+
+  @override
+  String get subtaskList => 'Subtareas';
+
+  @override
+  String get subtaskAdd => 'Añadir subtarea';
+
+  @override
+  String get subtaskEdit => 'Editar subtarea';
+
+  @override
+  String get subtaskDetails => 'Descripción';
+
+  @override
+  String get subtaskClose => 'Completar subtarea';
+
+  @override
+  String get subtaskRemoved => 'Subtarea completada';
+
+  @override
+  String get timerEndedBody =>
+      'Se acabó el tiempo. Revisa el temporizador en Denoti.';
+
+  @override
+  String get buildLabel => 'Compilación';
+
+  @override
+  String get workTimer => 'Temporizador';
+
+  @override
+  String get workEndTime => 'Hora de fin';
+
+  @override
+  String get workTimerReset => 'Reiniciar temporizador';
+
+  @override
+  String get workTimerResetHint =>
+      'Se restablecerán el temporizador y el tiempo acumulado.';
+
+  @override
+  String get workTimerExpired => 'Se acabó el tiempo';
+
+  @override
+  String get workTimerAlert => 'Avisar al terminar';
+
+  @override
+  String get workTimerRunning => 'En marcha';
+
+  @override
+  String get subtaskClearConfirm =>
+      '¿Completar la tarea y eliminar sus subtareas?';
 }

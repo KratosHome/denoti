@@ -367,8 +367,28 @@ class _Secret extends StatefulWidget {
   State<_Secret> createState() => _SecretState();
 }
 
-class _SecretState extends State<_Secret> {
+class _SecretState extends State<_Secret> with WidgetsBindingObserver {
   bool hide = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!hide && state != AppLifecycleState.resumed) {
+      setState(() => hide = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);

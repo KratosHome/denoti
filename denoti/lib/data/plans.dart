@@ -200,6 +200,7 @@ extension PlanStore on JournalStore {
       id = _db.lastInsertRowId;
       _insertSchedule(id, draft);
     });
+    _workRevision.value++;
     return id;
   }
 
@@ -441,10 +442,13 @@ extension PlanStore on JournalStore {
       (throw StateError('This occurrence no longer exists'));
 
   void setPlanDone(PlanOccurrence item, bool done) {
+    var changed = false;
     _transaction(() {
       final current = _currentPlan(item);
       if (current.done == done) return;
+      changed = true;
       final key = JournalStore._key(item.date);
+      if (done) _removePlanWork(item.id, key);
       if (!done && identical(current.plan, current.series)) {
         _db.execute('DELETE FROM plan_days WHERE plan_id = ? AND day = ?', [
           item.id,
@@ -460,6 +464,7 @@ extension PlanStore on JournalStore {
         );
       }
     });
+    if (changed) _workRevision.value++;
   }
 
   bool _affectsNoteTasks(PlanOccurrence current, bool onlyThis) {
@@ -513,6 +518,7 @@ extension PlanStore on JournalStore {
         throw ArgumentError('The new schedule overlaps the previous series');
       }
       _insertSchedule(item.id, draft);
+      _reconcilePlanWork(current, draft);
       if (linked) _reconcileNoteOccurrences(current, draft);
       // Keep later completions, skips and individual edits only on matching dates.
       final exceptions = _db.select(
@@ -545,6 +551,7 @@ extension PlanStore on JournalStore {
       }
     });
     if (linked) _noteTasksRevision.value++;
+    _workRevision.value++;
   }
 
   void removePlan(PlanOccurrence item, {required bool onlyThis}) {
@@ -552,8 +559,11 @@ extension PlanStore on JournalStore {
     _transaction(() {
       final current = _currentPlan(item);
       linked = _affectsNoteTasks(current, onlyThis);
-      final args = [item.id, JournalStore._key(item.date)];
-      if (onlyThis && current.series.repeating) {
+      final key = JournalStore._key(item.date);
+      final args = [item.id, key];
+      final oneOccurrence = onlyThis && current.series.repeating;
+      _removePlanWork(item.id, key, onward: !oneOccurrence);
+      if (oneOccurrence) {
         _db.execute(
           'INSERT OR REPLACE INTO plan_days(plan_id, day, skipped) VALUES (?, ?, 1)',
           args,
@@ -580,6 +590,7 @@ extension PlanStore on JournalStore {
       );
     });
     if (linked) _noteTasksRevision.value++;
+    _workRevision.value++;
   }
 
   // Close the current segment and discard any later segments atomically.

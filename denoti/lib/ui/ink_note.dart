@@ -471,7 +471,7 @@ class _InkNoteState extends State<_InkNote> {
                     );
                   }
                   final wide =
-                      box.maxWidth >= 588 && box.maxWidth > box.maxHeight;
+                      box.maxWidth >= 500 && box.maxWidth > box.maxHeight;
                   if (wide) {
                     return Row(
                       children: [

@@ -67,7 +67,7 @@ void main() {
     expect(reopened.reminders(), isEmpty);
     final check = sqlite3.open(path);
     addTearDown(check.close);
-    expect(check.userVersion, 15);
+    expect(check.userVersion, 16);
     expect(check.select('SELECT * FROM journal_reminder'), hasLength(1));
     expect(check.select('PRAGMA foreign_key_check'), isEmpty);
   });

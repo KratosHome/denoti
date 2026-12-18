@@ -1169,6 +1169,10 @@ class StringsBn extends Strings {
   String get dayDraftError => 'ডিভাইসে খসড়া সংরক্ষণ করা যায়নি।';
 
   @override
+  String get dayInvalidFields =>
+      'জীবনের বিভিন্ন দিকের ঘরগুলোতে দেওয়া মান যাচাই করুন';
+
+  @override
   String get dayDeleteError => 'লেখাটি মোছা যায়নি। আবার চেষ্টা করুন।';
 
   @override
@@ -1673,6 +1677,9 @@ class StringsBn extends Strings {
 
   @override
   String get voiceError => 'অডিও পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।';
+
+  @override
+  String get voiceDraftSaved => 'দিনের খসড়ায় ভয়েস রেকর্ডিং সংরক্ষিত হয়েছে';
 
   @override
   String get mediaNoSpace =>
@@ -2524,4 +2531,72 @@ class StringsBn extends Strings {
 
   @override
   String get notesFileUnsupported => 'এই ডিভাইসে ফাইল বেছে নেওয়া যায় না।';
+
+  @override
+  String get hideKeyboard => 'কীবোর্ড লুকান';
+
+  @override
+  String get localDevice => 'আপনার লেখা শুধু এই ডিভাইসে';
+
+  @override
+  String get settingsDevice => 'এই ডিভাইসে';
+
+  @override
+  String get storagePrivacy =>
+      'আপনার লেখা এই ডিভাইসে সংরক্ষিত থাকে। Denoti তা নিজের সার্ভারে পাঠায় না। একাধিক ডিভাইসের মধ্যে সিঙ্ক করার সুবিধা এখনও নেই।';
+
+  @override
+  String get sourceCode => 'GitHub-এ সোর্স কোড';
+
+  @override
+  String get welcomeTasksDetail => 'একবারের কাজ ও নিয়মিত কাজ।';
+
+  @override
+  String get subtaskList => 'উপকাজ';
+
+  @override
+  String get subtaskAdd => 'উপকাজ যোগ করুন';
+
+  @override
+  String get subtaskEdit => 'উপকাজ সম্পাদনা করুন';
+
+  @override
+  String get subtaskDetails => 'বিবরণ';
+
+  @override
+  String get subtaskClose => 'উপকাজ শেষ করুন';
+
+  @override
+  String get subtaskRemoved => 'উপকাজ শেষ হয়েছে';
+
+  @override
+  String get timerEndedBody => 'সময় শেষ। Denoti-তে টাইমার দেখুন।';
+
+  @override
+  String get buildLabel => 'বিল্ড';
+
+  @override
+  String get workTimer => 'টাইমার';
+
+  @override
+  String get workEndTime => 'শেষের সময়';
+
+  @override
+  String get workTimerReset => 'টাইমার রিসেট করুন';
+
+  @override
+  String get workTimerResetHint =>
+      'টাইমার রিসেট হবে এবং জমা হওয়া সময় শূন্য হয়ে যাবে।';
+
+  @override
+  String get workTimerExpired => 'সময় শেষ';
+
+  @override
+  String get workTimerAlert => 'সময় শেষ হলে জানান';
+
+  @override
+  String get workTimerRunning => 'চলছে';
+
+  @override
+  String get subtaskClearConfirm => 'কাজটি শেষ করে এর উপকাজগুলো মুছে ফেলবেন?';
 }

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart' as ios;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -12,9 +14,13 @@ import 'alerts.dart';
 import 'sound_settings.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
+import 'editor_frame.dart';
+import 'native_services.dart';
 import 'notes_page.dart' show showTaskNotes;
+import 'work_timer.dart';
 
 part 'plan_actions.dart';
+part 'task_work.dart';
 part 'plan_editor.dart';
 part 'task_notification.dart';
 part 'plan_week.dart';
@@ -338,7 +344,7 @@ class PlansPageState extends State<PlansPage> {
     setState(
       () => _saved = (
         receipt: receipt,
-        enabled: draft.notifyBefore != null,
+        enabled: hasAppleServices && draft.notifyBefore != null,
         expected: expected,
       ),
     );
@@ -390,137 +396,151 @@ class PlansPageState extends State<PlansPage> {
       week: _week,
       onSelect: showTasks,
     );
+    final toolbar = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+          child: Column(
+            children: [
+              week.header(context, tab: _tab),
+              if (hasAppleServices) ...[
+                const SizedBox(height: 12),
+                _Segments<_PlansTab>(
+                  prefix: 'plans',
+                  fontSize: MediaQuery.sizeOf(context).width < 360 ? 12 : 14,
+                  options: {
+                    _PlansTab.tasks: s.tasks,
+                    _PlansTab.reminders: s.reminders,
+                    _PlansTab.alarms: s.alarms,
+                  },
+                  selected: _tab,
+                  onChanged: _showTab,
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (alarms)
+          AlarmWarning(store: widget.store)
+        else
+          AlertsWarning(store: widget.store),
+      ],
+    );
     return SafeArea(
       bottom: false,
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                child: Column(
-                  children: [
-                    week.header(context, tab: _tab),
-                    const SizedBox(height: 12),
-                    _Segments<_PlansTab>(
-                      prefix: 'plans',
-                      fontSize: MediaQuery.sizeOf(context).width < 360
-                          ? 12
-                          : 14,
-                      options: {
-                        _PlansTab.tasks: s.tasks,
-                        _PlansTab.reminders: s.reminders,
-                        _PlansTab.alarms: s.alarms,
-                      },
-                      selected: _tab,
-                      onChanged: _showTab,
-                    ),
-                  ],
+          child: LayoutBuilder(
+            builder: (_, constraints) => Column(
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: constraints.maxHeight * .6,
+                  ),
+                  child: SingleChildScrollView(primary: false, child: toolbar),
                 ),
-              ),
-              if (alarms)
-                AlarmWarning(store: widget.store)
-              else
-                AlertsWarning(store: widget.store),
-              Expanded(
-                child: alarms
-                    ? _AlarmsList(
-                        store: widget.store,
-                        onAdd: newAlarm,
-                        onChanged: _changed,
-                      )
-                    : reminders
-                    ? _ReminderList(
-                        store: widget.store,
-                        revision: _revision,
-                        onChanged: _changed,
-                        onTask: _open,
-                      )
-                    : ListView(
-                        controller: _taskList,
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-                        children: [
-                          if (_failed)
-                            Material(
-                              color: _card,
-                              shape: _shape,
-                              child: Padding(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  children: [
-                                    Text(s.readError),
-                                    TextButton(
-                                      onPressed: () => setState(_load),
-                                      child: Text(s.retry),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          else ...[
-                            week,
-                            if (_saved case final saved?) ...[
-                              const SizedBox(height: 16),
-                              _TaskConfirmation(
-                                saved: saved,
-                                onDismiss: () => setState(() => _saved = null),
-                              ),
-                            ],
-                            if (_next case final next?) ...[
-                              const SizedBox(height: 16),
-                              _NextRepeat(
-                                item: next,
-                                onTap: () => showTasks(next.date),
-                              ),
-                            ],
-                            const SizedBox(height: 22),
-                            if (items.isEmpty)
-                              _EmptyDay(onAdd: _editor)
-                            else ...[
-                              if (pending.isNotEmpty) ...[
-                                Text(s.planPending, style: _title),
-                                const SizedBox(height: 12),
-                                _group(pending),
-                                const SizedBox(height: 20),
-                              ],
-                              if (completed.isNotEmpty) ...[
-                                Row(
-                                  children: [
-                                    if (pending.isEmpty) ...[
-                                      const Icon(
-                                        Icons.check_circle_rounded,
-                                        color: _mint,
-                                        size: 20,
+                Expanded(
+                  child: alarms
+                      ? _AlarmsList(
+                          store: widget.store,
+                          onAdd: newAlarm,
+                          onChanged: _changed,
+                        )
+                      : reminders
+                      ? _ReminderList(
+                          store: widget.store,
+                          revision: _revision,
+                          onChanged: _changed,
+                          onTask: _open,
+                        )
+                      : ListView(
+                          controller: _taskList,
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+                          children: [
+                            if (_failed)
+                              Material(
+                                color: _card,
+                                shape: _shape,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Column(
+                                    children: [
+                                      Text(s.readError),
+                                      TextButton(
+                                        onPressed: () => setState(_load),
+                                        child: Text(s.retry),
                                       ),
-                                      const SizedBox(width: 8),
                                     ],
-                                    Expanded(
-                                      child: Text(
-                                        pending.isEmpty
-                                            ? s.planAllDone
-                                            : s.planCompleted,
-                                        style: _title.copyWith(
-                                          color: pending.isEmpty
-                                              ? _mint
-                                              : _soft,
+                                  ),
+                                ),
+                              )
+                            else ...[
+                              week,
+                              if (_saved case final saved?) ...[
+                                const SizedBox(height: 16),
+                                _TaskConfirmation(
+                                  saved: saved,
+                                  onDismiss: () =>
+                                      setState(() => _saved = null),
+                                ),
+                              ],
+                              if (_next case final next?) ...[
+                                const SizedBox(height: 16),
+                                _NextRepeat(
+                                  item: next,
+                                  onTap: () => showTasks(next.date),
+                                ),
+                              ],
+                              const SizedBox(height: 22),
+                              if (items.isEmpty)
+                                _EmptyDay(onAdd: _editor)
+                              else ...[
+                                if (pending.isNotEmpty) ...[
+                                  Text(s.planPending, style: _title),
+                                  const SizedBox(height: 12),
+                                  _group(pending),
+                                  const SizedBox(height: 20),
+                                ],
+                                if (completed.isNotEmpty) ...[
+                                  Row(
+                                    children: [
+                                      if (pending.isEmpty) ...[
+                                        const Icon(
+                                          Icons.check_circle_rounded,
+                                          color: _mint,
+                                          size: 20,
+                                        ),
+                                        const SizedBox(width: 8),
+                                      ],
+                                      Expanded(
+                                        child: Text(
+                                          pending.isEmpty
+                                              ? s.planAllDone
+                                              : s.planCompleted,
+                                          style: _title.copyWith(
+                                            color: pending.isEmpty
+                                                ? _mint
+                                                : _soft,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 12),
-                                _group(completed),
-                                const SizedBox(height: 18),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _group(completed),
+                                  const SizedBox(height: 18),
+                                ],
+                                _AddTask(onAdd: _editor),
                               ],
-                              _AddTask(onAdd: _editor),
                             ],
                           ],
-                        ],
-                      ),
-              ),
-            ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -541,9 +561,19 @@ class PlansPageState extends State<PlansPage> {
             area: _areas[item.plan.areaId],
             noteCount: _noteCounts[item.id] ?? 0,
             onNotes: () => showTaskNotes(context, widget.store, item),
-            onToggle: () => _toggle(item),
+            onToggle: () => _confirmCompletion(
+              context,
+              widget.store,
+              item,
+              () => _toggle(item),
+            ),
             onOpen: () => _open(item),
           ),
+          if (!item.done)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 10, 6),
+              child: _TaskWork(store: widget.store, item: item),
+            ),
         ],
       ],
     ),
@@ -648,7 +678,8 @@ class _TaskRow extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            if (plan.notifyBefore case final lead?)
+                            if (plan.notifyBefore case final lead?
+                                when hasAppleServices)
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [

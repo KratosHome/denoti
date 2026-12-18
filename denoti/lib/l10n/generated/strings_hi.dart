@@ -1166,6 +1166,10 @@ class StringsHi extends Strings {
   String get dayDraftError => 'डिवाइस पर ड्राफ़्ट सेव नहीं हो सका।';
 
   @override
+  String get dayInvalidFields =>
+      'जीवन के अलग-अलग पहलुओं के फ़ील्ड में दर्ज मान जाँचें';
+
+  @override
   String get dayDeleteError =>
       'प्रविष्टि मिटाई नहीं जा सकी। फिर से कोशिश करें।';
 
@@ -1674,6 +1678,9 @@ class StringsHi extends Strings {
 
   @override
   String get voiceError => 'ऑडियो उपलब्ध नहीं है। फिर कोशिश करें।';
+
+  @override
+  String get voiceDraftSaved => 'वॉइस रिकॉर्डिंग दिन के ड्राफ़्ट में सेव हो गई';
 
   @override
   String get mediaNoSpace =>
@@ -2531,4 +2538,73 @@ class StringsHi extends Strings {
   @override
   String get notesFileUnsupported =>
       'इस डिवाइस पर फ़ाइल चुनने की सुविधा उपलब्ध नहीं है।';
+
+  @override
+  String get hideKeyboard => 'कीबोर्ड छिपाएँ';
+
+  @override
+  String get localDevice => 'प्रविष्टियाँ सिर्फ़ इस डिवाइस पर';
+
+  @override
+  String get settingsDevice => 'इस डिवाइस पर';
+
+  @override
+  String get storagePrivacy =>
+      'आपकी प्रविष्टियाँ इस डिवाइस पर सेव होती हैं। Denoti इन्हें अपने सर्वर पर नहीं भेजता। अभी अलग-अलग डिवाइस के बीच सिंक करने की सुविधा उपलब्ध नहीं है।';
+
+  @override
+  String get sourceCode => 'GitHub पर सोर्स कोड';
+
+  @override
+  String get welcomeTasksDetail => 'एक बार और बार-बार किए जाने वाले काम।';
+
+  @override
+  String get subtaskList => 'उपकार्य';
+
+  @override
+  String get subtaskAdd => 'उपकार्य जोड़ें';
+
+  @override
+  String get subtaskEdit => 'उपकार्य में बदलाव करें';
+
+  @override
+  String get subtaskDetails => 'विवरण';
+
+  @override
+  String get subtaskClose => 'उपकार्य पूरा करें';
+
+  @override
+  String get subtaskRemoved => 'उपकार्य पूरा हुआ';
+
+  @override
+  String get timerEndedBody => 'समय पूरा हुआ। Denoti में टाइमर देखें।';
+
+  @override
+  String get buildLabel => 'बिल्ड';
+
+  @override
+  String get workTimer => 'टाइमर';
+
+  @override
+  String get workEndTime => 'समाप्ति का समय';
+
+  @override
+  String get workTimerReset => 'टाइमर रीसेट करें';
+
+  @override
+  String get workTimerResetHint =>
+      'टाइमर रीसेट हो जाएगा और बीता हुआ समय शून्य हो जाएगा।';
+
+  @override
+  String get workTimerExpired => 'समय पूरा हुआ';
+
+  @override
+  String get workTimerAlert => 'समय पूरा होने पर सूचना दें';
+
+  @override
+  String get workTimerRunning => 'चल रहा है';
+
+  @override
+  String get subtaskClearConfirm =>
+      'क्या यह काम पूरा करके इसके उपकार्य मिटा दें?';
 }

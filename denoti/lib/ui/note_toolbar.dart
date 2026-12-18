@@ -19,10 +19,15 @@ extension _FormatAction on NoteFormat {
 }
 
 class _NoteToolbar extends StatelessWidget {
-  const _NoteToolbar({required this.controller, required this.onFormat});
+  const _NoteToolbar({
+    required this.controller,
+    required this.onFormat,
+    this.compact = false,
+  });
 
   final TextEditingController controller;
   final ValueChanged<NoteFormat> onFormat;
+  final bool compact;
 
   static const _quick = [
     NoteFormat.heading,
@@ -95,7 +100,7 @@ class _NoteToolbar extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(6),
+          padding: EdgeInsets.all(compact ? 2 : 6),
           child: Row(
             children: [
               Expanded(

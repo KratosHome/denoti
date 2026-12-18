@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/area.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
+import 'editor_frame.dart';
 
 const _accent = Color(0xffc2b0ff);
 const _card = Color(0xff1a2036);
@@ -527,33 +528,18 @@ class _FieldSheetState extends State<_FieldSheet> {
         textAlign: TextAlign.center,
       ),
     );
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.only(bottom: keyboard),
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final pinSave = box.maxHeight >= 200;
-            final content = SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
-                children: [_form(s), if (!pinSave) save],
-              ),
-            );
-            if (!pinSave) return content;
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
-              children: [
-                Flexible(child: content),
-                save,
-              ],
-            );
-          },
+        bottom: keyboard == 0,
+        minimum: EdgeInsets.fromLTRB(18, 0, 18, keyboard == 0 ? 12 : 0),
+        child: EditorFrame(
+          shrinkWrap: true,
+          action: save,
+          actionPadding: const EdgeInsets.only(top: 14),
+          child: _form(s),
         ),
       ),
     );

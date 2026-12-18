@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../data/notification_schedule.dart';
 import '../l10n/generated/strings.dart';
+import 'native_services.dart';
 
 const alertsChannel = MethodChannel('app.denoti.journal/alerts');
 const builtInSounds = ['dew', 'orbit', 'chime', 'tide'];
@@ -46,7 +47,7 @@ class AlertSession {
   int limit = 60;
   final state = ValueNotifier<AlertState>((status: 'unset', needed: false));
   Future<void> _queue = Future.value();
-  String? _journalBody, _goalBody;
+  String? _journalBody, _goalBody, _timerBody;
   final journalCutoff = ValueNotifier<DateTime?>(null);
 
   /// Match the saved occurrences, not the date an advance alert fires.
@@ -59,30 +60,43 @@ class AlertSession {
     final first = fromDay == null ? null : DateUtils.dateOnly(fromDay);
     return _sync(
       ask: ask,
-      matches: (item) =>
-          item.id == planId &&
-          (onlyDay == null || DateUtils.isSameDay(item.date, onlyDay)) &&
-          (first == null || !item.date.isBefore(first)),
+      matches: (alert) {
+        final item = alert.plan;
+        return item != null &&
+            item.id == planId &&
+            (onlyDay == null || DateUtils.isSameDay(item.date, onlyDay)) &&
+            (first == null || !item.date.isBefore(first));
+      },
     );
   }
+
+  Future<TaskAlertReceipt> syncWorkTimer(
+    WorkTarget target, {
+    required bool ask,
+  }) => _sync(ask: ask, matches: (alert) => alert.timerTarget == target);
 
   Future<void> refresh({
     bool ask = false,
     String? journalBody,
     String? goalBody,
+    String? timerBody,
     bool dayChanged = false,
   }) {
     // Edits from other screens also replace the entire planner queue.
     if (journalBody != null) _journalBody = journalBody;
     if (goalBody != null) _goalBody = goalBody;
+    if (timerBody != null) _timerBody = timerBody;
     return _sync(ask: ask, dayChanged: dayChanged);
   }
 
   Future<TaskAlertReceipt> _sync({
     required bool ask,
     bool dayChanged = false,
-    bool Function(PlanOccurrence)? matches,
+    bool Function(PlannedAlert)? matches,
   }) {
+    if (!hasAppleServices) {
+      return Future.value((status: 'unset', scheduled: null));
+    }
     final result = _queue.then<TaskAlertReceipt>((_) async {
       var needed = state.value.needed;
       String status;
@@ -103,6 +117,7 @@ class AlertSession {
           limit: limit,
           journalBody: _journalBody ?? strings.journalPromptBody,
           goalBody: _goalBody ?? strings.goalAlertBody,
+          timerBody: _timerBody ?? strings.timerEndedBody,
         );
         needed = upcoming.isNotEmpty;
         // With no journal slots in a full queue, a later time is a preview only.
@@ -125,10 +140,7 @@ class AlertSession {
           // Apple drops expired triggers while the permission prompt is open.
           final confirmed = DateTime.now();
           for (final alert in upcoming) {
-            final task = alert.plan;
-            if (task != null &&
-                matches(task) &&
-                alert.date.isAfter(confirmed)) {
+            if (matches(alert) && alert.date.isAfter(confirmed)) {
               scheduled = alert.date;
               break;
             }

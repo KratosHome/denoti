@@ -1,0 +1,613 @@
+import 'dart:async';
+
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../data/journal_store.dart';
+import '../data/notification_schedule.dart';
+import '../l10n/generated/strings.dart';
+import 'alerts.dart';
+import 'editor_frame.dart';
+import 'native_services.dart';
+import 'plans_page.dart' show showTaskTimeDialog;
+import 'sound_settings.dart';
+
+const _accent = Color(0xffc2b0ff);
+const _mint = Color(0xff76ddc1);
+const _soft = Color(0xffbdc4dd);
+const _amber = Color(0xffffbd98);
+const _card = Color(0xff181d32);
+const _line = Color(0xff2b314a);
+const _label = TextStyle(
+  color: Color(0xfff6f6ff),
+  fontWeight: FontWeight.w700,
+  fontSize: 16,
+);
+const _digits = TextStyle(
+  fontFeatures: [FontFeature.tabularFigures()],
+  fontWeight: FontWeight.w700,
+);
+
+String _elapsed(Duration duration) {
+  String pair(int part) => part.toString().padLeft(2, '0');
+  return '${pair(duration.inHours)}:${pair(duration.inMinutes % 60)}:${pair(duration.inSeconds % 60)}';
+}
+
+({Color color, IconData icon, String label}) _status(
+  Strings s,
+  WorkTimer? timer,
+  DateTime now,
+) {
+  if (timer == null) {
+    return (color: _accent, icon: Icons.timer_outlined, label: s.workTimer);
+  }
+  if (timer.expiredAt(now)) {
+    return (
+      color: _amber,
+      icon: Icons.timer_off_outlined,
+      label: s.workTimerExpired,
+    );
+  }
+  if (!timer.runningAt(now)) {
+    return (
+      color: _soft,
+      icon: Icons.pause_circle_outline_rounded,
+      label: s.paused,
+    );
+  }
+  return (color: _mint, icon: Icons.timer_rounded, label: s.workTimerRunning);
+}
+
+class WorkTimerButton extends StatelessWidget {
+  const WorkTimerButton({
+    super.key,
+    required this.store,
+    required this.target,
+    required this.title,
+    this.areaId,
+  });
+
+  final JournalStore store;
+  final WorkTarget target;
+  final String title;
+  final String? areaId;
+
+  @override
+  Widget build(BuildContext context) => _WorkClock(
+    store: store,
+    target: target,
+    iconOnly: true,
+    builder: (timer, now) {
+      final s = Strings.of(context);
+      final status = _status(s, timer, now);
+      return IconButton(
+        key: ValueKey('work-timer-${target.key}'),
+        tooltip: timer == null
+            ? s.workTimer
+            : '${s.workTimer} · ${status.label}',
+        style: IconButton.styleFrom(
+          foregroundColor: status.color,
+          backgroundColor: status.color.withValues(alpha: .1),
+          fixedSize: const Size.square(40),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        icon: Icon(status.icon, size: 22),
+        onPressed: () {
+          FocusScope.of(context).unfocus();
+          showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            useSafeArea: true,
+            showDragHandle: true,
+            backgroundColor: const Color(0xff101528),
+            constraints: const BoxConstraints(maxWidth: 520),
+            builder: (_) => _TimerSheet(
+              store: store,
+              target: target,
+              title: title,
+              areaId: areaId ?? target.areaId,
+              initial: timer,
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+class WorkTimerStatus extends StatelessWidget {
+  const WorkTimerStatus({super.key, required this.store, required this.target});
+  final JournalStore store;
+  final WorkTarget target;
+
+  @override
+  Widget build(BuildContext context) => _WorkClock(
+    store: store,
+    target: target,
+    builder: (timer, now) {
+      if (timer == null) return const SizedBox.shrink();
+      final s = Strings.of(context);
+      final status = _status(s, timer, now);
+      final value = _elapsed(timer.elapsed(now));
+      return Semantics(
+        key: ValueKey('work-status-${target.key}'),
+        label: '${s.workTimer} · ${status.label}',
+        value: value,
+        excludeSemantics: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(status.icon, color: status.color, size: 15),
+              const SizedBox(width: 4),
+              Text(
+                value,
+                textDirection: TextDirection.ltr,
+                style: _digits.copyWith(color: status.color, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+// Only a store write changes the snapshot. Redraws use wall time, so a
+// suspended app catches up without reading SQLite on every tick.
+class _WorkClock extends StatefulWidget {
+  const _WorkClock({
+    required this.store,
+    required this.target,
+    required this.builder,
+    this.iconOnly = false,
+  });
+  final JournalStore store;
+  final WorkTarget target;
+  final Widget Function(WorkTimer?, DateTime) builder;
+  final bool iconOnly;
+
+  @override
+  State<_WorkClock> createState() => _WorkClockState();
+}
+
+class _WorkClockState extends State<_WorkClock> {
+  WorkTimer? _timer;
+  Timer? _tick;
+  AppLifecycleListener? _lifecycle;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.store.workRevision.addListener(_reload);
+    _read();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.of(context);
+    if (visible != _visible) {
+      _visible = visible;
+      _schedule();
+    }
+  }
+
+  @override
+  void didUpdateWidget(_WorkClock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.workRevision.removeListener(_reload);
+      widget.store.workRevision.addListener(_reload);
+    }
+    if (oldWidget.store != widget.store ||
+        oldWidget.target != widget.target ||
+        oldWidget.iconOnly != widget.iconOnly) {
+      _read();
+    }
+  }
+
+  void _reload() => setState(_read);
+
+  void _read() {
+    _timer = widget.store.workTimer(widget.target);
+    _schedule();
+  }
+
+  void _refresh() => setState(_schedule);
+
+  void _schedule() {
+    _tick?.cancel();
+    final now = DateTime.now();
+    final timer = _timer;
+    if (!_visible || timer == null || !timer.runningAt(now)) {
+      _lifecycle?.dispose();
+      _lifecycle = null;
+      return;
+    }
+    _lifecycle ??= AppLifecycleListener(
+      onHide: () => _tick?.cancel(),
+      onShow: _refresh,
+      onResume: _refresh,
+    );
+    final left = timer.endsAt?.difference(now);
+    const second = Duration(seconds: 1);
+    if (!widget.iconOnly && (left == null || left > second)) {
+      _tick = Timer(second, _refresh);
+    } else if (left != null) {
+      _tick = Timer(left, _refresh);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.store.workRevision.removeListener(_reload);
+    _tick?.cancel();
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_timer, DateTime.now());
+}
+
+enum _Action { start, pause, reset }
+
+class _TimerSheet extends StatefulWidget {
+  const _TimerSheet({
+    required this.store,
+    required this.target,
+    required this.title,
+    required this.areaId,
+    required this.initial,
+  });
+  final JournalStore store;
+  final WorkTarget target;
+  final String title;
+  final String? areaId;
+  final WorkTimer? initial;
+
+  @override
+  State<_TimerSheet> createState() => _TimerSheetState();
+}
+
+class _TimerSheetState extends State<_TimerSheet> {
+  late DateTime? _end = widget.initial?.endsAt;
+  late bool _notify = hasAppleServices && (widget.initial?.notify ?? false);
+  late String _sound =
+      widget.initial?.sound ??
+      effectiveSound(widget.store, 'task', areaId: widget.areaId);
+  bool _busy = false;
+  String? _error;
+
+  // An elapsed timer can be resumed without reusing its old deadline.
+  DateTime? _deadline(DateTime now) =>
+      _end == widget.initial?.endsAt && _end?.isAfter(now) == false
+      ? null
+      : _end;
+
+  Future<void> _chooseEnd() async {
+    final s = Strings.of(context);
+    final now = DateTime.now();
+    final initial = _deadline(now) ?? now.add(const Duration(minutes: 30));
+    final choice = await showTaskTimeDialog(
+      context,
+      TimeOfDay.fromDateTime(initial),
+      title: s.workEndTime,
+    );
+    if (!mounted || choice == null) return;
+    final selected = DateTime.now();
+    final minutes = choice.hour * 60 + choice.minute;
+    final today = DateUtils.dateOnly(selected);
+    var end = localScheduleTime(today, minutes);
+    if (minutes <= selected.hour * 60 + selected.minute ||
+        (end != null && !end.isAfter(selected))) {
+      end = localScheduleTime(DateUtils.addDaysToDate(today, 1), minutes);
+    }
+    setState(() {
+      _error = end == null ? s.planAlertMissing : null;
+      if (end != null) _end = end;
+    });
+  }
+
+  Future<void> _chooseSound() async {
+    final choice = await chooseSound(
+      context,
+      widget.store,
+      group: 'task',
+      groupDefault: true,
+      areaId: widget.areaId,
+      selected: _sound,
+    );
+    if (mounted && choice != null) setState(() => _sound = choice);
+  }
+
+  Future<void> _reset() async {
+    final s = Strings.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        backgroundColor: _card,
+        title: Text(s.workTimerReset),
+        content: Text(s.workTimerResetHint),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            key: const ValueKey('work-reset-confirm'),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(s.workTimerReset),
+          ),
+        ],
+      ),
+    );
+    if (mounted && confirmed == true) await _apply(_Action.reset);
+  }
+
+  Future<void> _apply(_Action action) async {
+    if (_busy) return;
+    final s = Strings.of(context);
+    final store = widget.store;
+    final target = widget.target;
+    final now = DateTime.now();
+    final end = action == _Action.start ? _deadline(now) : null;
+    if (end != null && !end.isAfter(now)) {
+      setState(() => _error = s.planAlertPast);
+      return;
+    }
+    final notify = end != null && _notify && hasAppleServices;
+    try {
+      switch (action) {
+        case _Action.start:
+          store.startWorkTimer(
+            target,
+            now: now,
+            endsAt: end,
+            notify: notify,
+            sound: _sound,
+          );
+        case _Action.pause:
+          store.pauseWorkTimer(target, now: now);
+        case _Action.reset:
+          store.resetWorkTimer(target);
+      }
+    } on Object catch (error) {
+      setState(
+        () => _error = JournalStore.isStorageFull(error)
+            ? s.mediaNoSpace
+            : s.saveError,
+      );
+      return;
+    }
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context);
+    if (!hasAppleServices) return;
+    final session = alertsFor(store);
+    String? warning;
+    if (notify) {
+      final result = await session.syncWorkTimer(target, ask: true);
+      warning = switch (result.status) {
+        'ok' when result.scheduled != null => null,
+        'ok' when end.isAfter(DateTime.now()) => s.planAlertFull,
+        'denied' => s.alertDenied,
+        'error' => s.alertFailed,
+        _ => s.planAlertNotSet,
+      };
+    } else if (widget.initial?.notify == true) {
+      await session.refresh();
+      if (session.state.value.status == 'error') warning = s.alertFailed;
+    }
+    if (warning != null && messenger.mounted) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(warning)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _WorkClock(store: widget.store, target: widget.target, builder: _content);
+
+  Widget _content(WorkTimer? timer, DateTime now) {
+    final s = Strings.of(context);
+    final status = _status(s, timer, now);
+    final end = _deadline(now);
+    final running = timer?.runningAt(now) == true;
+    final changed =
+        end != timer?.endsAt ||
+        end != null && (_notify != timer?.notify || _sound != timer?.sound);
+    final (key, label, icon, action) = switch ((running, changed)) {
+      (true, true) => ('work-save', s.save, Icons.check_rounded, _Action.start),
+      (true, false) => (
+        'work-pause',
+        s.pauseReminder,
+        Icons.pause_rounded,
+        _Action.pause,
+      ),
+      (false, _) => (
+        'work-start',
+        timer == null ? s.start : s.resumeReminder,
+        Icons.play_arrow_rounded,
+        _Action.start,
+      ),
+    };
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+        child: EditorFrame(
+          shrinkWrap: true,
+          actionPadding: const EdgeInsets.only(top: 14),
+          action: Row(
+            children: [
+              if (timer != null) ...[
+                IconButton(
+                  key: const ValueKey('work-reset'),
+                  tooltip: s.workTimerReset,
+                  onPressed: _busy ? null : _reset,
+                  icon: const Icon(Icons.restart_alt_rounded, color: _soft),
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: FilledButton.icon(
+                  key: ValueKey(key),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    backgroundColor: _accent,
+                    foregroundColor: const Color(0xff211a3f),
+                    textStyle: _label,
+                  ),
+                  onPressed: _busy ? null : () => _apply(action),
+                  icon: Icon(icon),
+                  label: Text(label, textAlign: TextAlign.center),
+                ),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.workTimer,
+                      style: _label.copyWith(fontSize: 22),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: s.close,
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded, color: _soft),
+                  ),
+                ],
+              ),
+              Text(
+                widget.title,
+                style: _label.copyWith(color: _soft, fontSize: 15),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 18),
+              Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _elapsed(timer?.elapsed(now) ?? Duration.zero),
+                    textDirection: TextDirection.ltr,
+                    style: _digits.copyWith(fontSize: 48, color: status.color),
+                  ),
+                ),
+              ),
+              if (timer != null)
+                Text(
+                  status.label,
+                  textAlign: TextAlign.center,
+                  style: _label.copyWith(fontSize: 14, color: status.color),
+                ),
+              const SizedBox(height: 20),
+              Material(
+                color: _card,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  side: const BorderSide(color: _line),
+                ),
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      key: const ValueKey('work-end-toggle'),
+                      value: end != null,
+                      title: Text(s.workEndTime, style: _label),
+                      onChanged: (value) {
+                        if (value) {
+                          _chooseEnd();
+                        } else {
+                          setState(() {
+                            _end = null;
+                            _error = null;
+                          });
+                        }
+                      },
+                    ),
+                    if (end != null) ...[
+                      const Divider(height: 1, color: _line),
+                      ListTile(
+                        key: const ValueKey('work-end'),
+                        leading: const Icon(
+                          Icons.schedule_rounded,
+                          color: _accent,
+                        ),
+                        title: Text(
+                          '${DateFormat.MMMEd(s.localeName).format(end)} · ${TimeOfDay.fromDateTime(end).format(context)}',
+                          style: _label.copyWith(color: _accent),
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right_rounded,
+                          color: _soft,
+                        ),
+                        onTap: _chooseEnd,
+                      ),
+                      if (hasAppleServices) ...[
+                        const Divider(height: 1, color: _line),
+                        SwitchListTile(
+                          key: const ValueKey('work-notify'),
+                          title: Text(s.workTimerAlert, style: _label),
+                          value: _notify,
+                          onChanged: (value) => setState(() => _notify = value),
+                        ),
+                        if (_notify)
+                          ListTile(
+                            key: const ValueKey('work-sound'),
+                            leading: const Icon(
+                              Icons.volume_up_outlined,
+                              color: _accent,
+                            ),
+                            title: Text(s.alertSound, style: _label),
+                            subtitle: Text(
+                              soundLabel(s, widget.store, _sound),
+                              style: _label.copyWith(
+                                color: _accent,
+                                fontSize: 14,
+                              ),
+                            ),
+                            trailing: const Icon(
+                              Icons.chevron_right_rounded,
+                              color: _soft,
+                            ),
+                            onTap: _chooseSound,
+                          ),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+              if (_error case final error?)
+                Semantics(
+                  liveRegion: true,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text(error, style: const TextStyle(color: _amber)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1160,6 +1160,9 @@ class StringsAr extends Strings {
   String get dayDraftError => 'تعذّر حفظ المسودة على الجهاز.';
 
   @override
+  String get dayInvalidFields => 'تحقق من القيم في حقول جوانب الحياة';
+
+  @override
   String get dayDeleteError => 'تعذّر حذف التدوينة. حاول مرة أخرى.';
 
   @override
@@ -1660,6 +1663,9 @@ class StringsAr extends Strings {
 
   @override
   String get voiceError => 'الصوت غير متاح. حاول مرة أخرى.';
+
+  @override
+  String get voiceDraftSaved => 'حُفظ التسجيل الصوتي في مسودة هذا اليوم';
 
   @override
   String get mediaNoSpace =>
@@ -2504,4 +2510,72 @@ class StringsAr extends Strings {
 
   @override
   String get notesFileUnsupported => 'اختيار الملفات غير متاح على هذا الجهاز.';
+
+  @override
+  String get hideKeyboard => 'إخفاء لوحة المفاتيح';
+
+  @override
+  String get localDevice => 'تدويناتك على هذا الجهاز فقط';
+
+  @override
+  String get settingsDevice => 'على هذا الجهاز';
+
+  @override
+  String get storagePrivacy =>
+      'تُحفظ تدويناتك على هذا الجهاز. لا يرسلها Denoti إلى خوادمه. المزامنة بين الأجهزة غير متاحة بعد.';
+
+  @override
+  String get sourceCode => 'الشيفرة المصدرية على GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'مهام لمرة واحدة ومهام متكررة.';
+
+  @override
+  String get subtaskList => 'المهام الفرعية';
+
+  @override
+  String get subtaskAdd => 'إضافة مهمة فرعية';
+
+  @override
+  String get subtaskEdit => 'تعديل المهمة الفرعية';
+
+  @override
+  String get subtaskDetails => 'الوصف';
+
+  @override
+  String get subtaskClose => 'إكمال المهمة الفرعية';
+
+  @override
+  String get subtaskRemoved => 'اكتملت المهمة الفرعية';
+
+  @override
+  String get timerEndedBody => 'انتهى الوقت. تحقّق من المؤقّت في Denoti.';
+
+  @override
+  String get buildLabel => 'رقم البناء';
+
+  @override
+  String get workTimer => 'المؤقّت';
+
+  @override
+  String get workEndTime => 'وقت الانتهاء';
+
+  @override
+  String get workTimerReset => 'إعادة ضبط المؤقّت';
+
+  @override
+  String get workTimerResetHint =>
+      'ستتم إعادة ضبط المؤقّت وتصفير الوقت المنقضي.';
+
+  @override
+  String get workTimerExpired => 'انتهى الوقت';
+
+  @override
+  String get workTimerAlert => 'إشعاري عند انتهاء الوقت';
+
+  @override
+  String get workTimerRunning => 'قيد التشغيل';
+
+  @override
+  String get subtaskClearConfirm => 'هل تريد إكمال المهمة وحذف مهامها الفرعية؟';
 }

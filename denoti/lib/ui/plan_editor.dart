@@ -162,7 +162,7 @@ class _PlanEditorState extends State<_PlanEditor> {
       return;
     }
     var draft = _draft(_notifyBefore);
-    if (_notifyBefore != null) {
+    if (hasAppleServices && _notifyBefore != null) {
       final preview = _preview(draft);
       if (preview.missed) {
         final confirmed = await _confirmMissedAlert(context, preview);
@@ -199,17 +199,7 @@ class _PlanEditorState extends State<_PlanEditor> {
 
   Future<void> _chooseTime() async {
     FocusScope.of(context).unfocus();
-    final s = Strings.of(context);
-    final value = await showTimePicker(
-      context: context,
-      initialTime: _time,
-      initialEntryMode: Theme.of(context).platform == TargetPlatform.macOS
-          ? TimePickerEntryMode.input
-          : TimePickerEntryMode.dial,
-      helpText: s.planTime,
-      cancelText: s.cancel,
-      confirmText: s.done,
-    );
+    final value = await showTaskTimeDialog(context, _time);
     if (mounted && value != null) setState(() => _time = value);
   }
 
@@ -222,36 +212,23 @@ class _PlanEditorState extends State<_PlanEditor> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final isNew = widget.initial == null;
-    return Scaffold(
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: _form(s, isNew)),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: _saveButton(isNew ? s.planCreate : s.save),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return _PlanForm(
+      keyboardVisible: MediaQuery.viewInsetsOf(context).bottom > 0,
+      action: _saveButton(isNew ? s.planCreate : s.save),
+      child: _form(s, isNew),
     );
   }
 
   Widget _form(Strings s, bool isNew) {
     final first = _firstDate;
     final preview =
-        _notifyBefore != null && first != null && !first.isAfter(_latest)
+        hasAppleServices &&
+            _notifyBefore != null &&
+            first != null &&
+            !first.isAfter(_latest)
         ? _preview(_draft(_notifyBefore))
         : null;
-    return SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -337,18 +314,20 @@ class _PlanEditorState extends State<_PlanEditor> {
               _RepeatNote(s.planSeriesHint),
             ],
           ],
-          const SizedBox(height: 18),
-          _ScheduleLink(
-            id: 'plan-notification',
-            label: s.alerts,
-            detail: _leadLabel(s, _notifyBefore),
-            end: preview?.description(context),
-            color: _notifyBefore == null ? _soft : _mint,
-            icon: _notifyBefore == null
-                ? Icons.notifications_off_outlined
-                : Icons.notifications_active_outlined,
-            onTap: _chooseNotification,
-          ),
+          if (hasAppleServices) ...[
+            const SizedBox(height: 18),
+            _ScheduleLink(
+              id: 'plan-notification',
+              label: s.alerts,
+              detail: _leadLabel(s, _notifyBefore),
+              end: preview?.description(context),
+              color: _notifyBefore == null ? _soft : _mint,
+              icon: _notifyBefore == null
+                  ? Icons.notifications_off_outlined
+                  : Icons.notifications_active_outlined,
+              onTap: _chooseNotification,
+            ),
+          ],
         ],
       ),
     );
@@ -615,6 +594,167 @@ class _PlanEditorState extends State<_PlanEditor> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<TimeOfDay?> showTaskTimeDialog(
+  BuildContext context,
+  TimeOfDay initial, {
+  String? title,
+}) => showDialog<TimeOfDay>(
+  context: context,
+  builder: (_) => _TaskTimeDialog(initial: initial, title: title),
+);
+
+class _TaskTimeDialog extends StatefulWidget {
+  const _TaskTimeDialog({required this.initial, this.title});
+
+  final TimeOfDay initial;
+  final String? title;
+
+  @override
+  State<_TaskTimeDialog> createState() => _TaskTimeDialogState();
+}
+
+class _TaskTimeDialogState extends State<_TaskTimeDialog> {
+  late TimeOfDay _selected = widget.initial;
+  bool _typing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final title = widget.title ?? s.planTime;
+    if (_typing) {
+      return TimePickerTheme(
+        data: const TimePickerThemeData(shape: _shape, backgroundColor: _card),
+        child: TimePickerDialog(
+          initialTime: _selected,
+          initialEntryMode: TimePickerEntryMode.inputOnly,
+          helpText: title,
+          cancelText: s.cancel,
+          confirmText: s.done,
+        ),
+      );
+    }
+    final labels = MaterialLocalizations.of(context);
+    final format = labels.timeOfDayFormat(
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.schedule_rounded, color: _lavender),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(title, style: _title.copyWith(fontSize: 21)),
+              ),
+            ),
+            IconButton(
+              tooltip: labels.inputTimeModeButtonLabel,
+              color: _lavender,
+              icon: const Icon(Icons.keyboard_outlined),
+              onPressed: () => setState(() => _typing = true),
+            ),
+          ],
+        ),
+        Flexible(
+          child: SizedBox(
+            height: 220,
+            child: _wheels(hourFormat(of: format) != HourFormat.h),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: TextButton(
+                key: const ValueKey('plan-time-cancel'),
+                style: TextButton.styleFrom(
+                  foregroundColor: _lavender,
+                  minimumSize: const Size(0, 52),
+                ),
+                onPressed: () => Navigator.pop(context),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(s.cancel)),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: FilledButton(
+                key: const ValueKey('plan-time-done'),
+                style: _planActionStyle.copyWith(
+                  padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
+                ),
+                onPressed: () => Navigator.pop(context, _selected),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(s.done)),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    return Dialog(
+      shape: _shape,
+      backgroundColor: _card,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      constraints: const BoxConstraints(maxWidth: 364),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        child: LayoutBuilder(
+          builder: (_, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight.clamp(260, double.infinity),
+              ),
+              child: content,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _wheels(bool use24h) {
+    final scroll = ScrollConfiguration.of(context);
+    final initial = widget.initial;
+    return ScrollConfiguration(
+      behavior: scroll.copyWith(
+        dragDevices: {...scroll.dragDevices, PointerDeviceKind.mouse},
+      ),
+      child: ios.CupertinoTheme(
+        data: const ios.CupertinoThemeData(
+          brightness: Brightness.dark,
+          textTheme: ios.CupertinoTextThemeData(
+            dateTimePickerTextStyle: TextStyle(
+              fontFamily: 'Manrope',
+              fontWeight: FontWeight.w700,
+              color: _text,
+              fontSize: 26,
+            ),
+          ),
+        ),
+        child: ios.CupertinoDatePicker(
+          key: const ValueKey('plan-time-picker'),
+          mode: ios.CupertinoDatePickerMode.time,
+          // Only the wall time matters. Keep it independent of DST changes today.
+          initialDateTime: DateTime(2000, 1, 15, initial.hour, initial.minute),
+          use24hFormat: use24h,
+          showTimeSeparator: true,
+          itemExtent: 44,
+          selectionOverlayBuilder:
+              (_, {required columnCount, required selectedIndex}) =>
+                  ios.CupertinoPickerDefaultSelectionOverlay(
+                    background: const Color(0x28c2b0ff),
+                    capStartEdge: selectedIndex == 0,
+                    capEndEdge: selectedIndex == columnCount - 1,
+                  ),
+          onDateTimeChanged: (date) => _selected = TimeOfDay.fromDateTime(date),
         ),
       ),
     );

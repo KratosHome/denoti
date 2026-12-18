@@ -5,7 +5,9 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_card.dart';
 import 'counter_history.dart';
+import 'editor_frame.dart';
 import 'journal_integer.dart';
+import 'native_services.dart';
 import 'period_history.dart';
 import 'track_reminder.dart';
 
@@ -98,7 +100,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
     setState(() => _saving = true);
     try {
       store.setTrackerSettings(settings);
-      if (settings.reminders || _initial.reminders) {
+      if (hasAppleServices && (settings.reminders || _initial.reminders)) {
         final ok = await syncTrackReminder(
           store,
           strings,
@@ -319,27 +321,29 @@ class _TrackerEditorState extends State<_TrackerEditor> {
             _settings.periodLength,
             (v) => _set(_settings.copyWith(periodLength: v)),
           ),
-          const SizedBox(height: 10),
-          const Divider(color: Color(0xff333b57)),
-          _toggle(
-            'tracker-reminders',
-            s.reminder,
-            _settings.reminders,
-            (v) => _set(_settings.copyWith(reminders: v)),
-          ),
-          Text(s.reminderHint, style: _caption),
-          if (_settings.reminders)
-            ListTile(
-              key: const ValueKey('tracker-time'),
-              contentPadding: EdgeInsets.zero,
-              onTap: _chooseTime,
-              title: Text(s.reminderTime),
-              subtitle: Text(s.reminderBody, style: _caption),
-              trailing: Text(
-                _time.format(context),
-                style: _title.copyWith(color: _accent),
-              ),
+          if (hasAppleServices) ...[
+            const SizedBox(height: 10),
+            const Divider(color: Color(0xff333b57)),
+            _toggle(
+              'tracker-reminders',
+              s.reminder,
+              _settings.reminders,
+              (v) => _set(_settings.copyWith(reminders: v)),
             ),
+            Text(s.reminderHint, style: _caption),
+            if (_settings.reminders)
+              ListTile(
+                key: const ValueKey('tracker-time'),
+                contentPadding: EdgeInsets.zero,
+                onTap: _chooseTime,
+                title: Text(s.reminderTime),
+                subtitle: Text(s.reminderBody, style: _caption),
+                trailing: Text(
+                  _time.format(context),
+                  style: _title.copyWith(color: _accent),
+                ),
+              ),
+          ],
           if (_initial.cycle)
             _history(
               'tracker-cycle-history',
@@ -369,89 +373,87 @@ class _TrackerEditorState extends State<_TrackerEditor> {
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 12, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      s.privateTrackers,
-                      style: _title.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
+        child: EditorFrame(
+          shrinkWrap: true,
+          header: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 12, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.privateTrackers,
+                    style: _title.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  IconButton(
-                    tooltip: s.close,
-                    onPressed: _saving ? null : () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded),
+                ),
+                IconButton(
+                  tooltip: s.close,
+                  onPressed: _saving ? null : () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+          ),
+          action: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: Color(0xffff93b2)),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+                child: FilledButton(
+                  key: const ValueKey('tracker-save'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(50),
+                    foregroundColor: const Color(0xff211a3f),
+                    backgroundColor: _accent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    textStyle: _title.copyWith(fontFamily: 'Manrope'),
+                  ),
+                  onPressed: _saving ? null : _save,
+                  child: Text(s.save),
+                ),
+              ),
+            ],
+          ),
+          child: IgnorePointer(
+            ignoring: _saving,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _counter(),
+                  const SizedBox(height: 12),
+                  _cycle(),
+                  const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.lock_outline_rounded,
+                        color: _muted,
+                        size: 19,
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(child: Text(s.privateBoundary, style: _caption)),
+                    ],
                   ),
                 ],
               ),
             ),
-            Flexible(
-              child: IgnorePointer(
-                ignoring: _saving,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _counter(),
-                      const SizedBox(height: 12),
-                      _cycle(),
-                      const SizedBox(height: 14),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.lock_outline_rounded,
-                            color: _muted,
-                            size: 19,
-                          ),
-                          const SizedBox(width: 9),
-                          Expanded(
-                            child: Text(s.privateBoundary, style: _caption),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-                child: Text(
-                  _error!,
-                  style: const TextStyle(color: Color(0xffff93b2)),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-              child: FilledButton(
-                key: const ValueKey('tracker-save'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                  foregroundColor: const Color(0xff211a3f),
-                  backgroundColor: _accent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  textStyle: _title.copyWith(fontFamily: 'Manrope'),
-                ),
-                onPressed: _saving ? null : _save,
-                child: Text(s.save),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ),

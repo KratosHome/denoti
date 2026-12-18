@@ -1,13 +1,14 @@
 name: denoti
-description: A private journal for iPhone and Mac.
+description: A private, offline journal for mobile and desktop.
 publish_to: none
-version: 0.1.0+22
+version: 0.1.0+26
 
 environment:
   sdk: ^3.13.0
 
 dependencies:
   characters: ^1.4.1
+  cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
   material_ui: ^1.13.0
@@ -17,6 +18,7 @@ dependencies:
   intl: ^0.20.3
   listen: ^1.0.1
   sqlite3: ^3.9.3
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -39,4 +41,7 @@ flutter:
 hooks:
   user_defines:
     sqlite3:
-      source: system
+      source:
+        ios: system
+        macos: system
+        default: sqlite3

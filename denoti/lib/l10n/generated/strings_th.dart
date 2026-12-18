@@ -1159,6 +1159,9 @@ class StringsTh extends Strings {
   String get dayDraftError => 'บันทึกฉบับร่างลงในอุปกรณ์ไม่ได้';
 
   @override
+  String get dayInvalidFields => 'ตรวจสอบค่าในช่องของแต่ละด้าน';
+
+  @override
   String get dayDeleteError => 'ลบรายการไม่ได้ โปรดลองอีกครั้ง';
 
   @override
@@ -1661,6 +1664,9 @@ class StringsTh extends Strings {
 
   @override
   String get voiceError => 'เสียงไม่พร้อมใช้งาน ลองอีกครั้ง';
+
+  @override
+  String get voiceDraftSaved => 'บันทึกเสียงไว้ในฉบับร่างของวันนั้นแล้ว';
 
   @override
   String get mediaNoSpace =>
@@ -2507,4 +2513,72 @@ class StringsTh extends Strings {
 
   @override
   String get notesFileUnsupported => 'อุปกรณ์นี้ไม่รองรับการเลือกไฟล์';
+
+  @override
+  String get hideKeyboard => 'ซ่อนแป้นพิมพ์';
+
+  @override
+  String get localDevice => 'เก็บบันทึกไว้ในอุปกรณ์นี้เท่านั้น';
+
+  @override
+  String get settingsDevice => 'ในอุปกรณ์นี้';
+
+  @override
+  String get storagePrivacy =>
+      'บันทึกของคุณจะเก็บไว้ในอุปกรณ์นี้ Denoti ไม่ส่งบันทึกไปยังเซิร์ฟเวอร์ของตน ขณะนี้ยังไม่รองรับการซิงค์ระหว่างอุปกรณ์';
+
+  @override
+  String get sourceCode => 'ซอร์สโค้ดบน GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'งานที่ทำครั้งเดียวและงานที่ทำซ้ำ';
+
+  @override
+  String get subtaskList => 'งานย่อย';
+
+  @override
+  String get subtaskAdd => 'เพิ่มงานย่อย';
+
+  @override
+  String get subtaskEdit => 'แก้ไขงานย่อย';
+
+  @override
+  String get subtaskDetails => 'คำอธิบาย';
+
+  @override
+  String get subtaskClose => 'ทำเครื่องหมายว่าเสร็จแล้ว';
+
+  @override
+  String get subtaskRemoved => 'งานย่อยเสร็จแล้ว';
+
+  @override
+  String get timerEndedBody => 'หมดเวลาแล้ว ตรวจสอบตัวจับเวลาใน Denoti';
+
+  @override
+  String get buildLabel => 'บิลด์';
+
+  @override
+  String get workTimer => 'ตัวจับเวลา';
+
+  @override
+  String get workEndTime => 'เวลาสิ้นสุด';
+
+  @override
+  String get workTimerReset => 'รีเซ็ตตัวจับเวลา';
+
+  @override
+  String get workTimerResetHint => 'ตัวจับเวลาและเวลาสะสมจะถูกรีเซ็ต';
+
+  @override
+  String get workTimerExpired => 'หมดเวลาแล้ว';
+
+  @override
+  String get workTimerAlert => 'แจ้งเตือนเมื่อหมดเวลา';
+
+  @override
+  String get workTimerRunning => 'กำลังจับเวลา';
+
+  @override
+  String get subtaskClearConfirm =>
+      'ทำงานนี้ให้เสร็จและลบงานย่อยทั้งหมดของงานนี้ไหม';
 }

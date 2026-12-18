@@ -1,6 +1,31 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/generated/strings.dart';
+
+const _sourceUrl = 'https://github.com/KratosHome/denoti';
+
+extension StorageDevice on TargetPlatform {
+  IconData get storageIcon => switch (this) {
+    TargetPlatform.macOS => Icons.laptop_mac_rounded,
+    TargetPlatform.windows || TargetPlatform.linux => Icons.computer_rounded,
+    TargetPlatform.iOS => Icons.phone_iphone_rounded,
+    _ => Icons.smartphone_rounded,
+  };
+
+  String localTitle(Strings s) => switch (this) {
+    TargetPlatform.macOS => s.localMac,
+    TargetPlatform.iOS || TargetPlatform.android => s.localPhone,
+    _ => s.localDevice,
+  };
+
+  String location(Strings s) => switch (this) {
+    TargetPlatform.macOS => s.settingsMac,
+    TargetPlatform.iOS || TargetPlatform.android => s.settingsPhone,
+    _ => s.settingsDevice,
+  };
+}
 
 const _white = Color(0xfff6f6ff);
 const _muted = Color(0xffbdc4dd);
@@ -66,6 +91,38 @@ Future<void> showStorage(BuildContext context, VoidCallback onStart) async {
 class _StoragePage extends StatelessWidget {
   const _StoragePage();
 
+  Future<void> _openSource(BuildContext context) async {
+    try {
+      if (await launchUrl(
+        Uri.parse(_sourceUrl),
+        mode: LaunchMode.externalApplication,
+      )) {
+        return;
+      }
+    } on PlatformException {
+      // The platform may have no default browser.
+    } on MissingPluginException {
+      // Keep the address available even without a registered URL handler.
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(Strings.of(context).sourceCode),
+        content: const SelectableText(
+          _sourceUrl,
+          textDirection: TextDirection.ltr,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(Strings.of(context).close),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
@@ -109,6 +166,19 @@ class _StoragePage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const LocalStorageBanner(expanded: true),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            key: const ValueKey('storage-source-code'),
+                            onPressed: () => _openSource(context),
+                            icon: const Icon(
+                              Icons.open_in_new_rounded,
+                              size: 20,
+                            ),
+                            label: Text(s.sourceCode),
+                          ),
+                        ),
                         const SizedBox(height: 16),
                         DecoratedBox(
                           decoration: BoxDecoration(
@@ -208,8 +278,8 @@ class LocalStorageBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final mac = Theme.of(context).platform == TargetPlatform.macOS;
-    final device = mac ? Icons.laptop_mac_rounded : Icons.phone_iphone_rounded;
+    final platform = Theme.of(context).platform;
+    final device = platform.storageIcon;
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
@@ -282,16 +352,13 @@ class LocalStorageBanner extends StatelessWidget {
                             runSpacing: 6,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text(
-                                mac ? s.settingsMac : s.settingsPhone,
-                                style: _title,
-                              ),
+                              Text(platform.location(s), style: _title),
                               _Badge(text: s.settingsFree, color: _mint),
                             ],
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            s.offline,
+                            s.storagePrivacy,
                             style: _body.copyWith(
                               color: const Color(0xffe0e4f8),
                               shadows: const [Shadow(blurRadius: 7)],
@@ -309,7 +376,7 @@ class LocalStorageBanner extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  mac ? s.localMac : s.localPhone,
+                                  platform.localTitle(s),
                                   style: _title.copyWith(fontSize: 16),
                                 ),
                                 const SizedBox(height: 4),

@@ -1173,6 +1173,10 @@ class StringsFr extends Strings {
       'Impossible d’enregistrer le brouillon sur l’appareil.';
 
   @override
+  String get dayInvalidFields =>
+      'Vérifie les valeurs des champs de chaque domaine';
+
+  @override
   String get dayDeleteError => 'Impossible de supprimer l’entrée. Réessaie.';
 
   @override
@@ -1682,6 +1686,10 @@ class StringsFr extends Strings {
 
   @override
   String get voiceError => 'Audio indisponible. Réessaie.';
+
+  @override
+  String get voiceDraftSaved =>
+      'Enregistrement vocal ajouté au brouillon du jour';
 
   @override
   String get mediaNoSpace =>
@@ -2554,4 +2562,74 @@ class StringsFr extends Strings {
   @override
   String get notesFileUnsupported =>
       'La sélection de fichiers est indisponible sur cet appareil.';
+
+  @override
+  String get hideKeyboard => 'Masquer le clavier';
+
+  @override
+  String get localDevice => 'Entrées sur cet appareil uniquement';
+
+  @override
+  String get settingsDevice => 'Sur cet appareil';
+
+  @override
+  String get storagePrivacy =>
+      'Tes entrées sont enregistrées sur cet appareil. Denoti ne les envoie pas à ses serveurs. La synchronisation entre appareils n’est pas encore disponible.';
+
+  @override
+  String get sourceCode => 'Code source sur GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'Tâches ponctuelles et récurrentes.';
+
+  @override
+  String get subtaskList => 'Sous-tâches';
+
+  @override
+  String get subtaskAdd => 'Ajouter une sous-tâche';
+
+  @override
+  String get subtaskEdit => 'Modifier la sous-tâche';
+
+  @override
+  String get subtaskDetails => 'Description';
+
+  @override
+  String get subtaskClose => 'Terminer la sous-tâche';
+
+  @override
+  String get subtaskRemoved => 'Sous-tâche terminée';
+
+  @override
+  String get timerEndedBody =>
+      'Le temps est écoulé. Consulte le minuteur dans Denoti.';
+
+  @override
+  String get buildLabel => 'Build';
+
+  @override
+  String get workTimer => 'Minuteur';
+
+  @override
+  String get workEndTime => 'Heure de fin';
+
+  @override
+  String get workTimerReset => 'Réinitialiser le minuteur';
+
+  @override
+  String get workTimerResetHint =>
+      'Le minuteur et le temps écoulé seront remis à zéro.';
+
+  @override
+  String get workTimerExpired => 'Temps écoulé';
+
+  @override
+  String get workTimerAlert => 'Me prévenir à la fin';
+
+  @override
+  String get workTimerRunning => 'En cours';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Terminer la tâche et supprimer ses sous-tâches ?';
 }

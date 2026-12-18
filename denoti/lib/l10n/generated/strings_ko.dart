@@ -1135,6 +1135,9 @@ class StringsKo extends Strings {
   String get dayDraftError => '이 기기에 임시 저장하지 못했어요.';
 
   @override
+  String get dayInvalidFields => '영역별 입력란의 값을 확인해 주세요';
+
+  @override
   String get dayDeleteError => '일기를 삭제하지 못했어요. 다시 시도하세요.';
 
   @override
@@ -1618,6 +1621,9 @@ class StringsKo extends Strings {
 
   @override
   String get voiceError => '오디오를 사용할 수 없어요. 다시 시도해 주세요.';
+
+  @override
+  String get voiceDraftSaved => '해당 날짜의 일기 초안에 음성 녹음을 저장했어요';
 
   @override
   String get mediaNoSpace => '저장 공간이 부족해요. 공간을 확보한 후 다시 시도해 주세요.';
@@ -2436,4 +2442,71 @@ class StringsKo extends Strings {
 
   @override
   String get notesFileUnsupported => '이 기기에서는 파일을 선택할 수 없어요.';
+
+  @override
+  String get hideKeyboard => '키보드 숨기기';
+
+  @override
+  String get localDevice => '일기는 이 기기에만 저장돼요';
+
+  @override
+  String get settingsDevice => '이 기기에 저장';
+
+  @override
+  String get storagePrivacy =>
+      '일기는 이 기기에 저장돼요. Denoti는 일기를 자체 서버로 보내지 않아요. 기기 간 동기화는 아직 지원하지 않아요.';
+
+  @override
+  String get sourceCode => 'GitHub에서 소스 코드 보기';
+
+  @override
+  String get welcomeTasksDetail => '한 번만 할 일과 반복할 일을 설정하세요.';
+
+  @override
+  String get subtaskList => '하위 할 일';
+
+  @override
+  String get subtaskAdd => '하위 할 일 추가';
+
+  @override
+  String get subtaskEdit => '하위 할 일 수정';
+
+  @override
+  String get subtaskDetails => '설명';
+
+  @override
+  String get subtaskClose => '하위 할 일 완료';
+
+  @override
+  String get subtaskRemoved => '하위 할 일을 완료했어요';
+
+  @override
+  String get timerEndedBody => '시간이 다 됐어요. Denoti에서 타이머를 확인하세요.';
+
+  @override
+  String get buildLabel => '빌드';
+
+  @override
+  String get workTimer => '타이머';
+
+  @override
+  String get workEndTime => '종료 시간';
+
+  @override
+  String get workTimerReset => '타이머 초기화';
+
+  @override
+  String get workTimerResetHint => '타이머와 누적 시간이 초기화돼요.';
+
+  @override
+  String get workTimerExpired => '시간이 다 됐어요';
+
+  @override
+  String get workTimerAlert => '종료 시 알림 받기';
+
+  @override
+  String get workTimerRunning => '진행 중';
+
+  @override
+  String get subtaskClearConfirm => '이 할 일을 완료하고 하위 할 일을 삭제할까요?';
 }

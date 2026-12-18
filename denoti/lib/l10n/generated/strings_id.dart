@@ -1172,6 +1172,10 @@ class StringsId extends Strings {
   String get dayDraftError => 'Draf tidak bisa disimpan di perangkat ini.';
 
   @override
+  String get dayInvalidFields =>
+      'Periksa nilai yang dimasukkan untuk setiap aspek';
+
+  @override
   String get dayDeleteError => 'Entri tidak bisa dihapus. Coba lagi.';
 
   @override
@@ -1679,6 +1683,9 @@ class StringsId extends Strings {
 
   @override
   String get voiceError => 'Audio tidak tersedia. Coba lagi.';
+
+  @override
+  String get voiceDraftSaved => 'Rekaman suara tersimpan di draf hari tersebut';
 
   @override
   String get mediaNoSpace =>
@@ -2544,4 +2551,73 @@ class StringsId extends Strings {
   @override
   String get notesFileUnsupported =>
       'Pemilihan file tidak tersedia di perangkat ini.';
+
+  @override
+  String get hideKeyboard => 'Sembunyikan keyboard';
+
+  @override
+  String get localDevice => 'Entri hanya di perangkat ini';
+
+  @override
+  String get settingsDevice => 'Di perangkat ini';
+
+  @override
+  String get storagePrivacy =>
+      'Entri jurnalmu disimpan di perangkat ini. Denoti tidak mengirimkannya ke servernya. Sinkronisasi antarperangkat belum tersedia.';
+
+  @override
+  String get sourceCode => 'Kode sumber di GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'Tugas sekali saja dan tugas berulang.';
+
+  @override
+  String get subtaskList => 'Subtugas';
+
+  @override
+  String get subtaskAdd => 'Tambah subtugas';
+
+  @override
+  String get subtaskEdit => 'Edit subtugas';
+
+  @override
+  String get subtaskDetails => 'Deskripsi';
+
+  @override
+  String get subtaskClose => 'Selesaikan subtugas';
+
+  @override
+  String get subtaskRemoved => 'Subtugas selesai';
+
+  @override
+  String get timerEndedBody => 'Waktu habis. Periksa timer di Denoti.';
+
+  @override
+  String get buildLabel => 'Build';
+
+  @override
+  String get workTimer => 'Timer';
+
+  @override
+  String get workEndTime => 'Waktu selesai';
+
+  @override
+  String get workTimerReset => 'Atur ulang timer';
+
+  @override
+  String get workTimerResetHint =>
+      'Timer dan waktu yang telah berlalu akan diatur ulang.';
+
+  @override
+  String get workTimerExpired => 'Waktu habis';
+
+  @override
+  String get workTimerAlert => 'Beri tahu saat waktu habis';
+
+  @override
+  String get workTimerRunning => 'Berjalan';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Selesaikan tugas ini dan hapus semua subtugasnya?';
 }

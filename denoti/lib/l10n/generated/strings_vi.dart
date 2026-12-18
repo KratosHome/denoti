@@ -1165,6 +1165,10 @@ class StringsVi extends Strings {
   String get dayDraftError => 'Không thể lưu bản nháp trên thiết bị.';
 
   @override
+  String get dayInvalidFields =>
+      'Kiểm tra giá trị trong các trường của từng mục';
+
+  @override
   String get dayDeleteError => 'Không thể xóa mục nhật ký. Hãy thử lại.';
 
   @override
@@ -1670,6 +1674,9 @@ class StringsVi extends Strings {
 
   @override
   String get voiceError => 'Âm thanh không khả dụng. Vui lòng thử lại.';
+
+  @override
+  String get voiceDraftSaved => 'Đã lưu bản ghi âm vào bản nháp của ngày này';
 
   @override
   String get mediaNoSpace =>
@@ -2530,4 +2537,73 @@ class StringsVi extends Strings {
 
   @override
   String get notesFileUnsupported => 'Thiết bị này không hỗ trợ chọn tệp.';
+
+  @override
+  String get hideKeyboard => 'Ẩn bàn phím';
+
+  @override
+  String get localDevice => 'Nhật ký chỉ lưu trên thiết bị này';
+
+  @override
+  String get settingsDevice => 'Trên thiết bị này';
+
+  @override
+  String get storagePrivacy =>
+      'Nhật ký của bạn được lưu trên thiết bị này. Denoti không gửi nhật ký đến máy chủ của mình. Hiện chưa thể đồng bộ giữa các thiết bị.';
+
+  @override
+  String get sourceCode => 'Mã nguồn trên GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'Việc cần làm một lần và việc lặp lại.';
+
+  @override
+  String get subtaskList => 'Việc phụ';
+
+  @override
+  String get subtaskAdd => 'Thêm việc phụ';
+
+  @override
+  String get subtaskEdit => 'Chỉnh sửa việc phụ';
+
+  @override
+  String get subtaskDetails => 'Mô tả';
+
+  @override
+  String get subtaskClose => 'Hoàn thành việc phụ';
+
+  @override
+  String get subtaskRemoved => 'Đã hoàn thành việc phụ';
+
+  @override
+  String get timerEndedBody => 'Đã hết giờ. Kiểm tra bộ hẹn giờ trong Denoti.';
+
+  @override
+  String get buildLabel => 'Bản dựng';
+
+  @override
+  String get workTimer => 'Bộ hẹn giờ';
+
+  @override
+  String get workEndTime => 'Giờ kết thúc';
+
+  @override
+  String get workTimerReset => 'Đặt lại bộ hẹn giờ';
+
+  @override
+  String get workTimerResetHint =>
+      'Bộ hẹn giờ và thời gian đã tích lũy sẽ được đặt lại về 0.';
+
+  @override
+  String get workTimerExpired => 'Đã hết giờ';
+
+  @override
+  String get workTimerAlert => 'Thông báo khi hết giờ';
+
+  @override
+  String get workTimerRunning => 'Đang chạy';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Hoàn thành việc này và xóa các việc phụ của nó?';
 }

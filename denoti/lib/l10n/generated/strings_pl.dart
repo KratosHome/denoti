@@ -1167,6 +1167,9 @@ class StringsPl extends Strings {
   String get dayDraftError => 'Nie udało się zapisać szkicu na urządzeniu.';
 
   @override
+  String get dayInvalidFields => 'Sprawdź wartości w polach sfer życia';
+
+  @override
   String get dayDeleteError => 'Nie udało się usunąć wpisu. Spróbuj ponownie.';
 
   @override
@@ -1676,6 +1679,10 @@ class StringsPl extends Strings {
 
   @override
   String get voiceError => 'Dźwięk jest niedostępny. Spróbuj ponownie.';
+
+  @override
+  String get voiceDraftSaved =>
+      'Nagranie głosowe zapisano w szkicu wpisu z tego dnia';
 
   @override
   String get mediaNoSpace =>
@@ -2539,4 +2546,73 @@ class StringsPl extends Strings {
   @override
   String get notesFileUnsupported =>
       'Na tym urządzeniu nie można wybierać plików.';
+
+  @override
+  String get hideKeyboard => 'Ukryj klawiaturę';
+
+  @override
+  String get localDevice => 'Wpisy tylko na tym urządzeniu';
+
+  @override
+  String get settingsDevice => 'Na tym urządzeniu';
+
+  @override
+  String get storagePrivacy =>
+      'Twoje wpisy są zapisywane na tym urządzeniu. Denoti nie wysyła ich na swoje serwery. Synchronizacja między urządzeniami nie jest jeszcze dostępna.';
+
+  @override
+  String get sourceCode => 'Kod źródłowy na GitHubie';
+
+  @override
+  String get welcomeTasksDetail => 'Zadania jednorazowe i cykliczne.';
+
+  @override
+  String get subtaskList => 'Podzadania';
+
+  @override
+  String get subtaskAdd => 'Dodaj podzadanie';
+
+  @override
+  String get subtaskEdit => 'Edytuj podzadanie';
+
+  @override
+  String get subtaskDetails => 'Opis';
+
+  @override
+  String get subtaskClose => 'Ukończ podzadanie';
+
+  @override
+  String get subtaskRemoved => 'Podzadanie ukończone';
+
+  @override
+  String get timerEndedBody => 'Czas minął. Sprawdź minutnik w Denoti.';
+
+  @override
+  String get buildLabel => 'Kompilacja';
+
+  @override
+  String get workTimer => 'Minutnik';
+
+  @override
+  String get workEndTime => 'Godzina zakończenia';
+
+  @override
+  String get workTimerReset => 'Wyzeruj minutnik';
+
+  @override
+  String get workTimerResetHint =>
+      'Minutnik i naliczony czas zostaną wyzerowane.';
+
+  @override
+  String get workTimerExpired => 'Czas minął';
+
+  @override
+  String get workTimerAlert => 'Powiadom po upływie czasu';
+
+  @override
+  String get workTimerRunning => 'W toku';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Ukończyć zadanie i usunąć jego podzadania?';
 }

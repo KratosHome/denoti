@@ -17,90 +17,106 @@ class _RepeatPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(9, 8, 16, 12),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        key: const ValueKey('repeat-back'),
-                        tooltip: Strings.of(context).back,
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: _lavender,
-                          size: 20,
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: _title.copyWith(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+    return _PlanForm(
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(9, 8, 16, 12),
+        child: Row(
+          children: [
+            IconButton(
+              key: const ValueKey('repeat-back'),
+              tooltip: Strings.of(context).back,
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _lavender,
+                size: 20,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                title,
+                style: _title.copyWith(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: children,
-                    ),
-                  ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      action: Row(
+        children: [
+          if (cancelKey case final key?) ...[
+            Flexible(
+              flex: 2,
+              child: TextButton(
+                key: ValueKey(key),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  foregroundColor: _lavender,
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: Row(
-                    children: [
-                      if (cancelKey case final key?) ...[
-                        Flexible(
-                          flex: 2,
-                          child: TextButton(
-                            key: ValueKey(key),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size.fromHeight(52),
-                              foregroundColor: _lavender,
-                            ),
-                            onPressed: () => Navigator.pop(context),
-                            child: Text(
-                              Strings.of(context).cancel,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Expanded(
-                        flex: 3,
-                        child: FilledButton(
-                          key: ValueKey(actionKey),
-                          onPressed: onApply,
-                          style: _planActionStyle,
-                          child: Text(action, textAlign: TextAlign.center),
-                        ),
-                      ),
-                    ],
-                  ),
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  Strings.of(context).cancel,
+                  textAlign: TextAlign.center,
                 ),
-              ],
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Expanded(
+            flex: 3,
+            child: FilledButton(
+              key: ValueKey(actionKey),
+              onPressed: onApply,
+              style: _planActionStyle,
+              child: Text(action, textAlign: TextAlign.center),
             ),
           ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
         ),
       ),
     );
   }
+}
+
+class _PlanForm extends StatelessWidget {
+  const _PlanForm({
+    this.header,
+    this.keyboardVisible,
+    required this.action,
+    required this.child,
+  });
+
+  final Widget? header;
+  final bool? keyboardVisible;
+  final Widget action, child;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      minimum: const EdgeInsets.only(bottom: 8),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: EditorFrame(
+            header: header,
+            action: action,
+            actionPadding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            keyboardVisible: keyboardVisible,
+            child: child,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 final _planActionStyle = FilledButton.styleFrom(

@@ -3,10 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'data/journal_store.dart';
+import 'day_page.dart';
 import 'l10n/generated/strings.dart';
+import 'ui/editor_frame.dart';
 import 'ui/journal_shell.dart';
+import 'ui/keyboard_dismiss.dart';
 import 'ui/alarm_screen.dart';
 import 'ui/languages.dart';
+import 'ui/native_services.dart';
 import 'ui/protection.dart' as security;
 import 'ui/protection_gate.dart';
 import 'welcome_page.dart';
@@ -116,18 +120,135 @@ class _Application extends StatelessWidget {
           brightness: Brightness.dark,
           seedColor: const Color(0xFFC2B0FF),
         ),
-        snackBarTheme: const SnackBarThemeData(
-          behavior: SnackBarBehavior.floating,
-          insetPadding: EdgeInsets.fromLTRB(18, 8, 18, 110),
+      ),
+      builder: (context, child) {
+        Widget page = child!;
+        if (guarded) {
+          page = ProtectionGate(child: page);
+          if (hasAppleServices) page = AlarmHost(store: store, child: page);
+        }
+        return _KeyboardViewport(child: page);
+      },
+      home: home,
+    );
+  }
+}
+
+// Flutter reveals the caret when the keyboard grows. Rotating into
+// landscape shrinks the keyboard but can shrink the viewport even more.
+class _KeyboardViewport extends StatefulWidget {
+  const _KeyboardViewport({required this.child});
+  final Widget child;
+
+  @override
+  State<_KeyboardViewport> createState() => _KeyboardViewportState();
+}
+
+class _KeyboardViewportState extends State<_KeyboardViewport> {
+  Size _viewport = Size.zero;
+  bool _inline = false;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_fieldChanged);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_fieldChanged);
+    super.dispose();
+  }
+
+  void _fieldChanged() {
+    final field = FocusManager.instance.primaryFocus?.context
+        ?.findAncestorStateOfType<EditableTextState>();
+    // Keep the bar in place during the keyboard's closing animation.
+    if (field == null) return;
+    final editor = field.context.findAncestorWidgetOfExactType<EditorFrame>();
+    final inline =
+        editor?.handlesKeyboard == true ||
+        field.context.findAncestorWidgetOfExactType<DayPage>() != null;
+    if (inline != _inline) setState(() => _inline = inline);
+  }
+
+  void _revealCursor(Size viewport, double inset) {
+    final previous = _viewport;
+    _viewport = viewport;
+    if (previous == Size.zero || inset == 0 || previous == viewport) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || viewport != _viewport) return;
+      final focus = FocusManager.instance.primaryFocus?.context;
+      final field = focus?.findAncestorStateOfType<EditableTextState>();
+      if (field == null || !field.widget.focusNode.hasFocus) return;
+      final selection = field.widget.controller.selection;
+      if (!selection.isValid) return;
+      final render = field.renderEditable;
+      if (!render.attached || !render.hasSize) return;
+      if (render.size.height + 36 <= viewport.height) {
+        Scrollable.ensureVisible(field.context, alignment: .5);
+      }
+      field.bringIntoView(selection.extent);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom;
+    final show = keyboard > 0 && !_inline;
+    final visible = media.size.height - keyboard;
+    // In landscape keep the full height for the caret and note toolbar.
+    final side = show && visible < 280 && media.size.width >= 560;
+    final rail = side ? 48.0 : 0.0;
+    final bar = show && !side ? 44.0 : 0.0;
+    final width = media.size.width - rail;
+    _revealCursor(Size(width, visible - bar), keyboard);
+    return SnackBarTheme(
+      data: _viewport.height < 240
+          ? const SnackBarThemeData(behavior: SnackBarBehavior.fixed)
+          : const SnackBarThemeData(
+              behavior: SnackBarBehavior.floating,
+              insetPadding: EdgeInsets.fromLTRB(18, 8, 18, 110),
+            ),
+      child: ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Padding(
+              padding: EdgeInsetsDirectional.only(end: rail),
+              child: MediaQuery(
+                data: media.copyWith(
+                  size: Size(width, media.size.height),
+                  viewInsets: media.viewInsets.copyWith(bottom: keyboard + bar),
+                ),
+                child: widget.child,
+              ),
+            ),
+            if (show)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: keyboard,
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: SizedBox(
+                      height: 44,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: KeyboardDismissButton(showLabel: !side),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
-      builder: (context, child) => guarded
-          ? AlarmHost(
-              store: store,
-              child: ProtectionGate(child: child!),
-            )
-          : child!,
-      home: home,
     );
   }
 }

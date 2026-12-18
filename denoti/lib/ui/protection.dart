@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../data/journal_store.dart';
+import 'native_services.dart';
 
 const protectionChannel = MethodChannel('app.denoti.journal/protection');
 const _privacy = OptionalMethodChannel('app.denoti.journal/privacy');
@@ -44,23 +47,55 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _timer;
   final _away = Stopwatch();
   DateTime? _left;
+  final bool _mac =
+      hasAppleServices && defaultTargetPlatform == TargetPlatform.macOS;
+  int _windowEpoch = 0;
+
+  // A Mac window can be read alongside another app. Only an authenticated
+  // session can opt out of the native cover. -1 means no password is set.
+  int get _windowDelay {
+    if (loading || busy || failed || missing || locked) return 0;
+    return enabled ? delay : -1;
+  }
+
+  Future<void> _updateWindow() async {
+    if (!_mac) return;
+    try {
+      await _privacy.invokeMethod<void>('inactiveDelay', _windowDelay);
+    } on PlatformException {
+      // Flutter still enforces the lock if AppKit is shutting down.
+    }
+  }
 
   void start() {
     WidgetsBinding.instance.addObserver(this);
     _privacy.setMethodCallHandler((call) async {
-      if (call.method == 'inactive') _conceal(background: !_prompt);
-      if (call.method == 'resumed') _resume();
+      if (_mac &&
+          call.arguments is int &&
+          (call.method == 'inactive' || call.method == 'resumed')) {
+        _windowEpoch = call.arguments as int;
+      }
+      switch (call.method) {
+        case 'inactive':
+          _conceal(background: !_prompt);
+        case 'resumed':
+          _resume();
+        case 'close':
+          if (_mac) lock();
+      }
     });
     unawaited(load());
     _ready();
   }
 
   void _ready() {
+    if (!hasAppleServices) return;
     final frame = _visibility;
+    final epoch = _windowEpoch;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_disposed || obscured || frame != _visibility) return;
       try {
-        await _privacy.invokeMethod<void>('ready');
+        await _privacy.invokeMethod<void>('ready', _mac ? epoch : null);
       } on PlatformException {
         // The native cover stays up until the next successful foreground frame.
       }
@@ -73,6 +108,17 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
     failed = false;
     loading = true;
     await _request('status', const {});
+  }
+
+  // A restored protected journal cannot be opened without its original vault.
+  // An unreadable marker is never evidence that protection is disabled.
+  bool get _canOpenWithoutVault {
+    if (hasAppleServices || enabled) return false;
+    try {
+      return !_store.requiresProtection;
+    } on Object {
+      return false;
+    }
   }
 
   Future<String?> run(
@@ -97,6 +143,7 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
         (action == 'setBiometric' && args['value'] == true) ||
         (const {'disable', 'change', 'setBiometric'}.contains(action) &&
             args['current'] == null);
+    unawaited(_updateWindow());
     notifyListeners();
     try {
       final data = await _channel.invokeMapMethod<String, dynamic>(
@@ -145,8 +192,15 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
       if (!locked) hasOpened = true;
       if (interrupted) return 'cancelled';
       return accepted ? null : (data['error'] as String? ?? 'denied');
-    } on Object {
+    } on Object catch (error) {
       if (!_disposed) {
+        if (action == 'status' &&
+            error is MissingPluginException &&
+            _canOpenWithoutVault) {
+          locked = false;
+          hasOpened = true;
+          return null;
+        }
         failed = true;
         locked = true;
         _generation++;
@@ -159,6 +213,12 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
         _creating = false;
         busy = false;
         loading = false;
+        if (_mac && obscured && _windowDelay == -1) {
+          // Status may have arrived after the window lost focus.
+          obscured = false;
+          _ready();
+        }
+        unawaited(_updateWindow());
         notifyListeners();
       }
     }
@@ -173,6 +233,7 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
     // protection marker agree. Keep the journal hidden until the reply.
     if (_creating) loading = true;
     FocusManager.instance.primaryFocus?.unfocus();
+    unawaited(_updateWindow());
     notifyListeners();
     if (!_creating) unawaited(_invalidate());
   }
@@ -192,16 +253,20 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
         _resume();
       case AppLifecycleState.inactive:
         // The system biometric dialog itself makes iOS temporarily inactive.
-        _conceal(background: false);
-      case AppLifecycleState.hidden ||
-          AppLifecycleState.paused ||
-          AppLifecycleState.detached:
+        _conceal(background: _mac && !_prompt);
+      case AppLifecycleState.detached:
+        if (_mac) {
+          lock();
+        } else {
+          _conceal(background: true);
+        }
+      case AppLifecycleState.hidden || AppLifecycleState.paused:
         _conceal(background: true);
     }
   }
 
   void _conceal({required bool background}) {
-    if (!obscured) {
+    if (!obscured && (!_mac || _windowDelay == 0)) {
       _visibility++;
       obscured = true;
       notifyListeners();
@@ -220,6 +285,11 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _resume() {
+    if (!hasAppleServices && !locked && !enabled && !_canOpenWithoutVault) {
+      locked = true;
+      failed = true;
+      notifyListeners();
+    }
     if (_away.isRunning) {
       final limit = Duration(seconds: delay);
       // Dart timers can be suspended while iOS freezes a background process.

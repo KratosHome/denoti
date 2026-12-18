@@ -16,6 +16,7 @@ import '../data/markdown_file.dart';
 import '../data/note_markdown.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
+import 'native_services.dart';
 import 'note_format.dart';
 import 'note_links.dart';
 
@@ -414,15 +415,16 @@ class _NotesPageState extends State<NotesPage> {
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    IconButton(
-                      key: const ValueKey('notes-import'),
-                      tooltip: s.notesImportFile,
-                      onPressed: _importFile,
-                      icon: const Icon(
-                        Icons.file_open_outlined,
-                        color: _lavender,
+                    if (hasAppleServices)
+                      IconButton(
+                        key: const ValueKey('notes-import'),
+                        tooltip: s.notesImportFile,
+                        onPressed: _importFile,
+                        icon: const Icon(
+                          Icons.file_open_outlined,
+                          color: _lavender,
+                        ),
                       ),
-                    ),
                     IconButton(
                       key: const ValueKey('notes-tasks'),
                       tooltip: s.notesForTask,
@@ -605,7 +607,7 @@ class _NotesPageState extends State<NotesPage> {
     return _EmptyNotes(
       onCreate: _open,
       forDay: scope?.filterDay != null,
-      onImport: scope == null ? _importFile : null,
+      onImport: scope == null && hasAppleServices ? _importFile : null,
     );
   }
 
@@ -622,9 +624,8 @@ class _NotesPageState extends State<NotesPage> {
             onLink: _chooseExisting,
           )
         : null;
-    final embedded =
-        MediaQuery.sizeOf(context).height < 420 ||
-        MediaQuery.textScalerOf(context).scale(16) > 24;
+    final short = MediaQuery.sizeOf(context).height < 500;
+    final embedded = short || MediaQuery.textScalerOf(context).scale(16) > 24;
     return SafeArea(
       key: scope == null || widget.choosing
           ? null
@@ -651,16 +652,25 @@ class _NotesPageState extends State<NotesPage> {
                     if (embedded && actions != null)
                       SliverToBoxAdapter(child: actions),
                     if (_failed || _items.isEmpty)
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            24,
-                            25,
-                            24,
-                            scope == null ? 112 : 44,
+                      SliverLayoutBuilder(
+                        builder: (context, bounds) => SliverToBoxAdapter(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight:
+                                  (bounds.viewportMainAxisExtent -
+                                          bounds.precedingScrollExtent)
+                                      .clamp(0, double.infinity),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                24,
+                                short ? 12 : 25,
+                                24,
+                                scope == null ? 112 : 44,
+                              ),
+                              child: Center(child: _emptyState()),
+                            ),
                           ),
-                          child: Center(child: _emptyState()),
                         ),
                       )
                     else
@@ -809,82 +819,84 @@ class _EmptyNotes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final short = MediaQuery.sizeOf(context).height < 500;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ExcludeSemantics(
-          child: SizedBox(
-            width: 174,
-            height: 136,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: 116,
-                  height: 116,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0x16c2b0ff),
+        if (!short)
+          ExcludeSemantics(
+            child: SizedBox(
+              width: 174,
+              height: 136,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 116,
+                    height: 116,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0x16c2b0ff),
+                    ),
                   ),
-                ),
-                Transform.translate(
-                  offset: const Offset(-12, 6),
-                  child: Transform.rotate(
-                    angle: -.19,
-                    child: Container(
-                      width: 71,
-                      height: 86,
-                      decoration: BoxDecoration(
-                        color: const Color(0xff3b355d),
-                        border: Border.all(color: const Color(0xff5b527a)),
-                        borderRadius: BorderRadius.circular(16),
+                  Transform.translate(
+                    offset: const Offset(-12, 6),
+                    child: Transform.rotate(
+                      angle: -.19,
+                      child: Container(
+                        width: 71,
+                        height: 86,
+                        decoration: BoxDecoration(
+                          color: const Color(0xff3b355d),
+                          border: Border.all(color: const Color(0xff5b527a)),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Transform.translate(
-                  offset: const Offset(9, -5),
-                  child: Transform.rotate(
-                    angle: .12,
-                    child: Container(
-                      width: 74,
-                      height: 91,
-                      decoration: BoxDecoration(
-                        color: const Color(0xff282445),
-                        border: Border.all(color: _lavender, width: 1.4),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: const Icon(
-                        Icons.edit_note_rounded,
-                        color: _lavender,
-                        size: 48,
+                  Transform.translate(
+                    offset: const Offset(9, -5),
+                    child: Transform.rotate(
+                      angle: .12,
+                      child: Container(
+                        width: 74,
+                        height: 91,
+                        decoration: BoxDecoration(
+                          color: const Color(0xff282445),
+                          border: Border.all(color: _lavender, width: 1.4),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.edit_note_rounded,
+                          color: _lavender,
+                          size: 48,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const Positioned(
-                  right: 10,
-                  top: 4,
-                  child: Icon(
-                    Icons.auto_awesome_rounded,
-                    color: Color(0xfff8cd86),
-                    size: 25,
+                  const Positioned(
+                    right: 10,
+                    top: 4,
+                    child: Icon(
+                      Icons.auto_awesome_rounded,
+                      color: Color(0xfff8cd86),
+                      size: 25,
+                    ),
                   ),
-                ),
-                const Positioned(
-                  left: 7,
-                  bottom: 25,
-                  child: Icon(
-                    Icons.auto_awesome_rounded,
-                    color: _mint,
-                    size: 17,
+                  const Positioned(
+                    left: 7,
+                    bottom: 25,
+                    child: Icon(
+                      Icons.auto_awesome_rounded,
+                      color: _mint,
+                      size: 17,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 18),
+        if (!short) const SizedBox(height: 18),
         Text(
           forDay ? s.notesNoneForDay : s.notesEmptyTitle,
           style: _heading.copyWith(fontSize: 24),
@@ -892,14 +904,14 @@ class _EmptyNotes extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
+          constraints: BoxConstraints(maxWidth: short ? 510 : 320),
           child: Text(
             forDay ? s.noteLinkDayHint : s.notesEmptyBody,
             style: const TextStyle(color: _soft, fontSize: 16, height: 1.55),
             textAlign: TextAlign.center,
           ),
         ),
-        const SizedBox(height: 28),
+        SizedBox(height: short ? 14 : 28),
         FilledButton.icon(
           key: const ValueKey('note-create'),
           style: FilledButton.styleFrom(
@@ -957,7 +969,7 @@ class _NoteMenu extends StatelessWidget {
       itemBuilder: (_) => [
         for (final action in [
           _NoteAction.pin,
-          _NoteAction.export,
+          if (hasAppleServices) _NoteAction.export,
           if (canUnlink) _NoteAction.unlink,
           _NoteAction.delete,
         ])

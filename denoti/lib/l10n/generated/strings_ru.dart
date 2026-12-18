@@ -1169,6 +1169,9 @@ class StringsRu extends Strings {
   String get dayDraftError => 'Не удалось сохранить черновик на устройстве.';
 
   @override
+  String get dayInvalidFields => 'Проверь значения в полях сфер';
+
+  @override
   String get dayDeleteError => 'Не удалось удалить запись. Попробуй ещё раз.';
 
   @override
@@ -1676,6 +1679,10 @@ class StringsRu extends Strings {
 
   @override
   String get voiceError => 'Аудио недоступно. Попробуй ещё раз.';
+
+  @override
+  String get voiceDraftSaved =>
+      'Голосовая запись сохранена в черновике за день';
 
   @override
   String get mediaNoSpace =>
@@ -2536,4 +2543,71 @@ class StringsRu extends Strings {
   @override
   String get notesFileUnsupported =>
       'На этом устройстве выбор файлов недоступен.';
+
+  @override
+  String get hideKeyboard => 'Скрыть клавиатуру';
+
+  @override
+  String get localDevice => 'Записи только на этом устройстве';
+
+  @override
+  String get settingsDevice => 'На этом устройстве';
+
+  @override
+  String get storagePrivacy =>
+      'Записи хранятся на этом устройстве. Denoti не отправляет их на свои серверы. Синхронизация между устройствами пока недоступна.';
+
+  @override
+  String get sourceCode => 'Исходный код на GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'Разовые и повторяющиеся задачи.';
+
+  @override
+  String get subtaskList => 'Подзадачи';
+
+  @override
+  String get subtaskAdd => 'Добавить подзадачу';
+
+  @override
+  String get subtaskEdit => 'Изменить подзадачу';
+
+  @override
+  String get subtaskDetails => 'Описание';
+
+  @override
+  String get subtaskClose => 'Завершить подзадачу';
+
+  @override
+  String get subtaskRemoved => 'Подзадача завершена';
+
+  @override
+  String get timerEndedBody => 'Время вышло. Проверь таймер в Denoti.';
+
+  @override
+  String get buildLabel => 'Сборка';
+
+  @override
+  String get workTimer => 'Таймер';
+
+  @override
+  String get workEndTime => 'Время окончания';
+
+  @override
+  String get workTimerReset => 'Сбросить таймер';
+
+  @override
+  String get workTimerResetHint => 'Таймер и накопленное время будут сброшены.';
+
+  @override
+  String get workTimerExpired => 'Время вышло';
+
+  @override
+  String get workTimerAlert => 'Уведомить об окончании';
+
+  @override
+  String get workTimerRunning => 'Идёт отсчёт';
+
+  @override
+  String get subtaskClearConfirm => 'Завершить задачу и удалить её подзадачи?';
 }

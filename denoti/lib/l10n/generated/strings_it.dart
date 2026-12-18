@@ -1173,6 +1173,9 @@ class StringsIt extends Strings {
   String get dayDraftError => 'Impossibile salvare la bozza sul dispositivo.';
 
   @override
+  String get dayInvalidFields => 'Controlla i valori nei campi degli ambiti';
+
+  @override
   String get dayDeleteError => 'Impossibile eliminare la pagina. Riprova.';
 
   @override
@@ -1685,6 +1688,10 @@ class StringsIt extends Strings {
 
   @override
   String get voiceError => 'Audio non disponibile. Riprova.';
+
+  @override
+  String get voiceDraftSaved =>
+      'Registrazione vocale salvata nella bozza del giorno';
 
   @override
   String get mediaNoSpace =>
@@ -2552,4 +2559,73 @@ class StringsIt extends Strings {
   @override
   String get notesFileUnsupported =>
       'La selezione dei file non è disponibile su questo dispositivo.';
+
+  @override
+  String get hideKeyboard => 'Nascondi tastiera';
+
+  @override
+  String get localDevice => 'Pagine solo su questo dispositivo';
+
+  @override
+  String get settingsDevice => 'Su questo dispositivo';
+
+  @override
+  String get storagePrivacy =>
+      'Le tue pagine vengono salvate su questo dispositivo. Denoti non le invia ai propri server. La sincronizzazione tra dispositivi non è ancora disponibile.';
+
+  @override
+  String get sourceCode => 'Codice sorgente su GitHub';
+
+  @override
+  String get welcomeTasksDetail => 'Attività singole e ricorrenti.';
+
+  @override
+  String get subtaskList => 'Sottoattività';
+
+  @override
+  String get subtaskAdd => 'Aggiungi sottoattività';
+
+  @override
+  String get subtaskEdit => 'Modifica sottoattività';
+
+  @override
+  String get subtaskDetails => 'Descrizione';
+
+  @override
+  String get subtaskClose => 'Completa sottoattività';
+
+  @override
+  String get subtaskRemoved => 'Sottoattività completata';
+
+  @override
+  String get timerEndedBody => 'Tempo scaduto. Controlla il timer in Denoti.';
+
+  @override
+  String get buildLabel => 'Build';
+
+  @override
+  String get workTimer => 'Timer';
+
+  @override
+  String get workEndTime => 'Ora di fine';
+
+  @override
+  String get workTimerReset => 'Azzera timer';
+
+  @override
+  String get workTimerResetHint =>
+      'Il timer e il tempo trascorso verranno azzerati.';
+
+  @override
+  String get workTimerExpired => 'Tempo scaduto';
+
+  @override
+  String get workTimerAlert => 'Avvisami allo scadere del tempo';
+
+  @override
+  String get workTimerRunning => 'In corso';
+
+  @override
+  String get subtaskClearConfirm =>
+      'Completare l’attività ed eliminare le sue sottoattività?';
 }

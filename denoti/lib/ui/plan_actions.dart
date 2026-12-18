@@ -88,7 +88,8 @@ Future<_Action?> _chooseAction(
       DateFormat.MMMd(s.localeName).format(item.date),
       _time(context, item.plan.minutes),
       _repeat(context, item.plan),
-      if (item.plan.notifyBefore != null) _leadLabel(s, item.plan.notifyBefore),
+      if (hasAppleServices && item.plan.notifyBefore != null)
+        _leadLabel(s, item.plan.notifyBefore),
       if (area != null) areaTitle(s, area),
     ].join(' · '),
     options: [

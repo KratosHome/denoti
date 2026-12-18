@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoDatePicker, CupertinoLocalizations;
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
 import 'package:flutter/services.dart';
@@ -255,6 +257,96 @@ void main() {
       expect(find.byKey(const ValueKey('plan-next-repeat')), findsNothing);
     },
   );
+
+  testWidgets(
+    'Task wheels support accessibility actions, cancel and midnight in landscape',
+    (t) async {
+      final id = store.addPlan(
+        PlanDraft(title: 'Книга', minutes: 23 * 60 + 58, start: today),
+      );
+      await open(t, size: const Size(667, 375));
+      await t.tapItem('plan-open-$id');
+      await t.tapItem('plan-action-edit');
+      await t.tapItem('plan-time');
+      final picker = _key('plan-time-picker');
+      final labels = CupertinoLocalizations.of(t.element(picker));
+      final minute = find.semantics.byValue(
+        labels.datePickerMinuteSemanticsLabel(58)!,
+      );
+      expect(t.widget<CupertinoDatePicker>(picker).use24hFormat, isTrue);
+      t.semantics.increase(minute);
+      await t.pumpAndSettle();
+      expect(
+        find.semantics.byValue(labels.datePickerMinuteSemanticsLabel(59)!),
+        findsOneWidget,
+      );
+      await t.tapItem('plan-time-cancel');
+      await t.tapItem('plan-time');
+      expect(minute, findsOneWidget);
+      final wheels = find.descendant(
+        of: picker,
+        matching: find.byType(ListWheelScrollView),
+      );
+      for (final wheel in [wheels.first, wheels.last]) {
+        await t.tapAt(t.getCenter(wheel) + const Offset(0, 36));
+        await t.pumpAndSettle();
+      }
+      await t.tapItem('plan-time-done');
+      expect(occurrence(0).plan.minutes, 23 * 60 + 58);
+      await t.tapItem('plan-save');
+      expect(occurrence(0).plan.minutes, 59);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('A new task follows the 24-hour system override after rotation', (
+    t,
+  ) async {
+    store.setLanguage('en');
+    t.platformDispatcher.alwaysUse24HourFormatTestValue = true;
+    addTearDown(t.platformDispatcher.clearAlwaysUse24HourTestValue);
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await open(t, size: const Size(320, 568));
+    await t.tapItem('plan-add');
+    await t.setTitle('Walk');
+    await t.tapItem('plan-time');
+    final picker = t.widget<CupertinoDatePicker>(_key('plan-time-picker'));
+    expect(picker.use24hFormat, isTrue);
+    final before = picker.initialDateTime;
+    final wheels = find.descendant(
+      of: _key('plan-time-picker'),
+      matching: find.byType(ListWheelScrollView),
+    );
+    await t.tapAt(t.getCenter(wheels.last) + const Offset(0, 36));
+    await t.pumpAndSettle();
+    t.view.physicalSize = const Size(568, 320);
+    await t.pumpAndSettle();
+    await t.tapItem('plan-time-done');
+    await t.tapItem('plan-save');
+    expect(
+      occurrence(0).plan.minutes,
+      before.hour * 60 + (before.minute + 1) % 60,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('The Mac 12-hour picker saves AM separately from PM', (t) async {
+    store.setLanguage('en');
+    final id = store.addPlan(
+      PlanDraft(title: 'Book', minutes: 12 * 60 + 7, start: today),
+    );
+    await open(t, size: const Size(1050, 740));
+    await t.tapItem('plan-open-$id');
+    await t.tapItem('plan-action-edit');
+    await t.tapItem('plan-time');
+    final picker = _key('plan-time-picker');
+    expect(t.widget<CupertinoDatePicker>(picker).use24hFormat, isFalse);
+    await t.tap(find.descendant(of: picker, matching: find.text('AM')));
+    await t.pumpAndSettle();
+    await t.tapItem('plan-time-done');
+    await t.tapItem('plan-save');
+    expect(occurrence(0).plan.minutes, 7);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('Choosing a date and a typed time saves the local schedule', (
     tester,

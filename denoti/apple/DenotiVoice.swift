@@ -46,7 +46,50 @@ private enum VoiceFiles {
   static let root = FileManager.default.temporaryDirectory
     .appendingPathComponent("denoti-voice", isDirectory: true)
 
-  static func render(_ parts: [URL]) throws -> Data {
+  struct Segment {
+    let url: URL
+    let elapsed: TimeInterval
+  }
+  typealias Clip = (bytes: Data, duration: TimeInterval)
+
+  static func duration(of url: URL) throws -> TimeInterval {
+    let file = try AVAudioFile(forReading: url)
+    let seconds = Double(file.length) / file.processingFormat.sampleRate
+    guard seconds.isFinite, seconds > 0 else { throw VoiceFailure.tooShort }
+    return seconds
+  }
+
+  static func render(_ segments: [Segment]) async throws -> Clip {
+    var parts: [URL] = []
+    var seconds: TimeInterval = 0
+    // The last container header can still be pending after stop. Bound the
+    // wait for the whole take, off the main actor, and keep originals for retry.
+    var delays = [UInt64(20), 40, 80, 160, 320].makeIterator()
+    for segment in segments {
+      while true {
+        try Task.checkCancellation()
+        do {
+          seconds += try duration(of: segment.url)
+          parts.append(segment.url)
+          break
+        } catch {
+          let failure = VoiceFailure.from(error)
+          if failure == .noSpace { throw error }
+          guard let delay = delays.next() else {
+            // A tap on resume immediately followed by pause can yield no frames.
+            let size = try? segment.url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+            if segment.elapsed <= 0.1, failure == .tooShort || size == 0 { break }
+            throw error
+          }
+          try await Task.sleep(nanoseconds: delay * 1_000_000)
+        }
+      }
+    }
+    guard seconds >= 0.1 else { throw VoiceFailure.tooShort }
+    return (try combine(parts), seconds)
+  }
+
+  private static func combine(_ parts: [URL]) throws -> Data {
     guard let first = parts.first else { throw VoiceFailure.tooShort }
     if parts.count == 1, first.pathExtension == "m4a" { return try Data(contentsOf: first) }
     let folder = first.deletingLastPathComponent()
@@ -72,13 +115,53 @@ private enum VoiceFiles {
     }
     for file in parts {
       let input = try AVAudioFile(forReading: file)
-      guard input.processingFormat == buffer.format else { throw VoiceFailure.failed }
+      if input.processingFormat != buffer.format {
+        try convert(input, to: out, using: buffer)
+        continue
+      }
       while input.framePosition < input.length {
         try Task.checkCancellation()
-        try input.read(into: buffer, frameCount: buffer.frameCapacity)
+        let count = min(AVAudioFramePosition(buffer.frameCapacity), input.length - input.framePosition)
+        try input.read(into: buffer, frameCount: AVAudioFrameCount(count))
         if buffer.frameLength == 0 { break }
         try out.write(from: buffer)
       }
+    }
+  }
+
+  // A change of input route between pauses can change the hardware format.
+  private static func convert(
+    _ input: AVAudioFile, to out: AVAudioFile, using buffer: AVAudioPCMBuffer
+  ) throws {
+    guard let converter = AVAudioConverter(from: input.processingFormat, to: buffer.format),
+          let source = AVAudioPCMBuffer(pcmFormat: input.processingFormat, frameCapacity: 8192)
+    else { throw VoiceFailure.failed }
+    converter.downmix = true
+    while true {
+      try Task.checkCancellation()
+      var readError: Error?
+      var conversionError: NSError?
+      let status = converter.convert(to: buffer, error: &conversionError) { count, state in
+        let remaining = input.length - input.framePosition
+        if remaining > 0 {
+          do {
+            let frames = min(AVAudioFramePosition(min(count, source.frameCapacity)), remaining)
+            try input.read(into: source, frameCount: AVAudioFrameCount(frames))
+            if source.frameLength > 0 {
+              state.pointee = .haveData
+              return source
+            }
+          } catch { readError = error }
+        }
+        state.pointee = .endOfStream
+        return nil
+      }
+      if let readError { throw readError }
+      if let conversionError { throw conversionError }
+      guard status != .error else { throw VoiceFailure.failed }
+      if buffer.frameLength > 0 { try out.write(from: buffer) }
+      if status == .endOfStream { return }
+      guard buffer.frameLength > 0 else { throw VoiceFailure.failed }
     }
   }
 }
@@ -90,9 +173,9 @@ final class DenotiVoice: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDelegat
   private var recorder: AVAudioRecorder?
   private var player: AVAudioPlayer?
   private var folder: URL?
-  private var segments: [URL] = []
+  private var segments: [VoiceFiles.Segment] = []
   private var recorded: TimeInterval = 0
-  private var render: Task<Data, Error>?
+  private var render: Task<VoiceFiles.Clip, Error>?
   private var generation = 0
   private var sessionActive = false
 
@@ -241,36 +324,36 @@ final class DenotiVoice: NSObject, AVAudioRecorderDelegate, AVAudioPlayerDelegat
     guard let input = recorder else { return }
     recorder = nil
     input.delegate = nil
-    let elapsed = input.currentTime
+    let elapsed = max(0, input.currentTime)
     input.stop()
     deactivate()
+    segments.append(.init(url: input.url, elapsed: elapsed))
     do {
-      let file = try AVAudioFile(forReading: input.url)
-      let duration = Double(file.length) / file.processingFormat.sampleRate
-      guard duration.isFinite && duration > 0 else { throw VoiceFailure.tooShort }
+      let duration = try VoiceFiles.duration(of: input.url)
       recorded = min(Self.limit, recorded + duration)
-      segments.append(input.url)
     } catch {
-      try? FileManager.default.removeItem(at: input.url)
-      if elapsed > 0.1 || VoiceFailure.from(error) == .noSpace { throw error }
+      recorded = min(Self.limit, recorded + elapsed)
+      if VoiceFailure.from(error) == .noSpace { throw error }
     }
   }
 
   private func process(finish: Bool, position: Double, result: @escaping FlutterResult) throws {
-    guard recorded >= 0.1 else { throw VoiceFailure.tooShort }
+    guard !segments.isEmpty else { throw VoiceFailure.tooShort }
     let token = generation
     let parts = segments
-    let work = Task.detached(priority: .userInitiated) { try VoiceFiles.render(parts) }
+    let work = Task.detached(priority: .userInitiated) { try await VoiceFiles.render(parts) }
     render = work
     Task {
       do {
-        let data = try await work.value
+        let (data, seconds) = try await work.value
         guard token == generation else { throw VoiceFailure.interrupted }
         render = nil
+        recorded = min(Self.limit, seconds)
         if finish {
           guard !data.isEmpty else { throw VoiceFailure.failed }
           let duration = Int((recorded * 1000).rounded())
-          cancel()
+          // Flutter releases the take with cancel after accepting the result.
+          // If delivery fails, finish can be retried with the same segments.
           result(["bytes": FlutterStandardTypedData(bytes: data), "durationMs": duration])
         } else {
           try play(AVAudioPlayer(data: data), at: position)

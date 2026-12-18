@@ -5,6 +5,7 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_settings.dart';
 import 'languages.dart';
+import 'native_services.dart';
 import 'plans_page.dart';
 import 'protection.dart';
 import 'protection_page.dart';
@@ -119,63 +120,66 @@ class _SettingsPageState extends State<SettingsPage> {
                       detail: Text(s.dayGoalWeek),
                       onTap: widget.onGoals,
                     ),
-                    _Row(
-                      key: const ValueKey('settings-journal'),
-                      icon: Icons.menu_book_rounded,
-                      color: const Color(0xff76ddc1),
-                      title: s.journalPromptTitle,
-                      detail: Text(
-                        journalPromptSummary(context, store.journalReminder),
+                    if (hasAppleServices) ...[
+                      _Row(
+                        key: const ValueKey('settings-journal'),
+                        icon: Icons.menu_book_rounded,
+                        color: const Color(0xff76ddc1),
+                        title: s.journalPromptTitle,
+                        detail: Text(
+                          journalPromptSummary(context, store.journalReminder),
+                        ),
+                        onTap: _journal,
                       ),
-                      onTap: _journal,
-                    ),
-                    _Row(
-                      key: const ValueKey('settings-reminders'),
-                      icon: Icons.notifications_none_rounded,
-                      color: const Color(0xffffd598),
-                      title: s.journalOtherReminders,
-                      detail: ActiveReminderCount(store: store),
-                      onTap: widget.onReminders,
-                    ),
-                    _Row(
-                      key: const ValueKey('settings-sounds'),
-                      icon: Icons.graphic_eq_rounded,
-                      color: const Color(0xffc2b0ff),
-                      title: s.alertSounds,
-                      detail: Text(
-                        changedSounds == 0
-                            ? s.settingsSystemSounds
-                            : '${s.settingsCustomSounds} · ${number.format(changedSounds)}',
+                      _Row(
+                        key: const ValueKey('settings-reminders'),
+                        icon: Icons.notifications_none_rounded,
+                        color: const Color(0xffffd598),
+                        title: s.journalOtherReminders,
+                        detail: ActiveReminderCount(store: store),
+                        onTap: widget.onReminders,
                       ),
-                      onTap: _sounds,
-                    ),
+                      _Row(
+                        key: const ValueKey('settings-sounds'),
+                        icon: Icons.graphic_eq_rounded,
+                        color: const Color(0xffc2b0ff),
+                        title: s.alertSounds,
+                        detail: Text(
+                          changedSounds == 0
+                              ? s.settingsSystemSounds
+                              : '${s.settingsCustomSounds} · ${number.format(changedSounds)}',
+                        ),
+                        onTap: _sounds,
+                      ),
+                    ],
                   ],
                 ),
                 _Group(
                   title: s.settingsData,
                   rows: [
-                    _Row(
-                      key: const ValueKey('settings-protection'),
-                      icon: Icons.shield_outlined,
-                      color: const Color(0xffc2b0ff),
-                      title: s.protectTitle,
-                      detail: Text(
-                        !access.enabled
-                            ? s.settingsOff
-                            : access.biometric
-                            ? '${s.protectPassword} · ${access.method}'
-                            : s.protectPassword,
-                      ),
-                      onTap: () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (context) => ProtectionPage(
-                            key: ValueKey(
-                              ProtectionScope.of(context).generation,
+                    if (hasAppleServices)
+                      _Row(
+                        key: const ValueKey('settings-protection'),
+                        icon: Icons.shield_outlined,
+                        color: const Color(0xffc2b0ff),
+                        title: s.protectTitle,
+                        detail: Text(
+                          !access.enabled
+                              ? s.settingsOff
+                              : access.biometric
+                              ? '${s.protectPassword} · ${access.method}'
+                              : s.protectPassword,
+                        ),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (context) => ProtectionPage(
+                              key: ValueKey(
+                                ProtectionScope.of(context).generation,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
                     _Row(
                       key: const ValueKey('settings-language'),
                       icon: Icons.language_rounded,

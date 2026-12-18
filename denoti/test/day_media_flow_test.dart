@@ -142,6 +142,72 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  testWidgets(
+    'Attach during recording, save a voice-only day and replay after restart',
+    (t) async {
+      await open(t);
+      final s = Strings.of(t.element(_key('day-voice')));
+      await t.choose('day-voice');
+      await t.choose('voice-start');
+      expect(voice.state, 'recording');
+      await t.choose('voice-attach');
+
+      expect(_key('voice-timer'), findsNothing);
+      expect(_key('day-attachment-voice'), findsOneWidget);
+      expect(find.text(s.voiceDraftSaved), findsOneWidget);
+      final draft = store.readDraft(day)!;
+      expect(draft.entry, (mood: null, note: ''));
+      final audio = draft.attachments.single;
+      expect(audio.kind, AttachmentKind.voice);
+      expect(audio.durationMs, 3800);
+      expect(store.attachmentBytes(audio), voice.bytes);
+      expect(store.readBetween(day, day), isEmpty);
+
+      await t.choose('save-day');
+      expect(find.text(s.voiceDraftSaved), findsNothing);
+      await restart(t);
+      expect(store.readDraft(day), isNull);
+      expect(store.readBetween(day, day)[day], (mood: null, note: ''));
+      final saved = store.readAttachments(day, day)[day]!.single;
+      expect(saved.id, audio.id);
+      expect(store.attachmentBytes(saved), voice.bytes);
+      await t.choose('day-attachment-voice');
+      await t.choose('voice-play');
+      expect(voice.played, voice.bytes);
+      await t.choose('voice-close');
+    },
+  );
+
+  testWidgets(
+    'An invalid area value explains why a voice draft cannot be saved yet',
+    (t) async {
+      await open(t);
+      final s = Strings.of(t.element(_key('day-voice')));
+      final duration = find.descendant(
+        of: _key('area-sport-duration'),
+        matching: find.byType(EditableText),
+      );
+      await t.ensureVisible(duration);
+      await t.enterText(duration, '1441');
+      await t.pumpAndSettle();
+      await t.record();
+      final audio = store.readDraft(day)!.attachments.single;
+      expect(find.text(s.dayInvalidFields), findsOneWidget);
+      await t.choose('save-day');
+      expect(store.readAttachments(day, day), isEmpty);
+      expect(store.readDraft(day)!.attachments.single.id, audio.id);
+
+      await t.ensureVisible(duration);
+      await t.enterText(duration, '35');
+      await t.pumpAndSettle();
+      expect(find.text(s.dayInvalidFields), findsNothing);
+      await t.choose('save-day');
+      expect(store.readDraft(day), isNull);
+      expect(store.readAreasBetween(day, day)[day]!['sport']!.duration, 35);
+      expect(store.readAttachments(day, day)[day]!.single.id, audio.id);
+    },
+  );
+
   testWidgets('Text, recording and ink survive draft and archive restarts', (
     t,
   ) async {

@@ -2320,6 +2320,12 @@ abstract class Strings {
   /// **'Couldn’t save the draft on this device.'**
   String get dayDraftError;
 
+  /// No description provided for @dayInvalidFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the values in the area fields'**
+  String get dayInvalidFields;
+
   /// No description provided for @dayDeleteError.
   ///
   /// In en, this message translates to:
@@ -3273,6 +3279,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Audio unavailable. Try again.'**
   String get voiceError;
+
+  /// No description provided for @voiceDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice recording saved to the day’s draft'**
+  String get voiceDraftSaved;
 
   /// No description provided for @mediaNoSpace.
   ///
@@ -4845,6 +4857,138 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'File selection isn’t available on this device.'**
   String get notesFileUnsupported;
+
+  /// No description provided for @hideKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide keyboard'**
+  String get hideKeyboard;
+
+  /// No description provided for @localDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries only on this device'**
+  String get localDevice;
+
+  /// No description provided for @settingsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get settingsDevice;
+
+  /// No description provided for @storagePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entries are stored on this device. Denoti does not send them to its servers. Sync between devices is not yet available.'**
+  String get storagePrivacy;
+
+  /// No description provided for @sourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code on GitHub'**
+  String get sourceCode;
+
+  /// No description provided for @welcomeTasksDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time and recurring tasks.'**
+  String get welcomeTasksDetail;
+
+  /// No description provided for @subtaskList.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtasks'**
+  String get subtaskList;
+
+  /// No description provided for @subtaskAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subtask'**
+  String get subtaskAdd;
+
+  /// No description provided for @subtaskEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subtask'**
+  String get subtaskEdit;
+
+  /// No description provided for @subtaskDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get subtaskDetails;
+
+  /// No description provided for @subtaskClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete subtask'**
+  String get subtaskClose;
+
+  /// No description provided for @subtaskRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtask completed'**
+  String get subtaskRemoved;
+
+  /// No description provided for @timerEndedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Time’s up. Check the timer in Denoti.'**
+  String get timerEndedBody;
+
+  /// No description provided for @buildLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get buildLabel;
+
+  /// No description provided for @workTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get workTimer;
+
+  /// No description provided for @workEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get workEndTime;
+
+  /// No description provided for @workTimerReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset timer'**
+  String get workTimerReset;
+
+  /// No description provided for @workTimerResetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The timer and its elapsed time will be reset.'**
+  String get workTimerResetHint;
+
+  /// No description provided for @workTimerExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Time’s up'**
+  String get workTimerExpired;
+
+  /// No description provided for @workTimerAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify when time is up'**
+  String get workTimerAlert;
+
+  /// No description provided for @workTimerRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get workTimerRunning;
+
+  /// No description provided for @subtaskClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete this task and delete its subtasks?'**
+  String get subtaskClearConfirm;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import 'build_info.dart';
 import 'data/journal_store.dart';
 import 'l10n/generated/strings.dart';
 import 'ui/area_card.dart';
@@ -16,8 +17,10 @@ import 'ui/day_media.dart';
 import 'ui/day_goal.dart';
 import 'ui/emoji_counter.dart';
 import 'ui/insights.dart' show showOlderDrafts;
+import 'ui/keyboard_dismiss.dart';
 import 'ui/notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'ui/period_history.dart';
+import 'ui/plans_page.dart' show AreaTasks;
 import 'ui/tracker_settings.dart';
 
 const _bg = Color(0xff0c1020);
@@ -35,9 +38,11 @@ class DayPage extends StatefulWidget {
   const DayPage({
     super.key,
     this.scrollController,
+    this.keyboardVisible = false,
     this.goalRevision = 0,
     this.onGoals,
     this.onGoalsChanged,
+    this.onOpenTask,
     required this.store,
     required this.today,
     required this.selected,
@@ -48,9 +53,11 @@ class DayPage extends StatefulWidget {
   });
 
   final JournalStore store;
+  final bool keyboardVisible;
   final ScrollController? scrollController;
   final DateTime today, selected;
   final ValueChanged<DateTime> onSelect;
+  final ValueChanged<PlanOccurrence>? onOpenTask;
   final VoidCallback onSave, onAreasChanged;
   final int areaRevision, goalRevision;
   final VoidCallback? onGoals, onGoalsChanged;
@@ -405,7 +412,11 @@ class _DayPageState extends State<DayPage> {
       if (clearing) _formRevision++;
     });
     widget.onSave();
-    _notify(clearing ? s.dayDeleted : s.saved);
+    // In landscape the save bar already confirms success. A floating
+    // message here would cover the button for editing the saved day.
+    if (clearing || MediaQuery.sizeOf(context).height >= 500) {
+      _notify(clearing ? s.dayDeleted : s.saved);
+    }
   }
 
   void _notify(String text) {
@@ -526,12 +537,27 @@ class _DayPageState extends State<DayPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      s.myDay,
-                      style: _title.copyWith(
-                        fontSize: 29,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          s.myDay,
+                          style: _title.copyWith(
+                            fontSize: 29,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          '${s.buildLabel} $buildVersion',
+                          key: const ValueKey('day-build'),
+                          style: const TextStyle(
+                            color: _muted,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                     Text(
                       '$prefix${DateFormat.MMMMd(s.localeName).format(_day)}',
@@ -648,6 +674,13 @@ class _DayPageState extends State<DayPage> {
             store: store,
             day: date,
             attachments: original.attachments,
+            voiceDraftSaved:
+                !_failedWrites.containsKey(date) &&
+                original.attachments.any(
+                  (a) =>
+                      a.kind == AttachmentKind.voice &&
+                      !saved.attachments.contains(a),
+                ),
             onChanged: (kind, value) {
               if (!mounted || store != widget.store) return;
               // The oldest editable day can move to the archive at midnight.
@@ -707,6 +740,31 @@ class _DayPageState extends State<DayPage> {
       count: counts[area.id] ?? 0,
     ),
   );
+
+  (JournalStore, DateTime, int)? _tasksFor;
+  Map<String, List<PlanOccurrence>> _areaTasks = {};
+
+  // One query across all cards. Editing a journal field must not expand
+  // every recurrence rule again on each keystroke.
+  List<PlanOccurrence> _tasks(String areaId, int revision) {
+    final key = (widget.store, _day, revision);
+    if (_tasksFor != key) {
+      _areaTasks = {};
+      try {
+        for (final task in widget.store.plansBetween(_day, _day)) {
+          if (task.done) continue;
+          if (task.plan.areaId case final id?) {
+            (_areaTasks[id] ??= []).add(task);
+          }
+        }
+        _tasksFor = key;
+      } on Object {
+        // Keep the day editable if a schedule cannot be loaded.
+        _tasksFor = null;
+      }
+    }
+    return _areaTasks[areaId] ?? const [];
+  }
 
   Widget _areaFields() => Column(
     key: ValueKey(('areas', _day, _formRevision)),
@@ -773,6 +831,15 @@ class _DayPageState extends State<DayPage> {
                   )
                 : AreaCard(
                     day: _day,
+                    store: widget.store,
+                    tasks: ValueListenableBuilder(
+                      valueListenable: widget.store.workRevision,
+                      builder: (_, revision, _) => AreaTasks(
+                        store: widget.store,
+                        items: _tasks(area.id, revision),
+                        onOpen: widget.onOpenTask,
+                      ),
+                    ),
                     area: area,
                     notes: _areaNotes(area, _day),
                     entry:
@@ -842,7 +909,7 @@ class _DayPageState extends State<DayPage> {
     ],
   );
 
-  Widget _saveBar(bool keyboard) {
+  Widget _saveBar(bool keyboard, {bool side = false}) {
     final original = _saved[_day];
     final saved = !_dirty && !_editing && _visible(original);
     final changedPrivate =
@@ -902,9 +969,23 @@ class _DayPageState extends State<DayPage> {
                 ],
               ),
             ),
-          if (saved)
-            Row(
-              children: [
+          if (_dirty && !_current.valid)
+            Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  s.dayInvalidFields,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xffffa1b4),
+                  ),
+                ),
+              ),
+            ),
+          Row(
+            children: [
+              if (saved) ...[
                 Expanded(
                   child: Row(
                     children: [
@@ -939,11 +1020,7 @@ class _DayPageState extends State<DayPage> {
                     label: Text(s.dayEdit, textAlign: TextAlign.center),
                   ),
                 ),
-              ],
-            )
-          else
-            Row(
-              children: [
+              ] else ...[
                 if (_editing && !_dirty)
                   IconButton(
                     tooltip: s.cancel,
@@ -965,7 +1042,16 @@ class _DayPageState extends State<DayPage> {
                   ),
                 ),
               ],
-            ),
+              if (keyboard && !side) ...[
+                const SizedBox(width: 8),
+                const KeyboardDismissButton(),
+              ],
+            ],
+          ),
+          if (keyboard && side) ...[
+            const SizedBox(height: 4),
+            const KeyboardDismissButton(),
+          ],
         ],
       ),
     );
@@ -983,7 +1069,7 @@ class _DayPageState extends State<DayPage> {
         ),
       );
 
-  Widget _journal(bool wide, bool keyboard, double available) {
+  Widget _journal(bool wide, bool keyboard, double available, bool sideSave) {
     final pin =
         !keyboard &&
         available >= 450 &&
@@ -997,21 +1083,35 @@ class _DayPageState extends State<DayPage> {
     );
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [if (pin) _header(), expanded, _saveBar(keyboard)],
+      children: [
+        if (pin) _header(),
+        expanded,
+        if (!sideSave) _saveBar(keyboard),
+      ],
     );
-    if (!wide) return column;
     return Row(
       children: [
         Expanded(child: column),
-        const SizedBox(width: 24),
-        Expanded(child: _scroll([_areaFields()], isSide: true)),
+        if (sideSave) ...[
+          const SizedBox(width: 14),
+          SizedBox(
+            width: 150,
+            child: SingleChildScrollView(
+              primary: false,
+              child: _saveBar(keyboard, side: true),
+            ),
+          ),
+        ] else if (wide) ...[
+          const SizedBox(width: 24),
+          Expanded(child: _scroll([_areaFields()], isSide: true)),
+        ],
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final keyboard = widget.keyboardVisible;
     final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
     final nav = keyboard
         ? 0.0
@@ -1052,11 +1152,22 @@ class _DayPageState extends State<DayPage> {
           bottom: false,
           child: LayoutBuilder(
             builder: (context, size) {
-              final wide = size.maxWidth >= 810;
+              final sideSave =
+                  keyboard && size.maxHeight < 240 && size.maxWidth >= 520;
+              final wide =
+                  !sideSave &&
+                  size.maxWidth >= 810 &&
+                  MediaQuery.sizeOf(context).height >= 500;
               final margin = size.maxWidth < 370 ? 14.0 : 20.0;
               return Center(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: wide ? 1000 : 560),
+                  constraints: BoxConstraints(
+                    maxWidth: wide
+                        ? 1000
+                        : sideSave
+                        ? 740
+                        : 560,
+                  ),
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(margin, 0, margin, nav),
                     child: _error
@@ -1072,7 +1183,12 @@ class _DayPageState extends State<DayPage> {
                               ],
                             ),
                           )
-                        : _journal(wide, keyboard, size.maxHeight - nav),
+                        : _journal(
+                            wide,
+                            keyboard,
+                            size.maxHeight - nav,
+                            sideSave,
+                          ),
                   ),
                 ),
               );

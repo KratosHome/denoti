@@ -52,6 +52,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
   _Mode _mode = _Mode.idle;
   final _levels = <double>[];
   bool _take = false, _busy = false, _closed = false;
+  bool _attaching = false;
   bool _startingPlayback = false;
   ProtectionController? _access;
   String? _error;
@@ -165,9 +166,9 @@ class _VoiceNoteState extends State<_VoiceNote> {
   Future<void> _refresh(int revision) async {
     if (_closed || revision != _revision) return;
     try {
-      final status = await voiceChannel.invokeMapMethod<String, dynamic>(
-        'status',
-      );
+      final status = await voiceChannel
+          .invokeMapMethod<String, dynamic>('status')
+          .timeout(const Duration(seconds: 3));
       if (_closed || revision != _revision || status == null) return;
       final mode = _Mode.values.byName(status['state'] as String);
       final elapsed = status['positionMs'] as int;
@@ -196,12 +197,17 @@ class _VoiceNoteState extends State<_VoiceNote> {
     }
   }
 
-  Future<void> _run(Future<void> Function() command) async {
+  Future<void> _run(
+    Future<void> Function() command, {
+    bool attaching = false,
+  }) async {
     if (_busy || _closed) return;
     _meter?.cancel();
     final revision = ++_revision;
     setState(() {
       _busy = true;
+      _attaching = attaching;
+      if (attaching) _mode = _Mode.paused;
       _error = null;
     });
     try {
@@ -214,9 +220,19 @@ class _VoiceNoteState extends State<_VoiceNote> {
       _error = 'failed';
     } finally {
       if (!_closed) {
-        await _refresh(revision);
+        // finish pauses capture before encoding. Keep the take available
+        // for another attempt even if the platform cannot report status.
+        if (!attaching) {
+          if (_error != null) setState(() {});
+          await _refresh(revision);
+        }
         _startingPlayback = false;
-        if (!_closed) setState(() => _busy = false);
+        if (!_closed) {
+          setState(() {
+            _busy = false;
+            _attaching = false;
+          });
+        }
       }
     }
   }
@@ -299,7 +315,9 @@ class _VoiceNoteState extends State<_VoiceNote> {
   });
 
   void _attach() => _run(() async {
-    final clip = await voiceChannel.invokeMapMethod<String, dynamic>('finish');
+    final clip = await voiceChannel
+        .invokeMapMethod<String, dynamic>('finish')
+        .timeout(const Duration(minutes: 1));
     final bytes = clip?['bytes'];
     final duration = clip?['durationMs'];
     if (bytes is! Uint8List ||
@@ -311,7 +329,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
     if (mounted && !_closed) {
       Navigator.pop<VoiceClip>(context, (bytes: bytes, durationMs: duration));
     }
-  });
+  }, attaching: true);
 
   @override
   Widget build(BuildContext context) => PopScope<VoiceClip>(
@@ -325,9 +343,11 @@ class _VoiceNoteState extends State<_VoiceNote> {
     },
     child: SafeArea(
       top: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-        child: _controls(Strings.of(context)),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: _sheet(Strings.of(context)),
       ),
     ),
   );

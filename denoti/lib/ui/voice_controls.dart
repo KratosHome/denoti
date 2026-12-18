@@ -25,7 +25,62 @@ String _problem(Strings s, String? code) => switch (code) {
 };
 
 extension on _VoiceNoteState {
-  Widget _controls(Strings s) {
+  Widget _sheet(Strings s) => LayoutBuilder(
+    builder: (context, bounds) {
+      final compact = bounds.maxHeight < 720;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                compact ? 8 : 14,
+                20,
+                widget.readOnly ? 20 : 8,
+              ),
+              child: _controls(s, compact: compact),
+            ),
+          ),
+          if (_error != null)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: bounds.maxHeight * .3),
+              child: SingleChildScrollView(
+                primary: false,
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _problem(s, _error),
+                    key: const ValueKey('voice-error'),
+                    style: _caption.copyWith(color: _rose),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ),
+          if (!widget.readOnly)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: bounds.maxHeight * .45),
+              child: SingleChildScrollView(
+                primary: false,
+                padding: EdgeInsets.fromLTRB(20, 8, 20, compact ? 10 : 20),
+                child: _button(
+                  'attach',
+                  _attaching ? s.notesSaving : s.mediaAttach,
+                  Icons.attach_file_rounded,
+                  _take ? _attach : null,
+                  primary: true,
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget _controls(Strings s, {required bool compact}) {
     final saved = !_take && widget.initial != null;
     final playable = saved || _take;
     final limit = _duration >= 600000 || _error == 'limit';
@@ -60,7 +115,6 @@ extension on _VoiceNoteState {
       _Mode.idle => action,
     };
     final tint = _recording ? _rose : _accent;
-    final compact = MediaQuery.sizeOf(context).height < 720;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,19 +213,6 @@ extension on _VoiceNoteState {
           style: _label.copyWith(color: tint),
           textAlign: TextAlign.center,
         ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                _problem(s, _error),
-                key: const ValueKey('voice-error'),
-                style: _caption.copyWith(color: _rose),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
         Padding(
           padding: EdgeInsets.symmetric(
             vertical: compact ? 14 : 22,
@@ -213,14 +254,6 @@ extension on _VoiceNoteState {
         if (!widget.readOnly) ...[
           const SizedBox(height: 8),
           Text(s.voiceHint, style: _caption, textAlign: TextAlign.center),
-          const SizedBox(height: 18),
-          _button(
-            'attach',
-            s.mediaAttach,
-            Icons.attach_file_rounded,
-            _take ? _attach : null,
-            primary: true,
-          ),
         ],
       ],
     );
@@ -233,14 +266,29 @@ extension on _VoiceNoteState {
     VoidCallback? onPressed, {
     bool primary = false,
   }) {
+    final saving = primary && _attaching;
     return FilledButton.icon(
       key: ValueKey('voice-$id'),
       onPressed: _busy ? null : onPressed,
-      icon: Icon(icon, size: 20),
-      label: Text(text, textAlign: TextAlign.center),
+      icon: saving
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                key: ValueKey('voice-attaching'),
+                color: _ink,
+                strokeWidth: 2,
+              ),
+            )
+          : Icon(icon, size: 20),
+      label: Semantics(
+        liveRegion: saving,
+        child: Text(text, textAlign: TextAlign.center),
+      ),
       style: FilledButton.styleFrom(
         backgroundColor: primary ? _accent : const Color(0xff2c294a),
         foregroundColor: primary ? _ink : _accent,
+        disabledBackgroundColor: saving ? _accent : null,
+        disabledForegroundColor: saving ? _ink : null,
         minimumSize: const Size.fromHeight(52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: _label.copyWith(fontFamily: 'Manrope'),

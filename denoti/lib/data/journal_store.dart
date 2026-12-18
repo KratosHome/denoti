@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math' show Random;
 import 'dart:typed_data';
 
+import 'package:characters/characters.dart';
 import 'package:listen/listen.dart' show ValueListenable, ValueNotifier;
 import 'package:sqlite3/sqlite3.dart';
 
@@ -25,13 +26,14 @@ part 'notes.dart';
 part 'plans.dart';
 part 'reminders.dart';
 part 'weekly_goals.dart';
+part 'work_timers.dart';
 
 typedef Entry = ({int? mood, String note});
 
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 15;
+  static const _schemaVersion = 16;
 
   static bool isStorageFull(Object error) =>
       error is SqliteException && error.resultCode == SqlError.SQLITE_FULL;
@@ -45,10 +47,12 @@ class JournalStore {
   final _noteDaysRevision = ValueNotifier<int>(0);
   final _noteAreasRevision = ValueNotifier<int>(0);
   final _noteTasksRevision = ValueNotifier<int>(0);
+  final _workRevision = ValueNotifier<int>(0);
 
   ValueListenable<int> get noteDaysRevision => _noteDaysRevision;
   ValueListenable<int> get noteAreasRevision => _noteAreasRevision;
   ValueListenable<int> get noteTasksRevision => _noteTasksRevision;
+  ValueListenable<int> get workRevision => _workRevision;
 
   static JournalStore open(Directory directory) {
     directory.createSync(recursive: true);
@@ -218,6 +222,7 @@ class JournalStore {
     if (version < 13) _db.execute(_journalReminderSchema);
     if (version < 14) _upgradeWeeklyGoals();
     if (version < 15) _db.execute(_noteSchema);
+    if (version < 16) _db.execute(_workSchema);
     _db.userVersion = _schemaVersion;
   }
 
@@ -225,6 +230,7 @@ class JournalStore {
     _noteDaysRevision.dispose();
     _noteAreasRevision.dispose();
     _noteTasksRevision.dispose();
+    _workRevision.dispose();
     _db.close();
   }
 
@@ -603,6 +609,7 @@ class JournalStore {
     _transaction(() {
       linked = _linkedAreaChanging(id, removed: true);
       _markRemoved(id, true);
+      _db.execute('DELETE FROM work_timers WHERE area_id = ?', [id]);
       if (id == 'cycle') {
         _db.execute('UPDATE tracker_settings SET cycle = 0, reminders = 0');
       } else if (id == 'love') {
@@ -611,6 +618,7 @@ class JournalStore {
       _reconcileStoredDrafts();
     });
     if (linked) _noteAreasRevision.value++;
+    _workRevision.value++;
   }
 
   void restoreArea(String id) {

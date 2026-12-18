@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n/generated/strings.dart';
 import 'ui/languages.dart';
+import 'ui/native_services.dart';
 import 'ui/storage_page.dart';
 
 const _bg = Color(0xff0c1020);
@@ -19,6 +20,10 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Rotation can replace both panels while their routes are open.
+    void language() => chooseLanguage(context);
+    void storage() => showStorage(context, onStart);
+
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, box) {
@@ -26,6 +31,7 @@ class WelcomePage extends StatelessWidget {
           final padding = MediaQuery.paddingOf(context);
           final wide = width >= 780 && width > height;
           final compact = height < 755;
+          final rtl = Directionality.of(context) == TextDirection.rtl;
           final horizontal = wide
               ? (width * .05).clamp(32.0, 80.0)
               : (width * .051).clamp(18.0, 36.0);
@@ -37,6 +43,8 @@ class WelcomePage extends StatelessWidget {
           Widget inset(Widget child) => SafeArea(
             top: false,
             bottom: false,
+            left: !wide || rtl,
+            right: !wide || !rtl,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: horizontal),
               child: Center(
@@ -48,9 +56,9 @@ class WelcomePage extends StatelessWidget {
             ),
           );
           final intro = _Intro(
-            compact: compact && !wide,
+            compact: compact && (!wide || height < 500),
             wide: wide,
-            onStart: onStart,
+            onStorage: storage,
           );
           final body = Column(
             children: [
@@ -62,7 +70,11 @@ class WelcomePage extends StatelessWidget {
                         SizedBox(
                           height: imageHeight,
                           width: double.infinity,
-                          child: _Scene(wide: false, top: top),
+                          child: _Scene(
+                            wide: false,
+                            top: top,
+                            onLanguage: language,
+                          ),
                         ),
                       Padding(
                         padding: EdgeInsets.only(
@@ -98,7 +110,11 @@ class WelcomePage extends StatelessWidget {
             children: [
               Expanded(
                 flex: 48,
-                child: _Scene(wide: true, top: math.max(padding.top + 12, 36)),
+                child: _Scene(
+                  wide: true,
+                  top: math.max(padding.top + 12, 36),
+                  onLanguage: language,
+                ),
               ),
               Expanded(
                 flex: 52,
@@ -118,12 +134,18 @@ class WelcomePage extends StatelessWidget {
 }
 
 class _Scene extends StatelessWidget {
-  const _Scene({required this.wide, required this.top});
+  const _Scene({
+    required this.wide,
+    required this.top,
+    required this.onLanguage,
+  });
   final bool wide;
   final double top;
+  final VoidCallback onLanguage;
 
   @override
   Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -167,6 +189,8 @@ class _Scene extends StatelessWidget {
           child: SafeArea(
             top: false,
             bottom: false,
+            left: !wide || !rtl,
+            right: !wide || rtl,
             child: Row(
               children: [
                 ClipRSuperellipse(
@@ -199,7 +223,7 @@ class _Scene extends StatelessWidget {
                   message: Strings.of(context).editLanguage,
                   child: TextButton.icon(
                     key: const ValueKey('welcome-language'),
-                    onPressed: () => chooseLanguage(context),
+                    onPressed: onLanguage,
                     style: TextButton.styleFrom(
                       foregroundColor: _white,
                       backgroundColor: const Color(0x8031375d),
@@ -232,16 +256,16 @@ class _Intro extends StatelessWidget {
   const _Intro({
     required this.compact,
     required this.wide,
-    required this.onStart,
+    required this.onStorage,
   });
   final bool compact;
   final bool wide;
-  final VoidCallback onStart;
+  final VoidCallback onStorage;
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final mac = Theme.of(context).platform == TargetPlatform.macOS;
+    final platform = Theme.of(context).platform;
     final gap = compact ? 10.0 : 17.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,10 +275,10 @@ class _Intro extends StatelessWidget {
           child: Text(
             s.welcomeTitle,
             style: TextStyle(
-              fontSize: wide
-                  ? 38
-                  : compact
+              fontSize: compact
                   ? 30
+                  : wide
+                  ? 38
                   : 35,
               height: 43 / 35,
               color: _white,
@@ -275,7 +299,9 @@ class _Intro extends StatelessWidget {
           icon: Icons.check_circle_outline_rounded,
           color: _mint,
           title: s.welcomePlans,
-          detail: s.welcomePlansDetail,
+          detail: hasAppleServices
+              ? s.welcomePlansDetail
+              : s.welcomeTasksDetail,
         ),
         SizedBox(height: gap),
         _Feature(
@@ -295,11 +321,9 @@ class _Intro extends StatelessWidget {
           child: Column(
             children: [
               _Feature(
-                icon: mac
-                    ? Icons.laptop_mac_rounded
-                    : Icons.phone_iphone_rounded,
+                icon: platform.storageIcon,
                 color: _mint,
-                title: mac ? s.localMac : s.localPhone,
+                title: platform.localTitle(s),
                 detail: s.localDetail,
                 inset: compact ? 8 : 12,
               ),
@@ -315,7 +339,7 @@ class _Intro extends StatelessWidget {
                 title: s.sync,
                 detail: s.syncDetail,
                 inset: compact ? 8 : 12,
-                onTap: () => showStorage(context, onStart),
+                onTap: onStorage,
               ),
             ],
           ),

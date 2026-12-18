@@ -73,7 +73,6 @@ class AlarmSession {
     Set<int> ids, {
     bool? needed,
     bool overLimit = false,
-    bool? soundFallback,
   }) {
     final old = state.value;
     Set<int> readIds(String key) => (raw[key] as List? ?? const [])
@@ -99,7 +98,7 @@ class AlarmSession {
     state.value = AlarmState(
       fallback: _fallback ?? false,
       status: status,
-      soundFallback: soundFallback ?? old.soundFallback,
+      soundFallback: raw['soundFallback'] == true,
       ringing: readIds('ringing'),
       snoozed: snoozed,
       snoozedRinging: readIds('snoozedRinging'),
@@ -133,18 +132,8 @@ class AlarmSession {
         nativeWeekly: !fallback,
       );
       needed = slots.isNotEmpty;
-      var soundFallback = false;
-      if (slots.any((e) => builtInSounds.contains(e['sound']))) {
-        try {
-          await installSounds();
-        } on Object {
-          // A failed sound copy must not prevent cancelling a pending snooze.
-          soundFallback = true;
-          for (final slot in slots) {
-            if (builtInSounds.contains(slot['sound'])) slot['sound'] = 'system';
-          }
-        }
-      }
+      // Keep the requested IDs. Native scheduling and preview resolve the same
+      // alarm file, independent of the short notification sound installation.
       final other = alertsFor(store);
       final allowance = fallback && ids.isNotEmpty ? 59 - slots.length : 60;
       final oldLimit = other.limit;
@@ -175,13 +164,7 @@ class AlarmSession {
                 !scheduled.contains(e.id) &&
                 nextAlarm(e.draft, now) != null,
           );
-      _apply(
-        result,
-        ids,
-        needed: needed,
-        overLimit: missed,
-        soundFallback: soundFallback,
-      );
+      _apply(result, ids, needed: needed, overLimit: missed);
     } on Object {
       final previous = state.value;
       bool keep(int id) =>
@@ -272,18 +255,19 @@ Future<bool> controlAlarm(
   return ok;
 }
 
-Future<void> previewAlarmSound(BuildContext context, String sound) async {
+Future<int?> previewAlarmSound(BuildContext context, String sound) async {
   try {
-    if (builtInSounds.contains(sound)) await installSounds();
-    if (context.mounted) {
-      await alertsChannel.invokeMethod<int>('preview', {'sound': sound});
-    }
+    return await alertsChannel.invokeMethod<int>('preview', {
+      'sound': sound,
+      'alarm': true,
+    });
   } on Object {
     if (context.mounted) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(Strings.of(context).soundInvalid)));
     }
+    return null;
   }
 }
 

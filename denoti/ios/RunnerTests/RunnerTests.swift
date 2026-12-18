@@ -1,9 +1,41 @@
 #if os(iOS) && canImport(AlarmKit) && !targetEnvironment(macCatalyst)
 import Foundation
+import AVFoundation
 import Testing
 @testable import Runner
 
 struct AlarmActionTests {
+  @Test(arguments: ["dew", "orbit", "chime", "tide"])
+  func alarmUsesItsBundledMelody(_ id: String) throws {
+    let file = try #require(SoundFiles.alarmURL(id))
+    #expect(file.deletingLastPathComponent().standardizedFileURL == Bundle.main.resourceURL?.standardizedFileURL)
+    let audio = try AVAudioFile(forReading: file)
+    let duration = Double(audio.length) / audio.fileFormat.sampleRate
+    #expect((20..<30).contains(duration))
+    guard #available(iOS 26.0, *) else { return }
+    let signal = try DenotiAlarmSignal([
+      "id": 1, "body": "Alarm", "date": [2026, 12, 18, 7, 0], "sound": id,
+    ], stop: "Stop", snooze: "Snooze")
+    #expect(signal.soundFile == file.lastPathComponent)
+    #expect(signal.delayed(at: Date()).soundFile == signal.soundFile)
+  }
+
+  @Test func recoveredMelodyReplacesLegacySchedule() throws {
+    guard #available(iOS 26.0, *) else { return }
+    let row: [String: Any] = [
+      "id": 1, "body": "Alarm", "date": [2026, 12, 18, 7, 0],
+      "sound": "dew", "weekdays": [1, 3, 5],
+    ]
+    let original = try DenotiAlarmSignal(row, stop: "Stop", snooze: "Snooze", resolveSound: { _ in nil })
+    // A missing optional key matches the registry written before build 22.
+    let data = try PropertyListEncoder().encode(original)
+    let restored = try PropertyListDecoder().decode(DenotiAlarmSignal.self, from: data)
+    let corrected = try DenotiAlarmSignal(row, stop: "Stop", snooze: "Snooze")
+    #expect(restored.sound == corrected.sound)
+    #expect(restored.soundFile == nil)
+    #expect(restored.scheduleKey != corrected.scheduleKey)
+  }
+
   @available(iOS 26.0, *)
   private func signal(_ weekdays: [Int] = []) throws -> DenotiAlarmSignal {
     try DenotiAlarmSignal([

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:denoti/data/alarm_schedule.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
@@ -40,7 +42,9 @@ void main() {
   late DateTime yesterday, tomorrow;
   final syncs = <Map>[];
   final controls = <Map>[];
-  final previews = <String>[];
+  final previews = <Map>[];
+  final audio = <String>[];
+  Completer<int>? delayed;
   final snoozes = <String, int>{};
   late String status, mode;
 
@@ -64,6 +68,8 @@ void main() {
     syncs.clear();
     controls.clear();
     previews.clear();
+    audio.clear();
+    delayed = null;
     snoozes.clear();
     messenger.setMockMethodCallHandler(alarmsChannel, (call) async {
       switch (call.method) {
@@ -83,9 +89,10 @@ void main() {
     });
     messenger.setMockMethodCallHandler(alertsChannel, (call) async {
       if (call.method == 'sync') return 'ok';
+      audio.add(call.method);
       if (call.method == 'preview') {
-        previews.add(call.arguments['sound'] as String);
-        return 500;
+        previews.add(call.arguments as Map);
+        return delayed?.future ?? 5000;
       }
       return true;
     });
@@ -131,7 +138,9 @@ void main() {
       ]);
       expect(_key('sound-item-silent'), findsNothing);
       await t.follow(['sound-item-dew', 'alarm-test', 'alarm-snooze']);
-      expect(previews, ['dew']);
+      expect(previews, [
+        {'sound': 'dew', 'alarm': true},
+      ]);
       expect(syncs.any((call) => call['requestPermission'] == true), isFalse);
       await t.choose('alarm-save');
       final item = store.alarms().single;
@@ -142,6 +151,7 @@ void main() {
       expect(item.draft.sound, 'dew');
       expect(pending().single['weekdays'], [1, 2, 3, 4, 5, 6, 7]);
       expect(pending().single['sound'], 'dew');
+      expect(audio, isNot(contains('installSounds')));
       expect(syncs.last['requestPermission'], isTrue);
       await t.choose('alarm-toggle-${item.id}');
       expect(store.alarms().single.paused, isTrue);
@@ -173,6 +183,56 @@ void main() {
       expect(syncs.last['requestPermission'], isFalse);
     },
   );
+
+  testWidgets(
+    'Editor stops long previews on a second tap, navigation and disposal',
+    (t) async {
+      store.setSound('alarm', 'chime');
+      final s = await open(t, size: const Size(320, 568));
+      await t.follow(['alarm-add', 'alarm-test']);
+      expect(previews.single, {'sound': 'chime', 'alarm': true});
+      expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+      expect(find.byTooltip(s.alarmStop), findsOneWidget);
+      await t.choose('alarm-test');
+      expect(audio, ['preview', 'stopPreview']);
+      expect(find.byTooltip(s.alarmTest), findsOneWidget);
+
+      await t.choose('alarm-test');
+      await t.pump(const Duration(seconds: 5));
+      expect(find.byTooltip(s.alarmTest), findsOneWidget);
+      await t.follow(['alarm-test', 'alarm-sound']);
+      expect(audio.last, 'stopPreview');
+      expect(_key('sound-preview-system'), findsNothing);
+      expect(_key('sound-preview-inherit'), findsNothing);
+      await t.choose('sound-preview-orbit');
+      expect(previews.last, {'sound': 'orbit', 'alarm': true});
+      await t.choose('sound-item-tide');
+      expect(audio.last, 'stopPreview');
+      expect(store.soundFor('alarm'), 'chime');
+      await t.choose('alarm-test');
+      expect(previews.last, {'sound': 'tide', 'alarm': true});
+      await t.choose('repeat-back');
+      expect(audio.last, 'stopPreview');
+      expect(audio, isNot(contains('installSounds')));
+      expect(store.alarms(), isEmpty);
+    },
+  );
+
+  testWidgets('A late duration cannot end the next editor preview', (t) async {
+    store.setSound('alarm', 'dew');
+    final s = await open(t);
+    final first = delayed = Completer<int>();
+    await t.follow(['alarm-add', 'alarm-test', 'alarm-test']);
+    delayed = null;
+    await t.choose('alarm-test');
+    first.complete(10);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.byTooltip(s.alarmStop), findsOneWidget);
+    await t.choose('alarm-repeat');
+    expect(audio, ['preview', 'stopPreview', 'preview', 'stopPreview']);
+    await t.follow(['repeat-back', 'repeat-back']);
+  });
 
   testWidgets(
     'Expired one-off can be rearmed, completed series requires editing',
@@ -349,7 +409,7 @@ void main() {
     final before = syncs.length;
     await t.choose('alarm-check');
     expect(find.text('${s.alarmPreview} · ${s.alarm}'), findsOneWidget);
-    expect(previews, hasLength(1));
+    expect(previews.single, {'sound': 'system', 'alarm': true});
     await t.choose('alarm-ring-snooze');
     expect(find.text('${s.alarmPreview} · ${s.alarmSnoozed}'), findsOneWidget);
     expect(_key('alarm-ring-snooze'), findsNothing);

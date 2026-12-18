@@ -71,7 +71,7 @@ void main() {
     expect(slot['sound'], 'dew');
     expect(slot['snooze'], isTrue);
     expect((slot['date'] as List).skip(3), [7, 30]);
-    expect(alerts.single.method, 'installSounds');
+    expect(alerts, isEmpty);
     expect(alertsFor(store).limit, 60);
     expect(alarmsFor(store).state.value.fallback, isFalse);
     expect(alarmsFor(store).state.value.needed, isTrue);

@@ -22,6 +22,10 @@
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
+		5E2F07B01169059234FCB991 /* denoti_alarm_dew_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 99D1B3C664FE6AA6C45C2BC4 /* denoti_alarm_dew_v1.wav */; };
+		7CCF8720ABE8E7249DA1F5AE /* denoti_alarm_orbit_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 6CAD3EDB930C5E1C72E7CA0A /* denoti_alarm_orbit_v1.wav */; };
+		A468EADD91FA02EA4C8CE52C /* denoti_alarm_chime_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 476F5F5728CCB4F8A5C1B1FD /* denoti_alarm_chime_v1.wav */; };
+		14A9D5EA8B3F0865FA516073 /* denoti_alarm_tide_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = FAA49C2A41D8F396E33047F0 /* denoti_alarm_tide_v1.wav */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 /* End PBXBuildFile section */
 
@@ -90,6 +94,10 @@
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		97C146FB1CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		99D1B3C664FE6AA6C45C2BC4 /* denoti_alarm_dew_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_dew_v1.wav; path = "../assets/alarms/denoti_alarm_dew_v1.wav"; sourceTree = SOURCE_ROOT; };
+		6CAD3EDB930C5E1C72E7CA0A /* denoti_alarm_orbit_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_orbit_v1.wav; path = "../assets/alarms/denoti_alarm_orbit_v1.wav"; sourceTree = SOURCE_ROOT; };
+		476F5F5728CCB4F8A5C1B1FD /* denoti_alarm_chime_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_chime_v1.wav; path = "../assets/alarms/denoti_alarm_chime_v1.wav"; sourceTree = SOURCE_ROOT; };
+		FAA49C2A41D8F396E33047F0 /* denoti_alarm_tide_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_tide_v1.wav; path = "../assets/alarms/denoti_alarm_tide_v1.wav"; sourceTree = SOURCE_ROOT; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -150,6 +158,10 @@
 			children = (
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
+				99D1B3C664FE6AA6C45C2BC4 /* denoti_alarm_dew_v1.wav */,
+				6CAD3EDB930C5E1C72E7CA0A /* denoti_alarm_orbit_v1.wav */,
+				476F5F5728CCB4F8A5C1B1FD /* denoti_alarm_chime_v1.wav */,
+				FAA49C2A41D8F396E33047F0 /* denoti_alarm_tide_v1.wav */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				0AAC03CDF50E9202F505327D /* InfoPlist.strings */,
@@ -288,6 +300,10 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				9537B01EDA0AE2A543530805 /* InfoPlist.strings in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
+				5E2F07B01169059234FCB991 /* denoti_alarm_dew_v1.wav in Resources */,
+				7CCF8720ABE8E7249DA1F5AE /* denoti_alarm_orbit_v1.wav in Resources */,
+				A468EADD91FA02EA4C8CE52C /* denoti_alarm_chime_v1.wav in Resources */,
+				14A9D5EA8B3F0865FA516073 /* denoti_alarm_tide_v1.wav in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

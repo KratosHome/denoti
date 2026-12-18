@@ -69,10 +69,45 @@ class _AlarmEditorState extends State<_AlarmEditor>
       _initial?.rule ?? Recurrence(unit: RepeatUnit.week, weekdays: _workdays);
   late bool _explicitStart = widget.initial != null;
   bool _blank = false;
+  Future<int?>? _preview;
+  Timer? _previewEnd;
+
+  void _stopPreview() {
+    if (_preview == null) return;
+    _preview = null;
+    _previewEnd?.cancel();
+    unawaited(stopAlarmPreview());
+  }
+
+  Future<void> _togglePreview(String sound) async {
+    if (_preview != null) {
+      setState(_stopPreview);
+      return;
+    }
+    final request = previewAlarmSound(context, sound);
+    setState(() {
+      _preview = request;
+    });
+    final duration = await request;
+    if (!mounted || _preview != request) return;
+    if (duration == null || duration <= 0) {
+      setState(() => _preview = null);
+      return;
+    }
+    _previewEnd = Timer(Duration(milliseconds: duration), () {
+      setState(() => _preview = null);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == false) _stopPreview();
+  }
 
   @override
   void dispose() {
-    unawaited(stopAlarmPreview());
+    _stopPreview();
     _focus.dispose();
     _titleController.dispose();
     super.dispose();
@@ -200,7 +235,6 @@ class _AlarmEditorState extends State<_AlarmEditor>
 
   Future<void> _chooseSound() async {
     _focus.unfocus();
-    unawaited(stopAlarmPreview());
     final value = await chooseSound(
       context,
       widget.store,
@@ -322,13 +356,15 @@ class _AlarmEditorState extends State<_AlarmEditor>
               onTap: _chooseSound,
               trailing: IconButton(
                 key: const ValueKey('alarm-test'),
-                tooltip: s.alarmTest,
-                icon: const Icon(
-                  Icons.play_circle_outline_rounded,
-                  color: _lavender,
+                tooltip: _preview == null ? s.alarmTest : s.alarmStop,
+                icon: Icon(
+                  _preview == null
+                      ? Icons.play_circle_outline_rounded
+                      : Icons.stop_circle_outlined,
+                  color: _preview == null ? _lavender : _mint,
                   size: 26,
                 ),
-                onPressed: () => previewAlarmSound(context, sound),
+                onPressed: () => _togglePreview(sound),
               ),
             ),
             if (!fallback)

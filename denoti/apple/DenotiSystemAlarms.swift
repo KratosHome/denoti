@@ -37,6 +37,9 @@ private enum SignalError: Error {
 struct DenotiAlarmSignal: Codable, Hashable {
   let owner: Int
   let title, sound, stopLabel, snoozeLabel: String
+  // Keep the actual AlarmKit filename in the schedule key. Older registries
+  // decode it as nil and a recovered or updated sound triggers a new schedule.
+  private(set) var soundFile: String?
   let hour, minute: Int
   var weekdays: [Int]
   var fireDate: Date?
@@ -51,7 +54,10 @@ struct DenotiAlarmSignal: Codable, Hashable {
     return key
   }
 
-  init(_ row: [String: Any], stop: String, snooze: String) throws {
+  init(
+    _ row: [String: Any], stop: String, snooze: String,
+    resolveSound: (String) -> URL? = SoundFiles.alarmURL
+  ) throws {
     guard let id = row["id"] as? Int, id > 0,
           let body = row["body"] as? String, !body.isEmpty,
           let date = row["date"] as? [Int], date.count == 5 else {
@@ -68,6 +74,7 @@ struct DenotiAlarmSignal: Codable, Hashable {
     owner = id
     title = body
     sound = row["sound"] as? String ?? "system"
+    soundFile = resolveSound(sound)?.lastPathComponent
     canSnooze = row["snooze"] as? Bool ?? false
     stopLabel = stop
     snoozeLabel = snooze
@@ -119,6 +126,7 @@ struct DenotiAlarmSignal: Codable, Hashable {
 
   func delayed(at now: Date) -> Self {
     var copy = self
+    copy.soundFile = SoundFiles.alarmURL(sound)?.lastPathComponent
     copy.fireDate = now.addingTimeInterval(10 * 60)
     copy.weekdays = []
     copy.canSnooze = false
@@ -127,9 +135,14 @@ struct DenotiAlarmSignal: Codable, Hashable {
   }
 
   private var alertSound: AlertConfiguration.AlertSound {
-    guard sound != "system", let url = try? SoundFiles.location(sound),
-          FileManager.default.fileExists(atPath: url.path) else { return .default }
-    return .named(url.lastPathComponent)
+    guard let soundFile else { return .default }
+    return .named(soundFile)
+  }
+
+  fileprivate func matchesWhileRinging(_ requested: Self) -> Bool {
+    var key = scheduleKey
+    key.soundFile = requested.soundFile
+    return key == requested
   }
 
   fileprivate func configuration(id: UUID) -> AlarmManager.AlarmConfiguration<DenotiAlarmMetadata> {
@@ -259,10 +272,19 @@ struct DenotiAlarmSignal: Codable, Hashable {
     let now = Date()
     let enabled = Set(active)
     let reset = Set(args["cancelIds"] as? [Int] ?? [])
+    // Validate each file once per sync, including absent or damaged files.
+    var files = [String: URL?]()
+    func resolveSound(_ id: String) -> URL? {
+      if let cached = files[id] { return cached }
+      let url = SoundFiles.alarmURL(id)
+      files.updateValue(url, forKey: id)
+      return url
+    }
     let next = try rows.map {
       try DenotiAlarmSignal(
         $0, stop: args["stopLabel"] as? String ?? "Stop",
-        snooze: args["snoozeLabel"] as? String ?? "Snooze"
+        snooze: args["snoozeLabel"] as? String ?? "Snooze",
+        resolveSound: resolveSound
       )
     }.filter { enabled.contains($0.owner) && ($0.fireDate.map { $0 > now } ?? true) }
     var missing = Set(next)
@@ -272,6 +294,13 @@ struct DenotiAlarmSignal: Codable, Hashable {
     for alarm in current {
       let id = alarm.id
       if let record = old[id], enabled.contains(record.owner), !reset.contains(record.owner) {
+        // A sound-file migration must not dismiss a ringing weekly alarm.
+        // Keep its original key so the next non-ringing sync can migrate it.
+        if alarm.state == .alerting, let match = missing.first(where: record.matchesWhileRinging) {
+          missing.remove(match)
+          retained[id] = record
+          continue
+        }
         let requested = missing.remove(record.scheduleKey) != nil
         // A firing one-off no longer appears in the future slot list. A
         // weekly alarm, however, would keep repeating if superseded here.
@@ -306,6 +335,7 @@ struct DenotiAlarmSignal: Codable, Hashable {
 
   func snapshot() -> [String: Any] {
     var status: String
+    var soundFallback = false
     var ringing = Set<Int>()
     var snoozedRinging = Set<Int>()
     var snoozed = [String: Int]()
@@ -318,6 +348,7 @@ struct DenotiAlarmSignal: Codable, Hashable {
         let records = try read()
         for alarm in try manager.alarms {
           guard let entry = records[alarm.id] else { continue }
+          if entry.sound != "system" && entry.soundFile == nil { soundFallback = true }
           if alarm.state == .alerting {
             ringing.insert(entry.owner)
             if entry.deferred { snoozedRinging.insert(entry.owner) }
@@ -330,6 +361,7 @@ struct DenotiAlarmSignal: Codable, Hashable {
     }
     return [
       "mode": "alarm", "status": status, "ringing": ringing.sorted(),
+      "soundFallback": soundFallback,
       "snoozed": snoozed, "snoozedRinging": snoozedRinging.sorted(),
     ]
   }

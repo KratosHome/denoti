@@ -198,7 +198,14 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
           return result(1000)
         }
         if sound != "silent" {
-          let preview = try AVAudioPlayer(contentsOf: SoundFiles.location(sound))
+          let url: URL
+          if args["alarm"] as? Bool == true {
+            guard let alarm = SoundFiles.alarmURL(sound) else { throw SoundError.invalid }
+            url = alarm
+          } else {
+            url = try SoundFiles.location(sound)
+          }
+          let preview = try AVAudioPlayer(contentsOf: url)
           guard preview.play() else { throw SoundError.invalid }
           player = preview
         }
@@ -503,6 +510,23 @@ private enum SoundError: String, Error {
 
 enum SoundFiles {
   private static let builtins: Set<String> = ["dew", "orbit", "chime", "tide"]
+
+  // AlarmKit resolves a filename, not a Flutter asset key. The versioned name
+  // also invalidates requests scheduled with a previous edition of a melody.
+  static func alarmURL(_ id: String) -> URL? {
+    guard id != "system", id != "silent" else { return nil }
+    let url: URL?
+    if builtins.contains(id) {
+      url = Bundle.main.url(forResource: "denoti_alarm_\(id)_v1", withExtension: "wav")
+    } else {
+      url = try? location(id)
+    }
+    guard let url, FileManager.default.isReadableFile(atPath: url.path),
+          let audio = try? AVAudioFile(forReading: url),
+          audio.length > 0, Double(audio.length) < audio.fileFormat.sampleRate * 30
+    else { return nil }
+    return url
+  }
 
   private static func customID(_ uuid: UUID) -> String {
     "custom_\(uuid.uuidString.lowercased()).wav"

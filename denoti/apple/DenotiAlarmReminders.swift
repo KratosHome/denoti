@@ -33,6 +33,33 @@ final class DenotiAlarmReminders {
 
   private typealias Slot = (request: UNNotificationRequest, date: Date)
 
+  // File availability can change between syncs. Resolve each sound only once
+  // per pass, even for a long series. An empty filename means system audio.
+  private struct Sounds {
+    private var files: [String: String] = [:]
+
+    mutating func file(_ id: String) -> String {
+      if let cached = files[id] { return cached }
+      let name = id == "system" ? "" : SoundFiles.alarmURL(id)?.lastPathComponent ?? ""
+      files[id] = name
+      return name
+    }
+
+    mutating func apply(_ id: String, to content: UNMutableNotificationContent) {
+      let name = file(id)
+      content.sound = name.isEmpty ? .default :
+        UNNotificationSound(named: UNNotificationSoundName(rawValue: name))
+      content.userInfo["denotiSound"] = id
+      content.userInfo["denotiAlarmFile"] = name
+    }
+
+    mutating func fallback(_ content: UNNotificationContent) -> Bool {
+      guard let id = content.userInfo["denotiSound"] as? String, id != "system" else { return false }
+      // The queued fallback remains in effect until a successful reschedule.
+      return content.userInfo["denotiAlarmFile"] as? String == "" || file(id).isEmpty
+    }
+  }
+
   // Keep the last locale on background launch, before Flutter is ready.
   func startup() async {
     let registered = await center.notificationCategories()
@@ -67,7 +94,7 @@ final class DenotiAlarmReminders {
     }
   }
 
-  private func request(_ row: [String: Any], title: String) -> Slot? {
+  private func request(_ row: [String: Any], title: String, sounds: inout Sounds) -> Slot? {
     guard let alarm = row["id"] as? Int, alarm > 0,
           let date = row["date"] as? [Int], date.count == 5,
           let body = row["body"] as? String, !body.isEmpty,
@@ -88,9 +115,8 @@ final class DenotiAlarmReminders {
     let content = UNMutableNotificationContent()
     content.title = title
     content.body = body
-    content.sound = SoundFiles.notificationSound(name) ?? .default
+    sounds.apply(name, to: content)
     content.categoryIdentifier = allow ? regular : stopOnly
-    content.userInfo = ["denotiSound": name]
     let request = UNNotificationRequest(
       identifier: key, content: content,
       trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
@@ -105,8 +131,10 @@ final class DenotiAlarmReminders {
     let cancelled = Set(args["cancelIds"] as? [Int] ?? [])
     let title = args["reminderLabel"] as? String ?? "Reminder"
     var wanted: [String: Slot] = [:]
+    var sounds = Sounds()
     for row in rows {
-      guard let slot = request(row, title: title), let alarm = id(slot.request), enabled.contains(alarm),
+      guard let slot = request(row, title: title, sounds: &sounds),
+            let alarm = id(slot.request), enabled.contains(alarm),
             wanted[slot.request.identifier] == nil else { return state("error") }
       wanted[slot.request.identifier] = slot
     }
@@ -158,7 +186,8 @@ final class DenotiAlarmReminders {
          previous.title == item.content.title,
          previous.body == item.content.body,
          previous.categoryIdentifier == item.content.categoryIdentifier,
-         previous.userInfo["denotiSound"] as? String == item.content.userInfo["denotiSound"] as? String {
+         previous.userInfo["denotiSound"] as? String == item.content.userInfo["denotiSound"] as? String,
+         previous.userInfo["denotiAlarmFile"] as? String == item.content.userInfo["denotiAlarmFile"] as? String {
         continue
       }
       do { try await center.add(item) }
@@ -174,7 +203,7 @@ final class DenotiAlarmReminders {
         failure = "limit"
       }
     }
-    return state(failure ?? "ok", scheduled: scheduled, delivered: delivered)
+    return state(failure ?? "ok", scheduled: scheduled, delivered: delivered, resolved: sounds)
   }
 
   private func fresh(_ alert: UNNotification) -> Bool {
@@ -199,24 +228,30 @@ final class DenotiAlarmReminders {
   }
 
   private func state(
-    _ status: String, scheduled: [UNNotificationRequest] = [], delivered: [UNNotification] = []
+    _ status: String, scheduled: [UNNotificationRequest] = [], delivered: [UNNotification] = [],
+    resolved: Sounds = Sounds()
   ) -> [String: Any] {
     settled = settled.filter { -$0.value.timeIntervalSinceNow < freshness }
     ringing = ringing.filter { fresh($0.value) }
     for alert in delivered { presented(alert) }
     var later: [String: Int] = [:]
+    var sounds = resolved
+    var soundFallback = ringing.values.contains { sounds.fallback($0.request.content) }
     for req in scheduled {
-      guard let alarm = id(req), req.identifier == snoozeKey(alarm),
-            active?.contains(alarm) != false, let due = req.content.userInfo["until"] as? Int,
-            due > Int(Date().timeIntervalSince1970 * 1000) else { continue }
-      later[String(alarm)] = due
+      guard let alarm = id(req), active?.contains(alarm) != false else { continue }
+      if req.identifier == snoozeKey(alarm) {
+        guard let due = req.content.userInfo["until"] as? Int,
+              due > Int(Date().timeIntervalSince1970 * 1000) else { continue }
+        later[String(alarm)] = due
+      }
+      if sounds.fallback(req.content) { soundFallback = true }
     }
     let deferred = ringing.compactMap { alarm, alert in
       alert.request.identifier == snoozeKey(alarm) ? alarm : nil
     }
     return [
       "mode": "reminder", "status": status, "ringing": ringing.keys.sorted(),
-      "snoozed": later, "snoozedRinging": deferred.sorted()
+      "snoozed": later, "snoozedRinging": deferred.sorted(), "soundFallback": soundFallback
     ]
   }
 
@@ -249,6 +284,8 @@ final class DenotiAlarmReminders {
     }
     guard pending.count < 64, await permission() == "ok", fresh(alert) else { return false }
     content.categoryIdentifier = stopOnly
+    var sounds = Sounds()
+    sounds.apply(content.userInfo["denotiSound"] as? String ?? "system", to: content)
     content.userInfo["until"] = Int(Date().addingTimeInterval(delay).timeIntervalSince1970 * 1000)
     let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
     do {

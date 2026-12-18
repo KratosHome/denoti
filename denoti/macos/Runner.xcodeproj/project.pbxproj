@@ -31,6 +31,10 @@
 		A73B5E164E7F3F9AC3D1F23C /* DenotiAlarmReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */; };
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
 		33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F22044A3C60003C045 /* Assets.xcassets */; };
+		5E2F07B01169059234FCB991 /* denoti_alarm_dew_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 99D1B3C664FE6AA6C45C2BC4 /* denoti_alarm_dew_v1.wav */; };
+		7CCF8720ABE8E7249DA1F5AE /* denoti_alarm_orbit_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 6CAD3EDB930C5E1C72E7CA0A /* denoti_alarm_orbit_v1.wav */; };
+		A468EADD91FA02EA4C8CE52C /* denoti_alarm_chime_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 476F5F5728CCB4F8A5C1B1FD /* denoti_alarm_chime_v1.wav */; };
+		14A9D5EA8B3F0865FA516073 /* denoti_alarm_tide_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = FAA49C2A41D8F396E33047F0 /* denoti_alarm_tide_v1.wav */; };
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -99,6 +103,10 @@
 		F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiAlarmReminders.swift; path = "../apple/DenotiAlarmReminders.swift"; sourceTree = SOURCE_ROOT; };
 		33CC10F02044A3C60003C045 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		33CC10F22044A3C60003C045 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Runner/Assets.xcassets; sourceTree = "<group>"; };
+		99D1B3C664FE6AA6C45C2BC4 /* denoti_alarm_dew_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_dew_v1.wav; path = "../assets/alarms/denoti_alarm_dew_v1.wav"; sourceTree = SOURCE_ROOT; };
+		6CAD3EDB930C5E1C72E7CA0A /* denoti_alarm_orbit_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_orbit_v1.wav; path = "../assets/alarms/denoti_alarm_orbit_v1.wav"; sourceTree = SOURCE_ROOT; };
+		476F5F5728CCB4F8A5C1B1FD /* denoti_alarm_chime_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_chime_v1.wav; path = "../assets/alarms/denoti_alarm_chime_v1.wav"; sourceTree = SOURCE_ROOT; };
+		FAA49C2A41D8F396E33047F0 /* denoti_alarm_tide_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_tide_v1.wav; path = "../assets/alarms/denoti_alarm_tide_v1.wav"; sourceTree = SOURCE_ROOT; };
 		33CC10F52044A3C60003C045 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		33CC10F72044A3C60003C045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Runner/Info.plist; sourceTree = "<group>"; };
 		33CC11122044BFA00003C045 /* MainFlutterWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFlutterWindow.swift; sourceTree = "<group>"; };
@@ -175,6 +183,10 @@
 			isa = PBXGroup;
 			children = (
 				33CC10F22044A3C60003C045 /* Assets.xcassets */,
+				99D1B3C664FE6AA6C45C2BC4 /* denoti_alarm_dew_v1.wav */,
+				6CAD3EDB930C5E1C72E7CA0A /* denoti_alarm_orbit_v1.wav */,
+				476F5F5728CCB4F8A5C1B1FD /* denoti_alarm_chime_v1.wav */,
+				FAA49C2A41D8F396E33047F0 /* denoti_alarm_tide_v1.wav */,
 				33CC10F42044A3C60003C045 /* MainMenu.xib */,
 				33CC10F72044A3C60003C045 /* Info.plist */,
 			);
@@ -350,6 +362,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				33CC10F32044A3C60003C045 /* Assets.xcassets in Resources */,
+				5E2F07B01169059234FCB991 /* denoti_alarm_dew_v1.wav in Resources */,
+				7CCF8720ABE8E7249DA1F5AE /* denoti_alarm_orbit_v1.wav in Resources */,
+				A468EADD91FA02EA4C8CE52C /* denoti_alarm_chime_v1.wav in Resources */,
+				14A9D5EA8B3F0865FA516073 /* denoti_alarm_tide_v1.wav in Resources */,
 				33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */,
 				844145AAC23ABB209D1D9358 /* InfoPlist.strings in Resources */,
 			);

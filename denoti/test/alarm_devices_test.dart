@@ -214,7 +214,7 @@ void main() {
   );
 
   test(
-    'Sound copy failure still cancels the snooze and schedules the other alarm',
+    'A failed notification sound install cannot replace an alarm melody',
     () async {
       final paused = schedule(7);
       final kept = schedule(8, sound: 'dew');
@@ -230,17 +230,45 @@ void main() {
       );
       expect(syncs.last['cancelIds'], [paused]);
       expect(syncs.last['activeIds'], [kept]);
-      expect((syncs.last['alarms'] as List).single['sound'], 'system');
+      expect((syncs.last['alarms'] as List).single['sound'], 'dew');
       expect(session.state.value.status, 'ok');
+      expect(session.state.value.soundFallback, isFalse);
+      snapshot['soundFallback'] = true;
+      await session.refresh(lookupStrings(const Locale('uk')));
+      expect((syncs.last['alarms'] as List).single['sound'], 'dew');
       expect(session.state.value.soundFallback, isTrue);
       await session.snapshot();
       expect(session.state.value.soundFallback, isTrue);
-      messenger.setMockMethodCallHandler(alertsChannel, (_) async => true);
+      snapshot['soundFallback'] = false;
       await session.refresh(lookupStrings(const Locale('uk')));
       expect((syncs.last['alarms'] as List).single['sound'], 'dew');
       expect(session.state.value.soundFallback, isFalse);
     },
   );
+
+  for (final mode in ['alarm', 'reminder']) {
+    test('All four melodies reach $mode with independent overrides', () async {
+      snapshot['mode'] = mode;
+      store.setSound('alarm', 'orbit');
+      final inherited = schedule(5);
+      final ids = {
+        for (final (i, name) in builtInSounds.indexed)
+          schedule(6 + i, sound: name): name,
+        schedule(10, sound: 'system'): 'system',
+      };
+      final session = alarmsFor(store);
+      for (final group in ['orbit', 'dew']) {
+        store.setSound('alarm', group);
+        await session.refresh(lookupStrings(const Locale('uk')));
+        final rows = (syncs.last['alarms'] as List).cast<Map>();
+        final selected = {inherited: group, ...ids};
+        expect(rows.map((row) => row['id']).toSet(), selected.keys.toSet());
+        for (final row in rows) {
+          expect(row['sound'], selected[row['id']]);
+        }
+      }
+    });
+  }
 
   testWidgets('Stopping a deferred signal preserves the next local 07:00', (
     tester,

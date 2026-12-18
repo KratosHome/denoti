@@ -93,7 +93,7 @@ void main() {
       await t.choose('sound-group-task');
       await t.choose('sound-preview-dew');
       expect(calls.last.method, 'preview');
-      expect(calls.last.arguments['sound'], 'dew');
+      expect(calls.last.arguments, {'sound': 'dew'});
       expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
       await t.pump(const Duration(milliseconds: 1600));
       expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
@@ -128,6 +128,50 @@ void main() {
   );
 
   testWidgets(
+    'Alarm audition is separate from selecting a sound or leaving the picker',
+    (t) async {
+      store
+        ..setSound('alarm', 'dew')
+        ..addSound(_custom, 'Ліс');
+      await open(t);
+      await t.choose('sound-group-alarm');
+      expect(find.byKey(const ValueKey('sound-item-silent')), findsNothing);
+      expect(find.byKey(const ValueKey('sound-preview-system')), findsNothing);
+      final preview = find.byKey(const ValueKey('sound-preview-orbit'));
+      final select = find.byKey(const ValueKey('sound-item-orbit'));
+      expect(t.getRect(preview).overlaps(t.getRect(select)), isFalse);
+      await t.choose('sound-preview-orbit');
+      expect(calls.last.method, 'preview');
+      expect(calls.last.arguments, {'sound': 'orbit', 'alarm': true});
+      expect(store.soundFor('alarm'), 'dew');
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('sound-item-dew')),
+          matching: find.byIcon(Icons.check_circle_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byTooltip(StringsUk().alarmStop), findsOneWidget);
+      await t.choose('sound-preview-orbit');
+      expect(calls.last.method, 'stopPreview');
+      expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+      await t.choose('sound-preview-tide');
+      await t.choose('sounds-back');
+      expect(calls.last.method, 'stopPreview');
+      expect(store.soundFor('alarm'), 'dew');
+
+      await t.choose('sound-group-alarm');
+      await t.choose('sound-preview-$_custom');
+      expect(calls.last.arguments, {'sound': _custom, 'alarm': true});
+      await t.choose('sound-item-chime');
+      expect(store.soundFor('alarm'), 'chime');
+      expect(store.soundFor('task'), isNull);
+      expect(calls.where((c) => c.method == 'preview'), hasLength(3));
+      expect(calls.where((c) => c.method == 'installSounds'), isEmpty);
+    },
+  );
+
+  testWidgets(
     'Import assigns only the current group, reuse and delete reset both groups',
     (t) async {
       await open(t);
@@ -140,7 +184,7 @@ void main() {
       await t.choose('sound-item-$_custom');
       expect(store.soundFor('task'), _custom);
       await t.choose('sound-preview-$_custom');
-      expect(calls.last.arguments['sound'], _custom);
+      expect(calls.last.arguments, {'sound': _custom});
       await t.choose('sound-delete-$_custom');
       expect(store.soundFor('reminder'), _custom);
       await t.choose('sound-delete-confirm');

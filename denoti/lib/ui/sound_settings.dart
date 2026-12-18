@@ -79,7 +79,9 @@ class _Sounds extends StatefulWidget {
 
 class _SoundsState extends State<_Sounds> {
   JournalStore get store => widget.store;
+  bool get _alarm => widget.group == 'alarm';
   String? _playing;
+  int _previewRevision = 0;
   bool _busy = false;
   Timer? _reset;
 
@@ -90,6 +92,16 @@ class _SoundsState extends State<_Sounds> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_alarm &&
+        ModalRoute.isCurrentOf(context) == false &&
+        _playing != null) {
+      unawaited(_stop());
+    }
+  }
+
+  @override
   void dispose() {
     _reset?.cancel();
     if (_playing != null) unawaited(_stop());
@@ -97,7 +109,9 @@ class _SoundsState extends State<_Sounds> {
   }
 
   Future<void> _stop() async {
+    _previewRevision++;
     _reset?.cancel();
+    if (_playing == null) return;
     _playing = null;
     try {
       await alertsChannel.invokeMethod<void>('stopPreview');
@@ -117,17 +131,19 @@ class _SoundsState extends State<_Sounds> {
     if (_busy) return;
     final s = Strings.of(context);
     final stop = _playing == id;
-    await _stop();
-    if (!mounted) return;
+    final stopping = _stop();
+    final revision = _previewRevision;
     setState(() => _playing = stop ? null : id);
-    if (stop) return;
+    await stopping;
+    if (stop || !mounted || revision != _previewRevision) return;
     try {
-      if (builtInSounds.contains(id)) await installSounds();
-      if (!mounted || _playing != id) return;
+      if (!_alarm && builtInSounds.contains(id)) await installSounds();
+      if (!mounted || revision != _previewRevision) return;
       final duration = await alertsChannel.invokeMethod<int>('preview', {
         'sound': id,
+        if (_alarm) 'alarm': true,
       });
-      if (!mounted || _playing != id) return;
+      if (!mounted || revision != _previewRevision) return;
       if (duration == null || duration <= 0) {
         throw const FormatException('Invalid preview duration');
       }
@@ -135,7 +151,7 @@ class _SoundsState extends State<_Sounds> {
         if (mounted && _playing == id) setState(() => _playing = null);
       });
     } on Object {
-      if (!mounted || _playing != id) return;
+      if (!mounted || revision != _previewRevision) return;
       setState(() => _playing = null);
       _error(s.soundInvalid);
     }
@@ -492,10 +508,29 @@ class _SoundsState extends State<_Sounds> {
       'tide' => (Icons.waves_rounded, _mint),
       _ => (Icons.audiotrack_outlined, _rose),
     };
-    return Semantics(
+    final preview = IconButton(
+      key: ValueKey('sound-preview-$id'),
+      tooltip: playing ? (_alarm ? s.alarmStop : s.close) : s.soundPreview,
+      onPressed: _busy ? null : () => _preview(id),
+      style: _alarm
+          ? IconButton.styleFrom(
+              minimumSize: const Size.square(48),
+              backgroundColor: color.withValues(alpha: playing ? .22 : .1),
+            )
+          : null,
+      icon: Icon(
+        playing
+            ? Icons.stop_circle_outlined
+            : Icons.play_circle_outline_rounded,
+        color: color,
+        size: 26,
+      ),
+    );
+    final tile = Semantics(
       selected: selected,
       child: ListTile(
         key: ValueKey('sound-item-$id'),
+        tileColor: _alarm && selected ? _accent.withValues(alpha: .08) : null,
         contentPadding: const EdgeInsetsDirectional.only(
           start: 16,
           end: 8,
@@ -516,19 +551,7 @@ class _SoundsState extends State<_Sounds> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!simple)
-              IconButton(
-                key: ValueKey('sound-preview-$id'),
-                tooltip: playing ? s.close : s.soundPreview,
-                onPressed: _busy ? null : () => _preview(id),
-                icon: Icon(
-                  playing
-                      ? Icons.stop_circle_outlined
-                      : Icons.play_circle_outline_rounded,
-                  color: color,
-                  size: 26,
-                ),
-              ),
+            if (!simple && !_alarm) preview,
             if (manage)
               IconButton(
                 key: ValueKey('sound-delete-$id'),
@@ -548,6 +571,16 @@ class _SoundsState extends State<_Sounds> {
           ],
         ),
       ),
+    );
+    if (!_alarm || simple) return tile;
+    return Row(
+      children: [
+        Expanded(child: tile),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, end: 8),
+          child: preview,
+        ),
+      ],
     );
   }
 }

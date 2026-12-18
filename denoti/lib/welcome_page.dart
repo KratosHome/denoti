@@ -360,7 +360,7 @@ class _Intro extends StatelessWidget {
                 icon: Icons.cloud_outlined,
                 color: _accent,
                 title: s.sync,
-                detail: s.syncDetail,
+                detail: '${s.syncDetail}\n${s.syncPrivacy}',
                 inset: compact ? 8 : 12,
                 onTap: onStorage,
               ),

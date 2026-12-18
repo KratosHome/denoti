@@ -44,8 +44,11 @@ class StringsTh extends Strings {
   String get sync => 'ซิงค์ระหว่างอุปกรณ์';
 
   @override
-  String get syncDetail =>
-      'เร็ว ๆ นี้ · \$5 ต่อเดือน\nเราจะซิงค์บันทึกของคุณโดยไม่เก็บสำเนาไว้บนเซิร์ฟเวอร์ของเรา';
+  String get syncDetail => 'เร็ว ๆ นี้ · \$5 ต่อเดือน';
+
+  @override
+  String get syncPrivacy =>
+      'เราจะซิงค์บันทึกของคุณโดยไม่เก็บสำเนาไว้บนเซิร์ฟเวอร์ของเรา';
 
   @override
   String get start => 'เริ่มใช้งาน';

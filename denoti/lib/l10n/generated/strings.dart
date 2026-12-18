@@ -199,8 +199,14 @@ abstract class Strings {
   /// No description provided for @syncDetail.
   ///
   /// In en, this message translates to:
-  /// **'Coming soon · \$5 a month\nYour entries will sync without a copy being stored on our servers.'**
+  /// **'Coming soon · \$5 a month'**
   String get syncDetail;
+
+  /// No description provided for @syncPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your entries will sync without a copy being stored on our servers.'**
+  String get syncPrivacy;
 
   /// No description provided for @start.
   ///

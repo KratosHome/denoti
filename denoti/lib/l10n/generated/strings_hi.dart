@@ -44,8 +44,11 @@ class StringsHi extends Strings {
   String get sync => 'डिवाइसों के बीच सिंक';
 
   @override
-  String get syncDetail =>
-      'जल्द ही · 5 अमेरिकी डॉलर प्रति माह\nआपकी प्रविष्टियाँ हमारे सर्वर पर कोई कॉपी रखे बिना सिंक होंगी।';
+  String get syncDetail => 'जल्द ही · 5 अमेरिकी डॉलर प्रति माह';
+
+  @override
+  String get syncPrivacy =>
+      'आपकी प्रविष्टियाँ हमारे सर्वर पर कोई कॉपी रखे बिना सिंक होंगी।';
 
   @override
   String get start => 'शुरू करें';

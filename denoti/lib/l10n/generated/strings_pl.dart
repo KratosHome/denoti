@@ -43,8 +43,11 @@ class StringsPl extends Strings {
   String get sync => 'Synchronizacja urządzeń';
 
   @override
-  String get syncDetail =>
-      'Wkrótce · 5 USD miesięcznie\nTwoje wpisy będą synchronizowane bez zapisywania kopii na naszych serwerach.';
+  String get syncDetail => 'Wkrótce · 5 USD miesięcznie';
+
+  @override
+  String get syncPrivacy =>
+      'Twoje wpisy będą synchronizowane bez zapisywania kopii na naszych serwerach.';
 
   @override
   String get start => 'Zacznij';

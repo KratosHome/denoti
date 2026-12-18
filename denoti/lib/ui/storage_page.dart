@@ -166,21 +166,9 @@ class _StoragePage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const LocalStorageBanner(expanded: true),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TextButton.icon(
-                            key: const ValueKey('storage-source-code'),
-                            onPressed: () => _openSource(context),
-                            icon: const Icon(
-                              Icons.open_in_new_rounded,
-                              size: 20,
-                            ),
-                            label: Text(s.sourceCode),
-                          ),
-                        ),
                         const SizedBox(height: 16),
                         DecoratedBox(
+                          key: const ValueKey('storage-sync-card'),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               begin: Alignment.topLeft,
@@ -191,7 +179,7 @@ class _StoragePage extends StatelessWidget {
                             border: Border.all(color: const Color(0xff433b64)),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -222,6 +210,23 @@ class _StoragePage extends StatelessWidget {
                                     color: _accent,
                                     fontSize: 18,
                                   ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(s.syncPrivacy, style: _body),
+                                const SizedBox(height: 4),
+                                TextButton.icon(
+                                  key: const ValueKey('storage-source-code'),
+                                  onPressed: () => _openSource(context),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: _accent,
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: const Size(44, 44),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.open_in_new_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(s.sourceCode),
                                 ),
                               ],
                             ),

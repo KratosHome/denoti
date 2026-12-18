@@ -43,8 +43,11 @@ class StringsFr extends Strings {
   String get sync => 'Synchronisation entre appareils';
 
   @override
-  String get syncDetail =>
-      'Bientôt · 5 \$ US par mois\nTes entrées seront synchronisées sans qu’on en garde de copie sur nos serveurs.';
+  String get syncDetail => 'Bientôt · 5 \$ US par mois';
+
+  @override
+  String get syncPrivacy =>
+      'Tes entrées seront synchronisées sans qu’on en garde de copie sur nos serveurs.';
 
   @override
   String get start => 'Commencer';

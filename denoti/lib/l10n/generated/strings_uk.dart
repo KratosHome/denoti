@@ -43,8 +43,11 @@ class StringsUk extends Strings {
   String get sync => 'Синхронізація між пристроями';
 
   @override
-  String get syncDetail =>
-      'Згодом  ·  підписка за \$5 на місяць\nТвої записи синхронізуватимуться без збереження копій на наших серверах.';
+  String get syncDetail => 'Згодом  ·  підписка за \$5 на місяць';
+
+  @override
+  String get syncPrivacy =>
+      'Твої записи синхронізуватимуться без збереження копій на наших серверах.';
 
   @override
   String get start => 'Почати';

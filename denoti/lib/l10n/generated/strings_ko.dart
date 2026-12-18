@@ -43,7 +43,10 @@ class StringsKo extends Strings {
   String get sync => '기기 간 동기화';
 
   @override
-  String get syncDetail => '출시 예정 · 월 \$5\n기록을 동기화해도 저희 서버에는 사본이 저장되지 않아요.';
+  String get syncDetail => '출시 예정 · 월 \$5';
+
+  @override
+  String get syncPrivacy => '기록을 동기화해도 저희 서버에는 사본이 저장되지 않아요.';
 
   @override
   String get start => '시작하기';

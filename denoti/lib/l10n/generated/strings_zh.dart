@@ -43,7 +43,10 @@ class StringsZh extends Strings {
   String get sync => '跨设备同步';
 
   @override
-  String get syncDetail => '即将推出 · 每月 \$5\n同步时，我们不会在服务器上保存你的记录副本。';
+  String get syncDetail => '即将推出 · 每月 \$5';
+
+  @override
+  String get syncPrivacy => '同步时，我们不会在服务器上保存你的记录副本。';
 
   @override
   String get start => '开始';

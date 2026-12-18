@@ -44,8 +44,11 @@ class StringsRu extends Strings {
   String get sync => 'Синхронизация между устройствами';
 
   @override
-  String get syncDetail =>
-      'Скоро · 5 \$ в месяц\nТвои записи будут синхронизироваться без сохранения копий на наших серверах.';
+  String get syncDetail => 'Скоро · 5 \$ в месяц';
+
+  @override
+  String get syncPrivacy =>
+      'Твои записи будут синхронизироваться без сохранения копий на наших серверах.';
 
   @override
   String get start => 'Начать';

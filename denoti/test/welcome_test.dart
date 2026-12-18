@@ -62,10 +62,10 @@ void main() {
       }
       final button = tester.getRect(find.byType(FilledButton));
       if (size.width <= 402 || name == 'Mac') {
-        final detail = find.text(s.syncDetail);
+        final detail = find.text('${s.syncDetail}\n${s.syncPrivacy}');
         expect(s.syncDetail, contains(r'$5'));
         expect(
-          s.syncDetail,
+          s.syncPrivacy,
           contains('без збереження копій на наших серверах'),
         );
         expect(detail.hitTestable(), findsOneWidget);

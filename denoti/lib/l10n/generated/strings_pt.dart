@@ -43,8 +43,11 @@ class StringsPt extends Strings {
   String get sync => 'Sincronização entre dispositivos';
 
   @override
-  String get syncDetail =>
-      'Em breve · US\$ 5 por mês\nSuas entradas serão sincronizadas sem que uma cópia seja salva em nossos servidores.';
+  String get syncDetail => 'Em breve · US\$ 5 por mês';
+
+  @override
+  String get syncPrivacy =>
+      'Suas entradas serão sincronizadas sem que uma cópia seja salva em nossos servidores.';
 
   @override
   String get start => 'Começar';

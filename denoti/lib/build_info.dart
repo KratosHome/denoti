@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart' show appBuildName, appBuildNumber;
 
 // Standalone test runners can compile without Flutter's build defines.
-const fallbackBuildVersion = '0.1.0+29';
+const fallbackBuildVersion = '0.1.0+30';
 const buildVersion = appBuildName == null || appBuildNumber == null
     ? fallbackBuildVersion
     : '$appBuildName+$appBuildNumber';

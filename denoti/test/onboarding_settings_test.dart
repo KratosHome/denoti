@@ -11,6 +11,19 @@ Finder _key(String name) => find.byKey(ValueKey(name));
 extension on WidgetTester {
   Strings get strings => Strings.of(element(find.byType(Scaffold).first));
 
+  void expectSyncCard(Strings s) {
+    final card = _key('storage-sync-card');
+    final price = find.text(s.settingsPrice);
+    final privacy = find.text(s.syncPrivacy);
+    final link = _key('storage-source-code');
+    for (final item in [price, privacy, link]) {
+      expect(find.descendant(of: card, matching: item), findsOneWidget);
+    }
+    expect(find.text(s.sourceCode), findsOneWidget);
+    expect(getRect(privacy).top, greaterThanOrEqualTo(getRect(price).bottom));
+    expect(getRect(link).top, greaterThanOrEqualTo(getRect(privacy).bottom));
+  }
+
   Future<void> open(JournalStore store, Size size, {double scale = 1}) async {
     view.devicePixelRatio = 1;
     view.physicalSize = size;
@@ -207,6 +220,7 @@ void main() {
         await t.choose(find.text(s.sync));
         expect(find.text(s.storagePrivacy), findsOneWidget);
         expect(find.text(s.settingsSoon), findsOneWidget);
+        t.expectSyncCard(s);
         expect(requests, isEmpty);
         await t.choose(_key('storage-source-code'));
         const url = 'https://github.com/KratosHome/denoti';
@@ -246,7 +260,7 @@ void main() {
         await t.choose(_key('tab-4'));
         await t.choose(_key('settings-storage'));
         expect(find.text(location), findsOneWidget);
-        expect(find.text(s.sourceCode), findsOneWidget);
+        t.expectSyncCard(s);
         expect(find.text(s.settingsFree), findsOneWidget);
         await t.choose(find.text(s.goJournal));
         expect(find.text(s.myDay), findsOneWidget);

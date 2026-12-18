@@ -199,7 +199,7 @@ abstract class Strings {
   /// No description provided for @syncDetail.
   ///
   /// In en, this message translates to:
-  /// **'Coming soon · \$5 a month'**
+  /// **'Coming soon · \$5 a month\nYour entries will sync without a copy being stored on our servers.'**
   String get syncDetail;
 
   /// No description provided for @start.

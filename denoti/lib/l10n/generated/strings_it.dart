@@ -43,7 +43,8 @@ class StringsIt extends Strings {
   String get sync => 'Sincronizzazione tra dispositivi';
 
   @override
-  String get syncDetail => 'In arrivo · 5 USD al mese';
+  String get syncDetail =>
+      'In arrivo · 5 USD al mese\nLe tue annotazioni saranno sincronizzate senza salvarne copie sui nostri server.';
 
   @override
   String get start => 'Inizia';

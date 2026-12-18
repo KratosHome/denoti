@@ -43,7 +43,8 @@ class StringsId extends Strings {
   String get sync => 'Sinkronisasi antarperangkat';
 
   @override
-  String get syncDetail => 'Segera hadir · US\$5 per bulan';
+  String get syncDetail =>
+      'Segera hadir · US\$5 per bulan\nCatatanmu akan disinkronkan tanpa menyimpan salinannya di server kami.';
 
   @override
   String get start => 'Mulai';

@@ -44,7 +44,8 @@ class StringsVi extends Strings {
   String get sync => 'Đồng bộ giữa các thiết bị';
 
   @override
-  String get syncDetail => 'Sắp ra mắt · \$5/tháng';
+  String get syncDetail =>
+      'Sắp ra mắt · \$5/tháng\nCác mục của bạn sẽ được đồng bộ mà không lưu bản sao trên máy chủ của chúng tôi.';
 
   @override
   String get start => 'Bắt đầu';

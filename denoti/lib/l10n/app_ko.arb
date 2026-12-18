@@ -11,7 +11,7 @@
   "localMac": "일기는 Mac에만 저장돼요",
   "localDetail": "가입 없이 무료로 이용하세요.",
   "sync": "기기 간 동기화",
-  "syncDetail": "출시 예정 · 월 $5",
+  "syncDetail": "출시 예정 · 월 $5\n기록을 동기화해도 저희 서버에는 사본이 저장되지 않아요.",
   "start": "시작하기",
   "storage": "데이터 저장",
   "close": "닫기",

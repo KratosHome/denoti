@@ -37,9 +37,13 @@ class WelcomePage extends StatelessWidget {
               ? (width * .05).clamp(32.0, 80.0)
               : (width * .051).clamp(18.0, 36.0);
           final top = math.max(padding.top + 8, compact ? 50.0 : 60.0);
+          final availableHeight = height - padding.bottom;
           final imageHeight = math.max(
             top + 94,
-            (height * (compact ? .265 : .302)).clamp(152.0, 344.0),
+            (height * (availableHeight < 840 ? .265 : .302)).clamp(
+              152.0,
+              344.0,
+            ),
           );
           Widget inset(Widget child) => SafeArea(
             top: false,
@@ -57,7 +61,7 @@ class WelcomePage extends StatelessWidget {
             ),
           );
           final intro = _Intro(
-            compact: compact && (!wide || height < 500),
+            compact: wide ? height < 500 : availableHeight < 800,
             wide: wide,
             onStorage: storage,
           );

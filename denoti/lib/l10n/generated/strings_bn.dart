@@ -44,7 +44,8 @@ class StringsBn extends Strings {
   String get sync => 'ডিভাইসগুলোর মধ্যে সিঙ্ক';
 
   @override
-  String get syncDetail => 'শিগগিরই · মাসে ৫ মার্কিন ডলার';
+  String get syncDetail =>
+      'শিগগিরই · মাসে ৫ মার্কিন ডলার\nআমাদের সার্ভারে কোনো কপি না রেখেই তোমার লেখাগুলো সিঙ্ক করা হবে।';
 
   @override
   String get start => 'শুরু করুন';

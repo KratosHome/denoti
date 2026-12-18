@@ -43,7 +43,8 @@ class StringsEn extends Strings {
   String get sync => 'Sync across devices';
 
   @override
-  String get syncDetail => 'Coming soon · \$5 a month';
+  String get syncDetail =>
+      'Coming soon · \$5 a month\nYour entries will sync without a copy being stored on our servers.';
 
   @override
   String get start => 'Start';

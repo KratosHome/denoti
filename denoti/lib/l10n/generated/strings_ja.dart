@@ -43,7 +43,7 @@ class StringsJa extends Strings {
   String get sync => 'デバイス間で同期';
 
   @override
-  String get syncDetail => '近日公開 · 月額\$5';
+  String get syncDetail => '近日公開 · 月額\$5\n記録を同期しても、当社のサーバーにコピーは保存されません。';
 
   @override
   String get start => 'はじめる';

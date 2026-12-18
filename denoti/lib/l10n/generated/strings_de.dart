@@ -43,7 +43,8 @@ class StringsDe extends Strings {
   String get sync => 'Geräte synchronisieren';
 
   @override
-  String get syncDetail => 'Demnächst · 5 US-\$ im Monat';
+  String get syncDetail =>
+      'Demnächst · 5 US-\$ im Monat\nDeine Einträge werden synchronisiert, ohne dass wir Kopien auf unseren Servern speichern.';
 
   @override
   String get start => 'Loslegen';

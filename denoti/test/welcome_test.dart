@@ -33,6 +33,7 @@ void main() {
   }
 
   for (final (name, size, top, bottom) in [
+    ('iPhone mini', const Size(375, 812), 44.0, 34.0),
     ('iPhone 17', const Size(402, 874), 62.0, 34.0),
     ('Duo closed', const Size(466, 678), 62.0, 34.0),
     ('Duo open', const Size(951, 669), 35.0, 21.0),
@@ -60,6 +61,16 @@ void main() {
         expect(find.text(label).hitTestable(), findsOneWidget, reason: label);
       }
       final button = tester.getRect(find.byType(FilledButton));
+      if (size.width <= 402 || name == 'Mac') {
+        final detail = find.text(s.syncDetail);
+        expect(s.syncDetail, contains(r'$5'));
+        expect(
+          s.syncDetail,
+          contains('без збереження копій на наших серверах'),
+        );
+        expect(detail.hitTestable(), findsOneWidget);
+        expect(tester.getRect(detail).bottom, lessThan(button.top - 18));
+      }
       expect(button.bottom, lessThanOrEqualTo(size.height - bottom + .1));
       expect(tester.takeException(), isNull);
     });

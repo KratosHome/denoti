@@ -43,7 +43,8 @@ class StringsNl extends Strings {
   String get sync => 'Synchronisatie tussen apparaten';
 
   @override
-  String get syncDetail => 'Binnenkort · 5 USD per maand';
+  String get syncDetail =>
+      'Binnenkort · 5 USD per maand\nJe berichten worden gesynchroniseerd zonder dat we een kopie op onze servers bewaren.';
 
   @override
   String get start => 'Beginnen';

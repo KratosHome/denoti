@@ -44,7 +44,8 @@ class StringsTr extends Strings {
   String get sync => 'Cihazlar arası eşzamanlama';
 
   @override
-  String get syncDetail => 'Yakında · Aylık 5 ABD doları';
+  String get syncDetail =>
+      'Yakında · Aylık 5 ABD doları\nKayıtların, sunucularımızda kopyası saklanmadan eşitlenecek.';
 
   @override
   String get start => 'Başla';

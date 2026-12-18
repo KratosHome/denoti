@@ -44,7 +44,8 @@ class StringsAr extends Strings {
   String get sync => 'المزامنة بين الأجهزة';
 
   @override
-  String get syncDetail => 'قريبًا · 5 دولارات أمريكية شهريًا';
+  String get syncDetail =>
+      'قريبًا · 5 دولارات أمريكية شهريًا\nستتم مزامنة تدويناتك دون حفظ نسخة منها على خوادمنا.';
 
   @override
   String get start => 'ابدأ';

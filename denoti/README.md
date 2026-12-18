@@ -7,6 +7,31 @@ Android, Linux і Windows додано в збірці 25.
 
 [План розробки 19–24](../docs/roadmap.md)
 
+[Ліцензія коду MIT](../LICENSE) · [Умови використання графіки та звуків](../ASSETS.md)
+
+## Підпис iOS
+
+Для симулятора й локальної збірки macOS Apple Team не потрібна.
+Для встановлення на iPhone виконайте з каталогу `denoti/`
+
+```zsh
+cp -n ios/Flutter/Signing.example.xcconfig ios/Flutter/Signing.local.xcconfig
+```
+
+У `Signing.local.xcconfig` впишіть ідентифікатор своєї команди після
+`DEVELOPMENT_TEAM =`. Git ігнорує цей файл. Debug і Release підключають
+його після налаштувань Flutter, а Profile використовує Release.
+Вибір команди в редакторі Xcode може записати її у спільний
+`project.pbxproj`, тому змінюйте команду в локальному файлі.
+
+Для оновлення наявної інсталяції використовуйте попередню команду,
+префікс App ID і Bundle ID `app.denoti.journal`. Встановлюйте оновлення
+поверх застосунку без видалення. Файл `denoti.sqlite` залишається в
+Application Support, а дані захисту зберігаються в Keychain.
+
+Збирайте застосунок у складі репозиторію. Flutter додає до збірки
+`LICENSE` і `ASSETS.md` з кореня та ліцензію Manrope з `assets/OFL.txt`.
+
 ## Збірка 28 · Запуск і пауза одним натисканням
 
 У картках сфер, задач і підзадач поруч із часом є кнопка ▶. Під час

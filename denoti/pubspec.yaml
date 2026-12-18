@@ -1,7 +1,7 @@
 name: denoti
 description: A private, offline journal for mobile and desktop.
 publish_to: none
-version: 0.1.0+30
+version: 0.1.0+31
 
 environment:
   sdk: ^3.13.0
@@ -28,6 +28,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  licenses:
+    - ../LICENSE
+    - ../ASSETS.md
+    - assets/OFL.txt
   assets:
     - assets/alerts/
     - assets/icon.png

@@ -809,5 +809,6 @@
   "workTimerExpired": "समय पूरा हुआ",
   "workTimerAlert": "समय पूरा होने पर सूचना दें",
   "workTimerRunning": "चल रहा है",
-  "subtaskClearConfirm": "क्या यह काम पूरा करके इसके उपकार्य मिटा दें?"
+  "subtaskClearConfirm": "क्या यह काम पूरा करके इसके उपकार्य मिटा दें?",
+  "workScheduleConfirm": "शेड्यूल बदलने पर कुछ दोहराव और उनसे जुड़े टाइमर और उपकार्य मिट जाएँगे। बदलाव सहेजें?"
 }

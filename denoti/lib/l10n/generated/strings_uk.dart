@@ -2598,4 +2598,8 @@ class StringsUk extends Strings {
 
   @override
   String get subtaskClearConfirm => 'Завершити задачу й видалити її підзадачі?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Після зміни розкладу частина повторів зникне разом із таймерами й підзадачами. Зберегти зміни?';
 }

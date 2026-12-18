@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../l10n/generated/strings.dart';
+import '../welcome_page.dart';
 import 'alerts.dart';
 import 'alarm_session.dart';
 import 'goals.dart';
@@ -21,7 +22,12 @@ import 'track_reminder.dart';
 enum _Tab { day, plans, notes, stats, settings }
 
 class JournalShell extends StatefulWidget {
-  const JournalShell({super.key, required this.store});
+  const JournalShell({
+    super.key,
+    required this.store,
+    this.repeatWelcome = false,
+  });
+  final bool repeatWelcome;
   final JournalStore store;
 
   @override
@@ -34,6 +40,7 @@ class _JournalShellState extends State<JournalShell>
   final _dayScroll = ScrollController();
   _Tab tab = _Tab.day;
   bool _visitedNotes = false;
+  late bool _welcome = widget.repeatWelcome;
   int revision = 0, areaRevision = 0;
   bool showCalendar = false;
   final _dayClock = ValueNotifier(DateUtils.dateOnly(DateTime.now()));
@@ -143,6 +150,12 @@ class _JournalShellState extends State<JournalShell>
           if (value is String) _pendingTap = value;
         }
         if (!_canNavigate || _checkTap) return;
+        // Mount the task lists before routing a cold notification tap.
+        // The finally block schedules another frame for the pending tap.
+        if (_welcome && _pendingTap != null) {
+          setState(() => _welcome = false);
+          return;
+        }
         final tap = _pendingTap;
         _pendingTap = null;
         if (tap != null) _openTap(tap);
@@ -184,12 +197,15 @@ class _JournalShellState extends State<JournalShell>
         final id = args.length == 1 ? _destinationId(args.single) : null;
         if (args.isNotEmpty && id == null) return;
         final day = _destinationDate(key);
-        if (day != null && _plans.currentState?.showTasks(day) == true) {
-          _selectTab(_Tab.plans);
-          if (id != null) {
-            _openAfterTabChange(tap, (plans) => plans.openTask(day, id));
-          }
-        }
+        if (day != null) _showTask(day, id, tap: tap);
+    }
+  }
+
+  void _showTask(DateTime day, int? id, {String? tap}) {
+    if (_plans.currentState?.showTasks(day) != true) return;
+    _selectTab(_Tab.plans);
+    if (id != null) {
+      _openAfterTabChange(tap, (plans) => plans.openTask(day, id));
     }
   }
 
@@ -209,12 +225,15 @@ class _JournalShellState extends State<JournalShell>
 
   // The plans tab loads its week when it becomes active. Never push a
   // detail route behind the lock or over a newly opened editor.
-  void _openAfterTabChange(String tap, void Function(PlansPageState) open) {
+  void _openAfterTabChange(String? tap, void Function(PlansPageState) open) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _checkTap || _pendingTap != null || tab != _Tab.plans) {
+      if (!mounted || _pendingTap != null || tab != _Tab.plans) return;
+      if (tap == null) {
+        // A tap inside the app works without a native notification channel.
+        if (_route?.isCurrent != true || _protection.blocked) return;
+      } else if (_checkTap) {
         return;
-      }
-      if (!_canNavigate) {
+      } else if (!_canNavigate) {
         _pendingTap = tap;
         _scheduleTap();
         return;
@@ -313,6 +332,14 @@ class _JournalShellState extends State<JournalShell>
 
   @override
   Widget build(BuildContext context) {
+    if (_welcome) {
+      return WelcomePage(
+        onStart: () {
+          setState(() => _welcome = false);
+          _openToday();
+        },
+      );
+    }
     final store = widget.store;
     final s = Strings.of(context);
     // Scaffold consumes the bottom inset before laying out its body. Read it
@@ -337,13 +364,7 @@ class _JournalShellState extends State<JournalShell>
                   today: today,
                   selected: selected,
                   onSelect: (value) => setState(() => selected = value),
-                  onOpenTask: (task) {
-                    final date = task.date
-                        .toIso8601String()
-                        .substring(0, 10)
-                        .replaceAll('-', '');
-                    _openTap('task:$date:${task.id}');
-                  },
+                  onOpenTask: (task) => _showTask(task.date, task.id),
                   onSave: () {
                     setState(() => revision++);
                     unawaited(alertsFor(store).refresh(dayChanged: true));

@@ -2601,4 +2601,8 @@ class StringsTr extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Görev tamamlansın ve alt görevleri silinsin mi?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Programı değiştirdiğinde bazı tekrarlar, zamanlayıcıları ve alt görevleriyle birlikte silinecek. Değişiklikler kaydedilsin mi?';
 }

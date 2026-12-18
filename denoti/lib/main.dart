@@ -58,7 +58,7 @@ class _BootstrapState extends State<_Bootstrap> {
 
   @override
   Widget build(BuildContext context) {
-    if (store != null) return Denoti(store: store!);
+    if (store != null) return Denoti.launch(store: store!);
     return _Application(
       home: Builder(
         builder: (context) {
@@ -254,11 +254,22 @@ class _KeyboardViewportState extends State<_KeyboardViewport> {
 }
 
 class Denoti extends StatefulWidget {
+  // Development builds also run in release mode on physical devices.
+  const Denoti.launch({
+    super.key,
+    required this.store,
+    this.protectionChannel = security.protectionChannel,
+  }) : repeatWelcome = const bool.fromEnvironment(
+         'DENOTI_REPEAT_WELCOME',
+         defaultValue: true,
+       );
+
   const Denoti({
     super.key,
     required this.store,
     this.protectionChannel = security.protectionChannel,
-  });
+  }) : repeatWelcome = false;
+  final bool repeatWelcome;
   final MethodChannel protectionChannel;
   final JournalStore store;
 
@@ -279,7 +290,15 @@ class _DenotiState extends State<Denoti> {
   }
 
   late String? language = widget.store.language;
-  late bool started = widget.store.started;
+  late bool started;
+  late final bool _repeatWelcome;
+
+  @override
+  void initState() {
+    super.initState();
+    started = widget.store.started;
+    _repeatWelcome = started && widget.repeatWelcome;
+  }
 
   void _changeLanguage(String? value) {
     widget.store.setLanguage(value);
@@ -298,7 +317,7 @@ class _DenotiState extends State<Denoti> {
           language: language,
           store: started ? widget.store : null,
           home: started
-              ? JournalShell(store: widget.store)
+              ? JournalShell(store: widget.store, repeatWelcome: _repeatWelcome)
               : Builder(
                   builder: (context) => WelcomePage(
                     onStart: () {

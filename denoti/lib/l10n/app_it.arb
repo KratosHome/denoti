@@ -809,5 +809,6 @@
   "workTimerExpired": "Tempo scaduto",
   "workTimerAlert": "Avvisami allo scadere del tempo",
   "workTimerRunning": "In corso",
-  "subtaskClearConfirm": "Completare l’attività ed eliminare le sue sottoattività?"
+  "subtaskClearConfirm": "Completare l’attività ed eliminare le sue sottoattività?",
+  "workScheduleConfirm": "La modifica della pianificazione eliminerà alcune occorrenze insieme ai relativi timer e alle sottoattività. Salvare le modifiche?"
 }

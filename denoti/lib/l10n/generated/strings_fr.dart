@@ -2632,4 +2632,8 @@ class StringsFr extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Terminer la tâche et supprimer ses sous-tâches ?';
+
+  @override
+  String get workScheduleConfirm =>
+      'La modification du calendrier supprimera certaines occurrences, leurs minuteurs et leurs sous-tâches. Enregistrer les modifications ?';
 }

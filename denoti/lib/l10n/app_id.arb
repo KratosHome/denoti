@@ -809,5 +809,6 @@
   "workTimerExpired": "Waktu habis",
   "workTimerAlert": "Beri tahu saat waktu habis",
   "workTimerRunning": "Berjalan",
-  "subtaskClearConfirm": "Selesaikan tugas ini dan hapus semua subtugasnya?"
+  "subtaskClearConfirm": "Selesaikan tugas ini dan hapus semua subtugasnya?",
+  "workScheduleConfirm": "Mengubah jadwal akan menghapus beberapa pengulangan beserta timer dan subtugasnya. Simpan perubahan?"
 }

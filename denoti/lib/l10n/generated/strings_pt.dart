@@ -2620,4 +2620,8 @@ class StringsPt extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Concluir a tarefa e excluir suas subtarefas?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Ao alterar a programação, algumas repetições serão excluídas junto com seus temporizadores e subtarefas. Salvar alterações?';
 }

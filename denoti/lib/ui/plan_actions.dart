@@ -8,6 +8,7 @@ Future<T?> _actions<T>(
   BuildContext context, {
   required String title,
   required String details,
+  Widget? footer,
   required List<
     ({T result, String key, String label, IconData icon, Color color})
   >
@@ -68,6 +69,7 @@ Future<T?> _actions<T>(
                 ],
               ),
             ),
+            if (footer != null) ...[const SizedBox(height: 12), footer],
           ],
         ),
       ),
@@ -77,6 +79,7 @@ Future<T?> _actions<T>(
 
 Future<_Action?> _chooseAction(
   BuildContext context,
+  JournalStore store,
   PlanOccurrence item,
   Area? area,
 ) {
@@ -84,6 +87,7 @@ Future<_Action?> _chooseAction(
   return _actions<_Action>(
     context,
     title: item.plan.title,
+    footer: item.done ? null : _TaskWork(store: store, item: item),
     details: [
       DateFormat.MMMd(s.localeName).format(item.date),
       _time(context, item.plan.minutes),

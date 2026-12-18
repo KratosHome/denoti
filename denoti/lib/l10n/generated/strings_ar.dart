@@ -2578,4 +2578,8 @@ class StringsAr extends Strings {
 
   @override
   String get subtaskClearConfirm => 'هل تريد إكمال المهمة وحذف مهامها الفرعية؟';
+
+  @override
+  String get workScheduleConfirm =>
+      'سيؤدي تغيير الجدول إلى حذف بعض التكرارات مع مؤقّتاتها ومهامها الفرعية. هل تريد حفظ التغييرات؟';
 }

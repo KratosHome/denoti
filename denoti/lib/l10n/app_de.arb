@@ -809,5 +809,6 @@
   "workTimerExpired": "Die Zeit ist um",
   "workTimerAlert": "Bei Ablauf benachrichtigen",
   "workTimerRunning": "Läuft",
-  "subtaskClearConfirm": "Aufgabe abschließen und ihre Unteraufgaben löschen?"
+  "subtaskClearConfirm": "Aufgabe abschließen und ihre Unteraufgaben löschen?",
+  "workScheduleConfirm": "Wenn du den Zeitplan änderst, werden einige Wiederholungen samt Timern und Unteraufgaben gelöscht. Änderungen speichern?"
 }

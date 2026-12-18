@@ -978,5 +978,6 @@
   "workTimerExpired": "Time’s up",
   "workTimerAlert": "Notify when time is up",
   "workTimerRunning": "Running",
-  "subtaskClearConfirm": "Complete this task and delete its subtasks?"
+  "subtaskClearConfirm": "Complete this task and delete its subtasks?",
+  "workScheduleConfirm": "Changing the schedule will remove some occurrences along with their timers and subtasks. Save changes?"
 }

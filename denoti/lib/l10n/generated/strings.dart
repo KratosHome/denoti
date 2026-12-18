@@ -4989,6 +4989,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Complete this task and delete its subtasks?'**
   String get subtaskClearConfirm;
+
+  /// No description provided for @workScheduleConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing the schedule will remove some occurrences along with their timers and subtasks. Save changes?'**
+  String get workScheduleConfirm;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

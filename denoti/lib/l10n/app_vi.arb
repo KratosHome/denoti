@@ -809,5 +809,6 @@
   "workTimerExpired": "Đã hết giờ",
   "workTimerAlert": "Thông báo khi hết giờ",
   "workTimerRunning": "Đang chạy",
-  "subtaskClearConfirm": "Hoàn thành việc này và xóa các việc phụ của nó?"
+  "subtaskClearConfirm": "Hoàn thành việc này và xóa các việc phụ của nó?",
+  "workScheduleConfirm": "Thay đổi lịch sẽ xóa một số lần lặp cùng với bộ hẹn giờ và việc phụ tương ứng. Lưu thay đổi?"
 }

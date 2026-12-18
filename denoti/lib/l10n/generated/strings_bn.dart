@@ -2599,4 +2599,8 @@ class StringsBn extends Strings {
 
   @override
   String get subtaskClearConfirm => 'কাজটি শেষ করে এর উপকাজগুলো মুছে ফেলবেন?';
+
+  @override
+  String get workScheduleConfirm =>
+      'সময়সূচি বদলালে কয়েকটি পুনরাবৃত্তি এবং সেগুলোর টাইমার ও উপকাজ মুছে যাবে। পরিবর্তনগুলো সংরক্ষণ করবেন?';
 }

@@ -2628,4 +2628,8 @@ class StringsIt extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Completare l’attività ed eliminare le sue sottoattività?';
+
+  @override
+  String get workScheduleConfirm =>
+      'La modifica della pianificazione eliminerà alcune occorrenze insieme ai relativi timer e alle sottoattività. Salvare le modifiche?';
 }

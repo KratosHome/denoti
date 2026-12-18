@@ -229,7 +229,7 @@ extension WorkStore on JournalStore {
     }
     _transaction(() {
       if (target.areaId case final id?) {
-        _checkScheduleArea(id);
+        _checkScheduleArea(id, requireVisible: true);
       } else if (target.planId case final id?) {
         _checkOpenPlan(id, target.day!);
       } else if (_db.select('SELECT 1 FROM plan_subtasks WHERE id = ?', [
@@ -284,6 +284,21 @@ extension WorkStore on JournalStore {
     if (_db.updatedRows > 0) _workRevision.value++;
   }
 
+  // Hiding the card removes its controls. Keep all accrued work for restore,
+  // and leave timers reachable in Plans alone.
+  bool _pauseAreaTimers(String areaId, DateTime now) {
+    _db.execute(
+      '''
+      UPDATE work_timers SET
+        elapsed_us = elapsed_us + max(0, min(coalesce(ends_us, ?1), ?1) - started_us),
+        started_us = NULL, ends_us = NULL, notify = 0
+      WHERE area_id = ?2 AND started_us IS NOT NULL
+      ''',
+      [now.microsecondsSinceEpoch, areaId],
+    );
+    return _db.updatedRows > 0;
+  }
+
   void _removePlanWork(int planId, String day, {bool onward = false}) {
     final operator = onward ? '>=' : '=';
     for (final table in ['work_timers', 'plan_subtasks']) {
@@ -294,32 +309,45 @@ extension WorkStore on JournalStore {
     }
   }
 
-  void _reconcilePlanWork(PlanOccurrence current, PlanDraft draft) {
-    final from = JournalStore._key(current.date);
-    final first = JournalStore._key(draft.firstDate);
-    // A rescheduled one-off is the same task. For repeating plans, only
-    // occurrences surviving the new rule keep their work.
-    if (!current.series.repeating && first != from) {
-      for (final table in ['work_timers', 'plan_subtasks']) {
-        _db.execute('UPDATE $table SET day = ? WHERE plan_id = ? AND day = ?', [
-          first,
-          current.id,
-          from,
-        ]);
-      }
-    }
+  /// Preflight a series edit before discarding timers or subtask details.
+  bool wouldRemovePlanWork(PlanOccurrence current, PlanDraft draft) =>
+      _invalidPlanWorkDays(current, draft).isNotEmpty;
+
+  Iterable<String> _invalidPlanWorkDays(
+    PlanOccurrence current,
+    PlanDraft draft,
+  ) sync* {
+    if (!current.series.repeating) return;
     final dates = _db.select(
       '''
       SELECT day FROM work_timers WHERE plan_id = ?1 AND day >= ?2
       UNION SELECT day FROM plan_subtasks WHERE plan_id = ?1 AND day >= ?2
       ''',
-      [current.id, from],
+      [current.id, JournalStore._key(current.date)],
     );
     for (final row in dates) {
       final day = row['day'] as String;
-      if (!draft.rule.matches(draft.start, DateTime.parse(day))) {
+      if (!draft.rule.matches(draft.start, DateTime.parse(day))) yield day;
+    }
+  }
+
+  void _reconcilePlanWork(PlanOccurrence current, PlanDraft draft) {
+    if (current.series.repeating) {
+      for (final day in _invalidPlanWorkDays(current, draft)) {
         _removePlanWork(current.id, day);
       }
+      return;
+    }
+    // A rescheduled one-off is the same task, even if its date changed.
+    final from = JournalStore._key(current.date);
+    final first = JournalStore._key(draft.firstDate);
+    if (first == from) return;
+    for (final table in ['work_timers', 'plan_subtasks']) {
+      _db.execute('UPDATE $table SET day = ? WHERE plan_id = ? AND day = ?', [
+        first,
+        current.id,
+        from,
+      ]);
     }
   }
 }

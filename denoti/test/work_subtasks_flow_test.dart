@@ -1,5 +1,6 @@
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/native_services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,10 +17,27 @@ extension on WidgetTester {
     await pumpAndSettle();
   }
 
-  Future<void> startTimer(WorkTarget target) async {
-    await tapItem('work-timer-${target.key}');
-    await tapItem('work-start');
-    expect(_key('work-status-${target.key}'), findsOneWidget);
+  Future<void> toggleTimer(
+    JournalStore store,
+    WorkTarget target, {
+    required bool running,
+  }) async {
+    final readout = _key('work-status-${target.key}');
+    if (store.workTimer(target) == null) {
+      expect(
+        find.descendant(
+          of: readout,
+          matching: find.text('00:00:00'),
+          matchRoot: true,
+        ),
+        findsOneWidget,
+      );
+    }
+    await tapItem('work-toggle-${target.key}');
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+    expect(readout, findsOneWidget);
+    expect(store.workTimer(target)!.runningAt(DateTime.now()), running);
   }
 }
 
@@ -64,8 +82,8 @@ void main() {
     );
     final area = WorkTarget.area('work', day);
     final task = WorkTarget.plan(id, day);
-    await t.startTimer(area);
-    await t.startTimer(task);
+    await t.toggleTimer(store, area, running: true);
+    await t.toggleTimer(store, task, running: true);
     await t.tapItem('subtask-add-$id');
     await t.tapItem('subtask-save');
     expect(store.subtasks(id, day), isEmpty);
@@ -75,13 +93,23 @@ void main() {
     final sub = store.subtasks(id, day).single;
     expect(sub.details, 'Переглянути список');
     final target = WorkTarget.subtask(sub.id);
-    await t.startTimer(target);
+    await t.toggleTimer(store, target, running: true);
+    await t.toggleTimer(store, area, running: false);
+    expect(store.workTimer(task)!.runningAt(DateTime.now()), isTrue);
+    expect(store.workTimer(target)!.runningAt(DateTime.now()), isTrue);
+    await t.toggleTimer(store, area, running: true);
     for (final timer in [area, task, target]) {
       expect(store.workTimer(timer)!.runningAt(DateTime.now()), isTrue);
     }
     await t.tapItem('tab-1');
     expect(_key('work-status-${task.key}'), findsOneWidget);
     expect(_key('work-status-${target.key}'), findsOneWidget);
+    await t.toggleTimer(store, task, running: false);
+    expect(store.workTimer(target)!.runningAt(DateTime.now()), isTrue);
+    await t.toggleTimer(store, task, running: true);
+    await t.toggleTimer(store, target, running: false);
+    expect(store.workTimer(task)!.runningAt(DateTime.now()), isTrue);
+    await t.toggleTimer(store, target, running: true);
     await t.tapItem('subtask-open-${sub.id}');
     expect(find.text(sub.details), findsOneWidget);
     await t.enterText(_key('subtask-title'), 'Перевірити доступ');
@@ -107,6 +135,45 @@ void main() {
     await t.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('Area task opens on platforms without native notifications', (
+    t,
+  ) async {
+    debugAppleServicesOverride = false;
+    await open(t);
+    await t.tapItem('area-task-$id');
+    expect(_key('plan-action-edit'), findsOneWidget);
+  });
+
+  testWidgets('Changing recurrence warns before removing future work', (
+    t,
+  ) async {
+    final recurring = store.addPlan(
+      PlanDraft(
+        title: 'Серія',
+        areaId: 'work',
+        start: day,
+        minutes: 500,
+        rule: Recurrence(unit: RepeatUnit.day),
+      ),
+    );
+    final next = DateUtils.addDaysToDate(day, 1);
+    final child = store.addSubtask(recurring, next, title: 'Зберегти');
+    await open(t);
+    await t.tapItem('tab-1');
+    await t.tapItem('plan-open-$recurring');
+    await t.tapItem('plan-action-edit');
+    await t.tapItem('plan-scope-future');
+    await t.tapItem('plan-once');
+    await t.tapItem('plan-save');
+    await t.tapItem('work-schedule-cancel');
+    expect(store.subtaskById(child), isNotNull);
+    expect(store.plansBetween(next, next), hasLength(1));
+    await t.tapItem('plan-save');
+    await t.tapItem('work-schedule-confirm');
+    expect(store.subtaskById(child), isNull);
+    expect(store.plansBetween(next, next), isEmpty);
+  });
+
   testWidgets('Expired tasks stay visible until explicit completion', (
     t,
   ) async {
@@ -125,6 +192,16 @@ void main() {
     expect(store.pendingWorkTimers(now), isEmpty);
     await t.tapItem('area-task-$id');
     expect(_key('plan-action-edit'), findsOneWidget);
+    final childInSheet = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: _key('subtask-open-$child'),
+    );
+    expect(childInSheet, findsOneWidget);
+    await t.tap(childInSheet);
+    await t.pumpAndSettle();
+    expect(_key('subtask-title'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tapItem('plan-toggle-$id');

@@ -2607,4 +2607,8 @@ class StringsHi extends Strings {
   @override
   String get subtaskClearConfirm =>
       'क्या यह काम पूरा करके इसके उपकार्य मिटा दें?';
+
+  @override
+  String get workScheduleConfirm =>
+      'शेड्यूल बदलने पर कुछ दोहराव और उनसे जुड़े टाइमर और उपकार्य मिट जाएँगे। बदलाव सहेजें?';
 }

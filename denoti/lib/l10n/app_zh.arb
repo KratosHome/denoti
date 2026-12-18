@@ -809,5 +809,6 @@
   "workTimerExpired": "时间到了",
   "workTimerAlert": "结束时通知我",
   "workTimerRunning": "计时中",
-  "subtaskClearConfirm": "完成此任务并删除其子任务？"
+  "subtaskClearConfirm": "完成此任务并删除其子任务？",
+  "workScheduleConfirm": "更改日程将删除部分重复项及其计时器和子任务。要保存更改吗？"
 }

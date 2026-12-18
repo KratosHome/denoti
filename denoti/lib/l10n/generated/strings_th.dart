@@ -2581,4 +2581,8 @@ class StringsTh extends Strings {
   @override
   String get subtaskClearConfirm =>
       'ทำงานนี้ให้เสร็จและลบงานย่อยทั้งหมดของงานนี้ไหม';
+
+  @override
+  String get workScheduleConfirm =>
+      'การเปลี่ยนกำหนดการจะลบงานที่ทำซ้ำบางครั้งพร้อมตัวจับเวลาและงานย่อยที่เกี่ยวข้อง ต้องการบันทึกการเปลี่ยนแปลงไหม';
 }

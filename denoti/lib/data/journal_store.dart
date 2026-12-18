@@ -264,12 +264,13 @@ class JournalStore {
   // A journal day is a calendar date, independent of UTC offsets and DST.
   static String _key(DateTime day) => day.toIso8601String().split('T').first;
 
-  void _checkScheduleArea(String? id) {
+  void _checkScheduleArea(String? id, {bool requireVisible = false}) {
     if (id == null) return;
     if (id == 'cycle' ||
-        _db.select('SELECT 1 FROM areas WHERE id = ? AND removed = 0', [
-          id,
-        ]).isEmpty) {
+        _db.select(
+          'SELECT 1 FROM areas WHERE id = ? AND removed = 0 AND (? = 0 OR visible = 1)',
+          [id, requireVisible ? 1 : 0],
+        ).isEmpty) {
       throw ArgumentError.value(id, 'areaId', 'Unknown or unavailable area');
     }
   }
@@ -536,11 +537,16 @@ class JournalStore {
     );
   }
 
-  void putArea(Area value) {
+  void putArea(Area value, {DateTime? now}) {
+    var timersPaused = false;
     _transaction(() {
       _putArea(value);
+      if (!value.visible) {
+        timersPaused = _pauseAreaTimers(value.id, now ?? DateTime.now());
+      }
       _reconcileStoredDrafts();
     });
+    if (timersPaused) _workRevision.value++;
   }
 
   void _putArea(Area value) {
@@ -604,12 +610,12 @@ class JournalStore {
     [id, removed ? 1 : 0],
   ).isNotEmpty;
 
-  void removeArea(String id) {
+  void removeArea(String id, {DateTime? now}) {
     late bool linked;
     _transaction(() {
       linked = _linkedAreaChanging(id, removed: true);
       _markRemoved(id, true);
-      _db.execute('DELETE FROM work_timers WHERE area_id = ?', [id]);
+      _pauseAreaTimers(id, now ?? DateTime.now());
       if (id == 'cycle') {
         _db.execute('UPDATE tracker_settings SET cycle = 0, reminders = 0');
       } else if (id == 'love') {

@@ -809,5 +809,6 @@
   "workTimerExpired": "Süre doldu",
   "workTimerAlert": "Süre dolduğunda bildir",
   "workTimerRunning": "Çalışıyor",
-  "subtaskClearConfirm": "Görev tamamlansın ve alt görevleri silinsin mi?"
+  "subtaskClearConfirm": "Görev tamamlansın ve alt görevleri silinsin mi?",
+  "workScheduleConfirm": "Programı değiştirdiğinde bazı tekrarlar, zamanlayıcıları ve alt görevleriyle birlikte silinecek. Değişiklikler kaydedilsin mi?"
 }

@@ -2606,4 +2606,8 @@ class StringsVi extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Hoàn thành việc này và xóa các việc phụ của nó?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Thay đổi lịch sẽ xóa một số lần lặp cùng với bộ hẹn giờ và việc phụ tương ứng. Lưu thay đổi?';
 }

@@ -68,33 +68,100 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('Hot reload and restart open today, resuming keeps the tab', (
-    t,
-  ) async {
-    final store = await launch(t);
-    await t.tap(_key('day-1'));
-    await t.pumpAndSettle();
-    await t.tap(_key('tab-2'));
-    await t.pumpAndSettle();
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    await t.pump();
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await t.pumpAndSettle();
-    expect(_key('day-build'), findsNothing);
+  for (final size in [const Size(390, 844), const Size(940, 650)]) {
+    testWidgets('Launch shows intro and restores the inline timer on $size', (
+      t,
+    ) async {
+      final store = JournalStore.memory()..setLanguage('uk');
+      addTearDown(store.close);
+      addTearDown(t.view.reset);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = size;
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final day = DateUtils.dateOnly(DateTime.now());
+      final target = WorkTarget.area('work', day);
+      final toggle = _key('work-toggle-${target.key}');
+      final readout = _key('work-status-${target.key}');
+      WorkTimer? previous;
+      for (var i = 0; i < 3; i++) {
+        await t.pumpWidget(Denoti.launch(store: store));
+        await t.pumpAndSettle();
+        expect(_key('welcome-build').hitTestable(), findsOneWidget);
+        expect(find.text('Збірка $buildVersion'), findsOneWidget);
+        expect(_key('day-build'), findsNothing);
+        expect(store.started, i != 0);
+        await t.tap(find.text('Почати'));
+        await t.pumpAndSettle();
+        expect(_key('welcome-build'), findsNothing);
+        expect(_key('day-build').hitTestable(), findsOneWidget);
+        await Scrollable.ensureVisible(t.element(toggle), alignment: .5);
+        await t.pumpAndSettle();
+        expect(toggle.hitTestable(), findsOneWidget);
+        expect(_key('work-timer-${target.key}').hitTestable(), findsOneWidget);
+        expect(readout, findsOneWidget);
+        if (previous == null) {
+          expect(
+            find.descendant(
+              of: readout,
+              matching: find.text('00:00:00'),
+              matchRoot: true,
+            ),
+            findsOneWidget,
+          );
+        } else {
+          final restored = store.workTimer(target)!;
+          final now = DateTime.now();
+          expect(restored.startedAt, previous.startedAt);
+          expect(restored.elapsed(now), previous.elapsed(now));
+        }
+        // Start, pause after the first relaunch, resume after the second.
+        await t.tap(toggle);
+        await t.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(Dialog), findsNothing);
+        previous = store.workTimer(target)!;
+        expect(previous.runningAt(DateTime.now()), i != 1);
+        await t.tap(_key('tab-1'));
+        await t.pumpAndSettle();
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        await t.pump();
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await t.pumpAndSettle();
+        expect(_key('plan-add'), findsOneWidget);
+        expect(_key('welcome-build'), findsNothing);
+        await t.pumpWidget(const SizedBox.shrink());
+      }
+    });
+  }
 
-    await hotReload(t);
-    expect(_key('day-build').hitTestable(), findsOneWidget);
-    final day = t.widget<DayPage>(find.byType(DayPage));
-    expect(day.selected, day.today);
+  testWidgets(
+    'Hot reload and direct journal entry open today, resuming keeps the tab',
+    (t) async {
+      final store = await launch(t);
+      await t.tap(_key('day-1'));
+      await t.pumpAndSettle();
+      await t.tap(_key('tab-2'));
+      await t.pumpAndSettle();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(_key('day-build'), findsNothing);
 
-    await t.tap(_key('tab-1'));
-    await t.pumpAndSettle();
-    expect(_key('day-build'), findsNothing);
-    await t.pumpWidget(const SizedBox.shrink());
-    await t.pumpWidget(Denoti(store: store));
-    await t.pumpAndSettle();
-    expect(_key('day-build').hitTestable(), findsOneWidget);
-  });
+      await hotReload(t);
+      expect(_key('day-build').hitTestable(), findsOneWidget);
+      final day = t.widget<DayPage>(find.byType(DayPage));
+      expect(day.selected, day.today);
+
+      await t.tap(_key('tab-1'));
+      await t.pumpAndSettle();
+      expect(_key('day-build'), findsNothing);
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pumpWidget(Denoti(store: store));
+      await t.pumpAndSettle();
+      expect(_key('day-build').hitTestable(), findsOneWidget);
+    },
+  );
 
   testWidgets('Hot reload leaves an unfinished editor in place', (t) async {
     await launch(t);

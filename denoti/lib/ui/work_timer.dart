@@ -33,29 +33,15 @@ String _elapsed(Duration duration) {
   return '${pair(duration.inHours)}:${pair(duration.inMinutes % 60)}:${pair(duration.inSeconds % 60)}';
 }
 
-({Color color, IconData icon, String label}) _status(
+({Color color, String label}) _status(
   Strings s,
   WorkTimer? timer,
   DateTime now,
 ) {
-  if (timer == null) {
-    return (color: _accent, icon: Icons.timer_outlined, label: s.workTimer);
-  }
-  if (timer.expiredAt(now)) {
-    return (
-      color: _amber,
-      icon: Icons.timer_off_outlined,
-      label: s.workTimerExpired,
-    );
-  }
-  if (!timer.runningAt(now)) {
-    return (
-      color: _soft,
-      icon: Icons.pause_circle_outline_rounded,
-      label: s.paused,
-    );
-  }
-  return (color: _mint, icon: Icons.timer_rounded, label: s.workTimerRunning);
+  if (timer == null) return (color: _accent, label: s.workTimer);
+  if (timer.expiredAt(now)) return (color: _amber, label: s.workTimerExpired);
+  if (!timer.runningAt(now)) return (color: _soft, label: s.paused);
+  return (color: _mint, label: s.workTimerRunning);
 }
 
 class WorkTimerButton extends StatelessWidget {
@@ -72,83 +58,130 @@ class WorkTimerButton extends StatelessWidget {
   final String title;
   final String? areaId;
 
-  @override
-  Widget build(BuildContext context) => _WorkClock(
-    store: store,
-    target: target,
-    iconOnly: true,
-    builder: (timer, now) {
+  void _toggle(BuildContext context) {
+    final now = DateTime.now();
+    try {
+      // Read on tap as well, in case another tap arrived before the next frame.
+      final timer = store.workTimer(target);
+      if (timer != null && timer.runningAt(now)) {
+        store.pauseWorkTimer(target, now: now);
+        if (timer.notify && hasAppleServices) {
+          unawaited(syncAlerts(context, store));
+        }
+      } else {
+        store.startWorkTimer(
+          target,
+          now: now,
+          sound:
+              timer?.sound ??
+              effectiveSound(store, 'task', areaId: areaId ?? target.areaId),
+        );
+      }
+    } on Object catch (error) {
       final s = Strings.of(context);
-      final status = _status(s, timer, now);
-      return IconButton(
-        key: ValueKey('work-timer-${target.key}'),
-        tooltip: timer == null
-            ? s.workTimer
-            : '${s.workTimer} · ${status.label}',
-        style: IconButton.styleFrom(
-          foregroundColor: status.color,
-          backgroundColor: status.color.withValues(alpha: .1),
-          fixedSize: const Size.square(40),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        icon: Icon(status.icon, size: 22),
-        onPressed: () {
-          FocusScope.of(context).unfocus();
-          showModalBottomSheet<void>(
-            context: context,
-            isScrollControlled: true,
-            useSafeArea: true,
-            showDragHandle: true,
-            backgroundColor: const Color(0xff101528),
-            constraints: const BoxConstraints(maxWidth: 520),
-            builder: (_) => _TimerSheet(
-              store: store,
-              target: target,
-              title: title,
-              areaId: areaId ?? target.areaId,
-              initial: timer,
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              JournalStore.isStorageFull(error) ? s.mediaNoSpace : s.saveError,
             ),
-          );
-        },
-      );
-    },
-  );
-}
+          ),
+        );
+    }
+  }
 
-class WorkTimerStatus extends StatelessWidget {
-  const WorkTimerStatus({super.key, required this.store, required this.target});
-  final JournalStore store;
-  final WorkTarget target;
+  void _settings(BuildContext context, WorkTimer? timer) {
+    FocusScope.of(context).unfocus();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: const Color(0xff101528),
+      constraints: const BoxConstraints(maxWidth: 520),
+      builder: (_) => _TimerSheet(
+        store: store,
+        target: target,
+        title: title,
+        areaId: areaId ?? target.areaId,
+        initial: timer,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => _WorkClock(
     store: store,
     target: target,
     builder: (timer, now) {
-      if (timer == null) return const SizedBox.shrink();
       final s = Strings.of(context);
       final status = _status(s, timer, now);
-      final value = _elapsed(timer.elapsed(now));
+      final running = timer?.runningAt(now) == true;
+      final action = running
+          ? s.pauseReminder
+          : timer == null
+          ? s.start
+          : s.resumeReminder;
+      final value = _elapsed(timer?.elapsed(now) ?? Duration.zero);
+      final style = IconButton.styleFrom(
+        minimumSize: const Size.square(44),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        foregroundColor: status.color,
+      );
       return Semantics(
-        key: ValueKey('work-status-${target.key}'),
-        label: '${s.workTimer} · ${status.label}',
-        value: value,
-        excludeSemantics: true,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
+        container: true,
+        explicitChildNodes: true,
+        child: Material(
+          color: status.color.withValues(alpha: .09),
+          borderRadius: BorderRadius.circular(14),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(status.icon, color: status.color, size: 15),
-              const SizedBox(width: 4),
-              Text(
-                value,
-                textDirection: TextDirection.ltr,
-                style: _digits.copyWith(color: status.color, fontSize: 13),
+              IconButton(
+                key: ValueKey('work-toggle-${target.key}'),
+                tooltip: '$action · ${s.workTimer} · $title',
+                style: style,
+                onPressed: () => _toggle(context),
+                icon: Icon(
+                  running ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  size: 26,
+                ),
+              ),
+              Flexible(
+                child: Semantics(
+                  key: ValueKey('work-status-${target.key}'),
+                  label: status.label,
+                  value: value,
+                  excludeSemantics: true,
+                  child: SizedBox(
+                    width: 68,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        value,
+                        textDirection: TextDirection.ltr,
+                        style: _digits.copyWith(
+                          color: timer == null ? _soft : status.color,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                key: ValueKey('work-timer-${target.key}'),
+                tooltip: '${s.workTimer} · ${s.workEndTime} · $title',
+                style: style,
+                onPressed: () => _settings(context, timer),
+                icon: Icon(
+                  timer?.notify == true && running
+                      ? Icons.notifications_active_outlined
+                      : Icons.more_horiz_rounded,
+                  size: 20,
+                ),
               ),
             ],
           ),
@@ -165,12 +198,10 @@ class _WorkClock extends StatefulWidget {
     required this.store,
     required this.target,
     required this.builder,
-    this.iconOnly = false,
   });
   final JournalStore store;
   final WorkTarget target;
   final Widget Function(WorkTimer?, DateTime) builder;
-  final bool iconOnly;
 
   @override
   State<_WorkClock> createState() => _WorkClockState();
@@ -192,7 +223,7 @@ class _WorkClockState extends State<_WorkClock> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final visible = TickerMode.of(context);
+    final visible = TickerMode.valuesOf(context).enabled;
     if (visible != _visible) {
       _visible = visible;
       _schedule();
@@ -206,9 +237,7 @@ class _WorkClockState extends State<_WorkClock> {
       oldWidget.store.workRevision.removeListener(_reload);
       widget.store.workRevision.addListener(_reload);
     }
-    if (oldWidget.store != widget.store ||
-        oldWidget.target != widget.target ||
-        oldWidget.iconOnly != widget.iconOnly) {
+    if (oldWidget.store != widget.store || oldWidget.target != widget.target) {
       _read();
     }
   }
@@ -238,9 +267,9 @@ class _WorkClockState extends State<_WorkClock> {
     );
     final left = timer.endsAt?.difference(now);
     const second = Duration(seconds: 1);
-    if (!widget.iconOnly && (left == null || left > second)) {
+    if (left == null || left > second) {
       _tick = Timer(second, _refresh);
-    } else if (left != null) {
+    } else {
       _tick = Timer(left, _refresh);
     }
   }
@@ -469,7 +498,7 @@ class _TimerSheetState extends State<_TimerSheet> {
                     ),
                     backgroundColor: _accent,
                     foregroundColor: const Color(0xff211a3f),
-                    textStyle: _label,
+                    textStyle: _label.copyWith(fontFamily: 'Manrope'),
                   ),
                   onPressed: _busy ? null : () => _apply(action),
                   icon: Icon(icon),

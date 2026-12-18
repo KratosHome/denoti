@@ -2632,4 +2632,8 @@ class StringsNl extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Deze taak afronden en de subtaken verwijderen?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Als je het schema wijzigt, worden sommige herhalingen met hun timers en subtaken verwijderd. Wijzigingen opslaan?';
 }

@@ -2500,4 +2500,8 @@ class StringsJa extends Strings {
 
   @override
   String get subtaskClearConfirm => 'このタスクを完了し、サブタスクを削除しますか？';
+
+  @override
+  String get workScheduleConfirm =>
+      'スケジュールを変更すると、一部の繰り返しとそれに関連するタイマーやサブタスクが削除されます。変更を保存しますか？';
 }

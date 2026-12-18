@@ -2638,4 +2638,8 @@ class StringsDe extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Aufgabe abschließen und ihre Unteraufgaben löschen?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Wenn du den Zeitplan änderst, werden einige Wiederholungen samt Timern und Unteraufgaben gelöscht. Änderungen speichern?';
 }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'build_info.dart';
 import 'l10n/generated/strings.dart';
 import 'ui/languages.dart';
 import 'ui/native_services.dart';
@@ -203,19 +204,37 @@ class _Scene extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Flexible(
-                  child: Text(
-                    'Denoti',
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(
-                      fontSize: wide ? 31 : 27,
-                      height: 36 / 27,
-                      fontWeight: FontWeight.w800,
-                      color: _white,
-                      letterSpacing: -.54,
-                      shadows: const [
-                        Shadow(blurRadius: 16, color: Color(0x66000022)),
-                      ],
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Denoti',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontSize: wide ? 31 : 27,
+                          height: 36 / 27,
+                          fontWeight: FontWeight.w800,
+                          color: _white,
+                          letterSpacing: -.54,
+                          shadows: const [
+                            Shadow(blurRadius: 16, color: Color(0x66000022)),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        '${Strings.of(context).buildLabel} $buildVersion',
+                        key: const ValueKey('welcome-build'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textScaler: TextScaler.noScaling,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _muted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),

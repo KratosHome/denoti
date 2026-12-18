@@ -2509,4 +2509,8 @@ class StringsKo extends Strings {
 
   @override
   String get subtaskClearConfirm => '이 할 일을 완료하고 하위 할 일을 삭제할까요?';
+
+  @override
+  String get workScheduleConfirm =>
+      '일정을 변경하면 일부 반복 일정과 해당 타이머 및 하위 할 일이 삭제돼요. 변경 사항을 저장할까요?';
 }

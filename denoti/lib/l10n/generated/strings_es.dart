@@ -2633,4 +2633,8 @@ class StringsEs extends Strings {
   @override
   String get subtaskClearConfirm =>
       '¿Completar la tarea y eliminar sus subtareas?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Al cambiar la programación, se eliminarán algunas repeticiones junto con sus temporizadores y subtareas. ¿Guardar los cambios?';
 }

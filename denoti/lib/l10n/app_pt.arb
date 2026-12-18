@@ -809,5 +809,6 @@
   "workTimerExpired": "O tempo acabou",
   "workTimerAlert": "Avisar quando o tempo acabar",
   "workTimerRunning": "Em andamento",
-  "subtaskClearConfirm": "Concluir a tarefa e excluir suas subtarefas?"
+  "subtaskClearConfirm": "Concluir a tarefa e excluir suas subtarefas?",
+  "workScheduleConfirm": "Ao alterar a programação, algumas repetições serão excluídas junto com seus temporizadores e subtarefas. Salvar alterações?"
 }

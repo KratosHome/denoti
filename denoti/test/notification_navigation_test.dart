@@ -12,12 +12,16 @@ String _taskTap(DateTime day, int id) =>
     'task:${day.year * 10000 + day.month * 100 + day.day}:$id';
 
 extension on WidgetTester {
-  Future<void> open(JournalStore store) async {
+  Future<void> open(JournalStore store, {bool launch = false}) async {
     view.devicePixelRatio = 1;
     view.physicalSize = const Size(402, 874);
     addTearDown(view.reset);
     binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await pumpWidget(Denoti(store: store, protectionChannel: _protection));
+    await pumpWidget(
+      launch
+          ? Denoti.launch(store: store, protectionChannel: _protection)
+          : Denoti(store: store, protectionChannel: _protection),
+    );
     await pumpAndSettle();
   }
 
@@ -116,6 +120,24 @@ void main() {
       await t.notifyTap();
       expect(find.text('Запис учора'), findsNothing);
       expect(_key('day-note'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'A cold timer tap passes through the lock and opens the task, not the intro',
+    (t) async {
+      final day = DateUtils.dateOnly(DateTime.now());
+      final id = store.addPlan(
+        PlanDraft(title: 'Перевірка', start: day, minutes: 540),
+      );
+      pending = _taskTap(day, id);
+      await t.open(store, launch: true);
+      expect(_key('welcome-build'), findsNothing);
+      expect(_key('plan-action-edit'), findsNothing);
+      await t.unlock();
+      expect(_key('welcome-build'), findsNothing);
+      expect(_key('plan-action-edit'), findsOneWidget);
+      expect(pending, isNull);
     },
   );
 

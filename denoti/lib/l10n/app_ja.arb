@@ -809,5 +809,6 @@
   "workTimerExpired": "時間になりました",
   "workTimerAlert": "終了時に通知",
   "workTimerRunning": "計測中",
-  "subtaskClearConfirm": "このタスクを完了し、サブタスクを削除しますか？"
+  "subtaskClearConfirm": "このタスクを完了し、サブタスクを削除しますか？",
+  "workScheduleConfirm": "スケジュールを変更すると、一部の繰り返しとそれに関連するタイマーやサブタスクが削除されます。変更を保存しますか？"
 }

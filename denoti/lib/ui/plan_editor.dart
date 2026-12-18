@@ -170,6 +170,40 @@ class _PlanEditorState extends State<_PlanEditor> {
         if (preview.next == null) draft = _draft(null);
       }
     }
+    if (!mounted) return;
+    final item = widget.item;
+    if (item != null && !widget.single && item.series.repeating) {
+      final s = Strings.of(context);
+      try {
+        if (widget.store.wouldRemovePlanWork(item, draft)) {
+          final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (dialog) => AlertDialog(
+              scrollable: true,
+              backgroundColor: _card,
+              title: Text(s.planEdit, style: _title),
+              content: Text(s.workScheduleConfirm),
+              actions: [
+                TextButton(
+                  key: const ValueKey('work-schedule-cancel'),
+                  onPressed: () => Navigator.pop(dialog, false),
+                  child: Text(s.cancel),
+                ),
+                FilledButton(
+                  key: const ValueKey('work-schedule-confirm'),
+                  onPressed: () => Navigator.pop(dialog, true),
+                  child: Text(s.save),
+                ),
+              ],
+            ),
+          );
+          if (confirmed != true || !mounted) return;
+        }
+      } on Object {
+        if (mounted) _workMessage(context, s.planError);
+        return;
+      }
+    }
     if (mounted) Navigator.pop(context, draft);
   }
 

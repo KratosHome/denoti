@@ -2610,4 +2610,8 @@ class StringsRu extends Strings {
 
   @override
   String get subtaskClearConfirm => 'Завершить задачу и удалить её подзадачи?';
+
+  @override
+  String get workScheduleConfirm =>
+      'После изменения расписания часть повторов исчезнет вместе с таймерами и подзадачами. Сохранить изменения?';
 }

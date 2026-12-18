@@ -2615,4 +2615,8 @@ class StringsPl extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Ukończyć zadanie i usunąć jego podzadania?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Zmiana harmonogramu usunie niektóre powtórzenia wraz z ich minutnikami i podzadaniami. Zapisać zmiany?';
 }

@@ -809,5 +809,6 @@
   "workTimerExpired": "De tijd is om",
   "workTimerAlert": "Meld als de tijd om is",
   "workTimerRunning": "Loopt",
-  "subtaskClearConfirm": "Deze taak afronden en de subtaken verwijderen?"
+  "subtaskClearConfirm": "Deze taak afronden en de subtaken verwijderen?",
+  "workScheduleConfirm": "Als je het schema wijzigt, worden sommige herhalingen met hun timers en subtaken verwijderd. Wijzigingen opslaan?"
 }

@@ -259,5 +259,7 @@ extension ReminderStore on JournalStore {
       'DELETE FROM notification_sounds WHERE id = ? AND label IS NOT NULL',
       [id],
     );
+    // SQLite also resets this sound on running and paused timer snapshots.
+    if (_db.updatedRows > 0) _workRevision.value++;
   }
 }

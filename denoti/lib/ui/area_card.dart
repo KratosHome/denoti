@@ -252,16 +252,31 @@ class _AreaCardState extends State<AreaCard> {
         children: [
           Row(
             children: [
-              AreaBadge(id, icon: area.icon),
-              const SizedBox(width: 10),
-              Expanded(child: Text(title, style: _title)),
-              if (widget.store case final store?)
-                WorkTimerButton(
-                  store: store,
-                  target: WorkTarget.area(id, widget.day),
-                  title: title,
-                  areaId: id,
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AreaBadge(id, icon: area.icon),
+                        const SizedBox(width: 10),
+                        Flexible(child: Text(title, style: _title)),
+                      ],
+                    ),
+                    if (widget.store case final store?)
+                      WorkTimerButton(
+                        store: store,
+                        target: WorkTarget.area(id, widget.day),
+                        title: title,
+                        areaId: id,
+                      ),
+                  ],
                 ),
+              ),
               IconButton(
                 key: ValueKey('area-$id-expand'),
                 onPressed: _expand,
@@ -278,11 +293,6 @@ class _AreaCardState extends State<AreaCard> {
               ),
             ],
           ),
-          if (widget.store case final store?)
-            WorkTimerStatus(
-              store: store,
-              target: WorkTarget.area(id, widget.day),
-            ),
           const SizedBox(height: 9),
           _AreaFields(
             key: ValueKey((id, widget.day, _revision)),

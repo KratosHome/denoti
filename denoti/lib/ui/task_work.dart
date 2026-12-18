@@ -115,10 +115,20 @@ class AreaTasks extends StatelessWidget {
   }
 }
 
-class _TaskWork extends StatelessWidget {
+class _TaskWork extends StatefulWidget {
   const _TaskWork({required this.store, required this.item});
   final JournalStore store;
   final PlanOccurrence item;
+
+  @override
+  State<_TaskWork> createState() => _TaskWorkState();
+}
+
+class _TaskWorkState extends State<_TaskWork> {
+  JournalStore get store => widget.store;
+  PlanOccurrence get item => widget.item;
+  (JournalStore, int, DateTime, int)? _loaded;
+  List<PlanSubtask> _tasks = const [];
 
   void _edit(BuildContext context, [PlanSubtask? task]) {
     FocusScope.of(context).unfocus();
@@ -146,12 +156,19 @@ class _TaskWork extends StatelessWidget {
     final target = WorkTarget.plan(item.id, item.date);
     return ValueListenableBuilder(
       valueListenable: store.workRevision,
-      builder: (context, _, _) {
-        final tasks = store.subtasks(item.id, item.date);
+      builder: (context, revision, _) {
+        final key = (store, item.id, item.date, revision);
+        if (_loaded != key) {
+          _tasks = store.subtasks(item.id, item.date);
+          _loaded = key;
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
               children: [
                 WorkTimerButton(
                   store: store,
@@ -159,31 +176,22 @@ class _TaskWork extends StatelessWidget {
                   title: item.plan.title,
                   areaId: item.plan.areaId,
                 ),
-                Flexible(
-                  child: WorkTimerStatus(store: store, target: target),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton.icon(
-                      key: ValueKey('subtask-add-${item.id}'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: _lavender,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                      ),
-                      onPressed: () => _edit(context),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: Text(
-                        s.subtaskAdd,
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ),
+                TextButton.icon(
+                  key: ValueKey('subtask-add-${item.id}'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: _lavender,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                  ),
+                  onPressed: () => _edit(context),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(
+                    s.subtaskAdd,
+                    style: const TextStyle(fontSize: 13),
                   ),
                 ),
               ],
             ),
-            if (tasks.isNotEmpty)
+            if (_tasks.isNotEmpty)
               Semantics(
                 container: true,
                 label: s.subtaskList,
@@ -192,7 +200,7 @@ class _TaskWork extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
-                    children: [for (final task in tasks) _row(context, task)],
+                    children: [for (final task in _tasks) _row(context, task)],
                   ),
                 ),
               ),
@@ -204,54 +212,77 @@ class _TaskWork extends StatelessWidget {
 
   Widget _row(BuildContext context, PlanSubtask task) {
     final target = WorkTarget.subtask(task.id);
-    return Row(
+    return Padding(
       key: ValueKey(task.id),
-      children: [
-        Tooltip(
-          message: '${Strings.of(context).subtaskClose} · ${task.title}',
-          child: Checkbox(
-            key: ValueKey('subtask-close-${task.id}'),
-            value: false,
-            onChanged: (_) => _remove(context, task),
-          ),
-        ),
-        Expanded(
-          child: InkWell(
-            key: ValueKey('subtask-open-${task.id}'),
-            onTap: () => _edit(context, task),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    task.title,
-                    style: _title.copyWith(fontSize: 14),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (task.details.isNotEmpty)
-                    Text(
-                      task.details,
-                      style: _meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  WorkTimerStatus(store: store, target: target),
-                ],
-              ),
+      padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 8, 4),
+      child: Row(
+        children: [
+          Tooltip(
+            message: '${Strings.of(context).subtaskClose} · ${task.title}',
+            child: Checkbox(
+              key: ValueKey('subtask-close-${task.id}'),
+              value: false,
+              onChanged: (_) => _remove(context, task),
             ),
           ),
-        ),
-        WorkTimerButton(
-          store: store,
-          target: target,
-          title: task.title,
-          areaId: item.plan.areaId,
-        ),
-      ],
+          Expanded(
+            child: LayoutBuilder(
+              builder: (_, box) {
+                final inline = box.maxWidth >= 290;
+                final text = InkWell(
+                  key: ValueKey('subtask-open-${task.id}'),
+                  onTap: () => _edit(context, task),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          task.title,
+                          style: _title.copyWith(fontSize: 14),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (task.details.isNotEmpty)
+                          Text(
+                            task.details,
+                            style: _meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+                final controls = WorkTimerButton(
+                  store: store,
+                  target: target,
+                  title: task.title,
+                  areaId: item.plan.areaId,
+                );
+                if (inline) {
+                  return Row(
+                    children: [
+                      Expanded(child: text),
+                      const SizedBox(width: 8),
+                      controls,
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: double.infinity, child: text),
+                    controls,
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -310,6 +341,18 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final isNew = widget.task == null;
+    final border = OutlineInputBorder(
+      borderSide: const BorderSide(color: _line),
+      borderRadius: BorderRadius.circular(16),
+    );
+    final decoration = InputDecoration(
+      border: border,
+      enabledBorder: border,
+      filled: true,
+      fillColor: _card,
+      contentPadding: const EdgeInsets.all(16),
+      counterText: '',
+    );
     return _PlanForm(
       keyboardVisible: MediaQuery.viewInsetsOf(context).bottom > 0,
       action: FilledButton(
@@ -325,9 +368,14 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
           children: [
             Row(
               children: [
-                BackButton(
-                  color: _lavender,
+                IconButton(
+                  tooltip: s.back,
                   onPressed: () => Navigator.pop(context),
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: _lavender,
+                    size: 20,
+                  ),
                 ),
                 Expanded(
                   child: Text(
@@ -339,6 +387,8 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
             ),
             Text(widget.item.plan.title, style: _meta),
             const SizedBox(height: 20),
+            Text(s.areaName, style: _title),
+            const SizedBox(height: 10),
             TextField(
               key: const ValueKey('subtask-title'),
               controller: _name,
@@ -351,15 +401,18 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
                   setState(() => _empty = false);
                 }
               },
-              decoration: InputDecoration(
-                labelText: s.areaName,
+              decoration: decoration.copyWith(
                 errorText: _empty ? s.emptyName : null,
-                border: const OutlineInputBorder(),
-                filled: true,
-                fillColor: _card,
+                suffixIcon: const Icon(
+                  Icons.edit_outlined,
+                  size: 21,
+                  color: _lavender,
+                ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 20),
+            Text(s.subtaskDetails, style: _title),
+            const SizedBox(height: 10),
             TextField(
               key: const ValueKey('subtask-details'),
               controller: _details,
@@ -367,13 +420,7 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
               minLines: 4,
               maxLines: null,
               maxLength: PlanSubtask.maxDetailsLength,
-              decoration: InputDecoration(
-                labelText: s.subtaskDetails,
-                alignLabelWithHint: true,
-                border: const OutlineInputBorder(),
-                filled: true,
-                fillColor: _card,
-              ),
+              decoration: decoration,
             ),
           ],
         ),

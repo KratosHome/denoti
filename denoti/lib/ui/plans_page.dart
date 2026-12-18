@@ -351,7 +351,12 @@ class PlansPageState extends State<PlansPage> {
   }
 
   Future<void> _open(PlanOccurrence item) async {
-    final action = await _chooseAction(context, item, _areas[item.plan.areaId]);
+    final action = await _chooseAction(
+      context,
+      widget.store,
+      item,
+      _areas[item.plan.areaId],
+    );
     if (!mounted || action == null) return;
     if (action == _Action.notes) {
       await showTaskNotes(context, widget.store, item);

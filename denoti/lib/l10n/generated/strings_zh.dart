@@ -2484,4 +2484,7 @@ class StringsZh extends Strings {
 
   @override
   String get subtaskClearConfirm => '完成此任务并删除其子任务？';
+
+  @override
+  String get workScheduleConfirm => '更改日程将删除部分重复项及其计时器和子任务。要保存更改吗？';
 }

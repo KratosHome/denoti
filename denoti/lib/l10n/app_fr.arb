@@ -809,5 +809,6 @@
   "workTimerExpired": "Temps écoulé",
   "workTimerAlert": "Me prévenir à la fin",
   "workTimerRunning": "En cours",
-  "subtaskClearConfirm": "Terminer la tâche et supprimer ses sous-tâches ?"
+  "subtaskClearConfirm": "Terminer la tâche et supprimer ses sous-tâches ?",
+  "workScheduleConfirm": "La modification du calendrier supprimera certaines occurrences, leurs minuteurs et leurs sous-tâches. Enregistrer les modifications ?"
 }

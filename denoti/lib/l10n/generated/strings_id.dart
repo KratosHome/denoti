@@ -2620,4 +2620,8 @@ class StringsId extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Selesaikan tugas ini dan hapus semua subtugasnya?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Mengubah jadwal akan menghapus beberapa pengulangan beserta timer dan subtugasnya. Simpan perubahan?';
 }

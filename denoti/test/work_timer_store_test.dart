@@ -251,6 +251,7 @@ void main() {
   test('moving a one-off moves its work while keeping alert settings', () {
     final id = store.addPlan(task(tuesday));
     final sub = startBoth(id, tuesday);
+    expect(store.wouldRemovePlanWork(item(tuesday), task(monday)), isFalse);
     store.updatePlan(item(tuesday), task(monday), onlyThis: false);
     expect(store.subtaskById(sub.subtaskId!)!.day, monday);
     expect(store.workTimer(WorkTarget.plan(id, tuesday)), isNull);
@@ -260,7 +261,38 @@ void main() {
     );
   });
 
-  test('area archival clears area timers, and deleted custom audio falls back to system', () {
+  test('series preflight detects only dates that will lose work', () {
+    final id = store.addPlan(task(monday, daily: true));
+    final current = item(tuesday);
+    final once = task(tuesday);
+    final previous = startBoth(id, monday);
+    final retained = startBoth(id, tuesday);
+    expect(store.wouldRemovePlanWork(current, once), isFalse);
+
+    final later = WorkTarget.plan(id, wednesday);
+    store.startWorkTimer(later, now: now);
+    store.pauseWorkTimer(later, now: after(1));
+    expect(store.wouldRemovePlanWork(current, once), isTrue);
+    expect(store.workTimer(later)!.elapsed(now), const Duration(minutes: 1));
+    store.resetWorkTimer(later);
+    expect(store.wouldRemovePlanWork(current, once), isFalse);
+
+    final child = store.addSubtask(id, wednesday, title: 'Зберегти опис');
+    final revision = store.workRevision.value;
+    expect(store.wouldRemovePlanWork(current, once), isTrue);
+    expect(
+      store.wouldRemovePlanWork(current, task(tuesday, daily: true)),
+      isFalse,
+    );
+    expect(store.subtaskById(child), isNotNull);
+    expect(store.workRevision.value, revision);
+    store.updatePlan(current, once, onlyThis: false);
+    expect(store.subtaskById(child), isNull);
+    expect(store.workTimer(retained), isNotNull);
+    expect(store.workTimer(previous), isNotNull);
+  });
+
+  test('deleting custom audio refreshes cached running and paused timers', () {
     const custom = 'custom_01234567-0123-4567-89ab-0123456789ab.wav';
     store.addSound(custom, 'Мій звук');
     store.startWorkTimer(
@@ -270,17 +302,71 @@ void main() {
       notify: true,
       sound: custom,
     );
-    store.startWorkTimer(WorkTarget.area('work', tuesday), now: now);
-    final id = store.addPlan(task(monday));
-    startBoth(id, monday);
+    final paused = WorkTarget.area('work', tuesday);
+    store.startWorkTimer(paused, now: now, sound: custom);
+    store.pauseWorkTimer(paused, now: after(1));
+    final revision = store.workRevision.value;
+    var cached = store.workTimer(paused);
+    store.workRevision.addListener(() => cached = store.workTimer(paused));
     store.removeSound(custom);
+    expect(store.workRevision.value, revision + 1);
     expect(store.workTimer(area)!.sound, 'system');
-    store.removeArea('work');
-    expect(store.workTimer(area), isNull);
-    expect(store.workTimer(WorkTarget.area('work', tuesday)), isNull);
-    expect(store.pendingWorkTimers(now), hasLength(2));
-    expect(() => store.startWorkTimer(area, now: now), throwsArgumentError);
+    expect(cached!.sound, 'system');
+    store.startWorkTimer(paused, now: after(3), sound: cached!.sound);
+    expect(cached!.elapsed(after(4)), const Duration(minutes: 2));
   });
+
+  for (final archive in [true, false]) {
+    test(
+      '${archive ? "Archiving" : "Hiding"} pauses only area timers and preserves elapsed work',
+      () {
+        final work = store.listAreas().firstWhere((a) => a.id == 'work');
+        final expired = WorkTarget.area('work', tuesday);
+        final open = WorkTarget.area('work', wednesday);
+        store.startWorkTimer(area, now: now, endsAt: after(10), notify: true);
+        store.startWorkTimer(expired, now: now, endsAt: after(1), notify: true);
+        store.startWorkTimer(open, now: now);
+        final id = store.addPlan(task(monday));
+        final child = startBoth(id, monday);
+        final revision = store.workRevision.value;
+        if (archive) {
+          store.removeArea('work', now: after(2));
+        } else {
+          store.putArea(work.copyWith(visible: false), now: after(2));
+        }
+        expect(store.workRevision.value, revision + 1);
+        expect(
+          store.pendingWorkTimers(after(2)).map((t) => t.target),
+          unorderedEquals([child, WorkTarget.plan(id, monday)]),
+        );
+        expect(
+          () => store.startWorkTimer(area, now: after(2)),
+          throwsArgumentError,
+        );
+        reopen();
+        if (archive) {
+          store.restoreArea('work');
+        } else {
+          store.putArea(work);
+        }
+        for (final target in [area, expired, open]) {
+          final paused = store.workTimer(target)!;
+          expect(paused.runningAt(after(5)), isFalse);
+          expect(paused.notify, isFalse);
+          expect(paused.endsAt, isNull);
+          expect(
+            paused.elapsed(after(5)),
+            Duration(minutes: target == expired ? 1 : 2),
+          );
+        }
+        store.startWorkTimer(area, now: after(5));
+        expect(
+          store.workTimer(area)!.elapsed(after(6)),
+          const Duration(minutes: 3),
+        );
+      },
+    );
+  }
 
   test('invalid writes leave stored timers and revision intact', () {
     final id = store.addPlan(task(monday));

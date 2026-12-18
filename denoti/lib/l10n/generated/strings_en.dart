@@ -2601,4 +2601,8 @@ class StringsEn extends Strings {
   @override
   String get subtaskClearConfirm =>
       'Complete this task and delete its subtasks?';
+
+  @override
+  String get workScheduleConfirm =>
+      'Changing the schedule will remove some occurrences along with their timers and subtasks. Save changes?';
 }

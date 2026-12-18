@@ -809,5 +809,6 @@
   "workTimerExpired": "Czas minął",
   "workTimerAlert": "Powiadom po upływie czasu",
   "workTimerRunning": "W toku",
-  "subtaskClearConfirm": "Ukończyć zadanie i usunąć jego podzadania?"
+  "subtaskClearConfirm": "Ukończyć zadanie i usunąć jego podzadania?",
+  "workScheduleConfirm": "Zmiana harmonogramu usunie niektóre powtórzenia wraz z ich minutnikami i podzadaniami. Zapisać zmiany?"
 }

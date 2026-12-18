@@ -1,13 +1,54 @@
-import Flutter
+#if os(iOS) && canImport(AlarmKit) && !targetEnvironment(macCatalyst)
+import Foundation
 import Testing
-import UIKit
+@testable import Runner
 
-struct RunnerTests {
-
-  func testExample() {
-    // If you add code to the Runner application, consider adding tests here.
-    // See https://developer.apple.com/xcode/swift-testing/ for more information about using
-    // Swift Testing.
+struct AlarmActionTests {
+  @available(iOS 26.0, *)
+  private func signal(_ weekdays: [Int] = []) throws -> DenotiAlarmSignal {
+    try DenotiAlarmSignal([
+      "id": 1, "body": "Morning", "date": [2026, 12, 18, 7, 0],
+      "snooze": true, "weekdays": weekdays,
+    ], stop: "Stop", snooze: "Snooze")
   }
 
+  @Test func fixedActionCannotBeReplayedAfterCancellingSnooze() throws {
+    guard #available(iOS 26.0, *) else { return }
+    var alarm = try signal()
+    let fire = try #require(alarm.fireDate)
+    #expect(!alarm.acceptsSnooze(at: fire.addingTimeInterval(-60), alerting: false))
+    #expect(alarm.acceptsSnooze(at: fire, alerting: false))
+    #expect(!alarm.acceptsSnooze(at: fire.addingTimeInterval(3601), alerting: false))
+    let deferred = alarm.delayed(at: fire)
+    let second = try #require(deferred.fireDate)
+    #expect(second.timeIntervalSince(fire) == 600)
+    #expect(!deferred.acceptsSnooze(at: second, alerting: true))
+    alarm.handledAt = fire
+    let data = try PropertyListEncoder().encode(alarm)
+    let restored = try PropertyListDecoder().decode(DenotiAlarmSignal.self, from: data)
+    #expect(!restored.acceptsSnooze(at: second, alerting: false))
+  }
+
+  @Test func weeklyAlarmFollowsLocalTimeAndAllowsNextDay() throws {
+    guard #available(iOS 26.0, *) else { return }
+    let schedule = try signal([5, 6])
+    var alarm = schedule
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "Europe/Kyiv"))
+    let friday = try #require(calendar.date(from: DateComponents(
+      year: 2026, month: 12, day: 18, hour: 7
+    )))
+    let saturday = try #require(calendar.date(byAdding: .day, value: 1, to: friday))
+    let sunday = try #require(calendar.date(byAdding: .day, value: 2, to: friday))
+    #expect(alarm.acceptsSnooze(at: friday, alerting: false, calendar: calendar))
+    alarm.handledAt = friday
+    #expect(alarm.scheduleKey == schedule)
+    #expect(!alarm.acceptsSnooze(at: friday.addingTimeInterval(601), alerting: false, calendar: calendar))
+    #expect(alarm.acceptsSnooze(at: saturday, alerting: false, calendar: calendar))
+    #expect(!alarm.acceptsSnooze(at: sunday, alerting: false, calendar: calendar))
+    calendar.timeZone = try #require(TimeZone(identifier: "Europe/London"))
+    #expect(!alarm.acceptsSnooze(at: saturday, alerting: false, calendar: calendar))
+    #expect(alarm.acceptsSnooze(at: saturday.addingTimeInterval(7200), alerting: false, calendar: calendar))
+  }
 }
+#endif

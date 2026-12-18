@@ -181,13 +181,41 @@ class StringsId extends Strings {
       'Denoti menggunakan alarm untuk memberi tahu Anda pada waktu yang dipilih, meskipun layar terkunci.';
 
   @override
-  String get alarmPreview => 'Uji coba';
+  String get alarmPreview => 'Pratinjau';
 
   @override
   String get alarmCancelSnooze => 'Batalkan penundaan';
 
   @override
-  String get alarmCheck => 'Uji alarm';
+  String get alarmCheck => 'Pratinjau alarm';
+
+  @override
+  String get alarmMacNotice =>
+      'Mac menggunakan notifikasi. Bunyi bergantung pada pengaturan notifikasi dan Fokus. Peringatan mungkin tidak berbunyi saat Mac tertidur.';
+
+  @override
+  String get alarmHaptics => 'Getaran';
+
+  @override
+  String get alarmHapticsSystem => 'Diatur oleh iOS';
+
+  @override
+  String get alarmTrial => 'Alarm uji coba';
+
+  @override
+  String get alarmTrialAction => 'Jadwalkan alarm uji coba';
+
+  @override
+  String get alarmTrialHint =>
+      'Simpan untuk menjadwalkan satu alarm sungguhan. Alarm bisa berbunyi meski mode hening aktif.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Simpan untuk menjadwalkan satu notifikasi uji coba.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Bunyi tidak tersedia. Bunyi sistem akan digunakan sebagai gantinya.';
 
   @override
   String get newReminder => 'Pengingat baru';

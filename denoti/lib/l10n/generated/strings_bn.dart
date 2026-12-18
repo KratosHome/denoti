@@ -183,13 +183,41 @@ class StringsBn extends Strings {
       'স্ক্রিন লক থাকলেও আপনার বেছে নেওয়া সময়ে জানাতে Denoti অ্যালার্ম ব্যবহার করে।';
 
   @override
-  String get alarmPreview => 'পরীক্ষা';
+  String get alarmPreview => 'প্রিভিউ';
 
   @override
   String get alarmCancelSnooze => 'স্নুজ বাতিল করুন';
 
   @override
-  String get alarmCheck => 'অ্যালার্ম পরীক্ষা করুন';
+  String get alarmCheck => 'অ্যালার্মের প্রিভিউ দেখুন';
+
+  @override
+  String get alarmMacNotice =>
+      'Mac-এ বিজ্ঞপ্তির মাধ্যমে জানানো হয়। শব্দ হবে কি না তা বিজ্ঞপ্তি ও ফোকাসের সেটিংসের ওপর নির্ভর করে। Mac স্লিপ মোডে থাকলে শব্দ নাও হতে পারে।';
+
+  @override
+  String get alarmHaptics => 'কম্পন';
+
+  @override
+  String get alarmHapticsSystem => 'iOS নিয়ন্ত্রণ করে';
+
+  @override
+  String get alarmTrial => 'পরীক্ষামূলক অ্যালার্ম';
+
+  @override
+  String get alarmTrialAction => 'পরীক্ষামূলক অ্যালার্মের সময় ঠিক করুন';
+
+  @override
+  String get alarmTrialHint =>
+      'একবারের জন্য সত্যিকারের অ্যালার্ম সেট করতে সংরক্ষণ করুন। সাইলেন্ট মোডেও এটি বাজতে পারে।';
+
+  @override
+  String get alarmTrialFallback =>
+      'একটি পরীক্ষামূলক বিজ্ঞপ্তির সময় নির্ধারণ করতে সংরক্ষণ করুন।';
+
+  @override
+  String get alarmSoundFallback =>
+      'এই শব্দটি পাওয়া যাচ্ছে না। এর বদলে সিস্টেমের শব্দ বাজবে।';
 
   @override
   String get newReminder => 'নতুন রিমাইন্ডার';

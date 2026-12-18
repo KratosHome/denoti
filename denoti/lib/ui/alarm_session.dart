@@ -21,9 +21,10 @@ class AlarmState {
     this.snoozed = const {},
     this.snoozedRinging = const {},
     this.needed = false,
+    this.soundFallback = false,
   });
 
-  final bool fallback, needed;
+  final bool fallback, needed, soundFallback;
   final String status;
   final Set<int> ringing, snoozedRinging;
   final Map<int, DateTime> snoozed;
@@ -72,6 +73,7 @@ class AlarmSession {
     Set<int> ids, {
     bool? needed,
     bool overLimit = false,
+    bool? soundFallback,
   }) {
     final old = state.value;
     Set<int> readIds(String key) => (raw[key] as List? ?? const [])
@@ -97,6 +99,7 @@ class AlarmSession {
     state.value = AlarmState(
       fallback: _fallback ?? false,
       status: status,
+      soundFallback: soundFallback ?? old.soundFallback,
       ringing: readIds('ringing'),
       snoozed: snoozed,
       snoozedRinging: readIds('snoozedRinging'),
@@ -130,8 +133,17 @@ class AlarmSession {
         nativeWeekly: !fallback,
       );
       needed = slots.isNotEmpty;
+      var soundFallback = false;
       if (slots.any((e) => builtInSounds.contains(e['sound']))) {
-        await installSounds();
+        try {
+          await installSounds();
+        } on Object {
+          // A failed sound copy must not prevent cancelling a pending snooze.
+          soundFallback = true;
+          for (final slot in slots) {
+            if (builtInSounds.contains(slot['sound'])) slot['sound'] = 'system';
+          }
+        }
       }
       final other = alertsFor(store);
       final allowance = fallback && ids.isNotEmpty ? 59 - slots.length : 60;
@@ -163,7 +175,13 @@ class AlarmSession {
                 !scheduled.contains(e.id) &&
                 nextAlarm(e.draft, now) != null,
           );
-      _apply(result, ids, needed: needed, overLimit: missed);
+      _apply(
+        result,
+        ids,
+        needed: needed,
+        overLimit: missed,
+        soundFallback: soundFallback,
+      );
     } on Object {
       final previous = state.value;
       bool keep(int id) =>

@@ -182,13 +182,40 @@ class StringsNl extends Strings {
       'Denoti gebruikt wekkers om je op de gekozen tijd te waarschuwen, ook als je scherm is vergrendeld.';
 
   @override
-  String get alarmPreview => 'Test';
+  String get alarmPreview => 'Voorbeeld';
 
   @override
   String get alarmCancelSnooze => 'Sluimeren annuleren';
 
   @override
-  String get alarmCheck => 'Wekker testen';
+  String get alarmCheck => 'Voorbeeld van de wekker';
+
+  @override
+  String get alarmMacNotice =>
+      'De Mac gebruikt meldingen. Het geluid hangt af van je instellingen voor meldingen en Focus. In de sluimerstand hoor je het signaal mogelijk niet.';
+
+  @override
+  String get alarmHaptics => 'Trillen';
+
+  @override
+  String get alarmHapticsSystem => 'Geregeld door iOS';
+
+  @override
+  String get alarmTrial => 'Testsignaal';
+
+  @override
+  String get alarmTrialAction => 'Testsignaal inplannen';
+
+  @override
+  String get alarmTrialHint =>
+      'Sla op om één echt signaal in te plannen. Het kan ook klinken in de stille modus.';
+
+  @override
+  String get alarmTrialFallback => 'Sla op om één testmelding in te plannen.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Geluid niet beschikbaar. In plaats daarvan hoor je het systeemgeluid.';
 
   @override
   String get newReminder => 'Nieuwe herinnering';

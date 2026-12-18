@@ -34,7 +34,7 @@ private enum SignalError: Error {
 }
 
 @available(iOS 26.0, *)
-private struct Signal: Codable, Hashable {
+struct DenotiAlarmSignal: Codable, Hashable {
   let owner: Int
   let title, sound, stopLabel, snoozeLabel: String
   let hour, minute: Int
@@ -42,6 +42,14 @@ private struct Signal: Codable, Hashable {
   var fireDate: Date?
   var canSnooze: Bool
   var deferred = false
+  var handledAt: Date?
+
+  // A weekly UUID survives each firing. Its last action is not a schedule edit.
+  var scheduleKey: Self {
+    var key = self
+    key.handledAt = nil
+    return key
+  }
 
   init(_ row: [String: Any], stop: String, snooze: String) throws {
     guard let id = row["id"] as? Int, id > 0,
@@ -82,9 +90,36 @@ private struct Signal: Codable, Hashable {
     ))
   }
 
-  func delayed() -> Signal {
+  static let actionWindow: TimeInterval = 3600
+
+  func acceptsSnooze(
+    at now: Date, alerting: Bool, calendar: Calendar = Calendar(identifier: .gregorian)
+  ) -> Bool {
+    guard canSnooze, !deferred else { return false }
+    if let handledAt, fireDate != nil || abs(now.timeIntervalSince(handledAt)) <= Self.actionWindow {
+      return false
+    }
+    if alerting { return true }
+    // A custom intent can arrive after iOS dismissed the alert. Reject stale
+    // tokens and future alarms even if the registry has not yet been pruned.
+    let recent: Date
+    if let fireDate {
+      recent = fireDate
+    } else {
+      let match = DateComponents(hour: hour, minute: minute, second: 0)
+      guard let fired = calendar.nextDate(
+        after: now.addingTimeInterval(1), matching: match, matchingPolicy: .strict,
+        direction: .backward
+      ), weekdays.contains((calendar.component(.weekday, from: fired) + 5) % 7 + 1)
+      else { return false }
+      recent = fired
+    }
+    return (0...Self.actionWindow).contains(now.timeIntervalSince(recent))
+  }
+
+  func delayed(at now: Date) -> Self {
     var copy = self
-    copy.fireDate = Date().addingTimeInterval(10 * 60)
+    copy.fireDate = now.addingTimeInterval(10 * 60)
     copy.weekdays = []
     copy.canSnooze = false
     copy.deferred = true
@@ -97,7 +132,7 @@ private struct Signal: Codable, Hashable {
     return .named(url.lastPathComponent)
   }
 
-  func configuration(id: UUID) -> AlarmManager.AlarmConfiguration<DenotiAlarmMetadata> {
+  fileprivate func configuration(id: UUID) -> AlarmManager.AlarmConfiguration<DenotiAlarmMetadata> {
     let secondary = canSnooze ? AlarmButton(
       text: "\(snoozeLabel)", textColor: .white, systemImageName: "zzz"
     ) : nil
@@ -135,7 +170,7 @@ private struct Signal: Codable, Hashable {
 
   // AlarmKit exposes the UUID and schedule but not the configured sound, title
   // or the owning SQLite row. Retain this mapping across cold intent launches.
-  private typealias Registry = [UUID: Signal]
+  private typealias Registry = [UUID: DenotiAlarmSignal]
   private var cache: Registry?
 
   private func registryURL() throws -> URL {
@@ -225,7 +260,7 @@ private struct Signal: Codable, Hashable {
     let enabled = Set(active)
     let reset = Set(args["cancelIds"] as? [Int] ?? [])
     let next = try rows.map {
-      try Signal(
+      try DenotiAlarmSignal(
         $0, stop: args["stopLabel"] as? String ?? "Stop",
         snooze: args["snoozeLabel"] as? String ?? "Snooze"
       )
@@ -237,7 +272,7 @@ private struct Signal: Codable, Hashable {
     for alarm in current {
       let id = alarm.id
       if let record = old[id], enabled.contains(record.owner), !reset.contains(record.owner) {
-        let requested = missing.remove(record) != nil
+        let requested = missing.remove(record.scheduleKey) != nil
         // A firing one-off no longer appears in the future slot list. A
         // weekly alarm, however, would keep repeating if superseded here.
         let currentOneOff = alarm.state == .alerting && record.fireDate != nil
@@ -252,11 +287,12 @@ private struct Signal: Codable, Hashable {
     // starts the app. Keep the just-fired ID through that cold-start sync.
     for (id, entry) in old where retained[id] == nil && entry.canSnooze {
       if enabled.contains(entry.owner), !reset.contains(entry.owner),
-         let fire = entry.fireDate, (0...3600).contains(now.timeIntervalSince(fire)) {
+         entry.handledAt == nil, let fire = entry.fireDate,
+         (0...DenotiAlarmSignal.actionWindow).contains(now.timeIntervalSince(fire)) {
         retained[id] = entry
       }
     }
-    var additions = [(UUID, Signal)]()
+    var additions = [(UUID, DenotiAlarmSignal)]()
     for record in next where missing.remove(record) != nil {
       let id = UUID()
       retained[id] = record
@@ -301,12 +337,16 @@ private struct Signal: Codable, Hashable {
   func control(_ action: String, id: Int) async -> Bool {
     await serialized { [self] in
       do {
-        let records = try read()
+        var records = try read()
         let alarms = try manager.alarms.filter { records[$0.id]?.owner == id }
         if let current = alarms.first(where: { $0.state == .alerting }) {
           if action == "snooze" { return try await deferOnce(current.id) }
           guard action == "stop" else { return false }
           try manager.stop(id: current.id)
+          if records[current.id]?.canSnooze == true {
+            records[current.id]?.handledAt = Date()
+            try save(records)
+          }
           return true
         }
         if action == "stop", let delayed = alarms.first(where: { records[$0.id]?.deferred == true }) {
@@ -333,11 +373,22 @@ private struct Signal: Codable, Hashable {
 
     // A separate fixed alert leaves the weekly series intact. There is no
     // countdown Live Activity and the deferred alert has no secondary action.
-    let delayed = original.delayed()
+    let now = Date()
+    let alerting = alarms.contains { $0.id == id && $0.state == .alerting }
+    guard original.acceptsSnooze(at: now, alerting: alerting) else { return false }
+    let delayed = original.delayed(at: now)
     let token = UUID()
+    records[id]?.handledAt = now
     records[token] = delayed
     try save(records)
-    _ = try await manager.schedule(id: token, configuration: delayed.configuration(id: token))
+    do {
+      _ = try await manager.schedule(id: token, configuration: delayed.configuration(id: token))
+    } catch {
+      records[id] = original
+      records[token] = nil
+      try save(records)
+      throw error
+    }
     if try manager.alarms.contains(where: { $0.id == id && $0.state == .alerting }) {
       try manager.stop(id: id)
     }

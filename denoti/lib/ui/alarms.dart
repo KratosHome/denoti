@@ -133,6 +133,10 @@ class _AlarmsListState extends State<_AlarmsList>
                 ? () => showAlarmPreview(context, store, nearest)
                 : null,
           ),
+          if (state.soundFallback && ready) ...[
+            const SizedBox(height: 12),
+            _RepeatNote(s.alarmSoundFallback, error: true),
+          ],
           if (alarms.isNotEmpty) ...[
             const SizedBox(height: 21),
             Text(
@@ -185,6 +189,18 @@ class _AlarmsListState extends State<_AlarmsList>
               fallback ? s.addReminder : s.alarmAdd,
               textAlign: TextAlign.center,
             ),
+          ),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            key: const ValueKey('alarm-trial'),
+            style: TextButton.styleFrom(
+              foregroundColor: _lavender,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: () =>
+                _openAlarmEditor(context, store, widget.onChanged, trial: true),
+            icon: const Icon(Icons.alarm_on_rounded, size: 21),
+            label: Text(s.alarmTrialAction, textAlign: TextAlign.center),
           ),
         ],
       );

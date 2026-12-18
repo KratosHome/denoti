@@ -52,6 +52,10 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
   private func connectAlarms(_ messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "app.denoti.journal/alarms", binaryMessenger: messenger)
     alarmChannel = channel
+    NotificationCenter.default.removeObserver(
+      self, name: .NSSystemTimeZoneDidChange, object: nil)
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(timeZoneChanged), name: .NSSystemTimeZoneDidChange, object: nil)
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else { return result(FlutterMethodNotImplemented) }
       let args = call.arguments as? [String: Any] ?? [:]
@@ -100,6 +104,12 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
     }
     #endif
     enqueue { await DenotiAlarmReminders.shared.startup() }
+  }
+
+  @objc private nonisolated func timeZoneChanged() {
+    Task { @MainActor [weak self] in
+      self?.alarmChannel?.invokeMethod("timeZoneChanged", arguments: nil)
+    }
   }
 
   private func enqueue(_ work: @escaping @MainActor () async -> Void) {

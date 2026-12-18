@@ -182,13 +182,41 @@ class StringsPl extends Strings {
       'Denoti używa alarmów, by dać Ci znać o wybranej godzinie, nawet gdy ekran jest zablokowany.';
 
   @override
-  String get alarmPreview => 'Test';
+  String get alarmPreview => 'Podgląd';
 
   @override
   String get alarmCancelSnooze => 'Anuluj drzemkę';
 
   @override
-  String get alarmCheck => 'Sprawdź budzik';
+  String get alarmCheck => 'Podgląd alarmu';
+
+  @override
+  String get alarmMacNotice =>
+      'Mac korzysta z powiadomień. Dźwięk zależy od ustawień powiadomień i trybu skupienia. W trybie uśpienia Mac może nie odtworzyć dźwięku.';
+
+  @override
+  String get alarmHaptics => 'Wibracje';
+
+  @override
+  String get alarmHapticsSystem => 'Steruje nimi iOS';
+
+  @override
+  String get alarmTrial => 'Alarm testowy';
+
+  @override
+  String get alarmTrialAction => 'Zaplanuj alarm testowy';
+
+  @override
+  String get alarmTrialHint =>
+      'Zapisz, aby ustawić jeden rzeczywisty alarm. Może zadzwonić nawet w trybie cichym.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Zapisz, aby zaplanować jedno powiadomienie testowe.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Dźwięk jest niedostępny. Zamiast niego usłyszysz dźwięk systemowy.';
 
   @override
   String get newReminder => 'Nowe przypomnienie';

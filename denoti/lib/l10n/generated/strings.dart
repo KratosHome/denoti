@@ -457,7 +457,7 @@ abstract class Strings {
   /// No description provided for @alarmPreview.
   ///
   /// In en, this message translates to:
-  /// **'Test'**
+  /// **'Preview'**
   String get alarmPreview;
 
   /// No description provided for @alarmCancelSnooze.
@@ -469,8 +469,56 @@ abstract class Strings {
   /// No description provided for @alarmCheck.
   ///
   /// In en, this message translates to:
-  /// **'Test alarm'**
+  /// **'Preview alarm'**
   String get alarmCheck;
+
+  /// No description provided for @alarmMacNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Mac uses notifications. Sound depends on notification settings and Focus. You may not hear the alert while your Mac sleeps.'**
+  String get alarmMacNotice;
+
+  /// No description provided for @alarmHaptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get alarmHaptics;
+
+  /// No description provided for @alarmHapticsSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Controlled by iOS'**
+  String get alarmHapticsSystem;
+
+  /// No description provided for @alarmTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Test alert'**
+  String get alarmTrial;
+
+  /// No description provided for @alarmTrialAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a test alert'**
+  String get alarmTrialAction;
+
+  /// No description provided for @alarmTrialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to schedule one real alert. It may sound even in silent mode.'**
+  String get alarmTrialHint;
+
+  /// No description provided for @alarmTrialFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to schedule one test notification.'**
+  String get alarmTrialFallback;
+
+  /// No description provided for @alarmSoundFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound unavailable. The system sound will play instead.'**
+  String get alarmSoundFallback;
 
   /// No description provided for @newReminder.
   ///

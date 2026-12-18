@@ -31,9 +31,7 @@ final class DenotiAlarmReminders {
 
   private func snoozeKey(_ id: Int) -> String { "\(prefix)\(id).snooze" }
 
-  private func upcoming(_ request: UNNotificationRequest) -> Bool {
-    (request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() != nil
-  }
+  private typealias Slot = (request: UNNotificationRequest, date: Date)
 
   // Keep the last locale on background launch, before Flutter is ready.
   func startup() async {
@@ -69,16 +67,22 @@ final class DenotiAlarmReminders {
     }
   }
 
-  private func request(_ row: [String: Any], title: String) -> UNNotificationRequest? {
+  private func request(_ row: [String: Any], title: String) -> Slot? {
     guard let alarm = row["id"] as? Int, alarm > 0,
           let date = row["date"] as? [Int], date.count == 5,
           let body = row["body"] as? String, !body.isEmpty,
           let allow = row["snooze"] as? Bool else { return nil }
-    let when = DateComponents(
-      calendar: Calendar(identifier: .gregorian), year: date[0], month: date[1],
-      day: date[2], hour: date[3], minute: date[4], second: 0
+    let gregorian = Calendar(identifier: .gregorian)
+    let fields = DateComponents(
+      year: date[0], month: date[1], day: date[2], hour: date[3], minute: date[4], second: 0
     )
-    guard when.isValidDate else { return nil }
+    guard fields.isValidDate(in: gregorian), let instant = gregorian.date(from: fields)
+    else { return nil }
+    // A calendar embedded in the trigger pins its time zone. Convert the
+    // Gregorian input to local calendar fields that float with the device.
+    let when = Calendar.current.dateComponents(
+      [.era, .year, .month, .day, .hour, .minute, .second], from: instant
+    )
     let key = "\(prefix)\(alarm)." + date.map(String.init).joined(separator: "-")
     let name = row["sound"] as? String ?? "system"
     let content = UNMutableNotificationContent()
@@ -87,10 +91,11 @@ final class DenotiAlarmReminders {
     content.sound = SoundFiles.notificationSound(name) ?? .default
     content.categoryIdentifier = allow ? regular : stopOnly
     content.userInfo = ["denotiSound": name]
-    return UNNotificationRequest(
+    let request = UNNotificationRequest(
       identifier: key, content: content,
       trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
     )
+    return (request, instant)
   }
 
   func sync(_ args: [String: Any]) async -> [String: Any] {
@@ -99,14 +104,15 @@ final class DenotiAlarmReminders {
     let enabled = Set(ids)
     let cancelled = Set(args["cancelIds"] as? [Int] ?? [])
     let title = args["reminderLabel"] as? String ?? "Reminder"
-    var wanted: [String: UNNotificationRequest] = [:]
+    var wanted: [String: Slot] = [:]
     for row in rows {
-      guard let req = request(row, title: title), let alarm = id(req), enabled.contains(alarm),
-            wanted[req.identifier] == nil else { return state("error") }
-      if upcoming(req) { wanted[req.identifier] = req }
+      guard let slot = request(row, title: title), let alarm = id(slot.request), enabled.contains(alarm),
+            wanted[slot.request.identifier] == nil else { return state("error") }
+      wanted[slot.request.identifier] = slot
     }
 
-    let status = await permission(ask: args["requestPermission"] as? Bool == true)
+    let ask = args["requestPermission"] as? Bool == true
+    let status = await permission(ask: ask)
     failure = nil
     active = status == "denied" || status == "unset" ? [] : enabled
     if status == "ok" {
@@ -132,11 +138,24 @@ final class DenotiAlarmReminders {
     }
 
     guard status == "ok" else { return state(status) }
-    let old = Dictionary(uniqueKeysWithValues: pending.map { ($0.identifier, $0.content) })
+    let old = Dictionary(uniqueKeysWithValues: pending.map { ($0.identifier, $0) })
     // Use the same identifier for edits of an existing occurrence. Other Denoti
     // notifications, including the cycle reminder, have their own namespaces.
-    for (key, item) in wanted {
-      if let previous = old[key], previous.title == item.content.title,
+    for (key, (item, next)) in wanted {
+      // The selected minute can pass while the permission dialog is open.
+      let future = next > Date()
+      guard future,
+            (item.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() == next else {
+        if old[key] != nil { center.removePendingNotificationRequests(withIdentifiers: [key]) }
+        let missed = ask && old[key] == nil && !delivered.contains { $0.request.identifier == key }
+        if future || missed { failure = "error" }
+        continue
+      }
+      if let previous = old[key]?.content,
+         let trigger = old[key]?.trigger as? UNCalendarNotificationTrigger,
+         !trigger.repeats, trigger.dateComponents.calendar == nil,
+         trigger.dateComponents.timeZone == nil, trigger.nextTriggerDate() == next,
+         previous.title == item.content.title,
          previous.body == item.content.body,
          previous.categoryIdentifier == item.content.categoryIdentifier,
          previous.userInfo["denotiSound"] as? String == item.content.userInfo["denotiSound"] as? String {
@@ -151,7 +170,7 @@ final class DenotiAlarmReminders {
     let scheduled = await center.pendingNotificationRequests()
     if failure == nil {
       let keys = Set(scheduled.map(\.identifier))
-      if wanted.contains(where: { !keys.contains($0.key) && upcoming($0.value) }) {
+      if wanted.contains(where: { !keys.contains($0.key) && $0.value.date > Date() }) {
         failure = "limit"
       }
     }
@@ -203,7 +222,11 @@ final class DenotiAlarmReminders {
 
   func snapshot() async -> [String: Any] {
     let status = await permission()
-    guard status == "ok" else { return state(status) }
+    guard status == "ok" else {
+      active = []
+      ringing.removeAll()
+      return state(status)
+    }
     return state(
       failure ?? status, scheduled: await center.pendingNotificationRequests(),
       delivered: await center.deliveredNotifications()
@@ -218,12 +241,20 @@ final class DenotiAlarmReminders {
     else { return false }
     let key = snoozeKey(alarm)
     let pending = await center.pendingNotificationRequests()
-    guard !pending.contains(where: { $0.identifier == key }), pending.count < 64 else { return false }
+    // The system can redeliver an action after a cold launch. Keep the
+    // original deadline instead of extending the snooze another ten minutes.
+    if pending.contains(where: { $0.identifier == key }) {
+      dismiss(alert)
+      return true
+    }
+    guard pending.count < 64, await permission() == "ok", fresh(alert) else { return false }
     content.categoryIdentifier = stopOnly
     content.userInfo["until"] = Int(Date().addingTimeInterval(delay).timeIntervalSince1970 * 1000)
     let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
     do {
       try await center.add(UNNotificationRequest(identifier: key, content: content, trigger: trigger))
+      guard await center.pendingNotificationRequests().contains(where: { $0.identifier == key })
+      else { return false }
       dismiss(alert)
       return true
     } catch { return false }

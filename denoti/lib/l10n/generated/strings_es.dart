@@ -181,13 +181,41 @@ class StringsEs extends Strings {
       'Denoti usa alarmas para avisarte a la hora que elijas, incluso con la pantalla bloqueada.';
 
   @override
-  String get alarmPreview => 'Prueba';
+  String get alarmPreview => 'Vista previa';
 
   @override
   String get alarmCancelSnooze => 'Cancelar aplazamiento';
 
   @override
-  String get alarmCheck => 'Probar alarma';
+  String get alarmCheck => 'Vista previa de la alarma';
+
+  @override
+  String get alarmMacNotice =>
+      'El Mac usa notificaciones. El sonido depende de los ajustes de notificaciones y del modo de concentración. El aviso podría no sonar si el Mac está en reposo.';
+
+  @override
+  String get alarmHaptics => 'Vibración';
+
+  @override
+  String get alarmHapticsSystem => 'Controlada por iOS';
+
+  @override
+  String get alarmTrial => 'Aviso de prueba';
+
+  @override
+  String get alarmTrialAction => 'Programar un aviso de prueba';
+
+  @override
+  String get alarmTrialHint =>
+      'Guarda para programar un único aviso real. Puede sonar incluso en modo Silencio.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Guarda para programar una sola notificación de prueba.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Sonido no disponible. Se usará el sonido del sistema.';
 
   @override
   String get newReminder => 'Nuevo recordatorio';

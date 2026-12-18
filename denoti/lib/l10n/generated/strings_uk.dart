@@ -181,13 +181,41 @@ class StringsUk extends Strings {
       'Denoti використовує будильники, щоб подавати сигнал у вибраний вами час, навіть коли екран заблоковано.';
 
   @override
-  String get alarmPreview => 'Перевірка';
+  String get alarmPreview => 'Перегляд';
 
   @override
   String get alarmCancelSnooze => 'Скасувати відкладання';
 
   @override
-  String get alarmCheck => 'Перевірити сигнал';
+  String get alarmCheck => 'Попередній перегляд';
+
+  @override
+  String get alarmMacNotice =>
+      'На Mac сигнал надходить як сповіщення. Звук залежить від налаштувань сповіщень і фокусування. У режимі сну сигнал може не прозвучати.';
+
+  @override
+  String get alarmHaptics => 'Вібрація';
+
+  @override
+  String get alarmHapticsSystem => 'Керує iOS';
+
+  @override
+  String get alarmTrial => 'Пробний сигнал';
+
+  @override
+  String get alarmTrialAction => 'Запланувати пробний сигнал';
+
+  @override
+  String get alarmTrialHint =>
+      'Після збереження будильник спрацює один раз. Звук можливий навіть у беззвучному режимі.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Після збереження надійде одне пробне сповіщення.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Мелодія недоступна. Натомість прозвучить системний звук.';
 
   @override
   String get newReminder => 'Нове нагадування';

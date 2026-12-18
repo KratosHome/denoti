@@ -181,13 +181,40 @@ class StringsEn extends Strings {
       'Denoti uses alarms to alert you at the time you choose, even when your screen is locked.';
 
   @override
-  String get alarmPreview => 'Test';
+  String get alarmPreview => 'Preview';
 
   @override
   String get alarmCancelSnooze => 'Cancel snooze';
 
   @override
-  String get alarmCheck => 'Test alarm';
+  String get alarmCheck => 'Preview alarm';
+
+  @override
+  String get alarmMacNotice =>
+      'Mac uses notifications. Sound depends on notification settings and Focus. You may not hear the alert while your Mac sleeps.';
+
+  @override
+  String get alarmHaptics => 'Vibration';
+
+  @override
+  String get alarmHapticsSystem => 'Controlled by iOS';
+
+  @override
+  String get alarmTrial => 'Test alert';
+
+  @override
+  String get alarmTrialAction => 'Schedule a test alert';
+
+  @override
+  String get alarmTrialHint =>
+      'Save to schedule one real alert. It may sound even in silent mode.';
+
+  @override
+  String get alarmTrialFallback => 'Save to schedule one test notification.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Sound unavailable. The system sound will play instead.';
 
   @override
   String get newReminder => 'New reminder';

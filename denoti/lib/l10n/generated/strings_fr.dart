@@ -181,13 +181,41 @@ class StringsFr extends Strings {
       'Denoti utilise des alarmes pour te prévenir à l’heure choisie, même quand l’écran est verrouillé.';
 
   @override
-  String get alarmPreview => 'Test';
+  String get alarmPreview => 'Aperçu';
 
   @override
   String get alarmCancelSnooze => 'Annuler le report';
 
   @override
-  String get alarmCheck => 'Tester l’alarme';
+  String get alarmCheck => 'Aperçu de l’alarme';
+
+  @override
+  String get alarmMacNotice =>
+      'Le Mac utilise les notifications. Le son dépend des réglages de notifications et du mode de concentration. L’alerte risque de ne pas sonner si le Mac est en veille.';
+
+  @override
+  String get alarmHaptics => 'Vibration';
+
+  @override
+  String get alarmHapticsSystem => 'Gérée par iOS';
+
+  @override
+  String get alarmTrial => 'Alerte de test';
+
+  @override
+  String get alarmTrialAction => 'Programmer une alerte de test';
+
+  @override
+  String get alarmTrialHint =>
+      'Enregistre pour programmer une seule alerte réelle. Elle peut sonner même en mode silencieux.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Enregistre pour programmer une seule notification de test.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Son indisponible. Le son du système sera utilisé à la place.';
 
   @override
   String get newReminder => 'Nouveau rappel';

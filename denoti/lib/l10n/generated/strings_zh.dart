@@ -172,13 +172,37 @@ class StringsZh extends Strings {
   String get alarmUsage => 'Denoti 使用闹钟在你选择的时间提醒你，即使屏幕已锁定也能响铃。';
 
   @override
-  String get alarmPreview => '测试';
+  String get alarmPreview => '预览';
 
   @override
   String get alarmCancelSnooze => '取消稍后提醒';
 
   @override
-  String get alarmCheck => '测试闹钟';
+  String get alarmCheck => '预览闹钟';
+
+  @override
+  String get alarmMacNotice => 'Mac 通过通知提醒你。提示音取决于通知和专注模式的设置。Mac 睡眠时可能不会响铃。';
+
+  @override
+  String get alarmHaptics => '振动';
+
+  @override
+  String get alarmHapticsSystem => '由 iOS 控制';
+
+  @override
+  String get alarmTrial => '测试闹钟';
+
+  @override
+  String get alarmTrialAction => '设置测试闹钟';
+
+  @override
+  String get alarmTrialHint => '保存后将设置一个实际响铃的一次性闹钟。即使在静音模式下也可能响铃。';
+
+  @override
+  String get alarmTrialFallback => '保存后将安排一次测试通知。';
+
+  @override
+  String get alarmSoundFallback => '此声音不可用，将改用系统声音。';
 
   @override
   String get newReminder => '新建提醒';

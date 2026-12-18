@@ -174,13 +174,38 @@ class StringsKo extends Strings {
   String get alarmUsage => 'Denoti는 화면이 잠겨 있어도 설정한 시간에 알람을 울려요.';
 
   @override
-  String get alarmPreview => '테스트';
+  String get alarmPreview => '미리 보기';
 
   @override
   String get alarmCancelSnooze => '다시 알림 취소';
 
   @override
-  String get alarmCheck => '알람 테스트';
+  String get alarmCheck => '알람 미리 보기';
+
+  @override
+  String get alarmMacNotice =>
+      'Mac에서는 알림을 사용해요. 소리는 알림 및 집중 모드 설정에 따라 달라져요. Mac이 잠자기 상태일 때는 소리가 나지 않을 수 있어요.';
+
+  @override
+  String get alarmHaptics => '진동';
+
+  @override
+  String get alarmHapticsSystem => 'iOS 설정에 따름';
+
+  @override
+  String get alarmTrial => '테스트 알람';
+
+  @override
+  String get alarmTrialAction => '테스트 알람 예약';
+
+  @override
+  String get alarmTrialHint => '저장하면 실제 알람이 한 번 예약돼요. 무음 모드에서도 울릴 수 있어요.';
+
+  @override
+  String get alarmTrialFallback => '저장하면 테스트 알림이 한 번 예약돼요.';
+
+  @override
+  String get alarmSoundFallback => '이 소리를 사용할 수 없어 대신 시스템 알림음이 울려요.';
 
   @override
   String get newReminder => '새 미리 알림';

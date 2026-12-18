@@ -181,13 +181,41 @@ class StringsTh extends Strings {
       'Denoti ใช้นาฬิกาปลุกเพื่อเตือนคุณตามเวลาที่เลือกแม้ในขณะที่หน้าจอล็อกอยู่';
 
   @override
-  String get alarmPreview => 'ทดสอบ';
+  String get alarmPreview => 'ดูตัวอย่าง';
 
   @override
   String get alarmCancelSnooze => 'ยกเลิกการเลื่อนปลุก';
 
   @override
-  String get alarmCheck => 'ทดสอบการปลุก';
+  String get alarmCheck => 'ดูตัวอย่างการปลุก';
+
+  @override
+  String get alarmMacNotice =>
+      'Mac ใช้การแจ้งเตือน เสียงขึ้นอยู่กับการตั้งค่าการแจ้งเตือนและโหมดโฟกัส หาก Mac อยู่ในโหมดพักเครื่อง เสียงอาจไม่ดัง';
+
+  @override
+  String get alarmHaptics => 'การสั่น';
+
+  @override
+  String get alarmHapticsSystem => 'ควบคุมโดย iOS';
+
+  @override
+  String get alarmTrial => 'การปลุกทดสอบ';
+
+  @override
+  String get alarmTrialAction => 'ตั้งเวลาทดสอบการปลุก';
+
+  @override
+  String get alarmTrialHint =>
+      'บันทึกเพื่อตั้งปลุกจริงหนึ่งครั้ง เสียงปลุกอาจดังแม้เปิดโหมดปิดเสียง';
+
+  @override
+  String get alarmTrialFallback =>
+      'บันทึกเพื่อตั้งเวลาส่งการแจ้งเตือนทดสอบหนึ่งครั้ง';
+
+  @override
+  String get alarmSoundFallback =>
+      'เสียงนี้ไม่พร้อมใช้งาน ระบบจะใช้เสียงของระบบแทน';
 
   @override
   String get newReminder => 'รายการเตือนใหม่';

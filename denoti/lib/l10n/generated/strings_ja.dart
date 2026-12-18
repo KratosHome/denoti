@@ -174,13 +174,38 @@ class StringsJa extends Strings {
   String get alarmUsage => 'Denoti は画面がロックされているときでも、設定した時刻にアラームを鳴らします。';
 
   @override
-  String get alarmPreview => 'テスト';
+  String get alarmPreview => 'プレビュー';
 
   @override
   String get alarmCancelSnooze => 'スヌーズを解除';
 
   @override
-  String get alarmCheck => 'アラームをテスト';
+  String get alarmCheck => 'アラームをプレビュー';
+
+  @override
+  String get alarmMacNotice =>
+      'Macでは通知を使用します。通知音は通知設定や集中モードによって変わります。スリープ中は音が鳴らない場合があります。';
+
+  @override
+  String get alarmHaptics => 'バイブレーション';
+
+  @override
+  String get alarmHapticsSystem => 'iOSの設定に従う';
+
+  @override
+  String get alarmTrial => 'テストアラーム';
+
+  @override
+  String get alarmTrialAction => 'テストアラームを設定';
+
+  @override
+  String get alarmTrialHint => '保存すると、実際のアラームが1回だけ設定されます。消音モードでも鳴る場合があります。';
+
+  @override
+  String get alarmTrialFallback => '保存すると、テスト通知が1件予約されます。';
+
+  @override
+  String get alarmSoundFallback => 'このサウンドは使えません。代わりにシステムの通知音が鳴ります。';
 
   @override
   String get newReminder => '新しいリマインダー';

@@ -24,7 +24,11 @@ class AlarmWarning extends StatelessWidget {
       final s = Strings.of(context);
       final action = state.blocked && (state.needed || state.status == 'error');
       if (!state.fallback && !action) return const SizedBox.shrink();
-      final text = action ? state.message(s) : s.alarmFallback;
+      final text = action
+          ? state.message(s)
+          : Theme.of(context).platform == TargetPlatform.macOS
+          ? s.alarmMacNotice
+          : s.alarmFallback;
       final color = action ? const Color(0xffffccac) : _muted;
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
@@ -99,8 +103,12 @@ class _AlarmHostState extends State<AlarmHost> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     alarmsChannel.setMethodCallHandler((call) async {
-      if (call.method == 'changed' && mounted && widget.store != null) {
-        await alarmsFor(widget.store!).snapshot();
+      final store = widget.store;
+      if (!mounted || store == null) return;
+      if (call.method == 'timeZoneChanged') {
+        await alarmsFor(store).refresh(Strings.of(context));
+      } else if (call.method == 'changed') {
+        await alarmsFor(store).snapshot();
       }
     });
     _attach(widget.store);
@@ -140,12 +148,15 @@ class _AlarmHostState extends State<AlarmHost> with WidgetsBindingObserver {
     final store = widget.store;
     if (store == null) return;
     final session = alarmsFor(store);
-    if (session.state.value.ringing.isNotEmpty) {
-      _recheck = Timer(
-        const Duration(seconds: 4),
-        () => unawaited(session.snapshot()),
-      );
-    }
+    final previous = session.state.value;
+    if (previous.ringing.isEmpty) return;
+    _recheck = Timer(const Duration(seconds: 4), () async {
+      await session.snapshot();
+      // A failed read keeps the previous state and skips the listener.
+      if (mounted && widget.store == store && session.state.value == previous) {
+        _watch();
+      }
+    });
   }
 
   @override

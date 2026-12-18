@@ -182,13 +182,41 @@ class StringsDe extends Strings {
       'Denoti nutzt Wecker, um dich zur gewählten Uhrzeit zu benachrichtigen, auch bei gesperrtem Bildschirm.';
 
   @override
-  String get alarmPreview => 'Test';
+  String get alarmPreview => 'Vorschau';
 
   @override
   String get alarmCancelSnooze => 'Schlummern beenden';
 
   @override
-  String get alarmCheck => 'Wecker testen';
+  String get alarmCheck => 'Weckervorschau';
+
+  @override
+  String get alarmMacNotice =>
+      'Der Mac nutzt Mitteilungen. Der Ton hängt von den Mitteilungseinstellungen und vom Fokus ab. Im Ruhezustand bleibt der Mac möglicherweise stumm.';
+
+  @override
+  String get alarmHaptics => 'Vibration';
+
+  @override
+  String get alarmHapticsSystem => 'Von iOS gesteuert';
+
+  @override
+  String get alarmTrial => 'Testsignal';
+
+  @override
+  String get alarmTrialAction => 'Testsignal planen';
+
+  @override
+  String get alarmTrialHint =>
+      'Speichere, um ein einmaliges Signal zu planen. Es kann auch im Stummmodus ertönen.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Speichere, um eine einmalige Testmitteilung zu planen.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Ton nicht verfügbar. Stattdessen wird der Systemton abgespielt.';
 
   @override
   String get newReminder => 'Neue Erinnerung';

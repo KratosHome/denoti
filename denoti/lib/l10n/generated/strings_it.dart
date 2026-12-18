@@ -181,13 +181,41 @@ class StringsIt extends Strings {
       'Denoti usa le sveglie per avvisarti all’ora che hai scelto, anche con lo schermo bloccato.';
 
   @override
-  String get alarmPreview => 'Prova';
+  String get alarmPreview => 'Anteprima';
 
   @override
   String get alarmCancelSnooze => 'Annulla il posticipo';
 
   @override
-  String get alarmCheck => 'Prova sveglia';
+  String get alarmCheck => 'Anteprima della sveglia';
+
+  @override
+  String get alarmMacNotice =>
+      'Il Mac usa le notifiche. Il suono dipende dalle impostazioni delle notifiche e dalla modalità Full immersion. Se il Mac è in stop, l’avviso potrebbe non suonare.';
+
+  @override
+  String get alarmHaptics => 'Vibrazione';
+
+  @override
+  String get alarmHapticsSystem => 'Gestita da iOS';
+
+  @override
+  String get alarmTrial => 'Avviso di prova';
+
+  @override
+  String get alarmTrialAction => 'Programma un avviso di prova';
+
+  @override
+  String get alarmTrialHint =>
+      'Salva per programmare un solo avviso reale. Può suonare anche in modalità Silenzioso.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Salva per programmare una sola notifica di prova.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Suono non disponibile. Verrà usato il suono di sistema.';
 
   @override
   String get newReminder => 'Nuovo promemoria';

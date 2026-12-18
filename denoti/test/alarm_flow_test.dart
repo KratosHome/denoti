@@ -4,6 +4,8 @@ import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/alarm_session.dart';
 import 'package:denoti/ui/alerts.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -276,6 +278,59 @@ void main() {
       expect(store.alarms().single.draft.rule.weekdays, {6, 7});
       expect(pending().every((e) => (e['weekdays'] as List).isEmpty), isTrue);
       expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Only saving a trial schedules one real alarm with its chosen sound',
+    (t) async {
+      final s = await open(t);
+      await t.choose('alarm-trial');
+      expect(find.text(s.alarmTrialHint), findsOneWidget);
+      expect(find.text(s.alarmHapticsSystem), findsOneWidget);
+      expect(_key('alarm-repeat'), findsNothing);
+      expect(_key('alarm-title'), findsNothing);
+      await t.choose('repeat-back');
+      expect(store.alarms(), isEmpty);
+      expect(syncs.any((call) => call['requestPermission'] == true), isFalse);
+      await t.follow([
+        'alarm-trial',
+        'alarm-sound',
+        'sound-item-orbit',
+        'alarm-save',
+      ]);
+      final trial = store.alarms().single.draft;
+      expect(trial.rule.unit, RepeatUnit.once);
+      expect(trial.snooze, isFalse);
+      expect(trial.title, s.alarmTrial);
+      expect(syncs.last['requestPermission'], isTrue);
+      expect(pending().single['sound'], 'orbit');
+      expect(pending().single['weekdays'], isEmpty);
+      final delta = nextAlarm(
+        trial,
+        DateTime.now(),
+      )!.difference(DateTime.now());
+      expect(delta.inSeconds, inInclusiveRange(1, 120));
+    },
+  );
+
+  testWidgets(
+    'Mac explains Focus and sleep and sends one standard test notification',
+    (t) async {
+      mode = 'reminder';
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      try {
+        final s = await open(t);
+        expect(find.text(s.alarmMacNotice), findsOneWidget);
+        await t.choose('alarm-trial');
+        expect(find.text(s.alarmTrialFallback), findsOneWidget);
+        expect(find.text(s.alarmHapticsSystem), findsNothing);
+        await t.follow(['alarm-snooze', 'alarm-save']);
+        expect(pending().single['snooze'], isTrue);
+        expect(pending().single['body'], s.alarmTrial);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     },
   );
 

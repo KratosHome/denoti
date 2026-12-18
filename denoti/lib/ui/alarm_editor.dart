@@ -5,12 +5,13 @@ Future<void> _openAlarmEditor(
   JournalStore store,
   VoidCallback onChanged, {
   AlarmItem? item,
+  bool trial = false,
 }) async {
   FocusScope.of(context).unfocus();
   final action = await Navigator.push<_Action>(
     context,
     MaterialPageRoute(
-      builder: (_) => _AlarmEditor(store: store, initial: item),
+      builder: (_) => _AlarmEditor(store: store, initial: item, trial: trial),
     ),
   );
   if (!context.mounted || action == null) return;
@@ -26,7 +27,12 @@ Future<void> _openAlarmEditor(
 }
 
 class _AlarmEditor extends StatefulWidget {
-  const _AlarmEditor({required this.store, required this.initial});
+  const _AlarmEditor({
+    required this.store,
+    required this.initial,
+    required this.trial,
+  });
+  final bool trial;
   final JournalStore store;
   final AlarmItem? initial;
 
@@ -36,7 +42,21 @@ class _AlarmEditor extends StatefulWidget {
 
 class _AlarmEditorState extends State<_AlarmEditor>
     with _ReminderClock<_AlarmEditor> {
-  AlarmDraft? get _initial => widget.initial?.draft;
+  late final AlarmDraft? _initial = widget.trial
+      ? _trialDraft(Strings.of(context), DateTime.now())
+      : widget.initial?.draft;
+
+  AlarmDraft _trialDraft(Strings s, DateTime now) {
+    final soon = now.add(const Duration(minutes: 2));
+    return AlarmDraft(
+      title: s.alarmTrial,
+      start: soon,
+      minutes: soon.hour * 60 + soon.minute,
+      rule: Recurrence(unit: RepeatUnit.once),
+      snooze: false,
+    );
+  }
+
   late final _titleController = TextEditingController(
     text: _initial?.title ?? Strings.of(context).alarmWake,
   );
@@ -47,7 +67,7 @@ class _AlarmEditorState extends State<_AlarmEditor>
   late int _minutes = _initial?.minutes ?? 7 * 60;
   late Recurrence _rule =
       _initial?.rule ?? Recurrence(unit: RepeatUnit.week, weekdays: _workdays);
-  late bool _explicitStart = _initial != null;
+  late bool _explicitStart = widget.initial != null;
   bool _blank = false;
 
   @override
@@ -201,12 +221,15 @@ class _AlarmEditorState extends State<_AlarmEditor>
     final sound = effectiveSound(widget.store, 'alarm', override: _sound);
     final label = soundLabel(s, widget.store, sound);
     final isNew = widget.initial == null;
+    final trial = widget.trial;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(17),
       borderSide: const BorderSide(color: _line),
     );
     return _RepeatPage(
-      title: fallback
+      title: trial
+          ? s.alarmTrial
+          : fallback
           ? isNew
                 ? s.newReminder
                 : s.editReminder
@@ -217,6 +240,10 @@ class _AlarmEditorState extends State<_AlarmEditor>
       actionKey: 'alarm-save',
       onApply: first == null ? null : _save,
       children: [
+        if (trial) ...[
+          _RepeatNote(fallback ? s.alarmTrialFallback : s.alarmTrialHint),
+          const SizedBox(height: 16),
+        ],
         _TimeWheels(
           initial: _minutes,
           label: fallback ? s.planTime : s.alarmSignal,
@@ -229,66 +256,68 @@ class _AlarmEditorState extends State<_AlarmEditor>
           },
         ),
         const SizedBox(height: 16),
-        TextField(
-          key: const ValueKey('alarm-title'),
-          controller: _titleController,
-          focusNode: _focus,
-          maxLength: AlarmDraft.maxTitleLength,
-          minLines: 1,
-          maxLines: 3,
-          textCapitalization: TextCapitalization.sentences,
-          textInputAction: TextInputAction.done,
-          style: _title.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
-          onChanged: (value) {
-            if (_blank && value.trim().isNotEmpty) {
-              setState(() => _blank = false);
-            }
-          },
-          decoration: InputDecoration(
-            labelText: fallback ? s.reminderText : s.alarmName,
-            labelStyle: _meta.copyWith(fontSize: 15),
-            errorText: _blank ? s.emptyName : null,
-            counterText: '',
-            filled: true,
-            fillColor: _card,
-            border: border,
-            enabledBorder: border,
-            prefixIcon: const Icon(
-              Icons.edit_outlined,
-              color: _lavender,
-              size: 20,
+        if (!trial) ...[
+          TextField(
+            key: const ValueKey('alarm-title'),
+            controller: _titleController,
+            focusNode: _focus,
+            maxLength: AlarmDraft.maxTitleLength,
+            minLines: 1,
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            style: _title.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+            onChanged: (value) {
+              if (_blank && value.trim().isNotEmpty) {
+                setState(() => _blank = false);
+              }
+            },
+            decoration: InputDecoration(
+              labelText: fallback ? s.reminderText : s.alarmName,
+              labelStyle: _meta.copyWith(fontSize: 15),
+              errorText: _blank ? s.emptyName : null,
+              counterText: '',
+              filled: true,
+              fillColor: _card,
+              border: border,
+              enabledBorder: border,
+              prefixIcon: const Icon(
+                Icons.edit_outlined,
+                color: _lavender,
+                size: 20,
+              ),
+              contentPadding: const EdgeInsets.all(16),
             ),
-            contentPadding: const EdgeInsets.all(16),
           ),
-        ),
-        const SizedBox(height: 16),
-        _RepeatGroup(
-          children: [
-            _ReminderLine(
-              id: 'alarm-repeat',
-              label: s.planRepeat,
-              value: _ruleName(s, _rule, _start),
-              note: _rule.repeating ? _endLabel(s, _rule) : null,
-              icon: Icons.repeat_rounded,
-              onTap: _chooseRepeat,
-            ),
-            _ReminderLine(
-              id: 'alarm-date',
-              label: s.startDate,
-              value: DateFormat.yMMMd(s.localeName).format(_start),
-              icon: Icons.calendar_today_outlined,
-              color: const Color(0xff9dc0ff),
-              onTap: _chooseDate,
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
+          _RepeatGroup(
+            children: [
+              _ReminderLine(
+                id: 'alarm-repeat',
+                label: s.planRepeat,
+                value: _ruleName(s, _rule, _start),
+                note: _rule.repeating ? _endLabel(s, _rule) : null,
+                icon: Icons.repeat_rounded,
+                onTap: _chooseRepeat,
+              ),
+              _ReminderLine(
+                id: 'alarm-date',
+                label: s.startDate,
+                value: DateFormat.yMMMd(s.localeName).format(_start),
+                icon: Icons.calendar_today_outlined,
+                color: const Color(0xff9dc0ff),
+                onTap: _chooseDate,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
         _RepeatGroup(
           children: [
             _ReminderLine(
               id: 'alarm-sound',
               label: s.alertSound,
-              value: _sound == null ? '${s.soundInherit} · $label' : label,
+              value: _sound == null ? '${s.soundFromGroup} · $label' : label,
               icon: Icons.music_note_outlined,
               onTap: _chooseSound,
               trailing: IconButton(
@@ -302,6 +331,13 @@ class _AlarmEditorState extends State<_AlarmEditor>
                 onPressed: () => previewAlarmSound(context, sound),
               ),
             ),
+            if (!fallback)
+              _ReminderLine(
+                label: s.alarmHaptics,
+                value: s.alarmHapticsSystem,
+                icon: Icons.vibration_rounded,
+                color: const Color(0xff9dc0ff),
+              ),
             SwitchListTile.adaptive(
               key: const ValueKey('alarm-snooze'),
               secondary: const Icon(Icons.timer_outlined, color: _mint),

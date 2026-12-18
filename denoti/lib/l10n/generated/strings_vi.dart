@@ -182,13 +182,40 @@ class StringsVi extends Strings {
       'Denoti dùng báo thức để báo cho bạn vào giờ đã chọn, ngay cả khi màn hình bị khóa.';
 
   @override
-  String get alarmPreview => 'Thử';
+  String get alarmPreview => 'Xem trước';
 
   @override
   String get alarmCancelSnooze => 'Hủy báo lại';
 
   @override
-  String get alarmCheck => 'Thử báo thức';
+  String get alarmCheck => 'Xem trước báo thức';
+
+  @override
+  String get alarmMacNotice =>
+      'Máy Mac dùng thông báo. Âm thanh tùy thuộc vào cài đặt thông báo và chế độ Tập trung. Có thể không có âm báo khi máy Mac ở chế độ ngủ.';
+
+  @override
+  String get alarmHaptics => 'Rung';
+
+  @override
+  String get alarmHapticsSystem => 'Do iOS điều khiển';
+
+  @override
+  String get alarmTrial => 'Báo thức thử';
+
+  @override
+  String get alarmTrialAction => 'Đặt báo thức thử';
+
+  @override
+  String get alarmTrialHint =>
+      'Lưu để đặt báo thức thật một lần. Báo thức có thể reo ngay cả ở chế độ im lặng.';
+
+  @override
+  String get alarmTrialFallback => 'Lưu để lên lịch gửi một thông báo thử.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Âm thanh này không khả dụng. Âm hệ thống sẽ được dùng thay thế.';
 
   @override
   String get newReminder => 'Lời nhắc mới';

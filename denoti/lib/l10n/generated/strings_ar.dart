@@ -180,13 +180,40 @@ class StringsAr extends Strings {
       'يستخدم Denoti المنبّهات لتنبيهك في الوقت الذي تختاره، حتى عندما تكون الشاشة مقفلة.';
 
   @override
-  String get alarmPreview => 'اختبار';
+  String get alarmPreview => 'معاينة';
 
   @override
   String get alarmCancelSnooze => 'إلغاء الغفوة';
 
   @override
-  String get alarmCheck => 'اختبار المنبّه';
+  String get alarmCheck => 'معاينة المنبّه';
+
+  @override
+  String get alarmMacNotice =>
+      'يستخدم Mac الإشعارات. يعتمد الصوت على إعدادات الإشعارات ونمط التركيز. قد لا يصدر صوت في وضع السكون.';
+
+  @override
+  String get alarmHaptics => 'الاهتزاز';
+
+  @override
+  String get alarmHapticsSystem => 'يتحكم فيه iOS';
+
+  @override
+  String get alarmTrial => 'تنبيه تجريبي';
+
+  @override
+  String get alarmTrialAction => 'جدولة تنبيه تجريبي';
+
+  @override
+  String get alarmTrialHint =>
+      'احفظ لجدولة تنبيه فعلي لمرة واحدة. قد يرنّ حتى في النمط الصامت.';
+
+  @override
+  String get alarmTrialFallback => 'احفظ لجدولة إشعار تجريبي واحد.';
+
+  @override
+  String get alarmSoundFallback =>
+      'الصوت غير متاح. سيُستخدم صوت النظام بدلاً منه.';
 
   @override
   String get newReminder => 'تذكير جديد';

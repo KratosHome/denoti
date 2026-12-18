@@ -181,13 +181,41 @@ class StringsPt extends Strings {
       'O Denoti usa alarmes para avisar você no horário escolhido, mesmo com a tela bloqueada.';
 
   @override
-  String get alarmPreview => 'Teste';
+  String get alarmPreview => 'Prévia';
 
   @override
   String get alarmCancelSnooze => 'Cancelar adiamento';
 
   @override
-  String get alarmCheck => 'Testar alarme';
+  String get alarmCheck => 'Prévia do alarme';
+
+  @override
+  String get alarmMacNotice =>
+      'O Mac usa notificações. O som depende dos ajustes de notificações e do modo Foco. O alerta pode não tocar se o Mac estiver em repouso.';
+
+  @override
+  String get alarmHaptics => 'Vibração';
+
+  @override
+  String get alarmHapticsSystem => 'Controlada pelo iOS';
+
+  @override
+  String get alarmTrial => 'Alerta de teste';
+
+  @override
+  String get alarmTrialAction => 'Agendar alerta de teste';
+
+  @override
+  String get alarmTrialHint =>
+      'Salve para agendar um único alerta real. Ele pode tocar mesmo no modo silencioso.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Salve para agendar uma única notificação de teste.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Som indisponível. O som do sistema será usado no lugar dele.';
 
   @override
   String get newReminder => 'Novo lembrete';

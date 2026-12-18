@@ -183,13 +183,41 @@ class StringsTr extends Strings {
       'Denoti, ekran kilitliyken bile seçtiğin saatte seni uyarmak için alarmları kullanır.';
 
   @override
-  String get alarmPreview => 'Test';
+  String get alarmPreview => 'Önizleme';
 
   @override
   String get alarmCancelSnooze => 'Ertelemeyi iptal et';
 
   @override
-  String get alarmCheck => 'Alarmı dene';
+  String get alarmCheck => 'Alarmı önizle';
+
+  @override
+  String get alarmMacNotice =>
+      'Mac bildirimleri kullanır. Ses, bildirim ve Odak ayarlarına bağlıdır. Mac uyku modundayken uyarı sesi duyulmayabilir.';
+
+  @override
+  String get alarmHaptics => 'Titreşim';
+
+  @override
+  String get alarmHapticsSystem => 'iOS tarafından yönetilir';
+
+  @override
+  String get alarmTrial => 'Deneme uyarısı';
+
+  @override
+  String get alarmTrialAction => 'Deneme uyarısı planla';
+
+  @override
+  String get alarmTrialHint =>
+      'Tek seferlik gerçek bir uyarı planlamak için kaydet. Uyarı, sessiz modda bile çalabilir.';
+
+  @override
+  String get alarmTrialFallback =>
+      'Tek seferlik bir deneme bildirimi planlamak için kaydet.';
+
+  @override
+  String get alarmSoundFallback =>
+      'Ses kullanılamıyor. Bunun yerine sistem sesi çalacak.';
 
   @override
   String get newReminder => 'Yeni hatırlatma';

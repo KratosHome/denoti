@@ -1156,7 +1156,7 @@ class StringsUk extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Настрій, нотатки, оцінки сфер і чернетка за цей день зникнуть. Приватна історія залишиться. Цю дію не можна скасувати.';
+      'Настрій, текст запису, оцінки й нотатки сфер та чернетку за цей день буде видалено. Прив’язані нотатки й приватна історія збережуться. Цю дію не можна скасувати.';
 
   @override
   String get dayDeleted => 'Запис видалено';
@@ -2213,4 +2213,316 @@ class StringsUk extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Вибери дату початку не пізніше останнього дня.';
+
+  @override
+  String get notesCreate => 'Створити нотатку';
+
+  @override
+  String get notesEmptyTitle => 'Запиши першу думку';
+
+  @override
+  String get notesEmptyBody =>
+      'Почни з кількох слів. Нотатки зберігаються на цьому пристрої.';
+
+  @override
+  String get notesSearch => 'Пошук у нотатках';
+
+  @override
+  String get notesPinned => 'Закріплені';
+
+  @override
+  String get notesRecent => 'Нещодавні';
+
+  @override
+  String get notesResults => 'Результати пошуку';
+
+  @override
+  String get notesNoResults => 'Нотаток не знайдено';
+
+  @override
+  String get notesClearSearch => 'Очистити пошук';
+
+  @override
+  String get notesTitle => 'Заголовок';
+
+  @override
+  String get notesBody => 'Запиши свою думку…';
+
+  @override
+  String get notesSaving => 'Збереження…';
+
+  @override
+  String get notesSaveError =>
+      'Не вдалося зберегти нотатку. Текст залишився в редакторі.';
+
+  @override
+  String get notesPin => 'Закріпити нотатку';
+
+  @override
+  String get notesUnpin => 'Відкріпити нотатку';
+
+  @override
+  String get notesDelete => 'Видалити нотатку';
+
+  @override
+  String get notesDeleteTitle => 'Видалити нотатку?';
+
+  @override
+  String get notesDeleteBody =>
+      'Нотатку та її зв’язки буде видалено. Щоденник і задачі залишаться без змін.';
+
+  @override
+  String get notesActionError => 'Не вдалося оновити нотатки. Спробуй ще раз.';
+
+  @override
+  String get notesEmptyError =>
+      'Додай заголовок або текст, щоб зберегти нотатку.';
+
+  @override
+  String get notesEdit => 'Редагувати нотатку';
+
+  @override
+  String get noteLink => 'Прив’язати';
+
+  @override
+  String get noteLinkTitle => 'Прив’язати нотатку';
+
+  @override
+  String get noteLinkHint => 'Можна додати кілька зв’язків.';
+
+  @override
+  String get noteUnlink => 'Відв’язати';
+
+  @override
+  String get noteLinkTask => 'Вибрати задачу';
+
+  @override
+  String get noteLinkArea => 'Вибрати сферу';
+
+  @override
+  String get noteLinkDay => 'Вибрати день';
+
+  @override
+  String get noteLinkSeries => 'Уся серія';
+
+  @override
+  String get noteLinkOnce => 'Лише цей повтор';
+
+  @override
+  String get noteLinkDayHint =>
+      'Прив’язка до дня не змінить оцінку й статистику.';
+
+  @override
+  String get noteLinkNoResults => 'Нічого не знайдено';
+
+  @override
+  String get notesForDay => 'Нотатки за день';
+
+  @override
+  String get notesAll => 'Усі нотатки';
+
+  @override
+  String get notesLinkExisting => 'Прив’язати наявну';
+
+  @override
+  String get notesNoneForDay => 'На цей день поки немає нотаток';
+
+  @override
+  String get notesLinkEmpty => 'Немає інших нотаток для прив’язки';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'Нотатка залишиться у списку. Інші прив’язки збережуться.';
+
+  @override
+  String get notesForDayFilter => 'За день';
+
+  @override
+  String get notesForArea => 'Нотатки сфери';
+
+  @override
+  String get notesAllInArea => 'Усі у сфері';
+
+  @override
+  String notesOnDate(String date) {
+    return 'За $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'У цій сфері поки немає нотаток';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'У цій сфері за вибраний день немає нотаток';
+
+  @override
+  String get notesUnlinkAreaHint => 'Нотатка й решта зв’язків збережуться.';
+
+  @override
+  String get notesInactiveArea =>
+      'Сферу приховано або видалено. Щоб додати зв’язки, поверни її до «Мого дня».';
+
+  @override
+  String get notesCreateHere => 'Створити тут';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Додай сферу в розділі «День», щоб прив’язувати нотатки.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'Нотатку буде прив’язано і до сфери, і до вибраного дня.';
+
+  @override
+  String get notesForTask => 'Нотатки задачі';
+
+  @override
+  String get notesThisOccurrence => 'Цей повтор';
+
+  @override
+  String get notesNoneForTask => 'У цієї задачі ще немає нотаток';
+
+  @override
+  String get notesNoneForOccurrence => 'Для цього повтору ще немає нотаток';
+
+  @override
+  String get notesNoneForSeries => 'Для всієї серії ще немає нотаток';
+
+  @override
+  String get notesUnlinkTaskHint => 'Нотатка й решта зв’язків збережуться.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'Нотатка більше не буде спільною для всієї серії. Окремі прив’язки до повторів збережуться.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'Нотатка буде доступна для всіх повторів цієї задачі.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'Нотатку буде прив’язано лише до цього повтору.';
+
+  @override
+  String get notesTaskUnavailable => 'Цей повтор більше недоступний.';
+
+  @override
+  String get notesTaskCalendarHint =>
+      'Вибери день, на який заплановано задачу.';
+
+  @override
+  String get notesTextMode => 'Текст';
+
+  @override
+  String get notesReadMode => 'Читати';
+
+  @override
+  String get notesFormatting => 'Форматування';
+
+  @override
+  String get notesPlain => 'Без форматування';
+
+  @override
+  String get notesHeading => 'Заголовок';
+
+  @override
+  String get notesBold => 'Жирний';
+
+  @override
+  String get notesItalic => 'Курсив';
+
+  @override
+  String get notesBullets => 'Маркований список';
+
+  @override
+  String get notesNumbered => 'Нумерований список';
+
+  @override
+  String get notesChecklist => 'Чекліст';
+
+  @override
+  String get notesQuote => 'Цитата';
+
+  @override
+  String get notesCode => 'Код';
+
+  @override
+  String get notesStrike => 'Закреслений';
+
+  @override
+  String get notesLargerText => 'Збільшити текст';
+
+  @override
+  String get notesNormalText => 'Звичайний розмір тексту';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done із $total';
+  }
+
+  @override
+  String get notesUndo => 'Скасувати дію';
+
+  @override
+  String get notesRedo => 'Повторити дію';
+
+  @override
+  String get notesImportFile => 'Імпортувати .md';
+
+  @override
+  String get notesExportFile => 'Зберегти .md';
+
+  @override
+  String get notesFilePreview => 'Лише читання';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti додасть копію. Вихідний файл залишиться без змін.';
+
+  @override
+  String get notesFileAdd => 'Додати в нотатки';
+
+  @override
+  String get notesFileInvalid =>
+      'Вибери текстовий файл .md або .markdown у кодуванні UTF-8.';
+
+  @override
+  String get notesFileTooLarge => 'Вибери файл розміром до 2 МБ.';
+
+  @override
+  String get notesFileEmpty => 'У файлі немає тексту.';
+
+  @override
+  String get notesFileReadError => 'Не вдалося прочитати файл.';
+
+  @override
+  String get notesFileChooseAnother => 'Вибрати інший файл';
+
+  @override
+  String get notesFileWriteError =>
+      'Не вдалося зберегти файл. Вибери інше місце або спробуй ще раз.';
+
+  @override
+  String get notesFileSaved => 'Файл збережено';
+
+  @override
+  String get notesFileExportTitle => 'Зберегти як файл';
+
+  @override
+  String get notesFileExportHint =>
+      'Файл міститиме лише заголовок і текст. Прив’язки залишаться в Denoti. Файл не захищатиметься паролем застосунку.';
+
+  @override
+  String get notesFileBack => 'До нотатки';
+
+  @override
+  String get notesFileName => 'Назва файлу';
+
+  @override
+  String get notesFileDuplicate =>
+      'Така нотатка вже є. Якщо продовжити, з’явиться ще одна копія.';
+
+  @override
+  String get notesFileUnsupported =>
+      'На цьому пристрої вибір файлів недоступний.';
 }

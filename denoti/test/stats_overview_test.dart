@@ -143,7 +143,7 @@ void main() {
   ) async {
     await tester.pumpWidget(Denoti(store: store));
     await tester.pumpAndSettle();
-    await tester.tapKey('tab-2');
+    await tester.tapKey('tab-3');
     await tester.choosePeriod('month');
     expect(find.text('No entries this month'), findsOneWidget);
     await tester.tapKey('stats-period');

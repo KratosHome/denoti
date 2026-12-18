@@ -1151,7 +1151,7 @@ class StringsAr extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'سيُحذف المزاج والملاحظات وتقييمات جوانب الحياة ومسودة ذلك اليوم. سيبقى سجلك الخاص محفوظًا. لا يمكن التراجع عن هذا الإجراء.';
+      'سيُحذف المزاج ونص التدوينة وتقييمات جوانب الحياة وتعليقاتها ومسودة هذا اليوم. ستبقى الملاحظات المرتبطة وسجلك الخاص محفوظة. لا يمكن التراجع عن هذا الإجراء.';
 
   @override
   String get dayDeleted => 'تم حذف التدوينة';
@@ -2197,4 +2197,311 @@ class StringsAr extends Strings {
 
   @override
   String get scheduleStartInvalid => 'اختر تاريخ بدء يوافق آخر يوم أو يسبقه.';
+
+  @override
+  String get notesCreate => 'إنشاء ملاحظة';
+
+  @override
+  String get notesEmptyTitle => 'دوّن أول فكرة تخطر ببالك';
+
+  @override
+  String get notesEmptyBody => 'ابدأ ببضع كلمات. تبقى ملاحظاتك على هذا الجهاز.';
+
+  @override
+  String get notesSearch => 'البحث في الملاحظات';
+
+  @override
+  String get notesPinned => 'المثبّتة';
+
+  @override
+  String get notesRecent => 'الأخيرة';
+
+  @override
+  String get notesResults => 'نتائج البحث';
+
+  @override
+  String get notesNoResults => 'لم يتم العثور على ملاحظات';
+
+  @override
+  String get notesClearSearch => 'مسح البحث';
+
+  @override
+  String get notesTitle => 'العنوان';
+
+  @override
+  String get notesBody => 'دوّن ما يدور في بالك…';
+
+  @override
+  String get notesSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get notesSaveError => 'تعذّر حفظ الملاحظة. لا يزال نصك في المحرر.';
+
+  @override
+  String get notesPin => 'تثبيت الملاحظة';
+
+  @override
+  String get notesUnpin => 'إلغاء تثبيت الملاحظة';
+
+  @override
+  String get notesDelete => 'حذف الملاحظة';
+
+  @override
+  String get notesDeleteTitle => 'هل تريد حذف هذه الملاحظة؟';
+
+  @override
+  String get notesDeleteBody =>
+      'سيتم حذف الملاحظة وارتباطاتها. لن يتغيّر شيء في يومياتك أو مهامك.';
+
+  @override
+  String get notesActionError => 'تعذّر تحديث الملاحظات. حاول مرة أخرى.';
+
+  @override
+  String get notesEmptyError => 'أضف عنوانًا أو نصًا لحفظ الملاحظة.';
+
+  @override
+  String get notesEdit => 'تعديل الملاحظة';
+
+  @override
+  String get noteLink => 'ربط';
+
+  @override
+  String get noteLinkTitle => 'ربط الملاحظة';
+
+  @override
+  String get noteLinkHint => 'يمكنك إضافة أكثر من ارتباط.';
+
+  @override
+  String get noteUnlink => 'إلغاء الربط';
+
+  @override
+  String get noteLinkTask => 'اختر مهمة';
+
+  @override
+  String get noteLinkArea => 'اختر جانبًا';
+
+  @override
+  String get noteLinkDay => 'اختر يومًا';
+
+  @override
+  String get noteLinkSeries => 'السلسلة بأكملها';
+
+  @override
+  String get noteLinkOnce => 'هذه المرة فقط';
+
+  @override
+  String get noteLinkDayHint =>
+      'لن يؤثر الربط بيوم معيّن في تقييمه أو إحصاءاته.';
+
+  @override
+  String get noteLinkNoResults => 'لا توجد نتائج';
+
+  @override
+  String get notesForDay => 'ملاحظات اليوم المحدد';
+
+  @override
+  String get notesAll => 'كل الملاحظات';
+
+  @override
+  String get notesLinkExisting => 'ربط ملاحظة موجودة';
+
+  @override
+  String get notesNoneForDay => 'لا توجد ملاحظات لهذا اليوم بعد';
+
+  @override
+  String get notesLinkEmpty => 'لا توجد ملاحظات أخرى لربطها';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'ستبقى الملاحظة في القائمة مع روابطها الأخرى.';
+
+  @override
+  String get notesForDayFilter => 'هذا اليوم';
+
+  @override
+  String get notesForArea => 'ملاحظات الجانب';
+
+  @override
+  String get notesAllInArea => 'كل ملاحظات الجانب';
+
+  @override
+  String notesOnDate(String date) {
+    return 'ليوم $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'لا توجد ملاحظات لهذا الجانب بعد';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'لا توجد ملاحظات لهذا الجانب في اليوم المحدد';
+
+  @override
+  String get notesUnlinkAreaHint => 'ستبقى الملاحظة وروابطها الأخرى محفوظة.';
+
+  @override
+  String get notesInactiveArea =>
+      'هذا الجانب مخفي أو محذوف. أعِده إلى «يومي» لربط الملاحظات به.';
+
+  @override
+  String get notesCreateHere => 'إنشاء هنا';
+
+  @override
+  String get notesNoActiveAreas =>
+      'أضف جانبًا في قسم «اليوم» لربط الملاحظات به.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'سيتم ربط الملاحظة بالجانب واليوم المحدد معًا.';
+
+  @override
+  String get notesForTask => 'ملاحظات المهمة';
+
+  @override
+  String get notesThisOccurrence => 'هذه المرة';
+
+  @override
+  String get notesNoneForTask => 'لا توجد ملاحظات لهذه المهمة بعد';
+
+  @override
+  String get notesNoneForOccurrence => 'لا توجد ملاحظات لهذه المرة بعد';
+
+  @override
+  String get notesNoneForSeries =>
+      'لا توجد ملاحظات مرتبطة بالسلسلة بأكملها بعد';
+
+  @override
+  String get notesUnlinkTaskHint => 'ستبقى الملاحظة وروابطها الأخرى محفوظة.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'لن تعود الملاحظة مشتركة بين جميع مرات تكرار المهمة. ستبقى الروابط الخاصة بكل مرة محفوظة.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'ستتوفر الملاحظة في كل مرة تتكرر فيها هذه المهمة.';
+
+  @override
+  String get notesAttachOccurrenceHint => 'سترتبط الملاحظة بهذه المرة فقط.';
+
+  @override
+  String get notesTaskUnavailable => 'لم يعد هذا التكرار متاحًا.';
+
+  @override
+  String get notesTaskCalendarHint => 'اختر يومًا مُجدولًا لهذه المهمة.';
+
+  @override
+  String get notesTextMode => 'نص';
+
+  @override
+  String get notesReadMode => 'قراءة';
+
+  @override
+  String get notesFormatting => 'التنسيق';
+
+  @override
+  String get notesPlain => 'بدون تنسيق';
+
+  @override
+  String get notesHeading => 'عنوان';
+
+  @override
+  String get notesBold => 'غامق';
+
+  @override
+  String get notesItalic => 'مائل';
+
+  @override
+  String get notesBullets => 'قائمة نقطية';
+
+  @override
+  String get notesNumbered => 'قائمة مرقمة';
+
+  @override
+  String get notesChecklist => 'قائمة تحقق';
+
+  @override
+  String get notesQuote => 'اقتباس';
+
+  @override
+  String get notesCode => 'رمز برمجي';
+
+  @override
+  String get notesStrike => 'يتوسطه خط';
+
+  @override
+  String get notesLargerText => 'تكبير النص';
+
+  @override
+  String get notesNormalText => 'حجم النص العادي';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get notesUndo => 'تراجع';
+
+  @override
+  String get notesRedo => 'إعادة';
+
+  @override
+  String get notesImportFile => 'استيراد ‎.md';
+
+  @override
+  String get notesExportFile => 'حفظ ‎.md';
+
+  @override
+  String get notesFilePreview => 'للقراءة فقط';
+
+  @override
+  String get notesFileCopyHint =>
+      'سيضيف Denoti نسخة. سيبقى الملف الأصلي دون تغيير.';
+
+  @override
+  String get notesFileAdd => 'إضافة إلى الملاحظات';
+
+  @override
+  String get notesFileInvalid =>
+      'اختر ملفًا نصيًا بامتداد ‎.md أو ‎.markdown وبترميز UTF-8.';
+
+  @override
+  String get notesFileTooLarge => 'اختر ملفًا لا يزيد حجمه على 2 ميغابايت.';
+
+  @override
+  String get notesFileEmpty => 'لا يحتوي الملف على نص.';
+
+  @override
+  String get notesFileReadError => 'تعذرت قراءة الملف.';
+
+  @override
+  String get notesFileChooseAnother => 'اختيار ملف آخر';
+
+  @override
+  String get notesFileWriteError =>
+      'تعذر حفظ الملف. اختر موقعًا آخر أو حاول مرة أخرى.';
+
+  @override
+  String get notesFileSaved => 'تم حفظ الملف';
+
+  @override
+  String get notesFileExportTitle => 'حفظ كملف';
+
+  @override
+  String get notesFileExportHint =>
+      'سيحتوي الملف على العنوان والنص فقط. ستبقى الارتباطات في Denoti. لن تحمي كلمة مرور التطبيق هذا الملف.';
+
+  @override
+  String get notesFileBack => 'العودة إلى الملاحظة';
+
+  @override
+  String get notesFileName => 'اسم الملف';
+
+  @override
+  String get notesFileDuplicate =>
+      'هذه الملاحظة موجودة بالفعل. ستؤدي المتابعة إلى إنشاء نسخة أخرى.';
+
+  @override
+  String get notesFileUnsupported => 'اختيار الملفات غير متاح على هذا الجهاز.';
 }

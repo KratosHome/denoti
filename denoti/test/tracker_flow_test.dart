@@ -104,7 +104,7 @@ void main() {
       await tester.tapItem('counter-close');
       await tester.tapItem('tab-1');
       expect(find.textContaining('🍒'), findsNothing);
-      await tester.tapItem('tab-2');
+      await tester.tapItem('tab-3');
       expect(find.textContaining('🍒'), findsNothing);
       await tester.tapItem('stats-calendar');
       expect(find.textContaining('🍒'), findsNothing);
@@ -168,7 +168,7 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    await tester.tapItem('tab-3');
+    await tester.tapItem('tab-4');
     await tester.tapItem('settings-trackers');
     await tester.tapItem('tracker-cycle');
     await tester.fill('cycle-length', '4');
@@ -200,7 +200,7 @@ void main() {
       await tester.tapItem('counter-plus');
       await tester.tapItem('symptom-bloating');
       await tester.tapItem('save-day');
-      await tester.tapItem('tab-3');
+      await tester.tapItem('tab-4');
       await tester.tapItem('settings-trackers');
       await tester.tapItem('tracker-cycle');
       await tester.tapItem('tracker-counter');
@@ -234,7 +234,7 @@ void main() {
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       await open(tester, settings: both);
       expect(messages.where((m) => m['requestPermission'] == true), isEmpty);
-      await tester.tapItem('tab-3');
+      await tester.tapItem('tab-4');
       await tester.tapItem('settings-trackers');
       await tester.tapItem('tracker-reminders');
       expect(messages.where((m) => m['requestPermission'] == true), isEmpty);
@@ -262,7 +262,7 @@ void main() {
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       await open(tester, settings: both);
       store.putPeriod(Period(start: yesterday, end: today));
-      await tester.tapItem('tab-3');
+      await tester.tapItem('tab-4');
       await tester.tapItem('settings-trackers');
       await tester.tapItem('tracker-reminders');
       await tester.tapItem('tracker-save');
@@ -299,7 +299,7 @@ void main() {
       await tester.tapItem('counter-close');
       await tester.tapItem('cycle-history');
       await tester.dismissSheet();
-      await tester.tapItem('tab-3');
+      await tester.tapItem('tab-4');
       await tester.tapItem('settings-trackers');
       await tester.tapItem('tracker-save');
       expect(tester.takeException(), isNull);

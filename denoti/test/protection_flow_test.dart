@@ -131,7 +131,7 @@ extension on WidgetTester {
   }
 
   Future<void> protection() async {
-    await tapKey('tab-3');
+    await tapKey('tab-4');
     await tapKey('settings-protection');
   }
 
@@ -188,7 +188,7 @@ void main() {
       device.unreadable = true;
       await t.open(store);
       expect(_key('day-note'), findsNothing);
-      expect(_key('tab-3'), findsNothing);
+      expect(_key('tab-4'), findsNothing);
       device.unreadable = false;
       await t.tap(find.text(_s.retry));
       await t.pumpAndSettle();
@@ -204,7 +204,7 @@ void main() {
     device.password = null;
     await t.open(store);
     expect(_key('day-note'), findsNothing);
-    expect(_key('tab-3'), findsNothing);
+    expect(_key('tab-4'), findsNothing);
     expect(store.requiresProtection, isTrue);
   });
 
@@ -321,7 +321,7 @@ void main() {
       expect(device.password, _original);
       await t.tapKey('protection-now');
       expect(device.calls, contains('lock'));
-      expect(_key('tab-3'), findsNothing);
+      expect(_key('tab-4'), findsNothing);
       await t.unlock();
       expect(_key('protection-password'), findsNothing);
     },

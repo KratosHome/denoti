@@ -32,7 +32,7 @@ extension on WidgetTester {
   }
 
   Future<void> toggleTrackers() async {
-    await choose('tab-3');
+    await choose('tab-4');
     await choose('settings-trackers');
     await choose('tracker-counter');
     await choose('tracker-cycle');
@@ -185,7 +185,7 @@ void main() {
         await t.binding.handlePopRoute();
         await t.pumpAndSettle();
       }
-      await t.choose('tab-2');
+      await t.choose('tab-3');
       expect(find.text(_s.statsSample), findsOneWidget);
       expect(_key('stats-entries'), findsNothing);
       expect(_key('recent-$iso'), findsNothing);
@@ -241,7 +241,7 @@ void main() {
     (t) async {
       final older = DateTime(today.year, today.month - 1, 5);
       await open(t);
-      await t.choose('tab-3');
+      await t.choose('tab-4');
       await t.choose('settings-trackers');
       await t.choose('tracker-counter-history');
       await t.choose('counter-prev');
@@ -295,7 +295,7 @@ void main() {
         store.readTracking(today, today)[today],
         const TrackDay(count: 1, flow: 2, pain: true),
       );
-      await t.choose('tab-2');
+      await t.choose('tab-3');
       _expectNoPrivateDetails();
       await t.choose('recent-$iso');
       expect(_inside('archive-area-love', note), findsOneWidget);

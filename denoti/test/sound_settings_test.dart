@@ -82,7 +82,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(Denoti(store: store));
     await t.pumpAndSettle();
-    await t.choose('tab-3');
+    await t.choose('tab-4');
     await t.choose('settings-sounds');
   }
 

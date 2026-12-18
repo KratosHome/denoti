@@ -10,11 +10,14 @@ import 'alerts.dart';
 import 'alarm_session.dart';
 import 'goals.dart';
 import 'insights.dart';
+import 'notes_page.dart';
 import 'plans_page.dart';
 import 'protection.dart';
 import 'settings_page.dart';
 import 'tabs.dart';
 import 'track_reminder.dart';
+
+enum _Tab { day, plans, notes, stats, settings }
 
 class JournalShell extends StatefulWidget {
   const JournalShell({super.key, required this.store});
@@ -28,7 +31,9 @@ class _JournalShellState extends State<JournalShell>
     with WidgetsBindingObserver {
   final _plans = GlobalKey<PlansPageState>();
   final _dayScroll = ScrollController();
-  int tab = 0, revision = 0, areaRevision = 0;
+  _Tab tab = _Tab.day;
+  bool _visitedNotes = false;
+  int revision = 0, areaRevision = 0;
   bool showCalendar = false;
   final _dayClock = ValueNotifier(DateUtils.dateOnly(DateTime.now()));
   DateTime get today => _dayClock.value;
@@ -167,7 +172,7 @@ class _JournalShellState extends State<JournalShell>
         if (args.isNotEmpty && id == null) return;
         final day = _destinationDate(key);
         if (day != null && _plans.currentState?.showTasks(day) == true) {
-          _selectTab(1);
+          _selectTab(_Tab.plans);
           if (id != null) {
             _openAfterTabChange(tap, (plans) => plans.openTask(day, id));
           }
@@ -193,7 +198,9 @@ class _JournalShellState extends State<JournalShell>
   // detail route behind the lock or over a newly opened editor.
   void _openAfterTabChange(String tap, void Function(PlansPageState) open) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _checkTap || _pendingTap != null || tab != 1) return;
+      if (!mounted || _checkTap || _pendingTap != null || tab != _Tab.plans) {
+        return;
+      }
       if (!_canNavigate) {
         _pendingTap = tap;
         _scheduleTap();
@@ -206,7 +213,7 @@ class _JournalShellState extends State<JournalShell>
 
   void _showReminders() {
     _plans.currentState?.showReminders();
-    _selectTab(1);
+    _selectTab(_Tab.plans);
   }
 
   void _refreshAlerts() {
@@ -244,11 +251,14 @@ class _JournalShellState extends State<JournalShell>
     );
   }
 
-  void _selectTab(int index) {
-    if (index == tab) return;
+  void _selectTab(_Tab next) {
+    if (next == tab) return;
     FocusManager.instance.primaryFocus?.unfocus();
     ScaffoldMessenger.of(context).clearSnackBars();
-    setState(() => tab = index);
+    setState(() {
+      tab = next;
+      if (next == _Tab.notes) _visitedNotes = true;
+    });
   }
 
   Future<void> _openGoals({int? focusId}) async {
@@ -268,7 +278,7 @@ class _JournalShellState extends State<JournalShell>
 
   void _edit(DateTime day) {
     setState(() => selected = day);
-    _selectTab(0);
+    _selectTab(_Tab.day);
     if (_dayScroll.hasClients) _dayScroll.jumpTo(0);
   }
 
@@ -289,7 +299,7 @@ class _JournalShellState extends State<JournalShell>
         children: [
           Positioned.fill(
             child: IndexedStack(
-              index: tab,
+              index: tab.index,
               children: [
                 DayPage(
                   store: store,
@@ -309,13 +319,17 @@ class _JournalShellState extends State<JournalShell>
                 ),
                 PlansPage(
                   key: _plans,
-                  active: tab == 1,
+                  active: tab == _Tab.plans,
                   store: store,
                   today: today,
                   areaRevision: areaRevision,
                 ),
+                if (_visitedNotes)
+                  NotesPage(store: store, active: tab == _Tab.notes)
+                else
+                  const SizedBox.shrink(),
                 StatsPage(
-                  active: tab == 2,
+                  active: tab == _Tab.stats,
                   showCalendar: showCalendar,
                   onViewChanged: (calendar) =>
                       setState(() => showCalendar = calendar),
@@ -327,11 +341,11 @@ class _JournalShellState extends State<JournalShell>
                   onGoal: (id) => _openGoals(focusId: id),
                   revision: revision,
                 ),
-                if (tab == 3)
+                if (tab == _Tab.settings)
                   SettingsPage(
                     store: store,
                     onAreasChanged: _areasChanged,
-                    onDay: () => _selectTab(0),
+                    onDay: () => _selectTab(_Tab.day),
                     onReminders: _showReminders,
                     onGoals: _openGoals,
                   )
@@ -346,9 +360,9 @@ class _JournalShellState extends State<JournalShell>
               left: 0,
               right: 0,
               child: JournalTabs(
-                selected: tab,
-                labels: [s.day, s.plans, s.stats, s.settings],
-                onSelect: _selectTab,
+                selected: tab.index,
+                labels: [s.day, s.plans, s.notes, s.stats, s.settings],
+                onSelect: (index) => _selectTab(_Tab.values[index]),
               ),
             ),
         ],

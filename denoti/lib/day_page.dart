@@ -16,6 +16,7 @@ import 'ui/day_media.dart';
 import 'ui/day_goal.dart';
 import 'ui/emoji_counter.dart';
 import 'ui/insights.dart' show showOlderDrafts;
+import 'ui/notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'ui/period_history.dart';
 import 'ui/tracker_settings.dart';
 
@@ -73,6 +74,8 @@ class _DayPageState extends State<DayPage> {
   List<Period> _periods = const [];
   bool _counterVisible = false;
   late List<DateTime> _dates;
+  Map<DateTime, int> _noteCounts = const {};
+  final _areaNoteCounts = ValueNotifier<Map<String, int>>(const {});
   bool _error = false;
   Strings get s => Strings.of(context);
   DateTime get _day => widget.selected;
@@ -89,11 +92,17 @@ class _DayPageState extends State<DayPage> {
   @override
   void initState() {
     super.initState();
+    widget.store.noteDaysRevision.addListener(_refreshNotes);
+    widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
+    _readAreaNoteCounts();
     _load();
   }
 
   @override
   void dispose() {
+    widget.store.noteDaysRevision.removeListener(_refreshNotes);
+    widget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
+    _areaNoteCounts.dispose();
     _noteFocus.dispose();
     super.dispose();
   }
@@ -116,6 +125,11 @@ class _DayPageState extends State<DayPage> {
   void didUpdateWidget(covariant DayPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.store != oldWidget.store) {
+      oldWidget.store.noteDaysRevision.removeListener(_refreshNotes);
+      widget.store.noteDaysRevision.addListener(_refreshNotes);
+      oldWidget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
+      widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
+      _readAreaNoteCounts();
       _drafts.clear();
       _failedWrites.clear();
       _formRevision++;
@@ -132,6 +146,24 @@ class _DayPageState extends State<DayPage> {
     }
   }
 
+  void _refreshNotes() => setState(_readNoteCounts);
+
+  void _readAreaNoteCounts() {
+    try {
+      _areaNoteCounts.value = widget.store.noteCountsByArea();
+    } on Object {
+      _areaNoteCounts.value = const {};
+    }
+  }
+
+  void _readNoteCounts() {
+    try {
+      _noteCounts = widget.store.noteCountsBetween(_dates.first, _dates.last);
+    } on Object {
+      _noteCounts = const {};
+    }
+  }
+
   void _load() {
     final now = widget.today;
     _dates = List.generate(
@@ -140,6 +172,7 @@ class _DayPageState extends State<DayPage> {
     );
     try {
       final store = widget.store;
+      _readNoteCounts();
       _areas = store.listAreas();
       if (!_areas.contains(_created)) _created = null;
       _settings = store.trackerSettings;
@@ -388,12 +421,16 @@ class _DayPageState extends State<DayPage> {
     final saved = _saved[date] ?? const DaySnapshot();
     final draft = _drafts[date]?.sameJournalAs(saved) == false;
     final filled = saved.hasJournalEntry;
+    final count = _noteCounts[date] ?? 0;
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Semantics(
           selected: active,
-          label: DateFormat.MMMMd(s.localeName).format(date),
+          label: [
+            DateFormat.MMMMd(s.localeName).format(date),
+            if (count > 0) '${s.notesForDay} · $count',
+          ].join(', '),
           value: draft
               ? s.draft
               : filled
@@ -434,16 +471,33 @@ class _DayPageState extends State<DayPage> {
                       DateFormat.d(s.localeName).format(date),
                       style: _title.copyWith(color: active ? _ink : _white),
                     ),
-                    const SizedBox(height: 3),
-                    CircleAvatar(
-                      radius: 2.5,
-                      backgroundColor: draft
-                          ? (active
-                                ? const Color(0xff874902)
-                                : const Color(0xfff8cd86))
-                          : filled
-                          ? (active ? _ink : const Color(0xff76ddc1))
-                          : Colors.transparent,
+                    SizedBox(
+                      height: 11,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (draft || filled || count == 0)
+                            CircleAvatar(
+                              radius: 2.5,
+                              backgroundColor: draft
+                                  ? (active
+                                        ? const Color(0xff874902)
+                                        : const Color(0xfff8cd86))
+                                  : filled
+                                  ? (active ? _ink : const Color(0xff76ddc1))
+                                  : Colors.transparent,
+                            ),
+                          if (count > 0) ...[
+                            if (draft || filled) const SizedBox(width: 4),
+                            Icon(
+                              Icons.sticky_note_2_rounded,
+                              key: ValueKey('day-notes-marker-$offset'),
+                              size: 11,
+                              color: active ? _ink : const Color(0xff92bcff),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -631,9 +685,28 @@ class _DayPageState extends State<DayPage> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        DayNotesButton(
+          store: store,
+          day: date,
+          count: _noteCounts[date] ?? 0,
+          showDate: false,
+        ),
       ],
     );
   }
+
+  // The expanded editor is a separate route. Share the page's single query
+  // with its button and keep the date it opened on, including at midnight.
+  Widget _areaNotes(Area area, DateTime day) => ValueListenableBuilder(
+    valueListenable: _areaNoteCounts,
+    builder: (_, counts, _) => AreaNotesButton(
+      store: widget.store,
+      area: area,
+      day: day,
+      count: counts[area.id] ?? 0,
+    ),
+  );
 
   Widget _areaFields() => Column(
     key: ValueKey(('areas', _day, _formRevision)),
@@ -701,6 +774,7 @@ class _DayPageState extends State<DayPage> {
                 : AreaCard(
                     day: _day,
                     area: area,
+                    notes: _areaNotes(area, _day),
                     entry:
                         _current.areas[area.id] ?? AreaEntry(scale: area.scale),
                     counter: area.id == 'love' && _counterVisible

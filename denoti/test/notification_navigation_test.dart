@@ -215,6 +215,26 @@ void main() {
     expect(_key('reminder-edit'), findsNothing);
   });
 
+  testWidgets(
+    'A reminder opens from Notes and a journal tap returns to the draft',
+    (t) async {
+      final id = addReminder('Випити води');
+      await t.open(store);
+      await t.unlock();
+      await t.enterText(_key('day-note'), 'План на вечір');
+      await t.pumpAndSettle();
+      await t.choose('tab-2');
+      pending = 'reminder:$id';
+      await t.notifyTap();
+      expect(_key('reminder-edit'), findsOneWidget);
+      await t.choose('repeat-back');
+      await t.choose('tab-2');
+      pending = 'journal';
+      await t.notifyTap();
+      expect(find.text('План на вечір'), findsOneWidget);
+    },
+  );
+
   testWidgets('A background tap waits for unlock and preserves the draft', (
     t,
   ) async {

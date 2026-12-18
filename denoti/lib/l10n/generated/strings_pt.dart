@@ -1159,7 +1159,7 @@ class StringsPt extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'O humor, as notas, as avaliações das áreas e o rascunho deste dia serão excluídos. Seu histórico privado será mantido. Esta ação não pode ser desfeita.';
+      'O humor, o texto da entrada, as avaliações e os comentários das áreas e o rascunho deste dia serão excluídos. As notas vinculadas e seu histórico privado serão mantidos. Esta ação não pode ser desfeita.';
 
   @override
   String get dayDeleted => 'Registro excluído';
@@ -2227,4 +2227,321 @@ class StringsPt extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Escolha uma data de início igual ou anterior à data de término.';
+
+  @override
+  String get notesCreate => 'Criar nota';
+
+  @override
+  String get notesEmptyTitle => 'Registre seu primeiro pensamento';
+
+  @override
+  String get notesEmptyBody =>
+      'Comece com algumas palavras. Suas notas ficam neste dispositivo.';
+
+  @override
+  String get notesSearch => 'Pesquisar nas notas';
+
+  @override
+  String get notesPinned => 'Fixadas';
+
+  @override
+  String get notesRecent => 'Recentes';
+
+  @override
+  String get notesResults => 'Resultados da pesquisa';
+
+  @override
+  String get notesNoResults => 'Nenhuma nota encontrada';
+
+  @override
+  String get notesClearSearch => 'Limpar pesquisa';
+
+  @override
+  String get notesTitle => 'Título';
+
+  @override
+  String get notesBody => 'Escreva o que está pensando…';
+
+  @override
+  String get notesSaving => 'Salvando…';
+
+  @override
+  String get notesSaveError =>
+      'Não foi possível salvar a nota. Seu texto continua no editor.';
+
+  @override
+  String get notesPin => 'Fixar nota';
+
+  @override
+  String get notesUnpin => 'Desafixar nota';
+
+  @override
+  String get notesDelete => 'Excluir nota';
+
+  @override
+  String get notesDeleteTitle => 'Excluir esta nota?';
+
+  @override
+  String get notesDeleteBody =>
+      'A nota e seus vínculos serão excluídos. Seu diário e suas tarefas permanecerão inalterados.';
+
+  @override
+  String get notesActionError =>
+      'Não foi possível atualizar as notas. Tente novamente.';
+
+  @override
+  String get notesEmptyError =>
+      'Adicione um título ou texto para salvar a nota.';
+
+  @override
+  String get notesEdit => 'Editar nota';
+
+  @override
+  String get noteLink => 'Vincular';
+
+  @override
+  String get noteLinkTitle => 'Vincular nota';
+
+  @override
+  String get noteLinkHint => 'Você pode adicionar vários vínculos.';
+
+  @override
+  String get noteUnlink => 'Desvincular';
+
+  @override
+  String get noteLinkTask => 'Escolher tarefa';
+
+  @override
+  String get noteLinkArea => 'Escolher área';
+
+  @override
+  String get noteLinkDay => 'Escolher dia';
+
+  @override
+  String get noteLinkSeries => 'Toda a série';
+
+  @override
+  String get noteLinkOnce => 'Só esta vez';
+
+  @override
+  String get noteLinkDayHint =>
+      'Vincular um dia não altera a avaliação dele nem as estatísticas.';
+
+  @override
+  String get noteLinkNoResults => 'Nenhum resultado';
+
+  @override
+  String get notesForDay => 'Notas do dia';
+
+  @override
+  String get notesAll => 'Todas as notas';
+
+  @override
+  String get notesLinkExisting => 'Vincular nota existente';
+
+  @override
+  String get notesNoneForDay => 'Ainda não há notas para este dia';
+
+  @override
+  String get notesLinkEmpty => 'Não há outras notas para vincular';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'A nota continuará na lista e manterá os outros vínculos.';
+
+  @override
+  String get notesForDayFilter => 'Este dia';
+
+  @override
+  String get notesForArea => 'Notas da área';
+
+  @override
+  String get notesAllInArea => 'Todas da área';
+
+  @override
+  String notesOnDate(String date) {
+    return 'De $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'Ainda não há notas nesta área';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'Não há notas nesta área para o dia selecionado';
+
+  @override
+  String get notesUnlinkAreaHint =>
+      'A nota e os demais vínculos serão mantidos.';
+
+  @override
+  String get notesInactiveArea =>
+      'Esta área está oculta ou foi excluída. Restaure-a em “Meu dia” para vincular notas.';
+
+  @override
+  String get notesCreateHere => 'Criar aqui';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Adicione uma área em “Dia” para vincular notas.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'A nota será vinculada à área e ao dia selecionado.';
+
+  @override
+  String get notesForTask => 'Notas da tarefa';
+
+  @override
+  String get notesThisOccurrence => 'Esta vez';
+
+  @override
+  String get notesNoneForTask => 'Ainda não há notas para esta tarefa';
+
+  @override
+  String get notesNoneForOccurrence =>
+      'Ainda não há notas para esta ocorrência';
+
+  @override
+  String get notesNoneForSeries => 'Ainda não há notas para toda a série';
+
+  @override
+  String get notesUnlinkTaskHint =>
+      'A nota e os demais vínculos serão mantidos.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'A nota deixará de valer para toda a série. Os vínculos com ocorrências individuais serão mantidos.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'A nota estará disponível em todas as ocorrências desta tarefa.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'A nota será vinculada apenas a esta ocorrência.';
+
+  @override
+  String get notesTaskUnavailable =>
+      'Esta ocorrência não está mais disponível.';
+
+  @override
+  String get notesTaskCalendarHint =>
+      'Escolha um dia em que a tarefa esteja agendada.';
+
+  @override
+  String get notesTextMode => 'Texto';
+
+  @override
+  String get notesReadMode => 'Ler';
+
+  @override
+  String get notesFormatting => 'Formatação';
+
+  @override
+  String get notesPlain => 'Sem formatação';
+
+  @override
+  String get notesHeading => 'Título';
+
+  @override
+  String get notesBold => 'Negrito';
+
+  @override
+  String get notesItalic => 'Itálico';
+
+  @override
+  String get notesBullets => 'Lista com marcadores';
+
+  @override
+  String get notesNumbered => 'Lista numerada';
+
+  @override
+  String get notesChecklist => 'Lista de verificação';
+
+  @override
+  String get notesQuote => 'Citação';
+
+  @override
+  String get notesCode => 'Código';
+
+  @override
+  String get notesStrike => 'Tachado';
+
+  @override
+  String get notesLargerText => 'Ampliar texto';
+
+  @override
+  String get notesNormalText => 'Tamanho normal do texto';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get notesUndo => 'Desfazer';
+
+  @override
+  String get notesRedo => 'Refazer';
+
+  @override
+  String get notesImportFile => 'Importar .md';
+
+  @override
+  String get notesExportFile => 'Salvar em .md';
+
+  @override
+  String get notesFilePreview => 'Somente leitura';
+
+  @override
+  String get notesFileCopyHint =>
+      'O Denoti adicionará uma cópia. O arquivo original não será alterado.';
+
+  @override
+  String get notesFileAdd => 'Adicionar às notas';
+
+  @override
+  String get notesFileInvalid =>
+      'Escolha um arquivo de texto .md ou .markdown com codificação UTF-8.';
+
+  @override
+  String get notesFileTooLarge => 'Escolha um arquivo de até 2 MB.';
+
+  @override
+  String get notesFileEmpty => 'O arquivo não contém texto.';
+
+  @override
+  String get notesFileReadError => 'Não foi possível ler o arquivo.';
+
+  @override
+  String get notesFileChooseAnother => 'Escolher outro arquivo';
+
+  @override
+  String get notesFileWriteError =>
+      'Não foi possível salvar o arquivo. Escolha outro local ou tente novamente.';
+
+  @override
+  String get notesFileSaved => 'Arquivo salvo';
+
+  @override
+  String get notesFileExportTitle => 'Salvar como arquivo';
+
+  @override
+  String get notesFileExportHint =>
+      'O arquivo conterá apenas o título e o texto. Os vínculos ficarão no Denoti. A senha do aplicativo não protegerá o arquivo.';
+
+  @override
+  String get notesFileBack => 'Voltar à nota';
+
+  @override
+  String get notesFileName => 'Nome do arquivo';
+
+  @override
+  String get notesFileDuplicate =>
+      'Esta nota já existe. Se continuar, outra cópia será criada.';
+
+  @override
+  String get notesFileUnsupported =>
+      'A seleção de arquivos não está disponível neste dispositivo.';
 }

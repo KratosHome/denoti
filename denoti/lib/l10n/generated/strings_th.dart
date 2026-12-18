@@ -1150,7 +1150,7 @@ class StringsTh extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'อารมณ์ โน้ต คะแนนของแต่ละด้าน และฉบับร่างของวันนั้นจะถูกลบ ประวัติส่วนตัวจะยังอยู่ การดำเนินการนี้ไม่สามารถย้อนกลับได้';
+      'อารมณ์ ข้อความในบันทึก คะแนนและความคิดเห็นของแต่ละด้าน รวมถึงฉบับร่างของวันนั้นจะถูกลบ โน้ตที่เชื่อมโยงและประวัติส่วนตัวจะยังอยู่ การดำเนินการนี้ไม่สามารถย้อนกลับได้';
 
   @override
   String get dayDeleted => 'ลบรายการแล้ว';
@@ -2202,4 +2202,309 @@ class StringsTh extends Strings {
   @override
   String get scheduleStartInvalid =>
       'เลือกวันที่เริ่มให้ตรงกับหรือก่อนวันสุดท้าย';
+
+  @override
+  String get notesCreate => 'สร้างโน้ต';
+
+  @override
+  String get notesEmptyTitle => 'จดความคิดแรกของคุณ';
+
+  @override
+  String get notesEmptyBody =>
+      'เริ่มจากไม่กี่คำ โน้ตของคุณจะเก็บไว้ในอุปกรณ์นี้';
+
+  @override
+  String get notesSearch => 'ค้นหาในโน้ต';
+
+  @override
+  String get notesPinned => 'ปักหมุดไว้';
+
+  @override
+  String get notesRecent => 'ล่าสุด';
+
+  @override
+  String get notesResults => 'ผลการค้นหา';
+
+  @override
+  String get notesNoResults => 'ไม่พบโน้ต';
+
+  @override
+  String get notesClearSearch => 'ล้างการค้นหา';
+
+  @override
+  String get notesTitle => 'ชื่อเรื่อง';
+
+  @override
+  String get notesBody => 'เขียนสิ่งที่คุณกำลังคิด…';
+
+  @override
+  String get notesSaving => 'กำลังบันทึก…';
+
+  @override
+  String get notesSaveError => 'บันทึกโน้ตไม่ได้ ข้อความยังอยู่ในหน้าแก้ไข';
+
+  @override
+  String get notesPin => 'ปักหมุดโน้ต';
+
+  @override
+  String get notesUnpin => 'เลิกปักหมุดโน้ต';
+
+  @override
+  String get notesDelete => 'ลบโน้ต';
+
+  @override
+  String get notesDeleteTitle => 'ลบโน้ตนี้ไหม';
+
+  @override
+  String get notesDeleteBody =>
+      'โน้ตและลิงก์ของโน้ตจะถูกลบ ไดอารีและงานของคุณจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get notesActionError => 'อัปเดตโน้ตไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get notesEmptyError => 'เพิ่มชื่อเรื่องหรือข้อความเพื่อบันทึกโน้ต';
+
+  @override
+  String get notesEdit => 'แก้ไขโน้ต';
+
+  @override
+  String get noteLink => 'เชื่อมโยง';
+
+  @override
+  String get noteLinkTitle => 'เชื่อมโยงโน้ต';
+
+  @override
+  String get noteLinkHint => 'เชื่อมโยงหลายรายการได้';
+
+  @override
+  String get noteUnlink => 'ยกเลิกการเชื่อมโยง';
+
+  @override
+  String get noteLinkTask => 'เลือกงาน';
+
+  @override
+  String get noteLinkArea => 'เลือกด้านของชีวิต';
+
+  @override
+  String get noteLinkDay => 'เลือกวัน';
+
+  @override
+  String get noteLinkSeries => 'ทั้งชุด';
+
+  @override
+  String get noteLinkOnce => 'เฉพาะครั้งนี้';
+
+  @override
+  String get noteLinkDayHint =>
+      'การเชื่อมโยงกับวันจะไม่เปลี่ยนคะแนนหรือสถิติของวันนั้น';
+
+  @override
+  String get noteLinkNoResults => 'ไม่พบผลลัพธ์';
+
+  @override
+  String get notesForDay => 'โน้ตของวันที่เลือก';
+
+  @override
+  String get notesAll => 'โน้ตทั้งหมด';
+
+  @override
+  String get notesLinkExisting => 'เชื่อมโยงโน้ตที่มีอยู่';
+
+  @override
+  String get notesNoneForDay => 'ยังไม่มีโน้ตสำหรับวันที่เลือก';
+
+  @override
+  String get notesLinkEmpty => 'ไม่มีโน้ตอื่นให้เชื่อมโยง';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'โน้ตจะยังอยู่ในรายการและยังคงเชื่อมโยงกับรายการอื่น';
+
+  @override
+  String get notesForDayFilter => 'วันที่เลือก';
+
+  @override
+  String get notesForArea => 'โน้ตของด้านนี้';
+
+  @override
+  String get notesAllInArea => 'ทั้งหมดในด้านนี้';
+
+  @override
+  String notesOnDate(String date) {
+    return 'วันที่ $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'ยังไม่มีโน้ตในด้านนี้';
+
+  @override
+  String get notesNoneForAreaDay => 'ไม่มีโน้ตในด้านนี้สำหรับวันที่เลือก';
+
+  @override
+  String get notesUnlinkAreaHint => 'โน้ตและการเชื่อมโยงอื่น ๆ จะยังอยู่';
+
+  @override
+  String get notesInactiveArea =>
+      'ด้านนี้ถูกซ่อนหรือลบแล้ว หากต้องการเชื่อมโยงโน้ต ให้กู้คืนด้านนี้ใน “วันของฉัน”';
+
+  @override
+  String get notesCreateHere => 'สร้างที่นี่';
+
+  @override
+  String get notesNoActiveAreas =>
+      'เพิ่มด้านของชีวิตใน “รายวัน” เพื่อเชื่อมโยงโน้ต';
+
+  @override
+  String get notesLinkAreaDay => 'โน้ตจะเชื่อมโยงกับทั้งด้านนี้และวันที่เลือก';
+
+  @override
+  String get notesForTask => 'โน้ตของงาน';
+
+  @override
+  String get notesThisOccurrence => 'ครั้งนี้';
+
+  @override
+  String get notesNoneForTask => 'งานนี้ยังไม่มีโน้ต';
+
+  @override
+  String get notesNoneForOccurrence => 'ยังไม่มีโน้ตสำหรับครั้งนี้';
+
+  @override
+  String get notesNoneForSeries => 'ยังไม่มีโน้ตที่เชื่อมโยงกับงานทั้งชุด';
+
+  @override
+  String get notesUnlinkTaskHint => 'โน้ตและการเชื่อมโยงอื่น ๆ จะยังอยู่';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'โน้ตนี้จะไม่ใช้ร่วมกันทั้งชุดอีกต่อไป การเชื่อมโยงกับงานแต่ละครั้งจะยังอยู่';
+
+  @override
+  String get notesAttachSeriesHint => 'จะดูโน้ตนี้ได้ทุกครั้งที่งานนี้เกิดซ้ำ';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'โน้ตจะเชื่อมโยงกับงานครั้งนี้เท่านั้น';
+
+  @override
+  String get notesTaskUnavailable => 'งานครั้งนี้ไม่พร้อมใช้งานแล้ว';
+
+  @override
+  String get notesTaskCalendarHint => 'เลือกวันที่กำหนดไว้สำหรับงานนี้';
+
+  @override
+  String get notesTextMode => 'ข้อความ';
+
+  @override
+  String get notesReadMode => 'อ่าน';
+
+  @override
+  String get notesFormatting => 'การจัดรูปแบบ';
+
+  @override
+  String get notesPlain => 'ไม่จัดรูปแบบ';
+
+  @override
+  String get notesHeading => 'หัวเรื่อง';
+
+  @override
+  String get notesBold => 'ตัวหนา';
+
+  @override
+  String get notesItalic => 'ตัวเอียง';
+
+  @override
+  String get notesBullets => 'รายการหัวข้อย่อย';
+
+  @override
+  String get notesNumbered => 'รายการลำดับเลข';
+
+  @override
+  String get notesChecklist => 'เช็กลิสต์';
+
+  @override
+  String get notesQuote => 'ข้อความอ้างอิง';
+
+  @override
+  String get notesCode => 'โค้ด';
+
+  @override
+  String get notesStrike => 'ขีดทับ';
+
+  @override
+  String get notesLargerText => 'ขยายข้อความ';
+
+  @override
+  String get notesNormalText => 'ขนาดข้อความปกติ';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done จาก $total';
+  }
+
+  @override
+  String get notesUndo => 'เลิกทำ';
+
+  @override
+  String get notesRedo => 'ทำซ้ำ';
+
+  @override
+  String get notesImportFile => 'นำเข้า .md';
+
+  @override
+  String get notesExportFile => 'บันทึกเป็น .md';
+
+  @override
+  String get notesFilePreview => 'อ่านอย่างเดียว';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti จะเพิ่มสำเนาโดยไม่เปลี่ยนแปลงไฟล์ต้นฉบับ';
+
+  @override
+  String get notesFileAdd => 'เพิ่มลงในโน้ต';
+
+  @override
+  String get notesFileInvalid =>
+      'เลือกไฟล์ข้อความ .md หรือ .markdown ที่เข้ารหัสแบบ UTF-8';
+
+  @override
+  String get notesFileTooLarge => 'เลือกไฟล์ขนาดไม่เกิน 2 MB';
+
+  @override
+  String get notesFileEmpty => 'ไม่มีข้อความในไฟล์';
+
+  @override
+  String get notesFileReadError => 'อ่านไฟล์ไม่ได้';
+
+  @override
+  String get notesFileChooseAnother => 'เลือกไฟล์อื่น';
+
+  @override
+  String get notesFileWriteError =>
+      'บันทึกไฟล์ไม่ได้ เลือกตำแหน่งอื่นหรือลองอีกครั้ง';
+
+  @override
+  String get notesFileSaved => 'บันทึกไฟล์แล้ว';
+
+  @override
+  String get notesFileExportTitle => 'บันทึกเป็นไฟล์';
+
+  @override
+  String get notesFileExportHint =>
+      'ไฟล์จะมีเฉพาะชื่อเรื่องและข้อความ การเชื่อมโยงจะยังอยู่ใน Denoti รหัสผ่านของแอปจะไม่ป้องกันไฟล์นี้';
+
+  @override
+  String get notesFileBack => 'กลับไปที่โน้ต';
+
+  @override
+  String get notesFileName => 'ชื่อไฟล์';
+
+  @override
+  String get notesFileDuplicate =>
+      'มีโน้ตนี้อยู่แล้ว หากดำเนินการต่อ ระบบจะสร้างสำเนาอีกหนึ่งชุด';
+
+  @override
+  String get notesFileUnsupported => 'อุปกรณ์นี้ไม่รองรับการเลือกไฟล์';
 }

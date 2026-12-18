@@ -189,6 +189,7 @@ class AreaCard extends StatefulWidget {
     required this.onChanged,
     required this.onEdit,
     this.counter,
+    this.notes,
   });
 
   final Area area;
@@ -196,7 +197,7 @@ class AreaCard extends StatefulWidget {
   final AreaEntry entry;
   final ValueChanged<AreaEntry> onChanged;
   final VoidCallback onEdit;
-  final Widget? counter;
+  final Widget? counter, notes;
 
   @override
   State<AreaCard> createState() => _AreaCardState();
@@ -210,6 +211,7 @@ class _AreaCardState extends State<AreaCard> {
     final day = widget.day;
     final area = widget.area;
     final original = widget.entry;
+    final notes = widget.notes;
     final result = await showModalBottomSheet<AreaEntry>(
       context: context,
       useSafeArea: true,
@@ -217,7 +219,8 @@ class _AreaCardState extends State<AreaCard> {
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 560),
       backgroundColor: const Color(0xff101528),
-      builder: (_) => _AreaEditor(area: area, day: day, initial: original),
+      builder: (_) =>
+          _AreaEditor(area: area, day: day, initial: original, notes: notes),
     );
     if (!mounted ||
         result == null ||
@@ -269,6 +272,7 @@ class _AreaCardState extends State<AreaCard> {
             area: area,
             entry: widget.entry,
             counter: widget.counter,
+            notes: widget.notes,
             onChanged: widget.onChanged,
           ),
         ],
@@ -282,11 +286,13 @@ class _AreaEditor extends StatefulWidget {
     required this.area,
     required this.day,
     required this.initial,
+    this.notes,
   });
 
   final Area area;
   final DateTime day;
   final AreaEntry initial;
+  final Widget? notes;
 
   @override
   State<_AreaEditor> createState() => _AreaEditorState();
@@ -347,6 +353,7 @@ class _AreaEditorState extends State<_AreaEditor> {
                 area: area,
                 entry: _draft,
                 expanded: true,
+                notes: widget.notes,
                 onChanged: (v) => setState(() => _draft = v),
               ),
               const SizedBox(height: 20),
@@ -386,13 +393,14 @@ class _AreaFields extends StatelessWidget {
     required this.onChanged,
     this.expanded = false,
     this.counter,
+    this.notes,
   });
 
   final Area area;
   final AreaEntry entry;
   final bool expanded;
   final ValueChanged<AreaEntry> onChanged;
-  final Widget? counter;
+  final Widget? counter, notes;
 
   void _answer(AreaField field, String value) {
     final answers = {
@@ -529,6 +537,7 @@ class _AreaFields extends StatelessWidget {
             color: color,
             onChanged: (text) => _answer(field, text),
           ),
+        if (notes != null) ...[const SizedBox(height: 12), notes!],
         ?counter,
       ],
     );

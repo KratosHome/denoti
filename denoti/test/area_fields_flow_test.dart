@@ -155,7 +155,7 @@ void main() {
       await t.choose('save-day');
       expectOriginal();
 
-      await t.choose('tab-2');
+      await t.choose('tab-3');
       await t.choose('stats-calendar');
       final card = _key('calendar-area-$id');
       Finder detail(String text) =>

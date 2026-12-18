@@ -1,11 +1,14 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show Random;
 import 'dart:typed_data';
 
+import 'package:listen/listen.dart' show ValueListenable, ValueNotifier;
 import 'package:sqlite3/sqlite3.dart';
 
 import 'area.dart';
+import 'note_markdown.dart';
 import 'recurrence.dart';
 import 'trackers.dart';
 
@@ -18,6 +21,7 @@ part 'attachments.dart';
 part 'day_drafts.dart';
 part 'day_goals.dart';
 part 'journal_reminder.dart';
+part 'notes.dart';
 part 'plans.dart';
 part 'reminders.dart';
 part 'weekly_goals.dart';
@@ -27,7 +31,7 @@ typedef Entry = ({int? mood, String note});
 class JournalStore {
   JournalStore._(this._db);
 
-  static const _schemaVersion = 14;
+  static const _schemaVersion = 15;
 
   static bool isStorageFull(Object error) =>
       error is SqliteException && error.resultCode == SqlError.SQLITE_FULL;
@@ -38,6 +42,13 @@ class JournalStore {
     Area(id: 'sleep', scale: AreaScale.faces, visible: false),
   ];
   final Database _db;
+  final _noteDaysRevision = ValueNotifier<int>(0);
+  final _noteAreasRevision = ValueNotifier<int>(0);
+  final _noteTasksRevision = ValueNotifier<int>(0);
+
+  ValueListenable<int> get noteDaysRevision => _noteDaysRevision;
+  ValueListenable<int> get noteAreasRevision => _noteAreasRevision;
+  ValueListenable<int> get noteTasksRevision => _noteTasksRevision;
 
   static JournalStore open(Directory directory) {
     directory.createSync(recursive: true);
@@ -59,7 +70,7 @@ class JournalStore {
       }
       return store;
     } catch (_) {
-      db.close();
+      store.close();
       rethrow;
     }
   }
@@ -206,10 +217,16 @@ class JournalStore {
     if (version < 12) _db.execute(_attachmentSchema);
     if (version < 13) _db.execute(_journalReminderSchema);
     if (version < 14) _upgradeWeeklyGoals();
+    if (version < 15) _db.execute(_noteSchema);
     _db.userVersion = _schemaVersion;
   }
 
-  void close() => _db.close();
+  void close() {
+    _noteDaysRevision.dispose();
+    _noteAreasRevision.dispose();
+    _noteTasksRevision.dispose();
+    _db.close();
+  }
 
   // Missing Keychain credentials after a restore must never silently open a journal.
   bool get requiresProtection =>
@@ -574,8 +591,17 @@ class JournalStore {
     }
   }
 
+  // Archived areas retain existing note links, but stop accepting new ones.
+  bool _linkedAreaChanging(String id, {required bool removed}) => _db.select(
+    'SELECT 1 FROM areas WHERE id = ?1 AND removed <> ?2 '
+    'AND EXISTS (SELECT 1 FROM note_areas WHERE area_id = ?1)',
+    [id, removed ? 1 : 0],
+  ).isNotEmpty;
+
   void removeArea(String id) {
+    late bool linked;
     _transaction(() {
+      linked = _linkedAreaChanging(id, removed: true);
       _markRemoved(id, true);
       if (id == 'cycle') {
         _db.execute('UPDATE tracker_settings SET cycle = 0, reminders = 0');
@@ -584,10 +610,13 @@ class JournalStore {
       }
       _reconcileStoredDrafts();
     });
+    if (linked) _noteAreasRevision.value++;
   }
 
   void restoreArea(String id) {
+    late bool linked;
     _transaction(() {
+      linked = _linkedAreaChanging(id, removed: false);
       _markRemoved(id, false);
       if (id == 'cycle') {
         _db.execute(
@@ -595,6 +624,7 @@ class JournalStore {
         );
       }
     });
+    if (linked) _noteAreasRevision.value++;
   }
 
   void moveArea(String id, int newIndex) {

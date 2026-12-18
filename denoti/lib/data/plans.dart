@@ -169,7 +169,14 @@ final class PlanDraft {
 }
 
 final class PlanOccurrence {
-  const PlanOccurrence._(this.id, this.date, this.series, this.plan, this.done);
+  const PlanOccurrence._(
+    this.id,
+    this.date,
+    this.series,
+    this.plan,
+    this.done,
+    this.supportsNoteOccurrences,
+  );
 
   final int id;
   final DateTime date;
@@ -178,6 +185,10 @@ final class PlanOccurrence {
   final PlanDraft series;
   final PlanDraft plan;
   final bool done;
+
+  /// A final one-off after a series edit still shares its historical plan ID.
+  /// A note just for this last date must not become a whole-series note.
+  final bool supportsNoteOccurrences;
 }
 
 extension PlanStore on JournalStore {
@@ -259,7 +270,11 @@ extension PlanStore on JournalStore {
     final whereId = id == null ? '' : ' AND plan_id = ?';
     final schedules = _db.select(
       '''
-      SELECT * FROM plan_schedules WHERE start <= ?
+      SELECT s.*, CASE WHEN s.repeat_unit <> 'once' THEN 1 ELSE EXISTS (
+        SELECT 1 FROM plan_schedules AS h
+        WHERE h.plan_id = s.plan_id AND h.repeat_unit <> 'once'
+      ) END AS note_occurrences
+      FROM plan_schedules AS s WHERE start <= ?
         AND (through_day IS NULL OR through_day >= ?)$whereId
       ORDER BY plan_id, start
     ''',
@@ -318,7 +333,14 @@ extension PlanStore on JournalStore {
         if (notificationLimit != null && (done || plan.notifyBefore == null)) {
           continue;
         }
-        final item = PlanOccurrence._(planId, day, series, plan, done);
+        final item = PlanOccurrence._(
+          planId,
+          day,
+          series,
+          plan,
+          done,
+          row['note_occurrences'] == 1,
+        );
         if (include != null && !include(item)) continue;
         result.add(item);
         if (++count == notificationLimit) break;
@@ -440,13 +462,24 @@ extension PlanStore on JournalStore {
     });
   }
 
+  bool _affectsNoteTasks(PlanOccurrence current, bool onlyThis) {
+    final operator = onlyThis && current.series.repeating ? '=' : '>=';
+    return _db.select(
+      'SELECT 1 FROM note_tasks WHERE plan_id = ? '
+      'AND (occurrence_day IS NULL OR occurrence_day $operator ?) LIMIT 1',
+      [current.id, JournalStore._key(current.date)],
+    ).isNotEmpty;
+  }
+
   void updatePlan(
     PlanOccurrence item,
     PlanDraft draft, {
     required bool onlyThis,
   }) {
+    late bool linked;
     _transaction(() {
       final current = _currentPlan(item);
+      linked = _affectsNoteTasks(current, onlyThis);
       _checkDraft(draft, current);
       final key = JournalStore._key(item.date);
       if (onlyThis && current.series.repeating) {
@@ -480,14 +513,16 @@ extension PlanStore on JournalStore {
         throw ArgumentError('The new schedule overlaps the previous series');
       }
       _insertSchedule(item.id, draft);
+      if (linked) _reconcileNoteOccurrences(current, draft);
       // Keep later completions, skips and individual edits only on matching dates.
       final exceptions = _db.select(
-        'SELECT day FROM plan_days WHERE plan_id = ? AND day >= ?',
+        'SELECT day, skipped FROM plan_days WHERE plan_id = ? AND day >= ?',
         [item.id, key],
       );
       for (final row in exceptions) {
         final day = row['day'] as String;
         if (day == key ||
+            (!draft.repeating && row['skipped'] == 1) ||
             !draft.rule.matches(draft.start, DateTime.parse(day))) {
           _db.execute('DELETE FROM plan_days WHERE plan_id = ? AND day = ?', [
             item.id,
@@ -509,21 +544,32 @@ extension PlanStore on JournalStore {
         );
       }
     });
+    if (linked) _noteTasksRevision.value++;
   }
 
   void removePlan(PlanOccurrence item, {required bool onlyThis}) {
+    late bool linked;
     _transaction(() {
       final current = _currentPlan(item);
+      linked = _affectsNoteTasks(current, onlyThis);
       final args = [item.id, JournalStore._key(item.date)];
       if (onlyThis && current.series.repeating) {
         _db.execute(
           'INSERT OR REPLACE INTO plan_days(plan_id, day, skipped) VALUES (?, ?, 1)',
           args,
         );
+        _db.execute(
+          'DELETE FROM note_tasks WHERE plan_id = ? AND occurrence_day = ?',
+          args,
+        );
         return;
       }
       _cutSeries(current);
       _db.execute('DELETE FROM plan_days WHERE plan_id = ? AND day >= ?', args);
+      _db.execute(
+        'DELETE FROM note_tasks WHERE plan_id = ? AND occurrence_day >= ?',
+        args,
+      );
       _db.execute(
         '''
         DELETE FROM plans WHERE id = ? AND NOT EXISTS (
@@ -533,6 +579,7 @@ extension PlanStore on JournalStore {
         [item.id],
       );
     });
+    if (linked) _noteTasksRevision.value++;
   }
 
   // Close the current segment and discard any later segments atomically.

@@ -297,7 +297,7 @@ void main() {
       expect(store.weeklyGoals(_dec(21)), isEmpty);
       expect(store.weeklyGoals(_dec(28)).single.id, isNot(first.id));
       final check = sqlite3.open(path);
-      expect(check.userVersion, 14);
+      expect(check.userVersion, 15);
       expect(check.select('SELECT * FROM goal_versions'), hasLength(4));
       expect(check.select('PRAGMA foreign_key_check'), isEmpty);
       check.close();

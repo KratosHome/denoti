@@ -107,7 +107,7 @@ void main() {
   ) async {
     await t.open(store);
     await t.follow([
-      'tab-3',
+      'tab-4',
       'settings-journal',
       'journal-morning',
       'journal-noon',
@@ -203,7 +203,7 @@ void main() {
         sound: 'silent',
       );
       await t.open(store);
-      await t.follow(['tab-3', 'settings-journal']);
+      await t.follow(['tab-4', 'settings-journal']);
       expect(_key('journal-permission'), findsOneWidget);
       expect(find.text(s.alertDenied), findsWidgets);
       expect(find.text(s.journalSameTime), findsOneWidget);
@@ -227,7 +227,7 @@ void main() {
           sound: 'silent',
         );
       await t.open(store, size: const Size(320, 568));
-      await t.follow(['tab-3', 'settings-journal', 'journal-custom']);
+      await t.follow(['tab-4', 'settings-journal', 'journal-custom']);
       final minute = _key('journal-minute');
       final wheel = t.widget<ListWheelScrollView>(minute);
       await t.tapAt(t.getCenter(minute) + Offset(0, wheel.itemExtent));
@@ -275,7 +275,7 @@ void main() {
       await t.follow(['day-actions', 'delete-day', 'confirm-delete-day']);
       final after = DateTime.now();
       if (after.hour != 23 || after.minute != 59) expect(firstDay(), today);
-      await t.follow(['tab-3', 'settings-language', 'language-en']);
+      await t.follow(['tab-4', 'settings-language', 'language-en']);
       expect(pending().first['body'], StringsEn().journalPromptBody);
       expect(requested(), isFalse);
     },

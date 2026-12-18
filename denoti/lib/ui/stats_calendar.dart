@@ -12,8 +12,8 @@ Set<AreaScale> _calendarScales(_RangeData data, Area area) {
 }
 
 class _FirstEntry extends StatelessWidget {
-  const _FirstEntry({required this.onStart});
-  final VoidCallback onStart;
+  const _FirstEntry({required this.onStart, required this.onPickDate});
+  final VoidCallback onStart, onPickDate;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +96,13 @@ class _FirstEntry extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 6),
+                TextButton.icon(
+                  key: const ValueKey('calendar-pick-date'),
+                  onPressed: onPickDate,
+                  icon: const Icon(Icons.event_note_outlined),
+                  label: Text(s.notesForDay, textAlign: TextAlign.center),
+                ),
               ],
             ),
           ),
@@ -146,12 +153,15 @@ class _EmptyPeriod extends StatelessWidget {
 class _Calendar extends StatelessWidget {
   const _Calendar({
     required this.data,
+    required this.noteCounts,
+    required this.lastNoteDay,
     required this.area,
     required this.selected,
     required this.today,
     required this.mode,
     required this.onMonth,
     required this.onToday,
+    required this.onPickDate,
     required this.onSelect,
     required this.onFilter,
     required this.onMode,
@@ -159,11 +169,13 @@ class _Calendar extends StatelessWidget {
   });
 
   final _RangeData data;
+  final Map<DateTime, int> noteCounts;
+  final DateTime? lastNoteDay;
   final Area? area;
   final DateTime selected, today;
   final _MarkMode mode;
   final ValueChanged<int> onMonth;
-  final VoidCallback onToday;
+  final VoidCallback onToday, onPickDate;
   final ValueChanged<DateTime> onSelect, onEdit;
   final ValueChanged<String?> onFilter;
   final ValueChanged<_MarkMode> onMode;
@@ -183,6 +195,8 @@ class _Calendar extends StatelessWidget {
     final number = NumberFormat.decimalPattern(s.localeName);
     final date = DateFormat.MMMMEEEEd(s.localeName);
     final weekday = DateFormat.E(s.localeName);
+    final hasNext =
+        last.isBefore(today) || (lastNoteDay?.isAfter(last) ?? false);
     final noMatches =
         area != null &&
         !data.byDay.values.any((values) => values[area!.id]?.isEmpty == false);
@@ -201,14 +215,34 @@ class _Calendar extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const SizedBox(width: 6),
                     Expanded(
-                      child: Text(
-                        _dateLabel(
-                          DateFormat.yMMMM(s.localeName).format(first),
-                          s,
+                      child: TextButton(
+                        key: const ValueKey('calendar-pick-date'),
+                        onPressed: onPickDate,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          alignment: AlignmentDirectional.centerStart,
+                          minimumSize: const Size(0, 48),
                         ),
-                        style: _heading,
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                _dateLabel(
+                                  DateFormat.yMMMM(s.localeName).format(first),
+                                  s,
+                                ),
+                                style: _heading,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const Icon(
+                              Icons.expand_more_rounded,
+                              color: _accent,
+                              size: 19,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     IconButton(
@@ -225,7 +259,7 @@ class _Calendar extends StatelessWidget {
                       tooltip: s.nextMonth,
                       color: _accent,
                       icon: const Icon(Icons.chevron_right_rounded),
-                      onPressed: last.isBefore(today) ? () => onMonth(1) : null,
+                      onPressed: hasNext ? () => onMonth(1) : null,
                     ),
                   ],
                 ),
@@ -300,14 +334,30 @@ class _Calendar extends StatelessWidget {
             ),
           ),
         ),
-        if (data.entries.isEmpty) ...[
+        if (selected.year >= 1900) ...[
+          const SizedBox(height: 12),
+          DayNotesButton(
+            store: data.store,
+            day: selected,
+            count: noteCounts[selected] ?? 0,
+          ),
+        ],
+        if (selected.isAfter(today)) ...[
+          TextButton(
+            key: const ValueKey('calendar-today'),
+            onPressed: onToday,
+            child: Text(s.calendarToday),
+          ),
+        ] else if (data.entries.isEmpty) ...[
           const SizedBox(height: 16),
           _EmptyPeriod(
             key: const ValueKey('calendar-month-empty'),
-            title: s.monthEmpty,
+            title: noteCounts.isEmpty ? s.monthEmpty : s.noEntry,
             icon: Icons.calendar_month_outlined,
-            action: last.isBefore(today) ? s.calendarToday : s.editDay,
-            onPressed: last.isBefore(today) ? onToday : () => onEdit(today),
+            action: _editable(selected, today) ? s.editDay : s.calendarToday,
+            onPressed: _editable(selected, today)
+                ? () => onEdit(selected)
+                : onToday,
           ),
         ] else if (noMatches) ...[
           const SizedBox(height: 16),
@@ -422,9 +472,11 @@ class _Calendar extends StatelessWidget {
     final entry = data.entries[day];
     final value = filter == null ? null : data.byDay[day]?[filter.id];
     final selectedDay = day == selected;
-    final enabled = !day.isAfter(today);
+    final count = noteCounts[day] ?? 0;
+    final future = day.isAfter(today);
+    final enabled = !future || count > 0 || selected.isAfter(today);
     final hasRecord =
-        enabled && (filter == null ? entry != null : value?.isEmpty == false);
+        !future && (filter == null ? entry != null : value?.isEmpty == false);
     final rating = filter == null ? entry?.mood : value?.rating;
     final scale = value?.scale ?? AreaScale.faces;
     final iso = day.toIso8601String().split('T').first;
@@ -444,7 +496,12 @@ class _Calendar extends StatelessWidget {
       selected: selectedDay,
       enabled: enabled,
       label: date.format(day),
-      value: enabled ? summary : null,
+      value: enabled
+          ? [
+              if (!future) summary,
+              if (count > 0) '${s.notes} · ${number.format(count)}',
+            ].join(', ')
+          : null,
       child: InkWell(
         key: ValueKey('calendar-day-$iso'),
         onTap: enabled ? () => onSelect(day) : null,
@@ -479,12 +536,37 @@ class _Calendar extends StatelessWidget {
                   ),
                   SizedBox(
                     height: 21,
-                    child: hasRecord
+                    child: hasRecord || count > 0
                         ? Center(
                             child: FittedBox(
-                              key: ValueKey('calendar-mark-$iso'),
                               fit: BoxFit.scaleDown,
-                              child: _mark(day, scale, rating, number, color),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (hasRecord)
+                                    KeyedSubtree(
+                                      key: ValueKey('calendar-mark-$iso'),
+                                      child: _mark(
+                                        day,
+                                        scale,
+                                        rating,
+                                        number,
+                                        color,
+                                      ),
+                                    ),
+                                  if (hasRecord && count > 0)
+                                    const SizedBox(width: 3),
+                                  if (count > 0)
+                                    Icon(
+                                      Icons.note_alt_outlined,
+                                      key: ValueKey('calendar-note-$iso'),
+                                      color: selectedDay
+                                          ? _ink
+                                          : const Color(0xff92bcff),
+                                      size: 15,
+                                    ),
+                                ],
+                              ),
                             ),
                           )
                         : null,

@@ -7,6 +7,7 @@ import '../l10n/generated/strings.dart';
 import 'area_style.dart';
 import 'day_media.dart';
 import 'day_goal.dart' show GoalSummaryCard;
+import 'notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'plans_page.dart' show editWeeklyGoal;
 
 part 'archive_day.dart';
@@ -151,6 +152,9 @@ class _StatsPageState extends State<StatsPage> {
   String? _areaId;
   _RangeData? _data;
   bool _firstEntry = false;
+  bool _calendarOpened = false;
+  Map<DateTime, int> _noteCounts = const {};
+  DateTime? _lastNoteDay;
 
   final _overviewScroll = ScrollController();
   DateTime? _anchor;
@@ -172,8 +176,23 @@ class _StatsPageState extends State<StatsPage> {
 
   @override
   void dispose() {
+    widget.store.noteDaysRevision.removeListener(_notesChanged);
     _overviewScroll.dispose();
     super.dispose();
+  }
+
+  void _notesChanged() {
+    if (widget.active && widget.showCalendar) setState(_readNoteDates);
+  }
+
+  void _readNoteDates() {
+    final first = _first;
+    _noteCounts = widget.store.noteCountsBetween(
+      first,
+      _Period.month.end(first),
+    );
+    _lastNoteDay = widget.store.lastNoteDay;
+    if (_lastNoteDay != null) _calendarOpened = true;
   }
 
   void _walkPlan(int? id) {
@@ -222,6 +241,7 @@ class _StatsPageState extends State<StatsPage> {
           : null;
       _firstEntry =
           data.entries.isEmpty && !store.hasEntriesThrough(widget.today);
+      if (widget.showCalendar) _readNoteDates();
       _data = data;
       if (!data.areas.any((a) => a.id == _areaId)) _areaId = null;
     } on Object {
@@ -232,13 +252,20 @@ class _StatsPageState extends State<StatsPage> {
   @override
   void initState() {
     super.initState();
+    widget.store.noteDaysRevision.addListener(_notesChanged);
     _read();
   }
 
   @override
   void didUpdateWidget(StatsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_selected == oldWidget.today || _selected.isAfter(widget.today)) {
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.noteDaysRevision.removeListener(_notesChanged);
+      widget.store.noteDaysRevision.addListener(_notesChanged);
+      _calendarOpened = false;
+      _selected = widget.today;
+    }
+    if (_selected == oldWidget.today) {
       _selected = widget.today;
     }
     if (_anchor?.isAfter(widget.today) == true) _anchor = null;
@@ -252,20 +279,41 @@ class _StatsPageState extends State<StatsPage> {
   }
 
   void _month(int delta) {
-    final last = DateTime(_selected.year, _selected.month + delta + 1, 0);
-    setState(() {
-      _selected = last.isAfter(widget.today) ? widget.today : last;
-      _read();
-    });
+    final first = DateTime(_selected.year, _selected.month + delta);
+    final last = _Period.month.end(first);
+    _selectDate(
+      first.isAfter(widget.today)
+          ? first
+          : last.isBefore(widget.today)
+          ? last
+          : widget.today,
+    );
   }
 
   void _filter(String? id) => setState(() => _areaId = id);
 
-  void _toToday() {
+  void _selectDate(DateTime day) {
     setState(() {
-      _selected = widget.today;
-      _read();
+      final newMonth = !DateUtils.isSameMonth(_selected, day);
+      _selected = day;
+      _calendarOpened = true;
+      if (newMonth) _read();
     });
+  }
+
+  Future<void> _pickDate() async {
+    final s = Strings.of(context);
+    final first = DateTime(1900);
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _selected.isBefore(first) ? first : _selected,
+      firstDate: first,
+      lastDate: DateTime(9999, 12, 31),
+      helpText: s.noteLinkDay,
+      cancelText: s.cancel,
+      confirmText: s.done,
+    );
+    if (mounted && date != null) _selectDate(date);
   }
 
   Future<void> _pickPeriod() async {
@@ -404,18 +452,24 @@ class _StatsPageState extends State<StatsPage> {
                       ],
                     ),
                   )
-                else if (calendar && _firstEntry)
-                  _FirstEntry(onStart: () => widget.onEdit(widget.today))
+                else if (calendar && _firstEntry && !_calendarOpened)
+                  _FirstEntry(
+                    onStart: () => widget.onEdit(widget.today),
+                    onPickDate: _pickDate,
+                  )
                 else if (calendar)
                   _Calendar(
                     data: data,
+                    noteCounts: _noteCounts,
+                    lastNoteDay: _lastNoteDay,
                     area: area,
                     selected: _selected,
                     today: widget.today,
                     mode: _mode,
                     onMonth: _month,
-                    onToday: _toToday,
-                    onSelect: (d) => setState(() => _selected = d),
+                    onToday: () => _selectDate(widget.today),
+                    onPickDate: _pickDate,
+                    onSelect: _selectDate,
                     onFilter: _filter,
                     onMode: (m) => setState(() => _mode = m),
                     onEdit: widget.onEdit,

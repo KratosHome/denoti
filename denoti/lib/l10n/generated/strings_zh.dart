@@ -1118,7 +1118,8 @@ class StringsZh extends Strings {
   }
 
   @override
-  String get dayDeleteHint => '当天的心情、随记、各方面的评分和草稿都会被删除。私密记录会保留。此操作无法撤销。';
+  String get dayDeleteHint =>
+      '当天的心情、日记正文、各方面的评分和评论以及草稿都会被删除。已关联的随记和私密记录会保留。此操作无法撤销。';
 
   @override
   String get dayDeleted => '已删除日记';
@@ -2119,4 +2120,296 @@ class StringsZh extends Strings {
 
   @override
   String get scheduleStartInvalid => '请选择不晚于最后一天的开始日期。';
+
+  @override
+  String get notesCreate => '新建随记';
+
+  @override
+  String get notesEmptyTitle => '记下第一个想法';
+
+  @override
+  String get notesEmptyBody => '先写几个字吧。随记会保存在此设备上。';
+
+  @override
+  String get notesSearch => '搜索随记';
+
+  @override
+  String get notesPinned => '已置顶';
+
+  @override
+  String get notesRecent => '最近';
+
+  @override
+  String get notesResults => '搜索结果';
+
+  @override
+  String get notesNoResults => '未找到随记';
+
+  @override
+  String get notesClearSearch => '清空搜索';
+
+  @override
+  String get notesTitle => '标题';
+
+  @override
+  String get notesBody => '写下你的想法…';
+
+  @override
+  String get notesSaving => '正在保存…';
+
+  @override
+  String get notesSaveError => '无法保存随记。输入的内容仍在编辑器中。';
+
+  @override
+  String get notesPin => '置顶随记';
+
+  @override
+  String get notesUnpin => '取消置顶';
+
+  @override
+  String get notesDelete => '删除随记';
+
+  @override
+  String get notesDeleteTitle => '删除这条随记吗？';
+
+  @override
+  String get notesDeleteBody => '这条随记及其关联将被删除。日记和任务不会受到影响。';
+
+  @override
+  String get notesActionError => '无法更新随记，请重试。';
+
+  @override
+  String get notesEmptyError => '请输入标题或正文以保存随记。';
+
+  @override
+  String get notesEdit => '编辑随记';
+
+  @override
+  String get noteLink => '关联';
+
+  @override
+  String get noteLinkTitle => '关联随记';
+
+  @override
+  String get noteLinkHint => '可以添加多个关联。';
+
+  @override
+  String get noteUnlink => '取消关联';
+
+  @override
+  String get noteLinkTask => '选择任务';
+
+  @override
+  String get noteLinkArea => '选择领域';
+
+  @override
+  String get noteLinkDay => '选择日期';
+
+  @override
+  String get noteLinkSeries => '整个系列';
+
+  @override
+  String get noteLinkOnce => '仅本次';
+
+  @override
+  String get noteLinkDayHint => '关联日期不会改变当天的评分或统计数据。';
+
+  @override
+  String get noteLinkNoResults => '无匹配结果';
+
+  @override
+  String get notesForDay => '当天随记';
+
+  @override
+  String get notesAll => '全部随记';
+
+  @override
+  String get notesLinkExisting => '关联已有随记';
+
+  @override
+  String get notesNoneForDay => '当天还没有随记';
+
+  @override
+  String get notesLinkEmpty => '没有其他可关联的随记';
+
+  @override
+  String get notesUnlinkDayHint => '这条随记会保留在列表中，其他关联也会保留。';
+
+  @override
+  String get notesForDayFilter => '当天';
+
+  @override
+  String get notesForArea => '分类随记';
+
+  @override
+  String get notesAllInArea => '分类下全部随记';
+
+  @override
+  String notesOnDate(String date) {
+    return '$date的随记';
+  }
+
+  @override
+  String get notesNoneForArea => '此分类下还没有随记';
+
+  @override
+  String get notesNoneForAreaDay => '此分类在所选日期没有随记';
+
+  @override
+  String get notesUnlinkAreaHint => '随记和其他关联都会保留。';
+
+  @override
+  String get notesInactiveArea => '此分类已隐藏或删除。请将其恢复到“我的一天”，以便关联随记。';
+
+  @override
+  String get notesCreateHere => '在此创建';
+
+  @override
+  String get notesNoActiveAreas => '请先在“日记”中添加分类，再关联随记。';
+
+  @override
+  String get notesLinkAreaDay => '这条随记将同时关联到此分类和所选日期。';
+
+  @override
+  String get notesForTask => '任务随记';
+
+  @override
+  String get notesThisOccurrence => '本次';
+
+  @override
+  String get notesNoneForTask => '此任务还没有随记';
+
+  @override
+  String get notesNoneForOccurrence => '本次任务还没有随记';
+
+  @override
+  String get notesNoneForSeries => '还没有关联到整个系列的随记';
+
+  @override
+  String get notesUnlinkTaskHint => '随记和其他关联都会保留。';
+
+  @override
+  String get notesUnlinkSeriesHint => '这条随记将不再适用于整个系列。与单次任务的关联仍会保留。';
+
+  @override
+  String get notesAttachSeriesHint => '每次重复此任务时都可以查看这条随记。';
+
+  @override
+  String get notesAttachOccurrenceHint => '这条随记将仅关联到本次任务。';
+
+  @override
+  String get notesTaskUnavailable => '本次任务已不可用。';
+
+  @override
+  String get notesTaskCalendarHint => '请选择已安排此任务的日期。';
+
+  @override
+  String get notesTextMode => '文本';
+
+  @override
+  String get notesReadMode => '阅读';
+
+  @override
+  String get notesFormatting => '格式';
+
+  @override
+  String get notesPlain => '纯文本';
+
+  @override
+  String get notesHeading => '标题';
+
+  @override
+  String get notesBold => '加粗';
+
+  @override
+  String get notesItalic => '斜体';
+
+  @override
+  String get notesBullets => '项目符号列表';
+
+  @override
+  String get notesNumbered => '编号列表';
+
+  @override
+  String get notesChecklist => '清单';
+
+  @override
+  String get notesQuote => '引用';
+
+  @override
+  String get notesCode => '代码';
+
+  @override
+  String get notesStrike => '删除线';
+
+  @override
+  String get notesLargerText => '放大文字';
+
+  @override
+  String get notesNormalText => '正常字号';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get notesUndo => '撤销';
+
+  @override
+  String get notesRedo => '重做';
+
+  @override
+  String get notesImportFile => '导入 .md';
+
+  @override
+  String get notesExportFile => '保存为 .md';
+
+  @override
+  String get notesFilePreview => '只读';
+
+  @override
+  String get notesFileCopyHint => 'Denoti 将添加一份副本，原文件保持不变。';
+
+  @override
+  String get notesFileAdd => '添加到随记';
+
+  @override
+  String get notesFileInvalid => '请选择采用 UTF-8 编码的 .md 或 .markdown 文本文件。';
+
+  @override
+  String get notesFileTooLarge => '请选择不超过 2 MB 的文件。';
+
+  @override
+  String get notesFileEmpty => '文件中没有文字。';
+
+  @override
+  String get notesFileReadError => '无法读取文件。';
+
+  @override
+  String get notesFileChooseAnother => '选择其他文件';
+
+  @override
+  String get notesFileWriteError => '无法保存文件。请选择其他位置或重试。';
+
+  @override
+  String get notesFileSaved => '文件已保存';
+
+  @override
+  String get notesFileExportTitle => '保存为文件';
+
+  @override
+  String get notesFileExportHint => '文件仅包含标题和正文。关联信息将保留在 Denoti 中。应用密码无法保护此文件。';
+
+  @override
+  String get notesFileBack => '返回随记';
+
+  @override
+  String get notesFileName => '文件名';
+
+  @override
+  String get notesFileDuplicate => '这条随记已存在。继续操作将再创建一份副本。';
+
+  @override
+  String get notesFileUnsupported => '此设备不支持选择文件。';
 }

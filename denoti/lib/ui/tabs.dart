@@ -11,13 +11,15 @@ class JournalTabs extends StatelessWidget {
     required this.selected,
     required this.labels,
     required this.onSelect,
-  });
+  }) : assert(labels.length == icons.length),
+       assert(selected >= 0 && selected < labels.length);
   final int selected;
   final List<String> labels;
   final ValueChanged<int> onSelect;
   static const icons = [
     Icons.menu_book_rounded,
     Icons.check_circle_outline_rounded,
+    Icons.note_alt_outlined,
     Icons.bar_chart_rounded,
     Icons.settings_outlined,
   ];
@@ -94,7 +96,7 @@ class JournalTabs extends StatelessWidget {
                                   curve: Curves.easeOutCubic,
                                   height: 54,
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 5,
+                                    horizontal: 2,
                                   ),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(28),
@@ -183,8 +185,13 @@ class _AppleTabsState extends State<_AppleTabs> {
     if (!mounted) return;
     _channel = MethodChannel('app.denoti.journal/tabs/$id')
       ..setMethodCallHandler((call) async {
-        if (call.method == 'select' && mounted) {
-          widget.onSelect(call.arguments as int);
+        final index = call.arguments;
+        if (call.method == 'select' &&
+            mounted &&
+            index is int &&
+            index >= 0 &&
+            index < widget.labels.length) {
+          widget.onSelect(index);
         }
       });
     _channel!.invokeMethod<void>('update', _config);

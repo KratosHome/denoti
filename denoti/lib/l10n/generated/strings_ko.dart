@@ -1126,7 +1126,7 @@ class StringsKo extends Strings {
 
   @override
   String get dayDeleteHint =>
-      '이날의 기분, 메모, 영역별 평가와 임시 저장본이 삭제돼요. 비공개 기록은 그대로 남아요. 이 작업은 되돌릴 수 없어요.';
+      '이날의 기분, 일기 내용, 영역별 평가와 의견, 임시 저장본이 삭제돼요. 연결된 메모와 비공개 기록은 그대로 남아요. 이 작업은 되돌릴 수 없어요.';
 
   @override
   String get dayDeleted => '일기를 삭제했어요';
@@ -2141,4 +2141,299 @@ class StringsKo extends Strings {
 
   @override
   String get scheduleStartInvalid => '시작일은 마지막 날과 같거나 그보다 빠른 날짜로 선택해 주세요.';
+
+  @override
+  String get notesCreate => '메모 작성';
+
+  @override
+  String get notesEmptyTitle => '처음 떠오른 생각을 적어 보세요';
+
+  @override
+  String get notesEmptyBody => '몇 단어로 시작해 보세요. 메모는 이 기기에 저장돼요.';
+
+  @override
+  String get notesSearch => '메모 검색';
+
+  @override
+  String get notesPinned => '고정된 메모';
+
+  @override
+  String get notesRecent => '최근 메모';
+
+  @override
+  String get notesResults => '검색 결과';
+
+  @override
+  String get notesNoResults => '메모를 찾을 수 없어요';
+
+  @override
+  String get notesClearSearch => '검색어 지우기';
+
+  @override
+  String get notesTitle => '제목';
+
+  @override
+  String get notesBody => '떠오른 생각을 적어 보세요…';
+
+  @override
+  String get notesSaving => '저장 중…';
+
+  @override
+  String get notesSaveError => '메모를 저장하지 못했어요. 작성한 내용은 편집 화면에 남아 있어요.';
+
+  @override
+  String get notesPin => '메모 고정';
+
+  @override
+  String get notesUnpin => '메모 고정 해제';
+
+  @override
+  String get notesDelete => '메모 삭제';
+
+  @override
+  String get notesDeleteTitle => '이 메모를 삭제할까요?';
+
+  @override
+  String get notesDeleteBody => '메모와 연결 정보가 삭제돼요. 일기와 할 일은 그대로 남아요.';
+
+  @override
+  String get notesActionError => '메모를 업데이트하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get notesEmptyError => '메모를 저장하려면 제목이나 내용을 입력해 주세요.';
+
+  @override
+  String get notesEdit => '메모 편집';
+
+  @override
+  String get noteLink => '연결';
+
+  @override
+  String get noteLinkTitle => '메모 연결';
+
+  @override
+  String get noteLinkHint => '여러 항목을 연결할 수 있어요.';
+
+  @override
+  String get noteUnlink => '연결 해제';
+
+  @override
+  String get noteLinkTask => '할 일 선택';
+
+  @override
+  String get noteLinkArea => '영역 선택';
+
+  @override
+  String get noteLinkDay => '날짜 선택';
+
+  @override
+  String get noteLinkSeries => '모든 반복 일정';
+
+  @override
+  String get noteLinkOnce => '이번만';
+
+  @override
+  String get noteLinkDayHint => '날짜를 연결해도 그날의 평가와 통계는 바뀌지 않아요.';
+
+  @override
+  String get noteLinkNoResults => '검색 결과가 없어요';
+
+  @override
+  String get notesForDay => '선택한 날의 메모';
+
+  @override
+  String get notesAll => '모든 메모';
+
+  @override
+  String get notesLinkExisting => '기존 메모 연결';
+
+  @override
+  String get notesNoneForDay => '아직 이날의 메모가 없어요';
+
+  @override
+  String get notesLinkEmpty => '연결할 다른 메모가 없어요';
+
+  @override
+  String get notesUnlinkDayHint => '메모는 목록에 남고 다른 연결도 유지돼요.';
+
+  @override
+  String get notesForDayFilter => '선택한 날';
+
+  @override
+  String get notesForArea => '영역별 메모';
+
+  @override
+  String get notesAllInArea => '영역 전체';
+
+  @override
+  String notesOnDate(String date) {
+    return '$date 메모';
+  }
+
+  @override
+  String get notesNoneForArea => '이 영역에 아직 메모가 없어요';
+
+  @override
+  String get notesNoneForAreaDay => '선택한 날에 이 영역의 메모가 없어요';
+
+  @override
+  String get notesUnlinkAreaHint => '메모와 다른 연결은 그대로 유지돼요.';
+
+  @override
+  String get notesInactiveArea =>
+      '이 영역은 숨겨졌거나 삭제됐어요. 메모를 연결하려면 ‘나의 하루’로 복원하세요.';
+
+  @override
+  String get notesCreateHere => '여기에 만들기';
+
+  @override
+  String get notesNoActiveAreas => '메모를 연결하려면 ‘하루’에서 영역을 추가하세요.';
+
+  @override
+  String get notesLinkAreaDay => '메모가 이 영역과 선택한 날에 모두 연결돼요.';
+
+  @override
+  String get notesForTask => '할 일 메모';
+
+  @override
+  String get notesThisOccurrence => '이번 일정';
+
+  @override
+  String get notesNoneForTask => '이 할 일에 아직 메모가 없어요';
+
+  @override
+  String get notesNoneForOccurrence => '이번 일정에 아직 메모가 없어요';
+
+  @override
+  String get notesNoneForSeries => '모든 반복 일정에 연결된 메모가 아직 없어요';
+
+  @override
+  String get notesUnlinkTaskHint => '메모와 다른 연결은 그대로 유지돼요.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      '메모가 더 이상 모든 반복 일정에 공통으로 표시되지 않아요. 개별 일정과의 연결은 유지돼요.';
+
+  @override
+  String get notesAttachSeriesHint => '이 할 일이 반복될 때마다 메모를 확인할 수 있어요.';
+
+  @override
+  String get notesAttachOccurrenceHint => '메모가 이번 일정에만 연결돼요.';
+
+  @override
+  String get notesTaskUnavailable => '이번 일정은 더 이상 사용할 수 없어요.';
+
+  @override
+  String get notesTaskCalendarHint => '할 일이 예정된 날을 선택하세요.';
+
+  @override
+  String get notesTextMode => '텍스트';
+
+  @override
+  String get notesReadMode => '읽기';
+
+  @override
+  String get notesFormatting => '서식';
+
+  @override
+  String get notesPlain => '서식 없음';
+
+  @override
+  String get notesHeading => '제목';
+
+  @override
+  String get notesBold => '굵게';
+
+  @override
+  String get notesItalic => '기울임꼴';
+
+  @override
+  String get notesBullets => '글머리 기호 목록';
+
+  @override
+  String get notesNumbered => '번호 매기기 목록';
+
+  @override
+  String get notesChecklist => '체크리스트';
+
+  @override
+  String get notesQuote => '인용문';
+
+  @override
+  String get notesCode => '코드';
+
+  @override
+  String get notesStrike => '취소선';
+
+  @override
+  String get notesLargerText => '글자 키우기';
+
+  @override
+  String get notesNormalText => '기본 글자 크기';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get notesUndo => '실행 취소';
+
+  @override
+  String get notesRedo => '다시 실행';
+
+  @override
+  String get notesImportFile => '.md 가져오기';
+
+  @override
+  String get notesExportFile => '.md로 저장';
+
+  @override
+  String get notesFilePreview => '읽기 전용';
+
+  @override
+  String get notesFileCopyHint => 'Denoti에 사본을 추가해요. 원본 파일은 그대로 유지돼요.';
+
+  @override
+  String get notesFileAdd => '메모에 추가';
+
+  @override
+  String get notesFileInvalid => 'UTF-8로 인코딩된 .md 또는 .markdown 텍스트 파일을 선택하세요.';
+
+  @override
+  String get notesFileTooLarge => '2MB 이하의 파일을 선택하세요.';
+
+  @override
+  String get notesFileEmpty => '파일에 텍스트가 없어요.';
+
+  @override
+  String get notesFileReadError => '파일을 읽을 수 없어요.';
+
+  @override
+  String get notesFileChooseAnother => '다른 파일 선택';
+
+  @override
+  String get notesFileWriteError => '파일을 저장할 수 없어요. 다른 위치를 선택하거나 다시 시도하세요.';
+
+  @override
+  String get notesFileSaved => '파일을 저장했어요';
+
+  @override
+  String get notesFileExportTitle => '파일로 저장';
+
+  @override
+  String get notesFileExportHint =>
+      '파일에는 제목과 본문만 포함돼요. 연결 정보는 Denoti에 남아요. 앱 비밀번호로는 이 파일을 보호할 수 없어요.';
+
+  @override
+  String get notesFileBack => '메모로 돌아가기';
+
+  @override
+  String get notesFileName => '파일 이름';
+
+  @override
+  String get notesFileDuplicate => '이미 같은 메모가 있어요. 계속하면 사본이 하나 더 생겨요.';
+
+  @override
+  String get notesFileUnsupported => '이 기기에서는 파일을 선택할 수 없어요.';
 }

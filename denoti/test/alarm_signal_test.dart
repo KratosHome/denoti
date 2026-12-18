@@ -110,7 +110,7 @@ void main() {
     t,
   ) async {
     await open(t, const Size(390, 844));
-    for (final name in ['tab-3', 'settings-sounds', 'sound-group-alarm']) {
+    for (final name in ['tab-4', 'settings-sounds', 'sound-group-alarm']) {
       await t.tap(key(name));
       await t.pumpAndSettle();
     }

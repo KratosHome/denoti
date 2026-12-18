@@ -96,6 +96,14 @@ class _ArchiveDay extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _DayHeader(day: day, mood: entry?.mood),
+                        if (day.year >= 1900) ...[
+                          const SizedBox(height: 14),
+                          DayNotesButton(
+                            store: data.store,
+                            day: day,
+                            showDate: false,
+                          ),
+                        ],
                         if (entry != null && entry.note.trim().isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.fromLTRB(3, 16, 3, 0),
@@ -118,28 +126,9 @@ class _ArchiveDay extends StatelessWidget {
                           const SizedBox(height: 20),
                           Text(s.areas, style: _heading),
                           const SizedBox(height: 10),
-                          _panel(
-                            Column(
-                              children: [
-                                for (final (index, (area, value))
-                                    in areas.indexed) ...[
-                                  if (index > 0)
-                                    const Divider(
-                                      height: 24,
-                                      color: Color(0xff303750),
-                                    ),
-                                  _areaPreview(
-                                    s,
-                                    number,
-                                    area,
-                                    value,
-                                    compact: false,
-                                    full: true,
-                                    top: 0,
-                                  ),
-                                ],
-                              ],
-                            ),
+                          ValueListenableBuilder(
+                            valueListenable: data.store.noteAreasRevision,
+                            builder: (_, _, _) => _areas(s, number, areas),
                           ),
                         ],
                         if (!editable)
@@ -192,6 +181,43 @@ class _ArchiveDay extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _areas(Strings s, NumberFormat number, List<(Area, AreaEntry)> areas) {
+    Map<String, int> counts;
+    try {
+      counts = data.store.noteCountsByArea();
+    } on Object {
+      counts = const {};
+    }
+    return _panel(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, (area, value)) in areas.indexed) ...[
+            if (index > 0) const Divider(height: 24, color: Color(0xff303750)),
+            _areaPreview(
+              s,
+              number,
+              area,
+              value,
+              compact: false,
+              full: true,
+              top: 0,
+            ),
+            if (area.id != 'cycle') ...[
+              const SizedBox(height: 10),
+              AreaNotesButton(
+                store: data.store,
+                area: area,
+                day: day,
+                count: counts[area.id] ?? 0,
+              ),
+            ],
+          ],
+        ],
       ),
     );
   }

@@ -78,7 +78,7 @@ void main() {
     t,
   ) async {
     await t.open(store);
-    await t.choose('tab-2');
+    await t.choose('tab-3');
     await t.choose('stats-add-goal');
     await t.choose('day-goal-work');
     await t.enterText(await t.reveal('day-goal-name'), 'Reading');
@@ -112,7 +112,7 @@ void main() {
     expect(find.text(s.goalEmpty), findsNothing);
     await t.back();
     expect(find.text(goal.rule.name), findsOneWidget);
-    for (final (tab, key) in [(2, 'stats-goals'), (3, 'settings-goals')]) {
+    for (final (tab, key) in [(3, 'stats-goals'), (4, 'settings-goals')]) {
       await t.choose('tab-$tab');
       await t.choose(key);
       await t.choose('goal-current-${goal.id}');
@@ -242,7 +242,7 @@ void main() {
       id: id,
     );
     await t.open(store);
-    await t.choose('tab-2');
+    await t.choose('tab-3');
     await t.choose('stats-goals');
     await t.choose('goal-previous-$id');
     expect(

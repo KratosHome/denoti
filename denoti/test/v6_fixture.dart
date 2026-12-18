@@ -1,6 +1,17 @@
 import 'package:sqlite3/sqlite3.dart';
 
+void restoreV14Fixture(Database db) {
+  db.execute('''
+    DROP TABLE note_tasks;
+    DROP TABLE note_areas;
+    DROP TABLE note_days;
+    DROP TABLE notes;
+  ''');
+  db.userVersion = 14;
+}
+
 void restoreV13Fixture(Database db) {
+  restoreV14Fixture(db);
   db.execute('''
     DROP TABLE goal_rewards;
     DROP TABLE goal_versions;

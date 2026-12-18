@@ -2,6 +2,7 @@ import Flutter
 import UIKit
 
 class SceneDelegate: FlutterSceneDelegate {
+  private let markdown = DenotiMarkdownFiles()
   private var cover: UILabel?
   private var ready = false
 
@@ -15,6 +16,7 @@ class SceneDelegate: FlutterSceneDelegate {
       DenotiNotifications.captureTap(response)
     }
     guard let controller = window?.rootViewController as? FlutterViewController else { return }
+    markdown.register(controller.binaryMessenger, host: controller)
     let privacy = FlutterMethodChannel(
       name: "app.denoti.journal/privacy", binaryMessenger: controller.binaryMessenger)
     privacy.setMethodCallHandler { [weak self] call, result in
@@ -23,6 +25,11 @@ class SceneDelegate: FlutterSceneDelegate {
       self?.revealIfReady()
       result(nil)
     }
+  }
+
+  override func sceneDidDisconnect(_ scene: UIScene) {
+    markdown.disconnect()
+    super.sceneDidDisconnect(scene)
   }
 
   override func sceneWillResignActive(_ scene: UIScene) {

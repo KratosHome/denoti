@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/notes_page.dart';
+import 'package:denoti/ui/tabs.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +45,21 @@ void main() {
       await tester.pumpAndSettle();
       await tab(1);
       expect(find.text('На цей день задач немає'), findsOneWidget);
+      final notes = find.byType(NotesPage, skipOffstage: false);
+      expect(notes, findsNothing);
       await tab(2);
+      final tabs = tester.widget<JournalTabs>(find.byType(JournalTabs));
+      expect(tabs.labels, [
+        'День',
+        'Плани',
+        'Нотатки',
+        'Статистика',
+        'Налаштування',
+      ]);
+      expect(tabs.selected, 2);
+      expect(tester.widget<NotesPage>(notes).active, isTrue);
+      await tab(3);
+      expect(tester.widget<NotesPage>(notes).active, isFalse);
       await tester.tap(find.byKey(const ValueKey('stats-calendar')));
       await tester.pumpAndSettle();
       expect(find.text('Тут будуть твої записи'), findsOneWidget);
@@ -60,12 +76,12 @@ void main() {
         mood: 4,
         note: 'Вечірня прогулянка',
       ));
-      await tab(2);
+      await tab(3);
       expect(find.text('Вечірня прогулянка'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('stats-overview')));
       await tester.pumpAndSettle();
       expect(find.text('Вечірня прогулянка'), findsOneWidget);
-      await tab(3);
+      await tab(4);
       await tester.tap(find.byKey(const ValueKey('settings-language')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('language-en')));

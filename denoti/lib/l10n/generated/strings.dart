@@ -2305,7 +2305,7 @@ abstract class Strings {
   /// No description provided for @dayDeleteHint.
   ///
   /// In en, this message translates to:
-  /// **'This removes the mood, notes, area ratings and draft for this day. Your private history stays intact. You can’t undo this action.'**
+  /// **'This removes the mood, journal text, area ratings and comments, and draft for this day. Linked notes and your private history stay intact. You can’t undo this action.'**
   String get dayDeleteHint;
 
   /// No description provided for @dayDeleted.
@@ -4269,6 +4269,582 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Choose a start date on or before the last day.'**
   String get scheduleStartInvalid;
+
+  /// No description provided for @notesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create note'**
+  String get notesCreate;
+
+  /// No description provided for @notesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down your first thought'**
+  String get notesEmptyTitle;
+
+  /// No description provided for @notesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a few words. Your notes stay on this device.'**
+  String get notesEmptyBody;
+
+  /// No description provided for @notesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes'**
+  String get notesSearch;
+
+  /// No description provided for @notesPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get notesPinned;
+
+  /// No description provided for @notesRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get notesRecent;
+
+  /// No description provided for @notesResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Search results'**
+  String get notesResults;
+
+  /// No description provided for @notesNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes found'**
+  String get notesNoResults;
+
+  /// No description provided for @notesClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get notesClearSearch;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get notesTitle;
+
+  /// No description provided for @notesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down your thought…'**
+  String get notesBody;
+
+  /// No description provided for @notesSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get notesSaving;
+
+  /// No description provided for @notesSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the note. Your text is still here.'**
+  String get notesSaveError;
+
+  /// No description provided for @notesPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin note'**
+  String get notesPin;
+
+  /// No description provided for @notesUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin note'**
+  String get notesUnpin;
+
+  /// No description provided for @notesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note'**
+  String get notesDelete;
+
+  /// No description provided for @notesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this note?'**
+  String get notesDeleteTitle;
+
+  /// No description provided for @notesDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The note and its links will be deleted. Your journal and tasks will stay unchanged.'**
+  String get notesDeleteBody;
+
+  /// No description provided for @notesActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update notes. Try again.'**
+  String get notesActionError;
+
+  /// No description provided for @notesEmptyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a title or text to keep this note.'**
+  String get notesEmptyError;
+
+  /// No description provided for @notesEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notesEdit;
+
+  /// No description provided for @noteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get noteLink;
+
+  /// No description provided for @noteLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link note'**
+  String get noteLinkTitle;
+
+  /// No description provided for @noteLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add multiple links.'**
+  String get noteLinkHint;
+
+  /// No description provided for @noteUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get noteUnlink;
+
+  /// No description provided for @noteLinkTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a task'**
+  String get noteLinkTask;
+
+  /// No description provided for @noteLinkArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an area'**
+  String get noteLinkArea;
+
+  /// No description provided for @noteLinkDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get noteLinkDay;
+
+  /// No description provided for @noteLinkSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire series'**
+  String get noteLinkSeries;
+
+  /// No description provided for @noteLinkOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this occurrence'**
+  String get noteLinkOnce;
+
+  /// No description provided for @noteLinkDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Linking a day won’t change its rating or stats.'**
+  String get noteLinkDayHint;
+
+  /// No description provided for @noteLinkNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get noteLinkNoResults;
+
+  /// No description provided for @notesForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes for the day'**
+  String get notesForDay;
+
+  /// No description provided for @notesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes'**
+  String get notesAll;
+
+  /// No description provided for @notesLinkExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Link existing note'**
+  String get notesLinkExisting;
+
+  /// No description provided for @notesNoneForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes for this day yet'**
+  String get notesNoneForDay;
+
+  /// No description provided for @notesLinkEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No other notes to link'**
+  String get notesLinkEmpty;
+
+  /// No description provided for @notesUnlinkDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The note will stay in your list. Its other links will remain intact.'**
+  String get notesUnlinkDayHint;
+
+  /// No description provided for @notesForDayFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'This day'**
+  String get notesForDayFilter;
+
+  /// No description provided for @notesForArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Area notes'**
+  String get notesForArea;
+
+  /// No description provided for @notesAllInArea.
+  ///
+  /// In en, this message translates to:
+  /// **'All in this area'**
+  String get notesAllInArea;
+
+  /// No description provided for @notesOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'For {date}'**
+  String notesOnDate(String date);
+
+  /// No description provided for @notesNoneForArea.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes in this area yet'**
+  String get notesNoneForArea;
+
+  /// No description provided for @notesNoneForAreaDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes in this area for the selected day'**
+  String get notesNoneForAreaDay;
+
+  /// No description provided for @notesUnlinkAreaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The note and its other links will stay intact.'**
+  String get notesUnlinkAreaHint;
+
+  /// No description provided for @notesInactiveArea.
+  ///
+  /// In en, this message translates to:
+  /// **'This area is hidden or deleted. Restore it in My day to link notes.'**
+  String get notesInactiveArea;
+
+  /// No description provided for @notesCreateHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Create here'**
+  String get notesCreateHere;
+
+  /// No description provided for @notesNoActiveAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an area in Day to link notes to it.'**
+  String get notesNoActiveAreas;
+
+  /// No description provided for @notesLinkAreaDay.
+  ///
+  /// In en, this message translates to:
+  /// **'The note will be linked to both the area and the selected day.'**
+  String get notesLinkAreaDay;
+
+  /// No description provided for @notesForTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task notes'**
+  String get notesForTask;
+
+  /// No description provided for @notesThisOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'This occurrence'**
+  String get notesThisOccurrence;
+
+  /// No description provided for @notesNoneForTask.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes for this task yet'**
+  String get notesNoneForTask;
+
+  /// No description provided for @notesNoneForOccurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes for this occurrence yet'**
+  String get notesNoneForOccurrence;
+
+  /// No description provided for @notesNoneForSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes linked to the entire series yet'**
+  String get notesNoneForSeries;
+
+  /// No description provided for @notesUnlinkTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The note and its other links will stay intact.'**
+  String get notesUnlinkTaskHint;
+
+  /// No description provided for @notesUnlinkSeriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This note will no longer apply to the entire series. Links to individual occurrences will stay intact.'**
+  String get notesUnlinkSeriesHint;
+
+  /// No description provided for @notesAttachSeriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The note will be available for every occurrence of this task.'**
+  String get notesAttachSeriesHint;
+
+  /// No description provided for @notesAttachOccurrenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The note will be linked only to this occurrence.'**
+  String get notesAttachOccurrenceHint;
+
+  /// No description provided for @notesTaskUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This occurrence is no longer available.'**
+  String get notesTaskUnavailable;
+
+  /// No description provided for @notesTaskCalendarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day when the task is scheduled.'**
+  String get notesTaskCalendarHint;
+
+  /// No description provided for @notesTextMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get notesTextMode;
+
+  /// No description provided for @notesReadMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get notesReadMode;
+
+  /// No description provided for @notesFormatting.
+  ///
+  /// In en, this message translates to:
+  /// **'Formatting'**
+  String get notesFormatting;
+
+  /// No description provided for @notesPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text'**
+  String get notesPlain;
+
+  /// No description provided for @notesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get notesHeading;
+
+  /// No description provided for @notesBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get notesBold;
+
+  /// No description provided for @notesItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get notesItalic;
+
+  /// No description provided for @notesBullets.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulleted list'**
+  String get notesBullets;
+
+  /// No description provided for @notesNumbered.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered list'**
+  String get notesNumbered;
+
+  /// No description provided for @notesChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get notesChecklist;
+
+  /// No description provided for @notesQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get notesQuote;
+
+  /// No description provided for @notesCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get notesCode;
+
+  /// No description provided for @notesStrike.
+  ///
+  /// In en, this message translates to:
+  /// **'Strikethrough'**
+  String get notesStrike;
+
+  /// No description provided for @notesLargerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enlarge text'**
+  String get notesLargerText;
+
+  /// No description provided for @notesNormalText.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal text size'**
+  String get notesNormalText;
+
+  /// No description provided for @notesChecklistProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String notesChecklistProgress(int done, int total);
+
+  /// No description provided for @notesUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get notesUndo;
+
+  /// No description provided for @notesRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get notesRedo;
+
+  /// No description provided for @notesImportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import .md'**
+  String get notesImportFile;
+
+  /// No description provided for @notesExportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save .md'**
+  String get notesExportFile;
+
+  /// No description provided for @notesFilePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get notesFilePreview;
+
+  /// No description provided for @notesFileCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti will add a copy. The original file will stay unchanged.'**
+  String get notesFileCopyHint;
+
+  /// No description provided for @notesFileAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to notes'**
+  String get notesFileAdd;
+
+  /// No description provided for @notesFileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a UTF-8 text file with the .md or .markdown extension.'**
+  String get notesFileInvalid;
+
+  /// No description provided for @notesFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file up to 2 MB.'**
+  String get notesFileTooLarge;
+
+  /// No description provided for @notesFileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The file contains no text.'**
+  String get notesFileEmpty;
+
+  /// No description provided for @notesFileReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t read the file.'**
+  String get notesFileReadError;
+
+  /// No description provided for @notesFileChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another file'**
+  String get notesFileChooseAnother;
+
+  /// No description provided for @notesFileWriteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the file. Choose another location or try again.'**
+  String get notesFileWriteError;
+
+  /// No description provided for @notesFileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get notesFileSaved;
+
+  /// No description provided for @notesFileExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a file'**
+  String get notesFileExportTitle;
+
+  /// No description provided for @notesFileExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The file will contain only the title and text. Links will stay in Denoti. Your app password won’t protect the file.'**
+  String get notesFileExportHint;
+
+  /// No description provided for @notesFileBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to note'**
+  String get notesFileBack;
+
+  /// No description provided for @notesFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get notesFileName;
+
+  /// No description provided for @notesFileDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This note already exists. Continuing will create another copy.'**
+  String get notesFileDuplicate;
+
+  /// No description provided for @notesFileUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'File selection isn’t available on this device.'**
+  String get notesFileUnsupported;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

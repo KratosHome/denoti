@@ -28,7 +28,7 @@ extension on WidgetTester {
   }
 
   Future<void> calendar() async {
-    await tapItem('tab-2');
+    await tapItem('tab-3');
     await tapItem('stats-calendar');
   }
 }
@@ -172,7 +172,7 @@ void main() {
         tracking: const TrackDay(count: 2, flow: 1),
       );
     await open(tester);
-    await tester.tapItem('tab-2');
+    await tester.tapItem('tab-3');
     expect(_key('weekly-area-cycle'), findsNothing);
     expect(_key('weekly-area-love'), findsNothing);
     await tester.tapItem('stats-calendar');
@@ -264,7 +264,7 @@ void main() {
     await tester.tapItem('save-day');
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    await tester.tapItem('tab-2');
+    await tester.tapItem('tab-3');
     expect(_inside(_mark(day), find.text('5')), findsOneWidget);
     expect(find.text('Чернетка про роботу'), findsOneWidget);
     expect(store.readAreasBetween(day, day)[day]?['work']?.rating, 5);
@@ -280,7 +280,7 @@ void main() {
       {'sport': AreaEntry(scale: AreaScale.faces, note: note)},
     );
     await open(tester);
-    await tester.tapItem('tab-2');
+    await tester.tapItem('tab-3');
     await tester.tapItem('recent-${_date(today)}');
     final fullNote = _inside(_key('archive-area-sport'), find.text(note));
     expect(tester.widget<Text>(fullNote).maxLines, isNull);

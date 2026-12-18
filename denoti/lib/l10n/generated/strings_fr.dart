@@ -1163,7 +1163,7 @@ class StringsFr extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'L’humeur, les notes, les évaluations par domaine et le brouillon de cette journée seront supprimés. Ton historique privé sera conservé. Cette action est irréversible.';
+      'L’humeur, le texte de l’entrée, les évaluations et commentaires par domaine ainsi que le brouillon de cette journée seront supprimés. Les notes associées et ton historique privé seront conservés. Cette action est irréversible.';
 
   @override
   String get dayDeleted => 'Entrée supprimée';
@@ -2238,4 +2238,320 @@ class StringsFr extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Choisis une date de début antérieure ou égale à la date de fin.';
+
+  @override
+  String get notesCreate => 'Créer une note';
+
+  @override
+  String get notesEmptyTitle => 'Note ta première pensée';
+
+  @override
+  String get notesEmptyBody =>
+      'Commence par quelques mots. Tes notes restent sur cet appareil.';
+
+  @override
+  String get notesSearch => 'Rechercher dans les notes';
+
+  @override
+  String get notesPinned => 'Épinglées';
+
+  @override
+  String get notesRecent => 'Récentes';
+
+  @override
+  String get notesResults => 'Résultats de recherche';
+
+  @override
+  String get notesNoResults => 'Aucune note trouvée';
+
+  @override
+  String get notesClearSearch => 'Effacer la recherche';
+
+  @override
+  String get notesTitle => 'Titre';
+
+  @override
+  String get notesBody => 'Écris ce qui te vient à l’esprit…';
+
+  @override
+  String get notesSaving => 'Enregistrement…';
+
+  @override
+  String get notesSaveError =>
+      'Impossible d’enregistrer la note. Ton texte est toujours dans l’éditeur.';
+
+  @override
+  String get notesPin => 'Épingler la note';
+
+  @override
+  String get notesUnpin => 'Désépingler la note';
+
+  @override
+  String get notesDelete => 'Supprimer la note';
+
+  @override
+  String get notesDeleteTitle => 'Supprimer cette note ?';
+
+  @override
+  String get notesDeleteBody =>
+      'La note et ses liens seront supprimés. Ton journal et tes tâches resteront inchangés.';
+
+  @override
+  String get notesActionError =>
+      'Impossible de mettre à jour les notes. Réessaie.';
+
+  @override
+  String get notesEmptyError =>
+      'Ajoute un titre ou du texte pour enregistrer la note.';
+
+  @override
+  String get notesEdit => 'Modifier la note';
+
+  @override
+  String get noteLink => 'Associer';
+
+  @override
+  String get noteLinkTitle => 'Associer la note';
+
+  @override
+  String get noteLinkHint => 'Tu peux ajouter plusieurs liens.';
+
+  @override
+  String get noteUnlink => 'Dissocier';
+
+  @override
+  String get noteLinkTask => 'Choisir une tâche';
+
+  @override
+  String get noteLinkArea => 'Choisir un domaine';
+
+  @override
+  String get noteLinkDay => 'Choisir un jour';
+
+  @override
+  String get noteLinkSeries => 'Toute la série';
+
+  @override
+  String get noteLinkOnce => 'Cette fois seulement';
+
+  @override
+  String get noteLinkDayHint =>
+      'L’association à un jour ne modifie ni son évaluation ni les statistiques.';
+
+  @override
+  String get noteLinkNoResults => 'Aucun résultat';
+
+  @override
+  String get notesForDay => 'Notes du jour';
+
+  @override
+  String get notesAll => 'Toutes les notes';
+
+  @override
+  String get notesLinkExisting => 'Associer une note existante';
+
+  @override
+  String get notesNoneForDay => 'Pas encore de notes pour cette date';
+
+  @override
+  String get notesLinkEmpty => 'Aucune autre note à associer';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'La note restera dans la liste et conservera ses autres liens.';
+
+  @override
+  String get notesForDayFilter => 'Ce jour';
+
+  @override
+  String get notesForArea => 'Notes du domaine';
+
+  @override
+  String get notesAllInArea => 'Tout le domaine';
+
+  @override
+  String notesOnDate(String date) {
+    return 'Du $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'Pas encore de notes dans ce domaine';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'Aucune note dans ce domaine pour le jour sélectionné';
+
+  @override
+  String get notesUnlinkAreaHint =>
+      'La note et ses autres liens seront conservés.';
+
+  @override
+  String get notesInactiveArea =>
+      'Ce domaine est masqué ou supprimé. Rétablis-le dans « Ma journée » pour y associer des notes.';
+
+  @override
+  String get notesCreateHere => 'Créer ici';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Ajoute un domaine dans « Jour » pour y associer des notes.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'La note sera associée à la fois au domaine et au jour sélectionné.';
+
+  @override
+  String get notesForTask => 'Notes de la tâche';
+
+  @override
+  String get notesThisOccurrence => 'Cette occurrence';
+
+  @override
+  String get notesNoneForTask => 'Pas encore de notes pour cette tâche';
+
+  @override
+  String get notesNoneForOccurrence =>
+      'Pas encore de notes pour cette occurrence';
+
+  @override
+  String get notesNoneForSeries =>
+      'Aucune note n’est encore associée à toute la série';
+
+  @override
+  String get notesUnlinkTaskHint =>
+      'La note et ses autres liens seront conservés.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'La note ne s’appliquera plus à toute la série. Les liens avec les occurrences individuelles seront conservés.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'La note sera disponible pour toutes les occurrences de cette tâche.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'La note sera associée uniquement à cette occurrence.';
+
+  @override
+  String get notesTaskUnavailable => 'Cette occurrence n’est plus disponible.';
+
+  @override
+  String get notesTaskCalendarHint => 'Choisis un jour où la tâche est prévue.';
+
+  @override
+  String get notesTextMode => 'Texte';
+
+  @override
+  String get notesReadMode => 'Lire';
+
+  @override
+  String get notesFormatting => 'Mise en forme';
+
+  @override
+  String get notesPlain => 'Sans mise en forme';
+
+  @override
+  String get notesHeading => 'Titre';
+
+  @override
+  String get notesBold => 'Gras';
+
+  @override
+  String get notesItalic => 'Italique';
+
+  @override
+  String get notesBullets => 'Liste à puces';
+
+  @override
+  String get notesNumbered => 'Liste numérotée';
+
+  @override
+  String get notesChecklist => 'Liste à cocher';
+
+  @override
+  String get notesQuote => 'Citation';
+
+  @override
+  String get notesCode => 'Code';
+
+  @override
+  String get notesStrike => 'Barré';
+
+  @override
+  String get notesLargerText => 'Agrandir le texte';
+
+  @override
+  String get notesNormalText => 'Taille de texte normale';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done sur $total';
+  }
+
+  @override
+  String get notesUndo => 'Annuler';
+
+  @override
+  String get notesRedo => 'Rétablir';
+
+  @override
+  String get notesImportFile => 'Importer un .md';
+
+  @override
+  String get notesExportFile => 'Enregistrer en .md';
+
+  @override
+  String get notesFilePreview => 'Lecture seule';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti ajoutera une copie. Le fichier d’origine restera intact.';
+
+  @override
+  String get notesFileAdd => 'Ajouter aux notes';
+
+  @override
+  String get notesFileInvalid =>
+      'Choisis un fichier texte .md ou .markdown encodé en UTF-8.';
+
+  @override
+  String get notesFileTooLarge => 'Choisis un fichier de 2 Mo maximum.';
+
+  @override
+  String get notesFileEmpty => 'Le fichier ne contient pas de texte.';
+
+  @override
+  String get notesFileReadError => 'Impossible de lire le fichier.';
+
+  @override
+  String get notesFileChooseAnother => 'Choisir un autre fichier';
+
+  @override
+  String get notesFileWriteError =>
+      'Impossible d’enregistrer le fichier. Choisis un autre emplacement ou réessaie.';
+
+  @override
+  String get notesFileSaved => 'Fichier enregistré';
+
+  @override
+  String get notesFileExportTitle => 'Enregistrer dans un fichier';
+
+  @override
+  String get notesFileExportHint =>
+      'Le fichier contiendra uniquement le titre et le texte. Les liens resteront dans Denoti. Le mot de passe de l’appli ne protégera pas le fichier.';
+
+  @override
+  String get notesFileBack => 'Retour à la note';
+
+  @override
+  String get notesFileName => 'Nom du fichier';
+
+  @override
+  String get notesFileDuplicate =>
+      'Cette note existe déjà. Si tu continues, une autre copie sera créée.';
+
+  @override
+  String get notesFileUnsupported =>
+      'La sélection de fichiers est indisponible sur cet appareil.';
 }

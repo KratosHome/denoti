@@ -1163,7 +1163,7 @@ class StringsNl extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'De stemming, notities, beoordelingen per levensgebied en het concept van deze dag worden verwijderd. Je privégeschiedenis blijft behouden. Je kunt dit niet ongedaan maken.';
+      'De stemming, dagboektekst, beoordelingen en opmerkingen per levensgebied en het concept van deze dag worden verwijderd. Gekoppelde notities en je privégeschiedenis blijven behouden. Je kunt dit niet ongedaan maken.';
 
   @override
   String get dayDeleted => 'Pagina verwijderd';
@@ -2240,4 +2240,319 @@ class StringsNl extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Kies een begindatum op of vóór de einddatum.';
+
+  @override
+  String get notesCreate => 'Notitie maken';
+
+  @override
+  String get notesEmptyTitle => 'Schrijf je eerste gedachte op';
+
+  @override
+  String get notesEmptyBody =>
+      'Begin met een paar woorden. Je notities blijven op dit apparaat.';
+
+  @override
+  String get notesSearch => 'Zoek in notities';
+
+  @override
+  String get notesPinned => 'Vastgezet';
+
+  @override
+  String get notesRecent => 'Recent';
+
+  @override
+  String get notesResults => 'Zoekresultaten';
+
+  @override
+  String get notesNoResults => 'Geen notities gevonden';
+
+  @override
+  String get notesClearSearch => 'Zoekopdracht wissen';
+
+  @override
+  String get notesTitle => 'Titel';
+
+  @override
+  String get notesBody => 'Schrijf op wat je denkt…';
+
+  @override
+  String get notesSaving => 'Bewaren…';
+
+  @override
+  String get notesSaveError =>
+      'De notitie kon niet worden bewaard. Je tekst staat nog in de editor.';
+
+  @override
+  String get notesPin => 'Notitie vastzetten';
+
+  @override
+  String get notesUnpin => 'Notitie losmaken';
+
+  @override
+  String get notesDelete => 'Notitie verwijderen';
+
+  @override
+  String get notesDeleteTitle => 'Deze notitie verwijderen?';
+
+  @override
+  String get notesDeleteBody =>
+      'De notitie en de koppelingen worden verwijderd. Je dagboek en taken blijven ongewijzigd.';
+
+  @override
+  String get notesActionError =>
+      'Kan de notities niet bijwerken. Probeer het opnieuw.';
+
+  @override
+  String get notesEmptyError =>
+      'Voeg een titel of tekst toe om de notitie te bewaren.';
+
+  @override
+  String get notesEdit => 'Notitie bewerken';
+
+  @override
+  String get noteLink => 'Koppelen';
+
+  @override
+  String get noteLinkTitle => 'Notitie koppelen';
+
+  @override
+  String get noteLinkHint => 'Je kunt meerdere koppelingen toevoegen.';
+
+  @override
+  String get noteUnlink => 'Ontkoppelen';
+
+  @override
+  String get noteLinkTask => 'Taak kiezen';
+
+  @override
+  String get noteLinkArea => 'Gebied kiezen';
+
+  @override
+  String get noteLinkDay => 'Dag kiezen';
+
+  @override
+  String get noteLinkSeries => 'Hele reeks';
+
+  @override
+  String get noteLinkOnce => 'Alleen deze keer';
+
+  @override
+  String get noteLinkDayHint =>
+      'Een dag koppelen verandert de beoordeling en de statistieken van die dag niet.';
+
+  @override
+  String get noteLinkNoResults => 'Geen resultaten';
+
+  @override
+  String get notesForDay => 'Notities voor deze dag';
+
+  @override
+  String get notesAll => 'Alle notities';
+
+  @override
+  String get notesLinkExisting => 'Bestaande notitie koppelen';
+
+  @override
+  String get notesNoneForDay => 'Nog geen notities voor deze dag';
+
+  @override
+  String get notesLinkEmpty => 'Er zijn geen andere notities om te koppelen';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'De notitie blijft in de lijst staan. Andere koppelingen blijven behouden.';
+
+  @override
+  String get notesForDayFilter => 'Deze dag';
+
+  @override
+  String get notesForArea => 'Notities per gebied';
+
+  @override
+  String get notesAllInArea => 'Alle in dit gebied';
+
+  @override
+  String notesOnDate(String date) {
+    return 'Op $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'Nog geen notities in dit gebied';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'Geen notities in dit gebied voor de gekozen dag';
+
+  @override
+  String get notesUnlinkAreaHint =>
+      'De notitie en de andere koppelingen blijven behouden.';
+
+  @override
+  String get notesInactiveArea =>
+      'Dit gebied is verborgen of verwijderd. Zet het terug in ‘Mijn dag’ om notities te koppelen.';
+
+  @override
+  String get notesCreateHere => 'Hier maken';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Voeg in ‘Dag’ een gebied toe om er notities aan te koppelen.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'De notitie wordt aan zowel het gebied als de gekozen dag gekoppeld.';
+
+  @override
+  String get notesForTask => 'Taaknotities';
+
+  @override
+  String get notesThisOccurrence => 'Deze keer';
+
+  @override
+  String get notesNoneForTask => 'Nog geen notities voor deze taak';
+
+  @override
+  String get notesNoneForOccurrence => 'Nog geen notities voor deze herhaling';
+
+  @override
+  String get notesNoneForSeries => 'Nog geen notities voor de hele reeks';
+
+  @override
+  String get notesUnlinkTaskHint =>
+      'De notitie en de andere koppelingen blijven behouden.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'De notitie geldt niet meer voor de hele reeks. Koppelingen aan afzonderlijke herhalingen blijven behouden.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'De notitie is beschikbaar bij elke herhaling van deze taak.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'De notitie wordt alleen aan deze herhaling gekoppeld.';
+
+  @override
+  String get notesTaskUnavailable => 'Deze herhaling is niet meer beschikbaar.';
+
+  @override
+  String get notesTaskCalendarHint =>
+      'Kies een dag waarop de taak gepland staat.';
+
+  @override
+  String get notesTextMode => 'Tekst';
+
+  @override
+  String get notesReadMode => 'Lezen';
+
+  @override
+  String get notesFormatting => 'Opmaak';
+
+  @override
+  String get notesPlain => 'Zonder opmaak';
+
+  @override
+  String get notesHeading => 'Kop';
+
+  @override
+  String get notesBold => 'Vet';
+
+  @override
+  String get notesItalic => 'Cursief';
+
+  @override
+  String get notesBullets => 'Opsomming';
+
+  @override
+  String get notesNumbered => 'Genummerde lijst';
+
+  @override
+  String get notesChecklist => 'Checklist';
+
+  @override
+  String get notesQuote => 'Citaat';
+
+  @override
+  String get notesCode => 'Code';
+
+  @override
+  String get notesStrike => 'Doorhalen';
+
+  @override
+  String get notesLargerText => 'Tekst vergroten';
+
+  @override
+  String get notesNormalText => 'Normale tekstgrootte';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done van $total';
+  }
+
+  @override
+  String get notesUndo => 'Ongedaan maken';
+
+  @override
+  String get notesRedo => 'Opnieuw uitvoeren';
+
+  @override
+  String get notesImportFile => '.md importeren';
+
+  @override
+  String get notesExportFile => 'Opslaan als .md';
+
+  @override
+  String get notesFilePreview => 'Alleen-lezen';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti voegt een kopie toe. Het originele bestand blijft ongewijzigd.';
+
+  @override
+  String get notesFileAdd => 'Aan notities toevoegen';
+
+  @override
+  String get notesFileInvalid =>
+      'Kies een tekstbestand met de extensie .md of .markdown en UTF-8-codering.';
+
+  @override
+  String get notesFileTooLarge => 'Kies een bestand van maximaal 2 MB.';
+
+  @override
+  String get notesFileEmpty => 'Het bestand bevat geen tekst.';
+
+  @override
+  String get notesFileReadError => 'Het bestand kon niet worden gelezen.';
+
+  @override
+  String get notesFileChooseAnother => 'Ander bestand kiezen';
+
+  @override
+  String get notesFileWriteError =>
+      'Het bestand kon niet worden opgeslagen. Kies een andere locatie of probeer het opnieuw.';
+
+  @override
+  String get notesFileSaved => 'Bestand opgeslagen';
+
+  @override
+  String get notesFileExportTitle => 'Opslaan als bestand';
+
+  @override
+  String get notesFileExportHint =>
+      'Het bestand bevat alleen de titel en tekst. Koppelingen blijven in Denoti. Je appwachtwoord beschermt het bestand niet.';
+
+  @override
+  String get notesFileBack => 'Terug naar notitie';
+
+  @override
+  String get notesFileName => 'Bestandsnaam';
+
+  @override
+  String get notesFileDuplicate =>
+      'Deze notitie bestaat al. Als je doorgaat, wordt er nog een kopie gemaakt.';
+
+  @override
+  String get notesFileUnsupported =>
+      'Op dit apparaat kun je geen bestanden kiezen.';
 }

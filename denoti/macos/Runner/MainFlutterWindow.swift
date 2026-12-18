@@ -5,6 +5,7 @@ class MainFlutterWindow: NSWindow {
   private let notifications = DenotiNotifications()
   private let protection = DenotiProtection()
   private let voice = DenotiVoice()
+  private let markdown = DenotiMarkdownFiles()
   private var privacy: FlutterMethodChannel?
   private var cover: NSView?
   private var ready = false
@@ -24,6 +25,7 @@ class MainFlutterWindow: NSWindow {
     notifications.register(messenger)
     protection.register(messenger)
     voice.register(messenger)
+    markdown.register(messenger, host: self)
     privacy = FlutterMethodChannel(name: "app.denoti.journal/privacy", binaryMessenger: messenger)
     privacy?.setMethodCallHandler { [weak self] call, result in
       guard call.method == "ready" else { return result(FlutterMethodNotImplemented) }

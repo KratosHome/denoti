@@ -1163,7 +1163,7 @@ class StringsId extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Suasana hati, catatan, penilaian tiap aspek, dan draf untuk hari itu akan dihapus. Riwayat pribadi tetap ada. Tindakan ini tidak bisa dibatalkan.';
+      'Suasana hati, isi jurnal, penilaian dan komentar tiap aspek, serta draf untuk hari itu akan dihapus. Catatan tertaut dan riwayat pribadi tetap ada. Tindakan ini tidak bisa dibatalkan.';
 
   @override
   String get dayDeleted => 'Entri dihapus';
@@ -2230,4 +2230,318 @@ class StringsId extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Pilih tanggal mulai pada atau sebelum hari terakhir.';
+
+  @override
+  String get notesCreate => 'Buat catatan';
+
+  @override
+  String get notesEmptyTitle => 'Tulis ide pertamamu';
+
+  @override
+  String get notesEmptyBody =>
+      'Mulailah dengan beberapa kata. Catatanmu tersimpan di perangkat ini.';
+
+  @override
+  String get notesSearch => 'Cari di catatan';
+
+  @override
+  String get notesPinned => 'Disematkan';
+
+  @override
+  String get notesRecent => 'Terbaru';
+
+  @override
+  String get notesResults => 'Hasil pencarian';
+
+  @override
+  String get notesNoResults => 'Catatan tidak ditemukan';
+
+  @override
+  String get notesClearSearch => 'Hapus pencarian';
+
+  @override
+  String get notesTitle => 'Judul';
+
+  @override
+  String get notesBody => 'Tulis yang kamu pikirkan…';
+
+  @override
+  String get notesSaving => 'Menyimpan…';
+
+  @override
+  String get notesSaveError =>
+      'Catatan tidak dapat disimpan. Tulisanmu masih ada di editor.';
+
+  @override
+  String get notesPin => 'Sematkan catatan';
+
+  @override
+  String get notesUnpin => 'Lepas sematan catatan';
+
+  @override
+  String get notesDelete => 'Hapus catatan';
+
+  @override
+  String get notesDeleteTitle => 'Hapus catatan ini?';
+
+  @override
+  String get notesDeleteBody =>
+      'Catatan dan tautannya akan dihapus. Jurnal dan tugasmu tidak akan berubah.';
+
+  @override
+  String get notesActionError => 'Catatan tidak dapat diperbarui. Coba lagi.';
+
+  @override
+  String get notesEmptyError =>
+      'Tambahkan judul atau teks untuk menyimpan catatan.';
+
+  @override
+  String get notesEdit => 'Edit catatan';
+
+  @override
+  String get noteLink => 'Tautkan';
+
+  @override
+  String get noteLinkTitle => 'Tautkan catatan';
+
+  @override
+  String get noteLinkHint => 'Kamu bisa menambahkan beberapa tautan.';
+
+  @override
+  String get noteUnlink => 'Hapus tautan';
+
+  @override
+  String get noteLinkTask => 'Pilih tugas';
+
+  @override
+  String get noteLinkArea => 'Pilih aspek';
+
+  @override
+  String get noteLinkDay => 'Pilih hari';
+
+  @override
+  String get noteLinkSeries => 'Seluruh rangkaian';
+
+  @override
+  String get noteLinkOnce => 'Hanya kali ini';
+
+  @override
+  String get noteLinkDayHint =>
+      'Menautkan hari tidak mengubah nilai atau statistik hari itu.';
+
+  @override
+  String get noteLinkNoResults => 'Tidak ada hasil';
+
+  @override
+  String get notesForDay => 'Catatan tanggal terpilih';
+
+  @override
+  String get notesAll => 'Semua catatan';
+
+  @override
+  String get notesLinkExisting => 'Tautkan catatan yang ada';
+
+  @override
+  String get notesNoneForDay => 'Belum ada catatan untuk tanggal ini';
+
+  @override
+  String get notesLinkEmpty => 'Tidak ada catatan lain untuk ditautkan';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'Catatan tetap ada di daftar. Tautan lainnya tidak berubah.';
+
+  @override
+  String get notesForDayFilter => 'Tanggal ini';
+
+  @override
+  String get notesForArea => 'Catatan aspek';
+
+  @override
+  String get notesAllInArea => 'Semua di aspek ini';
+
+  @override
+  String notesOnDate(String date) {
+    return 'Pada $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'Belum ada catatan untuk aspek ini';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'Tidak ada catatan untuk aspek ini pada tanggal yang dipilih';
+
+  @override
+  String get notesUnlinkAreaHint =>
+      'Catatan dan tautan lainnya tetap tersimpan.';
+
+  @override
+  String get notesInactiveArea =>
+      'Aspek ini disembunyikan atau dihapus. Pulihkan di “Hariku” untuk menautkan catatan.';
+
+  @override
+  String get notesCreateHere => 'Buat di sini';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Tambahkan aspek di bagian “Hari” untuk menautkan catatan.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'Catatan akan ditautkan ke aspek dan tanggal yang dipilih.';
+
+  @override
+  String get notesForTask => 'Catatan tugas';
+
+  @override
+  String get notesThisOccurrence => 'Kali ini';
+
+  @override
+  String get notesNoneForTask => 'Belum ada catatan untuk tugas ini';
+
+  @override
+  String get notesNoneForOccurrence =>
+      'Belum ada catatan untuk pengulangan ini';
+
+  @override
+  String get notesNoneForSeries => 'Belum ada catatan untuk seluruh rangkaian';
+
+  @override
+  String get notesUnlinkTaskHint =>
+      'Catatan dan tautan lainnya tetap tersimpan.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'Catatan tidak lagi berlaku untuk seluruh rangkaian. Tautan ke masing-masing pengulangan tetap tersimpan.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'Catatan akan tersedia setiap kali tugas ini berulang.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'Catatan hanya akan ditautkan ke pengulangan ini.';
+
+  @override
+  String get notesTaskUnavailable => 'Pengulangan ini tidak lagi tersedia.';
+
+  @override
+  String get notesTaskCalendarHint => 'Pilih hari saat tugas ini dijadwalkan.';
+
+  @override
+  String get notesTextMode => 'Teks';
+
+  @override
+  String get notesReadMode => 'Baca';
+
+  @override
+  String get notesFormatting => 'Pemformatan';
+
+  @override
+  String get notesPlain => 'Tanpa format';
+
+  @override
+  String get notesHeading => 'Judul';
+
+  @override
+  String get notesBold => 'Tebal';
+
+  @override
+  String get notesItalic => 'Miring';
+
+  @override
+  String get notesBullets => 'Daftar berpoin';
+
+  @override
+  String get notesNumbered => 'Daftar bernomor';
+
+  @override
+  String get notesChecklist => 'Daftar periksa';
+
+  @override
+  String get notesQuote => 'Kutipan';
+
+  @override
+  String get notesCode => 'Kode';
+
+  @override
+  String get notesStrike => 'Coret';
+
+  @override
+  String get notesLargerText => 'Perbesar teks';
+
+  @override
+  String get notesNormalText => 'Ukuran teks normal';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done dari $total';
+  }
+
+  @override
+  String get notesUndo => 'Urungkan';
+
+  @override
+  String get notesRedo => 'Ulangi';
+
+  @override
+  String get notesImportFile => 'Impor .md';
+
+  @override
+  String get notesExportFile => 'Simpan .md';
+
+  @override
+  String get notesFilePreview => 'Hanya baca';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti akan menambahkan salinan. File asli tidak berubah.';
+
+  @override
+  String get notesFileAdd => 'Tambahkan ke catatan';
+
+  @override
+  String get notesFileInvalid =>
+      'Pilih file teks .md atau .markdown dengan pengodean UTF-8.';
+
+  @override
+  String get notesFileTooLarge => 'Pilih file berukuran maksimal 2 MB.';
+
+  @override
+  String get notesFileEmpty => 'File tidak berisi teks.';
+
+  @override
+  String get notesFileReadError => 'File tidak dapat dibaca.';
+
+  @override
+  String get notesFileChooseAnother => 'Pilih file lain';
+
+  @override
+  String get notesFileWriteError =>
+      'File tidak dapat disimpan. Pilih lokasi lain atau coba lagi.';
+
+  @override
+  String get notesFileSaved => 'File disimpan';
+
+  @override
+  String get notesFileExportTitle => 'Simpan sebagai file';
+
+  @override
+  String get notesFileExportHint =>
+      'File hanya akan berisi judul dan teks. Tautan tetap di Denoti. Kata sandi aplikasi tidak akan melindungi file ini.';
+
+  @override
+  String get notesFileBack => 'Kembali ke catatan';
+
+  @override
+  String get notesFileName => 'Nama file';
+
+  @override
+  String get notesFileDuplicate =>
+      'Catatan ini sudah ada. Jika dilanjutkan, salinan lain akan dibuat.';
+
+  @override
+  String get notesFileUnsupported =>
+      'Pemilihan file tidak tersedia di perangkat ini.';
 }

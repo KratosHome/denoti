@@ -213,7 +213,7 @@ void main() {
       expect(areas['sport']!.rating, 4);
       expect(areas['love']!.scale, AreaScale.hearts);
       expect(areas['love']!.rating, 2);
-      await tester.tapControl('tab-2');
+      await tester.tapControl('tab-3');
       await tester.tapControl('stats-calendar');
       expect(
         find.descendant(

@@ -1124,7 +1124,7 @@ class StringsJa extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'この日の気分、メモ、項目ごとの評価、下書きが削除されます。非公開の履歴は残ります。この操作は取り消せません。';
+      'この日の気分、日記の本文、項目ごとの評価とコメント、下書きが削除されます。関連付けたメモと非公開の履歴は残ります。この操作は取り消せません。';
 
   @override
   String get dayDeleted => '日記を削除しました';
@@ -2131,4 +2131,300 @@ class StringsJa extends Strings {
 
   @override
   String get scheduleStartInvalid => '開始日には最終日以前の日付を選んでください。';
+
+  @override
+  String get notesCreate => 'メモを作成';
+
+  @override
+  String get notesEmptyTitle => '最初のひらめきを書き留めよう';
+
+  @override
+  String get notesEmptyBody => 'まずはひと言から。メモはこの端末に保存されます。';
+
+  @override
+  String get notesSearch => 'メモを検索';
+
+  @override
+  String get notesPinned => 'ピン留め済み';
+
+  @override
+  String get notesRecent => '最近のメモ';
+
+  @override
+  String get notesResults => '検索結果';
+
+  @override
+  String get notesNoResults => 'メモが見つかりません';
+
+  @override
+  String get notesClearSearch => '検索をクリア';
+
+  @override
+  String get notesTitle => 'タイトル';
+
+  @override
+  String get notesBody => '思いついたことを書こう…';
+
+  @override
+  String get notesSaving => '保存中…';
+
+  @override
+  String get notesSaveError => 'メモを保存できませんでした。入力した内容は編集画面に残っています。';
+
+  @override
+  String get notesPin => 'メモをピン留め';
+
+  @override
+  String get notesUnpin => 'ピン留めを解除';
+
+  @override
+  String get notesDelete => 'メモを削除';
+
+  @override
+  String get notesDeleteTitle => 'このメモを削除しますか？';
+
+  @override
+  String get notesDeleteBody => 'メモとその関連付けが削除されます。日記やタスクは変更されません。';
+
+  @override
+  String get notesActionError => 'メモを更新できませんでした。もう一度お試しください。';
+
+  @override
+  String get notesEmptyError => '保存するにはタイトルまたは本文を入力してください。';
+
+  @override
+  String get notesEdit => 'メモを編集';
+
+  @override
+  String get noteLink => '関連付け';
+
+  @override
+  String get noteLinkTitle => 'メモを関連付ける';
+
+  @override
+  String get noteLinkHint => '複数の項目に関連付けられます。';
+
+  @override
+  String get noteUnlink => '関連付けを解除';
+
+  @override
+  String get noteLinkTask => 'タスクを選択';
+
+  @override
+  String get noteLinkArea => '分野を選択';
+
+  @override
+  String get noteLinkDay => '日付を選択';
+
+  @override
+  String get noteLinkSeries => 'すべての繰り返し';
+
+  @override
+  String get noteLinkOnce => '今回のみ';
+
+  @override
+  String get noteLinkDayHint => '日付に関連付けても、その日の評価や統計は変わりません。';
+
+  @override
+  String get noteLinkNoResults => '該当する項目がありません';
+
+  @override
+  String get notesForDay => '選択した日のメモ';
+
+  @override
+  String get notesAll => 'すべてのメモ';
+
+  @override
+  String get notesLinkExisting => '既存のメモを関連付ける';
+
+  @override
+  String get notesNoneForDay => 'この日のメモはまだありません';
+
+  @override
+  String get notesLinkEmpty => '関連付けられるメモは他にありません';
+
+  @override
+  String get notesUnlinkDayHint => 'メモは一覧に残ります。他の関連付けも維持されます。';
+
+  @override
+  String get notesForDayFilter => 'この日';
+
+  @override
+  String get notesForArea => '項目のメモ';
+
+  @override
+  String get notesAllInArea => '項目のすべてのメモ';
+
+  @override
+  String notesOnDate(String date) {
+    return '$dateの分';
+  }
+
+  @override
+  String get notesNoneForArea => 'この項目にはまだメモがありません';
+
+  @override
+  String get notesNoneForAreaDay => '選択した日のこの項目にはメモがありません';
+
+  @override
+  String get notesUnlinkAreaHint => 'メモと他の関連付けは残ります。';
+
+  @override
+  String get notesInactiveArea =>
+      'この項目は非表示になっているか削除されています。メモを関連付けるには「私の一日」に戻してください。';
+
+  @override
+  String get notesCreateHere => 'ここで作成';
+
+  @override
+  String get notesNoActiveAreas => 'メモを関連付けるには「日記」で項目を追加してください。';
+
+  @override
+  String get notesLinkAreaDay => 'メモはこの項目と選択した日の両方に関連付けられます。';
+
+  @override
+  String get notesForTask => 'タスクのメモ';
+
+  @override
+  String get notesThisOccurrence => '今回';
+
+  @override
+  String get notesNoneForTask => 'このタスクにはまだメモがありません';
+
+  @override
+  String get notesNoneForOccurrence => '今回のタスクにはまだメモがありません';
+
+  @override
+  String get notesNoneForSeries => 'すべての繰り返しに共通するメモはまだありません';
+
+  @override
+  String get notesUnlinkTaskHint => 'メモと他の関連付けは残ります。';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'このメモはすべての繰り返しに共通するメモではなくなります。個別の繰り返しとの関連付けは残ります。';
+
+  @override
+  String get notesAttachSeriesHint => 'このタスクが繰り返されるたびにメモを確認できます。';
+
+  @override
+  String get notesAttachOccurrenceHint => 'メモは今回のタスクにのみ関連付けられます。';
+
+  @override
+  String get notesTaskUnavailable => '今回のタスクは利用できなくなりました。';
+
+  @override
+  String get notesTaskCalendarHint => 'タスクが予定されている日を選んでください。';
+
+  @override
+  String get notesTextMode => 'テキスト';
+
+  @override
+  String get notesReadMode => '読む';
+
+  @override
+  String get notesFormatting => '書式設定';
+
+  @override
+  String get notesPlain => '書式なし';
+
+  @override
+  String get notesHeading => '見出し';
+
+  @override
+  String get notesBold => '太字';
+
+  @override
+  String get notesItalic => '斜体';
+
+  @override
+  String get notesBullets => '箇条書き';
+
+  @override
+  String get notesNumbered => '番号付きリスト';
+
+  @override
+  String get notesChecklist => 'チェックリスト';
+
+  @override
+  String get notesQuote => '引用';
+
+  @override
+  String get notesCode => 'コード';
+
+  @override
+  String get notesStrike => '取り消し線';
+
+  @override
+  String get notesLargerText => '文字を大きくする';
+
+  @override
+  String get notesNormalText => '標準の文字サイズ';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get notesUndo => '元に戻す';
+
+  @override
+  String get notesRedo => 'やり直す';
+
+  @override
+  String get notesImportFile => '.md を読み込む';
+
+  @override
+  String get notesExportFile => '.md で保存';
+
+  @override
+  String get notesFilePreview => '読み取り専用';
+
+  @override
+  String get notesFileCopyHint => 'Denoti にコピーを追加します。元のファイルは変更されません。';
+
+  @override
+  String get notesFileAdd => 'メモに追加';
+
+  @override
+  String get notesFileInvalid =>
+      'UTF-8 でエンコードされた .md または .markdown のテキストファイルを選択してください。';
+
+  @override
+  String get notesFileTooLarge => '2 MB 以下のファイルを選択してください。';
+
+  @override
+  String get notesFileEmpty => 'ファイルにテキストがありません。';
+
+  @override
+  String get notesFileReadError => 'ファイルを読み取れませんでした。';
+
+  @override
+  String get notesFileChooseAnother => '別のファイルを選択';
+
+  @override
+  String get notesFileWriteError => 'ファイルを保存できませんでした。別の保存先を選ぶか、もう一度お試しください。';
+
+  @override
+  String get notesFileSaved => 'ファイルを保存しました';
+
+  @override
+  String get notesFileExportTitle => 'ファイルとして保存';
+
+  @override
+  String get notesFileExportHint =>
+      'ファイルにはタイトルと本文のみが含まれます。関連付けは Denoti に残ります。ファイルはアプリのパスワードでは保護されません。';
+
+  @override
+  String get notesFileBack => 'メモに戻る';
+
+  @override
+  String get notesFileName => 'ファイル名';
+
+  @override
+  String get notesFileDuplicate => 'このメモはすでにあります。続けると、さらにコピーが作成されます。';
+
+  @override
+  String get notesFileUnsupported => 'このデバイスではファイルを選択できません。';
 }

@@ -102,7 +102,7 @@ void main() {
     expect(occurrence(0).done, isTrue);
     expect(store.readBetween(today, today), isEmpty);
     expect(store.readAreasBetween(today, today), isEmpty);
-    await tester.tapItem('tab-2');
+    await tester.tapItem('tab-3');
     await tester.tapItem('stats-calendar');
     expect(
       _key('calendar-mark-${today.toIso8601String().substring(0, 10)}'),

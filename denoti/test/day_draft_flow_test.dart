@@ -43,7 +43,7 @@ extension on WidgetTester {
   ).controller.text;
 
   Future<void> calendar() async {
-    await choose('tab-2');
+    await choose('tab-3');
     await choose('stats-calendar');
   }
 

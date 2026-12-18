@@ -53,7 +53,7 @@ void main() {
   });
 
   for (final code in languageNames.keys) {
-    testWidgets('Welcome, Day, Plans, Calendar, Stats, Settings in $code', (
+    testWidgets('Welcome, Day, Plans, Notes, Stats, Settings in $code', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
@@ -93,7 +93,7 @@ void main() {
       await tester.tap(find.text(s.start));
       await tester.pumpAndSettle();
       expect(find.text(s.myDay), findsOneWidget);
-      for (int i = 1; i < 4; i++) {
+      for (int i = 1; i < 5; i++) {
         await tester.tap(find.byKey(ValueKey('tab-$i')));
         await tester.pumpAndSettle();
         Future<void> tap(String id) async {
@@ -137,6 +137,16 @@ void main() {
           await tester.pumpAndSettle();
         }
         if (i == 2) {
+          expect(find.byKey(const ValueKey('note-create')), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('tab-2')),
+              matching: find.text(s.notes),
+            ),
+            findsOneWidget,
+          );
+        }
+        if (i == 3) {
           await tap('stats-period');
           await tap('stats-period-year');
           expect(find.text(s.year), findsOneWidget);

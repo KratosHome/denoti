@@ -47,9 +47,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap('tab-3');
+    await tap('tab-4');
     expect(_key('settings-demo'), findsNothing);
-    await tap('tab-2');
+    await tap('tab-3');
     expect(find.text('Власний запис'), findsOneWidget);
     await tap('stats-calendar');
     expect(_key('calendar-edit'), findsOneWidget);
@@ -75,7 +75,7 @@ void main() {
     addTearDown(store.close);
     await tester.pumpWidget(Denoti(store: store));
     await tester.pumpAndSettle();
-    await tester.tap(_key('tab-3'));
+    await tester.tap(_key('tab-4'));
     await tester.pumpAndSettle();
     expect(_key('settings-demo'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());

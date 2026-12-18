@@ -12,6 +12,7 @@ import 'alerts.dart';
 import 'sound_settings.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
+import 'notes_page.dart' show showTaskNotes;
 
 part 'plan_actions.dart';
 part 'plan_editor.dart';
@@ -88,6 +89,8 @@ class PlansPageState extends State<PlansPage> {
   DateTime get _first =>
       _offset(_selected, -((_selected.weekday - _firstWeekday!) % 7));
   Map<DateTime, List<PlanOccurrence>> _week = {};
+  Map<int, int> _noteCounts = const {};
+  (DateTime, int)? _noteCountsFor;
   Map<String, Area> _areas = {};
   List<Area> _visible = [];
   PlanOccurrence? _next;
@@ -95,7 +98,14 @@ class PlansPageState extends State<PlansPage> {
   final _taskList = ScrollController(keepScrollOffset: false);
 
   @override
+  void initState() {
+    super.initState();
+    widget.store.noteTasksRevision.addListener(_notesChanged);
+  }
+
+  @override
   void dispose() {
+    widget.store.noteTasksRevision.removeListener(_notesChanged);
     _taskList.dispose();
     super.dispose();
   }
@@ -116,7 +126,28 @@ class PlansPageState extends State<PlansPage> {
       _tab = tab;
       _saved = null;
       _next = null;
+      if (tab == _PlansTab.tasks) _loadNoteCounts();
     });
+  }
+
+  void _notesChanged() {
+    if (widget.active && _tab == _PlansTab.tasks) setState(_loadNoteCounts);
+  }
+
+  void _loadNoteCounts() {
+    if (!widget.active || _tab != _PlansTab.tasks || _week[_selected] == null) {
+      return;
+    }
+    final key = (_selected, widget.store.noteTasksRevision.value);
+    if (_noteCountsFor == key) return;
+    try {
+      _noteCounts = widget.store.noteCountsForTasks(_selected);
+      _noteCountsFor = key;
+    } on Object {
+      // Keep task actions available if the count cannot be read.
+      _noteCounts = const {};
+      _noteCountsFor = null;
+    }
   }
 
   void _changed() {
@@ -136,6 +167,11 @@ class PlansPageState extends State<PlansPage> {
   @override
   void didUpdateWidget(PlansPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      oldWidget.store.noteTasksRevision.removeListener(_notesChanged);
+      widget.store.noteTasksRevision.addListener(_notesChanged);
+      _noteCountsFor = null;
+    }
     if (oldWidget.today != widget.today && _selected == oldWidget.today) {
       _selected = widget.today;
     }
@@ -173,6 +209,7 @@ class PlansPageState extends State<PlansPage> {
       for (final item in items) {
         (_week[item.date] ??= []).add(item);
       }
+      _loadNoteCounts();
       _failed = false;
     } on Object {
       _failed = true;
@@ -202,7 +239,11 @@ class PlansPageState extends State<PlansPage> {
       _selected = day;
       _saved = null;
       _next = null;
-      if (start != _first || _failed) _load();
+      if (start != _first || _failed) {
+        _load();
+      } else {
+        _loadNoteCounts();
+      }
     });
     return true;
   }
@@ -306,6 +347,10 @@ class PlansPageState extends State<PlansPage> {
   Future<void> _open(PlanOccurrence item) async {
     final action = await _chooseAction(context, item, _areas[item.plan.areaId]);
     if (!mounted || action == null) return;
+    if (action == _Action.notes) {
+      await showTaskNotes(context, widget.store, item);
+      return;
+    }
     final remove = action == _Action.remove;
     final onlyThis = item.plan.repeating
         ? await _chooseScope(context, remove)
@@ -494,6 +539,8 @@ class PlansPageState extends State<PlansPage> {
           _TaskRow(
             item: item,
             area: _areas[item.plan.areaId],
+            noteCount: _noteCounts[item.id] ?? 0,
+            onNotes: () => showTaskNotes(context, widget.store, item),
             onToggle: () => _toggle(item),
             onOpen: () => _open(item),
           ),
@@ -507,12 +554,15 @@ class _TaskRow extends StatelessWidget {
   const _TaskRow({
     required this.item,
     required this.area,
+    required this.noteCount,
+    required this.onNotes,
     required this.onToggle,
     required this.onOpen,
   });
   final PlanOccurrence item;
   final Area? area;
-  final VoidCallback onToggle, onOpen;
+  final int noteCount;
+  final VoidCallback onToggle, onOpen, onNotes;
 
   @override
   Widget build(BuildContext context) {
@@ -522,6 +572,8 @@ class _TaskRow extends StatelessWidget {
     final check = done ? s.planUndo : s.planCheck;
     final color = done ? const Color(0xff9ba3bf) : _soft;
     final label = area == null ? s.planNoArea : areaTitle(s, area!);
+    final decimal = MaterialLocalizations.of(context).formatDecimal;
+    final count = decimal(noteCount);
     return Row(
       children: [
         Semantics(
@@ -555,7 +607,7 @@ class _TaskRow extends StatelessWidget {
             key: ValueKey('plan-open-${item.id}'),
             onTap: onOpen,
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(0, 13, 14, 13),
+              padding: const EdgeInsetsDirectional.fromSTEB(0, 13, 2, 13),
               child: Row(
                 children: [
                   Expanded(
@@ -640,12 +692,61 @@ class _TaskRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 6),
                   Tooltip(
                     message: label,
                     child: AreaBadge(area?.id ?? '', icon: area?.icon ?? ''),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 6),
+          child: IconButton(
+            key: ValueKey('task-notes-${item.id}'),
+            tooltip: '${s.notesForTask} · ${plan.title} · $count',
+            onPressed: onNotes,
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(48),
+              padding: EdgeInsets.zero,
+            ),
+            icon: ExcludeSemantics(
+              child: SizedBox.square(
+                dimension: 44,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      Icons.note_alt_outlined,
+                      size: 22,
+                      color: noteCount > 0 ? _lavender : color,
+                    ),
+                    if (noteCount > 0)
+                      PositionedDirectional(
+                        top: 0,
+                        end: 0,
+                        child: Badge(
+                          backgroundColor: _lavender,
+                          textColor: _ink,
+                          label: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: 24,
+                              maxHeight: 16,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                noteCount > 99 ? '${decimal(99)}+' : count,
+                                key: ValueKey('task-notes-count-${item.id}'),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

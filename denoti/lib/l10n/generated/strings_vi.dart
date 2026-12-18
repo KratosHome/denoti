@@ -1156,7 +1156,7 @@ class StringsVi extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Tâm trạng, ghi chú, điểm đánh giá từng mặt và bản nháp của ngày này sẽ bị xóa. Lịch sử riêng tư vẫn được giữ lại. Bạn không thể hoàn tác thao tác này.';
+      'Tâm trạng, nội dung nhật ký, điểm đánh giá và nhận xét từng mặt cùng bản nháp của ngày này sẽ bị xóa. Các ghi chú đã liên kết và lịch sử riêng tư vẫn được giữ lại. Bạn không thể hoàn tác thao tác này.';
 
   @override
   String get dayDeleted => 'Đã xóa mục nhật ký';
@@ -2219,4 +2219,315 @@ class StringsVi extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Chọn ngày bắt đầu trùng với hoặc trước ngày cuối cùng.';
+
+  @override
+  String get notesCreate => 'Tạo ghi chú';
+
+  @override
+  String get notesEmptyTitle => 'Ghi lại ý nghĩ đầu tiên';
+
+  @override
+  String get notesEmptyBody =>
+      'Bắt đầu với vài từ. Ghi chú của bạn được lưu trên thiết bị này.';
+
+  @override
+  String get notesSearch => 'Tìm trong ghi chú';
+
+  @override
+  String get notesPinned => 'Đã ghim';
+
+  @override
+  String get notesRecent => 'Gần đây';
+
+  @override
+  String get notesResults => 'Kết quả tìm kiếm';
+
+  @override
+  String get notesNoResults => 'Không tìm thấy ghi chú';
+
+  @override
+  String get notesClearSearch => 'Xóa nội dung tìm kiếm';
+
+  @override
+  String get notesTitle => 'Tiêu đề';
+
+  @override
+  String get notesBody => 'Viết điều bạn đang nghĩ…';
+
+  @override
+  String get notesSaving => 'Đang lưu…';
+
+  @override
+  String get notesSaveError =>
+      'Không thể lưu ghi chú. Nội dung vẫn còn trong trình soạn thảo.';
+
+  @override
+  String get notesPin => 'Ghim ghi chú';
+
+  @override
+  String get notesUnpin => 'Bỏ ghim ghi chú';
+
+  @override
+  String get notesDelete => 'Xóa ghi chú';
+
+  @override
+  String get notesDeleteTitle => 'Xóa ghi chú này?';
+
+  @override
+  String get notesDeleteBody =>
+      'Ghi chú và các liên kết của ghi chú sẽ bị xóa. Nhật ký và việc cần làm vẫn được giữ nguyên.';
+
+  @override
+  String get notesActionError => 'Không thể cập nhật ghi chú. Hãy thử lại.';
+
+  @override
+  String get notesEmptyError => 'Thêm tiêu đề hoặc nội dung để lưu ghi chú.';
+
+  @override
+  String get notesEdit => 'Sửa ghi chú';
+
+  @override
+  String get noteLink => 'Liên kết';
+
+  @override
+  String get noteLinkTitle => 'Liên kết ghi chú';
+
+  @override
+  String get noteLinkHint => 'Bạn có thể thêm nhiều liên kết.';
+
+  @override
+  String get noteUnlink => 'Hủy liên kết';
+
+  @override
+  String get noteLinkTask => 'Chọn việc cần làm';
+
+  @override
+  String get noteLinkArea => 'Chọn lĩnh vực';
+
+  @override
+  String get noteLinkDay => 'Chọn ngày';
+
+  @override
+  String get noteLinkSeries => 'Cả chuỗi';
+
+  @override
+  String get noteLinkOnce => 'Chỉ lần này';
+
+  @override
+  String get noteLinkDayHint =>
+      'Liên kết với một ngày sẽ không làm thay đổi điểm hoặc số liệu thống kê của ngày đó.';
+
+  @override
+  String get noteLinkNoResults => 'Không có kết quả';
+
+  @override
+  String get notesForDay => 'Ghi chú trong ngày';
+
+  @override
+  String get notesAll => 'Tất cả ghi chú';
+
+  @override
+  String get notesLinkExisting => 'Liên kết ghi chú có sẵn';
+
+  @override
+  String get notesNoneForDay => 'Chưa có ghi chú nào cho ngày này';
+
+  @override
+  String get notesLinkEmpty => 'Không có ghi chú nào khác để liên kết';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'Ghi chú vẫn có trong danh sách. Các liên kết khác vẫn được giữ nguyên.';
+
+  @override
+  String get notesForDayFilter => 'Ngày này';
+
+  @override
+  String get notesForArea => 'Ghi chú theo mục';
+
+  @override
+  String get notesAllInArea => 'Tất cả trong mục';
+
+  @override
+  String notesOnDate(String date) {
+    return 'Ngày $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'Mục này chưa có ghi chú nào';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'Mục này không có ghi chú nào cho ngày đã chọn';
+
+  @override
+  String get notesUnlinkAreaHint =>
+      'Ghi chú và các liên kết khác vẫn được giữ lại.';
+
+  @override
+  String get notesInactiveArea =>
+      'Mục này đã bị ẩn hoặc xóa. Hãy khôi phục mục trong “Ngày của tôi” để liên kết ghi chú.';
+
+  @override
+  String get notesCreateHere => 'Tạo tại đây';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Thêm mục trong phần “Ngày” để liên kết ghi chú.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'Ghi chú sẽ được liên kết với cả mục này và ngày đã chọn.';
+
+  @override
+  String get notesForTask => 'Ghi chú cho việc cần làm';
+
+  @override
+  String get notesThisOccurrence => 'Lần này';
+
+  @override
+  String get notesNoneForTask => 'Việc này chưa có ghi chú nào';
+
+  @override
+  String get notesNoneForOccurrence => 'Chưa có ghi chú nào cho lần này';
+
+  @override
+  String get notesNoneForSeries => 'Chưa có ghi chú nào cho cả chuỗi';
+
+  @override
+  String get notesUnlinkTaskHint =>
+      'Ghi chú và các liên kết khác vẫn được giữ lại.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'Ghi chú sẽ không còn dùng chung cho cả chuỗi. Các liên kết với từng lần lặp riêng vẫn được giữ lại.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'Ghi chú sẽ có sẵn mỗi lần việc này lặp lại.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'Ghi chú sẽ chỉ được liên kết với lần này.';
+
+  @override
+  String get notesTaskUnavailable => 'Lần lặp này không còn khả dụng.';
+
+  @override
+  String get notesTaskCalendarHint => 'Chọn ngày đã lên lịch cho việc này.';
+
+  @override
+  String get notesTextMode => 'Văn bản';
+
+  @override
+  String get notesReadMode => 'Đọc';
+
+  @override
+  String get notesFormatting => 'Định dạng';
+
+  @override
+  String get notesPlain => 'Không định dạng';
+
+  @override
+  String get notesHeading => 'Tiêu đề';
+
+  @override
+  String get notesBold => 'In đậm';
+
+  @override
+  String get notesItalic => 'In nghiêng';
+
+  @override
+  String get notesBullets => 'Danh sách dấu đầu dòng';
+
+  @override
+  String get notesNumbered => 'Danh sách đánh số';
+
+  @override
+  String get notesChecklist => 'Danh sách kiểm tra';
+
+  @override
+  String get notesQuote => 'Trích dẫn';
+
+  @override
+  String get notesCode => 'Mã';
+
+  @override
+  String get notesStrike => 'Gạch ngang';
+
+  @override
+  String get notesLargerText => 'Phóng to chữ';
+
+  @override
+  String get notesNormalText => 'Cỡ chữ thông thường';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done trên $total';
+  }
+
+  @override
+  String get notesUndo => 'Hoàn tác';
+
+  @override
+  String get notesRedo => 'Làm lại';
+
+  @override
+  String get notesImportFile => 'Nhập .md';
+
+  @override
+  String get notesExportFile => 'Lưu dạng .md';
+
+  @override
+  String get notesFilePreview => 'Chỉ đọc';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti sẽ thêm một bản sao. Tệp gốc vẫn được giữ nguyên.';
+
+  @override
+  String get notesFileAdd => 'Thêm vào ghi chú';
+
+  @override
+  String get notesFileInvalid =>
+      'Chọn tệp văn bản .md hoặc .markdown có mã hóa UTF-8.';
+
+  @override
+  String get notesFileTooLarge => 'Chọn tệp có dung lượng tối đa 2 MB.';
+
+  @override
+  String get notesFileEmpty => 'Tệp không có văn bản.';
+
+  @override
+  String get notesFileReadError => 'Không thể đọc tệp.';
+
+  @override
+  String get notesFileChooseAnother => 'Chọn tệp khác';
+
+  @override
+  String get notesFileWriteError =>
+      'Không thể lưu tệp. Hãy chọn vị trí khác hoặc thử lại.';
+
+  @override
+  String get notesFileSaved => 'Đã lưu tệp';
+
+  @override
+  String get notesFileExportTitle => 'Lưu thành tệp';
+
+  @override
+  String get notesFileExportHint =>
+      'Tệp sẽ chỉ chứa tiêu đề và nội dung văn bản. Các liên kết vẫn nằm trong Denoti. Mật khẩu ứng dụng sẽ không bảo vệ tệp này.';
+
+  @override
+  String get notesFileBack => 'Quay lại ghi chú';
+
+  @override
+  String get notesFileName => 'Tên tệp';
+
+  @override
+  String get notesFileDuplicate =>
+      'Ghi chú này đã có. Nếu tiếp tục, một bản sao khác sẽ được tạo.';
+
+  @override
+  String get notesFileUnsupported => 'Thiết bị này không hỗ trợ chọn tệp.';
 }

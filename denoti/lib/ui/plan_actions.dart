@@ -1,6 +1,6 @@
 part of 'plans_page.dart';
 
-enum _Action { edit, remove }
+enum _Action { edit, notes, remove }
 
 const _danger = Color(0xffff93aa);
 
@@ -97,6 +97,13 @@ Future<_Action?> _chooseAction(
         key: 'plan-action-edit',
         label: s.planEdit,
         icon: Icons.edit_outlined,
+        color: _lavender,
+      ),
+      (
+        result: _Action.notes,
+        key: 'plan-action-notes',
+        label: s.notesForTask,
+        icon: Icons.note_alt_outlined,
         color: _lavender,
       ),
       (

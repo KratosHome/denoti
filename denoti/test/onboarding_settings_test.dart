@@ -76,7 +76,7 @@ void main() {
     const draft = 'Прогулянка перед сном';
     await t.enterText(_key('day-note'), draft);
     await t.pumpAndSettle();
-    await t.choose(_key('tab-3'));
+    await t.choose(_key('tab-4'));
     expect(find.text(s.settingsJournal), findsOneWidget);
     expect(find.text(s.settingsData), findsOneWidget);
     for (final name in ['areas', 'trackers', 'sounds', 'language', 'storage']) {
@@ -99,7 +99,7 @@ void main() {
     expect(store.language, 'en');
     await t.choose(find.text(t.strings.sync));
     await t.choose(find.text(t.strings.goJournal));
-    await t.choose(_key('tab-3'));
+    await t.choose(_key('tab-4'));
     await t.choose(_key('settings-language'));
     await t.choose(_key('language-ar'));
     expect(store.language, 'ar');
@@ -126,13 +126,13 @@ void main() {
     await t.choose(_key('tab-1'));
     await t.choose(_key('plans-alarms'));
     expect(_key('alarm-add'), findsOneWidget);
-    await t.choose(_key('tab-3'));
+    await t.choose(_key('tab-4'));
     await t.choose(_key('settings-reminders'));
     expect(_key('reminder-add'), findsOneWidget);
     expect(_key('alarm-add'), findsNothing);
     await t.choose(_key('plans-tasks'));
     expect(_key('plan-add'), findsOneWidget);
-    await t.choose(_key('tab-3'));
+    await t.choose(_key('tab-4'));
     await t.choose(_key('settings-reminders'));
     expect(_key('reminder-add'), findsOneWidget);
   });
@@ -157,13 +157,13 @@ void main() {
       ),
     );
     await t.open(store, const Size(402, 874));
-    await t.choose(_key('tab-3'));
+    await t.choose(_key('tab-4'));
     final s = t.strings;
     expect(find.text('${s.activeReminders} · 1'), findsOneWidget);
     for (final count in [0, 1]) {
       await t.choose(_key('settings-reminders'));
       await t.choose(_key('reminder-toggle-$id'));
-      await t.choose(_key('tab-3'));
+      await t.choose(_key('tab-4'));
       expect(find.text('${s.activeReminders} · $count'), findsOneWidget);
     }
   });
@@ -173,7 +173,7 @@ void main() {
   ) async {
     store.markStarted();
     await t.open(store, const Size(402, 874));
-    await t.choose(_key('tab-3'));
+    await t.choose(_key('tab-4'));
     final s = t.strings;
     expect(find.text(s.settingsSystemSounds), findsOneWidget);
     for (final (sound, summary) in [
@@ -201,7 +201,7 @@ void main() {
         final isMac = platform == TargetPlatform.macOS;
         expect(find.text(isMac ? s.localMac : s.localPhone), findsOneWidget);
         await t.choose(find.text(s.start));
-        await t.choose(_key('tab-3'));
+        await t.choose(_key('tab-4'));
         await t.choose(_key('settings-storage'));
         expect(
           find.text(isMac ? s.settingsMac : s.settingsPhone),

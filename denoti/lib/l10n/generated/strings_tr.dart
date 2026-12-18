@@ -1159,7 +1159,7 @@ class StringsTr extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'O güne ait ruh hâli, notlar, alan puanları ve taslak silinecek. Özel geçmişin korunacak. Bu işlem geri alınamaz.';
+      'O güne ait ruh hâli, günlük metni, alan puanları ve yorumları ile taslak silinecek. Bağlı notlar ve özel geçmişin korunacak. Bu işlem geri alınamaz.';
 
   @override
   String get dayDeleted => 'Kayıt silindi';
@@ -2218,4 +2218,311 @@ class StringsTr extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Başlangıç tarihi olarak son günü veya daha önceki bir günü seç.';
+
+  @override
+  String get notesCreate => 'Not oluştur';
+
+  @override
+  String get notesEmptyTitle => 'İlk düşünceni yaz';
+
+  @override
+  String get notesEmptyBody =>
+      'Birkaç kelimeyle başla. Notların bu cihazda saklanır.';
+
+  @override
+  String get notesSearch => 'Notlarda ara';
+
+  @override
+  String get notesPinned => 'Sabitlenenler';
+
+  @override
+  String get notesRecent => 'Son notlar';
+
+  @override
+  String get notesResults => 'Arama sonuçları';
+
+  @override
+  String get notesNoResults => 'Not bulunamadı';
+
+  @override
+  String get notesClearSearch => 'Aramayı temizle';
+
+  @override
+  String get notesTitle => 'Başlık';
+
+  @override
+  String get notesBody => 'Aklındakini yaz…';
+
+  @override
+  String get notesSaving => 'Kaydediliyor…';
+
+  @override
+  String get notesSaveError =>
+      'Not kaydedilemedi. Yazdıkların hâlâ düzenleyicide.';
+
+  @override
+  String get notesPin => 'Notu sabitle';
+
+  @override
+  String get notesUnpin => 'Sabitlemeyi kaldır';
+
+  @override
+  String get notesDelete => 'Notu sil';
+
+  @override
+  String get notesDeleteTitle => 'Bu not silinsin mi?';
+
+  @override
+  String get notesDeleteBody =>
+      'Not ve bağlantıları silinecek. Günlüğün ve görevlerin değişmeyecek.';
+
+  @override
+  String get notesActionError => 'Notlar güncellenemedi. Tekrar dene.';
+
+  @override
+  String get notesEmptyError => 'Notu kaydetmek için başlık veya metin ekle.';
+
+  @override
+  String get notesEdit => 'Notu düzenle';
+
+  @override
+  String get noteLink => 'Bağla';
+
+  @override
+  String get noteLinkTitle => 'Notu bağla';
+
+  @override
+  String get noteLinkHint => 'Birden fazla bağlantı ekleyebilirsin.';
+
+  @override
+  String get noteUnlink => 'Bağlantıyı kaldır';
+
+  @override
+  String get noteLinkTask => 'Görev seç';
+
+  @override
+  String get noteLinkArea => 'Alan seç';
+
+  @override
+  String get noteLinkDay => 'Gün seç';
+
+  @override
+  String get noteLinkSeries => 'Tüm seri';
+
+  @override
+  String get noteLinkOnce => 'Yalnızca bu sefer';
+
+  @override
+  String get noteLinkDayHint =>
+      'Bir güne bağlantı eklemek o günün puanını veya istatistiklerini değiştirmez.';
+
+  @override
+  String get noteLinkNoResults => 'Sonuç bulunamadı';
+
+  @override
+  String get notesForDay => 'Günün notları';
+
+  @override
+  String get notesAll => 'Tüm notlar';
+
+  @override
+  String get notesLinkExisting => 'Mevcut notu bağla';
+
+  @override
+  String get notesNoneForDay => 'Bu güne ait henüz not yok';
+
+  @override
+  String get notesLinkEmpty => 'Bağlanabilecek başka not yok';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'Not listede kalacak. Diğer bağlantılar korunacak.';
+
+  @override
+  String get notesForDayFilter => 'Bu gün';
+
+  @override
+  String get notesForArea => 'Alan notları';
+
+  @override
+  String get notesAllInArea => 'Alandaki tümü';
+
+  @override
+  String notesOnDate(String date) {
+    return '$date için';
+  }
+
+  @override
+  String get notesNoneForArea => 'Bu alanda henüz not yok';
+
+  @override
+  String get notesNoneForAreaDay => 'Bu alanda seçilen güne ait not yok';
+
+  @override
+  String get notesUnlinkAreaHint => 'Not ve diğer bağlantıları korunacak.';
+
+  @override
+  String get notesInactiveArea =>
+      'Bu alan gizlenmiş veya silinmiş. Not bağlamak için alanı “Günüm” bölümüne geri ekle.';
+
+  @override
+  String get notesCreateHere => 'Burada oluştur';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Not bağlamak için “Gün” bölümünde bir alan ekle.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'Not hem alana hem de seçilen güne bağlanacak.';
+
+  @override
+  String get notesForTask => 'Görev notları';
+
+  @override
+  String get notesThisOccurrence => 'Bu tekrar';
+
+  @override
+  String get notesNoneForTask => 'Bu göreve ait henüz not yok';
+
+  @override
+  String get notesNoneForOccurrence => 'Bu tekrara ait henüz not yok';
+
+  @override
+  String get notesNoneForSeries => 'Tüm seriye bağlı henüz not yok';
+
+  @override
+  String get notesUnlinkTaskHint => 'Not ve diğer bağlantıları korunacak.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'Not artık tüm seri için geçerli olmayacak. Tek tek tekrarlara verilen bağlantılar korunacak.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'Not bu görevin her tekrarında kullanılabilecek.';
+
+  @override
+  String get notesAttachOccurrenceHint => 'Not yalnızca bu tekrara bağlanacak.';
+
+  @override
+  String get notesTaskUnavailable => 'Bu tekrar artık kullanılamıyor.';
+
+  @override
+  String get notesTaskCalendarHint => 'Görevin planlandığı bir gün seç.';
+
+  @override
+  String get notesTextMode => 'Metin';
+
+  @override
+  String get notesReadMode => 'Oku';
+
+  @override
+  String get notesFormatting => 'Biçimlendirme';
+
+  @override
+  String get notesPlain => 'Biçimlendirmesiz';
+
+  @override
+  String get notesHeading => 'Başlık';
+
+  @override
+  String get notesBold => 'Kalın';
+
+  @override
+  String get notesItalic => 'İtalik';
+
+  @override
+  String get notesBullets => 'Madde işaretli liste';
+
+  @override
+  String get notesNumbered => 'Numaralı liste';
+
+  @override
+  String get notesChecklist => 'Kontrol listesi';
+
+  @override
+  String get notesQuote => 'Alıntı';
+
+  @override
+  String get notesCode => 'Kod';
+
+  @override
+  String get notesStrike => 'Üstü çizili';
+
+  @override
+  String get notesLargerText => 'Metni büyüt';
+
+  @override
+  String get notesNormalText => 'Normal metin boyutu';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get notesUndo => 'Geri al';
+
+  @override
+  String get notesRedo => 'Yinele';
+
+  @override
+  String get notesImportFile => '.md içe aktar';
+
+  @override
+  String get notesExportFile => '.md olarak kaydet';
+
+  @override
+  String get notesFilePreview => 'Salt okunur';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti bir kopya ekleyecek. Özgün dosya değişmeyecek.';
+
+  @override
+  String get notesFileAdd => 'Notlara ekle';
+
+  @override
+  String get notesFileInvalid =>
+      'UTF-8 kodlamalı bir .md veya .markdown metin dosyası seç.';
+
+  @override
+  String get notesFileTooLarge => 'En fazla 2 MB boyutunda bir dosya seç.';
+
+  @override
+  String get notesFileEmpty => 'Dosyada metin yok.';
+
+  @override
+  String get notesFileReadError => 'Dosya okunamadı.';
+
+  @override
+  String get notesFileChooseAnother => 'Başka dosya seç';
+
+  @override
+  String get notesFileWriteError =>
+      'Dosya kaydedilemedi. Başka bir konum seç veya yeniden dene.';
+
+  @override
+  String get notesFileSaved => 'Dosya kaydedildi';
+
+  @override
+  String get notesFileExportTitle => 'Dosya olarak kaydet';
+
+  @override
+  String get notesFileExportHint =>
+      'Dosyada yalnızca başlık ve metin yer alacak. Bağlantılar Denoti’de kalacak. Uygulama parolan dosyayı korumayacak.';
+
+  @override
+  String get notesFileBack => 'Nota dön';
+
+  @override
+  String get notesFileName => 'Dosya adı';
+
+  @override
+  String get notesFileDuplicate =>
+      'Bu not zaten var. Devam edersen bir kopya daha oluşturulacak.';
+
+  @override
+  String get notesFileUnsupported => 'Bu cihazda dosya seçilemiyor.';
 }

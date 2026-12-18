@@ -179,7 +179,7 @@ void main() {
       drawing,
     );
 
-    await t.choose('tab-2');
+    await t.choose('tab-3');
     await t.choose('stats-calendar');
     await t.choose('calendar-details');
     expect(find.text(text), findsWidgets);
@@ -311,7 +311,7 @@ void main() {
     await t.choose('save-day');
     await t.choose('day-1');
     expect(_key('day-attachment-ink'), findsNothing);
-    await t.choose('tab-2');
+    await t.choose('tab-3');
     await t.choose('stats-calendar');
     final iso = day.toIso8601String().substring(0, 10);
     await t.choose('calendar-day-$iso');

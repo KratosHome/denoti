@@ -252,7 +252,7 @@ void main() {
     await tester.tapItem('mood-4');
     await tester.tapItem('save-day');
     expect(store.readBetween(today, today)[today]?.mood, 4);
-    await tester.tapItem('tab-2');
+    await tester.tapItem('tab-3');
     await tester.tapItem('stats-calendar');
     expect(_key('calendar-area-extra42'), findsOneWidget);
     await tester.tapItem('tab-0');

@@ -1158,7 +1158,7 @@ class StringsPl extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Nastrój, notatki, oceny sfer życia i szkic z tego dnia zostaną usunięte. Prywatna historia pozostanie bez zmian. Tej czynności nie można cofnąć.';
+      'Nastrój, treść wpisu, oceny i komentarze do sfer życia oraz szkic z tego dnia zostaną usunięte. Powiązane notatki i prywatna historia pozostaną bez zmian. Tej czynności nie można cofnąć.';
 
   @override
   String get dayDeleted => 'Wpis usunięty';
@@ -2224,4 +2224,319 @@ class StringsPl extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Wybierz datę rozpoczęcia nie późniejszą niż data zakończenia.';
+
+  @override
+  String get notesCreate => 'Utwórz notatkę';
+
+  @override
+  String get notesEmptyTitle => 'Zapisz pierwszą myśl';
+
+  @override
+  String get notesEmptyBody =>
+      'Zacznij od kilku słów. Notatki są przechowywane na tym urządzeniu.';
+
+  @override
+  String get notesSearch => 'Szukaj w notatkach';
+
+  @override
+  String get notesPinned => 'Przypięte';
+
+  @override
+  String get notesRecent => 'Ostatnie';
+
+  @override
+  String get notesResults => 'Wyniki wyszukiwania';
+
+  @override
+  String get notesNoResults => 'Nie znaleziono notatek';
+
+  @override
+  String get notesClearSearch => 'Wyczyść wyszukiwanie';
+
+  @override
+  String get notesTitle => 'Tytuł';
+
+  @override
+  String get notesBody => 'Zapisz swoją myśl…';
+
+  @override
+  String get notesSaving => 'Zapisywanie…';
+
+  @override
+  String get notesSaveError =>
+      'Nie udało się zapisać notatki. Tekst nadal jest w edytorze.';
+
+  @override
+  String get notesPin => 'Przypnij notatkę';
+
+  @override
+  String get notesUnpin => 'Odepnij notatkę';
+
+  @override
+  String get notesDelete => 'Usuń notatkę';
+
+  @override
+  String get notesDeleteTitle => 'Usunąć tę notatkę?';
+
+  @override
+  String get notesDeleteBody =>
+      'Notatka i jej powiązania zostaną usunięte. Dziennik i zadania pozostaną bez zmian.';
+
+  @override
+  String get notesActionError =>
+      'Nie udało się zaktualizować notatek. Spróbuj ponownie.';
+
+  @override
+  String get notesEmptyError => 'Dodaj tytuł lub tekst, aby zapisać notatkę.';
+
+  @override
+  String get notesEdit => 'Edytuj notatkę';
+
+  @override
+  String get noteLink => 'Powiąż';
+
+  @override
+  String get noteLinkTitle => 'Powiąż notatkę';
+
+  @override
+  String get noteLinkHint => 'Możesz dodać kilka powiązań.';
+
+  @override
+  String get noteUnlink => 'Usuń powiązanie';
+
+  @override
+  String get noteLinkTask => 'Wybierz zadanie';
+
+  @override
+  String get noteLinkArea => 'Wybierz sferę';
+
+  @override
+  String get noteLinkDay => 'Wybierz dzień';
+
+  @override
+  String get noteLinkSeries => 'Cała seria';
+
+  @override
+  String get noteLinkOnce => 'Tylko to wystąpienie';
+
+  @override
+  String get noteLinkDayHint =>
+      'Powiązanie z dniem nie wpłynie na jego ocenę ani statystyki.';
+
+  @override
+  String get noteLinkNoResults => 'Brak wyników';
+
+  @override
+  String get notesForDay => 'Notatki z tego dnia';
+
+  @override
+  String get notesAll => 'Wszystkie notatki';
+
+  @override
+  String get notesLinkExisting => 'Powiąż istniejącą notatkę';
+
+  @override
+  String get notesNoneForDay => 'Nie ma jeszcze notatek na ten dzień';
+
+  @override
+  String get notesLinkEmpty => 'Nie ma innych notatek do powiązania';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'Notatka pozostanie na liście. Pozostałe powiązania zostaną zachowane.';
+
+  @override
+  String get notesForDayFilter => 'Ten dzień';
+
+  @override
+  String get notesForArea => 'Notatki ze sfery';
+
+  @override
+  String get notesAllInArea => 'Wszystkie w sferze';
+
+  @override
+  String notesOnDate(String date) {
+    return 'Z $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'W tej sferze nie ma jeszcze notatek';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'W tej sferze nie ma notatek z wybranego dnia';
+
+  @override
+  String get notesUnlinkAreaHint =>
+      'Notatka i pozostałe powiązania zostaną zachowane.';
+
+  @override
+  String get notesInactiveArea =>
+      'Ta sfera jest ukryta lub usunięta. Przywróć ją w sekcji „Mój dzień”, aby powiązać z nią notatki.';
+
+  @override
+  String get notesCreateHere => 'Utwórz tutaj';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Dodaj sferę w sekcji „Dzień”, aby powiązać z nią notatki.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'Notatka zostanie powiązana zarówno ze sferą, jak i z wybranym dniem.';
+
+  @override
+  String get notesForTask => 'Notatki do zadania';
+
+  @override
+  String get notesThisOccurrence => 'To wystąpienie';
+
+  @override
+  String get notesNoneForTask => 'To zadanie nie ma jeszcze notatek';
+
+  @override
+  String get notesNoneForOccurrence =>
+      'Nie ma jeszcze notatek do tego wystąpienia';
+
+  @override
+  String get notesNoneForSeries => 'Nie ma jeszcze notatek dla całej serii';
+
+  @override
+  String get notesUnlinkTaskHint =>
+      'Notatka i pozostałe powiązania zostaną zachowane.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'Notatka nie będzie już wspólna dla całej serii. Powiązania z poszczególnymi wystąpieniami zostaną zachowane.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'Notatka będzie dostępna dla każdego wystąpienia tego zadania.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'Notatka zostanie powiązana tylko z tym wystąpieniem.';
+
+  @override
+  String get notesTaskUnavailable => 'To wystąpienie nie jest już dostępne.';
+
+  @override
+  String get notesTaskCalendarHint =>
+      'Wybierz dzień, na który zaplanowano zadanie.';
+
+  @override
+  String get notesTextMode => 'Tekst';
+
+  @override
+  String get notesReadMode => 'Czytaj';
+
+  @override
+  String get notesFormatting => 'Formatowanie';
+
+  @override
+  String get notesPlain => 'Bez formatowania';
+
+  @override
+  String get notesHeading => 'Nagłówek';
+
+  @override
+  String get notesBold => 'Pogrubienie';
+
+  @override
+  String get notesItalic => 'Kursywa';
+
+  @override
+  String get notesBullets => 'Lista punktowana';
+
+  @override
+  String get notesNumbered => 'Lista numerowana';
+
+  @override
+  String get notesChecklist => 'Lista kontrolna';
+
+  @override
+  String get notesQuote => 'Cytat';
+
+  @override
+  String get notesCode => 'Kod';
+
+  @override
+  String get notesStrike => 'Przekreślenie';
+
+  @override
+  String get notesLargerText => 'Powiększ tekst';
+
+  @override
+  String get notesNormalText => 'Zwykły rozmiar tekstu';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done z $total';
+  }
+
+  @override
+  String get notesUndo => 'Cofnij';
+
+  @override
+  String get notesRedo => 'Ponów';
+
+  @override
+  String get notesImportFile => 'Importuj .md';
+
+  @override
+  String get notesExportFile => 'Zapisz jako .md';
+
+  @override
+  String get notesFilePreview => 'Tylko do odczytu';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti doda kopię. Oryginalny plik pozostanie bez zmian.';
+
+  @override
+  String get notesFileAdd => 'Dodaj do notatek';
+
+  @override
+  String get notesFileInvalid =>
+      'Wybierz plik tekstowy .md lub .markdown w kodowaniu UTF-8.';
+
+  @override
+  String get notesFileTooLarge => 'Wybierz plik o rozmiarze do 2 MB.';
+
+  @override
+  String get notesFileEmpty => 'Plik nie zawiera tekstu.';
+
+  @override
+  String get notesFileReadError => 'Nie udało się odczytać pliku.';
+
+  @override
+  String get notesFileChooseAnother => 'Wybierz inny plik';
+
+  @override
+  String get notesFileWriteError =>
+      'Nie udało się zapisać pliku. Wybierz inną lokalizację lub spróbuj ponownie.';
+
+  @override
+  String get notesFileSaved => 'Zapisano plik';
+
+  @override
+  String get notesFileExportTitle => 'Zapisz jako plik';
+
+  @override
+  String get notesFileExportHint =>
+      'Plik będzie zawierał tylko tytuł i tekst. Powiązania pozostaną w Denoti. Hasło aplikacji nie będzie chronić pliku.';
+
+  @override
+  String get notesFileBack => 'Wróć do notatki';
+
+  @override
+  String get notesFileName => 'Nazwa pliku';
+
+  @override
+  String get notesFileDuplicate =>
+      'Taka notatka już istnieje. Jeśli chcesz kontynuować, powstanie kolejna kopia.';
+
+  @override
+  String get notesFileUnsupported =>
+      'Na tym urządzeniu nie można wybierać plików.';
 }

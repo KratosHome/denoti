@@ -1160,7 +1160,7 @@ class StringsRu extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Настроение, заметки, оценки сфер и черновик за этот день будут удалены. Личная история сохранится. Это действие нельзя отменить.';
+      'Настроение, текст записи, оценки и комментарии по сферам и черновик за этот день будут удалены. Привязанные заметки и личная история сохранятся. Это действие нельзя отменить.';
 
   @override
   String get dayDeleted => 'Запись удалена';
@@ -2223,4 +2223,317 @@ class StringsRu extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Выбери дату начала не позднее последнего дня.';
+
+  @override
+  String get notesCreate => 'Создать заметку';
+
+  @override
+  String get notesEmptyTitle => 'Запиши первую мысль';
+
+  @override
+  String get notesEmptyBody =>
+      'Начни с нескольких слов. Заметки хранятся на этом устройстве.';
+
+  @override
+  String get notesSearch => 'Поиск в заметках';
+
+  @override
+  String get notesPinned => 'Закреплённые';
+
+  @override
+  String get notesRecent => 'Недавние';
+
+  @override
+  String get notesResults => 'Результаты поиска';
+
+  @override
+  String get notesNoResults => 'Заметки не найдены';
+
+  @override
+  String get notesClearSearch => 'Очистить поиск';
+
+  @override
+  String get notesTitle => 'Заголовок';
+
+  @override
+  String get notesBody => 'Запиши свою мысль…';
+
+  @override
+  String get notesSaving => 'Сохранение…';
+
+  @override
+  String get notesSaveError =>
+      'Не удалось сохранить заметку. Текст остался в редакторе.';
+
+  @override
+  String get notesPin => 'Закрепить заметку';
+
+  @override
+  String get notesUnpin => 'Открепить заметку';
+
+  @override
+  String get notesDelete => 'Удалить заметку';
+
+  @override
+  String get notesDeleteTitle => 'Удалить эту заметку?';
+
+  @override
+  String get notesDeleteBody =>
+      'Заметка и её связи будут удалены. Дневник и задачи останутся без изменений.';
+
+  @override
+  String get notesActionError =>
+      'Не удалось обновить заметки. Попробуй ещё раз.';
+
+  @override
+  String get notesEmptyError =>
+      'Добавь заголовок или текст, чтобы сохранить заметку.';
+
+  @override
+  String get notesEdit => 'Изменить заметку';
+
+  @override
+  String get noteLink => 'Привязать';
+
+  @override
+  String get noteLinkTitle => 'Привязать заметку';
+
+  @override
+  String get noteLinkHint => 'Можно добавить несколько связей.';
+
+  @override
+  String get noteUnlink => 'Отвязать';
+
+  @override
+  String get noteLinkTask => 'Выбрать задачу';
+
+  @override
+  String get noteLinkArea => 'Выбрать сферу';
+
+  @override
+  String get noteLinkDay => 'Выбрать день';
+
+  @override
+  String get noteLinkSeries => 'Вся серия';
+
+  @override
+  String get noteLinkOnce => 'Только этот повтор';
+
+  @override
+  String get noteLinkDayHint =>
+      'Привязка к дню не изменит его оценку и статистику.';
+
+  @override
+  String get noteLinkNoResults => 'Ничего не найдено';
+
+  @override
+  String get notesForDay => 'Заметки за день';
+
+  @override
+  String get notesAll => 'Все заметки';
+
+  @override
+  String get notesLinkExisting => 'Привязать существующую';
+
+  @override
+  String get notesNoneForDay => 'На этот день пока нет заметок';
+
+  @override
+  String get notesLinkEmpty => 'Нет других заметок для привязки';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'Заметка останется в списке. Остальные привязки сохранятся.';
+
+  @override
+  String get notesForDayFilter => 'За день';
+
+  @override
+  String get notesForArea => 'Заметки сферы';
+
+  @override
+  String get notesAllInArea => 'Все в сфере';
+
+  @override
+  String notesOnDate(String date) {
+    return 'За $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'В этой сфере пока нет заметок';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'В этой сфере нет заметок за выбранный день';
+
+  @override
+  String get notesUnlinkAreaHint => 'Заметка и остальные связи сохранятся.';
+
+  @override
+  String get notesInactiveArea =>
+      'Сфера скрыта или удалена. Чтобы привязывать заметки, верни её в раздел «Мой день».';
+
+  @override
+  String get notesCreateHere => 'Создать здесь';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Добавь сферу в разделе «День», чтобы привязывать заметки.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'Заметка будет привязана и к сфере, и к выбранному дню.';
+
+  @override
+  String get notesForTask => 'Заметки задачи';
+
+  @override
+  String get notesThisOccurrence => 'Этот повтор';
+
+  @override
+  String get notesNoneForTask => 'У этой задачи пока нет заметок';
+
+  @override
+  String get notesNoneForOccurrence => 'Для этого повтора пока нет заметок';
+
+  @override
+  String get notesNoneForSeries => 'Для всей серии пока нет заметок';
+
+  @override
+  String get notesUnlinkTaskHint => 'Заметка и остальные связи сохранятся.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'Заметка больше не будет общей для всей серии. Отдельные привязки к повторам сохранятся.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'Заметка будет доступна для всех повторов этой задачи.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'Заметка будет привязана только к этому повтору.';
+
+  @override
+  String get notesTaskUnavailable => 'Этот повтор больше недоступен.';
+
+  @override
+  String get notesTaskCalendarHint =>
+      'Выбери день, на который запланирована задача.';
+
+  @override
+  String get notesTextMode => 'Текст';
+
+  @override
+  String get notesReadMode => 'Читать';
+
+  @override
+  String get notesFormatting => 'Форматирование';
+
+  @override
+  String get notesPlain => 'Без форматирования';
+
+  @override
+  String get notesHeading => 'Заголовок';
+
+  @override
+  String get notesBold => 'Жирный';
+
+  @override
+  String get notesItalic => 'Курсив';
+
+  @override
+  String get notesBullets => 'Маркированный список';
+
+  @override
+  String get notesNumbered => 'Нумерованный список';
+
+  @override
+  String get notesChecklist => 'Чек-лист';
+
+  @override
+  String get notesQuote => 'Цитата';
+
+  @override
+  String get notesCode => 'Код';
+
+  @override
+  String get notesStrike => 'Зачёркнутый';
+
+  @override
+  String get notesLargerText => 'Увеличить текст';
+
+  @override
+  String get notesNormalText => 'Обычный размер текста';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done из $total';
+  }
+
+  @override
+  String get notesUndo => 'Отменить действие';
+
+  @override
+  String get notesRedo => 'Повторить действие';
+
+  @override
+  String get notesImportFile => 'Импортировать .md';
+
+  @override
+  String get notesExportFile => 'Сохранить .md';
+
+  @override
+  String get notesFilePreview => 'Только чтение';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti добавит копию. Исходный файл останется без изменений.';
+
+  @override
+  String get notesFileAdd => 'Добавить в заметки';
+
+  @override
+  String get notesFileInvalid =>
+      'Выбери текстовый файл .md или .markdown в кодировке UTF-8.';
+
+  @override
+  String get notesFileTooLarge => 'Выбери файл размером до 2 МБ.';
+
+  @override
+  String get notesFileEmpty => 'В файле нет текста.';
+
+  @override
+  String get notesFileReadError => 'Не удалось прочитать файл.';
+
+  @override
+  String get notesFileChooseAnother => 'Выбрать другой файл';
+
+  @override
+  String get notesFileWriteError =>
+      'Не удалось сохранить файл. Выбери другое место или попробуй ещё раз.';
+
+  @override
+  String get notesFileSaved => 'Файл сохранён';
+
+  @override
+  String get notesFileExportTitle => 'Сохранить как файл';
+
+  @override
+  String get notesFileExportHint =>
+      'В файле будут только заголовок и текст. Привязки останутся в Denoti. Пароль приложения не будет защищать файл.';
+
+  @override
+  String get notesFileBack => 'К заметке';
+
+  @override
+  String get notesFileName => 'Имя файла';
+
+  @override
+  String get notesFileDuplicate =>
+      'Такая заметка уже есть. Если продолжить, появится ещё одна копия.';
+
+  @override
+  String get notesFileUnsupported =>
+      'На этом устройстве выбор файлов недоступен.';
 }

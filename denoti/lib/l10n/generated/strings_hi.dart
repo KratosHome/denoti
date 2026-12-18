@@ -1157,7 +1157,7 @@ class StringsHi extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'इस दिन का मूड, नोट्स, अलग-अलग पहलुओं की रेटिंग और ड्राफ़्ट मिट जाएँगे। निजी इतिहास बना रहेगा। इस कार्रवाई को वापस नहीं लिया जा सकता।';
+      'इस दिन का मूड, डायरी का टेक्स्ट, अलग-अलग पहलुओं की रेटिंग और टिप्पणियाँ और ड्राफ़्ट मिट जाएँगे। जुड़े हुए नोट्स और निजी इतिहास बने रहेंगे। इस कार्रवाई को वापस नहीं लिया जा सकता।';
 
   @override
   String get dayDeleted => 'प्रविष्टि मिटा दी गई';
@@ -2220,4 +2220,315 @@ class StringsHi extends Strings {
   @override
   String get scheduleStartInvalid =>
       'शुरू होने की तारीख के लिए आखिरी दिन या उससे पहले का कोई दिन चुनें।';
+
+  @override
+  String get notesCreate => 'नोट बनाएँ';
+
+  @override
+  String get notesEmptyTitle => 'अपना पहला विचार लिखें';
+
+  @override
+  String get notesEmptyBody =>
+      'कुछ शब्दों से शुरुआत करें। आपके नोट इसी डिवाइस पर रहेंगे।';
+
+  @override
+  String get notesSearch => 'नोट खोजें';
+
+  @override
+  String get notesPinned => 'पिन किए गए';
+
+  @override
+  String get notesRecent => 'हाल के नोट';
+
+  @override
+  String get notesResults => 'खोज के नतीजे';
+
+  @override
+  String get notesNoResults => 'कोई नोट नहीं मिला';
+
+  @override
+  String get notesClearSearch => 'खोज साफ़ करें';
+
+  @override
+  String get notesTitle => 'शीर्षक';
+
+  @override
+  String get notesBody => 'अपने मन की बात लिखें…';
+
+  @override
+  String get notesSaving => 'सेव हो रहा है…';
+
+  @override
+  String get notesSaveError =>
+      'नोट सेव नहीं हुआ। आपका लिखा हुआ टेक्स्ट अब भी एडिटर में है।';
+
+  @override
+  String get notesPin => 'नोट पिन करें';
+
+  @override
+  String get notesUnpin => 'नोट अनपिन करें';
+
+  @override
+  String get notesDelete => 'नोट हटाएँ';
+
+  @override
+  String get notesDeleteTitle => 'यह नोट हटाएँ?';
+
+  @override
+  String get notesDeleteBody =>
+      'नोट और उसके लिंक हट जाएँगे। आपकी डायरी और आपके कामों में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get notesActionError => 'नोट अपडेट नहीं हुए। फिर से कोशिश करें।';
+
+  @override
+  String get notesEmptyError =>
+      'नोट सेव करने के लिए शीर्षक या कुछ टेक्स्ट जोड़ें।';
+
+  @override
+  String get notesEdit => 'नोट में बदलाव करें';
+
+  @override
+  String get noteLink => 'जोड़ें';
+
+  @override
+  String get noteLinkTitle => 'नोट जोड़ें';
+
+  @override
+  String get noteLinkHint => 'आप एक से ज़्यादा लिंक जोड़ सकते हैं।';
+
+  @override
+  String get noteUnlink => 'लिंक हटाएँ';
+
+  @override
+  String get noteLinkTask => 'काम चुनें';
+
+  @override
+  String get noteLinkArea => 'जीवन का पहलू चुनें';
+
+  @override
+  String get noteLinkDay => 'दिन चुनें';
+
+  @override
+  String get noteLinkSeries => 'पूरी शृंखला';
+
+  @override
+  String get noteLinkOnce => 'सिर्फ़ इस बार';
+
+  @override
+  String get noteLinkDayHint =>
+      'किसी दिन से जोड़ने पर उसकी रेटिंग या आँकड़े नहीं बदलेंगे।';
+
+  @override
+  String get noteLinkNoResults => 'कोई नतीजा नहीं मिला';
+
+  @override
+  String get notesForDay => 'इस दिन के नोट्स';
+
+  @override
+  String get notesAll => 'सभी नोट्स';
+
+  @override
+  String get notesLinkExisting => 'मौजूदा नोट जोड़ें';
+
+  @override
+  String get notesNoneForDay => 'इस दिन के लिए अभी कोई नोट नहीं है';
+
+  @override
+  String get notesLinkEmpty => 'जोड़ने के लिए कोई और नोट नहीं है';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'नोट सूची में रहेगा। उसके बाकी लिंक भी बने रहेंगे।';
+
+  @override
+  String get notesForDayFilter => 'इस दिन के';
+
+  @override
+  String get notesForArea => 'इस पहलू के नोट्स';
+
+  @override
+  String get notesAllInArea => 'पहलू के सभी नोट्स';
+
+  @override
+  String notesOnDate(String date) {
+    return '$date के';
+  }
+
+  @override
+  String get notesNoneForArea => 'इस पहलू में अभी कोई नोट नहीं है';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'चुने गए दिन के लिए इस पहलू में कोई नोट नहीं है';
+
+  @override
+  String get notesUnlinkAreaHint => 'नोट और उसके बाकी लिंक बने रहेंगे।';
+
+  @override
+  String get notesInactiveArea =>
+      'यह पहलू छिपा दिया गया है या मिटा दिया गया है। नोट जोड़ने के लिए इसे “मेरा दिन” में वापस लाएँ।';
+
+  @override
+  String get notesCreateHere => 'यहाँ बनाएँ';
+
+  @override
+  String get notesNoActiveAreas =>
+      'नोट जोड़ने के लिए “दिन” में एक पहलू जोड़ें।';
+
+  @override
+  String get notesLinkAreaDay =>
+      'नोट इस पहलू और चुने गए दिन, दोनों से जुड़ जाएगा।';
+
+  @override
+  String get notesForTask => 'काम के नोट्स';
+
+  @override
+  String get notesThisOccurrence => 'इस बार';
+
+  @override
+  String get notesNoneForTask => 'इस काम के लिए अभी कोई नोट नहीं है';
+
+  @override
+  String get notesNoneForOccurrence => 'इस बार के लिए अभी कोई नोट नहीं है';
+
+  @override
+  String get notesNoneForSeries => 'पूरी शृंखला के लिए अभी कोई नोट नहीं है';
+
+  @override
+  String get notesUnlinkTaskHint => 'नोट और उसके बाकी लिंक बने रहेंगे।';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'नोट अब पूरी शृंखला के लिए उपलब्ध नहीं होगा। अलग-अलग बार के लिए बनाए गए लिंक बने रहेंगे।';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'यह काम जितनी बार दोहराया जाएगा, हर बार नोट उपलब्ध होगा।';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'नोट सिर्फ़ इस बार के लिए जोड़ा जाएगा।';
+
+  @override
+  String get notesTaskUnavailable => 'इस बार का काम अब उपलब्ध नहीं है।';
+
+  @override
+  String get notesTaskCalendarHint => 'वह दिन चुनें जिस दिन काम तय है।';
+
+  @override
+  String get notesTextMode => 'टेक्स्ट';
+
+  @override
+  String get notesReadMode => 'पढ़ें';
+
+  @override
+  String get notesFormatting => 'फ़ॉर्मैटिंग';
+
+  @override
+  String get notesPlain => 'बिना फ़ॉर्मैटिंग के';
+
+  @override
+  String get notesHeading => 'शीर्षक';
+
+  @override
+  String get notesBold => 'बोल्ड';
+
+  @override
+  String get notesItalic => 'इटैलिक';
+
+  @override
+  String get notesBullets => 'बुलेट वाली सूची';
+
+  @override
+  String get notesNumbered => 'क्रमांकित सूची';
+
+  @override
+  String get notesChecklist => 'चेकलिस्ट';
+
+  @override
+  String get notesQuote => 'उद्धरण';
+
+  @override
+  String get notesCode => 'कोड';
+
+  @override
+  String get notesStrike => 'बीच में लाइन';
+
+  @override
+  String get notesLargerText => 'टेक्स्ट बड़ा करें';
+
+  @override
+  String get notesNormalText => 'टेक्स्ट का सामान्य आकार';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get notesUndo => 'पहले जैसा करें';
+
+  @override
+  String get notesRedo => 'फिर से करें';
+
+  @override
+  String get notesImportFile => '.md इंपोर्ट करें';
+
+  @override
+  String get notesExportFile => '.md सेव करें';
+
+  @override
+  String get notesFilePreview => 'सिर्फ़ पढ़ने के लिए';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti एक कॉपी जोड़ेगा। मूल फ़ाइल में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get notesFileAdd => 'नोट्स में जोड़ें';
+
+  @override
+  String get notesFileInvalid =>
+      'UTF-8 एन्कोडिंग वाली .md या .markdown टेक्स्ट फ़ाइल चुनें।';
+
+  @override
+  String get notesFileTooLarge => 'अधिकतम 2 एमबी की फ़ाइल चुनें।';
+
+  @override
+  String get notesFileEmpty => 'फ़ाइल में कोई टेक्स्ट नहीं है।';
+
+  @override
+  String get notesFileReadError => 'फ़ाइल पढ़ी नहीं जा सकी।';
+
+  @override
+  String get notesFileChooseAnother => 'दूसरी फ़ाइल चुनें';
+
+  @override
+  String get notesFileWriteError =>
+      'फ़ाइल सेव नहीं हो सकी। दूसरी जगह चुनें या फिर से कोशिश करें।';
+
+  @override
+  String get notesFileSaved => 'फ़ाइल सेव हो गई';
+
+  @override
+  String get notesFileExportTitle => 'फ़ाइल के रूप में सेव करें';
+
+  @override
+  String get notesFileExportHint =>
+      'फ़ाइल में सिर्फ़ शीर्षक और टेक्स्ट होंगे। लिंक Denoti में ही रहेंगे। ऐप का पासवर्ड इस फ़ाइल की सुरक्षा नहीं करेगा।';
+
+  @override
+  String get notesFileBack => 'नोट पर वापस जाएँ';
+
+  @override
+  String get notesFileName => 'फ़ाइल का नाम';
+
+  @override
+  String get notesFileDuplicate =>
+      'यह नोट पहले से मौजूद है। आगे बढ़ने पर एक और कॉपी बन जाएगी।';
+
+  @override
+  String get notesFileUnsupported =>
+      'इस डिवाइस पर फ़ाइल चुनने की सुविधा उपलब्ध नहीं है।';
 }

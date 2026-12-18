@@ -31,7 +31,7 @@ extension on WidgetTester {
     addTearDown(view.reset);
     await pumpWidget(Denoti(store: store));
     await pumpAndSettle();
-    await choose('tab-2');
+    await choose('tab-3');
     if (previous) await choose('stats-previous');
     await choose('stats-tip');
     return Strings.of(element(_key('tip-back')));

@@ -1160,7 +1160,7 @@ class StringsBn extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'এই দিনের মনের অবস্থা, নোট, জীবনের বিভিন্ন দিকের মূল্যায়ন ও খসড়া মুছে যাবে। ব্যক্তিগত ইতিহাস থেকে যাবে। এই কাজটি আর ফিরিয়ে নেওয়া যাবে না।';
+      'এই দিনের মনের অবস্থা, ডায়েরির লেখা, জীবনের বিভিন্ন দিকের মূল্যায়ন ও মন্তব্য এবং খসড়া মুছে যাবে। যুক্ত নোট ও ব্যক্তিগত ইতিহাস থেকে যাবে। এই কাজটি আর ফিরিয়ে নেওয়া যাবে না।';
 
   @override
   String get dayDeleted => 'লেখাটি মুছে ফেলা হয়েছে';
@@ -2215,4 +2215,313 @@ class StringsBn extends Strings {
   @override
   String get scheduleStartInvalid =>
       'শুরুর তারিখ হিসেবে শেষ দিন বা তার আগের কোনো দিন বেছে নিন।';
+
+  @override
+  String get notesCreate => 'নোট তৈরি করুন';
+
+  @override
+  String get notesEmptyTitle => 'প্রথম ভাবনাটি লিখে রাখুন';
+
+  @override
+  String get notesEmptyBody =>
+      'কয়েকটি শব্দ দিয়ে শুরু করুন। আপনার নোট এই ডিভাইসেই থাকবে।';
+
+  @override
+  String get notesSearch => 'নোট খুঁজুন';
+
+  @override
+  String get notesPinned => 'পিন করা';
+
+  @override
+  String get notesRecent => 'সাম্প্রতিক';
+
+  @override
+  String get notesResults => 'অনুসন্ধানের ফলাফল';
+
+  @override
+  String get notesNoResults => 'কোনো নোট পাওয়া যায়নি';
+
+  @override
+  String get notesClearSearch => 'অনুসন্ধান মুছুন';
+
+  @override
+  String get notesTitle => 'শিরোনাম';
+
+  @override
+  String get notesBody => 'আপনার ভাবনা লিখুন…';
+
+  @override
+  String get notesSaving => 'সংরক্ষণ করা হচ্ছে…';
+
+  @override
+  String get notesSaveError =>
+      'নোটটি সংরক্ষণ করা যায়নি। লেখাটি এখনও এডিটরে আছে।';
+
+  @override
+  String get notesPin => 'নোট পিন করুন';
+
+  @override
+  String get notesUnpin => 'নোটের পিন খুলুন';
+
+  @override
+  String get notesDelete => 'নোট মুছুন';
+
+  @override
+  String get notesDeleteTitle => 'এই নোটটি মুছবেন?';
+
+  @override
+  String get notesDeleteBody =>
+      'নোটটি ও এর লিঙ্কগুলো মুছে যাবে। ডায়েরি ও কাজগুলো অপরিবর্তিত থাকবে।';
+
+  @override
+  String get notesActionError => 'নোট আপডেট করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get notesEmptyError =>
+      'নোট সংরক্ষণ করতে শিরোনাম বা কিছু লেখা যোগ করুন।';
+
+  @override
+  String get notesEdit => 'নোট সম্পাদনা করুন';
+
+  @override
+  String get noteLink => 'যুক্ত করুন';
+
+  @override
+  String get noteLinkTitle => 'নোট যুক্ত করুন';
+
+  @override
+  String get noteLinkHint => 'একাধিক লিঙ্ক যোগ করতে পারেন।';
+
+  @override
+  String get noteUnlink => 'লিঙ্ক সরান';
+
+  @override
+  String get noteLinkTask => 'কাজ বেছে নিন';
+
+  @override
+  String get noteLinkArea => 'জীবনের দিক বেছে নিন';
+
+  @override
+  String get noteLinkDay => 'দিন বেছে নিন';
+
+  @override
+  String get noteLinkSeries => 'পুরো সিরিজ';
+
+  @override
+  String get noteLinkOnce => 'শুধু এবার';
+
+  @override
+  String get noteLinkDayHint =>
+      'কোনো দিনের সঙ্গে যুক্ত করলে সেই দিনের রেটিং বা পরিসংখ্যান বদলাবে না।';
+
+  @override
+  String get noteLinkNoResults => 'কিছু পাওয়া যায়নি';
+
+  @override
+  String get notesForDay => 'এই দিনের নোট';
+
+  @override
+  String get notesAll => 'সব নোট';
+
+  @override
+  String get notesLinkExisting => 'আগের নোট যুক্ত করুন';
+
+  @override
+  String get notesNoneForDay => 'এই দিনের জন্য এখনও কোনো নোট নেই';
+
+  @override
+  String get notesLinkEmpty => 'যুক্ত করার মতো অন্য কোনো নোট নেই';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'নোটটি তালিকায় থাকবে। অন্য সংযোগগুলোও বজায় থাকবে।';
+
+  @override
+  String get notesForDayFilter => 'এই দিন';
+
+  @override
+  String get notesForArea => 'এই বিষয়ের নোট';
+
+  @override
+  String get notesAllInArea => 'বিষয়ের সব নোট';
+
+  @override
+  String notesOnDate(String date) {
+    return '$date তারিখে';
+  }
+
+  @override
+  String get notesNoneForArea => 'এই বিষয়ে এখনও কোনো নোট নেই';
+
+  @override
+  String get notesNoneForAreaDay => 'নির্বাচিত দিনে এই বিষয়ে কোনো নোট নেই';
+
+  @override
+  String get notesUnlinkAreaHint => 'নোট ও তার অন্য লিঙ্কগুলো থেকে যাবে।';
+
+  @override
+  String get notesInactiveArea =>
+      'এই বিষয়টি লুকানো বা মুছে ফেলা হয়েছে। নোট যুক্ত করতে এটিকে ‘আমার দিন’-এ ফিরিয়ে আনুন।';
+
+  @override
+  String get notesCreateHere => 'এখানে তৈরি করুন';
+
+  @override
+  String get notesNoActiveAreas =>
+      'নোট যুক্ত করতে ‘দিন’ বিভাগে একটি বিষয় যোগ করুন।';
+
+  @override
+  String get notesLinkAreaDay =>
+      'নোটটি বিষয় ও নির্বাচিত দিন দুটির সঙ্গেই যুক্ত হবে।';
+
+  @override
+  String get notesForTask => 'কাজের নোট';
+
+  @override
+  String get notesThisOccurrence => 'এবার';
+
+  @override
+  String get notesNoneForTask => 'এই কাজের জন্য এখনও কোনো নোট নেই';
+
+  @override
+  String get notesNoneForOccurrence => 'এবারের জন্য এখনও কোনো নোট নেই';
+
+  @override
+  String get notesNoneForSeries => 'পুরো সিরিজের জন্য এখনও কোনো নোট নেই';
+
+  @override
+  String get notesUnlinkTaskHint => 'নোট ও তার অন্য লিঙ্কগুলো থেকে যাবে।';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'নোটটি আর পুরো সিরিজে দেখা যাবে না। আলাদা পুনরাবৃত্তির সঙ্গে লিঙ্কগুলো থেকে যাবে।';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'এই কাজটি যতবার হবে, ততবারই নোটটি দেখা যাবে।';
+
+  @override
+  String get notesAttachOccurrenceHint => 'নোটটি শুধু এবারের জন্য যুক্ত হবে।';
+
+  @override
+  String get notesTaskUnavailable => 'এই পুনরাবৃত্তি আর উপলভ্য নেই।';
+
+  @override
+  String get notesTaskCalendarHint =>
+      'যে দিন কাজটি করার কথা, সেই দিন বেছে নিন।';
+
+  @override
+  String get notesTextMode => 'লেখা';
+
+  @override
+  String get notesReadMode => 'পড়ুন';
+
+  @override
+  String get notesFormatting => 'ফরম্যাটিং';
+
+  @override
+  String get notesPlain => 'ফরম্যাট ছাড়া';
+
+  @override
+  String get notesHeading => 'শিরোনাম';
+
+  @override
+  String get notesBold => 'গাঢ়';
+
+  @override
+  String get notesItalic => 'তির্যক';
+
+  @override
+  String get notesBullets => 'বুলেটযুক্ত তালিকা';
+
+  @override
+  String get notesNumbered => 'সংখ্যাযুক্ত তালিকা';
+
+  @override
+  String get notesChecklist => 'চেকলিস্ট';
+
+  @override
+  String get notesQuote => 'উদ্ধৃতি';
+
+  @override
+  String get notesCode => 'কোড';
+
+  @override
+  String get notesStrike => 'মাঝে দাগ';
+
+  @override
+  String get notesLargerText => 'লেখা বড় করুন';
+
+  @override
+  String get notesNormalText => 'লেখার স্বাভাবিক আকার';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get notesUndo => 'আগের অবস্থায় ফিরুন';
+
+  @override
+  String get notesRedo => 'আবার প্রয়োগ করুন';
+
+  @override
+  String get notesImportFile => '.md আমদানি করুন';
+
+  @override
+  String get notesExportFile => '.md সংরক্ষণ করুন';
+
+  @override
+  String get notesFilePreview => 'শুধু পড়ার জন্য';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti একটি কপি যোগ করবে। মূল ফাইলটি অপরিবর্তিত থাকবে।';
+
+  @override
+  String get notesFileAdd => 'নোটে যোগ করুন';
+
+  @override
+  String get notesFileInvalid =>
+      'UTF-8 এনকোডিংয়ের একটি .md বা .markdown টেক্সট ফাইল বেছে নিন।';
+
+  @override
+  String get notesFileTooLarge => 'সর্বোচ্চ ২ এমবি আকারের ফাইল বেছে নিন।';
+
+  @override
+  String get notesFileEmpty => 'ফাইলে কোনো লেখা নেই।';
+
+  @override
+  String get notesFileReadError => 'ফাইলটি পড়া যায়নি।';
+
+  @override
+  String get notesFileChooseAnother => 'অন্য ফাইল বেছে নিন';
+
+  @override
+  String get notesFileWriteError =>
+      'ফাইলটি সংরক্ষণ করা যায়নি। অন্য জায়গা বেছে নিন বা আবার চেষ্টা করুন।';
+
+  @override
+  String get notesFileSaved => 'ফাইল সংরক্ষিত হয়েছে';
+
+  @override
+  String get notesFileExportTitle => 'ফাইল হিসেবে সংরক্ষণ করুন';
+
+  @override
+  String get notesFileExportHint =>
+      'ফাইলে শুধু শিরোনাম ও লেখা থাকবে। লিঙ্কগুলো Denoti-তে থাকবে। অ্যাপের পাসওয়ার্ড ফাইলটিকে সুরক্ষা দেবে না।';
+
+  @override
+  String get notesFileBack => 'নোটে ফিরুন';
+
+  @override
+  String get notesFileName => 'ফাইলের নাম';
+
+  @override
+  String get notesFileDuplicate =>
+      'এই নোটটি আগে থেকেই আছে। এগিয়ে গেলে আরেকটি কপি তৈরি হবে।';
+
+  @override
+  String get notesFileUnsupported => 'এই ডিভাইসে ফাইল বেছে নেওয়া যায় না।';
 }

@@ -1159,7 +1159,7 @@ class StringsEn extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'This removes the mood, notes, area ratings and draft for this day. Your private history stays intact. You can’t undo this action.';
+      'This removes the mood, journal text, area ratings and comments, and draft for this day. Linked notes and your private history stay intact. You can’t undo this action.';
 
   @override
   String get dayDeleted => 'Entry deleted';
@@ -2214,4 +2214,316 @@ class StringsEn extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Choose a start date on or before the last day.';
+
+  @override
+  String get notesCreate => 'Create note';
+
+  @override
+  String get notesEmptyTitle => 'Write down your first thought';
+
+  @override
+  String get notesEmptyBody =>
+      'Start with a few words. Your notes stay on this device.';
+
+  @override
+  String get notesSearch => 'Search notes';
+
+  @override
+  String get notesPinned => 'Pinned';
+
+  @override
+  String get notesRecent => 'Recent';
+
+  @override
+  String get notesResults => 'Search results';
+
+  @override
+  String get notesNoResults => 'No notes found';
+
+  @override
+  String get notesClearSearch => 'Clear search';
+
+  @override
+  String get notesTitle => 'Title';
+
+  @override
+  String get notesBody => 'Write down your thought…';
+
+  @override
+  String get notesSaving => 'Saving…';
+
+  @override
+  String get notesSaveError =>
+      'Couldn’t save the note. Your text is still here.';
+
+  @override
+  String get notesPin => 'Pin note';
+
+  @override
+  String get notesUnpin => 'Unpin note';
+
+  @override
+  String get notesDelete => 'Delete note';
+
+  @override
+  String get notesDeleteTitle => 'Delete this note?';
+
+  @override
+  String get notesDeleteBody =>
+      'The note and its links will be deleted. Your journal and tasks will stay unchanged.';
+
+  @override
+  String get notesActionError => 'Couldn’t update notes. Try again.';
+
+  @override
+  String get notesEmptyError => 'Add a title or text to keep this note.';
+
+  @override
+  String get notesEdit => 'Edit note';
+
+  @override
+  String get noteLink => 'Link';
+
+  @override
+  String get noteLinkTitle => 'Link note';
+
+  @override
+  String get noteLinkHint => 'You can add multiple links.';
+
+  @override
+  String get noteUnlink => 'Unlink';
+
+  @override
+  String get noteLinkTask => 'Choose a task';
+
+  @override
+  String get noteLinkArea => 'Choose an area';
+
+  @override
+  String get noteLinkDay => 'Choose a day';
+
+  @override
+  String get noteLinkSeries => 'Entire series';
+
+  @override
+  String get noteLinkOnce => 'Only this occurrence';
+
+  @override
+  String get noteLinkDayHint =>
+      'Linking a day won’t change its rating or stats.';
+
+  @override
+  String get noteLinkNoResults => 'No matches';
+
+  @override
+  String get notesForDay => 'Notes for the day';
+
+  @override
+  String get notesAll => 'All notes';
+
+  @override
+  String get notesLinkExisting => 'Link existing note';
+
+  @override
+  String get notesNoneForDay => 'No notes for this day yet';
+
+  @override
+  String get notesLinkEmpty => 'No other notes to link';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'The note will stay in your list. Its other links will remain intact.';
+
+  @override
+  String get notesForDayFilter => 'This day';
+
+  @override
+  String get notesForArea => 'Area notes';
+
+  @override
+  String get notesAllInArea => 'All in this area';
+
+  @override
+  String notesOnDate(String date) {
+    return 'For $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'No notes in this area yet';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'No notes in this area for the selected day';
+
+  @override
+  String get notesUnlinkAreaHint =>
+      'The note and its other links will stay intact.';
+
+  @override
+  String get notesInactiveArea =>
+      'This area is hidden or deleted. Restore it in My day to link notes.';
+
+  @override
+  String get notesCreateHere => 'Create here';
+
+  @override
+  String get notesNoActiveAreas => 'Add an area in Day to link notes to it.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'The note will be linked to both the area and the selected day.';
+
+  @override
+  String get notesForTask => 'Task notes';
+
+  @override
+  String get notesThisOccurrence => 'This occurrence';
+
+  @override
+  String get notesNoneForTask => 'No notes for this task yet';
+
+  @override
+  String get notesNoneForOccurrence => 'No notes for this occurrence yet';
+
+  @override
+  String get notesNoneForSeries => 'No notes linked to the entire series yet';
+
+  @override
+  String get notesUnlinkTaskHint =>
+      'The note and its other links will stay intact.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'This note will no longer apply to the entire series. Links to individual occurrences will stay intact.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'The note will be available for every occurrence of this task.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'The note will be linked only to this occurrence.';
+
+  @override
+  String get notesTaskUnavailable => 'This occurrence is no longer available.';
+
+  @override
+  String get notesTaskCalendarHint =>
+      'Choose a day when the task is scheduled.';
+
+  @override
+  String get notesTextMode => 'Text';
+
+  @override
+  String get notesReadMode => 'Read';
+
+  @override
+  String get notesFormatting => 'Formatting';
+
+  @override
+  String get notesPlain => 'Plain text';
+
+  @override
+  String get notesHeading => 'Heading';
+
+  @override
+  String get notesBold => 'Bold';
+
+  @override
+  String get notesItalic => 'Italic';
+
+  @override
+  String get notesBullets => 'Bulleted list';
+
+  @override
+  String get notesNumbered => 'Numbered list';
+
+  @override
+  String get notesChecklist => 'Checklist';
+
+  @override
+  String get notesQuote => 'Quote';
+
+  @override
+  String get notesCode => 'Code';
+
+  @override
+  String get notesStrike => 'Strikethrough';
+
+  @override
+  String get notesLargerText => 'Enlarge text';
+
+  @override
+  String get notesNormalText => 'Normal text size';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get notesUndo => 'Undo';
+
+  @override
+  String get notesRedo => 'Redo';
+
+  @override
+  String get notesImportFile => 'Import .md';
+
+  @override
+  String get notesExportFile => 'Save .md';
+
+  @override
+  String get notesFilePreview => 'Read only';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti will add a copy. The original file will stay unchanged.';
+
+  @override
+  String get notesFileAdd => 'Add to notes';
+
+  @override
+  String get notesFileInvalid =>
+      'Choose a UTF-8 text file with the .md or .markdown extension.';
+
+  @override
+  String get notesFileTooLarge => 'Choose a file up to 2 MB.';
+
+  @override
+  String get notesFileEmpty => 'The file contains no text.';
+
+  @override
+  String get notesFileReadError => 'Couldn’t read the file.';
+
+  @override
+  String get notesFileChooseAnother => 'Choose another file';
+
+  @override
+  String get notesFileWriteError =>
+      'Couldn’t save the file. Choose another location or try again.';
+
+  @override
+  String get notesFileSaved => 'File saved';
+
+  @override
+  String get notesFileExportTitle => 'Save as a file';
+
+  @override
+  String get notesFileExportHint =>
+      'The file will contain only the title and text. Links will stay in Denoti. Your app password won’t protect the file.';
+
+  @override
+  String get notesFileBack => 'Back to note';
+
+  @override
+  String get notesFileName => 'File name';
+
+  @override
+  String get notesFileDuplicate =>
+      'This note already exists. Continuing will create another copy.';
+
+  @override
+  String get notesFileUnsupported =>
+      'File selection isn’t available on this device.';
 }

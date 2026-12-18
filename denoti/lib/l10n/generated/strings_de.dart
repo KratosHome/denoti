@@ -1167,7 +1167,7 @@ class StringsDe extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Stimmung, Notizen, Bewertungen der Lebensbereiche und Entwurf für diesen Tag werden gelöscht. Dein privater Verlauf bleibt erhalten. Das lässt sich nicht rückgängig machen.';
+      'Stimmung, Eintragstext, Bewertungen und Kommentare zu Lebensbereichen sowie der Entwurf für diesen Tag werden gelöscht. Verknüpfte Notizen und dein privater Verlauf bleiben erhalten. Das lässt sich nicht rückgängig machen.';
 
   @override
   String get dayDeleted => 'Eintrag gelöscht';
@@ -2245,4 +2245,319 @@ class StringsDe extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Wähle ein Startdatum, das nicht nach dem Enddatum liegt.';
+
+  @override
+  String get notesCreate => 'Notiz erstellen';
+
+  @override
+  String get notesEmptyTitle => 'Halte deinen ersten Gedanken fest';
+
+  @override
+  String get notesEmptyBody =>
+      'Fang mit ein paar Worten an. Deine Notizen bleiben auf diesem Gerät.';
+
+  @override
+  String get notesSearch => 'Notizen durchsuchen';
+
+  @override
+  String get notesPinned => 'Angeheftet';
+
+  @override
+  String get notesRecent => 'Zuletzt bearbeitet';
+
+  @override
+  String get notesResults => 'Suchergebnisse';
+
+  @override
+  String get notesNoResults => 'Keine Notizen gefunden';
+
+  @override
+  String get notesClearSearch => 'Suche löschen';
+
+  @override
+  String get notesTitle => 'Titel';
+
+  @override
+  String get notesBody => 'Schreib deinen Gedanken auf…';
+
+  @override
+  String get notesSaving => 'Wird gespeichert…';
+
+  @override
+  String get notesSaveError =>
+      'Die Notiz konnte nicht gespeichert werden. Dein Text ist noch im Editor.';
+
+  @override
+  String get notesPin => 'Notiz anheften';
+
+  @override
+  String get notesUnpin => 'Notiz lösen';
+
+  @override
+  String get notesDelete => 'Notiz löschen';
+
+  @override
+  String get notesDeleteTitle => 'Diese Notiz löschen?';
+
+  @override
+  String get notesDeleteBody =>
+      'Die Notiz und ihre Verknüpfungen werden gelöscht. Dein Tagebuch und deine Aufgaben bleiben unverändert.';
+
+  @override
+  String get notesActionError =>
+      'Die Notizen konnten nicht aktualisiert werden. Versuche es erneut.';
+
+  @override
+  String get notesEmptyError =>
+      'Gib einen Titel oder Text ein, um die Notiz zu speichern.';
+
+  @override
+  String get notesEdit => 'Notiz bearbeiten';
+
+  @override
+  String get noteLink => 'Verknüpfen';
+
+  @override
+  String get noteLinkTitle => 'Notiz verknüpfen';
+
+  @override
+  String get noteLinkHint => 'Du kannst mehrere Verknüpfungen hinzufügen.';
+
+  @override
+  String get noteUnlink => 'Verknüpfung lösen';
+
+  @override
+  String get noteLinkTask => 'Aufgabe wählen';
+
+  @override
+  String get noteLinkArea => 'Bereich wählen';
+
+  @override
+  String get noteLinkDay => 'Tag wählen';
+
+  @override
+  String get noteLinkSeries => 'Ganze Serie';
+
+  @override
+  String get noteLinkOnce => 'Nur dieses Mal';
+
+  @override
+  String get noteLinkDayHint =>
+      'Die Verknüpfung mit einem Tag ändert weder seine Bewertung noch die Statistik.';
+
+  @override
+  String get noteLinkNoResults => 'Keine Treffer';
+
+  @override
+  String get notesForDay => 'Notizen für diesen Tag';
+
+  @override
+  String get notesAll => 'Alle Notizen';
+
+  @override
+  String get notesLinkExisting => 'Bestehende Notiz verknüpfen';
+
+  @override
+  String get notesNoneForDay => 'Für diesen Tag gibt es noch keine Notizen';
+
+  @override
+  String get notesLinkEmpty => 'Keine weiteren Notizen zum Verknüpfen';
+
+  @override
+  String get notesUnlinkDayHint =>
+      'Die Notiz bleibt in der Liste. Andere Verknüpfungen bleiben erhalten.';
+
+  @override
+  String get notesForDayFilter => 'Dieser Tag';
+
+  @override
+  String get notesForArea => 'Notizen zum Bereich';
+
+  @override
+  String get notesAllInArea => 'Alle im Bereich';
+
+  @override
+  String notesOnDate(String date) {
+    return 'Am $date';
+  }
+
+  @override
+  String get notesNoneForArea => 'Noch keine Notizen in diesem Bereich';
+
+  @override
+  String get notesNoneForAreaDay =>
+      'Für den gewählten Tag gibt es in diesem Bereich keine Notizen';
+
+  @override
+  String get notesUnlinkAreaHint =>
+      'Die Notiz und ihre anderen Verknüpfungen bleiben erhalten.';
+
+  @override
+  String get notesInactiveArea =>
+      'Dieser Bereich ist ausgeblendet oder gelöscht. Stelle ihn in „Mein Tag“ wieder her, um Notizen zu verknüpfen.';
+
+  @override
+  String get notesCreateHere => 'Hier erstellen';
+
+  @override
+  String get notesNoActiveAreas =>
+      'Füge unter „Tag“ einen Bereich hinzu, um Notizen damit zu verknüpfen.';
+
+  @override
+  String get notesLinkAreaDay =>
+      'Die Notiz wird mit dem Bereich und dem ausgewählten Tag verknüpft.';
+
+  @override
+  String get notesForTask => 'Aufgabennotizen';
+
+  @override
+  String get notesThisOccurrence => 'Dieser Termin';
+
+  @override
+  String get notesNoneForTask => 'Noch keine Notizen zu dieser Aufgabe';
+
+  @override
+  String get notesNoneForOccurrence => 'Noch keine Notizen zu diesem Termin';
+
+  @override
+  String get notesNoneForSeries => 'Noch keine Notizen für die ganze Serie';
+
+  @override
+  String get notesUnlinkTaskHint =>
+      'Die Notiz und ihre anderen Verknüpfungen bleiben erhalten.';
+
+  @override
+  String get notesUnlinkSeriesHint =>
+      'Die Notiz gilt nicht mehr für die ganze Serie. Verknüpfungen mit einzelnen Terminen bleiben erhalten.';
+
+  @override
+  String get notesAttachSeriesHint =>
+      'Die Notiz ist bei jedem Termin dieser Aufgabe verfügbar.';
+
+  @override
+  String get notesAttachOccurrenceHint =>
+      'Die Notiz wird nur mit diesem Termin verknüpft.';
+
+  @override
+  String get notesTaskUnavailable => 'Dieser Termin ist nicht mehr verfügbar.';
+
+  @override
+  String get notesTaskCalendarHint =>
+      'Wähle einen Tag, an dem die Aufgabe geplant ist.';
+
+  @override
+  String get notesTextMode => 'Text';
+
+  @override
+  String get notesReadMode => 'Lesen';
+
+  @override
+  String get notesFormatting => 'Formatierung';
+
+  @override
+  String get notesPlain => 'Ohne Formatierung';
+
+  @override
+  String get notesHeading => 'Überschrift';
+
+  @override
+  String get notesBold => 'Fett';
+
+  @override
+  String get notesItalic => 'Kursiv';
+
+  @override
+  String get notesBullets => 'Aufzählung';
+
+  @override
+  String get notesNumbered => 'Nummerierte Liste';
+
+  @override
+  String get notesChecklist => 'Checkliste';
+
+  @override
+  String get notesQuote => 'Zitat';
+
+  @override
+  String get notesCode => 'Code';
+
+  @override
+  String get notesStrike => 'Durchgestrichen';
+
+  @override
+  String get notesLargerText => 'Text vergrößern';
+
+  @override
+  String get notesNormalText => 'Normale Textgröße';
+
+  @override
+  String notesChecklistProgress(int done, int total) {
+    return '$done von $total';
+  }
+
+  @override
+  String get notesUndo => 'Rückgängig';
+
+  @override
+  String get notesRedo => 'Wiederholen';
+
+  @override
+  String get notesImportFile => '.md importieren';
+
+  @override
+  String get notesExportFile => 'Als .md speichern';
+
+  @override
+  String get notesFilePreview => 'Schreibgeschützt';
+
+  @override
+  String get notesFileCopyHint =>
+      'Denoti fügt eine Kopie hinzu. Die Originaldatei bleibt unverändert.';
+
+  @override
+  String get notesFileAdd => 'Zu Notizen hinzufügen';
+
+  @override
+  String get notesFileInvalid =>
+      'Wähle eine UTF-8-Textdatei mit der Endung .md oder .markdown.';
+
+  @override
+  String get notesFileTooLarge => 'Wähle eine Datei mit höchstens 2 MB.';
+
+  @override
+  String get notesFileEmpty => 'Die Datei enthält keinen Text.';
+
+  @override
+  String get notesFileReadError => 'Die Datei konnte nicht gelesen werden.';
+
+  @override
+  String get notesFileChooseAnother => 'Andere Datei wählen';
+
+  @override
+  String get notesFileWriteError =>
+      'Die Datei konnte nicht gespeichert werden. Wähle einen anderen Speicherort oder versuche es erneut.';
+
+  @override
+  String get notesFileSaved => 'Datei gespeichert';
+
+  @override
+  String get notesFileExportTitle => 'Als Datei speichern';
+
+  @override
+  String get notesFileExportHint =>
+      'Die Datei enthält nur Titel und Text. Verknüpfungen bleiben in Denoti. Dein App-Passwort schützt die Datei nicht.';
+
+  @override
+  String get notesFileBack => 'Zurück zur Notiz';
+
+  @override
+  String get notesFileName => 'Dateiname';
+
+  @override
+  String get notesFileDuplicate =>
+      'Diese Notiz ist bereits vorhanden. Wenn du fortfährst, wird eine weitere Kopie erstellt.';
+
+  @override
+  String get notesFileUnsupported =>
+      'Auf diesem Gerät können keine Dateien ausgewählt werden.';
 }

@@ -2586,6 +2586,41 @@ class StringsRu extends Strings {
   String get subtaskRemoved => 'Подзадача завершена';
 
   @override
+  String get areaCloseToday => 'Закрыть сферу на сегодня';
+
+  @override
+  String get areaReopenToday => 'Открыть сферу снова';
+
+  @override
+  String get areaClosedToday => 'Сфера закрыта на сегодня';
+
+  @override
+  String get areaUndo => 'Отменить';
+
+  @override
+  String get timerNotifications => 'Уведомления таймера';
+
+  @override
+  String get timerLockScreen => 'На экране блокировки';
+
+  @override
+  String get timerLockDenied =>
+      'В настройках iPhone разреши «Эфир активности» для Denoti.';
+
+  @override
+  String get timerLockFailed =>
+      'Не удалось показать таймер на экране блокировки.';
+
+  @override
+  String get timerNextTask => 'Следующая';
+
+  @override
+  String get timerPause => 'Пауза';
+
+  @override
+  String get timerResume => 'Продолжить';
+
+  @override
   String get timerEndedBody => 'Время вышло. Проверь таймер в Denoti.';
 
   @override

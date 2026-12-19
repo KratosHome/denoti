@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'alerts.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
+import 'native_services.dart';
 import 'work_timer.dart';
 
 part 'area_inputs.dart';
@@ -240,58 +244,172 @@ class _AreaCardState extends State<AreaCard> {
     widget.onChanged(result);
   }
 
+  void _setClosed(JournalStore store, String id, DateTime day, bool closed) {
+    if (!mounted || store != widget.store) return;
+    final s = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final notify =
+          closed &&
+          hasAppleServices &&
+          store.workTimer(WorkTarget.area(id, day))?.notify == true;
+      if (!store.setAreaClosed(id, day, closed, now: DateTime.now())) return;
+      FocusScope.of(context).unfocus();
+      if (notify) unawaited(syncAlerts(context, store));
+      messenger.clearSnackBars();
+      if (closed) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(s.areaClosedToday),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 84),
+            persist: false,
+            action: SnackBarAction(
+              label: s.areaUndo,
+              onPressed: () => _setClosed(store, id, day, false),
+            ),
+          ),
+        );
+      }
+    } on Object catch (error) {
+      messenger
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              JournalStore.isStorageFull(error) ? s.mediaNoSpace : s.saveError,
+            ),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final store = widget.store;
+    final day = widget.day;
+    if (store == null || !DateUtils.isSameDay(day, DateTime.now())) {
+      return _openCard(context);
+    }
+    final id = widget.area.id;
+    return ValueListenableBuilder(
+      valueListenable: store.workRevision,
+      child: _openCard(
+        context,
+        onClose: () => _setClosed(store, id, day, true),
+      ),
+      builder: (context, _, open) {
+        if (!store.isAreaClosed(id, day)) return open!;
+        final s = Strings.of(context);
+        return JournalCard(
+          child: Tooltip(
+            message: s.areaReopenToday,
+            child: InkWell(
+              key: ValueKey('area-$id-reopen'),
+              onTap: () => _setClosed(store, id, day, false),
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  children: [
+                    Expanded(child: _heading(areaTitle(s, widget.area))),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xff76ddc1),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _heading(String title) => Row(
+    children: [
+      AreaBadge(widget.area.id, icon: widget.area.icon),
+      const SizedBox(width: 10),
+      Flexible(child: Text(title, style: _title)),
+    ],
+  );
+
+  Widget _openCard(BuildContext context, {VoidCallback? onClose}) {
     final s = Strings.of(context);
     final area = widget.area;
     final id = area.id;
     final title = areaTitle(s, area);
+    final store = widget.store;
+    final timer = store == null
+        ? null
+        : WorkTimerButton(
+            store: store,
+            target: WorkTarget.area(id, widget.day),
+            title: title,
+            areaId: id,
+          );
+    final actions = [
+      IconButton(
+        key: ValueKey('area-$id-expand'),
+        onPressed: _expand,
+        tooltip: '${s.areaExpandNote} · $title',
+        color: areaColor(id),
+        icon: const Icon(Icons.open_in_full_rounded, size: 19),
+      ),
+      IconButton(
+        key: ValueKey('area-$id-edit'),
+        onPressed: widget.onEdit,
+        tooltip: '${s.editArea} · $title',
+        color: _muted,
+        icon: const Icon(Icons.tune_rounded, size: 20),
+      ),
+    ];
+    final close = onClose == null
+        ? null
+        : IconButton(
+            key: ValueKey('area-$id-close'),
+            onPressed: onClose,
+            tooltip: s.areaCloseToday,
+            color: const Color(0xff76ddc1),
+            icon: const Icon(Icons.check_circle_outline_rounded, size: 23),
+          );
     return JournalCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AreaBadge(id, icon: area.icon),
-                        const SizedBox(width: 10),
-                        Flexible(child: Text(title, style: _title)),
-                      ],
-                    ),
-                    if (widget.store case final store?)
-                      WorkTimerButton(
-                        store: store,
-                        target: WorkTarget.area(id, widget.day),
-                        title: title,
-                        areaId: id,
+          LayoutBuilder(
+            builder: (context, bounds) {
+              final narrow =
+                  timer != null &&
+                  bounds.maxWidth < (close == null ? 370 : 418);
+              final heading = Row(
+                children: [
+                  Expanded(child: _heading(title)),
+                  if (!narrow) ...[?timer, ...actions],
+                  ?close,
+                ],
+              );
+              if (!narrow) return heading;
+              return Column(
+                children: [
+                  heading,
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: timer,
+                        ),
                       ),
-                  ],
-                ),
-              ),
-              IconButton(
-                key: ValueKey('area-$id-expand'),
-                onPressed: _expand,
-                tooltip: '${s.areaExpandNote} · $title',
-                color: areaColor(id),
-                icon: const Icon(Icons.open_in_full_rounded, size: 19),
-              ),
-              IconButton(
-                key: ValueKey('area-$id-edit'),
-                onPressed: widget.onEdit,
-                tooltip: '${s.editArea} · $title',
-                color: _muted,
-                icon: const Icon(Icons.tune_rounded, size: 20),
-              ),
-            ],
+                      ...actions,
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 9),
           _AreaFields(

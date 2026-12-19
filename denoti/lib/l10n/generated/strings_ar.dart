@@ -2553,6 +2553,40 @@ class StringsAr extends Strings {
   String get subtaskRemoved => 'اكتملت المهمة الفرعية';
 
   @override
+  String get areaCloseToday => 'إغلاق الجانب لليوم';
+
+  @override
+  String get areaReopenToday => 'إعادة فتح الجانب';
+
+  @override
+  String get areaClosedToday => 'تم إغلاق الجانب لليوم';
+
+  @override
+  String get areaUndo => 'تراجع';
+
+  @override
+  String get timerNotifications => 'إشعارات المؤقّت';
+
+  @override
+  String get timerLockScreen => 'إظهار على شاشة القفل';
+
+  @override
+  String get timerLockDenied =>
+      'اسمح بالأنشطة المباشرة لتطبيق Denoti في إعدادات iPhone.';
+
+  @override
+  String get timerLockFailed => 'تعذّر عرض المؤقّت على شاشة القفل.';
+
+  @override
+  String get timerNextTask => 'التالية';
+
+  @override
+  String get timerPause => 'إيقاف مؤقت';
+
+  @override
+  String get timerResume => 'استئناف';
+
+  @override
   String get timerEndedBody => 'انتهى الوقت. تحقّق من المؤقّت في Denoti.';
 
   @override

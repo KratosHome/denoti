@@ -17,6 +17,7 @@ import 'plans_page.dart';
 import 'protection.dart';
 import 'settings_page.dart';
 import 'tabs.dart';
+import 'timer_activity.dart';
 import 'track_reminder.dart';
 
 enum _Tab { day, plans, notes, stats, settings }
@@ -62,6 +63,8 @@ class _JournalShellState extends State<JournalShell>
     super.didChangeDependencies();
     _protection = ProtectionScope.of(context);
     _route = ModalRoute.of(context);
+    final activity = timerActivityFor(widget.store);
+    activity.update(Strings.of(context));
     _scheduleTap();
     final next = Localizations.localeOf(context);
     if (_locale != next) {
@@ -76,6 +79,12 @@ class _JournalShellState extends State<JournalShell>
     WidgetsBinding.instance.addObserver(this);
     _updateDay();
     if (!hasAppleServices) return;
+    timerActivityFor(widget.store).attach((message) {
+      if (!mounted || _protection.blocked) return;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    });
     _navigation.setMethodCallHandler((call) async {
       if (call.method != 'pending' || !mounted) return;
       _checkTap = true;
@@ -97,6 +106,7 @@ class _JournalShellState extends State<JournalShell>
 
   @override
   void dispose() {
+    timerActivityFor(widget.store).detach();
     _navigation.setMethodCallHandler(null);
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
@@ -110,6 +120,7 @@ class _JournalShellState extends State<JournalShell>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _updateDay();
+      unawaited(timerActivityFor(widget.store).resume());
       _refreshAlerts();
       _scheduleTap();
     }
@@ -280,6 +291,7 @@ class _JournalShellState extends State<JournalShell>
       DateTime(now.year, now.month, now.day + 1).difference(now),
       () {
         _updateDay();
+        timerActivityFor(widget.store).update(Strings.of(context));
         _refreshAlerts();
       },
     );

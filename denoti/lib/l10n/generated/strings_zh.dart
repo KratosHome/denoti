@@ -2459,6 +2459,39 @@ class StringsZh extends Strings {
   String get subtaskRemoved => '子任务已完成';
 
   @override
+  String get areaCloseToday => '今天关闭此分类';
+
+  @override
+  String get areaReopenToday => '重新打开分类';
+
+  @override
+  String get areaClosedToday => '今天已关闭此分类';
+
+  @override
+  String get areaUndo => '撤销';
+
+  @override
+  String get timerNotifications => '计时器通知';
+
+  @override
+  String get timerLockScreen => '在锁定屏幕上显示';
+
+  @override
+  String get timerLockDenied => '请在 iPhone 设置中允许 Denoti 使用“实时活动”。';
+
+  @override
+  String get timerLockFailed => '无法在锁定屏幕上显示计时器。';
+
+  @override
+  String get timerNextTask => '下一项';
+
+  @override
+  String get timerPause => '暂停';
+
+  @override
+  String get timerResume => '继续';
+
+  @override
   String get timerEndedBody => '时间到了。请在 Denoti 中查看计时器。';
 
   @override

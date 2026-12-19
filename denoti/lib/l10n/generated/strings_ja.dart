@@ -2475,6 +2475,39 @@ class StringsJa extends Strings {
   String get subtaskRemoved => 'サブタスクを完了しました';
 
   @override
+  String get areaCloseToday => '今日はこの項目を閉じる';
+
+  @override
+  String get areaReopenToday => '項目を再開';
+
+  @override
+  String get areaClosedToday => '今日はこの項目を閉じました';
+
+  @override
+  String get areaUndo => '元に戻す';
+
+  @override
+  String get timerNotifications => 'タイマーの通知';
+
+  @override
+  String get timerLockScreen => 'ロック画面に表示';
+
+  @override
+  String get timerLockDenied => 'iPhoneの「設定」でDenotiの「ライブアクティビティ」を許可してください。';
+
+  @override
+  String get timerLockFailed => 'ロック画面にタイマーを表示できませんでした。';
+
+  @override
+  String get timerNextTask => '次へ';
+
+  @override
+  String get timerPause => '一時停止';
+
+  @override
+  String get timerResume => '再開';
+
+  @override
   String get timerEndedBody => '時間になりました。Denotiでタイマーを確認してください。';
 
   @override

@@ -45,6 +45,8 @@ class AlertSession {
   AlertSession(this.store);
   final JournalStore store;
   int limit = 60;
+  bool timerNotifications = true;
+  Future<void>? timerSettingsReady;
   final state = ValueNotifier<AlertState>((status: 'unset', needed: false));
   Future<void> _queue = Future.value();
   String? _journalBody, _goalBody, _timerBody;
@@ -102,6 +104,7 @@ class AlertSession {
       String status;
       DateTime? scheduled;
       try {
+        if (timerSettingsReady != null) await timerSettingsReady;
         final now = DateTime.now();
         if (dayChanged) {
           final rule = store.journalReminder;
@@ -117,7 +120,9 @@ class AlertSession {
           limit: limit,
           journalBody: _journalBody ?? strings.journalPromptBody,
           goalBody: _goalBody ?? strings.goalAlertBody,
-          timerBody: _timerBody ?? strings.timerEndedBody,
+          timerBody: timerNotifications
+              ? _timerBody ?? strings.timerEndedBody
+              : null,
         );
         needed = upcoming.isNotEmpty;
         // With no journal slots in a full queue, a later time is a preview only.

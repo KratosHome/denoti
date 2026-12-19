@@ -1,2 +1,3 @@
 #include "Generated.xcconfig"
 #include? "Signing.local.xcconfig"
+#include? "../TimerActivity/TimerActivity.local.xcconfig"

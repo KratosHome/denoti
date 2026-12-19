@@ -2589,6 +2589,41 @@ class StringsPl extends Strings {
   String get subtaskRemoved => 'Podzadanie ukończone';
 
   @override
+  String get areaCloseToday => 'Zamknij sferę na dziś';
+
+  @override
+  String get areaReopenToday => 'Otwórz sferę ponownie';
+
+  @override
+  String get areaClosedToday => 'Sfera zamknięta na dziś';
+
+  @override
+  String get areaUndo => 'Cofnij';
+
+  @override
+  String get timerNotifications => 'Powiadomienia minutnika';
+
+  @override
+  String get timerLockScreen => 'Pokaż na ekranie blokady';
+
+  @override
+  String get timerLockDenied =>
+      'W ustawieniach iPhone’a zezwól aplikacji Denoti na wydarzenia na żywo.';
+
+  @override
+  String get timerLockFailed =>
+      'Nie udało się wyświetlić minutnika na ekranie blokady.';
+
+  @override
+  String get timerNextTask => 'Następne';
+
+  @override
+  String get timerPause => 'Wstrzymaj';
+
+  @override
+  String get timerResume => 'Wznów';
+
+  @override
   String get timerEndedBody => 'Czas minął. Sprawdź minutnik w Denoti.';
 
   @override

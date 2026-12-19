@@ -2580,6 +2580,41 @@ class StringsVi extends Strings {
   String get subtaskRemoved => 'Đã hoàn thành việc phụ';
 
   @override
+  String get areaCloseToday => 'Đóng mục cho hôm nay';
+
+  @override
+  String get areaReopenToday => 'Mở lại mục';
+
+  @override
+  String get areaClosedToday => 'Đã đóng mục cho hôm nay';
+
+  @override
+  String get areaUndo => 'Hoàn tác';
+
+  @override
+  String get timerNotifications => 'Thông báo hẹn giờ';
+
+  @override
+  String get timerLockScreen => 'Hiển thị trên Màn hình khóa';
+
+  @override
+  String get timerLockDenied =>
+      'Cho phép Hoạt động trực tiếp của Denoti trong Cài đặt trên iPhone.';
+
+  @override
+  String get timerLockFailed =>
+      'Không thể hiển thị bộ hẹn giờ trên Màn hình khóa.';
+
+  @override
+  String get timerNextTask => 'Tiếp theo';
+
+  @override
+  String get timerPause => 'Tạm dừng';
+
+  @override
+  String get timerResume => 'Tiếp tục';
+
+  @override
   String get timerEndedBody => 'Đã hết giờ. Kiểm tra bộ hẹn giờ trong Denoti.';
 
   @override

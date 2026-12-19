@@ -2594,6 +2594,41 @@ class StringsId extends Strings {
   String get subtaskRemoved => 'Subtugas selesai';
 
   @override
+  String get areaCloseToday => 'Tutup aspek untuk hari ini';
+
+  @override
+  String get areaReopenToday => 'Buka kembali aspek';
+
+  @override
+  String get areaClosedToday => 'Aspek ditutup untuk hari ini';
+
+  @override
+  String get areaUndo => 'Urungkan';
+
+  @override
+  String get timerNotifications => 'Notifikasi timer';
+
+  @override
+  String get timerLockScreen => 'Tampilkan di Layar Terkunci';
+
+  @override
+  String get timerLockDenied =>
+      'Izinkan Aktivitas Langsung untuk Denoti di Pengaturan iPhone.';
+
+  @override
+  String get timerLockFailed =>
+      'Timer tidak dapat ditampilkan di Layar Terkunci.';
+
+  @override
+  String get timerNextTask => 'Berikutnya';
+
+  @override
+  String get timerPause => 'Jeda';
+
+  @override
+  String get timerResume => 'Lanjutkan';
+
+  @override
   String get timerEndedBody => 'Waktu habis. Periksa timer di Denoti.';
 
   @override

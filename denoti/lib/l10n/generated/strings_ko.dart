@@ -2484,6 +2484,39 @@ class StringsKo extends Strings {
   String get subtaskRemoved => '하위 할 일을 완료했어요';
 
   @override
+  String get areaCloseToday => '오늘은 이 영역 닫기';
+
+  @override
+  String get areaReopenToday => '영역 다시 열기';
+
+  @override
+  String get areaClosedToday => '오늘은 이 영역을 닫았어요';
+
+  @override
+  String get areaUndo => '실행 취소';
+
+  @override
+  String get timerNotifications => '타이머 알림';
+
+  @override
+  String get timerLockScreen => '잠금 화면에 표시';
+
+  @override
+  String get timerLockDenied => 'iPhone 설정에서 Denoti의 실시간 현황을 허용해 주세요.';
+
+  @override
+  String get timerLockFailed => '잠금 화면에 타이머를 표시할 수 없어요.';
+
+  @override
+  String get timerNextTask => '다음';
+
+  @override
+  String get timerPause => '일시 정지';
+
+  @override
+  String get timerResume => '재개';
+
+  @override
   String get timerEndedBody => '시간이 다 됐어요. Denoti에서 타이머를 확인하세요.';
 
   @override

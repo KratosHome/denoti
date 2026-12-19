@@ -2581,6 +2581,40 @@ class StringsHi extends Strings {
   String get subtaskRemoved => 'उपकार्य पूरा हुआ';
 
   @override
+  String get areaCloseToday => 'आज के लिए पहलू बंद करें';
+
+  @override
+  String get areaReopenToday => 'पहलू फिर से खोलें';
+
+  @override
+  String get areaClosedToday => 'आज के लिए पहलू बंद कर दिया गया है';
+
+  @override
+  String get areaUndo => 'पहले जैसा करें';
+
+  @override
+  String get timerNotifications => 'टाइमर की सूचनाएँ';
+
+  @override
+  String get timerLockScreen => 'लॉक स्क्रीन पर दिखाएँ';
+
+  @override
+  String get timerLockDenied =>
+      'iPhone की सेटिंग में Denoti के लिए लाइव ऐक्टिविटी की अनुमति दें।';
+
+  @override
+  String get timerLockFailed => 'लॉक स्क्रीन पर टाइमर नहीं दिखाया जा सका।';
+
+  @override
+  String get timerNextTask => 'अगला काम';
+
+  @override
+  String get timerPause => 'विराम';
+
+  @override
+  String get timerResume => 'जारी रखें';
+
+  @override
   String get timerEndedBody => 'समय पूरा हुआ। Denoti में टाइमर देखें।';
 
   @override

@@ -2606,6 +2606,41 @@ class StringsNl extends Strings {
   String get subtaskRemoved => 'Subtaak afgerond';
 
   @override
+  String get areaCloseToday => 'Gebied voor vandaag afsluiten';
+
+  @override
+  String get areaReopenToday => 'Gebied heropenen';
+
+  @override
+  String get areaClosedToday => 'Gebied voor vandaag afgesloten';
+
+  @override
+  String get areaUndo => 'Ongedaan maken';
+
+  @override
+  String get timerNotifications => 'Timermeldingen';
+
+  @override
+  String get timerLockScreen => 'Toon op toegangsscherm';
+
+  @override
+  String get timerLockDenied =>
+      'Sta live activiteiten voor Denoti toe in de instellingen van je iPhone.';
+
+  @override
+  String get timerLockFailed =>
+      'De timer kon niet op het toegangsscherm worden weergegeven.';
+
+  @override
+  String get timerNextTask => 'Volgende';
+
+  @override
+  String get timerPause => 'Pauze';
+
+  @override
+  String get timerResume => 'Hervat';
+
+  @override
   String get timerEndedBody => 'De tijd is om. Controleer de timer in Denoti.';
 
   @override

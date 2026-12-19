@@ -2606,6 +2606,41 @@ class StringsEs extends Strings {
   String get subtaskRemoved => 'Subtarea completada';
 
   @override
+  String get areaCloseToday => 'Cerrar el área por hoy';
+
+  @override
+  String get areaReopenToday => 'Volver a abrir el área';
+
+  @override
+  String get areaClosedToday => 'Área cerrada por hoy';
+
+  @override
+  String get areaUndo => 'Deshacer';
+
+  @override
+  String get timerNotifications => 'Notificaciones del temporizador';
+
+  @override
+  String get timerLockScreen => 'Mostrar en la pantalla de bloqueo';
+
+  @override
+  String get timerLockDenied =>
+      'Permite las actividades en directo de Denoti en los ajustes del iPhone.';
+
+  @override
+  String get timerLockFailed =>
+      'No se pudo mostrar el temporizador en la pantalla de bloqueo.';
+
+  @override
+  String get timerNextTask => 'Siguiente';
+
+  @override
+  String get timerPause => 'Pausar';
+
+  @override
+  String get timerResume => 'Reanudar';
+
+  @override
   String get timerEndedBody =>
       'Se acabó el tiempo. Revisa el temporizador en Denoti.';
 

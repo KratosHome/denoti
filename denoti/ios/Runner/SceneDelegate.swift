@@ -17,6 +17,9 @@ class SceneDelegate: FlutterSceneDelegate {
     }
     guard let controller = window?.rootViewController as? FlutterViewController else { return }
     markdown.register(controller.binaryMessenger, host: controller)
+    if #available(iOS 17.0, *) {
+      TimerActivityController.shared.register(controller.binaryMessenger)
+    }
     let privacy = FlutterMethodChannel(
       name: "app.denoti.journal/privacy", binaryMessenger: controller.binaryMessenger)
     privacy.setMethodCallHandler { [weak self] call, result in
@@ -28,6 +31,7 @@ class SceneDelegate: FlutterSceneDelegate {
   }
 
   override func sceneDidDisconnect(_ scene: UIScene) {
+    if #available(iOS 17.0, *) { TimerActivityController.shared.disconnect() }
     markdown.disconnect()
     super.sceneDidDisconnect(scene)
   }

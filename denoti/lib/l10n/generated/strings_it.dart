@@ -2602,6 +2602,41 @@ class StringsIt extends Strings {
   String get subtaskRemoved => 'Sottoattività completata';
 
   @override
+  String get areaCloseToday => 'Chiudi l’ambito per oggi';
+
+  @override
+  String get areaReopenToday => 'Riapri l’ambito';
+
+  @override
+  String get areaClosedToday => 'Ambito chiuso per oggi';
+
+  @override
+  String get areaUndo => 'Annulla';
+
+  @override
+  String get timerNotifications => 'Notifiche del timer';
+
+  @override
+  String get timerLockScreen => 'Mostra sulla schermata di blocco';
+
+  @override
+  String get timerLockDenied =>
+      'Consenti le attività in tempo reale per Denoti nelle impostazioni di iPhone.';
+
+  @override
+  String get timerLockFailed =>
+      'Impossibile mostrare il timer sulla schermata di blocco.';
+
+  @override
+  String get timerNextTask => 'Successiva';
+
+  @override
+  String get timerPause => 'Pausa';
+
+  @override
+  String get timerResume => 'Riprendi';
+
+  @override
   String get timerEndedBody => 'Tempo scaduto. Controlla il timer in Denoti.';
 
   @override

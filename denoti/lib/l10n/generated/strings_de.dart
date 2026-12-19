@@ -2611,6 +2611,41 @@ class StringsDe extends Strings {
   String get subtaskRemoved => 'Unteraufgabe abgeschlossen';
 
   @override
+  String get areaCloseToday => 'Bereich für heute abschließen';
+
+  @override
+  String get areaReopenToday => 'Bereich wieder öffnen';
+
+  @override
+  String get areaClosedToday => 'Bereich für heute abgeschlossen';
+
+  @override
+  String get areaUndo => 'Rückgängig';
+
+  @override
+  String get timerNotifications => 'Timer-Mitteilungen';
+
+  @override
+  String get timerLockScreen => 'Auf dem Sperrbildschirm anzeigen';
+
+  @override
+  String get timerLockDenied =>
+      'Erlaube Live-Aktivitäten für Denoti in den iPhone-Einstellungen.';
+
+  @override
+  String get timerLockFailed =>
+      'Der Timer konnte auf dem Sperrbildschirm nicht angezeigt werden.';
+
+  @override
+  String get timerNextTask => 'Nächste';
+
+  @override
+  String get timerPause => 'Pause';
+
+  @override
+  String get timerResume => 'Fortsetzen';
+
+  @override
   String get timerEndedBody =>
       'Die Zeit ist um. Schau in Denoti nach dem Timer.';
 

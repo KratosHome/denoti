@@ -91,22 +91,8 @@ Iterable<PlannedAlert> _timerAlerts(
 ) sync* {
   for (final timer in store.pendingWorkTimers(now).take(limit)) {
     final target = timer.target;
-    final subtaskId = target.subtaskId;
-    final child = subtaskId == null ? null : store.subtaskById(subtaskId);
-    if (subtaskId != null && child == null) continue;
-    final day = _dayKey(child?.day ?? target.day!);
-    final area = target.areaId;
-    // A timer is independent of a scheduled task reminder. Never put names or
-    // other user-entered text in its preview or its navigation destination.
-    final String id;
-    if (area != null) {
-      final key = base64Url.encode(utf8.encode(area)).replaceAll('=', '');
-      id = 'denoti.timer.area.$day.$key';
-    } else {
-      final parent = child?.planId ?? target.planId!;
-      final suffix = subtaskId == null ? '' : '.$subtaskId';
-      id = 'denoti.timer.$parent.$day$suffix';
-    }
+    final id = timerNotificationId(store, target);
+    if (id == null) continue;
     yield PlannedAlert(
       id: id,
       date: timer.endsAt!,
@@ -115,6 +101,26 @@ Iterable<PlannedAlert> _timerAlerts(
       timerTarget: target,
     );
   }
+}
+
+String? timerNotificationId(JournalStore store, WorkTarget target) {
+  final subtaskId = target.subtaskId;
+  final child = subtaskId == null ? null : store.subtaskById(subtaskId);
+  if (subtaskId != null && child == null) return null;
+  final day = _dayKey(child?.day ?? target.day!);
+  final area = target.areaId;
+  // A timer is independent of a scheduled task reminder. Never put names or
+  // other user-entered text in its preview or its navigation destination.
+  final String id;
+  if (area != null) {
+    final key = base64Url.encode(utf8.encode(area)).replaceAll('=', '');
+    id = 'denoti.timer.area.$day.$key';
+  } else {
+    final parent = child?.planId ?? target.planId!;
+    final suffix = subtaskId == null ? '' : '.$subtaskId';
+    id = 'denoti.timer.$parent.$day$suffix';
+  }
+  return id;
 }
 
 Recurrence _weekly(int weekdays) => Recurrence(

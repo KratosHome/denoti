@@ -1,0 +1,15 @@
+#include "../Flutter/Generated.xcconfig"
+#include? "../Flutter/Signing.local.xcconfig"
+#include? "TimerActivity.local.xcconfig"
+
+APPLICATION_EXTENSION_API_ONLY = YES
+CODE_SIGN_STYLE = Automatic
+CURRENT_PROJECT_VERSION = $(FLUTTER_BUILD_NUMBER)
+INFOPLIST_FILE = TimerActivity/Widget-Info.plist
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+MARKETING_VERSION = $(FLUTTER_BUILD_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = app.denoti.journal.widget
+PRODUCT_NAME = $(TARGET_NAME)
+SKIP_INSTALL = YES
+SWIFT_VERSION = 5.0

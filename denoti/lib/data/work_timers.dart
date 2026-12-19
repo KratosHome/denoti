@@ -113,6 +113,7 @@ final class WorkTimer {
 
   final WorkTarget target;
   final Duration _elapsed;
+  Duration get accumulated => _elapsed;
   final DateTime? startedAt;
   final DateTime? endsAt;
   final bool notify;
@@ -209,6 +210,134 @@ extension WorkStore on JournalStore {
     return row == null ? null : WorkTimer._read(row);
   }
 
+  // A custom area ID can itself contain colons. Always split the date last
+  // and reject non-canonical IDs and dates instead of normalizing them.
+  WorkTimer? workTimerByKey(String key) {
+    final suffix = key.lastIndexOf(':');
+    if (suffix <= 0) return null;
+    final prefix = key.substring(0, suffix);
+    final value = key.substring(suffix + 1);
+    WorkTarget target;
+    if (prefix == 'subtask') {
+      final id = int.tryParse(value);
+      if (id == null) return null;
+      target = WorkTarget.subtask(id);
+    } else {
+      final day = DateTime.tryParse(value);
+      if (day == null) return null;
+      if (prefix.startsWith('area:')) {
+        target = WorkTarget.area(prefix.substring(5), day);
+      } else if (prefix.startsWith('plan:')) {
+        final id = int.tryParse(prefix.substring(5));
+        if (id == null) return null;
+        target = WorkTarget.plan(id, day);
+      } else {
+        return null;
+      }
+    }
+    if (target.key != key) return null;
+    final timer = workTimer(target);
+    return timer != null && _canShowTimer(target) ? timer : null;
+  }
+
+  bool _canShowTimer(WorkTarget target) {
+    if (target.areaId case final id?) {
+      return !isAreaClosed(id, target.day!) &&
+          _db.select(
+            'SELECT 1 FROM areas WHERE id = ? AND visible = 1 AND removed = 0',
+            [id],
+          ).isNotEmpty;
+    }
+    // Completing or skipping an occurrence also removes all its timers.
+    return true;
+  }
+
+  WorkTimer? activeWorkTimer(DateTime now) {
+    for (final row in _db.select(
+      '''
+      SELECT * FROM work_timers WHERE started_us IS NOT NULL
+        AND (ends_us IS NULL OR ends_us > ?)
+      ORDER BY started_us DESC, rowid DESC
+      ''',
+      [now.microsecondsSinceEpoch],
+    )) {
+      final timer = WorkTimer._read(row);
+      if (_canShowTimer(timer.target)) return timer;
+    }
+    return null;
+  }
+
+  WorkTarget? nextWorkTarget(WorkTarget current, DateTime now) {
+    final day = _planDay(now.toLocal());
+    final date = JournalStore._key(day);
+    final visited = <int>{
+      if (current.planId != null && current.day == day) current.planId!,
+      for (final row in _db.select(
+        '''
+        SELECT plan_id FROM work_timers WHERE day = ?1 AND plan_id IS NOT NULL
+        UNION ALL
+        SELECT s.plan_id FROM plan_subtasks s JOIN work_timers t ON t.subtask_id = s.id
+        WHERE s.day = ?1
+        ''',
+        [date],
+      ))
+        row['plan_id'] as int,
+    };
+    if (current.subtaskId case final id?) {
+      final child = subtaskById(id);
+      if (child != null && child.day == day) visited.add(child.planId);
+    }
+    for (final item in plansBetween(day, day)) {
+      if (!item.done && !visited.contains(item.id)) {
+        return WorkTarget.plan(item.id, day);
+      }
+    }
+    return null;
+  }
+
+  // A Live Activity button can outlive the timer or the queue it displayed.
+  // Recheck both under the same write lock as the actual transition.
+  bool applyTimerCommand({
+    required String action,
+    required String key,
+    required int? startedUs,
+    required int elapsedUs,
+    required DateTime now,
+    String? nextKey,
+  }) {
+    var changed = false;
+    _transaction(() {
+      if (requiresProtection) return;
+      final timer = workTimerByKey(key);
+      if (timer == null ||
+          timer.startedAt?.microsecondsSinceEpoch != startedUs ||
+          timer.accumulated.inMicroseconds != elapsedUs ||
+          timer.expiredAt(now)) {
+        return;
+      }
+      final active = activeWorkTimer(now);
+      if (active != null && active.target != timer.target) return;
+      switch (action) {
+        case 'pause':
+          if (timer.startedAt == null) return;
+          _pauseTimer(timer, now);
+        case 'resume':
+          if (timer.startedAt != null) return;
+          _startTimer(timer.target, now, sound: timer.sound);
+        case 'next':
+          final next = nextWorkTarget(timer.target, now);
+          if (next == null || next.key != nextKey) return;
+          if (timer.startedAt != null) _pauseTimer(timer, now);
+          _startTimer(next, now);
+        default:
+          return;
+      }
+      changed = true;
+    });
+    if (changed) _workRevision.value++;
+    return changed;
+  }
+
   List<WorkTimer> pendingWorkTimers(DateTime now) => [
     for (final row in _db.select(
       'SELECT * FROM work_timers WHERE notify = 1 AND ends_us > ? ORDER BY ends_us, rowid',
@@ -230,6 +359,11 @@ extension WorkStore on JournalStore {
     _transaction(() {
       if (target.areaId case final id?) {
         _checkScheduleArea(id, requireVisible: true);
+        if (isAreaClosed(id, target.day!)) throw StateError('Area is closed');
+        if (target.day == _planDay(now.toLocal()) &&
+            isAreaClosed(id, target.day!)) {
+          throw StateError('Area already closed for today');
+        }
       } else if (target.planId case final id?) {
         _checkOpenPlan(id, target.day!);
       } else if (_db.select('SELECT 1 FROM plan_subtasks WHERE id = ?', [
@@ -237,10 +371,22 @@ extension WorkStore on JournalStore {
       ]).isEmpty) {
         throw StateError('Missing subtask');
       }
-      _checkSound(sound);
-      final elapsed = workTimer(target)?.elapsed(now) ?? Duration.zero;
-      _db.execute(
-        '''
+      _startTimer(target, now, endsAt: endsAt, notify: notify, sound: sound);
+    });
+    _workRevision.value++;
+  }
+
+  void _startTimer(
+    WorkTarget target,
+    DateTime now, {
+    DateTime? endsAt,
+    bool notify = false,
+    String sound = 'system',
+  }) {
+    _checkSound(sound);
+    final elapsed = workTimer(target)?.elapsed(now) ?? Duration.zero;
+    _db.execute(
+      '''
         INSERT INTO work_timers(area_id, plan_id, subtask_id, day,
           elapsed_us, started_us, ends_us, notify, sound)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -248,20 +394,18 @@ extension WorkStore on JournalStore {
           elapsed_us = excluded.elapsed_us, started_us = excluded.started_us,
           ends_us = excluded.ends_us, notify = excluded.notify, sound = excluded.sound
         ''',
-        [
-          target.areaId,
-          target.planId,
-          target.subtaskId,
-          target._date,
-          elapsed.inMicroseconds,
-          now.microsecondsSinceEpoch,
-          endsAt?.microsecondsSinceEpoch,
-          notify ? 1 : 0,
-          sound,
-        ],
-      );
-    });
-    _workRevision.value++;
+      [
+        target.areaId,
+        target.planId,
+        target.subtaskId,
+        target._date,
+        elapsed.inMicroseconds,
+        now.microsecondsSinceEpoch,
+        endsAt?.microsecondsSinceEpoch,
+        notify ? 1 : 0,
+        sound,
+      ],
+    );
   }
 
   void pauseWorkTimer(WorkTarget target, {required DateTime now}) {
@@ -269,14 +413,19 @@ extension WorkStore on JournalStore {
     _transaction(() {
       final timer = workTimer(target);
       if (timer == null || !timer.runningAt(now)) return;
-      _db.execute(
-        'UPDATE work_timers SET elapsed_us = ?, started_us = NULL, '
-        'ends_us = NULL, notify = 0 WHERE ${target._where}',
-        [timer.elapsed(now).inMicroseconds, ...target._args],
-      );
+      _pauseTimer(timer, now);
       changed = true;
     });
     if (changed) _workRevision.value++;
+  }
+
+  void _pauseTimer(WorkTimer timer, DateTime now) {
+    final target = timer.target;
+    _db.execute(
+      'UPDATE work_timers SET elapsed_us = ?, started_us = NULL, '
+      'ends_us = NULL, notify = 0 WHERE ${target._where}',
+      [timer.elapsed(now).inMicroseconds, ...target._args],
+    );
   }
 
   void resetWorkTimer(WorkTarget target) {

@@ -181,6 +181,73 @@ void main() {
     }
   });
 
+  for (final available in [true, false]) {
+    testWidgets(
+      'iOS timer switches are independent and inline (supported: $available)',
+      (t) async {
+        const channel = MethodChannel('app.denoti.journal/timer-activity');
+        final messenger = t.binding.defaultBinaryMessenger;
+        var settings = {'notifications': true, 'lockScreen': false};
+        final updates = <Map<String, bool>>[];
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          if (!available) throw MissingPluginException();
+          if (call.method == 'sync') return 'ok';
+          if (call.method == 'configure') {
+            settings = Map<String, bool>.from(call.arguments as Map);
+            updates.add(settings);
+          } else if (call.method != 'settings') {
+            throw MissingPluginException();
+          }
+          return {...settings, 'allowed': true};
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+        store.markStarted();
+        await t.open(store, const Size(320, 568), scale: 1.5);
+        await t.choose(_key('tab-4'));
+        final s = t.strings;
+        final notifications = _key('settings-timer-notifications');
+        final lockScreen = _key('settings-timer-lock-screen');
+        if (!available) {
+          expect(notifications, findsNothing);
+          expect(lockScreen, findsNothing);
+          return;
+        }
+
+        bool enabled(Finder row) => t.widget<SwitchListTile>(row).value;
+        expect(enabled(notifications), isTrue);
+        expect(enabled(lockScreen), isFalse);
+        expect(
+          t.getRect(notifications).bottom,
+          lessThanOrEqualTo(t.getRect(lockScreen).top),
+        );
+        expect(find.text(s.timerNotifications), findsOneWidget);
+        expect(find.text(s.timerLockScreen), findsOneWidget);
+
+        await t.choose(find.text(s.timerNotifications));
+        expect(enabled(notifications), isFalse);
+        expect(enabled(lockScreen), isFalse);
+        await t.choose(
+          find.descendant(of: lockScreen, matching: find.byType(Switch)),
+        );
+        expect(enabled(notifications), isFalse);
+        expect(enabled(lockScreen), isTrue);
+        await t.choose(find.text(s.timerNotifications));
+        expect(enabled(notifications), isTrue);
+        expect(enabled(lockScreen), isTrue);
+        expect(updates, [
+          {'notifications': false, 'lockScreen': false},
+          {'notifications': false, 'lockScreen': true},
+          {'notifications': true, 'lockScreen': true},
+        ]);
+        expect(find.byType(Dialog), findsNothing);
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(t.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
+
   testWidgets('Sound summary refreshes after changing and restoring a group', (
     t,
   ) async {

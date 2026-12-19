@@ -49,6 +49,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record a voice note to attach to your day. Audio stays on this device.</string>
 	<key>NSFaceIDUsageDescription</key>

@@ -2575,6 +2575,40 @@ class StringsEn extends Strings {
   String get subtaskRemoved => 'Subtask completed';
 
   @override
+  String get areaCloseToday => 'Close area for today';
+
+  @override
+  String get areaReopenToday => 'Reopen area';
+
+  @override
+  String get areaClosedToday => 'Area closed for today';
+
+  @override
+  String get areaUndo => 'Undo';
+
+  @override
+  String get timerNotifications => 'Timer notifications';
+
+  @override
+  String get timerLockScreen => 'Show on Lock Screen';
+
+  @override
+  String get timerLockDenied =>
+      'Allow Live Activities for Denoti in iPhone Settings.';
+
+  @override
+  String get timerLockFailed => 'Couldn’t show the timer on the Lock Screen.';
+
+  @override
+  String get timerNextTask => 'Next';
+
+  @override
+  String get timerPause => 'Pause';
+
+  @override
+  String get timerResume => 'Resume';
+
+  @override
   String get timerEndedBody => 'Time’s up. Check the timer in Denoti.';
 
   @override

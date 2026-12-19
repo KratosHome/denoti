@@ -2574,6 +2574,41 @@ class StringsUk extends Strings {
   String get subtaskRemoved => 'Підзадачу завершено';
 
   @override
+  String get areaCloseToday => 'Закрити сферу на сьогодні';
+
+  @override
+  String get areaReopenToday => 'Відкрити сферу знову';
+
+  @override
+  String get areaClosedToday => 'Сферу закрито на сьогодні';
+
+  @override
+  String get areaUndo => 'Скасувати';
+
+  @override
+  String get timerNotifications => 'Сповіщення таймера';
+
+  @override
+  String get timerLockScreen => 'На заблокованому екрані';
+
+  @override
+  String get timerLockDenied =>
+      'Дозволь дії наживо для Denoti в параметрах iPhone.';
+
+  @override
+  String get timerLockFailed =>
+      'Не вдалося показати таймер на заблокованому екрані.';
+
+  @override
+  String get timerNextTask => 'Наступна';
+
+  @override
+  String get timerPause => 'Пауза';
+
+  @override
+  String get timerResume => 'Продовжити';
+
+  @override
   String get timerEndedBody => 'Час вийшов. Перевір таймер у Denoti.';
 
   @override

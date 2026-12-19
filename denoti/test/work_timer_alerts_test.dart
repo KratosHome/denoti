@@ -175,6 +175,26 @@ void main() {
     },
   );
 
+  test('Muting timer alerts keeps task reminders and running timers', () async {
+    final plan = store.addPlan(
+      PlanDraft(title: 'Plan', start: later, minutes: 600, notifyBefore: 0),
+    );
+    store.startWorkTimer(area, now: now, endsAt: later, notify: true);
+    await session.refresh(timerBody: body);
+    final timerId = latest().singleWhere(
+      (item) => (item['id'] as String).startsWith('denoti.timer.'),
+    )['id'];
+    session.timerNotifications = false;
+    await session.refresh();
+    expect(latest().single['id'], startsWith('denoti.plan.$plan.'));
+    expect(store.workTimer(area)!.runningAt(now), isTrue);
+    expect(store.workTimer(area)!.notify, isTrue);
+    session.timerNotifications = true;
+    await session.refresh();
+    expect(latest().map((item) => item['id']), contains(timerId));
+    expect(latest(), hasLength(2));
+  });
+
   test(
     'Unavailable alerts never claim success or stop the local timer',
     () async {

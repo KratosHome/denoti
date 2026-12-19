@@ -2574,6 +2574,40 @@ class StringsBn extends Strings {
   String get subtaskRemoved => 'উপকাজ শেষ হয়েছে';
 
   @override
+  String get areaCloseToday => 'আজকের জন্য বিষয়টি বন্ধ করুন';
+
+  @override
+  String get areaReopenToday => 'বিষয়টি আবার খুলুন';
+
+  @override
+  String get areaClosedToday => 'আজকের জন্য বিষয়টি বন্ধ করা হয়েছে';
+
+  @override
+  String get areaUndo => 'আগের অবস্থায় ফিরুন';
+
+  @override
+  String get timerNotifications => 'টাইমারের বিজ্ঞপ্তি';
+
+  @override
+  String get timerLockScreen => 'লক স্ক্রিনে দেখান';
+
+  @override
+  String get timerLockDenied =>
+      'iPhone-এর সেটিংসে Denoti-কে লাইভ অ্যাক্টিভিটি দেখানোর অনুমতি দিন।';
+
+  @override
+  String get timerLockFailed => 'লক স্ক্রিনে টাইমার দেখানো যায়নি।';
+
+  @override
+  String get timerNextTask => 'পরের কাজ';
+
+  @override
+  String get timerPause => 'বিরতি';
+
+  @override
+  String get timerResume => 'আবার চালান';
+
+  @override
   String get timerEndedBody => 'সময় শেষ। Denoti-তে টাইমার দেখুন।';
 
   @override

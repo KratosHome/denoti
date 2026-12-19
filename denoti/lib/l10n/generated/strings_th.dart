@@ -2556,6 +2556,40 @@ class StringsTh extends Strings {
   String get subtaskRemoved => 'งานย่อยเสร็จแล้ว';
 
   @override
+  String get areaCloseToday => 'ปิดด้านนี้สำหรับวันนี้';
+
+  @override
+  String get areaReopenToday => 'เปิดด้านนี้อีกครั้ง';
+
+  @override
+  String get areaClosedToday => 'ปิดด้านนี้สำหรับวันนี้แล้ว';
+
+  @override
+  String get areaUndo => 'เลิกทำ';
+
+  @override
+  String get timerNotifications => 'การแจ้งเตือนตัวจับเวลา';
+
+  @override
+  String get timerLockScreen => 'แสดงบนหน้าจอล็อค';
+
+  @override
+  String get timerLockDenied =>
+      'อนุญาตให้ Denoti แสดงกิจกรรมสดในการตั้งค่า iPhone';
+
+  @override
+  String get timerLockFailed => 'ไม่สามารถแสดงตัวจับเวลาบนหน้าจอล็อคได้';
+
+  @override
+  String get timerNextTask => 'งานถัดไป';
+
+  @override
+  String get timerPause => 'หยุดพัก';
+
+  @override
+  String get timerResume => 'จับเวลาต่อ';
+
+  @override
   String get timerEndedBody => 'หมดเวลาแล้ว ตรวจสอบตัวจับเวลาใน Denoti';
 
   @override

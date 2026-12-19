@@ -13,7 +13,11 @@ import 'ui/languages.dart';
 import 'ui/native_services.dart';
 import 'ui/protection.dart' as security;
 import 'ui/protection_gate.dart';
+import 'ui/timer_commands.dart';
 import 'welcome_page.dart';
+
+@pragma('vm:entry-point')
+Future<void> timerCommandMain() => runBackgroundTimer();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

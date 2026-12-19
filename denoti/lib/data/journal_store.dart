@@ -18,6 +18,7 @@ export 'recurrence.dart';
 export 'trackers.dart';
 
 part 'alarms.dart';
+part 'area_closures.dart';
 part 'attachments.dart';
 part 'day_drafts.dart';
 part 'day_goals.dart';
@@ -44,6 +45,7 @@ class JournalStore {
     Area(id: 'sleep', scale: AreaScale.faces, visible: false),
   ];
   final Database _db;
+  bool _areaClosuresReady = false;
   final _noteDaysRevision = ValueNotifier<int>(0);
   final _noteAreasRevision = ValueNotifier<int>(0);
   final _noteTasksRevision = ValueNotifier<int>(0);

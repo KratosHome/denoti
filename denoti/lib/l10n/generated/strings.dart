@@ -4936,6 +4936,72 @@ abstract class Strings {
   /// **'Subtask completed'**
   String get subtaskRemoved;
 
+  /// No description provided for @areaCloseToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Close area for today'**
+  String get areaCloseToday;
+
+  /// No description provided for @areaReopenToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen area'**
+  String get areaReopenToday;
+
+  /// No description provided for @areaClosedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Area closed for today'**
+  String get areaClosedToday;
+
+  /// No description provided for @areaUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get areaUndo;
+
+  /// No description provided for @timerNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer notifications'**
+  String get timerNotifications;
+
+  /// No description provided for @timerLockScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on Lock Screen'**
+  String get timerLockScreen;
+
+  /// No description provided for @timerLockDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Live Activities for Denoti in iPhone Settings.'**
+  String get timerLockDenied;
+
+  /// No description provided for @timerLockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t show the timer on the Lock Screen.'**
+  String get timerLockFailed;
+
+  /// No description provided for @timerNextTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get timerNextTask;
+
+  /// No description provided for @timerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get timerPause;
+
+  /// No description provided for @timerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get timerResume;
+
   /// No description provided for @timerEndedBody.
   ///
   /// In en, this message translates to:

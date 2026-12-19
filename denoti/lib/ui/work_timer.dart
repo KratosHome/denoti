@@ -11,6 +11,7 @@ import 'editor_frame.dart';
 import 'native_services.dart';
 import 'plans_page.dart' show showTaskTimeDialog;
 import 'sound_settings.dart';
+import 'timer_activity.dart';
 
 const _accent = Color(0xffc2b0ff);
 const _mint = Color(0xff76ddc1);
@@ -308,7 +309,12 @@ class _TimerSheet extends StatefulWidget {
 
 class _TimerSheetState extends State<_TimerSheet> {
   late DateTime? _end = widget.initial?.endsAt;
-  late bool _notify = hasAppleServices && (widget.initial?.notify ?? false);
+  late bool _notify =
+      hasAppleServices &&
+      (widget.initial?.endsAt == null
+          ? timerActivityFor(widget.store).available &&
+                alertsFor(widget.store).timerNotifications
+          : widget.initial!.notify);
   late String _sound =
       widget.initial?.sound ??
       effectiveSound(widget.store, 'task', areaId: widget.areaId);
@@ -393,7 +399,11 @@ class _TimerSheetState extends State<_TimerSheet> {
       setState(() => _error = s.planAlertPast);
       return;
     }
-    final notify = end != null && _notify && hasAppleServices;
+    final notify =
+        end != null &&
+        _notify &&
+        hasAppleServices &&
+        alertsFor(store).timerNotifications;
     try {
       switch (action) {
         case _Action.start:
@@ -596,10 +606,15 @@ class _TimerSheetState extends State<_TimerSheet> {
                         SwitchListTile(
                           key: const ValueKey('work-notify'),
                           title: Text(s.workTimerAlert, style: _label),
-                          value: _notify,
-                          onChanged: (value) => setState(() => _notify = value),
+                          value:
+                              _notify &&
+                              alertsFor(widget.store).timerNotifications,
+                          onChanged: alertsFor(widget.store).timerNotifications
+                              ? (value) => setState(() => _notify = value)
+                              : null,
                         ),
-                        if (_notify)
+                        if (_notify &&
+                            alertsFor(widget.store).timerNotifications)
                           ListTile(
                             key: const ValueKey('work-sound'),
                             leading: const Icon(

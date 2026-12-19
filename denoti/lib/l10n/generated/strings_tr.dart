@@ -2575,6 +2575,40 @@ class StringsTr extends Strings {
   String get subtaskRemoved => 'Alt görev tamamlandı';
 
   @override
+  String get areaCloseToday => 'Alanı bugünlük kapat';
+
+  @override
+  String get areaReopenToday => 'Alanı yeniden aç';
+
+  @override
+  String get areaClosedToday => 'Alan bugünlük kapatıldı';
+
+  @override
+  String get areaUndo => 'Geri al';
+
+  @override
+  String get timerNotifications => 'Zamanlayıcı bildirimleri';
+
+  @override
+  String get timerLockScreen => 'Kilitli ekranda göster';
+
+  @override
+  String get timerLockDenied =>
+      'iPhone ayarlarında Denoti için Canlı Etkinlikler’e izin ver.';
+
+  @override
+  String get timerLockFailed => 'Zamanlayıcı kilitli ekranda gösterilemedi.';
+
+  @override
+  String get timerNextTask => 'Sonraki';
+
+  @override
+  String get timerPause => 'Duraklat';
+
+  @override
+  String get timerResume => 'Devam et';
+
+  @override
   String get timerEndedBody =>
       'Süre doldu. Denoti’de zamanlayıcıyı kontrol et.';
 

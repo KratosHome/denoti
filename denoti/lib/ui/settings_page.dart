@@ -11,10 +11,17 @@ import 'protection.dart';
 import 'protection_page.dart';
 import 'sound_settings.dart';
 import 'storage_page.dart';
+import 'timer_activity.dart';
 import 'tracker_settings.dart';
 
 const _line = Color(0xff2b314a);
 const _white = Color(0xfff6f6ff);
+const _rowTitle = TextStyle(
+  fontSize: 16,
+  height: 22 / 16,
+  fontWeight: FontWeight.w700,
+  color: _white,
+);
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
@@ -34,6 +41,20 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  @override
+  void initState() {
+    super.initState();
+    timerActivityFor(widget.store).initialize();
+  }
+
+  @override
+  void didUpdateWidget(SettingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.store != widget.store) {
+      timerActivityFor(widget.store).initialize();
+    }
+  }
+
   Future<void> _sounds() async {
     await showSoundSettings(context, widget.store);
     if (mounted) setState(() {});
@@ -48,6 +69,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final store = widget.store;
+    final timer = timerActivityFor(store);
     final number = NumberFormat.decimalPattern(s.localeName);
     final access = ProtectionScope.of(context);
     final system = LanguageScope.of(context).selected == null;
@@ -154,6 +176,38 @@ class _SettingsPageState extends State<SettingsPage> {
                     ],
                   ],
                 ),
+                ListenableBuilder(
+                  listenable: timer,
+                  builder: (context, _) {
+                    if (!timer.available) return const SizedBox.shrink();
+                    return _Group(
+                      title: s.workTimer,
+                      rows: [
+                        _timerSwitch(
+                          key: 'settings-timer-notifications',
+                          icon: Icons.notifications_active_outlined,
+                          color: const Color(0xffffd598),
+                          title: s.timerNotifications,
+                          value: timer.notifications,
+                          onChanged: timer.busy
+                              ? null
+                              : (value) =>
+                                    timer.setNotifications(context, value),
+                        ),
+                        _timerSwitch(
+                          key: 'settings-timer-lock-screen',
+                          icon: Icons.lock_clock_outlined,
+                          color: const Color(0xff76ddc1),
+                          title: s.timerLockScreen,
+                          value: timer.lockScreen,
+                          onChanged: timer.busy
+                              ? null
+                              : (value) => timer.setLockScreen(context, value),
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 _Group(
                   title: s.settingsData,
                   rows: [
@@ -220,7 +274,7 @@ class _SettingsPageState extends State<SettingsPage> {
 class _Group extends StatelessWidget {
   const _Group({required this.title, required this.rows});
   final String title;
-  final List<_Row> rows;
+  final List<Widget> rows;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -266,6 +320,36 @@ class _Group extends StatelessWidget {
   );
 }
 
+Widget _rowIcon(IconData icon, Color color) => Container(
+  height: 40,
+  width: 40,
+  decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(13),
+    color: color.withValues(alpha: .12),
+  ),
+  child: Icon(icon, size: 22, color: color),
+);
+
+Widget _timerSwitch({
+  required String key,
+  required IconData icon,
+  required Color color,
+  required String title,
+  required bool value,
+  required ValueChanged<bool>? onChanged,
+}) => SwitchListTile.adaptive(
+  key: ValueKey(key),
+  secondary: _rowIcon(icon, color),
+  title: Text(title, style: _rowTitle),
+  contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 12),
+  horizontalTitleGap: 14,
+  minTileHeight: 64,
+  minVerticalPadding: 9,
+  activeTrackColor: const Color(0xffc2b0ff),
+  value: value,
+  onChanged: onChanged,
+);
+
 class _Row extends StatelessWidget {
   const _Row({
     required super.key,
@@ -294,30 +378,14 @@ class _Row extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 16),
             child: Row(
               children: [
-                Container(
-                  height: 40,
-                  width: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(13),
-                    color: color.withValues(alpha: .12),
-                  ),
-                  child: Icon(icon, size: 22, color: color),
-                ),
+                _rowIcon(icon, color),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          height: 22 / 16,
-                          fontWeight: FontWeight.w700,
-                          color: _white,
-                        ),
-                      ),
+                      Text(title, style: _rowTitle),
                       const SizedBox(height: 3),
                       DefaultTextStyle(
                         style: DefaultTextStyle.of(context).style.copyWith(

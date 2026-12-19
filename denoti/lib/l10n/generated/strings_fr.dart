@@ -2605,6 +2605,41 @@ class StringsFr extends Strings {
   String get subtaskRemoved => 'Sous-tâche terminée';
 
   @override
+  String get areaCloseToday => 'Clore le domaine pour aujourd’hui';
+
+  @override
+  String get areaReopenToday => 'Rouvrir le domaine';
+
+  @override
+  String get areaClosedToday => 'Domaine clos pour aujourd’hui';
+
+  @override
+  String get areaUndo => 'Annuler';
+
+  @override
+  String get timerNotifications => 'Notifications du minuteur';
+
+  @override
+  String get timerLockScreen => 'Afficher sur l’écran verrouillé';
+
+  @override
+  String get timerLockDenied =>
+      'Autorise les activités en direct pour Denoti dans les réglages de l’iPhone.';
+
+  @override
+  String get timerLockFailed =>
+      'Impossible d’afficher le minuteur sur l’écran verrouillé.';
+
+  @override
+  String get timerNextTask => 'Suivante';
+
+  @override
+  String get timerPause => 'Pause';
+
+  @override
+  String get timerResume => 'Reprendre';
+
+  @override
   String get timerEndedBody =>
       'Le temps est écoulé. Consulte le minuteur dans Denoti.';
 

@@ -1,11 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show ValueListenable, setEquals;
-import 'package:intl/intl.dart' show NumberFormat;
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'area_style.dart';
+import 'plans_page.dart' show planScheduleLabel;
 import 'protection.dart';
+import 'task_color.dart';
 
 const _panel = Color(0xff181e34);
 const _accent = Color(0xffc2b0ff);
@@ -126,6 +130,25 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'name' => s.syncAreaName,
   'icon' => s.syncAreaIcon,
   'question' => s.syncAreaQuestion,
+  'scale' => s.areaScale,
+  'visible' => s.showInJournal,
+  'title' => conflict.kind == 'note' ? s.notesTitle : s.areaName,
+  'minutes' => s.planTime,
+  'area' => s.goalArea,
+  'color' => s.planColor,
+  'schedules' => s.repeatSchedule,
+  'exceptions' => s.planRepeat,
+  'plan' => s.tasks,
+  'day' => s.planDate,
+  'details' => s.subtaskDetails,
+  'pinned' => s.notesPinned,
+  'days' => s.notesForDay,
+  'areas' => s.notesForArea,
+  'tasks' => s.notesForTask,
+  'body' => s.notesTextMode,
+  'mood' => s.mood,
+  'note' => s.areaNote,
+  'timer' => s.workTimer,
   _ => s.syncEntry,
 };
 
@@ -133,19 +156,132 @@ String _title(Strings s, SyncConflict conflict) => conflict.title.trim().isEmpty
     ? '${s.syncEntry} · ${_shortId(conflict.recordId)}'
     : conflict.title;
 
-Widget _value(Strings s, SyncConflict conflict, SyncVariant variant) {
+String _displayValue(
+  BuildContext context,
+  JournalSync sync,
+  String field,
+  String text,
+) {
+  final s = Strings.of(context);
+  String reference(String kind, String id) {
+    if (kind == 'area') {
+      final title = sync.referenceTitle(kind, id);
+      if (title != null && title != id) return title;
+      return switch (id) {
+        'work' => s.work,
+        'sport' => s.sport,
+        'sleep' => s.sleep,
+        _ => _shortId(id),
+      };
+    }
+    return sync.referenceTitle(kind, id) ?? _shortId(id);
+  }
+
+  String time(int minutes) =>
+      TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
+  String date(String key) =>
+      DateFormat.yMMMd(s.localeName).format(DateTime.parse(key));
+  String details(List<dynamic> row, int start) => [
+    row[start] as String,
+    time(row[start + 1] as int),
+    if (row[start + 2] case final String id) reference('area', id),
+    taskColorLabel(s, row[start + 3] as int?),
+  ].join(' · ');
+  String schedule(List<dynamic> row) {
+    final start = DateTime.parse(row[0] as String);
+    final mask = row[4] as int;
+    final rule = Recurrence(
+      unit: RepeatUnit.values.byName(row[2] as String),
+      interval: row[3] as int,
+      weekdays: {
+        for (var i = 0; i < 7; i++)
+          if (mask & (1 << i) != 0) i + 1,
+      },
+      monthDay: row[5] as int?,
+      ordinal: row[6] as int?,
+      until: DateTime.tryParse(row[7] as String? ?? ''),
+      count: row[8] as int?,
+    );
+    return [
+      date(row.first as String),
+      if (row[1] case final String end when end != row.first) date(end),
+      planScheduleLabel(s, rule, start),
+      if (row.length > 9) details(row, 9),
+    ].join(' · ');
+  }
+
+  try {
+    switch (field) {
+      case 'color':
+        return taskColorLabel(s, int.parse(text));
+      case 'scale':
+        return scaleTitle(s, AreaScale.values.byName(text));
+      case 'mood':
+        return ratingLabel(s, AreaScale.faces, int.parse(text));
+      case 'minutes':
+        return time(int.parse(text));
+      case 'area' || 'plan':
+        return reference(field, text);
+      case 'day':
+        return date(text);
+      case 'visible' || 'pinned':
+        return text == '1' ? s.areaYes : s.areaNo;
+      case 'tasks' || 'days' || 'areas' || 'schedules' || 'exceptions':
+        final values = jsonDecode(text) as List;
+        if (values.isEmpty) return s.syncCleared;
+        return values
+            .map((item) {
+              if (field == 'days') return date(item as String);
+              if (field == 'areas') return reference('area', item as String);
+              final row = item as List;
+              if (field == 'tasks') {
+                final label = reference('plan', row.first as String);
+                return row.last == null
+                    ? label
+                    : '$label · ${date(row.last as String)}';
+              }
+              if (field == 'schedules') return schedule(row);
+              return [
+                date(row.first as String),
+                row[1] == 1
+                    ? s.planCompleted
+                    : row[2] == 1
+                    ? s.syncRemoved
+                    : s.planPending,
+                if (row.length > 3) details(row, 3),
+              ].join(' · ');
+            })
+            .join('\n');
+      default:
+        return text;
+    }
+  } on Object {
+    return s.readError;
+  }
+}
+
+Widget _value(
+  BuildContext context,
+  JournalSync sync,
+  SyncConflict conflict,
+  SyncVariant variant,
+) {
+  final s = Strings.of(context);
   final text = variant.value;
   if (conflict.field == 'deleted') {
     return text == '1'
         ? Text(s.syncRemoved, style: const TextStyle(color: _danger))
         : Text(s.syncKeep);
   }
+  if (conflict.field == 'color' && text == null) return Text(s.colorAuto);
+  if (conflict.field == 'area' && text == null) return Text(s.planNoArea);
   if (text == null || text.trim().isEmpty) return Text(s.syncCleared);
   final icon = areaIcons[text];
   if (conflict.field == 'icon' && icon != null) {
     return Icon(icon.$1, size: 30, color: _accent, semanticLabel: icon.$2);
   }
-  return Text(text, style: const TextStyle(fontWeight: FontWeight.w600));
+  final label = _displayValue(context, sync, conflict.field, text);
+  return Text(label, style: const TextStyle(fontWeight: FontWeight.w600));
 }
 
 class _ConflictPage extends StatefulWidget {
@@ -189,7 +325,7 @@ class _ConflictPageState extends State<_ConflictPage> {
             children: [
               Text(_title(s, conflict), style: _heading),
               Text(_field(s, conflict), style: const TextStyle(color: _muted)),
-              _value(s, conflict, choice),
+              _value(context, sync, conflict, choice),
             ],
           ),
           actions: [
@@ -379,7 +515,7 @@ class _ConflictPageState extends State<_ConflictPage> {
                               ),
                             ],
                           ),
-                          _value(s, conflict, variant),
+                          _value(context, widget.sync, conflict, variant),
                           OutlinedButton(
                             key: ValueKey(
                               'sync-choose-${conflict.field}-${variant.operationId}',

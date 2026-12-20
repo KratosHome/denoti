@@ -19,6 +19,7 @@ import 'area_style.dart';
 import 'native_services.dart';
 import 'note_format.dart';
 import 'note_links.dart';
+import 'sync_editor.dart';
 
 part 'note_editor.dart';
 part 'note_editing.dart';
@@ -108,19 +109,25 @@ void _reportError(BuildContext context) {
 }
 
 class NotesPage extends StatefulWidget {
-  const NotesPage({super.key, required this.store, required this.active})
-    : _initialScope = null,
-      returnToNote = null,
-      choosing = false;
+  const NotesPage({
+    super.key,
+    required this.store,
+    required this.active,
+    this.revision = 0,
+  }) : _initialScope = null,
+       returnToNote = null,
+       choosing = false;
 
   const NotesPage._scoped({
     required this.store,
     required _NoteScope scope,
     this.returnToNote,
     this.choosing = false,
-  }) : _initialScope = scope,
+  }) : revision = 0,
+       _initialScope = scope,
        active = true;
 
+  final int revision;
   final _NoteScope? _initialScope;
   final int? returnToNote;
   final bool choosing;
@@ -151,7 +158,9 @@ class _NotesPageState extends State<NotesPage> {
   void didUpdateWidget(NotesPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.active &&
-        (!oldWidget.active || widget.store != oldWidget.store)) {
+        (!oldWidget.active ||
+            widget.store != oldWidget.store ||
+            widget.revision != oldWidget.revision)) {
       _load();
     }
   }
@@ -331,10 +340,13 @@ class _NotesPageState extends State<NotesPage> {
       Navigator.pop(context);
       return;
     }
-    final scope = await Navigator.of(context).push<_NoteScope>(
-      MaterialPageRoute(
-        builder: (_) =>
-            _NoteEditor(store: widget.store, initial: note, origin: _scope),
+    final scope = await withSyncEditor(
+      widget.store,
+      () => Navigator.of(context).push<_NoteScope>(
+        MaterialPageRoute(
+          builder: (_) =>
+              _NoteEditor(store: widget.store, initial: note, origin: _scope),
+        ),
       ),
     );
     if (!mounted) return;

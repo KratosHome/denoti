@@ -140,12 +140,24 @@ final class SyncApi {
   Future<void> connect(
     RelayClient relay, {
     required BackupDecision backup,
+    List<RelayClient> peers = const [],
+    bool Function()? active,
+    void Function()? onPresence,
   }) async {
-    if (!backup.allowsConnection) throw StateError('Backup decision required');
+    if (!backup.allowsConnection || active?.call() == false) {
+      throw StateError('Backup decision required');
+    }
     final profileData = await profile();
-    if (profileData.deviceId != relay.localDeviceId ||
-        !(await devices()).any((device) => device.id == relay.deviceId)) {
+    if (profileData.deviceId != relay.localDeviceId) {
       throw SyncFailure.unauthorized;
+    }
+    final live = (await devices()).map((device) => device.id).toSet();
+    if (!live.contains(relay.deviceId) ||
+        peers.any((peer) => !live.contains(peer.deviceId)) ||
+        active?.call() == false) {
+      // An approved recipient may have disappeared during the upgrade.
+      // The automatic worker must refresh its roster without signing out.
+      throw active == null ? SyncFailure.unauthorized : SyncFailure.unavailable;
     }
     await relay.connect(
       endpoint: _origin.replace(
@@ -154,6 +166,9 @@ final class SyncApi {
       ),
       token: _token,
       backup: backup,
+      peers: peers,
+      active: active,
+      onPresence: onPresence,
       allowInsecureLoopback: _origin.scheme == 'http',
     );
   }

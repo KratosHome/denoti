@@ -237,6 +237,54 @@ class StringsEs extends Strings {
       'El cambio se queda en este dispositivo hasta que cada dispositivo receptor confirme que lo ha guardado.';
 
   @override
+  String get syncStart => 'Activar sincronización';
+
+  @override
+  String get syncScope =>
+      'Denoti sincronizará entre dispositivos verificados las áreas nuevas y existentes, las tareas con repeticiones y subtareas, las notas de texto con enlaces, el ánimo y el texto guardados de cada día y los temporizadores. También se sincronizarán los cambios y las eliminaciones.';
+
+  @override
+  String get syncNewDevices =>
+      'Los dispositivos nuevos se sincronizan automáticamente cuando confirmas que los códigos coinciden.';
+
+  @override
+  String get syncExcluded =>
+      'Los borradores, grabaciones, dibujos, registros privados, datos de salud y ajustes de seguridad se quedan en este dispositivo.';
+
+  @override
+  String get syncWaiting => 'Esperando a otro dispositivo';
+
+  @override
+  String get syncSending => 'Enviando cambios…';
+
+  @override
+  String get syncOnline => 'Conectado';
+
+  @override
+  String get syncRetrying => 'Se reintentará automáticamente';
+
+  @override
+  String get planColor => 'Color de la tarea';
+
+  @override
+  String get colorAuto => 'Automático';
+
+  @override
+  String get colorLavender => 'Lavanda';
+
+  @override
+  String get colorBlue => 'Azul';
+
+  @override
+  String get colorMint => 'Menta';
+
+  @override
+  String get colorGold => 'Dorado';
+
+  @override
+  String get colorPink => 'Rosa';
+
+  @override
   String get backupTitle => 'Copia de seguridad cifrada';
 
   @override
@@ -2494,8 +2542,7 @@ class StringsEs extends Strings {
   String get notesEmptyTitle => 'Anota tu primer pensamiento';
 
   @override
-  String get notesEmptyBody =>
-      'Empieza con unas palabras. Tus notas se guardan en este dispositivo.';
+  String get notesEmptyBody => 'Empieza con unas palabras.';
 
   @override
   String get notesSearch => 'Buscar en las notas';
@@ -2813,7 +2860,7 @@ class StringsEs extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Tus entradas se guardan en este dispositivo. Denoti no las envía a sus servidores. La sincronización entre dispositivos aún no está disponible.';
+      'Las entradas se guardan en este dispositivo. Con tu permiso, Denoti puede transferirlas cifradas entre dispositivos verificados. El servidor no guarda copias de tu diario.';
 
   @override
   String get sourceCode => 'Código fuente en GitHub';

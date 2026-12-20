@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
@@ -10,6 +11,7 @@ import 'package:listen/listen.dart' show ValueListenable, ValueNotifier;
 import 'package:sqlite3/sqlite3.dart';
 
 import '../sync/change.dart';
+import '../sync/journal_record.dart';
 import '../sync/relay_client.dart';
 import '../sync/sync_exchange.dart';
 import 'area.dart';
@@ -31,6 +33,10 @@ part 'journal_sync.dart';
 part 'notes.dart';
 part 'plans.dart';
 part 'reminders.dart';
+part 'sync_exchange_data.dart';
+part 'sync_notes.dart';
+part 'sync_plans.dart';
+part 'sync_timers.dart';
 part 'weekly_goals.dart';
 part 'work_timers.dart';
 

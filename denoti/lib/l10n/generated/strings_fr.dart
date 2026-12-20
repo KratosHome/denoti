@@ -235,6 +235,54 @@ class StringsFr extends Strings {
       'La modification reste sur cet appareil jusqu’à ce que chaque appareil destinataire confirme l’avoir enregistrée.';
 
   @override
+  String get syncStart => 'Activer la synchronisation';
+
+  @override
+  String get syncScope =>
+      'Denoti synchronisera les données actuelles et à venir entre les appareils vérifiés, y compris les domaines, les tâches récurrentes et les sous-tâches, les notes de texte et leurs liens, l’humeur et le texte enregistrés chaque jour et les minuteurs. Les modifications et suppressions seront aussi synchronisées.';
+
+  @override
+  String get syncNewDevices =>
+      'Les nouveaux appareils se synchronisent automatiquement dès que tu confirmes que les codes correspondent.';
+
+  @override
+  String get syncExcluded =>
+      'Les brouillons, enregistrements, dessins, suivis privés, données de santé et réglages de sécurité restent sur cet appareil.';
+
+  @override
+  String get syncWaiting => 'En attente d’un autre appareil';
+
+  @override
+  String get syncSending => 'Envoi des modifications…';
+
+  @override
+  String get syncOnline => 'Connecté';
+
+  @override
+  String get syncRetrying => 'Nouvel essai automatique';
+
+  @override
+  String get planColor => 'Couleur de la tâche';
+
+  @override
+  String get colorAuto => 'Automatique';
+
+  @override
+  String get colorLavender => 'Lavande';
+
+  @override
+  String get colorBlue => 'Bleu';
+
+  @override
+  String get colorMint => 'Menthe';
+
+  @override
+  String get colorGold => 'Or';
+
+  @override
+  String get colorPink => 'Rose';
+
+  @override
   String get backupTitle => 'Sauvegarde chiffrée';
 
   @override
@@ -2490,8 +2538,7 @@ class StringsFr extends Strings {
   String get notesEmptyTitle => 'Note ta première pensée';
 
   @override
-  String get notesEmptyBody =>
-      'Commence par quelques mots. Tes notes restent sur cet appareil.';
+  String get notesEmptyBody => 'Commencez par quelques mots.';
 
   @override
   String get notesSearch => 'Rechercher dans les notes';
@@ -2810,7 +2857,7 @@ class StringsFr extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Tes entrées sont enregistrées sur cet appareil. Denoti ne les envoie pas à ses serveurs. La synchronisation entre appareils n’est pas encore disponible.';
+      'Les entrées sont enregistrées sur cet appareil. Avec votre accord, Denoti peut les transférer sous forme chiffrée entre vos appareils vérifiés. Le serveur ne conserve aucune copie de votre journal.';
 
   @override
   String get sourceCode => 'Code source sur GitHub';

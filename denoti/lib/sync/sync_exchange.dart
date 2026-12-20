@@ -209,6 +209,7 @@ final class SyncOutbox {
     TrustedSyncPeer peer, {
     required bool Function() senderOnline,
     required BackupDecision backup,
+    int? maxPackets,
   }) async {
     final deviceId = peer.deviceId;
     bool connected() =>
@@ -224,7 +225,10 @@ final class SyncOutbox {
     final route = (profileId, localDeviceId, deviceId);
     if (!sending.add(route)) return 0;
     try {
-      final count = pendingFor(deviceId);
+      final queued = pendingFor(deviceId);
+      final count = maxPackets != null && maxPackets < queued
+          ? maxPackets
+          : queued;
       var saved = 0;
       while (saved < count && connected()) {
         final rows = _storage(

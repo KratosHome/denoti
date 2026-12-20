@@ -221,6 +221,53 @@ class StringsJa extends Strings {
   String get syncQueueHint => '受信するすべてのデバイスで保存が確認されるまで、変更内容はこのデバイスに残ります。';
 
   @override
+  String get syncStart => '同期を有効にする';
+
+  @override
+  String get syncScope =>
+      'Denotiは、既存および新規の分野、タスクと繰り返し設定、サブタスク、テキストメモとリンク、保存した日ごとの気分と文章、タイマーを確認済みのデバイス間で同期します。編集と削除も反映されます。';
+
+  @override
+  String get syncNewDevices => 'コードの一致を確認すると、新しいデバイスは自動的に同期されます。';
+
+  @override
+  String get syncExcluded =>
+      '下書き、録音、手描きの絵、非公開のトラッカー、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。';
+
+  @override
+  String get syncWaiting => 'ほかのデバイスを待機中';
+
+  @override
+  String get syncSending => '変更を送信中…';
+
+  @override
+  String get syncOnline => '接続済み';
+
+  @override
+  String get syncRetrying => '自動的に再試行します';
+
+  @override
+  String get planColor => 'タスクの色';
+
+  @override
+  String get colorAuto => '自動';
+
+  @override
+  String get colorLavender => 'ラベンダー';
+
+  @override
+  String get colorBlue => 'ブルー';
+
+  @override
+  String get colorMint => 'ミント';
+
+  @override
+  String get colorGold => 'ゴールド';
+
+  @override
+  String get colorPink => 'ピンク';
+
+  @override
   String get backupTitle => '暗号化されたバックアップ';
 
   @override
@@ -2363,7 +2410,7 @@ class StringsJa extends Strings {
   String get notesEmptyTitle => '最初のひらめきを書き留めよう';
 
   @override
-  String get notesEmptyBody => 'まずはひと言から。メモはこの端末に保存されます。';
+  String get notesEmptyBody => '短い言葉から始めましょう。';
 
   @override
   String get notesSearch => 'メモを検索';
@@ -2663,7 +2710,7 @@ class StringsJa extends Strings {
 
   @override
   String get storagePrivacy =>
-      '日記はこのデバイスに保存されます。Denoti が日記を自社のサーバーに送信することはありません。デバイス間の同期にはまだ対応していません。';
+      '記録はこのデバイスに保存されます。許可すると、Denotiは確認済みのデバイス間で記録を暗号化して転送します。サーバーには日記のコピーは保存されません。';
 
   @override
   String get sourceCode => 'GitHub でソースコードを見る';

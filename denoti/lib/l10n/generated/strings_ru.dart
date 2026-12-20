@@ -235,6 +235,54 @@ class StringsRu extends Strings {
       'Изменение останется на этом устройстве, пока каждый получатель не подтвердит сохранение.';
 
   @override
+  String get syncStart => 'Включить синхронизацию';
+
+  @override
+  String get syncScope =>
+      'Denoti будет передавать между проверенными устройствами новые и существующие сферы, задачи с повторами и подзадачами, текстовые заметки с привязками, сохранённые настроение и текст дня, а также таймеры. Изменения и удаления тоже синхронизируются.';
+
+  @override
+  String get syncNewDevices =>
+      'Новые устройства синхронизируются автоматически после подтверждения совпадения кодов.';
+
+  @override
+  String get syncExcluded =>
+      'Черновики, записи голоса, рисунки, личные трекеры, медицинские данные и настройки защиты останутся на этом устройстве.';
+
+  @override
+  String get syncWaiting => 'Ожидаем другое устройство';
+
+  @override
+  String get syncSending => 'Отправляем изменения…';
+
+  @override
+  String get syncOnline => 'Подключено';
+
+  @override
+  String get syncRetrying => 'Повторим попытку автоматически';
+
+  @override
+  String get planColor => 'Цвет задачи';
+
+  @override
+  String get colorAuto => 'Автоматически';
+
+  @override
+  String get colorLavender => 'Лавандовый';
+
+  @override
+  String get colorBlue => 'Голубой';
+
+  @override
+  String get colorMint => 'Мятный';
+
+  @override
+  String get colorGold => 'Золотистый';
+
+  @override
+  String get colorPink => 'Розовый';
+
+  @override
   String get backupTitle => 'Зашифрованная копия';
 
   @override
@@ -2472,8 +2520,7 @@ class StringsRu extends Strings {
   String get notesEmptyTitle => 'Запиши первую мысль';
 
   @override
-  String get notesEmptyBody =>
-      'Начни с нескольких слов. Заметки хранятся на этом устройстве.';
+  String get notesEmptyBody => 'Начни с нескольких слов.';
 
   @override
   String get notesSearch => 'Поиск в заметках';
@@ -2789,7 +2836,7 @@ class StringsRu extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Записи хранятся на этом устройстве. Denoti не отправляет их на свои серверы. Синхронизация между устройствами пока недоступна.';
+      'Записи хранятся на этом устройстве. С твоего согласия Denoti может передавать их в зашифрованном виде между проверенными устройствами. Сервер не хранит копий дневника.';
 
   @override
   String get sourceCode => 'Исходный код на GitHub';

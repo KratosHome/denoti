@@ -111,6 +111,7 @@ final class PlanDraft {
     required this.minutes,
     this.areaId,
     this.notifyBefore,
+    this.color,
     Recurrence? rule,
     Set<int> weekdays = const {},
   }) : title = title.trim(),
@@ -122,6 +123,9 @@ final class PlanDraft {
     if (areaId == 'cycle') throw ArgumentError('The cycle is private');
     if (notifyBefore != null && !notificationOffsets.contains(notifyBefore)) {
       throw ArgumentError.value(notifyBefore, 'notifyBefore');
+    }
+    if (color case final value?) {
+      RangeError.checkValueInInterval(value, 0xff000000, 0xffffffff, 'color');
     }
     RangeError.checkValueInInterval(minutes, 0, 1439, 'minutes');
     RangeError.checkValueInInterval(start.year, 1, 9999, 'start.year');
@@ -136,6 +140,9 @@ final class PlanDraft {
   final DateTime start;
   final int minutes;
   final String? areaId;
+
+  /// Opaque ARGB. Null follows the area or the default task accent.
+  final int? color;
 
   /// Minutes before the task. Zero means at start, null disables the alert.
   final int? notifyBefore;
@@ -164,6 +171,7 @@ final class PlanDraft {
     minutes: row['minutes'] as int,
     areaId: row['area_id'] as String?,
     notifyBefore: row['notify_before'] as int?,
+    color: row['plan_color'] as int?,
     rule: series?.rule ?? _readRule(row),
   );
 }
@@ -184,6 +192,7 @@ final class PlanOccurrence {
   /// The underlying schedule, before any edit specific to this day.
   final PlanDraft series;
   final PlanDraft plan;
+  int? get color => plan.color;
   final bool done;
 
   /// A final one-off after a series edit still shares its historical plan ID.
@@ -192,6 +201,56 @@ final class PlanOccurrence {
 }
 
 extension PlanStore on JournalStore {
+  // Optional on v16. Keep colors tied to the corresponding segment or
+  // override even when a series is split, skipped, or deleted.
+  bool get _hasPlanColors => _db
+      .select(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'plan_colors'",
+      )
+      .isNotEmpty;
+
+  void _ensurePlanColors() => _db.execute('''
+    CREATE TABLE IF NOT EXISTS plan_colors (
+      plan_id INTEGER NOT NULL,
+      start TEXT,
+      day TEXT,
+      argb INTEGER NOT NULL CHECK(argb BETWEEN 4278190080 AND 4294967295),
+      CHECK ((start IS NULL) <> (day IS NULL)),
+      UNIQUE(plan_id, start), UNIQUE(plan_id, day),
+      FOREIGN KEY(plan_id, start) REFERENCES plan_schedules(plan_id, start) ON DELETE CASCADE,
+      FOREIGN KEY(plan_id, day) REFERENCES plan_days(plan_id, day) ON DELETE CASCADE
+    )
+  ''');
+
+  void _writePlanColor(int id, String date, int? color, {bool single = false}) {
+    if (color == null) {
+      // Segments are always inserted, while exceptions can be updated in place.
+      if (single && _hasPlanColors) {
+        _db.execute('DELETE FROM plan_colors WHERE plan_id=? AND day=?', [
+          id,
+          date,
+        ]);
+      }
+      return;
+    }
+    _ensurePlanColors();
+    _db.execute(
+      '''
+      INSERT INTO plan_colors(plan_id,start,day,argb) VALUES(?,?,?,?)
+      ON CONFLICT DO UPDATE SET argb=excluded.argb
+    ''',
+      [id, single ? null : date, single ? date : null, color],
+    );
+  }
+
+  static String _colorColumn(bool enabled, {bool single = false}) {
+    if (!enabled) return '';
+    final source = single ? 'plan_days.day' : 's.start';
+    final key = single ? 'day' : 'start';
+    final owner = single ? 'plan_days.plan_id' : 's.plan_id';
+    return ', (SELECT argb FROM plan_colors c WHERE c.plan_id = $owner AND c.$key = $source) AS plan_color';
+  }
+
   int addPlan(PlanDraft draft) {
     late int id;
     _transaction(() {
@@ -238,6 +297,7 @@ extension PlanStore on JournalStore {
         draft.notifyBefore,
       ],
     );
+    _writePlanColor(id, JournalStore._key(draft.start), draft.color);
   }
 
   List<PlanOccurrence> plansBetween(DateTime first, DateTime last) =>
@@ -269,9 +329,10 @@ extension PlanStore on JournalStore {
     if (last.isBefore(first)) return [];
     final from = JournalStore._key(first), to = JournalStore._key(last);
     final whereId = id == null ? '' : ' AND plan_id = ?';
+    final colors = _hasPlanColors;
     final schedules = _db.select(
       '''
-      SELECT s.*, CASE WHEN s.repeat_unit <> 'once' THEN 1 ELSE EXISTS (
+      SELECT s.*${_colorColumn(colors)}, CASE WHEN s.repeat_unit <> 'once' THEN 1 ELSE EXISTS (
         SELECT 1 FROM plan_schedules AS h
         WHERE h.plan_id = s.plan_id AND h.repeat_unit <> 'once'
       ) END AS note_occurrences
@@ -283,7 +344,7 @@ extension PlanStore on JournalStore {
     );
     if (schedules.isEmpty) return [];
     final changes = _db.select(
-      'SELECT * FROM plan_days WHERE day BETWEEN ? AND ?$whereId ORDER BY day',
+      'SELECT *${_colorColumn(colors, single: true)} FROM plan_days WHERE day BETWEEN ? AND ?$whereId ORDER BY day',
       [from, to, ?id],
     );
     final overrides = <(int, String), Row>{};
@@ -378,7 +439,7 @@ extension PlanStore on JournalStore {
         completed = item.series.repeating ? item.date : draft.firstDate;
       }
       final rows = _db.select(
-        'SELECT * FROM plan_days WHERE plan_id = ? AND day > ? AND day BETWEEN ? AND ?',
+        'SELECT *${_colorColumn(_hasPlanColors, single: true)} FROM plan_days WHERE plan_id = ? AND day > ? AND day BETWEEN ? AND ?',
         [
           item.id,
           JournalStore._key(item.date),
@@ -505,6 +566,7 @@ extension PlanStore on JournalStore {
             draft.notifyBefore,
           ],
         );
+        _writePlanColor(item.id, key, draft.color, single: true);
         return;
       }
 

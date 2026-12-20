@@ -235,6 +235,54 @@ class StringsPl extends Strings {
       'Zmiana pozostaje na tym urządzeniu, dopóki każde urządzenie odbierające nie potwierdzi jej zapisania.';
 
   @override
+  String get syncStart => 'Włącz synchronizację';
+
+  @override
+  String get syncScope =>
+      'Denoti zsynchronizuje na zweryfikowanych urządzeniach obecne i nowe obszary, zadania z powtórzeniami i podzadaniami, notatki tekstowe z powiązaniami, zapisany nastrój i tekst dnia oraz minutniki. Zmiany i usunięcia też będą synchronizowane.';
+
+  @override
+  String get syncNewDevices =>
+      'Nowe urządzenia synchronizują się automatycznie, gdy potwierdzisz zgodność kodów.';
+
+  @override
+  String get syncExcluded =>
+      'Szkice, nagrania, rysunki, prywatne rejestry, dane zdrowotne i ustawienia zabezpieczeń pozostaną na tym urządzeniu.';
+
+  @override
+  String get syncWaiting => 'Oczekiwanie na inne urządzenie';
+
+  @override
+  String get syncSending => 'Wysyłanie zmian…';
+
+  @override
+  String get syncOnline => 'Połączono';
+
+  @override
+  String get syncRetrying => 'Automatyczna ponowna próba';
+
+  @override
+  String get planColor => 'Kolor zadania';
+
+  @override
+  String get colorAuto => 'Automatyczny';
+
+  @override
+  String get colorLavender => 'Lawendowy';
+
+  @override
+  String get colorBlue => 'Niebieski';
+
+  @override
+  String get colorMint => 'Miętowy';
+
+  @override
+  String get colorGold => 'Złoty';
+
+  @override
+  String get colorPink => 'Różowy';
+
+  @override
   String get backupTitle => 'Zaszyfrowana kopia zapasowa';
 
   @override
@@ -2475,8 +2523,7 @@ class StringsPl extends Strings {
   String get notesEmptyTitle => 'Zapisz pierwszą myśl';
 
   @override
-  String get notesEmptyBody =>
-      'Zacznij od kilku słów. Notatki są przechowywane na tym urządzeniu.';
+  String get notesEmptyBody => 'Zacznij od kilku słów.';
 
   @override
   String get notesSearch => 'Szukaj w notatkach';
@@ -2794,7 +2841,7 @@ class StringsPl extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Twoje wpisy są zapisywane na tym urządzeniu. Denoti nie wysyła ich na swoje serwery. Synchronizacja między urządzeniami nie jest jeszcze dostępna.';
+      'Wpisy są zapisywane na tym urządzeniu. Za Twoją zgodą Denoti może je przesyłać w postaci zaszyfrowanej między zweryfikowanymi urządzeniami. Serwer nie przechowuje kopii dziennika.';
 
   @override
   String get sourceCode => 'Kod źródłowy na GitHubie';

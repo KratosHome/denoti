@@ -236,6 +236,54 @@ class StringsNl extends Strings {
       'De wijziging blijft op dit apparaat totdat elk ontvangend apparaat bevestigt dat de wijziging is opgeslagen.';
 
   @override
+  String get syncStart => 'Synchronisatie inschakelen';
+
+  @override
+  String get syncScope =>
+      'Denoti synchroniseert bestaande en nieuwe gebieden, taken met herhalingen en subtaken, tekstnotities met koppelingen, opgeslagen dagstemmingen en teksten en timers tussen geverifieerde apparaten. Wijzigingen en verwijderingen worden ook gesynchroniseerd.';
+
+  @override
+  String get syncNewDevices =>
+      'Nieuwe apparaten synchroniseren automatisch zodra je bevestigt dat de codes overeenkomen.';
+
+  @override
+  String get syncExcluded =>
+      'Concepten, opnamen, tekeningen, privétrackers, gezondheidsgegevens en beveiligingsinstellingen blijven op dit apparaat.';
+
+  @override
+  String get syncWaiting => 'Wachten op een ander apparaat';
+
+  @override
+  String get syncSending => 'Wijzigingen versturen…';
+
+  @override
+  String get syncOnline => 'Verbonden';
+
+  @override
+  String get syncRetrying => 'Automatisch opnieuw proberen';
+
+  @override
+  String get planColor => 'Taakkleur';
+
+  @override
+  String get colorAuto => 'Automatisch';
+
+  @override
+  String get colorLavender => 'Lavendel';
+
+  @override
+  String get colorBlue => 'Blauw';
+
+  @override
+  String get colorMint => 'Mint';
+
+  @override
+  String get colorGold => 'Goud';
+
+  @override
+  String get colorPink => 'Roze';
+
+  @override
   String get backupTitle => 'Versleutelde back-up';
 
   @override
@@ -2493,8 +2541,7 @@ class StringsNl extends Strings {
   String get notesEmptyTitle => 'Schrijf je eerste gedachte op';
 
   @override
-  String get notesEmptyBody =>
-      'Begin met een paar woorden. Je notities blijven op dit apparaat.';
+  String get notesEmptyBody => 'Begin met een paar woorden.';
 
   @override
   String get notesSearch => 'Zoek in notities';
@@ -2812,7 +2859,7 @@ class StringsNl extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Je dagboek wordt op dit apparaat bewaard. Denoti stuurt het niet naar zijn servers. Synchronisatie tussen apparaten is nog niet beschikbaar.';
+      'Je dagboek staat op dit apparaat. Met je toestemming kan Denoti gegevens versleuteld overdragen tussen geverifieerde apparaten. De server bewaart geen kopie van je dagboek.';
 
   @override
   String get sourceCode => 'Broncode op GitHub';

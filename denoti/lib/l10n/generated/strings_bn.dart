@@ -236,6 +236,54 @@ class StringsBn extends Strings {
       'প্রতিটি গ্রাহক ডিভাইস পরিবর্তনটি সেভ করার নিশ্চয়তা না দেওয়া পর্যন্ত এটি এই ডিভাইসে থাকবে।';
 
   @override
+  String get syncStart => 'সিঙ্ক চালু করুন';
+
+  @override
+  String get syncScope =>
+      'Denoti যাচাই করা ডিভাইসগুলোর মধ্যে বর্তমান ও নতুন ক্ষেত্র, পুনরাবৃত্তিসহ কাজ ও উপকাজ, লিঙ্কসহ টেক্সট নোট, সংরক্ষিত দৈনিক মেজাজ ও লেখা এবং টাইমার সিঙ্ক করবে। সম্পাদনা ও মুছে ফেলাও সিঙ্ক হবে।';
+
+  @override
+  String get syncNewDevices =>
+      'কোড মেলার বিষয়টি নিশ্চিত করলে নতুন ডিভাইসগুলো স্বয়ংক্রিয়ভাবে সিঙ্ক হবে।';
+
+  @override
+  String get syncExcluded =>
+      'খসড়া, রেকর্ডিং, আঁকা ছবি, ব্যক্তিগত ট্র্যাকার, স্বাস্থ্যতথ্য ও নিরাপত্তা সেটিংস এই ডিভাইসেই থাকবে।';
+
+  @override
+  String get syncWaiting => 'অন্য ডিভাইসের অপেক্ষায়';
+
+  @override
+  String get syncSending => 'পরিবর্তন পাঠানো হচ্ছে…';
+
+  @override
+  String get syncOnline => 'সংযুক্ত';
+
+  @override
+  String get syncRetrying => 'স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে';
+
+  @override
+  String get planColor => 'কাজের রং';
+
+  @override
+  String get colorAuto => 'স্বয়ংক্রিয়';
+
+  @override
+  String get colorLavender => 'ল্যাভেন্ডার';
+
+  @override
+  String get colorBlue => 'নীল';
+
+  @override
+  String get colorMint => 'মিন্ট';
+
+  @override
+  String get colorGold => 'সোনালি';
+
+  @override
+  String get colorPink => 'গোলাপি';
+
+  @override
   String get backupTitle => 'এনক্রিপ্ট করা ব্যাকআপ';
 
   @override
@@ -2465,8 +2513,7 @@ class StringsBn extends Strings {
   String get notesEmptyTitle => 'প্রথম ভাবনাটি লিখে রাখুন';
 
   @override
-  String get notesEmptyBody =>
-      'কয়েকটি শব্দ দিয়ে শুরু করুন। আপনার নোট এই ডিভাইসেই থাকবে।';
+  String get notesEmptyBody => 'কয়েকটি শব্দ দিয়ে শুরু করুন।';
 
   @override
   String get notesSearch => 'নোট খুঁজুন';
@@ -2778,7 +2825,7 @@ class StringsBn extends Strings {
 
   @override
   String get storagePrivacy =>
-      'আপনার লেখা এই ডিভাইসে সংরক্ষিত থাকে। Denoti তা নিজের সার্ভারে পাঠায় না। একাধিক ডিভাইসের মধ্যে সিঙ্ক করার সুবিধা এখনও নেই।';
+      'এন্ট্রিগুলো এই ডিভাইসে সংরক্ষণ করা হয়। আপনার অনুমতিতে Denoti সেগুলো এনক্রিপ্ট করে যাচাই করা ডিভাইসগুলোর মধ্যে পাঠাতে পারে। সার্ভার আপনার ডায়েরির কপি রাখে না।';
 
   @override
   String get sourceCode => 'GitHub-এ সোর্স কোড';

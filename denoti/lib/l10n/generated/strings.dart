@@ -538,6 +538,96 @@ abstract class Strings {
   /// **'The change stays on this device until each receiving device confirms it has saved the change.'**
   String get syncQueueHint;
 
+  /// No description provided for @syncStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable sync'**
+  String get syncStart;
+
+  /// No description provided for @syncScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too.'**
+  String get syncScope;
+
+  /// No description provided for @syncNewDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'New devices sync automatically once you confirm the codes match.'**
+  String get syncNewDevices;
+
+  /// No description provided for @syncExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts, recordings, drawings, private trackers, health data and security settings stay on this device.'**
+  String get syncExcluded;
+
+  /// No description provided for @syncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for another device'**
+  String get syncWaiting;
+
+  /// No description provided for @syncSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending changes…'**
+  String get syncSending;
+
+  /// No description provided for @syncOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get syncOnline;
+
+  /// No description provided for @syncRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Will retry automatically'**
+  String get syncRetrying;
+
+  /// No description provided for @planColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Task color'**
+  String get planColor;
+
+  /// No description provided for @colorAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get colorAuto;
+
+  /// No description provided for @colorLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get colorLavender;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colorBlue;
+
+  /// No description provided for @colorMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get colorMint;
+
+  /// No description provided for @colorGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get colorGold;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get colorPink;
+
   /// No description provided for @backupTitle.
   ///
   /// In en, this message translates to:
@@ -4711,7 +4801,7 @@ abstract class Strings {
   /// No description provided for @notesEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Start with a few words. Your notes stay on this device.'**
+  /// **'Start with a few words.'**
   String get notesEmptyBody;
 
   /// No description provided for @notesSearch.
@@ -5293,7 +5383,7 @@ abstract class Strings {
   /// No description provided for @storagePrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Your entries are stored on this device. Denoti does not send them to its servers. Sync between devices is not yet available.'**
+  /// **'Entries are stored on this device. With your permission, Denoti can transfer them in encrypted form between verified devices. The server keeps no copy of your journal.'**
   String get storagePrivacy;
 
   /// No description provided for @sourceCode.

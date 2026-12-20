@@ -72,6 +72,14 @@ class AreaTasks extends StatelessWidget {
                   key: ValueKey('area-task-close-${item.id}'),
                   value: false,
                   shape: const CircleBorder(),
+                  side: BorderSide(
+                    color: item.plan.color == null
+                        ? (item.plan.areaId == null
+                              ? _lavender
+                              : areaColor(item.plan.areaId!))
+                        : Color(item.plan.color!),
+                    width: 1.9,
+                  ),
                   onChanged: (_) =>
                       _confirmCompletion(context, store, item, () {
                         store.setPlanDone(item, true);
@@ -132,9 +140,15 @@ class _TaskWorkState extends State<_TaskWork> {
 
   void _edit(BuildContext context, [PlanSubtask? task]) {
     FocusScope.of(context).unfocus();
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => _SubtaskEditor(store: store, item: item, task: task),
+    unawaited(
+      withSyncEditor(
+        store,
+        () => Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) =>
+                _SubtaskEditor(store: store, item: item, task: task),
+          ),
+        ),
       ),
     );
   }

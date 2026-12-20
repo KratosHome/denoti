@@ -85,6 +85,23 @@ void main() {
     await tester.tapItem('tab-1');
   }
 
+  testWidgets('Task color follows one occurrence and can revert to automatic', (
+    t,
+  ) async {
+    final id = seedDaily();
+    await open(t, size: const Size(320, 568));
+    await t.chooseScope(id, 'edit', 'one');
+    await t.tapItem('plan-color-${0xff76ddc1}');
+    await t.tapItem('plan-save');
+    expect(occurrence(0).plan.color, 0xff76ddc1);
+    expect(occurrence(1).plan.color, isNull);
+    await t.chooseScope(id, 'edit', 'one');
+    expect(find.text('Колір задачі · М’ятний'), findsOneWidget);
+    await t.tapItem('plan-color-auto');
+    await t.tapItem('plan-save');
+    expect(occurrence(0).plan.color, isNull);
+  });
+
   testWidgets('One-off completion leaves the diary draft untouched', (
     tester,
   ) async {

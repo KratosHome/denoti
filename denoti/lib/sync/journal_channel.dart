@@ -1,17 +1,24 @@
 import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:listen/listen.dart' show ValueListenable, ValueNotifier;
 
 import '../data/journal_store.dart';
 import 'auth_client.dart';
 import 'relay_client.dart';
+import 'sync_api.dart';
 import 'trusted_session.dart';
 
-/// Explicit exchange for one account and one installation. Attaching the
-/// journal neither scans existing entries nor opens a network connection.
+enum DeliveryState { off, waiting, sending, online, retrying, unauthorized }
+
+/// Bound to one profile and installation. Only persisted, explicit consent
+/// activates automatic exchange. Manual pair connections remain opt-in.
 final class JournalChannel {
   JournalChannel({
     required JournalStore store,
     required TrustedSession trust,
     required AuthClient auth,
+    this.onSession,
   }) : _trust = trust,
        _auth = auth {
     final profile = trust.profileId;
@@ -28,44 +35,263 @@ final class JournalChannel {
       },
       seal: trust.sealChange,
     );
+    sync.revision.addListener(_changed);
+    if (sync.enabled) resume();
   }
 
   final TrustedSession _trust;
   final AuthClient _auth;
-  RelayClient? _relay;
-  bool _connecting = false;
+  final void Function(AuthResult grant)? onSession;
+  AuthResult? _renewed;
   late final JournalSync sync;
-  bool _closed = false;
+  final _delivery = ValueNotifier(DeliveryState.off);
+  ValueListenable<DeliveryState> get delivery => _delivery;
 
-  Future<RelayClient> connect(String peerId) async {
-    // The relay accepts one socket per local installation.
-    if (_closed || _connecting) throw StateError('Channel unavailable');
-    _connecting = true;
+  List<RelayClient> _routes = const [];
+  Timer? _timer;
+  DateTime? _due;
+  int _epoch = 0;
+  int _failures = 0;
+  bool _closed = false;
+  bool _running = false;
+  bool _connecting = false;
+  bool _busy = false;
+  bool _wake = false;
+  bool _dirty = false;
+  bool _refresh = false;
+  DateTime? _refreshAt;
+  DateTime? _retryAt;
+
+  bool get _enabled => !_closed && _running && sync.enabled;
+  bool _active(int epoch) => _epoch == epoch && _enabled;
+
+  void _checkIdentity() {
+    if (_closed ||
+        _trust.profileId != sync.profileId ||
+        _trust.deviceId != sync.deviceId) {
+      throw AuthFailure.unauthorized;
+    }
+  }
+
+  Future<void> enable() async {
+    _checkIdentity();
+    if (!_trust.trusted || _trust.verifiedPeerIds.isEmpty || _connecting) {
+      throw AuthFailure.conflict;
+    }
+    final epoch = _epoch;
     try {
-      final previous = _relay;
-      _relay = null;
-      await previous?.dispose();
-      if (_closed) throw StateError('Channel closed');
+      await sync.enable();
+    } on AuthFailure catch (error) {
+      if (!sync.enabled || error != AuthFailure.unavailable) rethrow;
+    } finally {
+      // Activation and sealing are separate. If the first seal failed after
+      // consent committed, leave the durable jobs eligible for automatic retry.
+      if (!_closed && epoch == _epoch && sync.enabled) resume();
+    }
+  }
+
+  Future<void> disable() async {
+    if (_closed) return;
+    pause();
+    await sync.disable();
+    if (!_closed) _delivery.value = DeliveryState.off;
+  }
+
+  /// A temporary suspension invalidates the socket, not the durable queue.
+  void pause() {
+    if (_closed) return;
+    _epoch++;
+    _running = _wake = false;
+    _timer?.cancel();
+    unawaited(_disconnect());
+    _delivery.value = sync.enabled ? DeliveryState.waiting : DeliveryState.off;
+  }
+
+  void resume() {
+    if (_closed || !sync.enabled) return;
+    _running = _dirty = _refresh = true;
+    _retryAt = null;
+    if (_delivery.value == DeliveryState.off) {
+      _delivery.value = DeliveryState.waiting;
+    }
+    _schedule(Duration.zero);
+  }
+
+  Future<void> _disconnect() async {
+    final previous = _routes;
+    _routes = const [];
+    await Future.wait(previous.map((relay) => relay.dispose()));
+  }
+
+  void _changed() {
+    if (!_enabled) return;
+    _dirty = true;
+    _schedule();
+  }
+
+  void _schedule([Duration delay = const Duration(milliseconds: 180)]) {
+    if (!_enabled) return;
+    if (_busy) {
+      _wake = true;
+      return;
+    }
+    // A steady stream of edits must not postpone an already scheduled flush.
+    final due = DateTime.now().add(delay);
+    if (_timer?.isActive == true && !due.isBefore(_due!)) return;
+    _timer?.cancel();
+    _due = due;
+    _timer = Timer(delay, () => unawaited(_run()));
+  }
+
+  Future<void> _run() async {
+    if (!_enabled || _busy) return;
+    final epoch = _epoch;
+    _busy = true;
+    _wake = false;
+    try {
+      // Edits still reach the sealed outbox while a disconnected socket
+      // backs off, including an offline restart with a cached approval.
+      if (_dirty && _trust.verifiedPeerIds.isNotEmpty) {
+        _dirty = false;
+        await sync.prepare();
+      }
+      if (!_active(epoch)) return;
+      if (_retryAt?.isAfter(DateTime.now()) == true) return;
+      _retryAt = null;
+      await _exchange(epoch);
+      if (_active(epoch)) _failures = 0;
+    } on Object catch (error) {
+      if (!_active(epoch)) return;
+      _dirty = _refresh = true;
+      if (error == AuthFailure.unauthorized ||
+          error == SyncFailure.unauthorized) {
+        _running = false;
+        _delivery.value = DeliveryState.unauthorized;
+      } else {
+        _failures = math.min(7, _failures + 1);
+        _retryAt = DateTime.now().add(
+          Duration(seconds: math.min(60, 1 << (_failures - 1))),
+        );
+        _delivery.value = DeliveryState.retrying;
+      }
+      await _disconnect();
+    } finally {
+      _busy = false;
+      if (_enabled) {
+        final retry = _retryAt?.difference(DateTime.now());
+        _schedule(
+          _wake
+              ? const Duration(milliseconds: 180)
+              : retry ?? const Duration(seconds: 20),
+        );
+      }
+    }
+  }
+
+  Future<void> _exchange(int epoch) async {
+    _checkIdentity();
+    final renewed = await _trust.renewForDelivery();
+    if (renewed != null && !_closed) _renewed = renewed;
+    if (!_active(epoch)) return;
+    _checkIdentity();
+    final disconnected = _routes.isEmpty || !_routes.first.connected;
+    if (_refresh ||
+        renewed != null ||
+        disconnected ||
+        _refreshAt?.isAfter(DateTime.now()) != true) {
+      _refresh = false;
+      await _trust.refreshDevices();
+      if (!_active(epoch)) return;
+      _checkIdentity();
+      if (!_trust.trusted) throw AuthFailure.unauthorized;
+      // Only an authoritative refresh can cancel deliveries to removed peers.
+      sync.pruneRevokedPeers();
+      _refreshAt = DateTime.now().add(const Duration(minutes: 2));
+      final grant = _renewed;
+      _renewed = null;
+      if (grant != null) onSession?.call(grant);
+      if (!_active(epoch)) return;
+    }
+    if (_trust.verifiedPeerIds.isEmpty) {
+      await _disconnect();
+      if (_active(epoch)) _delivery.value = DeliveryState.waiting;
+      return;
+    }
+    if (_routes.isEmpty || !_routes.first.connected) {
+      await _disconnect();
+      if (!_active(epoch)) return;
+      // A peer added since the previous session needs a complete baseline
+      // before receiving later patches or applying remote edits.
+      await sync.prepare();
+      if (!_active(epoch)) return;
+      final routes = await _trust.connectApproved(
+        _auth,
+        active: () => _active(epoch),
+        onPresence: () {
+          if (_active(epoch)) _schedule();
+        },
+        saveIncoming: (peer, id, bytes) async {
+          if (!_active(epoch)) return false;
+          return sync.receive(peer, id, bytes);
+        },
+      );
+      if (!_active(epoch)) {
+        await Future.wait(routes.map((relay) => relay.dispose()));
+        return;
+      }
+      _routes = routes;
+    }
+    var stalled = false;
+    for (final route in _routes) {
+      if (!_active(epoch)) return;
+      if (!route.isOnline || sync.pendingFor(route.deviceId) == 0) continue;
+      _delivery.value = DeliveryState.sending;
+      final count = await sync.flush(route);
+      if (!_active(epoch)) return;
+      if (count == 0 && route.isOnline) stalled = true;
+    }
+    if (!_active(epoch)) return;
+    if (stalled || !_routes.first.connected) throw SyncFailure.unavailable;
+    _delivery.value = _routes.any((route) => route.isOnline)
+        ? DeliveryState.online
+        : DeliveryState.waiting;
+  }
+
+  /// A single explicitly selected pair, used independently of the worker.
+  Future<RelayClient> connect(String peerId) async {
+    if (_closed || _connecting || sync.enabled) {
+      throw StateError('Channel unavailable');
+    }
+    _connecting = true;
+    final epoch = _epoch;
+    try {
+      await _disconnect();
+      if (_closed || epoch != _epoch) throw StateError('Channel closed');
       final relay = await _trust.connect(
         _auth,
         peerId,
-        saveIncoming: (id, data) => sync.receive(peerId, id, data),
+        saveIncoming: (id, data) async {
+          if (_closed || epoch != _epoch || sync.enabled) return false;
+          return sync.receive(peerId, id, data);
+        },
       );
       if (_closed ||
+          epoch != _epoch ||
           !_trust.trusted ||
           _trust.profileId != sync.profileId ||
           _trust.deviceId != sync.deviceId) {
         await relay.dispose();
         throw AuthFailure.unauthorized;
       }
-      return _relay = relay;
+      _routes = [relay];
+      return relay;
     } finally {
       _connecting = false;
     }
   }
 
   Future<int> flush(RelayClient relay) {
-    if (_closed || !_trust.trusted || _relay != relay) {
+    if (_closed || !_trust.trusted || !_routes.contains(relay)) {
       return Future.value(0);
     }
     return sync.flush(relay);
@@ -74,8 +300,11 @@ final class JournalChannel {
   void close() {
     if (_closed) return;
     _closed = true;
+    _renewed = null;
+    _timer?.cancel();
+    sync.revision.removeListener(_changed);
     sync.close();
-    unawaited(_relay?.dispose());
-    _relay = null;
+    _delivery.dispose();
+    unawaited(_disconnect());
   }
 }

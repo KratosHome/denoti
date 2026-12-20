@@ -18,7 +18,9 @@ SyncConflict _conflict(
   String? local,
   String? other, {
   String title = 'Спорт',
+  String kind = 'area',
 }) => SyncConflict(
+  kind: kind,
   recordId: _record,
   field: field,
   title: title,
@@ -40,6 +42,10 @@ class _Sync implements JournalSync {
   final saved = <(String, String)>[];
   Completer<void>? pending;
   int changed = 0;
+
+  @override
+  String? referenceTitle(String kind, String id) =>
+      kind == 'plan' && id == _record ? 'Читання' : null;
 
   @override
   Future<void> resolve(SyncConflict conflict, String operationId) async {
@@ -110,6 +116,27 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets('Conflicting colors and linked tasks show labels and titles', (
+    t,
+  ) async {
+    final sync = _Sync()
+      ..conflicts = [
+        _conflict('color', null, '${0xff76ddc1}', kind: 'plan'),
+        _conflict('tasks', '[]', '[["$_record",null]]', kind: 'note'),
+      ];
+    final s = await t.open(sync);
+    await t.pressConflict(_key('conflicts'));
+    expect(find.text(s.planColor), findsOneWidget);
+    expect(find.text(s.colorAuto), findsOneWidget);
+    expect(find.text(s.colorMint), findsOneWidget);
+    await t.pressConflict(_key('choose-color-remote'));
+    await t.pressConflict(_key('confirm'));
+    expect(find.text(s.notesForTask), findsOneWidget);
+    expect(find.text(s.syncCleared), findsOneWidget);
+    expect(find.text('Читання'), findsOneWidget);
+    expect(find.textContaining(_record), findsNothing);
+  });
+
   testWidgets(
     'Session expiry removes conflict values and cancels confirmation',
     (t) async {

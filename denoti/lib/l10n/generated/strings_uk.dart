@@ -234,6 +234,54 @@ class StringsUk extends Strings {
       'Зміна чекає на цьому пристрої, доки кожен одержувач підтвердить збереження.';
 
   @override
+  String get syncStart => 'Увімкнути синхронізацію';
+
+  @override
+  String get syncScope =>
+      'Denoti синхронізуватиме з перевіреними пристроями наявні й нові сфери, задачі з повторами та підзадачами, текстові нотатки з прив’язками, збережені настрій і текст дня та таймери. Зміни й видалення також передаватимуться.';
+
+  @override
+  String get syncNewDevices =>
+      'Нові пристрої синхронізуватимуться автоматично, щойно ти підтвердиш збіг кодів.';
+
+  @override
+  String get syncExcluded =>
+      'Чернетки, голосові записи, малюнки, приватні трекери, медичні дані та налаштування захисту залишаться на цьому пристрої.';
+
+  @override
+  String get syncWaiting => 'Очікуємо на інший пристрій';
+
+  @override
+  String get syncSending => 'Передаємо зміни…';
+
+  @override
+  String get syncOnline => 'З’єднання встановлено';
+
+  @override
+  String get syncRetrying => 'Повторимо спробу автоматично';
+
+  @override
+  String get planColor => 'Колір задачі';
+
+  @override
+  String get colorAuto => 'Автоматично';
+
+  @override
+  String get colorLavender => 'Лавандовий';
+
+  @override
+  String get colorBlue => 'Блакитний';
+
+  @override
+  String get colorMint => 'М’ятний';
+
+  @override
+  String get colorGold => 'Золотистий';
+
+  @override
+  String get colorPink => 'Рожевий';
+
+  @override
   String get backupTitle => 'Зашифрована копія';
 
   @override
@@ -2461,8 +2509,7 @@ class StringsUk extends Strings {
   String get notesEmptyTitle => 'Запиши першу думку';
 
   @override
-  String get notesEmptyBody =>
-      'Почни з кількох слів. Нотатки зберігаються на цьому пристрої.';
+  String get notesEmptyBody => 'Почни з кількох слів.';
 
   @override
   String get notesSearch => 'Пошук у нотатках';
@@ -2777,7 +2824,7 @@ class StringsUk extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Записи зберігаються на твоєму пристрої. Denoti не надсилає їх на свої сервери. Синхронізація між пристроями поки недоступна.';
+      'Записи зберігаються на цьому пристрої. За твоєю згодою Denoti може передавати їх у зашифрованому вигляді між перевіреними пристроями. Сервер не зберігає копії щоденника.';
 
   @override
   String get sourceCode => 'Вихідний код на GitHub';

@@ -17,6 +17,7 @@ import 'notes_page.dart';
 import 'plans_page.dart';
 import 'protection.dart';
 import 'settings_page.dart';
+import 'sync_editor.dart';
 import 'tabs.dart';
 import 'timer_activity.dart';
 import 'track_reminder.dart';
@@ -51,6 +52,8 @@ class _JournalShellState extends State<JournalShell>
   late DateTime selected = today;
   Timer? _midnight;
   Timer? _refill;
+  Timer? _incoming;
+  bool? _canDeliver;
   Locale? _locale;
   static const _navigation = OptionalMethodChannel(
     'app.denoti.journal/navigation',
@@ -64,6 +67,7 @@ class _JournalShellState extends State<JournalShell>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _protection = ProtectionScope.of(context);
+    _checkDelivery();
     _route = ModalRoute.of(context);
     final activity = timerActivityFor(widget.store);
     activity.update(Strings.of(context));
@@ -79,6 +83,8 @@ class _JournalShellState extends State<JournalShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _account.onIncoming = _remoteChanges;
+    syncEditors(widget.store).addListener(_checkDelivery);
     _updateDay();
     if (!hasAppleServices) return;
     timerActivityFor(widget.store).attach((message) {
@@ -113,6 +119,8 @@ class _JournalShellState extends State<JournalShell>
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
     _refill?.cancel();
+    _incoming?.cancel();
+    syncEditors(widget.store).removeListener(_checkDelivery);
     _account.dispose();
     _dayClock.dispose();
     _dayScroll.dispose();
@@ -121,12 +129,39 @@ class _JournalShellState extends State<JournalShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _checkDelivery();
     if (state == AppLifecycleState.resumed) {
       _updateDay();
       unawaited(timerActivityFor(widget.store).resume());
       _refreshAlerts();
       _scheduleTap();
     }
+  }
+
+  void _checkDelivery() {
+    final active = WidgetsBinding.instance.lifecycleState;
+    final allowed =
+        (active == null || active == AppLifecycleState.resumed) &&
+        !_protection.blocked &&
+        syncEditors(widget.store).value == 0;
+    if (_canDeliver == allowed) return;
+    _canDeliver = allowed;
+    if (allowed) {
+      _account.resume(widget.store);
+    } else {
+      _account.pause();
+    }
+  }
+
+  // A baseline may deliver many records in succession. Refresh each visible
+  // screen and the complete alert schedule once per batch, including pauses.
+  void _remoteChanges() {
+    _incoming ??= Timer(const Duration(milliseconds: 120), () {
+      _incoming = null;
+      if (!mounted) return;
+      _areasChanged();
+      timerActivityFor(widget.store).update(Strings.of(context));
+    });
   }
 
   @override
@@ -395,7 +430,11 @@ class _JournalShellState extends State<JournalShell>
                   areaRevision: areaRevision,
                 ),
                 if (_visitedNotes)
-                  NotesPage(store: store, active: tab == _Tab.notes)
+                  NotesPage(
+                    store: store,
+                    active: tab == _Tab.notes,
+                    revision: areaRevision,
+                  )
                 else
                   const SizedBox.shrink(),
                 StatsPage(

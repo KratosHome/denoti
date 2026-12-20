@@ -122,6 +122,39 @@ Future<void> until(bool Function() ready) async {
   fail('Timed out waiting for local relay');
 }
 
+Future<(_JournalPeer, _JournalPeer)> pairedJournals(String credentials) async {
+  final config = jsonDecode(await File(credentials).readAsString());
+  final base = Uri.parse(config['origin'] as String);
+  expect(base.host, '127.0.0.1');
+  final api = TrustClient(origin: base, allowInsecureLoopback: true);
+  Future<TrustedSession> enroll(AuthClient auth) async {
+    final grant = await _loginGoogle(auth);
+    final trust = TrustedSession(api: api, origin: base, vault: _MemoryVault())
+      ..begin(grant);
+    await trust.enroll(BackupDecision.verified);
+    return trust;
+  }
+
+  final ios = _client(base, 'ios');
+  final mac = _client(base, 'macos');
+  final owner = await enroll(ios);
+  final guest = await enroll(mac);
+  await owner.refreshDevices();
+  final code = await owner.comparison(owner.peers.single);
+  expect(await guest.comparison(guest.peers.single), code);
+  await guest.confirm(guest.peers.single, code);
+  await owner.confirm(owner.peers.single, code);
+  await guest.refreshDevices();
+
+  final root = Directory.systemTemp.createTempSync('denoti-journals-');
+  addTearDown(() => root.deleteSync(recursive: true));
+  final phone = _JournalPeer(Directory('${root.path}/phone'), owner, ios);
+  addTearDown(phone.close);
+  final desktop = _JournalPeer(Directory('${root.path}/desktop'), guest, mac);
+  addTearDown(desktop.close);
+  return (phone, desktop);
+}
+
 void main() {
   final credentials = Platform.environment['DENOTI_TEST_PAIR'];
   test(
@@ -477,42 +510,9 @@ void main() {
     'Offline area changes survive a restart and resolve across two journals',
     () {
       return HttpOverrides.runWithHttpOverrides(() async {
-        final config = jsonDecode(await File(credentials!).readAsString());
-        final base = Uri.parse(config['origin'] as String);
-        expect(base.host, '127.0.0.1');
-        final api = TrustClient(origin: base, allowInsecureLoopback: true);
-        Future<TrustedSession> enroll(AuthClient auth) async {
-          final grant = await _loginGoogle(auth);
-          final trust = TrustedSession(
-            api: api,
-            origin: base,
-            vault: _MemoryVault(),
-          )..begin(grant);
-          await trust.enroll(BackupDecision.verified);
-          return trust;
-        }
-
-        final ios = _client(base, 'ios');
-        final mac = _client(base, 'macos');
-        final owner = await enroll(ios);
-        final guest = await enroll(mac);
-        await owner.refreshDevices();
-        final code = await owner.comparison(owner.peers.single);
-        expect(await guest.comparison(guest.peers.single), code);
-        await guest.confirm(guest.peers.single, code);
-        await owner.confirm(owner.peers.single, code);
-        await guest.refreshDevices();
-
-        final root = Directory.systemTemp.createTempSync('denoti-journals-');
-        addTearDown(() => root.deleteSync(recursive: true));
-        final phone = _JournalPeer(Directory('${root.path}/phone'), owner, ios);
-        addTearDown(phone.close);
-        final desktop = _JournalPeer(
-          Directory('${root.path}/desktop'),
-          guest,
-          mac,
-        );
-        addTearDown(desktop.close);
+        final (phone, desktop) = await pairedJournals(credentials!);
+        final owner = phone.trust;
+        final guest = desktop.trust;
         Future<void> connect() async {
           phone.relay = await phone.channel.connect(guest.deviceId);
           desktop.relay = await desktop.channel.connect(owner.deviceId);
@@ -581,8 +581,123 @@ void main() {
           expect(peer.area(recordId).name, 'My books');
           expect(peer.area(recordId).question, question);
         }
+        await owner.deleteProfile();
       }, _Loopback());
     },
     skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+  );
+  test(
+    'Opted-in editors synchronize a baseline, offline changes, linked notes and a remote pause',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        final (phone, desktop) = await pairedJournals(credentials!);
+        final day = DateTime(2026, 12, 20);
+        final now = DateTime(2026, 12, 20, 9, 50);
+        const color = 0xff5776d9;
+        phone.store.putArea(
+          const Area(id: 'reading', name: 'Reading', scale: AreaScale.faces),
+        );
+        final task = phone.store.addPlan(
+          PlanDraft(
+            title: 'Chapter',
+            start: day,
+            minutes: 590,
+            areaId: 'reading',
+            color: color,
+            rule: Recurrence(unit: RepeatUnit.day),
+          ),
+        );
+        final sub = phone.store.addSubtask(task, day, title: 'First part');
+        phone.store.saveNote(
+          title: 'Progress',
+          body: '**Saved**',
+          links: NoteLinks(
+            areas: ['reading'],
+            tasks: [(planId: task, day: day)],
+          ),
+        );
+        phone.store.save(day, (mood: 4, note: 'Today'));
+        phone.store.writeDraft(
+          day,
+          const DaySnapshot(entry: (mood: 1, note: 'Private unsaved draft')),
+        );
+        desktop.store.addPlan(
+          PlanDraft(title: 'Local', start: day, minutes: 10),
+        );
+        final target = WorkTarget.subtask(sub);
+        phone.store.startWorkTimer(
+          target,
+          now: now,
+          endsAt: now.add(const Duration(hours: 1)),
+          notify: true,
+        );
+        expect(phone.sync.pendingCount, 0);
+        expect(phone.store.hasSyncEnabled, isFalse);
+        Future<void> exchanged(bool Function() ready) async {
+          for (var i = 0; i < 750; i++) {
+            if (ready() &&
+                phone.sync.pendingCount == 0 &&
+                desktop.sync.pendingCount == 0) {
+              return;
+            }
+            await Future<void>.delayed(const Duration(milliseconds: 25));
+          }
+          fail(
+            'Delivery stalled: ${phone.channel.delivery.value} / ${desktop.channel.delivery.value}, pending ${phone.sync.pendingCount} / ${desktop.sync.pendingCount}',
+          );
+        }
+
+        await phone.channel.enable();
+        expect(desktop.store.notes(), isEmpty);
+        await desktop.channel.enable();
+        final tomorrow = DateTime(2026, 12, 21);
+        await exchanged(
+          () =>
+              desktop.store.notes().isNotEmpty &&
+              desktop.store.readBetween(day, day).isNotEmpty &&
+              phone.store.plansBetween(day, day).length == 2,
+        );
+        final remote = desktop.store.plansBetween(tomorrow, tomorrow).single;
+        expect(remote.id, isNot(task));
+        expect(remote.color, color);
+        expect(remote.plan.title, 'Chapter');
+        expect(desktop.store.readDraft(day), isNull);
+        final note = desktop.store.notes().single;
+        expect(note.links.areas.single, remote.plan.areaId);
+        expect(note.links.tasks.single.planId, remote.id);
+        final mirror = WorkTarget.subtask(
+          desktop.store.subtasks(remote.id, day).single.id,
+        );
+        expect(desktop.store.workTimer(mirror)!.notify, isFalse);
+        desktop.store.pauseWorkTimer(
+          mirror,
+          now: now.add(const Duration(minutes: 7)),
+        );
+        await exchanged(() => phone.store.workTimer(target)?.startedAt == null);
+        expect(
+          phone.store.workTimer(target)!.accumulated,
+          const Duration(minutes: 7),
+        );
+        expect(phone.store.pendingWorkTimers(now), isEmpty);
+        desktop.channel.pause();
+        phone.store.save(day, (mood: 5, note: 'Saved offline'));
+        await until(() => phone.sync.pendingCount > 0);
+        await phone.reopen();
+        expect(phone.sync.enabled, isTrue);
+        desktop.channel.resume();
+        await exchanged(
+          () =>
+              desktop.store.readBetween(day, day)[day]?.note == 'Saved offline',
+        );
+        expect(phone.store.readDraft(day)!.entry.note, 'Private unsaved draft');
+        expect(desktop.store.notes(), hasLength(1));
+        await phone.channel.disable();
+        await desktop.channel.disable();
+        expect(phone.store.hasSyncEnabled, isFalse);
+        await phone.trust.deleteProfile();
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+    timeout: const Timeout(Duration(seconds: 90)),
   );
 }

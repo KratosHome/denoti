@@ -146,6 +146,18 @@ class _Trust extends TrustClient {
   }
 }
 
+class _OfflineSession extends TrustedSession {
+  _OfflineSession(_Client client, _Vault vault)
+    : super(api: _Trust(), origin: client.origin, vault: vault);
+  int attempts = 0;
+
+  @override
+  Future<AuthResult?> renewForDelivery() async {
+    attempts++;
+    throw AuthFailure.unavailable;
+  }
+}
+
 Finder _trust(String name) => find.byKey(ValueKey('trust-$name'));
 
 Finder _key(String name) => find.byKey(ValueKey('auth-$name'));
@@ -185,8 +197,9 @@ extension on WidgetTester {
     await pumpAndSettle();
   }
 
-  Future<void> trustDialog(String key) async {
-    final target = _trust(key);
+  Future<void> trustDialog(String key) => openDialog(_trust(key));
+
+  Future<void> openDialog(Finder target) async {
     await ensureVisible(target);
     await pumpAndSettle();
     await tap(target);
@@ -214,6 +227,119 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets(
+    'Sync requires a verified peer and consent, resumes and turns off without losing entries',
+    (t) async {
+      debugAppleServicesOverride = false;
+      addTearDown(() => debugAppleServicesOverride = null);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(360, 650);
+      addTearDown(t.view.reset);
+      final client = _Client();
+      final vault = _Vault();
+      final trust = _OfflineSession(client, vault);
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final day = DateTime(2026, 12, 20);
+      store.save(day, (mood: 4, note: 'Прогулянка'));
+      final s = await t.open(client, trust: trust, store: store);
+      final account = t.widget<AccountPage>(find.byType(AccountPage)).session;
+      final toggle = find.byKey(const ValueKey('sync-enabled'));
+      await t.verify('google');
+      await t.trustDialog('start');
+      await t.answerTrust(true);
+      expect(t.widget<SwitchListTile>(toggle).onChanged, isNull);
+      await t.trustDialog('check-$_remote');
+      await t.answerTrust(true);
+      expect(t.widget<SwitchListTile>(toggle).value, isFalse);
+      await t.openDialog(toggle);
+      expect(find.textContaining(s.syncScope), findsOneWidget);
+      expect(find.textContaining(s.syncExcluded), findsOneWidget);
+      expect(find.textContaining(s.syncNewDevices), findsOneWidget);
+      expect(find.textContaining(s.syncOnlineOnly), findsOneWidget);
+      await t.answerTrust(false);
+      expect(store.hasSyncEnabled, isFalse);
+      expect(trust.attempts, 0);
+
+      await t.openDialog(toggle);
+      await t.answerTrust(true);
+      expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+      expect(store.hasSyncEnabled, isTrue);
+      expect(trust.attempts, greaterThan(0));
+      expect(find.text(s.syncRetrying), findsOneWidget);
+      account.pause();
+      final before = trust.attempts;
+      await t.pump(const Duration(seconds: 10));
+      expect(trust.attempts, before);
+      account.resume(store);
+      await t.pumpAndSettle();
+      expect(trust.attempts, greaterThan(before));
+      await t.choose(toggle);
+      expect(store.hasSyncEnabled, isFalse);
+      expect(t.widget<SwitchListTile>(toggle).value, isFalse);
+      expect(store.readBetween(day, day)[day]?.note, 'Прогулянка');
+
+      await t.openDialog(toggle);
+      await t.answerTrust(true);
+      await t.openDialog(find.text(s.authSignOut));
+      await t.answerTrust(true);
+      expect(store.hasSyncEnabled, isFalse);
+      expect(store.readBetween(day, day)[day]?.note, 'Прогулянка');
+    },
+  );
+
+  testWidgets('An opted-in journal resumes delivery after a cold start', (
+    t,
+  ) async {
+    debugAppleServicesOverride = false;
+    addTearDown(() => debugAppleServicesOverride = null);
+    final client = _Client();
+    final vault = _Vault();
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final trust = _OfflineSession(client, vault);
+    await t.open(client, trust: trust, store: store);
+    await t.verify('google');
+    await t.trustDialog('start');
+    await t.answerTrust(true);
+    await t.trustDialog('check-$_remote');
+    await t.answerTrust(true);
+    await t.openDialog(find.byKey(const ValueKey('sync-enabled')));
+    await t.answerTrust(true);
+    final account = t.widget<AccountPage>(find.byType(AccountPage)).session;
+    await t.pumpWidget(const SizedBox.shrink());
+    account.pause();
+    await t.pump(const Duration(minutes: 6));
+    expect(account.connected, isFalse);
+    expect(store.hasSyncEnabled, isTrue);
+    final restored = _OfflineSession(client, vault);
+    final fresh = AccountSession(client, trust: restored);
+    try {
+      fresh.resume(store);
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(restored.attempts, greaterThan(0));
+      expect(fresh.connected, isFalse);
+      client.offline = true;
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('uk'),
+          supportedLocales: Strings.supportedLocales,
+          localizationsDelegates: Strings.localizationsDelegates,
+          home: AccountPage(session: fresh, store: store),
+        ),
+      );
+      await t.pumpAndSettle();
+      final toggle = find.byKey(const ValueKey('sync-enabled'));
+      expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+      await t.choose(toggle);
+      expect(store.hasSyncEnabled, isFalse);
+      await t.pumpWidget(const SizedBox.shrink());
+    } finally {
+      fresh.dispose();
+    }
+  });
+
   testWidgets(
     'A trusted account resolves a real field and retains unsent changes after expiry',
     (t) async {

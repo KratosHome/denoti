@@ -48,50 +48,141 @@ class AccountSession extends ChangeNotifier {
   final _activeSync = ValueNotifier<JournalSync?>(null);
   bool get connected => _token != null;
 
+  VoidCallback? onIncoming;
+  bool _paused = false, _disposed = false;
+  int _generation = 0;
+  Future<void>? _booting;
+
   void _detach() {
+    _generation++;
     _activeSync.value = null;
-    _channel?.close();
+    final channel = _channel;
     _channel = null;
     _store = null;
+    channel?.sync.incomingRevision.removeListener(_received);
+    channel?.delivery.removeListener(_deliveryChanged);
+    channel?.close();
   }
 
-  void _attach(JournalStore? store) {
+  void _received() => onIncoming?.call();
+
+  void _deliveryChanged() {
+    final channel = _channel;
+    if (channel?.delivery.value != DeliveryState.unauthorized) return;
+    // Wait for the delivery notifier to finish dispatching before disposing it.
+    scheduleMicrotask(() {
+      if (!_disposed &&
+          identical(channel, _channel) &&
+          channel?.delivery.value == DeliveryState.unauthorized) {
+        _set(null);
+      }
+    });
+  }
+
+  void _attach(JournalStore? store, {bool offline = false}) {
     final trusted = trust;
-    if (!connected || trusted == null || !trusted.trusted) {
-      _detach();
+    if (_disposed || trusted == null || client == null || store == null) return;
+    if (!offline && (!connected || !trusted.trusted)) {
+      if (connected) _detach();
       return;
     }
-    if (store == null) return;
     final sync = _activeSync.value;
     if (identical(store, _store) &&
         sync?.profileId == trusted.profileId &&
         sync?.deviceId == trusted.deviceId) {
+      if (!_paused) _channel?.resume();
       return;
     }
     _detach();
-    final channel = JournalChannel(store: store, trust: trusted, auth: client!);
+    final generation = _generation;
+    final channel = JournalChannel(
+      store: store,
+      trust: trusted,
+      auth: client!,
+      onSession: (grant) {
+        if (_disposed ||
+            generation != _generation ||
+            _channel == null ||
+            grant.profileId != _channel!.sync.profileId ||
+            grant.deviceId != _channel!.sync.deviceId) {
+          return;
+        }
+        _set(grant, renewing: true);
+      },
+    );
+    if (offline && !channel.sync.enabled) {
+      channel.close();
+      return;
+    }
     _channel = channel;
     _store = store;
+    channel.sync.incomingRevision.addListener(_received);
+    channel.delivery.addListener(_deliveryChanged);
     _activeSync.value = channel.sync;
+    if (_paused) channel.pause();
   }
 
-  void _set(AuthResult? result) {
-    if (_token != result?.token) _detach();
+  Future<void> _restoreDelivery(JournalStore store) async {
+    if (_disposed ||
+        _paused ||
+        client == null ||
+        trust == null ||
+        _channel != null ||
+        connected) {
+      return;
+    }
+    final generation = _generation;
+    try {
+      if (!store.hasSyncEnabled || !await trust!.restoreForQueue()) return;
+      if (_disposed ||
+          _paused ||
+          generation != _generation ||
+          connected ||
+          _channel != null) {
+        return;
+      }
+      _attach(store, offline: true);
+    } on Object {
+      // A missing vault or an unverified account cannot opt a local journal in.
+    }
+  }
+
+  void pause() {
+    _paused = true;
+    _channel?.pause();
+  }
+
+  void resume(JournalStore store) {
+    if (_disposed || client == null) return;
+    _paused = false;
+    if (_channel != null) {
+      _channel!.resume();
+      return;
+    }
+    _booting ??= _restoreDelivery(store).whenComplete(() => _booting = null);
+  }
+
+  void _set(AuthResult? result, {bool renewing = false}) {
+    if (_disposed) return;
+    if (_token != result?.token && !renewing || result == null) _detach();
     _expiry?.cancel();
     _token = result?.token;
     if (result != null) {
-      _expiry = Timer(
-        result.expiresAt!.difference(DateTime.now()),
-        () => _set(null),
-      );
+      _expiry = Timer(result.expiresAt!.difference(DateTime.now()), () {
+        final restart = _channel?.sync.enabled == true ? _store : null;
+        _set(null);
+        if (restart != null && !_paused) resume(restart);
+      });
     }
     notifyListeners();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _expiry?.cancel();
     _token = null;
+    onIncoming = null;
     _detach();
     _activeSync.dispose();
     super.dispose();
@@ -152,7 +243,10 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   void _sessionChanged() {
-    if (_session.connected) return;
+    if (_session.connected) {
+      if (!_busy) setState(() {});
+      return;
+    }
     setState(() {
       _reset();
       _linked = {};
@@ -213,7 +307,16 @@ class _AccountPageState extends State<AccountPage> {
     if (!_session.connected && _trust != null) {
       final restored = await _trust!.restore();
       if (!mounted) return;
-      if (restored != null) _session._set(restored);
+      if (restored != null && !_session.connected) {
+        final channel = _session._channel;
+        _session._set(
+          restored,
+          renewing:
+              channel != null &&
+              channel.sync.profileId == restored.profileId &&
+              channel.sync.deviceId == restored.deviceId,
+        );
+      }
     }
     final token = _session._token;
     if (token != null) await _refresh(token);
@@ -287,9 +390,13 @@ class _AccountPageState extends State<AccountPage> {
     await _client.signOut(token);
     if (token == account._token) {
       try {
-        await account.trust?.forget();
+        await account._channel?.disable();
       } finally {
-        account._set(null);
+        try {
+          await account.trust?.forget();
+        } finally {
+          account._set(null);
+        }
       }
     }
     if (mounted) _reset();
@@ -300,6 +407,7 @@ class _AccountPageState extends State<AccountPage> {
     final s = Strings.of(context);
     final connected = _session.connected;
     final sync = _session._activeSync.value;
+    final channel = _session._channel;
     final remaining = _available?.difference(_linked);
     final flow = _flow;
     final heading = Theme.of(context).textTheme.titleMedium
@@ -357,7 +465,9 @@ class _AccountPageState extends State<AccountPage> {
                             ],
                           ),
                           Text(
-                            s.authLocalInfo,
+                            channel?.sync.enabled == true
+                                ? s.syncOnlineOnly
+                                : s.authLocalInfo,
                             style: const TextStyle(color: _muted, height: 1.45),
                           ),
                           if (connected && _trust?.trusted != true)
@@ -377,6 +487,15 @@ class _AccountPageState extends State<AccountPage> {
                         style: const TextStyle(color: Color(0xffffa1c2)),
                       ),
                     ),
+                  // A restored journal can queue edits before sign-in refreshes.
+                  // Let the owner revoke consent even when providers are offline.
+                  if (!_busy &&
+                      channel != null &&
+                      channel.sync.enabled &&
+                      (_available == null ||
+                          !connected ||
+                          _trust?.trusted != true))
+                    _syncPanel(s, channel, _trust!),
                   if (_busy)
                     const LinearProgressIndicator()
                   else if (!connected &&
@@ -447,6 +566,8 @@ class _AccountPageState extends State<AccountPage> {
                   ] else ...[
                     if (connected && _trust != null)
                       ..._devicePanel(s, _trust!, heading),
+                    if (connected && _trust?.trusted == true && channel != null)
+                      _syncPanel(s, channel, _trust!),
                     if (connected && _trust?.trusted == true && sync != null)
                       SyncConflictSection(
                         sync: sync,

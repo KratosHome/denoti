@@ -236,6 +236,54 @@ class StringsTh extends Strings {
       'การเปลี่ยนแปลงจะอยู่บนอุปกรณ์นี้จนกว่าอุปกรณ์ที่รับทุกเครื่องจะยืนยันว่าบันทึกการเปลี่ยนแปลงแล้ว';
 
   @override
+  String get syncStart => 'เปิดการซิงค์';
+
+  @override
+  String get syncScope =>
+      'Denoti จะซิงค์หมวดหมู่เดิมและใหม่ งานที่มีการทำซ้ำและงานย่อย โน้ตข้อความและลิงก์ อารมณ์และข้อความรายวันที่บันทึกไว้ รวมถึงตัวจับเวลาระหว่างอุปกรณ์ที่ยืนยันแล้ว การแก้ไขและการลบจะซิงค์ด้วย';
+
+  @override
+  String get syncNewDevices =>
+      'อุปกรณ์ใหม่จะซิงค์โดยอัตโนมัติเมื่อคุณยืนยันว่ารหัสตรงกัน';
+
+  @override
+  String get syncExcluded =>
+      'แบบร่าง เสียงบันทึก ภาพวาด ตัวติดตามส่วนตัว ข้อมูลสุขภาพและการตั้งค่าความปลอดภัยจะอยู่ในอุปกรณ์นี้เท่านั้น';
+
+  @override
+  String get syncWaiting => 'กำลังรออุปกรณ์อื่น';
+
+  @override
+  String get syncSending => 'กำลังส่งการเปลี่ยนแปลง…';
+
+  @override
+  String get syncOnline => 'เชื่อมต่อแล้ว';
+
+  @override
+  String get syncRetrying => 'จะลองอีกครั้งโดยอัตโนมัติ';
+
+  @override
+  String get planColor => 'สีของงาน';
+
+  @override
+  String get colorAuto => 'อัตโนมัติ';
+
+  @override
+  String get colorLavender => 'ลาเวนเดอร์';
+
+  @override
+  String get colorBlue => 'ฟ้า';
+
+  @override
+  String get colorMint => 'มิ้นต์';
+
+  @override
+  String get colorGold => 'ทอง';
+
+  @override
+  String get colorPink => 'ชมพู';
+
+  @override
   String get backupTitle => 'ข้อมูลสำรองที่เข้ารหัส';
 
   @override
@@ -2451,8 +2499,7 @@ class StringsTh extends Strings {
   String get notesEmptyTitle => 'จดความคิดแรกของคุณ';
 
   @override
-  String get notesEmptyBody =>
-      'เริ่มจากไม่กี่คำ โน้ตของคุณจะเก็บไว้ในอุปกรณ์นี้';
+  String get notesEmptyBody => 'เริ่มต้นด้วยข้อความสั้น ๆ';
 
   @override
   String get notesSearch => 'ค้นหาในโน้ต';
@@ -2760,7 +2807,7 @@ class StringsTh extends Strings {
 
   @override
   String get storagePrivacy =>
-      'บันทึกของคุณจะเก็บไว้ในอุปกรณ์นี้ Denoti ไม่ส่งบันทึกไปยังเซิร์ฟเวอร์ของตน ขณะนี้ยังไม่รองรับการซิงค์ระหว่างอุปกรณ์';
+      'รายการจะบันทึกอยู่ในอุปกรณ์นี้ เมื่อได้รับอนุญาต Denoti จะส่งข้อมูลที่เข้ารหัสระหว่างอุปกรณ์ที่ยืนยันแล้ว เซิร์ฟเวอร์ไม่เก็บสำเนาสมุดบันทึกของคุณ';
 
   @override
   String get sourceCode => 'ซอร์สโค้ดบน GitHub';

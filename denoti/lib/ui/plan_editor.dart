@@ -11,20 +11,23 @@ Future<PlanDraft?> _showPlanEditor(
   FocusScope.of(context).unfocus();
   final single = onlyThis && item?.series.repeating == true;
   final initial = single ? item!.plan : item?.series;
-  return Navigator.of(context).push<PlanDraft>(
-    MaterialPageRoute(
-      builder: (_) => _PlanEditor(
-        date: item?.date ?? date,
-        areas: [
-          for (final area in areas)
-            if (area.id != 'cycle' &&
-                (area.visible || area.id == initial?.areaId))
-              area,
-        ],
-        store: store,
-        item: item,
-        initial: initial,
-        single: single,
+  return withSyncEditor(
+    store,
+    () => Navigator.of(context).push<PlanDraft>(
+      MaterialPageRoute(
+        builder: (_) => _PlanEditor(
+          date: item?.date ?? date,
+          areas: [
+            for (final area in areas)
+              if (area.id != 'cycle' &&
+                  (area.visible || area.id == initial?.areaId))
+                area,
+          ],
+          store: store,
+          item: item,
+          initial: initial,
+          single: single,
+        ),
       ),
     ),
   );
@@ -61,6 +64,7 @@ class _PlanEditorState extends State<_PlanEditor> {
   late DateTime _date = widget.date;
   late int? _notifyBefore = widget.initial?.notifyBefore;
   late String? _areaId = widget.initial?.areaId;
+  late int? _color = widget.initial?.color;
   late Recurrence _rule = widget.single || widget.initial == null
       ? Recurrence(unit: RepeatUnit.once)
       : widget.initial!.rule.startingAt(widget.initial!.start, widget.date);
@@ -142,6 +146,7 @@ class _PlanEditorState extends State<_PlanEditor> {
     start: _date,
     minutes: _time.hour * 60 + _time.minute,
     areaId: _areaId,
+    color: _color,
     notifyBefore: lead,
     rule: _rule,
   );
@@ -362,6 +367,11 @@ class _PlanEditorState extends State<_PlanEditor> {
               onTap: _chooseNotification,
             ),
           ],
+          const SizedBox(height: 18),
+          TaskColorPicker(
+            value: _color,
+            onChanged: (value) => setState(() => _color = value),
+          ),
         ],
       ),
     );

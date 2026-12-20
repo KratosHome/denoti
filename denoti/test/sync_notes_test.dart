@@ -1,0 +1,476 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/sync/change.dart';
+import 'package:denoti/sync/journal_record.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _profile = 'ace9b7c8-b68d-457d-9122-17248335568c';
+const _phone = 'e624381b-037e-435c-bacc-401ecf590970';
+const _mac = '086ce72b-28b9-43d5-a469-e2551168ac6d';
+
+class _Client {
+  _Client(this.id, String peer) {
+    sync = store.openSync(
+      profileId: _profile,
+      deviceId: id,
+      peers: () => [peer],
+      seal: (target, op, bytes) async {
+        expect(target, peer);
+        changes.add((op, Uint8List.fromList(bytes)));
+        return Uint8List(40);
+      },
+    );
+    addTearDown(() {
+      sync.close();
+      store.close();
+    });
+  }
+
+  final String id;
+  final store = JournalStore.memory();
+  late final JournalSync sync;
+  final changes = <(String, Uint8List)>[];
+
+  Future<void> send(_Client other, {bool replay = false}) async {
+    await sync.prepare();
+    for (final (op, bytes) in changes) {
+      expect(await other.sync.receive(id, op, bytes), isTrue);
+      if (replay) expect(await other.sync.receive(id, op, bytes), isTrue);
+    }
+    changes.clear();
+  }
+}
+
+void main() {
+  final day = DateTime(2026, 12, 20);
+  final next = DateTime(2026, 12, 21);
+  late _Client phone, mac;
+  setUp(() {
+    phone = _Client(_phone, _mac);
+    mac = _Client(_mac, _phone);
+  });
+
+  Future<void> enable() async {
+    await phone.sync.enable();
+    await mac.sync.enable();
+  }
+
+  test('First transfer maps note links to the receiving journal and preserves local-only links', () async {
+    final existing = mac.store.saveNote(
+      title: 'Mac',
+      body: 'Local',
+      links: const NoteLinks(),
+    );
+    final occupied = mac.store.addPlan(
+      PlanDraft(title: 'Other', start: day, minutes: 90),
+    );
+    phone.store.putArea(
+      const Area(id: 'reader', name: 'Reading', scale: AreaScale.points),
+    );
+    final plan = phone.store.addPlan(
+      PlanDraft(
+        title: 'Read',
+        start: day,
+        minutes: 900,
+        areaId: 'reader',
+        rule: Recurrence(unit: RepeatUnit.day),
+      ),
+    );
+    const body = '## Heading\r\n- [ ] First\n- [x] Другий 🌿\n';
+    final original = phone.store.saveNote(
+      title: 'Books',
+      body: body,
+      links: NoteLinks(
+        days: [next, day],
+        areas: ['reader', 'work', 'love'],
+        tasks: [(planId: plan, day: next), (planId: plan, day: null)],
+      ),
+    );
+    phone.store.setNotePinned(original.id, true);
+    await enable();
+    await phone.send(mac, replay: true);
+
+    final received = mac.store.notes(query: 'Books').single;
+    expect(received.id, isNot(existing.id));
+    expect(received.body, body);
+    expect(received.pinned, isTrue);
+    expect(received.links.days, unorderedEquals([day, next]));
+    final area = mac.store.listAreas().singleWhere((a) => a.name == 'Reading');
+    expect(received.links.areas, unorderedEquals([area.id, 'work']));
+    final linked = mac.store
+        .plansBetween(day, day)
+        .singleWhere((item) => item.plan.title == 'Read');
+    expect(linked.id, isNot(occupied));
+    expect(
+      received.links.tasks,
+      unorderedEquals([
+        (planId: linked.id, day: next),
+        (planId: linked.id, day: null),
+      ]),
+    );
+    expect(mac.store.noteById(existing.id)!.body, 'Local');
+    mac.store.setNoteDay(received.id, next, linked: false);
+    mac.store.setNoteArea(received.id, 'work', linked: false);
+    mac.store.setNoteTask(received.id, (
+      planId: linked.id,
+      day: next,
+    ), linked: false);
+    mac.store.setNotePinned(received.id, false);
+    await mac.send(phone);
+    final updated = phone.store.noteById(original.id)!;
+    expect(updated.pinned, isFalse);
+    expect(updated.links.days, [day]);
+    expect(updated.links.areas, unorderedEquals(['reader', 'love']));
+    expect(updated.links.tasks, [(planId: plan, day: null)]);
+    expect(phone.sync.conflicts, isEmpty);
+    phone.store.deleteNote(original.id);
+    await phone.send(mac);
+    expect(mac.store.noteById(received.id), isNull);
+    expect(mac.store.noteById(existing.id)!.body, 'Local');
+  });
+
+  test('Independent title and Markdown edits converge without overwriting either field', () async {
+    await enable();
+    final initial = phone.store.saveNote(
+      title: 'Before',
+      body: 'First',
+      links: const NoteLinks(),
+    );
+    await phone.send(mac);
+    final copy = mac.store.notes().single;
+    phone.store.saveNote(
+      id: initial.id,
+      title: 'After',
+      body: initial.body,
+      links: initial.links,
+    );
+    mac.store.saveNote(
+      id: copy.id,
+      title: copy.title,
+      body: '**Edited**',
+      links: copy.links,
+    );
+    await mac.sync.prepare();
+    await phone.send(mac);
+    await mac.send(phone);
+    for (final client in [phone, mac]) {
+      final note = client.store.notes().single;
+      expect(note.title, 'After');
+      expect(note.body, '**Edited**');
+      expect(client.sync.conflicts, isEmpty);
+    }
+  });
+
+  test(
+    'Large utf8 Markdown survives packet boundaries and duplicate delivery',
+    () async {
+      await enable();
+      final body = '🌱 Замітка *для читання*\n' * 5000;
+      expect(utf8.encode(body).length, greaterThan(200000));
+      phone.store.saveNote(title: '', body: body, links: const NoteLinks());
+      await phone.send(mac, replay: true);
+      expect(mac.store.notes().single.body, body);
+    },
+  );
+
+  test(
+    'Only the saved mood and text travel, including clearing mood',
+    () async {
+      const saved = (mood: 5, note: 'Visible');
+      const draft = DaySnapshot(entry: (mood: 1, note: 'DRAFT_SEND_NEVER'));
+      const private = TrackDay(count: 999, flow: 2, feeling: 3, pain: true);
+      const sport = AreaEntry(
+        scale: AreaScale.faces,
+        note: 'PRIVATE_AREA',
+        rating: 4,
+        duration: 35,
+      );
+      final voice = DayAttachment.create(
+        AttachmentKind.voice,
+        utf8.encode('LOCAL_AUDIO'),
+      );
+      final ink = DayAttachment.create(
+        AttachmentKind.ink,
+        utf8.encode('LOCAL_DRAWING'),
+      );
+      phone.store
+        ..setProtectionRequired(true)
+        ..saveDay(
+          day,
+          saved,
+          {'sport': sport},
+          tracking: private,
+          attachments: [voice],
+        )
+        ..writeDraft(day, draft)
+        ..saveDay(
+          next,
+          (mood: null, note: ''),
+          {},
+          tracking: private,
+          attachments: [ink],
+        );
+      await enable();
+      await phone.sync.prepare();
+      final plaintext = phone.changes
+          .map((p) => utf8.decode(p.$2, allowMalformed: true))
+          .join();
+      for (final text in [
+        'DRAFT_SEND_NEVER',
+        'PRIVATE_AREA',
+        'LOCAL_AUDIO',
+        'LOCAL_DRAWING',
+        voice.id,
+        ink.id,
+        '2026-12-21',
+      ]) {
+        expect(plaintext, isNot(contains(text)));
+      }
+      await phone.send(mac, replay: true);
+      expect(mac.store.readBetween(day, next), {day: saved});
+      expect(mac.store.readAreasBetween(day, next), isEmpty);
+      expect(mac.store.readTracking(day, next), isEmpty);
+      expect(mac.store.readAttachments(day, next), isEmpty);
+      expect(mac.store.readDraft(day), isNull);
+      expect(mac.store.requiresProtection, isFalse);
+      mac.store.save(day, (mood: null, note: 'Revised'));
+      await mac.send(phone);
+      expect(phone.store.readBetween(day, day)[day], (
+        mood: null,
+        note: 'Revised',
+      ));
+      expect(phone.store.readDraft(day)!.sameAs(draft), isTrue);
+      expect(phone.store.readAreasBetween(day, day)[day], {'sport': sport});
+      expect(phone.store.readTracking(day, day)[day], private);
+      final attachment = phone.store.readAttachments(day, day)[day]!.single;
+      expect(
+        phone.store.attachmentBytes(attachment),
+        utf8.encode('LOCAL_AUDIO'),
+      );
+    },
+  );
+
+  test(
+    'Two offline edits to the same calendar text retain both versions',
+    () async {
+      await enable();
+      phone.store.save(day, (mood: 4, note: 'Початок'));
+      await phone.send(mac);
+      phone.store.save(day, (mood: 5, note: 'З телефона'));
+      mac.store.save(day, (mood: 4, note: 'З комп’ютера'));
+      await mac.sync.prepare();
+      await phone.send(mac);
+      await mac.send(phone);
+      for (final client in [phone, mac]) {
+        expect(client.store.readBetween(day, day).values.single.mood, 5);
+        final conflict = client.sync.conflicts.single;
+        expect(conflict.field, 'note');
+        expect(
+          conflict.variants.map((v) => v.value),
+          unorderedEquals(['З телефона', 'З комп’ютера']),
+        );
+      }
+      final conflict = phone.sync.conflicts.single;
+      final selected = conflict.variants.singleWhere((v) => v.deviceId == _mac);
+      await phone.sync.resolve(conflict, selected.operationId);
+      await phone.send(mac, replay: true);
+      for (final client in [phone, mac]) {
+        expect(client.sync.conflicts, isEmpty);
+        expect(client.store.readBetween(day, day)[day], (
+          mood: 5,
+          note: 'З комп’ютера',
+        ));
+      }
+    },
+  );
+
+  test(
+    'Malformed note changes do not replace or remove a valid note',
+    () async {
+      await enable();
+      final valid = JournalRecord(SyncChange.uuid(), 'note', {}).edit(_phone, {
+        'title': 'Keep',
+        'body': 'Text',
+        'pinned': '1',
+        'areas': '["work"]',
+        'days': '["2026-12-20"]',
+        'tasks': '[]',
+      });
+      expect(
+        await mac.sync.receive(_phone, SyncChange.uuid(), valid.bytes()),
+        isTrue,
+      );
+      for (final patch in [
+        {'areas': '["cycle"]'},
+        {'areas': '["love"]'},
+        {'areas': '["work","work"]'},
+        {'days': '["2026-02-31"]'},
+        {'days': '["2026-12-21","2026-12-20"]'},
+        {'tasks': '[["1",null]]'},
+        {'body': 'bad\u0000'},
+        {'pinned': 'yes'},
+      ]) {
+        for (final deleted in [false, true]) {
+          final bad = valid.edit(_phone, patch, deleted: deleted);
+          expect(
+            await mac.sync.receive(_phone, SyncChange.uuid(), bad.bytes()),
+            isFalse,
+          );
+          final note = mac.store.notes().single;
+          expect(note.body, 'Text');
+          expect(note.links.areas, ['work']);
+          expect(note.links.days, [day]);
+        }
+      }
+      final remove = valid.edit(_phone, {}, deleted: true);
+      expect(
+        await mac.sync.receive(_phone, SyncChange.uuid(), remove.bytes()),
+        isTrue,
+      );
+      expect(mac.store.notes(), isEmpty);
+    },
+  );
+
+  test(
+    'An invalid day tombstone leaves saved data and attachments untouched',
+    () async {
+      await enable();
+      final valid = JournalRecord(
+        journalId(_profile, 'day', '2026-12-20'),
+        'day',
+        {},
+      ).edit(_phone, {'day': '2026-12-20', 'mood': '4', 'note': 'Saved'});
+      expect(
+        await mac.sync.receive(_phone, SyncChange.uuid(), valid.bytes()),
+        isTrue,
+      );
+      final clip = DayAttachment.create(
+        AttachmentKind.voice,
+        Uint8List.fromList([5, 7]),
+      );
+      mac.store.saveDay(day, (mood: 4, note: 'Saved'), {}, attachments: [clip]);
+      for (final patch in <JournalFields>[
+        {'day': null},
+        {'day': '2026-12-21'},
+        {'mood': '10'},
+        {'note': null},
+      ]) {
+        final bad = valid.edit(_phone, patch, deleted: true);
+        expect(
+          await mac.sync.receive(_phone, SyncChange.uuid(), bad.bytes()),
+          isFalse,
+        );
+        expect(mac.store.readBetween(day, day)[day], (mood: 4, note: 'Saved'));
+        final media = mac.store.readAttachments(day, day)[day]!.single;
+        expect(mac.store.attachmentBytes(media), [5, 7]);
+      }
+    },
+  );
+
+  for (final action in ['skip', 'remove', 'collapse', 'move']) {
+    test(
+      'A concurrent series $action preserves the note and surviving links',
+      () async {
+        await enable();
+        final plan = phone.store.addPlan(
+          PlanDraft(
+            title: 'Daily',
+            start: day,
+            minutes: 540,
+            rule: Recurrence(unit: RepeatUnit.day),
+          ),
+        );
+        await phone.send(mac);
+        final remote = mac.store.plansBetween(day, day).single.id;
+        mac.store.saveNote(
+          title: 'From Mac',
+          body: 'Keep this note',
+          links: NoteLinks(
+            days: [day],
+            areas: ['work'],
+            tasks: [
+              (planId: remote, day: null),
+              (planId: remote, day: day),
+              (planId: remote, day: next),
+            ],
+          ),
+        );
+        await mac.sync.prepare();
+        final occurrences = phone.store.plansBetween(day, next);
+        switch (action) {
+          case 'skip':
+            phone.store.setPlanDone(occurrences.first, true);
+            phone.store.removePlan(occurrences.last, onlyThis: true);
+          case 'remove':
+            phone.store.removePlan(occurrences.first, onlyThis: false);
+          case 'collapse':
+          case 'move':
+            phone.store.updatePlan(
+              occurrences.first,
+              PlanDraft(
+                title: 'Once',
+                start: action == 'collapse' ? day : DateTime(2026, 12, 22),
+                minutes: 540,
+              ),
+              onlyThis: false,
+            );
+        }
+        await phone.sync.prepare();
+        await mac.send(phone, replay: true);
+        await phone.send(mac, replay: true);
+        await mac.send(phone);
+        for (final client in [phone, mac]) {
+          final note = client.store.notes().single;
+          expect(note.body, 'Keep this note');
+          expect(note.links.days, [day]);
+          expect(note.links.areas, ['work']);
+          final id = client == phone ? plan : remote;
+          expect(
+            note.links.tasks,
+            unorderedEquals(<NoteTaskLink>[
+              if (action != 'remove') (planId: id, day: null),
+              if (action == 'skip') (planId: id, day: day),
+            ]),
+          );
+          expect(client.sync.conflicts, isEmpty);
+        }
+      },
+    );
+  }
+
+  test('A day tombstone preserves drafts, private state, media and local area values', () async {
+    await enable();
+    phone.store.save(day, (mood: 3, note: 'First'));
+    phone.store.save(next, (mood: 5, note: 'Remove'));
+    await phone.send(mac);
+    const private = TrackDay(count: 4, flow: 1, tired: true);
+    const area = AreaEntry(scale: AreaScale.points, note: 'Local only');
+    const draft = DaySnapshot(entry: (mood: 1, note: 'Not yet saved'));
+    final drawing = DayAttachment.create(
+      AttachmentKind.ink,
+      Uint8List.fromList([1, 2, 3]),
+    );
+    mac.store.saveDay(
+      day,
+      (mood: 3, note: 'First'),
+      {'work': area},
+      tracking: private,
+      attachments: [drawing],
+    );
+    mac.store.writeDraft(day, draft);
+    mac.store.writeDraft(next, draft);
+    await mac.sync.prepare();
+    phone.store.deleteDay(day);
+    phone.store.deleteDay(next);
+    await phone.send(mac, replay: true);
+    expect(mac.store.readBetween(day, next), {day: (mood: null, note: '')});
+    expect(mac.store.readTracking(day, next)[day], private);
+    expect(mac.store.readAreasBetween(day, next)[day], {'work': area});
+    final media = mac.store.readAttachments(day, day)[day]!.single;
+    expect(mac.store.attachmentBytes(media), [1, 2, 3]);
+    expect(mac.store.readDraft(day)!.sameAs(draft), isTrue);
+    expect(mac.store.readDraft(next)!.sameAs(draft), isTrue);
+  });
+}

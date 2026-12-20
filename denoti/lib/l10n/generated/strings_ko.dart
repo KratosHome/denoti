@@ -221,6 +221,53 @@ class StringsKo extends Strings {
       '변경 사항을 받는 모든 기기가 저장을 확인할 때까지 변경 사항은 이 기기에 남아 있어요.';
 
   @override
+  String get syncStart => '동기화 켜기';
+
+  @override
+  String get syncScope =>
+      'Denoti는 기존 및 새 영역, 반복 설정과 하위 작업을 포함한 작업, 텍스트 메모와 링크, 저장한 일일 기분과 글, 타이머를 인증된 기기 간에 동기화합니다. 수정 및 삭제도 동기화됩니다.';
+
+  @override
+  String get syncNewDevices => '코드가 일치한다고 확인하면 새 기기가 자동으로 동기화됩니다.';
+
+  @override
+  String get syncExcluded =>
+      '초안, 녹음, 그림, 비공개 추적 기록, 건강 데이터와 보안 설정은 이 기기에만 남습니다.';
+
+  @override
+  String get syncWaiting => '다른 기기를 기다리는 중';
+
+  @override
+  String get syncSending => '변경 사항 전송 중…';
+
+  @override
+  String get syncOnline => '연결됨';
+
+  @override
+  String get syncRetrying => '자동으로 다시 시도합니다';
+
+  @override
+  String get planColor => '작업 색상';
+
+  @override
+  String get colorAuto => '자동';
+
+  @override
+  String get colorLavender => '라벤더';
+
+  @override
+  String get colorBlue => '파란색';
+
+  @override
+  String get colorMint => '민트';
+
+  @override
+  String get colorGold => '금색';
+
+  @override
+  String get colorPink => '분홍색';
+
+  @override
   String get backupTitle => '암호화된 백업';
 
   @override
@@ -2371,7 +2418,7 @@ class StringsKo extends Strings {
   String get notesEmptyTitle => '처음 떠오른 생각을 적어 보세요';
 
   @override
-  String get notesEmptyBody => '몇 단어로 시작해 보세요. 메모는 이 기기에 저장돼요.';
+  String get notesEmptyBody => '몇 단어로 시작해 보세요.';
 
   @override
   String get notesSearch => '메모 검색';
@@ -2670,7 +2717,7 @@ class StringsKo extends Strings {
 
   @override
   String get storagePrivacy =>
-      '일기는 이 기기에 저장돼요. Denoti는 일기를 자체 서버로 보내지 않아요. 기기 간 동기화는 아직 지원하지 않아요.';
+      '기록은 이 기기에 저장됩니다. 권한을 허용하면 Denoti가 인증된 기기 간에 기록을 암호화해 전송합니다. 서버에는 일기 사본이 저장되지 않습니다.';
 
   @override
   String get sourceCode => 'GitHub에서 소스 코드 보기';

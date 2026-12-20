@@ -17,6 +17,8 @@ import 'area_style.dart';
 import 'editor_frame.dart';
 import 'native_services.dart';
 import 'notes_page.dart' show showTaskNotes;
+import 'sync_editor.dart';
+import 'task_color.dart';
 import 'work_timer.dart';
 
 part 'plan_actions.dart';
@@ -605,7 +607,15 @@ class _TaskRow extends StatelessWidget {
     final done = item.done;
     final plan = item.plan;
     final check = done ? s.planUndo : s.planCheck;
-    final color = done ? const Color(0xff9ba3bf) : _soft;
+    final chosen = plan.color;
+    final accent = chosen == null
+        ? (area == null ? _lavender : areaColor(area!.id))
+        : Color(chosen);
+    final color = done
+        ? const Color(0xff9ba3bf)
+        : accent.computeLuminance() < .25
+        ? _soft
+        : accent;
     final label = area == null ? s.planNoArea : areaTitle(s, area!);
     final decimal = MaterialLocalizations.of(context).formatDecimal;
     final count = decimal(noteCount);
@@ -613,7 +623,7 @@ class _TaskRow extends StatelessWidget {
       children: [
         Semantics(
           checked: done,
-          label: '$check · ${plan.title}',
+          label: '$check · ${plan.title} · ${taskColorLabel(s, chosen)}',
           child: IconButton(
             key: ValueKey('plan-toggle-${item.id}'),
             onPressed: onToggle,
@@ -627,9 +637,7 @@ class _TaskRow extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: done ? _mint : null,
-                border: done
-                    ? null
-                    : Border.all(color: const Color(0xff8890ad), width: 1.65),
+                border: done ? null : Border.all(color: color, width: 1.9),
               ),
               child: done
                   ? const Icon(Icons.check_rounded, color: _ink, size: 17)

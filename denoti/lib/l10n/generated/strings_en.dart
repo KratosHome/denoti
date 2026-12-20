@@ -235,6 +235,54 @@ class StringsEn extends Strings {
       'The change stays on this device until each receiving device confirms it has saved the change.';
 
   @override
+  String get syncStart => 'Enable sync';
+
+  @override
+  String get syncScope =>
+      'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too.';
+
+  @override
+  String get syncNewDevices =>
+      'New devices sync automatically once you confirm the codes match.';
+
+  @override
+  String get syncExcluded =>
+      'Drafts, recordings, drawings, private trackers, health data and security settings stay on this device.';
+
+  @override
+  String get syncWaiting => 'Waiting for another device';
+
+  @override
+  String get syncSending => 'Sending changes…';
+
+  @override
+  String get syncOnline => 'Connected';
+
+  @override
+  String get syncRetrying => 'Will retry automatically';
+
+  @override
+  String get planColor => 'Task color';
+
+  @override
+  String get colorAuto => 'Automatic';
+
+  @override
+  String get colorLavender => 'Lavender';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorMint => 'Mint';
+
+  @override
+  String get colorGold => 'Gold';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
   String get backupTitle => 'Encrypted backup';
 
   @override
@@ -2463,8 +2511,7 @@ class StringsEn extends Strings {
   String get notesEmptyTitle => 'Write down your first thought';
 
   @override
-  String get notesEmptyBody =>
-      'Start with a few words. Your notes stay on this device.';
+  String get notesEmptyBody => 'Start with a few words.';
 
   @override
   String get notesSearch => 'Search notes';
@@ -2779,7 +2826,7 @@ class StringsEn extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Your entries are stored on this device. Denoti does not send them to its servers. Sync between devices is not yet available.';
+      'Entries are stored on this device. With your permission, Denoti can transfer them in encrypted form between verified devices. The server keeps no copy of your journal.';
 
   @override
   String get sourceCode => 'Source code on GitHub';

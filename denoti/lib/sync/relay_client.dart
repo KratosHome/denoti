@@ -45,19 +45,34 @@ final class RelayClient implements TrustedSyncPeer {
   _Session? _session;
 
   bool get connected =>
+      _session?.active != false &&
       _session?.ready.isCompleted == true &&
       _session?.socket?.readyState == WebSocket.open;
 
   @override
-  bool get isOnline => connected && _session!.online;
+  bool get isOnline => connected && _session!.online.contains(deviceId);
 
   Future<void> connect({
     required Uri endpoint,
     required String token,
     required BackupDecision backup,
     bool allowInsecureLoopback = false,
+    List<RelayClient> peers = const [],
+    bool Function()? active,
+    void Function()? onPresence,
   }) async {
-    if (!backup.allowsConnection || _session != null) {
+    // One socket per installation, one authenticated key and in-flight
+    // receipt per pair. A peer becoming online never creates a new trust.
+    final routes = {
+      deviceId: this,
+      for (final peer in peers) peer.deviceId: peer,
+    };
+    if (!backup.allowsConnection ||
+        active?.call() == false ||
+        routes.length != peers.length + 1 ||
+        routes.values.any(
+          (p) => p._session != null || p.localDeviceId != localDeviceId,
+        )) {
       throw StateError('Cannot start a relay session');
     }
     final loopback =
@@ -79,7 +94,10 @@ final class RelayClient implements TrustedSyncPeer {
     final address = endpoint.hasPort
         ? endpoint
         : endpoint.replace(port: loopback ? 80 : 443);
-    final session = _session = _Session(backup);
+    final session = _Session(backup, routes, active, onPresence);
+    for (final route in routes.values) {
+      route._session = session;
+    }
     try {
       final socket = await WebSocket.connect(
         address.toString(),
@@ -88,11 +106,12 @@ final class RelayClient implements TrustedSyncPeer {
         compression: CompressionOptions.compressionOff,
         maxPayloadLength: _frameLimit,
       ).timeout(timeout);
-      if (session != _session) {
+      if (session != _session || !session.active) {
         await socket.close();
         throw StateError('Cancelled');
       }
       session.socket = socket;
+      if (session.automatic) socket.pingInterval = const Duration(seconds: 20);
       unawaited(_receive(session, socket));
       if (!await session.ready.future.timeout(timeout) || session != _session) {
         throw StateError('Rejected');
@@ -138,6 +157,7 @@ final class RelayClient implements TrustedSyncPeer {
       this,
       senderOnline: () => session == _session && connected,
       backup: session.backup,
+      maxPackets: session.automatic ? 8 : null,
     );
   }
 
@@ -146,17 +166,21 @@ final class RelayClient implements TrustedSyncPeer {
     final session = _session;
     if (session == null ||
         !isOnline ||
-        session.pending != null ||
+        session.pending[deviceId] != null ||
         !_uuid.hasMatch(operationId)) {
       return null;
     }
-    final pending = session.pending = _Pending(operationId);
+    final pending = session.pending[deviceId] = _Pending(operationId);
     try {
       // Fail closed if an outbox is corrupt, contains plaintext, or belongs
       // to another pairing. Send the original bytes, including on retry.
       final bytes = Uint8List.fromList(ciphertext);
       await _open('change', operationId, bytes, outgoing: true);
-      if (session != _session || !isOnline || session.pending != pending) {
+      // Pace initial transfers below the server's per-socket frame limit.
+      if (session.automatic) await session.pace();
+      if (session != _session ||
+          !isOnline ||
+          session.pending[deviceId] != pending) {
         return null;
       }
       _send(session, 'change', operationId, bytes);
@@ -164,7 +188,9 @@ final class RelayClient implements TrustedSyncPeer {
     } on Object {
       return null;
     } finally {
-      if (session.pending == pending) session.pending = null;
+      if (session.pending[deviceId] == pending) {
+        session.pending.remove(deviceId);
+      }
     }
   }
 
@@ -210,7 +236,7 @@ final class RelayClient implements TrustedSyncPeer {
   Future<void> _receive(_Session session, WebSocket socket) async {
     try {
       await for (final frame in socket) {
-        if (_session != session) break;
+        if (_session != session || !session.active) break;
         if (frame is! String || frame.length > _frameLimit) {
           throw const FormatException();
         }
@@ -236,16 +262,23 @@ final class RelayClient implements TrustedSyncPeer {
           online.toSet().length != online.length) {
         throw const FormatException();
       }
-      session.online = online.contains(deviceId);
+      session.online.addAll(
+        online.cast<String>().where(session.routes.containsKey),
+      );
       session.ready.complete(true);
       return;
     }
 
     if (type == 'presence') {
       if (message.length != 3) throw const FormatException();
-      if (message['deviceId'] == deviceId) {
-        session.online = message['online'] as bool;
-        if (!session.online) session.finish(null);
+      final peer = message['deviceId'] as String;
+      if (session.routes.containsKey(peer)) {
+        final online = message['online'] as bool;
+        final changed = online
+            ? session.online.add(peer)
+            : session.online.remove(peer);
+        if (!online) session.finish(peer, null);
+        if (changed) session.onPresence?.call();
       }
       return;
     }
@@ -254,25 +287,34 @@ final class RelayClient implements TrustedSyncPeer {
     if (!_uuid.hasMatch(id)) throw const FormatException();
     if (type == 'unavailable') {
       if (message.length != 3) throw const FormatException();
-      if (message['deviceId'] == deviceId && session.pending?.id == id) {
-        session.finish(null);
-      }
+      final peer = message['deviceId'] as String;
+      if (session.pending[peer]?.id == id) session.finish(peer, null);
       return;
     }
     if (message.length != 4 || (type != 'change' && type != 'ack')) {
       throw const FormatException();
     }
-    if (message['from'] != deviceId || !session.online) return;
-    if (type == 'ack' && session.pending?.id != id) return;
+    final route = session.routes[message['from']];
+    if (route == null || !route.isOnline) return;
+    await route._accept(session, message, type as String, id);
+  }
+
+  Future<void> _accept(
+    _Session session,
+    Map<String, dynamic> message,
+    String type,
+    String id,
+  ) async {
+    final pending = session.pending[deviceId];
+    if (type == 'ack' && pending?.id != id) return;
     final text = message['ciphertext'] as String;
     final bytes = base64Decode(text);
     if (base64Encode(bytes) != text) throw const FormatException();
-    final pending = session.pending;
     final plaintext = await _open(type, id, bytes);
-    if (_session != session) return;
+    if (_session != session || !isOnline) return;
     if (type == 'ack') {
-      if (pending == session.pending) {
-        session.finish((deviceId: deviceId, operationId: id));
+      if (pending == session.pending[deviceId]) {
+        session.finish(deviceId, (deviceId: deviceId, operationId: id));
       }
       return;
     }
@@ -284,10 +326,16 @@ final class RelayClient implements TrustedSyncPeer {
   Future<void> close() async {
     final session = _session;
     if (session == null) return;
-    _session = null;
+    for (final route in session.routes.values) {
+      route._session = null;
+      session.finish(route.deviceId, null);
+    }
     session.http.close(force: true);
-    if (!session.ready.isCompleted) session.ready.complete(false);
-    session.finish(null);
+    if (!session.ready.isCompleted) {
+      session.ready.complete(false);
+    } else if (session.active) {
+      session.onPresence?.call();
+    }
     try {
       await session.socket
           ?.close(WebSocketStatus.normalClosure)
@@ -311,17 +359,31 @@ final class _Pending {
 }
 
 final class _Session {
-  _Session(this.backup);
+  _Session(this.backup, this.routes, this._active, this.onPresence);
   final BackupDecision backup;
+  final Map<String, RelayClient> routes;
+  final bool Function()? _active;
+  final void Function()? onPresence;
   final http = _UpgradeClient();
   final ready = Completer<bool>();
   WebSocket? socket;
-  bool online = false;
-  _Pending? pending;
+  final online = <String>{};
+  final pending = <String, _Pending>{};
+  final _clock = Stopwatch()..start();
+  int _nextSend = 0;
 
-  void finish(SavedChange? receipt) {
-    pending?.saved.complete(receipt);
-    pending = null;
+  bool get active => _active?.call() ?? true;
+  bool get automatic => _active != null;
+
+  Future<void> pace() async {
+    final now = _clock.elapsedMilliseconds;
+    final delay = _nextSend - now;
+    _nextSend = (delay > 0 ? _nextSend : now) + 40;
+    if (delay > 0) await Future<void>.delayed(Duration(milliseconds: delay));
+  }
+
+  void finish(String peer, SavedChange? receipt) {
+    pending.remove(peer)?.saved.complete(receipt);
   }
 }
 

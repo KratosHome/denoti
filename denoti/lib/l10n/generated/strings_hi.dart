@@ -236,6 +236,54 @@ class StringsHi extends Strings {
       'जब तक बदलाव पाने वाला हर डिवाइस उसे सेव करने की पुष्टि नहीं कर देता, तब तक बदलाव इस डिवाइस पर रहेगा।';
 
   @override
+  String get syncStart => 'सिंक चालू करें';
+
+  @override
+  String get syncScope =>
+      'Denoti आपके सत्यापित डिवाइसों के बीच मौजूदा और नए क्षेत्र, दोहराए जाने वाले काम और उपकार्य, लिंक सहित टेक्स्ट नोट, दिन के सहेजे गए मूड और टेक्स्ट और टाइमर सिंक करेगा। बदलाव और हटाई गई चीज़ें भी सिंक होंगी।';
+
+  @override
+  String get syncNewDevices =>
+      'कोड मिलने की पुष्टि करते ही नए डिवाइस अपने आप सिंक हो जाते हैं।';
+
+  @override
+  String get syncExcluded =>
+      'ड्राफ़्ट, रिकॉर्डिंग, चित्र, निजी ट्रैकर, स्वास्थ्य डेटा और सुरक्षा सेटिंग इसी डिवाइस पर रहेंगी।';
+
+  @override
+  String get syncWaiting => 'दूसरे डिवाइस का इंतज़ार है';
+
+  @override
+  String get syncSending => 'बदलाव भेज रहे हैं…';
+
+  @override
+  String get syncOnline => 'कनेक्ट हो गया';
+
+  @override
+  String get syncRetrying => 'अपने आप फिर कोशिश होगी';
+
+  @override
+  String get planColor => 'काम का रंग';
+
+  @override
+  String get colorAuto => 'अपने आप';
+
+  @override
+  String get colorLavender => 'लैवेंडर';
+
+  @override
+  String get colorBlue => 'नीला';
+
+  @override
+  String get colorMint => 'मिंट';
+
+  @override
+  String get colorGold => 'सुनहरा';
+
+  @override
+  String get colorPink => 'गुलाबी';
+
+  @override
   String get backupTitle => 'एन्क्रिप्ट किया गया बैकअप';
 
   @override
@@ -2471,8 +2519,7 @@ class StringsHi extends Strings {
   String get notesEmptyTitle => 'अपना पहला विचार लिखें';
 
   @override
-  String get notesEmptyBody =>
-      'कुछ शब्दों से शुरुआत करें। आपके नोट इसी डिवाइस पर रहेंगे।';
+  String get notesEmptyBody => 'कुछ शब्दों से शुरुआत करें।';
 
   @override
   String get notesSearch => 'नोट खोजें';
@@ -2786,7 +2833,7 @@ class StringsHi extends Strings {
 
   @override
   String get storagePrivacy =>
-      'आपकी प्रविष्टियाँ इस डिवाइस पर सेव होती हैं। Denoti इन्हें अपने सर्वर पर नहीं भेजता। अभी अलग-अलग डिवाइस के बीच सिंक करने की सुविधा उपलब्ध नहीं है।';
+      'प्रविष्टियाँ इसी डिवाइस पर सहेजी जाती हैं। आपकी अनुमति से Denoti इन्हें एन्क्रिप्ट करके सत्यापित डिवाइसों के बीच भेज सकता है। सर्वर आपकी डायरी की कॉपी नहीं रखता।';
 
   @override
   String get sourceCode => 'GitHub पर सोर्स कोड';

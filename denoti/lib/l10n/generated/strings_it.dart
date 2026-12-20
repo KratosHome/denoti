@@ -236,6 +236,54 @@ class StringsIt extends Strings {
       'La modifica resta su questo dispositivo finché ogni dispositivo destinatario non conferma di averla salvata.';
 
   @override
+  String get syncStart => 'Attiva sincronizzazione';
+
+  @override
+  String get syncScope =>
+      'Denoti sincronizzerà le aree esistenti e nuove, le attività con ripetizioni e sottoattività, le note di testo con collegamenti, l’umore e il testo salvati per ogni giorno e i timer tra i dispositivi verificati. Verranno sincronizzate anche modifiche ed eliminazioni.';
+
+  @override
+  String get syncNewDevices =>
+      'I nuovi dispositivi si sincronizzano automaticamente quando confermi che i codici corrispondono.';
+
+  @override
+  String get syncExcluded =>
+      'Bozze, registrazioni, disegni, monitoraggi privati, dati sanitari e impostazioni di sicurezza restano su questo dispositivo.';
+
+  @override
+  String get syncWaiting => 'In attesa di un altro dispositivo';
+
+  @override
+  String get syncSending => 'Invio modifiche…';
+
+  @override
+  String get syncOnline => 'Connesso';
+
+  @override
+  String get syncRetrying => 'Nuovo tentativo automatico';
+
+  @override
+  String get planColor => 'Colore attività';
+
+  @override
+  String get colorAuto => 'Automatico';
+
+  @override
+  String get colorLavender => 'Lavanda';
+
+  @override
+  String get colorBlue => 'Blu';
+
+  @override
+  String get colorMint => 'Menta';
+
+  @override
+  String get colorGold => 'Oro';
+
+  @override
+  String get colorPink => 'Rosa';
+
+  @override
   String get backupTitle => 'Backup crittografato';
 
   @override
@@ -2488,8 +2536,7 @@ class StringsIt extends Strings {
   String get notesEmptyTitle => 'Scrivi il tuo primo pensiero';
 
   @override
-  String get notesEmptyBody =>
-      'Inizia con poche parole. Le note restano su questo dispositivo.';
+  String get notesEmptyBody => 'Inizia con poche parole.';
 
   @override
   String get notesSearch => 'Cerca nelle note';
@@ -2808,7 +2855,7 @@ class StringsIt extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Le tue pagine vengono salvate su questo dispositivo. Denoti non le invia ai propri server. La sincronizzazione tra dispositivi non è ancora disponibile.';
+      'Le voci sono salvate su questo dispositivo. Con il tuo consenso, Denoti può trasferirle in forma cifrata tra dispositivi verificati. Il server non conserva copie del diario.';
 
   @override
   String get sourceCode => 'Codice sorgente su GitHub';

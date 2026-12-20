@@ -214,6 +214,52 @@ class StringsZh extends Strings {
   String get syncQueueHint => '在所有接收设备都确认已保存更改之前，更改会保留在此设备上。';
 
   @override
+  String get syncStart => '开启同步';
+
+  @override
+  String get syncScope =>
+      'Denoti 将在已验证的设备间同步已有和新增的领域、任务及其重复设置和子任务、文字笔记及关联、已保存的每日心情和文字，以及计时器。编辑和删除也会同步。';
+
+  @override
+  String get syncNewDevices => '确认验证码一致后，新设备会自动同步。';
+
+  @override
+  String get syncExcluded => '草稿、录音、绘画、私人追踪记录、健康数据和安全设置仅保留在此设备上。';
+
+  @override
+  String get syncWaiting => '正在等待其他设备';
+
+  @override
+  String get syncSending => '正在发送更改…';
+
+  @override
+  String get syncOnline => '已连接';
+
+  @override
+  String get syncRetrying => '将自动重试';
+
+  @override
+  String get planColor => '任务颜色';
+
+  @override
+  String get colorAuto => '自动';
+
+  @override
+  String get colorLavender => '薰衣草紫';
+
+  @override
+  String get colorBlue => '蓝色';
+
+  @override
+  String get colorMint => '薄荷绿';
+
+  @override
+  String get colorGold => '金色';
+
+  @override
+  String get colorPink => '粉色';
+
+  @override
   String get backupTitle => '加密备份';
 
   @override
@@ -2343,7 +2389,7 @@ class StringsZh extends Strings {
   String get notesEmptyTitle => '记下第一个想法';
 
   @override
-  String get notesEmptyBody => '先写几个字吧。随记会保存在此设备上。';
+  String get notesEmptyBody => '先写下几句话。';
 
   @override
   String get notesSearch => '搜索随记';
@@ -2638,7 +2684,8 @@ class StringsZh extends Strings {
   String get settingsDevice => '保存在这台设备上';
 
   @override
-  String get storagePrivacy => '你的日记保存在这台设备上。Denoti 不会将日记发送到自己的服务器。暂不支持跨设备同步。';
+  String get storagePrivacy =>
+      '日记保存在此设备上。经你同意，Denoti 可在已验证的设备间加密传输日记。服务器不保留日记副本。';
 
   @override
   String get sourceCode => '查看 GitHub 上的源代码';

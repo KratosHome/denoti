@@ -25,6 +25,11 @@ String _weekLabels(Strings s, Set<int> days) {
 String _ordinalLabel(Strings s, int ordinal, Set<int> days) =>
     '${_ordinalName(s, ordinal)} · ${_weekLabels(s, days)}';
 
+String planScheduleLabel(Strings s, Recurrence rule, DateTime start) {
+  final description = _ruleName(s, rule, start);
+  return rule.repeating ? '$description · ${_endLabel(s, rule)}' : description;
+}
+
 String _ruleName(Strings s, Recurrence rule, DateTime start) {
   final number = NumberFormat.decimalPattern(s.localeName);
   final step = number.format(rule.interval);

@@ -102,7 +102,9 @@ extension _TrustedDevices on _AccountPageState {
     if (!mounted || !_session.connected) return;
     if (await _confirm(
       title: _name(peer),
-      details: s.trustCodeInfo,
+      details: _session._channel?.sync.enabled == true
+          ? '${s.trustCodeInfo}\n\n${s.syncNewDevices}\n\n${s.syncScope}\n\n${s.syncExcluded}'
+          : s.trustCodeInfo,
       code: code,
       action: s.trustMatch,
     )) {
@@ -137,12 +139,83 @@ extension _TrustedDevices on _AccountPageState {
     }
     try {
       await account.trust!.deleteProfile();
-      account._channel?.sync.cancelDelivery();
+      await account._channel?.disable();
     } finally {
       if (!account.trust!.enrolled) account._set(null);
     }
     if (mounted) _reset();
   }, managing: true);
+
+  Future<void> _toggleSync(
+    JournalChannel channel,
+    bool enabled,
+  ) => _run(() async {
+    if (!enabled) {
+      await channel.disable();
+      return;
+    }
+    final s = Strings.of(context);
+    final trust = _trust!;
+    final approved = trust.verifiedPeerIds.toSet();
+    if (approved.isEmpty) return;
+    final peers = trust.peers
+        .where((peer) => approved.contains(peer.id))
+        .map(_name)
+        .join(', ');
+    final accepted = await _confirm(
+      title: s.sync,
+      details:
+          '$peers\n\n${s.syncScope}\n\n${s.syncExcluded}\n\n${s.syncNewDevices}\n\n${s.syncOnlineOnly}',
+      action: s.syncStart,
+    );
+    if (!accepted || !mounted || !identical(channel, _session._channel)) return;
+    final current = trust.verifiedPeerIds;
+    if (!trust.trusted ||
+        approved.length != current.length ||
+        !approved.containsAll(current)) {
+      throw AuthFailure.conflict;
+    }
+    await channel.enable();
+  }, managing: true);
+
+  Widget _syncPanel(Strings s, JournalChannel channel, TrustedSession trust) =>
+      ValueListenableBuilder(
+        valueListenable: channel.delivery,
+        builder: (context, status, _) {
+          final enabled = channel.sync.enabled;
+          final ready = trust.verifiedPeerIds.isNotEmpty;
+          final description = switch (status) {
+            DeliveryState.off => ready ? s.settingsOff : s.trustIntro,
+            DeliveryState.waiting => s.syncWaiting,
+            DeliveryState.sending => s.syncSending,
+            DeliveryState.online => s.syncOnline,
+            DeliveryState.retrying => s.syncRetrying,
+            DeliveryState.unauthorized => s.authSessionEnded,
+          };
+          return Material(
+            color: const Color(0xff181e34),
+            borderRadius: BorderRadius.circular(18),
+            clipBehavior: Clip.antiAlias,
+            child: SwitchListTile.adaptive(
+              key: const ValueKey('sync-enabled'),
+              value: enabled,
+              onChanged: enabled || ready
+                  ? (value) => _toggleSync(channel, value)
+                  : null,
+              title: Text(
+                s.sync,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                description,
+                style: TextStyle(
+                  color: status == DeliveryState.online ? _mint : _muted,
+                ),
+              ),
+            ),
+          );
+        },
+      );
 
   List<Widget> _devicePanel(
     Strings s,

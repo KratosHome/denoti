@@ -235,6 +235,54 @@ class StringsId extends Strings {
       'Perubahan tetap ada di perangkat ini sampai setiap perangkat penerima mengonfirmasi bahwa perubahan sudah disimpan.';
 
   @override
+  String get syncStart => 'Aktifkan sinkronisasi';
+
+  @override
+  String get syncScope =>
+      'Denoti akan menyinkronkan bidang lama dan baru, tugas beserta pengulangan dan subtugas, catatan teks dan tautannya, suasana hati dan teks harian yang disimpan, serta pengatur waktu antarperangkat terverifikasi. Perubahan dan penghapusan juga disinkronkan.';
+
+  @override
+  String get syncNewDevices =>
+      'Perangkat baru akan disinkronkan otomatis setelah kamu mengonfirmasi bahwa kodenya cocok.';
+
+  @override
+  String get syncExcluded =>
+      'Draf, rekaman, gambar, pelacak pribadi, data kesehatan, dan pengaturan keamanan tetap di perangkat ini.';
+
+  @override
+  String get syncWaiting => 'Menunggu perangkat lain';
+
+  @override
+  String get syncSending => 'Mengirim perubahan…';
+
+  @override
+  String get syncOnline => 'Terhubung';
+
+  @override
+  String get syncRetrying => 'Akan mencoba lagi secara otomatis';
+
+  @override
+  String get planColor => 'Warna tugas';
+
+  @override
+  String get colorAuto => 'Otomatis';
+
+  @override
+  String get colorLavender => 'Lavender';
+
+  @override
+  String get colorBlue => 'Biru';
+
+  @override
+  String get colorMint => 'Mint';
+
+  @override
+  String get colorGold => 'Emas';
+
+  @override
+  String get colorPink => 'Merah muda';
+
+  @override
   String get backupTitle => 'Cadangan terenkripsi';
 
   @override
@@ -2480,8 +2528,7 @@ class StringsId extends Strings {
   String get notesEmptyTitle => 'Tulis ide pertamamu';
 
   @override
-  String get notesEmptyBody =>
-      'Mulailah dengan beberapa kata. Catatanmu tersimpan di perangkat ini.';
+  String get notesEmptyBody => 'Mulai dengan beberapa kata.';
 
   @override
   String get notesSearch => 'Cari di catatan';
@@ -2798,7 +2845,7 @@ class StringsId extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Entri jurnalmu disimpan di perangkat ini. Denoti tidak mengirimkannya ke servernya. Sinkronisasi antarperangkat belum tersedia.';
+      'Entri disimpan di perangkat ini. Dengan izin Anda, Denoti dapat mengirimnya dalam bentuk terenkripsi antarperangkat terverifikasi. Server tidak menyimpan salinan jurnal Anda.';
 
   @override
   String get sourceCode => 'Kode sumber di GitHub';

@@ -1,0 +1,759 @@
+part of 'journal_store.dart';
+
+const _publicAreas = {'work', 'sport', 'sleep'};
+// One bit per projection, in dependency order. A timer tick or a color
+// edit must not cause the entire notes archive to be read.
+const _watchedTables = {
+  'area': ['areas'],
+  'plan': ['plans', 'plan_schedules', 'plan_days', 'plan_colors'],
+  'subtask': ['plan_subtasks'],
+  'note': ['notes', 'note_days', 'note_areas', 'note_tasks'],
+  'day': ['entries'],
+  'timer': ['work_timers'],
+};
+int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
+const _chunkSize = 60 * 1024;
+const _badSnapshot = FormatException('Invalid journal snapshot');
+
+typedef _StoredItem = ({
+  JournalRecord record,
+  String? local,
+  JournalFields values,
+  bool deleted,
+});
+
+/// The journal marks itself dirty in the *same SQLite statement* as an editor
+/// write, including direct SQL and cascades. Sealing and the network run later
+/// without a database lock. A restart always reconciles the current journal.
+class _ExchangeData {
+  _ExchangeData(this.owner) {
+    if (store.hasSyncEnabled && _consented()) _attach();
+  }
+
+  final JournalSync owner;
+  JournalStore get store => owner._store;
+  Database get db => owner._db;
+  String get deviceId => owner.deviceId;
+  String get scope => owner._scope;
+  bool enabled = false;
+  int _generation = 0;
+  StreamSubscription<SqliteUpdate>? _subscription;
+  Future<void>? _preparing;
+
+  bool _consented() =>
+      db.select('SELECT 1 FROM sync_consent WHERE scope=?', [scope]).isNotEmpty;
+
+  void _schema() {
+    store._ensurePlanColors();
+    db.execute('''
+      CREATE TABLE IF NOT EXISTS sync_consent(
+        scope TEXT PRIMARY KEY, dirty INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE TABLE IF NOT EXISTS sync_items(
+        scope TEXT NOT NULL, record_id TEXT NOT NULL, kind TEXT NOT NULL,
+        local_id TEXT, payload TEXT NOT NULL, projection TEXT NOT NULL,
+        removed INTEGER NOT NULL, conflicted INTEGER NOT NULL, priority INTEGER NOT NULL,
+        PRIMARY KEY(scope,record_id), UNIQUE(scope,kind,local_id)
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS sync_conflicted ON sync_items(scope,conflicted);
+      CREATE TABLE IF NOT EXISTS sync_targets(
+        scope TEXT NOT NULL, peer TEXT NOT NULL, PRIMARY KEY(scope,peer)
+      ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS sync_known(
+        scope TEXT NOT NULL, peer TEXT NOT NULL, record_id TEXT NOT NULL,
+        PRIMARY KEY(scope,peer,record_id)
+      ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS sync_jobs(
+        scope TEXT NOT NULL, peer TEXT NOT NULL, record_id TEXT NOT NULL,
+        PRIMARY KEY(scope,peer,record_id),
+        FOREIGN KEY(scope,record_id) REFERENCES sync_items(scope,record_id)
+      ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS sync_inbox(
+        scope TEXT NOT NULL, peer TEXT NOT NULL, operation TEXT NOT NULL, digest TEXT NOT NULL,
+        PRIMARY KEY(scope,peer,operation)
+      ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS sync_parts(
+        scope TEXT NOT NULL, peer TEXT NOT NULL, transfer TEXT NOT NULL, position INTEGER NOT NULL,
+        total INTEGER NOT NULL, part BLOB NOT NULL,
+        PRIMARY KEY(scope,peer,transfer,position)
+      ) WITHOUT ROWID;
+    ''');
+  }
+
+  void activate() {
+    if (enabled) return;
+    if (owner._closed || owner._peers().isEmpty) {
+      throw StateError('No verified devices');
+    }
+    _attach();
+    owner._revision.value++;
+  }
+
+  void _attach() {
+    owner._commit(() {
+      _schema();
+      db.execute('INSERT OR IGNORE INTO sync_consent(scope) VALUES(?)', [
+        scope,
+      ]);
+      for (final entry in _watchedTables.entries) {
+        final bit = _bit(entry.key);
+        for (final table in entry.value) {
+          for (final action in ['INSERT', 'UPDATE', 'DELETE']) {
+            db.execute('''
+            CREATE TEMP TRIGGER IF NOT EXISTS denoti_${table}_$action AFTER $action ON main.$table
+            BEGIN
+              UPDATE sync_consent SET dirty=dirty | $bit WHERE (dirty & $bit)=0;
+            END
+          ''');
+          }
+        }
+      }
+      db.execute('UPDATE sync_consent SET dirty=? WHERE scope=?', [
+        (1 << _watchedTables.length) - 1,
+        scope,
+      ]);
+    });
+    enabled = true;
+    _subscription = db.updates.listen((event) {
+      if (enabled && event.tableName == 'sync_consent' && _dirty != 0) {
+        owner._revision.value++;
+      }
+    });
+  }
+
+  int get _dirty =>
+      db.select('SELECT dirty FROM sync_consent WHERE scope=?', [
+            scope,
+          ]).firstOrNull?['dirty']
+          as int? ??
+      0;
+
+  void deactivate() {
+    if (!enabled) return;
+    owner._commit(() {
+      db.execute('DELETE FROM sync_consent WHERE scope=?', [scope]);
+      cancel(null);
+      owner._outbox.clear();
+    });
+    close();
+    owner._revision.value++;
+  }
+
+  void cancel(String? peer) {
+    if (!enabled) return;
+    // A suspended receiver may already have acknowledged earlier fragments.
+    // Keep them for the sender's next retry unless that pair was revoked.
+    for (final table in [
+      'sync_jobs',
+      'sync_targets',
+      if (peer != null) 'sync_parts',
+    ]) {
+      db.execute(
+        'DELETE FROM $table WHERE scope=?${peer == null ? '' : ' AND peer=?'}',
+        [scope, ?peer],
+      );
+    }
+  }
+
+  void close() {
+    enabled = false;
+    _generation++;
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+  }
+
+  int pending([String? peer]) => !enabled
+      ? 0
+      : db.select(
+              'SELECT count(*) AS n FROM sync_jobs WHERE scope=?${peer == null ? '' : ' AND peer=?'}',
+              [scope, ?peer],
+            ).single['n']
+            as int;
+
+  String reference(String kind, String localId) {
+    if (kind == 'area' && _publicAreas.contains(localId)) return localId;
+    final row = db.select(
+      'SELECT record_id FROM sync_items WHERE scope=? AND kind=? AND local_id=?',
+      [scope, kind, localId],
+    ).firstOrNull;
+    return row?['record_id'] as String? ??
+        (throw StateError('Unknown local reference'));
+  }
+
+  String local(String kind, String wireId) {
+    if (kind == 'area' && _publicAreas.contains(wireId)) return wireId;
+    final row = db.select(
+      'SELECT local_id FROM sync_items WHERE scope=? AND record_id=? AND kind=?',
+      [scope, wireId, kind],
+    ).firstOrNull;
+    return row?['local_id'] as String? ??
+        (throw StateError('Unknown journal reference'));
+  }
+
+  String? referenceTitle(String kind, String id) {
+    if (!enabled) return null;
+    try {
+      final key = local(kind, id);
+      if (kind == 'area') {
+        final name = owner._local(key)?.area.name;
+        return name == null || name.isEmpty ? key : name;
+      }
+      if (kind == 'plan') {
+        return db.select(
+              'SELECT title FROM plan_schedules WHERE plan_id=? ORDER BY start DESC LIMIT 1',
+              [key],
+            ).firstOrNull?['title']
+            as String?;
+      }
+    } on StateError {
+      return null;
+    }
+    return null;
+  }
+
+  bool contains(String id) => db.select(
+    'SELECT 1 FROM sync_items WHERE scope=? AND record_id=?',
+    [scope, id],
+  ).isNotEmpty;
+
+  _StoredItem _item(Row row) => (
+    record: JournalRecord.decode(row['payload'] as String),
+    local: row['local_id'] as String?,
+    values: Map<String, String?>.from(
+      jsonDecode(row['projection'] as String) as Map,
+    ),
+    deleted: row['removed'] == 1,
+  );
+
+  _StoredItem? _lookup(String id) {
+    final row = db.select(
+      'SELECT * FROM sync_items WHERE scope=? AND record_id=?',
+      [scope, id],
+    ).firstOrNull;
+    return row == null ? null : _item(row);
+  }
+
+  void _save(
+    JournalRecord state,
+    String? key,
+    JournalFields projection,
+    bool removed, {
+    String? except,
+  }) {
+    db.execute(
+      '''
+      INSERT INTO sync_items(scope,record_id,kind,local_id,payload,projection,removed,conflicted,priority)
+      VALUES(?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(scope,record_id) DO UPDATE SET local_id=excluded.local_id,payload=excluded.payload,
+        projection=excluded.projection,removed=excluded.removed,conflicted=excluded.conflicted
+    ''',
+      [
+        scope,
+        state.id,
+        state.kind,
+        key,
+        state.encode(),
+        jsonEncode(projection),
+        removed ? 1 : 0,
+        state.conflicts.isEmpty ? 0 : 1,
+        journalFields.keys.toList().indexOf(state.kind),
+      ],
+    );
+    db.execute(
+      '''
+      INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
+      SELECT scope,peer,? FROM sync_targets WHERE scope=? AND peer IS NOT ?
+    ''',
+      [state.id, scope, except],
+    );
+  }
+
+  Iterable<SyncConflict> conflicts() sync* {
+    if (!enabled) return;
+    for (final row in db.select(
+      'SELECT * FROM sync_items WHERE scope=? AND conflicted=1',
+      [scope],
+    )) {
+      final item = _item(row);
+      for (final field in item.record.conflicts) {
+        yield SyncConflict(
+          recordId: item.record.id,
+          kind: item.record.kind,
+          field: field,
+          title:
+              item.values['title'] ??
+              item.values['name'] ??
+              item.values['day'] ??
+              '',
+          variants: List.unmodifiable(
+            item.record.heads[field]!.map(
+              (v) => SyncVariant(
+                deviceId: v.device,
+                operationId: v.id,
+                value: v.value,
+              ),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  Map<String, JournalFields> _readAreas() {
+    final result = <String, JournalFields>{};
+    for (final row in db.select(
+      "SELECT * FROM areas WHERE id NOT IN ('cycle','love')",
+    )) {
+      final a = JournalStore._area(row);
+      final builtin = _publicAreas.contains(a.id);
+      if (builtin &&
+          row['removed'] == 0 &&
+          a == JournalStore._defaults.singleWhere((d) => d.id == a.id) &&
+          !contains(journalId(owner.profileId, 'area', a.id))) {
+        continue;
+      }
+      result[a.id] = {
+        'builtin': builtin ? a.id : null,
+        'name': a.name,
+        'icon': a.icon,
+        'question': a.question,
+        'scale': a.scale.name,
+        'visible': a.visible ? '1' : '0',
+      };
+    }
+    return result;
+  }
+
+  String _applyArea(String? key, JournalFields values, bool removed) {
+    final builtin = values['builtin'];
+    if (builtin != null && !_publicAreas.contains(builtin) ||
+        values['visible'] != '0' && values['visible'] != '1' ||
+        values.entries.any(
+          (e) =>
+              e.key != 'builtin' && (e.value == null || e.value!.length > 4096),
+        )) {
+      throw _badSnapshot;
+    }
+    final id = key ?? builtin ?? 'synced-${SyncChange.uuid()}';
+    if (_publicAreas.contains(id) ? id != builtin : builtin != null) {
+      throw _badSnapshot;
+    }
+    final old = owner._local(id);
+    final next = (old?.area ?? Area(id: id, scale: AreaScale.points)).copyWith(
+      name: values['name'],
+      icon: values['icon'],
+      question: values['question'],
+      scale: AreaScale.values.byName(values['scale']!),
+      visible: values['visible'] == '1',
+    );
+    if (old?.removed == true) store._markRemoved(id, false);
+    store._putArea(next);
+    if (removed) store._markRemoved(id, true);
+    if (removed || !next.visible) store._pauseAreaTimers(id, DateTime.now());
+    store._reconcileStoredDrafts();
+    return id;
+  }
+
+  void _capture({Set<String>? only}) {
+    final changed = _dirty;
+    if (changed == 0) return;
+    for (final kind in _watchedTables.keys) {
+      if ((changed & _bit(kind)) == 0) continue;
+      if (only != null && !only.contains(kind)) continue;
+      final data = switch (kind) {
+        'area' => _readAreas(),
+        'plan' => readPlans(),
+        'subtask' => readSubtasks(),
+        'note' => readNotes(),
+        'day' => readDays(),
+        'timer' => readTimers(),
+        _ => throw _badSnapshot,
+      };
+      final previous = {
+        for (final r in db.select(
+          'SELECT * FROM sync_items WHERE scope=? AND kind=? AND local_id IS NOT NULL',
+          [scope, kind],
+        ))
+          r['local_id'] as String: r,
+      };
+      for (final key in {...data.keys, ...previous.keys}) {
+        final values = data[key];
+        final allowed = journalFields[kind]!;
+        if (values != null &&
+            (values.length != allowed.length ||
+                !allowed.containsAll(values.keys))) {
+          throw _badSnapshot;
+        }
+        final previousRow = previous[key];
+        final removed =
+            values == null ||
+            kind == 'area' && owner._local(key)?.removed == true;
+        if (previousRow != null &&
+            (previousRow['removed'] == 1) == removed &&
+            (values == null ||
+                previousRow['projection'] == jsonEncode(values))) {
+          continue;
+        }
+        final old = previousRow == null ? null : _item(previousRow);
+        final patch = <String, String?>{
+          if (values != null)
+            for (final e in values.entries)
+              if (old == null || old.values[e.key] != e.value) e.key: e.value,
+        };
+        if (old != null && patch.isEmpty && old.deleted == removed) continue;
+        // A note and a day require at least one non-empty field. Concurrent
+        // clears must remain independent versions, not form an empty record.
+        if (values != null && old != null) {
+          if (kind == 'note' &&
+              [
+                'title',
+                'body',
+              ].any((f) => patch.containsKey(f) && patch[f]!.trim().isEmpty)) {
+            patch.addAll({'title': values['title'], 'body': values['body']});
+          }
+          if (kind == 'day' &&
+              ((patch.containsKey('mood') && patch['mood'] == null) ||
+                  (patch.containsKey('note') &&
+                      patch['note']!.trim().isEmpty))) {
+            patch.addAll({'note': values['note'], 'mood': values['mood']});
+          }
+        }
+        final stable =
+            kind == 'day' ||
+            kind == 'timer' ||
+            kind == 'area' && _publicAreas.contains(key);
+        final id =
+            old?.record.id ??
+            (stable
+                ? journalId(owner.profileId, kind, key)
+                : SyncChange.uuid());
+        final state = (old?.record ?? JournalRecord(id, kind, {})).edit(
+          deviceId,
+          patch,
+          deleted: removed,
+        );
+        _save(state, key, values ?? old!.values, removed);
+      }
+    }
+    _clean();
+  }
+
+  void _clean() => db.execute(
+    'UPDATE sync_consent SET dirty=0 WHERE scope=? AND dirty<>0',
+    [scope],
+  );
+
+  // Tombstones are needed by returning replicas. A brand new device has
+  // no reason to receive the old contents of a deleted note.
+  void _remember(String peer, String id) => db.execute(
+    'INSERT OR IGNORE INTO sync_known(scope,peer,record_id) VALUES(?,?,?)',
+    [scope, peer, id],
+  );
+
+  void _seed(Set<String> peers) {
+    for (final peer in peers) {
+      if (!isJournalId(peer) || peer == deviceId) throw _badSnapshot;
+      db.execute('INSERT OR IGNORE INTO sync_targets(scope,peer) VALUES(?,?)', [
+        scope,
+        peer,
+      ]);
+      if (db.updatedRows != 0) {
+        db.execute(
+          '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
+            SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
+            (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
+              SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=?1 AND k.record_id=i.record_id
+            ))''',
+          [peer, scope],
+        );
+      }
+    }
+  }
+
+  Future<void> prepare() {
+    if (!enabled) return Future.value();
+    return _preparing ??= _prepare(_generation)
+        .whenComplete(() => _preparing = null);
+  }
+
+  Future<void> _prepare(int generation) async {
+    final peers = owner._peers().toSet();
+    owner._commit(() {
+      if (!_consented()) throw StateError('Sync disabled');
+      _capture();
+      _seed(peers);
+    });
+    var queued = false;
+    for (final peer in peers) {
+      final jobs = db.select(
+        '''
+        SELECT j.record_id,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
+        WHERE j.scope=? AND j.peer=? ORDER BY i.priority,j.record_id
+      ''',
+        [scope, peer],
+      );
+      for (final job in jobs) {
+        final id = job['record_id'] as String;
+        final payload = job['payload'] as String;
+        final bytes = utf8.encode(payload);
+        if (bytes.length > JournalRecord.maxBytes) {
+          throw StateError('Journal item too large');
+        }
+        final transfer = SyncChange.uuid();
+        final total = (bytes.length + _chunkSize - 1) ~/ _chunkSize;
+        final packets = <String, Uint8List>{};
+        for (var i = 0; i < total; i++) {
+          final raw = total == 1
+              ? bytes
+              : Uint8List.fromList([
+                  ...utf8.encode('D2/$transfer/$i/$total/'),
+                  ...Uint8List.sublistView(
+                    bytes,
+                    i * _chunkSize,
+                    i + 1 == total ? bytes.length : (i + 1) * _chunkSize,
+                  ),
+                ]);
+          final operation = SyncChange.uuid();
+          packets[operation] = await owner._seal(peer, operation, raw);
+          if (!enabled ||
+              generation != _generation ||
+              !owner._peers().contains(peer)) {
+            return;
+          }
+        }
+        var stale = false;
+        owner._commit(() {
+          if (!_consented()) throw StateError('Sync disabled');
+          db.execute(
+            '''DELETE FROM sync_jobs WHERE scope=? AND peer=? AND record_id=?
+            AND EXISTS(SELECT 1 FROM sync_items WHERE scope=? AND record_id=? AND payload=?)''',
+            [scope, peer, id, scope, id, payload],
+          );
+          if (db.updatedRows == 0) {
+            stale = true;
+            return;
+          }
+          for (final p in packets.entries) {
+            owner._outbox.enqueue(
+              deviceId: peer,
+              operationId: p.key,
+              ciphertext: p.value,
+            );
+          }
+          _remember(peer, id);
+          queued = true;
+        });
+        if (stale) {
+          // A changed parent must be queued before a dependent child.
+          if (enabled) owner._revision.value++;
+          return;
+        }
+      }
+    }
+    if (queued && enabled) owner._revision.value++;
+  }
+
+  Uint8List? _assemble(String peer, Uint8List bytes) {
+    if (bytes.isEmpty || bytes.length > 65536) throw _badSnapshot;
+    // Outbound fragments are committed and flushed consecutively. A new
+    // record abandons any incomplete transfer cancelled by its sender.
+    if (bytes.first != 68) {
+      db.execute('DELETE FROM sync_parts WHERE scope=? AND peer=?', [
+        scope,
+        peer,
+      ]);
+      return bytes;
+    }
+    final prefix = ascii.decode(bytes.take(55).toList(), allowInvalid: true);
+    final match = RegExp(r'^D2/([0-9a-f-]{36})/(\d{1,3})/(\d{1,3})/')
+        .firstMatch(prefix);
+    if (match == null || !isJournalId(match[1]!)) throw _badSnapshot;
+    final transfer = match[1]!;
+    final index = int.parse(match[2]!);
+    final total = int.parse(match[3]!);
+    final data = Uint8List.sublistView(bytes, match.end);
+    if (total < 2 ||
+        total > (_chunkSize - 1 + JournalRecord.maxBytes) ~/ _chunkSize ||
+        index >= total ||
+        data.isEmpty ||
+        data.length > _chunkSize ||
+        index + 1 < total && data.length != _chunkSize) {
+      throw _badSnapshot;
+    }
+    final args = [scope, peer, transfer];
+    if (index == 0) {
+      db.execute(
+        'DELETE FROM sync_parts WHERE scope=? AND peer=? AND transfer<>?',
+        args,
+      );
+    }
+    final count = db.select(
+      'SELECT count(*) AS n FROM sync_parts WHERE scope=? AND peer=? AND transfer=? AND total=?',
+      [...args, total],
+    ).single['n'];
+    if (index != count) throw _badSnapshot;
+    db.execute('INSERT INTO sync_parts VALUES(?,?,?,?,?,?)', [
+      ...args,
+      index,
+      total,
+      data,
+    ]);
+    if (index + 1 != total) return null;
+    final assembled = BytesBuilder(copy: false);
+    for (final row in db.select(
+      'SELECT part FROM sync_parts WHERE scope=? AND peer=? AND transfer=? ORDER BY position',
+      args,
+    )) {
+      assembled.add(row['part'] as Uint8List);
+    }
+    db.execute(
+      'DELETE FROM sync_parts WHERE scope=? AND peer=? AND transfer=?',
+      args,
+    );
+    if (assembled.length > JournalRecord.maxBytes) throw _badSnapshot;
+    return assembled.takeBytes();
+  }
+
+  bool receive(String peer, String operation, Uint8List bytes) {
+    if (!enabled ||
+        !isJournalId(operation) ||
+        bytes.isEmpty ||
+        bytes.length > 65536) {
+      return false;
+    }
+    final digest = journalDigest(bytes);
+    var applied = false;
+    owner._commit(() {
+      if (!_consented()) throw StateError('Sync disabled');
+      final prior = db.select(
+        'SELECT digest FROM sync_inbox WHERE scope=? AND peer=? AND operation=?',
+        [scope, peer, operation],
+      ).firstOrNull;
+      if (prior != null) {
+        if (prior['digest'] != digest) throw _badSnapshot;
+        return;
+      }
+      final payload = _assemble(peer, bytes);
+      if (payload != null) {
+        final incoming = JournalRecord.decode(utf8.decode(payload));
+        _capture();
+        _remember(peer, incoming.id);
+        final old = _lookup(incoming.id);
+        final merged =
+            (old?.record ?? JournalRecord(incoming.id, incoming.kind, {}))
+                .merge(incoming, deviceId);
+        if (old == null || old.record.encode() != merged.encode()) {
+          _apply(merged, old, except: peer);
+          applied = true;
+        }
+      }
+      db.execute('INSERT INTO sync_inbox VALUES(?,?,?,?)', [
+        scope,
+        peer,
+        operation,
+        digest,
+      ]);
+    });
+    if (applied) _notify();
+    return true;
+  }
+
+  void _apply(JournalRecord state, _StoredItem? old, {String? except}) {
+    final kind = state.kind;
+    final key = old?.local;
+    final values = kind == 'timer'
+        ? state.heads['timer']!
+              .map<JournalFields>((v) => {'timer': v.value})
+              .reduce(timerWinner)
+        : state.values(previous: old?.values);
+    final natural = switch (kind) {
+      'area' => values['builtin'],
+      'timer' => timerKey(values),
+      'day' => values['day'],
+      _ => null,
+    };
+    if (natural != null &&
+        state.id != journalId(owner.profileId, kind, natural)) {
+      throw _badSnapshot;
+    }
+    var removed = state.conflicting('deleted')
+        ? (kind == 'timer' || old?.deleted == true)
+        : state.deleted;
+    if (!removed &&
+        (kind == 'timer' && obsoleteTimer(natural!) ||
+            kind == 'subtask' && obsoleteSubtask(values))) {
+      state = state.edit(deviceId, const {}, deleted: true);
+      removed = true;
+      except = null;
+    }
+    final links = values['tasks'];
+    final localId = switch (kind) {
+      'area' => _applyArea(key, values, removed),
+      'plan' => applyPlan(key, values, removed),
+      'subtask' => applySubtask(key, values, removed),
+      'note' => applyNote(key, values, removed),
+      'day' => applyDay(key, values, removed),
+      'timer' => applyTimer(key, values, removed),
+      _ => throw _badSnapshot,
+    };
+    if (kind == 'note' && links != values['tasks']) {
+      state = state.edit(deviceId, {'tasks': values['tasks']});
+      except = null;
+    }
+    _save(
+      state,
+      localId.isEmpty ? natural : localId,
+      values,
+      removed,
+      except: except,
+    );
+    // Parent writes can invalidate local links and dependent timers that
+    // the sender has never seen. Record those consequences before the ACK.
+    final children = switch (kind) {
+      'area' => const {'timer'},
+      'plan' => const {'subtask', 'note', 'timer'},
+      'subtask' => const {'timer'},
+      _ => const <String>{},
+    };
+    if (old != null && children.isNotEmpty) {
+      _capture(only: children);
+    } else {
+      _clean();
+    }
+  }
+
+  Future<void> resolve(SyncConflict conflict, String operationId) async {
+    owner._commit(() {
+      _capture();
+      final old = _lookup(conflict.recordId)!;
+      final field = conflict.field;
+      final versions = old.record.heads[field]!;
+      if (!old.record.conflicts.contains(field) ||
+          versions.length != conflict.variants.length ||
+          !versions.every(
+            (v) => conflict.variants.any((c) => c.operationId == v.id),
+          )) {
+        throw StateError('Conflict changed');
+      }
+      final winner =
+          versions.where((v) => v.id == operationId).firstOrNull ??
+          (throw StateError('Invalid version'));
+      final next = old.record.edit(
+        deviceId,
+        field == 'deleted' ? {} : {field: winner.value},
+        resolving: true,
+        deleted: field == 'deleted' && winner.value == '1',
+      );
+      _apply(next, old);
+    });
+    _notify();
+    await prepare();
+  }
+
+  void _notify() {
+    store._noteDaysRevision.value++;
+    store._noteTasksRevision.value++;
+    owner._notify();
+    owner._incoming.value++;
+  }
+}

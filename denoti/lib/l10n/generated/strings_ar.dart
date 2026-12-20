@@ -234,6 +234,54 @@ class StringsAr extends Strings {
       'يبقى التغيير على هذا الجهاز حتى يؤكّد كل جهاز مستلم أنه حفظ التغيير.';
 
   @override
+  String get syncStart => 'تفعيل المزامنة';
+
+  @override
+  String get syncScope =>
+      'سيزامن Denoti بين الأجهزة التي تم التحقق منها المجالات الحالية والجديدة، والمهام وتكراراتها ومهامها الفرعية، والملاحظات النصية وروابطها، والمزاج والنص المحفوظين لكل يوم والمؤقتات. تشمل المزامنة أيضًا التعديلات والحذف.';
+
+  @override
+  String get syncNewDevices =>
+      'تتم مزامنة الأجهزة الجديدة تلقائيًا بعد تأكيد تطابق الرمزين.';
+
+  @override
+  String get syncExcluded =>
+      'تبقى المسودات والتسجيلات والرسومات وأدوات التتبع الخاصة والبيانات الصحية وإعدادات الأمان على هذا الجهاز.';
+
+  @override
+  String get syncWaiting => 'بانتظار جهاز آخر';
+
+  @override
+  String get syncSending => 'جارٍ إرسال التغييرات…';
+
+  @override
+  String get syncOnline => 'متصل';
+
+  @override
+  String get syncRetrying => 'ستُعاد المحاولة تلقائيًا';
+
+  @override
+  String get planColor => 'لون المهمة';
+
+  @override
+  String get colorAuto => 'تلقائي';
+
+  @override
+  String get colorLavender => 'لافندر';
+
+  @override
+  String get colorBlue => 'أزرق';
+
+  @override
+  String get colorMint => 'نعناعي';
+
+  @override
+  String get colorGold => 'ذهبي';
+
+  @override
+  String get colorPink => 'وردي';
+
+  @override
   String get backupTitle => 'نسخة احتياطية مشفّرة';
 
   @override
@@ -2444,7 +2492,7 @@ class StringsAr extends Strings {
   String get notesEmptyTitle => 'دوّن أول فكرة تخطر ببالك';
 
   @override
-  String get notesEmptyBody => 'ابدأ ببضع كلمات. تبقى ملاحظاتك على هذا الجهاز.';
+  String get notesEmptyBody => 'ابدأ ببضع كلمات.';
 
   @override
   String get notesSearch => 'البحث في الملاحظات';
@@ -2755,7 +2803,7 @@ class StringsAr extends Strings {
 
   @override
   String get storagePrivacy =>
-      'تُحفظ تدويناتك على هذا الجهاز. لا يرسلها Denoti إلى خوادمه. المزامنة بين الأجهزة غير متاحة بعد.';
+      'تُحفظ التدوينات على هذا الجهاز. بإذنك، يمكن لـ Denoti نقلها مشفّرة بين الأجهزة التي تم التحقق منها. لا يحتفظ الخادم بأي نسخة من يومياتك.';
 
   @override
   String get sourceCode => 'الشيفرة المصدرية على GitHub';

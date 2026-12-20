@@ -7,6 +7,7 @@ import 'area_card.dart' show JournalCard, RatingRow;
 import 'area_fields_editor.dart';
 import 'area_style.dart';
 import 'editor_frame.dart';
+import 'sync_editor.dart';
 import 'tracker_settings.dart';
 
 part 'area_preview.dart';
@@ -57,10 +58,18 @@ Future<Area?> editArea(
     return null;
   }
   final s = Strings.of(context);
-  return _sheet<Area>(
-    context,
-    area == null ? s.customArea : s.editArea,
-    _AreaEditor(store, onChanged, area, area == null ? '' : areaTitle(s, area)),
+  return withSyncEditor(
+    store,
+    () => _sheet<Area>(
+      context,
+      area == null ? s.customArea : s.editArea,
+      _AreaEditor(
+        store,
+        onChanged,
+        area,
+        area == null ? '' : areaTitle(s, area),
+      ),
+    ),
   );
 }
 

@@ -236,6 +236,54 @@ class StringsVi extends Strings {
       'Thay đổi vẫn nằm trên thiết bị này cho đến khi từng thiết bị nhận xác nhận đã lưu thay đổi.';
 
   @override
+  String get syncStart => 'Bật đồng bộ';
+
+  @override
+  String get syncScope =>
+      'Denoti sẽ đồng bộ các lĩnh vực hiện có và mới, nhiệm vụ kèm lịch lặp và nhiệm vụ con, ghi chú văn bản và liên kết, tâm trạng và nội dung đã lưu trong ngày cùng bộ hẹn giờ giữa các thiết bị đã xác minh. Các thao tác sửa và xóa cũng được đồng bộ.';
+
+  @override
+  String get syncNewDevices =>
+      'Thiết bị mới tự động đồng bộ khi bạn xác nhận các mã trùng khớp.';
+
+  @override
+  String get syncExcluded =>
+      'Bản nháp, bản ghi âm, hình vẽ, trình theo dõi riêng tư, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này.';
+
+  @override
+  String get syncWaiting => 'Đang chờ thiết bị khác';
+
+  @override
+  String get syncSending => 'Đang gửi thay đổi…';
+
+  @override
+  String get syncOnline => 'Đã kết nối';
+
+  @override
+  String get syncRetrying => 'Sẽ tự động thử lại';
+
+  @override
+  String get planColor => 'Màu nhiệm vụ';
+
+  @override
+  String get colorAuto => 'Tự động';
+
+  @override
+  String get colorLavender => 'Tím oải hương';
+
+  @override
+  String get colorBlue => 'Xanh dương';
+
+  @override
+  String get colorMint => 'Xanh bạc hà';
+
+  @override
+  String get colorGold => 'Vàng kim';
+
+  @override
+  String get colorPink => 'Hồng';
+
+  @override
   String get backupTitle => 'Bản sao lưu được mã hóa';
 
   @override
@@ -2469,8 +2517,7 @@ class StringsVi extends Strings {
   String get notesEmptyTitle => 'Ghi lại ý nghĩ đầu tiên';
 
   @override
-  String get notesEmptyBody =>
-      'Bắt đầu với vài từ. Ghi chú của bạn được lưu trên thiết bị này.';
+  String get notesEmptyBody => 'Bắt đầu với vài từ.';
 
   @override
   String get notesSearch => 'Tìm trong ghi chú';
@@ -2784,7 +2831,7 @@ class StringsVi extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Nhật ký của bạn được lưu trên thiết bị này. Denoti không gửi nhật ký đến máy chủ của mình. Hiện chưa thể đồng bộ giữa các thiết bị.';
+      'Các mục nhật ký được lưu trên thiết bị này. Khi bạn cho phép, Denoti có thể truyền chúng dưới dạng mã hóa giữa các thiết bị đã xác minh. Máy chủ không lưu bản sao nhật ký.';
 
   @override
   String get sourceCode => 'Mã nguồn trên GitHub';

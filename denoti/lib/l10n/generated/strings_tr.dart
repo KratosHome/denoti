@@ -236,6 +236,54 @@ class StringsTr extends Strings {
       'Değişiklik, alıcı cihazların her biri kaydettiğini onaylayana kadar bu cihazda kalır.';
 
   @override
+  String get syncStart => 'Senkronizasyonu aç';
+
+  @override
+  String get syncScope =>
+      'Denoti, mevcut ve yeni alanları, tekrarlanan görevleri ve alt görevleri, bağlantılı metin notlarını, kaydedilen günlük ruh hâlini ve metni ve zamanlayıcıları doğrulanmış cihazlar arasında eşzamanlar. Düzenlemeler ve silmeler de eşzamanlanır.';
+
+  @override
+  String get syncNewDevices =>
+      'Kodların eşleştiğini onayladığında yeni cihazlar otomatik olarak eşitlenir.';
+
+  @override
+  String get syncExcluded =>
+      'Taslaklar, ses kayıtları, çizimler, özel takipler, sağlık verileri ve güvenlik ayarları bu cihazda kalır.';
+
+  @override
+  String get syncWaiting => 'Diğer cihaz bekleniyor';
+
+  @override
+  String get syncSending => 'Değişiklikler gönderiliyor…';
+
+  @override
+  String get syncOnline => 'Bağlandı';
+
+  @override
+  String get syncRetrying => 'Otomatik olarak yeniden denenecek';
+
+  @override
+  String get planColor => 'Görev rengi';
+
+  @override
+  String get colorAuto => 'Otomatik';
+
+  @override
+  String get colorLavender => 'Lavanta';
+
+  @override
+  String get colorBlue => 'Mavi';
+
+  @override
+  String get colorMint => 'Nane';
+
+  @override
+  String get colorGold => 'Altın';
+
+  @override
+  String get colorPink => 'Pembe';
+
+  @override
   String get backupTitle => 'Şifreli yedek';
 
   @override
@@ -2468,8 +2516,7 @@ class StringsTr extends Strings {
   String get notesEmptyTitle => 'İlk düşünceni yaz';
 
   @override
-  String get notesEmptyBody =>
-      'Birkaç kelimeyle başla. Notların bu cihazda saklanır.';
+  String get notesEmptyBody => 'Birkaç kelimeyle başla.';
 
   @override
   String get notesSearch => 'Notlarda ara';
@@ -2779,7 +2826,7 @@ class StringsTr extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Kayıtların bu cihazda saklanır. Denoti bunları kendi sunucularına göndermez. Cihazlar arasında eşzamanlama henüz kullanılamıyor.';
+      'Kayıtlar bu cihazda saklanır. İzninle Denoti bunları doğrulanmış cihazlar arasında şifreli olarak aktarabilir. Sunucu günlüğünün kopyasını tutmaz.';
 
   @override
   String get sourceCode => 'GitHub’daki kaynak kodu';

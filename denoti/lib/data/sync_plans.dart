@@ -1,0 +1,385 @@
+part of 'journal_store.dart';
+
+const _badPlan = FormatException('Invalid synchronized plan');
+
+DateTime _syncPlanDate(String key) {
+  final date = key.length == 10 ? DateTime.tryParse(key) : null;
+  if (date == null || date.year < 1 || JournalStore._key(date) != key) {
+    throw _badPlan;
+  }
+  return date;
+}
+
+String _syncTitle(String? title) {
+  if (title == null ||
+      title.isEmpty ||
+      title.trim() != title ||
+      title.contains('\u0000') ||
+      title.characters.length > PlanDraft.maxTitleLength) {
+    throw _badPlan;
+  }
+  return title;
+}
+
+int _planNumber(String? raw) {
+  final number = raw == null ? null : int.tryParse(raw);
+  if (number == null || number.toString() != raw) throw _badPlan;
+  return number;
+}
+
+List<List<dynamic>> _planRows(String? raw) {
+  if (raw == null) throw _badPlan;
+  final rows = jsonDecode(raw);
+  if (rows is! List || jsonEncode(rows) != raw) throw _badPlan;
+  return rows.cast<List<dynamic>>();
+}
+
+extension _SyncPlans on _ExchangeData {
+  Row? _knownPlan(String ref) => db.select(
+    "SELECT local_id,removed FROM sync_items WHERE scope=? AND kind='plan' AND record_id=?",
+    [scope, ref],
+  ).firstOrNull;
+
+  bool deletedPlan(String ref) => _knownPlan(ref)?['removed'] == 1;
+
+  // Unknown parents must retry. Only a known change to the task can
+  // invalidate work that was created offline against an older schedule.
+  bool obsoletePlanDay(String planRef, DateTime day, {bool allowDone = false}) {
+    final row = _knownPlan(planRef);
+    if (row == null) return false;
+    if (row['removed'] == 1) return true;
+    final id = int.parse(row['local_id'] as String);
+    final item = store._occurrences(day, day, id: id).singleOrNull;
+    return item == null || (!allowDone && item.done);
+  }
+
+  // A standalone task can move while its subtask is queued offline. Bind
+  // it to the task itself, reserving a date for a particular repeat.
+  DateTime _subtaskDay(String? day, int planId) {
+    if (day != null) return _syncPlanDate(day);
+    final schedule = store.noteTask((planId: planId, day: null));
+    if (schedule == null ||
+        schedule.repeating ||
+        store.noteTaskIsSeries(planId)) {
+      throw _badPlan;
+    }
+    return schedule.firstDate;
+  }
+
+  bool obsoleteSubtask(JournalFields fields) {
+    final ref = fields['plan']!;
+    final date = fields['day'];
+    if (date != null) return obsoletePlanDay(ref, _syncPlanDate(date));
+    final row = _knownPlan(ref);
+    if (row == null) return false;
+    if (row['removed'] == 1) return true;
+    final id = int.parse(row['local_id'] as String);
+    if (store.noteTaskIsSeries(id)) return true;
+    return obsoletePlanDay(ref, _subtaskDay(null, id));
+  }
+
+  // Local work may not have reached the editor that changed the task.
+  // Apply the same completion/skip rules as on the originating device.
+  void _reconcileRemotePlan(int id, PlanOccurrence? oneOff, PlanDraft latest) {
+    if (oneOff != null &&
+        oneOff.date != latest.firstDate &&
+        store._occurrences(oneOff.date, oneOff.date, id: id).isEmpty) {
+      store._reconcilePlanWork(oneOff, latest);
+      store._reconcileNoteOccurrences(oneOff, latest);
+    }
+    final dates = db.select(
+      """
+      SELECT day FROM work_timers WHERE plan_id=?1
+      UNION SELECT day FROM plan_subtasks WHERE plan_id=?1
+      UNION SELECT occurrence_day FROM note_tasks WHERE plan_id=?1 AND occurrence_day IS NOT NULL
+    """,
+      [id],
+    );
+    for (final row in dates) {
+      final key = row['day'] as String;
+      final day = DateTime.parse(key);
+      final item = store._occurrences(day, day, id: id).singleOrNull;
+      if (item?.done != false) store._removePlanWork(id, key);
+      if (item == null) {
+        db.execute(
+          'DELETE FROM note_tasks WHERE plan_id=? AND occurrence_day=?',
+          [id, key],
+        );
+      }
+    }
+    if (dates.isNotEmpty && !store.noteTaskIsSeries(id)) {
+      store._collapseOneOffLinks(id);
+    }
+  }
+
+  String? _areaRef(Row row) {
+    final id = row['area_id'] as String?;
+    if (id == null || id == 'love' || id == 'cycle') return null;
+    return reference('area', id);
+  }
+
+  String? _linkedArea(String? ref, Row? previous) {
+    if (ref == null) return previous?['area_id'] == 'love' ? 'love' : null;
+    final id = local('area', ref);
+    if (id == 'love' || id == 'cycle') throw _badPlan;
+    return id;
+  }
+
+  // A series is one stable entity. The latest title, time, area and color
+  // merge separately. Closed segments keep their own historical values.
+  Map<String, Map<String, String?>> readPlans() {
+    final segments = <String, List<Row>>{};
+    final exceptions = <String, List<List<Object?>>>{};
+    for (final row in db.select('''
+      SELECT s.*${PlanStore._colorColumn(true)} FROM plan_schedules AS s
+      ORDER BY s.plan_id,s.start
+    ''')) {
+      (segments[row['plan_id'].toString()] ??= []).add(row);
+    }
+    for (final row in db.select('''
+      SELECT *${PlanStore._colorColumn(true, single: true)} FROM plan_days
+      ORDER BY plan_id,day
+    ''')) {
+      (exceptions[row['plan_id'].toString()] ??= []).add([
+        row['day'],
+        row['done'],
+        row['skipped'],
+        if (row['title'] != null) ...[
+          row['title'],
+          row['minutes'],
+          _areaRef(row),
+          row['plan_color'],
+        ],
+      ]);
+    }
+
+    final result = <String, Map<String, String?>>{};
+    for (final item in segments.entries) {
+      final latest = item.value.last;
+      result[item.key] = {
+        'title': latest['title'] as String,
+        'minutes': latest['minutes'].toString(),
+        'color': latest['plan_color']?.toString(),
+        'area': _areaRef(latest),
+        'schedules': jsonEncode([
+          for (final row in item.value)
+            [
+              row['start'],
+              row['through_day'],
+              row['repeat_unit'],
+              row['repeat_interval'],
+              row['weekdays'],
+              row['month_day'],
+              row['ordinal'],
+              row['until_day'],
+              row['repeat_count'],
+              if (row != latest) ...[
+                row['title'],
+                row['minutes'],
+                _areaRef(row),
+                row['plan_color'],
+              ],
+            ],
+        ]),
+        'exceptions': jsonEncode(exceptions[item.key] ?? const []),
+      };
+    }
+    return result;
+  }
+
+  Map<String, Map<String, String?>> readSubtasks() => {
+    for (final row in db.select(
+      '''
+      SELECT id,plan_id,title,details,CASE WHEN EXISTS (
+        SELECT 1 FROM plan_schedules s WHERE s.plan_id=t.plan_id AND s.repeat_unit<>'once'
+      ) THEN day END AS day
+      FROM plan_subtasks t ORDER BY id
+      ''',
+    ))
+      row['id'].toString(): {
+        'plan': reference('plan', row['plan_id'].toString()),
+        'day': row['day'] as String?,
+        'title': row['title'] as String,
+        'details': row['details'] as String,
+      },
+  };
+
+  String applyPlan(String? localId, Map<String, String?> fields, bool deleted) {
+    final previousId = localId == null ? null : int.parse(localId);
+    if (deleted) {
+      if (previousId != null) {
+        db.execute('DELETE FROM plans WHERE id=?', [previousId]);
+      }
+      return localId ?? '';
+    }
+    final segments = _planRows(fields['schedules']);
+    final exceptions = _planRows(fields['exceptions']);
+    if (fields.length != 6 ||
+        segments.isEmpty ||
+        !fields.containsKey('area') ||
+        !fields.containsKey('color')) {
+      throw _badPlan;
+    }
+
+    // Replace just the schedule and exception rows, never the parent task.
+    // Notification offsets and private links stay on the receiving device.
+    PlanOccurrence? oneOff;
+    final oldSchedules = <String, Row>{};
+    final oldDays = <String, Row>{};
+    if (previousId != null) {
+      for (final row in db.select(
+        'SELECT start,area_id,notify_before,repeat_unit FROM plan_schedules WHERE plan_id=? ORDER BY start',
+        [previousId],
+      )) {
+        oldSchedules[row['start'] as String] = row;
+      }
+      for (final row in db.select(
+        'SELECT day,area_id,notify_before FROM plan_days WHERE plan_id=? AND title IS NOT NULL',
+        [previousId],
+      )) {
+        oldDays[row['day'] as String] = row;
+      }
+      if (oldSchedules.values.lastOrNull?['repeat_unit'] == 'once') {
+        final date = _syncPlanDate(oldSchedules.keys.last);
+        oneOff = store._occurrences(date, date, id: previousId).singleOrNull;
+      }
+      db.execute('DELETE FROM plan_schedules WHERE plan_id=?', [previousId]);
+      db.execute('DELETE FROM plan_days WHERE plan_id=?', [previousId]);
+    }
+    db.execute('INSERT INTO plans(id) VALUES (?) ON CONFLICT(id) DO NOTHING', [
+      previousId,
+    ]);
+    final id = previousId ?? db.lastInsertRowId;
+
+    late PlanDraft latest;
+    DateTime? previousEnd;
+    for (final (index, row) in segments.indexed) {
+      final last = index == segments.length - 1;
+      if (row.length != (last ? 9 : 13)) throw _badPlan;
+      final start = _syncPlanDate(row[0] as String);
+      final through = row[1] == null ? null : _syncPlanDate(row[1] as String);
+      if (index > 0 && (previousEnd == null || !start.isAfter(previousEnd))) {
+        throw _badPlan;
+      }
+      previousEnd = through;
+      final mask = row[4] as int;
+      if (mask < 0 || mask > 127) throw _badPlan;
+      final rule = Recurrence(
+        unit: RepeatUnit.values.byName(row[2] as String),
+        interval: row[3] as int,
+        weekdays: {
+          for (var i = 0; i < 7; i++)
+            if (mask & (1 << i) != 0) i + 1,
+        },
+        monthDay: row[5] as int?,
+        ordinal: row[6] as int?,
+        until: row[7] == null ? null : _syncPlanDate(row[7] as String),
+        count: row[8] as int?,
+      );
+      final previous =
+          oldSchedules[row[0]] ??
+          (last ? oldSchedules.values.lastOrNull : null);
+      final draft = PlanDraft(
+        title: _syncTitle(last ? fields['title'] : row[9] as String),
+        minutes: last ? _planNumber(fields['minutes']) : row[10] as int,
+        areaId: _linkedArea(
+          last ? fields['area'] : row[11] as String?,
+          previous,
+        ),
+        color: last
+            ? (fields['color'] == null ? null : _planNumber(fields['color']))
+            : row[12] as int?,
+        start: start,
+        rule: rule,
+        notifyBefore: previous?['notify_before'] as int?,
+      );
+      if (last) latest = draft;
+      final lastDay = rule.lastDate(start);
+      if ((through != null && through.isBefore(draft.firstDate)) ||
+          (lastDay != null && (through == null || through.isAfter(lastDay)))) {
+        throw _badPlan;
+      }
+      store._insertSchedule(id, draft);
+      if (through != lastDay) {
+        db.execute(
+          'UPDATE plan_schedules SET through_day=? WHERE plan_id=? AND start=?',
+          [row[1], id, row[0]],
+        );
+      }
+    }
+
+    String? lastException;
+    for (final row in exceptions) {
+      final override = row.length == 7;
+      if (!override && row.length != 3) throw _badPlan;
+      final key = row[0] as String;
+      _syncPlanDate(key);
+      if (lastException != null && lastException.compareTo(key) >= 0) {
+        throw _badPlan;
+      }
+      lastException = key;
+      final done = row[1] as int, skipped = row[2] as int;
+      if (done < 0 ||
+          skipped < 0 ||
+          done + skipped > 1 ||
+          (skipped == 1 && override)) {
+        throw _badPlan;
+      }
+      final old = oldDays[key];
+      final color = override ? row[6] as int? : null;
+      db.execute(
+        '''
+        INSERT INTO plan_days(plan_id,day,done,skipped,title,minutes,area_id,notify_before)
+        VALUES(?,?,?,?,?,?,?,?)
+      ''',
+        [
+          id,
+          key,
+          done,
+          skipped,
+          override ? _syncTitle(row[3] as String) : null,
+          override ? row[4] as int : null,
+          override ? _linkedArea(row[5] as String?, old) : null,
+          override ? (old?['notify_before']) : null,
+        ],
+      );
+      if (color != null) store._writePlanColor(id, key, color, single: true);
+    }
+    if (previousId != null) {
+      // Removing a final one-off exposes older history rather than moving
+      // its work backwards onto the preceding segment.
+      final moved = oldSchedules.containsKey(JournalStore._key(latest.start))
+          ? null
+          : oneOff;
+      _reconcileRemotePlan(id, moved, latest);
+    }
+    return id.toString();
+  }
+
+  String applySubtask(
+    String? localId,
+    Map<String, String?> fields,
+    bool deleted,
+  ) {
+    final id = localId == null ? null : int.parse(localId);
+    if (deleted) {
+      if (id != null) db.execute('DELETE FROM plan_subtasks WHERE id=?', [id]);
+      return localId ?? '';
+    }
+    if (fields.length != 4) throw _badPlan;
+    final plan = int.parse(local('plan', fields['plan']!));
+    final day = _subtaskDay(fields['day'], plan);
+    final title = _syncTitle(fields['title']), details = fields['details']!;
+    store._checkSubtask(title, details);
+    store._checkOpenPlan(plan, day);
+    db.execute(
+      '''
+      INSERT INTO plan_subtasks(id,plan_id,day,title,details) VALUES(?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET
+        plan_id=excluded.plan_id,day=excluded.day,title=excluded.title,details=excluded.details
+    ''',
+      [id, plan, JournalStore._key(day), title, details],
+    );
+    return (id ?? db.lastInsertRowId).toString();
+  }
+}

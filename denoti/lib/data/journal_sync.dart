@@ -17,11 +17,13 @@ class SyncConflict {
     required this.field,
     required this.title,
     required this.variants,
+    this.kind = 'area',
   });
   final String recordId;
   final String field;
   final String title;
   final List<SyncVariant> variants;
+  final String kind;
 }
 
 typedef ChangeSealer = Future<Uint8List> Function(
@@ -34,6 +36,12 @@ typedef _Record = ({String id, String local, int revision, _Clock clock});
 typedef _Heads = Map<String, List<SyncVariant>>;
 
 extension JournalExchange on JournalStore {
+  bool get hasSyncEnabled =>
+      _db
+          .select("SELECT 1 FROM sqlite_schema WHERE name='sync_consent'")
+          .isNotEmpty &&
+      _db.select('SELECT 1 FROM sync_consent LIMIT 1').isNotEmpty;
+
   JournalSync openSync({
     required String profileId,
     required String deviceId,
@@ -88,6 +96,20 @@ class JournalSync {
     });
   }
 
+  late final _exchange = _ExchangeData(this);
+  final _incoming = ValueNotifier<int>(0);
+  ValueListenable<int> get incomingRevision => _incoming;
+  bool get enabled => !_closed && _exchange.enabled;
+  Future<void> enable() async {
+    _exchange.activate();
+    await prepare();
+  }
+
+  Future<void> disable() async => _exchange.deactivate();
+  Future<void> prepare() => _exchange.prepare();
+  String? referenceTitle(String kind, String id) =>
+      _exchange.referenceTitle(kind, id);
+
   final JournalStore _store;
   final String profileId;
   final String deviceId;
@@ -103,8 +125,9 @@ class JournalSync {
     return _store._db;
   }
 
-  int get pendingCount => _outbox.pendingCount;
-  int pendingFor(String peerId) => _outbox.pendingFor(peerId);
+  int get pendingCount => _outbox.pendingCount + _exchange.pending();
+  int pendingFor(String peerId) =>
+      _outbox.pendingFor(peerId) + _exchange.pending(peerId);
 
   static _Clock _clock(Row row) =>
       Map<String, int>.from(jsonDecode(row['clock'] as String) as Map);
@@ -171,7 +194,7 @@ class JournalSync {
   }
 
   List<SyncConflict> get conflicts {
-    final result = <SyncConflict>[];
+    final result = <SyncConflict>[..._exchange.conflicts()];
     final records = _db.select(
       '''
       SELECT DISTINCT record_id FROM (
@@ -266,6 +289,10 @@ class JournalSync {
   }
 
   Future<void> resolve(SyncConflict conflict, String operationId) async {
+    if (enabled && _exchange.contains(conflict.recordId)) {
+      await _exchange.resolve(conflict, operationId);
+      return;
+    }
     final current = conflicts
         .where(
           (c) => c.recordId == conflict.recordId && c.field == conflict.field,
@@ -399,6 +426,7 @@ class JournalSync {
       if (_closed || peerId == deviceId || !_peers().contains(peerId)) {
         return false;
       }
+      if (enabled) return _exchange.receive(peerId, operationId, bytes);
       final change = SyncChange.decode(bytes);
       if (change.id != operationId ||
           change.deviceId != peerId ||
@@ -560,7 +588,28 @@ class JournalSync {
 
   /// An explicit revocation cancels delivery only for that destination.
   /// Expiry and transient failures detach without removing anything.
+  void pruneRevokedPeers() {
+    if (!enabled) return;
+    final verified = _peers().toSet();
+    var changed = false;
+    _commit(() {
+      for (final row in _db.select(
+        'SELECT peer FROM sync_targets WHERE scope=?',
+        [_scope],
+      )) {
+        final peer = row['peer'] as String;
+        if (!verified.contains(peer)) {
+          _exchange.cancel(peer);
+          _outbox.discardPeer(peer);
+          changed = true;
+        }
+      }
+    });
+    if (changed) _revision.value++;
+  }
+
   void cancelDelivery({String? revokedPeer}) {
+    _exchange.cancel(revokedPeer);
     if (revokedPeer == null) {
       _outbox.clear();
     } else {
@@ -588,7 +637,9 @@ class JournalSync {
 
   void close() {
     if (_closed) return;
+    _exchange.close();
     _closed = true;
+    _incoming.dispose();
     _outbox.close();
     _revision.dispose();
   }

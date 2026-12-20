@@ -476,6 +476,76 @@ class TrustedSession {
     }
   }
 
+  /// Coalesce expiry renewal with an account page opening concurrently. A
+  /// restored offline key alone never authorizes a connection.
+  Future<AuthResult?> renewForDelivery() async {
+    final expiry = _grant?.expiresAt;
+    if (!_needsSave &&
+        expiry != null &&
+        expiry.isAfter(DateTime.now().add(const Duration(minutes: 1)))) {
+      return null;
+    }
+    if (_refresh == null && _queue == null) throw AuthFailure.unauthorized;
+    return await restore() ?? (throw AuthFailure.unauthorized);
+  }
+
+  /// One WebSocket serves every currently verified pair. The caller first
+  /// refreshes the roster and commits initial packets for that exact roster.
+  Future<List<RelayClient>> connectApproved(
+    AuthClient auth, {
+    required Future<bool> Function(
+      String peerId,
+      String operationId,
+      Uint8List bytes,
+    )
+    saveIncoming,
+    required bool Function() active,
+    required void Function() onPresence,
+  }) async {
+    final queue = _readyQueue;
+    final grant = _grant;
+    bool valid() =>
+        active() &&
+        identical(_grant, grant) &&
+        trusted &&
+        _readyQueue == queue &&
+        grant!.expiresAt!.isAfter(DateTime.now());
+    if (queue == null || !valid() || auth.origin.origin != origin.origin) {
+      throw AuthFailure.conflict;
+    }
+    final routes = <RelayClient>[];
+    try {
+      for (final peer in queue.approved.values) {
+        if (!valid() || !peer.trusted || !verified(peer)) {
+          throw AuthFailure.conflict;
+        }
+        _checkPeer(peer);
+        routes.add(
+          await _relay(
+            queue,
+            peer,
+            (id, bytes) => saveIncoming(peer.id, id, bytes),
+          ),
+        );
+      }
+      if (!valid()) throw AuthFailure.conflict;
+      await auth
+          .session(_token)
+          .connect(
+            routes.first,
+            peers: routes.skip(1).toList(growable: false),
+            backup: _backup,
+            active: valid,
+            onPresence: onPresence,
+          );
+      if (!valid()) throw AuthFailure.conflict;
+      return routes;
+    } on Object {
+      await Future.wait(routes.map((relay) => relay.dispose()));
+      rethrow;
+    }
+  }
+
   /// No journal rows are selected here. The caller owns the relay lifetime.
   Future<RelayClient> connect(
     AuthClient auth,

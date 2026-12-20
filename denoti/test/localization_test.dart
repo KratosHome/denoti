@@ -53,7 +53,7 @@ void main() {
   });
 
   for (final code in languageNames.keys) {
-    testWidgets('Welcome, Day, Plans, Notes, Stats, Settings in $code', (
+    testWidgets('Welcome, Day, Plans, Notes, Stats, Apps, Settings in $code', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
@@ -93,7 +93,7 @@ void main() {
       await tester.tap(find.text(s.start));
       await tester.pumpAndSettle();
       expect(find.text(s.myDay), findsOneWidget);
-      for (int i = 1; i < 5; i++) {
+      for (final i in [1, 2, 3, 'apps', 4]) {
         await tester.tap(find.byKey(ValueKey('tab-$i')));
         await tester.pumpAndSettle();
         Future<void> tap(String id) async {
@@ -142,6 +142,12 @@ void main() {
             tester.getSemantics(find.byKey(const ValueKey('tab-2'))),
             isSemantics(label: s.notes, isButton: true, isSelected: true),
           );
+        }
+        if (i == 'apps') {
+          expect(find.text(s.appTimeTitle), findsOneWidget);
+          expect(find.text(s.appTimeEmpty), findsOneWidget);
+          await tap('app-time-week');
+          await tap('app-time-month');
         }
         if (i == 3) {
           await tap('stats-period');

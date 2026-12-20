@@ -1013,6 +1013,58 @@ class StringsRu extends Strings {
   String get stats => 'Статистика';
 
   @override
+  String get apps => 'Приложения';
+
+  @override
+  String get appTimeTitle => 'Время в приложениях';
+
+  @override
+  String get appTimeEmpty => 'За этот период пока нет данных';
+
+  @override
+  String get appTimeUnavailable =>
+      'Автоматический учёт в этой версии недоступен.';
+
+  @override
+  String get appTimePermission => 'Разрешить учёт времени?';
+
+  @override
+  String get appTimeConsent =>
+      'Предоставь Denoti доступ к экранному времени. Разрешение можно отозвать в системных настройках.';
+
+  @override
+  String get appTimeAllow => 'Предоставить доступ';
+
+  @override
+  String get appTimeDenied =>
+      'Доступ к экранному времени отключён. Проверь системные настройки.';
+
+  @override
+  String get appTimePrivacy => 'Denoti не читает содержимое экрана.';
+
+  @override
+  String get appTimeTracking => 'Учёт времени';
+
+  @override
+  String get appTimeTrackingHint =>
+      'После включения этой функции Denoti учитывает время в активном приложении, пока работает на Mac. Названия приложений и время их использования хранятся только на этом Mac.';
+
+  @override
+  String get appTimeWaiting =>
+      'Открой другое приложение на несколько секунд, затем вернись сюда.';
+
+  @override
+  String get appTimeError =>
+      'Не удалось обновить учёт времени. Попробуй ещё раз.';
+
+  @override
+  String get appTimeManual =>
+      'Чтобы отслеживать время вручную, запусти таймер в задаче.';
+
+  @override
+  String get appTimeTasks => 'Перейти к задачам';
+
+  @override
   String get settings => 'Настройки';
 
   @override

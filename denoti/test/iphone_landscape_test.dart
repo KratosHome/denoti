@@ -139,7 +139,7 @@ void main() {
       await t.rotate(size);
       expect(_key('edit-day').hitTestable(), findsOneWidget);
       expect(db.readBetween(today, today)[today]!.note, note);
-      for (final i in [1, 2, 3, 4, 0]) {
+      for (final i in [1, 2, 3, 'apps', 4, 0]) {
         await t.pressKeyed('tab-$i');
       }
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));

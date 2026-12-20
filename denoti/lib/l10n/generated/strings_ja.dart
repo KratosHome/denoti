@@ -966,6 +966,53 @@ class StringsJa extends Strings {
   String get stats => '統計';
 
   @override
+  String get apps => 'アプリ';
+
+  @override
+  String get appTimeTitle => 'アプリの使用時間';
+
+  @override
+  String get appTimeEmpty => 'この期間のデータはまだありません';
+
+  @override
+  String get appTimeUnavailable => 'このバージョンでは自動記録を利用できません。';
+
+  @override
+  String get appTimePermission => '使用時間の記録を許可しますか？';
+
+  @override
+  String get appTimeConsent =>
+      'Denotiにスクリーンタイムへのアクセスを許可してください。許可はシステム設定で取り消せます。';
+
+  @override
+  String get appTimeAllow => 'アクセスを許可';
+
+  @override
+  String get appTimeDenied => 'スクリーンタイムへのアクセスがオフです。システム設定を確認してください。';
+
+  @override
+  String get appTimePrivacy => 'Denotiは画面の内容を読み取りません。';
+
+  @override
+  String get appTimeTracking => '利用時間の記録';
+
+  @override
+  String get appTimeTrackingHint =>
+      'オンにすると、Denotiの起動中にアクティブなアプリの利用時間を記録します。アプリ名と利用時間はこのMacにのみ保存されます。';
+
+  @override
+  String get appTimeWaiting => '別のアプリを数秒間使ってから、ここに戻ってください。';
+
+  @override
+  String get appTimeError => '利用時間の記録を更新できませんでした。もう一度お試しください。';
+
+  @override
+  String get appTimeManual => '手動で記録するには、タスクのタイマーを開始してください。';
+
+  @override
+  String get appTimeTasks => 'タスクを開く';
+
+  @override
   String get settings => '設定';
 
   @override

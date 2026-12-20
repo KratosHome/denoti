@@ -38,6 +38,8 @@
 		A468EADD91FA02EA4C8CE52C /* denoti_alarm_chime_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = 476F5F5728CCB4F8A5C1B1FD /* denoti_alarm_chime_v1.wav */; };
 		14A9D5EA8B3F0865FA516073 /* denoti_alarm_tide_v1.wav in Resources */ = {isa = PBXBuildFile; fileRef = FAA49C2A41D8F396E33047F0 /* denoti_alarm_tide_v1.wav */; };
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
+		A26200000000000000000001 /* AppUsageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26200000000000000000000 /* AppUsageStore.swift */; };
+		A26200000000000000000011 /* AppUsageTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26200000000000000000010 /* AppUsageTracker.swift */; };
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 /* End PBXBuildFile section */
@@ -113,6 +115,8 @@
 		FAA49C2A41D8F396E33047F0 /* denoti_alarm_tide_v1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; name = denoti_alarm_tide_v1.wav; path = "../assets/alarms/denoti_alarm_tide_v1.wav"; sourceTree = SOURCE_ROOT; };
 		33CC10F52044A3C60003C045 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		33CC10F72044A3C60003C045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Runner/Info.plist; sourceTree = "<group>"; };
+		A26200000000000000000000 /* AppUsageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUsageStore.swift; sourceTree = "<group>"; };
+		A26200000000000000000010 /* AppUsageTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUsageTracker.swift; sourceTree = "<group>"; };
 		33CC11122044BFA00003C045 /* MainFlutterWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFlutterWindow.swift; sourceTree = "<group>"; };
 		33CEB47222A05771004F2AC0 /* Flutter-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Debug.xcconfig"; sourceTree = "<group>"; };
 		33CEB47422A05771004F2AC0 /* Flutter-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Release.xcconfig"; sourceTree = "<group>"; };
@@ -221,6 +225,8 @@
 				38414E8B9E85430793F64A32 /* DenotiMarkdownFiles.swift */,
 				F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */,
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
+				A26200000000000000000000 /* AppUsageStore.swift */,
+				A26200000000000000000010 /* AppUsageTracker.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				B0308676278F26F00BFB5FEF /* InfoPlist.strings */,
 				33E51913231747F40026EE4D /* DebugProfile.entitlements */,
@@ -433,6 +439,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A26200000000000000000001 /* AppUsageStore.swift in Sources */,
+				A26200000000000000000011 /* AppUsageTracker.swift in Sources */,
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				7BDCC9440420490F871AB2D6 /* DenotiNotifications.swift in Sources */,
 				D56B07EB4047634071FF3B02 /* DenotiProtection.swift in Sources */,

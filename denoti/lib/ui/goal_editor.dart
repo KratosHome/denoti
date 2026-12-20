@@ -510,7 +510,7 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
             Text(s.goalRuleTitle, style: context._title),
             const SizedBox(height: 8),
             if (_area.id == 'sport') ...[
-              _Segments<_GoalMode>(
+              JournalSegments<_GoalMode>(
                 prefix: 'goal-rule',
                 options: {_GoalMode.walk: s.walk, _GoalMode.note: s.areaNote},
                 selected: _walk ? _GoalMode.walk : _GoalMode.note,

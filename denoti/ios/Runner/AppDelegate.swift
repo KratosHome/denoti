@@ -9,6 +9,11 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    #if DENOTI_FAMILY_CONTROLS && !targetEnvironment(simulator)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiAppTime") {
+      AppTimeAccess.register(registrar.messenger())
+    }
+    #endif
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiReminder") {
       notifications.register(registrar.messenger())
     }
@@ -48,13 +53,14 @@ private final class DenotiTabs: NSObject, FlutterPlatformView, UITabBarDelegate 
   private let channel: FlutterMethodChannel
   private let bar: UITabBar
   private var labels = [String]()
-  private let symbols = ["book", "checkmark.circle", "square.and.pencil", "chart.bar", "gearshape"]
+  private let symbols = ["book", "checkmark.circle", "square.and.pencil", "chart.bar", "timer", "gearshape"]
 
   init(frame: CGRect, id: Int64, args: Any?, messenger: FlutterBinaryMessenger) {
     channel = FlutterMethodChannel(name: "app.denoti.journal/tabs/\(id)", binaryMessenger: messenger)
     bar = UITabBar(frame: frame)
     super.init()
     bar.delegate = self
+    bar.itemPositioning = .fill
     update(args)
     channel.setMethodCallHandler { [weak self] call, result in
       guard call.method == "update" else { result(FlutterMethodNotImplemented); return }

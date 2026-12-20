@@ -1010,6 +1010,56 @@ class StringsTr extends Strings {
   String get stats => 'İstatistikler';
 
   @override
+  String get apps => 'Uygulamalar';
+
+  @override
+  String get appTimeTitle => 'Uygulama kullanım süresi';
+
+  @override
+  String get appTimeEmpty => 'Bu dönem için henüz veri yok';
+
+  @override
+  String get appTimeUnavailable => 'Bu sürümde otomatik takip kullanılamıyor.';
+
+  @override
+  String get appTimePermission => 'Süre takibine izin verilsin mi?';
+
+  @override
+  String get appTimeConsent =>
+      'Denoti’ye Ekran Süresi erişimi ver. Bu izni sistem ayarlarından geri alabilirsin.';
+
+  @override
+  String get appTimeAllow => 'Erişime izin ver';
+
+  @override
+  String get appTimeDenied =>
+      'Ekran Süresi erişimi kapalı. Sistem ayarlarını kontrol et.';
+
+  @override
+  String get appTimePrivacy => 'Denoti ekran içeriğini okumaz.';
+
+  @override
+  String get appTimeTracking => 'Süre takibi';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Bu özelliği açtığında Denoti çalıştığı sürece etkin uygulamada geçirdiğin süreyi kaydeder. Uygulama adları ve kullanım süreleri yalnızca bu Mac’te saklanır.';
+
+  @override
+  String get appTimeWaiting =>
+      'Birkaç saniye başka bir uygulama kullan, sonra buraya dön.';
+
+  @override
+  String get appTimeError => 'Süre takibi güncellenemedi. Tekrar dene.';
+
+  @override
+  String get appTimeManual =>
+      'Süreyi elle takip etmek için görevdeki zamanlayıcıyı başlat.';
+
+  @override
+  String get appTimeTasks => 'Görevlere git';
+
+  @override
   String get settings => 'Ayarlar';
 
   @override

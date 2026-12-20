@@ -19,6 +19,7 @@
 		DE8548782AA346C1973FC441 /* DenotiMarkdownFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38414E8B9E85430793F64A32 /* DenotiMarkdownFiles.swift */; };
 		A73B5E164E7F3F9AC3D1F23C /* DenotiAlarmReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */; };
 		EC03407141676B7A6E4406CC /* DenotiSystemAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = B32263165F0631C279DBCBE6 /* DenotiSystemAlarms.swift */; };
+		A2600000F0F0D0D0C0C0E011 /* AppTimeAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2600000F0F0D0D0C0C0E010 /* AppTimeAccess.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -114,6 +115,7 @@
 		38414E8B9E85430793F64A32 /* DenotiMarkdownFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiMarkdownFiles.swift; path = "../apple/DenotiMarkdownFiles.swift"; sourceTree = SOURCE_ROOT; };
 		F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiAlarmReminders.swift; path = "../apple/DenotiAlarmReminders.swift"; sourceTree = SOURCE_ROOT; };
 		B32263165F0631C279DBCBE6 /* DenotiSystemAlarms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DenotiSystemAlarms.swift; path = "../apple/DenotiSystemAlarms.swift"; sourceTree = SOURCE_ROOT; };
+		A2600000F0F0D0D0C0C0E010 /* AppTimeAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTimeAccess.swift; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
@@ -213,6 +215,7 @@
 				38414E8B9E85430793F64A32 /* DenotiMarkdownFiles.swift */,
 				F037B22C7E38322D3562BC75 /* DenotiAlarmReminders.swift */,
 				B32263165F0631C279DBCBE6 /* DenotiSystemAlarms.swift */,
+				A2600000F0F0D0D0C0C0E010 /* AppTimeAccess.swift */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
@@ -442,6 +445,7 @@
 				9DC8E6CB0C22DB4D141CF98C /* TimerState.swift in Sources */,
 				2D0B0620D443CB56F1DD7DBE /* TimerActivity.swift in Sources */,
 				D3DCE71152EE01E3410AC93A /* TimerActivityController.swift in Sources */,
+				A2600000F0F0D0D0C0C0E011 /* AppTimeAccess.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,

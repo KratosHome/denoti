@@ -1020,6 +1020,58 @@ class StringsDe extends Strings {
   String get stats => 'Statistik';
 
   @override
+  String get apps => 'Apps';
+
+  @override
+  String get appTimeTitle => 'App-Nutzung';
+
+  @override
+  String get appTimeEmpty => 'Noch keine Daten für diesen Zeitraum';
+
+  @override
+  String get appTimeUnavailable =>
+      'Die automatische Zeiterfassung ist in dieser Version nicht verfügbar.';
+
+  @override
+  String get appTimePermission => 'Zeiterfassung erlauben?';
+
+  @override
+  String get appTimeConsent =>
+      'Erlaube Denoti den Zugriff auf die Bildschirmzeit. Du kannst die Erlaubnis in den Systemeinstellungen widerrufen.';
+
+  @override
+  String get appTimeAllow => 'Zugriff erlauben';
+
+  @override
+  String get appTimeDenied =>
+      'Der Zugriff auf die Bildschirmzeit ist deaktiviert. Prüfe die Systemeinstellungen.';
+
+  @override
+  String get appTimePrivacy => 'Denoti liest keine Bildschirminhalte.';
+
+  @override
+  String get appTimeTracking => 'Zeiterfassung';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Wenn du die Zeiterfassung aktivierst, erfasst Denoti die Nutzungsdauer der aktiven App, solange Denoti läuft. App-Namen und Nutzungszeiten bleiben auf diesem Mac.';
+
+  @override
+  String get appTimeWaiting =>
+      'Nutze ein paar Sekunden lang eine andere App und kehre dann hierher zurück.';
+
+  @override
+  String get appTimeError =>
+      'Die Zeiterfassung konnte nicht aktualisiert werden. Versuche es erneut.';
+
+  @override
+  String get appTimeManual =>
+      'Starte den Timer in einer Aufgabe, um die Zeit manuell zu erfassen.';
+
+  @override
+  String get appTimeTasks => 'Zu den Aufgaben';
+
+  @override
   String get settings => 'Einstellungen';
 
   @override

@@ -13,17 +13,19 @@ class JournalTabs extends StatelessWidget {
     required this.selected,
     required this.labels,
     required this.onSelect,
-  }) : assert(labels.length == icons.length),
+  }) : assert(labels.length == items.length),
        assert(selected >= 0 && selected < labels.length);
   final int selected;
   final List<String> labels;
   final ValueChanged<int> onSelect;
-  static const icons = [
-    Icons.menu_book_rounded,
-    Icons.check_circle_outline_rounded,
-    Icons.note_alt_outlined,
-    Icons.bar_chart_rounded,
-    Icons.settings_outlined,
+  // Widget keys identify destinations independently of their display order.
+  static const items = [
+    (key: 'tab-0', icon: Icons.menu_book_rounded),
+    (key: 'tab-1', icon: Icons.check_circle_outline_rounded),
+    (key: 'tab-2', icon: Icons.note_alt_outlined),
+    (key: 'tab-3', icon: Icons.bar_chart_rounded),
+    (key: 'tab-apps', icon: Icons.timer_outlined),
+    (key: 'tab-4', icon: Icons.settings_outlined),
   ];
 
   @override
@@ -95,7 +97,7 @@ class JournalTabs extends StatelessWidget {
                             child: Material(
                               type: MaterialType.transparency,
                               child: InkWell(
-                                key: ValueKey('tab-$i'),
+                                key: ValueKey(items[i].key),
                                 borderRadius: BorderRadius.circular(28),
                                 onTap: () => onSelect(i),
                                 child: AnimatedContainer(
@@ -119,7 +121,7 @@ class JournalTabs extends StatelessWidget {
                                   ),
                                   child: ExcludeSemantics(
                                     child: Icon(
-                                      icons[i],
+                                      items[i].icon,
                                       size: 27,
                                       color: tint,
                                     ),

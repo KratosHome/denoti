@@ -1011,6 +1011,58 @@ class StringsVi extends Strings {
   String get stats => 'Thống kê';
 
   @override
+  String get apps => 'Ứng dụng';
+
+  @override
+  String get appTimeTitle => 'Thời gian dùng ứng dụng';
+
+  @override
+  String get appTimeEmpty => 'Chưa có dữ liệu cho khoảng thời gian này';
+
+  @override
+  String get appTimeUnavailable =>
+      'Phiên bản này chưa hỗ trợ tự động ghi thời gian.';
+
+  @override
+  String get appTimePermission => 'Cho phép theo dõi thời gian?';
+
+  @override
+  String get appTimeConsent =>
+      'Cho phép Denoti truy cập Thời gian sử dụng. Bạn có thể thu hồi quyền này trong phần cài đặt hệ thống.';
+
+  @override
+  String get appTimeAllow => 'Cho phép truy cập';
+
+  @override
+  String get appTimeDenied =>
+      'Quyền truy cập Thời gian sử dụng đang tắt. Hãy kiểm tra cài đặt hệ thống.';
+
+  @override
+  String get appTimePrivacy => 'Denoti không đọc nội dung trên màn hình.';
+
+  @override
+  String get appTimeTracking => 'Theo dõi thời gian';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Khi bạn bật tính năng này, Denoti ghi lại thời gian sử dụng ứng dụng đang hoạt động trong lúc Denoti chạy. Tên ứng dụng và thời gian sử dụng chỉ được lưu trên máy Mac này.';
+
+  @override
+  String get appTimeWaiting =>
+      'Hãy dùng một ứng dụng khác trong vài giây rồi quay lại đây.';
+
+  @override
+  String get appTimeError =>
+      'Không thể cập nhật tính năng theo dõi thời gian. Hãy thử lại.';
+
+  @override
+  String get appTimeManual =>
+      'Để tự theo dõi thời gian, hãy khởi động bộ hẹn giờ trong một việc cần làm.';
+
+  @override
+  String get appTimeTasks => 'Đến danh sách việc cần làm';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

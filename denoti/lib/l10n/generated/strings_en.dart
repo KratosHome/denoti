@@ -1010,6 +1010,57 @@ class StringsEn extends Strings {
   String get stats => 'Stats';
 
   @override
+  String get apps => 'Apps';
+
+  @override
+  String get appTimeTitle => 'App usage';
+
+  @override
+  String get appTimeEmpty => 'No data for this period yet';
+
+  @override
+  String get appTimeUnavailable =>
+      'Automatic tracking is unavailable in this version.';
+
+  @override
+  String get appTimePermission => 'Allow time tracking?';
+
+  @override
+  String get appTimeConsent =>
+      'Give Denoti access to Screen Time. You can revoke access in system settings.';
+
+  @override
+  String get appTimeAllow => 'Allow access';
+
+  @override
+  String get appTimeDenied =>
+      'Screen Time access is off. Check your system settings.';
+
+  @override
+  String get appTimePrivacy => 'Denoti doesn’t read what’s on your screen.';
+
+  @override
+  String get appTimeTracking => 'Time tracking';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Once enabled, Denoti tracks time in the active app while Denoti is running. App names and time are stored only on this Mac.';
+
+  @override
+  String get appTimeWaiting =>
+      'Use another app for a few seconds, then return here.';
+
+  @override
+  String get appTimeError => 'Couldn’t update time tracking. Try again.';
+
+  @override
+  String get appTimeManual =>
+      'To track time manually, start a timer in a task.';
+
+  @override
+  String get appTimeTasks => 'Go to tasks';
+
+  @override
   String get settings => 'Settings';
 
   @override

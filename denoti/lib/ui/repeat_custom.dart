@@ -95,7 +95,7 @@ class _CustomRepeatState extends State<_CustomRepeat> {
       actionKey: 'repeat-apply',
       onApply: valid ? () => Navigator.pop(context, rule) : null,
       children: [
-        _Segments<RepeatUnit>(
+        JournalSegments<RepeatUnit>(
           prefix: 'repeat-unit',
           options: {
             RepeatUnit.day: s.repeatDays,

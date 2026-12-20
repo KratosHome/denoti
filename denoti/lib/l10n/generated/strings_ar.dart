@@ -1002,6 +1002,55 @@ class StringsAr extends Strings {
   String get stats => 'الإحصاءات';
 
   @override
+  String get apps => 'التطبيقات';
+
+  @override
+  String get appTimeTitle => 'وقت استخدام التطبيقات';
+
+  @override
+  String get appTimeEmpty => 'لا توجد بيانات لهذه الفترة بعد';
+
+  @override
+  String get appTimeUnavailable => 'التتبع التلقائي غير متاح في هذا الإصدار.';
+
+  @override
+  String get appTimePermission => 'هل تسمح بتتبع الوقت؟';
+
+  @override
+  String get appTimeConsent =>
+      'اسمح لتطبيق Denoti بالوصول إلى «مدة استخدام الجهاز». يمكنك إلغاء الإذن في إعدادات النظام.';
+
+  @override
+  String get appTimeAllow => 'السماح بالوصول';
+
+  @override
+  String get appTimeDenied =>
+      'الوصول إلى «مدة استخدام الجهاز» معطّل. راجع إعدادات النظام.';
+
+  @override
+  String get appTimePrivacy => 'لا يقرأ Denoti محتوى الشاشة.';
+
+  @override
+  String get appTimeTracking => 'تتبّع الوقت';
+
+  @override
+  String get appTimeTrackingHint =>
+      'عند تفعيل التتبّع، يحسب Denoti الوقت الذي تقضيه في التطبيق النشط ما دام Denoti قيد التشغيل. تُحفظ أسماء التطبيقات ومدة استخدامها على جهاز Mac هذا فقط.';
+
+  @override
+  String get appTimeWaiting => 'استخدم تطبيقًا آخر لبضع ثوانٍ، ثم عُد إلى هنا.';
+
+  @override
+  String get appTimeError => 'تعذّر تحديث تتبّع الوقت. حاول مرة أخرى.';
+
+  @override
+  String get appTimeManual =>
+      'لتتبع الوقت يدويًا، شغّل المؤقّت في إحدى المهام.';
+
+  @override
+  String get appTimeTasks => 'الانتقال إلى المهام';
+
+  @override
   String get settings => 'الإعدادات';
 
   @override

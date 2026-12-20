@@ -1018,6 +1018,58 @@ class StringsNl extends Strings {
   String get stats => 'Statistieken';
 
   @override
+  String get apps => 'Apps';
+
+  @override
+  String get appTimeTitle => 'Tijd in apps';
+
+  @override
+  String get appTimeEmpty => 'Nog geen gegevens voor deze periode';
+
+  @override
+  String get appTimeUnavailable =>
+      'Automatische tijdregistratie is in deze versie niet beschikbaar.';
+
+  @override
+  String get appTimePermission => 'Tijdregistratie toestaan?';
+
+  @override
+  String get appTimeConsent =>
+      'Geef Denoti toegang tot Schermtijd. Je kunt de toestemming intrekken in de systeeminstellingen.';
+
+  @override
+  String get appTimeAllow => 'Toegang toestaan';
+
+  @override
+  String get appTimeDenied =>
+      'Toegang tot Schermtijd staat uit. Controleer de systeeminstellingen.';
+
+  @override
+  String get appTimePrivacy => 'Denoti leest de inhoud van je scherm niet.';
+
+  @override
+  String get appTimeTracking => 'Tijdregistratie';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Als je tijdregistratie inschakelt, houdt Denoti bij hoelang je de actieve app gebruikt zolang Denoti draait. Appnamen en gebruikstijden worden alleen op deze Mac bewaard.';
+
+  @override
+  String get appTimeWaiting =>
+      'Gebruik een andere app een paar seconden en kom dan hier terug.';
+
+  @override
+  String get appTimeError =>
+      'De tijdregistratie kon niet worden bijgewerkt. Probeer het opnieuw.';
+
+  @override
+  String get appTimeManual =>
+      'Start de timer bij een taak om de tijd handmatig bij te houden.';
+
+  @override
+  String get appTimeTasks => 'Naar taken';
+
+  @override
   String get settings => 'Instellingen';
 
   @override

@@ -10,6 +10,7 @@ import '../welcome_page.dart';
 import 'account_page.dart';
 import 'alerts.dart';
 import 'alarm_session.dart';
+import 'app_time_page.dart';
 import 'goals.dart';
 import 'insights.dart';
 import 'native_services.dart';
@@ -22,7 +23,7 @@ import 'tabs.dart';
 import 'timer_activity.dart';
 import 'track_reminder.dart';
 
-enum _Tab { day, plans, notes, stats, settings }
+enum _Tab { day, plans, notes, stats, apps, settings }
 
 class JournalShell extends StatefulWidget {
   const JournalShell({
@@ -450,6 +451,13 @@ class _JournalShellState extends State<JournalShell>
                   onGoal: (id) => _openGoals(focusId: id),
                   revision: revision,
                 ),
+                if (tab == _Tab.apps)
+                  AppTimePage(
+                    today: today,
+                    onTasks: () => _showTask(today, null),
+                  )
+                else
+                  const SizedBox.shrink(),
                 if (tab == _Tab.settings)
                   SettingsPage(
                     account: _account,
@@ -471,7 +479,7 @@ class _JournalShellState extends State<JournalShell>
               right: 0,
               child: JournalTabs(
                 selected: tab.index,
-                labels: [s.day, s.plans, s.notes, s.stats, s.settings],
+                labels: [s.day, s.plans, s.notes, s.stats, s.apps, s.settings],
                 onSelect: (index) => _selectTab(_Tab.values[index]),
               ),
             ),

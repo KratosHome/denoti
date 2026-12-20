@@ -316,7 +316,7 @@ class _PlanEditorState extends State<_PlanEditor> {
               onTap: _chooseRepeat,
             ),
             const SizedBox(height: 12),
-            _Segments<_Repeat>(
+            JournalSegments<_Repeat>(
               prefix: 'plan',
               options: {
                 _Repeat.once: s.planOnce,

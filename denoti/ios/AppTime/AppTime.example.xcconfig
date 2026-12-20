@@ -1,0 +1,3 @@
+// Physical iPhone, Debug Runner only. Keep the timer's shared container.
+CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*] = AppTime/Runner.entitlements
+OTHER_SWIFT_FLAGS[sdk=iphoneos*] = $(inherited) -D DENOTI_FAMILY_CONTROLS

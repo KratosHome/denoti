@@ -1018,6 +1018,58 @@ class StringsIt extends Strings {
   String get stats => 'Statistiche';
 
   @override
+  String get apps => 'App';
+
+  @override
+  String get appTimeTitle => 'Tempo nelle app';
+
+  @override
+  String get appTimeEmpty => 'Nessun dato per questo periodo';
+
+  @override
+  String get appTimeUnavailable =>
+      'Il monitoraggio automatico non è disponibile in questa versione.';
+
+  @override
+  String get appTimePermission => 'Consentire il monitoraggio del tempo?';
+
+  @override
+  String get appTimeConsent =>
+      'Consenti a Denoti di accedere a Tempo di utilizzo. Puoi revocare il permesso nelle impostazioni di sistema.';
+
+  @override
+  String get appTimeAllow => 'Consenti accesso';
+
+  @override
+  String get appTimeDenied =>
+      'L’accesso a Tempo di utilizzo è disattivato. Controlla le impostazioni di sistema.';
+
+  @override
+  String get appTimePrivacy => 'Denoti non legge il contenuto dello schermo.';
+
+  @override
+  String get appTimeTracking => 'Monitoraggio del tempo';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Se attivi questa opzione, Denoti registra il tempo trascorso nell’app attiva mentre Denoti è in esecuzione. I nomi delle app e i tempi di utilizzo vengono salvati solo su questo Mac.';
+
+  @override
+  String get appTimeWaiting =>
+      'Usa un’altra app per qualche secondo, poi torna qui.';
+
+  @override
+  String get appTimeError =>
+      'Impossibile aggiornare il monitoraggio del tempo. Riprova.';
+
+  @override
+  String get appTimeManual =>
+      'Per registrare il tempo manualmente, avvia il timer di un’attività.';
+
+  @override
+  String get appTimeTasks => 'Vai alle attività';
+
+  @override
   String get settings => 'Impostazioni';
 
   @override

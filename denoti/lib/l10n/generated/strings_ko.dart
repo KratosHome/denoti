@@ -965,6 +965,53 @@ class StringsKo extends Strings {
   String get stats => '통계';
 
   @override
+  String get apps => '앱';
+
+  @override
+  String get appTimeTitle => '앱 사용 시간';
+
+  @override
+  String get appTimeEmpty => '이 기간의 데이터가 아직 없어요';
+
+  @override
+  String get appTimeUnavailable => '이 버전에서는 자동 기록을 사용할 수 없어요.';
+
+  @override
+  String get appTimePermission => '사용 시간 기록을 허용할까요?';
+
+  @override
+  String get appTimeConsent =>
+      'Denoti가 스크린 타임에 접근하도록 허용해 주세요. 시스템 설정에서 권한을 취소할 수 있어요.';
+
+  @override
+  String get appTimeAllow => '접근 허용';
+
+  @override
+  String get appTimeDenied => '스크린 타임 접근이 꺼져 있어요. 시스템 설정을 확인해 주세요.';
+
+  @override
+  String get appTimePrivacy => 'Denoti는 화면의 내용을 읽지 않아요.';
+
+  @override
+  String get appTimeTracking => '사용 시간 기록';
+
+  @override
+  String get appTimeTrackingHint =>
+      '이 기능을 켜면 Denoti가 실행되는 동안 현재 사용 중인 앱의 사용 시간을 기록해요. 앱 이름과 사용 시간은 이 Mac에만 저장돼요.';
+
+  @override
+  String get appTimeWaiting => '다른 앱을 몇 초간 사용한 뒤 여기로 돌아오세요.';
+
+  @override
+  String get appTimeError => '사용 시간 기록을 업데이트하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get appTimeManual => '직접 시간을 기록하려면 할 일에서 타이머를 시작하세요.';
+
+  @override
+  String get appTimeTasks => '할 일로 이동';
+
+  @override
   String get settings => '설정';
 
   @override

@@ -5,6 +5,7 @@ class MainFlutterWindow: NSWindow {
   private let notifications = DenotiNotifications()
   private let protection = DenotiProtection()
   private let voice = DenotiVoice()
+  private let appUsage = AppUsageTracker()
   private let markdown = DenotiMarkdownFiles()
   private var privacy: FlutterMethodChannel?
   private var cover: NSView?
@@ -25,6 +26,7 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     let messenger = flutterViewController.engine.binaryMessenger
+    appUsage.register(messenger)
     notifications.register(messenger)
     protection.register(messenger)
     DenotiBackupChannel.register(messenger)

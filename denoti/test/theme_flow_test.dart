@@ -4,6 +4,7 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/app_time_page.dart';
 import 'package:denoti/ui/insights.dart';
 import 'package:denoti/ui/notes_page.dart';
 import 'package:denoti/ui/plans_page.dart';
@@ -56,7 +57,14 @@ void main() {
     }
 
     void expectTheme(AppTheme theme, int tab) {
-      const pages = [DayPage, PlansPage, NotesPage, StatsPage, SettingsPage];
+      const pages = [
+        DayPage,
+        PlansPage,
+        NotesPage,
+        StatsPage,
+        AppTimePage,
+        SettingsPage,
+      ];
       final context = tester.element(find.byType(pages[tab]));
       expect(context.palette, theme);
       expect(Theme.of(context).scaffoldBackgroundColor, theme.background);
@@ -86,12 +94,14 @@ void main() {
     expect(find.text('Сяйво'), findsOneWidget);
     await tap('settings-theme');
     await tap('theme-coast');
-    expectTheme(AppTheme.coast, 4);
+    expectTheme(AppTheme.coast, 5);
     expect(find.text('Узбережжя'), findsOneWidget);
     expect(store.themeKey, 'coast');
     await tap('settings-theme');
     await tap('theme-close');
     expect(store.themeKey, 'coast');
+    await tap('tab-apps');
+    expectTheme(AppTheme.coast, 4);
     for (final tab in [1, 2, 3, 0]) {
       await tap('tab-$tab');
       expectTheme(AppTheme.coast, tab);

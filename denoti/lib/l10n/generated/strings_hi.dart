@@ -1011,6 +1011,59 @@ class StringsHi extends Strings {
   String get stats => 'आँकड़े';
 
   @override
+  String get apps => 'ऐप';
+
+  @override
+  String get appTimeTitle => 'ऐप पर बिताया समय';
+
+  @override
+  String get appTimeEmpty => 'इस अवधि का डेटा अभी नहीं है';
+
+  @override
+  String get appTimeUnavailable =>
+      'इस संस्करण में समय का हिसाब अपने आप नहीं रखा जा सकता।';
+
+  @override
+  String get appTimePermission => 'समय का हिसाब रखने की अनुमति दें?';
+
+  @override
+  String get appTimeConsent =>
+      'Denoti को स्क्रीन टाइम का ऐक्सेस दें। आप सिस्टम सेटिंग में यह अनुमति वापस ले सकते हैं।';
+
+  @override
+  String get appTimeAllow => 'ऐक्सेस दें';
+
+  @override
+  String get appTimeDenied =>
+      'स्क्रीन टाइम का ऐक्सेस बंद है। सिस्टम सेटिंग देखें।';
+
+  @override
+  String get appTimePrivacy =>
+      'Denoti आपकी स्क्रीन पर दिखने वाली सामग्री नहीं पढ़ता।';
+
+  @override
+  String get appTimeTracking => 'समय का हिसाब';
+
+  @override
+  String get appTimeTrackingHint =>
+      'यह सुविधा चालू करने पर Denoti जब तक चल रहा है, तब तक सक्रिय ऐप में बिताए गए समय का हिसाब रखता है। ऐप के नाम और इस्तेमाल का समय सिर्फ़ इस Mac पर सहेजे जाते हैं।';
+
+  @override
+  String get appTimeWaiting =>
+      'कुछ सेकंड के लिए किसी दूसरे ऐप का इस्तेमाल करें, फिर यहाँ लौटें।';
+
+  @override
+  String get appTimeError =>
+      'समय का हिसाब अपडेट नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String get appTimeManual =>
+      'खुद समय का हिसाब रखने के लिए किसी काम का टाइमर शुरू करें।';
+
+  @override
+  String get appTimeTasks => 'कामों की सूची पर जाएँ';
+
+  @override
   String get settings => 'सेटिंग्स';
 
   @override

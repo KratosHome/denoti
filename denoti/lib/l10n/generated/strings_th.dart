@@ -1007,6 +1007,56 @@ class StringsTh extends Strings {
   String get stats => 'สถิติ';
 
   @override
+  String get apps => 'แอป';
+
+  @override
+  String get appTimeTitle => 'เวลาใช้งานแอป';
+
+  @override
+  String get appTimeEmpty => 'ยังไม่มีข้อมูลในช่วงเวลานี้';
+
+  @override
+  String get appTimeUnavailable =>
+      'เวอร์ชันนี้ยังไม่รองรับการบันทึกเวลาอัตโนมัติ';
+
+  @override
+  String get appTimePermission => 'อนุญาตให้บันทึกเวลาหรือไม่';
+
+  @override
+  String get appTimeConsent =>
+      'อนุญาตให้ Denoti เข้าถึงเวลาหน้าจอ คุณสามารถถอนสิทธิ์ได้ในการตั้งค่าระบบ';
+
+  @override
+  String get appTimeAllow => 'อนุญาตให้เข้าถึง';
+
+  @override
+  String get appTimeDenied =>
+      'การเข้าถึงเวลาหน้าจอปิดอยู่ โปรดตรวจสอบการตั้งค่าระบบ';
+
+  @override
+  String get appTimePrivacy => 'Denoti ไม่อ่านเนื้อหาบนหน้าจอ';
+
+  @override
+  String get appTimeTracking => 'ติดตามเวลา';
+
+  @override
+  String get appTimeTrackingHint =>
+      'เมื่อเปิดใช้ฟีเจอร์นี้ Denoti จะบันทึกเวลาที่คุณใช้ในแอปที่กำลังใช้งานอยู่ขณะที่ Denoti ทำงาน ชื่อแอปและเวลาใช้งานจะเก็บไว้ใน Mac เครื่องนี้เท่านั้น';
+
+  @override
+  String get appTimeWaiting => 'ลองใช้แอปอื่นสักครู่แล้วกลับมาที่นี่';
+
+  @override
+  String get appTimeError => 'อัปเดตการติดตามเวลาไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get appTimeManual =>
+      'หากต้องการบันทึกเวลาด้วยตนเอง ให้เริ่มตัวจับเวลาในงาน';
+
+  @override
+  String get appTimeTasks => 'ไปที่รายการงาน';
+
+  @override
   String get settings => 'การตั้งค่า';
 
   @override

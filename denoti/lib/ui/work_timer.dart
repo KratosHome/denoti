@@ -24,7 +24,7 @@ const _digits = TextStyle(
   fontWeight: FontWeight.w700,
 );
 
-String _elapsed(Duration duration) {
+String formatElapsed(Duration duration) {
   String pair(int part) => part.toString().padLeft(2, '0');
   return '${pair(duration.inHours)}:${pair(duration.inMinutes % 60)}:${pair(duration.inSeconds % 60)}';
 }
@@ -124,7 +124,7 @@ class WorkTimerButton extends StatelessWidget {
           : timer == null
           ? s.start
           : s.resumeReminder;
-      final value = _elapsed(timer?.elapsed(now) ?? Duration.zero);
+      final value = formatElapsed(timer?.elapsed(now) ?? Duration.zero);
       final style = IconButton.styleFrom(
         minimumSize: const Size.square(44),
         padding: EdgeInsets.zero,
@@ -557,7 +557,7 @@ class _TimerSheetState extends State<_TimerSheet> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    _elapsed(timer?.elapsed(now) ?? Duration.zero),
+                    formatElapsed(timer?.elapsed(now) ?? Duration.zero),
                     textDirection: TextDirection.ltr,
                     style: _digits.copyWith(fontSize: 48, color: status.color),
                   ),

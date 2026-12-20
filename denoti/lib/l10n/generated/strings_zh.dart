@@ -951,6 +951,52 @@ class StringsZh extends Strings {
   String get stats => '统计';
 
   @override
+  String get apps => '应用';
+
+  @override
+  String get appTimeTitle => '应用使用时间';
+
+  @override
+  String get appTimeEmpty => '此时段暂无数据';
+
+  @override
+  String get appTimeUnavailable => '此版本不支持自动记录。';
+
+  @override
+  String get appTimePermission => '允许记录使用时间吗？';
+
+  @override
+  String get appTimeConsent => '请允许 Denoti 访问“屏幕使用时间”。你可以在系统设置中撤销此权限。';
+
+  @override
+  String get appTimeAllow => '允许访问';
+
+  @override
+  String get appTimeDenied => '“屏幕使用时间”的访问权限已关闭。请检查系统设置。';
+
+  @override
+  String get appTimePrivacy => 'Denoti 不会读取屏幕内容。';
+
+  @override
+  String get appTimeTracking => '使用时间记录';
+
+  @override
+  String get appTimeTrackingHint =>
+      '开启后，Denoti 会在运行期间记录当前活跃 App 的使用时间。App 名称和使用时间仅储存在这台 Mac 上。';
+
+  @override
+  String get appTimeWaiting => '请使用其他 App 几秒钟，然后回到这里。';
+
+  @override
+  String get appTimeError => '无法更新使用时间记录。请重试。';
+
+  @override
+  String get appTimeManual => '如需手动记录时间，请在任务中启动计时器。';
+
+  @override
+  String get appTimeTasks => '前往任务';
+
+  @override
   String get settings => '设置';
 
   @override

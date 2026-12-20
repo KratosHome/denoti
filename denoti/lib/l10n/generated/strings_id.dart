@@ -1013,6 +1013,58 @@ class StringsId extends Strings {
   String get stats => 'Statistik';
 
   @override
+  String get apps => 'Aplikasi';
+
+  @override
+  String get appTimeTitle => 'Waktu penggunaan aplikasi';
+
+  @override
+  String get appTimeEmpty => 'Belum ada data untuk periode ini';
+
+  @override
+  String get appTimeUnavailable =>
+      'Pelacakan otomatis tidak tersedia di versi ini.';
+
+  @override
+  String get appTimePermission => 'Izinkan pelacakan waktu?';
+
+  @override
+  String get appTimeConsent =>
+      'Beri Denoti akses ke Durasi Layar. Izin ini bisa dicabut di pengaturan sistem.';
+
+  @override
+  String get appTimeAllow => 'Izinkan akses';
+
+  @override
+  String get appTimeDenied =>
+      'Akses ke Durasi Layar dinonaktifkan. Periksa pengaturan sistem.';
+
+  @override
+  String get appTimePrivacy => 'Denoti tidak membaca isi layar.';
+
+  @override
+  String get appTimeTracking => 'Pelacakan waktu';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Jika fitur ini diaktifkan, Denoti mencatat waktu penggunaan aplikasi yang aktif selama Denoti berjalan. Nama aplikasi dan waktu penggunaan hanya disimpan di Mac ini.';
+
+  @override
+  String get appTimeWaiting =>
+      'Gunakan aplikasi lain selama beberapa detik, lalu kembali ke sini.';
+
+  @override
+  String get appTimeError =>
+      'Pelacakan waktu tidak dapat diperbarui. Coba lagi.';
+
+  @override
+  String get appTimeManual =>
+      'Untuk melacak waktu secara manual, mulai timer pada tugas.';
+
+  @override
+  String get appTimeTasks => 'Buka daftar tugas';
+
+  @override
   String get settings => 'Pengaturan';
 
   @override

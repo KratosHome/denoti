@@ -1972,6 +1972,96 @@ abstract class Strings {
   /// **'Stats'**
   String get stats;
 
+  /// No description provided for @apps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get apps;
+
+  /// No description provided for @appTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App usage'**
+  String get appTimeTitle;
+
+  /// No description provided for @appTimeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for this period yet'**
+  String get appTimeEmpty;
+
+  /// No description provided for @appTimeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic tracking is unavailable in this version.'**
+  String get appTimeUnavailable;
+
+  /// No description provided for @appTimePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow time tracking?'**
+  String get appTimePermission;
+
+  /// No description provided for @appTimeConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Give Denoti access to Screen Time. You can revoke access in system settings.'**
+  String get appTimeConsent;
+
+  /// No description provided for @appTimeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get appTimeAllow;
+
+  /// No description provided for @appTimeDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen Time access is off. Check your system settings.'**
+  String get appTimeDenied;
+
+  /// No description provided for @appTimePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti doesn’t read what’s on your screen.'**
+  String get appTimePrivacy;
+
+  /// No description provided for @appTimeTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Time tracking'**
+  String get appTimeTracking;
+
+  /// No description provided for @appTimeTrackingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Once enabled, Denoti tracks time in the active app while Denoti is running. App names and time are stored only on this Mac.'**
+  String get appTimeTrackingHint;
+
+  /// No description provided for @appTimeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another app for a few seconds, then return here.'**
+  String get appTimeWaiting;
+
+  /// No description provided for @appTimeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update time tracking. Try again.'**
+  String get appTimeError;
+
+  /// No description provided for @appTimeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'To track time manually, start a timer in a task.'**
+  String get appTimeManual;
+
+  /// No description provided for @appTimeTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to tasks'**
+  String get appTimeTasks;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

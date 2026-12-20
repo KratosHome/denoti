@@ -1014,6 +1014,58 @@ class StringsPl extends Strings {
   String get stats => 'Statystyki';
 
   @override
+  String get apps => 'Aplikacje';
+
+  @override
+  String get appTimeTitle => 'Czas w aplikacjach';
+
+  @override
+  String get appTimeEmpty => 'Brak danych za ten okres';
+
+  @override
+  String get appTimeUnavailable =>
+      'Automatyczne mierzenie czasu jest niedostępne w tej wersji.';
+
+  @override
+  String get appTimePermission => 'Zezwolić na mierzenie czasu?';
+
+  @override
+  String get appTimeConsent =>
+      'Zezwól Denoti na dostęp do funkcji Czas przed ekranem. Możesz cofnąć zgodę w ustawieniach systemu.';
+
+  @override
+  String get appTimeAllow => 'Zezwól na dostęp';
+
+  @override
+  String get appTimeDenied =>
+      'Dostęp do funkcji Czas przed ekranem jest wyłączony. Sprawdź ustawienia systemu.';
+
+  @override
+  String get appTimePrivacy => 'Denoti nie odczytuje zawartości ekranu.';
+
+  @override
+  String get appTimeTracking => 'Pomiar czasu';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Po włączeniu tej opcji Denoti mierzy czas spędzony w aktywnej aplikacji, dopóki działa. Nazwy aplikacji i czas korzystania z nich są zapisywane tylko na tym Macu.';
+
+  @override
+  String get appTimeWaiting =>
+      'Użyj innej aplikacji przez kilka sekund, a potem wróć tutaj.';
+
+  @override
+  String get appTimeError =>
+      'Nie udało się zaktualizować pomiaru czasu. Spróbuj ponownie.';
+
+  @override
+  String get appTimeManual =>
+      'Aby mierzyć czas ręcznie, uruchom minutnik w zadaniu.';
+
+  @override
+  String get appTimeTasks => 'Przejdź do zadań';
+
+  @override
   String get settings => 'Ustawienia';
 
   @override

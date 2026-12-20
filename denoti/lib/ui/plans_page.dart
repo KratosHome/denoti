@@ -12,6 +12,7 @@ import 'alarm_screen.dart';
 import '../data/notification_schedule.dart';
 import 'alerts.dart';
 import 'sound_settings.dart';
+import 'segments.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'area_style.dart';
@@ -422,7 +423,7 @@ class PlansPageState extends State<PlansPage> {
               week.header(context, tab: _tab),
               if (hasAppleServices) ...[
                 const SizedBox(height: 12),
-                _Segments<_PlansTab>(
+                JournalSegments<_PlansTab>(
                   prefix: 'plans',
                   fontSize: MediaQuery.sizeOf(context).width < 360 ? 12 : 14,
                   options: {

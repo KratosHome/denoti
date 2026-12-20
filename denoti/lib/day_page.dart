@@ -1169,7 +1169,7 @@ class _DayPageState extends State<DayPage> {
           left: 0,
           right: 0,
           height: 164 + top,
-          child: const _DayLandscape(),
+          child: const JournalLandscape(),
         ),
         SafeArea(
           bottom: false,
@@ -1223,8 +1223,8 @@ class _DayPageState extends State<DayPage> {
   }
 }
 
-class _DayLandscape extends StatelessWidget {
-  const _DayLandscape();
+class JournalLandscape extends StatelessWidget {
+  const JournalLandscape({super.key});
 
   @override
   Widget build(BuildContext context) {

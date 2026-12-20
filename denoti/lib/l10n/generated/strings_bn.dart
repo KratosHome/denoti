@@ -1010,6 +1010,57 @@ class StringsBn extends Strings {
   String get stats => 'পরিসংখ্যান';
 
   @override
+  String get apps => 'অ্যাপ';
+
+  @override
+  String get appTimeTitle => 'অ্যাপ ব্যবহারের সময়';
+
+  @override
+  String get appTimeEmpty => 'এই সময়ের জন্য এখনও কোনো তথ্য নেই';
+
+  @override
+  String get appTimeUnavailable =>
+      'এই সংস্করণে স্বয়ংক্রিয়ভাবে সময়ের হিসাব রাখা যায় না।';
+
+  @override
+  String get appTimePermission => 'সময়ের হিসাব রাখার অনুমতি দেবেন?';
+
+  @override
+  String get appTimeConsent =>
+      'Denoti-কে স্ক্রিন টাইমের অ্যাক্সেস দিন। সিস্টেম সেটিংস থেকে অনুমতি ফিরিয়ে নিতে পারবেন।';
+
+  @override
+  String get appTimeAllow => 'অ্যাক্সেস দিন';
+
+  @override
+  String get appTimeDenied =>
+      'স্ক্রিন টাইমের অ্যাক্সেস বন্ধ আছে। সিস্টেম সেটিংস দেখুন।';
+
+  @override
+  String get appTimePrivacy => 'Denoti স্ক্রিনে কী আছে তা পড়ে না।';
+
+  @override
+  String get appTimeTracking => 'সময়ের হিসাব';
+
+  @override
+  String get appTimeTrackingHint =>
+      'এই সুবিধা চালু করলে Denoti যতক্ষণ চলবে, ততক্ষণ সক্রিয় অ্যাপে কাটানো সময়ের হিসাব রাখবে। অ্যাপের নাম ও ব্যবহারের সময় শুধু এই Mac-এ সংরক্ষিত থাকবে।';
+
+  @override
+  String get appTimeWaiting =>
+      'কয়েক সেকেন্ড অন্য কোনো অ্যাপ ব্যবহার করে এখানে ফিরে আসুন।';
+
+  @override
+  String get appTimeError => 'সময়ের হিসাব আপডেট করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get appTimeManual =>
+      'নিজে সময়ের হিসাব রাখতে কোনো কাজের টাইমার চালু করুন।';
+
+  @override
+  String get appTimeTasks => 'কাজের তালিকায় যান';
+
+  @override
   String get settings => 'সেটিংস';
 
   @override

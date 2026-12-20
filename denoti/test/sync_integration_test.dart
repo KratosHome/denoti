@@ -164,12 +164,10 @@ Future<void> _confirmPair(TrustedSession owner, TrustedSession guest) async {
 
 Future<(_JournalPeer, _JournalPeer)> pairedJournals(
   String credentials, {
-  bool expiry = false,
+  String originKey = 'journalOrigin',
 }) async {
   final config = jsonDecode(await File(credentials).readAsString());
-  final base = Uri.parse(
-    config[expiry ? 'expiryOrigin' : 'journalOrigin'] as String,
-  );
+  final base = Uri.parse(config[originKey] as String);
   expect(base.host, '127.0.0.1');
   final api = TrustClient(origin: base, allowInsecureLoopback: true);
   Future<TrustedSession> enroll(AuthClient auth) async {
@@ -916,12 +914,116 @@ void main() {
     timeout: const Timeout(Duration(seconds: 90)),
   );
   test(
+    'Alternating cold starts deliver tasks both ways, a timer pause and a deletion',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        // Spread the repeated trust refreshes across the test servers so the
+        // per-IP limit remains enabled, including for the expiry scenarios.
+        final (phone, desktop) = await pairedJournals(
+          credentials!,
+          originKey: 'origin',
+        );
+        final day = DateTime(2026, 12, 20);
+        final start = day.add(const Duration(hours: 9));
+        const elapsed = Duration(minutes: 12, seconds: 5);
+        final pause = start.add(elapsed);
+        List<PlanOccurrence> tasks(_JournalPeer peer) =>
+            peer.store.plansBetween(day, day);
+
+        await desktop.channel.enable();
+        await desktop.close();
+        await phone.channel.enable();
+        final id = phone.store.addPlan(
+          PlanDraft(title: 'Phone', start: day, minutes: 540),
+        );
+        final timer = WorkTarget.plan(id, day);
+        phone.store.startWorkTimer(
+          timer,
+          now: start,
+          endsAt: start.add(const Duration(hours: 1)),
+          notify: true,
+        );
+        await until(() => phone.sync.queuedCount == 2);
+        await phone.close();
+
+        late WorkTarget mirror;
+        await desktop.coldStart((session) async {
+          expect(tasks(desktop), isEmpty);
+          session.resume(desktop.store);
+          await until(() => desktop.store.activeWorkTimer(pause) != null);
+          final task = tasks(desktop).single;
+          expect(task.plan.title, 'Phone');
+          mirror = WorkTarget.plan(task.id, day);
+          final received = desktop.store.workTimer(mirror)!;
+          expect(received.startedAt, start);
+          expect(received.notify, isFalse);
+
+          // Close before either offline edit has a chance to reach the relay.
+          session.pause();
+          desktop.store.pauseWorkTimer(mirror, now: pause);
+          desktop.store.addPlan(
+            PlanDraft(title: 'Desktop', start: day, minutes: 660),
+          );
+        });
+
+        await desktop.coldStart((session) async {
+          expect(tasks(desktop), hasLength(2));
+          expect(desktop.store.workTimer(mirror)!.accumulated, elapsed);
+          session.resume(desktop.store);
+          await until(() => session.syncChannel?.sync.queuedCount == 2);
+        });
+
+        await phone.coldStart((session) async {
+          expect(tasks(phone).single.id, id);
+          expect(phone.store.pendingWorkTimers(pause), hasLength(1));
+          session.resume(phone.store);
+          await until(
+            () =>
+                tasks(phone).length == 2 &&
+                phone.store.workTimer(timer)?.accumulated == elapsed &&
+                session.syncChannel?.sync.pendingCount == 0,
+          );
+          final plans = tasks(phone);
+          expect(plans.singleWhere((t) => t.id == id).plan.title, 'Phone');
+          final remote = plans.singleWhere((t) => t.plan.title == 'Desktop');
+          expect(phone.store.workTimer(timer)!.startedAt, isNull);
+          expect(phone.store.pendingWorkTimers(pause), isEmpty);
+          phone.store.removePlan(remote, onlyThis: false);
+          await until(() => session.syncChannel!.sync.queuedCount == 1);
+        });
+
+        await desktop.coldStart((session) async {
+          expect(tasks(desktop), hasLength(2));
+          session.resume(desktop.store);
+          await until(
+            () =>
+                tasks(desktop).length == 1 &&
+                session.syncChannel?.sync.pendingCount == 0 &&
+                session.syncChannel?.sync.settlementCount == 0,
+          );
+          expect(tasks(desktop).single.id, mirror.planId);
+          expect(desktop.store.workTimer(mirror)!.accumulated, elapsed);
+          expect(session.syncChannel!.sync.conflicts, isEmpty);
+        });
+        await phone.reopen();
+        await until(() => phone.drained);
+        expect(tasks(phone).single.id, id);
+        expect(phone.store.workTimer(timer)!.accumulated, elapsed);
+        expect(phone.sync.conflicts, isEmpty);
+        await phone.close();
+        await phone.trust.deleteProfile();
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+    timeout: const Timeout(Duration(seconds: 90)),
+  );
+  test(
     'Expired queue is rebuilt from current edits, deletions and offline conflicts',
     () {
       return HttpOverrides.runWithHttpOverrides(() async {
         final (phone, desktop) = await pairedJournals(
           credentials!,
-          expiry: true,
+          originKey: 'expiryOrigin',
         );
         final draft = phone.saveNote('Draft', 'Shared');
         final obsolete = phone.saveNote('Remove', 'Known on both devices');
@@ -1068,7 +1170,7 @@ void main() {
       return HttpOverrides.runWithHttpOverrides(() async {
         final (phone, desktop) = await pairedJournals(
           credentials!,
-          expiry: true,
+          originKey: 'expiryOrigin',
         );
         final kept = phone.saveNote('Keep', 'Original');
         final removed = phone.saveNote('Remove', 'Previously shared');

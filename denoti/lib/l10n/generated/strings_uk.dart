@@ -1010,6 +1010,57 @@ class StringsUk extends Strings {
   String get stats => 'Статистика';
 
   @override
+  String get apps => 'Застосунки';
+
+  @override
+  String get appTimeTitle => 'Час у застосунках';
+
+  @override
+  String get appTimeEmpty => 'Даних за цей період ще немає';
+
+  @override
+  String get appTimeUnavailable =>
+      'Автоматичний облік у цій версії недоступний.';
+
+  @override
+  String get appTimePermission => 'Дозволити облік часу?';
+
+  @override
+  String get appTimeConsent =>
+      'Надай Denoti доступ до екранного часу. Дозвіл можна відкликати в системних налаштуваннях.';
+
+  @override
+  String get appTimeAllow => 'Надати доступ';
+
+  @override
+  String get appTimeDenied =>
+      'Доступ до екранного часу вимкнено. Перевір системні налаштування.';
+
+  @override
+  String get appTimePrivacy => 'Denoti не читає вміст екрана.';
+
+  @override
+  String get appTimeTracking => 'Облік часу';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Після ввімкнення Denoti рахує час в активній програмі, поки працює на Mac. Назви програм і час зберігаються лише на цьому Mac.';
+
+  @override
+  String get appTimeWaiting =>
+      'Відкрий іншу програму на кілька секунд, потім повернися сюди.';
+
+  @override
+  String get appTimeError => 'Не вдалося оновити облік часу. Спробуй ще раз.';
+
+  @override
+  String get appTimeManual =>
+      'Щоб відстежувати час вручну, запусти таймер у задачі.';
+
+  @override
+  String get appTimeTasks => 'Перейти до задач';
+
+  @override
   String get settings => 'Налаштування';
 
   @override

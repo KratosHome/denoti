@@ -1017,6 +1017,58 @@ class StringsEs extends Strings {
   String get stats => 'Estadísticas';
 
   @override
+  String get apps => 'Apps';
+
+  @override
+  String get appTimeTitle => 'Tiempo en apps';
+
+  @override
+  String get appTimeEmpty => 'Aún no hay datos de este periodo';
+
+  @override
+  String get appTimeUnavailable =>
+      'El registro automático no está disponible en esta versión.';
+
+  @override
+  String get appTimePermission => '¿Permitir el registro del tiempo?';
+
+  @override
+  String get appTimeConsent =>
+      'Permite que Denoti acceda a Tiempo de uso. Puedes retirar el permiso en los ajustes del sistema.';
+
+  @override
+  String get appTimeAllow => 'Permitir acceso';
+
+  @override
+  String get appTimeDenied =>
+      'El acceso a Tiempo de uso está desactivado. Revisa los ajustes del sistema.';
+
+  @override
+  String get appTimePrivacy => 'Denoti no lee el contenido de tu pantalla.';
+
+  @override
+  String get appTimeTracking => 'Registro de tiempo';
+
+  @override
+  String get appTimeTrackingHint =>
+      'Al activar esta opción, Denoti registra el tiempo que pasas en la app activa mientras Denoti está en ejecución. Los nombres de las apps y el tiempo de uso solo se guardan en este Mac.';
+
+  @override
+  String get appTimeWaiting =>
+      'Usa otra app durante unos segundos y vuelve aquí.';
+
+  @override
+  String get appTimeError =>
+      'No se pudo actualizar el registro de tiempo. Inténtalo de nuevo.';
+
+  @override
+  String get appTimeManual =>
+      'Para registrar el tiempo manualmente, inicia el temporizador de una tarea.';
+
+  @override
+  String get appTimeTasks => 'Ir a las tareas';
+
+  @override
   String get settings => 'Ajustes';
 
   @override

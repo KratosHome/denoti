@@ -1,0 +1,63 @@
+name: Denoti sync
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/denoti-sync.yml
+      - backend/**
+      - denoti/lib/sync/**
+      - denoti/test/relay_client_test.dart
+      - denoti/test/sync_*_test.dart
+      - denoti/pubspec.*
+
+permissions:
+  contents: read
+
+jobs:
+  client-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: denoti
+          POSTGRES_DB: denoti_test
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U denoti -d denoti_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - uses: actions/checkout@v4
+        with:
+          repository: flutter/flutter
+          ref: refs/tags/3.50.3
+          path: .tooling/flutter
+          persist-credentials: false
+      - run: echo "$GITHUB_WORKSPACE/.tooling/flutter/bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts
+        working-directory: backend
+      - run: flutter pub get --enforce-lockfile
+        working-directory: denoti
+      - run: flutter test --no-pub test/sync_api_test.dart test/relay_client_test.dart test/sync_exchange_test.dart
+        working-directory: denoti
+      - name: Check the server, contract and two Flutter clients
+        env:
+          DENOTI_TEST_DATABASE_URL: postgresql://denoti:local-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/denoti_test
+        working-directory: backend
+        run: |
+          npm test
+          npm run test:client

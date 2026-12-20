@@ -8,7 +8,7 @@
 | Каталог | Призначення |
 | --- | --- |
 | [denoti](denoti/README.md) | Застосунок Flutter для мобільних і настільних пристроїв |
-| [backend](backend/) | Місце для майбутньої серверної частини |
+| [backend](backend/README.md) | TypeScript, Fastify, PostgreSQL та [API синхронізації](backend/openapi.yaml) |
 | [landing](landing/) | Місце для майбутньої промосторінки |
 | [design](design/) | Редаговані макети Denoti для Figma та Sketch і вихідний SVG іконки |
 | [docs](docs/) | Єдиний план розробки клієнта й сервера |

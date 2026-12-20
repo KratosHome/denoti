@@ -1,13 +1,14 @@
 name: denoti
 description: A private, offline journal for mobile and desktop.
 publish_to: none
-version: 0.1.0+34
+version: 0.1.0+35
 
 environment:
   sdk: ^3.13.0
 
 dependencies:
   characters: ^1.4.1
+  cryptography: ^2.7.0
   cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter

@@ -15,16 +15,20 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.3.0');
+  assert.equal(api.info.version, '1.4.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
     '/v1/auth/providers', '/v1/auth/start', '/v1/devices', '/v1/me', '/v1/session',
     '/v1/session/refresh-token', '/v1/session/rotate', '/v1/sync', '/v1/trust',
-    '/v1/trust/approve', '/v1/trust/{deviceId}',
+    '/v1/trust/approve', '/v1/trust/{deviceId}', '/v2/sync',
   ]);
   assert.deepEqual(api.paths?.['/healthz']?.get?.security, []);
-  assert.ok(api.paths?.['/v1/sync']?.get?.responses?.['101']);
+  for (const path of ['/v1/sync', '/v2/sync']) {
+    assert.deepEqual(Object.keys(api.paths?.[path] ?? {}), ['get']);
+    assert.ok(api.paths?.[path]?.get?.responses?.['101']);
+    assert.ok(api.paths?.[path]?.get?.responses?.['426']);
+  }
   assert.ok(api.paths?.['/v1/session']?.delete?.responses?.['204']);
   for (const [path, methods] of Object.entries(api.paths ?? {})) {
     if (path === '/healthz' || path.startsWith('/v1/auth/')) continue;
@@ -46,8 +50,75 @@ test('OpenAPI limits the surface to status, login, device trust, account metadat
       assert.ok(operation.responses?.['403']);
     }
   }
-  for (const path of ['/v1/devices', '/v1/sync']) {
+  for (const path of ['/v1/devices', '/v1/sync', '/v2/sync']) {
     assert.match(api.paths?.[path]?.get?.description ?? '', /довіреного пристрою/);
+  }
+});
+
+function contract(path: string) {
+  const operation = api.paths?.[path]?.get;
+  assert.ok(operation && 'x-websocket' in operation);
+  return operation['x-websocket'] as Record<string, unknown>;
+}
+
+test('the v2 queue bounds retention, processing and profile storage', () => {
+  const v1 = contract('/v1/sync');
+  const v2 = contract('/v2/sync');
+  assert.equal(v1.retentionDays, undefined);
+  assert.equal(v2.retentionDays, 30);
+  assert.equal(v2.maxMessageBytes, 98304);
+  assert.equal(v2.maxInitiatingFramesPerSecond, 100);
+  assert.equal(v2.maxPendingInboundFrames, 8);
+  assert.equal(v2.ackTimeoutSeconds, 30);
+  assert.equal(v2.maxProfileOperations, 16384);
+  assert.equal(v2.maxProfileCiphertextBytes, 64 * 1024 * 1024);
+});
+
+test('only the v2 client may settle a receipt without sending ciphertext', () => {
+  const v1 = contract('/v1/sync');
+  const v2 = contract('/v2/sync');
+  const client = ajv.compile(v2.clientToServer as SchemaObject);
+  const to = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const operationId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const settled = { type: 'settled', to, operationId };
+  assert.ok(client(settled));
+  for (const definition of [v1.clientToServer, v1.serverToClient, v2.serverToClient]) {
+    assert.equal(ajv.compile(definition as SchemaObject)(settled), false);
+  }
+  for (const patch of [{ to: 'invalid' }, { operationId: undefined }, { to: undefined },
+    { operationId: 'invalid' }, { ciphertext: Buffer.alloc(28).toString('base64') },
+    { from: to }, { type: 'ack' }, { type: 'change' }]) {
+    assert.ok(!client({ ...settled, ...patch }));
+  }
+  assert.ok(client({ type: 'change', to, operationId, ciphertext: Buffer.alloc(29).toString('base64') }));
+  assert.ok(client({ type: 'ack', to, operationId, ciphertext: Buffer.alloc(28).toString('base64') }));
+});
+
+test('only the v2 server can report durable enqueue, independently of the recipient ACK', () => {
+  const v1 = contract('/v1/sync');
+  const v2 = contract('/v2/sync');
+  const client = ajv.compile(v2.clientToServer as SchemaObject);
+  const live = ajv.compile(v1.serverToClient as SchemaObject);
+  const queued = ajv.compile(v2.serverToClient as SchemaObject);
+  const deviceId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const operationId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const result = { type: 'queued', deviceId, operationId, expiresAt: '2027-01-19T12:00:00.000Z' };
+  assert.ok(queued(result));
+  assert.equal(live(result), false);
+  assert.equal(client(result), false);
+  for (const patch of [{ deviceId: 'invalid' }, { operationId: 'invalid' }, { expiresAt: undefined },
+    { expiresAt: '2027-01-19' }, { ciphertext: 'unexpected' }, { type: 'ack' }]) {
+    assert.ok(!queued({ ...result, ...patch }));
+  }
+  for (const frame of [
+    { type: 'ready', deviceId, onlineDeviceIds: [] },
+    { type: 'presence', deviceId, online: true },
+    { type: 'unavailable', deviceId, operationId },
+    { type: 'change', from: deviceId, operationId, ciphertext: Buffer.alloc(29).toString('base64') },
+    { type: 'ack', from: deviceId, operationId, ciphertext: Buffer.alloc(28).toString('base64') },
+  ]) {
+    assert.ok(live(frame));
+    assert.ok(queued(frame));
   }
 });
 

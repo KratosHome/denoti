@@ -25,7 +25,21 @@ export interface AuthStore extends Store {
   link(principal: Principal, identity: Identity): Promise<boolean>;
 }
 
-export interface TrustStore extends AuthStore {
+const MAX_QUEUE_ROWS = 16_384;
+const MAX_QUEUE_BYTES = 64 * 1024 * 1024;
+type Enqueued = { type: 'queued'; expiresAt: string } | { type: 'ack'; ciphertext: Buffer };
+type QueuedChange = { operationId: string; ciphertext: Buffer };
+
+export interface QueueStore {
+  enqueue(auth: Principal, to: string, operationId: string, ciphertext: Buffer): Promise<Enqueued | null>;
+  pendingSenders(auth: Principal): Promise<string[]>;
+  nextChange(auth: Principal, from: string): Promise<QueuedChange | null>;
+  acknowledge(auth: Principal, from: string, operationId: string, ciphertext: Buffer): Promise<boolean>;
+  settle(auth: Principal, to: string, operationId: string): Promise<void>;
+  purgeQueue(): Promise<number>;
+}
+
+export interface TrustStore extends AuthStore, QueueStore {
   trustDevices(auth: Principal): Promise<TrustDevice[]>;
   enroll(auth: Principal, publicKey: string): Promise<boolean>;
   approve(auth: Principal, deviceId: string, publicKey: string): Promise<boolean>;
@@ -80,6 +94,16 @@ const liveDevice = `
        AND (g.expires_at > statement_timestamp() OR g.refresh_expires_at > statement_timestamp())
   )`;
 
+// Session expiry while the sender is offline must not invalidate an accepted
+// packet. Logout and revocation delete that device's rows transactionally.
+const inbox = `
+  FROM denoti.sync_queue q
+  JOIN denoti.devices d ON d.profile_id = q.profile_id AND d.id = q.sender_id
+  WHERE q.profile_id = $1 AND q.recipient_id = $2 AND EXISTS (${trustedSession})
+    AND q.ciphertext IS NOT NULL AND q.expires_at > statement_timestamp()
+    AND d.trusted_at IS NOT NULL AND d.revoked_at IS NULL
+`;
+
 async function hasTrustedDevice(client: PoolClient, profileId: string) {
   const result = await client.query(`
     SELECT 1 FROM denoti.devices d
@@ -107,6 +131,9 @@ async function revokeFamily(client: PoolClient, profileId: string, deviceId: str
      WHERE profile_id = $1 AND id = $2 AND revoked_at IS NULL
   `, [profileId, deviceId]);
   if (!result.rowCount) return false;
+  await client.query(`
+    DELETE FROM denoti.sync_queue WHERE profile_id = $1 AND (sender_id = $2 OR recipient_id = $2)
+  `, [profileId, deviceId]);
   await client.query(`
     UPDATE denoti.sessions SET revoked_at = statement_timestamp()
      WHERE profile_id = $1 AND device_id = $2 AND revoked_at IS NULL
@@ -315,6 +342,102 @@ export class PostgresStore implements TrustStore {
     });
   }
 
+  async enqueue(auth: Principal, to: string, operationId: string, ciphertext: Buffer): Promise<Enqueued | null> {
+    if (auth.deviceId === to || ciphertext.length < 29 || ciphertext.length > 65564) return null;
+    const ids = [auth.profileId, auth.deviceId, to, operationId];
+    const digest = createHash('sha256').update(ciphertext).digest();
+    return transaction(this.pool, async client => {
+      // The same profile lock covers revocation, queue limits and insertion order.
+      if (!await authorize(client, auth)) return null;
+      const target = await client.query(`
+        SELECT 1 FROM denoti.devices d
+         WHERE d.profile_id = $1 AND d.id = $2 AND d.trusted_at IS NOT NULL AND ${liveDevice}
+      `, [auth.profileId, to]);
+      if (!target.rowCount) return null;
+      const key = 'profile_id = $1 AND sender_id = $2 AND recipient_id = $3 AND operation_id = $4';
+      const { rows } = await client.query<{ digest: Buffer; receipt: Buffer | null; expires_at: Date }>(`
+        SELECT digest, receipt, expires_at FROM denoti.sync_queue
+         WHERE ${key} AND expires_at > statement_timestamp()
+      `, ids);
+      const existing = rows[0];
+      if (existing) {
+        if (!existing.digest.equals(digest)) return null;
+        if (existing.receipt) return { type: 'ack', ciphertext: existing.receipt };
+        return { type: 'queued', expiresAt: existing.expires_at.toISOString() };
+      }
+
+      // Do not evict a different unacknowledged message to make room.
+      const room = await client.query(`
+        SELECT 1 FROM denoti.sync_queue
+         WHERE profile_id = $1 AND expires_at > statement_timestamp()
+        HAVING count(*) < $2 AND COALESCE(sum(octet_length(ciphertext)), 0) <= $3
+      `, [auth.profileId, MAX_QUEUE_ROWS, MAX_QUEUE_BYTES - ciphertext.length]);
+      if (!room.rowCount) return null;
+      await client.query(`DELETE FROM denoti.sync_queue WHERE ${key} AND expires_at <= statement_timestamp()`, ids);
+      const result = await client.query<{ expires_at: Date }>(`
+        INSERT INTO denoti.sync_queue (profile_id, sender_id, recipient_id, operation_id, digest, ciphertext)
+        VALUES ($1, $2, $3, $4, $5, $6) RETURNING expires_at
+      `, [...ids, digest, ciphertext]);
+      return { type: 'queued', expiresAt: result.rows[0]!.expires_at.toISOString() };
+    });
+  }
+
+  async pendingSenders(auth: Principal) {
+    const { rows } = await this.pool.query<{ sender_id: string }>(`
+      SELECT q.sender_id ${inbox}
+       GROUP BY q.sender_id ORDER BY min(q.position)
+    `, principalIds(auth));
+    return rows.map(row => row.sender_id);
+  }
+
+  async nextChange(auth: Principal, from: string) {
+    const { rows } = await this.pool.query<QueuedChange>(`
+      SELECT q.operation_id AS "operationId", q.ciphertext ${inbox}
+       AND q.sender_id = $4 ORDER BY q.position LIMIT 1
+    `, [...principalIds(auth), from]);
+    return rows[0] ?? null;
+  }
+
+  async acknowledge(auth: Principal, from: string, operationId: string, ciphertext: Buffer) {
+    if (ciphertext.length !== 28) return false;
+    return transaction(this.pool, async client => {
+      if (!await authorize(client, auth)) return false;
+      const saved = await client.query(`
+        UPDATE denoti.sync_queue SET ciphertext = NULL, receipt = $5
+         WHERE operation_id = $4 AND ciphertext IS NOT NULL AND position = (
+           SELECT position FROM denoti.sync_queue
+            WHERE profile_id = $1 AND recipient_id = $2 AND sender_id = $3
+              AND ciphertext IS NOT NULL AND expires_at > statement_timestamp()
+            ORDER BY position LIMIT 1
+         )
+      `, [auth.profileId, auth.deviceId, from, operationId, ciphertext]);
+      return saved.rowCount === 1;
+    });
+  }
+
+  async settle(auth: Principal, to: string, operationId: string) {
+    await this.pool.query(`
+      DELETE FROM denoti.sync_queue
+       WHERE profile_id = $1 AND sender_id = $2 AND recipient_id = $4 AND operation_id = $5
+         AND receipt IS NOT NULL AND EXISTS (${trustedSession})
+    `, [...principalIds(auth), to, operationId]);
+  }
+
+  async purgeQueue() {
+    let removed = 0;
+    for (;;) {
+      const result = await this.pool.query(`
+        DELETE FROM denoti.sync_queue WHERE position IN (
+          SELECT position FROM denoti.sync_queue WHERE expires_at <= statement_timestamp()
+           ORDER BY expires_at LIMIT 1000 FOR UPDATE SKIP LOCKED
+        )
+      `);
+      const batch = result.rowCount ?? 0;
+      removed += batch;
+      if (batch < 1000) return removed;
+    }
+  }
+
   async devices(profileId: string) {
     const { rows } = await this.pool.query<Device>(`
       SELECT d.id, d.platform FROM denoti.devices d
@@ -381,7 +504,7 @@ async function transaction<T>(pool: Pool, run: (client: PoolClient) => Promise<T
 }
 
 export async function migrate(pool: Pool): Promise<void> {
-  const scripts = await Promise.all(['001_identity', '002_trust']
+  const scripts = await Promise.all(['001_identity', '002_trust', '003_sync_queue']
     .map(name => readFile(`migrations/${name}.sql`, 'utf8')));
   await transaction(pool, async client => {
     // Serialize simultaneous initialization by development and test processes.

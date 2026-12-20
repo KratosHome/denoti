@@ -31,7 +31,7 @@ async function main() {
   try {
     if (command === 'migrate' && file === undefined) {
       await migrate(pool);
-      console.log('Identity schema ready.');
+      console.log('Identity and sync queue schema ready.');
     } else if (command === 'provision' && file && !rest.length && localDevelopmentDatabase(url)) {
       await writePair(pool, file);
       console.log('Development credentials saved. Sessions expire in one hour.');

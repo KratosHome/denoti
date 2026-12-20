@@ -1,6 +1,12 @@
 import type { AuthStore, TrustStore } from '../src/store.js';
 
 export const noTrust: Omit<TrustStore, keyof AuthStore> = {
+  async enqueue() { return null; },
+  async pendingSenders() { return []; },
+  async nextChange() { return null; },
+  async acknowledge() { return false; },
+  async settle() {},
+  async purgeQueue() { return 0; },
   async trustDevices() { return []; },
   async enroll() { return false; },
   async approve() { return false; },

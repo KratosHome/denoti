@@ -1,0 +1,250 @@
+import assert from 'node:assert/strict';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { on, once } from 'node:events';
+import { test, type TestContext } from 'node:test';
+import { Pool } from 'pg';
+import { WebSocket } from 'ws';
+import { buildApp } from '../src/app.js';
+import { migrate, PostgresStore, provisionPair, type Principal } from '../src/store.js';
+
+const connectionString = process.env.DENOTI_TEST_DATABASE_URL;
+const options = {
+  skip: !connectionString && 'Set DENOTI_TEST_DATABASE_URL to a disposable database',
+  timeout: 30_000,
+};
+type Device = { token: string; deviceId: string };
+const auth = (device: Device) => ({ authorization: 'Bearer ' + device.token });
+const change = (target: Device) => ({
+  type: 'change', to: target.deviceId, operationId: randomUUID(), ciphertext: randomBytes(48).toString('base64'),
+});
+const ack = (target: Device, { operationId }: ReturnType<typeof change>) => ({
+  type: 'ack', to: target.deviceId, operationId, ciphertext: randomBytes(28).toString('base64'),
+});
+const forwarded = (sender: Device, { type, ciphertext, operationId }: ReturnType<typeof change>) =>
+  ({ type, from: sender.deviceId, ciphertext, operationId });
+const unavailable = ({ to, operationId }: ReturnType<typeof change>) =>
+  ({ type: 'unavailable', deviceId: to, operationId });
+
+async function fixture(t: TestContext) {
+  const pool = new Pool({ connectionString, max: 4, statement_timeout: 5000 });
+  const store = new PostgresStore(pool);
+  const owners: Principal[] = [];
+  const sockets = new Set<WebSocket>();
+  let app: Awaited<ReturnType<typeof buildApp>> | undefined;
+  let url: string;
+  async function stop() {
+    for (const ws of sockets) ws.terminate();
+    await app?.close();
+  }
+  t.after(async () => {
+    try {
+      await stop();
+      for (const owner of owners) await store.deleteProfile(owner);
+    } finally {
+      await pool.end();
+    }
+  });
+  await migrate(pool);
+  async function pair() {
+    const result = await provisionPair(pool);
+    const owner = await store.authenticate(result.devices[0].token);
+    assert.ok(owner);
+    owners.push(owner);
+    return result.devices;
+  }
+  async function restart() {
+    await stop();
+    app = await buildApp(new PostgresStore(pool));
+    url = await app.listen({ host: '127.0.0.1', port: 0 });
+  }
+  function socket(headers: Record<string, string>, path = '/v2/sync') {
+    const ws = new WebSocket(url.replace('http:', 'ws:') + path, { headers });
+    sockets.add(ws);
+    ws.once('close', () => sockets.delete(ws));
+    return ws;
+  }
+  async function connect(device: Device, online: Device[] = [], path?: string) {
+    const ws = socket(auth(device), path);
+    const messages = on(ws, 'message', { close: ['close'] });
+    const next = async () => {
+      const frame = await messages.next();
+      assert.ok(!frame.done, 'The relay closed before delivering the expected frame');
+      return JSON.parse(frame.value[0].toString());
+    };
+    const send = (frame: object) => ws.send(JSON.stringify(frame));
+    await once(ws, 'open');
+    assert.deepEqual(await next(), {
+      type: 'ready', deviceId: device.deviceId, onlineDeviceIds: online.map(d => d.deviceId),
+    });
+    async function enqueue(frame: ReturnType<typeof change>) {
+      send(frame);
+      const result = await next();
+      const { expiresAt } = result;
+      assert.deepEqual(result, { type: 'queued', deviceId: frame.to, operationId: frame.operationId, expiresAt });
+      assert.equal(new Date(expiresAt).toISOString(), expiresAt);
+      return expiresAt;
+    }
+    return { ws, next, send, enqueue };
+  }
+  const [phone, mac] = await pair();
+  await restart();
+  return { phone, mac, pair, connect, socket, restart, store, pool, origin: () => url };
+}
+
+test('v2 persists FIFO changes and offline receipts across independent server restarts', options, async t => {
+  const { phone, mac, connect, restart } = await fixture(t);
+  const a = await connect(phone);
+  const first = change(mac), second = change(mac);
+  const deadline = await a.enqueue(first);
+  await a.enqueue(second);
+  assert.equal(await a.enqueue(first), deadline);
+  const collision = { ...first, ciphertext: second.ciphertext };
+  a.send(collision);
+  assert.deepEqual(await a.next(), unavailable(first));
+
+  await restart();
+  const b = await connect(mac);
+  assert.deepEqual(await b.next(), forwarded(phone, first));
+  b.send(ack(phone, second)); // Not delivered yet. An ACK cannot skip the head.
+  const reverse = change(phone);
+  const reverseDeadline = await b.enqueue(reverse); // Barrier after the out-of-order ACK.
+  b.ws.close();
+  await once(b.ws, 'close');
+  const resumed = await connect(mac);
+  assert.deepEqual(await resumed.next(), forwarded(phone, first));
+  const savedFirst = ack(phone, first), savedSecond = ack(phone, second);
+  resumed.send(savedFirst);
+  assert.deepEqual(await resumed.next(), forwarded(phone, second));
+  resumed.send(savedSecond);
+  assert.equal(await resumed.enqueue(reverse), reverseDeadline);
+
+  await restart();
+  const original = await connect(phone);
+  assert.deepEqual(await original.next(), forwarded(mac, reverse));
+  original.send(collision);
+  assert.deepEqual(await original.next(), unavailable(first));
+  original.send(first);
+  assert.deepEqual(await original.next(), forwarded(mac, savedFirst));
+  original.send(second);
+  assert.deepEqual(await original.next(), forwarded(mac, savedSecond));
+  const fresh = change(mac);
+  await original.enqueue(fresh);
+  const reopened = await connect(mac, [phone]);
+  assert.deepEqual(await reopened.next(), forwarded(phone, fresh));
+});
+
+test('v2 settlement removes only a receipt belonging to the original sender', options, async t => {
+  const { phone, mac, connect, pool } = await fixture(t);
+  const packet = change(mac), barrier = change(mac);
+  const settled = { type: 'settled', to: mac.deviceId, operationId: packet.operationId };
+  const rows = async () => (await pool.query(`
+    SELECT ciphertext, receipt FROM denoti.sync_queue
+     WHERE sender_id = $1 AND recipient_id = $2 AND operation_id = $3
+  `, [phone.deviceId, mac.deviceId, packet.operationId])).rows;
+  const legacy = await connect(phone, [], '/v1/sync');
+  const closed = once(legacy.ws, 'close');
+  legacy.send(settled);
+  assert.equal((await closed)[0], 1008);
+
+  const sender = await connect(phone);
+  await sender.enqueue(packet);
+  sender.send(settled);
+  await sender.enqueue(barrier);
+  assert.deepEqual(await rows(), [{ ciphertext: Buffer.from(packet.ciphertext, 'base64'), receipt: null }]);
+
+  const receiver = await connect(mac, [phone]);
+  assert.deepEqual(await sender.next(), { type: 'presence', deviceId: mac.deviceId, online: true });
+  assert.deepEqual(await receiver.next(), forwarded(phone, packet));
+  const receipt = ack(phone, packet);
+  receiver.send(receipt);
+  assert.deepEqual(await sender.next(), forwarded(mac, receipt));
+  assert.deepEqual(await receiver.next(), forwarded(phone, barrier));
+  receiver.send({ ...settled, to: phone.deviceId });
+  const reverse = change(phone);
+  await receiver.enqueue(reverse);
+  assert.deepEqual(await sender.next(), forwarded(mac, reverse));
+  assert.deepEqual(await rows(), [{ ciphertext: null, receipt: Buffer.from(receipt.ciphertext, 'base64') }]);
+  sender.send(settled);
+  await sender.enqueue(barrier);
+  assert.deepEqual(await rows(), []);
+});
+
+test('a returning receiver can immediately acknowledge more than 100 offline changes', options, async t => {
+  const { phone, mac, connect, store } = await fixture(t);
+  const sender = await store.authenticate(phone.token);
+  const target = await store.authenticate(mac.token);
+  assert.ok(sender && target);
+  const packets = Array.from({ length: 108 }, () => change(mac));
+  for (const { to, operationId, ciphertext } of packets) {
+    const result = await store.enqueue(sender, to, operationId, Buffer.from(ciphertext, 'base64'));
+    assert.equal(result?.type, 'queued');
+  }
+  const receiver = await connect(mac);
+  for (const packet of packets) {
+    assert.deepEqual(await receiver.next(), forwarded(phone, packet));
+    receiver.send(ack(phone, packet));
+  }
+  await receiver.enqueue(change(phone));
+  assert.deepEqual(await store.pendingSenders(target), []);
+});
+
+test('only v2 connections consume queued packets and see v2 presence', options, async t => {
+  const { phone, mac, connect } = await fixture(t);
+  const sender = await connect(phone);
+  const packet = change(mac);
+  await sender.enqueue(packet);
+  const legacy = await connect(mac, [], '/v1/sync');
+  const transient = change(phone);
+  legacy.send(transient);
+  assert.deepEqual(await legacy.next(), unavailable(transient));
+  legacy.ws.close();
+  await once(legacy.ws, 'close');
+  const receiver = await connect(mac, [phone]);
+  assert.deepEqual(await sender.next(), { type: 'presence', deviceId: mac.deviceId, online: true });
+  assert.deepEqual(await receiver.next(), forwarded(phone, packet));
+  const receipt = ack(phone, packet);
+  receiver.send(receipt);
+  assert.deepEqual(await sender.next(), forwarded(mac, receipt));
+  const live = change(phone);
+  await receiver.enqueue(live);
+  assert.deepEqual(await sender.next(), forwarded(mac, live));
+});
+
+test('v2 requires native trusted sessions and refuses invalid frames and inaccessible devices', options, async t => {
+  const { phone, mac, pair, connect, socket, store, origin } = await fixture(t);
+  const [foreign] = await pair();
+  const owner = await store.authenticate(phone.token);
+  assert.ok(owner);
+  const proof = { provider: 'google' as const, issuer: 'https://google.invalid', subject: randomUUID() };
+  assert.ok(await store.link(owner, proof));
+  const untrusted = await store.signIn(proof, 'ios');
+  assert.equal(untrusted.profileId, owner.profileId);
+  await assert.rejects(once(socket({}), 'open'), /response: 401/);
+  await assert.rejects(once(socket(auth(untrusted)), 'open'), /response: 403/);
+  await assert.rejects(once(socket({ ...auth(phone), origin: 'https://site.invalid' }), 'open'), /response: 403/);
+  await assert.rejects(once(socket(auth(phone), '/v2/sync?x=1'), 'open'), /response: 400/);
+  const malformed = await connect(phone);
+  const closed = once(malformed.ws, 'close');
+  malformed.send({ ...change(mac), from: foreign.deviceId });
+  assert.equal((await closed)[0], 1008);
+
+  const sender = await connect(phone);
+  for (const device of [untrusted, foreign]) {
+    const packet = change(device);
+    sender.send(packet);
+    assert.deepEqual(await sender.next(), unavailable(packet));
+  }
+  const receiver = await connect(mac, [phone]);
+  assert.deepEqual(await sender.next(), { type: 'presence', deviceId: mac.deviceId, online: true });
+  const packet = change(mac);
+  await sender.enqueue(packet);
+  assert.deepEqual(await receiver.next(), forwarded(phone, packet));
+  const revoked = once(receiver.ws, 'close');
+  const response = await fetch(origin() + '/v1/trust/' + mac.deviceId, { method: 'DELETE', headers: auth(phone) });
+  assert.equal(response.status, 204);
+  assert.equal((await revoked)[0], 1008);
+  assert.deepEqual(await sender.next(), { type: 'presence', deviceId: mac.deviceId, online: false });
+  sender.send(packet);
+  assert.deepEqual(await sender.next(), unavailable(packet));
+  await assert.rejects(once(socket(auth(mac)), 'open'), /response: 401/);
+});

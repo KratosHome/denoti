@@ -1,11 +1,13 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.3.0
+  version: 1.4.0
   description: |
-    Службові дані профілю та обмін між пристроями, які одночасно онлайн.
-    Записи, вкладення, резервні копії, приватні ключі та ключі пар залишаються
-    на пристроях. Для звірки сервер зберігає відкриті ключі пристроїв.
+    Службові дані профілю та обмін між довіреними пристроями.
+    /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
+    /v2/sync за окремою згодою ставить зашифровані зміни в чергу до 30 днів.
+    Розшифровані записи, вкладення, резервні копії, приватні ключі та ключі
+    пар залишаються на пристроях. Для звірки сервер зберігає відкриті ключі пристроїв.
     Для застосунків використовувати HTTPS і WSS. Незашифроване з’єднання
     дозволене лише під час локальної розробки через loopback.
     Вхід потрібен тільки для профілю. Застосунок працює локально без реєстрації.
@@ -449,6 +451,72 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         default: { $ref: '#/components/responses/Error' }
+  /v2/sync:
+    get:
+      operationId: connectQueuedRelay
+      summary: Відкрити WebSocket із відкладеною доставкою зашифрованих змін
+      description: |
+        Потрібна сесія довіреного пристрою. До підключення отримайте згоду
+        користувача на тимчасове зберігання зашифрованих змін і звірте ключі
+        пристроїв. Токен передається лише в Authorization під час узгодження
+        WebSocket. Сервер визначає from за сесією. Повідомлення ready та
+        presence показують лише підключення до /v2/sync у цьому профілі.
+
+        Надсилайте change, навіть якщо одержувач офлайн. Після запису до
+        черги сервер повертає queued з ідентифікатором одержувача та строком
+        зберігання. Зберігайте локальну зміну до перевірки ack від одержувача.
+        Черга профілю вміщує до 16 384 операцій разом із підтвердженнями,
+        що очікують на settled. Сукупний розмір ciphertext недоставлених змін
+        обмежено 64 МіБ. Якщо нова зміна перевищує ліміт, одержувач не має
+        доступу або для тієї самої пари повторно використано operationId
+        з іншим ciphertext, сервер повертає unavailable.
+
+        Після ready сервер автоматично доставляє очікувані зміни у порядку
+        надходження для кожного напрямку між двома пристроями. Якщо одержувач
+        не надішле ack за 30 секунд, сервер закриє його з’єднання. Після
+        перепідключення непідтверджена зміна надходить повторно. Одержувач має
+        уникати повторного застосування змін та надсилати ack лише після
+        успішного розшифрування й локального збереження.
+
+        Сервер приймає ack для відповідної операції лише від її одержувача,
+        видаляє зашифровану зміну й зберігає 28-байтове підтвердження до
+        отримання settled або до початкового expiresAt (720 годин від запису
+        зміни). Підключений відправник отримує ack одразу. Щоб отримати
+        пропущене підтвердження, повторіть change з тим самим operationId
+        та початковими байтами ciphertext. Поки операція є в черзі, такий
+        повтор повертає ack або попередню відповідь queued без продовження строку.
+
+        Після перевірки ack та фіксації доставки в локальній базі відправник
+        надсилає settled із тим самим to й operationId. Сервер без відповіді
+        видаляє лише відповідне підтвердження. Недоставлена зміна залишається
+        в черзі. Після settled не надсилайте change із цим operationId знову.
+
+        На одне з’єднання дозволено до 100 вхідних повідомлень за секунду
+        без урахування очікуваних ack. Одночасно на обробку можуть чекати
+        до 8 вхідних повідомлень включно з ack. Перевищення цих лімітів
+        закриває з’єднання з кодом 1008.
+      x-websocket:
+        encoding: UTF-8 JSON
+        maxMessageBytes: 98304
+        maxInitiatingFramesPerSecond: 100
+        maxPendingInboundFrames: 8
+        ackTimeoutSeconds: 30
+        retentionDays: 30
+        maxProfileOperations: 16384
+        maxProfileCiphertextBytes: 67108864
+        clientToServer: { $ref: '#/components/schemas/ClientFrameV2' }
+        serverToClient: { $ref: '#/components/schemas/ServerFrameV2' }
+      responses:
+        '101':
+          description: З’єднання WebSocket відкрито
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '426':
+          description: Потрібен перехід на WebSocket
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        default: { $ref: '#/components/responses/Error' }
 components:
   securitySchemes:
     session:
@@ -588,6 +656,10 @@ components:
               minLength: 1
               maxLength: 12288
       unevaluatedProperties: false
+    UtcTimestamp:
+      type: string
+      description: Час за UTC у форматі ISO 8601 з мілісекундами
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
     SessionFields:
       type: object
       required: [token, profileId, deviceId, sessionId, expiresAt]
@@ -596,10 +668,7 @@ components:
         profileId: { $ref: '#/components/schemas/Id' }
         deviceId: { $ref: '#/components/schemas/Id' }
         sessionId: { $ref: '#/components/schemas/Id' }
-        expiresAt:
-          type: string
-          description: Час завершення сесії за UTC у форматі ISO 8601
-          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+        expiresAt: { $ref: '#/components/schemas/UtcTimestamp' }
     SessionGrant:
       type: object
       allOf: [{ $ref: '#/components/schemas/SessionFields' }]
@@ -818,3 +887,39 @@ components:
         - { $ref: '#/components/schemas/Presence' }
         - { $ref: '#/components/schemas/Unavailable' }
         - { $ref: '#/components/schemas/ForwardedFrame' }
+    Queued:
+      type: object
+      description: Сервер записав пакет до черги. Одержувач ще не підтвердив збереження.
+      additionalProperties: false
+      required: [type, deviceId, operationId, expiresAt]
+      properties:
+        type: { const: queued }
+        deviceId: { $ref: '#/components/schemas/Id' }
+        operationId: { $ref: '#/components/schemas/Id' }
+        expiresAt: { $ref: '#/components/schemas/UtcTimestamp' }
+      examples:
+        - type: queued
+          deviceId: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+          operationId: cccccccc-cccc-4ccc-8ccc-cccccccccccc
+          expiresAt: '2027-01-19T12:00:00.000Z'
+    Settled:
+      type: object
+      description: Відправник обробив ack. Поле to містить ID одержувача вихідної зміни.
+      additionalProperties: false
+      required: [type, to, operationId]
+      properties:
+        type: { const: settled }
+        to: { $ref: '#/components/schemas/Id' }
+        operationId: { $ref: '#/components/schemas/Id' }
+      examples:
+        - type: settled
+          to: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+          operationId: cccccccc-cccc-4ccc-8ccc-cccccccccccc
+    ClientFrameV2:
+      oneOf:
+        - { $ref: '#/components/schemas/ClientFrame' }
+        - { $ref: '#/components/schemas/Settled' }
+    ServerFrameV2:
+      oneOf:
+        - { $ref: '#/components/schemas/ServerFrame' }
+        - { $ref: '#/components/schemas/Queued' }

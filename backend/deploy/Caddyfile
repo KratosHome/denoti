@@ -1,0 +1,12 @@
+{
+	admin off
+	log {
+		exclude http.log.access http.log.error
+	}
+}
+
+{$DENOTI_HOST} {
+	reverse_proxy 127.0.0.1:8787 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}

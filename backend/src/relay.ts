@@ -1,23 +1,26 @@
 import { WebSocket, type RawData } from 'ws';
-import type { Principal, Store } from './store.js';
+import { Inbox } from './inbox.js';
+import type { Principal, TrustStore } from './store.js';
 
 export const MAX_FRAME = 96 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-type Frame = { type: 'change' | 'ack'; to: string; operationId: string; ciphertext: string };
+type Envelope = { type: 'change' | 'ack'; to: string; operationId: string; ciphertext: string };
+type Frame = Envelope | { type: 'settled'; to: string; operationId: string };
 
-function decode(raw: RawData): Frame | null {
+function decode(raw: RawData, queued: boolean): Frame | null {
   let frame;
   try {
     frame = JSON.parse(raw.toString());
   } catch {
     return null;
   }
-  if (!frame || typeof frame !== 'object' || Object.keys(frame).length !== 4) return null;
+  if (!frame || typeof frame !== 'object') return null;
   const { type, to, operationId, ciphertext } = frame;
-  if ((type !== 'change' && type !== 'ack') ||
-      typeof to !== 'string' || !UUID.test(to) ||
-      typeof operationId !== 'string' || !UUID.test(operationId) ||
-      typeof ciphertext !== 'string') return null;
+  if (typeof to !== 'string' || !UUID.test(to) ||
+      typeof operationId !== 'string' || !UUID.test(operationId)) return null;
+  const fields = Object.keys(frame).length;
+  if (queued && type === 'settled' && fields === 3) return { type, to, operationId };
+  if (fields !== 4 || (type !== 'change' && type !== 'ack') || typeof ciphertext !== 'string') return null;
   // Only structural checks are possible here. The endpoints authenticate the envelope.
   const bytes = Buffer.from(ciphertext, 'base64');
   if (bytes.toString('base64') !== ciphertext ||
@@ -31,6 +34,7 @@ type Peer = {
   socket: WebSocket;
   alive: boolean;
   pending: Map<string, Pending>;
+  inbox?: Inbox;
 };
 
 function send(peer: Peer, message: object): boolean {
@@ -56,13 +60,13 @@ function clearPending(sender: Peer, deviceId: string) {
   return entry;
 }
 
-// One process, one active connection per device. Only IDs of in-flight operations
-// are retained until ACK, disconnect or timeout. Never spool a packet for later.
+// One active connection per device. The legacy relay and the opt-in durable
+// transport have separate presence lists and never forward across versions.
 export class Relay {
   private readonly peers = new Map<string, Peer>();
   private readonly heartbeat: NodeJS.Timeout;
 
-  constructor(private readonly store: Store) {
+  constructor(private readonly store: TrustStore) {
     this.heartbeat = setInterval(() => {
       for (const peer of this.peers.values()) {
         if (!peer.alive) {
@@ -78,7 +82,8 @@ export class Relay {
   }
 
   private async validate(peer: Peer) {
-    if (!await this.store.active(peer.auth)) {
+    const valid = peer.inbox ? await this.store.trusted(peer.auth) : await this.store.active(peer.auth);
+    if (!valid) {
       this.remove(peer);
       peer.socket.close(1008);
       return false;
@@ -92,16 +97,21 @@ export class Relay {
 
   private related(peer: Peer) {
     return [...this.peers.values()].filter(other =>
-      other !== peer && other.auth.profileId === peer.auth.profileId && this.current(other));
+      other !== peer && other.auth.profileId === peer.auth.profileId &&
+      !!other.inbox === !!peer.inbox && this.current(other));
   }
 
-  attach(socket: WebSocket, auth: Principal) {
+  attach(socket: WebSocket, auth: Principal, mode: 'live' | 'queued') {
     const old = this.peers.get(auth.deviceId);
     if (old) {
       this.remove(old);
       old.socket.close(1008);
     }
     const peer: Peer = { socket, auth, alive: true, pending: new Map() };
+    if (mode === 'queued') {
+      peer.inbox = new Inbox(this.store, auth,
+        frame => this.current(peer) && send(peer, frame), () => socket.terminate());
+    }
     this.peers.set(auth.deviceId, peer);
     socket.on('pong', () => { peer.alive = true; });
     socket.once('close', () => this.remove(peer));
@@ -116,8 +126,11 @@ export class Relay {
         windowStart = Date.now();
         count = 0;
       }
-      const frame = binary ? null : decode(raw);
-      if (!frame || frame.to === auth.deviceId || ++count > 100 || ++queued > 8) {
+      const frame = binary ? null : decode(raw, !!peer.inbox);
+      // Receiving an offline backlog can produce fast ACKs. Only responses
+      // requested by this socket are exempt from the initiating-frame limit.
+      const expected = frame?.type === 'ack' && peer.inbox?.expects(frame.to, frame.operationId);
+      if (!frame || frame.to === auth.deviceId || (!expected && ++count > 100) || ++queued > 8) {
         socket.close(1008);
         return;
       }
@@ -129,14 +142,46 @@ export class Relay {
     send(peer, { type: 'ready', deviceId: auth.deviceId,
       onlineDeviceIds: online.map(p => p.auth.deviceId) });
     for (const other of online) send(other, { type: 'presence', deviceId: auth.deviceId, online: true });
+    void peer.inbox?.start().catch(() => socket.terminate());
+  }
+
+  private async deferred(sender: Peer, inbox: Inbox, frame: Frame) {
+    if (!await this.validate(sender)) return;
+    if (frame.type === 'settled') return this.store.settle(sender.auth, frame.to, frame.operationId);
+    const { to, operationId, ciphertext } = frame;
+    const from = sender.auth.deviceId;
+    const bytes = Buffer.from(ciphertext, 'base64');
+    if (frame.type === 'ack') {
+      if (!await inbox.acknowledge(to, operationId, bytes)) return;
+      const original = this.peers.get(to);
+      if (original?.inbox && original.auth.profileId === sender.auth.profileId &&
+          await this.validate(original)) {
+        send(original, { type: 'ack', from, operationId, ciphertext });
+      }
+      return;
+    }
+
+    const result = await this.store.enqueue(sender.auth, to, operationId, bytes);
+    if (!result) {
+      unavailable(sender, to, operationId);
+    } else if (result.type === 'ack') {
+      // A previous ACK reached PostgreSQL after the sender had disconnected.
+      send(sender, { type: 'ack', from: to, operationId, ciphertext: result.ciphertext.toString('base64') });
+    } else {
+      send(sender, { type: 'queued', deviceId: to, operationId, expiresAt: result.expiresAt });
+      const receiver = this.peers.get(to);
+      if (receiver?.auth.profileId === sender.auth.profileId) receiver.inbox?.notify(from);
+    }
   }
 
   private async forward(sender: Peer, frame: Frame) {
     if (!this.current(sender)) return;
+    if (sender.inbox) return this.deferred(sender, sender.inbox, frame);
+    if (frame.type === 'settled') return;
     const { type, to, operationId, ciphertext } = frame;
     const from = sender.auth.deviceId;
     const recipient = this.peers.get(to);
-    const sameProfile = recipient?.auth.profileId === sender.auth.profileId;
+    const sameProfile = recipient?.auth.profileId === sender.auth.profileId && !recipient.inbox;
     const [, available] = await Promise.all([
       this.validate(sender),
       sameProfile ? this.validate(recipient) : false,
@@ -175,6 +220,7 @@ export class Relay {
     const deviceId = peer.auth.deviceId;
     if (this.peers.get(deviceId) !== peer) return;
     this.peers.delete(deviceId);
+    peer.inbox?.close();
     for (const entry of peer.pending.values()) clearTimeout(entry.timer);
     peer.pending.clear();
     for (const other of this.related(peer)) {

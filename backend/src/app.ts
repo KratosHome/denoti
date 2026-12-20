@@ -7,6 +7,8 @@ import { registerRotation, registerTrust } from './trust.js';
 import { registerLogin, callbackRoute } from './login.js';
 import { analyticsRoute, registerAnalytics } from './analytics.js';
 
+const syncRoutes = ['/v1/sync', '/v2/sync'];
+
 export async function buildApp(
   store: TrustStore, providers: Providers = {}, { trustLoopbackProxy = false } = {},
 ) {
@@ -44,7 +46,7 @@ export async function buildApp(
     if (request.url.includes('?') ||
         (!acceptsBody && (headers['transfer-encoding'] !== undefined ||
           (headers['content-length'] !== undefined && headers['content-length'] !== '0'))) ||
-        (request.ws && request.url !== '/v1/sync')) {
+        (request.ws && !syncRoutes.includes(request.url))) {
       return reply.code(400).send({ error: 'bad_request' });
     }
   });
@@ -61,7 +63,7 @@ export async function buildApp(
       if (!auth) {
         return reply.header('WWW-Authenticate', 'Bearer').code(401).send({ error: 'unauthorized' });
       }
-      if ((request.routeOptions.url === '/v1/sync' || request.routeOptions.url === '/v1/devices') &&
+      if ((syncRoutes.includes(request.routeOptions.url ?? '') || request.routeOptions.url === '/v1/devices') &&
           !await store.trusted(auth)) {
         return reply.code(403).send({ error: 'forbidden' });
       }
@@ -81,13 +83,16 @@ export async function buildApp(
       relay.revoke(auth);
       return reply.code(204).send();
     });
-    routes.route({
-      method: 'GET',
-      url: '/v1/sync',
-      handler: (_request, reply) => reply.header('Upgrade', 'websocket').code(426)
-        .send({ error: 'upgrade_required' }),
-      wsHandler: (socket, request) => relay.attach(socket, principals.get(request)!),
-    });
+    for (const url of syncRoutes) {
+      routes.route({
+        method: 'GET', url,
+        handler: (_request, reply) => reply.header('Upgrade', 'websocket').code(426)
+          .send({ error: 'upgrade_required' }),
+        wsHandler: (socket, request) => relay.attach(
+          socket, principals.get(request)!, url === '/v2/sync' ? 'queued' : 'live',
+        ),
+      });
+    }
   });
   return app;
 }

@@ -104,7 +104,7 @@ test('PostgreSQL stores account metadata and enforces device ownership', {
       WHERE table_schema = 'denoti' ORDER BY table_name
     `);
     assert.deepEqual(tables.rows.map(row => row.table_name),
-      ['devices', 'login_methods', 'profiles', 'sessions']);
+      ['devices', 'login_methods', 'profiles', 'sessions', 'sync_queue']);
   });
 
   await t.test('device listing and revocation are profile-scoped', async () => {

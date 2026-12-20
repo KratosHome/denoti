@@ -11,12 +11,24 @@ async function main() {
   const pool = new Pool({ connectionString: database.href, max: 10,
     connectionTimeoutMillis: 5000, statement_timeout: 5000 });
   pool.on('error', () => console.error('Database connection unavailable.'));
-  const app = await buildApp(new PostgresStore(pool), configureProviders(process.env), {
+  const store = new PostgresStore(pool);
+  const app = await buildApp(store, configureProviders(process.env), {
     trustLoopbackProxy: process.env.DENOTI_TRUST_LOOPBACK_PROXY === 'true',
   });
   app.addHook('onClose', async () => pool.end());
   try {
     await pool.query('SELECT 1 FROM denoti.sessions LIMIT 0');
+    await store.purgeQueue();
+    let cleaning: Promise<unknown> | undefined;
+    const sweep = setInterval(() => {
+      cleaning ??= store.purgeQueue()
+        .catch(() => console.error('Sync queue cleanup failed.'))
+        .finally(() => { cleaning = undefined; });
+    }, 60_000).unref();
+    app.addHook('preClose', async () => {
+      clearInterval(sweep);
+      await cleaning;
+    });
     await app.listen({ host: '127.0.0.1', port });
     console.log('Denoti relay listening on 127.0.0.1:' + port);
   } catch (error) {

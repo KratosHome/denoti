@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.5.0
+  version: 1.6.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -495,9 +495,16 @@ paths:
         повтор повертає ack або попередню відповідь queued без продовження строку.
 
         Після перевірки ack та фіксації доставки в локальній базі відправник
-        надсилає settled із тим самим to й operationId. Сервер без відповіді
-        видаляє лише відповідне підтвердження. Недоставлена зміна залишається
-        в черзі. Після settled не надсилайте change із цим operationId знову.
+        надсилає settled із тим самим to й operationId. Додайте confirm зі
+        значенням true, щоб отримати відповідь. Після завершення транзакції
+        сервер повертає cleared, якщо видалив відповідне підтвердження або
+        запису вже немає. Поле deviceId у відповіді дорівнює to запиту.
+        Якщо зміна ще очікує на доставку, вона залишається в черзі й сервер
+        повертає unavailable. Без поля confirm сервер обробляє settled мовчки.
+
+        Якщо відповідь загубилася, повторіть той самий settled з confirm,
+        доки не отримаєте cleared для цієї пари пристроїв та operationId.
+        Після settled не надсилайте change із цим operationId знову.
 
         На одне з’єднання дозволено до 100 вхідних повідомлень за секунду
         без урахування очікуваних ack та defer. Одночасно на обробку можуть
@@ -919,9 +926,29 @@ components:
         type: { const: settled }
         to: { $ref: '#/components/schemas/Id' }
         operationId: { $ref: '#/components/schemas/Id' }
+        confirm:
+          const: true
+          description: Запитати відповідь cleared або unavailable після обробки settled.
       examples:
         - type: settled
           to: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+          operationId: cccccccc-cccc-4ccc-8ccc-cccccccccccc
+        - type: settled
+          to: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+          operationId: cccccccc-cccc-4ccc-8ccc-cccccccccccc
+          confirm: true
+    Cleared:
+      type: object
+      description: Сервер видалив підтвердження або запису вже немає. Доставку зміни підтверджує лише ack.
+      additionalProperties: false
+      required: [type, deviceId, operationId]
+      properties:
+        type: { const: cleared }
+        deviceId: { $ref: '#/components/schemas/Id' }
+        operationId: { $ref: '#/components/schemas/Id' }
+      examples:
+        - type: cleared
+          deviceId: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
           operationId: cccccccc-cccc-4ccc-8ccc-cccccccccccc
     Defer:
       type: object
@@ -945,3 +972,4 @@ components:
       oneOf:
         - { $ref: '#/components/schemas/ServerFrame' }
         - { $ref: '#/components/schemas/Queued' }
+        - { $ref: '#/components/schemas/Cleared' }

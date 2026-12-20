@@ -258,7 +258,11 @@ final class JournalChannel {
     var delivered = false;
     for (final route in _routes) {
       if (!_active(epoch)) return;
-      if (!route.canDeliver || sync.pendingFor(route.deviceId) == 0) continue;
+      if (!route.canDeliver) continue;
+      if (sync.pendingFor(route.deviceId) == 0 &&
+          !sync.needsSettlement(route.deviceId)) {
+        continue;
+      }
       _delivery.value = DeliveryState.sending;
       final count = await sync.flush(
         route,

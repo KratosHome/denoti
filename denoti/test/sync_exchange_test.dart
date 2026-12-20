@@ -320,6 +320,85 @@ void main() {
     );
 
     test(
+      'a failed ACK commit preserves the packet and rolls back the marker',
+      () {
+        stage(outbox);
+        var delivered = 0;
+        final route = QueuedDelivery(outbox, mac, () => delivered++);
+        db.execute('''
+        CREATE TRIGGER interrupt_cleanup BEFORE DELETE ON sync_pending BEGIN
+          SELECT RAISE(ABORT, 'write failed');
+        END
+      ''');
+        expect(
+          () => route.confirm(operation, inFlight: true),
+          throwsA(
+            isA<SqliteException>().having(
+              (e) => e.parametersToStatement,
+              'redacted',
+              isNull,
+            ),
+          ),
+        );
+        expect(db.autocommit, isTrue);
+        expect(delivered, 0);
+        expect(outbox.pendingCount, 1);
+        expect(outbox.settlementCount, 0);
+        db.execute('DROP TRIGGER interrupt_cleanup');
+        expect(route.confirm(operation, inFlight: false), isFalse);
+        expect(route.confirm(operation, inFlight: true), isTrue);
+        expect(route.confirm(operation, inFlight: true), isFalse);
+        expect(delivered, 1);
+        expect(outbox.pendingCount, 0);
+        expect(outbox.settlementCount, 1);
+        expect(outbox.nextSettlement(mac), operation);
+        expect(db.userVersion, 16);
+      },
+    );
+
+    test(
+      'settlements respect profile, sender, recipient and original expiry',
+      () {
+        final other = attach(owner: second);
+        final otherSender = attach(sender: tablet);
+        addTearDown(other.close);
+        addTearDown(otherSender.close);
+        for (final queue in [outbox, other, otherSender]) {
+          stage(queue);
+          expect(
+            QueuedDelivery(queue, mac, null).confirm(operation, inFlight: true),
+            isTrue,
+          );
+        }
+        stage(outbox, device: tablet);
+        expect(
+          QueuedDelivery(
+            outbox,
+            tablet,
+            null,
+          ).confirm(operation, inFlight: true),
+          isTrue,
+        );
+        expect(outbox.settlementCount, 2);
+        expect(outbox.clearSettlement(mac, second), isFalse);
+        outbox.discardPeer(tablet);
+        expect(outbox.nextSettlement(tablet), isNull);
+        expect(outbox.nextSettlement(mac), operation);
+        outbox.clear();
+        expect(outbox.settlementCount, 0);
+        expect(other.settlementCount, 1);
+        expect(otherSender.settlementCount, 1);
+        db.execute('UPDATE sync_settlements SET expires_at = 0');
+        final reopened = attach(owner: second);
+        addTearDown(reopened.close);
+        expect(reopened.settlementCount, 0);
+        expect(otherSender.settlementCount, 1);
+        expect(otherSender.clearSettlement(mac, operation), isTrue);
+        expect(otherSender.clearSettlement(mac, operation), isFalse);
+      },
+    );
+
+    test(
       'ACK, discard and clear are scoped by profile, sender and recipient',
       () async {
         final other = attach(owner: second);

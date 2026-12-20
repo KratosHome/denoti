@@ -35,7 +35,7 @@ export interface QueueStore {
   pendingSenders(auth: Principal): Promise<string[]>;
   nextChange(auth: Principal, from: string): Promise<QueuedChange | null>;
   acknowledge(auth: Principal, from: string, operationId: string, ciphertext: Buffer): Promise<boolean>;
-  settle(auth: Principal, to: string, operationId: string): Promise<void>;
+  settle(auth: Principal, to: string, operationId: string): Promise<boolean>;
   purgeQueue(): Promise<number>;
 }
 
@@ -104,9 +104,17 @@ const inbox = `
     AND d.trusted_at IS NOT NULL AND d.revoked_at IS NULL
 `;
 
-// Keep a verified sender's key visible to its recipient until the last queued
-// change is acknowledged. This exception never authorizes a new upload.
-const visibleDevice = `((${liveDevice}) OR d.id IN (SELECT q.sender_id ${inbox}))`;
+// Preserve the key needed to open an incoming change or recover an ACK for
+// this device's outgoing change. Neither exception authorizes a new upload.
+const visibleDevice = `(
+  (${liveDevice}) OR d.id IN (SELECT q.sender_id ${inbox})
+  OR (d.trusted_at IS NOT NULL AND d.revoked_at IS NULL AND EXISTS (${trustedSession}) AND EXISTS (
+    SELECT 1 FROM denoti.sync_queue q
+     WHERE q.profile_id = $1 AND q.sender_id = $2 AND q.recipient_id = d.id
+       AND q.receipt IS NOT NULL AND q.expires_at > statement_timestamp()
+  ))
+)`;
+const queueKey = 'profile_id = $1 AND sender_id = $2 AND recipient_id = $3 AND operation_id = $4';
 
 async function hasTrustedDevice(client: PoolClient, profileId: string) {
   const result = await client.query(`
@@ -353,17 +361,17 @@ export class PostgresStore implements TrustStore {
     return transaction(this.pool, async client => {
       // The same profile lock covers revocation, queue limits and insertion order.
       if (!await authorize(client, auth)) return null;
-      const target = await client.query(`
-        SELECT 1 FROM denoti.devices d
-         WHERE d.profile_id = $1 AND d.id = $2 AND d.trusted_at IS NOT NULL AND ${liveDevice}
+      const target = await client.query<{ live: boolean }>(`
+        SELECT (${liveDevice}) AS live FROM denoti.devices d
+         WHERE d.profile_id = $1 AND d.id = $2 AND d.trusted_at IS NOT NULL AND d.revoked_at IS NULL
       `, [auth.profileId, to]);
       if (!target.rowCount) return null;
-      const key = 'profile_id = $1 AND sender_id = $2 AND recipient_id = $3 AND operation_id = $4';
       const { rows } = await client.query<{ digest: Buffer; receipt: Buffer | null; expires_at: Date }>(`
         SELECT digest, receipt, expires_at FROM denoti.sync_queue
-         WHERE ${key} AND expires_at > statement_timestamp()
+         WHERE ${queueKey} AND expires_at > statement_timestamp()
       `, ids);
       const existing = rows[0];
+      if (!target.rows[0]!.live && !existing?.receipt) return null;
       if (existing) {
         if (!existing.digest.equals(digest)) return null;
         if (existing.receipt) return { type: 'ack', ciphertext: existing.receipt };
@@ -377,7 +385,7 @@ export class PostgresStore implements TrustStore {
         HAVING count(*) < $2 AND COALESCE(sum(octet_length(ciphertext)), 0) <= $3
       `, [auth.profileId, MAX_QUEUE_ROWS, MAX_QUEUE_BYTES - ciphertext.length]);
       if (!room.rowCount) return null;
-      await client.query(`DELETE FROM denoti.sync_queue WHERE ${key} AND expires_at <= statement_timestamp()`, ids);
+      await client.query(`DELETE FROM denoti.sync_queue WHERE ${queueKey} AND expires_at <= statement_timestamp()`, ids);
       const result = await client.query<{ expires_at: Date }>(`
         INSERT INTO denoti.sync_queue (profile_id, sender_id, recipient_id, operation_id, digest, ciphertext)
         VALUES ($1, $2, $3, $4, $5, $6) RETURNING expires_at
@@ -420,11 +428,21 @@ export class PostgresStore implements TrustStore {
   }
 
   async settle(auth: Principal, to: string, operationId: string) {
-    await this.pool.query(`
-      DELETE FROM denoti.sync_queue
-       WHERE profile_id = $1 AND sender_id = $2 AND recipient_id = $4 AND operation_id = $5
-         AND receipt IS NOT NULL AND EXISTS (${trustedSession})
-    `, [...principalIds(auth), to, operationId]);
+    if (auth.deviceId === to) return false;
+    return transaction(this.pool, async client => {
+      if (!await authorize(client, auth)) return false;
+      const ids = [auth.profileId, auth.deviceId, to, operationId];
+      // A retry after a lost confirmation may find no row. An undelivered
+      // change, even one awaiting expiry cleanup, must never count as cleared.
+      const allowed = await client.query(`
+        SELECT 1 FROM denoti.devices
+         WHERE profile_id = $1 AND id = $3 AND trusted_at IS NOT NULL AND revoked_at IS NULL
+           AND NOT EXISTS (SELECT 1 FROM denoti.sync_queue WHERE ${queueKey} AND ciphertext IS NOT NULL)
+      `, ids);
+      if (!allowed.rowCount) return false;
+      await client.query(`DELETE FROM denoti.sync_queue WHERE ${queueKey} AND receipt IS NOT NULL`, ids);
+      return true;
+    });
   }
 
   async purgeQueue() {

@@ -173,6 +173,7 @@ final class RelayClient implements TrustedSyncPeer {
       if (delivery.outbox != outbox) throw StateError('Different sync outbox');
       return delivery.flush(
         connected: () => _session == session && canDeliver,
+        settle: () => _settle(session, delivery),
         submit: _submit,
         schedule: () => session.onPresence?.call(),
       );
@@ -183,6 +184,48 @@ final class RelayClient implements TrustedSyncPeer {
       backup: session.backup,
       maxPackets: session.automatic ? 8 : null,
     );
+  }
+
+  // Keep one cleanup request in flight per peer. A receipt can arrive while
+  // another change is being submitted, so this never blocks the receive loop.
+  Future<bool> _settle(_Session session, QueuedDelivery delivery) =>
+      session.cleaning[deviceId] ??= _drainSettlements(session, delivery)
+          .whenComplete(() {
+            session.cleaning.remove(deviceId);
+          });
+
+  Future<bool> _drainSettlements(
+    _Session session,
+    QueuedDelivery delivery,
+  ) async {
+    bool active() => _session == session && canDeliver;
+    try {
+      final outbox = delivery.outbox;
+      for (var i = 0; i < 8 && active(); i++) {
+        final id = outbox.nextSettlement(deviceId);
+        if (id == null) return true;
+        if (!_uuid.hasMatch(id)) throw const FormatException();
+        await session.pace();
+        if (!active()) return false;
+        final pending = session.settlements[deviceId] = _Settlement(id);
+        session.socket!.add(
+          jsonEncode({
+            'type': 'settled',
+            'to': deviceId,
+            'operationId': id,
+            'confirm': true,
+          }),
+        );
+        if (!await pending.cleared.future.timeout(timeout)) return false;
+      }
+      if (active()) session.onPresence?.call();
+      return active();
+    } on Object {
+      // The durable marker survives a timeout, failed write or socket loss.
+      return false;
+    } finally {
+      session.settlements.remove(deviceId);
+    }
   }
 
   @override
@@ -339,10 +382,29 @@ final class RelayClient implements TrustedSyncPeer {
       }
       return;
     }
+    if (type == 'cleared') {
+      if (!session.queuedDelivery || message.length != 3) {
+        throw const FormatException();
+      }
+      final peer = message['deviceId'] as String;
+      if (!_uuid.hasMatch(peer)) throw const FormatException();
+      final request = session.settlements[peer];
+      if (request == null || request.id != id) return;
+      final removed = session.deliveries[peer]!.outbox.clearSettlement(
+        peer,
+        id,
+      );
+      session.finishSettlement(peer, removed);
+      return;
+    }
     if (type == 'unavailable') {
       if (message.length != 3) throw const FormatException();
       final peer = message['deviceId'] as String;
-      if (session.pending[peer]?.id == id) session.finish(peer, null);
+      if (session.settlements[peer]?.id == id) {
+        session.finishSettlement(peer, false);
+      } else if (session.pending[peer]?.id == id) {
+        session.finish(peer, null);
+      }
       return;
     }
     if (message.length != 4 || (type != 'change' && type != 'ack')) {
@@ -386,10 +448,6 @@ final class RelayClient implements TrustedSyncPeer {
     if (_session != session || !canDeliver) return;
     if (type == 'ack') {
       if (delivery != null) {
-        // Pace before committing so a disconnect while waiting retains the
-        // original envelope. The same operation may now be in flight again.
-        await session.pace();
-        if (_session != session || !canDeliver) return;
         final current = session.pending[deviceId];
         if (!delivery.confirm(
           id,
@@ -398,9 +456,7 @@ final class RelayClient implements TrustedSyncPeer {
           return;
         }
         if (_session != session || !canDeliver) return;
-        session.socket!.add(
-          jsonEncode({'type': 'settled', 'to': deviceId, 'operationId': id}),
-        );
+        unawaited(_settle(session, delivery));
       }
       if (session.pending[deviceId]?.id == id) {
         session.finish(deviceId, const SubmissionResult.delivered());
@@ -418,6 +474,7 @@ final class RelayClient implements TrustedSyncPeer {
     for (final route in session.routes.values) {
       route._session = null;
       session.finish(route.deviceId, null);
+      session.finishSettlement(route.deviceId, false);
     }
     session.http.close(force: true);
     if (!session.ready.isCompleted) {
@@ -441,6 +498,12 @@ final class RelayClient implements TrustedSyncPeer {
   }
 }
 
+final class _Settlement {
+  _Settlement(this.id);
+  final String id;
+  final cleared = Completer<bool>();
+}
+
 final class _Pending {
   _Pending(this.id);
   final String id;
@@ -458,6 +521,8 @@ final class _Session {
   );
   final bool queuedDelivery;
   final deliveries = <String, QueuedDelivery>{};
+  final cleaning = <String, Future<bool>>{};
+  final settlements = <String, _Settlement>{};
   final BackupDecision backup;
   final Map<String, RelayClient> routes;
   final bool Function()? _active;
@@ -478,6 +543,10 @@ final class _Session {
     final delay = _nextSend - now;
     _nextSend = (delay > 0 ? _nextSend : now) + 40;
     if (delay > 0) await Future<void>.delayed(Duration(milliseconds: delay));
+  }
+
+  void finishSettlement(String peer, bool cleared) {
+    settlements.remove(peer)?.cleared.complete(cleared);
   }
 
   void finish(String peer, SubmissionResult? receipt) {

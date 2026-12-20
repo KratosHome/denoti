@@ -5,7 +5,9 @@ import type { Principal, TrustStore } from './store.js';
 export const MAX_FRAME = 96 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 type Envelope = { type: 'change' | 'ack'; to: string; operationId: string; ciphertext: string };
-type Frame = Envelope | { type: 'settled' | 'defer'; to: string; operationId: string };
+type Frame = Envelope
+  | { type: 'settled'; to: string; operationId: string; confirm?: true }
+  | { type: 'defer'; to: string; operationId: string };
 
 function decode(raw: RawData, queued: boolean): Frame | null {
   let frame;
@@ -20,6 +22,9 @@ function decode(raw: RawData, queued: boolean): Frame | null {
       typeof operationId !== 'string' || !UUID.test(operationId)) return null;
   const fields = Object.keys(frame).length;
   if (queued && fields === 3 && (type === 'settled' || type === 'defer')) return { type, to, operationId };
+  if (queued && fields === 4 && type === 'settled' && frame.confirm === true) {
+    return { type, to, operationId, confirm: true };
+  }
   if (fields !== 4 || (type !== 'change' && type !== 'ack') || typeof ciphertext !== 'string') return null;
   // Only structural checks are possible here. The endpoints authenticate the envelope.
   const bytes = Buffer.from(ciphertext, 'base64');
@@ -150,7 +155,11 @@ export class Relay {
     if (!await this.validate(sender)) return;
     if (!('ciphertext' in frame)) {
       if (frame.type === 'defer') return inbox.defer(frame.to, frame.operationId);
-      return this.store.settle(sender.auth, frame.to, frame.operationId);
+      const cleared = await this.store.settle(sender.auth, frame.to, frame.operationId);
+      if (frame.confirm && this.current(sender)) {
+        send(sender, { type: cleared ? 'cleared' : 'unavailable', deviceId: frame.to, operationId: frame.operationId });
+      }
+      return;
     }
     const { to, operationId, ciphertext } = frame;
     const from = sender.auth.deviceId;
@@ -158,9 +167,16 @@ export class Relay {
     if (frame.type === 'ack') {
       if (!await inbox.acknowledge(to, operationId, bytes)) return;
       const original = this.peers.get(to);
-      if (original?.inbox && original.auth.profileId === sender.auth.profileId &&
-          await this.validate(original)) {
-        send(original, { type: 'ack', from, operationId, ciphertext });
+      if (original?.inbox && original.auth.profileId === sender.auth.profileId) {
+        try {
+          if (await this.validate(original)) {
+            send(original, { type: 'ack', from, operationId, ciphertext });
+          }
+        } catch {
+          // The ACK is committed. Reconnecting the original sender makes it
+          // replay the envelope and recover the receipt without another edit.
+          original.socket.terminate();
+        }
       }
       return;
     }

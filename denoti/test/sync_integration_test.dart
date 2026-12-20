@@ -727,7 +727,7 @@ void main() {
     timeout: const Timeout(Duration(seconds: 90)),
   );
   test(
-    'Queued edits arrive on cold start and return without overlapping sessions',
+    'Queued edits arrive on cold start and interrupted settlement resumes without overlap',
     () {
       return HttpOverrides.runWithHttpOverrides(() async {
         final (phone, desktop) = await pairedJournals(credentials!);
@@ -775,12 +775,21 @@ void main() {
         await until(() => desktop.sync.queuedCount == 1);
         expect(desktop.sync.pendingCount, 1);
         await desktop.close();
+        final db = sqlite3.open(
+          '${desktop.directory.path}/denoti.sqlite',
+          mode: OpenMode.readOnly,
+        );
+        addTearDown(db.close);
+        final queued = db
+            .select('SELECT operation_id, queued_until FROM sync_pending')
+            .single;
 
         await phone.reopen();
         expect(phone.sync.queuedCount, 2);
         await until(
           () =>
               phone.sync.pendingCount == 0 &&
+              phone.sync.settlementCount == 0 &&
               phone.store.notes().single.body == 'Edited on desktop',
         );
         expect(phone.store.notes().single.id, original.id);
@@ -791,8 +800,46 @@ void main() {
 
         await desktop.reopen();
         expect(desktop.sync.queuedCount, 1);
-        await until(() => desktop.sync.pendingCount == 0);
+        // Invalidate the socket synchronously after the ACK transaction
+        // commits, before the client can send the final settled frame.
+        var interrupted = false;
+        void interrupt() {
+          if (desktop.sync.pendingCount == 0 &&
+              desktop.sync.settlementCount > 0) {
+            interrupted = true;
+            desktop.channel.pause();
+          }
+        }
+
+        desktop.sync.revision.addListener(interrupt);
+        await until(() => interrupted);
+        desktop.sync.revision.removeListener(interrupt);
+        expect(desktop.sync.pendingCount, 0);
+        expect(desktop.sync.settlementCount, 1);
+        await desktop.close();
+
+        // The only remaining delivery state is routing metadata and expiry.
+        expect(db.select('SELECT 1 FROM sync_pending'), isEmpty);
+        expect(db.select('SELECT * FROM sync_settlements').single, {
+          'profile_id': desktop.trust.profileId,
+          'local_device_id': desktop.trust.deviceId,
+          'device_id': phone.trust.deviceId,
+          'operation_id': queued['operation_id'],
+          'expires_at': queued['queued_until'],
+        });
+        await desktop.coldStart((session) async {
+          session.resume(desktop.store);
+          await until(
+            () => db.select('SELECT 1 FROM sync_settlements').isEmpty,
+          );
+          expect(db.select('SELECT 1 FROM sync_pending'), isEmpty);
+        });
+
+        await desktop.reopen();
+        expect(desktop.sync.pendingCount, 0);
+        expect(desktop.sync.settlementCount, 0);
         expect(desktop.store.notes().single.id, note.id);
+        expect(desktop.store.notes().single.body, 'Edited on desktop');
         expect(desktop.store.plansBetween(day, day), hasLength(1));
         expect(desktop.sync.conflicts, isEmpty);
         await desktop.close();

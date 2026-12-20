@@ -38,6 +38,8 @@ Future<void> _until(bool Function() done) async {
 
 typedef _Operation = ({String from, String to, String id});
 
+enum _Drop { queued, ack, settled, cleared }
+
 /// Loopback-only relay: identity and presence are simulated, but every pair
 /// derives its own key and uses the production HTTP and WebSocket clients.
 class _Network {
@@ -52,12 +54,14 @@ class _Network {
   final _inFlight = <(String, String), String>{};
   final changes = <String>[];
   final deliveries = <String>[];
+  final settlementAttempts = <_Operation>[];
   final settled = <String>[];
+  final cleared = <String>[];
   final reports = <Object?>[];
   late final HttpServer server;
   late final Uri origin;
   int upgrades = 0;
-  bool dropReceipt = false;
+  _Drop? drop;
 
   Future<void> start() async {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -82,6 +86,14 @@ class _Network {
     _presence(id, false);
     paths.remove(id);
     _inFlight.removeWhere((pair, _) => pair.$2 == id);
+  }
+
+  bool _disconnectAt(_Drop frame, String id, WebSocket socket) {
+    if (drop != frame) return false;
+    drop = null;
+    _remove(id);
+    unawaited(socket.close());
+    return true;
   }
 
   // Each direction advances only after the recipient acknowledges its head.
@@ -152,6 +164,10 @@ class _Network {
           ),
         );
         expect(data['ciphertext'], packet.ciphertext);
+        if (_disconnectAt(_Drop.queued, id, socket)) {
+          _drain(target);
+          return;
+        }
         socket.add(
           jsonEncode({
             'type': 'queued',
@@ -163,21 +179,31 @@ class _Network {
         _drain(target);
       case 'ack':
         expect(_inFlight.remove((target, id)), operation);
-        if (dropReceipt) {
-          dropReceipt = false;
-          _remove(id);
-          unawaited(socket.close());
-          return;
-        }
+        if (_disconnectAt(_Drop.ack, id, socket)) return;
         final original = (from: target, to: id, id: operation);
         expect(queue.remove(original), isNotNull);
         receipts[original] = data['ciphertext'] as String;
         _ack(original);
         _drain(id);
       case 'settled':
-        expect(data.keys, unorderedEquals(['type', 'operationId']));
-        expect(receipts.remove(op), isNotNull);
-        settled.add(operation);
+        expect(data, {
+          'type': 'settled',
+          'operationId': operation,
+          'confirm': true,
+        });
+        settlementAttempts.add(op);
+        if (_disconnectAt(_Drop.settled, id, socket)) return;
+        expect(queue.containsKey(op), isFalse);
+        if (receipts.remove(op) != null) settled.add(operation);
+        if (_disconnectAt(_Drop.cleared, id, socket)) return;
+        cleared.add(operation);
+        socket.add(
+          jsonEncode({
+            'type': 'cleared',
+            'deviceId': target,
+            'operationId': operation,
+          }),
+        );
       default:
         fail('Unexpected relay frame');
     }
@@ -585,6 +611,36 @@ void main() {
   );
 
   test(
+    'Lost queued retries the same ciphertext and delivers once',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      net.drop = _Drop.queued;
+      sender.store.putArea(_reading);
+      await sender.channel.enable();
+      await _until(() => sender.channel.sync.queuedCount == 1);
+      final op = net.queue.keys.single;
+      expect(net.changes, [op.id, op.id]);
+      expect(net.deliveries, isEmpty);
+      expect(sender.channel.sync.pendingCount, 1);
+      expect(sender.channel.sync.settlementCount, 0);
+
+      await receiver.channel.enable();
+      await _until(
+        () =>
+            net.cleared.isNotEmpty && sender.channel.sync.settlementCount == 0,
+      );
+      expect(net.deliveries, [op.id]);
+      expect(net.settlementAttempts, [op]);
+      expect(net.receipts, isEmpty);
+      expect(sender.channel.sync.pendingCount, 0);
+      expect(
+        receiver.store.listAreas().where((a) => a.name == 'Reading'),
+        hasLength(1),
+      );
+    }),
+  );
+
+  test(
     'A dropped receipt retries after reconnect, then pause preserves later changes',
     () => _withPeers(2, (net, clients) async {
       final sender = clients.first, receiver = clients.last;
@@ -598,7 +654,7 @@ void main() {
               p.channel.sync.pendingCount == 0,
         ),
       );
-      net.dropReceipt = true;
+      net.drop = _Drop.ack;
       sender.store.putArea(_reading);
       await _until(
         () =>
@@ -628,6 +684,65 @@ void main() {
       );
     }),
   );
+
+  for (final loss in [_Drop.settled, _Drop.cleared]) {
+    test(
+      'Lost ${loss.name} retries only receipt cleanup with the recipient offline',
+      () => _withPeers(2, (net, clients) async {
+        final sender = clients.first, receiver = clients.last;
+        for (final client in clients) {
+          await client.channel.enable();
+        }
+        await _until(
+          () => clients.every(
+            (client) => client.channel.delivery.value == DeliveryState.online,
+          ),
+        );
+
+        // Keep the next authorization offline until the interrupted state is checked.
+        sender.api.offline = true;
+        net.drop = loss;
+        sender.store.putArea(_reading);
+        await _until(
+          () =>
+              net.drop == null &&
+              sender.channel.delivery.value == DeliveryState.retrying,
+        );
+        final op = (from: sender.id, to: receiver.id, id: net.changes.single);
+        expect(net.settlementAttempts, [op]);
+        expect(net.queue, isEmpty);
+        expect(net.receipts.containsKey(op), loss == _Drop.settled);
+        expect(net.cleared, isEmpty);
+        expect(sender.channel.sync.pendingCount, 0);
+        expect(sender.channel.sync.queuedCount, 0);
+        expect(sender.channel.sync.settlementCount, 1);
+        expect(receiver.has('Reading'), isTrue);
+        receiver.channel.close();
+        await _until(() => net.sockets.isEmpty);
+
+        sender.api.offline = false;
+        if (loss == _Drop.cleared) await sender.restoreOffline();
+        await _until(
+          () =>
+              net.cleared.isNotEmpty &&
+              sender.channel.sync.settlementCount == 0,
+        );
+        expect(net.sockets.keys, [sender.id]);
+        expect(net.settlementAttempts, [op, op]);
+        expect(net.settled, [op.id]);
+        expect(net.cleared, [op.id]);
+        expect(net.receipts, isEmpty);
+        expect(net.changes, [op.id]);
+        expect(net.deliveries, [op.id]);
+        for (final client in clients) {
+          expect(
+            client.store.listAreas().where((a) => a.name == 'Reading'),
+            hasLength(1),
+          );
+        }
+      }),
+    );
+  }
 
   test(
     'Offline restart keeps ciphertext and retries renewal without another user gesture',

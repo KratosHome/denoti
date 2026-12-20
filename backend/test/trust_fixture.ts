@@ -5,7 +5,7 @@ export const noTrust: Omit<TrustStore, keyof AuthStore> = {
   async pendingSenders() { return []; },
   async nextChange() { return null; },
   async acknowledge() { return false; },
-  async settle() {},
+  async settle() { return false; },
   async purgeQueue() { return 0; },
   async trustDevices() { return []; },
   async enroll() { return false; },

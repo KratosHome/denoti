@@ -261,6 +261,28 @@ void main() {
       online = false;
     });
 
+    const settlement = {
+      'type': 'settled',
+      'to': _bob,
+      'operationId': _operation,
+      'confirm': true,
+    };
+
+    void cleared({String peer = _bob, String id = _operation}) {
+      relay.add(
+        jsonEncode({'type': 'cleared', 'deviceId': peer, 'operationId': id}),
+      );
+    }
+
+    // A presence frame is processed after all earlier frames on this socket.
+    Future<void> changePresence() async {
+      final next = !client.isOnline;
+      relay.add(
+        jsonEncode({'type': 'presence', 'deviceId': _bob, 'online': next}),
+      );
+      await _until(() => client.isOnline == next);
+    }
+
     Future<void> queueOfflineChange() async {
       await enqueue();
       await connect(queuedDelivery: true);
@@ -273,6 +295,7 @@ void main() {
       expect(await delivery, 0);
       expect(queue.pendingCount, 1);
       expect(queue.queuedCount, 1);
+      expect(queue.settlementCount, 0);
     }
 
     test(
@@ -347,15 +370,95 @@ void main() {
         expect(await client.flush(queue), 0);
         expect(sent, hasLength(1));
 
+        cleared();
+        await changePresence();
+        expect(queue.pendingCount, 1);
+        expect(queue.queuedCount, 1);
+
         await send('ack');
         await _until(() => sent.length == 2);
-        expect(sent.last, {
-          'type': 'settled',
-          'to': _bob,
-          'operationId': _operation,
-        });
+        expect(sent.last, settlement);
         expect(queue.pendingCount, 0);
         expect(queue.queuedCount, 0);
+        expect(queue.settlementCount, 1);
+
+        cleared(peer: _another);
+        cleared(id: _another);
+        await changePresence();
+        expect(queue.settlementCount, 1);
+        cleared();
+        await _until(() => queue.settlementCount == 0);
+      },
+    );
+
+    test(
+      'a lost cleanup confirmation retries only settled after a disk restart',
+      () async {
+        final directory = Directory.systemTemp.createTempSync('denoti-relay-');
+        queue.close();
+        queue = SyncOutbox.open(directory);
+        addTearDown(() async {
+          await client.close();
+          queue.close();
+          directory.deleteSync(recursive: true);
+        });
+        await queueOfflineChange();
+        await send('ack');
+        await _until(() => sent.length == 2);
+        expect(sent.last, settlement);
+        await client.close();
+        queue.close();
+
+        queue = SyncOutbox.open(directory);
+        expect(queue.pendingCount, 0);
+        expect(queue.queuedCount, 0);
+        expect(queue.settlementCount, 1);
+        await connect(queuedDelivery: true);
+        cleared();
+        await changePresence();
+        expect(queue.settlementCount, 1);
+        expect(sent, hasLength(2));
+
+        var finished = false;
+        final retry = client.flush(queue).whenComplete(() {
+          finished = true;
+        });
+        await _until(() => sent.length == 3);
+        expect(sent.last, settlement);
+        cleared(id: _another);
+        await changePresence();
+        expect(finished, isFalse);
+        expect(queue.settlementCount, 1);
+        cleared();
+        expect(await retry, 0);
+        expect(queue.settlementCount, 0);
+        expect(await client.flush(queue), 0);
+        await client.close();
+        expect(sent, hasLength(3));
+        queue.close();
+        queue = SyncOutbox.open(directory);
+        expect(queue.pendingCount, 0);
+        expect(queue.settlementCount, 0);
+      },
+    );
+
+    test(
+      'an invalid cleanup confirmation preserves the settlement marker',
+      () async {
+        await queueOfflineChange();
+        await send('ack');
+        await _until(() => sent.length == 2);
+        relay.add(
+          jsonEncode({
+            'type': 'cleared',
+            'deviceId': _bob,
+            'operationId': _operation,
+            'extra': true,
+          }),
+        );
+        await _until(() => !client.connected);
+        expect(queue.pendingCount, 0);
+        expect(queue.settlementCount, 1);
       },
     );
 
@@ -367,6 +470,7 @@ void main() {
         await _until(() => !client.connected);
         expect(queue.pendingCount, 1);
         expect(queue.queuedCount, 1);
+        expect(queue.settlementCount, 0);
         expect(sent, hasLength(1));
       },
     );
@@ -381,10 +485,12 @@ void main() {
         await _until(() => sent.length == 2);
         expect(sent.last, sent.first);
         await send('ack');
-        expect(await replay, 1);
         await _until(() => sent.length == 3);
-        expect(sent.last['type'], 'settled');
+        expect(sent.last, settlement);
+        cleared();
+        expect(await replay, 1);
         expect(queue.pendingCount, 0);
+        await _until(() => queue.settlementCount == 0);
       },
     );
 
@@ -402,14 +508,16 @@ void main() {
         expect(sent.last['operationId'], _another);
         await send('ack');
         await _until(() => sent.length == 3);
-        expect(sent.last['type'], 'settled');
-        expect(sent.last['operationId'], _operation);
+        expect(sent.last, settlement);
         expect(queue.pendingCount, 1);
         expect(queue.queuedCount, 0);
+        expect(queue.settlementCount, 1);
+        cleared();
         queued(_another);
         await delivery;
         expect(queue.pendingCount, 1);
         expect(queue.queuedCount, 1);
+        expect(queue.settlementCount, 0);
       },
     );
   });

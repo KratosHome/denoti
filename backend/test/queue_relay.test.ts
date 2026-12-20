@@ -55,9 +55,9 @@ async function fixture(t: TestContext) {
     owners.push(owner);
     return result.devices;
   }
-  async function restart() {
+  async function restart(serverStore = new PostgresStore(pool)) {
     await stop();
-    app = await buildApp(new PostgresStore(pool));
+    app = await buildApp(serverStore);
     url = await app.listen({ host: '127.0.0.1', port: 0 });
   }
   function socket(headers: Record<string, string>, path = '/v2/sync') {
@@ -170,6 +170,92 @@ test('v2 settlement removes only a receipt belonging to the original sender', op
   sender.send(settled);
   await sender.enqueue(barrier);
   assert.deepEqual(await rows(), []);
+});
+
+test('a failed sender check after ACK commit triggers receipt recovery', options, async t => {
+  const { phone, mac, connect, store, restart } = await fixture(t);
+  await restart(store);
+  const sender = await connect(phone);
+  const packet = change(mac);
+  await sender.enqueue(packet);
+  const receiver = await connect(mac, [phone]);
+  assert.deepEqual(await receiver.next(), forwarded(phone, packet));
+  const trusted = store.trusted.bind(store);
+  let interrupted = false;
+  store.trusted = async principal => {
+    if (!interrupted && principal.deviceId === phone.deviceId) {
+      interrupted = true;
+      throw new Error('Transient lookup failure');
+    }
+    return trusted(principal);
+  };
+  const receipt = ack(phone, packet);
+  const disconnected = once(sender.ws, 'close');
+  receiver.send(receipt);
+  await disconnected;
+  assert.equal(interrupted, true);
+  assert.deepEqual(await receiver.next(), { type: 'presence', deviceId: phone.deviceId, online: false });
+  const resumed = await connect(phone, [mac]);
+  resumed.send(packet);
+  assert.deepEqual(await resumed.next(), forwarded(mac, receipt));
+  resumed.send({ type: 'settled', to: mac.deviceId, operationId: packet.operationId, confirm: true });
+  assert.deepEqual(await resumed.next(), { type: 'cleared', deviceId: mac.deviceId, operationId: packet.operationId });
+});
+
+test('confirmed settlement survives a lost response and cannot discard an undelivered change', options, async t => {
+  const { phone, mac, connect, pair, restart, pool } = await fixture(t);
+  const [foreign] = await pair();
+  const packet = change(mac);
+  const settle = { type: 'settled', to: packet.to, operationId: packet.operationId, confirm: true };
+  const cleared = { type: 'cleared', deviceId: packet.to, operationId: packet.operationId };
+  const sender = await connect(phone);
+  await sender.enqueue(packet);
+  sender.send(settle);
+  assert.deepEqual(await sender.next(), unavailable(packet));
+  sender.send({ ...settle, to: foreign.deviceId });
+  assert.deepEqual(await sender.next(), unavailable({ ...packet, to: foreign.deviceId }));
+
+  const receiver = await connect(mac, [phone]);
+  assert.deepEqual(await sender.next(), { type: 'presence', deviceId: mac.deviceId, online: true });
+  assert.deepEqual(await receiver.next(), forwarded(phone, packet));
+  const receipt = ack(phone, packet);
+  receiver.send(receipt);
+  assert.deepEqual(await sender.next(), forwarded(mac, receipt));
+
+  const dropped = once(sender.ws, 'message');
+  sender.send(settle);
+  // Observe the wire response but simulate losing it before the sender records it.
+  assert.deepEqual(JSON.parse((await dropped)[0].toString()), cleared);
+  const result = await pool.query(`
+    SELECT 1 FROM denoti.sync_queue WHERE sender_id = $1 AND recipient_id = $2 AND operation_id = $3
+  `, [phone.deviceId, mac.deviceId, packet.operationId]);
+  assert.equal(result.rowCount, 0);
+  await restart();
+  const resumed = await connect(phone);
+  resumed.send(settle);
+  assert.deepEqual(await resumed.next(), cleared);
+  resumed.send(settle);
+  assert.deepEqual(await resumed.next(), cleared);
+});
+
+test('only a v2 settlement may request confirmation and only with the literal true', options, async t => {
+  const { phone, mac, connect } = await fixture(t);
+  const settle = { type: 'settled', to: mac.deviceId, operationId: randomUUID(), confirm: true };
+  for (const [path, frame] of [
+    ['/v1/sync', settle],
+    ['/v2/sync', { ...settle, confirm: false }],
+    ['/v2/sync', { ...settle, confirm: 'true' }],
+    ['/v2/sync', { ...settle, confirm: 1 }],
+    ['/v2/sync', { ...settle, type: 'defer' }],
+    ['/v2/sync', { ...settle, ciphertext: '' }],
+    ['/v2/sync', { ...settle, from: phone.deviceId }],
+    ['/v2/sync', { ...settle, to: phone.deviceId }],
+  ] as const) {
+    const invalid = await connect(phone, [], path);
+    const closed = once(invalid.ws, 'close');
+    invalid.send(frame);
+    assert.equal((await closed)[0], 1008);
+  }
 });
 
 test('defer frees a busy inbox for other senders despite concurrent notifications', async t => {

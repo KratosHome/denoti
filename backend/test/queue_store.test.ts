@@ -3,7 +3,7 @@ import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { Pool } from 'pg';
 import { buildApp } from '../src/app.js';
-import { migrate, PostgresStore, provisionPair } from '../src/store.js';
+import { migrate, PostgresStore, provisionPair, type Principal } from '../src/store.js';
 
 const connectionString = process.env.DENOTI_TEST_DATABASE_URL;
 
@@ -33,6 +33,22 @@ test('PostgreSQL deferred delivery', {
   const count = async (profileId: string) => (await pool.query(
     'SELECT 1 FROM denoti.sync_queue WHERE profile_id = $1', [profileId],
   )).rowCount;
+  const enrollThird = async (owner: Principal) => {
+    const identity = { provider: 'google', issuer: 'https://google.invalid', subject: randomUUID() } as const;
+    assert.ok(await store.link(owner, identity));
+    const third = await store.signIn(identity, 'linux');
+    const key = generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x!;
+    assert.ok(await store.enroll(third, key));
+    return { third, key };
+  };
+  const expireGrants = async (device: Principal) => {
+    await pool.query(`
+      UPDATE denoti.sessions SET created_at = now() - interval '31 days', expires_at = now() - interval '30 days',
+             refresh_expires_at = now() - interval '1 hour'
+       WHERE id = $1
+    `, [device.sessionId]);
+    assert.equal(await store.active(device), false);
+  };
 
   await t.test('concurrent retries preserve one deadline and only the original bytes recover the receipt', async () => {
     const { phone, mac, profileId } = await pair();
@@ -59,31 +75,57 @@ test('PostgreSQL deferred delivery', {
   await t.test('only trusted devices in the same profile can exchange each recipient’s own copy', async () => {
     const { phone, mac, profileId } = await pair();
     const { phone: foreign } = await pair();
-    const identity = { provider: 'google', issuer: 'https://google.invalid', subject: randomUUID() } as const;
-    assert.ok(await store.link(phone, identity));
-    const third = await store.signIn(identity, 'linux');
-    const key = generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x!;
-    assert.ok(await store.enroll(third, key));
+    const { third, key } = await enrollThird(phone);
     const id = randomUUID(), change = randomBytes(29), other = randomBytes(30), receipt = randomBytes(28);
     assert.ok(await store.enqueue(phone, mac.deviceId, id, change));
     for (const invalid of [foreign, third, { ...mac, sessionId: phone.sessionId }]) {
       assert.equal(await store.enqueue(invalid, phone.deviceId, id, other), null);
+      assert.equal(await store.settle(invalid, phone.deviceId, id), false);
       assert.deepEqual(await store.pendingSenders(invalid), []);
       assert.equal(await store.nextChange(invalid, phone.deviceId), null);
       assert.equal(await store.acknowledge(invalid, phone.deviceId, id, receipt), false);
     }
     for (const to of [foreign, third, phone]) {
       assert.equal(await store.enqueue(phone, to.deviceId, id, other), null);
+      assert.equal(await store.settle(phone, to.deviceId, id), false);
     }
     assert.ok(await store.approve(phone, third.deviceId, key));
     assert.ok(await store.enqueue(phone, third.deviceId, id, other));
     assert.ok(await store.acknowledge(mac, phone.deviceId, id, receipt));
+    assert.equal(await store.settle(phone, third.deviceId, id), false);
+    assert.deepEqual(await store.enqueue(phone, mac.deviceId, id, change), { type: 'ack', ciphertext: receipt });
     assert.deepEqual(await store.pendingSenders(third), [phone.deviceId]);
     assert.deepEqual(await store.nextChange(third, phone.deviceId), { operationId: id, ciphertext: other });
     assert.ok(await store.revokeDevice(phone, mac.deviceId));
+    assert.equal(await store.enqueue(phone, mac.deviceId, id, change), null);
+    assert.equal(await store.settle(phone, mac.deviceId, id), false);
     assert.equal(await count(profileId), 1);
     assert.ok(await store.deleteProfile(phone));
     assert.equal(await count(profileId), 0);
+  });
+
+  await t.test('settlement is idempotent and scoped to the profile, direction, recipient and operation', async () => {
+    const { phone, mac, profileId } = await pair();
+    const other = await pair();
+    const id = randomUUID(), next = randomUUID(), change = randomBytes(48), receipt = randomBytes(28);
+    for (const [from, to, operation] of [
+      [phone, mac, id], [mac, phone, id], [phone, mac, next], [other.phone, other.mac, id],
+    ] as const) {
+      assert.ok(await store.enqueue(from, to.deviceId, operation, change));
+      assert.equal(await store.settle(from, to.deviceId, operation), false);
+      assert.ok(await store.acknowledge(to, from.deviceId, operation, receipt));
+    }
+    assert.equal(await store.settle({ ...phone, sessionId: mac.sessionId }, mac.deviceId, id), false);
+    assert.equal(await store.settle({ ...phone, profileId: other.profileId }, mac.deviceId, id), false);
+    assert.equal(await count(profileId), 3);
+    const settle = () => store.settle(phone, mac.deviceId, id);
+    assert.deepEqual(await Promise.all([settle(), settle()]), [true, true]);
+    assert.equal(await count(profileId), 2);
+    assert.equal(await count(other.profileId), 1);
+    const saved = { type: 'ack', ciphertext: receipt };
+    assert.deepEqual(await store.enqueue(phone, mac.deviceId, next, change), saved);
+    assert.deepEqual(await store.enqueue(mac, phone.deviceId, id, change), saved);
+    assert.deepEqual(await store.enqueue(other.phone, other.mac.deviceId, id, change), saved);
   });
 
   await t.test('rotation preserves pending changes while logout purges both directions', async () => {
@@ -108,11 +150,7 @@ test('PostgreSQL deferred delivery', {
 
   await t.test('only the pending recipient retains an expired sender in both device lists until ACK', async t => {
     const { phone, mac, profileId, devices } = await pair();
-    const identity = { provider: 'google', issuer: 'https://google.invalid', subject: randomUUID() } as const;
-    assert.ok(await store.link(mac, identity));
-    const third = await store.signIn(identity, 'linux');
-    const key = generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x!;
-    assert.ok(await store.enroll(third, key));
+    const { third, key } = await enrollThird(mac);
     assert.ok(await store.approve(mac, third.deviceId, key));
     const pinned = (await store.trustDevices(mac)).find(d => d.id === phone.deviceId);
     assert.ok(pinned?.trusted);
@@ -131,12 +169,7 @@ test('PostgreSQL deferred delivery', {
       UPDATE denoti.sync_queue SET expires_at = now() - interval '1 second'
        WHERE profile_id = $1 AND recipient_id = $2
     `, [profileId, third.deviceId]);
-    await pool.query(`
-      UPDATE denoti.sessions SET created_at = now() - interval '31 days', expires_at = now() - interval '30 days',
-             refresh_expires_at = now() - interval '1 hour'
-       WHERE id = $1
-    `, [phone.sessionId]);
-    assert.equal(await store.active(phone), false);
+    await expireGrants(phone);
     assert.equal((await store.devices(profileId)).some(d => d.id === phone.deviceId), false);
     assert.deepEqual(await store.devices(profileId, { ...mac, sessionId: third.sessionId }), []);
     assert.deepEqual(await store.devices(randomUUID(), mac), []);
@@ -150,6 +183,41 @@ test('PostgreSQL deferred delivery', {
     assert.ok(await store.acknowledge(mac, phone.deviceId, id, randomBytes(28)));
     assert.equal(await senderIn('/v1/trust', devices[1].token), undefined);
     assert.equal(await senderIn('/v1/devices', devices[1].token), undefined);
+    assert.equal(await store.enqueue(phone, mac.deviceId, id, change), null);
+  });
+
+  await t.test('only the original sender can recover an ACK after recipient grant expiry until settlement', async () => {
+    const { phone, mac, profileId } = await pair();
+    const { third, key } = await enrollThird(phone);
+    assert.ok(await store.approve(phone, third.deviceId, key));
+    const pinned = (await store.trustDevices(phone)).find(d => d.id === mac.deviceId);
+    assert.ok(pinned?.trusted);
+    const id = randomUUID(), pending = randomUUID(), change = randomBytes(88), receipt = randomBytes(28);
+    assert.ok(await store.renew(mac));
+    for (const sender of [phone, third]) {
+      assert.ok(await store.enqueue(sender, mac.deviceId, id, change));
+      assert.ok(await store.acknowledge(mac, sender.deviceId, id, receipt));
+    }
+    assert.ok(await store.enqueue(phone, mac.deviceId, pending, change));
+    await pool.query(`
+      UPDATE denoti.sync_queue SET expires_at = now() - interval '1 second'
+       WHERE profile_id = $1 AND sender_id = $2
+    `, [profileId, third.deviceId]);
+    await expireGrants(mac);
+    const peer = (d: { id: string }) => d.id === mac.deviceId;
+    assert.equal((await store.devices(profileId)).some(peer), false);
+    assert.equal((await store.devices(profileId, third)).some(peer), false);
+    assert.equal((await store.trustDevices(third)).some(peer), false);
+    assert.equal(await store.enqueue(third, mac.deviceId, id, change), null);
+    assert.deepEqual((await store.trustDevices(phone)).find(peer), pinned);
+    assert.deepEqual((await store.devices(profileId, phone)).find(peer), { id: mac.deviceId, platform: 'macos' });
+    assert.equal(await store.enqueue(phone, mac.deviceId, randomUUID(), change), null);
+    assert.equal(await store.enqueue(phone, mac.deviceId, pending, change), null);
+    assert.equal(await store.enqueue(phone, mac.deviceId, id, randomBytes(88)), null);
+    assert.deepEqual(await store.enqueue(phone, mac.deviceId, id, change), { type: 'ack', ciphertext: receipt });
+    assert.ok(await store.settle(phone, mac.deviceId, id));
+    assert.equal((await store.trustDevices(phone)).some(peer), false);
+    assert.equal((await store.devices(profileId, phone)).some(peer), false);
     assert.equal(await store.enqueue(phone, mac.deviceId, id, change), null);
   });
 

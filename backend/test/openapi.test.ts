@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.5.0');
+  assert.equal(api.info.version, '1.6.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -94,6 +94,35 @@ test('only the v2 client may settle or defer without sending ciphertext', () => 
   }
   assert.ok(client({ type: 'change', to, operationId, ciphertext: Buffer.alloc(29).toString('base64') }));
   assert.ok(client({ type: 'ack', to, operationId, ciphertext: Buffer.alloc(28).toString('base64') }));
+});
+
+test('v2 supports optional settlement confirmation and a server-only cleared reply', () => {
+  const v1 = contract('/v1/sync');
+  const v2 = contract('/v2/sync');
+  const client = ajv.compile(v2.clientToServer as SchemaObject);
+  const server = ajv.compile(v2.serverToClient as SchemaObject);
+  const to = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const operationId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const settled = { type: 'settled', to, operationId, confirm: true };
+  const cleared = { type: 'cleared', deviceId: to, operationId };
+  assert.ok(client({ type: 'settled', to, operationId }));
+  assert.ok(client(settled));
+  assert.ok(server(cleared));
+  assert.ok(server({ ...cleared, type: 'unavailable' }));
+  assert.equal(server(settled), false);
+  assert.equal(client(cleared), false);
+  for (const schema of [v1.clientToServer, v1.serverToClient]) {
+    const legacy = ajv.compile(schema as SchemaObject);
+    assert.equal(legacy(settled), false);
+    assert.equal(legacy(cleared), false);
+  }
+  for (const confirm of [false, 'true', 1, null]) assert.ok(!client({ ...settled, confirm }));
+  assert.ok(!client({ ...settled, type: 'defer' }));
+  assert.ok(!client({ ...settled, ciphertext: '' }));
+  for (const patch of [{ deviceId: undefined }, { operationId: undefined }, { operationId: 'invalid' },
+    { deviceId: 'invalid' }, { to }, { confirm: true }, { ciphertext: '' }]) {
+    assert.ok(!server({ ...cleared, ...patch }));
+  }
 });
 
 test('only the v2 server can report durable enqueue, independently of the recipient ACK', () => {

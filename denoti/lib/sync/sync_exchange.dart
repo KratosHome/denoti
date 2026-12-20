@@ -74,6 +74,7 @@ final class SyncOutbox {
         )
       ''');
       _ensureExpiry(db, 'sync_pending');
+      queue._ensureSettlements();
       db.execute('''
         CREATE INDEX IF NOT EXISTS sync_pending_delivery
         ON sync_pending(profile_id, local_device_id, device_id, sequence)
@@ -111,8 +112,9 @@ final class SyncOutbox {
         throw StateError('Unsupported sync outbox version');
       }
       _ensureExpiry(db, 'pending');
+      final queue = SyncOutbox._(db).._ensureSettlements();
       db.execute('COMMIT');
-      return SyncOutbox._(db);
+      return queue;
     } catch (_) {
       if (!db.autocommit) db.execute('ROLLBACK');
       db.close();
@@ -127,6 +129,100 @@ final class SyncOutbox {
       db.execute('ALTER TABLE $table ADD COLUMN queued_until INTEGER');
     }
   }
+
+  void _ensureSettlements() {
+    _db.execute('''
+      CREATE TABLE IF NOT EXISTS sync_settlements (
+        profile_id TEXT NOT NULL,
+        local_device_id TEXT NOT NULL,
+        device_id TEXT NOT NULL,
+        operation_id TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        PRIMARY KEY(profile_id, local_device_id, device_id, operation_id)
+      ) WITHOUT ROWID
+    ''');
+    _db.execute(
+      'DELETE FROM sync_settlements WHERE $_settlementScope AND expires_at <= ?',
+      [..._settlementIds, DateTime.now().millisecondsSinceEpoch],
+    );
+  }
+
+  // Standalone outboxes have their own database, with one implicit scope.
+  static const _settlementScope = 'profile_id = ? AND local_device_id = ?';
+  List<String> get _settlementIds => [profileId ?? '', localDeviceId ?? ''];
+
+  int get settlementCount => _storage(() {
+    final row = _db
+        .select(
+          'SELECT count(*) AS total FROM sync_settlements WHERE $_settlementScope',
+          _settlementIds,
+        )
+        .single;
+    return row['total'] as int;
+  });
+
+  String? nextSettlement(String deviceId) => _storage(() {
+    _checkPeer(deviceId);
+    if (!_db.autocommit) return null;
+    final row = _db
+        .select(
+          '''
+      SELECT operation_id FROM sync_settlements
+      WHERE $_settlementScope AND device_id = ? LIMIT 1
+    ''',
+          [..._settlementIds, deviceId],
+        )
+        .firstOrNull;
+    return row?['operation_id'] as String?;
+  });
+
+  bool clearSettlement(String deviceId, String id) => _storage(() {
+    if (!_db.autocommit) return false;
+    _db.execute(
+      '''
+      DELETE FROM sync_settlements
+      WHERE $_settlementScope AND device_id = ? AND operation_id = ?
+    ''',
+      [..._settlementIds, deviceId, id],
+    );
+    return _db.updatedRows == 1;
+  });
+
+  /// Replace a delivered envelope with a cleanup request in one commit.
+  /// Neither the journal content nor the encrypted receipt is retained here.
+  bool _confirm(String deviceId, String id, bool inFlight) => _storage(() {
+    if (!_db.autocommit) return false;
+    final keys = [..._ids, deviceId, id];
+    final fallbackExpiry = DateTime.now()
+        .add(const Duration(days: 30))
+        .millisecondsSinceEpoch;
+    _db.execute('BEGIN IMMEDIATE');
+    try {
+      _db.execute(
+        '''
+        INSERT INTO sync_settlements
+          (profile_id, local_device_id, device_id, operation_id, expires_at)
+        SELECT ?, ?, device_id, operation_id, COALESCE(queued_until, ?)
+          FROM $_table WHERE $_scope AND device_id = ? AND operation_id = ?
+            AND (queued_until IS NOT NULL OR ? = 1)
+      ''',
+        [..._settlementIds, fallbackExpiry, ...keys, inFlight ? 1 : 0],
+      );
+      if (_db.updatedRows != 1) {
+        _db.execute('ROLLBACK');
+        return false;
+      }
+      _db.execute('''
+        DELETE FROM $_table WHERE $_scope AND device_id = ? AND operation_id = ?
+      ''', keys);
+      if (_db.updatedRows != 1) throw StateError('Missing sync packet');
+      _db.execute('COMMIT');
+      return true;
+    } catch (_) {
+      if (!_db.autocommit) _db.execute('ROLLBACK');
+      rethrow;
+    }
+  });
 
   void enqueue({
     required String deviceId,
@@ -198,16 +294,22 @@ final class SyncOutbox {
 
   void discardPeer(String deviceId) {
     _checkPeer(deviceId);
-    _storage(
-      () => _db.execute('DELETE FROM $_table WHERE $_scope AND device_id = ?', [
-        ..._ids,
-        deviceId,
-      ]),
-    );
+    _discard(deviceId);
   }
 
-  void clear() =>
-      _storage(() => _db.execute('DELETE FROM $_table WHERE $_scope', _ids));
+  void clear() => _discard(null);
+
+  void _discard(String? deviceId) => _storage(() {
+    final filter = deviceId == null ? '' : ' AND device_id = ?';
+    _db.execute('DELETE FROM $_table WHERE $_scope$filter', [
+      ..._ids,
+      ?deviceId,
+    ]);
+    _db.execute('DELETE FROM sync_settlements WHERE $_settlementScope$filter', [
+      ..._settlementIds,
+      ?deviceId,
+    ]);
+  });
 
   // SqliteException retains bound values, including packet bytes and IDs.
   T _storage<T>(T Function() action) {
@@ -336,19 +438,9 @@ final class QueuedDelivery {
   /// Called only after authenticating the recipient's receipt. Late ACKs
   /// must not resolve a different operation currently being submitted.
   bool confirm(String id, {required bool inFlight}) {
-    final db = outbox._db;
-    if (outbox._closed || !db.autocommit) return false;
-    outbox._storage(
-      () => db.execute(
-        '''
-        DELETE FROM ${outbox._table}
-        WHERE ${outbox._scope} AND device_id = ? AND operation_id = ?
-          AND (queued_until IS NOT NULL OR ? = 1)
-    ''',
-        [...outbox._ids, deviceId, id, inFlight ? 1 : 0],
-      ),
-    );
-    if (db.updatedRows != 1) return false;
+    if (outbox._closed || !outbox._confirm(deviceId, id, inFlight)) {
+      return false;
+    }
     _confirmed++;
     onDelivered?.call();
     return true;
@@ -356,6 +448,7 @@ final class QueuedDelivery {
 
   Future<int> flush({
     required bool Function() connected,
+    required Future<bool> Function() settle,
     required Future<SubmissionResult?> Function(String, Uint8List) submit,
     required void Function() schedule,
   }) async {
@@ -368,6 +461,11 @@ final class QueuedDelivery {
     final before = _confirmed;
     stalled = false;
     try {
+      // Free server space first, including after a restart with no edits.
+      if (outbox.nextSettlement(deviceId) != null && !await settle()) {
+        stalled = active();
+        return 0;
+      }
       // Bound each turn so a large baseline cannot monopolize the socket.
       for (var i = 0; i < 8 && active(); i++) {
         final packet = outbox._next(deviceId, _cursor);

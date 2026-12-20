@@ -27,6 +27,7 @@ class _Overview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final archive = archiveDate != null;
     final entries = data.entries;
@@ -69,15 +70,20 @@ class _Overview extends StatelessWidget {
           Text(
             _archiveRange(s, first, days.last),
             key: const ValueKey('archive-week-range'),
-            style: _heading,
+            style: palette.heading,
           ),
           const SizedBox(height: 12),
         ],
         if (entries.isEmpty)
           _panel(
+            context,
             Column(
               children: [
-                const Icon(Icons.event_note_outlined, color: _accent, size: 36),
+                Icon(
+                  Icons.event_note_outlined,
+                  color: palette.accent,
+                  size: 36,
+                ),
                 const SizedBox(height: 12),
                 Text(
                   switch (period) {
@@ -85,7 +91,7 @@ class _Overview extends StatelessWidget {
                     _Period.month => s.monthEmpty,
                     _Period.year => s.statsYearEmpty,
                   },
-                  style: _heading.copyWith(fontSize: 16),
+                  style: palette.heading.copyWith(fontSize: 16),
                   textAlign: TextAlign.center,
                 ),
                 if (!period.end(first).isBefore(today) && !archive) ...[
@@ -100,6 +106,7 @@ class _Overview extends StatelessWidget {
           )
         else ...[
           _panel(
+            context,
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -109,6 +116,7 @@ class _Overview extends StatelessWidget {
                     Expanded(
                       flex: 3,
                       child: _metric(
+                        context,
                         'stats-average',
                         s.averageMood,
                         average == null ? '—' : decimal.format(average),
@@ -118,6 +126,7 @@ class _Overview extends StatelessWidget {
                     Expanded(
                       flex: 2,
                       child: _metric(
+                        context,
                         'stats-entries',
                         s.entries,
                         number.format(entries.length),
@@ -127,6 +136,7 @@ class _Overview extends StatelessWidget {
                     Expanded(
                       flex: 2,
                       child: _metric(
+                        context,
                         'stats-ratings',
                         s.statsRatings,
                         number.format(ratings.length),
@@ -140,7 +150,7 @@ class _Overview extends StatelessWidget {
                     period.end(first).isBefore(today)
                         ? s.noMood
                         : s.statsNoRatings,
-                    style: _sub,
+                    style: palette.sub,
                   ),
                 ],
                 if (week case final review?) ...[
@@ -185,8 +195,10 @@ class _Overview extends StatelessWidget {
         if (areas.isNotEmpty) ...[
           const SizedBox(height: 12),
           _panel(
+            context,
             period == _Period.week
                 ? _areaWeek(
+                    context,
                     s,
                     areas,
                     days,
@@ -200,9 +212,13 @@ class _Overview extends StatelessWidget {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(s.areas, style: _heading.copyWith(fontSize: 16)),
+                      Text(
+                        s.areas,
+                        style: palette.heading.copyWith(fontSize: 16),
+                      ),
                       for (final area in areas)
                         _areaSummary(
+                          context,
                           s,
                           area,
                           active[area.id]!,
@@ -227,10 +243,11 @@ class _Overview extends StatelessWidget {
         ],
         if (entries.isNotEmpty) ...[
           const SizedBox(height: 22),
-          Text(archive ? s.entries : s.recentEntries, style: _heading),
+          Text(archive ? s.entries : s.recentEntries, style: palette.heading),
           for (final day in recent.take(7)) ...[
             const SizedBox(height: 12),
             _preview(
+              context,
               s,
               day,
               data,
@@ -291,6 +308,7 @@ class _Overview extends StatelessWidget {
   }
 
   Widget _areaSummary(
+    BuildContext context,
     Strings s,
     Area area,
     List<AreaEntry> values,
@@ -298,6 +316,7 @@ class _Overview extends StatelessWidget {
     NumberFormat decimal,
     VoidCallback onTap,
   ) {
+    final palette = context.palette;
     final details = [
       '${s.activeDays} · ${number.format(values.length)}',
       ?_score(s, values, number, decimal),
@@ -318,21 +337,22 @@ class _Overview extends StatelessWidget {
                 children: [
                   Text(
                     areaTitle(s, area),
-                    style: _sub.copyWith(
-                      color: areaColor(area.id),
+                    style: palette.sub.copyWith(
+                      color: areaColor(area.id, palette),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Wrap(
                     spacing: 12,
                     children: [
-                      for (final detail in details) Text(detail, style: _sub),
+                      for (final detail in details)
+                        Text(detail, style: palette.sub),
                     ],
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: _muted, size: 18),
+            Icon(Icons.chevron_right_rounded, color: palette.muted, size: 18),
           ],
         ),
       ),
@@ -340,6 +360,7 @@ class _Overview extends StatelessWidget {
   }
 
   Widget _areaWeek(
+    BuildContext context,
     Strings s,
     List<Area> areas,
     List<DateTime> days,
@@ -350,6 +371,7 @@ class _Overview extends StatelessWidget {
     NumberFormat decimal,
     ValueChanged<Area> onReport,
   ) {
+    final palette = context.palette;
     final date = DateFormat.MMMEd(s.localeName);
     Widget line(Widget label, Widget Function(DateTime) mark, {Area? area}) =>
         Row(
@@ -360,9 +382,9 @@ class _Overview extends StatelessWidget {
               width: 17,
               child: area == null
                   ? null
-                  : const Icon(
+                  : Icon(
                       Icons.chevron_right_rounded,
-                      color: _muted,
+                      color: palette.muted,
                       size: 17,
                     ),
             ),
@@ -371,11 +393,14 @@ class _Overview extends StatelessWidget {
     return Column(
       children: [
         line(
-          Text(s.areas, style: _heading.copyWith(fontSize: 15)),
+          Text(s.areas, style: palette.heading.copyWith(fontSize: 15)),
           (day) => _fit(
+            context,
             weekday.format(day),
             size: 11,
-            color: day == (archiveDate ?? today) ? _accent : _muted,
+            color: day == (archiveDate ?? today)
+                ? palette.accent
+                : palette.muted,
           ),
         ),
         const SizedBox(height: 4),
@@ -391,7 +416,7 @@ class _Overview extends StatelessWidget {
                   children: [
                     Icon(
                       areaIcon(area.id, icon: area.icon),
-                      color: areaColor(area.id),
+                      color: areaColor(area.id, palette),
                       size: 17,
                     ),
                     const SizedBox(width: 6),
@@ -401,7 +426,9 @@ class _Overview extends StatelessWidget {
                         children: [
                           Text(
                             areaTitle(s, area),
-                            style: _sub.copyWith(fontWeight: FontWeight.w600),
+                            style: palette.sub.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           Text(
                             _weekDetails(
@@ -411,9 +438,9 @@ class _Overview extends StatelessWidget {
                               number,
                               decimal,
                             ),
-                            style: _sub.copyWith(
+                            style: palette.sub.copyWith(
                               fontSize: 11,
-                              color: areaColor(area.id),
+                              color: areaColor(area.id, palette),
                             ),
                           ),
                         ],
@@ -422,6 +449,7 @@ class _Overview extends StatelessWidget {
                   ],
                 ),
                 (day) => _weekMark(
+                  context,
                   s,
                   area,
                   byDay[day]?[area.id],
@@ -437,6 +465,7 @@ class _Overview extends StatelessWidget {
   }
 
   Widget _weekMark(
+    BuildContext context,
     Strings s,
     Area area,
     AreaEntry? value,
@@ -444,12 +473,12 @@ class _Overview extends StatelessWidget {
     NumberFormat number,
   ) {
     if (value == null || value.isEmpty) {
-      return const Center(
-        child: Icon(Icons.circle, size: 5, color: Color(0xFF434A65)),
+      return Center(
+        child: Icon(Icons.circle, size: 5, color: context.palette.faint),
       );
     }
     final rating = value.rating;
-    final color = areaColor(area.id);
+    final color = areaColor(area.id, context.palette);
     final summary = rating == null
         ? s.savedState
         : ratingLabel(s, value.scale, rating, areaId: area.id);
@@ -467,7 +496,10 @@ class _Overview extends StatelessWidget {
             AreaScale.faces => FaceIcon(rating, color: color, size: 18),
             AreaScale.points => Text(
               number.format(rating),
-              style: _heading.copyWith(fontSize: 14, color: color),
+              style: context.palette.heading.copyWith(
+                fontSize: 14,
+                color: color,
+              ),
             ),
           };
     return Tooltip(
@@ -480,17 +512,22 @@ class _Overview extends StatelessWidget {
     );
   }
 
-  Widget _metric(String key, String title, String value) => Column(
+  Widget _metric(
+    BuildContext context,
+    String key,
+    String title,
+    String value,
+  ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(title, style: _sub),
+      Text(title, style: context.palette.sub),
       FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
           value,
           key: ValueKey(key),
-          style: _heading.copyWith(
-            color: _accent,
+          style: context.palette.heading.copyWith(
+            color: context.palette.accent,
             fontSize: 31,
             fontWeight: FontWeight.w800,
           ),

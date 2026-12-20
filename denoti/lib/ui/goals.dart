@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart' show AlertsWarning;
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'day_goal.dart';
 import 'insights.dart' show showArchiveDay;
@@ -13,18 +14,9 @@ import 'plans_page.dart' show editWeeklyGoal;
 
 part 'goal_progress.dart';
 
-const _accent = Color(0xffc2b0ff);
-const _mint = Color(0xff76ddc1);
-const _gold = Color(0xffffd598);
-const _panel = Color(0xff181d32);
-const _edge = Color(0xff303854);
-const _title = TextStyle(
-  color: Color(0xfff6f6ff),
-  fontSize: 17,
-  fontWeight: FontWeight.w700,
-);
-const _hint = TextStyle(color: Color(0xffbdc4dd), fontSize: 14, height: 1.4);
-const _radius = BorderRadius.all(Radius.circular(20));
+const _title = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
+TextStyle _hint(BuildContext context) =>
+    TextStyle(color: context.palette.muted, fontSize: 14, height: 1.4);
 
 DateTime _offset(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 
@@ -194,7 +186,7 @@ class _GoalsPageState extends State<_GoalsPage> {
       return _Page(
         title: s.goalsTitle,
         children: [
-          Text(s.readError, style: _hint),
+          Text(s.readError, style: _hint(context)),
           TextButton(onPressed: () => setState(_load), child: Text(s.retry)),
         ],
       );
@@ -210,8 +202,8 @@ class _GoalsPageState extends State<_GoalsPage> {
             onPressed: () => _create(),
             icon: const Icon(Icons.add_rounded),
             style: FilledButton.styleFrom(
-              backgroundColor: _accent,
-              foregroundColor: const Color(0xff211a3f),
+              backgroundColor: context.palette.accent,
+              foregroundColor: context.palette.onAccent,
               minimumSize: const Size.fromHeight(50),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -224,14 +216,14 @@ class _GoalsPageState extends State<_GoalsPage> {
           ),
         if (hasAppleServices && active.any((g) => g.rule.weekdays != 0))
           AlertsWarning(store: widget.store),
-        _section(s.goalThisWeek, detail: _range(s, _monday)),
+        _section(context, s.goalThisWeek, detail: _range(s, _monday)),
         if (active.isEmpty)
           _Box(
             child: Column(
               children: [
-                const Icon(
+                Icon(
                   Icons.outlined_flag_rounded,
-                  color: _accent,
+                  color: context.palette.accent,
                   size: 38,
                 ),
                 const SizedBox(height: 10),
@@ -239,7 +231,7 @@ class _GoalsPageState extends State<_GoalsPage> {
                 const SizedBox(height: 6),
                 Text(
                   _eligible.isEmpty ? s.goalNoAreas : s.goalEmptyHint,
-                  style: _hint,
+                  style: _hint(context),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -247,10 +239,10 @@ class _GoalsPageState extends State<_GoalsPage> {
           ),
         for (final g in active) _card(s, g),
         if (idea != null) ...[
-          _section(s.goalIdea),
+          _section(context, s.goalIdea),
           _Box(
             key: const ValueKey('goal-idea'),
-            color: const Color(0xff201f3c),
+            color: context.palette.softAccent,
             onTap: () => _create(idea),
             child: Row(
               children: [
@@ -267,27 +259,35 @@ class _GoalsPageState extends State<_GoalsPage> {
                       const SizedBox(height: 4),
                       Text(
                         '${s.dayGoalFrequency} · ${NumberFormat.decimalPattern(s.localeName).format(3)}',
-                        style: _hint.copyWith(color: _accent),
+                        style: _hint(context)
+                            .copyWith(color: context.palette.accent),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         idea == 'work' ? s.goalWorkHint : s.dayGoalHint,
-                        style: _hint,
+                        style: _hint(context),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(Icons.add_circle_outline_rounded, color: _accent),
+                Icon(
+                  Icons.add_circle_outline_rounded,
+                  color: context.palette.accent,
+                ),
               ],
             ),
           ),
         ],
         for (final g in _current.where((g) => g.ended)) _card(s, g),
-        _section(s.goalLastWeek, detail: _range(s, _offset(_monday, -7))),
-        if (_previous.isEmpty) Text(s.goalHistoryEmpty, style: _hint),
+        _section(
+          context,
+          s.goalLastWeek,
+          detail: _range(s, _offset(_monday, -7)),
+        ),
+        if (_previous.isEmpty) Text(s.goalHistoryEmpty, style: _hint(context)),
         for (final g in _previous) _card(s, g, previous: true),
-        if (_reward) _rewardCard(s),
+        if (_reward) _rewardCard(context, s),
       ],
     );
   }
@@ -320,12 +320,14 @@ class _GoalsPageState extends State<_GoalsPage> {
                     ),
                     Text(
                       areaTitle(s, g.area),
-                      style: _hint.copyWith(color: areaColor(g.area.id)),
+                      style: _hint(
+                        context,
+                      ).copyWith(color: areaColor(g.area.id, context.palette)),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: _accent),
+              Icon(Icons.chevron_right_rounded, color: context.palette.accent),
             ],
           ),
           const SizedBox(height: 12),
@@ -334,10 +336,14 @@ class _GoalsPageState extends State<_GoalsPage> {
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
             children: [
-              Text(_condition(s, g), style: _hint),
+              Text(_condition(s, g), style: _hint(context)),
               Text(
                 goalCount(s, g),
-                style: _title.copyWith(color: g.complete ? _mint : _accent),
+                style: _title.copyWith(
+                  color: g.complete
+                      ? context.palette.mint
+                      : context.palette.accent,
+                ),
               ),
             ],
           ),
@@ -355,11 +361,16 @@ class _GoalsPageState extends State<_GoalsPage> {
                       ? Icons.pause_circle_outline_rounded
                       : Icons.check_circle_outline_rounded,
                   size: 18,
-                  color: g.complete && !g.ended ? _mint : _accent,
+                  color: g.complete && !g.ended
+                      ? context.palette.mint
+                      : context.palette.accent,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(status ?? _when(context, g), style: _hint),
+                  child: Text(
+                    status ?? _when(context, g),
+                    style: _hint(context),
+                  ),
                 ),
               ],
             ),
@@ -377,7 +388,7 @@ class _Page extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xff0b0e1d),
+    backgroundColor: context.palette.background,
     body: SafeArea(
       child: Align(
         alignment: Alignment.topCenter,
@@ -389,7 +400,7 @@ class _Page extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(4, 4, 8, 12),
                 child: Row(
                   children: [
-                    const BackButton(color: _accent),
+                    BackButton(color: context.palette.accent),
                     Expanded(
                       child: Text(
                         title,
@@ -419,35 +430,36 @@ class _Page extends StatelessWidget {
   );
 }
 
-Widget _section(String title, {String? detail}) => Padding(
-  padding: const EdgeInsets.only(top: 18, bottom: 12),
-  child: Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 8,
-    runSpacing: 4,
-    children: [
-      Text(title, style: _title.copyWith(fontSize: 19)),
-      if (detail != null) Text(detail, style: _hint),
-    ],
-  ),
-);
+Widget _section(BuildContext context, String title, {String? detail}) =>
+    Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 12),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          Text(title, style: _title.copyWith(fontSize: 19)),
+          if (detail != null) Text(detail, style: _hint(context)),
+        ],
+      ),
+    );
 
 class _Box extends StatelessWidget {
-  const _Box({super.key, required this.child, this.onTap, this.color = _panel});
+  const _Box({super.key, required this.child, this.onTap, this.color});
   final Widget child;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
   @override
   Widget build(BuildContext context) {
     final content = Padding(padding: const EdgeInsets.all(16), child: child);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: color,
-        shape: const RoundedRectangleBorder(
-          borderRadius: _radius,
-          side: BorderSide(color: _edge),
+        color: color ?? context.palette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.palette.radius),
+          side: BorderSide(color: context.palette.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: onTap == null ? content : InkWell(onTap: onTap, child: content),

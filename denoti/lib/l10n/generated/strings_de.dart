@@ -1236,6 +1236,30 @@ class StringsDe extends Strings {
   String get retry => 'Erneut versuchen';
 
   @override
+  String get themeTitle => 'Design';
+
+  @override
+  String get themeMoon => 'Mondnacht';
+
+  @override
+  String get themeAurora => 'Polarlicht';
+
+  @override
+  String get themeEmber => 'Glut';
+
+  @override
+  String get themeCoast => 'Küste';
+
+  @override
+  String get themeSakura => 'Kirschblüte';
+
+  @override
+  String get themeCarpathians => 'Karpaten';
+
+  @override
+  String get themeNewYear => 'Neujahr';
+
+  @override
   String get language => 'Sprache';
 
   @override

@@ -79,7 +79,7 @@ class _CounterEditorState extends State<_CounterEditor> {
                 ),
                 IconButton(
                   tooltip: s.close,
-                  icon: const Icon(Icons.close_rounded, color: _muted),
+                  icon: Icon(Icons.close_rounded, color: context.palette.muted),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -106,14 +106,17 @@ class _CounterEditorState extends State<_CounterEditor> {
                       key: const ValueKey('private-counter-value'),
                       controller: _controller,
                       keyboardType: TextInputType.number,
-                      style: _title.copyWith(color: _pink, fontSize: 22),
+                      style: _title.copyWith(
+                        color: context.palette.pink,
+                        fontSize: 22,
+                      ),
                       textAlign: TextAlign.center,
                       textInputAction: TextInputAction.done,
                       maxLength: 3,
                       inputFormatters: [JournalIntegerFormatter()],
                       decoration: InputDecoration(
                         filled: true,
-                        fillColor: _tile,
+                        fillColor: context.palette.surface,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -142,13 +145,16 @@ class _CounterEditorState extends State<_CounterEditor> {
             if (widget.hasDraft) ...[
               Text(
                 s.privateDraft,
-                style: _caption.copyWith(color: const Color(0xffffd99d)),
+                style: _caption(context).copyWith(color: context.palette.gold),
               ),
               const SizedBox(height: 6),
             ],
-            Text(s.privateOnly, style: _caption),
+            Text(s.privateOnly, style: _caption(context)),
             if (_failed)
-              Text(s.saveError, style: _caption.copyWith(color: _pink)),
+              Text(
+                s.saveError,
+                style: _caption(context).copyWith(color: context.palette.pink),
+              ),
             const SizedBox(height: 16),
             FilledButton.icon(
               key: const ValueKey('private-counter-save'),
@@ -160,8 +166,8 @@ class _CounterEditorState extends State<_CounterEditor> {
               icon: const Icon(Icons.lock_outline_rounded, size: 18),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
-                foregroundColor: _ink,
-                backgroundColor: _pink,
+                foregroundColor: context.palette.onAccent,
+                backgroundColor: context.palette.pink,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),

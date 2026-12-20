@@ -19,7 +19,7 @@ class _AreaChart extends StatelessWidget {
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final date = DateFormat.yMMMMEEEEd(s.localeName);
-    final color = areaColor(area.id);
+    final color = areaColor(area.id, context.palette);
     final days = List.generate(7, (i) => _offset(first, i));
     final values = days
         .where((day) => !day.isAfter(today))
@@ -72,7 +72,9 @@ class _AreaChart extends StatelessWidget {
                 SizedBox(
                   height: bars ? 106 : 44,
                   child: Center(
-                    child: future ? null : _mark(value, number, color, bars),
+                    child: future
+                        ? null
+                        : _mark(context, value, number, color, bars),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -89,20 +91,28 @@ class _AreaChart extends StatelessWidget {
     );
   }
 
-  Widget _mark(AreaEntry? value, NumberFormat number, Color color, bool bars) {
+  Widget _mark(
+    BuildContext context,
+    AreaEntry? value,
+    NumberFormat number,
+    Color color,
+    bool bars,
+  ) {
     final rating = value?.rating;
     if (value != null && rating != null && value.scale == AreaScale.points) {
       return Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Expanded(child: _fit(number.format(rating), color: color, size: 14)),
+          Expanded(
+            child: _fit(context, number.format(rating), color: color, size: 14),
+          ),
           const SizedBox(height: 4),
           Container(
             height: 78,
             width: 22,
             alignment: Alignment.bottomCenter,
             decoration: BoxDecoration(
-              color: const Color(0xff292f49),
+              color: context.palette.raised,
               borderRadius: BorderRadius.circular(8),
             ),
             child: FractionallySizedBox(
@@ -124,7 +134,7 @@ class _AreaChart extends StatelessWidget {
       );
     }
     final mark = switch (value) {
-      null => const Text('–', style: _sub),
+      null => Text('–', style: context.palette.sub),
       AreaEntry(rating: null) => Icon(
         Icons.edit_note_rounded,
         color: color,
@@ -151,7 +161,7 @@ class _AreaChart extends StatelessWidget {
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: value == null
-                ? const Color(0xff232940)
+                ? context.palette.raised
                 : color.withValues(alpha: .11),
             borderRadius: BorderRadius.circular(12),
           ),

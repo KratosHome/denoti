@@ -26,16 +26,16 @@ class _RepeatPage extends StatelessWidget {
               key: const ValueKey('repeat-back'),
               tooltip: Strings.of(context).back,
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: _lavender,
+                color: context.palette.accent,
                 size: 20,
               ),
             ),
             Expanded(
               child: Text(
                 title,
-                style: _title.copyWith(
+                style: context._title.copyWith(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                 ),
@@ -53,7 +53,7 @@ class _RepeatPage extends StatelessWidget {
                 key: ValueKey(key),
                 style: TextButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  foregroundColor: _lavender,
+                  foregroundColor: context.palette.accent,
                 ),
                 onPressed: () => Navigator.pop(context),
                 child: Text(
@@ -69,7 +69,7 @@ class _RepeatPage extends StatelessWidget {
             child: FilledButton(
               key: ValueKey(actionKey),
               onPressed: onApply,
-              style: _planActionStyle,
+              style: context._planActionStyle,
               child: Text(action, textAlign: TextAlign.center),
             ),
           ),
@@ -119,33 +119,26 @@ class _PlanForm extends StatelessWidget {
   );
 }
 
-final _planActionStyle = FilledButton.styleFrom(
-  minimumSize: const Size.fromHeight(52),
-  foregroundColor: _ink,
-  backgroundColor: _lavender,
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-  textStyle: const TextStyle(
-    fontFamily: 'Manrope',
-    fontSize: 16,
-    fontWeight: FontWeight.w700,
-  ),
-);
-
 class _RepeatGroup extends StatelessWidget {
   const _RepeatGroup({required this.children});
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) => Material(
-    color: _card,
-    shape: _shape,
+    color: context.palette.surface,
+    shape: context._shape,
     clipBehavior: Clip.antiAlias,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (int i = 0; i < children.length; i++) ...[
           if (i != 0)
-            const Divider(height: 1, indent: 16, endIndent: 16, color: _line),
+            Divider(
+              height: 1,
+              indent: 16,
+              endIndent: 16,
+              color: context.palette.border,
+            ),
           children[i],
         ],
       ],
@@ -161,24 +154,25 @@ class _RepeatOption extends StatelessWidget {
     required this.onTap,
     this.detail,
     this.icon,
-    this.color = _lavender,
+    this.color,
     this.arrow = false,
     this.leadingRadio = false,
   });
   final String id, label;
   final String? detail;
   final IconData? icon;
-  final Color color;
+  final Color? color;
   final bool selected, arrow, leadingRadio;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.palette.accent;
     final radio = Icon(
       selected
           ? Icons.radio_button_checked_rounded
           : Icons.radio_button_off_rounded,
-      color: selected ? _lavender : const Color(0xff7d85a4),
+      color: selected ? context.palette.accent : context.palette.faint,
       size: 21,
     );
     return Semantics(
@@ -203,7 +197,7 @@ class _RepeatOption extends StatelessWidget {
                     children: [
                       Text(
                         label,
-                        style: _title.copyWith(
+                        style: context._title.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -212,7 +206,10 @@ class _RepeatOption extends StatelessWidget {
                         const SizedBox(height: 5),
                         Text(
                           detail!,
-                          style: _meta.copyWith(fontSize: 15, color: _lavender),
+                          style: context._meta.copyWith(
+                            fontSize: 15,
+                            color: context.palette.accent,
+                          ),
                         ),
                       ],
                     ],
@@ -220,10 +217,10 @@ class _RepeatOption extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 if (arrow)
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 20,
-                    color: _soft,
+                    color: context.palette.muted,
                   )
                 else if (!leadingRadio)
                   radio,
@@ -258,8 +255,8 @@ class _Stepper extends StatelessWidget {
         key: ValueKey('$id-${delta > 0 ? 'plus' : 'minus'}'),
         tooltip: enabled ? numbers.format(next) : null,
         icon: Icon(delta > 0 ? Icons.add_rounded : Icons.remove_rounded),
-        color: _lavender,
-        disabledColor: const Color(0xff606780),
+        color: context.palette.accent,
+        disabledColor: context.palette.faint,
         onPressed: enabled ? () => onChanged(next) : null,
       );
     }
@@ -267,7 +264,7 @@ class _Stepper extends StatelessWidget {
     return SizedBox(
       width: 152,
       child: Material(
-        color: const Color(0xff242b46),
+        color: context.palette.raised,
         borderRadius: BorderRadius.circular(14),
         child: Row(
           children: [
@@ -277,7 +274,7 @@ class _Stepper extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   numbers.format(value),
-                  style: _title.copyWith(fontSize: 20),
+                  style: context._title.copyWith(fontSize: 20),
                 ),
               ),
             ),
@@ -320,10 +317,16 @@ class _Weekdays extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     shape: const CircleBorder(),
                     side: BorderSide(
-                      color: selected.contains(day) ? _lavender : _line,
+                      color: selected.contains(day)
+                          ? context.palette.accent
+                          : context.palette.border,
                     ),
-                    backgroundColor: selected.contains(day) ? _lavender : _card,
-                    foregroundColor: selected.contains(day) ? _ink : _soft,
+                    backgroundColor: selected.contains(day)
+                        ? context.palette.accent
+                        : context.palette.surface,
+                    foregroundColor: selected.contains(day)
+                        ? context.palette.onAccent
+                        : context.palette.muted,
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -351,7 +354,7 @@ class _RepeatNote extends StatelessWidget {
   final bool error;
   @override
   Widget build(BuildContext context) {
-    final color = error ? const Color(0xffffa1a3) : _soft;
+    final color = error ? context.palette.danger : context.palette.muted;
     return Semantics(
       liveRegion: error,
       child: Row(
@@ -362,7 +365,7 @@ class _RepeatNote extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: _meta.copyWith(fontSize: 14, color: color),
+              style: context._meta.copyWith(fontSize: 14, color: color),
             ),
           ),
         ],
@@ -390,9 +393,9 @@ class _Segments<T extends Enum> extends StatelessWidget {
     return Material(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: _line),
+        side: BorderSide(color: context.palette.border),
       ),
-      color: _card,
+      color: context.palette.surface,
       child: Padding(
         padding: const EdgeInsets.all(4),
         child: Row(
@@ -415,9 +418,11 @@ class _Segments<T extends Enum> extends StatelessWidget {
                         borderRadius: BorderRadius.circular(11),
                       ),
                       backgroundColor: mode == selected
-                          ? const Color(0xff3b355d)
+                          ? context.palette.softAccent
                           : null,
-                      foregroundColor: mode == selected ? _text : _soft,
+                      foregroundColor: mode == selected
+                          ? context.palette.text
+                          : context.palette.muted,
                     ),
                     child: Text(
                       options[mode]!,
@@ -500,13 +505,13 @@ class _TimeWheelsState extends State<_TimeWheels> {
     final s = Strings.of(context);
     return Material(
       key: ValueKey('${widget.prefix}-time'),
-      shape: _shape,
-      color: _card,
+      shape: context._shape,
+      color: context.palette.surface,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
         child: Column(
           children: [
-            Text(widget.label, style: _meta),
+            Text(widget.label, style: context._meta),
             Directionality(
               textDirection: TextDirection.ltr,
               child: SizedBox(
@@ -517,7 +522,7 @@ class _TimeWheelsState extends State<_TimeWheels> {
                     Container(
                       height: 54,
                       decoration: BoxDecoration(
-                        color: const Color(0xff272c48),
+                        color: context.palette.raised,
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
@@ -527,8 +532,8 @@ class _TimeWheelsState extends State<_TimeWheels> {
                         _wheel(s, true),
                         Text(
                           ':',
-                          style: _title.copyWith(
-                            color: _lavender,
+                          style: context._title.copyWith(
+                            color: context.palette.accent,
                             fontSize: 34,
                           ),
                         ),
@@ -588,9 +593,11 @@ class _TimeWheelsState extends State<_TimeWheels> {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         number.format(index % modulus),
-                        style: _title.copyWith(
+                        style: context._title.copyWith(
                           fontSize: current ? 36 : 18,
-                          color: current ? const Color(0xffe2d8ff) : _soft,
+                          color: current
+                              ? context.palette.accent
+                              : context.palette.muted,
                           fontWeight: current
                               ? FontWeight.w800
                               : FontWeight.w600,

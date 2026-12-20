@@ -42,26 +42,32 @@ _WeekData _readWeek(_RangeData data, DateTime monday, DateTime today) {
 String _signed(Strings s, double value) =>
     '${value > 0 ? "+" : ""}${NumberFormat("0.0", s.localeName).format(value)}';
 
-Widget _changeRow(Strings s, _WeekChange change, String key) {
+Widget _changeRow(
+  BuildContext context,
+  Strings s,
+  _WeekChange change,
+  String key,
+) {
+  final palette = context.palette;
   final weekday = DateFormat.E(s.localeName);
   return Row(
     children: [
       Text(
         _signed(s, change.value),
         key: ValueKey(key),
-        style: _heading.copyWith(
+        style: palette.heading.copyWith(
           color: change.value > 0
-              ? _moodColors[5]
+              ? palette.mood(5)
               : change.value < 0
-              ? _moodColors[1]
-              : _accent,
+              ? palette.mood(1)
+              : palette.accent,
         ),
       ),
       const SizedBox(width: 12),
       Expanded(
         child: Text(
           '${s.statsChange} · ${change.days.map(weekday.format).join(", ")}',
-          style: _sub.copyWith(fontSize: 13),
+          style: palette.sub.copyWith(fontSize: 13),
         ),
       ),
     ],
@@ -131,8 +137,8 @@ class _WeekChart extends StatelessWidget {
           children: [for (final day in days) Expanded(child: bar(day))],
         ),
         if (change != null) ...[
-          const Divider(height: 26, color: Color(0xff303750)),
-          _changeRow(s, change, 'stats-change'),
+          Divider(height: 26, color: context.palette.border),
+          _changeRow(context, s, change, 'stats-change'),
         ],
       ],
     );
@@ -156,13 +162,17 @@ class _MoodBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = score;
-    final color = _moodColors[value ?? 0];
+    final color = context.palette.mood(value ?? 0);
     return Column(
       children: [
         if (value == null && hasEntry)
-          const Icon(Icons.edit_note_rounded, size: 17, color: _muted)
+          Icon(Icons.edit_note_rounded, size: 17, color: context.palette.muted)
         else
-          _fit(value == null ? '—' : number.format(value), color: color),
+          _fit(
+            context,
+            value == null ? '—' : number.format(value),
+            color: color,
+          ),
         const SizedBox(height: 5),
         Container(
           width: compact ? 17 : 22,
@@ -181,7 +191,7 @@ class _MoodBar extends StatelessWidget {
         ),
         if (label != null) ...[
           const SizedBox(height: 5),
-          _fit(label!, color: _muted),
+          _fit(context, label!, color: context.palette.muted),
         ],
       ],
     );

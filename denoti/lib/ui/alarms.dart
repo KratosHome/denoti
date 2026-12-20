@@ -141,7 +141,7 @@ class _AlarmsListState extends State<_AlarmsList>
             const SizedBox(height: 21),
             Text(
               fallback ? s.reminders : s.alarms,
-              style: _title.copyWith(fontSize: 19),
+              style: context._title.copyWith(fontSize: 19),
             ),
             const SizedBox(height: 12),
             _RepeatGroup(
@@ -171,7 +171,7 @@ class _AlarmsListState extends State<_AlarmsList>
             TextButton.icon(
               key: const ValueKey('alarm-check'),
               style: TextButton.styleFrom(
-                foregroundColor: _lavender,
+                foregroundColor: context.palette.accent,
                 minimumSize: const Size.fromHeight(48),
               ),
               onPressed: () => showAlarmPreview(context, store, nearest),
@@ -183,7 +183,7 @@ class _AlarmsListState extends State<_AlarmsList>
           FilledButton.icon(
             key: const ValueKey('alarm-add-inline'),
             onPressed: widget.onAdd,
-            style: _planActionStyle,
+            style: context._planActionStyle,
             icon: const Icon(Icons.add_rounded),
             label: Text(
               fallback ? s.addReminder : s.alarmAdd,
@@ -194,7 +194,7 @@ class _AlarmsListState extends State<_AlarmsList>
           TextButton.icon(
             key: const ValueKey('alarm-trial'),
             style: TextButton.styleFrom(
-              foregroundColor: _lavender,
+              foregroundColor: context.palette.accent,
               minimumSize: const Size.fromHeight(48),
             ),
             onPressed: () =>
@@ -219,7 +219,7 @@ class _AlarmsListState extends State<_AlarmsList>
     final snoozed = next != null && next == state.snoozed[item.id];
     final ended = next == null && !ringing;
     final enabled = !item.paused && !ended;
-    final color = enabled ? _text : _soft;
+    final color = enabled ? context.palette.text : context.palette.muted;
     final status = [
       if (ringing)
         s.alarmRinging
@@ -251,7 +251,7 @@ class _AlarmsListState extends State<_AlarmsList>
                 children: [
                   Text(
                     _time(context, draft.minutes),
-                    style: _title.copyWith(
+                    style: context._title.copyWith(
                       fontSize: 33,
                       fontWeight: FontWeight.w800,
                       color: color,
@@ -259,13 +259,15 @@ class _AlarmsListState extends State<_AlarmsList>
                   ),
                   Text(
                     draft.title,
-                    style: _title.copyWith(fontSize: 15, color: color),
+                    style: context._title.copyWith(fontSize: 15, color: color),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     status.join(' · '),
-                    style: _meta.copyWith(
-                      color: enabled ? _lavender : _soft,
+                    style: context._meta.copyWith(
+                      color: enabled
+                          ? context.palette.accent
+                          : context.palette.muted,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -278,7 +280,7 @@ class _AlarmsListState extends State<_AlarmsList>
           IconButton(
             tooltip: state.fallback ? s.editReminder : s.alarmEdit,
             onPressed: () => _edit(item),
-            icon: const Icon(Icons.edit_outlined, color: _soft),
+            icon: Icon(Icons.edit_outlined, color: context.palette.muted),
           )
         else
           Semantics(
@@ -286,7 +288,7 @@ class _AlarmsListState extends State<_AlarmsList>
             child: Switch.adaptive(
               key: ValueKey('alarm-toggle-${item.id}'),
               value: enabled,
-              activeTrackColor: _mint,
+              activeTrackColor: context.palette.mint,
               onChanged: (value) => _toggle(item, value),
             ),
           ),
@@ -315,22 +317,28 @@ class _AlarmHeader extends StatelessWidget {
     final s = Strings.of(context);
     final when = date;
     return Material(
-      shape: _shape.copyWith(side: const BorderSide(color: Color(0xff514879))),
+      shape: context._shape.copyWith(
+        side: BorderSide(color: context.palette.accent.withValues(alpha: .40)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Ink(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/landscape.png'),
+            image: AssetImage(context.palette.image),
             fit: BoxFit.cover,
             matchTextDirection: true,
           ),
         ),
         child: Ink(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: AlignmentDirectional.centerStart,
               end: AlignmentDirectional.centerEnd,
-              colors: [Color(0xed0b0e20), Color(0x970b0e20), Color(0x200b0e20)],
+              colors: [
+                context.palette.background.withValues(alpha: .96),
+                context.palette.background.withValues(alpha: .87),
+                context.palette.background.withValues(alpha: .35),
+              ],
               stops: [0, .65, 1],
             ),
           ),
@@ -348,16 +356,16 @@ class _AlarmHeader extends StatelessWidget {
                     children: [
                       Icon(
                         snoozed ? Icons.timer_outlined : Icons.nightlight_round,
-                        color: const Color(0xffd6caff),
+                        color: context.palette.accent,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           label,
-                          style: _title.copyWith(
+                          style: context._title.copyWith(
                             fontSize: 15,
-                            color: const Color(0xffe2d8ff),
+                            color: context.palette.accent,
                           ),
                         ),
                       ),
@@ -366,7 +374,7 @@ class _AlarmHeader extends StatelessWidget {
                   if (when != null)
                     Text(
                       TimeOfDay.fromDateTime(when).format(context),
-                      style: _title.copyWith(
+                      style: context._title.copyWith(
                         fontSize: 39,
                         fontWeight: FontWeight.w800,
                       ),
@@ -382,7 +390,7 @@ class _AlarmHeader extends StatelessWidget {
                             : DateFormat.MMMEd(s.localeName).format(when),
                       caption,
                     ].join(' · '),
-                    style: _title.copyWith(
+                    style: context._title.copyWith(
                       fontSize: when == null ? 18 : 14,
                       fontWeight: FontWeight.w600,
                     ),

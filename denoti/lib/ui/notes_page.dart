@@ -15,6 +15,7 @@ import '../data/journal_store.dart';
 import '../data/markdown_file.dart';
 import '../data/note_markdown.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'native_services.dart';
 import 'note_format.dart';
@@ -31,31 +32,31 @@ part 'note_scope.dart';
 part 'area_notes.dart';
 part 'task_notes.dart';
 
-const _lavender = Color(0xffc2b0ff);
-const _ink = Color(0xff211a3f);
-const _card = Color(0xff181d32);
-const _line = Color(0xff2b314a);
-const _muted = Color(0xff9ca6c6);
-const _soft = Color(0xffbdc4dd);
-const _mint = Color(0xff76ddc1);
-const _danger = Color(0xffff96b1);
-const _text = Color(0xfff6f6ff);
-const _heading = TextStyle(
-  fontSize: 27,
-  fontWeight: FontWeight.w800,
-  color: _text,
-  height: 1.3,
-);
-const _label = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.w700,
-  color: _text,
-);
-const _meta = TextStyle(
-  fontSize: 13,
-  fontWeight: FontWeight.w600,
-  color: _muted,
-);
+extension on AppTheme {
+  TextStyle get heading => TextStyle(
+    fontSize: 27,
+    fontWeight: FontWeight.w800,
+    color: text,
+    height: 1.3,
+  );
+  TextStyle get label =>
+      TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: text);
+  TextStyle get meta =>
+      TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: faint);
+  TextStyle get mono => TextStyle(
+    fontFamily: 'Menlo',
+    fontFamilyFallback: const ['Courier', 'monospace', 'Manrope'],
+    fontSize: 15,
+    height: 1.65,
+    color: text,
+  );
+  TextStyle get bodyStyle => TextStyle(
+    fontSize: 17,
+    height: 1.55,
+    color: text,
+    fontWeight: FontWeight.w500,
+  );
+}
 
 String _timestamp(BuildContext context, DateTime date, {bool full = false}) {
   final s = Strings.of(context);
@@ -80,7 +81,7 @@ Future<bool> _confirmRemoval(BuildContext context) async {
   return await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
-          backgroundColor: _card,
+          backgroundColor: dialog.palette.surface,
           title: Text(s.notesDeleteTitle),
           content: Text(s.notesDeleteBody),
           actions: [
@@ -93,7 +94,7 @@ Future<bool> _confirmRemoval(BuildContext context) async {
               onPressed: () => Navigator.pop(dialog, true),
               child: Text(
                 s.notesDelete,
-                style: const TextStyle(color: _danger),
+                style: TextStyle(color: dialog.palette.danger),
               ),
             ),
           ],
@@ -271,7 +272,7 @@ class _NotesPageState extends State<NotesPage> {
         useSafeArea: true,
         showDragHandle: true,
         constraints: const BoxConstraints(maxWidth: 560),
-        backgroundColor: _card,
+        backgroundColor: context.palette.surface,
         builder: (_) => _AreaChooser(areas: areas, counts: counts),
       );
       if (!mounted || area == null) return;
@@ -399,6 +400,7 @@ class _NotesPageState extends State<NotesPage> {
   }
 
   Widget _header(BuildContext context, bool empty) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final scope = _scope;
     final area = scope?.area;
@@ -416,7 +418,7 @@ class _NotesPageState extends State<NotesPage> {
             overflowAlignment: OverflowBarAlignment.start,
             spacing: 4,
             children: [
-              Text(s.notes, style: _heading),
+              Text(s.notes, style: palette.heading),
               IconButtonTheme(
                 data: IconButtonThemeData(
                   style: IconButton.styleFrom(
@@ -432,33 +434,33 @@ class _NotesPageState extends State<NotesPage> {
                         key: const ValueKey('notes-import'),
                         tooltip: s.notesImportFile,
                         onPressed: _importFile,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.file_open_outlined,
-                          color: _lavender,
+                          color: palette.accent,
                         ),
                       ),
                     IconButton(
                       key: const ValueKey('notes-tasks'),
                       tooltip: s.notesForTask,
                       onPressed: _pickTask,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.check_circle_outline_rounded,
-                        color: _lavender,
+                        color: palette.accent,
                       ),
                     ),
                     IconButton(
                       key: const ValueKey('notes-areas'),
                       tooltip: s.notesForArea,
                       onPressed: _pickArea,
-                      icon: const Icon(Icons.layers_outlined, color: _mint),
+                      icon: Icon(Icons.layers_outlined, color: palette.mint),
                     ),
                     IconButton(
                       key: const ValueKey('notes-calendar'),
                       tooltip: s.notesForDay,
                       onPressed: _pickDay,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.calendar_month_outlined,
-                        color: _lavender,
+                        color: palette.accent,
                       ),
                     ),
                     if (!empty) create,
@@ -474,18 +476,18 @@ class _NotesPageState extends State<NotesPage> {
                 key: ValueKey('${scope.prefix}-back'),
                 tooltip: s.back,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
                   size: 20,
-                  color: _lavender,
+                  color: palette.accent,
                 ),
               ),
               Expanded(
                 child: Text(
                   widget.choosing ? s.notesLinkExisting : s.notes,
                   style: widget.choosing
-                      ? _heading.copyWith(fontSize: 21)
-                      : _heading,
+                      ? palette.heading.copyWith(fontSize: 21)
+                      : palette.heading,
                 ),
               ),
               if (scope.isDay && !empty && !widget.choosing) ...[
@@ -518,13 +520,10 @@ class _NotesPageState extends State<NotesPage> {
               child: TextButton.icon(
                 key: const ValueKey('day-notes-date'),
                 onPressed: widget.choosing ? null : _pickDay,
-                icon: const Icon(
-                  Icons.calendar_month_outlined,
-                  color: _dayTint,
-                ),
+                icon: Icon(Icons.calendar_month_outlined, color: palette.blue),
                 label: Text(
                   DateFormat.yMMMMd(s.localeName).format(scope.day),
-                  style: _label.copyWith(color: _dayTint),
+                  style: palette.label.copyWith(color: palette.blue),
                 ),
               ),
             ),
@@ -567,6 +566,7 @@ class _NotesPageState extends State<NotesPage> {
   }
 
   Widget _emptyState() {
+    final palette = context.palette;
     final s = Strings.of(context);
     final scope = _scope;
     if (_failed || _search.text.isNotEmpty) {
@@ -576,12 +576,12 @@ class _NotesPageState extends State<NotesPage> {
           Icon(
             _failed ? Icons.error_outline_rounded : Icons.search_off_rounded,
             size: 42,
-            color: _muted,
+            color: palette.faint,
           ),
           const SizedBox(height: 14),
           Text(
             _failed ? s.readError : s.notesNoResults,
-            style: _label,
+            style: palette.label,
             textAlign: TextAlign.center,
           ),
           TextButton(
@@ -592,7 +592,11 @@ class _NotesPageState extends State<NotesPage> {
       );
     }
     if (widget.choosing) {
-      return Text(s.notesLinkEmpty, style: _label, textAlign: TextAlign.center);
+      return Text(
+        s.notesLinkEmpty,
+        style: palette.label,
+        textAlign: TextAlign.center,
+      );
     }
     if (scope != null && !scope.isDay) {
       final task = scope.task;
@@ -609,10 +613,12 @@ class _NotesPageState extends State<NotesPage> {
           Icon(
             Icons.note_alt_outlined,
             size: 42,
-            color: task == null ? areaColor(scope.area!.id) : _lavender,
+            color: task == null
+                ? areaColor(scope.area!.id, palette)
+                : palette.accent,
           ),
           const SizedBox(height: 16),
-          Text(message, style: _label, textAlign: TextAlign.center),
+          Text(message, style: palette.label, textAlign: TextAlign.center),
         ],
       );
     }
@@ -715,9 +721,9 @@ class _NotesPageState extends State<NotesPage> {
                                     child: Row(
                                       children: [
                                         if (note.pinned && !searching) ...[
-                                          const Icon(
+                                          Icon(
                                             Icons.push_pin_outlined,
-                                            color: _lavender,
+                                            color: context.palette.accent,
                                             size: 19,
                                           ),
                                           const SizedBox(width: 6),
@@ -729,9 +735,8 @@ class _NotesPageState extends State<NotesPage> {
                                                 : note.pinned
                                                 ? s.notesPinned
                                                 : s.notesRecent,
-                                            style: _label.copyWith(
-                                              fontSize: 17,
-                                            ),
+                                            style: context.palette.label
+                                                .copyWith(fontSize: 17),
                                           ),
                                         ),
                                       ],
@@ -773,25 +778,25 @@ InputDecoration _searchDecoration(
   VoidCallback? clear,
 ) => InputDecoration(
   filled: true,
-  fillColor: _card,
+  fillColor: context.palette.surface,
   hintText: hint,
-  hintStyle: const TextStyle(color: _muted),
-  prefixIcon: const Icon(Icons.search_rounded, color: _muted),
+  hintStyle: TextStyle(color: context.palette.faint),
+  prefixIcon: Icon(Icons.search_rounded, color: context.palette.faint),
   suffixIcon: clear == null
       ? null
       : IconButton(
           tooltip: Strings.of(context).notesClearSearch,
           onPressed: clear,
-          icon: const Icon(Icons.cancel_outlined, color: _soft),
+          icon: Icon(Icons.cancel_outlined, color: context.palette.muted),
         ),
   contentPadding: const EdgeInsets.symmetric(vertical: 13),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
-    borderSide: const BorderSide(color: _line),
+    borderSide: BorderSide(color: context.palette.border),
   ),
   focusedBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
-    borderSide: const BorderSide(color: _lavender),
+    borderSide: BorderSide(color: context.palette.accent),
   ),
 );
 
@@ -809,8 +814,8 @@ class _PrimaryIcon extends StatelessWidget {
   Widget build(BuildContext context) => IconButton.filled(
     tooltip: label,
     style: IconButton.styleFrom(
-      backgroundColor: _lavender,
-      foregroundColor: _ink,
+      backgroundColor: context.palette.accent,
+      foregroundColor: context.palette.onAccent,
       minimumSize: const Size.square(44),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
     ),
@@ -830,6 +835,7 @@ class _EmptyNotes extends StatelessWidget {
   final VoidCallback onCreate;
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final short = MediaQuery.sizeOf(context).height < 500;
     return Column(
@@ -846,9 +852,9 @@ class _EmptyNotes extends StatelessWidget {
                   Container(
                     width: 116,
                     height: 116,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0x16c2b0ff),
+                      color: palette.accent.withValues(alpha: .09),
                     ),
                   ),
                   Transform.translate(
@@ -859,8 +865,8 @@ class _EmptyNotes extends StatelessWidget {
                         width: 71,
                         height: 86,
                         decoration: BoxDecoration(
-                          color: const Color(0xff3b355d),
-                          border: Border.all(color: const Color(0xff5b527a)),
+                          color: palette.softAccent,
+                          border: Border.all(color: palette.border),
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
@@ -874,33 +880,33 @@ class _EmptyNotes extends StatelessWidget {
                         width: 74,
                         height: 91,
                         decoration: BoxDecoration(
-                          color: const Color(0xff282445),
-                          border: Border.all(color: _lavender, width: 1.4),
+                          color: palette.softAccent,
+                          border: Border.all(color: palette.accent, width: 1.4),
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.edit_note_rounded,
-                          color: _lavender,
+                          color: palette.accent,
                           size: 48,
                         ),
                       ),
                     ),
                   ),
-                  const Positioned(
+                  Positioned(
                     right: 10,
                     top: 4,
                     child: Icon(
                       Icons.auto_awesome_rounded,
-                      color: Color(0xfff8cd86),
+                      color: palette.gold,
                       size: 25,
                     ),
                   ),
-                  const Positioned(
+                  Positioned(
                     left: 7,
                     bottom: 25,
                     child: Icon(
                       Icons.auto_awesome_rounded,
-                      color: _mint,
+                      color: palette.mint,
                       size: 17,
                     ),
                   ),
@@ -911,7 +917,7 @@ class _EmptyNotes extends StatelessWidget {
         if (!short) const SizedBox(height: 18),
         Text(
           forDay ? s.notesNoneForDay : s.notesEmptyTitle,
-          style: _heading.copyWith(fontSize: 24),
+          style: palette.heading.copyWith(fontSize: 24),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 12),
@@ -919,7 +925,7 @@ class _EmptyNotes extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: short ? 510 : 320),
           child: Text(
             forDay ? s.noteLinkDayHint : s.notesEmptyBody,
-            style: const TextStyle(color: _soft, fontSize: 16, height: 1.55),
+            style: TextStyle(color: palette.muted, fontSize: 16, height: 1.55),
             textAlign: TextAlign.center,
           ),
         ),
@@ -928,8 +934,8 @@ class _EmptyNotes extends StatelessWidget {
           key: const ValueKey('note-create'),
           style: FilledButton.styleFrom(
             minimumSize: const Size(258, 52),
-            backgroundColor: _lavender,
-            foregroundColor: _ink,
+            backgroundColor: palette.accent,
+            foregroundColor: palette.onAccent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -939,7 +945,7 @@ class _EmptyNotes extends StatelessWidget {
           label: Text(
             s.notesCreate,
             textAlign: TextAlign.center,
-            style: _label.copyWith(color: _ink),
+            style: palette.label.copyWith(color: palette.onAccent),
           ),
         ),
         if (onImport != null) ...[
@@ -968,16 +974,17 @@ class _NoteMenu extends StatelessWidget {
   final ValueChanged<_NoteAction> onAction;
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     return PopupMenuButton<_NoteAction>(
       key: ValueKey('note-menu-${note.id}'),
-      color: _card,
+      color: palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(15),
-        side: const BorderSide(color: _line),
+        side: BorderSide(color: palette.border),
       ),
       onSelected: onAction,
-      icon: const Icon(Icons.more_horiz_rounded, color: _soft),
+      icon: Icon(Icons.more_horiz_rounded, color: palette.muted),
       itemBuilder: (_) => [
         for (final action in [
           _NoteAction.pin,
@@ -1000,7 +1007,9 @@ class _NoteMenu extends StatelessWidget {
                           ? Icons.push_pin_rounded
                           : Icons.push_pin_outlined,
                   },
-                  color: action == _NoteAction.delete ? _danger : _lavender,
+                  color: action == _NoteAction.delete
+                      ? palette.danger
+                      : palette.accent,
                   size: 21,
                 ),
                 const SizedBox(width: 10),
@@ -1014,7 +1023,9 @@ class _NoteMenu extends StatelessWidget {
                         note.pinned ? s.notesUnpin : s.notesPin,
                     },
                     style: TextStyle(
-                      color: action == _NoteAction.delete ? _danger : _text,
+                      color: action == _NoteAction.delete
+                          ? palette.danger
+                          : palette.text,
                     ),
                   ),
                 ),
@@ -1045,46 +1056,51 @@ class _NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final pinned = note.pinned;
     final count =
         note.links.tasks.length +
         note.links.areas.length +
         note.links.days.length;
     final (icon, color) = note.links.tasks.isNotEmpty
-        ? (Icons.task_alt_rounded, _lavender)
+        ? (Icons.task_alt_rounded, palette.accent)
         : note.links.areas.isNotEmpty
-        ? (Icons.layers_outlined, _mint)
+        ? (Icons.layers_outlined, palette.mint)
         : note.links.days.isNotEmpty
-        ? (Icons.calendar_today_outlined, const Color(0xff92bcff))
-        : (Icons.sticky_note_2_outlined, _lavender);
+        ? (Icons.calendar_today_outlined, palette.blue)
+        : (Icons.sticky_note_2_outlined, palette.accent);
     final preview = _excerpt(note.cardPreview);
     return Material(
-      color: _card,
+      color: palette.surface,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: pinned ? const Color(0xff534777) : _line),
-        borderRadius: BorderRadius.circular(19),
+        side: BorderSide(
+          color: pinned
+              ? palette.accent.withValues(alpha: .55)
+              : palette.border,
+        ),
+        borderRadius: BorderRadius.circular(palette.radius),
       ),
       clipBehavior: Clip.antiAlias,
       child: Ink(
         decoration: pinned
-            ? const BoxDecoration(
+            ? BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage('assets/landscape.png'),
+                  image: AssetImage(palette.cover),
                   fit: BoxFit.cover,
-                  alignment: Alignment(.65, -.2),
+                  alignment: const Alignment(.65, -.2),
                 ),
               )
             : null,
         child: Ink(
           decoration: BoxDecoration(
             gradient: pinned
-                ? const LinearGradient(
+                ? LinearGradient(
                     colors: [
-                      Color(0xf3151932),
-                      Color(0xde151932),
-                      Color(0x81151932),
+                      palette.surface.withValues(alpha: .96),
+                      palette.surface.withValues(alpha: .89),
+                      palette.surface.withValues(alpha: .72),
                     ],
-                    stops: [0, .52, 1],
+                    stops: const [0, .52, 1],
                     begin: AlignmentDirectional.centerStart,
                     end: AlignmentDirectional.centerEnd,
                   )
@@ -1101,24 +1117,29 @@ class _NoteCard extends StatelessWidget {
                   Row(
                     children: [
                       if (pinned)
-                        const Icon(
+                        Icon(
                           Icons.push_pin_rounded,
-                          color: _lavender,
+                          color: palette.accent,
                           size: 18,
                         ),
                       if (pinned) const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _excerpt(note.cardTitle),
-                          style: _heading.copyWith(fontSize: pinned ? 21 : 17),
+                          style: palette.heading.copyWith(
+                            fontSize: pinned ? 21 : 17,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (choosing)
-                        const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Icon(Icons.add_link_rounded, color: _lavender),
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Icon(
+                            Icons.add_link_rounded,
+                            color: palette.accent,
+                          ),
                         )
                       else
                         _NoteMenu(
@@ -1140,7 +1161,7 @@ class _NoteCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 15,
-                              color: pinned ? _text : _soft,
+                              color: pinned ? palette.text : palette.muted,
                               height: 1.45,
                             ),
                           ),
@@ -1153,34 +1174,38 @@ class _NoteCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 _timestamp(context, note.updatedAt),
-                                style: _meta.copyWith(
-                                  color: pinned ? _soft : _muted,
+                                style: palette.meta.copyWith(
+                                  color: pinned ? palette.muted : palette.faint,
                                 ),
                               ),
                             ),
                             if (note.checklistTotal > 0) ...[
                               const SizedBox(width: 8),
-                              const Icon(
+                              Icon(
                                 Icons.checklist_rounded,
                                 size: 17,
-                                color: _mint,
+                                color: palette.mint,
                               ),
                               const SizedBox(width: 3),
                               Text(
                                 '${note.checklistDone}/${note.checklistTotal}',
-                                style: _meta.copyWith(color: _mint),
+                                style: palette.meta.copyWith(
+                                  color: palette.mint,
+                                ),
                               ),
                             ],
                             if (count > 0) ...[
                               const SizedBox(width: 8),
-                              const Icon(
+                              Icon(
                                 Icons.attach_file_rounded,
                                 size: 16,
-                                color: _lavender,
+                                color: palette.accent,
                               ),
                               Text(
                                 '$count',
-                                style: _meta.copyWith(color: _lavender),
+                                style: palette.meta.copyWith(
+                                  color: palette.accent,
+                                ),
                               ),
                             ],
                           ],

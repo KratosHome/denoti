@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../data/notification_schedule.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'native_services.dart';
 
 const alertsChannel = MethodChannel('app.denoti.journal/alerts');
@@ -215,22 +216,19 @@ class AlertsWarning extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
           child: Material(
-            color: const Color(0xff302536),
+            color: context.palette.gold.withValues(alpha: .12),
             borderRadius: BorderRadius.circular(14),
             child: ListTile(
               key: const ValueKey('plans-notifications-warning'),
-              leading: const Icon(
+              leading: Icon(
                 Icons.notifications_off_outlined,
-                color: Color(0xffffbd98),
+                color: context.palette.gold,
               ),
-              title: Text(
-                switch (value.status) {
-                  'error' => s.alertFailed,
-                  'denied' => s.alertDenied,
-                  _ => s.enableAlerts,
-                },
-                style: const TextStyle(color: Color(0xffffe1ce), fontSize: 13),
-              ),
+              title: Text(switch (value.status) {
+                'error' => s.alertFailed,
+                'denied' => s.alertDenied,
+                _ => s.enableAlerts,
+              }, style: TextStyle(color: context.palette.text, fontSize: 13)),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => enableAlerts(context, store),
             ),

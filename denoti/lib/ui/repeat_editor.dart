@@ -217,37 +217,47 @@ class _RepeatEditorState extends State<_RepeatEditor> {
     final s = Strings.of(context);
     final start = widget.start;
     final options = [
-      (_Preset.none, s.repeatNone, Icons.schedule_rounded, _soft),
+      (
+        _Preset.none,
+        s.repeatNone,
+        Icons.schedule_rounded,
+        context.palette.muted,
+      ),
       (
         _Preset.daily,
         s.planDaily,
         Icons.wb_sunny_outlined,
-        const Color(0xffffd598),
+        context.palette.gold,
       ),
       (
         _Preset.workdays,
         s.planWeekdays,
         Icons.work_outline_rounded,
-        const Color(0xff9dc0ff),
+        context.palette.blue,
       ),
-      (_Preset.weekends, s.repeatWeekends, Icons.nights_stay_outlined, _mint),
+      (
+        _Preset.weekends,
+        s.repeatWeekends,
+        Icons.nights_stay_outlined,
+        context.palette.mint,
+      ),
       (
         _Preset.weekly,
         s.repeatWeekly,
         Icons.event_available_outlined,
-        const Color(0xff9dc0ff),
+        context.palette.blue,
       ),
       (
         _Preset.monthly,
         s.repeatMonthly,
         Icons.calendar_month_rounded,
-        _lavender,
+        context.palette.accent,
       ),
       (
         _Preset.yearly,
         s.repeatYearly,
         Icons.history_rounded,
-        const Color(0xffff98b5),
+        context.palette.pink,
       ),
     ];
     final preset = _Preset.values
@@ -292,7 +302,7 @@ class _RepeatEditorState extends State<_RepeatEditor> {
             icon: Icons.event_available_rounded,
             label: s.repeatEnd,
             detail: _endLabel(s, _rule),
-            color: _mint,
+            color: context.palette.mint,
             onTap: _end,
           ),
           const SizedBox(height: 14),
@@ -325,7 +335,7 @@ class _ScheduleLink extends StatelessWidget {
     required this.detail,
     required this.onTap,
     this.highlight = false,
-    this.color = _lavender,
+    this.color,
     this.end,
   });
 
@@ -333,15 +343,20 @@ class _ScheduleLink extends StatelessWidget {
   final String? end;
   final IconData icon;
   final bool highlight;
-  final Color color;
+  final Color? color;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.palette.accent;
     return Material(
-      color: highlight ? const Color(0xff25213f) : _card,
+      color: highlight ? context.palette.softAccent : context.palette.surface,
       shape: highlight
-          ? _shape.copyWith(side: const BorderSide(color: Color(0xff514879)))
-          : _shape,
+          ? context._shape.copyWith(
+              side: BorderSide(
+                color: context.palette.accent.withValues(alpha: .40),
+              ),
+            )
+          : context._shape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey(id),
@@ -367,24 +382,35 @@ class _ScheduleLink extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: highlight ? _title.copyWith(color: color) : _meta,
+                      style: highlight
+                          ? context._title.copyWith(color: color)
+                          : context._meta,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       detail,
                       style: highlight
-                          ? _meta.copyWith(fontSize: 14)
-                          : _title.copyWith(fontSize: 15),
+                          ? context._meta.copyWith(fontSize: 14)
+                          : context._title.copyWith(fontSize: 15),
                     ),
                     if (end != null) ...[
                       const SizedBox(height: 4),
-                      Text(end!, style: _meta.copyWith(color: _lavender)),
+                      Text(
+                        end!,
+                        style: context._meta.copyWith(
+                          color: context.palette.accent,
+                        ),
+                      ),
                     ],
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right_rounded, color: _soft, size: 20),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: context.palette.muted,
+                size: 20,
+              ),
             ],
           ),
         ),

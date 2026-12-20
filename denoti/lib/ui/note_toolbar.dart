@@ -55,7 +55,7 @@ class _NoteToolbar extends StatelessWidget {
         : '';
     final format = await showModalBottomSheet<NoteFormat>(
       context: context,
-      backgroundColor: _card,
+      backgroundColor: context.palette.surface,
       useSafeArea: true,
       showDragHandle: true,
       isScrollControlled: true,
@@ -67,6 +67,7 @@ class _NoteToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     Widget button(NoteFormat? format) {
       final (icon, label) =
@@ -77,8 +78,8 @@ class _NoteToolbar extends StatelessWidget {
           key: ValueKey('note-format-${format?.name ?? 'more'}'),
           tooltip: label,
           style: IconButton.styleFrom(
-            foregroundColor: format == null ? _lavender : _text,
-            backgroundColor: format == null ? const Color(0xff373152) : null,
+            foregroundColor: format == null ? palette.accent : palette.text,
+            backgroundColor: format == null ? palette.softAccent : null,
             padding: EdgeInsets.zero,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -94,9 +95,9 @@ class _NoteToolbar extends StatelessWidget {
 
     return TextFieldTapRegion(
       child: Material(
-        color: _card,
+        color: palette.surface,
         shape: RoundedRectangleBorder(
-          side: const BorderSide(color: _line),
+          side: BorderSide(color: palette.border),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Padding(
@@ -136,6 +137,7 @@ class _NoteFormatSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     return SafeArea(
       top: false,
@@ -153,13 +155,13 @@ class _NoteFormatSheet extends StatelessWidget {
                   Expanded(
                     child: Text(
                       s.notesFormatting,
-                      style: _heading.copyWith(fontSize: 22),
+                      style: palette.heading.copyWith(fontSize: 22),
                     ),
                   ),
                   IconButton(
                     key: const ValueKey('note-style-close'),
                     tooltip: s.close,
-                    color: _soft,
+                    color: palette.muted,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -168,9 +170,9 @@ class _NoteFormatSheet extends StatelessWidget {
               if (preview.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Container(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: BorderDirectional(
-                      start: BorderSide(width: 3, color: _lavender),
+                      start: BorderSide(width: 3, color: palette.accent),
                     ),
                   ),
                   padding: const EdgeInsetsDirectional.only(start: 12),
@@ -179,7 +181,7 @@ class _NoteFormatSheet extends StatelessWidget {
                     key: const ValueKey('note-style-selection'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: _label.copyWith(color: _lavender),
+                    style: palette.label.copyWith(color: palette.accent),
                   ),
                 ),
               ],
@@ -210,17 +212,18 @@ class _NoteFormatSheet extends StatelessWidget {
   }
 
   Widget _choice(BuildContext context, Strings s, NoteFormat format) {
+    final palette = context.palette;
     final (icon, label) = format.action(s);
     return TextButton.icon(
       key: ValueKey('note-style-${format.name}'),
       onPressed: () => Navigator.pop(context, format),
-      icon: Icon(icon, size: 22, color: _lavender),
-      label: Text(label, style: _label.copyWith(fontSize: 15)),
+      icon: Icon(icon, size: 22, color: palette.accent),
+      label: Text(label, style: palette.label.copyWith(fontSize: 15)),
       style: TextButton.styleFrom(
         alignment: AlignmentDirectional.centerStart,
         minimumSize: const Size(0, 56),
-        backgroundColor: const Color(0xff222840),
-        side: const BorderSide(color: _line),
+        backgroundColor: palette.field,
+        side: BorderSide(color: palette.border),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),

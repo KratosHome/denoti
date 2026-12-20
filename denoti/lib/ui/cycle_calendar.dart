@@ -1,7 +1,5 @@
 part of 'period_history.dart';
 
-const _dotColor = Color(0xff81e5cf);
-const _draftColor = Color(0xffffd99d);
 const _dateRadius = BorderRadius.all(Radius.circular(12));
 
 class _CycleCalendar extends StatelessWidget {
@@ -24,6 +22,8 @@ class _CycleCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final smallCaption = _caption(context).copyWith(fontSize: 12);
     final s = Strings.of(context);
     final leading = DateUtils.firstDayOffset(
       month.year,
@@ -42,8 +42,8 @@ class _CycleCalendar extends StatelessWidget {
         .toList();
     final inMonth = DateUtils.isSameMonth(month, estimate);
     return Material(
-      color: _tile,
-      shape: _shape,
+      color: palette.surface,
+      shape: _shape(context),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(7, 2, 7, 12),
         child: Column(
@@ -89,7 +89,7 @@ class _CycleCalendar extends StatelessWidget {
                               weekday.format(
                                 DateUtils.addDaysToDate(month, i - leading),
                               ),
-                              style: _caption.copyWith(fontSize: 12),
+                              style: smallCaption,
                             ),
                           ),
                         ),
@@ -104,6 +104,7 @@ class _CycleCalendar extends StatelessWidget {
                           const SizedBox.shrink()
                         else
                           _cell(
+                            palette,
                             s,
                             DateTime(month.year, month.month, n),
                             date,
@@ -120,10 +121,18 @@ class _CycleCalendar extends StatelessWidget {
               runSpacing: 6,
               alignment: WrapAlignment.center,
               children: [
-                if (visible.isNotEmpty) _legend(s.periodDay, _pink),
-                if (inMonth) _legend(s.estimatedStart, _accent, dashed: true),
-                _legend(s.cycleDetails, _dotColor),
-                if (drafts.isNotEmpty) _legend(s.draft, _draftColor),
+                if (visible.isNotEmpty)
+                  _legend(smallCaption, s.periodDay, palette.pink),
+                if (inMonth)
+                  _legend(
+                    smallCaption,
+                    s.estimatedStart,
+                    palette.accent,
+                    dashed: true,
+                  ),
+                _legend(smallCaption, s.cycleDetails, palette.mint),
+                if (drafts.isNotEmpty)
+                  _legend(smallCaption, s.draft, palette.gold),
               ],
             ),
           ],
@@ -132,15 +141,20 @@ class _CycleCalendar extends StatelessWidget {
     );
   }
 
-  Widget _legend(String label, Color color, {bool dashed = false}) => Text.rich(
+  Widget _legend(
+    TextStyle caption,
+    String label,
+    Color color, {
+    bool dashed = false,
+  }) => Text.rich(
     TextSpan(
       children: [
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: dashed
-              ? const CustomPaint(
-                  painter: _EstimateOutline(),
-                  size: Size.square(14),
+              ? CustomPaint(
+                  painter: _EstimateOutline(color),
+                  size: const Size.square(14),
                 )
               : DecoratedBox(
                   decoration: BoxDecoration(
@@ -153,7 +167,7 @@ class _CycleCalendar extends StatelessWidget {
         TextSpan(text: '  $label'),
       ],
     ),
-    style: _caption.copyWith(fontSize: 12),
+    style: caption,
   );
 
   Widget _dot(String key, Color color) => DecoratedBox(
@@ -163,6 +177,7 @@ class _CycleCalendar extends StatelessWidget {
   );
 
   Widget _cell(
+    AppTheme palette,
     Strings s,
     DateTime day,
     DateFormat date,
@@ -177,12 +192,12 @@ class _CycleCalendar extends StatelessWidget {
     final draft = drafts.contains(day);
     final iso = day.toIso8601String().split('T').first;
     final color = recorded
-        ? _pink
+        ? palette.pink
         : predicted
-        ? _accent
+        ? palette.accent
         : enabled
-        ? Colors.white
-        : const Color(0xff747c95);
+        ? palette.text
+        : palette.faint;
     final label = [
       date.format(day),
       if (current) s.today,
@@ -204,12 +219,14 @@ class _CycleCalendar extends StatelessWidget {
           height: 40,
           margin: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: recorded ? _pink.withValues(alpha: .15) : null,
-            border: current && !predicted ? Border.all(color: _accent) : null,
+            color: recorded ? palette.pink.withValues(alpha: .15) : null,
+            border: current && !predicted
+                ? Border.all(color: palette.accent)
+                : null,
             borderRadius: _dateRadius,
           ),
           child: CustomPaint(
-            painter: predicted ? const _EstimateOutline() : null,
+            painter: predicted ? _EstimateOutline(palette.accent) : null,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -234,8 +251,8 @@ class _CycleCalendar extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       spacing: 3,
                       children: [
-                        if (marked) _dot('cycle-dot-$iso', _dotColor),
-                        if (draft) _dot('cycle-draft-$iso', _draftColor),
+                        if (marked) _dot('cycle-dot-$iso', palette.mint),
+                        if (draft) _dot('cycle-draft-$iso', palette.gold),
                       ],
                     ),
                   ),
@@ -249,7 +266,8 @@ class _CycleCalendar extends StatelessWidget {
 }
 
 class _EstimateOutline extends CustomPainter {
-  const _EstimateOutline();
+  const _EstimateOutline(this.color);
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -257,7 +275,7 @@ class _EstimateOutline extends CustomPainter {
       ..addRRect(_dateRadius.toRRect((Offset.zero & size).deflate(1)));
     final outline = path.computeMetrics().first;
     final paint = Paint()
-      ..color = _accent
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round;
@@ -267,7 +285,8 @@ class _EstimateOutline extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_EstimateOutline oldDelegate) => false;
+  bool shouldRepaint(_EstimateOutline oldDelegate) =>
+      color != oldDelegate.color;
 }
 
 class _CycleDayEditor extends StatefulWidget {
@@ -313,18 +332,21 @@ class _CycleDayEditorState extends State<_CycleDayEditor> {
         children: [
           Text(
             DateFormat.yMMMMEEEEd(s.localeName).format(widget.date),
-            style: _title.copyWith(color: _pink),
+            style: _title.copyWith(color: context.palette.pink),
           ),
           const SizedBox(height: 6),
           if (widget.initial != widget.saved)
-            Text(s.privateDraft, style: _caption.copyWith(color: _accent))
+            Text(
+              s.privateDraft,
+              style: _caption(context).copyWith(color: context.palette.accent),
+            )
           else if (!widget.initial.hasCycleData)
             Visibility(
               visible: !_entry.hasCycleData,
               maintainSize: true,
               maintainAnimation: true,
               maintainState: true,
-              child: Text(s.privateNoData, style: _caption),
+              child: Text(s.privateNoData, style: _caption(context)),
             ),
           const SizedBox(height: 16),
           CycleCheckInFields(
@@ -336,16 +358,19 @@ class _CycleDayEditorState extends State<_CycleDayEditor> {
             }),
           ),
           const SizedBox(height: 16),
-          Text(s.privateOnly, style: _caption),
+          Text(s.privateOnly, style: _caption(context)),
           if (_failed)
             Semantics(
               liveRegion: true,
-              child: Text(s.saveError, style: _caption.copyWith(color: _pink)),
+              child: Text(
+                s.saveError,
+                style: _caption(context).copyWith(color: context.palette.pink),
+              ),
             ),
           const SizedBox(height: 14),
           FilledButton(
             key: const ValueKey('cycle-day-save'),
-            style: _button,
+            style: _button(context),
             onPressed: _entry != widget.saved || _entry != widget.initial
                 ? _save
                 : null,

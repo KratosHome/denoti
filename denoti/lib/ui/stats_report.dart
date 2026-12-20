@@ -70,12 +70,13 @@ Future<void> _openAreaReport(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _panel(
+                context,
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       period.range(s, first),
-                      style: _heading.copyWith(fontSize: 17),
+                      style: context.palette.heading.copyWith(fontSize: 17),
                     ),
                     const SizedBox(height: 12),
                     _AreaRatings(
@@ -94,8 +95,8 @@ Future<void> _openAreaReport(
                       ),
                     ],
                     if (change case final delta?) ...[
-                      const Divider(height: 26, color: Color(0xff303750)),
-                      _changeRow(s, delta, 'report-change'),
+                      Divider(height: 26, color: context.palette.border),
+                      _changeRow(context, s, delta, 'report-change'),
                     ],
                   ],
                 ),
@@ -108,7 +109,7 @@ Future<void> _openAreaReport(
               const SizedBox(height: 22),
               Text(
                 '${s.statsRelated} · ${number.format(days.length)}',
-                style: _heading,
+                style: context.palette.heading,
               ),
             ],
           ),
@@ -158,7 +159,10 @@ class _ReportPage extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.fromSTEB(4, 6, 18, 10),
                   child: Row(
                     children: [
-                      BackButton(key: ValueKey(backKey), color: _accent),
+                      BackButton(
+                        key: ValueKey(backKey),
+                        color: context.palette.accent,
+                      ),
                       icon,
                       const SizedBox(width: 10),
                       Expanded(
@@ -166,7 +170,7 @@ class _ReportPage extends StatelessWidget {
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: _heading.copyWith(fontSize: 22),
+                          style: context.palette.heading.copyWith(fontSize: 22),
                         ),
                       ),
                     ],
@@ -202,10 +206,11 @@ class _AreaRatings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final decimal = NumberFormat('0.0', s.localeName);
-    final color = areaColor(area.id);
+    final color = areaColor(area.id, palette);
     final scales = records.values.map((v) => v.scale).toSet();
     Widget heart(int score, List<int> scores) {
       final count = scores.where((v) => v == score).length;
@@ -220,13 +225,13 @@ class _AreaRatings extends StatelessWidget {
           Expanded(
             child: Text(
               ratingLabel(s, AreaScale.hearts, score, areaId: area.id),
-              style: _sub,
+              style: palette.sub,
             ),
           ),
           Text(
             number.format(count),
             key: ValueKey('report-heart-${score == 2 ? "high" : "low"}'),
-            style: _heading.copyWith(color: color, fontSize: 23),
+            style: palette.heading.copyWith(color: color, fontSize: 23),
           ),
         ],
       );
@@ -236,15 +241,15 @@ class _AreaRatings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (ratings.isEmpty) ...[
-          Text(s.statsNoAreaScore, style: _sub),
+          Text(s.statsNoAreaScore, style: palette.sub),
           const SizedBox(height: 8),
           Text(
             '${s.areaScale} · ${scales.map((v) => scaleTitle(s, v)).join(" · ")}',
-            style: _sub,
+            style: palette.sub,
           ),
         ],
         for (final (index, group) in ratings.entries.indexed) ...[
-          if (index > 0) const Divider(height: 24, color: Color(0xff303750)),
+          if (index > 0) Divider(height: 24, color: palette.border),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             spacing: 8,
@@ -252,11 +257,14 @@ class _AreaRatings extends StatelessWidget {
             children: [
               Text(
                 scaleTitle(s, group.key),
-                style: _sub.copyWith(color: color, fontWeight: FontWeight.w700),
+                style: palette.sub.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               Text(
                 '${s.statsRatedDays} · ${number.format(group.value.length)}',
-                style: _sub,
+                style: palette.sub,
               ),
             ],
           ),
@@ -268,7 +276,7 @@ class _AreaRatings extends StatelessWidget {
             Text(
               '${decimal.format(group.value.reduce((a, b) => a + b) / group.value.length)} / ${number.format(5)}',
               key: ValueKey('report-average-${group.key.name}'),
-              style: _heading.copyWith(
+              style: palette.heading.copyWith(
                 color: color,
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
@@ -277,7 +285,7 @@ class _AreaRatings extends StatelessWidget {
         ],
         if (scales.length > 1) ...[
           const SizedBox(height: 6),
-          Text(s.statsScaleNote, style: _sub),
+          Text(s.statsScaleNote, style: palette.sub),
         ],
       ],
     );
@@ -290,6 +298,7 @@ class _WalkSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final walks = records.where((value) => value.walk).toList();
@@ -301,15 +310,19 @@ class _WalkSummary extends StatelessWidget {
       spacing: 12,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(label, style: _sub),
+        Text(label, style: palette.sub),
         Text(
           value,
           key: ValueKey('report-walk-$key'),
-          style: _heading.copyWith(fontSize: 17, color: areaColor('sport')),
+          style: palette.heading.copyWith(
+            fontSize: 17,
+            color: areaColor('sport', palette),
+          ),
         ),
       ],
     );
     return _panel(
+      context,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -319,7 +332,7 @@ class _WalkSummary extends StatelessWidget {
             line('timed', s.statsTimedWalks, number.format(times.length)),
           ],
           if (times.isNotEmpty) ...[
-            const Divider(height: 20, color: Color(0xff303750)),
+            Divider(height: 20, color: palette.border),
             line('total', s.statsWalkTime, duration(total)),
             const SizedBox(height: 8),
             line('average', s.statsAverage, duration(total / times.length)),
@@ -344,21 +357,26 @@ class _ReportEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
-    final color = areaColor(area.id);
+    final color = areaColor(area.id, palette);
     final label = _dateLabel(DateFormat.MMMMEEEEd(s.localeName).format(day), s);
     final details = _areaDetails(s, number, area, entry);
     return _panel(
+      context,
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(label, style: _heading.copyWith(fontSize: 16)),
+                child: Text(
+                  label,
+                  style: palette.heading.copyWith(fontSize: 16),
+                ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: _muted, size: 20),
+              Icon(Icons.chevron_right_rounded, color: palette.muted, size: 20),
             ],
           ),
           const SizedBox(height: 6),
@@ -369,7 +387,10 @@ class _ReportEntry extends StatelessWidget {
               ...details,
               if (entry.rating == null && details.isEmpty) s.calendarUnrated,
             ].join(' · '),
-            style: _sub.copyWith(color: color, fontWeight: FontWeight.w600),
+            style: palette.sub.copyWith(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
           ),
@@ -377,7 +398,7 @@ class _ReportEntry extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               entry.note,
-              style: _sub.copyWith(color: _heading.color),
+              style: palette.sub.copyWith(color: palette.text),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),

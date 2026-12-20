@@ -1234,6 +1234,30 @@ class StringsEs extends Strings {
   String get retry => 'Reintentar';
 
   @override
+  String get themeTitle => 'Tema';
+
+  @override
+  String get themeMoon => 'Noche de luna';
+
+  @override
+  String get themeAurora => 'Aurora';
+
+  @override
+  String get themeEmber => 'Brasa';
+
+  @override
+  String get themeCoast => 'Costa';
+
+  @override
+  String get themeSakura => 'Flor de cerezo';
+
+  @override
+  String get themeCarpathians => 'Cárpatos';
+
+  @override
+  String get themeNewYear => 'Año Nuevo';
+
+  @override
   String get language => 'Idioma';
 
   @override

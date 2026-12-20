@@ -82,7 +82,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Вечірня прогулянка'), findsOneWidget);
       await tab(4);
-      await tester.tap(find.byKey(const ValueKey('settings-language')));
+      final language = find.byKey(const ValueKey('settings-language'));
+      await Scrollable.ensureVisible(tester.element(language), alignment: .5);
+      await tester.pumpAndSettle();
+      await tester.tap(language);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('language-en')));
       await tester.pumpAndSettle();

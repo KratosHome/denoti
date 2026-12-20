@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../data/notification_schedule.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'alerts.dart';
 import 'editor_frame.dart';
 import 'native_services.dart';
@@ -13,17 +14,11 @@ import 'plans_page.dart' show showTaskTimeDialog;
 import 'sound_settings.dart';
 import 'timer_activity.dart';
 
-const _accent = Color(0xffc2b0ff);
-const _mint = Color(0xff76ddc1);
-const _soft = Color(0xffbdc4dd);
-const _amber = Color(0xffffbd98);
-const _card = Color(0xff181d32);
-const _line = Color(0xff2b314a);
-const _label = TextStyle(
-  color: Color(0xfff6f6ff),
-  fontWeight: FontWeight.w700,
-  fontSize: 16,
-);
+extension _TimerStyles on BuildContext {
+  TextStyle get _label =>
+      TextStyle(color: palette.text, fontWeight: FontWeight.w700, fontSize: 16);
+}
+
 const _digits = TextStyle(
   fontFeatures: [FontFeature.tabularFigures()],
   fontWeight: FontWeight.w700,
@@ -35,14 +30,19 @@ String _elapsed(Duration duration) {
 }
 
 ({Color color, String label}) _status(
+  AppTheme palette,
   Strings s,
   WorkTimer? timer,
   DateTime now,
 ) {
-  if (timer == null) return (color: _accent, label: s.workTimer);
-  if (timer.expiredAt(now)) return (color: _amber, label: s.workTimerExpired);
-  if (!timer.runningAt(now)) return (color: _soft, label: s.paused);
-  return (color: _mint, label: s.workTimerRunning);
+  if (timer == null) return (color: palette.accent, label: s.workTimer);
+  if (timer.expiredAt(now)) {
+    return (color: palette.gold, label: s.workTimerExpired);
+  }
+  if (!timer.runningAt(now)) {
+    return (color: palette.muted, label: s.paused);
+  }
+  return (color: palette.mint, label: s.workTimerRunning);
 }
 
 class WorkTimerButton extends StatelessWidget {
@@ -99,7 +99,7 @@ class WorkTimerButton extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xff101528),
+      backgroundColor: context.palette.surface,
       constraints: const BoxConstraints(maxWidth: 520),
       builder: (_) => _TimerSheet(
         store: store,
@@ -117,7 +117,7 @@ class WorkTimerButton extends StatelessWidget {
     target: target,
     builder: (timer, now) {
       final s = Strings.of(context);
-      final status = _status(s, timer, now);
+      final status = _status(context.palette, s, timer, now);
       final running = timer?.runningAt(now) == true;
       final action = running
           ? s.pauseReminder
@@ -164,7 +164,9 @@ class WorkTimerButton extends StatelessWidget {
                         value,
                         textDirection: TextDirection.ltr,
                         style: _digits.copyWith(
-                          color: timer == null ? _soft : status.color,
+                          color: timer == null
+                              ? context.palette.muted
+                              : status.color,
                           fontSize: 14,
                         ),
                       ),
@@ -367,19 +369,19 @@ class _TimerSheetState extends State<_TimerSheet> {
     final s = Strings.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (context) => AlertDialog(
         scrollable: true,
-        backgroundColor: _card,
+        backgroundColor: context.palette.surface,
         title: Text(s.workTimerReset),
         content: Text(s.workTimerResetHint),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialog),
+            onPressed: () => Navigator.pop(context),
             child: Text(s.cancel),
           ),
           FilledButton(
             key: const ValueKey('work-reset-confirm'),
-            onPressed: () => Navigator.pop(dialog, true),
+            onPressed: () => Navigator.pop(context, true),
             child: Text(s.workTimerReset),
           ),
         ],
@@ -459,7 +461,7 @@ class _TimerSheetState extends State<_TimerSheet> {
 
   Widget _content(WorkTimer? timer, DateTime now) {
     final s = Strings.of(context);
-    final status = _status(s, timer, now);
+    final status = _status(context.palette, s, timer, now);
     final end = _deadline(now);
     final running = timer?.runningAt(now) == true;
     final changed =
@@ -494,7 +496,10 @@ class _TimerSheetState extends State<_TimerSheet> {
                   key: const ValueKey('work-reset'),
                   tooltip: s.workTimerReset,
                   onPressed: _busy ? null : _reset,
-                  icon: const Icon(Icons.restart_alt_rounded, color: _soft),
+                  icon: Icon(
+                    Icons.restart_alt_rounded,
+                    color: context.palette.muted,
+                  ),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -506,9 +511,9 @@ class _TimerSheetState extends State<_TimerSheet> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),
-                    backgroundColor: _accent,
-                    foregroundColor: const Color(0xff211a3f),
-                    textStyle: _label.copyWith(fontFamily: 'Manrope'),
+                    backgroundColor: context.palette.accent,
+                    foregroundColor: context.palette.onAccent,
+                    textStyle: context._label.copyWith(fontFamily: 'Manrope'),
                   ),
                   onPressed: _busy ? null : () => _apply(action),
                   icon: Icon(icon),
@@ -525,19 +530,25 @@ class _TimerSheetState extends State<_TimerSheet> {
                   Expanded(
                     child: Text(
                       s.workTimer,
-                      style: _label.copyWith(fontSize: 22),
+                      style: context._label.copyWith(fontSize: 22),
                     ),
                   ),
                   IconButton(
                     tooltip: s.close,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded, color: _soft),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: context.palette.muted,
+                    ),
                   ),
                 ],
               ),
               Text(
                 widget.title,
-                style: _label.copyWith(color: _soft, fontSize: 15),
+                style: context._label.copyWith(
+                  color: context.palette.muted,
+                  fontSize: 15,
+                ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -556,22 +567,25 @@ class _TimerSheetState extends State<_TimerSheet> {
                 Text(
                   status.label,
                   textAlign: TextAlign.center,
-                  style: _label.copyWith(fontSize: 14, color: status.color),
+                  style: context._label.copyWith(
+                    fontSize: 14,
+                    color: status.color,
+                  ),
                 ),
               const SizedBox(height: 20),
               Material(
-                color: _card,
+                color: context.palette.surface,
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
-                  side: const BorderSide(color: _line),
+                  side: BorderSide(color: context.palette.border),
                 ),
                 child: Column(
                   children: [
                     SwitchListTile(
                       key: const ValueKey('work-end-toggle'),
                       value: end != null,
-                      title: Text(s.workEndTime, style: _label),
+                      title: Text(s.workEndTime, style: context._label),
                       onChanged: (value) {
                         if (value) {
                           _chooseEnd();
@@ -584,28 +598,30 @@ class _TimerSheetState extends State<_TimerSheet> {
                       },
                     ),
                     if (end != null) ...[
-                      const Divider(height: 1, color: _line),
+                      Divider(height: 1, color: context.palette.border),
                       ListTile(
                         key: const ValueKey('work-end'),
-                        leading: const Icon(
+                        leading: Icon(
                           Icons.schedule_rounded,
-                          color: _accent,
+                          color: context.palette.accent,
                         ),
                         title: Text(
                           '${DateFormat.MMMEd(s.localeName).format(end)} · ${TimeOfDay.fromDateTime(end).format(context)}',
-                          style: _label.copyWith(color: _accent),
+                          style: context._label.copyWith(
+                            color: context.palette.accent,
+                          ),
                         ),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.chevron_right_rounded,
-                          color: _soft,
+                          color: context.palette.muted,
                         ),
                         onTap: _chooseEnd,
                       ),
                       if (hasAppleServices) ...[
-                        const Divider(height: 1, color: _line),
+                        Divider(height: 1, color: context.palette.border),
                         SwitchListTile(
                           key: const ValueKey('work-notify'),
-                          title: Text(s.workTimerAlert, style: _label),
+                          title: Text(s.workTimerAlert, style: context._label),
                           value:
                               _notify &&
                               alertsFor(widget.store).timerNotifications,
@@ -617,21 +633,21 @@ class _TimerSheetState extends State<_TimerSheet> {
                             alertsFor(widget.store).timerNotifications)
                           ListTile(
                             key: const ValueKey('work-sound'),
-                            leading: const Icon(
+                            leading: Icon(
                               Icons.volume_up_outlined,
-                              color: _accent,
+                              color: context.palette.accent,
                             ),
-                            title: Text(s.alertSound, style: _label),
+                            title: Text(s.alertSound, style: context._label),
                             subtitle: Text(
                               soundLabel(s, widget.store, _sound),
-                              style: _label.copyWith(
-                                color: _accent,
+                              style: context._label.copyWith(
+                                color: context.palette.accent,
                                 fontSize: 14,
                               ),
                             ),
-                            trailing: const Icon(
+                            trailing: Icon(
                               Icons.chevron_right_rounded,
-                              color: _soft,
+                              color: context.palette.muted,
                             ),
                             onTap: _chooseSound,
                           ),
@@ -645,7 +661,10 @@ class _TimerSheetState extends State<_TimerSheet> {
                   liveRegion: true,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 10),
-                    child: Text(error, style: const TextStyle(color: _amber)),
+                    child: Text(
+                      error,
+                      style: TextStyle(color: context.palette.gold),
+                    ),
                   ),
                 ),
             ],

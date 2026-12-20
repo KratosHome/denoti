@@ -16,6 +16,7 @@ class _MonthOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final weekday = DateFormat.E(s.localeName);
@@ -35,12 +36,13 @@ class _MonthOverview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _panel(
+          context,
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 s.statsRatedOf(number.format(rated), number.format(elapsed)),
-                style: _heading.copyWith(fontSize: 16),
+                style: palette.heading.copyWith(fontSize: 16),
               ),
               const SizedBox(height: 12),
               Table(
@@ -51,8 +53,9 @@ class _MonthOverview extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 6),
                           child: _fit(
+                            context,
                             weekday.format(_offset(first, i - leading)),
-                            color: i >= 5 ? _accent : _muted,
+                            color: i >= 5 ? palette.accent : palette.muted,
                           ),
                         ),
                     ],
@@ -64,7 +67,7 @@ class _MonthOverview extends StatelessWidget {
                           if (i < 0 || i >= last.day)
                             const SizedBox.shrink()
                           else
-                            _cell(_offset(first, i), s, date, number),
+                            _cell(context, _offset(first, i), s, date, number),
                       ],
                     ),
                 ],
@@ -79,17 +82,19 @@ class _MonthOverview extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(number.format(1), style: _sub),
+                      Text(number.format(1), style: palette.sub),
                       for (var score = 1; score <= 5; score++)
-                        _swatch(_moodColors[score]),
-                      Text(number.format(5), style: _sub),
+                        _swatch(context, palette.mood(score)),
+                      Text(number.format(5), style: palette.sub),
                     ],
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _swatch(null),
-                      Flexible(child: Text(s.calendarUnrated, style: _sub)),
+                      _swatch(context, null),
+                      Flexible(
+                        child: Text(s.calendarUnrated, style: palette.sub),
+                      ),
                     ],
                   ),
                 ],
@@ -99,30 +104,33 @@ class _MonthOverview extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         _panel(
+          context,
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(s.calendarScores, style: _heading)),
-                  if (rated > 0) Text(s.repeatDays, style: _sub),
+                  Expanded(
+                    child: Text(s.calendarScores, style: palette.heading),
+                  ),
+                  if (rated > 0) Text(s.repeatDays, style: palette.sub),
                 ],
               ),
               if (rated > 0) ...[
                 const SizedBox(height: 8),
                 for (var score = 1; score <= 5; score++)
-                  _score(s, number, score, scores[score], rated),
+                  _score(context, s, number, score, scores[score], rated),
                 const SizedBox(height: 8),
                 Text(
                   s.statsHighDays(
                     number.format(scores[4] + scores[5]),
                     number.format(rated),
                   ),
-                  style: _sub,
+                  style: palette.sub,
                 ),
               ] else ...[
                 const SizedBox(height: 6),
-                Text(s.noMood, style: _sub),
+                Text(s.noMood, style: palette.sub),
               ],
               const SizedBox(height: 12),
               FilledButton.icon(
@@ -138,11 +146,18 @@ class _MonthOverview extends StatelessWidget {
     );
   }
 
-  Widget _cell(DateTime day, Strings s, DateFormat date, NumberFormat number) {
+  Widget _cell(
+    BuildContext context,
+    DateTime day,
+    Strings s,
+    DateFormat date,
+    NumberFormat number,
+  ) {
+    final palette = context.palette;
     final future = day.isAfter(today);
     final entry = data.entries[day];
     final mood = entry?.mood;
-    final color = mood == null ? null : _moodColors[mood];
+    final color = mood == null ? null : palette.mood(mood);
     final iso = day.toIso8601String().split('T').first;
     final radius = BorderRadius.circular(10);
     return Semantics(
@@ -167,18 +182,19 @@ class _MonthOverview extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 borderRadius: radius,
-                color: future ? null : color ?? const Color(0xff252c45),
+                color: future ? null : color ?? palette.raised,
                 border: entry != null && mood == null
-                    ? Border.all(color: _muted)
+                    ? Border.all(color: palette.muted)
                     : null,
               ),
               child: _fit(
+                context,
                 number.format(day.day),
                 color: future
-                    ? const Color(0xff78829e)
+                    ? palette.faint
                     : color == null
-                    ? _muted
-                    : _ink,
+                    ? palette.muted
+                    : palette.onAccent,
                 size: 15,
               ),
             ),
@@ -188,25 +204,26 @@ class _MonthOverview extends StatelessWidget {
     );
   }
 
-  Widget _swatch(Color? color) => Container(
+  Widget _swatch(BuildContext context, Color? color) => Container(
     width: 13,
     height: 13,
     margin: const EdgeInsets.symmetric(horizontal: 3),
     decoration: BoxDecoration(
-      color: color ?? const Color(0xff252c45),
+      color: color ?? context.palette.raised,
       borderRadius: BorderRadius.circular(4),
-      border: color == null ? Border.all(color: _muted) : null,
+      border: color == null ? Border.all(color: context.palette.muted) : null,
     ),
   );
 
   Widget _score(
+    BuildContext context,
     Strings s,
     NumberFormat number,
     int score,
     int count,
     int rated,
   ) {
-    final color = _moodColors[score];
+    final color = context.palette.mood(score);
     final label = number.format(count);
     return Semantics(
       key: ValueKey('stats-month-score-$score'),
@@ -219,7 +236,12 @@ class _MonthOverview extends StatelessWidget {
           children: [
             SizedBox(
               width: 26,
-              child: _fit(number.format(score), color: color, size: 15),
+              child: _fit(
+                context,
+                number.format(score),
+                color: color,
+                size: 15,
+              ),
             ),
             const SizedBox(width: 6),
             Expanded(
@@ -229,11 +251,11 @@ class _MonthOverview extends StatelessWidget {
                 stopIndicatorRadius: 0,
                 color: color,
                 borderRadius: BorderRadius.circular(6),
-                backgroundColor: const Color(0xff303750),
+                backgroundColor: context.palette.border,
               ),
             ),
             const SizedBox(width: 12),
-            SizedBox(width: 32, child: _fit(label, size: 15)),
+            SizedBox(width: 32, child: _fit(context, label, size: 15)),
           ],
         ),
       ),

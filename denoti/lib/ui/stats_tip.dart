@@ -77,6 +77,7 @@ class _WeekInsight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final best = data.entries.values.fold(
       0,
@@ -94,12 +95,13 @@ class _WeekInsight extends StatelessWidget {
         : '${s.statsWithWalk} · ${decimal.format(_WalkMood.mean(mood.withWalk))}\n'
               '${s.statsNoWalkMark} · ${decimal.format(_WalkMood.mean(mood.withoutMark))}';
     return _panel(
+      context,
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(s.statsInsight, style: _heading.copyWith(fontSize: 16)),
+          Text(s.statsInsight, style: palette.heading.copyWith(fontSize: 16)),
           const SizedBox(height: 6),
-          Text(s.statsPeak(number.format(best)), style: _sub),
+          Text(s.statsPeak(number.format(best)), style: palette.sub),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -107,16 +109,18 @@ class _WeekInsight extends StatelessWidget {
               for (final day in data.entries.keys)
                 if (data.entries[day]?.mood == best)
                   ActionChip(
-                    backgroundColor: const Color(0xff222942),
-                    side: const BorderSide(color: Color(0xff394360)),
-                    labelStyle: _sub.copyWith(fontWeight: FontWeight.w600),
-                    avatar: FaceIcon(best, size: 20, color: _moodColors[best]),
+                    backgroundColor: palette.field,
+                    side: BorderSide(color: palette.border),
+                    labelStyle: palette.sub.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    avatar: FaceIcon(best, size: 20, color: palette.mood(best)),
                     label: Text(date.format(day)),
                     onPressed: () => onDay(day),
                   ),
             ],
           ),
-          const Divider(height: 22, color: Color(0xff303750)),
+          Divider(height: 22, color: palette.border),
           InkWell(
             key: const ValueKey('stats-tip'),
             borderRadius: BorderRadius.circular(12),
@@ -133,13 +137,13 @@ class _WeekInsight extends StatelessWidget {
                       children: [
                         Text(
                           s.statsWalkMood,
-                          style: _heading.copyWith(fontSize: 15),
+                          style: palette.heading.copyWith(fontSize: 15),
                         ),
-                        Text(detail, style: _sub.copyWith(fontSize: 13)),
+                        Text(detail, style: palette.sub.copyWith(fontSize: 13)),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: _accent),
+                  Icon(Icons.chevron_right_rounded, color: palette.accent),
                 ],
               ),
             ),
@@ -169,6 +173,7 @@ class _TipPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final date = DateFormat.MMMEd(s.localeName);
@@ -179,7 +184,7 @@ class _TipPage extends StatelessWidget {
       (day) => rated[day] == lowest,
     );
     final prefs = goal?.rule.preferences ?? const <String>{};
-    final walk = areaColor('sport');
+    final walk = areaColor('sport', palette);
     final idea = [
       s.statsWalkIdea(number.format(goal?.rule.minimum ?? 20)),
       if (prefs.contains('park')) s.goalParkHint,
@@ -205,17 +210,18 @@ class _TipPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _panel(
+            context,
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   _Period.week.range(s, first),
-                  style: _heading.copyWith(fontSize: 17),
+                  style: palette.heading.copyWith(fontSize: 17),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${s.statsRatedDays} · ${number.format(rated.length)}',
-                  style: _sub,
+                  style: palette.sub,
                 ),
                 const SizedBox(height: 16),
                 _MoodGroup(
@@ -224,7 +230,7 @@ class _TipPage extends StatelessWidget {
                   compare: change != null,
                   onDay: open,
                 ),
-                const Divider(height: 24, color: Color(0xff303750)),
+                Divider(height: 24, color: palette.border),
                 _MoodGroup(
                   days: mood.withoutMark,
                   marked: false,
@@ -232,20 +238,22 @@ class _TipPage extends StatelessWidget {
                   onDay: open,
                 ),
                 if (change != null) ...[
-                  const Divider(height: 24, color: Color(0xff303750)),
+                  Divider(height: 24, color: palette.border),
                   Row(
                     children: [
-                      Expanded(child: Text(s.statsWalkDiff, style: _sub)),
+                      Expanded(
+                        child: Text(s.statsWalkDiff, style: palette.sub),
+                      ),
                       const SizedBox(width: 10),
                       Text(
                         _signed(s, change),
                         key: const ValueKey('tip-difference'),
-                        style: _heading.copyWith(
+                        style: palette.heading.copyWith(
                           color: change > 0
                               ? walk
                               : change < 0
-                              ? _moodColors[1]
-                              : _accent,
+                              ? palette.mood(1)
+                              : palette.accent,
                         ),
                       ),
                     ],
@@ -254,29 +262,30 @@ class _TipPage extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   change == null ? s.statsWalkMissing : s.statsWalkCaution,
-                  style: _sub,
+                  style: palette.sub,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
           _panel(
+            context,
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lock_outline_rounded,
                       size: 17,
-                      color: _accent,
+                      color: palette.accent,
                     ),
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
                         s.statsLocalTip,
-                        style: _sub.copyWith(
-                          color: _accent,
+                        style: palette.sub.copyWith(
+                          color: palette.accent,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
@@ -288,13 +297,16 @@ class _TipPage extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     '${s.statsLowest} · ${date.format(lowestDate)} · ${number.format(lowest)} / ${number.format(5)}',
-                    style: _sub,
+                    style: palette.sub,
                   ),
                 ],
                 const SizedBox(height: 10),
                 Text(
                   idea,
-                  style: _sub.copyWith(color: _heading.color, fontSize: 16),
+                  style: palette.sub.copyWith(
+                    color: palette.text,
+                    fontSize: 16,
+                  ),
                 ),
                 if (onPlan != null) ...[
                   const SizedBox(height: 16),
@@ -304,8 +316,8 @@ class _TipPage extends StatelessWidget {
                       icon: const Icon(Icons.directions_walk_rounded, size: 20),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
-                        backgroundColor: _accent,
-                        foregroundColor: _ink,
+                        backgroundColor: palette.accent,
+                        foregroundColor: palette.onAccent,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -317,7 +329,7 @@ class _TipPage extends StatelessWidget {
                       ),
                     )
                   else
-                    Text(s.statsEnableSport, style: _sub),
+                    Text(s.statsEnableSport, style: palette.sub),
                 ],
               ],
             ),
@@ -341,12 +353,13 @@ class _MoodGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final decimal = NumberFormat('0.0', s.localeName);
     final date = DateFormat.MMMEd(s.localeName);
     final weekday = DateFormat.E(s.localeName);
-    final color = marked ? areaColor('sport') : _accent;
+    final color = marked ? areaColor('sport', palette) : palette.accent;
     final id = marked ? 'with' : 'without';
     final average = compare ? _WalkMood.mean(days) : null;
     return Column(
@@ -363,7 +376,7 @@ class _MoodGroup extends StatelessWidget {
               children: [
                 Text(
                   marked ? s.statsWithWalk : s.statsNoWalkMark,
-                  style: _heading.copyWith(fontSize: 15),
+                  style: palette.heading.copyWith(fontSize: 15),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -371,9 +384,15 @@ class _MoodGroup extends StatelessWidget {
                     Text(
                       number.format(days.length),
                       key: ValueKey('tip-$id-count'),
-                      style: _heading.copyWith(color: color, fontSize: 15),
+                      style: palette.heading.copyWith(
+                        color: color,
+                        fontSize: 15,
+                      ),
                     ),
-                    Text(' ${s.daysUnit}', style: _sub.copyWith(color: color)),
+                    Text(
+                      ' ${s.daysUnit}',
+                      style: palette.sub.copyWith(color: color),
+                    ),
                   ],
                 ),
               ],
@@ -382,7 +401,7 @@ class _MoodGroup extends StatelessWidget {
               Text(
                 '${decimal.format(average)} / ${number.format(5)}',
                 key: ValueKey('tip-$id-average'),
-                style: _heading.copyWith(color: color),
+                style: palette.heading.copyWith(color: color),
               ),
           ],
         ),
@@ -391,7 +410,7 @@ class _MoodGroup extends StatelessWidget {
           LinearProgressIndicator(
             value: average / 5,
             color: color,
-            backgroundColor: const Color(0xff303750),
+            backgroundColor: palette.border,
             minHeight: 7,
             borderRadius: BorderRadius.circular(4),
             stopIndicatorRadius: 0,
@@ -424,7 +443,7 @@ class _MoodGroup extends StatelessWidget {
                       ),
                       child: Text(
                         '${weekday.format(entry.key)}  ${number.format(entry.value)}',
-                        style: _sub.copyWith(
+                        style: palette.sub.copyWith(
                           color: color,
                           fontWeight: FontWeight.w700,
                         ),

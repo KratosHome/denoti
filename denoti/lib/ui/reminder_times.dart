@@ -71,8 +71,8 @@ class _ReminderTimesState extends State<_ReminderTimes> {
       onApply: valid ? () => Navigator.pop(context, [..._times]..sort()) : null,
       children: [
         Material(
-          color: _card,
-          shape: _shape,
+          color: context.palette.surface,
+          shape: context._shape,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
             child: Directionality(
@@ -85,7 +85,10 @@ class _ReminderTimesState extends State<_ReminderTimes> {
                     padding: const EdgeInsets.fromLTRB(12, 24, 12, 0),
                     child: Text(
                       ':',
-                      style: _title.copyWith(color: _lavender, fontSize: 36),
+                      style: context._title.copyWith(
+                        color: context.palette.accent,
+                        fontSize: 36,
+                      ),
                     ),
                   ),
                   _dial(s, false),
@@ -109,8 +112,8 @@ class _ReminderTimesState extends State<_ReminderTimes> {
             key: const ValueKey('reminder-time-add'),
             style: TextButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              foregroundColor: _lavender,
-              backgroundColor: const Color(0xff242b46),
+              foregroundColor: context.palette.accent,
+              backgroundColor: context.palette.raised,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -135,7 +138,7 @@ class _ReminderTimesState extends State<_ReminderTimes> {
         key: ValueKey('reminder-$name-${up ? 'up' : 'down'}'),
         onPressed: () => _step(hour, delta),
         tooltip: '${number.format((value + delta) % (hour ? 24 : 60))} $unit',
-        color: _lavender,
+        color: context.palette.accent,
         icon: Icon(
           up
               ? Icons.keyboard_arrow_up_rounded
@@ -150,14 +153,14 @@ class _ReminderTimesState extends State<_ReminderTimes> {
         constraints: const BoxConstraints(maxWidth: 116),
         child: Column(
           children: [
-            Text(unit, style: _meta.copyWith(fontSize: 14)),
+            Text(unit, style: context._meta.copyWith(fontSize: 14)),
             arrow(1),
             TextButton(
               key: ValueKey('reminder-$name-input'),
               style: TextButton.styleFrom(
                 minimumSize: const Size.fromHeight(76),
-                backgroundColor: const Color(0xff242b46),
-                foregroundColor: _text,
+                backgroundColor: context.palette.raised,
+                foregroundColor: context.palette.text,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(17),
                 ),
@@ -167,7 +170,7 @@ class _ReminderTimesState extends State<_ReminderTimes> {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   number.format(value),
-                  style: _title.copyWith(
+                  style: context._title.copyWith(
                     fontSize: 42,
                     fontWeight: FontWeight.w800,
                   ),
@@ -185,10 +188,12 @@ class _ReminderTimesState extends State<_ReminderTimes> {
     final selected = index == _selected;
     final value = _time(context, _times[index]);
     return Material(
-      color: selected ? const Color(0xff25213f) : _card,
+      color: selected ? context.palette.softAccent : context.palette.surface,
       shape: selected
-          ? _shape.copyWith(side: const BorderSide(color: _lavender))
-          : _shape,
+          ? context._shape.copyWith(
+              side: BorderSide(color: context.palette.accent),
+            )
+          : context._shape,
       clipBehavior: Clip.antiAlias,
       child: Row(
         children: [
@@ -208,13 +213,15 @@ class _ReminderTimesState extends State<_ReminderTimes> {
                             ? Icons.check_circle_rounded
                             : Icons.circle_outlined,
                         size: 22,
-                        color: selected ? _lavender : _soft,
+                        color: selected
+                            ? context.palette.accent
+                            : context.palette.muted,
                       ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
                           value,
-                          style: _title.copyWith(fontSize: 21),
+                          style: context._title.copyWith(fontSize: 21),
                         ),
                       ),
                     ],
@@ -228,7 +235,7 @@ class _ReminderTimesState extends State<_ReminderTimes> {
               key: ValueKey('reminder-time-remove-$index'),
               onPressed: () => _remove(index),
               tooltip: '${s.removeTime} · $value',
-              color: _soft,
+              color: context.palette.muted,
               icon: const Icon(Icons.delete_outline_rounded, size: 22),
             ),
           const SizedBox(width: 6),

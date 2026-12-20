@@ -1217,6 +1217,30 @@ class StringsAr extends Strings {
   String get retry => 'حاول مرة أخرى';
 
   @override
+  String get themeTitle => 'مظهر التطبيق';
+
+  @override
+  String get themeMoon => 'ليلة مقمرة';
+
+  @override
+  String get themeAurora => 'الشفق القطبي';
+
+  @override
+  String get themeEmber => 'الجمر';
+
+  @override
+  String get themeCoast => 'الساحل';
+
+  @override
+  String get themeSakura => 'أزهار الكرز';
+
+  @override
+  String get themeCarpathians => 'جبال الكاربات';
+
+  @override
+  String get themeNewYear => 'رأس السنة';
+
+  @override
   String get language => 'اللغة';
 
   @override

@@ -14,6 +14,7 @@ class _PeriodNavigator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final last = period.end(first);
     final past = last.isBefore(today);
@@ -27,7 +28,7 @@ class _PeriodNavigator extends StatelessWidget {
               key: const ValueKey('stats-previous'),
               tooltip: s.statsPrevious,
               icon: const Icon(Icons.chevron_left_rounded),
-              color: _accent,
+              color: palette.accent,
               onPressed: previous.year < 1 ? null : () => onDate(previous),
             ),
             Expanded(
@@ -35,7 +36,7 @@ class _PeriodNavigator extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: _heading.copyWith(fontSize: 17),
+                    style: palette.heading.copyWith(fontSize: 17),
                     textAlign: TextAlign.center,
                   ),
                   if (last.isAfter(today) && period != _Period.week)
@@ -43,7 +44,7 @@ class _PeriodNavigator extends StatelessWidget {
                       s.statsThrough(
                         DateFormat.MMMMd(s.localeName).format(today),
                       ),
-                      style: _sub.copyWith(fontSize: 13),
+                      style: palette.sub.copyWith(fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
                 ],
@@ -53,7 +54,7 @@ class _PeriodNavigator extends StatelessWidget {
               key: const ValueKey('stats-next'),
               tooltip: s.statsNext,
               icon: const Icon(Icons.chevron_right_rounded),
-              color: _accent,
+              color: palette.accent,
               onPressed: past ? () => onDate(period.shift(first, 1)) : null,
             ),
           ],
@@ -86,6 +87,7 @@ class _FirstOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final weekday = DateFormat.E(s.localeName);
@@ -94,20 +96,21 @@ class _FirstOverview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _panel(
+          context,
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
                 child: Image.asset(
-                  'assets/landscape.png',
+                  palette.cover,
                   height: 108,
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
                 ),
               ),
               const SizedBox(height: 16),
-              Text(s.statsStart, style: _heading.copyWith(fontSize: 21)),
+              Text(s.statsStart, style: palette.heading.copyWith(fontSize: 21)),
               const SizedBox(height: 6),
               Text(
                 period == _Period.week
@@ -115,14 +118,17 @@ class _FirstOverview extends StatelessWidget {
                     : period == _Period.month
                     ? s.monthEmpty
                     : s.weekEmpty,
-                style: _sub,
+                style: palette.sub,
               ),
               if (period == _Period.week) ...[
-                const Divider(height: 28, color: Color(0xff303750)),
+                Divider(height: 28, color: palette.border),
                 Text(
                   s.statsSample,
                   key: const ValueKey('stats-sample'),
-                  style: _heading.copyWith(fontSize: 15, color: _accent),
+                  style: palette.heading.copyWith(
+                    fontSize: 15,
+                    color: palette.accent,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -144,8 +150,8 @@ class _FirstOverview extends StatelessWidget {
               FilledButton(
                 key: const ValueKey('stats-start'),
                 style: FilledButton.styleFrom(
-                  foregroundColor: _ink,
-                  backgroundColor: _accent,
+                  foregroundColor: palette.onAccent,
+                  backgroundColor: palette.accent,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -190,13 +196,13 @@ Future<void> _showMonthEntries(
         void edit(DateTime day) => Navigator.pop(context, day);
         return Scaffold(
           appBar: AppBar(
-            leading: const BackButton(
+            leading: BackButton(
               key: ValueKey('stats-entries-back'),
-              color: _accent,
+              color: context.palette.accent,
             ),
             title: Text(
               _dateLabel(DateFormat.yMMMM(s.localeName).format(first), s),
-              style: _heading,
+              style: context.palette.heading,
             ),
           ),
           body: SafeArea(
@@ -211,6 +217,7 @@ Future<void> _showMonthEntries(
                   itemBuilder: (context, i) {
                     final day = days[i];
                     return _preview(
+                      context,
                       s,
                       day,
                       data,

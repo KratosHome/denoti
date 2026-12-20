@@ -94,9 +94,9 @@ class _JournalPromptState extends State<_JournalPrompt>
           actionKey: 'journal-save',
           onApply: _saving || _rule.weekdays == 0 ? null : _save,
           children: [
-            Text(s.journalPromptQuestion, style: _title),
+            Text(s.journalPromptQuestion, style: context._title),
             const SizedBox(height: 5),
-            Text(s.journalTimeHint, style: _meta),
+            Text(s.journalTimeHint, style: context._meta),
             const SizedBox(height: 12),
             _RepeatGroup(
               children: [
@@ -104,7 +104,7 @@ class _JournalPromptState extends State<_JournalPrompt>
                   'morning',
                   s.journalMorning,
                   Icons.wb_twilight_rounded,
-                  const Color(0xffffc493),
+                  context.palette.gold,
                   480,
                   _rule.morning,
                   (v) => _rule.copyWith(morning: v),
@@ -113,7 +113,7 @@ class _JournalPromptState extends State<_JournalPrompt>
                   'noon',
                   s.journalNoon,
                   Icons.wb_sunny_outlined,
-                  const Color(0xffffdb88),
+                  context.palette.gold,
                   780,
                   _rule.noon,
                   (v) => _rule.copyWith(noon: v),
@@ -122,7 +122,7 @@ class _JournalPromptState extends State<_JournalPrompt>
                   'evening',
                   s.journalEvening,
                   Icons.nightlight_outlined,
-                  _lavender,
+                  context.palette.accent,
                   1260,
                   _rule.evening,
                   (v) => _rule.copyWith(evening: v),
@@ -131,7 +131,7 @@ class _JournalPromptState extends State<_JournalPrompt>
                   'custom',
                   s.journalCustomTime,
                   Icons.schedule_rounded,
-                  _mint,
+                  context.palette.mint,
                   _rule.customMinutes,
                   _rule.custom,
                   (v) => _rule.copyWith(custom: v),
@@ -144,7 +144,7 @@ class _JournalPromptState extends State<_JournalPrompt>
               _RepeatNote(s.journalSameTime),
             ],
             const SizedBox(height: 15),
-            Text(s.journalWeekdays, style: _title),
+            Text(s.journalWeekdays, style: context._title),
             const SizedBox(height: 8),
             _Weekdays(
               prefix: 'journal-weekday',
@@ -171,38 +171,38 @@ class _JournalPromptState extends State<_JournalPrompt>
                     _sound == 'silent'
                         ? Icons.volume_off_outlined
                         : Icons.music_note_rounded,
-                    color: _lavender,
+                    color: context.palette.accent,
                   ),
                   minLeadingWidth: 22,
                   horizontalTitleGap: 10,
                   title: Text(
                     s.alertSound,
-                    style: _title.copyWith(fontSize: 16),
+                    style: context._title.copyWith(fontSize: 16),
                   ),
                   subtitle: Text(
                     soundLabel(s, widget.store, _sound),
-                    style: _meta,
+                    style: context._meta,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.chevron_right_rounded,
-                    color: _soft,
+                    color: context.palette.muted,
                   ),
                   onTap: _chooseSound,
                 ),
                 SwitchListTile.adaptive(
                   key: const ValueKey('journal-skip-saved'),
                   value: _rule.skipSaved,
-                  activeTrackColor: _lavender,
-                  activeThumbColor: _ink,
+                  activeTrackColor: context.palette.accent,
+                  activeThumbColor: context.palette.onAccent,
                   contentPadding: const EdgeInsetsDirectional.only(
                     start: 16,
                     end: 10,
                   ),
                   title: Text(
                     s.journalSkipSaved,
-                    style: _title.copyWith(
+                    style: context._title.copyWith(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -218,10 +218,10 @@ class _JournalPromptState extends State<_JournalPrompt>
               _JournalHorizon(store: widget.store, next: next),
               if (saved) ...[
                 const SizedBox(height: 8),
-                Text(s.journalSavedToday, style: _meta),
+                Text(s.journalSavedToday, style: context._meta),
               ],
             ] else if (!_rule.enabled)
-              Text(s.journalChooseSlot, style: _meta),
+              Text(s.journalChooseSlot, style: context._meta),
             const SizedBox(height: 4),
             _permission(s),
           ],
@@ -243,13 +243,13 @@ class _JournalPromptState extends State<_JournalPrompt>
     void change(bool value) => setState(() => _rule = update(value));
     final clock = Text(
       _time(context, minutes),
-      style: _title.copyWith(
+      style: context._title.copyWith(
         fontSize: 16,
         color: edit != null
-            ? _lavender
+            ? context.palette.accent
             : enabled
-            ? _text
-            : _soft,
+            ? context.palette.text
+            : context.palette.muted,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
@@ -274,16 +274,19 @@ class _JournalPromptState extends State<_JournalPrompt>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(label, style: _title.copyWith(fontSize: 16)),
+                          Text(
+                            label,
+                            style: context._title.copyWith(fontSize: 16),
+                          ),
                           if (compact) clock,
                         ],
                       ),
                     ),
                     if (!compact) ...[const SizedBox(width: 4), clock],
                     if (edit != null)
-                      const Icon(
+                      Icon(
                         Icons.chevron_right_rounded,
-                        color: _lavender,
+                        color: context.palette.accent,
                         size: 18,
                       )
                     else if (!compact)
@@ -298,8 +301,8 @@ class _JournalPromptState extends State<_JournalPrompt>
           label: label,
           child: Switch.adaptive(
             key: ValueKey('journal-$id-toggle'),
-            activeTrackColor: _lavender,
-            activeThumbColor: _ink,
+            activeTrackColor: context.palette.accent,
+            activeThumbColor: context.palette.onAccent,
             value: enabled,
             onChanged: change,
           ),
@@ -319,7 +322,7 @@ class _JournalPromptState extends State<_JournalPrompt>
         'error' => s.alertFailed,
         _ => s.journalPermissionHint,
       };
-      final color = ok ? _mint : const Color(0xffffd598);
+      final color = ok ? context.palette.mint : context.palette.gold;
       return InkWell(
         key: const ValueKey('journal-permission'),
         borderRadius: BorderRadius.circular(12),
@@ -337,7 +340,10 @@ class _JournalPromptState extends State<_JournalPrompt>
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(message, style: _meta.copyWith(color: color)),
+                child: Text(
+                  message,
+                  style: context._meta.copyWith(color: color),
+                ),
               ),
               if (!ok)
                 Icon(Icons.chevron_right_rounded, size: 20, color: color),
@@ -376,10 +382,12 @@ class _PromptPreview extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xff282748), Color(0xff1c243c)],
+        gradient: LinearGradient(
+          colors: [context.palette.softAccent, context.palette.surface],
         ),
-        border: Border.all(color: const Color(0xff424061)),
+        border: Border.all(
+          color: context.palette.accent.withValues(alpha: .32),
+        ),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -404,14 +412,25 @@ class _PromptPreview extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 6,
                   children: [
-                    Text('Denoti', style: _title.copyWith(fontSize: 15)),
-                    Text(when, style: _meta.copyWith(color: _lavender)),
+                    Text(
+                      'Denoti',
+                      style: context._title.copyWith(fontSize: 15),
+                    ),
+                    Text(
+                      when,
+                      style: context._meta.copyWith(
+                        color: context.palette.accent,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   Strings.of(context).journalPromptBody,
-                  style: _meta.copyWith(color: _text, fontSize: 14),
+                  style: context._meta.copyWith(
+                    color: context.palette.text,
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),

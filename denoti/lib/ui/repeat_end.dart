@@ -72,7 +72,10 @@ Future<_EndChoice?> _pickEnd(
                 ? null
                 : () => Navigator.pop<_EndChoice>(context, choice),
             children: [
-              Text(s.repeatEndTitle, style: _title.copyWith(fontSize: 19)),
+              Text(
+                s.repeatEndTitle,
+                style: context._title.copyWith(fontSize: 19),
+              ),
               const SizedBox(height: 16),
               _RepeatGroup(
                 children: [
@@ -205,7 +208,7 @@ Future<_OrdinalChoice?> _pickOrdinal(
                     weekdays: days,
                   )),
             children: [
-              Text(s.repeatOrdinal, style: _title),
+              Text(s.repeatOrdinal, style: context._title),
               const SizedBox(height: 14),
               _RepeatGroup(
                 children: [
@@ -219,7 +222,7 @@ Future<_OrdinalChoice?> _pickOrdinal(
                 ],
               ),
               const SizedBox(height: 24),
-              Text(s.repeatOnDays, style: _title),
+              Text(s.repeatOnDays, style: context._title),
               const SizedBox(height: 12),
               _Weekdays(
                 prefix: 'repeat-month-weekday',

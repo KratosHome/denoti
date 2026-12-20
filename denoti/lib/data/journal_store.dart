@@ -272,6 +272,31 @@ class JournalStore {
       _db.select('SELECT started FROM preferences').single['started'] == 1;
   void markStarted() => _db.execute('UPDATE preferences SET started = 1');
 
+  // Optional local preference, independent of the synchronized journal.
+  String? get themeKey {
+    if (_db
+        .select("SELECT 1 FROM sqlite_schema WHERE name='appearance'")
+        .isEmpty) {
+      return null;
+    }
+    return _db
+            .select('SELECT theme FROM appearance WHERE id=1')
+            .firstOrNull?['theme']
+        as String?;
+  }
+
+  void setThemeKey(String key) => _transaction(() {
+    _db.execute('''
+      CREATE TABLE IF NOT EXISTS appearance (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        theme TEXT NOT NULL
+      )
+    ''');
+    _db.execute('INSERT OR REPLACE INTO appearance(id, theme) VALUES(1, ?)', [
+      key,
+    ]);
+  });
+
   String? get language =>
       _db.select('SELECT language FROM preferences').single['language']
           as String?;

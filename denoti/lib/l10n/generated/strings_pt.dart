@@ -1228,6 +1228,30 @@ class StringsPt extends Strings {
   String get retry => 'Tentar de novo';
 
   @override
+  String get themeTitle => 'Tema';
+
+  @override
+  String get themeMoon => 'Noite de luar';
+
+  @override
+  String get themeAurora => 'Aurora';
+
+  @override
+  String get themeEmber => 'Brasa';
+
+  @override
+  String get themeCoast => 'Litoral';
+
+  @override
+  String get themeSakura => 'Flor de cerejeira';
+
+  @override
+  String get themeCarpathians => 'Cárpatos';
+
+  @override
+  String get themeNewYear => 'Ano Novo';
+
+  @override
   String get language => 'Idioma';
 
   @override

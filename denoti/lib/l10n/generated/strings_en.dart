@@ -1228,6 +1228,30 @@ class StringsEn extends Strings {
   String get retry => 'Try again';
 
   @override
+  String get themeTitle => 'Theme';
+
+  @override
+  String get themeMoon => 'Moonlit night';
+
+  @override
+  String get themeAurora => 'Aurora';
+
+  @override
+  String get themeEmber => 'Ember';
+
+  @override
+  String get themeCoast => 'Coast';
+
+  @override
+  String get themeSakura => 'Sakura';
+
+  @override
+  String get themeCarpathians => 'Carpathians';
+
+  @override
+  String get themeNewYear => 'New Year';
+
+  @override
   String get language => 'Language';
 
   @override

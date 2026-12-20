@@ -3,14 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_card.dart';
 import 'area_style.dart';
 
-const _rose = Color(0xffffa1c2);
-const _muted = Color(0xffbdc4dd);
-const _edge = Color(0xff333b57);
-const _label = TextStyle(color: _muted, fontWeight: FontWeight.w600);
-const _caption = TextStyle(color: _muted, fontSize: 12, height: 1.4);
+TextStyle _label(BuildContext context) =>
+    TextStyle(color: context.palette.muted, fontWeight: FontWeight.w600);
+TextStyle _caption(BuildContext context) =>
+    TextStyle(color: context.palette.muted, fontSize: 12, height: 1.4);
 
 class CycleCard extends StatelessWidget {
   const CycleCard({
@@ -42,7 +42,7 @@ class CycleCard extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        backgroundColor: const Color(0xff181d32),
+        backgroundColor: context.palette.surface,
         title: Text(open == null ? s.periodStart : s.periodEnd),
         content: Text(
           '${open == null ? s.startDate : s.endDate} · ${DateFormat.yMMMMd(s.localeName).format(day)}',
@@ -110,13 +110,13 @@ class CycleCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: _rose.withValues(alpha: .12),
+                  color: context.palette.pink.withValues(alpha: .12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.local_florist_rounded,
                   size: 19,
-                  color: _rose,
+                  color: context.palette.pink,
                 ),
               ),
               const SizedBox(width: 10),
@@ -126,8 +126,8 @@ class CycleCard extends StatelessWidget {
                   children: [
                     Text(
                       s.cycle,
-                      style: const TextStyle(
-                        color: Color(0xfff6f6ff),
+                      style: TextStyle(
+                        color: context.palette.text,
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                       ),
@@ -135,8 +135,8 @@ class CycleCard extends StatelessWidget {
                     if (anchor != null)
                       Text(
                         '${inPeriod ? s.periodDay : s.cycleDay} · ${number.format(dayDistance(anchor.start, day) + 1)}',
-                        style: _caption.copyWith(
-                          color: _rose,
+                        style: _caption(context).copyWith(
+                          color: context.palette.pink,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -147,14 +147,14 @@ class CycleCard extends StatelessWidget {
                 IconButton(
                   key: const ValueKey('cycle-history'),
                   tooltip: s.periodHistory,
-                  color: _muted,
+                  color: context.palette.muted,
                   onPressed: onHistory,
                   icon: const Icon(Icons.calendar_month_outlined, size: 21),
                 ),
               IconButton(
                 key: const ValueKey('cycle-edit'),
                 tooltip: s.privateTrackers,
-                color: _muted,
+                color: context.palette.muted,
                 onPressed: onEdit,
                 icon: const Icon(Icons.tune_rounded, size: 21),
               ),
@@ -165,20 +165,20 @@ class CycleCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               '${s.estimatedStart} · ${date.format(estimate)}',
-              style: _label,
+              style: _label(context),
             ),
-            Text(s.estimateHint, style: _caption),
+            Text(s.estimateHint, style: _caption(context)),
           ] else if (isToday && estimate != null && open == null) ...[
             const SizedBox(height: 6),
-            Text(s.cycleMissed, style: _caption),
+            Text(s.cycleMissed, style: _caption(context)),
           ],
           const SizedBox(height: 10),
           FilledButton(
             key: ValueKey(actionKey),
             onPressed: canMark ? () => _mark(context, open) : onHistory,
             style: FilledButton.styleFrom(
-              foregroundColor: _rose,
-              backgroundColor: _rose.withValues(alpha: .12),
+              foregroundColor: context.palette.pink,
+              backgroundColor: context.palette.pink.withValues(alpha: .12),
               minimumSize: const Size.fromHeight(44),
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
               shape: RoundedRectangleBorder(
@@ -190,7 +190,7 @@ class CycleCard extends StatelessWidget {
           const SizedBox(height: 12),
           CycleCheckInFields(entry: entry, onChanged: onChanged),
           const SizedBox(height: 4),
-          Text(s.cycleDayHint, style: _caption),
+          Text(s.cycleDayHint, style: _caption(context)),
         ],
       ),
     );
@@ -216,6 +216,7 @@ class CycleCheckInFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _choices(
+          context,
           'flow',
           s.flow,
           [s.lightFlow, s.mediumFlow, s.heavyFlow],
@@ -224,6 +225,7 @@ class CycleCheckInFields extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         _choices(
+          context,
           'feeling',
           s.feeling,
           [s.mood2, s.mood3, s.mood4],
@@ -231,23 +233,26 @@ class CycleCheckInFields extends StatelessWidget {
           (value) => onChanged(entry.copyWith(feeling: value)),
         ),
         const SizedBox(height: 10),
-        Text(s.symptoms, style: _label),
+        Text(s.symptoms, style: _label(context)),
         Wrap(
           spacing: 6,
           children: [
             _symptom(
+              context,
               'pain',
               s.pain,
               entry.pain,
               (v) => entry.copyWith(pain: v),
             ),
             _symptom(
+              context,
               'tired',
               s.tired,
               entry.tired,
               (v) => entry.copyWith(tired: v),
             ),
             _symptom(
+              context,
               'bloating',
               s.bloating,
               entry.bloating,
@@ -260,20 +265,21 @@ class CycleCheckInFields extends StatelessWidget {
   }
 
   Widget _choices(
+    BuildContext context,
     String id,
     String label,
     List<String> options,
     int selected,
     ValueChanged<int> onSelect,
   ) {
-    final accent = id == 'flow' ? _rose : const Color(0xffc2b0ff);
+    final accent = id == 'flow' ? context.palette.pink : context.palette.accent;
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 6,
       runSpacing: 4,
       children: [
-        Text(label, style: _label),
+        Text(label, style: _label(context)),
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
@@ -289,11 +295,13 @@ class CycleCheckInFields extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   backgroundColor: i == selected
                       ? accent
-                      : const Color(0xff222941),
+                      : context.palette.raised,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  side: BorderSide(color: i == selected ? accent : _edge),
+                  side: BorderSide(
+                    color: i == selected ? accent : context.palette.border,
+                  ),
                 ),
                 icon: id == 'flow'
                     ? Row(
@@ -304,14 +312,16 @@ class CycleCheckInFields extends StatelessWidget {
                               Icons.water_drop_rounded,
                               size: 15,
                               color: i == selected
-                                  ? const Color(0xff401d35)
+                                  ? context.palette.onAccent
                                   : accent,
                             ),
                         ],
                       )
                     : FaceIcon(
                         i + 1,
-                        color: i == selected ? const Color(0xff211a3f) : _muted,
+                        color: i == selected
+                            ? context.palette.onAccent
+                            : context.palette.muted,
                         size: 25,
                       ),
               ),
@@ -322,6 +332,7 @@ class CycleCheckInFields extends StatelessWidget {
   }
 
   Widget _symptom(
+    BuildContext context,
     String id,
     String label,
     bool selected,
@@ -330,11 +341,15 @@ class CycleCheckInFields extends StatelessWidget {
     key: ValueKey('${keyPrefix}symptom-$id'),
     label: Text(label),
     selected: selected,
-    backgroundColor: const Color(0xff11162b),
-    selectedColor: _rose.withValues(alpha: .14),
-    checkmarkColor: _rose,
-    labelStyle: _label.copyWith(color: selected ? _rose : _muted),
-    side: BorderSide(color: selected ? _rose : _edge),
+    backgroundColor: context.palette.field,
+    selectedColor: context.palette.pink.withValues(alpha: .14),
+    checkmarkColor: context.palette.pink,
+    labelStyle: _label(
+      context,
+    ).copyWith(color: selected ? context.palette.pink : context.palette.muted),
+    side: BorderSide(
+      color: selected ? context.palette.pink : context.palette.border,
+    ),
     onSelected: (v) => onChanged(update(v)),
   );
 }

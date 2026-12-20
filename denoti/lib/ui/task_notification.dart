@@ -1,7 +1,5 @@
 part of 'plans_page.dart';
 
-const _amber = Color(0xffffbd98);
-
 String _taskDateTime(BuildContext context, DateTime day, [int? minutes]) {
   final locale = Strings.of(context).localeName;
   final date = day.year == DateTime.now().year
@@ -37,7 +35,7 @@ class _AlertPreview {
       icon: missed
           ? Icons.history_rounded
           : Icons.notifications_active_outlined,
-      color: missed ? _amber : _mint,
+      color: missed ? context.palette.gold : context.palette.mint,
       title: missed ? warning(s) : s.nextAlert,
       detail: switch ((missed, next, first)) {
         (true, final next?, _) =>
@@ -56,12 +54,12 @@ Future<bool?> _confirmMissedAlert(BuildContext context, _AlertPreview preview) {
   final next = preview.next;
   return showDialog<bool>(
     context: context,
-    builder: (dialog) => AlertDialog(
+    builder: (context) => AlertDialog(
       scrollable: true,
-      backgroundColor: _card,
-      shape: _shape,
-      icon: const Icon(Icons.history_rounded, color: _amber, size: 30),
-      title: Text(preview.warning(s), style: _title),
+      backgroundColor: context.palette.surface,
+      shape: context._shape,
+      icon: Icon(Icons.history_rounded, color: context.palette.gold, size: 30),
+      title: Text(preview.warning(s), style: context._title),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -69,21 +67,27 @@ Future<bool?> _confirmMissedAlert(BuildContext context, _AlertPreview preview) {
             Text(
               _taskDateTime(context, time),
               textAlign: TextAlign.center,
-              style: _title.copyWith(color: _amber, fontSize: 16),
+              style: context._title.copyWith(
+                color: context.palette.gold,
+                fontSize: 16,
+              ),
             ),
             const SizedBox(height: 14),
           ],
           Text(
             next == null ? s.planAlertSkip : s.planAlertLater,
             textAlign: TextAlign.center,
-            style: _meta.copyWith(fontSize: 15),
+            style: context._meta.copyWith(fontSize: 15),
           ),
           if (next != null) ...[
             const SizedBox(height: 14),
             Text(
               '${s.nextAlert}\n${_taskDateTime(context, next)}',
               textAlign: TextAlign.center,
-              style: _title.copyWith(color: _mint, fontSize: 15),
+              style: context._title.copyWith(
+                color: context.palette.mint,
+                fontSize: 15,
+              ),
             ),
           ],
         ],
@@ -91,12 +95,12 @@ Future<bool?> _confirmMissedAlert(BuildContext context, _AlertPreview preview) {
       actions: [
         TextButton(
           key: const ValueKey('plan-notify-past-cancel'),
-          onPressed: () => Navigator.pop(dialog, false),
+          onPressed: () => Navigator.pop(context, false),
           child: Text(s.cancel),
         ),
         FilledButton(
           key: const ValueKey('plan-notify-past-save'),
-          onPressed: () => Navigator.pop(dialog, true),
+          onPressed: () => Navigator.pop(context, true),
           child: Text(s.save),
         ),
       ],
@@ -109,22 +113,23 @@ class _TaskInfo extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.detail,
-    this.color = _lavender,
+    this.color,
     this.onDismiss,
   });
 
   final IconData icon;
   final String title, detail;
-  final Color color;
+  final Color? color;
   final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.palette.accent;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Color.alphaBlend(
           color.withValues(alpha: .075),
-          const Color(0xff0e1425),
+          context.palette.field,
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: color.withValues(alpha: .22)),
@@ -144,11 +149,11 @@ class _TaskInfo extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: _title.copyWith(fontSize: 16)),
+                  Text(title, style: context._title.copyWith(fontSize: 16)),
                   const SizedBox(height: 3),
                   Text(
                     detail,
-                    style: _meta.copyWith(
+                    style: context._meta.copyWith(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: color,
@@ -161,7 +166,11 @@ class _TaskInfo extends StatelessWidget {
               IconButton(
                 tooltip: Strings.of(context).close,
                 onPressed: onDismiss,
-                icon: const Icon(Icons.close_rounded, size: 19, color: _soft),
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 19,
+                  color: context.palette.muted,
+                ),
               ),
           ],
         ),
@@ -204,7 +213,7 @@ class _TaskConfirmation extends StatelessWidget {
         icon: warned
             ? Icons.notifications_off_outlined
             : Icons.check_circle_outline_rounded,
-        color: warned ? _amber : _mint,
+        color: warned ? context.palette.gold : context.palette.mint,
         title: s.planSaved,
         detail: detail,
         onDismiss: onDismiss,

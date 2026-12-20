@@ -66,6 +66,7 @@ class _YearOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final decimal = NumberFormat('0.0', s.localeName);
@@ -77,6 +78,7 @@ class _YearOverview extends StatelessWidget {
         : '${_dateLabel(full.format(winner.start), s)} · ${decimal.format(winner.mean!)}';
 
     return _panel(
+      context,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -93,6 +95,7 @@ class _YearOverview extends StatelessWidget {
                       children: [
                         for (var i = row; i < row + columns; i++)
                           _monthBar(
+                            context,
                             months[i],
                             height: split ? 72 : 108,
                             best: months[i] == winner,
@@ -118,26 +121,29 @@ class _YearOverview extends StatelessWidget {
               );
             },
           ),
-          const Divider(color: Color(0xFF303750), height: 28),
+          Divider(color: palette.border, height: 28),
           _detail(
+            context,
             Icons.local_fire_department_outlined,
-            _moodColors[3],
+            palette.mood(3),
             s.statsStreak,
             number.format(longest),
             'stats-year-streak',
           ),
-          const Divider(color: Color(0xFF303750), height: 24),
+          Divider(color: palette.border, height: 24),
           _detail(
+            context,
             Icons.edit_note_rounded,
-            _accent,
+            palette.mood(4),
             s.statsUnrated,
             number.format(unrated),
             'stats-year-unrated',
           ),
-          const Divider(color: Color(0xFF303750), height: 24),
+          Divider(color: palette.border, height: 24),
           _detail(
+            context,
             Icons.trending_up_rounded,
-            _moodColors[5],
+            palette.mood(5),
             s.statsBestMonth,
             bestLabel,
             'stats-year-best',
@@ -151,6 +157,7 @@ class _YearOverview extends StatelessWidget {
   }
 
   Widget _monthBar(
+    BuildContext context,
     _YearMonth month, {
     required double height,
     required bool best,
@@ -158,9 +165,10 @@ class _YearOverview extends StatelessWidget {
     required String label,
     required String summary,
   }) {
+    final palette = context.palette;
     final future = month.start.isAfter(today);
     final mean = month.mean;
-    final color = best ? _moodColors[5] : _accent;
+    final color = best ? palette.mood(5) : palette.mood(4);
     final hint = future ? name : '$name · $summary';
     return Tooltip(
       message: hint,
@@ -177,9 +185,7 @@ class _YearOverview extends StatelessWidget {
                 width: 17,
                 alignment: Alignment.bottomCenter,
                 decoration: BoxDecoration(
-                  color: future
-                      ? const Color(0xFF1F243A)
-                      : const Color(0xFF2A304B),
+                  color: future ? palette.field : palette.raised,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: mean != null
@@ -198,10 +204,10 @@ class _YearOverview extends StatelessWidget {
                         ),
                       )
                     : month.entries > 0
-                    ? const Icon(
+                    ? Icon(
                         Icons.edit_note_rounded,
                         size: 16,
-                        color: _accent,
+                        color: palette.accent,
                       )
                     : null,
               ),
@@ -209,13 +215,14 @@ class _YearOverview extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: _fit(
+                  context,
                   label,
                   size: 12,
                   color: future
-                      ? const Color(0xFF747C98)
+                      ? palette.faint
                       : best
                       ? color
-                      : _muted,
+                      : palette.muted,
                 ),
               ),
             ],
@@ -226,6 +233,7 @@ class _YearOverview extends StatelessWidget {
   }
 
   Widget _detail(
+    BuildContext context,
     IconData icon,
     Color color,
     String label,
@@ -242,17 +250,20 @@ class _YearOverview extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,
           children: [
-            Text(label, style: _sub),
+            Text(label, style: context.palette.sub),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
                   value,
                   key: ValueKey(key),
-                  style: _heading.copyWith(fontSize: 16),
+                  style: context.palette.heading.copyWith(fontSize: 16),
                 ),
                 if (subtitle != null)
-                  Text(subtitle, style: _sub.copyWith(fontSize: 13)),
+                  Text(
+                    subtitle,
+                    style: context.palette.sub.copyWith(fontSize: 13),
+                  ),
               ],
             ),
           ],

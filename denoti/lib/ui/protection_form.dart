@@ -36,7 +36,7 @@ class _LockScreenState extends State<LockScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const Align(
+            Align(
               alignment: Alignment.topCenter,
               child: FractionallySizedBox(
                 heightFactor: .44,
@@ -44,9 +44,9 @@ class _LockScreenState extends State<LockScreen> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     image: DecorationImage(
-                      image: AssetImage('assets/landscape.png'),
+                      image: AssetImage(context.palette.cover),
                       fit: BoxFit.cover,
-                      alignment: Alignment(.64, 0),
+                      alignment: const Alignment(.64, 0),
                     ),
                   ),
                   child: DecoratedBox(
@@ -55,11 +55,11 @@ class _LockScreenState extends State<LockScreen> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Color(0x440c1020),
-                          Color(0x110c1020),
-                          Color(0xff0c1020),
+                          context.palette.background.withValues(alpha: .55),
+                          context.palette.background.withValues(alpha: .62),
+                          context.palette.background,
                         ],
-                        stops: [0, .5, 1],
+                        stops: const [0, .5, 1],
                       ),
                     ),
                   ),
@@ -84,19 +84,19 @@ class _LockScreenState extends State<LockScreen> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Center(
+                            Center(
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  _Logo(),
-                                  SizedBox(width: 12),
+                                  const _Logo(),
+                                  const SizedBox(width: 12),
                                   Flexible(
                                     child: Text(
                                       'Denoti',
                                       style: TextStyle(
                                         fontSize: 30,
                                         fontWeight: FontWeight.w800,
-                                        color: _white,
+                                        color: context.palette.text,
                                       ),
                                     ),
                                   ),
@@ -106,7 +106,7 @@ class _LockScreenState extends State<LockScreen> {
                             const SizedBox(height: 42),
                             Text(
                               s.protectLocked,
-                              style: _title,
+                              style: _title(context),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 8),
@@ -114,7 +114,7 @@ class _LockScreenState extends State<LockScreen> {
                               c.biometric
                                   ? s.protectEnterBio(c.method!)
                                   : s.protectEnter,
-                              style: _body,
+                              style: _body(context),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 24),
@@ -127,9 +127,9 @@ class _LockScreenState extends State<LockScreen> {
                                   : () => setState(() => recovering = true),
                               child: Text(
                                 s.protectForgot,
-                                style: _body.copyWith(
+                                style: _body(context).copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: _purple,
+                                  color: context.palette.accent,
                                 ),
                               ),
                             ),
@@ -310,7 +310,10 @@ class _PasswordFormState extends State<_PasswordForm> {
             padding: const EdgeInsets.only(top: 12),
             child: Semantics(
               liveRegion: true,
-              child: Text(_error!, style: _body.copyWith(color: _red)),
+              child: Text(
+                _error!,
+                style: _body(context).copyWith(color: context.palette.danger),
+              ),
             ),
           ),
         const SizedBox(height: 20),
@@ -410,20 +413,20 @@ class _SecretState extends State<_Secret> with WidgetsBindingObserver {
       onSubmitted: widget.submit == null ? null : (_) => widget.submit!(),
       onChanged: widget.onChanged,
       readOnly: ProtectionScope.of(context).busy,
-      style: const TextStyle(fontSize: 17, color: _white),
+      style: TextStyle(fontSize: 17, color: context.palette.text),
       decoration: InputDecoration(
         labelText: widget.label,
-        labelStyle: _body,
-        fillColor: _panel,
+        labelStyle: _body(context),
+        fillColor: context.palette.field,
         filled: true,
         contentPadding: const EdgeInsets.fromLTRB(18, 19, 10, 19),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xff383f59)),
+          borderSide: BorderSide(color: context.palette.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: _purple, width: 1.5),
+          borderSide: BorderSide(color: context.palette.accent, width: 1.5),
         ),
         suffixIcon: IconButton(
           tooltip: hide ? s.protectShow : s.protectHide,
@@ -431,7 +434,7 @@ class _SecretState extends State<_Secret> with WidgetsBindingObserver {
           icon: Icon(
             hide ? Icons.visibility_outlined : Icons.visibility_off_outlined,
             size: 21,
-            color: _muted,
+            color: context.palette.muted,
           ),
         ),
       ),
@@ -446,10 +449,10 @@ class _Check extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = valid
-        ? _mint
+        ? context.palette.mint
         : invalid
-        ? _red
-        : _muted;
+        ? context.palette.danger
+        : context.palette.muted;
     return Row(
       children: [
         Icon(
@@ -463,7 +466,7 @@ class _Check extends StatelessWidget {
         ),
         const SizedBox(width: 9),
         Expanded(
-          child: Text(text, style: _body.copyWith(color: color)),
+          child: Text(text, style: _body(context).copyWith(color: color)),
         ),
       ],
     );

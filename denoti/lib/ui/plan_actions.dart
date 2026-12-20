@@ -2,8 +2,6 @@ part of 'plans_page.dart';
 
 enum _Action { edit, notes, remove }
 
-const _danger = Color(0xffff93aa);
-
 Future<T?> _actions<T>(
   BuildContext context, {
   required String title,
@@ -20,9 +18,9 @@ Future<T?> _actions<T>(
     useSafeArea: true,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: const Color(0xff101528),
+    backgroundColor: context.palette.surface,
     constraints: const BoxConstraints(maxWidth: 560),
-    builder: (sheet) => SafeArea(
+    builder: (context) => SafeArea(
       top: false,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 22),
@@ -33,37 +31,44 @@ Future<T?> _actions<T>(
             Row(
               children: [
                 Expanded(
-                  child: Text(title, style: _title.copyWith(fontSize: 21)),
+                  child: Text(
+                    title,
+                    style: context._title.copyWith(fontSize: 21),
+                  ),
                 ),
                 IconButton(
                   tooltip: s.close,
-                  onPressed: () => Navigator.pop(sheet),
-                  icon: const Icon(Icons.close_rounded, color: _soft),
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(Icons.close_rounded, color: context.palette.muted),
                 ),
               ],
             ),
-            Text(details, style: _meta.copyWith(fontSize: 14)),
+            Text(details, style: context._meta.copyWith(fontSize: 14)),
             const SizedBox(height: 20),
             Material(
-              color: _card,
-              shape: _shape,
+              color: context.palette.surface,
+              shape: context._shape,
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   for (final option in options) ...[
                     if (option != options.first)
-                      const Divider(height: 1, color: _line, indent: 54),
+                      Divider(
+                        height: 1,
+                        color: context.palette.border,
+                        indent: 54,
+                      ),
                     ListTile(
                       key: ValueKey(option.key),
                       leading: Icon(option.icon, color: option.color),
                       title: Text(
                         option.label,
-                        style: _title.copyWith(
+                        style: context._title.copyWith(
                           fontSize: 16,
                           color: option.color,
                         ),
                       ),
-                      onTap: () => Navigator.pop(sheet, option.result),
+                      onTap: () => Navigator.pop(context, option.result),
                     ),
                   ],
                 ],
@@ -102,21 +107,21 @@ Future<_Action?> _chooseAction(
         key: 'plan-action-edit',
         label: s.planEdit,
         icon: Icons.edit_outlined,
-        color: _lavender,
+        color: context.palette.accent,
       ),
       (
         result: _Action.notes,
         key: 'plan-action-notes',
         label: s.notesForTask,
         icon: Icons.note_alt_outlined,
-        color: _lavender,
+        color: context.palette.accent,
       ),
       (
         result: _Action.remove,
         key: 'plan-action-remove',
         label: s.planRemove,
         icon: Icons.delete_outline_rounded,
-        color: _danger,
+        color: context.palette.danger,
       ),
     ],
   );
@@ -134,14 +139,14 @@ Future<bool?> _chooseScope(BuildContext context, bool remove) {
         key: 'plan-scope-one',
         label: s.planOnlyThis,
         icon: Icons.event_outlined,
-        color: _lavender,
+        color: context.palette.accent,
       ),
       (
         result: false,
         key: 'plan-scope-future',
         label: s.planFollowing,
         icon: Icons.repeat_rounded,
-        color: _lavender,
+        color: context.palette.accent,
       ),
     ],
   );
@@ -160,23 +165,29 @@ Future<bool> _confirmRemove(
   ];
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialog) => AlertDialog(
+    builder: (context) => AlertDialog(
       scrollable: true,
-      backgroundColor: _card,
-      title: Text(s.planRemoveConfirm, style: _title.copyWith(fontSize: 20)),
+      backgroundColor: context.palette.surface,
+      title: Text(
+        s.planRemoveConfirm,
+        style: context._title.copyWith(fontSize: 20),
+      ),
       content: Text(
         lines.join('\n'),
-        style: _meta.copyWith(fontSize: 16, height: 1.55),
+        style: context._meta.copyWith(fontSize: 16, height: 1.55),
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(dialog, false),
+          onPressed: () => Navigator.pop(context, false),
           child: Text(s.cancel),
         ),
         TextButton(
           key: const ValueKey('plan-confirm-remove'),
-          onPressed: () => Navigator.pop(dialog, true),
-          child: Text(s.planRemove, style: const TextStyle(color: _danger)),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(
+            s.planRemove,
+            style: TextStyle(color: context.palette.danger),
+          ),
         ),
       ],
     ),

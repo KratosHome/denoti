@@ -42,8 +42,8 @@ extension _TrustedDevices on _AccountPageState {
                   '${code.substring(0, 4)}  ${code.substring(4, 8)}  ${code.substring(8)}',
                   key: const ValueKey('trust-code'),
                   textDirection: TextDirection.ltr,
-                  style: const TextStyle(
-                    color: _mint,
+                  style: TextStyle(
+                    color: context.palette.mint,
                     fontSize: 28,
                     fontWeight: FontWeight.w800,
                   ),
@@ -61,7 +61,8 @@ extension _TrustedDevices on _AccountPageState {
             key: const ValueKey('trust-confirm'),
             style: destructive
                 ? FilledButton.styleFrom(
-                    backgroundColor: const Color(0xffffa1c2),
+                    backgroundColor: context.palette.danger,
+                    foregroundColor: context.palette.onAccent,
                   )
                 : null,
             onPressed: () => Navigator.pop(context, true),
@@ -193,8 +194,8 @@ extension _TrustedDevices on _AccountPageState {
             DeliveryState.unauthorized => s.authSessionEnded,
           };
           return Material(
-            color: const Color(0xff181e34),
-            borderRadius: BorderRadius.circular(18),
+            color: context.palette.surface,
+            borderRadius: BorderRadius.circular(context.palette.radius),
             clipBehavior: Clip.antiAlias,
             child: SwitchListTile.adaptive(
               key: const ValueKey('sync-enabled'),
@@ -209,7 +210,9 @@ extension _TrustedDevices on _AccountPageState {
               subtitle: Text(
                 description,
                 style: TextStyle(
-                  color: status == DeliveryState.online ? _mint : _muted,
+                  color: status == DeliveryState.online
+                      ? context.palette.mint
+                      : context.palette.muted,
                 ),
               ),
             ),
@@ -236,7 +239,7 @@ extension _TrustedDevices on _AccountPageState {
         ],
       ),
       if (here == null) ...[
-        Text(s.trustIntro, style: const TextStyle(color: _muted)),
+        Text(s.trustIntro, style: TextStyle(color: context.palette.muted)),
         FilledButton.icon(
           key: const ValueKey('trust-start'),
           icon: const Icon(Icons.add_moderator_outlined),
@@ -246,8 +249,8 @@ extension _TrustedDevices on _AccountPageState {
       ] else ...[
         DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            color: const Color(0xff181e34),
+            borderRadius: BorderRadius.circular(context.palette.radius),
+            color: context.palette.surface,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -257,7 +260,11 @@ extension _TrustedDevices on _AccountPageState {
                 Text('${s.trustHere} · ${_name(here)}', style: heading),
                 Text(
                   trust.trusted ? s.trustReady : s.trustPending,
-                  style: TextStyle(color: trust.trusted ? _mint : _muted),
+                  style: TextStyle(
+                    color: trust.trusted
+                        ? context.palette.mint
+                        : context.palette.muted,
+                  ),
                 ),
                 for (final peer in trust.peers)
                   if (trust.trusted || peer.trusted) ...[
@@ -276,7 +283,9 @@ extension _TrustedDevices on _AccountPageState {
                                     ? s.trustLinked
                                     : s.trustReady,
                                 style: TextStyle(
-                                  color: trust.verified(peer) ? _mint : _muted,
+                                  color: trust.verified(peer)
+                                      ? context.palette.mint
+                                      : context.palette.muted,
                                 ),
                               ),
                             ],

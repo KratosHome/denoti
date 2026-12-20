@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 
 String areaTitle(Strings s, Area area) => area.name.isNotEmpty
     ? area.name
@@ -69,13 +70,17 @@ String ratingLabel(Strings s, AreaScale scale, int rating, {String? areaId}) {
   }
 }
 
-Color areaColor(String id) => switch (id) {
-  'work' => const Color(0xFF93BFFF),
-  'sport' => const Color(0xFF76DDC1),
-  'love' => const Color(0xFFFF93B2),
-  'sleep' => const Color(0xFFC2B0FF),
-  'cycle' => const Color(0xFFFFA1C2),
-  _ => const Color(0xFFF8CD86),
+Color areaColor(String id, [AppTheme palette = AppTheme.moon]) => switch (id) {
+  'work' => palette.blue,
+  'sport' => palette.mint,
+  'love' || 'cycle' => palette.pink,
+  // Keep sleep distinct from work, sport, relationships and custom areas.
+  'sleep' when palette.light => const Color(0xff6441ad),
+  'sleep'
+      when palette.accent == palette.mint || palette.accent == palette.gold =>
+    AppTheme.moon.accent,
+  'sleep' => palette.accent,
+  _ => palette.gold,
 };
 
 // The stored keys are independent of font code points and the current locale.
@@ -117,7 +122,7 @@ class AreaBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = areaColor(id);
+    final color = areaColor(id, context.palette);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),

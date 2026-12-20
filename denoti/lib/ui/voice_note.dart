@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'protection.dart';
 
 part 'voice_controls.dart';
@@ -26,9 +27,11 @@ Future<VoiceClip?> showVoiceNote(
     useSafeArea: true,
     enableDrag: false,
     constraints: const BoxConstraints(maxWidth: 540),
-    backgroundColor: const Color(0xff101528),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+    backgroundColor: context.palette.background,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(context.palette.radius),
+      ),
     ),
     builder: (_) => _VoiceNote(day, initial, durationMs, readOnly),
   );
@@ -246,7 +249,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
     return await showDialog<bool>(
           context: context,
           builder: (dialog) => AlertDialog(
-            backgroundColor: _tile,
+            backgroundColor: dialog.palette.surface,
             scrollable: true,
             title: Text(s.mediaDiscardTitle),
             content: Text(s.mediaDiscardHint),
@@ -260,7 +263,7 @@ class _VoiceNoteState extends State<_VoiceNote> {
                 onPressed: () => Navigator.pop(dialog, true),
                 child: Text(
                   s.mediaDiscard,
-                  style: const TextStyle(color: _rose),
+                  style: TextStyle(color: dialog.palette.pink),
                 ),
               ),
             ],

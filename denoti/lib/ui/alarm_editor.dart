@@ -159,23 +159,23 @@ class _AlarmEditorState extends State<_AlarmEditor>
     final hint = fallback ? s.deleteReminderHint : s.alarmRemoveHint;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (context) => AlertDialog(
         scrollable: true,
-        backgroundColor: _card,
-        title: Text(label, style: _title.copyWith(fontSize: 20)),
+        backgroundColor: context.palette.surface,
+        title: Text(label, style: context._title.copyWith(fontSize: 20)),
         content: Text(
           '${item.draft.title}\n$hint',
-          style: _meta.copyWith(fontSize: 16, height: 1.5),
+          style: context._meta.copyWith(fontSize: 16, height: 1.5),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
+            onPressed: () => Navigator.pop(context, false),
             child: Text(s.cancel),
           ),
           TextButton(
             key: const ValueKey('alarm-confirm-delete'),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(label, style: const TextStyle(color: _danger)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(label, style: TextStyle(color: context.palette.danger)),
           ),
         ],
       ),
@@ -258,7 +258,7 @@ class _AlarmEditorState extends State<_AlarmEditor>
     final trial = widget.trial;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(17),
-      borderSide: const BorderSide(color: _line),
+      borderSide: BorderSide(color: context.palette.border),
     );
     return _RepeatPage(
       title: trial
@@ -300,7 +300,10 @@ class _AlarmEditorState extends State<_AlarmEditor>
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
-            style: _title.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+            style: context._title.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
             onChanged: (value) {
               if (_blank && value.trim().isNotEmpty) {
                 setState(() => _blank = false);
@@ -308,16 +311,16 @@ class _AlarmEditorState extends State<_AlarmEditor>
             },
             decoration: InputDecoration(
               labelText: fallback ? s.reminderText : s.alarmName,
-              labelStyle: _meta.copyWith(fontSize: 15),
+              labelStyle: context._meta.copyWith(fontSize: 15),
               errorText: _blank ? s.emptyName : null,
               counterText: '',
               filled: true,
-              fillColor: _card,
+              fillColor: context.palette.surface,
               border: border,
               enabledBorder: border,
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.edit_outlined,
-                color: _lavender,
+                color: context.palette.accent,
                 size: 20,
               ),
               contentPadding: const EdgeInsets.all(16),
@@ -339,7 +342,7 @@ class _AlarmEditorState extends State<_AlarmEditor>
                 label: s.startDate,
                 value: DateFormat.yMMMd(s.localeName).format(_start),
                 icon: Icons.calendar_today_outlined,
-                color: const Color(0xff9dc0ff),
+                color: context.palette.blue,
                 onTap: _chooseDate,
               ),
             ],
@@ -361,7 +364,9 @@ class _AlarmEditorState extends State<_AlarmEditor>
                   _preview == null
                       ? Icons.play_circle_outline_rounded
                       : Icons.stop_circle_outlined,
-                  color: _preview == null ? _lavender : _mint,
+                  color: _preview == null
+                      ? context.palette.accent
+                      : context.palette.mint,
                   size: 26,
                 ),
                 onPressed: () => _togglePreview(sound),
@@ -372,19 +377,25 @@ class _AlarmEditorState extends State<_AlarmEditor>
                 label: s.alarmHaptics,
                 value: s.alarmHapticsSystem,
                 icon: Icons.vibration_rounded,
-                color: const Color(0xff9dc0ff),
+                color: context.palette.blue,
               ),
             SwitchListTile.adaptive(
               key: const ValueKey('alarm-snooze'),
-              secondary: const Icon(Icons.timer_outlined, color: _mint),
+              secondary: Icon(
+                Icons.timer_outlined,
+                color: context.palette.mint,
+              ),
               contentPadding: const EdgeInsetsDirectional.fromSTEB(
                 20,
                 4,
                 12,
                 4,
               ),
-              title: Text(s.alarmSnooze, style: _title.copyWith(fontSize: 15)),
-              activeTrackColor: _mint,
+              title: Text(
+                s.alarmSnooze,
+                style: context._title.copyWith(fontSize: 15),
+              ),
+              activeTrackColor: context.palette.mint,
               value: _snooze,
               onChanged: (value) => setState(() => _snooze = value),
             ),
@@ -407,7 +418,9 @@ class _AlarmEditorState extends State<_AlarmEditor>
           TextButton.icon(
             key: const ValueKey('alarm-delete'),
             icon: const Icon(Icons.delete_outline_rounded),
-            style: TextButton.styleFrom(foregroundColor: _danger),
+            style: TextButton.styleFrom(
+              foregroundColor: context.palette.danger,
+            ),
             onPressed: () => _remove(fallback),
             label: Text(
               fallback ? s.deleteReminder : s.alarmDelete,

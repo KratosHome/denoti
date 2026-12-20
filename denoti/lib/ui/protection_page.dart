@@ -6,36 +6,30 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
 import '../sync/sync_exchange.dart' show BackupDecision;
+import 'app_theme.dart';
 import 'native_services.dart';
 import 'protection.dart';
 
 part 'backup_page.dart';
 part 'protection_form.dart';
 
-const _purple = Color(0xffc2b0ff);
-const _mint = Color(0xff76ddc1);
-const _muted = Color(0xffbdc4dd);
-const _red = Color(0xffffa1b4);
-const _white = Color(0xfff6f6ff);
-const _panel = Color(0xff181d32);
-const _line = Color(0xff2b314a);
-const _title = TextStyle(
+TextStyle _title(BuildContext context) => TextStyle(
   fontWeight: FontWeight.w800,
   fontSize: 23,
   height: 1.32,
-  color: _white,
+  color: context.palette.text,
 );
-const _heading = TextStyle(
+TextStyle _heading(BuildContext context) => TextStyle(
   fontWeight: FontWeight.w800,
   fontSize: 18,
   height: 1.4,
-  color: _white,
+  color: context.palette.text,
 );
-const _body = TextStyle(
+TextStyle _body(BuildContext context) => TextStyle(
   fontSize: 14,
   fontWeight: FontWeight.w500,
   height: 1.45,
-  color: _muted,
+  color: context.palette.muted,
 );
 
 enum _Step {
@@ -128,8 +122,8 @@ class _Page extends StatelessWidget {
                       tooltip: Strings.of(context).back,
                       onPressed: back,
                       style: IconButton.styleFrom(
-                        backgroundColor: _panel,
-                        foregroundColor: _purple,
+                        backgroundColor: context.palette.surface,
+                        foregroundColor: context.palette.accent,
                       ),
                       icon: const Icon(
                         Icons.arrow_back_ios_new_rounded,
@@ -140,7 +134,7 @@ class _Page extends StatelessWidget {
                     Expanded(
                       child: Semantics(
                         header: true,
-                        child: Text(title, style: _title),
+                        child: Text(title, style: _title(context)),
                       ),
                     ),
                   ],
@@ -187,7 +181,7 @@ class _Overview extends StatelessWidget {
           const SizedBox(height: 20),
           _Note(s.protectRecoveryHint),
         ] else ...[
-          Text(s.protectUnlocking, style: _heading),
+          Text(s.protectUnlocking, style: _heading(context)),
           const SizedBox(height: 10),
           _Panel(
             children: [
@@ -210,16 +204,16 @@ class _Overview extends StatelessWidget {
                   child: Switch.adaptive(
                     value: c.biometric,
                     onChanged: canBio ? (_) {} : null,
-                    activeTrackColor: _purple,
+                    activeTrackColor: context.palette.accent,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 22),
-          Text(s.protectAuto, style: _heading),
+          Text(s.protectAuto, style: _heading(context)),
           const SizedBox(height: 4),
-          Text(s.protectWhen, style: _body),
+          Text(s.protectWhen, style: _body(context)),
           const SizedBox(height: 12),
           _Panel(
             children: [
@@ -258,7 +252,10 @@ class _Overview extends StatelessWidget {
             onPressed: c.busy ? null : () => go(_Step.disable),
             child: Text(
               s.protectDisable,
-              style: _body.copyWith(color: _red, fontWeight: FontWeight.w700),
+              style: _body(context).copyWith(
+                color: context.palette.danger,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -286,9 +283,9 @@ class _Complete extends StatelessWidget {
               : s.protectNext,
         ),
         const SizedBox(height: 26),
-        Text(s.protectCheck, style: _heading),
+        Text(s.protectCheck, style: _heading(context)),
         const SizedBox(height: 8),
-        Text(s.protectCheckHint, style: _body),
+        Text(s.protectCheckHint, style: _body(context)),
         const SizedBox(height: 20),
         _Action(
           id: 'now',
@@ -301,7 +298,8 @@ class _Complete extends StatelessWidget {
           onPressed: done,
           child: Text(
             s.done,
-            style: _heading.copyWith(fontSize: 16, color: _purple),
+            style: _heading(context)
+                .copyWith(fontSize: 16, color: context.palette.accent),
           ),
         ),
       ],
@@ -320,20 +318,26 @@ class _Banner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      image: const DecorationImage(
-        image: AssetImage('assets/landscape.png'),
+      image: DecorationImage(
+        image: AssetImage(context.palette.image),
         fit: BoxFit.cover,
         alignment: Alignment.centerRight,
       ),
-      border: Border.all(color: const Color(0xff403965)),
-      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: context.palette.border),
+      borderRadius: BorderRadius.circular(context.palette.radius),
     ),
     clipBehavior: Clip.antiAlias,
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xf41b1937), Color(0xbf1b1937), Color(0x331b1937)],
-          stops: [0, .57, 1],
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: [
+            context.palette.surface,
+            context.palette.surface.withValues(alpha: .9),
+            context.palette.surface.withValues(alpha: .62),
+          ],
+          stops: const [0, .57, 1],
         ),
       ),
       child: Padding(
@@ -341,13 +345,13 @@ class _Banner extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: _purple, size: 29),
+            Icon(icon, color: context.palette.accent, size: 29),
             const SizedBox(height: 12),
-            Text(title, style: _heading.copyWith(fontSize: 20)),
+            Text(title, style: _heading(context).copyWith(fontSize: 20)),
             const SizedBox(height: 5),
             Text(
               description,
-              style: _body.copyWith(color: const Color(0xffe1e2f4)),
+              style: _body(context).copyWith(color: context.palette.text),
             ),
           ],
         ),
@@ -361,17 +365,22 @@ class _Panel extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Material(
-    color: _panel,
+    color: context.palette.surface,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(19),
-      side: const BorderSide(color: _line),
+      borderRadius: BorderRadius.circular(context.palette.radius),
+      side: BorderSide(color: context.palette.border),
     ),
     clipBehavior: Clip.antiAlias,
     child: Column(
       children: [
         for (final item in children) ...[
           if (item != children.first)
-            const Divider(height: 1, indent: 16, endIndent: 16, color: _line),
+            Divider(
+              height: 1,
+              indent: 16,
+              endIndent: 16,
+              color: context.palette.border,
+            ),
           item,
         ],
       ],
@@ -411,7 +420,7 @@ class _Option extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, color: _purple, size: 25),
+                Icon(icon, color: context.palette.accent, size: 25),
                 const SizedBox(width: 14),
               ],
               Expanded(
@@ -420,26 +429,36 @@ class _Option extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: _heading.copyWith(
+                      style: _heading(context).copyWith(
                         fontSize: 16,
-                        color: selected == true ? _purple : _white,
+                        color: selected == true
+                            ? context.palette.accent
+                            : context.palette.text,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (subtitle != null)
-                      Text(subtitle!, style: _body.copyWith(fontSize: 13)),
+                      Text(
+                        subtitle!,
+                        style: _body(context).copyWith(fontSize: 13),
+                      ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
               end ??
                   (selected == null
-                      ? const Icon(Icons.chevron_right_rounded, color: _muted)
+                      ? Icon(
+                          Icons.chevron_right_rounded,
+                          color: context.palette.muted,
+                        )
                       : Icon(
                           selected!
                               ? Icons.check_circle_rounded
                               : Icons.circle_outlined,
-                          color: selected! ? _purple : const Color(0xff646d8e),
+                          color: selected!
+                              ? context.palette.accent
+                              : context.palette.faint,
                           size: 22,
                         )),
             ],
@@ -457,12 +476,16 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Padding(
-        padding: EdgeInsets.only(top: 1),
-        child: Icon(Icons.info_outline_rounded, size: 19, color: _purple),
+      Padding(
+        padding: const EdgeInsets.only(top: 1),
+        child: Icon(
+          Icons.info_outline_rounded,
+          size: 19,
+          color: context.palette.accent,
+        ),
       ),
       const SizedBox(width: 10),
-      Expanded(child: Text(text, style: _body)),
+      Expanded(child: Text(text, style: _body(context))),
     ],
   );
 }
@@ -484,9 +507,13 @@ class _Action extends StatelessWidget {
     key: ValueKey('protection-$id'),
     onPressed: ProtectionScope.of(context).busy ? null : onTap,
     style: FilledButton.styleFrom(
-      backgroundColor: secondary ? _panel : _purple,
-      foregroundColor: secondary ? _purple : const Color(0xff1a1532),
-      disabledBackgroundColor: const Color(0xff2c2d4a),
+      backgroundColor: secondary
+          ? context.palette.surface
+          : context.palette.accent,
+      foregroundColor: secondary
+          ? context.palette.accent
+          : context.palette.onAccent,
+      disabledBackgroundColor: context.palette.field,
       minimumSize: const Size(0, 54),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),

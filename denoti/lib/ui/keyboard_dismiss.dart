@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 
 class KeyboardDismissButton extends StatelessWidget {
   const KeyboardDismissButton({super.key, this.showLabel = false});
@@ -18,7 +19,7 @@ class KeyboardDismissButton extends StatelessWidget {
           ? TextButton.icon(
               key: buttonKey,
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xffd2c5ff),
+                foregroundColor: context.palette.accent,
                 minimumSize: const Size(44, 44),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -33,8 +34,8 @@ class KeyboardDismissButton extends StatelessWidget {
                 onPressed: dismiss,
                 style: IconButton.styleFrom(
                   minimumSize: const Size.square(44),
-                  backgroundColor: const Color(0xff272b49),
-                  foregroundColor: const Color(0xffd2c5ff),
+                  backgroundColor: context.palette.field,
+                  foregroundColor: context.palette.accent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),

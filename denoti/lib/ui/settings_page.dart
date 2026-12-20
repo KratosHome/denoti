@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
+import 'theme_picker.dart';
 import 'account_page.dart';
 import 'analytics_settings.dart';
 import 'area_settings.dart';
@@ -16,13 +18,11 @@ import 'storage_page.dart';
 import 'timer_activity.dart';
 import 'tracker_settings.dart';
 
-const _line = Color(0xff2b314a);
-const _white = Color(0xfff6f6ff);
-const _rowTitle = TextStyle(
+TextStyle _rowTitle(BuildContext context) => TextStyle(
   fontSize: 16,
   height: 22 / 16,
   fontWeight: FontWeight.w700,
-  color: _white,
+  color: context.palette.text,
 );
 
 class SettingsPage extends StatefulWidget {
@@ -112,8 +112,8 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 Text(
                   s.settings,
-                  style: const TextStyle(
-                    color: _white,
+                  style: TextStyle(
+                    color: context.palette.text,
                     fontSize: 28,
                     height: 38 / 28,
                     fontWeight: FontWeight.w800,
@@ -125,9 +125,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: s.settingsJournal,
                   rows: [
                     _Row(
+                      key: const ValueKey('settings-theme'),
+                      icon: Icons.palette_outlined,
+                      color: context.palette.accent,
+                      title: s.themeTitle,
+                      detail: Text(context.palette.label(s)),
+                      onTap: () => showThemePicker(context),
+                    ),
+                    _Row(
                       key: const ValueKey('settings-areas'),
                       icon: Icons.tune_rounded,
-                      color: const Color(0xff93bfff),
+                      color: context.palette.blue,
                       title: s.areas,
                       detail: Text(
                         '${s.settingsVisibleAreas} · ${number.format(areas)}',
@@ -138,7 +146,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _Row(
                       key: const ValueKey('settings-trackers'),
                       icon: Icons.visibility_off_outlined,
-                      color: const Color(0xffffa1c2),
+                      color: context.palette.pink,
                       title: s.privateTrackers,
                       detail: Text(
                         trackers.cycle || trackers.counter
@@ -154,7 +162,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _Row(
                       key: const ValueKey('settings-goals'),
                       icon: Icons.flag_outlined,
-                      color: const Color(0xffc2b0ff),
+                      color: context.palette.accent,
                       title: s.goalsTitle,
                       detail: Text(s.dayGoalWeek),
                       onTap: widget.onGoals,
@@ -163,7 +171,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       _Row(
                         key: const ValueKey('settings-journal'),
                         icon: Icons.menu_book_rounded,
-                        color: const Color(0xff76ddc1),
+                        color: context.palette.mint,
                         title: s.journalPromptTitle,
                         detail: Text(
                           journalPromptSummary(context, store.journalReminder),
@@ -173,7 +181,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       _Row(
                         key: const ValueKey('settings-reminders'),
                         icon: Icons.notifications_none_rounded,
-                        color: const Color(0xffffd598),
+                        color: context.palette.gold,
                         title: s.journalOtherReminders,
                         detail: ActiveReminderCount(store: store),
                         onTap: widget.onReminders,
@@ -181,7 +189,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       _Row(
                         key: const ValueKey('settings-sounds'),
                         icon: Icons.graphic_eq_rounded,
-                        color: const Color(0xffc2b0ff),
+                        color: context.palette.accent,
                         title: s.alertSounds,
                         detail: Text(
                           changedSounds == 0
@@ -201,9 +209,10 @@ class _SettingsPageState extends State<SettingsPage> {
                       title: s.workTimer,
                       rows: [
                         _timerSwitch(
+                          context,
                           key: 'settings-timer-notifications',
                           icon: Icons.notifications_active_outlined,
-                          color: const Color(0xffffd598),
+                          color: context.palette.gold,
                           title: s.timerNotifications,
                           value: timer.notifications,
                           onChanged: timer.busy
@@ -212,9 +221,10 @@ class _SettingsPageState extends State<SettingsPage> {
                                     timer.setNotifications(context, value),
                         ),
                         _timerSwitch(
+                          context,
                           key: 'settings-timer-lock-screen',
                           icon: Icons.lock_clock_outlined,
-                          color: const Color(0xff76ddc1),
+                          color: context.palette.mint,
                           title: s.timerLockScreen,
                           value: timer.lockScreen,
                           onChanged: timer.busy
@@ -232,7 +242,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       _Row(
                         key: const ValueKey('settings-protection'),
                         icon: Icons.shield_outlined,
-                        color: const Color(0xffc2b0ff),
+                        color: context.palette.accent,
                         title: s.protectTitle,
                         detail: Text(
                           !access.enabled
@@ -254,7 +264,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _Row(
                       key: const ValueKey('settings-language'),
                       icon: Icons.language_rounded,
-                      color: const Color(0xff93bfff),
+                      color: context.palette.blue,
                       title: s.language,
                       detail: Text(
                         system ? '${s.systemLanguage} · $language' : language,
@@ -264,7 +274,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _Row(
                       key: const ValueKey('settings-storage'),
                       icon: Icons.cloud_outlined,
-                      color: const Color(0xff76ddc1),
+                      color: context.palette.mint,
                       title: s.storage,
                       detail: Text('${s.settingsSync} · ${s.settingsSoon}'),
                       onTap: () => showStorage(
@@ -278,7 +288,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       builder: (context, _) => _Row(
                         key: const ValueKey('settings-account'),
                         icon: Icons.account_circle_outlined,
-                        color: const Color(0xffc2b0ff),
+                        color: context.palette.accent,
                         title: s.authTitle,
                         detail: Text(
                           widget.account.connected
@@ -299,7 +309,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     _Row(
                       key: const ValueKey('settings-analytics'),
                       icon: Icons.insights_rounded,
-                      color: const Color(0xff93bfff),
+                      color: context.palette.blue,
                       title: s.analyticsTitle,
                       detail: Text(reports ? s.settingsOn : s.settingsOff),
                       onTap: _analytics,
@@ -311,7 +321,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     padding: const EdgeInsets.only(top: 18),
                     child: Text(
                       s.migrationWarning,
-                      style: const TextStyle(color: Color(0xfff8cd86)),
+                      style: TextStyle(color: context.palette.gold),
                     ),
                   ),
               ],
@@ -337,8 +347,8 @@ class _Group extends StatelessWidget {
         header: true,
         child: Text(
           title,
-          style: const TextStyle(
-            color: _white,
+          style: TextStyle(
+            color: context.palette.text,
             fontSize: 18,
             height: 26 / 18,
             fontWeight: FontWeight.w800,
@@ -347,21 +357,21 @@ class _Group extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       Material(
-        color: const Color(0xff181d32),
+        color: context.palette.surface,
         shape: RoundedRectangleBorder(
-          side: const BorderSide(color: _line),
-          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: context.palette.border),
+          borderRadius: BorderRadius.circular(context.palette.radius),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
             for (final row in rows) ...[
               if (row != rows.first)
-                const Divider(
+                Divider(
                   height: 1,
                   indent: 70,
                   endIndent: 16,
-                  color: _line,
+                  color: context.palette.border,
                 ),
               row,
             ],
@@ -382,7 +392,8 @@ Widget _rowIcon(IconData icon, Color color) => Container(
   child: Icon(icon, size: 22, color: color),
 );
 
-Widget _timerSwitch({
+Widget _timerSwitch(
+  BuildContext context, {
   required String key,
   required IconData icon,
   required Color color,
@@ -392,12 +403,12 @@ Widget _timerSwitch({
 }) => SwitchListTile.adaptive(
   key: ValueKey(key),
   secondary: _rowIcon(icon, color),
-  title: Text(title, style: _rowTitle),
+  title: Text(title, style: _rowTitle(context)),
   contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 12),
   horizontalTitleGap: 14,
   minTileHeight: 64,
   minVerticalPadding: 9,
-  activeTrackColor: const Color(0xffc2b0ff),
+  activeTrackColor: context.palette.accent,
   value: value,
   onChanged: onChanged,
 );
@@ -437,14 +448,14 @@ class _Row extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(title, style: _rowTitle),
+                      Text(title, style: _rowTitle(context)),
                       const SizedBox(height: 3),
                       DefaultTextStyle(
                         style: DefaultTextStyle.of(context).style.copyWith(
                           fontSize: 13,
                           height: 18 / 13,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xffbdc4dd),
+                          color: context.palette.muted,
                         ),
                         child: detail,
                       ),
@@ -452,10 +463,10 @@ class _Row extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 20,
-                  color: Color(0xff9fa9c7),
+                  color: context.palette.faint,
                 ),
               ],
             ),

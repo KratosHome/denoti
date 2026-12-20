@@ -1228,6 +1228,30 @@ class StringsPl extends Strings {
   String get retry => 'Spróbuj ponownie';
 
   @override
+  String get themeTitle => 'Motyw';
+
+  @override
+  String get themeMoon => 'Księżycowa noc';
+
+  @override
+  String get themeAurora => 'Zorza';
+
+  @override
+  String get themeEmber => 'Żar';
+
+  @override
+  String get themeCoast => 'Wybrzeże';
+
+  @override
+  String get themeSakura => 'Kwiat wiśni';
+
+  @override
+  String get themeCarpathians => 'Karpaty';
+
+  @override
+  String get themeNewYear => 'Nowy Rok';
+
+  @override
   String get language => 'Język';
 
   @override

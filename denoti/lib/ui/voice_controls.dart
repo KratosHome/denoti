@@ -1,13 +1,9 @@
 part of 'voice_note.dart';
 
-const _ink = Color(0xff211a3f);
-const _accent = Color(0xffc2b0ff);
-const _rose = Color(0xffffa1c2);
-const _muted = Color(0xffbdc4dd);
-const _tile = Color(0xff1a2036);
 const _barCount = 53;
 const _label = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
-const _caption = TextStyle(fontSize: 14, color: _muted, height: 1.45);
+TextStyle _caption(BuildContext context) =>
+    TextStyle(fontSize: 14, color: context.palette.muted, height: 1.45);
 
 String _time(int millis) {
   final seconds = millis ~/ 1000;
@@ -54,7 +50,8 @@ extension on _VoiceNoteState {
                   child: Text(
                     _problem(s, _error),
                     key: const ValueKey('voice-error'),
-                    style: _caption.copyWith(color: _rose),
+                    style: _caption(context)
+                        .copyWith(color: context.palette.pink),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -114,7 +111,7 @@ extension on _VoiceNoteState {
       _Mode.playbackPaused => s.paused,
       _Mode.idle => action,
     };
-    final tint = _recording ? _rose : _accent;
+    final tint = _recording ? context.palette.pink : context.palette.accent;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,8 +122,8 @@ extension on _VoiceNoteState {
               key: const ValueKey('voice-close'),
               tooltip: s.close,
               style: IconButton.styleFrom(
-                foregroundColor: _muted,
-                backgroundColor: _tile,
+                foregroundColor: context.palette.muted,
+                backgroundColor: context.palette.surface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -144,9 +141,12 @@ extension on _VoiceNoteState {
                 textAlign: TextAlign.center,
               ),
             ),
-            const SizedBox(
+            SizedBox(
               width: 44,
-              child: Icon(Icons.mic_none_rounded, color: _accent),
+              child: Icon(
+                Icons.mic_none_rounded,
+                color: context.palette.accent,
+              ),
             ),
           ],
         ),
@@ -154,7 +154,7 @@ extension on _VoiceNoteState {
         Text(
           '${DateFormat.MMMMd(s.localeName).format(widget.day)}  ·  ${s.myDay}',
           textAlign: TextAlign.center,
-          style: _caption,
+          style: _caption(context),
         ),
         SizedBox(height: compact ? 14 : 30),
         Center(
@@ -179,7 +179,7 @@ extension on _VoiceNoteState {
                         ? null
                         : perform,
                     style: IconButton.styleFrom(
-                      foregroundColor: _ink,
+                      foregroundColor: context.palette.onAccent,
                       backgroundColor: tint,
                       fixedSize: const Size.square(70),
                     ),
@@ -225,6 +225,7 @@ extension on _VoiceNoteState {
               List.of(_levels),
               _preview && _duration > 0 ? _position / _duration : null,
               tint,
+              context.palette.pink,
             ),
           ),
         ),
@@ -253,7 +254,11 @@ extension on _VoiceNoteState {
           ),
         if (!widget.readOnly) ...[
           const SizedBox(height: 8),
-          Text(s.voiceHint, style: _caption, textAlign: TextAlign.center),
+          Text(
+            s.voiceHint,
+            style: _caption(context),
+            textAlign: TextAlign.center,
+          ),
         ],
       ],
     );
@@ -271,11 +276,11 @@ extension on _VoiceNoteState {
       key: ValueKey('voice-$id'),
       onPressed: _busy ? null : onPressed,
       icon: saving
-          ? const SizedBox.square(
+          ? SizedBox.square(
               dimension: 20,
               child: CircularProgressIndicator(
                 key: ValueKey('voice-attaching'),
-                color: _ink,
+                color: context.palette.onAccent,
                 strokeWidth: 2,
               ),
             )
@@ -285,10 +290,14 @@ extension on _VoiceNoteState {
         child: Text(text, textAlign: TextAlign.center),
       ),
       style: FilledButton.styleFrom(
-        backgroundColor: primary ? _accent : const Color(0xff2c294a),
-        foregroundColor: primary ? _ink : _accent,
-        disabledBackgroundColor: saving ? _accent : null,
-        disabledForegroundColor: saving ? _ink : null,
+        backgroundColor: primary
+            ? context.palette.accent
+            : context.palette.softAccent,
+        foregroundColor: primary
+            ? context.palette.onAccent
+            : context.palette.accent,
+        disabledBackgroundColor: saving ? context.palette.accent : null,
+        disabledForegroundColor: saving ? context.palette.onAccent : null,
         minimumSize: const Size.fromHeight(52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: _label.copyWith(fontFamily: 'Manrope'),
@@ -298,11 +307,11 @@ extension on _VoiceNoteState {
 }
 
 class _Waveform extends CustomPainter {
-  const _Waveform(this.samples, this.progress, this.tint);
+  const _Waveform(this.samples, this.progress, this.tint, this.played);
 
   final List<double> samples;
   final double? progress;
-  final Color tint;
+  final Color tint, played;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -317,7 +326,7 @@ class _Waveform extends CustomPainter {
       final half = 1 + (center - 4) * level;
       final x = (i + .5) * step;
       paint.color = progress != null && i / _barCount < progress!
-          ? _rose
+          ? played
           : tint.withValues(alpha: j < 0 ? .35 : .95);
       canvas.drawLine(
         Offset(x, center - half),
@@ -331,5 +340,6 @@ class _Waveform extends CustomPainter {
   bool shouldRepaint(_Waveform oldDelegate) =>
       oldDelegate.samples != samples ||
       oldDelegate.progress != progress ||
-      oldDelegate.tint != tint;
+      oldDelegate.tint != tint ||
+      oldDelegate.played != played;
 }

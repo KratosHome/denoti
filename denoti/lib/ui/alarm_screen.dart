@@ -7,11 +7,8 @@ import '../data/alarm_schedule.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'alarm_session.dart';
+import 'app_theme.dart';
 import 'protection.dart';
-
-const _bg = Color(0xff0c1020);
-const _lavender = Color(0xffc2b0ff);
-const _muted = Color(0xffc7cbe1);
 
 class AlarmWarning extends StatelessWidget {
   const AlarmWarning({super.key, required this.store});
@@ -29,11 +26,13 @@ class AlarmWarning extends StatelessWidget {
           : Theme.of(context).platform == TargetPlatform.macOS
           ? s.alarmMacNotice
           : s.alarmFallback;
-      final color = action ? const Color(0xffffccac) : _muted;
+      final color = action ? context.palette.gold : context.palette.muted;
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
         child: Material(
-          color: action ? const Color(0xff302536) : const Color(0xff181d32),
+          color: action
+              ? context.palette.gold.withValues(alpha: .12)
+              : context.palette.surface,
           borderRadius: BorderRadius.circular(14),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -295,7 +294,7 @@ class _SignalState extends State<_Signal> {
         : s.alarm;
     final canDefer = widget.canSnooze && !_deferred;
     return Material(
-      color: _bg,
+      color: context.palette.background,
       child: LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth > 720;
@@ -308,20 +307,22 @@ class _SignalState extends State<_Signal> {
                 child: SizedBox(
                   width: wide ? 840 : double.infinity,
                   height: artHeight,
-                  child: ShaderMask(
-                    shaderCallback: (r) => const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xddffffff),
-                        Colors.white,
-                        Colors.transparent,
-                      ],
-                      stops: [0, .52, 1],
-                    ).createShader(r),
-                    blendMode: BlendMode.dstIn,
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          context.palette.background.withValues(alpha: .42),
+                          context.palette.background.withValues(alpha: .72),
+                          context.palette.background,
+                        ],
+                        stops: const [0, .52, 1],
+                      ),
+                    ),
                     child: Image.asset(
-                      'assets/landscape.png',
+                      context.palette.cover,
                       fit: BoxFit.cover,
                       alignment: const Alignment(.73, -.17),
                     ),
@@ -348,7 +349,7 @@ class _SignalState extends State<_Signal> {
                                       _deferred
                                           ? Icons.timer_outlined
                                           : Icons.notifications_none_rounded,
-                                      color: _lavender,
+                                      color: context.palette.accent,
                                     ),
                                     const SizedBox(width: 8),
                                     Flexible(
@@ -357,8 +358,8 @@ class _SignalState extends State<_Signal> {
                                             ? '${s.alarmPreview} · $tag'
                                             : tag,
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: _lavender,
+                                        style: TextStyle(
+                                          color: context.palette.accent,
                                           fontSize: 17,
                                           fontWeight: FontWeight.w800,
                                         ),
@@ -370,8 +371,8 @@ class _SignalState extends State<_Signal> {
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     time,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: context.palette.text,
                                       fontWeight: FontWeight.w800,
                                       fontSize: 76,
                                       height: 1.32,
@@ -383,8 +384,8 @@ class _SignalState extends State<_Signal> {
                                   Text(
                                     widget.item.draft.title,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: context.palette.text,
                                       fontSize: 22,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -394,8 +395,8 @@ class _SignalState extends State<_Signal> {
                                 Text(
                                   day,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: _muted,
+                                  style: TextStyle(
+                                    color: context.palette.muted,
                                     fontSize: 16,
                                   ),
                                 ),
@@ -404,8 +405,8 @@ class _SignalState extends State<_Signal> {
                                   Text(
                                     s.alarmUnavailable,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Color(0xffffa99b),
+                                    style: TextStyle(
+                                      color: context.palette.danger,
                                     ),
                                   ),
                                 const SizedBox(height: 16),
@@ -415,10 +416,12 @@ class _SignalState extends State<_Signal> {
                                     onPressed: _busy ? null : () => _act(true),
                                     style: FilledButton.styleFrom(
                                       minimumSize: const Size.fromHeight(56),
-                                      backgroundColor: _lavender,
-                                      foregroundColor: const Color(0xff211a3f),
+                                      backgroundColor: context.palette.accent,
+                                      foregroundColor: context.palette.onAccent,
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(18),
+                                        borderRadius: BorderRadius.circular(
+                                          context.palette.radius,
+                                        ),
                                       ),
                                     ),
                                     icon: const Icon(Icons.timer_outlined),
@@ -438,10 +441,12 @@ class _SignalState extends State<_Signal> {
                                   onPressed: _busy ? null : () => _act(false),
                                   style: FilledButton.styleFrom(
                                     minimumSize: const Size.fromHeight(56),
-                                    backgroundColor: const Color(0xff222943),
-                                    foregroundColor: _lavender,
+                                    backgroundColor: context.palette.field,
+                                    foregroundColor: context.palette.accent,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(18),
+                                      borderRadius: BorderRadius.circular(
+                                        context.palette.radius,
+                                      ),
                                     ),
                                   ),
                                   child: Text(

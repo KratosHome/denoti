@@ -6,23 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../data/notification_schedule.dart';
 import '../l10n/generated/strings.dart';
-import 'alerts.dart';
 import 'alarm_session.dart';
+import 'alerts.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'track_reminder.dart';
-
-const _accent = Color(0xffc2b0ff);
-const _mint = Color(0xff76ddc1);
-const _soft = Color(0xffbdc4dd);
-const _rose = Color(0xffff98b5);
-const _card = Color(0xff181d32);
-const _line = Color(0xff2b314a);
-const _label = TextStyle(
-  fontWeight: FontWeight.w700,
-  color: Color(0xfff6f6ff),
-  fontSize: 16,
-);
-const _caption = TextStyle(color: _soft, fontSize: 13, height: 1.42);
 
 String soundLabel(Strings s, JournalStore store, String? sound) =>
     switch (sound) {
@@ -78,6 +66,14 @@ class _Sounds extends StatefulWidget {
 }
 
 class _SoundsState extends State<_Sounds> {
+  TextStyle get _label => TextStyle(
+    fontWeight: FontWeight.w700,
+    color: context.palette.text,
+    fontSize: 16,
+  );
+  TextStyle get _caption =>
+      TextStyle(color: context.palette.muted, fontSize: 13, height: 1.42);
+
   JournalStore get store => widget.store;
   bool get _alarm => widget.group == 'alarm';
   String? _playing;
@@ -219,7 +215,10 @@ class _SoundsState extends State<_Sounds> {
           TextButton(
             key: const ValueKey('sound-delete-confirm'),
             onPressed: () => Navigator.pop(dialog, true),
-            child: Text(s.soundRemove, style: const TextStyle(color: _rose)),
+            child: Text(
+              s.soundRemove,
+              style: TextStyle(color: dialog.palette.danger),
+            ),
           ),
         ],
       ),
@@ -292,9 +291,9 @@ class _SoundsState extends State<_Sounds> {
                         key: const ValueKey('sounds-back'),
                         tooltip: s.back,
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: _accent,
+                          color: context.palette.accent,
                           size: 20,
                         ),
                       ),
@@ -343,10 +342,10 @@ class _SoundsState extends State<_Sounds> {
         leading: badge,
         title: Text(title, style: _label),
         subtitle: Text(soundLabel(s, store, choice), style: _caption),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.chevron_right_rounded,
           size: 20,
-          color: _soft,
+          color: context.palette.muted,
         ),
         onTap: () => _group(group),
       );
@@ -364,7 +363,7 @@ class _SoundsState extends State<_Sounds> {
                 ok
                     ? Icons.notifications_active_outlined
                     : Icons.notifications_outlined,
-                ok ? _mint : _accent,
+                ok ? context.palette.mint : context.palette.accent,
               ),
               title: Text(ok ? s.alertEnabled : s.enableAlerts, style: _label),
               subtitle: value.status == 'denied'
@@ -372,7 +371,7 @@ class _SoundsState extends State<_Sounds> {
                   : null,
               trailing: Icon(
                 ok ? Icons.check_rounded : Icons.chevron_right_rounded,
-                color: ok ? _mint : _soft,
+                color: ok ? context.palette.mint : context.palette.muted,
               ),
               onTap: ok ? null : () => enableAlerts(context, store),
             ),
@@ -381,22 +380,30 @@ class _SoundsState extends State<_Sounds> {
       ),
       _heading(s.soundGroups),
       _panel([
-        row('task', s.tasks, _badge(Icons.checklist_rounded, _accent)),
+        row(
+          'task',
+          s.tasks,
+          _badge(Icons.checklist_rounded, context.palette.accent),
+        ),
         row(
           'journal',
           s.journalPromptTitle,
-          _badge(Icons.menu_book_rounded, _accent),
+          _badge(Icons.menu_book_rounded, context.palette.accent),
         ),
-        row('goal', s.goalsTitle, _badge(Icons.flag_outlined, _mint)),
+        row(
+          'goal',
+          s.goalsTitle,
+          _badge(Icons.flag_outlined, context.palette.mint),
+        ),
         row(
           'reminder',
           s.reminders,
-          _badge(Icons.notifications_none_rounded, _mint),
+          _badge(Icons.notifications_none_rounded, context.palette.mint),
         ),
         row(
           'alarm',
           s.alarms,
-          _badge(Icons.alarm_rounded, const Color(0xffffd598)),
+          _badge(Icons.alarm_rounded, context.palette.gold),
         ),
         row('cycle', s.cycle, const AreaBadge('cycle')),
       ]),
@@ -462,17 +469,22 @@ class _SoundsState extends State<_Sounds> {
     child: Text(title, style: _caption),
   );
   Widget _panel(List<Widget> children) => Material(
-    color: _card,
+    color: context.palette.surface,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: const BorderSide(color: _line),
+      borderRadius: BorderRadius.circular(context.palette.radius),
+      side: BorderSide(color: context.palette.border),
     ),
     clipBehavior: Clip.antiAlias,
     child: Column(
       children: [
         for (final child in children) ...[
           if (child != children.first)
-            const Divider(color: _line, height: 1, indent: 60, endIndent: 14),
+            Divider(
+              color: context.palette.border,
+              height: 1,
+              indent: 60,
+              endIndent: 14,
+            ),
           child,
         ],
       ],
@@ -490,8 +502,11 @@ class _SoundsState extends State<_Sounds> {
   );
   Widget _importRow(Strings s) => ListTile(
     key: const ValueKey('sound-import'),
-    leading: _badge(Icons.file_upload_outlined, _accent),
-    title: Text(s.soundAdd, style: _label.copyWith(color: _accent)),
+    leading: _badge(Icons.file_upload_outlined, context.palette.accent),
+    title: Text(
+      s.soundAdd,
+      style: _label.copyWith(color: context.palette.accent),
+    ),
     onTap: _busy ? null : _import,
   );
   Widget _sound(Strings s, String id, {String? detail, bool manage = false}) {
@@ -499,14 +514,14 @@ class _SoundsState extends State<_Sounds> {
     final simple = const ['silent', 'system', 'inherit'].contains(id);
     final playing = id == _playing;
     final (icon, color) = switch (id) {
-      'silent' => (Icons.volume_off_outlined, _soft),
-      'inherit' => (Icons.layers_outlined, _soft),
-      'system' => (Icons.volume_up_outlined, _accent),
-      'dew' => (Icons.water_drop_outlined, const Color(0xff87cefc)),
-      'orbit' => (Icons.blur_circular_rounded, _accent),
-      'chime' => (Icons.notifications_none_rounded, const Color(0xffffd598)),
-      'tide' => (Icons.waves_rounded, _mint),
-      _ => (Icons.audiotrack_outlined, _rose),
+      'silent' => (Icons.volume_off_outlined, context.palette.muted),
+      'inherit' => (Icons.layers_outlined, context.palette.muted),
+      'system' => (Icons.volume_up_outlined, context.palette.accent),
+      'dew' => (Icons.water_drop_outlined, context.palette.blue),
+      'orbit' => (Icons.blur_circular_rounded, context.palette.accent),
+      'chime' => (Icons.notifications_none_rounded, context.palette.gold),
+      'tide' => (Icons.waves_rounded, context.palette.mint),
+      _ => (Icons.audiotrack_outlined, context.palette.pink),
     };
     final preview = IconButton(
       key: ValueKey('sound-preview-$id'),
@@ -530,7 +545,9 @@ class _SoundsState extends State<_Sounds> {
       selected: selected,
       child: ListTile(
         key: ValueKey('sound-item-$id'),
-        tileColor: _alarm && selected ? _accent.withValues(alpha: .08) : null,
+        tileColor: _alarm && selected
+            ? context.palette.accent.withValues(alpha: .08)
+            : null,
         contentPadding: const EdgeInsetsDirectional.only(
           start: 16,
           end: 8,
@@ -540,7 +557,9 @@ class _SoundsState extends State<_Sounds> {
         leading: _badge(icon, color),
         title: Text(
           soundLabel(s, store, id),
-          style: _label.copyWith(color: selected ? _accent : null),
+          style: _label.copyWith(
+            color: selected ? context.palette.accent : null,
+          ),
         ),
         subtitle: detail == null ? null : Text(detail, style: _caption),
         onTap: _busy
@@ -556,7 +575,10 @@ class _SoundsState extends State<_Sounds> {
               IconButton(
                 key: ValueKey('sound-delete-$id'),
                 tooltip: s.soundRemove,
-                icon: const Icon(Icons.delete_outline_rounded, color: _rose),
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: context.palette.danger,
+                ),
                 onPressed: _busy ? null : () => _delete(id),
               )
             else
@@ -564,7 +586,9 @@ class _SoundsState extends State<_Sounds> {
                 dimension: 36,
                 child: Icon(
                   selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                  color: selected ? _accent : _soft,
+                  color: selected
+                      ? context.palette.accent
+                      : context.palette.muted,
                   size: 20,
                 ),
               ),

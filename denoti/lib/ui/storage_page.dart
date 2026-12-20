@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'native_services.dart';
 import 'protection_page.dart';
 
@@ -29,19 +30,14 @@ extension StorageDevice on TargetPlatform {
   };
 }
 
-const _white = Color(0xfff6f6ff);
-const _muted = Color(0xffbdc4dd);
-const _accent = Color(0xffc2b0ff);
-const _mint = Color(0xff76ddc1);
-const _ink = Color(0xff211a3f);
-const _body = TextStyle(
-  color: _muted,
+TextStyle _body(BuildContext context) => TextStyle(
+  color: context.palette.muted,
   fontSize: 15,
   height: 1.5,
   fontWeight: FontWeight.w500,
 );
-const _title = TextStyle(
-  color: _white,
+TextStyle _title(BuildContext context) => TextStyle(
+  color: context.palette.text,
   fontSize: 20,
   height: 1.35,
   fontWeight: FontWeight.w800,
@@ -56,8 +52,8 @@ class JournalButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton(
       style: FilledButton.styleFrom(
-        foregroundColor: _ink,
-        backgroundColor: _accent,
+        foregroundColor: context.palette.onAccent,
+        backgroundColor: context.palette.accent,
         minimumSize: const Size.fromHeight(56),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -152,10 +148,10 @@ class _StoragePage extends StatelessWidget {
                       IconButton(
                         tooltip: s.close,
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
                           size: 20,
-                          color: _white,
+                          color: context.palette.text,
                         ),
                       ),
                       Expanded(
@@ -163,7 +159,7 @@ class _StoragePage extends StatelessWidget {
                           header: true,
                           child: Text(
                             s.storage,
-                            style: _title.copyWith(fontSize: 22),
+                            style: _title(context).copyWith(fontSize: 22),
                           ),
                         ),
                       ),
@@ -183,8 +179,8 @@ class _StoragePage extends StatelessWidget {
                             key: const ValueKey('storage-backup'),
                             onPressed: () => showJournalBackup(context),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: _mint,
-                              side: const BorderSide(color: Color(0xff325854)),
+                              foregroundColor: context.palette.mint,
+                              side: BorderSide(color: context.palette.border),
                               minimumSize: const Size.fromHeight(50),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
@@ -204,13 +200,18 @@ class _StoragePage extends StatelessWidget {
                         DecoratedBox(
                           key: const ValueKey('storage-sync-card'),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xff282544), Color(0xff191d32)],
+                              colors: [
+                                context.palette.softAccent,
+                                context.palette.surface,
+                              ],
                             ),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: const Color(0xff433b64)),
+                            borderRadius: BorderRadius.circular(
+                              context.palette.radius,
+                            ),
+                            border: Border.all(color: context.palette.border),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
@@ -219,40 +220,40 @@ class _StoragePage extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.cloud_outlined,
                                       size: 26,
-                                      color: _accent,
+                                      color: context.palette.accent,
                                     ),
                                     const SizedBox(width: 10),
                                     Flexible(
                                       child: _Badge(
                                         text: s.settingsSoon,
-                                        color: _accent,
+                                        color: context.palette.accent,
                                       ),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 14),
-                                Text(s.sync, style: _title),
+                                Text(s.sync, style: _title(context)),
                                 const SizedBox(height: 6),
-                                Text(s.syncOnlineOnly, style: _body),
+                                Text(s.syncOnlineOnly, style: _body(context)),
                                 const SizedBox(height: 16),
                                 Text(
                                   s.settingsPrice,
-                                  style: _title.copyWith(
-                                    color: _accent,
+                                  style: _title(context).copyWith(
+                                    color: context.palette.accent,
                                     fontSize: 18,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                Text(s.syncPrivacy, style: _body),
+                                Text(s.syncPrivacy, style: _body(context)),
                                 const SizedBox(height: 4),
                                 TextButton.icon(
                                   key: const ValueKey('storage-source-code'),
                                   onPressed: () => _openSource(context),
                                   style: TextButton.styleFrom(
-                                    foregroundColor: _accent,
+                                    foregroundColor: context.palette.accent,
                                     padding: EdgeInsets.zero,
                                     minimumSize: const Size(44, 44),
                                   ),
@@ -272,11 +273,11 @@ class _StoragePage extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
-                                padding: EdgeInsets.only(top: 1),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 1),
                                 child: Icon(
                                   Icons.info_outline_rounded,
-                                  color: _muted,
+                                  color: context.palette.muted,
                                   size: 19,
                                 ),
                               ),
@@ -284,7 +285,7 @@ class _StoragePage extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   s.planDetails,
-                                  style: _body.copyWith(fontSize: 14),
+                                  style: _body(context).copyWith(fontSize: 14),
                                 ),
                               ),
                             ],
@@ -322,21 +323,21 @@ class LocalStorageBanner extends StatelessWidget {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xff353b5a)),
-        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: context.palette.border),
+        borderRadius: BorderRadius.circular(context.palette.radius),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(context.palette.radius),
         child: Stack(
           children: [
             Positioned.fill(
               child: ColoredBox(
-                color: const Color(0xff191f39),
+                color: context.palette.surface,
                 child: FractionallySizedBox(
                   alignment: AlignmentDirectional.centerEnd,
                   widthFactor: .65,
                   child: Image.asset(
-                    'assets/landscape.png',
+                    context.palette.image,
                     fit: BoxFit.cover,
                     alignment: const Alignment(.5, -.1),
                     matchTextDirection: true,
@@ -351,10 +352,10 @@ class LocalStorageBanner extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: AlignmentDirectional.centerStart,
                     end: AlignmentDirectional.centerEnd,
-                    colors: const [
-                      Color(0xff191f39),
-                      Color(0xf0181e38),
-                      Color(0x22171d32),
+                    colors: [
+                      context.palette.surface,
+                      context.palette.surface.withValues(alpha: .94),
+                      context.palette.surface.withValues(alpha: .58),
                     ],
                     stops: const [.35, .57, 1],
                   ),
@@ -375,11 +376,15 @@ class LocalStorageBanner extends StatelessWidget {
                             runSpacing: 6,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Icon(device, size: 23, color: _mint),
+                              Icon(
+                                device,
+                                size: 23,
+                                color: context.palette.mint,
+                              ),
                               Text(
                                 s.settingsNow,
-                                style: _body.copyWith(
-                                  color: _mint,
+                                style: _body(context).copyWith(
+                                  color: context.palette.mint,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -391,23 +396,27 @@ class LocalStorageBanner extends StatelessWidget {
                             runSpacing: 6,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text(platform.location(s), style: _title),
-                              _Badge(text: s.settingsFree, color: _mint),
+                              Text(
+                                platform.location(s),
+                                style: _title(context),
+                              ),
+                              _Badge(
+                                text: s.settingsFree,
+                                color: context.palette.mint,
+                              ),
                             ],
                           ),
                           const SizedBox(height: 10),
                           Text(
                             s.storagePrivacy,
-                            style: _body.copyWith(
-                              color: const Color(0xffe0e4f8),
-                              shadows: const [Shadow(blurRadius: 7)],
-                            ),
+                            style: _body(context)
+                                .copyWith(color: context.palette.text),
                           ),
                         ],
                       )
                     : Row(
                         children: [
-                          Icon(device, color: _mint, size: 23),
+                          Icon(device, color: context.palette.mint, size: 23),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -416,14 +425,13 @@ class LocalStorageBanner extends StatelessWidget {
                               children: [
                                 Text(
                                   platform.localTitle(s),
-                                  style: _title.copyWith(fontSize: 16),
+                                  style: _title(context).copyWith(fontSize: 16),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   s.settingsOffline,
-                                  style: _body.copyWith(
-                                    color: const Color(0xffd4daf0),
-                                  ),
+                                  style: _body(context)
+                                      .copyWith(color: context.palette.text),
                                 ),
                               ],
                             ),

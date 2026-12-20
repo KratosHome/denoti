@@ -1218,6 +1218,30 @@ class StringsTh extends Strings {
   String get retry => 'ลองอีกครั้ง';
 
   @override
+  String get themeTitle => 'ธีม';
+
+  @override
+  String get themeMoon => 'คืนจันทร์ส่องแสง';
+
+  @override
+  String get themeAurora => 'แสงเหนือ';
+
+  @override
+  String get themeEmber => 'ถ่านคุ';
+
+  @override
+  String get themeCoast => 'ชายฝั่ง';
+
+  @override
+  String get themeSakura => 'ซากุระ';
+
+  @override
+  String get themeCarpathians => 'เทือกเขาคาร์เพเทียน';
+
+  @override
+  String get themeNewYear => 'ปีใหม่';
+
+  @override
   String get language => 'ภาษา';
 
   @override

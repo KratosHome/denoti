@@ -6,15 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'plans_page.dart' show planScheduleLabel;
 import 'protection.dart';
 import 'task_color.dart';
 
-const _panel = Color(0xff181e34);
-const _accent = Color(0xffc2b0ff);
-const _muted = Color(0xffbdc4dd);
-const _danger = Color(0xffffa1c2);
 const _heading = TextStyle(fontSize: 18, fontWeight: FontWeight.w800);
 
 class SyncConflictSection extends StatelessWidget {
@@ -70,8 +67,8 @@ class SyncConflictSection extends StatelessWidget {
       builder: (_, _, _) {
         final count = sync.conflicts.length;
         return Material(
-          color: _panel,
-          borderRadius: BorderRadius.circular(18),
+          color: context.palette.surface,
+          borderRadius: BorderRadius.circular(context.palette.radius),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: const ValueKey('sync-conflicts'),
@@ -91,7 +88,9 @@ class SyncConflictSection extends StatelessWidget {
                     count == 0
                         ? Icons.sync_rounded
                         : Icons.compare_arrows_rounded,
-                    color: count == 0 ? _accent : const Color(0xfff8cd86),
+                    color: count == 0
+                        ? context.palette.accent
+                        : context.palette.gold,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -105,12 +104,15 @@ class SyncConflictSection extends StatelessWidget {
                         ),
                         Text(
                           '${s.syncQueue} · ${format.format(sync.pendingCount)}',
-                          style: const TextStyle(color: _muted),
+                          style: TextStyle(color: context.palette.muted),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: _muted),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: context.palette.muted,
+                  ),
                 ],
               ),
             ),
@@ -270,7 +272,7 @@ Widget _value(
   final text = variant.value;
   if (conflict.field == 'deleted') {
     return text == '1'
-        ? Text(s.syncRemoved, style: const TextStyle(color: _danger))
+        ? Text(s.syncRemoved, style: TextStyle(color: context.palette.danger))
         : Text(s.syncKeep);
   }
   if (conflict.field == 'color' && text == null) return Text(s.colorAuto);
@@ -278,7 +280,12 @@ Widget _value(
   if (text == null || text.trim().isEmpty) return Text(s.syncCleared);
   final icon = areaIcons[text];
   if (conflict.field == 'icon' && icon != null) {
-    return Icon(icon.$1, size: 30, color: _accent, semanticLabel: icon.$2);
+    return Icon(
+      icon.$1,
+      size: 30,
+      color: context.palette.accent,
+      semanticLabel: icon.$2,
+    );
   }
   final label = _displayValue(context, sync, conflict.field, text);
   return Text(label, style: const TextStyle(fontWeight: FontWeight.w600));
@@ -324,7 +331,10 @@ class _ConflictPageState extends State<_ConflictPage> {
             spacing: 8,
             children: [
               Text(_title(s, conflict), style: _heading),
-              Text(_field(s, conflict), style: const TextStyle(color: _muted)),
+              Text(
+                _field(s, conflict),
+                style: TextStyle(color: context.palette.muted),
+              ),
               _value(context, sync, conflict, choice),
             ],
           ),
@@ -430,14 +440,14 @@ class _ConflictPageState extends State<_ConflictPage> {
                               Text('${s.syncQueue} · $count', style: _heading),
                               Text(
                                 s.syncQueueHint,
-                                style: const TextStyle(color: _muted),
+                                style: TextStyle(color: context.palette.muted),
                               ),
                               Text(
                                 conflicts.isEmpty
                                     ? s.syncNoConflicts
                                     : s.syncConflictHint,
-                                style: const TextStyle(
-                                  color: _accent,
+                                style: TextStyle(
+                                  color: context.palette.accent,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -462,8 +472,8 @@ class _ConflictPageState extends State<_ConflictPage> {
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: _panel,
-        borderRadius: BorderRadius.circular(18),
+        color: context.palette.surface,
+        borderRadius: BorderRadius.circular(context.palette.radius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,7 +483,10 @@ class _ConflictPageState extends State<_ConflictPage> {
             header: true,
             child: Text(_title(s, conflict), style: _heading),
           ),
-          Text(_field(s, conflict), style: const TextStyle(color: _accent)),
+          Text(
+            _field(s, conflict),
+            style: TextStyle(color: context.palette.accent),
+          ),
           LayoutBuilder(
             builder: (context, bounds) {
               final wide =
@@ -489,7 +502,7 @@ class _ConflictPageState extends State<_ConflictPage> {
                           ? (bounds.maxWidth - 12) / 2
                           : bounds.maxWidth,
                       decoration: BoxDecoration(
-                        color: const Color(0xff101528),
+                        color: context.palette.raised,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       padding: const EdgeInsets.all(12),
@@ -499,9 +512,9 @@ class _ConflictPageState extends State<_ConflictPage> {
                         children: [
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.devices_rounded,
-                                color: _muted,
+                                color: context.palette.muted,
                                 size: 18,
                               ),
                               const SizedBox(width: 8),
@@ -510,7 +523,9 @@ class _ConflictPageState extends State<_ConflictPage> {
                                   variant.deviceId == local
                                       ? s.syncLocalVersion
                                       : _shortId(variant.deviceId),
-                                  style: const TextStyle(color: _muted),
+                                  style: TextStyle(
+                                    color: context.palette.muted,
+                                  ),
                                 ),
                               ),
                             ],

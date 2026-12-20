@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_theme.dart';
+
 class JournalTabs extends StatelessWidget {
   const JournalTabs({
     super.key,
@@ -26,6 +28,7 @@ class JournalTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     if (Platform.isIOS) {
       return SafeArea(
         top: false,
@@ -33,6 +36,7 @@ class JournalTabs extends StatelessWidget {
         child: SizedBox(
           height: 66 + MediaQuery.viewPaddingOf(context).bottom,
           child: _AppleTabs(
+            theme: p,
             selected: selected,
             labels: labels,
             rtl: Directionality.of(context) == TextDirection.rtl,
@@ -50,11 +54,11 @@ class JournalTabs extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(34),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
-                  color: Color(0x61050817),
+                  color: Colors.black.withValues(alpha: p.light ? .12 : .35),
                   blurRadius: 24,
-                  offset: Offset(0, 8),
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -65,20 +69,21 @@ class JournalTabs extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    border: Border.all(color: const Color(0x618d95b8)),
-                    gradient: const LinearGradient(
+                    border: Border.all(color: p.border),
+                    gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xdc333a57), Color(0xe21e233b)],
+                      colors: [
+                        p.raised.withValues(alpha: .91),
+                        p.surface.withValues(alpha: .94),
+                      ],
                     ),
                     borderRadius: BorderRadius.circular(34),
                   ),
                   child: Row(
                     children: List.generate(labels.length, (i) {
                       final active = i == selected;
-                      final tint = active
-                          ? const Color(0xffdacdff)
-                          : const Color(0xffeef0fc);
+                      final tint = active ? p.accent : p.muted;
                       return Expanded(
                         child: Semantics(
                           button: true,
@@ -104,11 +109,11 @@ class JournalTabs extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(28),
                                     color: active
-                                        ? const Color(0x5c9685ca)
+                                        ? p.softAccent
                                         : Colors.transparent,
                                     border: Border.all(
                                       color: active
-                                          ? const Color(0x33ebe6ff)
+                                          ? p.accent.withValues(alpha: .24)
                                           : Colors.transparent,
                                     ),
                                   ),
@@ -142,11 +147,13 @@ class _AppleTabs extends StatefulWidget {
     required this.selected,
     required this.labels,
     required this.rtl,
+    required this.theme,
     required this.onSelect,
   });
   final int selected;
   final List<String> labels;
   final bool rtl;
+  final AppTheme theme;
   final ValueChanged<int> onSelect;
   @override
   State<_AppleTabs> createState() => _AppleTabsState();
@@ -158,6 +165,9 @@ class _AppleTabsState extends State<_AppleTabs> {
     'index': widget.selected,
     'labels': widget.labels,
     'rtl': widget.rtl,
+    'light': widget.theme.light,
+    'tint': widget.theme.accent.toARGB32(),
+    'muted': widget.theme.muted.toARGB32(),
   };
 
   @override
@@ -187,6 +197,7 @@ class _AppleTabsState extends State<_AppleTabs> {
     super.didUpdateWidget(oldWidget);
     if (widget.selected != oldWidget.selected ||
         widget.rtl != oldWidget.rtl ||
+        widget.theme != oldWidget.theme ||
         !listEquals(widget.labels, oldWidget.labels)) {
       _channel?.invokeMethod<void>('update', _config);
     }

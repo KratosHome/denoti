@@ -55,7 +55,7 @@ class _PlanWeek extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 s.plans,
-                style: _title.copyWith(
+                style: context._title.copyWith(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                 ),
@@ -68,7 +68,7 @@ class _PlanWeek extends StatelessWidget {
             key: const ValueKey('plan-today'),
             tooltip: s.today,
             onPressed: () => onSelect(today),
-            color: _lavender,
+            color: context.palette.accent,
             icon: const Icon(Icons.today_outlined, size: 21),
           ),
         if (tab == _PlansTab.tasks)
@@ -76,7 +76,7 @@ class _PlanWeek extends StatelessWidget {
             key: const ValueKey('plan-prev-week'),
             tooltip: s.planPrevWeek,
             onPressed: _canBack ? () => _changeWeek(false) : null,
-            color: _lavender,
+            color: context.palette.accent,
             icon: const Icon(Icons.chevron_left_rounded),
           ),
         if (tab == _PlansTab.tasks)
@@ -84,7 +84,7 @@ class _PlanWeek extends StatelessWidget {
             key: const ValueKey('plan-next-week'),
             tooltip: s.planNextWeek,
             onPressed: _canForward ? () => _changeWeek(true) : null,
-            color: _lavender,
+            color: context.palette.accent,
             icon: const Icon(Icons.chevron_right_rounded),
           ),
         const SizedBox(width: 8),
@@ -100,8 +100,8 @@ class _PlanWeek extends StatelessWidget {
             _PlansTab.alarms => s.alarmAdd,
           },
           style: IconButton.styleFrom(
-            backgroundColor: _lavender,
-            foregroundColor: _ink,
+            backgroundColor: context.palette.accent,
+            foregroundColor: context.palette.onAccent,
             minimumSize: const Size.square(44),
           ),
           onPressed: onAdd,
@@ -146,14 +146,14 @@ class _PlanWeek extends StatelessWidget {
                         Flexible(
                           child: Text(
                             title,
-                            style: _title.copyWith(fontSize: 18),
+                            style: context._title.copyWith(fontSize: 18),
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(
+                        Icon(
                           Icons.expand_more_rounded,
                           size: 18,
-                          color: _lavender,
+                          color: context.palette.accent,
                         ),
                       ],
                     ),
@@ -166,7 +166,10 @@ class _PlanWeek extends StatelessWidget {
               Text(
                 '${number.format(count)} / ${number.format(tasks.length)}',
                 key: const ValueKey('plan-progress'),
-                style: _title.copyWith(fontSize: 15, color: _mint),
+                style: context._title.copyWith(
+                  fontSize: 15,
+                  color: context.palette.mint,
+                ),
               ),
               const SizedBox(width: 9),
               SizedBox.square(
@@ -175,8 +178,8 @@ class _PlanWeek extends StatelessWidget {
                   value: ratio,
                   strokeWidth: 3,
                   strokeCap: StrokeCap.round,
-                  color: _mint,
-                  backgroundColor: const Color(0xff373f5b),
+                  color: context.palette.mint,
+                  backgroundColor: context.palette.raised,
                   semanticsLabel: s.planCompleted,
                 ),
               ),
@@ -194,7 +197,9 @@ class _PlanWeek extends StatelessWidget {
             children: [
               for (int i = 0; i < 7; i++) ...[
                 if (i > 0) const SizedBox(width: 5),
-                Expanded(child: _day(_offset(start, i), number, short, long)),
+                Expanded(
+                  child: _day(context, _offset(start, i), number, short, long),
+                ),
               ],
             ],
           ),
@@ -204,6 +209,7 @@ class _PlanWeek extends StatelessWidget {
   }
 
   Widget _day(
+    BuildContext context,
     DateTime date,
     NumberFormat number,
     DateFormat short,
@@ -213,8 +219,10 @@ class _PlanWeek extends StatelessWidget {
     final enabled = !date.isBefore(_earliest) && !date.isAfter(_latest);
     final items = week[date] ?? const <PlanOccurrence>[];
     final done = items.where((task) => task.done).length;
-    final color = done == items.length ? _mint : _lavender;
-    final radius = BorderRadius.circular(15);
+    final color = done == items.length
+        ? context.palette.mint
+        : context.palette.accent;
+    final radius = BorderRadius.circular(context.palette.radius * .75);
     final id = date.toIso8601String().split('T').first;
     return Semantics(
       label: long.format(date),
@@ -225,12 +233,16 @@ class _PlanWeek extends StatelessWidget {
           ? null
           : '${number.format(done)} / ${number.format(items.length)}',
       child: Material(
-        color: isSelected ? _lavender : _card,
+        color: isSelected ? context.palette.accent : context.palette.surface,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: isSelected
               ? BorderSide.none
-              : BorderSide(color: date == today ? _lavender : _line),
+              : BorderSide(
+                  color: date == today
+                      ? context.palette.accent
+                      : context.palette.border,
+                ),
         ),
         child: InkWell(
           key: ValueKey('plan-day-$id'),
@@ -249,9 +261,11 @@ class _PlanWeek extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           short.format(date),
-                          style: _meta.copyWith(
+                          style: context._meta.copyWith(
                             fontSize: 12,
-                            color: isSelected ? _ink : _soft,
+                            color: isSelected
+                                ? context.palette.onAccent
+                                : context.palette.muted,
                           ),
                         ),
                       ),
@@ -262,8 +276,8 @@ class _PlanWeek extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           number.format(date.day),
-                          style: _title.copyWith(
-                            color: isSelected ? _ink : null,
+                          style: context._title.copyWith(
+                            color: isSelected ? context.palette.onAccent : null,
                           ),
                         ),
                       ),
@@ -277,7 +291,9 @@ class _PlanWeek extends StatelessWidget {
                               key: ValueKey('plan-dot-$id'),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: isSelected ? _ink : color,
+                                color: isSelected
+                                    ? context.palette.onAccent
+                                    : color,
                               ),
                             ),
                     ),

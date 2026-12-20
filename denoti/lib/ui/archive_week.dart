@@ -68,14 +68,14 @@ class _ArchiveWeekState extends State<_ArchiveWeek> {
                   padding: const EdgeInsets.fromLTRB(4, 4, 16, 12),
                   child: Row(
                     children: [
-                      const BackButton(
+                      BackButton(
                         key: ValueKey('archive-week-back'),
-                        color: _accent,
+                        color: context.palette.accent,
                       ),
                       Expanded(
                         child: Text(
                           s.archiveWeek,
-                          style: _heading.copyWith(fontSize: 23),
+                          style: context.palette.heading.copyWith(fontSize: 23),
                         ),
                       ),
                     ],
@@ -86,9 +86,10 @@ class _ArchiveWeekState extends State<_ArchiveWeek> {
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                     child: data == null
                         ? _panel(
+                            context,
                             Column(
                               children: [
-                                Text(s.readError, style: _sub),
+                                Text(s.readError, style: context.palette.sub),
                                 TextButton(
                                   onPressed: () => setState(_read),
                                   child: Text(s.retry),
@@ -137,8 +138,9 @@ class _ArchiveDate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final locale = Strings.of(context).localeName;
-    final color = future ? const Color(0xff747c98) : _muted;
+    final color = future ? palette.faint : palette.muted;
     return Semantics(
       key: selected ? const ValueKey('archive-week-selected') : null,
       label: DateFormat.yMMMMEEEEd(locale).format(day),
@@ -147,23 +149,25 @@ class _ArchiveDate extends StatelessWidget {
       child: Column(
         children: [
           _fit(
+            context,
             DateFormat.E(locale).format(day),
             size: 12,
-            color: selected ? _accent : color,
+            color: selected ? palette.accent : color,
           ),
           const SizedBox(height: 4),
           Container(
             width: 30,
             height: 30,
             decoration: BoxDecoration(
-              color: selected ? _accent : null,
+              color: selected ? palette.accent : null,
               shape: BoxShape.circle,
             ),
             padding: const EdgeInsets.all(3),
             child: _fit(
+              context,
               NumberFormat.decimalPattern(locale).format(day.day),
               size: 14,
-              color: selected ? _ink : color,
+              color: selected ? palette.onAccent : color,
             ),
           ),
         ],

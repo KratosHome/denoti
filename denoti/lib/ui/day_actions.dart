@@ -2,6 +2,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 
 enum DayAction { discard, delete, olderDrafts }
 
@@ -15,7 +16,7 @@ Future<DayAction?> chooseDayAction(
   final s = Strings.of(context);
   return showModalBottomSheet<DayAction>(
     context: context,
-    backgroundColor: const Color(0xff101528),
+    backgroundColor: context.palette.background,
     showDragHandle: true,
     isScrollControlled: true,
     useSafeArea: true,
@@ -44,19 +45,16 @@ Future<DayAction?> chooseDayAction(
             if (hasDraft)
               ListTile(
                 key: const ValueKey('discard-draft'),
-                leading: const Icon(
-                  Icons.undo_rounded,
-                  color: Color(0xfff8cd86),
-                ),
+                leading: Icon(Icons.undo_rounded, color: sheet.palette.gold),
                 title: Text(s.dayDiscard),
                 onTap: () => Navigator.pop(sheet, DayAction.discard),
               ),
             if (hasOlderDrafts)
               ListTile(
                 key: const ValueKey('older-drafts'),
-                leading: const Icon(
+                leading: Icon(
                   Icons.history_rounded,
-                  color: Color(0xffc2b0ff),
+                  color: sheet.palette.accent,
                 ),
                 title: Text(s.dayOlderDrafts),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -66,8 +64,8 @@ Future<DayAction?> chooseDayAction(
               ListTile(
                 key: const ValueKey('delete-day'),
                 leading: const Icon(Icons.delete_outline_rounded),
-                textColor: const Color(0xffffa1b4),
-                iconColor: const Color(0xffffa1b4),
+                textColor: sheet.palette.danger,
+                iconColor: sheet.palette.danger,
                 title: Text(s.dayDelete),
                 onTap: () => Navigator.pop(sheet, DayAction.delete),
               ),
@@ -89,7 +87,7 @@ Future<bool> confirmDayAction(
   return await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
-          backgroundColor: const Color(0xff181d32),
+          backgroundColor: dialog.palette.surface,
           scrollable: true,
           title: Text(
             deleting
@@ -107,7 +105,7 @@ Future<bool> confirmDayAction(
                 deleting ? 'confirm-delete-day' : 'confirm-discard-draft',
               ),
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xffffa1b4),
+                foregroundColor: dialog.palette.danger,
               ),
               onPressed: () => Navigator.pop(dialog, true),
               child: Text(deleting ? s.dayDelete : s.dayDiscard),

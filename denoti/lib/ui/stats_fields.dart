@@ -8,6 +8,7 @@ class _FieldSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     // AreaField equality includes the original name, type and unit as well as ID.
@@ -51,7 +52,7 @@ class _FieldSummary extends StatelessWidget {
     Widget row(String label, int count, List<String> items) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 22, color: Color(0xff303750)),
+        Divider(height: 22, color: palette.border),
         Wrap(
           spacing: 12,
           runSpacing: 2,
@@ -60,11 +61,14 @@ class _FieldSummary extends StatelessWidget {
           children: [
             Text(
               label,
-              style: _heading.copyWith(fontSize: 15, color: areaColor(area.id)),
+              style: palette.heading.copyWith(
+                fontSize: 15,
+                color: areaColor(area.id, palette),
+              ),
             ),
             Text(
               '${s.entries} · ${number.format(count)}',
-              style: _sub.copyWith(fontSize: 13),
+              style: palette.sub.copyWith(fontSize: 13),
             ),
           ],
         ),
@@ -72,7 +76,7 @@ class _FieldSummary extends StatelessWidget {
         Wrap(
           spacing: 18,
           runSpacing: 2,
-          children: [for (final item in items) Text(item, style: _sub)],
+          children: [for (final item in items) Text(item, style: palette.sub)],
         ),
       ],
     );
@@ -81,10 +85,14 @@ class _FieldSummary extends StatelessWidget {
       key: const ValueKey('stats-fields'),
       padding: const EdgeInsets.only(top: 12),
       child: _panel(
+        context,
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(s.statsFieldSummary, style: _heading.copyWith(fontSize: 16)),
+            Text(
+              s.statsFieldSummary,
+              style: palette.heading.copyWith(fontSize: 16),
+            ),
             if (sleepHours.isNotEmpty)
               row(
                 s.duration,

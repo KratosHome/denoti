@@ -204,7 +204,7 @@ class _ReminderListState extends State<_ReminderList>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(s.readError, style: _meta),
+              Text(s.readError, style: context._meta),
               TextButton(onPressed: widget.onChanged, child: Text(s.retry)),
             ],
           ),
@@ -249,22 +249,22 @@ class _ReminderListState extends State<_ReminderList>
                 ),
                 child: Column(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.notifications_none_rounded,
-                      color: _lavender,
+                      color: context.palette.accent,
                       size: 34,
                     ),
                     const SizedBox(height: 12),
                     Text(
                       s.noReminders,
                       textAlign: TextAlign.center,
-                      style: _title,
+                      style: context._title,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       s.noRemindersHint,
                       textAlign: TextAlign.center,
-                      style: _meta.copyWith(fontSize: 14),
+                      style: context._meta.copyWith(fontSize: 14),
                     ),
                   ],
                 ),
@@ -274,10 +274,10 @@ class _ReminderListState extends State<_ReminderList>
         else if (rows.isNotEmpty) ...[
           Row(
             children: [
-              Expanded(child: Text(s.activeReminders, style: _title)),
+              Expanded(child: Text(s.activeReminders, style: context._title)),
               Text(
                 NumberFormat.decimalPattern(s.localeName).format(active),
-                style: _title.copyWith(color: _mint),
+                style: context._title.copyWith(color: context.palette.mint),
               ),
             ],
           ),
@@ -298,13 +298,13 @@ class _ReminderListState extends State<_ReminderList>
         FilledButton.icon(
           key: const ValueKey('reminder-add-inline'),
           onPressed: () => _newReminder(context, store, widget.onChanged),
-          style: _planActionStyle,
+          style: context._planActionStyle,
           icon: const Icon(Icons.add_rounded),
           label: Text(s.addReminder, textAlign: TextAlign.center),
         ),
         if (tasks.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text(s.taskReminders, style: _title),
+          Text(s.taskReminders, style: context._title),
           const SizedBox(height: 12),
           _RepeatGroup(
             children: [
@@ -336,7 +336,9 @@ class _ReminderListState extends State<_ReminderList>
       icon: area == null
           ? Icons.checklist_rounded
           : areaIcon(area.id, icon: area.icon),
-      color: area == null ? _lavender : areaColor(area.id),
+      color: area == null
+          ? context.palette.accent
+          : areaColor(area.id, context.palette),
       label: task.title,
       value: '$day · $at · ${_leadLabel(s, lead)}',
       note: [
@@ -364,10 +366,10 @@ class _ReminderListState extends State<_ReminderList>
           ? Icons.notifications_none_rounded
           : areaIcon(area, icon: icon),
       color: status != null
-          ? _soft
+          ? context.palette.muted
           : area == null
-          ? _mint
-          : areaColor(area),
+          ? context.palette.mint
+          : areaColor(area, context.palette),
       label: draft.title,
       titleFirst: true,
       value: _reminderTimeText(context, draft.times),
@@ -417,7 +419,7 @@ class _ReminderSwitch extends StatelessWidget {
         key: ValueKey(id),
         value: !item.paused,
         onChanged: (_) => onToggle(),
-        activeTrackColor: _mint,
+        activeTrackColor: context.palette.mint,
       ),
     );
   }
@@ -450,25 +452,28 @@ class _ReminderDetailsState extends State<_ReminderDetails>
     final s = Strings.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (context) => AlertDialog(
         scrollable: true,
-        backgroundColor: _card,
-        title: Text(s.deleteReminder, style: _title.copyWith(fontSize: 20)),
+        backgroundColor: context.palette.surface,
+        title: Text(
+          s.deleteReminder,
+          style: context._title.copyWith(fontSize: 20),
+        ),
         content: Text(
           '${_item.draft.title}\n${s.deleteReminderHint}',
-          style: _meta.copyWith(fontSize: 16, height: 1.5),
+          style: context._meta.copyWith(fontSize: 16, height: 1.5),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
+            onPressed: () => Navigator.pop(context, false),
             child: Text(s.cancel),
           ),
           TextButton(
             key: const ValueKey('reminder-confirm-delete'),
-            onPressed: () => Navigator.pop(dialog, true),
+            onPressed: () => Navigator.pop(context, true),
             child: Text(
               s.deleteReminder,
-              style: const TextStyle(color: _danger),
+              style: TextStyle(color: context.palette.danger),
             ),
           ),
         ],
@@ -504,9 +509,11 @@ class _ReminderDetailsState extends State<_ReminderDetails>
       onApply: () => _editReminder(context, widget.store, _changed, _item),
       children: [
         Material(
-          color: const Color(0xff25213f),
-          shape: _shape.copyWith(
-            side: const BorderSide(color: Color(0xff514879)),
+          color: context.palette.softAccent,
+          shape: context._shape.copyWith(
+            side: BorderSide(
+              color: context.palette.accent.withValues(alpha: .40),
+            ),
           ),
           child: Column(
             children: [
@@ -514,12 +521,19 @@ class _ReminderDetailsState extends State<_ReminderDetails>
                 icon: area == null
                     ? Icons.notifications_none_rounded
                     : areaIcon(area.id, icon: area.icon),
-                color: area == null ? _mint : areaColor(area.id),
+                color: area == null
+                    ? context.palette.mint
+                    : areaColor(area.id, context.palette),
                 label: draft.title,
                 titleFirst: true,
                 value: area == null ? s.planNoArea : areaTitle(s, area),
               ),
-              const Divider(color: _line, height: 1, indent: 16, endIndent: 16),
+              Divider(
+                color: context.palette.border,
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -530,7 +544,10 @@ class _ReminderDetailsState extends State<_ReminderDetails>
                     Expanded(
                       child: Text(
                         status,
-                        style: _title.copyWith(color: _lavender, fontSize: 16),
+                        style: context._title.copyWith(
+                          color: context.palette.accent,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                     if (next != null)
@@ -551,7 +568,7 @@ class _ReminderDetailsState extends State<_ReminderDetails>
           ),
         ),
         const SizedBox(height: 22),
-        Text(s.repeatSchedule, style: _title.copyWith(fontSize: 19)),
+        Text(s.repeatSchedule, style: context._title.copyWith(fontSize: 19)),
         const SizedBox(height: 14),
         _RepeatGroup(
           children: [
@@ -564,20 +581,20 @@ class _ReminderDetailsState extends State<_ReminderDetails>
               label: s.planRepeat,
               value: _ruleName(s, draft.rule, draft.start),
               icon: Icons.repeat_rounded,
-              color: const Color(0xff9dc0ff),
+              color: context.palette.blue,
             ),
             _ReminderLine(
               label: s.startDate,
               value: DateFormat.yMMMd(s.localeName).format(draft.start),
               icon: Icons.calendar_today_outlined,
-              color: _mint,
+              color: context.palette.mint,
             ),
             if (draft.rule.repeating)
               _ReminderLine(
                 label: s.repeatEnd,
                 value: _endLabel(s, draft.rule),
                 icon: Icons.event_available_outlined,
-                color: const Color(0xffffd598),
+                color: context.palette.gold,
               ),
             _ReminderLine(
               label: s.alertSound,
@@ -594,7 +611,7 @@ class _ReminderDetailsState extends State<_ReminderDetails>
         TextButton.icon(
           key: const ValueKey('reminder-delete'),
           icon: const Icon(Icons.delete_outline_rounded),
-          style: TextButton.styleFrom(foregroundColor: _danger),
+          style: TextButton.styleFrom(foregroundColor: context.palette.danger),
           onPressed: _remove,
           label: Text(s.deleteReminder, textAlign: TextAlign.center),
         ),
@@ -608,7 +625,7 @@ class _ReminderLine extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
-    this.color = _lavender,
+    this.color,
     this.titleFirst = false,
     this.note,
     this.id,
@@ -618,13 +635,14 @@ class _ReminderLine extends StatelessWidget {
   final String? id, note;
   final String label, value;
   final IconData icon;
-  final Color color;
+  final Color? color;
   final bool titleFirst;
   final VoidCallback? onTap;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.palette.accent;
     final content = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         14,
@@ -651,28 +669,34 @@ class _ReminderLine extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: titleFirst ? _title.copyWith(fontSize: 16) : _meta,
+                  style: titleFirst
+                      ? context._title.copyWith(fontSize: 16)
+                      : context._meta,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   value,
                   style: titleFirst
-                      ? _meta.copyWith(
+                      ? context._meta.copyWith(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: color,
                         )
-                      : _title.copyWith(fontSize: 15),
+                      : context._title.copyWith(fontSize: 15),
                 ),
                 if (note case final detail? when detail.isNotEmpty) ...[
                   const SizedBox(height: 5),
-                  Text(detail, style: _meta),
+                  Text(detail, style: context._meta),
                 ],
               ],
             ),
           ),
           if (onTap != null && trailing == null)
-            const Icon(Icons.chevron_right_rounded, color: _soft, size: 20),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: context.palette.muted,
+              size: 20,
+            ),
         ],
       ),
     );

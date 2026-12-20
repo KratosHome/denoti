@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
 import 'native_services.dart';
@@ -14,17 +15,7 @@ import 'work_timer.dart';
 
 part 'area_inputs.dart';
 
-const _ink = Color(0xff211a3f);
-const _accent = Color(0xffc2b0ff);
-const _muted = Color(0xffbdc4dd);
-const _pink = Color(0xffff93b2);
-const _well = Color(0xff11162b);
-const _edge = Color(0xff333b57);
-const _title = TextStyle(
-  color: Color(0xfff6f6ff),
-  fontWeight: FontWeight.w700,
-  fontSize: 17,
-);
+const _title = TextStyle(fontWeight: FontWeight.w700, fontSize: 17);
 
 class JournalCard extends StatelessWidget {
   const JournalCard({super.key, required this.child});
@@ -33,10 +24,10 @@ class JournalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: const BorderSide(color: Color(0xff2b314a)),
+      borderRadius: BorderRadius.circular(context.palette.radius),
+      side: BorderSide(color: context.palette.border),
     ),
-    color: const Color(0xff181d32),
+    color: context.palette.surface,
     child: Padding(padding: const EdgeInsets.all(16), child: child),
   );
 }
@@ -59,7 +50,26 @@ class RatingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final palette = context.palette;
     final hearts = scale == AreaScale.hearts;
+    final active = hearts ? palette.pink : palette.accent;
+    final activeFill = hearts ? active.withValues(alpha: .12) : active;
+    final activeText = hearts ? active : palette.onAccent;
+    final inactiveText = scale == AreaScale.points
+        ? palette.text
+        : palette.muted;
+    final shape = BorderRadius.circular(
+      hearts
+          ? 14
+          : switch (palette) {
+              AppTheme.ember || AppTheme.carpathians => 10,
+              AppTheme.coast => 14,
+              _ => 32,
+            },
+    );
+    final animation = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 145);
     final count = scale.maxRating;
     final numbers = NumberFormat.decimalPattern(s.localeName);
     final big = area == null;
@@ -71,15 +81,8 @@ class RatingRow extends StatelessWidget {
       final selected = value == rating;
       final text = ratingLabel(s, scale, value, areaId: area?.id);
       final label = big ? text : '$title · $text';
-      final fg = selected
-          ? (hearts ? _pink : _ink)
-          : (scale == AreaScale.points ? const Color(0xfff3f5ff) : _muted);
-      final fill = selected
-          ? (hearts ? const Color(0xff3a263d) : _accent)
-          : const Color(0xff222941);
-      final shape = hearts
-          ? BorderRadius.circular(14)
-          : BorderRadius.circular(32);
+      final fg = selected ? activeText : inactiveText;
+      final fill = selected ? activeFill : palette.raised;
       final option = Semantics(
         selected: selected,
         button: true,
@@ -93,16 +96,12 @@ class RatingRow extends StatelessWidget {
             onTap: () => onChanged(selected ? null : value),
             child: ExcludeSemantics(
               child: AnimatedContainer(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 145),
+                duration: animation,
                 decoration: BoxDecoration(
                   borderRadius: shape,
                   border: Border.all(
                     width: 1.2,
-                    color: selected
-                        ? (hearts ? _pink : const Color(0xffded5ff))
-                        : _edge,
+                    color: selected ? active : palette.border,
                   ),
                   color: fill,
                 ),
@@ -227,7 +226,7 @@ class _AreaCardState extends State<AreaCard> {
       isScrollControlled: true,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 560),
-      backgroundColor: const Color(0xff101528),
+      backgroundColor: context.palette.background,
       builder: (_) =>
           _AreaEditor(area: area, day: day, initial: original, notes: notes),
     );
@@ -314,9 +313,9 @@ class _AreaCardState extends State<AreaCard> {
                   children: [
                     Expanded(child: _heading(areaTitle(s, widget.area))),
                     const SizedBox(width: 8),
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
-                      color: Color(0xff76ddc1),
+                      color: context.palette.mint,
                     ),
                   ],
                 ),
@@ -355,14 +354,14 @@ class _AreaCardState extends State<AreaCard> {
         key: ValueKey('area-$id-expand'),
         onPressed: _expand,
         tooltip: '${s.areaExpandNote} · $title',
-        color: areaColor(id),
+        color: areaColor(id, context.palette),
         icon: const Icon(Icons.open_in_full_rounded, size: 19),
       ),
       IconButton(
         key: ValueKey('area-$id-edit'),
         onPressed: widget.onEdit,
         tooltip: '${s.editArea} · $title',
-        color: _muted,
+        color: context.palette.muted,
         icon: const Icon(Icons.tune_rounded, size: 20),
       ),
     ];
@@ -372,7 +371,7 @@ class _AreaCardState extends State<AreaCard> {
             key: ValueKey('area-$id-close'),
             onPressed: onClose,
             tooltip: s.areaCloseToday,
-            color: const Color(0xff76ddc1),
+            color: context.palette.mint,
             icon: const Icon(Icons.check_circle_outline_rounded, size: 23),
           );
     return JournalCard(
@@ -480,7 +479,10 @@ class _AreaEditorState extends State<_AreaEditor> {
                         ),
                         Text(
                           DateFormat.MMMMEEEEd(s.localeName).format(widget.day),
-                          style: const TextStyle(fontSize: 13, color: _muted),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: context.palette.muted,
+                          ),
                         ),
                       ],
                     ),
@@ -489,7 +491,7 @@ class _AreaEditorState extends State<_AreaEditor> {
                     key: ValueKey('area-$id-cancel'),
                     onPressed: () => Navigator.pop(context),
                     tooltip: s.cancel,
-                    color: _muted,
+                    color: context.palette.muted,
                     icon: const Icon(Icons.close_rounded),
                   ),
                 ],
@@ -505,15 +507,15 @@ class _AreaEditorState extends State<_AreaEditor> {
               const SizedBox(height: 20),
               Text(
                 s.areaDayDraft,
-                style: const TextStyle(fontSize: 13, color: _muted),
+                style: TextStyle(fontSize: 13, color: context.palette.muted),
               ),
               const SizedBox(height: 12),
               FilledButton(
                 key: ValueKey('area-$id-apply'),
                 onPressed: valid ? () => Navigator.pop(context, _draft) : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _accent,
-                  foregroundColor: _ink,
+                  backgroundColor: context.palette.accent,
+                  foregroundColor: context.palette.onAccent,
                   minimumSize: const Size.fromHeight(48),
                   textStyle: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w700),
@@ -572,7 +574,7 @@ class _AreaFields extends StatelessWidget {
     final s = Strings.of(context);
     final id = area.id;
     final prefix = expanded ? 'area-$id-full' : 'area-$id';
-    final color = areaColor(id);
+    final color = areaColor(id, context.palette);
     final scale = entry.rating == null ? area.scale : entry.scale;
     final isSport = id == 'sport';
     final configured = {for (final f in area.allFields) f.id: f};
@@ -613,7 +615,7 @@ class _AreaFields extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               s.scaleHint,
-              style: const TextStyle(fontSize: 12, color: _muted),
+              style: TextStyle(fontSize: 12, color: context.palette.muted),
             ),
           ),
         const SizedBox(height: 14),
@@ -621,7 +623,7 @@ class _AreaFields extends StatelessWidget {
           areaQuestion(s, area),
           style: _title.copyWith(
             fontSize: expanded ? 16 : 14,
-            color: expanded ? _title.color : _muted,
+            color: expanded ? context.palette.text : context.palette.muted,
           ),
         ),
         const SizedBox(height: 8),
@@ -657,7 +659,7 @@ class _AreaFields extends StatelessWidget {
               selected: entry.walk,
               onSelected: (v) => onChanged(entry.copyWith(walk: v)),
               visualDensity: VisualDensity.compact,
-              backgroundColor: _well,
+              backgroundColor: context.palette.field,
               selectedColor: color.withValues(alpha: .15),
               checkmarkColor: color,
               avatar: entry.walk
@@ -665,10 +667,12 @@ class _AreaFields extends StatelessWidget {
                   : Icon(Icons.directions_walk_rounded, size: 18, color: color),
               label: Text(s.walk),
               labelStyle: TextStyle(
-                color: entry.walk ? color : _muted,
+                color: entry.walk ? color : context.palette.muted,
                 fontWeight: FontWeight.w600,
               ),
-              side: BorderSide(color: entry.walk ? color : _edge),
+              side: BorderSide(
+                color: entry.walk ? color : context.palette.border,
+              ),
             ),
           ),
         for (final field in fields.values)

@@ -73,6 +73,7 @@ class _TaskHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final item = target.item;
     final plan = series ? target.series : target.plan;
@@ -103,7 +104,7 @@ class _TaskHeader extends StatelessWidget {
                         DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(11),
-                            color: const Color(0xff2d2946),
+                            color: palette.softAccent,
                           ),
                           child: SizedBox.square(
                             dimension: 36,
@@ -112,7 +113,7 @@ class _TaskHeader extends StatelessWidget {
                                   ? Icons.repeat_rounded
                                   : Icons.check_circle_outline_rounded,
                               size: 21,
-                              color: _lavender,
+                              color: palette.accent,
                             ),
                           ),
                         ),
@@ -127,21 +128,21 @@ class _TaskHeader extends StatelessWidget {
                                   plan.title,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: _label.copyWith(
-                                    color: _lavender,
+                                  style: palette.label.copyWith(
+                                    color: palette.accent,
                                     fontSize: 18,
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(detail, style: _meta),
+                              Text(detail, style: palette.meta),
                             ],
                           ),
                         ),
                         if (!choosing)
-                          const Icon(
+                          Icon(
                             Icons.expand_more_rounded,
-                            color: _muted,
+                            color: palette.faint,
                             size: 20,
                           ),
                       ],
@@ -154,9 +155,9 @@ class _TaskHeader extends StatelessWidget {
                   key: const ValueKey('task-notes-date'),
                   tooltip: '${s.noteLinkDay} · $date',
                   onPressed: onPickDate,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.calendar_month_outlined,
-                    color: _dayTint,
+                    color: palette.blue,
                   ),
                 ),
             ],
@@ -169,7 +170,7 @@ class _TaskHeader extends StatelessWidget {
                   : series
                   ? s.notesAttachSeriesHint
                   : s.notesAttachOccurrenceHint,
-              style: _meta,
+              style: palette.meta,
             ),
           ],
         ],

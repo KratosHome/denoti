@@ -2,6 +2,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 
 class EmojiCounter extends StatelessWidget {
   const EmojiCounter({
@@ -21,20 +22,20 @@ class EmojiCounter extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName).format(value);
-    const tint = Color(0xffffa1c2);
-    const muted = Color(0xffbdc4dd);
+    final tint = context.palette.pink;
+    final muted = context.palette.muted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Divider(height: 30, color: Color(0xff333b57)),
+        Divider(height: 30, color: context.palette.border),
         Row(
           children: [
-            const Icon(Icons.lock_outline_rounded, size: 16, color: tint),
+            Icon(Icons.lock_outline_rounded, size: 16, color: tint),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 s.privateHistory,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: tint,
@@ -46,15 +47,15 @@ class EmojiCounter extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           s.relationshipPrivacy,
-          style: const TextStyle(fontSize: 13, height: 1.4, color: muted),
+          style: TextStyle(fontSize: 13, height: 1.4, color: muted),
         ),
         Container(
           margin: const EdgeInsets.only(top: 10),
           padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 4, 4),
           decoration: BoxDecoration(
-            color: const Color(0xff11162b),
+            color: context.palette.field,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xff333b57)),
+            border: Border.all(color: context.palette.border),
           ),
           child: Row(
             children: [
@@ -93,7 +94,9 @@ class EmojiCounter extends StatelessWidget {
                               number,
                               key: const ValueKey('counter-value'),
                               style: TextStyle(
-                                color: value == 0 ? muted : Colors.white,
+                                color: value == 0
+                                    ? muted
+                                    : context.palette.text,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -110,7 +113,9 @@ class EmojiCounter extends StatelessWidget {
                           : null,
                       style: IconButton.styleFrom(
                         foregroundColor: tint,
-                        backgroundColor: const Color(0xff38263e),
+                        backgroundColor: context.palette.pink.withValues(
+                          alpha: .12,
+                        ),
                       ),
                       icon: const Icon(Icons.add_rounded),
                     ),

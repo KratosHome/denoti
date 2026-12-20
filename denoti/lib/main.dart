@@ -6,6 +6,7 @@ import 'data/journal_store.dart';
 import 'day_page.dart';
 import 'l10n/generated/strings.dart';
 import 'private_diagnostics.dart';
+import 'ui/app_theme.dart';
 import 'ui/editor_frame.dart';
 import 'ui/journal_shell.dart';
 import 'ui/keyboard_dismiss.dart';
@@ -30,7 +31,6 @@ void _initialize() {
 
 Future<void> main() async {
   _initialize();
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   runApp(const _Bootstrap());
 }
 
@@ -113,6 +113,7 @@ class _Application extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return MaterialApp(
       title: 'Denoti',
       debugShowCheckedModeBanner: false,
@@ -126,21 +127,20 @@ class _Application extends StatelessWidget {
         return const Locale('en');
       },
       localizationsDelegates: Strings.localizationsDelegates,
-      theme: ThemeData(
-        fontFamily: 'Manrope',
-        scaffoldBackgroundColor: const Color(0xFF0C1020),
-        colorScheme: ColorScheme.fromSeed(
-          brightness: Brightness.dark,
-          seedColor: const Color(0xFFC2B0FF),
-        ),
-      ),
+      theme: palette.material,
+      themeAnimationDuration: Duration.zero,
       builder: (context, child) {
         Widget page = child!;
         if (guarded) {
           page = ProtectionGate(child: page);
           if (hasAppleServices) page = AlarmHost(store: store, child: page);
         }
-        return _KeyboardViewport(child: page);
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: palette.light
+              ? SystemUiOverlayStyle.dark
+              : SystemUiOverlayStyle.light,
+          child: _KeyboardViewport(child: page),
+        );
       },
       home: home,
     );
@@ -218,12 +218,14 @@ class _KeyboardViewportState extends State<_KeyboardViewport> {
     final width = media.size.width - rail;
     _revealCursor(Size(width, visible - bar), keyboard);
     return SnackBarTheme(
-      data: _viewport.height < 240
-          ? const SnackBarThemeData(behavior: SnackBarBehavior.fixed)
-          : const SnackBarThemeData(
-              behavior: SnackBarBehavior.floating,
-              insetPadding: EdgeInsets.fromLTRB(18, 8, 18, 110),
-            ),
+      data: Theme.of(context).snackBarTheme.copyWith(
+        behavior: _viewport.height < 240
+            ? SnackBarBehavior.fixed
+            : SnackBarBehavior.floating,
+        insetPadding: _viewport.height < 240
+            ? null
+            : const EdgeInsets.fromLTRB(18, 8, 18, 110),
+      ),
       child: ColoredBox(
         color: Theme.of(context).scaffoldBackgroundColor,
         child: Stack(
@@ -302,6 +304,14 @@ class _DenotiState extends State<Denoti> {
     super.dispose();
   }
 
+  late AppTheme theme = AppTheme.fromKey(widget.store.themeKey);
+
+  void _changeTheme(AppTheme next) {
+    if (theme == next) return;
+    widget.store.setThemeKey(next.name);
+    setState(() => theme = next);
+  }
+
   late String? language = widget.store.language;
   late bool started;
   late final bool _repeatWelcome;
@@ -320,33 +330,40 @@ class _DenotiState extends State<Denoti> {
 
   @override
   Widget build(BuildContext context) {
-    return security.ProtectionScope(
-      notifier: protection,
-      child: LanguageScope(
-        selected: language,
-        onChange: _changeLanguage,
-        child: _Application(
-          guarded: true,
-          language: language,
-          store: started ? widget.store : null,
-          home: started
-              ? JournalShell(store: widget.store, repeatWelcome: _repeatWelcome)
-              : Builder(
-                  builder: (context) => WelcomePage(
-                    onStart: () {
-                      try {
-                        widget.store.markStarted();
-                        setState(() => started = true);
-                      } on Object {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(Strings.of(context).saveError),
-                          ),
-                        );
-                      }
-                    },
+    return ThemeScope(
+      selected: theme,
+      onChange: _changeTheme,
+      child: security.ProtectionScope(
+        notifier: protection,
+        child: LanguageScope(
+          selected: language,
+          onChange: _changeLanguage,
+          child: _Application(
+            guarded: true,
+            language: language,
+            store: started ? widget.store : null,
+            home: started
+                ? JournalShell(
+                    store: widget.store,
+                    repeatWelcome: _repeatWelcome,
+                  )
+                : Builder(
+                    builder: (context) => WelcomePage(
+                      onStart: () {
+                        try {
+                          widget.store.markStarted();
+                          setState(() => started = true);
+                        } on Object {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(Strings.of(context).saveError),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );

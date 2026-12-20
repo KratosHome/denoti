@@ -12,6 +12,7 @@ import '../sync/sync_api.dart';
 import '../sync/sync_exchange.dart';
 import '../sync/trust_client.dart';
 import '../sync/trusted_session.dart';
+import 'app_theme.dart';
 import 'native_services.dart';
 import 'protection.dart';
 import 'protection_page.dart';
@@ -20,8 +21,6 @@ import 'sync_conflicts.dart';
 part 'trusted_devices.dart';
 
 const _names = {'apple': 'Apple', 'google': 'Google', 'microsoft': 'Microsoft'};
-const _mint = Color(0xff76ddc1);
-const _muted = Color(0xffbdc4dd);
 
 /// Owned by the journal shell. The journal database never receives credentials.
 class AccountSession extends ChangeNotifier {
@@ -411,12 +410,12 @@ class _AccountPageState extends State<AccountPage> {
     final remaining = _available?.difference(_linked);
     final flow = _flow;
     final heading = Theme.of(context).textTheme.titleMedium
-        ?.copyWith(fontWeight: FontWeight.w800, color: const Color(0xfff6f6ff));
+        ?.copyWith(fontWeight: FontWeight.w800, color: context.palette.text);
     return Scaffold(
-      backgroundColor: const Color(0xff0c1020),
+      backgroundColor: context.palette.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xff0c1020),
-        foregroundColor: const Color(0xfff6f6ff),
+        backgroundColor: context.palette.background,
+        foregroundColor: context.palette.text,
         leading: IconButton(
           tooltip: s.close,
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
@@ -437,9 +436,11 @@ class _AccountPageState extends State<AccountPage> {
                 children: [
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xff181e34),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xff313952)),
+                      color: context.palette.surface,
+                      borderRadius: BorderRadius.circular(
+                        context.palette.radius,
+                      ),
+                      border: Border.all(color: context.palette.border),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(18),
@@ -453,7 +454,7 @@ class _AccountPageState extends State<AccountPage> {
                                 connected
                                     ? Icons.verified_user_outlined
                                     : Icons.devices_rounded,
-                                color: _mint,
+                                color: context.palette.mint,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -468,12 +469,15 @@ class _AccountPageState extends State<AccountPage> {
                             channel?.sync.enabled == true
                                 ? s.syncOnlineOnly
                                 : s.authLocalInfo,
-                            style: const TextStyle(color: _muted, height: 1.45),
+                            style: TextStyle(
+                              color: context.palette.muted,
+                              height: 1.45,
+                            ),
                           ),
                           if (connected && _trust?.trusted != true)
                             Text(
                               s.authSessionHint,
-                              style: const TextStyle(color: _muted),
+                              style: TextStyle(color: context.palette.muted),
                             ),
                         ],
                       ),
@@ -484,7 +488,7 @@ class _AccountPageState extends State<AccountPage> {
                       liveRegion: true,
                       child: Text(
                         _message!(s),
-                        style: const TextStyle(color: Color(0xffffa1c2)),
+                        style: TextStyle(color: context.palette.danger),
                       ),
                     ),
                   // A restored journal can queue edits before sign-in refreshes.
@@ -502,10 +506,13 @@ class _AccountPageState extends State<AccountPage> {
                       (_session.client == null ||
                           (_available?.isEmpty ?? false))) ...[
                     Text(s.trustTitle, style: heading),
-                    Text(s.trustIntro, style: const TextStyle(color: _muted)),
+                    Text(
+                      s.trustIntro,
+                      style: TextStyle(color: context.palette.muted),
+                    ),
                     Text(
                       s.authUnavailable,
-                      style: const TextStyle(color: _muted),
+                      style: TextStyle(color: context.palette.muted),
                     ),
                   ] else if (_available == null)
                     OutlinedButton(onPressed: _load, child: Text(s.retry))
@@ -514,7 +521,7 @@ class _AccountPageState extends State<AccountPage> {
                     if (_confirmation == null) ...[
                       Text(
                         s.authCodeHint,
-                        style: const TextStyle(color: _muted),
+                        style: TextStyle(color: context.palette.muted),
                       ),
                       TextField(
                         key: const ValueKey('auth-code'),
@@ -544,7 +551,10 @@ class _AccountPageState extends State<AccountPage> {
                     ] else
                       Text(
                         s.authConfirmLink,
-                        style: const TextStyle(color: _muted, height: 1.45),
+                        style: TextStyle(
+                          color: context.palette.muted,
+                          height: 1.45,
+                        ),
                       ),
                     FilledButton(
                       key: ValueKey(
@@ -579,9 +589,9 @@ class _AccountPageState extends State<AccountPage> {
                       for (final id in _linked)
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.check_circle_outline,
-                              color: _mint,
+                              color: context.palette.mint,
                             ),
                             const SizedBox(width: 10),
                             Text(_names[id]!),
@@ -624,7 +634,7 @@ class _AccountPageState extends State<AccountPage> {
                         onPressed: _deleteProfile,
                         child: Text(
                           s.trustDelete,
-                          style: const TextStyle(color: Color(0xffffa1c2)),
+                          style: TextStyle(color: context.palette.danger),
                         ),
                       ),
                   ],

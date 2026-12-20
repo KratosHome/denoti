@@ -53,7 +53,7 @@ class _ProgressPageState extends State<_ProgressPage> {
     final s = Strings.of(context);
     final g = _goal;
     final walk = g.rule.minimum > 0;
-    final color = areaColor(g.area.id);
+    final color = areaColor(g.area.id, context.palette);
     final reward = widget.store.goalReward;
     final earned = reward?.id == g.id && reward?.monday == g.monday;
     final prefs = g.rule.preferences;
@@ -63,7 +63,7 @@ class _ProgressPageState extends State<_ProgressPage> {
           ? IconButton(
               key: const ValueKey('goal-edit'),
               tooltip: s.dayGoalEdit,
-              icon: const Icon(Icons.tune_rounded, color: _accent),
+              icon: Icon(Icons.tune_rounded, color: context.palette.accent),
               onPressed: _edit,
             )
           : null,
@@ -81,7 +81,7 @@ class _ProgressPageState extends State<_ProgressPage> {
                   Text(
                     g.complete ? s.planCompleted : areaTitle(s, g.area),
                     style: _title.copyWith(
-                      color: g.complete ? _mint : color,
+                      color: g.complete ? context.palette.mint : color,
                       fontSize: 15,
                     ),
                   ),
@@ -107,20 +107,25 @@ class _ProgressPageState extends State<_ProgressPage> {
               const SizedBox(height: 8),
               GoalBar(g),
               const SizedBox(height: 12),
-              Text('${s.dayGoalWeek} · ${_condition(s, g)}', style: _hint),
+              Text(
+                '${s.dayGoalWeek} · ${_condition(s, g)}',
+                style: _hint(context),
+              ),
               const SizedBox(height: 16),
               _WeekStrip(goal: g),
               if (_editable && g.rule.weekdays != 0) ...[
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.notifications_none_rounded,
-                      color: _accent,
+                      color: context.palette.accent,
                       size: 18,
                     ),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(_when(context, g), style: _hint)),
+                    Expanded(
+                      child: Text(_when(context, g), style: _hint(context)),
+                    ),
                   ],
                 ),
               ],
@@ -128,12 +133,18 @@ class _ProgressPageState extends State<_ProgressPage> {
           ),
         ),
         if (g.ended)
-          Text(widget.active ? s.goalEnded : s.goalInactive, style: _hint)
+          Text(
+            widget.active ? s.goalEnded : s.goalInactive,
+            style: _hint(context),
+          )
         else if (_past)
-          Text(s.goalArchived, style: _hint)
+          Text(s.goalArchived, style: _hint(context))
         else if (g.entries.containsKey(widget.today))
-          Text(s.goalCountedToday, style: _hint.copyWith(color: _mint)),
-        _section(s.goalCounted),
+          Text(
+            s.goalCountedToday,
+            style: _hint(context).copyWith(color: context.palette.mint),
+          ),
+        _section(context, s.goalCounted),
         if (g.entries.isEmpty)
           _Box(
             child: Column(
@@ -142,22 +153,25 @@ class _ProgressPageState extends State<_ProgressPage> {
                 Text(s.goalNoEntries, style: _title),
                 if (_editable) ...[
                   const SizedBox(height: 6),
-                  Text(walk ? s.goalWalkRule : s.goalNoteRule, style: _hint),
+                  Text(
+                    walk ? s.goalWalkRule : s.goalNoteRule,
+                    style: _hint(context),
+                  ),
                 ],
               ],
             ),
           ),
         for (final e in g.entries.entries) _entry(s, e.key, e.value),
-        if (earned) _rewardCard(s),
+        if (earned) _rewardCard(context, s),
         if (_editable && !g.complete && prefs.isNotEmpty)
           _Box(
-            color: const Color(0xff201f3c),
+            color: context.palette.softAccent,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.lightbulb_outline_rounded,
-                  color: _gold,
+                  color: context.palette.gold,
                   size: 21,
                 ),
                 const SizedBox(width: 10),
@@ -168,7 +182,7 @@ class _ProgressPageState extends State<_ProgressPage> {
                       if (prefs.contains('music')) s.goalMusicHint,
                       if (prefs.contains('friends')) s.goalFriendsHint,
                     ].join(' '),
-                    style: _hint,
+                    style: _hint(context),
                   ),
                 ),
               ],
@@ -197,7 +211,10 @@ class _ProgressPageState extends State<_ProgressPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(DateFormat.MMMEd(s.localeName).format(day), style: _hint),
+                Text(
+                  DateFormat.MMMEd(s.localeName).format(day),
+                  style: _hint(context),
+                ),
                 const SizedBox(height: 3),
                 Text(
                   text.isEmpty ? s.walk : text,
@@ -212,12 +229,12 @@ class _ProgressPageState extends State<_ProgressPage> {
             const SizedBox(width: 6),
             Text(
               '${n.format(entry.duration)} ${s.minutes}',
-              style: _title.copyWith(color: _mint, fontSize: 14),
+              style: _title.copyWith(color: context.palette.mint, fontSize: 14),
             ),
           ],
           Icon(
             Icons.chevron_right_rounded,
-            color: _accent,
+            color: context.palette.accent,
             semanticLabel: s.goalOpenEntry,
           ),
         ],
@@ -234,7 +251,7 @@ class _WeekStrip extends StatelessWidget {
     final s = Strings.of(context);
     final dow = DateFormat.E(s.localeName);
     final n = NumberFormat.decimalPattern(s.localeName);
-    final color = areaColor(goal.area.id);
+    final color = areaColor(goal.area.id, context.palette);
     return Row(
       children: List.generate(7, (i) {
         final date = _offset(goal.monday, i);
@@ -252,14 +269,14 @@ class _WeekStrip extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       dow.format(date),
-                      style: _hint.copyWith(fontSize: 12),
+                      style: _hint(context).copyWith(fontSize: 12),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Container(
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: credited ? color : const Color(0xff252d46),
+                      color: credited ? color : context.palette.raised,
                       shape: BoxShape.circle,
                     ),
                     constraints: const BoxConstraints(maxWidth: 36),
@@ -272,7 +289,7 @@ class _WeekStrip extends StatelessWidget {
                             n.format(date.day),
                             style: _title.copyWith(
                               fontSize: 14,
-                              color: credited ? const Color(0xff0f192d) : null,
+                              color: credited ? context.palette.onAccent : null,
                             ),
                           ),
                         ),
@@ -289,23 +306,29 @@ class _WeekStrip extends StatelessWidget {
   }
 }
 
-Widget _rewardCard(Strings s) => _Box(
+Widget _rewardCard(BuildContext context, Strings s) => _Box(
   key: const ValueKey('goal-reward'),
-  color: const Color(0xff26213a),
+  color: context.palette.softAccent,
   child: Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Icon(Icons.emoji_events_outlined, color: _gold, size: 28),
+      Icon(Icons.emoji_events_outlined, color: context.palette.gold, size: 28),
       const SizedBox(width: 12),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(s.goalReward, style: _title.copyWith(color: _gold)),
+            Text(
+              s.goalReward,
+              style: _title.copyWith(color: context.palette.gold),
+            ),
             const SizedBox(height: 4),
             Text(s.goalRewardItems, style: _title.copyWith(fontSize: 15)),
             const SizedBox(height: 6),
-            Text(s.goalRewardHint, style: _hint.copyWith(fontSize: 13)),
+            Text(
+              s.goalRewardHint,
+              style: _hint(context).copyWith(fontSize: 13),
+            ),
           ],
         ),
       ),

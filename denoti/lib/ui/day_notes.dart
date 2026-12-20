@@ -1,7 +1,5 @@
 part of 'notes_page.dart';
 
-const _dayTint = Color(0xff92bcff);
-
 class DayNotesButton extends StatelessWidget {
   const DayNotesButton({
     super.key,
@@ -35,13 +33,14 @@ class DayNotesButton extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, int? total) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final iso = day.toIso8601String().split('T').first;
     return Material(
-      color: _card,
+      color: palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: _line),
+        side: BorderSide(color: palette.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -51,18 +50,18 @@ class DayNotesButton extends StatelessWidget {
           padding: const EdgeInsetsDirectional.fromSTEB(15, 12, 10, 12),
           child: Row(
             children: [
-              const Icon(Icons.note_alt_outlined, color: _dayTint, size: 22),
+              Icon(Icons.note_alt_outlined, color: palette.blue, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(s.notesForDay, style: _label),
+                    Text(s.notesForDay, style: palette.label),
                     if (showDate) ...[
                       const SizedBox(height: 3),
                       Text(
                         DateFormat.yMMMMd(s.localeName).format(day),
-                        style: _meta,
+                        style: palette.meta,
                       ),
                     ],
                   ],
@@ -80,14 +79,17 @@ class DayNotesButton extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    color: const Color(0xff212c49),
+                    color: palette.softAccent,
                   ),
                   child: Text(
                     MaterialLocalizations.of(context).formatDecimal(total),
-                    style: _label.copyWith(color: _dayTint, fontSize: 14),
+                    style: palette.label.copyWith(
+                      color: palette.blue,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
-              const Icon(Icons.chevron_right_rounded, color: _muted),
+              Icon(Icons.chevron_right_rounded, color: palette.faint),
             ],
           ),
         ),

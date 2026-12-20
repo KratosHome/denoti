@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_card.dart';
 import 'counter_history.dart';
 import 'editor_frame.dart';
@@ -11,9 +12,8 @@ import 'native_services.dart';
 import 'period_history.dart';
 import 'track_reminder.dart';
 
-const _accent = Color(0xffc2b0ff);
-const _muted = Color(0xffbdc4dd);
-const _caption = TextStyle(fontSize: 14, color: _muted, height: 1.45);
+TextStyle _caption(BuildContext context) =>
+    TextStyle(fontSize: 14, color: context.palette.muted, height: 1.45);
 const _title = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
 
 Future<void> refreshTrackReminder(
@@ -39,7 +39,7 @@ Future<void> showTrackerSettings(
     isScrollControlled: true,
     showDragHandle: true,
     constraints: const BoxConstraints(maxWidth: 540),
-    backgroundColor: const Color(0xff101528),
+    backgroundColor: context.palette.background,
     builder: (_) => _TrackerEditor(store, onChanged),
   );
   if (setup == true && context.mounted) {
@@ -157,7 +157,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
   ) => SwitchListTile.adaptive(
     key: ValueKey(key),
     contentPadding: EdgeInsets.zero,
-    activeTrackColor: _accent,
+    activeTrackColor: context.palette.accent,
     title: Text(title, style: _title),
     value: value,
     onChanged: change,
@@ -191,7 +191,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
             hintText: '—',
             counterText: '',
             filled: true,
-            fillColor: const Color(0xff11162b),
+            fillColor: context.palette.field,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
           onChanged: (value) => change(int.tryParse(asciiDigits(value))),
@@ -212,7 +212,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
             _settings.counter,
             (v) => _set(_settings.copyWith(counter: v)),
           ),
-          Text(s.counterHint, style: _caption),
+          Text(s.counterHint, style: _caption(context)),
           if (_settings.counter) ...[
             const SizedBox(height: 14),
             Wrap(
@@ -235,12 +235,12 @@ class _TrackerEditorState extends State<_TrackerEditor> {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
                           color: _settings.emoji == emoji
-                              ? const Color(0xff393157)
-                              : const Color(0xff222941),
+                              ? context.palette.softAccent
+                              : context.palette.raised,
                           border: Border.all(
                             color: _settings.emoji == emoji
-                                ? _accent
-                                : const Color(0xff333b57),
+                                ? context.palette.accent
+                                : context.palette.border,
                           ),
                         ),
                         child: Text(
@@ -258,7 +258,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
                   s.privateCounterHidden,
-                  style: const TextStyle(color: Color(0xffffcc90)),
+                  style: TextStyle(color: context.palette.gold),
                 ),
               ),
             if (_initial.counter)
@@ -270,7 +270,10 @@ class _TrackerEditorState extends State<_TrackerEditor> {
               ),
           ] else if (_initial.counter) ...[
             const SizedBox(height: 8),
-            Text(s.privateRestore, style: _caption.copyWith(color: _accent)),
+            Text(
+              s.privateRestore,
+              style: _caption(context).copyWith(color: context.palette.accent),
+            ),
           ],
         ],
       ),
@@ -282,15 +285,18 @@ class _TrackerEditorState extends State<_TrackerEditor> {
     child: ListTile(
       key: ValueKey(id),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      tileColor: const Color(0xff222941),
+      tileColor: context.palette.raised,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-      leading: const Icon(
+      leading: Icon(
         Icons.calendar_month_outlined,
-        color: _accent,
+        color: context.palette.accent,
         size: 20,
       ),
-      title: Text(label, style: _title.copyWith(color: _accent, fontSize: 14)),
-      trailing: const Icon(Icons.chevron_right_rounded, color: _muted),
+      title: Text(
+        label,
+        style: _title.copyWith(color: context.palette.accent, fontSize: 14),
+      ),
+      trailing: Icon(Icons.chevron_right_rounded, color: context.palette.muted),
       onTap: onTap,
     ),
   );
@@ -306,7 +312,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
           (v) => _set(_settings.copyWith(cycle: v)),
         ),
         if (_settings.cycle) ...[
-          Text(s.cycleHint, style: _caption),
+          Text(s.cycleHint, style: _caption(context)),
           const SizedBox(height: 14),
           _length(
             'cycle-length',
@@ -323,24 +329,24 @@ class _TrackerEditorState extends State<_TrackerEditor> {
           ),
           if (hasAppleServices) ...[
             const SizedBox(height: 10),
-            const Divider(color: Color(0xff333b57)),
+            Divider(color: context.palette.border),
             _toggle(
               'tracker-reminders',
               s.reminder,
               _settings.reminders,
               (v) => _set(_settings.copyWith(reminders: v)),
             ),
-            Text(s.reminderHint, style: _caption),
+            Text(s.reminderHint, style: _caption(context)),
             if (_settings.reminders)
               ListTile(
                 key: const ValueKey('tracker-time'),
                 contentPadding: EdgeInsets.zero,
                 onTap: _chooseTime,
                 title: Text(s.reminderTime),
-                subtitle: Text(s.reminderBody, style: _caption),
+                subtitle: Text(s.reminderBody, style: _caption(context)),
                 trailing: Text(
                   _time.format(context),
-                  style: _title.copyWith(color: _accent),
+                  style: _title.copyWith(color: context.palette.accent),
                 ),
               ),
           ],
@@ -357,8 +363,8 @@ class _TrackerEditorState extends State<_TrackerEditor> {
           Text(
             _initial.cycle ? s.privateRestore : s.periodHistory,
             style: _initial.cycle
-                ? _caption.copyWith(color: _accent)
-                : _caption,
+                ? _caption(context).copyWith(color: context.palette.accent)
+                : _caption(context),
           ),
       ],
     ),
@@ -405,7 +411,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
                   padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: Color(0xffff93b2)),
+                    style: TextStyle(color: context.palette.pink),
                   ),
                 ),
               Padding(
@@ -414,8 +420,8 @@ class _TrackerEditorState extends State<_TrackerEditor> {
                   key: const ValueKey('tracker-save'),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(50),
-                    foregroundColor: const Color(0xff211a3f),
-                    backgroundColor: _accent,
+                    foregroundColor: context.palette.onAccent,
+                    backgroundColor: context.palette.accent,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -441,13 +447,18 @@ class _TrackerEditorState extends State<_TrackerEditor> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.lock_outline_rounded,
-                        color: _muted,
+                        color: context.palette.muted,
                         size: 19,
                       ),
                       const SizedBox(width: 9),
-                      Expanded(child: Text(s.privateBoundary, style: _caption)),
+                      Expanded(
+                        child: Text(
+                          s.privateBoundary,
+                          style: _caption(context),
+                        ),
+                      ),
                     ],
                   ),
                 ],

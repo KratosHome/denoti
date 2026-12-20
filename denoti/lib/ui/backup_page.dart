@@ -158,7 +158,10 @@ class _BackupPageState extends State<_BackupPage> {
             if (_step == _BackupState.loading)
               const LinearProgressIndicator()
             else if (_step == _BackupState.unreadable) ...[
-              Text(s.backupReadError, style: _body.copyWith(color: _red)),
+              Text(
+                s.backupReadError,
+                style: _body(context).copyWith(color: context.palette.danger),
+              ),
               TextButton(onPressed: _load, child: Text(s.retry)),
             ] else ...[
               if (_modified case final stamp?) ...[
@@ -186,7 +189,7 @@ class _BackupPageState extends State<_BackupPage> {
                 )
               else ...[
                 if (_creating) ...[
-                  Text(s.backupPasswordHint, style: _body),
+                  Text(s.backupPasswordHint, style: _body(context)),
                   const SizedBox(height: 16),
                 ],
                 AbsorbPointer(
@@ -228,7 +231,11 @@ class _BackupPageState extends State<_BackupPage> {
                 if (_error case final error?) ...[
                   Semantics(
                     liveRegion: true,
-                    child: Text(error, style: _body.copyWith(color: _red)),
+                    child: Text(
+                      error,
+                      style: _body(context)
+                          .copyWith(color: context.palette.danger),
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],

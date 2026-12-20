@@ -54,8 +54,6 @@ private final class DenotiTabs: NSObject, FlutterPlatformView, UITabBarDelegate 
     channel = FlutterMethodChannel(name: "app.denoti.journal/tabs/\(id)", binaryMessenger: messenger)
     bar = UITabBar(frame: frame)
     super.init()
-    bar.overrideUserInterfaceStyle = .dark
-    bar.tintColor = UIColor(red: 0.79, green: 0.72, blue: 1, alpha: 1)
     bar.delegate = self
     update(args)
     channel.setMethodCallHandler { [weak self] call, result in
@@ -71,6 +69,18 @@ private final class DenotiTabs: NSObject, FlutterPlatformView, UITabBarDelegate 
     guard let data = args as? [String: Any],
           let values = data["labels"] as? [String], values.count == symbols.count,
           let index = data["index"] as? Int, values.indices.contains(index) else { return }
+    func color(_ key: String) -> UIColor? {
+      guard let rgb = (data[key] as? NSNumber)?.uint32Value else { return nil }
+      return UIColor(
+        red: CGFloat((rgb >> 16) & 255) / 255,
+        green: CGFloat((rgb >> 8) & 255) / 255,
+        blue: CGFloat(rgb & 255) / 255,
+        alpha: 1
+      )
+    }
+    bar.overrideUserInterfaceStyle = data["light"] as? Bool == true ? .light : .dark
+    bar.tintColor = color("tint")
+    bar.unselectedItemTintColor = color("muted")
     bar.semanticContentAttribute = data["rtl"] as? Bool == true ? .forceRightToLeft : .forceLeftToRight
     if labels != values {
       labels = values

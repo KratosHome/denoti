@@ -12,7 +12,7 @@ Future<void> showOlderDrafts(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: const Color(0xff101528),
+    backgroundColor: context.palette.raised,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (sheet) => SafeArea(
       top: false,
@@ -20,8 +20,8 @@ Future<void> showOlderDrafts(
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            title: Text(s.dayOlderDrafts, style: _heading),
-            subtitle: Text(s.dayReadOnlyHint, style: _sub),
+            title: Text(s.dayOlderDrafts, style: sheet.palette.heading),
+            subtitle: Text(s.dayReadOnlyHint, style: sheet.palette.sub),
             trailing: IconButton(
               tooltip: s.close,
               icon: const Icon(Icons.close_rounded),
@@ -36,9 +36,9 @@ Future<void> showOlderDrafts(
               itemBuilder: (_, i) => ListTile(
                 key: ValueKey(('older-draft', dates[i])),
                 title: Text(format.format(dates[i])),
-                leading: const Icon(
+                leading: Icon(
                   Icons.edit_note_rounded,
-                  color: Color(0xfff8cd86),
+                  color: sheet.palette.gold,
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => _viewDraft(sheet, store, dates[i]),
@@ -62,7 +62,7 @@ Future<void> _viewDraft(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: const Color(0xff101528),
+    backgroundColor: context.palette.raised,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (sheet) => SafeArea(
       top: false,
@@ -76,7 +76,7 @@ Future<void> _viewDraft(
                 Expanded(
                   child: Text(
                     DateFormat.yMMMMd(s.localeName).format(date),
-                    style: _heading,
+                    style: sheet.palette.heading,
                   ),
                 ),
                 IconButton(
@@ -86,7 +86,10 @@ Future<void> _viewDraft(
                 ),
               ],
             ),
-            Text(s.dayReadOnly, style: _sub.copyWith(color: _accent)),
+            Text(
+              s.dayReadOnly,
+              style: sheet.palette.sub.copyWith(color: sheet.palette.accent),
+            ),
             const SizedBox(height: 16),
             _DraftContent(store: store, day: date),
           ],
@@ -102,6 +105,7 @@ class _DraftContent extends StatelessWidget {
   final DateTime day;
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final DaySnapshot? draft;
@@ -110,26 +114,28 @@ class _DraftContent extends StatelessWidget {
       draft = store.readDraft(day);
       areas = store.listAreas();
     } on Object {
-      return Text(s.readError, style: _sub);
+      return Text(s.readError, style: palette.sub);
     }
-    if (draft == null) return Text(s.noEntry, style: _sub);
+    if (draft == null) return Text(s.noEntry, style: palette.sub);
     return SelectionArea(
       child: _panel(
+        context,
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (draft.entry.mood case final mood?)
               Text(
                 _mood(s, mood),
-                style: _heading.copyWith(color: _moodColors[mood]),
+                style: palette.heading.copyWith(color: palette.mood(mood)),
               ),
             if (draft.entry.note.isNotEmpty)
-              Text(draft.entry.note, style: _sub.copyWith(fontSize: 16)),
+              Text(draft.entry.note, style: palette.sub.copyWith(fontSize: 16)),
             if (draft.attachments.isNotEmpty)
               DayMedia(store: store, day: day, attachments: draft.attachments),
             for (final area in areas.where((a) => a.visible))
               if (draft.areas[area.id] case final value? when !value.isEmpty)
                 _areaPreview(
+                  context,
                   s,
                   number,
                   area,
@@ -137,7 +143,7 @@ class _DraftContent extends StatelessWidget {
                   compact: false,
                   full: true,
                 ),
-            if (!draft.hasJournalEntry) Text(s.noEntry, style: _sub),
+            if (!draft.hasJournalEntry) Text(s.noEntry, style: palette.sub),
           ],
         ),
       ),

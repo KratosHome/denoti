@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'protection.dart';
 import 'protection_page.dart';
 
@@ -26,9 +27,9 @@ class ProtectionGate extends StatelessWidget {
             ),
           ),
         if (access.loading)
-          const ColoredBox(
-            color: Color(0xff0c1020),
-            child: Center(child: CircularProgressIndicator()),
+          ColoredBox(
+            color: context.palette.background,
+            child: const Center(child: CircularProgressIndicator()),
           ),
         if (access.failed)
           Scaffold(
@@ -62,14 +63,14 @@ class ProtectionGate extends StatelessWidget {
             ),
           ),
         if (access.obscured)
-          const BlockSemantics(
+          BlockSemantics(
             child: ColoredBox(
-              color: Color(0xff0c1020),
+              color: context.palette.background,
               child: Center(
                 child: Icon(
                   Icons.lock_outline_rounded,
                   size: 44,
-                  color: Color(0xffc2b0ff),
+                  color: context.palette.accent,
                 ),
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 
 const _choices = [
   null,
@@ -20,6 +21,19 @@ String taskColorLabel(Strings s, int? value) => switch (value) {
   0xffff93b2 => s.colorPink,
   _ => '#${value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
 };
+
+/// Keep the stored, user-selected swatch intact when adjusting foreground contrast.
+Color taskTint(int value, AppTheme palette) {
+  final swatch = Color(value);
+  final luminance = swatch.computeLuminance();
+  if (palette.light && luminance > .14) {
+    return Color.lerp(swatch, Colors.black, .6)!;
+  }
+  if (!palette.light && luminance < .28) {
+    return Color.lerp(swatch, Colors.white, .6)!;
+  }
+  return swatch;
+}
 
 class TaskColorPicker extends StatelessWidget {
   const TaskColorPicker({
@@ -67,7 +81,7 @@ class TaskColorPicker extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: value == choice
-                                  ? Colors.white
+                                  ? context.palette.text
                                   : Colors.transparent,
                               width: 2,
                             ),
@@ -76,7 +90,7 @@ class TaskColorPicker extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: choice == null
-                                  ? const Color(0xff373e58)
+                                  ? context.palette.softAccent
                                   : Color(choice),
                             ),
                             child: Icon(
@@ -86,11 +100,11 @@ class TaskColorPicker extends StatelessWidget {
                                   ? Icons.check_rounded
                                   : null,
                               size: 18,
-                              color:
-                                  choice == null ||
-                                      Color(choice).computeLuminance() < .25
+                              color: choice == null
+                                  ? context.palette.accent
+                                  : Color(choice).computeLuminance() < .18
                                   ? Colors.white
-                                  : const Color(0xff211a3f),
+                                  : Colors.black,
                             ),
                           ),
                         ),

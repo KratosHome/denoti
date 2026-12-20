@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_card.dart' show JournalCard, RatingRow;
 import 'area_fields_editor.dart';
 import 'area_style.dart';
@@ -12,13 +13,8 @@ import 'tracker_settings.dart';
 
 part 'area_preview.dart';
 
-const _accent = Color(0xffc2b0ff);
-const _card = Color(0xff1a2036);
-const _line = Color(0xff303854);
-const _muted = Color(0xffb7bfd9);
-const _caption = TextStyle(color: _muted, fontSize: 14, height: 1.45);
-
-const _danger = Color(0xffff93a7);
+TextStyle _caption(BuildContext context) =>
+    TextStyle(color: context.palette.muted, fontSize: 14, height: 1.45);
 
 Future<void> manageAreas(
   BuildContext context,
@@ -87,7 +83,7 @@ Future<T?> _sheet<T>(
     showDragHandle: true,
     enableDrag: !scrolls,
     constraints: const BoxConstraints(maxWidth: 520),
-    backgroundColor: const Color(0xff101528),
+    backgroundColor: context.palette.background,
     builder: (context) {
       // The reorderable manager has no inputs. Only its nested editor needs
       // room for the keyboard.
@@ -108,8 +104,8 @@ Future<T?> _sheet<T>(
             IconButton.filledTonal(
               tooltip: Strings.of(context).close,
               style: IconButton.styleFrom(
-                backgroundColor: _card,
-                foregroundColor: _muted,
+                backgroundColor: context.palette.surface,
+                foregroundColor: context.palette.muted,
               ),
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.close_rounded, size: 20),
@@ -141,17 +137,22 @@ Future<T?> _sheet<T>(
   );
 }
 
-ButtonStyle _buttonStyle({bool secondary = false}) => FilledButton.styleFrom(
-  backgroundColor: secondary ? const Color(0xff222942) : _accent,
-  foregroundColor: secondary ? _accent : const Color(0xff211a3f),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-  minimumSize: const Size.fromHeight(52),
-  textStyle: const TextStyle(
-    fontFamily: 'Manrope',
-    fontWeight: FontWeight.w700,
-    fontSize: 16,
-  ),
-);
+ButtonStyle _buttonStyle(BuildContext context, {bool secondary = false}) =>
+    FilledButton.styleFrom(
+      backgroundColor: secondary
+          ? context.palette.raised
+          : context.palette.accent,
+      foregroundColor: secondary
+          ? context.palette.accent
+          : context.palette.onAccent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      minimumSize: const Size.fromHeight(52),
+      textStyle: const TextStyle(
+        fontFamily: 'Manrope',
+        fontWeight: FontWeight.w700,
+        fontSize: 16,
+      ),
+    );
 
 class _AreaPicker extends StatefulWidget {
   const _AreaPicker(this.store, this.onChanged);
@@ -210,14 +211,14 @@ class _AreaPickerState extends State<_AreaPicker> {
           ),
         ),
         Material(
-          color: _card,
-          borderRadius: BorderRadius.circular(18),
+          color: context.palette.surface,
+          borderRadius: BorderRadius.circular(context.palette.radius),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               for (final item in items) ...[
                 if (item != items.first)
-                  const Divider(height: 1, indent: 58, color: _line),
+                  Divider(height: 1, indent: 58, color: context.palette.border),
                 _choice(s, item),
               ],
             ],
@@ -247,16 +248,16 @@ class _AreaPickerState extends State<_AreaPicker> {
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,
-          color: added ? _muted : Colors.white,
+          color: added ? context.palette.muted : context.palette.text,
         ),
       ),
       subtitle: added
-          ? Text(label, style: _caption.copyWith(fontSize: 12))
+          ? Text(label, style: _caption(context).copyWith(fontSize: 12))
           : null,
       trailing: Icon(
         added ? Icons.check_rounded : Icons.add_circle_outline_rounded,
         semanticLabel: added ? null : label,
-        color: added ? _muted : _accent,
+        color: added ? context.palette.muted : context.palette.accent,
       ),
       enabled: !added,
       onTap: added ? null : () => _restore(area),
@@ -285,11 +286,12 @@ class _AreaPickerState extends State<_AreaPicker> {
         FilledButton.icon(
           key: const ValueKey('area-custom'),
           onPressed: () => Navigator.pop(context, true),
-          style: _buttonStyle(),
+          style: _buttonStyle(context),
           icon: const Icon(Icons.add_rounded),
           label: Text(s.customArea),
         ),
-        if (_error) Text(s.saveError, style: const TextStyle(color: _danger)),
+        if (_error)
+          Text(s.saveError, style: TextStyle(color: context.palette.danger)),
         if (removed.isNotEmpty) _section(s.removedAreas, removed),
         _section(s.areaTemplates, templates),
       ],
@@ -308,7 +310,7 @@ Future<bool> _confirmRemove(
     context: context,
     builder: (dialog) => AlertDialog(
       scrollable: true,
-      backgroundColor: _card,
+      backgroundColor: dialog.palette.surface,
       title: Text('${s.removeArea} · ${areaTitle(s, area)}'),
       content: Text(
         [
@@ -327,8 +329,8 @@ Future<bool> _confirmRemove(
           key: const ValueKey('remove-confirm'),
           onPressed: () => Navigator.pop(dialog, true),
           style: FilledButton.styleFrom(
-            backgroundColor: _danger,
-            foregroundColor: const Color(0xff3d1020),
+            backgroundColor: dialog.palette.danger,
+            foregroundColor: dialog.palette.onAccent,
           ),
           child: Text(s.removeArea),
         ),
@@ -420,11 +422,11 @@ class _AreaManagerState extends State<_AreaManager> {
       key: ValueKey(area.id),
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Material(
-        color: _card,
+        color: context.palette.surface,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: _line),
+          side: BorderSide(color: context.palette.border),
         ),
         child: Row(
           children: [
@@ -448,14 +450,16 @@ class _AreaManagerState extends State<_AreaManager> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: area.visible ? Colors.white : _muted,
+                                color: area.visible
+                                    ? context.palette.text
+                                    : context.palette.muted,
                               ),
                             ),
                             Text(
                               detail,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: _caption.copyWith(fontSize: 13),
+                              style: _caption(context).copyWith(fontSize: 13),
                             ),
                           ],
                         ),
@@ -469,10 +473,10 @@ class _AreaManagerState extends State<_AreaManager> {
               key: ValueKey('area-remove-${area.id}'),
               tooltip: '${s.removeArea} · $title',
               onPressed: () => _remove(area),
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline_rounded,
                 size: 21,
-                color: _danger,
+                color: context.palette.danger,
               ),
             ),
             ReorderableDragStartListener(
@@ -484,7 +488,7 @@ class _AreaManagerState extends State<_AreaManager> {
                   dimension: 48,
                   child: Icon(
                     Icons.drag_handle_rounded,
-                    color: _muted,
+                    color: context.palette.muted,
                     semanticLabel: '${s.dragArea} · $title',
                   ),
                 ),
@@ -524,7 +528,7 @@ class _AreaManagerState extends State<_AreaManager> {
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: Text(s.manageHint, style: _caption),
+                    child: Text(s.manageHint, style: _caption(context)),
                   ),
             itemCount: areas.length,
             itemBuilder: (context, index) => _row(areas[index], index),
@@ -542,7 +546,7 @@ class _AreaManagerState extends State<_AreaManager> {
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   key: const ValueKey('area-new'),
-                  style: _buttonStyle(secondary: true),
+                  style: _buttonStyle(context, secondary: true),
                   onPressed: _add,
                   icon: const Icon(Icons.add_rounded),
                   label: Text(s.addArea),
@@ -553,7 +557,7 @@ class _AreaManagerState extends State<_AreaManager> {
           ),
         ),
         if (_saveError)
-          Text(s.saveError, style: const TextStyle(color: _danger)),
+          Text(s.saveError, style: TextStyle(color: context.palette.danger)),
         if (_added case final added?)
           AreaCreatedNotice(
             area: added,
@@ -562,7 +566,7 @@ class _AreaManagerState extends State<_AreaManager> {
         const SizedBox(height: 10),
         FilledButton(
           key: const ValueKey('area-done'),
-          style: _buttonStyle(),
+          style: _buttonStyle(context),
           onPressed: () => Navigator.pop(context),
           child: Text(s.done),
         ),
@@ -575,9 +579,9 @@ Widget _privateSettings(JournalStore store, VoidCallback onChanged) => Builder(
   builder: (context) => ListTile(
     key: const ValueKey('area-trackers'),
     contentPadding: EdgeInsets.zero,
-    leading: const Icon(
+    leading: Icon(
       Icons.visibility_off_outlined,
-      color: _accent,
+      color: context.palette.accent,
       size: 22,
     ),
     title: Text(Strings.of(context).privateTrackers),
@@ -680,17 +684,17 @@ class _AreaEditorState extends State<_AreaEditor> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      labelStyle: const TextStyle(color: _muted),
-      hintStyle: const TextStyle(color: Color(0xff949db9)),
+      labelStyle: TextStyle(color: context.palette.muted),
+      hintStyle: TextStyle(color: context.palette.faint),
       floatingLabelBehavior: FloatingLabelBehavior.always,
       counterText: '',
       errorText: error,
       errorMaxLines: 3,
       filled: true,
-      fillColor: _card,
-      border: border(_line),
-      enabledBorder: border(_line),
-      focusedBorder: border(_accent),
+      fillColor: context.palette.surface,
+      border: border(context.palette.border),
+      enabledBorder: border(context.palette.border),
+      focusedBorder: border(context.palette.accent),
       disabledBorder: border(Colors.transparent),
     );
   }
@@ -733,17 +737,19 @@ class _AreaEditorState extends State<_AreaEditor> {
   Widget _option(AreaScale scale) {
     final s = Strings.of(context);
     final active = _scale == scale;
-    final tint = active ? _accent : _muted;
+    final tint = active ? context.palette.accent : context.palette.muted;
     return Expanded(
       child: Semantics(
         selected: active,
         button: true,
         child: Material(
-          color: active ? const Color(0xff30294b) : _card,
+          color: active ? context.palette.softAccent : context.palette.surface,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: active ? _accent : _line),
+            side: BorderSide(
+              color: active ? context.palette.accent : context.palette.border,
+            ),
           ),
           child: InkWell(
             key: ValueKey('area-scale-${scale.name}'),
@@ -781,7 +787,7 @@ class _AreaEditorState extends State<_AreaEditor> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final area = _area;
-    final color = areaColor(_id);
+    final color = areaColor(_id, context.palette);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -837,7 +843,7 @@ class _AreaEditorState extends State<_AreaEditor> {
           ),
         ),
         const SizedBox(height: 10),
-        if (widget.area != null) Text(s.scaleHint, style: _caption),
+        if (widget.area != null) Text(s.scaleHint, style: _caption(context)),
         if (widget.area?.id == 'love')
           _privateSettings(widget.store, widget.onChanged),
         const SizedBox(height: 18),
@@ -885,7 +891,7 @@ class _AreaEditorState extends State<_AreaEditor> {
         const SizedBox(height: 12),
         FilledButton(
           key: const ValueKey('area-save'),
-          style: _buttonStyle(),
+          style: _buttonStyle(context),
           onPressed: _save,
           child: Text(
             widget.area == null ? s.areaCreate : s.saveArea,
@@ -895,7 +901,9 @@ class _AreaEditorState extends State<_AreaEditor> {
         if (widget.area case final area?)
           TextButton.icon(
             key: const ValueKey('area-editor-remove'),
-            style: TextButton.styleFrom(foregroundColor: _danger),
+            style: TextButton.styleFrom(
+              foregroundColor: context.palette.danger,
+            ),
             onPressed: () async {
               try {
                 if (await _confirmRemove(context, widget.store, area) &&

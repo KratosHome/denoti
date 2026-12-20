@@ -3,23 +3,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'cycle_card.dart';
 
 part 'cycle_calendar.dart';
 
-const _accent = Color(0xffc2b0ff);
-const _pink = Color(0xffff93b2);
-const _muted = Color(0xffb7bfd9);
-const _caption = TextStyle(color: _muted, fontSize: 14, height: 1.45);
+TextStyle _caption(BuildContext context) =>
+    TextStyle(color: context.palette.muted, fontSize: 14, height: 1.45);
 const _title = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
-const _tile = Color(0xff1a2036);
-const _shape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(16)),
-  side: BorderSide(color: Color(0xff303854)),
+RoundedRectangleBorder _shape(BuildContext context) => RoundedRectangleBorder(
+  borderRadius: BorderRadius.circular(context.palette.radius),
+  side: BorderSide(color: context.palette.border),
 );
-final _button = FilledButton.styleFrom(
-  backgroundColor: _accent,
-  foregroundColor: const Color(0xff211a3f),
+ButtonStyle _button(BuildContext context) => FilledButton.styleFrom(
+  backgroundColor: context.palette.accent,
+  foregroundColor: context.palette.onAccent,
   minimumSize: const Size.fromHeight(52),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
   textStyle: _title.copyWith(fontFamily: 'Manrope'),
@@ -53,7 +51,7 @@ Future<void> _sheet(BuildContext context, String title, Widget child) =>
       isScrollControlled: true,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 520),
-      backgroundColor: const Color(0xff101528),
+      backgroundColor: context.palette.background,
       builder: (context) => SafeArea(
         top: false,
         child: Padding(
@@ -74,8 +72,8 @@ Future<void> _sheet(BuildContext context, String title, Widget child) =>
                   ),
                   IconButton.filledTonal(
                     style: IconButton.styleFrom(
-                      backgroundColor: _tile,
-                      foregroundColor: _muted,
+                      backgroundColor: context.palette.surface,
+                      foregroundColor: context.palette.muted,
                     ),
                     tooltip: Strings.of(context).close,
                     onPressed: () => Navigator.pop(context),
@@ -232,25 +230,31 @@ class _HistoryState extends State<_History> {
             children: [
               if (showEstimate) ...[
                 Material(
-                  color: _tile,
-                  shape: _shape,
+                  color: context.palette.surface,
+                  shape: _shape(context),
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     key: const ValueKey('cycle-forecast'),
-                    title: Text(s.estimatedStart, style: _caption),
+                    title: Text(s.estimatedStart, style: _caption(context)),
                     subtitle: Text(
                       date.format(estimate),
-                      style: _title.copyWith(color: _accent, fontSize: 20),
+                      style: _title.copyWith(
+                        color: context.palette.accent,
+                        fontSize: 20,
+                      ),
                     ),
-                    trailing: const Icon(
+                    trailing: Icon(
                       Icons.calendar_month_outlined,
-                      color: _accent,
+                      color: context.palette.accent,
                     ),
                     onTap: () => _move(estimate),
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(s.estimateHint, style: _caption.copyWith(fontSize: 12)),
+                Text(
+                  s.estimateHint,
+                  style: _caption(context).copyWith(fontSize: 12),
+                ),
               ],
               if (open || !showEstimate)
                 Padding(
@@ -263,7 +267,7 @@ class _HistoryState extends State<_History> {
                         : estimate == null
                         ? s.cycleNoEstimate
                         : s.cycleMissed,
-                    style: _caption,
+                    style: _caption(context),
                   ),
                 ),
               const SizedBox(height: 12),
@@ -280,7 +284,7 @@ class _HistoryState extends State<_History> {
               const SizedBox(height: 14),
               FilledButton.icon(
                 key: const ValueKey('period-add'),
-                style: _button,
+                style: _button(context),
                 onPressed: _edit,
                 icon: const Icon(Icons.add_rounded),
                 label: Text(s.addPeriod, textAlign: TextAlign.center),
@@ -313,8 +317,8 @@ class _HistoryState extends State<_History> {
             : null;
         final isoDay = start.toIso8601String().split('T').first;
         return Material(
-          color: _tile,
-          shape: _shape,
+          color: context.palette.surface,
+          shape: _shape(context),
           clipBehavior: Clip.antiAlias,
           child: ListTile(
             key: ValueKey('period-edit-$isoDay'),
@@ -325,7 +329,11 @@ class _HistoryState extends State<_History> {
             onTap: () => _edit(period),
             title: Text(
               '${date.format(start)} – ${end == null ? s.ongoing : date.format(end)}',
-              style: _title.copyWith(color: end == null ? _pink : Colors.white),
+              style: _title.copyWith(
+                color: end == null
+                    ? context.palette.pink
+                    : context.palette.text,
+              ),
             ),
             subtitle: Text(
               [
@@ -333,11 +341,11 @@ class _HistoryState extends State<_History> {
                 if (cycleLength != null)
                   '${s.cycleLength} · ${numbers.format(cycleLength)} ${s.daysUnit}',
               ].join('\n'),
-              style: _caption,
+              style: _caption(context),
             ),
             trailing: Icon(
               Icons.edit_outlined,
-              color: _accent,
+              color: context.palette.accent,
               size: 20,
               semanticLabel: s.editPeriod,
             ),
@@ -402,8 +410,8 @@ class _CheckInsState extends State<_CheckIns> {
       key: ValueKey('cycle-checkin-$isoDay'),
       padding: const EdgeInsets.only(top: 10),
       child: Material(
-        shape: _shape,
-        color: _tile,
+        shape: _shape(context),
+        color: context.palette.surface,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () async {
@@ -420,23 +428,24 @@ class _CheckInsState extends State<_CheckIns> {
                     Expanded(
                       child: Text(
                         date.format(row.key),
-                        style: _title.copyWith(color: _pink),
+                        style: _title.copyWith(color: context.palette.pink),
                       ),
                     ),
                     Icon(
                       Icons.edit_outlined,
-                      color: _accent,
+                      color: context.palette.accent,
                       size: 18,
                       semanticLabel: s.editCheckIn,
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
-                if (flow.isNotEmpty) Text('${s.flow} · $flow', style: _caption),
+                if (flow.isNotEmpty)
+                  Text('${s.flow} · $flow', style: _caption(context)),
                 if (feeling.isNotEmpty)
-                  Text('${s.feeling} · $feeling', style: _caption),
+                  Text('${s.feeling} · $feeling', style: _caption(context)),
                 if (symptoms.isNotEmpty)
-                  Text(symptoms.join(' · '), style: _caption),
+                  Text(symptoms.join(' · '), style: _caption(context)),
               ],
             ),
           ),
@@ -490,7 +499,7 @@ class _CheckInsState extends State<_CheckIns> {
             child: Text(
               s.monthEmpty,
               textAlign: TextAlign.center,
-              style: _caption,
+              style: _caption(context),
             ),
           )
         else
@@ -569,7 +578,10 @@ class _EditorState extends State<_Editor> {
           TextButton(
             key: const ValueKey('period-remove-confirm'),
             onPressed: () => Navigator.pop(context, true),
-            child: Text(s.removePeriod, style: const TextStyle(color: _pink)),
+            child: Text(
+              s.removePeriod,
+              style: TextStyle(color: context.palette.pink),
+            ),
           ),
         ],
       ),
@@ -606,25 +618,28 @@ class _EditorState extends State<_Editor> {
     Widget dateField(bool start) => ListTile(
       key: ValueKey(start ? 'period-start-date' : 'period-end-date'),
       onTap: () => _pick(start),
-      title: Text(start ? s.startDate : s.endDate, style: _caption),
+      title: Text(start ? s.startDate : s.endDate, style: _caption(context)),
       subtitle: Text(
         date.format(start ? _start : _end),
-        style: _title.copyWith(color: Colors.white),
+        style: _title.copyWith(color: context.palette.text),
       ),
-      trailing: const Icon(Icons.calendar_month_outlined, color: _accent),
+      trailing: Icon(
+        Icons.calendar_month_outlined,
+        color: context.palette.accent,
+      ),
     );
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.only(bottom: 20),
       children: [
         Material(
-          shape: _shape,
-          color: _tile,
+          shape: _shape(context),
+          color: context.palette.surface,
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               dateField(true),
-              const Divider(height: 1, color: Color(0xff303854)),
+              Divider(height: 1, color: context.palette.border),
               SwitchListTile.adaptive(
                 key: const ValueKey('period-ongoing'),
                 title: Text(s.ongoing, style: _title),
@@ -635,7 +650,7 @@ class _EditorState extends State<_Editor> {
                 }),
               ),
               if (!_ongoing) ...[
-                const Divider(height: 1, color: Color(0xff303854)),
+                Divider(height: 1, color: context.palette.border),
                 dateField(false),
               ],
             ],
@@ -646,20 +661,23 @@ class _EditorState extends State<_Editor> {
             padding: const EdgeInsets.only(top: 12),
             child: Semantics(
               liveRegion: true,
-              child: Text(_error!, style: const TextStyle(color: _pink)),
+              child: Text(
+                _error!,
+                style: TextStyle(color: context.palette.pink),
+              ),
             ),
           ),
         const SizedBox(height: 18),
         FilledButton(
           key: const ValueKey('period-save'),
-          style: _button,
+          style: _button(context),
           onPressed: _commit,
           child: Text(s.save),
         ),
         if (widget.period != null)
           TextButton.icon(
             key: const ValueKey('period-remove'),
-            style: TextButton.styleFrom(foregroundColor: _pink),
+            style: TextButton.styleFrom(foregroundColor: context.palette.pink),
             onPressed: _remove,
             icon: const Icon(Icons.delete_outline_rounded),
             label: Text(s.removePeriod),

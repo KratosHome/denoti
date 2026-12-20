@@ -79,7 +79,6 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
   final _name = TextEditingController();
   bool _manual = false;
   bool _saving = false;
-  static const _rose = Color(0xffff93a7);
 
   String _suggestion(Strings s) {
     if (_walk) return s.dayGoalWalk;
@@ -178,20 +177,23 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
     final s = Strings.of(context);
     final yes = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (context) => AlertDialog(
         scrollable: true,
-        backgroundColor: _card,
+        backgroundColor: context.palette.surface,
         title: Text(s.goalEnd),
         content: Text(s.goalEndHint),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
+            onPressed: () => Navigator.pop(context, false),
             child: Text(s.cancel),
           ),
           TextButton(
             key: const ValueKey('day-goal-confirm-remove'),
-            onPressed: () => Navigator.pop(dialog, true),
-            child: Text(s.goalEnd, style: const TextStyle(color: _rose)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              s.goalEnd,
+              style: TextStyle(color: context.palette.pink),
+            ),
           ),
         ],
       ),
@@ -251,43 +253,57 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
     String label,
     bool selected,
     VoidCallback onTap, {
-    Color accent = _lavender,
+    Color? accent,
     IconData? icon,
     bool compact = false,
-  }) => Semantics(
-    key: ValueKey(id),
-    selected: selected,
-    child: TextButton(
-      onPressed: onTap,
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 2 : 12,
-          vertical: 8,
+  }) {
+    accent ??= context.palette.accent;
+    return Semantics(
+      key: ValueKey(id),
+      selected: selected,
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 2 : 12,
+            vertical: 8,
+          ),
+          minimumSize: const Size(0, 44),
+          foregroundColor: selected
+              ? context.palette.onAccent
+              : context.palette.muted,
+          backgroundColor: selected ? accent : context.palette.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          side: BorderSide(color: selected ? accent : context.palette.border),
+          textStyle: context._title.copyWith(
+            fontSize: 15,
+            fontFamily: 'Manrope',
+          ),
         ),
-        minimumSize: const Size(0, 44),
-        foregroundColor: selected ? _ink : _soft,
-        backgroundColor: selected ? accent : _card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        side: BorderSide(color: selected ? accent : _line),
-        textStyle: _title.copyWith(fontSize: 15, fontFamily: 'Manrope'),
+        child: icon == null
+            ? Text(label, textAlign: TextAlign.center)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: selected ? context.palette.onAccent : accent,
+                  ),
+                  const SizedBox(width: 7),
+                  Flexible(child: Text(label)),
+                ],
+              ),
       ),
-      child: icon == null
-          ? Text(label, textAlign: TextAlign.center)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 18, color: selected ? _ink : accent),
-                const SizedBox(width: 7),
-                Flexible(child: Text(label)),
-              ],
-            ),
-    ),
-  );
+    );
+  }
 
   Widget _nameField(Strings s, String? error) {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: _line),
+      borderSide: BorderSide(color: context.palette.border),
     );
     return TextField(
       key: const ValueKey('day-goal-name'),
@@ -298,17 +314,17 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
       maxLines: 3,
       textCapitalization: TextCapitalization.sentences,
       textInputAction: TextInputAction.done,
-      style: _title.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+      style: context._title.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
       decoration: InputDecoration(
         labelText: s.goalName,
-        labelStyle: _meta.copyWith(fontSize: 16),
+        labelStyle: context._meta.copyWith(fontSize: 16),
         errorText: error,
         counterText: '',
         filled: true,
-        fillColor: _card,
+        fillColor: context.palette.surface,
         border: border,
         enabledBorder: border,
-        prefixIcon: const Icon(Icons.flag_outlined, color: _lavender),
+        prefixIcon: Icon(Icons.flag_outlined, color: context.palette.accent),
       ),
       onChanged: (_) => setState(() => _manual = true),
     );
@@ -326,7 +342,7 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
     };
     return [
       const SizedBox(height: 16),
-      Text(s.dayGoalMinutes, style: _title),
+      Text(s.dayGoalMinutes, style: context._title),
       const SizedBox(height: 6),
       Wrap(
         spacing: 7,
@@ -342,7 +358,7 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
         ],
       ),
       const SizedBox(height: 16),
-      Text(s.goalPrefs, style: _title),
+      Text(s.goalPrefs, style: context._title),
       const SizedBox(height: 6),
       Wrap(
         spacing: 7,
@@ -359,14 +375,14 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
                 }
               }),
               icon: choice.value.$2,
-              accent: _mint,
+              accent: context.palette.mint,
             ),
         ],
       ),
       const SizedBox(height: 6),
       Text(
         choices[_preferences.lastOrNull]?.$3 ?? s.goalPrefsHint,
-        style: _meta,
+        style: context._meta,
       ),
     ];
   }
@@ -375,10 +391,10 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
     children: [
       SwitchListTile.adaptive(
         key: const ValueKey('goal-reminders'),
-        title: Text(s.goalRemindDays, style: _title),
+        title: Text(s.goalRemindDays, style: context._title),
         value: _notify,
-        activeTrackColor: _lavender,
-        activeThumbColor: _ink,
+        activeTrackColor: context.palette.accent,
+        activeThumbColor: context.palette.onAccent,
         onChanged: (v) {
           _focus.unfocus();
           setState(() => _notify = v);
@@ -402,7 +418,7 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
               if (_weekdays == 0)
                 _RepeatNote(s.planChooseDays, error: true)
               else
-                Text(s.goalRemindHint, style: _meta),
+                Text(s.goalRemindHint, style: context._meta),
             ],
           ),
         ),
@@ -418,7 +434,7 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
           icon: _sound == 'silent'
               ? Icons.volume_off_outlined
               : Icons.music_note_rounded,
-          color: _mint,
+          color: context.palette.mint,
           label: s.alertSound,
           value: soundLabel(s, widget.store, _sound),
           onTap: _chooseSound,
@@ -453,7 +469,7 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
             const SizedBox(height: 8),
             _nameField(s, nameError),
             const SizedBox(height: 16),
-            Text(s.goalArea, style: _title),
+            Text(s.goalArea, style: context._title),
             const SizedBox(height: 6),
             if (!visible) _RepeatNote(s.goalInactive),
             Wrap(
@@ -467,12 +483,12 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
                     _area.id == a.id,
                     () => _select(a, walk: a.id == 'sport'),
                     icon: areaIcon(a.id, icon: a.icon),
-                    accent: areaColor(a.id),
+                    accent: areaColor(a.id, context.palette),
                   ),
               ],
             ),
             const SizedBox(height: 16),
-            Text(s.dayGoalFrequency, style: _title),
+            Text(s.dayGoalFrequency, style: context._title),
             const SizedBox(height: 6),
             Row(
               children: [
@@ -491,7 +507,7 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
               ],
             ),
             const SizedBox(height: 16),
-            Text(s.goalRuleTitle, style: _title),
+            Text(s.goalRuleTitle, style: context._title),
             const SizedBox(height: 8),
             if (_area.id == 'sport') ...[
               _Segments<_GoalMode>(
@@ -514,7 +530,10 @@ class _WeeklyGoalEditorState extends State<_WeeklyGoalEditor> {
               TextButton(
                 key: const ValueKey('day-goal-remove'),
                 onPressed: _confirmEnd,
-                child: Text(s.goalEnd, style: const TextStyle(color: _rose)),
+                child: Text(
+                  s.goalEnd,
+                  style: TextStyle(color: context.palette.pink),
+                ),
               ),
             ],
           ],

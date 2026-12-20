@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 
 const languageNames = {
   'uk': 'Українська',
@@ -49,7 +50,7 @@ Future<void> chooseLanguage(BuildContext context) async {
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 480),
     showDragHandle: true,
-    backgroundColor: const Color(0xff171c31),
+    backgroundColor: context.palette.raised,
     builder: (_) => const _LanguagePicker(),
   );
   if (!context.mounted || selection == null) return;
@@ -107,7 +108,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
         hintText: s.searchLanguage,
         prefixIcon: short ? null : const Icon(Icons.search_rounded),
         filled: true,
-        fillColor: const Color(0xff242941),
+        fillColor: context.palette.field,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -130,8 +131,8 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                     ? const Icon(Icons.language)
                     : Text(
                         item.key.toUpperCase(),
-                        style: const TextStyle(
-                          color: Color(0xffa6acca),
+                        style: TextStyle(
+                          color: context.palette.muted,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),

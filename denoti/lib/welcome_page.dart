@@ -4,16 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'build_info.dart';
 import 'l10n/generated/strings.dart';
+import 'ui/app_theme.dart';
 import 'ui/languages.dart';
 import 'ui/native_services.dart';
 import 'ui/storage_page.dart';
-
-const _bg = Color(0xff0c1020);
-const _white = Color(0xfff6f6ff);
-const _muted = Color(0xffbdc4dd);
-const _accent = Color(0xffc2b0ff);
-const _mint = Color(0xff76ddc1);
-const _divider = Color(0xff2b314a);
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key, required this.onStart});
@@ -155,7 +149,7 @@ class _Scene extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image.asset(
-          'assets/landscape.png',
+          context.palette.cover,
           matchTextDirection: true,
           fit: BoxFit.cover,
           alignment: wide ? const Alignment(.63, 0) : const Alignment(.42, 0),
@@ -164,25 +158,18 @@ class _Scene extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: wide
-                  ? AlignmentDirectional.centerStart
-                  : Alignment.topCenter,
-              end: wide
-                  ? AlignmentDirectional.centerEnd
-                  : Alignment.bottomCenter,
-              colors: wide
-                  ? const [
-                      Color(0x110C1020),
-                      Colors.transparent,
-                      Color(0x220C1020),
-                    ]
-                  : const [
-                      Color(0x550C1020),
-                      Colors.transparent,
-                      Colors.transparent,
-                      _bg,
-                    ],
-              stops: wide ? null : const [0, .38, .78, 1],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                context.palette.background.withValues(alpha: .94),
+                context.palette.background.withValues(alpha: .74),
+                context.palette.background.withValues(alpha: 0),
+                context.palette.background.withValues(alpha: 0),
+                context.palette.background.withValues(alpha: wide ? .16 : 1),
+              ],
+              stops: wide
+                  ? const [0, .1, .31, .85, 1]
+                  : const [0, .22, .55, .78, 1],
             ),
           ),
         ),
@@ -219,11 +206,8 @@ class _Scene extends StatelessWidget {
                           fontSize: wide ? 31 : 27,
                           height: 36 / 27,
                           fontWeight: FontWeight.w800,
-                          color: _white,
+                          color: context.palette.text,
                           letterSpacing: -.54,
-                          shadows: const [
-                            Shadow(blurRadius: 16, color: Color(0x66000022)),
-                          ],
                         ),
                       ),
                       Text(
@@ -232,10 +216,10 @@ class _Scene extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textScaler: TextScaler.noScaling,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: _muted,
+                          color: context.palette.muted,
                         ),
                       ),
                     ],
@@ -248,11 +232,11 @@ class _Scene extends StatelessWidget {
                     key: const ValueKey('welcome-language'),
                     onPressed: onLanguage,
                     style: TextButton.styleFrom(
-                      foregroundColor: _white,
-                      backgroundColor: const Color(0x8031375d),
+                      foregroundColor: context.palette.text,
+                      backgroundColor: context.palette.raised,
                       minimumSize: const Size(64, 36),
                       padding: const EdgeInsets.symmetric(horizontal: 11),
-                      side: const BorderSide(color: Color(0x4dc2b0ff)),
+                      side: BorderSide(color: context.palette.border),
                     ),
                     icon: const Icon(Icons.language_rounded, size: 18),
                     label: Text(
@@ -304,7 +288,7 @@ class _Intro extends StatelessWidget {
                   ? 38
                   : 35,
               height: 43 / 35,
-              color: _white,
+              color: context.palette.text,
               fontWeight: FontWeight.w800,
               letterSpacing: -.7,
             ),
@@ -313,14 +297,14 @@ class _Intro extends StatelessWidget {
         SizedBox(height: compact ? 14 : 24),
         _Feature(
           icon: Icons.sentiment_satisfied_alt_rounded,
-          color: _accent,
+          color: context.palette.accent,
           title: s.welcomeJournal,
           detail: s.welcomeJournalDetail,
         ),
         SizedBox(height: gap),
         _Feature(
           icon: Icons.check_circle_outline_rounded,
-          color: _mint,
+          color: context.palette.mint,
           title: s.welcomePlans,
           detail: hasAppleServices
               ? s.welcomePlansDetail
@@ -329,36 +313,36 @@ class _Intro extends StatelessWidget {
         SizedBox(height: gap),
         _Feature(
           icon: Icons.bar_chart_rounded,
-          color: const Color(0xffffd598),
+          color: context.palette.gold,
           title: s.welcomeStats,
           detail: s.welcomeStatsDetail,
         ),
         SizedBox(height: compact ? 14 : 24),
         Material(
-          color: const Color(0xff171d32),
+          color: context.palette.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: _divider),
+            side: BorderSide(color: context.palette.border),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               _Feature(
                 icon: platform.storageIcon,
-                color: _mint,
+                color: context.palette.mint,
                 title: platform.localTitle(s),
                 detail: s.localDetail,
                 inset: compact ? 8 : 12,
               ),
-              const Divider(
+              Divider(
                 height: 1,
                 indent: 50,
                 endIndent: 16,
-                color: _divider,
+                color: context.palette.border,
               ),
               _Feature(
                 icon: Icons.cloud_outlined,
-                color: _accent,
+                color: context.palette.accent,
                 title: s.sync,
                 detail: '${s.syncDetail}\n${s.syncPrivacy}',
                 inset: compact ? 8 : 12,
@@ -421,7 +405,7 @@ class _Feature extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       fontSize: highlight ? 16 : 15,
                       height: 1.32,
-                      color: _white,
+                      color: context.palette.text,
                     ),
                   ),
                   SizedBox(height: highlight ? 4 : 2),
@@ -431,17 +415,17 @@ class _Feature extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       fontSize: highlight ? 14 : 13,
                       height: 1.38,
-                      color: _muted,
+                      color: context.palette.muted,
                     ),
                   ),
                 ],
               ),
             ),
             if (onTap != null)
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 21,
-                color: Color(0xff969fbd),
+                color: context.palette.faint,
               ),
           ],
         ),

@@ -114,7 +114,10 @@ class _CustomRepeatState extends State<_CustomRepeat> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(s.repeatEvery, style: _meta.copyWith(fontSize: 15)),
+                  Text(
+                    s.repeatEvery,
+                    style: context._meta.copyWith(fontSize: 15),
+                  ),
                   const SizedBox(height: 7),
                   Row(
                     children: [
@@ -133,7 +136,7 @@ class _CustomRepeatState extends State<_CustomRepeat> {
                           RepeatUnit.once => throw StateError(
                             'Expected a repeating unit',
                           ),
-                        }, style: _title),
+                        }, style: context._title),
                       ),
                     ],
                   ),
@@ -144,7 +147,7 @@ class _CustomRepeatState extends State<_CustomRepeat> {
         ),
         const SizedBox(height: 20),
         if (_unit == RepeatUnit.week) ...[
-          Text(s.repeatOnDays, style: _title),
+          Text(s.repeatOnDays, style: context._title),
           const SizedBox(height: 12),
           _Weekdays(
             prefix: 'repeat-weekday',
@@ -159,7 +162,7 @@ class _CustomRepeatState extends State<_CustomRepeat> {
             error: rule == null,
           ),
         ] else if (_unit == RepeatUnit.month) ...[
-          Text(s.repeatDayOfMonth, style: _title),
+          Text(s.repeatDayOfMonth, style: context._title),
           const SizedBox(height: 12),
           _RepeatGroup(
             children: [
@@ -204,7 +207,7 @@ class _CustomRepeatState extends State<_CustomRepeat> {
           id: 'repeat-end',
           icon: Icons.event_available_rounded,
           label: s.repeatEnd,
-          color: _mint,
+          color: context.palette.mint,
           detail: _endText(s, _until, _count),
           onTap: _chooseEnd,
         ),
@@ -260,8 +263,11 @@ class _RepeatSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xff142d33),
-        border: Border.all(color: const Color(0xff24504e)),
+        color: Color.alphaBlend(
+          context.palette.mint.withValues(alpha: .08),
+          context.palette.surface,
+        ),
+        border: Border.all(color: context.palette.mint.withValues(alpha: .3)),
         borderRadius: BorderRadius.circular(19),
       ),
       child: Padding(
@@ -269,18 +275,26 @@ class _RepeatSummary extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.sync_rounded, color: _mint, size: 22),
+            Icon(Icons.sync_rounded, color: context.palette.mint, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: _meta.copyWith(color: _mint)),
+                  Text(
+                    label,
+                    style: context._meta.copyWith(color: context.palette.mint),
+                  ),
                   const SizedBox(height: 5),
-                  Text(value, style: _title),
+                  Text(value, style: context._title),
                   if (detail case final text?) ...[
                     const SizedBox(height: 6),
-                    Text(text, style: _meta.copyWith(color: _mint)),
+                    Text(
+                      text,
+                      style: context._meta.copyWith(
+                        color: context.palette.mint,
+                      ),
+                    ),
                   ],
                 ],
               ),

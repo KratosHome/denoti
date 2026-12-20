@@ -1230,6 +1230,30 @@ class StringsId extends Strings {
   String get retry => 'Coba lagi';
 
   @override
+  String get themeTitle => 'Tema';
+
+  @override
+  String get themeMoon => 'Malam purnama';
+
+  @override
+  String get themeAurora => 'Aurora';
+
+  @override
+  String get themeEmber => 'Bara';
+
+  @override
+  String get themeCoast => 'Pesisir';
+
+  @override
+  String get themeSakura => 'Sakura';
+
+  @override
+  String get themeCarpathians => 'Karpatia';
+
+  @override
+  String get themeNewYear => 'Tahun Baru';
+
+  @override
   String get language => 'Bahasa';
 
   @override

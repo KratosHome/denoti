@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'build_info.dart';
 import 'data/journal_store.dart';
 import 'l10n/generated/strings.dart';
+import 'ui/app_theme.dart';
+import 'ui/theme_picker.dart';
 import 'ui/area_card.dart';
 import 'ui/area_settings.dart';
 import 'ui/area_style.dart';
@@ -22,17 +24,6 @@ import 'ui/notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'ui/period_history.dart';
 import 'ui/plans_page.dart' show AreaTasks;
 import 'ui/tracker_settings.dart';
-
-const _bg = Color(0xff0c1020);
-const _accent = Color(0xffc2b0ff);
-const _ink = Color(0xff211a3f);
-const _muted = Color(0xffbdc4dd);
-const _white = Color(0xfff6f6ff);
-const _title = TextStyle(
-  color: _white,
-  fontSize: 17,
-  fontWeight: FontWeight.w700,
-);
 
 class DayPage extends StatefulWidget {
   const DayPage({
@@ -67,6 +58,12 @@ class DayPage extends StatefulWidget {
 }
 
 class _DayPageState extends State<DayPage> {
+  TextStyle get _title => TextStyle(
+    color: context.palette.text,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+  );
+
   final _noteFocus = FocusNode();
   final _creationNotice = GlobalKey();
   Area? _created;
@@ -448,11 +445,11 @@ class _DayPageState extends State<DayPage> {
               ? s.savedState
               : null,
           child: Material(
-            color: active ? _accent : const Color(0xff141b34),
+            color: active ? context.palette.accent : context.palette.field,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(context.palette.radius * .7),
               side: BorderSide(
-                color: active ? _accent : const Color(0xff303856),
+                color: active ? context.palette.accent : context.palette.border,
               ),
             ),
             clipBehavior: Clip.antiAlias,
@@ -474,13 +471,19 @@ class _DayPageState extends State<DayPage> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: active ? _ink : _muted,
+                          color: active
+                              ? context.palette.onAccent
+                              : context.palette.muted,
                         ),
                       ),
                     ),
                     Text(
                       DateFormat.d(s.localeName).format(date),
-                      style: _title.copyWith(color: active ? _ink : _white),
+                      style: _title.copyWith(
+                        color: active
+                            ? context.palette.onAccent
+                            : context.palette.text,
+                      ),
                     ),
                     SizedBox(
                       height: 11,
@@ -492,10 +495,12 @@ class _DayPageState extends State<DayPage> {
                               radius: 2.5,
                               backgroundColor: draft
                                   ? (active
-                                        ? const Color(0xff874902)
-                                        : const Color(0xfff8cd86))
+                                        ? context.palette.onAccent
+                                        : context.palette.gold)
                                   : filled
-                                  ? (active ? _ink : const Color(0xff76ddc1))
+                                  ? (active
+                                        ? context.palette.onAccent
+                                        : context.palette.mint)
                                   : Colors.transparent,
                             ),
                           if (count > 0) ...[
@@ -504,7 +509,9 @@ class _DayPageState extends State<DayPage> {
                               Icons.sticky_note_2_rounded,
                               key: ValueKey('day-notes-marker-$offset'),
                               size: 11,
-                              color: active ? _ink : const Color(0xff92bcff),
+                              color: active
+                                  ? context.palette.onAccent
+                                  : context.palette.blue,
                             ),
                           ],
                         ],
@@ -548,53 +555,82 @@ class _DayPageState extends State<DayPage> {
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        Text(
-                          '${s.buildLabel} $buildVersion',
-                          key: const ValueKey('day-build'),
-                          style: const TextStyle(
-                            color: _muted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.palette.background.withValues(
+                              alpha: .85,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            '${s.buildLabel} $buildVersion',
+                            key: const ValueKey('day-build'),
+                            style: TextStyle(
+                              color: context.palette.text,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
+                        if (_drafts[_day]?.sameJournalAs(
+                              _saved[_day] ?? const DaySnapshot(),
+                            ) ==
+                            false)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 6,
+                              horizontal: 10,
+                            ),
+                            constraints: const BoxConstraints(maxWidth: 120),
+                            decoration: BoxDecoration(
+                              color: context.palette.surface,
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: context.palette.gold.withValues(
+                                  alpha: .48,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              s.draft,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: context.palette.gold,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                     Text(
                       '$prefix${DateFormat.MMMMd(s.localeName).format(_day)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: _white,
+                        color: context.palette.text,
                       ),
                     ),
                   ],
                 ),
               ),
-              if (_drafts[_day]?.sameJournalAs(
-                    _saved[_day] ?? const DaySnapshot(),
-                  ) ==
-                  false)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 6,
-                    horizontal: 10,
+              IconButton(
+                key: const ValueKey('day-theme'),
+                tooltip: s.themeTitle,
+                icon: const Icon(Icons.palette_outlined),
+                style: IconButton.styleFrom(
+                  backgroundColor: context.palette.surface.withValues(
+                    alpha: .91,
                   ),
-                  constraints: const BoxConstraints(maxWidth: 120),
-                  decoration: BoxDecoration(
-                    color: const Color(0xef2b2530),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xff755742)),
-                  ),
-                  child: Text(
-                    s.draft,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Color(0xffffd99d),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  foregroundColor: context.palette.accent,
+                  minimumSize: const Size.square(44),
                 ),
+                onPressed: () => showThemePicker(context),
+              ),
               if (_dirty ||
                   _saved[_day]?.hasJournalEntry == true ||
                   _olderDrafts.isNotEmpty)
@@ -605,8 +641,10 @@ class _DayPageState extends State<DayPage> {
                     tooltip: s.dayActions,
                     icon: const Icon(Icons.more_horiz_rounded),
                     style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xee222641),
-                      foregroundColor: _white,
+                      backgroundColor: context.palette.surface.withValues(
+                        alpha: .91,
+                      ),
+                      foregroundColor: context.palette.text,
                     ),
                     onPressed: _actions,
                   ),
@@ -649,8 +687,8 @@ class _DayPageState extends State<DayPage> {
                   if (mood != null)
                     Text(
                       ratingLabel(s, AreaScale.faces, mood),
-                      style: const TextStyle(
-                        color: _accent,
+                      style: TextStyle(
+                        color: context.palette.accent,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -704,12 +742,16 @@ class _DayPageState extends State<DayPage> {
               minLines: 3,
               maxLines: 9,
               textCapitalization: TextCapitalization.sentences,
-              cursorColor: _accent,
-              style: const TextStyle(color: _white, fontSize: 16, height: 1.5),
+              cursorColor: context.palette.accent,
+              style: TextStyle(
+                color: context.palette.text,
+                fontSize: 16,
+                height: 1.5,
+              ),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 hintText: s.noteHint,
-                hintStyle: const TextStyle(color: Color(0xff9ca6c3)),
+                hintStyle: TextStyle(color: context.palette.faint),
                 isCollapsed: true,
               ),
               onChanged: (text) => _update(
@@ -787,7 +829,7 @@ class _DayPageState extends State<DayPage> {
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
             style: TextButton.styleFrom(
-              foregroundColor: _accent,
+              foregroundColor: context.palette.accent,
               padding: const EdgeInsets.symmetric(horizontal: 4),
             ),
             onPressed: () =>
@@ -881,8 +923,8 @@ class _DayPageState extends State<DayPage> {
         icon: const Icon(Icons.add_rounded),
         label: Text(s.addArea),
         style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xff222941),
-          foregroundColor: _accent,
+          backgroundColor: context.palette.raised,
+          foregroundColor: context.palette.accent,
           minimumSize: const Size.fromHeight(48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -926,11 +968,15 @@ class _DayPageState extends State<DayPage> {
     final style = FilledButton.styleFrom(
       minimumSize: Size(0, height),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      backgroundColor: clearing ? const Color(0xffffacbb) : _accent,
-      foregroundColor: _ink,
-      disabledBackgroundColor: const Color(0xff383652),
-      disabledForegroundColor: const Color(0xffbdb8d6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.palette.radius * .8),
+      ),
+      backgroundColor: clearing
+          ? context.palette.danger
+          : context.palette.accent,
+      foregroundColor: context.palette.onAccent,
+      disabledBackgroundColor: context.palette.softAccent,
+      disabledForegroundColor: context.palette.muted,
       textStyle: const TextStyle(
         fontFamily: 'Manrope',
         fontSize: 16,
@@ -938,9 +984,9 @@ class _DayPageState extends State<DayPage> {
       ),
     );
     return Container(
-      decoration: const BoxDecoration(
-        color: _bg,
-        border: Border(top: BorderSide(color: Color(0xff252c46))),
+      decoration: BoxDecoration(
+        color: context.palette.background,
+        border: Border(top: BorderSide(color: context.palette.border)),
       ),
       padding: EdgeInsets.symmetric(vertical: keyboard ? 5 : 12),
       child: Column(
@@ -955,9 +1001,9 @@ class _DayPageState extends State<DayPage> {
                   Expanded(
                     child: Text(
                       full ? s.mediaNoSpace : s.dayDraftError,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xffffa1b4),
+                        color: context.palette.danger,
                       ),
                     ),
                   ),
@@ -976,10 +1022,7 @@ class _DayPageState extends State<DayPage> {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
                   s.dayInvalidFields,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xffffa1b4),
-                  ),
+                  style: TextStyle(fontSize: 13, color: context.palette.danger),
                 ),
               ),
             ),
@@ -989,17 +1032,17 @@ class _DayPageState extends State<DayPage> {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle_outline_rounded,
-                        color: Color(0xff86e6c8),
+                        color: context.palette.mint,
                         size: 21,
                       ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           s.savedState,
-                          style: const TextStyle(
-                            color: Color(0xff86e6c8),
+                          style: TextStyle(
+                            color: context.palette.mint,
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
                           ),
@@ -1125,28 +1168,8 @@ class _DayPageState extends State<DayPage> {
           top: 0,
           left: 0,
           right: 0,
-          height: 175 + top,
-          child: Image.asset(
-            'assets/landscape.png',
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
-          ),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 176 + top,
-          child: const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x550c1020), Color(0x330c1020), _bg],
-                stops: [0, .5, 1],
-              ),
-            ),
-          ),
+          height: 164 + top,
+          child: const _DayLandscape(),
         ),
         SafeArea(
           bottom: false,
@@ -1196,6 +1219,71 @@ class _DayPageState extends State<DayPage> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _DayLandscape extends StatelessWidget {
+  const _DayLandscape();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1000),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth > 580;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  p.image,
+                  matchTextDirection: true,
+                  alignment: const Alignment(.65, -.28),
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: AlignmentDirectional.centerStart,
+                      end: AlignmentDirectional.centerEnd,
+                      colors: [
+                        p.background.withValues(alpha: wide ? 1 : .92),
+                        p.background.withValues(alpha: .77),
+                        p.background.withValues(alpha: 0),
+                        if (wide) p.background.withValues(alpha: 0),
+                        if (wide) p.background,
+                      ],
+                      stops: wide
+                          ? const [0, .22, .54, .90, 1]
+                          : const [0, .32, .76],
+                    ),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        p.background.withValues(alpha: .50),
+                        p.background.withValues(alpha: 0),
+                        p.background.withValues(alpha: .10),
+                        p.background,
+                      ],
+                      stops: const [0, .22, .5, 1],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

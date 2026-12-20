@@ -45,6 +45,7 @@ class _ArchiveDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final entry = data.entries[day];
     final media = data.attachments[day] ?? const <DayAttachment>[];
@@ -69,14 +70,14 @@ class _ArchiveDay extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(4, 4, 8, 10),
                   child: Row(
                     children: [
-                      const BackButton(
+                      BackButton(
                         key: ValueKey('archive-close'),
-                        color: _accent,
+                        color: palette.accent,
                       ),
                       Expanded(
                         child: Text(
                           s.calendarDayDetails,
-                          style: _heading.copyWith(fontSize: 23),
+                          style: palette.heading.copyWith(fontSize: 23),
                         ),
                       ),
                       if (editable)
@@ -84,7 +85,10 @@ class _ArchiveDay extends StatelessWidget {
                           key: const ValueKey('archive-edit'),
                           tooltip: s.editDay,
                           onPressed: () => Navigator.pop(context, day),
-                          icon: const Icon(Icons.edit_outlined, color: _accent),
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            color: palette.accent,
+                          ),
                         ),
                     ],
                   ),
@@ -109,10 +113,10 @@ class _ArchiveDay extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(3, 16, 3, 0),
                             child: Text(
                               entry.note,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 height: 1.55,
-                                color: Color(0xffeef0fc),
+                                color: palette.text,
                               ),
                             ),
                           ),
@@ -124,11 +128,12 @@ class _ArchiveDay extends StatelessWidget {
                           ),
                         if (areas.isNotEmpty) ...[
                           const SizedBox(height: 20),
-                          Text(s.areas, style: _heading),
+                          Text(s.areas, style: palette.heading),
                           const SizedBox(height: 10),
                           ValueListenableBuilder(
                             valueListenable: data.store.noteAreasRevision,
-                            builder: (_, _, _) => _areas(s, number, areas),
+                            builder: (_, _, _) =>
+                                _areas(context, s, number, areas),
                           ),
                         ],
                         if (!editable)
@@ -136,14 +141,17 @@ class _ArchiveDay extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 18),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.visibility_outlined,
-                                  color: _muted,
+                                  color: palette.muted,
                                   size: 18,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text(s.dayReadOnly, style: _sub),
+                                  child: Text(
+                                    s.dayReadOnly,
+                                    style: palette.sub,
+                                  ),
                                 ),
                               ],
                             ),
@@ -158,8 +166,8 @@ class _ArchiveDay extends StatelessWidget {
                     child: FilledButton.icon(
                       key: const ValueKey('archive-week'),
                       style: FilledButton.styleFrom(
-                        backgroundColor: _accent,
-                        foregroundColor: _ink,
+                        backgroundColor: palette.accent,
+                        foregroundColor: palette.onAccent,
                         minimumSize: const Size.fromHeight(50),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -185,7 +193,12 @@ class _ArchiveDay extends StatelessWidget {
     );
   }
 
-  Widget _areas(Strings s, NumberFormat number, List<(Area, AreaEntry)> areas) {
+  Widget _areas(
+    BuildContext context,
+    Strings s,
+    NumberFormat number,
+    List<(Area, AreaEntry)> areas,
+  ) {
     Map<String, int> counts;
     try {
       counts = data.store.noteCountsByArea();
@@ -193,12 +206,14 @@ class _ArchiveDay extends StatelessWidget {
       counts = const {};
     }
     return _panel(
+      context,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (index, (area, value)) in areas.indexed) ...[
-            if (index > 0) const Divider(height: 24, color: Color(0xff303750)),
+            if (index > 0) Divider(height: 24, color: context.palette.border),
             _areaPreview(
+              context,
               s,
               number,
               area,
@@ -229,25 +244,26 @@ class _DayHeader extends StatelessWidget {
   final int? mood;
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
-    final color = _moodColors[mood ?? 0];
+    final color = palette.mood(mood ?? 0);
     final locale = s.localeName;
     final weekday = DateFormat.EEEE(locale).format(day);
     return Container(
       constraints: const BoxConstraints(minHeight: 150),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xff15192f),
-        image: const DecorationImage(
-          image: AssetImage('assets/landscape.png'),
-          colorFilter: ColorFilter.mode(Color(0x26090c1b), BlendMode.srcOver),
+        color: palette.background,
+        image: DecorationImage(
+          image: AssetImage(palette.cover),
+          opacity: palette.light ? .32 : .4,
           fit: BoxFit.cover,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(palette.radius),
       ),
       foregroundDecoration: BoxDecoration(
-        border: Border.all(color: const Color(0xff353c56)),
-        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(palette.radius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,23 +271,27 @@ class _DayHeader extends StatelessWidget {
         children: [
           Text(
             DateFormat.yMMMMd(locale).format(day),
-            style: _heading.copyWith(
+            style: palette.heading.copyWith(
               fontSize: 22,
-              shadows: const [Shadow(color: Colors.black87, blurRadius: 8)],
+              shadows: palette.light
+                  ? null
+                  : const [Shadow(color: Colors.black87, blurRadius: 8)],
             ),
           ),
           const SizedBox(height: 4),
           Text(
             _dateLabel(weekday, s),
-            style: _sub.copyWith(
-              color: const Color(0xffeceaff),
-              shadows: const [Shadow(color: Colors.black87, blurRadius: 6)],
+            style: palette.sub.copyWith(
+              color: palette.text,
+              shadows: palette.light
+                  ? null
+                  : const [Shadow(color: Colors.black87, blurRadius: 6)],
             ),
           ),
           const SizedBox(height: 20),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xd9101528),
+              color: palette.raised.withValues(alpha: .90),
               borderRadius: BorderRadius.circular(13),
             ),
             child: Padding(
@@ -286,7 +306,10 @@ class _DayHeader extends StatelessWidget {
                   Flexible(
                     child: Text(
                       _mood(s, mood),
-                      style: _heading.copyWith(fontSize: 15, color: color),
+                      style: palette.heading.copyWith(
+                        fontSize: 15,
+                        color: color,
+                      ),
                     ),
                   ),
                 ],

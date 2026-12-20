@@ -183,20 +183,20 @@ class _PlanEditorState extends State<_PlanEditor> {
         if (widget.store.wouldRemovePlanWork(item, draft)) {
           final confirmed = await showDialog<bool>(
             context: context,
-            builder: (dialog) => AlertDialog(
+            builder: (context) => AlertDialog(
               scrollable: true,
-              backgroundColor: _card,
-              title: Text(s.planEdit, style: _title),
+              backgroundColor: context.palette.surface,
+              title: Text(s.planEdit, style: context._title),
               content: Text(s.workScheduleConfirm),
               actions: [
                 TextButton(
                   key: const ValueKey('work-schedule-cancel'),
-                  onPressed: () => Navigator.pop(dialog, false),
+                  onPressed: () => Navigator.pop(context, false),
                   child: Text(s.cancel),
                 ),
                 FilledButton(
                   key: const ValueKey('work-schedule-confirm'),
-                  onPressed: () => Navigator.pop(dialog, true),
+                  onPressed: () => Navigator.pop(context, true),
                   child: Text(s.save),
                 ),
               ],
@@ -278,16 +278,16 @@ class _PlanEditorState extends State<_PlanEditor> {
                 key: const ValueKey('plan-back'),
                 onPressed: () => Navigator.pop(context),
                 tooltip: s.back,
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: _lavender,
+                  color: context.palette.accent,
                   size: 20,
                 ),
               ),
               Expanded(
                 child: Text(
                   isNew ? s.planNew : s.planEdit,
-                  style: _title.copyWith(
+                  style: context._title.copyWith(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                   ),
@@ -296,7 +296,7 @@ class _PlanEditorState extends State<_PlanEditor> {
             ],
           ),
           const SizedBox(height: 20),
-          Text(s.areaName, style: _title),
+          Text(s.areaName, style: context._title),
           const SizedBox(height: 12),
           _titleInput(s),
           const SizedBox(height: 18),
@@ -360,7 +360,9 @@ class _PlanEditorState extends State<_PlanEditor> {
               label: s.alerts,
               detail: _leadLabel(s, _notifyBefore),
               end: preview?.description(context),
-              color: _notifyBefore == null ? _soft : _mint,
+              color: _notifyBefore == null
+                  ? context.palette.muted
+                  : context.palette.mint,
               icon: _notifyBefore == null
                   ? Icons.notifications_off_outlined
                   : Icons.notifications_active_outlined,
@@ -433,7 +435,7 @@ class _PlanEditorState extends State<_PlanEditor> {
                       : s.repeatNoDates,
                 ),
                 const SizedBox(height: 22),
-                Text(s.alerts, style: _title),
+                Text(s.alerts, style: context._title),
                 const SizedBox(height: 12),
                 _RepeatGroup(
                   children: [
@@ -448,7 +450,9 @@ class _PlanEditorState extends State<_PlanEditor> {
                           0 => Icons.notifications_active_outlined,
                           _ => Icons.schedule_rounded,
                         },
-                        color: lead == option ? _lavender : _soft,
+                        color: lead == option
+                            ? context.palette.accent
+                            : context.palette.muted,
                         selected: lead == option,
                         label: _leadLabel(s, option),
                         onTap: () {
@@ -490,7 +494,7 @@ class _PlanEditorState extends State<_PlanEditor> {
 
   Widget _titleInput(Strings s) {
     final inputBorder = OutlineInputBorder(
-      borderSide: const BorderSide(color: _line),
+      borderSide: BorderSide(color: context.palette.border),
       borderRadius: BorderRadius.circular(16),
     );
     return TextField(
@@ -500,8 +504,8 @@ class _PlanEditorState extends State<_PlanEditor> {
       maxLength: PlanDraft.maxTitleLength,
       textCapitalization: TextCapitalization.sentences,
       textInputAction: TextInputAction.done,
-      style: const TextStyle(
-        color: _text,
+      style: TextStyle(
+        color: context.palette.text,
         fontSize: 16,
         fontWeight: FontWeight.w500,
       ),
@@ -512,12 +516,16 @@ class _PlanEditorState extends State<_PlanEditor> {
       },
       decoration: InputDecoration(
         hintText: s.planNameHint,
-        hintStyle: const TextStyle(color: _soft),
+        hintStyle: TextStyle(color: context.palette.muted),
         errorText: _blank ? s.emptyName : null,
         counterText: '',
-        suffixIcon: const Icon(Icons.edit_outlined, size: 21, color: _lavender),
+        suffixIcon: Icon(
+          Icons.edit_outlined,
+          size: 21,
+          color: context.palette.accent,
+        ),
         filled: true,
-        fillColor: _card,
+        fillColor: context.palette.surface,
         border: inputBorder,
         enabledBorder: inputBorder,
         contentPadding: const EdgeInsets.all(16),
@@ -531,8 +539,8 @@ class _PlanEditorState extends State<_PlanEditor> {
         ? DateFormat.MMMMd(s.localeName)
         : DateFormat.yMMMd(s.localeName);
     return Material(
-      color: _card,
-      shape: _shape,
+      color: context.palette.surface,
+      shape: context._shape,
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -544,9 +552,11 @@ class _PlanEditorState extends State<_PlanEditor> {
                 ? Icons.layers_outlined
                 : areaIcon(area.id, icon: area.icon),
             _chooseArea,
-            color: area == null ? _lavender : areaColor(area.id),
+            color: area == null
+                ? context.palette.accent
+                : areaColor(area.id, context.palette),
           ),
-          const Divider(height: 1, indent: 56, color: _line),
+          Divider(height: 1, indent: 56, color: context.palette.border),
           _row(
             'plan-date',
             s.planDate,
@@ -554,7 +564,7 @@ class _PlanEditorState extends State<_PlanEditor> {
             Icons.calendar_today_outlined,
             widget.single ? null : _chooseDate,
           ),
-          const Divider(height: 1, indent: 56, color: _line),
+          Divider(height: 1, indent: 56, color: context.palette.border),
           _row(
             'plan-time',
             s.planTime,
@@ -570,7 +580,7 @@ class _PlanEditorState extends State<_PlanEditor> {
   Widget _saveButton(String label) => FilledButton(
     key: const ValueKey('plan-save'),
     onPressed: _firstDate?.isAfter(_latest) == false ? _save : null,
-    style: _planActionStyle,
+    style: context._planActionStyle,
     child: Text(label, textAlign: TextAlign.center),
   );
 
@@ -580,8 +590,9 @@ class _PlanEditorState extends State<_PlanEditor> {
     String value,
     IconData icon,
     VoidCallback? onTap, {
-    Color color = _lavender,
+    Color? color,
   }) {
+    color ??= context.palette.accent;
     return InkWell(
       key: ValueKey(key),
       onTap: onTap,
@@ -606,7 +617,7 @@ class _PlanEditorState extends State<_PlanEditor> {
                 flex: 2,
                 child: Text(
                   title,
-                  style: _title.copyWith(
+                  style: context._title.copyWith(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                   ),
@@ -630,9 +641,9 @@ class _PlanEditorState extends State<_PlanEditor> {
                 dimension: 18,
                 child: onTap == null
                     ? null
-                    : const Icon(
+                    : Icon(
                         Icons.chevron_right_rounded,
-                        color: _soft,
+                        color: context.palette.muted,
                         size: 18,
                       ),
               ),
@@ -673,7 +684,10 @@ class _TaskTimeDialogState extends State<_TaskTimeDialog> {
     final title = widget.title ?? s.planTime;
     if (_typing) {
       return TimePickerTheme(
-        data: const TimePickerThemeData(shape: _shape, backgroundColor: _card),
+        data: TimePickerThemeData(
+          shape: context._shape,
+          backgroundColor: context.palette.surface,
+        ),
         child: TimePickerDialog(
           initialTime: _selected,
           initialEntryMode: TimePickerEntryMode.inputOnly,
@@ -692,17 +706,20 @@ class _TaskTimeDialogState extends State<_TaskTimeDialog> {
       children: [
         Row(
           children: [
-            const Icon(Icons.schedule_rounded, color: _lavender),
+            Icon(Icons.schedule_rounded, color: context.palette.accent),
             const SizedBox(width: 10),
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(title, style: _title.copyWith(fontSize: 21)),
+                child: Text(
+                  title,
+                  style: context._title.copyWith(fontSize: 21),
+                ),
               ),
             ),
             IconButton(
               tooltip: labels.inputTimeModeButtonLabel,
-              color: _lavender,
+              color: context.palette.accent,
               icon: const Icon(Icons.keyboard_outlined),
               onPressed: () => setState(() => _typing = true),
             ),
@@ -721,7 +738,7 @@ class _TaskTimeDialogState extends State<_TaskTimeDialog> {
               child: TextButton(
                 key: const ValueKey('plan-time-cancel'),
                 style: TextButton.styleFrom(
-                  foregroundColor: _lavender,
+                  foregroundColor: context.palette.accent,
                   minimumSize: const Size(0, 52),
                 ),
                 onPressed: () => Navigator.pop(context),
@@ -732,7 +749,7 @@ class _TaskTimeDialogState extends State<_TaskTimeDialog> {
             Expanded(
               child: FilledButton(
                 key: const ValueKey('plan-time-done'),
-                style: _planActionStyle.copyWith(
+                style: context._planActionStyle.copyWith(
                   padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
                 ),
                 onPressed: () => Navigator.pop(context, _selected),
@@ -744,8 +761,8 @@ class _TaskTimeDialogState extends State<_TaskTimeDialog> {
       ],
     );
     return Dialog(
-      shape: _shape,
-      backgroundColor: _card,
+      shape: context._shape,
+      backgroundColor: context.palette.surface,
       insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       constraints: const BoxConstraints(maxWidth: 364),
       child: Padding(
@@ -772,13 +789,13 @@ class _TaskTimeDialogState extends State<_TaskTimeDialog> {
         dragDevices: {...scroll.dragDevices, PointerDeviceKind.mouse},
       ),
       child: ios.CupertinoTheme(
-        data: const ios.CupertinoThemeData(
-          brightness: Brightness.dark,
+        data: ios.CupertinoThemeData(
+          brightness: Theme.of(context).brightness,
           textTheme: ios.CupertinoTextThemeData(
             dateTimePickerTextStyle: TextStyle(
               fontFamily: 'Manrope',
               fontWeight: FontWeight.w700,
-              color: _text,
+              color: context.palette.text,
               fontSize: 26,
             ),
           ),
@@ -794,7 +811,7 @@ class _TaskTimeDialogState extends State<_TaskTimeDialog> {
           selectionOverlayBuilder:
               (_, {required columnCount, required selectedIndex}) =>
                   ios.CupertinoPickerDefaultSelectionOverlay(
-                    background: const Color(0x28c2b0ff),
+                    background: context.palette.accent.withValues(alpha: .15),
                     capStartEdge: selectedIndex == 0,
                     capEndEdge: selectedIndex == columnCount - 1,
                   ),
@@ -819,18 +836,21 @@ Future<String?> _pickPlanArea(
     isScrollControlled: true,
     showDragHandle: true,
     constraints: const BoxConstraints(maxWidth: 560),
-    backgroundColor: const Color(0xff101528),
-    builder: (sheet) => SafeArea(
+    backgroundColor: context.palette.surface,
+    builder: (context) => SafeArea(
       top: false,
       child: ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
         children: [
           ListTile(
-            title: Text(s.calendarFilter, style: _title.copyWith(fontSize: 22)),
+            title: Text(
+              s.calendarFilter,
+              style: context._title.copyWith(fontSize: 22),
+            ),
             trailing: IconButton(
               tooltip: s.close,
-              onPressed: () => Navigator.pop(sheet),
+              onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.close_rounded),
             ),
           ),
@@ -842,14 +862,14 @@ Future<String?> _pickPlanArea(
                   : AreaBadge(area.id, icon: area.icon),
               title: Text(area == null ? s.planNoArea : areaTitle(s, area)),
               selected: selected == area?.id,
-              selectedTileColor: _card,
+              selectedTileColor: context.palette.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
               trailing: selected == area?.id
-                  ? const Icon(Icons.check_rounded, color: _lavender)
+                  ? Icon(Icons.check_rounded, color: context.palette.accent)
                   : null,
-              onTap: () => Navigator.pop(sheet, area?.id ?? ''),
+              onTap: () => Navigator.pop(context, area?.id ?? ''),
             ),
         ],
       ),

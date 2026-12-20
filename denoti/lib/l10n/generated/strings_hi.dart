@@ -1227,6 +1227,30 @@ class StringsHi extends Strings {
   String get retry => 'फिर कोशिश करें';
 
   @override
+  String get themeTitle => 'ऐप की थीम';
+
+  @override
+  String get themeMoon => 'चाँदनी रात';
+
+  @override
+  String get themeAurora => 'ध्रुवीय ज्योति';
+
+  @override
+  String get themeEmber => 'अंगारे';
+
+  @override
+  String get themeCoast => 'समुद्र तट';
+
+  @override
+  String get themeSakura => 'चेरी के फूल';
+
+  @override
+  String get themeCarpathians => 'कार्पेथियन पर्वत';
+
+  @override
+  String get themeNewYear => 'नया साल';
+
+  @override
   String get language => 'भाषा';
 
   @override

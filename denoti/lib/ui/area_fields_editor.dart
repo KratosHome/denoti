@@ -3,15 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/area.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'editor_frame.dart';
 
-const _accent = Color(0xffc2b0ff);
-const _card = Color(0xff1a2036);
-const _line = Color(0xff303854);
-const _muted = Color(0xffb7bfd9);
-const _danger = Color(0xffff93a7);
-const _caption = TextStyle(color: _muted, fontSize: 13, height: 1.4);
+TextStyle _caption(BuildContext context) =>
+    TextStyle(color: context.palette.muted, fontSize: 13, height: 1.4);
 
 IconData _icon(AreaFieldKind kind) => switch (kind) {
   AreaFieldKind.number => Icons.tag_rounded,
@@ -19,17 +16,22 @@ IconData _icon(AreaFieldKind kind) => switch (kind) {
   AreaFieldKind.yesNo => Icons.check_circle_outline_rounded,
 };
 
-ButtonStyle _button({bool secondary = false}) => FilledButton.styleFrom(
-  backgroundColor: secondary ? const Color(0xff222942) : _accent,
-  foregroundColor: secondary ? _accent : const Color(0xff211a3f),
-  minimumSize: const Size.fromHeight(50),
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-  textStyle: const TextStyle(
-    fontFamily: 'Manrope',
-    fontSize: 16,
-    fontWeight: FontWeight.w700,
-  ),
-);
+ButtonStyle _button(BuildContext context, {bool secondary = false}) =>
+    FilledButton.styleFrom(
+      backgroundColor: secondary
+          ? context.palette.raised
+          : context.palette.accent,
+      foregroundColor: secondary
+          ? context.palette.accent
+          : context.palette.onAccent,
+      minimumSize: const Size.fromHeight(50),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      textStyle: const TextStyle(
+        fontFamily: 'Manrope',
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ),
+    );
 
 class AreaFieldsEditor extends StatefulWidget {
   const AreaFieldsEditor({
@@ -58,7 +60,7 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
       isScrollControlled: true,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 520),
-      backgroundColor: const Color(0xff101528),
+      backgroundColor: context.palette.background,
       builder: (_) => _FieldSheet(
         areaName: widget.areaName.trim(),
         fields: widget.fields,
@@ -81,7 +83,7 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
       context: context,
       builder: (dialog) => AlertDialog(
         scrollable: true,
-        backgroundColor: _card,
+        backgroundColor: dialog.palette.surface,
         title: Text('${s.areaRemoveField} · ${fieldTitle(s, field)}'),
         content: Text(s.areaRemoveFieldHint),
         actions: [
@@ -93,8 +95,8 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
             key: const ValueKey('confirm-remove-field'),
             onPressed: () => Navigator.pop(dialog, true),
             style: FilledButton.styleFrom(
-              backgroundColor: _danger,
-              foregroundColor: const Color(0xff3d1020),
+              backgroundColor: dialog.palette.danger,
+              foregroundColor: dialog.palette.onAccent,
             ),
             child: Text(s.areaRemoveField),
           ),
@@ -114,11 +116,11 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
       if (unit.isNotEmpty) unit,
     ].join(' · ');
     return Material(
-      color: _card,
+      color: context.palette.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: _line),
+        side: BorderSide(color: context.palette.border),
       ),
       child: Row(
         children: [
@@ -131,7 +133,11 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
                 child: Row(
                   spacing: 10,
                   children: [
-                    Icon(_icon(field.kind), size: 21, color: _accent),
+                    Icon(
+                      _icon(field.kind),
+                      size: 21,
+                      color: context.palette.accent,
+                    ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,14 +150,14 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          Text(subtitle, style: _caption),
+                          Text(subtitle, style: _caption(context)),
                           if (_added == field.id)
                             Semantics(
                               liveRegion: true,
                               child: Text(
                                 s.areaFieldAdded,
-                                style: const TextStyle(
-                                  color: Color(0xff76ddc1),
+                                style: TextStyle(
+                                  color: context.palette.mint,
                                   fontSize: 13,
                                 ),
                               ),
@@ -163,7 +169,7 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
                       Icons.edit_outlined,
                       semanticLabel: s.areaEditField,
                       size: 18,
-                      color: _muted,
+                      color: context.palette.muted,
                     ),
                   ],
                 ),
@@ -173,10 +179,10 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
           IconButton(
             key: ValueKey('remove-field-${field.id}'),
             tooltip: '${s.areaRemoveField} · $title',
-            icon: const Icon(
+            icon: Icon(
               Icons.delete_outline_rounded,
               size: 21,
-              color: _danger,
+              color: context.palette.danger,
             ),
             onPressed: () => _remove(field),
           ),
@@ -195,7 +201,7 @@ class _AreaFieldsEditorState extends State<AreaFieldsEditor> {
         for (final field in widget.fields) _row(s, field),
         FilledButton.icon(
           key: const ValueKey('area-add-field'),
-          style: _button(secondary: true),
+          style: _button(context, secondary: true),
           onPressed: _edit,
           icon: const Icon(Icons.add_rounded),
           label: Text(s.areaAddField, textAlign: TextAlign.center),
@@ -298,24 +304,24 @@ class _FieldSheetState extends State<_FieldSheet> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      labelStyle: const TextStyle(color: _muted),
-      hintStyle: const TextStyle(color: Color(0xff949db9)),
+      labelStyle: TextStyle(color: context.palette.muted),
+      hintStyle: TextStyle(color: context.palette.faint),
       floatingLabelBehavior: FloatingLabelBehavior.always,
       counterText: '',
       errorText: error,
       errorMaxLines: 3,
       filled: true,
-      fillColor: _card,
-      enabledBorder: border(_line),
-      focusedBorder: border(_accent),
-      errorBorder: border(_danger),
-      focusedErrorBorder: border(_danger),
+      fillColor: context.palette.surface,
+      enabledBorder: border(context.palette.border),
+      focusedBorder: border(context.palette.accent),
+      errorBorder: border(context.palette.danger),
+      focusedErrorBorder: border(context.palette.danger),
     );
   }
 
   Widget _choice(Strings s, AreaFieldKind kind, bool vertical) {
     final selected = _kind == kind;
-    final color = selected ? _accent : _muted;
+    final color = selected ? context.palette.accent : context.palette.muted;
     final icon = Icon(_icon(kind), size: 22, color: color);
     final title = Text(
       fieldKindTitle(s, kind),
@@ -326,10 +332,12 @@ class _FieldSheetState extends State<_FieldSheet> {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? const Color(0xff30294b) : _card,
+        color: selected ? context.palette.softAccent : context.palette.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
-          side: BorderSide(color: selected ? _accent : _line),
+          side: BorderSide(
+            color: selected ? context.palette.accent : context.palette.border,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -372,7 +380,7 @@ class _FieldSheetState extends State<_FieldSheet> {
     };
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: _card,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Padding(
@@ -381,7 +389,7 @@ class _FieldSheetState extends State<_FieldSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 6,
           children: [
-            Text(s.areaFieldSample, style: _caption),
+            Text(s.areaFieldSample, style: _caption(context)),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               spacing: 12,
@@ -400,8 +408,8 @@ class _FieldSheetState extends State<_FieldSheet> {
                   flex: 2,
                   child: Text(
                     sample,
-                    style: const TextStyle(
-                      color: _accent,
+                    style: TextStyle(
+                      color: context.palette.accent,
                       fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.end,
@@ -434,7 +442,7 @@ class _FieldSheetState extends State<_FieldSheet> {
                     ),
                   ),
                   if (widget.areaName.isNotEmpty)
-                    Text(widget.areaName, style: _caption),
+                    Text(widget.areaName, style: _caption(context)),
                 ],
               ),
             ),
@@ -442,8 +450,8 @@ class _FieldSheetState extends State<_FieldSheet> {
               key: const ValueKey('field-cancel'),
               tooltip: s.close,
               style: IconButton.styleFrom(
-                backgroundColor: _card,
-                foregroundColor: _muted,
+                backgroundColor: context.palette.surface,
+                foregroundColor: context.palette.muted,
               ),
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.close_rounded, size: 20),
@@ -511,7 +519,7 @@ class _FieldSheetState extends State<_FieldSheet> {
         const SizedBox(height: 16),
         _preview(s),
         const SizedBox(height: 10),
-        Text(s.areaFieldOptional, style: _caption),
+        Text(s.areaFieldOptional, style: _caption(context)),
       ],
     );
   }
@@ -521,7 +529,7 @@ class _FieldSheetState extends State<_FieldSheet> {
     final s = Strings.of(context);
     final save = FilledButton(
       key: const ValueKey('field-save'),
-      style: _button(),
+      style: _button(context),
       onPressed: _save,
       child: Text(
         widget.original == null ? s.areaAddField : s.save,

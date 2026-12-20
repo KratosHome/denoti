@@ -3,22 +3,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 
-const _lavender = Color(0xffc2b0ff);
-const _card = Color(0xff181d32);
-const _border = Color(0xff303854);
-const _secondary = Color(0xffbdc4dd);
 const _bold = TextStyle(fontWeight: FontWeight.w800);
 
 enum _Target {
-  task(Icons.check_circle_outline_rounded, _lavender),
-  area(Icons.layers_outlined, Color(0xff76ddc1)),
-  day(Icons.calendar_month_outlined, Color(0xff92bcff));
+  task(Icons.check_circle_outline_rounded),
+  area(Icons.layers_outlined),
+  day(Icons.calendar_month_outlined);
 
-  const _Target(this.icon, this.color);
+  const _Target(this.icon);
   final IconData icon;
-  final Color color;
+
+  Color color(AppTheme palette) => switch (this) {
+    task => palette.accent,
+    area => palette.mint,
+    day => palette.blue,
+  };
 
   String title(Strings s) => switch (this) {
     task => s.noteLinkTask,
@@ -101,7 +103,7 @@ class NoteLinksBar extends StatelessWidget {
     final s = Strings.of(context);
     final next = await showModalBottomSheet<NoteLinks>(
       context: context,
-      backgroundColor: _card,
+      backgroundColor: context.palette.surface,
       constraints: const BoxConstraints(maxWidth: 560),
       useSafeArea: true,
       isScrollControlled: true,
@@ -130,14 +132,17 @@ class NoteLinksBar extends StatelessWidget {
               ),
               Text(
                 s.noteLinkHint,
-                style: const TextStyle(color: _secondary, fontSize: 15),
+                style: TextStyle(color: sheet.palette.muted, fontSize: 15),
               ),
               const SizedBox(height: 20),
               for (final target in _Target.values)
                 _Tile(
                   key: ValueKey('note-link-${target.name}'),
                   title: target.title(s),
-                  leading: Icon(target.icon, color: target.color),
+                  leading: Icon(
+                    target.icon,
+                    color: target.color(sheet.palette),
+                  ),
                   onTap: () async {
                     final result = await _pick(sheet, target);
                     if (result != null && sheet.mounted) {
@@ -155,6 +160,7 @@ class NoteLinksBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final areas = {
       if (links.areas.isNotEmpty)
@@ -181,7 +187,7 @@ class NoteLinksBar extends StatelessWidget {
                     s.noteLinkSeries,
                 ].join(' · '),
                 icon: _Target.task.icon,
-                color: _Target.task.color,
+                color: _Target.task.color(palette),
                 onTap: onOpenTask == null
                     ? () => _edit(context, _Target.task, task: task)
                     : () => onOpenTask!(task),
@@ -194,7 +200,7 @@ class NoteLinksBar extends StatelessWidget {
               key: ValueKey('note-area-$id'),
               label: areaTitle(s, area),
               icon: areaIcon(id, icon: area.icon),
-              color: areaColor(id),
+              color: areaColor(id, palette),
               onTap: onOpenArea == null
                   ? () => _edit(context, _Target.area, area: id)
                   : () => onOpenArea!(area),
@@ -204,7 +210,7 @@ class NoteLinksBar extends StatelessWidget {
             key: ValueKey(('note-day', day)),
             label: date.format(day),
             icon: _Target.day.icon,
-            color: _Target.day.color,
+            color: _Target.day.color(palette),
             onTap: onOpenDay == null
                 ? () => _edit(context, _Target.day, day: day)
                 : () => onOpenDay!(day),
@@ -213,7 +219,7 @@ class NoteLinksBar extends StatelessWidget {
           key: const ValueKey('note-link'),
           label: links.isEmpty ? s.noteLink : null,
           icon: links.isEmpty ? Icons.attach_file_rounded : Icons.add_rounded,
-          color: _lavender,
+          color: palette.accent,
           onTap: () => _add(context),
         ),
       ],
@@ -398,7 +404,7 @@ class _PickerState extends State<_Picker> {
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        backgroundColor: _card,
+        backgroundColor: context.palette.surface,
         title: Text(s.noteUnlink),
         content: Text(switch (widget.target) {
           _Target.day => DateFormat.yMMMMd(s.localeName).format(widget.oldDay!),
@@ -435,6 +441,7 @@ class _PickerState extends State<_Picker> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final canSave = switch (widget.target) {
       _Target.task => _task != null && !widget.links.tasks.contains(_taskLink),
@@ -456,10 +463,10 @@ class _PickerState extends State<_Picker> {
                       IconButton(
                         tooltip: s.back,
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
                           size: 20,
-                          color: _lavender,
+                          color: palette.accent,
                         ),
                       ),
                       Expanded(
@@ -472,9 +479,9 @@ class _PickerState extends State<_Picker> {
                         IconButton(
                           key: const ValueKey('note-unlink'),
                           tooltip: s.noteUnlink,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.link_off_rounded,
-                            color: Color(0xffff96b1),
+                            color: palette.danger,
                           ),
                           onPressed: _unlink,
                         ),
@@ -505,8 +512,8 @@ class _PickerState extends State<_Picker> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        foregroundColor: const Color(0xff211a3f),
-                        backgroundColor: _lavender,
+                        foregroundColor: palette.onAccent,
+                        backgroundColor: palette.accent,
                       ),
                       onPressed: canSave ? _apply : null,
                       child: Text(
@@ -528,8 +535,8 @@ class _PickerState extends State<_Picker> {
 
   List<Widget> _calendar(Strings s) => [
     Material(
-      color: _card,
-      borderRadius: BorderRadius.circular(20),
+      color: context.palette.surface,
+      borderRadius: BorderRadius.circular(context.palette.radius),
       child: CalendarDatePicker(
         key: ValueKey(_day),
         initialDate: _day,
@@ -542,16 +549,12 @@ class _PickerState extends State<_Picker> {
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(
-          Icons.info_outline_rounded,
-          color: Color(0xff92bcff),
-          size: 20,
-        ),
+        Icon(Icons.info_outline_rounded, color: context.palette.blue, size: 20),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             s.noteLinkDayHint,
-            style: const TextStyle(color: _secondary),
+            style: TextStyle(color: context.palette.muted),
           ),
         ),
       ],
@@ -595,7 +598,7 @@ class _PickerState extends State<_Picker> {
                 item.supportsNoteOccurrences
                     ? Icons.repeat_rounded
                     : Icons.check_circle_outline_rounded,
-                color: _lavender,
+                color: context.palette.accent,
               ),
               selected: widget.browsingTasks ? null : item == _task,
               onTap: () {
@@ -654,7 +657,7 @@ class _PickerState extends State<_Picker> {
         decoration: InputDecoration(
           hintText: m.searchFieldLabel,
           filled: true,
-          fillColor: _card,
+          fillColor: context.palette.surface,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
           prefixIcon: const Icon(Icons.search_rounded),
           suffixIcon: query.isEmpty
@@ -671,7 +674,7 @@ class _PickerState extends State<_Picker> {
         Text(
           !area && query.isEmpty ? s.planEmpty : s.noteLinkNoResults,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _secondary),
+          style: TextStyle(color: context.palette.muted),
         ),
       ...rows,
     ];
@@ -707,6 +710,7 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final active = selected == true;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -714,19 +718,19 @@ class _Tile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(17),
-          side: BorderSide(color: active ? _lavender : _border),
+          side: BorderSide(color: active ? palette.accent : palette.border),
         ),
-        color: active ? const Color(0xff262440) : const Color(0xff20263e),
+        color: active ? palette.softAccent : palette.field,
         child: ListTile(
           selected: active,
           title: Text(title, style: _bold.copyWith(fontSize: 16)),
           subtitle: subtitle == null ? null : Text(subtitle!),
           leading: leading,
           trailing: selected == null
-              ? const Icon(Icons.chevron_right_rounded, color: _secondary)
+              ? Icon(Icons.chevron_right_rounded, color: palette.muted)
               : Icon(
                   active ? Icons.check_circle_rounded : Icons.circle_outlined,
-                  color: active ? _lavender : _secondary,
+                  color: active ? palette.accent : palette.muted,
                 ),
           onTap: onTap,
         ),

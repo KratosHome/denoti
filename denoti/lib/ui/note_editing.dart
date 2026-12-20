@@ -1,23 +1,15 @@
 part of 'notes_page.dart';
 
-const _mono = TextStyle(
-  fontFamily: 'Menlo',
-  fontFamilyFallback: ['Courier', 'monospace', 'Manrope'],
-  fontSize: 15,
-  height: 1.65,
-  color: _text,
-);
-
-TextStyle _blockStyle(NoteBlock block, {bool large = false}) {
+TextStyle _blockStyle(AppTheme palette, NoteBlock block, {bool large = false}) {
   final size = large ? 20.0 : 17.0;
   final body = TextStyle(
     fontSize: size,
     height: 1.55,
-    color: _text,
+    color: palette.text,
     fontWeight: FontWeight.w500,
   );
   return switch (block.kind) {
-    NoteBlockKind.heading => _heading.copyWith(
+    NoteBlockKind.heading => palette.heading.copyWith(
       fontSize:
           size +
           switch (block.level) {
@@ -27,20 +19,27 @@ TextStyle _blockStyle(NoteBlock block, {bool large = false}) {
           },
     ),
     NoteBlockKind.quote => body.copyWith(
-      color: const Color(0xffd6caff),
+      color: palette.accent,
       fontWeight: FontWeight.w600,
     ),
-    NoteBlockKind.code => _mono.copyWith(color: _mint, fontSize: size - 2),
+    NoteBlockKind.code => palette.mono.copyWith(
+      color: palette.mint,
+      fontSize: size - 2,
+    ),
     NoteBlockKind.checklist when block.checked => body.copyWith(
-      color: _muted,
+      color: palette.faint,
       decoration: TextDecoration.lineThrough,
-      decorationColor: _muted,
+      decorationColor: palette.faint,
     ),
     _ => body,
   };
 }
 
-TextStyle _markStyle(Set<NoteMark> marks, {bool large = false}) =>
+TextStyle _markStyle(
+  AppTheme palette,
+  Set<NoteMark> marks, {
+  bool large = false,
+}) =>
     TextStyle(
       fontWeight: marks.contains(NoteMark.bold) ? FontWeight.w900 : null,
       fontStyle: marks.contains(NoteMark.italic) ? FontStyle.italic : null,
@@ -49,10 +48,10 @@ TextStyle _markStyle(Set<NoteMark> marks, {bool large = false}) =>
           : null,
     ).merge(
       marks.contains(NoteMark.code)
-          ? _mono.copyWith(
+          ? palette.mono.copyWith(
               fontSize: large ? 18 : 15,
-              color: _mint,
-              backgroundColor: const Color(0x1676ddc1),
+              color: palette.mint,
+              backgroundColor: palette.mint.withValues(alpha: .09),
             )
           : null,
     );
@@ -77,6 +76,7 @@ class _NoteBodyController extends TextEditingController {
     TextStyle? style,
     required bool withComposing,
   }) {
+    final palette = context.palette;
     if (text.isEmpty ||
         (withComposing &&
             value.isComposingRangeValid &&
@@ -98,14 +98,14 @@ class _NoteBodyController extends TextEditingController {
       final accent = switch (block.kind) {
         NoteBlockKind.checklist ||
         NoteBlockKind.quote ||
-        NoteBlockKind.code => _mint,
-        _ => _lavender,
+        NoteBlockKind.code => palette.mint,
+        _ => palette.accent,
       };
       // Preserve the exact source offsets for selection, undo, copying and IME.
       // Reveal delimiters when the caret moves into their line.
       final syntax = source || active
           ? TextStyle(
-              color: source ? accent : _muted,
+              color: source ? accent : palette.faint,
               fontSize: source ? 15 : 13,
             )
           : const TextStyle(color: Colors.transparent, fontSize: 0.1);
@@ -115,7 +115,7 @@ class _NoteBodyController extends TextEditingController {
         NoteBlockKind.numbered ||
         NoteBlockKind.quote ||
         NoteBlockKind.divider ||
-        NoteBlockKind.code => _mono.copyWith(
+        NoteBlockKind.code => palette.mono.copyWith(
           color: accent,
           decoration: TextDecoration.none,
         ),
@@ -135,22 +135,22 @@ class _NoteBodyController extends TextEditingController {
                 ? syntax
                 : source
                 ? null
-                : _markStyle(run.marks),
+                : _markStyle(palette, run.marks),
           ),
         );
       }
       lines.add(
         TextSpan(
           style: source
-              ? _mono.copyWith(
+              ? palette.mono.copyWith(
                   color: block.kind == NoteBlockKind.heading
-                      ? _lavender
+                      ? palette.accent
                       : block.kind == NoteBlockKind.code ||
                             block.kind == NoteBlockKind.quote
-                      ? _mint
-                      : _text,
+                      ? palette.mint
+                      : palette.text,
                 )
-              : _blockStyle(block),
+              : _blockStyle(palette, block),
           children: spans,
         ),
       );
@@ -261,14 +261,15 @@ class _NoteModes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final current = source ? _NoteMode.markdown : _NoteMode.text;
     return TextFieldTapRegion(
       child: Material(
-        color: _card,
+        color: palette.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
-          side: const BorderSide(color: _line),
+          side: BorderSide(color: palette.border),
         ),
         child: Padding(
           padding: const EdgeInsets.all(4),
@@ -291,11 +292,11 @@ class _NoteModes extends StatelessWidget {
                           horizontal: 3,
                         ),
                         backgroundColor: current == mode
-                            ? const Color(0xff3b355d)
+                            ? palette.softAccent
                             : null,
                         foregroundColor: current == mode
-                            ? const Color(0xffe3d8ff)
-                            : _soft,
+                            ? palette.accent
+                            : palette.muted,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(11),
                         ),

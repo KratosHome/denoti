@@ -17,19 +17,19 @@ Future<void> _confirmCompletion(
     if (!item.done && store.subtasks(item.id, item.date).isNotEmpty) {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
+        builder: (context) => AlertDialog(
           scrollable: true,
-          backgroundColor: _card,
-          title: Text(s.subtaskClearConfirm, style: _title),
+          backgroundColor: context.palette.surface,
+          title: Text(s.subtaskClearConfirm, style: context._title),
           content: Text(item.plan.title),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialog, false),
+              onPressed: () => Navigator.pop(context, false),
               child: Text(s.cancel),
             ),
             FilledButton(
               key: const ValueKey('subtask-clear-confirm'),
-              onPressed: () => Navigator.pop(dialog, true),
+              onPressed: () => Navigator.pop(context, true),
               child: Text(s.planCheck),
             ),
           ],
@@ -63,7 +63,7 @@ class AreaTasks extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final item in items) ...[
-          const Divider(height: 24, color: _line),
+          Divider(height: 24, color: context.palette.border),
           Row(
             children: [
               Tooltip(
@@ -75,9 +75,9 @@ class AreaTasks extends StatelessWidget {
                   side: BorderSide(
                     color: item.plan.color == null
                         ? (item.plan.areaId == null
-                              ? _lavender
-                              : areaColor(item.plan.areaId!))
-                        : Color(item.plan.color!),
+                              ? context.palette.accent
+                              : areaColor(item.plan.areaId!, context.palette))
+                        : taskTint(item.plan.color!, context.palette),
                     width: 1.9,
                   ),
                   onChanged: (_) =>
@@ -99,17 +99,20 @@ class AreaTasks extends StatelessWidget {
                           children: [
                             Text(
                               item.plan.title,
-                              style: _title.copyWith(fontSize: 16),
+                              style: context._title.copyWith(fontSize: 16),
                             ),
                             Text(
                               _time(context, item.plan.minutes),
-                              style: _meta,
+                              style: context._meta,
                             ),
                           ],
                         ),
                       ),
                       if (onOpen != null)
-                        const Icon(Icons.chevron_right_rounded, color: _soft),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: context.palette.muted,
+                        ),
                     ],
                   ),
                 ),
@@ -193,7 +196,7 @@ class _TaskWorkState extends State<_TaskWork> {
                 TextButton.icon(
                   key: ValueKey('subtask-add-${item.id}'),
                   style: TextButton.styleFrom(
-                    foregroundColor: _lavender,
+                    foregroundColor: context.palette.accent,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                   ),
                   onPressed: () => _edit(context),
@@ -210,7 +213,7 @@ class _TaskWorkState extends State<_TaskWork> {
                 container: true,
                 label: s.subtaskList,
                 child: Material(
-                  color: const Color(0xff11162b),
+                  color: context.palette.field,
                   borderRadius: BorderRadius.circular(14),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
@@ -255,14 +258,14 @@ class _TaskWorkState extends State<_TaskWork> {
                       children: [
                         Text(
                           task.title,
-                          style: _title.copyWith(fontSize: 14),
+                          style: context._title.copyWith(fontSize: 14),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                         if (task.details.isNotEmpty)
                           Text(
                             task.details,
-                            style: _meta,
+                            style: context._meta,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -356,14 +359,14 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
     final s = Strings.of(context);
     final isNew = widget.task == null;
     final border = OutlineInputBorder(
-      borderSide: const BorderSide(color: _line),
+      borderSide: BorderSide(color: context.palette.border),
       borderRadius: BorderRadius.circular(16),
     );
     final decoration = InputDecoration(
       border: border,
       enabledBorder: border,
       filled: true,
-      fillColor: _card,
+      fillColor: context.palette.surface,
       contentPadding: const EdgeInsets.all(16),
       counterText: '',
     );
@@ -371,7 +374,7 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
       keyboardVisible: MediaQuery.viewInsetsOf(context).bottom > 0,
       action: FilledButton(
         key: const ValueKey('subtask-save'),
-        style: _planActionStyle,
+        style: context._planActionStyle,
         onPressed: _save,
         child: Text(s.save),
       ),
@@ -385,23 +388,23 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
                 IconButton(
                   tooltip: s.back,
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: _lavender,
+                    color: context.palette.accent,
                     size: 20,
                   ),
                 ),
                 Expanded(
                   child: Text(
                     isNew ? s.subtaskAdd : s.subtaskEdit,
-                    style: _title.copyWith(fontSize: 21),
+                    style: context._title.copyWith(fontSize: 21),
                   ),
                 ),
               ],
             ),
-            Text(widget.item.plan.title, style: _meta),
+            Text(widget.item.plan.title, style: context._meta),
             const SizedBox(height: 20),
-            Text(s.areaName, style: _title),
+            Text(s.areaName, style: context._title),
             const SizedBox(height: 10),
             TextField(
               key: const ValueKey('subtask-title'),
@@ -417,15 +420,15 @@ class _SubtaskEditorState extends State<_SubtaskEditor> {
               },
               decoration: decoration.copyWith(
                 errorText: _empty ? s.emptyName : null,
-                suffixIcon: const Icon(
+                suffixIcon: Icon(
                   Icons.edit_outlined,
                   size: 21,
-                  color: _lavender,
+                  color: context.palette.accent,
                 ),
               ),
             ),
             const SizedBox(height: 20),
-            Text(s.subtaskDetails, style: _title),
+            Text(s.subtaskDetails, style: context._title),
             const SizedBox(height: 10),
             TextField(
               key: const ValueKey('subtask-details'),

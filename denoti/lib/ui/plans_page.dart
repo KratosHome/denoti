@@ -13,6 +13,7 @@ import '../data/notification_schedule.dart';
 import 'alerts.dart';
 import 'sound_settings.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'editor_frame.dart';
 import 'native_services.dart';
@@ -41,27 +42,35 @@ part 'alarm_editor.dart';
 
 enum _PlansTab { tasks, reminders, alarms }
 
-const _lavender = Color(0xffc2b0ff);
-const _mint = Color(0xff76ddc1);
-const _ink = Color(0xff211a3f);
-const _soft = Color(0xffbdc4dd);
-const _card = Color(0xff181d32);
-const _line = Color(0xff2b314a);
-const _text = Color(0xfff6f6ff);
-const _title = TextStyle(
-  color: _text,
-  fontWeight: FontWeight.w700,
-  fontSize: 17,
-);
-const _meta = TextStyle(
-  color: _soft,
-  fontSize: 13,
-  fontWeight: FontWeight.w500,
-);
-const _shape = RoundedRectangleBorder(
-  side: BorderSide(color: _line),
-  borderRadius: BorderRadius.all(Radius.circular(20)),
-);
+extension _PlanStyles on BuildContext {
+  TextStyle get _title =>
+      TextStyle(color: palette.text, fontWeight: FontWeight.w700, fontSize: 17);
+
+  TextStyle get _meta => TextStyle(
+    color: palette.muted,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+  );
+
+  RoundedRectangleBorder get _shape => RoundedRectangleBorder(
+    side: BorderSide(color: palette.border),
+    borderRadius: BorderRadius.circular(palette.radius),
+  );
+
+  ButtonStyle get _planActionStyle => FilledButton.styleFrom(
+    minimumSize: const Size.fromHeight(52),
+    foregroundColor: palette.onAccent,
+    backgroundColor: palette.accent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(palette.radius),
+    ),
+    textStyle: const TextStyle(
+      fontFamily: 'Manrope',
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+    ),
+  );
+}
 
 String _time(BuildContext context, int minutes) =>
     TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
@@ -469,8 +478,8 @@ class PlansPageState extends State<PlansPage> {
                           children: [
                             if (_failed)
                               Material(
-                                color: _card,
-                                shape: _shape,
+                                color: context.palette.surface,
+                                shape: context._shape,
                                 child: Padding(
                                   padding: const EdgeInsets.all(20),
                                   child: Column(
@@ -506,7 +515,7 @@ class PlansPageState extends State<PlansPage> {
                                 _EmptyDay(onAdd: _editor)
                               else ...[
                                 if (pending.isNotEmpty) ...[
-                                  Text(s.planPending, style: _title),
+                                  Text(s.planPending, style: context._title),
                                   const SizedBox(height: 12),
                                   _group(pending),
                                   const SizedBox(height: 20),
@@ -515,9 +524,9 @@ class PlansPageState extends State<PlansPage> {
                                   Row(
                                     children: [
                                       if (pending.isEmpty) ...[
-                                        const Icon(
+                                        Icon(
                                           Icons.check_circle_rounded,
-                                          color: _mint,
+                                          color: context.palette.mint,
                                           size: 20,
                                         ),
                                         const SizedBox(width: 8),
@@ -527,10 +536,10 @@ class PlansPageState extends State<PlansPage> {
                                           pending.isEmpty
                                               ? s.planAllDone
                                               : s.planCompleted,
-                                          style: _title.copyWith(
+                                          style: context._title.copyWith(
                                             color: pending.isEmpty
-                                                ? _mint
-                                                : _soft,
+                                                ? context.palette.mint
+                                                : context.palette.muted,
                                           ),
                                         ),
                                       ),
@@ -555,14 +564,19 @@ class PlansPageState extends State<PlansPage> {
   }
 
   Widget _group(List<PlanOccurrence> items) => Material(
-    color: _card,
-    shape: _shape,
+    color: context.palette.surface,
+    shape: context._shape,
     clipBehavior: Clip.antiAlias,
     child: Column(
       children: [
         for (final item in items) ...[
           if (item != items.first)
-            const Divider(height: 1, indent: 54, endIndent: 14, color: _line),
+            Divider(
+              height: 1,
+              indent: 54,
+              endIndent: 14,
+              color: context.palette.border,
+            ),
           _TaskRow(
             item: item,
             area: _areas[item.plan.areaId],
@@ -609,13 +623,11 @@ class _TaskRow extends StatelessWidget {
     final check = done ? s.planUndo : s.planCheck;
     final chosen = plan.color;
     final accent = chosen == null
-        ? (area == null ? _lavender : areaColor(area!.id))
-        : Color(chosen);
-    final color = done
-        ? const Color(0xff9ba3bf)
-        : accent.computeLuminance() < .25
-        ? _soft
-        : accent;
+        ? (area == null
+              ? context.palette.accent
+              : areaColor(area!.id, context.palette))
+        : taskTint(chosen, context.palette);
+    final color = done ? context.palette.muted : accent;
     final label = area == null ? s.planNoArea : areaTitle(s, area!);
     final decimal = MaterialLocalizations.of(context).formatDecimal;
     final count = decimal(noteCount);
@@ -636,11 +648,15 @@ class _TaskRow extends StatelessWidget {
               height: 23,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: done ? _mint : null,
+                color: done ? context.palette.mint : null,
                 border: done ? null : Border.all(color: color, width: 1.9),
               ),
               child: done
-                  ? const Icon(Icons.check_rounded, color: _ink, size: 17)
+                  ? Icon(
+                      Icons.check_rounded,
+                      color: context.palette.onAccent,
+                      size: 17,
+                    )
                   : null,
             ),
           ),
@@ -659,13 +675,13 @@ class _TaskRow extends StatelessWidget {
                       children: [
                         Text(
                           plan.title,
-                          style: _title.copyWith(
+                          style: context._title.copyWith(
                             fontSize: 16,
-                            color: done ? _soft : null,
+                            color: done ? context.palette.muted : null,
                             decoration: done
                                 ? TextDecoration.lineThrough
                                 : TextDecoration.none,
-                            decorationColor: _soft,
+                            decorationColor: context.palette.muted,
                           ),
                         ),
                         const SizedBox(height: 5),
@@ -686,7 +702,7 @@ class _TaskRow extends StatelessWidget {
                                 Flexible(
                                   child: Text(
                                     _time(context, plan.minutes),
-                                    style: _meta.copyWith(color: color),
+                                    style: context._meta.copyWith(color: color),
                                   ),
                                 ),
                               ],
@@ -699,14 +715,18 @@ class _TaskRow extends StatelessWidget {
                                   Icon(
                                     Icons.notifications_active_outlined,
                                     size: 14,
-                                    color: done ? _soft : _mint,
+                                    color: done
+                                        ? context.palette.muted
+                                        : context.palette.mint,
                                   ),
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
                                       _leadLabel(Strings.of(context), lead),
-                                      style: _meta.copyWith(
-                                        color: done ? _soft : _mint,
+                                      style: context._meta.copyWith(
+                                        color: done
+                                            ? context.palette.muted
+                                            : context.palette.mint,
                                       ),
                                     ),
                                   ),
@@ -726,7 +746,7 @@ class _TaskRow extends StatelessWidget {
                                 Flexible(
                                   child: Text(
                                     _repeat(context, plan),
-                                    style: _meta.copyWith(color: color),
+                                    style: context._meta.copyWith(color: color),
                                   ),
                                 ),
                               ],
@@ -765,15 +785,15 @@ class _TaskRow extends StatelessWidget {
                     Icon(
                       Icons.note_alt_outlined,
                       size: 22,
-                      color: noteCount > 0 ? _lavender : color,
+                      color: noteCount > 0 ? context.palette.accent : color,
                     ),
                     if (noteCount > 0)
                       PositionedDirectional(
                         top: 0,
                         end: 0,
                         child: Badge(
-                          backgroundColor: _lavender,
-                          textColor: _ink,
+                          backgroundColor: context.palette.accent,
+                          textColor: context.palette.onAccent,
                           label: ConstrainedBox(
                             constraints: const BoxConstraints(
                               maxWidth: 24,
@@ -813,9 +833,12 @@ class _NextRepeat extends StatelessWidget {
                 : DateFormat.yMMMEd(s.localeName))
             .format(item.date);
     return Material(
-      color: const Color(0xff142d33),
+      color: Color.alphaBlend(
+        context.palette.mint.withValues(alpha: .08),
+        context.palette.surface,
+      ),
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: Color(0xff24504e)),
+        side: BorderSide(color: context.palette.mint.withValues(alpha: .3)),
         borderRadius: BorderRadius.circular(17),
       ),
       child: InkWell(
@@ -826,7 +849,7 @@ class _NextRepeat extends StatelessWidget {
           padding: const EdgeInsets.all(15),
           child: Row(
             children: [
-              const Icon(Icons.repeat_rounded, color: _mint),
+              Icon(Icons.repeat_rounded, color: context.palette.mint),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -834,19 +857,22 @@ class _NextRepeat extends StatelessWidget {
                   children: [
                     Text(
                       '${s.planNext} · ${_time(context, item.plan.minutes)}',
-                      style: _title.copyWith(fontSize: 15, color: _mint),
+                      style: context._title.copyWith(
+                        fontSize: 15,
+                        color: context.palette.mint,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '$date · ${item.plan.title}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: _meta.copyWith(fontSize: 14),
+                      style: context._meta.copyWith(fontSize: 14),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: _mint),
+              Icon(Icons.chevron_right_rounded, color: context.palette.mint),
             ],
           ),
         ),
@@ -863,13 +889,13 @@ class _EmptyDay extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     return Material(
-      color: _card,
-      shape: _shape,
+      color: context.palette.surface,
+      shape: context._shape,
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           Image.asset(
-            'assets/landscape.png',
+            context.palette.image,
             fit: BoxFit.cover,
             width: double.infinity,
             height: 148,
@@ -880,7 +906,11 @@ class _EmptyDay extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(s.planEmpty, textAlign: TextAlign.center, style: _title),
+                Text(
+                  s.planEmpty,
+                  textAlign: TextAlign.center,
+                  style: context._title,
+                ),
                 const SizedBox(height: 18),
                 _AddTask(onAdd: onAdd),
               ],
@@ -902,13 +932,16 @@ class _AddTask extends StatelessWidget {
     icon: const Icon(Icons.add_rounded),
     style: FilledButton.styleFrom(
       minimumSize: const Size.fromHeight(52),
-      foregroundColor: _lavender,
-      backgroundColor: const Color(0xff222944),
+      foregroundColor: context.palette.accent,
+      backgroundColor: context.palette.softAccent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
     ),
     label: Text(
       Strings.of(context).planAdd,
-      style: _title.copyWith(fontSize: 16, color: _lavender),
+      style: context._title.copyWith(
+        fontSize: 16,
+        color: context.palette.accent,
+      ),
     ),
   );
 }

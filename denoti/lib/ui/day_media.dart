@@ -4,17 +4,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'ink_note.dart';
 import 'native_services.dart';
 import 'voice_note.dart';
 
-const _lavender = Color(0xffc2b0ff);
-const _pink = Color(0xffff9ebd);
-const _muted = Color(0xffbdc4dd);
-
 extension on AttachmentKind {
   bool get available => this == AttachmentKind.ink || hasAppleServices;
-  Color get color => this == AttachmentKind.voice ? _pink : _lavender;
+  Color color(BuildContext context) => this == AttachmentKind.voice
+      ? context.palette.pink
+      : context.palette.accent;
   IconData get icon => this == AttachmentKind.voice
       ? Icons.mic_none_rounded
       : Icons.draw_outlined;
@@ -100,7 +99,7 @@ class DayMedia extends StatelessWidget {
       context: context,
       builder: (dialog) => AlertDialog(
         scrollable: true,
-        backgroundColor: const Color(0xff181d32),
+        backgroundColor: dialog.palette.surface,
         title: Text(s.mediaRemove),
         content: Text('${file.kind.title(s)}\n\n${s.mediaRemoveHint}'),
         actions: [
@@ -111,7 +110,7 @@ class DayMedia extends StatelessWidget {
           TextButton(
             key: const ValueKey('media-remove-confirm'),
             onPressed: () => Navigator.pop(dialog, true),
-            style: TextButton.styleFrom(foregroundColor: _pink),
+            style: TextButton.styleFrom(foregroundColor: dialog.palette.pink),
             child: Text(s.mediaRemove),
           ),
         ],
@@ -155,10 +154,10 @@ class DayMedia extends StatelessWidget {
               Expanded(
                 child: Text(
                   s.note,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xfff6f6ff),
+                    color: context.palette.text,
                   ),
                 ),
               ),
@@ -173,8 +172,10 @@ class DayMedia extends StatelessWidget {
                     onPressed: () => _open(context, kind),
                     icon: Icon(kind.icon, size: 22),
                     style: IconButton.styleFrom(
-                      foregroundColor: kind.color,
-                      backgroundColor: kind.color.withValues(alpha: .11),
+                      foregroundColor: kind.color(context),
+                      backgroundColor: kind
+                          .color(context)
+                          .withValues(alpha: .11),
                       minimumSize: const Size.square(42),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -189,7 +190,7 @@ class DayMedia extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 s.voiceDraftSaved,
-                style: const TextStyle(fontSize: 13, color: Color(0xff86e6c8)),
+                style: TextStyle(fontSize: 13, color: context.palette.mint),
               ),
             ),
           const SizedBox(height: 10),
@@ -199,10 +200,10 @@ class DayMedia extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Material(
-              color: const Color(0xff11162b),
+              color: context.palette.field,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0xff333b57)),
+                side: BorderSide(color: context.palette.border),
               ),
               clipBehavior: Clip.antiAlias,
               child: Row(
@@ -231,12 +232,13 @@ class DayMedia extends StatelessWidget {
                                 file: file,
                               )
                             else
-                              const CircleAvatar(
+                              CircleAvatar(
                                 radius: 18,
-                                backgroundColor: Color(0xff39283f),
+                                backgroundColor: context.palette.pink
+                                    .withValues(alpha: .12),
                                 child: Icon(
                                   Icons.play_arrow_rounded,
-                                  color: _pink,
+                                  color: context.palette.pink,
                                 ),
                               ),
                             const SizedBox(width: 10),
@@ -254,8 +256,8 @@ class DayMedia extends StatelessWidget {
                                   if (file.kind == AttachmentKind.voice)
                                     Text(
                                       _duration(file.durationMs),
-                                      style: const TextStyle(
-                                        color: _muted,
+                                      style: TextStyle(
+                                        color: context.palette.muted,
                                         fontSize: 13,
                                       ),
                                     ),
@@ -263,9 +265,9 @@ class DayMedia extends StatelessWidget {
                               ),
                             ),
                             if (readOnly && file.kind.available)
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right_rounded,
-                                color: _muted,
+                                color: context.palette.muted,
                               ),
                           ],
                         ),
@@ -277,10 +279,10 @@ class DayMedia extends StatelessWidget {
                       key: ValueKey('remove-${file.kind.name}'),
                       tooltip: '${s.mediaRemove} · ${file.kind.title(s)}',
                       onPressed: () => _remove(context, file),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete_outline_rounded,
                         size: 20,
-                        color: _muted,
+                        color: context.palette.muted,
                       ),
                     ),
                 ],
@@ -299,7 +301,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: kind.color.withValues(alpha: .09),
+      color: kind.color(context).withValues(alpha: .09),
       borderRadius: BorderRadius.circular(10),
     ),
     child: Padding(
@@ -307,13 +309,13 @@ class _Tag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(kind.icon, size: 17, color: kind.color),
+          Icon(kind.icon, size: 17, color: kind.color(context)),
           const SizedBox(width: 5),
           Flexible(
             child: Text(
               label,
               style: TextStyle(
-                color: kind.color,
+                color: kind.color(context),
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),
@@ -355,7 +357,7 @@ class _InkThumbnailState extends State<_InkThumbnail> {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: _data == null
-          ? const Icon(Icons.broken_image_outlined, color: _muted)
+          ? Icon(Icons.broken_image_outlined, color: context.palette.muted)
           : InkPreview(_data),
     ),
   );

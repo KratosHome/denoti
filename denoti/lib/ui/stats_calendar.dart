@@ -17,13 +17,14 @@ class _FirstEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     return Material(
       key: const ValueKey('calendar-first'),
-      color: const Color(0xff181d32),
+      color: palette.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: Color(0xff303750)),
+        borderRadius: BorderRadius.circular(palette.radius),
+        side: BorderSide(color: palette.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -37,7 +38,7 @@ class _FirstEntry extends StatelessWidget {
                 child: AspectRatio(
                   aspectRatio: 2.05,
                   child: Image.asset(
-                    'assets/landscape.png',
+                    palette.cover,
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,
                   ),
@@ -47,13 +48,13 @@ class _FirstEntry extends StatelessWidget {
                 width: 62,
                 height: 62,
                 decoration: BoxDecoration(
-                  color: const Color(0xff312d4c),
-                  border: Border.all(color: const Color(0xff514867)),
+                  color: palette.softAccent,
+                  border: Border.all(color: palette.border),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.calendar_month_outlined,
-                  color: _accent,
+                  color: palette.accent,
                   size: 30,
                 ),
               ),
@@ -66,21 +67,21 @@ class _FirstEntry extends StatelessWidget {
               children: [
                 Text(
                   s.calendarFirstTitle,
-                  style: _heading.copyWith(fontSize: 22),
+                  style: palette.heading.copyWith(fontSize: 22),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 Text(
                   s.calendarFirstHint,
-                  style: _sub.copyWith(fontSize: 16),
+                  style: palette.sub.copyWith(fontSize: 16),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
                   key: const ValueKey('calendar-first-action'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: _accent,
-                    foregroundColor: _ink,
+                    backgroundColor: palette.accent,
+                    foregroundColor: palette.onAccent,
                     minimumSize: const Size.fromHeight(50),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -126,13 +127,14 @@ class _EmptyPeriod extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _panel(
+    context,
     Column(
       children: [
-        Icon(icon, color: _accent, size: 26),
+        Icon(icon, color: context.palette.accent, size: 26),
         const SizedBox(height: 8),
         Text(
           title,
-          style: _sub.copyWith(fontSize: 15),
+          style: context.palette.sub.copyWith(fontSize: 15),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 4),
@@ -142,7 +144,10 @@ class _EmptyPeriod extends StatelessWidget {
           child: Text(
             action,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: _accent, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              color: context.palette.accent,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
@@ -182,6 +187,7 @@ class _Calendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final first = DateTime(selected.year, selected.month);
     final last = DateTime(first.year, first.month + 1, 0);
@@ -204,10 +210,10 @@ class _Calendar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: const Color(0xff181d32),
+          color: palette.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(21),
-            side: const BorderSide(color: Color(0xff2b314a)),
+            borderRadius: BorderRadius.circular(palette.radius),
+            side: BorderSide(color: palette.border),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(11, 6, 11, 12),
@@ -232,13 +238,13 @@ class _Calendar extends StatelessWidget {
                                   DateFormat.yMMMM(s.localeName).format(first),
                                   s,
                                 ),
-                                style: _heading,
+                                style: palette.heading,
                               ),
                             ),
                             const SizedBox(width: 2),
-                            const Icon(
+                            Icon(
                               Icons.expand_more_rounded,
-                              color: _accent,
+                              color: palette.accent,
                               size: 19,
                             ),
                           ],
@@ -248,7 +254,7 @@ class _Calendar extends StatelessWidget {
                     IconButton(
                       key: const ValueKey('calendar-previous'),
                       tooltip: s.previousMonth,
-                      color: _accent,
+                      color: palette.accent,
                       icon: const Icon(Icons.chevron_left_rounded),
                       onPressed: first.year == 1 && first.month == 1
                           ? null
@@ -257,7 +263,7 @@ class _Calendar extends StatelessWidget {
                     IconButton(
                       key: const ValueKey('calendar-next'),
                       tooltip: s.nextMonth,
-                      color: _accent,
+                      color: palette.accent,
                       icon: const Icon(Icons.chevron_right_rounded),
                       onPressed: hasNext ? () => onMonth(1) : null,
                     ),
@@ -272,12 +278,13 @@ class _Calendar extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.fromLTRB(2, 0, 2, 6),
                             child: _fit(
+                              context,
                               weekday.format(_offset(first, i - leading)),
                               color:
                                   _offset(first, i - leading).weekday >=
                                       DateTime.saturday
-                                  ? _accent
-                                  : _muted,
+                                  ? palette.accent
+                                  : palette.muted,
                             ),
                           ),
                       ],
@@ -289,12 +296,12 @@ class _Calendar extends StatelessWidget {
                             if (i < 0 || i >= last.day)
                               const SizedBox.shrink()
                             else
-                              _day(_offset(first, i), date, number, s),
+                              _day(context, _offset(first, i), date, number, s),
                         ],
                       ),
                   ],
                 ),
-                const Divider(height: 18, color: Color(0xff323954)),
+                Divider(height: 18, color: palette.border),
                 _SwitchBar<_MarkMode>(
                   selected: hearts && mode != _MarkMode.dots
                       ? _MarkMode.scores
@@ -370,9 +377,10 @@ class _Calendar extends StatelessWidget {
           ),
         ] else ...[
           const SizedBox(height: 7),
-          _legend(s, scales),
+          _legend(context, s, scales),
           const SizedBox(height: 8),
           _preview(
+            context,
             s,
             selected,
             data,
@@ -390,7 +398,8 @@ class _Calendar extends StatelessWidget {
     );
   }
 
-  Widget _legend(Strings s, Set<AreaScale> scales) {
+  Widget _legend(BuildContext context, Strings s, Set<AreaScale> scales) {
+    final palette = context.palette;
     final active = data.areas.where(
       (a) => data.byDay.values.any((v) => v[a.id]?.isEmpty == false),
     );
@@ -411,12 +420,12 @@ class _Calendar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _dot(areaColor(a.id)),
+                  _dot(context, areaColor(a.id, palette)),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
                       areaTitle(s, a),
-                      style: _sub.copyWith(
+                      style: palette.sub.copyWith(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -446,18 +455,21 @@ class _Calendar extends StatelessWidget {
           Text(
             caption,
             textAlign: TextAlign.center,
-            style: _sub.copyWith(fontSize: 13),
+            style: palette.sub.copyWith(fontSize: 13),
           ),
           if (mode != _MarkMode.dots)
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _dot(area == null ? _accent : areaColor(area!.id)),
+                _dot(
+                  context,
+                  area == null ? palette.accent : areaColor(area!.id, palette),
+                ),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     s.calendarUnrated,
-                    style: _sub.copyWith(fontSize: 13),
+                    style: palette.sub.copyWith(fontSize: 13),
                   ),
                 ),
               ],
@@ -467,7 +479,14 @@ class _Calendar extends StatelessWidget {
     );
   }
 
-  Widget _day(DateTime day, DateFormat date, NumberFormat number, Strings s) {
+  Widget _day(
+    BuildContext context,
+    DateTime day,
+    DateFormat date,
+    NumberFormat number,
+    Strings s,
+  ) {
+    final palette = context.palette;
     final filter = area;
     final entry = data.entries[day];
     final value = filter == null ? null : data.byDay[day]?[filter.id];
@@ -481,10 +500,10 @@ class _Calendar extends StatelessWidget {
     final scale = value?.scale ?? AreaScale.faces;
     final iso = day.toIso8601String().split('T').first;
     final color = selectedDay
-        ? _ink
+        ? palette.onAccent
         : filter == null
-        ? _accent
-        : areaColor(filter.id);
+        ? palette.accent
+        : areaColor(filter.id, palette);
     final radius = BorderRadius.circular(13);
     final summary = !hasRecord
         ? s.noEntry
@@ -512,10 +531,10 @@ class _Calendar extends StatelessWidget {
             child: Ink(
               height: 46,
               decoration: BoxDecoration(
-                color: selectedDay ? _accent : null,
+                color: selectedDay ? palette.accent : null,
                 borderRadius: radius,
                 border: !selectedDay && day == today
-                    ? Border.all(color: const Color(0xff9283bf))
+                    ? Border.all(color: palette.accent)
                     : null,
               ),
               child: Column(
@@ -523,15 +542,16 @@ class _Calendar extends StatelessWidget {
                 children: [
                   Flexible(
                     child: _fit(
+                      context,
                       number.format(day.day),
                       size: 15,
                       color: selectedDay
-                          ? _ink
+                          ? palette.onAccent
                           : !enabled
-                          ? const Color(0xff78829e)
+                          ? palette.faint
                           : hasRecord
-                          ? const Color(0xfff6f6ff)
-                          : _muted,
+                          ? palette.text
+                          : palette.muted,
                     ),
                   ),
                   SizedBox(
@@ -547,6 +567,7 @@ class _Calendar extends StatelessWidget {
                                     KeyedSubtree(
                                       key: ValueKey('calendar-mark-$iso'),
                                       child: _mark(
+                                        context,
                                         day,
                                         scale,
                                         rating,
@@ -561,8 +582,8 @@ class _Calendar extends StatelessWidget {
                                       Icons.note_alt_outlined,
                                       key: ValueKey('calendar-note-$iso'),
                                       color: selectedDay
-                                          ? _ink
-                                          : const Color(0xff92bcff),
+                                          ? palette.onAccent
+                                          : palette.blue,
                                       size: 15,
                                     ),
                                 ],
@@ -581,6 +602,7 @@ class _Calendar extends StatelessWidget {
   }
 
   Widget _mark(
+    BuildContext context,
     DateTime day,
     AreaScale scale,
     int? rating,
@@ -596,17 +618,25 @@ class _Calendar extends StatelessWidget {
             for (final id in ids.take(3))
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 1),
-                child: _dot(areaColor(id), outlined: day == selected),
+                child: _dot(
+                  context,
+                  areaColor(id, context.palette),
+                  outlined: day == selected,
+                ),
               ),
             if (ids.length > 3) Icon(Icons.add_rounded, size: 12, color: color),
           ],
         );
       }
       if (ids.isNotEmpty) {
-        return _dot(areaColor(ids.first), outlined: day == selected);
+        return _dot(
+          context,
+          areaColor(ids.first, context.palette),
+          outlined: day == selected,
+        );
       }
     }
-    if (mode == _MarkMode.dots || rating == null) return _dot(color);
+    if (mode == _MarkMode.dots || rating == null) return _dot(context, color);
     // A saved two-state rating never becomes a 1/5 or 2/5 mood.
     if (scale == AreaScale.hearts) {
       return Icon(
@@ -620,18 +650,26 @@ class _Calendar extends StatelessWidget {
     }
     return Text(
       number.format(rating),
-      style: _heading.copyWith(fontSize: 13, color: color, height: 1.15),
+      style: context.palette.heading.copyWith(
+        fontSize: 13,
+        color: color,
+        height: 1.15,
+      ),
     );
   }
 }
 
-Widget _dot(Color color, {bool outlined = false}) => DecoratedBox(
-  decoration: BoxDecoration(
-    color: color,
-    shape: BoxShape.circle,
-    border: outlined
-        ? Border.all(color: _ink.withValues(alpha: .6), width: .7)
-        : null,
-  ),
-  child: const SizedBox.square(dimension: 6),
-);
+Widget _dot(BuildContext context, Color color, {bool outlined = false}) =>
+    DecoratedBox(
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: outlined
+            ? Border.all(
+                color: context.palette.onAccent.withValues(alpha: .6),
+                width: .7,
+              )
+            : null,
+      ),
+      child: const SizedBox.square(dimension: 6),
+    );

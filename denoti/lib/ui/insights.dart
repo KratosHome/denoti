@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'day_media.dart';
 import 'day_goal.dart' show GoalSummaryCard;
@@ -24,23 +25,21 @@ part 'stats_fields.dart';
 part 'stats_month.dart';
 part 'stats_year.dart';
 
-const _accent = Color(0xFFC2B0FF);
-const _ink = Color(0xFF211A3F);
-const _muted = Color(0xFFBDC4DD);
-const _heading = TextStyle(
-  fontSize: 19,
-  fontWeight: FontWeight.w700,
-  color: Color(0xFFF6F6FF),
-);
-const _sub = TextStyle(color: _muted, fontSize: 14, height: 1.45);
-const _moodColors = [
-  _muted,
-  Color(0xFFFA97AE),
-  Color(0xFFF8B286),
-  Color(0xFFF8CD86),
-  _accent,
-  Color(0xFF76DDC1),
-];
+extension on AppTheme {
+  TextStyle get heading =>
+      TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: text);
+  TextStyle get sub => TextStyle(color: muted, fontSize: 14, height: 1.45);
+
+  Color mood(int value) => switch (value) {
+    1 => pink,
+    2 => light ? const Color(0xffa34b17) : const Color(0xfff8b286),
+    3 => gold,
+    4 when accent == mint || accent == pink || accent == gold => blue,
+    4 => accent,
+    5 => mint,
+    _ => muted,
+  };
+}
 
 DateTime _offset(DateTime day, int delta) =>
     DateTime(day.year, day.month, day.day + delta);
@@ -53,19 +52,25 @@ String _dateLabel(String value, Strings s) =>
 String _mood(Strings s, int? mood) =>
     [s.noMood, s.mood1, s.mood2, s.mood3, s.mood4, s.mood5][mood ?? 0];
 
-Widget _panel(Widget child, {Key? key, VoidCallback? onTap}) {
+Widget _panel(
+  BuildContext context,
+  Widget child, {
+  Key? key,
+  VoidCallback? onTap,
+}) {
+  final palette = context.palette;
   final body = Padding(padding: const EdgeInsets.all(16), child: child);
   return Material(
-    color: const Color(0xFF181D32),
+    color: palette.surface,
     shape: RoundedRectangleBorder(
-      side: const BorderSide(color: Color(0xFF2B314A)),
-      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: palette.border),
+      borderRadius: BorderRadius.circular(palette.radius),
     ),
     child: onTap == null
         ? body
         : InkWell(
             key: key,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(palette.radius),
             onTap: onTap,
             child: body,
           ),
@@ -348,7 +353,7 @@ class _StatsPageState extends State<StatsPage> {
             a,
           ).map((scale) => scaleTitle(s, scale)).join(' · '),
           icon: areaIcon(a.id, icon: a.icon),
-          color: areaColor(a.id),
+          color: areaColor(a.id, context.palette),
         ),
     ], hint: s.calendarFilterHint);
     if (!mounted || value == null) return;
@@ -357,6 +362,7 @@ class _StatsPageState extends State<StatsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     if (!widget.active) return const SizedBox.shrink();
     final s = Strings.of(context);
     final data = _data;
@@ -384,7 +390,7 @@ class _StatsPageState extends State<StatsPage> {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             s.stats,
-                            style: _heading.copyWith(
+                            style: palette.heading.copyWith(
                               fontSize: 28,
                               fontWeight: FontWeight.w800,
                             ),
@@ -406,8 +412,8 @@ class _StatsPageState extends State<StatsPage> {
                                     : areaTitle(s, area))
                               : _period.title(s),
                           color: area == null || !calendar
-                              ? _accent
-                              : areaColor(area.id),
+                              ? palette.accent
+                              : areaColor(area.id, palette),
                           icon: calendar
                               ? (area == null
                                     ? Icons.tune_rounded
@@ -442,9 +448,10 @@ class _StatsPageState extends State<StatsPage> {
                 const SizedBox(height: 14),
                 if (data == null)
                   _panel(
+                    context,
                     Column(
                       children: [
-                        Text(s.readError, style: _sub),
+                        Text(s.readError, style: palette.sub),
                         TextButton(
                           onPressed: () => setState(_read),
                           child: Text(s.retry),
@@ -532,10 +539,10 @@ class _Picker extends StatelessWidget {
   Widget build(BuildContext context) => OutlinedButton(
     style: OutlinedButton.styleFrom(
       foregroundColor: color,
-      backgroundColor: const Color(0xff181d32),
+      backgroundColor: context.palette.surface,
       minimumSize: const Size(0, 44),
       padding: const EdgeInsets.symmetric(horizontal: 11),
-      side: const BorderSide(color: Color(0xff2b314a)),
+      side: BorderSide(color: context.palette.border),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     onPressed: onTap,
@@ -571,10 +578,10 @@ class _SwitchBar<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     shape: RoundedRectangleBorder(
-      side: const BorderSide(color: Color(0xff2b314a)),
+      side: BorderSide(color: context.palette.border),
       borderRadius: BorderRadius.circular(15),
     ),
-    color: const Color(0xff12172c),
+    color: context.palette.field,
     child: Padding(
       padding: const EdgeInsets.all(3),
       child: Row(
@@ -584,14 +591,16 @@ class _SwitchBar<T> extends StatelessWidget {
               child: Builder(
                 builder: (context) {
                   final on = item.value == selected;
-                  final tint = on ? const Color(0xffd6c7ff) : _muted;
+                  final tint = on
+                      ? context.palette.accent
+                      : context.palette.muted;
                   return Semantics(
                     button: true,
                     selected: on,
                     child: Ink(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
-                        color: on ? const Color(0xff3b355d) : null,
+                        color: on ? context.palette.softAccent : null,
                       ),
                       child: InkWell(
                         key: ValueKey(item.id),
@@ -661,32 +670,37 @@ Widget _choice<T>(
   bool selected, {
   String? subtitle,
   IconData? icon,
-  Color color = _accent,
+  Color? color,
 }) => Builder(
-  builder: (sheet) => ListTile(
-    key: ValueKey(key),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-    selected: selected,
-    selectedColor: color,
-    leading: icon == null
-        ? null
-        : DecoratedBox(
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(12),
+  builder: (context) {
+    final tint = color ?? context.palette.accent;
+    return ListTile(
+      key: ValueKey(key),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      selected: selected,
+      selectedColor: tint,
+      leading: icon == null
+          ? null
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: tint.withValues(alpha: .12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: SizedBox.square(
+                dimension: 38,
+                child: Icon(icon, color: tint, size: 21),
+              ),
             ),
-            child: SizedBox.square(
-              dimension: 38,
-              child: Icon(icon, color: color, size: 21),
-            ),
-          ),
-    title: Text(title, style: _heading.copyWith(fontSize: 16)),
-    subtitle: subtitle == null
-        ? null
-        : Text(subtitle, style: _sub.copyWith(fontSize: 13)),
-    trailing: selected ? const Icon(Icons.check_rounded, color: _accent) : null,
-    onTap: () => Navigator.pop(sheet, value),
-  ),
+      title: Text(title, style: context.palette.heading.copyWith(fontSize: 16)),
+      subtitle: subtitle == null
+          ? null
+          : Text(subtitle, style: context.palette.sub.copyWith(fontSize: 13)),
+      trailing: selected
+          ? Icon(Icons.check_rounded, color: context.palette.accent)
+          : null,
+      onTap: () => Navigator.pop(context, value),
+    );
+  },
 );
 
 Future<T?> _choose<T>(
@@ -700,7 +714,7 @@ Future<T?> _choose<T>(
   isScrollControlled: true,
   showDragHandle: true,
   constraints: const BoxConstraints(maxWidth: 520),
-  backgroundColor: const Color(0xff181d32),
+  backgroundColor: context.palette.surface,
   builder: (sheet) => SafeArea(
     top: false,
     child: Padding(
@@ -714,7 +728,7 @@ Future<T?> _choose<T>(
               Expanded(
                 child: Text(
                   title,
-                  style: _heading.copyWith(
+                  style: sheet.palette.heading.copyWith(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                   ),
@@ -722,16 +736,16 @@ Future<T?> _choose<T>(
               ),
               IconButton(
                 tooltip: Strings.of(sheet).close,
-                icon: const Icon(Icons.close_rounded, color: _muted),
+                icon: Icon(Icons.close_rounded, color: sheet.palette.muted),
                 onPressed: () => Navigator.pop(sheet),
               ),
             ],
           ),
-          if (hint != null) Text(hint, style: _sub),
+          if (hint != null) Text(hint, style: sheet.palette.sub),
           const SizedBox(height: 16),
           Flexible(
             child: Material(
-              color: const Color(0xff111629),
+              color: sheet.palette.field,
               borderRadius: BorderRadius.circular(18),
               clipBehavior: Clip.antiAlias,
               child: SingleChildScrollView(
@@ -740,11 +754,11 @@ Future<T?> _choose<T>(
                   children: [
                     for (final item in choices) ...[
                       if (item != choices.first)
-                        const Divider(
+                        Divider(
                           height: 1,
                           indent: 16,
                           endIndent: 16,
-                          color: Color(0xff2b314a),
+                          color: sheet.palette.border,
                         ),
                       item,
                     ],
@@ -759,14 +773,19 @@ Future<T?> _choose<T>(
   ),
 );
 
-Widget _fit(String text, {Color color = _muted, double size = 13}) => Center(
+Widget _fit(
+  BuildContext context,
+  String text, {
+  Color? color,
+  double size = 13,
+}) => Center(
   child: FittedBox(
     fit: BoxFit.scaleDown,
     child: Text(
       text,
       style: TextStyle(
         fontSize: size,
-        color: color,
+        color: color ?? context.palette.muted,
         fontWeight: FontWeight.w600,
       ),
     ),
@@ -800,6 +819,7 @@ Future<void> showArchiveDay(
 }
 
 Widget _preview(
+  BuildContext context,
   Strings s,
   DateTime day,
   _RangeData data,
@@ -811,14 +831,16 @@ Widget _preview(
   _MarkMode mode = _MarkMode.dots,
   VoidCallback? onDetails,
 }) {
+  final palette = context.palette;
   final values = data.byDay[day];
   final media = data.attachments[day] ?? const <DayAttachment>[];
   final hasMatch = filter == null || values?[filter.id]?.isEmpty == false;
   final entry = hasMatch ? data.entries[day] : null;
   final compact = empty == null;
-  final color = _moodColors[entry?.mood ?? 0];
+  final color = palette.mood(entry?.mood ?? 0);
   final open = entry == null ? null : onDetails;
   return _panel(
+    context,
     Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -832,19 +854,21 @@ Widget _preview(
                         DateFormat.MMMMEEEEd(s.localeName).format(day),
                         s,
                       ),
-                style: compact ? _sub : _heading.copyWith(fontSize: 17),
+                style: compact
+                    ? palette.sub
+                    : palette.heading.copyWith(fontSize: 17),
               ),
             ),
             if (open != null)
-              const Icon(Icons.chevron_right_rounded, color: _muted),
+              Icon(Icons.chevron_right_rounded, color: palette.muted),
           ],
         ),
         if (compact)
           const SizedBox(height: 6)
         else
-          const Divider(color: Color(0xff303750), height: 20),
+          Divider(color: palette.border, height: 20),
         if (entry == null)
-          Text(empty ?? s.noEntry, style: _sub)
+          Text(empty ?? s.noEntry, style: palette.sub)
         else ...[
           if (filter == null &&
               (entry.mood != null || values == null || values.isEmpty))
@@ -857,7 +881,7 @@ Widget _preview(
                     mode == _MarkMode.scores && entry.mood != null
                         ? ratingLabel(s, AreaScale.points, entry.mood!)
                         : _mood(s, entry.mood),
-                    style: _heading.copyWith(fontSize: 16, color: color),
+                    style: palette.heading.copyWith(fontSize: 16, color: color),
                   ),
                 ),
               ],
@@ -868,11 +892,7 @@ Widget _preview(
               entry.note,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 16,
-                height: 1.5,
-                color: Color(0xFFEEF0FC),
-              ),
+              style: TextStyle(fontSize: 16, height: 1.5, color: palette.text),
             ),
           ],
           if (filter == null && media.isNotEmpty)
@@ -888,6 +908,7 @@ Widget _preview(
                   when !value.isEmpty &&
                       (filter == null || area.id == filter.id))
                 _areaPreview(
+                  context,
                   s,
                   number,
                   area,
@@ -901,7 +922,7 @@ Widget _preview(
           TextButton(
             key: compact ? null : const ValueKey('calendar-edit'),
             onPressed: () => edit(day),
-            child: Text(s.editDay, style: const TextStyle(color: _accent)),
+            child: Text(s.editDay, style: TextStyle(color: palette.accent)),
           ),
       ],
     ),
@@ -943,6 +964,7 @@ List<String> _areaDetails(
 ];
 
 Widget _areaPreview(
+  BuildContext context,
   Strings s,
   NumberFormat number,
   Area area,
@@ -952,7 +974,8 @@ Widget _areaPreview(
   double top = 12,
   _MarkMode mode = _MarkMode.dots,
 }) {
-  final color = areaColor(area.id);
+  final palette = context.palette;
+  final color = areaColor(area.id, palette);
   final scale = value.scale == AreaScale.hearts
       ? value.scale
       : switch (mode) {
@@ -983,7 +1006,7 @@ Widget _areaPreview(
                 children: [
                   Text(
                     areaTitle(s, area),
-                    style: _heading.copyWith(fontSize: 16),
+                    style: palette.heading.copyWith(fontSize: 16),
                   ),
                   if (value.rating != null || !compact)
                     Text(
@@ -995,7 +1018,7 @@ Widget _areaPreview(
                               value.rating!,
                               areaId: area.id,
                             ),
-                      style: _sub.copyWith(
+                      style: palette.sub.copyWith(
                         color: color,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1005,14 +1028,14 @@ Widget _areaPreview(
               if (details.isNotEmpty)
                 Text(
                   details.join(full ? '\n' : ' · '),
-                  style: _sub.copyWith(color: color),
+                  style: palette.sub.copyWith(color: color),
                   maxLines: compact ? 2 : null,
                   overflow: compact ? TextOverflow.ellipsis : null,
                 ),
               if (value.note.trim().isNotEmpty)
                 Text(
                   value.note,
-                  style: _sub.copyWith(fontSize: 15),
+                  style: palette.sub.copyWith(fontSize: 15),
                   maxLines: full ? null : 2,
                   overflow: full ? null : TextOverflow.ellipsis,
                 ),

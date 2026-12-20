@@ -1,18 +1,18 @@
 part of 'area_card.dart';
 
-InputDecoration _input(Color color) {
+InputDecoration _input(BuildContext context, Color color) {
   OutlineInputBorder outline(Color c) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(13),
     borderSide: BorderSide(color: c),
   );
   return InputDecoration(
     filled: true,
-    fillColor: _well,
+    fillColor: context.palette.field,
     isDense: true,
-    hintStyle: const TextStyle(color: Color(0xff9ca6c3)),
-    enabledBorder: outline(_edge),
+    hintStyle: TextStyle(color: context.palette.faint),
+    enabledBorder: outline(context.palette.border),
     focusedBorder: outline(color),
-    border: outline(_edge),
+    border: outline(context.palette.border),
   );
 }
 
@@ -71,20 +71,20 @@ class _NoteInput extends StatelessWidget {
         textCapitalization: TextCapitalization.sentences,
         cursorColor: color,
         inputFormatters: const [_NoteLimit()],
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 15,
-          color: Color(0xfff6f6ff),
+          color: context.palette.text,
           height: 1.45,
         ),
         onChanged: onChanged,
-        decoration: _input(color).copyWith(
+        decoration: _input(context, color).copyWith(
           hint: ExcludeSemantics(
             child: Text(
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xff9ca6c3),
+              style: TextStyle(
+                color: context.palette.faint,
                 fontSize: 15,
                 height: 1.45,
               ),
@@ -98,7 +98,11 @@ class _NoteInput extends StatelessWidget {
           counterText: showCounter
               ? '${number.format(count)} / ${number.format(_noteLimit)}'
               : null,
-          counterStyle: TextStyle(color: count >= _noteLimit ? _pink : _muted),
+          counterStyle: TextStyle(
+            color: count >= _noteLimit
+                ? context.palette.pink
+                : context.palette.muted,
+          ),
           contentPadding: const EdgeInsets.all(12),
         ),
       ),
@@ -128,7 +132,7 @@ class _AnswerInput extends StatelessWidget {
     final s = Strings.of(context);
     final title = fieldTitle(s, field);
     final value = answer?.value ?? '';
-    final style = _title.copyWith(fontSize: 14, color: _muted);
+    final style = _title.copyWith(fontSize: 14, color: context.palette.muted);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -137,7 +141,7 @@ class _AnswerInput extends StatelessWidget {
             padding: const EdgeInsets.only(top: 12),
             child: Text(
               s.areaPreviousField,
-              style: const TextStyle(color: _accent, fontSize: 12),
+              style: TextStyle(color: context.palette.accent, fontSize: 12),
             ),
           ),
         if (field.kind == AreaFieldKind.number)
@@ -168,7 +172,10 @@ class _AnswerInput extends StatelessWidget {
                 maxLines: 4,
                 cursorColor: color,
                 onChanged: onChanged,
-                decoration: _input(color).copyWith(hintText: s.areaAnswerHint),
+                decoration: _input(
+                  context,
+                  color,
+                ).copyWith(hintText: s.areaAnswerHint),
               ),
             )
           else
@@ -184,11 +191,13 @@ class _AnswerInput extends StatelessWidget {
                     label: Text(label),
                     showCheckmark: false,
                     labelStyle: style.copyWith(
-                      color: value == option ? _ink : _muted,
+                      color: value == option
+                          ? context.palette.onAccent
+                          : context.palette.muted,
                     ),
-                    backgroundColor: _well,
+                    backgroundColor: context.palette.field,
                     selectedColor: color,
-                    side: const BorderSide(color: _edge),
+                    side: BorderSide(color: context.palette.border),
                     selected: value == option,
                     onSelected: (selected) => onChanged(selected ? option : ''),
                   ),
@@ -231,12 +240,15 @@ class _Measure extends StatelessWidget {
     final longUnit = unit.characters.length > 6 || largeText && unit.isNotEmpty;
     final label = Row(
       children: [
-        Icon(icon, size: 18, color: _muted),
+        Icon(icon, size: 18, color: context.palette.muted),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             longUnit ? '$title · $unit' : title,
-            style: const TextStyle(color: _muted, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: context.palette.muted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -265,7 +277,7 @@ class _Measure extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
         onChanged: (text) => onChanged(_numericText(text)),
-        decoration: _input(color).copyWith(
+        decoration: _input(context, color).copyWith(
           floatingLabelBehavior: FloatingLabelBehavior.always,
           hintText: '—',
           contentPadding: const EdgeInsets.symmetric(
@@ -305,7 +317,7 @@ class _Measure extends StatelessWidget {
                   : maximum == AreaEntry.maxMetric
                   ? s.areaDecimalHint
                   : '$title · $range $unit',
-              style: const TextStyle(color: _pink),
+              style: TextStyle(color: context.palette.pink),
             ),
         ],
       ),

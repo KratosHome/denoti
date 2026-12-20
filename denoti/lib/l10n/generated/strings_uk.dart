@@ -1224,6 +1224,30 @@ class StringsUk extends Strings {
   String get retry => 'Спробувати ще раз';
 
   @override
+  String get themeTitle => 'Тема оформлення';
+
+  @override
+  String get themeMoon => 'Місячна ніч';
+
+  @override
+  String get themeAurora => 'Сяйво';
+
+  @override
+  String get themeEmber => 'Жар';
+
+  @override
+  String get themeCoast => 'Узбережжя';
+
+  @override
+  String get themeSakura => 'Сакура';
+
+  @override
+  String get themeCarpathians => 'Карпати';
+
+  @override
+  String get themeNewYear => 'Новий рік';
+
+  @override
   String get language => 'Мова';
 
   @override

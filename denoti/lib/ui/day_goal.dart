@@ -3,21 +3,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_style.dart';
 import 'plans_page.dart' show editWeeklyGoal;
 
-const _accent = Color(0xffc2b0ff);
-const _panel = Color(0xff181d32);
-const _edge = Color(0xff303854);
-const _title = TextStyle(
-  color: Color(0xfff6f6ff),
-  fontSize: 16,
-  fontWeight: FontWeight.w700,
-);
-const _hint = TextStyle(color: Color(0xffbdc4dd), fontSize: 14, height: 1.4);
-const _shape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(18)),
-  side: BorderSide(color: _edge),
+const _title = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+TextStyle _hint(BuildContext context) =>
+    TextStyle(color: context.palette.muted, fontSize: 14, height: 1.4);
+RoundedRectangleBorder _shape(BuildContext context) => RoundedRectangleBorder(
+  borderRadius: BorderRadius.circular(context.palette.radius),
+  side: BorderSide(color: context.palette.border),
 );
 
 String goalName(Strings s, WeeklyGoal goal) {
@@ -44,8 +39,8 @@ class GoalBar extends StatelessWidget {
   Widget build(BuildContext context) => LinearProgressIndicator(
     semanticsLabel: goalName(Strings.of(context), goal),
     minHeight: 6,
-    backgroundColor: const Color(0xff313954),
-    color: areaColor(goal.area.id),
+    backgroundColor: context.palette.border,
+    color: areaColor(goal.area.id, context.palette),
     value: (goal.entries.length / goal.rule.target).clamp(0.0, 1.0),
     borderRadius: BorderRadius.circular(6),
   );
@@ -60,8 +55,8 @@ class GoalSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     return Material(
-      shape: _shape,
-      color: _panel,
+      shape: _shape(context),
+      color: context.palette.surface,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const ValueKey('stats-goals'),
@@ -73,7 +68,11 @@ class GoalSummaryCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.flag_outlined, color: _accent, size: 20),
+                  Icon(
+                    Icons.flag_outlined,
+                    color: context.palette.accent,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -82,26 +81,33 @@ class GoalSummaryCard extends StatelessWidget {
                     ),
                   ),
                   if (onTap != null)
-                    const Icon(Icons.chevron_right_rounded, color: _accent),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: context.palette.accent,
+                    ),
                 ],
               ),
               for (final goal in goals) ...[
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: Text(goalName(s, goal), style: _hint)),
+                    Expanded(
+                      child: Text(goalName(s, goal), style: _hint(context)),
+                    ),
                     const SizedBox(width: 8),
                     if (goal.complete)
                       Icon(
                         Icons.check_circle_outline_rounded,
                         size: 18,
-                        color: areaColor(goal.area.id),
+                        color: areaColor(goal.area.id, context.palette),
                         semanticLabel: s.planCompleted,
                       ),
                     const SizedBox(width: 4),
                     Text(
                       goalCount(s, goal),
-                      style: _title.copyWith(color: areaColor(goal.area.id)),
+                      style: _title.copyWith(
+                        color: areaColor(goal.area.id, context.palette),
+                      ),
                     ),
                   ],
                 ),
@@ -216,8 +222,8 @@ class _DayGoalCardState extends State<DayGoalCard> {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Material(
-        color: _panel,
-        shape: _shape,
+        color: context.palette.surface,
+        shape: _shape(context),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,11 +231,14 @@ class _DayGoalCardState extends State<DayGoalCard> {
             if (widget.onGoals != null)
               ListTile(
                 key: const ValueKey('day-goals'),
-                leading: const Icon(Icons.flag_outlined, color: _accent),
+                leading: Icon(
+                  Icons.flag_outlined,
+                  color: context.palette.accent,
+                ),
                 title: Text(s.goalsTitle, style: _title),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_right_rounded,
-                  color: _accent,
+                  color: context.palette.accent,
                 ),
                 onTap: widget.onGoals,
               ),
@@ -260,7 +269,7 @@ class _DayGoalCardState extends State<DayGoalCard> {
                                   goalThreshold(s, goal),
                                 if (goal.complete) s.planCompleted,
                               ].join(' · '),
-                              style: _hint,
+                              style: _hint(context),
                             ),
                             const SizedBox(height: 8),
                             GoalBar(goal),
@@ -271,9 +280,9 @@ class _DayGoalCardState extends State<DayGoalCard> {
                         key: ValueKey('day-goal-edit-${keys[goal.id]}'),
                         onPressed: () => _edit(goal),
                         tooltip: s.dayGoalEdit,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.tune_rounded,
-                          color: _accent,
+                          color: context.palette.accent,
                           size: 21,
                         ),
                       ),
@@ -284,16 +293,16 @@ class _DayGoalCardState extends State<DayGoalCard> {
             if (_available.isNotEmpty || goals.isEmpty)
               ListTile(
                 key: const ValueKey('day-goal'),
-                leading: const Icon(Icons.add_rounded, color: _accent),
+                leading: Icon(Icons.add_rounded, color: context.palette.accent),
                 title: Text(
                   s.dayGoalAdd,
-                  style: _title.copyWith(color: _accent),
+                  style: _title.copyWith(color: context.palette.accent),
                 ),
                 subtitle: Text(switch (_available.firstOrNull) {
                   DayGoalKind.work => s.dayGoalWork,
                   DayGoalKind.walk => s.dayGoalHint,
                   null => s.goalEmptyHint,
-                }, style: _hint),
+                }, style: _hint(context)),
                 onTap: () => _edit(),
               ),
           ],

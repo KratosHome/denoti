@@ -59,23 +59,23 @@ Future<bool> _fileError(BuildContext context, Object error) async {
   return await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
-          backgroundColor: _card,
+          backgroundColor: dialog.palette.surface,
           scrollable: true,
-          icon: const Icon(
+          icon: Icon(
             Icons.description_outlined,
-            color: _danger,
+            color: dialog.palette.danger,
             size: 36,
           ),
           title: Text(
             s.notesFileReadError,
-            style: _heading.copyWith(fontSize: 20),
+            style: dialog.palette.heading.copyWith(fontSize: 20),
           ),
           content: message == s.notesFileReadError
               ? null
               : Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: _soft, height: 1.5),
+                  style: TextStyle(color: dialog.palette.muted, height: 1.5),
                 ),
           actions: [
             TextButton(
@@ -135,6 +135,7 @@ class _ImportPreviewState extends State<_ImportPreview> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     return Scaffold(
       body: SafeArea(
@@ -151,9 +152,9 @@ class _ImportPreviewState extends State<_ImportPreview> {
                     children: [
                       _FileClose(),
                       const SizedBox(width: 6),
-                      const Icon(
+                      Icon(
                         Icons.description_outlined,
-                        color: _lavender,
+                        color: palette.accent,
                         size: 24,
                       ),
                       const SizedBox(width: 10),
@@ -163,14 +164,14 @@ class _ImportPreviewState extends State<_ImportPreview> {
                           children: [
                             Text(
                               widget.name,
-                              style: _label,
+                              style: palette.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               s.notesFilePreview,
-                              style: _meta.copyWith(color: _mint),
+                              style: palette.meta.copyWith(color: palette.mint),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -180,14 +181,14 @@ class _ImportPreviewState extends State<_ImportPreview> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: _line),
+                Divider(height: 1, color: palette.border),
                 Expanded(
                   child: _NoteReader.preview(
                     previewTitle: widget.file.title,
                     document: _document,
                   ),
                 ),
-                const Divider(height: 1, color: _line),
+                Divider(height: 1, color: palette.border),
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     maxHeight: MediaQuery.sizeOf(context).height * .4,
@@ -204,9 +205,7 @@ class _ImportPreviewState extends State<_ImportPreview> {
                           icon: widget.duplicate
                               ? Icons.info_outline_rounded
                               : Icons.copy_rounded,
-                          color: widget.duplicate
-                              ? const Color(0xfff8cd86)
-                              : _mint,
+                          color: widget.duplicate ? palette.gold : palette.mint,
                         ),
                         const SizedBox(height: 16),
                         _FileButton(
@@ -238,7 +237,7 @@ Future<void> _showExport(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: _card,
+    backgroundColor: context.palette.surface,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (_) => _MarkdownExport(
       file: MarkdownFile.fromNote(title: note.title, body: note.body),
@@ -291,6 +290,7 @@ class _MarkdownExportState extends State<_MarkdownExport> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     return PopScope(
       canPop: !_busy,
@@ -308,17 +308,17 @@ class _MarkdownExportState extends State<_MarkdownExport> {
             children: [
               if (_saved case final saved?) ...[
                 const SizedBox(height: 12),
-                const Icon(Icons.check_circle_rounded, color: _mint, size: 54),
+                Icon(Icons.check_circle_rounded, color: palette.mint, size: 54),
                 const SizedBox(height: 14),
                 Text(
                   s.notesFileSaved,
-                  style: _heading.copyWith(fontSize: 22),
+                  style: palette.heading.copyWith(fontSize: 22),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 10),
                 Text(
                   saved,
-                  style: _label.copyWith(color: _soft),
+                  style: palette.label.copyWith(color: palette.muted),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -334,7 +334,7 @@ class _MarkdownExportState extends State<_MarkdownExport> {
                     Expanded(
                       child: Text(
                         s.notesFileExportTitle,
-                        style: _heading.copyWith(fontSize: 22),
+                        style: palette.heading.copyWith(fontSize: 22),
                       ),
                     ),
                     _FileClose(disabled: _busy),
@@ -350,15 +350,15 @@ class _MarkdownExportState extends State<_MarkdownExport> {
                   onSubmitted: (_) => _save(),
                   decoration: InputDecoration(
                     labelText: s.notesFileName,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.description_outlined,
-                      color: _lavender,
+                      color: palette.accent,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                     helperText: 'Markdown  ·  UTF-8',
-                    helperStyle: _meta,
+                    helperStyle: palette.meta,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -373,7 +373,7 @@ class _MarkdownExportState extends State<_MarkdownExport> {
                         ? s.notesFileUnsupported
                         : s.notesFileWriteError,
                     icon: Icons.error_outline_rounded,
-                    color: _danger,
+                    color: palette.danger,
                   ),
                 ],
                 const SizedBox(height: 20),
@@ -401,31 +401,27 @@ class _FileClose extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     tooltip: Strings.of(context).cancel,
     onPressed: disabled ? null : () => Navigator.pop(context),
-    icon: const Icon(Icons.close_rounded, color: _soft),
+    icon: Icon(Icons.close_rounded, color: context.palette.muted),
   );
 }
 
 class _FileHint extends StatelessWidget {
-  const _FileHint({
-    required this.text,
-    required this.icon,
-    this.color = _lavender,
-  });
+  const _FileHint({required this.text, required this.icon, this.color});
   final String text;
   final IconData icon;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(icon, color: color, size: 20),
+      Icon(icon, color: color ?? context.palette.accent, size: 20),
       const SizedBox(width: 12),
       Expanded(
         child: Text(
           text,
-          style: _meta.copyWith(
-            color: color == _lavender ? _soft : color,
+          style: context.palette.meta.copyWith(
+            color: color ?? context.palette.muted,
             height: 1.5,
             fontSize: 14,
           ),
@@ -451,15 +447,15 @@ class _FileButton extends StatelessWidget {
     onPressed: onPressed,
     style: FilledButton.styleFrom(
       minimumSize: const Size(0, 52),
-      backgroundColor: _lavender,
-      foregroundColor: _ink,
+      backgroundColor: context.palette.accent,
+      foregroundColor: context.palette.onAccent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     icon: Icon(icon, size: 22),
     label: Text(
       label,
       textAlign: TextAlign.center,
-      style: _label.copyWith(color: _ink),
+      style: context.palette.label.copyWith(color: context.palette.onAccent),
     ),
   );
 }

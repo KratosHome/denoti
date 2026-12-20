@@ -63,7 +63,9 @@ class _NoteReader extends StatelessWidget {
                 if (title.isNotEmpty) ...[
                   Text(
                     title,
-                    style: _heading.copyWith(fontSize: large ? 31 : 27),
+                    style: context.palette.heading.copyWith(
+                      fontSize: large ? 31 : 27,
+                    ),
                   ),
                   const SizedBox(height: 10),
                 ],
@@ -71,17 +73,17 @@ class _NoteReader extends StatelessWidget {
                   Row(
                     children: [
                       if (saved.pinned) ...[
-                        const Icon(
+                        Icon(
                           Icons.push_pin_rounded,
                           size: 16,
-                          color: _lavender,
+                          color: context.palette.accent,
                         ),
                         const SizedBox(width: 7),
                       ],
                       Expanded(
                         child: Text(
                           _timestamp(context, saved.updatedAt, full: true),
-                          style: _meta,
+                          style: context.palette.meta,
                         ),
                       ),
                     ],
@@ -106,10 +108,11 @@ class _NoteReader extends StatelessWidget {
   }
 
   Widget _renderLine(BuildContext context, NoteBlock block, int? check) {
+    final palette = context.palette;
     final kind = block.kind;
     if (kind == NoteBlockKind.blank) return SizedBox(height: large ? 20 : 15);
     if (kind == NoteBlockKind.divider) {
-      return const Divider(color: _line, height: 32);
+      return Divider(color: palette.border, height: 32);
     }
     if (kind == NoteBlockKind.code && block.runs.isEmpty) {
       return const SizedBox(height: 8);
@@ -121,11 +124,11 @@ class _NoteReader extends StatelessWidget {
             if (!run.syntax)
               TextSpan(
                 text: run.text,
-                style: _markStyle(run.marks, large: large),
+                style: _markStyle(palette, run.marks, large: large),
               ),
         ],
       ),
-      style: _blockStyle(block, large: large),
+      style: _blockStyle(palette, block, large: large),
     );
     if (check != null) {
       final toggle = onToggle == null
@@ -163,17 +166,17 @@ class _NoteReader extends StatelessWidget {
                       height: 23,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(7),
-                        color: block.checked ? _mint : null,
+                        color: block.checked ? palette.mint : null,
                         border: Border.all(
-                          color: block.checked ? _mint : _muted,
+                          color: block.checked ? palette.mint : palette.faint,
                           width: 1.7,
                         ),
                       ),
                       child: block.checked
-                          ? const Icon(
+                          ? Icon(
                               Icons.check_rounded,
                               size: 18,
-                              color: _ink,
+                              color: palette.onAccent,
                             )
                           : null,
                     ),
@@ -195,7 +198,7 @@ class _NoteReader extends StatelessWidget {
         ),
       ),
       NoteBlockKind.code => ColoredBox(
-        color: _card,
+        color: palette.surface,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
           child: label,
@@ -203,9 +206,9 @@ class _NoteReader extends StatelessWidget {
       ),
       NoteBlockKind.quote => Container(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 3, 0, 3),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: BorderDirectional(
-            start: BorderSide(color: _lavender, width: 3),
+            start: BorderSide(color: palette.accent, width: 3),
           ),
         ),
         child: label,
@@ -218,9 +221,10 @@ class _NoteReader extends StatelessWidget {
             Text(
               kind == NoteBlockKind.bullet ? '•' : block.prefix.trim(),
               style: _blockStyle(
+                palette,
                 block,
                 large: large,
-              ).copyWith(color: _lavender, fontWeight: FontWeight.w800),
+              ).copyWith(color: palette.accent, fontWeight: FontWeight.w800),
             ),
             const SizedBox(width: 11),
             Expanded(child: label),
@@ -240,16 +244,17 @@ class _ChecklistProgress extends StatelessWidget {
   final NoteMarkdown document;
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     return Row(
       children: [
-        const Icon(Icons.checklist_rounded, color: _mint, size: 20),
+        Icon(Icons.checklist_rounded, color: palette.mint, size: 20),
         const SizedBox(width: 8),
         Flexible(
           child: Text(
             s.notesChecklistProgress(document.done, document.total),
             key: const ValueKey('note-check-progress'),
-            style: _label.copyWith(color: _mint, fontSize: 14),
+            style: palette.label.copyWith(color: palette.mint, fontSize: 14),
           ),
         ),
         const SizedBox(width: 14),
@@ -257,8 +262,8 @@ class _ChecklistProgress extends StatelessWidget {
           flex: 4,
           child: LinearProgressIndicator(
             value: document.done / document.total,
-            backgroundColor: _line,
-            color: _mint,
+            backgroundColor: palette.border,
+            color: palette.mint,
             minHeight: 5,
             borderRadius: BorderRadius.circular(6),
           ),

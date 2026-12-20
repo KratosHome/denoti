@@ -198,7 +198,7 @@ class _ReminderEditorState extends State<_ReminderEditor>
     final isNew = widget.initial == null;
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(17),
-      borderSide: const BorderSide(color: _line),
+      borderSide: BorderSide(color: context.palette.border),
     );
     return _RepeatPage(
       title: isNew ? s.newReminder : s.editReminder,
@@ -206,7 +206,7 @@ class _ReminderEditorState extends State<_ReminderEditor>
       actionKey: 'reminder-save',
       onApply: first == null ? null : _save,
       children: [
-        Text(s.reminderText, style: _title),
+        Text(s.reminderText, style: context._title),
         const SizedBox(height: 12),
         TextField(
           key: const ValueKey('reminder-title'),
@@ -217,7 +217,10 @@ class _ReminderEditorState extends State<_ReminderEditor>
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.done,
-          style: _title.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+          style: context._title.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
           onChanged: (value) {
             if (_blank && value.trim().isNotEmpty) {
               setState(() => _blank = false);
@@ -225,16 +228,16 @@ class _ReminderEditorState extends State<_ReminderEditor>
           },
           decoration: InputDecoration(
             hintText: s.reminderPlaceholder,
-            hintStyle: _meta.copyWith(fontSize: 15),
+            hintStyle: context._meta.copyWith(fontSize: 15),
             errorText: _blank ? s.emptyName : null,
             counterText: '',
             filled: true,
-            fillColor: _card,
+            fillColor: context.palette.surface,
             border: border,
             enabledBorder: border,
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.notifications_none_rounded,
-              color: _mint,
+              color: context.palette.mint,
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
@@ -254,7 +257,7 @@ class _ReminderEditorState extends State<_ReminderEditor>
               label: s.reminderTimes,
               value: _reminderTimeText(context, _times),
               icon: Icons.schedule_rounded,
-              color: const Color(0xffffd598),
+              color: context.palette.gold,
               onTap: _chooseTimes,
             ),
           ],
@@ -287,7 +290,9 @@ class _ReminderEditorState extends State<_ReminderEditor>
               icon: area == null
                   ? Icons.layers_outlined
                   : areaIcon(area.id, icon: area.icon),
-              color: area == null ? _mint : areaColor(area.id),
+              color: area == null
+                  ? context.palette.mint
+                  : areaColor(area.id, context.palette),
               onTap: _chooseArea,
             ),
             _ReminderLine(

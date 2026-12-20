@@ -78,7 +78,9 @@ Future<DateTime?> _pickScheduleDate(
                           : Icons.edit_calendar_outlined,
                       label: s.startDate,
                       value: format.format(from),
-                      color: choosingEnd ? _soft : _lavender,
+                      color: choosingEnd
+                          ? context.palette.muted
+                          : context.palette.accent,
                       onTap: choosingEnd ? null : typeDate,
                     ),
                     _ReminderLine(
@@ -92,7 +94,9 @@ Future<DateTime?> _pickScheduleDate(
                           : rule?.count != null
                           ? s.repeatNoDates
                           : s.repeatUnlimited,
-                      color: choosingEnd ? _mint : _soft,
+                      color: choosingEnd
+                          ? context.palette.mint
+                          : context.palette.muted,
                       onTap: choosingEnd ? typeDate : null,
                     ),
                   ],
@@ -100,8 +104,8 @@ Future<DateTime?> _pickScheduleDate(
               ),
               const SizedBox(height: 16),
               Material(
-                color: _card,
-                shape: _shape,
+                color: context.palette.surface,
+                shape: context._shape,
                 clipBehavior: Clip.antiAlias,
                 child: CalendarDatePicker(
                   key: ValueKey(selected),

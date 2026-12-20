@@ -5,15 +5,12 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 
 part 'ink_document.dart';
 
-const _lavender = Color(0xffc2b0ff);
-const _muted = Color(0xffbdc4dd);
-const _edge = Color(0xff2b314a);
-const _ink = Color(0xff211a3f);
-const _card = Color(0xff181d32);
-const _caption = TextStyle(fontSize: 14, height: 1.4, color: _muted);
+TextStyle _caption(BuildContext context) =>
+    TextStyle(fontSize: 14, height: 1.4, color: context.palette.muted);
 
 Future<Uint8List?> showInkNote(
   BuildContext context,
@@ -76,14 +73,15 @@ class _Surface extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border.all(color: _edge),
+          border: Border.all(color: context.palette.border),
           borderRadius: BorderRadius.circular(radius),
-          color: const Color(0xff171e34),
+          // Match the fixed ink colors used by saved strokes.
+          color: page.invalid ? context.palette.field : const Color(0xff171e34),
         ),
         child: page.invalid
             ? Icon(
                 Icons.broken_image_outlined,
-                color: _muted,
+                color: context.palette.muted,
                 semanticLabel: Strings.of(context).inkError,
               )
             : CustomPaint(painter: _PaperPainter(page)),
@@ -135,7 +133,7 @@ class _InkNoteState extends State<_InkNote> {
             TextButton(
               key: const ValueKey('ink-discard'),
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xffffa1b4),
+                foregroundColor: dialog.palette.danger,
               ),
               onPressed: () => Navigator.pop(dialog, true),
               child: Text(s.mediaDiscard),
@@ -228,8 +226,12 @@ class _InkNoteState extends State<_InkNote> {
     isSelected: selected,
     onPressed: _pointer == null ? act : null,
     style: IconButton.styleFrom(
-      backgroundColor: selected == true && highlight ? _lavender : null,
-      foregroundColor: selected == true ? _ink : _muted,
+      backgroundColor: selected == true && highlight
+          ? context.palette.accent
+          : null,
+      foregroundColor: selected == true
+          ? context.palette.onAccent
+          : context.palette.muted,
       padding: EdgeInsets.zero,
       minimumSize: const Size(40, 44),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
@@ -239,9 +241,9 @@ class _InkNoteState extends State<_InkNote> {
 
   Widget _tools() => Container(
     decoration: BoxDecoration(
-      color: _card,
-      border: Border.all(color: _edge),
-      borderRadius: BorderRadius.circular(20),
+      color: context.palette.surface,
+      border: Border.all(color: context.palette.border),
+      borderRadius: BorderRadius.circular(context.palette.radius),
     ),
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
     child: Row(
@@ -261,15 +263,17 @@ class _InkNoteState extends State<_InkNote> {
             s.inkEraser,
             CustomPaint(
               size: const Size.square(22),
-              painter: _EraserIcon(_erase ? _ink : _muted),
+              painter: _EraserIcon(
+                _erase ? context.palette.onAccent : context.palette.muted,
+              ),
             ),
             () => setState(() => _erase = true),
             selected: _erase,
           ),
         ),
-        const SizedBox(
+        SizedBox(
           height: 32,
-          child: VerticalDivider(width: 8, color: _edge),
+          child: VerticalDivider(width: 8, color: context.palette.border),
         ),
         for (int i = 0; i < _palette.length; i++)
           Expanded(
@@ -282,7 +286,12 @@ class _InkNoteState extends State<_InkNote> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: !_erase && i == _color
-                      ? Border.all(color: _palette[i], width: 1.5)
+                      ? Border.all(
+                          color: context.palette.light
+                              ? context.palette.accent
+                              : _palette[i],
+                          width: 1.5,
+                        )
                       : null,
                 ),
                 child: Center(
@@ -297,9 +306,9 @@ class _InkNoteState extends State<_InkNote> {
               highlight: false,
             ),
           ),
-        const SizedBox(
+        SizedBox(
           height: 32,
-          child: VerticalDivider(width: 8, color: _edge),
+          child: VerticalDivider(width: 8, color: context.palette.border),
         ),
         Expanded(
           child: _tool(
@@ -343,7 +352,9 @@ class _InkNoteState extends State<_InkNote> {
                       margin: const EdgeInsets.symmetric(vertical: 1.5),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
-                        color: n == _size ? _lavender : const Color(0xff505a78),
+                        color: n == _size
+                            ? context.palette.accent
+                            : context.palette.border,
                       ),
                     ),
                 ],
@@ -354,7 +365,7 @@ class _InkNoteState extends State<_InkNote> {
             Expanded(
               child: Text(
                 _page.full ? s.inkLimit : s.inkHint,
-                style: _caption.copyWith(fontSize: 13),
+                style: _caption(context).copyWith(fontSize: 13),
               ),
             ),
             _tool(
@@ -373,8 +384,8 @@ class _InkNoteState extends State<_InkNote> {
         FilledButton(
           key: const ValueKey('ink-attach'),
           style: FilledButton.styleFrom(
-            foregroundColor: _ink,
-            backgroundColor: _lavender,
+            foregroundColor: context.palette.onAccent,
+            backgroundColor: context.palette.accent,
             minimumSize: const Size.fromHeight(52),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -403,8 +414,8 @@ class _InkNoteState extends State<_InkNote> {
             tooltip: s.close,
             onPressed: _close,
             style: IconButton.styleFrom(
-              foregroundColor: _muted,
-              backgroundColor: const Color(0xff222941),
+              foregroundColor: context.palette.muted,
+              backgroundColor: context.palette.raised,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -415,11 +426,11 @@ class _InkNoteState extends State<_InkNote> {
           Expanded(
             child: Text(
               s.inkTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 21,
                 height: 1.25,
                 fontWeight: FontWeight.w800,
-                color: Color(0xfff6f6ff),
+                color: context.palette.text,
               ),
             ),
           ),
@@ -440,7 +451,7 @@ class _InkNoteState extends State<_InkNote> {
       const SizedBox(height: 10),
       Text(
         '${DateFormat.MMMMd(s.localeName).format(widget.day)}  ·  ${s.myDay}',
-        style: _caption,
+        style: _caption(context),
       ),
     ],
   );
@@ -452,7 +463,7 @@ class _InkNoteState extends State<_InkNote> {
       if (!popped) _close();
     },
     child: Scaffold(
-      backgroundColor: const Color(0xff0c1020),
+      backgroundColor: context.palette.background,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -466,7 +477,7 @@ class _InkNoteState extends State<_InkNote> {
                       children: [
                         _header(),
                         const SizedBox(height: 28),
-                        Text(s.inkError, style: _caption),
+                        Text(s.inkError, style: _caption(context)),
                       ],
                     );
                   }

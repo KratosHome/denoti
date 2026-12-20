@@ -3,17 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_theme.dart';
 import 'area_card.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
 
 part 'counter_editor.dart';
 
-const _pink = Color(0xffffa1c2);
-const _muted = Color(0xffbdc4dd);
-const _tile = Color(0xff1a2036);
-const _ink = Color(0xff30172c);
-const _caption = TextStyle(color: _muted, fontSize: 14, height: 1.4);
+TextStyle _caption(BuildContext context) =>
+    TextStyle(color: context.palette.muted, fontSize: 14, height: 1.4);
 const _title = TextStyle(fontSize: 17, fontWeight: FontWeight.w700);
 
 Future<void> showCounterHistory(
@@ -39,7 +37,7 @@ Future<void> showCounterHistory(
     isScrollControlled: true,
     showDragHandle: true,
     constraints: const BoxConstraints(maxWidth: 520),
-    backgroundColor: const Color(0xff101528),
+    backgroundColor: context.palette.background,
     builder: (context) => SafeArea(
       top: false,
       child: Padding(
@@ -63,8 +61,8 @@ Future<void> showCounterHistory(
                   tooltip: s.close,
                   onPressed: () => Navigator.pop(context),
                   style: IconButton.styleFrom(
-                    backgroundColor: _tile,
-                    foregroundColor: _muted,
+                    backgroundColor: context.palette.surface,
+                    foregroundColor: context.palette.muted,
                   ),
                   icon: const Icon(Icons.close_rounded, size: 20),
                 ),
@@ -159,7 +157,7 @@ class _HistoryState extends State<_History> {
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: const Color(0xff101528),
+      backgroundColor: context.palette.background,
       constraints: const BoxConstraints(maxWidth: 520),
       builder: (context) => _CounterEditor(
         day: day,
@@ -209,8 +207,12 @@ class _HistoryState extends State<_History> {
                           vertical: 10,
                         ),
                         minimumSize: const Size(0, 44),
-                        backgroundColor: span == _span ? _pink : _tile,
-                        foregroundColor: span == _span ? _ink : _muted,
+                        backgroundColor: span == _span
+                            ? context.palette.pink
+                            : context.palette.surface,
+                        foregroundColor: span == _span
+                            ? context.palette.onAccent
+                            : context.palette.muted,
                       ),
                       onPressed: () => setState(() => _span = span),
                       child: Text(switch (span) {
@@ -276,10 +278,14 @@ class _HistoryState extends State<_History> {
           ),
           if (counts.isEmpty) ...[
             const SizedBox(height: 10),
-            Text(s.noEvents, style: _caption, textAlign: TextAlign.center),
+            Text(
+              s.noEvents,
+              style: _caption(context),
+              textAlign: TextAlign.center,
+            ),
           ],
           if (withEvents.isNotEmpty && withoutEvents.isNotEmpty) ...[
-            const Divider(height: 24, color: Color(0xff333b57)),
+            Divider(height: 24, color: context.palette.border),
             Text(s.averageMood, style: _title),
             _average(s.withEvents, withEvents, s.localeName),
             _average(s.withoutEvents, withoutEvents, s.localeName),
@@ -296,10 +302,10 @@ class _HistoryState extends State<_History> {
           fit: BoxFit.scaleDown,
           child: Text(
             value,
-            style: _title.copyWith(color: _pink, fontSize: 24),
+            style: _title.copyWith(color: context.palette.pink, fontSize: 24),
           ),
         ),
-        Text(label, style: _caption, textAlign: TextAlign.center),
+        Text(label, style: _caption(context), textAlign: TextAlign.center),
       ],
     ),
   );
@@ -311,8 +317,8 @@ class _HistoryState extends State<_History> {
       child: Row(
         spacing: 8,
         children: [
-          Expanded(child: Text(label, style: _caption)),
-          FaceIcon(average.round(), color: _pink, size: 20),
+          Expanded(child: Text(label, style: _caption(context))),
+          FaceIcon(average.round(), color: context.palette.pink, size: 20),
           Text(NumberFormat('0.0', locale).format(average), style: _title),
         ],
       ),
@@ -369,7 +375,7 @@ class _HistoryState extends State<_History> {
                           weekday.format(
                             DateUtils.addDaysToDate(first, i - leading),
                           ),
-                          style: _caption,
+                          style: _caption(context),
                         ),
                       ),
                     ),
@@ -390,7 +396,7 @@ class _HistoryState extends State<_History> {
         ),
         const SizedBox(height: 12),
         Material(
-          color: _tile,
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(16),
           child: ListTile(
             key: const ValueKey('counter-edit'),
@@ -406,18 +412,18 @@ class _HistoryState extends State<_History> {
                   ? '${widget.emoji} ×${number.format(_counts[_day])}'
                   : s.privateNoData,
               style: _drafts.containsKey(_day)
-                  ? _caption.copyWith(color: const Color(0xffffd99d))
-                  : _caption,
+                  ? _caption(context).copyWith(color: context.palette.gold)
+                  : _caption(context),
             ),
             trailing: Icon(
               Icons.edit_outlined,
-              color: _pink,
+              color: context.palette.pink,
               semanticLabel: s.editCounter,
             ),
           ),
         ),
         const SizedBox(height: 10),
-        Text(s.privateCounterHint, style: _caption),
+        Text(s.privateCounterHint, style: _caption(context)),
       ],
     );
   }
@@ -441,7 +447,7 @@ class _HistoryState extends State<_History> {
               number.format(count),
             ].join(' '),
       child: Material(
-        color: selected ? _pink : Colors.transparent,
+        color: selected ? context.palette.pink : Colors.transparent,
         borderRadius: radius,
         child: InkWell(
           key: ValueKey('counter-day-${day.day}'),
@@ -460,10 +466,10 @@ class _HistoryState extends State<_History> {
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
                           color: selected
-                              ? _ink
+                              ? context.palette.onAccent
                               : enabled
-                              ? Colors.white
-                              : const Color(0xff737c99),
+                              ? context.palette.text
+                              : context.palette.faint,
                         ),
                       ),
                       Text(
@@ -474,10 +480,10 @@ class _HistoryState extends State<_History> {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: selected
-                              ? _ink
+                              ? context.palette.onAccent
                               : draft
-                              ? const Color(0xffffd99d)
-                              : _pink,
+                              ? context.palette.gold
+                              : context.palette.pink,
                         ),
                       ),
                     ],

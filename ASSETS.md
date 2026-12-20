@@ -8,7 +8,7 @@ copies embedded in design files and app bundles.
 
 - Editable designs and artwork in `design/` (Figma, Sketch and SVG).
 - The logo and background in `denoti/assets/icon.png` and
-  `denoti/assets/landscape.png`.
+  `denoti/assets/landscape.png`, and the landscapes in `denoti/assets/themes/`.
 - Denoti app icons and launch images in the Android, iOS, Linux, macOS
   and Windows runners, including resized and converted versions.
 - Notification and alarm sounds in `denoti/assets/alerts/` and

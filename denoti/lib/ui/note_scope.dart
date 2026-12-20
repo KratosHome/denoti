@@ -93,6 +93,7 @@ class _NotesFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final all = scope.allDates;
     final (first, second) = switch ((scope.task, scope.area)) {
@@ -127,7 +128,7 @@ class _NotesFilter extends StatelessWidget {
           const SizedBox(width: 6),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0x216d86ff),
+              color: palette.blue.withValues(alpha: .13),
               borderRadius: BorderRadius.circular(7),
             ),
             child: Padding(
@@ -147,7 +148,7 @@ class _NotesFilter extends StatelessWidget {
     }
 
     return Material(
-      color: _card,
+      color: palette.surface,
       borderRadius: BorderRadius.circular(15),
       child: Padding(
         padding: const EdgeInsets.all(4),
@@ -162,12 +163,10 @@ class _NotesFilter extends StatelessWidget {
                       '${scope.prefix}-${value ? 'all' : 'filter'}',
                     ),
                     style: TextButton.styleFrom(
-                      backgroundColor: value == all
-                          ? const Color(0xff3b355d)
-                          : null,
+                      backgroundColor: value == all ? palette.softAccent : null,
                       foregroundColor: value == all
-                          ? const Color(0xffdacdff)
-                          : _soft,
+                          ? palette.accent
+                          : palette.muted,
                       minimumSize: const Size(0, 40),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
@@ -206,7 +205,7 @@ Future<bool> _confirmUnlink(BuildContext context, _NoteScope scope) async {
         context: context,
         builder: (dialog) => AlertDialog(
           scrollable: true,
-          backgroundColor: _card,
+          backgroundColor: dialog.palette.surface,
           title: Text('${s.noteUnlink} · $target'),
           content: Text(hint),
           actions: [
@@ -236,17 +235,18 @@ class _LinkedNoteActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     Widget button(bool create) => FilledButton(
       key: ValueKey(create ? 'note-create' : '${scope.prefix}-existing'),
       onPressed: create ? onCreate : onLink,
       style: FilledButton.styleFrom(
-        backgroundColor: create ? _lavender : const Color(0xff21283f),
-        foregroundColor: create ? _ink : const Color(0xffd5c9ff),
+        backgroundColor: create ? palette.accent : palette.field,
+        foregroundColor: create ? palette.onAccent : palette.accent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         minimumSize: const Size(0, 50),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        textStyle: _label.copyWith(fontFamily: 'Manrope'),
+        textStyle: palette.label.copyWith(fontFamily: 'Manrope'),
       ),
       child: Text(
         create ? s.notesCreateHere : s.notesLinkExisting,

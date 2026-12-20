@@ -20,7 +20,7 @@ class AreaNotesButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (area.id == 'cycle') return const SizedBox.shrink();
     final s = Strings.of(context);
-    final color = areaColor(area.id);
+    final color = areaColor(area.id, context.palette);
     return Material(
       color: color.withValues(alpha: .07),
       borderRadius: BorderRadius.circular(13),
@@ -38,12 +38,12 @@ class AreaNotesButton extends StatelessWidget {
                 child: Text(
                   s.notesForArea,
                   semanticsLabel: '${s.notesForArea} · ${areaTitle(s, area)}',
-                  style: _label.copyWith(fontSize: 15),
+                  style: context.palette.label.copyWith(fontSize: 15),
                 ),
               ),
               const SizedBox(width: 8),
               _AreaCount(id: area.id, count: count, color: color),
-              const Icon(Icons.chevron_right_rounded, color: _muted),
+              Icon(Icons.chevron_right_rounded, color: context.palette.faint),
             ],
           ),
         ),
@@ -76,7 +76,7 @@ class _AreaCount extends StatelessWidget {
       heightFactor: 1,
       child: Text(
         MaterialLocalizations.of(context).formatDecimal(count),
-        style: _label.copyWith(color: color, fontSize: 14),
+        style: context.palette.label.copyWith(color: color, fontSize: 14),
       ),
     ),
   );
@@ -102,6 +102,7 @@ class _AreaChooserState extends State<_AreaChooser> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final query = _search.text.toLowerCase().trim();
     final areas = widget.areas.where(
@@ -123,7 +124,7 @@ class _AreaChooserState extends State<_AreaChooser> {
                 Expanded(
                   child: Text(
                     s.noteLinkArea,
-                    style: _heading.copyWith(fontSize: 22),
+                    style: palette.heading.copyWith(fontSize: 22),
                   ),
                 ),
                 IconButton(
@@ -156,7 +157,7 @@ class _AreaChooserState extends State<_AreaChooser> {
                       ? s.notesNoActiveAreas
                       : s.noteLinkNoResults,
                   textAlign: TextAlign.center,
-                  style: _label,
+                  style: palette.label,
                 ),
               ),
             for (final area in areas)
@@ -164,11 +165,11 @@ class _AreaChooserState extends State<_AreaChooser> {
                 key: ValueKey('notes-area-${area.id}'),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 leading: AreaBadge(area.id, icon: area.icon),
-                title: Text(areaTitle(s, area), style: _label),
+                title: Text(areaTitle(s, area), style: palette.label),
                 trailing: _AreaCount(
                   id: area.id,
                   count: widget.counts[area.id] ?? 0,
-                  color: areaColor(area.id),
+                  color: areaColor(area.id, palette),
                 ),
                 onTap: () => Navigator.pop(context, area),
               ),
@@ -196,6 +197,7 @@ class _AreaHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final date = DateFormat.yMMMMd(s.localeName).format(scope.day);
     return Column(
@@ -218,16 +220,16 @@ class _AreaHeader extends StatelessWidget {
                       Flexible(
                         child: Text(
                           areaTitle(s, area),
-                          style: _label.copyWith(
-                            color: areaColor(area.id),
+                          style: palette.label.copyWith(
+                            color: areaColor(area.id, palette),
                             fontSize: 18,
                           ),
                         ),
                       ),
                       if (!choosing)
-                        const Icon(
+                        Icon(
                           Icons.expand_more_rounded,
-                          color: _muted,
+                          color: palette.faint,
                           size: 20,
                         ),
                     ],
@@ -240,22 +242,19 @@ class _AreaHeader extends StatelessWidget {
                 key: const ValueKey('area-notes-date'),
                 tooltip: '${s.noteLinkDay} · $date',
                 onPressed: onPickDay,
-                icon: const Icon(
-                  Icons.calendar_month_outlined,
-                  color: _dayTint,
-                ),
+                icon: Icon(Icons.calendar_month_outlined, color: palette.blue),
               ),
           ],
         ),
         if (choosing && !scope.allDates) ...[
           const SizedBox(height: 8),
-          Text(date, style: _label.copyWith(color: _dayTint)),
+          Text(date, style: palette.label.copyWith(color: palette.blue)),
           const SizedBox(height: 6),
-          Text(s.notesLinkAreaDay, style: _meta),
+          Text(s.notesLinkAreaDay, style: palette.meta),
         ],
         if (!active) ...[
           const SizedBox(height: 8),
-          Text(s.notesInactiveArea, style: _meta),
+          Text(s.notesInactiveArea, style: palette.meta),
         ],
         const SizedBox(height: 8),
       ],

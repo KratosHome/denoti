@@ -2,7 +2,7 @@ part of 'area_settings.dart';
 
 Future<String?> _pickIcon(BuildContext context, Area area) {
   final current = area.icon.isEmpty ? defaultAreaIcon(area.id) : area.icon;
-  final color = areaColor(area.id);
+  final color = areaColor(area.id, context.palette);
   return _sheet<String>(
     context,
     Strings.of(context).areaIconTitle,
@@ -20,15 +20,19 @@ Future<String?> _pickIcon(BuildContext context, Area area) {
                 child: IconButton.filledTonal(
                   key: ValueKey('area-icon-${item.key}'),
                   style: IconButton.styleFrom(
-                    foregroundColor: item.key == current ? color : _muted,
+                    foregroundColor: item.key == current
+                        ? color
+                        : sheet.palette.muted,
                     backgroundColor: item.key == current
                         ? color.withValues(alpha: .15)
-                        : _card,
+                        : sheet.palette.surface,
                     minimumSize: const Size.square(50),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                       side: BorderSide(
-                        color: item.key == current ? color : _line,
+                        color: item.key == current
+                            ? color
+                            : sheet.palette.border,
                       ),
                     ),
                   ),
@@ -53,7 +57,11 @@ class _DurationLabel extends StatelessWidget {
     padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 12),
     child: Row(
       children: [
-        Icon(Icons.timer_outlined, color: areaColor(id), size: 20),
+        Icon(
+          Icons.timer_outlined,
+          color: areaColor(id, context.palette),
+          size: 20,
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -62,7 +70,7 @@ class _DurationLabel extends StatelessWidget {
               id == 'sport' ? s.minutes : s.hours,
               if (id == 'sport') s.walk,
             ].join(' · '),
-            style: _caption,
+            style: _caption(context),
           ),
         ),
       ],
@@ -86,7 +94,7 @@ class _AreaPreviewState extends State<_AreaPreview> {
     final s = Strings.of(context);
     final area = widget.area;
     final name = areaTitle(s, area);
-    final color = areaColor(area.id);
+    final color = areaColor(area.id, context.palette);
     return Column(
       key: const ValueKey('area-preview'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,9 +134,9 @@ class _AreaPreviewState extends State<_AreaPreview> {
               const SizedBox(height: 12),
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: const Color(0xff11162b),
+                  color: context.palette.field,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _line),
+                  border: Border.all(color: context.palette.border),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -138,7 +146,10 @@ class _AreaPreviewState extends State<_AreaPreview> {
                       Icon(Icons.edit_outlined, size: 18, color: color),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(areaQuestion(s, area), style: _caption),
+                        child: Text(
+                          areaQuestion(s, area),
+                          style: _caption(context),
+                        ),
                       ),
                     ],
                   ),
@@ -156,7 +167,7 @@ class _AreaPreviewState extends State<_AreaPreview> {
                     spacing: 12,
                     runSpacing: 4,
                     children: [
-                      Text(fieldTitle(s, field), style: _caption),
+                      Text(fieldTitle(s, field), style: _caption(context)),
                       Text(switch (field.kind) {
                         AreaFieldKind.number => [
                           '—',
@@ -164,7 +175,7 @@ class _AreaPreviewState extends State<_AreaPreview> {
                         ].where((e) => e.isNotEmpty).join(' '),
                         AreaFieldKind.text => s.areaAnswerHint,
                         AreaFieldKind.yesNo => '${s.areaYes}  /  ${s.areaNo}',
-                      }, style: _caption.copyWith(color: color)),
+                      }, style: _caption(context).copyWith(color: color)),
                     ],
                   ),
                 ),
@@ -188,38 +199,31 @@ class AreaCreatedNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    const color = Color(0xff86e6c8);
+    final color = context.palette.mint;
     return Semantics(
       liveRegion: true,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Material(
-          color: const Color(0xff173138),
+          color: color.withValues(alpha: .12),
           borderRadius: BorderRadius.circular(15),
           child: Row(
             children: [
               const SizedBox(width: 12),
-              const Icon(
-                Icons.check_circle_outline_rounded,
-                color: color,
-                size: 21,
-              ),
+              Icon(Icons.check_circle_outline_rounded, color: color, size: 21),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   '${s.areaCreated} · ${areaTitle(s, area)}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(color: color, fontWeight: FontWeight.w700),
                 ),
               ),
               IconButton(
                 tooltip: s.close,
                 onPressed: onDismiss,
-                icon: const Icon(Icons.close_rounded, color: color, size: 20),
+                icon: Icon(Icons.close_rounded, color: color, size: 20),
               ),
             ],
           ),

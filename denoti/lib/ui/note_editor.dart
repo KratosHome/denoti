@@ -274,6 +274,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
   }
 
   Widget _writing(BuildContext context, Widget links) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final source = _body.source;
     final input = TextField(
@@ -293,10 +294,12 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
       smartDashesType: SmartDashesType.disabled,
       onChanged: _changed,
       inputFormatters: const [NoteListFormatter()],
-      style: source ? _mono : _bodyStyle,
+      style: source ? palette.mono : palette.bodyStyle,
       decoration: InputDecoration.collapsed(
         hintText: s.notesBody,
-        hintStyle: (source ? _mono : _bodyStyle).copyWith(color: _muted),
+        hintStyle: (source ? palette.mono : palette.bodyStyle).copyWith(
+          color: palette.faint,
+        ),
       ),
     );
     return Actions(
@@ -329,12 +332,12 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
               controller: _title,
               focusNode: _titleFocus,
               style: source
-                  ? _mono.copyWith(
+                  ? palette.mono.copyWith(
                       fontSize: 19,
-                      color: _lavender,
+                      color: palette.accent,
                       fontWeight: FontWeight.w700,
                     )
-                  : _heading,
+                  : palette.heading,
               maxLines: null,
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.sentences,
@@ -342,7 +345,9 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
               onSubmitted: (_) => _bodyFocus.requestFocus(),
               decoration: InputDecoration.collapsed(
                 hintText: s.notesTitle,
-                hintStyle: (source ? _mono : _heading).copyWith(color: _muted),
+                hintStyle: (source ? palette.mono : palette.heading).copyWith(
+                  color: palette.faint,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -368,6 +373,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
   }
 
   Widget _header(BuildContext context, {required bool compact}) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final note = _saved;
     return TextFieldTapRegion(
@@ -382,10 +388,10 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                 key: const ValueKey('note-back'),
                 tooltip: s.notes,
                 onPressed: _back,
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
                   size: 19,
-                  color: _lavender,
+                  color: palette.accent,
                 ),
               )
             else
@@ -395,16 +401,16 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                   child: TextButton.icon(
                     key: const ValueKey('note-back'),
                     onPressed: _back,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_ios_new_rounded,
                       size: 19,
-                      color: _lavender,
+                      color: palette.accent,
                     ),
                     label: Text(
                       s.notes,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _label.copyWith(color: _lavender),
+                      style: palette.label.copyWith(color: palette.accent),
                     ),
                   ),
                 ),
@@ -451,8 +457,8 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                     key: const ValueKey('note-done'),
                     onPressed: _done,
                     style: FilledButton.styleFrom(
-                      backgroundColor: _lavender,
-                      foregroundColor: _ink,
+                      backgroundColor: palette.accent,
+                      foregroundColor: palette.onAccent,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 6,
@@ -464,7 +470,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                     ),
                     child: Text(
                       s.done,
-                      style: _label.copyWith(color: _ink),
+                      style: palette.label.copyWith(color: palette.onAccent),
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -478,8 +484,8 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                 tooltip: _large ? s.notesNormalText : s.notesLargerText,
                 isSelected: _large,
                 style: IconButton.styleFrom(
-                  foregroundColor: _large ? _lavender : _soft,
-                  backgroundColor: _large ? const Color(0xff373152) : null,
+                  foregroundColor: _large ? palette.accent : palette.muted,
+                  backgroundColor: _large ? palette.softAccent : null,
                 ),
                 onPressed: () => setState(() => _large = !_large),
                 icon: const Icon(Icons.text_fields_rounded),
@@ -487,7 +493,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
               IconButton(
                 key: const ValueKey('note-mode-markdown'),
                 tooltip: 'Markdown',
-                icon: const Icon(Icons.code_rounded, color: _soft),
+                icon: Icon(Icons.code_rounded, color: palette.muted),
                 onPressed: () => _selectMode(_NoteMode.markdown),
               ),
               _NoteMenu(note: note, onAction: _action),
@@ -507,6 +513,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final s = Strings.of(context);
     final note = _saved;
     final error = _state == _SaveState.failed || _state == _SaveState.empty;
@@ -556,7 +563,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                   ),
                   if (error)
                     Material(
-                      color: _card,
+                      color: palette.surface,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           maxHeight:
@@ -571,9 +578,9 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                                 _state == _SaveState.empty
                                     ? s.notesEmptyError
                                     : s.notesSaveError,
-                                style: _label.copyWith(
+                                style: palette.label.copyWith(
                                   fontSize: 14,
-                                  color: _danger,
+                                  color: palette.danger,
                                 ),
                               ),
                               Wrap(
@@ -610,8 +617,8 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                                 ? Icons.schedule_rounded
                                 : Icons.done_all_rounded,
                             color: _state == _SaveState.pending
-                                ? _muted
-                                : _mint,
+                                ? palette.faint
+                                : palette.mint,
                             size: 18,
                           ),
                           const SizedBox(width: 6),
@@ -620,7 +627,9 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                               _state == _SaveState.pending
                                   ? s.notesSaving
                                   : s.savedState,
-                              style: _meta.copyWith(color: _soft),
+                              style: palette.meta.copyWith(
+                                color: palette.muted,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -652,11 +661,4 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
       _flush();
     }
   }
-
-  static const _bodyStyle = TextStyle(
-    fontSize: 17,
-    height: 1.55,
-    color: _text,
-    fontWeight: FontWeight.w500,
-  );
 }

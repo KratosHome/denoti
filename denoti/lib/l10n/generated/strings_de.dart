@@ -50,6 +50,57 @@ class StringsDe extends Strings {
       'Deine Einträge werden synchronisiert, ohne dass wir Kopien auf unseren Servern speichern.';
 
   @override
+  String get syncOnlineOnly =>
+      'Beide Geräte müssen gleichzeitig online sein. Änderungen bleiben auf dem Gerät, auf dem du sie vorgenommen hast, bis das andere Gerät den Empfang bestätigt.';
+
+  @override
+  String get backupTitle => 'Verschlüsseltes Backup';
+
+  @override
+  String get backupIntro =>
+      'Erstelle ein Backup deines Tagebuchs, bevor du ein weiteres Gerät verbindest. Denoti speichert es nur auf diesem Gerät und testet die Wiederherstellung, ohne deine Einträge zu ändern.';
+
+  @override
+  String get backupPasswordHint =>
+      'Verwende ein separates Passwort mit mindestens 12 Zeichen. Bewahre es sicher auf. Denoti kann es nicht wiederherstellen.';
+
+  @override
+  String get backupCreate => 'Erstellen und prüfen';
+
+  @override
+  String get backupReplace => 'Backup ersetzen';
+
+  @override
+  String get backupReplacePrompt =>
+      'Das bisherige Backup ersetzen, sobald das neue erfolgreich geprüft wurde?';
+
+  @override
+  String get backupVerify => 'Wiederherstellung testen';
+
+  @override
+  String get backupSkip => 'Ohne Backup fortfahren';
+
+  @override
+  String get backupSuccess =>
+      'Wiederherstellung erfolgreich getestet. Deine Tagebucheinträge sind unverändert.';
+
+  @override
+  String get backupCreateError =>
+      'Das Backup konnte nicht erstellt und geprüft werden. Prüfe den freien Speicherplatz und versuche es erneut.';
+
+  @override
+  String get backupVerifyError =>
+      'Prüfe dein Passwort. Das Backup ist möglicherweise beschädigt oder nicht verfügbar.';
+
+  @override
+  String get backupReadError =>
+      'Es konnte nicht geprüft werden, ob ein Backup vorhanden ist.';
+
+  @override
+  String get backupTooLarge =>
+      'Dein Tagebuch ist zu groß für ein Backup auf diesem Gerät.';
+
+  @override
   String get start => 'Loslegen';
 
   @override

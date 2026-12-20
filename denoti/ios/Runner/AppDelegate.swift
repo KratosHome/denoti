@@ -15,6 +15,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiProtection") {
       protection.register(registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiBackup") {
+      DenotiBackupChannel.register(registrar.messenger())
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiVoice") {
       voice.register(registrar.messenger())
     }

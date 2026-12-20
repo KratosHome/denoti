@@ -50,6 +50,56 @@ class StringsUk extends Strings {
       'Твої записи синхронізуватимуться без збереження копій на наших серверах.';
 
   @override
+  String get syncOnlineOnly =>
+      'Обидва пристрої мають бути онлайн одночасно. До підтвердження доставки зміни чекатимуть на пристрої, де їх внесено.';
+
+  @override
+  String get backupTitle => 'Зашифрована копія';
+
+  @override
+  String get backupIntro =>
+      'Перед підключенням іншого пристрою створи копію щоденника. Denoti збереже її лише на цьому пристрої та перевірить відновлення, не змінюючи записи.';
+
+  @override
+  String get backupPasswordHint =>
+      'Використай окремий пароль від 12 символів. Збережи його в безпечному місці. Denoti не зможе його відновити.';
+
+  @override
+  String get backupCreate => 'Створити й перевірити';
+
+  @override
+  String get backupReplace => 'Замінити копію';
+
+  @override
+  String get backupReplacePrompt =>
+      'Замінити попередню копію після успішної перевірки нової?';
+
+  @override
+  String get backupVerify => 'Перевірити відновлення';
+
+  @override
+  String get backupSkip => 'Продовжити без копії';
+
+  @override
+  String get backupSuccess =>
+      'Відновлення перевірено. Записи в щоденнику не змінено.';
+
+  @override
+  String get backupCreateError =>
+      'Не вдалося створити й перевірити копію. Перевір вільне місце та спробуй ще раз.';
+
+  @override
+  String get backupVerifyError =>
+      'Перевір пароль. Можливо, копія пошкоджена або недоступна.';
+
+  @override
+  String get backupReadError => 'Не вдалося перевірити наявність копії.';
+
+  @override
+  String get backupTooLarge =>
+      'Щоденник завеликий для створення копії на цьому пристрої.';
+
+  @override
   String get start => 'Почати';
 
   @override

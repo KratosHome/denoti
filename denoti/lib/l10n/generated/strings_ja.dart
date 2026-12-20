@@ -49,6 +49,53 @@ class StringsJa extends Strings {
   String get syncPrivacy => '記録を同期しても、当社のサーバーにコピーは保存されません。';
 
   @override
+  String get syncOnlineOnly =>
+      '両方のデバイスが同時にオンラインになっている必要があります。受信が確認されるまで、変更内容は編集したデバイスに残ります。';
+
+  @override
+  String get backupTitle => '暗号化されたバックアップ';
+
+  @override
+  String get backupIntro =>
+      '別のデバイスを接続する前に、日記をバックアップしましょう。Denoti はこのデバイスにのみバックアップを保存し、日記の内容を変更せずに復元できるか確認します。';
+
+  @override
+  String get backupPasswordHint =>
+      'バックアップ専用のパスワードを12文字以上で設定し、安全な場所に保管してください。Denoti ではパスワードを復元できません。';
+
+  @override
+  String get backupCreate => '作成して検証';
+
+  @override
+  String get backupReplace => 'バックアップを置き換える';
+
+  @override
+  String get backupReplacePrompt => '新しいバックアップの検証が成功したら、以前のバックアップを置き換えますか？';
+
+  @override
+  String get backupVerify => '復元できるか確認';
+
+  @override
+  String get backupSkip => 'バックアップせずに続ける';
+
+  @override
+  String get backupSuccess => '復元できることを確認しました。日記の内容は変更されていません。';
+
+  @override
+  String get backupCreateError =>
+      'バックアップの作成と検証ができませんでした。空き容量を確認して、もう一度お試しください。';
+
+  @override
+  String get backupVerifyError =>
+      'パスワードを確認してください。バックアップが破損しているか、利用できない可能性があります。';
+
+  @override
+  String get backupReadError => 'バックアップの有無を確認できませんでした。';
+
+  @override
+  String get backupTooLarge => '日記のサイズが大きすぎるため、このデバイスではバックアップを作成できません。';
+
+  @override
   String get start => 'はじめる';
 
   @override

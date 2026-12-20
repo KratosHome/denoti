@@ -208,6 +208,90 @@ abstract class Strings {
   /// **'Your entries will sync without a copy being stored on our servers.'**
   String get syncPrivacy;
 
+  /// No description provided for @syncOnlineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Both devices must be online at the same time. Changes stay on the device where you made them until the other device confirms receipt.'**
+  String get syncOnlineOnly;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your journal before connecting another device. Denoti will keep the backup on this device only and test recovery without changing your entries.'**
+  String get backupIntro;
+
+  /// No description provided for @backupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a separate password with at least 12 characters. Keep it somewhere safe. Denoti can’t recover it.'**
+  String get backupPasswordHint;
+
+  /// No description provided for @backupCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and verify'**
+  String get backupCreate;
+
+  /// No description provided for @backupReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace backup'**
+  String get backupReplace;
+
+  /// No description provided for @backupReplacePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the previous backup once the new one passes verification?'**
+  String get backupReplacePrompt;
+
+  /// No description provided for @backupVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Test recovery'**
+  String get backupVerify;
+
+  /// No description provided for @backupSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without a backup'**
+  String get backupSkip;
+
+  /// No description provided for @backupSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery verified. Your journal entries are unchanged.'**
+  String get backupSuccess;
+
+  /// No description provided for @backupCreateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t create and verify the backup. Check your available storage and try again.'**
+  String get backupCreateError;
+
+  /// No description provided for @backupVerifyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your password. The backup may be damaged or unavailable.'**
+  String get backupVerifyError;
+
+  /// No description provided for @backupReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t check for an existing backup.'**
+  String get backupReadError;
+
+  /// No description provided for @backupTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal is too large to back up on this device.'**
+  String get backupTooLarge;
+
   /// No description provided for @start.
   ///
   /// In en, this message translates to:

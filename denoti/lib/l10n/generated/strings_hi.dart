@@ -51,6 +51,57 @@ class StringsHi extends Strings {
       'आपकी प्रविष्टियाँ हमारे सर्वर पर कोई कॉपी रखे बिना सिंक होंगी।';
 
   @override
+  String get syncOnlineOnly =>
+      'दोनों डिवाइस एक ही समय पर ऑनलाइन होने चाहिए। दूसरे डिवाइस पर बदलाव पहुँचने की पुष्टि होने तक वे उसी डिवाइस पर रहेंगे जहाँ उन्हें किया गया था।';
+
+  @override
+  String get backupTitle => 'एन्क्रिप्ट किया गया बैकअप';
+
+  @override
+  String get backupIntro =>
+      'दूसरा डिवाइस जोड़ने से पहले अपनी डायरी का बैकअप बनाएँ। Denoti इसे सिर्फ़ इस डिवाइस पर सेव करेगा और आपकी प्रविष्टियाँ बदले बिना जाँचेगा कि बैकअप से डेटा वापस लाया जा सकता है या नहीं।';
+
+  @override
+  String get backupPasswordHint =>
+      'कम से कम 12 अक्षरों का अलग पासवर्ड इस्तेमाल करें। इसे सुरक्षित जगह पर रखें। Denoti इसे वापस नहीं ला सकेगा।';
+
+  @override
+  String get backupCreate => 'बनाएँ और जाँचें';
+
+  @override
+  String get backupReplace => 'बैकअप बदलें';
+
+  @override
+  String get backupReplacePrompt =>
+      'नए बैकअप की जाँच सफल होने पर उसे पुराने बैकअप की जगह सेव करें?';
+
+  @override
+  String get backupVerify => 'डेटा वापस लाने की जाँच करें';
+
+  @override
+  String get backupSkip => 'बैकअप के बिना आगे बढ़ें';
+
+  @override
+  String get backupSuccess =>
+      'बैकअप से डेटा वापस लाने की जाँच सफल रही। डायरी की प्रविष्टियाँ नहीं बदली गईं।';
+
+  @override
+  String get backupCreateError =>
+      'बैकअप बनाने और जाँचने में समस्या हुई। डिवाइस में खाली जगह जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get backupVerifyError =>
+      'पासवर्ड जाँचें। हो सकता है कि बैकअप खराब हो गया हो या उपलब्ध न हो।';
+
+  @override
+  String get backupReadError =>
+      'यह जाँचना संभव नहीं था कि बैकअप मौजूद है या नहीं।';
+
+  @override
+  String get backupTooLarge =>
+      'डायरी का आकार इतना बड़ा है कि इस डिवाइस पर इसका बैकअप नहीं बनाया जा सकता।';
+
+  @override
   String get start => 'शुरू करें';
 
   @override

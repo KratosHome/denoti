@@ -353,6 +353,7 @@ class _PasswordFormState extends State<_PasswordForm> {
 
 class _Secret extends StatefulWidget {
   const _Secret({
+    super.key,
     required this.id,
     required this.label,
     required this.controller,

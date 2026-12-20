@@ -51,6 +51,56 @@ class StringsTr extends Strings {
       'Kayıtların, sunucularımızda kopyası saklanmadan eşitlenecek.';
 
   @override
+  String get syncOnlineOnly =>
+      'İki cihaz da aynı anda çevrimiçi olmalı. Değişiklikler, diğer cihaz bunları aldığını onaylayana kadar kaynak cihazda kalır.';
+
+  @override
+  String get backupTitle => 'Şifreli yedek';
+
+  @override
+  String get backupIntro =>
+      'Başka bir cihaz bağlamadan önce günlüğünü yedekle. Denoti yedeği yalnızca bu cihaza kaydeder ve kayıtlarını değiştirmeden geri yüklemeyi test eder.';
+
+  @override
+  String get backupPasswordHint =>
+      'En az 12 karakterden oluşan ayrı bir parola kullan. Parolanı güvenli bir yerde sakla. Denoti parolanı kurtaramaz.';
+
+  @override
+  String get backupCreate => 'Oluştur ve doğrula';
+
+  @override
+  String get backupReplace => 'Yedeği değiştir';
+
+  @override
+  String get backupReplacePrompt =>
+      'Yeni yedek doğrulandıktan sonra önceki yedeğin yerini alsın mı?';
+
+  @override
+  String get backupVerify => 'Geri yüklemeyi test et';
+
+  @override
+  String get backupSkip => 'Yedek almadan devam et';
+
+  @override
+  String get backupSuccess =>
+      'Geri yükleme testi başarılı. Günlük kayıtların değişmedi.';
+
+  @override
+  String get backupCreateError =>
+      'Yedek oluşturulup doğrulanamadı. Boş alanı kontrol edip tekrar dene.';
+
+  @override
+  String get backupVerifyError =>
+      'Parolanı kontrol et. Yedek hasarlı veya erişilemez durumda olabilir.';
+
+  @override
+  String get backupReadError => 'Yedek olup olmadığı kontrol edilemedi.';
+
+  @override
+  String get backupTooLarge =>
+      'Günlüğün bu cihazda yedeklenemeyecek kadar büyük.';
+
+  @override
   String get start => 'Başla';
 
   @override

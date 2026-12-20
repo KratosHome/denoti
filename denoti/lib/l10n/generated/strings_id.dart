@@ -50,6 +50,56 @@ class StringsId extends Strings {
       'Catatanmu akan disinkronkan tanpa menyimpan salinannya di server kami.';
 
   @override
+  String get syncOnlineOnly =>
+      'Kedua perangkat harus online secara bersamaan. Perubahan tetap tersimpan di perangkat asal sampai perangkat lain mengonfirmasi penerimaannya.';
+
+  @override
+  String get backupTitle => 'Cadangan terenkripsi';
+
+  @override
+  String get backupIntro =>
+      'Cadangkan jurnalmu sebelum menghubungkan perangkat lain. Denoti akan menyimpan cadangan hanya di perangkat ini dan menguji pemulihan tanpa mengubah catatanmu.';
+
+  @override
+  String get backupPasswordHint =>
+      'Gunakan kata sandi tersendiri dengan minimal 12 karakter. Simpan di tempat yang aman. Denoti tidak dapat memulihkannya.';
+
+  @override
+  String get backupCreate => 'Buat dan verifikasi';
+
+  @override
+  String get backupReplace => 'Ganti cadangan';
+
+  @override
+  String get backupReplacePrompt =>
+      'Ganti cadangan sebelumnya setelah cadangan baru berhasil diverifikasi?';
+
+  @override
+  String get backupVerify => 'Uji pemulihan';
+
+  @override
+  String get backupSkip => 'Lanjutkan tanpa cadangan';
+
+  @override
+  String get backupSuccess =>
+      'Pemulihan berhasil diuji. Catatan jurnalmu tidak berubah.';
+
+  @override
+  String get backupCreateError =>
+      'Gagal membuat dan memverifikasi cadangan. Periksa ruang penyimpanan yang tersedia lalu coba lagi.';
+
+  @override
+  String get backupVerifyError =>
+      'Periksa kata sandi. Cadangan mungkin rusak atau tidak tersedia.';
+
+  @override
+  String get backupReadError => 'Gagal memeriksa apakah ada cadangan.';
+
+  @override
+  String get backupTooLarge =>
+      'Jurnalmu terlalu besar untuk dicadangkan di perangkat ini.';
+
+  @override
   String get start => 'Mulai';
 
   @override

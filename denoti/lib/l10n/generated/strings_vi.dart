@@ -51,6 +51,56 @@ class StringsVi extends Strings {
       'Các mục của bạn sẽ được đồng bộ mà không lưu bản sao trên máy chủ của chúng tôi.';
 
   @override
+  String get syncOnlineOnly =>
+      'Cả hai thiết bị phải cùng trực tuyến. Các thay đổi sẽ ở lại trên thiết bị ban đầu cho đến khi thiết bị kia xác nhận đã nhận được.';
+
+  @override
+  String get backupTitle => 'Bản sao lưu được mã hóa';
+
+  @override
+  String get backupIntro =>
+      'Hãy sao lưu nhật ký trước khi kết nối thiết bị khác. Denoti sẽ chỉ lưu bản sao trên thiết bị này và thử khôi phục mà không thay đổi các mục trong nhật ký.';
+
+  @override
+  String get backupPasswordHint =>
+      'Dùng mật khẩu riêng có ít nhất 12 ký tự. Hãy lưu mật khẩu ở nơi an toàn vì Denoti không thể khôi phục mật khẩu này.';
+
+  @override
+  String get backupCreate => 'Tạo và xác minh';
+
+  @override
+  String get backupReplace => 'Thay bản sao lưu';
+
+  @override
+  String get backupReplacePrompt =>
+      'Thay bản sao lưu cũ sau khi xác minh thành công bản mới?';
+
+  @override
+  String get backupVerify => 'Thử khôi phục';
+
+  @override
+  String get backupSkip => 'Tiếp tục mà không sao lưu';
+
+  @override
+  String get backupSuccess =>
+      'Đã khôi phục thử thành công. Các mục trong nhật ký vẫn nguyên vẹn.';
+
+  @override
+  String get backupCreateError =>
+      'Không thể tạo và xác minh bản sao lưu. Hãy kiểm tra dung lượng trống rồi thử lại.';
+
+  @override
+  String get backupVerifyError =>
+      'Hãy kiểm tra mật khẩu. Bản sao lưu có thể bị hỏng hoặc không dùng được.';
+
+  @override
+  String get backupReadError =>
+      'Không thể kiểm tra xem có bản sao lưu hay không.';
+
+  @override
+  String get backupTooLarge => 'Nhật ký quá lớn để sao lưu trên thiết bị này.';
+
+  @override
   String get start => 'Bắt đầu';
 
   @override

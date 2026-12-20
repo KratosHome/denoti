@@ -250,7 +250,11 @@ class _SettingsPageState extends State<SettingsPage> {
                       color: const Color(0xff76ddc1),
                       title: s.storage,
                       detail: Text('${s.settingsSync} · ${s.settingsSoon}'),
-                      onTap: () => showStorage(context, widget.onDay),
+                      onTap: () => showStorage(
+                        context,
+                        widget.onDay,
+                        fromSettings: true,
+                      ),
                     ),
                   ],
                 ),

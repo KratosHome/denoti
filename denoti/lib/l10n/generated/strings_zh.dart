@@ -49,6 +49,50 @@ class StringsZh extends Strings {
   String get syncPrivacy => '同步时，我们不会在服务器上保存你的记录副本。';
 
   @override
+  String get syncOnlineOnly => '两台设备必须同时在线。在另一台设备确认收到更改之前，更改会保留在做出更改的设备上。';
+
+  @override
+  String get backupTitle => '加密备份';
+
+  @override
+  String get backupIntro =>
+      '连接其他设备前，请先备份日记。Denoti 只会将备份保存在这台设备上，并在不改动日记内容的情况下验证能否恢复。';
+
+  @override
+  String get backupPasswordHint =>
+      '请为备份单独设置一个至少包含 12 个字符的密码，并妥善保管。Denoti 无法帮你找回密码。';
+
+  @override
+  String get backupCreate => '创建并验证';
+
+  @override
+  String get backupReplace => '替换备份';
+
+  @override
+  String get backupReplacePrompt => '新备份验证成功后，要替换之前的备份吗？';
+
+  @override
+  String get backupVerify => '验证能否恢复';
+
+  @override
+  String get backupSkip => '不备份，继续';
+
+  @override
+  String get backupSuccess => '已确认可以恢复，日记内容未改动。';
+
+  @override
+  String get backupCreateError => '无法创建并验证备份。请检查可用空间后重试。';
+
+  @override
+  String get backupVerifyError => '请检查密码。备份可能已损坏或无法访问。';
+
+  @override
+  String get backupReadError => '无法检查是否已有备份。';
+
+  @override
+  String get backupTooLarge => '日记过大，无法在这台设备上创建备份。';
+
+  @override
   String get start => '开始';
 
   @override

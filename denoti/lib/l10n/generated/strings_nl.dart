@@ -50,6 +50,57 @@ class StringsNl extends Strings {
       'Je berichten worden gesynchroniseerd zonder dat we een kopie op onze servers bewaren.';
 
   @override
+  String get syncOnlineOnly =>
+      'Beide apparaten moeten tegelijk online zijn. Wijzigingen blijven op het apparaat waarop je ze hebt gemaakt tot het andere apparaat de ontvangst bevestigt.';
+
+  @override
+  String get backupTitle => 'Versleutelde back-up';
+
+  @override
+  String get backupIntro =>
+      'Maak een back-up van je dagboek voordat je een ander apparaat koppelt. Denoti bewaart de back-up alleen op dit apparaat en test het herstel zonder je berichten te wijzigen.';
+
+  @override
+  String get backupPasswordHint =>
+      'Gebruik een apart wachtwoord van minstens 12 tekens. Bewaar het op een veilige plek. Denoti kan het niet herstellen.';
+
+  @override
+  String get backupCreate => 'Aanmaken en controleren';
+
+  @override
+  String get backupReplace => 'Back-up vervangen';
+
+  @override
+  String get backupReplacePrompt =>
+      'Wil je de vorige back-up vervangen zodra de nieuwe de controle heeft doorstaan?';
+
+  @override
+  String get backupVerify => 'Herstel testen';
+
+  @override
+  String get backupSkip => 'Doorgaan zonder back-up';
+
+  @override
+  String get backupSuccess =>
+      'Hersteltest geslaagd. De berichten in je dagboek zijn ongewijzigd.';
+
+  @override
+  String get backupCreateError =>
+      'Het is niet gelukt om de back-up te maken en te controleren. Controleer de vrije opslagruimte en probeer het opnieuw.';
+
+  @override
+  String get backupVerifyError =>
+      'Controleer je wachtwoord. De back-up is mogelijk beschadigd of niet beschikbaar.';
+
+  @override
+  String get backupReadError =>
+      'Er kon niet worden gecontroleerd of er een back-up is.';
+
+  @override
+  String get backupTooLarge =>
+      'Je dagboek is te groot voor een back-up op dit apparaat.';
+
+  @override
   String get start => 'Beginnen';
 
   @override

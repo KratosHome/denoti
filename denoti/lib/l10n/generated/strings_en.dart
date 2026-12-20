@@ -50,6 +50,56 @@ class StringsEn extends Strings {
       'Your entries will sync without a copy being stored on our servers.';
 
   @override
+  String get syncOnlineOnly =>
+      'Both devices must be online at the same time. Changes stay on the device where you made them until the other device confirms receipt.';
+
+  @override
+  String get backupTitle => 'Encrypted backup';
+
+  @override
+  String get backupIntro =>
+      'Back up your journal before connecting another device. Denoti will keep the backup on this device only and test recovery without changing your entries.';
+
+  @override
+  String get backupPasswordHint =>
+      'Use a separate password with at least 12 characters. Keep it somewhere safe. Denoti can’t recover it.';
+
+  @override
+  String get backupCreate => 'Create and verify';
+
+  @override
+  String get backupReplace => 'Replace backup';
+
+  @override
+  String get backupReplacePrompt =>
+      'Replace the previous backup once the new one passes verification?';
+
+  @override
+  String get backupVerify => 'Test recovery';
+
+  @override
+  String get backupSkip => 'Continue without a backup';
+
+  @override
+  String get backupSuccess =>
+      'Recovery verified. Your journal entries are unchanged.';
+
+  @override
+  String get backupCreateError =>
+      'Couldn’t create and verify the backup. Check your available storage and try again.';
+
+  @override
+  String get backupVerifyError =>
+      'Check your password. The backup may be damaged or unavailable.';
+
+  @override
+  String get backupReadError => 'Couldn’t check for an existing backup.';
+
+  @override
+  String get backupTooLarge =>
+      'Your journal is too large to back up on this device.';
+
+  @override
   String get start => 'Start';
 
   @override

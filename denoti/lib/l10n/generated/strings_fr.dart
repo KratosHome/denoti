@@ -50,6 +50,57 @@ class StringsFr extends Strings {
       'Tes entrées seront synchronisées sans qu’on en garde de copie sur nos serveurs.';
 
   @override
+  String get syncOnlineOnly =>
+      'Les deux appareils doivent être en ligne en même temps. Les modifications restent sur l’appareil où tu les as faites jusqu’à ce que l’autre confirme leur réception.';
+
+  @override
+  String get backupTitle => 'Sauvegarde chiffrée';
+
+  @override
+  String get backupIntro =>
+      'Sauvegarde ton journal avant de connecter un autre appareil. Denoti conservera la sauvegarde uniquement sur cet appareil et testera la restauration sans modifier tes entrées.';
+
+  @override
+  String get backupPasswordHint =>
+      'Choisis un mot de passe distinct d’au moins 12 caractères. Garde-le en lieu sûr. Denoti ne pourra pas le récupérer.';
+
+  @override
+  String get backupCreate => 'Créer et vérifier';
+
+  @override
+  String get backupReplace => 'Remplacer la sauvegarde';
+
+  @override
+  String get backupReplacePrompt =>
+      'Remplacer la sauvegarde précédente une fois la nouvelle vérifiée ?';
+
+  @override
+  String get backupVerify => 'Tester la restauration';
+
+  @override
+  String get backupSkip => 'Continuer sans sauvegarde';
+
+  @override
+  String get backupSuccess =>
+      'Restauration vérifiée. Tes entrées restent inchangées.';
+
+  @override
+  String get backupCreateError =>
+      'Impossible de créer et de vérifier la sauvegarde. Vérifie l’espace disponible et réessaie.';
+
+  @override
+  String get backupVerifyError =>
+      'Vérifie ton mot de passe. La sauvegarde est peut-être endommagée ou indisponible.';
+
+  @override
+  String get backupReadError =>
+      'Impossible de vérifier s’il existe une sauvegarde.';
+
+  @override
+  String get backupTooLarge =>
+      'Ton journal est trop volumineux pour être sauvegardé sur cet appareil.';
+
+  @override
   String get start => 'Commencer';
 
   @override

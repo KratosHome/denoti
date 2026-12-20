@@ -32,6 +32,8 @@
 *.sqlite-*
 *.sqlite3-*
 *.db-*
+*.denoti
+*.denoti.pending
 *.xcappdata/
 /app.denoti.journal */
 *.xcarchive/

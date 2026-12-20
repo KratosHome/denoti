@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/generated/strings.dart';
+import 'native_services.dart';
+import 'protection_page.dart';
 
 const _sourceUrl = 'https://github.com/KratosHome/denoti';
 
@@ -82,14 +84,23 @@ class JournalButton extends StatelessWidget {
   }
 }
 
-Future<void> showStorage(BuildContext context, VoidCallback onStart) async {
-  final start = await Navigator.of(context)
-      .push<bool>(MaterialPageRoute(builder: (_) => const _StoragePage()));
+Future<void> showStorage(
+  BuildContext context,
+  VoidCallback onStart, {
+  bool fromSettings = false,
+}) async {
+  final start = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) =>
+          _StoragePage(showBackup: fromSettings && hasAppleServices),
+    ),
+  );
   if (start == true && context.mounted) onStart();
 }
 
 class _StoragePage extends StatelessWidget {
-  const _StoragePage();
+  const _StoragePage({required this.showBackup});
+  final bool showBackup;
 
   Future<void> _openSource(BuildContext context) async {
     try {
@@ -166,6 +177,29 @@ class _StoragePage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const LocalStorageBanner(expanded: true),
+                        if (showBackup) ...[
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            key: const ValueKey('storage-backup'),
+                            onPressed: () => showJournalBackup(context),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _mint,
+                              side: const BorderSide(color: Color(0xff325854)),
+                              minimumSize: const Size.fromHeight(50),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.lock_outline_rounded,
+                              size: 20,
+                            ),
+                            label: Text(
+                              s.backupTitle,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 16),
                         DecoratedBox(
                           key: const ValueKey('storage-sync-card'),
@@ -202,7 +236,7 @@ class _StoragePage extends StatelessWidget {
                                 const SizedBox(height: 14),
                                 Text(s.sync, style: _title),
                                 const SizedBox(height: 6),
-                                Text(s.settingsSyncInfo, style: _body),
+                                Text(s.syncOnlineOnly, style: _body),
                                 const SizedBox(height: 16),
                                 Text(
                                   s.settingsPrice,

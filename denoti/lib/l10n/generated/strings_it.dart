@@ -50,6 +50,57 @@ class StringsIt extends Strings {
       'Le tue annotazioni saranno sincronizzate senza salvarne copie sui nostri server.';
 
   @override
+  String get syncOnlineOnly =>
+      'Entrambi i dispositivi devono essere online nello stesso momento. Le modifiche restano sul dispositivo in cui le hai fatte finché l’altro non ne conferma la ricezione.';
+
+  @override
+  String get backupTitle => 'Backup crittografato';
+
+  @override
+  String get backupIntro =>
+      'Prima di collegare un altro dispositivo, crea un backup del diario. Denoti lo salverà solo su questo dispositivo e proverà il ripristino senza modificare le tue annotazioni.';
+
+  @override
+  String get backupPasswordHint =>
+      'Usa una password diversa di almeno 12 caratteri. Conservala in un luogo sicuro. Denoti non potrà recuperarla.';
+
+  @override
+  String get backupCreate => 'Crea e verifica';
+
+  @override
+  String get backupReplace => 'Sostituisci backup';
+
+  @override
+  String get backupReplacePrompt =>
+      'Sostituire il backup precedente dopo aver verificato quello nuovo?';
+
+  @override
+  String get backupVerify => 'Prova il ripristino';
+
+  @override
+  String get backupSkip => 'Continua senza backup';
+
+  @override
+  String get backupSuccess =>
+      'Ripristino verificato. Le annotazioni del diario sono rimaste invariate.';
+
+  @override
+  String get backupCreateError =>
+      'Impossibile creare e verificare il backup. Controlla lo spazio disponibile e riprova.';
+
+  @override
+  String get backupVerifyError =>
+      'Controlla la password. Il backup potrebbe essere danneggiato o non disponibile.';
+
+  @override
+  String get backupReadError =>
+      'Impossibile verificare la presenza di un backup.';
+
+  @override
+  String get backupTooLarge =>
+      'Il diario è troppo grande per il backup su questo dispositivo.';
+
+  @override
   String get start => 'Inizia';
 
   @override

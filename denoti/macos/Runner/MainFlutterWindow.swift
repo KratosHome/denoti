@@ -27,6 +27,7 @@ class MainFlutterWindow: NSWindow {
     let messenger = flutterViewController.engine.binaryMessenger
     notifications.register(messenger)
     protection.register(messenger)
+    DenotiBackupChannel.register(messenger)
     voice.register(messenger)
     markdown.register(messenger, host: self)
     privacy = FlutterMethodChannel(name: "app.denoti.journal/privacy", binaryMessenger: messenger)

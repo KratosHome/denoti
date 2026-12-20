@@ -51,6 +51,56 @@ class StringsBn extends Strings {
       'আমাদের সার্ভারে কোনো কপি না রেখেই তোমার লেখাগুলো সিঙ্ক করা হবে।';
 
   @override
+  String get syncOnlineOnly =>
+      'দুটি ডিভাইসকেই একই সময়ে অনলাইনে থাকতে হবে। অন্য ডিভাইসে পৌঁছানোর নিশ্চয়তা না পাওয়া পর্যন্ত পরিবর্তনগুলো যে ডিভাইসে করা হয়েছে সেখানেই থাকবে।';
+
+  @override
+  String get backupTitle => 'এনক্রিপ্ট করা ব্যাকআপ';
+
+  @override
+  String get backupIntro =>
+      'অন্য ডিভাইস যুক্ত করার আগে ডায়েরির ব্যাকআপ তৈরি করুন। Denoti শুধু এই ডিভাইসেই ব্যাকআপ রাখবে এবং আপনার লেখা না বদলে তা পুনরুদ্ধার করা যায় কি না যাচাই করবে।';
+
+  @override
+  String get backupPasswordHint =>
+      'অন্তত ১২টি অক্ষরের একটি আলাদা পাসওয়ার্ড ব্যবহার করুন। এটি নিরাপদ জায়গায় রাখুন। Denoti এটি পুনরুদ্ধার করতে পারবে না।';
+
+  @override
+  String get backupCreate => 'তৈরি ও যাচাই করুন';
+
+  @override
+  String get backupReplace => 'ব্যাকআপ প্রতিস্থাপন করুন';
+
+  @override
+  String get backupReplacePrompt =>
+      'নতুন ব্যাকআপের যাচাই সফল হলে সেটি দিয়ে আগের ব্যাকআপ প্রতিস্থাপন করবেন?';
+
+  @override
+  String get backupVerify => 'পুনরুদ্ধার করা যায় কি না যাচাই করুন';
+
+  @override
+  String get backupSkip => 'ব্যাকআপ ছাড়াই এগিয়ে যান';
+
+  @override
+  String get backupSuccess =>
+      'পুনরুদ্ধার করা যায় বলে নিশ্চিত হওয়া গেছে। ডায়েরির লেখা পরিবর্তন করা হয়নি।';
+
+  @override
+  String get backupCreateError =>
+      'ব্যাকআপ তৈরি ও যাচাই করা যায়নি। কতটা জায়গা খালি আছে দেখুন এবং আবার চেষ্টা করুন।';
+
+  @override
+  String get backupVerifyError =>
+      'পাসওয়ার্ড পরীক্ষা করুন। ব্যাকআপটি ক্ষতিগ্রস্ত হয়ে থাকতে পারে বা এখন পাওয়া যাচ্ছে না।';
+
+  @override
+  String get backupReadError => 'ব্যাকআপ আছে কি না যাচাই করা যায়নি।';
+
+  @override
+  String get backupTooLarge =>
+      'ডায়েরিটি এত বড় যে এই ডিভাইসে এর ব্যাকআপ তৈরি করা যাচ্ছে না।';
+
+  @override
   String get start => 'শুরু করুন';
 
   @override

@@ -50,6 +50,57 @@ class StringsEs extends Strings {
       'Tus entradas se sincronizarán sin guardar copias en nuestros servidores.';
 
   @override
+  String get syncOnlineOnly =>
+      'Ambos dispositivos deben estar en línea al mismo tiempo. Los cambios se quedarán en el dispositivo donde los hiciste hasta que el otro confirme su recepción.';
+
+  @override
+  String get backupTitle => 'Copia de seguridad cifrada';
+
+  @override
+  String get backupIntro =>
+      'Haz una copia de tu diario antes de conectar otro dispositivo. Denoti la guardará solo en este dispositivo y probará la restauración sin modificar tus entradas.';
+
+  @override
+  String get backupPasswordHint =>
+      'Usa una contraseña distinta de al menos 12 caracteres. Guárdala en un lugar seguro. Denoti no podrá recuperarla.';
+
+  @override
+  String get backupCreate => 'Crear y verificar';
+
+  @override
+  String get backupReplace => 'Reemplazar copia';
+
+  @override
+  String get backupReplacePrompt =>
+      '¿Reemplazar la copia anterior cuando se haya verificado la nueva?';
+
+  @override
+  String get backupVerify => 'Probar la restauración';
+
+  @override
+  String get backupSkip => 'Continuar sin copia de seguridad';
+
+  @override
+  String get backupSuccess =>
+      'Restauración verificada. Tus entradas no se han modificado.';
+
+  @override
+  String get backupCreateError =>
+      'No se pudo crear y verificar la copia. Comprueba el espacio disponible y vuelve a intentarlo.';
+
+  @override
+  String get backupVerifyError =>
+      'Revisa la contraseña. Puede que la copia esté dañada o no esté disponible.';
+
+  @override
+  String get backupReadError =>
+      'No se pudo comprobar si hay una copia de seguridad.';
+
+  @override
+  String get backupTooLarge =>
+      'Tu diario es demasiado grande para hacer una copia en este dispositivo.';
+
+  @override
   String get start => 'Empezar';
 
   @override

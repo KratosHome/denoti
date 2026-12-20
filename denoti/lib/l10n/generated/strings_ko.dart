@@ -49,6 +49,51 @@ class StringsKo extends Strings {
   String get syncPrivacy => '기록을 동기화해도 저희 서버에는 사본이 저장되지 않아요.';
 
   @override
+  String get syncOnlineOnly =>
+      '두 기기가 동시에 온라인 상태여야 해요. 상대 기기에서 수신을 확인할 때까지 변경 사항은 수정한 기기에 남아 있어요.';
+
+  @override
+  String get backupTitle => '암호화된 백업';
+
+  @override
+  String get backupIntro =>
+      '다른 기기를 연결하기 전에 일기를 백업하세요. Denoti는 이 기기에만 백업을 저장하고 일기 내용을 변경하지 않고도 복원할 수 있는지 확인해요.';
+
+  @override
+  String get backupPasswordHint =>
+      '12자 이상의 별도 비밀번호를 사용하세요. Denoti에서 비밀번호를 복구할 수 없으니 안전한 곳에 보관하세요.';
+
+  @override
+  String get backupCreate => '생성 및 확인';
+
+  @override
+  String get backupReplace => '백업 교체';
+
+  @override
+  String get backupReplacePrompt => '새 백업을 정상적으로 확인한 뒤 기존 백업을 교체할까요?';
+
+  @override
+  String get backupVerify => '복원 가능 여부 확인';
+
+  @override
+  String get backupSkip => '백업 없이 계속';
+
+  @override
+  String get backupSuccess => '복원할 수 있음을 확인했어요. 일기 내용은 변경되지 않았어요.';
+
+  @override
+  String get backupCreateError => '백업을 만들고 확인하지 못했어요. 남은 저장 공간을 확인하고 다시 시도하세요.';
+
+  @override
+  String get backupVerifyError => '비밀번호를 확인하세요. 백업이 손상되었거나 사용할 수 없는 상태일 수 있어요.';
+
+  @override
+  String get backupReadError => '백업이 있는지 확인하지 못했어요.';
+
+  @override
+  String get backupTooLarge => '일기 용량이 너무 커서 이 기기에 백업을 만들 수 없어요.';
+
+  @override
   String get start => '시작하기';
 
   @override

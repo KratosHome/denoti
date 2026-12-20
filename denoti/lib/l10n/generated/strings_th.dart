@@ -51,6 +51,56 @@ class StringsTh extends Strings {
       'เราจะซิงค์บันทึกของคุณโดยไม่เก็บสำเนาไว้บนเซิร์ฟเวอร์ของเรา';
 
   @override
+  String get syncOnlineOnly =>
+      'อุปกรณ์ทั้งสองเครื่องต้องออนไลน์พร้อมกัน การเปลี่ยนแปลงจะอยู่ในเครื่องที่แก้ไขจนกว่าอีกเครื่องจะยืนยันว่าได้รับแล้ว';
+
+  @override
+  String get backupTitle => 'ข้อมูลสำรองที่เข้ารหัส';
+
+  @override
+  String get backupIntro =>
+      'สำรองข้อมูลไดอารีก่อนเชื่อมต่ออุปกรณ์อีกเครื่อง Denoti จะเก็บข้อมูลสำรองไว้ในเครื่องนี้เท่านั้น และตรวจสอบว่ากู้คืนได้โดยไม่เปลี่ยนแปลงบันทึกของคุณ';
+
+  @override
+  String get backupPasswordHint =>
+      'ใช้รหัสผ่านแยกต่างหากที่มีอย่างน้อย 12 ตัวอักษร เก็บรหัสผ่านไว้ในที่ปลอดภัย เพราะ Denoti ไม่สามารถกู้คืนรหัสผ่านให้ได้';
+
+  @override
+  String get backupCreate => 'สร้างและตรวจสอบ';
+
+  @override
+  String get backupReplace => 'แทนที่ข้อมูลสำรอง';
+
+  @override
+  String get backupReplacePrompt =>
+      'ต้องการแทนที่ข้อมูลสำรองเดิมหลังจากตรวจสอบข้อมูลสำรองใหม่สำเร็จแล้วไหม';
+
+  @override
+  String get backupVerify => 'ตรวจสอบการกู้คืน';
+
+  @override
+  String get backupSkip => 'ดำเนินการต่อโดยไม่สำรองข้อมูล';
+
+  @override
+  String get backupSuccess =>
+      'ตรวจสอบแล้วว่ากู้คืนได้ บันทึกในไดอารีไม่มีการเปลี่ยนแปลง';
+
+  @override
+  String get backupCreateError =>
+      'สร้างและตรวจสอบข้อมูลสำรองไม่ได้ โปรดตรวจสอบพื้นที่ว่างแล้วลองอีกครั้ง';
+
+  @override
+  String get backupVerifyError =>
+      'โปรดตรวจสอบรหัสผ่าน ข้อมูลสำรองอาจเสียหายหรือไม่พร้อมใช้งาน';
+
+  @override
+  String get backupReadError => 'ตรวจสอบไม่ได้ว่ามีข้อมูลสำรองอยู่หรือไม่';
+
+  @override
+  String get backupTooLarge =>
+      'ไดอารีมีขนาดใหญ่เกินกว่าจะสำรองข้อมูลบนอุปกรณ์นี้ได้';
+
+  @override
   String get start => 'เริ่มใช้งาน';
 
   @override

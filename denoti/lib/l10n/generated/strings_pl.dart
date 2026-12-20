@@ -50,6 +50,57 @@ class StringsPl extends Strings {
       'Twoje wpisy będą synchronizowane bez zapisywania kopii na naszych serwerach.';
 
   @override
+  String get syncOnlineOnly =>
+      'Oba urządzenia muszą być jednocześnie online. Zmiany pozostaną na urządzeniu, na którym je wprowadzono, dopóki drugie urządzenie nie potwierdzi odbioru.';
+
+  @override
+  String get backupTitle => 'Zaszyfrowana kopia zapasowa';
+
+  @override
+  String get backupIntro =>
+      'Zanim połączysz kolejne urządzenie, utwórz kopię zapasową dziennika. Denoti zapisze ją tylko na tym urządzeniu i sprawdzi możliwość przywrócenia danych bez zmiany wpisów.';
+
+  @override
+  String get backupPasswordHint =>
+      'Użyj osobnego hasła o długości co najmniej 12 znaków. Zachowaj je w bezpiecznym miejscu. Denoti nie będzie w stanie go odzyskać.';
+
+  @override
+  String get backupCreate => 'Utwórz i sprawdź';
+
+  @override
+  String get backupReplace => 'Zastąp kopię';
+
+  @override
+  String get backupReplacePrompt =>
+      'Zastąpić poprzednią kopię po pomyślnej weryfikacji nowej?';
+
+  @override
+  String get backupVerify => 'Sprawdź przywracanie';
+
+  @override
+  String get backupSkip => 'Kontynuuj bez kopii zapasowej';
+
+  @override
+  String get backupSuccess =>
+      'Test przywracania zakończony pomyślnie. Wpisy w dzienniku pozostały bez zmian.';
+
+  @override
+  String get backupCreateError =>
+      'Nie udało się utworzyć i sprawdzić kopii. Sprawdź ilość wolnego miejsca i spróbuj ponownie.';
+
+  @override
+  String get backupVerifyError =>
+      'Sprawdź hasło. Kopia może być uszkodzona lub niedostępna.';
+
+  @override
+  String get backupReadError =>
+      'Nie udało się sprawdzić, czy istnieje kopia zapasowa.';
+
+  @override
+  String get backupTooLarge =>
+      'Dziennik jest za duży, by utworzyć kopię na tym urządzeniu.';
+
+  @override
   String get start => 'Zacznij';
 
   @override

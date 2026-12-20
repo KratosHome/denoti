@@ -51,6 +51,56 @@ class StringsAr extends Strings {
       'ستتم مزامنة تدويناتك دون حفظ نسخة منها على خوادمنا.';
 
   @override
+  String get syncOnlineOnly =>
+      'يجب أن يكون الجهازان متصلين بالإنترنت في الوقت نفسه. ستبقى التغييرات على الجهاز الذي أُجريت عليه حتى يتأكد وصولها إلى الجهاز الآخر.';
+
+  @override
+  String get backupTitle => 'نسخة احتياطية مشفّرة';
+
+  @override
+  String get backupIntro =>
+      'أنشئ نسخة احتياطية من يومياتك قبل ربط جهاز آخر. سيحفظها Denoti على هذا الجهاز فقط ويتحقق من إمكانية استعادتها دون تغيير تدويناتك.';
+
+  @override
+  String get backupPasswordHint =>
+      'استخدم كلمة سر منفصلة من ١٢ حرفًا على الأقل. احتفظ بها في مكان آمن، فلن يتمكن Denoti من استعادتها.';
+
+  @override
+  String get backupCreate => 'إنشاء النسخة والتحقق منها';
+
+  @override
+  String get backupReplace => 'استبدال النسخة الاحتياطية';
+
+  @override
+  String get backupReplacePrompt =>
+      'هل تريد استبدال النسخة الاحتياطية السابقة بعد نجاح التحقق من النسخة الجديدة؟';
+
+  @override
+  String get backupVerify => 'التحقق من إمكانية الاستعادة';
+
+  @override
+  String get backupSkip => 'المتابعة دون نسخة احتياطية';
+
+  @override
+  String get backupSuccess =>
+      'تم التحقق من إمكانية الاستعادة. لم تتغير تدويناتك.';
+
+  @override
+  String get backupCreateError =>
+      'تعذّر إنشاء النسخة الاحتياطية والتحقق منها. تحقّق من المساحة المتاحة وحاول مرة أخرى.';
+
+  @override
+  String get backupVerifyError =>
+      'تحقّق من كلمة السر. قد تكون النسخة الاحتياطية تالفة أو غير متاحة.';
+
+  @override
+  String get backupReadError => 'تعذّر التحقق من وجود نسخة احتياطية.';
+
+  @override
+  String get backupTooLarge =>
+      'حجم يومياتك أكبر من أن يسمح بإنشاء نسخة احتياطية على هذا الجهاز.';
+
+  @override
   String get start => 'ابدأ';
 
   @override

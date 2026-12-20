@@ -89,12 +89,22 @@ void main() {
         DateTime(today.year, today.month),
         DateTime(today.year, today.month + 1),
       );
-      expect(views.length, 3);
+      await _tap(t, 'app-time-previous');
+      verifyPeriod(
+        DateTime(today.year, today.month - 1),
+        DateTime(today.year, today.month),
+      );
+      await _tap(t, 'app-time-current');
+      verifyPeriod(
+        DateTime(today.year, today.month),
+        DateTime(today.year, today.month + 1),
+      );
+      expect(views.length, 5);
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await t.pump();
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
-      expect(views.length, 4);
+      expect(views.length, 6);
       access = 'denied';
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await t.pump();
@@ -279,7 +289,98 @@ void main() {
       await _tap(t, 'app-time-month');
       expect((from, to), (DateTime(2027, 1), DateTime(2027, 2)));
       expect(find.textContaining('січень 2027'), findsOneWidget);
+      expect(t.widget<IconButton>(_key('app-time-next')).onPressed, isNull);
+      await _tap(t, 'app-time-previous');
+      expect((from, to), (DateTime(2026, 12), DateTime(2027)));
+      await _tap(t, 'app-time-next');
+      expect((from, to), (DateTime(2027), DateTime(2027, 2)));
+      expect(_key('app-time-current'), findsNothing);
+      await _tap(t, 'app-time-week');
+      await _tap(t, 'app-time-previous');
+      expect((from, to), (DateTime(2026, 12, 21), DateTime(2026, 12, 28)));
+      await _tap(t, 'app-time-current');
+      expect((from, to), (DateTime(2026, 12, 28), DateTime(2027, 1, 4)));
     },
     variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );
+
+  testWidgets('Mac filters the ranking by day and expands daily app totals', (
+    t,
+  ) async {
+    var reads = 0;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method == 'macAppIcon') return null;
+      reads++;
+      final from = DateTime.fromMillisecondsSinceEpoch(call.arguments['from']);
+      final to = DateTime.fromMillisecondsSinceEpoch(call.arguments['to']);
+      final rows = [
+        for (final (name, records) in [
+          ('Editor', {'20240228': 90000, '20240229': 30000}),
+          ('Reader', {'20240229': 60000}),
+        ])
+          if (from.isBefore(DateTime(2024, 3)) &&
+              to.isAfter(DateTime(2024, 2, 29)))
+            {
+              'bundleID': name,
+              'name': name,
+              'days': records,
+              'milliseconds': from.day == 29
+                  ? records['20240229']
+                  : records.values.reduce((a, b) => a + b),
+            },
+      ];
+      return {'enabled': true, 'apps': rows};
+    });
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('uk'),
+        localizationsDelegates: Strings.localizationsDelegates,
+        supportedLocales: Strings.supportedLocales,
+        home: Scaffold(
+          body: AppTimePage(today: DateTime(2024, 2, 29), onTasks: () {}),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    String? total() => t.widget<Text>(_key('app-time-total')).data;
+    expect(total(), '00:01:30');
+    expect(_key('app-time-share'), findsOneWidget);
+    expect(find.textContaining('66,7'), findsOneWidget);
+    await _tap(t, 'app-time-month');
+    expect(total(), '00:03:00');
+    expect(_key('app-time-share'), findsNothing);
+    expect(_key('app-time-bar-20240229'), findsOneWidget);
+    expect(_key('app-time-bar-20240301'), findsNothing);
+    expect(t.widget<InkWell>(_key('app-time-bar-20240227')).onTap, isNull);
+    await _tap(t, 'app-time-app-Editor');
+    expect(_key('app-time-details-Editor'), findsOneWidget);
+    await _tap(t, 'app-time-app-Reader');
+    expect(_key('app-time-details-Editor'), findsNothing);
+    expect(_key('app-time-details-Reader'), findsOneWidget);
+    await _tap(t, 'app-time-app-Reader');
+    await _tap(t, 'app-time-bar-20240229');
+    expect(total(), '00:01:30');
+    expect(
+      t.getTopLeft(find.text('Reader')).dy,
+      lessThan(t.getTopLeft(find.text('Editor')).dy),
+    );
+    await _tap(t, 'app-time-bar-20240228');
+    expect(find.text('Reader'), findsNothing);
+    expect(find.textContaining('100'), findsOneWidget);
+    await _tap(t, 'app-time-clear-day');
+    expect(total(), '00:03:00');
+    expect(find.text('Reader'), findsOneWidget);
+    expect(reads, 2);
+    await _tap(t, 'app-time-bar-20240229');
+    await _tap(t, 'app-time-previous');
+    expect(find.text(s.appTimeEmpty), findsOneWidget);
+    expect(find.text(s.appTimeWaiting), findsNothing);
+    expect(_key('app-time-days'), findsNothing);
+    await _tap(t, 'app-time-current');
+    expect(total(), '00:03:00');
+    expect(_key('app-time-clear-day'), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

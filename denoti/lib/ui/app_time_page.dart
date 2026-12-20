@@ -14,7 +14,23 @@ import 'mac_app_usage.dart';
 import 'segments.dart';
 import 'storage_page.dart' show JournalButton, StorageDevice;
 
-enum _Period { day, week, month }
+enum _Period {
+  day,
+  week,
+  month;
+
+  DateTime start(DateTime date) => switch (this) {
+    day => DateUtils.dateOnly(date),
+    week => DayGoal.monday(date),
+    month => DateTime(date.year, date.month),
+  };
+
+  DateTime shift(DateTime first, int step) => switch (this) {
+    day => DateTime(first.year, first.month, first.day + step),
+    week => DateTime(first.year, first.month, first.day + 7 * step),
+    month => DateTime(first.year, first.month + step),
+  };
+}
 
 class AppTimePage extends StatefulWidget {
   const AppTimePage({super.key, required this.today, required this.onTasks});
@@ -28,6 +44,7 @@ class AppTimePage extends StatefulWidget {
 
 class _AppTimePageState extends State<AppTimePage> {
   _Period _period = _Period.day;
+  DateTime? _anchor;
   AppTimeAccess? _access = AppTimeAccess.unavailable;
   AppLifecycleListener? _lifecycle;
   int _reportRevision = 0;
@@ -60,31 +77,30 @@ class _AppTimePageState extends State<AppTimePage> {
     });
   }
 
-  ({DateTime from, DateTime to, String label}) _range(Strings s) {
-    final day = widget.today;
-    final date = DateFormat.MMMMd(s.localeName);
-    switch (_period) {
-      case _Period.day:
-        return (
-          from: DateUtils.dateOnly(day),
-          to: DateTime(day.year, day.month, day.day + 1),
-          label: '${s.today} · ${date.format(day)}',
-        );
-      case _Period.week:
-        final start = DayGoal.monday(day);
-        final end = DateTime(start.year, start.month, start.day + 6);
-        return (
-          from: start,
-          to: DateTime(start.year, start.month, start.day + 7),
-          label: '${date.format(start)} – ${date.format(end)}',
-        );
-      case _Period.month:
-        return (
-          from: DateTime(day.year, day.month),
-          to: DateTime(day.year, day.month + 1),
-          label: DateFormat.yMMMM(s.localeName).format(day),
-        );
-    }
+  void _goTo(_Period period, DateTime? date) {
+    setState(() {
+      _period = period;
+      _anchor =
+          date != null &&
+              period.start(date).isBefore(period.start(widget.today))
+          ? date
+          : null;
+    });
+  }
+
+  String _label(Strings s, DateTime first, DateTime to) {
+    final day = DateFormat.MMMMd(s.localeName);
+    final dated = DateFormat.yMMMMd(s.localeName);
+    final last = DateTime(to.year, to.month, to.day - 1);
+    return switch (_period) {
+      _Period.day when _anchor == null => '${s.today} · ${day.format(first)}',
+      _Period.day => dated.format(first),
+      _Period.week when _anchor != null && first.year != last.year =>
+        '${dated.format(first)} – ${dated.format(last)}',
+      _Period.week =>
+        '${day.format(first)} – ${(_anchor == null ? day : dated).format(last)}',
+      _Period.month => DateFormat.yMMMM(s.localeName).format(first),
+    };
   }
 
   @override
@@ -117,78 +133,112 @@ class _AppTimePageState extends State<AppTimePage> {
       ),
     );
 
-    final range = _range(s);
-    final overview = panel([
-      Text(range.label, style: body.copyWith(fontWeight: FontWeight.w700)),
-      if (defaultTargetPlatform == TargetPlatform.macOS)
-        MacAppUsage(from: range.from, to: range.to)
-      else if (access == AppTimeAccess.approved) ...[
-        const SizedBox(height: 12),
-        SizedBox(
-          height: (MediaQuery.sizeOf(context).height * .46).clamp(240.0, 440.0),
-          child: UiKitView(
-            key: ValueKey((
-              range.from,
-              range.to,
-              s.localeName,
-              p.light,
-              _reportRevision,
-            )),
-            viewType: 'app.denoti.journal/app-usage-report',
-            creationParamsCodec: const StandardMessageCodec(),
-            creationParams: {
-              'from': range.from.millisecondsSinceEpoch,
-              'to': range.to.millisecondsSinceEpoch,
-              'locale': s.localeName,
-              'dark': !p.light,
-            },
-            gestureRecognizers: {
-              Factory<VerticalDragGestureRecognizer>(
-                VerticalDragGestureRecognizer.new,
-              ),
-            },
-          ),
+    final from = _period.start(_anchor ?? widget.today);
+    final to = _period.shift(from, 1);
+    final previous = _period.shift(from, -1);
+    final canBrowse =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        access == AppTimeAccess.approved;
+    final heading = Text(
+      _label(s, from, to),
+      textAlign: TextAlign.center,
+      style: body.copyWith(color: p.text, fontWeight: FontWeight.w700),
+    );
+    final navigation = Row(
+      children: [
+        IconButton(
+          key: const ValueKey('app-time-previous'),
+          tooltip: s.statsPrevious,
+          color: p.accent,
+          onPressed: previous.year > 0 ? () => _goTo(_period, previous) : null,
+          icon: const Icon(Icons.chevron_left_rounded),
         ),
-      ] else ...[
-        const SizedBox(height: 22),
-        if (access == null)
-          const Center(child: CircularProgressIndicator())
-        else ...[
-          Center(
-            child: CircleAvatar(
-              radius: 32,
-              backgroundColor: p.softAccent,
-              child: Icon(
-                offer ? Icons.lock_clock_outlined : Icons.timer_outlined,
-                size: 34,
-                color: p.accent,
+        Expanded(child: heading),
+        IconButton(
+          key: const ValueKey('app-time-next'),
+          tooltip: s.statsNext,
+          color: p.accent,
+          onPressed: _anchor == null ? null : () => _goTo(_period, to),
+          icon: const Icon(Icons.chevron_right_rounded),
+        ),
+        if (_anchor != null)
+          IconButton(
+            key: const ValueKey('app-time-current'),
+            tooltip: s.statsCurrent,
+            color: p.accent,
+            onPressed: () => _goTo(_period, null),
+            icon: const Icon(Icons.today_outlined, size: 20),
+          ),
+      ],
+    );
+    Widget screenTime() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (access == AppTimeAccess.approved) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            height: (MediaQuery.sizeOf(context).height * .56).clamp(
+              260.0,
+              540.0,
+            ),
+            child: UiKitView(
+              key: ValueKey((from, to, s.localeName, p.light, _reportRevision)),
+              viewType: 'app.denoti.journal/app-usage-report',
+              creationParamsCodec: const StandardMessageCodec(),
+              creationParams: {
+                'from': from.millisecondsSinceEpoch,
+                'to': to.millisecondsSinceEpoch,
+                'locale': s.localeName,
+                'dark': !p.light,
+              },
+              gestureRecognizers: {
+                Factory<VerticalDragGestureRecognizer>(
+                  VerticalDragGestureRecognizer.new,
+                ),
+              },
+            ),
+          ),
+        ] else ...[
+          const SizedBox(height: 22),
+          if (access == null)
+            const Center(child: CircularProgressIndicator())
+          else ...[
+            Center(
+              child: CircleAvatar(
+                radius: 32,
+                backgroundColor: p.softAccent,
+                child: Icon(
+                  offer ? Icons.lock_clock_outlined : Icons.timer_outlined,
+                  size: 34,
+                  color: p.accent,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            offer ? s.appTimePermission : s.appTimeEmpty,
-            textAlign: TextAlign.center,
-            style: title,
-          ),
-          if (details != null) ...[
-            const SizedBox(height: 8),
-            Text(details, style: body, textAlign: TextAlign.center),
-          ],
-          if (offer ||
-              access == AppTimeAccess.denied ||
-              access == AppTimeAccess.failed) ...[
-            const SizedBox(height: 18),
-            JournalButton(
-              key: const ValueKey('app-time-access'),
-              text: offer ? s.appTimeAllow : s.retry,
-              onTap: () => _refresh(request: offer),
+            const SizedBox(height: 16),
+            Text(
+              offer ? s.appTimePermission : s.appTimeEmpty,
+              textAlign: TextAlign.center,
+              style: title,
             ),
+            if (details != null) ...[
+              const SizedBox(height: 8),
+              Text(details, style: body, textAlign: TextAlign.center),
+            ],
+            if (offer ||
+                access == AppTimeAccess.denied ||
+                access == AppTimeAccess.failed) ...[
+              const SizedBox(height: 18),
+              JournalButton(
+                key: const ValueKey('app-time-access'),
+                text: offer ? s.appTimeAllow : s.retry,
+                onTap: () => _refresh(request: offer),
+              ),
+            ],
           ],
+          const SizedBox(height: 12),
         ],
-        const SizedBox(height: 12),
       ],
-    ]);
+    );
 
     final manual = panel([
       Row(
@@ -214,6 +264,38 @@ class _AppTimePageState extends State<AppTimePage> {
         ),
       ),
     ]);
+
+    Widget layout(Widget summary, Widget? ranking) {
+      final overview = panel([canBrowse ? navigation : heading, summary]);
+      final list = ranking == null ? null : JournalCard(child: ranking);
+      if (!wide) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            overview,
+            if (list != null) ...[const SizedBox(height: 14), list],
+            const SizedBox(height: 14),
+            manual,
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: list == null ? 3 : 1,
+            child: list == null
+                ? overview
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [overview, const SizedBox(height: 14), manual],
+                  ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(flex: list == null ? 2 : 1, child: list ?? manual),
+        ],
+      );
+    }
 
     final content = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: wide ? 960 : 560),
@@ -256,23 +338,18 @@ class _AppTimePageState extends State<AppTimePage> {
               _Period.month: s.month,
             },
             selected: _period,
-            onChanged: (value) => setState(() => _period = value),
+            onChanged: (value) => _goTo(value, _anchor),
           ),
           const SizedBox(height: 14),
-          if (wide)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: overview),
-                const SizedBox(width: 16),
-                Expanded(flex: 2, child: manual),
-              ],
+          if (defaultTargetPlatform == TargetPlatform.macOS)
+            MacAppUsage(
+              from: from,
+              to: to,
+              current: _anchor == null,
+              builder: layout,
             )
-          else ...[
-            overview,
-            const SizedBox(height: 14),
-            manual,
-          ],
+          else
+            layout(screenTime(), null),
           const SizedBox(height: 16),
           Row(
             children: [

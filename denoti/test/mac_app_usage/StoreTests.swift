@@ -11,8 +11,8 @@ struct StoreTests {
 
     NSTimeZone.default = TimeZone(identifier: "America/New_York")!
     let calendar = Calendar(identifier: .gregorian)
-    func date(_ month: Int, _ day: Int) -> Date {
-      calendar.date(from: DateComponents(year: 2025, month: month, day: day))!
+    func date(_ month: Int, _ day: Int, year: Int = 2025) -> Date {
+      calendar.date(from: DateComponents(year: year, month: month, day: day))!
     }
     let midnight = date(4, 1)
     let name = "Мій 'Редактор' 🎨"
@@ -27,20 +27,43 @@ struct StoreTests {
       try store.add(bundleID: "ignored", name: "Idle", from: midnight, to: midnight)
     }
     let store = try AppUsageStore(url: url)
+    func days(_ row: [String: Any]) -> [String: Int64] {
+      let values = row["days"] as! [String: Int64]
+      precondition(row["milliseconds"] as? Int64 == values.values.reduce(0, +))
+      return values
+    }
     let march = try store.totals(from: date(3, 1), to: midnight)
     precondition(march.count == 1 && march[0]["milliseconds"] as? Int64 == 3500)
     precondition(march[0]["name"] as? String == "Old")
+    precondition(days(march[0]) == ["20250331": 3500])
     let april = try store.totals(from: midnight, to: date(5, 1))
     precondition(april.compactMap { $0["bundleID"] as? String } == ["b", "a"])
     precondition(april.compactMap { $0["milliseconds"] as? Int64 } == [4000, 2000])
     let week = try store.totals(from: date(3, 31), to: date(4, 7))
     precondition(week[0]["name"] as? String == name && week[0]["milliseconds"] as? Int64 == 5500)
+    precondition(days(week[0]) == ["20250331": 3500, "20250401": 2000])
+    precondition(days(week[1]) == ["20250401": 4000])
+
+    let newYear = date(1, 1, year: 2026)
+    let third = date(1, 3, year: 2026)
+    try store.add(bundleID: "b", name: "Old", from: newYear.addingTimeInterval(-1), to: newYear)
+    try store.add(bundleID: "b", name: "New", from: third, to: third.addingTimeInterval(2))
+    try store.add(bundleID: "a", name: "Tie", from: newYear, to: newYear.addingTimeInterval(3))
+    let acrossYears = try store.totals(from: date(12, 31), to: date(1, 4, year: 2026))
+    precondition(acrossYears.compactMap { $0["bundleID"] as? String } == ["a", "b"])
+    precondition(days(acrossYears[0]) == ["20260101": 3000])
+    precondition(days(acrossYears[1]) == ["20251231": 1000, "20260103": 2000])
+    precondition(acrossYears[1]["name"] as? String == "New")
+    let january = try store.totals(from: newYear, to: third)
+    precondition(january.count == 1 && days(january[0]) == ["20260101": 3000])
 
     for (month, day, hours) in [(3, 9, 23), (11, 2, 25)] {
       try store.add(bundleID: "dst", name: "Clock", from: date(month, day - 1),
                     to: date(month, day + 2))
       let rows = try store.totals(from: date(month, day), to: date(month, day + 1))
       precondition(rows.count == 1 && rows[0]["milliseconds"] as? Int64 == Int64(hours * 3600000))
+      let key = String(format: "2025%02d%02d", month, day)
+      precondition(days(rows[0]) == [key: Int64(hours * 3600000)])
     }
     var clock = AppUsageClock()
     let a = AppUsageClock.App(id: "a", name: "A")

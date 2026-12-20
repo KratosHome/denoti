@@ -44,7 +44,12 @@ void main() {
         localizationsDelegates: Strings.localizationsDelegates,
         supportedLocales: Strings.supportedLocales,
         home: Scaffold(
-          body: MacAppUsage(from: DateTime(2026), to: DateTime(2026, 1, 2)),
+          body: MacAppUsage(
+            from: DateTime(2026),
+            to: DateTime(2026, 1, 2),
+            builder: (summary, ranking) =>
+                Column(children: [summary, ?ranking]),
+          ),
         ),
       ),
     );

@@ -83,27 +83,44 @@ final class AppUsageStore {
 
   func totals(from start: Date, to end: Date) throws -> [[String: Any]] {
     let calendar = Calendar(identifier: .gregorian)
-    // A single MAX selects the label from the latest day for each bundle in SQLite.
+    // Scan in primary-key order so each bundle keeps its latest display name.
     let stmt = try prepare("""
-      SELECT bundle_id, name, SUM(milliseconds) AS elapsed, MAX(day)
+      SELECT bundle_id, name, milliseconds, day
       FROM app_usage WHERE day >= ? AND day < ?
-      GROUP BY bundle_id ORDER BY elapsed DESC, bundle_id
+      ORDER BY day, bundle_id
       """)
     defer { sqlite3_finalize(stmt) }
     guard sqlite3_bind_int64(stmt, 1, day(start, calendar)) == SQLITE_OK,
       sqlite3_bind_int64(stmt, 2, day(end, calendar)) == SQLITE_OK
     else { throw Failure.storage }
-    var rows = [[String: Any]]()
+    struct Usage {
+      var name = ""
+      var elapsed: Int64 = 0
+      var days = [String: Int64]()
+
+      mutating func add(name: String, day: Int64, milliseconds: Int64) throws {
+        guard milliseconds > 0, elapsed <= Int64.max - milliseconds else { throw Failure.invalidData }
+        self.name = name
+        elapsed += milliseconds
+        days[String(format: "%08lld", day)] = milliseconds
+      }
+    }
+    var apps = [String: Usage]()
     while true {
       let result = sqlite3_step(stmt)
-      if result == SQLITE_DONE { return rows }
+      if result == SQLITE_DONE { break }
       guard result == SQLITE_ROW, let id = sqlite3_column_text(stmt, 0),
         let name = sqlite3_column_text(stmt, 1)
       else { throw Failure.storage }
-      rows.append([
-        "bundleID": String(cString: id), "name": String(cString: name),
-        "milliseconds": sqlite3_column_int64(stmt, 2),
-      ])
+      try apps[String(cString: id), default: Usage()].add(
+        name: String(cString: name), day: sqlite3_column_int64(stmt, 3),
+        milliseconds: sqlite3_column_int64(stmt, 2))
+    }
+    return apps.sorted {
+      if $0.value.elapsed == $1.value.elapsed { return $0.key < $1.key }
+      return $0.value.elapsed > $1.value.elapsed
+    }.map { id, usage in
+      ["bundleID": id, "name": usage.name, "milliseconds": usage.elapsed, "days": usage.days]
     }
   }
 }

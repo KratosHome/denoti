@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
@@ -8,13 +11,32 @@ import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'work_timer.dart' show formatElapsed;
 
-typedef _Usage = ({String bundleID, String name, int ms});
+part 'app_usage_charts.dart';
+
+typedef _Usage = ({
+  String bundleID,
+  String name,
+  int ms,
+  Map<String, int> days,
+});
+
+String _elapsed(int ms) => formatElapsed(Duration(milliseconds: ms));
+String _dayKey(DateTime day) =>
+    (day.year * 10000 + day.month * 100 + day.day).toString().padLeft(8, '0');
 
 class MacAppUsage extends StatefulWidget {
-  const MacAppUsage({super.key, required this.from, required this.to});
+  const MacAppUsage({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.builder,
+    this.current = true,
+  });
 
   final DateTime from;
   final DateTime to;
+  final bool current;
+  final Widget Function(Widget summary, Widget? ranking) builder;
 
   @override
   State<MacAppUsage> createState() => _MacAppUsageState();
@@ -28,6 +50,8 @@ class _MacAppUsageState extends State<MacAppUsage> {
   bool _failed = false;
   bool _changing = false;
   List<_Usage> _apps = const [];
+  DateTime? _day;
+  String? _expanded;
   final _icons = <String, Future<Uint8List?>>{};
 
   @override
@@ -45,6 +69,8 @@ class _MacAppUsageState extends State<MacAppUsage> {
     super.didUpdateWidget(oldWidget);
     if (widget.from != oldWidget.from || widget.to != oldWidget.to) {
       _apps = const [];
+      _day = null;
+      _expanded = null;
       _load();
     }
   }
@@ -83,6 +109,10 @@ class _MacAppUsageState extends State<MacAppUsage> {
                 },
                 name: name,
                 ms: ms,
+                days: switch (row['days']) {
+                  Map values => values.cast<String, int>(),
+                  _ => const <String, int>{},
+                },
               ),
         ];
       } else {
@@ -97,7 +127,8 @@ class _MacAppUsageState extends State<MacAppUsage> {
       _failed = true;
     }
     setState(() => _changing = false);
-    if (_enabled == true &&
+    if (widget.current &&
+        _enabled == true &&
         !_failed &&
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
       _timer = Timer(const Duration(seconds: 5), _load);
@@ -144,8 +175,13 @@ class _MacAppUsageState extends State<MacAppUsage> {
       fontSize: 17,
       fontWeight: FontWeight.w800,
     );
-    const digits = [FontFeature.tabularFigures()];
-    return Column(
+    final colors = <Color>{p.accent, p.mint, p.gold, p.blue, p.pink}.toList();
+    final days = _daily(_apps);
+    final multi = days.length > 1;
+    final selected = _day;
+    final rows = selected == null ? _apps : _forDay(selected);
+    final shown = selected == null ? total : days[selected] ?? 0;
+    final summary = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (enabled == null && !_failed)
@@ -173,61 +209,231 @@ class _MacAppUsageState extends State<MacAppUsage> {
         ] else if (_apps.isEmpty && enabled != null) ...[
           const Divider(height: 28),
           Text(s.appTimeEmpty, style: title),
-          if (enabled) ...[
+          if (enabled && widget.current) ...[
             const SizedBox(height: 6),
             Text(s.appTimeWaiting, style: body),
           ],
         ],
-        if (_apps.isNotEmpty) ...[
+        if (!_failed && _apps.isNotEmpty) ...[
           const Divider(height: 28),
-          Text(s.totalCount, style: body),
-          Text(
-            formatElapsed(Duration(milliseconds: total)),
-            key: const ValueKey('app-time-total'),
-            textDirection: TextDirection.ltr,
-            textAlign: Directionality.of(context) == TextDirection.rtl
-                ? TextAlign.right
-                : TextAlign.left,
-            style: title.copyWith(
+          if (multi) ...[
+            _total(context, shown),
+            const SizedBox(height: 8),
+            _DailyBars(
+              key: const ValueKey('app-time-days'),
+              days: days,
               color: p.accent,
-              fontSize: 30,
-              fontFeatures: digits,
+              selected: selected,
+              onSelect: (date) => setState(() {
+                _day = _day == date ? null : date;
+                _expanded = null;
+              }),
             ),
-          ),
-          for (final (i, app) in _apps.indexed) ...[
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                _appIcon(app.bundleID, p),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    app.name,
-                    overflow: TextOverflow.ellipsis,
-                    style: title.copyWith(fontSize: 15),
+          ] else
+            Center(
+              child: SizedBox.square(
+                dimension: 184,
+                child: CustomPaint(
+                  key: const ValueKey('app-time-share'),
+                  painter: _ShareRing([
+                    for (final app in _apps) app.ms / total,
+                  ], colors),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(23),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _total(context, total),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  formatElapsed(Duration(milliseconds: app.ms)),
-                  textDirection: TextDirection.ltr,
-                  style: body.copyWith(
-                    fontFeatures: digits,
-                    fontWeight: FontWeight.w700,
-                  ),
+              ),
+            ),
+        ],
+      ],
+    );
+    if (rows.isEmpty || _failed) return widget.builder(summary, null);
+    final percent = NumberFormat.percentPattern(s.localeName)
+      ..maximumFractionDigits = 1;
+    final ranking = LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(320);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '${s.apps} · ${NumberFormat.decimalPattern(s.localeName).format(rows.length)}',
+              style: title,
+            ),
+            const SizedBox(height: 6),
+            for (final (i, app) in rows.indexed)
+              _row(
+                context,
+                app,
+                app.ms / shown,
+                colors[i % colors.length],
+                percent,
+                expandable: multi && selected == null,
+                compact: compact,
+              ),
+          ],
+        );
+      },
+    );
+    return widget.builder(summary, ranking);
+  }
+
+  Map<DateTime, int> _daily(List<_Usage> apps) {
+    final result = <DateTime, int>{};
+    for (
+      var date = widget.from;
+      date.isBefore(widget.to);
+      date = DateTime(date.year, date.month, date.day + 1)
+    ) {
+      final key = _dayKey(date);
+      result[date] = apps.fold(0, (sum, app) => sum + (app.days[key] ?? 0));
+    }
+    return result;
+  }
+
+  List<_Usage> _forDay(DateTime date) {
+    final key = _dayKey(date);
+    return [
+      for (final app in _apps)
+        if (app.days[key] case final ms? when ms > 0)
+          (bundleID: app.bundleID, name: app.name, ms: ms, days: app.days),
+    ]..sort(
+      (a, b) => a.ms == b.ms
+          ? a.bundleID.compareTo(b.bundleID)
+          : b.ms.compareTo(a.ms),
+    );
+  }
+
+  Widget _total(BuildContext context, int milliseconds) {
+    final s = Strings.of(context);
+    final p = context.palette;
+    final date = _day;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (date == null)
+          Text(s.totalCount, style: TextStyle(fontSize: 14, color: p.muted))
+        else
+          ActionChip(
+            key: const ValueKey('app-time-clear-day'),
+            label: Text(DateFormat.MMMEd(s.localeName).format(date)),
+            avatar: const Icon(Icons.close_rounded, size: 16),
+            tooltip: s.close,
+            onPressed: () => setState(() => _day = null),
+          ),
+        Text(
+          _elapsed(milliseconds),
+          key: const ValueKey('app-time-total'),
+          textDirection: TextDirection.ltr,
+          style: TextStyle(
+            color: p.accent,
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    _Usage app,
+    double share,
+    Color color,
+    NumberFormat percent, {
+    required bool expandable,
+    required bool compact,
+  }) {
+    final p = context.palette;
+    final expanded = expandable && _expanded == app.bundleID;
+    final value = share < .001
+        ? '<${percent.format(.001)}'
+        : percent.format(share);
+    const digits = [FontFeature.tabularFigures()];
+    final time = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: p.text,
+      fontFeatures: digits,
+    );
+    final name = Text(
+      app.name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: time.copyWith(fontSize: 15),
+    );
+    final figures = Wrap(
+      spacing: 10,
+      children: [
+        Text(value, style: time.copyWith(color: color, fontSize: 13)),
+        Text(_elapsed(app.ms), textDirection: TextDirection.ltr, style: time),
+      ],
+    );
+    return Column(
+      children: [
+        InkWell(
+          key: ValueKey('app-time-app-${app.bundleID}'),
+          borderRadius: BorderRadius.circular(10),
+          onTap: expandable
+              ? () => setState(() => _expanded = expanded ? null : app.bundleID)
+              : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    _appIcon(app.bundleID, p),
+                    const SizedBox(width: 8),
+                    if (compact)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [name, figures],
+                        ),
+                      )
+                    else ...[
+                      Expanded(child: name),
+                      const SizedBox(width: 8),
+                      figures,
+                    ],
+                    if (expandable)
+                      Icon(
+                        expanded ? Icons.expand_less : Icons.expand_more,
+                        color: p.muted,
+                        size: 20,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 7),
+                LinearProgressIndicator(
+                  value: share,
+                  minHeight: 5,
+                  borderRadius: BorderRadius.circular(6),
+                  backgroundColor: p.raised,
+                  color: color,
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(
-              value: app.ms / total,
-              minHeight: 6,
-              borderRadius: BorderRadius.circular(6),
-              backgroundColor: p.raised,
-              color: [p.accent, p.mint, p.gold, p.blue, p.pink][i % 5],
+          ),
+        ),
+        if (expanded)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _DailyBars(
+              key: ValueKey('app-time-details-${app.bundleID}'),
+              days: _daily([app]),
+              color: color,
             ),
-          ],
-        ],
+          ),
       ],
     );
   }

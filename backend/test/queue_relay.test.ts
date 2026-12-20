@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { on, once } from 'node:events';
 import { test, type TestContext } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 import { Pool } from 'pg';
 import { WebSocket } from 'ws';
 import { buildApp } from '../src/app.js';
+import { Inbox } from '../src/inbox.js';
 import { migrate, PostgresStore, provisionPair, type Principal } from '../src/store.js';
+import { noTrust } from './trust_fixture.js';
 
 const connectionString = process.env.DENOTI_TEST_DATABASE_URL;
 const options = {
@@ -167,6 +170,81 @@ test('v2 settlement removes only a receipt belonging to the original sender', op
   sender.send(settled);
   await sender.enqueue(barrier);
   assert.deepEqual(await rows(), []);
+});
+
+test('defer frees a busy inbox for other senders despite concurrent notifications', async t => {
+  const recipient = { profileId: randomUUID(), deviceId: randomUUID(), sessionId: randomUUID() };
+  const a = randomUUID(), b = randomUUID(), c = randomUUID(), d = randomUUID();
+  const delivered: string[] = [];
+  const id = randomUUID();
+  const inbox = new Inbox({
+    ...noTrust,
+    async pendingSenders() { return [a, b, c, d]; },
+    async nextChange(_, from) {
+      inbox.notify(from); // An enqueue raced this read.
+      return { operationId: id, ciphertext: randomBytes(48) };
+    },
+    async acknowledge() { assert.fail('A deferred packet must remain untouched'); },
+  }, recipient, frame => { delivered.push(frame.from); return true; }, () => assert.fail('Unexpected close'));
+  t.after(() => inbox.close());
+  await inbox.start();
+  await setImmediate();
+  assert.deepEqual(delivered, [a, b]);
+  inbox.defer(a, randomUUID());
+  inbox.defer(c, id);
+  assert.ok(inbox.expects(a, id) && inbox.expects(b, id));
+  inbox.defer(a, id);
+  inbox.notify(a);
+  inbox.defer(b, id);
+  inbox.notify(b);
+  await setImmediate();
+  assert.deepEqual(delivered, [a, b, c, d]);
+  assert.equal(await inbox.acknowledge(a, id, randomBytes(28)), false);
+  inbox.defer(c, id);
+  inbox.defer(d, id);
+  inbox.notify(a);
+  inbox.notify(b);
+  await setImmediate();
+  assert.deepEqual(delivered, [a, b, c, d]);
+});
+
+test('v2 defer leaves changes queued until the receiving socket reconnects', options, async t => {
+  const { phone, mac, connect, store } = await fixture(t);
+  const first = change(mac), second = change(mac);
+  const defer = { type: 'defer', to: phone.deviceId, operationId: first.operationId };
+  for (const [path, frame] of [['/v1/sync', defer], ['/v2/sync', { ...defer, ciphertext: '' }]] as const) {
+    const invalid = await connect(mac, [], path);
+    const closed = once(invalid.ws, 'close');
+    invalid.send(frame);
+    assert.equal((await closed)[0], 1008);
+  }
+  const sender = await connect(phone);
+  const deadline = await sender.enqueue(first);
+  const receiver = await connect(mac, [phone]);
+  assert.deepEqual(await sender.next(), { type: 'presence', deviceId: mac.deviceId, online: true });
+  assert.deepEqual(await receiver.next(), forwarded(phone, first));
+  receiver.send(defer);
+  receiver.send(ack(phone, first)); // This socket no longer owns an outstanding delivery.
+  const reverse = change(phone);
+  await receiver.enqueue(reverse);
+  assert.deepEqual(await sender.next(), forwarded(mac, reverse));
+  assert.equal(await sender.enqueue(first), deadline);
+  await sender.enqueue(second);
+  const target = await store.authenticate(mac.token);
+  assert.ok(target);
+  assert.deepEqual(await store.nextChange(target, phone.deviceId), {
+    operationId: first.operationId, ciphertext: Buffer.from(first.ciphertext, 'base64'),
+  });
+  const receipt = ack(mac, reverse);
+  sender.send(receipt);
+  assert.deepEqual(await receiver.next(), forwarded(phone, receipt));
+  receiver.ws.close();
+  await once(receiver.ws, 'close');
+  assert.deepEqual(await sender.next(), { type: 'presence', deviceId: mac.deviceId, online: false });
+  const resumed = await connect(mac, [phone]);
+  assert.deepEqual(await resumed.next(), forwarded(phone, first));
+  resumed.send(ack(phone, first));
+  assert.deepEqual(await resumed.next(), forwarded(phone, second));
 });
 
 test('a returning receiver can immediately acknowledge more than 100 offline changes', options, async t => {

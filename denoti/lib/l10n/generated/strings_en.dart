@@ -47,11 +47,22 @@ class StringsEn extends Strings {
 
   @override
   String get syncPrivacy =>
-      'Your entries will sync without a copy being stored on our servers.';
+      'The server keeps encrypted changes until delivery, for up to 30 days.';
 
   @override
   String get syncOnlineOnly =>
       'Both devices must be online at the same time. Changes stay on the device where you made them until the other device confirms receipt.';
+
+  @override
+  String get syncConsentRequired =>
+      'Please consent again to allow delayed delivery.';
+
+  @override
+  String get syncQueueConsent => 'Enable delayed delivery';
+
+  @override
+  String get syncQueueTerms =>
+      'Denoti automatically receives changes when you open it, even if the other device is offline. Sync uses end-to-end encryption. Turning it off stops transfers. The server deletes changes it already received once the receiving device confirms it saved them or after 30 days, whichever comes first.';
 
   @override
   String get authTitle => 'Account';
@@ -232,7 +243,7 @@ class StringsEn extends Strings {
 
   @override
   String get syncQueueHint =>
-      'The change stays on this device until each receiving device confirms it has saved the change.';
+      'Changes stay in this device’s queue until each receiving device confirms it saved them. With delayed delivery enabled, the server keeps encrypted changes for up to 30 days.';
 
   @override
   String get syncStart => 'Enable sync';
@@ -250,7 +261,7 @@ class StringsEn extends Strings {
       'Drafts, recordings, drawings, private trackers, health data and security settings stay on this device.';
 
   @override
-  String get syncWaiting => 'Waiting for another device';
+  String get syncWaiting => 'Waiting to sync';
 
   @override
   String get syncSending => 'Sending changes…';
@@ -1003,7 +1014,7 @@ class StringsEn extends Strings {
 
   @override
   String get settingsSyncInfo =>
-      'You’ll be able to keep one journal across devices.';
+      'Denoti automatically receives changes when you open it, even if the other device is offline.';
 
   @override
   String get protectTitle => 'App protection';
@@ -2876,7 +2887,7 @@ class StringsEn extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Entries are stored on this device. With your permission, Denoti can transfer them in encrypted form between verified devices. The server keeps no copy of your journal.';
+      'Entries are stored on this device. With your permission, Denoti syncs changes between verified devices using end-to-end encryption. The server deletes changes once the receiving device confirms it saved them or after 30 days, whichever comes first.';
 
   @override
   String get sourceCode => 'Source code on GitHub';

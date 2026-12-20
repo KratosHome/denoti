@@ -81,6 +81,7 @@ final class JournalChannel {
     if (!_trust.trusted || _trust.verifiedPeerIds.isEmpty || _connecting) {
       throw AuthFailure.conflict;
     }
+    if (sync.enabled && !sync.queuedDelivery) pause();
     final epoch = _epoch;
     try {
       await sync.enable();
@@ -237,6 +238,7 @@ final class JournalChannel {
       if (!_active(epoch)) return;
       final routes = await _trust.connectApproved(
         _auth,
+        queuedDelivery: sync.queuedDelivery,
         active: () => _active(epoch),
         onPresence: () {
           if (_active(epoch)) _schedule();
@@ -256,12 +258,23 @@ final class JournalChannel {
     var delivered = false;
     for (final route in _routes) {
       if (!_active(epoch)) return;
-      if (!route.isOnline || sync.pendingFor(route.deviceId) == 0) continue;
+      if (!route.canDeliver || sync.pendingFor(route.deviceId) == 0) continue;
       _delivery.value = DeliveryState.sending;
-      final count = await sync.flush(route);
+      final count = await sync.flush(
+        route,
+        onDelivered: () {
+          if (_active(epoch) && _analytics.enabled) {
+            unawaited(_analytics.report(SyncResult.success));
+          }
+        },
+      );
       if (!_active(epoch)) return;
-      if (count == 0 && route.isOnline) stalled = true;
-      if (count > 0) delivered = true;
+      if (route.queuedDelivery) {
+        if (route.stalled) stalled = true;
+      } else {
+        if (count == 0 && route.isOnline) stalled = true;
+        if (count > 0) delivered = true;
+      }
     }
     if (!_active(epoch)) return;
     if (stalled || !_routes.first.connected) throw SyncFailure.unavailable;

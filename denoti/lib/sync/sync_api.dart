@@ -140,6 +140,7 @@ final class SyncApi {
   Future<void> connect(
     RelayClient relay, {
     required BackupDecision backup,
+    bool queuedDelivery = false,
     List<RelayClient> peers = const [],
     bool Function()? active,
     void Function()? onPresence,
@@ -162,10 +163,11 @@ final class SyncApi {
     await relay.connect(
       endpoint: _origin.replace(
         scheme: _origin.scheme == 'https' ? 'wss' : 'ws',
-        path: '/v1/sync',
+        path: queuedDelivery ? '/v2/sync' : '/v1/sync',
       ),
       token: _token,
       backup: backup,
+      queuedDelivery: queuedDelivery,
       peers: peers,
       active: active,
       onPresence: onPresence,

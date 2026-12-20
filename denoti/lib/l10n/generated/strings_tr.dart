@@ -48,11 +48,22 @@ class StringsTr extends Strings {
 
   @override
   String get syncPrivacy =>
-      'Kayıtların, sunucularımızda kopyası saklanmadan eşitlenecek.';
+      'Sunucu, şifreli değişiklikleri teslim edilene kadar en fazla 30 gün saklar.';
 
   @override
   String get syncOnlineOnly =>
       'İki cihaz da aynı anda çevrimiçi olmalı. Değişiklikler, diğer cihaz bunları aldığını onaylayana kadar kaynak cihazda kalır.';
+
+  @override
+  String get syncConsentRequired =>
+      'Gecikmeli teslimat için yeniden onay vermen gerekiyor.';
+
+  @override
+  String get syncQueueConsent => 'Gecikmeli teslimatı etkinleştir';
+
+  @override
+  String get syncQueueTerms =>
+      'Denoti’yi açtığında diğer cihaz çevrimdışı olsa bile değişiklikler otomatik olarak alınır. Eşitleme uçtan uca şifreleme kullanır. Eşitlemeyi kapatırsan aktarım durur. Sunucu, daha önce aldığı değişiklikleri alıcı cihaz kaydettiğini onayladığında veya en geç 30 gün sonra siler.';
 
   @override
   String get authTitle => 'Hesap';
@@ -233,7 +244,7 @@ class StringsTr extends Strings {
 
   @override
   String get syncQueueHint =>
-      'Değişiklik, alıcı cihazların her biri kaydettiğini onaylayana kadar bu cihazda kalır.';
+      'Her alıcı değişiklikleri kaydettiğini onaylayana kadar değişiklikler bu cihazda sırada bekler. Gecikmeli teslimat açıksa sunucu şifreli değişiklikleri en fazla 30 gün saklar.';
 
   @override
   String get syncStart => 'Senkronizasyonu aç';
@@ -251,7 +262,7 @@ class StringsTr extends Strings {
       'Taslaklar, ses kayıtları, çizimler, özel takipler, sağlık verileri ve güvenlik ayarları bu cihazda kalır.';
 
   @override
-  String get syncWaiting => 'Diğer cihaz bekleniyor';
+  String get syncWaiting => 'Eşitleme bekleniyor';
 
   @override
   String get syncSending => 'Değişiklikler gönderiliyor…';
@@ -1004,7 +1015,7 @@ class StringsTr extends Strings {
 
   @override
   String get settingsSyncInfo =>
-      'Aynı günlüğü birden fazla cihazda tutabileceksin.';
+      'Denoti’yi açtığında diğer cihaz çevrimdışı olsa bile değişiklikler otomatik olarak alınır.';
 
   @override
   String get protectTitle => 'Uygulama koruması';
@@ -2876,7 +2887,7 @@ class StringsTr extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Kayıtlar bu cihazda saklanır. İzninle Denoti bunları doğrulanmış cihazlar arasında şifreli olarak aktarabilir. Sunucu günlüğünün kopyasını tutmaz.';
+      'Kayıtların bu cihazda saklanır. Denoti, izninle değişiklikleri doğrulanmış cihazlar arasında uçtan uca şifrelemeyle eşitler. Sunucu, kayıt onaylandığında veya en geç 30 gün sonra değişiklikleri siler.';
 
   @override
   String get sourceCode => 'GitHub’daki kaynak kodu';

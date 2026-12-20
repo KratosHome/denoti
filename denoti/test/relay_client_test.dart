@@ -46,13 +46,17 @@ void main() {
   Future<void> connect({
     Uri? uri,
     BackupDecision backup = BackupDecision.verified,
+    bool queuedDelivery = false,
     bool loopback = true,
     String? token,
   }) => HttpOverrides.runWithHttpOverrides(
     () => client.connect(
-      endpoint: uri ?? endpoint,
+      endpoint:
+          uri ??
+          (queuedDelivery ? endpoint.replace(path: '/v2/sync') : endpoint),
       token: token ?? _token,
       backup: backup,
+      queuedDelivery: queuedDelivery,
       allowInsecureLoopback: loopback,
     ),
     _Loopback(),
@@ -104,6 +108,21 @@ void main() {
 
   Future<void> enqueue() =>
       client.enqueue(queue, operationId: _operation, plaintext: _data);
+
+  void queued([String id = _operation]) {
+    final expires = DateTime.fromMillisecondsSinceEpoch(
+      DateTime.now().millisecondsSinceEpoch,
+      isUtc: true,
+    ).add(const Duration(days: 30));
+    relay.add(
+      jsonEncode({
+        'type': 'queued',
+        'deviceId': _bob,
+        'operationId': id,
+        'expiresAt': expires.toIso8601String(),
+      }),
+    );
+  }
 
   Future<void> send(
     String type, {
@@ -235,6 +254,164 @@ void main() {
     readyId = _bob;
     await expectLater(connect(), throwsStateError);
     expect(client.connected, isFalse);
+  });
+
+  group('queued delivery', () {
+    setUp(() {
+      online = false;
+    });
+
+    Future<void> queueOfflineChange() async {
+      await enqueue();
+      await connect(queuedDelivery: true);
+      final delivery = client.flush(queue);
+      await _until(() => sent.isNotEmpty);
+      expect(sent.single['type'], 'change');
+      expect(sent.single['to'], _bob);
+      expect(sent.single['operationId'], _operation);
+      queued();
+      expect(await delivery, 0);
+      expect(queue.pendingCount, 1);
+      expect(queue.queuedCount, 1);
+    }
+
+    test(
+      'the endpoint must match the explicit opt-in before sending credentials',
+      () async {
+        await expectLater(
+          connect(uri: endpoint.replace(path: '/v2/sync')),
+          throwsArgumentError,
+        );
+        await expectLater(
+          connect(uri: endpoint, queuedDelivery: true),
+          throwsArgumentError,
+        );
+        expect(requests, isEmpty);
+      },
+    );
+
+    test('an unverified sender cannot occupy a verified inbox slot', () async {
+      await connect(queuedDelivery: true);
+      const unknown = '7bead1df-6e94-452f-a32a-391d52ddac47';
+      relay.add(
+        jsonEncode({
+          'type': 'change',
+          'from': unknown,
+          'operationId': _another,
+          'ciphertext': base64Encode(Uint8List(80)),
+        }),
+      );
+      await _until(() => sent.isNotEmpty);
+      expect(received, isEmpty);
+      expect(sent.single, {
+        'type': 'defer',
+        'to': unknown,
+        'operationId': _another,
+      });
+      await send('change');
+      await _until(() => sent.length == 2);
+      expect(received.single, _data);
+      expect(sent.last['type'], 'ack');
+      expect(sent.last['to'], _bob);
+    });
+
+    test(
+      'an offline sender gets a receipt only after the local write commits',
+      () async {
+        final saved = Completer<bool>();
+        saveIncoming = (id, bytes) {
+          expect(id, _operation);
+          received.add(bytes);
+          return saved.future;
+        };
+        await connect(queuedDelivery: true);
+        expect(requests.single.uri.path, '/v2/sync');
+        expect(client.isOnline, isFalse);
+        expect(client.canDeliver, isTrue);
+        await send('change');
+        await _until(() => received.isNotEmpty);
+        expect(received.single, _data);
+        expect(sent, isEmpty);
+        saved.complete(true);
+        await _until(() => sent.isNotEmpty);
+        expect(sent.single['type'], 'ack');
+        expect(sent.single['to'], _bob);
+        expect(sent.single['operationId'], _operation);
+      },
+    );
+
+    test(
+      'queued keeps the local packet until a late authenticated receipt',
+      () async {
+        await queueOfflineChange();
+        expect(await client.flush(queue), 0);
+        expect(sent, hasLength(1));
+
+        await send('ack');
+        await _until(() => sent.length == 2);
+        expect(sent.last, {
+          'type': 'settled',
+          'to': _bob,
+          'operationId': _operation,
+        });
+        expect(queue.pendingCount, 0);
+        expect(queue.queuedCount, 0);
+      },
+    );
+
+    test(
+      'a forged late receipt cannot delete or settle an offline packet',
+      () async {
+        await queueOfflineChange();
+        await send('ack', key: Uint8List(32));
+        await _until(() => !client.connected);
+        expect(queue.pendingCount, 1);
+        expect(queue.queuedCount, 1);
+        expect(sent, hasLength(1));
+      },
+    );
+
+    test(
+      'reconnect replays the original envelope to recover an offline receipt',
+      () async {
+        await queueOfflineChange();
+        await client.close();
+        await connect(queuedDelivery: true);
+        final replay = client.flush(queue);
+        await _until(() => sent.length == 2);
+        expect(sent.last, sent.first);
+        await send('ack');
+        expect(await replay, 1);
+        await _until(() => sent.length == 3);
+        expect(sent.last['type'], 'settled');
+        expect(queue.pendingCount, 0);
+      },
+    );
+
+    test(
+      'a late receipt for a queued head cannot complete a newer change',
+      () async {
+        await enqueue();
+        await client.enqueue(queue, operationId: _another, plaintext: _data);
+        await connect(queuedDelivery: true);
+        final delivery = client.flush(queue);
+        await _until(() => sent.isNotEmpty);
+        expect(sent.single['operationId'], _operation);
+        queued();
+        await _until(() => sent.length == 2);
+        expect(sent.last['operationId'], _another);
+        await send('ack');
+        await _until(() => sent.length == 3);
+        expect(sent.last['type'], 'settled');
+        expect(sent.last['operationId'], _operation);
+        expect(queue.pendingCount, 1);
+        expect(queue.queuedCount, 0);
+        queued(_another);
+        await delivery;
+        expect(queue.pendingCount, 1);
+        expect(queue.queuedCount, 1);
+      },
+    );
   });
 
   test(

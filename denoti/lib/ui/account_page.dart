@@ -51,8 +51,10 @@ class AccountSession extends ChangeNotifier {
   bool _paused = false, _disposed = false;
   int _generation = 0;
   Future<void>? _booting;
+  Timer? _vaultRetry;
 
   void _detach() {
+    _vaultRetry?.cancel();
     _generation++;
     _activeSync.value = null;
     final channel = _channel;
@@ -121,26 +123,33 @@ class AccountSession extends ChangeNotifier {
     if (_paused) channel.pause();
   }
 
-  Future<void> _restoreDelivery(JournalStore store) async {
-    if (_disposed ||
-        _paused ||
-        client == null ||
-        trust == null ||
-        _channel != null ||
-        connected) {
-      return;
-    }
+  void _startRestore(JournalStore store, {int attempt = 0}) {
+    if (_vaultRetry?.isActive == true) return;
+    _booting ??= _restoreDelivery(
+      store,
+      attempt,
+    ).whenComplete(() => _booting = null);
+  }
+
+  Future<void> _restoreDelivery(JournalStore store, int attempt) async {
     final generation = _generation;
+    bool active() =>
+        !_disposed &&
+        !_paused &&
+        generation == _generation &&
+        _channel == null &&
+        !connected;
+    if (!active() || client == null || trust == null) return;
     try {
       if (!store.hasSyncEnabled || !await trust!.restoreForQueue()) return;
-      if (_disposed ||
-          _paused ||
-          generation != _generation ||
-          connected ||
-          _channel != null) {
-        return;
-      }
-      _attach(store, offline: true);
+      if (active()) _attach(store, offline: true);
+    } on VaultFailure {
+      // The device vault can briefly remain locked during a cold start.
+      if (!active() || attempt >= 3) return;
+      _vaultRetry = Timer(
+        Duration(seconds: 1 << attempt),
+        () => _startRestore(store, attempt: attempt + 1),
+      );
     } on Object {
       // A missing vault or an unverified account cannot opt a local journal in.
     }
@@ -148,6 +157,7 @@ class AccountSession extends ChangeNotifier {
 
   void pause() {
     _paused = true;
+    _vaultRetry?.cancel();
     _channel?.pause();
   }
 
@@ -158,7 +168,7 @@ class AccountSession extends ChangeNotifier {
       _channel!.resume();
       return;
     }
-    _booting ??= _restoreDelivery(store).whenComplete(() => _booting = null);
+    _startRestore(store);
   }
 
   void _set(AuthResult? result, {bool renewing = false}) {
@@ -466,8 +476,8 @@ class _AccountPageState extends State<AccountPage> {
                             ],
                           ),
                           Text(
-                            channel?.sync.enabled == true
-                                ? s.syncOnlineOnly
+                            sync != null && sync.enabled
+                                ? _syncTerms(s, sync)
                                 : s.authLocalInfo,
                             style: TextStyle(
                               color: context.palette.muted,

@@ -15,7 +15,7 @@ export type RotatedGrant = SessionGrant & { refreshToken: string };
 export interface Store {
   authenticate(token: string): Promise<Principal | null>;
   active(principal: Principal): Promise<boolean>;
-  devices(profileId: string): Promise<Device[]>;
+  devices(profileId: string, recipient?: Principal): Promise<Device[]>;
   providers(profileId: string): Promise<string[]>;
   revoke(principal: Principal): Promise<void>;
 }
@@ -103,6 +103,10 @@ const inbox = `
     AND q.ciphertext IS NOT NULL AND q.expires_at > statement_timestamp()
     AND d.trusted_at IS NOT NULL AND d.revoked_at IS NULL
 `;
+
+// Keep a verified sender's key visible to its recipient until the last queued
+// change is acknowledged. This exception never authorizes a new upload.
+const visibleDevice = `((${liveDevice}) OR d.id IN (SELECT q.sender_id ${inbox}))`;
 
 async function hasTrustedDevice(client: PoolClient, profileId: string) {
   const result = await client.query(`
@@ -252,7 +256,7 @@ export class PostgresStore implements TrustStore {
     const { rows } = await this.pool.query<Device & { public_key: Buffer; trusted: boolean }>(`
       SELECT d.id, d.platform, d.public_key, d.trusted_at IS NOT NULL AS trusted
         FROM denoti.devices d
-       WHERE d.profile_id = $1 AND EXISTS (${currentSession}) AND ${liveDevice}
+       WHERE d.profile_id = $1 AND EXISTS (${currentSession}) AND ${visibleDevice}
          AND (d.trusted_at IS NOT NULL OR d.pending_until > statement_timestamp())
        ORDER BY d.created_at, d.id
     `, principalIds(auth));
@@ -438,12 +442,14 @@ export class PostgresStore implements TrustStore {
     }
   }
 
-  async devices(profileId: string) {
+  async devices(profileId: string, recipient?: Principal) {
+    if (recipient && recipient.profileId !== profileId) return [];
+    const filter = recipient ? `EXISTS (${trustedSession}) AND ${visibleDevice}` : liveDevice;
     const { rows } = await this.pool.query<Device>(`
       SELECT d.id, d.platform FROM denoti.devices d
-       WHERE d.profile_id = $1 AND d.trusted_at IS NOT NULL AND ${liveDevice}
+       WHERE d.profile_id = $1 AND d.trusted_at IS NOT NULL AND ${filter}
        ORDER BY d.created_at, d.id
-    `, [profileId]);
+    `, recipient ? principalIds(recipient) : [profileId]);
     return rows;
   }
 

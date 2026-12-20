@@ -48,11 +48,22 @@ class StringsVi extends Strings {
 
   @override
   String get syncPrivacy =>
-      'Các mục của bạn sẽ được đồng bộ mà không lưu bản sao trên máy chủ của chúng tôi.';
+      'Máy chủ lưu các thay đổi đã mã hóa đến khi chuyển xong, tối đa 30 ngày.';
 
   @override
   String get syncOnlineOnly =>
       'Cả hai thiết bị phải cùng trực tuyến. Các thay đổi sẽ ở lại trên thiết bị ban đầu cho đến khi thiết bị kia xác nhận đã nhận được.';
+
+  @override
+  String get syncConsentRequired =>
+      'Bạn cần đồng ý lại để cho phép chuyển thay đổi sau.';
+
+  @override
+  String get syncQueueConsent => 'Bật tính năng chuyển sau';
+
+  @override
+  String get syncQueueTerms =>
+      'Khi bạn mở Denoti, ứng dụng tự động nhận các thay đổi ngay cả khi thiết bị kia đang ngoại tuyến. Tính năng đồng bộ dùng mã hóa đầu cuối. Khi bạn tắt đồng bộ, việc trao đổi sẽ dừng lại. Máy chủ xóa các thay đổi đã nhận ngay khi thiết bị đích xác nhận đã lưu hoặc chậm nhất sau 30 ngày.';
 
   @override
   String get authTitle => 'Tài khoản';
@@ -233,7 +244,7 @@ class StringsVi extends Strings {
 
   @override
   String get syncQueueHint =>
-      'Thay đổi vẫn nằm trên thiết bị này cho đến khi từng thiết bị nhận xác nhận đã lưu thay đổi.';
+      'Các thay đổi vẫn nằm trong hàng đợi trên thiết bị này cho đến khi mọi thiết bị nhận xác nhận đã lưu. Khi bật tính năng chuyển sau, máy chủ lưu các thay đổi đã mã hóa tối đa 30 ngày.';
 
   @override
   String get syncStart => 'Bật đồng bộ';
@@ -251,7 +262,7 @@ class StringsVi extends Strings {
       'Bản nháp, bản ghi âm, hình vẽ, trình theo dõi riêng tư, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này.';
 
   @override
-  String get syncWaiting => 'Đang chờ thiết bị khác';
+  String get syncWaiting => 'Đang chờ đồng bộ';
 
   @override
   String get syncSending => 'Đang gửi thay đổi…';
@@ -1003,7 +1014,7 @@ class StringsVi extends Strings {
 
   @override
   String get settingsSyncInfo =>
-      'Bạn sẽ có thể dùng cùng một nhật ký trên nhiều thiết bị.';
+      'Khi bạn mở Denoti, ứng dụng tự động nhận các thay đổi ngay cả khi thiết bị kia đang ngoại tuyến.';
 
   @override
   String get protectTitle => 'Bảo vệ ứng dụng';
@@ -2881,7 +2892,7 @@ class StringsVi extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Các mục nhật ký được lưu trên thiết bị này. Khi bạn cho phép, Denoti có thể truyền chúng dưới dạng mã hóa giữa các thiết bị đã xác minh. Máy chủ không lưu bản sao nhật ký.';
+      'Nhật ký được lưu trên thiết bị này. Khi bạn đồng ý, Denoti đồng bộ các thay đổi giữa những thiết bị đã xác minh bằng mã hóa đầu cuối. Máy chủ xóa các thay đổi sau khi có xác nhận đã lưu hoặc chậm nhất sau 30 ngày.';
 
   @override
   String get sourceCode => 'Mã nguồn trên GitHub';

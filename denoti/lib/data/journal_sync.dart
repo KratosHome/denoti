@@ -100,6 +100,9 @@ class JournalSync {
   final _incoming = ValueNotifier<int>(0);
   ValueListenable<int> get incomingRevision => _incoming;
   bool get enabled => !_closed && _exchange.enabled;
+  bool get queuedDelivery => enabled && _exchange.queuedDelivery;
+
+  /// Only call after the user accepts temporary storage on the relay.
   Future<void> enable() async {
     _exchange.activate();
     await prepare();
@@ -125,6 +128,7 @@ class JournalSync {
     return _store._db;
   }
 
+  int get queuedCount => _outbox.queuedCount;
   int get pendingCount => _outbox.pendingCount + _exchange.pending();
   int pendingFor(String peerId) =>
       _outbox.pendingFor(peerId) + _exchange.pending(peerId);
@@ -618,14 +622,23 @@ class JournalSync {
     _revision.value++;
   }
 
-  Future<int> flush(RelayClient relay) async {
+  Future<int> flush(RelayClient relay, {void Function()? onDelivered}) async {
     if (_closed ||
+        (relay.queuedDelivery && !queuedDelivery) ||
         relay.localDeviceId != deviceId ||
         !_peers().contains(relay.deviceId)) {
       return 0;
     }
-    final saved = await relay.flush(_outbox);
-    if (!_closed && saved > 0) _revision.value++;
+    final queued = relay.queuedDelivery;
+    final saved = await relay.flush(
+      _outbox,
+      onDelivered: () {
+        if (_closed) return;
+        _revision.value++;
+        onDelivered?.call();
+      },
+    );
+    if (!_closed && saved > 0 && !queued) _revision.value++;
     return saved;
   }
 

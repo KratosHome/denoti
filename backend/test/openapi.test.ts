@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.4.0');
+  assert.equal(api.info.version, '1.5.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -74,21 +74,23 @@ test('the v2 queue bounds retention, processing and profile storage', () => {
   assert.equal(v2.maxProfileCiphertextBytes, 64 * 1024 * 1024);
 });
 
-test('only the v2 client may settle a receipt without sending ciphertext', () => {
+test('only the v2 client may settle or defer without sending ciphertext', () => {
   const v1 = contract('/v1/sync');
   const v2 = contract('/v2/sync');
   const client = ajv.compile(v2.clientToServer as SchemaObject);
   const to = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   const operationId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-  const settled = { type: 'settled', to, operationId };
-  assert.ok(client(settled));
-  for (const definition of [v1.clientToServer, v1.serverToClient, v2.serverToClient]) {
-    assert.equal(ajv.compile(definition as SchemaObject)(settled), false);
-  }
-  for (const patch of [{ to: 'invalid' }, { operationId: undefined }, { to: undefined },
-    { operationId: 'invalid' }, { ciphertext: Buffer.alloc(28).toString('base64') },
-    { from: to }, { type: 'ack' }, { type: 'change' }]) {
-    assert.ok(!client({ ...settled, ...patch }));
+  for (const type of ['settled', 'defer']) {
+    const frame = { type, to, operationId };
+    assert.ok(client(frame));
+    for (const definition of [v1.clientToServer, v1.serverToClient, v2.serverToClient]) {
+      assert.equal(ajv.compile(definition as SchemaObject)(frame), false);
+    }
+    for (const patch of [{ to: 'invalid' }, { operationId: undefined }, { to: undefined },
+      { operationId: 'invalid' }, { ciphertext: Buffer.alloc(28).toString('base64') },
+      { from: to }, { type: 'ack' }, { type: 'change' }]) {
+      assert.ok(!client({ ...frame, ...patch }));
+    }
   }
   assert.ok(client({ type: 'change', to, operationId, ciphertext: Buffer.alloc(29).toString('base64') }));
   assert.ok(client({ type: 'ack', to, operationId, ciphertext: Buffer.alloc(28).toString('base64') }));

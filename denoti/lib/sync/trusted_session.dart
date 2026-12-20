@@ -493,6 +493,7 @@ class TrustedSession {
   /// refreshes the roster and commits initial packets for that exact roster.
   Future<List<RelayClient>> connectApproved(
     AuthClient auth, {
+    required bool queuedDelivery,
     required Future<bool> Function(
       String peerId,
       String operationId,
@@ -535,6 +536,7 @@ class TrustedSession {
             routes.first,
             peers: routes.skip(1).toList(growable: false),
             backup: _backup,
+            queuedDelivery: queuedDelivery,
             active: valid,
             onPresence: onPresence,
           );

@@ -43,12 +43,21 @@ class _ExchangeData {
   bool _consented() =>
       db.select('SELECT 1 FROM sync_consent WHERE scope=?', [scope]).isNotEmpty;
 
+  // Existing v1 consent only allows live delivery.
+  bool get queuedDelivery => db.select(
+    'SELECT 1 FROM sync_queue_consent WHERE scope=?',
+    [scope],
+  ).isNotEmpty;
+
   void _schema() {
     store._ensurePlanColors();
     db.execute('''
       CREATE TABLE IF NOT EXISTS sync_consent(
         scope TEXT PRIMARY KEY, dirty INTEGER NOT NULL DEFAULT 0
       );
+      CREATE TABLE IF NOT EXISTS sync_queue_consent(
+        scope TEXT PRIMARY KEY REFERENCES sync_consent(scope) ON DELETE CASCADE
+      ) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS sync_items(
         scope TEXT NOT NULL, record_id TEXT NOT NULL, kind TEXT NOT NULL,
         local_id TEXT, payload TEXT NOT NULL, projection TEXT NOT NULL,
@@ -81,20 +90,30 @@ class _ExchangeData {
   }
 
   void activate() {
-    if (enabled) return;
+    if (enabled && queuedDelivery) return;
     if (owner._closed || owner._peers().isEmpty) {
       throw StateError('No verified devices');
     }
-    _attach();
+    if (enabled) {
+      owner._commit(_allowQueue);
+    } else {
+      _attach(enableQueue: true);
+    }
     owner._revision.value++;
   }
 
-  void _attach() {
+  void _allowQueue() => db.execute(
+    'INSERT OR IGNORE INTO sync_queue_consent(scope) VALUES(?)',
+    [scope],
+  );
+
+  void _attach({bool enableQueue = false}) {
     owner._commit(() {
       _schema();
       db.execute('INSERT OR IGNORE INTO sync_consent(scope) VALUES(?)', [
         scope,
       ]);
+      if (enableQueue) _allowQueue();
       for (final entry in _watchedTables.entries) {
         final bit = _bit(entry.key);
         for (final table in entry.value) {

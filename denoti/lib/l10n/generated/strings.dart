@@ -205,7 +205,7 @@ abstract class Strings {
   /// No description provided for @syncPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Your entries will sync without a copy being stored on our servers.'**
+  /// **'The server keeps encrypted changes until delivery, for up to 30 days.'**
   String get syncPrivacy;
 
   /// No description provided for @syncOnlineOnly.
@@ -213,6 +213,24 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Both devices must be online at the same time. Changes stay on the device where you made them until the other device confirms receipt.'**
   String get syncOnlineOnly;
+
+  /// No description provided for @syncConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please consent again to allow delayed delivery.'**
+  String get syncConsentRequired;
+
+  /// No description provided for @syncQueueConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable delayed delivery'**
+  String get syncQueueConsent;
+
+  /// No description provided for @syncQueueTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti automatically receives changes when you open it, even if the other device is offline. Sync uses end-to-end encryption. Turning it off stops transfers. The server deletes changes it already received once the receiving device confirms it saved them or after 30 days, whichever comes first.'**
+  String get syncQueueTerms;
 
   /// No description provided for @authTitle.
   ///
@@ -535,7 +553,7 @@ abstract class Strings {
   /// No description provided for @syncQueueHint.
   ///
   /// In en, this message translates to:
-  /// **'The change stays on this device until each receiving device confirms it has saved the change.'**
+  /// **'Changes stay in this device’s queue until each receiving device confirms it saved them. With delayed delivery enabled, the server keeps encrypted changes for up to 30 days.'**
   String get syncQueueHint;
 
   /// No description provided for @syncStart.
@@ -565,7 +583,7 @@ abstract class Strings {
   /// No description provided for @syncWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for another device'**
+  /// **'Waiting to sync'**
   String get syncWaiting;
 
   /// No description provided for @syncSending.
@@ -1969,7 +1987,7 @@ abstract class Strings {
   /// No description provided for @settingsSyncInfo.
   ///
   /// In en, this message translates to:
-  /// **'You’ll be able to keep one journal across devices.'**
+  /// **'Denoti automatically receives changes when you open it, even if the other device is offline.'**
   String get settingsSyncInfo;
 
   /// No description provided for @protectTitle.
@@ -5473,7 +5491,7 @@ abstract class Strings {
   /// No description provided for @storagePrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Entries are stored on this device. With your permission, Denoti can transfer them in encrypted form between verified devices. The server keeps no copy of your journal.'**
+  /// **'Entries are stored on this device. With your permission, Denoti syncs changes between verified devices using end-to-end encryption. The server deletes changes once the receiving device confirms it saved them or after 30 days, whichever comes first.'**
   String get storagePrivacy;
 
   /// No description provided for @sourceCode.

@@ -39,7 +39,8 @@ extension on WidgetTester {
       await choose(keyed('tab-4'));
       await choose(keyed('settings-storage'));
     }
-    expect(find.text(s.syncOnlineOnly), findsOneWidget);
+    expect(find.text(s.settingsSyncInfo), findsOneWidget);
+    expect(find.text(s.syncOnlineOnly), findsNothing);
     return s;
   }
 

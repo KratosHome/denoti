@@ -12,6 +12,7 @@ import 'package:denoti/sync/sync_exchange.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 class _Local extends HttpOverrides {}
 
@@ -35,6 +36,8 @@ Future<void> _until(bool Function() done) async {
   }
 }
 
+typedef _Operation = ({String from, String to, String id});
+
 /// Loopback-only relay: identity and presence are simulated, but every pair
 /// derives its own key and uses the production HTTP and WebSocket clients.
 class _Network {
@@ -42,7 +45,14 @@ class _Network {
   final devices = <String, TrustDevice>{};
   final tokens = <String, String>{};
   final sockets = <String, WebSocket>{};
+  final legacy = <String>{};
+  final paths = <String, String>{};
+  final queue = <_Operation, ({String ciphertext, String expiresAt})>{};
+  final receipts = <_Operation, String>{};
+  final _inFlight = <(String, String), String>{};
   final changes = <String>[];
+  final deliveries = <String>[];
+  final settled = <String>[];
   final reports = <Object?>[];
   late final HttpServer server;
   late final Uri origin;
@@ -56,12 +66,120 @@ class _Network {
   }
 
   void _presence(String id, bool online) {
-    for (final socket in sockets.values) {
-      if (socket.readyState == WebSocket.open) {
+    for (final entry in sockets.entries) {
+      final socket = entry.value;
+      if (paths[entry.key] == paths[id] &&
+          socket.readyState == WebSocket.open) {
         socket.add(
           jsonEncode({'type': 'presence', 'deviceId': id, 'online': online}),
         );
       }
+    }
+  }
+
+  void _remove(String id) {
+    sockets.remove(id);
+    _presence(id, false);
+    paths.remove(id);
+    _inFlight.removeWhere((pair, _) => pair.$2 == id);
+  }
+
+  // Each direction advances only after the recipient acknowledges its head.
+  void _drain(String target) {
+    final socket = sockets[target];
+    if (paths[target] != '/v2/sync' || socket?.readyState != WebSocket.open) {
+      return;
+    }
+    for (final op in queue.keys.where((op) => op.to == target)) {
+      final pair = (op.from, target);
+      if (_inFlight.containsKey(pair)) continue;
+      _inFlight[pair] = op.id;
+      deliveries.add(op.id);
+      socket!.add(
+        jsonEncode({
+          'type': 'change',
+          'from': op.from,
+          'operationId': op.id,
+          'ciphertext': queue[op]!.ciphertext,
+        }),
+      );
+    }
+  }
+
+  void _ack(_Operation op) {
+    final sender = sockets[op.from];
+    if (paths[op.from] == '/v2/sync' && sender?.readyState == WebSocket.open) {
+      sender!.add(
+        jsonEncode({
+          'type': 'ack',
+          'from': op.to,
+          'operationId': op.id,
+          'ciphertext': receipts[op]!,
+        }),
+      );
+    }
+  }
+
+  void _receive(String id, WebSocket socket, String frame) {
+    if (sockets[id] != socket) return;
+    final data = jsonDecode(frame) as Map<String, dynamic>;
+    final target = data.remove('to') as String;
+    final operation = data['operationId'] as String;
+    if (data['type'] == 'change') changes.add(operation);
+    if (paths[id] == '/v1/sync') {
+      expect(data['type'], isIn(['change', 'ack']));
+      if (paths[target] == paths[id]) {
+        sockets[target]!.add(jsonEncode({...data, 'from': id}));
+      }
+      return;
+    }
+    final op = (from: id, to: target, id: operation);
+    switch (data['type']) {
+      case 'change':
+        if (receipts.containsKey(op)) {
+          _ack(op);
+          return;
+        }
+        final packet = queue.putIfAbsent(
+          op,
+          () => (
+            ciphertext: data['ciphertext'] as String,
+            expiresAt: DateTime.now()
+                .toUtc()
+                .copyWith(microsecond: 0)
+                .add(const Duration(days: 30))
+                .toIso8601String(),
+          ),
+        );
+        expect(data['ciphertext'], packet.ciphertext);
+        socket.add(
+          jsonEncode({
+            'type': 'queued',
+            'deviceId': target,
+            'operationId': operation,
+            'expiresAt': packet.expiresAt,
+          }),
+        );
+        _drain(target);
+      case 'ack':
+        expect(_inFlight.remove((target, id)), operation);
+        if (dropReceipt) {
+          dropReceipt = false;
+          _remove(id);
+          unawaited(socket.close());
+          return;
+        }
+        final original = (from: target, to: id, id: operation);
+        expect(queue.remove(original), isNotNull);
+        receipts[original] = data['ciphertext'] as String;
+        _ack(original);
+        _drain(id);
+      case 'settled':
+        expect(data.keys, unorderedEquals(['type', 'operationId']));
+        expect(receipts.remove(op), isNotNull);
+        settled.add(operation);
+      default:
+        fail('Unexpected relay frame');
     }
   }
 
@@ -96,43 +214,31 @@ class _Network {
       );
       await response.close();
     } else {
-      expect(request.uri.path, '/v1/sync');
+      expect(request.uri.path, legacy.contains(id) ? '/v1/sync' : '/v2/sync');
       upgrades++;
       final socket = await WebSocketTransformer.upgrade(request);
-      final previous = sockets.remove(id);
-      if (previous != null) unawaited(previous.close());
+      final previous = sockets[id];
+      if (previous != null) {
+        _remove(id);
+        unawaited(previous.close());
+      }
+      paths[id] = request.uri.path;
       socket.add(
         jsonEncode({
           'type': 'ready',
           'deviceId': id,
-          'onlineDeviceIds': sockets.keys.toList(),
+          'onlineDeviceIds': sockets.keys
+              .where((peer) => paths[peer] == paths[id])
+              .toList(),
         }),
       );
       _presence(id, true);
       sockets[id] = socket;
+      _drain(id);
       socket.listen(
-        (frame) {
-          final data = jsonDecode(frame as String) as Map<String, dynamic>;
-          final target = data.remove('to') as String;
-          if (data['type'] == 'change') {
-            changes.add(data['operationId'] as String);
-          } else if (dropReceipt) {
-            dropReceipt = false;
-            sockets.remove(id);
-            _presence(id, false);
-            unawaited(socket.close());
-            return;
-          }
-          final other = sockets[target];
-          if (other?.readyState == WebSocket.open) {
-            other!.add(jsonEncode({...data, 'from': id}));
-          }
-        },
+        (frame) => _receive(id, socket, frame as String),
         onDone: () {
-          if (sockets[id] == socket) {
-            sockets.remove(id);
-            _presence(id, false);
-          }
+          if (sockets[id] == socket) _remove(id);
         },
       );
     }
@@ -227,7 +333,26 @@ class _Session extends TrustedSession {
 }
 
 class _Peer {
-  _Peer(this.network) {
+  _Peer(this.network, {required bool legacy}) {
+    if (legacy) {
+      final dir = Directory.systemTemp.createTempSync('denoti-live-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      store = JournalStore.open(dir);
+      final db = sqlite3.open('${dir.path}/denoti.sqlite');
+      try {
+        db.execute(
+          'CREATE TABLE sync_consent(scope TEXT PRIMARY KEY, dirty INTEGER NOT NULL DEFAULT 0)',
+        );
+        db.execute('INSERT INTO sync_consent(scope) VALUES(?)', [
+          '${network.profile}/$id',
+        ]);
+      } finally {
+        db.close();
+      }
+      network.legacy.add(id);
+    } else {
+      store = JournalStore.memory();
+    }
     api = _Api(network, id);
     trust = _Session(api: api, origin: network.origin, vault: vault)
       ..begin(api.grant());
@@ -235,7 +360,7 @@ class _Peer {
   final _Network network;
   final id = SyncChange.uuid();
   final vault = _Vault();
-  final store = JournalStore.memory();
+  late final JournalStore store;
   late final _Api api;
   late _Session trust;
   late JournalChannel channel;
@@ -266,12 +391,16 @@ class _Peer {
 
 Future<void> _withPeers(
   int count,
-  Future<void> Function(_Network, List<_Peer>) scenario,
-) {
+  Future<void> Function(_Network, List<_Peer>) scenario, {
+  bool legacyFirst = false,
+}) {
   return HttpOverrides.runWithHttpOverrides(() async {
     final network = _Network();
     await network.start();
-    final clients = List.generate(count, (_) => _Peer(network));
+    final clients = List.generate(
+      count,
+      (i) => _Peer(network, legacy: legacyFirst && i == 0),
+    );
     addTearDown(network.close);
     for (final client in clients) {
       addTearDown(client.store.close);
@@ -293,6 +422,76 @@ Future<void> _withPeers(
 }
 
 void main() {
+  test(
+    'Opening the receiver drains queued changes while the sender is closed',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      await receiver.channel.enable();
+      await _until(() => net.sockets.containsKey(receiver.id));
+      receiver.channel.close();
+      await _until(() => net.sockets.isEmpty);
+      await sender.channel.enable();
+      sender.store.putArea(_reading);
+      await _until(() => sender.channel.sync.queuedCount == 1);
+      final operation = net.queue.keys.single.id;
+      expect(sender.channel.sync.pendingCount, 1);
+      expect(net.deliveries, isEmpty);
+      sender.channel.close();
+      await _until(() => net.sockets.isEmpty);
+
+      receiver.api.offline = true;
+      await receiver.restoreOffline();
+      await _until(
+        () => receiver.channel.delivery.value == DeliveryState.retrying,
+      );
+      expect(receiver.has('Reading'), isFalse);
+      expect(net.queue, hasLength(1));
+      // Restoring connectivity alone must be sufficient.
+      receiver.api.offline = false;
+      await _until(() => receiver.has('Reading') && net.receipts.isNotEmpty);
+      expect(net.queue, isEmpty);
+      expect(net.receipts.keys.single.id, operation);
+      expect(net.sockets.keys, [receiver.id]);
+      receiver.channel.close();
+      await _until(() => net.sockets.isEmpty);
+
+      await sender.restoreOffline();
+      await _until(
+        () => sender.channel.sync.pendingCount == 0 && net.settled.isNotEmpty,
+      );
+      expect(net.changes, [operation, operation]);
+      expect(net.deliveries, [operation]);
+      expect(net.settled, [operation]);
+      expect(sender.channel.sync.queuedCount, 0);
+      expect(net.receipts, isEmpty);
+    }),
+  );
+
+  test(
+    'Explicit opt-in replaces the live socket and receives the queued backlog',
+    () => _withPeers(2, (net, clients) async {
+      final legacy = clients.first, sender = clients.last;
+      await _until(() => net.paths[legacy.id] == '/v1/sync');
+      sender.store.putArea(_reading);
+      await sender.channel.enable();
+      await _until(() => net.queue.length == 1);
+      expect(legacy.has('Reading'), isFalse);
+      expect(net.deliveries, isEmpty);
+      expect(sender.channel.sync.pendingCount, 1);
+
+      net.legacy.remove(legacy.id);
+      await legacy.channel.enable();
+      await _until(
+        () =>
+            legacy.has('Reading') &&
+            sender.channel.sync.pendingCount == 0 &&
+            net.settled.isNotEmpty,
+      );
+      expect(net.paths[legacy.id], '/v2/sync');
+      expect(net.upgrades, 3);
+    }, legacyFirst: true),
+  );
+
   test(
     'Reporting requires separate consent and never changes sync delivery',
     () => _withPeers(2, (net, clients) async {
@@ -405,9 +604,12 @@ void main() {
         () =>
             receiver.has('Reading') &&
             net.upgrades > 2 &&
+            net.settled.isNotEmpty &&
             sender.channel.sync.pendingCount == 0,
       );
-      expect(net.changes.toSet().length, lessThan(net.changes.length));
+      expect(net.deliveries, [net.changes.first, net.changes.first]);
+      expect(net.settled, [net.changes.first]);
+      expect(net.receipts, isEmpty);
       expect(
         receiver.store.listAreas().where((a) => a.name == 'Reading'),
         hasLength(1),
@@ -415,7 +617,9 @@ void main() {
       receiver.channel.pause();
       await _until(() => net.sockets.length == 1);
       sender.store.putArea(_reading.copyWith(name: 'After pause'));
-      await _until(() => sender.channel.sync.pendingCount > 0);
+      await _until(
+        () => sender.channel.sync.pendingCount > 0 && net.queue.isNotEmpty,
+      );
       receiver.channel.resume();
       await _until(
         () =>

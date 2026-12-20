@@ -46,11 +46,21 @@ class StringsKo extends Strings {
   String get syncDetail => '출시 예정 · 월 \$5';
 
   @override
-  String get syncPrivacy => '기록을 동기화해도 저희 서버에는 사본이 저장되지 않아요.';
+  String get syncPrivacy => '서버는 암호화된 변경 사항을 전달할 때까지 최대 30일간 보관합니다.';
 
   @override
   String get syncOnlineOnly =>
       '두 기기가 동시에 온라인 상태여야 해요. 상대 기기에서 수신을 확인할 때까지 변경 사항은 수정한 기기에 남아 있어요.';
+
+  @override
+  String get syncConsentRequired => '나중에 변경 사항을 받으려면 다시 동의해 주세요.';
+
+  @override
+  String get syncQueueConsent => '지연 전송 켜기';
+
+  @override
+  String get syncQueueTerms =>
+      '다른 기기가 오프라인이어도 Denoti를 열면 변경 사항을 자동으로 받습니다. 동기화에는 종단 간 암호화가 사용됩니다. 동기화를 끄면 전송과 수신이 중단됩니다. 서버는 이미 받은 변경 사항을 수신 기기에서 저장을 확인하는 즉시 또는 늦어도 30일 후에 삭제합니다.';
 
   @override
   String get authTitle => '계정';
@@ -218,7 +228,7 @@ class StringsKo extends Strings {
 
   @override
   String get syncQueueHint =>
-      '변경 사항을 받는 모든 기기가 저장을 확인할 때까지 변경 사항은 이 기기에 남아 있어요.';
+      '모든 수신 기기가 저장을 확인할 때까지 변경 사항이 이 기기의 대기열에 남습니다. 지연 전송이 켜져 있으면 서버는 암호화된 변경 사항을 최대 30일간 보관합니다.';
 
   @override
   String get syncStart => '동기화 켜기';
@@ -235,7 +245,7 @@ class StringsKo extends Strings {
       '초안, 녹음, 그림, 비공개 추적 기록, 건강 데이터와 보안 설정은 이 기기에만 남습니다.';
 
   @override
-  String get syncWaiting => '다른 기기를 기다리는 중';
+  String get syncWaiting => '동기화 대기 중';
 
   @override
   String get syncSending => '변경 사항 전송 중…';
@@ -961,7 +971,7 @@ class StringsKo extends Strings {
   String get settingsMac => 'Mac에 저장';
 
   @override
-  String get settingsSyncInfo => '여러 기기에서 같은 일기를 쓸 수 있게 돼요.';
+  String get settingsSyncInfo => '다른 기기가 오프라인이어도 Denoti를 열면 변경 사항을 자동으로 받습니다.';
 
   @override
   String get protectTitle => '앱 보호';
@@ -2764,7 +2774,7 @@ class StringsKo extends Strings {
 
   @override
   String get storagePrivacy =>
-      '기록은 이 기기에 저장됩니다. 권한을 허용하면 Denoti가 인증된 기기 간에 기록을 암호화해 전송합니다. 서버에는 일기 사본이 저장되지 않습니다.';
+      '기록은 이 기기에 저장됩니다. 동의하면 Denoti가 종단 간 암호화를 사용하여 인증된 기기 간에 변경 사항을 동기화합니다. 서버는 저장이 확인되는 즉시 또는 늦어도 30일 후에 변경 사항을 삭제합니다.';
 
   @override
   String get sourceCode => 'GitHub에서 소스 코드 보기';

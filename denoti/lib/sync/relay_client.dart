@@ -52,11 +52,16 @@ final class RelayClient implements TrustedSyncPeer {
   @override
   bool get isOnline => connected && _session!.online.contains(deviceId);
 
+  bool get queuedDelivery => _session?.queuedDelivery ?? false;
+  bool get canDeliver => connected && (queuedDelivery || isOnline);
+  bool get stalled => _session?.deliveries[deviceId]?.stalled ?? false;
+
   Future<void> connect({
     required Uri endpoint,
     required String token,
     required BackupDecision backup,
     bool allowInsecureLoopback = false,
+    bool queuedDelivery = false,
     List<RelayClient> peers = const [],
     bool Function()? active,
     void Function()? onPresence,
@@ -83,7 +88,7 @@ final class RelayClient implements TrustedSyncPeer {
         endpoint.host.isEmpty ||
         (endpoint.hasPort && (endpoint.port < 1 || endpoint.port > 65535)) ||
         endpoint.userInfo.isNotEmpty ||
-        endpoint.path != '/v1/sync' ||
+        endpoint.path != (queuedDelivery ? '/v2/sync' : '/v1/sync') ||
         endpoint.hasQuery ||
         endpoint.hasFragment ||
         !_bearer.hasMatch(token)) {
@@ -94,7 +99,13 @@ final class RelayClient implements TrustedSyncPeer {
     final address = endpoint.hasPort
         ? endpoint
         : endpoint.replace(port: loopback ? 80 : 443);
-    final session = _Session(backup, routes, active, onPresence);
+    final session = _Session(
+      backup,
+      routes,
+      active,
+      onPresence,
+      queuedDelivery,
+    );
     for (final route in routes.values) {
       route._session = session;
     }
@@ -150,9 +161,22 @@ final class RelayClient implements TrustedSyncPeer {
     );
   }
 
-  Future<int> flush(SyncOutbox outbox) {
+  Future<int> flush(SyncOutbox outbox, {void Function()? onDelivered}) {
     final session = _session;
     if (session == null || !_owns(outbox)) return Future.value(0);
+    if (session.queuedDelivery) {
+      final delivery = session.deliveries[deviceId] ??= QueuedDelivery(
+        outbox,
+        deviceId,
+        onDelivered,
+      );
+      if (delivery.outbox != outbox) throw StateError('Different sync outbox');
+      return delivery.flush(
+        connected: () => _session == session && canDeliver,
+        submit: _submit,
+        schedule: () => session.onPresence?.call(),
+      );
+    }
     return outbox.flush(
       this,
       senderOnline: () => session == _session && connected,
@@ -163,9 +187,21 @@ final class RelayClient implements TrustedSyncPeer {
 
   @override
   Future<SavedChange?> save(String operationId, Uint8List ciphertext) async {
+    // A v2 ACK can arrive long after submission and requires a bound outbox.
+    if (queuedDelivery) return null;
+    final result = await _submit(operationId, ciphertext);
+    return result?.delivered == true
+        ? (deviceId: deviceId, operationId: operationId)
+        : null;
+  }
+
+  Future<SubmissionResult?> _submit(
+    String operationId,
+    Uint8List ciphertext,
+  ) async {
     final session = _session;
     if (session == null ||
-        !isOnline ||
+        !canDeliver ||
         session.pending[deviceId] != null ||
         !_uuid.hasMatch(operationId)) {
       return null;
@@ -177,12 +213,12 @@ final class RelayClient implements TrustedSyncPeer {
       final bytes = Uint8List.fromList(ciphertext);
       await _open('change', operationId, bytes, outgoing: true);
       // Pace initial transfers below the server's per-socket frame limit.
-      if (session.automatic) await session.pace();
-      if (session != _session ||
-          !isOnline ||
-          session.pending[deviceId] != pending) {
-        return null;
+      if (session.automatic || session.queuedDelivery) await session.pace();
+      if (session != _session || !canDeliver) return null;
+      if (session.pending[deviceId] != pending) {
+        return await pending.saved.future;
       }
+      pending.sent = true;
       _send(session, 'change', operationId, bytes);
       return await pending.saved.future.timeout(timeout, onTimeout: () => null);
     } on Object {
@@ -277,7 +313,7 @@ final class RelayClient implements TrustedSyncPeer {
         final changed = online
             ? session.online.add(peer)
             : session.online.remove(peer);
-        if (!online) session.finish(peer, null);
+        if (!online && !session.queuedDelivery) session.finish(peer, null);
         if (changed) session.onPresence?.call();
       }
       return;
@@ -285,6 +321,24 @@ final class RelayClient implements TrustedSyncPeer {
 
     final id = message['operationId'] as String;
     if (!_uuid.hasMatch(id)) throw const FormatException();
+    if (type == 'queued') {
+      if (!session.queuedDelivery || message.length != 4) {
+        throw const FormatException();
+      }
+      final peer = message['deviceId'] as String;
+      final timestamp = message['expiresAt'] as String;
+      final expires = DateTime.parse(timestamp);
+      if (!expires.isUtc ||
+          expires.toIso8601String() != timestamp ||
+          !expires.isAfter(DateTime.now())) {
+        throw const FormatException();
+      }
+      final pending = session.pending[peer];
+      if (pending != null && pending.id == id && pending.sent) {
+        session.finish(peer, SubmissionResult.queued(expires));
+      }
+      return;
+    }
     if (type == 'unavailable') {
       if (message.length != 3) throw const FormatException();
       final peer = message['deviceId'] as String;
@@ -294,8 +348,25 @@ final class RelayClient implements TrustedSyncPeer {
     if (message.length != 4 || (type != 'change' && type != 'ack')) {
       throw const FormatException();
     }
-    final route = session.routes[message['from']];
-    if (route == null || !route.isOnline) return;
+    final from = message['from'] as String;
+    if (!_uuid.hasMatch(from) || from == localDeviceId) {
+      throw const FormatException();
+    }
+    final route = session.routes[from];
+    if (route == null) {
+      // A profile may contain devices whose keys have not been compared on
+      // this installation. Release their inbox slots without accepting data.
+      if (session.queuedDelivery && type == 'change') {
+        await session.pace();
+        if (_session == session && connected) {
+          session.socket!.add(
+            jsonEncode({'type': 'defer', 'to': from, 'operationId': id}),
+          );
+        }
+      }
+      return;
+    }
+    if (!route.canDeliver) return;
     await route._accept(session, message, type as String, id);
   }
 
@@ -306,21 +377,39 @@ final class RelayClient implements TrustedSyncPeer {
     String id,
   ) async {
     final pending = session.pending[deviceId];
-    if (type == 'ack' && pending?.id != id) return;
+    final delivery = session.deliveries[deviceId];
+    if (type == 'ack' && pending?.id != id && delivery == null) return;
     final text = message['ciphertext'] as String;
     final bytes = base64Decode(text);
     if (base64Encode(bytes) != text) throw const FormatException();
     final plaintext = await _open(type, id, bytes);
-    if (_session != session || !isOnline) return;
+    if (_session != session || !canDeliver) return;
     if (type == 'ack') {
-      if (pending == session.pending[deviceId]) {
-        session.finish(deviceId, (deviceId: deviceId, operationId: id));
+      if (delivery != null) {
+        // Pace before committing so a disconnect while waiting retains the
+        // original envelope. The same operation may now be in flight again.
+        await session.pace();
+        if (_session != session || !canDeliver) return;
+        final current = session.pending[deviceId];
+        if (!delivery.confirm(
+          id,
+          inFlight: current != null && current.id == id && current.sent,
+        )) {
+          return;
+        }
+        if (_session != session || !canDeliver) return;
+        session.socket!.add(
+          jsonEncode({'type': 'settled', 'to': deviceId, 'operationId': id}),
+        );
+      }
+      if (session.pending[deviceId]?.id == id) {
+        session.finish(deviceId, const SubmissionResult.delivered());
       }
       return;
     }
     if (!await saveIncoming(id, Uint8List.fromList(plaintext))) return;
     final receipt = await _seal('ack', id, const []);
-    if (_session == session && isOnline) _send(session, 'ack', id, receipt);
+    if (_session == session && canDeliver) _send(session, 'ack', id, receipt);
   }
 
   Future<void> close() async {
@@ -355,11 +444,20 @@ final class RelayClient implements TrustedSyncPeer {
 final class _Pending {
   _Pending(this.id);
   final String id;
-  final saved = Completer<SavedChange?>();
+  bool sent = false;
+  final saved = Completer<SubmissionResult?>();
 }
 
 final class _Session {
-  _Session(this.backup, this.routes, this._active, this.onPresence);
+  _Session(
+    this.backup,
+    this.routes,
+    this._active,
+    this.onPresence,
+    this.queuedDelivery,
+  );
+  final bool queuedDelivery;
+  final deliveries = <String, QueuedDelivery>{};
   final BackupDecision backup;
   final Map<String, RelayClient> routes;
   final bool Function()? _active;
@@ -382,7 +480,7 @@ final class _Session {
     if (delay > 0) await Future<void>.delayed(Duration(milliseconds: delay));
   }
 
-  void finish(String peer, SavedChange? receipt) {
+  void finish(String peer, SubmissionResult? receipt) {
     pending.remove(peer)?.saved.complete(receipt);
   }
 }

@@ -5,7 +5,7 @@ import type { Principal, TrustStore } from './store.js';
 export const MAX_FRAME = 96 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 type Envelope = { type: 'change' | 'ack'; to: string; operationId: string; ciphertext: string };
-type Frame = Envelope | { type: 'settled'; to: string; operationId: string };
+type Frame = Envelope | { type: 'settled' | 'defer'; to: string; operationId: string };
 
 function decode(raw: RawData, queued: boolean): Frame | null {
   let frame;
@@ -19,7 +19,7 @@ function decode(raw: RawData, queued: boolean): Frame | null {
   if (typeof to !== 'string' || !UUID.test(to) ||
       typeof operationId !== 'string' || !UUID.test(operationId)) return null;
   const fields = Object.keys(frame).length;
-  if (queued && type === 'settled' && fields === 3) return { type, to, operationId };
+  if (queued && fields === 3 && (type === 'settled' || type === 'defer')) return { type, to, operationId };
   if (fields !== 4 || (type !== 'change' && type !== 'ack') || typeof ciphertext !== 'string') return null;
   // Only structural checks are possible here. The endpoints authenticate the envelope.
   const bytes = Buffer.from(ciphertext, 'base64');
@@ -129,7 +129,8 @@ export class Relay {
       const frame = binary ? null : decode(raw, !!peer.inbox);
       // Receiving an offline backlog can produce fast ACKs. Only responses
       // requested by this socket are exempt from the initiating-frame limit.
-      const expected = frame?.type === 'ack' && peer.inbox?.expects(frame.to, frame.operationId);
+      const expected = (frame?.type === 'ack' || frame?.type === 'defer') &&
+        peer.inbox?.expects(frame.to, frame.operationId);
       if (!frame || frame.to === auth.deviceId || (!expected && ++count > 100) || ++queued > 8) {
         socket.close(1008);
         return;
@@ -147,7 +148,10 @@ export class Relay {
 
   private async deferred(sender: Peer, inbox: Inbox, frame: Frame) {
     if (!await this.validate(sender)) return;
-    if (frame.type === 'settled') return this.store.settle(sender.auth, frame.to, frame.operationId);
+    if (!('ciphertext' in frame)) {
+      if (frame.type === 'defer') return inbox.defer(frame.to, frame.operationId);
+      return this.store.settle(sender.auth, frame.to, frame.operationId);
+    }
     const { to, operationId, ciphertext } = frame;
     const from = sender.auth.deviceId;
     const bytes = Buffer.from(ciphertext, 'base64');
@@ -177,7 +181,7 @@ export class Relay {
   private async forward(sender: Peer, frame: Frame) {
     if (!this.current(sender)) return;
     if (sender.inbox) return this.deferred(sender, sender.inbox, frame);
-    if (frame.type === 'settled') return;
+    if (!('ciphertext' in frame)) return;
     const { type, to, operationId, ciphertext } = frame;
     const from = sender.auth.deviceId;
     const recipient = this.peers.get(to);

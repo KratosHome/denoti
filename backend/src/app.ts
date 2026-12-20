@@ -74,9 +74,10 @@ export async function buildApp(
       const { profileId, deviceId, sessionId } = principals.get(request)!;
       return { profileId, deviceId, sessionId, providers: await store.providers(profileId) };
     });
-    routes.get('/v1/devices', async request => ({
-      devices: await store.devices(principals.get(request)!.profileId),
-    }));
+    routes.get('/v1/devices', async request => {
+      const auth = principals.get(request)!;
+      return { devices: await store.devices(auth.profileId, auth) };
+    });
     routes.delete('/v1/session', async (request, reply) => {
       const auth = principals.get(request)!;
       await store.revoke(auth);

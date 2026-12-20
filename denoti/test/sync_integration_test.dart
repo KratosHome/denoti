@@ -12,6 +12,7 @@ import 'package:denoti/sync/sync_api.dart';
 import 'package:denoti/sync/sync_exchange.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
+import 'package:denoti/ui/account_page.dart' show AccountSession;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -80,11 +81,12 @@ class _JournalPeer {
   }
 
   final Directory directory;
-  final TrustedSession trust;
+  TrustedSession trust;
   final AuthClient auth;
   late JournalStore store;
   late JournalChannel channel;
   RelayClient? relay;
+  bool _closed = false;
 
   JournalSync get sync => channel.sync;
   Area area(String recordId) {
@@ -95,6 +97,7 @@ class _JournalPeer {
   void _open() {
     store = JournalStore.open(directory);
     channel = JournalChannel(store: store, trust: trust, auth: auth);
+    _closed = false;
   }
 
   Future<void> disconnect() async {
@@ -103,6 +106,8 @@ class _JournalPeer {
   }
 
   Future<void> close() async {
+    if (_closed) return;
+    _closed = true;
     await disconnect();
     channel.close();
     store.close();
@@ -111,6 +116,23 @@ class _JournalPeer {
   Future<void> reopen() async {
     await close();
     _open();
+  }
+
+  Future<void> coldStart(Future<void> Function(AccountSession) run) async {
+    await close();
+    trust = TrustedSession(
+      api: trust.api,
+      origin: trust.origin,
+      vault: trust.vault,
+    );
+    final session = AccountSession(auth, trust: trust);
+    store = JournalStore.open(directory);
+    try {
+      await run(session);
+    } finally {
+      session.dispose();
+      store.close();
+    }
   }
 }
 
@@ -124,7 +146,7 @@ Future<void> until(bool Function() ready) async {
 
 Future<(_JournalPeer, _JournalPeer)> pairedJournals(String credentials) async {
   final config = jsonDecode(await File(credentials).readAsString());
-  final base = Uri.parse(config['origin'] as String);
+  final base = Uri.parse(config['journalOrigin'] as String);
   expect(base.host, '127.0.0.1');
   final api = TrustClient(origin: base, allowInsecureLoopback: true);
   Future<TrustedSession> enroll(AuthClient auth) async {
@@ -699,6 +721,82 @@ void main() {
         await desktop.channel.disable();
         expect(phone.store.hasSyncEnabled, isFalse);
         await phone.trust.deleteProfile();
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+    timeout: const Timeout(Duration(seconds: 90)),
+  );
+  test(
+    'Queued edits arrive on cold start and return without overlapping sessions',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        final (phone, desktop) = await pairedJournals(credentials!);
+        final day = DateTime(2026, 12, 20);
+        await desktop.channel.enable();
+        await desktop.close();
+
+        await phone.channel.enable();
+        final task = phone.store.addPlan(
+          PlanDraft(title: 'Chapter', start: day, minutes: 590),
+        );
+        final original = phone.store.saveNote(
+          title: 'Progress',
+          body: 'From phone',
+          links: NoteLinks(tasks: [(planId: task, day: null)]),
+        );
+        await until(() => phone.sync.queuedCount == 2);
+        expect(phone.sync.pendingCount, 2);
+        await phone.close();
+
+        // Only the journal and the device vault survive an app restart.
+        await desktop.coldStart((session) async {
+          expect(desktop.store.notes(), isEmpty);
+          var refreshed = false;
+          session.onIncoming = () {
+            refreshed = desktop.store.notes().isNotEmpty;
+          };
+          session.resume(desktop.store);
+          await until(() => refreshed);
+          final remote = desktop.store.plansBetween(day, day).single;
+          final note = desktop.store.notes().single;
+          expect(remote.plan.title, 'Chapter');
+          expect(note.links.tasks.single.planId, remote.id);
+          expect(note.body, 'From phone');
+        });
+
+        await desktop.reopen();
+        final note = desktop.store.notes().single;
+        desktop.store.saveNote(
+          id: note.id,
+          title: note.title,
+          body: 'Edited on desktop',
+          links: note.links,
+        );
+        await until(() => desktop.sync.queuedCount == 1);
+        expect(desktop.sync.pendingCount, 1);
+        await desktop.close();
+
+        await phone.reopen();
+        expect(phone.sync.queuedCount, 2);
+        await until(
+          () =>
+              phone.sync.pendingCount == 0 &&
+              phone.store.notes().single.body == 'Edited on desktop',
+        );
+        expect(phone.store.notes().single.id, original.id);
+        expect(phone.store.notes().single.links.tasks.single.planId, task);
+        expect(phone.store.plansBetween(day, day).single.id, task);
+        expect(phone.sync.conflicts, isEmpty);
+        await phone.close();
+
+        await desktop.reopen();
+        expect(desktop.sync.queuedCount, 1);
+        await until(() => desktop.sync.pendingCount == 0);
+        expect(desktop.store.notes().single.id, note.id);
+        expect(desktop.store.plansBetween(day, day), hasLength(1));
+        expect(desktop.sync.conflicts, isEmpty);
+        await desktop.close();
+        await desktop.trust.deleteProfile();
       }, _Loopback());
     },
     skip: credentials == null ? 'Run npm run test:client from backend/' : false,

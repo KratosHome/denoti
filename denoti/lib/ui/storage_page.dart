@@ -237,7 +237,7 @@ class _StoragePage extends StatelessWidget {
                                 const SizedBox(height: 14),
                                 Text(s.sync, style: _title(context)),
                                 const SizedBox(height: 6),
-                                Text(s.syncOnlineOnly, style: _body(context)),
+                                Text(s.settingsSyncInfo, style: _body(context)),
                                 const SizedBox(height: 16),
                                 Text(
                                   s.settingsPrice,

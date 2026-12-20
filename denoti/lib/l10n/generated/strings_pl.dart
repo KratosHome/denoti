@@ -47,11 +47,22 @@ class StringsPl extends Strings {
 
   @override
   String get syncPrivacy =>
-      'Twoje wpisy będą synchronizowane bez zapisywania kopii na naszych serwerach.';
+      'Serwer przechowuje zaszyfrowane zmiany do doręczenia, maksymalnie 30 dni.';
 
   @override
   String get syncOnlineOnly =>
       'Oba urządzenia muszą być jednocześnie online. Zmiany pozostaną na urządzeniu, na którym je wprowadzono, dopóki drugie urządzenie nie potwierdzi odbioru.';
+
+  @override
+  String get syncConsentRequired =>
+      'Odroczone dostarczanie wymaga ponownej zgody.';
+
+  @override
+  String get syncQueueConsent => 'Włącz odroczone dostarczanie';
+
+  @override
+  String get syncQueueTerms =>
+      'Denoti automatycznie odbiera zmiany po otwarciu aplikacji, nawet gdy drugie urządzenie jest offline. Synchronizacja korzysta z szyfrowania end-to-end. Jej wyłączenie wstrzymuje przesyłanie. Serwer usuwa odebrane już zmiany po potwierdzeniu ich zapisania przez urządzenie odbiorcy lub najpóźniej po 30 dniach.';
 
   @override
   String get authTitle => 'Konto';
@@ -232,7 +243,7 @@ class StringsPl extends Strings {
 
   @override
   String get syncQueueHint =>
-      'Zmiana pozostaje na tym urządzeniu, dopóki każde urządzenie odbierające nie potwierdzi jej zapisania.';
+      'Zmiany pozostają w kolejce na tym urządzeniu, aż każdy odbiorca potwierdzi ich zapisanie. Przy odroczonym dostarczaniu serwer przechowuje zaszyfrowane zmiany maksymalnie 30 dni.';
 
   @override
   String get syncStart => 'Włącz synchronizację';
@@ -250,7 +261,7 @@ class StringsPl extends Strings {
       'Szkice, nagrania, rysunki, prywatne rejestry, dane zdrowotne i ustawienia zabezpieczeń pozostaną na tym urządzeniu.';
 
   @override
-  String get syncWaiting => 'Oczekiwanie na inne urządzenie';
+  String get syncWaiting => 'Oczekiwanie na synchronizację';
 
   @override
   String get syncSending => 'Wysyłanie zmian…';
@@ -1006,7 +1017,7 @@ class StringsPl extends Strings {
 
   @override
   String get settingsSyncInfo =>
-      'Będzie można prowadzić jeden dziennik na wielu urządzeniach.';
+      'Denoti automatycznie odbiera zmiany po otwarciu aplikacji, nawet gdy drugie urządzenie jest offline.';
 
   @override
   String get protectTitle => 'Ochrona aplikacji';
@@ -2891,7 +2902,7 @@ class StringsPl extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Wpisy są zapisywane na tym urządzeniu. Za Twoją zgodą Denoti może je przesyłać w postaci zaszyfrowanej między zweryfikowanymi urządzeniami. Serwer nie przechowuje kopii dziennika.';
+      'Wpisy są przechowywane na tym urządzeniu. Za Twoją zgodą Denoti synchronizuje zmiany między zweryfikowanymi urządzeniami z szyfrowaniem end-to-end. Serwer usuwa zmiany po potwierdzeniu ich zapisania lub najpóźniej po 30 dniach.';
 
   @override
   String get sourceCode => 'Kod źródłowy na GitHubie';

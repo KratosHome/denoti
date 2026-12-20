@@ -47,11 +47,22 @@ class StringsNl extends Strings {
 
   @override
   String get syncPrivacy =>
-      'Je berichten worden gesynchroniseerd zonder dat we een kopie op onze servers bewaren.';
+      'De server bewaart versleutelde wijzigingen tot de levering, maximaal 30 dagen.';
 
   @override
   String get syncOnlineOnly =>
       'Beide apparaten moeten tegelijk online zijn. Wijzigingen blijven op het apparaat waarop je ze hebt gemaakt tot het andere apparaat de ontvangst bevestigt.';
+
+  @override
+  String get syncConsentRequired =>
+      'Voor uitgestelde levering is opnieuw je toestemming nodig.';
+
+  @override
+  String get syncQueueConsent => 'Uitgestelde levering inschakelen';
+
+  @override
+  String get syncQueueTerms =>
+      'Zodra je Denoti opent, ontvang je automatisch wijzigingen, ook als het andere apparaat offline is. Synchronisatie gebruikt end-to-endversleuteling. Schakel je synchronisatie uit, dan stopt de uitwisseling. De server verwijdert al ontvangen wijzigingen zodra het ontvangende apparaat de opslag bevestigt, uiterlijk na 30 dagen.';
 
   @override
   String get authTitle => 'Account';
@@ -233,7 +244,7 @@ class StringsNl extends Strings {
 
   @override
   String get syncQueueHint =>
-      'De wijziging blijft op dit apparaat totdat elk ontvangend apparaat bevestigt dat de wijziging is opgeslagen.';
+      'Wijzigingen blijven in de wachtrij op dit apparaat tot elk ontvangend apparaat de opslag bevestigt. Bij uitgestelde levering bewaart de server versleutelde wijzigingen maximaal 30 dagen.';
 
   @override
   String get syncStart => 'Synchronisatie inschakelen';
@@ -251,7 +262,7 @@ class StringsNl extends Strings {
       'Concepten, opnamen, tekeningen, privétrackers, gezondheidsgegevens en beveiligingsinstellingen blijven op dit apparaat.';
 
   @override
-  String get syncWaiting => 'Wachten op een ander apparaat';
+  String get syncWaiting => 'Wachten op synchronisatie';
 
   @override
   String get syncSending => 'Wijzigingen versturen…';
@@ -1009,7 +1020,7 @@ class StringsNl extends Strings {
 
   @override
   String get settingsSyncInfo =>
-      'Je kunt straks één dagboek bijhouden op meerdere apparaten.';
+      'Zodra je Denoti opent, ontvang je automatisch wijzigingen, ook als het andere apparaat offline is.';
 
   @override
   String get protectTitle => 'Appbeveiliging';
@@ -2909,7 +2920,7 @@ class StringsNl extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Je dagboek staat op dit apparaat. Met je toestemming kan Denoti gegevens versleuteld overdragen tussen geverifieerde apparaten. De server bewaart geen kopie van je dagboek.';
+      'Je dagboek staat op dit apparaat. Met je toestemming synchroniseert Denoti wijzigingen tussen geverifieerde apparaten met end-to-endversleuteling. De server verwijdert wijzigingen zodra de opslag is bevestigd, uiterlijk na 30 dagen.';
 
   @override
   String get sourceCode => 'Broncode op GitHub';

@@ -64,10 +64,8 @@ void main() {
       if (size.width <= 402 || name == 'Mac') {
         final detail = find.text('${s.syncDetail}\n${s.syncPrivacy}');
         expect(s.syncDetail, contains(r'$5'));
-        expect(
-          s.syncPrivacy,
-          contains('без збереження копій на наших серверах'),
-        );
+        expect(s.syncPrivacy, contains('зашифровані зміни'));
+        expect(s.syncPrivacy, contains('30 днів'));
         expect(detail.hitTestable(), findsOneWidget);
         expect(tester.getRect(detail).bottom, lessThan(button.top - 18));
       }

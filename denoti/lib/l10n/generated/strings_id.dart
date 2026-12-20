@@ -47,11 +47,22 @@ class StringsId extends Strings {
 
   @override
   String get syncPrivacy =>
-      'Catatanmu akan disinkronkan tanpa menyimpan salinannya di server kami.';
+      'Server menyimpan perubahan terenkripsi hingga diterima, paling lama 30 hari.';
 
   @override
   String get syncOnlineOnly =>
       'Kedua perangkat harus online secara bersamaan. Perubahan tetap tersimpan di perangkat asal sampai perangkat lain mengonfirmasi penerimaannya.';
+
+  @override
+  String get syncConsentRequired =>
+      'Pengiriman tertunda memerlukan persetujuanmu lagi.';
+
+  @override
+  String get syncQueueConsent => 'Aktifkan pengiriman tertunda';
+
+  @override
+  String get syncQueueTerms =>
+      'Saat kamu membuka Denoti, perubahan diterima otomatis meskipun perangkat lain sedang offline. Sinkronisasi memakai enkripsi ujung ke ujung. Menonaktifkannya akan menghentikan transfer. Server menghapus perubahan yang sudah diterima setelah perangkat tujuan mengonfirmasi penyimpanan atau paling lambat setelah 30 hari.';
 
   @override
   String get authTitle => 'Akun';
@@ -232,7 +243,7 @@ class StringsId extends Strings {
 
   @override
   String get syncQueueHint =>
-      'Perubahan tetap ada di perangkat ini sampai setiap perangkat penerima mengonfirmasi bahwa perubahan sudah disimpan.';
+      'Perubahan tetap dalam antrean di perangkat ini hingga setiap penerima mengonfirmasi penyimpanan. Jika pengiriman tertunda aktif, server menyimpan perubahan terenkripsi paling lama 30 hari.';
 
   @override
   String get syncStart => 'Aktifkan sinkronisasi';
@@ -250,7 +261,7 @@ class StringsId extends Strings {
       'Draf, rekaman, gambar, pelacak pribadi, data kesehatan, dan pengaturan keamanan tetap di perangkat ini.';
 
   @override
-  String get syncWaiting => 'Menunggu perangkat lain';
+  String get syncWaiting => 'Menunggu sinkronisasi';
 
   @override
   String get syncSending => 'Mengirim perubahan…';
@@ -1005,7 +1016,7 @@ class StringsId extends Strings {
 
   @override
   String get settingsSyncInfo =>
-      'Kamu akan bisa menggunakan satu jurnal di berbagai perangkat.';
+      'Saat kamu membuka Denoti, perubahan diterima otomatis meskipun perangkat lain sedang offline.';
 
   @override
   String get protectTitle => 'Perlindungan aplikasi';
@@ -2895,7 +2906,7 @@ class StringsId extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Entri disimpan di perangkat ini. Dengan izin Anda, Denoti dapat mengirimnya dalam bentuk terenkripsi antarperangkat terverifikasi. Server tidak menyimpan salinan jurnal Anda.';
+      'Catatan disimpan di perangkat ini. Dengan izinmu, Denoti menyinkronkan perubahan antarperangkat terverifikasi dengan enkripsi ujung ke ujung. Server menghapus perubahan setelah penyimpanan dikonfirmasi atau paling lambat setelah 30 hari.';
 
   @override
   String get sourceCode => 'Kode sumber di GitHub';

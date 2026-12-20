@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { Pool } from 'pg';
+import { buildApp } from '../src/app.js';
 import { migrate, PostgresStore, provisionPair } from '../src/store.js';
 
 const connectionString = process.env.DENOTI_TEST_DATABASE_URL;
@@ -27,7 +28,7 @@ test('PostgreSQL deferred delivery', {
     const phone = await store.authenticate(devices[0].token);
     const mac = await store.authenticate(devices[1].token);
     assert.ok(phone && mac);
-    return { phone, mac, profileId };
+    return { phone, mac, profileId, devices };
   };
   const count = async (profileId: string) => (await pool.query(
     'SELECT 1 FROM denoti.sync_queue WHERE profile_id = $1', [profileId],
@@ -105,18 +106,50 @@ test('PostgreSQL deferred delivery', {
     assert.equal(await store.enqueue(phone, mac.deviceId, id, change), null);
   });
 
-  await t.test('a sender going offline past access expiry does not discard accepted changes', async () => {
-    const { phone, mac } = await pair();
+  await t.test('only the pending recipient retains an expired sender in both device lists until ACK', async t => {
+    const { phone, mac, profileId, devices } = await pair();
+    const identity = { provider: 'google', issuer: 'https://google.invalid', subject: randomUUID() } as const;
+    assert.ok(await store.link(mac, identity));
+    const third = await store.signIn(identity, 'linux');
+    const key = generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x!;
+    assert.ok(await store.enroll(third, key));
+    assert.ok(await store.approve(mac, third.deviceId, key));
+    const pinned = (await store.trustDevices(mac)).find(d => d.id === phone.deviceId);
+    assert.ok(pinned?.trusted);
+    const app = await buildApp(store);
+    t.after(() => app.close());
+    const senderIn = async (url: string, token: string) => {
+      const result = await app.inject({ url, headers: { authorization: 'Bearer ' + token } });
+      assert.equal(result.statusCode, 200);
+      return result.json().devices.find((d: { id: string }) => d.id === phone.deviceId);
+    };
     const id = randomUUID(), change = randomBytes(88);
+    assert.ok(await store.renew(phone));
     assert.ok(await store.enqueue(phone, mac.deviceId, id, change));
+    assert.ok(await store.enqueue(phone, third.deviceId, id, change));
     await pool.query(`
-      UPDATE denoti.sessions SET created_at = now() - interval '2 hours', expires_at = now() - interval '1 hour'
+      UPDATE denoti.sync_queue SET expires_at = now() - interval '1 second'
+       WHERE profile_id = $1 AND recipient_id = $2
+    `, [profileId, third.deviceId]);
+    await pool.query(`
+      UPDATE denoti.sessions SET created_at = now() - interval '31 days', expires_at = now() - interval '30 days',
+             refresh_expires_at = now() - interval '1 hour'
        WHERE id = $1
     `, [phone.sessionId]);
     assert.equal(await store.active(phone), false);
+    assert.equal((await store.devices(profileId)).some(d => d.id === phone.deviceId), false);
+    assert.deepEqual(await store.devices(profileId, { ...mac, sessionId: third.sessionId }), []);
+    assert.deepEqual(await store.devices(randomUUID(), mac), []);
+    assert.equal(await senderIn('/v1/trust', third.token), undefined);
+    assert.equal(await senderIn('/v1/devices', third.token), undefined);
+    assert.deepEqual(await senderIn('/v1/trust', devices[1].token), pinned);
+    assert.deepEqual(await senderIn('/v1/devices', devices[1].token), { id: phone.deviceId, platform: 'ios' });
+    assert.equal(await store.enqueue(mac, phone.deviceId, randomUUID(), change), null);
     assert.deepEqual(await store.pendingSenders(mac), [phone.deviceId]);
     assert.deepEqual(await store.nextChange(mac, phone.deviceId), { operationId: id, ciphertext: change });
     assert.ok(await store.acknowledge(mac, phone.deviceId, id, randomBytes(28)));
+    assert.equal(await senderIn('/v1/trust', devices[1].token), undefined);
+    assert.equal(await senderIn('/v1/devices', devices[1].token), undefined);
     assert.equal(await store.enqueue(phone, mac.deviceId, id, change), null);
   });
 

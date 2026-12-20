@@ -12,6 +12,9 @@ extension _TrustedDevices on _AccountPageState {
   String _name(TrustDevice device) =>
       '${_platforms[device.platform]} · ${device.id.substring(0, 6).toUpperCase()}';
 
+  String _syncTerms(Strings s, JournalSync sync) =>
+      sync.queuedDelivery ? s.syncQueueTerms : s.syncOnlineOnly;
+
   Future<bool> _confirm({
     required String title,
     required String details,
@@ -101,10 +104,11 @@ extension _TrustedDevices on _AccountPageState {
     final trust = _trust!;
     final code = await trust.comparison(peer);
     if (!mounted || !_session.connected) return;
+    final sync = _session._channel?.sync;
     if (await _confirm(
       title: _name(peer),
-      details: _session._channel?.sync.enabled == true
-          ? '${s.trustCodeInfo}\n\n${s.syncNewDevices}\n\n${s.syncScope}\n\n${s.syncExcluded}'
+      details: sync != null && sync.enabled
+          ? '${s.trustCodeInfo}\n\n${s.syncNewDevices}\n\n${s.syncScope}\n\n${s.syncExcluded}\n\n${_syncTerms(s, sync)}'
           : s.trustCodeInfo,
       code: code,
       action: s.trustMatch,
@@ -166,8 +170,8 @@ extension _TrustedDevices on _AccountPageState {
     final accepted = await _confirm(
       title: s.sync,
       details:
-          '$peers\n\n${s.syncScope}\n\n${s.syncExcluded}\n\n${s.syncNewDevices}\n\n${s.syncOnlineOnly}',
-      action: s.syncStart,
+          '$peers\n\n${s.syncScope}\n\n${s.syncExcluded}\n\n${s.syncNewDevices}\n\n${s.syncQueueTerms}',
+      action: channel.sync.enabled ? s.syncQueueConsent : s.syncStart,
     );
     if (!accepted || !mounted || !identical(channel, _session._channel)) return;
     final current = trust.verifiedPeerIds;
@@ -193,7 +197,7 @@ extension _TrustedDevices on _AccountPageState {
             DeliveryState.retrying => s.syncRetrying,
             DeliveryState.unauthorized => s.authSessionEnded,
           };
-          return Material(
+          final toggle = Material(
             color: context.palette.surface,
             borderRadius: BorderRadius.circular(context.palette.radius),
             clipBehavior: Clip.antiAlias,
@@ -216,6 +220,25 @@ extension _TrustedDevices on _AccountPageState {
                 ),
               ),
             ),
+          );
+          if (!enabled || channel.sync.queuedDelivery) return toggle;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              toggle,
+              Text(
+                s.syncConsentRequired,
+                style: TextStyle(color: context.palette.muted),
+              ),
+              if (_session.connected && trust.trusted && ready)
+                OutlinedButton.icon(
+                  key: const ValueKey('sync-queue-consent'),
+                  icon: const Icon(Icons.cloud_sync_outlined),
+                  onPressed: () => _toggleSync(channel, true),
+                  label: Text(s.syncQueueConsent),
+                ),
+            ],
           );
         },
       );

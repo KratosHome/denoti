@@ -46,11 +46,21 @@ class StringsJa extends Strings {
   String get syncDetail => '近日公開 · 月額\$5';
 
   @override
-  String get syncPrivacy => '記録を同期しても、当社のサーバーにコピーは保存されません。';
+  String get syncPrivacy => '暗号化された変更は配信まで最長30日間サーバーに保存されます。';
 
   @override
   String get syncOnlineOnly =>
       '両方のデバイスが同時にオンラインになっている必要があります。受信が確認されるまで、変更内容は編集したデバイスに残ります。';
+
+  @override
+  String get syncConsentRequired => '遅延配信を利用するには、再度同意が必要です。';
+
+  @override
+  String get syncQueueConsent => '遅延配信を有効にする';
+
+  @override
+  String get syncQueueTerms =>
+      '他のデバイスがオフラインでも、Denotiを開くと変更を自動で受信します。同期にはエンドツーエンド暗号化を使用します。同期をオフにすると送受信が停止します。サーバーは受信済みの変更を、受信側のデバイスでの保存が確認された時点、または30日後のいずれか早い方で削除します。';
 
   @override
   String get authTitle => 'アカウント';
@@ -218,7 +228,8 @@ class StringsJa extends Strings {
   String get syncEntry => '記録';
 
   @override
-  String get syncQueueHint => '受信するすべてのデバイスで保存が確認されるまで、変更内容はこのデバイスに残ります。';
+  String get syncQueueHint =>
+      'すべての受信先で保存が確認されるまで、変更はこのデバイスの送信待ちリストに残ります。遅延配信が有効な場合、サーバーでは暗号化した変更を最長30日間保存します。';
 
   @override
   String get syncStart => '同期を有効にする';
@@ -235,7 +246,7 @@ class StringsJa extends Strings {
       '下書き、録音、手描きの絵、非公開のトラッカー、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。';
 
   @override
-  String get syncWaiting => 'ほかのデバイスを待機中';
+  String get syncWaiting => '同期待ち';
 
   @override
   String get syncSending => '変更を送信中…';
@@ -961,7 +972,7 @@ class StringsJa extends Strings {
   String get settingsMac => 'Macに保存';
 
   @override
-  String get settingsSyncInfo => '複数のデバイスで同じ日記を使えるようになります。';
+  String get settingsSyncInfo => '他のデバイスがオフラインでも、Denotiを開くと変更を自動で受信します。';
 
   @override
   String get protectTitle => 'アプリの保護';
@@ -2757,7 +2768,7 @@ class StringsJa extends Strings {
 
   @override
   String get storagePrivacy =>
-      '記録はこのデバイスに保存されます。許可すると、Denotiは確認済みのデバイス間で記録を暗号化して転送します。サーバーには日記のコピーは保存されません。';
+      '日記はこのデバイスに保存されます。同意すると、Denotiはエンドツーエンド暗号化を使って確認済みのデバイス間で変更を同期します。サーバーは保存が確認された時点、または30日後のいずれか早い方で変更を削除します。';
 
   @override
   String get sourceCode => 'GitHub でソースコードを見る';

@@ -26,7 +26,7 @@ abstract interface class TrustedSyncPeer {
 }
 
 /// Sender-side exchange model. Only recipient-sealed packets belong here,
-/// never journal rows, backup contents or keys. There is no relay queue.
+/// never journal rows, backup contents or keys. A relay queue is temporary.
 final class SyncOutbox {
   SyncOutbox._(this._db, {this.profileId, this.localDeviceId});
 
@@ -73,6 +73,7 @@ final class SyncOutbox {
           UNIQUE(profile_id, local_device_id, device_id, operation_id)
         )
       ''');
+      _ensureExpiry(db, 'sync_pending');
       db.execute('''
         CREATE INDEX IF NOT EXISTS sync_pending_delivery
         ON sync_pending(profile_id, local_device_id, device_id, sequence)
@@ -109,12 +110,21 @@ final class SyncOutbox {
       } else if (db.userVersion != 1) {
         throw StateError('Unsupported sync outbox version');
       }
+      _ensureExpiry(db, 'pending');
       db.execute('COMMIT');
       return SyncOutbox._(db);
     } catch (_) {
       if (!db.autocommit) db.execute('ROLLBACK');
       db.close();
       rethrow;
+    }
+  }
+
+  static void _ensureExpiry(Database db, String table) {
+    if (!db
+        .select('PRAGMA table_info($table)')
+        .any((row) => row['name'] == 'queued_until')) {
+      db.execute('ALTER TABLE $table ADD COLUMN queued_until INTEGER');
     }
   }
 
@@ -163,6 +173,15 @@ final class SyncOutbox {
 
   int get pendingCount => _count();
 
+  int get queuedCount => _storage(
+    () =>
+        _db.select(
+              'SELECT count(*) AS total FROM $_table WHERE $_scope AND queued_until > ?',
+              [..._ids, DateTime.now().millisecondsSinceEpoch],
+            ).single['total']
+            as int,
+  );
+
   int pendingFor(String deviceId) {
     _checkPeer(deviceId);
     return _count(deviceId);
@@ -203,6 +222,35 @@ final class SyncOutbox {
     }
   }
 
+  ({int sequence, String id, Uint8List ciphertext, int? until})? _next(
+    String deviceId,
+    int after,
+  ) => _storage(() {
+    final row = _db
+        .select(
+          '''
+      SELECT sequence, operation_id, ciphertext, queued_until FROM $_table
+      WHERE $_scope AND device_id = ? AND sequence > ? ORDER BY sequence LIMIT 1
+    ''',
+          [..._ids, deviceId, after],
+        )
+        .firstOrNull;
+    if (row == null) return null;
+    final id = row['operation_id'];
+    final ciphertext = row['ciphertext'];
+    if (id is! String ||
+        ciphertext is! Uint8List ||
+        !_validPacket(id, ciphertext)) {
+      throw StateError('Invalid stored sync packet');
+    }
+    return (
+      sequence: row['sequence'] as int,
+      id: id,
+      ciphertext: ciphertext,
+      until: row['queued_until'] as int?,
+    );
+  });
+
   /// Drain one device in order, holding no SQLite transaction over the wire.
   /// Lost, mismatched or failed receipts leave the packet available for retry.
   Future<int> flush(
@@ -231,24 +279,9 @@ final class SyncOutbox {
           : queued;
       var saved = 0;
       while (saved < count && connected()) {
-        final rows = _storage(
-          () => _db.select(
-            '''
-          SELECT sequence, operation_id, ciphertext FROM $_table
-          WHERE $_scope AND device_id = ? ORDER BY sequence LIMIT 1
-        ''',
-            [..._ids, deviceId],
-          ),
-        );
-        if (rows.isEmpty) break;
-        final packet = rows.single;
-        final id = packet['operation_id'];
-        final ciphertext = packet['ciphertext'];
-        if (id is! String ||
-            ciphertext is! Uint8List ||
-            !_validPacket(id, ciphertext)) {
-          throw StateError('Invalid stored sync packet');
-        }
+        final packet = _next(deviceId, 0);
+        if (packet == null) break;
+        final (:id, :ciphertext, :sequence, until: _) = packet;
         final ack = await peer.save(id, ciphertext);
         if (!connected() || ack != (deviceId: deviceId, operationId: id)) {
           break;
@@ -259,7 +292,7 @@ final class SyncOutbox {
             DELETE FROM $_table WHERE $_scope AND device_id = ?
               AND sequence = ? AND operation_id = ? AND ciphertext = ?
           ''',
-            [..._ids, deviceId, packet['sequence'], id, ciphertext],
+            [..._ids, deviceId, sequence, id, ciphertext],
           ),
         );
         if (_db.updatedRows == 0) break;
@@ -275,5 +308,106 @@ final class SyncOutbox {
     if (_closed) return;
     _closed = true;
     if (!_attached) _db.close();
+  }
+}
+
+/// A queued response is temporary. Only a peer receipt is final.
+final class SubmissionResult {
+  const SubmissionResult.delivered() : expiresAt = null;
+  const SubmissionResult.queued(DateTime expiry) : expiresAt = expiry;
+  final DateTime? expiresAt;
+  bool get delivered => expiresAt == null;
+}
+
+/// One v2 connection to a recipient. A reconnect starts at the head so that
+/// unchanged envelopes recover receipts issued while the sender was offline.
+final class QueuedDelivery {
+  QueuedDelivery(this.outbox, this.deviceId, this.onDelivered) {
+    outbox._checkPeer(deviceId);
+  }
+
+  final SyncOutbox outbox;
+  final String deviceId;
+  final void Function()? onDelivered;
+  int _cursor = 0;
+  int _confirmed = 0;
+  bool stalled = false;
+
+  /// Called only after authenticating the recipient's receipt. Late ACKs
+  /// must not resolve a different operation currently being submitted.
+  bool confirm(String id, {required bool inFlight}) {
+    final db = outbox._db;
+    if (outbox._closed || !db.autocommit) return false;
+    outbox._storage(
+      () => db.execute(
+        '''
+        DELETE FROM ${outbox._table}
+        WHERE ${outbox._scope} AND device_id = ? AND operation_id = ?
+          AND (queued_until IS NOT NULL OR ? = 1)
+    ''',
+        [...outbox._ids, deviceId, id, inFlight ? 1 : 0],
+      ),
+    );
+    if (db.updatedRows != 1) return false;
+    _confirmed++;
+    onDelivered?.call();
+    return true;
+  }
+
+  Future<int> flush({
+    required bool Function() connected,
+    required Future<SubmissionResult?> Function(String, Uint8List) submit,
+    required void Function() schedule,
+  }) async {
+    final db = outbox._db;
+    bool active() => !outbox._closed && db.autocommit && connected();
+    if (!active()) return 0;
+    final sending = SyncOutbox._sending[db] ??= {};
+    final route = (outbox.profileId, outbox.localDeviceId, deviceId);
+    if (!sending.add(route)) return 0;
+    final before = _confirmed;
+    stalled = false;
+    try {
+      // Bound each turn so a large baseline cannot monopolize the socket.
+      for (var i = 0; i < 8 && active(); i++) {
+        final packet = outbox._next(deviceId, _cursor);
+        if (packet == null) break;
+        final (:id, :sequence, :ciphertext, :until) = packet;
+        // Expired changes require reconciliation, not another 30-day lease.
+        if (until != null && until <= DateTime.now().millisecondsSinceEpoch) {
+          break;
+        }
+        final result = await submit(id, ciphertext);
+        if (!active()) break;
+        if (result == null) {
+          stalled = true;
+          break;
+        }
+        if (result.expiresAt case final expires?) {
+          outbox._storage(
+            () => db.execute(
+              '''
+            UPDATE ${outbox._table} SET queued_until = ?
+            WHERE ${outbox._scope} AND device_id = ? AND sequence = ?
+              AND operation_id = ? AND ciphertext = ?
+          ''',
+              [
+                expires.millisecondsSinceEpoch,
+                ...outbox._ids,
+                deviceId,
+                sequence,
+                id,
+                ciphertext,
+              ],
+            ),
+          );
+        }
+        _cursor = sequence;
+        if (i == 7) schedule();
+      }
+      return _confirmed - before;
+    } finally {
+      sending.remove(route);
+    }
   }
 }

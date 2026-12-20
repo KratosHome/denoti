@@ -37,13 +37,20 @@ async function run() {
     google: testProvider('google', google),
     apple: testProvider('apple', apple),
   });
+  // Keep the journal scenarios separate from the many sign-in/trust checks.
+  // Each loopback API enforces the same per-IP limits as production.
+  const journalIssuer = `https://journal-${randomUUID()}.invalid`;
+  const journals = await buildApp(new PostgresStore(pool), {
+    google: testProvider('google', journalIssuer),
+  });
   let profileId: string | undefined;
   try {
     await migrate(pool);
     const pair = await provisionPair(pool);
     profileId = pair.profileId;
     const origin = await app.listen({ host: '127.0.0.1', port: 0 });
-    await writeFile(file, JSON.stringify({ origin, ...pair }), { mode: 0o600, flag: 'wx' });
+    const journalOrigin = await journals.listen({ host: '127.0.0.1', port: 0 });
+    await writeFile(file, JSON.stringify({ origin, journalOrigin, ...pair }), { mode: 0o600, flag: 'wx' });
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
       !/^(DATABASE_URL$|DENOTI_|GOOGLE_|APPLE_|MICROSOFT_)/.test(name)));
     const child = spawn('flutter', ['test', '--no-pub', '--reporter', 'expanded',
@@ -57,21 +64,21 @@ async function run() {
     }
     // Only the simulated Mac opts in. Multiple deliveries in one session
     // produce a single sample. The opted-out phone must never be counted.
-    const [sample, extra] = Object.entries(app.syncTotals());
+    const [sample, extra] = [...Object.entries(app.syncTotals()), ...Object.entries(journals.syncTotals())];
     if (extra || !sample || !sample[0].endsWith('/macos/success') || sample[1] !== 1) {
       console.error('Integration test failed. Expected a single opted-in sync result.');
       process.exitCode = 1;
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
-    await app.close();
+    await Promise.all([app.close(), journals.close()]);
     try {
       if (profileId) await pool.query(`
         DELETE FROM denoti.profiles WHERE id = $1 OR id IN (
           SELECT profile_id FROM denoti.login_methods
-           WHERE issuer IN ($2, $3) AND subject = 'client-test'
+           WHERE issuer IN ($2, $3, $4) AND subject = 'client-test'
         )
-      `, [profileId, google, apple]);
+      `, [profileId, google, apple, journalIssuer]);
     } finally {
       await pool.end();
     }

@@ -47,11 +47,22 @@ class StringsPt extends Strings {
 
   @override
   String get syncPrivacy =>
-      'Suas entradas serão sincronizadas sem que uma cópia seja salva em nossos servidores.';
+      'O servidor guarda as alterações criptografadas até a entrega, por até 30 dias.';
 
   @override
   String get syncOnlineOnly =>
       'Os dois dispositivos precisam estar online ao mesmo tempo. As alterações ficam no dispositivo em que foram feitas até o outro confirmar o recebimento.';
+
+  @override
+  String get syncConsentRequired =>
+      'É preciso dar seu consentimento novamente para a entrega posterior.';
+
+  @override
+  String get syncQueueConsent => 'Ativar entrega posterior';
+
+  @override
+  String get syncQueueTerms =>
+      'Ao abrir o Denoti, você recebe as alterações automaticamente, mesmo se o outro dispositivo estiver offline. A sincronização usa criptografia de ponta a ponta. Se você a desativar, as transferências serão interrompidas. O servidor exclui as alterações já recebidas assim que o dispositivo de destino confirma que as salvou ou, no máximo, após 30 dias.';
 
   @override
   String get authTitle => 'Conta';
@@ -232,7 +243,7 @@ class StringsPt extends Strings {
 
   @override
   String get syncQueueHint =>
-      'A alteração fica neste dispositivo até que cada dispositivo de destino confirme que a salvou.';
+      'As alterações ficam na fila deste dispositivo até que cada destinatário confirme que as salvou. Com a entrega posterior ativada, o servidor guarda as alterações criptografadas por até 30 dias.';
 
   @override
   String get syncStart => 'Ativar sincronização';
@@ -250,7 +261,7 @@ class StringsPt extends Strings {
       'Rascunhos, gravações, desenhos, acompanhamentos privados, dados de saúde e configurações de segurança ficam neste dispositivo.';
 
   @override
-  String get syncWaiting => 'Aguardando outro dispositivo';
+  String get syncWaiting => 'Aguardando sincronização';
 
   @override
   String get syncSending => 'Enviando alterações…';
@@ -1006,7 +1017,7 @@ class StringsPt extends Strings {
 
   @override
   String get settingsSyncInfo =>
-      'Você poderá usar o mesmo diário em vários dispositivos.';
+      'Ao abrir o Denoti, você recebe as alterações automaticamente, mesmo se o outro dispositivo estiver offline.';
 
   @override
   String get protectTitle => 'Proteção do app';
@@ -2895,7 +2906,7 @@ class StringsPt extends Strings {
 
   @override
   String get storagePrivacy =>
-      'As entradas são salvas neste dispositivo. Com sua permissão, o Denoti pode transferi-las de forma criptografada entre dispositivos verificados. O servidor não guarda cópias do diário.';
+      'As entradas ficam salvas neste dispositivo. Com sua permissão, o Denoti sincroniza alterações entre dispositivos verificados com criptografia de ponta a ponta. O servidor exclui as alterações após a confirmação de que foram salvas ou, no máximo, após 30 dias.';
 
   @override
   String get sourceCode => 'Código-fonte no GitHub';

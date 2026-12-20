@@ -47,11 +47,22 @@ class StringsFr extends Strings {
 
   @override
   String get syncPrivacy =>
-      'Tes entrées seront synchronisées sans qu’on en garde de copie sur nos serveurs.';
+      'Le serveur conserve les modifications chiffrées jusqu’à leur livraison, pendant 30 jours maximum.';
 
   @override
   String get syncOnlineOnly =>
       'Les deux appareils doivent être en ligne en même temps. Les modifications restent sur l’appareil où tu les as faites jusqu’à ce que l’autre confirme leur réception.';
+
+  @override
+  String get syncConsentRequired =>
+      'La livraison différée nécessite à nouveau votre accord.';
+
+  @override
+  String get syncQueueConsent => 'Activer la livraison différée';
+
+  @override
+  String get syncQueueTerms =>
+      'À l’ouverture, Denoti reçoit automatiquement les modifications, même si l’autre appareil est hors ligne. La synchronisation utilise le chiffrement de bout en bout. La désactiver interrompt les transferts. Le serveur supprime les modifications déjà reçues dès que l’appareil destinataire confirme leur enregistrement, au plus tard après 30 jours.';
 
   @override
   String get authTitle => 'Compte';
@@ -232,7 +243,7 @@ class StringsFr extends Strings {
 
   @override
   String get syncQueueHint =>
-      'La modification reste sur cet appareil jusqu’à ce que chaque appareil destinataire confirme l’avoir enregistrée.';
+      'Les modifications restent en attente sur cet appareil jusqu’à ce que chaque destinataire confirme leur enregistrement. Si la livraison différée est activée, le serveur les conserve sous forme chiffrée pendant 30 jours maximum.';
 
   @override
   String get syncStart => 'Activer la synchronisation';
@@ -250,7 +261,7 @@ class StringsFr extends Strings {
       'Les brouillons, enregistrements, dessins, suivis privés, données de santé et réglages de sécurité restent sur cet appareil.';
 
   @override
-  String get syncWaiting => 'En attente d’un autre appareil';
+  String get syncWaiting => 'En attente de synchronisation';
 
   @override
   String get syncSending => 'Envoi des modifications…';
@@ -1007,7 +1018,7 @@ class StringsFr extends Strings {
 
   @override
   String get settingsSyncInfo =>
-      'Tu pourras tenir le même journal sur plusieurs appareils.';
+      'À l’ouverture, Denoti reçoit automatiquement les modifications, même si l’autre appareil est hors ligne.';
 
   @override
   String get protectTitle => 'Protection de l’app';
@@ -2907,7 +2918,7 @@ class StringsFr extends Strings {
 
   @override
   String get storagePrivacy =>
-      'Les entrées sont enregistrées sur cet appareil. Avec votre accord, Denoti peut les transférer sous forme chiffrée entre vos appareils vérifiés. Le serveur ne conserve aucune copie de votre journal.';
+      'Vos entrées sont enregistrées sur cet appareil. Avec votre accord, Denoti synchronise les modifications entre appareils vérifiés avec un chiffrement de bout en bout. Le serveur les supprime dès confirmation de leur enregistrement, au plus tard après 30 jours.';
 
   @override
   String get sourceCode => 'Code source sur GitHub';

@@ -46,10 +46,20 @@ class StringsZh extends Strings {
   String get syncDetail => '即将推出 · 每月 \$5';
 
   @override
-  String get syncPrivacy => '同步时，我们不会在服务器上保存你的记录副本。';
+  String get syncPrivacy => '服务器会将加密的更改保留至送达，最长 30 天。';
 
   @override
   String get syncOnlineOnly => '两台设备必须同时在线。在另一台设备确认收到更改之前，更改会保留在做出更改的设备上。';
+
+  @override
+  String get syncConsentRequired => '启用延迟投递需要你重新同意。';
+
+  @override
+  String get syncQueueConsent => '启用延迟投递';
+
+  @override
+  String get syncQueueTerms =>
+      '打开 Denoti 时，即使另一台设备离线，也会自动接收更改。同步采用端到端加密。关闭同步会停止收发。接收设备确认保存后，服务器就会删除已收到的更改，最长保留 30 天。';
 
   @override
   String get authTitle => '账户';
@@ -211,7 +221,8 @@ class StringsZh extends Strings {
   String get syncEntry => '记录';
 
   @override
-  String get syncQueueHint => '在所有接收设备都确认已保存更改之前，更改会保留在此设备上。';
+  String get syncQueueHint =>
+      '在所有接收设备确认保存之前，更改会保留在此设备的队列中。开启延迟投递后，服务器会将加密的更改保留最多 30 天。';
 
   @override
   String get syncStart => '开启同步';
@@ -227,7 +238,7 @@ class StringsZh extends Strings {
   String get syncExcluded => '草稿、录音、绘画、私人追踪记录、健康数据和安全设置仅保留在此设备上。';
 
   @override
-  String get syncWaiting => '正在等待其他设备';
+  String get syncWaiting => '等待同步';
 
   @override
   String get syncSending => '正在发送更改…';
@@ -946,7 +957,7 @@ class StringsZh extends Strings {
   String get settingsMac => '保存在 Mac 上';
 
   @override
-  String get settingsSyncInfo => '你将可以在多台设备上使用同一本日记。';
+  String get settingsSyncInfo => '打开 Denoti 时，即使另一台设备离线，也会自动接收更改。';
 
   @override
   String get protectTitle => '应用保护';
@@ -2731,7 +2742,7 @@ class StringsZh extends Strings {
 
   @override
   String get storagePrivacy =>
-      '日记保存在此设备上。经你同意，Denoti 可在已验证的设备间加密传输日记。服务器不保留日记副本。';
+      '日记保存在此设备上。经你同意，Denoti 会在已验证的设备间使用端到端加密同步更改。服务器会在收到保存确认后删除更改，最长保留 30 天。';
 
   @override
   String get sourceCode => '查看 GitHub 上的源代码';

@@ -6,6 +6,7 @@ type Delivery = { type: 'change'; from: string; operationId: string; ciphertext:
 // Disconnects only release this window. The next socket reads from PostgreSQL.
 export class Inbox {
   private readonly waiting = new Set<string>();
+  private readonly deferred = new Set<string>();
   private readonly inFlight = new Map<string, { id: string; timer: NodeJS.Timeout }>();
   private running = false;
   private closed = false;
@@ -22,7 +23,7 @@ export class Inbox {
   }
 
   notify(from: string) {
-    if (this.closed || this.inFlight.has(from)) return;
+    if (this.closed || this.inFlight.has(from) || this.deferred.has(from)) return;
     this.waiting.add(from);
     if (!this.running) void this.drain().catch(this.stop);
   }
@@ -34,7 +35,7 @@ export class Inbox {
         const from = this.waiting.values().next().value!;
         this.waiting.delete(from);
         const packet = await this.store.nextChange(this.auth, from);
-        if (!packet || this.closed) continue;
+        if (!packet || this.closed || this.deferred.has(from)) continue;
         // A concurrent notification for this sender is covered by the read
         // after ACK. A notification during an empty read stays in the set.
         this.waiting.delete(from);
@@ -52,6 +53,19 @@ export class Inbox {
     return this.inFlight.get(from)?.id === operationId;
   }
 
+  defer(from: string, operationId: string) {
+    const pending = this.inFlight.get(from);
+    if (!pending || pending.id !== operationId) return;
+    // A device may still need local verification. Release its slot for other
+    // senders without changing any durable state or the packet's deadline.
+    if (this.deferred.size >= 16_384) return this.stop();
+    this.deferred.add(from);
+    clearTimeout(pending.timer);
+    this.inFlight.delete(from);
+    this.waiting.delete(from);
+    if (!this.running) void this.drain().catch(this.stop);
+  }
+
   async acknowledge(from: string, operationId: string, receipt: Buffer) {
     const pending = this.inFlight.get(from);
     if (!pending || pending.id !== operationId) return false;
@@ -65,6 +79,7 @@ export class Inbox {
   close() {
     this.closed = true;
     this.waiting.clear();
+    this.deferred.clear();
     for (const { timer } of this.inFlight.values()) clearTimeout(timer);
     this.inFlight.clear();
   }

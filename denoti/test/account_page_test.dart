@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/sync/auth_client.dart';
@@ -10,6 +12,7 @@ import 'package:denoti/ui/native_services.dart';
 import 'package:denoti/ui/sync_conflicts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 class _Client extends AuthClient {
   _Client() : super(origin: Uri.https('example.invalid'));
@@ -90,7 +93,11 @@ class _Vault extends DeviceVault {
   String? data;
   bool locked = false;
   @override
-  Future<String?> read() async => data;
+  Future<String?> read() async {
+    if (locked) throw AuthFailure.unavailable;
+    return data;
+  }
+
   @override
   Future<void> write(String value) async {
     if (locked) throw AuthFailure.unavailable;
@@ -149,7 +156,13 @@ class _Trust extends TrustClient {
 class _OfflineSession extends TrustedSession {
   _OfflineSession(_Client client, _Vault vault)
     : super(api: _Trust(), origin: client.origin, vault: vault);
-  int attempts = 0;
+  int attempts = 0, restores = 0;
+
+  @override
+  Future<bool> restoreForQueue() {
+    restores++;
+    return super.restoreForQueue();
+  }
 
   @override
   Future<AuthResult?> renewForDelivery() async {
@@ -256,7 +269,8 @@ void main() {
       expect(find.textContaining(s.syncScope), findsOneWidget);
       expect(find.textContaining(s.syncExcluded), findsOneWidget);
       expect(find.textContaining(s.syncNewDevices), findsOneWidget);
-      expect(find.textContaining(s.syncOnlineOnly), findsOneWidget);
+      expect(find.textContaining(s.syncQueueTerms), findsOneWidget);
+      expect(find.textContaining(s.syncOnlineOnly), findsNothing);
       await t.answerTrust(false);
       expect(store.hasSyncEnabled, isFalse);
       expect(trust.attempts, 0);
@@ -265,6 +279,11 @@ void main() {
       await t.answerTrust(true);
       expect(t.widget<SwitchListTile>(toggle).value, isTrue);
       expect(store.hasSyncEnabled, isTrue);
+      expect(find.text(s.syncQueueTerms), findsOneWidget);
+      expect(find.text(s.syncConsentRequired), findsNothing);
+      await t.trustDialog('check-$_remote');
+      expect(find.textContaining(s.syncQueueTerms), findsNWidgets(2));
+      await t.answerTrust(false);
       expect(trust.attempts, greaterThan(0));
       expect(find.text(s.syncRetrying), findsOneWidget);
       account.pause();
@@ -285,6 +304,60 @@ void main() {
       await t.answerTrust(true);
       expect(store.hasSyncEnabled, isFalse);
       expect(store.readBetween(day, day)[day]?.note, 'Прогулянка');
+    },
+  );
+
+  testWidgets(
+    'Existing live sync needs a separate confirmation for queued delivery',
+    (t) async {
+      debugAppleServicesOverride = false;
+      addTearDown(() => debugAppleServicesOverride = null);
+      final directory = Directory.systemTemp.createTempSync('denoti-upgrade-');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final store = JournalStore.open(directory);
+      addTearDown(store.close);
+      final db = sqlite3.open('${directory.path}/denoti.sqlite');
+      try {
+        db.execute('''
+          CREATE TABLE sync_consent(
+            scope TEXT PRIMARY KEY, dirty INTEGER NOT NULL DEFAULT 0
+          )
+        ''');
+        db.execute('INSERT INTO sync_consent(scope) VALUES(?)', [
+          '$_profile/$_local',
+        ]);
+      } finally {
+        db.close();
+      }
+
+      final client = _Client();
+      final trust = _OfflineSession(client, _Vault());
+      final s = await t.open(client, trust: trust, store: store);
+      await t.verify('google');
+      await t.trustDialog('start');
+      await t.answerTrust(true);
+      await t.trustDialog('check-$_remote');
+      expect(find.textContaining(s.syncQueueTerms), findsNothing);
+      await t.answerTrust(true);
+      final sync = t
+          .widget<SyncConflictSection>(find.byType(SyncConflictSection))
+          .sync;
+      final upgrade = find.byKey(const ValueKey('sync-queue-consent'));
+      expect(sync.enabled, isTrue);
+      expect(sync.queuedDelivery, isFalse);
+      expect(find.text(s.syncOnlineOnly), findsOneWidget);
+      expect(find.text(s.syncConsentRequired), findsOneWidget);
+      await t.openDialog(upgrade);
+      expect(find.textContaining(s.syncQueueTerms), findsOneWidget);
+      await t.answerTrust(false);
+      expect(sync.enabled, isTrue);
+      expect(sync.queuedDelivery, isFalse);
+      await t.openDialog(upgrade);
+      await t.answerTrust(true);
+      expect(sync.queuedDelivery, isTrue);
+      expect(upgrade, findsNothing);
+      expect(find.text(s.syncOnlineOnly), findsNothing);
+      expect(find.text(s.syncQueueTerms), findsOneWidget);
     },
   );
 
@@ -315,9 +388,14 @@ void main() {
     final restored = _OfflineSession(client, vault);
     final fresh = AccountSession(client, trust: restored);
     try {
+      vault.locked = true;
       fresh.resume(store);
       await t.pump();
-      await t.pump(const Duration(seconds: 1));
+      expect(restored.restores, 1);
+      expect(restored.attempts, 0);
+      vault.locked = false;
+      await t.pump(const Duration(seconds: 2));
+      expect(restored.restores, 2);
       expect(restored.attempts, greaterThan(0));
       expect(fresh.connected, isFalse);
       client.offline = true;
@@ -332,12 +410,92 @@ void main() {
       await t.pumpAndSettle();
       final toggle = find.byKey(const ValueKey('sync-enabled'));
       expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+      final s = Strings.of(t.element(toggle));
+      expect(find.text(s.syncQueueTerms), findsOneWidget);
+      expect(find.text(s.syncConsentRequired), findsNothing);
       await t.choose(toggle);
       expect(store.hasSyncEnabled, isFalse);
       await t.pumpWidget(const SizedBox.shrink());
     } finally {
       fresh.dispose();
     }
+  });
+
+  testWidgets('Vault retries are bounded and stop when no longer active', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final client = _Client();
+    final vault = _Vault();
+    final trust = _OfflineSession(client, vault);
+    final account = AccountSession(client, trust: trust);
+    account.resume(store);
+    await t.pump();
+    expect(trust.restores, 0);
+    final sync = store.openSync(
+      profileId: _profile,
+      deviceId: _local,
+      peers: () => const [_remote],
+      seal: trust.sealChange,
+    );
+    addTearDown(sync.close);
+    await sync.enable();
+    account.resume(store);
+    await t.pump();
+    await t.pump(const Duration(seconds: 30));
+    expect(trust.restores, 1, reason: 'An empty vault needs no retries');
+
+    vault.locked = true;
+    account.resume(store);
+    await t.pump();
+    account.pause();
+    await t.pump(const Duration(seconds: 30));
+    expect(trust.restores, 2);
+    account.resume(store);
+    await t.pump();
+    await t.pump(const Duration(seconds: 30));
+    expect(trust.restores, 6, reason: 'Only three retries per resume');
+    account.resume(store);
+    await t.pump();
+    await sync.disable();
+    await t.pump(const Duration(seconds: 30));
+    expect(trust.restores, 7);
+    await sync.enable();
+    account.resume(store);
+    await t.pump();
+    account.dispose();
+    await t.pump(const Duration(seconds: 30));
+    expect(trust.restores, 8);
+    expect(trust.attempts, 0);
+  });
+
+  testWidgets('Signing out cancels a pending vault retry', (t) async {
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final client = _Client()..android = true;
+    final vault = _Vault();
+    final trust = _OfflineSession(client, vault);
+    final sync = store.openSync(
+      profileId: _profile,
+      deviceId: _local,
+      peers: () => const [_remote],
+      seal: trust.sealChange,
+    );
+    await sync.enable();
+    sync.close();
+    final s = await t.open(client, trust: trust, store: store);
+    final account = t.widget<AccountPage>(find.byType(AccountPage)).session;
+    vault.locked = true;
+    account.resume(store);
+    await t.pump();
+    expect(trust.restores, 1);
+    await t.choose(_key('google'));
+    await t.choose(find.text(s.authSignOut));
+    await t.pump(const Duration(seconds: 10));
+    expect(account.connected, isFalse);
+    expect(trust.restores, 1);
+    expect(trust.attempts, 0);
   });
 
   testWidgets(

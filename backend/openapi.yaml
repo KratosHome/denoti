@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.6.0
+  version: 1.7.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -506,6 +506,17 @@ paths:
         доки не отримаєте cleared для цієї пари пристроїв та operationId.
         Після settled не надсилайте change із цим operationId знову.
 
+        Після спливу строку доставки сформуйте на пристрої нову чергу для
+        цього одержувача з актуальними версіями записів і відомими видаленнями.
+        Збережіть її та ідентифікатори попередніх операцій атомарно. Для кожної
+        заміненої операції надішліть supersede з її to й operationId. Сервер
+        прибирає тільки відповідну зміну або квитанцію цього відправника.
+        Після транзакції він повертає superseded з deviceId, що дорівнює to,
+        навіть якщо запис уже відсутній. У разі відмови повертає unavailable.
+        Відповідь superseded не підтверджує доставку. Повторіть невиконані
+        запити після розриву з'єднання. Дочекайтеся всіх відповідей для цього
+        одержувача перед надсиланням нових change з новими operationId.
+
         На одне з’єднання дозволено до 100 вхідних повідомлень за секунду
         без урахування очікуваних ack та defer. Одночасно на обробку можуть
         чекати до 8 повідомлень включно з ack і defer. Перевищення цих лімітів
@@ -950,6 +961,32 @@ components:
         - type: cleared
           deviceId: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
           operationId: cccccccc-cccc-4ccc-8ccc-cccccccccccc
+    Supersede:
+      type: object
+      description: Відправник замінює вказану операцію під час повторної звірки.
+      additionalProperties: false
+      required: [type, to, operationId]
+      properties:
+        type: { const: supersede }
+        to: { $ref: '#/components/schemas/Id' }
+        operationId: { $ref: '#/components/schemas/Id' }
+      examples:
+        - type: supersede
+          to: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+          operationId: cccccccc-cccc-4ccc-8ccc-cccccccccccc
+    Superseded:
+      type: object
+      description: Попередньої операції більше немає в черзі цього одержувача.
+      additionalProperties: false
+      required: [type, deviceId, operationId]
+      properties:
+        type: { const: superseded }
+        deviceId: { $ref: '#/components/schemas/Id' }
+        operationId: { $ref: '#/components/schemas/Id' }
+      examples:
+        - type: superseded
+          deviceId: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+          operationId: cccccccc-cccc-4ccc-8ccc-cccccccccccc
     Defer:
       type: object
       description: Одержувач відкладає зміни від пристрою to до наступного підключення.
@@ -967,9 +1004,11 @@ components:
       oneOf:
         - { $ref: '#/components/schemas/ClientFrame' }
         - { $ref: '#/components/schemas/Settled' }
+        - { $ref: '#/components/schemas/Supersede' }
         - { $ref: '#/components/schemas/Defer' }
     ServerFrameV2:
       oneOf:
         - { $ref: '#/components/schemas/ServerFrame' }
         - { $ref: '#/components/schemas/Queued' }
         - { $ref: '#/components/schemas/Cleared' }
+        - { $ref: '#/components/schemas/Superseded' }

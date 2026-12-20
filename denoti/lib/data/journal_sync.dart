@@ -130,8 +130,11 @@ class JournalSync {
 
   int get queuedCount => _outbox.queuedCount;
   int get settlementCount => _outbox.settlementCount;
+  bool get needsRecovery => _exchange.needsRecovery;
   bool needsSettlement(String peerId) =>
-      queuedDelivery && _outbox.nextSettlement(peerId) != null;
+      queuedDelivery &&
+      (_outbox.nextReplacement(peerId) != null ||
+          _outbox.nextSettlement(peerId) != null);
   int get pendingCount => _outbox.pendingCount + _exchange.pending();
   int pendingFor(String peerId) =>
       _outbox.pendingFor(peerId) + _exchange.pending(peerId);

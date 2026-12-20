@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.6.0');
+  assert.equal(api.info.version, '1.7.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -74,13 +74,13 @@ test('the v2 queue bounds retention, processing and profile storage', () => {
   assert.equal(v2.maxProfileCiphertextBytes, 64 * 1024 * 1024);
 });
 
-test('only the v2 client may settle or defer without sending ciphertext', () => {
+test('only the v2 client may settle, supersede or defer without sending ciphertext', () => {
   const v1 = contract('/v1/sync');
   const v2 = contract('/v2/sync');
   const client = ajv.compile(v2.clientToServer as SchemaObject);
   const to = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   const operationId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-  for (const type of ['settled', 'defer']) {
+  for (const type of ['settled', 'supersede', 'defer']) {
     const frame = { type, to, operationId };
     assert.ok(client(frame));
     for (const definition of [v1.clientToServer, v1.serverToClient, v2.serverToClient]) {
@@ -94,6 +94,24 @@ test('only the v2 client may settle or defer without sending ciphertext', () => 
   }
   assert.ok(client({ type: 'change', to, operationId, ciphertext: Buffer.alloc(29).toString('base64') }));
   assert.ok(client({ type: 'ack', to, operationId, ciphertext: Buffer.alloc(28).toString('base64') }));
+});
+
+test('v2 replacement confirmation identifies one destination and operation', () => {
+  const v1 = contract('/v1/sync');
+  const v2 = contract('/v2/sync');
+  const client = ajv.compile(v2.clientToServer as SchemaObject);
+  const server = ajv.compile(v2.serverToClient as SchemaObject);
+  const deviceId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const operationId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const reply = { type: 'superseded', deviceId, operationId };
+  assert.ok(server(reply));
+  assert.equal(client(reply), false);
+  assert.ok(!client({ type: 'supersede', to: deviceId, operationId, confirm: true }));
+  for (const direction of [v1.clientToServer, v1.serverToClient]) {
+    assert.equal(ajv.compile(direction as SchemaObject)(reply), false);
+  }
+  for (const patch of [{ operationId: undefined }, { deviceId: 'invalid' }, { to: deviceId },
+    { ciphertext: '' }, { confirm: true }]) assert.ok(!server({ ...reply, ...patch }));
 });
 
 test('v2 supports optional settlement confirmation and a server-only cleared reply', () => {

@@ -202,18 +202,23 @@ final class RelayClient implements TrustedSyncPeer {
     try {
       final outbox = delivery.outbox;
       for (var i = 0; i < 8 && active(); i++) {
-        final id = outbox.nextSettlement(deviceId);
+        // Retire stale envelopes before clearing receipts or sending new data.
+        final replacement = outbox.nextReplacement(deviceId);
+        final id = replacement ?? outbox.nextSettlement(deviceId);
         if (id == null) return true;
         if (!_uuid.hasMatch(id)) throw const FormatException();
         await session.pace();
         if (!active()) return false;
-        final pending = session.settlements[deviceId] = _Settlement(id);
+        final pending = session.settlements[deviceId] = _Settlement(
+          id,
+          supersede: replacement != null,
+        );
         session.socket!.add(
           jsonEncode({
-            'type': 'settled',
+            'type': pending.supersede ? 'supersede' : 'settled',
             'to': deviceId,
             'operationId': id,
-            'confirm': true,
+            if (!pending.supersede) 'confirm': true,
           }),
         );
         if (!await pending.cleared.future.timeout(timeout)) return false;
@@ -382,18 +387,22 @@ final class RelayClient implements TrustedSyncPeer {
       }
       return;
     }
-    if (type == 'cleared') {
+    if (type == 'cleared' || type == 'superseded') {
       if (!session.queuedDelivery || message.length != 3) {
         throw const FormatException();
       }
       final peer = message['deviceId'] as String;
       if (!_uuid.hasMatch(peer)) throw const FormatException();
       final request = session.settlements[peer];
-      if (request == null || request.id != id) return;
-      final removed = session.deliveries[peer]!.outbox.clearSettlement(
-        peer,
-        id,
-      );
+      if (request == null ||
+          request.id != id ||
+          request.supersede != (type == 'superseded')) {
+        return;
+      }
+      final outbox = session.deliveries[peer]!.outbox;
+      final removed = request.supersede
+          ? outbox.clearReplacement(peer, id)
+          : outbox.clearSettlement(peer, id);
       session.finishSettlement(peer, removed);
       return;
     }
@@ -499,8 +508,9 @@ final class RelayClient implements TrustedSyncPeer {
 }
 
 final class _Settlement {
-  _Settlement(this.id);
+  _Settlement(this.id, {required this.supersede});
   final String id;
+  final bool supersede;
   final cleared = Completer<bool>();
 }
 

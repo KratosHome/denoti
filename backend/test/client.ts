@@ -43,6 +43,47 @@ async function run() {
   const journals = await buildApp(new PostgresStore(pool), {
     google: testProvider('google', journalIssuer),
   });
+  // Advance the first envelope and optionally its recipient's session past
+  // expiry in this test profile. Flutter never gets database access.
+  const expiryIssuer = `https://expiry-${randomUUID()}.invalid`;
+  const expiry = await buildApp(new PostgresStore(pool), {
+    google: testProvider('google', expiryIssuer),
+  });
+  expiry.route<{ Params: { profileId: string; deviceId?: string } }>({
+    method: ['GET', 'POST'], url: '/test/queue/:profileId/:deviceId?',
+    async handler(request) {
+      const scope = `profile_id IN (
+        SELECT profile_id FROM denoti.login_methods
+         WHERE issuer = $1 AND subject = 'client-test' AND profile_id = $2
+      )`;
+      const ids = [expiryIssuer, request.params.profileId];
+      if (request.method === 'POST') {
+        if (request.params.deviceId) {
+          const session = await pool.query(`
+            UPDATE denoti.sessions
+               SET created_at = created_at - interval '31 days',
+                   expires_at = expires_at - interval '31 days',
+                   refresh_expires_at = refresh_expires_at - interval '31 days'
+             WHERE ${scope} AND device_id = $3 AND revoked_at IS NULL AND refresh_digest IS NOT NULL
+          `, [...ids, request.params.deviceId]);
+          if (session.rowCount !== 1) throw new Error('Missing trusted session');
+        }
+        const expired = await pool.query(`
+          UPDATE denoti.sync_queue SET expires_at = statement_timestamp() - interval '1 second'
+           WHERE position = (SELECT min(position) FROM denoti.sync_queue
+                              WHERE ${scope} AND ciphertext IS NOT NULL)
+        `, ids);
+        if (expired.rowCount !== 1) throw new Error('Missing queued change');
+        await pool.query(`
+          DELETE FROM denoti.sync_queue WHERE ${scope} AND expires_at <= statement_timestamp()
+        `, ids);
+      }
+      const { rows } = await pool.query<{ operation_id: string }>(`
+        SELECT operation_id FROM denoti.sync_queue WHERE ${scope} ORDER BY position
+      `, ids);
+      return rows.map(row => row.operation_id);
+    },
+  });
   let profileId: string | undefined;
   try {
     await migrate(pool);
@@ -50,7 +91,8 @@ async function run() {
     profileId = pair.profileId;
     const origin = await app.listen({ host: '127.0.0.1', port: 0 });
     const journalOrigin = await journals.listen({ host: '127.0.0.1', port: 0 });
-    await writeFile(file, JSON.stringify({ origin, journalOrigin, ...pair }), { mode: 0o600, flag: 'wx' });
+    const expiryOrigin = await expiry.listen({ host: '127.0.0.1', port: 0 });
+    await writeFile(file, JSON.stringify({ origin, journalOrigin, expiryOrigin, ...pair }), { mode: 0o600, flag: 'wx' });
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
       !/^(DATABASE_URL$|DENOTI_|GOOGLE_|APPLE_|MICROSOFT_)/.test(name)));
     const child = spawn('flutter', ['test', '--no-pub', '--reporter', 'expanded',
@@ -64,21 +106,21 @@ async function run() {
     }
     // Only the simulated Mac opts in. Multiple deliveries in one session
     // produce a single sample. The opted-out phone must never be counted.
-    const [sample, extra] = [...Object.entries(app.syncTotals()), ...Object.entries(journals.syncTotals())];
+    const [sample, extra] = [app, journals, expiry].flatMap(server => Object.entries(server.syncTotals()));
     if (extra || !sample || !sample[0].endsWith('/macos/success') || sample[1] !== 1) {
       console.error('Integration test failed. Expected a single opted-in sync result.');
       process.exitCode = 1;
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
-    await Promise.all([app.close(), journals.close()]);
+    await Promise.all([app.close(), journals.close(), expiry.close()]);
     try {
       if (profileId) await pool.query(`
         DELETE FROM denoti.profiles WHERE id = $1 OR id IN (
           SELECT profile_id FROM denoti.login_methods
-           WHERE issuer IN ($2, $3, $4) AND subject = 'client-test'
+           WHERE issuer IN ($2, $3, $4, $5) AND subject = 'client-test'
         )
-      `, [profileId, google, apple, journalIssuer]);
+      `, [profileId, google, apple, journalIssuer, expiryIssuer]);
     } finally {
       await pool.end();
     }

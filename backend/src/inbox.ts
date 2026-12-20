@@ -8,6 +8,7 @@ export class Inbox {
   private readonly waiting = new Set<string>();
   private readonly deferred = new Set<string>();
   private readonly inFlight = new Map<string, { id: string; timer: NodeJS.Timeout }>();
+  private reading: string | undefined;
   private running = false;
   private closed = false;
 
@@ -34,7 +35,10 @@ export class Inbox {
       while (!this.closed && this.waiting.size && this.inFlight.size < 2) {
         const from = this.waiting.values().next().value!;
         this.waiting.delete(from);
+        this.reading = from;
         const packet = await this.store.nextChange(this.auth, from);
+        if (this.reading !== from) continue;
+        this.reading = undefined;
         if (!packet || this.closed || this.deferred.has(from)) continue;
         // A concurrent notification for this sender is covered by the read
         // after ACK. A notification during an empty read stays in the set.
@@ -51,6 +55,20 @@ export class Inbox {
 
   expects(from: string, operationId: string) {
     return this.inFlight.get(from)?.id === operationId;
+  }
+
+  supersede(from: string, operationId: string) {
+    if (this.reading === from) {
+      // A SELECT started before deletion may still return the cancelled head.
+      this.reading = undefined;
+      this.notify(from);
+      return;
+    }
+    const pending = this.inFlight.get(from);
+    if (!pending || pending.id !== operationId) return;
+    clearTimeout(pending.timer);
+    this.inFlight.delete(from);
+    this.notify(from);
   }
 
   defer(from: string, operationId: string) {
@@ -70,6 +88,8 @@ export class Inbox {
     const pending = this.inFlight.get(from);
     if (!pending || pending.id !== operationId) return false;
     const saved = await this.store.acknowledge(this.auth, from, operationId, receipt);
+    // Supersession may have already advanced this sender to its next packet.
+    if (this.inFlight.get(from) !== pending) return false;
     clearTimeout(pending.timer);
     this.inFlight.delete(from);
     this.notify(from);

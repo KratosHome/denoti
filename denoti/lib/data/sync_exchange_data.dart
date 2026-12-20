@@ -107,9 +107,40 @@ class _ExchangeData {
     [scope],
   );
 
+  // Signing in again after the refresh grant expires creates a new device
+  // ID. On explicit opt-in, keep this journal's record IDs and field clocks
+  // from its last active enrollment in the same profile. Never inherit
+  // consent, peer knowledge, trust, transport IDs or sealed packets.
+  void _resumeRecords() {
+    if (db.select('SELECT 1 FROM sync_items WHERE scope=? LIMIT 1', [
+      scope,
+    ]).isNotEmpty) {
+      return;
+    }
+    final previous = db
+        .select(
+          '''
+      SELECT c.scope FROM sync_consent c JOIN sync_queue_consent q USING(scope)
+      WHERE c.scope LIKE ? AND c.scope<>? ORDER BY c.rowid DESC LIMIT 1
+    ''',
+          ['${owner.profileId}/%', scope],
+        )
+        .firstOrNull;
+    if (previous == null) return;
+    db.execute(
+      '''
+      INSERT INTO sync_items(scope,record_id,kind,local_id,payload,projection,removed,conflicted,priority)
+      SELECT ?,record_id,kind,local_id,payload,projection,removed,conflicted,priority
+      FROM sync_items WHERE scope=?
+    ''',
+      [scope, previous['scope']],
+    );
+  }
+
   void _attach({bool enableQueue = false}) {
     owner._commit(() {
       _schema();
+      if (enableQueue) _resumeRecords();
       db.execute('INSERT OR IGNORE INTO sync_consent(scope) VALUES(?)', [
         scope,
       ]);
@@ -373,8 +404,8 @@ class _ExchangeData {
     return id;
   }
 
-  void _capture({Set<String>? only}) {
-    final changed = _dirty;
+  void _capture({Set<String>? only, bool all = false}) {
+    final changed = all ? (1 << _watchedTables.length) - 1 : _dirty;
     if (changed == 0) return;
     for (final kind in _watchedTables.keys) {
       if ((changed & _bit(kind)) == 0) continue;
@@ -469,14 +500,50 @@ class _ExchangeData {
     [scope, peer, id],
   );
 
-  void _seed(Set<String> peers) {
+  // A durable job refers to the latest record and all its field clocks.
+  // Rebuild only the affected direction, including an unexpired suffix
+  // which may depend on a missing parent or an earlier fragment.
+  static const _automatic = '''
+    profile_id=? AND local_device_id=? AND device_id=?
+    AND NOT EXISTS (SELECT 1 FROM sync_seen s
+      WHERE s.scope=? AND s.operation_id=sync_pending.operation_id)
+  ''';
+
+  List<String> _route(String peer) => [owner.profileId, deviceId, peer, scope];
+
+  bool _expired(String peer) => db
+      .select(
+        '''
+    SELECT 1 FROM sync_pending WHERE $_automatic
+    AND COALESCE(queued_until,attempt_until)<=? LIMIT 1
+  ''',
+        [..._route(peer), DateTime.now().millisecondsSinceEpoch],
+      )
+      .isNotEmpty;
+
+  bool get needsRecovery =>
+      enabled && queuedDelivery && owner._peers().any(_expired);
+
+  void _replacePackets(String peer) {
+    final route = _route(peer);
+    db.execute('''
+      INSERT INTO sync_replacements(profile_id,local_device_id,device_id,operation_id)
+      SELECT profile_id,local_device_id,device_id,operation_id
+      FROM sync_pending WHERE $_automatic
+    ''', route);
+    db.execute('DELETE FROM sync_pending WHERE $_automatic', route);
+  }
+
+  void _seed(Set<String> peers, Set<String> expiredPeers) {
     for (final peer in peers) {
       if (!isJournalId(peer) || peer == deviceId) throw _badSnapshot;
       db.execute('INSERT OR IGNORE INTO sync_targets(scope,peer) VALUES(?,?)', [
         scope,
         peer,
       ]);
-      if (db.updatedRows != 0) {
+      final first = db.updatedRows != 0;
+      final expired = expiredPeers.contains(peer);
+      if (first || expired) {
         db.execute(
           '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
             SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
@@ -485,6 +552,12 @@ class _ExchangeData {
             ))''',
           [peer, scope],
         );
+        // The jobs and cancellation IDs must either both commit or both
+        // roll back. Do not reset incoming fragments or delivery receipts.
+        if (expired) {
+          if (pending(peer) == 0) throw StateError('Missing sync baseline');
+          _replacePackets(peer);
+        }
       }
     }
   }
@@ -499,8 +572,12 @@ class _ExchangeData {
     final peers = owner._peers().toSet();
     owner._commit(() {
       if (!_consented()) throw StateError('Sync disabled');
-      _capture();
-      _seed(peers);
+      final expired = queuedDelivery
+          ? peers.where(_expired).toSet()
+          : <String>{};
+      // Re-read the journal, including edits made on another connection.
+      _capture(all: expired.isNotEmpty);
+      _seed(peers, expired);
     });
     var queued = false;
     for (final peer in peers) {
@@ -633,6 +710,15 @@ class _ExchangeData {
     return assembled.takeBytes();
   }
 
+  // Natural IDs, such as a calendar date, are not by themselves evidence
+  // that two replicas have ever shared this record.
+  bool _sharesHistory(JournalRecord prior, JournalRecord incoming) {
+    final devices = prior.heads['deleted']!.expand((v) => v.clock.keys).toSet();
+    return incoming.heads['deleted']!.any(
+      (v) => v.clock.keys.any(devices.contains),
+    );
+  }
+
   bool receive(String peer, String operation, Uint8List bytes) {
     if (!enabled ||
         !isJournalId(operation) ||
@@ -642,6 +728,7 @@ class _ExchangeData {
     }
     final digest = journalDigest(bytes);
     var applied = false;
+    var reply = false;
     owner._commit(() {
       if (!_consented()) throw StateError('Sync disabled');
       final prior = db.select(
@@ -654,14 +741,32 @@ class _ExchangeData {
       }
       final payload = _assemble(peer, bytes);
       if (payload != null) {
-        final incoming = JournalRecord.decode(utf8.decode(payload));
+        final encoded = utf8.decode(payload);
+        final incoming = JournalRecord.decode(encoded);
         _capture();
         _remember(peer, incoming.id);
         final old = _lookup(incoming.id);
         final merged =
             (old?.record ?? JournalRecord(incoming.id, incoming.kind, {}))
                 .merge(incoming, deviceId);
-        if (old == null || old.record.encode() != merged.encode()) {
+        final result = merged.encode();
+        // A newly verified device does not receive old tombstones at seed
+        // time. Its stale live record can now be reconciled, even if this
+        // device's own state did not change during the merge.
+        if (old != null &&
+            (old.deleted || old.record.conflicting('deleted')) &&
+            !incoming.deleted &&
+            result != encoded &&
+            _sharesHistory(old.record, incoming)) {
+          db.execute(
+            '''
+            INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id) VALUES(?,?,?)
+          ''',
+            [scope, peer, incoming.id],
+          );
+          reply = db.updatedRows != 0;
+        }
+        if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer);
           applied = true;
         }
@@ -673,7 +778,11 @@ class _ExchangeData {
         digest,
       ]);
     });
-    if (applied) _notify();
+    if (applied) {
+      _notify();
+    } else if (reply) {
+      owner._revision.value++;
+    }
     return true;
   }
 

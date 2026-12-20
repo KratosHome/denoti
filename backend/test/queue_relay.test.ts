@@ -258,6 +258,87 @@ test('only a v2 settlement may request confirmation and only with the literal tr
   }
 });
 
+test('v2 supersession releases a live head and a lost confirmation can be retried after restart', options, async t => {
+  const { phone, mac, connect, pair, restart } = await fixture(t);
+  const [foreign] = await pair();
+  const first = change(mac), second = change(mac), third = change(mac);
+  const cancel = { type: 'supersede', to: mac.deviceId, operationId: first.operationId };
+  const done = { type: 'superseded', deviceId: mac.deviceId, operationId: first.operationId };
+  const sender = await connect(phone);
+  sender.send({ ...cancel, to: foreign.deviceId });
+  assert.deepEqual(await sender.next(), unavailable({ ...first, to: foreign.deviceId }));
+  await sender.enqueue(first);
+  await sender.enqueue(second);
+  await sender.enqueue(third);
+  const receiver = await connect(mac, [phone]);
+  assert.deepEqual(await sender.next(), { type: 'presence', deviceId: mac.deviceId, online: true });
+  assert.deepEqual(await receiver.next(), forwarded(phone, first));
+  sender.send(cancel);
+  assert.deepEqual(await sender.next(), done);
+  assert.deepEqual(await receiver.next(), forwarded(phone, second));
+  sender.send(cancel);
+  assert.deepEqual(await sender.next(), done);
+  receiver.send(ack(phone, first)); // The old packet was already on the wire.
+  const saved = ack(phone, second);
+  receiver.send(saved);
+  assert.deepEqual(await sender.next(), forwarded(mac, saved));
+  assert.deepEqual(await receiver.next(), forwarded(phone, third));
+
+  await restart();
+  const retry = await connect(phone);
+  retry.send(cancel);
+  assert.deepEqual(await retry.next(), done);
+  const reopened = await connect(mac, [phone]);
+  assert.deepEqual(await reopened.next(), forwarded(phone, third));
+});
+
+test('supersede requires the exact three-field v2 command', options, async t => {
+  const { phone, mac, connect } = await fixture(t);
+  const cancel = { type: 'supersede', to: mac.deviceId, operationId: randomUUID() };
+  for (const [path, frame] of [
+    ['/v1/sync', cancel],
+    ['/v2/sync', { ...cancel, from: phone.deviceId }],
+    ['/v2/sync', { ...cancel, confirm: true }],
+    ['/v2/sync', { ...cancel, ciphertext: '' }],
+    ['/v2/sync', { ...cancel, operationId: 'invalid' }],
+    ['/v2/sync', { ...cancel, to: phone.deviceId }],
+    ['/v2/sync', { ...cancel, type: 'superseded' }],
+  ] as const) {
+    const socket = await connect(phone, [], path);
+    const closed = once(socket.ws, 'close');
+    socket.send(frame);
+    assert.equal((await closed)[0], 1008);
+  }
+});
+
+test('supersession racing a read or ACK cannot send a stale head or release its successor', async t => {
+  const recipient = { profileId: randomUUID(), deviceId: randomUUID(), sessionId: randomUUID() };
+  const from = randomUUID(), stale = randomUUID(), pending = randomUUID(), next = randomUUID();
+  const delivered: string[] = [];
+  const ids = [stale, pending, next];
+  const inbox = new Inbox({
+    ...noTrust,
+    async nextChange() {
+      const operationId = ids.shift();
+      if (!operationId) return null;
+      if (operationId === stale) inbox.supersede(from, stale);
+      return { operationId, ciphertext: randomBytes(48) };
+    },
+    async acknowledge() {
+      inbox.supersede(from, pending);
+      await setImmediate();
+      return false;
+    },
+  }, recipient, frame => { delivered.push(frame.operationId); return true; }, () => assert.fail('Unexpected close'));
+  t.after(() => inbox.close());
+  inbox.notify(from);
+  await setImmediate();
+  assert.deepEqual(delivered, [pending]);
+  assert.equal(await inbox.acknowledge(from, pending, randomBytes(28)), false);
+  assert.deepEqual(delivered, [pending, next]);
+  assert.ok(inbox.expects(from, next));
+});
+
 test('defer frees a busy inbox for other senders despite concurrent notifications', async t => {
   const recipient = { profileId: randomUUID(), deviceId: randomUUID(), sessionId: randomUUID() };
   const a = randomUUID(), b = randomUUID(), c = randomUUID(), d = randomUUID();
@@ -280,6 +361,7 @@ test('defer frees a busy inbox for other senders despite concurrent notification
   inbox.defer(c, id);
   assert.ok(inbox.expects(a, id) && inbox.expects(b, id));
   inbox.defer(a, id);
+  inbox.supersede(a, id);
   inbox.notify(a);
   inbox.defer(b, id);
   inbox.notify(b);

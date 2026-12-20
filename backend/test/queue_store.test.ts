@@ -81,6 +81,7 @@ test('PostgreSQL deferred delivery', {
     for (const invalid of [foreign, third, { ...mac, sessionId: phone.sessionId }]) {
       assert.equal(await store.enqueue(invalid, phone.deviceId, id, other), null);
       assert.equal(await store.settle(invalid, phone.deviceId, id), false);
+      assert.equal(await store.supersede(invalid, phone.deviceId, id), false);
       assert.deepEqual(await store.pendingSenders(invalid), []);
       assert.equal(await store.nextChange(invalid, phone.deviceId), null);
       assert.equal(await store.acknowledge(invalid, phone.deviceId, id, receipt), false);
@@ -88,6 +89,7 @@ test('PostgreSQL deferred delivery', {
     for (const to of [foreign, third, phone]) {
       assert.equal(await store.enqueue(phone, to.deviceId, id, other), null);
       assert.equal(await store.settle(phone, to.deviceId, id), false);
+      assert.equal(await store.supersede(phone, to.deviceId, id), false);
     }
     assert.ok(await store.approve(phone, third.deviceId, key));
     assert.ok(await store.enqueue(phone, third.deviceId, id, other));
@@ -99,6 +101,7 @@ test('PostgreSQL deferred delivery', {
     assert.ok(await store.revokeDevice(phone, mac.deviceId));
     assert.equal(await store.enqueue(phone, mac.deviceId, id, change), null);
     assert.equal(await store.settle(phone, mac.deviceId, id), false);
+    assert.equal(await store.supersede(phone, mac.deviceId, id), false);
     assert.equal(await count(profileId), 1);
     assert.ok(await store.deleteProfile(phone));
     assert.equal(await count(profileId), 0);
@@ -126,6 +129,52 @@ test('PostgreSQL deferred delivery', {
     assert.deepEqual(await store.enqueue(phone, mac.deviceId, next, change), saved);
     assert.deepEqual(await store.enqueue(mac, phone.deviceId, id, change), saved);
     assert.deepEqual(await store.enqueue(other.phone, other.mac.deviceId, id, change), saved);
+  });
+
+  await t.test('supersession removes one ciphertext or receipt and leaves every other route intact', async () => {
+    const { phone, mac, profileId } = await pair();
+    const { third, key } = await enrollThird(phone);
+    assert.ok(await store.approve(phone, third.deviceId, key));
+    const other = await pair();
+    const id = randomUUID(), tail = randomUUID(), change = randomBytes(48);
+    for (const [from, to, op] of [
+      [phone, mac, id], [phone, third, id], [third, mac, id], [mac, phone, id],
+      [other.phone, other.mac, id], [phone, mac, tail],
+    ] as const) {
+      assert.ok(await store.enqueue(from, to.deviceId, op, change));
+    }
+    assert.equal(await store.supersede({ ...phone, sessionId: third.sessionId }, mac.deviceId, id), false);
+    assert.equal(await store.supersede({ ...phone, profileId: other.profileId }, mac.deviceId, id), false);
+    assert.equal(await count(profileId), 5);
+    const remove = () => store.supersede(phone, mac.deviceId, id);
+    assert.deepEqual(await Promise.all([remove(), remove()]), [true, true]);
+    assert.equal(await count(profileId), 4);
+    assert.equal(await store.acknowledge(mac, phone.deviceId, id, randomBytes(28)), false);
+    assert.deepEqual(await store.nextChange(mac, phone.deviceId), { operationId: tail, ciphertext: change });
+    for (const [from, to] of [[phone, third], [third, mac], [mac, phone], [other.phone, other.mac]] as const) {
+      assert.deepEqual(await store.nextChange(to, from.deviceId), { operationId: id, ciphertext: change });
+    }
+    assert.ok(await store.acknowledge(mac, phone.deviceId, tail, randomBytes(28)));
+    assert.ok(await store.supersede(phone, mac.deviceId, tail));
+    assert.equal(await count(profileId), 3);
+  });
+
+  await t.test('expiry permits cancellation by known ID without restoring peer visibility or authorization', async () => {
+    const { phone, mac, profileId } = await pair();
+    const id = randomUUID(), change = randomBytes(48);
+    assert.ok(await store.renew(mac));
+    assert.ok(await store.enqueue(phone, mac.deviceId, id, change));
+    await pool.query(`
+      UPDATE denoti.sync_queue SET expires_at = now() - interval '1 second' WHERE profile_id = $1
+    `, [profileId]);
+    await expireGrants(mac);
+    assert.equal((await store.trustDevices(phone)).some(d => d.id === mac.deviceId), false);
+    assert.equal((await store.devices(profileId, phone)).some(d => d.id === mac.deviceId), false);
+    assert.equal(await store.supersede(mac, phone.deviceId, id), false);
+    assert.ok(await store.supersede(phone, mac.deviceId, id));
+    assert.equal(await count(profileId), 0);
+    assert.ok(await store.supersede(phone, mac.deviceId, id));
+    assert.equal(await store.enqueue(phone, mac.deviceId, randomUUID(), change), null);
   });
 
   await t.test('rotation preserves pending changes while logout purges both directions', async () => {

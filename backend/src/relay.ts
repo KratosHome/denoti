@@ -7,6 +7,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 type Envelope = { type: 'change' | 'ack'; to: string; operationId: string; ciphertext: string };
 type Frame = Envelope
   | { type: 'settled'; to: string; operationId: string; confirm?: true }
+  | { type: 'supersede'; to: string; operationId: string }
   | { type: 'defer'; to: string; operationId: string };
 
 function decode(raw: RawData, queued: boolean): Frame | null {
@@ -21,7 +22,9 @@ function decode(raw: RawData, queued: boolean): Frame | null {
   if (typeof to !== 'string' || !UUID.test(to) ||
       typeof operationId !== 'string' || !UUID.test(operationId)) return null;
   const fields = Object.keys(frame).length;
-  if (queued && fields === 3 && (type === 'settled' || type === 'defer')) return { type, to, operationId };
+  if (queued && fields === 3 && (type === 'settled' || type === 'defer' || type === 'supersede')) {
+    return { type, to, operationId };
+  }
   if (queued && fields === 4 && type === 'settled' && frame.confirm === true) {
     return { type, to, operationId, confirm: true };
   }
@@ -155,6 +158,20 @@ export class Relay {
     if (!await this.validate(sender)) return;
     if (!('ciphertext' in frame)) {
       if (frame.type === 'defer') return inbox.defer(frame.to, frame.operationId);
+      if (frame.type === 'supersede') {
+        const { to, operationId } = frame;
+        const removed = await this.store.supersede(sender.auth, to, operationId);
+        if (removed) {
+          const receiver = this.peers.get(to);
+          if (receiver?.auth.profileId === sender.auth.profileId) {
+            receiver.inbox?.supersede(sender.auth.deviceId, operationId);
+          }
+        }
+        if (this.current(sender)) {
+          send(sender, { type: removed ? 'superseded' : 'unavailable', deviceId: to, operationId });
+        }
+        return;
+      }
       const cleared = await this.store.settle(sender.auth, frame.to, frame.operationId);
       if (frame.confirm && this.current(sender)) {
         send(sender, { type: cleared ? 'cleared' : 'unavailable', deviceId: frame.to, operationId: frame.operationId });

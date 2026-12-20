@@ -156,7 +156,9 @@ final class JournalChannel {
     try {
       // Edits still reach the sealed outbox while a disconnected socket
       // backs off, including an offline restart with a cached approval.
-      if (_dirty && _trust.verifiedPeerIds.isNotEmpty) {
+      // Even on a healthy long-lived socket, a previously submitted packet
+      // can expire behind the send cursor without any new journal edits.
+      if (_trust.verifiedPeerIds.isNotEmpty && (_dirty || sync.needsRecovery)) {
         _dirty = false;
         await sync.prepare();
       }

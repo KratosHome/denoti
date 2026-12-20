@@ -49,6 +49,7 @@ void main() {
     bool queuedDelivery = false,
     bool loopback = true,
     String? token,
+    void Function()? onPresence,
   }) => HttpOverrides.runWithHttpOverrides(
     () => client.connect(
       endpoint:
@@ -58,6 +59,7 @@ void main() {
       backup: backup,
       queuedDelivery: queuedDelivery,
       allowInsecureLoopback: loopback,
+      onPresence: onPresence,
     ),
     _Loopback(),
   );
@@ -274,6 +276,38 @@ void main() {
       );
     }
 
+    void superseded(String id, {String peer = _bob}) {
+      relay.add(
+        jsonEncode({'type': 'superseded', 'deviceId': peer, 'operationId': id}),
+      );
+    }
+
+    void seedReplacements(Iterable<String> ids) {
+      const profile = '9a73d832-1c6d-46f7-97fe-450f74f6694f';
+      final db = sqlite3.openInMemory();
+      queue.close();
+      queue = SyncOutbox.attached(
+        db,
+        profileId: profile,
+        localDeviceId: _alice,
+      );
+      addTearDown(() async {
+        await client.close();
+        queue.close();
+        db.close();
+      });
+      for (final id in ids) {
+        db.execute(
+          '''
+          INSERT INTO sync_replacements
+            (profile_id, local_device_id, device_id, operation_id)
+          VALUES (?, ?, ?, ?)
+        ''',
+          [profile, _alice, _bob, id],
+        );
+      }
+    }
+
     // A presence frame is processed after all earlier frames on this socket.
     Future<void> changePresence() async {
       final next = !client.isOnline;
@@ -310,6 +344,140 @@ void main() {
           throwsArgumentError,
         );
         expect(requests, isEmpty);
+      },
+    );
+
+    test('v1 never sends or accepts replacement frames', () async {
+      seedReplacements([_another]);
+      online = true;
+      await connect();
+      expect(await client.flush(queue), 0);
+      superseded(_another);
+      await _until(() => !client.connected);
+      expect(queue.nextReplacement(_bob), _another);
+      expect(sent, isEmpty);
+    });
+
+    test('mixed cleanup replies cannot unblock fresh changes', () async {
+      const fresh = 'cc97d0eb-6692-4eb3-a3c9-2b50081b8f6c';
+      seedReplacements([_another]);
+      await enqueue();
+      expect(
+        QueuedDelivery(queue, _bob, null).confirm(_operation, inFlight: true),
+        isTrue,
+      );
+      await client.enqueue(queue, operationId: fresh, plaintext: _data);
+      await connect(queuedDelivery: true);
+      superseded(_another);
+      await changePresence();
+      expect(queue.nextReplacement(_bob), _another);
+
+      final delivery = client.flush(queue);
+      await _until(() => sent.isNotEmpty);
+      expect(sent.single, {
+        'type': 'supersede',
+        'to': _bob,
+        'operationId': _another,
+      });
+      cleared(id: _another);
+      superseded(_operation);
+      superseded(_another, peer: fresh);
+      await changePresence();
+      expect(queue.nextReplacement(_bob), _another);
+      expect(sent, hasLength(1));
+
+      superseded(_another);
+      await _until(() => sent.length == 2);
+      expect(sent.last, settlement);
+      expect(queue.nextReplacement(_bob), isNull);
+      superseded(_operation);
+      await changePresence();
+      expect(queue.settlementCount, 1);
+      expect(sent, hasLength(2));
+
+      cleared();
+      await _until(() => sent.length == 3);
+      expect(sent.last['type'], 'change');
+      expect(sent.last['operationId'], fresh);
+      queued(fresh);
+      expect(await delivery, 0);
+      expect(queue.settlementCount, 0);
+      expect(queue.queuedCount, 1);
+    });
+
+    test(
+      'unavailable and a lost reply retry the same replacement before upload',
+      () async {
+        seedReplacements([_another]);
+        await enqueue();
+        await connect(queuedDelivery: true);
+        final first = client.flush(queue);
+        await _until(() => sent.isNotEmpty);
+        expect(sent.single['type'], 'supersede');
+        relay.add(
+          jsonEncode({
+            'type': 'unavailable',
+            'deviceId': _bob,
+            'operationId': _another,
+          }),
+        );
+        expect(await first, 0);
+        expect(client.stalled, isTrue);
+        expect(queue.nextReplacement(_bob), _another);
+        expect(queue.pendingCount, 1);
+
+        final retry = client.flush(queue);
+        await _until(() => sent.length == 2);
+        expect(sent.last, sent.first);
+        await client.close();
+        expect(await retry, 0);
+        expect(queue.nextReplacement(_bob), _another);
+
+        await connect(queuedDelivery: true);
+        final replay = client.flush(queue);
+        await _until(() => sent.length == 3);
+        expect(sent.last, sent.first);
+        superseded(_another);
+        await _until(() => sent.length == 4);
+        expect(sent.last['type'], 'change');
+        queued();
+        expect(await replay, 0);
+        expect(queue.nextReplacement(_bob), isNull);
+        expect(queue.queuedCount, 1);
+      },
+    );
+
+    test(
+      'replacement batches yield after eight without a premature upload',
+      () async {
+        final ids = List.generate(
+          9,
+          (i) => '91c4ab03-7fb2-4642-a915-438d27a3e90$i',
+        );
+        seedReplacements(ids);
+        await enqueue();
+        var scheduled = 0;
+        await connect(queuedDelivery: true, onPresence: () => scheduled++);
+        final first = client.flush(queue);
+        for (var i = 0; i < 8; i++) {
+          await _until(() => sent.length == i + 1);
+          expect(sent.last['type'], 'supersede');
+          superseded(sent.last['operationId']);
+        }
+        expect(await first, 0);
+        expect(scheduled, 1);
+        expect(sent, hasLength(8));
+        expect(queue.nextReplacement(_bob), isNotNull);
+        final remaining = client.flush(queue);
+        await _until(() => sent.length == 9);
+        expect(sent.last['type'], 'supersede');
+        expect(sent.map((frame) => frame['operationId']), unorderedEquals(ids));
+        superseded(sent.last['operationId']);
+        await _until(() => sent.length == 10);
+        expect(sent.last['type'], 'change');
+        queued();
+        expect(await remaining, 0);
+        expect(queue.nextReplacement(_bob), isNull);
       },
     );
 

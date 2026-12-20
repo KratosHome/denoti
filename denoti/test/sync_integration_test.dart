@@ -89,6 +89,15 @@ class _JournalPeer {
   bool _closed = false;
 
   JournalSync get sync => channel.sync;
+  bool get drained => sync.pendingCount == 0 && sync.settlementCount == 0;
+
+  JournalNote saveNote(String title, String body, {int? id}) => store.saveNote(
+    id: id,
+    title: title,
+    body: body,
+    links: const NoteLinks(),
+  );
+
   Area area(String recordId) {
     final localId = sync.areaId(recordId);
     return store.listAreas().singleWhere((a) => a.id == localId);
@@ -144,9 +153,23 @@ Future<void> until(bool Function() ready) async {
   fail('Timed out waiting for local relay');
 }
 
-Future<(_JournalPeer, _JournalPeer)> pairedJournals(String credentials) async {
+Future<void> _confirmPair(TrustedSession owner, TrustedSession guest) async {
+  await owner.refreshDevices();
+  final code = await owner.comparison(owner.peers.single);
+  expect(await guest.comparison(guest.peers.single), code);
+  await guest.confirm(guest.peers.single, code);
+  await owner.confirm(owner.peers.single, code);
+  await guest.refreshDevices();
+}
+
+Future<(_JournalPeer, _JournalPeer)> pairedJournals(
+  String credentials, {
+  bool expiry = false,
+}) async {
   final config = jsonDecode(await File(credentials).readAsString());
-  final base = Uri.parse(config['journalOrigin'] as String);
+  final base = Uri.parse(
+    config[expiry ? 'expiryOrigin' : 'journalOrigin'] as String,
+  );
   expect(base.host, '127.0.0.1');
   final api = TrustClient(origin: base, allowInsecureLoopback: true);
   Future<TrustedSession> enroll(AuthClient auth) async {
@@ -161,12 +184,7 @@ Future<(_JournalPeer, _JournalPeer)> pairedJournals(String credentials) async {
   final mac = _client(base, 'macos');
   final owner = await enroll(ios);
   final guest = await enroll(mac);
-  await owner.refreshDevices();
-  final code = await owner.comparison(owner.peers.single);
-  expect(await guest.comparison(guest.peers.single), code);
-  await guest.confirm(guest.peers.single, code);
-  await owner.confirm(owner.peers.single, code);
-  await guest.refreshDevices();
+  await _confirmPair(owner, guest);
 
   final root = Directory.systemTemp.createTempSync('denoti-journals-');
   addTearDown(() => root.deleteSync(recursive: true));
@@ -175,6 +193,28 @@ Future<(_JournalPeer, _JournalPeer)> pairedJournals(String credentials) async {
   final desktop = _JournalPeer(Directory('${root.path}/desktop'), guest, mac);
   addTearDown(desktop.close);
   return (phone, desktop);
+}
+
+Future<List<String>> _serverQueue(
+  _JournalPeer peer, {
+  bool expireFirst = false,
+  String? expireSession,
+}) async {
+  final uri = peer.auth.origin.replace(
+    pathSegments: ['test', 'queue', peer.trust.profileId, ?expireSession],
+  );
+  final http = HttpClient()..findProxy = (_) => 'DIRECT';
+  try {
+    final request = await http.openUrl(expireFirst ? 'POST' : 'GET', uri);
+    if (expireFirst) request.contentLength = 0;
+    final response = await request.close();
+    expect(response.statusCode, HttpStatus.ok);
+    return List<String>.from(
+      jsonDecode(await response.transform(utf8.decoder).join()) as List,
+    );
+  } finally {
+    http.close(force: true);
+  }
 }
 
 void main() {
@@ -844,6 +884,193 @@ void main() {
         expect(desktop.sync.conflicts, isEmpty);
         await desktop.close();
         await desktop.trust.deleteProfile();
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+    timeout: const Timeout(Duration(seconds: 90)),
+  );
+  test(
+    'Expired queue is rebuilt from current edits, deletions and offline conflicts',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        final (phone, desktop) = await pairedJournals(
+          credentials!,
+          expiry: true,
+        );
+        final draft = phone.saveNote('Draft', 'Shared');
+        final obsolete = phone.saveNote('Remove', 'Known on both devices');
+        await phone.channel.enable();
+        await desktop.channel.enable();
+        await until(() => desktop.store.notes().length == 2 && phone.drained);
+        final remote = desktop.store.notes().singleWhere(
+          (n) => n.title == 'Draft',
+        );
+        desktop.channel.pause();
+        desktop.saveNote('Desktop title', remote.body, id: remote.id);
+        await desktop.close();
+
+        // Keep valid packets behind the expired head. Even these must be
+        // retired before the returning device can receive the new snapshot.
+        phone.saveNote('Phone title', 'Expires first', id: draft.id);
+        await until(() => phone.sync.queuedCount == 1);
+        phone.saveNote('Phone title', 'Out of date', id: draft.id);
+        phone.store.deleteNote(obsolete.id);
+        await until(() => phone.sync.queuedCount == 3);
+        phone.channel.pause();
+        phone.saveNote('Phone title', 'Latest offline edit', id: draft.id);
+        await phone.close();
+
+        final db = sqlite3.open('${phone.directory.path}/denoti.sqlite');
+        addTearDown(db.close);
+        List<String> localQueue() => db
+            .select('SELECT operation_id FROM sync_pending ORDER BY sequence')
+            .map((row) => row['operation_id'] as String)
+            .toList();
+        final old = localQueue();
+        expect(old, hasLength(3));
+        expect(await _serverQueue(phone), old);
+        expect(await _serverQueue(phone, expireFirst: true), old.skip(1));
+        db.execute(
+          'UPDATE sync_pending SET queued_until=0 WHERE operation_id=?',
+          [old.first],
+        );
+        expect(db.updatedRows, 1);
+
+        // Stop between the local rebuild and the first supersede request.
+        // The retry must retire the whole old sequence, even the missing ID.
+        await phone.reopen();
+        var interrupted = false;
+        void interrupt() {
+          if (db.select('SELECT 1 FROM sync_replacements LIMIT 1').isNotEmpty) {
+            interrupted = true;
+            phone.channel.pause();
+          }
+        }
+
+        phone.sync.revision.addListener(interrupt);
+        await until(() => interrupted);
+        phone.sync.revision.removeListener(interrupt);
+        await phone.close();
+        expect(
+          db
+              .select('SELECT operation_id FROM sync_replacements')
+              .map((r) => r['operation_id']),
+          unorderedEquals(old),
+        );
+        expect(await _serverQueue(phone), old.skip(1));
+        await phone.reopen();
+        await until(
+          () => phone.sync.queuedCount == 2 && !localQueue().any(old.contains),
+        );
+        expect(db.select('SELECT 1 FROM sync_replacements'), isEmpty);
+        expect(await _serverQueue(phone), localQueue());
+        await desktop.reopen();
+        await until(
+          () =>
+              phone.drained &&
+              desktop.drained &&
+              phone.sync.conflicts.isNotEmpty &&
+              desktop.sync.conflicts.isNotEmpty &&
+              desktop.store.notes().length == 1,
+        );
+        for (final peer in [phone, desktop]) {
+          final note = peer.store.notes().single;
+          expect(note.id, peer == phone ? draft.id : remote.id);
+          expect(note.body, 'Latest offline edit');
+          final conflict = peer.sync.conflicts.single;
+          expect(conflict.field, 'title');
+          expect(
+            conflict.variants.map((v) => v.value),
+            unorderedEquals(['Phone title', 'Desktop title']),
+          );
+        }
+
+        final conflict = desktop.sync.conflicts.single;
+        final chosen = conflict.variants.singleWhere(
+          (v) => v.value == 'Desktop title',
+        );
+        await desktop.sync.resolve(conflict, chosen.operationId);
+        await until(
+          () =>
+              phone.sync.conflicts.isEmpty && phone.drained && desktop.drained,
+        );
+        expect(phone.store.notes().single.title, 'Desktop title');
+        expect(phone.store.notes().single.body, 'Latest offline edit');
+        expect(localQueue(), isEmpty);
+        expect(db.select('SELECT 1 FROM sync_replacements'), isEmpty);
+        expect(await _serverQueue(phone), isEmpty);
+        await phone.close();
+        await desktop.close();
+        await phone.trust.deleteProfile();
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+    timeout: const Timeout(Duration(seconds: 90)),
+  );
+  test(
+    'Re-enrolling the same journal after 31 days preserves offline edits and remote deletions',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        final (phone, desktop) = await pairedJournals(
+          credentials!,
+          expiry: true,
+        );
+        final kept = phone.saveNote('Keep', 'Original');
+        final removed = phone.saveNote('Remove', 'Previously shared');
+        await phone.channel.enable();
+        await desktop.channel.enable();
+        await until(() => desktop.store.notes().length == 2 && phone.drained);
+        final copy = desktop.store.notes().singleWhere(
+          (n) => n.title == kept.title,
+        );
+        final oldId = desktop.trust.deviceId;
+        desktop.channel.pause();
+        desktop.saveNote(copy.title, 'Edited offline', id: copy.id);
+        await desktop.close();
+        phone.store.deleteNote(removed.id);
+        await until(() => phone.sync.queuedCount == 1);
+        await phone.close();
+
+        // The original recipient and its queued deletion have both expired.
+        expect(
+          await _serverQueue(phone, expireFirst: true, expireSession: oldId),
+          isEmpty,
+        );
+        await expectLater(
+          desktop.trust.restore(),
+          throwsA(AuthFailure.unauthorized),
+        );
+        final grant = await _loginGoogle(desktop.auth);
+        expect(grant.profileId, phone.trust.profileId);
+        expect(grant.deviceId, isNot(oldId));
+        desktop.trust.begin(grant);
+        await desktop.trust.enroll(BackupDecision.verified);
+        await _confirmPair(phone.trust, desktop.trust);
+        await desktop.reopen();
+        expect(desktop.sync.enabled, isFalse);
+        expect(desktop.store.notes(), hasLength(2));
+        expect(desktop.store.noteById(copy.id)!.body, 'Edited offline');
+        await desktop.channel.enable();
+        await phone.reopen();
+
+        await until(
+          () =>
+              phone.drained &&
+              desktop.drained &&
+              desktop.store.notes().length == 1 &&
+              phone.store.noteById(kept.id)?.body == 'Edited offline',
+        );
+        for (final peer in [phone, desktop]) {
+          final note = peer.store.notes().single;
+          expect(note.id, peer == phone ? kept.id : copy.id);
+          expect(note.title, kept.title);
+          expect(note.body, 'Edited offline');
+          expect(peer.sync.conflicts, isEmpty);
+        }
+        expect(await _serverQueue(phone), isEmpty);
+        await desktop.close();
+        await phone.close();
+        await phone.trust.deleteProfile();
       }, _Loopback());
     },
     skip: credentials == null ? 'Run npm run test:client from backend/' : false,

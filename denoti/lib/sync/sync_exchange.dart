@@ -77,7 +77,10 @@ final class SyncOutbox {
       queue._ensureSettlements();
       db.execute('''
         CREATE INDEX IF NOT EXISTS sync_pending_delivery
-        ON sync_pending(profile_id, local_device_id, device_id, sequence)
+        ON sync_pending(profile_id, local_device_id, device_id, sequence);
+        CREATE INDEX IF NOT EXISTS sync_pending_expiry
+        ON sync_pending(profile_id, local_device_id, device_id,
+                        COALESCE(queued_until,attempt_until))
       ''');
     });
     return queue;
@@ -123,11 +126,23 @@ final class SyncOutbox {
   }
 
   static void _ensureExpiry(Database db, String table) {
-    if (!db
+    final columns = db
         .select('PRAGMA table_info($table)')
-        .any((row) => row['name'] == 'queued_until')) {
-      db.execute('ALTER TABLE $table ADD COLUMN queued_until INTEGER');
+        .map((r) => r['name']);
+    for (final name in ['queued_until', 'attempt_until']) {
+      if (!columns.contains(name)) {
+        db.execute('ALTER TABLE $table ADD COLUMN $name INTEGER');
+      }
     }
+    db.execute('''
+      CREATE TABLE IF NOT EXISTS sync_replacements (
+        profile_id TEXT NOT NULL,
+        local_device_id TEXT NOT NULL,
+        device_id TEXT NOT NULL,
+        operation_id TEXT NOT NULL,
+        PRIMARY KEY(profile_id, local_device_id, device_id, operation_id)
+      ) WITHOUT ROWID
+    ''');
   }
 
   void _ensureSettlements() {
@@ -161,13 +176,19 @@ final class SyncOutbox {
     return row['total'] as int;
   });
 
-  String? nextSettlement(String deviceId) => _storage(() {
+  String? nextSettlement(String deviceId) =>
+      _nextCleanup('sync_settlements', deviceId);
+
+  String? nextReplacement(String deviceId) =>
+      _nextCleanup('sync_replacements', deviceId);
+
+  String? _nextCleanup(String table, String deviceId) => _storage(() {
     _checkPeer(deviceId);
     if (!_db.autocommit) return null;
     final row = _db
         .select(
           '''
-      SELECT operation_id FROM sync_settlements
+      SELECT operation_id FROM $table
       WHERE $_settlementScope AND device_id = ? LIMIT 1
     ''',
           [..._settlementIds, deviceId],
@@ -176,11 +197,17 @@ final class SyncOutbox {
     return row?['operation_id'] as String?;
   });
 
-  bool clearSettlement(String deviceId, String id) => _storage(() {
+  bool clearSettlement(String deviceId, String id) =>
+      _clearCleanup('sync_settlements', deviceId, id);
+
+  bool clearReplacement(String deviceId, String id) =>
+      _clearCleanup('sync_replacements', deviceId, id);
+
+  bool _clearCleanup(String table, String deviceId, String id) => _storage(() {
     if (!_db.autocommit) return false;
     _db.execute(
       '''
-      DELETE FROM sync_settlements
+      DELETE FROM $table
       WHERE $_settlementScope AND device_id = ? AND operation_id = ?
     ''',
       [..._settlementIds, deviceId, id],
@@ -305,10 +332,12 @@ final class SyncOutbox {
       ..._ids,
       ?deviceId,
     ]);
-    _db.execute('DELETE FROM sync_settlements WHERE $_settlementScope$filter', [
-      ..._settlementIds,
-      ?deviceId,
-    ]);
+    for (final table in ['sync_settlements', 'sync_replacements']) {
+      _db.execute('DELETE FROM $table WHERE $_settlementScope$filter', [
+        ..._settlementIds,
+        ?deviceId,
+      ]);
+    }
   });
 
   // SqliteException retains bound values, including packet bytes and IDs.
@@ -331,7 +360,8 @@ final class SyncOutbox {
     final row = _db
         .select(
           '''
-      SELECT sequence, operation_id, ciphertext, queued_until FROM $_table
+      SELECT sequence, operation_id, ciphertext,
+        COALESCE(queued_until,attempt_until) AS deadline FROM $_table
       WHERE $_scope AND device_id = ? AND sequence > ? ORDER BY sequence LIMIT 1
     ''',
           [..._ids, deviceId, after],
@@ -349,7 +379,7 @@ final class SyncOutbox {
       sequence: row['sequence'] as int,
       id: id,
       ciphertext: ciphertext,
-      until: row['queued_until'] as int?,
+      until: row['deadline'] as int?,
     );
   });
 
@@ -382,7 +412,7 @@ final class SyncOutbox {
       var saved = 0;
       while (saved < count && connected()) {
         final packet = _next(deviceId, 0);
-        if (packet == null) break;
+        if (packet == null || packet.until != null) break;
         final (:id, :ciphertext, :sequence, until: _) = packet;
         final ack = await peer.save(id, ciphertext);
         if (!connected() || ack != (deviceId: deviceId, operationId: id)) {
@@ -462,9 +492,14 @@ final class QueuedDelivery {
     stalled = false;
     try {
       // Free server space first, including after a restart with no edits.
-      if (outbox.nextSettlement(deviceId) != null && !await settle()) {
-        stalled = active();
-        return 0;
+      if (outbox.nextReplacement(deviceId) != null ||
+          outbox.nextSettlement(deviceId) != null) {
+        if (!await settle()) {
+          stalled = active();
+          return 0;
+        }
+        // Never interleave the new baseline with an obsolete fragment.
+        if (!active() || outbox.nextReplacement(deviceId) != null) return 0;
       }
       // Bound each turn so a large baseline cannot monopolize the socket.
       for (var i = 0; i < 8 && active(); i++) {
@@ -473,7 +508,31 @@ final class QueuedDelivery {
         final (:id, :sequence, :ciphertext, :until) = packet;
         // Expired changes require reconciliation, not another 30-day lease.
         if (until != null && until <= DateTime.now().millisecondsSinceEpoch) {
+          schedule();
           break;
+        }
+        if (until == null) {
+          // A disconnect may lose the first queued reply after the server
+          // committed. Bound that retry too, without counting it as queued.
+          outbox._storage(
+            () => db.execute(
+              '''
+            UPDATE ${outbox._table} SET attempt_until = ?
+            WHERE ${outbox._scope} AND device_id = ? AND sequence = ?
+              AND operation_id = ? AND attempt_until IS NULL
+          ''',
+              [
+                DateTime.now()
+                    .add(const Duration(days: 30))
+                    .millisecondsSinceEpoch,
+                ...outbox._ids,
+                deviceId,
+                sequence,
+                id,
+              ],
+            ),
+          );
+          if (db.updatedRows != 1) break;
         }
         final result = await submit(id, ciphertext);
         if (!active()) break;

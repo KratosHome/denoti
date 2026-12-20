@@ -38,7 +38,7 @@ Future<void> _until(bool Function() done) async {
 
 typedef _Operation = ({String from, String to, String id});
 
-enum _Drop { queued, ack, settled, cleared }
+enum _Drop { queued, ack, settled, cleared, superseded }
 
 /// Loopback-only relay: identity and presence are simulated, but every pair
 /// derives its own key and uses the production HTTP and WebSocket clients.
@@ -52,7 +52,11 @@ class _Network {
   final queue = <_Operation, ({String ciphertext, String expiresAt})>{};
   final receipts = <_Operation, String>{};
   final _inFlight = <(String, String), String>{};
-  final changes = <String>[];
+  final outbound = <(String, _Operation)>[];
+  List<String> get changes => [
+    for (final (type, op) in outbound)
+      if (type == 'change') op.id,
+  ];
   final deliveries = <String>[];
   final settlementAttempts = <_Operation>[];
   final settled = <String>[];
@@ -137,7 +141,9 @@ class _Network {
     final data = jsonDecode(frame) as Map<String, dynamic>;
     final target = data.remove('to') as String;
     final operation = data['operationId'] as String;
-    if (data['type'] == 'change') changes.add(operation);
+    final op = (from: id, to: target, id: operation);
+    final type = data['type'] as String;
+    if (type == 'change' || type == 'supersede') outbound.add((type, op));
     if (paths[id] == '/v1/sync') {
       expect(data['type'], isIn(['change', 'ack']));
       if (paths[target] == paths[id]) {
@@ -145,8 +151,7 @@ class _Network {
       }
       return;
     }
-    final op = (from: id, to: target, id: operation);
-    switch (data['type']) {
+    switch (type) {
       case 'change':
         if (receipts.containsKey(op)) {
           _ack(op);
@@ -200,6 +205,18 @@ class _Network {
         socket.add(
           jsonEncode({
             'type': 'cleared',
+            'deviceId': target,
+            'operationId': operation,
+          }),
+        );
+      case 'supersede':
+        expect(data, {'type': 'supersede', 'operationId': operation});
+        queue.remove(op);
+        receipts.remove(op);
+        if (_disconnectAt(_Drop.superseded, id, socket)) return;
+        socket.add(
+          jsonEncode({
+            'type': 'superseded',
             'deviceId': target,
             'operationId': operation,
           }),
@@ -359,25 +376,24 @@ class _Session extends TrustedSession {
 }
 
 class _Peer {
-  _Peer(this.network, {required bool legacy}) {
-    if (legacy) {
-      final dir = Directory.systemTemp.createTempSync('denoti-live-');
+  _Peer(this.network, {required bool legacy, required bool onDisk}) {
+    if (legacy || onDisk) {
+      dir = Directory.systemTemp.createTempSync('denoti-delivery-');
       addTearDown(() => dir.deleteSync(recursive: true));
       store = JournalStore.open(dir);
-      final db = sqlite3.open('${dir.path}/denoti.sqlite');
-      try {
-        db.execute(
-          'CREATE TABLE sync_consent(scope TEXT PRIMARY KEY, dirty INTEGER NOT NULL DEFAULT 0)',
-        );
-        db.execute('INSERT INTO sync_consent(scope) VALUES(?)', [
-          '${network.profile}/$id',
-        ]);
-      } finally {
-        db.close();
-      }
-      network.legacy.add(id);
+      db = sqlite3.open('${dir.path}/denoti.sqlite');
+      addTearDown(db.close);
     } else {
       store = JournalStore.memory();
+    }
+    if (legacy) {
+      db.execute(
+        'CREATE TABLE sync_consent(scope TEXT PRIMARY KEY, dirty INTEGER NOT NULL DEFAULT 0)',
+      );
+      db.execute('INSERT INTO sync_consent(scope) VALUES(?)', [
+        '${network.profile}/$id',
+      ]);
+      network.legacy.add(id);
     }
     api = _Api(network, id);
     trust = _Session(api: api, origin: network.origin, vault: vault)
@@ -386,13 +402,27 @@ class _Peer {
   final _Network network;
   final id = SyncChange.uuid();
   final vault = _Vault();
-  late final JournalStore store;
+  late final Directory dir;
+  late final Database db;
+  late JournalStore store;
   late final _Api api;
   late _Session trust;
   late JournalChannel channel;
   int renewals = 0;
 
   bool has(String name) => store.listAreas().any((a) => a.name == name);
+
+  void expire(_Operation op) {
+    db.execute(
+      '''
+      UPDATE sync_pending SET queued_until = 1
+      WHERE profile_id = ? AND local_device_id = ? AND device_id = ? AND operation_id = ?
+    ''',
+      [network.profile, id, op.to, op.id],
+    );
+    expect(db.updatedRows, 1);
+    expect(network.queue.remove(op), isNotNull);
+  }
 
   void open() {
     channel = JournalChannel(
@@ -407,8 +437,12 @@ class _Peer {
     );
   }
 
-  Future<void> restoreOffline() async {
+  Future<void> restoreOffline({bool reopenJournal = false}) async {
     channel.close();
+    if (reopenJournal) {
+      store.close();
+      store = JournalStore.open(dir);
+    }
     trust = _Session(api: api, origin: network.origin, vault: vault);
     expect(await trust.restoreForQueue(), isTrue);
     open();
@@ -419,17 +453,22 @@ Future<void> _withPeers(
   int count,
   Future<void> Function(_Network, List<_Peer>) scenario, {
   bool legacyFirst = false,
+  bool persistFirst = false,
 }) {
   return HttpOverrides.runWithHttpOverrides(() async {
     final network = _Network();
     await network.start();
     final clients = List.generate(
       count,
-      (i) => _Peer(network, legacy: legacyFirst && i == 0),
+      (i) => _Peer(
+        network,
+        legacy: legacyFirst && i == 0,
+        onDisk: persistFirst && i == 0,
+      ),
     );
     addTearDown(network.close);
     for (final client in clients) {
-      addTearDown(client.store.close);
+      addTearDown(() => client.store.close());
       await client.trust.enroll(BackupDecision.verified);
     }
     for (final client in clients) {
@@ -448,6 +487,265 @@ Future<void> _withPeers(
 }
 
 void main() {
+  test(
+    'Expiry replaces only the affected peer backlog with the latest offline edit',
+    () => _withPeers(3, (net, clients) async {
+      final sender = clients.first,
+          receiver = clients[1],
+          tablet = clients.last;
+      sender.store.putArea(_reading);
+      await sender.channel.enable();
+      await _until(() => sender.channel.sync.queuedCount == 2);
+      sender.store.putArea(_reading.copyWith(name: 'Second'));
+      await _until(() => sender.channel.sync.queuedCount == 4);
+      sender.channel.pause();
+      await _until(() => net.sockets.isEmpty);
+
+      final old = net.queue.keys.where((op) => op.to == receiver.id).toList();
+      final unaffected = Map.fromEntries(
+        net.queue.entries.where((e) => e.key.to == tablet.id),
+      );
+      expect(old, hasLength(2));
+      sender.expire(old.first);
+      sender.store.putArea(_reading.copyWith(name: 'Latest'));
+      net.outbound.clear();
+      sender.channel.resume();
+      await _until(
+        () =>
+            sender.channel.sync.queuedCount == 4 &&
+            sender.channel.sync.pendingFor(receiver.id) == 1,
+      );
+
+      final replacement = net.queue.keys.singleWhere(
+        (op) => op.to == receiver.id,
+      );
+      expect(old, isNot(contains(replacement)));
+      final frames = net.outbound.where((frame) => frame.$2.to == receiver.id);
+      expect(
+        frames.take(2),
+        unorderedEquals([for (final op in old) ('supersede', op)]),
+      );
+      expect(frames.skip(2), [('change', replacement)]);
+      expect(sender.channel.sync.pendingFor(tablet.id), 3);
+      for (final entry in unaffected.entries) {
+        expect(net.queue[entry.key], entry.value);
+      }
+      sender.channel.close();
+      await _until(() => net.sockets.isEmpty);
+      await receiver.channel.enable();
+      await _until(() => receiver.has('Latest'));
+      expect(net.deliveries, [replacement.id]);
+      expect(receiver.channel.sync.conflicts, isEmpty);
+    }, persistFirst: true),
+  );
+
+  test(
+    'Expiry restores known deletions and protects concurrent offline note edits',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      sender.store.putArea(_reading);
+      for (final title in ['Remove', 'Edited']) {
+        sender.store.saveNote(
+          title: title,
+          body: 'Original',
+          links: const NoteLinks(),
+        );
+      }
+      await sender.channel.enable();
+      await receiver.channel.enable();
+      await _until(
+        () =>
+            receiver.store.notes().length == 2 &&
+            receiver.has('Reading') &&
+            sender.channel.sync.pendingCount == 0 &&
+            sender.channel.sync.settlementCount == 0,
+      );
+      receiver.channel.pause();
+      await _until(() => !net.sockets.containsKey(receiver.id));
+      final edit = receiver.store.notes(query: 'Edited').single;
+      receiver.store.saveNote(
+        id: edit.id,
+        title: edit.title,
+        body: 'Offline draft',
+        links: edit.links,
+      );
+      for (final note in sender.store.notes()) {
+        sender.store.deleteNote(note.id);
+      }
+      await _until(() => sender.channel.sync.queuedCount == 2);
+      final old = net.queue.keys.toList();
+      sender.expire(old.first);
+      sender.channel.resume();
+      // Include the unchanged area as well as both tombstones.
+      await _until(() => sender.channel.sync.queuedCount == 3);
+      expect(old.where(net.queue.containsKey), isEmpty);
+      receiver.channel.resume();
+      await _until(
+        () => clients.every(
+          (c) =>
+              c.channel.sync.conflicts.isNotEmpty &&
+              c.channel.sync.pendingCount == 0,
+        ),
+      );
+      for (final client in clients) {
+        final conflict = client.channel.sync.conflicts.single;
+        expect((conflict.kind, conflict.field), ('note', 'deleted'));
+        expect(
+          conflict.variants.map((v) => (v.deviceId, v.value)),
+          unorderedEquals([(sender.id, '1'), (receiver.id, '0')]),
+        );
+        expect(client.store.notes(query: 'Remove'), isEmpty);
+      }
+      expect(receiver.store.notes().single.body, 'Offline draft');
+      final conflict = sender.channel.sync.conflicts.single;
+      final keep = conflict.variants.singleWhere(
+        (v) => v.deviceId == receiver.id,
+      );
+      await sender.channel.sync.resolve(conflict, keep.operationId);
+      await _until(
+        () => clients.every(
+          (c) =>
+              c.channel.sync.conflicts.isEmpty &&
+              c.channel.sync.pendingCount == 0,
+        ),
+      );
+      for (final client in clients) {
+        final note = client.store.notes().single;
+        expect((note.title, note.body), ('Edited', 'Offline draft'));
+      }
+    }, persistFirst: true),
+  );
+
+  test(
+    'Expiry of an unconfirmed upload retires the old envelope at startup',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      await sender.channel.enable();
+      await _until(() => net.sockets.containsKey(sender.id));
+      sender.api.offline = true;
+      net.drop = _Drop.queued;
+      sender.store.putArea(_reading);
+      await _until(
+        () =>
+            net.drop == null &&
+            sender.channel.delivery.value == DeliveryState.retrying,
+      );
+      final old = net.queue.keys.single;
+      expect(sender.channel.sync.queuedCount, 0);
+      sender.channel.close();
+      sender.db.execute('''
+        UPDATE sync_pending SET attempt_until = 1
+        WHERE queued_until IS NULL AND attempt_until IS NOT NULL
+      ''');
+      expect(sender.db.updatedRows, 1);
+
+      sender.api.offline = false;
+      await sender.restoreOffline(reopenJournal: true);
+      await _until(() => sender.channel.sync.queuedCount == 1);
+      final replacement = net.queue.keys.single;
+      expect(replacement.id, isNot(old.id));
+      expect(net.outbound, [
+        ('change', old),
+        ('supersede', old),
+        ('change', replacement),
+      ]);
+      await receiver.channel.enable();
+      await _until(
+        () => receiver.has('Reading') && sender.channel.sync.pendingCount == 0,
+      );
+      expect(net.deliveries, [replacement.id]);
+    }, persistFirst: true),
+  );
+
+  test(
+    'Failed expiry transaction keeps both the original packet and the local edit',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      sender.store.putArea(_reading);
+      await sender.channel.enable();
+      await _until(() => sender.channel.sync.queuedCount == 1);
+      sender.channel.pause();
+      await _until(() => net.sockets.isEmpty);
+      final old = net.queue.keys.single;
+      sender.expire(old);
+      sender.store.putArea(_reading.copyWith(name: 'Unsynced edit'));
+      sender.db.execute('''
+        CREATE TRIGGER interrupt_recovery AFTER DELETE ON sync_pending
+        BEGIN SELECT RAISE(ABORT, 'interrupted'); END
+      ''');
+      await expectLater(
+        sender.channel.sync.prepare(),
+        throwsA(isA<SqliteException>()),
+      );
+      expect(
+        sender.db
+            .select('SELECT operation_id FROM sync_pending')
+            .single['operation_id'],
+        old.id,
+      );
+      expect(sender.db.select('SELECT 1 FROM sync_replacements'), isEmpty);
+      expect(sender.db.select('SELECT 1 FROM sync_jobs'), isEmpty);
+      expect(sender.has('Unsynced edit'), isTrue);
+
+      sender.db.execute('DROP TRIGGER interrupt_recovery');
+      sender.channel.resume();
+      await _until(() => sender.channel.sync.queuedCount == 1);
+      await receiver.channel.enable();
+      await _until(
+        () =>
+            receiver.has('Unsynced edit') &&
+            sender.channel.sync.pendingCount == 0,
+      );
+      expect(net.deliveries, isNot(contains(old.id)));
+    }, persistFirst: true),
+  );
+
+  test(
+    'Lost superseded survives a journal restart before sending any replacement',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      sender.store.putArea(_reading);
+      await sender.channel.enable();
+      await _until(() => sender.channel.sync.queuedCount == 1);
+      final old = net.queue.keys.single;
+      net.outbound.clear();
+      sender.expire(old);
+      net.drop = _Drop.superseded;
+      sender.api.offline = true;
+      sender.store.putArea(_reading.copyWith(name: 'Revised'));
+      await _until(
+        () =>
+            net.drop == null &&
+            sender.channel.delivery.value == DeliveryState.retrying,
+      );
+      expect(net.outbound, [('supersede', old)]);
+      expect(
+        sender.db
+            .select('SELECT operation_id FROM sync_replacements')
+            .single['operation_id'],
+        old.id,
+      );
+      expect(net.queue, isEmpty);
+
+      sender.api.offline = false;
+      await sender.restoreOffline(reopenJournal: true);
+      await _until(() => sender.channel.sync.queuedCount == 1);
+      final replacement = net.queue.keys.single;
+      expect(replacement.id, isNot(old.id));
+      expect(net.outbound, [
+        ('supersede', old),
+        ('supersede', old),
+        ('change', replacement),
+      ]);
+      expect(sender.db.select('SELECT 1 FROM sync_replacements'), isEmpty);
+      await receiver.channel.enable();
+      await _until(
+        () => receiver.has('Revised') && sender.channel.sync.pendingCount == 0,
+      );
+      expect(net.deliveries, [replacement.id]);
+    }, persistFirst: true),
+  );
+
   test(
     'Opening the receiver drains queued changes while the sender is closed',
     () => _withPeers(2, (net, clients) async {

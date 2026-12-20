@@ -39,6 +39,123 @@ void main() {
   });
 
   test(
+    'A new enrollment reuses only this profile’s journal history after opt-in',
+    () async {
+      final note = store.saveNote(
+        title: 'Keep',
+        body: 'Local',
+        links: const NoteLinks(),
+      );
+      final removed = store.saveNote(
+        title: 'Remove',
+        body: 'Old',
+        links: const NoteLinks(),
+      );
+      final first = attach();
+      await first.enable();
+      store.deleteNote(removed.id);
+      await first.prepare();
+      first.close();
+
+      String record(String owner, String device) =>
+          db
+                  .select(
+                    '''
+      SELECT record_id FROM sync_items WHERE scope=? AND kind='note' AND local_id=?
+    ''',
+                    ['$owner/$device', note.id.toString()],
+                  )
+                  .single['record_id']
+              as String;
+
+      final original = record(profile, phone);
+      final unrelated = SyncChange.uuid();
+      final other = attach(profileId: unrelated);
+      await other.enable();
+      expect(record(unrelated, phone), isNot(original));
+      other.close();
+
+      final fresh = SyncChange.uuid();
+      final resumed = attach(deviceId: fresh);
+      addTearDown(resumed.close);
+      expect(resumed.enabled, isFalse);
+      expect(resumed.pendingCount, 0);
+      final oldIds = sealed.toSet();
+      sealed.clear();
+      await resumed.prepare();
+      expect(sealed, isEmpty);
+      await resumed.enable();
+      expect(record(profile, fresh), original);
+      // No peer history is carried over to the new relationship.
+      expect(sealed, hasLength(1));
+      expect(oldIds, isNot(contains(sealed.single)));
+      expect(db.userVersion, 16);
+    },
+  );
+
+  test(
+    'Expiry rebuilds a fragmented record and re-reads all local edits',
+    () async {
+      final packets = <(String, Uint8List)>[];
+      final sync = store.openSync(
+        profileId: profile,
+        deviceId: phone,
+        peers: () => [mac],
+        seal: (_, operation, data) async {
+          packets.add((operation, data));
+          return Uint8List(40);
+        },
+      );
+      addTearDown(sync.close);
+      final remote = JournalStore.memory();
+      addTearDown(remote.close);
+      final receiver = remote.openSync(
+        profileId: profile,
+        deviceId: mac,
+        peers: () => [phone],
+        seal: (_, _, _) async => Uint8List(40),
+      );
+      addTearDown(receiver.close);
+      await receiver.enable();
+      final note = store.saveNote(
+        title: 'Old',
+        body: 'a' * 140000,
+        links: const NoteLinks(),
+      );
+      await sync.enable();
+      expect(packets, hasLength(3));
+      final first = packets.first;
+      expect(await receiver.receive(phone, first.$1, first.$2), isTrue);
+      expect(remote.notes(), isEmpty);
+      db.execute('DELETE FROM sync_pending WHERE operation_id=?', [first.$1]);
+      db.execute(
+        'UPDATE sync_pending SET queued_until=0 WHERE operation_id=?',
+        [packets[1].$1],
+      );
+      // This connection does not have the editor's temporary dirty triggers.
+      db.execute('UPDATE notes SET title=? WHERE id=?', ['Edited', note.id]);
+      final previous = packets.map((p) => p.$1).toSet();
+      packets.clear();
+      expect(sync.needsRecovery, isTrue);
+      await sync.prepare();
+      expect(sync.needsRecovery, isFalse);
+      expect(packets, hasLength(3));
+      expect(db.select('SELECT 1 FROM sync_replacements'), hasLength(2));
+      for (final (op, data) in packets) {
+        expect(previous, isNot(contains(op)));
+        expect(await receiver.receive(phone, op, data), isTrue);
+      }
+      expect(remote.notes().single.title, 'Edited');
+      expect(remote.notes().single.body, note.body);
+      await sync.prepare();
+      expect(packets, hasLength(3));
+      sync.cancelDelivery(revokedPeer: mac);
+      expect(db.select('SELECT 1 FROM sync_replacements'), isEmpty);
+      expect(sync.pendingCount, 0);
+    },
+  );
+
+  test(
     'Upgrading live sync requires consent and preserves pending changes',
     () async {
       db.execute('''

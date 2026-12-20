@@ -36,6 +36,7 @@ export interface QueueStore {
   nextChange(auth: Principal, from: string): Promise<QueuedChange | null>;
   acknowledge(auth: Principal, from: string, operationId: string, ciphertext: Buffer): Promise<boolean>;
   settle(auth: Principal, to: string, operationId: string): Promise<boolean>;
+  supersede(auth: Principal, to: string, operationId: string): Promise<boolean>;
   purgeQueue(): Promise<number>;
 }
 
@@ -427,20 +428,34 @@ export class PostgresStore implements TrustStore {
     });
   }
 
-  async settle(auth: Principal, to: string, operationId: string) {
+  settle(auth: Principal, to: string, operationId: string) {
+    return this.removeOperation(auth, to, operationId, 'settle');
+  }
+
+  supersede(auth: Principal, to: string, operationId: string) {
+    return this.removeOperation(auth, to, operationId, 'supersede');
+  }
+
+  private async removeOperation(
+    auth: Principal, to: string, operationId: string, command: 'settle' | 'supersede',
+  ) {
     if (auth.deviceId === to) return false;
     return transaction(this.pool, async client => {
       if (!await authorize(client, auth)) return false;
-      const ids = [auth.profileId, auth.deviceId, to, operationId];
-      // A retry after a lost confirmation may find no row. An undelivered
-      // change, even one awaiting expiry cleanup, must never count as cleared.
+      const params = [auth.profileId, auth.deviceId, to, operationId, command === 'supersede'];
+      // Both commands tolerate a lost confirmation. Only explicit supersession
+      // permits cancelling ciphertext before an ACK, even after its deadline.
       const allowed = await client.query(`
         SELECT 1 FROM denoti.devices
          WHERE profile_id = $1 AND id = $3 AND trusted_at IS NOT NULL AND revoked_at IS NULL
-           AND NOT EXISTS (SELECT 1 FROM denoti.sync_queue WHERE ${queueKey} AND ciphertext IS NOT NULL)
-      `, ids);
+           AND ($5::boolean OR NOT EXISTS (
+             SELECT 1 FROM denoti.sync_queue WHERE ${queueKey} AND ciphertext IS NOT NULL
+           ))
+      `, params);
       if (!allowed.rowCount) return false;
-      await client.query(`DELETE FROM denoti.sync_queue WHERE ${queueKey} AND receipt IS NOT NULL`, ids);
+      await client.query(`
+        DELETE FROM denoti.sync_queue WHERE ${queueKey} AND ($5::boolean OR receipt IS NOT NULL)
+      `, params);
       return true;
     });
   }

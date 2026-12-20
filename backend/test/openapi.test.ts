@@ -13,25 +13,110 @@ function schema(name: string) {
   return ajv.compile(definition);
 }
 
-test('OpenAPI limits the surface to status, login, account metadata and the authenticated relay', () => {
+test('OpenAPI limits the surface to status, login, device trust, account metadata and relay', () => {
   assert.equal(api.openapi, '3.1.0');
+  assert.equal(api.info.version, '1.2.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
-    '/v1/auth/providers', '/v1/auth/start', '/v1/devices', '/v1/me', '/v1/session', '/v1/sync',
+    '/v1/auth/providers', '/v1/auth/start', '/v1/devices', '/v1/me', '/v1/session',
+    '/v1/session/refresh-token', '/v1/session/rotate', '/v1/sync', '/v1/trust',
+    '/v1/trust/approve', '/v1/trust/{deviceId}',
   ]);
   assert.deepEqual(api.paths?.['/healthz']?.get?.security, []);
   assert.ok(api.paths?.['/v1/sync']?.get?.responses?.['101']);
   assert.ok(api.paths?.['/v1/session']?.delete?.responses?.['204']);
   for (const [path, methods] of Object.entries(api.paths ?? {})) {
     if (path === '/healthz' || path.startsWith('/v1/auth/')) continue;
-    const operation = methods?.get ?? methods?.delete;
-    assert.ok(operation);
-    assert.equal(operation.security, undefined);
-    assert.equal(operation.requestBody, undefined);
-    assert.ok(operation.responses?.['401']);
-    assert.ok(operation.responses?.['403']);
+    assert.ok(methods);
+    for (const method of ['get', 'post', 'delete'] as const) {
+      const operation = methods[method];
+      if (!operation) continue;
+      if (path === '/v1/session/rotate') assert.deepEqual(operation.security, []);
+      else assert.equal(operation.security, undefined);
+      if (method !== 'post' || path === '/v1/session/refresh-token') {
+        assert.equal(operation.requestBody, undefined);
+      } else {
+        const body = operation.requestBody;
+        assert.ok(body && 'content' in body && body.required);
+        assert.deepEqual(Object.keys(body.content), ['application/json']);
+        for (const status of ['400', '413', '415']) assert.ok(operation.responses?.[status]);
+      }
+      assert.ok(operation.responses?.['401']);
+      assert.ok(operation.responses?.['403']);
+    }
   }
+  for (const path of ['/v1/devices', '/v1/sync']) {
+    assert.match(api.paths?.[path]?.get?.description ?? '', /довіреного пристрою/);
+  }
+});
+
+test('trusted device endpoints expose only public keys, never local secrets or comparison codes', () => {
+  const paths = api.paths!;
+  for (const operation of [paths['/v1/trust']?.post, paths['/v1/trust/approve']?.post,
+    paths['/v1/trust/{deviceId}']?.delete, paths['/v1/me']?.delete]) {
+    assert.ok(operation);
+    assert.ok(operation.responses?.['204']);
+    assert.ok(operation.responses?.['429']);
+    assert.ok(operation.responses?.['503']);
+  }
+  const param = paths['/v1/trust/{deviceId}']?.delete?.parameters?.[0];
+  assert.ok(param && 'name' in param && param.name === 'deviceId' && param.required && param.in === 'path');
+  const publicKey = Buffer.alloc(32, 7).toString('base64url');
+  const deviceId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const entry = { id: deviceId, platform: 'ios', publicKey, trusted: false };
+  const response = paths['/v1/trust']?.get?.responses?.['200'];
+  assert.ok(response && 'content' in response);
+  const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
+  assert.ok(devices({ devices: [entry] }));
+  assert.ok(!devices({ devices: [{ ...entry, privateKey: publicKey }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: 1 }] }));
+  assert.ok(!schema('Devices')({ devices: [entry] }));
+  for (const [path, fields] of [['/v1/trust', { publicKey }], ['/v1/trust/approve', { deviceId, publicKey }]] as const) {
+    const operation = paths[path]?.post;
+    assert.ok(operation?.responses?.['409']);
+    const body = operation.requestBody;
+    assert.ok(body && 'content' in body);
+    const validate = ajv.compile(body.content['application/json']?.schema as SchemaObject);
+    assert.ok(validate(fields));
+    assert.ok(!validate({ ...fields, code: '123456789012' }));
+    assert.ok(!validate({ ...fields, deviceId: 'x' }));
+    for (const key of ['A'.repeat(43), 'B'.repeat(43), publicKey + '=', publicKey.slice(1), null]) {
+      assert.ok(!validate({ ...fields, publicKey: key }));
+    }
+  }
+  assert.ok(!schema('TrustApproval')({ publicKey }));
+  assert.ok(!schema('TrustEnrollment')({ publicKey, deviceId }));
+});
+
+test('rotation uses one refresh token in JSON and returns an entirely new grant', () => {
+  const paths = api.paths!;
+  const issue = paths['/v1/session/refresh-token']?.post;
+  assert.ok(issue?.responses?.['409']);
+  const first = issue.responses['200'];
+  assert.ok(first && 'content' in first);
+  const validateFirst = ajv.compile(first.content?.['application/json']?.schema as SchemaObject);
+  const rotation = paths['/v1/session/rotate']?.post;
+  const request = rotation?.requestBody;
+  const response = rotation?.responses?.['200'];
+  assert.ok(request && 'content' in request);
+  assert.ok(response && 'content' in response);
+  const validateRequest = ajv.compile(request.content['application/json']?.schema as SchemaObject);
+  const validateGrant = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
+  const refreshToken = Buffer.alloc(32, 3).toString('base64url');
+  const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const grant = { token: Buffer.alloc(32, 8).toString('base64url'), sessionId: id, deviceId: id,
+    profileId: id, expiresAt: '2026-12-20T12:00:00.000Z' };
+  for (const validate of [validateFirst, validateRequest]) {
+    assert.ok(validate({ refreshToken }));
+    assert.ok(!validate({ refreshToken, ...grant }));
+    assert.ok(!validate({ refreshToken: 'B'.repeat(43) }));
+    assert.ok(!validate({ token: refreshToken }));
+  }
+  assert.ok(validateGrant({ ...grant, refreshToken }));
+  assert.ok(!validateGrant({ ...grant }));
+  assert.ok(!validateGrant({ ...grant, refreshToken, privateKey: 'never' }));
+  assert.ok(!schema('AuthResult')({ ...grant, refreshToken }));
 });
 
 test('auth distinguishes anonymous login, proof of a second identity and explicit linking', () => {

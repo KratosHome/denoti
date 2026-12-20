@@ -108,7 +108,83 @@ class StringsUk extends Strings {
 
   @override
   String get authSessionHint =>
-      'Вхід діє до закриття застосунку або завершення сесії.';
+      'Щоб залишатися в профілі, підтвердь довіру до цього пристрою.';
+
+  @override
+  String get trustTitle => 'Довірені пристрої';
+
+  @override
+  String get trustStart => 'Підключити цей пристрій';
+
+  @override
+  String get trustIntro =>
+      'Перший пристрій стає довіреним. Для наступних звір код на обох пристроях.';
+
+  @override
+  String get trustHere => 'Цей пристрій';
+
+  @override
+  String get trustWaiting => 'Очікує підтвердження';
+
+  @override
+  String get trustReady => 'Довірений';
+
+  @override
+  String get trustCheck => 'Звірити код';
+
+  @override
+  String get trustCodeInfo =>
+      'Відкрий цей розділ на іншому пристрої та вибери поточний. Підтвердь лише за повного збігу цифр.';
+
+  @override
+  String get trustMatch => 'Коди збігаються';
+
+  @override
+  String get trustRefresh => 'Оновити список';
+
+  @override
+  String get trustPending =>
+      'Підтвердь код на довіреному пристрої протягом 5 хвилин, потім онови список.';
+
+  @override
+  String get trustRevoke => 'Відкликати доступ';
+
+  @override
+  String get trustRevokeHint =>
+      'Сесію буде завершено. Для повторного підключення потрібно ще раз звірити код.';
+
+  @override
+  String get trustReset => 'Змінити ключ пристрою';
+
+  @override
+  String get trustResetHint =>
+      'Поточний ключ і сесію буде видалено. Увійди знову, щоб створити новий ключ.';
+
+  @override
+  String get trustDelete => 'Видалити профіль';
+
+  @override
+  String get trustDeleteHint =>
+      'Профіль, способи входу й сесії на всіх пристроях буде видалено назавжди. Локальні записи залишаться.';
+
+  @override
+  String get trustError =>
+      'Не вдалося підтвердити доступ. Онови список і спробуй ще раз.';
+
+  @override
+  String get trustVaultError =>
+      'Захищене сховище недоступне. Розблокуй пристрій і спробуй ще раз.';
+
+  @override
+  String get trustBackup =>
+      'На цьому пристрої зашифрована копія поки недоступна. Підключитися без копії?';
+
+  @override
+  String get trustLinked => 'Код звірено';
+
+  @override
+  String get trustSignOutHint =>
+      'Вихід видалить ключ цього пристрою. Локальні записи залишаться.';
 
   @override
   String get backupTitle => 'Зашифрована копія';

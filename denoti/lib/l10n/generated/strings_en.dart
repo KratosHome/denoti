@@ -109,7 +109,83 @@ class StringsEn extends Strings {
 
   @override
   String get authSessionHint =>
-      'You’ll stay signed in until you close the app or the session ends.';
+      'To stay signed in, confirm that you trust this device.';
+
+  @override
+  String get trustTitle => 'Trusted devices';
+
+  @override
+  String get trustStart => 'Connect this device';
+
+  @override
+  String get trustIntro =>
+      'Your first device is trusted automatically. To add another, compare the code on both devices.';
+
+  @override
+  String get trustHere => 'This device';
+
+  @override
+  String get trustWaiting => 'Awaiting confirmation';
+
+  @override
+  String get trustReady => 'Trusted';
+
+  @override
+  String get trustCheck => 'Compare code';
+
+  @override
+  String get trustCodeInfo =>
+      'Open this section on the other device and select this one. Confirm only if every digit matches.';
+
+  @override
+  String get trustMatch => 'Codes match';
+
+  @override
+  String get trustRefresh => 'Refresh list';
+
+  @override
+  String get trustPending =>
+      'Confirm the code on a trusted device within 5 minutes, then refresh the list.';
+
+  @override
+  String get trustRevoke => 'Revoke access';
+
+  @override
+  String get trustRevokeHint =>
+      'This will end the session. You’ll need to compare codes again to reconnect.';
+
+  @override
+  String get trustReset => 'Change device key';
+
+  @override
+  String get trustResetHint =>
+      'This will delete the current key and end the session. Sign in again to create a new key.';
+
+  @override
+  String get trustDelete => 'Delete profile';
+
+  @override
+  String get trustDeleteHint =>
+      'This will permanently delete your profile, sign-in methods and sessions on all devices. Your local entries will stay on your devices.';
+
+  @override
+  String get trustError =>
+      'Couldn’t verify access. Refresh the list and try again.';
+
+  @override
+  String get trustVaultError =>
+      'Secure storage is unavailable. Unlock your device and try again.';
+
+  @override
+  String get trustBackup =>
+      'Encrypted backups aren’t available on this device yet. Connect without a backup?';
+
+  @override
+  String get trustLinked => 'Code verified';
+
+  @override
+  String get trustSignOutHint =>
+      'Signing out will delete this device’s key. Your local entries will stay on this device.';
 
   @override
   String get backupTitle => 'Encrypted backup';

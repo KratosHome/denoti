@@ -109,7 +109,83 @@ class StringsFr extends Strings {
 
   @override
   String get authSessionHint =>
-      'La connexion reste active jusqu’à la fermeture de l’appli ou la fin de la session.';
+      'Pour rester connecté, confirme que tu fais confiance à cet appareil.';
+
+  @override
+  String get trustTitle => 'Appareils de confiance';
+
+  @override
+  String get trustStart => 'Connecter cet appareil';
+
+  @override
+  String get trustIntro =>
+      'Ton premier appareil est automatiquement approuvé. Pour en ajouter un autre, compare le code sur les deux appareils.';
+
+  @override
+  String get trustHere => 'Cet appareil';
+
+  @override
+  String get trustWaiting => 'En attente de confirmation';
+
+  @override
+  String get trustReady => 'Approuvé';
+
+  @override
+  String get trustCheck => 'Comparer le code';
+
+  @override
+  String get trustCodeInfo =>
+      'Ouvre cette rubrique sur l’autre appareil et sélectionne celui-ci. Confirme uniquement si tous les chiffres correspondent.';
+
+  @override
+  String get trustMatch => 'Les codes correspondent';
+
+  @override
+  String get trustRefresh => 'Actualiser la liste';
+
+  @override
+  String get trustPending =>
+      'Confirme le code sur un appareil de confiance dans les 5 minutes, puis actualise la liste.';
+
+  @override
+  String get trustRevoke => 'Révoquer l’accès';
+
+  @override
+  String get trustRevokeHint =>
+      'La session prendra fin. Pour te reconnecter, tu devras à nouveau comparer les codes.';
+
+  @override
+  String get trustReset => 'Changer la clé de l’appareil';
+
+  @override
+  String get trustResetHint =>
+      'La clé actuelle sera supprimée et la session prendra fin. Reconnecte-toi pour créer une nouvelle clé.';
+
+  @override
+  String get trustDelete => 'Supprimer le profil';
+
+  @override
+  String get trustDeleteHint =>
+      'Ton profil, tes méthodes de connexion et tes sessions sur tous les appareils seront définitivement supprimés. Tes entrées locales seront conservées.';
+
+  @override
+  String get trustError =>
+      'Impossible de confirmer l’accès. Actualise la liste et réessaie.';
+
+  @override
+  String get trustVaultError =>
+      'Le stockage sécurisé est indisponible. Déverrouille ton appareil et réessaie.';
+
+  @override
+  String get trustBackup =>
+      'Les sauvegardes chiffrées ne sont pas encore disponibles sur cet appareil. Continuer sans sauvegarde ?';
+
+  @override
+  String get trustLinked => 'Code vérifié';
+
+  @override
+  String get trustSignOutHint =>
+      'La déconnexion supprimera la clé de cet appareil. Tes entrées locales seront conservées.';
 
   @override
   String get backupTitle => 'Sauvegarde chiffrée';

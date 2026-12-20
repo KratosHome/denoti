@@ -1,0 +1,205 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { test, type TestContext } from 'node:test';
+import { WebSocket } from 'ws';
+import { buildApp } from '../src/app.js';
+import type { Principal, TrustStore } from '../src/store.js';
+import { noTrust } from './trust_fixture.js';
+
+const opaque = (n: number) => Buffer.alloc(32, n).toString('base64url');
+const phone = { profileId: randomUUID(), deviceId: randomUUID(), sessionId: randomUUID() };
+const mac = { ...phone, deviceId: randomUUID(), sessionId: randomUUID() };
+const foreign = { profileId: randomUUID(), deviceId: randomUUID(), sessionId: randomUUID() };
+const sessions = new Map([phone, mac, foreign].map((p, i) => [opaque(i + 1), p]));
+const bearer = (n: number) => ({ authorization: 'Bearer ' + opaque(n) });
+const target = { deviceId: mac.deviceId, publicKey: opaque(4) };
+const refreshToken = opaque(5);
+const grant = { ...phone, sessionId: randomUUID(), token: opaque(6), refreshToken: opaque(7),
+  expiresAt: new Date(Date.now() + 3600000).toISOString() };
+const rotate = '/v1/session/rotate';
+const renew = '/v1/session/refresh-token';
+
+async function suite(t: TestContext) {
+  const trusted = new Set<Principal>([phone, foreign]);
+  const renewed: Principal = { ...phone, sessionId: grant.sessionId };
+  const calls: string[] = [];
+  let rotated = false;
+  const store: TrustStore = {
+    ...noTrust,
+    async authenticate(token) {
+      if (rotated && token === grant.token) return renewed;
+      if (rotated && token === opaque(1)) return null;
+      return sessions.get(token) ?? null;
+    },
+    async active() { return true; },
+    async trusted(p) { return trusted.has(p); },
+    async providers() { return []; },
+    async devices() { return []; },
+    async signIn() { throw new Error('No test provider'); },
+    async link() { return false; },
+    async revoke() {},
+    async trustDevices(p) {
+      return p.profileId !== phone.profileId ? [] : [
+        { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: trusted.has(mac) },
+      ];
+    },
+    async enroll(p, key) {
+      calls.push('enroll');
+      return p === mac && key === target.publicKey;
+    },
+    async approve(p, id, key) {
+      calls.push('approve');
+      if (p !== phone || id !== mac.deviceId || key !== target.publicKey) return false;
+      trusted.add(mac);
+      return true;
+    },
+    async renew(p) {
+      calls.push('renew');
+      return p === phone ? refreshToken : null;
+    },
+    async rotate(value) {
+      calls.push('rotate');
+      if (value === opaque(8)) throw new Error('Sensitive error ' + value);
+      if (value !== refreshToken || rotated) return null;
+      rotated = true;
+      trusted.delete(phone);
+      trusted.add(renewed);
+      return grant;
+    },
+    async revokeDevice(p, id) {
+      calls.push('revoke');
+      return p === phone && id === mac.deviceId;
+    },
+    async deleteProfile(p) {
+      calls.push('delete');
+      return p === phone || p === renewed;
+    },
+  };
+  const app = await buildApp(store);
+  const sockets = new Set<WebSocket>();
+  t.after(async () => {
+    for (const ws of sockets) ws.terminate();
+    await app.close();
+  });
+  function socket(base: string, account: number) {
+    const ws = new WebSocket(base.replace('http:', 'ws:') + '/v1/sync', { headers: bearer(account) });
+    sockets.add(ws);
+    return ws;
+  }
+  const post = (url: string, payload?: object, headers: Record<string, string> = bearer(1)) =>
+    app.inject({ method: 'POST', url, payload, headers });
+  const del = (url: string, headers: Record<string, string> = bearer(1)) =>
+    app.inject({ method: 'DELETE', url, headers });
+  return { app, calls, post, del, socket };
+}
+
+test('trust routes require native bearer requests and reject unrecognized request data', async t => {
+  const { app, post, del, calls } = await suite(t);
+  const path = '/v1/trust/' + mac.deviceId;
+  for (const [headers, expected] of [
+    [{}, 401], [bearer(9), 401], [{ ...bearer(1), origin: 'https://site.invalid' }, 403],
+    [{ ...bearer(1), 'sec-fetch-site': 'same-origin' }, 403],
+  ] as const) {
+    assert.equal((await app.inject({ url: '/v1/trust', headers })).statusCode, expected);
+    assert.equal((await post('/v1/trust', { publicKey: target.publicKey }, headers)).statusCode, expected);
+    assert.equal((await post('/v1/trust/approve', target, headers)).statusCode, expected);
+    assert.equal((await post(renew, undefined, headers)).statusCode, expected);
+    assert.equal((await del(path, headers)).statusCode, expected);
+    assert.equal((await del('/v1/me', headers)).statusCode, expected);
+  }
+  for (const payload of [
+    {}, [], { publicKey: opaque(0) }, { publicKey: 'Z'.repeat(43) }, { publicKey: null },
+    { publicKey: target.publicKey, seed: 'private' }, { publicKey: 'too short' },
+  ]) {
+    assert.equal((await post('/v1/trust', payload)).statusCode, 400);
+  }
+  for (const payload of [
+    { ...target, code: 'private' }, { ...target, deviceId: 'bad' },
+    { ...target, deviceId: phone.deviceId }, { ...target, publicKey: opaque(0) },
+  ]) {
+    assert.equal((await post('/v1/trust/approve', payload)).statusCode, 400);
+  }
+  assert.equal((await post(renew, { anything: true })).statusCode, 400);
+  assert.equal((await del('/v1/trust/' + phone.deviceId)).statusCode, 400);
+  assert.equal((await del('/v1/trust/invalid')).statusCode, 400);
+  assert.equal((await del('/v1/me?token=secret')).statusCode, 400);
+  assert.equal((await app.inject({ url: '/v1/me', method: 'DELETE', headers: bearer(1),
+    payload: { secret: 'private' } })).statusCode, 400);
+  assert.deepEqual(calls, []);
+});
+
+test('only the trusted owner can approve the exact key or manage the profile', async t => {
+  const { app, post, del } = await suite(t);
+  assert.equal((await post('/v1/trust', { publicKey: target.publicKey }, bearer(2))).statusCode, 204);
+  assert.equal((await post('/v1/trust', { publicKey: opaque(9) }, bearer(2))).statusCode, 409);
+  const roster = () => app.inject({ url: '/v1/trust', headers: bearer(1) });
+  const pending = await roster();
+  assert.equal(pending.headers['cache-control'], 'no-store');
+  assert.deepEqual(pending.json(), { devices: [
+    { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: false },
+  ] });
+  assert.deepEqual((await app.inject({ url: '/v1/trust', headers: bearer(3) })).json(), { devices: [] });
+  assert.equal((await post('/v1/trust/approve', target, bearer(3))).statusCode, 409);
+  assert.equal((await post('/v1/trust/approve', { ...target, publicKey: opaque(9) })).statusCode, 409);
+  assert.equal((await post('/v1/trust/approve', { ...target, deviceId: phone.deviceId }, bearer(2))).statusCode, 409);
+  assert.equal((await post(renew, undefined, bearer(2))).statusCode, 409);
+  assert.equal((await del('/v1/trust/' + phone.deviceId, bearer(2))).statusCode, 403);
+  assert.equal((await del('/v1/trust/' + mac.deviceId, bearer(3))).statusCode, 403);
+  assert.equal((await del('/v1/me', bearer(2))).statusCode, 403);
+  for (const url of ['/v1/devices', '/v1/sync']) {
+    assert.equal((await app.inject({ url, headers: bearer(2) })).statusCode, 403);
+  }
+  assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+  assert.equal((await roster()).json().devices[0].trusted, true);
+  assert.equal((await app.inject({ url: '/v1/devices', headers: bearer(2) })).statusCode, 200);
+});
+
+test('refresh credentials stay out of URLs, headers, cache and error details', async t => {
+  const { post, calls } = await suite(t);
+  assert.equal((await post(rotate, { refreshToken })).statusCode, 400);
+  assert.equal((await post(rotate + '?token=secret', { refreshToken }, {})).statusCode, 400);
+  assert.equal((await post(rotate, { refreshToken }, { origin: 'https://site.invalid' })).statusCode, 403);
+  for (const payload of [{ refreshToken: 'bad' }, { refreshToken, token: opaque(8) }, {}]) {
+    assert.equal((await post(rotate, payload, {})).statusCode, 400);
+  }
+  assert.deepEqual(calls, []);
+  const initial = await post(renew);
+  assert.equal(initial.headers['cache-control'], 'no-store');
+  assert.deepEqual(initial.json(), { refreshToken });
+  const success = await post(rotate, { refreshToken }, {});
+  assert.equal(success.headers['cache-control'], 'no-store');
+  assert.deepEqual(success.json(), grant);
+  const replay = await post(rotate, { refreshToken }, {});
+  assert.equal(replay.statusCode, 401);
+  assert.deepEqual(replay.json(), { error: 'unauthorized' });
+  const failure = await post(rotate, { refreshToken: opaque(8) }, {});
+  assert.equal(failure.statusCode, 503);
+  assert.deepEqual(failure.json(), { error: 'unavailable' });
+});
+
+test('pending relay upgrades fail and revocation, rotation and deletion close only affected sockets',
+  { timeout: 10000 }, async t => {
+    const { app, socket, post, del } = await suite(t);
+    const base = await app.listen({ host: '127.0.0.1', port: 0 });
+    await assert.rejects(once(socket(base, 2), 'open'), /response: 403/);
+    assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+    const phoneWs = socket(base, 1);
+    const macWs = socket(base, 2);
+    const otherWs = socket(base, 3);
+    await Promise.all([phoneWs, macWs, otherWs].map(ws => once(ws, 'open')));
+    const macClosed = once(macWs, 'close');
+    assert.equal((await del('/v1/trust/' + mac.deviceId)).statusCode, 204);
+    assert.equal((await macClosed)[0], 1008);
+    assert.equal(phoneWs.readyState, WebSocket.OPEN);
+    const phoneClosed = once(phoneWs, 'close');
+    assert.equal((await post(rotate, { refreshToken }, {})).statusCode, 200);
+    assert.equal((await phoneClosed)[0], 1008);
+    await assert.rejects(once(socket(base, 1), 'open'), /response: 401/);
+    const replacement = socket(base, 6);
+    await once(replacement, 'open');
+    const closed = once(replacement, 'close');
+    assert.equal((await del('/v1/me', bearer(6))).statusCode, 204);
+    assert.equal((await closed)[0], 1008);
+    assert.equal(otherWs.readyState, WebSocket.OPEN);
+  });

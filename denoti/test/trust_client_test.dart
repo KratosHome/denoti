@@ -1,0 +1,334 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:denoti/sync/auth_client.dart';
+import 'package:denoti/sync/trust_client.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _profile = '00b00e0f-2ca3-4020-842e-d70bf16de127';
+const _phone = '06435020-8e10-4a2b-8fdf-5435ded4142c';
+const _mac = '5ebda94e-e5e0-450f-a782-e0d9b8760b58';
+const _session = '62063049-af13-4b40-9160-5eab4e951c2a';
+const _phoneKey = '-6Q2tMinjhlzlbhqwdHHnar3l31F2pclpd8IcbcfHhQ';
+const _macKey = '_vSnTAMzZUXdUfF2dzrtIzBChiZl_jY6eeZ1jWmPug8';
+const _device = {
+  'id': _mac,
+  'platform': 'macos',
+  'publicKey': _macKey,
+  'trusted': false,
+};
+String _opaque(int byte) =>
+    base64Url.encode(List.filled(32, byte)).replaceAll('=', '');
+final _token = _opaque(1);
+final _refresh = _opaque(2);
+TrustDevice _peer(String id, String key) =>
+    TrustDevice(id: id, platform: 'macos', publicKey: key, trusted: true);
+
+class _Loopback extends HttpOverrides {}
+
+class _Service {
+  _Service(Uri origin)
+    : api = TrustClient(origin: origin, allowInsecureLoopback: true);
+  final TrustClient api;
+  int status = 200;
+  Object? response;
+  final calls = <({String method, String url, String? auth, Object? body})>[];
+  Future<void> handle(HttpRequest request) async {
+    final body = await utf8.decoder.bind(request).join();
+    calls.add((
+      method: request.method,
+      url: request.uri.toString(),
+      auth: request.headers.value('authorization'),
+      body: body.isEmpty ? null : jsonDecode(body),
+    ));
+    final out = request.response..statusCode = status;
+    if (status == 307) out.headers.set('location', '/unexpected');
+    if (status != 204) out.write(jsonEncode(response));
+    await out.close();
+  }
+}
+
+void _httpTest(String name, Future<void> Function(_Service) run) {
+  test(name, () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final service = _Service(Uri.parse('http://127.0.0.1:${server.port}'));
+    server.listen(service.handle);
+    await HttpOverrides.runWithHttpOverrides(() => run(service), _Loopback());
+  });
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'X25519 and HKDF agree with an independent Web Crypto test vector',
+    () async {
+      final a = await DeviceKeys.restore(
+        'UF-a9sZDgn4khflagRo-X1-MQOILEPvoO9E4XE_I-2M',
+      );
+      final b = await DeviceKeys.restore(
+        'sDNcUVEwt_b6KINeNuRyPmewsTip-SY6k1lSgW-HQmk',
+      );
+      expect(a.publicKey, _phoneKey);
+      expect(b.publicKey, _macKey);
+      final left = await a.pair(_profile, _phone, _peer(_mac, b.publicKey));
+      final right = await b.pair(_profile, _mac, _peer(_phone, a.publicKey));
+      expect(right.code, left.code);
+      expect(right.pairKey, left.pairKey);
+      expect(left.code, '980003473287');
+      expect(
+        base64Url.encode(left.pairKey),
+        '9KMVnHb6KlxeIZxR8cDfOcQiQGz_LXAH-okaRoGQX6w=',
+      );
+    },
+  );
+
+  test(
+    'Pair keys bind profile, device IDs and public keys across restarts',
+    () async {
+      final a = await DeviceKeys.generate();
+      final b = await DeviceKeys.generate();
+      final mac = _peer(_mac, b.publicKey);
+      final restored = await DeviceKeys.restore(a.seed);
+      final original = await restored.pair(_profile, _phone, mac);
+      final reverse = await b.pair(_profile, _mac, _peer(_phone, a.publicKey));
+      expect(original.pairKey, reverse.pairKey);
+      expect(original.code, reverse.code);
+      expect(original.code, matches(RegExp(r'^[0-9]{12}$')));
+      for (final other in [
+        await a.pair(_session, _phone, mac),
+        await a.pair(_profile, _session, mac),
+        await a.pair(_profile, _phone, _peer(_session, b.publicKey)),
+        await a.pair(_profile, _phone, _peer(_mac, _macKey)),
+      ]) {
+        expect(other.pairKey, isNot(original.pairKey));
+      }
+    },
+  );
+
+  test(
+    'Rejects self pairing, malformed keys and all-zero shared secrets',
+    () async {
+      final key = await DeviceKeys.generate();
+      for (final seed in [_opaque(0), 'malformed', 'B' * 43]) {
+        await expectLater(
+          DeviceKeys.restore(seed),
+          throwsA(AuthFailure.invalid),
+        );
+      }
+      final lowOrder = base64Url
+          .encode([1, ...List.filled(31, 0)])
+          .replaceAll('=', '');
+      for (final peer in [
+        _peer(_phone, _macKey),
+        _peer(_mac, key.publicKey),
+        _peer('bad', _macKey),
+        _peer(_mac, ''),
+        _peer(_mac, _opaque(0)),
+        _peer(_mac, _opaque(255)),
+        _peer(_mac, lowOrder),
+      ]) {
+        await expectLater(
+          key.pair(_profile, _phone, peer),
+          throwsA(AuthFailure.invalid),
+        );
+      }
+    },
+  );
+
+  test(
+    'Vault preserves the raw record, limits UTF-8 and fails closed on lock',
+    () async {
+      const channel = MethodChannel('app.denoti.journal/device_vault');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      const vault = DeviceVault();
+      String? data;
+      var locked = false;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (locked) {
+          throw PlatformException(code: 'unavailable', message: 'sensitive');
+        }
+        switch (call.method) {
+          case 'read':
+            expect(call.arguments, isNull);
+            return data;
+          case 'write':
+            data = call.arguments as String;
+            return null;
+          case 'clear':
+            expect(call.arguments, isNull);
+            data = null;
+            return null;
+          default:
+            throw MissingPluginException();
+        }
+      });
+      expect(await vault.read(), isNull);
+      final value = 'Ж' * 32768;
+      await vault.write(value);
+      expect(await vault.read(), value);
+      await expectLater(vault.write('${value}x'), throwsA(AuthFailure.invalid));
+      locked = true;
+      await expectLater(vault.read(), throwsA(AuthFailure.unavailable));
+      await expectLater(vault.clear(), throwsA(AuthFailure.unavailable));
+      expect(data, value);
+      locked = false;
+      await vault.clear();
+      await vault.clear();
+      expect(await vault.read(), isNull);
+      data = '';
+      await expectLater(vault.read(), throwsA(AuthFailure.invalid));
+    },
+  );
+
+  test('Service must be an HTTPS origin or an explicitly enabled loopback', () {
+    for (final url in [
+      'http://127.0.0.1',
+      'https://example.org/path',
+      'http://example.org',
+      'https://u:p@example.org',
+      'https://example.org#token',
+      'https://example.org?search=1',
+    ]) {
+      expect(() => TrustClient(origin: Uri.parse(url)), throwsArgumentError);
+    }
+    expect(
+      () => TrustClient(
+        origin: Uri.parse('http://example.org'),
+        allowInsecureLoopback: true,
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  _httpTest('Trust API only sends public metadata on enroll and approve', (
+    s,
+  ) async {
+    s.response = {
+      'devices': [_device],
+    };
+    final peer = (await s.api.devices(_token)).single;
+    expect(peer.publicKey, _macKey);
+    expect(peer.trusted, isFalse);
+    s.status = 204;
+    await s.api.enroll(_token, _phoneKey);
+    await s.api.approve(_token, peer);
+    await s.api.revoke(_token, _mac);
+    await s.api.deleteProfile(_token);
+    expect(s.calls.map((c) => c.auth), everyElement('Bearer $_token'));
+    expect(s.calls.map((c) => '${c.method} ${c.url}'), [
+      'GET /v1/trust',
+      'POST /v1/trust',
+      'POST /v1/trust/approve',
+      'DELETE /v1/trust/$_mac',
+      'DELETE /v1/me',
+    ]);
+    expect(s.calls.map((c) => c.body), [
+      null,
+      {'publicKey': _phoneKey},
+      {'deviceId': _mac, 'publicKey': _macKey},
+      null,
+      null,
+    ]);
+  });
+
+  _httpTest(
+    'Refresh is issued with bearer, rotated without sending the bearer',
+    (s) async {
+      s.response = {'refreshToken': _refresh};
+      expect(await s.api.issueRefresh(_token), _refresh);
+      expect(s.calls.single.auth, 'Bearer $_token');
+      expect(s.calls.single.url, '/v1/session/refresh-token');
+      expect(s.calls.single.body, isNull);
+      final grant = {
+        'token': _opaque(3),
+        'profileId': _profile,
+        'deviceId': _phone,
+        'sessionId': _session,
+        'refreshToken': _opaque(4),
+        'expiresAt': DateTime.now()
+            .toUtc()
+            .add(const Duration(hours: 1))
+            .toIso8601String(),
+      };
+      s.response = grant;
+      final result = await s.api.rotate(_refresh);
+      expect(s.calls.last.body, {'refreshToken': _refresh});
+      expect(s.calls.last.auth, isNull);
+      expect(s.calls.last.url, '/v1/session/rotate');
+      expect(result.grant.deviceId, _phone);
+      expect(result.grant.profileId, _profile);
+      expect(result.grant.sessionId, _session);
+      expect(result.grant.token, grant['token']);
+      expect(result.refreshToken, grant['refreshToken']);
+      for (final invalid in [
+        {'refreshToken': _refresh},
+        {'token': _opaque(4)},
+        {'sessionId': 'bad'},
+        {'expiresAt': '2001-01-01T00:00:00.000Z'},
+        {'other': 'unexpected'},
+      ]) {
+        s.response = {...grant, ...invalid};
+        await expectLater(s.api.rotate(_refresh), throwsA(AuthFailure.invalid));
+      }
+    },
+  );
+
+  _httpTest(
+    'Malformed requests never leave the client and ambiguous lists fail',
+    (s) async {
+      await expectLater(
+        s.api.revoke(_token, '../x'),
+        throwsA(AuthFailure.invalid),
+      );
+      await expectLater(
+        s.api.enroll(_token, 'bad'),
+        throwsA(AuthFailure.invalid),
+      );
+      await expectLater(s.api.rotate('bad'), throwsA(AuthFailure.invalid));
+      await expectLater(
+        s.api.deleteProfile('bad'),
+        throwsA(AuthFailure.unauthorized),
+      );
+      expect(s.calls, isEmpty);
+      for (final invalid in [
+        {..._device, 'trusted': 'yes'},
+        {..._device, 'id': 'bad'},
+        {..._device, 'platform': 'web'},
+        {..._device, 'publicKey': 'bad'},
+        {..._device, 'id': _phone},
+        {..._device, 'publicKey': _phoneKey},
+      ]) {
+        s.response = {
+          'devices': [_device, invalid],
+        };
+        await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+      }
+    },
+  );
+
+  _httpTest(
+    'Server failures and redirection never echo secrets or retry rotation',
+    (s) async {
+      s.response = {'data': 'sensitive'};
+      for (final (status, error) in [
+        (400, AuthFailure.invalid),
+        (401, AuthFailure.unauthorized),
+        (403, AuthFailure.conflict),
+        (409, AuthFailure.conflict),
+        (503, AuthFailure.unavailable),
+        (307, AuthFailure.unavailable),
+      ]) {
+        s.status = status;
+        await expectLater(s.api.rotate(_refresh), throwsA(error));
+      }
+      expect(s.calls, hasLength(6));
+      s.status = 200;
+      s.response = {'data': 'a' * 65536};
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    },
+  );
+}

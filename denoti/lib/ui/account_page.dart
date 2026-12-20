@@ -7,14 +7,36 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/generated/strings.dart';
 import '../sync/auth_client.dart';
 import '../sync/sync_api.dart';
+import '../sync/sync_exchange.dart';
+import '../sync/trust_client.dart';
+import '../sync/trusted_session.dart';
+import 'native_services.dart';
+import 'protection.dart';
+import 'protection_page.dart';
+
+part 'trusted_devices.dart';
 
 const _names = {'apple': 'Apple', 'google': 'Google', 'microsoft': 'Microsoft'};
 const _mint = Color(0xff76ddc1);
 const _muted = Color(0xffbdc4dd);
 
-/// Owned by the journal shell. No credentials are persisted or sent to the journal.
+/// Owned by the journal shell. The journal database never receives credentials.
 class AccountSession extends ChangeNotifier {
-  AccountSession(this.client);
+  AccountSession(this.client, {this.trust});
+
+  factory AccountSession.configured() {
+    final client = AuthClient.configured();
+    return AccountSession(
+      client,
+      trust: client == null
+          ? null
+          : TrustedSession(
+              api: TrustClient(origin: client.origin),
+              origin: client.origin,
+            ),
+    );
+  }
+  final TrustedSession? trust;
   final AuthClient? client;
   String? _token;
   Timer? _expiry;
@@ -59,6 +81,7 @@ class AccountPage extends StatefulWidget {
 class _AccountPageState extends State<AccountPage> {
   final _code = TextEditingController();
   AccountSession get _session => widget.session;
+  TrustedSession? get _trust => _session.trust;
   AuthClient get _client => _session.client!;
   Set<String>? _available;
   Set<String> _linked = {};
@@ -93,6 +116,7 @@ class _AccountPageState extends State<AccountPage> {
     setState(() {
       _reset();
       _linked = {};
+      if (_trust?.enrolled == true) _available = null;
       _message = (s) => s.authSessionEnded;
     });
   }
@@ -100,6 +124,7 @@ class _AccountPageState extends State<AccountPage> {
   Future<void> _run(
     Future<void> Function() action, {
     bool signingOut = false,
+    bool managing = false,
   }) async {
     if (_busy) return;
     setState(() {
@@ -113,7 +138,17 @@ class _AccountPageState extends State<AccountPage> {
       _reset();
       if (error == AuthFailure.unauthorized ||
           error == SyncFailure.unauthorized) {
-        _session._set(null);
+        final account = _session;
+        account._set(null);
+        try {
+          await account.trust?.forget();
+        } on VaultFailure {
+          _message = (s) => s.trustVaultError;
+        }
+      } else if (error is VaultFailure) {
+        _message = (s) => s.trustVaultError;
+      } else if (managing) {
+        _message = (s) => s.trustError;
       } else if (error == AuthFailure.conflict) {
         _message = (s) => s.authConflict;
       } else if (error != AuthFailure.cancelled) {
@@ -128,6 +163,11 @@ class _AccountPageState extends State<AccountPage> {
     _available = null;
     final providers = await _client.providers();
     if (!mounted) return;
+    if (!_session.connected && _trust != null) {
+      final restored = await _trust!.restore();
+      if (!mounted) return;
+      if (restored != null) _session._set(restored);
+    }
     final token = _session._token;
     if (token != null) await _refresh(token);
     _available = providers;
@@ -135,6 +175,8 @@ class _AccountPageState extends State<AccountPage> {
 
   Future<void> _refresh(String token) async {
     final methods = await _client.linkedProviders(token);
+    if (!mounted || token != _session._token) return;
+    await _trust?.refreshDevices();
     if (mounted && token == _session._token) _linked = methods;
   }
 
@@ -166,6 +208,7 @@ class _AccountPageState extends State<AccountPage> {
       return;
     }
     _reset();
+    _trust?.begin(result);
     _session._set(result);
     _linked = {flow.provider};
     final available = _available;
@@ -182,11 +225,26 @@ class _AccountPageState extends State<AccountPage> {
     _reset();
   });
 
-  Future<void> _signOut() => _run(() async {
+  Future<void> _signOut({bool changeKey = false}) => _run(() async {
     final account = _session;
+    final s = Strings.of(context);
+    if (account.trust?.enrolled == true &&
+        !await _confirm(
+          title: changeKey ? s.trustReset : s.authSignOut,
+          details: changeKey ? s.trustResetHint : s.trustSignOutHint,
+        )) {
+      return;
+    }
+    if (!mounted || !account.connected) return;
     final token = account._token!;
     await _client.signOut(token);
-    if (token == account._token) account._set(null);
+    if (token == account._token) {
+      try {
+        await account.trust?.forget();
+      } finally {
+        account._set(null);
+      }
+    }
     if (mounted) _reset();
   }, signingOut: true);
 
@@ -254,7 +312,7 @@ class _AccountPageState extends State<AccountPage> {
                             s.authLocalInfo,
                             style: const TextStyle(color: _muted, height: 1.45),
                           ),
-                          if (connected)
+                          if (connected && _trust?.trusted != true)
                             Text(
                               s.authSessionHint,
                               style: const TextStyle(color: _muted),
@@ -273,13 +331,16 @@ class _AccountPageState extends State<AccountPage> {
                     ),
                   if (_busy)
                     const LinearProgressIndicator()
-                  else if (_session.client == null ||
-                      (_available?.isEmpty ?? false))
+                  else if (!connected &&
+                      (_session.client == null ||
+                          (_available?.isEmpty ?? false))) ...[
+                    Text(s.trustTitle, style: heading),
+                    Text(s.trustIntro, style: const TextStyle(color: _muted)),
                     Text(
                       s.authUnavailable,
                       style: const TextStyle(color: _muted),
-                    )
-                  else if (_available == null)
+                    ),
+                  ] else if (_available == null)
                     OutlinedButton(onPressed: _load, child: Text(s.retry))
                   else if (flow != null) ...[
                     Text(_names[flow.provider]!, style: heading),
@@ -336,6 +397,8 @@ class _AccountPageState extends State<AccountPage> {
                       child: Text(s.cancel),
                     ),
                   ] else ...[
+                    if (connected && _trust != null)
+                      ..._devicePanel(s, _trust!, heading),
                     if (connected && _linked.isNotEmpty) ...[
                       Text(s.authMethods, style: heading),
                       for (final id in _linked)
@@ -350,7 +413,8 @@ class _AccountPageState extends State<AccountPage> {
                           ],
                         ),
                     ],
-                    if (remaining!.isNotEmpty) ...[
+                    if (remaining!.isNotEmpty &&
+                        (!connected || (_trust?.canLink ?? true))) ...[
                       Text(
                         connected ? s.authLink : s.authSignIn,
                         style: heading,
@@ -369,8 +433,26 @@ class _AccountPageState extends State<AccountPage> {
                         ),
                     ],
                   ],
-                  if (connected && flow == null && !_busy)
+                  if (connected && flow == null && !_busy) ...[
+                    const Divider(),
+                    if (_trust?.trusted == true)
+                      TextButton.icon(
+                        key: const ValueKey('trust-reset'),
+                        onPressed: () => _signOut(changeKey: true),
+                        icon: const Icon(Icons.key_rounded),
+                        label: Text(s.trustReset),
+                      ),
                     TextButton(onPressed: _signOut, child: Text(s.authSignOut)),
+                    if (_trust?.trusted == true)
+                      TextButton(
+                        key: const ValueKey('trust-delete'),
+                        onPressed: _deleteProfile,
+                        child: Text(
+                          s.trustDelete,
+                          style: const TextStyle(color: Color(0xffffa1c2)),
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),

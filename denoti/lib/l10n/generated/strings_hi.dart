@@ -110,7 +110,83 @@ class StringsHi extends Strings {
 
   @override
   String get authSessionHint =>
-      'ऐप बंद करने या सेशन खत्म होने तक आप साइन इन रहेंगे।';
+      'साइन इन बने रहने के लिए पुष्टि करें कि आपको इस डिवाइस पर भरोसा है।';
+
+  @override
+  String get trustTitle => 'भरोसेमंद डिवाइस';
+
+  @override
+  String get trustStart => 'इस डिवाइस को जोड़ें';
+
+  @override
+  String get trustIntro =>
+      'पहला डिवाइस अपने आप भरोसेमंद बन जाता है। दूसरा डिवाइस जोड़ने के लिए दोनों डिवाइस पर कोड मिलाएँ।';
+
+  @override
+  String get trustHere => 'यह डिवाइस';
+
+  @override
+  String get trustWaiting => 'पुष्टि का इंतज़ार है';
+
+  @override
+  String get trustReady => 'भरोसेमंद';
+
+  @override
+  String get trustCheck => 'कोड मिलाएँ';
+
+  @override
+  String get trustCodeInfo =>
+      'दूसरे डिवाइस पर यह सेक्शन खोलें और मौजूदा डिवाइस चुनें। सभी अंक मिलने पर ही पुष्टि करें।';
+
+  @override
+  String get trustMatch => 'दोनों कोड एक जैसे हैं';
+
+  @override
+  String get trustRefresh => 'सूची रीफ़्रेश करें';
+
+  @override
+  String get trustPending =>
+      '5 मिनट के अंदर किसी भरोसेमंद डिवाइस पर कोड की पुष्टि करें, फिर सूची रीफ़्रेश करें।';
+
+  @override
+  String get trustRevoke => 'ऐक्सेस रद्द करें';
+
+  @override
+  String get trustRevokeHint =>
+      'सेशन खत्म हो जाएगा। दोबारा जुड़ने के लिए कोड फिर से मिलाने होंगे।';
+
+  @override
+  String get trustReset => 'डिवाइस की कुंजी बदलें';
+
+  @override
+  String get trustResetHint =>
+      'मौजूदा कुंजी हटा दी जाएगी और सेशन खत्म हो जाएगा। नई कुंजी बनाने के लिए दोबारा साइन इन करें।';
+
+  @override
+  String get trustDelete => 'प्रोफ़ाइल हटाएँ';
+
+  @override
+  String get trustDeleteHint =>
+      'आपकी प्रोफ़ाइल, साइन इन करने के तरीके और सभी डिवाइस के सेशन हमेशा के लिए हटा दिए जाएँगे। डिवाइस पर सहेजी गई प्रविष्टियाँ बनी रहेंगी।';
+
+  @override
+  String get trustError =>
+      'ऐक्सेस की पुष्टि नहीं हो सकी। सूची रीफ़्रेश करें और फिर से कोशिश करें।';
+
+  @override
+  String get trustVaultError =>
+      'सुरक्षित स्टोरेज उपलब्ध नहीं है। डिवाइस अनलॉक करें और फिर से कोशिश करें।';
+
+  @override
+  String get trustBackup =>
+      'इस डिवाइस पर अभी एन्क्रिप्ट किया हुआ बैकअप उपलब्ध नहीं है। बैकअप के बिना जुड़ें?';
+
+  @override
+  String get trustLinked => 'कोड का मिलान हो गया';
+
+  @override
+  String get trustSignOutHint =>
+      'साइन आउट करने से इस डिवाइस की कुंजी हट जाएगी। डिवाइस पर सहेजी गई प्रविष्टियाँ बनी रहेंगी।';
 
   @override
   String get backupTitle => 'एन्क्रिप्ट किया गया बैकअप';

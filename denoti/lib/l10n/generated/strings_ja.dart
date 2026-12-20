@@ -103,7 +103,77 @@ class StringsJa extends Strings {
   String get authSignOutError => 'サーバー上のセッションを終了できませんでした。接続を確認して、もう一度お試しください。';
 
   @override
-  String get authSessionHint => 'アプリを閉じるかセッションが終了するまで、ログイン状態が維持されます。';
+  String get authSessionHint => 'ログイン状態を維持するには、このデバイスを信頼できるデバイスとして登録してください。';
+
+  @override
+  String get trustTitle => '信頼できるデバイス';
+
+  @override
+  String get trustStart => 'このデバイスを接続';
+
+  @override
+  String get trustIntro =>
+      '最初のデバイスは自動的に信頼されます。次のデバイスを追加するときは、両方のデバイスでコードを照合してください。';
+
+  @override
+  String get trustHere => 'このデバイス';
+
+  @override
+  String get trustWaiting => '確認待ち';
+
+  @override
+  String get trustReady => '信頼済み';
+
+  @override
+  String get trustCheck => 'コードを照合';
+
+  @override
+  String get trustCodeInfo =>
+      'もう一方のデバイスでこの画面を開き、今使っているデバイスを選択してください。すべての数字が一致した場合のみ承認してください。';
+
+  @override
+  String get trustMatch => 'コードが一致しています';
+
+  @override
+  String get trustRefresh => 'リストを更新';
+
+  @override
+  String get trustPending => '5分以内に信頼できるデバイスでコードを確認し、リストを更新してください。';
+
+  @override
+  String get trustRevoke => 'アクセスを取り消す';
+
+  @override
+  String get trustRevokeHint => 'セッションが終了します。再接続するには、もう一度コードを照合する必要があります。';
+
+  @override
+  String get trustReset => 'デバイスの鍵を変更';
+
+  @override
+  String get trustResetHint =>
+      '現在の鍵が削除され、セッションが終了します。新しい鍵を作成するには、もう一度ログインしてください。';
+
+  @override
+  String get trustDelete => 'プロフィールを削除';
+
+  @override
+  String get trustDeleteHint =>
+      'プロフィール、ログイン方法、すべてのデバイスのセッションが完全に削除されます。端末に保存された日記は残ります。';
+
+  @override
+  String get trustError => 'アクセスを確認できませんでした。リストを更新して、もう一度お試しください。';
+
+  @override
+  String get trustVaultError => '安全なストレージを利用できません。デバイスのロックを解除して、もう一度お試しください。';
+
+  @override
+  String get trustBackup => 'このデバイスではまだ暗号化バックアップを利用できません。バックアップなしで接続しますか？';
+
+  @override
+  String get trustLinked => 'コード照合済み';
+
+  @override
+  String get trustSignOutHint => 'ログアウトすると、このデバイスの鍵が削除されます。端末に保存された日記は残ります。';
 
   @override
   String get backupTitle => '暗号化されたバックアップ';

@@ -110,7 +110,83 @@ class StringsDe extends Strings {
 
   @override
   String get authSessionHint =>
-      'Du bleibst angemeldet, bis du die App schließt oder die Sitzung endet.';
+      'Bestätige, dass du diesem Gerät vertraust, um angemeldet zu bleiben.';
+
+  @override
+  String get trustTitle => 'Vertrauenswürdige Geräte';
+
+  @override
+  String get trustStart => 'Dieses Gerät verbinden';
+
+  @override
+  String get trustIntro =>
+      'Dein erstes Gerät gilt automatisch als vertrauenswürdig. Vergleiche bei jedem weiteren Gerät den Code auf beiden Geräten.';
+
+  @override
+  String get trustHere => 'Dieses Gerät';
+
+  @override
+  String get trustWaiting => 'Bestätigung ausstehend';
+
+  @override
+  String get trustReady => 'Vertrauenswürdig';
+
+  @override
+  String get trustCheck => 'Code vergleichen';
+
+  @override
+  String get trustCodeInfo =>
+      'Öffne diesen Bereich auf dem anderen Gerät und wähle das aktuelle Gerät aus. Bestätige nur, wenn alle Ziffern übereinstimmen.';
+
+  @override
+  String get trustMatch => 'Codes stimmen überein';
+
+  @override
+  String get trustRefresh => 'Liste aktualisieren';
+
+  @override
+  String get trustPending =>
+      'Bestätige den Code innerhalb von 5 Minuten auf einem vertrauenswürdigen Gerät und aktualisiere dann die Liste.';
+
+  @override
+  String get trustRevoke => 'Zugriff entziehen';
+
+  @override
+  String get trustRevokeHint =>
+      'Die Sitzung wird beendet. Um das Gerät erneut zu verbinden, musst du die Codes noch einmal vergleichen.';
+
+  @override
+  String get trustReset => 'Geräteschlüssel ändern';
+
+  @override
+  String get trustResetHint =>
+      'Der aktuelle Schlüssel wird gelöscht und die Sitzung beendet. Melde dich erneut an, um einen neuen Schlüssel zu erstellen.';
+
+  @override
+  String get trustDelete => 'Profil löschen';
+
+  @override
+  String get trustDeleteHint =>
+      'Dein Profil, deine Anmeldemethoden und alle Sitzungen auf allen Geräten werden dauerhaft gelöscht. Lokale Einträge bleiben erhalten.';
+
+  @override
+  String get trustError =>
+      'Der Zugriff konnte nicht bestätigt werden. Aktualisiere die Liste und versuche es erneut.';
+
+  @override
+  String get trustVaultError =>
+      'Der sichere Speicher ist nicht verfügbar. Entsperre dein Gerät und versuche es erneut.';
+
+  @override
+  String get trustBackup =>
+      'Auf diesem Gerät sind verschlüsselte Sicherungen noch nicht verfügbar. Ohne Sicherung verbinden?';
+
+  @override
+  String get trustLinked => 'Code überprüft';
+
+  @override
+  String get trustSignOutHint =>
+      'Beim Abmelden wird der Schlüssel dieses Geräts gelöscht. Lokale Einträge bleiben erhalten.';
 
   @override
   String get backupTitle => 'Verschlüsseltes Backup';

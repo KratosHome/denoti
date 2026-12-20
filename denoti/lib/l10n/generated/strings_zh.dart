@@ -100,7 +100,73 @@ class StringsZh extends Strings {
   String get authSignOutError => '无法结束服务器上的会话。请检查网络连接后重试。';
 
   @override
-  String get authSessionHint => '登录状态会一直保持到你关闭应用或会话结束。';
+  String get authSessionHint => '要保持登录状态，请确认你信任此设备。';
+
+  @override
+  String get trustTitle => '受信任的设备';
+
+  @override
+  String get trustStart => '连接此设备';
+
+  @override
+  String get trustIntro => '第一台设备会自动设为受信任的设备。添加其他设备时，请核对两台设备上的验证码。';
+
+  @override
+  String get trustHere => '此设备';
+
+  @override
+  String get trustWaiting => '等待确认';
+
+  @override
+  String get trustReady => '已信任';
+
+  @override
+  String get trustCheck => '核对验证码';
+
+  @override
+  String get trustCodeInfo => '在另一台设备上打开此页面并选择当前设备。只有在所有数字完全一致时才能确认。';
+
+  @override
+  String get trustMatch => '验证码一致';
+
+  @override
+  String get trustRefresh => '刷新列表';
+
+  @override
+  String get trustPending => '请在 5 分钟内在受信任的设备上确认验证码，然后刷新列表。';
+
+  @override
+  String get trustRevoke => '撤销访问权限';
+
+  @override
+  String get trustRevokeHint => '当前会话将结束。重新连接时，需要再次核对验证码。';
+
+  @override
+  String get trustReset => '更换设备密钥';
+
+  @override
+  String get trustResetHint => '当前密钥将被删除，会话将结束。请重新登录以创建新密钥。';
+
+  @override
+  String get trustDelete => '删除个人资料';
+
+  @override
+  String get trustDeleteHint => '你的个人资料、登录方式和所有设备上的会话都将被永久删除。本地日记内容将保留。';
+
+  @override
+  String get trustError => '无法确认访问权限。请刷新列表后重试。';
+
+  @override
+  String get trustVaultError => '安全存储不可用。请解锁设备后重试。';
+
+  @override
+  String get trustBackup => '此设备暂不支持加密备份。要在不备份的情况下连接吗？';
+
+  @override
+  String get trustLinked => '验证码已核对';
+
+  @override
+  String get trustSignOutHint => '退出登录会删除此设备的密钥。本地日记内容将保留。';
 
   @override
   String get backupTitle => '加密备份';

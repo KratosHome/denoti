@@ -3,8 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { on, once } from 'node:events';
 import { test, type TestContext } from 'node:test';
 import { WebSocket } from 'ws';
+import { noTrust } from './trust_fixture.js';
 import { buildApp } from '../src/app.js';
-import type { Principal, AuthStore } from '../src/store.js';
+import type { Principal, TrustStore } from '../src/store.js';
 
 const profileId = randomUUID();
 const phone = { profileId, deviceId: randomUUID(), sessionId: randomUUID() };
@@ -23,7 +24,9 @@ function packet(type: 'change' | 'ack', target: Principal, operationId: string) 
 
 async function listen(t: TestContext) {
   const revoked = new Set<string>();
-  const store: AuthStore = {
+  const store: TrustStore = {
+    ...noTrust,
+    async trusted() { return true; },
     async signIn() { throw new Error('No login providers'); },
     async link() { return false; },
     async authenticate(token) {

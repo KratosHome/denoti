@@ -109,7 +109,82 @@ class StringsAr extends Strings {
 
   @override
   String get authSessionHint =>
-      'يبقى تسجيل الدخول ساريًا حتى تغلق التطبيق أو تنتهي الجلسة.';
+      'للبقاء مسجّلًا للدخول، أكّد أنك تثق بهذا الجهاز.';
+
+  @override
+  String get trustTitle => 'الأجهزة الموثوقة';
+
+  @override
+  String get trustStart => 'ربط هذا الجهاز';
+
+  @override
+  String get trustIntro =>
+      'يُعتمد جهازك الأول تلقائيًا كجهاز موثوق. لإضافة جهاز آخر، قارن الرمز على الجهازين.';
+
+  @override
+  String get trustHere => 'هذا الجهاز';
+
+  @override
+  String get trustWaiting => 'بانتظار التأكيد';
+
+  @override
+  String get trustReady => 'موثوق';
+
+  @override
+  String get trustCheck => 'مقارنة الرمز';
+
+  @override
+  String get trustCodeInfo =>
+      'افتح هذا القسم على الجهاز الآخر واختر الجهاز الحالي. لا تؤكّد إلا إذا تطابقت جميع الأرقام.';
+
+  @override
+  String get trustMatch => 'الرمزان متطابقان';
+
+  @override
+  String get trustRefresh => 'تحديث القائمة';
+
+  @override
+  String get trustPending =>
+      'أكّد الرمز على جهاز موثوق خلال 5 دقائق، ثم حدّث القائمة.';
+
+  @override
+  String get trustRevoke => 'إلغاء الوصول';
+
+  @override
+  String get trustRevokeHint =>
+      'ستنتهي الجلسة. لإعادة الربط، ستحتاج إلى مقارنة الرمزين مجددًا.';
+
+  @override
+  String get trustReset => 'تغيير مفتاح الجهاز';
+
+  @override
+  String get trustResetHint =>
+      'سيُحذف المفتاح الحالي وستنتهي الجلسة. سجّل الدخول مجددًا لإنشاء مفتاح جديد.';
+
+  @override
+  String get trustDelete => 'حذف الملف الشخصي';
+
+  @override
+  String get trustDeleteHint =>
+      'سيُحذف ملفك الشخصي وطرق تسجيل دخولك وجلساتك على جميع الأجهزة نهائيًا. ستبقى تدويناتك المحلية محفوظة.';
+
+  @override
+  String get trustError => 'تعذّر تأكيد الوصول. حدّث القائمة وحاول مجددًا.';
+
+  @override
+  String get trustVaultError =>
+      'التخزين الآمن غير متاح. افتح قفل جهازك وحاول مجددًا.';
+
+  @override
+  String get trustBackup =>
+      'النسخ الاحتياطي المشفّر غير متاح بعد على هذا الجهاز. هل تريد ربطه دون نسخة احتياطية؟';
+
+  @override
+  String get trustLinked => 'تم التحقق من الرمز';
+
+  @override
+  String get trustSignOutHint =>
+      'سيُحذف مفتاح هذا الجهاز عند تسجيل الخروج. ستبقى تدويناتك المحلية محفوظة.';
 
   @override
   String get backupTitle => 'نسخة احتياطية مشفّرة';

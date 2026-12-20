@@ -109,7 +109,83 @@ class StringsIt extends Strings {
 
   @override
   String get authSessionHint =>
-      'L’accesso resta attivo finché non chiudi l’app o non termina la sessione.';
+      'Per mantenere l’accesso, conferma che questo dispositivo è attendibile.';
+
+  @override
+  String get trustTitle => 'Dispositivi attendibili';
+
+  @override
+  String get trustStart => 'Collega questo dispositivo';
+
+  @override
+  String get trustIntro =>
+      'Il primo dispositivo è automaticamente considerato attendibile. Per aggiungerne un altro, confronta il codice su entrambi i dispositivi.';
+
+  @override
+  String get trustHere => 'Questo dispositivo';
+
+  @override
+  String get trustWaiting => 'In attesa di conferma';
+
+  @override
+  String get trustReady => 'Attendibile';
+
+  @override
+  String get trustCheck => 'Confronta il codice';
+
+  @override
+  String get trustCodeInfo =>
+      'Apri questa sezione sull’altro dispositivo e seleziona quello attuale. Conferma solo se tutte le cifre coincidono.';
+
+  @override
+  String get trustMatch => 'I codici coincidono';
+
+  @override
+  String get trustRefresh => 'Aggiorna elenco';
+
+  @override
+  String get trustPending =>
+      'Conferma il codice su un dispositivo attendibile entro 5 minuti, poi aggiorna l’elenco.';
+
+  @override
+  String get trustRevoke => 'Revoca accesso';
+
+  @override
+  String get trustRevokeHint =>
+      'La sessione terminerà. Per ricollegare il dispositivo, dovrai confrontare di nuovo i codici.';
+
+  @override
+  String get trustReset => 'Cambia chiave del dispositivo';
+
+  @override
+  String get trustResetHint =>
+      'La chiave attuale verrà eliminata e la sessione terminerà. Accedi di nuovo per creare una nuova chiave.';
+
+  @override
+  String get trustDelete => 'Elimina profilo';
+
+  @override
+  String get trustDeleteHint =>
+      'Il profilo, i metodi di accesso e le sessioni su tutti i dispositivi verranno eliminati definitivamente. Le annotazioni locali saranno conservate.';
+
+  @override
+  String get trustError =>
+      'Impossibile confermare l’accesso. Aggiorna l’elenco e riprova.';
+
+  @override
+  String get trustVaultError =>
+      'L’archivio protetto non è disponibile. Sblocca il dispositivo e riprova.';
+
+  @override
+  String get trustBackup =>
+      'Il backup crittografato non è ancora disponibile su questo dispositivo. Vuoi collegarlo senza backup?';
+
+  @override
+  String get trustLinked => 'Codice verificato';
+
+  @override
+  String get trustSignOutHint =>
+      'Se esci, la chiave di questo dispositivo verrà eliminata. Le annotazioni locali saranno conservate.';
 
   @override
   String get backupTitle => 'Backup crittografato';

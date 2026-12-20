@@ -109,7 +109,83 @@ class StringsPl extends Strings {
 
   @override
   String get authSessionHint =>
-      'Logowanie pozostaje aktywne do zamknięcia aplikacji lub zakończenia sesji.';
+      'Aby pozostać na koncie, potwierdź, że ufasz temu urządzeniu.';
+
+  @override
+  String get trustTitle => 'Zaufane urządzenia';
+
+  @override
+  String get trustStart => 'Połącz to urządzenie';
+
+  @override
+  String get trustIntro =>
+      'Pierwsze urządzenie jest automatycznie zaufane. Aby dodać kolejne, porównaj kod na obu urządzeniach.';
+
+  @override
+  String get trustHere => 'To urządzenie';
+
+  @override
+  String get trustWaiting => 'Czeka na potwierdzenie';
+
+  @override
+  String get trustReady => 'Zaufane';
+
+  @override
+  String get trustCheck => 'Porównaj kod';
+
+  @override
+  String get trustCodeInfo =>
+      'Otwórz tę sekcję na drugim urządzeniu i wybierz bieżące urządzenie. Potwierdź tylko wtedy, gdy wszystkie cyfry się zgadzają.';
+
+  @override
+  String get trustMatch => 'Kody są zgodne';
+
+  @override
+  String get trustRefresh => 'Odśwież listę';
+
+  @override
+  String get trustPending =>
+      'Potwierdź kod na zaufanym urządzeniu w ciągu 5 minut, a następnie odśwież listę.';
+
+  @override
+  String get trustRevoke => 'Cofnij dostęp';
+
+  @override
+  String get trustRevokeHint =>
+      'Sesja się zakończy. Aby połączyć urządzenie ponownie, trzeba będzie jeszcze raz porównać kody.';
+
+  @override
+  String get trustReset => 'Zmień klucz urządzenia';
+
+  @override
+  String get trustResetHint =>
+      'Obecny klucz zostanie usunięty, a sesja się zakończy. Zaloguj się ponownie, aby utworzyć nowy klucz.';
+
+  @override
+  String get trustDelete => 'Usuń profil';
+
+  @override
+  String get trustDeleteHint =>
+      'Profil, metody logowania i sesje na wszystkich urządzeniach zostaną trwale usunięte. Lokalne wpisy pozostaną na urządzeniach.';
+
+  @override
+  String get trustError =>
+      'Nie udało się potwierdzić dostępu. Odśwież listę i spróbuj ponownie.';
+
+  @override
+  String get trustVaultError =>
+      'Bezpieczny magazyn jest niedostępny. Odblokuj urządzenie i spróbuj ponownie.';
+
+  @override
+  String get trustBackup =>
+      'Zaszyfrowane kopie zapasowe nie są jeszcze dostępne na tym urządzeniu. Połączyć bez kopii?';
+
+  @override
+  String get trustLinked => 'Kod zweryfikowany';
+
+  @override
+  String get trustSignOutHint =>
+      'Wylogowanie usunie klucz tego urządzenia. Lokalne wpisy pozostaną na urządzeniu.';
 
   @override
   String get backupTitle => 'Zaszyfrowana kopia zapasowa';

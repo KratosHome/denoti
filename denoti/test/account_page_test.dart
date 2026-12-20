@@ -1,7 +1,10 @@
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/sync_api.dart';
+import 'package:denoti/sync/trust_client.dart';
+import 'package:denoti/sync/trusted_session.dart';
 import 'package:denoti/ui/account_page.dart';
+import 'package:denoti/ui/native_services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +58,8 @@ class _Client extends AuthClient {
     methods.add(flow.provider);
     return AuthResult(
       token: 'session',
+      deviceId: _local,
+      profileId: _profile,
       expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 5)),
     );
   }
@@ -74,11 +79,77 @@ class _Client extends AuthClient {
   }
 }
 
+const _local = '01111111-1111-4111-8111-111111111111';
+const _profile = '02222222-2222-4222-8222-222222222222';
+const _remote = '03333333-3333-4333-8333-333333333333';
+
+class _Vault extends DeviceVault {
+  String? data;
+  bool locked = false;
+  @override
+  Future<String?> read() async => data;
+  @override
+  Future<void> write(String value) async {
+    if (locked) throw AuthFailure.unavailable;
+    data = value;
+  }
+
+  @override
+  Future<void> clear() async {
+    data = null;
+  }
+}
+
+class _Trust extends TrustClient {
+  _Trust() : super(origin: Uri.https('example.invalid'));
+  TrustDevice? here;
+  bool approved = false, revoked = false, deleted = false;
+  @override
+  Future<List<TrustDevice>> devices(String token) async => [
+    ?here,
+    if (here != null && !revoked)
+      TrustDevice(
+        id: _remote,
+        platform: 'macos',
+        trusted: approved,
+        publicKey: 'CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      ),
+  ];
+  @override
+  Future<void> enroll(String token, String publicKey) async {
+    here = TrustDevice(
+      id: _local,
+      platform: 'ios',
+      publicKey: publicKey,
+      trusted: true,
+    );
+  }
+
+  @override
+  Future<String> issueRefresh(String token) async => 'refresh';
+  @override
+  Future<void> approve(String token, TrustDevice peer) async {
+    approved = true;
+  }
+
+  @override
+  Future<void> revoke(String token, String deviceId) async {
+    revoked = true;
+  }
+
+  @override
+  Future<void> deleteProfile(String token) async {
+    deleted = true;
+  }
+}
+
+Finder _trust(String name) => find.byKey(ValueKey('trust-$name'));
+
 Finder _key(String name) => find.byKey(ValueKey('auth-$name'));
 
 extension on WidgetTester {
-  Future<Strings> open(_Client client) async {
-    final session = AccountSession(client);
+  Future<Strings> open(_Client client, {TrustedSession? trust}) async {
+    final session = AccountSession(client, trust: trust);
     addTearDown(session.dispose);
     await pumpWidget(
       MaterialApp(
@@ -115,6 +186,87 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets(
+    'Enrollment needs backup consent, key storage, comparison and explicit device actions',
+    (t) async {
+      debugAppleServicesOverride = false;
+      addTearDown(() => debugAppleServicesOverride = null);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(368, 680);
+      addTearDown(t.view.reset);
+      final client = _Client();
+      final api = _Trust();
+      final vault = _Vault();
+      final trust = TrustedSession(
+        api: api,
+        origin: client.origin,
+        vault: vault,
+      );
+      final s = await t.open(client, trust: trust);
+      await t.verify('google');
+      Future<void> dialog(String key) async {
+        final target = _trust(key);
+        await t.ensureVisible(target);
+        await t.pumpAndSettle();
+        await t.tap(target);
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 450));
+      }
+
+      Future<void> answer(bool yes) async {
+        final target = yes ? _trust('confirm') : find.text(s.cancel);
+        await t.ensureVisible(target);
+        await t.pump();
+        await t.tap(target);
+        await t.pumpAndSettle();
+      }
+
+      await dialog('start');
+      expect(find.text(s.trustBackup), findsOneWidget);
+      await answer(false);
+      expect(api.here, isNull);
+      expect(vault.data, isNull);
+      vault.locked = true;
+      await dialog('start');
+      await answer(true);
+      expect(find.text(s.trustVaultError), findsOneWidget);
+      expect(api.here, isNull);
+      vault.locked = false;
+      await dialog('start');
+      await answer(true);
+      expect(trust.trusted, isTrue);
+      await dialog('check-$_remote');
+      expect(
+        t.widget<Text>(_trust('code')).data,
+        matches(RegExp(r'^\d{4}  \d{4}  \d{4}$')),
+      );
+      await answer(false);
+      expect(api.approved, isFalse);
+      await dialog('check-$_remote');
+      await answer(true);
+      expect(api.approved, isTrue);
+      expect(find.text(s.trustLinked), findsOneWidget);
+      await dialog('revoke-$_remote');
+      await answer(false);
+      expect(api.revoked, isFalse);
+      await dialog('revoke-$_remote');
+      await answer(true);
+      expect(api.revoked, isTrue);
+      expect(_trust('check-$_remote'), findsNothing);
+      await dialog('reset');
+      expect(find.text(s.trustResetHint), findsOneWidget);
+      await answer(false);
+      expect(client.signOuts, 0);
+      await dialog('delete');
+      await answer(false);
+      expect(api.deleted, isFalse);
+      await dialog('delete');
+      await answer(true);
+      expect(api.deleted, isTrue);
+      expect(vault.data, isNull);
+      expect(find.text(s.authLocal), findsOneWidget);
+    },
+  );
   testWidgets('Login, cancel, explicit confirmation and sign-out retry', (
     t,
   ) async {

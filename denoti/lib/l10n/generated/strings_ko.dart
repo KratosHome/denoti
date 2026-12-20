@@ -103,7 +103,76 @@ class StringsKo extends Strings {
   String get authSignOutError => '서버에서 세션을 종료하지 못했어요. 연결을 확인하고 다시 시도하세요.';
 
   @override
-  String get authSessionHint => '앱을 닫거나 세션이 종료될 때까지 로그인 상태가 유지돼요.';
+  String get authSessionHint => '로그인 상태를 유지하려면 이 기기를 신뢰할 수 있는 기기로 등록하세요.';
+
+  @override
+  String get trustTitle => '신뢰할 수 있는 기기';
+
+  @override
+  String get trustStart => '이 기기 연결';
+
+  @override
+  String get trustIntro =>
+      '첫 번째 기기는 자동으로 신뢰할 수 있는 기기로 등록돼요. 다른 기기를 추가하려면 두 기기의 코드를 비교하세요.';
+
+  @override
+  String get trustHere => '이 기기';
+
+  @override
+  String get trustWaiting => '확인 대기 중';
+
+  @override
+  String get trustReady => '신뢰하는 기기';
+
+  @override
+  String get trustCheck => '코드 비교';
+
+  @override
+  String get trustCodeInfo =>
+      '다른 기기에서 이 화면을 열고 현재 기기를 선택하세요. 모든 숫자가 일치하는 경우에만 확인을 누르세요.';
+
+  @override
+  String get trustMatch => '코드가 일치해요';
+
+  @override
+  String get trustRefresh => '목록 새로 고침';
+
+  @override
+  String get trustPending => '5분 안에 신뢰할 수 있는 기기에서 코드를 확인한 후 목록을 새로 고치세요.';
+
+  @override
+  String get trustRevoke => '접근 권한 취소';
+
+  @override
+  String get trustRevokeHint => '세션이 종료돼요. 다시 연결하려면 코드를 다시 비교해야 해요.';
+
+  @override
+  String get trustReset => '기기 키 변경';
+
+  @override
+  String get trustResetHint => '현재 키가 삭제되고 세션이 종료돼요. 새 키를 만들려면 다시 로그인하세요.';
+
+  @override
+  String get trustDelete => '프로필 삭제';
+
+  @override
+  String get trustDeleteHint =>
+      '프로필과 로그인 방법, 모든 기기의 세션이 영구적으로 삭제돼요. 기기에 저장된 일기는 그대로 유지돼요.';
+
+  @override
+  String get trustError => '접근 권한을 확인하지 못했어요. 목록을 새로 고친 후 다시 시도하세요.';
+
+  @override
+  String get trustVaultError => '보안 저장소를 사용할 수 없어요. 기기 잠금을 해제하고 다시 시도하세요.';
+
+  @override
+  String get trustBackup => '이 기기에서는 아직 암호화된 백업을 사용할 수 없어요. 백업 없이 연결할까요?';
+
+  @override
+  String get trustLinked => '코드 확인 완료';
+
+  @override
+  String get trustSignOutHint => '로그아웃하면 이 기기의 키가 삭제돼요. 기기에 저장된 일기는 그대로 유지돼요.';
 
   @override
   String get backupTitle => '암호화된 백업';

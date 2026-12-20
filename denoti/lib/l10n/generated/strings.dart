@@ -313,8 +313,140 @@ abstract class Strings {
   /// No description provided for @authSessionHint.
   ///
   /// In en, this message translates to:
-  /// **'You’ll stay signed in until you close the app or the session ends.'**
+  /// **'To stay signed in, confirm that you trust this device.'**
   String get authSessionHint;
+
+  /// No description provided for @trustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted devices'**
+  String get trustTitle;
+
+  /// No description provided for @trustStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect this device'**
+  String get trustStart;
+
+  /// No description provided for @trustIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first device is trusted automatically. To add another, compare the code on both devices.'**
+  String get trustIntro;
+
+  /// No description provided for @trustHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get trustHere;
+
+  /// No description provided for @trustWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting confirmation'**
+  String get trustWaiting;
+
+  /// No description provided for @trustReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted'**
+  String get trustReady;
+
+  /// No description provided for @trustCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare code'**
+  String get trustCheck;
+
+  /// No description provided for @trustCodeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this section on the other device and select this one. Confirm only if every digit matches.'**
+  String get trustCodeInfo;
+
+  /// No description provided for @trustMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes match'**
+  String get trustMatch;
+
+  /// No description provided for @trustRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh list'**
+  String get trustRefresh;
+
+  /// No description provided for @trustPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the code on a trusted device within 5 minutes, then refresh the list.'**
+  String get trustPending;
+
+  /// No description provided for @trustRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke access'**
+  String get trustRevoke;
+
+  /// No description provided for @trustRevokeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This will end the session. You’ll need to compare codes again to reconnect.'**
+  String get trustRevokeHint;
+
+  /// No description provided for @trustReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Change device key'**
+  String get trustReset;
+
+  /// No description provided for @trustResetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This will delete the current key and end the session. Sign in again to create a new key.'**
+  String get trustResetHint;
+
+  /// No description provided for @trustDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete profile'**
+  String get trustDelete;
+
+  /// No description provided for @trustDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete your profile, sign-in methods and sessions on all devices. Your local entries will stay on your devices.'**
+  String get trustDeleteHint;
+
+  /// No description provided for @trustError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t verify access. Refresh the list and try again.'**
+  String get trustError;
+
+  /// No description provided for @trustVaultError.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure storage is unavailable. Unlock your device and try again.'**
+  String get trustVaultError;
+
+  /// No description provided for @trustBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backups aren’t available on this device yet. Connect without a backup?'**
+  String get trustBackup;
+
+  /// No description provided for @trustLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Code verified'**
+  String get trustLinked;
+
+  /// No description provided for @trustSignOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out will delete this device’s key. Your local entries will stay on this device.'**
+  String get trustSignOutHint;
 
   /// No description provided for @backupTitle.
   ///

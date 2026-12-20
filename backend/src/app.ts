@@ -1,12 +1,13 @@
 import Fastify, { type FastifyRequest } from 'fastify';
 import websocket from '@fastify/websocket';
 import { MAX_FRAME, Relay } from './relay.js';
-import type { Principal, AuthStore } from './store.js';
+import type { Principal, TrustStore } from './store.js';
 import type { Providers } from './oidc.js';
+import { registerRotation, registerTrust } from './trust.js';
 import { registerLogin, callbackRoute } from './login.js';
 
 export async function buildApp(
-  store: AuthStore, providers: Providers = {}, { trustLoopbackProxy = false } = {},
+  store: TrustStore, providers: Providers = {}, { trustLoopbackProxy = false } = {},
 ) {
   const app = Fastify({
     logger: false,
@@ -37,9 +38,10 @@ export async function buildApp(
     if (headers.origin !== undefined || headers['sec-fetch-site'] !== undefined) {
       return reply.code(403).send({ error: 'forbidden' });
     }
-    const loginPost = request.method === 'POST' && route?.startsWith('/v1/auth/');
+    const acceptsBody = request.method === 'POST' && (route?.startsWith('/v1/auth/') ||
+      route === '/v1/trust' || route === '/v1/trust/approve' || route === '/v1/session/rotate');
     if (request.url.includes('?') ||
-        (!loginPost && (headers['transfer-encoding'] !== undefined ||
+        (!acceptsBody && (headers['transfer-encoding'] !== undefined ||
           (headers['content-length'] !== undefined && headers['content-length'] !== '0'))) ||
         (request.ws && request.url !== '/v1/sync')) {
       return reply.code(400).send({ error: 'bad_request' });
@@ -47,6 +49,7 @@ export async function buildApp(
   });
   app.get('/healthz', async () => ({ status: 'ok' }));
   await app.register(routes => registerLogin(routes, store, providers));
+  await app.register(routes => registerRotation(routes, store, relay));
 
   await app.register(async routes => {
     const principals = new WeakMap<FastifyRequest, Principal>();
@@ -56,8 +59,13 @@ export async function buildApp(
       if (!auth) {
         return reply.header('WWW-Authenticate', 'Bearer').code(401).send({ error: 'unauthorized' });
       }
+      if ((request.routeOptions.url === '/v1/sync' || request.routeOptions.url === '/v1/devices') &&
+          !await store.trusted(auth)) {
+        return reply.code(403).send({ error: 'forbidden' });
+      }
       principals.set(request, auth);
     });
+    await routes.register(group => registerTrust(group, store, relay, req => principals.get(req)!));
     routes.get('/v1/me', async request => {
       const { profileId, deviceId, sessionId } = principals.get(request)!;
       return { profileId, deviceId, sessionId, providers: await store.providers(profileId) };

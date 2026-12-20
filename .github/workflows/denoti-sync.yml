@@ -8,6 +8,9 @@ on:
       - backend/**
       - denoti/lib/sync/**
       - denoti/lib/ui/account_page.dart
+      - denoti/lib/ui/trusted_devices.dart
+      - denoti/test/trust_client_test.dart
+      - denoti/test/trusted_session_test.dart
       - denoti/lib/ui/settings_page.dart
       - denoti/lib/ui/journal_shell.dart
       - denoti/test/auth_client_test.dart
@@ -62,6 +65,7 @@ jobs:
           flutter test --no-pub test/sync_api_test.dart test/relay_client_test.dart
           test/sync_exchange_test.dart test/auth_client_test.dart
           test/account_page_test.dart test/onboarding_settings_test.dart
+          test/trust_client_test.dart test/trusted_session_test.dart
         working-directory: denoti
       - name: Check the server, contract and two Flutter clients
         env:

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { Pool } from 'pg';
 import type { Identity } from '../src/oidc.js';
@@ -61,6 +61,9 @@ test('verified identities and session grants', {
     assert.notEqual(otherTenant.profileId, owner.profileId);
     assert.notEqual(otherSubject.profileId, owner.profileId);
     await assert.rejects(signIn({ ...first, provider: 'google' }));
+    assert.deepEqual(await store.devices(owner.profileId), []);
+    const publicKey = generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' });
+    assert.ok(await store.enroll(owner, publicKey.x!));
     assert.equal((await store.devices(owner.profileId)).length, 1);
   });
 

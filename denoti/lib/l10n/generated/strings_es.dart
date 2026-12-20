@@ -110,7 +110,83 @@ class StringsEs extends Strings {
 
   @override
   String get authSessionHint =>
-      'La sesión permanecerá abierta hasta que cierres la aplicación o caduque la sesión.';
+      'Para mantener la sesión iniciada, confirma que confías en este dispositivo.';
+
+  @override
+  String get trustTitle => 'Dispositivos de confianza';
+
+  @override
+  String get trustStart => 'Conectar este dispositivo';
+
+  @override
+  String get trustIntro =>
+      'El primer dispositivo se considera de confianza automáticamente. Para añadir otro, compara el código en ambos dispositivos.';
+
+  @override
+  String get trustHere => 'Este dispositivo';
+
+  @override
+  String get trustWaiting => 'Pendiente de confirmación';
+
+  @override
+  String get trustReady => 'De confianza';
+
+  @override
+  String get trustCheck => 'Comparar código';
+
+  @override
+  String get trustCodeInfo =>
+      'Abre esta sección en el otro dispositivo y selecciona el actual. Confirma solo si coinciden todas las cifras.';
+
+  @override
+  String get trustMatch => 'Los códigos coinciden';
+
+  @override
+  String get trustRefresh => 'Actualizar lista';
+
+  @override
+  String get trustPending =>
+      'Confirma el código en un dispositivo de confianza en un plazo de 5 minutos y luego actualiza la lista.';
+
+  @override
+  String get trustRevoke => 'Revocar acceso';
+
+  @override
+  String get trustRevokeHint =>
+      'Se cerrará la sesión. Para volver a conectar el dispositivo, tendrás que comparar los códigos de nuevo.';
+
+  @override
+  String get trustReset => 'Cambiar la clave del dispositivo';
+
+  @override
+  String get trustResetHint =>
+      'Se eliminará la clave actual y se cerrará la sesión. Vuelve a iniciar sesión para crear una clave nueva.';
+
+  @override
+  String get trustDelete => 'Eliminar perfil';
+
+  @override
+  String get trustDeleteHint =>
+      'Tu perfil, tus métodos de inicio de sesión y tus sesiones en todos los dispositivos se eliminarán de forma permanente. Conservarás tus entradas locales.';
+
+  @override
+  String get trustError =>
+      'No se pudo confirmar el acceso. Actualiza la lista e inténtalo de nuevo.';
+
+  @override
+  String get trustVaultError =>
+      'El almacenamiento seguro no está disponible. Desbloquea tu dispositivo e inténtalo de nuevo.';
+
+  @override
+  String get trustBackup =>
+      'Las copias de seguridad cifradas aún no están disponibles en este dispositivo. ¿Quieres conectarlo sin una copia?';
+
+  @override
+  String get trustLinked => 'Código verificado';
+
+  @override
+  String get trustSignOutHint =>
+      'Al cerrar sesión se eliminará la clave de este dispositivo. Conservarás tus entradas locales.';
 
   @override
   String get backupTitle => 'Copia de seguridad cifrada';

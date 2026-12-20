@@ -109,7 +109,83 @@ class StringsTh extends Strings {
 
   @override
   String get authSessionHint =>
-      'คุณจะยังลงชื่อเข้าใช้อยู่จนกว่าจะปิดแอปหรือเซสชันสิ้นสุดลง';
+      'หากต้องการคงสถานะลงชื่อเข้าใช้ ให้ยืนยันว่าคุณเชื่อถืออุปกรณ์นี้';
+
+  @override
+  String get trustTitle => 'อุปกรณ์ที่เชื่อถือได้';
+
+  @override
+  String get trustStart => 'เชื่อมต่ออุปกรณ์นี้';
+
+  @override
+  String get trustIntro =>
+      'อุปกรณ์เครื่องแรกจะได้รับความเชื่อถือโดยอัตโนมัติ หากต้องการเพิ่มเครื่องอื่น ให้เทียบรหัสบนอุปกรณ์ทั้งสองเครื่อง';
+
+  @override
+  String get trustHere => 'อุปกรณ์นี้';
+
+  @override
+  String get trustWaiting => 'รอการยืนยัน';
+
+  @override
+  String get trustReady => 'เชื่อถือแล้ว';
+
+  @override
+  String get trustCheck => 'เทียบรหัส';
+
+  @override
+  String get trustCodeInfo =>
+      'เปิดส่วนนี้ในอุปกรณ์อีกเครื่องแล้วเลือกเครื่องที่กำลังใช้อยู่ ยืนยันเมื่อตัวเลขทุกหลักตรงกันเท่านั้น';
+
+  @override
+  String get trustMatch => 'รหัสตรงกัน';
+
+  @override
+  String get trustRefresh => 'รีเฟรชรายการ';
+
+  @override
+  String get trustPending =>
+      'ยืนยันรหัสบนอุปกรณ์ที่เชื่อถือได้ภายใน 5 นาที แล้วรีเฟรชรายการ';
+
+  @override
+  String get trustRevoke => 'เพิกถอนสิทธิ์เข้าถึง';
+
+  @override
+  String get trustRevokeHint =>
+      'เซสชันจะสิ้นสุดลง หากต้องการเชื่อมต่ออีกครั้ง คุณจะต้องเทียบรหัสใหม่';
+
+  @override
+  String get trustReset => 'เปลี่ยนคีย์อุปกรณ์';
+
+  @override
+  String get trustResetHint =>
+      'ระบบจะลบคีย์ปัจจุบันและสิ้นสุดเซสชัน ลงชื่อเข้าใช้อีกครั้งเพื่อสร้างคีย์ใหม่';
+
+  @override
+  String get trustDelete => 'ลบโปรไฟล์';
+
+  @override
+  String get trustDeleteHint =>
+      'ระบบจะลบโปรไฟล์ วิธีลงชื่อเข้าใช้ และเซสชันบนอุปกรณ์ทุกเครื่องอย่างถาวร บันทึกในเครื่องจะยังคงอยู่';
+
+  @override
+  String get trustError =>
+      'ยืนยันสิทธิ์เข้าถึงไม่ได้ โปรดรีเฟรชรายการแล้วลองอีกครั้ง';
+
+  @override
+  String get trustVaultError =>
+      'พื้นที่จัดเก็บข้อมูลที่ปลอดภัยไม่พร้อมใช้งาน โปรดปลดล็อกอุปกรณ์แล้วลองอีกครั้ง';
+
+  @override
+  String get trustBackup =>
+      'อุปกรณ์นี้ยังไม่รองรับการสำรองข้อมูลแบบเข้ารหัส ต้องการเชื่อมต่อโดยไม่สำรองข้อมูลไหม';
+
+  @override
+  String get trustLinked => 'เทียบรหัสแล้ว';
+
+  @override
+  String get trustSignOutHint =>
+      'การออกจากระบบจะลบคีย์ของอุปกรณ์นี้ บันทึกในเครื่องจะยังคงอยู่';
 
   @override
   String get backupTitle => 'ข้อมูลสำรองที่เข้ารหัส';

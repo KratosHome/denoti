@@ -108,7 +108,83 @@ class StringsId extends Strings {
 
   @override
   String get authSessionHint =>
-      'Kamu akan tetap masuk sampai aplikasi ditutup atau sesi berakhir.';
+      'Agar tetap masuk, konfirmasikan bahwa kamu memercayai perangkat ini.';
+
+  @override
+  String get trustTitle => 'Perangkat tepercaya';
+
+  @override
+  String get trustStart => 'Hubungkan perangkat ini';
+
+  @override
+  String get trustIntro =>
+      'Perangkat pertamamu otomatis dipercaya. Untuk menambahkan perangkat lain, cocokkan kode di kedua perangkat.';
+
+  @override
+  String get trustHere => 'Perangkat ini';
+
+  @override
+  String get trustWaiting => 'Menunggu konfirmasi';
+
+  @override
+  String get trustReady => 'Tepercaya';
+
+  @override
+  String get trustCheck => 'Cocokkan kode';
+
+  @override
+  String get trustCodeInfo =>
+      'Buka bagian ini di perangkat lain dan pilih perangkat yang sedang kamu gunakan. Konfirmasikan hanya jika semua angka cocok.';
+
+  @override
+  String get trustMatch => 'Kode cocok';
+
+  @override
+  String get trustRefresh => 'Muat ulang daftar';
+
+  @override
+  String get trustPending =>
+      'Konfirmasikan kode di perangkat tepercaya dalam 5 menit, lalu muat ulang daftar.';
+
+  @override
+  String get trustRevoke => 'Cabut akses';
+
+  @override
+  String get trustRevokeHint =>
+      'Sesi akan berakhir. Untuk terhubung kembali, kamu perlu mencocokkan kode lagi.';
+
+  @override
+  String get trustReset => 'Ganti kunci perangkat';
+
+  @override
+  String get trustResetHint =>
+      'Kunci saat ini akan dihapus dan sesi akan berakhir. Masuk lagi untuk membuat kunci baru.';
+
+  @override
+  String get trustDelete => 'Hapus profil';
+
+  @override
+  String get trustDeleteHint =>
+      'Profil, metode masuk, dan sesi di semua perangkat akan dihapus secara permanen. Catatan lokalmu akan tetap tersimpan.';
+
+  @override
+  String get trustError =>
+      'Akses tidak dapat dikonfirmasi. Muat ulang daftar dan coba lagi.';
+
+  @override
+  String get trustVaultError =>
+      'Penyimpanan aman tidak tersedia. Buka kunci perangkat dan coba lagi.';
+
+  @override
+  String get trustBackup =>
+      'Pencadangan terenkripsi belum tersedia di perangkat ini. Hubungkan tanpa membuat cadangan?';
+
+  @override
+  String get trustLinked => 'Kode terverifikasi';
+
+  @override
+  String get trustSignOutHint =>
+      'Jika kamu keluar, kunci perangkat ini akan dihapus. Catatan lokalmu akan tetap tersimpan.';
 
   @override
   String get backupTitle => 'Cadangan terenkripsi';

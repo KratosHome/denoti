@@ -109,7 +109,83 @@ class StringsNl extends Strings {
 
   @override
   String get authSessionHint =>
-      'Je blijft ingelogd totdat je de app sluit of de sessie eindigt.';
+      'Bevestig dat je dit apparaat vertrouwt om ingelogd te blijven.';
+
+  @override
+  String get trustTitle => 'Vertrouwde apparaten';
+
+  @override
+  String get trustStart => 'Dit apparaat verbinden';
+
+  @override
+  String get trustIntro =>
+      'Je eerste apparaat wordt automatisch vertrouwd. Vergelijk de code op beide apparaten om een nieuw apparaat toe te voegen.';
+
+  @override
+  String get trustHere => 'Dit apparaat';
+
+  @override
+  String get trustWaiting => 'Wacht op bevestiging';
+
+  @override
+  String get trustReady => 'Vertrouwd';
+
+  @override
+  String get trustCheck => 'Code vergelijken';
+
+  @override
+  String get trustCodeInfo =>
+      'Open dit onderdeel op het andere apparaat en selecteer dit apparaat. Bevestig alleen als alle cijfers overeenkomen.';
+
+  @override
+  String get trustMatch => 'Codes komen overeen';
+
+  @override
+  String get trustRefresh => 'Lijst vernieuwen';
+
+  @override
+  String get trustPending =>
+      'Bevestig de code binnen 5 minuten op een vertrouwd apparaat en vernieuw daarna de lijst.';
+
+  @override
+  String get trustRevoke => 'Toegang intrekken';
+
+  @override
+  String get trustRevokeHint =>
+      'De sessie wordt beëindigd. Om opnieuw verbinding te maken, moet je de codes weer vergelijken.';
+
+  @override
+  String get trustReset => 'Apparaatsleutel wijzigen';
+
+  @override
+  String get trustResetHint =>
+      'De huidige sleutel wordt verwijderd en de sessie wordt beëindigd. Log opnieuw in om een nieuwe sleutel te maken.';
+
+  @override
+  String get trustDelete => 'Profiel verwijderen';
+
+  @override
+  String get trustDeleteHint =>
+      'Je profiel, inlogmethoden en sessies op alle apparaten worden definitief verwijderd. Je lokale berichten blijven behouden.';
+
+  @override
+  String get trustError =>
+      'De toegang kon niet worden bevestigd. Vernieuw de lijst en probeer het opnieuw.';
+
+  @override
+  String get trustVaultError =>
+      'Beveiligde opslag is niet beschikbaar. Ontgrendel je apparaat en probeer het opnieuw.';
+
+  @override
+  String get trustBackup =>
+      'Versleutelde back-ups zijn nog niet beschikbaar op dit apparaat. Verbinden zonder back-up?';
+
+  @override
+  String get trustLinked => 'Code gecontroleerd';
+
+  @override
+  String get trustSignOutHint =>
+      'Als je uitlogt, wordt de sleutel van dit apparaat verwijderd. Je lokale berichten blijven behouden.';
 
   @override
   String get backupTitle => 'Versleutelde back-up';

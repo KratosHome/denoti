@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../l10n/generated/strings.dart';
-import '../sync/auth_client.dart';
 import '../welcome_page.dart';
 import 'account_page.dart';
 import 'alerts.dart';
@@ -39,7 +38,7 @@ class JournalShell extends StatefulWidget {
 
 class _JournalShellState extends State<JournalShell>
     with WidgetsBindingObserver {
-  final _account = AccountSession(AuthClient.configured());
+  final _account = AccountSession.configured();
   final _plans = GlobalKey<PlansPageState>();
   final _dayScroll = ScrollController();
   _Tab tab = _Tab.day;

@@ -110,7 +110,83 @@ class StringsBn extends Strings {
 
   @override
   String get authSessionHint =>
-      'অ্যাপ বন্ধ করা বা সেশন শেষ হওয়া পর্যন্ত আপনি সাইন ইন করা অবস্থায় থাকবেন।';
+      'সাইন ইন করে রাখতে নিশ্চিত করুন যে আপনি এই ডিভাইসটিকে বিশ্বাস করেন।';
+
+  @override
+  String get trustTitle => 'বিশ্বস্ত ডিভাইস';
+
+  @override
+  String get trustStart => 'এই ডিভাইসটি যুক্ত করুন';
+
+  @override
+  String get trustIntro =>
+      'প্রথম ডিভাইসটি স্বয়ংক্রিয়ভাবে বিশ্বস্ত হিসেবে গণ্য হয়। আরেকটি ডিভাইস যোগ করতে দুটো ডিভাইসের কোড মিলিয়ে দেখুন।';
+
+  @override
+  String get trustHere => 'এই ডিভাইস';
+
+  @override
+  String get trustWaiting => 'নিশ্চিত করার অপেক্ষায়';
+
+  @override
+  String get trustReady => 'বিশ্বস্ত';
+
+  @override
+  String get trustCheck => 'কোড মিলিয়ে দেখুন';
+
+  @override
+  String get trustCodeInfo =>
+      'অন্য ডিভাইসে এই বিভাগটি খুলে বর্তমান ডিভাইসটি বেছে নিন। সব অঙ্ক মিললেই কেবল নিশ্চিত করুন।';
+
+  @override
+  String get trustMatch => 'কোড দুটো মিলেছে';
+
+  @override
+  String get trustRefresh => 'তালিকা রিফ্রেশ করুন';
+
+  @override
+  String get trustPending =>
+      '৫ মিনিটের মধ্যে কোনো বিশ্বস্ত ডিভাইসে কোডটি নিশ্চিত করুন, তারপর তালিকা রিফ্রেশ করুন।';
+
+  @override
+  String get trustRevoke => 'অ্যাক্সেস বাতিল করুন';
+
+  @override
+  String get trustRevokeHint =>
+      'সেশন শেষ হবে। আবার যুক্ত হতে কোড দুটো নতুন করে মিলিয়ে দেখতে হবে।';
+
+  @override
+  String get trustReset => 'ডিভাইসের কী পরিবর্তন করুন';
+
+  @override
+  String get trustResetHint =>
+      'বর্তমান কী মুছে যাবে এবং সেশন শেষ হবে। নতুন কী তৈরি করতে আবার সাইন ইন করুন।';
+
+  @override
+  String get trustDelete => 'প্রোফাইল মুছুন';
+
+  @override
+  String get trustDeleteHint =>
+      'আপনার প্রোফাইল, সাইন ইন করার পদ্ধতি ও সব ডিভাইসের সেশন স্থায়ীভাবে মুছে যাবে। ডিভাইসে সেভ করা লেখা থেকে যাবে।';
+
+  @override
+  String get trustError =>
+      'অ্যাক্সেস নিশ্চিত করা যায়নি। তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get trustVaultError =>
+      'সুরক্ষিত স্টোরেজ পাওয়া যাচ্ছে না। ডিভাইস আনলক করে আবার চেষ্টা করুন।';
+
+  @override
+  String get trustBackup =>
+      'এই ডিভাইসে এখনও এনক্রিপ্ট করা ব্যাকআপ নেওয়া যায় না। ব্যাকআপ ছাড়াই যুক্ত হবেন?';
+
+  @override
+  String get trustLinked => 'কোড মিলিয়ে দেখা হয়েছে';
+
+  @override
+  String get trustSignOutHint =>
+      'সাইন আউট করলে এই ডিভাইসের কী মুছে যাবে। ডিভাইসে সেভ করা লেখা থেকে যাবে।';
 
   @override
   String get backupTitle => 'এনক্রিপ্ট করা ব্যাকআপ';

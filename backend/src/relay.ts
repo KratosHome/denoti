@@ -184,6 +184,14 @@ export class Relay {
     }
   }
 
+  disconnect(profileId: string, deviceId?: string) {
+    for (const peer of this.peers.values()) {
+      if (peer.auth.profileId === profileId && (!deviceId || peer.auth.deviceId === deviceId)) {
+        this.revoke(peer.auth);
+      }
+    }
+  }
+
   revoke(auth: Principal) {
     const peer = this.peers.get(auth.deviceId);
     if (peer && peer.auth.sessionId === auth.sessionId) {

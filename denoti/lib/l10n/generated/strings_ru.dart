@@ -109,7 +109,83 @@ class StringsRu extends Strings {
 
   @override
   String get authSessionHint =>
-      'Вход действует до закрытия приложения или завершения сеанса.';
+      'Чтобы оставаться в профиле, подтверди доверие к этому устройству.';
+
+  @override
+  String get trustTitle => 'Доверенные устройства';
+
+  @override
+  String get trustStart => 'Подключить это устройство';
+
+  @override
+  String get trustIntro =>
+      'Первое устройство становится доверенным. Для подключения следующего сверь код на обоих устройствах.';
+
+  @override
+  String get trustHere => 'Это устройство';
+
+  @override
+  String get trustWaiting => 'Ожидает подтверждения';
+
+  @override
+  String get trustReady => 'Доверенное';
+
+  @override
+  String get trustCheck => 'Сверить код';
+
+  @override
+  String get trustCodeInfo =>
+      'Открой этот раздел на другом устройстве и выбери текущее. Подтверди, только если все цифры совпадают.';
+
+  @override
+  String get trustMatch => 'Коды совпадают';
+
+  @override
+  String get trustRefresh => 'Обновить список';
+
+  @override
+  String get trustPending =>
+      'Подтверди код на доверенном устройстве в течение 5 минут, затем обнови список.';
+
+  @override
+  String get trustRevoke => 'Отозвать доступ';
+
+  @override
+  String get trustRevokeHint =>
+      'Сеанс завершится. Для повторного подключения нужно будет снова сверить код.';
+
+  @override
+  String get trustReset => 'Сменить ключ устройства';
+
+  @override
+  String get trustResetHint =>
+      'Текущий ключ будет удалён, а сеанс завершится. Войди снова, чтобы создать новый ключ.';
+
+  @override
+  String get trustDelete => 'Удалить профиль';
+
+  @override
+  String get trustDeleteHint =>
+      'Профиль, способы входа и сеансы на всех устройствах будут удалены навсегда. Локальные записи сохранятся.';
+
+  @override
+  String get trustError =>
+      'Не удалось подтвердить доступ. Обнови список и попробуй ещё раз.';
+
+  @override
+  String get trustVaultError =>
+      'Защищённое хранилище недоступно. Разблокируй устройство и попробуй ещё раз.';
+
+  @override
+  String get trustBackup =>
+      'На этом устройстве пока нельзя создать зашифрованную копию. Подключиться без копии?';
+
+  @override
+  String get trustLinked => 'Код проверен';
+
+  @override
+  String get trustSignOutHint =>
+      'При выходе ключ этого устройства будет удалён. Локальные записи сохранятся.';
 
   @override
   String get backupTitle => 'Зашифрованная копия';

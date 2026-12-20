@@ -1,0 +1,233 @@
+part of 'account_page.dart';
+
+const _platforms = {
+  'ios': 'iOS',
+  'macos': 'macOS',
+  'android': 'Android',
+  'linux': 'Linux',
+  'windows': 'Windows',
+};
+
+extension _TrustedDevices on _AccountPageState {
+  String _name(TrustDevice device) =>
+      '${_platforms[device.platform]} · ${device.id.substring(0, 6).toUpperCase()}';
+
+  Future<bool> _confirm({
+    required String title,
+    required String details,
+    String? code,
+    String? action,
+    bool destructive = false,
+  }) async {
+    final access = context
+        .getInheritedWidgetOfExactType<ProtectionScope>()
+        ?.notifier;
+    final generation = access?.generation;
+    if (access?.blocked == true) return false;
+    final s = Strings.of(context);
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(title),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            if (code != null)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${code.substring(0, 4)}  ${code.substring(4, 8)}  ${code.substring(8)}',
+                  key: const ValueKey('trust-code'),
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    color: _mint,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            Text(details),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            key: const ValueKey('trust-confirm'),
+            style: destructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: const Color(0xffffa1c2),
+                  )
+                : null,
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(action ?? s.confirm),
+          ),
+        ],
+      ),
+    );
+    return accepted == true &&
+        mounted &&
+        _session.connected &&
+        access?.blocked != true &&
+        access?.generation == generation;
+  }
+
+  Future<void> _enroll() => _run(() async {
+    final s = Strings.of(context);
+    final token = _session._token;
+    final decision = hasAppleServices
+        ? await showJournalBackup(context, beforePairing: true)
+        : await _confirm(
+            title: s.backupTitle,
+            details: s.trustBackup,
+            action: s.backupSkip,
+          )
+        ? BackupDecision.declined
+        : BackupDecision.pending;
+    if (!mounted || !decision.allowsConnection || _session._token != token) {
+      return;
+    }
+    await _trust!.enroll(decision);
+  }, managing: true);
+
+  Future<void> _compare(TrustDevice peer) => _run(() async {
+    final s = Strings.of(context);
+    final trust = _trust!;
+    final code = await trust.comparison(peer);
+    if (!mounted || !_session.connected) return;
+    if (await _confirm(
+      title: _name(peer),
+      details: s.trustCodeInfo,
+      code: code,
+      action: s.trustMatch,
+    )) {
+      await trust.confirm(peer, code);
+    }
+  }, managing: true);
+
+  Future<void> _revoke(TrustDevice peer) => _run(() async {
+    final s = Strings.of(context);
+    if (await _confirm(
+      title: _name(peer),
+      details: s.trustRevokeHint,
+      action: s.trustRevoke,
+      destructive: true,
+    )) {
+      await _trust!.revoke(peer);
+    }
+  }, managing: true);
+
+  Future<void> _deleteProfile() => _run(() async {
+    final s = Strings.of(context);
+    final account = _session;
+    if (!await _confirm(
+      title: s.trustDelete,
+      details: s.trustDeleteHint,
+      action: s.trustDelete,
+      destructive: true,
+    )) {
+      return;
+    }
+    try {
+      await account.trust!.deleteProfile();
+    } finally {
+      if (!account.trust!.enrolled) account._set(null);
+    }
+    if (mounted) _reset();
+  }, managing: true);
+
+  List<Widget> _devicePanel(
+    Strings s,
+    TrustedSession trust,
+    TextStyle? heading,
+  ) {
+    final here = trust.current;
+    return [
+      Row(
+        children: [
+          Expanded(child: Text(s.trustTitle, style: heading)),
+          IconButton(
+            key: const ValueKey('trust-refresh'),
+            tooltip: s.trustRefresh,
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () => _run(trust.refreshDevices, managing: true),
+          ),
+        ],
+      ),
+      if (here == null) ...[
+        Text(s.trustIntro, style: const TextStyle(color: _muted)),
+        FilledButton.icon(
+          key: const ValueKey('trust-start'),
+          icon: const Icon(Icons.add_moderator_outlined),
+          onPressed: _enroll,
+          label: Text(s.trustStart),
+        ),
+      ] else ...[
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            color: const Color(0xff181e34),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('${s.trustHere} · ${_name(here)}', style: heading),
+                Text(
+                  trust.trusted ? s.trustReady : s.trustPending,
+                  style: TextStyle(color: trust.trusted ? _mint : _muted),
+                ),
+                for (final peer in trust.peers)
+                  if (trust.trusted || peer.trusted) ...[
+                    const Divider(height: 26),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(_name(peer), style: heading),
+                              Text(
+                                !peer.trusted
+                                    ? s.trustWaiting
+                                    : trust.verified(peer)
+                                    ? s.trustLinked
+                                    : s.trustReady,
+                                style: TextStyle(
+                                  color: trust.verified(peer) ? _mint : _muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (trust.trusted)
+                          IconButton(
+                            key: ValueKey('trust-revoke-${peer.id}'),
+                            tooltip: s.trustRevoke,
+                            onPressed: () => _revoke(peer),
+                            icon: const Icon(Icons.link_off_rounded),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    OutlinedButton.icon(
+                      key: ValueKey('trust-check-${peer.id}'),
+                      onPressed: () => _compare(peer),
+                      icon: const Icon(Icons.pin_outlined),
+                      label: Text(s.trustCheck),
+                    ),
+                  ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    ];
+  }
+}

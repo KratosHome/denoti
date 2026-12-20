@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
+import { noTrust } from './trust_fixture.js';
 import { buildApp } from '../src/app.js';
 import type { Identity, LoginProvider, Provider } from '../src/oidc.js';
-import type { AuthStore, Platform, Principal } from '../src/store.js';
+import type { TrustStore, Platform, Principal } from '../src/store.js';
 
 const opaque = (byte: number) => Buffer.alloc(32, byte).toString('base64url');
 const verifier = opaque(1);
@@ -38,7 +39,8 @@ async function setup(t: TestContext, {
 } = {}) {
   const signIns: [Identity, Platform][] = [];
   const links: [Principal, Identity][] = [];
-  const store: AuthStore = {
+  const store: TrustStore = {
+    ...noTrust,
     async authenticate(token) {
       return token === grant.token ? phone : token === opaque(3) ? desktop : null;
     },

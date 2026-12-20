@@ -110,7 +110,83 @@ class StringsTr extends Strings {
 
   @override
   String get authSessionHint =>
-      'Uygulamayı kapatana veya oturum süresi dolana kadar oturumun açık kalır.';
+      'Oturumunu açık tutmak için bu cihaza güvendiğini onayla.';
+
+  @override
+  String get trustTitle => 'Güvenilir cihazlar';
+
+  @override
+  String get trustStart => 'Bu cihazı bağla';
+
+  @override
+  String get trustIntro =>
+      'İlk cihazın otomatik olarak güvenilir kabul edilir. Başka bir cihaz eklemek için iki cihazdaki kodu karşılaştır.';
+
+  @override
+  String get trustHere => 'Bu cihaz';
+
+  @override
+  String get trustWaiting => 'Onay bekleniyor';
+
+  @override
+  String get trustReady => 'Güvenilir';
+
+  @override
+  String get trustCheck => 'Kodu karşılaştır';
+
+  @override
+  String get trustCodeInfo =>
+      'Diğer cihazda bu bölümü aç ve şu an kullandığın cihazı seç. Yalnızca tüm rakamlar eşleşiyorsa onayla.';
+
+  @override
+  String get trustMatch => 'Kodlar eşleşiyor';
+
+  @override
+  String get trustRefresh => 'Listeyi yenile';
+
+  @override
+  String get trustPending =>
+      'Kodu 5 dakika içinde güvenilir bir cihazda onayla, ardından listeyi yenile.';
+
+  @override
+  String get trustRevoke => 'Erişimi iptal et';
+
+  @override
+  String get trustRevokeHint =>
+      'Oturum sona erecek. Yeniden bağlanmak için kodları tekrar karşılaştırman gerekecek.';
+
+  @override
+  String get trustReset => 'Cihaz anahtarını değiştir';
+
+  @override
+  String get trustResetHint =>
+      'Mevcut anahtar silinecek ve oturum sona erecek. Yeni bir anahtar oluşturmak için tekrar oturum aç.';
+
+  @override
+  String get trustDelete => 'Profili sil';
+
+  @override
+  String get trustDeleteHint =>
+      'Profilin, oturum açma yöntemlerin ve tüm cihazlardaki oturumların kalıcı olarak silinecek. Yerel kayıtların korunacak.';
+
+  @override
+  String get trustError =>
+      'Erişim doğrulanamadı. Listeyi yenileyip tekrar dene.';
+
+  @override
+  String get trustVaultError =>
+      'Güvenli depolama alanı kullanılamıyor. Cihazının kilidini açıp tekrar dene.';
+
+  @override
+  String get trustBackup =>
+      'Bu cihazda şifreli yedekleme henüz kullanılamıyor. Yedek almadan bağlanılsın mı?';
+
+  @override
+  String get trustLinked => 'Kod doğrulandı';
+
+  @override
+  String get trustSignOutHint =>
+      'Oturumu kapattığında bu cihazın anahtarı silinecek. Yerel kayıtların korunacak.';
 
   @override
   String get backupTitle => 'Şifreli yedek';

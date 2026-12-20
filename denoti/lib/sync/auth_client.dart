@@ -98,6 +98,7 @@ class AuthClient {
   static final _opaque = RegExp(r'^[A-Za-z0-9_-]{43}$');
   static final _uuid = RegExp(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
   final Uri _origin;
+  Uri get origin => _origin;
   final String _platform;
   final Duration timeout;
 

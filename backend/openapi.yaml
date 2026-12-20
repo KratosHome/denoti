@@ -1,17 +1,20 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.1.0
+  version: 1.2.0
   description: |
     Службові дані профілю та обмін між пристроями, які одночасно онлайн.
-    Записи, вкладення, резервні копії й ключі залишаються на пристроях.
+    Записи, вкладення, резервні копії, приватні ключі та ключі пар залишаються
+    на пристроях. Для звірки сервер зберігає відкриті ключі пристроїв.
     Для застосунків використовувати HTTPS і WSS. Незашифроване з’єднання
     дозволене лише під час локальної розробки через loopback.
     Вхід потрібен тільки для профілю. Застосунок працює локально без реєстрації.
     Доступ із браузера дозволено лише для повернення від постачальника входу.
     Браузер отримує одноразовий код, а токен сесії отримує застосунок.
     Запити застосунку не містять параметрів URL, Origin або Sec-Fetch-Site.
-    Тіла JSON приймають тільки маршрути початку й завершення входу та підтвердження зв’язку.
+    Тіла JSON приймають лише маршрути, де вказано requestBody для application/json.
+    Успішний вхід не надає автоматичного доступу до синхронізації. Спочатку
+    зареєструйте відкритий ключ пристрою й перевірте його статус через GET /v1/trust.
 security:
   - session: []
 paths:
@@ -165,7 +168,10 @@ paths:
     post:
       operationId: confirmLoginMethod
       summary: Додати перевірений спосіб входу після явного підтвердження користувача
-      description: Потрібна сесія, з якої почато прив’язку. Перенесення способів входу між профілями заборонено.
+      description: |
+        Потрібна сесія, з якої почато прив’язку. Якщо профіль має активний
+        довірений пристрій, підтвердження дозволене лише на довіреному пристрої.
+        Перенесення способів входу між профілями заборонено.
       requestBody:
         required: true
         content:
@@ -178,7 +184,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409':
-          description: Спосіб входу вже використовується. Профілі залишаються окремими.
+          description: Спосіб входу вже використовується або пристрій не має права прив’язувати його.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -200,10 +206,29 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: deleteProfile
+      summary: Видалити профіль із довіреного пристрою
+      description: |
+        Після явного підтвердження в застосунку сервер остаточно видаляє профіль,
+        способи входу, пристрої й сесії та відключає всі з’єднання профілю.
+        Локальні щоденники залишаються на пристроях.
+      responses:
+        '204':
+          description: Профіль видалено
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/devices:
     get:
       operationId: listDevices
-      summary: Переглянути пристрої свого профілю
+      summary: Переглянути активні довірені пристрої свого профілю
+      description: |
+        Потрібна сесія довіреного пристрою. Список не містить запитів, що очікують
+        підтвердження. Для звірки відкритих ключів використовуйте GET /v1/trust.
       responses:
         '200':
           description: Ідентифікатори пристроїв і платформи
@@ -213,21 +238,167 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         default: { $ref: '#/components/responses/Error' }
+  /v1/trust:
+    get:
+      operationId: listTrustDevices
+      summary: Отримати відкриті ключі та статуси пристроїв профілю
+      description: |
+        Доступно після входу, зокрема пристрою, що очікує підтвердження.
+        У списку є активні довірені пристрої й незавершені запити з чинним
+        строком підтвердження. Код звірки обчислюється локально.
+      responses:
+        '200':
+          description: Пристрої з відкритими ключами
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrustDevices' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: enrollDevice
+      summary: Зареєструвати відкритий ключ поточного пристрою
+      description: |
+        Якщо профіль не має активного довіреного пристрою, цей пристрій стає
+        довіреним. Інакше запит чекає на підтвердження протягом п’яти хвилин.
+        Повторне подання того самого ключа не подовжує чинний строк. Після
+        завершення строку подайте запит знову. Ключ пристрою незмінний.
+        Для заміни ключа вийдіть із профілю та увійдіть знову.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrustEnrollment' }
+      responses:
+        '204':
+          description: Ключ зареєстровано. Для перевірки статусу викличте GET /v1/trust.
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/TrustConflict' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/trust/approve:
+    post:
+      operationId: approveDevice
+      summary: Підтвердити ключ іншого пристрою з довіреного пристрою
+      description: |
+        Спочатку звірте код на обох пристроях. Передайте ідентифікатор і точний
+        відкритий ключ, для якого обчислено код. Код залишається на пристроях.
+        Повторне підтвердження того самого чинного ключа є безпечним.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrustApproval' }
+      responses:
+        '204':
+          description: Пристрій з указаним ключем довірений
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/TrustConflict' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/trust/{deviceId}:
+    delete:
+      operationId: revokeDevice
+      summary: Відкликати доступ іншого пристрою профілю
+      description: |
+        Дія доступна з довіреного пристрою. Відкликає всі сесії вказаного
+        пристрою й закриває його WebSocket. Для поточного пристрою використовуйте
+        DELETE /v1/session.
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '204':
+          description: Доступ пристрою відкликано
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/session:
     delete:
       operationId: revokeCurrentSession
-      summary: Відкликати поточну сесію
+      summary: Вийти з профілю на поточному пристрої
+      description: Відкликає довіру й усі сесії поточного пристрою, включно з токенами оновлення.
       responses:
         '204':
           description: Доступ сесії припинено. Записи на пристрої збережено.
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         default: { $ref: '#/components/responses/Error' }
+  /v1/session/refresh-token:
+    post:
+      operationId: issueRefreshToken
+      summary: Отримати перший токен оновлення для довіреного пристрою
+      description: |
+        Викличте один раз у чинній сесії довіреного пристрою без тіла запиту.
+        Збережіть отриманий токен у системному захищеному сховищі.
+      responses:
+        '200':
+          description: Одноразовий токен оновлення, дійсний 30 днів
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RefreshToken' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/TrustConflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/session/rotate:
+    post:
+      operationId: rotateSession
+      summary: Замінити токени доступу й оновлення
+      description: |
+        Заголовок Authorization заборонений. Передайте чинний токен оновлення
+        у тілі запиту лише один раз. Сервер припиняє попередню сесію і
+        закриває її WebSocket. Профіль і пристрій залишаються тими самими.
+        Новий токен доступу діє годину, новий токен оновлення діє 30 днів.
+        Повторне використання старого токена відкликає доступ усього пристрою.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshToken' }
+      responses:
+        '200':
+          description: Нова сесія з наступним одноразовим токеном оновлення
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RotatedGrant' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
   /v1/sync:
     get:
       operationId: connectRelay
       summary: Відкрити WebSocket для обміну в межах одного профілю
       description: |
+        Потрібна сесія довіреного пристрою. Перед обміном отримайте згоду
+        користувача на підключення та звірте ключ конкретного одержувача.
         Токен передається лише в Authorization під час узгодження WebSocket.
         Сервер надсилає ready зі списком інших пристроїв онлайн, а потім
         presence у разі зміни їхнього стану. Поле from визначається за сесією.
@@ -274,7 +445,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     TooManyRequests:
-      description: Перевищено ліміт запитів на вхід
+      description: Перевищено ліміт запитів
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -284,7 +455,12 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     Forbidden:
-      description: Запити із заголовком Origin або Sec-Fetch-Site заборонені
+      description: Дію заборонено для цього пристрою або запит містить Origin чи Sec-Fetch-Site
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TrustConflict:
+      description: Ключ не збігається, запит прострочено, бракує довіри або токен оновлення вже видано
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -376,9 +552,8 @@ components:
               minLength: 1
               maxLength: 12288
       unevaluatedProperties: false
-    SessionGrant:
+    SessionFields:
       type: object
-      additionalProperties: false
       required: [token, profileId, deviceId, sessionId, expiresAt]
       properties:
         token: { $ref: '#/components/schemas/Proof' }
@@ -389,6 +564,27 @@ components:
           type: string
           description: Час завершення сесії за UTC у форматі ISO 8601
           pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+    SessionGrant:
+      type: object
+      allOf: [{ $ref: '#/components/schemas/SessionFields' }]
+      unevaluatedProperties: false
+    Opaque32:
+      type: string
+      description: 32 байти в канонічному Base64URL без доповнення
+      pattern: '^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$'
+    RefreshToken:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken: { $ref: '#/components/schemas/Opaque32' }
+    RotatedGrant:
+      type: object
+      allOf: [{ $ref: '#/components/schemas/SessionFields' }]
+      unevaluatedProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken: { $ref: '#/components/schemas/Opaque32' }
     LinkConfirmation:
       type: object
       description: Одноразове підтвердження для поточної сесії, дійсне протягом 120 секунд
@@ -435,6 +631,54 @@ components:
         - devices:
             - { id: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa, platform: ios }
             - { id: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb, platform: macos }
+    PublicKey:
+      description: |
+        Відкритий ключ X25519 пристрою. Окрім перевірки кодування, сервер
+        відхиляє неканонічні координати та непридатні для обміну ключі.
+      allOf: [{ $ref: '#/components/schemas/Opaque32' }]
+      not: { const: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' }
+    TrustEnrollment:
+      type: object
+      additionalProperties: false
+      required: [publicKey]
+      properties:
+        publicKey: { $ref: '#/components/schemas/PublicKey' }
+    TrustApproval:
+      type: object
+      additionalProperties: false
+      required: [deviceId, publicKey]
+      properties:
+        deviceId: { $ref: '#/components/schemas/Id' }
+        publicKey: { $ref: '#/components/schemas/PublicKey' }
+    TrustDevices:
+      type: object
+      additionalProperties: false
+      required: [devices]
+      properties:
+        devices:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, platform, publicKey, trusted]
+            properties:
+              id: { $ref: '#/components/schemas/Id' }
+              platform: { $ref: '#/components/schemas/Platform' }
+              publicKey: { $ref: '#/components/schemas/PublicKey' }
+              trusted:
+                type: boolean
+                description: false означає, що запит ще чекає на підтвердження
+      examples:
+        - devices: []
+        - devices:
+            - id: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+              platform: macos
+              publicKey: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE
+              trusted: true
+            - id: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+              platform: ios
+              publicKey: AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI
+              trusted: false
     SealedOperation:
       type: object
       description: |

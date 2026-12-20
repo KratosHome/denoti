@@ -41,20 +41,89 @@ private struct JournalCredential: Codable, Equatable {
   }
 }
 
+// Ad-hoc Mac builds use the login Keychain. Never switch stores on a read error.
+#if os(macOS)
+private let protectedKeychain: Bool = {
+  guard let task = SecTaskCreateFromSelf(nil) else { return false }
+  return SecTaskCopyValueForEntitlement(
+    task, "com.apple.application-identifier" as CFString, nil) != nil
+}()
+#else
+private let protectedKeychain = true
+#endif
+
+// Sync credentials and local journal protection have separate lifetimes.
+private enum DeviceVault {
+  private static let queue = DispatchQueue(label: "app.denoti.journal.device_vault")
+  private static let limit = 64 * 1024
+
+  @MainActor
+  static func register(_ messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "app.denoti.journal/device_vault", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      let method = call.method
+      guard ["read", "write", "clear"].contains(method) else {
+        return result(FlutterMethodNotImplemented)
+      }
+      let value = call.arguments as? String
+      queue.async {
+        do {
+          let response = try perform(method, value)
+          DispatchQueue.main.async { result(response) }
+        } catch {
+          DispatchQueue.main.async { result(FlutterError(code: "unavailable", message: nil, details: nil)) }
+        }
+      }
+    }
+  }
+
+  private static func perform(_ method: String, _ value: String?) throws -> String? {
+    var query: [String: Any] = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: (Bundle.main.bundleIdentifier ?? "app.denoti.journal") + ".device-vault",
+      kSecAttrAccount as String: "sync-v1",
+      kSecAttrSynchronizable as String: false,
+    ]
+    #if os(macOS)
+    query[kSecUseDataProtectionKeychain as String] = protectedKeychain
+    #endif
+    switch method {
+    case "read":
+      query[kSecReturnData as String] = true
+      query[kSecMatchLimit as String] = kSecMatchLimitOne
+      var output: CFTypeRef?
+      let status = SecItemCopyMatching(query as CFDictionary, &output)
+      if status == errSecItemNotFound { return nil }
+      guard status == errSecSuccess, let data = output as? Data, data.count <= limit,
+        let text = String(data: data, encoding: .utf8)
+      else { throw VaultFailure() }
+      return text
+    case "write":
+      guard let value, value.utf8.count <= limit else { throw VaultFailure() }
+      let data = [kSecValueData as String: Data(value.utf8)]
+      let status = SecItemUpdate(query as CFDictionary, data as CFDictionary)
+      if status == errSecItemNotFound {
+        query.merge(data) { _, next in next }
+        if protectedKeychain {
+          query[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        }
+        guard SecItemAdd(query as CFDictionary, nil) == errSecSuccess else { throw VaultFailure() }
+      } else if status != errSecSuccess {
+        throw VaultFailure()
+      }
+    case "clear":
+      let status = SecItemDelete(query as CFDictionary)
+      guard status == errSecSuccess || status == errSecItemNotFound else { throw VaultFailure() }
+    default: throw VaultFailure()
+    }
+    return nil
+  }
+}
+
 // SecItem operations and password derivation must never block Flutter's platform thread.
 private actor JournalVault {
   private let service = (Bundle.main.bundleIdentifier ?? "app.denoti.journal") + ".protection"
-
-  #if os(macOS)
-  // Ad-hoc development builds lack an application identifier for the data protection keychain.
-  private let protectedKeychain: Bool = {
-    guard let task = SecTaskCreateFromSelf(nil) else { return false }
-    return SecTaskCopyValueForEntitlement(
-      task, "com.apple.application-identifier" as CFString, nil) != nil
-  }()
-  #else
-  private let protectedKeychain = true
-  #endif
 
   private var query: [String: Any] {
     var attributes: [String: Any] = [
@@ -151,6 +220,7 @@ final class DenotiProtection {
   private var generation = 0
 
   func register(_ messenger: FlutterBinaryMessenger) {
+    DeviceVault.register(messenger)
     let channel = FlutterMethodChannel(
       name: "app.denoti.journal/protection", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in

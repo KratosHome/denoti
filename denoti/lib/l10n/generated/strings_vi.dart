@@ -110,7 +110,83 @@ class StringsVi extends Strings {
 
   @override
   String get authSessionHint =>
-      'Bạn sẽ duy trì trạng thái đăng nhập cho đến khi đóng ứng dụng hoặc phiên kết thúc.';
+      'Để duy trì đăng nhập, hãy xác nhận rằng bạn tin cậy thiết bị này.';
+
+  @override
+  String get trustTitle => 'Thiết bị đáng tin cậy';
+
+  @override
+  String get trustStart => 'Kết nối thiết bị này';
+
+  @override
+  String get trustIntro =>
+      'Thiết bị đầu tiên sẽ tự động được tin cậy. Để thêm thiết bị khác, hãy đối chiếu mã trên cả hai thiết bị.';
+
+  @override
+  String get trustHere => 'Thiết bị này';
+
+  @override
+  String get trustWaiting => 'Đang chờ xác nhận';
+
+  @override
+  String get trustReady => 'Đã tin cậy';
+
+  @override
+  String get trustCheck => 'Đối chiếu mã';
+
+  @override
+  String get trustCodeInfo =>
+      'Mở mục này trên thiết bị kia rồi chọn thiết bị hiện tại. Chỉ xác nhận khi tất cả các chữ số đều khớp.';
+
+  @override
+  String get trustMatch => 'Hai mã trùng khớp';
+
+  @override
+  String get trustRefresh => 'Làm mới danh sách';
+
+  @override
+  String get trustPending =>
+      'Xác nhận mã trên thiết bị đáng tin cậy trong vòng 5 phút rồi làm mới danh sách.';
+
+  @override
+  String get trustRevoke => 'Thu hồi quyền truy cập';
+
+  @override
+  String get trustRevokeHint =>
+      'Phiên đăng nhập sẽ kết thúc. Bạn cần đối chiếu mã lần nữa để kết nối lại.';
+
+  @override
+  String get trustReset => 'Đổi khóa thiết bị';
+
+  @override
+  String get trustResetHint =>
+      'Khóa hiện tại sẽ bị xóa và phiên đăng nhập sẽ kết thúc. Hãy đăng nhập lại để tạo khóa mới.';
+
+  @override
+  String get trustDelete => 'Xóa hồ sơ';
+
+  @override
+  String get trustDeleteHint =>
+      'Hồ sơ, phương thức đăng nhập và các phiên trên mọi thiết bị sẽ bị xóa vĩnh viễn. Các mục nhật ký lưu trên thiết bị vẫn được giữ lại.';
+
+  @override
+  String get trustError =>
+      'Không thể xác nhận quyền truy cập. Hãy làm mới danh sách và thử lại.';
+
+  @override
+  String get trustVaultError =>
+      'Bộ nhớ bảo mật không khả dụng. Hãy mở khóa thiết bị và thử lại.';
+
+  @override
+  String get trustBackup =>
+      'Thiết bị này chưa hỗ trợ sao lưu mã hóa. Bạn muốn kết nối mà không sao lưu?';
+
+  @override
+  String get trustLinked => 'Đã đối chiếu mã';
+
+  @override
+  String get trustSignOutHint =>
+      'Khi bạn đăng xuất, khóa của thiết bị này sẽ bị xóa. Các mục nhật ký lưu trên thiết bị vẫn được giữ lại.';
 
   @override
   String get backupTitle => 'Bản sao lưu được mã hóa';

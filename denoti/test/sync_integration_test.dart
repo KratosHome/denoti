@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/relay_client.dart';
 import 'package:denoti/sync/sync_api.dart';
 import 'package:denoti/sync/sync_exchange.dart';
@@ -11,6 +12,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 class _Loopback extends HttpOverrides {}
+
+// Emulate a browser returning from the test provider. Never open flow.url.
+Future<String> _callback(Uri base, AuthFlow flow) async {
+  final query = flow.url!.queryParameters;
+  final fields = {'state': query['state']!, 'code': query['nonce']!};
+  final callback = base.resolve('/v1/auth/callback/${flow.provider}');
+  final browser = HttpClient()..findProxy = (_) => 'DIRECT';
+  try {
+    final post = flow.provider == 'apple';
+    final request = post
+        ? await browser.postUrl(callback)
+        : await browser.getUrl(callback.replace(queryParameters: fields));
+    request.followRedirects = false;
+    request.headers.set('Sec-Fetch-Site', 'cross-site');
+    if (post) {
+      request.headers.set('Origin', flow.url!.origin);
+      request.headers.contentType = ContentType(
+        'application',
+        'x-www-form-urlencoded',
+      );
+      request.write(Uri(queryParameters: fields).query);
+    }
+    final response = await request.close();
+    expect(response.statusCode, HttpStatus.ok);
+    expect(response.headers.contentType?.mimeType, 'text/html');
+    final html = await response.transform(utf8.decoder).join();
+    return RegExp(r'<strong>([0-9A-F]{12})</strong>')
+        .allMatches(html)
+        .single
+        .group(1)!;
+  } finally {
+    browser.close(force: true);
+  }
+}
 
 Future<void> until(bool Function() ready) async {
   for (var i = 0; i < 300; ++i) {
@@ -22,6 +57,74 @@ Future<void> until(bool Function() ready) async {
 
 void main() {
   final credentials = Platform.environment['DENOTI_TEST_PAIR'];
+  test(
+    'AuthClient → Fastify → PostgreSQL, sign in, confirm link and sign out',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        final config = jsonDecode(await File(credentials!).readAsString());
+        final base = Uri.parse(config['origin'] as String);
+        expect(base.host, '127.0.0.1');
+        final auth = AuthClient(
+          origin: base,
+          platform: 'ios',
+          allowInsecureLoopback: true,
+        );
+        expect(await auth.providers(), {'apple', 'google'});
+        final login = await auth.start('google');
+        final code = await _callback(base, login);
+        final grant = await auth.finish(login, code: code);
+        await expectLater(
+          auth.finish(login, code: code),
+          throwsA(AuthFailure.invalid),
+        );
+        final token = grant.token!;
+        final session = auth.session(token);
+        final profile = await session.profile();
+        expect(profile.profileId, grant.profileId);
+        expect(profile.profileId, isNot(config['profileId']));
+        expect(profile.sessionId, grant.sessionId);
+        expect(profile.deviceId, grant.deviceId);
+        expect(profile.providers, ['google']);
+
+        final link = await auth.start('apple', token: token);
+        final proof = await auth.finish(
+          link,
+          code: await _callback(base, link),
+          token: token,
+        );
+        expect(proof.token, isNull);
+        expect((await session.profile()).providers, ['google']);
+        final confirmation = proof.confirmation!;
+        await auth.confirmLink(confirmation, token: token);
+        expect(
+          (await session.profile()).providers,
+          unorderedEquals(['google', 'apple']),
+        );
+        await expectLater(
+          auth.confirmLink(confirmation, token: token),
+          throwsA(AuthFailure.invalid),
+        );
+        await auth.signOut(token);
+        await expectLater(session.profile(), throwsA(SyncFailure.unauthorized));
+
+        final apple = await auth.start('apple');
+        final linked = await auth.finish(
+          apple,
+          code: await _callback(base, apple),
+        );
+        expect(linked.profileId, grant.profileId);
+        expect(linked.sessionId, isNot(grant.sessionId));
+        final second = auth.session(linked.token!);
+        expect(
+          (await second.profile()).providers,
+          unorderedEquals(['google', 'apple']),
+        );
+        await auth.signOut(linked.token!);
+        await expectLater(second.profile(), throwsA(SyncFailure.unauthorized));
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+  );
   test(
     'Flutter → Fastify → Flutter, local durability, replay and logout',
     () {

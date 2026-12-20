@@ -54,6 +54,65 @@ class StringsDe extends Strings {
       'Beide Geräte müssen gleichzeitig online sein. Änderungen bleiben auf dem Gerät, auf dem du sie vorgenommen hast, bis das andere Gerät den Empfang bestätigt.';
 
   @override
+  String get authTitle => 'Konto';
+
+  @override
+  String get authLocal => 'Lokaler Modus';
+
+  @override
+  String get authLocalInfo =>
+      'Du kannst dein Tagebuch ohne Registrierung nutzen. Bei der Anmeldung wird die Synchronisierung nicht aktiviert und es werden keine Einträge übertragen.';
+
+  @override
+  String get authUnavailable =>
+      'Die Anmeldung ist in dieser Version noch nicht eingerichtet.';
+
+  @override
+  String get authSignIn => 'Ohne Denoti-Passwort anmelden';
+
+  @override
+  String get authConnected => 'Angemeldet';
+
+  @override
+  String get authMethods => 'Anmeldemethoden';
+
+  @override
+  String get authCode => 'Einmalcode';
+
+  @override
+  String get authCodeHint =>
+      'Kehre nach der Anmeldung im Browser zur App zurück und gib den 12-stelligen Code ein. Er ist 2 Minuten gültig.';
+
+  @override
+  String get authLink => 'Anmeldemethode hinzufügen';
+
+  @override
+  String get authConfirmLink =>
+      'Diese Anmeldemethode zum aktuellen Profil hinzufügen? Verwende nur dein eigenes Konto.';
+
+  @override
+  String get authConflict =>
+      'Diese Anmeldemethode ist bereits mit einem anderen Profil verknüpft oder wurde schon hinzugefügt.';
+
+  @override
+  String get authError => 'Anmeldung fehlgeschlagen. Versuche es erneut.';
+
+  @override
+  String get authSignOut => 'Abmelden';
+
+  @override
+  String get authSessionEnded =>
+      'Deine Sitzung ist abgelaufen. Melde dich erneut an.';
+
+  @override
+  String get authSignOutError =>
+      'Die Sitzung auf dem Server konnte nicht beendet werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get authSessionHint =>
+      'Du bleibst angemeldet, bis du die App schließt oder die Sitzung endet.';
+
+  @override
   String get backupTitle => 'Verschlüsseltes Backup';
 
   @override

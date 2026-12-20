@@ -1,11 +1,16 @@
 import Fastify, { type FastifyRequest } from 'fastify';
 import websocket from '@fastify/websocket';
 import { MAX_FRAME, Relay } from './relay.js';
-import type { Principal, Store } from './store.js';
+import type { Principal, AuthStore } from './store.js';
+import type { Providers } from './oidc.js';
+import { registerLogin, callbackRoute } from './login.js';
 
-export async function buildApp(store: Store) {
+export async function buildApp(
+  store: AuthStore, providers: Providers = {}, { trustLoopbackProxy = false } = {},
+) {
   const app = Fastify({
     logger: false,
+    trustProxy: trustLoopbackProxy && ((address, hop) => hop === 0 && address === '127.0.0.1'),
     exposeHeadRoutes: false,
     requestTimeout: 10_000,
     bodyLimit: 1024,
@@ -14,7 +19,11 @@ export async function buildApp(store: Store) {
   app.addHook('preClose', async () => relay.close());
   await app.register(websocket, { options: { maxPayload: MAX_FRAME, perMessageDeflate: false } });
 
-  app.setErrorHandler((_error, _request, reply) => {
+  app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof Error && 'statusCode' in error &&
+        typeof error.statusCode === 'number' && [400, 413, 415, 429].includes(error.statusCode)) {
+      return reply.code(error.statusCode).send({ error: error.statusCode === 429 ? 'rate_limited' : 'bad_request' });
+    }
     // Never serialize connection strings, tokens, PostgreSQL errors or request details.
     reply.code(503).send({ error: 'unavailable' });
   });
@@ -22,16 +31,22 @@ export async function buildApp(store: Store) {
   app.addHook('onRequest', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     const headers = request.headers;
+    const route = request.routeOptions.url;
+    // Only the provider callback accepts a browser request. It cannot issue a session.
+    if (route === callbackRoute && !request.ws) return;
     if (headers.origin !== undefined || headers['sec-fetch-site'] !== undefined) {
       return reply.code(403).send({ error: 'forbidden' });
     }
-    if (request.url.includes('?') || headers['transfer-encoding'] !== undefined ||
-        (headers['content-length'] !== undefined && headers['content-length'] !== '0') ||
+    const loginPost = request.method === 'POST' && route?.startsWith('/v1/auth/');
+    if (request.url.includes('?') ||
+        (!loginPost && (headers['transfer-encoding'] !== undefined ||
+          (headers['content-length'] !== undefined && headers['content-length'] !== '0'))) ||
         (request.ws && request.url !== '/v1/sync')) {
       return reply.code(400).send({ error: 'bad_request' });
     }
   });
   app.get('/healthz', async () => ({ status: 'ok' }));
+  await app.register(routes => registerLogin(routes, store, providers));
 
   await app.register(async routes => {
     const principals = new WeakMap<FastifyRequest, Principal>();

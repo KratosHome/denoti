@@ -54,6 +54,63 @@ class StringsId extends Strings {
       'Kedua perangkat harus online secara bersamaan. Perubahan tetap tersimpan di perangkat asal sampai perangkat lain mengonfirmasi penerimaannya.';
 
   @override
+  String get authTitle => 'Akun';
+
+  @override
+  String get authLocal => 'Mode lokal';
+
+  @override
+  String get authLocalInfo =>
+      'Kamu bisa menggunakan jurnal tanpa mendaftar. Masuk ke akun tidak akan mengaktifkan sinkronisasi atau mengirim catatanmu.';
+
+  @override
+  String get authUnavailable => 'Fitur masuk belum dikonfigurasi di versi ini.';
+
+  @override
+  String get authSignIn => 'Masuk tanpa kata sandi Denoti';
+
+  @override
+  String get authConnected => 'Berhasil masuk';
+
+  @override
+  String get authMethods => 'Metode masuk';
+
+  @override
+  String get authCode => 'Kode sekali pakai';
+
+  @override
+  String get authCodeHint =>
+      'Setelah masuk melalui browser, kembali ke aplikasi dan masukkan kode 12 karakter. Kode berlaku selama 2 menit.';
+
+  @override
+  String get authLink => 'Tambahkan metode masuk';
+
+  @override
+  String get authConfirmLink =>
+      'Tambahkan metode masuk ini ke profil saat ini? Gunakan hanya akun milikmu sendiri.';
+
+  @override
+  String get authConflict =>
+      'Metode masuk ini sudah terhubung ke profil lain atau sudah ditambahkan.';
+
+  @override
+  String get authError => 'Gagal masuk. Coba lagi.';
+
+  @override
+  String get authSignOut => 'Keluar dari akun';
+
+  @override
+  String get authSessionEnded => 'Sesimu telah berakhir. Silakan masuk lagi.';
+
+  @override
+  String get authSignOutError =>
+      'Gagal mengakhiri sesi di server. Periksa koneksimu lalu coba lagi.';
+
+  @override
+  String get authSessionHint =>
+      'Kamu akan tetap masuk sampai aplikasi ditutup atau sesi berakhir.';
+
+  @override
   String get backupTitle => 'Cadangan terenkripsi';
 
   @override

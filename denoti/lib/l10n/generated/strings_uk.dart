@@ -54,6 +54,63 @@ class StringsUk extends Strings {
       'Обидва пристрої мають бути онлайн одночасно. До підтвердження доставки зміни чекатимуть на пристрої, де їх внесено.';
 
   @override
+  String get authTitle => 'Обліковий запис';
+
+  @override
+  String get authLocal => 'Локальний режим';
+
+  @override
+  String get authLocalInfo =>
+      'Щоденник доступний без реєстрації. Вхід не вмикає синхронізацію й не передає твої записи.';
+
+  @override
+  String get authUnavailable => 'У цій збірці вхід ще не налаштовано.';
+
+  @override
+  String get authSignIn => 'Увійти без пароля Denoti';
+
+  @override
+  String get authConnected => 'Вхід виконано';
+
+  @override
+  String get authMethods => 'Способи входу';
+
+  @override
+  String get authCode => 'Одноразовий код';
+
+  @override
+  String get authCodeHint =>
+      'Після входу повернися з браузера та введи код із 12 символів. Він діє 2 хвилини.';
+
+  @override
+  String get authLink => 'Додати спосіб входу';
+
+  @override
+  String get authConfirmLink =>
+      'Додати цей спосіб входу до поточного профілю? Використовуй лише власний обліковий запис.';
+
+  @override
+  String get authConflict =>
+      'Цей спосіб входу вже пов’язаний з іншим профілем або його вже додано.';
+
+  @override
+  String get authError => 'Не вдалося завершити вхід. Спробуй ще раз.';
+
+  @override
+  String get authSignOut => 'Вийти з профілю';
+
+  @override
+  String get authSessionEnded => 'Сесія завершилася. Увійди знову.';
+
+  @override
+  String get authSignOutError =>
+      'Не вдалося завершити сесію на сервері. Перевір з’єднання та спробуй ще раз.';
+
+  @override
+  String get authSessionHint =>
+      'Вхід діє до закриття застосунку або завершення сесії.';
+
+  @override
   String get backupTitle => 'Зашифрована копія';
 
   @override

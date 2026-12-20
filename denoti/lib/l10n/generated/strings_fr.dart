@@ -54,6 +54,64 @@ class StringsFr extends Strings {
       'Les deux appareils doivent être en ligne en même temps. Les modifications restent sur l’appareil où tu les as faites jusqu’à ce que l’autre confirme leur réception.';
 
   @override
+  String get authTitle => 'Compte';
+
+  @override
+  String get authLocal => 'Mode local';
+
+  @override
+  String get authLocalInfo =>
+      'Tu peux utiliser ton journal sans inscription. La connexion n’active pas la synchronisation et n’envoie aucune de tes entrées.';
+
+  @override
+  String get authUnavailable =>
+      'La connexion n’est pas encore configurée dans cette version.';
+
+  @override
+  String get authSignIn => 'Se connecter sans mot de passe Denoti';
+
+  @override
+  String get authConnected => 'Connexion réussie';
+
+  @override
+  String get authMethods => 'Méthodes de connexion';
+
+  @override
+  String get authCode => 'Code à usage unique';
+
+  @override
+  String get authCodeHint =>
+      'Après la connexion dans le navigateur, reviens dans l’appli et saisis le code à 12 caractères. Il est valable 2 minutes.';
+
+  @override
+  String get authLink => 'Ajouter une méthode de connexion';
+
+  @override
+  String get authConfirmLink =>
+      'Ajouter cette méthode de connexion au profil actuel ? Utilise uniquement ton propre compte.';
+
+  @override
+  String get authConflict =>
+      'Cette méthode de connexion est déjà liée à un autre profil ou a déjà été ajoutée.';
+
+  @override
+  String get authError => 'Impossible de se connecter. Réessaie.';
+
+  @override
+  String get authSignOut => 'Se déconnecter';
+
+  @override
+  String get authSessionEnded => 'Ta session a pris fin. Reconnecte-toi.';
+
+  @override
+  String get authSignOutError =>
+      'Impossible de fermer la session sur le serveur. Vérifie ta connexion et réessaie.';
+
+  @override
+  String get authSessionHint =>
+      'La connexion reste active jusqu’à la fermeture de l’appli ou la fin de la session.';
+
+  @override
   String get backupTitle => 'Sauvegarde chiffrée';
 
   @override

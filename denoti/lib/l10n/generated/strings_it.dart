@@ -54,6 +54,64 @@ class StringsIt extends Strings {
       'Entrambi i dispositivi devono essere online nello stesso momento. Le modifiche restano sul dispositivo in cui le hai fatte finché l’altro non ne conferma la ricezione.';
 
   @override
+  String get authTitle => 'Account';
+
+  @override
+  String get authLocal => 'Modalità locale';
+
+  @override
+  String get authLocalInfo =>
+      'Puoi usare il diario senza registrarti. L’accesso non attiva la sincronizzazione e non invia le tue annotazioni.';
+
+  @override
+  String get authUnavailable =>
+      'L’accesso non è ancora configurato in questa versione.';
+
+  @override
+  String get authSignIn => 'Accedi senza password Denoti';
+
+  @override
+  String get authConnected => 'Accesso effettuato';
+
+  @override
+  String get authMethods => 'Metodi di accesso';
+
+  @override
+  String get authCode => 'Codice monouso';
+
+  @override
+  String get authCodeHint =>
+      'Dopo aver effettuato l’accesso nel browser, torna all’app e inserisci il codice di 12 caratteri. È valido per 2 minuti.';
+
+  @override
+  String get authLink => 'Aggiungi un metodo di accesso';
+
+  @override
+  String get authConfirmLink =>
+      'Aggiungere questo metodo di accesso al profilo attuale? Usa solo il tuo account.';
+
+  @override
+  String get authConflict =>
+      'Questo metodo di accesso è già collegato a un altro profilo o è già stato aggiunto.';
+
+  @override
+  String get authError => 'Impossibile effettuare l’accesso. Riprova.';
+
+  @override
+  String get authSignOut => 'Esci dal profilo';
+
+  @override
+  String get authSessionEnded => 'La sessione è terminata. Accedi di nuovo.';
+
+  @override
+  String get authSignOutError =>
+      'Impossibile terminare la sessione sul server. Controlla la connessione e riprova.';
+
+  @override
+  String get authSessionHint =>
+      'L’accesso resta attivo finché non chiudi l’app o non termina la sessione.';
+
+  @override
   String get backupTitle => 'Backup crittografato';
 
   @override

@@ -53,6 +53,59 @@ class StringsJa extends Strings {
       '両方のデバイスが同時にオンラインになっている必要があります。受信が確認されるまで、変更内容は編集したデバイスに残ります。';
 
   @override
+  String get authTitle => 'アカウント';
+
+  @override
+  String get authLocal => 'ローカルモード';
+
+  @override
+  String get authLocalInfo => '登録なしで日記を使えます。ログインしても同期は有効にならず、日記の内容も送信されません。';
+
+  @override
+  String get authUnavailable => 'このバージョンでは、ログイン機能はまだ設定されていません。';
+
+  @override
+  String get authSignIn => 'Denoti のパスワードなしでログイン';
+
+  @override
+  String get authConnected => 'ログイン済み';
+
+  @override
+  String get authMethods => 'ログイン方法';
+
+  @override
+  String get authCode => 'ワンタイムコード';
+
+  @override
+  String get authCodeHint =>
+      'ブラウザでログインしたらアプリに戻り、12 文字のコードを入力してください。コードの有効期限は 2 分です。';
+
+  @override
+  String get authLink => 'ログイン方法を追加';
+
+  @override
+  String get authConfirmLink =>
+      'このログイン方法を現在のプロフィールに追加しますか？ご自身のアカウントのみを使用してください。';
+
+  @override
+  String get authConflict => 'このログイン方法は別のプロフィールにリンクされているか、すでに追加されています。';
+
+  @override
+  String get authError => 'ログインできませんでした。もう一度お試しください。';
+
+  @override
+  String get authSignOut => 'ログアウト';
+
+  @override
+  String get authSessionEnded => 'セッションが終了しました。もう一度ログインしてください。';
+
+  @override
+  String get authSignOutError => 'サーバー上のセッションを終了できませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String get authSessionHint => 'アプリを閉じるかセッションが終了するまで、ログイン状態が維持されます。';
+
+  @override
   String get backupTitle => '暗号化されたバックアップ';
 
   @override

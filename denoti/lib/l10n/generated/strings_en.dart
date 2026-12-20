@@ -54,6 +54,64 @@ class StringsEn extends Strings {
       'Both devices must be online at the same time. Changes stay on the device where you made them until the other device confirms receipt.';
 
   @override
+  String get authTitle => 'Account';
+
+  @override
+  String get authLocal => 'Local mode';
+
+  @override
+  String get authLocalInfo =>
+      'You can use your journal without signing up. Signing in won’t turn on sync or send your entries.';
+
+  @override
+  String get authUnavailable =>
+      'Sign-in hasn’t been set up for this build yet.';
+
+  @override
+  String get authSignIn => 'Sign in without a Denoti password';
+
+  @override
+  String get authConnected => 'Signed in';
+
+  @override
+  String get authMethods => 'Sign-in methods';
+
+  @override
+  String get authCode => 'One-time code';
+
+  @override
+  String get authCodeHint =>
+      'After signing in, return from your browser and enter the 12-character code. It’s valid for 2 minutes.';
+
+  @override
+  String get authLink => 'Add a sign-in method';
+
+  @override
+  String get authConfirmLink =>
+      'Add this sign-in method to the current profile? Use only your own account.';
+
+  @override
+  String get authConflict =>
+      'This sign-in method is already linked to another profile or has already been added.';
+
+  @override
+  String get authError => 'Couldn’t sign in. Try again.';
+
+  @override
+  String get authSignOut => 'Sign out';
+
+  @override
+  String get authSessionEnded => 'Your session ended. Sign in again.';
+
+  @override
+  String get authSignOutError =>
+      'Couldn’t end the session on the server. Check your connection and try again.';
+
+  @override
+  String get authSessionHint =>
+      'You’ll stay signed in until you close the app or the session ends.';
+
+  @override
   String get backupTitle => 'Encrypted backup';
 
   @override

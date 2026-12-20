@@ -55,6 +55,64 @@ class StringsTr extends Strings {
       'İki cihaz da aynı anda çevrimiçi olmalı. Değişiklikler, diğer cihaz bunları aldığını onaylayana kadar kaynak cihazda kalır.';
 
   @override
+  String get authTitle => 'Hesap';
+
+  @override
+  String get authLocal => 'Yerel mod';
+
+  @override
+  String get authLocalInfo =>
+      'Günlüğünü kaydolmadan kullanabilirsin. Oturum açtığında eşitleme etkinleşmez ve kayıtların gönderilmez.';
+
+  @override
+  String get authUnavailable =>
+      'Bu sürümde oturum açma henüz yapılandırılmadı.';
+
+  @override
+  String get authSignIn => 'Denoti parolası olmadan oturum aç';
+
+  @override
+  String get authConnected => 'Oturum açıldı';
+
+  @override
+  String get authMethods => 'Oturum açma yöntemleri';
+
+  @override
+  String get authCode => 'Tek kullanımlık kod';
+
+  @override
+  String get authCodeHint =>
+      'Tarayıcıda oturum açtıktan sonra uygulamaya dön ve 12 karakterli kodu gir. Kod 2 dakika geçerlidir.';
+
+  @override
+  String get authLink => 'Oturum açma yöntemi ekle';
+
+  @override
+  String get authConfirmLink =>
+      'Bu oturum açma yöntemi mevcut profile eklensin mi? Yalnızca kendi hesabını kullan.';
+
+  @override
+  String get authConflict =>
+      'Bu oturum açma yöntemi başka bir profile bağlı veya zaten eklenmiş.';
+
+  @override
+  String get authError => 'Oturum açılamadı. Tekrar dene.';
+
+  @override
+  String get authSignOut => 'Oturumu kapat';
+
+  @override
+  String get authSessionEnded => 'Oturumun sona erdi. Tekrar oturum aç.';
+
+  @override
+  String get authSignOutError =>
+      'Sunucudaki oturum sonlandırılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get authSessionHint =>
+      'Uygulamayı kapatana veya oturum süresi dolana kadar oturumun açık kalır.';
+
+  @override
   String get backupTitle => 'Şifreli yedek';
 
   @override

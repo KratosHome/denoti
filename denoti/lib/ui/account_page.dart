@@ -1,0 +1,382 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../l10n/generated/strings.dart';
+import '../sync/auth_client.dart';
+import '../sync/sync_api.dart';
+
+const _names = {'apple': 'Apple', 'google': 'Google', 'microsoft': 'Microsoft'};
+const _mint = Color(0xff76ddc1);
+const _muted = Color(0xffbdc4dd);
+
+/// Owned by the journal shell. No credentials are persisted or sent to the journal.
+class AccountSession extends ChangeNotifier {
+  AccountSession(this.client);
+  final AuthClient? client;
+  String? _token;
+  Timer? _expiry;
+  bool get connected => _token != null;
+
+  void _set(AuthResult? result) {
+    _expiry?.cancel();
+    _token = result?.token;
+    if (result != null) {
+      _expiry = Timer(
+        result.expiresAt!.difference(DateTime.now()),
+        () => _set(null),
+      );
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _expiry?.cancel();
+    _token = null;
+    super.dispose();
+  }
+}
+
+Future<bool> _openBrowser(Uri url) =>
+    launchUrl(url, mode: LaunchMode.externalApplication);
+
+class AccountPage extends StatefulWidget {
+  const AccountPage({
+    super.key,
+    required this.session,
+    this.openBrowser = _openBrowser,
+  });
+  final AccountSession session;
+  final Future<bool> Function(Uri url) openBrowser;
+
+  @override
+  State<AccountPage> createState() => _AccountPageState();
+}
+
+class _AccountPageState extends State<AccountPage> {
+  final _code = TextEditingController();
+  AccountSession get _session => widget.session;
+  AuthClient get _client => _session.client!;
+  Set<String>? _available;
+  Set<String> _linked = {};
+  AuthFlow? _flow;
+  String? _confirmation;
+  bool _busy = false;
+  String Function(Strings)? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _session.addListener(_sessionChanged);
+    if (_session.client != null) _load();
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_sessionChanged);
+    _code.dispose();
+    super.dispose();
+  }
+
+  void _reset() {
+    _flow = null;
+    _confirmation = null;
+    _code.clear();
+    _message = null;
+  }
+
+  void _sessionChanged() {
+    if (_session.connected) return;
+    setState(() {
+      _reset();
+      _linked = {};
+      _message = (s) => s.authSessionEnded;
+    });
+  }
+
+  Future<void> _run(
+    Future<void> Function() action, {
+    bool signingOut = false,
+  }) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await action();
+    } catch (error) {
+      if (!mounted) return;
+      _reset();
+      if (error == AuthFailure.unauthorized ||
+          error == SyncFailure.unauthorized) {
+        _session._set(null);
+      } else if (error == AuthFailure.conflict) {
+        _message = (s) => s.authConflict;
+      } else if (error != AuthFailure.cancelled) {
+        _message = signingOut ? (s) => s.authSignOutError : (s) => s.authError;
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _load() => _run(() async {
+    _available = null;
+    final providers = await _client.providers();
+    if (!mounted) return;
+    final token = _session._token;
+    if (token != null) await _refresh(token);
+    _available = providers;
+  });
+
+  Future<void> _refresh(String token) async {
+    final methods = await _client.linkedProviders(token);
+    if (mounted && token == _session._token) _linked = methods;
+  }
+
+  Future<void> _start(String provider) => _run(() async {
+    final token = _session._token;
+    final flow = await _client.start(provider, token: token);
+    if (!mounted || token != _session._token) return;
+    _flow = flow;
+    if (flow.url != null) {
+      if (!await widget.openBrowser(flow.url!)) throw AuthFailure.unavailable;
+    } else {
+      final credential = await _client.googleCredential(flow);
+      if (mounted && _flow == flow) await _finish(flow, idToken: credential);
+    }
+  });
+
+  Future<void> _finish(AuthFlow flow, {String? idToken, String? code}) async {
+    final token = _session._token;
+    final result = await _client.finish(
+      flow,
+      token: token,
+      idToken: idToken,
+      code: code,
+    );
+    if (!mounted || _flow != flow) return;
+    _code.clear();
+    if (token != null) {
+      _confirmation = result.confirmation!;
+      return;
+    }
+    _reset();
+    _session._set(result);
+    _linked = {flow.provider};
+    final available = _available;
+    _available = null;
+    await _refresh(result.token!);
+    _available = available;
+  }
+
+  Future<void> _link() => _run(() async {
+    final flow = _flow!;
+    await _client.confirmLink(_confirmation!, token: _session._token!);
+    if (!mounted || flow != _flow) return;
+    _linked = {..._linked, flow.provider};
+    _reset();
+  });
+
+  Future<void> _signOut() => _run(() async {
+    final account = _session;
+    final token = account._token!;
+    await _client.signOut(token);
+    if (token == account._token) account._set(null);
+    if (mounted) _reset();
+  }, signingOut: true);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final connected = _session.connected;
+    final remaining = _available?.difference(_linked);
+    final flow = _flow;
+    final heading = Theme.of(context).textTheme.titleMedium
+        ?.copyWith(fontWeight: FontWeight.w800, color: const Color(0xfff6f6ff));
+    return Scaffold(
+      backgroundColor: const Color(0xff0c1020),
+      appBar: AppBar(
+        backgroundColor: const Color(0xff0c1020),
+        foregroundColor: const Color(0xfff6f6ff),
+        leading: IconButton(
+          tooltip: s.close,
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        title: Text(s.authTitle),
+      ),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: const Color(0xff181e34),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xff313952)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 8,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                connected
+                                    ? Icons.verified_user_outlined
+                                    : Icons.devices_rounded,
+                                color: _mint,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  connected ? s.authConnected : s.authLocal,
+                                  style: heading,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            s.authLocalInfo,
+                            style: const TextStyle(color: _muted, height: 1.45),
+                          ),
+                          if (connected)
+                            Text(
+                              s.authSessionHint,
+                              style: const TextStyle(color: _muted),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_message != null)
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _message!(s),
+                        style: const TextStyle(color: Color(0xffffa1c2)),
+                      ),
+                    ),
+                  if (_busy)
+                    const LinearProgressIndicator()
+                  else if (_session.client == null ||
+                      (_available?.isEmpty ?? false))
+                    Text(
+                      s.authUnavailable,
+                      style: const TextStyle(color: _muted),
+                    )
+                  else if (_available == null)
+                    OutlinedButton(onPressed: _load, child: Text(s.retry))
+                  else if (flow != null) ...[
+                    Text(_names[flow.provider]!, style: heading),
+                    if (_confirmation == null) ...[
+                      Text(
+                        s.authCodeHint,
+                        style: const TextStyle(color: _muted),
+                      ),
+                      TextField(
+                        key: const ValueKey('auth-code'),
+                        controller: _code,
+                        textDirection: TextDirection.ltr,
+                        enableSuggestions: false,
+                        autocorrect: false,
+                        enableIMEPersonalizedLearning: false,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                            RegExp('[a-fA-F0-9]'),
+                          ),
+                          LengthLimitingTextInputFormatter(12),
+                        ],
+                        decoration: InputDecoration(
+                          labelText: s.authCode,
+                          border: const OutlineInputBorder(),
+                        ),
+                        obscureText: true,
+                        onChanged: (_) => setState(() {}),
+                        onSubmitted: (value) {
+                          if (value.length == 12) {
+                            _run(() => _finish(flow, code: value));
+                          }
+                        },
+                      ),
+                    ] else
+                      Text(
+                        s.authConfirmLink,
+                        style: const TextStyle(color: _muted, height: 1.45),
+                      ),
+                    FilledButton(
+                      key: ValueKey(
+                        _confirmation == null
+                            ? 'auth-finish'
+                            : 'auth-confirm-link',
+                      ),
+                      onPressed: _confirmation != null
+                          ? _link
+                          : _code.text.length == 12
+                          ? () => _run(() => _finish(flow, code: _code.text))
+                          : null,
+                      child: Text(s.confirm),
+                    ),
+                    TextButton(
+                      onPressed: () => setState(_reset),
+                      child: Text(s.cancel),
+                    ),
+                  ] else ...[
+                    if (connected && _linked.isNotEmpty) ...[
+                      Text(s.authMethods, style: heading),
+                      for (final id in _linked)
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.check_circle_outline,
+                              color: _mint,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(_names[id]!),
+                          ],
+                        ),
+                    ],
+                    if (remaining!.isNotEmpty) ...[
+                      Text(
+                        connected ? s.authLink : s.authSignIn,
+                        style: heading,
+                      ),
+                      for (final provider in remaining)
+                        OutlinedButton.icon(
+                          key: ValueKey('auth-$provider'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 50),
+                          ),
+                          onPressed: () => _start(provider),
+                          icon: Icon(
+                            connected ? Icons.add_rounded : Icons.login_rounded,
+                          ),
+                          label: Text(_names[provider]!),
+                        ),
+                    ],
+                  ],
+                  if (connected && flow == null && !_busy)
+                    TextButton(onPressed: _signOut, child: Text(s.authSignOut)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

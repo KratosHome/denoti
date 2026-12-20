@@ -1,8 +1,11 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type { Pool, PoolClient } from 'pg';
+import type { Identity } from './oidc.js';
 
 export type Principal = { profileId: string; deviceId: string; sessionId: string };
+export type Platform = 'ios' | 'macos' | 'android' | 'linux' | 'windows';
+export type SessionGrant = Principal & { token: string; expiresAt: string };
 type Device = { id: string; platform: string };
 
 export interface Store {
@@ -11,6 +14,11 @@ export interface Store {
   devices(profileId: string): Promise<Device[]>;
   providers(profileId: string): Promise<string[]>;
   revoke(principal: Principal): Promise<void>;
+}
+
+export interface AuthStore extends Store {
+  signIn(identity: Identity, platform: Platform): Promise<SessionGrant>;
+  link(principal: Principal, identity: Identity): Promise<boolean>;
 }
 
 function tokenDigest(token: string) {
@@ -24,8 +32,76 @@ const activeSession = `
    WHERE s.revoked_at IS NULL AND d.revoked_at IS NULL AND s.expires_at > statement_timestamp()
 `;
 
-export class PostgresStore implements Store {
+// Lock even when the identity does not exist yet. Competing sign-ins and
+// explicit links must observe the same owner after the first claim commits.
+async function lockIdentity(client: PoolClient, { issuer, subject }: Identity) {
+  await client.query('SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))', [issuer, subject]);
+}
+
+async function issueSession(
+  client: PoolClient, profileId: string, platform: Platform,
+): Promise<SessionGrant> {
+  const deviceId = randomUUID();
+  const token = randomBytes(32).toString('base64url');
+  await client.query(
+    'INSERT INTO denoti.devices (profile_id, id, platform) VALUES ($1, $2, $3)',
+    [profileId, deviceId, platform],
+  );
+  const { rows } = await client.query<{ id: string; expires_at: Date }>(`
+    INSERT INTO denoti.sessions (profile_id, device_id, token_digest, expires_at)
+    VALUES ($1, $2, $3, now() + interval '1 hour') RETURNING id, expires_at
+  `, [profileId, deviceId, tokenDigest(token)]);
+  const session = rows[0]!;
+  return { profileId, deviceId, sessionId: session.id, token, expiresAt: session.expires_at.toISOString() };
+}
+
+export class PostgresStore implements AuthStore {
   constructor(private readonly pool: Pool) {}
+
+  async signIn(identity: Identity, platform: Platform) {
+    return transaction(this.pool, async client => {
+      await lockIdentity(client, identity);
+      const { issuer, subject, provider } = identity;
+      const { rows } = await client.query<{ profile_id: string; provider: string }>(`
+        SELECT profile_id, provider FROM denoti.login_methods
+         WHERE issuer = $1 AND subject = $2 FOR SHARE
+      `, [issuer, subject]);
+      const existing = rows[0];
+      if (existing && existing.provider !== provider) throw new Error('Identity provider mismatch');
+      const profileId = existing?.profile_id ?? randomUUID();
+      if (!existing) {
+        await client.query('INSERT INTO denoti.profiles (id) VALUES ($1)', [profileId]);
+        await client.query(`
+          INSERT INTO denoti.login_methods (profile_id, provider, issuer, subject)
+          VALUES ($1, $2, $3, $4)
+        `, [profileId, provider, issuer, subject]);
+      }
+      return issueSession(client, profileId, platform);
+    });
+  }
+
+  async link({ profileId, deviceId, sessionId }: Principal, identity: Identity) {
+    return transaction(this.pool, async client => {
+      await lockIdentity(client, identity);
+      // Both rows remain locked against revocation until the transaction ends.
+      const session = await client.query(activeSession + `
+        AND s.profile_id = $1 AND s.device_id = $2 AND s.id = $3 FOR SHARE OF s, d
+      `, [profileId, deviceId, sessionId]);
+      if (!session.rowCount) return false;
+      const params = [profileId, identity.provider, identity.issuer, identity.subject];
+      const inserted = await client.query(`
+        INSERT INTO denoti.login_methods (profile_id, provider, issuer, subject)
+        VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING
+      `, params);
+      if (inserted.rowCount) return true;
+      // A retry is successful only for the exact same existing association.
+      const existing = await client.query(`
+        SELECT 1 FROM denoti.login_methods
+         WHERE profile_id = $1 AND provider = $2 AND issuer = $3 AND subject = $4
+      `, params);
+      return existing.rowCount === 1;
+    });
+  }
 
   async authenticate(token: string) {
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
@@ -95,37 +171,27 @@ export async function migrate(pool: Pool): Promise<void> {
   });
 }
 
-type Credential<Platform extends string> = { deviceId: string; platform: Platform; token: string };
+type Credential<T extends Platform> = { deviceId: string; platform: T; token: string };
 type DevelopmentPair = {
   profileId: string;
   devices: [Credential<'ios'>, Credential<'macos'>];
 };
 
-// For the local CLI and isolated integration tests only. No HTTP route issues tokens.
+// For the local CLI and isolated integration tests only.
 export async function provisionPair(
   pool: Pool,
   deliver?: (pair: DevelopmentPair) => Promise<void>,
 ): Promise<DevelopmentPair> {
-  const credential = <T extends string>(platform: T): Credential<T> => ({
-    deviceId: randomUUID(),
-    platform,
-    token: randomBytes(32).toString('base64url'),
-  });
-  const pair: DevelopmentPair = {
-    profileId: randomUUID(),
-    devices: [credential('ios'), credential('macos')],
-  };
   return transaction(pool, async client => {
-    await client.query('INSERT INTO denoti.profiles (id) VALUES ($1)', [pair.profileId]);
-    for (const device of pair.devices) {
-      await client.query(`
-        INSERT INTO denoti.devices (profile_id, id, platform) VALUES ($1, $2, $3)
-      `, [pair.profileId, device.deviceId, device.platform]);
-      await client.query(`
-        INSERT INTO denoti.sessions (profile_id, device_id, token_digest, expires_at)
-        VALUES ($1, $2, $3, now() + interval '1 hour')
-      `, [pair.profileId, device.deviceId, tokenDigest(device.token)]);
+    const profileId = randomUUID();
+    await client.query('INSERT INTO denoti.profiles (id) VALUES ($1)', [profileId]);
+    async function credential<T extends Platform>(platform: T): Promise<Credential<T>> {
+      const { deviceId, token } = await issueSession(client, profileId, platform);
+      return { deviceId, platform, token };
     }
+    const pair: DevelopmentPair = {
+      profileId, devices: [await credential('ios'), await credential('macos')],
+    };
     await deliver?.(pair);
     return pair;
   });

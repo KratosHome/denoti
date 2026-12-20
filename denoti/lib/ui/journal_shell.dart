@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../l10n/generated/strings.dart';
+import '../sync/auth_client.dart';
 import '../welcome_page.dart';
+import 'account_page.dart';
 import 'alerts.dart';
 import 'alarm_session.dart';
 import 'goals.dart';
@@ -37,6 +39,7 @@ class JournalShell extends StatefulWidget {
 
 class _JournalShellState extends State<JournalShell>
     with WidgetsBindingObserver {
+  final _account = AccountSession(AuthClient.configured());
   final _plans = GlobalKey<PlansPageState>();
   final _dayScroll = ScrollController();
   _Tab tab = _Tab.day;
@@ -111,6 +114,7 @@ class _JournalShellState extends State<JournalShell>
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
     _refill?.cancel();
+    _account.dispose();
     _dayClock.dispose();
     _dayScroll.dispose();
     super.dispose();
@@ -410,6 +414,7 @@ class _JournalShellState extends State<JournalShell>
                 ),
                 if (tab == _Tab.settings)
                   SettingsPage(
+                    account: _account,
                     store: store,
                     onAreasChanged: _areasChanged,
                     onDay: () => _selectTab(_Tab.day),

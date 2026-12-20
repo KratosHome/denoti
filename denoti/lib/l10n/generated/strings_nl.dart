@@ -54,6 +54,64 @@ class StringsNl extends Strings {
       'Beide apparaten moeten tegelijk online zijn. Wijzigingen blijven op het apparaat waarop je ze hebt gemaakt tot het andere apparaat de ontvangst bevestigt.';
 
   @override
+  String get authTitle => 'Account';
+
+  @override
+  String get authLocal => 'Lokale modus';
+
+  @override
+  String get authLocalInfo =>
+      'Je kunt je dagboek zonder registratie gebruiken. Als je inlogt, wordt synchronisatie niet ingeschakeld en worden je berichten niet verzonden.';
+
+  @override
+  String get authUnavailable =>
+      'Inloggen is nog niet ingesteld in deze versie.';
+
+  @override
+  String get authSignIn => 'Inloggen zonder Denoti-wachtwoord';
+
+  @override
+  String get authConnected => 'Ingelogd';
+
+  @override
+  String get authMethods => 'Inlogmethoden';
+
+  @override
+  String get authCode => 'Eenmalige code';
+
+  @override
+  String get authCodeHint =>
+      'Ga na het inloggen in je browser terug naar de app en voer de code van 12 tekens in. De code is 2 minuten geldig.';
+
+  @override
+  String get authLink => 'Inlogmethode toevoegen';
+
+  @override
+  String get authConfirmLink =>
+      'Deze inlogmethode aan het huidige profiel toevoegen? Gebruik alleen je eigen account.';
+
+  @override
+  String get authConflict =>
+      'Deze inlogmethode is al aan een ander profiel gekoppeld of is al toegevoegd.';
+
+  @override
+  String get authError => 'Inloggen is niet gelukt. Probeer het opnieuw.';
+
+  @override
+  String get authSignOut => 'Uitloggen';
+
+  @override
+  String get authSessionEnded => 'Je sessie is beëindigd. Log opnieuw in.';
+
+  @override
+  String get authSignOutError =>
+      'De sessie op de server kon niet worden beëindigd. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get authSessionHint =>
+      'Je blijft ingelogd totdat je de app sluit of de sessie eindigt.';
+
+  @override
   String get backupTitle => 'Versleutelde back-up';
 
   @override

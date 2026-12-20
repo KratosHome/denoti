@@ -4,7 +4,7 @@ import { on, once } from 'node:events';
 import { test, type TestContext } from 'node:test';
 import { WebSocket } from 'ws';
 import { buildApp } from '../src/app.js';
-import type { Principal, Store } from '../src/store.js';
+import type { Principal, AuthStore } from '../src/store.js';
 
 const profileId = randomUUID();
 const phone = { profileId, deviceId: randomUUID(), sessionId: randomUUID() };
@@ -23,7 +23,9 @@ function packet(type: 'change' | 'ack', target: Principal, operationId: string) 
 
 async function listen(t: TestContext) {
   const revoked = new Set<string>();
-  const store: Store = {
+  const store: AuthStore = {
+    async signIn() { throw new Error('No login providers'); },
+    async link() { return false; },
     async authenticate(token) {
       if (token === 'x'.repeat(43)) throw new Error('private storage detail ' + token);
       const device = credentials.get(token);

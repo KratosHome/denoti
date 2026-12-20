@@ -214,6 +214,108 @@ abstract class Strings {
   /// **'Both devices must be online at the same time. Changes stay on the device where you made them until the other device confirms receipt.'**
   String get syncOnlineOnly;
 
+  /// No description provided for @authTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get authTitle;
+
+  /// No description provided for @authLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local mode'**
+  String get authLocal;
+
+  /// No description provided for @authLocalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use your journal without signing up. Signing in won’t turn on sync or send your entries.'**
+  String get authLocalInfo;
+
+  /// No description provided for @authUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in hasn’t been set up for this build yet.'**
+  String get authUnavailable;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in without a Denoti password'**
+  String get authSignIn;
+
+  /// No description provided for @authConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get authConnected;
+
+  /// No description provided for @authMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in methods'**
+  String get authMethods;
+
+  /// No description provided for @authCode.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time code'**
+  String get authCode;
+
+  /// No description provided for @authCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After signing in, return from your browser and enter the 12-character code. It’s valid for 2 minutes.'**
+  String get authCodeHint;
+
+  /// No description provided for @authLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a sign-in method'**
+  String get authLink;
+
+  /// No description provided for @authConfirmLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this sign-in method to the current profile? Use only your own account.'**
+  String get authConfirmLink;
+
+  /// No description provided for @authConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is already linked to another profile or has already been added.'**
+  String get authConflict;
+
+  /// No description provided for @authError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t sign in. Try again.'**
+  String get authError;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
+
+  /// No description provided for @authSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session ended. Sign in again.'**
+  String get authSessionEnded;
+
+  /// No description provided for @authSignOutError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t end the session on the server. Check your connection and try again.'**
+  String get authSignOutError;
+
+  /// No description provided for @authSessionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll stay signed in until you close the app or the session ends.'**
+  String get authSessionHint;
+
   /// No description provided for @backupTitle.
   ///
   /// In en, this message translates to:

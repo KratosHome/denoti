@@ -55,6 +55,63 @@ class StringsAr extends Strings {
       'يجب أن يكون الجهازان متصلين بالإنترنت في الوقت نفسه. ستبقى التغييرات على الجهاز الذي أُجريت عليه حتى يتأكد وصولها إلى الجهاز الآخر.';
 
   @override
+  String get authTitle => 'الحساب';
+
+  @override
+  String get authLocal => 'الوضع المحلي';
+
+  @override
+  String get authLocalInfo =>
+      'يمكنك استخدام يومياتك دون تسجيل. تسجيل الدخول لا يفعّل المزامنة ولا يرسل تدويناتك.';
+
+  @override
+  String get authUnavailable => 'لم يُضبط تسجيل الدخول بعد في هذا الإصدار.';
+
+  @override
+  String get authSignIn => 'تسجيل الدخول دون كلمة مرور خاصة بـ Denoti';
+
+  @override
+  String get authConnected => 'تم تسجيل الدخول';
+
+  @override
+  String get authMethods => 'طرق تسجيل الدخول';
+
+  @override
+  String get authCode => 'رمز لمرة واحدة';
+
+  @override
+  String get authCodeHint =>
+      'بعد تسجيل الدخول في المتصفح، ارجع إلى التطبيق وأدخل الرمز المكوّن من 12 حرفًا ورقمًا. الرمز صالح لمدة دقيقتين.';
+
+  @override
+  String get authLink => 'إضافة طريقة لتسجيل الدخول';
+
+  @override
+  String get authConfirmLink =>
+      'هل تريد إضافة طريقة تسجيل الدخول هذه إلى الملف الشخصي الحالي؟ استخدم حسابك فقط.';
+
+  @override
+  String get authConflict =>
+      'طريقة تسجيل الدخول هذه مرتبطة بملف شخصي آخر أو تمت إضافتها من قبل.';
+
+  @override
+  String get authError => 'تعذّر تسجيل الدخول. حاول مرة أخرى.';
+
+  @override
+  String get authSignOut => 'تسجيل الخروج';
+
+  @override
+  String get authSessionEnded => 'انتهت الجلسة. سجّل الدخول مجددًا.';
+
+  @override
+  String get authSignOutError =>
+      'تعذّر إنهاء الجلسة على الخادم. تحقّق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get authSessionHint =>
+      'يبقى تسجيل الدخول ساريًا حتى تغلق التطبيق أو تنتهي الجلسة.';
+
+  @override
   String get backupTitle => 'نسخة احتياطية مشفّرة';
 
   @override

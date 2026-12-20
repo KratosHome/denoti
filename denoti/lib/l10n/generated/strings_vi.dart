@@ -55,6 +55,64 @@ class StringsVi extends Strings {
       'Cả hai thiết bị phải cùng trực tuyến. Các thay đổi sẽ ở lại trên thiết bị ban đầu cho đến khi thiết bị kia xác nhận đã nhận được.';
 
   @override
+  String get authTitle => 'Tài khoản';
+
+  @override
+  String get authLocal => 'Chế độ cục bộ';
+
+  @override
+  String get authLocalInfo =>
+      'Bạn có thể dùng nhật ký mà không cần đăng ký. Việc đăng nhập không bật đồng bộ hóa hay gửi các mục trong nhật ký của bạn.';
+
+  @override
+  String get authUnavailable =>
+      'Tính năng đăng nhập chưa được thiết lập trong phiên bản này.';
+
+  @override
+  String get authSignIn => 'Đăng nhập không cần mật khẩu Denoti';
+
+  @override
+  String get authConnected => 'Đã đăng nhập';
+
+  @override
+  String get authMethods => 'Phương thức đăng nhập';
+
+  @override
+  String get authCode => 'Mã dùng một lần';
+
+  @override
+  String get authCodeHint =>
+      'Sau khi đăng nhập trên trình duyệt, hãy quay lại ứng dụng và nhập mã gồm 12 ký tự. Mã có hiệu lực trong 2 phút.';
+
+  @override
+  String get authLink => 'Thêm phương thức đăng nhập';
+
+  @override
+  String get authConfirmLink =>
+      'Thêm phương thức đăng nhập này vào hồ sơ hiện tại? Chỉ sử dụng tài khoản của chính bạn.';
+
+  @override
+  String get authConflict =>
+      'Phương thức đăng nhập này đã được liên kết với hồ sơ khác hoặc đã được thêm vào hồ sơ hiện tại.';
+
+  @override
+  String get authError => 'Không thể đăng nhập. Hãy thử lại.';
+
+  @override
+  String get authSignOut => 'Đăng xuất';
+
+  @override
+  String get authSessionEnded => 'Phiên đã kết thúc. Hãy đăng nhập lại.';
+
+  @override
+  String get authSignOutError =>
+      'Không thể kết thúc phiên trên máy chủ. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get authSessionHint =>
+      'Bạn sẽ duy trì trạng thái đăng nhập cho đến khi đóng ứng dụng hoặc phiên kết thúc.';
+
+  @override
   String get backupTitle => 'Bản sao lưu được mã hóa';
 
   @override

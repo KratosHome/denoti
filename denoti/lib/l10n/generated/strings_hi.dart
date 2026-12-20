@@ -55,6 +55,64 @@ class StringsHi extends Strings {
       'दोनों डिवाइस एक ही समय पर ऑनलाइन होने चाहिए। दूसरे डिवाइस पर बदलाव पहुँचने की पुष्टि होने तक वे उसी डिवाइस पर रहेंगे जहाँ उन्हें किया गया था।';
 
   @override
+  String get authTitle => 'खाता';
+
+  @override
+  String get authLocal => 'लोकल मोड';
+
+  @override
+  String get authLocalInfo =>
+      'बिना रजिस्ट्रेशन के डायरी इस्तेमाल कर सकते हैं। साइन इन करने से सिंक चालू नहीं होगा और आपकी प्रविष्टियाँ नहीं भेजी जाएँगी।';
+
+  @override
+  String get authUnavailable =>
+      'इस संस्करण में अभी साइन इन की सुविधा सेट अप नहीं की गई है।';
+
+  @override
+  String get authSignIn => 'Denoti के पासवर्ड के बिना साइन इन करें';
+
+  @override
+  String get authConnected => 'साइन इन हो गया';
+
+  @override
+  String get authMethods => 'साइन इन के तरीके';
+
+  @override
+  String get authCode => 'एक बार इस्तेमाल होने वाला कोड';
+
+  @override
+  String get authCodeHint =>
+      'ब्राउज़र में साइन इन करने के बाद ऐप में वापस आएँ और 12 वर्णों का कोड डालें। यह कोड 2 मिनट तक मान्य है।';
+
+  @override
+  String get authLink => 'साइन इन का तरीका जोड़ें';
+
+  @override
+  String get authConfirmLink =>
+      'साइन इन का यह तरीका मौजूदा प्रोफ़ाइल में जोड़ें? सिर्फ़ अपने खाते का इस्तेमाल करें।';
+
+  @override
+  String get authConflict =>
+      'साइन इन का यह तरीका किसी दूसरी प्रोफ़ाइल से जुड़ा है या पहले ही जोड़ा जा चुका है।';
+
+  @override
+  String get authError => 'साइन इन नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String get authSignOut => 'साइन आउट करें';
+
+  @override
+  String get authSessionEnded => 'सेशन खत्म हो गया है। फिर से साइन इन करें।';
+
+  @override
+  String get authSignOutError =>
+      'सर्वर पर सेशन खत्म नहीं हो सका। कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get authSessionHint =>
+      'ऐप बंद करने या सेशन खत्म होने तक आप साइन इन रहेंगे।';
+
+  @override
   String get backupTitle => 'एन्क्रिप्ट किया गया बैकअप';
 
   @override

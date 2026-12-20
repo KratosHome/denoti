@@ -55,6 +55,63 @@ class StringsRu extends Strings {
       'Оба устройства должны быть в сети одновременно. До подтверждения доставки изменения останутся на устройстве, где их внесли.';
 
   @override
+  String get authTitle => 'Учётная запись';
+
+  @override
+  String get authLocal => 'Локальный режим';
+
+  @override
+  String get authLocalInfo =>
+      'Дневником можно пользоваться без регистрации. Вход не включает синхронизацию и не отправляет твои записи.';
+
+  @override
+  String get authUnavailable => 'В этой сборке вход ещё не настроен.';
+
+  @override
+  String get authSignIn => 'Войти без пароля Denoti';
+
+  @override
+  String get authConnected => 'Вход выполнен';
+
+  @override
+  String get authMethods => 'Способы входа';
+
+  @override
+  String get authCode => 'Одноразовый код';
+
+  @override
+  String get authCodeHint =>
+      'После входа вернись из браузера и введи код из 12 символов. Он действует 2 минуты.';
+
+  @override
+  String get authLink => 'Добавить способ входа';
+
+  @override
+  String get authConfirmLink =>
+      'Добавить этот способ входа в текущий профиль? Используй только свою учётную запись.';
+
+  @override
+  String get authConflict =>
+      'Этот способ входа уже связан с другим профилем или уже добавлен.';
+
+  @override
+  String get authError => 'Не удалось войти. Попробуй ещё раз.';
+
+  @override
+  String get authSignOut => 'Выйти из профиля';
+
+  @override
+  String get authSessionEnded => 'Сеанс завершён. Войди снова.';
+
+  @override
+  String get authSignOutError =>
+      'Не удалось завершить сеанс на сервере. Проверь соединение и попробуй ещё раз.';
+
+  @override
+  String get authSessionHint =>
+      'Вход действует до закрытия приложения или завершения сеанса.';
+
+  @override
   String get backupTitle => 'Зашифрованная копия';
 
   @override

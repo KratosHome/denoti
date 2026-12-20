@@ -54,6 +54,64 @@ class StringsPt extends Strings {
       'Os dois dispositivos precisam estar online ao mesmo tempo. As alterações ficam no dispositivo em que foram feitas até o outro confirmar o recebimento.';
 
   @override
+  String get authTitle => 'Conta';
+
+  @override
+  String get authLocal => 'Modo local';
+
+  @override
+  String get authLocalInfo =>
+      'Você pode usar o diário sem se cadastrar. Entrar na conta não ativa a sincronização nem envia suas entradas.';
+
+  @override
+  String get authUnavailable =>
+      'O login ainda não foi configurado nesta versão.';
+
+  @override
+  String get authSignIn => 'Entrar sem senha do Denoti';
+
+  @override
+  String get authConnected => 'Login realizado';
+
+  @override
+  String get authMethods => 'Métodos de login';
+
+  @override
+  String get authCode => 'Código de uso único';
+
+  @override
+  String get authCodeHint =>
+      'Depois de entrar pelo navegador, volte ao app e digite o código de 12 caracteres. Ele é válido por 2 minutos.';
+
+  @override
+  String get authLink => 'Adicionar método de login';
+
+  @override
+  String get authConfirmLink =>
+      'Adicionar este método de login ao perfil atual? Use apenas sua própria conta.';
+
+  @override
+  String get authConflict =>
+      'Este método de login já está vinculado a outro perfil ou já foi adicionado.';
+
+  @override
+  String get authError => 'Não foi possível entrar. Tente de novo.';
+
+  @override
+  String get authSignOut => 'Sair da conta';
+
+  @override
+  String get authSessionEnded => 'A sessão terminou. Entre novamente.';
+
+  @override
+  String get authSignOutError =>
+      'Não foi possível encerrar a sessão no servidor. Verifique sua conexão e tente de novo.';
+
+  @override
+  String get authSessionHint =>
+      'O login continua ativo até você fechar o app ou a sessão terminar.';
+
+  @override
   String get backupTitle => 'Backup criptografado';
 
   @override

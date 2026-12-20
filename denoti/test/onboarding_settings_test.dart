@@ -95,6 +95,10 @@ void main() {
     for (final name in ['areas', 'trackers', 'sounds', 'language', 'storage']) {
       expect(_key('settings-$name'), findsOneWidget);
     }
+    await t.choose(_key('settings-account'));
+    expect(find.text(s.authLocalInfo), findsOneWidget);
+    expect(find.text(s.authUnavailable), findsOneWidget);
+    await t.choose(find.byTooltip(s.close));
     await t.choose(_key('settings-storage'));
     await t.choose(find.text(s.goJournal));
     expect(find.text(s.myDay), findsOneWidget);

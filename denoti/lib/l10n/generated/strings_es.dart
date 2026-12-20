@@ -54,6 +54,65 @@ class StringsEs extends Strings {
       'Ambos dispositivos deben estar en línea al mismo tiempo. Los cambios se quedarán en el dispositivo donde los hiciste hasta que el otro confirme su recepción.';
 
   @override
+  String get authTitle => 'Cuenta';
+
+  @override
+  String get authLocal => 'Modo local';
+
+  @override
+  String get authLocalInfo =>
+      'Puedes usar tu diario sin registrarte. Al iniciar sesión no se activa la sincronización ni se envían tus entradas.';
+
+  @override
+  String get authUnavailable =>
+      'El inicio de sesión aún no está configurado en esta versión.';
+
+  @override
+  String get authSignIn => 'Iniciar sesión sin contraseña de Denoti';
+
+  @override
+  String get authConnected => 'Sesión iniciada';
+
+  @override
+  String get authMethods => 'Métodos de inicio de sesión';
+
+  @override
+  String get authCode => 'Código de un solo uso';
+
+  @override
+  String get authCodeHint =>
+      'Después de iniciar sesión en el navegador, vuelve a la aplicación e introduce el código de 12 caracteres. Es válido durante 2 minutos.';
+
+  @override
+  String get authLink => 'Añadir un método de inicio de sesión';
+
+  @override
+  String get authConfirmLink =>
+      '¿Quieres añadir este método de inicio de sesión al perfil actual? Usa solo tu propia cuenta.';
+
+  @override
+  String get authConflict =>
+      'Este método de inicio de sesión ya está vinculado a otro perfil o ya se ha añadido.';
+
+  @override
+  String get authError => 'No se pudo iniciar sesión. Vuelve a intentarlo.';
+
+  @override
+  String get authSignOut => 'Cerrar sesión';
+
+  @override
+  String get authSessionEnded =>
+      'Tu sesión ha finalizado. Vuelve a iniciar sesión.';
+
+  @override
+  String get authSignOutError =>
+      'No se pudo cerrar la sesión en el servidor. Comprueba tu conexión y vuelve a intentarlo.';
+
+  @override
+  String get authSessionHint =>
+      'La sesión permanecerá abierta hasta que cierres la aplicación o caduque la sesión.';
+
+  @override
   String get backupTitle => 'Copia de seguridad cifrada';
 
   @override

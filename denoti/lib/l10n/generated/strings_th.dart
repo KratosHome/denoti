@@ -55,6 +55,63 @@ class StringsTh extends Strings {
       'อุปกรณ์ทั้งสองเครื่องต้องออนไลน์พร้อมกัน การเปลี่ยนแปลงจะอยู่ในเครื่องที่แก้ไขจนกว่าอีกเครื่องจะยืนยันว่าได้รับแล้ว';
 
   @override
+  String get authTitle => 'บัญชี';
+
+  @override
+  String get authLocal => 'โหมดในเครื่อง';
+
+  @override
+  String get authLocalInfo =>
+      'คุณใช้ไดอารีได้โดยไม่ต้องลงทะเบียน การลงชื่อเข้าใช้จะไม่เปิดการซิงค์หรือส่งบันทึกของคุณ';
+
+  @override
+  String get authUnavailable => 'เวอร์ชันนี้ยังไม่ได้ตั้งค่าการลงชื่อเข้าใช้';
+
+  @override
+  String get authSignIn => 'ลงชื่อเข้าใช้โดยไม่ต้องใช้รหัสผ่าน Denoti';
+
+  @override
+  String get authConnected => 'ลงชื่อเข้าใช้แล้ว';
+
+  @override
+  String get authMethods => 'วิธีลงชื่อเข้าใช้';
+
+  @override
+  String get authCode => 'รหัสแบบใช้ครั้งเดียว';
+
+  @override
+  String get authCodeHint =>
+      'หลังลงชื่อเข้าใช้ในเบราว์เซอร์ ให้กลับไปที่แอปแล้วกรอกรหัส 12 ตัวอักษร รหัสนี้ใช้ได้ 2 นาที';
+
+  @override
+  String get authLink => 'เพิ่มวิธีลงชื่อเข้าใช้';
+
+  @override
+  String get authConfirmLink =>
+      'เพิ่มวิธีลงชื่อเข้าใช้นี้ในโปรไฟล์ปัจจุบันไหม ใช้เฉพาะบัญชีของคุณเองเท่านั้น';
+
+  @override
+  String get authConflict =>
+      'วิธีลงชื่อเข้าใช้นี้เชื่อมกับโปรไฟล์อื่นอยู่หรือเพิ่มไว้แล้ว';
+
+  @override
+  String get authError => 'ลงชื่อเข้าใช้ไม่สำเร็จ โปรดลองอีกครั้ง';
+
+  @override
+  String get authSignOut => 'ออกจากระบบ';
+
+  @override
+  String get authSessionEnded => 'เซสชันสิ้นสุดแล้ว โปรดลงชื่อเข้าใช้อีกครั้ง';
+
+  @override
+  String get authSignOutError =>
+      'สิ้นสุดเซสชันบนเซิร์ฟเวอร์ไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String get authSessionHint =>
+      'คุณจะยังลงชื่อเข้าใช้อยู่จนกว่าจะปิดแอปหรือเซสชันสิ้นสุดลง';
+
+  @override
   String get backupTitle => 'ข้อมูลสำรองที่เข้ารหัส';
 
   @override

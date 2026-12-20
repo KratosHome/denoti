@@ -53,6 +53,59 @@ class StringsKo extends Strings {
       '두 기기가 동시에 온라인 상태여야 해요. 상대 기기에서 수신을 확인할 때까지 변경 사항은 수정한 기기에 남아 있어요.';
 
   @override
+  String get authTitle => '계정';
+
+  @override
+  String get authLocal => '로컬 모드';
+
+  @override
+  String get authLocalInfo =>
+      '가입하지 않아도 일기를 쓸 수 있어요. 로그인해도 동기화가 켜지거나 일기 내용이 전송되지 않아요.';
+
+  @override
+  String get authUnavailable => '이 버전에는 아직 로그인이 설정되어 있지 않아요.';
+
+  @override
+  String get authSignIn => 'Denoti 비밀번호 없이 로그인';
+
+  @override
+  String get authConnected => '로그인됨';
+
+  @override
+  String get authMethods => '로그인 방법';
+
+  @override
+  String get authCode => '일회용 코드';
+
+  @override
+  String get authCodeHint =>
+      '브라우저에서 로그인한 후 앱으로 돌아와 12자리 코드를 입력하세요. 코드는 2분 동안 유효해요.';
+
+  @override
+  String get authLink => '로그인 방법 추가';
+
+  @override
+  String get authConfirmLink => '현재 프로필에 이 로그인 방법을 추가할까요? 본인 계정만 사용하세요.';
+
+  @override
+  String get authConflict => '이미 다른 프로필에 연결되었거나 현재 프로필에 추가된 로그인 방법이에요.';
+
+  @override
+  String get authError => '로그인하지 못했어요. 다시 시도하세요.';
+
+  @override
+  String get authSignOut => '로그아웃';
+
+  @override
+  String get authSessionEnded => '세션이 종료되었어요. 다시 로그인하세요.';
+
+  @override
+  String get authSignOutError => '서버에서 세션을 종료하지 못했어요. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get authSessionHint => '앱을 닫거나 세션이 종료될 때까지 로그인 상태가 유지돼요.';
+
+  @override
   String get backupTitle => '암호화된 백업';
 
   @override

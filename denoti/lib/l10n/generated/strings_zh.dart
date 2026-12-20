@@ -52,6 +52,57 @@ class StringsZh extends Strings {
   String get syncOnlineOnly => '两台设备必须同时在线。在另一台设备确认收到更改之前，更改会保留在做出更改的设备上。';
 
   @override
+  String get authTitle => '账户';
+
+  @override
+  String get authLocal => '本地模式';
+
+  @override
+  String get authLocalInfo => '无需注册即可使用日记。登录不会开启同步，也不会发送你的日记内容。';
+
+  @override
+  String get authUnavailable => '此版本尚未配置登录功能。';
+
+  @override
+  String get authSignIn => '无需 Denoti 密码即可登录';
+
+  @override
+  String get authConnected => '已登录';
+
+  @override
+  String get authMethods => '登录方式';
+
+  @override
+  String get authCode => '一次性验证码';
+
+  @override
+  String get authCodeHint => '在浏览器中登录后，请返回应用并输入由 12 个字符组成的验证码。验证码在 2 分钟内有效。';
+
+  @override
+  String get authLink => '添加登录方式';
+
+  @override
+  String get authConfirmLink => '要将此登录方式添加到当前个人资料吗？请仅使用你自己的账户。';
+
+  @override
+  String get authConflict => '此登录方式已关联其他个人资料，或已添加到当前个人资料。';
+
+  @override
+  String get authError => '登录失败，请重试。';
+
+  @override
+  String get authSignOut => '退出登录';
+
+  @override
+  String get authSessionEnded => '会话已结束，请重新登录。';
+
+  @override
+  String get authSignOutError => '无法结束服务器上的会话。请检查网络连接后重试。';
+
+  @override
+  String get authSessionHint => '登录状态会一直保持到你关闭应用或会话结束。';
+
+  @override
   String get backupTitle => '加密备份';
 
   @override

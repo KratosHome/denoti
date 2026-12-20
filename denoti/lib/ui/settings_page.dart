@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'account_page.dart';
 import 'area_settings.dart';
 import 'languages.dart';
 import 'native_services.dart';
@@ -27,6 +28,7 @@ class SettingsPage extends StatefulWidget {
   const SettingsPage({
     super.key,
     required this.store,
+    required this.account,
     required this.onAreasChanged,
     required this.onReminders,
     required this.onGoals,
@@ -34,6 +36,7 @@ class SettingsPage extends StatefulWidget {
   });
 
   final JournalStore store;
+  final AccountSession account;
   final VoidCallback onAreasChanged, onReminders, onDay, onGoals;
 
   @override
@@ -254,6 +257,26 @@ class _SettingsPageState extends State<SettingsPage> {
                         context,
                         widget.onDay,
                         fromSettings: true,
+                      ),
+                    ),
+                    ListenableBuilder(
+                      listenable: widget.account,
+                      builder: (context, _) => _Row(
+                        key: const ValueKey('settings-account'),
+                        icon: Icons.account_circle_outlined,
+                        color: const Color(0xffc2b0ff),
+                        title: s.authTitle,
+                        detail: Text(
+                          widget.account.connected
+                              ? s.authConnected
+                              : s.authLocal,
+                        ),
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                AccountPage(session: widget.account),
+                          ),
+                        ),
                       ),
                     ),
                   ],

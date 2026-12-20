@@ -54,6 +54,64 @@ class StringsPl extends Strings {
       'Oba urządzenia muszą być jednocześnie online. Zmiany pozostaną na urządzeniu, na którym je wprowadzono, dopóki drugie urządzenie nie potwierdzi odbioru.';
 
   @override
+  String get authTitle => 'Konto';
+
+  @override
+  String get authLocal => 'Tryb lokalny';
+
+  @override
+  String get authLocalInfo =>
+      'Możesz korzystać z dziennika bez rejestracji. Logowanie nie włącza synchronizacji ani nie powoduje wysłania wpisów.';
+
+  @override
+  String get authUnavailable =>
+      'Logowanie w tej wersji nie jest jeszcze skonfigurowane.';
+
+  @override
+  String get authSignIn => 'Zaloguj się bez hasła Denoti';
+
+  @override
+  String get authConnected => 'Zalogowano';
+
+  @override
+  String get authMethods => 'Metody logowania';
+
+  @override
+  String get authCode => 'Kod jednorazowy';
+
+  @override
+  String get authCodeHint =>
+      'Po zalogowaniu się w przeglądarce wróć do aplikacji i wpisz 12-znakowy kod. Jest ważny przez 2 minuty.';
+
+  @override
+  String get authLink => 'Dodaj metodę logowania';
+
+  @override
+  String get authConfirmLink =>
+      'Dodać tę metodę logowania do bieżącego profilu? Korzystaj tylko z własnego konta.';
+
+  @override
+  String get authConflict =>
+      'Ta metoda logowania jest już powiązana z innym profilem lub została już dodana.';
+
+  @override
+  String get authError => 'Nie udało się zalogować. Spróbuj ponownie.';
+
+  @override
+  String get authSignOut => 'Wyloguj się';
+
+  @override
+  String get authSessionEnded => 'Sesja dobiegła końca. Zaloguj się ponownie.';
+
+  @override
+  String get authSignOutError =>
+      'Nie udało się zakończyć sesji na serwerze. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get authSessionHint =>
+      'Logowanie pozostaje aktywne do zamknięcia aplikacji lub zakończenia sesji.';
+
+  @override
   String get backupTitle => 'Zaszyfrowana kopia zapasowa';
 
   @override

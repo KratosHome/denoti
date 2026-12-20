@@ -273,8 +273,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         onTap: () => Navigator.of(context).push<void>(
                           MaterialPageRoute(
-                            builder: (_) =>
-                                AccountPage(session: widget.account),
+                            builder: (_) => AccountPage(
+                              session: widget.account,
+                              store: widget.store,
+                              onAreasChanged: widget.onAreasChanged,
+                            ),
                           ),
                         ),
                       ),

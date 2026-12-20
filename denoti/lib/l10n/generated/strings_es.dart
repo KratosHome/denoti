@@ -189,6 +189,54 @@ class StringsEs extends Strings {
       'Al cerrar sesión se eliminará la clave de este dispositivo. Conservarás tus entradas locales.';
 
   @override
+  String get syncConflicts => 'Cambios en conflicto';
+
+  @override
+  String get syncConflictHint =>
+      'Elige la versión que quieres conservar. Los demás campos no cambiarán.';
+
+  @override
+  String get syncNoConflicts => 'Todos los conflictos se han resuelto.';
+
+  @override
+  String get syncQueue => 'Pendientes de entrega';
+
+  @override
+  String get syncChoose => 'Conservar esta versión';
+
+  @override
+  String get syncRemoved => 'Eliminar entrada';
+
+  @override
+  String get syncKeep => 'Conservar entrada';
+
+  @override
+  String get syncCleared => 'Vaciar campo';
+
+  @override
+  String get syncLocalVersion => 'En este dispositivo';
+
+  @override
+  String get syncStale =>
+      'La entrada ha cambiado. Vuelve a revisar las versiones.';
+
+  @override
+  String get syncAreaName => 'Nombre del área';
+
+  @override
+  String get syncAreaIcon => 'Icono del área';
+
+  @override
+  String get syncAreaQuestion => 'Pregunta del área';
+
+  @override
+  String get syncEntry => 'Entrada';
+
+  @override
+  String get syncQueueHint =>
+      'El cambio se queda en este dispositivo hasta que cada dispositivo receptor confirme que lo ha guardado.';
+
+  @override
   String get backupTitle => 'Copia de seguridad cifrada';
 
   @override

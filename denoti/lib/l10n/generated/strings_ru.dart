@@ -188,6 +188,53 @@ class StringsRu extends Strings {
       'При выходе ключ этого устройства будет удалён. Локальные записи сохранятся.';
 
   @override
+  String get syncConflicts => 'Конфликтующие изменения';
+
+  @override
+  String get syncConflictHint =>
+      'Выбери, какую версию оставить. Остальные поля не изменятся.';
+
+  @override
+  String get syncNoConflicts => 'Все изменения согласованы.';
+
+  @override
+  String get syncQueue => 'Ожидают доставки';
+
+  @override
+  String get syncChoose => 'Оставить эту версию';
+
+  @override
+  String get syncRemoved => 'Удалить запись';
+
+  @override
+  String get syncKeep => 'Сохранить запись';
+
+  @override
+  String get syncCleared => 'Очистить поле';
+
+  @override
+  String get syncLocalVersion => 'На этом устройстве';
+
+  @override
+  String get syncStale => 'Запись изменилась. Просмотри версии ещё раз.';
+
+  @override
+  String get syncAreaName => 'Название сферы';
+
+  @override
+  String get syncAreaIcon => 'Значок сферы';
+
+  @override
+  String get syncAreaQuestion => 'Вопрос сферы';
+
+  @override
+  String get syncEntry => 'Запись';
+
+  @override
+  String get syncQueueHint =>
+      'Изменение останется на этом устройстве, пока каждый получатель не подтвердит сохранение.';
+
+  @override
   String get backupTitle => 'Зашифрованная копия';
 
   @override

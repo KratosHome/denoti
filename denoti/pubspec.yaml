@@ -1,7 +1,7 @@
 name: denoti
 description: A private, offline journal for mobile and desktop.
 publish_to: none
-version: 0.1.0+37
+version: 0.1.0+38
 
 environment:
   sdk: ^3.13.0

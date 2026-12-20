@@ -188,6 +188,53 @@ class StringsFr extends Strings {
       'La déconnexion supprimera la clé de cet appareil. Tes entrées locales seront conservées.';
 
   @override
+  String get syncConflicts => 'Modifications incompatibles';
+
+  @override
+  String get syncConflictHint =>
+      'Choisis la version à conserver. Les autres champs resteront inchangés.';
+
+  @override
+  String get syncNoConflicts => 'Tous les conflits sont résolus.';
+
+  @override
+  String get syncQueue => 'En attente de livraison';
+
+  @override
+  String get syncChoose => 'Conserver cette version';
+
+  @override
+  String get syncRemoved => 'Supprimer l’entrée';
+
+  @override
+  String get syncKeep => 'Conserver l’entrée';
+
+  @override
+  String get syncCleared => 'Effacer le champ';
+
+  @override
+  String get syncLocalVersion => 'Sur cet appareil';
+
+  @override
+  String get syncStale => 'L’entrée a changé. Vérifie à nouveau les versions.';
+
+  @override
+  String get syncAreaName => 'Nom du domaine';
+
+  @override
+  String get syncAreaIcon => 'Icône du domaine';
+
+  @override
+  String get syncAreaQuestion => 'Question du domaine';
+
+  @override
+  String get syncEntry => 'Entrée';
+
+  @override
+  String get syncQueueHint =>
+      'La modification reste sur cet appareil jusqu’à ce que chaque appareil destinataire confirme l’avoir enregistrée.';
+
+  @override
   String get backupTitle => 'Sauvegarde chiffrée';
 
   @override

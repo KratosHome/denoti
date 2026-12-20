@@ -188,6 +188,53 @@ class StringsPt extends Strings {
       'Ao sair, a chave deste dispositivo será excluída. As entradas locais serão mantidas.';
 
   @override
+  String get syncConflicts => 'Alterações em conflito';
+
+  @override
+  String get syncConflictHint =>
+      'Escolha a versão que deseja manter. Os outros campos não serão alterados.';
+
+  @override
+  String get syncNoConflicts => 'Todos os conflitos foram resolvidos.';
+
+  @override
+  String get syncQueue => 'Aguardando entrega';
+
+  @override
+  String get syncChoose => 'Manter esta versão';
+
+  @override
+  String get syncRemoved => 'Excluir entrada';
+
+  @override
+  String get syncKeep => 'Manter entrada';
+
+  @override
+  String get syncCleared => 'Limpar campo';
+
+  @override
+  String get syncLocalVersion => 'Neste dispositivo';
+
+  @override
+  String get syncStale => 'A entrada mudou. Confira as versões novamente.';
+
+  @override
+  String get syncAreaName => 'Nome da área';
+
+  @override
+  String get syncAreaIcon => 'Ícone da área';
+
+  @override
+  String get syncAreaQuestion => 'Pergunta da área';
+
+  @override
+  String get syncEntry => 'Entrada';
+
+  @override
+  String get syncQueueHint =>
+      'A alteração fica neste dispositivo até que cada dispositivo de destino confirme que a salvou.';
+
+  @override
   String get backupTitle => 'Backup criptografado';
 
   @override

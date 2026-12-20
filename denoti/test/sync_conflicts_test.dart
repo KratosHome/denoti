@@ -1,0 +1,262 @@
+import 'dart:async';
+
+import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/l10n/generated/strings.dart';
+import 'package:denoti/ui/area_style.dart';
+import 'package:denoti/ui/protection.dart';
+import 'package:denoti/ui/sync_conflicts.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _local = 'aaaaaaaa-1111-4111-8111-111111111111';
+const _other = 'bbbbbbbb-2222-4222-8222-222222222222';
+const _record = 'cccccccc-3333-4333-8333-333333333333';
+
+SyncConflict _conflict(
+  String field,
+  String? local,
+  String? other, {
+  String title = 'Спорт',
+}) => SyncConflict(
+  recordId: _record,
+  field: field,
+  title: title,
+  variants: [
+    SyncVariant(deviceId: _local, operationId: 'local', value: local),
+    SyncVariant(deviceId: _other, operationId: 'remote', value: other),
+  ],
+);
+
+class _Sync implements JournalSync {
+  @override
+  final ValueNotifier<int> revision = ValueNotifier<int>(0);
+  @override
+  int pendingCount = 2;
+  @override
+  String deviceId = _local;
+  @override
+  List<SyncConflict> conflicts = [_conflict('name', 'Біг', 'Рух')];
+  final saved = <(String, String)>[];
+  Completer<void>? pending;
+  int changed = 0;
+
+  @override
+  Future<void> resolve(SyncConflict conflict, String operationId) async {
+    saved.add((conflict.field, operationId));
+    await pending?.future;
+    conflicts.remove(conflict);
+    pendingCount++;
+    revision.value++;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Finder _key(String id) => find.byKey(ValueKey('sync-$id'));
+
+extension on WidgetTester {
+  Future<Strings> open(
+    _Sync sync, {
+    ProtectionController? protection,
+    ValueNotifier<JournalSync?>? activeSync,
+    Size size = const Size(390, 700),
+    double scale = 1,
+  }) async {
+    view.devicePixelRatio = 1;
+    view.physicalSize = size;
+    platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(view.reset);
+    addTearDown(platformDispatcher.clearTextScaleFactorTestValue);
+    addTearDown(sync.revision.dispose);
+    final app = MaterialApp(
+      locale: const Locale('uk'),
+      supportedLocales: Strings.supportedLocales,
+      localizationsDelegates: Strings.localizationsDelegates,
+      theme: ThemeData.dark(),
+      home: Scaffold(
+        body: SyncConflictSection(
+          sync: sync,
+          activeSync: activeSync,
+          onChanged: () => sync.changed++,
+        ),
+      ),
+    );
+    await pumpWidget(
+      protection == null
+          ? app
+          : ProtectionScope(notifier: protection, child: app),
+    );
+    await pumpAndSettle();
+    return Strings.of(element(_key('conflicts')));
+  }
+
+  Future<void> pressConflict(Finder item) async {
+    if (item.evaluate().isEmpty) {
+      await scrollUntilVisible(
+        item,
+        160,
+        scrollable: find.byType(Scrollable).last,
+      );
+    }
+    if (item.hitTestable().evaluate().isEmpty) {
+      await Scrollable.ensureVisible(element(item), alignment: .5);
+      await pumpAndSettle();
+    }
+    await tap(item);
+    await pumpAndSettle();
+  }
+}
+
+void main() {
+  testWidgets(
+    'Session expiry removes conflict values and cancels confirmation',
+    (t) async {
+      final sync = _Sync();
+      final active = ValueNotifier<JournalSync?>(sync);
+      addTearDown(active.dispose);
+      final s = await t.open(sync, activeSync: active);
+      await t.pressConflict(_key('conflicts'));
+      await t.pressConflict(_key('choose-name-local'));
+      active.value = null;
+      await t.pumpAndSettle();
+      expect(find.text('Біг'), findsNothing);
+      expect(find.text(s.authSessionEnded), findsWidgets);
+      expect(_key('confirm'), findsNothing);
+      await t.pressConflict(find.text(s.close));
+      expect(sync.saved, isEmpty);
+    },
+  );
+  testWidgets(
+    'The queue and individual fields update only after confirmation',
+    (t) async {
+      final sync = _Sync();
+      final s = await t.open(sync);
+      expect(find.text('${s.syncConflicts} · 1'), findsOneWidget);
+      expect(find.text('${s.syncQueue} · 2'), findsOneWidget);
+      await t.pressConflict(_key('conflicts'));
+      expect(find.text(s.syncAreaName), findsOneWidget);
+      expect(find.text('Спорт'), findsOneWidget);
+      expect(find.text('Біг'), findsOneWidget);
+      expect(find.text('Рух'), findsOneWidget);
+      expect(find.text(s.syncLocalVersion), findsOneWidget);
+      expect(find.text('BBBBBBBB'), findsOneWidget);
+      await t.pressConflict(_key('choose-name-local'));
+      await t.pressConflict(find.text(s.cancel));
+      expect(sync.saved, isEmpty);
+
+      await t.pressConflict(_key('choose-name-remote'));
+      sync.pendingCount = 1;
+      sync.revision.value++;
+      await t.pumpAndSettle();
+      await t.pressConflict(_key('confirm'));
+      expect(sync.saved, [('name', 'remote')]);
+      expect(sync.changed, 1);
+      expect(find.text(s.syncNoConflicts), findsOneWidget);
+      await t.pressConflict(find.byTooltip(s.back));
+      expect(find.text('${s.syncConflicts} · 0'), findsOneWidget);
+      expect(find.text('${s.syncQueue} · 2'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Confirmation becomes stale if another edit reaches this field', (
+    t,
+  ) async {
+    final sync = _Sync();
+    final s = await t.open(sync);
+    await t.pressConflict(_key('conflicts'));
+    await t.pressConflict(_key('choose-name-local'));
+    sync.conflicts = [_conflict('name', 'Біг', 'Тренування')];
+    sync.revision.value++;
+    await t.pumpAndSettle();
+    await t.pressConflict(_key('confirm'));
+    expect(sync.saved, isEmpty);
+    expect(sync.changed, 0);
+    expect(find.text(s.syncStale), findsOneWidget);
+    expect(find.text('Тренування'), findsOneWidget);
+  });
+
+  testWidgets(
+    'A blocked or replaced protection generation cancels confirmation',
+    (t) async {
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final access =
+          ProtectionController(
+              store,
+              const OptionalMethodChannel('test/conflicts'),
+            )
+            ..enabled = true
+            ..loading = false
+            ..locked = false;
+      addTearDown(access.dispose);
+      final sync = _Sync();
+      await t.open(sync, protection: access);
+      await t.pressConflict(_key('conflicts'));
+      await t.pressConflict(_key('choose-name-remote'));
+      access.lock();
+      access.locked = false;
+      await t.pressConflict(_key('confirm'));
+      expect(sync.saved, isEmpty);
+      access.obscured = true;
+      await t.pressConflict(_key('choose-name-local'));
+      expect(_key('confirm'), findsNothing);
+      expect(sync.changed, 0);
+    },
+  );
+
+  testWidgets(
+    'Icons, deletion and empty values are understandable on small landscape screens',
+    (t) async {
+      final sync = _Sync()
+        ..conflicts = [
+          _conflict('icon', 'book', 'sport'),
+          _conflict('question', null, 'Як минув день?'),
+          _conflict('deleted', '0', '1', title: ''),
+        ];
+      final s = await t.open(sync, size: const Size(580, 300), scale: 1.6);
+      await t.pressConflict(_key('conflicts'));
+      await t.pressConflict(_key('choose-icon-remote'));
+      expect(find.byIcon(areaIcons['sport']!.$1), findsWidgets);
+      await t.pressConflict(_key('confirm'));
+      await t.pressConflict(_key('choose-question-local'));
+      expect(find.text(s.syncCleared), findsWidgets);
+      await t.pressConflict(_key('confirm'));
+      await t.pressConflict(_key('choose-deleted-remote'));
+      expect(find.text(s.syncRemoved), findsWidgets);
+      expect(find.text('${s.syncEntry} · CCCCCCCC'), findsWidgets);
+      await t.pressConflict(_key('confirm'));
+      expect(sync.saved, [
+        ('icon', 'remote'),
+        ('question', 'local'),
+        ('deleted', 'remote'),
+      ]);
+      expect(sync.changed, 3);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'An asynchronous failure keeps both versions available for retry',
+    (t) async {
+      final sync = _Sync()..pending = Completer<void>();
+      final s = await t.open(sync, size: const Size(820, 620));
+      await t.pressConflict(_key('conflicts'));
+      await t.pressConflict(_key('choose-name-local'));
+      await t.tap(_key('confirm'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+      expect(
+        t.widget<OutlinedButton>(_key('choose-name-local')).onPressed,
+        isNull,
+      );
+      sync.pending!.completeError(StateError('stale'));
+      await t.pumpAndSettle();
+      expect(sync.changed, 0);
+      expect(find.text(s.syncStale), findsOneWidget);
+      expect(find.text('Біг'), findsOneWidget);
+      expect(find.text('Рух'), findsOneWidget);
+    },
+  );
+}

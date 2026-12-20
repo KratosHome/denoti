@@ -187,6 +187,54 @@ class StringsId extends Strings {
       'Jika kamu keluar, kunci perangkat ini akan dihapus. Catatan lokalmu akan tetap tersimpan.';
 
   @override
+  String get syncConflicts => 'Perubahan yang bertentangan';
+
+  @override
+  String get syncConflictHint =>
+      'Pilih versi yang ingin kamu simpan. Kolom lain tidak akan berubah.';
+
+  @override
+  String get syncNoConflicts => 'Semua konflik sudah diselesaikan.';
+
+  @override
+  String get syncQueue => 'Menunggu pengiriman';
+
+  @override
+  String get syncChoose => 'Gunakan versi ini';
+
+  @override
+  String get syncRemoved => 'Hapus catatan';
+
+  @override
+  String get syncKeep => 'Pertahankan catatan';
+
+  @override
+  String get syncCleared => 'Kosongkan kolom';
+
+  @override
+  String get syncLocalVersion => 'Di perangkat ini';
+
+  @override
+  String get syncStale =>
+      'Catatan sudah berubah. Periksa kembali setiap versi.';
+
+  @override
+  String get syncAreaName => 'Nama aspek';
+
+  @override
+  String get syncAreaIcon => 'Ikon aspek';
+
+  @override
+  String get syncAreaQuestion => 'Pertanyaan tentang aspek';
+
+  @override
+  String get syncEntry => 'Catatan';
+
+  @override
+  String get syncQueueHint =>
+      'Perubahan tetap ada di perangkat ini sampai setiap perangkat penerima mengonfirmasi bahwa perubahan sudah disimpan.';
+
+  @override
   String get backupTitle => 'Cadangan terenkripsi';
 
   @override

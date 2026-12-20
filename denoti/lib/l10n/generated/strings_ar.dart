@@ -187,6 +187,53 @@ class StringsAr extends Strings {
       'سيُحذف مفتاح هذا الجهاز عند تسجيل الخروج. ستبقى تدويناتك المحلية محفوظة.';
 
   @override
+  String get syncConflicts => 'تغييرات متعارضة';
+
+  @override
+  String get syncConflictHint =>
+      'اختر النسخة التي تريد الاحتفاظ بها. لن تتغيّر الحقول الأخرى.';
+
+  @override
+  String get syncNoConflicts => 'حُلّت جميع التعارضات.';
+
+  @override
+  String get syncQueue => 'بانتظار التسليم';
+
+  @override
+  String get syncChoose => 'الاحتفاظ بهذه النسخة';
+
+  @override
+  String get syncRemoved => 'حذف التدوينة';
+
+  @override
+  String get syncKeep => 'الاحتفاظ بالتدوينة';
+
+  @override
+  String get syncCleared => 'إفراغ الحقل';
+
+  @override
+  String get syncLocalVersion => 'على هذا الجهاز';
+
+  @override
+  String get syncStale => 'تغيّرت التدوينة. راجع النسخ مجددًا.';
+
+  @override
+  String get syncAreaName => 'اسم الجانب';
+
+  @override
+  String get syncAreaIcon => 'أيقونة الجانب';
+
+  @override
+  String get syncAreaQuestion => 'سؤال الجانب';
+
+  @override
+  String get syncEntry => 'تدوينة';
+
+  @override
+  String get syncQueueHint =>
+      'يبقى التغيير على هذا الجهاز حتى يؤكّد كل جهاز مستلم أنه حفظ التغيير.';
+
+  @override
   String get backupTitle => 'نسخة احتياطية مشفّرة';
 
   @override

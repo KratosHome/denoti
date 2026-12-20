@@ -225,4 +225,211 @@ void main() {
     expect(db.userVersion, 2);
     expect(db.select('SELECT name FROM sqlite_master'), isEmpty);
   });
+
+  group('journal outbox', () {
+    const profile = '00000000-0000-4000-8000-000000000001';
+    const phone = '00000000-0000-4000-8000-000000000002';
+    const mac = '00000000-0000-4000-8000-000000000003';
+    const tablet = '00000000-0000-4000-8000-000000000004';
+    const operation = '00000000-0000-4000-8000-000000000005';
+    const second = '00000000-0000-4000-8000-000000000006';
+    late Database db;
+
+    SyncOutbox attach({String owner = profile, String sender = phone}) =>
+        SyncOutbox.attached(db, profileId: owner, localDeviceId: sender);
+
+    void stage(
+      SyncOutbox queue, {
+      String device = mac,
+      String id = operation,
+      int size = 29,
+      int byte = 1,
+    }) {
+      queue.enqueue(
+        deviceId: device,
+        operationId: id,
+        ciphertext: Uint8List(size)..[0] = byte,
+      );
+    }
+
+    setUp(() {
+      db = sqlite3.openInMemory()..userVersion = 16;
+      addTearDown(db.close);
+      db.execute('CREATE TABLE journal(id INTEGER PRIMARY KEY)');
+      outbox.close();
+      outbox = attach();
+      peer.deviceId = mac;
+    });
+
+    test(
+      'commits and rolls back in the caller’s transaction without sending',
+      () async {
+        expect(outbox.profileId, profile);
+        expect(outbox.localDeviceId, phone);
+        db.execute('BEGIN IMMEDIATE');
+        db.execute('INSERT INTO journal VALUES (1)');
+        stage(outbox);
+        expect(outbox.pendingCount, 1);
+        expect(await flush(), 0);
+        expect(peer.received, isEmpty);
+        expect(db.autocommit, isFalse);
+        db.execute('ROLLBACK');
+        expect(outbox.pendingCount, 0);
+        expect(db.select('SELECT * FROM journal'), isEmpty);
+        db.execute('BEGIN IMMEDIATE');
+        db.execute('INSERT INTO journal VALUES (2)');
+        stage(outbox);
+        db.execute('COMMIT');
+        outbox.close();
+        expect(db.userVersion, 16);
+        expect(db.select('SELECT * FROM journal').single['id'], 2);
+        expect(() => outbox.clear(), throwsStateError);
+        outbox = attach();
+        expect(await flush(), 1);
+        expect(outbox.pendingCount, 0);
+      },
+    );
+
+    test(
+      'a failed recipient insert can roll back the journal and all packets',
+      () {
+        db.execute('''
+        CREATE TRIGGER limit_queue BEFORE INSERT ON sync_pending
+        WHEN (SELECT count(*) FROM sync_pending) > 0 BEGIN
+          SELECT RAISE(ABORT, 'cannot write');
+        END
+      ''');
+        db.execute('BEGIN');
+        db.execute('INSERT INTO journal VALUES (1)');
+        stage(outbox);
+        expect(
+          () => stage(outbox, device: tablet),
+          throwsA(
+            isA<SqliteException>().having(
+              (e) => e.parametersToStatement,
+              'redacted',
+              isNull,
+            ),
+          ),
+        );
+        expect(db.autocommit, isFalse);
+        db.execute('ROLLBACK');
+        expect(outbox.pendingCount, 0);
+        expect(db.select('SELECT * FROM journal'), isEmpty);
+      },
+    );
+
+    test(
+      'ACK, discard and clear are scoped by profile, sender and recipient',
+      () async {
+        final other = attach(owner: second);
+        final otherSender = attach(sender: tablet);
+        stage(outbox);
+        stage(outbox, device: tablet, byte: 2);
+        stage(other, byte: 3);
+        stage(otherSender, byte: 4);
+        expect(outbox.pendingCount, 2);
+        expect(outbox.pendingFor(mac), 1);
+        peer.respond = (_) async => (deviceId: tablet, operationId: operation);
+        expect(await flush(), 0);
+        expect(outbox.pendingCount, 2);
+        peer.respond = null;
+        expect(await flush(), 1);
+        expect(peer.packets.map((p) => p.first), [1, 1]);
+        expect(outbox.pendingFor(tablet), 1);
+        expect(outbox.pendingFor(mac), 0);
+        stage(outbox, id: second);
+        outbox.discardPeer(tablet);
+        expect(outbox.pendingCount, 1);
+        outbox.clear();
+        expect(outbox.pendingCount, 0);
+        expect(other.pendingCount, 1);
+        expect(otherSender.pendingCount, 1);
+        other.close();
+        otherSender.close();
+      },
+    );
+
+    test(
+      'an ACK cannot remove a replacement or join an unrelated transaction',
+      () async {
+        stage(outbox);
+        final pending = Completer<SavedChange?>();
+        peer.respond = (_) => pending.future;
+        final first = flush();
+        outbox.discardPeer(mac);
+        stage(outbox, byte: 2);
+        pending.complete((deviceId: mac, operationId: operation));
+        expect(await first, 0);
+        peer.respond = (ack) async {
+          db.execute('BEGIN');
+          return ack;
+        };
+        expect(await flush(), 0);
+        db.execute('COMMIT');
+        expect(outbox.pendingCount, 1);
+        peer.respond = null;
+        expect(await flush(), 1);
+        expect(peer.packets.map((p) => p.first), [1, 2, 2]);
+      },
+    );
+
+    test('two handles cannot deliver the same route at once', () async {
+      final duplicate = attach();
+      addTearDown(duplicate.close);
+      stage(outbox);
+      final pending = Completer<SavedChange?>();
+      peer.respond = (_) => pending.future;
+      final first = flush();
+      expect(
+        await duplicate.flush(
+          peer,
+          senderOnline: () => true,
+          backup: BackupDecision.verified,
+        ),
+        0,
+      );
+      expect(peer.received, [operation]);
+      pending.complete((deviceId: mac, operationId: operation));
+      expect(await first, 1);
+      expect(duplicate.pendingCount, 0);
+    });
+
+    test('a malformed row is never handed to the network', () async {
+      stage(outbox);
+      db.execute("UPDATE sync_pending SET operation_id = 'invalid'");
+      await expectLater(flush(), throwsStateError);
+      expect(peer.received, isEmpty);
+      expect(outbox.pendingCount, 1);
+    });
+
+    test(
+      'attached queues accept only valid IDs and bounded sealed packets',
+      () async {
+        for (final bad in [
+          'local',
+          "x' OR 1=1--",
+          ' $operation',
+          operation.replaceFirst('0', 'A'),
+        ]) {
+          expect(() => attach(owner: bad), throwsArgumentError);
+          expect(() => attach(sender: bad), throwsArgumentError);
+          expect(() => stage(outbox, id: bad), throwsArgumentError);
+          expect(() => stage(outbox, device: bad), throwsArgumentError);
+          expect(() => outbox.discardPeer(bad), throwsArgumentError);
+        }
+        expect(() => stage(outbox, device: phone), throwsArgumentError);
+        expect(() => stage(outbox, size: 28), throwsArgumentError);
+        expect(() => stage(outbox, size: 65565), throwsArgumentError);
+        expect(outbox.pendingCount, 0);
+        stage(outbox);
+        expect(() => stage(outbox, byte: 7), throwsStateError);
+        stage(outbox, id: second, size: 65564);
+        expect(await flush(), 2);
+        expect(peer.received, [operation, second]);
+        expect(peer.packets.map((p) => p.length), [29, 65564]);
+        expect(peer.packets.first.first, 1);
+      },
+    );
+  });
 }

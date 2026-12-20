@@ -189,6 +189,53 @@ class StringsHi extends Strings {
       'साइन आउट करने से इस डिवाइस की कुंजी हट जाएगी। डिवाइस पर सहेजी गई प्रविष्टियाँ बनी रहेंगी।';
 
   @override
+  String get syncConflicts => 'आपस में टकराते बदलाव';
+
+  @override
+  String get syncConflictHint =>
+      'चुनें कि कौन-सा वर्शन रखना है। दूसरे फ़ील्ड नहीं बदलेंगे।';
+
+  @override
+  String get syncNoConflicts => 'सभी बदलावों का मिलान हो गया है।';
+
+  @override
+  String get syncQueue => 'डिलीवरी का इंतज़ार है';
+
+  @override
+  String get syncChoose => 'यह वर्शन रखें';
+
+  @override
+  String get syncRemoved => 'प्रविष्टि हटाएँ';
+
+  @override
+  String get syncKeep => 'प्रविष्टि रखें';
+
+  @override
+  String get syncCleared => 'फ़ील्ड खाली करें';
+
+  @override
+  String get syncLocalVersion => 'इस डिवाइस पर';
+
+  @override
+  String get syncStale => 'प्रविष्टि बदल गई है। सभी वर्शन फिर से देखें।';
+
+  @override
+  String get syncAreaName => 'पहलू का नाम';
+
+  @override
+  String get syncAreaIcon => 'पहलू का आइकॉन';
+
+  @override
+  String get syncAreaQuestion => 'पहलू से जुड़ा सवाल';
+
+  @override
+  String get syncEntry => 'प्रविष्टि';
+
+  @override
+  String get syncQueueHint =>
+      'जब तक बदलाव पाने वाला हर डिवाइस उसे सेव करने की पुष्टि नहीं कर देता, तब तक बदलाव इस डिवाइस पर रहेगा।';
+
+  @override
   String get backupTitle => 'एन्क्रिप्ट किया गया बैकअप';
 
   @override

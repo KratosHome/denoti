@@ -8,6 +8,22 @@ import 'trust_client.dart';
 
 enum VaultFailure implements Exception { inaccessible }
 
+/// A local sealing capability contains no access token or refresh token.
+typedef _QueueTrust = ({
+  String profileId,
+  String deviceId,
+  DeviceKeys keys,
+  Map<String, TrustDevice> approved,
+});
+
+typedef _Saved = ({
+  Map<String, dynamic> data,
+  DeviceKeys keys,
+  BackupDecision backup,
+  Map<String, String> pins,
+  _QueueTrust? queue,
+});
+
 /// A provider session alone is insufficient to create a journal relay. A peer
 /// must be live, trusted, and match the public key compared on this device.
 class TrustedSession {
@@ -26,25 +42,34 @@ class TrustedSession {
   BackupDecision _backup = BackupDecision.pending;
   Map<String, String> _pins = {};
   List<TrustDevice> _devices = [];
+  _QueueTrust? _queue;
+  bool _allowLocalRestore = true;
   Future<AuthResult?>? _restoring;
-  bool _rotationNeedsSave = false;
+  bool _needsSave = false;
   int _generation = 0;
 
   AuthResult get _active => _grant ?? (throw AuthFailure.unauthorized);
   String get _token => _active.token!;
-  String get deviceId => _active.deviceId!;
+  String get profileId => _queue?.profileId ?? _active.profileId!;
+  String get deviceId => _queue?.deviceId ?? _active.deviceId!;
+  _QueueTrust? get _readyQueue => _needsSave ? null : _queue;
+  List<String> get verifiedPeerIds =>
+      List.unmodifiable(_readyQueue?.approved.keys ?? const <String>[]);
   TrustDevice? get current =>
       _devices.where((d) => d.id == deviceId).firstOrNull;
   bool get enrolled => _keys != null;
   bool get trusted => current?.trusted == true && _refresh != null;
-  bool get canLink => trusted || !_devices.any((d) => d.trusted);
+  bool get canLink =>
+      _grant != null && (trusted || !_devices.any((d) => d.trusted));
   List<TrustDevice> get peers =>
       _devices.where((d) => d.id != deviceId).toList(growable: false);
   bool verified(TrustDevice peer) => _pins[peer.id] == peer.publicKey;
 
   void begin(AuthResult grant) {
     _generation++;
-    _rotationNeedsSave = false;
+    _queue = null;
+    _allowLocalRestore = false;
+    _needsSave = false;
     _grant = grant;
     _refresh = null;
     _keys = null;
@@ -72,6 +97,16 @@ class TrustedSession {
           'deviceId': deviceId,
           'seed': _keys!.seed,
           'pins': _pins,
+          // A code may have been compared before the other side was approved.
+          // Do not infer server approval from the pin alone, even in old vaults.
+          'approved': [
+            for (final peer in _queue?.approved.values ?? const <TrustDevice>[])
+              {
+                'id': peer.id,
+                'publicKey': peer.publicKey,
+                'platform': peer.platform,
+              },
+          ],
           'backup': _backup.name,
           if (_refresh != null)
             'refreshToken': _refresh
@@ -86,22 +121,10 @@ class TrustedSession {
     );
   }
 
-  /// Coalesce simultaneous page opens. Reusing a refresh token is a replay.
-  Future<AuthResult?> restore() =>
-      _restoring ??= _restore().whenComplete(() => _restoring = null);
-
-  Future<AuthResult?> _restore() async {
-    final generation = _generation;
-    if (_rotationNeedsSave) {
-      // Never submit the old refresh token after a successful rotation.
-      await _persist();
-      if (generation != _generation) return null;
-      _rotationNeedsSave = false;
-      if (_active.expiresAt!.isAfter(DateTime.now())) return _active;
-    }
+  Future<_Saved?> _readVault() async {
     final encoded = await _secure(vault.read);
-    if (encoded == null || generation != _generation) return null;
-    final saved = await _secure(() async {
+    if (encoded == null) return null;
+    return _secure(() async {
       final data = jsonDecode(encoded) as Map<String, dynamic>;
       if (data['v'] != 1 || data['origin'] != origin.origin) {
         throw const FormatException();
@@ -114,22 +137,97 @@ class TrustedSession {
           data['deviceId'] is! String) {
         throw const FormatException();
       }
-      return (data: data, keys: keys, backup: decision, pins: pins);
+      final approved = <String, TrustDevice>{};
+      if (data['refreshToken'] is String) {
+        for (final entry in (data['approved'] as List?) ?? const []) {
+          final id = entry['id'] as String;
+          final key = entry['publicKey'] as String;
+          if (id == data['deviceId'] ||
+              key == keys.publicKey ||
+              pins[id] != key ||
+              approved.containsKey(id)) {
+            throw const FormatException();
+          }
+          approved[id] = TrustDevice(
+            id: id,
+            publicKey: key,
+            platform: entry['platform'] as String,
+            trusted: true,
+          );
+        }
+      }
+      final _QueueTrust? queue = approved.isEmpty
+          ? null
+          : (
+              profileId: data['profileId'] as String,
+              deviceId: data['deviceId'] as String,
+              keys: keys,
+              approved: approved,
+            );
+      return (
+        data: data,
+        keys: keys,
+        backup: decision,
+        pins: pins,
+        queue: queue,
+      );
     });
-    if (generation != _generation) return null;
+  }
+
+  /// Offline restart: restore encryption only. No relay, approval or management
+  /// request is possible until normal authentication and a fresh device list.
+  Future<bool> restoreForQueue() async {
+    if (!_allowLocalRestore || _queue != null) return _readyQueue != null;
+    final generation = _generation;
+    final saved = await _readVault();
+    if (generation == _generation && _allowLocalRestore) {
+      _queue ??= saved?.queue;
+    }
+    return _readyQueue != null;
+  }
+
+  /// Coalesce simultaneous page opens. Reusing a refresh token is a replay.
+  Future<AuthResult?> restore() =>
+      _restoring ??= _restore().whenComplete(() => _restoring = null);
+
+  Future<AuthResult?> _restore() async {
+    final generation = _generation;
+    if (_needsSave) {
+      // Never submit the old refresh token after a successful rotation.
+      await _persist();
+      if (generation != _generation) return null;
+      _needsSave = false;
+      if (_active.expiresAt!.isAfter(DateTime.now())) return _active;
+    }
+    final saved = await _readVault();
+    if (saved == null || generation != _generation) return null;
     final data = saved.data;
     final refresh = data['refreshToken'];
     late final AuthResult grant;
     String? fresh;
     if (refresh is String) {
-      final next = await api.rotate(refresh);
-      if (generation != _generation) return null;
-      if (next.grant.profileId != data['profileId'] ||
-          next.grant.deviceId != data['deviceId']) {
-        throw AuthFailure.unauthorized;
+      try {
+        final next = await api.rotate(refresh);
+        if (generation != _generation) return null;
+        if (next.grant.profileId != data['profileId'] ||
+            next.grant.deviceId != data['deviceId']) {
+          throw AuthFailure.unauthorized;
+        }
+        grant = next.grant;
+        fresh = next.refreshToken;
+      } on AuthFailure catch (failure) {
+        if (generation == _generation && failure != AuthFailure.unavailable) {
+          _allowLocalRestore = false;
+          _queue = null;
+          _devices = [];
+          if (saved.queue != null) {
+            // A refused renewal also invalidates the next offline start.
+            data.remove('approved');
+            await _secure(() => vault.write(jsonEncode(data)));
+          }
+        }
+        rethrow;
       }
-      grant = next.grant;
-      fresh = next.refreshToken;
     } else {
       grant = await _secure(
         () async => AuthResult(
@@ -149,17 +247,19 @@ class TrustedSession {
     _keys = saved.keys;
     _backup = saved.backup;
     _pins = saved.pins;
+    _queue = saved.queue;
     _refresh = fresh;
     if (fresh != null) {
-      _rotationNeedsSave = true;
+      _needsSave = true;
       await _persist();
       if (!identical(_grant, grant)) return null;
-      _rotationNeedsSave = false;
+      _needsSave = false;
     }
     return grant;
   }
 
   Future<void> enroll(BackupDecision decision) async {
+    if (_grant == null) throw AuthFailure.unauthorized;
     if (!decision.allowsConnection) {
       throw StateError('Backup decision required');
     }
@@ -179,34 +279,79 @@ class TrustedSession {
   }
 
   Future<void> refreshDevices() async {
+    final grant = _active;
     late final List<TrustDevice> devices;
     try {
       devices = await api.devices(_token);
     } on AuthFailure catch (error) {
-      if (error == AuthFailure.unauthorized) _devices = [];
+      if (identical(_grant, grant) && error != AuthFailure.unavailable) {
+        _devices = [];
+        if (_queue != null) {
+          _queue = null;
+          await _persist();
+        }
+      }
       rethrow;
     }
+    if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
     final here = devices.where((d) => d.id == deviceId).firstOrNull;
     _devices = [];
-    if (here != null && here.publicKey != _keys?.publicKey) {
-      throw AuthFailure.conflict;
-    }
-    if (_refresh != null && here?.trusted != true) {
-      throw AuthFailure.unauthorized;
+    final changed = here != null && here.publicKey != _keys?.publicKey;
+    if (changed || (_refresh != null && here?.trusted != true)) {
+      if (_queue != null) {
+        _queue = null;
+        _pins.clear();
+        await _persist();
+      }
+      throw changed ? AuthFailure.conflict : AuthFailure.unauthorized;
     }
     final count = _pins.length;
     _pins.removeWhere(
-      (id, key) => !devices.any((d) => d.id == id && d.publicKey == key),
+      (id, key) => !devices.any(
+        (d) =>
+            d.id == id &&
+            d.publicKey == key &&
+            (d.trusted || _queue?.approved.containsKey(id) != true),
+      ),
     );
     if (here?.trusted == true && _refresh == null) {
-      _refresh = await api.issueRefresh(_token);
-      _rotationNeedsSave = true;
+      final refresh = await api.issueRefresh(_token);
+      if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
+      _refresh = refresh;
+      _needsSave = true;
     }
-    if (_rotationNeedsSave || count != _pins.length) {
+    final approvalsChanged = _updateQueue(devices);
+    if (_needsSave || count != _pins.length || approvalsChanged) {
+      _needsSave = true;
       await _persist();
-      _rotationNeedsSave = false;
+      if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
+      _needsSave = false;
     }
     _devices = List.unmodifiable(devices);
+  }
+
+  bool _updateQueue(List<TrustDevice> devices) {
+    final approved = <String, TrustDevice>{
+      if (_refresh != null && _backup.allowsConnection)
+        for (final d in devices)
+          if (d.id != deviceId && d.trusted && verified(d)) d.id: d,
+    };
+    final previous = _queue?.approved ?? const <String, TrustDevice>{};
+    if (previous.length == approved.length &&
+        approved.values.every(
+          (d) => previous[d.id]?.publicKey == d.publicKey,
+        )) {
+      return false;
+    }
+    _queue = approved.isEmpty
+        ? null
+        : (
+            profileId: _active.profileId!,
+            deviceId: _active.deviceId!,
+            keys: _keys!,
+            approved: approved,
+          );
+    return true;
   }
 
   void _checkPeer(TrustDevice peer) {
@@ -234,31 +379,42 @@ class TrustedSession {
   /// Called only after a human comparison. An approval always binds the
   /// displayed key, even if the list changed during the confirmation dialog.
   Future<void> confirm(TrustDevice peer, String displayedCode) async {
+    final grant = _active;
     await refreshDevices();
     final live = peers
         .where((p) => p.id == peer.id && p.publicKey == peer.publicKey)
         .firstOrNull;
-    if (live == null || await comparison(live) != displayedCode) {
+    if (live == null ||
+        await comparison(live) != displayedCode ||
+        !identical(_grant, grant)) {
       throw AuthFailure.conflict;
     }
+    _checkPeer(live);
     final previous = _pins;
     _pins = {...previous, live.id: live.publicKey};
     try {
       await _persist();
     } on VaultFailure {
-      _pins = previous;
+      if (identical(_grant, grant)) _pins = previous;
       rethrow;
     }
+    if (!identical(_grant, grant)) throw AuthFailure.conflict;
     if (trusted) await api.approve(_token, live);
+    if (!identical(_grant, grant)) throw AuthFailure.conflict;
     await refreshDevices();
   }
 
   Future<void> revoke(TrustDevice peer) async {
     if (!trusted || peer.id == deviceId) throw AuthFailure.conflict;
+    final grant = _active;
     await api.revoke(_token, peer.id);
+    if (!identical(_grant, grant)) return;
     _pins.remove(peer.id);
     _devices = _devices.where((d) => d.id != peer.id).toList(growable: false);
+    _updateQueue(_devices);
+    _needsSave = true;
     await _persist();
+    if (identical(_grant, grant)) _needsSave = false;
   }
 
   Future<void> deleteProfile() async {
@@ -269,7 +425,9 @@ class TrustedSession {
 
   Future<void> forget() async {
     _generation++;
-    _rotationNeedsSave = false;
+    _queue = null;
+    _allowLocalRestore = false;
+    _needsSave = false;
     _grant = null;
     _refresh = null;
     _keys = null;
@@ -277,6 +435,45 @@ class TrustedSession {
     _devices = [];
     _backup = BackupDecision.pending;
     await _secure(vault.clear);
+  }
+
+  /// Seal for a locally pinned and approved recipient without refreshing
+  /// credentials, opening a socket or writing to the queue.
+  Future<Uint8List> sealChange(
+    String peerId,
+    String operationId,
+    Uint8List plaintext,
+  ) async {
+    final queue = _readyQueue;
+    final peer = queue?.approved[peerId];
+    if (queue == null || peer == null) throw AuthFailure.conflict;
+    final relay = await _relay(queue, peer, (_, _) async => false);
+    try {
+      final bytes = await relay.sealChange(operationId, plaintext);
+      if (queue != _readyQueue) throw AuthFailure.conflict;
+      return bytes;
+    } finally {
+      await relay.dispose();
+    }
+  }
+
+  Future<RelayClient> _relay(
+    _QueueTrust queue,
+    TrustDevice peer,
+    Future<bool> Function(String operationId, Uint8List bytes) saveIncoming,
+  ) async {
+    final proof = await queue.keys.pair(queue.profileId, queue.deviceId, peer);
+    try {
+      if (queue != _readyQueue) throw AuthFailure.conflict;
+      return RelayClient(
+        localDeviceId: queue.deviceId,
+        peerDeviceId: peer.id,
+        pairKey: proof.pairKey,
+        saveIncoming: saveIncoming,
+      );
+    } finally {
+      proof.pairKey.fillRange(0, proof.pairKey.length, 0);
+    }
   }
 
   /// No journal rows are selected here. The caller owns the relay lifetime.
@@ -287,8 +484,10 @@ class TrustedSession {
     saveIncoming,
   }) async {
     await refreshDevices();
-    final peer = peers.where((d) => d.id == peerId).firstOrNull;
+    final queue = _readyQueue;
+    final peer = queue?.approved[peerId];
     if (!trusted ||
+        queue == null ||
         peer == null ||
         !peer.trusted ||
         !verified(peer) ||
@@ -296,18 +495,14 @@ class TrustedSession {
       throw AuthFailure.conflict;
     }
     _checkPeer(peer);
-    final proof = await _keys!.pair(_active.profileId!, deviceId, peer);
+    final relay = await _relay(queue, peer, saveIncoming);
     try {
-      final relay = RelayClient(
-        localDeviceId: deviceId,
-        peerDeviceId: peer.id,
-        pairKey: proof.pairKey,
-        saveIncoming: saveIncoming,
-      );
       await auth.session(_token).connect(relay, backup: _backup);
+      if (queue != _readyQueue) throw AuthFailure.conflict;
       return relay;
-    } finally {
-      proof.pairKey.fillRange(0, proof.pairKey.length, 0);
+    } on Object {
+      await relay.dispose();
+      rethrow;
     }
   }
 }

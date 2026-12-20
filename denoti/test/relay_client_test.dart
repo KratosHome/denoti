@@ -7,6 +7,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:denoti/sync/relay_client.dart';
 import 'package:denoti/sync/sync_exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 const _alice = 'b17be638-6afa-4375-9e00-332d50d12b92';
 const _bob = '89da26c7-c790-49b7-be46-4455d48f5e3a';
@@ -126,6 +127,78 @@ void main() {
       }),
     );
   }
+
+  test(
+    'standalone sealing validates input, binds the operation and does no I/O',
+    () async {
+      await expectLater(client.sealChange('bad', _data), throwsArgumentError);
+      for (final length in [0, 65537]) {
+        await expectLater(
+          client.sealChange(_operation, Uint8List(length)),
+          throwsArgumentError,
+        );
+      }
+      final bytes = await client.sealChange(_operation, _data);
+      expect(requests, isEmpty);
+      expect(queue.pendingFor(_bob), 0);
+      final box = SecretBox.fromConcatenation(
+        bytes,
+        nonceLength: 12,
+        macLength: 16,
+      );
+      Future<List<int>> open(String id) => AesGcm.with256bits().decrypt(
+        box,
+        secretKey: SecretKey(_key),
+        aad: utf8.encode('denoti-v1/change/$_alice/$_bob/$id'),
+      );
+      expect(await open(_operation), _data);
+      await expectLater(
+        open(_another),
+        throwsA(isA<SecretBoxAuthenticationError>()),
+      );
+    },
+  );
+
+  test(
+    'a different sender cannot enqueue or flush an attached outbox',
+    () async {
+      final db = sqlite3.openInMemory();
+      addTearDown(db.close);
+      final outbox = SyncOutbox.attached(
+        db,
+        profileId: _operation,
+        localDeviceId: _another,
+      );
+      addTearDown(outbox.close);
+      await expectLater(
+        client.enqueue(outbox, operationId: _operation, plaintext: _data),
+        throwsStateError,
+      );
+      expect(outbox.pendingFor(_bob), 0);
+      // Even a valid envelope cannot be sent on behalf of another owner.
+      outbox.enqueue(
+        deviceId: _bob,
+        operationId: _operation,
+        ciphertext: await client.sealChange(_operation, _data),
+      );
+      await connect();
+      expect(await client.flush(outbox), 0);
+      expect(outbox.pendingFor(_bob), 1);
+      expect(sent, isEmpty);
+      final own = SyncOutbox.attached(
+        db,
+        profileId: _operation,
+        localDeviceId: _alice,
+      );
+      addTearDown(own.close);
+      await client.enqueue(own, operationId: _operation, plaintext: _data);
+      final sentOwn = client.flush(own);
+      await _until(() => sent.isNotEmpty);
+      await send('ack');
+      expect(await sentOwn, 1);
+      expect(outbox.pendingFor(_bob), 1);
+    },
+  );
 
   test(
     'no credentials sent without backup decision and safe endpoint',

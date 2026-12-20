@@ -5,9 +5,13 @@ import 'dart:math' show Random;
 import 'dart:typed_data';
 
 import 'package:characters/characters.dart';
+import 'package:cryptography/cryptography.dart' show Sha256;
 import 'package:listen/listen.dart' show ValueListenable, ValueNotifier;
 import 'package:sqlite3/sqlite3.dart';
 
+import '../sync/change.dart';
+import '../sync/relay_client.dart';
+import '../sync/sync_exchange.dart';
 import 'area.dart';
 import 'note_markdown.dart';
 import 'recurrence.dart';
@@ -23,6 +27,7 @@ part 'attachments.dart';
 part 'day_drafts.dart';
 part 'day_goals.dart';
 part 'journal_reminder.dart';
+part 'journal_sync.dart';
 part 'notes.dart';
 part 'plans.dart';
 part 'reminders.dart';

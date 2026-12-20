@@ -448,6 +448,96 @@ abstract class Strings {
   /// **'Signing out will delete this device’s key. Your local entries will stay on this device.'**
   String get trustSignOutHint;
 
+  /// No description provided for @syncConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicting changes'**
+  String get syncConflicts;
+
+  /// No description provided for @syncConflictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which version to keep. Other fields will stay the same.'**
+  String get syncConflictHint;
+
+  /// No description provided for @syncNoConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'All conflicts resolved.'**
+  String get syncNoConflicts;
+
+  /// No description provided for @syncQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting delivery'**
+  String get syncQueue;
+
+  /// No description provided for @syncChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this version'**
+  String get syncChoose;
+
+  /// No description provided for @syncRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get syncRemoved;
+
+  /// No description provided for @syncKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep entry'**
+  String get syncKeep;
+
+  /// No description provided for @syncCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear field'**
+  String get syncCleared;
+
+  /// No description provided for @syncLocalVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get syncLocalVersion;
+
+  /// No description provided for @syncStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry has changed. Review the versions again.'**
+  String get syncStale;
+
+  /// No description provided for @syncAreaName.
+  ///
+  /// In en, this message translates to:
+  /// **'Area name'**
+  String get syncAreaName;
+
+  /// No description provided for @syncAreaIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Area icon'**
+  String get syncAreaIcon;
+
+  /// No description provided for @syncAreaQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Area question'**
+  String get syncAreaQuestion;
+
+  /// No description provided for @syncEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get syncEntry;
+
+  /// No description provided for @syncQueueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The change stays on this device until each receiving device confirms it has saved the change.'**
+  String get syncQueueHint;
+
   /// No description provided for @backupTitle.
   ///
   /// In en, this message translates to:

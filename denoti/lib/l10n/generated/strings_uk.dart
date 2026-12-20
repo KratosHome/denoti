@@ -187,6 +187,53 @@ class StringsUk extends Strings {
       'Вихід видалить ключ цього пристрою. Локальні записи залишаться.';
 
   @override
+  String get syncConflicts => 'Суперечливі зміни';
+
+  @override
+  String get syncConflictHint =>
+      'Вибери, яку версію залишити. Інші поля не зміняться.';
+
+  @override
+  String get syncNoConflicts => 'Усі зміни узгоджено.';
+
+  @override
+  String get syncQueue => 'Очікують доставки';
+
+  @override
+  String get syncChoose => 'Залишити цю версію';
+
+  @override
+  String get syncRemoved => 'Видалити запис';
+
+  @override
+  String get syncKeep => 'Зберегти запис';
+
+  @override
+  String get syncCleared => 'Очистити поле';
+
+  @override
+  String get syncLocalVersion => 'На цьому пристрої';
+
+  @override
+  String get syncStale => 'Запис змінився. Переглянь версії ще раз.';
+
+  @override
+  String get syncAreaName => 'Назва сфери';
+
+  @override
+  String get syncAreaIcon => 'Іконка сфери';
+
+  @override
+  String get syncAreaQuestion => 'Запитання сфери';
+
+  @override
+  String get syncEntry => 'Запис';
+
+  @override
+  String get syncQueueHint =>
+      'Зміна чекає на цьому пристрої, доки кожен одержувач підтвердить збереження.';
+
+  @override
   String get backupTitle => 'Зашифрована копія';
 
   @override

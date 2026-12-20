@@ -7,6 +7,13 @@ on:
       - .github/workflows/denoti-sync.yml
       - backend/**
       - denoti/lib/sync/**
+      - denoti/lib/data/journal_store.dart
+      - denoti/lib/data/journal_sync.dart
+      - denoti/lib/data/area.dart
+      - denoti/lib/ui/sync_conflicts.dart
+      - denoti/test/change_test.dart
+      - denoti/test/journal_sync_test.dart
+      - denoti/test/journal_conflicts_test.dart
       - denoti/lib/ui/account_page.dart
       - denoti/lib/ui/trusted_devices.dart
       - denoti/test/trust_client_test.dart
@@ -64,6 +71,8 @@ jobs:
       - run: >-
           flutter test --no-pub test/sync_api_test.dart test/relay_client_test.dart
           test/sync_exchange_test.dart test/auth_client_test.dart
+          test/change_test.dart test/journal_sync_test.dart
+          test/journal_conflicts_test.dart test/sync_conflicts_test.dart
           test/account_page_test.dart test/onboarding_settings_test.dart
           test/trust_client_test.dart test/trusted_session_test.dart
         working-directory: denoti

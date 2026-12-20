@@ -105,27 +105,35 @@ final class RelayClient implements TrustedSyncPeer {
     }
   }
 
-  /// Seal the operation before it reaches the persistent sender queue.
-  Future<void> enqueue(
-    SyncOutbox outbox, {
-    required String operationId,
-    required Uint8List plaintext,
-  }) async {
+  /// No I/O. The caller can commit this envelope and the edit in one transaction.
+  Future<Uint8List> sealChange(String operationId, Uint8List plaintext) async {
     if (!_uuid.hasMatch(operationId) ||
         plaintext.isEmpty ||
         plaintext.length > _maxChange) {
       throw ArgumentError('Invalid relay change');
     }
+    return _seal('change', operationId, plaintext);
+  }
+
+  bool _owns(SyncOutbox outbox) =>
+      outbox.localDeviceId == null || outbox.localDeviceId == localDeviceId;
+
+  Future<void> enqueue(
+    SyncOutbox outbox, {
+    required String operationId,
+    required Uint8List plaintext,
+  }) async {
+    if (!_owns(outbox)) throw StateError('Incorrect sender for this queue');
     outbox.enqueue(
       deviceId: deviceId,
       operationId: operationId,
-      ciphertext: await _seal('change', operationId, plaintext),
+      ciphertext: await sealChange(operationId, plaintext),
     );
   }
 
   Future<int> flush(SyncOutbox outbox) {
     final session = _session;
-    if (session == null) return Future.value(0);
+    if (session == null || !_owns(outbox)) return Future.value(0);
     return outbox.flush(
       this,
       senderOnline: () => session == _session && connected,
@@ -287,6 +295,12 @@ final class RelayClient implements TrustedSyncPeer {
     } on Object {
       // The session is already invalid, including any late receipts.
     }
+  }
+
+  /// Unlike [close], permanently releases the pair key.
+  Future<void> dispose() async {
+    await close();
+    _key.destroy();
   }
 }
 

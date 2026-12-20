@@ -188,6 +188,53 @@ class StringsPl extends Strings {
       'Wylogowanie usunie klucz tego urządzenia. Lokalne wpisy pozostaną na urządzeniu.';
 
   @override
+  String get syncConflicts => 'Sprzeczne zmiany';
+
+  @override
+  String get syncConflictHint =>
+      'Wybierz wersję do zachowania. Pozostałe pola się nie zmienią.';
+
+  @override
+  String get syncNoConflicts => 'Wszystkie zmiany uzgodniono.';
+
+  @override
+  String get syncQueue => 'Oczekują na dostarczenie';
+
+  @override
+  String get syncChoose => 'Zachowaj tę wersję';
+
+  @override
+  String get syncRemoved => 'Usuń wpis';
+
+  @override
+  String get syncKeep => 'Zachowaj wpis';
+
+  @override
+  String get syncCleared => 'Wyczyść pole';
+
+  @override
+  String get syncLocalVersion => 'Na tym urządzeniu';
+
+  @override
+  String get syncStale => 'Wpis się zmienił. Sprawdź wersje ponownie.';
+
+  @override
+  String get syncAreaName => 'Nazwa sfery';
+
+  @override
+  String get syncAreaIcon => 'Ikona sfery';
+
+  @override
+  String get syncAreaQuestion => 'Pytanie dotyczące sfery';
+
+  @override
+  String get syncEntry => 'Wpis';
+
+  @override
+  String get syncQueueHint =>
+      'Zmiana pozostaje na tym urządzeniu, dopóki każde urządzenie odbierające nie potwierdzi jej zapisania.';
+
+  @override
   String get backupTitle => 'Zaszyfrowana kopia zapasowa';
 
   @override

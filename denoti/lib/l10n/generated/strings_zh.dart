@@ -169,6 +169,51 @@ class StringsZh extends Strings {
   String get trustSignOutHint => '退出登录会删除此设备的密钥。本地日记内容将保留。';
 
   @override
+  String get syncConflicts => '有冲突的更改';
+
+  @override
+  String get syncConflictHint => '选择要保留的版本。其他字段将保持不变。';
+
+  @override
+  String get syncNoConflicts => '所有冲突均已解决。';
+
+  @override
+  String get syncQueue => '等待送达';
+
+  @override
+  String get syncChoose => '保留此版本';
+
+  @override
+  String get syncRemoved => '删除记录';
+
+  @override
+  String get syncKeep => '保留记录';
+
+  @override
+  String get syncCleared => '清空字段';
+
+  @override
+  String get syncLocalVersion => '在此设备上';
+
+  @override
+  String get syncStale => '记录已更改。请重新查看各个版本。';
+
+  @override
+  String get syncAreaName => '分类名称';
+
+  @override
+  String get syncAreaIcon => '分类图标';
+
+  @override
+  String get syncAreaQuestion => '分类问题';
+
+  @override
+  String get syncEntry => '记录';
+
+  @override
+  String get syncQueueHint => '在所有接收设备都确认已保存更改之前，更改会保留在此设备上。';
+
+  @override
   String get backupTitle => '加密备份';
 
   @override

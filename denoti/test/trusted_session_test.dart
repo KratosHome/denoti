@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:cryptography/cryptography.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/sync_api.dart';
 import 'package:denoti/sync/sync_exchange.dart';
@@ -12,6 +14,8 @@ final _origin = Uri.https('sync.example.invalid');
 const _profile = '00b00e0f-2ca3-4020-842e-d70bf16de127';
 const _here = '06435020-8e10-4a2b-8fdf-5435ded4142c';
 const _there = '5ebda94e-e5e0-450f-a782-e0d9b8760b58';
+const _operation = '472a419a-ee50-4568-8e56-6f0dff8502a5';
+final _edit = Uint8List.fromList(utf8.encode('offline operation'));
 String _token(int byte) =>
     base64Url.encode(List.filled(32, byte)).replaceAll('=', '');
 AuthResult _grant({
@@ -61,7 +65,7 @@ class _Api extends TrustClient {
   _Api() : super(origin: _origin);
 
   int enrollments = 0, approvals = 0, issues = 0, rotations = 0;
-  bool trusted = true, revoked = false;
+  bool trusted = true, revoked = false, offline = false;
   String? publicKey;
   TrustDevice? peer;
   AuthResult nextGrant = _grant(rotated: true);
@@ -74,21 +78,30 @@ class _Api extends TrustClient {
   }
 
   @override
-  Future<List<TrustDevice>> devices(String token) async => [
-    if (publicKey != null && !revoked)
-      TrustDevice(
-        id: _here,
-        platform: 'ios',
-        publicKey: publicKey!,
-        trusted: trusted,
-      ),
-    ?peer,
-  ];
+  Future<List<TrustDevice>> devices(String token) async {
+    if (offline) throw AuthFailure.unavailable;
+    return [
+      if (publicKey != null && !revoked)
+        TrustDevice(
+          id: _here,
+          platform: 'ios',
+          publicKey: publicKey!,
+          trusted: trusted,
+        ),
+      ?peer,
+    ];
+  }
 
   @override
   Future<void> approve(String token, TrustDevice peer) async {
     approvals++;
+    if (offline) throw AuthFailure.unavailable;
     this.peer = _peer(peer.publicKey);
+  }
+
+  @override
+  Future<void> revoke(String token, String deviceId) async {
+    if (peer?.id == deviceId) peer = null;
   }
 
   @override
@@ -130,6 +143,178 @@ void main() {
     api = _Api();
     current = session()..begin(_grant());
   });
+
+  Future<DeviceKeys> pair() async {
+    final key = await DeviceKeys.generate();
+    final peer = api.peer = _peer(key.publicKey);
+    await current.enroll(BackupDecision.verified);
+    expect(current.verifiedPeerIds, isEmpty);
+    await expectLater(
+      current.sealChange(_there, _operation, _edit),
+      throwsA(AuthFailure.conflict),
+    );
+    await current.confirm(peer, await current.comparison(peer));
+    return key;
+  }
+
+  test('offline envelopes use the same key as the recipient, before and after restart', () async {
+    final recipient = await pair();
+    final proof = await recipient.pair(
+      _profile,
+      _there,
+      TrustDevice(
+        id: _here,
+        platform: 'ios',
+        publicKey: api.publicKey!,
+        trusted: true,
+      ),
+    );
+    api.offline = true;
+    final before = vault.data;
+    final offline = session();
+    expect(await offline.restoreForQueue(), isTrue);
+    expect(api.rotations, 0);
+    expect(offline.trusted, isFalse);
+    expect(offline.enrolled, isFalse);
+    expect(offline.canLink, isFalse);
+    expect(offline.peers, isEmpty);
+    await expectLater(
+      offline.enroll(BackupDecision.declined),
+      throwsA(AuthFailure.unauthorized),
+    );
+    final auth = _NoRelay(_origin);
+    await expectLater(
+      offline.connect(auth, _there, saveIncoming: (_, _) async => false),
+      throwsA(AuthFailure.unauthorized),
+    );
+    expect(auth.calls, 0);
+    expect(api.enrollments, 1);
+    for (final client in [current, offline]) {
+      expect(client.profileId, _profile);
+      expect(client.deviceId, _here);
+      expect(client.verifiedPeerIds, [_there]);
+      expect(() => client.verifiedPeerIds.clear(), throwsUnsupportedError);
+      final bytes = await client.sealChange(_there, _operation, _edit);
+      final plain = await AesGcm.with256bits().decrypt(
+        SecretBox.fromConcatenation(bytes, nonceLength: 12, macLength: 16),
+        secretKey: SecretKey(proof.pairKey),
+        aad: utf8.encode('denoti-v1/change/$_here/$_there/$_operation'),
+      );
+      expect(plain, _edit);
+      await expectLater(
+        client.sealChange(_here, _operation, _edit),
+        throwsA(AuthFailure.conflict),
+      );
+      await expectLater(
+        client.sealChange(_there, 'bad', _edit),
+        throwsArgumentError,
+      );
+    }
+    expect(vault.data, before);
+    expect(api.rotations, 0);
+    vault.locked = true;
+    expect(await current.restoreForQueue(), isTrue);
+    expect(current.trusted, isTrue);
+    await expectLater(
+      session().restoreForQueue(),
+      throwsA(VaultFailure.inaccessible),
+    );
+    vault.locked = false;
+    await offline.restore();
+    expect(api.rotations, 1);
+    expect(offline.verifiedPeerIds, [_there]);
+    api.offline = false;
+    await offline.refreshDevices();
+    expect(offline.trusted, isTrue);
+    expect(offline.verifiedPeerIds, [_there]);
+  });
+
+  test('pending device or legacy pins never imply offline approval', () async {
+    final key = await DeviceKeys.generate();
+    final peer = api.peer = _peer(key.publicKey);
+    api.trusted = false;
+    await current.enroll(BackupDecision.declined);
+    await current.confirm(peer, await current.comparison(peer));
+    expect(current.verified(peer), isTrue);
+    expect(current.verifiedPeerIds, isEmpty);
+    expect(await session().restoreForQueue(), isFalse);
+    api.trusted = true;
+    await current.refreshDevices();
+    expect(current.verifiedPeerIds, [_there]);
+    final legacy = jsonDecode(vault.data!) as Map<String, dynamic>
+      ..remove('approved');
+    vault.data = jsonEncode(legacy);
+    expect(await session().restoreForQueue(), isFalse);
+    final online = session();
+    await online.restore();
+    expect(online.verifiedPeerIds, isEmpty);
+    await online.refreshDevices();
+    expect(online.verifiedPeerIds, [_there]);
+    expect(await session().restoreForQueue(), isTrue);
+  });
+
+  test(
+    'losing trust, changing keys and revocation remove offline approval',
+    () async {
+      final key = await pair();
+      api.peer = _peer(key.publicKey, trusted: false);
+      await current.refreshDevices();
+      expect(current.verifiedPeerIds, isEmpty);
+      expect(await session().restoreForQueue(), isFalse);
+      api.peer = _peer(key.publicKey);
+      await current.refreshDevices();
+      expect(current.verifiedPeerIds, isEmpty);
+      await current.confirm(api.peer!, await current.comparison(api.peer!));
+      expect(current.verifiedPeerIds, [_there]);
+      api.peer = _peer((await DeviceKeys.generate()).publicKey);
+      await current.refreshDevices();
+      expect(current.verifiedPeerIds, isEmpty);
+      expect(await session().restoreForQueue(), isFalse);
+      await current.confirm(api.peer!, await current.comparison(api.peer!));
+      expect(current.verifiedPeerIds, [_there]);
+      await current.revoke(api.peer!);
+      expect(current.verifiedPeerIds, isEmpty);
+      expect(await session().restoreForQueue(), isFalse);
+    },
+  );
+
+  test('logout discards in-flight sealing and a rejected renewal disables the snapshot', () async {
+    await pair();
+    final offline = session();
+    expect(await offline.restoreForQueue(), isTrue);
+    api.revoked = true;
+    await expectLater(offline.restore(), throwsA(AuthFailure.unauthorized));
+    expect(offline.verifiedPeerIds, isEmpty);
+    expect(await offline.restoreForQueue(), isFalse);
+    expect(await session().restoreForQueue(), isFalse);
+    final inFlight = current.sealChange(_there, _operation, _edit);
+    final rejected = expectLater(inFlight, throwsA(AuthFailure.conflict));
+    await current.forget();
+    await rejected;
+    expect(current.verifiedPeerIds, isEmpty);
+    expect(await current.restoreForQueue(), isFalse);
+  });
+
+  test(
+    'an approved key must match the local pin and original server',
+    () async {
+      await pair();
+      await expectLater(
+        session(Uri.https('different.invalid')).restoreForQueue(),
+        throwsA(VaultFailure.inaccessible),
+      );
+      final data = jsonDecode(vault.data!) as Map<String, dynamic>;
+      data['pins'][_there] = (await DeviceKeys.generate()).publicKey;
+      vault.data = jsonEncode(data);
+      final offline = session();
+      await expectLater(
+        offline.restoreForQueue(),
+        throwsA(VaultFailure.inaccessible),
+      );
+      expect(offline.verifiedPeerIds, isEmpty);
+      expect(api.rotations, 0);
+    },
+  );
 
   test(
     'Cancelled backup and failed verification do not create or publish a key',

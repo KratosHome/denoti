@@ -176,6 +176,51 @@ class StringsJa extends Strings {
   String get trustSignOutHint => 'ログアウトすると、このデバイスの鍵が削除されます。端末に保存された日記は残ります。';
 
   @override
+  String get syncConflicts => '競合する変更';
+
+  @override
+  String get syncConflictHint => '残すバージョンを選択してください。他の欄は変更されません。';
+
+  @override
+  String get syncNoConflicts => 'すべての競合が解消されました。';
+
+  @override
+  String get syncQueue => '配信待ち';
+
+  @override
+  String get syncChoose => 'このバージョンを残す';
+
+  @override
+  String get syncRemoved => '記録を削除';
+
+  @override
+  String get syncKeep => '記録を残す';
+
+  @override
+  String get syncCleared => '入力欄を空にする';
+
+  @override
+  String get syncLocalVersion => 'このデバイス上';
+
+  @override
+  String get syncStale => '記録が変更されました。各バージョンをもう一度確認してください。';
+
+  @override
+  String get syncAreaName => '項目名';
+
+  @override
+  String get syncAreaIcon => '項目のアイコン';
+
+  @override
+  String get syncAreaQuestion => '項目の質問';
+
+  @override
+  String get syncEntry => '記録';
+
+  @override
+  String get syncQueueHint => '受信するすべてのデバイスで保存が確認されるまで、変更内容はこのデバイスに残ります。';
+
+  @override
   String get backupTitle => '暗号化されたバックアップ';
 
   @override

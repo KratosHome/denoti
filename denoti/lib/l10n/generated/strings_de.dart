@@ -189,6 +189,54 @@ class StringsDe extends Strings {
       'Beim Abmelden wird der Schlüssel dieses Geräts gelöscht. Lokale Einträge bleiben erhalten.';
 
   @override
+  String get syncConflicts => 'Widersprüchliche Änderungen';
+
+  @override
+  String get syncConflictHint =>
+      'Wähle die Version aus, die du behalten möchtest. Andere Felder bleiben unverändert.';
+
+  @override
+  String get syncNoConflicts => 'Alle Konflikte sind gelöst.';
+
+  @override
+  String get syncQueue => 'Ausstehende Übertragungen';
+
+  @override
+  String get syncChoose => 'Diese Version behalten';
+
+  @override
+  String get syncRemoved => 'Eintrag löschen';
+
+  @override
+  String get syncKeep => 'Eintrag behalten';
+
+  @override
+  String get syncCleared => 'Feld leeren';
+
+  @override
+  String get syncLocalVersion => 'Auf diesem Gerät';
+
+  @override
+  String get syncStale =>
+      'Der Eintrag hat sich geändert. Prüfe die Versionen noch einmal.';
+
+  @override
+  String get syncAreaName => 'Name des Bereichs';
+
+  @override
+  String get syncAreaIcon => 'Symbol des Bereichs';
+
+  @override
+  String get syncAreaQuestion => 'Frage zum Bereich';
+
+  @override
+  String get syncEntry => 'Eintrag';
+
+  @override
+  String get syncQueueHint =>
+      'Die Änderung bleibt auf diesem Gerät, bis alle empfangenden Geräte bestätigt haben, dass sie die Änderung gespeichert haben.';
+
+  @override
   String get backupTitle => 'Verschlüsseltes Backup';
 
   @override

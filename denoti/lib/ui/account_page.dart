@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import '../sync/auth_client.dart';
+import '../sync/journal_channel.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_exchange.dart';
 import '../sync/trust_client.dart';
@@ -13,6 +15,7 @@ import '../sync/trusted_session.dart';
 import 'native_services.dart';
 import 'protection.dart';
 import 'protection_page.dart';
+import 'sync_conflicts.dart';
 
 part 'trusted_devices.dart';
 
@@ -40,9 +43,40 @@ class AccountSession extends ChangeNotifier {
   final AuthClient? client;
   String? _token;
   Timer? _expiry;
+  JournalChannel? _channel;
+  JournalStore? _store;
+  final _activeSync = ValueNotifier<JournalSync?>(null);
   bool get connected => _token != null;
 
+  void _detach() {
+    _activeSync.value = null;
+    _channel?.close();
+    _channel = null;
+    _store = null;
+  }
+
+  void _attach(JournalStore? store) {
+    final trusted = trust;
+    if (!connected || trusted == null || !trusted.trusted) {
+      _detach();
+      return;
+    }
+    if (store == null) return;
+    final sync = _activeSync.value;
+    if (identical(store, _store) &&
+        sync?.profileId == trusted.profileId &&
+        sync?.deviceId == trusted.deviceId) {
+      return;
+    }
+    _detach();
+    final channel = JournalChannel(store: store, trust: trusted, auth: client!);
+    _channel = channel;
+    _store = store;
+    _activeSync.value = channel.sync;
+  }
+
   void _set(AuthResult? result) {
+    if (_token != result?.token) _detach();
     _expiry?.cancel();
     _token = result?.token;
     if (result != null) {
@@ -58,6 +92,8 @@ class AccountSession extends ChangeNotifier {
   void dispose() {
     _expiry?.cancel();
     _token = null;
+    _detach();
+    _activeSync.dispose();
     super.dispose();
   }
 }
@@ -69,9 +105,13 @@ class AccountPage extends StatefulWidget {
   const AccountPage({
     super.key,
     required this.session,
+    this.store,
+    this.onAreasChanged,
     this.openBrowser = _openBrowser,
   });
   final AccountSession session;
+  final JournalStore? store;
+  final VoidCallback? onAreasChanged;
   final Future<bool> Function(Uri url) openBrowser;
 
   @override
@@ -155,7 +195,14 @@ class _AccountPageState extends State<AccountPage> {
         _message = signingOut ? (s) => s.authSignOutError : (s) => s.authError;
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        try {
+          _session._attach(widget.store);
+        } on Object {
+          _message ??= (s) => s.saveError;
+        }
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -252,6 +299,7 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final connected = _session.connected;
+    final sync = _session._activeSync.value;
     final remaining = _available?.difference(_linked);
     final flow = _flow;
     final heading = Theme.of(context).textTheme.titleMedium
@@ -399,6 +447,12 @@ class _AccountPageState extends State<AccountPage> {
                   ] else ...[
                     if (connected && _trust != null)
                       ..._devicePanel(s, _trust!, heading),
+                    if (connected && _trust?.trusted == true && sync != null)
+                      SyncConflictSection(
+                        sync: sync,
+                        activeSync: _session._activeSync,
+                        onChanged: () => widget.onAreasChanged?.call(),
+                      ),
                     if (connected && _linked.isNotEmpty) ...[
                       Text(s.authMethods, style: heading),
                       for (final id in _linked)

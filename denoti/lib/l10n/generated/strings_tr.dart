@@ -189,6 +189,53 @@ class StringsTr extends Strings {
       'Oturumu kapattığında bu cihazın anahtarı silinecek. Yerel kayıtların korunacak.';
 
   @override
+  String get syncConflicts => 'Çakışan değişiklikler';
+
+  @override
+  String get syncConflictHint =>
+      'Hangi sürümü tutacağını seç. Diğer alanlar değişmeyecek.';
+
+  @override
+  String get syncNoConflicts => 'Tüm çakışmalar çözüldü.';
+
+  @override
+  String get syncQueue => 'Teslimat bekleyenler';
+
+  @override
+  String get syncChoose => 'Bu sürümü tut';
+
+  @override
+  String get syncRemoved => 'Kaydı sil';
+
+  @override
+  String get syncKeep => 'Kaydı tut';
+
+  @override
+  String get syncCleared => 'Alanı temizle';
+
+  @override
+  String get syncLocalVersion => 'Bu cihazda';
+
+  @override
+  String get syncStale => 'Kayıt değişti. Sürümleri tekrar gözden geçir.';
+
+  @override
+  String get syncAreaName => 'Alan adı';
+
+  @override
+  String get syncAreaIcon => 'Alan simgesi';
+
+  @override
+  String get syncAreaQuestion => 'Alan sorusu';
+
+  @override
+  String get syncEntry => 'Kayıt';
+
+  @override
+  String get syncQueueHint =>
+      'Değişiklik, alıcı cihazların her biri kaydettiğini onaylayana kadar bu cihazda kalır.';
+
+  @override
   String get backupTitle => 'Şifreli yedek';
 
   @override

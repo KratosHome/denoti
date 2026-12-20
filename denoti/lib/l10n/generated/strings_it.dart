@@ -188,6 +188,54 @@ class StringsIt extends Strings {
       'Se esci, la chiave di questo dispositivo verrà eliminata. Le annotazioni locali saranno conservate.';
 
   @override
+  String get syncConflicts => 'Modifiche in conflitto';
+
+  @override
+  String get syncConflictHint =>
+      'Scegli quale versione mantenere. Gli altri campi resteranno invariati.';
+
+  @override
+  String get syncNoConflicts => 'Tutti i conflitti sono stati risolti.';
+
+  @override
+  String get syncQueue => 'In attesa di consegna';
+
+  @override
+  String get syncChoose => 'Mantieni questa versione';
+
+  @override
+  String get syncRemoved => 'Elimina annotazione';
+
+  @override
+  String get syncKeep => 'Mantieni annotazione';
+
+  @override
+  String get syncCleared => 'Svuota il campo';
+
+  @override
+  String get syncLocalVersion => 'Su questo dispositivo';
+
+  @override
+  String get syncStale =>
+      'L’annotazione è cambiata. Controlla di nuovo le versioni.';
+
+  @override
+  String get syncAreaName => 'Nome dell’ambito';
+
+  @override
+  String get syncAreaIcon => 'Icona dell’ambito';
+
+  @override
+  String get syncAreaQuestion => 'Domanda sull’ambito';
+
+  @override
+  String get syncEntry => 'Annotazione';
+
+  @override
+  String get syncQueueHint =>
+      'La modifica resta su questo dispositivo finché ogni dispositivo destinatario non conferma di averla salvata.';
+
+  @override
   String get backupTitle => 'Backup crittografato';
 
   @override

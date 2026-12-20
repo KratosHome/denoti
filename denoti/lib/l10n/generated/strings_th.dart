@@ -188,6 +188,54 @@ class StringsTh extends Strings {
       'การออกจากระบบจะลบคีย์ของอุปกรณ์นี้ บันทึกในเครื่องจะยังคงอยู่';
 
   @override
+  String get syncConflicts => 'การเปลี่ยนแปลงที่ขัดแย้งกัน';
+
+  @override
+  String get syncConflictHint =>
+      'เลือกเวอร์ชันที่ต้องการเก็บไว้ ช่องอื่นจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get syncNoConflicts => 'แก้ไขข้อขัดแย้งทั้งหมดแล้ว';
+
+  @override
+  String get syncQueue => 'รอการส่งมอบ';
+
+  @override
+  String get syncChoose => 'เก็บเวอร์ชันนี้ไว้';
+
+  @override
+  String get syncRemoved => 'ลบบันทึก';
+
+  @override
+  String get syncKeep => 'เก็บบันทึกไว้';
+
+  @override
+  String get syncCleared => 'ล้างข้อมูลในช่อง';
+
+  @override
+  String get syncLocalVersion => 'บนอุปกรณ์นี้';
+
+  @override
+  String get syncStale =>
+      'บันทึกมีการเปลี่ยนแปลง โปรดตรวจสอบแต่ละเวอร์ชันอีกครั้ง';
+
+  @override
+  String get syncAreaName => 'ชื่อด้าน';
+
+  @override
+  String get syncAreaIcon => 'ไอคอนประจำด้าน';
+
+  @override
+  String get syncAreaQuestion => 'คำถามประจำด้าน';
+
+  @override
+  String get syncEntry => 'บันทึก';
+
+  @override
+  String get syncQueueHint =>
+      'การเปลี่ยนแปลงจะอยู่บนอุปกรณ์นี้จนกว่าอุปกรณ์ที่รับทุกเครื่องจะยืนยันว่าบันทึกการเปลี่ยนแปลงแล้ว';
+
+  @override
   String get backupTitle => 'ข้อมูลสำรองที่เข้ารหัส';
 
   @override

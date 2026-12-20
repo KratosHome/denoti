@@ -189,6 +189,53 @@ class StringsVi extends Strings {
       'Khi bạn đăng xuất, khóa của thiết bị này sẽ bị xóa. Các mục nhật ký lưu trên thiết bị vẫn được giữ lại.';
 
   @override
+  String get syncConflicts => 'Các thay đổi xung đột';
+
+  @override
+  String get syncConflictHint =>
+      'Chọn phiên bản bạn muốn giữ lại. Các trường khác sẽ không thay đổi.';
+
+  @override
+  String get syncNoConflicts => 'Đã giải quyết mọi xung đột.';
+
+  @override
+  String get syncQueue => 'Đang chờ chuyển';
+
+  @override
+  String get syncChoose => 'Giữ phiên bản này';
+
+  @override
+  String get syncRemoved => 'Xóa mục nhật ký';
+
+  @override
+  String get syncKeep => 'Giữ mục nhật ký';
+
+  @override
+  String get syncCleared => 'Xóa nội dung trường';
+
+  @override
+  String get syncLocalVersion => 'Trên thiết bị này';
+
+  @override
+  String get syncStale => 'Mục nhật ký đã thay đổi. Hãy xem lại các phiên bản.';
+
+  @override
+  String get syncAreaName => 'Tên mục';
+
+  @override
+  String get syncAreaIcon => 'Biểu tượng của mục';
+
+  @override
+  String get syncAreaQuestion => 'Câu hỏi của mục';
+
+  @override
+  String get syncEntry => 'Mục nhật ký';
+
+  @override
+  String get syncQueueHint =>
+      'Thay đổi vẫn nằm trên thiết bị này cho đến khi từng thiết bị nhận xác nhận đã lưu thay đổi.';
+
+  @override
   String get backupTitle => 'Bản sao lưu được mã hóa';
 
   @override

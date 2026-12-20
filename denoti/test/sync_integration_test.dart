@@ -4,7 +4,9 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/auth_client.dart';
+import 'package:denoti/sync/journal_channel.dart';
 import 'package:denoti/sync/relay_client.dart';
 import 'package:denoti/sync/sync_api.dart';
 import 'package:denoti/sync/sync_exchange.dart';
@@ -61,6 +63,54 @@ Future<String> _callback(Uri base, AuthFlow flow) async {
         .group(1)!;
   } finally {
     browser.close(force: true);
+  }
+}
+
+AuthClient _client(Uri base, String platform) =>
+    AuthClient(origin: base, platform: platform, allowInsecureLoopback: true);
+
+Future<AuthResult> _loginGoogle(AuthClient auth) async {
+  final flow = await auth.start('google');
+  return auth.finish(flow, code: await _callback(auth.origin, flow));
+}
+
+class _JournalPeer {
+  _JournalPeer(this.directory, this.trust, this.auth) {
+    _open();
+  }
+
+  final Directory directory;
+  final TrustedSession trust;
+  final AuthClient auth;
+  late JournalStore store;
+  late JournalChannel channel;
+  RelayClient? relay;
+
+  JournalSync get sync => channel.sync;
+  Area area(String recordId) {
+    final localId = sync.areaId(recordId);
+    return store.listAreas().singleWhere((a) => a.id == localId);
+  }
+
+  void _open() {
+    store = JournalStore.open(directory);
+    channel = JournalChannel(store: store, trust: trust, auth: auth);
+  }
+
+  Future<void> disconnect() async {
+    await relay?.close();
+    relay = null;
+  }
+
+  Future<void> close() async {
+    await disconnect();
+    channel.close();
+    store.close();
+  }
+
+  Future<void> reopen() async {
+    await close();
+    _open();
   }
 }
 
@@ -276,22 +326,12 @@ void main() {
         final base = Uri.parse(config['origin'] as String);
         expect(base.host, '127.0.0.1');
         final api = TrustClient(origin: base, allowInsecureLoopback: true);
-        AuthClient client(String platform) => AuthClient(
-          origin: base,
-          platform: platform,
-          allowInsecureLoopback: true,
-        );
-        Future<AuthResult> login(AuthClient auth) async {
-          final flow = await auth.start('google');
-          return auth.finish(flow, code: await _callback(base, flow));
-        }
-
         TrustedSession session(DeviceVault vault) =>
             TrustedSession(api: api, origin: base, vault: vault);
-        final ios = client('ios');
-        final mac = client('macos');
-        final phoneGrant = await login(ios);
-        final desktopGrant = await login(mac);
+        final ios = _client(base, 'ios');
+        final mac = _client(base, 'macos');
+        final phoneGrant = await _loginGoogle(ios);
+        final desktopGrant = await _loginGoogle(mac);
         expect(desktopGrant.profileId, phoneGrant.profileId);
         expect(phoneGrant.profileId, isNot(config['profileId']));
         expect(desktopGrant.deviceId, isNot(phoneGrant.deviceId));
@@ -429,6 +469,118 @@ void main() {
           ios.session(phoneGrant.token!).profile(),
           throwsA(SyncFailure.unauthorized),
         );
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+  );
+  test(
+    'Offline area changes survive a restart and resolve across two journals',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        final config = jsonDecode(await File(credentials!).readAsString());
+        final base = Uri.parse(config['origin'] as String);
+        expect(base.host, '127.0.0.1');
+        final api = TrustClient(origin: base, allowInsecureLoopback: true);
+        Future<TrustedSession> enroll(AuthClient auth) async {
+          final grant = await _loginGoogle(auth);
+          final trust = TrustedSession(
+            api: api,
+            origin: base,
+            vault: _MemoryVault(),
+          )..begin(grant);
+          await trust.enroll(BackupDecision.verified);
+          return trust;
+        }
+
+        final ios = _client(base, 'ios');
+        final mac = _client(base, 'macos');
+        final owner = await enroll(ios);
+        final guest = await enroll(mac);
+        await owner.refreshDevices();
+        final code = await owner.comparison(owner.peers.single);
+        expect(await guest.comparison(guest.peers.single), code);
+        await guest.confirm(guest.peers.single, code);
+        await owner.confirm(owner.peers.single, code);
+        await guest.refreshDevices();
+
+        final root = Directory.systemTemp.createTempSync('denoti-journals-');
+        addTearDown(() => root.deleteSync(recursive: true));
+        final phone = _JournalPeer(Directory('${root.path}/phone'), owner, ios);
+        addTearDown(phone.close);
+        final desktop = _JournalPeer(
+          Directory('${root.path}/desktop'),
+          guest,
+          mac,
+        );
+        addTearDown(desktop.close);
+        Future<void> connect() async {
+          phone.relay = await phone.channel.connect(guest.deviceId);
+          desktop.relay = await desktop.channel.connect(owner.deviceId);
+          await until(() => phone.relay!.isOnline && desktop.relay!.isOnline);
+        }
+
+        const books = Area(id: 'books', name: 'Books', scale: AreaScale.points);
+        final recordId = await phone.sync.saveArea(books);
+        expect(phone.sync.pendingCount, 1);
+        expect(desktop.sync.areaId(recordId), isNull);
+        await phone.reopen();
+        expect(phone.area(recordId).name, books.name);
+        expect(phone.sync.pendingCount, 1);
+        await connect();
+        expect(await phone.channel.flush(phone.relay!), 1);
+        expect(phone.sync.pendingCount, 0);
+        expect(desktop.area(recordId).name, books.name);
+        expect(desktop.sync.pendingCount, 0);
+        await phone.disconnect();
+        await desktop.disconnect();
+
+        // Both edits descend from the same record. Only the name conflicts.
+        const question = 'How many pages?';
+        expect(
+          await phone.sync.saveArea(
+            phone.area(recordId).copyWith(name: 'Reading', question: question),
+          ),
+          recordId,
+        );
+        expect(
+          await desktop.sync.saveArea(
+            desktop.area(recordId).copyWith(name: 'My books'),
+          ),
+          recordId,
+        );
+        expect(phone.sync.pendingCount, 1);
+        expect(desktop.sync.pendingCount, 1);
+        await connect();
+        expect(await phone.channel.flush(phone.relay!), 1);
+        expect(await desktop.channel.flush(desktop.relay!), 1);
+        for (final peer in [phone, desktop]) {
+          final conflict = peer.sync.conflicts.single;
+          expect(conflict.recordId, recordId);
+          expect(conflict.field, 'name');
+          expect(
+            {for (final v in conflict.variants) v.deviceId: v.value},
+            {owner.deviceId: 'Reading', guest.deviceId: 'My books'},
+          );
+          expect(peer.area(recordId).question, question);
+          expect(peer.sync.pendingCount, 0);
+        }
+
+        final conflict = phone.sync.conflicts.single;
+        final chosen = conflict.variants.singleWhere(
+          (v) => v.deviceId == guest.deviceId,
+        );
+        await phone.sync.resolve(conflict, chosen.operationId);
+        expect(phone.sync.conflicts, isEmpty);
+        expect(phone.sync.pendingCount, 1);
+        expect(desktop.sync.conflicts, hasLength(1));
+        expect(await phone.channel.flush(phone.relay!), 1);
+        for (final peer in [phone, desktop]) {
+          await peer.reopen();
+          expect(peer.sync.pendingCount, 0);
+          expect(peer.sync.conflicts, isEmpty);
+          expect(peer.area(recordId).name, 'My books');
+          expect(peer.area(recordId).question, question);
+        }
       }, _Loopback());
     },
     skip: credentials == null ? 'Run npm run test:client from backend/' : false,

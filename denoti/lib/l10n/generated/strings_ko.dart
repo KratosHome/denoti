@@ -175,6 +175,52 @@ class StringsKo extends Strings {
   String get trustSignOutHint => '로그아웃하면 이 기기의 키가 삭제돼요. 기기에 저장된 일기는 그대로 유지돼요.';
 
   @override
+  String get syncConflicts => '서로 충돌하는 변경 사항';
+
+  @override
+  String get syncConflictHint => '유지할 버전을 선택하세요. 다른 항목은 바뀌지 않아요.';
+
+  @override
+  String get syncNoConflicts => '모든 충돌이 해결됐어요.';
+
+  @override
+  String get syncQueue => '전송 대기 중';
+
+  @override
+  String get syncChoose => '이 버전 유지';
+
+  @override
+  String get syncRemoved => '기록 삭제';
+
+  @override
+  String get syncKeep => '기록 유지';
+
+  @override
+  String get syncCleared => '입력란 비우기';
+
+  @override
+  String get syncLocalVersion => '이 기기에서';
+
+  @override
+  String get syncStale => '기록이 변경됐어요. 각 버전을 다시 확인하세요.';
+
+  @override
+  String get syncAreaName => '영역 이름';
+
+  @override
+  String get syncAreaIcon => '영역 아이콘';
+
+  @override
+  String get syncAreaQuestion => '영역 질문';
+
+  @override
+  String get syncEntry => '기록';
+
+  @override
+  String get syncQueueHint =>
+      '변경 사항을 받는 모든 기기가 저장을 확인할 때까지 변경 사항은 이 기기에 남아 있어요.';
+
+  @override
   String get backupTitle => '암호화된 백업';
 
   @override

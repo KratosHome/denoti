@@ -188,6 +188,53 @@ class StringsEn extends Strings {
       'Signing out will delete this device’s key. Your local entries will stay on this device.';
 
   @override
+  String get syncConflicts => 'Conflicting changes';
+
+  @override
+  String get syncConflictHint =>
+      'Choose which version to keep. Other fields will stay the same.';
+
+  @override
+  String get syncNoConflicts => 'All conflicts resolved.';
+
+  @override
+  String get syncQueue => 'Awaiting delivery';
+
+  @override
+  String get syncChoose => 'Keep this version';
+
+  @override
+  String get syncRemoved => 'Delete entry';
+
+  @override
+  String get syncKeep => 'Keep entry';
+
+  @override
+  String get syncCleared => 'Clear field';
+
+  @override
+  String get syncLocalVersion => 'On this device';
+
+  @override
+  String get syncStale => 'The entry has changed. Review the versions again.';
+
+  @override
+  String get syncAreaName => 'Area name';
+
+  @override
+  String get syncAreaIcon => 'Area icon';
+
+  @override
+  String get syncAreaQuestion => 'Area question';
+
+  @override
+  String get syncEntry => 'Entry';
+
+  @override
+  String get syncQueueHint =>
+      'The change stays on this device until each receiving device confirms it has saved the change.';
+
+  @override
   String get backupTitle => 'Encrypted backup';
 
   @override

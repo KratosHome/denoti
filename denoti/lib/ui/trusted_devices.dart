@@ -118,7 +118,9 @@ extension _TrustedDevices on _AccountPageState {
       action: s.trustRevoke,
       destructive: true,
     )) {
+      final account = _session;
       await _trust!.revoke(peer);
+      account._channel?.sync.cancelDelivery(revokedPeer: peer.id);
     }
   }, managing: true);
 
@@ -135,6 +137,7 @@ extension _TrustedDevices on _AccountPageState {
     }
     try {
       await account.trust!.deleteProfile();
+      account._channel?.sync.cancelDelivery();
     } finally {
       if (!account.trust!.enrolled) account._set(null);
     }

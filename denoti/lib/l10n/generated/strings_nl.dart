@@ -188,6 +188,54 @@ class StringsNl extends Strings {
       'Als je uitlogt, wordt de sleutel van dit apparaat verwijderd. Je lokale berichten blijven behouden.';
 
   @override
+  String get syncConflicts => 'Conflicterende wijzigingen';
+
+  @override
+  String get syncConflictHint =>
+      'Kies welke versie je wilt bewaren. De andere velden blijven ongewijzigd.';
+
+  @override
+  String get syncNoConflicts => 'Alle conflicten zijn opgelost.';
+
+  @override
+  String get syncQueue => 'Wachten op aflevering';
+
+  @override
+  String get syncChoose => 'Deze versie behouden';
+
+  @override
+  String get syncRemoved => 'Bericht verwijderen';
+
+  @override
+  String get syncKeep => 'Bericht behouden';
+
+  @override
+  String get syncCleared => 'Veld wissen';
+
+  @override
+  String get syncLocalVersion => 'Op dit apparaat';
+
+  @override
+  String get syncStale =>
+      'Het bericht is gewijzigd. Bekijk de versies opnieuw.';
+
+  @override
+  String get syncAreaName => 'Naam van het gebied';
+
+  @override
+  String get syncAreaIcon => 'Pictogram van het gebied';
+
+  @override
+  String get syncAreaQuestion => 'Vraag over het gebied';
+
+  @override
+  String get syncEntry => 'Bericht';
+
+  @override
+  String get syncQueueHint =>
+      'De wijziging blijft op dit apparaat totdat elk ontvangend apparaat bevestigt dat de wijziging is opgeslagen.';
+
+  @override
   String get backupTitle => 'Versleutelde back-up';
 
   @override

@@ -189,6 +189,53 @@ class StringsBn extends Strings {
       'সাইন আউট করলে এই ডিভাইসের কী মুছে যাবে। ডিভাইসে সেভ করা লেখা থেকে যাবে।';
 
   @override
+  String get syncConflicts => 'পরস্পরবিরোধী পরিবর্তন';
+
+  @override
+  String get syncConflictHint =>
+      'কোন সংস্করণটি রাখবেন তা বেছে নিন। অন্য ঘরগুলো বদলাবে না।';
+
+  @override
+  String get syncNoConflicts => 'সব বিরোধ মিটেছে।';
+
+  @override
+  String get syncQueue => 'পৌঁছানোর অপেক্ষায়';
+
+  @override
+  String get syncChoose => 'এই সংস্করণটি রাখুন';
+
+  @override
+  String get syncRemoved => 'লেখাটি মুছুন';
+
+  @override
+  String get syncKeep => 'লেখাটি রাখুন';
+
+  @override
+  String get syncCleared => 'ঘরটি খালি করুন';
+
+  @override
+  String get syncLocalVersion => 'এই ডিভাইসে';
+
+  @override
+  String get syncStale => 'লেখাটি বদলেছে। সংস্করণগুলো আবার দেখে নিন।';
+
+  @override
+  String get syncAreaName => 'বিষয়ের নাম';
+
+  @override
+  String get syncAreaIcon => 'বিষয়ের আইকন';
+
+  @override
+  String get syncAreaQuestion => 'বিষয়ের প্রশ্ন';
+
+  @override
+  String get syncEntry => 'লেখা';
+
+  @override
+  String get syncQueueHint =>
+      'প্রতিটি গ্রাহক ডিভাইস পরিবর্তনটি সেভ করার নিশ্চয়তা না দেওয়া পর্যন্ত এটি এই ডিভাইসে থাকবে।';
+
+  @override
   String get backupTitle => 'এনক্রিপ্ট করা ব্যাকআপ';
 
   @override

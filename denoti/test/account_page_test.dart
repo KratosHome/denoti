@@ -1,10 +1,13 @@
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/sync/auth_client.dart';
+import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/sync_api.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:denoti/ui/account_page.dart';
 import 'package:denoti/ui/native_services.dart';
+import 'package:denoti/ui/sync_conflicts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -148,7 +151,11 @@ Finder _trust(String name) => find.byKey(ValueKey('trust-$name'));
 Finder _key(String name) => find.byKey(ValueKey('auth-$name'));
 
 extension on WidgetTester {
-  Future<Strings> open(_Client client, {TrustedSession? trust}) async {
+  Future<Strings> open(
+    _Client client, {
+    TrustedSession? trust,
+    JournalStore? store,
+  }) async {
     final session = AccountSession(client, trust: trust);
     addTearDown(session.dispose);
     await pumpWidget(
@@ -159,6 +166,7 @@ extension on WidgetTester {
         theme: ThemeData.dark(),
         home: AccountPage(
           session: session,
+          store: store,
           openBrowser: (url) async {
             client.browserCount++;
             return true;
@@ -177,6 +185,26 @@ extension on WidgetTester {
     await pumpAndSettle();
   }
 
+  Future<void> trustDialog(String key) async {
+    final target = _trust(key);
+    await ensureVisible(target);
+    await pumpAndSettle();
+    await tap(target);
+    await pump();
+    await pump(const Duration(milliseconds: 450));
+  }
+
+  Future<void> answerTrust(bool yes) async {
+    final confirm = _trust('confirm');
+    final target = yes
+        ? confirm
+        : find.text(Strings.of(element(confirm)).cancel);
+    await ensureVisible(target);
+    await pump();
+    await tap(target);
+    await pumpAndSettle();
+  }
+
   Future<void> verify(String provider) async {
     await choose(_key(provider));
     await enterText(_key('code'), _Client.browserCode);
@@ -186,6 +214,68 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets(
+    'A trusted account resolves a real field and retains unsent changes after expiry',
+    (t) async {
+      debugAppleServicesOverride = false;
+      addTearDown(() => debugAppleServicesOverride = null);
+      final client = _Client();
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final trust = TrustedSession(
+        api: _Trust(),
+        origin: client.origin,
+        vault: _Vault(),
+      );
+      final s = await t.open(client, store: store, trust: trust);
+      await t.verify('google');
+      await t.trustDialog('start');
+      await t.answerTrust(true);
+      await t.trustDialog('check-$_remote');
+      await t.answerTrust(true);
+      final sync = t
+          .widget<SyncConflictSection>(find.byType(SyncConflictSection))
+          .sync;
+      final record = await sync.saveArea(
+        const Area(
+          id: 'books',
+          name: 'Книги',
+          scale: AreaScale.points,
+          question: 'Скільки сторінок?',
+        ),
+      );
+      final remote = SyncChange(
+        id: SyncChange.uuid(),
+        recordId: record,
+        deviceId: _remote,
+        version: const {_remote: 1},
+        fields: const {'name': 'Читання'},
+      );
+      expect(await sync.receive(_remote, remote.id, remote.encode()), isTrue);
+      await t.pumpAndSettle();
+      await t.choose(find.byKey(const ValueKey('sync-conflicts')));
+      await t.choose(find.byKey(ValueKey('sync-choose-name-${remote.id}')));
+      await t.choose(find.byKey(const ValueKey('sync-confirm')));
+      expect(sync.conflicts, isEmpty);
+      final area = store.listAreas().singleWhere((area) => area.id == 'books');
+      expect(area.name, 'Читання');
+      expect(area.question, 'Скільки сторінок?');
+      expect(sync.pendingCount, 2);
+      await t.pump(const Duration(minutes: 6));
+      await t.pumpAndSettle();
+      expect(find.text(s.authSessionEnded), findsOneWidget);
+      expect(() => sync.conflicts, throwsStateError);
+      final reopened = store.openSync(
+        profileId: _profile,
+        deviceId: _local,
+        peers: () => const [_remote],
+        seal: trust.sealChange,
+      );
+      addTearDown(reopened.close);
+      expect(reopened.pendingCount, 2);
+    },
+  );
+
   testWidgets(
     'Enrollment needs backup consent, key storage, comparison and explicit device actions',
     (t) async {
@@ -202,67 +292,63 @@ void main() {
         origin: client.origin,
         vault: vault,
       );
-      final s = await t.open(client, trust: trust);
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final s = await t.open(client, trust: trust, store: store);
+      final section = find.byType(SyncConflictSection);
+      expect(section, findsNothing);
       await t.verify('google');
-      Future<void> dialog(String key) async {
-        final target = _trust(key);
-        await t.ensureVisible(target);
-        await t.pumpAndSettle();
-        await t.tap(target);
-        await t.pump();
-        await t.pump(const Duration(milliseconds: 450));
-      }
-
-      Future<void> answer(bool yes) async {
-        final target = yes ? _trust('confirm') : find.text(s.cancel);
-        await t.ensureVisible(target);
-        await t.pump();
-        await t.tap(target);
-        await t.pumpAndSettle();
-      }
-
-      await dialog('start');
+      expect(section, findsNothing);
+      await t.trustDialog('start');
       expect(find.text(s.trustBackup), findsOneWidget);
-      await answer(false);
+      await t.answerTrust(false);
       expect(api.here, isNull);
       expect(vault.data, isNull);
       vault.locked = true;
-      await dialog('start');
-      await answer(true);
+      await t.trustDialog('start');
+      await t.answerTrust(true);
       expect(find.text(s.trustVaultError), findsOneWidget);
       expect(api.here, isNull);
       vault.locked = false;
-      await dialog('start');
-      await answer(true);
+      await t.trustDialog('start');
+      await t.answerTrust(true);
       expect(trust.trusted, isTrue);
-      await dialog('check-$_remote');
+      final sync = t.widget<SyncConflictSection>(section).sync;
+      expect(sync.profileId, _profile);
+      expect(sync.deviceId, _local);
+      await t.choose(find.byKey(const ValueKey('sync-conflicts')));
+      expect(find.text(s.syncNoConflicts), findsOneWidget);
+      await t.choose(find.byTooltip(s.back));
+      await t.trustDialog('check-$_remote');
       expect(
         t.widget<Text>(_trust('code')).data,
         matches(RegExp(r'^\d{4}  \d{4}  \d{4}$')),
       );
-      await answer(false);
+      await t.answerTrust(false);
       expect(api.approved, isFalse);
-      await dialog('check-$_remote');
-      await answer(true);
+      await t.trustDialog('check-$_remote');
+      await t.answerTrust(true);
       expect(api.approved, isTrue);
+      expect(t.widget<SyncConflictSection>(section).sync, same(sync));
       expect(find.text(s.trustLinked), findsOneWidget);
-      await dialog('revoke-$_remote');
-      await answer(false);
+      await t.trustDialog('revoke-$_remote');
+      await t.answerTrust(false);
       expect(api.revoked, isFalse);
-      await dialog('revoke-$_remote');
-      await answer(true);
+      await t.trustDialog('revoke-$_remote');
+      await t.answerTrust(true);
       expect(api.revoked, isTrue);
       expect(_trust('check-$_remote'), findsNothing);
-      await dialog('reset');
+      await t.trustDialog('reset');
       expect(find.text(s.trustResetHint), findsOneWidget);
-      await answer(false);
+      await t.answerTrust(false);
       expect(client.signOuts, 0);
-      await dialog('delete');
-      await answer(false);
+      await t.trustDialog('delete');
+      await t.answerTrust(false);
       expect(api.deleted, isFalse);
-      await dialog('delete');
-      await answer(true);
+      await t.trustDialog('delete');
+      await t.answerTrust(true);
       expect(api.deleted, isTrue);
+      expect(section, findsNothing);
       expect(vault.data, isNull);
       expect(find.text(s.authLocal), findsOneWidget);
     },

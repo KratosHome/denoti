@@ -28,11 +28,58 @@ abstract interface class TrustedSyncPeer {
 /// Sender-side exchange model. Only recipient-sealed packets belong here,
 /// never journal rows, backup contents or keys. There is no relay queue.
 final class SyncOutbox {
-  SyncOutbox._(this._db);
+  SyncOutbox._(this._db, {this.profileId, this.localDeviceId});
 
   final Database _db;
-  final _sending = <String>{};
+  final String? profileId;
+  final String? localDeviceId;
+  static final _uuid = RegExp(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
+  // Multiple controllers can attach to the same journal connection.
+  static final _sending = Expando<Set<(String?, String?, String)>>();
   bool _closed = false;
+
+  bool get _attached => profileId != null;
+  String get _table => _attached ? 'sync_pending' : 'pending';
+  String get _scope =>
+      _attached ? 'profile_id = ? AND local_device_id = ?' : '1';
+  List<String> get _ids => _attached ? [profileId!, localDeviceId!] : const [];
+
+  /// Share the journal connection and its transaction. Schema version, pragmas
+  /// and the connection lifetime belong to the journal, including on errors.
+  factory SyncOutbox.attached(
+    Database db, {
+    required String profileId,
+    required String localDeviceId,
+  }) {
+    if (!_uuid.hasMatch(profileId) || !_uuid.hasMatch(localDeviceId)) {
+      throw ArgumentError('Invalid sync scope');
+    }
+    final queue = SyncOutbox._(
+      db,
+      profileId: profileId,
+      localDeviceId: localDeviceId,
+    );
+    queue._storage(() {
+      db.execute('''
+        CREATE TABLE IF NOT EXISTS sync_pending (
+          sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+          profile_id TEXT NOT NULL,
+          local_device_id TEXT NOT NULL,
+          device_id TEXT NOT NULL CHECK(device_id <> local_device_id),
+          operation_id TEXT NOT NULL,
+          ciphertext BLOB NOT NULL CHECK (
+            typeof(ciphertext) = 'blob' AND length(ciphertext) BETWEEN 29 AND 65564
+          ),
+          UNIQUE(profile_id, local_device_id, device_id, operation_id)
+        )
+      ''');
+      db.execute('''
+        CREATE INDEX IF NOT EXISTS sync_pending_delivery
+        ON sync_pending(profile_id, local_device_id, device_id, sequence)
+      ''');
+    });
+    return queue;
+  }
 
   static SyncOutbox open(Directory directory) {
     directory.createSync(recursive: true);
@@ -76,34 +123,76 @@ final class SyncOutbox {
     required String operationId,
     required Uint8List ciphertext,
   }) {
-    if (deviceId.trim().isEmpty ||
-        operationId.trim().isEmpty ||
-        ciphertext.isEmpty) {
-      throw ArgumentError('Missing sync packet data');
+    _checkPeer(deviceId);
+    if (!_validPacket(operationId, ciphertext)) {
+      throw ArgumentError('Invalid sync packet');
     }
     _storage(
       () => _db.execute(
+        _attached
+            ? '''
+          INSERT INTO sync_pending(
+            profile_id, local_device_id, device_id, operation_id, ciphertext
+          ) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT(profile_id, local_device_id, device_id, operation_id) DO NOTHING
         '''
-      INSERT INTO pending(device_id, operation_id, ciphertext)
-      VALUES (?, ?, ?)
-      ON CONFLICT(device_id, operation_id) DO NOTHING
-    ''',
-        [deviceId, operationId, ciphertext],
+            : '''
+          INSERT INTO pending(device_id, operation_id, ciphertext)
+          VALUES (?, ?, ?)
+          ON CONFLICT(device_id, operation_id) DO NOTHING
+        ''',
+        [..._ids, deviceId, operationId, ciphertext],
       ),
     );
     if (_db.updatedRows == 0) throw StateError('Operation already pending');
   }
 
-  int pendingFor(String deviceId) => _storage(() {
+  bool _validPacket(String operationId, Uint8List ciphertext) => _attached
+      ? _uuid.hasMatch(operationId) &&
+            ciphertext.length >= 29 &&
+            ciphertext.length <= 65564
+      : operationId.trim().isNotEmpty && ciphertext.isNotEmpty;
+
+  void _checkPeer(String deviceId) {
+    if (deviceId.trim().isEmpty ||
+        (_attached &&
+            (!_uuid.hasMatch(deviceId) || deviceId == localDeviceId))) {
+      throw ArgumentError('Invalid sync recipient');
+    }
+  }
+
+  int get pendingCount => _count();
+
+  int pendingFor(String deviceId) {
+    _checkPeer(deviceId);
+    return _count(deviceId);
+  }
+
+  int _count([String? deviceId]) => _storage(() {
+    final filter = deviceId == null ? '' : ' AND device_id = ?';
     final result = _db.select(
-      'SELECT count(*) AS total FROM pending WHERE device_id = ?',
-      [deviceId],
+      'SELECT count(*) AS total FROM $_table WHERE $_scope$filter',
+      [..._ids, ?deviceId],
     );
     return result.single['total'] as int;
   });
 
+  void discardPeer(String deviceId) {
+    _checkPeer(deviceId);
+    _storage(
+      () => _db.execute('DELETE FROM $_table WHERE $_scope AND device_id = ?', [
+        ..._ids,
+        deviceId,
+      ]),
+    );
+  }
+
+  void clear() =>
+      _storage(() => _db.execute('DELETE FROM $_table WHERE $_scope', _ids));
+
   // SqliteException retains bound values, including packet bytes and IDs.
   T _storage<T>(T Function() action) {
+    if (_closed) throw StateError('Sync outbox closed');
     try {
       return action();
     } on SqliteException catch (error) {
@@ -124,13 +213,16 @@ final class SyncOutbox {
     final deviceId = peer.deviceId;
     bool connected() =>
         !_closed &&
+        _db.autocommit &&
         senderOnline() &&
         peer.isOnline &&
         peer.deviceId == deviceId;
 
-    if (!backup.allowsConnection || !connected() || !_sending.add(deviceId)) {
-      return 0;
-    }
+    if (!backup.allowsConnection || !connected()) return 0;
+    _checkPeer(deviceId);
+    final sending = _sending[_db] ??= {};
+    final route = (profileId, localDeviceId, deviceId);
+    if (!sending.add(route)) return 0;
     try {
       final count = pendingFor(deviceId);
       var saved = 0;
@@ -138,36 +230,46 @@ final class SyncOutbox {
         final rows = _storage(
           () => _db.select(
             '''
-          SELECT sequence, operation_id, ciphertext FROM pending
-          WHERE device_id = ? ORDER BY sequence LIMIT 1
+          SELECT sequence, operation_id, ciphertext FROM $_table
+          WHERE $_scope AND device_id = ? ORDER BY sequence LIMIT 1
         ''',
-            [deviceId],
+            [..._ids, deviceId],
           ),
         );
         if (rows.isEmpty) break;
         final packet = rows.single;
-        final id = packet['operation_id'] as String;
-        final ack = await peer.save(id, packet['ciphertext'] as Uint8List);
+        final id = packet['operation_id'];
+        final ciphertext = packet['ciphertext'];
+        if (id is! String ||
+            ciphertext is! Uint8List ||
+            !_validPacket(id, ciphertext)) {
+          throw StateError('Invalid stored sync packet');
+        }
+        final ack = await peer.save(id, ciphertext);
         if (!connected() || ack != (deviceId: deviceId, operationId: id)) {
           break;
         }
         _storage(
-          () => _db.execute('DELETE FROM pending WHERE sequence = ?', [
-            packet['sequence'],
-          ]),
+          () => _db.execute(
+            '''
+            DELETE FROM $_table WHERE $_scope AND device_id = ?
+              AND sequence = ? AND operation_id = ? AND ciphertext = ?
+          ''',
+            [..._ids, deviceId, packet['sequence'], id, ciphertext],
+          ),
         );
         if (_db.updatedRows == 0) break;
         saved++;
       }
       return saved;
     } finally {
-      _sending.remove(deviceId);
+      sending.remove(route);
     }
   }
 
   void close() {
     if (_closed) return;
     _closed = true;
-    _db.close();
+    if (!_attached) _db.close();
   }
 }

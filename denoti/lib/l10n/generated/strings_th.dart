@@ -263,6 +263,31 @@ class StringsTh extends Strings {
   String get syncRetrying => 'จะลองอีกครั้งโดยอัตโนมัติ';
 
   @override
+  String get analyticsTitle => 'การวิเคราะห์ทางเทคนิค';
+
+  @override
+  String get analyticsLocal => 'Denoti คำนวณสถิติของบันทึกบนอุปกรณ์นี้';
+
+  @override
+  String get analyticsReport =>
+      'หากคุณยินยอม เซิร์ฟเวอร์ซิงค์ของ Denoti จะได้รับเฉพาะเวอร์ชันแอป แพลตฟอร์ม และประเภทผลการซิงค์ รายงานไม่มีเนื้อหาบันทึกหรือรหัสระบุตัวตน';
+
+  @override
+  String get analyticsRetention =>
+      'เซิร์ฟเวอร์เก็บเฉพาะยอดรวมในหน่วยความจำและรีเซ็ตเป็นศูนย์ทุกวันเวลา 00:00 UTC';
+
+  @override
+  String get analyticsToggle => 'ส่งรายงานทางเทคนิค';
+
+  @override
+  String get analyticsChoice =>
+      'คุณปิดรายงานที่นี่ได้ทุกเมื่อ การซิงค์จะยังทำงานต่อไป';
+
+  @override
+  String get analyticsUnavailable =>
+      'ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ซิงค์ในรุ่นนี้ จึงไม่มีการส่งรายงาน';
+
+  @override
   String get planColor => 'สีของงาน';
 
   @override

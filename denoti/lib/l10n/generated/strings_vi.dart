@@ -263,6 +263,32 @@ class StringsVi extends Strings {
   String get syncRetrying => 'Sẽ tự động thử lại';
 
   @override
+  String get analyticsTitle => 'Phân tích kỹ thuật';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti tính số liệu thống kê nhật ký trên thiết bị này.';
+
+  @override
+  String get analyticsReport =>
+      'Nếu bạn đồng ý, máy chủ đồng bộ của Denoti chỉ nhận phiên bản ứng dụng, nền tảng và loại kết quả đồng bộ. Báo cáo không chứa mục nhật ký hay mã định danh.';
+
+  @override
+  String get analyticsRetention =>
+      'Máy chủ chỉ giữ các số đếm tổng hợp trong bộ nhớ và đặt lại về 0 lúc 00:00 UTC hằng ngày.';
+
+  @override
+  String get analyticsToggle => 'Gửi báo cáo kỹ thuật';
+
+  @override
+  String get analyticsChoice =>
+      'Bạn có thể tắt báo cáo tại đây bất cứ lúc nào. Tính năng đồng bộ vẫn hoạt động.';
+
+  @override
+  String get analyticsUnavailable =>
+      'Phiên bản này chưa được cấu hình máy chủ đồng bộ nên không gửi báo cáo.';
+
+  @override
   String get planColor => 'Màu nhiệm vụ';
 
   @override

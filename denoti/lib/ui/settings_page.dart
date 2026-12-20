@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'account_page.dart';
+import 'analytics_settings.dart';
 import 'area_settings.dart';
 import 'languages.dart';
 import 'native_services.dart';
@@ -68,6 +69,15 @@ class _SettingsPageState extends State<SettingsPage> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _analytics() async {
+    await showAnalyticsSettings(
+      context,
+      widget.store,
+      widget.account.client?.origin,
+    );
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
@@ -84,6 +94,10 @@ class _SettingsPageState extends State<SettingsPage> {
         .where((a) => a.id != 'cycle' && a.visible)
         .length;
     final changedSounds = store.changedSoundCount;
+    final origin = widget.account.client?.origin;
+    final reports = origin == null
+        ? store.analyticsRecipient.value != null
+        : store.analyticsEnabled(origin);
 
     return SafeArea(
       child: Align(
@@ -281,6 +295,14 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                       ),
+                    ),
+                    _Row(
+                      key: const ValueKey('settings-analytics'),
+                      icon: Icons.insights_rounded,
+                      color: const Color(0xff93bfff),
+                      title: s.analyticsTitle,
+                      detail: Text(reports ? s.settingsOn : s.settingsOff),
+                      onTap: _analytics,
                     ),
                   ],
                 ),

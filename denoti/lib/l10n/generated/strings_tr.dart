@@ -263,6 +263,32 @@ class StringsTr extends Strings {
   String get syncRetrying => 'Otomatik olarak yeniden denenecek';
 
   @override
+  String get analyticsTitle => 'Teknik analiz';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti, günlük istatistiklerini bu cihazda hesaplar.';
+
+  @override
+  String get analyticsReport =>
+      'İzin verirsen Denoti eşitleme sunucusuna yalnızca uygulama sürümü, platform ve eşitleme sonucunun kategorisi gönderilir. Raporlarda günlük kayıtları veya tanımlayıcılar bulunmaz.';
+
+  @override
+  String get analyticsRetention =>
+      'Sunucu yalnızca toplam sayıları bellekte tutar ve her gün 00:00 UTC’de sıfırlar.';
+
+  @override
+  String get analyticsToggle => 'Teknik rapor gönder';
+
+  @override
+  String get analyticsChoice =>
+      'Raporları istediğin zaman buradan kapatabilirsin. Eşitleme çalışmaya devam eder.';
+
+  @override
+  String get analyticsUnavailable =>
+      'Bu sürümde eşitleme sunucusu ayarlanmamış. Rapor gönderilmiyor.';
+
+  @override
   String get planColor => 'Görev rengi';
 
   @override

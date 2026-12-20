@@ -262,6 +262,32 @@ class StringsEn extends Strings {
   String get syncRetrying => 'Will retry automatically';
 
   @override
+  String get analyticsTitle => 'Technical analytics';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti calculates journal statistics on this device.';
+
+  @override
+  String get analyticsReport =>
+      'With your permission, the Denoti sync server receives only the app version, platform and sync result category. Reports contain no journal entries or identifiers.';
+
+  @override
+  String get analyticsRetention =>
+      'The server keeps only aggregate counts in memory and resets them daily at 00:00 UTC.';
+
+  @override
+  String get analyticsToggle => 'Send technical reports';
+
+  @override
+  String get analyticsChoice =>
+      'You can turn off reports here at any time. Sync will keep working.';
+
+  @override
+  String get analyticsUnavailable =>
+      'No sync server is configured for this build. Reports are not sent.';
+
+  @override
   String get planColor => 'Task color';
 
   @override

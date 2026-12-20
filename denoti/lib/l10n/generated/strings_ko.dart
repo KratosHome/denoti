@@ -247,6 +247,29 @@ class StringsKo extends Strings {
   String get syncRetrying => '자동으로 다시 시도합니다';
 
   @override
+  String get analyticsTitle => '기술 분석';
+
+  @override
+  String get analyticsLocal => 'Denoti는 이 기기에서 일기 통계를 계산합니다.';
+
+  @override
+  String get analyticsReport =>
+      '동의하면 Denoti 동기화 서버에 앱 버전, 플랫폼, 동기화 결과 유형만 전송됩니다. 보고서에 일기 내용이나 식별자는 포함되지 않습니다.';
+
+  @override
+  String get analyticsRetention =>
+      '서버는 메모리에 집계된 건수만 보관하며 매일 00:00 UTC에 초기화합니다.';
+
+  @override
+  String get analyticsToggle => '기술 보고서 보내기';
+
+  @override
+  String get analyticsChoice => '언제든지 여기에서 보고서를 끌 수 있습니다. 동기화는 계속 작동합니다.';
+
+  @override
+  String get analyticsUnavailable => '이 버전에는 동기화 서버가 설정되지 않아 보고서를 보내지 않습니다.';
+
+  @override
   String get planColor => '작업 색상';
 
   @override

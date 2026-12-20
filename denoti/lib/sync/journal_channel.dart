@@ -6,6 +6,7 @@ import 'package:listen/listen.dart' show ValueListenable, ValueNotifier;
 import '../data/journal_store.dart';
 import 'auth_client.dart';
 import 'relay_client.dart';
+import 'sync_analytics.dart';
 import 'sync_api.dart';
 import 'trusted_session.dart';
 
@@ -20,6 +21,7 @@ final class JournalChannel {
     required AuthClient auth,
     this.onSession,
   }) : _trust = trust,
+       _analytics = SyncAnalytics(auth, store.analyticsRecipient),
        _auth = auth {
     final profile = trust.profileId;
     final device = trust.deviceId;
@@ -41,6 +43,7 @@ final class JournalChannel {
 
   final TrustedSession _trust;
   final AuthClient _auth;
+  final SyncAnalytics _analytics;
   final void Function(AuthResult grant)? onSession;
   AuthResult? _renewed;
   late final JournalSync sync;
@@ -148,6 +151,7 @@ final class JournalChannel {
     final epoch = _epoch;
     _busy = true;
     _wake = false;
+    var reportExchange = false;
     try {
       // Edits still reach the sealed outbox while a disconnected socket
       // backs off, including an offline restart with a cached approval.
@@ -158,16 +162,23 @@ final class JournalChannel {
       if (!_active(epoch)) return;
       if (_retryAt?.isAfter(DateTime.now()) == true) return;
       _retryAt = null;
-      await _exchange(epoch);
+      reportExchange = _analytics.enabled;
+      await _exchange(epoch, reportExchange);
       if (_active(epoch)) _failures = 0;
     } on Object catch (error) {
       if (!_active(epoch)) return;
       _dirty = _refresh = true;
       if (error == AuthFailure.unauthorized ||
           error == SyncFailure.unauthorized) {
+        if (reportExchange) {
+          unawaited(_analytics.report(SyncResult.unauthorized));
+        }
         _running = false;
         _delivery.value = DeliveryState.unauthorized;
       } else {
+        if (reportExchange) {
+          unawaited(_analytics.report(SyncResult.unavailable));
+        }
         _failures = math.min(7, _failures + 1);
         _retryAt = DateTime.now().add(
           Duration(seconds: math.min(60, 1 << (_failures - 1))),
@@ -188,7 +199,7 @@ final class JournalChannel {
     }
   }
 
-  Future<void> _exchange(int epoch) async {
+  Future<void> _exchange(int epoch, bool reportExchange) async {
     _checkIdentity();
     final renewed = await _trust.renewForDelivery();
     if (renewed != null && !_closed) _renewed = renewed;
@@ -242,6 +253,7 @@ final class JournalChannel {
       _routes = routes;
     }
     var stalled = false;
+    var delivered = false;
     for (final route in _routes) {
       if (!_active(epoch)) return;
       if (!route.isOnline || sync.pendingFor(route.deviceId) == 0) continue;
@@ -249,9 +261,13 @@ final class JournalChannel {
       final count = await sync.flush(route);
       if (!_active(epoch)) return;
       if (count == 0 && route.isOnline) stalled = true;
+      if (count > 0) delivered = true;
     }
     if (!_active(epoch)) return;
     if (stalled || !_routes.first.connected) throw SyncFailure.unavailable;
+    if (delivered && reportExchange) {
+      unawaited(_analytics.report(SyncResult.success));
+    }
     _delivery.value = _routes.any((route) => route.isOnline)
         ? DeliveryState.online
         : DeliveryState.waiting;

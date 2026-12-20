@@ -24,6 +24,7 @@ export 'recurrence.dart';
 export 'trackers.dart';
 
 part 'alarms.dart';
+part 'analytics_consent.dart';
 part 'area_closures.dart';
 part 'attachments.dart';
 part 'day_drafts.dart';
@@ -43,7 +44,15 @@ part 'work_timers.dart';
 typedef Entry = ({int? mood, String note});
 
 class JournalStore {
-  JournalStore._(this._db);
+  JournalStore._(this._db, Directory? directory)
+    : _analytics = _AnalyticsConsent(directory);
+
+  final _AnalyticsConsent _analytics;
+  ValueListenable<String?> get analyticsRecipient => _analytics.recipient;
+  bool analyticsEnabled(Uri origin) =>
+      analyticsRecipient.value == origin.origin;
+  void setAnalyticsEnabled(Uri origin, bool enabled) =>
+      _analytics.set(origin, enabled);
 
   static const _schemaVersion = 16;
 
@@ -78,7 +87,7 @@ class JournalStore {
   static JournalStore memory() => _initialize(sqlite3.openInMemory(), null);
 
   static JournalStore _initialize(Database db, Directory? directory) {
-    final store = JournalStore._(db);
+    final store = JournalStore._(db, directory);
     try {
       db.execute('PRAGMA busy_timeout = 1500');
       db.execute('PRAGMA foreign_keys = ON');
@@ -240,6 +249,7 @@ class JournalStore {
   }
 
   void close() {
+    _analytics.dispose();
     _noteDaysRevision.dispose();
     _noteAreasRevision.dispose();
     _noteTasksRevision.dispose();

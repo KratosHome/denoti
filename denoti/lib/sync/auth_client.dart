@@ -100,6 +100,7 @@ class AuthClient {
   final Uri _origin;
   Uri get origin => _origin;
   final String _platform;
+  String get platform => _platform;
   final Duration timeout;
 
   SyncApi session(String token) => SyncApi(

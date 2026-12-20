@@ -247,6 +247,29 @@ class StringsJa extends Strings {
   String get syncRetrying => '自動的に再試行します';
 
   @override
+  String get analyticsTitle => '技術データの分析';
+
+  @override
+  String get analyticsLocal => 'Denoti はこの端末で日記の統計を計算します。';
+
+  @override
+  String get analyticsReport =>
+      '同意すると、Denoti の同期サーバーにアプリのバージョン、プラットフォーム、同期結果の区分だけが送られます。レポートには日記の内容や識別子は含まれません。';
+
+  @override
+  String get analyticsRetention =>
+      'サーバーは集計した件数だけをメモリに保持し、毎日 00:00 UTC にリセットします。';
+
+  @override
+  String get analyticsToggle => '技術レポートを送信';
+
+  @override
+  String get analyticsChoice => 'レポートはここでいつでもオフにできます。同期は引き続き利用できます。';
+
+  @override
+  String get analyticsUnavailable => 'このバージョンでは同期サーバーが設定されていないため、レポートは送信されません。';
+
+  @override
   String get planColor => 'タスクの色';
 
   @override

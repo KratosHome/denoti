@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'data/journal_store.dart';
 import 'day_page.dart';
 import 'l10n/generated/strings.dart';
+import 'private_diagnostics.dart';
 import 'ui/editor_frame.dart';
 import 'ui/journal_shell.dart';
 import 'ui/keyboard_dismiss.dart';
@@ -17,10 +18,18 @@ import 'ui/timer_commands.dart';
 import 'welcome_page.dart';
 
 @pragma('vm:entry-point')
-Future<void> timerCommandMain() => runBackgroundTimer();
+Future<void> timerCommandMain() {
+  _initialize();
+  return runBackgroundTimer();
+}
+
+void _initialize() {
+  WidgetsFlutterBinding.ensureInitialized();
+  installPrivateDiagnostics();
+}
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  _initialize();
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   runApp(const _Bootstrap());
 }

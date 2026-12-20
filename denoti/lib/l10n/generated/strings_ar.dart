@@ -261,6 +261,31 @@ class StringsAr extends Strings {
   String get syncRetrying => 'ستُعاد المحاولة تلقائيًا';
 
   @override
+  String get analyticsTitle => 'التحليلات التقنية';
+
+  @override
+  String get analyticsLocal => 'يحسب Denoti إحصاءات اليوميات على هذا الجهاز.';
+
+  @override
+  String get analyticsReport =>
+      'بموافقتك، يتلقى خادم مزامنة Denoti إصدار التطبيق والمنصة وفئة نتيجة المزامنة فقط. لا تشمل التقارير أي تدوينات أو معرّفات.';
+
+  @override
+  String get analyticsRetention =>
+      'يحتفظ الخادم في الذاكرة بالأعداد الإجمالية فقط ويصفّرها يوميًا عند الساعة 00:00 UTC.';
+
+  @override
+  String get analyticsToggle => 'إرسال تقارير تقنية';
+
+  @override
+  String get analyticsChoice =>
+      'يمكنك إيقاف التقارير من هنا في أي وقت. ستستمر المزامنة في العمل.';
+
+  @override
+  String get analyticsUnavailable =>
+      'لم يُضبط خادم المزامنة لهذا الإصدار. لا تُرسل أي تقارير.';
+
+  @override
   String get planColor => 'لون المهمة';
 
   @override

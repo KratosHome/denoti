@@ -261,6 +261,32 @@ class StringsUk extends Strings {
   String get syncRetrying => 'Повторимо спробу автоматично';
 
   @override
+  String get analyticsTitle => 'Технічна аналітика';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti обчислює статистику щоденника на цьому пристрої.';
+
+  @override
+  String get analyticsReport =>
+      'За твоєю згодою сервер синхронізації Denoti отримуватиме лише версію застосунку, платформу й категорію результату синхронізації. У звітах немає записів чи ідентифікаторів.';
+
+  @override
+  String get analyticsRetention =>
+      'Сервер тримає в пам’яті лише загальні лічильники й обнуляє їх щодня о 00:00 UTC.';
+
+  @override
+  String get analyticsToggle => 'Надсилати технічні звіти';
+
+  @override
+  String get analyticsChoice =>
+      'Надсилання можна вимкнути тут будь-коли. Синхронізація працюватиме й далі.';
+
+  @override
+  String get analyticsUnavailable =>
+      'У цій збірці сервер синхронізації не налаштовано. Звіти не надсилаються.';
+
+  @override
   String get planColor => 'Колір задачі';
 
   @override

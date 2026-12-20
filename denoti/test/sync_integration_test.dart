@@ -647,6 +647,8 @@ void main() {
           );
         }
 
+        // Only the simulated Mac consents to the optional aggregate counter.
+        desktop.store.setAnalyticsEnabled(desktop.auth.origin, true);
         await phone.channel.enable();
         expect(desktop.store.notes(), isEmpty);
         await desktop.channel.enable();
@@ -691,6 +693,8 @@ void main() {
         );
         expect(phone.store.readDraft(day)!.entry.note, 'Private unsaved draft');
         expect(desktop.store.notes(), hasLength(1));
+        expect(phone.store.analyticsEnabled(phone.auth.origin), isFalse);
+        desktop.store.setAnalyticsEnabled(desktop.auth.origin, false);
         await phone.channel.disable();
         await desktop.channel.disable();
         expect(phone.store.hasSyncEnabled, isFalse);

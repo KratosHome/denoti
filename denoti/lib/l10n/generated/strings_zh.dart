@@ -239,6 +239,28 @@ class StringsZh extends Strings {
   String get syncRetrying => '将自动重试';
 
   @override
+  String get analyticsTitle => '技术分析';
+
+  @override
+  String get analyticsLocal => 'Denoti 在此设备上计算日记统计数据。';
+
+  @override
+  String get analyticsReport =>
+      '经你同意，Denoti 同步服务器仅接收应用版本、平台和同步结果类别。报告不含日记内容或标识符。';
+
+  @override
+  String get analyticsRetention => '服务器仅在内存中保留汇总计数，每天 00:00 UTC 清零。';
+
+  @override
+  String get analyticsToggle => '发送技术报告';
+
+  @override
+  String get analyticsChoice => '你可以随时在此关闭报告。同步功能仍可正常使用。';
+
+  @override
+  String get analyticsUnavailable => '此版本未配置同步服务器，不会发送报告。';
+
+  @override
   String get planColor => '任务颜色';
 
   @override

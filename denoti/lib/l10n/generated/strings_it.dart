@@ -263,6 +263,32 @@ class StringsIt extends Strings {
   String get syncRetrying => 'Nuovo tentativo automatico';
 
   @override
+  String get analyticsTitle => 'Analisi tecnica';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti calcola le statistiche del diario su questo dispositivo.';
+
+  @override
+  String get analyticsReport =>
+      'Con il tuo consenso, il server di sincronizzazione di Denoti riceve solo la versione dell’app, la piattaforma e la categoria dell’esito della sincronizzazione. I rapporti non contengono voci del diario né identificativi.';
+
+  @override
+  String get analyticsRetention =>
+      'Il server tiene in memoria solo i conteggi aggregati e li azzera ogni giorno alle 00:00 UTC.';
+
+  @override
+  String get analyticsToggle => 'Invia rapporti tecnici';
+
+  @override
+  String get analyticsChoice =>
+      'Puoi disattivare i rapporti qui in qualsiasi momento. La sincronizzazione continuerà a funzionare.';
+
+  @override
+  String get analyticsUnavailable =>
+      'In questa versione il server di sincronizzazione non è configurato. I rapporti non vengono inviati.';
+
+  @override
   String get planColor => 'Colore attività';
 
   @override

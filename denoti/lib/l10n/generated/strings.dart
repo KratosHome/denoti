@@ -586,6 +586,48 @@ abstract class Strings {
   /// **'Will retry automatically'**
   String get syncRetrying;
 
+  /// No description provided for @analyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical analytics'**
+  String get analyticsTitle;
+
+  /// No description provided for @analyticsLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti calculates journal statistics on this device.'**
+  String get analyticsLocal;
+
+  /// No description provided for @analyticsReport.
+  ///
+  /// In en, this message translates to:
+  /// **'With your permission, the Denoti sync server receives only the app version, platform and sync result category. Reports contain no journal entries or identifiers.'**
+  String get analyticsReport;
+
+  /// No description provided for @analyticsRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'The server keeps only aggregate counts in memory and resets them daily at 00:00 UTC.'**
+  String get analyticsRetention;
+
+  /// No description provided for @analyticsToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send technical reports'**
+  String get analyticsToggle;
+
+  /// No description provided for @analyticsChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn off reports here at any time. Sync will keep working.'**
+  String get analyticsChoice;
+
+  /// No description provided for @analyticsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No sync server is configured for this build. Reports are not sent.'**
+  String get analyticsUnavailable;
+
   /// No description provided for @planColor.
   ///
   /// In en, this message translates to:

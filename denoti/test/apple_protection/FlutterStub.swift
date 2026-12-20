@@ -13,14 +13,22 @@ public struct FlutterMethodCall {
 
 public struct FlutterError {
   public let code: String
-  public init(code: String, message: String?, details: Any?) { self.code = code }
+  public let message: String?
+  public let details: Any?
+  public init(code: String, message: String?, details: Any?) {
+    self.code = code
+    self.message = message
+    self.details = details
+  }
 }
 
 @MainActor public final class FlutterMethodChannel {
   public typealias Handler = (FlutterMethodCall, @escaping FlutterResult) -> Void
-  public static var handler: Handler?
+  private let name: String
+  public private(set) static var handlers: [String: Handler] = [:]
   public init(name: String, binaryMessenger: FlutterBinaryMessenger) {
-    precondition(name == "app.denoti.journal/protection")
+    precondition(["app.denoti.journal/protection", "app.denoti.journal/device_vault"].contains(name))
+    self.name = name
   }
-  public func setMethodCallHandler(_ handler: @escaping Handler) { Self.handler = handler }
+  public func setMethodCallHandler(_ handler: @escaping Handler) { Self.handlers[name] = handler }
 }

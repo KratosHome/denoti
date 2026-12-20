@@ -80,7 +80,7 @@ private final class Driver {
   let send: FlutterMethodChannel.Handler
   init() {
     bridge.register(0)
-    send = FlutterMethodChannel.handler!
+    send = FlutterMethodChannel.handlers["app.denoti.journal/protection"]!
   }
   func call(_ method: String, _ args: [String: Any] = [:], failure: String? = nil) async -> [String:
     Any]
@@ -89,13 +89,13 @@ private final class Driver {
       send(FlutterMethodCall(method: method, arguments: args)) { ticket.resume(returning: $0) }
     }
     if let e = response as? FlutterError {
-      precondition(e.code == failure, "\(method): \(e.code) vs \(String(describing:failure))")
+      precondition(e.code == failure && e.message == nil && e.details == nil)
       return [:]
     }
     let snapshot = response as! [String: Any]
     precondition(
       (snapshot["accepted"] as! Bool) == (failure == nil)
-        && snapshot["error"] as? String == failure, "\(method) \(snapshot)")
+        && snapshot["error"] as? String == failure, "Unexpected protection response")
     return snapshot
   }
 }
@@ -104,6 +104,17 @@ struct LocalTests {
   static func main() async throws {
 
     let d = Driver()
+    let vault = FlutterMethodChannel.handlers["app.denoti.journal/device_vault"]!
+    writesFail = true
+    let failed: Any? = await withCheckedContinuation { ticket in
+      vault(FlutterMethodCall(method: "write", arguments: "synthetic-private-token")) {
+        ticket.resume(returning: $0)
+      }
+    }
+    writesFail = false
+    guard let error = failed as? FlutterError else { fatalError("Expected vault error") }
+    precondition(error.code == "unavailable" && error.message == nil && error.details == nil)
+    precondition(keychainData == nil)
     let password = "test\u{0000}∑abcd"
     let args = ["password": password]
     let wrong = ["password": "incorrect"]

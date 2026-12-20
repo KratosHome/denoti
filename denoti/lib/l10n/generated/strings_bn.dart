@@ -263,6 +263,32 @@ class StringsBn extends Strings {
   String get syncRetrying => 'স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে';
 
   @override
+  String get analyticsTitle => 'প্রযুক্তিগত বিশ্লেষণ';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti এই ডিভাইসেই ডায়েরির পরিসংখ্যান হিসাব করে।';
+
+  @override
+  String get analyticsReport =>
+      'আপনার সম্মতিতে Denoti-এর সিঙ্ক সার্ভার শুধু অ্যাপের সংস্করণ, প্ল্যাটফর্ম ও সিঙ্কের ফলাফলের ধরন পায়। রিপোর্টে ডায়েরির কোনো লেখা বা শনাক্তকারী থাকে না।';
+
+  @override
+  String get analyticsRetention =>
+      'সার্ভার মেমরিতে শুধু মোট সংখ্যা রাখে এবং প্রতিদিন 00:00 UTC-তে তা শূন্য করে।';
+
+  @override
+  String get analyticsToggle => 'প্রযুক্তিগত রিপোর্ট পাঠান';
+
+  @override
+  String get analyticsChoice =>
+      'এখান থেকে যেকোনো সময় রিপোর্ট বন্ধ করতে পারেন। সিঙ্ক চালু থাকবে।';
+
+  @override
+  String get analyticsUnavailable =>
+      'এই সংস্করণে সিঙ্ক সার্ভার সেট করা হয়নি। কোনো রিপোর্ট পাঠানো হয় না।';
+
+  @override
   String get planColor => 'কাজের রং';
 
   @override

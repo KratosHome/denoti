@@ -263,6 +263,32 @@ class StringsHi extends Strings {
   String get syncRetrying => 'अपने आप फिर कोशिश होगी';
 
   @override
+  String get analyticsTitle => 'तकनीकी विश्लेषण';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti इसी डिवाइस पर डायरी के आँकड़े तैयार करता है।';
+
+  @override
+  String get analyticsReport =>
+      'आपकी अनुमति से Denoti के सिंक सर्वर को सिर्फ़ ऐप का वर्शन, प्लेटफ़ॉर्म और सिंक के नतीजे की श्रेणी मिलती है। रिपोर्ट में डायरी की एंट्री या पहचानकर्ता शामिल नहीं होते।';
+
+  @override
+  String get analyticsRetention =>
+      'सर्वर मेमोरी में सिर्फ़ कुल गिनती रखता है और उसे रोज़ 00:00 UTC पर शून्य कर देता है।';
+
+  @override
+  String get analyticsToggle => 'तकनीकी रिपोर्ट भेजें';
+
+  @override
+  String get analyticsChoice =>
+      'आप यहाँ कभी भी रिपोर्ट बंद कर सकते हैं। सिंक काम करता रहेगा।';
+
+  @override
+  String get analyticsUnavailable =>
+      'इस वर्शन में सिंक सर्वर सेट नहीं किया गया है। रिपोर्ट नहीं भेजी जाती हैं।';
+
+  @override
   String get planColor => 'काम का रंग';
 
   @override

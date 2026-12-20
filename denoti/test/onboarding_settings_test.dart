@@ -1,12 +1,31 @@
+import 'dart:io';
+
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/alerts.dart';
+import 'package:denoti/ui/analytics_settings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 Finder _key(String name) => find.byKey(ValueKey(name));
+
+class _FailingConsent implements JournalStore {
+  bool enabled = false, fail = true;
+
+  @override
+  bool analyticsEnabled(Uri origin) => enabled;
+
+  @override
+  void setAnalyticsEnabled(Uri origin, bool value) {
+    if (fail) throw const FileSystemException('private-path');
+    enabled = value;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 extension on WidgetTester {
   Strings get strings => Strings.of(element(find.byType(Scaffold).first));
@@ -134,6 +153,130 @@ void main() {
     expect(find.text(t.strings.myDay), findsOneWidget);
     expect(Directionality.of(t.element(_key('day-note'))), TextDirection.rtl);
   });
+
+  testWidgets('Local-only build explains why analytics are off', (t) async {
+    store.markStarted();
+    await t.open(store, const Size(320, 568), scale: 1.5);
+    await t.choose(_key('tab-4'));
+    final s = t.strings;
+    final row = _key('settings-analytics');
+    expect(
+      find.descendant(of: row, matching: find.text(s.settingsOff)),
+      findsOneWidget,
+    );
+    await t.choose(row);
+    expect(find.text(s.analyticsUnavailable), findsOneWidget);
+    expect(find.text(s.analyticsLocal), findsOneWidget);
+    final toggle = t.widget<SwitchListTile>(_key('analytics-enabled'));
+    expect(toggle.value, isFalse);
+    expect(toggle.onChanged, isNull);
+    expect(store.analyticsRecipient.value, isNull);
+    await t.choose(find.byTooltip(s.close));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Local-only build can revoke but not restore earlier consent', (
+    t,
+  ) async {
+    final origin = Uri.https('previous.invalid');
+    store
+      ..markStarted()
+      ..setAnalyticsEnabled(origin, true);
+    await t.open(store, const Size(360, 712));
+    await t.choose(_key('tab-4'));
+    final s = t.strings;
+    final row = _key('settings-analytics');
+    await t.choose(row);
+    expect(find.text(origin.origin), findsOneWidget);
+    expect(find.text(s.analyticsUnavailable), findsOneWidget);
+    final toggle = _key('analytics-enabled');
+    expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+    await t.choose(toggle);
+    expect(store.analyticsRecipient.value, isNull);
+    expect(t.widget<SwitchListTile>(toggle).onChanged, isNull);
+    await t.choose(find.byTooltip(s.close));
+    expect(
+      find.descendant(of: row, matching: find.text(s.settingsOff)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'Analytics require explicit permission and can be stopped offline',
+    (t) async {
+      store.setLanguage('ar');
+      await t.open(store, const Size(568, 320), scale: 1.5);
+      final s = t.strings;
+      final origin = Uri.parse('https://sync.denoti.invalid:9443');
+      final toggle = _key('analytics-enabled');
+      Future<void> openConsent() async {
+        showAnalyticsSettings(
+          t.element(find.byType(Scaffold).first),
+          store,
+          origin,
+        );
+        await t.pumpAndSettle();
+      }
+
+      await openConsent();
+      expect(t.widget<SwitchListTile>(toggle).value, isFalse);
+      for (final text in [
+        s.analyticsLocal,
+        s.analyticsReport,
+        origin.origin,
+        s.analyticsRetention,
+        s.analyticsChoice,
+      ]) {
+        final detail = find.text(text);
+        expect(detail, findsOneWidget);
+        expect(
+          t.getRect(detail).bottom,
+          lessThanOrEqualTo(t.getRect(toggle).top),
+        );
+      }
+      await t.choose(find.byTooltip(s.close));
+      expect(store.analyticsEnabled(origin), isFalse);
+      await openConsent();
+      await t.choose(toggle);
+      expect(store.analyticsEnabled(origin), isTrue);
+      expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await openConsent();
+      expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+      await t.choose(toggle);
+      expect(store.analyticsEnabled(origin), isFalse);
+      expect(t.widget<SwitchListTile>(toggle).value, isFalse);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Analytics preference errors allow retry without exposing paths',
+    (t) async {
+      await t.open(store, const Size(360, 740));
+      final s = t.strings;
+      final preferences = _FailingConsent();
+      showAnalyticsSettings(
+        t.element(find.byType(Scaffold).first),
+        preferences,
+        Uri.https('example.invalid'),
+      );
+      await t.pumpAndSettle();
+      for (final desired in [true, false]) {
+        preferences.fail = true;
+        await t.choose(_key('analytics-enabled'));
+        expect(find.text(s.planError), findsOneWidget);
+        expect(find.textContaining('private-path'), findsNothing);
+        expect(preferences.enabled, !desired);
+        preferences.fail = false;
+        await t.choose(find.text(s.retry));
+        expect(find.text(s.planError), findsNothing);
+        expect(preferences.enabled, desired);
+      }
+      expect(t.takeException(), isNull);
+    },
+  );
 
   testWidgets('Settings opens reminders even when Plans was left on alarms', (
     t,

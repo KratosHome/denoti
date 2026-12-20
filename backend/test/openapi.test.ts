@@ -13,12 +13,12 @@ function schema(name: string) {
   return ajv.compile(definition);
 }
 
-test('OpenAPI limits the surface to status, login, device trust, account metadata and relay', () => {
+test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.2.0');
+  assert.equal(api.info.version, '1.3.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
-    '/healthz', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
+    '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
     '/v1/auth/providers', '/v1/auth/start', '/v1/devices', '/v1/me', '/v1/session',
     '/v1/session/refresh-token', '/v1/session/rotate', '/v1/sync', '/v1/trust',
     '/v1/trust/approve', '/v1/trust/{deviceId}',
@@ -32,7 +32,7 @@ test('OpenAPI limits the surface to status, login, device trust, account metadat
     for (const method of ['get', 'post', 'delete'] as const) {
       const operation = methods[method];
       if (!operation) continue;
-      if (path === '/v1/session/rotate') assert.deepEqual(operation.security, []);
+      if (path === '/v1/session/rotate' || path === '/v1/analytics/sync') assert.deepEqual(operation.security, []);
       else assert.equal(operation.security, undefined);
       if (method !== 'post' || path === '/v1/session/refresh-token') {
         assert.equal(operation.requestBody, undefined);
@@ -42,13 +42,30 @@ test('OpenAPI limits the surface to status, login, device trust, account metadat
         assert.deepEqual(Object.keys(body.content), ['application/json']);
         for (const status of ['400', '413', '415']) assert.ok(operation.responses?.[status]);
       }
-      assert.ok(operation.responses?.['401']);
+      if (path !== '/v1/analytics/sync') assert.ok(operation.responses?.['401']);
       assert.ok(operation.responses?.['403']);
     }
   }
   for (const path of ['/v1/devices', '/v1/sync']) {
     assert.match(api.paths?.[path]?.get?.description ?? '', /довіреного пристрою/);
   }
+});
+
+test('sync analytics has a write-only anonymous contract with three closed fields', () => {
+  const route = api.paths?.['/v1/analytics/sync'];
+  assert.deepEqual(Object.keys(route ?? {}), ['post']);
+  const request = route?.post?.requestBody;
+  assert.ok(request && 'content' in request);
+  const validate = ajv.compile(request.content['application/json']?.schema as SchemaObject);
+  const sample = { platform: 'windows', version: '0.1.0+40', result: 'success' };
+  assert.ok(route?.post?.responses?.['204']);
+  assert.ok(route?.post?.responses?.['429']);
+  for (const result of ['success', 'unauthorized', 'unavailable']) assert.ok(validate({ ...sample, result }));
+  for (const patch of [{ deviceId: 'private' }, { platform: 'web' }, { result: 'trace' },
+    { version: '00.1.0+40' }, { version: '0.1.0' }, { version: '0.1.0+12345678901' }]) {
+    assert.ok(!validate({ ...sample, ...patch }));
+  }
+  assert.ok(!validate({ platform: 'ios', result: 'success' }));
 });
 
 test('trusted device endpoints expose only public keys, never local secrets or comparison codes', () => {

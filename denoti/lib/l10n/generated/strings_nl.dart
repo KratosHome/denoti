@@ -263,6 +263,32 @@ class StringsNl extends Strings {
   String get syncRetrying => 'Automatisch opnieuw proberen';
 
   @override
+  String get analyticsTitle => 'Technische analyse';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti berekent de statistieken van je dagboek op dit apparaat.';
+
+  @override
+  String get analyticsReport =>
+      'Met jouw toestemming ontvangt de synchronisatieserver van Denoti alleen de appversie, het platform en de resultaatcategorie van de synchronisatie. Rapporten bevatten geen dagboekgegevens of identificatiecodes.';
+
+  @override
+  String get analyticsRetention =>
+      'De server houdt alleen totaaltellingen bij in het geheugen en zet ze dagelijks om 00:00 UTC op nul.';
+
+  @override
+  String get analyticsToggle => 'Technische rapporten sturen';
+
+  @override
+  String get analyticsChoice =>
+      'Je kunt de rapporten hier altijd uitzetten. De synchronisatie blijft werken.';
+
+  @override
+  String get analyticsUnavailable =>
+      'Er is geen synchronisatieserver ingesteld voor deze versie. Er worden geen rapporten verstuurd.';
+
+  @override
   String get planColor => 'Taakkleur';
 
   @override

@@ -5,6 +5,7 @@ import type { Principal, TrustStore } from './store.js';
 import type { Providers } from './oidc.js';
 import { registerRotation, registerTrust } from './trust.js';
 import { registerLogin, callbackRoute } from './login.js';
+import { analyticsRoute, registerAnalytics } from './analytics.js';
 
 export async function buildApp(
   store: TrustStore, providers: Providers = {}, { trustLoopbackProxy = false } = {},
@@ -38,7 +39,7 @@ export async function buildApp(
     if (headers.origin !== undefined || headers['sec-fetch-site'] !== undefined) {
       return reply.code(403).send({ error: 'forbidden' });
     }
-    const acceptsBody = request.method === 'POST' && (route?.startsWith('/v1/auth/') ||
+    const acceptsBody = request.method === 'POST' && (route === analyticsRoute || route?.startsWith('/v1/auth/') ||
       route === '/v1/trust' || route === '/v1/trust/approve' || route === '/v1/session/rotate');
     if (request.url.includes('?') ||
         (!acceptsBody && (headers['transfer-encoding'] !== undefined ||
@@ -48,6 +49,7 @@ export async function buildApp(
     }
   });
   app.get('/healthz', async () => ({ status: 'ok' }));
+  await registerAnalytics(app);
   await app.register(routes => registerLogin(routes, store, providers));
   await app.register(routes => registerRotation(routes, store, relay));
 

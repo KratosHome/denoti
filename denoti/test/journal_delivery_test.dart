@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:denoti/build_info.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/change.dart';
@@ -42,6 +43,7 @@ class _Network {
   final tokens = <String, String>{};
   final sockets = <String, WebSocket>{};
   final changes = <String>[];
+  final reports = <Object?>[];
   late final HttpServer server;
   late final Uri origin;
   int upgrades = 0;
@@ -64,6 +66,13 @@ class _Network {
   }
 
   Future<void> _handle(HttpRequest request) async {
+    if (request.uri.path == '/v1/analytics/sync') {
+      expect(request.headers.value('authorization'), isNull);
+      reports.add(jsonDecode(await utf8.decoder.bind(request).join()));
+      request.response.statusCode = 503;
+      await request.response.close();
+      return;
+    }
     final id = tokens[request.headers.value('authorization')]!;
     final response = request.response;
     if (request.uri.path == '/v1/me') {
@@ -284,6 +293,63 @@ Future<void> _withPeers(
 }
 
 void main() {
+  test(
+    'Reporting requires separate consent and never changes sync delivery',
+    () => _withPeers(2, (net, clients) async {
+      final phone = clients.first, mac = clients.last;
+      phone.store.putArea(_reading);
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(
+        () => mac.has('Reading') && phone.channel.sync.pendingCount == 0,
+      );
+      expect(net.reports, isEmpty);
+      phone.store.setAnalyticsEnabled(net.origin, true);
+      phone.channel.resume();
+      await _until(() => phone.channel.delivery.value == DeliveryState.online);
+      expect(net.reports, isEmpty);
+      phone.store.putArea(_reading.copyWith(name: 'Private journal canary'));
+      await _until(
+        () => mac.has('Private journal canary') && net.reports.isNotEmpty,
+      );
+      expect(net.reports, [
+        {'version': buildVersion, 'platform': 'ios', 'result': 'success'},
+      ]);
+      expect(phone.channel.delivery.value, DeliveryState.online);
+      expect(mac.store.analyticsEnabled(net.origin), isFalse);
+      phone.store.setAnalyticsEnabled(net.origin, false);
+      phone.api.revoked = true;
+      phone.channel.resume();
+      await _until(
+        () => phone.channel.delivery.value == DeliveryState.unauthorized,
+      );
+      expect(net.reports, hasLength(1));
+    }),
+  );
+
+  test(
+    'Delivery failure reports contain just a category when consented',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first;
+      sender.store.setAnalyticsEnabled(net.origin, true);
+      sender.store.putArea(_reading);
+      sender.api.offline = true;
+      await sender.channel.enable();
+      await _until(() => net.reports.isNotEmpty);
+      sender.api.offline = false;
+      sender.api.revoked = true;
+      sender.channel.resume();
+      await _until(() => net.reports.length == 2);
+      expect(net.reports, [
+        for (final result in ['unavailable', 'unauthorized'])
+          {'version': buildVersion, 'platform': 'ios', 'result': result},
+      ]);
+      expect(sender.channel.delivery.value, DeliveryState.unauthorized);
+      expect(sender.channel.sync.pendingCount, greaterThan(0));
+    }),
+  );
+
   test(
     'Opt-in bootstraps three peers on one socket each and reacts to normal edits',
     () => _withPeers(3, (net, clients) async {

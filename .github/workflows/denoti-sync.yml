@@ -6,6 +6,9 @@ on:
     paths:
       - .github/workflows/denoti-sync.yml
       - backend/**
+      - denoti/lib/build_info.dart
+      - denoti/lib/main.dart
+      - denoti/lib/private_diagnostics.dart
       - denoti/lib/sync/**
       - denoti/lib/data/**
       - denoti/lib/ui/**
@@ -13,6 +16,7 @@ on:
       - denoti/test/change_test.dart
       - denoti/test/journal_*_test.dart
       - denoti/test/plan_flow_test.dart
+      - denoti/test/private_diagnostics_test.dart
       - denoti/test/trust_client_test.dart
       - denoti/test/trusted_session_test.dart
       - denoti/test/auth_client_test.dart
@@ -66,6 +70,7 @@ jobs:
       - run: >-
           flutter test --no-pub test/sync_api_test.dart test/relay_client_test.dart
           test/sync_exchange_test.dart test/auth_client_test.dart
+          test/sync_analytics_test.dart test/private_diagnostics_test.dart
           test/change_test.dart test/journal_sync_test.dart
           test/journal_record_test.dart test/journal_delivery_test.dart
           test/sync_timers_test.dart test/sync_notes_test.dart

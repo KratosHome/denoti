@@ -51,7 +51,17 @@ async function run() {
       cwd: '../denoti', env: { ...env, DENOTI_TEST_PAIR: file }, stdio: 'inherit', timeout: 120_000,
     });
     const [code] = await once(child, 'close');
-    if (code !== 0) process.exitCode = 1;
+    if (code !== 0) {
+      process.exitCode = 1;
+      return;
+    }
+    // Only the simulated Mac opts in. Multiple deliveries in one session
+    // produce a single sample. The opted-out phone must never be counted.
+    const [sample, extra] = Object.entries(app.syncTotals());
+    if (extra || !sample || !sample[0].endsWith('/macos/success') || sample[1] !== 1) {
+      console.error('Integration test failed. Expected a single opted-in sync result.');
+      process.exitCode = 1;
+    }
   } finally {
     await rm(dir, { recursive: true, force: true });
     await app.close();

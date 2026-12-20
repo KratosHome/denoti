@@ -262,6 +262,32 @@ class StringsId extends Strings {
   String get syncRetrying => 'Akan mencoba lagi secara otomatis';
 
   @override
+  String get analyticsTitle => 'Analitik teknis';
+
+  @override
+  String get analyticsLocal =>
+      'Denoti menghitung statistik jurnal di perangkat ini.';
+
+  @override
+  String get analyticsReport =>
+      'Dengan izinmu, server sinkronisasi Denoti hanya menerima versi aplikasi, platform, dan kategori hasil sinkronisasi. Laporan tidak memuat entri jurnal atau pengenal.';
+
+  @override
+  String get analyticsRetention =>
+      'Server hanya menyimpan jumlah agregat dalam memori dan mengatur ulang hitungan setiap hari pukul 00:00 UTC.';
+
+  @override
+  String get analyticsToggle => 'Kirim laporan teknis';
+
+  @override
+  String get analyticsChoice =>
+      'Kamu bisa menonaktifkan laporan di sini kapan saja. Sinkronisasi akan tetap berjalan.';
+
+  @override
+  String get analyticsUnavailable =>
+      'Server sinkronisasi belum diatur untuk versi ini. Laporan tidak dikirim.';
+
+  @override
   String get planColor => 'Warna tugas';
 
   @override

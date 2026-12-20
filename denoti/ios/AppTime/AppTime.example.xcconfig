@@ -1,3 +1,4 @@
-// Physical iPhone, Debug Runner only. Keep the timer's shared container.
-CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*] = AppTime/Runner.entitlements
-OTHER_SWIFT_FLAGS[sdk=iphoneos*] = $(inherited) -D DENOTI_FAMILY_CONTROLS
+// Opt in on physical devices only. Both targets need Family Controls.
+DENOTI_SCREEN_TIME[sdk=iphoneos*][config=Debug] = YES
+CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*][config=Debug] = $(DENOTI_SCREEN_TIME_ENTITLEMENTS)
+OTHER_SWIFT_FLAGS[sdk=iphoneos*][config=Debug] = $(inherited) -D DENOTI_FAMILY_CONTROLS

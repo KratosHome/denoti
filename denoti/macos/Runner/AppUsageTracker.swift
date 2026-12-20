@@ -36,11 +36,20 @@ final class AppUsageTracker: NSObject {
   private var timer: Timer?
   private var pausedUntil = Set<Notification.Name>()
   private var writeFailed = false
+  private let iconQueue = DispatchQueue(label: "app.denoti.journal.app-icons", qos: .userInitiated)
 
   func register(_ messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "app.denoti.journal/app-time", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self else { return result(nil) }
+      if call.method == "macAppIcon" {
+        guard let id = call.arguments as? String, !id.isEmpty else { return result(nil) }
+        self.iconQueue.async {
+          let data = autoreleasepool { Self.iconPNG(for: id) }
+          DispatchQueue.main.async { result(data.map { FlutterStandardTypedData(bytes: $0) }) }
+        }
+        return
+      }
       guard call.method == "macUsage" else { return result(FlutterMethodNotImplemented) }
       guard let args = call.arguments as? [String: Any],
             let from = args["from"] as? NSNumber, let to = args["to"] as? NSNumber,
@@ -65,6 +74,23 @@ final class AppUsageTracker: NSObject {
     if UserDefaults.standard.bool(forKey: preference) {
       do { try start() } catch { writeFailed = true }
     }
+  }
+
+  private nonisolated static func iconPNG(for bundleID: String) -> Data? {
+    let workspace = NSWorkspace.shared
+    let icon = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first?.icon
+      ?? workspace.urlForApplication(withBundleIdentifier: bundleID).map { workspace.icon(forFile: $0.path) }
+    guard let icon, let bitmap = NSBitmapImageRep(
+      bitmapDataPlanes: nil, pixelsWide: 64, pixelsHigh: 64, bitsPerSample: 8,
+      samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+      bytesPerRow: 0, bitsPerPixel: 0
+    ), let context = NSGraphicsContext(bitmapImageRep: bitmap) else { return nil }
+    NSGraphicsContext.saveGraphicsState()
+    defer { NSGraphicsContext.restoreGraphicsState() }
+    NSGraphicsContext.current = context
+    context.imageInterpolation = .high
+    icon.draw(in: NSRect(x: 0, y: 0, width: 64, height: 64), from: .zero, operation: .copy, fraction: 1)
+    return bitmap.representation(using: .png, properties: [:])
   }
 
   private func database() throws -> AppUsageStore {

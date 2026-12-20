@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart' show Factory, defaultTargetPlatform;
+import 'package:flutter/gestures.dart' show VerticalDragGestureRecognizer;
+import 'package:flutter/services.dart' show StandardMessageCodec;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -28,6 +30,7 @@ class _AppTimePageState extends State<AppTimePage> {
   _Period _period = _Period.day;
   AppTimeAccess? _access = AppTimeAccess.unavailable;
   AppLifecycleListener? _lifecycle;
+  int _reportRevision = 0;
 
   @override
   void initState() {
@@ -50,7 +53,11 @@ class _AppTimePageState extends State<AppTimePage> {
     final access = await (request
         ? AppTimeAccess.request()
         : AppTimeAccess.status());
-    if (mounted) setState(() => _access = access);
+    if (!mounted) return;
+    setState(() {
+      _access = access;
+      if (access == AppTimeAccess.approved) _reportRevision++;
+    });
   }
 
   ({DateTime from, DateTime to, String label}) _range(Strings s) {
@@ -85,6 +92,7 @@ class _AppTimePageState extends State<AppTimePage> {
     final s = Strings.of(context);
     final p = context.palette;
     final device = Theme.of(context).platform;
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final wide = MediaQuery.sizeOf(context).width >= 800;
     final title = TextStyle(
       color: p.text,
@@ -114,7 +122,34 @@ class _AppTimePageState extends State<AppTimePage> {
       Text(range.label, style: body.copyWith(fontWeight: FontWeight.w700)),
       if (defaultTargetPlatform == TargetPlatform.macOS)
         MacAppUsage(from: range.from, to: range.to)
-      else ...[
+      else if (access == AppTimeAccess.approved) ...[
+        const SizedBox(height: 12),
+        SizedBox(
+          height: (MediaQuery.sizeOf(context).height * .46).clamp(240.0, 440.0),
+          child: UiKitView(
+            key: ValueKey((
+              range.from,
+              range.to,
+              s.localeName,
+              p.light,
+              _reportRevision,
+            )),
+            viewType: 'app.denoti.journal/app-usage-report',
+            creationParamsCodec: const StandardMessageCodec(),
+            creationParams: {
+              'from': range.from.millisecondsSinceEpoch,
+              'to': range.to.millisecondsSinceEpoch,
+              'locale': s.localeName,
+              'dark': !p.light,
+            },
+            gestureRecognizers: {
+              Factory<VerticalDragGestureRecognizer>(
+                VerticalDragGestureRecognizer.new,
+              ),
+            },
+          ),
+        ),
+      ] else ...[
         const SizedBox(height: 22),
         if (access == null)
           const Center(child: CircularProgressIndicator())
@@ -195,11 +230,15 @@ class _AppTimePageState extends State<AppTimePage> {
           const SizedBox(height: 6),
           Row(
             children: [
-              Icon(device.storageIcon, color: p.accent, size: 18),
+              Icon(
+                ios ? Icons.devices_rounded : device.storageIcon,
+                color: p.accent,
+                size: 18,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  device.location(s),
+                  ios ? s.settingsDevice : device.location(s),
                   style: body.copyWith(
                     color: p.text,
                     fontWeight: FontWeight.w700,

@@ -1,4 +1,9 @@
 #include "Generated.xcconfig"
 #include? "Signing.local.xcconfig"
 #include? "../TimerActivity/TimerActivity.local.xcconfig"
+
+DENOTI_SCREEN_TIME = NO
+DENOTI_SCREEN_TIME_ENTITLEMENTS = AppTime/Runner.entitlements
 #include? "../AppTime/AppTime.local.xcconfig"
+DENOTI_OMIT_REPORT_NO = AppUsageReport.appex
+EXCLUDED_SOURCE_FILE_NAMES = $(inherited) $(DENOTI_OMIT_REPORT_$(DENOTI_SCREEN_TIME))

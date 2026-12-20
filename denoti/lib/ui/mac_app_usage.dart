@@ -8,7 +8,7 @@ import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'work_timer.dart' show formatElapsed;
 
-typedef _Usage = ({String name, int ms});
+typedef _Usage = ({String bundleID, String name, int ms});
 
 class MacAppUsage extends StatefulWidget {
   const MacAppUsage({super.key, required this.from, required this.to});
@@ -28,6 +28,7 @@ class _MacAppUsageState extends State<MacAppUsage> {
   bool _failed = false;
   bool _changing = false;
   List<_Usage> _apps = const [];
+  final _icons = <String, Future<Uint8List?>>{};
 
   @override
   void initState() {
@@ -75,7 +76,14 @@ class _MacAppUsageState extends State<MacAppUsage> {
           for (final row in rows)
             if (row case {'name': String name, 'milliseconds': int ms}
                 when ms > 0 && name.isNotEmpty)
-              (name: name, ms: ms),
+              (
+                bundleID: switch (row['bundleID']) {
+                  String id => id,
+                  _ => '',
+                },
+                name: name,
+                ms: ms,
+              ),
         ];
       } else {
         _failed = true;
@@ -94,6 +102,34 @@ class _MacAppUsageState extends State<MacAppUsage> {
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
       _timer = Timer(const Duration(seconds: 5), _load);
     }
+  }
+
+  Widget _appIcon(String id, AppTheme theme) {
+    final fallback = Icon(Icons.apps_rounded, color: theme.muted);
+    return SizedBox.square(
+      dimension: 30,
+      child: id.isEmpty
+          ? fallback
+          : FutureBuilder<Uint8List?>(
+              key: ValueKey(id),
+              future: _icons.putIfAbsent(
+                id,
+                () => AppTimeAccess.channel.invokeMethod<Uint8List>(
+                  'macAppIcon',
+                  id,
+                ),
+              ),
+              builder: (context, snapshot) {
+                final bytes = snapshot.data;
+                if (bytes == null || bytes.isEmpty) return fallback;
+                return Image.memory(
+                  bytes,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => fallback,
+                );
+              },
+            ),
+    );
   }
 
   @override
@@ -162,6 +198,8 @@ class _MacAppUsageState extends State<MacAppUsage> {
             const SizedBox(height: 18),
             Row(
               children: [
+                _appIcon(app.bundleID, p),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     app.name,

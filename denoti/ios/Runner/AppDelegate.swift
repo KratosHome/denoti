@@ -11,7 +11,7 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     #if DENOTI_FAMILY_CONTROLS && !targetEnvironment(simulator)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiAppTime") {
-      AppTimeAccess.register(registrar.messenger())
+      AppTimeAccess.register(registrar)
     }
     #endif
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiReminder") {

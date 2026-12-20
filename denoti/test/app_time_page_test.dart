@@ -38,6 +38,16 @@ void main() {
     (t) async {
       var access = 'notDetermined';
       final calls = <String>[];
+      final views = <String>[];
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        (call) async {
+          if (call.method == 'create') {
+            views.add(call.arguments['viewType'] as String);
+          }
+          return null;
+        },
+      );
       t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
         call,
       ) async {
@@ -50,22 +60,56 @@ void main() {
       await _tap(t, 'tab-apps');
       expect(calls, ['screenTimeStatus']);
       expect(find.text(s.appTimeAllow), findsOneWidget);
+      expect(views, isEmpty);
       await _tap(t, 'app-time-access');
-      expect(find.text(s.appTimeEmpty), findsOneWidget);
+      final report = find.byType(UiKitView);
+      expect(report, findsOneWidget);
+      expect(views, ['app.denoti.journal/app-usage-report']);
       expect(_key('app-time-access'), findsNothing);
 
+      void verifyPeriod(DateTime from, DateTime to) {
+        final view = t.widget<UiKitView>(report);
+        expect(view.creationParams, {
+          'from': from.millisecondsSinceEpoch,
+          'to': to.millisecondsSinceEpoch,
+          'locale': 'uk',
+          'dark': !t.element(report).palette.light,
+        });
+      }
+
+      final today = DateUtils.dateOnly(
+        t.widget<AppTimePage>(find.byType(AppTimePage)).today,
+      );
+      verifyPeriod(today, DateTime(today.year, today.month, today.day + 1));
+      await _tap(t, 'app-time-week');
+      final monday = DayGoal.monday(today);
+      verifyPeriod(monday, DateTime(monday.year, monday.month, monday.day + 7));
+      await _tap(t, 'app-time-month');
+      verifyPeriod(
+        DateTime(today.year, today.month),
+        DateTime(today.year, today.month + 1),
+      );
+      expect(views.length, 3);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(views.length, 4);
       access = 'denied';
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await t.pump();
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
       expect(find.text(s.appTimeDenied), findsOneWidget);
+      expect(report, findsNothing);
       access = 'approved';
       await _tap(t, 'app-time-access');
       expect(find.text(s.appTimeDenied), findsNothing);
+      expect(report, findsOneWidget);
       expect(calls, [
         'screenTimeStatus',
         'requestScreenTime',
+        'screenTimeStatus',
         'screenTimeStatus',
         'screenTimeStatus',
       ]);

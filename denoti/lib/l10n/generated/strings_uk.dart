@@ -272,6 +272,52 @@ class StringsUk extends Strings {
   String get syncRetrying => 'Повторимо спробу автоматично';
 
   @override
+  String get syncLastExchange => 'Останній успішний обмін';
+
+  @override
+  String get syncNever => 'Обміну ще не було';
+
+  @override
+  String get syncQueued => 'Із них на сервері';
+
+  @override
+  String get syncExpires => 'Найближчий строк зберігання';
+
+  @override
+  String get syncNoPackets => 'Черга порожня';
+
+  @override
+  String get syncRecovering => 'Повторна звірка';
+
+  @override
+  String get syncFailed => 'Не вдалося синхронізувати';
+
+  @override
+  String get syncConnectionError =>
+      'Перевір підключення до інтернету та доступність сервера.';
+
+  @override
+  String get syncLocalError =>
+      'Не вдалося підготувати зміни на цьому пристрої.';
+
+  @override
+  String get syncNow => 'Синхронізувати зараз';
+
+  @override
+  String get syncServerMissing =>
+      'У цій збірці сервер синхронізації не налаштовано.';
+
+  @override
+  String get syncNeedsPeer => 'Підключи ще один пристрій і звір коди.';
+
+  @override
+  String get syncWaitingDelivery => 'Очікуємо на підтвердження доставки';
+
+  @override
+  String get syncReconcileHint =>
+      'Строк зберігання минув. Denoti повторно надішле актуальні зміни.';
+
+  @override
   String get analyticsTitle => 'Технічна аналітика';
 
   @override

@@ -258,6 +258,48 @@ class StringsJa extends Strings {
   String get syncRetrying => '自動的に再試行します';
 
   @override
+  String get syncLastExchange => '前回の同期成功日時';
+
+  @override
+  String get syncNever => 'まだ同期していません';
+
+  @override
+  String get syncQueued => 'うちサーバー上の件数';
+
+  @override
+  String get syncExpires => '直近の保存期限';
+
+  @override
+  String get syncNoPackets => '待機中の変更はありません';
+
+  @override
+  String get syncRecovering => '再照合中';
+
+  @override
+  String get syncFailed => '同期できませんでした';
+
+  @override
+  String get syncConnectionError => 'インターネット接続とサーバーの稼働状況を確認してください。';
+
+  @override
+  String get syncLocalError => 'このデバイスで変更を準備できませんでした。';
+
+  @override
+  String get syncNow => '今すぐ同期';
+
+  @override
+  String get syncServerMissing => 'このビルドでは同期サーバーが設定されていません。';
+
+  @override
+  String get syncNeedsPeer => '別のデバイスを接続し、コードを照合してください。';
+
+  @override
+  String get syncWaitingDelivery => '配信確認待ち';
+
+  @override
+  String get syncReconcileHint => '保存期限が切れました。Denoti が最新の変更を再送します。';
+
+  @override
   String get analyticsTitle => '技術データの分析';
 
   @override

@@ -275,6 +275,52 @@ class StringsEs extends Strings {
   String get syncRetrying => 'Se reintentará automáticamente';
 
   @override
+  String get syncLastExchange => 'Última sincronización correcta';
+
+  @override
+  String get syncNever => 'Aún no se ha sincronizado';
+
+  @override
+  String get syncQueued => 'De ellas, en el servidor';
+
+  @override
+  String get syncExpires => 'Próximo vencimiento';
+
+  @override
+  String get syncNoPackets => 'Cola vacía';
+
+  @override
+  String get syncRecovering => 'Revisando los cambios';
+
+  @override
+  String get syncFailed => 'Error de sincronización';
+
+  @override
+  String get syncConnectionError =>
+      'Comprueba tu conexión a internet y si el servidor está disponible.';
+
+  @override
+  String get syncLocalError =>
+      'No se pudieron preparar los cambios en este dispositivo.';
+
+  @override
+  String get syncNow => 'Sincronizar ahora';
+
+  @override
+  String get syncServerMissing =>
+      'Esta versión no tiene configurado un servidor de sincronización.';
+
+  @override
+  String get syncNeedsPeer => 'Conecta otro dispositivo y compara los códigos.';
+
+  @override
+  String get syncWaitingDelivery => 'Esperando la confirmación de entrega';
+
+  @override
+  String get syncReconcileHint =>
+      'El plazo de conservación ha vencido. Denoti volverá a enviar los cambios más recientes.';
+
+  @override
   String get analyticsTitle => 'Análisis técnico';
 
   @override

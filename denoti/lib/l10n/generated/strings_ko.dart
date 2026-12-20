@@ -257,6 +257,48 @@ class StringsKo extends Strings {
   String get syncRetrying => '자동으로 다시 시도합니다';
 
   @override
+  String get syncLastExchange => '마지막 동기화 성공 시각';
+
+  @override
+  String get syncNever => '아직 동기화한 적 없음';
+
+  @override
+  String get syncQueued => '이 중 서버에 있는 항목';
+
+  @override
+  String get syncExpires => '가장 가까운 보관 기한';
+
+  @override
+  String get syncNoPackets => '대기열이 비어 있음';
+
+  @override
+  String get syncRecovering => '다시 대조하는 중';
+
+  @override
+  String get syncFailed => '동기화 실패';
+
+  @override
+  String get syncConnectionError => '인터넷 연결과 서버 상태를 확인하세요.';
+
+  @override
+  String get syncLocalError => '이 기기에서 변경 사항을 준비할 수 없습니다.';
+
+  @override
+  String get syncNow => '지금 동기화';
+
+  @override
+  String get syncServerMissing => '이 빌드에는 동기화 서버가 설정되어 있지 않습니다.';
+
+  @override
+  String get syncNeedsPeer => '다른 기기를 연결하고 코드를 비교하세요.';
+
+  @override
+  String get syncWaitingDelivery => '수신 확인 대기 중';
+
+  @override
+  String get syncReconcileHint => '보관 기간이 지났습니다. Denoti가 최신 변경 사항을 다시 전송합니다.';
+
+  @override
   String get analyticsTitle => '기술 분석';
 
   @override

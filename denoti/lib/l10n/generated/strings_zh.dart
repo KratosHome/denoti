@@ -250,6 +250,48 @@ class StringsZh extends Strings {
   String get syncRetrying => '将自动重试';
 
   @override
+  String get syncLastExchange => '上次同步成功时间';
+
+  @override
+  String get syncNever => '尚未同步';
+
+  @override
+  String get syncQueued => '其中已存到服务器';
+
+  @override
+  String get syncExpires => '最近到期时间';
+
+  @override
+  String get syncNoPackets => '队列为空';
+
+  @override
+  String get syncRecovering => '正在重新核对';
+
+  @override
+  String get syncFailed => '同步失败';
+
+  @override
+  String get syncConnectionError => '请检查网络连接，并确认服务器是否可用。';
+
+  @override
+  String get syncLocalError => '无法在此设备上准备更改。';
+
+  @override
+  String get syncNow => '立即同步';
+
+  @override
+  String get syncServerMissing => '此版本尚未配置同步服务器。';
+
+  @override
+  String get syncNeedsPeer => '请连接另一台设备并核对验证码。';
+
+  @override
+  String get syncWaitingDelivery => '正在等待送达确认';
+
+  @override
+  String get syncReconcileHint => '保留期已过。Denoti 将重新发送最新的更改。';
+
+  @override
   String get analyticsTitle => '技术分析';
 
   @override

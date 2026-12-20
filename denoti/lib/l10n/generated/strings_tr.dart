@@ -274,6 +274,50 @@ class StringsTr extends Strings {
   String get syncRetrying => 'Otomatik olarak yeniden denenecek';
 
   @override
+  String get syncLastExchange => 'Son başarılı eşitleme';
+
+  @override
+  String get syncNever => 'Henüz eşitleme yapılmadı';
+
+  @override
+  String get syncQueued => 'Bunlardan sunucuda olanlar';
+
+  @override
+  String get syncExpires => 'En yakın saklama süresi sonu';
+
+  @override
+  String get syncNoPackets => 'Kuyruk boş';
+
+  @override
+  String get syncRecovering => 'Yeniden karşılaştırılıyor';
+
+  @override
+  String get syncFailed => 'Eşitleme başarısız oldu';
+
+  @override
+  String get syncConnectionError =>
+      'İnternet bağlantını ve sunucuya erişilebildiğini kontrol et.';
+
+  @override
+  String get syncLocalError => 'Bu cihazdaki değişiklikler hazırlanamadı.';
+
+  @override
+  String get syncNow => 'Şimdi eşitle';
+
+  @override
+  String get syncServerMissing => 'Bu sürümde eşitleme sunucusu ayarlanmamış.';
+
+  @override
+  String get syncNeedsPeer => 'Başka bir cihaz bağla ve kodları karşılaştır.';
+
+  @override
+  String get syncWaitingDelivery => 'Teslim onayı bekleniyor';
+
+  @override
+  String get syncReconcileHint =>
+      'Saklama süresi doldu. Denoti en son değişiklikleri yeniden gönderecek.';
+
+  @override
   String get analyticsTitle => 'Teknik analiz';
 
   @override

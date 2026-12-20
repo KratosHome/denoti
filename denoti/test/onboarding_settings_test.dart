@@ -175,6 +175,30 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('Local settings open sync status without creating a session', (
+    t,
+  ) async {
+    await t.open(store, const Size(320, 568), scale: 1.5);
+    final s = t.strings;
+    await t.choose(find.text(s.start));
+    await t.choose(_key('tab-4'));
+    final row = _key('settings-sync');
+    expect(
+      find.descendant(of: row, matching: find.text(s.authLocal)),
+      findsOneWidget,
+    );
+    expect(find.text(s.settingsSoon), findsNothing);
+    await t.choose(row);
+    expect(find.text(s.syncServerMissing), findsOneWidget);
+    expect(find.text(s.offline), findsOneWidget);
+    expect(_key('sync-status-retry'), findsNothing);
+    expect(_key('sync-status-last'), findsNothing);
+    expect(store.hasSyncEnabled, isFalse);
+    await t.choose(find.byTooltip(s.close));
+    expect(row, findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('Local-only build can revoke but not restore earlier consent', (
     t,
   ) async {

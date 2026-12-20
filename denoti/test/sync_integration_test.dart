@@ -786,6 +786,12 @@ void main() {
         );
         await until(() => phone.sync.queuedCount == 2);
         expect(phone.sync.pendingCount, 2);
+        final outbound = phone.sync.deliveryStats;
+        expect(outbound.pending, 2);
+        expect(outbound.queued, 2);
+        expect(outbound.expiresAt?.isUtc, isTrue);
+        expect(outbound.recovering, isFalse);
+        expect(outbound.lastExchangeAt, isNull);
         await phone.close();
 
         // Only the journal and the device vault survive an app restart.
@@ -805,6 +811,8 @@ void main() {
         });
 
         await desktop.reopen();
+        final receivedAt = desktop.sync.deliveryStats.lastExchangeAt;
+        expect(receivedAt?.isUtc, isTrue);
         final note = desktop.store.notes().single;
         desktop.store.saveNote(
           id: note.id,
@@ -814,6 +822,8 @@ void main() {
         );
         await until(() => desktop.sync.queuedCount == 1);
         expect(desktop.sync.pendingCount, 1);
+        final waiting = desktop.sync.deliveryStats;
+        expect(waiting.lastExchangeAt, receivedAt);
         await desktop.close();
         final db = sqlite3.open(
           '${desktop.directory.path}/denoti.sqlite',
@@ -823,9 +833,14 @@ void main() {
         final queued = db
             .select('SELECT operation_id, queued_until FROM sync_pending')
             .single;
+        expect(
+          waiting.expiresAt?.millisecondsSinceEpoch,
+          queued['queued_until'],
+        );
 
         await phone.reopen();
         expect(phone.sync.queuedCount, 2);
+        expect(phone.sync.deliveryStats, outbound);
         await until(
           () =>
               phone.sync.pendingCount == 0 &&
@@ -836,10 +851,13 @@ void main() {
         expect(phone.store.notes().single.links.tasks.single.planId, task);
         expect(phone.store.plansBetween(day, day).single.id, task);
         expect(phone.sync.conflicts, isEmpty);
+        expect(phone.sync.deliveryStats.lastExchangeAt?.isUtc, isTrue);
+        expect(phone.sync.deliveryStats.expiresAt, isNull);
         await phone.close();
 
         await desktop.reopen();
         expect(desktop.sync.queuedCount, 1);
+        expect(desktop.sync.deliveryStats, waiting);
         // Invalidate the socket synchronously after the ACK transaction
         // commits, before the client can send the final settled frame.
         var interrupted = false;
@@ -856,6 +874,12 @@ void main() {
         desktop.sync.revision.removeListener(interrupt);
         expect(desktop.sync.pendingCount, 0);
         expect(desktop.sync.settlementCount, 1);
+        final delivered = desktop.sync.deliveryStats;
+        expect(delivered.lastExchangeAt!.isAfter(receivedAt!), isTrue);
+        expect(delivered.lastExchangeAt?.isUtc, isTrue);
+        expect(delivered.pending, 0);
+        expect(delivered.queued, 0);
+        expect(delivered.expiresAt, isNull);
         await desktop.close();
 
         // The only remaining delivery state is routing metadata and expiry.
@@ -878,6 +902,8 @@ void main() {
         await desktop.reopen();
         expect(desktop.sync.pendingCount, 0);
         expect(desktop.sync.settlementCount, 0);
+        // Clearing an old receipt after restart is not a new peer exchange.
+        expect(desktop.sync.deliveryStats, delivered);
         expect(desktop.store.notes().single.id, note.id);
         expect(desktop.store.notes().single.body, 'Edited on desktop');
         expect(desktop.store.plansBetween(day, day), hasLength(1));
@@ -902,6 +928,8 @@ void main() {
         await phone.channel.enable();
         await desktop.channel.enable();
         await until(() => desktop.store.notes().length == 2 && phone.drained);
+        final baseline = phone.sync.deliveryStats.lastExchangeAt;
+        expect(baseline?.isUtc, isTrue);
         final remote = desktop.store.notes().singleWhere(
           (n) => n.title == 'Draft',
         );
@@ -916,12 +944,23 @@ void main() {
         phone.saveNote('Phone title', 'Out of date', id: draft.id);
         phone.store.deleteNote(obsolete.id);
         await until(() => phone.sync.queuedCount == 3);
+        final backlog = phone.sync.deliveryStats;
+        expect(backlog.lastExchangeAt, baseline);
+        expect(backlog.queued, 3);
         phone.channel.pause();
         phone.saveNote('Phone title', 'Latest offline edit', id: draft.id);
         await phone.close();
 
         final db = sqlite3.open('${phone.directory.path}/denoti.sqlite');
         addTearDown(db.close);
+        int firstLiveExpiry() =>
+            db
+                    .select(
+                      'SELECT min(queued_until) AS expiry FROM sync_pending WHERE queued_until > 0',
+                    )
+                    .single['expiry']
+                as int;
+        expect(backlog.expiresAt?.millisecondsSinceEpoch, firstLiveExpiry());
         List<String> localQueue() => db
             .select('SELECT operation_id FROM sync_pending ORDER BY sequence')
             .map((row) => row['operation_id'] as String)
@@ -939,6 +978,11 @@ void main() {
         // Stop between the local rebuild and the first supersede request.
         // The retry must retire the whole old sequence, even the missing ID.
         await phone.reopen();
+        final expired = phone.sync.deliveryStats;
+        expect(expired.recovering, isTrue);
+        expect(expired.pending, 3);
+        expect(expired.queued, 2);
+        expect(expired.expiresAt?.millisecondsSinceEpoch, firstLiveExpiry());
         var interrupted = false;
         void interrupt() {
           if (db.select('SELECT 1 FROM sync_replacements LIMIT 1').isNotEmpty) {
@@ -950,6 +994,11 @@ void main() {
         phone.sync.revision.addListener(interrupt);
         await until(() => interrupted);
         phone.sync.revision.removeListener(interrupt);
+        final recovery = phone.sync.deliveryStats;
+        expect(recovery.recovering, isTrue);
+        expect(recovery.lastExchangeAt, baseline);
+        expect(recovery.queued, 0);
+        expect(recovery.expiresAt, isNull);
         await phone.close();
         expect(
           db
@@ -959,9 +1008,15 @@ void main() {
         );
         expect(await _serverQueue(phone), old.skip(1));
         await phone.reopen();
+        expect(phone.sync.deliveryStats, recovery);
         await until(
           () => phone.sync.queuedCount == 2 && !localQueue().any(old.contains),
         );
+        final rebuilt = phone.sync.deliveryStats;
+        expect(rebuilt.recovering, isFalse);
+        expect(rebuilt.lastExchangeAt, baseline);
+        expect(rebuilt.queued, 2);
+        expect(rebuilt.expiresAt?.isUtc, isTrue);
         expect(db.select('SELECT 1 FROM sync_replacements'), isEmpty);
         expect(await _serverQueue(phone), localQueue());
         await desktop.reopen();
@@ -1024,6 +1079,7 @@ void main() {
           (n) => n.title == kept.title,
         );
         final oldId = desktop.trust.deviceId;
+        expect(desktop.sync.deliveryStats.lastExchangeAt, isNotNull);
         desktop.channel.pause();
         desktop.saveNote(copy.title, 'Edited offline', id: copy.id);
         await desktop.close();
@@ -1051,6 +1107,7 @@ void main() {
         expect(desktop.store.notes(), hasLength(2));
         expect(desktop.store.noteById(copy.id)!.body, 'Edited offline');
         await desktop.channel.enable();
+        expect(desktop.sync.deliveryStats.lastExchangeAt, isNull);
         await phone.reopen();
 
         await until(
@@ -1066,6 +1123,7 @@ void main() {
           expect(note.title, kept.title);
           expect(note.body, 'Edited offline');
           expect(peer.sync.conflicts, isEmpty);
+          expect(peer.sync.deliveryStats.lastExchangeAt?.isUtc, isTrue);
         }
         expect(await _serverQueue(phone), isEmpty);
         await desktop.close();

@@ -15,6 +15,7 @@ import 'protection.dart';
 import 'protection_page.dart';
 import 'sound_settings.dart';
 import 'storage_page.dart';
+import 'sync_status.dart';
 import 'timer_activity.dart';
 import 'tracker_settings.dart';
 
@@ -276,11 +277,27 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.cloud_outlined,
                       color: context.palette.mint,
                       title: s.storage,
-                      detail: Text('${s.settingsSync} · ${s.settingsSoon}'),
+                      detail: Text(Theme.of(context).platform.location(s)),
                       onTap: () => showStorage(
                         context,
                         widget.onDay,
                         fromSettings: true,
+                      ),
+                    ),
+                    _Row(
+                      key: const ValueKey('settings-sync'),
+                      icon: Icons.sync_rounded,
+                      color: context.palette.blue,
+                      title: s.settingsSync,
+                      detail: SyncStatusLabel(session: widget.account),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => SyncStatusPage(
+                            session: widget.account,
+                            store: widget.store,
+                            onAreasChanged: widget.onAreasChanged,
+                          ),
+                        ),
                       ),
                     ),
                     ListenableBuilder(

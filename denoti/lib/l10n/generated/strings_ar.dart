@@ -272,6 +272,50 @@ class StringsAr extends Strings {
   String get syncRetrying => 'ستُعاد المحاولة تلقائيًا';
 
   @override
+  String get syncLastExchange => 'آخر مزامنة ناجحة';
+
+  @override
+  String get syncNever => 'لم تتم أي مزامنة بعد';
+
+  @override
+  String get syncQueued => 'منها على الخادم';
+
+  @override
+  String get syncExpires => 'أقرب موعد لانتهاء الاحتفاظ';
+
+  @override
+  String get syncNoPackets => 'قائمة الانتظار فارغة';
+
+  @override
+  String get syncRecovering => 'إعادة التحقق';
+
+  @override
+  String get syncFailed => 'تعذّرت المزامنة';
+
+  @override
+  String get syncConnectionError =>
+      'تحقّق من اتصالك بالإنترنت وإمكانية الوصول إلى الخادم.';
+
+  @override
+  String get syncLocalError => 'تعذّر تجهيز التغييرات على هذا الجهاز.';
+
+  @override
+  String get syncNow => 'مزامنة الآن';
+
+  @override
+  String get syncServerMissing => 'لم يتم إعداد خادم المزامنة في هذا الإصدار.';
+
+  @override
+  String get syncNeedsPeer => 'اربط جهازًا آخر وقارن الرمزين.';
+
+  @override
+  String get syncWaitingDelivery => 'بانتظار تأكيد التسليم';
+
+  @override
+  String get syncReconcileHint =>
+      'انتهت مدة الاحتفاظ. سيعيد Denoti إرسال أحدث التغييرات.';
+
+  @override
   String get analyticsTitle => 'التحليلات التقنية';
 
   @override

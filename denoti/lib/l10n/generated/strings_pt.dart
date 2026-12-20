@@ -273,6 +273,52 @@ class StringsPt extends Strings {
   String get syncRetrying => 'Nova tentativa automática';
 
   @override
+  String get syncLastExchange => 'Última sincronização bem-sucedida';
+
+  @override
+  String get syncNever => 'Nenhuma sincronização até agora';
+
+  @override
+  String get syncQueued => 'Dessas, no servidor';
+
+  @override
+  String get syncExpires => 'Próximo vencimento';
+
+  @override
+  String get syncNoPackets => 'Fila vazia';
+
+  @override
+  String get syncRecovering => 'Nova verificação';
+
+  @override
+  String get syncFailed => 'Falha na sincronização';
+
+  @override
+  String get syncConnectionError =>
+      'Verifique sua conexão com a internet e se o servidor está disponível.';
+
+  @override
+  String get syncLocalError =>
+      'Não foi possível preparar as alterações neste dispositivo.';
+
+  @override
+  String get syncNow => 'Sincronizar agora';
+
+  @override
+  String get syncServerMissing =>
+      'Não há servidor de sincronização configurado nesta versão.';
+
+  @override
+  String get syncNeedsPeer => 'Conecte outro dispositivo e compare os códigos.';
+
+  @override
+  String get syncWaitingDelivery => 'Aguardando confirmação de entrega';
+
+  @override
+  String get syncReconcileHint =>
+      'O prazo de retenção expirou. O Denoti enviará novamente as alterações mais recentes.';
+
+  @override
   String get analyticsTitle => 'Análise técnica';
 
   @override

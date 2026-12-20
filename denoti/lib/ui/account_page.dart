@@ -45,12 +45,22 @@ class AccountSession extends ChangeNotifier {
   JournalChannel? _channel;
   JournalStore? _store;
   final _activeSync = ValueNotifier<JournalSync?>(null);
+  final _restoreIssue = ValueNotifier<DeliveryIssue?>(null);
+  final _booting = ValueNotifier(false);
+  late final Listenable syncChanges = Listenable.merge([
+    this,
+    _activeSync,
+    _restoreIssue,
+    _booting,
+  ]);
+  JournalChannel? get syncChannel => _channel;
+  DeliveryIssue? get restoreIssue => _restoreIssue.value;
+  bool get restoring => _booting.value;
   bool get connected => _token != null;
 
   VoidCallback? onIncoming;
   bool _paused = false, _disposed = false;
   int _generation = 0;
-  Future<void>? _booting;
   Timer? _vaultRetry;
 
   void _detach() {
@@ -75,7 +85,7 @@ class AccountSession extends ChangeNotifier {
       if (!_disposed &&
           identical(channel, _channel) &&
           channel?.delivery.value == DeliveryState.unauthorized) {
-        _set(null);
+        _set(null, expired: true);
       }
     });
   }
@@ -117,6 +127,7 @@ class AccountSession extends ChangeNotifier {
     }
     _channel = channel;
     _store = store;
+    _restoreIssue.value = null;
     channel.sync.incomingRevision.addListener(_received);
     channel.delivery.addListener(_deliveryChanged);
     _activeSync.value = channel.sync;
@@ -124,11 +135,13 @@ class AccountSession extends ChangeNotifier {
   }
 
   void _startRestore(JournalStore store, {int attempt = 0}) {
-    if (_vaultRetry?.isActive == true) return;
-    _booting ??= _restoreDelivery(
-      store,
-      attempt,
-    ).whenComplete(() => _booting = null);
+    if (_disposed || restoring || _vaultRetry?.isActive == true) return;
+    _booting.value = true;
+    unawaited(
+      _restoreDelivery(store, attempt).whenComplete(() {
+        if (!_disposed) _booting.value = false;
+      }),
+    );
   }
 
   Future<void> _restoreDelivery(JournalStore store, int attempt) async {
@@ -141,18 +154,47 @@ class AccountSession extends ChangeNotifier {
         !connected;
     if (!active() || client == null || trust == null) return;
     try {
-      if (!store.hasSyncEnabled || !await trust!.restoreForQueue()) return;
-      if (active()) _attach(store, offline: true);
+      if (!store.hasSyncEnabled) {
+        _restoreIssue.value = null;
+        return;
+      }
+      final restored = await trust!.restoreForQueue();
+      if (!active()) return;
+      if (restored) {
+        _attach(store, offline: true);
+      } else {
+        _restoreIssue.value = DeliveryIssue.session;
+      }
     } on VaultFailure {
       // The device vault can briefly remain locked during a cold start.
-      if (!active() || attempt >= 3) return;
+      if (!active()) return;
+      _restoreIssue.value = DeliveryIssue.storage;
+      if (attempt >= 3) return;
       _vaultRetry = Timer(
         Duration(seconds: 1 << attempt),
         () => _startRestore(store, attempt: attempt + 1),
       );
     } on Object {
       // A missing vault or an unverified account cannot opt a local journal in.
+      if (active()) _restoreIssue.value = DeliveryIssue.local;
     }
+  }
+
+  void retrySync(JournalStore store) {
+    if (_disposed || _paused || client == null) return;
+    final channel = _channel;
+    if (channel != null) {
+      if (identical(_store, store)) channel.retryNow();
+      return;
+    }
+    if (restoring ||
+        connected ||
+        restoreIssue == null ||
+        restoreIssue == DeliveryIssue.session) {
+      return;
+    }
+    _vaultRetry?.cancel();
+    _startRestore(store);
   }
 
   void pause() {
@@ -171,11 +213,12 @@ class AccountSession extends ChangeNotifier {
     _startRestore(store);
   }
 
-  void _set(AuthResult? result, {bool renewing = false}) {
+  void _set(AuthResult? result, {bool renewing = false, bool expired = false}) {
     if (_disposed) return;
     if (_token != result?.token && !renewing || result == null) _detach();
     _expiry?.cancel();
     _token = result?.token;
+    _restoreIssue.value = expired ? DeliveryIssue.session : null;
     if (result != null) {
       _expiry = Timer(result.expiresAt!.difference(DateTime.now()), () {
         final restart = _channel?.sync.enabled == true ? _store : null;
@@ -194,6 +237,8 @@ class AccountSession extends ChangeNotifier {
     onIncoming = null;
     _detach();
     _activeSync.dispose();
+    _restoreIssue.dispose();
+    _booting.dispose();
     super.dispose();
   }
 }
@@ -282,7 +327,7 @@ class _AccountPageState extends State<AccountPage> {
       if (error == AuthFailure.unauthorized ||
           error == SyncFailure.unauthorized) {
         final account = _session;
-        account._set(null);
+        account._set(null, expired: true);
         try {
           await account.trust?.forget();
         } on VaultFailure {

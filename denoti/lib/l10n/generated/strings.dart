@@ -604,6 +604,90 @@ abstract class Strings {
   /// **'Will retry automatically'**
   String get syncRetrying;
 
+  /// No description provided for @syncLastExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful sync'**
+  String get syncLastExchange;
+
+  /// No description provided for @syncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No sync yet'**
+  String get syncNever;
+
+  /// No description provided for @syncQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Of these, on the server'**
+  String get syncQueued;
+
+  /// No description provided for @syncExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Next expiry'**
+  String get syncExpires;
+
+  /// No description provided for @syncNoPackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue empty'**
+  String get syncNoPackets;
+
+  /// No description provided for @syncRecovering.
+  ///
+  /// In en, this message translates to:
+  /// **'Rechecking changes'**
+  String get syncRecovering;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get syncFailed;
+
+  /// No description provided for @syncConnectionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection and make sure the server is available.'**
+  String get syncConnectionError;
+
+  /// No description provided for @syncLocalError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t prepare changes on this device.'**
+  String get syncLocalError;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncServerMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No sync server is configured for this build.'**
+  String get syncServerMissing;
+
+  /// No description provided for @syncNeedsPeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect another device and compare the codes.'**
+  String get syncNeedsPeer;
+
+  /// No description provided for @syncWaitingDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for delivery confirmation'**
+  String get syncWaitingDelivery;
+
+  /// No description provided for @syncReconcileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The retention period has ended. Denoti will resend the latest changes.'**
+  String get syncReconcileHint;
+
   /// No description provided for @analyticsTitle.
   ///
   /// In en, this message translates to:

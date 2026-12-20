@@ -275,6 +275,53 @@ class StringsDe extends Strings {
   String get syncRetrying => 'Automatischer Neuversuch';
 
   @override
+  String get syncLastExchange => 'Letzte erfolgreiche Synchronisierung';
+
+  @override
+  String get syncNever => 'Noch nicht synchronisiert';
+
+  @override
+  String get syncQueued => 'Davon auf dem Server';
+
+  @override
+  String get syncExpires => 'Nächster Fristablauf';
+
+  @override
+  String get syncNoPackets => 'Warteschlange leer';
+
+  @override
+  String get syncRecovering => 'Erneuter Abgleich';
+
+  @override
+  String get syncFailed => 'Synchronisierung fehlgeschlagen';
+
+  @override
+  String get syncConnectionError =>
+      'Prüfe deine Internetverbindung und ob der Server erreichbar ist.';
+
+  @override
+  String get syncLocalError =>
+      'Die Änderungen konnten auf diesem Gerät nicht vorbereitet werden.';
+
+  @override
+  String get syncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get syncServerMissing =>
+      'Für diese Version ist kein Synchronisierungsserver eingerichtet.';
+
+  @override
+  String get syncNeedsPeer =>
+      'Verbinde ein weiteres Gerät und vergleiche die Codes.';
+
+  @override
+  String get syncWaitingDelivery => 'Warten auf Zustellbestätigung';
+
+  @override
+  String get syncReconcileHint =>
+      'Die Aufbewahrungsfrist ist abgelaufen. Denoti sendet die aktuellen Änderungen erneut.';
+
+  @override
   String get analyticsTitle => 'Technische Analyse';
 
   @override

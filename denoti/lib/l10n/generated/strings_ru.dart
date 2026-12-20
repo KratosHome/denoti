@@ -273,6 +273,52 @@ class StringsRu extends Strings {
   String get syncRetrying => 'Повторим попытку автоматически';
 
   @override
+  String get syncLastExchange => 'Последний успешный обмен';
+
+  @override
+  String get syncNever => 'Обмена ещё не было';
+
+  @override
+  String get syncQueued => 'Из них на сервере';
+
+  @override
+  String get syncExpires => 'Ближайший срок хранения';
+
+  @override
+  String get syncNoPackets => 'Очередь пуста';
+
+  @override
+  String get syncRecovering => 'Повторная сверка';
+
+  @override
+  String get syncFailed => 'Не удалось синхронизировать';
+
+  @override
+  String get syncConnectionError =>
+      'Проверь подключение к интернету и доступность сервера.';
+
+  @override
+  String get syncLocalError =>
+      'Не удалось подготовить изменения на этом устройстве.';
+
+  @override
+  String get syncNow => 'Синхронизировать сейчас';
+
+  @override
+  String get syncServerMissing =>
+      'В этой сборке сервер синхронизации не настроен.';
+
+  @override
+  String get syncNeedsPeer => 'Подключи ещё одно устройство и сверь коды.';
+
+  @override
+  String get syncWaitingDelivery => 'Ожидаем подтверждения доставки';
+
+  @override
+  String get syncReconcileHint =>
+      'Срок хранения истёк. Denoti повторно отправит актуальные изменения.';
+
+  @override
   String get analyticsTitle => 'Техническая аналитика';
 
   @override

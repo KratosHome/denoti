@@ -273,6 +273,50 @@ class StringsBn extends Strings {
   String get syncRetrying => 'স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে';
 
   @override
+  String get syncLastExchange => 'সর্বশেষ সফল সিঙ্ক';
+
+  @override
+  String get syncNever => 'এখনও সিঙ্ক হয়নি';
+
+  @override
+  String get syncQueued => 'এর মধ্যে সার্ভারে আছে';
+
+  @override
+  String get syncExpires => 'পরবর্তী মেয়াদ শেষ হবে';
+
+  @override
+  String get syncNoPackets => 'কিউ খালি';
+
+  @override
+  String get syncRecovering => 'আবার মিলিয়ে দেখা হচ্ছে';
+
+  @override
+  String get syncFailed => 'সিঙ্ক করা যায়নি';
+
+  @override
+  String get syncConnectionError =>
+      'ইন্টারনেট সংযোগ ও সার্ভার চালু আছে কি না দেখুন।';
+
+  @override
+  String get syncLocalError => 'এই ডিভাইসে পরিবর্তনগুলো প্রস্তুত করা যায়নি।';
+
+  @override
+  String get syncNow => 'এখনই সিঙ্ক করুন';
+
+  @override
+  String get syncServerMissing => 'এই সংস্করণে সিঙ্ক সার্ভার সেট আপ করা নেই।';
+
+  @override
+  String get syncNeedsPeer => 'আরেকটি ডিভাইস যুক্ত করে কোড দুটো মিলিয়ে দেখুন।';
+
+  @override
+  String get syncWaitingDelivery => 'পৌঁছানোর নিশ্চয়তার অপেক্ষায়';
+
+  @override
+  String get syncReconcileHint =>
+      'সংরক্ষণের মেয়াদ শেষ হয়েছে। Denoti সর্বশেষ পরিবর্তনগুলো আবার পাঠাবে।';
+
+  @override
   String get analyticsTitle => 'প্রযুক্তিগত বিশ্লেষণ';
 
   @override

@@ -1,16 +1,21 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/change.dart';
+import 'package:denoti/sync/journal_record.dart';
 import 'package:denoti/sync/sync_api.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:denoti/ui/account_page.dart';
 import 'package:denoti/ui/native_services.dart';
 import 'package:denoti/ui/sync_conflicts.dart';
+import 'package:denoti/ui/sync_status.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -157,6 +162,8 @@ class _OfflineSession extends TrustedSession {
   _OfflineSession(_Client client, _Vault vault)
     : super(api: _Trust(), origin: client.origin, vault: vault);
   int attempts = 0, restores = 0;
+  Completer<void>? retryGate;
+  AuthFailure failure = AuthFailure.unavailable;
 
   @override
   Future<bool> restoreForQueue() {
@@ -167,13 +174,16 @@ class _OfflineSession extends TrustedSession {
   @override
   Future<AuthResult?> renewForDelivery() async {
     attempts++;
-    throw AuthFailure.unavailable;
+    if (retryGate != null) await retryGate!.future;
+    throw failure;
   }
 }
 
 Finder _trust(String name) => find.byKey(ValueKey('trust-$name'));
 
 Finder _key(String name) => find.byKey(ValueKey('auth-$name'));
+
+Finder _status(String name) => find.byKey(ValueKey('sync-status-$name'));
 
 extension on WidgetTester {
   Future<Strings> open(
@@ -237,9 +247,168 @@ extension on WidgetTester {
     await pumpAndSettle();
     await choose(_key('finish'));
   }
+
+  Future<({AccountSession account, _OfflineSession trust, Strings s})>
+  openOfflineStatus(JournalStore store) async {
+    debugAppleServicesOverride = false;
+    addTearDown(() => debugAppleServicesOverride = null);
+    final client = _Client()..android = true;
+    final trust = _OfflineSession(client, _Vault());
+    final s = await open(client, trust: trust, store: store);
+    await choose(_key('google'));
+    await trustDialog('start');
+    await answerTrust(true);
+    await trustDialog('check-$_remote');
+    await answerTrust(true);
+    await openDialog(find.byKey(const ValueKey('sync-enabled')));
+    await answerTrust(true);
+    final account = widget<AccountPage>(find.byType(AccountPage)).session;
+    unawaited(
+      Navigator.of(element(find.byType(AccountPage))).push<void>(
+        MaterialPageRoute(
+          builder: (_) => SyncStatusPage(
+            session: account,
+            store: store,
+            onAreasChanged: () {},
+          ),
+        ),
+      ),
+    );
+    await pumpAndSettle();
+    return (account: account, trust: trust, s: s);
+  }
 }
 
 void main() {
+  testWidgets('Retry bypasses backoff once and respects a paused account', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final (:account, :trust, :s) = await t.openOfflineStatus(store);
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(320, 568);
+    t.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpAndSettle();
+    final retry = _status('retry');
+    expect(find.text(s.syncFailed), findsOneWidget);
+    expect(find.text(s.syncConnectionError), findsOneWidget);
+    expect(
+      find.descendant(of: retry, matching: find.text(s.retry)),
+      findsOneWidget,
+    );
+    await t.ensureVisible(retry);
+    await t.pumpAndSettle();
+    final before = trust.attempts;
+    expect(before, greaterThan(0));
+    final gate = trust.retryGate = Completer<void>();
+    await t.tap(retry);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 50));
+    expect(trust.attempts, before + 1);
+    expect(find.text(s.syncSending), findsOneWidget);
+    expect(t.widget<FilledButton>(retry).onPressed, isNull);
+    gate.complete();
+    await t.pumpAndSettle();
+    expect(t.widget<FilledButton>(retry).onPressed, isNotNull);
+    account.pause();
+    await t.pump();
+    expect(find.text(s.paused), findsOneWidget);
+    expect(t.widget<FilledButton>(retry).onPressed, isNull);
+    await t.pump(const Duration(seconds: 10));
+    expect(trust.attempts, before + 1);
+    account.resume(store);
+    await t.pumpAndSettle();
+    expect(trust.attempts, before + 2);
+    expect(t.widget<FilledButton>(retry).onPressed, isNotNull);
+  });
+
+  testWidgets('Rejected renewal hides the previous account’s delivery status', (
+    t,
+  ) async {
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final (:account, :trust, :s) = await t.openOfflineStatus(store);
+    expect(_status('pending'), findsOneWidget);
+    trust.failure = AuthFailure.unauthorized;
+    await t.choose(_status('retry'));
+    expect(account.connected, isFalse);
+    expect(find.text(s.authSessionEnded), findsOneWidget);
+    expect(_status('account'), findsOneWidget);
+    expect(_status('retry'), findsNothing);
+    expect(_status('pending'), findsNothing);
+    expect(_status('last'), findsNothing);
+    expect(store.hasSyncEnabled, isTrue);
+    final before = trust.attempts;
+    await t.pump(const Duration(minutes: 1));
+    expect(trust.attempts, before);
+  });
+
+  testWidgets(
+    'Sync status updates counts, confirmed expiry and last exchange without journal text',
+    (t) async {
+      final directory = Directory.systemTemp.createTempSync('denoti-status-');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final store = JournalStore.open(directory);
+      addTearDown(store.close);
+      store.save(DateTime(2026, 12, 19), (mood: 4, note: 'Локальний запис'));
+      final (:account, :s, trust: _) = await t.openOfflineStatus(store);
+      final sync = account.syncChannel!.sync;
+      String value(String name) => t.widget<Text>(_status(name)).data!;
+      final initial = sync.pendingCount;
+      expect(initial, greaterThan(0));
+      expect(value('pending'), '$initial');
+      expect(value('queued'), '0');
+      expect(value('last'), s.syncNever);
+      expect(_status('expires'), findsNothing);
+      final expiry = DateTime.now().add(const Duration(days: 7));
+      final db = sqlite3.open('${directory.path}/denoti.sqlite');
+      try {
+        db.execute(
+          '''
+            UPDATE sync_pending SET queued_until = ?
+            WHERE sequence = (SELECT min(sequence) FROM sync_pending)
+          ''',
+          [expiry.millisecondsSinceEpoch],
+        );
+        expect(db.updatedRows, 1);
+      } finally {
+        db.close();
+      }
+      store.save(DateTime(2026, 12, 20), (mood: 3, note: 'Локальна зміна'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 250));
+      await t.pumpAndSettle();
+      expect(value('pending'), '${initial + 1}');
+      expect(value('queued'), '1');
+      final date = DateFormat.yMMMd(s.localeName);
+      expect(value('expires'), contains(date.format(expiry)));
+      expect(value('last'), s.syncNever);
+      const day = '2026-12-18';
+      final incoming = JournalRecord(
+        journalId(_profile, 'day', day),
+        'day',
+        {},
+      ).edit(_remote, {'day': day, 'mood': '2', 'note': 'Приватний запис'});
+      expect(
+        await sync.receive(
+          _remote,
+          SyncChange.uuid(),
+          utf8.encode(incoming.encode()),
+        ),
+        isTrue,
+      );
+      await t.pumpAndSettle();
+      final last = sync.deliveryStats.lastExchangeAt!.toLocal();
+      expect(value('last'), contains(date.format(last)));
+      expect(value('queued'), '1');
+      expect(find.textContaining('Приватний запис'), findsNothing);
+      expect(find.textContaining('Локальна зміна'), findsNothing);
+    },
+  );
+
   testWidgets(
     'Sync requires a verified peer and consent, resumes and turns off without losing entries',
     (t) async {

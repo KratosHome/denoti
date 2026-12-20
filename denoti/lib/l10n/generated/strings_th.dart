@@ -274,6 +274,51 @@ class StringsTh extends Strings {
   String get syncRetrying => 'จะลองอีกครั้งโดยอัตโนมัติ';
 
   @override
+  String get syncLastExchange => 'ซิงค์สำเร็จครั้งล่าสุด';
+
+  @override
+  String get syncNever => 'ยังไม่เคยซิงค์';
+
+  @override
+  String get syncQueued => 'ในจำนวนนี้อยู่บนเซิร์ฟเวอร์';
+
+  @override
+  String get syncExpires => 'วันหมดอายุที่ใกล้ที่สุด';
+
+  @override
+  String get syncNoPackets => 'คิวว่าง';
+
+  @override
+  String get syncRecovering => 'กำลังตรวจสอบอีกครั้ง';
+
+  @override
+  String get syncFailed => 'ซิงค์ไม่สำเร็จ';
+
+  @override
+  String get syncConnectionError =>
+      'ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตและดูว่าเข้าถึงเซิร์ฟเวอร์ได้หรือไม่';
+
+  @override
+  String get syncLocalError => 'เตรียมการเปลี่ยนแปลงบนอุปกรณ์นี้ไม่สำเร็จ';
+
+  @override
+  String get syncNow => 'ซิงค์ตอนนี้';
+
+  @override
+  String get syncServerMissing =>
+      'แอปเวอร์ชันนี้ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ซิงค์';
+
+  @override
+  String get syncNeedsPeer => 'เชื่อมต่ออุปกรณ์อีกเครื่องแล้วเทียบรหัส';
+
+  @override
+  String get syncWaitingDelivery => 'กำลังรอการยืนยันว่าได้รับแล้ว';
+
+  @override
+  String get syncReconcileHint =>
+      'ครบกำหนดเก็บข้อมูลแล้ว Denoti จะส่งการเปลี่ยนแปลงล่าสุดอีกครั้ง';
+
+  @override
   String get analyticsTitle => 'การวิเคราะห์ทางเทคนิค';
 
   @override

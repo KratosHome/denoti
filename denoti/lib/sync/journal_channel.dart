@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show IOException;
 import 'dart:math' as math;
 
 import 'package:listen/listen.dart' show ValueListenable, ValueNotifier;
@@ -11,6 +12,17 @@ import 'sync_api.dart';
 import 'trusted_session.dart';
 
 enum DeliveryState { off, waiting, sending, online, retrying, unauthorized }
+
+// Do not expose raw transport or database exceptions to the settings UI.
+enum DeliveryIssue { connection, trust, storage, local, session }
+
+typedef DeliveryStatus = ({
+  DeliveryIssue? issue,
+  bool paused,
+  bool retrying,
+  bool busy,
+  bool hasPeers,
+});
 
 /// Bound to one profile and installation. Only persisted, explicit consent
 /// activates automatic exchange. Manual pair connections remain opt-in.
@@ -38,6 +50,7 @@ final class JournalChannel {
       seal: trust.sealChange,
     );
     sync.revision.addListener(_changed);
+    _status = ValueNotifier(_currentStatus);
     if (sync.enabled) resume();
   }
 
@@ -49,6 +62,22 @@ final class JournalChannel {
   late final JournalSync sync;
   final _delivery = ValueNotifier(DeliveryState.off);
   ValueListenable<DeliveryState> get delivery => _delivery;
+  late final ValueNotifier<DeliveryStatus> _status;
+  ValueListenable<DeliveryStatus> get status => _status;
+  DeliveryIssue? _issue;
+  bool _manual = false;
+
+  DeliveryStatus get _currentStatus => (
+    issue: _issue,
+    paused: !_running && sync.enabled && _issue != DeliveryIssue.session,
+    retrying: _manual,
+    busy: _busy,
+    hasPeers: _trust.verifiedPeerIds.isNotEmpty,
+  );
+
+  void _publish() {
+    if (!_closed) _status.value = _currentStatus;
+  }
 
   List<RelayClient> _routes = const [];
   Timer? _timer;
@@ -98,27 +127,49 @@ final class JournalChannel {
     if (_closed) return;
     pause();
     await sync.disable();
-    if (!_closed) _delivery.value = DeliveryState.off;
+    if (!_closed) {
+      _issue = null;
+      _delivery.value = DeliveryState.off;
+      _publish();
+    }
   }
 
   /// A temporary suspension invalidates the socket, not the durable queue.
   void pause() {
     if (_closed) return;
     _epoch++;
-    _running = _wake = false;
+    _running = _wake = _manual = false;
     _timer?.cancel();
     unawaited(_disconnect());
     _delivery.value = sync.enabled ? DeliveryState.waiting : DeliveryState.off;
+    _publish();
   }
 
   void resume() {
-    if (_closed || !sync.enabled) return;
+    if (_closed) return;
+    if (!sync.enabled) {
+      _publish();
+      return;
+    }
     _running = _dirty = _refresh = true;
     _retryAt = null;
     if (_delivery.value == DeliveryState.off) {
       _delivery.value = DeliveryState.waiting;
     }
+    _publish();
     _schedule(Duration.zero);
+  }
+
+  /// Bypass the retry delay, never the lifecycle, consent or trust checks.
+  bool retryNow() {
+    if (!_enabled || _busy || _manual || _issue == DeliveryIssue.session) {
+      return false;
+    }
+    _manual = _dirty = _refresh = true;
+    _retryAt = null;
+    _publish();
+    _schedule(Duration.zero);
+    return true;
   }
 
   Future<void> _disconnect() async {
@@ -152,8 +203,15 @@ final class JournalChannel {
     final epoch = _epoch;
     _busy = true;
     _wake = false;
+    _publish();
     var reportExchange = false;
     try {
+      if (_manual) {
+        // Re-open the relay so previously uploaded packets are checked for
+        // receipts even when a live socket's cursor has passed them.
+        await _disconnect();
+        if (!_active(epoch)) return;
+      }
       // Edits still reach the sealed outbox while a disconnected socket
       // backs off, including an offline restart with a cached approval.
       // Even on a healthy long-lived socket, a previously submitted packet
@@ -167,12 +225,26 @@ final class JournalChannel {
       _retryAt = null;
       reportExchange = _analytics.enabled;
       await _exchange(epoch, reportExchange);
-      if (_active(epoch)) _failures = 0;
+      if (_active(epoch)) {
+        _failures = 0;
+        _issue = null;
+      }
     } on Object catch (error) {
       if (!_active(epoch)) return;
       _dirty = _refresh = true;
-      if (error == AuthFailure.unauthorized ||
-          error == SyncFailure.unauthorized) {
+      _issue = switch (error) {
+        AuthFailure.unauthorized ||
+        SyncFailure.unauthorized => DeliveryIssue.session,
+        AuthFailure.conflict => DeliveryIssue.trust,
+        VaultFailure.inaccessible => DeliveryIssue.storage,
+        AuthFailure.unavailable ||
+        AuthFailure.invalid ||
+        SyncFailure() ||
+        IOException() ||
+        TimeoutException() => DeliveryIssue.connection,
+        _ => DeliveryIssue.local,
+      };
+      if (_issue == DeliveryIssue.session) {
         if (reportExchange) {
           unawaited(_analytics.report(SyncResult.unauthorized));
         }
@@ -190,7 +262,8 @@ final class JournalChannel {
       }
       await _disconnect();
     } finally {
-      _busy = false;
+      _busy = _manual = false;
+      _publish();
       if (_enabled) {
         final retry = _retryAt?.difference(DateTime.now());
         _schedule(
@@ -340,6 +413,7 @@ final class JournalChannel {
     sync.revision.removeListener(_changed);
     sync.close();
     _delivery.dispose();
+    _status.dispose();
     unawaited(_disconnect());
   }
 }

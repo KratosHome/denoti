@@ -18,8 +18,13 @@ class _Local extends HttpOverrides {}
 
 class _Vault extends DeviceVault {
   String? value;
+  bool locked = false;
   @override
-  Future<String?> read() async => value;
+  Future<String?> read() async {
+    if (locked) throw StateError('Device is locked');
+    return value;
+  }
+
   @override
   Future<void> write(String value) async => this.value = value;
 }
@@ -38,7 +43,7 @@ Future<void> _until(bool Function() done) async {
 
 typedef _Operation = ({String from, String to, String id});
 
-enum _Drop { queued, ack, settled, cleared, superseded }
+enum _Drop { queued, ack, receipt, settled, cleared, superseded }
 
 /// Loopback-only relay: identity and presence are simulated, but every pair
 /// derives its own key and uses the production HTTP and WebSocket clients.
@@ -123,6 +128,11 @@ class _Network {
   }
 
   void _ack(_Operation op) {
+    if (drop == _Drop.receipt) {
+      // Retain the receipt on the relay while both sockets appear healthy.
+      drop = null;
+      return;
+    }
     final sender = sockets[op.from];
     if (paths[op.from] == '/v2/sync' && sender?.readyState == WebSocket.open) {
       sender!.add(
@@ -687,9 +697,15 @@ void main() {
       expect(sender.db.select('SELECT 1 FROM sync_jobs'), isEmpty);
       expect(sender.has('Unsynced edit'), isTrue);
 
-      sender.db.execute('DROP TRIGGER interrupt_recovery');
       sender.channel.resume();
+      await _until(
+        () => sender.channel.delivery.value == DeliveryState.retrying,
+      );
+      expect(sender.channel.status.value.issue, DeliveryIssue.local);
+      sender.db.execute('DROP TRIGGER interrupt_recovery');
+      expect(sender.channel.retryNow(), isTrue);
       await _until(() => sender.channel.sync.queuedCount == 1);
+      expect(sender.channel.status.value.issue, isNull);
       await receiver.channel.enable();
       await _until(
         () =>
@@ -1162,13 +1178,167 @@ void main() {
   );
 
   test(
+    'Manual retry bypasses backoff once and preserves the offline edit',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      final channel = sender.channel;
+      sender.api.offline = true;
+      sender.store.putArea(_reading);
+      await channel.enable();
+      await _until(() => channel.delivery.value == DeliveryState.retrying);
+      expect(channel.status.value.issue, DeliveryIssue.connection);
+      expect(channel.status.value.retrying, isFalse);
+      expect(channel.status.value.hasPeers, isTrue);
+      expect(channel.sync.pendingCount, 1);
+      expect(net.upgrades, 0);
+
+      final check = sender.api.block = Completer<void>();
+      sender.api.offline = false;
+      expect(channel.retryNow(), isTrue);
+      expect(channel.retryNow(), isFalse);
+      await _until(() => sender.api.checking || !channel.status.value.retrying);
+      expect(sender.api.checking, isTrue);
+      expect(channel.status.value.busy, isTrue);
+      expect(channel.status.value.retrying, isTrue);
+      expect(channel.retryNow(), isFalse);
+      expect(channel.sync.pendingCount, 1);
+      check.complete();
+      await _until(
+        () => channel.sync.queuedCount == 1 && !channel.status.value.retrying,
+      );
+      expect(channel.status.value.issue, isNull);
+      expect(net.upgrades, 1);
+      expect(net.changes, hasLength(1));
+      await receiver.channel.enable();
+      await _until(
+        () => receiver.has('Reading') && channel.sync.pendingCount == 0,
+      );
+      expect(net.deliveries, net.changes);
+    }),
+  );
+
+  test(
+    'Manual retry reopens a stale socket to recover a missed receipt once',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      final channel = sender.channel;
+      for (final client in clients) {
+        await client.channel.enable();
+      }
+      await _until(() => channel.delivery.value == DeliveryState.online);
+      net.drop = _Drop.receipt;
+      sender.store.putArea(_reading);
+      await _until(
+        () =>
+            net.drop == null &&
+            channel.sync.queuedCount == 1 &&
+            !channel.status.value.busy,
+      );
+      final op = net.receipts.keys.single;
+      expect(receiver.has('Reading'), isTrue);
+      expect(net.upgrades, 2);
+      expect(channel.retryNow(), isTrue);
+      await _until(
+        () =>
+            channel.sync.pendingCount == 0 &&
+            channel.sync.settlementCount == 0 &&
+            !channel.status.value.retrying,
+      );
+      expect(net.upgrades, 3);
+      expect(net.changes, [op.id, op.id]);
+      expect(net.deliveries, [op.id]);
+      expect(net.settled, [op.id]);
+      expect(net.receipts, isEmpty);
+      expect(channel.status.value.issue, isNull);
+    }),
+  );
+
+  test(
+    'Pausing an in-flight retry prevents a stale connection until resume',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first;
+      final channel = sender.channel;
+      sender.api.offline = true;
+      await channel.enable();
+      await _until(() => channel.delivery.value == DeliveryState.retrying);
+      sender.api.offline = false;
+      final check = sender.api.block = Completer<void>();
+      expect(channel.retryNow(), isTrue);
+      await _until(() => sender.api.checking);
+      channel.pause();
+      expect(channel.status.value.paused, isTrue);
+      expect(channel.status.value.retrying, isFalse);
+      expect(channel.retryNow(), isFalse);
+      check.complete();
+      await _until(() => !sender.api.checking);
+      expect(net.upgrades, 0);
+      expect(channel.retryNow(), isFalse);
+      channel.resume();
+      await _until(() => net.sockets.containsKey(sender.id));
+      expect(channel.status.value.paused, isFalse);
+      expect(channel.status.value.issue, isNull);
+      expect(net.upgrades, 1);
+    }),
+  );
+
+  test(
+    'A changed device key is a trust failure and keeps pending edits local',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first;
+      final here = net.devices[sender.id]!;
+      net.devices[sender.id] = TrustDevice(
+        id: here.id,
+        platform: here.platform,
+        publicKey: net.devices[clients.last.id]!.publicKey,
+        trusted: true,
+      );
+      sender.store.putArea(_reading);
+      await sender.channel.enable();
+      await _until(() => sender.channel.status.value.issue != null);
+      expect(sender.channel.status.value.issue, DeliveryIssue.trust);
+      expect(sender.channel.status.value.hasPeers, isFalse);
+      expect(sender.channel.sync.pendingCount, 1);
+      expect(net.upgrades, 0);
+    }),
+  );
+
+  test(
+    'A locked credential vault can be retried after local queue restoration',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first;
+      await sender.channel.enable();
+      await sender.restoreOffline();
+      sender.vault.locked = true;
+      await _until(
+        () => sender.channel.delivery.value == DeliveryState.retrying,
+      );
+      expect(sender.channel.status.value.issue, DeliveryIssue.storage);
+      expect(sender.api.rotations, 0);
+      sender.vault.locked = false;
+      expect(sender.channel.retryNow(), isTrue);
+      await _until(
+        () =>
+            net.sockets.containsKey(sender.id) &&
+            !sender.channel.status.value.retrying,
+      );
+      expect(sender.channel.status.value.issue, isNull);
+      expect(sender.api.rotations, 1);
+    }),
+  );
+
+  test(
     'Disabled, revoked and detached sessions cannot open a stale connection',
     () => _withPeers(2, (net, clients) async {
       final sender = clients.first;
+      expect(sender.channel.retryNow(), isFalse);
       sender.api.block = Completer();
       await sender.channel.enable();
       await _until(() => sender.api.checking);
+      expect(sender.channel.status.value.busy, isTrue);
+      expect(sender.channel.status.value.retrying, isFalse);
+      expect(sender.channel.retryNow(), isFalse);
       await sender.channel.disable();
+      expect(sender.channel.retryNow(), isFalse);
       sender.api.block!.complete();
       await _until(() => !sender.api.checking);
       expect(net.upgrades, 0);
@@ -1178,8 +1348,11 @@ void main() {
       await _until(
         () => sender.channel.delivery.value == DeliveryState.unauthorized,
       );
+      expect(sender.channel.status.value.issue, DeliveryIssue.session);
+      expect(sender.channel.retryNow(), isFalse);
       expect(net.upgrades, 0);
       sender.channel.close();
+      expect(sender.channel.retryNow(), isFalse);
       sender.store.putArea(_reading);
       expect(net.changes, isEmpty);
     }),

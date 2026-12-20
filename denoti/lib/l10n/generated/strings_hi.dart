@@ -274,6 +274,50 @@ class StringsHi extends Strings {
   String get syncRetrying => 'अपने आप फिर कोशिश होगी';
 
   @override
+  String get syncLastExchange => 'पिछला सफल सिंक';
+
+  @override
+  String get syncNever => 'अभी तक सिंक नहीं हुआ';
+
+  @override
+  String get syncQueued => 'इनमें से सर्वर पर';
+
+  @override
+  String get syncExpires => 'अगली समाप्ति तिथि';
+
+  @override
+  String get syncNoPackets => 'कतार खाली है';
+
+  @override
+  String get syncRecovering => 'दोबारा मिलान हो रहा है';
+
+  @override
+  String get syncFailed => 'सिंक नहीं हो सका';
+
+  @override
+  String get syncConnectionError =>
+      'अपना इंटरनेट कनेक्शन जाँचें और देखें कि सर्वर उपलब्ध है या नहीं।';
+
+  @override
+  String get syncLocalError => 'इस डिवाइस पर बदलाव तैयार नहीं हो सके।';
+
+  @override
+  String get syncNow => 'अभी सिंक करें';
+
+  @override
+  String get syncServerMissing => 'इस संस्करण में सिंक सर्वर सेट अप नहीं है।';
+
+  @override
+  String get syncNeedsPeer => 'एक और डिवाइस जोड़ें और कोड मिलाएँ।';
+
+  @override
+  String get syncWaitingDelivery => 'डिलीवरी की पुष्टि का इंतज़ार है';
+
+  @override
+  String get syncReconcileHint =>
+      'बदलाव रखने की अवधि पूरी हो गई है। Denoti नए बदलाव दोबारा भेजेगा।';
+
+  @override
   String get analyticsTitle => 'तकनीकी विश्लेषण';
 
   @override

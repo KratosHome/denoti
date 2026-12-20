@@ -31,6 +31,13 @@ typedef ChangeSealer = Future<Uint8List> Function(
   String operationId,
   Uint8List plaintext,
 );
+typedef SyncDeliveryStats = ({
+  DateTime? lastExchangeAt,
+  int pending,
+  int queued,
+  DateTime? expiresAt,
+  bool recovering,
+});
 typedef _Clock = Map<String, int>;
 typedef _Record = ({String id, String local, int revision, _Clock clock});
 typedef _Heads = Map<String, List<SyncVariant>>;
@@ -138,6 +145,42 @@ class JournalSync {
   int get pendingCount => _outbox.pendingCount + _exchange.pending();
   int pendingFor(String peerId) =>
       _outbox.pendingFor(peerId) + _exchange.pending(peerId);
+
+  /// Only a server-confirmed lease has a user-visible expiry. A local retry
+  /// deadline can still trigger recovery after a lost queue response.
+  SyncDeliveryStats get deliveryStats => _guarded(() {
+    final jobs = _exchange.pending();
+    final row = _db
+        .select(
+          '''
+      SELECT count(*) AS pending,
+        count(*) FILTER (WHERE queued_until > ?3) AS queued,
+        min(queued_until) FILTER (WHERE queued_until > ?3) AS expires_at,
+        min(COALESCE(queued_until,attempt_until)) <= ?3 AS expired,
+        EXISTS(SELECT 1 FROM sync_replacements
+          WHERE profile_id=?1 AND local_device_id=?2) AS replacing,
+        (SELECT last_exchange_at FROM sync_delivery_status
+          WHERE profile_id=?1 AND local_device_id=?2) AS last_exchange_at
+      FROM sync_pending WHERE profile_id=?1 AND local_device_id=?2
+    ''',
+          [profileId, deviceId, DateTime.now().millisecondsSinceEpoch],
+        )
+        .single;
+    DateTime? utc(String column) {
+      final value = row[column] as int?;
+      return value == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(value, isUtc: true);
+    }
+
+    return (
+      lastExchangeAt: utc('last_exchange_at'),
+      pending: (row['pending'] as int) + jobs,
+      queued: row['queued'] as int,
+      expiresAt: utc('expires_at'),
+      recovering: row['expired'] == 1 || row['replacing'] == 1,
+    );
+  });
 
   static _Clock _clock(Row row) =>
       Map<String, int>.from(jsonDecode(row['clock'] as String) as Map);
@@ -414,9 +457,12 @@ class JournalSync {
     _notify();
   }
 
-  void _commit(void Function() action) {
+  void _commit(void Function() action) =>
+      _guarded(() => _store._transaction(action));
+
+  T _guarded<T>(T Function() action) {
     try {
-      _store._transaction(action);
+      return action();
     } on SqliteException catch (error) {
       // The underlying exception includes SQL parameters with private text.
       throw SqliteException(
@@ -468,6 +514,7 @@ class JournalSync {
           throw StateError('Unknown local revision');
         }
         _apply(record, change, digest);
+        _outbox.recordExchange();
         applied = true;
       });
       if (applied) _notify();

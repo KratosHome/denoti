@@ -274,6 +274,53 @@ class StringsNl extends Strings {
   String get syncRetrying => 'Automatisch opnieuw proberen';
 
   @override
+  String get syncLastExchange => 'Laatste geslaagde synchronisatie';
+
+  @override
+  String get syncNever => 'Nog niet gesynchroniseerd';
+
+  @override
+  String get syncQueued => 'Waarvan op de server';
+
+  @override
+  String get syncExpires => 'Eerstvolgende vervaldatum';
+
+  @override
+  String get syncNoPackets => 'Wachtrij leeg';
+
+  @override
+  String get syncRecovering => 'Opnieuw controleren';
+
+  @override
+  String get syncFailed => 'Synchronisatie mislukt';
+
+  @override
+  String get syncConnectionError =>
+      'Controleer je internetverbinding en of de server bereikbaar is.';
+
+  @override
+  String get syncLocalError =>
+      'De wijzigingen konden niet op dit apparaat worden voorbereid.';
+
+  @override
+  String get syncNow => 'Nu synchroniseren';
+
+  @override
+  String get syncServerMissing =>
+      'Voor deze versie is geen synchronisatieserver ingesteld.';
+
+  @override
+  String get syncNeedsPeer =>
+      'Verbind een ander apparaat en vergelijk de codes.';
+
+  @override
+  String get syncWaitingDelivery => 'Wachten op ontvangstbevestiging';
+
+  @override
+  String get syncReconcileHint =>
+      'De bewaartermijn is verstreken. Denoti verstuurt de laatste wijzigingen opnieuw.';
+
+  @override
   String get analyticsTitle => 'Technische analyse';
 
   @override

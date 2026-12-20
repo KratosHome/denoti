@@ -273,6 +273,52 @@ class StringsPl extends Strings {
   String get syncRetrying => 'Automatyczna ponowna próba';
 
   @override
+  String get syncLastExchange => 'Ostatnia udana synchronizacja';
+
+  @override
+  String get syncNever => 'Jeszcze nie synchronizowano';
+
+  @override
+  String get syncQueued => 'W tym na serwerze';
+
+  @override
+  String get syncExpires => 'Najbliższy termin wygaśnięcia';
+
+  @override
+  String get syncNoPackets => 'Kolejka jest pusta';
+
+  @override
+  String get syncRecovering => 'Ponowne sprawdzanie';
+
+  @override
+  String get syncFailed => 'Synchronizacja nie powiodła się';
+
+  @override
+  String get syncConnectionError =>
+      'Sprawdź połączenie z internetem i dostępność serwera.';
+
+  @override
+  String get syncLocalError =>
+      'Nie udało się przygotować zmian na tym urządzeniu.';
+
+  @override
+  String get syncNow => 'Synchronizuj teraz';
+
+  @override
+  String get syncServerMissing =>
+      'W tej wersji nie skonfigurowano serwera synchronizacji.';
+
+  @override
+  String get syncNeedsPeer => 'Połącz kolejne urządzenie i porównaj kody.';
+
+  @override
+  String get syncWaitingDelivery => 'Oczekiwanie na potwierdzenie dostarczenia';
+
+  @override
+  String get syncReconcileHint =>
+      'Okres przechowywania minął. Denoti ponownie wyśle aktualne zmiany.';
+
+  @override
   String get analyticsTitle => 'Analityka techniczna';
 
   @override

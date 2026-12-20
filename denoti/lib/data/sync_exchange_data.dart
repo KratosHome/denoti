@@ -179,8 +179,13 @@ class _ExchangeData {
       0;
 
   void deactivate() {
-    if (!enabled) return;
+    if (owner._closed) return;
     owner._commit(() {
+      db.execute(
+        'DELETE FROM sync_delivery_status WHERE profile_id=? AND local_device_id=?',
+        [owner.profileId, deviceId],
+      );
+      if (!enabled) return;
       db.execute('DELETE FROM sync_consent WHERE scope=?', [scope]);
       cancel(null);
       owner._outbox.clear();
@@ -768,6 +773,7 @@ class _ExchangeData {
         }
         if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer);
+          owner._outbox.recordExchange();
           applied = true;
         }
       }

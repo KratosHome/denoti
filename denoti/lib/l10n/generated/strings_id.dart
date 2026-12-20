@@ -273,6 +273,52 @@ class StringsId extends Strings {
   String get syncRetrying => 'Akan mencoba lagi secara otomatis';
 
   @override
+  String get syncLastExchange => 'Sinkronisasi terakhir yang berhasil';
+
+  @override
+  String get syncNever => 'Belum pernah disinkronkan';
+
+  @override
+  String get syncQueued => 'Di antaranya di server';
+
+  @override
+  String get syncExpires => 'Masa simpan terdekat berakhir';
+
+  @override
+  String get syncNoPackets => 'Antrean kosong';
+
+  @override
+  String get syncRecovering => 'Memeriksa ulang';
+
+  @override
+  String get syncFailed => 'Sinkronisasi gagal';
+
+  @override
+  String get syncConnectionError =>
+      'Periksa koneksi internet dan pastikan server dapat diakses.';
+
+  @override
+  String get syncLocalError =>
+      'Perubahan tidak dapat disiapkan di perangkat ini.';
+
+  @override
+  String get syncNow => 'Sinkronkan sekarang';
+
+  @override
+  String get syncServerMissing =>
+      'Server sinkronisasi belum diatur untuk versi ini.';
+
+  @override
+  String get syncNeedsPeer => 'Hubungkan perangkat lain dan cocokkan kodenya.';
+
+  @override
+  String get syncWaitingDelivery => 'Menunggu konfirmasi penerimaan';
+
+  @override
+  String get syncReconcileHint =>
+      'Masa penyimpanan telah berakhir. Denoti akan mengirim ulang perubahan terbaru.';
+
+  @override
   String get analyticsTitle => 'Analitik teknis';
 
   @override

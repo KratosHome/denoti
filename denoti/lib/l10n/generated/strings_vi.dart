@@ -274,6 +274,52 @@ class StringsVi extends Strings {
   String get syncRetrying => 'Sẽ tự động thử lại';
 
   @override
+  String get syncLastExchange => 'Lần đồng bộ thành công gần nhất';
+
+  @override
+  String get syncNever => 'Chưa từng đồng bộ';
+
+  @override
+  String get syncQueued => 'Trong đó có trên máy chủ';
+
+  @override
+  String get syncExpires => 'Hạn lưu trữ gần nhất';
+
+  @override
+  String get syncNoPackets => 'Hàng đợi trống';
+
+  @override
+  String get syncRecovering => 'Đang đối chiếu lại';
+
+  @override
+  String get syncFailed => 'Không thể đồng bộ';
+
+  @override
+  String get syncConnectionError =>
+      'Kiểm tra kết nối Internet và xem máy chủ có hoạt động không.';
+
+  @override
+  String get syncLocalError =>
+      'Không thể chuẩn bị các thay đổi trên thiết bị này.';
+
+  @override
+  String get syncNow => 'Đồng bộ ngay';
+
+  @override
+  String get syncServerMissing =>
+      'Bản dựng này chưa được cấu hình máy chủ đồng bộ.';
+
+  @override
+  String get syncNeedsPeer => 'Kết nối thêm một thiết bị và đối chiếu mã.';
+
+  @override
+  String get syncWaitingDelivery => 'Đang chờ xác nhận đã nhận';
+
+  @override
+  String get syncReconcileHint =>
+      'Đã hết thời hạn lưu trữ. Denoti sẽ gửi lại các thay đổi mới nhất.';
+
+  @override
   String get analyticsTitle => 'Phân tích kỹ thuật';
 
   @override

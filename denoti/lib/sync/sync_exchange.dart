@@ -76,6 +76,11 @@ final class SyncOutbox {
       _ensureExpiry(db, 'sync_pending');
       queue._ensureSettlements();
       db.execute('''
+        CREATE TABLE IF NOT EXISTS sync_delivery_status (
+          profile_id TEXT NOT NULL, local_device_id TEXT NOT NULL,
+          last_exchange_at INTEGER NOT NULL,
+          PRIMARY KEY(profile_id, local_device_id)
+        ) WITHOUT ROWID;
         CREATE INDEX IF NOT EXISTS sync_pending_delivery
         ON sync_pending(profile_id, local_device_id, device_id, sequence);
         CREATE INDEX IF NOT EXISTS sync_pending_expiry
@@ -215,34 +220,30 @@ final class SyncOutbox {
     return _db.updatedRows == 1;
   });
 
-  /// Replace a delivered envelope with a cleanup request in one commit.
-  /// Neither the journal content nor the encrypted receipt is retained here.
-  bool _confirm(String deviceId, String id, bool inFlight) => _storage(() {
+  /// Part of the same commit as accepting a change or its verified receipt.
+  void recordExchange() => _storage(() {
+    if (!_attached) return;
+    if (_db.autocommit) throw StateError('Expected a journal transaction');
+    _db.execute(
+      '''
+      INSERT INTO sync_delivery_status(profile_id,local_device_id,last_exchange_at)
+      VALUES(?,?,?) ON CONFLICT(profile_id,local_device_id)
+      DO UPDATE SET last_exchange_at=excluded.last_exchange_at
+    ''',
+      [..._ids, DateTime.now().millisecondsSinceEpoch],
+    );
+    if (_db.updatedRows != 1) throw StateError('Missing exchange timestamp');
+  });
+
+  bool _acceptReceipt(bool Function() retire) => _storage(() {
     if (!_db.autocommit) return false;
-    final keys = [..._ids, deviceId, id];
-    final fallbackExpiry = DateTime.now()
-        .add(const Duration(days: 30))
-        .millisecondsSinceEpoch;
     _db.execute('BEGIN IMMEDIATE');
     try {
-      _db.execute(
-        '''
-        INSERT INTO sync_settlements
-          (profile_id, local_device_id, device_id, operation_id, expires_at)
-        SELECT ?, ?, device_id, operation_id, COALESCE(queued_until, ?)
-          FROM $_table WHERE $_scope AND device_id = ? AND operation_id = ?
-            AND (queued_until IS NOT NULL OR ? = 1)
-      ''',
-        [..._settlementIds, fallbackExpiry, ...keys, inFlight ? 1 : 0],
-      );
-      if (_db.updatedRows != 1) {
+      if (!retire()) {
         _db.execute('ROLLBACK');
         return false;
       }
-      _db.execute('''
-        DELETE FROM $_table WHERE $_scope AND device_id = ? AND operation_id = ?
-      ''', keys);
-      if (_db.updatedRows != 1) throw StateError('Missing sync packet');
+      recordExchange();
       _db.execute('COMMIT');
       return true;
     } catch (_) {
@@ -250,6 +251,32 @@ final class SyncOutbox {
       rethrow;
     }
   });
+
+  /// Replace a delivered envelope with a cleanup request in one commit.
+  /// Neither the journal content nor the encrypted receipt is retained here.
+  bool _confirm(String deviceId, String id, bool inFlight) =>
+      _acceptReceipt(() {
+        final keys = [..._ids, deviceId, id];
+        final fallbackExpiry = DateTime.now()
+            .add(const Duration(days: 30))
+            .millisecondsSinceEpoch;
+        _db.execute(
+          '''
+      INSERT INTO sync_settlements
+        (profile_id, local_device_id, device_id, operation_id, expires_at)
+      SELECT ?, ?, device_id, operation_id, COALESCE(queued_until, ?)
+        FROM $_table WHERE $_scope AND device_id = ? AND operation_id = ?
+          AND (queued_until IS NOT NULL OR ? = 1)
+    ''',
+          [..._settlementIds, fallbackExpiry, ...keys, inFlight ? 1 : 0],
+        );
+        if (_db.updatedRows != 1) return false;
+        _db.execute('''
+      DELETE FROM $_table WHERE $_scope AND device_id = ? AND operation_id = ?
+    ''', keys);
+        if (_db.updatedRows != 1) throw StateError('Missing sync packet');
+        return true;
+      });
 
   void enqueue({
     required String deviceId,
@@ -418,16 +445,17 @@ final class SyncOutbox {
         if (!connected() || ack != (deviceId: deviceId, operationId: id)) {
           break;
         }
-        _storage(
-          () => _db.execute(
+        final confirmed = _acceptReceipt(() {
+          _db.execute(
             '''
             DELETE FROM $_table WHERE $_scope AND device_id = ?
               AND sequence = ? AND operation_id = ? AND ciphertext = ?
           ''',
             [..._ids, deviceId, sequence, id, ciphertext],
-          ),
-        );
-        if (_db.updatedRows == 0) break;
+          );
+          return _db.updatedRows == 1;
+        });
+        if (!confirmed) break;
         saved++;
       }
       return saved;

@@ -273,6 +273,51 @@ class StringsEn extends Strings {
   String get syncRetrying => 'Will retry automatically';
 
   @override
+  String get syncLastExchange => 'Last successful sync';
+
+  @override
+  String get syncNever => 'No sync yet';
+
+  @override
+  String get syncQueued => 'Of these, on the server';
+
+  @override
+  String get syncExpires => 'Next expiry';
+
+  @override
+  String get syncNoPackets => 'Queue empty';
+
+  @override
+  String get syncRecovering => 'Rechecking changes';
+
+  @override
+  String get syncFailed => 'Sync failed';
+
+  @override
+  String get syncConnectionError =>
+      'Check your internet connection and make sure the server is available.';
+
+  @override
+  String get syncLocalError => 'Couldn’t prepare changes on this device.';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncServerMissing =>
+      'No sync server is configured for this build.';
+
+  @override
+  String get syncNeedsPeer => 'Connect another device and compare the codes.';
+
+  @override
+  String get syncWaitingDelivery => 'Waiting for delivery confirmation';
+
+  @override
+  String get syncReconcileHint =>
+      'The retention period has ended. Denoti will resend the latest changes.';
+
+  @override
   String get analyticsTitle => 'Technical analytics';
 
   @override

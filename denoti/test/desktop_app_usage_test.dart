@@ -171,6 +171,9 @@ void main() {
       await t.choose('app-limit-toggle-editor');
       final updated = await desktop.report(day, next);
       expect((updated['limits'] as List).single['enabled'], isFalse);
+      final idle = await desktop.report(next, DateTime(2026, 12, 23));
+      expect(idle['apps'], isEmpty);
+      expect((idle['limits'] as List).single['areaID'], 'work');
       await t.pumpWidget(const SizedBox.shrink());
       desktop.dispose();
     },

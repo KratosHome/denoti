@@ -224,7 +224,9 @@ test('PostgreSQL deferred delivery', {
     assert.deepEqual(await store.devices(randomUUID(), mac), []);
     assert.equal(await senderIn('/v1/trust', third.token), undefined);
     assert.equal(await senderIn('/v1/devices', third.token), undefined);
-    assert.deepEqual(await senderIn('/v1/trust', devices[1].token), pinned);
+    const { appRules, ...legacy } = pinned;
+    assert.equal(appRules, false);
+    assert.deepEqual(await senderIn('/v1/trust', devices[1].token), legacy);
     assert.deepEqual(await senderIn('/v1/devices', devices[1].token), { id: phone.deviceId, platform: 'ios' });
     assert.equal(await store.enqueue(mac, phone.deviceId, randomUUID(), change), null);
     assert.deepEqual(await store.pendingSenders(mac), [phone.deviceId]);

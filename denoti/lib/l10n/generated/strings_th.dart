@@ -1116,6 +1116,44 @@ class StringsTh extends Strings {
   String get appTimeAllApps => 'แอปทั้งหมด';
 
   @override
+  String get appRules => 'กฎที่ใช้ร่วมกัน';
+
+  @override
+  String get appRuleName => 'ชื่อกฎ';
+
+  @override
+  String get appRuleCreate => 'สร้างกฎที่ใช้ร่วมกัน';
+
+  @override
+  String get appRuleUse => 'ใช้กฎ';
+
+  @override
+  String get appRulesHint =>
+      'ชื่อกฎ ขีดจำกัดเวลา การเตือน และการเชื่อมโยงกับไดอารีจะซิงค์ระหว่างอุปกรณ์ที่ยืนยันแล้ว เลือกแอปแยกกันในแต่ละอุปกรณ์ เวลาใช้งานและการตั้งค่าการบล็อกจะอยู่ในอุปกรณ์แต่ละเครื่องเท่านั้น';
+
+  @override
+  String get appRuleStop => 'ยกเลิกการเชื่อมโยงแอป';
+
+  @override
+  String get appRuleStopHint => 'การตั้งค่าปัจจุบันจะยังอยู่ในอุปกรณ์นี้';
+
+  @override
+  String get appRuleDelete => 'ลบกฎนี้ออกจากทุกอุปกรณ์ไหม';
+
+  @override
+  String get appRulePending => 'ตรวจสอบการเปลี่ยนแปลง';
+
+  @override
+  String get appRulesUpdate =>
+      'หากต้องการใช้กฎร่วมกัน ให้อัปเดต Denoti บนอุปกรณ์ทั้งสองเครื่องและบนเซิร์ฟเวอร์';
+
+  @override
+  String get appRulesOffline => 'เปิดการซิงค์ไดอารีเพื่อใช้กฎร่วมกัน';
+
+  @override
+  String get appRulePrivate => 'ไม่สามารถแชร์การเชื่อมโยงนี้กับอุปกรณ์อื่นได้';
+
+  @override
   String get appLimits => 'ขีดจำกัดเวลา';
 
   @override

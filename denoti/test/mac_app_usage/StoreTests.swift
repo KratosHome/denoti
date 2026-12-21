@@ -134,7 +134,15 @@ struct StoreTests {
     try store.setLimit(codec.decode(codec.encode(daily)) as! [String: Any])
     let dayLimit = try checkLimit("a", on: midnight, used: 2000)
     precondition(dayLimit["name"] as? String == "Tie" && dayLimit["minutes"] as? Int64 == 60)
-    _ = try checkLimit("a", on: date(4, 2), used: 0)
+    try store.setLink(bundleID: "a", areaID: "work", planID: nil)
+    let linkedArea = try checkLimit("a", on: date(4, 2), used: 0)
+    precondition(linkedArea["areaID"] as? String == "work" && linkedArea["planID"] == nil)
+    try store.setLink(bundleID: "a", areaID: nil, planID: 7)
+    let linkedPlan = try checkLimit("a", on: date(4, 2), used: 0)
+    precondition(linkedPlan["areaID"] == nil && linkedPlan["planID"] as? Int64 == 7)
+    try store.setLink(bundleID: "a", areaID: nil, planID: nil)
+    let unlinked = try checkLimit("a", on: date(4, 2), used: 0)
+    precondition(unlinked["areaID"] == nil && unlinked["planID"] == nil)
     let weekly: [String: Any] = ["id": "a", "period": "week", "minutes": 10080, "enabled": true]
     try store.setLimit(weekly)
     _ = try checkLimit("a", on: date(4, 6), used: 5500) // Sunday still includes March 31.

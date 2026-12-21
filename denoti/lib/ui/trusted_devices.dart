@@ -108,7 +108,7 @@ extension _TrustedDevices on _AccountPageState {
     if (await _confirm(
       title: _name(peer),
       details: sync != null && sync.enabled
-          ? '${s.trustCodeInfo}\n\n${s.syncNewDevices}\n\n${s.syncScope}\n\n${s.syncExcluded}\n\n${_syncTerms(s, sync)}'
+          ? '${s.trustCodeInfo}\n\n${s.syncNewDevices}\n\n${s.syncScope}\n\n${s.appRulesHint}\n\n${s.syncExcluded}\n\n${_syncTerms(s, sync)}'
           : s.trustCodeInfo,
       code: code,
       action: s.trustMatch,
@@ -170,7 +170,7 @@ extension _TrustedDevices on _AccountPageState {
     final accepted = await _confirm(
       title: s.sync,
       details:
-          '$peers\n\n${s.syncScope}\n\n${s.syncExcluded}\n\n${s.syncNewDevices}\n\n${s.syncQueueTerms}',
+          '$peers\n\n${s.syncScope}\n\n${s.appRulesHint}\n\n${s.syncExcluded}\n\n${s.syncNewDevices}\n\n${s.syncQueueTerms}',
       action: channel.sync.enabled ? s.syncQueueConsent : s.syncStart,
     );
     if (!accepted || !mounted || !identical(channel, _session._channel)) return;

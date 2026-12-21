@@ -647,7 +647,7 @@ void main() {
     skip: credentials == null ? 'Run npm run test:client from backend/' : false,
   );
   test(
-    'Opted-in editors synchronize a baseline, offline changes, linked notes and a remote pause',
+    'Opted-in editors synchronize a baseline, offline app rules, linked notes and a remote pause',
     () {
       return HttpOverrides.runWithHttpOverrides(() async {
         final (phone, desktop) = await pairedJournals(credentials!);
@@ -741,16 +741,41 @@ void main() {
           const Duration(minutes: 7),
         );
         expect(phone.store.pendingWorkTimers(now), isEmpty);
+        expect(phone.sync.hasAppRulePeers, isTrue);
+        expect(desktop.sync.hasAppRulePeers, isTrue);
         desktop.channel.pause();
+        const settings = <String, Object>{
+          'period': 'day',
+          'minutes': 40,
+          'enabled': true,
+          'notifyBefore': 5,
+        };
+        final rule = phone.sync.saveAppRule(
+          name: 'Focus',
+          settings: settings,
+          areaId: 'work',
+        );
+        phone.sync.bindAppRule('localOnlyId', rule);
         phone.store.save(day, (mood: 5, note: 'Saved offline'));
         await until(() => phone.sync.pendingCount > 0);
         await phone.reopen();
         expect(phone.sync.enabled, isTrue);
+        expect(phone.sync.boundAppRule('localOnlyId')?.id, rule.id);
         desktop.channel.resume();
         await exchanged(
           () =>
+              desktop.sync.appRules.isNotEmpty &&
               desktop.store.readBetween(day, day)[day]?.note == 'Saved offline',
         );
+        final received = desktop.sync.appRules.single;
+        expect(received.id, rule.id);
+        expect(received.name, 'Focus');
+        expect(received.areaId, 'work');
+        expect(received.settings, settings);
+        expect(desktop.sync.boundAppRule('localOnlyId'), isNull);
+        desktop.sync.deleteAppRule(received.id);
+        await exchanged(() => phone.sync.appRules.isEmpty);
+        expect(phone.sync.boundAppRule('localOnlyId'), isNull);
         expect(phone.store.readDraft(day)!.entry.note, 'Private unsaved draft');
         expect(desktop.store.notes(), hasLength(1));
         expect(phone.store.analyticsEnabled(phone.auth.origin), isFalse);

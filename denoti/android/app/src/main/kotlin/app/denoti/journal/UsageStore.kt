@@ -76,6 +76,14 @@ internal class UsageStore(private val context: Context) :
         id
     }
 
+    private fun linkFields(id: String): Map<String, Any?> {
+        val link = prefs.getString("link:$id", null)
+        return mapOf(
+            "planID" to link?.takeIf { it.startsWith("plan:") }?.substringAfter(':')?.toLongOrNull(),
+            "areaID" to link?.takeIf { it.startsWith("area:") }?.substringAfter(':')
+        )
+    }
+
     fun report(from: Long, to: Long, force: Boolean): Map<String, Any> {
         require(from < to)
         val limits = refresh(force)
@@ -90,12 +98,9 @@ internal class UsageStore(private val context: Context) :
             }
         }
         val apps = grouped.map { (id, days) ->
-            val link = prefs.getString("link:$id", null)
             mapOf(
-                "bundleID" to id, "name" to name(id), "days" to days, "milliseconds" to days.values.sum(),
-                "planID" to link?.takeIf { it.startsWith("plan:") }?.substringAfter(':')?.toLongOrNull(),
-                "areaID" to link?.takeIf { it.startsWith("area:") }?.substringAfter(':')
-            )
+                "bundleID" to id, "name" to name(id), "days" to days, "milliseconds" to days.values.sum()
+            ) + linkFields(id)
         }.sortedByDescending { it["milliseconds"] as Long }
         check(UsageChannel.allowed(context))
         return mapOf("enabled" to true, "apps" to apps, "limits" to limits)
@@ -177,7 +182,7 @@ internal class UsageStore(private val context: Context) :
                 "id" to id, "name" to name, "enabled" to rule.enabled, "period" to rule.period,
                 "minutes" to rule.minutes, "start" to rule.start, "end" to rule.end,
                 "notifyBefore" to rule.lead, "usedMs" to ms
-            )
+            ) + linkFields(id)
         }
         if (restored) prefs.edit().remove("revoked").apply()
         return result

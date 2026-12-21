@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'app_usage_limits.dart' show ruleSummary;
 import 'area_style.dart';
 import 'plans_page.dart' show planScheduleLabel;
 import 'protection.dart';
@@ -129,7 +130,9 @@ ProtectionController? _protection(BuildContext context) =>
 String _shortId(String id) => id.split('-').first.toUpperCase();
 
 String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
-  'name' => s.syncAreaName,
+  'name' => conflict.kind == 'appRule' ? s.appRuleName : s.syncAreaName,
+  'limit' => s.appLimit,
+  'link' => s.appTimeLink,
   'icon' => s.syncAreaIcon,
   'question' => s.syncAreaQuestion,
   'scale' => s.areaScale,
@@ -214,6 +217,14 @@ String _displayValue(
 
   try {
     switch (field) {
+      case 'limit':
+        return ruleSummary(
+          s,
+          Map<String, Object>.from(jsonDecode(text) as Map),
+        );
+      case 'link':
+        final parts = text.split(':');
+        return reference(parts.first, parts.last);
       case 'color':
         return taskColorLabel(s, int.parse(text));
       case 'scale':

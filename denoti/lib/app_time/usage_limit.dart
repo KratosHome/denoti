@@ -58,6 +58,8 @@ final class UsageLimit {
     this.restricted = false,
     this.name,
     this.usedMs,
+    this.areaId,
+    this.planId,
   }) : assert((period == null) != (custom == null));
 
   final String id;
@@ -74,6 +76,9 @@ final class UsageLimit {
   // Screen Time renders both fields in native views.
   final String? name;
   final int? usedMs;
+  // Local report fields only. A saved limit can outlive the chart selection.
+  final String? areaId;
+  final int? planId;
 
   DateTimeRange range(DateTime today) {
     if (custom != null) return custom!;
@@ -141,6 +146,8 @@ final class UsageLimit {
           custom: custom,
           name: row['name'] as String?,
           usedMs: row['usedMs'] as int?,
+          areaId: row['areaID'] as String?,
+          planId: row['planID'] as int?,
         );
       }
     }

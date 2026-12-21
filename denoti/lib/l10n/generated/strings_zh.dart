@@ -1052,6 +1052,43 @@ class StringsZh extends Strings {
   String get appTimeAllApps => '所有应用';
 
   @override
+  String get appRules => '共享规则';
+
+  @override
+  String get appRuleName => '规则名称';
+
+  @override
+  String get appRuleCreate => '创建共享规则';
+
+  @override
+  String get appRuleUse => '应用规则';
+
+  @override
+  String get appRulesHint =>
+      '规则名称、时间限额、提醒和日记关联会在已验证的设备间同步。请在每台设备上单独选择 App。使用时间和屏蔽设置仅保存在各自的设备上。';
+
+  @override
+  String get appRuleStop => '取消关联 App';
+
+  @override
+  String get appRuleStopHint => '当前设置将保留在此设备上。';
+
+  @override
+  String get appRuleDelete => '要从所有设备删除这条规则吗？';
+
+  @override
+  String get appRulePending => '查看更改';
+
+  @override
+  String get appRulesUpdate => '如需共享规则，请更新两台设备和服务器上的 Denoti。';
+
+  @override
+  String get appRulesOffline => '请开启日记同步以共享规则。';
+
+  @override
+  String get appRulePrivate => '此关联无法与其他设备共享。';
+
+  @override
   String get appLimits => '使用时间限额';
 
   @override

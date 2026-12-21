@@ -2164,6 +2164,78 @@ abstract class Strings {
   /// **'All apps'**
   String get appTimeAllApps;
 
+  /// No description provided for @appRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared rules'**
+  String get appRules;
+
+  /// No description provided for @appRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule name'**
+  String get appRuleName;
+
+  /// No description provided for @appRuleCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create shared rule'**
+  String get appRuleCreate;
+
+  /// No description provided for @appRuleUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply rule'**
+  String get appRuleUse;
+
+  /// No description provided for @appRulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule name, time limit, reminders and journal link sync across verified devices. Choose the app separately on each device. Usage time and blocking settings stay on that device.'**
+  String get appRulesHint;
+
+  /// No description provided for @appRuleStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink app'**
+  String get appRuleStop;
+
+  /// No description provided for @appRuleStopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current settings will stay on this device.'**
+  String get appRuleStopHint;
+
+  /// No description provided for @appRuleDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this rule on all devices?'**
+  String get appRuleDelete;
+
+  /// No description provided for @appRulePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get appRulePending;
+
+  /// No description provided for @appRulesUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'To share rules, update Denoti on both devices and the server.'**
+  String get appRulesUpdate;
+
+  /// No description provided for @appRulesOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on journal sync to share rules.'**
+  String get appRulesOffline;
+
+  /// No description provided for @appRulePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'This link can’t be shared with other devices.'**
+  String get appRulePrivate;
+
   /// No description provided for @appLimits.
   ///
   /// In en, this message translates to:

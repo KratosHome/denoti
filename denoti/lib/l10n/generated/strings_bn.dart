@@ -1121,6 +1121,45 @@ class StringsBn extends Strings {
   String get appTimeAllApps => 'সব অ্যাপ';
 
   @override
+  String get appRules => 'শেয়ার করা নিয়ম';
+
+  @override
+  String get appRuleName => 'নিয়মের নাম';
+
+  @override
+  String get appRuleCreate => 'শেয়ার করার জন্য নিয়ম তৈরি করুন';
+
+  @override
+  String get appRuleUse => 'নিয়ম প্রয়োগ করুন';
+
+  @override
+  String get appRulesHint =>
+      'যাচাই করা ডিভাইসগুলোর মধ্যে নিয়মের নাম, সময়সীমা, রিমাইন্ডার ও ডায়েরির লিঙ্ক সিঙ্ক হয়। প্রতিটি ডিভাইসে আলাদাভাবে অ্যাপ বেছে নিন। ব্যবহারের সময় ও ব্লক করার সেটিংস সেই ডিভাইসেই থাকে।';
+
+  @override
+  String get appRuleStop => 'অ্যাপের লিঙ্ক সরান';
+
+  @override
+  String get appRuleStopHint => 'বর্তমান সেটিংস এই ডিভাইসেই থাকবে।';
+
+  @override
+  String get appRuleDelete => 'সব ডিভাইস থেকে নিয়মটি মুছে ফেলবেন?';
+
+  @override
+  String get appRulePending => 'পরিবর্তনগুলো দেখুন';
+
+  @override
+  String get appRulesUpdate =>
+      'নিয়ম শেয়ার করতে দুটি ডিভাইসে ও সার্ভারে Denoti আপডেট করুন।';
+
+  @override
+  String get appRulesOffline => 'নিয়ম শেয়ার করতে ডায়েরি সিঙ্ক চালু করুন।';
+
+  @override
+  String get appRulePrivate =>
+      'এই লিঙ্ক অন্য ডিভাইসের সঙ্গে শেয়ার করা যাবে না।';
+
+  @override
   String get appLimits => 'সময়সীমা';
 
   @override

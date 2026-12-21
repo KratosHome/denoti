@@ -1121,6 +1121,47 @@ class StringsUk extends Strings {
   String get appTimeAllApps => 'Усі застосунки';
 
   @override
+  String get appRules => 'Спільні правила';
+
+  @override
+  String get appRuleName => 'Назва правила';
+
+  @override
+  String get appRuleCreate => 'Створити спільне правило';
+
+  @override
+  String get appRuleUse => 'Застосувати правило';
+
+  @override
+  String get appRulesHint =>
+      'Назва правила, ліміт, нагадування й прив’язка синхронізуються між перевіреними пристроями. Програму вибери окремо на кожному пристрої. Час і блокування залишаються локальними.';
+
+  @override
+  String get appRuleStop => 'Від’єднати програму';
+
+  @override
+  String get appRuleStopHint =>
+      'Поточні налаштування залишаться на цьому пристрої.';
+
+  @override
+  String get appRuleDelete => 'Видалити правило на всіх пристроях?';
+
+  @override
+  String get appRulePending => 'Переглянути зміни';
+
+  @override
+  String get appRulesUpdate =>
+      'Для обміну правилами онови Denoti на обох пристроях і сервері.';
+
+  @override
+  String get appRulesOffline =>
+      'Увімкни синхронізацію щоденника, щоб ділитися правилами.';
+
+  @override
+  String get appRulePrivate =>
+      'Цю прив’язку не можна передати на інші пристрої.';
+
+  @override
   String get appLimits => 'Ліміти часу';
 
   @override

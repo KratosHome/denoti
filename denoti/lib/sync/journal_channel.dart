@@ -47,6 +47,7 @@ final class JournalChannel {
         }
         return trust.verifiedPeerIds;
       },
+      supportsAppRules: trust.supportsAppRules,
       seal: trust.sealChange,
     );
     sync.revision.addListener(_changed);
@@ -307,8 +308,8 @@ final class JournalChannel {
     if (_routes.isEmpty || !_routes.first.connected) {
       await _disconnect();
       if (!_active(epoch)) return;
-      // A peer added since the previous session needs a complete baseline
-      // before receiving later patches or applying remote edits.
+      // Roster changes invalidate the old routes, including when a verified
+      // peer upgrades and needs its first batch of shared app rules.
       await sync.prepare();
       if (!_active(epoch)) return;
       final routes = await _trust.connectApproved(

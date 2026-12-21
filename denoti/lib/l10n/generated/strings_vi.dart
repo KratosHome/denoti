@@ -1123,6 +1123,46 @@ class StringsVi extends Strings {
   String get appTimeAllApps => 'Tất cả ứng dụng';
 
   @override
+  String get appRules => 'Quy tắc dùng chung';
+
+  @override
+  String get appRuleName => 'Tên quy tắc';
+
+  @override
+  String get appRuleCreate => 'Tạo quy tắc dùng chung';
+
+  @override
+  String get appRuleUse => 'Áp dụng quy tắc';
+
+  @override
+  String get appRulesHint =>
+      'Tên quy tắc, giới hạn thời gian, lời nhắc và liên kết với nhật ký được đồng bộ giữa các thiết bị đã xác minh. Hãy chọn ứng dụng riêng trên từng thiết bị. Thời gian sử dụng và cài đặt chặn chỉ được lưu trên thiết bị đó.';
+
+  @override
+  String get appRuleStop => 'Hủy liên kết ứng dụng';
+
+  @override
+  String get appRuleStopHint =>
+      'Các cài đặt hiện tại sẽ được giữ lại trên thiết bị này.';
+
+  @override
+  String get appRuleDelete => 'Xóa quy tắc này trên mọi thiết bị?';
+
+  @override
+  String get appRulePending => 'Xem lại thay đổi';
+
+  @override
+  String get appRulesUpdate =>
+      'Để chia sẻ quy tắc, hãy cập nhật Denoti trên cả hai thiết bị và máy chủ.';
+
+  @override
+  String get appRulesOffline => 'Bật đồng bộ nhật ký để chia sẻ quy tắc.';
+
+  @override
+  String get appRulePrivate =>
+      'Không thể chia sẻ liên kết này với các thiết bị khác.';
+
+  @override
   String get appLimits => 'Giới hạn thời gian';
 
   @override

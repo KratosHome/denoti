@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
+import '../app_time/app_rule_delivery.dart';
 import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
 import '../data/journal_store.dart';
@@ -18,6 +19,7 @@ import 'app_usage_limits.dart';
 import 'area_style.dart';
 import 'segments.dart';
 import 'storage_page.dart' show JournalButton;
+import 'sync_editor.dart';
 import 'work_timer.dart' show formatElapsed;
 
 part 'app_usage_charts.dart';
@@ -97,11 +99,15 @@ class DeviceAppUsage extends StatefulWidget {
     required this.to,
     required this.builder,
     this.desktopUsage,
+    this.sync,
+    this.ruleRevision = 0,
     this.current = true,
   });
 
   final JournalStore store;
   final DesktopUsage? desktopUsage;
+  final JournalSync? sync;
+  final int ruleRevision;
   final DateTime today;
   final DateTime from;
   final DateTime to;
@@ -148,7 +154,8 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
       _day = null;
       _expanded = null;
       _load();
-    } else if (widget.today != oldWidget.today && _limits.isNotEmpty) {
+    } else if (oldWidget.ruleRevision != widget.ruleRevision ||
+        widget.today != oldWidget.today && _limits.isNotEmpty) {
       _load();
     }
   }
@@ -264,7 +271,10 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
     }
   }
 
-  Future<void> _editLink(_Usage app, UsageLink initial) async {
+  Future<void> _editLink(_Usage app, UsageLink initial) =>
+      withSyncEditor(widget.store, () => _changeLink(app, initial));
+
+  Future<void> _changeLink(_Usage app, UsageLink initial) async {
     final link = await chooseUsageLink(
       context,
       widget.store,
@@ -274,33 +284,53 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
     );
     if (!mounted || link == null) return;
     try {
-      final desktop = widget.desktopUsage;
-      final saved = desktop != null
-          ? desktop.setLink(
-              app.bundleID,
-              areaId: link.planId == null ? link.area?.id : null,
-              planId: link.planId,
-            )
-          : await AppTimeAccess.channel
-                .invokeMethod<bool>(
-                  _android ? 'androidSetUsageLink' : 'macSetUsageLink',
-                  {
-                    'bundleID': app.bundleID,
-                    if (link.planId == null) 'areaID': ?link.area?.id,
-                    'planID': ?link.planId,
-                  },
-                )
-                .timeout(
-                  Duration(seconds: _android ? 12 : 3),
-                  onTimeout: () => false,
-                );
+      final sync = widget.sync;
+      final rule = sync?.boundAppRule(app.bundleID);
+      final areaId = link.planId == null ? link.area?.id : null;
+      if (rule != null &&
+          (rule.conflicted ||
+              sync!.appRulePending(app.bundleID) ||
+              link.area?.id == 'love')) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              link.area?.id == 'love'
+                  ? Strings.of(context).appRulePrivate
+                  : Strings.of(context).appRulePending,
+            ),
+          ),
+        );
+        return;
+      }
+      final saved = await writeUsageLink(
+        app.bundleID,
+        desktop: widget.desktopUsage,
+        areaId: areaId,
+        planId: link.planId,
+      );
       if (!mounted) return;
-      if (saved == true) {
+      if (saved) {
+        if (rule != null &&
+            sync!.enabled &&
+            sync.boundAppRule(app.bundleID)?.version == rule.version) {
+          final updated = sync.saveAppRule(
+            id: rule.id,
+            name: rule.name,
+            settings: rule.settings,
+            areaId: areaId,
+            planId: link.planId,
+          );
+          sync.bindAppRule(
+            app.bundleID,
+            updated,
+            alertsAllowed: sync.appRuleAlertsAllowed(app.bundleID),
+          );
+        }
         await _load();
       } else {
         showLinkError(context);
       }
-    } on PlatformException {
+    } on Object {
       if (mounted) showLinkError(context);
     }
   }
@@ -311,6 +341,7 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
       id: id,
       today: widget.today,
       initial: _limits[id],
+      sync: widget.sync,
       label: Row(
         children: [
           _appIcon(id, context.palette),
@@ -334,12 +365,33 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
     bool fromEditor = false,
   }) async {
     if (_savingLimit) return;
+    final app = _apps.where((a) => a.bundleID == settings['id']).firstOrNull;
+    final previous = _limits[settings['id']];
+    final plan = app?.planId ?? previous?.planId;
+    final area = app?.areaId ?? previous?.areaId;
+    final task = plan == null ? null : widget.store.latestPlan(plan);
+    if (settings['appRuleId'] == 'new' &&
+        (plan != null && task == null ||
+            area != null &&
+                !widget.store.listAreas().any(
+                  (a) => a.id == area && a.visible,
+                ))) {
+      showLinkError(context);
+      return;
+    }
     setState(() => _savingLimit = true);
-    final saved = await saveUsageLimit(
-      context,
-      settings,
-      desktop: widget.desktopUsage,
-      fromEditor: fromEditor,
+    final saved = await withSyncEditor(
+      widget.store,
+      () => saveUsageLimit(
+        context,
+        settings,
+        desktop: widget.desktopUsage,
+        sync: widget.sync,
+        previous: previous,
+        areaId: task?.areaId ?? area,
+        planId: plan,
+        fromEditor: fromEditor,
+      ),
     );
     if (mounted && saved) await _load();
     if (mounted) setState(() => _savingLimit = false);
@@ -525,6 +577,7 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
         : UsageLimitsPanel(
             today: widget.today,
             limits: _limits.values,
+            sync: widget.sync,
             busy: _savingLimit,
             appIcon: (id) => _appIcon(id, p),
             onEdit: (limit) => _editLimit(limit.id, limit.name ?? limit.id),

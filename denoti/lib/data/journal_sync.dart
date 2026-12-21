@@ -54,7 +54,8 @@ extension JournalExchange on JournalStore {
     required String deviceId,
     required List<String> Function() peers,
     required ChangeSealer seal,
-  }) => JournalSync._(this, profileId, deviceId, peers, seal);
+    bool Function(String peer)? supportsAppRules,
+  }) => JournalSync._(this, profileId, deviceId, peers, seal, supportsAppRules);
 }
 
 /// One journal connection, with separate delivery state for every local
@@ -66,6 +67,7 @@ class JournalSync {
     this.deviceId,
     this._peers,
     this._seal,
+    this._appRuleSupport,
   ) {
     _store._transaction(() {
       _outbox = SyncOutbox.attached(
@@ -108,6 +110,7 @@ class JournalSync {
   ValueListenable<int> get incomingRevision => _incoming;
   bool get enabled => !_closed && _exchange.enabled;
   bool get queuedDelivery => enabled && _exchange.queuedDelivery;
+  bool get hasAppRulePeers => enabled && _peers().any(_supportsAppRules);
 
   /// Only call after the user accepts temporary storage on the relay.
   Future<void> enable() async {
@@ -125,6 +128,8 @@ class JournalSync {
   final String deviceId;
   final List<String> Function() _peers;
   final ChangeSealer _seal;
+  final bool Function(String peer)? _appRuleSupport;
+  bool _supportsAppRules(String peer) => _appRuleSupport?.call(peer) ?? false;
   late final SyncOutbox _outbox;
   final _revision = ValueNotifier<int>(0);
   bool _closed = false;
@@ -681,6 +686,11 @@ class JournalSync {
         relay.localDeviceId != deviceId ||
         !_peers().contains(relay.deviceId)) {
       return 0;
+    }
+    if (enabled &&
+        !_supportsAppRules(relay.deviceId) &&
+        _exchange._hadRules(relay.deviceId)) {
+      _commit(() => _exchange._retireRules(relay.deviceId));
     }
     final queued = relay.queuedDelivery;
     final saved = await relay.flush(

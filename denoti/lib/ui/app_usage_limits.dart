@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../app_time/app_time_access.dart';
+import '../app_time/app_rule_delivery.dart';
 import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
+import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart' show openAlertSettings;
 import 'app_limit_editor.dart';
 import 'app_theme.dart';
+import 'app_time_links.dart';
+import 'sync_editor.dart';
 import 'work_timer.dart' show formatElapsed;
-
-const _screenTime = OptionalMethodChannel('app.denoti.journal/app-time-limits');
 
 void _error(BuildContext context, {String? message, bool settings = false}) {
   final s = Strings.of(context);
@@ -34,10 +34,20 @@ Future<bool> saveUsageLimit(
   Map<String, Object> settings, {
   bool ios = false,
   DesktopUsage? desktop,
+  JournalSync? sync,
+  String? areaId,
+  int? planId,
+  UsageLimit? previous,
   required bool fromEditor,
 }) async {
   try {
-    final channel = ios ? _screenTime : AppTimeAccess.channel;
+    final appId = settings['id'] as String;
+    final remove = settings['remove'] == true;
+    final bound = sync?.boundAppRule(appId);
+    final selection = settings['appRuleId'] as String? ?? bound?.id ?? '';
+    final creating = selection == 'new';
+    final shared = !remove && selection.isNotEmpty;
+    final selected = shared && !creating ? sync?.appRule(selection) : null;
     final s = Strings.of(context);
     final lead = settings['notifyBefore'];
     if (!fromEditor && lead is int && settings['enabled'] == true) {
@@ -53,32 +63,82 @@ Future<bool> saveUsageLimit(
         return false;
       }
     }
-    final method = ios
-        ? 'setUsageLimit'
-        : defaultTargetPlatform == TargetPlatform.android
-        ? 'androidSetUsageLimit'
-        : 'macSetUsageLimit';
-    final saved = desktop != null
-        ? desktop.setLimit(settings)
-        : await channel
-              .invokeMethod<bool>(method, {
-                ...settings,
-                if (lead is int) ...{
-                  'alertTitle': s.appLimit,
-                  'reachedText': s.appLimitReached,
-                  if (lead > 0) 'warningText': s.appLimitWarning(lead),
-                },
-              })
-              .timeout(
-                Duration(
-                  seconds:
-                      ios || defaultTargetPlatform == TargetPlatform.android
-                      ? 15
-                      : 3,
-                ),
-                onTimeout: () => false,
-              );
-    if (saved == true) return true;
+    if (shared &&
+        (sync?.enabled != true ||
+            !creating &&
+                (selected == null ||
+                    selected.conflicted ||
+                    selected.unavailableLink ||
+                    (fromEditor &&
+                        settings['appRuleVersion'] != selected.version) ||
+                    (!fromEditor && sync!.appRulePending(appId))))) {
+      _error(context, message: s.syncStale);
+      return false;
+    }
+    if (shared && (areaId == 'love' || areaId == 'cycle')) {
+      _error(context, message: s.appRulePrivate);
+      return false;
+    }
+    final local = <String, Object>{
+      'id': appId,
+      if (remove) 'remove': true else ...portableSettings(settings),
+      if (settings['restrictAccess'] == true) 'restrictAccess': true,
+    };
+    if (!await writeUsageLimit(s, local, desktop: desktop, ios: ios)) {
+      if (context.mounted) _error(context);
+      return false;
+    }
+    if (!shared) {
+      sync?.unbindAppRule(appId);
+      return true;
+    }
+    if (!sync!.enabled || !context.mounted) return false;
+    if (selected != null &&
+        !ios &&
+        fromEditor &&
+        !await writeUsageLink(
+          appId,
+          desktop: desktop,
+          areaId: selected.areaId,
+          planId: selected.planId,
+        )) {
+      await writeUsageLimit(
+        s,
+        previous?.settings() ?? {'id': appId, 'remove': true},
+        desktop: desktop,
+      );
+      if (context.mounted) _error(context, message: s.appTimeLinkError);
+      return false;
+    }
+    if (!sync.enabled ||
+        !context.mounted ||
+        selected != null &&
+            sync.appRule(selection)?.version != selected.version) {
+      if (context.mounted) _error(context, message: s.syncStale);
+      return false;
+    }
+    final portable = portableSettings(local);
+    // An iOS goal can use the same duration, but cannot schedule the alert.
+    final existingLead = selected?.settings['notifyBefore'];
+    if (ios &&
+        isLongGoal(local) &&
+        existingLead is int &&
+        existingLead < (local['minutes'] as int)) {
+      portable['notifyBefore'] = existingLead;
+    }
+    final rule = sync.saveAppRule(
+      id: selected?.id,
+      name: selected?.name ?? settings['appRuleName'] as String,
+      settings: portable,
+      areaId: creating ? (planId == null ? areaId : null) : selected?.areaId,
+      planId: creating ? planId : selected?.planId,
+    );
+    sync.bindAppRule(
+      appId,
+      rule,
+      alertsAllowed: lead != null && local['enabled'] == true,
+    );
+    return true;
   } on PlatformException catch (e) {
     if (!context.mounted) return false;
     final s = Strings.of(context);
@@ -91,9 +151,10 @@ Future<bool> saveUsageLimit(
       },
     );
     return false;
+  } on Object {
+    if (context.mounted) _error(context);
+    return false;
   }
-  if (context.mounted) _error(context);
-  return false;
 }
 
 String _time(int ms) => formatElapsed(Duration(milliseconds: ms));
@@ -134,6 +195,7 @@ class UsageLimitsPanel extends StatelessWidget {
     required this.onSave,
     this.onAdd,
     this.appIcon,
+    this.sync,
   });
 
   final DateTime today;
@@ -143,9 +205,19 @@ class UsageLimitsPanel extends StatelessWidget {
   final ValueChanged<Map<String, Object>> onSave;
   final VoidCallback? onAdd;
   final Widget Function(String id)? appIcon;
+  final JournalSync? sync;
 
   @override
   Widget build(BuildContext context) {
+    final source = sync;
+    if (source == null || !source.enabled) return _panel(context);
+    return ValueListenableBuilder(
+      valueListenable: source.revision,
+      builder: (context, _, _) => _panel(context),
+    );
+  }
+
+  Widget _panel(BuildContext context) {
     final s = Strings.of(context);
     final p = context.palette;
     return Column(
@@ -202,6 +274,12 @@ class UsageLimitsPanel extends StatelessWidget {
     final strong = TextStyle(color: p.text, fontWeight: FontWeight.w700);
     final color = used != null && used >= cap ? p.danger : p.mint;
     final showUsage = limit.enabled && !future;
+    final rule = sync?.boundAppRule(limit.id);
+    final pending =
+        rule != null &&
+        (rule.conflicted ||
+            rule.unavailableLink ||
+            sync!.appRulePending(limit.id));
     return Column(
       key: ValueKey('app-limit-item-${limit.id}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -232,12 +310,23 @@ class UsageLimitsPanel extends StatelessWidget {
             Switch.adaptive(
               key: ValueKey('app-limit-toggle-${limit.id}'),
               value: limit.enabled,
-              onChanged: busy
+              onChanged: busy || pending
                   ? null
                   : (value) => onSave(limit.settings(active: value)),
             ),
           ],
         ),
+        if (rule != null)
+          TextButton.icon(
+            onPressed: busy ? null : () => onEdit(limit),
+            icon: Icon(
+              pending ? Icons.sync_problem_rounded : Icons.sync_rounded,
+              size: 17,
+            ),
+            label: Text(
+              pending ? '${rule.name} · ${s.appRulePending}' : rule.name,
+            ),
+          ),
         Text(
           [
             if (goal) s.appLimitGoal,
@@ -349,11 +438,17 @@ class UsageLimitsPanel extends StatelessWidget {
 class ScreenTimeLimits extends StatefulWidget {
   const ScreenTimeLimits({
     super.key,
+    required this.store,
     required this.today,
     required this.revision,
+    this.sync,
+    this.ruleRevision = 0,
   });
+  final JournalStore store;
   final DateTime today;
   final int? revision;
+  final JournalSync? sync;
+  final int ruleRevision;
 
   @override
   State<ScreenTimeLimits> createState() => _ScreenTimeLimitsState();
@@ -362,6 +457,7 @@ class ScreenTimeLimits extends StatefulWidget {
 class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
   Map<String, UsageLimit> _limits = const {};
   bool _busy = false;
+  bool _reloadPending = false;
   bool _failed = false;
 
   @override
@@ -373,7 +469,13 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
   @override
   void didUpdateWidget(ScreenTimeLimits oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_busy &&
+    if (widget.ruleRevision != oldWidget.ruleRevision) {
+      if (_busy) {
+        _reloadPending = true;
+      } else {
+        _load();
+      }
+    } else if (!_busy &&
         widget.revision != null &&
         (oldWidget.revision != widget.revision ||
             oldWidget.today != widget.today) &&
@@ -382,10 +484,25 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
     }
   }
 
-  Future<void> _load() async {
-    _busy = true;
+  Future<void> _load() => _run(_readLimits);
+
+  Future<void> _run(Future<void> Function() action) async {
+    if (_busy) return;
+    setState(() => _busy = true);
     try {
-      final rows = await _screenTime
+      await action();
+      while (mounted && _reloadPending) {
+        await _readLimits();
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _readLimits() async {
+    _reloadPending = false;
+    try {
+      final rows = await screenTimeLimitsChannel
           .invokeListMethod<Object?>('usageLimits')
           .timeout(const Duration(seconds: 3));
       if (!mounted) return;
@@ -395,18 +512,17 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
       _failed = true;
     } on TimeoutException {
       _failed = true;
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _edit([UsageLimit? initial]) async {
-    if (_busy) return;
-    setState(() => _busy = true);
+  Future<void> _edit([UsageLimit? initial]) =>
+      _run(() => withSyncEditor(widget.store, () => _openEditor(initial)));
+
+  Future<void> _openEditor(UsageLimit? initial) async {
     try {
       final id =
           initial?.id ??
-          await _screenTime.invokeMethod<String>('selectLimitApp');
+          await screenTimeLimitsChannel.invokeMethod<String>('selectLimitApp');
       if (id == null || !mounted) return;
       final settings = await editUsageLimit(
         context,
@@ -415,12 +531,11 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
         initial: _limits[id],
         label: _nativeView(context, id),
         screenTime: true,
+        sync: widget.sync,
       );
       if (settings != null && mounted) await _save(settings, fromEditor: true);
     } on PlatformException {
       if (mounted) _error(context);
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -428,19 +543,15 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
     Map<String, Object> settings, {
     bool fromEditor = false,
   }) async {
-    setState(() => _busy = true);
     final saved = await saveUsageLimit(
       context,
       settings,
       ios: true,
+      sync: widget.sync,
+      previous: _limits[settings['id']],
       fromEditor: fromEditor,
     );
-    if (!mounted) return;
-    if (saved) {
-      await _load();
-    } else {
-      setState(() => _busy = false);
-    }
+    if (mounted && saved) await _readLimits();
   }
 
   @override
@@ -457,12 +568,125 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
     }
     return UsageLimitsPanel(
       key: ValueKey(widget.revision),
+      sync: widget.sync,
       today: widget.today,
       limits: _limits.values,
       busy: _busy,
       onAdd: _edit,
       onEdit: _edit,
-      onSave: _save,
+      onSave: (settings) =>
+          _run(() => withSyncEditor(widget.store, () => _save(settings))),
     );
   }
+}
+
+String ruleSummary(Strings s, Map<String, Object> settings) {
+  final limit = UsageLimit.decode([
+    {'id': 'rule', ...settings},
+  ]).values.single;
+  return [
+    limit.custom == null
+        ? limitPeriodLabel(s, limit.period)
+        : limitRangeLabel(s, limit.custom!),
+    _time(limit.minutes * Duration.millisecondsPerMinute),
+    if (!limit.enabled) s.settingsOff,
+    if (limit.notifyBefore case final lead?)
+      lead == 0 ? s.appLimitAtEnd : s.appLimitWarning(lead),
+  ].join(' · ');
+}
+
+class AppRulesPanel extends StatelessWidget {
+  const AppRulesPanel({super.key, required this.sync, required this.store});
+  final JournalSync sync;
+  final JournalStore store;
+
+  Future<void> _delete(BuildContext context, AppRule rule) async {
+    final s = Strings.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(s.appRuleDelete),
+        content: Text('${rule.name}\n\n${s.appRuleStopHint}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            key: const ValueKey('confirm-delete-app-rule'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(s.confirm),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || confirmed != true || !sync.enabled) return;
+    if (sync.appRule(rule.id)?.version != rule.version) {
+      _error(context, message: s.syncStale);
+      return;
+    }
+    try {
+      sync.deleteAppRule(rule.id);
+    } on Object {
+      _error(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: sync.revision,
+    builder: (context, _, _) {
+      if (!sync.enabled) return const SizedBox.shrink();
+      final rules = sync.appRules;
+      final s = Strings.of(context);
+      final p = context.palette;
+      final targets = UsageTargets(store);
+      return Material(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(p.radius),
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          key: const ValueKey('shared-app-rules'),
+          leading: Icon(Icons.sync_rounded, color: p.accent),
+          title: Text(
+            '${s.appRules} · ${rules.length}',
+            style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(s.appRulesHint, style: TextStyle(color: p.muted)),
+            if (!sync.hasAppRulePeers)
+              Text(s.appRulesUpdate, style: TextStyle(color: p.gold)),
+            for (final rule in rules)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(rule.name),
+                subtitle: Text(
+                  [
+                    ruleSummary(s, rule.settings),
+                    if (rule.conflicted)
+                      s.syncConflicts
+                    else if (rule.unavailableLink)
+                      s.appRulePrivate
+                    else if (rule.planId != null || rule.areaId != null)
+                      targets
+                          .resolve(areaId: rule.areaId, planId: rule.planId)
+                          .label(s),
+                  ].join('\n'),
+                ),
+                trailing: IconButton(
+                  key: ValueKey('delete-app-rule-${rule.id}'),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  tooltip: s.appRuleDelete,
+                  onPressed: rule.conflicted
+                      ? null
+                      : () => _delete(context, rule),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
+  );
 }

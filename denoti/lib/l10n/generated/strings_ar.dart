@@ -1110,6 +1110,44 @@ class StringsAr extends Strings {
   String get appTimeAllApps => 'كل التطبيقات';
 
   @override
+  String get appRules => 'القواعد المشتركة';
+
+  @override
+  String get appRuleName => 'اسم القاعدة';
+
+  @override
+  String get appRuleCreate => 'إنشاء قاعدة مشتركة';
+
+  @override
+  String get appRuleUse => 'تطبيق القاعدة';
+
+  @override
+  String get appRulesHint =>
+      'تتم مزامنة اسم القاعدة والحد الزمني والتذكيرات والربط باليوميات بين الأجهزة التي تم التحقق منها. اختر التطبيق على كل جهاز على حدة. يبقى وقت الاستخدام وإعدادات الحظر على الجهاز نفسه.';
+
+  @override
+  String get appRuleStop => 'إلغاء ربط التطبيق';
+
+  @override
+  String get appRuleStopHint => 'ستبقى الإعدادات الحالية على هذا الجهاز.';
+
+  @override
+  String get appRuleDelete => 'هل تريد حذف القاعدة من جميع الأجهزة؟';
+
+  @override
+  String get appRulePending => 'مراجعة التغييرات';
+
+  @override
+  String get appRulesUpdate =>
+      'لمشاركة القواعد، حدّث Denoti على كلا الجهازين وعلى الخادم.';
+
+  @override
+  String get appRulesOffline => 'فعّل مزامنة اليوميات لمشاركة القواعد.';
+
+  @override
+  String get appRulePrivate => 'لا يمكن مشاركة هذا الربط مع الأجهزة الأخرى.';
+
+  @override
   String get appLimits => 'حدود الوقت';
 
   @override

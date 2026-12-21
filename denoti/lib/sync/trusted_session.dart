@@ -55,6 +55,8 @@ class TrustedSession {
   _QueueTrust? get _readyQueue => _needsSave ? null : _queue;
   List<String> get verifiedPeerIds =>
       List.unmodifiable(_readyQueue?.approved.keys ?? const <String>[]);
+  bool supportsAppRules(String peer) =>
+      _readyQueue?.approved[peer]?.appRules == true;
   TrustDevice? get current =>
       _devices.where((d) => d.id == deviceId).firstOrNull;
   bool get enrolled => _keys != null;
@@ -105,6 +107,7 @@ class TrustedSession {
                 'id': peer.id,
                 'publicKey': peer.publicKey,
                 'platform': peer.platform,
+                if (peer.appRules) 'appRules': true,
               },
           ],
           'backup': _backup.name,
@@ -153,6 +156,7 @@ class TrustedSession {
             publicKey: key,
             platform: entry['platform'] as String,
             trusted: true,
+            appRules: entry['appRules'] as bool? ?? false,
           );
         }
       }
@@ -339,7 +343,9 @@ class TrustedSession {
     final previous = _queue?.approved ?? const <String, TrustDevice>{};
     if (previous.length == approved.length &&
         approved.values.every(
-          (d) => previous[d.id]?.publicKey == d.publicKey,
+          (d) =>
+              previous[d.id]?.publicKey == d.publicKey &&
+              previous[d.id]?.appRules == d.appRules,
         )) {
       return false;
     }

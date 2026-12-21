@@ -58,6 +58,12 @@ class _ExchangeData {
       CREATE TABLE IF NOT EXISTS sync_queue_consent(
         scope TEXT PRIMARY KEY REFERENCES sync_consent(scope) ON DELETE CASCADE
       ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS sync_app_bindings(
+        scope TEXT NOT NULL REFERENCES sync_consent(scope) ON DELETE CASCADE,
+        app_id TEXT NOT NULL, rule_id TEXT NOT NULL, applied TEXT NOT NULL,
+        alerts INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY(scope,app_id)
+      ) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS sync_items(
         scope TEXT NOT NULL, record_id TEXT NOT NULL, kind TEXT NOT NULL,
         local_id TEXT, payload TEXT NOT NULL, projection TEXT NOT NULL,
@@ -68,6 +74,13 @@ class _ExchangeData {
       CREATE TABLE IF NOT EXISTS sync_targets(
         scope TEXT NOT NULL, peer TEXT NOT NULL, PRIMARY KEY(scope,peer)
       ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS sync_rule_targets(
+        scope TEXT NOT NULL, peer TEXT NOT NULL, PRIMARY KEY(scope,peer),
+        FOREIGN KEY(scope,peer) REFERENCES sync_targets(scope,peer) ON DELETE CASCADE
+      ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS sync_rule_packets(
+        sequence INTEGER PRIMARY KEY REFERENCES sync_pending(sequence) ON DELETE CASCADE
+      );
       CREATE TABLE IF NOT EXISTS sync_known(
         scope TEXT NOT NULL, peer TEXT NOT NULL, record_id TEXT NOT NULL,
         PRIMARY KEY(scope,peer,record_id)
@@ -314,10 +327,13 @@ class _ExchangeData {
         journalFields.keys.toList().indexOf(state.kind),
       ],
     );
+    final targets = state.kind == 'appRule'
+        ? 'sync_rule_targets'
+        : 'sync_targets';
     db.execute(
       '''
       INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
-      SELECT scope,peer,? FROM sync_targets WHERE scope=? AND peer IS NOT ?
+      SELECT scope,peer,? FROM $targets WHERE scope=? AND peer IS NOT ?
     ''',
       [state.id, scope, except],
     );
@@ -539,7 +555,45 @@ class _ExchangeData {
     db.execute('DELETE FROM sync_pending WHERE $_automatic', route);
   }
 
-  void _seed(Set<String> peers, Set<String> expiredPeers) {
+  bool _hadRules(String peer) => db.select(
+    'SELECT 1 FROM sync_rule_targets WHERE scope=? AND peer=?',
+    [scope, peer],
+  ).isNotEmpty;
+
+  // A legacy reader cannot ACK this record kind. Cancel only rule traffic,
+  // preserving ordinary changes and any interrupted journal transfers.
+  void _retireRules(String peer) {
+    db.execute('DELETE FROM sync_rule_targets WHERE scope=? AND peer=?', [
+      scope,
+      peer,
+    ]);
+    db.execute(
+      '''
+      DELETE FROM sync_jobs WHERE scope=?1 AND peer=?2 AND record_id IN
+        (SELECT record_id FROM sync_items WHERE scope=?1 AND kind='appRule')
+    ''',
+      [scope, peer],
+    );
+    const packets = '''
+      profile_id=? AND local_device_id=? AND device_id=?
+      AND sequence IN (SELECT sequence FROM sync_rule_packets)
+    ''';
+    final route = [owner.profileId, deviceId, peer];
+    if (queuedDelivery) {
+      db.execute('''
+        INSERT OR IGNORE INTO sync_replacements(profile_id,local_device_id,device_id,operation_id)
+        SELECT profile_id,local_device_id,device_id,operation_id
+        FROM sync_pending WHERE $packets AND COALESCE(queued_until,attempt_until) IS NOT NULL
+      ''', route);
+    }
+    db.execute('DELETE FROM sync_pending WHERE $packets', route);
+  }
+
+  void _seed(
+    Set<String> peers,
+    Set<String> expiredPeers,
+    Set<String> rulePeers,
+  ) {
     for (final peer in peers) {
       if (!isJournalId(peer) || peer == deviceId) throw _badSnapshot;
       db.execute('INSERT OR IGNORE INTO sync_targets(scope,peer) VALUES(?,?)', [
@@ -548,14 +602,24 @@ class _ExchangeData {
       ]);
       final first = db.updatedRows != 0;
       final expired = expiredPeers.contains(peer);
-      if (first || expired) {
+      final supportsRules = rulePeers.contains(peer);
+      if (supportsRules) {
+        db.execute(
+          'INSERT OR IGNORE INTO sync_rule_targets(scope,peer) VALUES(?,?)',
+          [scope, peer],
+        );
+      }
+      // An upgraded device needs its rules, not a second copy of its journal.
+      final upgraded = supportsRules && db.updatedRows != 0;
+      if (first || expired || upgraded) {
         db.execute(
           '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
             SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
+            (CASE WHEN i.kind='appRule' THEN ?3 ELSE ?4 END) AND
             (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
               SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=?1 AND k.record_id=i.record_id
             ))''',
-          [peer, scope],
+          [peer, scope, supportsRules ? 1 : 0, first || expired ? 1 : 0],
         );
         // The jobs and cancellation IDs must either both commit or both
         // roll back. Do not reset incoming fragments or delivery receipts.
@@ -575,25 +639,34 @@ class _ExchangeData {
 
   Future<void> _prepare(int generation) async {
     final peers = owner._peers().toSet();
+    final rulePeers = peers.where(owner._supportsAppRules).toSet();
     owner._commit(() {
       if (!_consented()) throw StateError('Sync disabled');
+      for (final peer in peers.difference(rulePeers)) {
+        if (_hadRules(peer)) _retireRules(peer);
+      }
       final expired = queuedDelivery
           ? peers.where(_expired).toSet()
           : <String>{};
       // Re-read the journal, including edits made on another connection.
       _capture(all: expired.isNotEmpty);
-      _seed(peers, expired);
+      _seed(peers, expired, rulePeers);
     });
     var queued = false;
     for (final peer in peers) {
       final jobs = db.select(
         '''
-        SELECT j.record_id,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
+        SELECT j.record_id,i.kind,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
         WHERE j.scope=? AND j.peer=? ORDER BY i.priority,j.record_id
       ''',
         [scope, peer],
       );
       for (final job in jobs) {
+        final rule = job['kind'] == 'appRule';
+        if (rule && !owner._supportsAppRules(peer)) {
+          owner._commit(() => _retireRules(peer));
+          break;
+        }
         final id = job['record_id'] as String;
         final payload = job['payload'] as String;
         final bytes = utf8.encode(payload);
@@ -621,6 +694,10 @@ class _ExchangeData {
               !owner._peers().contains(peer)) {
             return;
           }
+          if (rule && !owner._supportsAppRules(peer)) {
+            owner._commit(() => _retireRules(peer));
+            return;
+          }
         }
         var stale = false;
         owner._commit(() {
@@ -640,6 +717,11 @@ class _ExchangeData {
               operationId: p.key,
               ciphertext: p.value,
             );
+            if (rule) {
+              db.execute(
+                'INSERT INTO sync_rule_packets(sequence) VALUES(last_insert_rowid())',
+              );
+            }
           }
           _remember(peer, id);
           queued = true;
@@ -759,6 +841,7 @@ class _ExchangeData {
         // time. Its stale live record can now be reconciled, even if this
         // device's own state did not change during the merge.
         if (old != null &&
+            (incoming.kind != 'appRule' || owner._supportsAppRules(peer)) &&
             (old.deleted || old.record.conflicting('deleted')) &&
             !incoming.deleted &&
             result != encoded &&
@@ -828,6 +911,7 @@ class _ExchangeData {
       'note' => applyNote(key, values, removed),
       'day' => applyDay(key, values, removed),
       'timer' => applyTimer(key, values, removed),
+      'appRule' => applyAppRule(state, removed),
       _ => throw _badSnapshot,
     };
     if (kind == 'note' && links != values['tasks']) {

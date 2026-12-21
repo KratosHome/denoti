@@ -10,6 +10,7 @@ on:
       - denoti/lib/main.dart
       - denoti/lib/private_diagnostics.dart
       - denoti/lib/sync/**
+      - denoti/lib/app_time/**
       - denoti/lib/data/**
       - denoti/lib/ui/**
       - denoti/lib/l10n/**
@@ -21,6 +22,7 @@ on:
       - denoti/test/trusted_session_test.dart
       - denoti/test/auth_client_test.dart
       - denoti/test/account_page_test.dart
+      - denoti/test/app_rule_*_test.dart
       - denoti/test/onboarding_settings_test.dart
       - denoti/test/relay_client_test.dart
       - denoti/test/sync_*_test.dart
@@ -74,6 +76,8 @@ jobs:
           test/change_test.dart test/journal_sync_test.dart
           test/journal_record_test.dart test/journal_delivery_test.dart
           test/sync_timers_test.dart test/sync_notes_test.dart
+          test/sync_app_rules_test.dart test/app_rule_editor_test.dart
+          test/app_rule_delivery_test.dart
           test/sync_plans_test.dart test/plan_flow_test.dart
           test/journal_conflicts_test.dart test/sync_conflicts_test.dart
           test/account_page_test.dart test/onboarding_settings_test.dart

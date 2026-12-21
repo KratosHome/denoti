@@ -1131,6 +1131,47 @@ class StringsNl extends Strings {
   String get appTimeAllApps => 'Alle apps';
 
   @override
+  String get appRules => 'Gedeelde regels';
+
+  @override
+  String get appRuleName => 'Naam van de regel';
+
+  @override
+  String get appRuleCreate => 'Gedeelde regel maken';
+
+  @override
+  String get appRuleUse => 'Regel toepassen';
+
+  @override
+  String get appRulesHint =>
+      'De naam van de regel, de tijdslimiet, herinneringen en de koppeling met het dagboek worden gesynchroniseerd tussen geverifieerde apparaten. Kies de app op elk apparaat afzonderlijk. Gebruikstijd en blokkeerinstellingen blijven op het apparaat zelf.';
+
+  @override
+  String get appRuleStop => 'App loskoppelen';
+
+  @override
+  String get appRuleStopHint =>
+      'De huidige instellingen blijven op dit apparaat bewaard.';
+
+  @override
+  String get appRuleDelete => 'Regel op alle apparaten verwijderen?';
+
+  @override
+  String get appRulePending => 'Wijzigingen bekijken';
+
+  @override
+  String get appRulesUpdate =>
+      'Werk Denoti op beide apparaten en op de server bij om regels te delen.';
+
+  @override
+  String get appRulesOffline =>
+      'Schakel dagboeksynchronisatie in om regels te delen.';
+
+  @override
+  String get appRulePrivate =>
+      'Deze koppeling kan niet met andere apparaten worden gedeeld.';
+
+  @override
   String get appLimits => 'Tijdslimieten';
 
   @override

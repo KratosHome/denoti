@@ -48,12 +48,14 @@ class TrustDevice {
     required this.platform,
     required this.publicKey,
     required this.trusted,
+    this.appRules = false,
   });
 
   final String id;
   final String platform;
   final String publicKey;
   final bool trusted;
+  final bool appRules;
 }
 
 /// Only the public key is enrolled. The seed stays in the platform vault.
@@ -226,6 +228,9 @@ class TrustClient {
     Future<Map<String, dynamic>> run() async {
       final request = await client.openUrl(method, _origin.resolve(path));
       request.followRedirects = false;
+      if (method == 'GET' && path == '/v1/trust') {
+        request.headers.set('X-Denoti-Sync-Features', 'app-rules-v1');
+      }
       if (token != null) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       }
@@ -279,7 +284,9 @@ class TrustClient {
     final seenKeys = <String>{};
     return entries.map<TrustDevice>((entry) {
       if (entry is! Map<String, dynamic> ||
-          entry.length != 4 ||
+          (entry.containsKey('appRules')
+              ? entry.length != 5 || entry['appRules'] is! bool
+              : entry.length != 4) ||
           !const {
             'android',
             'ios',
@@ -301,6 +308,7 @@ class TrustClient {
         platform: entry['platform'] as String,
         publicKey: publicKey,
         trusted: entry['trusted'] as bool,
+        appRules: entry['appRules'] == true,
       );
     }).toList();
   }

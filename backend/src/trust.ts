@@ -36,7 +36,13 @@ export async function registerTrust(
   app: FastifyInstance, store: TrustStore, relay: Relay, principal: (req: FastifyRequest) => Principal,
 ) {
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
-  app.get('/v1/trust', async req => ({ devices: await store.trustDevices(principal(req)) }));
+  app.get('/v1/trust', async req => {
+    const appRules = req.headers['x-denoti-sync-features'] === 'app-rules-v1';
+    const devices = await store.trustDevices(principal(req), appRules);
+    // Older clients reject every unexpected property on a device.
+    return { devices: appRules ? devices : devices.map(({ id, platform, publicKey, trusted }) =>
+      ({ id, platform, publicKey, trusted })) };
+  });
   app.post('/v1/trust', async (req, reply) => {
     const body = fields(req, ['publicKey']);
     if (!isDevicePublicKey(body?.publicKey)) return invalid(reply);

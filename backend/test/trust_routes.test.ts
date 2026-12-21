@@ -22,6 +22,7 @@ const renew = '/v1/session/refresh-token';
 
 async function suite(t: TestContext) {
   const trusted = new Set<Principal>([phone, foreign]);
+  const supportsRules = new Set<string>();
   const renewed: Principal = { ...phone, sessionId: grant.sessionId };
   const calls: string[] = [];
   let rotated = false;
@@ -39,9 +40,12 @@ async function suite(t: TestContext) {
     async signIn() { throw new Error('No test provider'); },
     async link() { return false; },
     async revoke() {},
-    async trustDevices(p) {
+    async trustDevices(p, appRules) {
+      if (appRules) supportsRules.add(p.deviceId);
+      else supportsRules.delete(p.deviceId);
       return p.profileId !== phone.profileId ? [] : [
-        { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: trusted.has(mac) },
+        { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: trusted.has(mac),
+          appRules: supportsRules.has(mac.deviceId) },
       ];
     },
     async enroll(p, key) {
@@ -127,6 +131,28 @@ test('trust routes require native bearer requests and reject unrecognized reques
   assert.equal((await app.inject({ url: '/v1/me', method: 'DELETE', headers: bearer(1),
     payload: { secret: 'private' } })).statusCode, 400);
   assert.deepEqual(calls, []);
+});
+
+test('app rule support is negotiated independently for each requesting device', async t => {
+  const { app } = await suite(t);
+  const roster = async (account: number, features?: string) => {
+    const headers = { ...bearer(account), ...(features && { 'X-Denoti-Sync-Features': features }) };
+    const result = await app.inject({ url: '/v1/trust', headers });
+    assert.equal(result.statusCode, 200);
+    return result.json().devices;
+  };
+  const legacy = { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: false };
+  const feature = 'app-rules-v1';
+  assert.deepEqual(await roster(1, feature), [{ ...legacy, appRules: false }]);
+  assert.deepEqual(await roster(2, feature), [{ ...legacy, appRules: true }]);
+  assert.deepEqual(await roster(1), [legacy]);
+  assert.deepEqual(await roster(1, feature), [{ ...legacy, appRules: true }]);
+  assert.deepEqual(await roster(3, feature), []);
+  assert.deepEqual(await roster(2, 'app-rules-v1,other'), [legacy]);
+  assert.deepEqual(await roster(1, feature), [{ ...legacy, appRules: false }]);
+  await roster(2, feature);
+  assert.deepEqual(await roster(2), [legacy]);
+  assert.deepEqual(await roster(1, feature), [{ ...legacy, appRules: false }]);
 });
 
 test('only the trusted owner can approve the exact key or manage the profile', async t => {

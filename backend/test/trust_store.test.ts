@@ -75,6 +75,20 @@ test('device trust, session families and profile lifecycle', {
     assert.deepEqual(await store.trustDevices(extra), devices);
   });
 
+  await t.test('the roster updates only the current device capability and reflects it immediately', async () => {
+    const proof = identity();
+    const a = await owner(proof);
+    const b = await login(proof);
+    assert.ok(await store.enroll(b, key()));
+    const support = async (p: Principal, advertise: boolean) =>
+      (await store.trustDevices(p, advertise)).filter(d => d.appRules).map(d => d.id).sort();
+    assert.deepEqual(await support(a, true), [a.deviceId]);
+    assert.deepEqual(await support(b, true), [a.deviceId, b.deviceId].sort());
+    assert.deepEqual(await support({ ...a, sessionId: b.sessionId }, false), []);
+    assert.deepEqual(await support(b, false), [a.deviceId]);
+    assert.deepEqual(await support(a, false), []);
+  });
+
   await t.test('approval is bound to live principals, exact keys and one profile', async () => {
     const proof = identity();
     const current = await owner(proof);

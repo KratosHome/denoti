@@ -33,13 +33,23 @@ class _Service {
   final TrustClient api;
   int status = 200;
   Object? response;
-  final calls = <({String method, String url, String? auth, Object? body})>[];
+  final calls =
+      <
+        ({
+          String method,
+          String url,
+          String? auth,
+          String? features,
+          Object? body,
+        })
+      >[];
   Future<void> handle(HttpRequest request) async {
     final body = await utf8.decoder.bind(request).join();
     calls.add((
       method: request.method,
       url: request.uri.toString(),
       auth: request.headers.value('authorization'),
+      features: request.headers.value('X-Denoti-Sync-Features'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
     final out = request.response..statusCode = status;
@@ -213,12 +223,15 @@ void main() {
     final peer = (await s.api.devices(_token)).single;
     expect(peer.publicKey, _macKey);
     expect(peer.trusted, isFalse);
+    expect(peer.appRules, isFalse);
     s.status = 204;
     await s.api.enroll(_token, _phoneKey);
     await s.api.approve(_token, peer);
     await s.api.revoke(_token, _mac);
     await s.api.deleteProfile(_token);
     expect(s.calls.map((c) => c.auth), everyElement('Bearer $_token'));
+    expect(s.calls.first.features, 'app-rules-v1');
+    expect(s.calls.skip(1).map((c) => c.features), everyElement(isNull));
     expect(s.calls.map((c) => '${c.method} ${c.url}'), [
       'GET /v1/trust',
       'POST /v1/trust',
@@ -233,6 +246,33 @@ void main() {
       null,
       null,
     ]);
+  });
+
+  _httpTest('Trust roster accepts only explicitly advertised capabilities', (
+    s,
+  ) async {
+    for (final value in [true, false]) {
+      s.response = {
+        'devices': [
+          {..._device, 'appRules': value},
+        ],
+      };
+      expect((await s.api.devices(_token)).single.appRules, value);
+    }
+    for (final fields in [
+      {'appRules': null},
+      {'appRules': 1},
+      {'appRules': 'true'},
+      {'unexpected': true},
+      {'appRules': true, 'unexpected': true},
+    ]) {
+      s.response = {
+        'devices': [
+          {..._device, ...fields},
+        ],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
   });
 
   _httpTest(

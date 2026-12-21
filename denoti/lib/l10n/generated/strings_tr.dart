@@ -1120,6 +1120,45 @@ class StringsTr extends Strings {
   String get appTimeAllApps => 'Tüm uygulamalar';
 
   @override
+  String get appRules => 'Ortak kurallar';
+
+  @override
+  String get appRuleName => 'Kural adı';
+
+  @override
+  String get appRuleCreate => 'Ortak kural oluştur';
+
+  @override
+  String get appRuleUse => 'Kuralı uygula';
+
+  @override
+  String get appRulesHint =>
+      'Kural adı, süre sınırı, hatırlatıcılar ve günlük bağlantısı doğrulanmış cihazlar arasında eşitlenir. Uygulamayı her cihazda ayrı ayrı seç. Kullanım süresi ve engelleme ayarları yalnızca ilgili cihazda kalır.';
+
+  @override
+  String get appRuleStop => 'Uygulama bağlantısını kaldır';
+
+  @override
+  String get appRuleStopHint => 'Mevcut ayarlar bu cihazda kalır.';
+
+  @override
+  String get appRuleDelete => 'Kural tüm cihazlardan silinsin mi?';
+
+  @override
+  String get appRulePending => 'Değişiklikleri incele';
+
+  @override
+  String get appRulesUpdate =>
+      'Kuralları paylaşmak için her iki cihazda ve sunucuda Denoti’yi güncelle.';
+
+  @override
+  String get appRulesOffline =>
+      'Kuralları paylaşmak için günlük eşitlemesini aç.';
+
+  @override
+  String get appRulePrivate => 'Bu bağlantı diğer cihazlarla paylaşılamaz.';
+
+  @override
   String get appLimits => 'Süre sınırları';
 
   @override

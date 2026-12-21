@@ -1120,6 +1120,45 @@ class StringsEn extends Strings {
   String get appTimeAllApps => 'All apps';
 
   @override
+  String get appRules => 'Shared rules';
+
+  @override
+  String get appRuleName => 'Rule name';
+
+  @override
+  String get appRuleCreate => 'Create shared rule';
+
+  @override
+  String get appRuleUse => 'Apply rule';
+
+  @override
+  String get appRulesHint =>
+      'The rule name, time limit, reminders and journal link sync across verified devices. Choose the app separately on each device. Usage time and blocking settings stay on that device.';
+
+  @override
+  String get appRuleStop => 'Unlink app';
+
+  @override
+  String get appRuleStopHint =>
+      'Your current settings will stay on this device.';
+
+  @override
+  String get appRuleDelete => 'Delete this rule on all devices?';
+
+  @override
+  String get appRulePending => 'Review changes';
+
+  @override
+  String get appRulesUpdate =>
+      'To share rules, update Denoti on both devices and the server.';
+
+  @override
+  String get appRulesOffline => 'Turn on journal sync to share rules.';
+
+  @override
+  String get appRulePrivate => 'This link can’t be shared with other devices.';
+
+  @override
   String get appLimits => 'Time limits';
 
   @override

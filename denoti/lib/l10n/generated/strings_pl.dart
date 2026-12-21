@@ -1127,6 +1127,47 @@ class StringsPl extends Strings {
   String get appTimeAllApps => 'Wszystkie aplikacje';
 
   @override
+  String get appRules => 'Wspólne reguły';
+
+  @override
+  String get appRuleName => 'Nazwa reguły';
+
+  @override
+  String get appRuleCreate => 'Utwórz wspólną regułę';
+
+  @override
+  String get appRuleUse => 'Zastosuj regułę';
+
+  @override
+  String get appRulesHint =>
+      'Nazwa reguły, limit czasu, przypomnienia i powiązanie z dziennikiem są synchronizowane między zweryfikowanymi urządzeniami. Wybierz aplikację osobno na każdym urządzeniu. Czas korzystania i ustawienia blokowania pozostają na danym urządzeniu.';
+
+  @override
+  String get appRuleStop => 'Odłącz aplikację';
+
+  @override
+  String get appRuleStopHint =>
+      'Bieżące ustawienia pozostaną na tym urządzeniu.';
+
+  @override
+  String get appRuleDelete => 'Usunąć regułę ze wszystkich urządzeń?';
+
+  @override
+  String get appRulePending => 'Przejrzyj zmiany';
+
+  @override
+  String get appRulesUpdate =>
+      'Aby udostępniać reguły, zaktualizuj Denoti na obu urządzeniach i na serwerze.';
+
+  @override
+  String get appRulesOffline =>
+      'Włącz synchronizację dziennika, aby udostępniać reguły.';
+
+  @override
+  String get appRulePrivate =>
+      'Tego powiązania nie można udostępnić innym urządzeniom.';
+
+  @override
   String get appLimits => 'Limity czasu';
 
   @override

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
+import '../data/journal_store.dart' show AppRule, AppRuleSync, JournalSync;
 import '../l10n/generated/strings.dart';
 import 'alerts.dart' show requestAlertPermission, openAlertSettings;
 import 'app_theme.dart';
@@ -41,6 +42,7 @@ Future<Map<String, Object>?> editUsageLimit(
   required DateTime today,
   required Widget label,
   UsageLimit? initial,
+  JournalSync? sync,
   bool screenTime = false,
 }) => showDialog<Map<String, Object>>(
   context: context,
@@ -49,6 +51,7 @@ Future<Map<String, Object>?> editUsageLimit(
     today: today,
     label: label,
     initial: initial,
+    sync: sync,
     screenTime: screenTime,
   ),
 );
@@ -59,6 +62,7 @@ class _LimitEditor extends StatefulWidget {
     required this.today,
     required this.label,
     required this.initial,
+    required this.sync,
     required this.screenTime,
   });
 
@@ -66,6 +70,7 @@ class _LimitEditor extends StatefulWidget {
   final DateTime today;
   final Widget label;
   final UsageLimit? initial;
+  final JournalSync? sync;
   final bool screenTime;
 
   @override
@@ -73,30 +78,75 @@ class _LimitEditor extends StatefulWidget {
 }
 
 class _LimitEditorState extends State<_LimitEditor> {
-  late int? _notifyBefore = widget.initial?.notifyBefore;
+  int? _notifyBefore;
   late bool _restrictAccess = widget.initial?.restrictAccess ?? false;
   bool _asking = false;
   String? _permissionError;
-  late UsagePeriod? _period = widget.initial == null
-      ? UsagePeriod.day
-      : widget.initial!.period;
-  late DateTimeRange _custom =
-      widget.initial?.custom ??
-      DateTimeRange(
-        start: widget.today,
-        end: DateUtils.addDaysToDate(widget.today, 6),
+  UsagePeriod? _period;
+  late DateTimeRange _custom;
+  final _hours = TextEditingController();
+  final _minutes = TextEditingController();
+  final _name = TextEditingController();
+  final _rules = <String, AppRule>{};
+  late final JournalSync? _sync = widget.sync?.enabled == true
+      ? widget.sync
+      : null;
+  AppRule? _bound;
+  String _ruleId = '';
+  bool _pending = false;
+  bool _stale = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fill(widget.initial);
+    final sync = _sync;
+    if (sync == null) return;
+    // Keep the selected revision stable while the user edits the form.
+    for (final rule in sync.appRules) {
+      if (!rule.conflicted && !rule.unavailableLink) _rules[rule.id] = rule;
+    }
+    _bound = sync.boundAppRule(widget.id);
+    if (_bound != null) {
+      _ruleId = _bound!.id;
+      _pending = sync.appRulePending(widget.id);
+      if (_pending) _selectRule(_ruleId);
+    }
+  }
+
+  void _fill(UsageLimit? limit) {
+    _period = limit == null ? UsagePeriod.day : limit.period;
+    _custom =
+        limit?.custom ??
+        DateTimeRange(
+          start: widget.today,
+          end: DateUtils.addDaysToDate(widget.today, 6),
+        );
+    _hours.text = ((limit?.minutes ?? 60) ~/ 60).toString();
+    _minutes.text = ((limit?.minutes ?? 60) % 60).toString();
+    _notifyBefore = limit?.notifyBefore;
+    _permissionError = null;
+  }
+
+  void _selectRule(String id) {
+    final rule = _rules[id];
+    if (rule != null) {
+      _fill(
+        UsageLimit.decode([
+          {...rule.settings, 'id': widget.id},
+        ])[widget.id],
       );
-  late final _hours = TextEditingController(
-    text: ((widget.initial?.minutes ?? 60) ~/ 60).toString(),
-  );
-  late final _minutes = TextEditingController(
-    text: ((widget.initial?.minutes ?? 60) % 60).toString(),
-  );
+    } else if (id.isEmpty && _ruleId.isNotEmpty) {
+      _fill(widget.initial);
+    }
+    _ruleId = id;
+  }
 
   @override
   void dispose() {
     _hours.dispose();
     _minutes.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -124,7 +174,21 @@ class _LimitEditorState extends State<_LimitEditor> {
     final m = int.tryParse(_minutes.text) ?? 0;
     final total = h * 60 + m;
     final max = maxLimitMinutes(_period, _custom);
-    final valid = m < 60 && total > 0 && total <= max;
+    final durationValid = m < 60 && total > 0 && total <= max;
+    final sync = _sync;
+    final stale = _stale || sync != null && !sync.enabled;
+    final rule = _rules[_ruleId];
+    final creating = _ruleId == 'new';
+    final name = _name.text.trim();
+    final validName =
+        name.isNotEmpty &&
+        name.length <= 512 &&
+        name.characters.length <= 64 &&
+        !name.contains(RegExp(r'[\x00-\x1f\x7f]'));
+    final valid =
+        !stale &&
+        durationValid &&
+        (_ruleId.isEmpty || (creating ? validName : rule != null));
     final goal = widget.screenTime && max > 7 * Duration.minutesPerDay;
     final ended = _period == null && _custom.end.isBefore(widget.today);
     final canRestrict = widget.screenTime && !goal && !ended;
@@ -139,19 +203,34 @@ class _LimitEditorState extends State<_LimitEditor> {
       id: widget.id,
       period: _period,
       minutes: total,
-      enabled: widget.initial?.enabled ?? true,
+      enabled:
+          rule?.settings['enabled'] as bool? ?? widget.initial?.enabled ?? true,
       custom: _period == null ? _custom : null,
       notifyBefore: lead,
       restrictAccess: restrict,
     );
 
+    bool currentRule() {
+      if (sync == null) return true;
+      if (sync.enabled &&
+          sync.boundAppRule(widget.id)?.version == _bound?.version &&
+          (rule == null || sync.appRule(rule.id)?.version == rule.version)) {
+        return true;
+      }
+      setState(() {
+        _asking = false;
+        _stale = true;
+      });
+      return false;
+    }
+
     Future<void> save() async {
-      if (!valid || _asking) return;
+      if (!valid || _asking || !currentRule()) return;
       if (limit.enabled && lead != null) {
         FocusScope.of(context).unfocus();
         setState(() => _asking = true);
         final status = await requestUsageAlertPermission();
-        if (!mounted) return;
+        if (!mounted || !currentRule()) return;
         if (status != 'ok') {
           setState(() {
             _asking = false;
@@ -161,7 +240,14 @@ class _LimitEditorState extends State<_LimitEditor> {
         }
       }
       if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return;
-      Navigator.pop(context, limit.settings());
+      Navigator.pop(context, <String, Object>{
+        ...limit.settings(),
+        if (sync != null) ...{
+          'appRuleId': _ruleId,
+          if (creating) 'appRuleName': name,
+          if (rule != null) 'appRuleVersion': rule.version,
+        },
+      });
     }
 
     Widget option(
@@ -181,6 +267,21 @@ class _LimitEditorState extends State<_LimitEditor> {
         fontWeight: FontWeight.w600,
       ),
       onSelected: _asking ? null : (_) => setState(select),
+    );
+
+    DropdownMenuItem<String> ruleOption(
+      String id,
+      String key,
+      String title, {
+      bool enabled = true,
+    }) => DropdownMenuItem(
+      value: id,
+      enabled: enabled,
+      child: Text(
+        title,
+        key: ValueKey('app-rule-$key'),
+        overflow: TextOverflow.ellipsis,
+      ),
     );
 
     Widget field(bool hours) => Expanded(
@@ -251,6 +352,78 @@ class _LimitEditorState extends State<_LimitEditor> {
           children: [
             widget.label,
             const SizedBox(height: 12),
+            if (stale) ...[
+              Text(s.syncStale, style: TextStyle(color: p.danger)),
+              const SizedBox(height: 12),
+            ] else if (sync != null) ...[
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: s.appRules,
+                  border: const OutlineInputBorder(),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    key: const ValueKey('app-rule-picker'),
+                    value: _ruleId,
+                    isExpanded: true,
+                    isDense: true,
+                    items: [
+                      ruleOption(
+                        '',
+                        'local',
+                        _bound == null ? s.settingsOff : s.appRuleStop,
+                      ),
+                      if (_bound != null && !_rules.containsKey(_bound!.id))
+                        ruleOption(
+                          _bound!.id,
+                          'unavailable',
+                          _bound!.conflicted
+                              ? s.syncConflicts
+                              : s.appRulePrivate,
+                          enabled: false,
+                        ),
+                      for (final item in _rules.values)
+                        ruleOption(item.id, 'option-${item.id}', item.name),
+                      ruleOption('new', 'new', s.appRuleCreate),
+                    ],
+                    onChanged: _asking
+                        ? null
+                        : (id) {
+                            if (id != null) setState(() => _selectRule(id));
+                          },
+                  ),
+                ),
+              ),
+              if (creating) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  key: const ValueKey('app-rule-name'),
+                  controller: _name,
+                  maxLength: 64,
+                  enabled: !_asking,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: s.appRuleName,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              if (_pending && _ruleId == _bound?.id)
+                Text(s.appRulePending, style: TextStyle(color: p.accent)),
+              Text(
+                _bound != null && _ruleId.isEmpty
+                    ? s.appRuleStopHint
+                    : s.appRulesHint,
+                style: TextStyle(color: p.muted, fontSize: 14, height: 1.4),
+              ),
+              if (!sync.hasAppRulePeers)
+                Text(
+                  s.appRulesUpdate,
+                  style: TextStyle(color: p.gold, fontSize: 14),
+                ),
+              const SizedBox(height: 12),
+            ],
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -275,7 +448,7 @@ class _LimitEditorState extends State<_LimitEditor> {
             Row(
               children: [field(true), const SizedBox(width: 12), field(false)],
             ),
-            if (!valid)
+            if (!durationValid)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
@@ -410,7 +583,9 @@ class _LimitEditorState extends State<_LimitEditor> {
         FilledButton(
           key: const ValueKey('app-limit-save'),
           onPressed: valid && !_asking ? save : null,
-          child: Text(s.save),
+          child: Text(
+            rule != null && rule.id != _bound?.id ? s.appRuleUse : s.save,
+          ),
         ),
       ],
     );

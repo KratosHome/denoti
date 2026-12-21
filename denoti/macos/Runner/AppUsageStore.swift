@@ -205,8 +205,10 @@ final class AppUsageStore {
     let stmt = try prepare("""
       SELECT l.bundle_id, l.period, l.minutes, l.enabled, l.start_day, l.end_day,
         (SELECT name FROM app_usage WHERE bundle_id = l.bundle_id ORDER BY day DESC LIMIT 1) AS name,
-        \(Self.usedMs), l.notify_before
-      FROM app_limits l ORDER BY name COLLATE NOCASE, l.bundle_id
+        \(Self.usedMs), l.notify_before, link.area_id, link.plan_id
+      FROM app_limits l
+      LEFT JOIN app_links link ON link.bundle_id = l.bundle_id
+      ORDER BY name COLLATE NOCASE, l.bundle_id
       """)
     defer { sqlite3_finalize(stmt) }
     try bindPeriod(stmt, now: now)
@@ -227,6 +229,12 @@ final class AppUsageStore {
       }
       if sqlite3_column_type(stmt, 8) != SQLITE_NULL {
         row["notifyBefore"] = sqlite3_column_int64(stmt, 8)
+      }
+      if let area = sqlite3_column_text(stmt, 9) {
+        row["areaID"] = String(cString: area)
+      }
+      if sqlite3_column_type(stmt, 10) != SQLITE_NULL {
+        row["planID"] = sqlite3_column_int64(stmt, 10)
       }
       rows.append(row)
     }

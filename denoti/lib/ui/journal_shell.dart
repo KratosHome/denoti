@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app_time/app_rule_delivery.dart';
 import '../app_time/app_time_access.dart';
 import '../app_time/desktop_usage.dart';
 import '../data/journal_store.dart';
@@ -57,6 +58,9 @@ class _JournalShellState extends State<JournalShell>
   Timer? _midnight;
   Timer? _refill;
   Timer? _incoming;
+  Timer? _ruleTimer;
+  int _ruleRevision = 0;
+  bool _applyingRules = false;
   MacUsageTimers? _usageTimers;
   DesktopUsage? _desktopUsage;
   bool? _canDeliver;
@@ -95,6 +99,7 @@ class _JournalShellState extends State<JournalShell>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _account.onIncoming = _remoteChanges;
+    _account.syncChanges.addListener(_accountChanged);
     syncEditors(widget.store).addListener(_checkDelivery);
     _updateDay();
     if (defaultTargetPlatform == TargetPlatform.macOS) {
@@ -132,6 +137,8 @@ class _JournalShellState extends State<JournalShell>
 
   @override
   void dispose() {
+    _account.syncChanges.removeListener(_accountChanged);
+    _ruleTimer?.cancel();
     _usageTimers?.dispose();
     _desktopUsage?.dispose();
     timerActivityFor(widget.store).detach();
@@ -169,14 +176,57 @@ class _JournalShellState extends State<JournalShell>
     _canDeliver = allowed;
     if (allowed) {
       _account.resume(widget.store);
+      _scheduleRules();
     } else {
       _account.pause();
     }
   }
 
+  void _accountChanged() {
+    if (mounted && tab == _Tab.apps) setState(() {});
+    _scheduleRules();
+  }
+
+  void _scheduleRules() {
+    if (_canDeliver != true || _account.syncChannel?.sync.enabled != true) {
+      return;
+    }
+    _ruleTimer ??= Timer(const Duration(milliseconds: 150), () async {
+      _ruleTimer = null;
+      if (!mounted || _canDeliver != true) return;
+      if (_applyingRules) {
+        _scheduleRules();
+        return;
+      }
+      final sync = _account.syncChannel?.sync;
+      if (sync == null || !sync.enabled) return;
+      _applyingRules = true;
+      bool active() =>
+          mounted &&
+          _canDeliver == true &&
+          identical(sync, _account.syncChannel?.sync);
+      try {
+        if (await applyAppRules(
+              sync,
+              Strings.of(context),
+              desktop: _desktopUsage,
+              active: active,
+            ) &&
+            active()) {
+          setState(() => _ruleRevision++);
+        }
+      } on Exception {
+        // Keep unapplied rules pending until the next unlock or resume.
+      } finally {
+        _applyingRules = false;
+      }
+    });
+  }
+
   // A baseline may deliver many records in succession. Refresh each visible
   // screen and the complete alert schedule once per batch, including pauses.
   void _remoteChanges() {
+    _scheduleRules();
     _incoming ??= Timer(const Duration(milliseconds: 120), () {
       _incoming = null;
       if (!mounted) return;
@@ -478,6 +528,9 @@ class _JournalShellState extends State<JournalShell>
                   AppTimePage(
                     store: store,
                     desktopUsage: _desktopUsage,
+                    sync: _account.syncChannel?.sync,
+                    syncConfigured: _account.client != null,
+                    ruleRevision: _ruleRevision,
                     today: today,
                     onTasks: () => _showTask(today, null),
                   )

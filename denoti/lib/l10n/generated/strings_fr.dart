@@ -1128,6 +1128,47 @@ class StringsFr extends Strings {
   String get appTimeAllApps => 'Toutes les apps';
 
   @override
+  String get appRules => 'Règles partagées';
+
+  @override
+  String get appRuleName => 'Nom de la règle';
+
+  @override
+  String get appRuleCreate => 'Créer une règle partagée';
+
+  @override
+  String get appRuleUse => 'Appliquer la règle';
+
+  @override
+  String get appRulesHint =>
+      'Le nom de la règle, la limite de temps, les rappels et le lien avec le journal sont synchronisés entre les appareils vérifiés. Choisis l’app séparément sur chaque appareil. Le temps d’utilisation et les réglages de blocage restent propres à chaque appareil.';
+
+  @override
+  String get appRuleStop => 'Dissocier l’app';
+
+  @override
+  String get appRuleStopHint =>
+      'Les réglages actuels seront conservés sur cet appareil.';
+
+  @override
+  String get appRuleDelete => 'Supprimer la règle sur tous les appareils ?';
+
+  @override
+  String get appRulePending => 'Vérifier les modifications';
+
+  @override
+  String get appRulesUpdate =>
+      'Pour partager des règles, mets à jour Denoti sur les deux appareils et sur le serveur.';
+
+  @override
+  String get appRulesOffline =>
+      'Active la synchronisation du journal pour partager des règles.';
+
+  @override
+  String get appRulePrivate =>
+      'Ce lien ne peut pas être partagé avec d’autres appareils.';
+
+  @override
   String get appLimits => 'Limites de temps';
 
   @override

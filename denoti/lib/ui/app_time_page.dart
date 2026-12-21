@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_time/app_time_access.dart';
 import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
-import '../data/journal_store.dart' show JournalStore;
+import '../data/journal_store.dart' show JournalStore, JournalSync;
 import '../day_page.dart' show JournalLandscape;
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
@@ -26,10 +26,16 @@ class AppTimePage extends StatefulWidget {
     required this.today,
     required this.onTasks,
     this.desktopUsage,
+    this.sync,
+    this.syncConfigured,
+    this.ruleRevision = 0,
   });
 
   final JournalStore store;
   final DesktopUsage? desktopUsage;
+  final JournalSync? sync;
+  final bool? syncConfigured;
+  final int ruleRevision;
   final DateTime today;
   final VoidCallback onTasks;
 
@@ -496,6 +502,8 @@ class _AppTimePageState extends State<AppTimePage> {
           if (localReport)
             DeviceAppUsage(
               store: widget.store,
+              sync: widget.sync,
+              ruleRevision: widget.ruleRevision,
               desktopUsage: widget.desktopUsage,
               today: widget.today,
               from: from,
@@ -511,11 +519,34 @@ class _AppTimePageState extends State<AppTimePage> {
               // dispose the editor's owner while the save is pending.
               _reportRevision > 0
                   ? ScreenTimeLimits(
+                      store: widget.store,
+                      sync: widget.sync,
+                      ruleRevision: widget.ruleRevision,
                       today: widget.today,
                       revision: access == null ? null : _reportRevision,
                     )
                   : null,
             ),
+          if (widget.sync case final sync? when sync.enabled) ...[
+            const SizedBox(height: 14),
+            AppRulesPanel(sync: sync, store: widget.store),
+          ] else if (widget.syncConfigured case final configured?) ...[
+            const SizedBox(height: 14),
+            panel([
+              Row(
+                children: [
+                  Icon(Icons.sync_disabled_rounded, size: 20, color: p.muted),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(s.appRules, style: title)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                configured ? s.appRulesOffline : s.authUnavailable,
+                style: body,
+              ),
+            ]),
+          ],
           const SizedBox(height: 16),
           Row(
             children: [

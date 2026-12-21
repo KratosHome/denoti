@@ -1125,6 +1125,47 @@ class StringsId extends Strings {
   String get appTimeAllApps => 'Semua aplikasi';
 
   @override
+  String get appRules => 'Aturan bersama';
+
+  @override
+  String get appRuleName => 'Nama aturan';
+
+  @override
+  String get appRuleCreate => 'Buat aturan bersama';
+
+  @override
+  String get appRuleUse => 'Terapkan aturan';
+
+  @override
+  String get appRulesHint =>
+      'Nama aturan, batas waktu, pengingat, dan tautan ke jurnal disinkronkan antarperangkat terverifikasi. Pilih aplikasi secara terpisah di setiap perangkat. Waktu penggunaan dan pengaturan pemblokiran tetap tersimpan di masing-masing perangkat.';
+
+  @override
+  String get appRuleStop => 'Putuskan tautan aplikasi';
+
+  @override
+  String get appRuleStopHint =>
+      'Pengaturan saat ini akan tetap tersimpan di perangkat ini.';
+
+  @override
+  String get appRuleDelete => 'Hapus aturan ini dari semua perangkat?';
+
+  @override
+  String get appRulePending => 'Tinjau perubahan';
+
+  @override
+  String get appRulesUpdate =>
+      'Untuk berbagi aturan, perbarui Denoti di kedua perangkat dan di server.';
+
+  @override
+  String get appRulesOffline =>
+      'Aktifkan sinkronisasi jurnal untuk berbagi aturan.';
+
+  @override
+  String get appRulePrivate =>
+      'Tautan ini tidak dapat dibagikan ke perangkat lain.';
+
+  @override
   String get appLimits => 'Batas waktu';
 
   @override

@@ -1133,6 +1133,47 @@ class StringsDe extends Strings {
   String get appTimeAllApps => 'Alle Apps';
 
   @override
+  String get appRules => 'Gemeinsame Regeln';
+
+  @override
+  String get appRuleName => 'Regelname';
+
+  @override
+  String get appRuleCreate => 'Gemeinsame Regel erstellen';
+
+  @override
+  String get appRuleUse => 'Regel anwenden';
+
+  @override
+  String get appRulesHint =>
+      'Regelname, Zeitlimit, Erinnerungen und Tagebuchverknüpfung werden zwischen bestätigten Geräten synchronisiert. Wähle die App auf jedem Gerät einzeln aus. Nutzungszeit und Sperreinstellungen bleiben auf dem jeweiligen Gerät.';
+
+  @override
+  String get appRuleStop => 'App-Verknüpfung aufheben';
+
+  @override
+  String get appRuleStopHint =>
+      'Die aktuellen Einstellungen bleiben auf diesem Gerät erhalten.';
+
+  @override
+  String get appRuleDelete => 'Regel auf allen Geräten löschen?';
+
+  @override
+  String get appRulePending => 'Änderungen prüfen';
+
+  @override
+  String get appRulesUpdate =>
+      'Aktualisiere Denoti auf beiden Geräten und auf dem Server, um Regeln zu teilen.';
+
+  @override
+  String get appRulesOffline =>
+      'Aktiviere die Tagebuchsynchronisierung, um Regeln zu teilen.';
+
+  @override
+  String get appRulePrivate =>
+      'Diese Verknüpfung lässt sich nicht auf andere Geräte übertragen.';
+
+  @override
   String get appLimits => 'Zeitlimits';
 
   @override

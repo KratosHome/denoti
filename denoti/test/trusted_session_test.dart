@@ -32,11 +32,16 @@ AuthResult _grant({
   token: _token(rotated ? 2 : 1),
 );
 
-TrustDevice _peer(String publicKey, {bool trusted = true}) => TrustDevice(
+TrustDevice _peer(
+  String publicKey, {
+  bool trusted = true,
+  bool appRules = false,
+}) => TrustDevice(
   id: _there,
   platform: 'macos',
   publicKey: publicKey,
   trusted: trusted,
+  appRules: appRules,
 );
 
 class _Vault extends DeviceVault {
@@ -96,7 +101,7 @@ class _Api extends TrustClient {
   Future<void> approve(String token, TrustDevice peer) async {
     approvals++;
     if (offline) throw AuthFailure.unavailable;
-    this.peer = _peer(peer.publicKey);
+    this.peer = _peer(peer.publicKey, appRules: peer.appRules);
   }
 
   @override
@@ -227,6 +232,48 @@ void main() {
     await offline.refreshDevices();
     expect(offline.trusted, isTrue);
     expect(offline.verifiedPeerIds, [_there]);
+  });
+
+  test(
+    'App rules require verified trust and follow capability changes offline',
+    () async {
+      final key = (await DeviceKeys.generate()).publicKey;
+      final peer = api.peer = _peer(key, appRules: true);
+      await current.enroll(BackupDecision.verified);
+      expect(current.supportsAppRules(_there), isFalse);
+      await current.confirm(peer, await current.comparison(peer));
+      expect(current.supportsAppRules(_here), isFalse);
+      for (final supported in [true, false, true]) {
+        api.peer = _peer(key, appRules: supported);
+        await current.refreshDevices();
+        expect(current.verifiedPeerIds, [_there]);
+        expect(current.supportsAppRules(_there), supported);
+        final offline = session();
+        expect(await offline.restoreForQueue(), isTrue);
+        expect(offline.supportsAppRules(_there), supported);
+      }
+      await current.revoke(peer);
+      expect(current.supportsAppRules(_there), isFalse);
+      expect(await session().restoreForQueue(), isFalse);
+    },
+  );
+
+  test('An unpersisted feature upgrade cannot authorize app rules', () async {
+    final key = await pair();
+    expect(current.supportsAppRules(_there), isFalse);
+    api.peer = _peer(key.publicKey, appRules: true);
+    vault.readOnly = true;
+    await expectLater(
+      current.refreshDevices(),
+      throwsA(VaultFailure.inaccessible),
+    );
+    expect(current.supportsAppRules(_there), isFalse);
+    final offline = session();
+    expect(await offline.restoreForQueue(), isTrue);
+    expect(offline.supportsAppRules(_there), isFalse);
+    vault.readOnly = false;
+    await current.refreshDevices();
+    expect(current.supportsAppRules(_there), isTrue);
   });
 
   test('pending device or legacy pins never imply offline approval', () async {

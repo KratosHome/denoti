@@ -1070,6 +1070,43 @@ class StringsJa extends Strings {
   String get appTimeAllApps => 'すべてのアプリ';
 
   @override
+  String get appRules => '共有ルール';
+
+  @override
+  String get appRuleName => 'ルール名';
+
+  @override
+  String get appRuleCreate => '共有ルールを作成';
+
+  @override
+  String get appRuleUse => 'ルールを適用';
+
+  @override
+  String get appRulesHint =>
+      'ルール名、制限時間、リマインダー、日記との関連付けは、確認済みのデバイス間で同期されます。アプリはデバイスごとに選んでください。使用時間とブロック設定は各デバイスにのみ保存されます。';
+
+  @override
+  String get appRuleStop => 'アプリの関連付けを解除';
+
+  @override
+  String get appRuleStopHint => '現在の設定はこのデバイスに残ります。';
+
+  @override
+  String get appRuleDelete => 'すべてのデバイスからこのルールを削除しますか？';
+
+  @override
+  String get appRulePending => '変更内容を確認';
+
+  @override
+  String get appRulesUpdate => 'ルールを共有するには、両方のデバイスとサーバーでDenotiを更新してください。';
+
+  @override
+  String get appRulesOffline => 'ルールを共有するには、日記の同期をオンにしてください。';
+
+  @override
+  String get appRulePrivate => 'この関連付けは他のデバイスと共有できません。';
+
+  @override
   String get appLimits => '使用時間の制限';
 
   @override

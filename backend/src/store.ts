@@ -9,7 +9,7 @@ export type Principal = { profileId: string; deviceId: string; sessionId: string
 export type Platform = 'ios' | 'macos' | 'android' | 'linux' | 'windows';
 export type SessionGrant = Principal & { token: string; expiresAt: string };
 type Device = { id: string; platform: string };
-export type TrustDevice = Device & { publicKey: string; trusted: boolean };
+export type TrustDevice = Device & { publicKey: string; trusted: boolean; appRules: boolean };
 export type RotatedGrant = SessionGrant & { refreshToken: string };
 
 export interface Store {
@@ -41,7 +41,7 @@ export interface QueueStore {
 }
 
 export interface TrustStore extends AuthStore, QueueStore {
-  trustDevices(auth: Principal): Promise<TrustDevice[]>;
+  trustDevices(auth: Principal, appRules: boolean): Promise<TrustDevice[]>;
   enroll(auth: Principal, publicKey: string): Promise<boolean>;
   approve(auth: Principal, deviceId: string, publicKey: string): Promise<boolean>;
   trusted(auth: Principal): Promise<boolean>;
@@ -261,16 +261,23 @@ export class PostgresStore implements TrustStore {
     return result.rowCount === 1;
   }
 
-  async trustDevices(auth: Principal): Promise<TrustDevice[]> {
-    const { rows } = await this.pool.query<Device & { public_key: Buffer; trusted: boolean }>(`
-      SELECT d.id, d.platform, d.public_key, d.trusted_at IS NOT NULL AS trusted
+  async trustDevices(auth: Principal, appRules?: boolean): Promise<TrustDevice[]> {
+    const { rows } = await this.pool.query<Device & { public_key: Buffer; trusted: boolean; app_rules: boolean }>(`
+      WITH caller AS (${currentSession}), advertised AS (
+        UPDATE denoti.devices SET app_rules = $4
+         WHERE profile_id = $1 AND id = $2 AND app_rules <> $4 AND EXISTS (SELECT 1 FROM caller)
+         RETURNING id, app_rules
+      )
+      SELECT d.id, d.platform, d.public_key, d.trusted_at IS NOT NULL AS trusted,
+             COALESCE(a.app_rules, d.app_rules) AS app_rules
         FROM denoti.devices d
-       WHERE d.profile_id = $1 AND EXISTS (${currentSession}) AND ${visibleDevice}
+        LEFT JOIN advertised a ON a.id = d.id
+       WHERE d.profile_id = $1 AND EXISTS (SELECT 1 FROM caller) AND ${visibleDevice}
          AND (d.trusted_at IS NOT NULL OR d.pending_until > statement_timestamp())
        ORDER BY d.created_at, d.id
-    `, principalIds(auth));
-    return rows.map(({ id, platform, public_key, trusted }) =>
-      ({ id, platform, publicKey: public_key.toString('base64url'), trusted }));
+    `, [...principalIds(auth), appRules]);
+    return rows.map(({ id, platform, public_key, trusted, app_rules }) =>
+      ({ id, platform, publicKey: public_key.toString('base64url'), trusted, appRules: app_rules }));
   }
 
   async enroll(auth: Principal, publicKey: string) {
@@ -543,7 +550,7 @@ async function transaction<T>(pool: Pool, run: (client: PoolClient) => Promise<T
 }
 
 export async function migrate(pool: Pool): Promise<void> {
-  const scripts = await Promise.all(['001_identity', '002_trust', '003_sync_queue']
+  const scripts = await Promise.all(['001_identity', '002_trust', '003_sync_queue', '004_app_rules']
     .map(name => readFile(`migrations/${name}.sql`, 'utf8')));
   await transaction(pool, async client => {
     // Serialize simultaneous initialization by development and test processes.

@@ -1070,6 +1070,43 @@ class StringsKo extends Strings {
   String get appTimeAllApps => '모든 앱';
 
   @override
+  String get appRules => '공유 규칙';
+
+  @override
+  String get appRuleName => '규칙 이름';
+
+  @override
+  String get appRuleCreate => '공유 규칙 만들기';
+
+  @override
+  String get appRuleUse => '규칙 적용';
+
+  @override
+  String get appRulesHint =>
+      '인증된 기기 간에 규칙 이름, 시간 제한, 알림, 일기 연결 정보가 동기화돼요. 앱은 기기마다 따로 선택해 주세요. 사용 시간과 차단 설정은 각 기기에만 저장돼요.';
+
+  @override
+  String get appRuleStop => '앱 연결 해제';
+
+  @override
+  String get appRuleStopHint => '현재 설정은 이 기기에 그대로 남아요.';
+
+  @override
+  String get appRuleDelete => '모든 기기에서 이 규칙을 삭제할까요?';
+
+  @override
+  String get appRulePending => '변경 사항 확인';
+
+  @override
+  String get appRulesUpdate => '규칙을 공유하려면 두 기기와 서버에서 Denoti를 업데이트해 주세요.';
+
+  @override
+  String get appRulesOffline => '규칙을 공유하려면 일기 동기화를 켜 주세요.';
+
+  @override
+  String get appRulePrivate => '이 연결 정보는 다른 기기와 공유할 수 없어요.';
+
+  @override
   String get appLimits => '시간 제한';
 
   @override

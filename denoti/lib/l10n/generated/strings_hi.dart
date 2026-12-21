@@ -1124,6 +1124,46 @@ class StringsHi extends Strings {
   String get appTimeAllApps => 'सभी ऐप';
 
   @override
+  String get appRules => 'साझा नियम';
+
+  @override
+  String get appRuleName => 'नियम का नाम';
+
+  @override
+  String get appRuleCreate => 'साझा नियम बनाएँ';
+
+  @override
+  String get appRuleUse => 'नियम लागू करें';
+
+  @override
+  String get appRulesHint =>
+      'सत्यापित डिवाइसों के बीच नियम का नाम, समय सीमा, रिमाइंडर और डायरी का लिंक सिंक होते हैं। हर डिवाइस पर अलग से ऐप चुनें। इस्तेमाल का समय और ब्लॉक करने की सेटिंग उसी डिवाइस पर रहती हैं।';
+
+  @override
+  String get appRuleStop => 'ऐप का लिंक हटाएँ';
+
+  @override
+  String get appRuleStopHint => 'मौजूदा सेटिंग इस डिवाइस पर बनी रहेंगी।';
+
+  @override
+  String get appRuleDelete => 'सभी डिवाइसों से यह नियम मिटाएँ?';
+
+  @override
+  String get appRulePending => 'बदलाव देखें';
+
+  @override
+  String get appRulesUpdate =>
+      'नियम साझा करने के लिए दोनों डिवाइसों और सर्वर पर Denoti अपडेट करें।';
+
+  @override
+  String get appRulesOffline =>
+      'नियम साझा करने के लिए डायरी का सिंक चालू करें।';
+
+  @override
+  String get appRulePrivate =>
+      'यह लिंक दूसरे डिवाइसों के साथ साझा नहीं किया जा सकता।';
+
+  @override
   String get appLimits => 'समय सीमाएँ';
 
   @override

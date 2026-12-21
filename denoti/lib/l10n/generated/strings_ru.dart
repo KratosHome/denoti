@@ -1126,6 +1126,47 @@ class StringsRu extends Strings {
   String get appTimeAllApps => 'Все приложения';
 
   @override
+  String get appRules => 'Общие правила';
+
+  @override
+  String get appRuleName => 'Название правила';
+
+  @override
+  String get appRuleCreate => 'Создать общее правило';
+
+  @override
+  String get appRuleUse => 'Применить правило';
+
+  @override
+  String get appRulesHint =>
+      'Название правила, лимит, напоминания и привязка синхронизируются между проверенными устройствами. Выбери приложение отдельно на каждом устройстве. Время использования и настройки блокировки сохраняются только на этом устройстве.';
+
+  @override
+  String get appRuleStop => 'Отвязать приложение';
+
+  @override
+  String get appRuleStopHint =>
+      'Текущие настройки останутся на этом устройстве.';
+
+  @override
+  String get appRuleDelete => 'Удалить правило на всех устройствах?';
+
+  @override
+  String get appRulePending => 'Просмотреть изменения';
+
+  @override
+  String get appRulesUpdate =>
+      'Чтобы делиться правилами, обнови Denoti на обоих устройствах и на сервере.';
+
+  @override
+  String get appRulesOffline =>
+      'Включи синхронизацию дневника, чтобы делиться правилами.';
+
+  @override
+  String get appRulePrivate =>
+      'Эту привязку нельзя передать на другие устройства.';
+
+  @override
   String get appLimits => 'Лимиты времени';
 
   @override

@@ -227,6 +227,8 @@ final class _UsageStore {
             {
               ...limit.settings(),
               'name': row['name'],
+              'areaID': ?row['area_id'],
+              'planID': ?row['plan_id'],
               'usedMs': _used(limit, today),
             },
       ],

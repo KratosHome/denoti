@@ -1015,6 +1015,17 @@ class StringsKo extends Strings {
       '이 기능을 켜면 Denoti가 실행되는 동안 현재 사용 중인 앱의 사용 시간을 기록해요. 앱 이름과 사용 시간은 이 Mac에만 저장돼요.';
 
   @override
+  String get appTimeDesktopHint =>
+      'Denoti가 실행되는 동안 현재 사용 중인 앱의 사용 시간을 기록해요. 앱 이름과 사용 시간은 이 컴퓨터에만 저장돼요.';
+
+  @override
+  String get appTimeWayland =>
+      '이 Wayland 세션에서는 Denoti가 현재 사용 중인 앱을 확인할 수 없어요. 할 일 타이머를 사용하거나 X11 세션으로 전환할 수 있어요.';
+
+  @override
+  String get appTimeIdle => '5분 동안 활동이 없으면 기록이 일시 중지돼요.';
+
+  @override
   String get appTimeWaiting => '다른 앱을 몇 초간 사용한 뒤 여기로 돌아오세요.';
 
   @override

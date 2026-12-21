@@ -1066,6 +1066,18 @@ class StringsPl extends Strings {
       'Po włączeniu tej opcji Denoti mierzy czas spędzony w aktywnej aplikacji, dopóki działa. Nazwy aplikacji i czas korzystania z nich są zapisywane tylko na tym Macu.';
 
   @override
+  String get appTimeDesktopHint =>
+      'Podczas działania Denoti mierzy czas spędzony w aktywnej aplikacji. Nazwy aplikacji i czas korzystania z nich są zapisywane tylko na tym komputerze.';
+
+  @override
+  String get appTimeWayland =>
+      'W tej sesji Wayland Denoti nie może rozpoznać aktywnej aplikacji. Możesz użyć minutnika w zadaniu lub przełączyć się na sesję X11.';
+
+  @override
+  String get appTimeIdle =>
+      'Po 5 minutach bezczynności pomiar czasu zostaje wstrzymany.';
+
+  @override
   String get appTimeWaiting =>
       'Użyj innej aplikacji przez kilka sekund, a potem wróć tutaj.';
 

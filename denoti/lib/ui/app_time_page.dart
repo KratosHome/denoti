@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
+import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
 import '../data/journal_store.dart' show JournalStore;
 import '../day_page.dart' show JournalLandscape;
@@ -24,9 +25,11 @@ class AppTimePage extends StatefulWidget {
     required this.store,
     required this.today,
     required this.onTasks,
+    this.desktopUsage,
   });
 
   final JournalStore store;
+  final DesktopUsage? desktopUsage;
   final DateTime today;
   final VoidCallback onTasks;
 
@@ -220,6 +223,7 @@ class _AppTimePageState extends State<AppTimePage> {
     final device = Theme.of(context).platform;
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
     final localReport =
+        widget.desktopUsage != null ||
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.android;
     final wide = MediaQuery.sizeOf(context).width >= 800;
@@ -464,7 +468,11 @@ class _AppTimePageState extends State<AppTimePage> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  ios ? s.settingsDevice : device.location(s),
+                  switch (device) {
+                    TargetPlatform.windows => '${device.location(s)} · Windows',
+                    TargetPlatform.linux => '${device.location(s)} · Linux',
+                    _ => ios ? s.settingsDevice : device.location(s),
+                  },
                   style: body.copyWith(
                     color: p.text,
                     fontWeight: FontWeight.w700,
@@ -488,6 +496,7 @@ class _AppTimePageState extends State<AppTimePage> {
           if (localReport)
             DeviceAppUsage(
               store: widget.store,
+              desktopUsage: widget.desktopUsage,
               today: widget.today,
               from: from,
               to: to,

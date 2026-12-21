@@ -1061,6 +1061,18 @@ class StringsTr extends Strings {
       'Bu özelliği açtığında Denoti çalıştığı sürece etkin uygulamada geçirdiğin süreyi kaydeder. Uygulama adları ve kullanım süreleri yalnızca bu Mac’te saklanır.';
 
   @override
+  String get appTimeDesktopHint =>
+      'Denoti çalıştığı sürece etkin uygulamada geçirdiğin süreyi kaydeder. Uygulama adları ve kullanım süreleri yalnızca bu bilgisayarda saklanır.';
+
+  @override
+  String get appTimeWayland =>
+      'Denoti bu Wayland oturumunda etkin uygulamayı belirleyemiyor. Görev zamanlayıcısını kullanabilir veya bir X11 oturumuna geçebilirsin.';
+
+  @override
+  String get appTimeIdle =>
+      '5 dakika boyunca işlem yapılmazsa süre takibi duraklatılır.';
+
+  @override
   String get appTimeWaiting =>
       'Birkaç saniye başka bir uygulama kullan, sonra buraya dön.';
 

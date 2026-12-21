@@ -998,6 +998,17 @@ class StringsZh extends Strings {
       '开启后，Denoti 会在运行期间记录当前活跃 App 的使用时间。App 名称和使用时间仅储存在这台 Mac 上。';
 
   @override
+  String get appTimeDesktopHint =>
+      'Denoti 运行时会记录当前活跃 App 的使用时间。App 名称和使用时间仅储存在这台电脑上。';
+
+  @override
+  String get appTimeWayland =>
+      '在此 Wayland 会话中，Denoti 无法识别当前活跃的 App。你可以使用任务计时器或切换到 X11 会话。';
+
+  @override
+  String get appTimeIdle => '连续 5 分钟无操作后，计时会暂停。';
+
+  @override
   String get appTimeWaiting => '请使用其他 App 几秒钟，然后回到这里。';
 
   @override

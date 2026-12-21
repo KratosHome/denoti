@@ -3,7 +3,6 @@ import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/native_services.dart';
 import 'package:denoti/ui/protection.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -115,10 +114,7 @@ void main() {
       }
       expect(_key('settings-language'), findsOneWidget);
       expect(_key('settings-trackers'), findsOneWidget);
-      expect(calls, [
-        if (defaultTargetPlatform == TargetPlatform.android)
-          'navigation/takePending',
-      ]);
+      expect(calls, ['navigation/takePending']);
     },
     variant: const TargetPlatformVariant({
       TargetPlatform.android,

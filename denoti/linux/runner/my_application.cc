@@ -2,6 +2,7 @@
 
 #include <flutter_linux/flutter_linux.h>
 
+#include "app_usage.h"
 #include "device_vault.h"
 #include "flutter/generated_plugin_registrant.h"
 
@@ -51,7 +52,10 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
-  register_device_vault(fl_engine_get_binary_messenger(fl_view_get_engine(view)));
+  FlBinaryMessenger* messenger =
+      fl_engine_get_binary_messenger(fl_view_get_engine(view));
+  register_device_vault(messenger);
+  register_app_usage(messenger, window);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -78,9 +82,10 @@ static gboolean my_application_local_command_line(GApplication* application,
 
 // Implements GApplication::startup.
 static void my_application_startup(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application startup.
+#ifdef DENOTI_X11_USAGE
+  // GTK tracks the session's screensaver state in addition to X11 idle time.
+  g_object_set(application, "register-session", TRUE, nullptr);
+#endif
 
   G_APPLICATION_CLASS(my_application_parent_class)->startup(application);
 }

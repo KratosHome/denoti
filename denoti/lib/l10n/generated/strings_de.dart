@@ -1072,6 +1072,18 @@ class StringsDe extends Strings {
       'Wenn du die Zeiterfassung aktivierst, erfasst Denoti die Nutzungsdauer der aktiven App, solange Denoti läuft. App-Namen und Nutzungszeiten bleiben auf diesem Mac.';
 
   @override
+  String get appTimeDesktopHint =>
+      'Solange Denoti läuft, erfasst es die Nutzungsdauer der aktiven App. App-Namen und Nutzungszeiten werden nur auf diesem Computer gespeichert.';
+
+  @override
+  String get appTimeWayland =>
+      'In dieser Wayland-Sitzung kann Denoti die aktive App nicht erkennen. Du kannst den Timer einer Aufgabe nutzen oder zu einer X11-Sitzung wechseln.';
+
+  @override
+  String get appTimeIdle =>
+      'Nach 5 Minuten Inaktivität pausiert die Zeiterfassung.';
+
+  @override
   String get appTimeWaiting =>
       'Nutze ein paar Sekunden lang eine andere App und kehre dann hierher zurück.';
 

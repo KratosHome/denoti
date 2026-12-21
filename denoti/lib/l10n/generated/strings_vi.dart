@@ -1063,6 +1063,18 @@ class StringsVi extends Strings {
       'Khi bạn bật tính năng này, Denoti ghi lại thời gian sử dụng ứng dụng đang hoạt động trong lúc Denoti chạy. Tên ứng dụng và thời gian sử dụng chỉ được lưu trên máy Mac này.';
 
   @override
+  String get appTimeDesktopHint =>
+      'Khi đang chạy, Denoti ghi lại thời gian bạn sử dụng ứng dụng đang hoạt động. Tên ứng dụng và thời gian sử dụng chỉ được lưu trên máy tính này.';
+
+  @override
+  String get appTimeWayland =>
+      'Denoti không thể xác định ứng dụng đang hoạt động trong phiên Wayland này. Bạn có thể dùng bộ hẹn giờ của một việc cần làm hoặc chuyển sang phiên X11.';
+
+  @override
+  String get appTimeIdle =>
+      'Việc ghi thời gian sẽ tạm dừng sau 5 phút không hoạt động.';
+
+  @override
   String get appTimeWaiting =>
       'Hãy dùng một ứng dụng khác trong vài giây rồi quay lại đây.';
 

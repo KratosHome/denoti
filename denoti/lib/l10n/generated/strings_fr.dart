@@ -1068,6 +1068,18 @@ class StringsFr extends Strings {
       'Si tu actives le suivi, Denoti mesure le temps passé dans l’app active tant que Denoti est en cours d’exécution. Le nom des apps et leur durée d’utilisation sont enregistrés uniquement sur ce Mac.';
 
   @override
+  String get appTimeDesktopHint =>
+      'Tant que Denoti fonctionne, il mesure le temps passé dans l’app active. Les noms des apps et leur durée d’utilisation sont enregistrés uniquement sur cet ordinateur.';
+
+  @override
+  String get appTimeWayland =>
+      'Denoti ne peut pas identifier l’app active dans cette session Wayland. Tu peux utiliser le minuteur d’une tâche ou passer à une session X11.';
+
+  @override
+  String get appTimeIdle =>
+      'Le suivi se met en pause après 5 minutes d’inactivité.';
+
+  @override
   String get appTimeWaiting =>
       'Utilise une autre app pendant quelques secondes, puis reviens ici.';
 

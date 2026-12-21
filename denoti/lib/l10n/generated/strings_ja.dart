@@ -1015,6 +1015,17 @@ class StringsJa extends Strings {
       'オンにすると、Denotiの起動中にアクティブなアプリの利用時間を記録します。アプリ名と利用時間はこのMacにのみ保存されます。';
 
   @override
+  String get appTimeDesktopHint =>
+      'Denotiの起動中は、アクティブなアプリの利用時間を記録します。アプリ名と利用時間はこのコンピューターにのみ保存されます。';
+
+  @override
+  String get appTimeWayland =>
+      'このWaylandセッションでは、Denotiはアクティブなアプリを特定できません。タスクのタイマーを使うか、X11セッションに切り替えてください。';
+
+  @override
+  String get appTimeIdle => '5分間操作がないと、記録が一時停止します。';
+
+  @override
   String get appTimeWaiting => '別のアプリを数秒間使ってから、ここに戻ってください。';
 
   @override

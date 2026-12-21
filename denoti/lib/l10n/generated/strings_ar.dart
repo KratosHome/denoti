@@ -1053,6 +1053,17 @@ class StringsAr extends Strings {
       'عند تفعيل التتبّع، يحسب Denoti الوقت الذي تقضيه في التطبيق النشط ما دام Denoti قيد التشغيل. تُحفظ أسماء التطبيقات ومدة استخدامها على جهاز Mac هذا فقط.';
 
   @override
+  String get appTimeDesktopHint =>
+      'يحسب Denoti أثناء تشغيله الوقت الذي تقضيه في التطبيق النشط. تُحفظ أسماء التطبيقات ومدة استخدامها على هذا الكمبيوتر فقط.';
+
+  @override
+  String get appTimeWayland =>
+      'لا يستطيع Denoti تحديد التطبيق النشط في جلسة Wayland هذه. يمكنك استخدام مؤقّت المهام أو الانتقال إلى جلسة X11.';
+
+  @override
+  String get appTimeIdle => 'يتوقف التتبّع مؤقتًا بعد 5 دقائق من عدم النشاط.';
+
+  @override
   String get appTimeWaiting => 'استخدم تطبيقًا آخر لبضع ثوانٍ، ثم عُد إلى هنا.';
 
   @override

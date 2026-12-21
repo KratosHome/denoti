@@ -7,6 +7,7 @@ project(runner LANGUAGES CXX)
 #
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME}
+  "app_usage.cc"
   "device_vault.cc"
   "main.cc"
   "my_application.cc"
@@ -25,5 +26,12 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 pkg_check_modules(LIBSECRET REQUIRED IMPORTED_TARGET libsecret-1)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::LIBSECRET)
+
+# Wayland-only builds keep the manual timer and don't require X11 headers.
+pkg_check_modules(X11_USAGE QUIET IMPORTED_TARGET gdk-x11-3.0 x11 xscrnsaver)
+if(X11_USAGE_FOUND)
+  target_compile_definitions(${BINARY_NAME} PRIVATE DENOTI_X11_USAGE=1)
+  target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::X11_USAGE)
+endif()
 
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")

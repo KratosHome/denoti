@@ -20,13 +20,13 @@ enum UsagePeriod {
   };
 }
 
-int _dayNumber(DateTime value) =>
+int usageDayNumber(DateTime value) =>
     value.year * 10000 + value.month * 100 + value.day;
 
 DateTime? _readDay(Object? value) {
   if (value is! int || value < 19000101 || value > 99991231) return null;
   final day = DateTime(value ~/ 10000, value ~/ 100 % 100, value % 100);
-  return _dayNumber(day) == value ? day : null;
+  return usageDayNumber(day) == value ? day : null;
 }
 
 // Count local calendar days, including both endpoints and days with a DST change.
@@ -92,8 +92,8 @@ final class UsageLimit {
     'notifyBefore': ?notifyBefore,
     if (restrictAccess) 'restrictAccess': true,
     if (custom case final range?) ...{
-      'start': _dayNumber(range.start),
-      'end': _dayNumber(range.end),
+      'start': usageDayNumber(range.start),
+      'end': usageDayNumber(range.end),
     },
   };
 

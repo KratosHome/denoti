@@ -5,9 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
+import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
 import '../l10n/generated/strings.dart';
-import 'alerts.dart' show requestAlertPermission, openAlertSettings;
+import 'alerts.dart' show openAlertSettings;
 import 'app_limit_editor.dart';
 import 'app_theme.dart';
 import 'work_timer.dart' show formatElapsed;
@@ -32,6 +33,7 @@ Future<bool> saveUsageLimit(
   BuildContext context,
   Map<String, Object> settings, {
   bool ios = false,
+  DesktopUsage? desktop,
   required bool fromEditor,
 }) async {
   try {
@@ -39,7 +41,7 @@ Future<bool> saveUsageLimit(
     final s = Strings.of(context);
     final lead = settings['notifyBefore'];
     if (!fromEditor && lead is int && settings['enabled'] == true) {
-      final status = await requestAlertPermission();
+      final status = await requestUsageAlertPermission();
       if (!context.mounted) return false;
       if (status != 'ok') {
         final denied = status == 'denied';
@@ -56,23 +58,26 @@ Future<bool> saveUsageLimit(
         : defaultTargetPlatform == TargetPlatform.android
         ? 'androidSetUsageLimit'
         : 'macSetUsageLimit';
-    final saved = await channel
-        .invokeMethod<bool>(method, {
-          ...settings,
-          if (lead is int) ...{
-            'alertTitle': s.appLimit,
-            'reachedText': s.appLimitReached,
-            if (lead > 0) 'warningText': s.appLimitWarning(lead),
-          },
-        })
-        .timeout(
-          Duration(
-            seconds: ios || defaultTargetPlatform == TargetPlatform.android
-                ? 15
-                : 3,
-          ),
-          onTimeout: () => false,
-        );
+    final saved = desktop != null
+        ? desktop.setLimit(settings)
+        : await channel
+              .invokeMethod<bool>(method, {
+                ...settings,
+                if (lead is int) ...{
+                  'alertTitle': s.appLimit,
+                  'reachedText': s.appLimitReached,
+                  if (lead > 0) 'warningText': s.appLimitWarning(lead),
+                },
+              })
+              .timeout(
+                Duration(
+                  seconds:
+                      ios || defaultTargetPlatform == TargetPlatform.android
+                      ? 15
+                      : 3,
+                ),
+                onTimeout: () => false,
+              );
     if (saved == true) return true;
   } on PlatformException catch (e) {
     if (!context.mounted) return false;

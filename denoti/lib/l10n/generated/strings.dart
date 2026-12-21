@@ -2062,6 +2062,24 @@ abstract class Strings {
   /// **'Once enabled, Denoti tracks time in the active app while Denoti is running. App names and time are stored only on this Mac.'**
   String get appTimeTrackingHint;
 
+  /// No description provided for @appTimeDesktopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'While Denoti is running, it tracks time in the active app. App names and usage times are stored only on this computer.'**
+  String get appTimeDesktopHint;
+
+  /// No description provided for @appTimeWayland.
+  ///
+  /// In en, this message translates to:
+  /// **'Denoti can’t identify the active app in this Wayland session. You can use a task timer or switch to an X11 session.'**
+  String get appTimeWayland;
+
+  /// No description provided for @appTimeIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracking pauses after 5 minutes of inactivity.'**
+  String get appTimeIdle;
+
   /// No description provided for @appTimeWaiting.
   ///
   /// In en, this message translates to:

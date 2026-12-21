@@ -1062,6 +1062,17 @@ class StringsEn extends Strings {
       'Once enabled, Denoti tracks time in the active app while Denoti is running. App names and time are stored only on this Mac.';
 
   @override
+  String get appTimeDesktopHint =>
+      'While Denoti is running, it tracks time in the active app. App names and usage times are stored only on this computer.';
+
+  @override
+  String get appTimeWayland =>
+      'Denoti can’t identify the active app in this Wayland session. You can use a task timer or switch to an X11 session.';
+
+  @override
+  String get appTimeIdle => 'Tracking pauses after 5 minutes of inactivity.';
+
+  @override
   String get appTimeWaiting =>
       'Use another app for a few seconds, then return here.';
 

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
+import '../app_time/desktop_usage.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../l10n/generated/strings.dart';
@@ -57,6 +58,7 @@ class _JournalShellState extends State<JournalShell>
   Timer? _refill;
   Timer? _incoming;
   MacUsageTimers? _usageTimers;
+  DesktopUsage? _desktopUsage;
   bool? _canDeliver;
   Locale? _locale;
   static const _navigation = OptionalMethodChannel(
@@ -65,7 +67,9 @@ class _JournalShellState extends State<JournalShell>
   late ProtectionController _protection;
   ModalRoute<dynamic>? _route;
   bool get _supportsTaps =>
-      hasAppleServices || defaultTargetPlatform == TargetPlatform.android;
+      hasAppleServices ||
+      defaultTargetPlatform == TargetPlatform.android ||
+      _desktopUsage != null;
   bool _checkTap = true, _checkingTap = false;
   String? _pendingTap;
 
@@ -77,6 +81,7 @@ class _JournalShellState extends State<JournalShell>
     _route = ModalRoute.of(context);
     final activity = timerActivityFor(widget.store);
     activity.update(Strings.of(context));
+    _desktopUsage?.strings = Strings.of(context);
     _scheduleTap();
     final next = Localizations.localeOf(context);
     if (_locale != next) {
@@ -94,6 +99,8 @@ class _JournalShellState extends State<JournalShell>
     _updateDay();
     if (defaultTargetPlatform == TargetPlatform.macOS) {
       _usageTimers = MacUsageTimers(widget.store);
+    } else if (DesktopUsage.supported) {
+      _desktopUsage = DesktopUsage(widget.store);
     }
     if (_supportsTaps) {
       _navigation.setMethodCallHandler((call) async {
@@ -126,6 +133,7 @@ class _JournalShellState extends State<JournalShell>
   @override
   void dispose() {
     _usageTimers?.dispose();
+    _desktopUsage?.dispose();
     timerActivityFor(widget.store).detach();
     _navigation.setMethodCallHandler(null);
     WidgetsBinding.instance.removeObserver(this);
@@ -469,6 +477,7 @@ class _JournalShellState extends State<JournalShell>
                 if (tab == _Tab.apps)
                   AppTimePage(
                     store: store,
+                    desktopUsage: _desktopUsage,
                     today: today,
                     onTasks: () => _showTask(today, null),
                   )

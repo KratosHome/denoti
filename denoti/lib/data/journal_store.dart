@@ -44,9 +44,10 @@ part 'work_timers.dart';
 typedef Entry = ({int? mood, String note});
 
 class JournalStore {
-  JournalStore._(this._db, Directory? directory)
-    : _analytics = _AnalyticsConsent(directory);
+  JournalStore._(this._db, this.supportDirectory)
+    : _analytics = _AnalyticsConsent(supportDirectory);
 
+  final Directory? supportDirectory;
   final _AnalyticsConsent _analytics;
   ValueListenable<String?> get analyticsRecipient => _analytics.recipient;
   bool analyticsEnabled(Uri origin) =>

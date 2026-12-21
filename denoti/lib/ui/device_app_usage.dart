@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
+import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
@@ -95,10 +96,12 @@ class DeviceAppUsage extends StatefulWidget {
     required this.from,
     required this.to,
     required this.builder,
+    this.desktopUsage,
     this.current = true,
   });
 
   final JournalStore store;
+  final DesktopUsage? desktopUsage;
   final DateTime today;
   final DateTime from;
   final DateTime to;
@@ -116,6 +119,7 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
   Timer? _timer;
   int _revision = 0;
   bool? _enabled;
+  String? _unavailable;
   bool _failed = false;
   bool _changing = false;
   List<_Usage> _apps = const [];
@@ -183,20 +187,29 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
     final revision = ++_revision;
     if (enabled != null) setState(() => _changing = true);
     try {
-      final report = await AppTimeAccess.channel
-          .invokeMapMethod<String, dynamic>(
-            _android ? 'androidUsage' : 'macUsage',
-            {
-              'from': widget.from.millisecondsSinceEpoch,
-              'to': widget.to.millisecondsSinceEpoch,
-              if (_android && resumed) 'refresh': true,
-              'enabled': ?enabled,
-            },
-          )
-          .timeout(Duration(seconds: _android ? 12 : 3));
+      final desktop = widget.desktopUsage;
+      final report = desktop != null
+          ? await desktop.report(widget.from, widget.to, enabled: enabled)
+          : await AppTimeAccess.channel
+                .invokeMapMethod<String, dynamic>(
+                  _android ? 'androidUsage' : 'macUsage',
+                  {
+                    'from': widget.from.millisecondsSinceEpoch,
+                    'to': widget.to.millisecondsSinceEpoch,
+                    if (_android && resumed) 'refresh': true,
+                    'enabled': ?enabled,
+                  },
+                )
+                .timeout(Duration(seconds: _android ? 12 : 3));
       if (!mounted || revision != _revision) return;
       if (report case {'enabled': bool tracking, 'apps': List rows}) {
         _enabled = tracking;
+        _unavailable = switch (report['status']) {
+          'wayland' => 'wayland',
+          'unavailable' => 'unavailable',
+          _ => null,
+        };
+        if (desktop != null && !tracking && _changing) _icons.clear();
         _failed = report['failed'] == true;
         if (_android && !tracking) {
           _icons.clear();
@@ -261,19 +274,26 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
     );
     if (!mounted || link == null) return;
     try {
-      final saved = await AppTimeAccess.channel
-          .invokeMethod<bool>(
-            _android ? 'androidSetUsageLink' : 'macSetUsageLink',
-            {
-              'bundleID': app.bundleID,
-              if (link.planId == null) 'areaID': ?link.area?.id,
-              'planID': ?link.planId,
-            },
-          )
-          .timeout(
-            Duration(seconds: _android ? 12 : 3),
-            onTimeout: () => false,
-          );
+      final desktop = widget.desktopUsage;
+      final saved = desktop != null
+          ? desktop.setLink(
+              app.bundleID,
+              areaId: link.planId == null ? link.area?.id : null,
+              planId: link.planId,
+            )
+          : await AppTimeAccess.channel
+                .invokeMethod<bool>(
+                  _android ? 'androidSetUsageLink' : 'macSetUsageLink',
+                  {
+                    'bundleID': app.bundleID,
+                    if (link.planId == null) 'areaID': ?link.area?.id,
+                    'planID': ?link.planId,
+                  },
+                )
+                .timeout(
+                  Duration(seconds: _android ? 12 : 3),
+                  onTimeout: () => false,
+                );
       if (!mounted) return;
       if (saved == true) {
         await _load();
@@ -318,10 +338,28 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
     final saved = await saveUsageLimit(
       context,
       settings,
+      desktop: widget.desktopUsage,
       fromEditor: fromEditor,
     );
     if (mounted && saved) await _load();
     if (mounted) setState(() => _savingLimit = false);
+  }
+
+  Future<Uint8List?> _loadIcon(String id) async {
+    final method = widget.desktopUsage != null
+        ? 'desktopAppIcon'
+        : _android
+        ? 'androidAppIcon'
+        : 'macAppIcon';
+    final bytes = await AppTimeAccess.channel.invokeMethod<Uint8List>(
+      method,
+      id,
+    );
+    // Windows learns icons when the app first becomes active after a restart.
+    if (bytes == null && defaultTargetPlatform == TargetPlatform.windows) {
+      _icons.remove(id);
+    }
+    return bytes;
   }
 
   Widget _appIcon(String id, AppTheme theme) {
@@ -332,13 +370,7 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
           ? fallback
           : FutureBuilder<Uint8List?>(
               key: ValueKey(id),
-              future: _icons.putIfAbsent(
-                id,
-                () => AppTimeAccess.channel.invokeMethod<Uint8List>(
-                  _android ? 'androidAppIcon' : 'macAppIcon',
-                  id,
-                ),
-              ),
+              future: _icons.putIfAbsent(id, () => _loadIcon(id)),
               builder: (context, snapshot) {
                 final bytes = snapshot.data;
                 if (bytes == null || bytes.isEmpty) return fallback;
@@ -382,7 +414,13 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator()),
           ),
-        if (_android && enabled == false) ...[
+        if (_unavailable != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            _unavailable == 'wayland' ? s.appTimeWayland : s.appTimeUnavailable,
+            style: body,
+          ),
+        ] else if (_android && enabled == false) ...[
           const SizedBox(height: 18),
           Center(
             child: CircleAvatar(
@@ -419,12 +457,16 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
                 ? null
                 : (value) => _android ? _openSettings() : _load(enabled: value),
           ),
-          if (!enabled) Text(s.appTimeTrackingHint, style: body),
+          if (widget.desktopUsage != null)
+            Text(enabled ? s.appTimeIdle : s.appTimeDesktopHint, style: body)
+          else if (!enabled)
+            Text(s.appTimeTrackingHint, style: body),
         ],
         if (_failed) ...[
           Text(s.appTimeError, style: body.copyWith(color: p.danger)),
           TextButton(onPressed: _load, child: Text(s.retry)),
         ] else if (_apps.isEmpty &&
+            _unavailable == null &&
             enabled != null &&
             (!_android || enabled)) ...[
           const Divider(height: 28),

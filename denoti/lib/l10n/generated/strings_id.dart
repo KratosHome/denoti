@@ -1065,6 +1065,18 @@ class StringsId extends Strings {
       'Jika fitur ini diaktifkan, Denoti mencatat waktu penggunaan aplikasi yang aktif selama Denoti berjalan. Nama aplikasi dan waktu penggunaan hanya disimpan di Mac ini.';
 
   @override
+  String get appTimeDesktopHint =>
+      'Selama berjalan, Denoti mencatat waktu penggunaan aplikasi yang aktif. Nama aplikasi dan waktu penggunaan hanya disimpan di komputer ini.';
+
+  @override
+  String get appTimeWayland =>
+      'Denoti tidak dapat mengenali aplikasi yang aktif dalam sesi Wayland ini. Kamu bisa menggunakan timer tugas atau beralih ke sesi X11.';
+
+  @override
+  String get appTimeIdle =>
+      'Pencatatan waktu dijeda setelah 5 menit tanpa aktivitas.';
+
+  @override
   String get appTimeWaiting =>
       'Gunakan aplikasi lain selama beberapa detik, lalu kembali ke sini.';
 

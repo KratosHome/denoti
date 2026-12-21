@@ -1070,6 +1070,18 @@ class StringsIt extends Strings {
       'Se attivi questa opzione, Denoti registra il tempo trascorso nell’app attiva mentre Denoti è in esecuzione. I nomi delle app e i tempi di utilizzo vengono salvati solo su questo Mac.';
 
   @override
+  String get appTimeDesktopHint =>
+      'Mentre è in esecuzione, Denoti registra il tempo trascorso nell’app attiva. I nomi delle app e i tempi di utilizzo vengono salvati solo su questo computer.';
+
+  @override
+  String get appTimeWayland =>
+      'Denoti non può identificare l’app attiva in questa sessione Wayland. Puoi usare il timer di un’attività o passare a una sessione X11.';
+
+  @override
+  String get appTimeIdle =>
+      'La registrazione del tempo va in pausa dopo 5 minuti di inattività.';
+
+  @override
   String get appTimeWaiting =>
       'Usa un’altra app per qualche secondo, poi torna qui.';
 

@@ -4,10 +4,16 @@ import 'package:flutter/services.dart'
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart' show requestAlertPermission, openAlertSettings;
 import 'app_theme.dart';
+
+Future<String> requestUsageAlertPermission() async {
+  if (!DesktopUsage.supported) return requestAlertPermission();
+  return await DesktopUsage.alertsAvailable() ? 'ok' : 'failed';
+}
 
 String limitPeriodLabel(Strings s, UsagePeriod? period) => switch (period) {
   UsagePeriod.day => s.appLimitDaily,
@@ -144,7 +150,7 @@ class _LimitEditorState extends State<_LimitEditor> {
       if (limit.enabled && lead != null) {
         FocusScope.of(context).unfocus();
         setState(() => _asking = true);
-        final status = await requestAlertPermission();
+        final status = await requestUsageAlertPermission();
         if (!mounted) return;
         if (status != 'ok') {
           setState(() {

@@ -984,6 +984,21 @@ class StringsKo extends Strings {
       'Denoti가 스크린 타임에 접근하도록 허용해 주세요. 시스템 설정에서 권한을 취소할 수 있어요.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Android 설정에서 Denoti가 사용 통계에 접근하도록 허용해 주세요. 앱 사용 시간 데이터는 이 기기에만 저장돼요.';
+
+  @override
+  String get appTimeAndroidSettings => '설정 열기';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      '앱을 계속 사용할 수 있어요. Android 알림은 늦게 도착할 수 있어요.';
+
+  @override
+  String get appTimeAndroidTask =>
+      '보고서에는 앱을 사용한 시간이 모두 포함돼요. 할 일 타이머는 별도로 작동해요.';
+
+  @override
   String get appTimeAllow => '접근 허용';
 
   @override

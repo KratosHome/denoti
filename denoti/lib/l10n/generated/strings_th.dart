@@ -1027,6 +1027,21 @@ class StringsTh extends Strings {
       'อนุญาตให้ Denoti เข้าถึงเวลาหน้าจอ คุณสามารถถอนสิทธิ์ได้ในการตั้งค่าระบบ';
 
   @override
+  String get appTimeAndroidConsent =>
+      'ไปที่การตั้งค่า Android แล้วอนุญาตให้ Denoti เข้าถึงสถิติการใช้งาน ข้อมูลเวลาที่ใช้ในแอปจะอยู่ในอุปกรณ์นี้เท่านั้น';
+
+  @override
+  String get appTimeAndroidSettings => 'เปิดการตั้งค่า';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'คุณยังใช้แอปได้ตามปกติ Android อาจส่งการแจ้งเตือนล่าช้า';
+
+  @override
+  String get appTimeAndroidTask =>
+      'รายงานรวมเวลาทั้งหมดที่ใช้ในแอป ตัวจับเวลาของงานทำงานแยกกัน';
+
+  @override
   String get appTimeAllow => 'อนุญาตให้เข้าถึง';
 
   @override

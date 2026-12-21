@@ -1034,6 +1034,21 @@ class StringsPl extends Strings {
       'Zezwól Denoti na dostęp do funkcji Czas przed ekranem. Możesz cofnąć zgodę w ustawieniach systemu.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'W ustawieniach Androida zezwól Denoti na dostęp do statystyk użytkowania. Dane o czasie korzystania z aplikacji pozostają na tym urządzeniu.';
+
+  @override
+  String get appTimeAndroidSettings => 'Otwórz ustawienia';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'Aplikacja pozostanie dostępna. Android może dostarczać powiadomienia z opóźnieniem.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'Raport obejmuje cały czas korzystania z aplikacji. Minutnik zadania działa niezależnie.';
+
+  @override
   String get appTimeAllow => 'Zezwól na dostęp';
 
   @override

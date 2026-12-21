@@ -969,6 +969,19 @@ class StringsZh extends Strings {
   String get appTimeConsent => '请允许 Denoti 访问“屏幕使用时间”。你可以在系统设置中撤销此权限。';
 
   @override
+  String get appTimeAndroidConsent =>
+      '请在 Android 设置中允许 Denoti 访问使用情况统计信息。应用使用时长数据仅保存在此设备上。';
+
+  @override
+  String get appTimeAndroidSettings => '打开设置';
+
+  @override
+  String get appTimeAndroidAlerts => '你仍可使用该应用。Android 可能会延迟发送通知。';
+
+  @override
+  String get appTimeAndroidTask => '报告会统计使用该应用的全部时间。任务计时器独立运行。';
+
+  @override
   String get appTimeAllow => '允许访问';
 
   @override

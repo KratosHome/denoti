@@ -1038,6 +1038,21 @@ class StringsIt extends Strings {
       'Consenti a Denoti di accedere a Tempo di utilizzo. Puoi revocare il permesso nelle impostazioni di sistema.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Nelle impostazioni di Android, consenti a Denoti di accedere alle statistiche di utilizzo. I dati sul tempo di utilizzo delle app restano su questo dispositivo.';
+
+  @override
+  String get appTimeAndroidSettings => 'Apri impostazioni';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'L’app resta disponibile. Android potrebbe consegnare le notifiche in ritardo.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'Il resoconto include tutto il tempo trascorso nell’app. Il timer dell’attività funziona separatamente.';
+
+  @override
   String get appTimeAllow => 'Consenti accesso';
 
   @override

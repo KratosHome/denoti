@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart'
     show FilteringTextInputFormatter, LengthLimitingTextInputFormatter;
 import 'package:intl/intl.dart' show DateFormat;
@@ -386,7 +387,9 @@ class _LimitEditorState extends State<_LimitEditor> {
                     : ended
                     ? s.appLimitEnded
                     : lead != null
-                    ? s.appLimitAlertsOnly
+                    ? defaultTargetPlatform == TargetPlatform.android
+                          ? s.appTimeAndroidAlerts
+                          : s.appLimitAlertsOnly
                     : s.appLimitHint,
                 style: TextStyle(color: p.muted, fontSize: 14, height: 1.4),
               ),

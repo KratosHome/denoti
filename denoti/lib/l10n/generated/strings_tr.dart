@@ -1029,6 +1029,21 @@ class StringsTr extends Strings {
       'Denoti’ye Ekran Süresi erişimi ver. Bu izni sistem ayarlarından geri alabilirsin.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Android ayarlarında Denoti’ye kullanım istatistiklerine erişim izni ver. Uygulamalarda geçirdiğin süreye ilişkin veriler bu cihazda kalır.';
+
+  @override
+  String get appTimeAndroidSettings => 'Ayarları aç';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'Uygulamayı kullanmaya devam edebilirsin. Android bildirimleri gecikmeli iletebilir.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'Rapor, uygulamada geçirdiğin sürenin tamamını içerir. Görev zamanlayıcısı bağımsız çalışır.';
+
+  @override
   String get appTimeAllow => 'Erişime izin ver';
 
   @override

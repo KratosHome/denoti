@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +16,7 @@ import 'app_time_links.dart';
 import 'app_usage_limits.dart';
 import 'area_style.dart';
 import 'segments.dart';
+import 'storage_page.dart' show JournalButton;
 import 'work_timer.dart' show formatElapsed;
 
 part 'app_usage_charts.dart';
@@ -64,7 +65,7 @@ List<_Group> _groupByArea(
     final group = link.area == null ? link : UsageLink(area: link.area);
     final credited = link.key == null
         ? 0
-        : link.planId == null
+        : link.planId == null || defaultTargetPlatform == TargetPlatform.android
         ? app.ms
         : app.matched(day);
     void add(UsageLink target, int ms) {
@@ -86,8 +87,8 @@ String _elapsed(int ms) => formatElapsed(Duration(milliseconds: ms));
 String _dayKey(DateTime day) =>
     (day.year * 10000 + day.month * 100 + day.day).toString().padLeft(8, '0');
 
-class MacAppUsage extends StatefulWidget {
-  const MacAppUsage({
+class DeviceAppUsage extends StatefulWidget {
+  const DeviceAppUsage({
     super.key,
     required this.store,
     required this.today,
@@ -106,10 +107,11 @@ class MacAppUsage extends StatefulWidget {
   builder;
 
   @override
-  State<MacAppUsage> createState() => _MacAppUsageState();
+  State<DeviceAppUsage> createState() => _DeviceAppUsageState();
 }
 
-class _MacAppUsageState extends State<MacAppUsage> {
+class _DeviceAppUsageState extends State<DeviceAppUsage> {
+  bool get _android => defaultTargetPlatform == TargetPlatform.android;
   late final AppLifecycleListener _lifecycle;
   Timer? _timer;
   int _revision = 0;
@@ -128,14 +130,14 @@ class _MacAppUsageState extends State<MacAppUsage> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: _load,
+      onResume: () => _load(resumed: true),
       onInactive: () => _timer?.cancel(),
     );
     _load();
   }
 
   @override
-  void didUpdateWidget(MacAppUsage oldWidget) {
+  void didUpdateWidget(DeviceAppUsage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.from != oldWidget.from || widget.to != oldWidget.to) {
       _apps = const [];
@@ -154,45 +156,79 @@ class _MacAppUsageState extends State<MacAppUsage> {
     super.dispose();
   }
 
-  Future<void> _load({bool? enabled}) async {
+  Future<void> _openSettings() async {
+    if (_changing) return;
+    setState(() => _changing = true);
+    var opened = false;
+    try {
+      opened =
+          await AppTimeAccess.channel
+              .invokeMethod<bool>('androidUsageSettings')
+              .timeout(const Duration(seconds: 3), onTimeout: () => false) ==
+          true;
+    } on PlatformException {
+      opened = false;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _changing = false;
+          if (!opened) _failed = true;
+        });
+      }
+    }
+  }
+
+  Future<void> _load({bool? enabled, bool resumed = false}) async {
     _timer?.cancel();
     final revision = ++_revision;
     if (enabled != null) setState(() => _changing = true);
     try {
       final report = await AppTimeAccess.channel
-          .invokeMapMethod<String, dynamic>('macUsage', {
-            'from': widget.from.millisecondsSinceEpoch,
-            'to': widget.to.millisecondsSinceEpoch,
-            'enabled': ?enabled,
-          })
-          .timeout(const Duration(seconds: 3));
+          .invokeMapMethod<String, dynamic>(
+            _android ? 'androidUsage' : 'macUsage',
+            {
+              'from': widget.from.millisecondsSinceEpoch,
+              'to': widget.to.millisecondsSinceEpoch,
+              if (_android && resumed) 'refresh': true,
+              'enabled': ?enabled,
+            },
+          )
+          .timeout(Duration(seconds: _android ? 12 : 3));
       if (!mounted || revision != _revision) return;
       if (report case {'enabled': bool tracking, 'apps': List rows}) {
         _enabled = tracking;
         _failed = report['failed'] == true;
-        _limits = UsageLimit.decode(report['limits']);
+        if (_android && !tracking) {
+          _icons.clear();
+          _day = null;
+          _expanded = null;
+        }
+        _limits = UsageLimit.decode(
+          _android && !tracking ? null : report['limits'],
+        );
         _apps = [
-          for (final row in rows)
-            if (row case {'name': String name, 'milliseconds': int ms}
-                when ms > 0 && name.isNotEmpty)
-              (
-                bundleID: switch (row['bundleID']) {
-                  String id => id,
-                  _ => '',
-                },
-                name: name,
-                ms: ms,
-                areaId: row['areaID'] as String?,
-                planId: row['planID'] as int?,
-                taskDays: switch (row['taskDays']) {
-                  Map values => values.cast<String, int>(),
-                  _ => const <String, int>{},
-                },
-                days: switch (row['days']) {
-                  Map values => values.cast<String, int>(),
-                  _ => const <String, int>{},
-                },
-              ),
+          if (!_android || tracking)
+            for (final row in rows)
+              if (row case {'name': String name, 'milliseconds': int ms}
+                  when ms > 0 && name.isNotEmpty)
+                (
+                  bundleID: switch (row['bundleID']) {
+                    String id => id,
+                    _ => '',
+                  },
+                  name: name,
+                  ms: ms,
+                  areaId: row['areaID'] as String?,
+                  planId: row['planID'] as int?,
+                  taskDays: switch (row['taskDays']) {
+                    Map values => values.cast<String, int>(),
+                    _ => const <String, int>{},
+                  },
+                  days: switch (row['days']) {
+                    Map values => values.cast<String, int>(),
+                    _ => const <String, int>{},
+                  },
+                ),
         ];
       } else {
         _failed = true;
@@ -206,7 +242,8 @@ class _MacAppUsageState extends State<MacAppUsage> {
       _failed = true;
     }
     setState(() => _changing = false);
-    if ((widget.current || _limits.values.any((limit) => limit.enabled)) &&
+    if (!_android &&
+        (widget.current || _limits.values.any((limit) => limit.enabled)) &&
         _enabled == true &&
         !_failed &&
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
@@ -225,12 +262,18 @@ class _MacAppUsageState extends State<MacAppUsage> {
     if (!mounted || link == null) return;
     try {
       final saved = await AppTimeAccess.channel
-          .invokeMethod<bool>('macSetUsageLink', {
-            'bundleID': app.bundleID,
-            if (link.planId == null) 'areaID': ?link.area?.id,
-            'planID': ?link.planId,
-          })
-          .timeout(const Duration(seconds: 3), onTimeout: () => false);
+          .invokeMethod<bool>(
+            _android ? 'androidSetUsageLink' : 'macSetUsageLink',
+            {
+              'bundleID': app.bundleID,
+              if (link.planId == null) 'areaID': ?link.area?.id,
+              'planID': ?link.planId,
+            },
+          )
+          .timeout(
+            Duration(seconds: _android ? 12 : 3),
+            onTimeout: () => false,
+          );
       if (!mounted) return;
       if (saved == true) {
         await _load();
@@ -292,7 +335,7 @@ class _MacAppUsageState extends State<MacAppUsage> {
               future: _icons.putIfAbsent(
                 id,
                 () => AppTimeAccess.channel.invokeMethod<Uint8List>(
-                  'macAppIcon',
+                  _android ? 'androidAppIcon' : 'macAppIcon',
                   id,
                 ),
               ),
@@ -339,7 +382,30 @@ class _MacAppUsageState extends State<MacAppUsage> {
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator()),
           ),
-        if (enabled != null) ...[
+        if (_android && enabled == false) ...[
+          const SizedBox(height: 18),
+          Center(
+            child: CircleAvatar(
+              radius: 32,
+              backgroundColor: p.softAccent,
+              child: Icon(Icons.lock_clock_outlined, size: 34, color: p.accent),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(s.appTimePermission, style: title, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(
+            s.appTimeAndroidConsent,
+            style: body,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 18),
+          JournalButton(
+            key: const ValueKey('app-time-access'),
+            text: s.appTimeAndroidSettings,
+            onTap: _openSettings,
+          ),
+        ] else if (enabled != null) ...[
           SwitchListTile.adaptive(
             key: const ValueKey('app-time-tracking'),
             contentPadding: EdgeInsets.zero,
@@ -349,14 +415,18 @@ class _MacAppUsageState extends State<MacAppUsage> {
               style: body.copyWith(color: enabled ? p.mint : p.muted),
             ),
             value: enabled,
-            onChanged: _changing ? null : (value) => _load(enabled: value),
+            onChanged: _changing
+                ? null
+                : (value) => _android ? _openSettings() : _load(enabled: value),
           ),
           if (!enabled) Text(s.appTimeTrackingHint, style: body),
         ],
         if (_failed) ...[
           Text(s.appTimeError, style: body.copyWith(color: p.danger)),
           TextButton(onPressed: _load, child: Text(s.retry)),
-        ] else if (_apps.isEmpty && enabled != null) ...[
+        ] else if (_apps.isEmpty &&
+            enabled != null &&
+            (!_android || enabled)) ...[
           const Divider(height: 28),
           Text(s.appTimeEmpty, style: title),
           if (enabled && widget.current) ...[
@@ -414,7 +484,7 @@ class _MacAppUsageState extends State<MacAppUsage> {
             today: widget.today,
             limits: _limits.values,
             busy: _savingLimit,
-            macIcon: (id) => _appIcon(id, p),
+            appIcon: (id) => _appIcon(id, p),
             onEdit: (limit) => _editLimit(limit.id, limit.name ?? limit.id),
             onSave: _saveLimit,
           );
@@ -630,7 +700,7 @@ class _MacAppUsageState extends State<MacAppUsage> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 13, color: p.muted),
           ),
-          if (link.planId != null)
+          if (link.planId != null && !_android)
             Wrap(
               spacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,

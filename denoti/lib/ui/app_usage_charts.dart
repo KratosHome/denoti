@@ -1,4 +1,4 @@
-part of 'mac_app_usage.dart';
+part of 'device_app_usage.dart';
 
 class _ShareRing extends CustomPainter {
   _ShareRing(this.shares, this.colors);

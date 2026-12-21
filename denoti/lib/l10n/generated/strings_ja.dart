@@ -985,6 +985,20 @@ class StringsJa extends Strings {
       'Denotiにスクリーンタイムへのアクセスを許可してください。許可はシステム設定で取り消せます。';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Android の設定で、Denoti に使用状況へのアクセスを許可してください。アプリの使用時間のデータはこの端末内にのみ保存されます。';
+
+  @override
+  String get appTimeAndroidSettings => '設定を開く';
+
+  @override
+  String get appTimeAndroidAlerts => 'アプリは引き続き使用できます。Android の通知は遅れて届くことがあります。';
+
+  @override
+  String get appTimeAndroidTask =>
+      'レポートにはアプリの使用時間がすべて含まれます。タスクのタイマーは独立して動作します。';
+
+  @override
   String get appTimeAllow => 'アクセスを許可';
 
   @override

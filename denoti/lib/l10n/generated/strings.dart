@@ -2008,6 +2008,30 @@ abstract class Strings {
   /// **'Give Denoti access to Screen Time. You can revoke access in system settings.'**
   String get appTimeConsent;
 
+  /// No description provided for @appTimeAndroidConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'In Android settings, give Denoti access to app usage statistics. Your app usage data stays on this device.'**
+  String get appTimeAndroidConsent;
+
+  /// No description provided for @appTimeAndroidSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get appTimeAndroidSettings;
+
+  /// No description provided for @appTimeAndroidAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'The app stays available. Android may deliver notifications late.'**
+  String get appTimeAndroidAlerts;
+
+  /// No description provided for @appTimeAndroidTask.
+  ///
+  /// In en, this message translates to:
+  /// **'The report includes all time spent in the app. The task timer runs separately.'**
+  String get appTimeAndroidTask;
+
   /// No description provided for @appTimeAllow.
   ///
   /// In en, this message translates to:

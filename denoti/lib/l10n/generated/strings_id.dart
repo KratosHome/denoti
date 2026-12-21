@@ -1033,6 +1033,21 @@ class StringsId extends Strings {
       'Beri Denoti akses ke Durasi Layar. Izin ini bisa dicabut di pengaturan sistem.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Di setelan Android, izinkan Denoti mengakses statistik penggunaan aplikasi. Data waktu penggunaan aplikasi tetap tersimpan di perangkat ini.';
+
+  @override
+  String get appTimeAndroidSettings => 'Buka setelan';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'Aplikasi tetap bisa digunakan. Notifikasi dari Android mungkin terlambat sampai.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'Laporan mencakup seluruh waktu penggunaan aplikasi. Timer tugas berjalan secara terpisah.';
+
+  @override
   String get appTimeAllow => 'Izinkan akses';
 
   @override

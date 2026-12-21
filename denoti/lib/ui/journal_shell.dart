@@ -64,6 +64,8 @@ class _JournalShellState extends State<JournalShell>
   );
   late ProtectionController _protection;
   ModalRoute<dynamic>? _route;
+  bool get _supportsTaps =>
+      hasAppleServices || defaultTargetPlatform == TargetPlatform.android;
   bool _checkTap = true, _checkingTap = false;
   String? _pendingTap;
 
@@ -93,17 +95,19 @@ class _JournalShellState extends State<JournalShell>
     if (defaultTargetPlatform == TargetPlatform.macOS) {
       _usageTimers = MacUsageTimers(widget.store);
     }
+    if (_supportsTaps) {
+      _navigation.setMethodCallHandler((call) async {
+        if (call.method != 'pending' || !mounted) return;
+        _checkTap = true;
+        _scheduleTap();
+      });
+    }
     if (!hasAppleServices) return;
     timerActivityFor(widget.store).attach((message) {
       if (!mounted || _protection.blocked) return;
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(SnackBar(content: Text(message)));
-    });
-    _navigation.setMethodCallHandler((call) async {
-      if (call.method != 'pending' || !mounted) return;
-      _checkTap = true;
-      _scheduleTap();
     });
     _refill = Timer.periodic(const Duration(hours: 1), (_) {
       if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
@@ -180,7 +184,7 @@ class _JournalShellState extends State<JournalShell>
     // a protected session or an incoming notification.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_canNavigate || _pendingTap != null || _checkingTap) return;
-      if (hasAppleServices && _checkTap) return;
+      if (_supportsTaps && _checkTap) return;
       _openToday();
     });
   }
@@ -194,7 +198,7 @@ class _JournalShellState extends State<JournalShell>
   // Leave a tap queued while the lock screen, editor or a modal route is open.
   // Recheck after native I/O since the app can lose focus during the request.
   void _scheduleTap() {
-    if (!hasAppleServices) return;
+    if (!_supportsTaps) return;
     if (_checkingTap || (!_checkTap && _pendingTap == null) || !_canNavigate) {
       return;
     }

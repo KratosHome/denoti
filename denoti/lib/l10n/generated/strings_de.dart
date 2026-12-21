@@ -1040,6 +1040,21 @@ class StringsDe extends Strings {
       'Erlaube Denoti den Zugriff auf die Bildschirmzeit. Du kannst die Erlaubnis in den Systemeinstellungen widerrufen.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Erlaube Denoti in den Android-Einstellungen den Zugriff auf die Nutzungsstatistiken. Die Daten zur App-Nutzungszeit bleiben auf diesem Gerät.';
+
+  @override
+  String get appTimeAndroidSettings => 'Einstellungen öffnen';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'Die App bleibt verfügbar. Android stellt Benachrichtigungen möglicherweise verzögert zu.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'Der Bericht erfasst die gesamte Nutzungszeit der App. Der Timer für die Aufgabe läuft unabhängig davon.';
+
+  @override
   String get appTimeAllow => 'Zugriff erlauben';
 
   @override

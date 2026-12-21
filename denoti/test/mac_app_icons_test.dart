@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:denoti/app_time/app_time_access.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
-import 'package:denoti/ui/mac_app_usage.dart';
+import 'package:denoti/ui/device_app_usage.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,7 +47,7 @@ void main() {
         localizationsDelegates: Strings.localizationsDelegates,
         supportedLocales: Strings.supportedLocales,
         home: Scaffold(
-          body: MacAppUsage(
+          body: DeviceAppUsage(
             store: store,
             today: DateTime(2026),
             from: DateTime(2026),

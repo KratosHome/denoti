@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,8 +51,13 @@ Future<bool> saveUsageLimit(
         return false;
       }
     }
+    final method = ios
+        ? 'setUsageLimit'
+        : defaultTargetPlatform == TargetPlatform.android
+        ? 'androidSetUsageLimit'
+        : 'macSetUsageLimit';
     final saved = await channel
-        .invokeMethod<bool>(ios ? 'setUsageLimit' : 'macSetUsageLimit', {
+        .invokeMethod<bool>(method, {
           ...settings,
           if (lead is int) ...{
             'alertTitle': s.appLimit,
@@ -59,7 +65,14 @@ Future<bool> saveUsageLimit(
             if (lead > 0) 'warningText': s.appLimitWarning(lead),
           },
         })
-        .timeout(Duration(seconds: ios ? 15 : 3), onTimeout: () => false);
+        .timeout(
+          Duration(
+            seconds: ios || defaultTargetPlatform == TargetPlatform.android
+                ? 15
+                : 3,
+          ),
+          onTimeout: () => false,
+        );
     if (saved == true) return true;
   } on PlatformException catch (e) {
     if (!context.mounted) return false;
@@ -115,7 +128,7 @@ class UsageLimitsPanel extends StatelessWidget {
     required this.onEdit,
     required this.onSave,
     this.onAdd,
-    this.macIcon,
+    this.appIcon,
   });
 
   final DateTime today;
@@ -124,7 +137,7 @@ class UsageLimitsPanel extends StatelessWidget {
   final ValueChanged<UsageLimit> onEdit;
   final ValueChanged<Map<String, Object>> onSave;
   final VoidCallback? onAdd;
-  final Widget Function(String id)? macIcon;
+  final Widget Function(String id)? appIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +189,7 @@ class UsageLimitsPanel extends StatelessWidget {
     final range = limit.range(today);
     final future = range.start.isAfter(today);
     final ended = range.end.isBefore(today);
-    final goal = macIcon == null && limitDays(range) > 7;
+    final goal = appIcon == null && limitDays(range) > 7;
     // Compare the same whole seconds shown in the elapsed time.
     final used = limit.usedMs == null ? null : limit.usedMs! ~/ 1000 * 1000;
     final cap = limit.minutes * Duration.millisecondsPerMinute;
@@ -190,12 +203,12 @@ class UsageLimitsPanel extends StatelessWidget {
       children: [
         Row(
           children: [
-            if (macIcon != null) ...[
-              macIcon!(limit.id),
+            if (appIcon != null) ...[
+              appIcon!(limit.id),
               const SizedBox(width: 8),
             ],
             Expanded(
-              child: macIcon == null
+              child: appIcon == null
                   ? _nativeView(context, limit.id)
                   : Text(
                       limit.name ?? limit.id,
@@ -233,7 +246,7 @@ class UsageLimitsPanel extends StatelessWidget {
             limit.restrictAccess &&
             !ended &&
             !goal &&
-            macIcon == null) ...[
+            appIcon == null) ...[
           Row(
             children: [
               Icon(Icons.lock_clock_outlined, size: 16, color: p.gold),

@@ -1038,6 +1038,21 @@ class StringsNl extends Strings {
       'Geef Denoti toegang tot Schermtijd. Je kunt de toestemming intrekken in de systeeminstellingen.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Geef Denoti in de Android-instellingen toegang tot de gebruiksstatistieken. Gegevens over de tijd die je in apps doorbrengt, blijven op dit apparaat.';
+
+  @override
+  String get appTimeAndroidSettings => 'Instellingen openen';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'De app blijft beschikbaar. Android kan meldingen met vertraging afleveren.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'Het rapport bevat alle tijd die je in de app doorbrengt. De timer van de taak loopt onafhankelijk daarvan.';
+
+  @override
   String get appTimeAllow => 'Toegang toestaan';
 
   @override

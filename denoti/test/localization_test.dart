@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:denoti/app_time/app_time_access.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
@@ -59,6 +60,13 @@ void main() {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(360, 712);
       addTearDown(tester.view.reset);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        AppTimeAccess.channel,
+        (call) async {
+          expect(call.method, 'androidUsage');
+          return {'enabled': false, 'apps': []};
+        },
+      );
       final store = JournalStore.memory()
         ..setLanguage(code)
         ..saveDay(
@@ -145,7 +153,8 @@ void main() {
         }
         if (i == 'apps') {
           expect(find.text(s.appTimeTitle), findsOneWidget);
-          expect(find.text(s.appTimeEmpty), findsOneWidget);
+          expect(find.text(s.appTimeAndroidConsent), findsOneWidget);
+          expect(find.text(s.appTimeAndroidSettings), findsOneWidget);
           await tap('app-time-week');
           await tap('app-time-month');
         }

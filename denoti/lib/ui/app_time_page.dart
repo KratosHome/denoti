@@ -14,7 +14,7 @@ import 'app_theme.dart';
 import 'app_time_links.dart';
 import 'app_usage_limits.dart';
 import 'area_card.dart' show JournalCard;
-import 'mac_app_usage.dart';
+import 'device_app_usage.dart';
 import 'segments.dart';
 import 'storage_page.dart' show JournalButton, StorageDevice;
 
@@ -219,6 +219,9 @@ class _AppTimePageState extends State<AppTimePage> {
     final p = context.palette;
     final device = Theme.of(context).platform;
     final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final localReport =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.android;
     final wide = MediaQuery.sizeOf(context).width >= 800;
     final title = TextStyle(
       color: p.text,
@@ -246,9 +249,7 @@ class _AppTimePageState extends State<AppTimePage> {
     final from = _period.start(_anchor ?? widget.today);
     final to = _period.shift(from, 1);
     final previous = _period.shift(from, -1);
-    final canBrowse =
-        defaultTargetPlatform == TargetPlatform.macOS ||
-        access == AppTimeAccess.approved;
+    final canBrowse = localReport || access == AppTimeAccess.approved;
     final heading = Text(
       _label(s, from, to),
       textAlign: TextAlign.center,
@@ -484,8 +485,8 @@ class _AppTimePageState extends State<AppTimePage> {
             onChanged: (value) => _goTo(value, _anchor),
           ),
           const SizedBox(height: 14),
-          if (defaultTargetPlatform == TargetPlatform.macOS)
-            MacAppUsage(
+          if (localReport)
+            DeviceAppUsage(
               store: widget.store,
               today: widget.today,
               from: from,

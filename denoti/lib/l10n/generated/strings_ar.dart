@@ -1021,6 +1021,21 @@ class StringsAr extends Strings {
       'اسمح لتطبيق Denoti بالوصول إلى «مدة استخدام الجهاز». يمكنك إلغاء الإذن في إعدادات النظام.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'اسمح لتطبيق Denoti بالوصول إلى إحصاءات الاستخدام في إعدادات Android. تبقى بيانات مدّة استخدام التطبيقات على هذا الجهاز.';
+
+  @override
+  String get appTimeAndroidSettings => 'فتح الإعدادات';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'سيظلّ التطبيق متاحًا. قد يتأخّر Android في إرسال الإشعارات.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'يشمل التقرير كل الوقت الذي تقضيه في التطبيق. يعمل مؤقّت المهمة بشكل مستقلّ.';
+
+  @override
   String get appTimeAllow => 'السماح بالوصول';
 
   @override

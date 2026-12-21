@@ -1031,6 +1031,21 @@ class StringsVi extends Strings {
       'Cho phép Denoti truy cập Thời gian sử dụng. Bạn có thể thu hồi quyền này trong phần cài đặt hệ thống.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Trong phần cài đặt Android, hãy cho phép Denoti truy cập số liệu thống kê sử dụng. Dữ liệu về thời gian dùng ứng dụng chỉ được lưu trên thiết bị này.';
+
+  @override
+  String get appTimeAndroidSettings => 'Mở cài đặt';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'Bạn vẫn có thể dùng ứng dụng. Android có thể gửi thông báo chậm.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'Báo cáo tính toàn bộ thời gian bạn dùng ứng dụng. Bộ hẹn giờ của việc này hoạt động độc lập.';
+
+  @override
   String get appTimeAllow => 'Cho phép truy cập';
 
   @override

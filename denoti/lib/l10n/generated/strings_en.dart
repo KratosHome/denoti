@@ -1030,6 +1030,21 @@ class StringsEn extends Strings {
       'Give Denoti access to Screen Time. You can revoke access in system settings.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'In Android settings, give Denoti access to app usage statistics. Your app usage data stays on this device.';
+
+  @override
+  String get appTimeAndroidSettings => 'Open settings';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'The app stays available. Android may deliver notifications late.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'The report includes all time spent in the app. The task timer runs separately.';
+
+  @override
   String get appTimeAllow => 'Allow access';
 
   @override

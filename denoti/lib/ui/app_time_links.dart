@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
@@ -223,7 +224,9 @@ Future<UsageLink?> chooseUsageLink(
                   pickingApps
                       ? s.appTimeFilterHint
                       : task != null
-                      ? s.appTimeDuringTask
+                      ? defaultTargetPlatform == TargetPlatform.android
+                            ? s.appTimeAndroidTask
+                            : s.appTimeDuringTask
                       : area != null
                       ? s.appTimeAutomatic
                       : s.appTimeUnlinked,

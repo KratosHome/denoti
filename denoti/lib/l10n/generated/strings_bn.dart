@@ -1030,6 +1030,21 @@ class StringsBn extends Strings {
       'Denoti-কে স্ক্রিন টাইমের অ্যাক্সেস দিন। সিস্টেম সেটিংস থেকে অনুমতি ফিরিয়ে নিতে পারবেন।';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Android সেটিংসে Denoti-কে অ্যাপ ব্যবহারের পরিসংখ্যান দেখার অনুমতি দিন। অ্যাপ ব্যবহারের সময়ের তথ্য এই ডিভাইসেই থাকে।';
+
+  @override
+  String get appTimeAndroidSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'অ্যাপটি ব্যবহার করতে পারবেন। Android থেকে বিজ্ঞপ্তি আসতে দেরি হতে পারে।';
+
+  @override
+  String get appTimeAndroidTask =>
+      'রিপোর্টে অ্যাপ ব্যবহারের পুরো সময় ধরা হয়। কাজের টাইমার আলাদাভাবে চলে।';
+
+  @override
   String get appTimeAllow => 'অ্যাক্সেস দিন';
 
   @override

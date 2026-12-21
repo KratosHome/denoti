@@ -1031,6 +1031,21 @@ class StringsHi extends Strings {
       'Denoti को स्क्रीन टाइम का ऐक्सेस दें। आप सिस्टम सेटिंग में यह अनुमति वापस ले सकते हैं।';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Android की सेटिंग में Denoti को ऐप्लिकेशन के इस्तेमाल के आँकड़े देखने की अनुमति दें। ऐप्लिकेशन के इस्तेमाल के समय की जानकारी इसी डिवाइस पर रहती है।';
+
+  @override
+  String get appTimeAndroidSettings => 'सेटिंग खोलें';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'आप ऐप का इस्तेमाल जारी रख सकते हैं। Android की सूचनाएँ देर से मिल सकती हैं।';
+
+  @override
+  String get appTimeAndroidTask =>
+      'रिपोर्ट में ऐप में बिताया गया पूरा समय शामिल होता है। काम का टाइमर अलग से चलता है।';
+
+  @override
   String get appTimeAllow => 'ऐक्सेस दें';
 
   @override

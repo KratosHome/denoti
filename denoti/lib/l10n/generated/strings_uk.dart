@@ -1030,6 +1030,21 @@ class StringsUk extends Strings {
       'Надай Denoti доступ до екранного часу. Дозвіл можна відкликати в системних налаштуваннях.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'У налаштуваннях Android надай Denoti доступ до статистики використання. Дані про час у застосунках залишаються на цьому пристрої.';
+
+  @override
+  String get appTimeAndroidSettings => 'Відкрити налаштування';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'Застосунок залишиться доступним. Android може доставити сповіщення із затримкою.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'У звіті враховується весь час у застосунку. Таймер задачі працює окремо.';
+
+  @override
   String get appTimeAllow => 'Надати доступ';
 
   @override

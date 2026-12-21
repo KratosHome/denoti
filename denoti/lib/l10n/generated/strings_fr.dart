@@ -1036,6 +1036,21 @@ class StringsFr extends Strings {
       'Autorise Denoti à accéder à Temps d’écran. Tu peux retirer cette autorisation dans les réglages du système.';
 
   @override
+  String get appTimeAndroidConsent =>
+      'Dans les paramètres Android, autorise Denoti à accéder aux statistiques d’utilisation. Les données de temps d’utilisation des apps restent sur cet appareil.';
+
+  @override
+  String get appTimeAndroidSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get appTimeAndroidAlerts =>
+      'L’app reste accessible. Android peut transmettre les notifications avec un peu de retard.';
+
+  @override
+  String get appTimeAndroidTask =>
+      'Le rapport inclut tout le temps passé dans l’app. Le minuteur de la tâche fonctionne indépendamment.';
+
+  @override
   String get appTimeAllow => 'Autoriser l’accès';
 
   @override

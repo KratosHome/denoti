@@ -1093,6 +1093,65 @@ class StringsTr extends Strings {
   String get appTimeAllApps => 'Tüm uygulamalar';
 
   @override
+  String get appLimits => 'Süre sınırları';
+
+  @override
+  String get appLimit => 'Süre sınırı';
+
+  @override
+  String get appLimitAdd => 'Sınır ekle';
+
+  @override
+  String get appLimitRemove => 'Sınırı kaldır';
+
+  @override
+  String get appLimitDaily => 'Günlük';
+
+  @override
+  String get appLimitWeekly => 'Haftalık';
+
+  @override
+  String get appLimitMonthly => 'Aylık';
+
+  @override
+  String get appLimitCustom => 'Özel dönem';
+
+  @override
+  String get appLimitGoal => 'Dönem hedefi';
+
+  @override
+  String get appLimitLeft => 'Kalan süre';
+
+  @override
+  String get appLimitReached => 'Sınıra ulaşıldı';
+
+  @override
+  String get appLimitOver => 'Aşılan süre';
+
+  @override
+  String get appLimitUpcoming => 'Henüz başlamadı';
+
+  @override
+  String get appLimitEnded => 'Dönem sona erdi';
+
+  @override
+  String get appLimitUsed => 'Kullanılan süre';
+
+  @override
+  String get appLimitHint =>
+      'Sınır, seçilen dönemde uygulamayı ne kadar kullandığını gösterir. Uygulamayı kullanmaya devam edebilirsin.';
+
+  @override
+  String get appLimitSelect =>
+      'Kategori veya web sitesi seçmeden tek bir uygulama seç.';
+
+  @override
+  String get appLimitError => 'Sınırlar güncellenemedi. Tekrar dene.';
+
+  @override
+  String get appLimitMax => 'En fazla';
+
+  @override
   String get settings => 'Ayarlar';
 
   @override

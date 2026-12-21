@@ -49,10 +49,11 @@ void main() {
         home: Scaffold(
           body: MacAppUsage(
             store: store,
+            today: DateTime(2026),
             from: DateTime(2026),
             to: DateTime(2026, 1, 2),
-            builder: (summary, ranking) =>
-                Column(children: [summary, ?ranking]),
+            builder: (summary, ranking, limits) =>
+                Column(children: [summary, ?ranking, ?limits]),
           ),
         ),
       ),

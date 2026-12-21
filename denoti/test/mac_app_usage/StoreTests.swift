@@ -1,5 +1,6 @@
 import Foundation
 import FlutterMacOS
+import SQLite3
 
 @main
 struct StoreTests {
@@ -26,6 +27,13 @@ struct StoreTests {
       try store.add(bundleID: "b", name: name, from: midnight.addingTimeInterval(2),
                     to: midnight.addingTimeInterval(6))
       try store.add(bundleID: "ignored", name: "Idle", from: midnight, to: midnight)
+    }
+    // Reopen a populated build 51 database without the new table or index.
+    do {
+      var db: OpaquePointer?
+      precondition(sqlite3_open(url.path, &db) == SQLITE_OK)
+      defer { sqlite3_close(db) }
+      precondition(sqlite3_exec(db, "DROP TABLE app_limits; DROP INDEX app_usage_by_bundle", nil, nil, nil) == SQLITE_OK)
     }
     let store = try AppUsageStore(url: url)
     func days(_ row: [String: Any]) -> [String: Int64] {
@@ -114,6 +122,61 @@ struct StoreTests {
     let restored = try report()
     precondition(days(restored) == ["20250601": 8000, "20250602": 11000])
     precondition(restored["taskDays"] as? [String: Int64] == overlap)
+
+    func checkLimit(_ id: String, on date: Date, used: Int64, enabled: Bool = true) throws -> [String: Any] {
+      let rows = try AppUsageStore(url: url).limits(now: date)
+      let matches = rows.filter { $0["id"] as? String == id }
+      precondition(matches.count == 1)
+      precondition(matches[0]["enabled"] as? Bool == enabled && matches[0]["usedMs"] as? Int64 == used)
+      return matches[0]
+    }
+    let daily: [String: Any] = ["id": "a", "period": "day", "minutes": 60, "enabled": true]
+    try store.setLimit(codec.decode(codec.encode(daily)) as! [String: Any])
+    let dayLimit = try checkLimit("a", on: midnight, used: 2000)
+    precondition(dayLimit["name"] as? String == "Tie" && dayLimit["minutes"] as? Int64 == 60)
+    _ = try checkLimit("a", on: date(4, 2), used: 0)
+    let weekly: [String: Any] = ["id": "a", "period": "week", "minutes": 10080, "enabled": true]
+    try store.setLimit(weekly)
+    _ = try checkLimit("a", on: date(4, 6), used: 5500) // Sunday still includes March 31.
+    _ = try checkLimit("a", on: date(4, 7), used: 0)
+    try store.setLimit(["id": "b", "period": "week", "minutes": 5, "enabled": true])
+    _ = try checkLimit("b", on: newYear, used: 1000)
+    _ = try checkLimit("b", on: third, used: 3000)
+    try store.setLimit(["id": "b", "period": "month", "minutes": 44640, "enabled": false])
+    let disabled = try checkLimit("b", on: third, used: 2000, enabled: false)
+    precondition(disabled["period"] as? String == "month" && disabled["minutes"] as? Int64 == 44640)
+    let custom: [String: Any] = ["id": "dst", "period": "custom", "start": 20250309, "end": 20250310,
+                                 "minutes": 2880, "enabled": true]
+    try store.setLimit(custom)
+    _ = try checkLimit("dst", on: date(3, 8), used: 0)
+    _ = try checkLimit("dst", on: date(3, 9), used: 23 * 3600000)
+    let ended = try checkLimit("dst", on: date(11, 2), used: 47 * 3600000)
+    precondition(ended["start"] as? Int64 == 20250309 && ended["end"] as? Int64 == 20250310)
+    try store.setLimit(["id": "dst", "period": "day", "minutes": 1440, "enabled": true])
+    let autumn = try checkLimit("dst", on: date(11, 2), used: 25 * 3600000)
+    precondition(autumn["start"] == nil && autumn["end"] == nil)
+
+    let invalid: [[String: Any]] = [
+      ["id": ""], ["id": "a\0b"], ["id": "unseen"], ["period": "year"], ["minutes": 0],
+      ["minutes": 1441], ["minutes": true], ["minutes": 7.5], ["enabled": 1],
+      ["period": "custom"], ["period": "custom", "start": 20250229, "end": 20250301],
+      ["period": "custom", "start": 20250401, "end": 20250301],
+      ["period": "custom", "start": 20240229, "end": 20240229, "minutes": 1441],
+    ]
+    for entry in invalid {
+      do {
+        try store.setLimit(daily.merging(entry) { _, value in value })
+        preconditionFailure("Invalid limit accepted: \(entry)")
+      } catch {}
+    }
+    _ = try checkLimit("a", on: midnight, used: 5500)
+    try store.setLimit(["id": "b", "period": "month", "minutes": 44640, "enabled": true])
+    _ = try checkLimit("b", on: third, used: 2000)
+    try store.setLimit(["id": "b", "remove": true])
+    let remaining = try store.limits(now: third)
+    precondition(Set(remaining.compactMap { $0["id"] as? String }) == ["dst", "a"])
+    let unchanged = try store.totals(from: newYear, to: date(1, 4, year: 2026))
+    precondition(unchanged.count == 2 && days(unchanged[1]) == ["20260103": 2000])
 
     var clock = AppUsageClock()
     let a = AppUsageClock.App(id: "a", name: "A")

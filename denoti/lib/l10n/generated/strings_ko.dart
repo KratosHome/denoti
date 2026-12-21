@@ -1044,6 +1044,64 @@ class StringsKo extends Strings {
   String get appTimeAllApps => '모든 앱';
 
   @override
+  String get appLimits => '시간 제한';
+
+  @override
+  String get appLimit => '시간 제한';
+
+  @override
+  String get appLimitAdd => '제한 추가';
+
+  @override
+  String get appLimitRemove => '제한 삭제';
+
+  @override
+  String get appLimitDaily => '하루';
+
+  @override
+  String get appLimitWeekly => '일주일';
+
+  @override
+  String get appLimitMonthly => '한 달';
+
+  @override
+  String get appLimitCustom => '기간 직접 설정';
+
+  @override
+  String get appLimitGoal => '기간별 목표';
+
+  @override
+  String get appLimitLeft => '남은 시간';
+
+  @override
+  String get appLimitReached => '제한 시간 도달';
+
+  @override
+  String get appLimitOver => '초과 시간';
+
+  @override
+  String get appLimitUpcoming => '시작 전';
+
+  @override
+  String get appLimitEnded => '기간 종료';
+
+  @override
+  String get appLimitUsed => '사용 시간';
+
+  @override
+  String get appLimitHint =>
+      '선택한 기간에 앱을 사용한 시간이 표시돼요. 제한 시간에 도달해도 앱을 계속 사용할 수 있어요.';
+
+  @override
+  String get appLimitSelect => '카테고리나 웹사이트는 제외하고 앱 하나만 선택해 주세요.';
+
+  @override
+  String get appLimitError => '시간 제한을 업데이트하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get appLimitMax => '최대';
+
+  @override
   String get settings => '설정';
 
   @override

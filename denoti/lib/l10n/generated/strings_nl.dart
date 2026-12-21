@@ -1104,6 +1104,66 @@ class StringsNl extends Strings {
   String get appTimeAllApps => 'Alle apps';
 
   @override
+  String get appLimits => 'Tijdslimieten';
+
+  @override
+  String get appLimit => 'Tijdslimiet';
+
+  @override
+  String get appLimitAdd => 'Limiet toevoegen';
+
+  @override
+  String get appLimitRemove => 'Limiet verwijderen';
+
+  @override
+  String get appLimitDaily => 'Per dag';
+
+  @override
+  String get appLimitWeekly => 'Per week';
+
+  @override
+  String get appLimitMonthly => 'Per maand';
+
+  @override
+  String get appLimitCustom => 'Aangepaste periode';
+
+  @override
+  String get appLimitGoal => 'Doel voor deze periode';
+
+  @override
+  String get appLimitLeft => 'Resterend';
+
+  @override
+  String get appLimitReached => 'Limiet bereikt';
+
+  @override
+  String get appLimitOver => 'Overschrijding';
+
+  @override
+  String get appLimitUpcoming => 'Nog niet begonnen';
+
+  @override
+  String get appLimitEnded => 'Periode afgelopen';
+
+  @override
+  String get appLimitUsed => 'Gebruikt';
+
+  @override
+  String get appLimitHint =>
+      'De limiet laat zien hoelang je de app in deze periode hebt gebruikt. De app blijft beschikbaar.';
+
+  @override
+  String get appLimitSelect =>
+      'Kies één app zonder categorieën of websites te selecteren.';
+
+  @override
+  String get appLimitError =>
+      'De limieten konden niet worden bijgewerkt. Probeer het opnieuw.';
+
+  @override
+  String get appLimitMax => 'Maximum';
+
+  @override
   String get settings => 'Instellingen';
 
   @override

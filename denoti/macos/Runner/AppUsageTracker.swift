@@ -68,6 +68,13 @@ final class AppUsageTracker: NSObject {
         return result(true)
       }
       do {
+        if call.method == "macSetUsageLimit" {
+          guard let args = call.arguments as? [String: Any] else {
+            return result(FlutterError(code: "limit", message: nil, details: nil))
+          }
+          try self.database().setLimit(args)
+          return result(true)
+        }
         if call.method == "macSetUsageLink" {
           guard let args = call.arguments as? [String: Any], let id = args["bundleID"] as? String,
             args["areaID"] == nil || args["areaID"] is NSNull || args["areaID"] is String,
@@ -90,10 +97,12 @@ final class AppUsageTracker: NSObject {
           UserDefaults.standard.set(enabled, forKey: self.preference)
         }
         if self.timer != nil { self.sample() }
-        let rows = try self.database().totals(
+        let store = try self.database()
+        let rows = try store.totals(
           from: Date(timeIntervalSince1970: from.doubleValue / 1000),
           to: Date(timeIntervalSince1970: to.doubleValue / 1000))
-        result(["enabled": self.timer != nil, "apps": rows, "failed": self.writeFailed])
+        let limits = try store.limits()
+        result(["enabled": self.timer != nil, "apps": rows, "limits": limits, "failed": self.writeFailed])
         self.writeFailed = false
       } catch {
         result(FlutterError(code: "storage", message: nil, details: self.timer != nil))

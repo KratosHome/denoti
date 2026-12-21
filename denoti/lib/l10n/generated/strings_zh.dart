@@ -1028,6 +1028,63 @@ class StringsZh extends Strings {
   String get appTimeAllApps => '所有应用';
 
   @override
+  String get appLimits => '使用时间限额';
+
+  @override
+  String get appLimit => '使用时间限额';
+
+  @override
+  String get appLimitAdd => '添加限额';
+
+  @override
+  String get appLimitRemove => '删除限额';
+
+  @override
+  String get appLimitDaily => '每天';
+
+  @override
+  String get appLimitWeekly => '每周';
+
+  @override
+  String get appLimitMonthly => '每月';
+
+  @override
+  String get appLimitCustom => '自定时段';
+
+  @override
+  String get appLimitGoal => '时段目标';
+
+  @override
+  String get appLimitLeft => '剩余时间';
+
+  @override
+  String get appLimitReached => '已达限额';
+
+  @override
+  String get appLimitOver => '超出时间';
+
+  @override
+  String get appLimitUpcoming => '尚未开始';
+
+  @override
+  String get appLimitEnded => '时段已结束';
+
+  @override
+  String get appLimitUsed => '已用时间';
+
+  @override
+  String get appLimitHint => '限额会显示所选时段内的应用使用时间。达到限额后，仍可继续使用应用。';
+
+  @override
+  String get appLimitSelect => '请只选择一个应用，跳过类别和网站。';
+
+  @override
+  String get appLimitError => '无法更新限额，请重试。';
+
+  @override
+  String get appLimitMax => '上限';
+
+  @override
   String get settings => '设置';
 
   @override

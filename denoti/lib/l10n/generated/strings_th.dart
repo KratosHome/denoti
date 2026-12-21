@@ -1089,6 +1089,65 @@ class StringsTh extends Strings {
   String get appTimeAllApps => 'แอปทั้งหมด';
 
   @override
+  String get appLimits => 'ขีดจำกัดเวลา';
+
+  @override
+  String get appLimit => 'ขีดจำกัดเวลา';
+
+  @override
+  String get appLimitAdd => 'เพิ่มขีดจำกัด';
+
+  @override
+  String get appLimitRemove => 'ลบขีดจำกัด';
+
+  @override
+  String get appLimitDaily => 'ต่อวัน';
+
+  @override
+  String get appLimitWeekly => 'ต่อสัปดาห์';
+
+  @override
+  String get appLimitMonthly => 'ต่อเดือน';
+
+  @override
+  String get appLimitCustom => 'กำหนดช่วงเวลาเอง';
+
+  @override
+  String get appLimitGoal => 'เป้าหมายในช่วงนี้';
+
+  @override
+  String get appLimitLeft => 'เวลาที่เหลือ';
+
+  @override
+  String get appLimitReached => 'ถึงขีดจำกัดแล้ว';
+
+  @override
+  String get appLimitOver => 'เวลาที่ใช้เกิน';
+
+  @override
+  String get appLimitUpcoming => 'ยังไม่เริ่ม';
+
+  @override
+  String get appLimitEnded => 'สิ้นสุดช่วงเวลาแล้ว';
+
+  @override
+  String get appLimitUsed => 'เวลาที่ใช้';
+
+  @override
+  String get appLimitHint =>
+      'ขีดจำกัดจะแสดงเวลาที่คุณใช้แอปในช่วงที่เลือก คุณยังใช้แอปได้แม้จะถึงขีดจำกัดแล้ว';
+
+  @override
+  String get appLimitSelect =>
+      'เลือกเพียงหนึ่งแอปโดยไม่เลือกหมวดหมู่หรือเว็บไซต์';
+
+  @override
+  String get appLimitError => 'อัปเดตขีดจำกัดไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get appLimitMax => 'สูงสุด';
+
+  @override
   String get settings => 'การตั้งค่า';
 
   @override

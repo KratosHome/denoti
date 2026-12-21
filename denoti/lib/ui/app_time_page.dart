@@ -6,33 +6,17 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
-import '../data/journal_store.dart' show DayGoal, JournalStore;
+import '../app_time/usage_limit.dart';
+import '../data/journal_store.dart' show JournalStore;
 import '../day_page.dart' show JournalLandscape;
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'app_time_links.dart';
+import 'app_usage_limits.dart';
 import 'area_card.dart' show JournalCard;
 import 'mac_app_usage.dart';
 import 'segments.dart';
 import 'storage_page.dart' show JournalButton, StorageDevice;
-
-enum _Period {
-  day,
-  week,
-  month;
-
-  DateTime start(DateTime date) => switch (this) {
-    day => DateUtils.dateOnly(date),
-    week => DayGoal.monday(date),
-    month => DateTime(date.year, date.month),
-  };
-
-  DateTime shift(DateTime first, int step) => switch (this) {
-    day => DateTime(first.year, first.month, first.day + step),
-    week => DateTime(first.year, first.month, first.day + 7 * step),
-    month => DateTime(first.year, first.month + step),
-  };
-}
 
 class AppTimePage extends StatefulWidget {
   const AppTimePage({
@@ -51,7 +35,7 @@ class AppTimePage extends StatefulWidget {
 }
 
 class _AppTimePageState extends State<AppTimePage> {
-  _Period _period = _Period.day;
+  UsagePeriod _period = UsagePeriod.day;
   DateTime? _anchor;
   AppTimeAccess? _access = AppTimeAccess.unavailable;
   AppLifecycleListener? _lifecycle;
@@ -200,7 +184,7 @@ class _AppTimePageState extends State<AppTimePage> {
     );
   }
 
-  void _goTo(_Period period, DateTime? date) {
+  void _goTo(UsagePeriod period, DateTime? date) {
     setState(() {
       _period = period;
       _anchor =
@@ -216,13 +200,14 @@ class _AppTimePageState extends State<AppTimePage> {
     final dated = DateFormat.yMMMMd(s.localeName);
     final last = DateTime(to.year, to.month, to.day - 1);
     return switch (_period) {
-      _Period.day when _anchor == null => '${s.today} · ${day.format(first)}',
-      _Period.day => dated.format(first),
-      _Period.week when _anchor != null && first.year != last.year =>
+      UsagePeriod.day when _anchor == null =>
+        '${s.today} · ${day.format(first)}',
+      UsagePeriod.day => dated.format(first),
+      UsagePeriod.week when _anchor != null && first.year != last.year =>
         '${dated.format(first)} – ${dated.format(last)}',
-      _Period.week =>
+      UsagePeriod.week =>
         '${day.format(first)} – ${(_anchor == null ? day : dated).format(last)}',
-      _Period.month => DateFormat.yMMMM(s.localeName).format(first),
+      UsagePeriod.month => DateFormat.yMMMM(s.localeName).format(first),
     };
   }
 
@@ -403,14 +388,28 @@ class _AppTimePageState extends State<AppTimePage> {
       ),
     ]);
 
-    Widget layout(Widget summary, Widget? ranking) {
+    Widget layout(Widget summary, Widget? ranking, Widget? limits) {
       final overview = panel([canBrowse ? navigation : heading, summary]);
       final list = ranking == null ? null : JournalCard(child: ranking);
+      Widget controls() => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (limits != null) ...[
+            JournalCard(child: limits),
+            const SizedBox(height: 14),
+          ],
+          manual,
+        ],
+      );
       if (!wide) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             overview,
+            if (limits != null) ...[
+              const SizedBox(height: 14),
+              JournalCard(child: limits),
+            ],
             if (list != null) ...[const SizedBox(height: 14), list],
             const SizedBox(height: 14),
             manual,
@@ -426,11 +425,15 @@ class _AppTimePageState extends State<AppTimePage> {
                 ? overview
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [overview, const SizedBox(height: 14), manual],
+                    children: [
+                      overview,
+                      const SizedBox(height: 14),
+                      controls(),
+                    ],
                   ),
           ),
           const SizedBox(width: 16),
-          Expanded(flex: list == null ? 2 : 1, child: list ?? manual),
+          Expanded(flex: list == null ? 2 : 1, child: list ?? controls()),
         ],
       );
     }
@@ -471,9 +474,9 @@ class _AppTimePageState extends State<AppTimePage> {
           JournalSegments(
             prefix: 'app-time',
             options: {
-              _Period.day: s.day,
-              _Period.week: s.week,
-              _Period.month: s.month,
+              UsagePeriod.day: s.day,
+              UsagePeriod.week: s.week,
+              UsagePeriod.month: s.month,
             },
             selected: _period,
             onChanged: (value) => _goTo(value, _anchor),
@@ -482,13 +485,20 @@ class _AppTimePageState extends State<AppTimePage> {
           if (defaultTargetPlatform == TargetPlatform.macOS)
             MacAppUsage(
               store: widget.store,
+              today: widget.today,
               from: from,
               to: to,
               current: _anchor == null,
               builder: layout,
             )
           else
-            layout(screenTime(), null),
+            layout(
+              screenTime(),
+              null,
+              access == AppTimeAccess.approved
+                  ? ScreenTimeLimits(today: widget.today)
+                  : null,
+            ),
           const SizedBox(height: 16),
           Row(
             children: [

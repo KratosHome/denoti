@@ -9,6 +9,32 @@ import SwiftUI
 struct AppUsageReport: DeviceActivityReportExtension {
     var body: some DeviceActivityReportScene {
         AppUsageScene { report in UsageView(report: report) }
+        LimitScene { seconds in
+            duration(seconds).font(.headline).minimumScaleFactor(0.6)
+        }
+    }
+}
+
+private struct LimitScene<Content: View>: DeviceActivityReportScene {
+    let context = DeviceActivityReport.Context("denoti.app-limit")
+    let content: (TimeInterval) -> Content
+
+    func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> TimeInterval {
+        var total: TimeInterval = 0
+        for await device in data {
+            for await segment in device.activitySegments {
+                if Task.isCancelled { return 0 }
+                for await category in segment.categories {
+                    for await activity in category.applications {
+                        let seconds = activity.totalActivityDuration
+                        if activity.application.token != nil, seconds > 0, seconds.isFinite {
+                            total += seconds
+                        }
+                    }
+                }
+            }
+        }
+        return total
     }
 }
 

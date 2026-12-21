@@ -2122,6 +2122,120 @@ abstract class Strings {
   /// **'All apps'**
   String get appTimeAllApps;
 
+  /// No description provided for @appLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limits'**
+  String get appLimits;
+
+  /// No description provided for @appLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit'**
+  String get appLimit;
+
+  /// No description provided for @appLimitAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add limit'**
+  String get appLimitAdd;
+
+  /// No description provided for @appLimitRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove limit'**
+  String get appLimitRemove;
+
+  /// No description provided for @appLimitDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get appLimitDaily;
+
+  /// No description provided for @appLimitWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get appLimitWeekly;
+
+  /// No description provided for @appLimitMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get appLimitMonthly;
+
+  /// No description provided for @appLimitCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom period'**
+  String get appLimitCustom;
+
+  /// No description provided for @appLimitGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal for this period'**
+  String get appLimitGoal;
+
+  /// No description provided for @appLimitLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get appLimitLeft;
+
+  /// No description provided for @appLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit reached'**
+  String get appLimitReached;
+
+  /// No description provided for @appLimitOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over limit by'**
+  String get appLimitOver;
+
+  /// No description provided for @appLimitUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get appLimitUpcoming;
+
+  /// No description provided for @appLimitEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Period ended'**
+  String get appLimitEnded;
+
+  /// No description provided for @appLimitUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get appLimitUsed;
+
+  /// No description provided for @appLimitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The limit shows how much time you’ve used this period. The app stays available.'**
+  String get appLimitHint;
+
+  /// No description provided for @appLimitSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one app without selecting any categories or websites.'**
+  String get appLimitSelect;
+
+  /// No description provided for @appLimitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the limits. Try again.'**
+  String get appLimitError;
+
+  /// No description provided for @appLimitMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get appLimitMax;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

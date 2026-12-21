@@ -40,6 +40,14 @@ void main() {
       final calls = <String>[];
       final views = <String>[];
       t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('app.denoti.journal/app-time-limits'),
+        (call) async {
+          expect(access, 'approved');
+          expect(call.method, 'usageLimits');
+          return [];
+        },
+      );
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform_views,
         (call) async {
           if (call.method == 'create') {
@@ -63,6 +71,7 @@ void main() {
       expect(views, isEmpty);
       await _tap(t, 'app-time-access');
       final report = find.byType(UiKitView);
+      expect(_key('app-limit-add'), findsOneWidget);
       expect(report, findsOneWidget);
       expect(views, ['app.denoti.journal/app-usage-report']);
       expect(_key('app-time-access'), findsNothing);
@@ -111,6 +120,7 @@ void main() {
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
       expect(find.text(s.appTimeDenied), findsOneWidget);
+      expect(_key('app-limit-add'), findsNothing);
       expect(report, findsNothing);
       access = 'approved';
       await _tap(t, 'app-time-access');

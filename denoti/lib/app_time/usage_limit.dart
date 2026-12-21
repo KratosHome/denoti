@@ -1,0 +1,128 @@
+import 'package:material_ui/material_ui.dart' show DateTimeRange, DateUtils;
+
+import '../data/journal_store.dart' show DayGoal;
+
+enum UsagePeriod {
+  day,
+  week,
+  month;
+
+  DateTime start(DateTime date) => switch (this) {
+    day => DateUtils.dateOnly(date),
+    week => DayGoal.monday(date),
+    month => DateTime(date.year, date.month),
+  };
+
+  DateTime shift(DateTime first, int step) => switch (this) {
+    day => DateTime(first.year, first.month, first.day + step),
+    week => DateTime(first.year, first.month, first.day + 7 * step),
+    month => DateTime(first.year, first.month + step),
+  };
+}
+
+int _dayNumber(DateTime value) =>
+    value.year * 10000 + value.month * 100 + value.day;
+
+DateTime? _readDay(Object? value) {
+  if (value is! int || value < 19000101 || value > 99991231) return null;
+  final day = DateTime(value ~/ 10000, value ~/ 100 % 100, value % 100);
+  return _dayNumber(day) == value ? day : null;
+}
+
+// Count local calendar days, including both endpoints and days with a DST change.
+int limitDays(DateTimeRange range) {
+  DateTime utc(DateTime date) => DateTime.utc(date.year, date.month, date.day);
+  return utc(range.end).difference(utc(range.start)).inDays + 1;
+}
+
+int maxLimitMinutes(UsagePeriod? period, DateTimeRange? custom) =>
+    Duration.minutesPerDay *
+    switch (period) {
+      UsagePeriod.day => 1,
+      UsagePeriod.week => 7,
+      UsagePeriod.month => 31,
+      null => limitDays(custom!),
+    };
+
+final class UsageLimit {
+  const UsageLimit({
+    required this.id,
+    required this.minutes,
+    required this.enabled,
+    this.period,
+    this.custom,
+    this.name,
+    this.usedMs,
+  }) : assert((period == null) != (custom == null));
+
+  final String id;
+  final int minutes;
+  final bool enabled;
+  final UsagePeriod? period;
+  final DateTimeRange? custom;
+
+  // Screen Time renders both fields in native views.
+  final String? name;
+  final int? usedMs;
+
+  DateTimeRange range(DateTime today) {
+    if (custom != null) return custom!;
+    final start = period!.start(today);
+    return DateTimeRange(
+      start: start,
+      end: DateUtils.addDaysToDate(period!.shift(start, 1), -1),
+    );
+  }
+
+  Map<String, Object> settings({bool? active}) => {
+    'id': id,
+    'period': period?.name ?? 'custom',
+    'minutes': minutes,
+    'enabled': active ?? enabled,
+    if (custom case final range?) ...{
+      'start': _dayNumber(range.start),
+      'end': _dayNumber(range.end),
+    },
+  };
+
+  static Map<String, UsageLimit> decode(Object? data) {
+    final limits = <String, UsageLimit>{};
+    if (data is! List) return limits;
+    for (final row in data) {
+      if (row case {
+        'id': String id,
+        'period': String raw,
+        'minutes': int minutes,
+        'enabled': bool enabled,
+      }) {
+        final period = UsagePeriod.values.asNameMap()[raw];
+        DateTimeRange? custom;
+        if (period == null) {
+          final start = _readDay(row['start']), end = _readDay(row['end']);
+          if (raw != 'custom' ||
+              start == null ||
+              end == null ||
+              end.isBefore(start)) {
+            continue;
+          }
+          custom = DateTimeRange(start: start, end: end);
+        }
+        if (id.isEmpty ||
+            minutes < 1 ||
+            minutes > maxLimitMinutes(period, custom)) {
+          continue;
+        }
+        limits[id] = UsageLimit(
+          id: id,
+          minutes: minutes,
+          enabled: enabled,
+          period: period,
+          custom: custom,
+          name: row['name'] as String?,
+          usedMs: row['usedMs'] as int?,
+        );
+      }
+    }
+    return limits;
+  }
+}

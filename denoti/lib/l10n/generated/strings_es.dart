@@ -1103,6 +1103,66 @@ class StringsEs extends Strings {
   String get appTimeAllApps => 'Todas las apps';
 
   @override
+  String get appLimits => 'Límites de tiempo';
+
+  @override
+  String get appLimit => 'Límite de tiempo';
+
+  @override
+  String get appLimitAdd => 'Añadir límite';
+
+  @override
+  String get appLimitRemove => 'Eliminar límite';
+
+  @override
+  String get appLimitDaily => 'Diario';
+
+  @override
+  String get appLimitWeekly => 'Semanal';
+
+  @override
+  String get appLimitMonthly => 'Mensual';
+
+  @override
+  String get appLimitCustom => 'Período personalizado';
+
+  @override
+  String get appLimitGoal => 'Meta del período';
+
+  @override
+  String get appLimitLeft => 'Tiempo restante';
+
+  @override
+  String get appLimitReached => 'Límite alcanzado';
+
+  @override
+  String get appLimitOver => 'Tiempo extra';
+
+  @override
+  String get appLimitUpcoming => 'Aún no ha empezado';
+
+  @override
+  String get appLimitEnded => 'Período finalizado';
+
+  @override
+  String get appLimitUsed => 'Tiempo usado';
+
+  @override
+  String get appLimitHint =>
+      'El límite muestra cuánto tiempo has usado la app durante el período. La app seguirá disponible.';
+
+  @override
+  String get appLimitSelect =>
+      'Elige una sola app sin incluir categorías ni sitios web.';
+
+  @override
+  String get appLimitError =>
+      'No se pudieron actualizar los límites. Inténtalo de nuevo.';
+
+  @override
+  String get appLimitMax => 'Máximo';
+
+  @override
   String get settings => 'Ajustes';
 
   @override

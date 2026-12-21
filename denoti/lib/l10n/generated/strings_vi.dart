@@ -1096,6 +1096,65 @@ class StringsVi extends Strings {
   String get appTimeAllApps => 'Tất cả ứng dụng';
 
   @override
+  String get appLimits => 'Giới hạn thời gian';
+
+  @override
+  String get appLimit => 'Giới hạn thời gian';
+
+  @override
+  String get appLimitAdd => 'Thêm giới hạn';
+
+  @override
+  String get appLimitRemove => 'Xóa giới hạn';
+
+  @override
+  String get appLimitDaily => 'Mỗi ngày';
+
+  @override
+  String get appLimitWeekly => 'Mỗi tuần';
+
+  @override
+  String get appLimitMonthly => 'Mỗi tháng';
+
+  @override
+  String get appLimitCustom => 'Khoảng thời gian tùy chỉnh';
+
+  @override
+  String get appLimitGoal => 'Mục tiêu cho kỳ này';
+
+  @override
+  String get appLimitLeft => 'Còn lại';
+
+  @override
+  String get appLimitReached => 'Đã đạt giới hạn';
+
+  @override
+  String get appLimitOver => 'Thời gian vượt mức';
+
+  @override
+  String get appLimitUpcoming => 'Chưa bắt đầu';
+
+  @override
+  String get appLimitEnded => 'Đã hết kỳ';
+
+  @override
+  String get appLimitUsed => 'Đã sử dụng';
+
+  @override
+  String get appLimitHint =>
+      'Giới hạn cho biết thời gian bạn đã sử dụng ứng dụng trong khoảng đã chọn. Bạn vẫn có thể sử dụng ứng dụng.';
+
+  @override
+  String get appLimitSelect =>
+      'Chỉ chọn một ứng dụng, bỏ qua danh mục và trang web.';
+
+  @override
+  String get appLimitError => 'Không thể cập nhật giới hạn. Hãy thử lại.';
+
+  @override
+  String get appLimitMax => 'Tối đa';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

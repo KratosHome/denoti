@@ -1094,6 +1094,64 @@ class StringsUk extends Strings {
   String get appTimeAllApps => 'Усі застосунки';
 
   @override
+  String get appLimits => 'Ліміти часу';
+
+  @override
+  String get appLimit => 'Ліміт часу';
+
+  @override
+  String get appLimitAdd => 'Додати ліміт';
+
+  @override
+  String get appLimitRemove => 'Видалити ліміт';
+
+  @override
+  String get appLimitDaily => 'На день';
+
+  @override
+  String get appLimitWeekly => 'На тиждень';
+
+  @override
+  String get appLimitMonthly => 'На місяць';
+
+  @override
+  String get appLimitCustom => 'Власний період';
+
+  @override
+  String get appLimitGoal => 'Ціль на період';
+
+  @override
+  String get appLimitLeft => 'Залишилося';
+
+  @override
+  String get appLimitReached => 'Ліміт вичерпано';
+
+  @override
+  String get appLimitOver => 'Перевищення';
+
+  @override
+  String get appLimitUpcoming => 'Ще не почався';
+
+  @override
+  String get appLimitEnded => 'Період завершено';
+
+  @override
+  String get appLimitUsed => 'Використано';
+
+  @override
+  String get appLimitHint =>
+      'Ліміт показує використаний час за період. Застосунок залишиться доступним.';
+
+  @override
+  String get appLimitSelect => 'Вибери один застосунок без категорій і сайтів.';
+
+  @override
+  String get appLimitError => 'Не вдалося оновити ліміти. Спробуй ще раз.';
+
+  @override
+  String get appLimitMax => 'Максимум';
+
+  @override
   String get settings => 'Налаштування';
 
   @override

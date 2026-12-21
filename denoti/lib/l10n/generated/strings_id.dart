@@ -1098,6 +1098,65 @@ class StringsId extends Strings {
   String get appTimeAllApps => 'Semua aplikasi';
 
   @override
+  String get appLimits => 'Batas waktu';
+
+  @override
+  String get appLimit => 'Batas waktu';
+
+  @override
+  String get appLimitAdd => 'Tambah batas';
+
+  @override
+  String get appLimitRemove => 'Hapus batas';
+
+  @override
+  String get appLimitDaily => 'Harian';
+
+  @override
+  String get appLimitWeekly => 'Mingguan';
+
+  @override
+  String get appLimitMonthly => 'Bulanan';
+
+  @override
+  String get appLimitCustom => 'Periode khusus';
+
+  @override
+  String get appLimitGoal => 'Target periode ini';
+
+  @override
+  String get appLimitLeft => 'Sisa waktu';
+
+  @override
+  String get appLimitReached => 'Batas tercapai';
+
+  @override
+  String get appLimitOver => 'Kelebihan waktu';
+
+  @override
+  String get appLimitUpcoming => 'Belum dimulai';
+
+  @override
+  String get appLimitEnded => 'Periode berakhir';
+
+  @override
+  String get appLimitUsed => 'Waktu terpakai';
+
+  @override
+  String get appLimitHint =>
+      'Batas ini menunjukkan waktu penggunaan aplikasi selama periode yang dipilih. Aplikasi tetap bisa digunakan.';
+
+  @override
+  String get appLimitSelect =>
+      'Pilih satu aplikasi tanpa menyertakan kategori atau situs web.';
+
+  @override
+  String get appLimitError => 'Batas waktu tidak dapat diperbarui. Coba lagi.';
+
+  @override
+  String get appLimitMax => 'Maksimum';
+
+  @override
   String get settings => 'Pengaturan';
 
   @override

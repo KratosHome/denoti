@@ -1099,6 +1099,64 @@ class StringsRu extends Strings {
   String get appTimeAllApps => 'Все приложения';
 
   @override
+  String get appLimits => 'Лимиты времени';
+
+  @override
+  String get appLimit => 'Лимит времени';
+
+  @override
+  String get appLimitAdd => 'Добавить лимит';
+
+  @override
+  String get appLimitRemove => 'Удалить лимит';
+
+  @override
+  String get appLimitDaily => 'На день';
+
+  @override
+  String get appLimitWeekly => 'На неделю';
+
+  @override
+  String get appLimitMonthly => 'На месяц';
+
+  @override
+  String get appLimitCustom => 'Свой период';
+
+  @override
+  String get appLimitGoal => 'Цель на период';
+
+  @override
+  String get appLimitLeft => 'Осталось';
+
+  @override
+  String get appLimitReached => 'Лимит исчерпан';
+
+  @override
+  String get appLimitOver => 'Превышение';
+
+  @override
+  String get appLimitUpcoming => 'Ещё не начался';
+
+  @override
+  String get appLimitEnded => 'Период завершён';
+
+  @override
+  String get appLimitUsed => 'Использовано';
+
+  @override
+  String get appLimitHint =>
+      'Лимит показывает время использования приложения за выбранный период. Приложение останется доступным.';
+
+  @override
+  String get appLimitSelect => 'Выбери одно приложение без категорий и сайтов.';
+
+  @override
+  String get appLimitError => 'Не удалось обновить лимиты. Попробуй ещё раз.';
+
+  @override
+  String get appLimitMax => 'Максимум';
+
+  @override
   String get settings => 'Настройки';
 
   @override

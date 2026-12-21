@@ -1097,6 +1097,65 @@ class StringsHi extends Strings {
   String get appTimeAllApps => 'सभी ऐप';
 
   @override
+  String get appLimits => 'समय सीमाएँ';
+
+  @override
+  String get appLimit => 'समय सीमा';
+
+  @override
+  String get appLimitAdd => 'सीमा जोड़ें';
+
+  @override
+  String get appLimitRemove => 'सीमा हटाएँ';
+
+  @override
+  String get appLimitDaily => 'हर दिन';
+
+  @override
+  String get appLimitWeekly => 'हर हफ़्ते';
+
+  @override
+  String get appLimitMonthly => 'हर महीने';
+
+  @override
+  String get appLimitCustom => 'मनचाही अवधि';
+
+  @override
+  String get appLimitGoal => 'इस अवधि का लक्ष्य';
+
+  @override
+  String get appLimitLeft => 'बाकी समय';
+
+  @override
+  String get appLimitReached => 'सीमा पूरी हुई';
+
+  @override
+  String get appLimitOver => 'अतिरिक्त समय';
+
+  @override
+  String get appLimitUpcoming => 'अभी शुरू नहीं हुई';
+
+  @override
+  String get appLimitEnded => 'अवधि समाप्त';
+
+  @override
+  String get appLimitUsed => 'इस्तेमाल का समय';
+
+  @override
+  String get appLimitHint =>
+      'सीमा दिखाती है कि चुनी गई अवधि में आपने ऐप कितनी देर इस्तेमाल किया है। ऐप उपलब्ध रहेगा।';
+
+  @override
+  String get appLimitSelect =>
+      'श्रेणियाँ और वेबसाइटें छोड़कर सिर्फ़ एक ऐप चुनें।';
+
+  @override
+  String get appLimitError => 'सीमाएँ अपडेट नहीं हो सकीं। फिर से कोशिश करें।';
+
+  @override
+  String get appLimitMax => 'अधिकतम';
+
+  @override
   String get settings => 'सेटिंग्स';
 
   @override

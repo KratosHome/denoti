@@ -1094,6 +1094,65 @@ class StringsEn extends Strings {
   String get appTimeAllApps => 'All apps';
 
   @override
+  String get appLimits => 'Time limits';
+
+  @override
+  String get appLimit => 'Time limit';
+
+  @override
+  String get appLimitAdd => 'Add limit';
+
+  @override
+  String get appLimitRemove => 'Remove limit';
+
+  @override
+  String get appLimitDaily => 'Daily';
+
+  @override
+  String get appLimitWeekly => 'Weekly';
+
+  @override
+  String get appLimitMonthly => 'Monthly';
+
+  @override
+  String get appLimitCustom => 'Custom period';
+
+  @override
+  String get appLimitGoal => 'Goal for this period';
+
+  @override
+  String get appLimitLeft => 'Remaining';
+
+  @override
+  String get appLimitReached => 'Limit reached';
+
+  @override
+  String get appLimitOver => 'Over limit by';
+
+  @override
+  String get appLimitUpcoming => 'Not started yet';
+
+  @override
+  String get appLimitEnded => 'Period ended';
+
+  @override
+  String get appLimitUsed => 'Used';
+
+  @override
+  String get appLimitHint =>
+      'The limit shows how much time you’ve used this period. The app stays available.';
+
+  @override
+  String get appLimitSelect =>
+      'Choose one app without selecting any categories or websites.';
+
+  @override
+  String get appLimitError => 'Couldn’t update the limits. Try again.';
+
+  @override
+  String get appLimitMax => 'Maximum';
+
+  @override
   String get settings => 'Settings';
 
   @override

@@ -1084,6 +1084,65 @@ class StringsAr extends Strings {
   String get appTimeAllApps => 'كل التطبيقات';
 
   @override
+  String get appLimits => 'حدود الوقت';
+
+  @override
+  String get appLimit => 'حدّ الوقت';
+
+  @override
+  String get appLimitAdd => 'إضافة حدّ';
+
+  @override
+  String get appLimitRemove => 'إزالة الحدّ';
+
+  @override
+  String get appLimitDaily => 'يوميًا';
+
+  @override
+  String get appLimitWeekly => 'أسبوعيًا';
+
+  @override
+  String get appLimitMonthly => 'شهريًا';
+
+  @override
+  String get appLimitCustom => 'فترة مخصّصة';
+
+  @override
+  String get appLimitGoal => 'هدف الفترة';
+
+  @override
+  String get appLimitLeft => 'الوقت المتبقي';
+
+  @override
+  String get appLimitReached => 'بلغت الحدّ';
+
+  @override
+  String get appLimitOver => 'الوقت الزائد';
+
+  @override
+  String get appLimitUpcoming => 'لم تبدأ بعد';
+
+  @override
+  String get appLimitEnded => 'انتهت الفترة';
+
+  @override
+  String get appLimitUsed => 'الوقت المستهلك';
+
+  @override
+  String get appLimitHint =>
+      'يوضّح الحدّ مدّة استخدامك للتطبيق خلال الفترة المحدّدة. سيظلّ التطبيق متاحًا.';
+
+  @override
+  String get appLimitSelect =>
+      'اختر تطبيقًا واحدًا من دون تحديد فئات أو مواقع ويب.';
+
+  @override
+  String get appLimitError => 'تعذّر تحديث الحدود. حاول مرة أخرى.';
+
+  @override
+  String get appLimitMax => 'الحدّ الأقصى';
+
+  @override
   String get settings => 'الإعدادات';
 
   @override

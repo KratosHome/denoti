@@ -1045,6 +1045,63 @@ class StringsJa extends Strings {
   String get appTimeAllApps => 'すべてのアプリ';
 
   @override
+  String get appLimits => '使用時間の制限';
+
+  @override
+  String get appLimit => '使用時間の制限';
+
+  @override
+  String get appLimitAdd => '制限を追加';
+
+  @override
+  String get appLimitRemove => '制限を削除';
+
+  @override
+  String get appLimitDaily => '1日ごと';
+
+  @override
+  String get appLimitWeekly => '1週間ごと';
+
+  @override
+  String get appLimitMonthly => '1か月ごと';
+
+  @override
+  String get appLimitCustom => '期間を指定';
+
+  @override
+  String get appLimitGoal => '期間の目標';
+
+  @override
+  String get appLimitLeft => '残り時間';
+
+  @override
+  String get appLimitReached => '上限に達しました';
+
+  @override
+  String get appLimitOver => '超過時間';
+
+  @override
+  String get appLimitUpcoming => '開始前';
+
+  @override
+  String get appLimitEnded => '期間終了';
+
+  @override
+  String get appLimitUsed => '使用時間';
+
+  @override
+  String get appLimitHint => '指定した期間のアプリの使用時間を表示します。上限に達してもアプリは引き続き使用できます。';
+
+  @override
+  String get appLimitSelect => 'カテゴリやWebサイトを含めずに、アプリを1つ選択してください。';
+
+  @override
+  String get appLimitError => '制限を更新できませんでした。もう一度お試しください。';
+
+  @override
+  String get appLimitMax => '上限';
+
+  @override
   String get settings => '設定';
 
   @override

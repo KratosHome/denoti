@@ -7,10 +7,13 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
+import '../app_time/usage_limit.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'app_limit_editor.dart';
 import 'app_theme.dart';
 import 'app_time_links.dart';
+import 'app_usage_limits.dart';
 import 'area_style.dart';
 import 'segments.dart';
 import 'work_timer.dart' show formatElapsed;
@@ -87,6 +90,7 @@ class MacAppUsage extends StatefulWidget {
   const MacAppUsage({
     super.key,
     required this.store,
+    required this.today,
     required this.from,
     required this.to,
     required this.builder,
@@ -94,10 +98,12 @@ class MacAppUsage extends StatefulWidget {
   });
 
   final JournalStore store;
+  final DateTime today;
   final DateTime from;
   final DateTime to;
   final bool current;
-  final Widget Function(Widget summary, Widget? ranking) builder;
+  final Widget Function(Widget summary, Widget? ranking, Widget? limits)
+  builder;
 
   @override
   State<MacAppUsage> createState() => _MacAppUsageState();
@@ -111,6 +117,8 @@ class _MacAppUsageState extends State<MacAppUsage> {
   bool _failed = false;
   bool _changing = false;
   List<_Usage> _apps = const [];
+  Map<String, UsageLimit> _limits = const {};
+  bool _savingLimit = false;
   DateTime? _day;
   String? _expanded;
   _Grouping _grouping = _Grouping.apps;
@@ -133,6 +141,8 @@ class _MacAppUsageState extends State<MacAppUsage> {
       _apps = const [];
       _day = null;
       _expanded = null;
+      _load();
+    } else if (widget.today != oldWidget.today && _limits.isNotEmpty) {
       _load();
     }
   }
@@ -160,6 +170,7 @@ class _MacAppUsageState extends State<MacAppUsage> {
       if (report case {'enabled': bool tracking, 'apps': List rows}) {
         _enabled = tracking;
         _failed = report['failed'] == true;
+        _limits = UsageLimit.decode(report['limits']);
         _apps = [
           for (final row in rows)
             if (row case {'name': String name, 'milliseconds': int ms}
@@ -195,7 +206,7 @@ class _MacAppUsageState extends State<MacAppUsage> {
       _failed = true;
     }
     setState(() => _changing = false);
-    if (widget.current &&
+    if ((widget.current || _limits.values.any((limit) => limit.enabled)) &&
         _enabled == true &&
         !_failed &&
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
@@ -229,6 +240,36 @@ class _MacAppUsageState extends State<MacAppUsage> {
     } on PlatformException {
       if (mounted) showLinkError(context);
     }
+  }
+
+  Future<void> _editLimit(String id, String name) async {
+    final settings = await editUsageLimit(
+      context,
+      id: id,
+      today: widget.today,
+      initial: _limits[id],
+      label: Row(
+        children: [
+          _appIcon(id, context.palette),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              name,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (mounted && settings != null) await _saveLimit(settings);
+  }
+
+  Future<void> _saveLimit(Map<String, Object> settings) async {
+    if (_savingLimit) return;
+    setState(() => _savingLimit = true);
+    final saved = await saveUsageLimit(context, settings);
+    if (mounted && saved) await _load();
+    if (mounted) setState(() => _savingLimit = false);
   }
 
   Widget _appIcon(String id, AppTheme theme) {
@@ -358,13 +399,23 @@ class _MacAppUsageState extends State<MacAppUsage> {
         ],
       ],
     );
-    if (rows.isEmpty || _failed) return widget.builder(summary, null);
+    final limits = _limits.isEmpty || _failed
+        ? null
+        : UsageLimitsPanel(
+            today: widget.today,
+            limits: _limits.values,
+            busy: _savingLimit,
+            macIcon: (id) => _appIcon(id, p),
+            onEdit: (limit) => _editLimit(limit.id, limit.name ?? limit.id),
+            onSave: _saveLimit,
+          );
+    if (rows.isEmpty || _failed) return widget.builder(summary, null, limits);
     final percent = NumberFormat.percentPattern(s.localeName)
       ..maximumFractionDigits = 1;
     final ranking = LayoutBuilder(
       builder: (context, constraints) {
         final compact =
-            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(320);
+            constraints.maxWidth < MediaQuery.textScalerOf(context).scale(365);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -398,7 +449,7 @@ class _MacAppUsageState extends State<MacAppUsage> {
         );
       },
     );
-    return widget.builder(summary, ranking);
+    return widget.builder(summary, ranking, limits);
   }
 
   Map<DateTime, int> _daily(List<_Usage> apps) {
@@ -626,6 +677,23 @@ class _MacAppUsageState extends State<MacAppUsage> {
                         expanded ? Icons.expand_less : Icons.expand_more,
                         color: p.muted,
                         size: 20,
+                      ),
+                    if (app.bundleID.isNotEmpty)
+                      IconButton(
+                        key: ValueKey('app-time-limit-${app.bundleID}'),
+                        tooltip: '${s.appLimit} · ${app.name}',
+                        onPressed: _savingLimit
+                            ? null
+                            : () => _editLimit(app.bundleID, app.name),
+                        color: _limits[app.bundleID]?.enabled == true
+                            ? p.gold
+                            : p.muted,
+                        icon: Icon(
+                          _limits[app.bundleID]?.enabled == true
+                              ? Icons.hourglass_top_rounded
+                              : Icons.hourglass_empty_rounded,
+                          size: 20,
+                        ),
                       ),
                     if (app.bundleID.isNotEmpty)
                       IconButton(

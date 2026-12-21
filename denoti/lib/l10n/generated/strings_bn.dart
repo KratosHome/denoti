@@ -1094,6 +1094,65 @@ class StringsBn extends Strings {
   String get appTimeAllApps => 'সব অ্যাপ';
 
   @override
+  String get appLimits => 'সময়সীমা';
+
+  @override
+  String get appLimit => 'সময়সীমা';
+
+  @override
+  String get appLimitAdd => 'সময়সীমা যোগ করুন';
+
+  @override
+  String get appLimitRemove => 'সময়সীমা সরান';
+
+  @override
+  String get appLimitDaily => 'প্রতিদিন';
+
+  @override
+  String get appLimitWeekly => 'প্রতি সপ্তাহে';
+
+  @override
+  String get appLimitMonthly => 'প্রতি মাসে';
+
+  @override
+  String get appLimitCustom => 'নিজের পছন্দের সময়কাল';
+
+  @override
+  String get appLimitGoal => 'এই সময়ের লক্ষ্য';
+
+  @override
+  String get appLimitLeft => 'বাকি আছে';
+
+  @override
+  String get appLimitReached => 'সময়সীমা শেষ';
+
+  @override
+  String get appLimitOver => 'অতিরিক্ত সময়';
+
+  @override
+  String get appLimitUpcoming => 'এখনও শুরু হয়নি';
+
+  @override
+  String get appLimitEnded => 'সময়কাল শেষ';
+
+  @override
+  String get appLimitUsed => 'ব্যবহৃত সময়';
+
+  @override
+  String get appLimitHint =>
+      'নির্বাচিত সময়কালে অ্যাপটি কতক্ষণ ব্যবহার করেছেন তা এখানে দেখা যায়। সময়সীমা শেষ হলেও অ্যাপটি ব্যবহার করতে পারবেন।';
+
+  @override
+  String get appLimitSelect =>
+      'বিভাগ বা ওয়েবসাইট বাদ দিয়ে একটি অ্যাপ বেছে নিন।';
+
+  @override
+  String get appLimitError => 'সময়সীমা আপডেট করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get appLimitMax => 'সর্বোচ্চ';
+
+  @override
   String get settings => 'সেটিংস';
 
   @override

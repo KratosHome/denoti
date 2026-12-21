@@ -47,6 +47,17 @@ final class AppUsageStore {
         plan_id INTEGER NOT NULL,
         milliseconds INTEGER NOT NULL CHECK (milliseconds > 0),
         PRIMARY KEY (day, bundle_id, plan_id)
+      ) WITHOUT ROWID;
+      CREATE INDEX IF NOT EXISTS app_usage_by_bundle ON app_usage(bundle_id, day);
+      CREATE TABLE IF NOT EXISTS app_limits (
+        bundle_id TEXT PRIMARY KEY,
+        period TEXT NOT NULL CHECK (period IN ('day', 'week', 'month', 'custom')),
+        minutes INTEGER NOT NULL CHECK (minutes > 0),
+        enabled INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+        start_day INTEGER,
+        end_day INTEGER,
+        CHECK ((period = 'custom' AND start_day IS NOT NULL AND end_day IS NOT NULL AND start_day <= end_day)
+            OR (period <> 'custom' AND start_day IS NULL AND end_day IS NULL))
       ) WITHOUT ROWID
       """
     guard sqlite3_exec(connection, schema, nil, nil, nil) == SQLITE_OK else {
@@ -70,6 +81,106 @@ final class AppUsageStore {
   private func day(_ date: Date, _ calendar: Calendar) -> Int64 {
     Int64(calendar.component(.year, from: date) * 10000
       + calendar.component(.month, from: date) * 100 + calendar.component(.day, from: date))
+  }
+
+  func setLimit(_ input: [String: Any]) throws {
+    guard let id = input["id"] as? String, !id.isEmpty, !id.contains("\0") else { throw Failure.invalidData }
+    func flag(_ key: String) throws -> Bool {
+      guard let value = input[key] as? NSNumber, CFGetTypeID(value) == CFBooleanGetTypeID()
+      else { throw Failure.invalidData }
+      return value.boolValue
+    }
+    func integer(_ key: String) throws -> Int64 {
+      guard let value = input[key] as? NSNumber, CFGetTypeID(value) == CFNumberGetTypeID(),
+        !CFNumberIsFloatType(value) else { throw Failure.invalidData }
+      return value.int64Value
+    }
+    let remove = input["remove"] == nil ? false : try flag("remove")
+    let stmt = try prepare(remove ? "DELETE FROM app_limits WHERE bundle_id = ?" : """
+      INSERT INTO app_limits(bundle_id, period, minutes, enabled, start_day, end_day)
+      SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM app_usage WHERE bundle_id = ?1)
+      ON CONFLICT(bundle_id) DO UPDATE SET period = excluded.period, minutes = excluded.minutes,
+        enabled = excluded.enabled, start_day = excluded.start_day, end_day = excluded.end_day
+      """)
+    defer { sqlite3_finalize(stmt) }
+    guard sqlite3_bind_text(stmt, 1, id, -1, transient) == SQLITE_OK else { throw Failure.storage }
+    if !remove {
+      guard let period = input["period"] as? String else { throw Failure.invalidData }
+      let minutes = try integer("minutes")
+      let enabled = try flag("enabled")
+      let days: Int
+      switch period {
+      case "day": days = 1
+      case "week": days = 7
+      case "month": days = 31
+      case "custom":
+        let start = try integer("start"), end = try integer("end")
+        days = try customDays(start, end)
+        guard sqlite3_bind_int64(stmt, 5, start) == SQLITE_OK, sqlite3_bind_int64(stmt, 6, end) == SQLITE_OK
+        else { throw Failure.storage }
+      default: throw Failure.invalidData
+      }
+      guard minutes > 0, minutes <= Int64(days * 1440),
+        period == "custom" || (input["start"] == nil && input["end"] == nil)
+      else { throw Failure.invalidData }
+      guard sqlite3_bind_text(stmt, 2, period, -1, transient) == SQLITE_OK,
+        sqlite3_bind_int64(stmt, 3, minutes) == SQLITE_OK,
+        sqlite3_bind_int(stmt, 4, enabled ? 1 : 0) == SQLITE_OK else { throw Failure.storage }
+    }
+    guard sqlite3_step(stmt) == SQLITE_DONE else { throw Failure.storage }
+    if !remove && sqlite3_changes(db) == 0 { throw Failure.invalidData }
+  }
+
+  private func customDays(_ first: Int64, _ last: Int64) throws -> Int {
+    // Validate calendar labels, independent of daylight saving and local time-zone changes.
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+    func date(_ key: Int64) -> Date? {
+      let parts = DateComponents(year: Int(key / 10000), month: Int(key / 100 % 100), day: Int(key % 100))
+      guard let date = calendar.date(from: parts), day(date, calendar) == key else { return nil }
+      return date
+    }
+    guard first >= 19000101, first <= last, last <= 99991231, let start = date(first), let end = date(last),
+      let days = calendar.dateComponents([.day], from: start, to: end).day else { throw Failure.invalidData }
+    return days + 1
+  }
+
+  func limits(now: Date = Date()) throws -> [[String: Any]] {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.firstWeekday = 2
+    guard let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { throw Failure.invalidData }
+    let today = day(now, calendar)
+    // Each subquery seeks by bundle and date, independently of the visible chart.
+    let stmt = try prepare("""
+      SELECT l.bundle_id, l.period, l.minutes, l.enabled, l.start_day, l.end_day,
+        (SELECT name FROM app_usage WHERE bundle_id = l.bundle_id ORDER BY day DESC LIMIT 1) AS name,
+        (SELECT coalesce(sum(milliseconds), 0) FROM app_usage WHERE bundle_id = l.bundle_id
+          AND day BETWEEN CASE l.period WHEN 'day' THEN ?1 WHEN 'week' THEN ?2 WHEN 'month' THEN ?3
+                                        ELSE l.start_day END
+                      AND min(?1, coalesce(l.end_day, ?1)))
+      FROM app_limits l ORDER BY name COLLATE NOCASE, l.bundle_id
+      """)
+    defer { sqlite3_finalize(stmt) }
+    guard sqlite3_bind_int64(stmt, 1, today) == SQLITE_OK,
+      sqlite3_bind_int64(stmt, 2, day(monday, calendar)) == SQLITE_OK,
+      sqlite3_bind_int64(stmt, 3, today / 100 * 100 + 1) == SQLITE_OK else { throw Failure.storage }
+    var rows = [[String: Any]]()
+    while true {
+      let result = sqlite3_step(stmt)
+      if result == SQLITE_DONE { return rows }
+      guard result == SQLITE_ROW, let id = sqlite3_column_text(stmt, 0), let period = sqlite3_column_text(stmt, 1),
+        let name = sqlite3_column_text(stmt, 6) else { throw Failure.storage }
+      var row: [String: Any] = [
+        "id": String(cString: id), "name": String(cString: name), "period": String(cString: period),
+        "minutes": sqlite3_column_int64(stmt, 2), "enabled": sqlite3_column_int(stmt, 3) != 0,
+        "usedMs": sqlite3_column_int64(stmt, 7),
+      ]
+      if sqlite3_column_type(stmt, 4) != SQLITE_NULL {
+        row["start"] = sqlite3_column_int64(stmt, 4)
+        row["end"] = sqlite3_column_int64(stmt, 5)
+      }
+      rows.append(row)
+    }
   }
 
   func setLink(bundleID: String, areaID: String?, planID: Int64?) throws {

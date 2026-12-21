@@ -1064,6 +1064,39 @@ class StringsHi extends Strings {
   String get appTimeTasks => 'कामों की सूची पर जाएँ';
 
   @override
+  String get appTimeLink => 'डायरी से लिंक करें';
+
+  @override
+  String get appTimeByArea => 'पहलू के अनुसार';
+
+  @override
+  String get appTimeUnlinked => 'लिंक नहीं है';
+
+  @override
+  String get appTimeAutomatic =>
+      'ऐप में बिताया गया पूरा समय चुने गए पहलू में गिना जाता है।';
+
+  @override
+  String get appTimeDuringTask =>
+      'सिर्फ़ वही समय गिना जाता है जो आप चुने गए काम या उसके किसी उपकार्य का टाइमर चलते समय ऐप में बिताते हैं। इससे टाइमर में कोई बदलाव नहीं होता।';
+
+  @override
+  String get appTimeSelectApps => 'ऐप चुनें';
+
+  @override
+  String get appTimeFilterHint =>
+      'श्रेणियाँ और वेबसाइटें छोड़कर अलग-अलग ऐप चुनें। रिपोर्ट में इन ऐप के इस्तेमाल का कुल समय टाइमर से अलग दिखता है।';
+
+  @override
+  String get appTimeNoTask => 'कोई काम नहीं';
+
+  @override
+  String get appTimeLinkError => 'लिंक बदला नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
+  String get appTimeAllApps => 'सभी ऐप';
+
+  @override
   String get settings => 'सेटिंग्स';
 
   @override

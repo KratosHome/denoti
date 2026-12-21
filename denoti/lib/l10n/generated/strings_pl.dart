@@ -1066,6 +1066,40 @@ class StringsPl extends Strings {
   String get appTimeTasks => 'Przejdź do zadań';
 
   @override
+  String get appTimeLink => 'Połącz z dziennikiem';
+
+  @override
+  String get appTimeByArea => 'Według sfer';
+
+  @override
+  String get appTimeUnlinked => 'Bez powiązania';
+
+  @override
+  String get appTimeAutomatic =>
+      'Cały czas spędzony w aplikacji jest przypisywany do wybranej sfery.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Liczy się tylko czas spędzony w aplikacji, gdy działa minutnik wybranego zadania lub jednego z jego podzadań. Nie wpływa to na minutnik.';
+
+  @override
+  String get appTimeSelectApps => 'Wybierz aplikacje';
+
+  @override
+  String get appTimeFilterHint =>
+      'Wybierz pojedyncze aplikacje bez kategorii i witryn. Raport pokazuje łączny czas korzystania z aplikacji oddzielnie od czasu mierzonego przez minutnik.';
+
+  @override
+  String get appTimeNoTask => 'Bez zadania';
+
+  @override
+  String get appTimeLinkError =>
+      'Nie udało się zmienić powiązania. Spróbuj ponownie.';
+
+  @override
+  String get appTimeAllApps => 'Wszystkie aplikacje';
+
+  @override
   String get settings => 'Ustawienia';
 
   @override

@@ -1057,6 +1057,38 @@ class StringsTh extends Strings {
   String get appTimeTasks => 'ไปที่รายการงาน';
 
   @override
+  String get appTimeLink => 'เชื่อมโยงกับไดอารี';
+
+  @override
+  String get appTimeByArea => 'แยกตามด้าน';
+
+  @override
+  String get appTimeUnlinked => 'ไม่ได้เชื่อมโยง';
+
+  @override
+  String get appTimeAutomatic => 'เวลาใช้งานแอปทั้งหมดจะนับรวมในด้านที่เลือก';
+
+  @override
+  String get appTimeDuringTask =>
+      'นับเฉพาะเวลาที่ใช้แอปขณะที่ตัวจับเวลาของงานที่เลือกหรืองานย่อยของงานนั้นทำงานอยู่ โดยไม่เปลี่ยนแปลงตัวจับเวลา';
+
+  @override
+  String get appTimeSelectApps => 'เลือกแอป';
+
+  @override
+  String get appTimeFilterHint =>
+      'เลือกแอปทีละรายการโดยไม่รวมหมวดหมู่และเว็บไซต์ รายงานจะแสดงเวลาใช้งานแอปทั้งหมดแยกจากเวลาที่จับไว้';
+
+  @override
+  String get appTimeNoTask => 'ไม่ระบุงาน';
+
+  @override
+  String get appTimeLinkError => 'เปลี่ยนการเชื่อมโยงไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get appTimeAllApps => 'แอปทั้งหมด';
+
+  @override
   String get settings => 'การตั้งค่า';
 
   @override

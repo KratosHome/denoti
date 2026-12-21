@@ -29,10 +29,11 @@ enum _Target {
   };
 }
 
-Future<PlanOccurrence?> pickNotesTask(
+Future<PlanOccurrence?> pickJournalTask(
   BuildContext context,
   JournalStore store, {
   DateTime? day,
+  bool Function(PlanOccurrence)? include,
 }) => Navigator.push<PlanOccurrence>(
   context,
   MaterialPageRoute(
@@ -42,6 +43,7 @@ Future<PlanOccurrence?> pickNotesTask(
       target: _Target.task,
       browsingTasks: true,
       initialDate: day,
+      include: include,
     ),
   ),
 );
@@ -288,6 +290,7 @@ class _Picker extends StatefulWidget {
     this.oldDay,
     this.browsingTasks = false,
     this.initialDate,
+    this.include,
   });
 
   final JournalStore store;
@@ -298,6 +301,7 @@ class _Picker extends StatefulWidget {
   final NoteTaskLink? oldTask;
   final bool browsingTasks;
   final DateTime? initialDate;
+  final bool Function(PlanOccurrence)? include;
 
   @override
   State<_Picker> createState() => _PickerState();
@@ -586,7 +590,8 @@ class _PickerState extends State<_Picker> {
             ),
       if (!area)
         for (final item in _tasks)
-          if (matches(item.plan.title)) ...[
+          if ((widget.include?.call(item) ?? true) &&
+              matches(item.plan.title)) ...[
             _Tile(
               key: ValueKey('note-link-task-${item.id}'),
               title: item.plan.title,
@@ -672,7 +677,9 @@ class _PickerState extends State<_Picker> {
       const SizedBox(height: 18),
       if (rows.isEmpty)
         Text(
-          !area && query.isEmpty ? s.planEmpty : s.noteLinkNoResults,
+          !area && query.isEmpty && _tasks.isEmpty
+              ? s.planEmpty
+              : s.noteLinkNoResults,
           textAlign: TextAlign.center,
           style: TextStyle(color: context.palette.muted),
         ),

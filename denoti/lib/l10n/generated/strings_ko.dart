@@ -1012,6 +1012,38 @@ class StringsKo extends Strings {
   String get appTimeTasks => '할 일로 이동';
 
   @override
+  String get appTimeLink => '일기와 연결';
+
+  @override
+  String get appTimeByArea => '영역별';
+
+  @override
+  String get appTimeUnlinked => '연결 안 됨';
+
+  @override
+  String get appTimeAutomatic => '앱 사용 시간 전체가 선택한 영역에 포함돼요.';
+
+  @override
+  String get appTimeDuringTask =>
+      '선택한 할 일이나 그 하위 할 일의 타이머가 작동하는 동안 앱을 사용한 시간만 집계해요. 타이머에는 영향을 주지 않아요.';
+
+  @override
+  String get appTimeSelectApps => '앱 선택';
+
+  @override
+  String get appTimeFilterHint =>
+      '카테고리나 웹사이트는 제외하고 앱을 개별적으로 선택해 주세요. 보고서에서는 앱의 전체 사용 시간을 타이머 기록과 별도로 보여 줘요.';
+
+  @override
+  String get appTimeNoTask => '할 일 없음';
+
+  @override
+  String get appTimeLinkError => '연결을 변경하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get appTimeAllApps => '모든 앱';
+
+  @override
   String get settings => '설정';
 
   @override

@@ -1061,6 +1061,39 @@ class StringsEn extends Strings {
   String get appTimeTasks => 'Go to tasks';
 
   @override
+  String get appTimeLink => 'Link to journal';
+
+  @override
+  String get appTimeByArea => 'By area';
+
+  @override
+  String get appTimeUnlinked => 'Unlinked';
+
+  @override
+  String get appTimeAutomatic =>
+      'All time spent in this app counts toward the selected area.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Time in this app only counts while a timer is running for the selected task or one of its subtasks. This doesn’t change the timer.';
+
+  @override
+  String get appTimeSelectApps => 'Choose apps';
+
+  @override
+  String get appTimeFilterHint =>
+      'Choose individual apps, excluding categories and websites. The report shows their total usage separately from the timer.';
+
+  @override
+  String get appTimeNoTask => 'No task';
+
+  @override
+  String get appTimeLinkError => 'Couldn’t update the link. Try again.';
+
+  @override
+  String get appTimeAllApps => 'All apps';
+
+  @override
   String get settings => 'Settings';
 
   @override

@@ -1063,6 +1063,39 @@ class StringsVi extends Strings {
   String get appTimeTasks => 'Đến danh sách việc cần làm';
 
   @override
+  String get appTimeLink => 'Liên kết với nhật ký';
+
+  @override
+  String get appTimeByArea => 'Theo lĩnh vực';
+
+  @override
+  String get appTimeUnlinked => 'Chưa liên kết';
+
+  @override
+  String get appTimeAutomatic =>
+      'Toàn bộ thời gian sử dụng ứng dụng được tính vào lĩnh vực đã chọn.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Chỉ tính thời gian sử dụng ứng dụng khi bộ hẹn giờ của việc đã chọn hoặc một trong các việc phụ đang chạy. Bộ hẹn giờ không thay đổi.';
+
+  @override
+  String get appTimeSelectApps => 'Chọn ứng dụng';
+
+  @override
+  String get appTimeFilterHint =>
+      'Chọn từng ứng dụng, bỏ qua danh mục và trang web. Báo cáo hiển thị tổng thời gian sử dụng các ứng dụng này riêng với thời gian của bộ hẹn giờ.';
+
+  @override
+  String get appTimeNoTask => 'Không có việc';
+
+  @override
+  String get appTimeLinkError => 'Không thể thay đổi liên kết. Hãy thử lại.';
+
+  @override
+  String get appTimeAllApps => 'Tất cả ứng dụng';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

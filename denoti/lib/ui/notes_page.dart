@@ -290,7 +290,7 @@ class _NotesPageState extends State<NotesPage> {
 
   Future<void> _pickTask() async {
     FocusScope.of(context).unfocus();
-    final item = await pickNotesTask(context, widget.store, day: _scope?.day);
+    final item = await pickJournalTask(context, widget.store, day: _scope?.day);
     if (!mounted || item == null) return;
     await _showScope(_NoteScope.task(_TaskTarget(item)));
   }

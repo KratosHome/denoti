@@ -1072,6 +1072,40 @@ class StringsDe extends Strings {
   String get appTimeTasks => 'Zu den Aufgaben';
 
   @override
+  String get appTimeLink => 'Mit dem Tagebuch verknüpfen';
+
+  @override
+  String get appTimeByArea => 'Nach Bereich';
+
+  @override
+  String get appTimeUnlinked => 'Nicht verknüpft';
+
+  @override
+  String get appTimeAutomatic =>
+      'Die gesamte Nutzungszeit der App zählt zum gewählten Bereich.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Die Zeit in der App zählt nur, solange der Timer für die gewählte Aufgabe oder eine ihrer Unteraufgaben läuft. Der Timer bleibt unverändert.';
+
+  @override
+  String get appTimeSelectApps => 'Apps auswählen';
+
+  @override
+  String get appTimeFilterHint =>
+      'Wähle einzelne Apps aus und lasse Kategorien und Websites aus. Der Bericht zeigt die gesamte Nutzungszeit dieser Apps getrennt von der Timerzeit an.';
+
+  @override
+  String get appTimeNoTask => 'Ohne Aufgabe';
+
+  @override
+  String get appTimeLinkError =>
+      'Die Verknüpfung konnte nicht geändert werden. Versuche es erneut.';
+
+  @override
+  String get appTimeAllApps => 'Alle Apps';
+
+  @override
   String get settings => 'Einstellungen';
 
   @override

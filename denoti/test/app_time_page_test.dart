@@ -241,6 +241,8 @@ void main() {
     'Date ranges across New Year and responsive layout in every theme',
     (t) async {
       late DateTime from, to;
+      final store = JournalStore.memory();
+      addTearDown(store.close);
       t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
         call,
       ) async {
@@ -267,7 +269,11 @@ void main() {
               supportedLocales: Strings.supportedLocales,
               theme: theme.material,
               home: Scaffold(
-                body: AppTimePage(today: DateTime(2027, 1, 3), onTasks: () {}),
+                body: AppTimePage(
+                  store: store,
+                  today: DateTime(2027, 1, 3),
+                  onTasks: () {},
+                ),
               ),
             ),
           ),
@@ -308,6 +314,8 @@ void main() {
     t,
   ) async {
     var reads = 0;
+    final store = JournalStore.memory();
+    addTearDown(store.close);
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
       call,
     ) async {
@@ -339,7 +347,11 @@ void main() {
         localizationsDelegates: Strings.localizationsDelegates,
         supportedLocales: Strings.supportedLocales,
         home: Scaffold(
-          body: AppTimePage(today: DateTime(2024, 2, 29), onTasks: () {}),
+          body: AppTimePage(
+            store: store,
+            today: DateTime(2024, 2, 29),
+            onTasks: () {},
+          ),
         ),
       ),
     );

@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app_time/app_time_access.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../l10n/generated/strings.dart';
@@ -54,6 +56,7 @@ class _JournalShellState extends State<JournalShell>
   Timer? _midnight;
   Timer? _refill;
   Timer? _incoming;
+  MacUsageTimers? _usageTimers;
   bool? _canDeliver;
   Locale? _locale;
   static const _navigation = OptionalMethodChannel(
@@ -87,6 +90,9 @@ class _JournalShellState extends State<JournalShell>
     _account.onIncoming = _remoteChanges;
     syncEditors(widget.store).addListener(_checkDelivery);
     _updateDay();
+    if (defaultTargetPlatform == TargetPlatform.macOS) {
+      _usageTimers = MacUsageTimers(widget.store);
+    }
     if (!hasAppleServices) return;
     timerActivityFor(widget.store).attach((message) {
       if (!mounted || _protection.blocked) return;
@@ -115,6 +121,7 @@ class _JournalShellState extends State<JournalShell>
 
   @override
   void dispose() {
+    _usageTimers?.dispose();
     timerActivityFor(widget.store).detach();
     _navigation.setMethodCallHandler(null);
     WidgetsBinding.instance.removeObserver(this);
@@ -133,6 +140,7 @@ class _JournalShellState extends State<JournalShell>
     _checkDelivery();
     if (state == AppLifecycleState.resumed) {
       _updateDay();
+      _usageTimers?.refresh();
       unawaited(timerActivityFor(widget.store).resume());
       _refreshAlerts();
       _scheduleTap();
@@ -453,6 +461,7 @@ class _JournalShellState extends State<JournalShell>
                 ),
                 if (tab == _Tab.apps)
                   AppTimePage(
+                    store: store,
                     today: today,
                     onTasks: () => _showTask(today, null),
                   )

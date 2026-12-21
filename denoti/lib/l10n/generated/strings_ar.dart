@@ -1051,6 +1051,39 @@ class StringsAr extends Strings {
   String get appTimeTasks => 'الانتقال إلى المهام';
 
   @override
+  String get appTimeLink => 'الربط باليوميات';
+
+  @override
+  String get appTimeByArea => 'حسب الجانب';
+
+  @override
+  String get appTimeUnlinked => 'بلا ارتباط';
+
+  @override
+  String get appTimeAutomatic =>
+      'يُحتسب وقت استخدام التطبيق بالكامل ضمن الجانب المختار.';
+
+  @override
+  String get appTimeDuringTask =>
+      'يُحتسب وقت استخدام التطبيق فقط أثناء تشغيل مؤقّت المهمة المختارة أو إحدى مهامها الفرعية. لا يؤثّر ذلك في المؤقّت نفسه.';
+
+  @override
+  String get appTimeSelectApps => 'اختيار التطبيقات';
+
+  @override
+  String get appTimeFilterHint =>
+      'اختر تطبيقات منفردة من دون فئات أو مواقع ويب. يعرض التقرير إجمالي وقت استخدامها بشكل منفصل عن المؤقّت.';
+
+  @override
+  String get appTimeNoTask => 'بلا مهمة';
+
+  @override
+  String get appTimeLinkError => 'تعذّر تعديل الربط. حاول مرة أخرى.';
+
+  @override
+  String get appTimeAllApps => 'كل التطبيقات';
+
+  @override
   String get settings => 'الإعدادات';
 
   @override

@@ -34,6 +34,7 @@ final class AppUsageTracker: NSObject {
   private var store: AppUsageStore?
   private var clock = AppUsageClock()
   private var timer: Timer?
+  private var taskTimers: [AppUsageTimer] = []
   private var pausedUntil = Set<Notification.Name>()
   private var writeFailed = false
   private let iconQueue = DispatchQueue(label: "app.denoti.journal.app-icons", qos: .userInitiated)
@@ -50,13 +51,40 @@ final class AppUsageTracker: NSObject {
         }
         return
       }
-      guard call.method == "macUsage" else { return result(FlutterMethodNotImplemented) }
-      guard let args = call.arguments as? [String: Any],
-            let from = args["from"] as? NSNumber, let to = args["to"] as? NSNumber,
-            from.int64Value < to.int64Value else {
-        return result(FlutterError(code: "range", message: nil, details: nil))
+      if call.method == "macUsageTimers" {
+        guard let entries = call.arguments as? [[String: Int64]] else {
+          return result(FlutterError(code: "timers", message: nil, details: nil))
+        }
+        let next = entries.compactMap(AppUsageTimer.init)
+        guard next.count == entries.count else {
+          return result(FlutterError(code: "timers", message: nil, details: nil))
+        }
+        if next != self.taskTimers {
+          // Include starts since the last sample and close pauses at this snapshot.
+          self.taskTimers += next
+          self.sample()
+          self.taskTimers = next
+        }
+        return result(true)
       }
       do {
+        if call.method == "macSetUsageLink" {
+          guard let args = call.arguments as? [String: Any], let id = args["bundleID"] as? String,
+            args["areaID"] == nil || args["areaID"] is NSNull || args["areaID"] is String,
+            args["planID"] == nil || args["planID"] is NSNull || args["planID"] is Int64 else {
+            return result(FlutterError(code: "link", message: nil, details: nil))
+          }
+          self.sample()
+          try self.database().setLink(bundleID: id, areaID: args["areaID"] as? String,
+                                      planID: args["planID"] as? Int64)
+          return result(true)
+        }
+        guard call.method == "macUsage" else { return result(FlutterMethodNotImplemented) }
+        guard let args = call.arguments as? [String: Any],
+              let from = args["from"] as? NSNumber, let to = args["to"] as? NSNumber,
+              from.int64Value < to.int64Value else {
+          return result(FlutterError(code: "range", message: nil, details: nil))
+        }
         if let enabled = args["enabled"] as? Bool {
           if enabled { try self.start() } else { self.stop() }
           UserDefaults.standard.set(enabled, forKey: self.preference)
@@ -165,7 +193,8 @@ final class AppUsageTracker: NSObject {
     guard let span = clock.advance(to: next, now: Date(),
       uptime: ProcessInfo.processInfo.systemUptime, idle: idle) else { return }
     do {
-      try store?.add(bundleID: span.app.id, name: span.app.name, from: span.start, to: span.end)
+      try store?.add(bundleID: span.app.id, name: span.app.name, from: span.start, to: span.end,
+                     timers: taskTimers)
     } catch {
       writeFailed = true
     }

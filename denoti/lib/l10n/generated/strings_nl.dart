@@ -1070,6 +1070,40 @@ class StringsNl extends Strings {
   String get appTimeTasks => 'Naar taken';
 
   @override
+  String get appTimeLink => 'Koppelen aan dagboek';
+
+  @override
+  String get appTimeByArea => 'Per gebied';
+
+  @override
+  String get appTimeUnlinked => 'Niet gekoppeld';
+
+  @override
+  String get appTimeAutomatic =>
+      'Alle tijd die je in de app doorbrengt, telt mee voor het gekozen gebied.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Alleen de tijd die je in de app doorbrengt terwijl de timer van de gekozen taak of een van de subtaken loopt, telt mee. De timer blijft ongewijzigd.';
+
+  @override
+  String get appTimeSelectApps => 'Apps kiezen';
+
+  @override
+  String get appTimeFilterHint =>
+      'Kies afzonderlijke apps en laat categorieën en websites buiten de selectie. Het rapport toont de totale gebruiksduur van de apps los van de timer.';
+
+  @override
+  String get appTimeNoTask => 'Geen taak';
+
+  @override
+  String get appTimeLinkError =>
+      'De koppeling kon niet worden gewijzigd. Probeer het opnieuw.';
+
+  @override
+  String get appTimeAllApps => 'Alle apps';
+
+  @override
   String get settings => 'Instellingen';
 
   @override

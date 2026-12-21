@@ -1061,6 +1061,39 @@ class StringsBn extends Strings {
   String get appTimeTasks => 'কাজের তালিকায় যান';
 
   @override
+  String get appTimeLink => 'ডায়েরির সঙ্গে লিঙ্ক';
+
+  @override
+  String get appTimeByArea => 'বিষয় অনুযায়ী';
+
+  @override
+  String get appTimeUnlinked => 'লিঙ্ক নেই';
+
+  @override
+  String get appTimeAutomatic =>
+      'অ্যাপে কাটানো পুরো সময়টাই বেছে নেওয়া বিষয়ের হিসাবে যোগ হয়।';
+
+  @override
+  String get appTimeDuringTask =>
+      'শুধু বেছে নেওয়া কাজ বা তার কোনো উপকাজের টাইমার চলাকালীন অ্যাপে কাটানো সময় গণনা করা হয়। এতে টাইমারের কোনো পরিবর্তন হয় না।';
+
+  @override
+  String get appTimeSelectApps => 'অ্যাপ বেছে নিন';
+
+  @override
+  String get appTimeFilterHint =>
+      'বিভাগ ও ওয়েবসাইট বাদ দিয়ে আলাদা আলাদা অ্যাপ বেছে নিন। রিপোর্টে টাইমারের সময় থেকে আলাদাভাবে অ্যাপগুলো ব্যবহারের মোট সময় দেখানো হয়।';
+
+  @override
+  String get appTimeNoTask => 'কোনো কাজ নেই';
+
+  @override
+  String get appTimeLinkError => 'লিঙ্ক পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get appTimeAllApps => 'সব অ্যাপ';
+
+  @override
   String get settings => 'সেটিংস';
 
   @override

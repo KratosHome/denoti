@@ -1070,6 +1070,40 @@ class StringsIt extends Strings {
   String get appTimeTasks => 'Vai alle attività';
 
   @override
+  String get appTimeLink => 'Collega al diario';
+
+  @override
+  String get appTimeByArea => 'Per ambito';
+
+  @override
+  String get appTimeUnlinked => 'Senza collegamento';
+
+  @override
+  String get appTimeAutomatic =>
+      'Tutto il tempo trascorso nell’app viene attribuito all’ambito scelto.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Si conta solo il tempo trascorso nell’app mentre è in funzione il timer dell’attività scelta o di una delle sue sottoattività. Il timer resta invariato.';
+
+  @override
+  String get appTimeSelectApps => 'Scegli app';
+
+  @override
+  String get appTimeFilterHint =>
+      'Scegli le singole app senza includere categorie o siti web. Il report mostra il tempo di utilizzo totale delle app separatamente dal tempo misurato dal timer.';
+
+  @override
+  String get appTimeNoTask => 'Nessuna attività';
+
+  @override
+  String get appTimeLinkError =>
+      'Impossibile modificare il collegamento. Riprova.';
+
+  @override
+  String get appTimeAllApps => 'Tutte le app';
+
+  @override
   String get settings => 'Impostazioni';
 
   @override

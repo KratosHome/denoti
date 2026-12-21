@@ -997,6 +997,37 @@ class StringsZh extends Strings {
   String get appTimeTasks => '前往任务';
 
   @override
+  String get appTimeLink => '关联日记';
+
+  @override
+  String get appTimeByArea => '按领域';
+
+  @override
+  String get appTimeUnlinked => '未关联';
+
+  @override
+  String get appTimeAutomatic => '应用的全部使用时间都计入所选领域。';
+
+  @override
+  String get appTimeDuringTask => '仅统计所选任务或其子任务的计时器运行期间的应用使用时间。计时器本身不受影响。';
+
+  @override
+  String get appTimeSelectApps => '选择应用';
+
+  @override
+  String get appTimeFilterHint =>
+      '请逐个选择应用，跳过类别和网站。报告会单独显示这些应用的总使用时间，与计时器记录的时间分开。';
+
+  @override
+  String get appTimeNoTask => '无任务';
+
+  @override
+  String get appTimeLinkError => '无法更改关联。请重试。';
+
+  @override
+  String get appTimeAllApps => '所有应用';
+
+  @override
   String get settings => '设置';
 
   @override

@@ -2062,6 +2062,66 @@ abstract class Strings {
   /// **'Go to tasks'**
   String get appTimeTasks;
 
+  /// No description provided for @appTimeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to journal'**
+  String get appTimeLink;
+
+  /// No description provided for @appTimeByArea.
+  ///
+  /// In en, this message translates to:
+  /// **'By area'**
+  String get appTimeByArea;
+
+  /// No description provided for @appTimeUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlinked'**
+  String get appTimeUnlinked;
+
+  /// No description provided for @appTimeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'All time spent in this app counts toward the selected area.'**
+  String get appTimeAutomatic;
+
+  /// No description provided for @appTimeDuringTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in this app only counts while a timer is running for the selected task or one of its subtasks. This doesn’t change the timer.'**
+  String get appTimeDuringTask;
+
+  /// No description provided for @appTimeSelectApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose apps'**
+  String get appTimeSelectApps;
+
+  /// No description provided for @appTimeFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose individual apps, excluding categories and websites. The report shows their total usage separately from the timer.'**
+  String get appTimeFilterHint;
+
+  /// No description provided for @appTimeNoTask.
+  ///
+  /// In en, this message translates to:
+  /// **'No task'**
+  String get appTimeNoTask;
+
+  /// No description provided for @appTimeLinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t update the link. Try again.'**
+  String get appTimeLinkError;
+
+  /// No description provided for @appTimeAllApps.
+  ///
+  /// In en, this message translates to:
+  /// **'All apps'**
+  String get appTimeAllApps;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

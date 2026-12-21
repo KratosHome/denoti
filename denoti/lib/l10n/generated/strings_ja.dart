@@ -1013,6 +1013,38 @@ class StringsJa extends Strings {
   String get appTimeTasks => 'タスクを開く';
 
   @override
+  String get appTimeLink => '日記との関連付け';
+
+  @override
+  String get appTimeByArea => '項目別';
+
+  @override
+  String get appTimeUnlinked => '関連付けなし';
+
+  @override
+  String get appTimeAutomatic => 'アプリの利用時間はすべて選択した項目に集計されます。';
+
+  @override
+  String get appTimeDuringTask =>
+      '選択したタスクまたはそのサブタスクのタイマーが動いている間にアプリを使った時間だけを集計します。タイマーには影響しません。';
+
+  @override
+  String get appTimeSelectApps => 'アプリを選択';
+
+  @override
+  String get appTimeFilterHint =>
+      'カテゴリやWebサイトを含めずに、アプリを個別に選択してください。レポートでは、アプリの合計利用時間をタイマーの計測時間とは別に表示します。';
+
+  @override
+  String get appTimeNoTask => 'タスクなし';
+
+  @override
+  String get appTimeLinkError => '関連付けを変更できませんでした。もう一度お試しください。';
+
+  @override
+  String get appTimeAllApps => 'すべてのアプリ';
+
+  @override
   String get settings => '設定';
 
   @override

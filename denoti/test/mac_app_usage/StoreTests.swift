@@ -1,4 +1,5 @@
 import Foundation
+import FlutterMacOS
 
 @main
 struct StoreTests {
@@ -65,6 +66,55 @@ struct StoreTests {
       let key = String(format: "2025%02d%02d", month, day)
       precondition(days(rows[0]) == [key: Int64(hours * 3600000)])
     }
+
+    let boundary = date(6, 2)
+    let epoch = Int64(boundary.timeIntervalSince1970 * 1000)
+    let codec = FlutterStandardMessageCodec.sharedInstance()
+    let snapshot = codec.encode([
+      ["planID": 7, "from": epoch + 2500],
+      ["planID": 7, "from": epoch - 1000, "to": epoch + 1300],
+      ["planID": 8, "from": epoch - 9000],
+      ["planID": 7, "from": epoch - 2000, "to": epoch + 500],
+      ["planID": 7, "from": epoch - 6000, "to": epoch - 4500],
+    ])
+    let entries = codec.decode(snapshot) as! [[String: Int64]]
+    let running = entries.map { AppUsageTimer($0)! }
+    func sample(_ start: TimeInterval, _ end: TimeInterval, _ timers: [AppUsageTimer]) throws {
+      try store.add(bundleID: "editor", name: name, from: boundary.addingTimeInterval(start),
+                    to: boundary.addingTimeInterval(end), timers: timers)
+    }
+    func report() throws -> [String: Any] {
+      let rows = try AppUsageStore(url: url).totals(from: date(6, 1), to: date(6, 3))
+      precondition(rows.count == 1)
+      return rows[0]
+    }
+    try sample(-8, -3, running)
+    try store.setLink(bundleID: "editor", areaID: "work", planID: 7)
+    try sample(-3, 5, running)
+    try sample(5, 8, [])
+    let linked = try report()
+    precondition(linked["areaID"] as? String == "work" && linked["planID"] as? Int64 == 7)
+    precondition(days(linked) == ["20250601": 8000, "20250602": 8000])
+    let overlap: [String: Int64] = ["20250601": 2000, "20250602": 3800]
+    precondition(linked["taskDays"] as? [String: Int64] == overlap)
+
+    try store.setLink(bundleID: "editor", areaID: nil, planID: 8)
+    try sample(8, 10, running + running)
+    let changed = try report()
+    precondition(changed["areaID"] == nil && changed["planID"] as? Int64 == 8)
+    precondition(changed["taskDays"] as? [String: Int64] == ["20250602": 2000])
+    try store.setLink(bundleID: "editor", areaID: "study", planID: nil)
+    try sample(10, 11, running)
+    let area = try report()
+    precondition(area["areaID"] as? String == "study" && area["planID"] == nil && area["taskDays"] == nil)
+    try store.setLink(bundleID: "editor", areaID: nil, planID: nil)
+    let cleared = try report()
+    precondition(cleared["areaID"] == nil && cleared["planID"] == nil && cleared["taskDays"] == nil)
+    try store.setLink(bundleID: "editor", areaID: "work", planID: 7)
+    let restored = try report()
+    precondition(days(restored) == ["20250601": 8000, "20250602": 11000])
+    precondition(restored["taskDays"] as? [String: Int64] == overlap)
+
     var clock = AppUsageClock()
     let a = AppUsageClock.App(id: "a", name: "A")
     let b = AppUsageClock.App(id: "b", name: "B")

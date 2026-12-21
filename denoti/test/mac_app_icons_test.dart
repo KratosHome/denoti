@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:denoti/app_time/app_time_access.dart';
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/ui/mac_app_usage.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +23,8 @@ void main() {
       'milliseconds': 2000,
     };
     final requests = <String>[];
+    final store = JournalStore.memory();
+    addTearDown(store.close);
     var rows = [editor, reader];
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       AppTimeAccess.channel,
@@ -45,6 +48,7 @@ void main() {
         supportedLocales: Strings.supportedLocales,
         home: Scaffold(
           body: MacAppUsage(
+            store: store,
             from: DateTime(2026),
             to: DateTime(2026, 1, 2),
             builder: (summary, ranking) =>

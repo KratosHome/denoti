@@ -1061,6 +1061,39 @@ class StringsUk extends Strings {
   String get appTimeTasks => 'Перейти до задач';
 
   @override
+  String get appTimeLink => 'Зв’язок із щоденником';
+
+  @override
+  String get appTimeByArea => 'За сферами';
+
+  @override
+  String get appTimeUnlinked => 'Без прив’язки';
+
+  @override
+  String get appTimeAutomatic => 'Весь час застосунку належить вибраній сфері.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Зараховується лише час у застосунку, коли працює таймер вибраної задачі або її підзадачі. Сам таймер не змінюється.';
+
+  @override
+  String get appTimeSelectApps => 'Вибрати застосунки';
+
+  @override
+  String get appTimeFilterHint =>
+      'Вибери окремі застосунки без категорій і сайтів. Звіт показує весь їхній час окремо від таймера.';
+
+  @override
+  String get appTimeNoTask => 'Без задачі';
+
+  @override
+  String get appTimeLinkError =>
+      'Не вдалося змінити прив’язку. Спробуй ще раз.';
+
+  @override
+  String get appTimeAllApps => 'Усі застосунки';
+
+  @override
   String get settings => 'Налаштування';
 
   @override

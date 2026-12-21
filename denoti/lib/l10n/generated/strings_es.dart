@@ -1069,6 +1069,40 @@ class StringsEs extends Strings {
   String get appTimeTasks => 'Ir a las tareas';
 
   @override
+  String get appTimeLink => 'Vincular al diario';
+
+  @override
+  String get appTimeByArea => 'Por área';
+
+  @override
+  String get appTimeUnlinked => 'Sin vincular';
+
+  @override
+  String get appTimeAutomatic =>
+      'Todo el tiempo de uso de la app se asigna al área seleccionada.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Solo se cuenta el tiempo de uso de la app mientras esté en marcha el temporizador de la tarea seleccionada o de una de sus subtareas. El temporizador no cambia.';
+
+  @override
+  String get appTimeSelectApps => 'Elegir apps';
+
+  @override
+  String get appTimeFilterHint =>
+      'Elige apps individuales sin incluir categorías ni sitios web. El informe muestra el tiempo total de uso de esas apps por separado del temporizador.';
+
+  @override
+  String get appTimeNoTask => 'Sin tarea';
+
+  @override
+  String get appTimeLinkError =>
+      'No se pudo cambiar el vínculo. Inténtalo de nuevo.';
+
+  @override
+  String get appTimeAllApps => 'Todas las apps';
+
+  @override
   String get settings => 'Ajustes';
 
   @override

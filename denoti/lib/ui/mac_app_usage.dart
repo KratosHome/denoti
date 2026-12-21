@@ -7,18 +7,77 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
+import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'app_time_links.dart';
+import 'area_style.dart';
+import 'segments.dart';
 import 'work_timer.dart' show formatElapsed;
 
 part 'app_usage_charts.dart';
+
+enum _Grouping { apps, areas }
 
 typedef _Usage = ({
   String bundleID,
   String name,
   int ms,
   Map<String, int> days,
+  String? areaId,
+  int? planId,
+  Map<String, int> taskDays,
 });
+
+extension on _Usage {
+  int matched(DateTime? day) =>
+      (day == null
+              ? taskDays.values.fold<int>(0, (sum, value) => sum + value)
+              : taskDays[_dayKey(day)] ?? 0)
+          .clamp(0, ms);
+}
+
+class _Group {
+  _Group(this.target);
+  final UsageLink target;
+  int ms = 0;
+  final apps = <String>[];
+
+  Color color(AppTheme p) => target.area != null
+      ? areaColor(target.area!.id, p)
+      : target.planId != null
+      ? p.accent
+      : p.muted;
+}
+
+List<_Group> _groupByArea(
+  List<_Usage> rows,
+  UsageTargets targets,
+  DateTime? day,
+) {
+  final groups = <String?, _Group>{};
+  for (final app in rows) {
+    final link = targets.resolve(areaId: app.areaId, planId: app.planId);
+    final group = link.area == null ? link : UsageLink(area: link.area);
+    final credited = link.key == null
+        ? 0
+        : link.planId == null
+        ? app.ms
+        : app.matched(day);
+    void add(UsageLink target, int ms) {
+      if (ms <= 0) return;
+      final bucket = groups.putIfAbsent(target.key, () => _Group(target));
+      bucket.ms += ms;
+      bucket.apps.add(
+        ms == app.ms ? app.name : '${app.name} (${_elapsed(ms)})',
+      );
+    }
+
+    add(group, credited);
+    add(const UsageLink(), app.ms - credited);
+  }
+  return groups.values.toList()..sort((a, b) => b.ms.compareTo(a.ms));
+}
 
 String _elapsed(int ms) => formatElapsed(Duration(milliseconds: ms));
 String _dayKey(DateTime day) =>
@@ -27,12 +86,14 @@ String _dayKey(DateTime day) =>
 class MacAppUsage extends StatefulWidget {
   const MacAppUsage({
     super.key,
+    required this.store,
     required this.from,
     required this.to,
     required this.builder,
     this.current = true,
   });
 
+  final JournalStore store;
   final DateTime from;
   final DateTime to;
   final bool current;
@@ -52,6 +113,7 @@ class _MacAppUsageState extends State<MacAppUsage> {
   List<_Usage> _apps = const [];
   DateTime? _day;
   String? _expanded;
+  _Grouping _grouping = _Grouping.apps;
   final _icons = <String, Future<Uint8List?>>{};
 
   @override
@@ -109,6 +171,12 @@ class _MacAppUsageState extends State<MacAppUsage> {
                 },
                 name: name,
                 ms: ms,
+                areaId: row['areaID'] as String?,
+                planId: row['planID'] as int?,
+                taskDays: switch (row['taskDays']) {
+                  Map values => values.cast<String, int>(),
+                  _ => const <String, int>{},
+                },
                 days: switch (row['days']) {
                   Map values => values.cast<String, int>(),
                   _ => const <String, int>{},
@@ -132,6 +200,34 @@ class _MacAppUsageState extends State<MacAppUsage> {
         !_failed &&
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
       _timer = Timer(const Duration(seconds: 5), _load);
+    }
+  }
+
+  Future<void> _editLink(_Usage app, UsageLink initial) async {
+    final link = await chooseUsageLink(
+      context,
+      widget.store,
+      appName: app.name,
+      initial: initial,
+      canUnlink: app.planId != null || app.areaId != null,
+    );
+    if (!mounted || link == null) return;
+    try {
+      final saved = await AppTimeAccess.channel
+          .invokeMethod<bool>('macSetUsageLink', {
+            'bundleID': app.bundleID,
+            if (link.planId == null) 'areaID': ?link.area?.id,
+            'planID': ?link.planId,
+          })
+          .timeout(const Duration(seconds: 3), onTimeout: () => false);
+      if (!mounted) return;
+      if (saved == true) {
+        await _load();
+      } else {
+        showLinkError(context);
+      }
+    } on PlatformException {
+      if (mounted) showLinkError(context);
     }
   }
 
@@ -181,6 +277,10 @@ class _MacAppUsageState extends State<MacAppUsage> {
     final selected = _day;
     final rows = selected == null ? _apps : _forDay(selected);
     final shown = selected == null ? total : days[selected] ?? 0;
+    final targets = UsageTargets(widget.store);
+    final groups = _grouping == _Grouping.areas
+        ? _groupByArea(rows, targets, selected)
+        : null;
     final summary = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -235,9 +335,14 @@ class _MacAppUsageState extends State<MacAppUsage> {
                 dimension: 184,
                 child: CustomPaint(
                   key: const ValueKey('app-time-share'),
-                  painter: _ShareRing([
-                    for (final app in _apps) app.ms / total,
-                  ], colors),
+                  painter: groups == null
+                      ? _ShareRing([
+                          for (final app in _apps) app.ms / total,
+                        ], colors)
+                      : _ShareRing(
+                          [for (final g in groups) g.ms / total],
+                          [for (final g in groups) g.color(p)],
+                        ),
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.all(23),
@@ -263,21 +368,32 @@ class _MacAppUsageState extends State<MacAppUsage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              '${s.apps} · ${NumberFormat.decimalPattern(s.localeName).format(rows.length)}',
-              style: title,
+            JournalSegments(
+              prefix: 'app-time-group',
+              options: {
+                _Grouping.apps:
+                    '${s.apps} · ${NumberFormat.decimalPattern(s.localeName).format(rows.length)}',
+                _Grouping.areas: s.appTimeByArea,
+              },
+              selected: _grouping,
+              onChanged: (value) => setState(() => _grouping = value),
             ),
             const SizedBox(height: 6),
-            for (final (i, app) in rows.indexed)
-              _row(
-                context,
-                app,
-                app.ms / shown,
-                colors[i % colors.length],
-                percent,
-                expandable: multi && selected == null,
-                compact: compact,
-              ),
+            if (groups != null)
+              for (final group in groups)
+                _groupRow(context, group, group.ms / shown)
+            else
+              for (final (i, app) in rows.indexed)
+                _row(
+                  context,
+                  app,
+                  targets.resolve(areaId: app.areaId, planId: app.planId),
+                  app.ms / shown,
+                  colors[i % colors.length],
+                  percent,
+                  expandable: multi && selected == null,
+                  compact: compact,
+                ),
           ],
         );
       },
@@ -303,7 +419,15 @@ class _MacAppUsageState extends State<MacAppUsage> {
     return [
       for (final app in _apps)
         if (app.days[key] case final ms? when ms > 0)
-          (bundleID: app.bundleID, name: app.name, ms: ms, days: app.days),
+          (
+            bundleID: app.bundleID,
+            name: app.name,
+            ms: ms,
+            days: app.days,
+            planId: app.planId,
+            areaId: app.areaId,
+            taskDays: app.taskDays,
+          ),
     ]..sort(
       (a, b) => a.ms == b.ms
           ? a.bundleID.compareTo(b.bundleID)
@@ -343,9 +467,74 @@ class _MacAppUsageState extends State<MacAppUsage> {
     );
   }
 
+  Widget _groupRow(BuildContext context, _Group group, double share) {
+    final p = context.palette;
+    final target = group.target;
+    final area = target.area;
+    final color = group.color(p);
+    final style = TextStyle(
+      color: p.text,
+      fontWeight: FontWeight.w700,
+      fontSize: 15,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (area != null)
+                AreaBadge(area.id, icon: area.icon)
+              else
+                Icon(
+                  target.planId == null
+                      ? Icons.link_off_rounded
+                      : Icons.timer_outlined,
+                  color: color,
+                ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  target.label(Strings.of(context)),
+                  style: style,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                _elapsed(group.ms),
+                key: ValueKey(
+                  'app-time-group-total-${target.key ?? 'unlinked'}',
+                ),
+                textDirection: TextDirection.ltr,
+                style: style,
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          LinearProgressIndicator(
+            value: share,
+            minHeight: 5,
+            borderRadius: BorderRadius.circular(6),
+            backgroundColor: p.raised,
+            color: color,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            group.apps.join(' · '),
+            style: TextStyle(color: p.muted, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _row(
     BuildContext context,
     _Usage app,
+    UsageLink link,
     double share,
     Color color,
     NumberFormat percent, {
@@ -364,11 +553,38 @@ class _MacAppUsageState extends State<MacAppUsage> {
       color: p.text,
       fontFeatures: digits,
     );
-    final name = Text(
-      app.name,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: time.copyWith(fontSize: 15),
+    final s = Strings.of(context);
+    final name = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          app.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: time.copyWith(fontSize: 15),
+        ),
+        if (link.key != null) ...[
+          Text(
+            link.label(s),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, color: p.muted),
+          ),
+          if (link.planId != null)
+            Wrap(
+              spacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Icon(Icons.timer_outlined, size: 14, color: p.mint),
+                Text(
+                  _elapsed(app.matched(_day)),
+                  textDirection: TextDirection.ltr,
+                  style: time.copyWith(fontSize: 13, color: p.mint),
+                ),
+              ],
+            ),
+        ],
+      ],
     );
     final figures = Wrap(
       spacing: 10,
@@ -410,6 +626,18 @@ class _MacAppUsageState extends State<MacAppUsage> {
                         expanded ? Icons.expand_less : Icons.expand_more,
                         color: p.muted,
                         size: 20,
+                      ),
+                    if (app.bundleID.isNotEmpty)
+                      IconButton(
+                        key: ValueKey('app-time-link-${app.bundleID}'),
+                        tooltip: '${s.appTimeLink} · ${app.name}',
+                        onPressed: () => _editLink(app, link),
+                        color: link.key == null ? p.muted : p.accent,
+                        icon: Icon(
+                          link.key == null
+                              ? Icons.add_link_rounded
+                              : Icons.link_rounded,
+                        ),
                       ),
                   ],
                 ),

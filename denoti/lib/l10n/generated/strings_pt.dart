@@ -1066,6 +1066,40 @@ class StringsPt extends Strings {
   String get appTimeTasks => 'Ir para as tarefas';
 
   @override
+  String get appTimeLink => 'Vincular ao diário';
+
+  @override
+  String get appTimeByArea => 'Por área';
+
+  @override
+  String get appTimeUnlinked => 'Sem vínculo';
+
+  @override
+  String get appTimeAutomatic =>
+      'Todo o tempo de uso do app é atribuído à área escolhida.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Só conta o tempo de uso do app enquanto o temporizador da tarefa escolhida ou de uma das subtarefas estiver em execução. O temporizador permanece inalterado.';
+
+  @override
+  String get appTimeSelectApps => 'Escolher apps';
+
+  @override
+  String get appTimeFilterHint =>
+      'Escolha apps individuais, sem incluir categorias ou sites. O relatório mostra o tempo total de uso dos apps separadamente do tempo medido pelo temporizador.';
+
+  @override
+  String get appTimeNoTask => 'Sem tarefa';
+
+  @override
+  String get appTimeLinkError =>
+      'Não foi possível alterar o vínculo. Tente novamente.';
+
+  @override
+  String get appTimeAllApps => 'Todos os apps';
+
+  @override
   String get settings => 'Ajustes';
 
   @override

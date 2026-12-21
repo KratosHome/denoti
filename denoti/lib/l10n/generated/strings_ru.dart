@@ -1065,6 +1065,40 @@ class StringsRu extends Strings {
   String get appTimeTasks => 'Перейти к задачам';
 
   @override
+  String get appTimeLink => 'Связь с дневником';
+
+  @override
+  String get appTimeByArea => 'По сферам';
+
+  @override
+  String get appTimeUnlinked => 'Без привязки';
+
+  @override
+  String get appTimeAutomatic =>
+      'Всё время использования приложения относится к выбранной сфере.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Учитывается только время в приложении, пока работает таймер выбранной задачи или её подзадачи. Сам таймер не меняется.';
+
+  @override
+  String get appTimeSelectApps => 'Выбрать приложения';
+
+  @override
+  String get appTimeFilterHint =>
+      'Выбери отдельные приложения без категорий и сайтов. В отчёте всё время их использования показано отдельно от таймера.';
+
+  @override
+  String get appTimeNoTask => 'Без задачи';
+
+  @override
+  String get appTimeLinkError =>
+      'Не удалось изменить привязку. Попробуй ещё раз.';
+
+  @override
+  String get appTimeAllApps => 'Все приложения';
+
+  @override
   String get settings => 'Настройки';
 
   @override

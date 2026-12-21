@@ -1065,6 +1065,39 @@ class StringsId extends Strings {
   String get appTimeTasks => 'Buka daftar tugas';
 
   @override
+  String get appTimeLink => 'Tautkan ke jurnal';
+
+  @override
+  String get appTimeByArea => 'Per aspek';
+
+  @override
+  String get appTimeUnlinked => 'Tanpa tautan';
+
+  @override
+  String get appTimeAutomatic =>
+      'Seluruh waktu penggunaan aplikasi dihitung untuk aspek yang dipilih.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Waktu penggunaan aplikasi hanya dihitung saat timer tugas yang dipilih atau salah satu subtugasnya berjalan. Timer tidak berubah.';
+
+  @override
+  String get appTimeSelectApps => 'Pilih aplikasi';
+
+  @override
+  String get appTimeFilterHint =>
+      'Pilih aplikasi satu per satu tanpa menyertakan kategori atau situs web. Laporan menampilkan total waktu penggunaan aplikasi tersebut secara terpisah dari timer.';
+
+  @override
+  String get appTimeNoTask => 'Tanpa tugas';
+
+  @override
+  String get appTimeLinkError => 'Tautan tidak dapat diubah. Coba lagi.';
+
+  @override
+  String get appTimeAllApps => 'Semua aplikasi';
+
+  @override
   String get settings => 'Pengaturan';
 
   @override

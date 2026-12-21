@@ -251,6 +251,14 @@ extension PlanStore on JournalStore {
     return ', (SELECT argb FROM plan_colors c WHERE c.plan_id = $owner AND c.$key = $source) AS plan_color';
   }
 
+  PlanDraft? latestPlan(int id) {
+    final row = _db.select(
+      'SELECT s.*${_colorColumn(_hasPlanColors)} FROM plan_schedules AS s WHERE plan_id = ? ORDER BY start DESC LIMIT 1',
+      [id],
+    ).singleOrNull;
+    return row == null ? null : PlanDraft._read(row);
+  }
+
   int addPlan(PlanDraft draft) {
     late int id;
     _transaction(() {

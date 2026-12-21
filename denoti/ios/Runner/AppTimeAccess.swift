@@ -2,6 +2,7 @@
 import DeviceActivity
 import FamilyControls
 import Flutter
+import ManagedSettings
 import SwiftUI
 import UIKit
 
@@ -23,6 +24,10 @@ import UIKit
       default:
         result(FlutterMethodNotImplemented)
       }
+    }
+    let links = FlutterMethodChannel(name: "app.denoti.journal/app-time-links", binaryMessenger: registrar.messenger())
+    links.setMethodCallHandler { call, result in
+      AppUsageLinks.handle(call, presenter: registrar.viewController, result: result)
     }
   }
 
@@ -56,6 +61,103 @@ import UIKit
 }
 
 @available(iOS 16.0, *)
+@MainActor private enum AppUsageLinks {
+  private static let key = "appTime.applicationGroups"
+  private static weak var picker: UIViewController?
+
+  static func groups() throws -> [String: Set<ApplicationToken>] {
+    guard let data = UserDefaults.standard.data(forKey: key) else { return [:] }
+    return try PropertyListDecoder().decode([String: Set<ApplicationToken>].self, from: data)
+  }
+
+  private static func save(_ apps: Set<ApplicationToken>, for group: String, result: FlutterResult) {
+    guard AppTimeAccess.status() == "approved" else {
+      result(FlutterError(code: "denied", message: nil, details: nil))
+      return
+    }
+    do {
+      // Moving an application to another group must not count it twice.
+      var updated = try groups().mapValues { $0.subtracting(apps) }
+      updated[group] = apps
+      let data = try PropertyListEncoder().encode(updated.filter { !$0.value.isEmpty })
+      UserDefaults.standard.set(data, forKey: key)
+      result(true)
+    } catch {
+      result(FlutterError(code: "storage", message: nil, details: nil))
+    }
+  }
+
+  static func handle(_ call: FlutterMethodCall, presenter: UIViewController?, result: @escaping FlutterResult) {
+    guard AppTimeAccess.status() == "approved" else {
+      result(FlutterError(code: "denied", message: nil, details: nil))
+      return
+    }
+    guard let current = try? groups() else {
+      result(FlutterError(code: "storage", message: nil, details: nil))
+      return
+    }
+    if call.method == "usageGroups" {
+      result(current.mapValues(\.count))
+      return
+    }
+    guard let group = call.arguments as? String, !group.isEmpty else {
+      result(FlutterError(code: "invalidGroup", message: nil, details: nil))
+      return
+    }
+    guard picker == nil else {
+      result(FlutterError(code: "busy", message: nil, details: nil))
+      return
+    }
+    switch call.method {
+    case "clearUsageGroup":
+      save([], for: group, result: result)
+    case "selectUsageApps":
+      guard let presenter, presenter.viewIfLoaded?.window != nil, presenter.presentedViewController == nil else {
+        result(FlutterError(code: "busy", message: nil, details: nil))
+        return
+      }
+      present(on: presenter, group: group, apps: current[group] ?? [], result: result)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private static func present(
+    on presenter: UIViewController, group: String, apps: Set<ApplicationToken>, result: @escaping FlutterResult
+  ) {
+    let navigation = UINavigationController()
+    navigation.isModalInPresentation = true
+    func button(_ item: UIBarButtonItem.SystemItem, action: @escaping () -> Void) -> UIBarButtonItem {
+      UIBarButtonItem(systemItem: item, primaryAction: UIAction { [weak navigation] _ in
+        guard let navigation, !navigation.isBeingDismissed else { return }
+        navigation.dismiss(animated: true) {
+          picker = nil
+          action()
+        }
+      })
+    }
+    var selection = FamilyActivitySelection(includeEntireCategory: false)
+    selection.applicationTokens = apps
+    let done = button(.done) { save(selection.applicationTokens, for: group, result: result) }
+    done.isEnabled = !apps.isEmpty
+    let content = FamilyActivityPicker(selection: Binding(
+      get: { selection },
+      set: {
+        selection = $0
+        done.isEnabled = $0.categoryTokens.isEmpty && $0.webDomainTokens.isEmpty &&
+          (!apps.isEmpty || !$0.applicationTokens.isEmpty)
+      }
+    ))
+    let host = UIHostingController(rootView: content)
+    host.navigationItem.rightBarButtonItem = done
+    host.navigationItem.leftBarButtonItem = button(.cancel) { result(false) }
+    navigation.setViewControllers([host], animated: false)
+    picker = navigation
+    presenter.present(navigation, animated: true)
+  }
+}
+
+@available(iOS 16.0, *)
 private final class AppUsageReportFactory: NSObject, FlutterPlatformViewFactory {
   func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
     FlutterStandardMessageCodec.sharedInstance()
@@ -80,11 +182,21 @@ private final class AppUsageReportView: UIView, FlutterPlatformView {
       start: Date(timeIntervalSince1970: from.doubleValue / 1000),
       end: Date(timeIntervalSince1970: to.doubleValue / 1000)
     )
-    let report = DeviceActivityReport(
-      .init("denoti.app-usage"),
-      filter: DeviceActivityFilter(segment: .daily(during: interval))
-    )
-    .environment(\.locale, Locale(identifier: params["locale"] as? String ?? Locale.current.identifier))
+    var filter = DeviceActivityFilter(segment: .daily(during: interval))
+    if let value = params["group"] {
+      // An empty filter would expose the unfiltered report.
+      guard let group = value as? String, let groups = try? AppUsageLinks.groups() else { return }
+      var apps = groups[group] ?? []
+      if group.hasPrefix("area:"), let tasks = params["taskGroups"] as? [String] {
+        for key in tasks where key.hasPrefix("plan:") {
+          if let tokens = groups[key] { apps.formUnion(tokens) }
+        }
+      }
+      guard !apps.isEmpty else { return }
+      filter.applications = apps
+    }
+    let report = DeviceActivityReport(.init("denoti.app-usage"), filter: filter)
+      .environment(\.locale, Locale(identifier: params["locale"] as? String ?? Locale.current.identifier))
     let controller = UIHostingController(rootView: report)
     controller.overrideUserInterfaceStyle = params["dark"] as? Bool == true ? .dark : .light
     controller.view.backgroundColor = .clear

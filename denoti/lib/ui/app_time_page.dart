@@ -1,14 +1,16 @@
 import 'package:flutter/foundation.dart' show Factory, defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show VerticalDragGestureRecognizer;
-import 'package:flutter/services.dart' show StandardMessageCodec;
+import 'package:flutter/services.dart'
+    show PlatformException, StandardMessageCodec;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_time/app_time_access.dart';
-import '../data/journal_store.dart' show DayGoal;
+import '../data/journal_store.dart' show DayGoal, JournalStore;
 import '../day_page.dart' show JournalLandscape;
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'app_time_links.dart';
 import 'area_card.dart' show JournalCard;
 import 'mac_app_usage.dart';
 import 'segments.dart';
@@ -33,8 +35,14 @@ enum _Period {
 }
 
 class AppTimePage extends StatefulWidget {
-  const AppTimePage({super.key, required this.today, required this.onTasks});
+  const AppTimePage({
+    super.key,
+    required this.store,
+    required this.today,
+    required this.onTasks,
+  });
 
+  final JournalStore store;
   final DateTime today;
   final VoidCallback onTasks;
 
@@ -48,6 +56,9 @@ class _AppTimePageState extends State<AppTimePage> {
   AppTimeAccess? _access = AppTimeAccess.unavailable;
   AppLifecycleListener? _lifecycle;
   int _reportRevision = 0;
+  Map<String, int> _groups = const {};
+  String? _group;
+  bool _picking = false;
 
   @override
   void initState() {
@@ -70,11 +81,123 @@ class _AppTimePageState extends State<AppTimePage> {
     final access = await (request
         ? AppTimeAccess.request()
         : AppTimeAccess.status());
+    final groups = access == AppTimeAccess.approved
+        ? await _readGroups()
+        : null;
     if (!mounted) return;
     setState(() {
       _access = access;
+      _groups = groups ?? const {};
+      if (_groups.isEmpty) _group = null;
       if (access == AppTimeAccess.approved) _reportRevision++;
     });
+  }
+
+  Future<Map<String, int>?> _readGroups() async {
+    try {
+      return await AppTimeAccess.links
+          .invokeMapMethod<String, int>('usageGroups')
+          .timeout(const Duration(seconds: 3), onTimeout: () => null);
+    } on PlatformException {
+      if (mounted) showLinkError(context);
+      return null;
+    }
+  }
+
+  Future<void> _selectApps({String? group, bool clear = false}) async {
+    if (_picking) return;
+    final key = group ?? (await chooseUsageLink(context, widget.store))?.key;
+    if (!mounted || key == null || _access != AppTimeAccess.approved) return;
+    setState(() => _picking = true);
+    try {
+      final changed = await AppTimeAccess.links.invokeMethod<bool>(
+        clear ? 'clearUsageGroup' : 'selectUsageApps',
+        key,
+      );
+      if (!mounted || changed == false) return;
+      if (changed == null) return showLinkError(context);
+      final groups = await _readGroups();
+      if (!mounted || groups == null || _access != AppTimeAccess.approved) {
+        return;
+      }
+      setState(() {
+        _groups = groups;
+        _group = groups.containsKey(key) ? key : null;
+        _reportRevision++;
+      });
+    } on PlatformException {
+      if (mounted) showLinkError(context);
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
+  Widget _filters(
+    Strings s,
+    UsageTargets targets,
+    Map<String, List<String>> filters,
+    String? group,
+  ) {
+    int count(String key) => filters[key]!.fold(
+      _groups[key] ?? 0,
+      (total, task) => total + _groups[task]!,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextButton.icon(
+          key: const ValueKey('app-time-select-apps'),
+          icon: const Icon(Icons.add_link_rounded),
+          label: Text(s.appTimeLink),
+          onPressed: _picking ? null : _selectApps,
+        ),
+        if (_groups.isNotEmpty) ...[
+          DropdownButton<String>(
+            key: const ValueKey('app-time-filter'),
+            isExpanded: true,
+            value: group ?? '',
+            items: [
+              DropdownMenuItem(value: '', child: Text(s.appTimeAllApps)),
+              for (final key in filters.keys)
+                DropdownMenuItem(
+                  value: key,
+                  child: Text(
+                    '${targets.forGroup(key).label(s)} · ${count(key)}',
+                    key: ValueKey('app-time-filter-$key'),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: _picking
+                ? null
+                : (key) => setState(() {
+                    _group = key == '' ? null : key;
+                    _reportRevision++;
+                  }),
+          ),
+          if (group != null)
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                TextButton.icon(
+                  onPressed: _picking ? null : () => _selectApps(group: group),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text(s.appTimeSelectApps),
+                ),
+                if (filters[group]!.isEmpty)
+                  IconButton(
+                    key: const ValueKey('app-time-clear-group'),
+                    tooltip: s.noteUnlink,
+                    icon: const Icon(Icons.link_off_rounded),
+                    onPressed: _picking
+                        ? null
+                        : () => _selectApps(group: group, clear: true),
+                  ),
+              ],
+            ),
+        ],
+      ],
+    );
   }
 
   void _goTo(_Period period, DateTime? date) {
@@ -171,10 +294,15 @@ class _AppTimePageState extends State<AppTimePage> {
           ),
       ],
     );
+    final targets = UsageTargets(widget.store);
+    final filters = targets.taskGroups(_groups.keys);
+    final group = filters.containsKey(_group) ? _group : null;
+    final tasks = filters[group] ?? const <String>[];
     Widget screenTime() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (access == AppTimeAccess.approved) ...[
+          _filters(s, targets, filters, group),
           const SizedBox(height: 12),
           SizedBox(
             height: (MediaQuery.sizeOf(context).height * .56).clamp(
@@ -182,7 +310,15 @@ class _AppTimePageState extends State<AppTimePage> {
               540.0,
             ),
             child: UiKitView(
-              key: ValueKey((from, to, s.localeName, p.light, _reportRevision)),
+              key: ValueKey((
+                from,
+                to,
+                s.localeName,
+                p.light,
+                _reportRevision,
+                group,
+                tasks.join(','),
+              )),
               viewType: 'app.denoti.journal/app-usage-report',
               creationParamsCodec: const StandardMessageCodec(),
               creationParams: {
@@ -190,6 +326,8 @@ class _AppTimePageState extends State<AppTimePage> {
                 'to': to.millisecondsSinceEpoch,
                 'locale': s.localeName,
                 'dark': !p.light,
+                'group': ?group,
+                if (tasks.isNotEmpty) 'taskGroups': tasks,
               },
               gestureRecognizers: {
                 Factory<VerticalDragGestureRecognizer>(
@@ -343,6 +481,7 @@ class _AppTimePageState extends State<AppTimePage> {
           const SizedBox(height: 14),
           if (defaultTargetPlatform == TargetPlatform.macOS)
             MacAppUsage(
+              store: widget.store,
               from: from,
               to: to,
               current: _anchor == null,

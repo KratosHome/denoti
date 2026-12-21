@@ -1060,6 +1060,39 @@ class StringsTr extends Strings {
   String get appTimeTasks => 'Görevlere git';
 
   @override
+  String get appTimeLink => 'Günlüğe bağla';
+
+  @override
+  String get appTimeByArea => 'Alana göre';
+
+  @override
+  String get appTimeUnlinked => 'Bağlantı yok';
+
+  @override
+  String get appTimeAutomatic =>
+      'Uygulamada geçirdiğin sürenin tamamı seçilen alana dahil edilir.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Yalnızca seçilen görevin veya alt görevlerinden birinin zamanlayıcısı çalışırken uygulamada geçirdiğin süre sayılır. Zamanlayıcı bundan etkilenmez.';
+
+  @override
+  String get appTimeSelectApps => 'Uygulamaları seç';
+
+  @override
+  String get appTimeFilterHint =>
+      'Kategorileri ve web sitelerini dahil etmeden uygulamaları tek tek seç. Rapor, uygulamaların toplam kullanım süresini zamanlayıcıdan ayrı gösterir.';
+
+  @override
+  String get appTimeNoTask => 'Görev yok';
+
+  @override
+  String get appTimeLinkError => 'Bağlantı değiştirilemedi. Tekrar dene.';
+
+  @override
+  String get appTimeAllApps => 'Tüm uygulamalar';
+
+  @override
   String get settings => 'Ayarlar';
 
   @override

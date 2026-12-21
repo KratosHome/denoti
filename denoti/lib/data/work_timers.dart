@@ -131,7 +131,28 @@ final class WorkTimer {
   }
 }
 
+typedef PlanTimerInterval = ({int planId, int from, int? to});
+
 extension WorkStore on JournalStore {
+  List<PlanTimerInterval> runningPlanTimers(DateTime now) => [
+    for (final row in _db.select(
+      '''
+      SELECT coalesce(t.plan_id, s.plan_id) AS plan_id,
+             t.started_us / 1000 AS started_ms, t.ends_us / 1000 AS ends_ms
+      FROM work_timers t LEFT JOIN plan_subtasks s ON t.subtask_id = s.id
+      WHERE t.area_id IS NULL AND t.started_us IS NOT NULL
+        AND (t.ends_us IS NULL OR t.ends_us > ?)
+      ORDER BY t.rowid
+    ''',
+      [now.microsecondsSinceEpoch],
+    ))
+      (
+        planId: row['plan_id'] as int,
+        from: row['started_ms'] as int,
+        to: row['ends_ms'] as int?,
+      ),
+  ];
+
   PlanSubtask? subtaskById(int id) {
     final row = _db.select('SELECT * FROM plan_subtasks WHERE id = ?', [
       id,

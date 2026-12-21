@@ -1068,6 +1068,39 @@ class StringsFr extends Strings {
   String get appTimeTasks => 'Accéder aux tâches';
 
   @override
+  String get appTimeLink => 'Lier au journal';
+
+  @override
+  String get appTimeByArea => 'Par domaine';
+
+  @override
+  String get appTimeUnlinked => 'Sans lien';
+
+  @override
+  String get appTimeAutomatic =>
+      'Tout le temps passé dans l’app est attribué au domaine choisi.';
+
+  @override
+  String get appTimeDuringTask =>
+      'Le temps passé dans l’app compte uniquement si le minuteur de la tâche choisie ou de l’une de ses sous-tâches est en marche. Le minuteur reste inchangé.';
+
+  @override
+  String get appTimeSelectApps => 'Choisir des apps';
+
+  @override
+  String get appTimeFilterHint =>
+      'Choisis les apps une par une, sans inclure de catégories ni de sites web. Le rapport affiche leur durée totale d’utilisation séparément du temps mesuré par le minuteur.';
+
+  @override
+  String get appTimeNoTask => 'Sans tâche';
+
+  @override
+  String get appTimeLinkError => 'Impossible de modifier le lien. Réessaie.';
+
+  @override
+  String get appTimeAllApps => 'Toutes les apps';
+
+  @override
   String get settings => 'Réglages';
 
   @override

@@ -451,14 +451,9 @@ extension NoteStore on JournalStore {
     }
   }
 
-  PlanDraft? noteTask(NoteTaskLink link) {
-    if (link.day != null) return noteTaskOccurrence(link)?.plan;
-    final row = _db.select(
-      'SELECT s.*${PlanStore._colorColumn(_hasPlanColors)} FROM plan_schedules AS s WHERE plan_id = ? ORDER BY start DESC LIMIT 1',
-      [link.planId],
-    ).singleOrNull;
-    return row == null ? null : PlanDraft._read(row);
-  }
+  PlanDraft? noteTask(NoteTaskLink link) => link.day != null
+      ? noteTaskOccurrence(link)?.plan
+      : latestPlan(link.planId);
 
   bool noteTaskIsSeries(int planId) => _db.select(
     "SELECT 1 FROM plan_schedules WHERE plan_id = ? AND repeat_unit <> 'once' LIMIT 1",

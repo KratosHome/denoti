@@ -126,9 +126,8 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
     let notification = response.notification
     let id = notification.request.identifier
     guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-          notification.request.trigger is UNCalendarNotificationTrigger,
           lastTap?.id != id || lastTap?.date != notification.date,
-          let destination = Alert.destination(for: id) else { return }
+          let destination = Alert.destination(for: notification.request) else { return }
     pendingTap = destination
     lastTap = (id, notification.date)
     let recipient = UNUserNotificationCenter.current().delegate as? DenotiNotifications
@@ -179,6 +178,8 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
         schedule(args, cycle: false, result: result)
       case "status":
         Task { result(await permission()) }
+      case "requestPermission":
+        Task { result(await permission(ask: true)) }
       case "settings":
         openSettings(result)
       case "installSounds":
@@ -411,6 +412,15 @@ private struct Alert {
       hour: minute / 60, minute: minute % 60, second: 0
     )
     return slot.isValidDate ? slot : nil
+  }
+
+  static func destination(for request: UNNotificationRequest) -> String? {
+    if request.identifier.hasPrefix("denoti.app-limit."),
+       request.trigger == nil || request.trigger is UNTimeIntervalNotificationTrigger {
+      return "apps"
+    }
+    guard request.trigger is UNCalendarNotificationTrigger else { return nil }
+    return destination(for: request.identifier)
   }
 
   static func destination(for id: String) -> String? {

@@ -1164,6 +1164,26 @@ class StringsNl extends Strings {
   String get appLimitMax => 'Maximum';
 
   @override
+  String get appLimitAtEnd => 'Bij het bereiken van de limiet';
+
+  @override
+  String get appLimitNotifyHint =>
+      'Je krijgt een melding als de tijd om is. Je kunt ook vooraf een waarschuwing krijgen.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'Nog $minutes min. tot je de limiet bereikt.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      'Voor periodes langer dan 7 dagen toont dit apparaat alleen de gebruiksduur en stuurt het geen meldingen.';
+
+  @override
+  String get appLimitMonitorError =>
+      'Kan meldingen voor deze limiet niet inschakelen. Schakel een andere limiet uit of wijzig de periode.';
+
+  @override
   String get settings => 'Instellingen';
 
   @override

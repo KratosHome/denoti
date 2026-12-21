@@ -1,0 +1,3 @@
+DENOTI_SCREEN_TIME_ENTITLEMENTS = AppTime/Runner.entitlements
+#include "../AppTime/Extension.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = app.denoti.journal.applimitmonitor

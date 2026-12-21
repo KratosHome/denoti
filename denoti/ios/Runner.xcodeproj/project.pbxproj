@@ -40,6 +40,10 @@
 		A2640000F0F0D0D0C0C0E00A /* AppUsageReport.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = A2640000F0F0D0D0C0C0E000 /* AppUsageReport.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A2640000F0F0D0D0C0C0E00B /* AppUsageReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2640000F0F0D0D0C0C0E001 /* AppUsageReport.swift */; };
 		A2640000F0F0D0D0C0C0E00C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A2640000F0F0D0D0C0C0E002 /* Localizable.xcstrings */; };
+		A2680000F0F0D0D0C0C0E00A /* AppLimitMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A2680000F0F0D0D0C0C0E000 /* AppLimitMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A2680000F0F0D0D0C0C0E00B /* AppLimitMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2680000F0F0D0D0C0C0E001 /* AppLimitMonitor.swift */; };
+		A2680000F0F0D0D0C0C0E00C /* LimitAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2680000F0F0D0D0C0C0E002 /* LimitAlert.swift */; };
+		A2680000F0F0D0D0C0C0E00D /* LimitAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2680000F0F0D0D0C0C0E002 /* LimitAlert.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -64,6 +68,13 @@
 			remoteGlobalIDString = A2640000F0F0D0D0C0C0E021;
 			remoteInfo = AppUsageReport;
 		};
+		A2680000F0F0D0D0C0C0E01F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A2680000F0F0D0D0C0C0E021;
+			remoteInfo = AppLimitMonitor;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -84,6 +95,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				34C38B36D4F9B6483D1B6677 /* TimerWidget.appex in Embed Foundation Extensions */,
+				A2680000F0F0D0D0C0C0E00A /* AppLimitMonitor.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -165,6 +177,11 @@
 		A2640000F0F0D0D0C0C0E003 /* Report.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Report.xcconfig; sourceTree = "<group>"; };
 		A2640000F0F0D0D0C0C0E004 /* Report.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Report.entitlements; sourceTree = "<group>"; };
 		A2640000F0F0D0D0C0C0E005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A2680000F0F0D0D0C0C0E000 /* AppLimitMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AppLimitMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2680000F0F0D0D0C0C0E001 /* AppLimitMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLimitMonitor.swift; sourceTree = "<group>"; };
+		A2680000F0F0D0D0C0C0E002 /* LimitAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitAlert.swift; sourceTree = "<group>"; };
+		A2680000F0F0D0D0C0C0E003 /* Monitor.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Monitor.xcconfig; sourceTree = "<group>"; };
+		A2680000F0F0D0D0C0C0E005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -206,6 +223,7 @@
 				97C146F01CF9000F007C117D /* Runner */,
 				EC48A6028286B5344E3FDE5A /* TimerActivity */,
 				A2640000F0F0D0D0C0C0E01E /* AppUsageReport */,
+				A2680000F0F0D0D0C0C0E01E /* AppLimitMonitor */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 			);
@@ -217,6 +235,7 @@
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				422395F9424CE9E21928AE79 /* TimerWidget.appex */,
 				A2640000F0F0D0D0C0C0E000 /* AppUsageReport.appex */,
+				A2680000F0F0D0D0C0C0E000 /* AppLimitMonitor.appex */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 			);
 			name = Products;
@@ -277,6 +296,17 @@
 			path = AppUsageReport;
 			sourceTree = "<group>";
 		};
+		A2680000F0F0D0D0C0C0E01E /* AppLimitMonitor */ = {
+			isa = PBXGroup;
+			children = (
+				A2680000F0F0D0D0C0C0E001 /* AppLimitMonitor.swift */,
+				A2680000F0F0D0D0C0C0E002 /* LimitAlert.swift */,
+				A2680000F0F0D0D0C0C0E003 /* Monitor.xcconfig */,
+				A2680000F0F0D0D0C0C0E005 /* Info.plist */,
+			);
+			path = AppLimitMonitor;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -315,6 +345,7 @@
 			dependencies = (
 				E5C7C9F08D9D60BF70A9EA41 /* PBXTargetDependency */,
 				A2640000F0F0D0D0C0C0E020 /* PBXTargetDependency */,
+				A2680000F0F0D0D0C0C0E020 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -354,6 +385,21 @@
 			productName = AppUsageReport;
 			productReference = A2640000F0F0D0D0C0C0E000 /* AppUsageReport.appex */;
 			productType = "com.apple.product-type.extensionkit-extension";
+		};
+		A2680000F0F0D0D0C0C0E021 /* AppLimitMonitor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A2680000F0F0D0D0C0C0E022 /* Build configuration list for PBXNativeTarget "AppLimitMonitor" */;
+			buildPhases = (
+				A2680000F0F0D0D0C0C0E015 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AppLimitMonitor;
+			productName = AppLimitMonitor;
+			productReference = A2680000F0F0D0D0C0C0E000 /* AppLimitMonitor.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -417,6 +463,7 @@
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				295852C39F7A3A5B10272CA9 /* TimerWidget */,
 				A2640000F0F0D0D0C0C0E021 /* AppUsageReport */,
+				A2680000F0F0D0D0C0C0E021 /* AppLimitMonitor */,
 			);
 		};
 /* End PBXProject section */
@@ -514,6 +561,7 @@
 				2D0B0620D443CB56F1DD7DBE /* TimerActivity.swift in Sources */,
 				D3DCE71152EE01E3410AC93A /* TimerActivityController.swift in Sources */,
 				A2600000F0F0D0D0C0C0E011 /* AppTimeAccess.swift in Sources */,
+				A2680000F0F0D0D0C0C0E00D /* LimitAlert.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
@@ -538,6 +586,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A2680000F0F0D0D0C0C0E015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2680000F0F0D0D0C0C0E00B /* AppLimitMonitor.swift in Sources */,
+				A2680000F0F0D0D0C0C0E00C /* LimitAlert.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -555,6 +612,11 @@
 			isa = PBXTargetDependency;
 			target = A2640000F0F0D0D0C0C0E021 /* AppUsageReport */;
 			targetProxy = A2640000F0F0D0D0C0C0E01F /* PBXContainerItemProxy */;
+		};
+		A2680000F0F0D0D0C0C0E020 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A2680000F0F0D0D0C0C0E021 /* AppLimitMonitor */;
+			targetProxy = A2680000F0F0D0D0C0C0E01F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -927,6 +989,27 @@
 			};
 			name = Profile;
 		};
+		A2680000F0F0D0D0C0C0E023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A2680000F0F0D0D0C0C0E003 /* Monitor.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		A2680000F0F0D0D0C0C0E024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A2680000F0F0D0D0C0C0E003 /* Monitor.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		A2680000F0F0D0D0C0C0E025 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A2680000F0F0D0D0C0C0E003 /* Monitor.xcconfig */;
+			buildSettings = {
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -976,6 +1059,16 @@
 				A2640000F0F0D0D0C0C0E023 /* Debug */,
 				A2640000F0F0D0D0C0C0E024 /* Release */,
 				A2640000F0F0D0D0C0C0E025 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A2680000F0F0D0D0C0C0E022 /* Build configuration list for PBXNativeTarget "AppLimitMonitor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A2680000F0F0D0D0C0C0E023 /* Debug */,
+				A2680000F0F0D0D0C0C0E024 /* Release */,
+				A2680000F0F0D0D0C0C0E025 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

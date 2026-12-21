@@ -1153,6 +1153,26 @@ class StringsBn extends Strings {
   String get appLimitMax => 'সর্বোচ্চ';
 
   @override
+  String get appLimitAtEnd => 'সময়সীমা শেষ হলে';
+
+  @override
+  String get appLimitNotifyHint =>
+      'সময় শেষ হলে আমরা জানাব। চাইলে আগেও সতর্কবার্তা পেতে পারেন।';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'সময়সীমা শেষ হতে আর $minutes মিনিট বাকি।';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      '৭ দিনের বেশি সময়ের জন্য এই ডিভাইসে শুধু ব্যবহারের সময় দেখা যায়। কোনো বিজ্ঞপ্তি আসে না।';
+
+  @override
+  String get appLimitMonitorError =>
+      'এই সময়সীমার জন্য বিজ্ঞপ্তি চালু করা যায়নি। অন্য একটি সময়সীমা বন্ধ করে বা সময়কাল বদলে আবার চেষ্টা করুন।';
+
+  @override
   String get settings => 'সেটিংস';
 
   @override

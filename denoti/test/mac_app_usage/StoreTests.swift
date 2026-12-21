@@ -178,6 +178,77 @@ struct StoreTests {
     let unchanged = try store.totals(from: newYear, to: date(1, 4, year: 2026))
     precondition(unchanged.count == 2 && days(unchanged[1]) == ["20260103": 2000])
 
+    // Upgrade a build 52 limit. Reopen the store for every increment to test relaunches.
+    let alertsURL = root.appendingPathComponent("alerts.sqlite")
+    do {
+      var db: OpaquePointer?
+      precondition(sqlite3_open(alertsURL.path, &db) == SQLITE_OK)
+      defer { sqlite3_close(db) }
+      precondition(sqlite3_exec(db, """
+        CREATE TABLE app_limits (bundle_id TEXT PRIMARY KEY, period TEXT, minutes INTEGER,
+                                 enabled INTEGER, start_day INTEGER, end_day INTEGER) WITHOUT ROWID;
+        INSERT INTO app_limits VALUES ('app', 'day', 6, 1, NULL, NULL)
+        """, nil, nil, nil) == SQLITE_OK)
+    }
+    let alerts = try AppUsageStore(url: alertsURL)
+    func tick(_ day: Date, _ start: TimeInterval, _ end: TimeInterval, _ expected: String? = nil) throws {
+      let actual = try AppUsageStore(url: alertsURL).add(bundleID: "app", name: name,
+        from: day.addingTimeInterval(start), to: day.addingTimeInterval(end))
+      precondition(actual == expected.map { AppUsageStore.Alert(title: "Ліміт", body: $0) })
+    }
+    let rule: [String: Any] = ["id": "app", "period": "day", "minutes": 6, "enabled": true,
+      "notifyBefore": 5, "alertTitle": "Ліміт", "warningText": "Ще 5 хв", "reachedText": "Час вичерпано"]
+    func save(_ fields: [String: Any] = [:]) throws {
+      let data = rule.merging(fields) { _, new in new }
+      try alerts.setLimit(codec.decode(codec.encode(data)) as! [String: Any])
+    }
+    try tick(midnight, 0, 59)
+    let migrated = try alerts.limits(now: midnight)
+    precondition(migrated.count == 1 && migrated[0]["notifyBefore"] == nil && migrated[0]["minutes"] as? Int64 == 6)
+    try save()
+    try tick(midnight, 59, 59.999)
+    try tick(midnight, 59.999, 60, "Ще 5 хв")
+    try save()
+    try tick(midnight, 60, 359.9)
+    try tick(midnight, 359.9, 361, "Час вичерпано")
+    try tick(midnight, 361, 370)
+    for value in [0, 5, 10, 15, 30] {
+      try save(["minutes": 60, "notifyBefore": value])
+      let row = try alerts.limits(now: midnight)[0]
+      precondition(row["notifyBefore"] as? Int64 == Int64(value))
+    }
+    let badAlerts: [[String: Any]] = [
+      ["notifyBefore": -1], ["notifyBefore": 1], ["notifyBefore": true], ["notifyBefore": 5.0],
+      ["minutes": 5], ["minutes": 4], ["warningText": ""], ["alertTitle": "x\0y"], ["reachedText": false],
+    ]
+    for fields in badAlerts {
+      do { try save(fields); preconditionFailure("Invalid alert accepted: \(fields)") } catch {}
+    }
+    let april2 = date(4, 2)
+    try save(["enabled": false])
+    try tick(april2, -5, 65)
+    try save()
+    try tick(april2, 65, 70) // Already past the warning on re-enable.
+    try tick(april2, 70, 365, "Час вичерпано")
+    try tick(date(4, 3), 0, 365, "Час вичерпано") // Never send both alerts in one tick.
+    try save(["period": "week"])
+    try tick(newYear, -40, 20, "Ще 5 хв")
+    try tick(third, 0, 300, "Час вичерпано")
+    try tick(date(1, 5, year: 2026), -40, 20)
+    try tick(date(1, 5, year: 2026), 20, 60, "Ще 5 хв")
+    try save(["period": "month", "minutes": 1, "notifyBefore": 0])
+    try tick(date(2, 1, year: 2026), -40, 59)
+    try tick(date(2, 2, year: 2026), 0, 1, "Час вичерпано")
+    try save(["period": "custom", "start": 20260301, "end": 20260302])
+    try tick(date(3, 1, year: 2026), -120, 30)
+    try tick(date(3, 2, year: 2026), 0, 30, "Ще 5 хв")
+    try tick(date(3, 3, year: 2026), 0, 330)
+    try alerts.setLimit(["id": "app", "period": "day", "enabled": true, "minutes": 1])
+    try tick(date(3, 4, year: 2026), 0, 65)
+    try save()
+    try alerts.setLimit(["id": "app", "remove": true])
+    try tick(date(3, 5, year: 2026), 0, 365)
+
     var clock = AppUsageClock()
     let a = AppUsageClock.App(id: "a", name: "A")
     let b = AppUsageClock.App(id: "b", name: "B")
@@ -195,6 +266,6 @@ struct StoreTests {
     precondition(transition(nil, 606) == "a 6")
     precondition(transition(b, 900) == nil)
     precondition(transition(a, 1900, uptime: 903) == "b 3")
-    print("App usage storage and timing passed")
+    print("App usage storage, timing and limit alerts passed")
   }
 }

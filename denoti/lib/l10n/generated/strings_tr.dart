@@ -1152,6 +1152,26 @@ class StringsTr extends Strings {
   String get appLimitMax => 'En fazla';
 
   @override
+  String get appLimitAtEnd => 'Sınıra ulaşıldığında';
+
+  @override
+  String get appLimitNotifyHint =>
+      'Süre dolduğunda bildirim alırsın. İstersen önceden de uyarı alabilirsin.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'Sınıra ulaşmana $minutes dakika kaldı.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      '7 günden uzun dönemlerde bu cihaz yalnızca kullanım süresini gösterir ve bildirim göndermez.';
+
+  @override
+  String get appLimitMonitorError =>
+      'Bu sınır için bildirimler açılamadı. Başka bir sınırı kapatmayı veya dönemi değiştirmeyi dene.';
+
+  @override
   String get settings => 'Ayarlar';
 
   @override

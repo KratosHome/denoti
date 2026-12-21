@@ -185,16 +185,34 @@ Future<void> syncAlerts(
     );
 }
 
+// Asking for permission alone must not change the planner's pending queue.
+Future<String> requestAlertPermission() async {
+  try {
+    return await alertsChannel.invokeMethod<String>('requestPermission') ??
+        'error';
+  } on PlatformException {
+    return 'error';
+  } on MissingPluginException {
+    return 'error';
+  }
+}
+
+Future<bool> openAlertSettings() async {
+  try {
+    return await alertsChannel.invokeMethod<bool>('settings') == true;
+  } on PlatformException {
+    return false;
+  } on MissingPluginException {
+    return false;
+  }
+}
+
 Future<void> enableAlerts(BuildContext context, JournalStore store) async {
   if (alertsFor(store).state.value.status != 'denied') {
     await syncAlerts(context, store, ask: true);
     return;
   }
-  try {
-    if (await alertsChannel.invokeMethod<bool>('settings') == true) return;
-  } on Object {
-    // Keep the permission hint visible if the OS declines the deep link.
-  }
+  if (await openAlertSettings()) return;
   if (context.mounted) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(Strings.of(context).alertDenied)));

@@ -1157,6 +1157,26 @@ class StringsRu extends Strings {
   String get appLimitMax => 'Максимум';
 
   @override
+  String get appLimitAtEnd => 'Когда лимит исчерпан';
+
+  @override
+  String get appLimitNotifyHint =>
+      'Уведомим, когда время закончится. Можно также получить предупреждение заранее.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'До исчерпания лимита осталось $minutes мин.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      'Для периодов дольше 7 дней на этом устройстве доступен только просмотр времени без уведомлений.';
+
+  @override
+  String get appLimitMonitorError =>
+      'Не удалось включить уведомления для этого лимита. Попробуй отключить другой лимит или изменить период.';
+
+  @override
   String get settings => 'Настройки';
 
   @override

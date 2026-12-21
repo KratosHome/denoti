@@ -1143,6 +1143,26 @@ class StringsAr extends Strings {
   String get appLimitMax => 'الحدّ الأقصى';
 
   @override
+  String get appLimitAtEnd => 'عند بلوغ الحدّ';
+
+  @override
+  String get appLimitNotifyHint =>
+      'سنُعلمك عند انتهاء الوقت. يمكنك أيضًا تلقّي تنبيه مسبق.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'الوقت المتبقي حتى بلوغ الحدّ هو $minutes د.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      'للفترات التي تتجاوز 7 أيام، يتيح هذا الجهاز عرض وقت الاستخدام فقط من دون إشعارات.';
+
+  @override
+  String get appLimitMonitorError =>
+      'تعذّر تفعيل الإشعارات لهذا الحدّ. حاول إيقاف حدّ آخر أو تغيير الفترة.';
+
+  @override
   String get settings => 'الإعدادات';
 
   @override

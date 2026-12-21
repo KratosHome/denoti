@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_time/usage_limit.dart';
 import '../l10n/generated/strings.dart';
+import 'alerts.dart' show requestAlertPermission, openAlertSettings;
 import 'app_theme.dart';
 
 String limitPeriodLabel(Strings s, UsagePeriod? period) => switch (period) {
@@ -61,6 +62,9 @@ class _LimitEditor extends StatefulWidget {
 }
 
 class _LimitEditorState extends State<_LimitEditor> {
+  late int? _notifyBefore = widget.initial?.notifyBefore;
+  bool _asking = false;
+  String? _permissionError;
   late UsagePeriod? _period = widget.initial == null
       ? UsagePeriod.day
       : widget.initial!.period;
@@ -110,18 +114,58 @@ class _LimitEditorState extends State<_LimitEditor> {
     final max = maxLimitMinutes(_period, _custom);
     final valid = m < 60 && total > 0 && total <= max;
     final goal = widget.screenTime && max > 7 * Duration.minutesPerDay;
+    final ended = _period == null && _custom.end.isBefore(widget.today);
+    final lead = goal || ended || _notifyBefore == null
+        ? null
+        : _notifyBefore! < total
+        ? _notifyBefore!
+        : 0;
 
-    void save() {
-      if (!valid) return;
+    Future<void> save() async {
+      if (!valid || _asking) return;
       final limit = UsageLimit(
         id: widget.id,
         period: _period,
         minutes: total,
         enabled: widget.initial?.enabled ?? true,
         custom: _period == null ? _custom : null,
+        notifyBefore: lead,
       );
+      if (limit.enabled && lead != null) {
+        FocusScope.of(context).unfocus();
+        setState(() => _asking = true);
+        final status = await requestAlertPermission();
+        if (!mounted) return;
+        if (status != 'ok') {
+          setState(() {
+            _asking = false;
+            _permissionError = status;
+          });
+          return;
+        }
+      }
+      if (!context.mounted || ModalRoute.of(context)?.isCurrent != true) return;
       Navigator.pop(context, limit.settings());
     }
+
+    Widget option(
+      String key,
+      String text,
+      bool selected,
+      VoidCallback select,
+    ) => ChoiceChip(
+      key: ValueKey('app-limit-$key'),
+      label: Text(text),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+      selected: selected,
+      showCheckmark: false,
+      selectedColor: p.softAccent,
+      labelStyle: TextStyle(
+        color: selected ? p.accent : p.text,
+        fontWeight: FontWeight.w600,
+      ),
+      onSelected: _asking ? null : (_) => setState(select),
+    );
 
     Widget field(bool hours) => Expanded(
       child: TextField(
@@ -196,20 +240,11 @@ class _LimitEditorState extends State<_LimitEditor> {
               runSpacing: 4,
               children: [
                 for (final period in [...UsagePeriod.values, null])
-                  ChoiceChip(
-                    key: ValueKey(
-                      'app-limit-period-${period?.name ?? 'custom'}',
-                    ),
-                    label: Text(limitPeriodLabel(s, period)),
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    selected: period == _period,
-                    showCheckmark: false,
-                    selectedColor: p.softAccent,
-                    labelStyle: TextStyle(
-                      color: period == _period ? p.accent : p.text,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    onSelected: (_) => setState(() => _period = period),
+                  option(
+                    'period-${period?.name ?? 'custom'}',
+                    limitPeriodLabel(s, period),
+                    period == _period,
+                    () => _period = period,
                   ),
               ],
             ),
@@ -237,10 +272,82 @@ class _LimitEditorState extends State<_LimitEditor> {
                 ),
               ),
             const SizedBox(height: 12),
-            Text(
-              s.appLimitHint,
-              style: TextStyle(color: p.muted, fontSize: 14, height: 1.4),
-            ),
+            if (!goal && !ended) ...[
+              SwitchListTile.adaptive(
+                key: const ValueKey('app-limit-alerts'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  s.alerts,
+                  style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+                ),
+                value: lead != null,
+                onChanged: _asking
+                    ? null
+                    : (value) => setState(() {
+                        _notifyBefore = value ? 0 : null;
+                        _permissionError = null;
+                      }),
+              ),
+              if (lead != null) ...[
+                Text(
+                  total > UsageLimit.warningMinutes.first
+                      ? s.appLimitNotifyHint
+                      : s.appLimitAtEnd,
+                  style: TextStyle(color: p.muted, fontSize: 14, height: 1.4),
+                ),
+                if (total > UsageLimit.warningMinutes.first) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: option(
+                      'before-0',
+                      s.appLimitAtEnd,
+                      lead == 0,
+                      () => _notifyBefore = 0,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      for (final before in UsageLimit.warningMinutes)
+                        if (before < total)
+                          option(
+                            'before-$before',
+                            '$before ${s.minutes}',
+                            lead == before,
+                            () => _notifyBefore = before,
+                          ),
+                    ],
+                  ),
+                ],
+                if (_permissionError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _permissionError == 'denied'
+                        ? s.alertDenied
+                        : s.alertFailed,
+                    style: TextStyle(color: p.danger),
+                  ),
+                  if (_permissionError == 'denied')
+                    TextButton(
+                      key: const ValueKey('app-limit-alert-settings'),
+                      onPressed: openAlertSettings,
+                      child: Text(s.settings),
+                    ),
+                ],
+              ],
+            ],
+            if (lead == null)
+              Text(
+                goal
+                    ? s.appLimitGoalHint
+                    : ended
+                    ? s.appLimitEnded
+                    : s.appLimitHint,
+                style: TextStyle(color: p.muted, fontSize: 14, height: 1.4),
+              ),
           ],
         ),
       ),
@@ -251,7 +358,7 @@ class _LimitEditorState extends State<_LimitEditor> {
         ),
         FilledButton(
           key: const ValueKey('app-limit-save'),
-          onPressed: valid ? save : null,
+          onPressed: valid && !_asking ? save : null,
           child: Text(s.save),
         ),
       ],

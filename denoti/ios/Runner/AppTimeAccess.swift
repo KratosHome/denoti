@@ -5,6 +5,7 @@ import Flutter
 import ManagedSettings
 import SwiftUI
 import UIKit
+import UserNotifications
 
 @MainActor enum AppTimeAccess {
   private static var requesting = false
@@ -180,15 +181,17 @@ private struct UsageLimit: Codable {
   let enabled: Bool
   let start: Int?
   let end: Int?
+  let alert: LimitAlert?
 
   var metadata: [String: Any] {
     var fields: [String: Any] = ["id": id, "period": period, "minutes": minutes, "enabled": enabled]
     fields["start"] = start
     fields["end"] = end
+    fields["notifyBefore"] = alert?.before
     return fields
   }
 
-  init?(id: String, app: ApplicationToken, fields: [String: Any]) {
+  init?(id: String, app: ApplicationToken, fields: [String: Any]) throws {
     guard let period = fields["period"] as? String, let minutes = fields["minutes"] as? Int,
           let enabled = fields["enabled"] as? Bool, minutes > 0 else { return nil }
     self.id = id
@@ -217,12 +220,52 @@ private struct UsageLimit: Codable {
     default: return nil
     }
     guard minutes <= days * 1440 else { return nil }
+    alert = fields["notifyBefore"] == nil ? nil : try LimitAlert(
+      fields: fields, period: period, minutes: minutes, start: start, end: end, days: days)
+  }
+
+  static func monitor(id: String, limit: UsageLimit?) throws {
+    let activity = DeviceActivityName(LimitAlert.prefix + id)
+    let center = DeviceActivityCenter()
+    let url = LimitAlert.file(for: activity.rawValue)
+    let notifications = UNUserNotificationCenter.current()
+    guard let limit, limit.enabled, let alert = limit.alert, !alert.hasEnded(at: Date()) else {
+      if let url { try? FileManager.default.removeItem(at: url) }
+      center.stopMonitoring([activity])
+      notifications.removePendingNotificationRequests(withIdentifiers: [activity.rawValue])
+      return
+    }
+    guard let url, let plugins = Bundle.main.builtInPlugInsURL,
+          FileManager.default.fileExists(atPath: plugins.appendingPathComponent("AppLimitMonitor.appex").path)
+    else { throw LimitAlert.Failure.unavailable }
+    let interval = alert.interval
+    let schedule = DeviceActivitySchedule(intervalStart: interval.start, intervalEnd: interval.end,
+      repeats: interval.repeats, warningTime: alert.before == 0 ? nil : DateComponents(minute: alert.before))
+    let threshold = DateComponents(minute: limit.minutes)
+    let event: DeviceActivityEvent
+    if #available(iOS 17.4, *) {
+      event = DeviceActivityEvent(applications: [limit.app], threshold: threshold, includesPastActivity: true)
+    } else {
+      event = DeviceActivityEvent(applications: [limit.app], threshold: threshold)
+    }
+    // The extension can receive a callback before startMonitoring returns.
+    let previous = try? Data(contentsOf: url)
+    try PropertyListEncoder().encode(alert).write(to: url, options: .atomic)
+    notifications.removePendingNotificationRequests(withIdentifiers: [activity.rawValue])
+    do {
+      try center.startMonitoring(activity, during: schedule, events: [.init(alert.event): event])
+    } catch {
+      if let previous { try previous.write(to: url, options: .atomic) }
+      else { try? FileManager.default.removeItem(at: url) }
+      throw error
+    }
   }
 }
 
 @available(iOS 16.0, *)
 @MainActor private enum AppUsageLimits {
   private static let key = "appTime.limits"
+  private static var updating = false
   // A canceled editor leaves no persisted token.
   private static var pending: (id: String, app: ApplicationToken)?
 
@@ -242,6 +285,11 @@ private struct UsageLimit: Codable {
       result(FlutterError(code: "denied", message: nil, details: nil))
       return
     }
+    guard !updating || call.method == "usageLimits" else {
+      result(FlutterError(code: "busy", message: nil, details: nil))
+      return
+    }
+    let unavailable = FlutterError(code: "monitorUnavailable", message: nil, details: nil)
     do {
       var limits = try load()
       switch call.method {
@@ -268,23 +316,42 @@ private struct UsageLimit: Codable {
           return
         }
         let previous = limits.firstIndex { $0.id == id }
-        guard let app = previous.map({ limits[$0].app }) ?? (pending?.id == id ? pending?.app : nil) else {
+        let old = previous.map { limits[$0] }
+        guard let app = old?.app ?? (pending?.id == id ? pending?.app : nil) else {
           result(FlutterError(code: "invalidApp", message: nil, details: nil))
           return
         }
         if fields["remove"] as? Bool == true {
           if let previous { limits.remove(at: previous) }
-        } else if let limit = UsageLimit(id: id, app: app, fields: fields) {
+        } else if let limit = try UsageLimit(id: id, app: app, fields: fields) {
           if let previous { limits[previous] = limit } else { limits.append(limit) }
         } else {
           result(FlutterError(code: "invalidLimit", message: nil, details: nil))
           return
         }
-        UserDefaults.standard.set(try PropertyListEncoder().encode(limits), forKey: key)
-        if pending?.id == id { pending = nil }
-        result(true)
+        let data = try PropertyListEncoder().encode(limits)
+        let new = limits.first { $0.id == id }
+        updating = true
+        Task {
+          defer { updating = false }
+          if old?.alert != nil || new?.alert != nil {
+            do {
+              try await Task.detached(priority: .userInitiated) {
+                try UsageLimit.monitor(id: id, limit: new)
+              }.value
+            } catch {
+              result(unavailable)
+              return
+            }
+          }
+          UserDefaults.standard.set(data, forKey: key)
+          if pending?.id == id { pending = nil }
+          result(true)
+        }
       default: result(FlutterMethodNotImplemented)
       }
+    } catch LimitAlert.Failure.unavailable {
+      result(unavailable)
     } catch {
       result(FlutterError(code: "storage", message: nil, details: nil))
     }

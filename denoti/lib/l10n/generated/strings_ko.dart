@@ -1102,6 +1102,25 @@ class StringsKo extends Strings {
   String get appLimitMax => '최대';
 
   @override
+  String get appLimitAtEnd => '제한 시간에 도달할 때';
+
+  @override
+  String get appLimitNotifyHint => '시간이 다 되면 알려드려요. 미리 알림을 받을 수도 있어요.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return '제한 시간까지 $minutes분 남았어요.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      '기간이 7일을 넘으면 이 기기에서는 사용 시간만 확인할 수 있고 알림은 받을 수 없어요.';
+
+  @override
+  String get appLimitMonitorError =>
+      '이 시간 제한의 알림을 켤 수 없어요. 다른 시간 제한을 끄거나 기간을 변경해 보세요.';
+
+  @override
   String get settings => '설정';
 
   @override

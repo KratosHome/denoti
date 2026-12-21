@@ -17,6 +17,11 @@ struct AppUsageTimer: Equatable {
 
 /// Local calendar-day totals only. No window titles or activity timeline.
 final class AppUsageStore {
+  struct Alert: Equatable {
+    let title: String
+    let body: String
+  }
+
   private enum Failure: Error { case storage, invalidData }
   private let db: OpaquePointer
   private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
@@ -64,6 +69,22 @@ final class AppUsageStore {
       sqlite3_close(connection)
       throw Failure.storage
     }
+    // Limits created before build 53 remain silent until the user opts in.
+    if sqlite3_table_column_metadata(connection, nil, "app_limits", "notify_before",
+                                     nil, nil, nil, nil, nil) != SQLITE_OK {
+      let upgrade = """
+        BEGIN IMMEDIATE;
+        ALTER TABLE app_limits ADD COLUMN notify_before INTEGER CHECK (notify_before IN (0, 5, 10, 15, 30));
+        ALTER TABLE app_limits ADD COLUMN alert_title TEXT;
+        ALTER TABLE app_limits ADD COLUMN warning_text TEXT;
+        ALTER TABLE app_limits ADD COLUMN reached_text TEXT;
+        COMMIT;
+        """
+      guard sqlite3_exec(connection, upgrade, nil, nil, nil) == SQLITE_OK else {
+        sqlite3_close(connection)
+        throw Failure.storage
+      }
+    }
     db = connection
   }
 
@@ -97,10 +118,13 @@ final class AppUsageStore {
     }
     let remove = input["remove"] == nil ? false : try flag("remove")
     let stmt = try prepare(remove ? "DELETE FROM app_limits WHERE bundle_id = ?" : """
-      INSERT INTO app_limits(bundle_id, period, minutes, enabled, start_day, end_day)
-      SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM app_usage WHERE bundle_id = ?1)
+      INSERT INTO app_limits(bundle_id, period, minutes, enabled, start_day, end_day,
+                             notify_before, alert_title, warning_text, reached_text)
+      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE EXISTS (SELECT 1 FROM app_usage WHERE bundle_id = ?1)
       ON CONFLICT(bundle_id) DO UPDATE SET period = excluded.period, minutes = excluded.minutes,
-        enabled = excluded.enabled, start_day = excluded.start_day, end_day = excluded.end_day
+        enabled = excluded.enabled, start_day = excluded.start_day, end_day = excluded.end_day,
+        notify_before = excluded.notify_before, alert_title = excluded.alert_title,
+        warning_text = excluded.warning_text, reached_text = excluded.reached_text
       """)
     defer { sqlite3_finalize(stmt) }
     guard sqlite3_bind_text(stmt, 1, id, -1, transient) == SQLITE_OK else { throw Failure.storage }
@@ -126,6 +150,18 @@ final class AppUsageStore {
       guard sqlite3_bind_text(stmt, 2, period, -1, transient) == SQLITE_OK,
         sqlite3_bind_int64(stmt, 3, minutes) == SQLITE_OK,
         sqlite3_bind_int(stmt, 4, enabled ? 1 : 0) == SQLITE_OK else { throw Failure.storage }
+      if input["notifyBefore"] != nil {
+        let lead = try integer("notifyBefore")
+        guard [0, 5, 10, 15, 30].contains(lead), lead < minutes else { throw Failure.invalidData }
+        guard sqlite3_bind_int64(stmt, 7, lead) == SQLITE_OK else { throw Failure.storage }
+        func bindText(_ key: String, _ index: Int32) throws {
+          guard let text = input[key] as? String, !text.isEmpty, !text.contains("\0") else { throw Failure.invalidData }
+          guard sqlite3_bind_text(stmt, index, text, -1, transient) == SQLITE_OK else { throw Failure.storage }
+        }
+        try bindText("alertTitle", 8)
+        if lead > 0 { try bindText("warningText", 9) }
+        try bindText("reachedText", 10)
+      }
     }
     guard sqlite3_step(stmt) == SQLITE_DONE else { throw Failure.storage }
     if !remove && sqlite3_changes(db) == 0 { throw Failure.invalidData }
@@ -145,25 +181,35 @@ final class AppUsageStore {
     return days + 1
   }
 
-  func limits(now: Date = Date()) throws -> [[String: Any]] {
+  // The report and threshold checks must use the same local calendar boundaries.
+  private static let firstDay = """
+    CASE l.period WHEN 'day' THEN ?1 WHEN 'week' THEN ?2 WHEN 'month' THEN ?3 ELSE l.start_day END
+    """
+  private static let usedMs = """
+    (SELECT coalesce(sum(milliseconds), 0) FROM app_usage WHERE bundle_id = l.bundle_id
+      AND day BETWEEN \(firstDay) AND min(?1, coalesce(l.end_day, ?1)))
+    """
+
+  private func bindPeriod(_ stmt: OpaquePointer, now: Date) throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.firstWeekday = 2
     guard let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { throw Failure.invalidData }
     let today = day(now, calendar)
+    guard sqlite3_bind_int64(stmt, 1, today) == SQLITE_OK,
+      sqlite3_bind_int64(stmt, 2, day(monday, calendar)) == SQLITE_OK,
+      sqlite3_bind_int64(stmt, 3, today / 100 * 100 + 1) == SQLITE_OK else { throw Failure.storage }
+  }
+
+  func limits(now: Date = Date()) throws -> [[String: Any]] {
     // Each subquery seeks by bundle and date, independently of the visible chart.
     let stmt = try prepare("""
       SELECT l.bundle_id, l.period, l.minutes, l.enabled, l.start_day, l.end_day,
         (SELECT name FROM app_usage WHERE bundle_id = l.bundle_id ORDER BY day DESC LIMIT 1) AS name,
-        (SELECT coalesce(sum(milliseconds), 0) FROM app_usage WHERE bundle_id = l.bundle_id
-          AND day BETWEEN CASE l.period WHEN 'day' THEN ?1 WHEN 'week' THEN ?2 WHEN 'month' THEN ?3
-                                        ELSE l.start_day END
-                      AND min(?1, coalesce(l.end_day, ?1)))
+        \(Self.usedMs), l.notify_before
       FROM app_limits l ORDER BY name COLLATE NOCASE, l.bundle_id
       """)
     defer { sqlite3_finalize(stmt) }
-    guard sqlite3_bind_int64(stmt, 1, today) == SQLITE_OK,
-      sqlite3_bind_int64(stmt, 2, day(monday, calendar)) == SQLITE_OK,
-      sqlite3_bind_int64(stmt, 3, today / 100 * 100 + 1) == SQLITE_OK else { throw Failure.storage }
+    try bindPeriod(stmt, now: now)
     var rows = [[String: Any]]()
     while true {
       let result = sqlite3_step(stmt)
@@ -178,6 +224,9 @@ final class AppUsageStore {
       if sqlite3_column_type(stmt, 4) != SQLITE_NULL {
         row["start"] = sqlite3_column_int64(stmt, 4)
         row["end"] = sqlite3_column_int64(stmt, 5)
+      }
+      if sqlite3_column_type(stmt, 8) != SQLITE_NULL {
+        row["notifyBefore"] = sqlite3_column_int64(stmt, 8)
       }
       rows.append(row)
     }
@@ -210,9 +259,48 @@ final class AppUsageStore {
     return timers.filter { $0.planID == planID }.sorted { $0.from < $1.from }
   }
 
+  private struct Threshold {
+    let firstDay: Int64
+    let remaining: Int64
+    let lead: Int64
+    let title: String
+    let warning: String?
+    let reached: String
+
+    // Only a new crossing counts. Reopening or editing an already spent limit stays silent.
+    func crossed(by elapsed: Int64) -> Alert? {
+      guard remaining > 0 else { return nil }
+      if elapsed >= remaining { return Alert(title: title, body: reached) }
+      guard let warning, remaining > lead, elapsed >= remaining - lead else { return nil }
+      return Alert(title: title, body: warning)
+    }
+  }
+
+  private func threshold(for bundleID: String, at date: Date) throws -> Threshold? {
+    let stmt = try prepare("""
+      SELECT \(Self.firstDay), l.minutes * 60000 - \(Self.usedMs), l.notify_before * 60000,
+             l.alert_title, l.warning_text, l.reached_text
+      FROM app_limits l
+      WHERE l.bundle_id = ?4 AND l.enabled = 1 AND l.notify_before IS NOT NULL
+        AND (l.period <> 'custom' OR ?1 BETWEEN l.start_day AND l.end_day)
+      """)
+    defer { sqlite3_finalize(stmt) }
+    try bindPeriod(stmt, now: date)
+    guard sqlite3_bind_text(stmt, 4, bundleID, -1, transient) == SQLITE_OK else { throw Failure.storage }
+    let result = sqlite3_step(stmt)
+    if result == SQLITE_DONE { return nil }
+    guard result == SQLITE_ROW, let title = sqlite3_column_text(stmt, 3),
+      let reached = sqlite3_column_text(stmt, 5) else { throw Failure.storage }
+    return Threshold(
+      firstDay: sqlite3_column_int64(stmt, 0), remaining: sqlite3_column_int64(stmt, 1),
+      lead: sqlite3_column_int64(stmt, 2), title: String(cString: title),
+      warning: sqlite3_column_text(stmt, 4).map { String(cString: $0) }, reached: String(cString: reached))
+  }
+
+  @discardableResult
   func add(bundleID: String, name: String, from start: Date, to end: Date,
-           timers: [AppUsageTimer] = []) throws {
-    guard start < end else { return }
+           timers: [AppUsageTimer] = []) throws -> Alert? {
+    guard start < end else { return nil }
     guard !bundleID.isEmpty, !name.isEmpty, !bundleID.contains("\0"), !name.contains("\0")
     else { throw Failure.invalidData }
     let calendar = Calendar(identifier: .gregorian)
@@ -230,6 +318,8 @@ final class AppUsageStore {
       if sqlite3_get_autocommit(db) == 0 { sqlite3_exec(db, "ROLLBACK", nil, nil, nil) }
     }
     let active = try linkedTimers(timers, bundleID: bundleID)
+    let threshold = try threshold(for: bundleID, at: end)
+    var elapsed: Int64 = 0
     var task: OpaquePointer?
     defer { sqlite3_finalize(task) }
     if let timer = active.first {
@@ -257,6 +347,7 @@ final class AppUsageStore {
         else { throw Failure.storage }
       }
       try increment(stmt, by: to - from)
+      if let threshold, key >= threshold.firstDay { elapsed += to - from }
       if let task {
         // A task and several of its subtasks may be running simultaneously.
         var coveredUntil = from
@@ -273,6 +364,7 @@ final class AppUsageStore {
       cursor = limit
     }
     guard sqlite3_exec(db, "COMMIT", nil, nil, nil) == SQLITE_OK else { throw Failure.storage }
+    return threshold?.crossed(by: elapsed)
   }
 
   func totals(from start: Date, to end: Date) throws -> [[String: Any]] {

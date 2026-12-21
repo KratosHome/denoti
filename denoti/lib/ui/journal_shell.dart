@@ -234,6 +234,9 @@ class _JournalShellState extends State<JournalShell>
         if (id != null && id > 0) unawaited(_openGoals(focusId: id));
       case ['journal'] || ['day']:
         _openToday();
+      case ['apps']:
+        _updateDay();
+        _selectTab(_Tab.apps);
       case ['journal', final key]:
         _updateDay();
         final day = _destinationDate(key);

@@ -261,13 +261,22 @@ class _MacAppUsageState extends State<MacAppUsage> {
         ],
       ),
     );
-    if (mounted && settings != null) await _saveLimit(settings);
+    if (mounted && settings != null) {
+      await _saveLimit(settings, fromEditor: true);
+    }
   }
 
-  Future<void> _saveLimit(Map<String, Object> settings) async {
+  Future<void> _saveLimit(
+    Map<String, Object> settings, {
+    bool fromEditor = false,
+  }) async {
     if (_savingLimit) return;
     setState(() => _savingLimit = true);
-    final saved = await saveUsageLimit(context, settings);
+    final saved = await saveUsageLimit(
+      context,
+      settings,
+      fromEditor: fromEditor,
+    );
     if (mounted && saved) await _load();
     if (mounted) setState(() => _savingLimit = false);
   }

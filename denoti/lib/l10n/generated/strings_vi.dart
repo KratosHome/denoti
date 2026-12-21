@@ -1155,6 +1155,26 @@ class StringsVi extends Strings {
   String get appLimitMax => 'Tối đa';
 
   @override
+  String get appLimitAtEnd => 'Khi đạt giới hạn';
+
+  @override
+  String get appLimitNotifyHint =>
+      'Bạn sẽ nhận được thông báo khi hết giờ. Bạn cũng có thể chọn nhận cảnh báo trước.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'Còn $minutes phút nữa là đạt giới hạn.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      'Với khoảng thời gian dài hơn 7 ngày, thiết bị này chỉ hiển thị thời gian sử dụng và không gửi thông báo.';
+
+  @override
+  String get appLimitMonitorError =>
+      'Không thể bật thông báo cho giới hạn này. Hãy thử tắt một giới hạn khác hoặc thay đổi khoảng thời gian.';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

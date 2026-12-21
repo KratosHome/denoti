@@ -1156,6 +1156,26 @@ class StringsHi extends Strings {
   String get appLimitMax => 'अधिकतम';
 
   @override
+  String get appLimitAtEnd => 'सीमा पूरी होने पर';
+
+  @override
+  String get appLimitNotifyHint =>
+      'समय खत्म होने पर हम आपको बताएँगे। आप पहले भी चेतावनी पा सकते हैं।';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'सीमा पूरी होने में $minutes मिनट बाकी हैं।';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      '7 दिनों से लंबी अवधि के लिए इस डिवाइस पर सिर्फ़ इस्तेमाल का समय दिखता है। सूचनाएँ नहीं मिलतीं।';
+
+  @override
+  String get appLimitMonitorError =>
+      'इस सीमा के लिए सूचनाएँ चालू नहीं हो सकीं। कोई दूसरी सीमा बंद करके या अवधि बदलकर देखें।';
+
+  @override
   String get settings => 'सेटिंग्स';
 
   @override

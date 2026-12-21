@@ -1,4 +1,4 @@
-// Opt in on physical devices only. Both targets need Family Controls.
+// Runner, AppUsageReport and AppLimitMonitor need Family Controls on device.
 DENOTI_SCREEN_TIME[sdk=iphoneos*][config=Debug] = YES
 CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*][config=Debug] = $(DENOTI_SCREEN_TIME_ENTITLEMENTS)
 OTHER_SWIFT_FLAGS[sdk=iphoneos*][config=Debug] = $(inherited) -D DENOTI_FAMILY_CONTROLS

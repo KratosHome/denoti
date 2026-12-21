@@ -73,7 +73,9 @@ class _AppTimePageState extends State<AppTimePage> {
       _access = access;
       _groups = groups ?? const {};
       if (_groups.isEmpty) _group = null;
-      if (access == AppTimeAccess.approved) _reportRevision++;
+      _reportRevision = access == AppTimeAccess.approved
+          ? _reportRevision + 1
+          : 0;
     });
   }
 
@@ -495,8 +497,13 @@ class _AppTimePageState extends State<AppTimePage> {
             layout(
               screenTime(),
               null,
-              access == AppTimeAccess.approved
-                  ? ScreenTimeLimits(today: widget.today)
+              // Rechecking Screen Time after a notification prompt must not
+              // dispose the editor's owner while the save is pending.
+              _reportRevision > 0
+                  ? ScreenTimeLimits(
+                      today: widget.today,
+                      revision: access == null ? null : _reportRevision,
+                    )
                   : null,
             ),
           const SizedBox(height: 16),

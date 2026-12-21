@@ -1148,6 +1148,26 @@ class StringsTh extends Strings {
   String get appLimitMax => 'สูงสุด';
 
   @override
+  String get appLimitAtEnd => 'เมื่อถึงขีดจำกัด';
+
+  @override
+  String get appLimitNotifyHint =>
+      'เราจะแจ้งให้ทราบเมื่อหมดเวลา คุณเลือกรับการแจ้งเตือนล่วงหน้าได้ด้วย';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'เหลืออีก $minutes นาทีก่อนถึงขีดจำกัด';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      'สำหรับช่วงเวลาที่นานกว่า 7 วัน อุปกรณ์นี้จะแสดงเฉพาะเวลาใช้งานและจะไม่ส่งการแจ้งเตือน';
+
+  @override
+  String get appLimitMonitorError =>
+      'เปิดการแจ้งเตือนสำหรับขีดจำกัดนี้ไม่ได้ ลองปิดขีดจำกัดอื่นหรือเปลี่ยนช่วงเวลา';
+
+  @override
   String get settings => 'การตั้งค่า';
 
   @override

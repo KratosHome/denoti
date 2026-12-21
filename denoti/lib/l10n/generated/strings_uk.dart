@@ -1152,6 +1152,26 @@ class StringsUk extends Strings {
   String get appLimitMax => 'Максимум';
 
   @override
+  String get appLimitAtEnd => 'Коли ліміт вичерпано';
+
+  @override
+  String get appLimitNotifyHint =>
+      'Сповістимо, коли час закінчиться. Можеш також отримати попередження заздалегідь.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'До ліміту залишилося $minutes хв.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      'Для періодів понад 7 днів на цьому пристрої доступний лише перегляд часу без сповіщень.';
+
+  @override
+  String get appLimitMonitorError =>
+      'Не вдалося ввімкнути сповіщення для цього ліміту. Спробуй вимкнути інший ліміт або змінити період.';
+
+  @override
   String get settings => 'Налаштування';
 
   @override

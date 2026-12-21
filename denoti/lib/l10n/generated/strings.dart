@@ -2236,6 +2236,36 @@ abstract class Strings {
   /// **'Maximum'**
   String get appLimitMax;
 
+  /// No description provided for @appLimitAtEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'When the limit is reached'**
+  String get appLimitAtEnd;
+
+  /// No description provided for @appLimitNotifyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll notify you when time runs out. You can also get an early warning.'**
+  String get appLimitNotifyHint;
+
+  /// No description provided for @appLimitWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {minutes} min left before you reach your limit.'**
+  String appLimitWarning(int minutes);
+
+  /// No description provided for @appLimitGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For periods longer than 7 days, this device shows usage time only. Notifications aren’t available.'**
+  String get appLimitGoalHint;
+
+  /// No description provided for @appLimitMonitorError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t enable notifications for this limit. Try turning off another limit or changing the period.'**
+  String get appLimitMonitorError;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:

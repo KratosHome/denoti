@@ -1163,6 +1163,26 @@ class StringsEs extends Strings {
   String get appLimitMax => 'Máximo';
 
   @override
+  String get appLimitAtEnd => 'Al alcanzar el límite';
+
+  @override
+  String get appLimitNotifyHint =>
+      'Te avisaremos cuando se acabe el tiempo. También puedes recibir un aviso previo.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'Quedan $minutes min para alcanzar el límite.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      'Para períodos de más de 7 días, este dispositivo solo muestra el tiempo de uso y no envía notificaciones.';
+
+  @override
+  String get appLimitMonitorError =>
+      'No se pudieron activar las notificaciones para este límite. Prueba a desactivar otro límite o a cambiar el período.';
+
+  @override
   String get settings => 'Ajustes';
 
   @override

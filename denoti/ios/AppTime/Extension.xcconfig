@@ -1,0 +1,16 @@
+#include "../Flutter/Generated.xcconfig"
+#include? "../Flutter/Signing.local.xcconfig"
+DENOTI_SCREEN_TIME = NO
+#include? "AppTime.local.xcconfig"
+
+APPLICATION_EXTENSION_API_ONLY = YES
+CODE_SIGNING_ALLOWED = $(DENOTI_SCREEN_TIME)
+CODE_SIGN_STYLE = Automatic
+CURRENT_PROJECT_VERSION = $(FLUTTER_BUILD_NUMBER)
+INFOPLIST_FILE = $(TARGET_NAME)/Info.plist
+IPHONEOS_DEPLOYMENT_TARGET = 16.0
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+MARKETING_VERSION = $(FLUTTER_BUILD_NAME)
+PRODUCT_NAME = $(TARGET_NAME)
+SKIP_INSTALL = YES
+SWIFT_VERSION = 5.0

@@ -1085,6 +1085,23 @@ class StringsZh extends Strings {
   String get appLimitMax => '上限';
 
   @override
+  String get appLimitAtEnd => '达到限额时';
+
+  @override
+  String get appLimitNotifyHint => '时间用完时会收到通知。你也可以选择提前接收提醒。';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return '距离达到限额还有$minutes分钟。';
+  }
+
+  @override
+  String get appLimitGoalHint => '对于超过7天的时段，此设备仅显示使用时间，不会发送通知。';
+
+  @override
+  String get appLimitMonitorError => '无法为此限额启用通知。请尝试关闭其他限额或更改时段。';
+
+  @override
   String get settings => '设置';
 
   @override

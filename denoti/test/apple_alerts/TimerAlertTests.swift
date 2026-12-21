@@ -28,6 +28,15 @@ struct TimerAlertTests {
     }
     precondition((try? Alert.parse(["alerts": rows + rows], cycle: false)) == nil)
     precondition(!Alert.isPlanner("denoti.alarm.1.20261218"))
+    let limitID = "denoti.app-limit.\(UUID().uuidString)"
+    precondition(!Alert.isPlanner(limitID))
+    let warning = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+    for trigger in [nil, warning] {
+      let request = UNNotificationRequest(identifier: limitID, content: UNMutableNotificationContent(), trigger: trigger)
+      precondition(Alert.destination(for: request) == "apps")
+    }
+    precondition(Alert.destination(for: UNNotificationRequest(
+      identifier: ids[0], content: UNMutableNotificationContent(), trigger: nil)) == nil)
     for malformed in [
       "denoti.timer.1.20261218.0", "denoti.timer.area.20261218.", "denoti.timer.area.20261218.bad%",
       "denoti.timer.", "denoti.timer.0.20261218", "denoti.timer.1.20260231", "denoti.alarm.1.20261218",
@@ -42,6 +51,7 @@ struct TimerAlertTests {
     ]
     let task = try Alert.parse(["alerts": [regular]], cycle: false)[0]
     precondition(Alert.destination(for: task.id) == "task:20261218:1")
+    precondition(Alert.destination(for: task.request) == "task:20261218:1")
     precondition(task.matches(task.request))
     print("PASS timer alert routing, triggers, replacement and sound settings")
   }

@@ -1157,6 +1157,26 @@ class StringsId extends Strings {
   String get appLimitMax => 'Maksimum';
 
   @override
+  String get appLimitAtEnd => 'Saat batas tercapai';
+
+  @override
+  String get appLimitNotifyHint =>
+      'Kami akan memberi tahu saat waktu habis. Kamu juga bisa memilih untuk mendapat peringatan lebih awal.';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return 'Tersisa $minutes menit sebelum batas tercapai.';
+  }
+
+  @override
+  String get appLimitGoalHint =>
+      'Untuk periode lebih dari 7 hari, perangkat ini hanya menampilkan waktu penggunaan tanpa mengirim notifikasi.';
+
+  @override
+  String get appLimitMonitorError =>
+      'Notifikasi untuk batas ini tidak dapat diaktifkan. Coba nonaktifkan batas lain atau ubah periodenya.';
+
+  @override
   String get settings => 'Pengaturan';
 
   @override

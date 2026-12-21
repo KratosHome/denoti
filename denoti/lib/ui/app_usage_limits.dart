@@ -6,34 +6,66 @@ import 'package:material_ui/material_ui.dart';
 import '../app_time/app_time_access.dart';
 import '../app_time/usage_limit.dart';
 import '../l10n/generated/strings.dart';
+import 'alerts.dart' show requestAlertPermission, openAlertSettings;
 import 'app_limit_editor.dart';
 import 'app_theme.dart';
 import 'work_timer.dart' show formatElapsed;
 
 const _screenTime = OptionalMethodChannel('app.denoti.journal/app-time-limits');
 
-void _error(BuildContext context) {
+void _error(BuildContext context, {String? message, bool settings = false}) {
+  final s = Strings.of(context);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(Strings.of(context).appLimitError)));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message ?? s.appLimitError),
+        action: settings
+            ? SnackBarAction(label: s.settings, onPressed: openAlertSettings)
+            : null,
+      ),
+    );
 }
 
 Future<bool> saveUsageLimit(
   BuildContext context,
   Map<String, Object> settings, {
   bool ios = false,
+  required bool fromEditor,
 }) async {
   try {
     final channel = ios ? _screenTime : AppTimeAccess.channel;
+    final s = Strings.of(context);
+    final lead = settings['notifyBefore'];
+    if (!fromEditor && lead is int && settings['enabled'] == true) {
+      final status = await requestAlertPermission();
+      if (!context.mounted) return false;
+      if (status != 'ok') {
+        final denied = status == 'denied';
+        _error(
+          context,
+          message: denied ? s.alertDenied : s.alertFailed,
+          settings: denied,
+        );
+        return false;
+      }
+    }
     final saved = await channel
-        .invokeMethod<bool>(
-          ios ? 'setUsageLimit' : 'macSetUsageLimit',
-          settings,
-        )
-        .timeout(const Duration(seconds: 3), onTimeout: () => false);
+        .invokeMethod<bool>(ios ? 'setUsageLimit' : 'macSetUsageLimit', {
+          ...settings,
+          if (lead is int) ...{
+            'alertTitle': s.appLimit,
+            'reachedText': s.appLimitReached,
+            if (lead > 0) 'warningText': s.appLimitWarning(lead),
+          },
+        })
+        .timeout(Duration(seconds: ios ? 15 : 3), onTimeout: () => false);
     if (saved == true) return true;
-  } on PlatformException {
-    // Keep the previous settings visible on failure.
+  } on PlatformException catch (e) {
+    if (e.code == 'monitorUnavailable' && context.mounted) {
+      _error(context, message: Strings.of(context).appLimitMonitorError);
+      return false;
+    }
   }
   if (context.mounted) _error(context);
   return false;
@@ -190,6 +222,25 @@ class UsageLimitsPanel extends StatelessWidget {
           style: strong,
         ),
         Text(limitRangeLabel(s, range), style: muted),
+        if (limit.enabled && !ended && limit.notifyBefore != null)
+          Row(
+            children: [
+              Icon(
+                Icons.notifications_active_outlined,
+                size: 16,
+                color: p.accent,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  limit.notifyBefore == 0
+                      ? s.appLimitAtEnd
+                      : s.planMinutesBefore('${limit.notifyBefore}'),
+                  style: muted,
+                ),
+              ),
+            ],
+          ),
         if (!showUsage || ended)
           Text(
             !limit.enabled
@@ -249,8 +300,13 @@ class UsageLimitsPanel extends StatelessWidget {
 }
 
 class ScreenTimeLimits extends StatefulWidget {
-  const ScreenTimeLimits({super.key, required this.today});
+  const ScreenTimeLimits({
+    super.key,
+    required this.today,
+    required this.revision,
+  });
   final DateTime today;
+  final int? revision;
 
   @override
   State<ScreenTimeLimits> createState() => _ScreenTimeLimitsState();
@@ -301,7 +357,7 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
         label: _nativeView(context, id),
         screenTime: true,
       );
-      if (settings != null && mounted) await _save(settings);
+      if (settings != null && mounted) await _save(settings, fromEditor: true);
     } on PlatformException {
       if (mounted) _error(context);
     } finally {
@@ -309,9 +365,17 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
     }
   }
 
-  Future<void> _save(Map<String, Object> settings) async {
+  Future<void> _save(
+    Map<String, Object> settings, {
+    bool fromEditor = false,
+  }) async {
     setState(() => _busy = true);
-    final saved = await saveUsageLimit(context, settings, ios: true);
+    final saved = await saveUsageLimit(
+      context,
+      settings,
+      ios: true,
+      fromEditor: fromEditor,
+    );
     if (!mounted) return;
     if (saved) {
       await _load();
@@ -322,6 +386,7 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.revision == null) return const SizedBox.shrink();
     final s = Strings.of(context);
     if (_failed) {
       return Column(
@@ -332,6 +397,7 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
       );
     }
     return UsageLimitsPanel(
+      key: ValueKey(widget.revision),
       today: widget.today,
       limits: _limits.values,
       busy: _busy,

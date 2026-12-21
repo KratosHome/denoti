@@ -95,6 +95,18 @@ void main() {
     });
   });
 
+  testWidgets('An app limit notification opens Apps only after unlock', (
+    t,
+  ) async {
+    pending = 'apps';
+    await t.open(store);
+    expect(pending, 'apps');
+    expect(_key('app-time-day'), findsNothing);
+    await t.unlock();
+    expect(pending, isNull);
+    expect(_key('app-time-day'), findsOneWidget);
+  });
+
   testWidgets(
     'An earlier journal notification opens its own day after unlock',
     (t) async {

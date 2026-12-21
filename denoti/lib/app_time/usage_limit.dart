@@ -45,12 +45,15 @@ int maxLimitMinutes(UsagePeriod? period, DateTimeRange? custom) =>
     };
 
 final class UsageLimit {
+  static const warningMinutes = [5, 10, 15, 30];
+
   const UsageLimit({
     required this.id,
     required this.minutes,
     required this.enabled,
     this.period,
     this.custom,
+    this.notifyBefore,
     this.name,
     this.usedMs,
   }) : assert((period == null) != (custom == null));
@@ -60,6 +63,8 @@ final class UsageLimit {
   final bool enabled;
   final UsagePeriod? period;
   final DateTimeRange? custom;
+  // Null is silent. Zero only notifies at the limit.
+  final int? notifyBefore;
 
   // Screen Time renders both fields in native views.
   final String? name;
@@ -79,6 +84,7 @@ final class UsageLimit {
     'period': period?.name ?? 'custom',
     'minutes': minutes,
     'enabled': active ?? enabled,
+    'notifyBefore': ?notifyBefore,
     if (custom case final range?) ...{
       'start': _dayNumber(range.start),
       'end': _dayNumber(range.end),
@@ -112,10 +118,17 @@ final class UsageLimit {
             minutes > maxLimitMinutes(period, custom)) {
           continue;
         }
+        final lead = row['notifyBefore'];
         limits[id] = UsageLimit(
           id: id,
           minutes: minutes,
           enabled: enabled,
+          notifyBefore:
+              lead is int &&
+                  lead < minutes &&
+                  (lead == 0 || warningMinutes.contains(lead))
+              ? lead
+              : null,
           period: period,
           custom: custom,
           name: row['name'] as String?,

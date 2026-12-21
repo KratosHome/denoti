@@ -1102,6 +1102,24 @@ class StringsJa extends Strings {
   String get appLimitMax => '上限';
 
   @override
+  String get appLimitAtEnd => '上限に達したとき';
+
+  @override
+  String get appLimitNotifyHint => '時間切れになると通知します。事前に通知を受け取ることもできます。';
+
+  @override
+  String appLimitWarning(int minutes) {
+    return '上限まであと$minutes分です。';
+  }
+
+  @override
+  String get appLimitGoalHint => '7日を超える期間については、このデバイスでは使用時間の確認のみ可能で、通知は届きません。';
+
+  @override
+  String get appLimitMonitorError =>
+      'この制限の通知をオンにできませんでした。別の制限をオフにするか、期間を変更してください。';
+
+  @override
   String get settings => '設定';
 
   @override

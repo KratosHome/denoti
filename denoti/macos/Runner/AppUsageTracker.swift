@@ -1,5 +1,6 @@
 import Cocoa
 import FlutterMacOS
+import UserNotifications
 
 // Close each interval exactly once, even when an activation and a timer coincide.
 struct AppUsageClock {
@@ -72,6 +73,7 @@ final class AppUsageTracker: NSObject {
           guard let args = call.arguments as? [String: Any] else {
             return result(FlutterError(code: "limit", message: nil, details: nil))
           }
+          self.sample()
           try self.database().setLimit(args)
           return result(true)
         }
@@ -202,8 +204,15 @@ final class AppUsageTracker: NSObject {
     guard let span = clock.advance(to: next, now: Date(),
       uptime: ProcessInfo.processInfo.systemUptime, idle: idle) else { return }
     do {
-      try store?.add(bundleID: span.app.id, name: span.app.name, from: span.start, to: span.end,
-                     timers: taskTimers)
+      guard let alert = try store?.add(bundleID: span.app.id, name: span.app.name, from: span.start,
+                                      to: span.end, timers: taskTimers), timer != nil else { return }
+      let content = UNMutableNotificationContent()
+      content.title = "\(alert.title) · \(span.app.name)"
+      content.body = alert.body
+      content.sound = .default
+      let request = UNNotificationRequest(identifier: "denoti.app-limit.\(UUID().uuidString)",
+                                          content: content, trigger: nil)
+      UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
     } catch {
       writeFailed = true
     }

@@ -1155,8 +1155,30 @@ class StringsAr extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'تقييد الوصول';
+
+  @override
+  String get appLimitRestricted => 'الوصول مقيّد';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'سيتاح الوصول مجددًا يوم $date عند منتصف الليل.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'عند نفاد الوقت، ستقيّد ميزة «مدة استخدام الجهاز» الوصول إلى التطبيق.';
+
+  @override
+  String get appLimitAlertsOnly => 'إشعارات فقط';
+
+  @override
+  String get appLimitRestrictError =>
+      'تعذّر إعداد التقييد. تحقّق من الإذن بالوصول إلى «مدة استخدام الجهاز» وحاول مرة أخرى.';
+
+  @override
   String get appLimitGoalHint =>
-      'للفترات التي تتجاوز 7 أيام، يتيح هذا الجهاز عرض وقت الاستخدام فقط من دون إشعارات.';
+      'للفترات التي تتجاوز 7 أيام، يتيح هذا الجهاز عرض وقت الاستخدام فقط من دون إشعارات أو حظر للتطبيق.';
 
   @override
   String get appLimitMonitorError =>

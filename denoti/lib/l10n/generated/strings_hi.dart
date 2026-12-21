@@ -1168,8 +1168,30 @@ class StringsHi extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'ऐक्सेस सीमित करें';
+
+  @override
+  String get appLimitRestricted => 'ऐक्सेस सीमित है';
+
+  @override
+  String appLimitRestore(String date) {
+    return '$date को रात 12 बजे से ऐप फिर से इस्तेमाल कर सकेंगे।';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'समय खत्म होने पर स्क्रीन टाइम इस ऐप का ऐक्सेस रोक देगा।';
+
+  @override
+  String get appLimitAlertsOnly => 'सिर्फ़ सूचनाएँ';
+
+  @override
+  String get appLimitRestrictError =>
+      'ऐक्सेस सीमित नहीं किया जा सका। स्क्रीन टाइम की अनुमति जाँचें और फिर से कोशिश करें।';
+
+  @override
   String get appLimitGoalHint =>
-      '7 दिनों से लंबी अवधि के लिए इस डिवाइस पर सिर्फ़ इस्तेमाल का समय दिखता है। सूचनाएँ नहीं मिलतीं।';
+      '7 दिनों से लंबी अवधि के लिए इस डिवाइस पर सिर्फ़ इस्तेमाल का समय दिखता है। न तो सूचनाएँ मिलती हैं और न ही ऐप ब्लॉक होता है।';
 
   @override
   String get appLimitMonitorError =>

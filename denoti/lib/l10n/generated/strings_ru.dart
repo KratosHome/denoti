@@ -1169,8 +1169,30 @@ class StringsRu extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Ограничить доступ';
+
+  @override
+  String get appLimitRestricted => 'Доступ ограничен';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'Доступ восстановится $date в 00:00.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Когда время закончится, «Экранное время» заблокирует доступ к приложению.';
+
+  @override
+  String get appLimitAlertsOnly => 'Только уведомления';
+
+  @override
+  String get appLimitRestrictError =>
+      'Не удалось настроить ограничение. Проверь доступ к экранному времени и попробуй ещё раз.';
+
+  @override
   String get appLimitGoalHint =>
-      'Для периодов дольше 7 дней на этом устройстве доступен только просмотр времени без уведомлений.';
+      'Для периодов дольше 7 дней на этом устройстве доступен только просмотр времени без уведомлений и блокировки приложения.';
 
   @override
   String get appLimitMonitorError =>

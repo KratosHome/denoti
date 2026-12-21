@@ -1176,8 +1176,30 @@ class StringsNl extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Toegang beperken';
+
+  @override
+  String get appLimitRestricted => 'Toegang beperkt';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'Je kunt de app op $date om 00.00 uur weer gebruiken.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Als de tijd om is, blokkeert Schermtijd de toegang tot de app.';
+
+  @override
+  String get appLimitAlertsOnly => 'Alleen meldingen';
+
+  @override
+  String get appLimitRestrictError =>
+      'Kan de beperking niet instellen. Controleer de toegang tot Schermtijd en probeer het opnieuw.';
+
+  @override
   String get appLimitGoalHint =>
-      'Voor periodes langer dan 7 dagen toont dit apparaat alleen de gebruiksduur en stuurt het geen meldingen.';
+      'Voor periodes langer dan 7 dagen toont dit apparaat alleen de gebruiksduur. Het stuurt geen meldingen en blokkeert de app niet.';
 
   @override
   String get appLimitMonitorError =>

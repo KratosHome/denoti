@@ -410,7 +410,20 @@
       }
     }
   },
-  "appLimitGoalHint": "For periods longer than 7 days, this device shows usage time only. Notifications aren’t available.",
+  "appLimitRestrict": "Restrict access",
+  "appLimitRestricted": "Access restricted",
+  "appLimitRestore": "You can use the app again on {date} at 12:00 AM.",
+  "@appLimitRestore": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "appLimitRestrictHint": "When time runs out, Screen Time will block access to the app.",
+  "appLimitAlertsOnly": "Notifications only",
+  "appLimitRestrictError": "Couldn’t set the restriction. Check Screen Time access and try again.",
+  "appLimitGoalHint": "For periods longer than 7 days, this device only shows usage time. It won’t send notifications or block the app.",
   "appLimitMonitorError": "Couldn’t enable notifications for this limit. Try turning off another limit or changing the period.",
   "settings": "Settings",
   "settingsJournal": "My journal",

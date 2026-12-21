@@ -38,7 +38,10 @@ import Foundation
 
     let data = try PropertyListEncoder().encode(alert(10, "custom", days: 2))
     precondition(data.range(of: Data("never-share-token".utf8)) == nil)
+    // The previous build stored only notification settings, with no restriction flag.
+    precondition(data.range(of: Data("restrictAccess".utf8)) == nil)
     let custom = try PropertyListDecoder().decode(LimitAlert.self, from: data)
+    precondition(custom.restrictionKey(at: first) == nil && custom.before == 10)
     precondition(!custom.interval.repeats && custom.interval.start.day == 31 && custom.interval.end.day == 1)
     precondition(!custom.hasEnded(at: next) && custom.hasEnded(at: date(2027, 1, 2)))
     for day in [first, next] {
@@ -52,6 +55,42 @@ import Foundation
     precondition((try? alert(5, minutes: 5)) == nil)
     precondition((try? alert(5, "custom", days: 8)) == nil)
     precondition((try? alert(0, "month", days: 31)) == nil)
-    print("iOS alert schedules, settings and duplicate suppression passed")
+
+    func restriction(_ period: String, days: Int, minutes: Int = 60, withAlert: Bool = false) throws -> LimitAlert {
+      var fields: [String: Any] = ["restrictAccess": true]
+      if withAlert {
+        fields["notifyBefore"] = 5
+        fields["alertTitle"] = "Limit"
+        fields["warningText"] = "Warning"
+        fields["reachedText"] = "Reached"
+      }
+      return try LimitAlert(fields: fields, period: period, minutes: minutes,
+                            start: period == "custom" ? 20261231 : nil,
+                            end: period == "custom" ? 20270101 : nil, days: days)
+    }
+    let silent = try restriction("day", days: 1)
+    precondition(silent.restrictionKey(at: first) != nil && silent.before == nil)
+    precondition(silent.delivery(event: silent.event, warning: false, previous: nil, now: first) == nil)
+    precondition(silent.restrictionKey(at: first) != silent.restrictionKey(at: next))
+    let both = try restriction("day", days: 1, withAlert: true)
+    precondition(both.restrictionKey(at: first) == silent.restrictionKey(at: first))
+    precondition(both.delivery(event: both.event, warning: false, previous: nil, now: first)?.body == "Reached")
+    let longer = try restriction("day", days: 1, minutes: 120)
+    precondition(silent.restrictionKey(at: first) != longer.restrictionKey(at: first))
+    let weekly = try restriction("week", days: 7)
+    precondition(weekly.restrictionKey(at: first) == weekly.restrictionKey(at: date(2027, 1, 3)))
+    precondition(weekly.restrictionKey(at: first) != weekly.restrictionKey(at: date(2027, 1, 4)))
+    let bounded = try restriction("custom", days: 2)
+    precondition(bounded.restrictionKey(at: first) != nil)
+    precondition(bounded.restrictionKey(at: first) == bounded.restrictionKey(at: next))
+    precondition(bounded.restrictionKey(at: date(2026, 12, 30)) == nil)
+    precondition(bounded.restrictionKey(at: date(2027, 1, 2)) == nil)
+    precondition((try? restriction("month", days: 31)) == nil)
+    precondition((try? restriction("custom", days: 8)) == nil)
+    for invalid in [1 as Any, "true", false] {
+      precondition((try? LimitAlert(fields: ["restrictAccess": invalid], period: "day", minutes: 60,
+                                    start: nil, end: nil, days: 1)) == nil)
+    }
+    print("iOS alerts, optional restrictions and calendar resets passed")
   }
 }

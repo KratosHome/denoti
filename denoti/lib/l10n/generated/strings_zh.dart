@@ -1096,7 +1096,27 @@ class StringsZh extends Strings {
   }
 
   @override
-  String get appLimitGoalHint => '对于超过7天的时段，此设备仅显示使用时间，不会发送通知。';
+  String get appLimitRestrict => '限制访问';
+
+  @override
+  String get appLimitRestricted => '访问受限';
+
+  @override
+  String appLimitRestore(String date) {
+    return '你可以在$date零点后重新使用此 App。';
+  }
+
+  @override
+  String get appLimitRestrictHint => '时间用完后，“屏幕使用时间”会阻止你访问此 App。';
+
+  @override
+  String get appLimitAlertsOnly => '仅通知';
+
+  @override
+  String get appLimitRestrictError => '无法设置限制。请检查“屏幕使用时间”的访问权限，然后重试。';
+
+  @override
+  String get appLimitGoalHint => '对于超过7天的时段，此设备仅显示使用时间，不会发送通知或阻止你使用此 App。';
 
   @override
   String get appLimitMonitorError => '无法为此限额启用通知。请尝试关闭其他限额或更改时段。';

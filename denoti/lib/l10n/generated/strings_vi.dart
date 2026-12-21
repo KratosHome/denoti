@@ -1167,8 +1167,30 @@ class StringsVi extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Giới hạn quyền truy cập';
+
+  @override
+  String get appLimitRestricted => 'Quyền truy cập bị giới hạn';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'Bạn có thể dùng lại ứng dụng vào 00:00 ngày $date.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Khi hết giờ, Thời gian sử dụng sẽ chặn quyền truy cập vào ứng dụng.';
+
+  @override
+  String get appLimitAlertsOnly => 'Chỉ thông báo';
+
+  @override
+  String get appLimitRestrictError =>
+      'Không thể thiết lập giới hạn truy cập. Hãy kiểm tra quyền truy cập Thời gian sử dụng rồi thử lại.';
+
+  @override
   String get appLimitGoalHint =>
-      'Với khoảng thời gian dài hơn 7 ngày, thiết bị này chỉ hiển thị thời gian sử dụng và không gửi thông báo.';
+      'Với khoảng thời gian dài hơn 7 ngày, thiết bị này chỉ hiển thị thời gian sử dụng, không gửi thông báo hoặc chặn ứng dụng.';
 
   @override
   String get appLimitMonitorError =>

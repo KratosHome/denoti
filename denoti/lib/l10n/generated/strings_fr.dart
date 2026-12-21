@@ -1173,8 +1173,30 @@ class StringsFr extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Limiter l’accès';
+
+  @override
+  String get appLimitRestricted => 'Accès limité';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'Tu pourras à nouveau utiliser l’app le $date à 00 h 00.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Une fois la durée écoulée, Temps d’écran bloquera l’accès à l’app.';
+
+  @override
+  String get appLimitAlertsOnly => 'Notifications uniquement';
+
+  @override
+  String get appLimitRestrictError =>
+      'Impossible de configurer la restriction. Vérifie l’accès à Temps d’écran et réessaie.';
+
+  @override
   String get appLimitGoalHint =>
-      'Pour les périodes de plus de 7 jours, cet appareil affiche uniquement le temps d’utilisation, sans envoyer de notifications.';
+      'Pour les périodes de plus de 7 jours, cet appareil affiche uniquement le temps d’utilisation, sans envoyer de notifications ni bloquer l’app.';
 
   @override
   String get appLimitMonitorError =>

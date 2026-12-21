@@ -2254,10 +2254,46 @@ abstract class Strings {
   /// **'You have {minutes} min left before you reach your limit.'**
   String appLimitWarning(int minutes);
 
+  /// No description provided for @appLimitRestrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Restrict access'**
+  String get appLimitRestrict;
+
+  /// No description provided for @appLimitRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Access restricted'**
+  String get appLimitRestricted;
+
+  /// No description provided for @appLimitRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use the app again on {date} at 12:00 AM.'**
+  String appLimitRestore(String date);
+
+  /// No description provided for @appLimitRestrictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When time runs out, Screen Time will block access to the app.'**
+  String get appLimitRestrictHint;
+
+  /// No description provided for @appLimitAlertsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications only'**
+  String get appLimitAlertsOnly;
+
+  /// No description provided for @appLimitRestrictError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t set the restriction. Check Screen Time access and try again.'**
+  String get appLimitRestrictError;
+
   /// No description provided for @appLimitGoalHint.
   ///
   /// In en, this message translates to:
-  /// **'For periods longer than 7 days, this device shows usage time only. Notifications aren’t available.'**
+  /// **'For periods longer than 7 days, this device only shows usage time. It won’t send notifications or block the app.'**
   String get appLimitGoalHint;
 
   /// No description provided for @appLimitMonitorError.

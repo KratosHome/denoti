@@ -1164,8 +1164,30 @@ class StringsTr extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Erişimi kısıtla';
+
+  @override
+  String get appLimitRestricted => 'Erişim kısıtlandı';
+
+  @override
+  String appLimitRestore(String date) {
+    return '$date günü saat 00.00’da uygulamayı tekrar kullanabilirsin.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Süre dolduğunda Ekran Süresi uygulamaya erişimi engeller.';
+
+  @override
+  String get appLimitAlertsOnly => 'Yalnızca bildirimler';
+
+  @override
+  String get appLimitRestrictError =>
+      'Kısıtlama ayarlanamadı. Ekran Süresi erişimini kontrol edip tekrar dene.';
+
+  @override
   String get appLimitGoalHint =>
-      '7 günden uzun dönemlerde bu cihaz yalnızca kullanım süresini gösterir ve bildirim göndermez.';
+      '7 günden uzun dönemlerde bu cihaz yalnızca kullanım süresini gösterir. Bildirim göndermez ve uygulamayı engellemez.';
 
   @override
   String get appLimitMonitorError =>

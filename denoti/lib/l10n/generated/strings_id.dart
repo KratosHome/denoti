@@ -1169,8 +1169,30 @@ class StringsId extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Batasi akses';
+
+  @override
+  String get appLimitRestricted => 'Akses dibatasi';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'Aplikasi bisa digunakan lagi pada $date pukul 00.00.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Saat waktu habis, Durasi Layar akan memblokir akses ke aplikasi ini.';
+
+  @override
+  String get appLimitAlertsOnly => 'Hanya notifikasi';
+
+  @override
+  String get appLimitRestrictError =>
+      'Pembatasan tidak dapat diatur. Periksa izin akses ke Durasi Layar dan coba lagi.';
+
+  @override
   String get appLimitGoalHint =>
-      'Untuk periode lebih dari 7 hari, perangkat ini hanya menampilkan waktu penggunaan tanpa mengirim notifikasi.';
+      'Untuk periode lebih dari 7 hari, perangkat ini hanya menampilkan waktu penggunaan tanpa mengirim notifikasi atau memblokir aplikasi.';
 
   @override
   String get appLimitMonitorError =>

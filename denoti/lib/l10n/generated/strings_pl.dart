@@ -1172,8 +1172,30 @@ class StringsPl extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Ogranicz dostęp';
+
+  @override
+  String get appLimitRestricted => 'Dostęp ograniczony';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'Dostęp zostanie przywrócony $date o 00:00.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Po upływie limitu funkcja Czas przed ekranem zablokuje dostęp do aplikacji.';
+
+  @override
+  String get appLimitAlertsOnly => 'Tylko powiadomienia';
+
+  @override
+  String get appLimitRestrictError =>
+      'Nie udało się ustawić ograniczenia. Sprawdź dostęp do funkcji Czas przed ekranem i spróbuj ponownie.';
+
+  @override
   String get appLimitGoalHint =>
-      'Dla okresów dłuższych niż 7 dni to urządzenie pokazuje tylko czas korzystania z aplikacji i nie wysyła powiadomień.';
+      'Dla okresów dłuższych niż 7 dni to urządzenie pokazuje tylko czas korzystania z aplikacji. Nie wysyła powiadomień ani nie blokuje aplikacji.';
 
   @override
   String get appLimitMonitorError =>

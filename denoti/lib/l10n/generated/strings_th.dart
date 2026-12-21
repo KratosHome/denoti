@@ -1160,8 +1160,30 @@ class StringsTh extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'จำกัดการเข้าถึง';
+
+  @override
+  String get appLimitRestricted => 'จำกัดการเข้าถึงแล้ว';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'คุณจะใช้แอปได้อีกครั้งในวันที่ $date เวลา 00:00 น.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'เมื่อหมดเวลา เวลาหน้าจอจะบล็อกการเข้าถึงแอปนี้';
+
+  @override
+  String get appLimitAlertsOnly => 'แจ้งเตือนเท่านั้น';
+
+  @override
+  String get appLimitRestrictError =>
+      'ตั้งค่าการจำกัดไม่ได้ โปรดตรวจสอบสิทธิ์เข้าถึงเวลาหน้าจอแล้วลองอีกครั้ง';
+
+  @override
   String get appLimitGoalHint =>
-      'สำหรับช่วงเวลาที่นานกว่า 7 วัน อุปกรณ์นี้จะแสดงเฉพาะเวลาใช้งานและจะไม่ส่งการแจ้งเตือน';
+      'สำหรับช่วงเวลาที่นานกว่า 7 วัน อุปกรณ์นี้จะแสดงเฉพาะเวลาใช้งาน โดยไม่ส่งการแจ้งเตือนหรือบล็อกแอป';
 
   @override
   String get appLimitMonitorError =>

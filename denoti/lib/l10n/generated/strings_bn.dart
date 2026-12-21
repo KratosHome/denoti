@@ -1165,8 +1165,30 @@ class StringsBn extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'অ্যাক্সেস সীমিত করুন';
+
+  @override
+  String get appLimitRestricted => 'অ্যাক্সেস সীমিত';
+
+  @override
+  String appLimitRestore(String date) {
+    return '$date রাত ১২টা থেকে আবার অ্যাপটি ব্যবহার করতে পারবেন।';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'সময় শেষ হলে স্ক্রিন টাইম অ্যাপটির অ্যাক্সেস সীমিত করবে।';
+
+  @override
+  String get appLimitAlertsOnly => 'শুধু বিজ্ঞপ্তি';
+
+  @override
+  String get appLimitRestrictError =>
+      'অ্যাক্সেস সীমিত করা যায়নি। স্ক্রিন টাইমের অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।';
+
+  @override
   String get appLimitGoalHint =>
-      '৭ দিনের বেশি সময়ের জন্য এই ডিভাইসে শুধু ব্যবহারের সময় দেখা যায়। কোনো বিজ্ঞপ্তি আসে না।';
+      '৭ দিনের বেশি সময়ের জন্য এই ডিভাইসে শুধু ব্যবহারের সময় দেখা যায়। বিজ্ঞপ্তি আসবে না এবং অ্যাপও ব্লক হবে না।';
 
   @override
   String get appLimitMonitorError =>

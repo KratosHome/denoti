@@ -54,6 +54,8 @@ final class UsageLimit {
     this.period,
     this.custom,
     this.notifyBefore,
+    this.restrictAccess = false,
+    this.restricted = false,
     this.name,
     this.usedMs,
   }) : assert((period == null) != (custom == null));
@@ -65,6 +67,9 @@ final class UsageLimit {
   final DateTimeRange? custom;
   // Null is silent. Zero only notifies at the limit.
   final int? notifyBefore;
+  // Only Screen Time can confirm that a configured restriction is active.
+  final bool restrictAccess;
+  final bool restricted;
 
   // Screen Time renders both fields in native views.
   final String? name;
@@ -85,6 +90,7 @@ final class UsageLimit {
     'minutes': minutes,
     'enabled': active ?? enabled,
     'notifyBefore': ?notifyBefore,
+    if (restrictAccess) 'restrictAccess': true,
     if (custom case final range?) ...{
       'start': _dayNumber(range.start),
       'end': _dayNumber(range.end),
@@ -123,6 +129,8 @@ final class UsageLimit {
           id: id,
           minutes: minutes,
           enabled: enabled,
+          restrictAccess: row['restrictAccess'] == true,
+          restricted: row['restricted'] == true,
           notifyBefore:
               lead is int &&
                   lead < minutes &&

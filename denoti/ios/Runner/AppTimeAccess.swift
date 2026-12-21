@@ -14,13 +14,16 @@ import UserNotifications
     guard #available(iOS 16.0, *), !ProcessInfo.processInfo.isiOSAppOnMac,
           Bundle.main.url(forResource: "AppUsageReport", withExtension: "appex", subdirectory: "Extensions") != nil
     else { return }
+    if status() == "denied" { AppUsageLimits.revokeRestrictions() }
     registrar.register(AppUsageReportFactory(), withId: "app.denoti.journal/app-usage-report")
     registrar.register(AppUsageReportFactory(label: true), withId: "app.denoti.journal/app-limit-label")
     let channel = FlutterMethodChannel(name: "app.denoti.journal/app-time", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { call, result in
       switch call.method {
       case "screenTimeStatus":
-        result(status())
+        let access = status()
+        if access == "denied" { AppUsageLimits.revokeRestrictions() }
+        result(access)
       case "requestScreenTime":
         Task { @MainActor in result(await request()) }
       default:
@@ -178,7 +181,7 @@ private struct UsageLimit: Codable {
   let app: ApplicationToken
   let period: String
   let minutes: Int
-  let enabled: Bool
+  var enabled: Bool
   let start: Int?
   let end: Int?
   let alert: LimitAlert?
@@ -188,6 +191,12 @@ private struct UsageLimit: Codable {
     fields["start"] = start
     fields["end"] = end
     fields["notifyBefore"] = alert?.before
+    if alert?.restrictAccess == true {
+      fields["restrictAccess"] = true
+      if enabled, let shield = LimitShield(LimitAlert.prefix + id) {
+        fields["restricted"] = shield.reconcile(alert)
+      }
+    }
     return fields
   }
 
@@ -220,17 +229,23 @@ private struct UsageLimit: Codable {
     default: return nil
     }
     guard minutes <= days * 1440 else { return nil }
-    alert = fields["notifyBefore"] == nil ? nil : try LimitAlert(
-      fields: fields, period: period, minutes: minutes, start: start, end: end, days: days)
+    if fields["restrictAccess"] as? Bool == true,
+       let ownID = Bundle.main.bundleIdentifier, Application(bundleIdentifier: ownID).token == app {
+      throw LimitAlert.Failure.unavailable
+    }
+    alert = fields["notifyBefore"] == nil && fields["restrictAccess"] == nil ? nil :
+      try LimitAlert(fields: fields, period: period, minutes: minutes, start: start, end: end, days: days)
   }
 
-  static func monitor(id: String, limit: UsageLimit?) throws {
+  static func monitor(id: String, old: UsageLimit?, limit: UsageLimit?) throws {
     let activity = DeviceActivityName(LimitAlert.prefix + id)
     let center = DeviceActivityCenter()
     let url = LimitAlert.file(for: activity.rawValue)
     let notifications = UNUserNotificationCenter.current()
+    let wasRestricted = old?.alert?.restrictAccess == true
     guard let limit, limit.enabled, let alert = limit.alert, !alert.hasEnded(at: Date()) else {
       if let url { try? FileManager.default.removeItem(at: url) }
+      if wasRestricted { LimitShield(activity.rawValue)?.clear() }
       center.stopMonitoring([activity])
       notifications.removePendingNotificationRequests(withIdentifiers: [activity.rawValue])
       return
@@ -239,8 +254,9 @@ private struct UsageLimit: Codable {
           FileManager.default.fileExists(atPath: plugins.appendingPathComponent("AppLimitMonitor.appex").path)
     else { throw LimitAlert.Failure.unavailable }
     let interval = alert.interval
+    let lead = alert.before ?? 0
     let schedule = DeviceActivitySchedule(intervalStart: interval.start, intervalEnd: interval.end,
-      repeats: interval.repeats, warningTime: alert.before == 0 ? nil : DateComponents(minute: alert.before))
+      repeats: interval.repeats, warningTime: lead == 0 ? nil : DateComponents(minute: lead))
     let threshold = DateComponents(minute: limit.minutes)
     let event: DeviceActivityEvent
     if #available(iOS 17.4, *) {
@@ -254,6 +270,7 @@ private struct UsageLimit: Codable {
     notifications.removePendingNotificationRequests(withIdentifiers: [activity.rawValue])
     do {
       try center.startMonitoring(activity, during: schedule, events: [.init(alert.event): event])
+      if wasRestricted { LimitShield(activity.rawValue)?.reconcile(alert) }
     } catch {
       if let previous { try previous.write(to: url, options: .atomic) }
       else { try? FileManager.default.removeItem(at: url) }
@@ -274,6 +291,23 @@ private struct UsageLimit: Codable {
     return try PropertyListDecoder().decode([UsageLimit].self, from: data)
   }
 
+  static func revokeRestrictions() {
+    pending = nil
+    guard var limits = try? load() else { return }
+    var activities = [DeviceActivityName]()
+    for index in limits.indices where limits[index].enabled && limits[index].alert?.restrictAccess == true {
+      let name = LimitAlert.prefix + limits[index].id
+      limits[index].enabled = false
+      if let url = LimitAlert.file(for: name) { try? FileManager.default.removeItem(at: url) }
+      LimitShield(name)?.clear()
+      activities.append(.init(name))
+    }
+    guard !activities.isEmpty else { return }
+    if let data = try? PropertyListEncoder().encode(limits) { UserDefaults.standard.set(data, forKey: key) }
+    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: activities.map(\.rawValue))
+    Task.detached { DeviceActivityCenter().stopMonitoring(activities) }
+  }
+
   static func token(for id: String) -> ApplicationToken? {
     if let pending, pending.id == id { return pending.app }
     return try? load().first { $0.id == id }?.app
@@ -289,7 +323,9 @@ private struct UsageLimit: Codable {
       result(FlutterError(code: "busy", message: nil, details: nil))
       return
     }
-    let unavailable = FlutterError(code: "monitorUnavailable", message: nil, details: nil)
+    let restrict = (call.arguments as? [String: Any])?["restrictAccess"] as? Bool == true
+    let unavailable = FlutterError(code: restrict ? "restrictionUnavailable" : "monitorUnavailable",
+                                   message: nil, details: nil)
     do {
       var limits = try load()
       switch call.method {
@@ -337,7 +373,7 @@ private struct UsageLimit: Codable {
           if old?.alert != nil || new?.alert != nil {
             do {
               try await Task.detached(priority: .userInitiated) {
-                try UsageLimit.monitor(id: id, limit: new)
+                try UsageLimit.monitor(id: id, old: old, limit: new)
               }.value
             } catch {
               result(unavailable)
@@ -345,6 +381,11 @@ private struct UsageLimit: Codable {
             }
           }
           UserDefaults.standard.set(data, forKey: key)
+          if AppTimeAccess.status() == "denied" {
+            revokeRestrictions()
+            result(unavailable)
+            return
+          }
           if pending?.id == id { pending = nil }
           result(true)
         }

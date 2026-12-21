@@ -136,6 +136,47 @@ void main() {
     return calls;
   }
 
+  List<Map> mockScreenTime(WidgetTester t, {bool unavailable = false}) {
+    final messenger = t.binding.defaultBinaryMessenger;
+    final writes = <Map>[];
+    messenger.setMockMethodCallHandler(
+      SystemChannels.platform_views,
+      (_) async => null,
+    );
+    messenger.setMockMethodCallHandler(
+      AppTimeAccess.channel,
+      (_) async => 'approved',
+    );
+    messenger.setMockMethodCallHandler(
+      AppTimeAccess.links,
+      (_) async => <String, int>{},
+    );
+    messenger.setMockMethodCallHandler(limitChannel, (call) async {
+      if (call.method == 'usageLimits') {
+        final saved = writes.isEmpty ? daily : writes.last;
+        return [
+          {
+            ...saved,
+            if (saved['restrictAccess'] == true && saved['enabled'] == true)
+              'restricted': true,
+          },
+        ];
+      }
+      expect(call.method, 'setUsageLimit');
+      final args = call.arguments as Map;
+      if (unavailable) {
+        throw PlatformException(
+          code: args['restrictAccess'] == true
+              ? 'restrictionUnavailable'
+              : 'monitorUnavailable',
+        );
+      }
+      writes.add(args);
+      return true;
+    });
+    return writes;
+  }
+
   testWidgets(
     'Mac warnings are opt-in and survive disabling and resuming a limit',
     (t) async {
@@ -145,8 +186,10 @@ void main() {
       mockMac(t, writes, saved: daily);
       await open(t);
       await t.choose('app-limit-edit-browser');
+      expect(_key('app-limit-restrict'), findsNothing);
       expect(_key('app-limit-before-0'), findsNothing);
       await t.choose('app-limit-alerts');
+      expect(_key('app-limit-restrict'), findsNothing);
       expect(t.widget<ChoiceChip>(_key('app-limit-before-0')).selected, isTrue);
       for (final minutes in [5, 10, 15, 30]) {
         expect(_key('app-limit-before-$minutes'), findsOneWidget);
@@ -391,38 +434,51 @@ void main() {
   }, variant: mac);
 
   testWidgets(
-    'Screen Time keeps an edit across the permission prompt and clears alerts for long goals',
+    'Screen Time can restrict access without asking for notifications',
+    (t) async {
+      final writes = mockScreenTime(t);
+      final permissions = mockPermissions(t, status: 'denied');
+      final restricted = {...daily, 'restrictAccess': true};
+      final status = find.textContaining(StringsUk().appLimitRestricted);
+      await open(t);
+      await t.choose('app-limit-edit-browser');
+      final toggle = _key('app-limit-restrict');
+      expect(t.widget<SwitchListTile>(toggle).value, isFalse);
+      await t.choose('app-limit-restrict');
+      await t.choose('app-limit-save');
+      expect(writes.single, restricted);
+      expect(status, findsOneWidget);
+      await t.choose('app-limit-toggle-browser');
+      expect(writes.last, {...restricted, 'enabled': false});
+      expect(status, findsNothing);
+      await t.choose('app-limit-toggle-browser');
+      expect(writes.last, restricted);
+      await t.choose('app-limit-edit-browser');
+      expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+      await t.choose('app-limit-restrict');
+      await t.choose('app-limit-save');
+      expect(writes.last, daily);
+      expect(status, findsNothing);
+      expect(permissions, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'Screen Time keeps alerts and restrictions across authorization and drops both for long goals',
     (t) async {
       final messenger = t.binding.defaultBinaryMessenger;
       final permission = Completer<String>();
-      final writes = <Map>[];
-      messenger.setMockMethodCallHandler(
-        SystemChannels.platform_views,
-        (_) async => null,
-      );
-      messenger.setMockMethodCallHandler(
-        AppTimeAccess.channel,
-        (_) async => 'approved',
-      );
-      messenger.setMockMethodCallHandler(
-        AppTimeAccess.links,
-        (_) async => <String, int>{},
-      );
+      final writes = mockScreenTime(t);
       messenger.setMockMethodCallHandler(alertsChannel, (call) {
         expect(call.method, 'requestPermission');
         return permission.future;
       });
-      messenger.setMockMethodCallHandler(limitChannel, (call) async {
-        if (call.method == 'usageLimits') {
-          return [writes.isEmpty ? daily : writes.last];
-        }
-        expect(call.method, 'setUsageLimit');
-        writes.add(call.arguments as Map);
-        return true;
-      });
       await open(t);
       await t.choose('app-limit-edit-browser');
       await t.choose('app-limit-period-week');
+      await t.choose('app-limit-restrict');
       await t.choose('app-limit-alerts');
       await t.choose('app-limit-before-15');
       await t.tap(_key('app-limit-save'));
@@ -436,9 +492,11 @@ void main() {
       await t.pumpAndSettle();
       expect(writes.single['period'], 'week');
       expect(writes.single['notifyBefore'], 15);
+      expect(writes.single['restrictAccess'], isTrue);
       await t.choose('app-limit-edit-browser');
       await t.choose('app-limit-period-month');
       expect(_key('app-limit-alerts'), findsNothing);
+      expect(_key('app-limit-restrict'), findsNothing);
       expect(find.text(StringsUk().appLimitGoalHint), findsOneWidget);
       await t.choose('app-limit-save');
       expect(writes.last, {...daily, 'period': 'month'});
@@ -450,25 +508,8 @@ void main() {
   testWidgets(
     'Screen Time retains the previous limit when monitoring is unavailable',
     (t) async {
-      final messenger = t.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(
-        SystemChannels.platform_views,
-        (_) async => null,
-      );
-      messenger.setMockMethodCallHandler(
-        AppTimeAccess.channel,
-        (_) async => 'approved',
-      );
-      messenger.setMockMethodCallHandler(
-        AppTimeAccess.links,
-        (_) async => <String, int>{},
-      );
+      mockScreenTime(t, unavailable: true);
       mockPermissions(t);
-      messenger.setMockMethodCallHandler(limitChannel, (call) async {
-        if (call.method == 'usageLimits') return [daily];
-        expect(call.method, 'setUsageLimit');
-        throw PlatformException(code: 'monitorUnavailable');
-      });
       await open(t);
       await t.choose('app-limit-edit-browser');
       await t.choose('app-limit-alerts');
@@ -476,6 +517,39 @@ void main() {
       expect(find.text(StringsUk().appLimitMonitorError), findsOneWidget);
       await t.choose('app-limit-edit-browser');
       expect(_key('app-limit-before-0'), findsNothing);
+      await t.choose('app-limit-restrict');
+      await t.choose('app-limit-save');
+      expect(find.text(StringsUk().appLimitRestrictError), findsOneWidget);
+      await t.choose('app-limit-edit-browser');
+      expect(
+        t.widget<SwitchListTile>(_key('app-limit-restrict')).value,
+        isFalse,
+      );
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'Screen Time allows only unexpired custom restrictions up to seven days',
+    (t) async {
+      mockScreenTime(t);
+      await open(t);
+      await t.choose('app-limit-edit-browser');
+      await t.choose('app-limit-period-custom');
+      expect(_key('app-limit-restrict'), findsOneWidget);
+      for (final range in [
+        DateTimeRange(start: today, end: DateTime(2027, 1, 5)),
+        DateTimeRange(
+          start: DateTime(2026, 12, 27),
+          end: DateTime(2026, 12, 28),
+        ),
+      ]) {
+        await t.choose('app-limit-range');
+        Navigator.pop(t.element(find.byType(DateRangePickerDialog)), range);
+        await t.pumpAndSettle();
+        expect(_key('app-limit-restrict'), findsNothing);
+      }
       await t.pumpWidget(const SizedBox.shrink());
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),

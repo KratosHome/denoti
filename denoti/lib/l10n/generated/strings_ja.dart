@@ -1113,7 +1113,29 @@ class StringsJa extends Strings {
   }
 
   @override
-  String get appLimitGoalHint => '7日を超える期間については、このデバイスでは使用時間の確認のみ可能で、通知は届きません。';
+  String get appLimitRestrict => 'アクセスを制限';
+
+  @override
+  String get appLimitRestricted => 'アクセス制限中';
+
+  @override
+  String appLimitRestore(String date) {
+    return '$dateの午前0時から再び使用できます。';
+  }
+
+  @override
+  String get appLimitRestrictHint => '時間切れになると、スクリーンタイムがこのアプリへのアクセスを制限します。';
+
+  @override
+  String get appLimitAlertsOnly => '通知のみ';
+
+  @override
+  String get appLimitRestrictError =>
+      '制限を設定できませんでした。スクリーンタイムへのアクセス権を確認してから、もう一度お試しください。';
+
+  @override
+  String get appLimitGoalHint =>
+      '7日を超える期間については、このデバイスでは使用時間の確認のみ可能です。通知やアプリのブロックは行われません。';
 
   @override
   String get appLimitMonitorError =>

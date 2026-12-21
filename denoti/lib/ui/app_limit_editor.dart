@@ -24,6 +24,10 @@ String limitRangeLabel(Strings s, DateTimeRange range) {
   return '${first.format(range.start)} – ${date.format(range.end)}';
 }
 
+String accessRestoredLabel(Strings s, DateTime end) => s.appLimitRestore(
+  DateFormat.yMMMd(s.localeName).format(DateUtils.addDaysToDate(end, 1)),
+);
+
 Future<Map<String, Object>?> editUsageLimit(
   BuildContext context, {
   required String id,
@@ -63,6 +67,7 @@ class _LimitEditor extends StatefulWidget {
 
 class _LimitEditorState extends State<_LimitEditor> {
   late int? _notifyBefore = widget.initial?.notifyBefore;
+  late bool _restrictAccess = widget.initial?.restrictAccess ?? false;
   bool _asking = false;
   String? _permissionError;
   late UsagePeriod? _period = widget.initial == null
@@ -115,22 +120,26 @@ class _LimitEditorState extends State<_LimitEditor> {
     final valid = m < 60 && total > 0 && total <= max;
     final goal = widget.screenTime && max > 7 * Duration.minutesPerDay;
     final ended = _period == null && _custom.end.isBefore(widget.today);
+    final canRestrict = widget.screenTime && !goal && !ended;
+    final restrict = canRestrict && _restrictAccess;
     final lead = goal || ended || _notifyBefore == null
         ? null
         : _notifyBefore! < total
         ? _notifyBefore!
         : 0;
 
+    final limit = UsageLimit(
+      id: widget.id,
+      period: _period,
+      minutes: total,
+      enabled: widget.initial?.enabled ?? true,
+      custom: _period == null ? _custom : null,
+      notifyBefore: lead,
+      restrictAccess: restrict,
+    );
+
     Future<void> save() async {
       if (!valid || _asking) return;
-      final limit = UsageLimit(
-        id: widget.id,
-        period: _period,
-        minutes: total,
-        enabled: widget.initial?.enabled ?? true,
-        custom: _period == null ? _custom : null,
-        notifyBefore: lead,
-      );
       if (limit.enabled && lead != null) {
         FocusScope.of(context).unfocus();
         setState(() => _asking = true);
@@ -339,12 +348,45 @@ class _LimitEditorState extends State<_LimitEditor> {
                 ],
               ],
             ],
-            if (lead == null)
+            if (canRestrict) ...[
+              const Divider(height: 16),
+              SwitchListTile.adaptive(
+                key: const ValueKey('app-limit-restrict'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  s.appLimitRestrict,
+                  style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+                ),
+                value: restrict,
+                onChanged: _asking
+                    ? null
+                    : (value) => setState(() => _restrictAccess = value),
+              ),
+              if (restrict) ...[
+                Text(
+                  s.appLimitRestrictHint,
+                  style: TextStyle(color: p.muted, fontSize: 14, height: 1.4),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  accessRestoredLabel(s, limit.range(widget.today).end),
+                  style: TextStyle(
+                    color: p.accent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+            if (!canRestrict && lead != null) const SizedBox(height: 8),
+            if (!restrict)
               Text(
                 goal
                     ? s.appLimitGoalHint
                     : ended
                     ? s.appLimitEnded
+                    : lead != null
+                    ? s.appLimitAlertsOnly
                     : s.appLimitHint,
                 style: TextStyle(color: p.muted, fontSize: 14, height: 1.4),
               ),

@@ -1178,8 +1178,30 @@ class StringsDe extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Zugriff beschränken';
+
+  @override
+  String get appLimitRestricted => 'Zugriff eingeschränkt';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'Der Zugriff ist ab dem $date um 00:00 Uhr wieder möglich.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Wenn die Zeit abgelaufen ist, sperrt die Bildschirmzeit den Zugriff auf die App.';
+
+  @override
+  String get appLimitAlertsOnly => 'Nur Mitteilungen';
+
+  @override
+  String get appLimitRestrictError =>
+      'Die Beschränkung konnte nicht eingerichtet werden. Prüfe den Zugriff auf die Bildschirmzeit und versuche es erneut.';
+
+  @override
   String get appLimitGoalHint =>
-      'Für Zeiträume über 7 Tage kannst du auf diesem Gerät nur die Nutzungszeit sehen. Mitteilungen sind dafür nicht verfügbar.';
+      'Für Zeiträume über 7 Tage zeigt dieses Gerät nur die Nutzungszeit an. Es sendet keine Mitteilungen und sperrt die App nicht.';
 
   @override
   String get appLimitMonitorError =>

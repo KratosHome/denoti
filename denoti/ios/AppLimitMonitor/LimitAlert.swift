@@ -1,7 +1,10 @@
 #if DENOTI_FAMILY_CONTROLS && !targetEnvironment(simulator)
 import Foundation
+#if os(iOS)
+import ManagedSettings
+#endif
 
-// Only the alert settings cross the App Group boundary, never application tokens or usage.
+// Only limit settings cross the App Group boundary, never application tokens or usage.
 struct LimitAlert: Codable {
   static let prefix = "denoti.app-limit."
   static let group = "group.app.denoti.journal.timerprobe"
@@ -9,17 +12,40 @@ struct LimitAlert: Codable {
   enum Failure: Error { case unavailable }
 
   let event: String
-  let title: String
+  // Optional so existing notification-only limits decode unchanged.
+  let restrictAccess: Bool?
+  let title: String?
   let warning: String?
-  let reached: String
-  let before: Int
+  let reached: String?
+  let before: Int?
   let minutes: Int
   let period: String
   let start: Int?
   let end: Int?
 
   init(fields: [String: Any], period: String, minutes: Int, start: Int?, end: Int?, days: Int) throws {
-    guard days <= 7, let lead = fields["notifyBefore"] as? NSNumber,
+    guard days <= 7 else { throw Failure.unavailable }
+    if let value = fields["restrictAccess"] {
+      guard let flag = value as? NSNumber, CFGetTypeID(flag) == CFBooleanGetTypeID()
+      else { throw Failure.unavailable }
+      restrictAccess = flag.boolValue
+    } else {
+      restrictAccess = nil
+    }
+    self.event = UUID().uuidString
+    self.minutes = minutes
+    self.period = period
+    self.start = start
+    self.end = end
+    if fields["notifyBefore"] == nil {
+      guard restrictAccess == true else { throw Failure.unavailable }
+      before = nil
+      title = nil
+      warning = nil
+      reached = nil
+      return
+    }
+    guard let lead = fields["notifyBefore"] as? NSNumber,
           CFGetTypeID(lead) == CFNumberGetTypeID(), !CFNumberIsFloatType(lead),
           let before = lead as? Int,
           [0, 5, 10, 15, 30].contains(before), before < minutes,
@@ -28,15 +54,10 @@ struct LimitAlert: Codable {
     else { throw Failure.unavailable }
     let warning = before == 0 ? nil : fields["warningText"] as? String
     guard before == 0 || warning?.isEmpty == false else { throw Failure.unavailable }
-    self.event = UUID().uuidString
     self.title = title
     self.warning = warning
     self.reached = reached
     self.before = before
-    self.minutes = minutes
-    self.period = period
-    self.start = start
-    self.end = end
   }
 
   static func file(for activity: String) -> URL? {
@@ -75,16 +96,64 @@ struct LimitAlert: Codable {
     end.map { $0 < dayKey(date) } ?? false
   }
 
-  // A save changes the event ID, but changing settings must not replay an alert
-  // for the same duration and calendar period.
-  func delivery(event: String, warning: Bool, previous: String?, now: Date) -> (body: String, marker: String)? {
-    guard event == self.event, let body = warning ? self.warning : reached else { return nil }
+  // Changing the notification settings does not start a new limit period.
+  private func periodKey(at now: Date) -> String? {
     let day = dayKey(now)
     if let start, let end, !(start...end).contains(day) { return nil }
-    let reachedMarker = "\(period).\(start ?? day).\(end ?? 0).\(minutes)"
+    return "\(period).\(start ?? day).\(end ?? 0).\(minutes)"
+  }
+
+  func restrictionKey(at now: Date) -> String? {
+    restrictAccess == true ? periodKey(at: now) : nil
+  }
+
+  func delivery(event: String, warning: Bool, previous: String?, now: Date) -> (body: String, marker: String)? {
+    guard event == self.event, let body = warning ? self.warning : reached,
+          let reachedMarker = periodKey(at: now) else { return nil }
     let marker = warning ? reachedMarker + ".warning" : reachedMarker
     guard previous != marker, previous != reachedMarker else { return nil }
     return (body, marker)
   }
 }
+
+#if os(iOS)
+// A dedicated store lets a single limit expire without lifting any other shield.
+@available(iOS 16.0, *)
+struct LimitShield {
+  private let settings: ManagedSettingsStore
+  private let marker: URL
+
+  init?(_ activity: String) {
+    guard let url = LimitAlert.file(for: activity) else { return nil }
+    settings = ManagedSettingsStore(named: .init(activity))
+    marker = url.appendingPathExtension("shield")
+  }
+
+  func apply(_ application: ApplicationToken, key: String) {
+    // A missing reset marker must never leave an indefinite restriction.
+    do {
+      try key.write(to: marker, atomically: true, encoding: .utf8)
+      settings.shield.applications = [application]
+    } catch {
+      clear()
+    }
+  }
+
+  @discardableResult
+  func reconcile(_ rule: LimitAlert?, at date: Date = Date()) -> Bool {
+    guard settings.shield.applications?.isEmpty == false else { return false }
+    guard let key = rule?.restrictionKey(at: date),
+          (try? String(contentsOf: marker, encoding: .utf8)) == key else {
+      clear()
+      return false
+    }
+    return true
+  }
+
+  func clear() {
+    settings.shield.applications = nil
+    try? FileManager.default.removeItem(at: marker)
+  }
+}
+#endif
 #endif

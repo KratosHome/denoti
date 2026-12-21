@@ -1172,8 +1172,30 @@ class StringsPt extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Restringir acesso';
+
+  @override
+  String get appLimitRestricted => 'Acesso restrito';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'Você poderá voltar a usar o app em $date à 0h.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'Quando o tempo acabar, o Tempo de Uso bloqueará o acesso ao app.';
+
+  @override
+  String get appLimitAlertsOnly => 'Somente notificações';
+
+  @override
+  String get appLimitRestrictError =>
+      'Não foi possível configurar a restrição. Verifique o acesso ao Tempo de Uso e tente novamente.';
+
+  @override
   String get appLimitGoalHint =>
-      'Para períodos de mais de 7 dias, este dispositivo só mostra o tempo de uso e não envia notificações.';
+      'Para períodos de mais de 7 dias, este dispositivo só mostra o tempo de uso. Não envia notificações nem bloqueia o app.';
 
   @override
   String get appLimitMonitorError =>

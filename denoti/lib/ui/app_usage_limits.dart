@@ -62,10 +62,17 @@ Future<bool> saveUsageLimit(
         .timeout(Duration(seconds: ios ? 15 : 3), onTimeout: () => false);
     if (saved == true) return true;
   } on PlatformException catch (e) {
-    if (e.code == 'monitorUnavailable' && context.mounted) {
-      _error(context, message: Strings.of(context).appLimitMonitorError);
-      return false;
-    }
+    if (!context.mounted) return false;
+    final s = Strings.of(context);
+    _error(
+      context,
+      message: switch (e.code) {
+        'monitorUnavailable' => s.appLimitMonitorError,
+        'restrictionUnavailable' => s.appLimitRestrictError,
+        _ => s.appLimitError,
+      },
+    );
+    return false;
   }
   if (context.mounted) _error(context);
   return false;
@@ -222,6 +229,28 @@ class UsageLimitsPanel extends StatelessWidget {
           style: strong,
         ),
         Text(limitRangeLabel(s, range), style: muted),
+        if (limit.enabled &&
+            limit.restrictAccess &&
+            !ended &&
+            !goal &&
+            macIcon == null) ...[
+          Row(
+            children: [
+              Icon(Icons.lock_clock_outlined, size: 16, color: p.gold),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  limit.restricted && !future
+                      ? s.appLimitRestricted
+                      : s.appLimitRestrictHint,
+                  style: muted.copyWith(color: p.gold),
+                ),
+              ),
+            ],
+          ),
+          if (limit.restricted && !future)
+            Text(accessRestoredLabel(s, range.end), style: muted),
+        ],
         if (limit.enabled && !ended && limit.notifyBefore != null)
           Row(
             children: [
@@ -321,6 +350,18 @@ class _ScreenTimeLimitsState extends State<ScreenTimeLimits> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(ScreenTimeLimits oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_busy &&
+        widget.revision != null &&
+        (oldWidget.revision != widget.revision ||
+            oldWidget.today != widget.today) &&
+        _limits.values.any((limit) => limit.enabled && limit.restrictAccess)) {
+      _load();
+    }
   }
 
   Future<void> _load() async {

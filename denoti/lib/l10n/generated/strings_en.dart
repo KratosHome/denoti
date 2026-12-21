@@ -1165,8 +1165,30 @@ class StringsEn extends Strings {
   }
 
   @override
+  String get appLimitRestrict => 'Restrict access';
+
+  @override
+  String get appLimitRestricted => 'Access restricted';
+
+  @override
+  String appLimitRestore(String date) {
+    return 'You can use the app again on $date at 12:00 AM.';
+  }
+
+  @override
+  String get appLimitRestrictHint =>
+      'When time runs out, Screen Time will block access to the app.';
+
+  @override
+  String get appLimitAlertsOnly => 'Notifications only';
+
+  @override
+  String get appLimitRestrictError =>
+      'Couldn’t set the restriction. Check Screen Time access and try again.';
+
+  @override
   String get appLimitGoalHint =>
-      'For periods longer than 7 days, this device shows usage time only. Notifications aren’t available.';
+      'For periods longer than 7 days, this device only shows usage time. It won’t send notifications or block the app.';
 
   @override
   String get appLimitMonitorError =>

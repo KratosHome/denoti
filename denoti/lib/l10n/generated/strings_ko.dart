@@ -1113,8 +1113,29 @@ class StringsKo extends Strings {
   }
 
   @override
+  String get appLimitRestrict => '접근 제한';
+
+  @override
+  String get appLimitRestricted => '접근 제한 중';
+
+  @override
+  String appLimitRestore(String date) {
+    return '$date 0시부터 앱을 다시 사용할 수 있어요.';
+  }
+
+  @override
+  String get appLimitRestrictHint => '시간이 다 되면 스크린 타임이 이 앱에 대한 접근을 차단해요.';
+
+  @override
+  String get appLimitAlertsOnly => '알림만 받기';
+
+  @override
+  String get appLimitRestrictError =>
+      '접근 제한을 설정하지 못했어요. 스크린 타임 접근 권한을 확인하고 다시 시도해 주세요.';
+
+  @override
   String get appLimitGoalHint =>
-      '기간이 7일을 넘으면 이 기기에서는 사용 시간만 확인할 수 있고 알림은 받을 수 없어요.';
+      '기간이 7일을 넘으면 이 기기에서는 사용 시간만 확인할 수 있어요. 알림을 보내거나 앱을 차단하지 않아요.';
 
   @override
   String get appLimitMonitorError =>

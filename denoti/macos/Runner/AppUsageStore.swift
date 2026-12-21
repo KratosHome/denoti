@@ -190,8 +190,9 @@ final class AppUsageStore {
       AND day BETWEEN \(firstDay) AND min(?1, coalesce(l.end_day, ?1)))
     """
 
-  private func bindPeriod(_ stmt: OpaquePointer, now: Date) throws {
-    var calendar = Calendar(identifier: .gregorian)
+  private func bindPeriod(_ stmt: OpaquePointer, now: Date,
+                          calendar: Calendar = Calendar(identifier: .gregorian)) throws {
+    var calendar = calendar
     calendar.firstWeekday = 2
     guard let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { throw Failure.invalidData }
     let today = day(now, calendar)
@@ -284,7 +285,7 @@ final class AppUsageStore {
     }
   }
 
-  private func threshold(for bundleID: String, at date: Date) throws -> Threshold? {
+  private func threshold(for bundleID: String, at date: Date, calendar: Calendar) throws -> Threshold? {
     let stmt = try prepare("""
       SELECT \(Self.firstDay), l.minutes * 60000 - \(Self.usedMs), l.notify_before * 60000,
              l.alert_title, l.warning_text, l.reached_text
@@ -293,7 +294,7 @@ final class AppUsageStore {
         AND (l.period <> 'custom' OR ?1 BETWEEN l.start_day AND l.end_day)
       """)
     defer { sqlite3_finalize(stmt) }
-    try bindPeriod(stmt, now: date)
+    try bindPeriod(stmt, now: date, calendar: calendar)
     guard sqlite3_bind_text(stmt, 4, bundleID, -1, transient) == SQLITE_OK else { throw Failure.storage }
     let result = sqlite3_step(stmt)
     if result == SQLITE_DONE { return nil }
@@ -307,11 +308,10 @@ final class AppUsageStore {
 
   @discardableResult
   func add(bundleID: String, name: String, from start: Date, to end: Date,
-           timers: [AppUsageTimer] = []) throws -> Alert? {
+           timers: [AppUsageTimer] = [], calendar: Calendar = Calendar(identifier: .gregorian)) throws -> Alert? {
     guard start < end else { return nil }
     guard !bundleID.isEmpty, !name.isEmpty, !bundleID.contains("\0"), !name.contains("\0")
     else { throw Failure.invalidData }
-    let calendar = Calendar(identifier: .gregorian)
     let stmt = try prepare("""
       INSERT INTO app_usage(day, bundle_id, name, milliseconds) VALUES (?, ?, ?, ?)
       ON CONFLICT(day, bundle_id) DO UPDATE SET
@@ -326,7 +326,7 @@ final class AppUsageStore {
       if sqlite3_get_autocommit(db) == 0 { sqlite3_exec(db, "ROLLBACK", nil, nil, nil) }
     }
     let active = try linkedTimers(timers, bundleID: bundleID)
-    let threshold = try threshold(for: bundleID, at: end)
+    let threshold = try threshold(for: bundleID, at: end, calendar: calendar)
     var elapsed: Int64 = 0
     var task: OpaquePointer?
     defer { sqlite3_finalize(task) }

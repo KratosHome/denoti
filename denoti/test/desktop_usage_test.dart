@@ -19,6 +19,7 @@ void main() {
   late JournalStore journal;
   late DesktopUsage usage;
   Object? foreground;
+  late int samples;
   final alerts = <Object?>[];
 
   DesktopUsage sampler() => DesktopUsage(journal, now: () => now)..strings = s;
@@ -41,6 +42,7 @@ void main() {
   void prepare([Directory? directory]) {
     now = DateTime(2026, 12, 20, 12);
     foreground = editor;
+    samples = 0;
     alerts.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(AppTimeAccess.channel, (call) async {
@@ -48,6 +50,7 @@ void main() {
             case 'desktopUsageStatus':
               return 'available';
             case 'desktopUsageSample':
+              samples++;
               return foreground;
             case 'desktopClear':
               return true;
@@ -91,6 +94,85 @@ void main() {
       expect(rows.last['days'], {'20261220': 2000, '20261221': 1000});
       final day = await usage.report(start, DateTime(2026, 12, 21));
       expect((day['apps'] as List).single['milliseconds'], 2000);
+      usage.dispose();
+    },
+  );
+
+  testWidgets(
+    'Reports reuse one sampler and opt-out stops all foreground queries',
+    (t) async {
+      prepare();
+      await enable(t);
+      for (var i = 0; i < 20; i++) {
+        await report();
+        await tick(t);
+      }
+      expect(samples, 21);
+      expect((await apps()).single['milliseconds'], 60000);
+      await report(enabled: false);
+      await t.pump(const Duration(minutes: 1));
+      expect(samples, 21);
+      usage.dispose();
+    },
+  );
+
+  testWidgets(
+    'A timer change after sleep or clock correction cannot revive a stale app',
+    (t) async {
+      prepare();
+      final plan = journal.addPlan(
+        PlanDraft(title: 'Test', start: now, minutes: 540),
+      );
+      final target = WorkTarget.plan(plan, now);
+      await enable(t);
+      await tick(t);
+      now = now.add(const Duration(hours: 1));
+      foreground = reader;
+      journal.startWorkTimer(target, now: now);
+      await tick(t);
+      await tick(t);
+      now = now.subtract(const Duration(hours: 2));
+      foreground = editor;
+      journal.pauseWorkTimer(target, now: now);
+      await tick(t);
+      await tick(t);
+      final rows = await apps();
+      usage.dispose();
+      expect(
+        {for (final row in rows) row['bundleID']: row['milliseconds']},
+        {'editor': 6000, 'reader': 3000},
+      );
+    },
+  );
+
+  testWidgets(
+    'Daylight saving transitions use elapsed time and local calendar days',
+    (t) async {
+      prepare();
+      // Elapsed hours from midnight to the LA and Kyiv clock changes.
+      for (final (day, hours) in [
+        (DateTime(2026, 3, 8), 2),
+        (DateTime(2026, 3, 29), 3),
+        (DateTime(2026, 10, 25), 4),
+        (DateTime(2026, 11, 1), 2),
+      ]) {
+        now = day.add(Duration(hours: hours, seconds: -2));
+        final next = DateTime(day.year, day.month, day.day + 1);
+        await enable(t);
+        await tick(t);
+        now = next.subtract(const Duration(seconds: 1));
+        await tick(t, 0);
+        await tick(t);
+        final result = await usage.report(
+          day,
+          DateTime(next.year, next.month, next.day + 1),
+          enabled: false,
+        );
+        expect((result['apps'] as List).single['days'], {
+          '${usageDayNumber(day)}': 4000,
+          '${usageDayNumber(next)}': 2000,
+        });
+      }
       usage.dispose();
     },
   );
@@ -215,6 +297,29 @@ void main() {
   );
 
   testWidgets(
+    'Other windows cannot count the gap across a quick opt-out and opt-in',
+    (t) async {
+      final dir = Directory.systemTemp.createTempSync('denoti_desktop_usage_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      prepare(dir);
+      await enable(t);
+      await tick(t);
+      final second = sampler();
+      await t.pump();
+      await report(enabled: false);
+      now = now.add(const Duration(seconds: 2));
+      await t.pump(const Duration(seconds: 2));
+      await enable(t);
+      now = now.add(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 1));
+      final row = (await apps()).single;
+      second.dispose();
+      usage.dispose();
+      expect(row['milliseconds'], 4000);
+    },
+  );
+
+  testWidgets(
     'Restart restores local tracking and parallel windows share a single total',
     (t) async {
       final dir = Directory.systemTemp.createTempSync('denoti_desktop_usage_');
@@ -223,12 +328,27 @@ void main() {
       await enable(t);
       await tick(t);
       expect(usage.setLink('editor', areaId: 'work'), isTrue);
+      const daily = UsageLimit(
+        id: 'editor',
+        period: UsagePeriod.day,
+        minutes: 1,
+        enabled: true,
+        notifyBefore: 0,
+      );
+      expect(usage.setLimit(daily.settings()), isTrue);
+      for (var i = 0; i < 19; i++) {
+        await tick(t);
+      }
+      expect(alerts, hasLength(1));
       usage.dispose();
+      now = now.add(const Duration(hours: 1));
       usage = sampler();
       final second = sampler();
       await t.pump();
       await tick(t);
-      expect((await apps()).single['milliseconds'], 6000);
+      expect((await apps()).single['milliseconds'], 63000);
+      expect((await limit()).usedMs, 63000);
+      expect(alerts, hasLength(1));
       expect((await apps()).single['areaID'], 'work');
       await report(enabled: false);
       await tick(t);
@@ -238,7 +358,7 @@ void main() {
       usage = sampler();
       await t.pump();
       await tick(t);
-      expect((await apps()).single['milliseconds'], 6000);
+      expect((await apps()).single['milliseconds'], 63000);
       expect((await report())['enabled'], isFalse);
       usage.dispose();
     },

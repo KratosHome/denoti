@@ -10,6 +10,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import org.json.JSONObject
 import java.util.Calendar
 import java.util.GregorianCalendar
+import java.util.TimeZone
 
 // Independent of the journal, its export and its sync queue.
 internal class UsageStore(private val context: Context) :
@@ -28,17 +29,20 @@ internal class UsageStore(private val context: Context) :
     // complete local days, never add the same foreground interval twice.
     private fun collect(now: Long, force: Boolean) {
         val last = prefs.getLong("updated", 0L)
-        if (!force && now - last in 0L..30_000L && dayKey(now) == dayKey(last)) return
+        val zone = TimeZone.getDefault()
+        val oldZone = prefs.getString("zone", null)?.takeIf { it != zone.id }
+        if (!force && oldZone == null && now - last in 0L..30_000L && dayKey(now) == dayKey(last)) return
         val manager = checkNotNull(context.getSystemService(UsageStatsManager::class.java))
-        val date = GregorianCalendar().apply {
+        val date = GregorianCalendar(zone).apply {
             timeInMillis = now
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
         }
-        repeat(7) { if (last < date.timeInMillis) date.add(Calendar.DATE, -1) }
-        val timeline = UsageTimeline(date.timeInMillis, now)
+        repeat(7) { if (oldZone != null || last < date.timeInMillis) date.add(Calendar.DATE, -1) }
+        val timeline = UsageTimeline(date.timeInMillis, now, zone)
+        val previous = oldZone?.let { UsageTimeline(timeline.from, last, TimeZone.getTimeZone(it)) }
         // Carry a session across midnight without including yesterday's time.
         date.add(Calendar.DATE, -1)
         val events = checkNotNull(manager.queryEvents(date.timeInMillis, now))
@@ -46,12 +50,17 @@ internal class UsageStore(private val context: Context) :
         while (events.getNextEvent(event)) {
             if (Thread.currentThread().isInterrupted) return
             timeline.event(event.timeStamp, event.eventType, event.packageName, event.className)
+            previous?.event(event.timeStamp, event.eventType, event.packageName, event.className)
         }
         val apps = timeline.totals().filterKeys { packages.getLaunchIntentForPackage(it) != null }
-        check(UsageChannel.allowed(context))
+        if (!UsageChannel.allowed(context)) return
         val db = writableDatabase
         db.beginTransaction()
         try {
+            previous?.movedDays(apps) { app, day, ms ->
+                // Keep history when Android only supplied part of the old day.
+                db.delete("daily", "app=? AND day=? AND ms<=?", arrayOf(app, day.toString(), ms.toString()))
+            }
             db.compileStatement("INSERT OR REPLACE INTO daily(app,day,ms) VALUES(?,?,?)").use { write ->
                 for ((id, days) in apps) {
                     write.bindString(1, id)
@@ -66,7 +75,7 @@ internal class UsageStore(private val context: Context) :
         } finally {
             db.endTransaction()
         }
-        prefs.edit().putLong("updated", now).apply()
+        prefs.edit().putLong("updated", now).putString("zone", zone.id).apply()
     }
 
     @Suppress("DEPRECATION")
@@ -86,7 +95,7 @@ internal class UsageStore(private val context: Context) :
 
     fun report(from: Long, to: Long, force: Boolean): Map<String, Any> {
         require(from < to)
-        val limits = refresh(force)
+        val limits = refresh(force) ?: return mapOf("enabled" to false, "apps" to emptyList<Any>())
         val grouped = mutableMapOf<String, MutableMap<String, Long>>()
         readableDatabase.rawQuery(
             "SELECT app,day,ms FROM daily WHERE day >= ? AND day < ?",
@@ -102,7 +111,10 @@ internal class UsageStore(private val context: Context) :
                 "bundleID" to id, "name" to name(id), "days" to days, "milliseconds" to days.values.sum()
             ) + linkFields(id)
         }.sortedByDescending { it["milliseconds"] as Long }
-        check(UsageChannel.allowed(context))
+        if (!UsageChannel.allowed(context)) {
+            revoke()
+            return mapOf("enabled" to false, "apps" to emptyList<Any>())
+        }
         return mapOf("enabled" to true, "apps" to apps, "limits" to limits)
     }
 
@@ -157,17 +169,29 @@ internal class UsageStore(private val context: Context) :
 
     fun revoke() {
         UsageJob.cancel(context)
-        if (!prefs.contains("updated")) return
+        if (!prefs.contains("updated") || prefs.getBoolean("revoked", false)) return
         for (rule in rules()) UsageNotifications.cancel(context, rule.id)
-        prefs.edit().remove("updated").putBoolean("revoked", true).apply()
+        prefs.edit().putBoolean("revoked", true).apply()
     }
 
-    fun refresh(force: Boolean = true): List<Map<String, Any?>> {
+    // A revoked query must not proceed to load the cached report or app labels.
+    fun refresh(force: Boolean = true): List<Map<String, Any?>>? {
         val now = System.currentTimeMillis()
-        collect(now, force)
-        if (Thread.currentThread().isInterrupted || !UsageChannel.allowed(context)) return emptyList()
-        val limits = rules()
         val restored = prefs.getBoolean("revoked", false)
+        try {
+            collect(now, force || restored)
+        } catch (error: Exception) {
+            // Usage access can be revoked during queryEvents, after the initial check.
+            if (UsageChannel.allowed(context)) throw error
+            revoke()
+            return null
+        }
+        if (Thread.currentThread().isInterrupted) return emptyList()
+        if (!UsageChannel.allowed(context)) {
+            revoke()
+            return null
+        }
+        val limits = rules()
         schedule(now, limits)
         val result = limits.map { rule ->
             val id = rule.id

@@ -154,7 +154,8 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
       _day = null;
       _expanded = null;
       _load();
-    } else if (oldWidget.ruleRevision != widget.ruleRevision ||
+    } else if (widget.current != oldWidget.current ||
+        oldWidget.ruleRevision != widget.ruleRevision ||
         widget.today != oldWidget.today && _limits.isNotEmpty) {
       _load();
     }
@@ -193,6 +194,15 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
     _timer?.cancel();
     final revision = ++_revision;
     if (enabled != null) setState(() => _changing = true);
+    if (_android && resumed && _enabled == true) {
+      // Do not display the previous report until Usage Access is confirmed.
+      setState(() {
+        _enabled = null;
+        _apps = const [];
+        _limits = const {};
+        _failed = false;
+      });
+    }
     try {
       final desktop = widget.desktopUsage;
       final report = desktop != null

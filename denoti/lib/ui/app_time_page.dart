@@ -47,6 +47,7 @@ class _AppTimePageState extends State<AppTimePage> {
   UsagePeriod _period = UsagePeriod.day;
   DateTime? _anchor;
   AppTimeAccess? _access = AppTimeAccess.unavailable;
+  bool _recheckAccess = false;
   AppLifecycleListener? _lifecycle;
   int _reportRevision = 0;
   Map<String, int> _groups = const {};
@@ -63,21 +64,43 @@ class _AppTimePageState extends State<AppTimePage> {
   }
 
   @override
+  void didUpdateWidget(AppTimePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final anchor = _anchor;
+    if (anchor != null &&
+        widget.today != oldWidget.today &&
+        !_period.start(anchor).isBefore(_period.start(widget.today))) {
+      _anchor = null;
+    }
+  }
+
+  @override
   void dispose() {
     _lifecycle?.dispose();
     super.dispose();
   }
 
   Future<void> _refresh({bool request = false}) async {
-    if (_access == null) return;
+    if (_access == null) {
+      // A resume can invalidate a pending status or group lookup.
+      _recheckAccess = true;
+      return;
+    }
     setState(() => _access = null);
-    final access = await (request
-        ? AppTimeAccess.request()
-        : AppTimeAccess.status());
-    final groups = access == AppTimeAccess.approved
-        ? await _readGroups()
-        : null;
-    if (!mounted) return;
+    AppTimeAccess access;
+    Map<String, int>? groups;
+    do {
+      _recheckAccess = false;
+      access = await (request
+          ? AppTimeAccess.request()
+          : AppTimeAccess.status());
+      if (!mounted) return;
+      request = false;
+      groups = access == AppTimeAccess.approved && !_recheckAccess
+          ? await _readGroups()
+          : null;
+      if (!mounted) return;
+    } while (_recheckAccess);
     setState(() {
       _access = access;
       _groups = groups ?? const {};

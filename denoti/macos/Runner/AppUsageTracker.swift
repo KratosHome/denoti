@@ -11,13 +11,15 @@ struct AppUsageClock {
 
   private var active: App?
   private var last: Date?
+  private var calendar = Calendar(identifier: .gregorian)
   private var uptime: TimeInterval = 0
   private static let idleLimit: TimeInterval = 300
 
   mutating func advance(to app: App?, now: Date, uptime current: TimeInterval, idle: TimeInterval)
-    -> (app: App, start: Date, end: Date)? {
+    -> (app: App, start: Date, end: Date, calendar: Calendar)? {
     defer {
       last = now
+      calendar = Calendar(identifier: .gregorian)
       uptime = current
       active = idle < Self.idleLimit ? app : nil
     }
@@ -25,7 +27,28 @@ struct AppUsageClock {
     // Sleep and manual clock changes must not inflate usage.
     let seconds = min(now.timeIntervalSince(start), current - uptime)
     let end = start.addingTimeInterval(seconds - max(0, idle - Self.idleLimit))
-    return end > start ? (previous, start, end) : nil
+    // A zone-change notification closes the interval in its original local day.
+    return end > start ? (previous, start, end, calendar) : nil
+  }
+}
+
+// Screen, system and user-session pauses can overlap and wake in any order.
+struct AppUsagePauses {
+  private var waiting = Set<Notification.Name>()
+  var active: Bool { !waiting.isEmpty }
+
+  mutating func update(_ event: Notification.Name, heartbeat: Timer, now: Date = Date()) {
+    let wasPaused = active
+    switch event {
+    case NSWorkspace.willSleepNotification: waiting.insert(NSWorkspace.didWakeNotification)
+    case NSWorkspace.screensDidSleepNotification: waiting.insert(NSWorkspace.screensDidWakeNotification)
+    case NSWorkspace.sessionDidResignActiveNotification:
+      waiting.insert(NSWorkspace.sessionDidBecomeActiveNotification)
+    default: waiting.remove(event)
+    }
+    if wasPaused != active {
+      heartbeat.fireDate = active ? .distantFuture : now.addingTimeInterval(heartbeat.timeInterval)
+    }
   }
 }
 
@@ -36,7 +59,7 @@ final class AppUsageTracker: NSObject {
   private var clock = AppUsageClock()
   private var timer: Timer?
   private var taskTimers: [AppUsageTimer] = []
-  private var pausedUntil = Set<Notification.Name>()
+  private var pauses = AppUsagePauses()
   private var writeFailed = false
   private let iconQueue = DispatchQueue(label: "app.denoti.journal.app-icons", qos: .userInitiated)
 
@@ -156,6 +179,8 @@ final class AppUsageTracker: NSObject {
     }
     NotificationCenter.default.addObserver(self, selector: #selector(stop),
       name: NSApplication.willTerminateNotification, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(changed(_:)),
+      name: .NSSystemTimeZoneDidChange, object: nil)
     let heartbeat = Timer(timeInterval: 15, target: self, selector: #selector(tick),
                           userInfo: nil, repeats: true)
     heartbeat.tolerance = 2
@@ -170,18 +195,18 @@ final class AppUsageTracker: NSObject {
     self.timer = nil
     NSWorkspace.shared.notificationCenter.removeObserver(self)
     NotificationCenter.default.removeObserver(self)
-    record(next: nil)
-    pausedUntil.removeAll()
+    if !pauses.active { record(next: nil) }
+    pauses = AppUsagePauses()
     clock = AppUsageClock()
   }
 
   @objc private func changed(_ notification: Notification) {
-    switch notification.name {
-    case NSWorkspace.willSleepNotification: pausedUntil.insert(NSWorkspace.didWakeNotification)
-    case NSWorkspace.screensDidSleepNotification: pausedUntil.insert(NSWorkspace.screensDidWakeNotification)
-    case NSWorkspace.sessionDidResignActiveNotification:
-      pausedUntil.insert(NSWorkspace.sessionDidBecomeActiveNotification)
-    default: pausedUntil.remove(notification.name)
+    guard let timer else { return }
+    let wasPaused = pauses.active
+    pauses.update(notification.name, heartbeat: timer)
+    if pauses.active {
+      if !wasPaused { record(next: nil) }
+      return
     }
     sample(notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)
   }
@@ -189,8 +214,8 @@ final class AppUsageTracker: NSObject {
   @objc private func tick() { sample() }
 
   private func sample(_ activated: NSRunningApplication? = nil) {
-    guard timer != nil else { return }
-    guard pausedUntil.isEmpty, let app = activated ?? NSWorkspace.shared.frontmostApplication,
+    guard timer != nil, !pauses.active else { return }
+    guard let app = activated ?? NSWorkspace.shared.frontmostApplication,
           app.activationPolicy == .regular, let id = app.bundleIdentifier,
           id != "com.apple.loginwindow", let name = app.localizedName
     else { return record(next: nil) }
@@ -205,7 +230,8 @@ final class AppUsageTracker: NSObject {
       uptime: ProcessInfo.processInfo.systemUptime, idle: idle) else { return }
     do {
       guard let alert = try store?.add(bundleID: span.app.id, name: span.app.name, from: span.start,
-                                      to: span.end, timers: taskTimers), timer != nil else { return }
+                                      to: span.end, timers: taskTimers, calendar: span.calendar),
+            timer != nil else { return }
       let content = UNMutableNotificationContent()
       content.title = "\(alert.title) · \(span.app.name)"
       content.body = alert.body

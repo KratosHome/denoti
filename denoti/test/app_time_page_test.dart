@@ -139,6 +139,45 @@ void main() {
   );
 
   testWidgets(
+    'Revocation during a pending Screen Time refresh wins over stale groups',
+    (t) async {
+      final messenger = t.binding.defaultBinaryMessenger;
+      final groups = Completer<Map<String, int>>();
+      var approved = true;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'screenTimeStatus');
+        return approved ? 'approved' : 'denied';
+      });
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('app.denoti.journal/app-time-links'),
+        (_) => groups.future,
+      );
+      messenger.setMockMethodCallHandler(
+        SystemChannels.platform_views,
+        (_) async => null,
+      );
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await openDiary(t);
+      await t.tap(_key('tab-apps'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 250));
+      expect(find.byType(CircularProgressIndicator), findsWidgets);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await t.pump();
+      approved = false;
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      groups.complete({'area:work': 1});
+      await t.pumpAndSettle();
+      expect(find.text(s.appTimeDenied), findsOneWidget);
+      expect(_key('app-time-filter'), findsNothing);
+      expect(_key('app-limit-add'), findsNothing);
+      expect(find.byType(UiKitView), findsNothing);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
     'An unresponsive Screen Time channel leaves manual tracking usable',
     (t) async {
       final pending = Completer<String>();
@@ -224,6 +263,86 @@ void main() {
     expect(changes, [true, false]);
     await t.pumpWidget(const SizedBox.shrink());
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets(
+    'Mac stops report polling while inactive, browsing history or tracking off',
+    (t) async {
+      final inFlight = Completer<Map<String, Object>>();
+      var reads = 0;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'macUsage');
+        if (++reads == 2) return inFlight.future;
+        return {'enabled': call.arguments['enabled'] ?? true, 'apps': []};
+      });
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await openDiary(t);
+      await _tap(t, 'tab-apps');
+      expect(reads, 1);
+      await t.pump(const Duration(seconds: 5));
+      expect(reads, 2);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      inFlight.complete({'enabled': true, 'apps': []});
+      await t.pumpAndSettle();
+      await t.pump(const Duration(minutes: 1));
+      expect(reads, 2);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(reads, 3);
+      await _tap(t, 'app-time-previous');
+      await t.pump(const Duration(minutes: 1));
+      expect(reads, 4);
+      await _tap(t, 'app-time-current');
+      await _tap(t, 'app-time-tracking');
+      await t.pump(const Duration(minutes: 1));
+      expect(reads, 6);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
+  testWidgets(
+    'Moving back a local date turns yesterday into the live report again',
+    (t) async {
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      var reads = 0;
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+        call,
+      ) async {
+        expect(call.method, 'macUsage');
+        reads++;
+        return {'enabled': true, 'apps': []};
+      });
+      Future<void> show(DateTime today) async {
+        await t.pumpWidget(
+          MaterialApp(
+            locale: const Locale('uk'),
+            localizationsDelegates: Strings.localizationsDelegates,
+            supportedLocales: Strings.supportedLocales,
+            home: Scaffold(
+              body: AppTimePage(store: store, today: today, onTasks: () {}),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+      }
+
+      await show(DateTime(2027, 1, 1));
+      await _tap(t, 'app-time-previous');
+      expect(_key('app-time-current'), findsOneWidget);
+      await show(DateTime(2026, 12, 31));
+      expect(_key('app-time-current'), findsNothing);
+      expect(t.widget<IconButton>(_key('app-time-next')).onPressed, isNull);
+      final before = reads;
+      await t.pump(const Duration(seconds: 5));
+      expect(reads, before + 1);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 
   testWidgets(
     'A failed Mac storage request still lets the user stop tracking',

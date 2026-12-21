@@ -1,4 +1,5 @@
 #if DENOTI_FAMILY_CONTROLS && !targetEnvironment(simulator)
+import Combine
 import DeviceActivity
 import FamilyControls
 import Flutter
@@ -9,21 +10,25 @@ import UserNotifications
 
 @MainActor enum AppTimeAccess {
   private static var requesting = false
+  private static var authorization: AnyCancellable?
 
   static func register(_ registrar: FlutterPluginRegistrar) {
     guard #available(iOS 16.0, *), !ProcessInfo.processInfo.isiOSAppOnMac,
           Bundle.main.url(forResource: "AppUsageReport", withExtension: "appex", subdirectory: "Extensions") != nil
     else { return }
-    if status() == "denied" { AppUsageLimits.revokeRestrictions() }
+    // Screen Time can be revoked while a different tab is open.
+    authorization = AuthorizationCenter.shared.$authorizationStatus
+      .removeDuplicates()
+      .filter { $0 == .denied }
+      .receive(on: DispatchQueue.main)
+      .sink { _ in AppUsageLimits.revokeMonitoring() }
     registrar.register(AppUsageReportFactory(), withId: "app.denoti.journal/app-usage-report")
     registrar.register(AppUsageReportFactory(label: true), withId: "app.denoti.journal/app-limit-label")
     let channel = FlutterMethodChannel(name: "app.denoti.journal/app-time", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler { call, result in
       switch call.method {
       case "screenTimeStatus":
-        let access = status()
-        if access == "denied" { AppUsageLimits.revokeRestrictions() }
-        result(access)
+        result(status())
       case "requestScreenTime":
         Task { @MainActor in result(await request()) }
       default:
@@ -291,15 +296,15 @@ private struct UsageLimit: Codable {
     return try PropertyListDecoder().decode([UsageLimit].self, from: data)
   }
 
-  static func revokeRestrictions() {
+  static func revokeMonitoring() {
     pending = nil
     guard var limits = try? load() else { return }
     var activities = [DeviceActivityName]()
-    for index in limits.indices where limits[index].enabled && limits[index].alert?.restrictAccess == true {
+    for index in limits.indices where limits[index].enabled && limits[index].alert != nil {
       let name = LimitAlert.prefix + limits[index].id
       limits[index].enabled = false
       if let url = LimitAlert.file(for: name) { try? FileManager.default.removeItem(at: url) }
-      LimitShield(name)?.clear()
+      if limits[index].alert?.restrictAccess == true { LimitShield(name)?.clear() }
       activities.append(.init(name))
     }
     guard !activities.isEmpty else { return }
@@ -382,7 +387,7 @@ private struct UsageLimit: Codable {
           }
           UserDefaults.standard.set(data, forKey: key)
           if AppTimeAccess.status() == "denied" {
-            revokeRestrictions()
+            revokeMonitoring()
             result(unavailable)
             return
           }

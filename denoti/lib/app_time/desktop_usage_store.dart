@@ -39,8 +39,12 @@ final class _UsageStore {
 
   bool get enabled =>
       _db.select('SELECT enabled FROM tracking').single['enabled'] == 1;
-  set enabled(bool value) =>
-      _db.execute('UPDATE tracking SET enabled = ?', [value ? 1 : 0]);
+
+  // Another window may miss a short opt-out between its samples.
+  void setEnabled(bool value, DateTime now) => _db.execute(
+    'UPDATE tracking SET enabled = ?1, through_ms = ?2 WHERE enabled != ?1',
+    [value ? 1 : 0, now.millisecondsSinceEpoch],
+  );
 
   T _write<T>(T Function() action) {
     _db.execute('BEGIN IMMEDIATE');

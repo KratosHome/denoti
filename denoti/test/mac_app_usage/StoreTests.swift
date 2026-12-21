@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import FlutterMacOS
 import SQLite3
 
@@ -274,6 +274,63 @@ struct StoreTests {
     precondition(transition(nil, 606) == "a 6")
     precondition(transition(b, 900) == nil)
     precondition(transition(a, 1900, uptime: 903) == "b 3")
-    print("App usage storage, timing and limit alerts passed")
+    precondition(transition(b, 1000, uptime: 907) == nil) // Clock set back.
+    precondition(transition(nil, 1006, uptime: 913) == "b 6")
+    precondition(transition(nil, 1100, uptime: 915) == nil)
+    precondition(transition(a, 8000, uptime: 917) == nil) // Wake starts a fresh interval.
+    precondition(transition(a, 8015, uptime: 932) == "a 15")
+    precondition(transition(a, 9000, uptime: 2) == nil) // Uptime reset.
+    precondition(transition(nil, 9003, uptime: 5) == "a 3")
+
+    checkPauses(at: midnight)
+    try checkZoneChange(at: midnight, url: root.appendingPathComponent("travel.sqlite"))
+    print("App usage storage, timing, sleep, time zones and limit alerts passed")
+  }
+
+  static func checkPauses(at now: Date) {
+    var pauses = AppUsagePauses()
+    let timer = Timer(timeInterval: 15, repeats: true) { _ in preconditionFailure() }
+    defer { timer.invalidate() }
+    for event in [NSWorkspace.screensDidSleepNotification, NSWorkspace.willSleepNotification,
+                  NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.screensDidSleepNotification,
+                  NSWorkspace.didWakeNotification, NSWorkspace.didActivateApplicationNotification,
+                  NSWorkspace.screensDidWakeNotification] {
+      pauses.update(event, heartbeat: timer, now: now)
+      // Foundation clamps distantFuture to the maximum supported timer date.
+      precondition(pauses.active && timer.fireDate.timeIntervalSince(now) > 86400)
+    }
+    pauses.update(NSWorkspace.sessionDidBecomeActiveNotification, heartbeat: timer, now: now)
+    pauses.update(NSWorkspace.didActivateApplicationNotification, heartbeat: timer, now: now.addingTimeInterval(3))
+    precondition(!pauses.active && timer.fireDate == now.addingTimeInterval(15))
+  }
+
+  static func checkZoneChange(at midnight: Date, url: URL) throws {
+    let originalZone = NSTimeZone.default
+    defer { NSTimeZone.default = originalZone }
+    let app = AppUsageClock.App(id: "reader", name: "Reader")
+    var clock = AppUsageClock()
+    func sample(_ offset: TimeInterval, _ uptime: TimeInterval) throws -> AppUsageStore.Alert? {
+      guard let span = clock.advance(to: app, now: midnight.addingTimeInterval(offset),
+                                     uptime: uptime, idle: 0) else { return nil }
+      return try AppUsageStore(url: url).add(bundleID: app.id, name: app.name, from: span.start,
+                                            to: span.end, calendar: span.calendar)
+    }
+    _ = try sample(-120, 100)
+    _ = try sample(-70, 150)
+    try AppUsageStore(url: url).setLimit(["id": app.id, "period": "day", "minutes": 1,
+      "enabled": true, "notifyBefore": 0, "alertTitle": "Limit", "reachedText": "Reached"])
+    // Tokyo is already on April 1. The last 10 seconds in New York belong to March 31.
+    NSTimeZone.default = TimeZone(identifier: "Asia/Tokyo")!
+    let crossing = try sample(-60, 160)
+    precondition(crossing == AppUsageStore.Alert(title: "Limit", body: "Reached"))
+    _ = try sample(-50, 170)
+    clock = AppUsageClock()
+    _ = try sample(3600, 3)
+    let next = try sample(3650, 53)
+    precondition(next == crossing)
+    NSTimeZone.default = originalZone
+    let store = try AppUsageStore(url: url)
+    let rows = try store.totals(from: midnight.addingTimeInterval(-86400), to: midnight.addingTimeInterval(86400))
+    precondition(rows.count == 1 && rows[0]["days"] as? [String: Int64] == ["20250331": 60000, "20250401": 60000])
   }
 }

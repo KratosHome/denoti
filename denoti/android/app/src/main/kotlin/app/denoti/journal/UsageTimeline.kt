@@ -2,11 +2,12 @@ package app.denoti.journal
 
 import java.util.Calendar
 import java.util.GregorianCalendar
+import java.util.TimeZone
 
 // Use a single foreground interval even if multiple activities are resumed in split screen.
-internal class UsageTimeline(val from: Long, val to: Long) {
+internal class UsageTimeline(val from: Long, val to: Long, zone: TimeZone = TimeZone.getDefault()) {
     private val days = mutableMapOf<String, MutableMap<Int, Long>>()
-    private val calendar = GregorianCalendar()
+    private val calendar = GregorianCalendar(zone)
     private var foreground: String? = null
     private var currentActivity: String? = null
     private var since = Long.MIN_VALUE
@@ -46,6 +47,7 @@ internal class UsageTimeline(val from: Long, val to: Long) {
             }
             27 -> { // A reboot without a shutdown event leaves no reliable end time.
                 foreground = null
+                currentActivity = null
                 since = time
                 interactive = true
                 locked = false
@@ -56,6 +58,17 @@ internal class UsageTimeline(val from: Long, val to: Long) {
     fun totals(): Map<String, Map<Int, Long>> {
         close(to)
         return days
+    }
+
+    // A zone change can move a whole session to a different date, leaving no
+    // replacement row for its old date. Only visit days we could reconstruct.
+    fun movedDays(current: Map<String, Map<Int, Long>>, remove: (String, Int, Long) -> Unit) {
+        for ((app, before) in totals()) {
+            val after = current[app] ?: continue
+            for ((day, ms) in before) {
+                if (day !in after) remove(app, day, ms)
+            }
+        }
     }
 
     private fun close(end: Long) {

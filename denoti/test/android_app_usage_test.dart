@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:denoti/app_time/app_time_access.dart';
@@ -149,6 +150,46 @@ void main() {
     await t.resume();
     expect(find.text('Reader'), findsNothing);
     expect(_key('app-time-total'), findsNothing);
+    expect(_key('app-time-access'), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+  }, variant: android);
+
+  testWidgets('Android hides the previous report while rechecking access', (
+    t,
+  ) async {
+    final pending = Completer<Map<String, Object>>();
+    final data = {
+      'enabled': true,
+      'apps': [_reader],
+      'limits': [
+        {
+          'id': 'app.reader',
+          'name': 'Reader',
+          'period': 'day',
+          'enabled': true,
+          'minutes': 30,
+          'usedMs': 90000,
+        },
+      ],
+    };
+    await t.open((call) async {
+      if (call.method == 'androidAppIcon') return null;
+      expect(call.method, 'androidUsage');
+      if (call.arguments['refresh'] == true) return pending.future;
+      return data;
+    });
+    expect(_key('app-limit-item-app.reader'), findsOneWidget);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await t.pump();
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pump();
+    expect(find.text('Reader'), findsNothing);
+    expect(_key('app-time-total'), findsNothing);
+    expect(_key('app-limit-item-app.reader'), findsNothing);
+    pending.complete({...data, 'enabled': false});
+    await t.pumpAndSettle();
+    expect(find.text('Reader'), findsNothing);
+    expect(_key('app-limit-item-app.reader'), findsNothing);
     expect(_key('app-time-access'), findsOneWidget);
     await t.pumpWidget(const SizedBox.shrink());
   }, variant: android);

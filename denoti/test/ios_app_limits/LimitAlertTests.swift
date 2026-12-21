@@ -91,6 +91,41 @@ import Foundation
       precondition((try? LimitAlert(fields: ["restrictAccess": invalid], period: "day", minutes: 60,
                                     start: nil, end: nil, days: 1)) == nil)
     }
-    print("iOS alerts, optional restrictions and calendar resets passed")
+    try checkClockChanges(daily: both, weekly: weekly, custom: bounded)
+    print("iOS alerts, restrictions, restarts, time zones and calendar resets passed")
+  }
+
+  private static func checkClockChanges(daily: LimitAlert, weekly: LimitAlert, custom: LimitAlert) throws {
+    // Change only this test process's calendar defaults, as if travelling with saved limits.
+    let original = NSTimeZone.default
+    defer { NSTimeZone.default = original }
+    let formatter = ISO8601DateFormatter()
+    func utc(_ value: String) -> Date { formatter.date(from: value + "Z")! }
+
+    NSTimeZone.default = TimeZone(identifier: "America/New_York")!
+    let sunday = utc("2026-01-04T23:30:00")
+    let week = weekly.restrictionKey(at: sunday)!
+    let lastEvening = utc("2026-12-30T23:30:00")
+    precondition(custom.restrictionKey(at: lastEvening) == nil)
+    let first = utc("2024-11-03T05:30:00"), repeated = utc("2024-11-03T06:30:00")
+    let marker = daily.delivery(event: daily.event, warning: false, previous: nil, now: first)!.marker
+    let saved = try PropertyListEncoder().encode(daily)
+    let restored = try PropertyListDecoder().decode(LimitAlert.self, from: saved)
+    precondition(restored.restrictionKey(at: repeated) == marker)
+    for warning in [false, true] {
+      precondition(restored.delivery(event: daily.event, warning: warning, previous: marker, now: repeated) == nil)
+    }
+    // The local day lasts 25 or 23 hours. Reset at midnight in both cases.
+    for start in ["2024-11-04T05:00:00", "2024-03-11T04:00:00"] {
+      let midnight = utc(start)
+      let previous = restored.restrictionKey(at: midnight.addingTimeInterval(-1))!
+      precondition(restored.restrictionKey(at: midnight) != previous)
+      precondition(restored.delivery(event: daily.event, warning: true, previous: previous, now: midnight) != nil)
+    }
+
+    NSTimeZone.default = TimeZone(identifier: "Europe/Kyiv")!
+    precondition(weekly.restrictionKey(at: sunday) != week)
+    precondition(custom.restrictionKey(at: lastEvening) != nil)
+    precondition(custom.hasEnded(at: utc("2027-01-01T22:00:00")))
   }
 }

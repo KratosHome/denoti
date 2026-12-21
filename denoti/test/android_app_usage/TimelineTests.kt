@@ -59,6 +59,40 @@ fun main() {
         lock.event(start + 13_000, 2, "B")
         check(lock.totals() == mapOf("A" to mapOf(20261231 to 3_000L)))
 
+        // A sudden restart drops only the unfinished session. A clean shutdown
+        // records its last interval and excludes the subsequent powered-off gap.
+        val restart = UsageTimeline(start, next + 10_000)
+        restart.event(next - 8_000, 1, "A")
+        restart.event(next - 7_000, 2, "A")
+        restart.event(next - 6_000, 1, "B")
+        restart.event(next + 1_000, 27, null)
+        restart.event(next + 2_000, 1, "A")
+        restart.event(next + 3_000, 26, null)
+        restart.event(next + 4_000, 1, "B")
+        restart.event(next + 8_000, 27, null)
+        restart.event(next + 9_000, 1, "B")
+        check(restart.totals() == mapOf(
+            "A" to mapOf(20261231 to 1_000L, 20270101 to 1_000L),
+            "B" to mapOf(20270101 to 1_000L),
+        ))
+
+        val kyiv = UsageTimeline(start, next + 5_000)
+        val utc = UsageTimeline(start, next + 5_000, TimeZone.getTimeZone("UTC"))
+        for (clock in listOf(kyiv, utc)) {
+            clock.event(next - 1_000, 1, "A")
+            clock.event(next + 1_000, 1, "B")
+            clock.event(next + 4_000, 2, "B")
+        }
+        val moved = mutableListOf<Triple<String, Int, Long>>()
+        kyiv.movedDays(utc.totals()) { app, date, ms -> moved.add(Triple(app, date, ms)) }
+        check(moved == listOf(Triple("A", 20270101, 1_000L), Triple("B", 20270101, 3_000L)))
+        check(utc.totals() == mapOf("A" to mapOf(20261231 to 2_000L), "B" to mapOf(20261231 to 3_000L)))
+        moved.clear()
+        utc.movedDays(kyiv.totals()) { app, date, ms -> moved.add(Triple(app, date, ms)) }
+        check(moved == listOf(Triple("B", 20261231, 3_000L)))
+        kyiv.movedDays(emptyMap()) { _, _, _ -> error("Incomplete replay must preserve old rows") }
+        println("PASS Android clean and unexpected restarts, zone changes in both directions")
+
         for ((month, day, hours) in listOf(Triple(3, 29, 23), Triple(10, 25, 25))) {
             val first = midnight(2026, month, day)
             val last = midnight(2026, month, day + 1)

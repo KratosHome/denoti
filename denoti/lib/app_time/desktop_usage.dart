@@ -146,9 +146,10 @@ final class DesktopUsage {
     final app = _active;
     final start = _since;
     _since = end;
-    if (app == null ||
-        end <= start ||
-        end - start > 2 * _period.inMilliseconds) {
+    if (app == null || end == start) return;
+    if (end < start || end - start > 2 * _period.inMilliseconds) {
+      // Timer and limit edits can arrive before the first sample after sleep.
+      _active = null;
       return;
     }
     final alert = _store!.record(app, start, end, [..._timers, ...starting]);
@@ -184,7 +185,7 @@ final class DesktopUsage {
       }
       final store = _store ??= _UsageStore.open(_journal.supportDirectory);
       if (_disablePending || enabled != null) {
-        store.enabled = enabled ?? false;
+        store.setEnabled(enabled ?? false, _now());
         _disablePending = false;
       }
       if (store.enabled) {

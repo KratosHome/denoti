@@ -1,0 +1,20 @@
+[Unit]
+Description=Verify and deploy the Denoti API from main
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=HOME=/var/lib/denoti-release
+Environment=DOCKER_CONFIG=/var/lib/denoti-release/.docker
+WorkingDirectory=/opt/denoti/backend
+ExecStart=/usr/bin/python3 -IB /opt/denoti/release/release.py
+TimeoutStartSec=35min
+TimeoutStopSec=5min
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/run /var/lib/denoti-release /opt/denoti/backend
+LimitCORE=0

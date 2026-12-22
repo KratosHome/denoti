@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Denoti every five minutes
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=5min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

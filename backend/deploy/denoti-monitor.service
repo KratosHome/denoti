@@ -1,0 +1,16 @@
+[Unit]
+Description=Denoti availability, database, queue, disk and backup checks
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/denoti/backend
+ExecStart=/usr/bin/python3 -IB /opt/denoti/monitor/monitor.py server
+TimeoutStartSec=100
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/denoti-monitor
+LimitCORE=0

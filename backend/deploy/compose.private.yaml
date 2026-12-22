@@ -1,0 +1,13 @@
+# Use with compose.yaml until the public HTTPS endpoint is ready.
+services:
+  proxy:
+    profiles: [https]
+    ports: !reset []
+  api:
+    network_mode: !reset null
+    networks: [database]
+    depends_on: !override
+      db:
+        condition: service_healthy
+    environment:
+      DENOTI_TRUST_LOOPBACK_PROXY: "false"

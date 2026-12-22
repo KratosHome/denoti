@@ -48,6 +48,7 @@ test('OpenAPI limits the surface to status, login, device trust, account metadat
       }
       if (path !== '/v1/analytics/sync') assert.ok(operation.responses?.['401']);
       assert.ok(operation.responses?.['403']);
+      assert.ok(operation.responses?.['429']);
     }
   }
   for (const path of ['/v1/devices', '/v1/sync', '/v2/sync']) {

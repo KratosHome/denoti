@@ -1,4 +1,5 @@
 import Fastify, { type FastifyRequest } from 'fastify';
+import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import { MAX_FRAME, Relay } from './relay.js';
 import type { Principal, TrustStore } from './store.js';
@@ -57,6 +58,9 @@ export async function buildApp(
 
   await app.register(async routes => {
     const principals = new WeakMap<FastifyRequest, Principal>();
+    // Share a budget across protected routes before looking up any session.
+    await routes.register(rateLimit, { global: false, max: 120, timeWindow: '1 minute', cache: 2000 });
+    routes.addHook('onRequest', routes.rateLimit());
     routes.addHook('onRequest', async (request, reply) => {
       const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.authorization ?? '')?.[1];
       const auth = token && await store.authenticate(token);

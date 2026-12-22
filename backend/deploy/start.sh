@@ -45,6 +45,7 @@ if [[ $db_only == true ]]; then
   docker compose up --no-deps --no-build --wait --wait-timeout 180 db
   exit 0
 fi
+bash deploy/prepare-proxy.sh
 docker compose up --build --wait --wait-timeout 120
 docker compose ps
 curl --retry 8 --retry-delay 3 --retry-all-errors --max-time 10 --fail --silent --show-error "https://$host/healthz"

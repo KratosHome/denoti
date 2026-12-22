@@ -5,7 +5,7 @@ trap 'echo "Deployment check failed at line $LINENO" >&2' ERR
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/denoti-start.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin" "$tmp/deploy"
-cp "$(dirname "$0")/../deploy/start.sh" "$tmp/deploy/"
+cp "$(dirname "$0")/../deploy/"{start,prepare-proxy}.sh "$tmp/deploy/"
 cd "$tmp"
 
 cat > bin/docker <<'SH'
@@ -69,6 +69,7 @@ run 1 --db-only other.example.org
 cmp original .env
 
 run 0 sync.example.org
+grep -Fq 'compose run --rm --no-deps -T --user 0:0 --cap-add CHOWN --cap-add DAC_OVERRIDE --entrypoint /bin/sh proxy' calls
 grep -q '^compose up --build --wait ' calls
 grep -Fxq 'curl https://sync.example.org/healthz' calls
 grep -Fxq 'curl https://sync.example.org/v1/auth/providers' calls

@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:16-bookworm
     restart: unless-stopped
+    networks: [database]
     environment:
       POSTGRES_DB: denoti
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
@@ -19,6 +20,8 @@ services:
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped
+    # The API shares this network namespace. Only the default network has egress.
+    networks: [default, database]
     environment:
       DENOTI_HOST: ${DENOTI_HOST:?Set DENOTI_HOST}
     ports:
@@ -64,6 +67,11 @@ services:
       timeout: 5s
       retries: 4
       start_period: 15s
+
+networks:
+  default: {}
+  database:
+    internal: true
 
 volumes:
   db-data:

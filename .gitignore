@@ -1,6 +1,9 @@
 # Local development tools and exports
 /.tooling/
 /.local/
+/denoti/.agents/skills/graphify/
+/denoti/.agents/skills/mobile-ios-design/
+graphify-out/
 /Denoti-Flutter*.zip
 /generated_images/
 /design/exports/

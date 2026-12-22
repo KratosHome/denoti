@@ -48,7 +48,10 @@ jobs:
       - name: Test backend with PostgreSQL
         env:
           DENOTI_TEST_DATABASE_URL: postgresql://denoti:local-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/denoti_test
-        run: npm test
+        # Several suites run migrations against the same disposable schema.
+        run: |
+          npm run build
+          node --test --test-concurrency=1 dist/test/*.test.js
       - name: Test deployment tools
         run: |
           python3 -IB -m unittest discover -s deploy -p 'test_*.py'

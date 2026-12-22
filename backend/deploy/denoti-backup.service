@@ -1,0 +1,15 @@
+[Unit]
+Description=Encrypted Denoti profile and configuration backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /opt/denoti/backup/backup.py
+TimeoutStartSec=10min
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/run /var/backups/denoti

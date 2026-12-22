@@ -21,6 +21,9 @@ graphify-out/
 *.p12
 *.pfx
 *.key
+*.agekey
+*.tar.age
+*.dump
 *.pem
 *.jks
 *.keystore

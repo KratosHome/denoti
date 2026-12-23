@@ -79,6 +79,66 @@ class _SettingsPageState extends State<SettingsPage> {
     if (mounted) setState(() {});
   }
 
+  void _openAccount() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => AccountPage(
+          session: widget.account,
+          store: widget.store,
+          onAreasChanged: widget.onAreasChanged,
+        ),
+      ),
+    );
+  }
+
+  Widget _accountEntry({bool inStorage = false}) => ListenableBuilder(
+    listenable: widget.account,
+    builder: (context, _) {
+      final s = Strings.of(context);
+      final connected = widget.account.connected;
+      final canSignIn = !connected && widget.account.client != null;
+      final title = canSignIn ? s.authEnter : s.authTitle;
+      if (inStorage) {
+        return OutlinedButton.icon(
+          key: const ValueKey('storage-account'),
+          onPressed: _openAccount,
+          icon: const Icon(Icons.account_circle_outlined),
+          label: Text(title, textAlign: TextAlign.center),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(50),
+            foregroundColor: context.palette.accent,
+            side: BorderSide(color: context.palette.border),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        );
+      }
+      return StorageBanner(
+        child: Material(
+          type: MaterialType.transparency,
+          child: _Row(
+            key: const ValueKey('settings-account'),
+            icon: connected
+                ? Icons.verified_user_outlined
+                : Icons.account_circle_outlined,
+            color: connected ? context.palette.mint : context.palette.accent,
+            title: title,
+            detail: widget.store.hasSyncEnabled
+                ? SyncStatusLabel(session: widget.account)
+                : Text(
+                    connected
+                        ? s.authConnected
+                        : Theme.of(context).platform.localTitle(s),
+                  ),
+            onTap: _openAccount,
+            minHeight: 100,
+          ),
+        ),
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
@@ -121,7 +181,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const LocalStorageBanner(),
+                _accountEntry(),
                 _Group(
                   title: s.settingsJournal,
                   rows: [
@@ -282,6 +342,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         context,
                         widget.onDay,
                         fromSettings: true,
+                        accountAction: _accountEntry(inStorage: true),
                       ),
                     ),
                     _Row(
@@ -296,29 +357,6 @@ class _SettingsPageState extends State<SettingsPage> {
                             session: widget.account,
                             store: widget.store,
                             onAreasChanged: widget.onAreasChanged,
-                          ),
-                        ),
-                      ),
-                    ),
-                    ListenableBuilder(
-                      listenable: widget.account,
-                      builder: (context, _) => _Row(
-                        key: const ValueKey('settings-account'),
-                        icon: Icons.account_circle_outlined,
-                        color: context.palette.accent,
-                        title: s.authTitle,
-                        detail: Text(
-                          widget.account.connected
-                              ? s.authConnected
-                              : s.authLocal,
-                        ),
-                        onTap: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => AccountPage(
-                              session: widget.account,
-                              store: widget.store,
-                              onAreasChanged: widget.onAreasChanged,
-                            ),
                           ),
                         ),
                       ),
@@ -438,6 +476,7 @@ class _Row extends StatelessWidget {
     required this.title,
     required this.detail,
     required this.onTap,
+    this.minHeight = 64,
   });
 
   final IconData icon;
@@ -445,6 +484,7 @@ class _Row extends StatelessWidget {
   final String title;
   final Widget detail;
   final VoidCallback onTap;
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -453,7 +493,7 @@ class _Row extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
+          constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 16),
             child: Row(

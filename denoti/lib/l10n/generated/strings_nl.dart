@@ -82,6 +82,14 @@ class StringsNl extends Strings {
   String get authSignIn => 'Inloggen zonder Denoti-wachtwoord';
 
   @override
+  String get authEnter => 'Inloggen bij Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Inloggen met $provider';
+  }
+
+  @override
   String get authConnected => 'Ingelogd';
 
   @override
@@ -92,7 +100,11 @@ class StringsNl extends Strings {
 
   @override
   String get authCodeHint =>
-      'Ga na het inloggen in je browser terug naar de app en voer de code van 12 tekens in. De code is 2 minuten geldig.';
+      'Kopieer de code van 12 tekens van de Denoti-pagina in je browser en plak de code hier binnen 2 minuten.';
+
+  @override
+  String get authCodeInvalid =>
+      'Deze code is ongeldig of verlopen. Log opnieuw in.';
 
   @override
   String get authLink => 'Inlogmethode toevoegen';

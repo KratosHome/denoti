@@ -262,6 +262,18 @@ abstract class Strings {
   /// **'Sign in without a Denoti password'**
   String get authSignIn;
 
+  /// No description provided for @authEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Denoti'**
+  String get authEnter;
+
+  /// No description provided for @authContinueWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with {provider}'**
+  String authContinueWith(String provider);
+
   /// No description provided for @authConnected.
   ///
   /// In en, this message translates to:
@@ -283,8 +295,14 @@ abstract class Strings {
   /// No description provided for @authCodeHint.
   ///
   /// In en, this message translates to:
-  /// **'After signing in, return from your browser and enter the 12-character code. It’s valid for 2 minutes.'**
+  /// **'Copy the 12-character code from the Denoti page in your browser and paste it here within 2 minutes.'**
   String get authCodeHint;
+
+  /// No description provided for @authCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is invalid or expired. Start sign-in again.'**
+  String get authCodeInvalid;
 
   /// No description provided for @authLink.
   ///

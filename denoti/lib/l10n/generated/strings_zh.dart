@@ -77,6 +77,14 @@ class StringsZh extends Strings {
   String get authSignIn => '无需 Denoti 密码即可登录';
 
   @override
+  String get authEnter => '登录 Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return '使用 $provider 登录';
+  }
+
+  @override
   String get authConnected => '已登录';
 
   @override
@@ -86,7 +94,10 @@ class StringsZh extends Strings {
   String get authCode => '一次性验证码';
 
   @override
-  String get authCodeHint => '在浏览器中登录后，请返回应用并输入由 12 个字符组成的验证码。验证码在 2 分钟内有效。';
+  String get authCodeHint => '从浏览器中的 Denoti 页面复制 12 位验证码，并在 2 分钟内粘贴到这里。';
+
+  @override
+  String get authCodeInvalid => '此验证码无效或已过期。请重新登录。';
 
   @override
   String get authLink => '添加登录方式';

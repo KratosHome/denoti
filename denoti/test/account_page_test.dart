@@ -14,6 +14,7 @@ import 'package:denoti/ui/account_page.dart';
 import 'package:denoti/ui/native_services.dart';
 import 'package:denoti/ui/sync_conflicts.dart';
 import 'package:denoti/ui/sync_status.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +26,9 @@ class _Client extends AuthClient {
   var browserCount = 0, confirms = 0, signOuts = 0;
   bool android = false, cancel = false, conflict = false, offline = false;
   static const browserCode = 'ABC123456789';
+  bool automatic = false;
+  static final appCode = "aB_-${'k' * 39}";
+  static final state = 's' * 43;
 
   @override
   Future<Set<String>> providers() async {
@@ -43,6 +47,7 @@ class _Client extends AuthClient {
       flowId: 'flow',
       verifier: 'verifier',
       token: token,
+      appState: automatic && provider == 'google' ? state : null,
       url: android && provider == 'google'
           ? null
           : Uri.https('example.invalid', provider),
@@ -62,7 +67,9 @@ class _Client extends AuthClient {
     String? idToken,
     String? code,
   }) async {
-    if (flow.url == null ? idToken != 'credential' : code != browserCode) {
+    if (flow.url == null
+        ? idToken != 'credential'
+        : code != (flow.returnsToApp ? appCode : browserCode)) {
       throw AuthFailure.invalid;
     }
     if (token != null) return AuthResult(confirmation: flow.provider);
@@ -280,6 +287,96 @@ extension on WidgetTester {
 }
 
 void main() {
+  const web = MethodChannel('app.denoti.journal/web_auth');
+  testWidgets('Google returns through the system sheet without a manual code', (
+    t,
+  ) async {
+    final client = _Client()..automatic = true;
+    final s = await t.open(client);
+    final messenger = t.binding.defaultBinaryMessenger;
+    final calls = <String>[];
+    var reply = Completer<String>();
+    messenger.setMockMethodCallHandler(web, (call) async {
+      calls.add(call.method);
+      expect(call.arguments, {
+        'url': 'https://example.invalid/google',
+        'state': _Client.state,
+      });
+      return reply.future;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(web, null));
+    Future<void> start() async {
+      await t.tap(_key('google'));
+      await t.pump();
+      expect(_key('code'), findsNothing);
+      expect(client.browserCount, 0);
+      expect(client.methods, isEmpty);
+    }
+
+    await start();
+    reply.completeError(PlatformException(code: 'cancelled'));
+    await t.pumpAndSettle();
+    expect(find.text(s.authError), findsNothing);
+    expect(_key('google'), findsOneWidget);
+    reply = Completer<String>();
+    await start();
+    reply.complete(_Client.browserCode);
+    await t.pumpAndSettle();
+    expect(find.text(s.authError), findsOneWidget);
+    expect(_key('code'), findsNothing);
+    reply = Completer<String>();
+    await start();
+    reply.complete(_Client.appCode);
+    await t.pumpAndSettle();
+    expect(calls, ['authenticate', 'authenticate', 'authenticate']);
+    expect(client.methods, {'google'});
+    expect(find.text(s.authConnected), findsOneWidget);
+    expect(_key('code'), findsNothing);
+    expect(_key('confirm-link'), findsNothing);
+  });
+
+  testWidgets('Automatic Google linking still needs explicit confirmation', (
+    t,
+  ) async {
+    final client = _Client()..automatic = true;
+    final s = await t.open(client);
+    final messenger = t.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(web, (_) async => _Client.appCode);
+    addTearDown(() => messenger.setMockMethodCallHandler(web, null));
+    await t.verify('apple');
+    await t.choose(_key('google'));
+    expect(client.methods, {'apple'});
+    expect(find.text(s.authConfirmLink), findsOneWidget);
+    expect(_key('code'), findsNothing);
+    await t.choose(_key('confirm-link'));
+    expect(client.methods, {'apple', 'google'});
+  });
+
+  testWidgets('Leaving the account screen cancels only the pending sheet', (
+    t,
+  ) async {
+    final client = _Client()..automatic = true;
+    await t.open(client);
+    final messenger = t.binding.defaultBinaryMessenger;
+    final reply = Completer<String>();
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(web, (call) async {
+      calls.add(call.method);
+      if (call.method == 'authenticate') return reply.future;
+      expect(call.arguments, {'state': _Client.state});
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(web, null));
+    await t.tap(_key('google'));
+    await t.pump();
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump();
+    expect(calls, ['authenticate', 'cancel']);
+    reply.complete(_Client.appCode);
+    await t.pumpAndSettle();
+    expect(client.methods, isEmpty);
+    expect(t.takeException(), isNull);
+  });
   testWidgets('Retry bypasses backoff once and respects a paused account', (
     t,
   ) async {
@@ -840,6 +937,61 @@ void main() {
   });
 
   testWidgets(
+    'Web sign-in shows a focused field and requires explicit confirmation',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 568);
+      t.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final client = _Client();
+      final s = await t.open(client);
+      final messenger = t.binding.defaultBinaryMessenger;
+      var pasted = '1234567890123';
+      var reads = 0;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.getData') {
+          reads++;
+          return {'text': pasted};
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      expect(find.text(s.authContinueWith('Google')), findsOneWidget);
+      expect(_key('code'), findsNothing);
+      await t.choose(_key('google'));
+      expect(client.browserCount, 1);
+      expect(_key('code').hitTestable(), findsOneWidget);
+      expect(find.text(s.authCodeHint), findsOneWidget);
+      final field = t.widget<TextField>(_key('code'));
+      expect(field.obscureText, isTrue);
+      expect(t.testTextInput.isVisible, isTrue);
+      expect(reads, 0);
+      await t.choose(_key('paste'));
+      expect(field.controller!.text, isEmpty);
+      expect(t.widget<FilledButton>(_key('finish')).onPressed, isNull);
+      pasted = ' abc1-2345-6789\n';
+      await t.choose(_key('paste'));
+      expect(reads, 2);
+      expect(field.controller!.text, _Client.browserCode);
+      expect(client.methods, isEmpty);
+      pasted = 'unrelated clipboard text';
+      await t.choose(_key('paste'));
+      expect(field.controller!.text, isEmpty);
+      expect(t.widget<FilledButton>(_key('finish')).onPressed, isNull);
+      pasted = _Client.browserCode;
+      await t.choose(_key('paste'));
+      await t.choose(_key('finish'));
+      expect(client.methods, {'google'});
+      expect(find.text(s.authConnected), findsOneWidget);
+      expect(_key('code'), findsNothing);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'Android opens the native picker, cancel leaves local mode intact',
     (t) async {
       final client = _Client()
@@ -879,9 +1031,11 @@ void main() {
       await t.enterText(_key('code'), '123456789012');
       await t.pumpAndSettle();
       await t.choose(_key('finish'));
-      expect(find.text(s.authError), findsOneWidget);
+      expect(find.text(s.authCodeInvalid), findsOneWidget);
+      expect(_key('code'), findsNothing);
       expect(client.methods, isEmpty);
       await t.choose(_key('apple'));
+      expect(t.widget<TextField>(_key('code')).controller!.text, isEmpty);
       await t.choose(find.text(s.cancel));
       expect(find.text(s.authLocal), findsOneWidget);
       expect(t.takeException(), isNull);

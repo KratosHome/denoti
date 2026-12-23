@@ -82,6 +82,14 @@ class StringsPl extends Strings {
   String get authSignIn => 'Zaloguj się bez hasła Denoti';
 
   @override
+  String get authEnter => 'Zaloguj się do Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Zaloguj się przez $provider';
+  }
+
+  @override
   String get authConnected => 'Zalogowano';
 
   @override
@@ -92,7 +100,11 @@ class StringsPl extends Strings {
 
   @override
   String get authCodeHint =>
-      'Po zalogowaniu się w przeglądarce wróć do aplikacji i wpisz 12-znakowy kod. Jest ważny przez 2 minuty.';
+      'Skopiuj 12-znakowy kod ze strony Denoti w przeglądarce i wklej go tutaj w ciągu 2 minut.';
+
+  @override
+  String get authCodeInvalid =>
+      'Kod jest nieprawidłowy lub wygasł. Zaloguj się ponownie.';
 
   @override
   String get authLink => 'Dodaj metodę logowania';

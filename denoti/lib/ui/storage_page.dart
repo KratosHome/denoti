@@ -84,18 +84,22 @@ Future<void> showStorage(
   BuildContext context,
   VoidCallback onStart, {
   bool fromSettings = false,
+  Widget? accountAction,
 }) async {
   final start = await Navigator.of(context).push<bool>(
     MaterialPageRoute(
-      builder: (_) =>
-          _StoragePage(showBackup: fromSettings && hasAppleServices),
+      builder: (_) => _StoragePage(
+        showBackup: fromSettings && hasAppleServices,
+        accountAction: accountAction,
+      ),
     ),
   );
   if (start == true && context.mounted) onStart();
 }
 
 class _StoragePage extends StatelessWidget {
-  const _StoragePage({required this.showBackup});
+  const _StoragePage({required this.showBackup, this.accountAction});
+  final Widget? accountAction;
   final bool showBackup;
 
   Future<void> _openSource(BuildContext context) async {
@@ -172,7 +176,7 @@ class _StoragePage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const LocalStorageBanner(expanded: true),
+                        const _LocalStorageBanner(),
                         if (showBackup) ...[
                           const SizedBox(height: 12),
                           OutlinedButton.icon(
@@ -195,6 +199,10 @@ class _StoragePage extends StatelessWidget {
                               textAlign: TextAlign.center,
                             ),
                           ),
+                        ],
+                        if (accountAction != null) ...[
+                          const SizedBox(height: 12),
+                          accountAction!,
                         ],
                         const SizedBox(height: 16),
                         DecoratedBox(
@@ -311,15 +319,12 @@ class _StoragePage extends StatelessWidget {
   }
 }
 
-class LocalStorageBanner extends StatelessWidget {
-  const LocalStorageBanner({super.key, this.expanded = false});
-  final bool expanded;
+class StorageBanner extends StatelessWidget {
+  const StorageBanner({super.key, required this.child});
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final s = Strings.of(context);
-    final platform = Theme.of(context).platform;
-    final device = platform.storageIcon;
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
@@ -362,85 +367,63 @@ class LocalStorageBanner extends StatelessWidget {
                 ),
               ),
             ),
-            ConstrainedBox(
-              constraints: BoxConstraints(minHeight: expanded ? 164 : 100),
-              child: Padding(
-                padding: EdgeInsets.all(expanded ? 20 : 16),
-                child: expanded
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 6,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Icon(
-                                device,
-                                size: 23,
-                                color: context.palette.mint,
-                              ),
-                              Text(
-                                s.settingsNow,
-                                style: _body(context).copyWith(
-                                  color: context.palette.mint,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 10,
-                            runSpacing: 6,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                platform.location(s),
-                                style: _title(context),
-                              ),
-                              _Badge(
-                                text: s.settingsFree,
-                                color: context.palette.mint,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            s.storagePrivacy,
-                            style: _body(context)
-                                .copyWith(color: context.palette.text),
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Icon(device, color: context.palette.mint, size: 23),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  platform.localTitle(s),
-                                  style: _title(context).copyWith(fontSize: 16),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  s.settingsOffline,
-                                  style: _body(context)
-                                      .copyWith(color: context.palette.text),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
+            child,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LocalStorageBanner extends StatelessWidget {
+  const _LocalStorageBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final platform = Theme.of(context).platform;
+    final device = platform.storageIcon;
+    return StorageBanner(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 164),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Wrap(
+                spacing: 10,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Icon(device, size: 23, color: context.palette.mint),
+                  Text(
+                    s.settingsNow,
+                    style: _body(context).copyWith(
+                      color: context.palette.mint,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(platform.location(s), style: _title(context)),
+                  _Badge(text: s.settingsFree, color: context.palette.mint),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                s.storagePrivacy,
+                style: _body(context).copyWith(color: context.palette.text),
+              ),
+            ],
+          ),
         ),
       ),
     );

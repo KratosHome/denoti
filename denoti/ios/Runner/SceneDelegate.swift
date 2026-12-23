@@ -3,6 +3,7 @@ import UIKit
 
 class SceneDelegate: FlutterSceneDelegate {
   private let markdown = DenotiMarkdownFiles()
+  private let webAuth = DenotiWebAuth()
   private var cover: UILabel?
   private var ready = false
 
@@ -15,7 +16,8 @@ class SceneDelegate: FlutterSceneDelegate {
     if let response = connectionOptions.notificationResponse {
       DenotiNotifications.captureTap(response)
     }
-    guard let controller = window?.rootViewController as? FlutterViewController else { return }
+    guard let window, let controller = window.rootViewController as? FlutterViewController else { return }
+    webAuth.register(controller.binaryMessenger, host: window)
     markdown.register(controller.binaryMessenger, host: controller)
     if #available(iOS 17.0, *) {
       TimerActivityController.shared.register(controller.binaryMessenger)
@@ -31,6 +33,7 @@ class SceneDelegate: FlutterSceneDelegate {
   }
 
   override func sceneDidDisconnect(_ scene: UIScene) {
+    webAuth.disconnect()
     if #available(iOS 17.0, *) { TimerActivityController.shared.disconnect() }
     markdown.disconnect()
     super.sceneDidDisconnect(scene)

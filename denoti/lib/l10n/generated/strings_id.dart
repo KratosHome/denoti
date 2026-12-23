@@ -81,6 +81,14 @@ class StringsId extends Strings {
   String get authSignIn => 'Masuk tanpa kata sandi Denoti';
 
   @override
+  String get authEnter => 'Masuk ke Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Masuk dengan $provider';
+  }
+
+  @override
   String get authConnected => 'Berhasil masuk';
 
   @override
@@ -91,7 +99,11 @@ class StringsId extends Strings {
 
   @override
   String get authCodeHint =>
-      'Setelah masuk melalui browser, kembali ke aplikasi dan masukkan kode 12 karakter. Kode berlaku selama 2 menit.';
+      'Salin kode 12 karakter dari halaman Denoti di browser dan tempel di sini dalam 2 menit.';
+
+  @override
+  String get authCodeInvalid =>
+      'Kode tidak valid atau sudah kedaluwarsa. Ulangi proses masuk.';
 
   @override
   String get authLink => 'Tambahkan metode masuk';

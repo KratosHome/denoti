@@ -271,8 +271,10 @@ class _AccountPageState extends State<AccountPage> {
   Set<String>? _available;
   Set<String> _linked = {};
   AuthFlow? _flow;
+  AuthFlow? _webSession;
   String? _confirmation;
   bool _busy = false;
+  bool _pasteFailed = false;
   String Function(Strings)? _message;
 
   @override
@@ -285,13 +287,22 @@ class _AccountPageState extends State<AccountPage> {
   @override
   void dispose() {
     _session.removeListener(_sessionChanged);
+    _cancelWeb();
     _code.dispose();
     super.dispose();
   }
 
+  void _cancelWeb() {
+    final pending = _webSession;
+    _webSession = null;
+    if (pending != null) unawaited(_client.cancelWeb(pending));
+  }
+
   void _reset() {
+    _cancelWeb();
     _flow = null;
     _confirmation = null;
+    _pasteFailed = false;
     _code.clear();
     _message = null;
   }
@@ -323,6 +334,7 @@ class _AccountPageState extends State<AccountPage> {
       await action();
     } catch (error) {
       if (!mounted) return;
+      final submittedCode = _flow?.url != null && _code.text.length == 12;
       _reset();
       if (error == AuthFailure.unauthorized ||
           error == SyncFailure.unauthorized) {
@@ -339,6 +351,8 @@ class _AccountPageState extends State<AccountPage> {
         _message = (s) => s.trustError;
       } else if (error == AuthFailure.conflict) {
         _message = (s) => s.authConflict;
+      } else if (submittedCode && error == AuthFailure.invalid) {
+        _message = (s) => s.authCodeInvalid;
       } else if (error != AuthFailure.cancelled) {
         _message = signingOut ? (s) => s.authSignOutError : (s) => s.authError;
       }
@@ -389,13 +403,46 @@ class _AccountPageState extends State<AccountPage> {
     final flow = await _client.start(provider, token: token);
     if (!mounted || token != _session._token) return;
     _flow = flow;
-    if (flow.url != null) {
+    if (flow.returnsToApp) {
+      _webSession = flow;
+      final String code;
+      try {
+        code = await _client.authenticateWeb(flow);
+      } finally {
+        _webSession = null;
+      }
+      if (!mounted || _flow != flow) return;
+      if (_session._token != token) throw AuthFailure.cancelled;
+      await _finish(flow, code: code);
+    } else if (flow.url != null) {
       if (!await widget.openBrowser(flow.url!)) throw AuthFailure.unavailable;
     } else {
       final credential = await _client.googleCredential(flow);
       if (mounted && _flow == flow) await _finish(flow, idToken: credential);
     }
   });
+
+  Future<void> _pasteCode(AuthFlow flow) async {
+    String? value;
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      value = data?.text?.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
+    } on PlatformException {
+      // Pasting may be denied. Manual entry is still available.
+    }
+    if (!mounted || _busy || _flow != flow || _confirmation != null) return;
+    setState(() {
+      _pasteFailed = !RegExp(r'^[A-F0-9]{12}$').hasMatch(value ?? '');
+      _code.text = _pasteFailed ? '' : value!;
+    });
+  }
+
+  void _submitCode(AuthFlow flow) {
+    if (_flow != flow || _confirmation != null || _code.text.length != 12) {
+      return;
+    }
+    _run(() => _finish(flow, code: _code.text));
+  }
 
   Future<void> _finish(AuthFlow flow, {String? idToken, String? code}) async {
     final token = _session._token;
@@ -489,55 +536,56 @@ class _AccountPageState extends State<AccountPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 12,
                 children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: context.palette.surface,
-                      borderRadius: BorderRadius.circular(
-                        context.palette.radius,
+                  if (flow == null)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: context.palette.surface,
+                        borderRadius: BorderRadius.circular(
+                          context.palette.radius,
+                        ),
+                        border: Border.all(color: context.palette.border),
                       ),
-                      border: Border.all(color: context.palette.border),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 8,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                connected
-                                    ? Icons.verified_user_outlined
-                                    : Icons.devices_rounded,
-                                color: context.palette.mint,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  connected ? s.authConnected : s.authLocal,
-                                  style: heading,
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 8,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  connected
+                                      ? Icons.verified_user_outlined
+                                      : Icons.devices_rounded,
+                                  color: context.palette.mint,
                                 ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            sync != null && sync.enabled
-                                ? _syncTerms(s, sync)
-                                : s.authLocalInfo,
-                            style: TextStyle(
-                              color: context.palette.muted,
-                              height: 1.45,
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    connected ? s.authConnected : s.authLocal,
+                                    style: heading,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          if (connected && _trust?.trusted != true)
                             Text(
-                              s.authSessionHint,
-                              style: TextStyle(color: context.palette.muted),
+                              sync != null && sync.enabled
+                                  ? _syncTerms(s, sync)
+                                  : s.authLocalInfo,
+                              style: TextStyle(
+                                color: context.palette.muted,
+                                height: 1.45,
+                              ),
                             ),
-                        ],
+                            if (connected && _trust?.trusted != true)
+                              Text(
+                                s.authSessionHint,
+                                style: TextStyle(color: context.palette.muted),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
                   if (_message != null)
                     Semantics(
                       liveRegion: true,
@@ -572,36 +620,64 @@ class _AccountPageState extends State<AccountPage> {
                   ] else if (_available == null)
                     OutlinedButton(onPressed: _load, child: Text(s.retry))
                   else if (flow != null) ...[
-                    Text(_names[flow.provider]!, style: heading),
+                    Text(
+                      connected
+                          ? _names[flow.provider]!
+                          : s.authContinueWith(_names[flow.provider]!),
+                      style: heading,
+                    ),
                     if (_confirmation == null) ...[
-                      Text(
-                        s.authCodeHint,
-                        style: TextStyle(color: context.palette.muted),
-                      ),
                       TextField(
                         key: const ValueKey('auth-code'),
                         controller: _code,
+                        autofocus: true,
                         textDirection: TextDirection.ltr,
+                        textCapitalization: TextCapitalization.characters,
+                        textInputAction: TextInputAction.done,
                         enableSuggestions: false,
                         autocorrect: false,
                         enableIMEPersonalizedLearning: false,
+                        maxLength: 12,
                         inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp('[a-fA-F0-9]'),
+                          FilteringTextInputFormatter.deny(RegExp(r'[\s-]')),
+                          TextInputFormatter.withFunction(
+                            (old, next) =>
+                                RegExp(r'^[a-fA-F0-9]{0,12}$')
+                                    .hasMatch(next.text)
+                                ? next
+                                : old,
                           ),
-                          LengthLimitingTextInputFormatter(12),
                         ],
                         decoration: InputDecoration(
                           labelText: s.authCode,
-                          border: const OutlineInputBorder(),
+                          filled: true,
+                          fillColor: context.palette.field,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          suffixIcon: IconButton(
+                            key: const ValueKey('auth-paste'),
+                            tooltip: MaterialLocalizations.of(context)
+                                .pasteButtonLabel,
+                            onPressed: () => _pasteCode(flow),
+                            icon: const Icon(Icons.content_paste_rounded),
+                          ),
                         ),
                         obscureText: true,
-                        onChanged: (_) => setState(() {}),
-                        onSubmitted: (value) {
-                          if (value.length == 12) {
-                            _run(() => _finish(flow, code: value));
-                          }
-                        },
+                        onChanged: (_) => setState(() => _pasteFailed = false),
+                        onSubmitted: (_) => _submitCode(flow),
+                      ),
+                      Semantics(
+                        liveRegion: _pasteFailed,
+                        child: Text(
+                          s.authCodeHint,
+                          style: TextStyle(
+                            color: _pasteFailed
+                                ? context.palette.danger
+                                : context.palette.muted,
+                            height: 1.45,
+                          ),
+                        ),
                       ),
                     ] else
                       Text(
@@ -617,10 +693,13 @@ class _AccountPageState extends State<AccountPage> {
                             ? 'auth-finish'
                             : 'auth-confirm-link',
                       ),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                      ),
                       onPressed: _confirmation != null
                           ? _link
                           : _code.text.length == 12
-                          ? () => _run(() => _finish(flow, code: _code.text))
+                          ? () => _submitCode(flow)
                           : null,
                       child: Text(s.confirm),
                     ),
@@ -655,21 +734,36 @@ class _AccountPageState extends State<AccountPage> {
                     ],
                     if (remaining!.isNotEmpty &&
                         (!connected || (_trust?.canLink ?? true))) ...[
-                      Text(
-                        connected ? s.authLink : s.authSignIn,
-                        style: heading,
-                      ),
+                      if (connected || remaining.length > 1)
+                        Text(
+                          connected ? s.authLink : s.authMethods,
+                          style: heading,
+                        ),
                       for (final provider in remaining)
-                        OutlinedButton.icon(
+                        FilledButton.icon(
                           key: ValueKey('auth-$provider'),
-                          style: OutlinedButton.styleFrom(
+                          style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 50),
+                            backgroundColor: connected
+                                ? context.palette.raised
+                                : context.palette.accent,
+                            foregroundColor: connected
+                                ? context.palette.text
+                                : context.palette.onAccent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
                           ),
                           onPressed: () => _start(provider),
                           icon: Icon(
                             connected ? Icons.add_rounded : Icons.login_rounded,
                           ),
-                          label: Text(_names[provider]!),
+                          label: Text(
+                            connected
+                                ? _names[provider]!
+                                : s.authContinueWith(_names[provider]!),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                     ],
                   ],

@@ -22,10 +22,20 @@
   "authLocalInfo": "You can use your journal without signing up. Signing in won’t turn on sync or send your entries.",
   "authUnavailable": "Sign-in hasn’t been set up for this build yet.",
   "authSignIn": "Sign in without a Denoti password",
+  "authEnter": "Sign in to Denoti",
+  "authContinueWith": "Sign in with {provider}",
+  "@authContinueWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "authConnected": "Signed in",
   "authMethods": "Sign-in methods",
   "authCode": "One-time code",
-  "authCodeHint": "After signing in, return from your browser and enter the 12-character code. It’s valid for 2 minutes.",
+  "authCodeHint": "Copy the 12-character code from the Denoti page in your browser and paste it here within 2 minutes.",
+  "authCodeInvalid": "This code is invalid or expired. Start sign-in again.",
   "authLink": "Add a sign-in method",
   "authConfirmLink": "Add this sign-in method to the current profile? Use only your own account.",
   "authConflict": "This sign-in method is already linked to another profile or has already been added.",

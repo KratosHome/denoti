@@ -83,6 +83,14 @@ class StringsTr extends Strings {
   String get authSignIn => 'Denoti parolası olmadan oturum aç';
 
   @override
+  String get authEnter => 'Denoti’de oturum aç';
+
+  @override
+  String authContinueWith(String provider) {
+    return '$provider ile oturum aç';
+  }
+
+  @override
   String get authConnected => 'Oturum açıldı';
 
   @override
@@ -93,7 +101,11 @@ class StringsTr extends Strings {
 
   @override
   String get authCodeHint =>
-      'Tarayıcıda oturum açtıktan sonra uygulamaya dön ve 12 karakterli kodu gir. Kod 2 dakika geçerlidir.';
+      'Tarayıcıdaki Denoti sayfasından 12 karakterli kodu kopyala ve 2 dakika içinde buraya yapıştır.';
+
+  @override
+  String get authCodeInvalid =>
+      'Kod geçersiz veya süresi dolmuş. Oturum açma işlemini yeniden başlat.';
 
   @override
   String get authLink => 'Oturum açma yöntemi ekle';

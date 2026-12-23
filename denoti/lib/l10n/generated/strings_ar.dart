@@ -82,6 +82,14 @@ class StringsAr extends Strings {
   String get authSignIn => 'تسجيل الدخول دون كلمة مرور خاصة بـ Denoti';
 
   @override
+  String get authEnter => 'تسجيل الدخول إلى Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'تسجيل الدخول باستخدام $provider';
+  }
+
+  @override
   String get authConnected => 'تم تسجيل الدخول';
 
   @override
@@ -92,7 +100,11 @@ class StringsAr extends Strings {
 
   @override
   String get authCodeHint =>
-      'بعد تسجيل الدخول في المتصفح، ارجع إلى التطبيق وأدخل الرمز المكوّن من 12 حرفًا ورقمًا. الرمز صالح لمدة دقيقتين.';
+      'انسخ الرمز المكوّن من 12 حرفًا ورقمًا من صفحة Denoti في المتصفح وألصقه هنا خلال دقيقتين.';
+
+  @override
+  String get authCodeInvalid =>
+      'الرمز غير صالح أو انتهت صلاحيته. ابدأ تسجيل الدخول من جديد.';
 
   @override
   String get authLink => 'إضافة طريقة لتسجيل الدخول';

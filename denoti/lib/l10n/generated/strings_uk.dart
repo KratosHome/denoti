@@ -81,6 +81,14 @@ class StringsUk extends Strings {
   String get authSignIn => 'Увійти без пароля Denoti';
 
   @override
+  String get authEnter => 'Увійти в Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Увійти через $provider';
+  }
+
+  @override
   String get authConnected => 'Вхід виконано';
 
   @override
@@ -91,7 +99,11 @@ class StringsUk extends Strings {
 
   @override
   String get authCodeHint =>
-      'Після входу повернися з браузера та введи код із 12 символів. Він діє 2 хвилини.';
+      'Скопіюй код із 12 символів зі сторінки Denoti в браузері та встав його сюди протягом 2 хвилин.';
+
+  @override
+  String get authCodeInvalid =>
+      'Код недійсний або його строк минув. Почни вхід знову.';
 
   @override
   String get authLink => 'Додати спосіб входу';

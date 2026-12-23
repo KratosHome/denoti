@@ -100,6 +100,7 @@ void main() {
     final s = t.strings;
     await t.choose(find.text(s.sync));
     expect(store.started, isFalse);
+    expect(_key('storage-account'), findsNothing);
     await t.choose(find.byTooltip(s.close));
     expect(store.started, isFalse);
     await t.choose(find.text(s.start));
@@ -114,11 +115,21 @@ void main() {
     for (final name in ['areas', 'trackers', 'sounds', 'language', 'storage']) {
       expect(_key('settings-$name'), findsOneWidget);
     }
+    expect(_key('settings-account').hitTestable(), findsOneWidget);
+    expect(
+      t.getBottomLeft(_key('settings-account')).dy,
+      lessThan(t.getTopLeft(find.text(s.settingsJournal)).dy),
+    );
     await t.choose(_key('settings-account'));
     expect(find.text(s.authLocalInfo), findsOneWidget);
     expect(find.text(s.authUnavailable), findsOneWidget);
     await t.choose(find.byTooltip(s.close));
     await t.choose(_key('settings-storage'));
+    await t.choose(_key('storage-account'));
+    expect(find.text(s.authUnavailable), findsOneWidget);
+    expect(store.hasSyncEnabled, isFalse);
+    await t.choose(find.byTooltip(s.close));
+    expect(_key('storage-sync-card'), findsOneWidget);
     await t.choose(find.text(s.goJournal));
     expect(find.text(s.myDay), findsOneWidget);
     expect(find.text(draft), findsOneWidget);

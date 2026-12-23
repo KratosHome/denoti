@@ -82,6 +82,14 @@ class StringsEn extends Strings {
   String get authSignIn => 'Sign in without a Denoti password';
 
   @override
+  String get authEnter => 'Sign in to Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Sign in with $provider';
+  }
+
+  @override
   String get authConnected => 'Signed in';
 
   @override
@@ -92,7 +100,11 @@ class StringsEn extends Strings {
 
   @override
   String get authCodeHint =>
-      'After signing in, return from your browser and enter the 12-character code. It’s valid for 2 minutes.';
+      'Copy the 12-character code from the Denoti page in your browser and paste it here within 2 minutes.';
+
+  @override
+  String get authCodeInvalid =>
+      'This code is invalid or expired. Start sign-in again.';
 
   @override
   String get authLink => 'Add a sign-in method';

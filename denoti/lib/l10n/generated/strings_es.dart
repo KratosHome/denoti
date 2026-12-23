@@ -82,6 +82,14 @@ class StringsEs extends Strings {
   String get authSignIn => 'Iniciar sesión sin contraseña de Denoti';
 
   @override
+  String get authEnter => 'Iniciar sesión en Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Iniciar sesión con $provider';
+  }
+
+  @override
   String get authConnected => 'Sesión iniciada';
 
   @override
@@ -92,7 +100,11 @@ class StringsEs extends Strings {
 
   @override
   String get authCodeHint =>
-      'Después de iniciar sesión en el navegador, vuelve a la aplicación e introduce el código de 12 caracteres. Es válido durante 2 minutos.';
+      'Copia el código de 12 caracteres de la página de Denoti en el navegador y pégalo aquí en menos de 2 minutos.';
+
+  @override
+  String get authCodeInvalid =>
+      'El código no es válido o ha caducado. Vuelve a iniciar sesión.';
 
   @override
   String get authLink => 'Añadir un método de inicio de sesión';

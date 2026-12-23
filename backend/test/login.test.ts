@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
+import type { LightMyRequestResponse } from 'fastify';
 import { noTrust } from './trust_fixture.js';
 import { buildApp } from '../src/app.js';
 import type { Identity, LoginProvider, Provider } from '../src/oidc.js';
@@ -15,6 +16,7 @@ const grant = { ...phone, token: opaque(2), expiresAt: '2026-12-20T12:00:00.000Z
 const bearer = { authorization: 'Bearer ' + grant.token };
 const other = { authorization: 'Bearer ' + opaque(3) };
 const browser = { 'sec-fetch-site': 'cross-site' };
+const appReturn = { 'x-denoti-return': 'app' };
 const start = { provider: 'google', platform: 'ios', challenge };
 const identity = (provider: Provider) => ({
   provider, issuer: 'https://' + provider + '.invalid', subject: 'private-user-id',
@@ -67,12 +69,15 @@ async function setup(t: TestContext, {
   const post = (action: string, payload: object, headers: Record<string, string> = {}) =>
     app.inject({ method: 'POST', url: '/v1/auth/' + action, payload, headers });
 
-  async function begin(provider: Provider, headers = {}) {
-    const response = await post('start', { ...start, provider }, headers);
+  async function begin(provider: Provider, headers: Record<string, string> = {}, platform = 'ios') {
+    const response = await post('start', { ...start, provider, platform }, headers);
     assert.equal(response.statusCode, 200);
     const { flowId, url } = response.json<{ flowId: string; url: string }>();
+    assert.deepEqual(response.json(), headers['x-denoti-return'] === 'app'
+      ? { flowId, url, returnMode: 'app' } : { flowId, url });
     const state = new URL(url).searchParams.get('state');
     assert.ok(state && state !== flowId);
+    assert.equal(state, createHash('sha256').update(flowId).digest('base64url'));
     return { flowId, state };
   }
 
@@ -80,9 +85,11 @@ async function setup(t: TestContext, {
     app.inject({ url: '/v1/auth/callback/' + provider, query: { state, code, scope: 'openid' },
       headers: browser });
 
-  async function proof(headers = {}) {
+  async function proof(headers: Record<string, string> = {}) {
     const { state, flowId } = await begin('google', headers);
-    return { flowId, verifier, code: handoff(await callback('google', state)) };
+    const response = await callback('google', state);
+    const code = headers['x-denoti-return'] === 'app' ? appCode(response, state) : handoff(response);
+    return { flowId, verifier, code };
   }
   return { app, post, begin, callback, proof, signIns, links };
 }
@@ -91,6 +98,22 @@ function handoff(response: { statusCode: number; body: string }) {
   assert.equal(response.statusCode, 200);
   const code = /<strong>([A-F0-9]{12})<\/strong>/.exec(response.body)?.[1];
   assert.ok(code);
+  return code;
+}
+
+function checkRedirect(response: LightMyRequestResponse, state: string, result: string) {
+  assert.equal(response.statusCode, 303);
+  assert.equal(response.body, '');
+  assert.equal(response.headers.location, 'app.denoti.journal:/auth/callback?state=' + state + '&' + result);
+  assert.equal(response.headers['cache-control'], 'no-store');
+  assert.equal(response.headers['referrer-policy'], 'no-referrer');
+  assert.equal(response.headers['set-cookie'], undefined);
+}
+
+function appCode(response: LightMyRequestResponse, state: string) {
+  const code = /&code=([A-Za-z0-9_-]{43})$/.exec(String(response.headers.location))?.[1];
+  assert.ok(code);
+  checkRedirect(response, state, 'code=' + code);
   return code;
 }
 
@@ -155,6 +178,102 @@ for (const provider of ['google', 'microsoft'] as const) {
     assert.deepEqual(signIns, [[identity(provider), 'ios']]);
   });
 }
+
+test('only Google on iOS and macOS can request an app return with a fixed destination', async t => {
+  const { post } = await setup(t);
+  for (const provider of ['apple', 'microsoft']) {
+    assert.equal((await post('start', { ...start, provider }, appReturn)).statusCode, 400);
+  }
+  for (const platform of ['android', 'linux', 'windows']) {
+    assert.equal((await post('start', { ...start, platform }, appReturn)).statusCode, 400);
+  }
+  for (const value of ['', 'app, app', 'APP', 'https://example.invalid/callback']) {
+    assert.equal((await post('start', start, { 'x-denoti-return': value })).statusCode, 400);
+  }
+  assert.equal((await post('start', { ...start, returnMode: 'app' })).statusCode, 400);
+});
+
+for (const platform of ['macos', 'ios']) {
+  test('Google redirects only a valid ' + platform + ' attempt and issues a session once', async t => {
+    const { app, begin, callback, post, signIns } = await setup(t);
+    const { state, flowId } = await begin('google', appReturn, platform);
+    for (const response of [await callback('google', opaque(5)), await callback('microsoft', state),
+      await app.inject('/v1/auth/callback/google?state=' + state + '&state=' + state + '&code=provider-code')]) {
+      assert.equal(response.statusCode, 400);
+      assert.equal(response.headers.location, undefined);
+    }
+    const result = await app.inject({ url: '/v1/auth/callback/google', headers: browser,
+      query: { state, code: 'provider-code', redirect_uri: 'https://example.invalid' } });
+    const code = appCode(result, state);
+    for (const secret of [grant.token, flowId, verifier, state]) assert.notEqual(code, secret);
+    assert.equal(signIns.length, 0);
+    const replay = await callback('google', state);
+    assert.equal(replay.statusCode, 400);
+    assert.equal(replay.headers.location, undefined);
+    const payload = { flowId, verifier, code };
+    const results = await Promise.all([post('finish', payload), post('finish', payload)]);
+    assert.deepEqual(results.map(r => r.statusCode).sort(), [200, 400]);
+    assert.deepEqual(results.find(r => r.statusCode === 200)?.json(), grant);
+    assert.deepEqual(signIns, [[identity('google'), platform]]);
+  });
+}
+
+test('Google cancellation and exchange errors return only the app state and a fixed error', async t => {
+  const { app, begin, callback, post, signIns } = await setup(t);
+  for (const [fields, error] of [
+    [{ error: 'access_denied', error_description: 'private-error' }, 'access_denied'],
+    [{ error: 'unexpected-provider-error' }, 'invalid_login'],
+    [{ code: 'bad-code' }, 'invalid_login'],
+  ] as const) {
+    const { state, flowId } = await begin('google', appReturn);
+    const response = await app.inject({ url: '/v1/auth/callback/google', query: { state, ...fields }, headers: browser });
+    checkRedirect(response, state, 'error=' + error);
+    assert.equal((await callback('google', state)).statusCode, 400);
+    assert.equal((await post('finish', { flowId, verifier, code: opaque(7) })).statusCode, 400);
+  }
+  const { state } = await begin('google');
+  const legacy = await app.inject({ url: '/v1/auth/callback/google', query: { state, error: 'access_denied' },
+    headers: { ...browser, ...appReturn } });
+  assert.equal(legacy.statusCode, 400);
+  assert.equal(legacy.headers.location, undefined);
+  assert.equal(signIns.length, 0);
+});
+
+test('app codes expire, require the original PKCE verifier and cannot replace a manual code', async t => {
+  const { begin, callback, post, proof, signIns } = await setup(t);
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { state } = await begin('google', appReturn);
+  now += 300_000;
+  const expired = await callback('google', state);
+  assert.equal(expired.statusCode, 400);
+  assert.equal(expired.headers.location, undefined);
+  const payload = await proof(appReturn);
+  now += 120_000;
+  assert.equal((await post('finish', payload)).statusCode, 400);
+  for (const patch of [{ verifier: opaque(9) }, { code: 'ABCDEF123456' }, { code: payload.code }]) {
+    const fresh = await proof(appReturn);
+    assert.equal((await post('finish', { ...fresh, ...patch })).statusCode, 400);
+    assert.equal((await post('finish', fresh)).statusCode, 400);
+  }
+  assert.equal((await post('finish', { ...await proof(), code: payload.code })).statusCode, 400);
+  assert.equal(signIns.length, 0);
+});
+
+test('app returns still require explicit linking from the initiating session', async t => {
+  const { proof, post, links, signIns } = await setup(t);
+  const startHeaders = { ...bearer, ...appReturn };
+  assert.equal((await post('finish', await proof(startHeaders), other)).statusCode, 401);
+  const result = await post('finish', await proof(startHeaders), bearer);
+  assert.equal(result.statusCode, 200);
+  const confirmation = result.json();
+  assert.deepEqual(Object.keys(confirmation), ['confirmation']);
+  assert.equal((await post('link', confirmation, other)).statusCode, 400);
+  assert.equal(links.length, 0);
+  assert.equal((await post('link', confirmation, bearer)).statusCode, 204);
+  assert.deepEqual(links, [[phone, identity('google')]]);
+  assert.equal(signIns.length, 0);
+});
 
 test('Apple form_post rejects duplicate fields and foreign origins', async t => {
   const { app, begin, callback, post, signIns } = await setup(t);

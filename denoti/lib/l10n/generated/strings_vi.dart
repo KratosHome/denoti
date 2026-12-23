@@ -83,6 +83,14 @@ class StringsVi extends Strings {
   String get authSignIn => 'Đăng nhập không cần mật khẩu Denoti';
 
   @override
+  String get authEnter => 'Đăng nhập vào Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Đăng nhập bằng $provider';
+  }
+
+  @override
   String get authConnected => 'Đã đăng nhập';
 
   @override
@@ -93,7 +101,11 @@ class StringsVi extends Strings {
 
   @override
   String get authCodeHint =>
-      'Sau khi đăng nhập trên trình duyệt, hãy quay lại ứng dụng và nhập mã gồm 12 ký tự. Mã có hiệu lực trong 2 phút.';
+      'Sao chép mã gồm 12 ký tự từ trang Denoti trong trình duyệt và dán vào đây trong vòng 2 phút.';
+
+  @override
+  String get authCodeInvalid =>
+      'Mã không hợp lệ hoặc đã hết hạn. Hãy đăng nhập lại.';
 
   @override
   String get authLink => 'Thêm phương thức đăng nhập';

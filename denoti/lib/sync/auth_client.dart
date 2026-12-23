@@ -27,12 +27,14 @@ class AuthFlow {
     this.url,
     this._nonce,
     this._clientId,
+    this._appState,
   });
 
   final String provider;
   final Uri? url;
   final String _flowId, _verifier;
-  final String? _token, _nonce, _clientId;
+  final String? _token, _nonce, _clientId, _appState;
+  bool get returnsToApp => _appState != null;
 }
 
 /// A successful link proof carries a confirmation, never a replacement session.
@@ -94,6 +96,7 @@ class AuthClient {
   }
 
   static const _channel = MethodChannel('app.denoti.journal/sign_in');
+  static const _webAuth = MethodChannel('app.denoti.journal/web_auth');
   static const _providers = {'apple', 'google', 'microsoft'};
   static final _opaque = RegExp(r'^[A-Za-z0-9_-]{43}$');
   static final _uuid = RegExp(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
@@ -102,6 +105,9 @@ class AuthClient {
   final String _platform;
   String get platform => _platform;
   final Duration timeout;
+
+  bool _canReturnToApp(String? provider) =>
+      provider == 'google' && (_platform == 'macos' || _platform == 'ios');
 
   SyncApi session(String token) => SyncApi(
     origin: _origin,
@@ -141,6 +147,9 @@ class AuthClient {
       request.followRedirects = false;
       if (path == '/v1/auth/providers') {
         request.headers.set('X-Denoti-Platform', _platform);
+      }
+      if (path == '/v1/auth/start' && _canReturnToApp(body?['provider'])) {
+        request.headers.set('X-Denoti-Return', 'app');
       }
       if (token != null) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
@@ -260,14 +269,69 @@ class AuthClient {
         clientId: _field(data['clientId'], RegExp(r'^[A-Za-z0-9._-]{1,256}$')),
       );
     }
-    if (data.length != 2) throw AuthFailure.invalid;
+    final url = _authorizationUrl(provider, data['url']);
+    String? appState;
+    if (data.containsKey('returnMode')) {
+      if (!_canReturnToApp(provider) || data['returnMode'] != 'app') {
+        throw AuthFailure.invalid;
+      }
+      final digest = await Sha256().hash(ascii.encode(flowId));
+      appState = base64UrlEncode(digest.bytes).replaceAll('=', '');
+      final states = url.queryParametersAll['state'];
+      if (states == null || states.length != 1 || states.single != appState) {
+        throw AuthFailure.invalid;
+      }
+    }
+    if (data.length != (appState == null ? 2 : 3)) throw AuthFailure.invalid;
     return AuthFlow(
       provider: provider,
       flowId: flowId,
       verifier: verifier,
       token: token,
-      url: _authorizationUrl(provider, data['url']),
+      url: url,
+      appState: appState,
     );
+  }
+
+  Future<String> authenticateWeb(AuthFlow flow) async {
+    if (!_canReturnToApp(flow.provider) ||
+        !flow.returnsToApp ||
+        flow.url == null) {
+      throw AuthFailure.invalid;
+    }
+    try {
+      final code = await _webAuth
+          .invokeMethod<String>('authenticate', {
+            'url': flow.url.toString(),
+            'state': flow._appState,
+          })
+          .timeout(const Duration(minutes: 5));
+      return _field(code, _opaque);
+    } on TimeoutException {
+      await cancelWeb(flow);
+      throw AuthFailure.unavailable;
+    } on PlatformException catch (error) {
+      throw switch (error.code) {
+        'cancelled' => AuthFailure.cancelled,
+        'invalid' => AuthFailure.invalid,
+        _ => AuthFailure.unavailable,
+      };
+    } on AuthFailure {
+      rethrow;
+    } on Object {
+      throw AuthFailure.unavailable;
+    }
+  }
+
+  Future<void> cancelWeb(AuthFlow flow) async {
+    if (!flow.returnsToApp) return;
+    try {
+      await _webAuth
+          .invokeMethod<void>('cancel', {'state': flow._appState})
+          .timeout(timeout);
+    } on Object {
+      // The platform may already have closed the system sheet.
+    }
   }
 
   Future<String> googleCredential(AuthFlow flow) async {
@@ -316,6 +380,11 @@ class AuthClient {
         throw AuthFailure.invalid;
       }
       body['idToken'] = idToken;
+    } else if (flow.returnsToApp) {
+      if (idToken != null || !_canReturnToApp(flow.provider)) {
+        throw AuthFailure.invalid;
+      }
+      body['code'] = _field(code, _opaque);
     } else {
       final normalized = code?.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
       if (idToken != null ||

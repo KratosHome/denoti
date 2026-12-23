@@ -20,6 +20,7 @@ const unavailable = (reply: FastifyReply) => reply.code(503).send({ error: 'unav
 type Flow = {
   provider: Provider;
   platform: Platform;
+  returnMode?: 'app';
   sessionId?: string;
   challenge: string;
   nonce: string;
@@ -52,6 +53,16 @@ function browserResponse(reply: FastifyReply, code?: string) {
       'place-items:center;min-height:95vh;margin:auto}main{max-width:26rem;padding:2rem}strong{font:700 clamp(1.25rem,6vw,2rem) monospace;' +
       'letter-spacing:.08em;color:#76ddc1}h1{color:#c2b0ff}p{color:#c7cde0}</style><main><h1>Denoti</h1>' +
       content + '</main></html>');
+}
+
+function appResponse(reply: FastifyReply, state: string,
+  result: { code: string } | { error: 'access_denied' | 'invalid_login' }) {
+  // Only the initiating client has the flow ID and verifier. Never redirect to a supplied URI.
+  const query = new URLSearchParams({ state, ...result });
+  return reply.code(303)
+    .header('Location', 'app.denoti.journal:/auth/callback?' + query)
+    .header('Referrer-Policy', 'no-referrer')
+    .send();
 }
 
 export async function registerLogin(app: FastifyInstance, store: AuthStore, providers: Providers) {
@@ -96,13 +107,16 @@ export async function registerLogin(app: FastifyInstance, store: AuthStore, prov
     const platform = fields?.platform as Platform;
     if (!fields || !providersList.includes(provider) || !platforms.includes(platform) ||
         !opaque(fields.challenge)) return invalid(reply);
+    const returnMode = req.headers['x-denoti-return'];
+    if (returnMode !== undefined && (returnMode !== 'app' || provider !== 'google' ||
+        (platform !== 'ios' && platform !== 'macos'))) return invalid(reply);
     const login = providers[provider];
     if (!login || flows.size + confirmations.size >= 2048) return unavailable(reply);
     const auth = await principal(req);
     if (auth === null) return denied(reply);
     const flowId = random();
     const state = digest(flowId);
-    const flow: Flow = { provider, platform, challenge: fields.challenge,
+    const flow: Flow = { provider, platform, returnMode, challenge: fields.challenge,
       nonce: random(), verifier: random(), expires: Date.now() + 300_000, sessionId: auth?.sessionId };
     if (provider === 'google' && platform === 'android') {
       if (!login.android) return unavailable(reply);
@@ -111,7 +125,7 @@ export async function registerLogin(app: FastifyInstance, store: AuthStore, prov
     }
     const url = login.authorization({ state, nonce: flow.nonce, verifier: flow.verifier });
     flows.set(state, flow);
-    return { flowId, url };
+    return returnMode ? { flowId, url, returnMode } : { flowId, url };
   });
 
   app.route<{ Params: { provider: Provider } }>({
@@ -132,20 +146,25 @@ export async function registerLogin(app: FastifyInstance, store: AuthStore, prov
       if (!flow || flow.proof || flow.provider !== provider ||
           (provider === 'google' && flow.platform === 'android')) return browserResponse(reply);
       flows.delete(state);
-      if (flow.expires <= Date.now() || fields.error !== undefined ||
-          typeof code !== 'string' || !code.length || code.length > 4096) return browserResponse(reply);
+      if (flow.expires <= Date.now()) return browserResponse(reply);
+      const failed = () => flow.returnMode === 'app' && flow.expires > Date.now()
+        ? appResponse(reply, state, { error: fields.error === 'access_denied' ? 'access_denied' : 'invalid_login' })
+        : browserResponse(reply);
+      if (fields.error !== undefined || typeof code !== 'string' || !code.length || code.length > 4096) {
+        return failed();
+      }
       try {
         const identity = await providers[provider]!.exchange({
           code, nonce: flow.nonce, verifier: flow.verifier,
         });
-        if (identity.provider !== provider || flow.expires <= Date.now()) return browserResponse(reply);
-        const handoff = randomBytes(6).toString('hex').toUpperCase();
+        if (identity.provider !== provider || flow.expires <= Date.now()) return failed();
+        const handoff = flow.returnMode === 'app' ? random() : randomBytes(6).toString('hex').toUpperCase();
         flow.proof = { identity, codeHash: digest(handoff) };
         flow.expires = Date.now() + 120_000;
         flows.set(state, flow);
-        return browserResponse(reply, handoff);
+        return flow.returnMode === 'app' ? appResponse(reply, state, { code: handoff }) : browserResponse(reply, handoff);
       } catch {
-        return browserResponse(reply);
+        return failed();
       }
     },
   });
@@ -172,7 +191,8 @@ export async function registerLogin(app: FastifyInstance, store: AuthStore, prov
         return invalid(reply);
       }
     } else {
-      if (!flow.proof || !fields.code || !/^[A-F0-9]{12}$/.test(fields.code) ||
+      if (!flow.proof || !fields.code ||
+          !(flow.returnMode === 'app' ? opaque(fields.code) : /^[A-F0-9]{12}$/.test(fields.code)) ||
           !matches(flow.proof.codeHash, fields.code)) return invalid(reply);
       identity = flow.proof.identity;
     }

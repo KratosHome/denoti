@@ -79,6 +79,14 @@ class StringsKo extends Strings {
   String get authSignIn => 'Denoti 비밀번호 없이 로그인';
 
   @override
+  String get authEnter => 'Denoti에 로그인';
+
+  @override
+  String authContinueWith(String provider) {
+    return '$provider 계정으로 로그인';
+  }
+
+  @override
   String get authConnected => '로그인됨';
 
   @override
@@ -89,7 +97,10 @@ class StringsKo extends Strings {
 
   @override
   String get authCodeHint =>
-      '브라우저에서 로그인한 후 앱으로 돌아와 12자리 코드를 입력하세요. 코드는 2분 동안 유효해요.';
+      '브라우저의 Denoti 페이지에서 12자리 코드를 복사해 2분 안에 여기에 붙여넣으세요.';
+
+  @override
+  String get authCodeInvalid => '코드가 올바르지 않거나 만료됐어요. 다시 로그인하세요.';
 
   @override
   String get authLink => '로그인 방법 추가';

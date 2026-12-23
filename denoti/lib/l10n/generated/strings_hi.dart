@@ -83,6 +83,14 @@ class StringsHi extends Strings {
   String get authSignIn => 'Denoti के पासवर्ड के बिना साइन इन करें';
 
   @override
+  String get authEnter => 'Denoti में साइन इन करें';
+
+  @override
+  String authContinueWith(String provider) {
+    return '$provider से साइन इन करें';
+  }
+
+  @override
   String get authConnected => 'साइन इन हो गया';
 
   @override
@@ -93,7 +101,11 @@ class StringsHi extends Strings {
 
   @override
   String get authCodeHint =>
-      'ब्राउज़र में साइन इन करने के बाद ऐप में वापस आएँ और 12 वर्णों का कोड डालें। यह कोड 2 मिनट तक मान्य है।';
+      'ब्राउज़र में Denoti के पेज से 12 वर्णों का कोड कॉपी करें और 2 मिनट के अंदर यहाँ पेस्ट करें।';
+
+  @override
+  String get authCodeInvalid =>
+      'कोड गलत है या उसकी समय सीमा खत्म हो गई है। फिर से साइन इन करें।';
 
   @override
   String get authLink => 'साइन इन का तरीका जोड़ें';

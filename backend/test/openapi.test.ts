@@ -300,7 +300,20 @@ test('auth distinguishes anonymous login, proof of a second identity and explici
   assert.ok(!form({ ...valid, error: 'access_denied' }));
   assert.equal(callback?.get?.requestBody, undefined);
   assert.deepEqual(callback?.get?.parameters?.map(p => 'name' in p ? p.name : null),
-    ['provider', 'state', 'code']);
+    ['provider', 'state', 'code', 'error']);
+  const mode = paths['/v1/auth/start']?.post?.parameters?.[0];
+  assert.ok(mode && 'name' in mode && mode.name === 'X-Denoti-Return' && mode.in === 'header');
+  const redirect = callback?.get?.responses?.['303'];
+  assert.ok(redirect && 'headers' in redirect && redirect.headers?.Location);
+  const location = redirect.headers.Location;
+  assert.ok('schema' in location && location.schema);
+  const validLocation = ajv.compile(location.schema as SchemaObject);
+  const prefix = 'app.denoti.journal:/auth/callback?state=' + valid.state + '&';
+  assert.ok(validLocation(prefix + 'code=' + valid.state));
+  assert.ok(validLocation(prefix + 'error=access_denied'));
+  assert.ok(!validLocation(prefix + 'code=ABCDEF123456'));
+  assert.ok(!validLocation('https://example.org/' + prefix + 'code=' + valid.state));
+  assert.equal(callback?.post?.responses?.['303'], undefined);
 });
 
 test('only the documented sign-in proofs, session grants and confirmations validate', () => {
@@ -317,6 +330,9 @@ test('only the documented sign-in proofs, session grants and confirmations valid
   const browser = { flowId: proof, url: 'https://accounts.google.com/o/oauth2/v2/auth' };
   assert.ok(flow(android));
   assert.ok(flow(browser));
+  assert.ok(flow({ ...browser, returnMode: 'app' }));
+  assert.ok(!flow({ ...browser, returnMode: 'unknown' }));
+  assert.ok(!flow({ ...android, returnMode: 'app' }));
   assert.ok(!flow({ ...android, ...browser }));
   assert.ok(!flow({ ...browser, url: 'http://accounts.google.com' }));
   const finish = schema('AuthFinish');
@@ -324,6 +340,8 @@ test('only the documented sign-in proofs, session grants and confirmations valid
   const code = 'ABCDEF123456';
   const idToken = 'synthetic.google.jwt';
   assert.ok(finish({ ...common, code }));
+  assert.ok(finish({ ...common, code: proof }));
+  assert.ok(!finish({ ...common, code: proof + '=' }));
   assert.ok(finish({ ...common, idToken }));
   for (const fields of [{}, { code, idToken }, { code: 'abcdef123456' }, { code: '123' },
     { code, verifier: 'short' }, { idToken: '' }, { idToken: 'x'.repeat(12289) }, { code, token: proof }]) {

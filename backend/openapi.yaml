@@ -93,6 +93,11 @@ paths:
         створює випадковий verifier і передає тільки його PKCE S256 challenge.
         На вхід через постачальника є 5 хвилин.
       security: [{}, { session: [] }]
+      parameters:
+        - name: X-Denoti-Return
+          in: header
+          description: Автоматичне повернення з Google на macOS та iOS. Застосунок перевіряє returnMode у відповіді.
+          schema: { type: string, const: app }
       requestBody:
         required: true
         content:
@@ -116,7 +121,7 @@ paths:
     get:
       operationId: browserLoginCallback
       summary: Прийняти повернення браузера після входу через Google або Microsoft
-      description: Допустимі додаткові параметри постачальника. Параметр error перериває вхід.
+      description: Постачальник передає code у разі успіху або error у разі відмови. Допустимі додаткові параметри.
       security: []
       parameters:
         - name: provider
@@ -129,10 +134,21 @@ paths:
           schema: { $ref: '#/components/schemas/Proof' }
         - name: code
           in: query
-          required: true
           schema: { $ref: '#/components/schemas/AuthorizationCode' }
+        - name: error
+          in: query
+          schema: { type: string }
       responses:
         '200': { $ref: '#/components/responses/BrowserCode' }
+        '303':
+          description: Повернення в системне вікно Denoti для чинної спроби входу через Google у режимі app.
+          headers:
+            Location:
+              required: true
+              description: Фіксована адреса зі state та одноразовим кодом Denoti або помилкою.
+              schema:
+                type: string
+                pattern: '^app\.denoti\.journal:/auth/callback\?state=[A-Za-z0-9_-]{43}&(?:code=[A-Za-z0-9_-]{43}|error=access_denied|error=invalid_login)$'
         '400': { $ref: '#/components/responses/CallbackError' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         default: { $ref: '#/components/responses/Error' }
@@ -674,6 +690,7 @@ components:
         - required: [url]
           properties:
             url: { type: string, pattern: '^https://[^/\s]+' }
+            returnMode: { type: string, const: app }
         - required: [clientId, nonce]
           properties:
             clientId: { type: string, minLength: 1 }
@@ -690,8 +707,8 @@ components:
           properties:
             code:
               type: string
-              description: Одноразовий код із браузера, дійсний протягом 120 секунд
-              pattern: '^[0-9A-F]{12}$'
+              description: Одноразовий код Denoti на 120 секунд. У режимі app має 43 символи Base64URL, за ручного введення — 12 шістнадцяткових символів.
+              pattern: '^(?:[0-9A-F]{12}|[A-Za-z0-9_-]{43})$'
         - required: [idToken]
           properties:
             idToken:

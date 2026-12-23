@@ -82,6 +82,14 @@ class StringsRu extends Strings {
   String get authSignIn => 'Войти без пароля Denoti';
 
   @override
+  String get authEnter => 'Войти в Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Войти через $provider';
+  }
+
+  @override
   String get authConnected => 'Вход выполнен';
 
   @override
@@ -92,7 +100,11 @@ class StringsRu extends Strings {
 
   @override
   String get authCodeHint =>
-      'После входа вернись из браузера и введи код из 12 символов. Он действует 2 минуты.';
+      'Скопируй код из 12 символов со страницы Denoti в браузере и вставь его сюда в течение 2 минут.';
+
+  @override
+  String get authCodeInvalid =>
+      'Код неверный или срок его действия истёк. Начни вход заново.';
 
   @override
   String get authLink => 'Добавить способ входа';

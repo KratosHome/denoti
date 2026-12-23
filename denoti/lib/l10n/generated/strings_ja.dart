@@ -78,6 +78,14 @@ class StringsJa extends Strings {
   String get authSignIn => 'Denoti のパスワードなしでログイン';
 
   @override
+  String get authEnter => 'Denoti にログイン';
+
+  @override
+  String authContinueWith(String provider) {
+    return '$provider でログイン';
+  }
+
+  @override
   String get authConnected => 'ログイン済み';
 
   @override
@@ -88,7 +96,10 @@ class StringsJa extends Strings {
 
   @override
   String get authCodeHint =>
-      'ブラウザでログインしたらアプリに戻り、12 文字のコードを入力してください。コードの有効期限は 2 分です。';
+      'ブラウザの Denoti ページから 12 文字のコードをコピーし、2 分以内にここに貼り付けてください。';
+
+  @override
+  String get authCodeInvalid => 'コードが無効か、有効期限が切れています。もう一度ログインしてください。';
 
   @override
   String get authLink => 'ログイン方法を追加';

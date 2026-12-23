@@ -82,6 +82,14 @@ class StringsTh extends Strings {
   String get authSignIn => 'ลงชื่อเข้าใช้โดยไม่ต้องใช้รหัสผ่าน Denoti';
 
   @override
+  String get authEnter => 'ลงชื่อเข้าใช้ Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'ลงชื่อเข้าใช้ด้วย $provider';
+  }
+
+  @override
   String get authConnected => 'ลงชื่อเข้าใช้แล้ว';
 
   @override
@@ -92,7 +100,11 @@ class StringsTh extends Strings {
 
   @override
   String get authCodeHint =>
-      'หลังลงชื่อเข้าใช้ในเบราว์เซอร์ ให้กลับไปที่แอปแล้วกรอกรหัส 12 ตัวอักษร รหัสนี้ใช้ได้ 2 นาที';
+      'คัดลอกรหัส 12 ตัวอักษรจากหน้า Denoti ในเบราว์เซอร์แล้ววางที่นี่ภายใน 2 นาที';
+
+  @override
+  String get authCodeInvalid =>
+      'รหัสไม่ถูกต้องหรือหมดอายุแล้ว โปรดเริ่มลงชื่อเข้าใช้ใหม่';
 
   @override
   String get authLink => 'เพิ่มวิธีลงชื่อเข้าใช้';

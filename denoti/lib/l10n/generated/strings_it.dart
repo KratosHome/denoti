@@ -82,6 +82,14 @@ class StringsIt extends Strings {
   String get authSignIn => 'Accedi senza password Denoti';
 
   @override
+  String get authEnter => 'Accedi a Denoti';
+
+  @override
+  String authContinueWith(String provider) {
+    return 'Accedi con $provider';
+  }
+
+  @override
   String get authConnected => 'Accesso effettuato';
 
   @override
@@ -92,7 +100,11 @@ class StringsIt extends Strings {
 
   @override
   String get authCodeHint =>
-      'Dopo aver effettuato l’accesso nel browser, torna all’app e inserisci il codice di 12 caratteri. È valido per 2 minuti.';
+      'Copia il codice di 12 caratteri dalla pagina di Denoti nel browser e incollalo qui entro 2 minuti.';
+
+  @override
+  String get authCodeInvalid =>
+      'Il codice non è valido o è scaduto. Accedi di nuovo.';
 
   @override
   String get authLink => 'Aggiungi un metodo di accesso';

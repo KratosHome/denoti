@@ -19,6 +19,7 @@ final _flowId = 'A' * 43;
 final _token = 'B' * 43;
 final _nonce = 'C' * 43;
 final _confirmation = 'D' * 43;
+final _appCode = 'aZ-_' * 10 + '19w';
 final _grant = {
   'token': _token,
   'profileId': 'b17be638-6afa-4375-9e00-332d50d12b92',
@@ -30,10 +31,16 @@ final _grant = {
       .toIso8601String(),
 };
 
+Future<String> _s256(String value) async {
+  final digest = await Sha256().hash(ascii.encode(value));
+  return base64UrlEncode(digest.bytes).replaceAll('=', '');
+}
+
 typedef _Call = ({
   String path,
   String method,
   String? authorization,
+  String? returnMode,
   Map<String, dynamic> body,
 });
 
@@ -58,6 +65,7 @@ class _Fixture {
       path: req.uri.toString(),
       method: req.method,
       authorization: req.headers.value(HttpHeaders.authorizationHeader),
+      returnMode: req.headers.value('X-Denoti-Return'),
       body: text.isEmpty
           ? <String, dynamic>{}
           : jsonDecode(text) as Map<String, dynamic>,
@@ -119,6 +127,7 @@ void main() {
       expect(f.requestedPlatform, 'ios');
       expect(f.calls.single.method, 'GET');
       expect(f.calls.single.path, '/v1/auth/providers');
+      expect(f.calls.single.returnMode, isNull);
       expect(f.calls.single.body, isEmpty);
       expect(f.calls.single.authorization, isNull);
       await expectLater(client.start('password'), throwsA(AuthFailure.invalid));
@@ -157,7 +166,7 @@ void main() {
   });
 
   _localTest(
-    'Browser hand-off uses one fresh PKCE verifier per flow and a separate exchange',
+    'An older backend keeps browser hand-off and fresh PKCE for each flow',
     (f) async {
       final client = f.client('macos');
       final challenges = <String>{};
@@ -171,6 +180,7 @@ void main() {
         final first = f.calls.last;
         expect(first.path, '/v1/auth/start');
         expect(first.authorization, isNull);
+        expect(first.returnMode, entry.key == 'google' ? 'app' : null);
         expect(first.method, 'POST');
         expect(
           first.body.keys,
@@ -180,6 +190,16 @@ void main() {
         expect(first.body['provider'], entry.key);
         expect(flow.url.toString(), entry.value);
         expect(flow.provider, entry.key);
+        expect(flow.returnsToApp, isFalse);
+        await expectLater(
+          client.authenticateWeb(flow),
+          throwsA(AuthFailure.invalid),
+        );
+        await expectLater(
+          client.finish(flow, code: _appCode),
+          throwsA(AuthFailure.invalid),
+        );
+        expect(f.calls.last.path, '/v1/auth/start');
         final challenge = first.body['challenge'] as String;
         expect(challenges.add(challenge), isTrue);
         expect(challenge, matches(r'^[A-Za-z0-9_-]{43}$'));
@@ -188,13 +208,13 @@ void main() {
         final last = f.calls.last;
         expect(last.path, '/v1/auth/finish');
         expect(last.authorization, isNull);
+        expect(last.returnMode, isNull);
         expect(last.body.keys, unorderedEquals(['flowId', 'code', 'verifier']));
         expect(last.body['code'], 'ABCDEF012345');
         expect(last.body['flowId'], _flowId);
         final verifier = last.body['verifier'] as String;
         expect(verifier, matches(r'^[A-Za-z0-9_-]{43}$'));
-        final digest = await Sha256().hash(ascii.encode(verifier));
-        expect(challenge, base64UrlEncode(digest.bytes).replaceAll('=', ''));
+        expect(challenge, await _s256(verifier));
         expect(grant.token, _token);
         expect(grant.profileId, _grant['profileId']);
         expect(grant.confirmation, isNull);
@@ -208,6 +228,102 @@ void main() {
       expect(f.calls.last.authorization, 'Bearer $_token');
     },
   );
+
+  for (final platform in ['ios', 'macos']) {
+    _localTest('Google on $platform exchanges the exact app code with PKCE', (
+      f,
+    ) async {
+      final client = f.client(platform);
+      final url = Uri.parse(_googleUrl).replace(
+        queryParameters: {'scope': 'openid', 'state': await _s256(_flowId)},
+      );
+      f.data = {'flowId': _flowId, 'url': url.toString(), 'returnMode': 'app'};
+      final flow = await client.start('google');
+      final start = f.calls.single;
+      expect(start.path, '/v1/auth/start');
+      expect(start.returnMode, 'app');
+      expect(start.authorization, isNull);
+      expect(
+        start.body.keys,
+        unorderedEquals(['platform', 'provider', 'challenge']),
+      );
+      expect(start.body['platform'], platform);
+      expect(start.body['provider'], 'google');
+      expect(flow.returnsToApp, isTrue);
+      expect(flow.url, url);
+      for (final code in [
+        null,
+        'ABCDEF012345',
+        ' $_appCode',
+        '$_appCode=',
+        '+' * 43,
+      ]) {
+        await expectLater(
+          client.finish(flow, code: code),
+          throwsA(AuthFailure.invalid),
+        );
+      }
+      await expectLater(
+        client.finish(flow, code: _appCode, idToken: 'unexpected'),
+        throwsA(AuthFailure.invalid),
+      );
+      expect(f.calls, hasLength(1));
+      f.data = _grant;
+      final grant = await client.finish(flow, code: _appCode);
+      expect(grant.token, _token);
+      expect(f.calls, hasLength(2));
+      final finish = f.calls.last;
+      expect(finish.method, 'POST');
+      expect(finish.path, '/v1/auth/finish');
+      expect(finish.returnMode, isNull);
+      expect(finish.authorization, isNull);
+      final verifier = finish.body['verifier'] as String;
+      expect(verifier, matches(r'^[A-Za-z0-9_-]{43}$'));
+      expect(start.body['challenge'], await _s256(verifier));
+      expect(finish.body, {
+        'flowId': _flowId,
+        'code': _appCode,
+        'verifier': verifier,
+      });
+    });
+  }
+
+  _localTest('App return requires one matching state and explicit support', (
+    f,
+  ) async {
+    final state = await _s256(_flowId);
+    final url = _googleUrl.replaceFirst('xyz', state);
+    final app = {'flowId': _flowId, 'url': url, 'returnMode': 'app'};
+    for (final response in [
+      {...app, 'url': url.replaceFirst('state=', 'other=')},
+      {...app, 'flowId': _nonce},
+      {...app, 'url': '$url&state=$state'},
+      {...app, 'returnMode': 'unknown'},
+      {...app, 'returnMode': null},
+      {...app, 'extra': true},
+    ]) {
+      f.data = response;
+      await expectLater(
+        f.client().start('google'),
+        throwsA(AuthFailure.invalid),
+      );
+    }
+    for (final (platform, provider, endpoint) in [
+      ('linux', 'google', _googleUrl),
+      ('windows', 'google', _googleUrl),
+      ('android', 'google', _googleUrl),
+      ('ios', 'apple', _appleUrl),
+      ('macos', 'microsoft', _microsoftUrl),
+    ]) {
+      f.data = {...app, 'url': endpoint.replaceFirst('xyz', state)};
+      await expectLater(
+        f.client(platform).start(provider),
+        throwsA(AuthFailure.invalid),
+      );
+      expect(f.calls.last.returnMode, isNull);
+    }
+    expect(f.calls.every((call) => call.path == '/v1/auth/start'), isTrue);
+  });
 
   _localTest(
     'Wrong host, port, provider, URL path or Android fallback cannot launch a browser',

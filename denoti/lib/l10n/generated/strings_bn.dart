@@ -82,6 +82,14 @@ class StringsBn extends Strings {
   String get authSignIn => 'Denoti-র পাসওয়ার্ড ছাড়াই সাইন ইন করুন';
 
   @override
+  String get authEnter => 'Denoti-তে সাইন ইন করুন';
+
+  @override
+  String authContinueWith(String provider) {
+    return '$provider দিয়ে সাইন ইন করুন';
+  }
+
+  @override
   String get authConnected => 'সাইন ইন করা হয়েছে';
 
   @override
@@ -92,7 +100,11 @@ class StringsBn extends Strings {
 
   @override
   String get authCodeHint =>
-      'ব্রাউজারে সাইন ইন করার পর অ্যাপে ফিরে এসে ১২ অক্ষরের কোডটি লিখুন। কোডটি ২ মিনিটের জন্য বৈধ।';
+      'ব্রাউজারে Denoti পৃষ্ঠা থেকে ১২ অক্ষরের কোডটি কপি করে ২ মিনিটের মধ্যে এখানে পেস্ট করুন।';
+
+  @override
+  String get authCodeInvalid =>
+      'কোডটি ভুল বা এর মেয়াদ শেষ হয়েছে। আবার সাইন ইন করুন।';
 
   @override
   String get authLink => 'সাইন ইন করার পদ্ধতি যোগ করুন';

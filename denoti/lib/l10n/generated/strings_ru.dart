@@ -132,7 +132,7 @@ class StringsRu extends Strings {
 
   @override
   String get authSessionHint =>
-      'Чтобы оставаться в профиле, подтверди доверие к этому устройству.';
+      'Сеанс длится до одного часа. Чтобы оставаться в аккаунте дольше, подтверди доверие к этому устройству.';
 
   @override
   String get trustTitle => 'Доверенные устройства';

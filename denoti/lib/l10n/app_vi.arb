@@ -36,7 +36,7 @@
   "authSignOut": "Đăng xuất",
   "authSessionEnded": "Phiên đã kết thúc. Hãy đăng nhập lại.",
   "authSignOutError": "Không thể kết thúc phiên trên máy chủ. Hãy kiểm tra kết nối và thử lại.",
-  "authSessionHint": "Để duy trì đăng nhập, hãy xác nhận rằng bạn tin cậy thiết bị này.",
+  "authSessionHint": "Phiên đăng nhập này kéo dài tối đa một giờ. Để duy trì đăng nhập lâu hơn, hãy xác nhận rằng bạn tin cậy thiết bị này.",
   "trustTitle": "Thiết bị đáng tin cậy",
   "trustStart": "Kết nối thiết bị này",
   "trustIntro": "Thiết bị đầu tiên sẽ tự động được tin cậy. Để thêm thiết bị khác, hãy đối chiếu mã trên cả hai thiết bị.",

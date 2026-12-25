@@ -36,7 +36,7 @@
   "authSignOut": "Se déconnecter",
   "authSessionEnded": "Ta session a pris fin. Reconnecte-toi.",
   "authSignOutError": "Impossible de fermer la session sur le serveur. Vérifie ta connexion et réessaie.",
-  "authSessionHint": "Pour rester connecté, confirme que tu fais confiance à cet appareil.",
+  "authSessionHint": "Ta session dure au maximum une heure. Pour rester connecté plus longtemps, confirme que tu fais confiance à cet appareil.",
   "trustTitle": "Appareils de confiance",
   "trustStart": "Connecter cet appareil",
   "trustIntro": "Ton premier appareil est automatiquement approuvé. Pour en ajouter un autre, compare le code sur les deux appareils.",

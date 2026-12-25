@@ -36,7 +36,7 @@
   "authSignOut": "退出登录",
   "authSessionEnded": "会话已结束，请重新登录。",
   "authSignOutError": "无法结束服务器上的会话。请检查网络连接后重试。",
-  "authSessionHint": "要保持登录状态，请确认你信任此设备。",
+  "authSessionHint": "本次登录最多可保持一小时。若要延长登录时间，请将此设备设为受信任的设备。",
   "trustTitle": "受信任的设备",
   "trustStart": "连接此设备",
   "trustIntro": "第一台设备会自动设为受信任的设备。添加其他设备时，请核对两台设备上的验证码。",

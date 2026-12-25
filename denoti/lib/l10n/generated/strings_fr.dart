@@ -132,7 +132,7 @@ class StringsFr extends Strings {
 
   @override
   String get authSessionHint =>
-      'Pour rester connecté, confirme que tu fais confiance à cet appareil.';
+      'Ta session dure au maximum une heure. Pour rester connecté plus longtemps, confirme que tu fais confiance à cet appareil.';
 
   @override
   String get trustTitle => 'Appareils de confiance';

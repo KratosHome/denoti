@@ -132,7 +132,7 @@ class StringsIt extends Strings {
 
   @override
   String get authSessionHint =>
-      'Per mantenere l’accesso, conferma che questo dispositivo è attendibile.';
+      'Questa sessione dura al massimo un’ora. Per mantenere l’accesso più a lungo, conferma che questo dispositivo è attendibile.';
 
   @override
   String get trustTitle => 'Dispositivi attendibili';

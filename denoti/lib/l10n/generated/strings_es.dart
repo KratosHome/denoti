@@ -133,7 +133,7 @@ class StringsEs extends Strings {
 
   @override
   String get authSessionHint =>
-      'Para mantener la sesión iniciada, confirma que confías en este dispositivo.';
+      'Esta sesión dura hasta una hora. Para mantenerla abierta más tiempo, confirma que confías en este dispositivo.';
 
   @override
   String get trustTitle => 'Dispositivos de confianza';

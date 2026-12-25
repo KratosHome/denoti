@@ -132,7 +132,7 @@ class StringsPl extends Strings {
 
   @override
   String get authSessionHint =>
-      'Aby pozostać na koncie, potwierdź, że ufasz temu urządzeniu.';
+      'Ta sesja trwa najwyżej godzinę. Aby pozostać na koncie dłużej, potwierdź, że ufasz temu urządzeniu.';
 
   @override
   String get trustTitle => 'Zaufane urządzenia';

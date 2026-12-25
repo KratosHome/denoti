@@ -36,7 +36,7 @@
   "authSignOut": "Esci dal profilo",
   "authSessionEnded": "La sessione è terminata. Accedi di nuovo.",
   "authSignOutError": "Impossibile terminare la sessione sul server. Controlla la connessione e riprova.",
-  "authSessionHint": "Per mantenere l’accesso, conferma che questo dispositivo è attendibile.",
+  "authSessionHint": "Questa sessione dura al massimo un’ora. Per mantenere l’accesso più a lungo, conferma che questo dispositivo è attendibile.",
   "trustTitle": "Dispositivi attendibili",
   "trustStart": "Collega questo dispositivo",
   "trustIntro": "Il primo dispositivo è automaticamente considerato attendibile. Per aggiungerne un altro, confronta il codice su entrambi i dispositivi.",

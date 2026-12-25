@@ -136,16 +136,18 @@ class AccountSession extends ChangeNotifier {
   }
 
   void _startRestore(JournalStore store, {int attempt = 0}) {
-    if (_disposed || restoring || _vaultRetry?.isActive == true) return;
+    if (_disposed || connected || restoring || _vaultRetry?.isActive == true) {
+      return;
+    }
     _booting.value = true;
     unawaited(
-      _restoreDelivery(store, attempt).whenComplete(() {
+      _restoreSession(store, attempt).whenComplete(() {
         if (!_disposed) _booting.value = false;
       }),
     );
   }
 
-  Future<void> _restoreDelivery(JournalStore store, int attempt) async {
+  Future<void> _restoreSession(JournalStore store, int attempt) async {
     final generation = _generation;
     bool active() =>
         !_disposed &&
@@ -155,16 +157,34 @@ class AccountSession extends ChangeNotifier {
         !connected;
     if (!active() || client == null || trust == null) return;
     try {
-      if (!store.hasSyncEnabled) {
-        _restoreIssue.value = null;
-        return;
+      final deliveryEnabled = store.hasSyncEnabled;
+      if (deliveryEnabled) {
+        final ready = await trust!.restoreForQueue();
+        if (!active()) return;
+        if (ready) {
+          _attach(store, offline: true);
+          return;
+        }
       }
-      final restored = await trust!.restoreForQueue();
+      // Sign-in is independent of delivery, including consent from an old device.
+      final grant = await trust!.restore();
       if (!active()) return;
-      if (restored) {
-        _attach(store, offline: true);
+      if (grant != null) {
+        _set(grant);
+        _store = store;
+      }
+      _restoreIssue.value = deliveryEnabled ? DeliveryIssue.session : null;
+    } on AuthFailure catch (failure) {
+      if (!active()) return;
+      if (failure == AuthFailure.unauthorized) {
+        _set(null, expired: true);
+        try {
+          await trust!.forget();
+        } on VaultFailure {
+          if (!_disposed) _restoreIssue.value = DeliveryIssue.storage;
+        }
       } else {
-        _restoreIssue.value = DeliveryIssue.session;
+        _restoreIssue.value = DeliveryIssue.connection;
       }
     } on VaultFailure {
       // The device vault can briefly remain locked during a cold start.
@@ -222,7 +242,7 @@ class AccountSession extends ChangeNotifier {
     _restoreIssue.value = expired ? DeliveryIssue.session : null;
     if (result != null) {
       _expiry = Timer(result.expiresAt!.difference(DateTime.now()), () {
-        final restart = _channel?.sync.enabled == true ? _store : null;
+        final restart = trust?.enrolled == true ? _store : null;
         _set(null);
         if (restart != null && !_paused) resume(restart);
       });
@@ -488,8 +508,15 @@ class _AccountPageState extends State<AccountPage> {
       return;
     }
     _reset();
-    _trust?.begin(result);
-    _session._set(result);
+    final account = _session;
+    try {
+      await account.trust?.rememberLogin(result);
+    } on VaultFailure {
+      // The current sign-in still works. Never fall back to ordinary storage.
+      _message = (s) => s.trustVaultError;
+    }
+    account._set(result);
+    if (!mounted) return;
     _linked = {flow.provider};
     final available = _available;
     _available = null;

@@ -36,7 +36,7 @@
   "authSignOut": "Wyloguj się",
   "authSessionEnded": "Sesja dobiegła końca. Zaloguj się ponownie.",
   "authSignOutError": "Nie udało się zakończyć sesji na serwerze. Sprawdź połączenie i spróbuj ponownie.",
-  "authSessionHint": "Aby pozostać na koncie, potwierdź, że ufasz temu urządzeniu.",
+  "authSessionHint": "Ta sesja trwa najwyżej godzinę. Aby pozostać na koncie dłużej, potwierdź, że ufasz temu urządzeniu.",
   "trustTitle": "Zaufane urządzenia",
   "trustStart": "Połącz to urządzenie",
   "trustIntro": "Pierwsze urządzenie jest automatycznie zaufane. Aby dodać kolejne, porównaj kod na obu urządzeniach.",

@@ -133,7 +133,7 @@ class StringsDe extends Strings {
 
   @override
   String get authSessionHint =>
-      'Bestätige, dass du diesem Gerät vertraust, um angemeldet zu bleiben.';
+      'Deine Sitzung dauert höchstens eine Stunde. Bestätige, dass du diesem Gerät vertraust, um länger angemeldet zu bleiben.';
 
   @override
   String get trustTitle => 'Vertrauenswürdige Geräte';

@@ -92,6 +92,56 @@ void main() {
     );
   }
 
+  for (final existing in [false, true]) {
+    final operation = existing ? 'verify' : 'create';
+    testWidgets(
+      'iPhone pairing reopens the keyboard on tap to $operation a backup',
+      (t) async {
+        if (existing) handle = (_) async => date;
+        final s = await t.openStorage(size: passwordWindow);
+        final pending = showJournalBackup(
+          t.element(keyed('storage-backup')),
+          beforePairing: true,
+        );
+        await t.pumpAndSettle();
+
+        final password = keyed('protection-backup-password');
+        final keyboard = t.testTextInput;
+        await t.tap(password);
+        await t.pump();
+        expect(keyboard.isVisible, isTrue);
+        expect(keyboard.setClientArgs!['obscureText'], isTrue);
+
+        // Hide the keyboard without moving the cursor out of the field.
+        keyboard.hide();
+        await t.pump(const Duration(milliseconds: 100));
+        expect(keyboard.hasAnyClients, isTrue);
+        await t.tap(password);
+        await t.pump();
+        expect(keyboard.isVisible, isTrue);
+        keyboard.enterText(passphrase);
+        await t.pump();
+        if (!existing) {
+          await keyboard.receiveAction(TextInputAction.next);
+          await t.pumpAndSettle();
+          expect(keyboard.isVisible, isTrue);
+          expect(keyboard.setClientArgs!['obscureText'], isTrue);
+          keyboard.enterText(passphrase);
+          await t.pump();
+        }
+        expect(calls, hasLength(1));
+        expect(keyboard.setClientArgs!['inputAction'], 'TextInputAction.done');
+        await keyboard.receiveAction(TextInputAction.done);
+        await t.pumpAndSettle();
+        expect(calls.map((c) => c.method), ['lastModified', operation]);
+        expect(find.text(s.backupSuccess), findsOneWidget);
+        await t.choose(keyed('protection-backup-done'));
+        expect(await pending, BackupDecision.verified);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
+
   testWidgets('Welcome only explains exchange and never reads backups', (
     t,
   ) async {

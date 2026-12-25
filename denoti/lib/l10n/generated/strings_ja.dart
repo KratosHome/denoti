@@ -124,7 +124,8 @@ class StringsJa extends Strings {
   String get authSignOutError => 'サーバー上のセッションを終了できませんでした。接続を確認して、もう一度お試しください。';
 
   @override
-  String get authSessionHint => 'ログイン状態を維持するには、このデバイスを信頼できるデバイスとして登録してください。';
+  String get authSessionHint =>
+      'ログインの有効期間は最長1時間です。さらに長くログイン状態を保つには、このデバイスを信頼済みとして登録してください。';
 
   @override
   String get trustTitle => '信頼できるデバイス';

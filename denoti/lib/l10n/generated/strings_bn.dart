@@ -132,7 +132,7 @@ class StringsBn extends Strings {
 
   @override
   String get authSessionHint =>
-      'সাইন ইন করে রাখতে নিশ্চিত করুন যে আপনি এই ডিভাইসটিকে বিশ্বাস করেন।';
+      'এই সেশন সর্বোচ্চ এক ঘণ্টা চলবে। আরও বেশি সময় সাইন ইন থাকতে এই ডিভাইসটিকে বিশ্বস্ত হিসেবে চিহ্নিত করুন।';
 
   @override
   String get trustTitle => 'বিশ্বস্ত ডিভাইস';

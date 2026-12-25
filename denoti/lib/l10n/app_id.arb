@@ -36,7 +36,7 @@
   "authSignOut": "Keluar dari akun",
   "authSessionEnded": "Sesimu telah berakhir. Silakan masuk lagi.",
   "authSignOutError": "Gagal mengakhiri sesi di server. Periksa koneksimu lalu coba lagi.",
-  "authSessionHint": "Agar tetap masuk, konfirmasikan bahwa kamu memercayai perangkat ini.",
+  "authSessionHint": "Sesi ini berlangsung paling lama satu jam. Agar tetap masuk lebih lama, konfirmasikan bahwa kamu memercayai perangkat ini.",
   "trustTitle": "Perangkat tepercaya",
   "trustStart": "Hubungkan perangkat ini",
   "trustIntro": "Perangkat pertamamu otomatis dipercaya. Untuk menambahkan perangkat lain, cocokkan kode di kedua perangkat.",

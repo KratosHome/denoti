@@ -222,7 +222,7 @@ class AuthClient {
     return Set<String>.unmodifiable(values.cast<String>());
   }
 
-  String _field(Object? value, RegExp pattern) {
+  static String _field(Object? value, RegExp pattern) {
     if (value is! String || !pattern.hasMatch(value)) throw AuthFailure.invalid;
     return value;
   }
@@ -415,13 +415,20 @@ class AuthClient {
       if (data.length != 1) throw AuthFailure.invalid;
       return AuthResult(confirmation: _field(data['confirmation'], _opaque));
     }
+    final grant = parseSession(data);
+    if (!grant.expiresAt!.isAfter(DateTime.now())) throw AuthFailure.invalid;
+    return grant;
+  }
+
+  /// Network and secure-storage grants share the same wire format.
+  /// Callers handle expiry separately from invalid data.
+  static AuthResult parseSession(Map<String, dynamic> data) {
     final date = data['expiresAt'];
     final expiry = date is String ? DateTime.tryParse(date) : null;
     if (data.length != 5 ||
         expiry == null ||
         !expiry.isUtc ||
-        expiry.toIso8601String() != date ||
-        !expiry.isAfter(DateTime.now())) {
+        expiry.toIso8601String() != date) {
       throw AuthFailure.invalid;
     }
     return AuthResult(

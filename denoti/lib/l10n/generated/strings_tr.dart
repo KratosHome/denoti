@@ -133,7 +133,7 @@ class StringsTr extends Strings {
 
   @override
   String get authSessionHint =>
-      'Oturumunu açık tutmak için bu cihaza güvendiğini onayla.';
+      'Bu oturum en fazla bir saat sürer. Oturumunu daha uzun süre açık tutmak için bu cihaza güvendiğini onayla.';
 
   @override
   String get trustTitle => 'Güvenilir cihazlar';

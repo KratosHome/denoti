@@ -36,7 +36,7 @@
   "authSignOut": "Uitloggen",
   "authSessionEnded": "Je sessie is beëindigd. Log opnieuw in.",
   "authSignOutError": "De sessie op de server kon niet worden beëindigd. Controleer je verbinding en probeer het opnieuw.",
-  "authSessionHint": "Bevestig dat je dit apparaat vertrouwt om ingelogd te blijven.",
+  "authSessionHint": "Je sessie duurt maximaal een uur. Bevestig dat je dit apparaat vertrouwt om langer ingelogd te blijven.",
   "trustTitle": "Vertrouwde apparaten",
   "trustStart": "Dit apparaat verbinden",
   "trustIntro": "Je eerste apparaat wordt automatisch vertrouwd. Vergelijk de code op beide apparaten om een nieuw apparaat toe te voegen.",

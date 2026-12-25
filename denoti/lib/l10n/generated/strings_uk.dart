@@ -131,7 +131,7 @@ class StringsUk extends Strings {
 
   @override
   String get authSessionHint =>
-      'Щоб залишатися в профілі, підтвердь довіру до цього пристрою.';
+      'Вхід діє до години. Щоб залишатися в акаунті довше, підтвердь довіру до цього пристрою.';
 
   @override
   String get trustTitle => 'Довірені пристрої';

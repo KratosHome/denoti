@@ -18,7 +18,7 @@ typedef _QueueTrust = ({
 
 typedef _Saved = ({
   Map<String, dynamic> data,
-  DeviceKeys keys,
+  DeviceKeys? keys,
   BackupDecision backup,
   Map<String, String> pins,
   _QueueTrust? queue,
@@ -80,6 +80,30 @@ class TrustedSession {
     _devices = [];
   }
 
+  /// Keep the original server expiry. Signing in never registers a device.
+  Future<void> rememberLogin(AuthResult grant) async {
+    begin(grant);
+    final generation = _generation;
+    final previous = await _readVault();
+    if (generation != _generation || enrolled) return;
+    // A new provider login must never evict a pending or trusted device key.
+    if (previous?.keys != null) throw VaultFailure.inaccessible;
+    await _secure(
+      () => vault.write(
+        jsonEncode({
+          'v': 2,
+          'kind': 'session',
+          'origin': origin.origin,
+          'profileId': grant.profileId!,
+          'deviceId': grant.deviceId!,
+          'token': grant.token!,
+          'sessionId': grant.sessionId!,
+          'expiresAt': grant.expiresAt!.toUtc().toIso8601String(),
+        }),
+      ),
+    );
+  }
+
   Future<T> _secure<T>(Future<T> Function() operation) async {
     try {
       return await operation();
@@ -129,9 +153,22 @@ class TrustedSession {
     if (encoded == null) return null;
     return _secure(() async {
       final data = jsonDecode(encoded) as Map<String, dynamic>;
-      if (data['v'] != 1 || data['origin'] != origin.origin) {
+      if (data['origin'] != origin.origin) {
         throw const FormatException();
       }
+      if (data['v'] == 2 && data['kind'] == 'session') {
+        return (
+          data: data
+            ..remove('v')
+            ..remove('kind')
+            ..remove('origin'),
+          keys: null,
+          backup: BackupDecision.pending,
+          pins: <String, String>{},
+          queue: null,
+        );
+      }
+      if (data['v'] != 1) throw const FormatException();
       final keys = await DeviceKeys.restore(data['seed'] as String);
       final decision = BackupDecision.values.byName(data['backup'] as String);
       final pins = Map<String, String>.from(data['pins'] as Map);
@@ -209,7 +246,9 @@ class TrustedSession {
     final refresh = data['refreshToken'];
     late final AuthResult grant;
     String? fresh;
-    if (refresh is String) {
+    if (saved.keys == null) {
+      grant = await _secure(() async => AuthClient.parseSession(data));
+    } else if (refresh is String) {
       try {
         final next = await api.rotate(refresh);
         if (generation != _generation) return null;
@@ -242,11 +281,11 @@ class TrustedSession {
           expiresAt: DateTime.parse(data['expiry'] as String),
         ),
       );
-      if (!grant.expiresAt!.isAfter(DateTime.now())) {
-        throw AuthFailure.unauthorized;
-      }
     }
     if (generation != _generation) return null;
+    if (!grant.expiresAt!.isAfter(DateTime.now())) {
+      throw AuthFailure.unauthorized;
+    }
     begin(grant);
     _keys = saved.keys;
     _backup = saved.backup;

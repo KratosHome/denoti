@@ -43,7 +43,7 @@
   "authSignOut": "Sign out",
   "authSessionEnded": "Your session ended. Sign in again.",
   "authSignOutError": "Couldn’t end the session on the server. Check your connection and try again.",
-  "authSessionHint": "To stay signed in, confirm that you trust this device.",
+  "authSessionHint": "This sign-in lasts up to an hour. Trust this device to stay signed in longer.",
   "trustTitle": "Trusted devices",
   "trustStart": "Connect this device",
   "trustIntro": "Your first device is trusted automatically. To add another, compare the code on both devices.",

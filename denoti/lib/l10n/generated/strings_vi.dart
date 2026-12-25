@@ -133,7 +133,7 @@ class StringsVi extends Strings {
 
   @override
   String get authSessionHint =>
-      'Để duy trì đăng nhập, hãy xác nhận rằng bạn tin cậy thiết bị này.';
+      'Phiên đăng nhập này kéo dài tối đa một giờ. Để duy trì đăng nhập lâu hơn, hãy xác nhận rằng bạn tin cậy thiết bị này.';
 
   @override
   String get trustTitle => 'Thiết bị đáng tin cậy';

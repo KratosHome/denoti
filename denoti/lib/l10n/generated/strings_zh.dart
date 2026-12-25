@@ -121,7 +121,7 @@ class StringsZh extends Strings {
   String get authSignOutError => '无法结束服务器上的会话。请检查网络连接后重试。';
 
   @override
-  String get authSessionHint => '要保持登录状态，请确认你信任此设备。';
+  String get authSessionHint => '本次登录最多可保持一小时。若要延长登录时间，请将此设备设为受信任的设备。';
 
   @override
   String get trustTitle => '受信任的设备';

@@ -349,7 +349,7 @@ abstract class Strings {
   /// No description provided for @authSessionHint.
   ///
   /// In en, this message translates to:
-  /// **'To stay signed in, confirm that you trust this device.'**
+  /// **'This sign-in lasts up to an hour. Trust this device to stay signed in longer.'**
   String get authSessionHint;
 
   /// No description provided for @trustTitle.

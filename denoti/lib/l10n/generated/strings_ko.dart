@@ -124,7 +124,8 @@ class StringsKo extends Strings {
   String get authSignOutError => '서버에서 세션을 종료하지 못했어요. 연결을 확인하고 다시 시도하세요.';
 
   @override
-  String get authSessionHint => '로그인 상태를 유지하려면 이 기기를 신뢰할 수 있는 기기로 등록하세요.';
+  String get authSessionHint =>
+      '로그인 상태는 최대 1시간 동안 유지돼요. 더 오래 유지하려면 이 기기를 신뢰할 수 있는 기기로 등록하세요.';
 
   @override
   String get trustTitle => '신뢰할 수 있는 기기';

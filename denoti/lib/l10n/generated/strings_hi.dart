@@ -133,7 +133,7 @@ class StringsHi extends Strings {
 
   @override
   String get authSessionHint =>
-      'साइन इन बने रहने के लिए पुष्टि करें कि आपको इस डिवाइस पर भरोसा है।';
+      'यह सेशन ज़्यादा से ज़्यादा एक घंटे तक चलेगा। ज़्यादा देर तक साइन इन रहने के लिए पुष्टि करें कि आपको इस डिवाइस पर भरोसा है।';
 
   @override
   String get trustTitle => 'भरोसेमंद डिवाइस';

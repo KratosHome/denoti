@@ -36,7 +36,7 @@
   "authSignOut": "Abmelden",
   "authSessionEnded": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
   "authSignOutError": "Die Sitzung auf dem Server konnte nicht beendet werden. Prüfe deine Verbindung und versuche es erneut.",
-  "authSessionHint": "Bestätige, dass du diesem Gerät vertraust, um angemeldet zu bleiben.",
+  "authSessionHint": "Deine Sitzung dauert höchstens eine Stunde. Bestätige, dass du diesem Gerät vertraust, um länger angemeldet zu bleiben.",
   "trustTitle": "Vertrauenswürdige Geräte",
   "trustStart": "Dieses Gerät verbinden",
   "trustIntro": "Dein erstes Gerät gilt automatisch als vertrauenswürdig. Vergleiche bei jedem weiteren Gerät den Code auf beiden Geräten.",

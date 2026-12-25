@@ -36,7 +36,7 @@
   "authSignOut": "Cerrar sesión",
   "authSessionEnded": "Tu sesión ha finalizado. Vuelve a iniciar sesión.",
   "authSignOutError": "No se pudo cerrar la sesión en el servidor. Comprueba tu conexión y vuelve a intentarlo.",
-  "authSessionHint": "Para mantener la sesión iniciada, confirma que confías en este dispositivo.",
+  "authSessionHint": "Esta sesión dura hasta una hora. Para mantenerla abierta más tiempo, confirma que confías en este dispositivo.",
   "trustTitle": "Dispositivos de confianza",
   "trustStart": "Conectar este dispositivo",
   "trustIntro": "El primer dispositivo se considera de confianza automáticamente. Para añadir otro, compara el código en ambos dispositivos.",

@@ -132,7 +132,7 @@ class StringsAr extends Strings {
 
   @override
   String get authSessionHint =>
-      'للبقاء مسجّلًا للدخول، أكّد أنك تثق بهذا الجهاز.';
+      'تستمر هذه الجلسة لمدة ساعة كحد أقصى. للبقاء مسجّلًا للدخول مدة أطول، أكّد أنك تثق بهذا الجهاز.';
 
   @override
   String get trustTitle => 'الأجهزة الموثوقة';

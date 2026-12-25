@@ -132,7 +132,7 @@ class StringsPt extends Strings {
 
   @override
   String get authSessionHint =>
-      'Para manter a sessão ativa, confirme que você confia neste dispositivo.';
+      'Esta sessão dura até uma hora. Para mantê-la ativa por mais tempo, confirme que você confia neste dispositivo.';
 
   @override
   String get trustTitle => 'Dispositivos confiáveis';

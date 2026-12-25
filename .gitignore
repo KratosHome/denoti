@@ -1,15 +1,9 @@
 # Local development tools and exports
 /.tooling/
 /.local/
-/denoti/.agents/skills/graphify/
-/denoti/.agents/skills/mobile-ios-design/
-/denoti/.agents/skills/mobile-android-design/
-/denoti/.agents/skills/visual-design-foundations/
-/denoti/.agents/skills/flutter-ui-design/
-/denoti/.agents/skills/flutter-add-widget-test/
-/denoti/.agents/skills/flutter-build-responsive-layout/
-/denoti/.agents/skills/flutter-fix-layout-issues/
-/backend/.agents/skills/fastify-best-practices/
+/.agents/skills/
+/denoti/.agents/skills/
+/backend/.agents/skills/
 graphify-out/
 /Denoti-Flutter*.zip
 /generated_images/
@@ -17,6 +11,32 @@ graphify-out/
 /design/*.zip
 .idea/
 .DS_Store
+
+# Local audit captures and test output. Keep app assets and golden baselines.
+/docs/audit/
+screenshots/
+/denoti/test/**/failures/
+*.xcresult/
+Screenshot *.png
+Screenshot *.webp
+Screenshot *.jpg
+Screenshot *.jpeg
+Simulator Screenshot *.png
+Screenshot_*.png
+Screen Recording *.mov
+Знімок екрана *.png
+
+# Tool caches and diagnostic logs
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+*.log
+*.tsbuildinfo
+/.coverage
+/backend/coverage/
+/landing/coverage/
 
 # Environment, credentials and signing
 .env

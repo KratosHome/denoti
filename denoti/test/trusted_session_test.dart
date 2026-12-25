@@ -162,6 +162,71 @@ void main() {
     return key;
   }
 
+  test(
+    'An account-only restart preserves the grant but never opens a relay',
+    () async {
+      final grant = _grant();
+      await current.rememberLogin(grant);
+      final fresh = session();
+      expect(await fresh.restoreForQueue(), isFalse);
+      final restored = await fresh.restore();
+      expect(restored?.expiresAt, grant.expiresAt);
+      expect(restored?.sessionId, grant.sessionId);
+      expect(fresh.enrolled, isFalse);
+      expect(fresh.trusted, isFalse);
+      expect(fresh.verifiedPeerIds, isEmpty);
+      await expectLater(
+        fresh.sealChange(_there, _operation, _edit),
+        throwsA(AuthFailure.conflict),
+      );
+      await expectLater(
+        session(Uri.https('other.invalid')).restore(),
+        throwsA(VaultFailure.inaccessible),
+      );
+      expect(api.enrollments, 0);
+      expect(api.issues, 0);
+      expect(api.rotations, 0);
+    },
+  );
+
+  test('An expired or malformed login cannot restore or renew', () async {
+    await current.rememberLogin(_grant());
+    final original = jsonDecode(vault.data!) as Map<String, dynamic>;
+    vault.data = jsonEncode({
+      ...original,
+      'expiresAt': '2020-01-01T00:00:00.000Z',
+    });
+    await expectLater(session().restore(), throwsA(AuthFailure.unauthorized));
+    for (final patch in [
+      {'expiresAt': 'invalid'},
+      {'refreshToken': _token(3)},
+      {'seed': _token(1)},
+      {'token': ''},
+      {'deviceId': 'invalid'},
+    ]) {
+      vault.data = jsonEncode({...original, ...patch});
+      await expectLater(
+        session().restore(),
+        throwsA(VaultFailure.inaccessible),
+      );
+    }
+    expect(api.rotations, 0);
+  });
+
+  test(
+    'Provider login cannot overwrite an existing device credential',
+    () async {
+      await current.enroll(BackupDecision.verified);
+      final before = vault.data;
+      await expectLater(
+        session().rememberLogin(_grant(id: _there)),
+        throwsA(VaultFailure.inaccessible),
+      );
+      expect(vault.data, before);
+      expect((await session().restore())?.deviceId, _here);
+    },
+  );
+
   test('offline envelopes use the same key as the recipient, before and after restart', () async {
     final recipient = await pair();
     final proof = await recipient.pair(

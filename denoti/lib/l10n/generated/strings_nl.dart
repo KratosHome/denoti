@@ -132,7 +132,7 @@ class StringsNl extends Strings {
 
   @override
   String get authSessionHint =>
-      'Bevestig dat je dit apparaat vertrouwt om ingelogd te blijven.';
+      'Je sessie duurt maximaal een uur. Bevestig dat je dit apparaat vertrouwt om langer ingelogd te blijven.';
 
   @override
   String get trustTitle => 'Vertrouwde apparaten';

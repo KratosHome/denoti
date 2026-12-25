@@ -132,7 +132,7 @@ class StringsEn extends Strings {
 
   @override
   String get authSessionHint =>
-      'To stay signed in, confirm that you trust this device.';
+      'This sign-in lasts up to an hour. Trust this device to stay signed in longer.';
 
   @override
   String get trustTitle => 'Trusted devices';

@@ -46,7 +46,7 @@ class _Client extends AuthClient {
 
   @override
   Future<AuthFlow> start(String provider, {String? token}) async {
-    expect(token, methods.isEmpty ? null : 'session');
+    expect(token, methods.isEmpty ? null : _access);
     return AuthFlow(
       provider: provider,
       flowId: 'flow',
@@ -81,7 +81,8 @@ class _Client extends AuthClient {
     if (token != null) return AuthResult(confirmation: flow.provider);
     methods.add(flow.provider);
     return AuthResult(
-      token: 'session',
+      token: _access,
+      sessionId: _session,
       deviceId: _local,
       profileId: _profile,
       expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 5)),
@@ -106,6 +107,8 @@ class _Client extends AuthClient {
 const _local = '01111111-1111-4111-8111-111111111111';
 const _profile = '02222222-2222-4222-8222-222222222222';
 const _remote = '03333333-3333-4333-8333-333333333333';
+const _session = '04444444-4444-4444-8444-444444444444';
+final _access = 'A' * 43;
 
 class _Vault extends DeviceVault {
   String? data;
@@ -171,6 +174,27 @@ class _Trust extends TrustClient {
   }
 }
 
+class _RestartApi extends _Trust {
+  final rotations = <String>[];
+
+  @override
+  Future<({AuthResult grant, String refreshToken})> rotate(
+    String refreshToken,
+  ) async {
+    rotations.add(refreshToken);
+    return (
+      grant: AuthResult(
+        token: 'B' * 43,
+        sessionId: '05555555-5555-4555-8555-555555555555',
+        deviceId: _local,
+        profileId: _profile,
+        expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 5)),
+      ),
+      refreshToken: 'next',
+    );
+  }
+}
+
 class _OfflineSession extends TrustedSession {
   _OfflineSession(_Client client, _Vault vault)
     : super(api: _Trust(), origin: client.origin, vault: vault);
@@ -206,6 +230,14 @@ extension on WidgetTester {
   }) async {
     final session = AccountSession(client, trust: trust);
     addTearDown(session.dispose);
+    return showAccount(client, session, store);
+  }
+
+  Future<Strings> showAccount(
+    _Client client,
+    AccountSession session,
+    JournalStore? store,
+  ) async {
     await pumpWidget(
       MaterialApp(
         locale: const Locale('uk'),
@@ -344,6 +376,121 @@ void main() {
     expect(find.textContaining('[Google/'), findsNothing);
     expect(_key('code'), findsNothing);
     expect(_key('confirm-link'), findsNothing);
+  });
+
+  group('Cold start with journal sync disabled', () {
+    late _Client client;
+    late _RestartApi api;
+    late _Vault vault;
+    late JournalStore store;
+    late AccountSession account;
+
+    AccountSession createAccount() => AccountSession(
+      client,
+      trust: TrustedSession(api: api, origin: client.origin, vault: vault),
+    );
+
+    Future<Strings> start(WidgetTester t, {bool automatic = false}) {
+      client = _Client()..automatic = automatic;
+      api = _RestartApi();
+      vault = _Vault();
+      store = JournalStore.memory();
+      account = createAccount();
+      addTearDown(() {
+        account.dispose();
+        store.close();
+      });
+      return t.showAccount(client, account, store);
+    }
+
+    Future<void> restart(WidgetTester t) async {
+      await t.pumpWidget(const SizedBox.shrink());
+      account.dispose();
+      account = createAccount()..resume(store);
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('Google sign-in and sign-out survive without device trust', (
+      t,
+    ) async {
+      final messenger = t.binding.defaultBinaryMessenger;
+      var signIns = 0;
+      messenger.setMockMethodCallHandler(web, (_) async {
+        signIns++;
+        return _Client.appCode;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(web, null));
+      final s = await start(t, automatic: true);
+      await t.choose(_key('google'));
+      expect(find.text(s.authConnected), findsOneWidget);
+
+      await restart(t);
+      expect(account.connected, isTrue);
+      expect(account.trust!.enrolled, isFalse);
+      expect(account.trust!.trusted, isFalse);
+      expect(account.syncChannel, isNull);
+      final saved = jsonDecode(vault.data!) as Map<String, dynamic>;
+      for (final key in ['seed', 'pins', 'approved', 'refreshToken']) {
+        expect(saved, isNot(contains(key)));
+      }
+
+      await t.showAccount(client, account, store);
+      expect(find.text(s.authConnected), findsOneWidget);
+      expect(find.text('Google'), findsOneWidget);
+      expect(_key('google'), findsNothing);
+      expect(_trust('start'), findsOneWidget);
+      expect(api.here, isNull);
+      expect(api.rotations, isEmpty);
+      expect(store.hasSyncEnabled, isFalse);
+
+      await t.choose(find.text(s.authSignOut));
+      expect(client.signOuts, 1);
+      expect(vault.data, isNull);
+      await restart(t);
+      expect(account.connected, isFalse);
+      await t.showAccount(client, account, store);
+      expect(find.text(s.authLocal), findsOneWidget);
+      expect(_key('google'), findsOneWidget);
+      expect(signIns, 1);
+    });
+
+    testWidgets('Offline restart respects the original expiry', (t) async {
+      await start(t);
+      await t.verify('google');
+      client.offline = true;
+      await restart(t);
+      await t.pump(const Duration(minutes: 4));
+      expect(account.connected, isTrue);
+      await t.pump(const Duration(minutes: 2));
+      expect(account.connected, isFalse);
+      expect(api.rotations, isEmpty);
+      expect(api.here, isNull);
+      expect(store.hasSyncEnabled, isFalse);
+    });
+
+    testWidgets('A trusted device restores once without a peer', (t) async {
+      debugAppleServicesOverride = false;
+      addTearDown(() => debugAppleServicesOverride = null);
+      final s = await start(t);
+      api.revoked = true;
+      await t.verify('google');
+      await t.trustDialog('start');
+      await t.answerTrust(true);
+      expect(account.trust!.trusted, isTrue);
+      expect(store.hasSyncEnabled, isFalse);
+
+      await restart(t);
+      expect(account.restoring, isFalse);
+      expect(account.restoreIssue, isNull);
+      expect(api.rotations, ['refresh']);
+      expect(account.connected, isTrue);
+      await t.showAccount(client, account, store);
+      expect(find.text(s.authConnected), findsOneWidget);
+      expect(find.text(s.trustReady), findsOneWidget);
+      expect(account.trust!.verifiedPeerIds, isEmpty);
+      expect(api.rotations, ['refresh']);
+      expect(store.hasSyncEnabled, isFalse);
+    });
   });
 
   testWidgets('Google only shows safe categories for the failing step', (
@@ -902,11 +1049,14 @@ void main() {
       expect(section, findsNothing);
       await t.verify('google');
       expect(section, findsNothing);
+      final beforeEnrollment = vault.data;
+      expect(beforeEnrollment, isNotNull);
       await t.trustDialog('start');
       expect(find.text(s.trustBackup), findsOneWidget);
       await t.answerTrust(false);
       expect(api.here, isNull);
-      expect(vault.data, isNull);
+      expect(vault.data, beforeEnrollment);
+      expect(trust.enrolled, isFalse);
       vault.locked = true;
       await t.trustDialog('start');
       await t.answerTrust(true);

@@ -36,7 +36,7 @@
   "authSignOut": "Sair da conta",
   "authSessionEnded": "A sessão terminou. Entre novamente.",
   "authSignOutError": "Não foi possível encerrar a sessão no servidor. Verifique sua conexão e tente de novo.",
-  "authSessionHint": "Para manter a sessão ativa, confirme que você confia neste dispositivo.",
+  "authSessionHint": "Esta sessão dura até uma hora. Para mantê-la ativa por mais tempo, confirme que você confia neste dispositivo.",
   "trustTitle": "Dispositivos confiáveis",
   "trustStart": "Conectar este dispositivo",
   "trustIntro": "O primeiro dispositivo é considerado confiável automaticamente. Para adicionar outro, compare o código nos dois dispositivos.",

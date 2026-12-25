@@ -36,7 +36,7 @@
   "authSignOut": "Oturumu kapat",
   "authSessionEnded": "Oturumun sona erdi. Tekrar oturum aç.",
   "authSignOutError": "Sunucudaki oturum sonlandırılamadı. Bağlantını kontrol edip tekrar dene.",
-  "authSessionHint": "Oturumunu açık tutmak için bu cihaza güvendiğini onayla.",
+  "authSessionHint": "Bu oturum en fazla bir saat sürer. Oturumunu daha uzun süre açık tutmak için bu cihaza güvendiğini onayla.",
   "trustTitle": "Güvenilir cihazlar",
   "trustStart": "Bu cihazı bağla",
   "trustIntro": "İlk cihazın otomatik olarak güvenilir kabul edilir. Başka bir cihaz eklemek için iki cihazdaki kodu karşılaştır.",

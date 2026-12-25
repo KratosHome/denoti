@@ -131,7 +131,7 @@ class StringsId extends Strings {
 
   @override
   String get authSessionHint =>
-      'Agar tetap masuk, konfirmasikan bahwa kamu memercayai perangkat ini.';
+      'Sesi ini berlangsung paling lama satu jam. Agar tetap masuk lebih lama, konfirmasikan bahwa kamu memercayai perangkat ini.';
 
   @override
   String get trustTitle => 'Perangkat tepercaya';

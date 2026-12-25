@@ -252,6 +252,66 @@ void main() {
     },
   );
 
+  for (final phoneFirst in [true, false]) {
+    final sender = phoneFirst ? 'phone' : 'Mac';
+    test(
+      'First sync from $sender merges two populated journals on replay',
+      () async {
+        final date = DateTime(2026, 12, 25);
+        final journals = [(phone, 'Phone'), (mac, 'Mac')];
+        for (final (client, label) in journals) {
+          client.store
+            ..saveDay(
+              date,
+              (mood: 4, note: 'Day $label'),
+              {
+                'sport': AreaEntry(
+                  scale: AreaScale.faces,
+                  note: 'Local $label',
+                ),
+              },
+            )
+            ..saveNote(
+              title: 'Shared title',
+              body: 'Note $label',
+              links: NoteLinks(days: [date]),
+            )
+            ..addPlan(
+              PlanDraft(title: 'Task $label', start: date, minutes: 90),
+            );
+        }
+
+        await enable();
+        final (first, second) = phoneFirst ? (phone, mac) : (mac, phone);
+        await first.send(second, replay: true);
+        await second.send(first, replay: true);
+
+        for (final (client, label) in journals) {
+          expect(
+            client.store.notes(day: date).map((note) => note.body),
+            unorderedEquals(['Note Phone', 'Note Mac']),
+          );
+          expect(
+            client.store
+                .plansBetween(date, date)
+                .map((item) => item.plan.title),
+            unorderedEquals(['Task Phone', 'Task Mac']),
+          );
+          expect(
+            client.store.readAreasBetween(date, date)[date]!['sport']!.note,
+            'Local $label',
+          );
+          final conflict = client.sync.conflicts.single;
+          expect(conflict.field, 'note');
+          expect(
+            conflict.variants.map((variant) => variant.value),
+            unorderedEquals(['Day Phone', 'Day Mac']),
+          );
+        }
+      },
+    );
+  }
+
   test(
     'Two offline edits to the same calendar text retain both versions',
     () async {

@@ -27,6 +27,8 @@ class _Client extends AuthClient {
   bool android = false, cancel = false, conflict = false, offline = false;
   static const browserCode = 'ABC123456789';
   bool automatic = false;
+  AuthFailure? finishFailure;
+  SyncFailure? profileFailure;
   static final appCode = "aB_-${'k' * 39}";
   static final state = 's' * 43;
 
@@ -37,7 +39,10 @@ class _Client extends AuthClient {
   }
 
   @override
-  Future<Set<String>> linkedProviders(String token) async => {...methods};
+  Future<Set<String>> linkedProviders(String token) async {
+    if (profileFailure case final failure?) throw failure;
+    return {...methods};
+  }
 
   @override
   Future<AuthFlow> start(String provider, {String? token}) async {
@@ -67,6 +72,7 @@ class _Client extends AuthClient {
     String? idToken,
     String? code,
   }) async {
+    if (finishFailure case final failure?) throw failure;
     if (flow.url == null
         ? idToken != 'credential'
         : code != (flow.returnsToApp ? appCode : browserCode)) {
@@ -317,12 +323,16 @@ void main() {
     reply.completeError(PlatformException(code: 'cancelled'));
     await t.pumpAndSettle();
     expect(find.text(s.authError), findsNothing);
+    expect(find.textContaining('[Google/'), findsNothing);
     expect(_key('google'), findsOneWidget);
     reply = Completer<String>();
     await start();
     reply.complete(_Client.browserCode);
     await t.pumpAndSettle();
-    expect(find.text(s.authError), findsOneWidget);
+    expect(
+      find.text('${s.authError} [Google/browser/invalid]'),
+      findsOneWidget,
+    );
     expect(_key('code'), findsNothing);
     reply = Completer<String>();
     await start();
@@ -331,8 +341,51 @@ void main() {
     expect(calls, ['authenticate', 'authenticate', 'authenticate']);
     expect(client.methods, {'google'});
     expect(find.text(s.authConnected), findsOneWidget);
+    expect(find.textContaining('[Google/'), findsNothing);
     expect(_key('code'), findsNothing);
     expect(_key('confirm-link'), findsNothing);
+  });
+
+  testWidgets('Google only shows safe categories for the failing step', (
+    t,
+  ) async {
+    final client = _Client()..automatic = true;
+    final s = await t.open(client);
+    final messenger = t.binding.defaultBinaryMessenger;
+    String? failure;
+    messenger.setMockMethodCallHandler(web, (_) async {
+      if (failure case final code?) {
+        throw PlatformException(
+          code: code,
+          message: 'private-info',
+          details: _Client.appCode,
+        );
+      }
+      return _Client.appCode;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(web, null));
+    Future<void> verify(String label) async {
+      await t.choose(_key('google'));
+      expect(find.text('${s.authError} [Google/$label]'), findsOneWidget);
+      expect(find.textContaining('private-info'), findsNothing);
+      expect(find.textContaining(_Client.appCode), findsNothing);
+      expect(_key('code'), findsNothing);
+    }
+
+    for (final issue in WebAuthIssue.values) {
+      failure = issue.name;
+      await verify('browser/${issue.name}');
+    }
+    failure = 'private-info';
+    await verify('browser/unavailable');
+    failure = null;
+    client.finishFailure = AuthFailure.invalid;
+    await verify('finish/invalid');
+    expect(client.methods, isEmpty);
+    client.finishFailure = null;
+    client.profileFailure = SyncFailure.unavailable;
+    await verify('profile/unavailable');
+    expect(client.methods, {'google'});
   });
 
   testWidgets('Automatic Google linking still needs explicit confirmation', (

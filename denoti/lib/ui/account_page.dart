@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -263,6 +264,8 @@ class AccountPage extends StatefulWidget {
   State<AccountPage> createState() => _AccountPageState();
 }
 
+enum _GoogleStep { start, browser, finish, profile, devices }
+
 class _AccountPageState extends State<AccountPage> {
   final _code = TextEditingController();
   AccountSession get _session => widget.session;
@@ -272,6 +275,7 @@ class _AccountPageState extends State<AccountPage> {
   Set<String> _linked = {};
   AuthFlow? _flow;
   AuthFlow? _webSession;
+  _GoogleStep? _googleStep;
   String? _confirmation;
   bool _busy = false;
   bool _pasteFailed = false;
@@ -356,7 +360,22 @@ class _AccountPageState extends State<AccountPage> {
       } else if (error != AuthFailure.cancelled) {
         _message = signingOut ? (s) => s.authSignOutError : (s) => s.authError;
       }
+      final step = _googleStep;
+      final message = _message;
+      if (kDebugMode &&
+          step != null &&
+          message != null &&
+          error != AuthFailure.cancelled) {
+        final issue = switch (error) {
+          WebAuthIssue issue => issue.name,
+          AuthFailure failure => failure.name,
+          SyncFailure failure => failure.name,
+          _ => 'unexpected',
+        };
+        _message = (s) => '${message(s)} [Google/${step.name}/$issue]';
+      }
     } finally {
+      _googleStep = null;
       if (mounted) {
         try {
           _session._attach(widget.store);
@@ -394,14 +413,23 @@ class _AccountPageState extends State<AccountPage> {
   Future<void> _refresh(String token) async {
     final methods = await _client.linkedProviders(token);
     if (!mounted || token != _session._token) return;
+    if (_googleStep != null) _googleStep = _GoogleStep.devices;
     await _trust?.refreshDevices();
     if (mounted && token == _session._token) _linked = methods;
   }
 
   Future<void> _start(String provider) => _run(() async {
     final token = _session._token;
+    if (kDebugMode &&
+        provider == 'google' &&
+        const {'macos', 'ios'}.contains(_client.platform)) {
+      _googleStep = _GoogleStep.start;
+    }
     final flow = await _client.start(provider, token: token);
     if (!mounted || token != _session._token) return;
+    if (kDebugMode) {
+      _googleStep = flow.returnsToApp ? _GoogleStep.browser : null;
+    }
     _flow = flow;
     if (flow.returnsToApp) {
       _webSession = flow;
@@ -413,6 +441,7 @@ class _AccountPageState extends State<AccountPage> {
       }
       if (!mounted || _flow != flow) return;
       if (_session._token != token) throw AuthFailure.cancelled;
+      if (kDebugMode) _googleStep = _GoogleStep.finish;
       await _finish(flow, code: code);
     } else if (flow.url != null) {
       if (!await widget.openBrowser(flow.url!)) throw AuthFailure.unavailable;
@@ -464,6 +493,7 @@ class _AccountPageState extends State<AccountPage> {
     _linked = {flow.provider};
     final available = _available;
     _available = null;
+    if (_googleStep != null) _googleStep = _GoogleStep.profile;
     await _refresh(result.token!);
     _available = available;
   }

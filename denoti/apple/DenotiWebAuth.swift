@@ -8,13 +8,15 @@ import Cocoa
 import FlutterMacOS
 #endif
 
-private enum WebAuthFailure: String, Error {
+enum WebAuthFailure: String, Error {
   case cancelled, invalid, unavailable
+  case webSession, webTimeout, callbackAddress, callbackState, callbackFragment
+  case callbackFields, callbackCode, providerRejected
 
   var flutter: FlutterError { FlutterError(code: rawValue, message: nil, details: nil) }
 }
 
-private enum GoogleWebAuth {
+enum GoogleWebAuth {
   static let scheme = "app.denoti.journal"
 
   static func validToken(_ value: String) -> Bool {
@@ -36,13 +38,21 @@ private enum GoogleWebAuth {
 
   static func callback(_ url: URL?, state: String) -> Result<String, WebAuthFailure> {
     // The server emits one canonical URL. Reject alternate hosts, encodings and extra fields.
-    let prefix = "\(scheme):/auth/callback?state=\(state)&"
-    guard let raw = url?.absoluteString, raw.hasPrefix(prefix) else { return .failure(.invalid) }
-    let field = raw.dropFirst(prefix.count)
+    let address = "\(scheme):/auth/callback?"
+    guard let raw = url?.absoluteString, raw.hasPrefix(address) else {
+      return .failure(.callbackAddress)
+    }
+    let prefix = address + "state=\(state)&"
+    guard raw.hasPrefix(prefix) else { return .failure(.callbackState) }
+    // A browser redirect can leave a single empty fragment on the callback.
+    var field = raw.dropFirst(prefix.count)
+    if field.last == "#" { field = field.dropLast() }
+    guard !field.contains("#") else { return .failure(.callbackFragment) }
     if field == "error=access_denied" { return .failure(.cancelled) }
-    guard field.hasPrefix("code=") else { return .failure(.invalid) }
+    if field == "error=invalid_login" { return .failure(.providerRejected) }
+    guard field.hasPrefix("code="), !field.contains("&") else { return .failure(.callbackFields) }
     let code = String(field.dropFirst("code=".count))
-    return validToken(code) ? .success(code) : .failure(.invalid)
+    return validToken(code) ? .success(code) : .failure(.callbackCode)
   }
 }
 
@@ -109,7 +119,7 @@ final class DenotiWebAuth {
         guard let self, let request else { return }
         if let error {
           let cancelled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
-          self.complete(request, .failure(cancelled ? .cancelled : .unavailable))
+          self.complete(request, .failure(cancelled ? .cancelled : .webSession))
         } else {
           self.complete(request, GoogleWebAuth.callback(url, state: request.state))
         }
@@ -130,7 +140,7 @@ final class DenotiWebAuth {
     // Expire the sheet with the server flow even if the browser never calls back.
     DispatchQueue.main.asyncAfter(deadline: .now() + 300) { [weak self, weak request] in
       guard let request else { return }
-      self?.complete(request, .failure(.invalid), cancel: true)
+      self?.complete(request, .failure(.webTimeout), cancel: true)
     }
   }
 

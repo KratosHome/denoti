@@ -17,6 +17,19 @@ enum AuthFailure implements Exception {
   unauthorized,
 }
 
+// Only fixed categories cross the web sign-in boundary. Never forward native
+// exception messages, URLs or callback parameters.
+enum WebAuthIssue implements Exception {
+  webSession,
+  webTimeout,
+  callbackAddress,
+  callbackState,
+  callbackFragment,
+  callbackFields,
+  callbackCode,
+  providerRejected,
+}
+
 /// Ephemeral proof for one sign-in or linking attempt, never written to SQLite.
 class AuthFlow {
   const AuthFlow({
@@ -309,8 +322,11 @@ class AuthClient {
       return _field(code, _opaque);
     } on TimeoutException {
       await cancelWeb(flow);
-      throw AuthFailure.unavailable;
+      throw WebAuthIssue.webTimeout;
     } on PlatformException catch (error) {
+      for (final issue in WebAuthIssue.values) {
+        if (issue.name == error.code) throw issue;
+      }
       throw switch (error.code) {
         'cancelled' => AuthFailure.cancelled,
         'invalid' => AuthFailure.invalid,

@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'password_focus.dart';
+
 const _channel = MethodChannel('test.denoti.protection');
 const _privacy = MethodChannel('app.denoti.journal/privacy');
 const _original = 'Весняний ранок';
@@ -182,6 +184,31 @@ void main() {
       return device.handle(call);
     });
     return () => reply.complete();
+  }
+
+  for (final change in [false, true]) {
+    testWidgets(
+      'Password focus when ${change ? 'changing' : 'setting'} a journal password',
+      (t) async {
+        if (!change) device.password = null;
+        await t.open(store, size: passwordWindow);
+        if (change) await t.unlock();
+        await t.protection();
+        await t.tapKey(change ? 'protection-change' : 'protection-create');
+        if (change) await t.password('current', _original);
+        await t.password('new', _new);
+        await t.password('repeat', _new);
+        final calls = device.calls.length;
+        await checkPasswordFocus(t, [
+          if (change) 'current',
+          'new',
+          'repeat',
+        ], submit: _key('protection-save'));
+        expect(device.calls, hasLength(calls));
+        expect(device.password, change ? _original : null);
+      },
+      variant: passwordPlatforms,
+    );
   }
 
   testWidgets(

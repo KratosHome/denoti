@@ -194,8 +194,7 @@ class _BackupPageState extends State<_BackupPage> {
                 ],
                 AbsorbPointer(
                   absorbing: _busy,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  child: _PasswordColumn(
                     children: [
                       _Secret(
                         key: ValueKey(_step),

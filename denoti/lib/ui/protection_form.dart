@@ -248,8 +248,7 @@ class _PasswordFormState extends State<_PasswordForm> {
     final ready = validNew && (!requiresCurrent || _current.text.isNotEmpty);
     void edit(String value) => setState(() => _error = null);
     final canBio = c.biometric && requiresCurrent;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return _PasswordColumn(
       children: [
         if (!_login) ...[
           _Banner(
@@ -354,6 +353,22 @@ class _PasswordFormState extends State<_PasswordForm> {
   }
 }
 
+/// Traverse the fields first, then their visibility buttons in the same order.
+class _PasswordColumn extends StatelessWidget {
+  const _PasswordColumn({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: OrderedTraversalPolicy(secondary: WidgetOrderTraversalPolicy()),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+}
+
 class _Secret extends StatefulWidget {
   const _Secret({
     super.key,
@@ -396,7 +411,7 @@ class _SecretState extends State<_Secret> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    return TextField(
+    final field = TextField(
       key: ValueKey('protection-${widget.id}'),
       controller: widget.controller,
       obscureText: hide,
@@ -428,17 +443,21 @@ class _SecretState extends State<_Secret> with WidgetsBindingObserver {
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide(color: context.palette.accent, width: 1.5),
         ),
-        suffixIcon: IconButton(
-          tooltip: hide ? s.protectShow : s.protectHide,
-          onPressed: () => setState(() => hide = !hide),
-          icon: Icon(
-            hide ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-            size: 21,
-            color: context.palette.muted,
+        suffixIcon: FocusTraversalOrder(
+          order: const NumericFocusOrder(2),
+          child: IconButton(
+            tooltip: hide ? s.protectShow : s.protectHide,
+            onPressed: () => setState(() => hide = !hide),
+            icon: Icon(
+              hide ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+              size: 21,
+              color: context.palette.muted,
+            ),
           ),
         ),
       ),
     );
+    return FocusTraversalOrder(order: const NumericFocusOrder(1), child: field);
   }
 }
 

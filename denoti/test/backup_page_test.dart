@@ -10,6 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'password_focus.dart';
+
 const channel = MethodChannel('app.denoti.journal/backup');
 const passphrase = 'Фіолетовий ліс у горах';
 const date = 1797671600000;
@@ -23,9 +25,12 @@ extension on WidgetTester {
     await pumpAndSettle();
   }
 
-  Future<Strings> openStorage({bool welcome = false}) async {
+  Future<Strings> openStorage({
+    bool welcome = false,
+    Size size = const Size(360, 680),
+  }) async {
     view.devicePixelRatio = 1;
-    view.physicalSize = const Size(360, 680);
+    view.physicalSize = size;
     addTearDown(view.reset);
     final store = JournalStore.memory()..setLanguage('uk');
     addTearDown(store.close);
@@ -67,6 +72,25 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
   });
+
+  for (final replace in [false, true]) {
+    testWidgets(
+      'Password focus when ${replace ? 'replacing' : 'creating'} a backup',
+      (t) async {
+        if (replace) handle = (_) async => date;
+        final s = await t.openStorage(size: passwordWindow);
+        await t.choose(keyed('storage-backup'));
+        if (replace) await t.choose(find.text(s.backupReplace));
+        await t.fill(passphrase, repeat: passphrase);
+        await checkPasswordFocus(t, [
+          'backup-password',
+          'backup-repeat',
+        ], submit: keyed('protection-backup-submit'));
+        expect(calls.map((call) => call.method), ['lastModified']);
+      },
+      variant: passwordPlatforms,
+    );
+  }
 
   testWidgets('Welcome only explains exchange and never reads backups', (
     t,

@@ -1548,25 +1548,19 @@ class StringsTr extends Strings {
   String get themeTitle => 'Tema';
 
   @override
-  String get themeMoon => 'Ay ışığı';
+  String get themeOrbit => 'Yörünge';
 
   @override
-  String get themeAurora => 'Kuzey ışıkları';
+  String get themePorcelain => 'Porselen';
 
   @override
-  String get themeEmber => 'Köz';
+  String get themeShchedryk => 'Shchedryk';
 
   @override
-  String get themeCoast => 'Sahil';
+  String get themeAfterglow => 'Akşam kızıllığı';
 
   @override
-  String get themeSakura => 'Kiraz çiçeği';
-
-  @override
-  String get themeCarpathians => 'Karpatlar';
-
-  @override
-  String get themeNewYear => 'Yeni Yıl';
+  String get themeMatcha => 'Matcha';
 
   @override
   String get language => 'Dil';

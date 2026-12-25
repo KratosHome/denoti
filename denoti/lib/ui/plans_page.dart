@@ -15,6 +15,8 @@ import 'sound_settings.dart';
 import 'segments.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'tabs.dart';
+import 'area_card.dart' show JournalCard;
 import 'area_style.dart';
 import 'editor_frame.dart';
 import 'native_services.dart';
@@ -54,7 +56,9 @@ extension _PlanStyles on BuildContext {
   );
 
   RoundedRectangleBorder get _shape => RoundedRectangleBorder(
-    side: BorderSide(color: palette.border),
+    side: palette.outlined
+        ? BorderSide(color: palette.border)
+        : BorderSide.none,
     borderRadius: BorderRadius.circular(palette.radius),
   );
 
@@ -133,6 +137,7 @@ class PlansPageState extends State<PlansPage> {
   }
 
   bool _failed = false;
+  bool? _completedExpanded;
   _PlansTab _tab = _PlansTab.tasks;
   int _revision = 0;
 
@@ -192,6 +197,7 @@ class PlansPageState extends State<PlansPage> {
     }
     if (oldWidget.today != widget.today && _selected == oldWidget.today) {
       _selected = widget.today;
+      _completedExpanded = null;
     }
     if (oldWidget.active != widget.active ||
         oldWidget.today != widget.today ||
@@ -255,6 +261,7 @@ class PlansPageState extends State<PlansPage> {
       final start = _first;
       _tab = _PlansTab.tasks;
       _selected = day;
+      _completedExpanded = null;
       _saved = null;
       _next = null;
       if (start != _first || _failed) {
@@ -335,6 +342,7 @@ class PlansPageState extends State<PlansPage> {
       _next = null;
       _tab = _PlansTab.tasks;
       _selected = onlyThis && item != null ? item.date : draft.firstDate;
+      _completedExpanded = null;
     }, sync: false);
     if (!saved) return;
     _showFeedback();
@@ -398,6 +406,7 @@ class PlansPageState extends State<PlansPage> {
     final items = _week[_selected] ?? const <PlanOccurrence>[];
     final pending = items.where((e) => !e.done).toList();
     final completed = items.where((e) => e.done).toList();
+    final showCompleted = _completedExpanded ?? pending.isEmpty;
     final reminders = _tab == _PlansTab.reminders;
     final alarms = _tab == _PlansTab.alarms;
     void newAlarm() => _openAlarmEditor(context, widget.store, _changed);
@@ -413,19 +422,23 @@ class PlansPageState extends State<PlansPage> {
       week: _week,
       onSelect: showTasks,
     );
+    final android = Theme.of(context).platform == TargetPlatform.android;
+    final margin = android && MediaQuery.sizeOf(context).width < 376
+        ? 12.0
+        : 20.0;
     final toolbar = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+          padding: EdgeInsets.symmetric(horizontal: margin, vertical: 8),
           child: Column(
             children: [
               week.header(context, tab: _tab),
               if (hasAppleServices) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 JournalSegments<_PlansTab>(
                   prefix: 'plans',
-                  fontSize: MediaQuery.sizeOf(context).width < 360 ? 12 : 14,
+                  fontSize: MediaQuery.sizeOf(context).width < 360 ? 12 : 13,
                   options: {
                     _PlansTab.tasks: s.tasks,
                     _PlansTab.reminders: s.reminders,
@@ -475,23 +488,24 @@ class PlansPageState extends State<PlansPage> {
                         )
                       : ListView(
                           controller: _taskList,
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+                          padding: EdgeInsets.fromLTRB(
+                            margin,
+                            8,
+                            margin,
+                            JournalTabs.contentInset(context),
+                          ),
                           children: [
                             if (_failed)
-                              Material(
-                                color: context.palette.surface,
-                                shape: context._shape,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(20),
-                                  child: Column(
-                                    children: [
-                                      Text(s.readError),
-                                      TextButton(
-                                        onPressed: () => setState(_load),
-                                        child: Text(s.retry),
-                                      ),
-                                    ],
-                                  ),
+                              JournalCard(
+                                padding: const EdgeInsets.all(20),
+                                child: Column(
+                                  children: [
+                                    Text(s.readError),
+                                    TextButton(
+                                      onPressed: () => setState(_load),
+                                      child: Text(s.retry),
+                                    ),
+                                  ],
                                 ),
                               )
                             else ...[
@@ -511,44 +525,36 @@ class PlansPageState extends State<PlansPage> {
                                   onTap: () => showTasks(next.date),
                                 ),
                               ],
-                              const SizedBox(height: 22),
+                              const SizedBox(height: 20),
                               if (items.isEmpty)
                                 _EmptyDay(onAdd: _editor)
                               else ...[
                                 if (pending.isNotEmpty) ...[
-                                  Text(s.planPending, style: context._title),
-                                  const SizedBox(height: 12),
+                                  Text(
+                                    s.planPending,
+                                    style: context._title.copyWith(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
                                   _group(pending),
-                                  const SizedBox(height: 20),
+                                  const SizedBox(height: 13),
                                 ],
                                 if (completed.isNotEmpty) ...[
-                                  Row(
-                                    children: [
-                                      if (pending.isEmpty) ...[
-                                        Icon(
-                                          Icons.check_circle_rounded,
-                                          color: context.palette.mint,
-                                          size: 20,
-                                        ),
-                                        const SizedBox(width: 8),
-                                      ],
-                                      Expanded(
-                                        child: Text(
-                                          pending.isEmpty
-                                              ? s.planAllDone
-                                              : s.planCompleted,
-                                          style: context._title.copyWith(
-                                            color: pending.isEmpty
-                                                ? context.palette.mint
-                                                : context.palette.muted,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                  _CompletedHeader(
+                                    count: completed.length,
+                                    allDone: pending.isEmpty,
+                                    expanded: showCompleted,
+                                    onTap: () => setState(() {
+                                      _completedExpanded = !showCompleted;
+                                    }),
                                   ),
-                                  const SizedBox(height: 12),
-                                  _group(completed),
-                                  const SizedBox(height: 18),
+                                  if (showCompleted) ...[
+                                    const SizedBox(height: 10),
+                                    _group(completed),
+                                  ],
+                                  const SizedBox(height: 11),
                                 ],
                                 _AddTask(onAdd: _editor),
                               ],
@@ -564,42 +570,102 @@ class PlansPageState extends State<PlansPage> {
     );
   }
 
-  Widget _group(List<PlanOccurrence> items) => Material(
-    color: context.palette.surface,
-    shape: context._shape,
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      children: [
-        for (final item in items) ...[
-          if (item != items.first)
-            Divider(
-              height: 1,
-              indent: 54,
-              endIndent: 14,
-              color: context.palette.border,
-            ),
-          _TaskRow(
-            item: item,
-            area: _areas[item.plan.areaId],
-            noteCount: _noteCounts[item.id] ?? 0,
-            onNotes: () => showTaskNotes(context, widget.store, item),
-            onToggle: () => _confirmCompletion(
-              context,
-              widget.store,
-              item,
-              () => _toggle(item),
-            ),
-            onOpen: () => _open(item),
+  Widget _group(List<PlanOccurrence> items) => Column(
+    spacing: 10,
+    children: [
+      for (final item in items)
+        JournalCard(
+          key: ValueKey((item.id, item.date)),
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              _TaskRow(
+                item: item,
+                area: _areas[item.plan.areaId],
+                noteCount: _noteCounts[item.id] ?? 0,
+                onNotes: () => showTaskNotes(context, widget.store, item),
+                onToggle: () => _confirmCompletion(
+                  context,
+                  widget.store,
+                  item,
+                  () => _toggle(item),
+                ),
+                onOpen: () => _open(item),
+              ),
+              if (!item.done)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 10, 10),
+                  child: _TaskWork(store: widget.store, item: item),
+                ),
+            ],
           ),
-          if (!item.done)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 10, 6),
-              child: _TaskWork(store: widget.store, item: item),
-            ),
-        ],
-      ],
-    ),
+        ),
+    ],
   );
+}
+
+class _CompletedHeader extends StatelessWidget {
+  const _CompletedHeader({
+    required this.count,
+    required this.allDone,
+    required this.expanded,
+    required this.onTap,
+  });
+
+  final int count;
+  final bool allDone, expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final p = context.palette;
+    return Semantics(
+      button: true,
+      expanded: expanded,
+      child: InkWell(
+        key: const ValueKey('plan-completed'),
+        borderRadius: BorderRadius.circular(p.radius),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              if (allDone) ...[
+                Icon(Icons.check_circle_rounded, color: p.mint, size: 20),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Text(
+                  allDone ? s.planAllDone : s.planCompleted,
+                  style: context._title.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: allDone ? p.mint : p.text,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                MaterialLocalizations.of(context).formatDecimal(count),
+                style: context._meta.copyWith(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(
+                expanded
+                    ? Icons.expand_less_rounded
+                    : Icons.expand_more_rounded,
+                color: p.muted,
+                size: 23,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _TaskRow extends StatelessWidget {
@@ -667,7 +733,7 @@ class _TaskRow extends StatelessWidget {
             key: ValueKey('plan-open-${item.id}'),
             onTap: onOpen,
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(0, 13, 2, 13),
+              padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 2, 8),
               child: Row(
                 children: [
                   Expanded(
@@ -678,6 +744,7 @@ class _TaskRow extends StatelessWidget {
                           plan.title,
                           style: context._title.copyWith(
                             fontSize: 16,
+                            fontWeight: FontWeight.w800,
                             color: done ? context.palette.muted : null,
                             decoration: done
                                 ? TextDecoration.lineThrough
@@ -685,7 +752,7 @@ class _TaskRow extends StatelessWidget {
                             decorationColor: context.palette.muted,
                           ),
                         ),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 2),
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: 7,
@@ -695,15 +762,17 @@ class _TaskRow extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.access_time_rounded,
-                                  size: 14,
-                                  color: color,
+                                  Icons.schedule_rounded,
+                                  size: 15,
+                                  color: context.palette.muted,
                                 ),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     _time(context, plan.minutes),
-                                    style: context._meta.copyWith(color: color),
+                                    style: context._meta.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -733,25 +802,26 @@ class _TaskRow extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  plan.repeating
-                                      ? Icons.repeat_rounded
-                                      : Icons.circle,
-                                  size: plan.repeating ? 14 : 4,
-                                  color: color,
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    _repeat(context, plan),
-                                    style: context._meta.copyWith(color: color),
+                            if (plan.repeating)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.repeat_rounded,
+                                    size: 14,
+                                    color: color,
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      _repeat(context, plan),
+                                      style: context._meta.copyWith(
+                                        color: color,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                           ],
                         ),
                       ],
@@ -760,7 +830,14 @@ class _TaskRow extends StatelessWidget {
                   const SizedBox(width: 6),
                   Tooltip(
                     message: label,
-                    child: AreaBadge(area?.id ?? '', icon: area?.icon ?? ''),
+                    child: SizedBox.square(
+                      dimension: 40,
+                      child: Icon(
+                        areaIcon(area?.id ?? '', icon: area?.icon ?? ''),
+                        size: 19,
+                        color: areaColor(area?.id ?? '', context.palette),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -785,8 +862,8 @@ class _TaskRow extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.note_alt_outlined,
-                      size: 22,
-                      color: noteCount > 0 ? context.palette.accent : color,
+                      size: 21,
+                      color: context.palette.accent,
                     ),
                     if (noteCount > 0)
                       PositionedDirectional(
@@ -840,12 +917,12 @@ class _NextRepeat extends StatelessWidget {
       ),
       shape: RoundedRectangleBorder(
         side: BorderSide(color: context.palette.mint.withValues(alpha: .3)),
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(context.palette.radius),
       ),
       child: InkWell(
         key: const ValueKey('plan-next-repeat'),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(context.palette.radius),
         child: Padding(
           padding: const EdgeInsets.all(15),
           child: Row(
@@ -889,10 +966,8 @@ class _EmptyDay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    return Material(
-      color: context.palette.surface,
-      shape: context._shape,
-      clipBehavior: Clip.antiAlias,
+    return JournalCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           Image.asset(
@@ -932,15 +1007,18 @@ class _AddTask extends StatelessWidget {
     onPressed: onAdd,
     icon: const Icon(Icons.add_rounded),
     style: FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(52),
+      minimumSize: const Size.fromHeight(51),
       foregroundColor: context.palette.accent,
       backgroundColor: context.palette.softAccent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.palette.radius),
+      ),
     ),
     label: Text(
       Strings.of(context).planAdd,
       style: context._title.copyWith(
-        fontSize: 16,
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
         color: context.palette.accent,
       ),
     ),

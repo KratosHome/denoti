@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'dart:ui' as ui;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
@@ -18,6 +18,18 @@ class JournalTabs extends StatelessWidget {
   final int selected;
   final List<String> labels;
   final ValueChanged<int> onSelect;
+  static const double _iosHeight = 66;
+
+  static double bottomExtent(BuildContext context) {
+    final safe = MediaQuery.viewPaddingOf(context).bottom;
+    return Platform.isIOS ? _iosHeight + safe : 64 + math.max(safe, 14);
+  }
+
+  static const double _fadeHeight = 24;
+
+  static double contentInset(BuildContext context) =>
+      bottomExtent(context) + _fadeHeight;
+
   // Widget keys identify destinations independently of their display order.
   static const items = [
     (key: 'tab-0', icon: Icons.menu_book_rounded),
@@ -31,12 +43,39 @@ class JournalTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        IgnorePointer(
+          child: Container(
+            height: _fadeHeight,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [p.background.withValues(alpha: 0), p.background],
+              ),
+            ),
+          ),
+        ),
+        // The opaque area also intercepts taps in the margins of the pill.
+        ColoredBox(
+          key: const ValueKey('tabs-background'),
+          color: p.background,
+          child: _bar(context, p),
+        ),
+      ],
+    );
+  }
+
+  Widget _bar(BuildContext context, AppTheme p) {
     if (Platform.isIOS) {
       return SafeArea(
         top: false,
         bottom: false,
         child: SizedBox(
-          height: 66 + MediaQuery.viewPaddingOf(context).bottom,
+          height: bottomExtent(context),
           child: _AppleTabs(
             theme: p,
             selected: selected,
@@ -64,77 +103,58 @@ class JournalTabs extends StatelessWidget {
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(34),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: p.border),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        p.raised.withValues(alpha: .91),
-                        p.surface.withValues(alpha: .94),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(34),
-                  ),
-                  child: Row(
-                    children: List.generate(labels.length, (i) {
-                      final active = i == selected;
-                      final tint = active ? p.accent : p.muted;
-                      return Expanded(
-                        child: Semantics(
-                          button: true,
-                          selected: active,
-                          label: labels[i],
-                          child: Tooltip(
-                            message: labels[i],
-                            excludeFromSemantics: true,
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: InkWell(
-                                key: ValueKey(items[i].key),
+            child: Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                border: Border.all(color: p.border),
+                color: p.surface,
+                borderRadius: BorderRadius.circular(34),
+              ),
+              child: Row(
+                children: List.generate(labels.length, (i) {
+                  final active = i == selected;
+                  final tint = active ? p.accent : p.muted;
+                  return Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: active,
+                      label: labels[i],
+                      child: Tooltip(
+                        message: labels[i],
+                        excludeFromSemantics: true,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            key: ValueKey(items[i].key),
+                            borderRadius: BorderRadius.circular(28),
+                            onTap: () => onSelect(i),
+                            child: AnimatedContainer(
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 200),
+                              curve: Curves.easeOutCubic,
+                              height: 48,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(28),
-                                onTap: () => onSelect(i),
-                                child: AnimatedContainer(
-                                  duration:
-                                      MediaQuery.disableAnimationsOf(context)
-                                      ? Duration.zero
-                                      : const Duration(milliseconds: 200),
-                                  curve: Curves.easeOutCubic,
-                                  height: 54,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(28),
-                                    color: active
-                                        ? p.softAccent
-                                        : Colors.transparent,
-                                    border: Border.all(
-                                      color: active
-                                          ? p.accent.withValues(alpha: .24)
-                                          : Colors.transparent,
-                                    ),
-                                  ),
-                                  child: ExcludeSemantics(
-                                    child: Icon(
-                                      items[i].icon,
-                                      size: 27,
-                                      color: tint,
-                                    ),
-                                  ),
+                                color: active
+                                    ? p.softAccent
+                                    : Colors.transparent,
+                              ),
+                              child: ExcludeSemantics(
+                                child: Icon(
+                                  items[i].icon,
+                                  size: 25,
+                                  color: tint,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      );
-                    }),
-                  ),
-                ),
+                      ),
+                    ),
+                  );
+                }),
               ),
             ),
           ),

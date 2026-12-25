@@ -1551,25 +1551,19 @@ class StringsVi extends Strings {
   String get themeTitle => 'Chủ đề';
 
   @override
-  String get themeMoon => 'Đêm trăng';
+  String get themeOrbit => 'Quỹ đạo';
 
   @override
-  String get themeAurora => 'Cực quang';
+  String get themePorcelain => 'Sứ trắng';
 
   @override
-  String get themeEmber => 'Than hồng';
+  String get themeShchedryk => 'Shchedryk';
 
   @override
-  String get themeCoast => 'Bờ biển';
+  String get themeAfterglow => 'Ráng chiều';
 
   @override
-  String get themeSakura => 'Hoa anh đào';
-
-  @override
-  String get themeCarpathians => 'Dãy Carpathia';
-
-  @override
-  String get themeNewYear => 'Năm mới';
+  String get themeMatcha => 'Matcha';
 
   @override
   String get language => 'Ngôn ngữ';

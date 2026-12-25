@@ -33,16 +33,19 @@ flutter:
     - ../LICENSE
     - ../ASSETS.md
     - assets/OFL.txt
+    - assets/Lora-OFL.txt
   assets:
     - assets/alerts/
     - assets/icon.png
-    - assets/landscape.png
     - assets/themes/
     - assets/OFL.txt
   fonts:
     - family: Manrope
       fonts:
         - asset: assets/Manrope.ttf
+    - family: Lora
+      fonts:
+        - asset: assets/Lora.ttf
 
 hooks:
   user_defines:

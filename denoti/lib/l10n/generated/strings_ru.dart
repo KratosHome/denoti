@@ -1555,25 +1555,19 @@ class StringsRu extends Strings {
   String get themeTitle => 'Тема оформления';
 
   @override
-  String get themeMoon => 'Лунная ночь';
+  String get themeOrbit => 'Орбита';
 
   @override
-  String get themeAurora => 'Сияние';
+  String get themePorcelain => 'Фарфор';
 
   @override
-  String get themeEmber => 'Жар';
+  String get themeShchedryk => 'Щедрик';
 
   @override
-  String get themeCoast => 'Побережье';
+  String get themeAfterglow => 'Послесвечение';
 
   @override
-  String get themeSakura => 'Сакура';
-
-  @override
-  String get themeCarpathians => 'Карпаты';
-
-  @override
-  String get themeNewYear => 'Новый год';
+  String get themeMatcha => 'Матча';
 
   @override
   String get language => 'Язык';

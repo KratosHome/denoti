@@ -1561,25 +1561,19 @@ class StringsFr extends Strings {
   String get themeTitle => 'Thème';
 
   @override
-  String get themeMoon => 'Clair de lune';
+  String get themeOrbit => 'Orbite';
 
   @override
-  String get themeAurora => 'Aurore boréale';
+  String get themePorcelain => 'Porcelaine';
 
   @override
-  String get themeEmber => 'Braise';
+  String get themeShchedryk => 'Shchedryk';
 
   @override
-  String get themeCoast => 'Littoral';
+  String get themeAfterglow => 'Lueur du soir';
 
   @override
-  String get themeSakura => 'Fleurs de cerisier';
-
-  @override
-  String get themeCarpathians => 'Carpates';
-
-  @override
-  String get themeNewYear => 'Nouvel An';
+  String get themeMatcha => 'Matcha';
 
   @override
   String get language => 'Langue';

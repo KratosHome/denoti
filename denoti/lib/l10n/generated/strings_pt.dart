@@ -1557,25 +1557,19 @@ class StringsPt extends Strings {
   String get themeTitle => 'Tema';
 
   @override
-  String get themeMoon => 'Noite de luar';
+  String get themeOrbit => 'Órbita';
 
   @override
-  String get themeAurora => 'Aurora';
+  String get themePorcelain => 'Porcelana';
 
   @override
-  String get themeEmber => 'Brasa';
+  String get themeShchedryk => 'Shchedryk';
 
   @override
-  String get themeCoast => 'Litoral';
+  String get themeAfterglow => 'Luz do entardecer';
 
   @override
-  String get themeSakura => 'Flor de cerejeira';
-
-  @override
-  String get themeCarpathians => 'Cárpatos';
-
-  @override
-  String get themeNewYear => 'Ano Novo';
+  String get themeMatcha => 'Matcha';
 
   @override
   String get language => 'Idioma';

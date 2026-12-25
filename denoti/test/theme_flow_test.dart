@@ -24,103 +24,156 @@ void main() {
     )..addFont(rootBundle.load('assets/Manrope.ttf'))).load();
   });
 
-  test('A missing or unknown theme defaults to Moon', () {
+  test('A missing or unknown theme defaults to Orbit', () {
     final store = JournalStore.memory();
     addTearDown(store.close);
     expect(store.themeKey, isNull);
-    expect(AppTheme.fromKey(store.themeKey), AppTheme.moon);
+    expect(AppTheme.fromKey(store.themeKey), AppTheme.orbit);
     store.setThemeKey('newer-client-theme');
-    expect(AppTheme.fromKey(store.themeKey), AppTheme.moon);
+    expect(AppTheme.fromKey(store.themeKey), AppTheme.orbit);
   });
 
-  testWidgets('Settings and day share appearance without replacing the diary', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
-    addTearDown(tester.view.reset);
-    final dir = Directory.systemTemp.createTempSync('denoti_theme_');
-    addTearDown(() => dir.deleteSync(recursive: true));
-    var store = JournalStore.open(dir)
-      ..markStarted()
-      ..setLanguage('uk');
-    addTearDown(() => store.close());
-    await tester.pumpWidget(Denoti(store: store));
-    await tester.pumpAndSettle();
-
-    Future<void> tap(String key) async {
-      final target = _key(key);
-      await Scrollable.ensureVisible(tester.element(target), alignment: .5);
-      await tester.pumpAndSettle();
-      await tester.tap(target);
-      await tester.pumpAndSettle();
+  test('Legacy preferences resolve to one of the five current themes', () {
+    const saved = {
+      'moon': AppTheme.orbit,
+      'aurora': AppTheme.orbit,
+      'ember': AppTheme.afterglow,
+      'coast': AppTheme.porcelain,
+      'sakura': AppTheme.porcelain,
+      'carpathians': AppTheme.matcha,
+      'newYear': AppTheme.shchedryk,
+    };
+    expect(AppTheme.values, hasLength(5));
+    for (final theme in AppTheme.values) {
+      expect(AppTheme.fromKey(theme.name), theme);
     }
-
-    void expectTheme(AppTheme theme, int tab) {
-      const pages = [
-        DayPage,
-        PlansPage,
-        NotesPage,
-        StatsPage,
-        AppTimePage,
-        SettingsPage,
-      ];
-      final context = tester.element(find.byType(pages[tab]));
-      expect(context.palette, theme);
-      expect(Theme.of(context).scaffoldBackgroundColor, theme.background);
-      expect(Theme.of(context).colorScheme.primary, theme.accent);
-      expect(
-        Theme.of(context).brightness,
-        theme.light ? Brightness.light : Brightness.dark,
-      );
-      expect(
-        tester.widget<JournalTabs>(find.byType(JournalTabs)).selected,
-        tab,
-      );
+    for (final entry in saved.entries) {
+      expect(AppTheme.fromKey(entry.key), entry.value);
     }
-
-    expectTheme(AppTheme.moon, 0);
-    await tester.enterText(_key('day-note'), 'Текст чернетки');
-    await tester.pumpAndSettle();
-    await tap('day-theme');
-    await tap('theme-aurora');
-    expectTheme(AppTheme.aurora, 0);
-    expect(find.text('Текст чернетки'), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.text('Мій день')).style?.color,
-      AppTheme.aurora.text,
-    );
-    await tap('tab-4');
-    expect(find.text('Сяйво'), findsOneWidget);
-    await tap('settings-theme');
-    await tap('theme-coast');
-    expectTheme(AppTheme.coast, 5);
-    expect(find.text('Узбережжя'), findsOneWidget);
-    expect(store.themeKey, 'coast');
-    await tap('settings-theme');
-    await tap('theme-close');
-    expect(store.themeKey, 'coast');
-    await tap('tab-apps');
-    expectTheme(AppTheme.coast, 4);
-    for (final tab in [1, 2, 3, 0]) {
-      await tap('tab-$tab');
-      expectTheme(AppTheme.coast, tab);
-    }
-    expect(
-      tester.widget<Text>(find.text('Мій день')).style?.color,
-      AppTheme.coast.text,
-    );
-    expect(find.text('Текст чернетки'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
-    store.close();
-    store = JournalStore.open(dir);
-    await tester.pumpWidget(Denoti.launch(store: store));
-    await tester.pumpAndSettle();
-    expect(tester.element(_key('welcome-build')).palette, AppTheme.coast);
-    expect(find.image(AssetImage(AppTheme.coast.cover)), findsOneWidget);
-    await tester.tap(find.text('Почати'));
-    await tester.pumpAndSettle();
-    expectTheme(AppTheme.coast, 0);
-    await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  test('New themes keep normal text and control labels readable', () {
+    for (final theme in AppTheme.values) {
+      void check(Color foreground, Color background) {
+        final a = foreground.computeLuminance() + .05;
+        final b = background.computeLuminance() + .05;
+        expect(
+          a > b ? a / b : b / a,
+          greaterThanOrEqualTo(4.5),
+          reason: '${theme.name}: $foreground on $background',
+        );
+      }
+
+      for (final background in [
+        theme.background,
+        theme.surface,
+        theme.raised,
+        theme.field,
+      ]) {
+        check(theme.text, background);
+        check(theme.muted, background);
+        check(theme.accent, background);
+      }
+      check(theme.faint, theme.field);
+      check(theme.accent, theme.softAccent);
+      check(theme.onAccent, theme.accent);
+    }
+  });
+
+  for (final (day, dayLabel, settings, settingsLabel) in const [
+    (AppTheme.afterglow, 'Післясвітло', AppTheme.matcha, 'Матча'),
+    (AppTheme.shchedryk, 'Щедрик', AppTheme.porcelain, 'Порцеляна'),
+  ]) {
+    testWidgets(
+      '${day.name} to ${settings.name} preserves drafts and restores the theme',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(390, 844);
+        addTearDown(tester.view.reset);
+        final dir = Directory.systemTemp.createTempSync('denoti_theme_');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        var store = JournalStore.open(dir)
+          ..markStarted()
+          ..setLanguage('uk');
+        addTearDown(() => store.close());
+        await tester.pumpWidget(Denoti(store: store));
+        await tester.pumpAndSettle();
+
+        Future<void> tap(String key) async {
+          final target = _key(key);
+          await Scrollable.ensureVisible(tester.element(target), alignment: .5);
+          await tester.pumpAndSettle();
+          await tester.tap(target);
+          await tester.pumpAndSettle();
+        }
+
+        void expectTheme(AppTheme theme, int tab) {
+          const pages = [
+            DayPage,
+            PlansPage,
+            NotesPage,
+            StatsPage,
+            AppTimePage,
+            SettingsPage,
+          ];
+          final context = tester.element(find.byType(pages[tab]));
+          expect(context.palette, theme);
+          expect(Theme.of(context).scaffoldBackgroundColor, theme.background);
+          expect(Theme.of(context).colorScheme.primary, theme.accent);
+          expect(
+            Theme.of(context).brightness,
+            theme.light ? Brightness.light : Brightness.dark,
+          );
+          expect(
+            tester.widget<JournalTabs>(find.byType(JournalTabs)).selected,
+            tab,
+          );
+        }
+
+        expectTheme(AppTheme.orbit, 0);
+        await tester.enterText(_key('day-note'), 'Текст чернетки');
+        await tester.pumpAndSettle();
+        await tap('day-theme');
+        await tap('theme-${day.name}');
+        expectTheme(day, 0);
+        expect(find.text('Текст чернетки'), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.text('Мій день')).style?.color,
+          day.text,
+        );
+        await tap('tab-4');
+        expect(find.text(dayLabel), findsOneWidget);
+        await tap('settings-theme');
+        await tap('theme-${settings.name}');
+        expectTheme(settings, 5);
+        expect(find.text(settingsLabel), findsOneWidget);
+        expect(store.themeKey, settings.name);
+        await tap('settings-theme');
+        await tap('theme-close');
+        expect(store.themeKey, settings.name);
+        await tap('tab-apps');
+        expectTheme(settings, 4);
+        for (final tab in [1, 2, 3, 0]) {
+          await tap('tab-$tab');
+          expectTheme(settings, tab);
+        }
+        expect(
+          tester.widget<Text>(find.text('Мій день')).style?.color,
+          settings.text,
+        );
+        expect(find.text('Текст чернетки'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        store.close();
+        store = JournalStore.open(dir);
+        await tester.pumpWidget(Denoti.launch(store: store));
+        await tester.pumpAndSettle();
+        expect(tester.element(_key('welcome-build')).palette, settings);
+        expect(find.image(AssetImage(settings.cover)), findsOneWidget);
+        await tester.tap(find.text('Почати'));
+        await tester.pumpAndSettle();
+        expectTheme(settings, 0);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 }

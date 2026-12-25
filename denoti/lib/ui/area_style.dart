@@ -70,16 +70,12 @@ String ratingLabel(Strings s, AreaScale scale, int rating, {String? areaId}) {
   }
 }
 
-Color areaColor(String id, [AppTheme palette = AppTheme.moon]) => switch (id) {
+Color areaColor(String id, [AppTheme palette = AppTheme.orbit]) => switch (id) {
   'work' => palette.blue,
   'sport' => palette.mint,
   'love' || 'cycle' => palette.pink,
   // Keep sleep distinct from work, sport, relationships and custom areas.
-  'sleep' when palette.light => const Color(0xff6441ad),
-  'sleep'
-      when palette.accent == palette.mint || palette.accent == palette.gold =>
-    AppTheme.moon.accent,
-  'sleep' => palette.accent,
+  'sleep' => palette.light ? const Color(0xff6441ad) : const Color(0xffc7b5ff),
   _ => palette.gold,
 };
 
@@ -125,7 +121,7 @@ class AreaBadge extends StatelessWidget {
     final color = areaColor(id, context.palette);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color.withValues(alpha: .12),
+        color: context.palette.raised,
         borderRadius: BorderRadius.circular(10),
       ),
       child: SizedBox.square(
@@ -159,7 +155,7 @@ class _FacePainter extends CustomPainter {
     canvas.scale(size.width / 28);
     final pen = Paint()
       ..color = color
-      ..strokeWidth = 2
+      ..strokeWidth = 1.85
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;

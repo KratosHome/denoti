@@ -18,7 +18,7 @@ void main() {
     final fixture = AuditFixture()..reopen();
     final store = fixture.store;
     expect(store.language, 'uk');
-    expect(store.themeKey, AppTheme.moon.name);
+    expect(store.themeKey, AppTheme.orbit.name);
     expect(store.readBetween(empty, day), {day: AuditFixture.entry});
     expect(store.readDrafts(empty, day), isEmpty);
     expect(store.readAreasBetween(empty, empty), isEmpty);

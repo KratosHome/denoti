@@ -1484,25 +1484,19 @@ class StringsKo extends Strings {
   String get themeTitle => '테마';
 
   @override
-  String get themeMoon => '달밤';
+  String get themeOrbit => '궤도';
 
   @override
-  String get themeAurora => '오로라';
+  String get themePorcelain => '백자';
 
   @override
-  String get themeEmber => '불씨';
+  String get themeShchedryk => '셰드리크';
 
   @override
-  String get themeCoast => '해안';
+  String get themeAfterglow => '잔광';
 
   @override
-  String get themeSakura => '벚꽃';
-
-  @override
-  String get themeCarpathians => '카르파티아산맥';
-
-  @override
-  String get themeNewYear => '새해';
+  String get themeMatcha => '말차';
 
   @override
   String get language => '언어';

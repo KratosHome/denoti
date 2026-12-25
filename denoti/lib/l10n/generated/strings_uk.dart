@@ -1549,25 +1549,19 @@ class StringsUk extends Strings {
   String get themeTitle => 'Тема оформлення';
 
   @override
-  String get themeMoon => 'Місячна ніч';
+  String get themeOrbit => 'Орбіта';
 
   @override
-  String get themeAurora => 'Сяйво';
+  String get themePorcelain => 'Порцеляна';
 
   @override
-  String get themeEmber => 'Жар';
+  String get themeShchedryk => 'Щедрик';
 
   @override
-  String get themeCoast => 'Узбережжя';
+  String get themeAfterglow => 'Післясвітло';
 
   @override
-  String get themeSakura => 'Сакура';
-
-  @override
-  String get themeCarpathians => 'Карпати';
-
-  @override
-  String get themeNewYear => 'Новий рік';
+  String get themeMatcha => 'Матча';
 
   @override
   String get language => 'Мова';

@@ -1561,25 +1561,19 @@ class StringsIt extends Strings {
   String get themeTitle => 'Tema';
 
   @override
-  String get themeMoon => 'Notte di luna';
+  String get themeOrbit => 'Orbita';
 
   @override
-  String get themeAurora => 'Aurora boreale';
+  String get themePorcelain => 'Porcellana';
 
   @override
-  String get themeEmber => 'Brace';
+  String get themeShchedryk => 'Shchedryk';
 
   @override
-  String get themeCoast => 'Costa';
+  String get themeAfterglow => 'Bagliore serale';
 
   @override
-  String get themeSakura => 'Fiori di ciliegio';
-
-  @override
-  String get themeCarpathians => 'Carpazi';
-
-  @override
-  String get themeNewYear => 'Capodanno';
+  String get themeMatcha => 'Matcha';
 
   @override
   String get language => 'Lingua';

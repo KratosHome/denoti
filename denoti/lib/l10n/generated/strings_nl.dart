@@ -1563,25 +1563,19 @@ class StringsNl extends Strings {
   String get themeTitle => 'Thema';
 
   @override
-  String get themeMoon => 'Maanlicht';
+  String get themeOrbit => 'Omloopbaan';
 
   @override
-  String get themeAurora => 'Noorderlicht';
+  String get themePorcelain => 'Porselein';
 
   @override
-  String get themeEmber => 'Vuurgloed';
+  String get themeShchedryk => 'Shchedryk';
 
   @override
-  String get themeCoast => 'Kust';
+  String get themeAfterglow => 'Avondgloed';
 
   @override
-  String get themeSakura => 'Kersenbloesem';
-
-  @override
-  String get themeCarpathians => 'Karpaten';
-
-  @override
-  String get themeNewYear => 'Nieuwjaar';
+  String get themeMatcha => 'Matcha';
 
   @override
   String get language => 'Taal';

@@ -16,6 +16,7 @@ import '../data/markdown_file.dart';
 import '../data/note_markdown.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'tabs.dart';
 import 'area_style.dart';
 import 'native_services.dart';
 import 'note_format.dart';
@@ -33,12 +34,7 @@ part 'area_notes.dart';
 part 'task_notes.dart';
 
 extension on AppTheme {
-  TextStyle get heading => TextStyle(
-    fontSize: 27,
-    fontWeight: FontWeight.w800,
-    color: text,
-    height: 1.3,
-  );
+  TextStyle get heading => pageTitle(27, height: 1.3);
   TextStyle get label =>
       TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: text);
   TextStyle get meta =>
@@ -418,7 +414,7 @@ class _NotesPageState extends State<NotesPage> {
             overflowAlignment: OverflowBarAlignment.start,
             spacing: 4,
             children: [
-              Text(s.notes, style: palette.heading),
+              Text(s.notes, style: palette.pageTitle(30, height: 1.4)),
               IconButtonTheme(
                 data: IconButtonThemeData(
                   style: IconButton.styleFrom(
@@ -684,7 +680,9 @@ class _NotesPageState extends State<NotesPage> {
                                 24,
                                 short ? 12 : 25,
                                 24,
-                                scope == null ? 112 : 44,
+                                scope == null
+                                    ? JournalTabs.contentInset(context)
+                                    : 44,
                               ),
                               child: Center(child: _emptyState()),
                             ),
@@ -697,8 +695,9 @@ class _NotesPageState extends State<NotesPage> {
                           20,
                           0,
                           20,
-                          (scope == null ? 105 : 24) +
-                              MediaQuery.viewPaddingOf(context).bottom,
+                          scope == null
+                              ? JournalTabs.contentInset(context)
+                              : 24 + MediaQuery.viewPaddingOf(context).bottom,
                         ),
                         sliver: SliverList.builder(
                           itemCount: _items.length,
@@ -1073,11 +1072,11 @@ class _NoteCard extends StatelessWidget {
     return Material(
       color: palette.surface,
       shape: RoundedRectangleBorder(
-        side: BorderSide(
-          color: pinned
-              ? palette.accent.withValues(alpha: .55)
-              : palette.border,
-        ),
+        side: pinned
+            ? BorderSide(color: palette.accent.withValues(alpha: .55))
+            : palette.outlined
+            ? BorderSide(color: palette.border)
+            : BorderSide.none,
         borderRadius: BorderRadius.circular(palette.radius),
       ),
       clipBehavior: Clip.antiAlias,

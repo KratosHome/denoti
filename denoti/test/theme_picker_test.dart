@@ -11,7 +11,7 @@ Finder _tile(AppTheme theme) => _key('theme-${theme.name}');
 extension on WidgetTester {
   Future<void> launch(
     ValueChanged<AppTheme> onChange, {
-    AppTheme selected = AppTheme.moon,
+    AppTheme selected = AppTheme.orbit,
     String language = 'uk',
     Size size = const Size(390, 844),
     double scale = 1,
@@ -57,6 +57,7 @@ extension on WidgetTester {
     final tile = _tile(theme);
     await Scrollable.ensureVisible(element(tile), alignment: .5);
     await pumpAndSettle();
+    expect(tile.hitTestable(), findsOneWidget);
     await tap(tile);
     await pumpAndSettle();
     expect(_key('theme-picker'), findsNothing);
@@ -66,39 +67,106 @@ extension on WidgetTester {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
-    await (FontLoader(
-      'Manrope',
-    )..addFont(rootBundle.load('assets/Manrope.ttf'))).load();
+    for (final font in ['Manrope', 'Lora']) {
+      await (FontLoader(
+        font,
+      )..addFont(rootBundle.load('assets/$font.ttf'))).load();
+    }
   });
 
-  testWidgets('Holidays lead the grid and each preview selects its theme', (
+  testWidgets('Shchedryk leads a grid of five selectable previews', (
     tester,
   ) async {
     final selected = <AppTheme>[];
     await tester.launch(selected.add);
     expect(find.text('Тема оформлення'), findsOneWidget);
     final s = Strings.of(tester.element(_key('theme-picker')));
+    expect(AppTheme.values, hasLength(5));
     for (final theme in AppTheme.values) {
       expect(find.text(theme.label(s)), findsOneWidget);
       final tile = _tile(theme);
       expect(tile.hitTestable(), findsOneWidget);
       expect(
         find.descendant(of: tile, matching: find.byIcon(Icons.check_rounded)),
-        theme == AppTheme.moon ? findsOneWidget : findsNothing,
+        theme == AppTheme.orbit ? findsOneWidget : findsNothing,
       );
     }
-    final holiday = tester.getRect(_tile(AppTheme.newYear));
-    final moon = tester.getRect(_tile(AppTheme.moon));
-    final aurora = tester.getRect(_tile(AppTheme.aurora));
-    expect(holiday.bottom, lessThan(moon.top));
-    expect(holiday.left, moon.left);
-    expect(holiday.right, aurora.right);
-    expect(moon.size, aurora.size);
+    Rect preview(AppTheme theme) => tester.getRect(_tile(theme));
+    final banner = preview(AppTheme.shchedryk);
+    for (final (left, right) in const [
+      (AppTheme.orbit, AppTheme.porcelain),
+      (AppTheme.afterglow, AppTheme.matcha),
+    ]) {
+      final first = preview(left);
+      final second = preview(right);
+      expect(banner.bottom, lessThan(first.top));
+      expect(banner.left, first.left);
+      expect(banner.right, second.right);
+      expect(first.top, second.top);
+      expect(first.size, second.size);
+    }
+    expect(
+      preview(AppTheme.orbit).bottom,
+      lessThan(preview(AppTheme.matcha).top),
+    );
     for (final theme in AppTheme.values) {
       await tester.chooseTheme(theme);
       if (theme != AppTheme.values.last) await tester.openPicker();
     }
-    expect(selected, AppTheme.values.skip(1));
+    expect(selected, AppTheme.values.where((theme) => theme != AppTheme.orbit));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Previews stack and stay reachable at 200% on a small phone', (
+    tester,
+  ) async {
+    final selected = <AppTheme>[];
+    await tester.launch(
+      selected.add,
+      size: const Size(320, 568),
+      scale: 2,
+      selected: AppTheme.shchedryk,
+    );
+    expect(
+      find.descendant(
+        of: _tile(AppTheme.shchedryk),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getBottomLeft(_tile(AppTheme.orbit)).dy,
+      lessThan(tester.getTopLeft(_tile(AppTheme.porcelain)).dy),
+    );
+    await tester.chooseTheme(AppTheme.matcha);
+    expect(selected, [AppTheme.matcha]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Selection stays visible beside a long label in a compact grid', (
+    tester,
+  ) async {
+    final selected = <AppTheme>[];
+    await tester.launch(
+      selected.add,
+      language: 'pt',
+      size: const Size(320, 568),
+      selected: AppTheme.afterglow,
+    );
+    final tile = _tile(AppTheme.afterglow);
+    await Scrollable.ensureVisible(tester.element(tile), alignment: .5);
+    await tester.pumpAndSettle();
+    final label = find.text(Strings.of(tester.element(tile)).themeAfterglow);
+    final check = find.descendant(
+      of: tile,
+      matching: find.byIcon(Icons.check_rounded),
+    );
+    expect(
+      tester.getBottomLeft(label).dy,
+      lessThan(tester.getTopLeft(check).dy),
+    );
+    await tester.chooseTheme(AppTheme.afterglow);
+    expect(selected, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
@@ -107,7 +175,7 @@ void main() {
   ) async {
     await tester.launch(
       (_) => fail('Unexpected save'),
-      selected: AppTheme.sakura,
+      selected: AppTheme.porcelain,
     );
     await tester.tap(_key('theme-close'));
     await tester.pumpAndSettle();
@@ -131,15 +199,25 @@ void main() {
       language: 'ar',
       size: const Size(568, 320),
       scale: 2,
-      selected: AppTheme.newYear,
+      selected: AppTheme.shchedryk,
     );
     expect(
       Directionality.of(tester.element(_key('theme-picker'))),
       TextDirection.rtl,
     );
-    await tester.chooseTheme(AppTheme.carpathians);
-    expect(selected, [AppTheme.carpathians]);
+    await tester.chooseTheme(AppTheme.matcha);
+    expect(selected, [AppTheme.matcha]);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('An open theme sheet resizes after rotation', (tester) async {
+    await tester.launch((_) {}, size: const Size(844, 390));
+    final sheet = _key('theme-picker');
+    final landscape = tester.getSize(sheet);
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(sheet).height, greaterThan(landscape.height));
+    await tester.chooseTheme(AppTheme.matcha);
   });
 
   testWidgets('Failed theme save never shows raw exception text', (
@@ -151,7 +229,7 @@ void main() {
       size: const Size(320, 568),
     );
     final s = Strings.of(tester.element(_key('theme-picker')));
-    await tester.chooseTheme(AppTheme.sakura);
+    await tester.chooseTheme(AppTheme.porcelain);
     expect(find.text(s.planError), findsOneWidget);
     expect(find.textContaining('sensitive-path'), findsNothing);
     expect(tester.takeException(), isNull);

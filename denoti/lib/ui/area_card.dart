@@ -18,17 +18,24 @@ part 'area_inputs.dart';
 const _title = TextStyle(fontWeight: FontWeight.w700, fontSize: 17);
 
 class JournalCard extends StatelessWidget {
-  const JournalCard({super.key, required this.child});
+  const JournalCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+  });
+
   final Widget child;
+  final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) => Material(
-    shape: RoundedRectangleBorder(
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: context.palette.panelDecoration,
+    child: Material(
+      type: MaterialType.transparency,
       borderRadius: BorderRadius.circular(context.palette.radius),
-      side: BorderSide(color: context.palette.border),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: padding, child: child),
     ),
-    color: context.palette.surface,
-    child: Padding(padding: const EdgeInsets.all(16), child: child),
   );
 }
 
@@ -58,21 +65,17 @@ class RatingRow extends StatelessWidget {
     final inactiveText = scale == AreaScale.points
         ? palette.text
         : palette.muted;
-    final shape = BorderRadius.circular(
-      hearts
-          ? 14
-          : switch (palette) {
-              AppTheme.ember || AppTheme.carpathians => 10,
-              AppTheme.coast => 14,
-              _ => 32,
-            },
-    );
+    final shape = BorderRadius.circular(hearts ? 14 : 32);
     final animation = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 145);
     final count = scale.maxRating;
     final numbers = NumberFormat.decimalPattern(s.localeName);
     final big = area == null;
+    final size = big ? 52.0 : 44.0;
+    final inactiveFill = big && palette != AppTheme.matcha
+        ? Colors.transparent
+        : palette.raised;
     final title = big ? s.mood : areaTitle(s, area!);
     final prefix = keyPrefix ?? (big ? 'mood' : 'area-${area!.id}');
     final options = <Widget>[];
@@ -82,7 +85,7 @@ class RatingRow extends StatelessWidget {
       final text = ratingLabel(s, scale, value, areaId: area?.id);
       final label = big ? text : '$title · $text';
       final fg = selected ? activeText : inactiveText;
-      final fill = selected ? activeFill : palette.raised;
+      final fill = selected ? activeFill : inactiveFill;
       final option = Semantics(
         selected: selected,
         button: true,
@@ -95,63 +98,71 @@ class RatingRow extends StatelessWidget {
             borderRadius: shape,
             onTap: () => onChanged(selected ? null : value),
             child: ExcludeSemantics(
-              child: AnimatedContainer(
-                duration: animation,
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: shape,
-                  border: Border.all(
-                    width: 1.2,
-                    color: selected ? active : palette.border,
-                  ),
-                  color: fill,
+                  border: big && selected
+                      ? Border.all(color: active.withValues(alpha: .65))
+                      : null,
                 ),
-                alignment: Alignment.center,
-                padding: hearts
-                    ? const EdgeInsets.symmetric(horizontal: 8, vertical: 9)
-                    : null,
-                constraints: hearts
-                    ? const BoxConstraints(minHeight: 44)
-                    : null,
-                child: switch (scale) {
-                  AreaScale.faces => FaceIcon(
-                    value,
-                    color: fg,
-                    size: big ? 29 : 26,
+                child: AnimatedContainer(
+                  duration: animation,
+                  margin: big ? const EdgeInsets.all(2) : null,
+                  decoration: BoxDecoration(
+                    borderRadius: shape,
+                    border: hearts && selected
+                        ? Border.all(color: active)
+                        : null,
+                    color: fill,
                   ),
-                  AreaScale.points => FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      numbers.format(value),
-                      style: _title.copyWith(color: fg),
+                  alignment: Alignment.center,
+                  padding: hearts
+                      ? const EdgeInsets.symmetric(horizontal: 8, vertical: 9)
+                      : null,
+                  constraints: hearts
+                      ? const BoxConstraints(minHeight: 44)
+                      : null,
+                  child: switch (scale) {
+                    AreaScale.faces => FaceIcon(
+                      value,
+                      color: fg,
+                      size: big ? (selected ? 31 : 30) : 26,
                     ),
-                  ),
-                  AreaScale.hearts => Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        value == 1
-                            ? Icons.heart_broken_outlined
-                            : (selected
-                                  ? Icons.favorite_rounded
-                                  : Icons.favorite_border_rounded),
-                        size: 20,
-                        color: fg,
+                    AreaScale.points => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        numbers.format(value),
+                        style: _title.copyWith(color: fg),
                       ),
-                      const SizedBox(width: 7),
-                      Flexible(
-                        child: Text(
-                          text,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: fg,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                    ),
+                    AreaScale.hearts => Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          value == 1
+                              ? Icons.heart_broken_outlined
+                              : (selected
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded),
+                          size: 20,
+                          color: fg,
+                        ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            text,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: fg,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                },
+                      ],
+                    ),
+                  },
+                ),
               ),
             ),
           ),
@@ -161,13 +172,12 @@ class RatingRow extends StatelessWidget {
         if (i > 1) options.add(const SizedBox(width: 10));
         options.add(Expanded(child: option));
       } else {
-        options.add(SizedBox.square(dimension: big ? 48 : 44, child: option));
+        options.add(SizedBox.square(dimension: size, child: option));
       }
     }
     if (hearts) return Row(children: options);
     return LayoutBuilder(
       builder: (_, bounds) {
-        final size = big ? 48.0 : 44.0;
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: bounds.maxWidth >= size * count
@@ -331,7 +341,12 @@ class _AreaCardState extends State<AreaCard> {
     children: [
       AreaBadge(widget.area.id, icon: widget.area.icon),
       const SizedBox(width: 10),
-      Flexible(child: Text(title, style: _title)),
+      Flexible(
+        child: Text(
+          title,
+          style: _title.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
+        ),
+      ),
     ],
   );
 
@@ -375,6 +390,7 @@ class _AreaCardState extends State<AreaCard> {
             icon: const Icon(Icons.check_circle_outline_rounded, size: 23),
           );
     return JournalCard(
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -382,7 +398,7 @@ class _AreaCardState extends State<AreaCard> {
             builder: (context, bounds) {
               final narrow =
                   timer != null &&
-                  bounds.maxWidth < (close == null ? 370 : 418);
+                  bounds.maxWidth < (close == null ? 398 : 446);
               final heading = Row(
                 children: [
                   Expanded(child: _heading(title)),
@@ -394,7 +410,7 @@ class _AreaCardState extends State<AreaCard> {
               return Column(
                 children: [
                   heading,
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 2),
                   Row(
                     children: [
                       Expanded(
@@ -410,7 +426,7 @@ class _AreaCardState extends State<AreaCard> {
               );
             },
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 14),
           _AreaFields(
             key: ValueKey((id, widget.day, _revision)),
             area: area,

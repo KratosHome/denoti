@@ -122,6 +122,7 @@ class DayMedia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final palette = context.palette;
     final readOnly = onChanged == null;
     final files = [
       for (final kind in AttachmentKind.values)
@@ -156,31 +157,22 @@ class DayMedia extends StatelessWidget {
                   s.note,
                   style: TextStyle(
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: context.palette.text,
+                    fontWeight: FontWeight.w800,
+                    color: palette.text,
                   ),
                 ),
               ),
               for (final kind in AttachmentKind.values.where(
                 (k) => k.available,
               ))
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 6),
-                  child: IconButton.filledTonal(
-                    key: ValueKey('day-${kind.name}'),
-                    tooltip: kind.title(s),
-                    onPressed: () => _open(context, kind),
-                    icon: Icon(kind.icon, size: 22),
-                    style: IconButton.styleFrom(
-                      foregroundColor: kind.color(context),
-                      backgroundColor: kind
-                          .color(context)
-                          .withValues(alpha: .11),
-                      minimumSize: const Size.square(42),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
+                IconButton(
+                  key: ValueKey('day-${kind.name}'),
+                  tooltip: kind.title(s),
+                  onPressed: () => _open(context, kind),
+                  icon: Icon(kind.icon, size: 22),
+                  color: palette.accent,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size.square(48),
                   ),
                 ),
             ],
@@ -193,8 +185,16 @@ class DayMedia extends StatelessWidget {
                 style: TextStyle(fontSize: 13, color: context.palette.mint),
               ),
             ),
-          const SizedBox(height: 10),
-          textField!,
+          const SizedBox(height: 4),
+          CustomPaint(
+            painter: palette.outlined
+                ? _NoteRuling(
+                    palette.border.withValues(alpha: .47),
+                    MediaQuery.textScalerOf(context).scale(16) * 27 / 16,
+                  )
+                : null,
+            child: textField!,
+          ),
         ],
         for (final file in files)
           Padding(
@@ -292,6 +292,28 @@ class DayMedia extends StatelessWidget {
       ],
     );
   }
+}
+
+class _NoteRuling extends CustomPainter {
+  const _NoteRuling(this.color, this.lineHeight);
+
+  final Color color;
+  final double lineHeight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (lineHeight <= 0) return;
+    final pen = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (var y = lineHeight; y <= size.height; y += lineHeight) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), pen);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NoteRuling oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.lineHeight != lineHeight;
 }
 
 class _Tag extends StatelessWidget {

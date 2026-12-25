@@ -110,7 +110,12 @@ class _AlarmsListState extends State<_AlarmsList>
       final snoozed = active && when == state.snoozed[nearest.id];
       return ListView(
         primary: false,
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          4,
+          20,
+          JournalTabs.contentInset(context),
+        ),
         children: [
           _AlarmHeader(
             label: snoozed

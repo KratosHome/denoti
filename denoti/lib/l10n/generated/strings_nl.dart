@@ -196,6 +196,17 @@ class StringsNl extends Strings {
       'De toegang kon niet worden bevestigd. Vernieuw de lijst en probeer het opnieuw.';
 
   @override
+  String get trustUnlock => 'Sta toegang tot de sleutelhanger toe';
+
+  @override
+  String get trustUnlockHint =>
+      'Laat Denoti je bewaarde sessie uit de macOS-sleutelhanger lezen om je aanmelding te herstellen. Vul je wachtwoord alleen in het systeemvenster in.';
+
+  @override
+  String get syncAwaitingPair =>
+      'De synchronisatie is nog niet gestart. Log op het andere apparaat in met dezelfde account, vernieuw de lijst en vergelijk de codes op beide schermen.';
+
+  @override
   String get trustVaultError =>
       'Beveiligde opslag is niet beschikbaar. Ontgrendel je apparaat en probeer het opnieuw.';
 

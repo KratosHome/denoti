@@ -196,6 +196,17 @@ class StringsIt extends Strings {
       'Impossibile confermare l’accesso. Aggiorna l’elenco e riprova.';
 
   @override
+  String get trustUnlock => 'Consenti accesso al portachiavi';
+
+  @override
+  String get trustUnlockHint =>
+      'Per ripristinare l’accesso, consenti a Denoti di leggere la sessione salvata nel portachiavi di macOS. Inserisci la password solo nella finestra di sistema.';
+
+  @override
+  String get syncAwaitingPair =>
+      'La sincronizzazione non è ancora iniziata. Accedi allo stesso account sull’altro dispositivo, aggiorna l’elenco e confronta i codici su entrambi gli schermi.';
+
+  @override
   String get trustVaultError =>
       'L’archivio protetto non è disponibile. Sblocca il dispositivo e riprova.';
 

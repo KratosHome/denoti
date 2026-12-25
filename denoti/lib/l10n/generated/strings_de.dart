@@ -197,6 +197,17 @@ class StringsDe extends Strings {
       'Der Zugriff konnte nicht bestätigt werden. Aktualisiere die Liste und versuche es erneut.';
 
   @override
+  String get trustUnlock => 'Zugriff auf den Schlüsselbund erlauben';
+
+  @override
+  String get trustUnlockHint =>
+      'Erlaube Denoti, die gespeicherte Sitzung im macOS-Schlüsselbund zu lesen. Gib dein Passwort nur im Systemdialog ein.';
+
+  @override
+  String get syncAwaitingPair =>
+      'Der Abgleich hat noch nicht begonnen. Melde dich auf dem anderen Gerät mit demselben Konto an, aktualisiere die Liste und vergleiche die Codes auf beiden Geräten.';
+
+  @override
   String get trustVaultError =>
       'Der sichere Speicher ist nicht verfügbar. Entsperre dein Gerät und versuche es erneut.';
 

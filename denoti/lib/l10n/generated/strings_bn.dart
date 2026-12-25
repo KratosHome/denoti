@@ -196,6 +196,17 @@ class StringsBn extends Strings {
       'অ্যাক্সেস নিশ্চিত করা যায়নি। তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।';
 
   @override
+  String get trustUnlock => 'কীচেইন ব্যবহারের অনুমতি দিন';
+
+  @override
+  String get trustUnlockHint =>
+      'আবার সাইন ইন করতে Denoti-কে macOS কীচেইন থেকে আপনার সেভ করা সেশন পড়তে দিন। শুধু সিস্টেমের ডায়ালগে পাসওয়ার্ড লিখুন।';
+
+  @override
+  String get syncAwaitingPair =>
+      'সিঙ্ক শুরু হয়নি। অন্য ডিভাইসে একই অ্যাকাউন্টে সাইন ইন করুন, তালিকা রিফ্রেশ করুন ও দুই স্ক্রিনের কোড মিলিয়ে দেখুন।';
+
+  @override
   String get trustVaultError =>
       'সুরক্ষিত স্টোরেজ পাওয়া যাচ্ছে না। ডিভাইস আনলক করে আবার চেষ্টা করুন।';
 

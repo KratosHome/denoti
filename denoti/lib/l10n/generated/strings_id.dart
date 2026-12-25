@@ -195,6 +195,17 @@ class StringsId extends Strings {
       'Akses tidak dapat dikonfirmasi. Muat ulang daftar dan coba lagi.';
 
   @override
+  String get trustUnlock => 'Izinkan akses Rantai Kunci';
+
+  @override
+  String get trustUnlockHint =>
+      'Untuk masuk kembali, izinkan Denoti membaca sesi yang disimpan di Rantai Kunci macOS. Masukkan kata sandi hanya di dialog sistem.';
+
+  @override
+  String get syncAwaitingPair =>
+      'Sinkronisasi belum dimulai. Masuk dengan akun yang sama di perangkat lain, muat ulang daftar dan cocokkan kode di kedua layar.';
+
+  @override
   String get trustVaultError =>
       'Penyimpanan aman tidak tersedia. Buka kunci perangkat dan coba lagi.';
 

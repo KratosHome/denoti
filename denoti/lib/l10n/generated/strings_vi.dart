@@ -197,6 +197,17 @@ class StringsVi extends Strings {
       'Không thể xác nhận quyền truy cập. Hãy làm mới danh sách và thử lại.';
 
   @override
+  String get trustUnlock => 'Cho phép truy cập Chuỗi khóa';
+
+  @override
+  String get trustUnlockHint =>
+      'Để khôi phục đăng nhập, hãy cho phép Denoti đọc phiên đã lưu trong Chuỗi khóa macOS. Chỉ nhập mật khẩu vào hộp thoại hệ thống.';
+
+  @override
+  String get syncAwaitingPair =>
+      'Chưa bắt đầu đồng bộ. Hãy đăng nhập cùng tài khoản trên thiết bị kia, làm mới danh sách và so sánh mã trên cả hai màn hình.';
+
+  @override
   String get trustVaultError =>
       'Bộ nhớ bảo mật không khả dụng. Hãy mở khóa thiết bị và thử lại.';
 

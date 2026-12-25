@@ -12,7 +12,21 @@ private enum AccessFailure: String, Error {
   case invalid, cancelled, unavailable, throttled, weak, denied
 }
 
-private struct VaultFailure: Error {}
+private struct VaultFailure: Error {
+  let code: String
+
+  init(_ status: OSStatus = errSecNotAvailable) {
+    #if os(macOS)
+    if [errSecInteractionNotAllowed, errSecInteractionRequired, errSecAuthFailed, errSecUserCanceled]
+      .contains(status)
+    {
+      code = "interaction_required"
+      return
+    }
+    #endif
+    code = "unavailable"
+  }
+}
 
 /// The Keychain holds one versioned record, never the journal or the user's password.
 private struct JournalCredential: Codable, Equatable {
@@ -48,14 +62,36 @@ private let protectedKeychain: Bool = {
   return SecTaskCopyValueForEntitlement(
     task, "com.apple.application-identifier" as CFString, nil) != nil
 }()
+private let loginKeychainLock = NSLock()
 #else
 private let protectedKeychain = true
 #endif
+
+// The file-based login Keychain ignores per-query LAContext settings. Its UI
+// flag is process-wide, so serialize both Denoti vaults and scope it to one call.
+private func keychainCall(allowUI: Bool = true, _ operation: () -> OSStatus) throws -> OSStatus {
+  #if os(macOS)
+  if !protectedKeychain {
+    loginKeychainLock.lock()
+    defer { loginKeychainLock.unlock() }
+    if allowUI { return operation() }
+    var allowed: DarwinBoolean = false
+    guard SecKeychainGetUserInteractionAllowed(&allowed) == errSecSuccess else { throw VaultFailure() }
+    if !allowed.boolValue { return operation() }
+    guard SecKeychainSetUserInteractionAllowed(false) == errSecSuccess else { throw VaultFailure() }
+    let status = operation()
+    guard SecKeychainSetUserInteractionAllowed(true) == errSecSuccess else { throw VaultFailure() }
+    return status
+  }
+  #endif
+  return operation()
+}
 
 // Sync credentials and local journal protection have separate lifetimes.
 private enum DeviceVault {
   private static let queue = DispatchQueue(label: "app.denoti.journal.device_vault")
   private static let limit = 64 * 1024
+  @MainActor private static var prompting = false
 
   @MainActor
   static func register(_ messenger: FlutterBinaryMessenger) {
@@ -63,22 +99,33 @@ private enum DeviceVault {
       name: "app.denoti.journal/device_vault", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
       let method = call.method
-      guard ["read", "write", "clear"].contains(method) else {
+      guard ["read", "readInteractive", "write", "clear"].contains(method) else {
         return result(FlutterMethodNotImplemented)
       }
+      // Do not queue retries behind an unanswered system dialog.
+      if prompting {
+        return result(FlutterError(code: "interaction_required", message: nil, details: nil))
+      }
+      let interactive = method == "readInteractive"
+      if interactive { prompting = true }
       let value = call.arguments as? String
       queue.async {
-        do {
-          let response = try perform(method, value)
-          DispatchQueue.main.async { result(response) }
-        } catch {
-          DispatchQueue.main.async { result(FlutterError(code: "unavailable", message: nil, details: nil)) }
+        let response = Result { try perform(method, value) }
+        DispatchQueue.main.async {
+          if interactive { prompting = false }
+          switch response {
+          case .success(let data): result(data)
+          case .failure(let error):
+            let code = (error as? VaultFailure)?.code ?? "unavailable"
+            result(FlutterError(code: code, message: nil, details: nil))
+          }
         }
       }
     }
   }
 
   private static func perform(_ method: String, _ value: String?) throws -> String? {
+    let interactive = method == "readInteractive"
     var query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: (Bundle.main.bundleIdentifier ?? "app.denoti.journal") + ".device-vault",
@@ -87,34 +134,44 @@ private enum DeviceVault {
     ]
     #if os(macOS)
     query[kSecUseDataProtectionKeychain as String] = protectedKeychain
+    if protectedKeychain && !interactive {
+      let context = LAContext()
+      context.interactionNotAllowed = true
+      query[kSecUseAuthenticationContext as String] = context
+    }
     #endif
     switch method {
-    case "read":
+    case "read", "readInteractive":
       query[kSecReturnData as String] = true
       query[kSecMatchLimit as String] = kSecMatchLimitOne
       var output: CFTypeRef?
-      let status = SecItemCopyMatching(query as CFDictionary, &output)
+      let status = try keychainCall(allowUI: interactive) {
+        SecItemCopyMatching(query as CFDictionary, &output)
+      }
       if status == errSecItemNotFound { return nil }
       guard status == errSecSuccess, let data = output as? Data, data.count <= limit,
         let text = String(data: data, encoding: .utf8)
-      else { throw VaultFailure() }
+      else { throw VaultFailure(status) }
       return text
     case "write":
       guard let value, value.utf8.count <= limit else { throw VaultFailure() }
       let data = [kSecValueData as String: Data(value.utf8)]
-      let status = SecItemUpdate(query as CFDictionary, data as CFDictionary)
+      let status = try keychainCall(allowUI: false) {
+        SecItemUpdate(query as CFDictionary, data as CFDictionary)
+      }
       if status == errSecItemNotFound {
         query.merge(data) { _, next in next }
         if protectedKeychain {
           query[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         }
-        guard SecItemAdd(query as CFDictionary, nil) == errSecSuccess else { throw VaultFailure() }
+        let added = try keychainCall(allowUI: false) { SecItemAdd(query as CFDictionary, nil) }
+        guard added == errSecSuccess else { throw VaultFailure(added) }
       } else if status != errSecSuccess {
-        throw VaultFailure()
+        throw VaultFailure(status)
       }
     case "clear":
-      let status = SecItemDelete(query as CFDictionary)
-      guard status == errSecSuccess || status == errSecItemNotFound else { throw VaultFailure() }
+      let status = try keychainCall(allowUI: false) { SecItemDelete(query as CFDictionary) }
+      guard status == errSecSuccess || status == errSecItemNotFound else { throw VaultFailure(status) }
     default: throw VaultFailure()
     }
     return nil
@@ -142,7 +199,7 @@ private actor JournalVault {
     lookup[kSecReturnData as String] = true
     lookup[kSecMatchLimit as String] = kSecMatchLimitOne
     var output: CFTypeRef?
-    let status = SecItemCopyMatching(lookup as CFDictionary, &output)
+    let status = try keychainCall { SecItemCopyMatching(lookup as CFDictionary, &output) }
     if status == errSecItemNotFound { return nil }
     guard status == errSecSuccess, let data = output as? Data else { throw VaultFailure() }
     let record = try PropertyListDecoder().decode(JournalCredential.self, from: data)
@@ -163,12 +220,12 @@ private actor JournalVault {
         if protectedKeychain {
           values[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         }
-        status = SecItemAdd(values as CFDictionary, nil)
+        status = try keychainCall { SecItemAdd(values as CFDictionary, nil) }
       } else {
-        status = SecItemUpdate(query as CFDictionary, values as CFDictionary)
+        status = try keychainCall { SecItemUpdate(query as CFDictionary, values as CFDictionary) }
       }
     } else {
-      status = SecItemDelete(query as CFDictionary)
+      status = try keychainCall { SecItemDelete(query as CFDictionary) }
     }
     guard status == errSecSuccess else { throw VaultFailure() }
   }

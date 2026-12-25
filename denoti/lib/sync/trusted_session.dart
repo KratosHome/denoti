@@ -5,7 +5,7 @@ import 'auth_client.dart';
 import 'relay_client.dart';
 import 'trust_client.dart';
 
-enum VaultFailure implements Exception { inaccessible }
+export 'trust_client.dart' show VaultFailure;
 
 /// A local sealing capability contains no access token or refresh token.
 typedef _QueueTrust = ({
@@ -44,6 +44,8 @@ class TrustedSession {
   Future<AuthResult?>? _restoring;
   Future<void>? _enrolling;
   bool _needsSave = false;
+  bool _needsUnlock = false;
+  bool get needsUnlock => _needsUnlock;
   int _generation = 0;
 
   AuthResult get _active => _grant ?? (throw AuthFailure.unauthorized);
@@ -108,6 +110,9 @@ class TrustedSession {
   Future<T> _secure<T>(Future<T> Function() operation) async {
     try {
       return await operation();
+    } on VaultFailure catch (error) {
+      if (error == VaultFailure.interactionRequired) _needsUnlock = true;
+      rethrow;
     } on Object {
       throw VaultFailure.inaccessible;
     }
@@ -148,8 +153,15 @@ class TrustedSession {
     );
   }
 
-  Future<_Saved?> _readVault() async {
-    final encoded = await _secure(vault.read);
+  Future<_Saved?> _readVault({bool interactive = false}) async {
+    if (_needsUnlock && !interactive) throw VaultFailure.interactionRequired;
+    // Bound the read itself. A late native reply must never rotate a grant.
+    final encoded = await _secure(
+      () => (interactive ? vault.readInteractive() : vault.read()).timeout(
+        Duration(seconds: interactive ? 45 : 6),
+      ),
+    );
+    _needsUnlock = false;
     if (encoded == null) return null;
     return _secure(() async {
       final data = jsonDecode(encoded) as Map<String, dynamic>;
@@ -220,19 +232,25 @@ class TrustedSession {
   }
 
   /// Coalesce simultaneous page opens. Reusing a refresh token is a replay.
-  Future<AuthResult?> restore() =>
-      _restoring ??= _restore().whenComplete(() => _restoring = null);
+  Future<AuthResult?> restore({bool interactive = false}) =>
+      _restoring ??= _restore(interactive)
+          .whenComplete(() => _restoring = null);
 
-  Future<AuthResult?> _restore() async {
+  Future<AuthResult?> _restore(bool interactive) async {
     final generation = _generation;
     if (_needsSave) {
       // Never submit the old refresh token after a successful rotation.
-      await _persist();
+      if (interactive) {
+        await unlockCurrent();
+        interactive = false;
+      } else {
+        await _persist();
+      }
       if (generation != _generation) return null;
       _needsSave = false;
       if (_active.expiresAt!.isAfter(DateTime.now())) return _active;
     }
-    final saved = await _readVault();
+    final saved = await _readVault(interactive: interactive);
     if (saved == null || generation != _generation) return null;
     final data = saved.data;
     final refresh = data['refreshToken'];
@@ -290,6 +308,22 @@ class TrustedSession {
       _needsSave = false;
     }
     return grant;
+  }
+
+  /// An already signed-in account must not adopt a different stored session.
+  Future<void> unlockCurrent() async {
+    final grant = _active;
+    final saved = await _readVault(interactive: true);
+    if (!identical(grant, _grant) ||
+        (saved != null &&
+            (saved.data['profileId'] != grant.profileId ||
+                saved.data['deviceId'] != grant.deviceId))) {
+      throw AuthFailure.conflict;
+    }
+    if (_needsSave) {
+      await _persist();
+      if (identical(_grant, grant)) _needsSave = false;
+    }
   }
 
   Future<void> enroll() {

@@ -248,7 +248,7 @@ extension _TrustedDevices on _AccountPageState {
             key: const ValueKey('trust-refresh'),
             tooltip: s.trustRefresh,
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: () => _run(trust.refreshDevices, managing: true),
+            onPressed: () => _run(_session._registerDevice, managing: true),
           ),
         ],
       ),

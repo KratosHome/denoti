@@ -186,6 +186,17 @@ class StringsJa extends Strings {
   String get trustError => 'アクセスを確認できませんでした。リストを更新して、もう一度お試しください。';
 
   @override
+  String get trustUnlock => 'キーチェーンへのアクセスを許可';
+
+  @override
+  String get trustUnlockHint =>
+      'ログインを復元するには、macOSのキーチェーンに保存されたセッションをDenotiが読み取ることを許可してください。パスワードはシステムのダイアログにのみ入力してください。';
+
+  @override
+  String get syncAwaitingPair =>
+      '同期はまだ始まっていません。もう一方のデバイスで同じアカウントにログインし、リストを更新して両方の画面のコードを照合してください。';
+
+  @override
   String get trustVaultError => '安全なストレージを利用できません。デバイスのロックを解除して、もう一度お試しください。';
 
   @override

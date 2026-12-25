@@ -195,6 +195,17 @@ class StringsAr extends Strings {
   String get trustError => 'تعذّر تأكيد الوصول. حدّث القائمة وحاول مجددًا.';
 
   @override
+  String get trustUnlock => 'السماح بالوصول إلى سلسلة المفاتيح';
+
+  @override
+  String get trustUnlockHint =>
+      'لاستعادة تسجيل الدخول، اسمح لـ Denoti بقراءة جلستك المحفوظة في سلسلة مفاتيح macOS. أدخل كلمة السر في نافذة النظام فقط.';
+
+  @override
+  String get syncAwaitingPair =>
+      'لم تبدأ المزامنة بعد. سجّل الدخول بالحساب نفسه على الجهاز الآخر، وحدّث القائمة وقارن الرمزين على الشاشتين.';
+
+  @override
   String get trustVaultError =>
       'التخزين الآمن غير متاح. افتح قفل جهازك وحاول مجددًا.';
 

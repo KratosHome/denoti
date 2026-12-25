@@ -196,6 +196,17 @@ class StringsEn extends Strings {
       'Couldn’t verify access. Refresh the list and try again.';
 
   @override
+  String get trustUnlock => 'Allow Keychain access';
+
+  @override
+  String get trustUnlockHint =>
+      'To restore sign-in, let Denoti read your saved session from the macOS Keychain. Enter your password only in the system dialog.';
+
+  @override
+  String get syncAwaitingPair =>
+      'Sync hasn’t started yet. Sign in to the same account on the other device, refresh the list and compare the codes on both screens.';
+
+  @override
   String get trustVaultError =>
       'Secure storage is unavailable. Unlock your device and try again.';
 

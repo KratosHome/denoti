@@ -174,7 +174,13 @@ class AccountSession extends ChangeNotifier {
   }
 
   Future<void> _syncDevice(JournalStore? store) async {
-    if (_disposed || !connected || store == null || trust == null) return;
+    if (_disposed ||
+        !connected ||
+        store == null ||
+        trust == null ||
+        trust!.needsUnlock) {
+      return;
+    }
     if (!trust!.trusted) {
       if (_channel != null) _detach();
       _store = store;
@@ -198,6 +204,7 @@ class AccountSession extends ChangeNotifier {
   void _startRestore(JournalStore store, {int attempt = 0}) {
     if (_disposed ||
         _paused ||
+        trust?.needsUnlock == true ||
         _channel != null ||
         restoring ||
         _vaultRetry?.isActive == true) {
@@ -256,7 +263,7 @@ class AccountSession extends ChangeNotifier {
       // The device vault can briefly remain locked during a cold start.
       if (!active()) return;
       _restoreIssue.value = DeliveryIssue.storage;
-      if (attempt >= 3) return;
+      if (trust!.needsUnlock || attempt >= 3) return;
       _vaultRetry = Timer(
         Duration(seconds: 1 << attempt),
         () => _startRestore(store, attempt: attempt + 1),
@@ -479,7 +486,8 @@ class _AccountPageState extends State<AccountPage> {
           _message = (s) => s.trustVaultError;
         }
       } else if (error is VaultFailure) {
-        _message = (s) => s.trustVaultError;
+        _session._restoreIssue.value = DeliveryIssue.storage;
+        if (_trust?.needsUnlock != true) _message = (s) => s.trustVaultError;
       } else if (managing) {
         _message = (s) => s.trustError;
       } else if (error == AuthFailure.conflict) {
@@ -518,12 +526,15 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
-  Future<void> _load() => _run(() async {
+  Future<void> _load({bool unlock = false}) => _run(() async {
     _available = null;
-    final providers = await _client.providers();
-    if (!mounted) return;
+    if (_trust?.needsUnlock == true && !unlock) return;
+    if (unlock && _session.connected) {
+      await _trust!.unlockCurrent();
+      if (!mounted) return;
+    }
     if (!_session.connected && _trust != null) {
-      final restored = await _trust!.restore();
+      final restored = await _trust!.restore(interactive: unlock);
       if (!mounted) return;
       if (restored != null && !_session.connected) {
         final channel = _session._channel;
@@ -536,6 +547,11 @@ class _AccountPageState extends State<AccountPage> {
         );
       }
     }
+    if (_session.restoreIssue == DeliveryIssue.storage) {
+      _session._restoreIssue.value = null;
+    }
+    final providers = await _client.providers();
+    if (!mounted) return;
     final token = _session._token;
     if (token != null) await _refresh(token);
     _available = providers;
@@ -680,6 +696,7 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final connected = _session.connected;
+    final needsUnlock = _trust?.needsUnlock == true;
     final sync = _session._activeSync.value;
     final channel = _session._channel;
     final remaining = _available?.difference(_linked);
@@ -735,13 +752,30 @@ class _AccountPageState extends State<AccountPage> {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    connected ? s.authConnected : s.authLocal,
+                                    connected
+                                        ? s.authConnected
+                                        : needsUnlock
+                                        ? s.authTitle
+                                        : s.authLocal,
                                     style: heading,
                                   ),
                                 ),
                               ],
                             ),
-                            if (!connected || sync?.enabled == true)
+                            if (needsUnlock)
+                              Text(s.trustUnlockHint)
+                            else if (connected &&
+                                sync?.enabled == true &&
+                                _trust!.verifiedPeerIds.isEmpty)
+                              Text(
+                                s.syncAwaitingPair,
+                                key: const ValueKey('sync-awaiting-pair'),
+                                style: TextStyle(
+                                  color: context.palette.gold,
+                                  height: 1.45,
+                                ),
+                              )
+                            else if (!connected || sync?.enabled == true)
                               Text(
                                 sync != null && sync.enabled
                                     ? _syncTerms(s, sync)
@@ -751,7 +785,9 @@ class _AccountPageState extends State<AccountPage> {
                                   height: 1.45,
                                 ),
                               ),
-                            if (connected && _trust?.trusted != true)
+                            if (connected &&
+                                !needsUnlock &&
+                                _trust?.trusted != true)
                               Text(
                                 s.authSessionHint,
                                 style: TextStyle(color: context.palette.muted),
@@ -779,6 +815,13 @@ class _AccountPageState extends State<AccountPage> {
                     _syncPanel(s, channel, _trust!),
                   if (_busy)
                     const LinearProgressIndicator()
+                  else if (needsUnlock)
+                    FilledButton.icon(
+                      key: const ValueKey('auth-unlock-vault'),
+                      onPressed: () => _load(unlock: true),
+                      icon: const Icon(Icons.key_rounded),
+                      label: Text(s.trustUnlock, textAlign: TextAlign.center),
+                    )
                   else if (!connected &&
                       (_session.client == null ||
                           (_available?.isEmpty ?? false))) ...[

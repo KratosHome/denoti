@@ -197,6 +197,17 @@ class StringsEs extends Strings {
       'No se pudo confirmar el acceso. Actualiza la lista e inténtalo de nuevo.';
 
   @override
+  String get trustUnlock => 'Permitir acceso al llavero';
+
+  @override
+  String get trustUnlockHint =>
+      'Para recuperar la sesión, permite que Denoti la lea en el llavero de macOS. Escribe tu contraseña solo en la ventana del sistema.';
+
+  @override
+  String get syncAwaitingPair =>
+      'La sincronización aún no ha empezado. Inicia sesión con la misma cuenta en el otro dispositivo, actualiza la lista y compara los códigos de ambas pantallas.';
+
+  @override
   String get trustVaultError =>
       'El almacenamiento seguro no está disponible. Desbloquea tu dispositivo e inténtalo de nuevo.';
 

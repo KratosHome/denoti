@@ -13,6 +13,7 @@ typedef _Summary = ({String title, String? hint, IconData icon, Color color});
 class _Status {
   _Status(AccountSession session)
     : configured = session.client != null,
+      needsUnlock = session.trust?.needsUnlock == true,
       connected = session.connected,
       restoring = session.restoring,
       channel = session.syncChannel,
@@ -30,7 +31,7 @@ class _Status {
     }
   }
 
-  final bool configured, connected, restoring;
+  final bool configured, connected, restoring, needsUnlock;
   final JournalChannel? channel;
   DeliveryIssue? issue;
   SyncDeliveryStats? stats;
@@ -46,6 +47,14 @@ class _Status {
         Icons.devices_rounded,
         p.accent,
         s.syncServerMissing,
+      );
+    }
+    if (needsUnlock) {
+      return line(
+        s.trustUnlock,
+        Icons.lock_outline_rounded,
+        p.gold,
+        s.trustUnlockHint,
       );
     }
     if (restoring && channel == null) {
@@ -96,10 +105,10 @@ class _Status {
     }
     if (!status!.hasPeers) {
       return line(
-        s.syncWaiting,
+        s.trustWaiting,
         Icons.devices_rounded,
         p.gold,
-        s.syncNeedsPeer,
+        s.syncAwaitingPair,
       );
     }
     if (stats!.recovering) {
@@ -229,6 +238,7 @@ class SyncStatusPage extends StatelessWidget {
     final active = state.channel?.sync.enabled == true;
     final retryable =
         state.configured &&
+        !state.needsUnlock &&
         issue != DeliveryIssue.session &&
         (active || issue != null);
     final busy =
@@ -281,6 +291,7 @@ class SyncStatusPage extends StatelessWidget {
                   ),
                   if (summary.hint case final hint?) Text(hint, style: body),
                   if (issue != null &&
+                      !state.needsUnlock &&
                       active &&
                       status?.paused == false &&
                       status?.retrying == false &&
@@ -317,7 +328,10 @@ class SyncStatusPage extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ),
-          if (active && issue != DeliveryIssue.session)
+          if (active &&
+              !state.needsUnlock &&
+              status?.hasPeers == true &&
+              issue != DeliveryIssue.session)
             Text(
               state.queuedDelivery ? s.syncQueueHint : s.syncOnlineOnly,
               style: body,

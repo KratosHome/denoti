@@ -197,6 +197,17 @@ class StringsTr extends Strings {
       'Erişim doğrulanamadı. Listeyi yenileyip tekrar dene.';
 
   @override
+  String get trustUnlock => 'Anahtar Zinciri erişimine izin ver';
+
+  @override
+  String get trustUnlockHint =>
+      'Oturumunu geri yüklemek için Denoti’nin macOS Anahtar Zinciri’nde kayıtlı oturumu okumasına izin ver. Parolanı yalnızca sistem penceresine gir.';
+
+  @override
+  String get syncAwaitingPair =>
+      'Eşzamanlama henüz başlamadı. Diğer cihazda aynı hesapla giriş yap, listeyi yenile ve her iki ekrandaki kodları karşılaştır.';
+
+  @override
   String get trustVaultError =>
       'Güvenli depolama alanı kullanılamıyor. Cihazının kilidini açıp tekrar dene.';
 

@@ -114,8 +114,10 @@ final _access = 'A' * 43;
 class _Vault extends DeviceVault {
   String? data;
   bool locked = false;
+  Completer<String?>? pendingRead;
   @override
   Future<String?> read() async {
+    if (pendingRead case final pending?) return pending.future;
     if (locked) throw AuthFailure.unavailable;
     return data;
   }
@@ -400,6 +402,84 @@ void main() {
     expect(_key('confirm-link'), findsNothing);
   });
 
+  testWidgets('A stuck vault read ends loading and ignores the late reply', (
+    t,
+  ) async {
+    final client = _Client();
+    final vault = _Vault()..pendingRead = Completer<String?>();
+    final account = AccountSession(
+      client,
+      trust: _OfflineSession(client, vault),
+    );
+    addTearDown(account.dispose);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('uk'),
+        supportedLocales: Strings.supportedLocales,
+        localizationsDelegates: Strings.localizationsDelegates,
+        home: AccountPage(session: account),
+      ),
+    );
+    await t.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await t.pump(const Duration(seconds: 9));
+    await t.pump();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    final s = Strings.of(t.element(find.byType(Scaffold)));
+    expect(find.text(s.trustVaultError), findsOneWidget);
+    final pending = vault.pendingRead!;
+    vault.pendingRead = null;
+    await t.choose(find.text(s.retry));
+    expect(_key('google'), findsOneWidget);
+    pending.complete('invalid');
+    await t.pumpAndSettle();
+    expect(find.text(s.trustVaultError), findsNothing);
+    expect(account.connected, isFalse);
+  });
+
+  testWidgets(
+    'Keychain access waits for a tap and does not prompt on resume or cancel',
+    (t) async {
+      final client = _Client();
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final calls = <String>[];
+      bool allow = false;
+      const vault = MethodChannel('app.denoti.journal/device_vault');
+      final messenger = t.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(vault, (call) async {
+        calls.add(call.method);
+        if (call.method == 'readInteractive' && allow) return null;
+        throw PlatformException(code: 'interaction_required');
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(vault, null));
+      final trust = TrustedSession(api: _Trust(), origin: client.origin);
+      final account = AccountSession(client, trust: trust);
+      addTearDown(account.dispose);
+      account.resume(store);
+      await t.pump();
+      await t.showAccount(client, account, store);
+      await t.pump(const Duration(seconds: 10));
+      final unlock = _key('unlock-vault');
+      expect(calls, ['read']);
+      expect(unlock, findsOneWidget);
+      expect(_key('google'), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      await t.choose(unlock);
+      account.pause();
+      account.resume(store);
+      await t.pump(const Duration(seconds: 10));
+      expect(calls, ['read', 'readInteractive']);
+      expect(unlock, findsOneWidget);
+      allow = true;
+      await t.choose(unlock);
+      expect(calls, ['read', 'readInteractive', 'readInteractive']);
+      expect(_key('google'), findsOneWidget);
+      expect(unlock, findsNothing);
+      expect(store.hasSyncEnabled, isFalse);
+    },
+  );
+
   group('Account enrollment and cold start', () {
     late _Client client;
     late _RestartApi api;
@@ -452,6 +532,7 @@ void main() {
       expect(store.hasSyncEnabled, isTrue);
       expect(account.trust!.verifiedPeerIds, isEmpty);
       expect(account.syncChannel!.sync.pendingCount, 0);
+      expect(find.byKey(const ValueKey('sync-awaiting-pair')), findsOneWidget);
       expect(jsonDecode(vault.data!), isNot(contains('backup')));
 
       await restart(t);
@@ -822,13 +903,15 @@ void main() {
       expect(find.textContaining(s.syncScope), findsOneWidget);
       expect(find.textContaining(s.syncExcluded), findsOneWidget);
       expect(find.textContaining(s.syncNewDevices), findsOneWidget);
-      expect(find.textContaining(s.syncQueueTerms), findsNWidgets(2));
+      expect(find.textContaining(s.syncQueueTerms), findsOneWidget);
+      expect(find.text(s.syncAwaitingPair), findsOneWidget);
       await t.answerTrust(false);
       expect(trust.verifiedPeerIds, isEmpty);
       expect(account.syncChannel!.sync.pendingCount, 0);
       await t.trustDialog('check-$_remote');
       await t.answerTrust(true);
       expect(trust.verifiedPeerIds, [_remote]);
+      expect(find.text(s.syncAwaitingPair), findsNothing);
       expect(t.widget<SwitchListTile>(toggle).value, isTrue);
       expect(store.hasSyncEnabled, isTrue);
       expect(find.text(s.syncQueueTerms), findsOneWidget);

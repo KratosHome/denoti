@@ -196,6 +196,17 @@ class StringsPt extends Strings {
       'Não foi possível confirmar o acesso. Atualize a lista e tente novamente.';
 
   @override
+  String get trustUnlock => 'Permitir acesso às Chaves';
+
+  @override
+  String get trustUnlockHint =>
+      'Para restaurar o login, permita que o Denoti leia a sessão salva nas Chaves do macOS. Digite sua senha apenas na janela do sistema.';
+
+  @override
+  String get syncAwaitingPair =>
+      'A sincronização ainda não começou. Entre na mesma conta no outro dispositivo, atualize a lista e compare os códigos nas duas telas.';
+
+  @override
   String get trustVaultError =>
       'O armazenamento seguro não está disponível. Desbloqueie o dispositivo e tente novamente.';
 

@@ -46,9 +46,18 @@ TrustDevice _peer(
 class _Vault extends DeviceVault {
   String? data;
   bool locked = false, readOnly = false;
+  bool needsPrompt = false;
+  int interactiveReads = 0;
+  @override
+  Future<String?> readInteractive() async {
+    interactiveReads++;
+    needsPrompt = false;
+    return data;
+  }
 
   @override
   Future<String?> read() async {
+    if (needsPrompt) throw VaultFailure.interactionRequired;
     if (locked) throw AuthFailure.unavailable;
     return data;
   }
@@ -623,6 +632,44 @@ void main() {
       await reject(auth);
       expect(current.verified(peer), isFalse);
       expect(jsonDecode(vault.data!)['pins'], isEmpty);
+    },
+  );
+
+  test(
+    'One explicit read restores the same device and rotates only once',
+    () async {
+      await current.enroll();
+      final fresh = session();
+      vault.needsPrompt = true;
+      await expectLater(
+        fresh.restore(),
+        throwsA(VaultFailure.interactionRequired),
+      );
+      expect(fresh.needsUnlock, isTrue);
+      expect(api.rotations, 0);
+      final first = fresh.restore(interactive: true);
+      final second = fresh.restore(interactive: true);
+      await Future.wait([first, second]);
+      expect(fresh.needsUnlock, isFalse);
+      expect(fresh.deviceId, _here);
+      expect(vault.interactiveReads, 1);
+      expect(api.rotations, 1);
+      await fresh.refreshDevices();
+      expect(fresh.trusted, isTrue);
+    },
+  );
+
+  test(
+    'An explicit retry after failed persistence never reuses an old refresh',
+    () async {
+      await current.enroll();
+      final fresh = session();
+      vault.readOnly = true;
+      await expectLater(fresh.restore(), throwsA(VaultFailure.inaccessible));
+      vault.readOnly = false;
+      await fresh.restore(interactive: true);
+      expect(api.rotations, 1);
+      expect(jsonDecode(vault.data!)['refreshToken'], _token(4));
     },
   );
 

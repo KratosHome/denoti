@@ -185,6 +185,17 @@ class StringsKo extends Strings {
   String get trustError => '접근 권한을 확인하지 못했어요. 목록을 새로 고친 후 다시 시도하세요.';
 
   @override
+  String get trustUnlock => '키체인 접근 허용';
+
+  @override
+  String get trustUnlockHint =>
+      '로그인 상태를 복원하려면 Denoti가 macOS 키체인에 저장된 세션을 읽도록 허용하세요. 암호는 시스템 대화상자에서만 입력하세요.';
+
+  @override
+  String get syncAwaitingPair =>
+      '동기화가 아직 시작되지 않았습니다. 다른 기기에서 같은 계정에 로그인하고 목록을 새로 고친 후 두 화면의 코드를 비교하세요.';
+
+  @override
   String get trustVaultError => '보안 저장소를 사용할 수 없어요. 기기 잠금을 해제하고 다시 시도하세요.';
 
   @override

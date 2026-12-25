@@ -156,6 +156,8 @@ class DeviceKeys {
   }
 }
 
+enum VaultFailure implements Exception { inaccessible, interactionRequired }
+
 /// No file or preferences fallback if the system vault is locked or unavailable.
 class DeviceVault {
   const DeviceVault();
@@ -172,6 +174,11 @@ class DeviceVault {
   Future<T?> _invoke<T>(String method, [String? value]) async {
     try {
       return await _channel.invokeMethod<T>(method, value);
+    } on PlatformException catch (error) {
+      if (error.code == 'interaction_required') {
+        throw VaultFailure.interactionRequired;
+      }
+      throw AuthFailure.unavailable;
     } on Object {
       throw AuthFailure.unavailable;
     }
@@ -179,6 +186,11 @@ class DeviceVault {
 
   Future<String?> read() async {
     final value = await _invoke<String>('read');
+    return value == null ? null : _validate(value);
+  }
+
+  Future<String?> readInteractive() async {
+    final value = await _invoke<String>('readInteractive');
     return value == null ? null : _validate(value);
   }
 

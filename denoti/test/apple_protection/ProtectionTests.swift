@@ -25,31 +25,60 @@ private var ownerPermitted = true
 private var lastPolicy: LAPolicy?
 private var onPrompt: (() -> Void)?
 private var biocancel = false
+private var interactionAllowed = true
+private var deviceOperations: [Bool] = []
+private var readStatus: OSStatus = errSecSuccess
+private var mutationStatus: OSStatus = errSecSuccess
+func SecKeychainGetUserInteractionAllowed(_ allowed: UnsafeMutablePointer<DarwinBoolean>) -> OSStatus {
+  allowed.pointee = DarwinBoolean(interactionAllowed)
+  return errSecSuccess
+}
+func SecKeychainSetUserInteractionAllowed(_ allowed: Bool) -> OSStatus {
+  interactionAllowed = allowed
+  return errSecSuccess
+}
+private func observe(_ query: CFDictionary) {
+  if (query as NSDictionary)[kSecAttrAccount] as? String == "sync-v1" {
+    precondition(!Thread.isMainThread)
+    deviceOperations.append(interactionAllowed)
+  } else {
+    precondition(interactionAllowed)
+  }
+}
 func SecItemCopyMatching(_ query: CFDictionary, _ output: inout CFTypeRef?) -> OSStatus {
+  observe(query)
+  if readStatus != errSecSuccess { return readStatus }
   if readsFail { return errSecInteractionNotAllowed }
   guard let data = keychainData else { return errSecItemNotFound }
   output = data as CFTypeRef
   return errSecSuccess
 }
 func SecItemAdd(_ query: CFDictionary, _ unused: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus {
+  observe(query)
+  if mutationStatus != errSecSuccess { return mutationStatus }
   guard !writesFail else { return errSecNotAvailable }
   guard keychainData == nil else { return errSecDuplicateItem }
   keychainData = ((query as NSDictionary)[kSecValueData] as! Data)
   return errSecSuccess
 }
 func SecItemUpdate(_ query: CFDictionary, _ values: CFDictionary) -> OSStatus {
+  observe(query)
+  if mutationStatus != errSecSuccess { return mutationStatus }
   guard !writesFail else { return errSecNotAvailable }
   guard keychainData != nil else { return errSecItemNotFound }
   keychainData = ((values as NSDictionary)[kSecValueData] as! Data)
   return errSecSuccess
 }
 func SecItemDelete(_ query: CFDictionary) -> OSStatus {
+  observe(query)
+  if mutationStatus != errSecSuccess { return mutationStatus }
   guard !writesFail else { return errSecNotAvailable }
   guard keychainData != nil else { return errSecItemNotFound }
   keychainData = nil
   return errSecSuccess
 }
 final class LAContext {
+  var interactionNotAllowed = false
   var biometryType: LABiometryType { bioType }
   var evaluatedPolicyDomainState: Data? { bioHash }
   var domainState: LAContext { self }
@@ -114,6 +143,59 @@ struct LocalTests {
     writesFail = false
     guard let error = failed as? FlutterError else { fatalError("Expected vault error") }
     precondition(error.code == "unavailable" && error.message == nil && error.details == nil)
+    precondition(keychainData == nil)
+    func invoke(_ method: String, _ value: String? = nil, failure: String? = nil) async -> String? {
+      let previous = interactionAllowed
+      deviceOperations.removeAll()
+      let response: Any? = await withCheckedContinuation { ticket in
+        vault(FlutterMethodCall(method: method, arguments: value)) { ticket.resume(returning: $0) }
+      }
+      precondition(interactionAllowed == previous)
+      precondition(!deviceOperations.isEmpty)
+      precondition(deviceOperations.allSatisfy { $0 == (previous && method == "readInteractive") })
+      if let failure {
+        guard let e = response as? FlutterError else { fatalError("Expected vault failure") }
+        precondition(e.code == failure && e.message == nil && e.details == nil)
+      } else {
+        precondition(response == nil || response is String)
+      }
+      return response as? String
+    }
+    let missing = await invoke("read")
+    precondition(missing == nil)
+    _ = await invoke("write", "test-grant")
+    for status in [errSecInteractionRequired, errSecInteractionNotAllowed, errSecAuthFailed] {
+      readStatus = status
+      _ = await invoke("read", failure: "interaction_required")
+    }
+    readStatus = errSecUserCanceled
+    _ = await invoke("readInteractive", failure: "interaction_required")
+    readStatus = errSecSuccess
+    deviceOperations.removeAll()
+    let savedGrant: String? = await withCheckedContinuation { ticket in
+      vault(FlutterMethodCall(method: "readInteractive", arguments: nil)) {
+        ticket.resume(returning: $0 as? String)
+      }
+      for method in ["read", "readInteractive"] {
+        var rejected = false
+        vault(FlutterMethodCall(method: method, arguments: nil)) {
+          rejected = ($0 as? FlutterError)?.code == "interaction_required"
+        }
+        precondition(rejected)
+      }
+    }
+    precondition(savedGrant == "test-grant" && deviceOperations == [true])
+    mutationStatus = errSecInteractionNotAllowed
+    _ = await invoke("write", "not-stored", failure: "interaction_required")
+    _ = await invoke("clear", failure: "interaction_required")
+    precondition(keychainData == Data("test-grant".utf8))
+    mutationStatus = errSecSuccess
+    _ = await invoke("write", "renewed")
+    interactionAllowed = false
+    let renewed = await invoke("read")
+    precondition(renewed == "renewed" && !interactionAllowed)
+    interactionAllowed = true
+    _ = await invoke("clear")
     precondition(keychainData == nil)
     let password = "test\u{0000}∑abcd"
     let args = ["password": password]

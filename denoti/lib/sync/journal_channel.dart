@@ -147,7 +147,7 @@ final class JournalChannel {
 
   void resume() {
     if (_closed) return;
-    if (!sync.enabled) {
+    if (!sync.enabled || _trust.needsUnlock) {
       _publish();
       return;
     }
@@ -162,7 +162,11 @@ final class JournalChannel {
 
   /// Bypass the retry delay, never the lifecycle, consent or trust checks.
   bool retryNow() {
-    if (!_enabled || _busy || _manual || _issue == DeliveryIssue.session) {
+    if (!_enabled ||
+        _trust.needsUnlock ||
+        _busy ||
+        _manual ||
+        _issue == DeliveryIssue.session) {
       return false;
     }
     _manual = _dirty = _refresh = true;
@@ -199,7 +203,7 @@ final class JournalChannel {
   }
 
   Future<void> _run() async {
-    if (!_enabled || _busy) return;
+    if (!_enabled || _trust.needsUnlock || _busy) return;
     final epoch = _epoch;
     _busy = true;
     _wake = false;
@@ -236,7 +240,7 @@ final class JournalChannel {
         AuthFailure.unauthorized ||
         SyncFailure.unauthorized => DeliveryIssue.session,
         AuthFailure.conflict => DeliveryIssue.trust,
-        VaultFailure.inaccessible => DeliveryIssue.storage,
+        VaultFailure() => DeliveryIssue.storage,
         AuthFailure.unavailable ||
         AuthFailure.invalid ||
         SyncFailure() ||
@@ -264,7 +268,7 @@ final class JournalChannel {
     } finally {
       _busy = _manual = false;
       _publish();
-      if (_enabled) {
+      if (_enabled && !_trust.needsUnlock) {
         final retry = _retryAt?.difference(DateTime.now());
         _schedule(
           _wake

@@ -178,6 +178,16 @@ class StringsZh extends Strings {
   String get trustError => '无法确认访问权限。请刷新列表后重试。';
 
   @override
+  String get trustUnlock => '允许访问钥匙串';
+
+  @override
+  String get trustUnlockHint =>
+      '要恢复登录，请允许 Denoti 读取 macOS 钥匙串中保存的会话。请仅在系统对话框中输入密码。';
+
+  @override
+  String get syncAwaitingPair => '同步尚未开始。请在另一台设备上登录同一账户，刷新列表并核对两个屏幕上的验证码。';
+
+  @override
   String get trustVaultError => '安全存储不可用。请解锁设备后重试。';
 
   @override

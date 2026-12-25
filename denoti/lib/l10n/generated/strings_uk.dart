@@ -195,6 +195,17 @@ class StringsUk extends Strings {
       'Не вдалося підтвердити доступ. Онови список і спробуй ще раз.';
 
   @override
+  String get trustUnlock => 'Надати доступ до В’язки ключів';
+
+  @override
+  String get trustUnlockHint =>
+      'Щоб відновити вхід, дозволь Denoti прочитати збережений сеанс у В’язці ключів macOS. Пароль вводь лише в системному вікні.';
+
+  @override
+  String get syncAwaitingPair =>
+      'Обмін ще не почався. Увійди в той самий акаунт на іншому пристрої, онови список і звір коди на обох екранах.';
+
+  @override
   String get trustVaultError =>
       'Захищене сховище недоступне. Розблокуй пристрій і спробуй ще раз.';
 

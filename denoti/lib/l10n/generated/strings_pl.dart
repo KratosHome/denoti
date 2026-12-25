@@ -196,6 +196,17 @@ class StringsPl extends Strings {
       'Nie udało się potwierdzić dostępu. Odśwież listę i spróbuj ponownie.';
 
   @override
+  String get trustUnlock => 'Pozwól na dostęp do pęku kluczy';
+
+  @override
+  String get trustUnlockHint =>
+      'Aby przywrócić logowanie, pozwól Denoti odczytać sesję zapisaną w pęku kluczy macOS. Wpisz hasło tylko w oknie systemowym.';
+
+  @override
+  String get syncAwaitingPair =>
+      'Synchronizacja jeszcze się nie rozpoczęła. Zaloguj się na to samo konto na drugim urządzeniu, odśwież listę i porównaj kody na obu ekranach.';
+
+  @override
   String get trustVaultError =>
       'Bezpieczny magazyn jest niedostępny. Odblokuj urządzenie i spróbuj ponownie.';
 

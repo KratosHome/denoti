@@ -197,6 +197,17 @@ class StringsHi extends Strings {
       'ऐक्सेस की पुष्टि नहीं हो सकी। सूची रीफ़्रेश करें और फिर से कोशिश करें।';
 
   @override
+  String get trustUnlock => 'कीचेन का ऐक्सेस दें';
+
+  @override
+  String get trustUnlockHint =>
+      'फिर से साइन इन करने के लिए Denoti को macOS कीचेन में सहेजा गया सेशन पढ़ने दें। पासवर्ड केवल सिस्टम के डायलॉग में डालें।';
+
+  @override
+  String get syncAwaitingPair =>
+      'सिंक अभी शुरू नहीं हुआ है। दूसरे डिवाइस पर उसी खाते से साइन इन करें, सूची रीफ़्रेश करें और दोनों स्क्रीन के कोड मिलाएँ।';
+
+  @override
   String get trustVaultError =>
       'सुरक्षित स्टोरेज उपलब्ध नहीं है। डिवाइस अनलॉक करें और फिर से कोशिश करें।';
 

@@ -196,6 +196,17 @@ class StringsFr extends Strings {
       'Impossible de confirmer l’accès. Actualise la liste et réessaie.';
 
   @override
+  String get trustUnlock => 'Autoriser l’accès au trousseau';
+
+  @override
+  String get trustUnlockHint =>
+      'Pour rétablir la connexion, autorisez Denoti à lire la session enregistrée dans le trousseau macOS. Saisissez le mot de passe uniquement dans la fenêtre du système.';
+
+  @override
+  String get syncAwaitingPair =>
+      'La synchronisation n’a pas encore démarré. Connectez-vous au même compte sur l’autre appareil, actualisez la liste et comparez les codes des deux écrans.';
+
+  @override
   String get trustVaultError =>
       'Le stockage sécurisé est indisponible. Déverrouille ton appareil et réessaie.';
 

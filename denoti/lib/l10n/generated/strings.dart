@@ -460,6 +460,24 @@ abstract class Strings {
   /// **'Couldn’t verify access. Refresh the list and try again.'**
   String get trustError;
 
+  /// No description provided for @trustUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Keychain access'**
+  String get trustUnlock;
+
+  /// No description provided for @trustUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To restore sign-in, let Denoti read your saved session from the macOS Keychain. Enter your password only in the system dialog.'**
+  String get trustUnlockHint;
+
+  /// No description provided for @syncAwaitingPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync hasn’t started yet. Sign in to the same account on the other device, refresh the list and compare the codes on both screens.'**
+  String get syncAwaitingPair;
+
   /// No description provided for @trustVaultError.
   ///
   /// In en, this message translates to:

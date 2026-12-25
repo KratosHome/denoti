@@ -72,7 +72,7 @@ class StringsUk extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Щоденник доступний без реєстрації. Вхід не вмикає синхронізацію й не передає твої записи.';
+      'Після входу Denoti автоматично синхронізує записи, зміни й видалення між перевіреними пристроями.';
 
   @override
   String get authUnavailable => 'У цій збірці вхід ще не налаштовано.';
@@ -131,13 +131,13 @@ class StringsUk extends Strings {
 
   @override
   String get authSessionHint =>
-      'Вхід діє до години. Щоб залишатися в акаунті довше, підтвердь довіру до цього пристрою.';
+      'Перевір статус пристрою в обліковому записі. Для підключення нового пристрою звір коди на обох екранах.';
 
   @override
   String get trustTitle => 'Довірені пристрої';
 
   @override
-  String get trustStart => 'Підключити цей пристрій';
+  String get trustStart => 'Повторити підключення';
 
   @override
   String get trustIntro =>
@@ -197,10 +197,6 @@ class StringsUk extends Strings {
   @override
   String get trustVaultError =>
       'Захищене сховище недоступне. Розблокуй пристрій і спробуй ще раз.';
-
-  @override
-  String get trustBackup =>
-      'На цьому пристрої зашифрована копія поки недоступна. Підключитися без копії?';
 
   @override
   String get trustLinked => 'Код звірено';
@@ -381,7 +377,7 @@ class StringsUk extends Strings {
 
   @override
   String get backupIntro =>
-      'Перед підключенням іншого пристрою створи копію щоденника. Denoti збереже її лише на цьому пристрої та перевірить відновлення, не змінюючи записи.';
+      'Зашифрована копія щоденника зберігається лише на цьому пристрої. Її перевірка не змінює записи й не потребує входу в акаунт.';
 
   @override
   String get backupPasswordHint =>
@@ -399,9 +395,6 @@ class StringsUk extends Strings {
 
   @override
   String get backupVerify => 'Перевірити відновлення';
-
-  @override
-  String get backupSkip => 'Продовжити без копії';
 
   @override
   String get backupSuccess =>

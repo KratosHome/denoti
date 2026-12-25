@@ -72,7 +72,7 @@ class StringsEn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'You can use your journal without signing up. Signing in won’t turn on sync or send your entries.';
+      'When you sign in, Denoti automatically syncs entries, edits and deletions across verified devices.';
 
   @override
   String get authUnavailable =>
@@ -132,13 +132,13 @@ class StringsEn extends Strings {
 
   @override
   String get authSessionHint =>
-      'This sign-in lasts up to an hour. Trust this device to stay signed in longer.';
+      'Check the device status in your account. To add a new device, compare the codes on both screens.';
 
   @override
   String get trustTitle => 'Trusted devices';
 
   @override
-  String get trustStart => 'Connect this device';
+  String get trustStart => 'Retry connection';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsEn extends Strings {
   @override
   String get trustVaultError =>
       'Secure storage is unavailable. Unlock your device and try again.';
-
-  @override
-  String get trustBackup =>
-      'Encrypted backups aren’t available on this device yet. Connect without a backup?';
 
   @override
   String get trustLinked => 'Code verified';
@@ -381,7 +377,7 @@ class StringsEn extends Strings {
 
   @override
   String get backupIntro =>
-      'Back up your journal before connecting another device. Denoti will keep the backup on this device only and test recovery without changing your entries.';
+      'Your encrypted journal backup stays on this device. You can verify it without signing in or changing your entries.';
 
   @override
   String get backupPasswordHint =>
@@ -399,9 +395,6 @@ class StringsEn extends Strings {
 
   @override
   String get backupVerify => 'Test recovery';
-
-  @override
-  String get backupSkip => 'Continue without a backup';
 
   @override
   String get backupSuccess =>

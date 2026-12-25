@@ -59,7 +59,6 @@ final class RelayClient implements TrustedSyncPeer {
   Future<void> connect({
     required Uri endpoint,
     required String token,
-    required BackupDecision backup,
     bool allowInsecureLoopback = false,
     bool queuedDelivery = false,
     List<RelayClient> peers = const [],
@@ -72,8 +71,7 @@ final class RelayClient implements TrustedSyncPeer {
       deviceId: this,
       for (final peer in peers) peer.deviceId: peer,
     };
-    if (!backup.allowsConnection ||
-        active?.call() == false ||
+    if (active?.call() == false ||
         routes.length != peers.length + 1 ||
         routes.values.any(
           (p) => p._session != null || p.localDeviceId != localDeviceId,
@@ -99,13 +97,7 @@ final class RelayClient implements TrustedSyncPeer {
     final address = endpoint.hasPort
         ? endpoint
         : endpoint.replace(port: loopback ? 80 : 443);
-    final session = _Session(
-      backup,
-      routes,
-      active,
-      onPresence,
-      queuedDelivery,
-    );
+    final session = _Session(routes, active, onPresence, queuedDelivery);
     for (final route in routes.values) {
       route._session = session;
     }
@@ -181,7 +173,6 @@ final class RelayClient implements TrustedSyncPeer {
     return outbox.flush(
       this,
       senderOnline: () => session == _session && connected,
-      backup: session.backup,
       maxPackets: session.automatic ? 8 : null,
     );
   }
@@ -522,18 +513,11 @@ final class _Pending {
 }
 
 final class _Session {
-  _Session(
-    this.backup,
-    this.routes,
-    this._active,
-    this.onPresence,
-    this.queuedDelivery,
-  );
+  _Session(this.routes, this._active, this.onPresence, this.queuedDelivery);
   final bool queuedDelivery;
   final deliveries = <String, QueuedDelivery>{};
   final cleaning = <String, Future<bool>>{};
   final settlements = <String, _Settlement>{};
-  final BackupDecision backup;
   final Map<String, RelayClient> routes;
   final bool Function()? _active;
   final void Function()? onPresence;

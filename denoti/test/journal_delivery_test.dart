@@ -8,7 +8,6 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_channel.dart';
-import 'package:denoti/sync/sync_exchange.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -479,7 +478,7 @@ Future<void> _withPeers(
     addTearDown(network.close);
     for (final client in clients) {
       addTearDown(() => client.store.close());
-      await client.trust.enroll(BackupDecision.verified);
+      await client.trust.enroll();
     }
     for (final client in clients) {
       await client.trust.refreshDevices();

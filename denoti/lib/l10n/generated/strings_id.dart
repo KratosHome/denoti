@@ -72,7 +72,7 @@ class StringsId extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Kamu bisa menggunakan jurnal tanpa mendaftar. Masuk ke akun tidak akan mengaktifkan sinkronisasi atau mengirim catatanmu.';
+      'Saat kamu masuk, Denoti otomatis menyinkronkan catatan, perubahan, dan penghapusan antarperangkat terverifikasi.';
 
   @override
   String get authUnavailable => 'Fitur masuk belum dikonfigurasi di versi ini.';
@@ -131,13 +131,13 @@ class StringsId extends Strings {
 
   @override
   String get authSessionHint =>
-      'Sesi ini berlangsung paling lama satu jam. Agar tetap masuk lebih lama, konfirmasikan bahwa kamu memercayai perangkat ini.';
+      'Periksa status perangkat di akunmu. Untuk menambahkan perangkat baru, cocokkan kode di kedua layar.';
 
   @override
   String get trustTitle => 'Perangkat tepercaya';
 
   @override
-  String get trustStart => 'Hubungkan perangkat ini';
+  String get trustStart => 'Coba hubungkan lagi';
 
   @override
   String get trustIntro =>
@@ -197,10 +197,6 @@ class StringsId extends Strings {
   @override
   String get trustVaultError =>
       'Penyimpanan aman tidak tersedia. Buka kunci perangkat dan coba lagi.';
-
-  @override
-  String get trustBackup =>
-      'Pencadangan terenkripsi belum tersedia di perangkat ini. Hubungkan tanpa membuat cadangan?';
 
   @override
   String get trustLinked => 'Kode terverifikasi';
@@ -382,7 +378,7 @@ class StringsId extends Strings {
 
   @override
   String get backupIntro =>
-      'Cadangkan jurnalmu sebelum menghubungkan perangkat lain. Denoti akan menyimpan cadangan hanya di perangkat ini dan menguji pemulihan tanpa mengubah catatanmu.';
+      'Cadangan terenkripsi jurnalmu hanya disimpan di perangkat ini. Kamu bisa memeriksanya tanpa masuk ke akun atau mengubah catatanmu.';
 
   @override
   String get backupPasswordHint =>
@@ -400,9 +396,6 @@ class StringsId extends Strings {
 
   @override
   String get backupVerify => 'Uji pemulihan';
-
-  @override
-  String get backupSkip => 'Lanjutkan tanpa cadangan';
 
   @override
   String get backupSuccess =>

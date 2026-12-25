@@ -73,7 +73,7 @@ class StringsVi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Bạn có thể dùng nhật ký mà không cần đăng ký. Việc đăng nhập không bật đồng bộ hóa hay gửi các mục trong nhật ký của bạn.';
+      'Khi bạn đăng nhập, Denoti tự động đồng bộ các mục nhật ký mới, đã chỉnh sửa và đã xóa giữa các thiết bị đã xác minh.';
 
   @override
   String get authUnavailable =>
@@ -133,13 +133,13 @@ class StringsVi extends Strings {
 
   @override
   String get authSessionHint =>
-      'Phiên đăng nhập này kéo dài tối đa một giờ. Để duy trì đăng nhập lâu hơn, hãy xác nhận rằng bạn tin cậy thiết bị này.';
+      'Kiểm tra trạng thái thiết bị trong tài khoản của bạn. Để thêm thiết bị mới, hãy đối chiếu mã trên cả hai màn hình.';
 
   @override
   String get trustTitle => 'Thiết bị đáng tin cậy';
 
   @override
-  String get trustStart => 'Kết nối thiết bị này';
+  String get trustStart => 'Thử kết nối lại';
 
   @override
   String get trustIntro =>
@@ -199,10 +199,6 @@ class StringsVi extends Strings {
   @override
   String get trustVaultError =>
       'Bộ nhớ bảo mật không khả dụng. Hãy mở khóa thiết bị và thử lại.';
-
-  @override
-  String get trustBackup =>
-      'Thiết bị này chưa hỗ trợ sao lưu mã hóa. Bạn muốn kết nối mà không sao lưu?';
 
   @override
   String get trustLinked => 'Đã đối chiếu mã';
@@ -383,7 +379,7 @@ class StringsVi extends Strings {
 
   @override
   String get backupIntro =>
-      'Hãy sao lưu nhật ký trước khi kết nối thiết bị khác. Denoti sẽ chỉ lưu bản sao trên thiết bị này và thử khôi phục mà không thay đổi các mục trong nhật ký.';
+      'Bản sao lưu nhật ký được mã hóa chỉ được lưu trên thiết bị này. Bạn có thể kiểm tra bản sao lưu mà không cần đăng nhập và không làm thay đổi nội dung nhật ký.';
 
   @override
   String get backupPasswordHint =>
@@ -401,9 +397,6 @@ class StringsVi extends Strings {
 
   @override
   String get backupVerify => 'Thử khôi phục';
-
-  @override
-  String get backupSkip => 'Tiếp tục mà không sao lưu';
 
   @override
   String get backupSuccess =>

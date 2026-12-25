@@ -24,8 +24,7 @@ typedef DeliveryStatus = ({
   bool hasPeers,
 });
 
-/// Bound to one profile and installation. Only persisted, explicit consent
-/// activates automatic exchange. Manual pair connections remain opt-in.
+/// Bound to one profile and installation. Only verified peers receive records.
 final class JournalChannel {
   JournalChannel({
     required JournalStore store,
@@ -108,13 +107,13 @@ final class JournalChannel {
 
   Future<void> enable() async {
     _checkIdentity();
-    if (!_trust.trusted || _trust.verifiedPeerIds.isEmpty || _connecting) {
+    if (!_trust.trusted || _connecting) {
       throw AuthFailure.conflict;
     }
     if (sync.enabled && !sync.queuedDelivery) pause();
     final epoch = _epoch;
     try {
-      await sync.enable();
+      await sync.enable(waitForPeer: true);
     } on AuthFailure catch (error) {
       if (!sync.enabled || error != AuthFailure.unavailable) rethrow;
     } finally {
@@ -282,7 +281,9 @@ final class JournalChannel {
     if (renewed != null && !_closed) _renewed = renewed;
     if (!_active(epoch)) return;
     _checkIdentity();
-    final disconnected = _routes.isEmpty || !_routes.first.connected;
+    final disconnected =
+        _trust.verifiedPeerIds.isNotEmpty &&
+        (_routes.isEmpty || !_routes.first.connected);
     if (_refresh ||
         renewed != null ||
         disconnected ||

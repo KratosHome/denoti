@@ -73,7 +73,7 @@ class StringsAr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'يمكنك استخدام يومياتك دون تسجيل. تسجيل الدخول لا يفعّل المزامنة ولا يرسل تدويناتك.';
+      'عند تسجيل الدخول، يزامن Denoti التدوينات والتعديلات وعمليات الحذف تلقائيًا بين الأجهزة التي تم التحقق منها.';
 
   @override
   String get authUnavailable => 'لم يُضبط تسجيل الدخول بعد في هذا الإصدار.';
@@ -132,13 +132,13 @@ class StringsAr extends Strings {
 
   @override
   String get authSessionHint =>
-      'تستمر هذه الجلسة لمدة ساعة كحد أقصى. للبقاء مسجّلًا للدخول مدة أطول، أكّد أنك تثق بهذا الجهاز.';
+      'راجع حالة الجهاز في حسابك. لإضافة جهاز جديد، قارن الرمزين على الشاشتين.';
 
   @override
   String get trustTitle => 'الأجهزة الموثوقة';
 
   @override
-  String get trustStart => 'ربط هذا الجهاز';
+  String get trustStart => 'إعادة محاولة الاتصال';
 
   @override
   String get trustIntro =>
@@ -197,10 +197,6 @@ class StringsAr extends Strings {
   @override
   String get trustVaultError =>
       'التخزين الآمن غير متاح. افتح قفل جهازك وحاول مجددًا.';
-
-  @override
-  String get trustBackup =>
-      'النسخ الاحتياطي المشفّر غير متاح بعد على هذا الجهاز. هل تريد ربطه دون نسخة احتياطية؟';
 
   @override
   String get trustLinked => 'تم التحقق من الرمز';
@@ -378,7 +374,7 @@ class StringsAr extends Strings {
 
   @override
   String get backupIntro =>
-      'أنشئ نسخة احتياطية من يومياتك قبل ربط جهاز آخر. سيحفظها Denoti على هذا الجهاز فقط ويتحقق من إمكانية استعادتها دون تغيير تدويناتك.';
+      'تُحفظ النسخة الاحتياطية المشفّرة من يومياتك على هذا الجهاز فقط. يمكنك التحقق منها دون تسجيل الدخول أو تغيير تدويناتك.';
 
   @override
   String get backupPasswordHint =>
@@ -396,9 +392,6 @@ class StringsAr extends Strings {
 
   @override
   String get backupVerify => 'التحقق من إمكانية الاستعادة';
-
-  @override
-  String get backupSkip => 'المتابعة دون نسخة احتياطية';
 
   @override
   String get backupSuccess =>

@@ -73,7 +73,7 @@ class StringsRu extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Дневником можно пользоваться без регистрации. Вход не включает синхронизацию и не отправляет твои записи.';
+      'После входа Denoti автоматически синхронизирует записи, изменения и удаления между проверенными устройствами.';
 
   @override
   String get authUnavailable => 'В этой сборке вход ещё не настроен.';
@@ -132,13 +132,13 @@ class StringsRu extends Strings {
 
   @override
   String get authSessionHint =>
-      'Сеанс длится до одного часа. Чтобы оставаться в аккаунте дольше, подтверди доверие к этому устройству.';
+      'Проверь статус устройства в аккаунте. Чтобы подключить новое устройство, сверь коды на обоих экранах.';
 
   @override
   String get trustTitle => 'Доверенные устройства';
 
   @override
-  String get trustStart => 'Подключить это устройство';
+  String get trustStart => 'Повторить подключение';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsRu extends Strings {
   @override
   String get trustVaultError =>
       'Защищённое хранилище недоступно. Разблокируй устройство и попробуй ещё раз.';
-
-  @override
-  String get trustBackup =>
-      'На этом устройстве пока нельзя создать зашифрованную копию. Подключиться без копии?';
 
   @override
   String get trustLinked => 'Код проверен';
@@ -382,7 +378,7 @@ class StringsRu extends Strings {
 
   @override
   String get backupIntro =>
-      'Перед подключением другого устройства создай резервную копию дневника. Denoti сохранит её только на этом устройстве и проверит восстановление, не меняя записи.';
+      'Зашифрованная копия дневника хранится только на этом устройстве. Её проверка не меняет записи и не требует входа в аккаунт.';
 
   @override
   String get backupPasswordHint =>
@@ -400,9 +396,6 @@ class StringsRu extends Strings {
 
   @override
   String get backupVerify => 'Проверить восстановление';
-
-  @override
-  String get backupSkip => 'Продолжить без копии';
 
   @override
   String get backupSuccess =>

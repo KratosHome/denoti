@@ -70,7 +70,7 @@ class StringsKo extends Strings {
 
   @override
   String get authLocalInfo =>
-      '가입하지 않아도 일기를 쓸 수 있어요. 로그인해도 동기화가 켜지거나 일기 내용이 전송되지 않아요.';
+      '로그인하면 Denoti가 확인된 기기 간에 일기의 추가, 수정, 삭제 내용을 자동으로 동기화해요.';
 
   @override
   String get authUnavailable => '이 버전에는 아직 로그인이 설정되어 있지 않아요.';
@@ -125,13 +125,13 @@ class StringsKo extends Strings {
 
   @override
   String get authSessionHint =>
-      '로그인 상태는 최대 1시간 동안 유지돼요. 더 오래 유지하려면 이 기기를 신뢰할 수 있는 기기로 등록하세요.';
+      '계정에서 기기 상태를 확인하세요. 새 기기를 추가하려면 두 화면의 코드를 비교하세요.';
 
   @override
   String get trustTitle => '신뢰할 수 있는 기기';
 
   @override
-  String get trustStart => '이 기기 연결';
+  String get trustStart => '다시 연결';
 
   @override
   String get trustIntro =>
@@ -186,9 +186,6 @@ class StringsKo extends Strings {
 
   @override
   String get trustVaultError => '보안 저장소를 사용할 수 없어요. 기기 잠금을 해제하고 다시 시도하세요.';
-
-  @override
-  String get trustBackup => '이 기기에서는 아직 암호화된 백업을 사용할 수 없어요. 백업 없이 연결할까요?';
 
   @override
   String get trustLinked => '코드 확인 완료';
@@ -359,7 +356,7 @@ class StringsKo extends Strings {
 
   @override
   String get backupIntro =>
-      '다른 기기를 연결하기 전에 일기를 백업하세요. Denoti는 이 기기에만 백업을 저장하고 일기 내용을 변경하지 않고도 복원할 수 있는지 확인해요.';
+      '암호화된 일기 백업은 이 기기에만 저장돼요. 로그인하지 않고도 백업을 확인할 수 있으며 일기 내용은 바뀌지 않아요.';
 
   @override
   String get backupPasswordHint =>
@@ -376,9 +373,6 @@ class StringsKo extends Strings {
 
   @override
   String get backupVerify => '복원 가능 여부 확인';
-
-  @override
-  String get backupSkip => '백업 없이 계속';
 
   @override
   String get backupSuccess => '복원할 수 있음을 확인했어요. 일기 내용은 변경되지 않았어요.';

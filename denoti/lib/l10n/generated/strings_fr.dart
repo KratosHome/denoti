@@ -72,7 +72,7 @@ class StringsFr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Tu peux utiliser ton journal sans inscription. La connexion n’active pas la synchronisation et n’envoie aucune de tes entrées.';
+      'À la connexion, Denoti synchronise automatiquement les entrées, les modifications et les suppressions entre les appareils vérifiés.';
 
   @override
   String get authUnavailable =>
@@ -132,13 +132,13 @@ class StringsFr extends Strings {
 
   @override
   String get authSessionHint =>
-      'Ta session dure au maximum une heure. Pour rester connecté plus longtemps, confirme que tu fais confiance à cet appareil.';
+      'Vérifie l’état de l’appareil dans ton compte. Pour ajouter un appareil, compare les codes affichés sur les deux écrans.';
 
   @override
   String get trustTitle => 'Appareils de confiance';
 
   @override
-  String get trustStart => 'Connecter cet appareil';
+  String get trustStart => 'Réessayer la connexion';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsFr extends Strings {
   @override
   String get trustVaultError =>
       'Le stockage sécurisé est indisponible. Déverrouille ton appareil et réessaie.';
-
-  @override
-  String get trustBackup =>
-      'Les sauvegardes chiffrées ne sont pas encore disponibles sur cet appareil. Continuer sans sauvegarde ?';
 
   @override
   String get trustLinked => 'Code vérifié';
@@ -383,7 +379,7 @@ class StringsFr extends Strings {
 
   @override
   String get backupIntro =>
-      'Sauvegarde ton journal avant de connecter un autre appareil. Denoti conservera la sauvegarde uniquement sur cet appareil et testera la restauration sans modifier tes entrées.';
+      'La sauvegarde chiffrée de ton journal reste sur cet appareil. Tu peux la vérifier sans te connecter ni modifier tes entrées.';
 
   @override
   String get backupPasswordHint =>
@@ -401,9 +397,6 @@ class StringsFr extends Strings {
 
   @override
   String get backupVerify => 'Tester la restauration';
-
-  @override
-  String get backupSkip => 'Continuer sans sauvegarde';
 
   @override
   String get backupSuccess =>

@@ -72,7 +72,7 @@ class StringsBn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'নিবন্ধন ছাড়াই ডায়েরি ব্যবহার করতে পারবেন। সাইন ইন করলে সিঙ্ক চালু হবে না বা আপনার লেখা পাঠানো হবে না।';
+      'সাইন ইন করলে Denoti যাচাই করা ডিভাইসগুলোতে ডায়েরির নতুন, সম্পাদিত ও মুছে ফেলা লেখাগুলো স্বয়ংক্রিয়ভাবে সিঙ্ক করে।';
 
   @override
   String get authUnavailable =>
@@ -132,13 +132,13 @@ class StringsBn extends Strings {
 
   @override
   String get authSessionHint =>
-      'এই সেশন সর্বোচ্চ এক ঘণ্টা চলবে। আরও বেশি সময় সাইন ইন থাকতে এই ডিভাইসটিকে বিশ্বস্ত হিসেবে চিহ্নিত করুন।';
+      'অ্যাকাউন্টে ডিভাইসের অবস্থা দেখুন। নতুন ডিভাইস যোগ করতে দুই স্ক্রিনের কোড মিলিয়ে নিন।';
 
   @override
   String get trustTitle => 'বিশ্বস্ত ডিভাইস';
 
   @override
-  String get trustStart => 'এই ডিভাইসটি যুক্ত করুন';
+  String get trustStart => 'আবার সংযোগ করুন';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsBn extends Strings {
   @override
   String get trustVaultError =>
       'সুরক্ষিত স্টোরেজ পাওয়া যাচ্ছে না। ডিভাইস আনলক করে আবার চেষ্টা করুন।';
-
-  @override
-  String get trustBackup =>
-      'এই ডিভাইসে এখনও এনক্রিপ্ট করা ব্যাকআপ নেওয়া যায় না। ব্যাকআপ ছাড়াই যুক্ত হবেন?';
 
   @override
   String get trustLinked => 'কোড মিলিয়ে দেখা হয়েছে';
@@ -380,7 +376,7 @@ class StringsBn extends Strings {
 
   @override
   String get backupIntro =>
-      'অন্য ডিভাইস যুক্ত করার আগে ডায়েরির ব্যাকআপ তৈরি করুন। Denoti শুধু এই ডিভাইসেই ব্যাকআপ রাখবে এবং আপনার লেখা না বদলে তা পুনরুদ্ধার করা যায় কি না যাচাই করবে।';
+      'ডায়েরির এনক্রিপ্ট করা ব্যাকআপ শুধু এই ডিভাইসেই থাকে। সাইন ইন না করেই এটি যাচাই করতে পারবেন। এতে আপনার লেখা বদলাবে না।';
 
   @override
   String get backupPasswordHint =>
@@ -398,9 +394,6 @@ class StringsBn extends Strings {
 
   @override
   String get backupVerify => 'পুনরুদ্ধার করা যায় কি না যাচাই করুন';
-
-  @override
-  String get backupSkip => 'ব্যাকআপ ছাড়াই এগিয়ে যান';
 
   @override
   String get backupSuccess =>

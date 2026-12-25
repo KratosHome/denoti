@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'relay_client.dart';
-import 'sync_exchange.dart';
 
 typedef SyncProfile = ({
   String profileId,
@@ -135,19 +134,16 @@ final class SyncApi {
         .toList(growable: false);
   }
 
-  /// Caller supplies a trusted pair and the result of the local backup offer.
+  /// Caller supplies a trusted pair.
   /// A known profile or a listed device is insufficient proof of trust.
   Future<void> connect(
     RelayClient relay, {
-    required BackupDecision backup,
     bool queuedDelivery = false,
     List<RelayClient> peers = const [],
     bool Function()? active,
     void Function()? onPresence,
   }) async {
-    if (!backup.allowsConnection || active?.call() == false) {
-      throw StateError('Backup decision required');
-    }
+    if (active?.call() == false) throw SyncFailure.unavailable;
     final profileData = await profile();
     if (profileData.deviceId != relay.localDeviceId) {
       throw SyncFailure.unauthorized;
@@ -166,7 +162,6 @@ final class SyncApi {
         path: queuedDelivery ? '/v2/sync' : '/v1/sync',
       ),
       token: _token,
-      backup: backup,
       queuedDelivery: queuedDelivery,
       peers: peers,
       active: active,

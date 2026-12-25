@@ -73,7 +73,7 @@ class StringsTr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Günlüğünü kaydolmadan kullanabilirsin. Oturum açtığında eşitleme etkinleşmez ve kayıtların gönderilmez.';
+      'Oturum açtığında Denoti eklediğin, düzenlediğin ve sildiğin kayıtları doğrulanmış cihazların arasında otomatik olarak eşitler.';
 
   @override
   String get authUnavailable =>
@@ -133,13 +133,13 @@ class StringsTr extends Strings {
 
   @override
   String get authSessionHint =>
-      'Bu oturum en fazla bir saat sürer. Oturumunu daha uzun süre açık tutmak için bu cihaza güvendiğini onayla.';
+      'Hesabından cihazın durumunu kontrol et. Yeni bir cihaz eklemek için iki ekrandaki kodları karşılaştır.';
 
   @override
   String get trustTitle => 'Güvenilir cihazlar';
 
   @override
-  String get trustStart => 'Bu cihazı bağla';
+  String get trustStart => 'Yeniden bağlan';
 
   @override
   String get trustIntro =>
@@ -199,10 +199,6 @@ class StringsTr extends Strings {
   @override
   String get trustVaultError =>
       'Güvenli depolama alanı kullanılamıyor. Cihazının kilidini açıp tekrar dene.';
-
-  @override
-  String get trustBackup =>
-      'Bu cihazda şifreli yedekleme henüz kullanılamıyor. Yedek almadan bağlanılsın mı?';
 
   @override
   String get trustLinked => 'Kod doğrulandı';
@@ -381,7 +377,7 @@ class StringsTr extends Strings {
 
   @override
   String get backupIntro =>
-      'Başka bir cihaz bağlamadan önce günlüğünü yedekle. Denoti yedeği yalnızca bu cihaza kaydeder ve kayıtlarını değiştirmeden geri yüklemeyi test eder.';
+      'Günlüğünün şifreli yedeği yalnızca bu cihazda saklanır. Oturum açmadan ve kayıtlarını değiştirmeden yedeği doğrulayabilirsin.';
 
   @override
   String get backupPasswordHint =>
@@ -399,9 +395,6 @@ class StringsTr extends Strings {
 
   @override
   String get backupVerify => 'Geri yüklemeyi test et';
-
-  @override
-  String get backupSkip => 'Yedek almadan devam et';
 
   @override
   String get backupSuccess =>

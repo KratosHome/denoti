@@ -45,7 +45,7 @@ void main() {
 
   Future<void> connect({
     Uri? uri,
-    BackupDecision backup = BackupDecision.verified,
+    bool Function()? active,
     bool queuedDelivery = false,
     bool loopback = true,
     String? token,
@@ -56,7 +56,7 @@ void main() {
           uri ??
           (queuedDelivery ? endpoint.replace(path: '/v2/sync') : endpoint),
       token: token ?? _token,
-      backup: backup,
+      active: active,
       queuedDelivery: queuedDelivery,
       allowInsecureLoopback: loopback,
       onPresence: onPresence,
@@ -222,11 +222,9 @@ void main() {
   );
 
   test(
-    'no credentials sent without backup decision and safe endpoint',
+    'No credentials sent on cancellation or to an unsafe endpoint',
     () async {
-      for (final backup in [BackupDecision.pending, BackupDecision.failed]) {
-        await expectLater(connect(backup: backup), throwsStateError);
-      }
+      await expectLater(connect(active: () => false), throwsStateError);
       await expectLater(connect(loopback: false), throwsArgumentError);
       for (final uri in [
         endpoint.replace(userInfo: 'secret'),
@@ -695,7 +693,7 @@ void main() {
     () async {
       await enqueue();
       online = false;
-      await connect(backup: BackupDecision.declined);
+      await connect();
       expect(requests.single.uri.toString(), '/v1/sync');
       expect(requests.single.headers.value('Authorization'), 'Bearer $_token');
       expect(client.connected, isTrue);

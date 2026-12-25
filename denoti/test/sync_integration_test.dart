@@ -174,7 +174,7 @@ Future<(_JournalPeer, _JournalPeer)> pairedJournals(
     final grant = await _loginGoogle(auth);
     final trust = TrustedSession(api: api, origin: base, vault: _MemoryVault())
       ..begin(grant);
-    await trust.enroll(BackupDecision.verified);
+    await trust.enroll();
     return trust;
   }
 
@@ -343,14 +343,14 @@ void main() {
           unorderedEquals([phone.localDeviceId, desktop.localDeviceId]),
         );
         await expectLater(
-          api(0).connect(phone, backup: BackupDecision.pending),
-          throwsStateError,
+          api(0).connect(phone, active: () => false),
+          throwsA(SyncFailure.unavailable),
         );
         await expectLater(
-          api(0).connect(desktop, backup: BackupDecision.verified),
+          api(0).connect(desktop),
           throwsA(SyncFailure.unauthorized),
         );
-        await api(0).connect(phone, backup: BackupDecision.verified);
+        await api(0).connect(phone);
         final message = utf8.encode('Тестова зміна · без реальних записів');
         const id = '11111111-bbbb-4222-8888-000000000001';
         var outbox = SyncOutbox.open(phoneDir);
@@ -360,7 +360,7 @@ void main() {
         outbox.close();
         outbox = SyncOutbox.open(phoneDir);
         expect(outbox.pendingFor(phone.deviceId), 1);
-        await api(1).connect(desktop, backup: BackupDecision.declined);
+        await api(1).connect(desktop);
         await until(() => phone.isOnline && desktop.isOnline);
         final first = phone.flush(outbox);
         await until(() => attempts == 1);
@@ -371,7 +371,7 @@ void main() {
         await disconnect;
         expect(await first, 0);
         expect(outbox.pendingFor(phone.deviceId), 1);
-        await api(1).connect(desktop, backup: BackupDecision.verified);
+        await api(1).connect(desktop);
         await until(() => phone.isOnline && desktop.isOnline);
         expect(await phone.flush(outbox), 1);
         expect(attempts, 2);
@@ -433,16 +433,10 @@ void main() {
         final phone = session(phoneVault)..begin(phoneGrant);
         final desktop = session(desktopVault)..begin(desktopGrant);
 
-        for (final decision in [
-          BackupDecision.pending,
-          BackupDecision.failed,
-        ]) {
-          await expectLater(phone.enroll(decision), throwsStateError);
-        }
         expect(await phoneVault.read(), isNull);
         expect(await api.devices(phoneGrant.token!), isEmpty);
-        await phone.enroll(BackupDecision.verified);
-        await desktop.enroll(BackupDecision.declined);
+        await phone.enroll();
+        await desktop.enroll();
         await phone.refreshDevices();
         expect(phone.trusted, isTrue);
         expect(desktop.trusted, isFalse);
@@ -1226,8 +1220,9 @@ void main() {
         final grant = await _loginGoogle(desktop.auth);
         expect(grant.profileId, phone.trust.profileId);
         expect(grant.deviceId, isNot(oldId));
-        desktop.trust.begin(grant);
-        await desktop.trust.enroll(BackupDecision.verified);
+        await desktop.trust.forget();
+        await desktop.trust.rememberLogin(grant);
+        await desktop.trust.enroll();
         await _confirmPair(phone.trust, desktop.trust);
         await desktop.reopen();
         expect(desktop.sync.enabled, isFalse);

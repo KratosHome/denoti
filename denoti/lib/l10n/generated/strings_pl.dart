@@ -72,7 +72,7 @@ class StringsPl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Możesz korzystać z dziennika bez rejestracji. Logowanie nie włącza synchronizacji ani nie powoduje wysłania wpisów.';
+      'Po zalogowaniu Denoti automatycznie synchronizuje dodawane, edytowane i usuwane wpisy między zweryfikowanymi urządzeniami.';
 
   @override
   String get authUnavailable =>
@@ -132,13 +132,13 @@ class StringsPl extends Strings {
 
   @override
   String get authSessionHint =>
-      'Ta sesja trwa najwyżej godzinę. Aby pozostać na koncie dłużej, potwierdź, że ufasz temu urządzeniu.';
+      'Sprawdź stan urządzenia na swoim koncie. Aby dodać nowe urządzenie, porównaj kody na obu ekranach.';
 
   @override
   String get trustTitle => 'Zaufane urządzenia';
 
   @override
-  String get trustStart => 'Połącz to urządzenie';
+  String get trustStart => 'Połącz ponownie';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsPl extends Strings {
   @override
   String get trustVaultError =>
       'Bezpieczny magazyn jest niedostępny. Odblokuj urządzenie i spróbuj ponownie.';
-
-  @override
-  String get trustBackup =>
-      'Zaszyfrowane kopie zapasowe nie są jeszcze dostępne na tym urządzeniu. Połączyć bez kopii?';
 
   @override
   String get trustLinked => 'Kod zweryfikowany';
@@ -382,7 +378,7 @@ class StringsPl extends Strings {
 
   @override
   String get backupIntro =>
-      'Zanim połączysz kolejne urządzenie, utwórz kopię zapasową dziennika. Denoti zapisze ją tylko na tym urządzeniu i sprawdzi możliwość przywrócenia danych bez zmiany wpisów.';
+      'Zaszyfrowana kopia zapasowa dziennika jest przechowywana tylko na tym urządzeniu. Możesz ją sprawdzić bez logowania i bez zmiany wpisów.';
 
   @override
   String get backupPasswordHint =>
@@ -400,9 +396,6 @@ class StringsPl extends Strings {
 
   @override
   String get backupVerify => 'Sprawdź przywracanie';
-
-  @override
-  String get backupSkip => 'Kontynuuj bez kopii zapasowej';
 
   @override
   String get backupSuccess =>

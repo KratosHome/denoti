@@ -44,17 +44,18 @@ void main() {
     );
   }
 
-  Future<int> flush([BackupDecision backup = BackupDecision.verified]) =>
-      outbox.flush(peer, senderOnline: () => senderOnline, backup: backup);
+  Future<int> flush() => outbox.flush(peer, senderOnline: () => senderOnline);
 
-  test('the backup offer must be resolved before delivery', () async {
-    enqueue('a');
-    expect(await flush(BackupDecision.pending), 0);
-    expect(await flush(BackupDecision.failed), 0);
-    expect(peer.received, isEmpty);
-    expect(outbox.pendingFor('mac'), 1);
-    expect(await flush(BackupDecision.declined), 1);
-  });
+  test(
+    'A trusted online peer receives each packet once without a backup',
+    () async {
+      enqueue('a');
+      expect(await flush(), 1);
+      expect(await flush(), 0);
+      expect(peer.received, ['a']);
+      expect(outbox.pendingFor('mac'), 0);
+    },
+  );
 
   test(
     'offline packets survive restart and drain in order per device',
@@ -460,14 +461,7 @@ void main() {
       final pending = Completer<SavedChange?>();
       peer.respond = (_) => pending.future;
       final first = flush();
-      expect(
-        await duplicate.flush(
-          peer,
-          senderOnline: () => true,
-          backup: BackupDecision.verified,
-        ),
-        0,
-      );
+      expect(await duplicate.flush(peer, senderOnline: () => true), 0);
       expect(peer.received, [operation]);
       pending.complete((deviceId: mac, operationId: operation));
       expect(await first, 1);

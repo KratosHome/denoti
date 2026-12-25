@@ -73,7 +73,7 @@ class StringsHi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'बिना रजिस्ट्रेशन के डायरी इस्तेमाल कर सकते हैं। साइन इन करने से सिंक चालू नहीं होगा और आपकी प्रविष्टियाँ नहीं भेजी जाएँगी।';
+      'साइन इन करते ही Denoti पुष्टि किए गए डिवाइसों के बीच नई, बदली गई और हटाई गई प्रविष्टियाँ अपने आप सिंक करता है।';
 
   @override
   String get authUnavailable =>
@@ -133,13 +133,13 @@ class StringsHi extends Strings {
 
   @override
   String get authSessionHint =>
-      'यह सेशन ज़्यादा से ज़्यादा एक घंटे तक चलेगा। ज़्यादा देर तक साइन इन रहने के लिए पुष्टि करें कि आपको इस डिवाइस पर भरोसा है।';
+      'अपने खाते में डिवाइस की स्थिति जाँचें। नया डिवाइस जोड़ने के लिए दोनों स्क्रीन पर दिख रहे कोड मिलाएँ।';
 
   @override
   String get trustTitle => 'भरोसेमंद डिवाइस';
 
   @override
-  String get trustStart => 'इस डिवाइस को जोड़ें';
+  String get trustStart => 'फिर से कनेक्ट करें';
 
   @override
   String get trustIntro =>
@@ -199,10 +199,6 @@ class StringsHi extends Strings {
   @override
   String get trustVaultError =>
       'सुरक्षित स्टोरेज उपलब्ध नहीं है। डिवाइस अनलॉक करें और फिर से कोशिश करें।';
-
-  @override
-  String get trustBackup =>
-      'इस डिवाइस पर अभी एन्क्रिप्ट किया हुआ बैकअप उपलब्ध नहीं है। बैकअप के बिना जुड़ें?';
 
   @override
   String get trustLinked => 'कोड का मिलान हो गया';
@@ -381,7 +377,7 @@ class StringsHi extends Strings {
 
   @override
   String get backupIntro =>
-      'दूसरा डिवाइस जोड़ने से पहले अपनी डायरी का बैकअप बनाएँ। Denoti इसे सिर्फ़ इस डिवाइस पर सेव करेगा और आपकी प्रविष्टियाँ बदले बिना जाँचेगा कि बैकअप से डेटा वापस लाया जा सकता है या नहीं।';
+      'आपकी डायरी का एन्क्रिप्ट किया गया बैकअप सिर्फ़ इस डिवाइस पर रहता है। आप साइन इन किए बिना इसकी जाँच कर सकते हैं। इससे आपकी प्रविष्टियाँ नहीं बदलतीं।';
 
   @override
   String get backupPasswordHint =>
@@ -399,9 +395,6 @@ class StringsHi extends Strings {
 
   @override
   String get backupVerify => 'डेटा वापस लाने की जाँच करें';
-
-  @override
-  String get backupSkip => 'बैकअप के बिना आगे बढ़ें';
 
   @override
   String get backupSuccess =>

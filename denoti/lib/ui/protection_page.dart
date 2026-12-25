@@ -5,7 +5,6 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
-import '../sync/sync_exchange.dart' show BackupDecision;
 import 'app_theme.dart';
 import 'native_services.dart';
 import 'protection.dart';

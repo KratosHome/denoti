@@ -112,10 +112,10 @@ class JournalSync {
   bool get queuedDelivery => enabled && _exchange.queuedDelivery;
   bool get hasAppRulePeers => enabled && _peers().any(_supportsAppRules);
 
-  /// Only call after the user accepts temporary storage on the relay.
-  Future<void> enable() async {
-    _exchange.activate();
-    await prepare();
+  /// A first device can wait for a pair without capturing any records.
+  Future<void> enable({bool waitForPeer = false}) async {
+    _exchange.activate(waitForPeer: waitForPeer);
+    if (_peers().isNotEmpty) await prepare();
   }
 
   Future<void> disable() async => _exchange.deactivate();

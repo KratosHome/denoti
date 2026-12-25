@@ -3,17 +3,6 @@ import 'dart:typed_data';
 
 import 'package:sqlite3/sqlite3.dart';
 
-/// Applies to the current pairing attempt. Only a successful restore check
-/// or an explicit choice to skip the backup permits exchange.
-enum BackupDecision {
-  pending,
-  failed,
-  verified,
-  declined;
-
-  bool get allowsConnection => this == verified || this == declined;
-}
-
 typedef SavedChange = ({String deviceId, String operationId});
 
 /// One authenticated session with the receiving device. A relay accepting a
@@ -415,7 +404,6 @@ final class SyncOutbox {
   Future<int> flush(
     TrustedSyncPeer peer, {
     required bool Function() senderOnline,
-    required BackupDecision backup,
     int? maxPackets,
   }) async {
     final deviceId = peer.deviceId;
@@ -426,7 +414,7 @@ final class SyncOutbox {
         peer.isOnline &&
         peer.deviceId == deviceId;
 
-    if (!backup.allowsConnection || !connected()) return 0;
+    if (!connected()) return 0;
     _checkPeer(deviceId);
     final sending = _sending[_db] ??= {};
     final route = (profileId, localDeviceId, deviceId);

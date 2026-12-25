@@ -72,7 +72,7 @@ class StringsIt extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Puoi usare il diario senza registrarti. L’accesso non attiva la sincronizzazione e non invia le tue annotazioni.';
+      'Quando accedi, Denoti sincronizza automaticamente le annotazioni, le modifiche e le eliminazioni tra i dispositivi verificati.';
 
   @override
   String get authUnavailable =>
@@ -132,13 +132,13 @@ class StringsIt extends Strings {
 
   @override
   String get authSessionHint =>
-      'Questa sessione dura al massimo un’ora. Per mantenere l’accesso più a lungo, conferma che questo dispositivo è attendibile.';
+      'Controlla lo stato del dispositivo nel tuo account. Per aggiungere un dispositivo, confronta i codici sui due schermi.';
 
   @override
   String get trustTitle => 'Dispositivi attendibili';
 
   @override
-  String get trustStart => 'Collega questo dispositivo';
+  String get trustStart => 'Riprova a connetterti';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsIt extends Strings {
   @override
   String get trustVaultError =>
       'L’archivio protetto non è disponibile. Sblocca il dispositivo e riprova.';
-
-  @override
-  String get trustBackup =>
-      'Il backup crittografato non è ancora disponibile su questo dispositivo. Vuoi collegarlo senza backup?';
 
   @override
   String get trustLinked => 'Codice verificato';
@@ -384,7 +380,7 @@ class StringsIt extends Strings {
 
   @override
   String get backupIntro =>
-      'Prima di collegare un altro dispositivo, crea un backup del diario. Denoti lo salverà solo su questo dispositivo e proverà il ripristino senza modificare le tue annotazioni.';
+      'Il backup crittografato del diario rimane solo su questo dispositivo. Puoi verificarlo senza accedere al tuo account e senza modificare le annotazioni.';
 
   @override
   String get backupPasswordHint =>
@@ -402,9 +398,6 @@ class StringsIt extends Strings {
 
   @override
   String get backupVerify => 'Prova il ripristino';
-
-  @override
-  String get backupSkip => 'Continua senza backup';
 
   @override
   String get backupSuccess =>

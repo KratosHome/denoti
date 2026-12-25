@@ -3,9 +3,7 @@ import 'dart:async';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
-import 'package:denoti/sync/sync_exchange.dart';
 import 'package:denoti/ui/native_services.dart';
-import 'package:denoti/ui/protection_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,15 +93,11 @@ void main() {
   for (final existing in [false, true]) {
     final operation = existing ? 'verify' : 'create';
     testWidgets(
-      'iPhone pairing reopens the keyboard on tap to $operation a backup',
+      'iPhone storage settings reopen the keyboard on tap to $operation a backup',
       (t) async {
         if (existing) handle = (_) async => date;
         final s = await t.openStorage(size: passwordWindow);
-        final pending = showJournalBackup(
-          t.element(keyed('storage-backup')),
-          beforePairing: true,
-        );
-        await t.pumpAndSettle();
+        await t.choose(keyed('storage-backup'));
 
         final password = keyed('protection-backup-password');
         final keyboard = t.testTextInput;
@@ -135,8 +129,9 @@ void main() {
         await t.pumpAndSettle();
         expect(calls.map((c) => c.method), ['lastModified', operation]);
         expect(find.text(s.backupSuccess), findsOneWidget);
-        await t.choose(keyed('protection-backup-done'));
-        expect(await pending, BackupDecision.verified);
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        expect(keyed('storage-backup'), findsOneWidget);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
@@ -254,35 +249,23 @@ void main() {
     },
   );
 
-  testWidgets('Pairing requires verification or an explicit choice to skip', (
+  testWidgets('Local backup opens independently and clears unfinished input', (
     t,
   ) async {
     final s = await t.openStorage();
-    final context = t.element(keyed('storage-backup'));
-    Future<BackupDecision> offer() =>
-        showJournalBackup(context, beforePairing: true);
-
-    final closed = offer();
-    await t.pumpAndSettle();
+    await t.choose(keyed('storage-backup'));
+    expect(find.text(s.backupIntro), findsOneWidget);
+    expect(find.textContaining('Перед підключенням'), findsNothing);
+    await t.fill(passphrase, repeat: passphrase);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
-    expect((await closed).allowsConnection, isFalse);
+    expect(keyed('storage-backup'), findsOneWidget);
 
-    final skipped = offer();
-    await t.pumpAndSettle();
-    await t.choose(find.text(s.backupSkip));
-    expect(await skipped, BackupDecision.declined);
-    expect(calls.every((call) => call.method == 'lastModified'), isTrue);
-
-    final approved = offer();
-    await t.pumpAndSettle();
-    expect(keyed('protection-backup-done'), findsNothing);
-    await t.fill(passphrase, repeat: passphrase);
-    await t.choose(keyed('protection-backup-submit'));
-    expect(find.text(s.backupSuccess), findsOneWidget);
-    expect(find.text(s.backupSkip), findsNothing);
-    await t.choose(keyed('protection-backup-done'));
-    expect(await approved, BackupDecision.verified);
+    await t.choose(keyed('storage-backup'));
+    expect(calls.map((c) => c.method), ['lastModified', 'lastModified']);
+    expect(find.text(passphrase), findsNothing);
+    final submit = keyed('protection-backup-submit');
+    expect(t.widget<FilledButton>(submit).onPressed, isNull);
   });
 
   testWidgets(
@@ -290,19 +273,16 @@ void main() {
     (t) async {
       final s = await t.openStorage();
       handle = (call) async => call.method == 'verify' ? null : date;
-      final result = showJournalBackup(
-        t.element(keyed('storage-backup')),
-        beforePairing: true,
-      );
-      await t.pumpAndSettle();
+      await t.choose(keyed('storage-backup'));
+      expect(find.text(s.backupSuccess), findsNothing);
       await t.fill(passphrase);
       await t.choose(find.text(s.backupVerify));
       expect(find.text(s.backupVerifyError), findsOneWidget);
-      expect(keyed('protection-backup-done'), findsNothing);
-      expect(find.text(s.backupSkip), findsNothing);
+      expect(find.text(s.backupSuccess), findsNothing);
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
-      expect((await result).allowsConnection, isFalse);
+      expect(keyed('storage-backup'), findsOneWidget);
+      expect(calls.map((c) => c.method), ['lastModified', 'verify']);
     },
   );
 
@@ -315,7 +295,7 @@ void main() {
     t.view.physicalSize = const Size(320, 568);
     await t.pumpAndSettle();
     await t.choose(keyed('storage-backup'));
-    expect(find.text(s.backupSkip), findsNothing);
+    expect(find.text(s.backupIntro), findsOneWidget);
     t.view.physicalSize = const Size(700, 320);
     t.view.viewInsets = const FakeViewPadding(bottom: 165);
     await t.pumpAndSettle();

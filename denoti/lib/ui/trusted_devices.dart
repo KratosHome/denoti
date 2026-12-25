@@ -82,21 +82,7 @@ extension _TrustedDevices on _AccountPageState {
   }
 
   Future<void> _enroll() => _run(() async {
-    final s = Strings.of(context);
-    final token = _session._token;
-    final decision = hasAppleServices
-        ? await showJournalBackup(context, beforePairing: true)
-        : await _confirm(
-            title: s.backupTitle,
-            details: s.trustBackup,
-            action: s.backupSkip,
-          )
-        ? BackupDecision.declined
-        : BackupDecision.pending;
-    if (!mounted || !decision.allowsConnection || _session._token != token) {
-      return;
-    }
-    await _trust!.enroll(decision);
+    await _trust!.enroll();
   }, managing: true);
 
   Future<void> _compare(TrustDevice peer) => _run(() async {
@@ -107,13 +93,15 @@ extension _TrustedDevices on _AccountPageState {
     final sync = _session._channel?.sync;
     if (await _confirm(
       title: _name(peer),
-      details: sync != null && sync.enabled
-          ? '${s.trustCodeInfo}\n\n${s.syncNewDevices}\n\n${s.syncScope}\n\n${s.appRulesHint}\n\n${s.syncExcluded}\n\n${_syncTerms(s, sync)}'
+      details: _session._startOnApproval || (sync != null && sync.enabled)
+          ? '${s.trustCodeInfo}\n\n${s.syncNewDevices}\n\n${s.syncScope}\n\n${s.appRulesHint}\n\n${s.syncExcluded}\n\n${sync == null ? s.syncQueueTerms : _syncTerms(s, sync)}'
           : s.trustCodeInfo,
       code: code,
       action: s.trustMatch,
     )) {
+      final session = _session;
       await trust.confirm(peer, code);
+      session._checksLeft = 60;
     }
   }, managing: true);
 
@@ -162,7 +150,10 @@ extension _TrustedDevices on _AccountPageState {
     final s = Strings.of(context);
     final trust = _trust!;
     final approved = trust.verifiedPeerIds.toSet();
-    if (approved.isEmpty) return;
+    if (approved.isEmpty && trust.trusted && !channel.sync.enabled) {
+      await channel.enable();
+      return;
+    }
     final peers = trust.peers
         .where((peer) => approved.contains(peer.id))
         .map(_name)
@@ -190,8 +181,8 @@ extension _TrustedDevices on _AccountPageState {
           final enabled = channel.sync.enabled;
           final ready = trust.verifiedPeerIds.isNotEmpty;
           final description = switch (status) {
-            DeliveryState.off => ready ? s.settingsOff : s.trustIntro,
-            DeliveryState.waiting => s.syncWaiting,
+            DeliveryState.off => s.settingsOff,
+            DeliveryState.waiting => ready ? s.syncWaiting : s.syncNeedsPeer,
             DeliveryState.sending => s.syncSending,
             DeliveryState.online => s.syncOnline,
             DeliveryState.retrying => s.syncRetrying,
@@ -204,7 +195,7 @@ extension _TrustedDevices on _AccountPageState {
             child: SwitchListTile.adaptive(
               key: const ValueKey('sync-enabled'),
               value: enabled,
-              onChanged: enabled || ready
+              onChanged: enabled || trust.trusted
                   ? (value) => _toggleSync(channel, value)
                   : null,
               title: Text(

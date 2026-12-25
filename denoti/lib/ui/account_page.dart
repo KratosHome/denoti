@@ -10,13 +10,10 @@ import '../l10n/generated/strings.dart';
 import '../sync/auth_client.dart';
 import '../sync/journal_channel.dart';
 import '../sync/sync_api.dart';
-import '../sync/sync_exchange.dart';
 import '../sync/trust_client.dart';
 import '../sync/trusted_session.dart';
 import 'app_theme.dart';
-import 'native_services.dart';
 import 'protection.dart';
-import 'protection_page.dart';
 import 'sync_conflicts.dart';
 
 part 'trusted_devices.dart';
@@ -61,10 +58,16 @@ class AccountSession extends ChangeNotifier {
 
   VoidCallback? onIncoming;
   bool _paused = false, _disposed = false;
+  bool _startOnApproval = false;
   int _generation = 0;
   Timer? _vaultRetry;
+  Timer? _approvalTimer;
+  int _checksLeft = 0;
+  Future<void>? _registration;
 
   void _detach() {
+    _approvalTimer?.cancel();
+    _registration = null;
     _vaultRetry?.cancel();
     _generation++;
     _activeSync.value = null;
@@ -135,15 +138,77 @@ class AccountSession extends ChangeNotifier {
     if (_paused) channel.pause();
   }
 
+  // Opening the account page and resuming the app can happen together.
+  Future<void> _registerDevice() {
+    final generation = _generation;
+    return _registration ??= _register(generation).whenComplete(() {
+      if (generation == _generation) _registration = null;
+    });
+  }
+
+  Future<void> _register(int generation) async {
+    final device = trust!;
+    await device.refreshDevices();
+    if (_disposed || generation != _generation || !connected) return;
+    if (device.current == null && device.awaitingApproval) {
+      await device.enroll();
+    }
+  }
+
+  // The user may leave the account page before the other device confirms.
+  void _waitForApproval(JournalStore store) {
+    final device = trust!;
+    _approvalTimer?.cancel();
+    if (_paused ||
+        _checksLeft == 0 ||
+        !device.awaitingApproval ||
+        device.current == null ||
+        !device.peers.any(device.verified)) {
+      return;
+    }
+    _approvalTimer = Timer(const Duration(seconds: 5), () {
+      if (_disposed || _paused || !connected || _channel != null) return;
+      _checksLeft--;
+      _startRestore(store);
+    });
+  }
+
+  Future<void> _syncDevice(JournalStore? store) async {
+    if (_disposed || !connected || store == null || trust == null) return;
+    if (!trust!.trusted) {
+      if (_channel != null) _detach();
+      _store = store;
+      _waitForApproval(store);
+      return;
+    }
+    _attach(store);
+    final channel = _channel;
+    if (!_startOnApproval || channel == null) return;
+    // Activate only the initial enrollment. Restarts must respect a manual
+    // stop and must not upgrade a previously selected live-only connection.
+    _startOnApproval = false;
+    if (channel.sync.enabled) return;
+    try {
+      await channel.enable();
+    } finally {
+      if (_paused && identical(channel, _channel)) channel.pause();
+    }
+  }
+
   void _startRestore(JournalStore store, {int attempt = 0}) {
-    if (_disposed || connected || restoring || _vaultRetry?.isActive == true) {
+    if (_disposed ||
+        _paused ||
+        _channel != null ||
+        restoring ||
+        _vaultRetry?.isActive == true) {
       return;
     }
     _booting.value = true;
     unawaited(
-      _restoreSession(store, attempt).whenComplete(() {
-        if (!_disposed) _booting.value = false;
-      }),
+      (connected ? _resumeDevice(store) : _restoreSession(store, attempt))
+          .whenComplete(() {
+            if (!_disposed) _booting.value = false;
+          }),
     );
   }
 
@@ -169,11 +234,12 @@ class AccountSession extends ChangeNotifier {
       // Sign-in is independent of delivery, including consent from an old device.
       final grant = await trust!.restore();
       if (!active()) return;
-      if (grant != null) {
-        _set(grant);
-        _store = store;
+      if (grant == null) {
+        _restoreIssue.value = deliveryEnabled ? DeliveryIssue.session : null;
+        return;
       }
-      _restoreIssue.value = deliveryEnabled ? DeliveryIssue.session : null;
+      _set(grant);
+      await _resumeDevice(store);
     } on AuthFailure catch (failure) {
       if (!active()) return;
       if (failure == AuthFailure.unauthorized) {
@@ -201,6 +267,39 @@ class AccountSession extends ChangeNotifier {
     }
   }
 
+  Future<void> _resumeDevice(JournalStore store) async {
+    if (trust == null) return;
+    _store = store;
+    final generation = _generation;
+    bool current() => !_disposed && connected && generation == _generation;
+    try {
+      await _registerDevice();
+      if (!current() || _paused) return;
+      _restoreIssue.value = null;
+      await _syncDevice(store);
+      if (!_disposed && connected) notifyListeners();
+    } on AuthFailure catch (error) {
+      if (!current()) return;
+      if (error == AuthFailure.unauthorized) {
+        _set(null, expired: true);
+        try {
+          await trust!.forget();
+        } on VaultFailure {
+          if (!_disposed) _restoreIssue.value = DeliveryIssue.storage;
+        }
+      } else {
+        _restoreIssue.value = error == AuthFailure.conflict
+            ? DeliveryIssue.trust
+            : DeliveryIssue.connection;
+        if (error == AuthFailure.unavailable) _waitForApproval(store);
+      }
+    } on VaultFailure {
+      if (current()) _restoreIssue.value = DeliveryIssue.storage;
+    } on Object {
+      if (current()) _restoreIssue.value = DeliveryIssue.local;
+    }
+  }
+
   void retrySync(JournalStore store) {
     if (_disposed || _paused || client == null) return;
     final channel = _channel;
@@ -209,7 +308,6 @@ class AccountSession extends ChangeNotifier {
       return;
     }
     if (restoring ||
-        connected ||
         restoreIssue == null ||
         restoreIssue == DeliveryIssue.session) {
       return;
@@ -220,6 +318,7 @@ class AccountSession extends ChangeNotifier {
 
   void pause() {
     _paused = true;
+    _approvalTimer?.cancel();
     _vaultRetry?.cancel();
     _channel?.pause();
   }
@@ -231,6 +330,7 @@ class AccountSession extends ChangeNotifier {
       _channel!.resume();
       return;
     }
+    if (connected && restoreIssue == DeliveryIssue.storage) return;
     _startRestore(store);
   }
 
@@ -239,10 +339,14 @@ class AccountSession extends ChangeNotifier {
     if (_token != result?.token && !renewing || result == null) _detach();
     _expiry?.cancel();
     _token = result?.token;
+    if (!renewing) {
+      _startOnApproval = result != null && trust?.awaitingApproval == true;
+      _checksLeft = _startOnApproval ? 60 : 0;
+    }
     _restoreIssue.value = expired ? DeliveryIssue.session : null;
     if (result != null) {
       _expiry = Timer(result.expiresAt!.difference(DateTime.now()), () {
-        final restart = trust?.enrolled == true ? _store : null;
+        final restart = trust?.awaitingApproval == false ? _store : null;
         _set(null);
         if (restart != null && !_paused) resume(restart);
       });
@@ -358,6 +462,11 @@ class _AccountPageState extends State<AccountPage> {
       await action();
     } catch (error) {
       if (!mounted) return;
+      if (_session.connected &&
+          _session._channel == null &&
+          error == AuthFailure.unavailable) {
+        _session._restoreIssue.value = DeliveryIssue.connection;
+      }
       final submittedCode = _flow?.url != null && _code.text.length == 12;
       _reset();
       if (error == AuthFailure.unauthorized ||
@@ -398,11 +507,13 @@ class _AccountPageState extends State<AccountPage> {
       _googleStep = null;
       if (mounted) {
         try {
-          _session._attach(widget.store);
+          await _session._syncDevice(widget.store);
         } on Object {
           _message ??= (s) => s.saveError;
         }
-        setState(() => _busy = false);
+        if (mounted) {
+          setState(() => _busy = false);
+        }
       }
     }
   }
@@ -434,7 +545,7 @@ class _AccountPageState extends State<AccountPage> {
     final methods = await _client.linkedProviders(token);
     if (!mounted || token != _session._token) return;
     if (_googleStep != null) _googleStep = _GoogleStep.devices;
-    await _trust?.refreshDevices();
+    if (_trust != null) await _session._registerDevice();
     if (mounted && token == _session._token) _linked = methods;
   }
 
@@ -512,8 +623,13 @@ class _AccountPageState extends State<AccountPage> {
     try {
       await account.trust?.rememberLogin(result);
     } on VaultFailure {
-      // The current sign-in still works. Never fall back to ordinary storage.
+      // Keep the signed-in account and offer a retry without replacing a key.
+      account._set(result);
+      account._restoreIssue.value = DeliveryIssue.storage;
+      if (!mounted) return;
+      _linked = {flow.provider};
       _message = (s) => s.trustVaultError;
+      return;
     }
     account._set(result);
     if (!mounted) return;
@@ -625,15 +741,16 @@ class _AccountPageState extends State<AccountPage> {
                                 ),
                               ],
                             ),
-                            Text(
-                              sync != null && sync.enabled
-                                  ? _syncTerms(s, sync)
-                                  : s.authLocalInfo,
-                              style: TextStyle(
-                                color: context.palette.muted,
-                                height: 1.45,
+                            if (!connected || sync?.enabled == true)
+                              Text(
+                                sync != null && sync.enabled
+                                    ? _syncTerms(s, sync)
+                                    : s.authLocalInfo,
+                                style: TextStyle(
+                                  color: context.palette.muted,
+                                  height: 1.45,
+                                ),
                               ),
-                            ),
                             if (connected && _trust?.trusted != true)
                               Text(
                                 s.authSessionHint,

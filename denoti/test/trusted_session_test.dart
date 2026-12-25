@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/sync_api.dart';
-import 'package:denoti/sync/sync_exchange.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,7 +151,7 @@ void main() {
   Future<DeviceKeys> pair() async {
     final key = await DeviceKeys.generate();
     final peer = api.peer = _peer(key.publicKey);
-    await current.enroll(BackupDecision.verified);
+    await current.enroll();
     expect(current.verifiedPeerIds, isEmpty);
     await expectLater(
       current.sealChange(_there, _operation, _edit),
@@ -216,12 +215,15 @@ void main() {
   test(
     'Provider login cannot overwrite an existing device credential',
     () async {
-      await current.enroll(BackupDecision.verified);
+      await current.enroll();
       final before = vault.data;
+      final other = session();
       await expectLater(
-        session().rememberLogin(_grant(id: _there)),
+        other.rememberLogin(_grant(id: _there)),
         throwsA(VaultFailure.inaccessible),
       );
+      await expectLater(other.enroll(), throwsA(VaultFailure.inaccessible));
+      expect(api.enrollments, 1);
       expect(vault.data, before);
       expect((await session().restore())?.deviceId, _here);
     },
@@ -248,10 +250,7 @@ void main() {
     expect(offline.enrolled, isFalse);
     expect(offline.canLink, isFalse);
     expect(offline.peers, isEmpty);
-    await expectLater(
-      offline.enroll(BackupDecision.declined),
-      throwsA(AuthFailure.unauthorized),
-    );
+    await expectLater(offline.enroll(), throwsA(AuthFailure.unauthorized));
     final auth = _NoRelay(_origin);
     await expectLater(
       offline.connect(auth, _there, saveIncoming: (_, _) async => false),
@@ -304,7 +303,7 @@ void main() {
     () async {
       final key = (await DeviceKeys.generate()).publicKey;
       final peer = api.peer = _peer(key, appRules: true);
-      await current.enroll(BackupDecision.verified);
+      await current.enroll();
       expect(current.supportsAppRules(_there), isFalse);
       await current.confirm(peer, await current.comparison(peer));
       expect(current.supportsAppRules(_here), isFalse);
@@ -345,7 +344,7 @@ void main() {
     final key = await DeviceKeys.generate();
     final peer = api.peer = _peer(key.publicKey);
     api.trusted = false;
-    await current.enroll(BackupDecision.declined);
+    await current.enroll();
     await current.confirm(peer, await current.comparison(peer));
     expect(current.verified(peer), isTrue);
     expect(current.verifiedPeerIds, isEmpty);
@@ -429,25 +428,81 @@ void main() {
   );
 
   test(
-    'Cancelled backup and failed verification do not create or publish a key',
+    'Enrollment needs no backup and never auto-approves another device',
     () async {
-      for (final decision in [BackupDecision.pending, BackupDecision.failed]) {
-        await expectLater(current.enroll(decision), throwsStateError);
-        expect(current.enrolled, isFalse);
-        expect(vault.data, isNull);
-        expect(api.enrollments, 0);
-      }
+      final peer = api.peer = _peer((await DeviceKeys.generate()).publicKey);
+      await current.rememberLogin(_grant());
+      await Future.wait([current.enroll(), current.enroll()]);
+      expect(api.enrollments, 1);
+      expect(api.approvals, 0);
+      expect(current.trusted, isTrue);
+      expect(current.verified(peer), isFalse);
+      expect(current.verifiedPeerIds, isEmpty);
+      expect(jsonDecode(vault.data!) as Map, isNot(contains('backup')));
+      expect(await session().restoreForQueue(), isFalse);
     },
   );
+
+  test('A sign-out during enrollment never publishes a key', () async {
+    final pending = current.enroll();
+    await current.forget();
+    await expectLater(pending, throwsA(AuthFailure.unauthorized));
+    expect(api.enrollments, 0);
+    expect(current.enrolled, isFalse);
+    expect(vault.data, isNull);
+  });
+
+  test(
+    'An interrupted enrollment retries with the same key after restart',
+    () async {
+      await current.rememberLogin(_grant());
+      api.offline = true;
+      await expectLater(current.enroll(), throwsA(AuthFailure.unavailable));
+      final key = api.publicKey;
+      expect(key, isNotNull);
+      expect(current.trusted, isFalse);
+      expect(await session().restoreForQueue(), isFalse);
+      final restored = session();
+      await restored.restore();
+      expect(restored.enrolled, isTrue);
+      api.offline = false;
+      await restored.enroll();
+      expect(api.publicKey, key);
+      expect(api.issues, 1);
+      expect(restored.trusted, isTrue);
+      expect(restored.verifiedPeerIds, isEmpty);
+    },
+  );
+
+  for (final decision in ['verified', 'declined']) {
+    test(
+      'Legacy vault with $decision backup keeps the approved pair',
+      () async {
+        await pair();
+        final saved = jsonDecode(vault.data!) as Map<String, dynamic>;
+        expect(saved, isNot(contains('backup')));
+        vault.data = jsonEncode({...saved, 'backup': decision});
+        final restored = session();
+        expect(await restored.restoreForQueue(), isTrue);
+        expect(restored.verifiedPeerIds, [_there]);
+        await restored.restore();
+        await restored.refreshDevices();
+        expect(restored.trusted, isTrue);
+        expect(restored.verifiedPeerIds, [_there]);
+        final updated = jsonDecode(vault.data!) as Map<String, dynamic>;
+        expect(updated, isNot(contains('backup')));
+        expect(updated['seed'], saved['seed']);
+        expect(updated['pins'], saved['pins']);
+        expect(updated['approved'], saved['approved']);
+      },
+    );
+  }
 
   test(
     'A locked vault blocks publishing the key and restoring saved credentials',
     () async {
       vault.locked = true;
-      await expectLater(
-        current.enroll(BackupDecision.verified),
-        throwsA(VaultFailure.inaccessible),
-      );
+      await expectLater(current.enroll(), throwsA(VaultFailure.inaccessible));
       expect(api.enrollments, 0);
       expect(api.issues, 0);
       expect(current.enrolled, isFalse);
@@ -458,7 +513,7 @@ void main() {
       );
       expect(api.rotations, 0);
       vault.locked = false;
-      await current.enroll(BackupDecision.verified);
+      await current.enroll();
       expect(api.enrollments, 1);
       expect(current.trusted, isTrue);
     },
@@ -472,7 +527,7 @@ void main() {
         trusted: false,
       );
       api.peer = before;
-      await current.enroll(BackupDecision.declined);
+      await current.enroll();
       final code = await current.comparison(before);
       final other = (code.startsWith('0') ? '1' : '0') + code.substring(1);
       await expectLater(
@@ -504,7 +559,7 @@ void main() {
         trusted: false,
       );
       api.peer = peer;
-      await current.enroll(BackupDecision.verified);
+      await current.enroll();
       final code = await current.comparison(peer);
       vault.readOnly = true;
       await expectLater(
@@ -531,7 +586,7 @@ void main() {
       api
         ..trusted = false
         ..peer = peer;
-      await current.enroll(BackupDecision.verified);
+      await current.enroll();
       expect(current.trusted, isFalse);
       expect(api.issues, 0);
       await expectLater(
@@ -551,7 +606,7 @@ void main() {
       final wrongOrigin = _NoRelay(Uri.https('another.invalid'));
       final peer = _peer((await DeviceKeys.generate()).publicKey);
       api.peer = peer;
-      await current.enroll(BackupDecision.verified);
+      await current.enroll();
       Future<void> reject(_NoRelay client) async {
         await expectLater(
           current.connect(client, _there, saveIncoming: (_, _) async => false),
@@ -572,7 +627,7 @@ void main() {
   );
 
   test('Concurrent restores share exactly one rotation and persist only the replacement', () async {
-    await current.enroll(BackupDecision.declined);
+    await current.enroll();
     final fresh = session();
     final first = fresh.restore();
     final second = fresh.restore();
@@ -592,7 +647,7 @@ void main() {
   test(
     'A late rotation cannot restore credentials cleared during logout',
     () async {
-      await current.enroll(BackupDecision.declined);
+      await current.enroll();
       final fresh = session();
       final barrier = api.barrier = Completer<void>();
       final lateGrant = fresh.restore();
@@ -608,7 +663,7 @@ void main() {
   );
 
   test('A different server origin cannot receive saved credentials', () async {
-    await current.enroll(BackupDecision.verified);
+    await current.enroll();
     final saved = vault.data;
     await expectLater(
       session(Uri.https('different.invalid')).restore(),
@@ -621,7 +676,7 @@ void main() {
   test(
     'A vault write retry does not replay a consumed refresh token',
     () async {
-      await current.enroll(BackupDecision.verified);
+      await current.enroll();
       final fresh = session();
       vault.readOnly = true;
       await expectLater(fresh.restore(), throwsA(VaultFailure.inaccessible));
@@ -635,7 +690,7 @@ void main() {
   );
 
   test('A changed profile or device during renewal never replaces local credentials', () async {
-    await current.enroll(BackupDecision.verified);
+    await current.enroll();
     final saved = vault.data;
     for (final bad in [_grant(profile: _there), _grant(id: _there)]) {
       api.nextGrant = bad;
@@ -652,7 +707,7 @@ void main() {
     () async {
       final peer = _peer((await DeviceKeys.generate()).publicKey);
       api.peer = peer;
-      await current.enroll(BackupDecision.verified);
+      await current.enroll();
       await current.confirm(peer, await current.comparison(peer));
       final auth = _NoRelay(_origin);
       api.revoked = true;

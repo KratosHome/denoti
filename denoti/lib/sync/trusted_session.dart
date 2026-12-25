@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'auth_client.dart';
 import 'relay_client.dart';
-import 'sync_exchange.dart';
 import 'trust_client.dart';
 
 enum VaultFailure implements Exception { inaccessible }
@@ -19,7 +18,6 @@ typedef _QueueTrust = ({
 typedef _Saved = ({
   Map<String, dynamic> data,
   DeviceKeys? keys,
-  BackupDecision backup,
   Map<String, String> pins,
   _QueueTrust? queue,
 });
@@ -39,12 +37,12 @@ class TrustedSession {
   AuthResult? _grant;
   String? _refresh;
   DeviceKeys? _keys;
-  BackupDecision _backup = BackupDecision.pending;
   Map<String, String> _pins = {};
   List<TrustDevice> _devices = [];
   _QueueTrust? _queue;
   bool _allowLocalRestore = true;
   Future<AuthResult?>? _restoring;
+  Future<void>? _enrolling;
   bool _needsSave = false;
   int _generation = 0;
 
@@ -60,6 +58,9 @@ class TrustedSession {
   TrustDevice? get current =>
       _devices.where((d) => d.id == deviceId).firstOrNull;
   bool get enrolled => _keys != null;
+  // A persisted refresh grant distinguishes an existing device (possibly
+  // switched off by its owner) from a new login still awaiting approval.
+  bool get awaitingApproval => _grant != null && _refresh == null;
   bool get trusted => current?.trusted == true && _refresh != null;
   bool get canLink =>
       _grant != null && (trusted || !_devices.any((d) => d.trusted));
@@ -75,12 +76,12 @@ class TrustedSession {
     _grant = grant;
     _refresh = null;
     _keys = null;
-    _backup = BackupDecision.pending;
+    _enrolling = null;
     _pins = {};
     _devices = [];
   }
 
-  /// Keep the original server expiry. Signing in never registers a device.
+  /// Persist the original server expiry before starting device registration.
   Future<void> rememberLogin(AuthResult grant) async {
     begin(grant);
     final generation = _generation;
@@ -134,7 +135,6 @@ class TrustedSession {
                 if (peer.appRules) 'appRules': true,
               },
           ],
-          'backup': _backup.name,
           if (_refresh != null)
             'refreshToken': _refresh
           else ...{
@@ -163,18 +163,16 @@ class TrustedSession {
             ..remove('kind')
             ..remove('origin'),
           keys: null,
-          backup: BackupDecision.pending,
           pins: <String, String>{},
           queue: null,
         );
       }
       if (data['v'] != 1) throw const FormatException();
       final keys = await DeviceKeys.restore(data['seed'] as String);
-      final decision = BackupDecision.values.byName(data['backup'] as String);
+      // An older v1 record may be written back after a failed renewal.
+      data.remove('backup');
       final pins = Map<String, String>.from(data['pins'] as Map);
-      if (!decision.allowsConnection ||
-          data['profileId'] is! String ||
-          data['deviceId'] is! String) {
+      if (data['profileId'] is! String || data['deviceId'] is! String) {
         throw const FormatException();
       }
       final approved = <String, TrustDevice>{};
@@ -205,13 +203,7 @@ class TrustedSession {
               keys: keys,
               approved: approved,
             );
-      return (
-        data: data,
-        keys: keys,
-        backup: decision,
-        pins: pins,
-        queue: queue,
-      );
+      return (data: data, keys: keys, pins: pins, queue: queue);
     });
   }
 
@@ -288,7 +280,6 @@ class TrustedSession {
     }
     begin(grant);
     _keys = saved.keys;
-    _backup = saved.backup;
     _pins = saved.pins;
     _queue = saved.queue;
     _refresh = fresh;
@@ -301,23 +292,37 @@ class TrustedSession {
     return grant;
   }
 
-  Future<void> enroll(BackupDecision decision) async {
-    if (_grant == null) throw AuthFailure.unauthorized;
-    if (!decision.allowsConnection) {
-      throw StateError('Backup decision required');
+  Future<void> enroll() {
+    final generation = _generation;
+    return _enrolling ??= _enroll().whenComplete(() {
+      if (generation == _generation) _enrolling = null;
+    });
+  }
+
+  Future<void> _enroll() async {
+    final grant = _active;
+    final previous = _keys;
+    if (previous == null) {
+      // A failed provider login must not replace a different device's key.
+      final saved = await _readVault();
+      if (saved != null &&
+          (saved.keys != null || saved.data['sessionId'] != grant.sessionId)) {
+        throw VaultFailure.inaccessible;
+      }
+      final keys = await DeviceKeys.generate();
+      if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
+      _keys = keys;
     }
-    final previous = (keys: _keys, backup: _backup);
-    _backup = decision;
-    _keys ??= await DeviceKeys.generate();
     // Fail before publishing the key if this device cannot keep it securely.
     try {
       await _persist();
     } on VaultFailure {
-      _keys = previous.keys;
-      _backup = previous.backup;
+      if (identical(_grant, grant)) _keys = previous;
       rethrow;
     }
+    if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
     await api.enroll(_token, _keys!.publicKey);
+    if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
     await refreshDevices();
   }
 
@@ -375,7 +380,7 @@ class TrustedSession {
 
   bool _updateQueue(List<TrustDevice> devices) {
     final approved = <String, TrustDevice>{
-      if (_refresh != null && _backup.allowsConnection)
+      if (_refresh != null)
         for (final d in devices)
           if (d.id != deviceId && d.trusted && verified(d)) d.id: d,
     };
@@ -400,8 +405,7 @@ class TrustedSession {
   }
 
   void _checkPeer(TrustDevice peer) {
-    if (!_backup.allowsConnection ||
-        _keys == null ||
+    if (_keys == null ||
         current == null ||
         (!trusted && !peer.trusted) ||
         !peers.any(
@@ -478,7 +482,7 @@ class TrustedSession {
     _keys = null;
     _pins.clear();
     _devices = [];
-    _backup = BackupDecision.pending;
+    _enrolling = null;
     await _secure(vault.clear);
   }
 
@@ -580,7 +584,6 @@ class TrustedSession {
           .connect(
             routes.first,
             peers: routes.skip(1).toList(growable: false),
-            backup: _backup,
             queuedDelivery: queuedDelivery,
             active: valid,
             onPresence: onPresence,
@@ -614,7 +617,7 @@ class TrustedSession {
     _checkPeer(peer);
     final relay = await _relay(queue, peer, saveIncoming);
     try {
-      await auth.session(_token).connect(relay, backup: _backup);
+      await auth.session(_token).connect(relay);
       if (queue != _readyQueue) throw AuthFailure.conflict;
       return relay;
     } on Object {

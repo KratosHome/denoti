@@ -69,7 +69,7 @@ class StringsJa extends Strings {
   String get authLocal => 'ローカルモード';
 
   @override
-  String get authLocalInfo => '登録なしで日記を使えます。ログインしても同期は有効にならず、日記の内容も送信されません。';
+  String get authLocalInfo => 'ログインすると、確認済みのデバイス間で日記の追加・編集・削除が自動的に同期されます。';
 
   @override
   String get authUnavailable => 'このバージョンでは、ログイン機能はまだ設定されていません。';
@@ -125,13 +125,13 @@ class StringsJa extends Strings {
 
   @override
   String get authSessionHint =>
-      'ログインの有効期間は最長1時間です。さらに長くログイン状態を保つには、このデバイスを信頼済みとして登録してください。';
+      'アカウントでデバイスの状態を確認してください。新しいデバイスを追加するには、両方の画面のコードを照合してください。';
 
   @override
   String get trustTitle => '信頼できるデバイス';
 
   @override
-  String get trustStart => 'このデバイスを接続';
+  String get trustStart => '再接続';
 
   @override
   String get trustIntro =>
@@ -187,9 +187,6 @@ class StringsJa extends Strings {
 
   @override
   String get trustVaultError => '安全なストレージを利用できません。デバイスのロックを解除して、もう一度お試しください。';
-
-  @override
-  String get trustBackup => 'このデバイスではまだ暗号化バックアップを利用できません。バックアップなしで接続しますか？';
 
   @override
   String get trustLinked => 'コード照合済み';
@@ -360,7 +357,7 @@ class StringsJa extends Strings {
 
   @override
   String get backupIntro =>
-      '別のデバイスを接続する前に、日記をバックアップしましょう。Denoti はこのデバイスにのみバックアップを保存し、日記の内容を変更せずに復元できるか確認します。';
+      '暗号化された日記のバックアップはこのデバイスにのみ保存されます。ログインせずに検証でき、日記の内容は変わりません。';
 
   @override
   String get backupPasswordHint =>
@@ -377,9 +374,6 @@ class StringsJa extends Strings {
 
   @override
   String get backupVerify => '復元できるか確認';
-
-  @override
-  String get backupSkip => 'バックアップせずに続ける';
 
   @override
   String get backupSuccess => '復元できることを確認しました。日記の内容は変更されていません。';

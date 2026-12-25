@@ -73,7 +73,7 @@ class StringsTh extends Strings {
 
   @override
   String get authLocalInfo =>
-      'คุณใช้ไดอารีได้โดยไม่ต้องลงทะเบียน การลงชื่อเข้าใช้จะไม่เปิดการซิงค์หรือส่งบันทึกของคุณ';
+      'เมื่อคุณลงชื่อเข้าใช้ Denoti จะซิงค์การเพิ่ม แก้ไข และลบบันทึกระหว่างอุปกรณ์ที่ยืนยันแล้วโดยอัตโนมัติ';
 
   @override
   String get authUnavailable => 'เวอร์ชันนี้ยังไม่ได้ตั้งค่าการลงชื่อเข้าใช้';
@@ -132,13 +132,13 @@ class StringsTh extends Strings {
 
   @override
   String get authSessionHint =>
-      'เซสชันนี้มีอายุสูงสุด 1 ชั่วโมง หากต้องการคงสถานะลงชื่อเข้าใช้ไว้นานขึ้น ให้ยืนยันว่าคุณเชื่อถืออุปกรณ์นี้';
+      'ตรวจสอบสถานะอุปกรณ์ในบัญชีของคุณ หากต้องการเพิ่มอุปกรณ์ใหม่ ให้เปรียบเทียบรหัสบนหน้าจอทั้งสองเครื่อง';
 
   @override
   String get trustTitle => 'อุปกรณ์ที่เชื่อถือได้';
 
   @override
-  String get trustStart => 'เชื่อมต่ออุปกรณ์นี้';
+  String get trustStart => 'ลองเชื่อมต่ออีกครั้ง';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsTh extends Strings {
   @override
   String get trustVaultError =>
       'พื้นที่จัดเก็บข้อมูลที่ปลอดภัยไม่พร้อมใช้งาน โปรดปลดล็อกอุปกรณ์แล้วลองอีกครั้ง';
-
-  @override
-  String get trustBackup =>
-      'อุปกรณ์นี้ยังไม่รองรับการสำรองข้อมูลแบบเข้ารหัส ต้องการเชื่อมต่อโดยไม่สำรองข้อมูลไหม';
 
   @override
   String get trustLinked => 'เทียบรหัสแล้ว';
@@ -381,7 +377,7 @@ class StringsTh extends Strings {
 
   @override
   String get backupIntro =>
-      'สำรองข้อมูลไดอารีก่อนเชื่อมต่ออุปกรณ์อีกเครื่อง Denoti จะเก็บข้อมูลสำรองไว้ในเครื่องนี้เท่านั้น และตรวจสอบว่ากู้คืนได้โดยไม่เปลี่ยนแปลงบันทึกของคุณ';
+      'ข้อมูลสำรองของบันทึกประจำวันที่เข้ารหัสจะเก็บไว้ในอุปกรณ์นี้เท่านั้น คุณตรวจสอบข้อมูลสำรองได้โดยไม่ต้องลงชื่อเข้าใช้ และบันทึกจะไม่เปลี่ยนแปลง';
 
   @override
   String get backupPasswordHint =>
@@ -399,9 +395,6 @@ class StringsTh extends Strings {
 
   @override
   String get backupVerify => 'ตรวจสอบการกู้คืน';
-
-  @override
-  String get backupSkip => 'ดำเนินการต่อโดยไม่สำรองข้อมูล';
 
   @override
   String get backupSuccess =>

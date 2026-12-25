@@ -84,16 +84,15 @@ class _Status {
           s.authLocalInfo,
         );
       }
-      return line(
-        s.settingsOff,
-        Icons.sync_disabled_rounded,
-        p.muted,
-        channel == null
-            ? s.authSessionHint
-            : status!.hasPeers
-            ? s.authLocalInfo
-            : s.syncNeedsPeer,
-      );
+      if (channel == null) {
+        return line(
+          s.syncWaiting,
+          Icons.devices_rounded,
+          p.gold,
+          s.authSessionHint,
+        );
+      }
+      return line(s.settingsOff, Icons.sync_disabled_rounded, p.muted);
     }
     if (!status!.hasPeers) {
       return line(

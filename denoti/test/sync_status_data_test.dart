@@ -227,11 +227,7 @@ void main() {
     () async {
       await sync.saveArea(_reading);
       final peer = _LivePeer(mac);
-      Future<int> flush() => outbox.flush(
-        peer,
-        senderOnline: () => true,
-        backup: BackupDecision.verified,
-      );
+      Future<int> flush() => outbox.flush(peer, senderOnline: () => true);
       expect(await flush(), 0);
       expect(sync.deliveryStats.lastExchangeAt, isNull);
       peer.acknowledge = true;

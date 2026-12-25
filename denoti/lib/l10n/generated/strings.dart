@@ -247,7 +247,7 @@ abstract class Strings {
   /// No description provided for @authLocalInfo.
   ///
   /// In en, this message translates to:
-  /// **'You can use your journal without signing up. Signing in won’t turn on sync or send your entries.'**
+  /// **'When you sign in, Denoti automatically syncs entries, edits and deletions across verified devices.'**
   String get authLocalInfo;
 
   /// No description provided for @authUnavailable.
@@ -349,7 +349,7 @@ abstract class Strings {
   /// No description provided for @authSessionHint.
   ///
   /// In en, this message translates to:
-  /// **'This sign-in lasts up to an hour. Trust this device to stay signed in longer.'**
+  /// **'Check the device status in your account. To add a new device, compare the codes on both screens.'**
   String get authSessionHint;
 
   /// No description provided for @trustTitle.
@@ -361,7 +361,7 @@ abstract class Strings {
   /// No description provided for @trustStart.
   ///
   /// In en, this message translates to:
-  /// **'Connect this device'**
+  /// **'Retry connection'**
   String get trustStart;
 
   /// No description provided for @trustIntro.
@@ -465,12 +465,6 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Secure storage is unavailable. Unlock your device and try again.'**
   String get trustVaultError;
-
-  /// No description provided for @trustBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Encrypted backups aren’t available on this device yet. Connect without a backup?'**
-  String get trustBackup;
 
   /// No description provided for @trustLinked.
   ///
@@ -799,7 +793,7 @@ abstract class Strings {
   /// No description provided for @backupIntro.
   ///
   /// In en, this message translates to:
-  /// **'Back up your journal before connecting another device. Denoti will keep the backup on this device only and test recovery without changing your entries.'**
+  /// **'Your encrypted journal backup stays on this device. You can verify it without signing in or changing your entries.'**
   String get backupIntro;
 
   /// No description provided for @backupPasswordHint.
@@ -831,12 +825,6 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Test recovery'**
   String get backupVerify;
-
-  /// No description provided for @backupSkip.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue without a backup'**
-  String get backupSkip;
 
   /// No description provided for @backupSuccess.
   ///

@@ -68,7 +68,7 @@ class StringsZh extends Strings {
   String get authLocal => '本地模式';
 
   @override
-  String get authLocalInfo => '无需注册即可使用日记。登录不会开启同步，也不会发送你的日记内容。';
+  String get authLocalInfo => '登录后，Denoti 会在已验证的设备之间自动同步日记的新增、修改和删除操作。';
 
   @override
   String get authUnavailable => '此版本尚未配置登录功能。';
@@ -121,13 +121,13 @@ class StringsZh extends Strings {
   String get authSignOutError => '无法结束服务器上的会话。请检查网络连接后重试。';
 
   @override
-  String get authSessionHint => '本次登录最多可保持一小时。若要延长登录时间，请将此设备设为受信任的设备。';
+  String get authSessionHint => '请在账户中查看设备状态。添加新设备时，请核对两台设备屏幕上的验证码。';
 
   @override
   String get trustTitle => '受信任的设备';
 
   @override
-  String get trustStart => '连接此设备';
+  String get trustStart => '重新连接';
 
   @override
   String get trustIntro => '第一台设备会自动设为受信任的设备。添加其他设备时，请核对两台设备上的验证码。';
@@ -179,9 +179,6 @@ class StringsZh extends Strings {
 
   @override
   String get trustVaultError => '安全存储不可用。请解锁设备后重试。';
-
-  @override
-  String get trustBackup => '此设备暂不支持加密备份。要在不备份的情况下连接吗？';
 
   @override
   String get trustLinked => '验证码已核对';
@@ -349,8 +346,7 @@ class StringsZh extends Strings {
   String get backupTitle => '加密备份';
 
   @override
-  String get backupIntro =>
-      '连接其他设备前，请先备份日记。Denoti 只会将备份保存在这台设备上，并在不改动日记内容的情况下验证能否恢复。';
+  String get backupIntro => '加密的日记备份仅保存在此设备上。无需登录即可验证备份，验证不会更改日记内容。';
 
   @override
   String get backupPasswordHint =>
@@ -367,9 +363,6 @@ class StringsZh extends Strings {
 
   @override
   String get backupVerify => '验证能否恢复';
-
-  @override
-  String get backupSkip => '不备份，继续';
 
   @override
   String get backupSuccess => '已确认可以恢复，日记内容未改动。';

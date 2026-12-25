@@ -72,7 +72,7 @@ class StringsNl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Je kunt je dagboek zonder registratie gebruiken. Als je inlogt, wordt synchronisatie niet ingeschakeld en worden je berichten niet verzonden.';
+      'Als je inlogt, synchroniseert Denoti automatisch nieuwe, gewijzigde en verwijderde berichten tussen geverifieerde apparaten.';
 
   @override
   String get authUnavailable =>
@@ -132,13 +132,13 @@ class StringsNl extends Strings {
 
   @override
   String get authSessionHint =>
-      'Je sessie duurt maximaal een uur. Bevestig dat je dit apparaat vertrouwt om langer ingelogd te blijven.';
+      'Controleer de apparaatstatus in je account. Vergelijk de codes op beide schermen om een nieuw apparaat toe te voegen.';
 
   @override
   String get trustTitle => 'Vertrouwde apparaten';
 
   @override
-  String get trustStart => 'Dit apparaat verbinden';
+  String get trustStart => 'Opnieuw verbinden';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsNl extends Strings {
   @override
   String get trustVaultError =>
       'Beveiligde opslag is niet beschikbaar. Ontgrendel je apparaat en probeer het opnieuw.';
-
-  @override
-  String get trustBackup =>
-      'Versleutelde back-ups zijn nog niet beschikbaar op dit apparaat. Verbinden zonder back-up?';
 
   @override
   String get trustLinked => 'Code gecontroleerd';
@@ -384,7 +380,7 @@ class StringsNl extends Strings {
 
   @override
   String get backupIntro =>
-      'Maak een back-up van je dagboek voordat je een ander apparaat koppelt. Denoti bewaart de back-up alleen op dit apparaat en test het herstel zonder je berichten te wijzigen.';
+      'Je versleutelde dagboekback-up blijft op dit apparaat. Je kunt de back-up controleren zonder in te loggen of je berichten te wijzigen.';
 
   @override
   String get backupPasswordHint =>
@@ -402,9 +398,6 @@ class StringsNl extends Strings {
 
   @override
   String get backupVerify => 'Herstel testen';
-
-  @override
-  String get backupSkip => 'Doorgaan zonder back-up';
 
   @override
   String get backupSuccess =>

@@ -72,7 +72,7 @@ class StringsPt extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Você pode usar o diário sem se cadastrar. Entrar na conta não ativa a sincronização nem envia suas entradas.';
+      'Ao entrar na conta, o Denoti sincroniza automaticamente as entradas, edições e exclusões entre os dispositivos verificados.';
 
   @override
   String get authUnavailable =>
@@ -132,13 +132,13 @@ class StringsPt extends Strings {
 
   @override
   String get authSessionHint =>
-      'Esta sessão dura até uma hora. Para mantê-la ativa por mais tempo, confirme que você confia neste dispositivo.';
+      'Confira o status do dispositivo na sua conta. Para adicionar um dispositivo, compare os códigos nas duas telas.';
 
   @override
   String get trustTitle => 'Dispositivos confiáveis';
 
   @override
-  String get trustStart => 'Conectar este dispositivo';
+  String get trustStart => 'Tentar conectar novamente';
 
   @override
   String get trustIntro =>
@@ -198,10 +198,6 @@ class StringsPt extends Strings {
   @override
   String get trustVaultError =>
       'O armazenamento seguro não está disponível. Desbloqueie o dispositivo e tente novamente.';
-
-  @override
-  String get trustBackup =>
-      'O backup criptografado ainda não está disponível neste dispositivo. Conectar sem backup?';
 
   @override
   String get trustLinked => 'Código verificado';
@@ -382,7 +378,7 @@ class StringsPt extends Strings {
 
   @override
   String get backupIntro =>
-      'Faça um backup do diário antes de conectar outro dispositivo. O Denoti vai salvar o backup apenas neste dispositivo e testar a restauração sem alterar suas entradas.';
+      'O backup criptografado do diário fica apenas neste dispositivo. Você pode verificá-lo sem entrar na conta nem alterar suas entradas.';
 
   @override
   String get backupPasswordHint =>
@@ -400,9 +396,6 @@ class StringsPt extends Strings {
 
   @override
   String get backupVerify => 'Testar restauração';
-
-  @override
-  String get backupSkip => 'Continuar sem backup';
 
   @override
   String get backupSuccess =>

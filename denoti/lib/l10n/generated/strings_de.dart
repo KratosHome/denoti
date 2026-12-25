@@ -72,7 +72,7 @@ class StringsDe extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Du kannst dein Tagebuch ohne Registrierung nutzen. Bei der Anmeldung wird die Synchronisierung nicht aktiviert und es werden keine Einträge übertragen.';
+      'Nach der Anmeldung synchronisiert Denoti Einträge, Änderungen und Löschungen automatisch zwischen bestätigten Geräten.';
 
   @override
   String get authUnavailable =>
@@ -133,13 +133,13 @@ class StringsDe extends Strings {
 
   @override
   String get authSessionHint =>
-      'Deine Sitzung dauert höchstens eine Stunde. Bestätige, dass du diesem Gerät vertraust, um länger angemeldet zu bleiben.';
+      'Prüfe den Gerätestatus in deinem Konto. Um ein neues Gerät hinzuzufügen, vergleiche die Codes auf beiden Bildschirmen.';
 
   @override
   String get trustTitle => 'Vertrauenswürdige Geräte';
 
   @override
-  String get trustStart => 'Dieses Gerät verbinden';
+  String get trustStart => 'Erneut verbinden';
 
   @override
   String get trustIntro =>
@@ -199,10 +199,6 @@ class StringsDe extends Strings {
   @override
   String get trustVaultError =>
       'Der sichere Speicher ist nicht verfügbar. Entsperre dein Gerät und versuche es erneut.';
-
-  @override
-  String get trustBackup =>
-      'Auf diesem Gerät sind verschlüsselte Sicherungen noch nicht verfügbar. Ohne Sicherung verbinden?';
 
   @override
   String get trustLinked => 'Code überprüft';
@@ -385,7 +381,7 @@ class StringsDe extends Strings {
 
   @override
   String get backupIntro =>
-      'Erstelle ein Backup deines Tagebuchs, bevor du ein weiteres Gerät verbindest. Denoti speichert es nur auf diesem Gerät und testet die Wiederherstellung, ohne deine Einträge zu ändern.';
+      'Das verschlüsselte Backup deines Tagebuchs bleibt auf diesem Gerät. Du kannst es ohne Anmeldung prüfen. Deine Einträge bleiben dabei unverändert.';
 
   @override
   String get backupPasswordHint =>
@@ -403,9 +399,6 @@ class StringsDe extends Strings {
 
   @override
   String get backupVerify => 'Wiederherstellung testen';
-
-  @override
-  String get backupSkip => 'Ohne Backup fortfahren';
 
   @override
   String get backupSuccess =>

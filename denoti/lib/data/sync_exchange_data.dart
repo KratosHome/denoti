@@ -102,9 +102,9 @@ class _ExchangeData {
     ''');
   }
 
-  void activate() {
+  void activate({required bool waitForPeer}) {
     if (enabled && queuedDelivery) return;
-    if (owner._closed || owner._peers().isEmpty) {
+    if (owner._closed || (!waitForPeer && owner._peers().isEmpty)) {
       throw StateError('No verified devices');
     }
     if (enabled) {

@@ -22,11 +22,19 @@
 `$назва` і `/назва`. Перед роботою прочитай `SKILL.md` вибраного скілу.
 Якщо файл відсутній, повідом про це й продовжуй за правилами проєкту.
 Для спільного інтерфейсу враховуй усі платформи, яких стосується зміна.
+Для аудиту застосунку використовуй [план перевірки Denoti](docs/skills-audit.md).
+Для окремої зміни обирай доречні сценарії з плану.
 
 ### Flutter та мобільний дизайн
 
 Інструкції розташовані в `denoti/.agents/skills/<назва>/SKILL.md`.
 
+- `visual-design-foundations` — для перевірки типографіки, ієрархії,
+  контрасту, відступів та іконок. Зіставляй їх із темами Denoti.
+  Приклади CSS і Tailwind використовуй лише як орієнтир.
+- `flutter-ui-design` — для композиції екрана та його станів у Flutter.
+  Використовуй наявні `AppTheme` і спільні компоненти. Порівнюй вигляд до
+  та після зміни на однакових тестових даних, зокрема з довгим текстом.
 - `flutter-add-widget-test` — для змін поведінки UI й виправлень багів.
   Відтвори помилку тестом, перевір результат дії користувача й запусти
   відповідний `flutter test` з каталогу `denoti/`. Для форм перевіряй
@@ -46,6 +54,21 @@
 
 Відрізняй результати віджет-тестів від перевірок на фізичних пристроях.
 
+### Узгодження дизайну та Figma
+
+1. Спочатку врахуй поточне завдання користувача, потім затверджений дизайн
+   Denoti. Під час аудиту фіксуй розбіжності. Новий стиль спочатку покажи
+   у Figma або прев’ю, а в застосунок перенось після погодження.
+2. Спільні кольори, типографіку й відступи звіряй із дизайн-системою.
+   Для жестів, навігації та доступності застосовуй правила цільової ОС.
+   Якщо зразок заважає доступності, зафіксуй проблему й запропонуй
+   найменшу зміну, яка її усуває.
+3. Для роботи у Figma використовуй підключені інструкції `figma-use`.
+   Для змінних, стилів і варіантів компонентів додавай `figma-generate-library`,
+   для складання екранів — `figma-generate-design`. Якщо потрібні обидва
+   результати, спочатку узгодь компоненти, потім збери з них екран.
+   Використовуй вигадані записи. Позначай локальне прев’ю окремо від змін у Figma.
+
 ### Fastify
 
 Для маршрутів, схем, авторизації й обробки помилок у `backend/` читай
@@ -60,6 +83,7 @@
 з `LICENSE` репозиторію до папки скілу з назвою з `SKILL.md`.
 Перед оновленням переглянь зміни інструкцій і допоміжних файлів.
 
-- [flutter/agent-plugins](https://github.com/flutter/agent-plugins/tree/4525385100af3536abbe04230bcf2fea265ae56d/skills) — три каталоги `flutter-*`, перелічені вище.
-- [wshobson/agents](https://github.com/wshobson/agents/tree/a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5/plugins/ui-design/skills/mobile-android-design) — `mobile-android-design`.
+- [flutter/agent-plugins](https://github.com/flutter/agent-plugins/tree/4525385100af3536abbe04230bcf2fea265ae56d/skills) — `flutter-add-widget-test`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`.
+- [wshobson/agents](https://github.com/wshobson/agents/tree/a9ef5575c0232ded3cc5fcdce09bc4cef249d1b5/plugins/ui-design/skills) — `mobile-android-design` і `visual-design-foundations`.
+- [thienqo/flutter-skills](https://github.com/thienqo/flutter-skills/tree/a696db8a7768d37c47a3f7d63d8dbf083ddc8b47/skills/flutter-ui-design) — `flutter-ui-design`.
 - [mcollina/skills](https://github.com/mcollina/skills/tree/80b0da77af6efaed18e8741d9905cac5b95ead08/skills/fastify) — `fastify-best-practices`.

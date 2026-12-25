@@ -42,7 +42,7 @@ export interface QueueStore {
 
 export interface TrustStore extends AuthStore, QueueStore {
   trustDevices(auth: Principal, appRules: boolean): Promise<TrustDevice[]>;
-  enroll(auth: Principal, publicKey: string): Promise<boolean>;
+  enroll(auth: Principal, publicKey: string, mode?: 'manual' | 'account'): Promise<boolean>;
   approve(auth: Principal, deviceId: string, publicKey: string): Promise<boolean>;
   trusted(auth: Principal): Promise<boolean>;
   renew(auth: Principal): Promise<string | null>;
@@ -280,16 +280,18 @@ export class PostgresStore implements TrustStore {
       ({ id, platform, publicKey: public_key.toString('base64url'), trusted, appRules: app_rules }));
   }
 
-  async enroll(auth: Principal, publicKey: string) {
+  async enroll(auth: Principal, publicKey: string, mode: 'manual' | 'account' = 'manual') {
     if (!isDevicePublicKey(publicKey)) return false;
     const key = Buffer.from(publicKey, 'base64url');
     return transaction(this.pool, async client => {
       if (!await authorize(client, auth, false)) return false;
-      const bootstrap = !await hasTrustedDevice(client, auth.profileId);
+      // Only the current, authenticated session can enroll its own immutable key.
+      // Legacy requests still require approval after the first device.
+      const trustNow = mode === 'account' || !await hasTrustedDevice(client, auth.profileId);
       const result = await client.query(`
         UPDATE denoti.devices d
            SET public_key = $3,
-               trusted_at = CASE WHEN $4 THEN statement_timestamp() ELSE d.trusted_at END,
+               trusted_at = CASE WHEN $4 THEN COALESCE(d.trusted_at, statement_timestamp()) ELSE d.trusted_at END,
                pending_until = CASE
                  WHEN $4 OR d.trusted_at IS NOT NULL THEN NULL
                  WHEN d.pending_until > statement_timestamp() THEN d.pending_until
@@ -300,7 +302,7 @@ export class PostgresStore implements TrustStore {
              SELECT 1 FROM denoti.devices other
               WHERE other.profile_id = $1 AND other.id <> $2 AND other.public_key = $3
            )
-      `, [auth.profileId, auth.deviceId, key, bootstrap]);
+      `, [auth.profileId, auth.deviceId, key, trustNow]);
       return result.rowCount === 1;
     });
   }

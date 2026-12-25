@@ -15,13 +15,13 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.8.0');
+  assert.equal(api.info.version, '1.9.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
     '/v1/auth/providers', '/v1/auth/start', '/v1/devices', '/v1/me', '/v1/session',
     '/v1/session/refresh-token', '/v1/session/rotate', '/v1/sync', '/v1/trust',
-    '/v1/trust/approve', '/v1/trust/{deviceId}', '/v2/sync',
+    '/v1/trust/account', '/v1/trust/approve', '/v1/trust/{deviceId}', '/v2/sync',
   ]);
   assert.deepEqual(api.paths?.['/healthz']?.get?.security, []);
   for (const path of ['/v1/sync', '/v2/sync']) {
@@ -191,7 +191,7 @@ test('sync analytics has a write-only anonymous contract with three closed field
 
 test('trusted device endpoints expose only public keys, never local secrets or comparison codes', () => {
   const paths = api.paths!;
-  for (const operation of [paths['/v1/trust']?.post, paths['/v1/trust/approve']?.post,
+  for (const operation of [paths['/v1/trust']?.post, paths['/v1/trust/account']?.post, paths['/v1/trust/approve']?.post,
     paths['/v1/trust/{deviceId}']?.delete, paths['/v1/me']?.delete]) {
     assert.ok(operation);
     assert.ok(operation.responses?.['204']);
@@ -206,16 +206,22 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   const header = paths['/v1/trust']?.get?.parameters?.[0];
   assert.ok(header && 'name' in header && header.name === 'X-Denoti-Sync-Features' &&
     header.in === 'header' && !header.required && header.example === 'app-rules-v1');
+  const syncHeader = paths['/v1/trust']?.get?.parameters?.[1];
+  assert.ok(syncHeader && 'name' in syncHeader && syncHeader.name === 'X-Denoti-Account-Sync' &&
+    syncHeader.in === 'header' && !syncHeader.required && syncHeader.example === 'v1');
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
   const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
   assert.ok(devices({ devices: [entry] }));
   assert.ok(devices({ devices: [{ ...entry, appRules: true }] }));
+  assert.ok(devices({ devices: [{ ...entry, trusted: true, appRules: false, accountSync: true }] }));
+  assert.ok(!devices({ devices: [{ ...entry, accountSync: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, appRules: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, privateKey: publicKey }] }));
   assert.ok(!devices({ devices: [{ ...entry, trusted: 1 }] }));
   assert.ok(!schema('Devices')({ devices: [entry] }));
-  for (const [path, fields] of [['/v1/trust', { publicKey }], ['/v1/trust/approve', { deviceId, publicKey }]] as const) {
+  for (const [path, fields] of [['/v1/trust', { publicKey }], ['/v1/trust/account', { publicKey }],
+    ['/v1/trust/approve', { deviceId, publicKey }]] as const) {
     const operation = paths[path]?.post;
     assert.ok(operation?.responses?.['409']);
     const body = operation.requestBody;

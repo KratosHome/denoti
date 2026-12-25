@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.8.0
+  version: 1.9.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -18,8 +18,9 @@ info:
     мають спільний ліміт 120 запитів за хвилину з однієї IP-адреси до перевірки
     сесії. Для керування довірою додатково діє ліміт 60 запитів за хвилину.
     Тіла JSON приймають лише маршрути, де вказано requestBody для application/json.
-    Успішний вхід не надає автоматичного доступу до синхронізації. Спочатку
-    зареєструйте відкритий ключ пристрою й перевірте його статус через GET /v1/trust.
+    Після входу застосунок автоматично реєструє відкритий ключ поточного
+    пристрою через POST /v1/trust/account. Сумісні пристрої одного профілю
+    знаходять одне одного через GET /v1/trust без ручної звірки кодів.
 security:
   - session: []
 paths:
@@ -292,17 +293,28 @@ paths:
       description: |
         Доступно після входу, зокрема пристрою, що очікує підтвердження.
         У списку є активні довірені пристрої й незавершені запити з чинним
-        строком підтвердження. Код звірки обчислюється локально.
+        строком підтвердження для попередніх версій протоколу.
         Кожен запит оновлює позначку сумісності лише поточного пристрою.
         Значення заголовка app-rules-v1 вмикає поле appRules для всіх
         пристроїв у відповіді. За відсутності заголовка або з іншим
         значенням позначка скидається й поле не повертається.
+        Окремий заголовок X-Denoti-Account-Sync зі значенням v1 додає
+        accountSync до кожного пристрою й оголошує сумісність поточного
+        довіреного пристрою. Без цього заголовка або з іншим значенням
+        сервер прибирає його оголошення та пропускає поле. Сам GET не надає
+        довіри. Оголошення в пам’яті діють до 30 днів, витіснення або
+        перезапуску сервера. Наступний GET відновлює власне оголошення.
       parameters:
         - in: header
           name: X-Denoti-Sync-Features
           required: false
           schema: { type: string }
           example: app-rules-v1
+        - in: header
+          name: X-Denoti-Account-Sync
+          required: false
+          schema: { type: string }
+          example: v1
       responses:
         '200':
           description: Пристрої з відкритими ключами
@@ -317,7 +329,7 @@ paths:
         default: { $ref: '#/components/responses/Error' }
     post:
       operationId: enrollDevice
-      summary: Зареєструвати відкритий ключ поточного пристрою
+      summary: Зареєструвати відкритий ключ зі звіркою для попередніх версій
       description: |
         Якщо профіль не має активного довіреного пристрою, цей пристрій стає
         довіреним. Інакше запит чекає на підтвердження протягом п’яти хвилин.
@@ -332,6 +344,34 @@ paths:
       responses:
         '204':
           description: Ключ зареєстровано. Для перевірки статусу викличте GET /v1/trust.
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/TrustConflict' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /v1/trust/account:
+    post:
+      operationId: enrollAccountDevice
+      summary: Автоматично підключити поточний пристрій після входу
+      description: |
+        Профіль і пристрій визначає чинна сесія Denoti. Клієнт передає
+        лише власний відкритий ключ. Сервер реєструє його для поточного
+        пристрою та надає довіру без коду. Повторний запит з тим самим
+        ключем безпечний і підтримує оновлення попередніх версій. Заміна
+        ключа й повторне використання ключа іншого пристрою в цьому профілі
+        заборонені. Стан решти пристроїв залишається незмінним.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TrustEnrollment' }
+      responses:
+        '204':
+          description: Пристрій підключено. Оновіть список через GET /v1/trust.
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -837,6 +877,9 @@ components:
               appRules:
                 type: boolean
                 description: Підтримка синхронізації правил застосунків. Поле доступне лише для запитів із заголовком X-Denoti-Sync-Features зі значенням app-rules-v1.
+              accountSync:
+                type: boolean
+                description: Довірений пристрій оголосив автоматичний обмін для поточного ключа. Поле доступне лише із заголовком X-Denoti-Account-Sync зі значенням v1.
       examples:
         - devices: []
         - devices:

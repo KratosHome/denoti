@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { Pool } from 'pg';
+import { buildApp } from '../src/app.js';
 import type { Identity } from '../src/oidc.js';
 import { migrate, PostgresStore, type Principal } from '../src/store.js';
 
@@ -87,6 +88,103 @@ test('device trust, session families and profile lifecycle', {
     assert.deepEqual(await support({ ...a, sessionId: b.sessionId }, false), []);
     assert.deepEqual(await support(b, false), [a.deviceId]);
     assert.deepEqual(await support(a, false), []);
+  });
+
+  await t.test('account clients enroll concurrently without approving unrelated or legacy devices', async () => {
+    const proof = identity();
+    const phone = await store.signIn(proof, 'ios');
+    profiles.add(phone.profileId);
+    const mac = await login(proof);
+    const other = await login();
+    const first = key(), second = key();
+    assert.equal(phone.profileId, mac.profileId);
+    assert.notEqual(phone.deviceId, mac.deviceId);
+    assert.deepEqual(await Promise.all([
+      store.enroll(phone, first, 'account'), store.enroll(mac, second, 'account'),
+    ]), [true, true]);
+    const legacy = await login(proof);
+    assert.ok(await store.enroll(legacy, key()));
+    const roster = await store.trustDevices(phone);
+    assert.equal(roster.length, 3);
+    assert.deepEqual(roster.filter(d => d.trusted).map(d => d.id).sort(), [phone.deviceId, mac.deviceId].sort());
+    assert.deepEqual(await store.trustDevices(other), []);
+    assert.ok(await store.renew(phone));
+    const refresh = await store.renew(mac);
+    assert.ok(refresh);
+    const rotated = await store.rotate(refresh);
+    assert.ok(rotated);
+    assert.ok(await store.enroll(rotated, second, 'account'));
+    assert.equal(await store.enroll(mac, second, 'account'), false);
+    assert.equal(await store.enroll({ ...legacy, sessionId: other.sessionId }, key(), 'account'), false);
+    assert.equal(await store.enroll({ ...other, profileId: phone.profileId }, key(), 'account'), false);
+    assert.equal(await store.enroll(rotated, key(), 'account'), false);
+    assert.equal(await store.enroll(await login(proof), second, 'account'), false);
+    assert.equal(await store.trusted(legacy), false);
+    assert.ok(await store.revokeDevice(phone, mac.deviceId));
+    assert.equal(await store.enroll(rotated, second, 'account'), false);
+    assert.equal(await store.trusted(rotated), false);
+    assert.equal((await store.trustDevices(phone)).some(d => d.id === mac.deviceId), false);
+  });
+
+  await t.test('existing clients can upgrade their own unchanged key with a valid session only', async () => {
+    const proof = identity();
+    const first = await login(proof), pending = await login(proof), expired = await login(proof);
+    const a = key(), b = key(), c = key();
+    assert.ok(await store.enroll(first, a));
+    assert.ok(await store.enroll(pending, b));
+    assert.ok(await store.enroll(expired, c));
+    await expireAccess(expired);
+    assert.equal(await store.enroll(expired, c, 'account'), false);
+    assert.ok(await store.enroll(first, a, 'account'));
+    assert.equal(await store.trusted(pending), false);
+    await pool.query('UPDATE denoti.devices SET pending_until = now() - interval \'1 minute\' WHERE id = $1',
+      [pending.deviceId]);
+    assert.equal(await store.enroll(pending, key(), 'account'), false);
+    assert.ok(await store.enroll(pending, b, 'account'));
+    assert.ok(await store.enroll(pending, b, 'account'));
+    assert.ok(await store.trusted(pending));
+    assert.equal((await store.trustDevices(first)).find(d => d.id === pending.deviceId)?.publicKey, b);
+  });
+
+  await t.test('same-account clients discover one another after an API restart and respect revocation', async t => {
+    const proof = identity();
+    const phone = await store.signIn(proof, 'ios');
+    profiles.add(phone.profileId);
+    const mac = await login(proof);
+    const other = await login();
+    const headers = (token: string) => ({ authorization: 'Bearer ' + token, 'x-denoti-account-sync': 'v1' });
+    let app = await buildApp(store);
+    t.after(() => app.close());
+    const compatible = async (token: string) => {
+      const response = await app.inject({ url: '/v1/trust', headers: headers(token) });
+      assert.equal(response.statusCode, 200);
+      return response.json().devices.filter((d: { accountSync: boolean }) => d.accountSync)
+        .map((d: { id: string }) => d.id).sort();
+    };
+    for (const { token } of [phone, mac, other]) {
+      const response = await app.inject({
+        method: 'POST', url: '/v1/trust/account', headers: headers(token), payload: { publicKey: key() },
+      });
+      assert.equal(response.statusCode, 204);
+    }
+    const pair = [phone.deviceId, mac.deviceId].sort();
+    assert.deepEqual(await compatible(phone.token), pair);
+    assert.deepEqual(await compatible(mac.token), pair);
+    assert.deepEqual(await compatible(other.token), [other.deviceId]);
+    await app.close();
+    app = await buildApp(store);
+    assert.deepEqual(await compatible(phone.token), [phone.deviceId]);
+    assert.deepEqual(await compatible(mac.token), pair);
+    assert.deepEqual(await compatible(phone.token), pair);
+    const revoked = await app.inject({
+      method: 'DELETE', url: '/v1/trust/' + mac.deviceId, headers: headers(phone.token),
+    });
+    assert.equal(revoked.statusCode, 204);
+    assert.deepEqual(await compatible(phone.token), [phone.deviceId]);
+    const retry = await app.inject({
+      method: 'POST', url: '/v1/trust/account', headers: headers(mac.token), payload: { publicKey: key() },
+    });
+    assert.equal(retry.statusCode, 401);
   });
 
   await t.test('approval is bound to live principals, exact keys and one profile', async () => {

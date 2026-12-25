@@ -20,6 +20,30 @@ const invalid = (reply: FastifyReply) => reply.code(400).send({ error: 'bad_requ
 const denied = (reply: FastifyReply) => reply.code(403).send({ error: 'forbidden' });
 const conflict = (reply: FastifyReply) => reply.code(409).send({ error: 'conflict' });
 
+// Discovery only. Trust, session lifetime and revocation always come from the
+// database. After a restart each compatible client advertises on its next GET.
+const accountLifetime = 30 * 24 * 60 * 60 * 1000;
+const accountLimit = 16_384;
+class AccountSync {
+  private readonly entries = new Map<string, number>();
+
+  advertise(profileId: string, deviceId: string, key: string, enabled: boolean) {
+    const id = `${profileId}/${deviceId}/${key}`;
+    this.entries.delete(id);
+    if (!enabled) return;
+    const now = Date.now();
+    this.entries.set(id, now + accountLifetime);
+    for (const [oldest, expires] of this.entries) {
+      if (this.entries.size <= accountLimit && expires > now) break;
+      this.entries.delete(oldest);
+    }
+  }
+
+  supports(profileId: string, deviceId: string, key: string) {
+    return (this.entries.get(`${profileId}/${deviceId}/${key}`) ?? 0) > Date.now();
+  }
+}
+
 export async function registerRotation(app: FastifyInstance, store: TrustStore, relay: Relay) {
   await app.register(rateLimit, { max: 30, timeWindow: '1 minute', cache: 2000 });
   app.post('/v1/session/rotate', async (req, reply) => {
@@ -35,20 +59,32 @@ export async function registerRotation(app: FastifyInstance, store: TrustStore, 
 export async function registerTrust(
   app: FastifyInstance, store: TrustStore, relay: Relay, principal: (req: FastifyRequest) => Principal,
 ) {
+  const accounts = new AccountSync();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
+    const auth = principal(req);
     const appRules = req.headers['x-denoti-sync-features'] === 'app-rules-v1';
-    const devices = await store.trustDevices(principal(req), appRules);
+    const accountSync = req.headers['x-denoti-account-sync'] === 'v1';
+    const devices = await store.trustDevices(auth, appRules);
+    const here = devices.find(d => d.id === auth.deviceId);
+    if (here?.trusted) accounts.advertise(auth.profileId, here.id, here.publicKey, accountSync);
     // Older clients reject every unexpected property on a device.
-    return { devices: appRules ? devices : devices.map(({ id, platform, publicKey, trusted }) =>
-      ({ id, platform, publicKey, trusted })) };
+    return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => ({
+      id, platform, publicKey, trusted,
+      ...(appRules && { appRules: rules }),
+      ...(accountSync && { accountSync: trusted && accounts.supports(auth.profileId, id, publicKey) }),
+    })) };
   });
-  app.post('/v1/trust', async (req, reply) => {
-    const body = fields(req, ['publicKey']);
-    if (!isDevicePublicKey(body?.publicKey)) return invalid(reply);
-    if (!await store.enroll(principal(req), body.publicKey)) return conflict(reply);
-    return reply.code(204).send();
-  });
+  for (const [url, mode] of [['/v1/trust', 'manual'], ['/v1/trust/account', 'account']] as const) {
+    app.post(url, async (req, reply) => {
+      const body = fields(req, ['publicKey']);
+      if (!isDevicePublicKey(body?.publicKey)) return invalid(reply);
+      const auth = principal(req);
+      if (!await store.enroll(auth, body.publicKey, mode)) return conflict(reply);
+      accounts.advertise(auth.profileId, auth.deviceId, body.publicKey, mode === 'account');
+      return reply.code(204).send();
+    });
+  }
   app.post('/v1/trust/approve', async (req, reply) => {
     const body = fields(req, ['deviceId', 'publicKey']);
     if (!body || typeof body.deviceId !== 'string' || !uuid.test(body.deviceId) ||

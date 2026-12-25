@@ -19,6 +19,8 @@ const grant = { ...phone, sessionId: randomUUID(), token: opaque(6), refreshToke
   expiresAt: new Date(Date.now() + 3600000).toISOString() };
 const rotate = '/v1/session/rotate';
 const renew = '/v1/session/refresh-token';
+const account = '/v1/trust/account';
+const accountHeader = { 'x-denoti-account-sync': 'v1' };
 
 async function suite(t: TestContext) {
   const trusted = new Set<Principal>([phone, foreign]);
@@ -48,9 +50,11 @@ async function suite(t: TestContext) {
           appRules: supportsRules.has(mac.deviceId) },
       ];
     },
-    async enroll(p, key) {
+    async enroll(p, key, mode) {
       calls.push('enroll');
-      return p === mac && key === target.publicKey;
+      if (p !== mac || key !== target.publicKey) return false;
+      if (mode === 'account') trusted.add(p);
+      return true;
     },
     async approve(p, id, key) {
       calls.push('approve');
@@ -107,6 +111,7 @@ test('trust routes require native bearer requests and reject unrecognized reques
   ] as const) {
     assert.equal((await app.inject({ url: '/v1/trust', headers })).statusCode, expected);
     assert.equal((await post('/v1/trust', { publicKey: target.publicKey }, headers)).statusCode, expected);
+    assert.equal((await post(account, { publicKey: target.publicKey }, headers)).statusCode, expected);
     assert.equal((await post('/v1/trust/approve', target, headers)).statusCode, expected);
     assert.equal((await post(renew, undefined, headers)).statusCode, expected);
     assert.equal((await del(path, headers)).statusCode, expected);
@@ -117,7 +122,11 @@ test('trust routes require native bearer requests and reject unrecognized reques
     { publicKey: target.publicKey, seed: 'private' }, { publicKey: 'too short' },
   ]) {
     assert.equal((await post('/v1/trust', payload)).statusCode, 400);
+    assert.equal((await post(account, payload)).statusCode, 400);
   }
+  assert.equal((await post(account, target, bearer(2))).statusCode, 400);
+  assert.equal((await post(account, { publicKey: target.publicKey, profileId: phone.profileId })).statusCode, 400);
+  assert.equal((await post(account + '?mode=account', { publicKey: target.publicKey })).statusCode, 400);
   for (const payload of [
     { ...target, code: 'private' }, { ...target, deviceId: 'bad' },
     { ...target, deviceId: phone.deviceId }, { ...target, publicKey: opaque(0) },
@@ -131,6 +140,56 @@ test('trust routes require native bearer requests and reject unrecognized reques
   assert.equal((await app.inject({ url: '/v1/me', method: 'DELETE', headers: bearer(1),
     payload: { secret: 'private' } })).statusCode, 400);
   assert.deepEqual(calls, []);
+});
+
+test('account enrollment authorizes the signed-in device and preserves legacy response shapes', async t => {
+  const { app, post } = await suite(t);
+  const roster = async (n: number, headers: Record<string, string>) => {
+    const response = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(response.statusCode, 200);
+    return response.json().devices;
+  };
+  const enabled = { ...accountHeader, 'x-denoti-sync-features': 'app-rules-v1' };
+  const body = { publicKey: target.publicKey };
+  const entry = { id: mac.deviceId, platform: 'macos', ...body, trusted: true };
+  assert.equal((await post(account, body, bearer(3))).statusCode, 409);
+  assert.equal((await post(account, { publicKey: opaque(9) }, bearer(2))).statusCode, 409);
+  assert.deepEqual(await roster(2, enabled), [{ ...entry, trusted: false, accountSync: false, appRules: true }]);
+  assert.equal((await app.inject({ url: '/v2/sync', headers: bearer(2) })).statusCode, 403);
+  for (let i = 0; i < 2; i++) {
+    const response = await post(account, body, bearer(2));
+    assert.equal(response.statusCode, 204);
+    assert.equal(response.body, '');
+    assert.equal(response.headers['cache-control'], 'no-store');
+  }
+  assert.equal((await app.inject({ url: '/v2/sync', headers: bearer(2) })).statusCode, 426);
+  assert.deepEqual(await roster(1, enabled), [{ ...entry, accountSync: true, appRules: true }]);
+  assert.deepEqual(await roster(1, accountHeader), [{ ...entry, accountSync: true }]);
+  assert.deepEqual(await roster(3, enabled), []);
+  assert.deepEqual(await roster(1, { 'x-denoti-account-sync': 'v2' }), [entry]);
+  assert.deepEqual(await roster(1, { 'x-denoti-sync-features': 'app-rules-v1' }), [{ ...entry, appRules: true }]);
+  assert.deepEqual(await roster(2, {}), [entry]);
+  assert.deepEqual(await roster(1, enabled), [{ ...entry, accountSync: false, appRules: false }]);
+  assert.deepEqual(await roster(2, enabled), [{ ...entry, accountSync: true, appRules: true }]);
+});
+
+test('a pending or legacy device cannot be opted in by a different device', async t => {
+  const { app, post } = await suite(t);
+  const supported = async (n: number) => {
+    const response = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...accountHeader } });
+    return response.json().devices[0].accountSync;
+  };
+  assert.equal(await supported(2), false);
+  assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+  assert.equal(await supported(1), false);
+  assert.equal((await post(account, { publicKey: target.publicKey }, bearer(1))).statusCode, 409);
+  assert.equal(await supported(1), false);
+  assert.equal(await supported(2), true);
+  assert.equal(await supported(1), true);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  t.mock.timers.tick(30 * 24 * 60 * 60 * 1000 + 100);
+  assert.equal(await supported(1), false);
+  assert.equal(await supported(2), true);
 });
 
 test('app rule support is negotiated independently for each requesting device', async t => {

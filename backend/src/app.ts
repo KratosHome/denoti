@@ -43,7 +43,8 @@ export async function buildApp(
       return reply.code(403).send({ error: 'forbidden' });
     }
     const acceptsBody = request.method === 'POST' && (route === analyticsRoute || route?.startsWith('/v1/auth/') ||
-      route === '/v1/trust' || route === '/v1/trust/approve' || route === '/v1/session/rotate');
+      route === '/v1/trust' || route === '/v1/trust/account' || route === '/v1/trust/approve' ||
+      route === '/v1/session/rotate');
     if (request.url.includes('?') ||
         (!acceptsBody && (headers['transfer-encoding'] !== undefined ||
           (headers['content-length'] !== undefined && headers['content-length'] !== '0'))) ||

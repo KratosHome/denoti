@@ -505,11 +505,6 @@ class _AreaEditorState extends State<_AreaEditor> {
                 onChanged: (v) => setState(() => _draft = v),
               ),
               const SizedBox(height: 20),
-              Text(
-                s.areaDayDraft,
-                style: TextStyle(fontSize: 13, color: context.palette.muted),
-              ),
-              const SizedBox(height: 12),
               FilledButton(
                 key: ValueKey('area-$id-apply'),
                 onPressed: valid ? () => Navigator.pop(context, _draft) : null,

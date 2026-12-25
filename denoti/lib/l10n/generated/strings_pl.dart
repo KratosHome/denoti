@@ -1540,9 +1540,6 @@ class StringsPl extends Strings {
   String get save => 'Zapisz';
 
   @override
-  String get saved => 'Wpis zapisany';
-
-  @override
   String get saveError => 'Nie udało się zapisać wpisu. Spróbuj ponownie.';
 
   @override
@@ -1598,7 +1595,7 @@ class StringsPl extends Strings {
   String get monthEmpty => 'Brak wpisów w tym miesiącu';
 
   @override
-  String get weekEmpty => 'Zapisz pierwszy wpis, aby zobaczyć statystyki.';
+  String get weekEmpty => 'Dodaj pierwszy wpis, aby zobaczyć statystyki.';
 
   @override
   String get entries => 'Wpisy';
@@ -2042,7 +2039,7 @@ class StringsPl extends Strings {
 
   @override
   String get cycleDayHint =>
-      'Zapisz te szczegóły razem z wpisem z danego dnia.';
+      'Szczegóły zapisują się automatycznie razem z wpisem z danego dnia.';
 
   @override
   String get addPeriod => 'Dodaj miesiączkę';
@@ -2227,10 +2224,6 @@ class StringsPl extends Strings {
   String get areaFieldAdded => 'Dodano pole';
 
   @override
-  String get areaDayDraft =>
-      'Zmiany pozostaną w szkicu do czasu zapisania wpisu z tego dnia.';
-
-  @override
   String get areaGood => 'Dobrze';
 
   @override
@@ -2411,8 +2404,7 @@ class StringsPl extends Strings {
   String get mediaRemove => 'Usuń załącznik';
 
   @override
-  String get mediaRemoveHint =>
-      'Zapisz dzień, aby zastosować zmianę. Pozostałe notatki zostaną zachowane.';
+  String get mediaRemoveHint => 'Pozostałe notatki zostaną zachowane.';
 
   @override
   String get mediaOpenError =>
@@ -2504,11 +2496,11 @@ class StringsPl extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Zapisz notatkę w wybranej sferze. Liczy się tylko jeden wpis dziennie.';
+      'Dodaj notatkę w wybranej sferze. Liczy się tylko jeden wpis dziennie.';
 
   @override
   String get goalWalkRule =>
-      'W sferze „Sport” wybierz „Spacer”, podaj czas trwania i zapisz wpis z tego dnia.';
+      'W sferze „Sport” wybierz „Spacer” i podaj czas trwania.';
 
   @override
   String get goalNoteDays => 'Dni z notatką';

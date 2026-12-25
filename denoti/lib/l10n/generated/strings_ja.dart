@@ -1465,9 +1465,6 @@ class StringsJa extends Strings {
   String get save => '保存';
 
   @override
-  String get saved => '日記を保存しました';
-
-  @override
   String get saveError => '保存できませんでした。もう一度お試しください。';
 
   @override
@@ -1522,7 +1519,7 @@ class StringsJa extends Strings {
   String get monthEmpty => '今月はまだ記録がありません';
 
   @override
-  String get weekEmpty => '最初の日記を保存すると統計が表示されます。';
+  String get weekEmpty => '最初の日記を書くと統計が表示されます。';
 
   @override
   String get entries => '記録数';
@@ -1954,7 +1951,7 @@ class StringsJa extends Strings {
   String get cancel => 'キャンセル';
 
   @override
-  String get cycleDayHint => '詳細はその日の日記と一緒に保存してください。';
+  String get cycleDayHint => '詳細はその日の日記と一緒に自動で保存されます。';
 
   @override
   String get addPeriod => '生理を追加';
@@ -2131,9 +2128,6 @@ class StringsJa extends Strings {
   String get areaFieldAdded => '入力欄を追加しました';
 
   @override
-  String get areaDayDraft => 'その日の日記を保存するまで、変更は下書きに残ります。';
-
-  @override
   String get areaGood => 'いい';
 
   @override
@@ -2299,7 +2293,7 @@ class StringsJa extends Strings {
   String get mediaRemove => '添付ファイルを削除';
 
   @override
-  String get mediaRemoveHint => '変更を反映するには、この日の日記を保存してください。他のメモは残ります。';
+  String get mediaRemoveHint => '他のメモは残ります。';
 
   @override
   String get mediaOpenError => '添付ファイルを開けませんでした。もう一度お試しください。';
@@ -2383,10 +2377,10 @@ class StringsJa extends Strings {
   String get goalRuleTitle => '日数にカウントされる条件';
 
   @override
-  String get goalNoteRule => '選んだ項目にメモを保存すると、1日1回までカウントされます。';
+  String get goalNoteRule => '選んだ項目にメモを書くと、1日1回までカウントされます。';
 
   @override
-  String get goalWalkRule => '「運動」で「散歩」を選び、時間を入力してその日の日記を保存してください。';
+  String get goalWalkRule => '「運動」で「散歩」を選び、時間を入力してください。';
 
   @override
   String get goalNoteDays => 'メモを残した日数';

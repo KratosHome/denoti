@@ -263,7 +263,7 @@ void main() {
   });
 
   testWidgets(
-    'Editing a credited day recalculates only on save and keeps the reward',
+    'Editing a credited day recalculates immediately and keeps the reward',
     (t) async {
       final yesterday = _offset(today, -1);
       final week = today.weekday == DateTime.monday ? 'previous' : 'current';
@@ -283,11 +283,8 @@ void main() {
       await t.choose('goal-entry-${yesterday.day}');
       await t.choose('archive-edit');
       expect(_key('day-note'), findsOneWidget);
-      await t.enterText(await t.reveal('area-sport-duration'), '15');
-      await t.pumpAndSettle();
       expect(store.weeklyGoals(yesterday).single.minutes, 45);
-      await t.choose('save-day');
-      await t.pump(const Duration(seconds: 3));
+      await t.enterText(await t.reveal('area-sport-duration'), '15');
       await t.pumpAndSettle();
       expect(store.weeklyGoals(yesterday).single.entries, isEmpty);
       expect(store.goalReward?.id, id);

@@ -17,10 +17,6 @@ extension on WidgetTester {
 
   Future<void> tapControl(String name) async {
     await tap(await _reveal(name));
-    if (name == 'save-day') {
-      await pumpAndSettle();
-      await pump(const Duration(seconds: 3));
-    }
     await pumpAndSettle();
   }
 
@@ -64,7 +60,7 @@ void main() {
     Size(951, 669),
     Size(940, 650),
   ]) {
-    testWidgets('Keyboard leaves editor and save accessible on $size', (
+    testWidgets('Day and area notes autosave while typing on $size', (
       tester,
     ) async {
       await open(tester);
@@ -79,18 +75,24 @@ void main() {
       await tester.pumpAndSettle();
       for (final name in ['day-note', 'area-love-note']) {
         await tester.fillControl(name, 'Текст');
+        expect(tester.testTextInput.isVisible, isTrue, reason: 'typing $name');
         tester.view.viewInsets = const FakeViewPadding(bottom: 300);
         await tester.pumpAndSettle();
-        expect(tester.testTextInput.isVisible, isTrue);
-        expect(_key('save-day').hitTestable(), findsOneWidget);
+        expect(tester.testTextInput.isVisible, isTrue, reason: 'insets $name');
+        expect(_key('save-day'), findsNothing);
+        expect(_key('edit-day'), findsNothing);
         expect(_key('tab-0'), findsNothing);
         tester.testTextInput.enterText('Текст $name');
+        final note = name == 'day-note'
+            ? store.readBetween(today, today)[today]?.note
+            : saved(today)['love']?.note;
+        expect(note, 'Текст $name');
+        expect(store.readDraft(today), isNull);
         await tester.pumpAndSettle();
         expect(find.text('Текст $name'), findsOneWidget);
         tester.view.resetViewInsets();
         await tester.pumpAndSettle();
       }
-      await tester.tapControl('save-day');
       expect(saved(today)['love']!.note, 'Текст area-love-note');
       expect(store.readBetween(today, today)[today]!.note, 'Текст day-note');
     });
@@ -101,10 +103,11 @@ void main() {
   ) async {
     await open(tester);
     await tester.fillControl('area-sport-duration', '١٤٤١');
-    expect(tester.widget<FilledButton>(_key('save-day')).onPressed, isNull);
+    expect(saved(today), isEmpty);
+    expect(store.readDraft(today)?.areas['sport']?.duration, 1441);
     await tester.fillControl('area-sport-duration', '٣٥');
-    await tester.tapControl('save-day');
     expect(saved(today)['sport']!.duration, 35);
+    expect(store.readDraft(today), isNull);
   });
 
   testWidgets('Hiding an invalid field restores its saved number only', (
@@ -112,43 +115,47 @@ void main() {
   ) async {
     await open(tester);
     await tester.fillControl('area-sport-duration', '40');
-    await tester.tapControl('save-day');
-    await tester.fillControl('area-sport-note', 'Парк');
     await tester.fillControl('area-sport-duration', '1500');
+    await tester.fillControl('area-sport-note', 'Парк');
+    expect(saved(today)['sport']!.duration, 40);
+    expect(saved(today)['sport']!.note, isEmpty);
+    final pending = store.readDraft(today)!.areas['sport']!;
+    expect(pending.duration, 1500);
+    expect(pending.note, 'Парк');
     await tester.tapControl('area-sport-edit');
     await tester.tapControl('area-visible');
     await tester.tapControl('area-save');
-    await tester.tapControl('save-day');
     expect(saved(today)['sport']!.duration, 40);
     expect(saved(today)['sport']!.note, 'Парк');
+    expect(store.readDraft(today), isNull);
   });
 
-  testWidgets(
-    'Area drafts stay with their dates and can be saved without a mood',
-    (tester) async {
-      await open(tester);
-      await tester.tapControl('area-work-rate-4');
-      await tester.fillControl('area-work-note', 'Новий план');
-      await tester.tapControl('day-1');
-      expect(find.text('Новий план'), findsNothing);
-      await tester.fillControl('area-work-note', 'Перший крок');
-      await tester.tapControl('save-day');
-      expect(saved(yesterday)['work']!.note, 'Перший крок');
-      expect(saved(yesterday)['work']!.rating, isNull);
-      expect(saved(today), isEmpty);
+  testWidgets('Area edits autosave on their own date without a mood', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tapControl('area-work-rate-4');
+    await tester.fillControl('area-work-note', 'Новий план');
+    expect(saved(today)['work']!.rating, 4);
+    expect(saved(today)['work']!.note, 'Новий план');
+    expect(store.readDraft(today), isNull);
+    await tester.tapControl('day-1');
+    expect(find.text('Новий план'), findsNothing);
+    await tester.fillControl('area-work-note', 'Перший крок');
+    expect(saved(yesterday)['work']!.note, 'Перший крок');
+    expect(saved(yesterday)['work']!.rating, isNull);
+    expect(saved(today)['work']!.note, 'Новий план');
+    expect(store.readDraft(yesterday), isNull);
 
-      await tester.tapControl('day-0');
-      expect(find.text('Новий план'), findsOneWidget);
-      await tester.tapControl('save-day');
-      expect(saved(today)['work']!.rating, 4);
-      expect(store.readBetween(today, today)[today], (mood: null, note: ''));
-      await tester.tapControl('area-work-rate-4');
-      await tester.tapControl('save-day');
-      expect(saved(today)['work']!.rating, isNull);
-      expect(saved(today)['work']!.note, 'Новий план');
-      expect(saved(yesterday)['work']!.note, 'Перший крок');
-    },
-  );
+    await tester.tapControl('day-0');
+    expect(find.text('Новий план'), findsOneWidget);
+    expect(saved(today)['work']!.rating, 4);
+    expect(store.readBetween(today, today)[today], (mood: null, note: ''));
+    await tester.tapControl('area-work-rate-4');
+    expect(saved(today)['work']!.rating, isNull);
+    expect(saved(today)['work']!.note, 'Новий план');
+    expect(saved(yesterday)['work']!.note, 'Перший крок');
+  });
 
   testWidgets(
     'New ratings use the edited scale while past ratings keep theirs',
@@ -156,20 +163,17 @@ void main() {
       await open(tester);
       await tester.tapControl('day-1');
       await tester.tapControl('area-work-rate-5');
-      await tester.tapControl('save-day');
       await tester.tapControl('day-0');
       await tester.tapControl('area-work-edit');
       await tester.tapControl('area-scale-hearts');
       await tester.tapControl('area-save');
       expect(_key('area-work-rate-5'), findsNothing);
       await tester.tapControl('area-work-rate-2');
-      await tester.tapControl('save-day');
       expect(saved(today)['work']!.scale, AreaScale.hearts);
       expect(saved(today)['work']!.rating, 2);
       await tester.tapControl('day-1');
       expect(_key('area-work-rate-5'), findsOneWidget);
       await tester.fillControl('area-work-note', 'Усе готово');
-      await tester.tapControl('save-day');
       expect(saved(yesterday)['work']!.scale, AreaScale.points);
       expect(saved(yesterday)['work']!.rating, 5);
     },
@@ -194,7 +198,6 @@ void main() {
       await tester.tapControl('area-done');
       await tester.fillControl('area-sleep-duration', '8');
       await tester.fillControl('area-sleep-note', 'Без будильника');
-      await tester.tapControl('save-day');
       await tester.tapControl('area-sleep-edit');
       await tester.tapControl('area-visible');
       await tester.tapControl('area-save');
@@ -203,7 +206,6 @@ void main() {
       await tester.tapControl('area-sport-walk');
       await tester.tapControl('area-sport-rate-4');
       await tester.tapControl('area-love-rate-2');
-      await tester.tapControl('save-day');
       final areas = saved(today);
       expect(areas['sleep']!.duration, 8);
       expect(areas['sleep']!.note, 'Без будильника');
@@ -248,7 +250,6 @@ void main() {
       final area = store.listAreas().singleWhere((a) => a.name == 'Читання');
       final field = area.allFields.single;
       await tester.fillControl('area-${area.id}-field-${field.id}', '12');
-      await tester.tapControl('save-day');
       final answer = saved(today)[area.id]!.allAnswers.single;
       expect(answer.value, '12');
       expect(answer.field.name, 'Сторінки');

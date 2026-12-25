@@ -1538,9 +1538,6 @@ class StringsRu extends Strings {
   String get save => 'Сохранить';
 
   @override
-  String get saved => 'Запись сохранена';
-
-  @override
   String get saveError => 'Не удалось сохранить запись. Попробуй ещё раз.';
 
   @override
@@ -1596,7 +1593,7 @@ class StringsRu extends Strings {
   String get monthEmpty => 'В этом месяце пока нет записей';
 
   @override
-  String get weekEmpty => 'Сохрани первую запись, чтобы увидеть статистику.';
+  String get weekEmpty => 'Добавь первую запись, чтобы увидеть статистику.';
 
   @override
   String get entries => 'Записи';
@@ -2038,7 +2035,8 @@ class StringsRu extends Strings {
   String get cancel => 'Отмена';
 
   @override
-  String get cycleDayHint => 'Сохрани эти данные вместе с записью за день.';
+  String get cycleDayHint =>
+      'Детали автоматически сохраняются вместе с записью за день.';
 
   @override
   String get addPeriod => 'Добавить менструацию';
@@ -2223,10 +2221,6 @@ class StringsRu extends Strings {
   String get areaFieldAdded => 'Поле добавлено';
 
   @override
-  String get areaDayDraft =>
-      'Изменения останутся в черновике, пока ты не сохранишь запись за день.';
-
-  @override
   String get areaGood => 'Хорошо';
 
   @override
@@ -2407,8 +2401,7 @@ class StringsRu extends Strings {
   String get mediaRemove => 'Удалить вложение';
 
   @override
-  String get mediaRemoveHint =>
-      'Сохрани день, чтобы применить изменение. Другие заметки сохранятся.';
+  String get mediaRemoveHint => 'Другие заметки сохранятся.';
 
   @override
   String get mediaOpenError => 'Не удалось открыть вложение. Попробуй ещё раз.';
@@ -2498,11 +2491,11 @@ class StringsRu extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Сохрани заметку в выбранной сфере. За день засчитывается только одна запись.';
+      'Напиши заметку в выбранной сфере. За день засчитывается только одна запись.';
 
   @override
   String get goalWalkRule =>
-      'В сфере «Спорт» отметь прогулку, укажи её длительность и сохрани день.';
+      'В сфере «Спорт» отметь прогулку и укажи её длительность.';
 
   @override
   String get goalNoteDays => 'Дни с заметкой';

@@ -1532,9 +1532,6 @@ class StringsUk extends Strings {
   String get save => 'Зберегти';
 
   @override
-  String get saved => 'Запис збережено';
-
-  @override
   String get saveError => 'Не вдалося зберегти запис. Спробуй ще раз.';
 
   @override
@@ -1590,7 +1587,7 @@ class StringsUk extends Strings {
   String get monthEmpty => 'Цього місяця записів ще немає';
 
   @override
-  String get weekEmpty => 'Збережи перший запис, щоб побачити статистику.';
+  String get weekEmpty => 'Додай перший запис, щоб побачити статистику.';
 
   @override
   String get entries => 'Записи';
@@ -2032,7 +2029,8 @@ class StringsUk extends Strings {
   String get cancel => 'Скасувати';
 
   @override
-  String get cycleDayHint => 'Збережи деталі разом із записом за день.';
+  String get cycleDayHint =>
+      'Деталі зберігаються автоматично разом із записом за день.';
 
   @override
   String get addPeriod => 'Додати менструацію';
@@ -2217,9 +2215,6 @@ class StringsUk extends Strings {
   String get areaFieldAdded => 'Поле додано';
 
   @override
-  String get areaDayDraft => 'Зміни залишаться в чернетці до збереження дня.';
-
-  @override
   String get areaGood => 'Добре';
 
   @override
@@ -2398,8 +2393,7 @@ class StringsUk extends Strings {
   String get mediaRemove => 'Видалити вкладення';
 
   @override
-  String get mediaRemoveHint =>
-      'Збережи день, щоб застосувати зміну. Інші нотатки залишаться.';
+  String get mediaRemoveHint => 'Інші нотатки залишаться.';
 
   @override
   String get mediaOpenError => 'Не вдалося відкрити вкладення. Спробуй ще раз.';
@@ -2487,11 +2481,11 @@ class StringsUk extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Збережи нотатку в обраній сфері. За день зараховується один запис.';
+      'Напиши нотатку в обраній сфері. За день зараховується один запис.';
 
   @override
   String get goalWalkRule =>
-      'У сфері «Спорт» познач прогулянку, вкажи тривалість і збережи день.';
+      'У сфері «Спорт» познач прогулянку й укажи тривалість.';
 
   @override
   String get goalNoteDays => 'Дні з нотаткою';

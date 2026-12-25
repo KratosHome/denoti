@@ -103,10 +103,11 @@ void main() {
       expect(find.text(draft), findsOneWidget);
       t.expectCount('work', 1, inSheet: true);
       expect(store.readDraft(today), isNull);
+      expect(store.hasEntriesThrough(today), isFalse);
       expect(store.notes(areaId: 'work', day: today).single.body, 'Нова ідея');
       await t.choose('area-work-apply');
-      expect(store.readDraft(today)!.areas['work']!.note, draft);
-      expect(store.hasEntriesThrough(today), isFalse);
+      expect(store.readAreasBetween(today, today)[today]?['work']?.note, draft);
+      expect(store.readDraft(today), isNull);
       t.expectCount('work', 1);
     },
   );

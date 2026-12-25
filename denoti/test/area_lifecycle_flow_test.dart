@@ -15,10 +15,6 @@ extension on WidgetTester {
     expect(item.hitTestable(), findsOneWidget, reason: name);
     await tap(item);
     await pumpAndSettle();
-    if (name == 'save-day') {
-      await pump(const Duration(seconds: 3));
-      await pumpAndSettle();
-    }
   }
 
   Future<void> removeArea(String id) async {
@@ -63,38 +59,41 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-    'Dragging a row down moves it past Cycle and preserves the draft',
-    (tester) async {
-      store.setTrackerSettings(const TrackerSettings(cycle: true));
-      await open(tester);
-      final note = _key('area-love-note');
-      await tester.ensureVisible(note);
-      await tester.enterText(note, 'Без втрати чернетки');
-      await tester.pumpAndSettle();
-      await tester.tapItem('manage-areas');
-      final from = tester.getCenter(_key('area-drag-love'));
-      final to = tester.getCenter(_key('area-drag-cycle'));
-      await tester.timedDragFrom(
-        from,
-        to - from + const Offset(0, 12),
-        const Duration(milliseconds: 500),
-      );
-      await tester.pumpAndSettle();
-      expect(store.listAreas().last.id, 'love');
-      await tester.tapItem('area-done');
-      expect(
-        tester.getTopLeft(_key('cycle-card')).dy,
-        lessThan(tester.getTopLeft(note).dy),
-      );
-      expect(find.text('Без втрати чернетки'), findsOneWidget);
-      await tester.tapItem('save-day');
-      expect(
-        store.readAreasBetween(today, today)[today]!['love']!.note,
-        'Без втрати чернетки',
-      );
-    },
-  );
+  testWidgets('Dragging a row past Cycle preserves its autosaved note', (
+    tester,
+  ) async {
+    store.setTrackerSettings(const TrackerSettings(cycle: true));
+    await open(tester);
+    final note = _key('area-love-note');
+    await tester.ensureVisible(note);
+    await tester.enterText(note, 'Без втрати нотатки');
+    expect(
+      store.readAreasBetween(today, today)[today]!['love']!.note,
+      'Без втрати нотатки',
+    );
+    await tester.pumpAndSettle();
+    await tester.tapItem('manage-areas');
+    final from = tester.getCenter(_key('area-drag-love'));
+    final to = tester.getCenter(_key('area-drag-cycle'));
+    await tester.timedDragFrom(
+      from,
+      to - from + const Offset(0, 12),
+      const Duration(milliseconds: 500),
+    );
+    await tester.pumpAndSettle();
+    expect(store.listAreas().last.id, 'love');
+    await tester.tapItem('area-done');
+    expect(
+      tester.getTopLeft(_key('cycle-card')).dy,
+      lessThan(tester.getTopLeft(note).dy),
+    );
+    expect(find.text('Без втрати нотатки'), findsOneWidget);
+    expect(store.readDraft(today), isNull);
+    expect(
+      store.readAreasBetween(today, today)[today]!['love']!.note,
+      'Без втрати нотатки',
+    );
+  });
 
   testWidgets(
     'Delete inside the editor and restore via the manager on a narrow screen',
@@ -250,7 +249,6 @@ void main() {
     await tester.removeArea(reading.id);
     expect(_key('area-extra42-note'), findsNothing);
     await tester.tapItem('mood-4');
-    await tester.tapItem('save-day');
     expect(store.readBetween(today, today)[today]?.mood, 4);
     await tester.tapItem('tab-3');
     await tester.tapItem('stats-calendar');

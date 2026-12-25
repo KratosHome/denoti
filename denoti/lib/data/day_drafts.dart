@@ -73,6 +73,25 @@ final class DaySnapshot {
   bool sameAs(DaySnapshot other) =>
       tracking == other.tracking && sameJournalAs(other);
 
+  /// Only day presence, area notes and marked walks affect goals or reminders.
+  bool sameProgressAs(DaySnapshot other) {
+    if (hasJournalEntry != other.hasJournalEntry) return false;
+    if (identical(areas, other.areas)) return true;
+    for (final id in {...areas.keys, ...other.areas.keys}) {
+      final before = other.areas[id];
+      final after = areas[id];
+      if ((before?.note.trim().isNotEmpty ?? false) !=
+          (after?.note.trim().isNotEmpty ?? false)) {
+        return false;
+      }
+      if ((before?.walk ?? false) != (after?.walk ?? false) ||
+          (after?.walk == true && before?.duration != after?.duration)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /// Removed inputs and disabled trackers retain their saved history only.
   DaySnapshot reconciled({
     required DaySnapshot saved,

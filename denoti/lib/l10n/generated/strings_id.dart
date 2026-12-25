@@ -1540,9 +1540,6 @@ class StringsId extends Strings {
   String get save => 'Simpan';
 
   @override
-  String get saved => 'Entri disimpan';
-
-  @override
   String get saveError => 'Gagal menyimpan. Coba lagi.';
 
   @override
@@ -1598,7 +1595,7 @@ class StringsId extends Strings {
   String get monthEmpty => 'Belum ada entri bulan ini';
 
   @override
-  String get weekEmpty => 'Simpan entri pertamamu untuk melihat statistik.';
+  String get weekEmpty => 'Tambahkan entri pertamamu untuk melihat statistik.';
 
   @override
   String get entries => 'Entri';
@@ -2044,7 +2041,7 @@ class StringsId extends Strings {
   String get cancel => 'Batal';
 
   @override
-  String get cycleDayHint => 'Simpan detail bersama entri hari tersebut.';
+  String get cycleDayHint => 'Detail disimpan otomatis bersama entri harian.';
 
   @override
   String get addPeriod => 'Tambah haid';
@@ -2228,10 +2225,6 @@ class StringsId extends Strings {
   String get areaFieldAdded => 'Kolom ditambahkan';
 
   @override
-  String get areaDayDraft =>
-      'Perubahan tetap ada di draf hingga kamu menyimpan entri hari itu.';
-
-  @override
   String get areaGood => 'Baik';
 
   @override
@@ -2411,8 +2404,7 @@ class StringsId extends Strings {
   String get mediaRemove => 'Hapus lampiran';
 
   @override
-  String get mediaRemoveHint =>
-      'Simpan entri hari itu untuk menerapkan perubahan. Catatan lain tetap ada.';
+  String get mediaRemoveHint => 'Catatan lain tetap ada.';
 
   @override
   String get mediaOpenError => 'Lampiran tidak bisa dibuka. Coba lagi.';
@@ -2503,11 +2495,11 @@ class StringsId extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Simpan catatan di aspek yang dipilih. Hanya satu entri per hari yang dihitung.';
+      'Tulis catatan di aspek yang dipilih. Hanya satu entri per hari yang dihitung.';
 
   @override
   String get goalWalkRule =>
-      'Di aspek Olahraga, pilih Jalan kaki, masukkan durasi, lalu simpan entri harian.';
+      'Di aspek Olahraga, pilih Jalan kaki dan masukkan durasi.';
 
   @override
   String get goalNoteDays => 'Hari dengan catatan';

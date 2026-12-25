@@ -23,10 +23,6 @@ extension on WidgetTester {
   Future<void> choose(String name) async {
     await tap(await reveal(name));
     await pumpAndSettle();
-    if (name == 'save-day') {
-      await pump(const Duration(seconds: 3));
-      await pumpAndSettle();
-    }
   }
 
   Future<void> fill(String name, String text) async {
@@ -121,10 +117,10 @@ void main() {
       await t.choose('area-$id-full-rate-4');
       await t.fill('area-$id-full-note', note);
       await t.fill('area-$id-full-field-${pageField.id}', '24');
-      await t.choose('area-$id-apply');
       expect(store.readAreasBetween(today, today), isEmpty);
+      await t.choose('area-$id-apply');
+      expect(store.readDraft(today), isNull);
       expect(t.input('area-$id-note'), note);
-      await t.choose('save-day');
 
       void expectOriginal() {
         final entry = saved(id);
@@ -149,10 +145,8 @@ void main() {
       expect(_key('area-$id-field-${pageField.id}'), findsNothing);
       expect(_key('area-$id-rate-4'), findsNothing);
       await t.choose('area-$id-rate-2');
-      await t.choose('save-day');
       await t.choose('day-0');
       await t.fill('day-note', 'Ще одна думка про день');
-      await t.choose('save-day');
       expectOriginal();
 
       await t.choose('tab-3');
@@ -185,7 +179,6 @@ void main() {
     await t.fill('area-books-field-pages', '0');
     await t.choose('area-books-field-done-yes');
     await t.choose('area-books-field-done-no');
-    await t.choose('save-day');
     Map<String, String> answers() => {
       for (final a in saved('books').allAnswers) a.field.id: a.value,
     };
@@ -193,8 +186,12 @@ void main() {
     await t.fill('area-books-field-title', 'Записки');
     await t.fill('area-books-field-pages', '');
     await t.choose('area-books-field-done-no');
-    await t.choose('save-day');
     expect(answers(), {'title': 'Записки'});
+    await t.fill('area-books-field-title', '');
+    expect(store.readAreasBetween(today, today), isEmpty);
+    expect(store.readBetween(today, today), isEmpty);
+    expect(store.readDraft(today), isNull);
+    expect(_key('confirm-delete-day'), findsNothing);
   });
 
   testWidgets(
@@ -211,7 +208,6 @@ void main() {
       expect(t.input('area-work-full-note'), original);
       await t.fill('area-work-full-note', original.substring(1));
       await t.choose('area-work-apply');
-      await t.choose('save-day');
       expect(saved('work').note, original.substring(1));
     },
   );
@@ -226,6 +222,8 @@ void main() {
       await t.choose('area-work-full-rate-1');
       await t.choose('area-work-cancel');
       expect(t.input('area-work-note'), 'План');
+      expect(saved('work').note, 'План');
+      expect(saved('work').rating, isNull);
       await t.choose('area-work-expand');
       expect(t.input('area-work-full-note'), 'План');
       final limit = '${'а' * 1999}👩‍💻';
@@ -239,7 +237,6 @@ void main() {
       t.view.resetViewInsets();
       await t.pumpAndSettle();
       await t.choose('area-work-apply');
-      await t.choose('save-day');
       expect(saved('work').rating, isNull);
       expect(saved('work').note, limit);
     },
@@ -275,7 +272,6 @@ void main() {
     expect(t.widget<FilledButton>(_key('area-work-apply')).onPressed, isNull);
     await t.fill('area-work-full-field-focus', '1,5');
     await t.choose('area-work-apply');
-    await t.choose('save-day');
     final answer = saved('work').allAnswers.single;
     expect(answer.field.id, 'focus');
     expect(answer.value.replaceAll(',', '.'), '1.5');

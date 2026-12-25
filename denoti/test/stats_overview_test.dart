@@ -152,10 +152,8 @@ void main() {
     expect(_key('stats-period-month'), findsNothing);
     expect(find.text('No entries this month'), findsOneWidget);
     await tester.choosePeriod('year');
-    expect(
-      find.text('Save your first entry to see your stats.'),
-      findsOneWidget,
-    );
+    final strings = Strings.of(tester.element(_key('stats-period')));
+    expect(find.text(strings.weekEmpty), findsOneWidget);
     expect(find.text('Recent entries'), findsNothing);
     expect(find.text('Average mood'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());

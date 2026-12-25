@@ -1540,9 +1540,6 @@ class StringsPt extends Strings {
   String get save => 'Salvar';
 
   @override
-  String get saved => 'Registro salvo';
-
-  @override
   String get saveError => 'Não foi possível salvar. Tente de novo.';
 
   @override
@@ -1599,7 +1596,7 @@ class StringsPt extends Strings {
 
   @override
   String get weekEmpty =>
-      'Salve seu primeiro registro para ver suas estatísticas.';
+      'Adicione seu primeiro registro para ver suas estatísticas.';
 
   @override
   String get entries => 'Registros';
@@ -2044,7 +2041,8 @@ class StringsPt extends Strings {
   String get cancel => 'Cancelar';
 
   @override
-  String get cycleDayHint => 'Salve esses dados junto com o registro do dia.';
+  String get cycleDayHint =>
+      'Os detalhes são salvos automaticamente com o registro do dia.';
 
   @override
   String get addPeriod => 'Adicionar menstruação';
@@ -2229,10 +2227,6 @@ class StringsPt extends Strings {
   String get areaFieldAdded => 'Campo adicionado';
 
   @override
-  String get areaDayDraft =>
-      'As alterações ficam no rascunho até você salvar o registro do dia.';
-
-  @override
   String get areaGood => 'Bom';
 
   @override
@@ -2412,8 +2406,7 @@ class StringsPt extends Strings {
   String get mediaRemove => 'Remover anexo';
 
   @override
-  String get mediaRemoveHint =>
-      'Salve o dia para aplicar a alteração. As outras notas serão mantidas.';
+  String get mediaRemoveHint => 'As outras notas serão mantidas.';
 
   @override
   String get mediaOpenError => 'Não foi possível abrir o anexo. Tente de novo.';
@@ -2505,11 +2498,11 @@ class StringsPt extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Salve uma nota na área escolhida. Só conta um registro por dia.';
+      'Escreva uma nota na área escolhida. Só conta um registro por dia.';
 
   @override
   String get goalWalkRule =>
-      'Em “Exercício”, selecione “Caminhada”, informe a duração e salve o registro do dia.';
+      'Em “Exercício”, selecione “Caminhada” e informe a duração.';
 
   @override
   String get goalNoteDays => 'Dias com nota';

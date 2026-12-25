@@ -239,7 +239,7 @@ void main() {
     expect(_mark(today), findsNothing);
   });
 
-  testWidgets('Edit resumes the selected date draft and refreshes statistics', (
+  testWidgets('Calendar shows autosaved changes before and after editing', (
     tester,
   ) async {
     final day = DateTime(today.year, today.month, today.day - 5);
@@ -249,7 +249,7 @@ void main() {
     await open(tester);
     await tester.tapItem('day-5');
     await tester.ensureVisible(_key('area-work-note'));
-    await tester.enterText(_key('area-work-note'), 'Чернетка про роботу');
+    await tester.enterText(_key('area-work-note'), 'Нотатка про роботу');
     await tester.pumpAndSettle();
     await tester.tapItem('day-0');
     await tester.calendar();
@@ -257,16 +257,14 @@ void main() {
     await tester.tapItem('calendar-day-${_date(day)}');
     await tester.selectArea('work');
     await tester.tapItem('calendar-mode-scores');
-    expect(find.text('Чернетка про роботу'), findsNothing);
+    expect(find.text('Нотатка про роботу'), findsOneWidget);
     await tester.tapItem('calendar-edit');
-    expect(find.text('Чернетка про роботу'), findsOneWidget);
+    expect(find.text('Нотатка про роботу'), findsOneWidget);
     await tester.tapItem('area-work-rate-5');
-    await tester.tapItem('save-day');
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
+    expect(store.readDraft(day), isNull);
     await tester.tapItem('tab-3');
     expect(_inside(_mark(day), find.text('5')), findsOneWidget);
-    expect(find.text('Чернетка про роботу'), findsOneWidget);
+    expect(find.text('Нотатка про роботу'), findsOneWidget);
     expect(store.readAreasBetween(day, day)[day]?['work']?.rating, 5);
   });
 

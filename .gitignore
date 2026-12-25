@@ -3,6 +3,11 @@
 /.local/
 /denoti/.agents/skills/graphify/
 /denoti/.agents/skills/mobile-ios-design/
+/denoti/.agents/skills/mobile-android-design/
+/denoti/.agents/skills/flutter-add-widget-test/
+/denoti/.agents/skills/flutter-build-responsive-layout/
+/denoti/.agents/skills/flutter-fix-layout-issues/
+/backend/.agents/skills/fastify-best-practices/
 graphify-out/
 /Denoti-Flutter*.zip
 /generated_images/

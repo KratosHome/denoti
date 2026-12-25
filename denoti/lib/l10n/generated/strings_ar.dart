@@ -1518,9 +1518,6 @@ class StringsAr extends Strings {
   String get save => 'حفظ';
 
   @override
-  String get saved => 'تم حفظ التدوينة';
-
-  @override
   String get saveError => 'تعذّر الحفظ. حاول مرة أخرى.';
 
   @override
@@ -1576,7 +1573,7 @@ class StringsAr extends Strings {
   String get monthEmpty => 'لا توجد تدوينات هذا الشهر';
 
   @override
-  String get weekEmpty => 'احفظ أول تدوينة لك لعرض إحصاءاتك.';
+  String get weekEmpty => 'أضف أول تدوينة لك لعرض إحصاءاتك.';
 
   @override
   String get entries => 'التدوينات';
@@ -2016,7 +2013,7 @@ class StringsAr extends Strings {
   String get cancel => 'إلغاء';
 
   @override
-  String get cycleDayHint => 'احفظي التفاصيل مع تدوينة اليوم.';
+  String get cycleDayHint => 'تُحفظ التفاصيل تلقائيًا مع تدوينة اليوم.';
 
   @override
   String get addPeriod => 'إضافة فترة حيض';
@@ -2199,10 +2196,6 @@ class StringsAr extends Strings {
   String get areaFieldAdded => 'تمت إضافة الحقل';
 
   @override
-  String get areaDayDraft =>
-      'تبقى التغييرات في المسودة حتى تحفظ تدوينة ذلك اليوم.';
-
-  @override
   String get areaGood => 'جيد';
 
   @override
@@ -2378,8 +2371,7 @@ class StringsAr extends Strings {
   String get mediaRemove => 'إزالة المرفق';
 
   @override
-  String get mediaRemoveHint =>
-      'احفظ تدوينة اليوم المحدد لتطبيق التغيير. ستبقى الملاحظات الأخرى.';
+  String get mediaRemoveHint => 'ستبقى الملاحظات الأخرى.';
 
   @override
   String get mediaOpenError => 'تعذّر فتح المرفق. حاول مرة أخرى.';
@@ -2467,11 +2459,10 @@ class StringsAr extends Strings {
 
   @override
   String get goalNoteRule =>
-      'احفظ ملاحظة في الجانب المختار. تُحتسب تدوينة واحدة في اليوم.';
+      'أضف ملاحظة في الجانب المختار. تُحتسب تدوينة واحدة في اليوم.';
 
   @override
-  String get goalWalkRule =>
-      'اختر «المشي» في جانب «الرياضة»، ثم أدخل المدة واحفظ تدوينة اليوم.';
+  String get goalWalkRule => 'اختر «المشي» في جانب «الرياضة»، ثم أدخل المدة.';
 
   @override
   String get goalNoteDays => 'أيام تدوين الملاحظات';

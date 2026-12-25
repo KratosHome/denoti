@@ -201,7 +201,8 @@ void main() {
         await t.typeWithKeyboard('area-work-full-note', note, layout);
         await t.choose('area-work-apply', aboveKeyboard: layout);
         final day = DateUtils.dateOnly(DateTime.now());
-        expect(store.readDraft(day)?.areas['work']?.note, note);
+        expect(store.readAreasBetween(day, day)[day]?['work']?.note, note);
+        expect(store.readDraft(day), isNull);
       });
     });
   }

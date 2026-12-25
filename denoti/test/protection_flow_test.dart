@@ -428,10 +428,11 @@ void main() {
   testWidgets('App switcher hides a private draft and unlock restores it', (
     t,
   ) async {
+    final today = DateTime.now();
+    const draft = DaySnapshot(entry: (mood: null, note: _draft));
+    store.writeDraft(today, draft);
     await t.open(store);
     await t.unlock();
-    await t.enterText(_key('day-note'), _draft);
-    await t.pumpAndSettle();
     expect(find.semantics.byValue(_draft), findsOneWidget);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await t.pump();
@@ -441,8 +442,8 @@ void main() {
     expect(_key('protection-password'), findsOneWidget);
     await t.unlock();
     expect(find.text(_draft), findsOneWidget);
-    final today = DateTime.now();
     expect(store.readBetween(today, today), isEmpty);
+    expect(store.readDraft(today)!.sameAs(draft), isTrue);
   });
 
   for (final seconds in [60, 300]) {

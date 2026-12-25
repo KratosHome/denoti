@@ -2920,12 +2920,6 @@ abstract class Strings {
   /// **'Save'**
   String get save;
 
-  /// No description provided for @saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Entry saved'**
-  String get saved;
-
   /// No description provided for @saveError.
   ///
   /// In en, this message translates to:
@@ -3037,7 +3031,7 @@ abstract class Strings {
   /// No description provided for @weekEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Save your first entry to see your stats.'**
+  /// **'Add your first entry to see your stats.'**
   String get weekEmpty;
 
   /// No description provided for @entries.
@@ -3889,7 +3883,7 @@ abstract class Strings {
   /// No description provided for @cycleDayHint.
   ///
   /// In en, this message translates to:
-  /// **'Save daily details with the day.'**
+  /// **'Details are saved automatically with the day’s entry.'**
   String get cycleDayHint;
 
   /// No description provided for @addPeriod.
@@ -4240,12 +4234,6 @@ abstract class Strings {
   /// **'Field added'**
   String get areaFieldAdded;
 
-  /// No description provided for @areaDayDraft.
-  ///
-  /// In en, this message translates to:
-  /// **'Changes stay in the draft until you save the day.'**
-  String get areaDayDraft;
-
   /// No description provided for @areaGood.
   ///
   /// In en, this message translates to:
@@ -4573,7 +4561,7 @@ abstract class Strings {
   /// No description provided for @mediaRemoveHint.
   ///
   /// In en, this message translates to:
-  /// **'Save the day to apply this change. Other notes will stay.'**
+  /// **'Other notes will stay.'**
   String get mediaRemoveHint;
 
   /// No description provided for @mediaOpenError.
@@ -4741,13 +4729,13 @@ abstract class Strings {
   /// No description provided for @goalNoteRule.
   ///
   /// In en, this message translates to:
-  /// **'Save a note in the selected area. Only one entry per day counts.'**
+  /// **'Write a note in the selected area. Only one entry per day counts.'**
   String get goalNoteRule;
 
   /// No description provided for @goalWalkRule.
   ///
   /// In en, this message translates to:
-  /// **'Under Exercise, select Walk, enter the duration and save your entry for the day.'**
+  /// **'Under Exercise, select Walk and enter the duration.'**
   String get goalWalkRule;
 
   /// No description provided for @goalNoteDays.

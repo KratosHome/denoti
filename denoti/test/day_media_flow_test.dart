@@ -31,10 +31,6 @@ extension on WidgetTester {
     } else {
       await pumpAndSettle();
     }
-    if (key == 'save-day') {
-      await pump(const Duration(seconds: 3));
-      await pumpAndSettle();
-    }
   }
 
   String get note => widget<EditableText>(
@@ -143,7 +139,7 @@ void main() {
   }
 
   testWidgets(
-    'Attach during recording, save a voice-only day and replay after restart',
+    'Attaching a recording autosaves a voice-only day for replay after restart',
     (t) async {
       await open(t);
       final s = Strings.of(t.element(_key('day-voice')));
@@ -154,17 +150,16 @@ void main() {
 
       expect(_key('voice-timer'), findsNothing);
       expect(_key('day-attachment-voice'), findsOneWidget);
-      expect(find.text(s.voiceDraftSaved), findsOneWidget);
-      final draft = store.readDraft(day)!;
-      expect(draft.entry, (mood: null, note: ''));
-      final audio = draft.attachments.single;
+      expect(_key('save-day'), findsNothing);
+      expect(_key('edit-day'), findsNothing);
+      expect(find.text(s.voiceDraftSaved), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(store.readDraft(day), isNull);
+      expect(store.readBetween(day, day)[day], (mood: null, note: ''));
+      final audio = store.readAttachments(day, day)[day]!.single;
       expect(audio.kind, AttachmentKind.voice);
       expect(audio.durationMs, 3800);
       expect(store.attachmentBytes(audio), voice.bytes);
-      expect(store.readBetween(day, day), isEmpty);
-
-      await t.choose('save-day');
-      expect(find.text(s.voiceDraftSaved), findsNothing);
       await restart(t);
       expect(store.readDraft(day), isNull);
       expect(store.readBetween(day, day)[day], (mood: null, note: ''));
@@ -179,7 +174,7 @@ void main() {
   );
 
   testWidgets(
-    'An invalid area value explains why a voice draft cannot be saved yet',
+    'An invalid area preserves the recording as a draft until corrected',
     (t) async {
       await open(t);
       final s = Strings.of(t.element(_key('day-voice')));
@@ -193,75 +188,76 @@ void main() {
       await t.record();
       final audio = store.readDraft(day)!.attachments.single;
       expect(find.text(s.dayInvalidFields), findsOneWidget);
-      await t.choose('save-day');
+      expect(_key('save-day'), findsNothing);
+      expect(store.readBetween(day, day), isEmpty);
       expect(store.readAttachments(day, day), isEmpty);
+      await restart(t);
       expect(store.readDraft(day)!.attachments.single.id, audio.id);
+      expect(store.attachmentBytes(audio), voice.bytes);
+      expect(store.readAttachments(day, day), isEmpty);
+      expect(_key('day-attachment-voice'), findsOneWidget);
 
       await t.ensureVisible(duration);
       await t.enterText(duration, '35');
       await t.pumpAndSettle();
       expect(find.text(s.dayInvalidFields), findsNothing);
-      await t.choose('save-day');
       expect(store.readDraft(day), isNull);
       expect(store.readAreasBetween(day, day)[day]!['sport']!.duration, 35);
       expect(store.readAttachments(day, day)[day]!.single.id, audio.id);
+      expect(store.attachmentBytes(audio), voice.bytes);
     },
   );
 
-  testWidgets('Text, recording and ink survive draft and archive restarts', (
-    t,
-  ) async {
-    await open(t);
-    await t.enterText(await t.reveal('day-note'), text);
-    await t.record();
-    await t.draw();
-    final draft = store.readDraft(day)!;
-    expect(draft.entry.note, text);
-    expect(draft.attachments, hasLength(2));
-    final ink = draft.attachments.singleWhere(
-      (a) => a.kind == AttachmentKind.ink,
-    );
-    final drawing = store.attachmentBytes(ink);
-    expect(drawing, isNotEmpty);
-    expect(store.readAttachments(day, day), isEmpty);
-    expect(store.readBetween(day, day), isEmpty);
+  testWidgets(
+    'Autosaved text, recording and ink survive restart and open in the archive',
+    (t) async {
+      await open(t);
+      await t.enterText(await t.reveal('day-note'), text);
+      await t.record();
+      await t.draw();
+      expect(store.readDraft(day), isNull);
+      expect(store.readBetween(day, day)[day]?.note, text);
+      final attachments = store.readAttachments(day, day)[day]!;
+      expect(attachments, hasLength(2));
+      final ink = attachments.singleWhere((a) => a.kind == AttachmentKind.ink);
+      final drawing = store.attachmentBytes(ink);
+      expect(drawing, isNotEmpty);
 
-    await restart(t);
-    expect(t.note, text);
-    expect(_key('day-attachment-voice'), findsOneWidget);
-    expect(_key('day-attachment-ink'), findsOneWidget);
-    await t.choose('save-day');
-    await restart(t);
-    expect(store.readDraft(day), isNull);
-    final saved = store.readAttachments(day, day)[day]!;
-    expect(saved, unorderedEquals(draft.attachments));
-    final audio = saved.singleWhere((a) => a.kind == AttachmentKind.voice);
-    expect(audio.durationMs, 3800);
-    expect(store.attachmentBytes(audio), voice.bytes);
-    expect(
-      store.attachmentBytes(
-        saved.singleWhere((a) => a.kind == AttachmentKind.ink),
-      ),
-      drawing,
-    );
+      await restart(t);
+      expect(t.note, text);
+      expect(_key('day-attachment-voice'), findsOneWidget);
+      expect(_key('day-attachment-ink'), findsOneWidget);
+      expect(store.readDraft(day), isNull);
+      final saved = store.readAttachments(day, day)[day]!;
+      expect(saved, unorderedEquals(attachments));
+      final audio = saved.singleWhere((a) => a.kind == AttachmentKind.voice);
+      expect(audio.durationMs, 3800);
+      expect(store.attachmentBytes(audio), voice.bytes);
+      expect(
+        store.attachmentBytes(
+          saved.singleWhere((a) => a.kind == AttachmentKind.ink),
+        ),
+        drawing,
+      );
 
-    await t.choose('tab-3');
-    await t.choose('stats-calendar');
-    await t.choose('calendar-details');
-    expect(find.text(text), findsWidgets);
-    await t.choose('archive-attachment-voice');
-    expect(_key('voice-redo'), findsNothing);
-    expect(_key('voice-attach'), findsNothing);
-    await t.choose('voice-play');
-    expect(voice.played, voice.bytes);
-    await t.choose('voice-close');
-    await t.choose('archive-attachment-ink');
-    expect(_key('ink-canvas'), findsOneWidget);
-    expect(_key('ink-attach'), findsNothing);
-    expect(_key('ink-pen'), findsNothing);
-    await t.choose('ink-close');
-    expect(store.readDraft(day), isNull);
-  });
+      await t.choose('tab-3');
+      await t.choose('stats-calendar');
+      await t.choose('calendar-details');
+      expect(find.text(text), findsWidgets);
+      await t.choose('archive-attachment-voice');
+      expect(_key('voice-redo'), findsNothing);
+      expect(_key('voice-attach'), findsNothing);
+      await t.choose('voice-play');
+      expect(voice.played, voice.bytes);
+      await t.choose('voice-close');
+      await t.choose('archive-attachment-ink');
+      expect(_key('ink-canvas'), findsOneWidget);
+      expect(_key('ink-attach'), findsNothing);
+      expect(_key('ink-pen'), findsNothing);
+      await t.choose('ink-close');
+      expect(store.readDraft(day), isNull);
+    },
+  );
 
   testWidgets('Rotating the journal does not drop an open recording', (
     t,
@@ -273,7 +269,10 @@ void main() {
     t.view.physicalSize = const Size(874, 402);
     await t.pumpAndSettle();
     await t.choose('voice-attach');
-    expect(store.readDraft(day)?.attachments.single.kind, AttachmentKind.voice);
+    expect(store.readDraft(day), isNull);
+    final audio = store.readAttachments(day, day)[day]!.single;
+    expect(audio.kind, AttachmentKind.voice);
+    expect(store.attachmentBytes(audio), voice.bytes);
   });
 
   testWidgets('An open sketch crossing midnight stays on the original day', (
@@ -296,7 +295,7 @@ void main() {
               today: now,
               selected: now == day ? first : now,
               onSelect: (_) {},
-              onSave: () {},
+              onProgressChanged: () {},
               areaRevision: 0,
               onAreasChanged: () {},
             ),
@@ -313,6 +312,8 @@ void main() {
     expect(store.readDraft(first)?.entry.note, text);
     expect(store.readDraft(first)?.attachments.single.kind, AttachmentKind.ink);
     expect(store.readDraft(tomorrow), isNull);
+    expect(store.readBetween(first, tomorrow), isEmpty);
+    expect(store.readAttachments(first, tomorrow), isEmpty);
     expect(
       store.olderJournalDraftDates(
         DateTime(first.year, first.month, first.day + 1),
@@ -321,7 +322,9 @@ void main() {
     );
   });
 
-  testWidgets('Cancelling a first recording keeps the text draft', (t) async {
+  testWidgets('Cancelling a first recording keeps the autosaved text', (
+    t,
+  ) async {
     await open(t);
     await t.enterText(await t.reveal('day-note'), text);
     await t.choose('day-voice');
@@ -330,20 +333,21 @@ void main() {
     await t.choose('voice-discard');
     expect(voice.state, 'idle');
     expect(t.note, text);
-    expect(store.readDraft(day)!.attachments, isEmpty);
+    expect(store.readDraft(day), isNull);
+    expect(store.readBetween(day, day)[day]?.note, text);
+    expect(store.readAttachments(day, day), isEmpty);
     await restart(t);
     expect(t.note, text);
     expect(_key('day-attachment-voice'), findsNothing);
-    expect(store.readBetween(day, day), isEmpty);
+    expect(store.readBetween(day, day)[day]?.note, text);
   });
 
   testWidgets(
-    'Discarding a new take and draft removal restores the saved voice note',
+    'Cancelling a retake and discarding an invalid draft keep the saved audio',
     (t) async {
       await open(t);
       await t.enterText(await t.reveal('day-note'), text);
       await t.record();
-      await t.choose('save-day');
       final original = store.readAttachments(day, day)[day]!.single;
       await t.choose('day-attachment-voice');
       await t.choose('voice-redo');
@@ -354,10 +358,13 @@ void main() {
       expect(store.readDraft(day), isNull);
       expect(store.readAttachments(day, day)[day], [original]);
 
+      await t.enterText(await t.reveal('area-sport-duration'), '1441');
+      await t.pumpAndSettle();
       await t.choose('remove-voice');
       await t.choose('media-remove-confirm');
       expect(_key('day-attachment-voice'), findsNothing);
       expect(store.readDraft(day)!.attachments, isEmpty);
+      expect(store.readAttachments(day, day)[day], [original]);
       expect(store.attachmentBytes(original), voice.bytes);
       await t.choose('day-actions');
       await t.choose('discard-draft');
@@ -374,7 +381,11 @@ void main() {
   ) async {
     await open(t);
     await t.draw();
-    await t.choose('save-day');
+    expect(store.readDraft(day), isNull);
+    expect(
+      store.readAttachments(day, day)[day]!.single.kind,
+      AttachmentKind.ink,
+    );
     await t.choose('day-1');
     expect(_key('day-attachment-ink'), findsNothing);
     await t.choose('tab-3');
@@ -387,21 +398,23 @@ void main() {
     expect(_key('archive-attachment-voice'), findsNothing);
   });
 
-  testWidgets('Deleting the last attachment requires confirming day removal', (
+  testWidgets('Removing the last attachment needs no second confirmation', (
     t,
   ) async {
     await open(t);
     await t.record();
-    await t.choose('save-day');
     final original = store.readAttachments(day, day)[day]!.single;
     await t.choose('remove-voice');
-    await t.choose('media-remove-confirm');
-    await t.choose('save-day');
     expect(store.attachmentBytes(original), voice.bytes);
-    await t.choose('confirm-delete-day');
+    await t.choose('media-remove-confirm');
+    expect(_key('confirm-delete-day'), findsNothing);
+    expect(_key('day-attachment-voice'), findsNothing);
     expect(store.readBetween(day, day), isEmpty);
     expect(store.readAttachments(day, day), isEmpty);
     expect(store.readDraft(day), isNull);
     expect(() => store.attachmentBytes(original), throwsStateError);
+    await restart(t);
+    expect(store.readBetween(day, day), isEmpty);
+    expect(store.readAttachments(day, day), isEmpty);
   });
 }

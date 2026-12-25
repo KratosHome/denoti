@@ -84,9 +84,7 @@ void main() {
       'Manrope',
     )..addFont(rootBundle.load('assets/Manrope.ttf'))).load(),
   );
-  testWidgets('Day dismisses the keyboard beside Save without submitting', (
-    t,
-  ) async {
+  testWidgets('Day saves before dismissing the keyboard', (t) async {
     final db = await t.openJournal();
     final today = DateUtils.dateOnly(DateTime.now());
     const size = Size(390, 844);
@@ -96,11 +94,11 @@ void main() {
     await t.enterText(_key('day-note'), text);
     expect(_key('hide-keyboard'), findsNothing);
     await t.rotate(size, keyboard: keyboard);
-    final save = t.getRect(_key('save-day'));
+    expect(_key('save-day'), findsNothing);
+    expect(db.readBetween(today, today)[today]!.note, text);
     final hide = t.getRect(_key('hide-keyboard'));
-    expect(size.height - keyboard - save.bottom, inInclusiveRange(0, 8));
-    expect(hide.center.dy, closeTo(save.center.dy, 1));
-    expect(hide.left, greaterThan(save.right));
+    expect(size.height - keyboard - hide.bottom, inInclusiveRange(0, 8));
+    expect(hide.center.dx, greaterThan(size.width / 2));
     expect(hide.shortestSide, greaterThanOrEqualTo(44));
     expect(find.bySemanticsLabel('Сховати клавіатуру'), findsOneWidget);
     await t.pressKeyed('hide-keyboard');
@@ -108,9 +106,8 @@ void main() {
     await t.rotate(size);
     expect(_key('hide-keyboard'), findsNothing);
     expect(_key('tab-2').hitTestable(), findsOneWidget);
-    expect(db.readBetween(today, today)[today], isNull);
+    expect(db.readDraft(today), isNull);
     expect(find.text(text), findsOneWidget);
-    await t.pressKeyed('save-day');
     expect(db.readBetween(today, today)[today]!.note, text);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   for (final (size, keyboard) in [
@@ -119,7 +116,7 @@ void main() {
     (const Size(874, 402), 240.0),
     (const Size(956, 440), 260.0),
   ]) {
-    testWidgets('Day rotation preserves text, cursor and save at $size', (
+    testWidgets('Day rotation preserves text, cursor and autosave at $size', (
       t,
     ) async {
       final db = await t.openJournal();
@@ -135,9 +132,10 @@ void main() {
       t.testTextInput.enterText(note);
       await t.pumpAndSettle();
       t.expectVisibleCursor('day-note');
-      await t.pressKeyed('save-day');
+      expect(db.readBetween(today, today)[today]!.note, note);
+      await t.pressKeyed('hide-keyboard');
       await t.rotate(size);
-      expect(_key('edit-day').hitTestable(), findsOneWidget);
+      expect(_key('edit-day'), findsNothing);
       expect(db.readBetween(today, today)[today]!.note, note);
       for (final i in [1, 2, 3, 'apps', 4, 0]) {
         await t.pressKeyed('tab-$i');

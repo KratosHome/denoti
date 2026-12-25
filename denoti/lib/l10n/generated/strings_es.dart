@@ -1546,9 +1546,6 @@ class StringsEs extends Strings {
   String get save => 'Guardar';
 
   @override
-  String get saved => 'Entrada guardada';
-
-  @override
   String get saveError => 'No se pudo guardar. Vuelve a intentarlo.';
 
   @override
@@ -1604,8 +1601,7 @@ class StringsEs extends Strings {
   String get monthEmpty => 'No hay entradas este mes';
 
   @override
-  String get weekEmpty =>
-      'Guarda tu primera entrada para ver tus estadísticas.';
+  String get weekEmpty => 'Añade tu primera entrada para ver tus estadísticas.';
 
   @override
   String get entries => 'Entradas';
@@ -2053,7 +2049,8 @@ class StringsEs extends Strings {
   String get cancel => 'Cancelar';
 
   @override
-  String get cycleDayHint => 'Guarda estos datos con la entrada del día.';
+  String get cycleDayHint =>
+      'Los detalles se guardan automáticamente con la entrada del día.';
 
   @override
   String get addPeriod => 'Añadir menstruación';
@@ -2238,10 +2235,6 @@ class StringsEs extends Strings {
   String get areaFieldAdded => 'Campo añadido';
 
   @override
-  String get areaDayDraft =>
-      'Los cambios permanecerán en el borrador hasta que guardes la entrada del día.';
-
-  @override
   String get areaGood => 'Bien';
 
   @override
@@ -2424,8 +2417,7 @@ class StringsEs extends Strings {
   String get mediaRemove => 'Quitar adjunto';
 
   @override
-  String get mediaRemoveHint =>
-      'Guarda el día para aplicar el cambio. Las demás notas se conservarán.';
+  String get mediaRemoveHint => 'Las demás notas se conservarán.';
 
   @override
   String get mediaOpenError =>
@@ -2518,11 +2510,11 @@ class StringsEs extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Guarda una nota en el área elegida. Solo cuenta una entrada al día.';
+      'Escribe una nota en el área elegida. Solo cuenta una entrada al día.';
 
   @override
   String get goalWalkRule =>
-      'En «Ejercicio», selecciona «Paseo», indica la duración y guarda la entrada del día.';
+      'En «Ejercicio», selecciona «Paseo» e indica la duración.';
 
   @override
   String get goalNoteDays => 'Días con una nota';

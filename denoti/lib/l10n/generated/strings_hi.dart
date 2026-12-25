@@ -1536,9 +1536,6 @@ class StringsHi extends Strings {
   String get save => 'सेव करें';
 
   @override
-  String get saved => 'प्रविष्टि सेव हो गई';
-
-  @override
   String get saveError => 'सेव नहीं हो पाया। फिर कोशिश करें।';
 
   @override
@@ -1594,7 +1591,7 @@ class StringsHi extends Strings {
   String get monthEmpty => 'इस महीने कोई प्रविष्टि नहीं है';
 
   @override
-  String get weekEmpty => 'आँकड़े देखने के लिए अपनी पहली प्रविष्टि सेव करें।';
+  String get weekEmpty => 'आँकड़े देखने के लिए अपनी पहली प्रविष्टि जोड़ें।';
 
   @override
   String get entries => 'प्रविष्टियाँ';
@@ -2038,7 +2035,8 @@ class StringsHi extends Strings {
   String get cancel => 'रद्द करें';
 
   @override
-  String get cycleDayHint => 'जानकारी उस दिन की प्रविष्टि के साथ सेव करें।';
+  String get cycleDayHint =>
+      'जानकारी दिन की प्रविष्टि के साथ अपने आप सेव हो जाती है।';
 
   @override
   String get addPeriod => 'पीरियड जोड़ें';
@@ -2223,10 +2221,6 @@ class StringsHi extends Strings {
   String get areaFieldAdded => 'फ़ील्ड जोड़ दिया गया';
 
   @override
-  String get areaDayDraft =>
-      'दिन की प्रविष्टि सेव करने तक बदलाव ड्राफ़्ट में रहेंगे।';
-
-  @override
   String get areaGood => 'अच्छा';
 
   @override
@@ -2406,8 +2400,7 @@ class StringsHi extends Strings {
   String get mediaRemove => 'अटैचमेंट हटाएँ';
 
   @override
-  String get mediaRemoveHint =>
-      'बदलाव लागू करने के लिए उस दिन की प्रविष्टि सेव करें। बाकी नोट बने रहेंगे।';
+  String get mediaRemoveHint => 'बाकी नोट बने रहेंगे।';
 
   @override
   String get mediaOpenError => 'अटैचमेंट नहीं खुल सका। फिर कोशिश करें।';
@@ -2496,11 +2489,10 @@ class StringsHi extends Strings {
 
   @override
   String get goalNoteRule =>
-      'चुने हुए पहलू में नोट सेव करें। हर दिन सिर्फ़ एक प्रविष्टि गिनी जाती है।';
+      'चुने हुए पहलू में नोट लिखें। हर दिन सिर्फ़ एक प्रविष्टि गिनी जाती है।';
 
   @override
-  String get goalWalkRule =>
-      '“व्यायाम” में “सैर” चुनें, अवधि दर्ज करें और उस दिन की डायरी सेव करें।';
+  String get goalWalkRule => '“व्यायाम” में “सैर” चुनें और अवधि दर्ज करें।';
 
   @override
   String get goalNoteDays => 'नोट लिखने के दिन';

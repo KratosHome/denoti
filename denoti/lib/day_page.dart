@@ -38,7 +38,7 @@ class DayPage extends StatefulWidget {
     required this.today,
     required this.selected,
     required this.onSelect,
-    required this.onSave,
+    required this.onProgressChanged,
     required this.areaRevision,
     required this.onAreasChanged,
   });
@@ -49,7 +49,7 @@ class DayPage extends StatefulWidget {
   final DateTime today, selected;
   final ValueChanged<DateTime> onSelect;
   final ValueChanged<PlanOccurrence>? onOpenTask;
-  final VoidCallback onSave, onAreasChanged;
+  final VoidCallback onProgressChanged, onAreasChanged;
   final int areaRevision, goalRevision;
   final VoidCallback? onGoals, onGoalsChanged;
 
@@ -64,7 +64,6 @@ class _DayPageState extends State<DayPage> {
     fontWeight: FontWeight.w700,
   );
 
-  final _noteFocus = FocusNode();
   final _creationNotice = GlobalKey();
   Area? _created;
   final _drafts = <DateTime, DaySnapshot>{};
@@ -72,7 +71,6 @@ class _DayPageState extends State<DayPage> {
   final _failedWrites = <DateTime, bool>{};
   List<DateTime> _olderDrafts = const [];
   int _formRevision = 0;
-  bool _editing = false;
   List<Area> _areas = const [];
   TrackerSettings _settings = const TrackerSettings();
   List<Period> _periods = const [];
@@ -87,11 +85,6 @@ class _DayPageState extends State<DayPage> {
       _drafts[_day] ?? _saved[_day] ?? const DaySnapshot();
   Entry get _entry => _current.entry;
   bool get _dirty => _drafts.containsKey(_day);
-  bool _visible(DaySnapshot? day) =>
-      day != null &&
-      (day.hasJournalEntry ||
-          (_counterVisible && day.tracking.count > 0) ||
-          (_settings.cycle && day.tracking.hasCycleData));
 
   @override
   void initState() {
@@ -107,22 +100,7 @@ class _DayPageState extends State<DayPage> {
     widget.store.noteDaysRevision.removeListener(_refreshNotes);
     widget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
     _areaNoteCounts.dispose();
-    _noteFocus.dispose();
     super.dispose();
-  }
-
-  void _editNote() {
-    setState(() => _editing = true);
-    _noteFocus.requestFocus();
-    final field = _noteFocus.context;
-    if (field != null) {
-      Scrollable.ensureVisible(
-        field,
-        alignment: .35,
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-      );
-    }
   }
 
   @override
@@ -140,7 +118,6 @@ class _DayPageState extends State<DayPage> {
     }
     if (widget.selected != oldWidget.selected ||
         widget.store != oldWidget.store) {
-      _editing = false;
       _created = null;
     }
     if (widget.today != oldWidget.today ||
@@ -201,6 +178,7 @@ class _DayPageState extends State<DayPage> {
       // A failed write is still editable. Never overwrite the user's current
       // text with an older disk copy when returning from settings.
       for (final day in _dates) {
+        final wasInvalid = _drafts[day]?.valid == false;
         final pending = _failedWrites.containsKey(day);
         final draft = pending ? _drafts[day] : stored[day];
         final original = _saved[day] ?? const DaySnapshot();
@@ -216,9 +194,23 @@ class _DayPageState extends State<DayPage> {
           _drafts[day] = value;
         }
         final retained = _drafts[day];
+        if (retained != null && retained.valid) {
+          // Hiding an invalid field can restore its last good value. Only
+          // finish an edit we saw become valid, never publish old drafts on launch.
+          if (wasInvalid) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted &&
+                  _dates.contains(day) &&
+                  identical(_drafts[day], retained)) {
+                _saveChanges(day, retained, _saved[day] ?? const DaySnapshot());
+              }
+            });
+          }
+          if (pending || wasInvalid) continue;
+        }
         if (pending ||
             (draft != null && (retained == null || !draft.sameAs(retained)))) {
-          _persist(day);
+          _persistDraft(day);
         }
       }
       _drafts.removeWhere(
@@ -232,7 +224,7 @@ class _DayPageState extends State<DayPage> {
 
   // Persist the individual date immediately. iOS can terminate a suspended
   // process without sending another lifecycle callback.
-  void _persist(DateTime date) {
+  void _persistDraft(DateTime date) {
     try {
       final draft = _drafts[date];
       if (draft == null) {
@@ -249,18 +241,61 @@ class _DayPageState extends State<DayPage> {
 
   void _update(DaySnapshot next) {
     if (!_dates.contains(_day) || next.sameAs(_current)) return;
-    _setDraft(_day, next, _saved[_day] ?? const DaySnapshot());
+    _saveChanges(_day, next, _saved[_day] ?? const DaySnapshot());
   }
 
-  void _setDraft(DateTime date, DaySnapshot next, DaySnapshot saved) {
+  void _saveChanges(DateTime date, DaySnapshot next, DaySnapshot saved) {
     final expired = date.isBefore(_dates.first);
+    if (!expired && next.valid && !next.sameAs(saved)) {
+      try {
+        // Typing in the main note should not rewrite every area, attachment
+        // and private tracker. Draft promotion and clearing still need saveDay.
+        if (!_drafts.containsKey(date) &&
+            identical(next.areas, saved.areas) &&
+            identical(next.attachments, saved.attachments) &&
+            next.tracking == saved.tracking &&
+            (next.entry.mood != null || next.entry.note.trim().isNotEmpty)) {
+          widget.store.save(date, next.entry);
+        } else {
+          widget.store.saveDay(
+            date,
+            next.entry,
+            next.areas,
+            tracking: next.tracking,
+            attachments: next.attachments,
+          );
+        }
+      } on Object catch (error) {
+        // Keep editing possible and try to retain a recovery copy on disk.
+        setState(() {
+          _drafts[date] = next;
+          _persistDraft(date);
+          _failedWrites[date] =
+              JournalStore.isStorageFull(error) || _failedWrites[date] == true;
+        });
+        return;
+      }
+      setState(() {
+        if (next.hasJournalEntry || !next.tracking.isEmpty) {
+          _saved[date] = next.stored;
+        } else {
+          _saved.remove(date);
+        }
+        _drafts.remove(date);
+        _failedWrites.remove(date);
+      });
+      if (!next.sameProgressAs(saved)) widget.onProgressChanged();
+      return;
+    }
+
+    // Keep incomplete fields and attachments finished after midnight out of statistics.
     setState(() {
       if (next.sameAs(saved)) {
         _drafts.remove(date);
       } else {
         _drafts[date] = next;
       }
-      _persist(date);
+      _persistDraft(date);
       if (expired && !_failedWrites.containsKey(date)) {
         _drafts.remove(date);
         _olderDrafts = [
@@ -316,7 +351,6 @@ class _DayPageState extends State<DayPage> {
     setState(() {
       _drafts.remove(date);
       _failedWrites.remove(date);
-      _editing = false;
       // Recreate the input controllers so undo cannot bring back discarded text.
       _formRevision++;
       if (deleting) {
@@ -327,7 +361,7 @@ class _DayPageState extends State<DayPage> {
       }
     });
     if (deleting) {
-      widget.onSave();
+      widget.onProgressChanged();
       _notify(s.dayDeleted);
     }
   }
@@ -365,55 +399,6 @@ class _DayPageState extends State<DayPage> {
   void _periodsChanged() {
     widget.onAreasChanged();
     refreshTrackReminder(context, widget.store);
-  }
-
-  Future<void> _save() async {
-    FocusScope.of(context).unfocus();
-    if (!_dates.contains(_day) || !_dirty) return;
-    final snapshot = _current;
-    final date = _day;
-    final clearing =
-        !snapshot.hasJournalEntry && _saved[date]?.hasJournalEntry == true;
-    if (clearing) {
-      final ok = await confirmDayAction(context, date, DayAction.delete);
-      if (!mounted ||
-          !ok ||
-          _day != date ||
-          !_dates.contains(date) ||
-          !_current.sameAs(snapshot)) {
-        return;
-      }
-    }
-    try {
-      widget.store.saveDay(
-        _day,
-        snapshot.entry,
-        snapshot.areas,
-        tracking: snapshot.tracking,
-        attachments: snapshot.attachments,
-      );
-    } on Object catch (error) {
-      _notify(JournalStore.isStorageFull(error) ? s.mediaNoSpace : s.saveError);
-      return;
-    }
-    setState(() {
-      if (snapshot.hasJournalEntry || !snapshot.tracking.isEmpty) {
-        _saved[_day] = snapshot.stored;
-      } else {
-        _saved.remove(_day);
-      }
-      _drafts.remove(_day);
-      _failedWrites.remove(_day);
-      _editing = false;
-      _created = null;
-      if (clearing) _formRevision++;
-    });
-    widget.onSave();
-    // In landscape the save bar already confirms success. A floating
-    // message here would cover the button for editing the saved day.
-    if (clearing || MediaQuery.sizeOf(context).height >= 500) {
-      _notify(clearing ? s.dayDeleted : s.saved);
-    }
   }
 
   void _notify(String text) {
@@ -723,7 +708,7 @@ class _DayPageState extends State<DayPage> {
               if (!mounted || store != widget.store) return;
               // The oldest editable day can move to the archive at midnight.
               final draft = _drafts[date] ?? _saved[date] ?? original;
-              _setDraft(
+              _saveChanges(
                 date,
                 draft.copyWith(
                   attachments: [
@@ -737,7 +722,6 @@ class _DayPageState extends State<DayPage> {
             },
             textField: TextFormField(
               key: const ValueKey('day-note'),
-              focusNode: _noteFocus,
               initialValue: _entry.note,
               minLines: 3,
               maxLines: 9,
@@ -941,66 +925,34 @@ class _DayPageState extends State<DayPage> {
         day: widget.today,
         onGoals: widget.onGoals,
         onChanged: widget.onGoalsChanged,
-        revision: (
-          widget.areaRevision,
-          widget.goalRevision,
-          _day,
-          _saved[_day],
-        ),
+        revision: (widget.areaRevision, widget.goalRevision),
       ),
     ],
   );
 
-  Widget _saveBar(bool keyboard, {bool side = false}) {
-    final original = _saved[_day];
-    final saved = !_dirty && !_editing && _visible(original);
-    final changedPrivate =
-        _current.tracking != (original?.tracking ?? const TrackDay());
-    final clearing =
-        _dirty &&
-        !_current.hasJournalEntry &&
-        original?.hasJournalEntry == true;
-    final canSave =
-        _dirty &&
-        (_current.hasJournalEntry || changedPrivate || clearing) &&
-        _current.valid;
-    final height = keyboard ? 44.0 : 52.0;
-    final style = FilledButton.styleFrom(
-      minimumSize: Size(0, height),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(context.palette.radius * .8),
-      ),
-      backgroundColor: clearing
-          ? context.palette.danger
-          : context.palette.accent,
-      foregroundColor: context.palette.onAccent,
-      disabledBackgroundColor: context.palette.softAccent,
-      disabledForegroundColor: context.palette.muted,
-      textStyle: const TextStyle(
-        fontFamily: 'Manrope',
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-      ),
-    );
-    return Container(
-      decoration: BoxDecoration(
-        color: context.palette.background,
-        border: Border(top: BorderSide(color: context.palette.border)),
-      ),
-      padding: EdgeInsets.symmetric(vertical: keyboard ? 5 : 12),
+  bool get _hasIssue => _failedWrites.containsKey(_day) || !_current.valid;
+
+  Widget _inputStatus(bool keyboard) {
+    final full = _failedWrites[_day];
+    final invalid = !_current.valid;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (_failedWrites[_day] case final full?)
+          if (full != null)
             Semantics(
               liveRegion: true,
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
-                      full ? s.mediaNoSpace : s.dayDraftError,
+                      full
+                          ? s.mediaNoSpace
+                          : invalid
+                          ? s.dayDraftError
+                          : s.saveError,
                       style: TextStyle(
                         fontSize: 13,
                         color: context.palette.danger,
@@ -1009,92 +961,25 @@ class _DayPageState extends State<DayPage> {
                   ),
                   IconButton(
                     tooltip: s.retry,
-                    onPressed: () => setState(() => _persist(_day)),
+                    onPressed: () => _saveChanges(
+                      _day,
+                      _current,
+                      _saved[_day] ?? const DaySnapshot(),
+                    ),
                     icon: const Icon(Icons.refresh_rounded),
                   ),
                 ],
               ),
             ),
-          if (_dirty && !_current.valid)
+          if (invalid)
             Semantics(
               liveRegion: true,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  s.dayInvalidFields,
-                  style: TextStyle(fontSize: 13, color: context.palette.danger),
-                ),
+              child: Text(
+                s.dayInvalidFields,
+                style: TextStyle(fontSize: 13, color: context.palette.danger),
               ),
             ),
-          Row(
-            children: [
-              if (saved) ...[
-                Expanded(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.check_circle_outline_rounded,
-                        color: context.palette.mint,
-                        size: 21,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          s.savedState,
-                          style: TextStyle(
-                            color: context.palette.mint,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton.icon(
-                    key: const ValueKey('edit-day'),
-                    style: style,
-                    onPressed: _editNote,
-                    icon: MediaQuery.textScalerOf(context).scale(16) <= 18
-                        ? const Icon(Icons.edit_outlined, size: 18)
-                        : null,
-                    label: Text(s.dayEdit, textAlign: TextAlign.center),
-                  ),
-                ),
-              ] else ...[
-                if (_editing && !_dirty)
-                  IconButton(
-                    tooltip: s.cancel,
-                    onPressed: () {
-                      FocusScope.of(context).unfocus();
-                      setState(() => _editing = false);
-                    },
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                Expanded(
-                  child: FilledButton(
-                    key: const ValueKey('save-day'),
-                    onPressed: canSave ? _save : null,
-                    style: style,
-                    child: Text(
-                      clearing ? s.dayDelete : s.save,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ],
-              if (keyboard && !side) ...[
-                const SizedBox(width: 8),
-                const KeyboardDismissButton(),
-              ],
-            ],
-          ),
-          if (keyboard && side) ...[
-            const SizedBox(height: 4),
-            const KeyboardDismissButton(),
-          ],
+          if (keyboard) const KeyboardDismissButton(),
         ],
       ),
     );
@@ -1112,12 +997,13 @@ class _DayPageState extends State<DayPage> {
         ),
       );
 
-  Widget _journal(bool wide, bool keyboard, double available, bool sideSave) {
+  Widget _journal(bool wide, bool keyboard, double available, bool sideStatus) {
     final pin =
         !keyboard &&
         available >= 450 &&
         MediaQuery.textScalerOf(context).scale(16) <= 21;
     final expanded = Expanded(
+      key: const ValueKey('journal-scroll'),
       child: _scroll([
         if (!pin && !keyboard) _header(),
         _mainFields(),
@@ -1129,19 +1015,19 @@ class _DayPageState extends State<DayPage> {
       children: [
         if (pin) _header(),
         expanded,
-        if (!sideSave) _saveBar(keyboard),
+        if (!sideStatus && (keyboard || _hasIssue)) _inputStatus(keyboard),
       ],
     );
     return Row(
       children: [
         Expanded(child: column),
-        if (sideSave) ...[
+        if (sideStatus) ...[
           const SizedBox(width: 14),
           SizedBox(
-            width: 150,
+            width: _hasIssue ? 150 : 48,
             child: SingleChildScrollView(
               primary: false,
-              child: _saveBar(keyboard, side: true),
+              child: _inputStatus(keyboard),
             ),
           ),
         ] else if (wide) ...[
@@ -1175,10 +1061,10 @@ class _DayPageState extends State<DayPage> {
           bottom: false,
           child: LayoutBuilder(
             builder: (context, size) {
-              final sideSave =
+              final sideStatus =
                   keyboard && size.maxHeight < 240 && size.maxWidth >= 520;
               final wide =
-                  !sideSave &&
+                  !sideStatus &&
                   size.maxWidth >= 810 &&
                   MediaQuery.sizeOf(context).height >= 500;
               final margin = size.maxWidth < 370 ? 14.0 : 20.0;
@@ -1187,7 +1073,7 @@ class _DayPageState extends State<DayPage> {
                   constraints: BoxConstraints(
                     maxWidth: wide
                         ? 1000
-                        : sideSave
+                        : sideStatus
                         ? 740
                         : 560,
                   ),
@@ -1210,7 +1096,7 @@ class _DayPageState extends State<DayPage> {
                             wide,
                             keyboard,
                             size.maxHeight - nav,
-                            sideSave,
+                            sideStatus,
                           ),
                   ),
                 ),

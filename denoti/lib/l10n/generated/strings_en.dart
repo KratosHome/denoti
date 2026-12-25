@@ -1533,9 +1533,6 @@ class StringsEn extends Strings {
   String get save => 'Save';
 
   @override
-  String get saved => 'Entry saved';
-
-  @override
   String get saveError => 'Couldn’t save. Try again.';
 
   @override
@@ -1591,7 +1588,7 @@ class StringsEn extends Strings {
   String get monthEmpty => 'No entries this month';
 
   @override
-  String get weekEmpty => 'Save your first entry to see your stats.';
+  String get weekEmpty => 'Add your first entry to see your stats.';
 
   @override
   String get entries => 'Entries';
@@ -2032,7 +2029,8 @@ class StringsEn extends Strings {
   String get cancel => 'Cancel';
 
   @override
-  String get cycleDayHint => 'Save daily details with the day.';
+  String get cycleDayHint =>
+      'Details are saved automatically with the day’s entry.';
 
   @override
   String get addPeriod => 'Add period';
@@ -2217,10 +2215,6 @@ class StringsEn extends Strings {
   String get areaFieldAdded => 'Field added';
 
   @override
-  String get areaDayDraft =>
-      'Changes stay in the draft until you save the day.';
-
-  @override
   String get areaGood => 'Good';
 
   @override
@@ -2398,8 +2392,7 @@ class StringsEn extends Strings {
   String get mediaRemove => 'Remove attachment';
 
   @override
-  String get mediaRemoveHint =>
-      'Save the day to apply this change. Other notes will stay.';
+  String get mediaRemoveHint => 'Other notes will stay.';
 
   @override
   String get mediaOpenError => 'Couldn’t open the attachment. Try again.';
@@ -2488,11 +2481,11 @@ class StringsEn extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Save a note in the selected area. Only one entry per day counts.';
+      'Write a note in the selected area. Only one entry per day counts.';
 
   @override
   String get goalWalkRule =>
-      'Under Exercise, select Walk, enter the duration and save your entry for the day.';
+      'Under Exercise, select Walk and enter the duration.';
 
   @override
   String get goalNoteDays => 'Days with a note';

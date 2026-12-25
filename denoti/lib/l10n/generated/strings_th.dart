@@ -1522,9 +1522,6 @@ class StringsTh extends Strings {
   String get save => 'บันทึก';
 
   @override
-  String get saved => 'บันทึกแล้ว';
-
-  @override
   String get saveError => 'บันทึกไม่สำเร็จ ลองอีกครั้ง';
 
   @override
@@ -1579,7 +1576,7 @@ class StringsTh extends Strings {
   String get monthEmpty => 'เดือนนี้ยังไม่มีบันทึก';
 
   @override
-  String get weekEmpty => 'บันทึกครั้งแรกเพื่อดูสถิติ';
+  String get weekEmpty => 'เพิ่มรายการแรกเพื่อดูสถิติ';
 
   @override
   String get entries => 'จำนวนบันทึก';
@@ -2018,7 +2015,8 @@ class StringsTh extends Strings {
   String get cancel => 'ยกเลิก';
 
   @override
-  String get cycleDayHint => 'บันทึกรายละเอียดพร้อมกับบันทึกของวันนั้น';
+  String get cycleDayHint =>
+      'รายละเอียดจะบันทึกอัตโนมัติพร้อมกับไดอารีของวันนั้น';
 
   @override
   String get addPeriod => 'เพิ่มประจำเดือน';
@@ -2201,10 +2199,6 @@ class StringsTh extends Strings {
   String get areaFieldAdded => 'เพิ่มช่องแล้ว';
 
   @override
-  String get areaDayDraft =>
-      'การเปลี่ยนแปลงจะอยู่ในฉบับร่างจนกว่าคุณจะบันทึกรายการของวันนั้น';
-
-  @override
   String get areaGood => 'ดี';
 
   @override
@@ -2384,8 +2378,7 @@ class StringsTh extends Strings {
   String get mediaRemove => 'ลบไฟล์แนบ';
 
   @override
-  String get mediaRemoveHint =>
-      'บันทึกรายการของวันนั้นเพื่อใช้การเปลี่ยนแปลง โน้ตอื่นจะยังอยู่';
+  String get mediaRemoveHint => 'โน้ตอื่นจะยังอยู่';
 
   @override
   String get mediaOpenError => 'เปิดไฟล์แนบไม่ได้ ลองอีกครั้ง';
@@ -2473,11 +2466,11 @@ class StringsTh extends Strings {
   String get goalRuleTitle => 'วิธีนับวัน';
 
   @override
-  String get goalNoteRule => 'บันทึกโน้ตในด้านที่เลือก ระบบนับวันละหนึ่งครั้ง';
+  String get goalNoteRule => 'เขียนโน้ตในด้านที่เลือก ระบบนับวันละหนึ่งครั้ง';
 
   @override
   String get goalWalkRule =>
-      'ในด้าน “ออกกำลังกาย” เลือก “เดินเล่น” ระบุระยะเวลา แล้วบันทึกไดอารีของวันนั้น';
+      'ในด้าน “ออกกำลังกาย” เลือก “เดินเล่น” แล้วระบุระยะเวลา';
 
   @override
   String get goalNoteDays => 'วันที่จดโน้ต';

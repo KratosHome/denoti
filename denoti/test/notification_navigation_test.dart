@@ -250,7 +250,7 @@ void main() {
   });
 
   testWidgets(
-    'A reminder opens from Notes and a journal tap returns to the draft',
+    'A reminder opens from Notes and a journal tap returns to the saved entry',
     (t) async {
       final id = addReminder('Випити води');
       await t.open(store);
@@ -269,13 +269,13 @@ void main() {
     },
   );
 
-  testWidgets('A background tap waits for unlock and preserves the draft', (
+  testWidgets('A background tap waits for unlock and keeps the saved entry', (
     t,
   ) async {
     await t.open(store);
     await t.unlock();
-    const draft = 'Незбережений запис';
-    await t.enterText(_key('day-note'), draft);
+    const note = 'Вечірній запис';
+    await t.enterText(_key('day-note'), note);
     await t.pumpAndSettle();
     final lifecycle = t.binding.handleAppLifecycleStateChanged;
     lifecycle(AppLifecycleState.inactive);
@@ -294,8 +294,10 @@ void main() {
     expect(_key('reminder-add'), findsOneWidget);
     pending = 'day';
     await t.notifyTap();
-    expect(find.text(draft), findsOneWidget);
-    expect(store.readBetween(DateTime.now(), DateTime.now()), isEmpty);
+    expect(find.text(note), findsOneWidget);
+    final today = DateTime.now();
+    expect(store.readBetween(today, today).values.single.note, note);
+    expect(store.readDraft(today), isNull);
   });
 
   testWidgets('A notification leaves an open task editor in control', (

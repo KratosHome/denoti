@@ -489,7 +489,7 @@ class _JournalShellState extends State<JournalShell>
                   selected: selected,
                   onSelect: (value) => setState(() => selected = value),
                   onOpenTask: (task) => _showTask(task.date, task.id),
-                  onSave: () {
+                  onProgressChanged: () {
                     setState(() => revision++);
                     unawaited(alertsFor(store).refresh(dayChanged: true));
                   },

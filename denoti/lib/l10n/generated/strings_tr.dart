@@ -1531,9 +1531,6 @@ class StringsTr extends Strings {
   String get save => 'Kaydet';
 
   @override
-  String get saved => 'Günlüğe kaydedildi';
-
-  @override
   String get saveError => 'Kaydedilemedi. Tekrar dene.';
 
   @override
@@ -2033,7 +2030,8 @@ class StringsTr extends Strings {
   String get cancel => 'İptal';
 
   @override
-  String get cycleDayHint => 'Bu bilgileri günlük kaydınla birlikte kaydet.';
+  String get cycleDayHint =>
+      'Ayrıntılar günlük kaydıyla birlikte otomatik olarak kaydedilir.';
 
   @override
   String get addPeriod => 'Adet ekle';
@@ -2217,10 +2215,6 @@ class StringsTr extends Strings {
   String get areaFieldAdded => 'Bilgi alanı eklendi';
 
   @override
-  String get areaDayDraft =>
-      'Günün kaydını kaydedene kadar değişiklikler taslakta kalır.';
-
-  @override
   String get areaGood => 'İyi';
 
   @override
@@ -2399,8 +2393,7 @@ class StringsTr extends Strings {
   String get mediaRemove => 'Eki kaldır';
 
   @override
-  String get mediaRemoveHint =>
-      'Değişikliği uygulamak için günü kaydet. Diğer notların korunacak.';
+  String get mediaRemoveHint => 'Diğer notların korunacak.';
 
   @override
   String get mediaOpenError => 'Ek açılamadı. Tekrar dene.';
@@ -2490,11 +2483,10 @@ class StringsTr extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Seçtiğin alana bir not kaydet. Günde bir kayıt sayılır.';
+      'Seçtiğin alana bir not yaz. Günde bir kayıt sayılır.';
 
   @override
-  String get goalWalkRule =>
-      'Spor alanında Yürüyüş’ü seç, süreyi gir ve günü kaydet.';
+  String get goalWalkRule => 'Spor alanında Yürüyüş’ü seç ve süreyi gir.';
 
   @override
   String get goalNoteDays => 'Not alınan günler';

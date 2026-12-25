@@ -245,7 +245,7 @@ void main() {
   );
 
   testWidgets(
-    'Saving and deleting today refill the queue, language changes update its text',
+    'Autosaving and deleting today refill the queue, language changes update its text',
     (t) async {
       permission = 'ok';
       store.setJournalReminder(
@@ -262,13 +262,16 @@ void main() {
       final tomorrow = DateUtils.addDaysToDate(now, 1);
       List<int> firstDay() =>
           (pending().first['date'] as List).cast<int>().sublist(0, 3);
-      await t.enterText(_key('day-note'), 'Особистий текст');
-      await t.pumpAndSettle();
       if (now.hour != 23 || now.minute != 59) expect(firstDay(), today);
       syncs.clear();
-      await t.choose('save-day');
+      await t.enterText(_key('day-note'), 'Особистий текст');
+      await t.pumpAndSettle();
       expect(firstDay(), [tomorrow.year, tomorrow.month, tomorrow.day]);
       expect(pending().first['body'], s.journalPromptBody);
+      syncs.clear();
+      await t.enterText(_key('day-note'), 'Особистий текст і продовження');
+      await t.pumpAndSettle();
+      expect(syncs, isEmpty);
       await t.pump(const Duration(seconds: 3));
       await t.pumpAndSettle();
       syncs.clear();

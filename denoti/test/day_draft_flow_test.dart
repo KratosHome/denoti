@@ -1,16 +1,22 @@
 import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
-import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 final _s = StringsUk();
 Finder _key<T extends Object>(T name) => find.byKey(ValueKey(name));
 String _date(DateTime day) => day.toIso8601String().substring(0, 10);
+
+void _expectNoSaveControls() {
+  expect(_key('save-day'), findsNothing);
+  expect(_key('edit-day'), findsNothing);
+  expect(find.byType(SnackBar), findsNothing);
+}
 
 extension on WidgetTester {
   Future<Finder> reveal<T extends Object>(T key) async {
@@ -27,10 +33,6 @@ extension on WidgetTester {
   Future<void> choose<T extends Object>(T key) async {
     await tap(await reveal(key));
     await pumpAndSettle();
-    if (key == 'save-day') {
-      await pump(const Duration(seconds: 3));
-      await pumpAndSettle();
-    }
   }
 
   Future<void> fill(String key, String value) async {
@@ -99,7 +101,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('Two dates survive restart as independent unpublished drafts', (
+  testWidgets('Changes autosave on their own dates and survive restart', (
     t,
   ) async {
     const first = (mood: 4, note: 'Сонячно');
@@ -112,51 +114,117 @@ void main() {
     );
     store.setTrackerSettings(const TrackerSettings(counter: true));
     await open(t);
+    _expectNoSaveControls();
     await t.choose('mood-4');
+    expect(store.readBetween(today, today)[today], (mood: 4, note: ''));
     await t.fill('day-note', first.note);
+    expect(store.readBetween(today, today)[today], first);
     await t.fill('area-sport-duration', '45');
     await t.choose('area-sport-walk');
     await t.fill('area-sport-note', sport.note);
     await t.choose('counter-plus');
+    expect(store.readAreasBetween(today, today)[today]!['sport'], sport);
+    expect(store.readTracking(today, today)[today], const TrackDay(count: 1));
+    expect(store.readDraft(today), isNull);
+    _expectNoSaveControls();
     await t.choose('day-1');
     await t.choose('mood-2');
     await t.fill('day-note', second.note);
+    expect(store.readBetween(yesterday, today), {
+      today: first,
+      yesterday: second,
+    });
     await restart(t);
 
-    final drafts = store.readDrafts(yesterday, today);
-    expect(drafts[today]!.entry, first);
-    expect(drafts[today]!.areas['sport'], sport);
-    expect(drafts[today]!.tracking, const TrackDay(count: 1));
-    expect(drafts[yesterday]!.entry, second);
-    expect(store.readBetween(yesterday, today), isEmpty);
-    expect(store.readAreasBetween(yesterday, today), isEmpty);
-    expect(store.readTracking(yesterday, today), isEmpty);
-    await t.choose('day-0');
-    expect(find.text(_s.draft), findsWidgets);
+    expect(store.readDrafts(yesterday, today), isEmpty);
+    expect(store.readBetween(yesterday, today), {
+      today: first,
+      yesterday: second,
+    });
+    expect(store.readAreasBetween(yesterday, today), {
+      today: {'sport': sport},
+    });
+    expect(store.readTracking(yesterday, today), {
+      today: const TrackDay(count: 1),
+    });
+    _expectNoSaveControls();
     expect(t.input('day-note'), first.note);
     expect(t.input('area-sport-duration'), '45');
     expect(t.input('area-sport-note'), sport.note);
     expect(t.widget<Text>(_key('counter-value')).data, '1');
     await t.calendar();
-    expect(_key('calendar-mark-${_date(today)}'), findsNothing);
-    expect(find.text(first.note), findsNothing);
+    expect(_key('calendar-mark-${_date(today)}'), findsOneWidget);
+    expect(find.text(first.note), findsOneWidget);
     await t.choose('tab-0');
     await t.choose('day-1');
     expect(t.input('day-note'), second.note);
     expect(t.input('area-sport-duration'), isEmpty);
     expect(t.widget<Text>(_key('counter-value')).data, '0');
-    await t.choose('save-day');
-    expect(store.readBetween(yesterday, today), {yesterday: second});
-    expect(store.readDrafts(yesterday, today).keys, [today]);
-    await t.choose('day-0');
-    await t.choose('save-day');
+    await t.fill('day-note', 'Дощ закінчився');
+    expect(store.readBetween(yesterday, today), {
+      today: first,
+      yesterday: (mood: 2, note: 'Дощ закінчився'),
+    });
     expect(store.readDrafts(yesterday, today), isEmpty);
-    expect(store.readBetween(today, today)[today], first);
-    expect(store.readAreasBetween(today, today)[today]!['sport'], sport);
-    expect(store.readTracking(today, today)[today], const TrackDay(count: 1));
+  });
+
+  testWidgets('Failed autosave keeps a recovery draft until retry succeeds', (
+    t,
+  ) async {
+    await open(t, size: const Size(940, 650));
+    await t.fill('day-note', 'Перший запис');
+    final db = sqlite3.open('${directory.path}/denoti.sqlite');
+    addTearDown(db.close);
+    db.execute('''
+      CREATE TRIGGER fail_autosave BEFORE INSERT ON entries
+      BEGIN SELECT RAISE(ABORT, 'test'); END
+    ''');
+    await t.fill('day-note', 'Продовження');
+    expect(store.readBetween(today, today)[today]?.note, 'Перший запис');
+    expect(store.readDraft(today)?.entry.note, 'Продовження');
+    expect(find.text(_s.saveError), findsOneWidget);
+    await t.choose('day-1');
+    await t.choose('day-0');
+    expect(t.input('day-note'), 'Продовження');
+    db.execute('DROP TRIGGER fail_autosave');
+    await t.tap(find.byTooltip(_s.retry));
+    await t.pumpAndSettle();
+    expect(find.text(_s.saveError), findsNothing);
+    expect(store.readDraft(today), isNull);
+    expect(store.readBetween(today, today)[today]?.note, 'Продовження');
+    await restart(t);
+    expect(t.input('day-note'), 'Продовження');
+  });
+
+  testWidgets('A legacy draft stays private until its first edit', (t) async {
+    const draft = DaySnapshot(
+      entry: (mood: 4, note: 'Сонячно'),
+      areas: {'sport': AreaEntry(scale: AreaScale.faces, duration: 45)},
+    );
+    store
+      ..writeDraft(today, draft)
+      ..writeDraft(yesterday, draft);
+    await open(t);
+    expect(t.input('day-note'), draft.entry.note);
+    _expectNoSaveControls();
+    await t.calendar();
+    expect(_key('calendar-mark-${_date(today)}'), findsNothing);
+    expect(find.text(draft.entry.note), findsNothing);
+    await restart(t);
+    expect(store.readBetween(yesterday, today), isEmpty);
+    expect(store.readAreasBetween(yesterday, today), isEmpty);
+    expect(store.readDrafts(yesterday, today), hasLength(2));
+
+    await t.fill('day-note', 'Сонячно й тепло');
+    expect(store.readBetween(yesterday, today), {
+      today: (mood: 4, note: 'Сонячно й тепло'),
+    });
+    expect(store.readAreasBetween(yesterday, today), {today: draft.areas});
+    expect(store.readDraft(today), isNull);
+    expect(store.readDraft(yesterday)?.sameAs(draft), isTrue);
     await t.calendar();
     expect(_key('calendar-mark-${_date(today)}'), findsOneWidget);
-    expect(find.text(first.note), findsOneWidget);
+    expect(find.text('Сонячно й тепло'), findsOneWidget);
   });
 
   testWidgets('Discard restores saved fields immediately and on reopening', (
@@ -164,15 +232,24 @@ void main() {
   ) async {
     const saved = (mood: 5, note: 'Перший запис');
     const sport = AreaEntry(scale: AreaScale.faces, duration: 20, note: 'Біг');
-    store.saveDay(today, saved, {'sport': sport});
+    store
+      ..saveDay(today, saved, {'sport': sport})
+      ..writeDraft(
+        today,
+        const DaySnapshot(
+          entry: (mood: 2, note: 'Нова версія'),
+          areas: {
+            'sport': AreaEntry(
+              scale: AreaScale.faces,
+              note: 'Йога',
+              duration: 30,
+            ),
+          },
+        ),
+      );
     await open(t, size: const Size(320, 568));
-    await t.choose('edit-day');
-    expect(t.testTextInput.isVisible, isTrue);
-    expect(_key('day-note').hitTestable(), findsOneWidget);
-    await t.choose('mood-2');
-    await t.fill('day-note', 'Нова версія');
-    await t.fill('area-sport-note', 'Йога');
-    await t.fill('area-sport-duration', '30');
+    expect(t.input('area-sport-note'), 'Йога');
+    expect(t.input('area-sport-duration'), '30');
     await t.dayAction('discard-draft', confirm: false);
     expect(t.input('day-note'), 'Нова версія');
     await t.calendar();
@@ -200,12 +277,13 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await open(t, size: const Size(320, 568));
     await t.fill('day-note', '🌙');
-    await t.choose('save-day');
+    expect(store.readBetween(today, today)[today], (mood: null, note: '🌙'));
+    _expectNoSaveControls();
     t.view.physicalSize = const Size(568, 320);
     await t.pumpAndSettle();
     await t.choose('day-5');
     await t.choose('mood-4');
-    await t.choose('save-day');
+    _expectNoSaveControls();
     final earliest = DateUtils.addDaysToDate(today, -5);
     expect(store.readBetween(earliest, today), {
       earliest: (mood: 4, note: ''),
@@ -214,9 +292,37 @@ void main() {
     expect(store.readDrafts(earliest, today), isEmpty);
   });
 
+  testWidgets('Clearing the last area keeps private tracking after restart', (
+    t,
+  ) async {
+    const tracking = TrackDay(count: 2);
+    store
+      ..setTrackerSettings(const TrackerSettings(counter: true))
+      ..saveDay(
+        today,
+        (mood: null, note: ''),
+        const {'sport': AreaEntry(scale: AreaScale.faces, note: 'Біг')},
+        tracking: tracking,
+      );
+    await open(t);
+    expect(t.input('area-sport-note'), 'Біг');
+    await t.fill('area-sport-note', '');
+    expect(_key('confirm-delete-day'), findsNothing);
+    _expectNoSaveControls();
+    expect(store.readBetween(today, today), isEmpty);
+    expect(store.readAreasBetween(today, today), isEmpty);
+    expect(store.readTracking(today, today)[today], tracking);
+    await restart(t);
+    expect(store.readDraft(today), isNull);
+    expect(t.input('area-sport-note'), isEmpty);
+    expect(t.widget<Text>(_key('counter-value')).data, '2');
+    await t.calendar();
+    expect(_key('calendar-mark-${_date(today)}'), findsNothing);
+  });
+
   for (final language in ['uk', 'de', 'ar']) {
     testWidgets(
-      'Compact iPhone with enlarged text keeps save above keyboard in $language',
+      'Compact iPhone autosaves and clears with keyboard open in $language',
       (t) async {
         store.setLanguage(language);
         t.platformDispatcher.textScaleFactorTestValue = 1.5;
@@ -226,32 +332,31 @@ void main() {
         t.view.viewInsets = const FakeViewPadding(bottom: 300);
         await t.pumpAndSettle();
         expect(t.testTextInput.isVisible, isTrue);
-        expect(_key('save-day').hitTestable(), findsOneWidget);
-        expect(t.getBottomLeft(_key('save-day')).dy, lessThanOrEqualTo(268));
+        _expectNoSaveControls();
+        expect(store.readBetween(today, today)[today]!.note, '🌙');
         t.testTextInput.enterText('🌙✨');
-        await t.pumpAndSettle();
-        await t.choose('save-day');
+        expect(store.readBetween(today, today)[today]!.note, '🌙✨');
+        await t.pump();
+        expect(t.testTextInput.isVisible, isTrue);
+        t.testTextInput.enterText('');
+        expect(store.readBetween(today, today), isEmpty);
+        await t.pump();
+        expect(t.testTextInput.isVisible, isTrue);
+        expect(_key('confirm-delete-day'), findsNothing);
+        expect(store.readDraft(today), isNull);
+        _expectNoSaveControls();
         t.view.resetViewInsets();
         await t.pumpAndSettle();
-        expect(_key('edit-day').hitTestable(), findsOneWidget);
-        final saved = store.readBetween(today, today)[today]!;
-        expect(saved.note, '🌙✨');
-        await t.choose('edit-day');
-        await t.fill('day-note', '');
-        await t.choose('save-day');
-        final confirmation = _key('confirm-delete-day');
-        expect(confirmation, findsOneWidget);
-        final s = Strings.of(t.element(confirmation));
-        await t.tap(find.text(s.cancel).hitTestable());
-        await t.pumpAndSettle();
-        expect(store.readBetween(today, today)[today], saved);
+        await restart(t);
+        expect(t.input('day-note'), isEmpty);
+        expect(store.readBetween(today, today), isEmpty);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
   }
 
   testWidgets(
-    'Only confirmed deletion removes the day and keeps private data',
+    'Deleting via the menu requires confirmation and keeps private data',
     (t) async {
       const entry = (mood: 4, note: 'Літній день');
       const private = TrackDay(count: 2, flow: 1);

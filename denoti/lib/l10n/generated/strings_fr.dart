@@ -1544,9 +1544,6 @@ class StringsFr extends Strings {
   String get save => 'Enregistrer';
 
   @override
-  String get saved => 'Entrée enregistrée';
-
-  @override
   String get saveError => 'Échec de l’enregistrement. Réessaie.';
 
   @override
@@ -1603,7 +1600,7 @@ class StringsFr extends Strings {
 
   @override
   String get weekEmpty =>
-      'Enregistre ta première entrée pour voir tes statistiques.';
+      'Ajoute ta première entrée pour voir tes statistiques.';
 
   @override
   String get entries => 'Entrées';
@@ -2049,7 +2046,8 @@ class StringsFr extends Strings {
   String get cancel => 'Annuler';
 
   @override
-  String get cycleDayHint => 'Enregistre ces détails avec ta journée.';
+  String get cycleDayHint =>
+      'Les détails sont enregistrés automatiquement avec l’entrée du jour.';
 
   @override
   String get addPeriod => 'Ajouter des règles';
@@ -2234,10 +2232,6 @@ class StringsFr extends Strings {
   String get areaFieldAdded => 'Champ ajouté';
 
   @override
-  String get areaDayDraft =>
-      'Les modifications restent dans le brouillon jusqu’à ce que tu enregistres l’entrée du jour.';
-
-  @override
   String get areaGood => 'Bien';
 
   @override
@@ -2418,8 +2412,7 @@ class StringsFr extends Strings {
   String get mediaRemove => 'Retirer la pièce jointe';
 
   @override
-  String get mediaRemoveHint =>
-      'Enregistre ta journée pour appliquer ce changement. Les autres notes seront conservées.';
+  String get mediaRemoveHint => 'Les autres notes seront conservées.';
 
   @override
   String get mediaOpenError => 'Impossible d’ouvrir la pièce jointe. Réessaie.';
@@ -2511,11 +2504,11 @@ class StringsFr extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Enregistre une note dans le domaine choisi. Une seule entrée par jour compte.';
+      'Écris une note dans le domaine choisi. Une seule entrée par jour compte.';
 
   @override
   String get goalWalkRule =>
-      'Dans « Sport », sélectionne « Promenade », indique la durée et enregistre l’entrée du jour.';
+      'Dans « Sport », sélectionne « Promenade » et indique la durée.';
 
   @override
   String get goalNoteDays => 'Jours avec une note';

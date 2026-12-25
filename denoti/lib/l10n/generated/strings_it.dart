@@ -1544,9 +1544,6 @@ class StringsIt extends Strings {
   String get save => 'Salva';
 
   @override
-  String get saved => 'Pagina salvata';
-
-  @override
   String get saveError => 'Salvataggio non riuscito. Riprova.';
 
   @override
@@ -1603,7 +1600,7 @@ class StringsIt extends Strings {
 
   @override
   String get weekEmpty =>
-      'Salva la prima pagina per vedere le tue statistiche.';
+      'Aggiungi la prima pagina per vedere le tue statistiche.';
 
   @override
   String get entries => 'Pagine';
@@ -2050,7 +2047,7 @@ class StringsIt extends Strings {
 
   @override
   String get cycleDayHint =>
-      'Salva questi dettagli insieme alla pagina del giorno.';
+      'I dettagli vengono salvati automaticamente insieme alla pagina del giorno.';
 
   @override
   String get addPeriod => 'Aggiungi mestruazioni';
@@ -2235,10 +2232,6 @@ class StringsIt extends Strings {
   String get areaFieldAdded => 'Campo aggiunto';
 
   @override
-  String get areaDayDraft =>
-      'Le modifiche restano nella bozza finché non salvi la pagina del giorno.';
-
-  @override
   String get areaGood => 'Bene';
 
   @override
@@ -2421,8 +2414,7 @@ class StringsIt extends Strings {
   String get mediaRemove => 'Rimuovi allegato';
 
   @override
-  String get mediaRemoveHint =>
-      'Salva la giornata per applicare la modifica. Le altre note resteranno invariate.';
+  String get mediaRemoveHint => 'Le altre note resteranno invariate.';
 
   @override
   String get mediaOpenError => 'Impossibile aprire l’allegato. Riprova.';
@@ -2514,11 +2506,11 @@ class StringsIt extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Salva una nota nell’ambito scelto. Conta una sola pagina al giorno.';
+      'Scrivi una nota nell’ambito scelto. Conta una sola pagina al giorno.';
 
   @override
   String get goalWalkRule =>
-      'In «Sport», seleziona «Passeggiata», indica la durata e salva la pagina del giorno.';
+      'In «Sport», seleziona «Passeggiata» e indica la durata.';
 
   @override
   String get goalNoteDays => 'Giorni con una nota';

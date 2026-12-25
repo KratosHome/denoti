@@ -71,17 +71,12 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     Size size = const Size(402, 874),
-    String? draft,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(Denoti(store: store));
     await tester.pumpAndSettle();
-    if (draft != null) {
-      await tester.enterText(_key('day-note'), draft);
-      await tester.pumpAndSettle();
-    }
     await tester.tapItem('tab-1');
   }
 
@@ -105,8 +100,9 @@ void main() {
   testWidgets('One-off completion leaves the diary draft untouched', (
     tester,
   ) async {
-    const draft = 'Чернетка дня';
-    await open(tester, size: const Size(320, 568), draft: draft);
+    const draft = DaySnapshot(entry: (mood: null, note: 'Чернетка дня'));
+    store.writeDraft(today, draft);
+    await open(tester, size: const Size(320, 568));
     await tester.tapItem('plan-add');
     await tester.setTitle('Забрати посилку');
     await tester.tapItem('plan-area');
@@ -128,7 +124,8 @@ void main() {
       findsNothing,
     );
     await tester.tapItem('tab-0');
-    expect(find.text(draft), findsOneWidget);
+    expect(find.text(draft.entry.note), findsOneWidget);
+    expect(store.readDraft(today)!.sameAs(draft), isTrue);
   });
 
   testWidgets('Leaving a new task never saves a partial schedule', (

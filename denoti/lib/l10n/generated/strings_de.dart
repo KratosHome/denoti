@@ -1549,9 +1549,6 @@ class StringsDe extends Strings {
   String get save => 'Speichern';
 
   @override
-  String get saved => 'Eintrag gespeichert';
-
-  @override
   String get saveError => 'Speichern fehlgeschlagen. Versuch es noch einmal.';
 
   @override
@@ -1608,7 +1605,7 @@ class StringsDe extends Strings {
 
   @override
   String get weekEmpty =>
-      'Speichere deinen ersten Eintrag, um deine Statistik zu sehen.';
+      'Erstelle deinen ersten Eintrag, um deine Statistik zu sehen.';
 
   @override
   String get entries => 'Einträge';
@@ -2056,7 +2053,8 @@ class StringsDe extends Strings {
   String get cancel => 'Abbrechen';
 
   @override
-  String get cycleDayHint => 'Speichere diese Angaben mit deinem Tageseintrag.';
+  String get cycleDayHint =>
+      'Die Angaben werden automatisch mit dem Tageseintrag gespeichert.';
 
   @override
   String get addPeriod => 'Periode hinzufügen';
@@ -2239,10 +2237,6 @@ class StringsDe extends Strings {
 
   @override
   String get areaFieldAdded => 'Feld hinzugefügt';
-
-  @override
-  String get areaDayDraft =>
-      'Änderungen bleiben im Entwurf, bis du den Tageseintrag speicherst.';
 
   @override
   String get areaGood => 'Gut';
@@ -2428,8 +2422,7 @@ class StringsDe extends Strings {
   String get mediaRemove => 'Anhang entfernen';
 
   @override
-  String get mediaRemoveHint =>
-      'Speichere den Tag, um die Änderung zu übernehmen. Andere Notizen bleiben erhalten.';
+  String get mediaRemoveHint => 'Andere Notizen bleiben erhalten.';
 
   @override
   String get mediaOpenError =>
@@ -2521,11 +2514,11 @@ class StringsDe extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Speichere eine Notiz im gewählten Bereich. Pro Tag zählt nur ein Eintrag.';
+      'Schreibe eine Notiz im gewählten Bereich. Pro Tag zählt nur ein Eintrag.';
 
   @override
   String get goalWalkRule =>
-      'Wähle unter „Sport“ die Option „Spaziergang“, gib die Dauer ein und speichere den Tageseintrag.';
+      'Wähle unter „Sport“ die Option „Spaziergang“ und gib die Dauer ein.';
 
   @override
   String get goalNoteDays => 'Tage mit Notiz';

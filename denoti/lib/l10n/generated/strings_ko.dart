@@ -1466,9 +1466,6 @@ class StringsKo extends Strings {
   String get save => '저장';
 
   @override
-  String get saved => '일기를 저장했어요';
-
-  @override
   String get saveError => '저장하지 못했어요. 다시 시도해 주세요.';
 
   @override
@@ -1523,7 +1520,7 @@ class StringsKo extends Strings {
   String get monthEmpty => '이번 달에 쓴 일기가 없어요';
 
   @override
-  String get weekEmpty => '첫 일기를 저장하면 통계를 볼 수 있어요.';
+  String get weekEmpty => '첫 일기를 쓰면 통계를 볼 수 있어요.';
 
   @override
   String get entries => '기록 수';
@@ -1955,7 +1952,7 @@ class StringsKo extends Strings {
   String get cancel => '취소';
 
   @override
-  String get cycleDayHint => '세부 정보는 해당 날짜의 일기와 함께 저장해 주세요.';
+  String get cycleDayHint => '세부 정보는 그날의 일기와 함께 자동으로 저장돼요.';
 
   @override
   String get addPeriod => '생리 추가';
@@ -2133,9 +2130,6 @@ class StringsKo extends Strings {
   String get areaFieldAdded => '항목을 추가했어요';
 
   @override
-  String get areaDayDraft => '해당 날짜의 일기를 저장할 때까지 변경 사항은 임시 저장본에 남아요.';
-
-  @override
   String get areaGood => '좋음';
 
   @override
@@ -2302,8 +2296,7 @@ class StringsKo extends Strings {
   String get mediaRemove => '첨부 파일 삭제';
 
   @override
-  String get mediaRemoveHint =>
-      '변경 사항을 적용하려면 해당 날짜의 일기를 저장해 주세요. 다른 메모는 그대로 남아요.';
+  String get mediaRemoveHint => '다른 메모는 그대로 남아요.';
 
   @override
   String get mediaOpenError => '첨부 파일을 열 수 없어요. 다시 시도해 주세요.';
@@ -2388,10 +2381,10 @@ class StringsKo extends Strings {
   String get goalRuleTitle => '하루가 인정되는 조건';
 
   @override
-  String get goalNoteRule => '선택한 영역에 메모를 저장하세요. 하루에 한 번만 인정돼요.';
+  String get goalNoteRule => '선택한 영역에 메모를 작성하세요. 하루에 한 번만 인정돼요.';
 
   @override
-  String get goalWalkRule => '‘운동’ 영역에서 ‘산책’을 선택하고 시간을 입력한 뒤 그날의 일기를 저장하세요.';
+  String get goalWalkRule => '‘운동’ 영역에서 ‘산책’을 선택하고 시간을 입력하세요.';
 
   @override
   String get goalNoteDays => '메모를 쓴 날';

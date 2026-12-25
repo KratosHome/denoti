@@ -93,9 +93,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(alertsChannel, null));
   });
 
-  testWidgets('Storage opens the journal without discarding the draft', (
-    t,
-  ) async {
+  testWidgets('Storage opens the journal with the autosaved entry', (t) async {
     await t.open(store, const Size(402, 874));
     final s = t.strings;
     await t.choose(find.text(s.sync));
@@ -106,8 +104,8 @@ void main() {
     await t.choose(find.text(s.start));
     expect(store.started, isTrue);
     expect(find.text(s.myDay), findsOneWidget);
-    const draft = 'Прогулянка перед сном';
-    await t.enterText(_key('day-note'), draft);
+    const note = 'Прогулянка перед сном';
+    await t.enterText(_key('day-note'), note);
     await t.pumpAndSettle();
     await t.choose(_key('tab-4'));
     expect(find.text(s.settingsJournal), findsOneWidget);
@@ -132,9 +130,10 @@ void main() {
     expect(_key('storage-sync-card'), findsOneWidget);
     await t.choose(find.text(s.goJournal));
     expect(find.text(s.myDay), findsOneWidget);
-    expect(find.text(draft), findsOneWidget);
+    expect(find.text(note), findsOneWidget);
     final today = DateTime.now();
-    expect(store.readBetween(today, today), isEmpty);
+    expect(store.readBetween(today, today).values.single.note, note);
+    expect(store.readDraft(today), isNull);
   });
 
   testWidgets('Language and completed onboarding survive a new app state', (

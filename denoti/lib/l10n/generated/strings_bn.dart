@@ -1532,9 +1532,6 @@ class StringsBn extends Strings {
   String get save => 'সংরক্ষণ করুন';
 
   @override
-  String get saved => 'লেখাটি সংরক্ষিত হয়েছে';
-
-  @override
   String get saveError => 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
@@ -1590,7 +1587,7 @@ class StringsBn extends Strings {
   String get monthEmpty => 'এই মাসে কোনো লেখা নেই';
 
   @override
-  String get weekEmpty => 'পরিসংখ্যান দেখতে প্রথম লেখাটি সংরক্ষণ করুন।';
+  String get weekEmpty => 'পরিসংখ্যান দেখতে প্রথম লেখাটি যোগ করুন।';
 
   @override
   String get entries => 'লেখা';
@@ -2033,7 +2030,8 @@ class StringsBn extends Strings {
   String get cancel => 'বাতিল';
 
   @override
-  String get cycleDayHint => 'দিনের লেখার সঙ্গে বিস্তারিত তথ্য সংরক্ষণ করুন।';
+  String get cycleDayHint =>
+      'দিনের লেখার সঙ্গে তথ্যগুলো স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়।';
 
   @override
   String get addPeriod => 'মাসিক যোগ করুন';
@@ -2216,10 +2214,6 @@ class StringsBn extends Strings {
   String get areaFieldAdded => 'ঘর যোগ করা হয়েছে';
 
   @override
-  String get areaDayDraft =>
-      'দিনের লেখা সংরক্ষণ না করা পর্যন্ত পরিবর্তনগুলো খসড়ায় থাকবে।';
-
-  @override
   String get areaGood => 'ভালো';
 
   @override
@@ -2399,8 +2393,7 @@ class StringsBn extends Strings {
   String get mediaRemove => 'সংযুক্তি সরান';
 
   @override
-  String get mediaRemoveHint =>
-      'পরিবর্তনটি প্রয়োগ করতে ওই দিনের লেখা সংরক্ষণ করুন। অন্য নোটগুলো থেকে যাবে।';
+  String get mediaRemoveHint => 'অন্য নোটগুলো থেকে যাবে।';
 
   @override
   String get mediaOpenError => 'সংযুক্তি খোলা যায়নি। আবার চেষ্টা করুন।';
@@ -2488,11 +2481,11 @@ class StringsBn extends Strings {
 
   @override
   String get goalNoteRule =>
-      'বেছে নেওয়া বিষয়ে একটি নোট সংরক্ষণ করুন। দিনে একটিই লেখা গোনা হয়।';
+      'বেছে নেওয়া বিষয়ে একটি নোট লিখুন। দিনে একটিই লেখা গোনা হয়।';
 
   @override
   String get goalWalkRule =>
-      '“ব্যায়াম” বিষয়ে “হাঁটা” বেছে নিন, কতক্ষণ হেঁটেছেন লিখুন, তারপর সেদিনের ডায়েরি সংরক্ষণ করুন।';
+      '“ব্যায়াম” বিষয়ে “হাঁটা” বেছে নিয়ে কতক্ষণ হেঁটেছেন লিখুন।';
 
   @override
   String get goalNoteDays => 'নোট লেখার দিন';

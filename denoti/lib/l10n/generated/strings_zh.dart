@@ -1443,9 +1443,6 @@ class StringsZh extends Strings {
   String get save => '保存';
 
   @override
-  String get saved => '日记已保存';
-
-  @override
   String get saveError => '保存失败，请重试。';
 
   @override
@@ -1500,7 +1497,7 @@ class StringsZh extends Strings {
   String get monthEmpty => '本月还没有日记';
 
   @override
-  String get weekEmpty => '保存第一篇日记后即可查看统计。';
+  String get weekEmpty => '写下第一篇日记后即可查看统计。';
 
   @override
   String get entries => '日记篇数';
@@ -1931,7 +1928,7 @@ class StringsZh extends Strings {
   String get cancel => '取消';
 
   @override
-  String get cycleDayHint => '请将详细信息与当天的日记一起保存。';
+  String get cycleDayHint => '这些详细信息会随当天的日记自动保存。';
 
   @override
   String get addPeriod => '添加经期';
@@ -2108,9 +2105,6 @@ class StringsZh extends Strings {
   String get areaFieldAdded => '已添加字段';
 
   @override
-  String get areaDayDraft => '更改会保留在草稿中，直到你保存当天的日记。';
-
-  @override
   String get areaGood => '不错';
 
   @override
@@ -2274,7 +2268,7 @@ class StringsZh extends Strings {
   String get mediaRemove => '移除附件';
 
   @override
-  String get mediaRemoveHint => '保存当天的日记后更改才会生效。其他笔记会保留。';
+  String get mediaRemoveHint => '其他笔记会保留。';
 
   @override
   String get mediaOpenError => '无法打开附件，请重试。';
@@ -2358,10 +2352,10 @@ class StringsZh extends Strings {
   String get goalRuleTitle => '如何计入天数';
 
   @override
-  String get goalNoteRule => '在所选分类下保存随记，每天只计一次。';
+  String get goalNoteRule => '在所选分类下写随记，每天只计一次。';
 
   @override
-  String get goalWalkRule => '在“运动”分类下勾选“散步”，填写时长并保存当天的日记。';
+  String get goalWalkRule => '在“运动”分类下勾选“散步”，并填写时长。';
 
   @override
   String get goalNoteDays => '写随记的天数';

@@ -19,10 +19,6 @@ extension on WidgetTester {
   Future<void> tapItem(String name) async {
     await tap(await reveal(name));
     await pumpAndSettle();
-    if (name == 'save-day') {
-      await pump(const Duration(seconds: 3));
-      await pumpAndSettle();
-    }
   }
 
   Future<void> fill(String name, String value) async {
@@ -89,11 +85,12 @@ void main() {
       await tester.tapItem('counter-plus');
       await tester.tapItem('counter-plus');
       await tester.tapItem('counter-minus');
+      expect(store.readTracking(today, today)[today]?.count, 2);
+      expect(store.readDraft(today), isNull);
       await tester.tapItem('day-1');
       expect(tester.widget<Text>(key('counter-value')).data, '0');
       await tester.tapItem('day-0');
       expect(tester.widget<Text>(key('counter-value')).data, '2');
-      await tester.tapItem('save-day');
       expect(store.readTracking(today, today)[today]?.count, 2);
       expect(store.readBetween(today, today), isEmpty);
       expect(store.readAreasBetween(today, today), isEmpty);
@@ -111,8 +108,9 @@ void main() {
       await tester.tapItem('tab-0');
       await tester.tapItem('counter-minus');
       await tester.tapItem('counter-minus');
-      await tester.tapItem('save-day');
       expect(store.readTracking(today, today), isEmpty);
+      expect(store.readDraft(today), isNull);
+      expect(key('confirm-delete-day'), findsNothing);
     },
   );
 
@@ -134,7 +132,6 @@ void main() {
       await tester.tapItem('symptom-tired');
       await tester.tapItem('symptom-tired');
       await tester.tapItem('counter-plus');
-      await tester.tapItem('save-day');
       expect(
         store.readTracking(today, today)[today],
         const TrackDay(count: 1, flow: 2, feeling: 3, pain: true),
@@ -199,7 +196,10 @@ void main() {
       await open(tester, settings: both);
       await tester.tapItem('counter-plus');
       await tester.tapItem('symptom-bloating');
-      await tester.tapItem('save-day');
+      expect(
+        store.readTracking(today, today)[today],
+        const TrackDay(count: 1, bloating: true),
+      );
       await tester.tapItem('tab-4');
       await tester.tapItem('settings-trackers');
       await tester.tapItem('tracker-cycle');
@@ -211,7 +211,6 @@ void main() {
       expect(find.text('Збережено'), findsNothing);
       await tester.tapItem('area-love-rate-2');
       await tester.fill('area-love-note', '🌼');
-      await tester.tapItem('save-day');
       expect(
         store.readTracking(today, today)[today],
         const TrackDay(count: 1, bloating: true),
@@ -294,7 +293,10 @@ void main() {
       );
       await tester.tapItem('counter-plus');
       await tester.tapItem('flow-3');
-      await tester.tapItem('save-day');
+      expect(
+        store.readTracking(today, today)[today],
+        const TrackDay(count: 1, flow: 3),
+      );
       await tester.tapItem('counter-history');
       await tester.tapItem('counter-close');
       await tester.tapItem('cycle-history');

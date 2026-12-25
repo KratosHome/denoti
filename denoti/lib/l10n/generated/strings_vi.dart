@@ -1534,9 +1534,6 @@ class StringsVi extends Strings {
   String get save => 'Lưu';
 
   @override
-  String get saved => 'Đã lưu nhật ký';
-
-  @override
   String get saveError => 'Không thể lưu. Vui lòng thử lại.';
 
   @override
@@ -1592,7 +1589,7 @@ class StringsVi extends Strings {
   String get monthEmpty => 'Tháng này chưa có trang nhật ký nào';
 
   @override
-  String get weekEmpty => 'Lưu trang nhật ký đầu tiên để xem thống kê.';
+  String get weekEmpty => 'Thêm trang nhật ký đầu tiên để xem thống kê.';
 
   @override
   String get entries => 'Số trang nhật ký';
@@ -2034,7 +2031,8 @@ class StringsVi extends Strings {
   String get cancel => 'Hủy';
 
   @override
-  String get cycleDayHint => 'Lưu thông tin cùng nhật ký của ngày đó.';
+  String get cycleDayHint =>
+      'Chi tiết được lưu tự động cùng nhật ký trong ngày.';
 
   @override
   String get addPeriod => 'Thêm kỳ kinh';
@@ -2218,10 +2216,6 @@ class StringsVi extends Strings {
   String get areaFieldAdded => 'Đã thêm trường';
 
   @override
-  String get areaDayDraft =>
-      'Các thay đổi sẽ nằm trong bản nháp cho đến khi bạn lưu nhật ký của ngày đó.';
-
-  @override
   String get areaGood => 'Tốt';
 
   @override
@@ -2401,8 +2395,7 @@ class StringsVi extends Strings {
   String get mediaRemove => 'Xóa tệp đính kèm';
 
   @override
-  String get mediaRemoveHint =>
-      'Lưu mục nhật ký của ngày đó để áp dụng thay đổi. Các ghi chú khác vẫn được giữ lại.';
+  String get mediaRemoveHint => 'Các ghi chú khác vẫn được giữ lại.';
 
   @override
   String get mediaOpenError => 'Không thể mở tệp đính kèm. Vui lòng thử lại.';
@@ -2493,11 +2486,11 @@ class StringsVi extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Lưu ghi chú trong mục đã chọn. Mỗi ngày chỉ tính một lần.';
+      'Viết ghi chú trong mục đã chọn. Mỗi ngày chỉ tính một lần.';
 
   @override
   String get goalWalkRule =>
-      'Trong mục “Tập luyện”, chọn “Đi dạo”, nhập thời lượng rồi lưu nhật ký hôm đó.';
+      'Trong mục “Tập luyện”, chọn “Đi dạo” và nhập thời lượng.';
 
   @override
   String get goalNoteDays => 'Ngày có ghi chú';

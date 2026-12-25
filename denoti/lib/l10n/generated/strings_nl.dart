@@ -1546,9 +1546,6 @@ class StringsNl extends Strings {
   String get save => 'Bewaar';
 
   @override
-  String get saved => 'Dagboekpagina bewaard';
-
-  @override
   String get saveError => 'Bewaren is mislukt. Probeer het opnieuw.';
 
   @override
@@ -1605,7 +1602,7 @@ class StringsNl extends Strings {
 
   @override
   String get weekEmpty =>
-      'Bewaar je eerste dagboekpagina om je statistieken te bekijken.';
+      'Maak je eerste dagboekpagina om je statistieken te bekijken.';
 
   @override
   String get entries => 'Pagina’s';
@@ -2052,7 +2049,8 @@ class StringsNl extends Strings {
   String get cancel => 'Annuleer';
 
   @override
-  String get cycleDayHint => 'Bewaar deze gegevens samen met je dagboekpagina.';
+  String get cycleDayHint =>
+      'De details worden automatisch bij de dagboekpagina opgeslagen.';
 
   @override
   String get addPeriod => 'Menstruatie toevoegen';
@@ -2237,10 +2235,6 @@ class StringsNl extends Strings {
   String get areaFieldAdded => 'Veld toegevoegd';
 
   @override
-  String get areaDayDraft =>
-      'Wijzigingen blijven in het concept staan totdat je de dagboekpagina bewaart.';
-
-  @override
   String get areaGood => 'Goed';
 
   @override
@@ -2422,8 +2416,7 @@ class StringsNl extends Strings {
   String get mediaRemove => 'Bijlage verwijderen';
 
   @override
-  String get mediaRemoveHint =>
-      'Bewaar je dag om de wijziging toe te passen. Andere notities blijven behouden.';
+  String get mediaRemoveHint => 'Andere notities blijven behouden.';
 
   @override
   String get mediaOpenError =>
@@ -2517,11 +2510,10 @@ class StringsNl extends Strings {
 
   @override
   String get goalNoteRule =>
-      'Bewaar een notitie in het gekozen levensgebied. Er telt maar één pagina per dag mee.';
+      'Schrijf een notitie in het gekozen levensgebied. Er telt maar één pagina per dag mee.';
 
   @override
-  String get goalWalkRule =>
-      'Kies ‘Wandeling’ bij ‘Sport’, vul de duur in en bewaar de pagina van die dag.';
+  String get goalWalkRule => 'Kies ‘Wandeling’ bij ‘Sport’ en vul de duur in.';
 
   @override
   String get goalNoteDays => 'Dagen met een notitie';

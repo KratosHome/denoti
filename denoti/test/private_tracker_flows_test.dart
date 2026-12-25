@@ -25,10 +25,18 @@ extension on WidgetTester {
   Future<void> choose<T extends Object>(T id) async {
     await tap(await reveal(id));
     await pumpAndSettle();
-    if (id == 'save-day') {
-      await pump(const Duration(seconds: 3));
-      await pumpAndSettle();
-    }
+  }
+
+  Future<void> fillSportDuration(String minutes) async {
+    final field = find.descendant(
+      of: _key('area-sport-duration'),
+      matching: find.byType(EditableText),
+    );
+    await Scrollable.ensureVisible(element(field), alignment: .5);
+    await pumpAndSettle();
+    expect(field.hitTestable(), findsOneWidget);
+    await enterText(field, minutes);
+    await pumpAndSettle();
   }
 
   Future<void> toggleTrackers() async {
@@ -102,21 +110,25 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('The day strip marks only journal entries and journal edits', (
+  testWidgets('The day strip marks journal autosaves but not private edits', (
     t,
   ) async {
     await open(t);
     t.expectDayMark(null);
     await t.choose('counter-plus');
-    t.expectDayMark(null);
-    await t.choose('save-day');
+    expect(store.readTracking(today, today)[today], const TrackDay(count: 1));
+    expect(store.readDraft(today), isNull);
     t.expectDayMark(null);
     await t.choose('mood-4');
-    t.expectDayMark(_s.draft);
-    await t.choose('save-day');
+    expect(store.readBetween(today, today)[today]?.mood, 4);
     t.expectDayMark(_s.savedState);
     await t.choose('symptom-pain');
     t.expectDayMark(_s.savedState);
+    await t.fillSportDuration('1500');
+    t.expectDayMark(_s.draft);
+    await t.fillSportDuration('45');
+    t.expectDayMark(_s.savedState);
+    expect(store.readDraft(today), isNull);
   });
 
   testWidgets(
@@ -158,7 +170,12 @@ void main() {
       await t.choose('counter-plus');
       await t.choose('counter-plus');
       await t.choose('symptom-pain');
-      await t.choose('save-day');
+      expect(
+        store.readTracking(today, today)[today],
+        const TrackDay(count: 2, pain: true),
+      );
+      expect(store.readBetween(today, today), isEmpty);
+      expect(store.readDraft(today), isNull);
       await t.toggleTrackers();
       expect(_key('counter-history'), findsNothing);
       expect(_key('cycle-history'), findsNothing);
@@ -200,10 +217,11 @@ void main() {
   );
 
   testWidgets(
-    'Saving a draft counter privately leaves the note and cycle pending',
+    'Editing a private counter leaves an invalid day pending until corrected',
     (t) async {
       const note = 'План на завтра';
       await open(t);
+      await t.fillSportDuration('1500');
       await t.enterText(await t.reveal('day-note'), note);
       await t.pumpAndSettle();
       await t.choose('counter-plus');
@@ -229,7 +247,12 @@ void main() {
       final draft = store.readDraft(today)!;
       expect(draft.entry.note, note);
       expect(draft.tracking, const TrackDay(count: 1, pain: true));
-      await t.choose('save-day');
+      expect(draft.areas['sport']?.duration, 1500);
+      await t.fillSportDuration('35');
+      expect(
+        store.readAreasBetween(today, today)[today]?['sport']?.duration,
+        35,
+      );
       expect(store.readBetween(today, today)[today]?.note, note);
       expect(store.readTracking(today, today)[today], draft.tracking);
       expect(store.readDraft(today), isNull);
@@ -263,17 +286,16 @@ void main() {
     },
   );
 
-  testWidgets('Clearing the last note keeps a counter added in the same edit', (
+  testWidgets('Clearing the last note preserves the autosaved counter', (
     t,
   ) async {
     store.save(today, (mood: null, note: 'Старий запис'));
     await open(t);
-    await t.choose('edit-day');
+    expect(_key('edit-day'), findsNothing);
+    await t.choose('counter-plus');
     await t.enterText(await t.reveal('day-note'), '');
     await t.pumpAndSettle();
-    await t.choose('counter-plus');
-    await t.choose('save-day');
-    await t.choose('confirm-delete-day');
+    expect(_key('confirm-delete-day'), findsNothing);
     expect(store.readBetween(today, today), isEmpty);
     expect(store.readTracking(today, today)[today], const TrackDay(count: 1));
     expect(store.readDraft(today), isNull);
@@ -290,7 +312,6 @@ void main() {
       await t.choose('counter-plus');
       await t.enterText(await t.reveal('area-love-note'), note);
       await t.pumpAndSettle();
-      await t.choose('save-day');
       expect(
         store.readTracking(today, today)[today],
         const TrackDay(count: 1, flow: 2, pain: true),

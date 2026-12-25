@@ -16,7 +16,7 @@ void main() {
     )..addFont(rootBundle.load('assets/Manrope.ttf'))).load();
   });
   testWidgets(
-    'Draft survives tab navigation, saved mood and note survive restart',
+    'Mood and note autosave before switching tabs and survive restart',
     (tester) async {
       final directory = Directory.systemTemp.createTempSync('denoti_stage2_');
       addTearDown(() => directory.deleteSync(recursive: true));
@@ -38,10 +38,17 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('mood-4')));
       await tester.pumpAndSettle();
       expect(find.text('Добре'), findsOneWidget);
+      final today = DateTime.now();
+      expect(db.readBetween(today, today).values.single.mood, 4);
       await tester.enterText(
         find.byKey(const ValueKey('day-note')),
         'Вечірня прогулянка',
       );
+      expect(db.readBetween(today, today).values.single, (
+        mood: 4,
+        note: 'Вечірня прогулянка',
+      ));
+      expect(db.readDraft(today), isNull);
       await tester.pumpAndSettle();
       await tab(1);
       expect(find.text('На цей день задач немає'), findsOneWidget);
@@ -63,20 +70,11 @@ void main() {
       expect(tester.widget<NotesPage>(notes).active, isFalse);
       await tester.tap(find.byKey(const ValueKey('stats-calendar')));
       await tester.pumpAndSettle();
-      expect(find.text('Тут будуть твої записи'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('calendar-first-action')));
-      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('calendar-first-action')), findsNothing);
+      expect(find.text('Вечірня прогулянка'), findsOneWidget);
+      await tab(0);
       expect(find.text('Мій день'), findsOneWidget);
       expect(find.text('Вечірня прогулянка'), findsOneWidget);
-      await tester.ensureVisible(find.text('Зберегти'));
-      await tester.tap(find.text('Зберегти'));
-      await tester.pumpAndSettle();
-      expect(find.text('Запис збережено'), findsOneWidget);
-      final now = DateTime.now();
-      expect(db.readBetween(now, now).values.single, (
-        mood: 4,
-        note: 'Вечірня прогулянка',
-      ));
       await tab(3);
       expect(find.text('Вечірня прогулянка'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('stats-overview')));

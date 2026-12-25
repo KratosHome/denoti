@@ -28,6 +28,7 @@ type Flow = {
   expires: number;
   proof?: { identity: Identity; codeHash: string };
 };
+
 type Confirmation = { sessionId: string; identity: Identity; expires: number };
 
 function bodyOf(request: FastifyRequest, keys: string[]): Record<string, string> | null {

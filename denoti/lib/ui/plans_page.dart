@@ -27,6 +27,7 @@ import 'work_timer.dart';
 
 part 'plan_actions.dart';
 part 'task_work.dart';
+part 'task_feedback.dart';
 part 'plan_editor.dart';
 part 'task_notification.dart';
 part 'plan_week.dart';
@@ -689,11 +690,7 @@ class _TaskRow extends StatelessWidget {
     final plan = item.plan;
     final check = done ? s.planUndo : s.planCheck;
     final chosen = plan.color;
-    final accent = chosen == null
-        ? (area == null
-              ? context.palette.accent
-              : areaColor(area!.id, context.palette))
-        : taskTint(chosen, context.palette);
+    final accent = _taskAccent(plan, context.palette);
     final color = done ? context.palette.muted : accent;
     final label = area == null ? s.planNoArea : areaTitle(s, area!);
     final decimal = MaterialLocalizations.of(context).formatDecimal;
@@ -706,11 +703,8 @@ class _TaskRow extends StatelessWidget {
           child: IconButton(
             key: ValueKey('plan-toggle-${item.id}'),
             onPressed: onToggle,
-            style: IconButton.styleFrom(minimumSize: const Size(52, 56)),
-            icon: AnimatedContainer(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 160),
+            style: _completionStyle(done ? context.palette.mint : accent),
+            icon: Container(
               width: 23,
               height: 23,
               decoration: BoxDecoration(
@@ -729,8 +723,10 @@ class _TaskRow extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: InkWell(
+          child: _TaskLink(
             key: ValueKey('plan-open-${item.id}'),
+            accent: accent,
+            done: done,
             onTap: onOpen,
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 2, 8),
@@ -742,10 +738,9 @@ class _TaskRow extends StatelessWidget {
                       children: [
                         Text(
                           plan.title,
-                          style: context._title.copyWith(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
-                            color: done ? context.palette.muted : null,
                             decoration: done
                                 ? TextDecoration.lineThrough
                                 : TextDecoration.none,

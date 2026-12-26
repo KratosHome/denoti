@@ -667,7 +667,7 @@ class _DayPageState extends State<DayPage> {
                 Text(
                   ratingLabel(s, AreaScale.faces, mood),
                   style: TextStyle(
-                    color: context.palette.accent,
+                    color: context.palette.mood(mood),
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),

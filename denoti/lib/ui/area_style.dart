@@ -57,6 +57,9 @@ String fieldKindTitle(Strings s, AreaFieldKind kind) => switch (kind) {
   AreaFieldKind.yesNo => s.areaFieldYesNo,
 };
 
+Color ratingColor(AppTheme theme, AreaScale scale, int value) =>
+    theme.mood(scale == AreaScale.hearts && value == 2 ? 5 : value);
+
 String ratingLabel(Strings s, AreaScale scale, int rating, {String? areaId}) {
   switch (scale) {
     case AreaScale.points:

@@ -59,9 +59,6 @@ class RatingRow extends StatelessWidget {
     final s = Strings.of(context);
     final palette = context.palette;
     final hearts = scale == AreaScale.hearts;
-    final active = hearts ? palette.pink : palette.accent;
-    final activeFill = hearts ? active.withValues(alpha: .12) : active;
-    final activeText = hearts ? active : palette.onAccent;
     final inactiveText = scale == AreaScale.points
         ? palette.text
         : palette.muted;
@@ -84,6 +81,9 @@ class RatingRow extends StatelessWidget {
       final selected = value == rating;
       final text = ratingLabel(s, scale, value, areaId: area?.id);
       final label = big ? text : '$title · $text';
+      final active = ratingColor(palette, scale, value);
+      final activeText = hearts ? active : palette.onAccent;
+      final activeFill = hearts ? active.withValues(alpha: .12) : active;
       final fg = selected ? activeText : inactiveText;
       final fill = selected ? activeFill : inactiveFill;
       final option = Semantics(
@@ -114,6 +114,17 @@ class RatingRow extends StatelessWidget {
                         ? Border.all(color: active)
                         : null,
                     color: fill,
+                    boxShadow: selected && !hearts
+                        ? [
+                            BoxShadow(
+                              color: active.withValues(
+                                alpha: palette.light ? .17 : .25,
+                              ),
+                              blurRadius: 12,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : null,
                   ),
                   alignment: Alignment.center,
                   padding: hearts
@@ -606,7 +617,9 @@ class _AreaFields extends StatelessWidget {
               if (entry.rating case final rating?)
                 Text(
                   ratingLabel(s, scale, rating, areaId: id),
-                  style: TextStyle(color: color),
+                  style: TextStyle(
+                    color: ratingColor(context.palette, scale, rating),
+                  ),
                 ),
             ],
           ),

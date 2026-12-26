@@ -32,16 +32,6 @@ extension on AppTheme {
   TextStyle get heading =>
       TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: text);
   TextStyle get sub => TextStyle(color: muted, fontSize: 14, height: 1.45);
-
-  Color mood(int value) => switch (value) {
-    1 => pink,
-    2 => light ? const Color(0xffa34b17) : const Color(0xfff8b286),
-    3 => gold,
-    4 when accent == mint || accent == pink || accent == gold => blue,
-    4 => accent,
-    5 => mint,
-    _ => muted,
-  };
 }
 
 DateTime _offset(DateTime day, int delta) =>

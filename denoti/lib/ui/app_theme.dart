@@ -14,6 +14,9 @@ enum AppTheme {
     accent: Color(0xffa9c2ff),
     onAccent: Color(0xff101d39),
     softAccent: Color(0xff283752),
+    red: Color(0xffff8295),
+    coral: Color(0xffffa080),
+    green: Color(0xff9cde83),
     mint: Color(0xff76d9b8),
     blue: Color(0xffadcbff),
     gold: Color(0xfffad18e),
@@ -35,6 +38,9 @@ enum AppTheme {
     accent: Color(0xff204da2),
     onAccent: Color(0xffffffff),
     softAccent: Color(0xffe3ebfc),
+    red: Color(0xffb62c47),
+    coral: Color(0xffac4221),
+    green: Color(0xff457322),
     mint: Color(0xff186952),
     blue: Color(0xff23569d),
     gold: Color(0xff8b530f),
@@ -55,6 +61,9 @@ enum AppTheme {
     accent: Color(0xffffd287),
     onAccent: Color(0xff362000),
     softAccent: Color(0xff4c4130),
+    red: Color(0xffff898d),
+    coral: Color(0xffffa885),
+    green: Color(0xffacdd7f),
     mint: Color(0xff87dbb7),
     blue: Color(0xffafdfdf),
     gold: Color(0xffffd48a),
@@ -75,6 +84,9 @@ enum AppTheme {
     accent: Color(0xffffad7d),
     onAccent: Color(0xff36180f),
     softAccent: Color(0xff56352f),
+    red: Color(0xffff8191),
+    coral: Color(0xffffa17e),
+    green: Color(0xffb4de83),
     mint: Color(0xff9cdcbf),
     blue: Color(0xffffbc9a),
     gold: Color(0xffffd59d),
@@ -95,6 +107,9 @@ enum AppTheme {
     accent: Color(0xff255e3e),
     onAccent: Color(0xfffffff3),
     softAccent: Color(0xffddecc4),
+    red: Color(0xffab3042),
+    coral: Color(0xffa74924),
+    green: Color(0xff4f701e),
     mint: Color(0xff206245),
     blue: Color(0xff2b654d),
     gold: Color(0xff84571d),
@@ -118,6 +133,9 @@ enum AppTheme {
     required this.accent,
     required this.onAccent,
     required this.softAccent,
+    required this.red,
+    required this.coral,
+    required this.green,
     required this.mint,
     required this.blue,
     required this.gold,
@@ -131,7 +149,16 @@ enum AppTheme {
   final double radius;
   final Color background, surface, raised, field, border;
   final Color text, muted, accent, onAccent, softAccent;
-  final Color mint, blue, gold, pink, danger;
+  final Color red, coral, green, mint, blue, gold, pink, danger;
+
+  Color mood(int value) => switch (value) {
+    1 => red,
+    2 => coral,
+    3 => gold,
+    4 => green,
+    5 => mint,
+    _ => muted,
+  };
 
   TextStyle pageTitle(double size, {double? height}) => TextStyle(
     color: text,

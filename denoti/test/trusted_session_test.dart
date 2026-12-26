@@ -35,12 +35,14 @@ TrustDevice _peer(
   String publicKey, {
   bool trusted = true,
   bool appRules = false,
+  bool accountSync = false,
 }) => TrustDevice(
   id: _there,
   platform: 'macos',
   publicKey: publicKey,
   trusted: trusted,
   appRules: appRules,
+  accountSync: accountSync,
 );
 
 class _Vault extends DeviceVault {
@@ -77,6 +79,7 @@ class _Vault extends DeviceVault {
 class _Api extends TrustClient {
   _Api() : super(origin: _origin);
 
+  bool accountSync = false;
   int enrollments = 0, approvals = 0, issues = 0, rotations = 0;
   bool trusted = true, revoked = false, offline = false;
   String? publicKey;
@@ -91,6 +94,13 @@ class _Api extends TrustClient {
   }
 
   @override
+  Future<void> enrollAccount(String token, String publicKey) async {
+    if (this.publicKey != null) expect(publicKey, this.publicKey);
+    await enroll(token, publicKey);
+    trusted = accountSync = true;
+  }
+
+  @override
   Future<List<TrustDevice>> devices(String token) async {
     if (offline) throw AuthFailure.unavailable;
     return [
@@ -100,6 +110,7 @@ class _Api extends TrustClient {
           platform: 'ios',
           publicKey: publicKey!,
           trusted: trusted,
+          accountSync: accountSync,
         ),
       ?peer,
     ];
@@ -169,6 +180,72 @@ void main() {
     await current.confirm(peer, await current.comparison(peer));
     return key;
   }
+
+  test('A pending installation upgrades in place without a new login or comparison', () async {
+    api.trusted = false;
+    await current.enroll();
+    final original = api.publicKey;
+    final fresh = session();
+    await fresh.restore();
+    api.peer = _peer(
+      (await DeviceKeys.generate()).publicKey,
+      accountSync: true,
+    );
+    await Future.wait([fresh.registerForAccount(), fresh.registerForAccount()]);
+    expect(api.publicKey, original);
+    expect(api.issues, 1);
+    expect(api.enrollments, 2);
+    expect(api.approvals, 0);
+    expect(fresh.trusted, isTrue);
+    expect(fresh.verifiedPeerIds, [_there]);
+    final offline = session();
+    expect(await offline.restoreForQueue(), isTrue);
+    expect(offline.verifiedPeerIds, [_there]);
+    api.accountSync = false;
+    api.peer = _peer(api.peer!.publicKey);
+    await fresh.refreshDevices();
+    expect(fresh.verifiedPeerIds, [_there]);
+    await fresh.revoke(api.peer!);
+    expect(await session().restoreForQueue(), isFalse);
+  });
+
+  test(
+    'Account discovery waits for a trusted compatible peer and a saved pin',
+    () async {
+      final remote = (await DeviceKeys.generate()).publicKey;
+      api.peer = _peer(remote);
+      await current.registerForAccount();
+      expect(current.verifiedPeerIds, isEmpty);
+      api.peer = _peer(remote, trusted: false, accountSync: true);
+      await current.refreshDevices();
+      expect(current.verifiedPeerIds, isEmpty);
+      api.peer = _peer(remote, accountSync: true);
+      vault.readOnly = true;
+      await expectLater(
+        current.refreshDevices(),
+        throwsA(VaultFailure.inaccessible),
+      );
+      expect(current.verifiedPeerIds, isEmpty);
+      expect(await session().restoreForQueue(), isFalse);
+      vault.readOnly = false;
+      await current.refreshDevices();
+      expect(current.verifiedPeerIds, [_there]);
+      expect(await current.sealChange(_there, _operation, _edit), isNotEmpty);
+      api.peer = _peer(
+        (await DeviceKeys.generate()).publicKey,
+        accountSync: true,
+      );
+      for (var i = 0; i < 2; i++) {
+        await expectLater(
+          current.refreshDevices(),
+          throwsA(AuthFailure.conflict),
+        );
+        expect(current.verifiedPeerIds, isEmpty);
+        expect(current.verified(api.peer!), isFalse);
+      }
+      expect(await session().restoreForQueue(), isFalse);
+    },
+  );
 
   test(
     'An account-only restart preserves the grant but never opens a relay',
@@ -387,11 +464,12 @@ void main() {
       await current.confirm(api.peer!, await current.comparison(api.peer!));
       expect(current.verifiedPeerIds, [_there]);
       api.peer = _peer((await DeviceKeys.generate()).publicKey);
-      await current.refreshDevices();
+      await expectLater(
+        current.refreshDevices(),
+        throwsA(AuthFailure.conflict),
+      );
       expect(current.verifiedPeerIds, isEmpty);
       expect(await session().restoreForQueue(), isFalse);
-      await current.confirm(api.peer!, await current.comparison(api.peer!));
-      expect(current.verifiedPeerIds, [_there]);
       await current.revoke(api.peer!);
       expect(current.verifiedPeerIds, isEmpty);
       expect(await session().restoreForQueue(), isFalse);
@@ -631,7 +709,7 @@ void main() {
       api.peer = _peer((await DeviceKeys.generate()).publicKey);
       await reject(auth);
       expect(current.verified(peer), isFalse);
-      expect(jsonDecode(vault.data!)['pins'], isEmpty);
+      expect(jsonDecode(vault.data!)['pins'], {_there: peer.publicKey});
     },
   );
 

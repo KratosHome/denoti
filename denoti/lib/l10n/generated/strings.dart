@@ -247,7 +247,7 @@ abstract class Strings {
   /// No description provided for @authLocalInfo.
   ///
   /// In en, this message translates to:
-  /// **'When you sign in, Denoti automatically syncs entries, edits and deletions across verified devices.'**
+  /// **'When you sign in, Denoti automatically syncs entries, edits and deletions across devices on the same account.'**
   String get authLocalInfo;
 
   /// No description provided for @authUnavailable.
@@ -346,12 +346,6 @@ abstract class Strings {
   /// **'Couldn’t end the session on the server. Check your connection and try again.'**
   String get authSignOutError;
 
-  /// No description provided for @authSessionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Check the device status in your account. To add a new device, compare the codes on both screens.'**
-  String get authSessionHint;
-
   /// No description provided for @trustTitle.
   ///
   /// In en, this message translates to:
@@ -364,23 +358,11 @@ abstract class Strings {
   /// **'Retry connection'**
   String get trustStart;
 
-  /// No description provided for @trustIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Your first device is trusted automatically. To add another, compare the code on both devices.'**
-  String get trustIntro;
-
   /// No description provided for @trustHere.
   ///
   /// In en, this message translates to:
   /// **'This device'**
   String get trustHere;
-
-  /// No description provided for @trustWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Awaiting confirmation'**
-  String get trustWaiting;
 
   /// No description provided for @trustReady.
   ///
@@ -388,35 +370,11 @@ abstract class Strings {
   /// **'Trusted'**
   String get trustReady;
 
-  /// No description provided for @trustCheck.
-  ///
-  /// In en, this message translates to:
-  /// **'Compare code'**
-  String get trustCheck;
-
-  /// No description provided for @trustCodeInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Open this section on the other device and select this one. Confirm only if every digit matches.'**
-  String get trustCodeInfo;
-
-  /// No description provided for @trustMatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Codes match'**
-  String get trustMatch;
-
   /// No description provided for @trustRefresh.
   ///
   /// In en, this message translates to:
   /// **'Refresh list'**
   String get trustRefresh;
-
-  /// No description provided for @trustPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm the code on a trusted device within 5 minutes, then refresh the list.'**
-  String get trustPending;
 
   /// No description provided for @trustRevoke.
   ///
@@ -427,7 +385,7 @@ abstract class Strings {
   /// No description provided for @trustRevokeHint.
   ///
   /// In en, this message translates to:
-  /// **'This will end the session. You’ll need to compare codes again to reconnect.'**
+  /// **'This will sign the device out. Its local entries will stay on it. Sign in again on that device to reconnect.'**
   String get trustRevokeHint;
 
   /// No description provided for @trustReset.
@@ -475,20 +433,20 @@ abstract class Strings {
   /// No description provided for @syncAwaitingPair.
   ///
   /// In en, this message translates to:
-  /// **'Sync hasn’t started yet. Sign in to the same account on the other device, refresh the list and compare the codes on both screens.'**
+  /// **'Sign in to the same account on another device. Sync will start automatically.'**
   String get syncAwaitingPair;
+
+  /// No description provided for @syncUpdateDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Update and open Denoti on the other device.'**
+  String get syncUpdateDevice;
 
   /// No description provided for @trustVaultError.
   ///
   /// In en, this message translates to:
   /// **'Secure storage is unavailable. Unlock your device and try again.'**
   String get trustVaultError;
-
-  /// No description provided for @trustLinked.
-  ///
-  /// In en, this message translates to:
-  /// **'Code verified'**
-  String get trustLinked;
 
   /// No description provided for @trustSignOutHint.
   ///
@@ -598,12 +556,6 @@ abstract class Strings {
   /// **'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too.'**
   String get syncScope;
 
-  /// No description provided for @syncNewDevices.
-  ///
-  /// In en, this message translates to:
-  /// **'New devices sync automatically once you confirm the codes match.'**
-  String get syncNewDevices;
-
   /// No description provided for @syncExcluded.
   ///
   /// In en, this message translates to:
@@ -703,7 +655,7 @@ abstract class Strings {
   /// No description provided for @syncNeedsPeer.
   ///
   /// In en, this message translates to:
-  /// **'Connect another device and compare the codes.'**
+  /// **'Waiting for another device'**
   String get syncNeedsPeer;
 
   /// No description provided for @syncWaitingDelivery.

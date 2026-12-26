@@ -55,6 +55,20 @@ Future<String> _callback(Uri base, AuthFlow flow) async {
       request.write(Uri(queryParameters: fields).query);
     }
     final response = await request.close();
+    if (flow.returnsToApp) {
+      expect(response.statusCode, HttpStatus.seeOther);
+      final location = response.headers.value(HttpHeaders.locationHeader)!;
+      await response.drain<void>();
+      final redirect = Uri.parse(location);
+      expect(redirect.scheme, 'app.denoti.journal');
+      expect(redirect.hasAuthority, isFalse);
+      expect(redirect.path, '/auth/callback');
+      expect(redirect.hasFragment, isFalse);
+      final params = redirect.queryParametersAll;
+      expect(params.keys, unorderedEquals(['state', 'code']));
+      expect(params['state'], [query['state']]);
+      return params['code']!.single;
+    }
     expect(response.statusCode, HttpStatus.ok);
     expect(response.headers.contentType?.mimeType, 'text/html');
     final html = await response.transform(utf8.decoder).join();
@@ -153,15 +167,6 @@ Future<void> until(bool Function() ready) async {
   fail('Timed out waiting for local relay');
 }
 
-Future<void> _confirmPair(TrustedSession owner, TrustedSession guest) async {
-  await owner.refreshDevices();
-  final code = await owner.comparison(owner.peers.single);
-  expect(await guest.comparison(guest.peers.single), code);
-  await guest.confirm(guest.peers.single, code);
-  await owner.confirm(owner.peers.single, code);
-  await guest.refreshDevices();
-}
-
 Future<(_JournalPeer, _JournalPeer)> pairedJournals(
   String credentials, {
   String originKey = 'journalOrigin',
@@ -174,7 +179,7 @@ Future<(_JournalPeer, _JournalPeer)> pairedJournals(
     final grant = await _loginGoogle(auth);
     final trust = TrustedSession(api: api, origin: base, vault: _MemoryVault())
       ..begin(grant);
-    await trust.enroll();
+    await trust.registerForAccount();
     return trust;
   }
 
@@ -182,7 +187,9 @@ Future<(_JournalPeer, _JournalPeer)> pairedJournals(
   final mac = _client(base, 'macos');
   final owner = await enroll(ios);
   final guest = await enroll(mac);
-  await _confirmPair(owner, guest);
+  await owner.refreshDevices();
+  expect(owner.verifiedPeerIds, [guest.deviceId]);
+  expect(guest.verifiedPeerIds, [owner.deviceId]);
 
   final root = Directory.systemTemp.createTempSync('denoti-journals-');
   addTearDown(() => root.deleteSync(recursive: true));
@@ -1222,8 +1229,10 @@ void main() {
         expect(grant.deviceId, isNot(oldId));
         await desktop.trust.forget();
         await desktop.trust.rememberLogin(grant);
-        await desktop.trust.enroll();
-        await _confirmPair(phone.trust, desktop.trust);
+        await desktop.trust.registerForAccount();
+        await phone.trust.refreshDevices();
+        expect(phone.trust.verifiedPeerIds, [desktop.trust.deviceId]);
+        expect(desktop.trust.verifiedPeerIds, [phone.trust.deviceId]);
         await desktop.reopen();
         expect(desktop.sync.enabled, isFalse);
         expect(desktop.store.notes(), hasLength(2));

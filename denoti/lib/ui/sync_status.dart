@@ -16,6 +16,8 @@ class _Status {
       needsUnlock = session.trust?.needsUnlock == true,
       connected = session.connected,
       restoring = session.restoring,
+      needsUpdate =
+          session.trust?.peers.any((peer) => !peer.accountSync) == true,
       channel = session.syncChannel,
       issue = session.restoreIssue {
     final active = channel;
@@ -31,7 +33,7 @@ class _Status {
     }
   }
 
-  final bool configured, connected, restoring, needsUnlock;
+  final bool configured, connected, restoring, needsUnlock, needsUpdate;
   final JournalChannel? channel;
   DeliveryIssue? issue;
   SyncDeliveryStats? stats;
@@ -94,21 +96,16 @@ class _Status {
         );
       }
       if (channel == null) {
-        return line(
-          s.syncWaiting,
-          Icons.devices_rounded,
-          p.gold,
-          s.authSessionHint,
-        );
+        return line(s.syncWaiting, Icons.devices_rounded, p.gold, s.trustStart);
       }
       return line(s.settingsOff, Icons.sync_disabled_rounded, p.muted);
     }
     if (!status!.hasPeers) {
       return line(
-        s.trustWaiting,
+        s.syncNeedsPeer,
         Icons.devices_rounded,
         p.gold,
-        s.syncAwaitingPair,
+        needsUpdate ? s.syncUpdateDevice : s.syncAwaitingPair,
       );
     }
     if (stats!.recovering) {

@@ -84,6 +84,7 @@ final class JournalChannel {
   DateTime? _due;
   int _epoch = 0;
   int _failures = 0;
+  int _discoveryAttempts = 0;
   bool _closed = false;
   bool _running = false;
   bool _connecting = false;
@@ -151,6 +152,7 @@ final class JournalChannel {
       _publish();
       return;
     }
+    if (!_running) _discoveryAttempts = 0;
     _running = _dirty = _refresh = true;
     _retryAt = null;
     if (_delivery.value == DeliveryState.off) {
@@ -270,10 +272,12 @@ final class JournalChannel {
       _publish();
       if (_enabled && !_trust.needsUnlock) {
         final retry = _retryAt?.difference(DateTime.now());
+        final discovering =
+            _trust.verifiedPeerIds.isEmpty && _discoveryAttempts < 12;
         _schedule(
           _wake
               ? const Duration(milliseconds: 180)
-              : retry ?? const Duration(seconds: 20),
+              : retry ?? Duration(seconds: discovering ? 5 : 20),
         );
       }
     }
@@ -299,18 +303,27 @@ final class JournalChannel {
       if (!_trust.trusted) throw AuthFailure.unauthorized;
       // Only an authoritative refresh can cancel deliveries to removed peers.
       sync.pruneRevokedPeers();
-      _refreshAt = DateTime.now().add(const Duration(minutes: 2));
+      // The other device may sign in after this one has opened its journal.
+      // Discover it promptly while both apps are in the foreground.
+      final waiting = _trust.verifiedPeerIds.isEmpty;
+      final delay = waiting
+          ? Duration(seconds: ++_discoveryAttempts < 12 ? 5 : 20)
+          : const Duration(minutes: 2);
+      _refreshAt = DateTime.now().add(delay);
       final grant = _renewed;
       _renewed = null;
       if (grant != null) onSession?.call(grant);
       if (!_active(epoch)) return;
     }
-    if (_trust.verifiedPeerIds.isEmpty) {
+    final peers = _trust.verifiedPeerIds;
+    if (peers.isEmpty) {
       await _disconnect();
       if (_active(epoch)) _delivery.value = DeliveryState.waiting;
       return;
     }
-    if (_routes.isEmpty || !_routes.first.connected) {
+    if (_routes.length != peers.length ||
+        !_routes.first.connected ||
+        _routes.any((route) => !peers.contains(route.deviceId))) {
       await _disconnect();
       if (!_active(epoch)) return;
       // Roster changes invalidate the old routes, including when a verified

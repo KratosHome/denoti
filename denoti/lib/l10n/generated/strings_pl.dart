@@ -72,7 +72,7 @@ class StringsPl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Po zalogowaniu Denoti automatycznie synchronizuje dodawane, edytowane i usuwane wpisy między zweryfikowanymi urządzeniami.';
+      'Po zalogowaniu Denoti automatycznie synchronizuje wpisy, zmiany i usunięcia między urządzeniami na tym samym koncie.';
 
   @override
   String get authUnavailable =>
@@ -131,51 +131,26 @@ class StringsPl extends Strings {
       'Nie udało się zakończyć sesji na serwerze. Sprawdź połączenie i spróbuj ponownie.';
 
   @override
-  String get authSessionHint =>
-      'Sprawdź stan urządzenia na swoim koncie. Aby dodać nowe urządzenie, porównaj kody na obu ekranach.';
-
-  @override
   String get trustTitle => 'Zaufane urządzenia';
 
   @override
   String get trustStart => 'Połącz ponownie';
 
   @override
-  String get trustIntro =>
-      'Pierwsze urządzenie jest automatycznie zaufane. Aby dodać kolejne, porównaj kod na obu urządzeniach.';
-
-  @override
   String get trustHere => 'To urządzenie';
-
-  @override
-  String get trustWaiting => 'Czeka na potwierdzenie';
 
   @override
   String get trustReady => 'Zaufane';
 
   @override
-  String get trustCheck => 'Porównaj kod';
-
-  @override
-  String get trustCodeInfo =>
-      'Otwórz tę sekcję na drugim urządzeniu i wybierz bieżące urządzenie. Potwierdź tylko wtedy, gdy wszystkie cyfry się zgadzają.';
-
-  @override
-  String get trustMatch => 'Kody są zgodne';
-
-  @override
   String get trustRefresh => 'Odśwież listę';
-
-  @override
-  String get trustPending =>
-      'Potwierdź kod na zaufanym urządzeniu w ciągu 5 minut, a następnie odśwież listę.';
 
   @override
   String get trustRevoke => 'Cofnij dostęp';
 
   @override
   String get trustRevokeHint =>
-      'Sesja się zakończy. Aby połączyć urządzenie ponownie, trzeba będzie jeszcze raz porównać kody.';
+      'Sesja na tym urządzeniu zostanie zakończona. Lokalne wpisy pozostaną. Aby połączyć je ponownie, zaloguj się na nim jeszcze raz.';
 
   @override
   String get trustReset => 'Zmień klucz urządzenia';
@@ -204,14 +179,15 @@ class StringsPl extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'Synchronizacja jeszcze się nie rozpoczęła. Zaloguj się na to samo konto na drugim urządzeniu, odśwież listę i porównaj kody na obu ekranach.';
+      'Zaloguj się na to samo konto na innym urządzeniu. Synchronizacja rozpocznie się automatycznie.';
+
+  @override
+  String get syncUpdateDevice =>
+      'Zaktualizuj i otwórz Denoti na drugim urządzeniu.';
 
   @override
   String get trustVaultError =>
       'Bezpieczny magazyn jest niedostępny. Odblokuj urządzenie i spróbuj ponownie.';
-
-  @override
-  String get trustLinked => 'Kod zweryfikowany';
 
   @override
   String get trustSignOutHint =>
@@ -272,10 +248,6 @@ class StringsPl extends Strings {
       'Denoti zsynchronizuje na zweryfikowanych urządzeniach obecne i nowe obszary, zadania z powtórzeniami i podzadaniami, notatki tekstowe z powiązaniami, zapisany nastrój i tekst dnia oraz minutniki. Zmiany i usunięcia też będą synchronizowane.';
 
   @override
-  String get syncNewDevices =>
-      'Nowe urządzenia synchronizują się automatycznie, gdy potwierdzisz zgodność kodów.';
-
-  @override
   String get syncExcluded =>
       'Szkice, nagrania, rysunki, prywatne rejestry, dane zdrowotne i ustawienia zabezpieczeń pozostaną na tym urządzeniu.';
 
@@ -328,7 +300,7 @@ class StringsPl extends Strings {
       'W tej wersji nie skonfigurowano serwera synchronizacji.';
 
   @override
-  String get syncNeedsPeer => 'Połącz kolejne urządzenie i porównaj kody.';
+  String get syncNeedsPeer => 'Oczekiwanie na inne urządzenie';
 
   @override
   String get syncWaitingDelivery => 'Oczekiwanie na potwierdzenie dostarczenia';

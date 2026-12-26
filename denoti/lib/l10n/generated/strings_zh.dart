@@ -68,7 +68,7 @@ class StringsZh extends Strings {
   String get authLocal => '本地模式';
 
   @override
-  String get authLocalInfo => '登录后，Denoti 会在已验证的设备之间自动同步日记的新增、修改和删除操作。';
+  String get authLocalInfo => '登录后，Denoti 会自动在同一账号的设备之间同步记录、修改和删除操作。';
 
   @override
   String get authUnavailable => '此版本尚未配置登录功能。';
@@ -121,46 +121,25 @@ class StringsZh extends Strings {
   String get authSignOutError => '无法结束服务器上的会话。请检查网络连接后重试。';
 
   @override
-  String get authSessionHint => '请在账户中查看设备状态。添加新设备时，请核对两台设备屏幕上的验证码。';
-
-  @override
   String get trustTitle => '受信任的设备';
 
   @override
   String get trustStart => '重新连接';
 
   @override
-  String get trustIntro => '第一台设备会自动设为受信任的设备。添加其他设备时，请核对两台设备上的验证码。';
-
-  @override
   String get trustHere => '此设备';
-
-  @override
-  String get trustWaiting => '等待确认';
 
   @override
   String get trustReady => '已信任';
 
   @override
-  String get trustCheck => '核对验证码';
-
-  @override
-  String get trustCodeInfo => '在另一台设备上打开此页面并选择当前设备。只有在所有数字完全一致时才能确认。';
-
-  @override
-  String get trustMatch => '验证码一致';
-
-  @override
   String get trustRefresh => '刷新列表';
-
-  @override
-  String get trustPending => '请在 5 分钟内在受信任的设备上确认验证码，然后刷新列表。';
 
   @override
   String get trustRevoke => '撤销访问权限';
 
   @override
-  String get trustRevokeHint => '当前会话将结束。重新连接时，需要再次核对验证码。';
+  String get trustRevokeHint => '该设备将退出登录，本地记录将保留。如需重新连接，请在该设备上重新登录。';
 
   @override
   String get trustReset => '更换设备密钥';
@@ -185,13 +164,13 @@ class StringsZh extends Strings {
       '要恢复登录，请允许 Denoti 读取 macOS 钥匙串中保存的会话。请仅在系统对话框中输入密码。';
 
   @override
-  String get syncAwaitingPair => '同步尚未开始。请在另一台设备上登录同一账户，刷新列表并核对两个屏幕上的验证码。';
+  String get syncAwaitingPair => '在另一台设备上登录同一账号，即可自动开始同步。';
+
+  @override
+  String get syncUpdateDevice => '请在另一台设备上更新并打开 Denoti。';
 
   @override
   String get trustVaultError => '安全存储不可用。请解锁设备后重试。';
-
-  @override
-  String get trustLinked => '验证码已核对';
 
   @override
   String get trustSignOutHint => '退出登录会删除此设备的密钥。本地日记内容将保留。';
@@ -250,9 +229,6 @@ class StringsZh extends Strings {
       'Denoti 将在已验证的设备间同步已有和新增的领域、任务及其重复设置和子任务、文字笔记及关联、已保存的每日心情和文字，以及计时器。编辑和删除也会同步。';
 
   @override
-  String get syncNewDevices => '确认验证码一致后，新设备会自动同步。';
-
-  @override
   String get syncExcluded => '草稿、录音、绘画、私人追踪记录、健康数据和安全设置仅保留在此设备上。';
 
   @override
@@ -301,7 +277,7 @@ class StringsZh extends Strings {
   String get syncServerMissing => '此版本尚未配置同步服务器。';
 
   @override
-  String get syncNeedsPeer => '请连接另一台设备并核对验证码。';
+  String get syncNeedsPeer => '正在等待其他设备';
 
   @override
   String get syncWaitingDelivery => '正在等待送达确认';

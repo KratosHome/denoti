@@ -40,6 +40,7 @@ class _Service {
           String url,
           String? auth,
           String? features,
+          String? account,
           Object? body,
         })
       >[];
@@ -50,6 +51,7 @@ class _Service {
       url: request.uri.toString(),
       auth: request.headers.value('authorization'),
       features: request.headers.value('X-Denoti-Sync-Features'),
+      account: request.headers.value('X-Denoti-Account-Sync'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
     final out = request.response..statusCode = status;
@@ -248,6 +250,27 @@ void main() {
     ]);
   });
 
+  _httpTest(
+    'Account registration sends only the local public key and opts into discovery',
+    (s) async {
+      s.status = 204;
+      await s.api.enrollAccount(_token, _phoneKey);
+      expect(s.calls.single.url, '/v1/trust/account');
+      expect(s.calls.single.method, 'POST');
+      expect(s.calls.single.auth, 'Bearer $_token');
+      expect(s.calls.single.body, {'publicKey': _phoneKey});
+      s.status = 200;
+      s.response = {
+        'devices': [
+          {..._device, 'trusted': true, 'appRules': true, 'accountSync': true},
+        ],
+      };
+      expect((await s.api.devices(_token)).single.accountSync, isTrue);
+      expect(s.calls.last.account, 'v1');
+      expect(s.calls.last.features, 'app-rules-v1');
+    },
+  );
+
   _httpTest('Trust roster accepts only explicitly advertised capabilities', (
     s,
   ) async {
@@ -263,6 +286,9 @@ void main() {
       {'appRules': null},
       {'appRules': 1},
       {'appRules': 'true'},
+      {'accountSync': 'true'},
+      {'accountSync': true}, // A pending device cannot advertise.
+      {'accountSync': null},
       {'unexpected': true},
       {'appRules': true, 'unexpected': true},
     ]) {

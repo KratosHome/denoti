@@ -73,7 +73,7 @@ class StringsHi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'साइन इन करते ही Denoti पुष्टि किए गए डिवाइसों के बीच नई, बदली गई और हटाई गई प्रविष्टियाँ अपने आप सिंक करता है।';
+      'साइन इन करने पर Denoti एक ही खाते वाले डिवाइसों के बीच प्रविष्टियाँ, बदलाव और हटाई गई प्रविष्टियों की जानकारी अपने आप सिंक करता है।';
 
   @override
   String get authUnavailable =>
@@ -132,51 +132,26 @@ class StringsHi extends Strings {
       'सर्वर पर सेशन खत्म नहीं हो सका। कनेक्शन जाँचें और फिर से कोशिश करें।';
 
   @override
-  String get authSessionHint =>
-      'अपने खाते में डिवाइस की स्थिति जाँचें। नया डिवाइस जोड़ने के लिए दोनों स्क्रीन पर दिख रहे कोड मिलाएँ।';
-
-  @override
   String get trustTitle => 'भरोसेमंद डिवाइस';
 
   @override
   String get trustStart => 'फिर से कनेक्ट करें';
 
   @override
-  String get trustIntro =>
-      'पहला डिवाइस अपने आप भरोसेमंद बन जाता है। दूसरा डिवाइस जोड़ने के लिए दोनों डिवाइस पर कोड मिलाएँ।';
-
-  @override
   String get trustHere => 'यह डिवाइस';
-
-  @override
-  String get trustWaiting => 'पुष्टि का इंतज़ार है';
 
   @override
   String get trustReady => 'भरोसेमंद';
 
   @override
-  String get trustCheck => 'कोड मिलाएँ';
-
-  @override
-  String get trustCodeInfo =>
-      'दूसरे डिवाइस पर यह सेक्शन खोलें और मौजूदा डिवाइस चुनें। सभी अंक मिलने पर ही पुष्टि करें।';
-
-  @override
-  String get trustMatch => 'दोनों कोड एक जैसे हैं';
-
-  @override
   String get trustRefresh => 'सूची रीफ़्रेश करें';
-
-  @override
-  String get trustPending =>
-      '5 मिनट के अंदर किसी भरोसेमंद डिवाइस पर कोड की पुष्टि करें, फिर सूची रीफ़्रेश करें।';
 
   @override
   String get trustRevoke => 'ऐक्सेस रद्द करें';
 
   @override
   String get trustRevokeHint =>
-      'सेशन खत्म हो जाएगा। दोबारा जुड़ने के लिए कोड फिर से मिलाने होंगे।';
+      'उस डिवाइस से साइन आउट कर दिया जाएगा। स्थानीय प्रविष्टियाँ वहीं रहेंगी। दोबारा कनेक्ट करने के लिए उस डिवाइस पर फिर से साइन इन करें।';
 
   @override
   String get trustReset => 'डिवाइस की कुंजी बदलें';
@@ -205,14 +180,15 @@ class StringsHi extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'सिंक अभी शुरू नहीं हुआ है। दूसरे डिवाइस पर उसी खाते से साइन इन करें, सूची रीफ़्रेश करें और दोनों स्क्रीन के कोड मिलाएँ।';
+      'दूसरे डिवाइस पर उसी खाते में साइन इन करें। सिंक अपने आप शुरू हो जाएगा।';
+
+  @override
+  String get syncUpdateDevice =>
+      'दूसरे डिवाइस पर Denoti को अपडेट करें और खोलें।';
 
   @override
   String get trustVaultError =>
       'सुरक्षित स्टोरेज उपलब्ध नहीं है। डिवाइस अनलॉक करें और फिर से कोशिश करें।';
-
-  @override
-  String get trustLinked => 'कोड का मिलान हो गया';
 
   @override
   String get trustSignOutHint =>
@@ -273,10 +249,6 @@ class StringsHi extends Strings {
       'Denoti आपके सत्यापित डिवाइसों के बीच मौजूदा और नए क्षेत्र, दोहराए जाने वाले काम और उपकार्य, लिंक सहित टेक्स्ट नोट, दिन के सहेजे गए मूड और टेक्स्ट और टाइमर सिंक करेगा। बदलाव और हटाई गई चीज़ें भी सिंक होंगी।';
 
   @override
-  String get syncNewDevices =>
-      'कोड मिलने की पुष्टि करते ही नए डिवाइस अपने आप सिंक हो जाते हैं।';
-
-  @override
   String get syncExcluded =>
       'ड्राफ़्ट, रिकॉर्डिंग, चित्र, निजी ट्रैकर, स्वास्थ्य डेटा और सुरक्षा सेटिंग इसी डिवाइस पर रहेंगी।';
 
@@ -327,7 +299,7 @@ class StringsHi extends Strings {
   String get syncServerMissing => 'इस संस्करण में सिंक सर्वर सेट अप नहीं है।';
 
   @override
-  String get syncNeedsPeer => 'एक और डिवाइस जोड़ें और कोड मिलाएँ।';
+  String get syncNeedsPeer => 'दूसरे डिवाइस का इंतज़ार है';
 
   @override
   String get syncWaitingDelivery => 'डिलीवरी की पुष्टि का इंतज़ार है';

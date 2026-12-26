@@ -73,7 +73,7 @@ class StringsTr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Oturum açtığında Denoti eklediğin, düzenlediğin ve sildiğin kayıtları doğrulanmış cihazların arasında otomatik olarak eşitler.';
+      'Oturum açtığınızda Denoti, aynı hesaba bağlı cihazlar arasında kayıtları, değişiklikleri ve silme işlemlerini otomatik olarak eşitler.';
 
   @override
   String get authUnavailable =>
@@ -132,51 +132,26 @@ class StringsTr extends Strings {
       'Sunucudaki oturum sonlandırılamadı. Bağlantını kontrol edip tekrar dene.';
 
   @override
-  String get authSessionHint =>
-      'Hesabından cihazın durumunu kontrol et. Yeni bir cihaz eklemek için iki ekrandaki kodları karşılaştır.';
-
-  @override
   String get trustTitle => 'Güvenilir cihazlar';
 
   @override
   String get trustStart => 'Yeniden bağlan';
 
   @override
-  String get trustIntro =>
-      'İlk cihazın otomatik olarak güvenilir kabul edilir. Başka bir cihaz eklemek için iki cihazdaki kodu karşılaştır.';
-
-  @override
   String get trustHere => 'Bu cihaz';
-
-  @override
-  String get trustWaiting => 'Onay bekleniyor';
 
   @override
   String get trustReady => 'Güvenilir';
 
   @override
-  String get trustCheck => 'Kodu karşılaştır';
-
-  @override
-  String get trustCodeInfo =>
-      'Diğer cihazda bu bölümü aç ve şu an kullandığın cihazı seç. Yalnızca tüm rakamlar eşleşiyorsa onayla.';
-
-  @override
-  String get trustMatch => 'Kodlar eşleşiyor';
-
-  @override
   String get trustRefresh => 'Listeyi yenile';
-
-  @override
-  String get trustPending =>
-      'Kodu 5 dakika içinde güvenilir bir cihazda onayla, ardından listeyi yenile.';
 
   @override
   String get trustRevoke => 'Erişimi iptal et';
 
   @override
   String get trustRevokeHint =>
-      'Oturum sona erecek. Yeniden bağlanmak için kodları tekrar karşılaştırman gerekecek.';
+      'Bu cihazdaki oturum kapatılır. Yerel kayıtlar korunur. Yeniden bağlanmak için cihazda tekrar oturum açın.';
 
   @override
   String get trustReset => 'Cihaz anahtarını değiştir';
@@ -205,14 +180,14 @@ class StringsTr extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'Eşzamanlama henüz başlamadı. Diğer cihazda aynı hesapla giriş yap, listeyi yenile ve her iki ekrandaki kodları karşılaştır.';
+      'Başka bir cihazda aynı hesapla oturum açın. Eşitleme otomatik olarak başlar.';
+
+  @override
+  String get syncUpdateDevice => 'Diğer cihazda Denoti’yi güncelleyin ve açın.';
 
   @override
   String get trustVaultError =>
       'Güvenli depolama alanı kullanılamıyor. Cihazının kilidini açıp tekrar dene.';
-
-  @override
-  String get trustLinked => 'Kod doğrulandı';
 
   @override
   String get trustSignOutHint =>
@@ -273,10 +248,6 @@ class StringsTr extends Strings {
       'Denoti, mevcut ve yeni alanları, tekrarlanan görevleri ve alt görevleri, bağlantılı metin notlarını, kaydedilen günlük ruh hâlini ve metni ve zamanlayıcıları doğrulanmış cihazlar arasında eşzamanlar. Düzenlemeler ve silmeler de eşzamanlanır.';
 
   @override
-  String get syncNewDevices =>
-      'Kodların eşleştiğini onayladığında yeni cihazlar otomatik olarak eşitlenir.';
-
-  @override
   String get syncExcluded =>
       'Taslaklar, ses kayıtları, çizimler, özel takipler, sağlık verileri ve güvenlik ayarları bu cihazda kalır.';
 
@@ -327,7 +298,7 @@ class StringsTr extends Strings {
   String get syncServerMissing => 'Bu sürümde eşitleme sunucusu ayarlanmamış.';
 
   @override
-  String get syncNeedsPeer => 'Başka bir cihaz bağla ve kodları karşılaştır.';
+  String get syncNeedsPeer => 'Başka bir cihaz bekleniyor';
 
   @override
   String get syncWaitingDelivery => 'Teslim onayı bekleniyor';

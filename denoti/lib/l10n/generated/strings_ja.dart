@@ -69,7 +69,7 @@ class StringsJa extends Strings {
   String get authLocal => 'ローカルモード';
 
   @override
-  String get authLocalInfo => 'ログインすると、確認済みのデバイス間で日記の追加・編集・削除が自動的に同期されます。';
+  String get authLocalInfo => 'サインインすると、同じアカウントの端末間で記録の追加・変更・削除が自動的に同期されます。';
 
   @override
   String get authUnavailable => 'このバージョンでは、ログイン機能はまだ設定されていません。';
@@ -124,49 +124,26 @@ class StringsJa extends Strings {
   String get authSignOutError => 'サーバー上のセッションを終了できませんでした。接続を確認して、もう一度お試しください。';
 
   @override
-  String get authSessionHint =>
-      'アカウントでデバイスの状態を確認してください。新しいデバイスを追加するには、両方の画面のコードを照合してください。';
-
-  @override
   String get trustTitle => '信頼できるデバイス';
 
   @override
   String get trustStart => '再接続';
 
   @override
-  String get trustIntro =>
-      '最初のデバイスは自動的に信頼されます。次のデバイスを追加するときは、両方のデバイスでコードを照合してください。';
-
-  @override
   String get trustHere => 'このデバイス';
-
-  @override
-  String get trustWaiting => '確認待ち';
 
   @override
   String get trustReady => '信頼済み';
 
   @override
-  String get trustCheck => 'コードを照合';
-
-  @override
-  String get trustCodeInfo =>
-      'もう一方のデバイスでこの画面を開き、今使っているデバイスを選択してください。すべての数字が一致した場合のみ承認してください。';
-
-  @override
-  String get trustMatch => 'コードが一致しています';
-
-  @override
   String get trustRefresh => 'リストを更新';
-
-  @override
-  String get trustPending => '5分以内に信頼できるデバイスでコードを確認し、リストを更新してください。';
 
   @override
   String get trustRevoke => 'アクセスを取り消す';
 
   @override
-  String get trustRevokeHint => 'セッションが終了します。再接続するには、もう一度コードを照合する必要があります。';
+  String get trustRevokeHint =>
+      'この端末からサインアウトします。端末内の記録は残ります。再接続するには、その端末でもう一度サインインしてください。';
 
   @override
   String get trustReset => 'デバイスの鍵を変更';
@@ -193,14 +170,13 @@ class StringsJa extends Strings {
       'ログインを復元するには、macOSのキーチェーンに保存されたセッションをDenotiが読み取ることを許可してください。パスワードはシステムのダイアログにのみ入力してください。';
 
   @override
-  String get syncAwaitingPair =>
-      '同期はまだ始まっていません。もう一方のデバイスで同じアカウントにログインし、リストを更新して両方の画面のコードを照合してください。';
+  String get syncAwaitingPair => '別の端末で同じアカウントにサインインすると、自動的に同期が始まります。';
+
+  @override
+  String get syncUpdateDevice => 'もう一方の端末でDenotiをアップデートして開いてください。';
 
   @override
   String get trustVaultError => '安全なストレージを利用できません。デバイスのロックを解除して、もう一度お試しください。';
-
-  @override
-  String get trustLinked => 'コード照合済み';
 
   @override
   String get trustSignOutHint => 'ログアウトすると、このデバイスの鍵が削除されます。端末に保存された日記は残ります。';
@@ -259,9 +235,6 @@ class StringsJa extends Strings {
       'Denotiは、既存および新規の分野、タスクと繰り返し設定、サブタスク、テキストメモとリンク、保存した日ごとの気分と文章、タイマーを確認済みのデバイス間で同期します。編集と削除も反映されます。';
 
   @override
-  String get syncNewDevices => 'コードの一致を確認すると、新しいデバイスは自動的に同期されます。';
-
-  @override
   String get syncExcluded =>
       '下書き、録音、手描きの絵、非公開のトラッカー、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。';
 
@@ -311,7 +284,7 @@ class StringsJa extends Strings {
   String get syncServerMissing => 'このビルドでは同期サーバーが設定されていません。';
 
   @override
-  String get syncNeedsPeer => '別のデバイスを接続し、コードを照合してください。';
+  String get syncNeedsPeer => '別の端末を待っています';
 
   @override
   String get syncWaitingDelivery => '配信確認待ち';

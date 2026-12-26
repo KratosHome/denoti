@@ -72,7 +72,7 @@ class StringsUk extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Після входу Denoti автоматично синхронізує записи, зміни й видалення між перевіреними пристроями.';
+      'Після входу Denoti автоматично синхронізує записи, зміни й видалення між пристроями одного акаунта.';
 
   @override
   String get authUnavailable => 'У цій збірці вхід ще не налаштовано.';
@@ -130,51 +130,26 @@ class StringsUk extends Strings {
       'Не вдалося завершити сесію на сервері. Перевір з’єднання та спробуй ще раз.';
 
   @override
-  String get authSessionHint =>
-      'Перевір статус пристрою в обліковому записі. Для підключення нового пристрою звір коди на обох екранах.';
-
-  @override
   String get trustTitle => 'Довірені пристрої';
 
   @override
   String get trustStart => 'Повторити підключення';
 
   @override
-  String get trustIntro =>
-      'Перший пристрій стає довіреним. Для наступних звір код на обох пристроях.';
-
-  @override
   String get trustHere => 'Цей пристрій';
-
-  @override
-  String get trustWaiting => 'Очікує підтвердження';
 
   @override
   String get trustReady => 'Довірений';
 
   @override
-  String get trustCheck => 'Звірити код';
-
-  @override
-  String get trustCodeInfo =>
-      'Відкрий цей розділ на іншому пристрої та вибери поточний. Підтвердь лише за повного збігу цифр.';
-
-  @override
-  String get trustMatch => 'Коди збігаються';
-
-  @override
   String get trustRefresh => 'Оновити список';
-
-  @override
-  String get trustPending =>
-      'Підтвердь код на довіреному пристрої протягом 5 хвилин, потім онови список.';
 
   @override
   String get trustRevoke => 'Відкликати доступ';
 
   @override
   String get trustRevokeHint =>
-      'Сесію буде завершено. Для повторного підключення потрібно ще раз звірити код.';
+      'На цьому пристрої буде виконано вихід. Локальні записи залишаться. Щоб підключитися знову, увійди в акаунт на ньому.';
 
   @override
   String get trustReset => 'Змінити ключ пристрою';
@@ -203,14 +178,14 @@ class StringsUk extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'Обмін ще не почався. Увійди в той самий акаунт на іншому пристрої, онови список і звір коди на обох екранах.';
+      'Увійди в той самий акаунт на іншому пристрої. Обмін почнеться автоматично.';
+
+  @override
+  String get syncUpdateDevice => 'Онови й відкрий Denoti на іншому пристрої.';
 
   @override
   String get trustVaultError =>
       'Захищене сховище недоступне. Розблокуй пристрій і спробуй ще раз.';
-
-  @override
-  String get trustLinked => 'Код звірено';
 
   @override
   String get trustSignOutHint =>
@@ -271,10 +246,6 @@ class StringsUk extends Strings {
       'Denoti синхронізуватиме з перевіреними пристроями наявні й нові сфери, задачі з повторами та підзадачами, текстові нотатки з прив’язками, збережені настрій і текст дня та таймери. Зміни й видалення також передаватимуться.';
 
   @override
-  String get syncNewDevices =>
-      'Нові пристрої синхронізуватимуться автоматично, щойно ти підтвердиш збіг кодів.';
-
-  @override
   String get syncExcluded =>
       'Чернетки, голосові записи, малюнки, приватні трекери, медичні дані та налаштування захисту залишаться на цьому пристрої.';
 
@@ -327,7 +298,7 @@ class StringsUk extends Strings {
       'У цій збірці сервер синхронізації не налаштовано.';
 
   @override
-  String get syncNeedsPeer => 'Підключи ще один пристрій і звір коди.';
+  String get syncNeedsPeer => 'Очікуємо на інший пристрій';
 
   @override
   String get syncWaitingDelivery => 'Очікуємо на підтвердження доставки';

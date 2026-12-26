@@ -22,8 +22,9 @@ typedef _Saved = ({
   _QueueTrust? queue,
 });
 
-/// A provider session alone is insufficient to create a journal relay. A peer
-/// must be live, trusted, and match the public key compared on this device.
+/// A peer must be active in this profile and match a locally persisted key.
+/// New account clients pin on first discovery. Previously pinned pairs survive
+/// upgrades, including a relay restart before both devices are online again.
 class TrustedSession {
   TrustedSession({
     required this.api,
@@ -43,6 +44,7 @@ class TrustedSession {
   bool _allowLocalRestore = true;
   Future<AuthResult?>? _restoring;
   Future<void>? _enrolling;
+  Future<void>? _listing;
   bool _needsSave = false;
   bool _needsUnlock = false;
   bool get needsUnlock => _needsUnlock;
@@ -68,7 +70,10 @@ class TrustedSession {
       _grant != null && (trusted || !_devices.any((d) => d.trusted));
   List<TrustDevice> get peers =>
       _devices.where((d) => d.id != deviceId).toList(growable: false);
-  bool verified(TrustDevice peer) => _pins[peer.id] == peer.publicKey;
+  bool verified(TrustDevice peer) =>
+      !_needsSave &&
+      _pins[peer.id] == peer.publicKey &&
+      _devices.any((d) => d.id == peer.id && d.publicKey == peer.publicKey);
 
   void begin(AuthResult grant) {
     _generation++;
@@ -79,6 +84,7 @@ class TrustedSession {
     _refresh = null;
     _keys = null;
     _enrolling = null;
+    _listing = null;
     _pins = {};
     _devices = [];
   }
@@ -326,16 +332,27 @@ class TrustedSession {
     }
   }
 
-  Future<void> enroll() {
+  /// A refresh grant means we already have a registered device. An older
+  /// pending installation keeps its original ID and key during the upgrade.
+  Future<void> registerForAccount() => _register(account: true);
+
+  Future<void> enroll() => _register(account: false);
+
+  Future<void> _register({required bool account}) {
     final generation = _generation;
-    return _enrolling ??= _enroll().whenComplete(() {
+    return _enrolling ??= _enroll(account).whenComplete(() {
       if (generation == _generation) _enrolling = null;
     });
   }
 
-  Future<void> _enroll() async {
+  Future<void> _enroll(bool account) async {
     final grant = _active;
     final previous = _keys;
+    if (account && previous != null) {
+      await refreshDevices();
+      if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
+      if (trusted) return;
+    }
     if (previous == null) {
       // A failed provider login must not replace a different device's key.
       final saved = await _readVault();
@@ -355,12 +372,28 @@ class TrustedSession {
       rethrow;
     }
     if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
-    await api.enroll(_token, _keys!.publicKey);
+    if (account) {
+      await api.enrollAccount(_token, _keys!.publicKey);
+    } else {
+      await api.enroll(_token, _keys!.publicKey);
+    }
     if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
     await refreshDevices();
+    if (account && (!trusted || current?.accountSync != true)) {
+      throw AuthFailure.conflict;
+    }
   }
 
-  Future<void> refreshDevices() async {
+  // The account screen and background delivery can request the same roster.
+  // Only one request may issue the initial refresh credential.
+  Future<void> refreshDevices() {
+    final generation = _generation;
+    return _listing ??= _refreshDevices().whenComplete(() {
+      if (generation == _generation) _listing = null;
+    });
+  }
+
+  Future<void> _refreshDevices() async {
     final grant = _active;
     late final List<TrustDevice> devices;
     try {
@@ -387,36 +420,52 @@ class TrustedSession {
       }
       throw changed ? AuthFailure.conflict : AuthFailure.unauthorized;
     }
-    final count = _pins.length;
-    _pins.removeWhere(
-      (id, key) => !devices.any(
-        (d) =>
-            d.id == id &&
-            d.publicKey == key &&
-            (d.trusted || _queue?.approved.containsKey(id) != true),
-      ),
-    );
     if (here?.trusted == true && _refresh == null) {
       final refresh = await api.issueRefresh(_token);
       if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
       _refresh = refresh;
       _needsSave = true;
     }
+    final oldPins = _pins;
+    final nextPins = <String, String>{};
+    var keyConflict = false;
+    for (final peer in devices) {
+      if (peer.id == deviceId) continue;
+      final pinned = oldPins[peer.id];
+      if (pinned != null && pinned != peer.publicKey) {
+        // Never accept a replacement key on a later automatic refresh.
+        nextPins[peer.id] = pinned;
+        keyConflict = true;
+        continue;
+      }
+      if (pinned != null &&
+          (peer.trusted || _queue?.approved.containsKey(peer.id) != true)) {
+        nextPins[peer.id] = pinned;
+      } else if (here?.trusted == true &&
+          here?.accountSync == true &&
+          peer.trusted &&
+          peer.accountSync) {
+        nextPins[peer.id] = peer.publicKey;
+      }
+    }
+    _pins = nextPins;
     final approvalsChanged = _updateQueue(devices);
-    if (_needsSave || count != _pins.length || approvalsChanged) {
+    if (_needsSave || oldPins.length != _pins.length || approvalsChanged) {
       _needsSave = true;
       await _persist();
       if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
       _needsSave = false;
     }
     _devices = List.unmodifiable(devices);
+    if (keyConflict) throw AuthFailure.conflict;
   }
 
   bool _updateQueue(List<TrustDevice> devices) {
     final approved = <String, TrustDevice>{
       if (_refresh != null)
         for (final d in devices)
-          if (d.id != deviceId && d.trusted && verified(d)) d.id: d,
+          if (d.id != deviceId && d.trusted && _pins[d.id] == d.publicKey)
+            d.id: d,
     };
     final previous = _queue?.approved ?? const <String, TrustDevice>{};
     if (previous.length == approved.length &&
@@ -517,6 +566,7 @@ class TrustedSession {
     _pins.clear();
     _devices = [];
     _enrolling = null;
+    _listing = null;
     await _secure(vault.clear);
   }
 

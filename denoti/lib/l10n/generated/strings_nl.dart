@@ -72,7 +72,7 @@ class StringsNl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Als je inlogt, synchroniseert Denoti automatisch nieuwe, gewijzigde en verwijderde berichten tussen geverifieerde apparaten.';
+      'Na het inloggen synchroniseert Denoti notities, wijzigingen en verwijderingen automatisch tussen apparaten met hetzelfde account.';
 
   @override
   String get authUnavailable =>
@@ -131,51 +131,26 @@ class StringsNl extends Strings {
       'De sessie op de server kon niet worden beëindigd. Controleer je verbinding en probeer het opnieuw.';
 
   @override
-  String get authSessionHint =>
-      'Controleer de apparaatstatus in je account. Vergelijk de codes op beide schermen om een nieuw apparaat toe te voegen.';
-
-  @override
   String get trustTitle => 'Vertrouwde apparaten';
 
   @override
   String get trustStart => 'Opnieuw verbinden';
 
   @override
-  String get trustIntro =>
-      'Je eerste apparaat wordt automatisch vertrouwd. Vergelijk de code op beide apparaten om een nieuw apparaat toe te voegen.';
-
-  @override
   String get trustHere => 'Dit apparaat';
-
-  @override
-  String get trustWaiting => 'Wacht op bevestiging';
 
   @override
   String get trustReady => 'Vertrouwd';
 
   @override
-  String get trustCheck => 'Code vergelijken';
-
-  @override
-  String get trustCodeInfo =>
-      'Open dit onderdeel op het andere apparaat en selecteer dit apparaat. Bevestig alleen als alle cijfers overeenkomen.';
-
-  @override
-  String get trustMatch => 'Codes komen overeen';
-
-  @override
   String get trustRefresh => 'Lijst vernieuwen';
-
-  @override
-  String get trustPending =>
-      'Bevestig de code binnen 5 minuten op een vertrouwd apparaat en vernieuw daarna de lijst.';
 
   @override
   String get trustRevoke => 'Toegang intrekken';
 
   @override
   String get trustRevokeHint =>
-      'De sessie wordt beëindigd. Om opnieuw verbinding te maken, moet je de codes weer vergelijken.';
+      'Het apparaat wordt uitgelogd. Lokale notities blijven erop staan. Log opnieuw in op dat apparaat om weer verbinding te maken.';
 
   @override
   String get trustReset => 'Apparaatsleutel wijzigen';
@@ -204,14 +179,15 @@ class StringsNl extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'De synchronisatie is nog niet gestart. Log op het andere apparaat in met dezelfde account, vernieuw de lijst en vergelijk de codes op beide schermen.';
+      'Log op een ander apparaat in met hetzelfde account. De synchronisatie start automatisch.';
+
+  @override
+  String get syncUpdateDevice =>
+      'Werk Denoti bij en open de app op het andere apparaat.';
 
   @override
   String get trustVaultError =>
       'Beveiligde opslag is niet beschikbaar. Ontgrendel je apparaat en probeer het opnieuw.';
-
-  @override
-  String get trustLinked => 'Code gecontroleerd';
 
   @override
   String get trustSignOutHint =>
@@ -273,10 +249,6 @@ class StringsNl extends Strings {
       'Denoti synchroniseert bestaande en nieuwe gebieden, taken met herhalingen en subtaken, tekstnotities met koppelingen, opgeslagen dagstemmingen en teksten en timers tussen geverifieerde apparaten. Wijzigingen en verwijderingen worden ook gesynchroniseerd.';
 
   @override
-  String get syncNewDevices =>
-      'Nieuwe apparaten synchroniseren automatisch zodra je bevestigt dat de codes overeenkomen.';
-
-  @override
   String get syncExcluded =>
       'Concepten, opnamen, tekeningen, privétrackers, gezondheidsgegevens en beveiligingsinstellingen blijven op dit apparaat.';
 
@@ -329,8 +301,7 @@ class StringsNl extends Strings {
       'Voor deze versie is geen synchronisatieserver ingesteld.';
 
   @override
-  String get syncNeedsPeer =>
-      'Verbind een ander apparaat en vergelijk de codes.';
+  String get syncNeedsPeer => 'Wachten op een ander apparaat';
 
   @override
   String get syncWaitingDelivery => 'Wachten op ontvangstbevestiging';

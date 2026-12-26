@@ -73,7 +73,7 @@ class StringsVi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Khi bạn đăng nhập, Denoti tự động đồng bộ các mục nhật ký mới, đã chỉnh sửa và đã xóa giữa các thiết bị đã xác minh.';
+      'Khi bạn đăng nhập, Denoti tự động đồng bộ các mục, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản.';
 
   @override
   String get authUnavailable =>
@@ -132,51 +132,26 @@ class StringsVi extends Strings {
       'Không thể kết thúc phiên trên máy chủ. Hãy kiểm tra kết nối và thử lại.';
 
   @override
-  String get authSessionHint =>
-      'Kiểm tra trạng thái thiết bị trong tài khoản của bạn. Để thêm thiết bị mới, hãy đối chiếu mã trên cả hai màn hình.';
-
-  @override
   String get trustTitle => 'Thiết bị đáng tin cậy';
 
   @override
   String get trustStart => 'Thử kết nối lại';
 
   @override
-  String get trustIntro =>
-      'Thiết bị đầu tiên sẽ tự động được tin cậy. Để thêm thiết bị khác, hãy đối chiếu mã trên cả hai thiết bị.';
-
-  @override
   String get trustHere => 'Thiết bị này';
-
-  @override
-  String get trustWaiting => 'Đang chờ xác nhận';
 
   @override
   String get trustReady => 'Đã tin cậy';
 
   @override
-  String get trustCheck => 'Đối chiếu mã';
-
-  @override
-  String get trustCodeInfo =>
-      'Mở mục này trên thiết bị kia rồi chọn thiết bị hiện tại. Chỉ xác nhận khi tất cả các chữ số đều khớp.';
-
-  @override
-  String get trustMatch => 'Hai mã trùng khớp';
-
-  @override
   String get trustRefresh => 'Làm mới danh sách';
-
-  @override
-  String get trustPending =>
-      'Xác nhận mã trên thiết bị đáng tin cậy trong vòng 5 phút rồi làm mới danh sách.';
 
   @override
   String get trustRevoke => 'Thu hồi quyền truy cập';
 
   @override
   String get trustRevokeHint =>
-      'Phiên đăng nhập sẽ kết thúc. Bạn cần đối chiếu mã lần nữa để kết nối lại.';
+      'Thiết bị đó sẽ đăng xuất. Các mục lưu cục bộ vẫn còn trên thiết bị. Để kết nối lại, hãy đăng nhập lại trên thiết bị đó.';
 
   @override
   String get trustReset => 'Đổi khóa thiết bị';
@@ -205,14 +180,14 @@ class StringsVi extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'Chưa bắt đầu đồng bộ. Hãy đăng nhập cùng tài khoản trên thiết bị kia, làm mới danh sách và so sánh mã trên cả hai màn hình.';
+      'Đăng nhập vào cùng tài khoản trên thiết bị khác. Quá trình đồng bộ sẽ tự bắt đầu.';
+
+  @override
+  String get syncUpdateDevice => 'Cập nhật và mở Denoti trên thiết bị kia.';
 
   @override
   String get trustVaultError =>
       'Bộ nhớ bảo mật không khả dụng. Hãy mở khóa thiết bị và thử lại.';
-
-  @override
-  String get trustLinked => 'Đã đối chiếu mã';
 
   @override
   String get trustSignOutHint =>
@@ -273,10 +248,6 @@ class StringsVi extends Strings {
       'Denoti sẽ đồng bộ các lĩnh vực hiện có và mới, nhiệm vụ kèm lịch lặp và nhiệm vụ con, ghi chú văn bản và liên kết, tâm trạng và nội dung đã lưu trong ngày cùng bộ hẹn giờ giữa các thiết bị đã xác minh. Các thao tác sửa và xóa cũng được đồng bộ.';
 
   @override
-  String get syncNewDevices =>
-      'Thiết bị mới tự động đồng bộ khi bạn xác nhận các mã trùng khớp.';
-
-  @override
   String get syncExcluded =>
       'Bản nháp, bản ghi âm, hình vẽ, trình theo dõi riêng tư, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này.';
 
@@ -329,7 +300,7 @@ class StringsVi extends Strings {
       'Bản dựng này chưa được cấu hình máy chủ đồng bộ.';
 
   @override
-  String get syncNeedsPeer => 'Kết nối thêm một thiết bị và đối chiếu mã.';
+  String get syncNeedsPeer => 'Đang chờ thiết bị khác';
 
   @override
   String get syncWaitingDelivery => 'Đang chờ xác nhận đã nhận';

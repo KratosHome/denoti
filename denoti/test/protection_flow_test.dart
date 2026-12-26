@@ -4,7 +4,10 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/account_page.dart';
 import 'package:denoti/ui/alarm_session.dart';
+import 'package:denoti/ui/settings_page.dart';
+import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -132,6 +135,13 @@ extension on WidgetTester {
     await password('new', value);
     await password('repeat', repeat ?? value);
     await tapKey('protection-save');
+  }
+
+  Future<AccountSession> deliverySession() async {
+    await tapKey('tab-4');
+    final session = widget<SettingsPage>(find.byType(SettingsPage)).account;
+    await tapKey('tab-0');
+    return session;
   }
 
   Future<void> protection() async {
@@ -493,6 +503,24 @@ void main() {
     );
   }
 
+  testWidgets('Mobile delivery still pauses when the app loses focus', (
+    t,
+  ) async {
+    device.password = null;
+    await t.open(store);
+    final session = await t.deliverySession();
+    final lifecycle = t.binding.handleAppLifecycleStateChanged;
+    expect(session.deliveryPaused, isFalse);
+    lifecycle(AppLifecycleState.inactive);
+    expect(session.deliveryPaused, isTrue);
+    lifecycle(AppLifecycleState.hidden);
+    expect(session.deliveryPaused, isTrue);
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(session.deliveryPaused, isFalse);
+  }, variant: TargetPlatformVariant.mobile());
+
   group('macOS window privacy', () {
     late Map<String, Object?> window;
     setUp(() {
@@ -516,6 +544,54 @@ void main() {
           _privacy.codec.encodeMethodCall(MethodCall(event, sequence)),
           null,
         );
+
+    macTest('An unlocked Mac keeps delivery running while inactive or hidden', (
+      t,
+    ) async {
+      device.password = null;
+      await t.open(store);
+      final session = await t.deliverySession();
+      final lifecycle = t.binding.handleAppLifecycleStateChanged;
+      expect(session.deliveryPaused, isFalse);
+      lifecycle(AppLifecycleState.inactive);
+      await native('inactive', 1);
+      expect(session.deliveryPaused, isFalse);
+      lifecycle(AppLifecycleState.hidden);
+      expect(session.deliveryPaused, isFalse);
+      await withSyncEditor(store, () async {
+        expect(session.deliveryPaused, isTrue);
+        lifecycle(AppLifecycleState.inactive);
+        expect(session.deliveryPaused, isTrue);
+      });
+      expect(session.deliveryPaused, isFalse);
+      lifecycle(AppLifecycleState.hidden);
+      lifecycle(AppLifecycleState.paused);
+      expect(session.deliveryPaused, isTrue);
+      lifecycle(AppLifecycleState.hidden);
+      lifecycle(AppLifecycleState.inactive);
+      await native('resumed', 2);
+      lifecycle(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(session.deliveryPaused, isFalse);
+    });
+
+    macTest('A Mac privacy lock pauses delivery before the next frame', (
+      t,
+    ) async {
+      device.delay = 60;
+      await t.open(store);
+      await t.unlock();
+      final session = await t.deliverySession();
+      await native('inactive', 1);
+      expect(session.deliveryPaused, isFalse);
+      await native('close');
+      expect(session.deliveryPaused, isTrue);
+      await native('resumed', 2);
+      await t.pumpAndSettle();
+      expect(session.deliveryPaused, isTrue);
+      await t.unlock();
+      expect(session.deliveryPaused, isFalse);
+    });
 
     macTest('An inactive window waits for status before revealing the day', (
       t,
@@ -576,7 +652,10 @@ void main() {
     macTest('Immediate lock needs no hidden or paused event', (t) async {
       await t.open(store);
       await t.unlock();
+      final session = await t.deliverySession();
+      expect(session.deliveryPaused, isFalse);
       await native('inactive');
+      expect(session.deliveryPaused, isTrue);
       await t.pump();
       expect(_key('day-note'), findsNothing);
       expect(device.calls, contains('lock'));
@@ -594,6 +673,7 @@ void main() {
         expect(window['inactiveDelay'], 0);
         await t.unlock();
         expect(window['inactiveDelay'], seconds);
+        final session = await t.deliverySession();
         final lifecycle = t.binding.handleAppLifecycleStateChanged;
         lifecycle(AppLifecycleState.inactive);
         await t.pump(Duration(seconds: seconds - 1));
@@ -602,12 +682,14 @@ void main() {
         await t.pump();
         expect(_key('day-note'), findsOneWidget);
         expect(device.calls, isNot(contains('lock')));
+        expect(session.deliveryPaused, isFalse);
         if (seconds == 300) {
           lifecycle(AppLifecycleState.hidden);
           lifecycle(AppLifecycleState.paused);
         }
         await t.pump(const Duration(seconds: 1));
         expect(device.calls.where((call) => call == 'lock'), hasLength(1));
+        expect(session.deliveryPaused, isTrue);
         expect(window['inactiveDelay'], 0);
         if (seconds == 300) {
           lifecycle(AppLifecycleState.hidden);

@@ -137,34 +137,38 @@ class _Vault extends DeviceVault {
 class _Trust extends TrustClient {
   _Trust() : super(origin: Uri.https('example.invalid'));
   TrustDevice? here;
-  bool approved = false, revoked = false, deleted = false;
+  bool peerPresent = true, peerUpdated = true, revoked = false, deleted = false;
+  int registrations = 0;
   @override
   Future<List<TrustDevice>> devices(String token) async => [
     ?here,
-    if (here != null && !revoked)
+    if (peerPresent && !revoked)
       TrustDevice(
         id: _remote,
         platform: 'macos',
-        trusted: approved,
+        trusted: true,
+        accountSync: peerUpdated,
         publicKey: 'CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
       ),
   ];
   @override
-  Future<void> enroll(String token, String publicKey) async {
+  Future<void> enrollAccount(String token, String publicKey) async {
+    registrations++;
     here = TrustDevice(
       id: _local,
       platform: 'ios',
       publicKey: publicKey,
       trusted: true,
+      accountSync: true,
     );
   }
 
   @override
   Future<String> issueRefresh(String token) async => 'refresh';
+
   @override
-  Future<void> approve(String token, TrustDevice peer) async {
-    approved = true;
-  }
+  Future<void> approve(String token, TrustDevice peer) =>
+      throw StateError('Manual approval is not part of account sign-in');
 
   @override
   Future<void> revoke(String token, String deviceId) async {
@@ -179,30 +183,17 @@ class _Trust extends TrustClient {
 
 class _RestartApi extends _Trust {
   final rotations = <String>[];
-  bool pending = false;
-  bool unavailable = false;
-  @override
-  Future<void> enroll(String token, String publicKey) async {
-    if (unavailable) throw AuthFailure.unavailable;
-    await super.enroll(token, publicKey);
-    if (pending) {
-      approved = true;
-      here = TrustDevice(
-        id: _local,
-        platform: 'ios',
-        publicKey: publicKey,
-        trusted: false,
-      );
-    }
+  _RestartApi() {
+    peerPresent = false;
   }
 
-  void acceptHere() {
-    here = TrustDevice(
-      id: _local,
-      platform: 'ios',
-      publicKey: here!.publicKey,
-      trusted: true,
-    );
+  bool unavailable = false;
+  Completer<void>? registrationGate;
+  @override
+  Future<void> enrollAccount(String token, String publicKey) async {
+    if (unavailable) throw AuthFailure.unavailable;
+    if (registrationGate case final gate?) await gate.future;
+    await super.enrollAccount(token, publicKey);
   }
 
   @override
@@ -329,8 +320,7 @@ extension on WidgetTester {
     final trust = _OfflineSession(client, _Vault());
     final s = await open(client, trust: trust, store: store);
     await choose(_key('google'));
-    await trustDialog('check-$_remote');
-    await answerTrust(true);
+    expect(trust.verifiedPeerIds, [_remote]);
     final account = widget<AccountPage>(find.byType(AccountPage)).session;
     unawaited(
       Navigator.of(element(find.byType(AccountPage))).push<void>(
@@ -575,50 +565,87 @@ void main() {
     });
 
     testWidgets(
-      'A new device waits for approval and never shares on a cancelled match',
+      'Google joins an existing account without a code or a second action',
       (t) async {
-        final s = await start(t);
-        api.pending = true;
-        await t.verify('google');
-        expect(find.text(s.trustPending), findsOneWidget);
-        expect(account.trust!.trusted, isFalse);
-        expect(store.hasSyncEnabled, isFalse);
-        await t.trustDialog('check-$_remote');
-        expect(find.textContaining(s.syncScope), findsOneWidget);
-        await t.answerTrust(false);
-        expect(account.trust!.verifiedPeerIds, isEmpty);
-        expect(store.hasSyncEnabled, isFalse);
-        await t.trustDialog('check-$_remote');
-        await t.answerTrust(true);
-        expect(account.trust!.verifiedPeerIds, isEmpty);
-        expect(store.hasSyncEnabled, isFalse);
-        api.acceptHere();
-        await t.pump(const Duration(seconds: 6));
-        await t.pumpAndSettle();
+        final s = await start(t, automatic: true);
+        api.peerPresent = true;
+        final messenger = t.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(web, (_) async => _Client.appCode);
+        addTearDown(() => messenger.setMockMethodCallHandler(web, null));
+        await t.choose(_key('google'));
+        expect(find.text(s.authConnected), findsOneWidget);
+        expect(_trust('check-$_remote'), findsNothing);
+        expect(_trust('code'), findsNothing);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(account.trust!.trusted, isTrue);
         expect(account.trust!.verifiedPeerIds, [_remote]);
+        expect(api.registrations, 1);
         expect(account.syncChannel!.sync.queuedDelivery, isTrue);
         expect(store.hasSyncEnabled, isTrue);
       },
     );
 
-    testWidgets('Approval completes after leaving the page and resuming', (
-      t,
-    ) async {
-      await start(t);
-      api.pending = true;
-      await t.verify('google');
-      await t.trustDialog('check-$_remote');
-      await t.answerTrust(true);
-      await t.pumpWidget(const SizedBox.shrink());
-      account.pause();
-      api.acceptHere();
-      await t.pump(const Duration(seconds: 6));
-      expect(store.hasSyncEnabled, isFalse);
-      account.resume(store);
-      await t.pumpAndSettle();
-      expect(account.trust!.verifiedPeerIds, [_remote]);
-      expect(account.syncChannel!.sync.queuedDelivery, isTrue);
-    });
+    testWidgets(
+      'Opening a second device starts sync without revisiting settings',
+      (t) async {
+        final s = await start(t);
+        await t.verify('google');
+        expect(find.text(s.syncAwaitingPair), findsOneWidget);
+        expect(account.trust!.verifiedPeerIds, isEmpty);
+        api.peerPresent = true;
+        account.pause();
+        account.resume(store);
+        await t.pumpAndSettle();
+        expect(account.trust!.verifiedPeerIds, [_remote]);
+        expect(find.text(s.syncAwaitingPair), findsNothing);
+        expect(_trust('revoke-$_remote'), findsOneWidget);
+        expect(_trust('check-$_remote'), findsNothing);
+        expect(api.registrations, 1);
+      },
+    );
+
+    testWidgets(
+      'Unavailable account registration retries automatically on resume',
+      (t) async {
+        await start(t);
+        api.unavailable = true;
+        await t.verify('google');
+        expect(account.connected, isTrue);
+        expect(store.hasSyncEnabled, isFalse);
+        await t.pumpWidget(const SizedBox.shrink());
+        account.pause();
+        api.unavailable = false;
+        api.peerPresent = true;
+        account.resume(store);
+        await t.pumpAndSettle();
+        expect(account.restoreIssue, isNull);
+        expect(account.trust!.verifiedPeerIds, [_remote]);
+        expect(account.syncChannel!.sync.queuedDelivery, isTrue);
+        expect(api.registrations, 1);
+      },
+    );
+
+    testWidgets(
+      'Leaving settings during registration still starts account sync',
+      (t) async {
+        await start(t, automatic: true);
+        api.peerPresent = true;
+        final gate = api.registrationGate = Completer<void>();
+        final messenger = t.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(web, (_) async => _Client.appCode);
+        addTearDown(() => messenger.setMockMethodCallHandler(web, null));
+        await t.tap(_key('google'));
+        await t.pump();
+        expect(account.connected, isTrue);
+        expect(store.hasSyncEnabled, isFalse);
+        await t.pumpWidget(const SizedBox.shrink());
+        gate.complete();
+        await t.pumpAndSettle();
+        expect(api.registrations, 1);
+        expect(account.trust!.verifiedPeerIds, [_remote]);
+        expect(store.hasSyncEnabled, isTrue);
+      },
+    );
 
     testWidgets('A failed enrollment can resume without a new Google login', (
       t,
@@ -878,7 +905,7 @@ void main() {
   );
 
   testWidgets(
-    'Sync waits for a verified peer, starts automatically and respects manual disable',
+    'Outdated devices receive no data until updated, and manual disable still works',
     (t) async {
       debugAppleServicesOverride = false;
       addTearDown(() => debugAppleServicesOverride = null);
@@ -888,6 +915,8 @@ void main() {
       final client = _Client();
       final vault = _Vault();
       final trust = _OfflineSession(client, vault);
+      final roster = trust.api as _Trust;
+      roster.peerUpdated = false;
       final store = JournalStore.memory();
       addTearDown(store.close);
       final day = DateTime(2026, 12, 20);
@@ -899,26 +928,17 @@ void main() {
       expect(t.widget<SwitchListTile>(toggle).value, isTrue);
       expect(trust.verifiedPeerIds, isEmpty);
       expect(account.syncChannel!.sync.pendingCount, 0);
-      await t.trustDialog('check-$_remote');
-      expect(find.textContaining(s.syncScope), findsOneWidget);
-      expect(find.textContaining(s.syncExcluded), findsOneWidget);
-      expect(find.textContaining(s.syncNewDevices), findsOneWidget);
-      expect(find.textContaining(s.syncQueueTerms), findsOneWidget);
-      expect(find.text(s.syncAwaitingPair), findsOneWidget);
-      await t.answerTrust(false);
-      expect(trust.verifiedPeerIds, isEmpty);
-      expect(account.syncChannel!.sync.pendingCount, 0);
-      await t.trustDialog('check-$_remote');
-      await t.answerTrust(true);
+      expect(find.text(s.syncUpdateDevice), findsWidgets);
+      expect(_trust('check-$_remote'), findsNothing);
+      roster.peerUpdated = true;
+      await t.choose(_trust('refresh'));
+      expect(find.text(s.syncUpdateDevice), findsNothing);
       expect(trust.verifiedPeerIds, [_remote]);
       expect(find.text(s.syncAwaitingPair), findsNothing);
       expect(t.widget<SwitchListTile>(toggle).value, isTrue);
       expect(store.hasSyncEnabled, isTrue);
       expect(find.text(s.syncQueueTerms), findsOneWidget);
       expect(find.text(s.syncConsentRequired), findsNothing);
-      await t.trustDialog('check-$_remote');
-      expect(find.textContaining(s.syncQueueTerms), findsNWidgets(2));
-      await t.answerTrust(false);
       expect(trust.attempts, greaterThan(0));
       expect(find.text(s.syncRetrying), findsOneWidget);
       account.pause();
@@ -934,6 +954,9 @@ void main() {
       expect(store.readBetween(day, day)[day]?.note, 'Прогулянка');
 
       await t.openDialog(toggle);
+      expect(find.textContaining(s.syncScope), findsOneWidget);
+      expect(find.textContaining(s.syncExcluded), findsOneWidget);
+      expect(find.textContaining(s.authLocalInfo), findsOneWidget);
       await t.answerTrust(true);
       await t.openDialog(find.text(s.authSignOut));
       await t.answerTrust(true);
@@ -969,9 +992,8 @@ void main() {
       final trust = _OfflineSession(client, _Vault());
       final s = await t.open(client, trust: trust, store: store);
       await t.verify('google');
-      await t.trustDialog('check-$_remote');
       expect(find.textContaining(s.syncQueueTerms), findsNothing);
-      await t.answerTrust(true);
+      expect(trust.verifiedPeerIds, [_remote]);
       final sync = t
           .widget<SyncConflictSection>(find.byType(SyncConflictSection))
           .sync;
@@ -1006,8 +1028,7 @@ void main() {
     final trust = _OfflineSession(client, vault);
     await t.open(client, trust: trust, store: store);
     await t.verify('google');
-    await t.trustDialog('check-$_remote');
-    await t.answerTrust(true);
+    expect(trust.verifiedPeerIds, [_remote]);
     final account = t.widget<AccountPage>(find.byType(AccountPage)).session;
     await t.pumpWidget(const SizedBox.shrink());
     account.pause();
@@ -1144,8 +1165,7 @@ void main() {
       await t.verify('google');
       // This scenario uses the original single-record wire format.
       await t.choose(find.byKey(const ValueKey('sync-enabled')));
-      await t.trustDialog('check-$_remote');
-      await t.answerTrust(true);
+      expect(trust.verifiedPeerIds, [_remote]);
       final sync = t
           .widget<SyncConflictSection>(find.byType(SyncConflictSection))
           .sync;
@@ -1191,7 +1211,7 @@ void main() {
   );
 
   testWidgets(
-    'Locked key storage blocks registration until retry; match and revoke are explicit',
+    'Retry after unlock joins automatically and revoking another device requires confirmation',
     (t) async {
       debugAppleServicesOverride = false;
       addTearDown(() => debugAppleServicesOverride = null);
@@ -1228,25 +1248,18 @@ void main() {
       await t.choose(find.byKey(const ValueKey('sync-conflicts')));
       expect(find.text(s.syncNoConflicts), findsOneWidget);
       await t.choose(find.byTooltip(s.back));
-      await t.trustDialog('check-$_remote');
-      expect(
-        t.widget<Text>(_trust('code')).data,
-        matches(RegExp(r'^\d{4}  \d{4}  \d{4}$')),
-      );
-      await t.answerTrust(false);
-      expect(api.approved, isFalse);
-      await t.trustDialog('check-$_remote');
-      await t.answerTrust(true);
-      expect(api.approved, isTrue);
+      expect(_trust('code'), findsNothing);
+      expect(trust.verifiedPeerIds, [_remote]);
       expect(t.widget<SyncConflictSection>(section).sync, same(sync));
-      expect(find.text(s.trustLinked), findsOneWidget);
+      expect(find.text(s.trustReady), findsNWidgets(2));
       await t.trustDialog('revoke-$_remote');
       await t.answerTrust(false);
       expect(api.revoked, isFalse);
       await t.trustDialog('revoke-$_remote');
       await t.answerTrust(true);
       expect(api.revoked, isTrue);
-      expect(_trust('check-$_remote'), findsNothing);
+      expect(trust.verifiedPeerIds, isEmpty);
+      expect(_trust('revoke-$_remote'), findsNothing);
       await t.trustDialog('reset');
       expect(find.text(s.trustResetHint), findsOneWidget);
       await t.answerTrust(false);

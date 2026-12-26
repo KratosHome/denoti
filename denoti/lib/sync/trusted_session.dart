@@ -126,6 +126,7 @@ class TrustedSession {
 
   Future<void> _persist() async {
     if (_keys == null) return;
+    if (_needsUnlock) throw VaultFailure.interactionRequired;
     await _secure(
       () => vault.write(
         jsonEncode({
@@ -167,7 +168,6 @@ class TrustedSession {
         Duration(seconds: interactive ? 45 : 6),
       ),
     );
-    _needsUnlock = false;
     if (encoded == null) return null;
     return _secure(() async {
       final data = jsonDecode(encoded) as Map<String, dynamic>;
@@ -225,6 +225,21 @@ class TrustedSession {
     });
   }
 
+  // A cancelled prompt can be retried after the vault has changed. Validate
+  // its owner before rotating a credential or committing a pending write.
+  void _acceptVault(_Saved? saved) {
+    if (saved != null && (_queue != null || _grant != null)) {
+      final keys = _queue?.keys ?? _keys;
+      if (saved.data['profileId'] != profileId ||
+          saved.data['deviceId'] != deviceId ||
+          (keys != null && saved.keys?.publicKey != keys.publicKey)) {
+        _needsUnlock = true;
+        throw AuthFailure.conflict;
+      }
+    }
+    _needsUnlock = false;
+  }
+
   /// Offline restart: restore encryption only. No relay, approval or management
   /// request is possible until normal authentication and a fresh device list.
   Future<bool> restoreForQueue() async {
@@ -257,7 +272,9 @@ class TrustedSession {
       if (_active.expiresAt!.isAfter(DateTime.now())) return _active;
     }
     final saved = await _readVault(interactive: interactive);
-    if (saved == null || generation != _generation) return null;
+    if (generation != _generation) return null;
+    _acceptVault(saved);
+    if (saved == null) return null;
     final data = saved.data;
     final refresh = data['refreshToken'];
     late final AuthResult grant;
@@ -275,7 +292,11 @@ class TrustedSession {
         grant = next.grant;
         fresh = next.refreshToken;
       } on AuthFailure catch (failure) {
-        if (generation == _generation && failure != AuthFailure.unavailable) {
+        if (generation != _generation) rethrow;
+        if (failure == AuthFailure.unavailable) {
+          // An explicit unlock can succeed while the network is still down.
+          if (_allowLocalRestore) _queue ??= saved.queue;
+        } else {
           _allowLocalRestore = false;
           _queue = null;
           _devices = [];
@@ -316,20 +337,18 @@ class TrustedSession {
     return grant;
   }
 
-  /// An already signed-in account must not adopt a different stored session.
-  Future<void> unlockCurrent() async {
+  /// The current grant may already have rotated before its write was blocked.
+  Future<AuthResult> unlockCurrent() async {
     final grant = _active;
     final saved = await _readVault(interactive: true);
-    if (!identical(grant, _grant) ||
-        (saved != null &&
-            (saved.data['profileId'] != grant.profileId ||
-                saved.data['deviceId'] != grant.deviceId))) {
-      throw AuthFailure.conflict;
-    }
+    if (!identical(grant, _grant)) throw AuthFailure.conflict;
+    _acceptVault(saved);
     if (_needsSave) {
       await _persist();
-      if (identical(_grant, grant)) _needsSave = false;
+      if (!identical(grant, _grant)) throw AuthFailure.conflict;
+      _needsSave = false;
     }
+    return grant;
   }
 
   /// A refresh grant means we already have a registered device. An older

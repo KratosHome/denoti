@@ -49,10 +49,13 @@ class _Vault extends DeviceVault {
   String? data;
   bool locked = false, readOnly = false;
   bool needsPrompt = false;
+  bool denyPrompt = false;
+  bool promptOnWrite = false;
   int interactiveReads = 0;
   @override
   Future<String?> readInteractive() async {
     interactiveReads++;
+    if (denyPrompt) throw VaultFailure.interactionRequired;
     needsPrompt = false;
     return data;
   }
@@ -66,6 +69,7 @@ class _Vault extends DeviceVault {
 
   @override
   Future<void> write(String value) async {
+    if (promptOnWrite) throw VaultFailure.interactionRequired;
     if (locked || readOnly) throw AuthFailure.unavailable;
     data = value;
   }
@@ -140,6 +144,7 @@ class _Api extends TrustClient {
   ) async {
     rotations++;
     await barrier?.future;
+    if (offline) throw AuthFailure.unavailable;
     if (revoked || refreshToken != _token(3)) throw AuthFailure.unauthorized;
     return (grant: nextGrant, refreshToken: _token(4));
   }
@@ -375,10 +380,10 @@ void main() {
       throwsA(VaultFailure.inaccessible),
     );
     vault.locked = false;
+    api.offline = false;
     await offline.restore();
     expect(api.rotations, 1);
     expect(offline.verifiedPeerIds, [_there]);
-    api.offline = false;
     await offline.refreshDevices();
     expect(offline.trusted, isTrue);
     expect(offline.verifiedPeerIds, [_there]);
@@ -734,6 +739,129 @@ void main() {
       expect(api.rotations, 1);
       await fresh.refreshDevices();
       expect(fresh.trusted, isTrue);
+    },
+  );
+
+  test(
+    'Cancelling access after rotation requires a new explicit retry',
+    () async {
+      await pair();
+      final fresh = session();
+      final saved = vault.data;
+      expect(await fresh.restoreForQueue(), isTrue);
+      vault.promptOnWrite = true;
+      final denied = throwsA(VaultFailure.interactionRequired);
+      await expectLater(fresh.renewForDelivery(), denied);
+      expect(fresh.needsUnlock, isTrue);
+      expect(fresh.verifiedPeerIds, isEmpty);
+      vault
+        ..promptOnWrite = false
+        ..denyPrompt = true;
+      await expectLater(fresh.restore(interactive: true), denied);
+      await expectLater(fresh.renewForDelivery(), denied);
+      expect(vault.data, saved);
+      expect(vault.interactiveReads, 1);
+      expect(api.rotations, 1);
+
+      vault.denyPrompt = false;
+      final grant = await fresh.restore(interactive: true);
+      expect(grant?.token, _token(2));
+      expect(fresh.needsUnlock, isFalse);
+      expect(fresh.verifiedPeerIds, [_there]);
+      expect(vault.interactiveReads, 2);
+      expect(jsonDecode(vault.data!)['refreshToken'], _token(4));
+      expect(api.rotations, 1);
+    },
+  );
+
+  test(
+    'Unlocking offline restores only the approved queue until reconnection',
+    () async {
+      await pair();
+      final fresh = session();
+      final saved = vault.data;
+      vault.needsPrompt = true;
+      await expectLater(
+        fresh.restoreForQueue(),
+        throwsA(VaultFailure.interactionRequired),
+      );
+      api.offline = true;
+      await expectLater(
+        fresh.restore(interactive: true),
+        throwsA(AuthFailure.unavailable),
+      );
+      expect(fresh.needsUnlock, isFalse);
+      expect(fresh.trusted, isFalse);
+      expect(fresh.enrolled, isFalse);
+      expect(fresh.verifiedPeerIds, [_there]);
+      expect(await fresh.sealChange(_there, _operation, _edit), isNotEmpty);
+      expect(vault.data, saved);
+
+      api.offline = false;
+      expect((await fresh.renewForDelivery())?.token, _token(2));
+      await fresh.refreshDevices();
+      expect(fresh.trusted, isTrue);
+      expect(fresh.verifiedPeerIds, [_there]);
+      expect(vault.interactiveReads, 1);
+    },
+  );
+
+  test(
+    'A queue cannot rotate a different device credential after cancellation',
+    () async {
+      await pair();
+      final fresh = session();
+      expect(await fresh.restoreForQueue(), isTrue);
+      vault.needsPrompt = true;
+      await expectLater(
+        fresh.renewForDelivery(),
+        throwsA(VaultFailure.interactionRequired),
+      );
+      final saved = vault.data!;
+      vault.data = jsonEncode({
+        ...jsonDecode(saved) as Map<String, dynamic>,
+        'seed': (await DeviceKeys.generate()).seed,
+      });
+      await expectLater(
+        fresh.restore(interactive: true),
+        throwsA(AuthFailure.conflict),
+      );
+      expect(fresh.needsUnlock, isTrue);
+      expect(api.rotations, 0);
+      vault.data = saved;
+      expect((await fresh.restore(interactive: true))?.token, _token(2));
+      expect(fresh.verifiedPeerIds, [_there]);
+    },
+  );
+
+  test(
+    'An unsuccessful unlock cannot replace another device on silent retry',
+    () async {
+      await pair();
+      final fresh = session();
+      vault.promptOnWrite = true;
+      await expectLater(
+        fresh.restore(),
+        throwsA(VaultFailure.interactionRequired),
+      );
+      final saved = vault.data!;
+      final replacement = jsonEncode({
+        ...jsonDecode(saved) as Map<String, dynamic>,
+        'profileId': _there,
+      });
+      vault
+        ..promptOnWrite = false
+        ..data = replacement;
+      await expectLater(fresh.unlockCurrent(), throwsA(AuthFailure.conflict));
+      await expectLater(
+        fresh.renewForDelivery(),
+        throwsA(VaultFailure.interactionRequired),
+      );
+      expect(vault.data, replacement);
+      vault.data = saved;
+      expect((await fresh.unlockCurrent()).token, _token(2));
+      expect(await fresh.renewForDelivery(), isNull);
+      expect(api.rotations, 1);
     },
   );
 

@@ -30,6 +30,8 @@ class _Client extends AuthClient {
   bool automatic = false;
   AuthFailure? finishFailure;
   SyncFailure? profileFailure;
+  Duration lifetime = const Duration(minutes: 5);
+  String? lastProfileToken;
   static final appCode = "aB_-${'k' * 39}";
   static final state = 's' * 43;
 
@@ -41,6 +43,7 @@ class _Client extends AuthClient {
 
   @override
   Future<Set<String>> linkedProviders(String token) async {
+    lastProfileToken = token;
     if (profileFailure case final failure?) throw failure;
     return {...methods};
   }
@@ -86,7 +89,7 @@ class _Client extends AuthClient {
       sessionId: _session,
       deviceId: _local,
       profileId: _profile,
-      expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 5)),
+      expiresAt: DateTime.now().toUtc().add(lifetime),
     );
   }
 
@@ -114,16 +117,29 @@ final _access = 'A' * 43;
 class _Vault extends DeviceVault {
   String? data;
   bool locked = false;
+  bool needsAccess = false;
+  bool denyRotationWrite = false;
+  int prompts = 0;
   Completer<String?>? pendingRead;
   @override
   Future<String?> read() async {
+    if (needsAccess) throw VaultFailure.interactionRequired;
     if (pendingRead case final pending?) return pending.future;
     if (locked) throw AuthFailure.unavailable;
     return data;
   }
 
   @override
+  Future<String?> readInteractive() {
+    prompts++;
+    return read();
+  }
+
+  @override
   Future<void> write(String value) async {
+    if (denyRotationWrite && jsonDecode(value)['refreshToken'] == 'next') {
+      throw VaultFailure.interactionRequired;
+    }
     if (locked) throw AuthFailure.unavailable;
     data = value;
   }
@@ -188,6 +204,7 @@ class _RestartApi extends _Trust {
   }
 
   bool unavailable = false;
+  AuthFailure? rotationFailure;
   Completer<void>? registrationGate;
   @override
   Future<void> enrollAccount(String token, String publicKey) async {
@@ -201,6 +218,7 @@ class _RestartApi extends _Trust {
     String refreshToken,
   ) async {
     rotations.add(refreshToken);
+    if (rotationFailure case final error?) throw error;
     return (
       grant: AuthResult(
         token: 'B' * 43,
@@ -482,11 +500,17 @@ void main() {
       trust: TrustedSession(api: api, origin: client.origin, vault: vault),
     );
 
-    Future<Strings> start(WidgetTester t, {bool automatic = false}) {
+    Future<Strings> start(
+      WidgetTester t, {
+      bool automatic = false,
+      Directory? directory,
+    }) {
       client = _Client()..automatic = automatic;
       api = _RestartApi();
       vault = _Vault();
-      store = JournalStore.memory();
+      store = directory == null
+          ? JournalStore.memory()
+          : JournalStore.open(directory);
       account = createAccount();
       addTearDown(() {
         account.dispose();
@@ -603,6 +627,200 @@ void main() {
         expect(api.registrations, 1);
       },
     );
+
+    testWidgets('Offline sign-in finishes enrollment on the open page', (
+      t,
+    ) async {
+      final s = await start(t);
+      api.unavailable = true;
+      await t.verify('google');
+      expect(account.restoreIssue, DeliveryIssue.connection);
+      expect(store.hasSyncEnabled, isFalse);
+      api.unavailable = false;
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpAndSettle();
+      expect(account.restoreIssue, isNull);
+      expect(account.syncChannel!.sync.queuedDelivery, isTrue);
+      expect(api.registrations, 1);
+      expect(find.text(s.trustError), findsNothing);
+      expect(find.text(s.authError), findsNothing);
+      expect(find.text('Google'), findsOneWidget);
+      expect(client.browserCount, 1);
+    });
+
+    testWidgets(
+      'A profile outage before registration does not strand sign-in',
+      (t) async {
+        await start(t);
+        client.profileFailure = SyncFailure.unavailable;
+        await t.verify('google');
+        expect(account.restoreIssue, DeliveryIssue.connection);
+        client.profileFailure = null;
+        await t.pump(const Duration(seconds: 2));
+        await t.pumpAndSettle();
+        expect(account.restoreIssue, isNull);
+        expect(store.hasSyncEnabled, isTrue);
+        expect(api.registrations, 1);
+        expect(find.text('Google'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Offline rotation backs off and resumes without a lifecycle event',
+      (t) async {
+        await start(t);
+        await t.verify('google');
+        api.rotationFailure = AuthFailure.unavailable;
+        await restart(t);
+        expect(account.restoreIssue, DeliveryIssue.connection);
+        expect(api.rotations, ['refresh']);
+        await t.pump(const Duration(seconds: 1));
+        expect(api.rotations, hasLength(2));
+        await t.pump(const Duration(seconds: 1));
+        expect(api.rotations, hasLength(2));
+        api.rotationFailure = null;
+        await t.pump(const Duration(seconds: 1));
+        await t.pumpAndSettle();
+        expect(api.rotations, hasLength(3));
+        expect(account.connected, isTrue);
+        expect(account.restoreIssue, isNull);
+        expect(account.syncChannel!.sync.enabled, isTrue);
+        await t.pump(const Duration(minutes: 1));
+        expect(api.rotations, hasLength(3));
+      },
+    );
+
+    testWidgets(
+      'Declining Keychain preserves pending edits through an offline unlock',
+      (t) async {
+        await start(t);
+        api.peerPresent = true;
+        final day = DateTime(2026, 12, 26);
+        store.save(day, (mood: 3, note: 'offline'));
+        await t.verify('google');
+        final pending = account.syncChannel!.sync.pendingCount;
+        expect(pending, greaterThan(0));
+        vault.needsAccess = true;
+        await restart(t);
+        await t.showAccount(client, account, store);
+        final unlock = _key('unlock-vault');
+        await t.choose(unlock);
+        await t.pump(const Duration(minutes: 1));
+        expect(vault.prompts, 1);
+        expect(api.rotations, isEmpty);
+        expect(unlock, findsOneWidget);
+        expect(account.syncChannel, isNull);
+        vault.needsAccess = false;
+        api.rotationFailure = AuthFailure.unavailable;
+        await t.choose(unlock);
+        expect(unlock, findsNothing);
+        expect(vault.prompts, 2);
+        expect(account.syncChannel?.sync.pendingCount, pending);
+        expect(account.connected, isFalse);
+        api.rotationFailure = null;
+        account.retrySync(store);
+        await t.pumpAndSettle();
+        expect(account.connected, isTrue);
+        expect(account.syncChannel!.sync.pendingCount, pending);
+        expect(vault.prompts, 2);
+        expect(find.text('Google'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Keychain unlock retries opening a busy journal without another prompt',
+      (t) async {
+        final dir = Directory.systemTemp.createTempSync('denoti-retry-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final s = await start(t, directory: dir);
+        api.peerPresent = true;
+        store.save(DateTime(2026, 12, 26), (mood: 4, note: 'waiting'));
+        await t.verify('google');
+        final pending = account.syncChannel!.sync.pendingCount;
+        expect(pending, greaterThan(0));
+        vault.needsAccess = true;
+        await restart(t);
+        await t.showAccount(client, account, store);
+        final reader = sqlite3.open('${dir.path}/denoti.sqlite');
+        try {
+          reader.execute('BEGIN');
+          reader.select('SELECT 1 FROM sync_consent');
+          vault.needsAccess = false;
+          await t.choose(_key('unlock-vault'));
+          expect(account.connected, isTrue);
+          expect(account.syncChannel, isNull);
+          expect(account.restoreIssue, DeliveryIssue.local);
+          expect(find.text(s.saveError), findsNothing);
+        } finally {
+          reader.close();
+        }
+        await t.pump(const Duration(seconds: 2));
+        await t.pumpAndSettle();
+        expect(account.syncChannel?.sync.pendingCount, pending);
+        expect(account.restoreIssue, isNull);
+        expect(vault.prompts, 1);
+        expect(api.rotations, ['refresh']);
+      },
+    );
+
+    testWidgets(
+      'Blocked background renewal offers unlock and adopts the new grant once',
+      (t) async {
+        final s = await start(t);
+        client.lifetime = const Duration(seconds: 45);
+        vault.denyRotationWrite = true;
+        await t.verify('google');
+        final unlock = _key('unlock-vault');
+        expect(unlock, findsOneWidget);
+        expect(vault.prompts, 0);
+        expect(client.lastProfileToken, _access);
+        expect(api.rotations, ['refresh']);
+        vault.needsAccess = true;
+        await t.choose(unlock);
+        await t.pump(const Duration(seconds: 10));
+        expect(unlock, findsOneWidget);
+        expect(vault.prompts, 1);
+        expect(jsonDecode(vault.data!)['refreshToken'], 'refresh');
+        vault.needsAccess = false;
+        vault.denyRotationWrite = false;
+        client.offline = true;
+        await t.choose(unlock);
+        expect(vault.prompts, 2);
+        expect(unlock, findsNothing);
+        expect(find.text(s.authConnected), findsOneWidget);
+        expect(jsonDecode(vault.data!)['refreshToken'], 'next');
+        client.offline = false;
+        await t.pump(const Duration(seconds: 2));
+        await t.pumpAndSettle();
+        expect(client.lastProfileToken, 'B' * 43);
+        expect(account.syncChannel!.sync.enabled, isTrue);
+        expect(api.rotations, ['refresh']);
+      },
+    );
+
+    testWidgets('Offline registration retry stops on pause and sign-out', (
+      t,
+    ) async {
+      final s = await start(t);
+      api.unavailable = true;
+      await t.verify('google');
+      account.pause();
+      api.unavailable = false;
+      await t.pump(const Duration(minutes: 1));
+      expect(api.registrations, 0);
+      api.unavailable = true;
+      account.resume(store);
+      await t.pumpAndSettle();
+      expect(account.restoreIssue, DeliveryIssue.connection);
+      await t.openDialog(find.text(s.authSignOut));
+      await t.answerTrust(true);
+      api.unavailable = false;
+      await t.pump(const Duration(minutes: 1));
+      expect(api.registrations, 0);
+      expect(account.connected, isFalse);
+      expect(store.hasSyncEnabled, isFalse);
+      expect(vault.data, isNull);
+    });
 
     testWidgets(
       'Unavailable account registration retries automatically on resume',

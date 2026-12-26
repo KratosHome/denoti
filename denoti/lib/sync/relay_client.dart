@@ -157,12 +157,20 @@ final class RelayClient implements TrustedSyncPeer {
     final session = _session;
     if (session == null || !_owns(outbox)) return Future.value(0);
     if (session.queuedDelivery) {
+      final previous = session.deliveries[deviceId];
+      if (previous != null && previous.outbox != outbox) {
+        throw StateError('Different sync outbox');
+      }
+      // A returning peer may have saved a change whose receipt never reached
+      // us. Replay this route's pending IDs without dropping the shared socket.
+      if (isOnline && session.replayOnReturn.remove(deviceId)) {
+        session.deliveries.remove(deviceId);
+      }
       final delivery = session.deliveries[deviceId] ??= QueuedDelivery(
         outbox,
         deviceId,
         onDelivered,
       );
-      if (delivery.outbox != outbox) throw StateError('Different sync outbox');
       return delivery.flush(
         connected: () => _session == session && canDeliver,
         settle: () => _settle(session, delivery),
@@ -353,6 +361,12 @@ final class RelayClient implements TrustedSyncPeer {
             ? session.online.add(peer)
             : session.online.remove(peer);
         if (!online && !session.queuedDelivery) session.finish(peer, null);
+        if (changed && !online && session.queuedDelivery) {
+          final delivery = session.deliveries[peer];
+          if (delivery != null && delivery.outbox.pendingFor(peer) > 0) {
+            session.replayOnReturn.add(peer);
+          }
+        }
         if (changed) session.onPresence?.call();
       }
       return;
@@ -516,6 +530,7 @@ final class _Session {
   _Session(this.routes, this._active, this.onPresence, this.queuedDelivery);
   final bool queuedDelivery;
   final deliveries = <String, QueuedDelivery>{};
+  final replayOnReturn = <String>{};
   final cleaning = <String, Future<bool>>{};
   final settlements = <String, _Settlement>{};
   final Map<String, RelayClient> routes;

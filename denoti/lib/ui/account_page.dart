@@ -66,8 +66,10 @@ class AccountSession extends ChangeNotifier {
   bool get deliveryPaused => _paused;
   bool _autoStartSync = false;
   int _generation = 0;
-  Timer? _vaultRetry;
+  Timer? _restoreRetry;
+  int _recoveryAttempts = 0;
   bool _hasPeers = false;
+  bool _needsUnlock = false;
   Future<void>? _registration;
   Timer? _traceTimer;
   String? _lastTrace;
@@ -101,7 +103,7 @@ class AccountSession extends ChangeNotifier {
 
   void _detach() {
     _registration = null;
-    _vaultRetry?.cancel();
+    _restoreRetry?.cancel();
     _generation++;
     _activeSync.value = null;
     final channel = _channel;
@@ -126,9 +128,11 @@ class AccountSession extends ChangeNotifier {
   // A second device can join while this account page is already open.
   void _statusChanged() {
     final ready = _channel?.status.value.hasPeers == true;
-    if (_hasPeers == ready) return;
+    final locked = trust?.needsUnlock == true;
+    if (_hasPeers == ready && _needsUnlock == locked) return;
     _hasPeers = ready;
-    if (!_disposed && connected) notifyListeners();
+    _needsUnlock = locked;
+    if (!_disposed && (connected || locked)) notifyListeners();
   }
 
   void _deliveryChanged() {
@@ -160,21 +164,30 @@ class AccountSession extends ChangeNotifier {
     }
     _detach();
     final generation = _generation;
-    final channel = JournalChannel(
-      store: store,
-      trust: trusted,
-      auth: client!,
-      onSession: (grant) {
-        if (_disposed ||
-            generation != _generation ||
-            _channel == null ||
-            grant.profileId != _channel!.sync.profileId ||
-            grant.deviceId != _channel!.sync.deviceId) {
-          return;
-        }
-        _set(grant, renewing: true);
-      },
-    );
+    final JournalChannel channel;
+    try {
+      channel = JournalChannel(
+        store: store,
+        trust: trusted,
+        auth: client!,
+        onSession: (grant) {
+          if (_disposed ||
+              generation != _generation ||
+              _channel == null ||
+              grant.profileId != _channel!.sync.profileId ||
+              grant.deviceId != _channel!.sync.deviceId) {
+            return;
+          }
+          _set(grant, renewing: true);
+        },
+      );
+    } catch (error) {
+      // Opening the outbox needs a short write transaction, even on restart.
+      if (!JournalStore.isBusy(error)) rethrow;
+      _scheduleRecovery(store, issue: DeliveryIssue.local);
+      return;
+    }
+    _recoveryAttempts = 0;
     if (offline && !channel.sync.enabled) {
       channel.close();
       return;
@@ -185,6 +198,7 @@ class AccountSession extends ChangeNotifier {
     channel.sync.incomingRevision.addListener(_received);
     channel.delivery.addListener(_deliveryChanged);
     _hasPeers = channel.status.value.hasPeers;
+    _needsUnlock = trusted.needsUnlock;
     channel.status.addListener(_statusChanged);
     if (_traceSync) {
       channel.sync.revision.addListener(_scheduleTrace);
@@ -231,13 +245,32 @@ class AccountSession extends ChangeNotifier {
     }
   }
 
+  // Before a channel exists there is no delivery loop to retry transient
+  // failures. Never retry an interactive Keychain request here.
+  void _scheduleRecovery(
+    JournalStore? store, {
+    DeliveryIssue issue = DeliveryIssue.connection,
+  }) {
+    if (_disposed || _channel != null) return;
+    _restoreIssue.value = issue;
+    if (_paused ||
+        store == null ||
+        trust == null ||
+        trust!.needsUnlock ||
+        _restoreRetry?.isActive == true) {
+      return;
+    }
+    final delay = _recoveryAttempts < 6 ? 1 << _recoveryAttempts++ : 60;
+    _restoreRetry = Timer(Duration(seconds: delay), () => _startRestore(store));
+  }
+
   void _startRestore(JournalStore store, {int attempt = 0}) {
     if (_disposed ||
         _paused ||
         trust?.needsUnlock == true ||
         _channel != null ||
         restoring ||
-        _vaultRetry?.isActive == true) {
+        _restoreRetry?.isActive == true) {
       return;
     }
     _booting.value = true;
@@ -286,6 +319,8 @@ class AccountSession extends ChangeNotifier {
         } on VaultFailure {
           if (!_disposed) _restoreIssue.value = DeliveryIssue.storage;
         }
+      } else if (failure == AuthFailure.unavailable) {
+        _scheduleRecovery(store);
       } else {
         _restoreIssue.value = DeliveryIssue.connection;
       }
@@ -294,7 +329,7 @@ class AccountSession extends ChangeNotifier {
       if (!active()) return;
       _restoreIssue.value = DeliveryIssue.storage;
       if (trust!.needsUnlock || attempt >= 3) return;
-      _vaultRetry = Timer(
+      _restoreRetry = Timer(
         Duration(seconds: 1 << attempt),
         () => _startRestore(store, attempt: attempt + 1),
       );
@@ -324,6 +359,8 @@ class AccountSession extends ChangeNotifier {
         } on VaultFailure {
           if (!_disposed) _restoreIssue.value = DeliveryIssue.storage;
         }
+      } else if (error == AuthFailure.unavailable) {
+        _scheduleRecovery(store);
       } else {
         _restoreIssue.value = error == AuthFailure.conflict
             ? DeliveryIssue.trust
@@ -348,13 +385,15 @@ class AccountSession extends ChangeNotifier {
         restoreIssue == DeliveryIssue.session) {
       return;
     }
-    _vaultRetry?.cancel();
+    _restoreRetry?.cancel();
+    _recoveryAttempts = 0;
     _startRestore(store);
   }
 
   void pause() {
     _paused = true;
-    _vaultRetry?.cancel();
+    _restoreRetry?.cancel();
+    _recoveryAttempts = 0;
     _channel?.pause();
   }
 
@@ -376,6 +415,7 @@ class AccountSession extends ChangeNotifier {
     _expiry?.cancel();
     _token = result?.token;
     if (!renewing) {
+      _recoveryAttempts = 0;
       _autoStartSync = result != null && trust?.awaitingApproval == true;
     }
     _restoreIssue.value = expired ? DeliveryIssue.session : null;
@@ -471,8 +511,19 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   void _sessionChanged() {
+    if (_trust?.needsUnlock == true) {
+      if (!_busy) setState(() => _message = null);
+      return;
+    }
     if (_session.connected) {
-      if (!_busy) setState(() {});
+      if (_busy) return;
+      if (_available == null &&
+          _trust?.trusted == true &&
+          _session.restoreIssue == null) {
+        unawaited(_load());
+      } else {
+        setState(() {});
+      }
       return;
     }
     setState(() {
@@ -491,6 +542,7 @@ class _AccountPageState extends State<AccountPage> {
     if (_busy) return;
     final session = _session;
     final store = widget.store;
+    var offline = false;
     setState(() {
       _busy = true;
       _message = null;
@@ -499,12 +551,12 @@ class _AccountPageState extends State<AccountPage> {
       await action();
     } catch (error) {
       if (!mounted) return;
-      if (_session.connected && _session._channel == null) {
-        if (error == AuthFailure.unavailable) {
-          _session._restoreIssue.value = DeliveryIssue.connection;
-        } else if (error == AuthFailure.conflict) {
-          _session._restoreIssue.value = DeliveryIssue.trust;
-        }
+      offline =
+          error == AuthFailure.unavailable || error == SyncFailure.unavailable;
+      if (session.connected &&
+          session.syncChannel == null &&
+          error == AuthFailure.conflict) {
+        session._restoreIssue.value = DeliveryIssue.trust;
       }
       final submittedCode = _flow?.url != null && _code.text.length == 12;
       _reset();
@@ -520,6 +572,12 @@ class _AccountPageState extends State<AccountPage> {
       } else if (error is VaultFailure) {
         _session._restoreIssue.value = DeliveryIssue.storage;
         if (_trust?.needsUnlock != true) _message = (s) => s.trustVaultError;
+      } else if (offline &&
+          store != null &&
+          !signingOut &&
+          !managing &&
+          (session.connected || session.syncChannel != null)) {
+        _message = (s) => s.syncConnectionError;
       } else if (managing || _googleStep == _GoogleStep.devices) {
         _message = (s) => s.trustError;
       } else if (error == AuthFailure.conflict) {
@@ -547,10 +605,13 @@ class _AccountPageState extends State<AccountPage> {
       _googleStep = null;
       if (mounted) {
         try {
-          await _session._syncDevice(widget.store);
+          await session._syncDevice(store);
         } on Object {
           _message ??= (s) => s.saveError;
         }
+        // A renewed grant can detach the old channel while the next roster
+        // request is offline. Check for a retry only after that handoff.
+        if (offline && session.connected) session._scheduleRecovery(store);
         if (mounted) {
           setState(() => _busy = false);
         }
@@ -566,11 +627,30 @@ class _AccountPageState extends State<AccountPage> {
     _available = null;
     if (_trust?.needsUnlock == true && !unlock) return;
     if (unlock && _session.connected) {
-      await _trust!.unlockCurrent();
-      if (!mounted) return;
+      final grant = await _trust!.unlockCurrent();
+      if (!mounted || !_session.connected) return;
+      if (_session._token != grant.token) _session._set(grant, renewing: true);
     }
     if (!_session.connected && _trust != null) {
-      final restored = await _trust!.restore(interactive: unlock);
+      final session = _session;
+      final store = widget.store;
+      final AuthResult? restored;
+      try {
+        restored = await _trust!.restore(interactive: unlock);
+      } on AuthFailure catch (error) {
+        if (error == AuthFailure.unavailable &&
+            !session._disposed &&
+            !session.connected &&
+            session.syncChannel == null) {
+          if (store != null &&
+              store.hasSyncEnabled &&
+              session.trust!.verifiedPeerIds.isNotEmpty) {
+            session._attach(store, offline: true);
+          }
+          session._scheduleRecovery(store);
+        }
+        rethrow;
+      }
       if (!mounted) return;
       if (restored != null && !_session.connected) {
         final channel = _session._channel;

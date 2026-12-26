@@ -1347,6 +1347,99 @@ void main() {
   );
 
   test(
+    'An idle connection loss queues both sides and recovers without a tap',
+    () => _withPeers(2, (net, clients) async {
+      final mac = clients.first, phone = clients.last;
+      for (final client in clients) {
+        await client.channel.enable();
+      }
+      await _until(
+        () => clients.every(
+          (client) =>
+              client.channel.delivery.value == DeliveryState.online &&
+              !client.channel.status.value.busy,
+        ),
+      );
+      final previous = net.sockets[mac.id]!;
+      mac.api.offline = true;
+      await previous.close();
+      await _until(
+        () => mac.channel.status.value.issue == DeliveryIssue.connection,
+      );
+      mac.store.putArea(_reading);
+      phone.store.putArea(
+        const Area(id: 'writing', name: 'Writing', scale: AreaScale.points),
+      );
+      await _until(
+        () =>
+            mac.channel.sync.pendingCount == 1 &&
+            phone.channel.sync.queuedCount == 1,
+      );
+      expect(mac.has('Writing'), isFalse);
+      expect(phone.has('Reading'), isFalse);
+      expect(net.sockets.keys, [phone.id]);
+
+      mac.api.offline = false;
+      await _until(
+        () =>
+            mac.has('Writing') &&
+            phone.has('Reading') &&
+            clients.every(
+              (client) =>
+                  client.channel.sync.pendingCount == 0 &&
+                  client.channel.sync.settlementCount == 0 &&
+                  client.channel.status.value.issue == null,
+            ),
+      );
+      expect(net.sockets[mac.id], isNot(same(previous)));
+      expect(net.upgrades, 3);
+      expect(net.deliveries, hasLength(2));
+      expect(net.settled, unorderedEquals(net.deliveries));
+      expect(net.queue, isEmpty);
+      expect(net.receipts, isEmpty);
+    }),
+  );
+
+  test(
+    'A peer reconnect recovers a lost receipt without reopening the sender',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      for (final client in clients) {
+        await client.channel.enable();
+      }
+      await _until(
+        () => clients.every(
+          (client) => client.channel.delivery.value == DeliveryState.online,
+        ),
+      );
+      final original = net.sockets[sender.id];
+      net.drop = _Drop.receipt;
+      sender.store.putArea(_reading);
+      await _until(
+        () =>
+            net.drop == null &&
+            sender.channel.sync.queuedCount == 1 &&
+            !sender.channel.status.value.busy,
+      );
+      final op = net.receipts.keys.single;
+      expect(receiver.has('Reading'), isTrue);
+      await net.sockets[receiver.id]!.close();
+      await _until(
+        () =>
+            net.upgrades >= 3 &&
+            sender.channel.sync.pendingCount == 0 &&
+            sender.channel.sync.settlementCount == 0,
+      );
+      expect(net.sockets[sender.id], same(original));
+      expect(net.upgrades, 3);
+      expect(net.changes, [op.id, op.id]);
+      expect(net.deliveries, [op.id]);
+      expect(net.settled, [op.id]);
+      expect(net.receipts, isEmpty);
+    }),
+  );
+
+  test(
     'Manual retry reopens a stale socket to recover a missed receipt once',
     () => _withPeers(2, (net, clients) async {
       final sender = clients.first, receiver = clients.last;

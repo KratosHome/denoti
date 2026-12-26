@@ -689,6 +689,15 @@ void main() {
           'reading': read,
           'love': const AreaEntry(scale: AreaScale.hearts, rating: 2),
         });
+        phone.store.saveWeeklyGoal(
+          prior,
+          const GoalRule(
+            name: 'Finish a chapter',
+            areaId: 'reading',
+            target: 1,
+            weekdays: 3,
+          ),
+        );
         phone.store.writeDraft(
           day,
           const DaySnapshot(entry: (mood: 1, note: 'Private unsaved draft')),
@@ -730,6 +739,7 @@ void main() {
               desktop.store.notes().isNotEmpty &&
               desktop.store.readBetween(day, day).isNotEmpty &&
               desktop.store.readAreasBetween(prior, prior).isNotEmpty &&
+              desktop.store.goalReward != null &&
               phone.store.plansBetween(day, day).length == 2,
         );
         final remote = desktop.store.plansBetween(tomorrow, tomorrow).single;
@@ -740,6 +750,20 @@ void main() {
         expect(desktop.store.readAreasBetween(prior, prior)[prior], {
           readingId: read,
         });
+        final goal = desktop.store.weeklyGoals(prior).single;
+        expect(goal.complete, isTrue);
+        expect(goal.rule.areaId, readingId);
+        expect(goal.rule.weekdays, 0);
+        expect(desktop.store.goalReward?.id, goal.id);
+        desktop.store.saveWeeklyGoal(
+          tomorrow,
+          GoalRule(name: 'Two chapters', areaId: readingId, target: 2),
+          id: goal.id,
+        );
+        await exchanged(
+          () => phone.store.weeklyGoals(tomorrow).single.rule.target == 2,
+        );
+        expect(phone.store.weeklyGoals(tomorrow).single.rule.weekdays, 3);
         final edited = read.copyWith(note: 'Revised');
         desktop.store.saveDay(prior, blank, {readingId: edited});
         await exchanged(

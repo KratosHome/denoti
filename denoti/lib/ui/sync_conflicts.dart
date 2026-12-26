@@ -140,6 +140,10 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'title' => conflict.kind == 'note' ? s.notesTitle : s.areaName,
   'minutes' => s.planTime,
   'area' => s.goalArea,
+  'stop' => s.scheduleEndTitle,
+  'rule' => s.goalRuleTitle,
+  'target' => s.dayGoalFrequency,
+  'preferences' => s.goalPrefs,
   'color' => s.planColor,
   'schedules' => s.repeatSchedule,
   'exceptions' => s.planRepeat,
@@ -177,6 +181,18 @@ String _areaLabel(Strings s, JournalSync sync, String id) {
 
 String _title(Strings s, JournalSync sync, SyncConflict conflict) {
   if (conflict.kind == 'areaOrder') return s.areas;
+  if (conflict.kind == 'goal' || conflict.kind == 'goalVersion') {
+    final name = conflict.title.split(' · ');
+    final monday = conflict.kind == 'goalVersion'
+        ? DateTime.tryParse(name.last)
+        : null;
+    if (monday != null) name.removeLast();
+    final title = name.join(' · ').trim();
+    return [
+      title.isEmpty ? s.dayGoalWeek : title,
+      if (monday != null) DateFormat.yMMMd(s.localeName).format(monday),
+    ].join(' · ');
+  }
   if (conflict.areaRef case final ref?) {
     final name = _areaLabel(s, sync, ref);
     final day = DateTime.tryParse(conflict.title);
@@ -236,6 +252,28 @@ String _displayValue(
 
   try {
     switch (field) {
+      case 'rule':
+        final [String name, String area, int minimum] =
+            jsonDecode(text) as List;
+        final walk = minimum > 0;
+        final minutes = NumberFormat.decimalPattern(s.localeName)
+            .format(minimum);
+        return [
+          name.isNotEmpty ? name : (walk ? s.dayGoalWalk : s.dayGoalWork),
+          reference('area', area),
+          walk ? '${s.goalWalkFrom} $minutes ${s.minutes}' : s.goalNoteDays,
+        ].join(' · ');
+      case 'target':
+        return NumberFormat.decimalPattern(s.localeName)
+            .format(int.parse(text));
+      case 'preferences':
+        final mask = int.parse(text);
+        final selected = [
+          if (mask & 1 != 0) s.goalPark,
+          if (mask & 2 != 0) s.goalMusic,
+          if (mask & 4 != 0) s.goalFriends,
+        ];
+        return selected.isEmpty ? s.syncCleared : selected.join(' · ');
       case 'rating':
         final value = jsonDecode(text) as Map;
         final rating = value['rating'] as int?;
@@ -291,7 +329,7 @@ String _displayValue(
         return time(int.parse(text));
       case 'area' || 'plan':
         return reference(field, text);
-      case 'day':
+      case 'day' || 'stop':
         return date(text);
       case 'visible' || 'pinned' || 'walk':
         return text == '1' ? s.areaYes : s.areaNo;
@@ -354,6 +392,7 @@ Widget _value(
   }
   if (conflict.field == 'color' && text == null) return Text(s.colorAuto);
   if (conflict.field == 'area' && text == null) return Text(s.planNoArea);
+  if (conflict.field == 'stop' && text == null) return Text(s.repeatUnlimited);
   if (text == null || text.trim().isEmpty) return Text(s.syncCleared);
   final icon = areaIcons[text];
   if (conflict.field == 'icon' && icon != null) {

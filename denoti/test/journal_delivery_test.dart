@@ -568,6 +568,80 @@ void main() {
   );
 
   test(
+    'An area-only peer receives goal history after upgrade and edits it back',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final monday = DateTime(2026, 12, 21);
+      final next = DateTime(2026, 12, 28);
+      void advertise(_Peer peer, {required bool goals}) {
+        final device = net.devices[peer.id]!;
+        net.devices[peer.id] = TrustDevice(
+          id: device.id,
+          publicKey: device.publicKey,
+          platform: device.platform,
+          trusted: true,
+          areaEntries: true,
+          goals: goals,
+        );
+      }
+
+      bool settled() => clients.every(
+        (p) =>
+            !p.channel.status.value.busy &&
+            p.channel.sync.pendingCount == 0 &&
+            p.channel.sync.settlementCount == 0,
+      );
+      advertise(mac, goals: true);
+      advertise(phone, goals: false);
+      mac.store
+        ..saveDayGoal(monday, DayGoalKind.walk, 1)
+        ..saveDay(
+          monday,
+          (mood: null, note: ''),
+          {
+            'sport': const AreaEntry(
+              scale: AreaScale.faces,
+              duration: 35,
+              walk: true,
+            ),
+          },
+        );
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(
+        () =>
+            phone.store
+                    .readAreasBetween(monday, monday)[monday]?['sport']
+                    ?.walk ==
+                true &&
+            settled(),
+      );
+      expect(phone.store.weeklyGoals(monday), isEmpty);
+      expect(phone.store.goalReward, isNull);
+      final socket = net.sockets[mac.id];
+      advertise(phone, goals: true);
+      for (final peer in clients) {
+        peer.channel.resume();
+      }
+      await _until(() => phone.store.goalReward != null && settled());
+      expect(net.sockets[mac.id], isNot(same(socket)));
+      final goal = phone.store.weeklyGoals(monday).single;
+      expect(goal.complete, isTrue);
+      expect(goal.minutes, 35);
+      expect(phone.store.goalReward, (id: goal.id, monday: monday));
+      phone.store.saveDayGoal(next, DayGoalKind.walk, 3, minutes: 30);
+      await _until(
+        () => mac.store.weeklyGoals(next).single.rule.target == 3 && settled(),
+      );
+      expect(mac.store.weeklyGoals(next).single.rule.minimum, 30);
+      expect(mac.store.weeklyGoals(monday).single.rule.target, 1);
+      expect(mac.channel.sync.conflicts, isEmpty);
+      expect(phone.channel.sync.conflicts, isEmpty);
+    }),
+  );
+
+  test(
     'Two account sign-ins discover each other and exchange both journals without a code',
     () => HttpOverrides.runWithHttpOverrides(() async {
       final network = _Network();

@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.10.0');
+  assert.equal(api.info.version, '1.11.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -212,6 +212,9 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   const entriesHeader = paths['/v1/trust']?.get?.parameters?.[2];
   assert.ok(entriesHeader && 'name' in entriesHeader && entriesHeader.name === 'X-Denoti-Area-Entries' &&
     entriesHeader.in === 'header' && !entriesHeader.required && entriesHeader.example === 'v1');
+  const goalsHeader = paths['/v1/trust']?.get?.parameters?.[3];
+  assert.ok(goalsHeader && 'name' in goalsHeader && goalsHeader.name === 'X-Denoti-Goals' &&
+    goalsHeader.in === 'header' && !goalsHeader.required && goalsHeader.example === 'v1');
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
   const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
@@ -219,6 +222,12 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   assert.ok(devices({ devices: [{ ...entry, appRules: true }] }));
   assert.ok(devices({ devices: [{ ...entry, trusted: true, appRules: false, accountSync: true }] }));
   assert.ok(devices({ devices: [{ ...entry, trusted: true, appRules: false, accountSync: true, areaEntries: true }] }));
+  assert.ok(devices({ devices: [{ ...entry, trusted: true, areaEntries: true, goals: true }] }));
+  assert.ok(devices({ devices: [{ ...entry, areaEntries: false, goals: false }] }));
+  assert.ok(!devices({ devices: [{ ...entry, areaEntries: true, goals: true }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, goals: true }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, areaEntries: false, goals: true }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, areaEntries: true, goals: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, areaEntries: 'true' }] }));
   assert.ok(!devices({ devices: [{ ...entry, accountSync: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, appRules: 1 }] }));

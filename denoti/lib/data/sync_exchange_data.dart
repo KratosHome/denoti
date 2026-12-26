@@ -14,6 +14,9 @@ const _watchedTables = {
   'areaOrder': ['areas'],
   'areaEntry': ['area_entries'],
   'areaClosure': ['area_closures'],
+  'goal': ['goals', 'goal_versions'],
+  'goalVersion': ['goal_versions'],
+  'goalReward': ['goal_rewards', 'goal_versions'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -23,7 +26,8 @@ const _badSnapshot = FormatException('Invalid journal snapshot');
 // which cannot decode a family must still be able to drain the other queues.
 enum _PeerFeature {
   rules('rule', {'appRule'}),
-  areas('area', {'areaFields', 'areaOrder', 'areaEntry', 'areaClosure'});
+  areas('area', {'areaFields', 'areaOrder', 'areaEntry', 'areaClosure'}),
+  goals('goal', {'goal', 'goalVersion', 'goalReward'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -35,6 +39,9 @@ enum _PeerFeature {
   bool supported(JournalSync sync, String peer) => switch (this) {
     rules => sync._supportsAppRules(peer),
     areas => sync._areaSupport?.call(peer) ?? false,
+    goals =>
+      sync._areaSupport?.call(peer) == true &&
+          sync._goalSupport?.call(peer) == true,
   };
 
   static _PeerFeature? forKind(String kind) =>
@@ -361,6 +368,7 @@ class _ExchangeData {
         journalFields.keys.toList().indexOf(state.kind),
       ],
     );
+    if (removed && _PeerFeature.goals.kinds.contains(state.kind)) return;
     final targets = _PeerFeature.forKind(state.kind)?.targets ?? 'sync_targets';
     db.execute(
       '''
@@ -386,11 +394,12 @@ class _ExchangeData {
               ? item.values['area']
               : null,
           field: field,
-          title:
-              item.values['title'] ??
-              item.values['name'] ??
-              item.values['day'] ??
-              '',
+          title: _PeerFeature.goals.kinds.contains(item.record.kind)
+              ? goalTitle(item)
+              : item.values['title'] ??
+                    item.values['name'] ??
+                    item.values['day'] ??
+                    '',
           variants: List.unmodifiable(
             item.record.heads[field]!.map(
               (v) => SyncVariant(
@@ -463,6 +472,7 @@ class _ExchangeData {
   void _capture({Set<String>? only, bool all = false}) {
     final changed = all ? (1 << _watchedTables.length) - 1 : _dirty;
     if (changed == 0) return;
+    var withdrewGoals = false;
     for (final kind in _watchedTables.keys) {
       if ((changed & _bit(kind)) == 0) continue;
       if (only != null && !only.contains(kind)) continue;
@@ -477,6 +487,9 @@ class _ExchangeData {
         'areaOrder' => readAreaOrder(),
         'areaEntry' => readAreaEntries(),
         'areaClosure' => readAreaClosures(),
+        'goal' => readGoals(),
+        'goalVersion' => readGoalVersions(),
+        'goalReward' => readGoalReward(),
         _ => throw _badSnapshot,
       };
       final previous = {
@@ -488,6 +501,20 @@ class _ExchangeData {
       };
       for (final key in {...data.keys, ...previous.keys}) {
         final values = data[key];
+        // A private goal leaves the local projection without publishing a
+        // tombstone. Retain its ID and clocks if it later becomes public.
+        if (values == null && _PeerFeature.goals.kinds.contains(kind)) {
+          final row = previous[key]!;
+          if (row['removed'] == 0 &&
+              privateGoal(kind, key, _item(row).values)) {
+            db.execute(
+              'UPDATE sync_items SET removed=1 WHERE scope=? AND record_id=?',
+              [scope, row['record_id']],
+            );
+            withdrewGoals = true;
+          }
+          continue;
+        }
         final allowed = journalFields[kind]!;
         if (values != null &&
             (values.length != allowed.length ||
@@ -539,6 +566,8 @@ class _ExchangeData {
         final stable =
             kind == 'day' ||
             kind == 'timer' ||
+            kind == 'goalVersion' ||
+            kind == 'goalReward' ||
             _PeerFeature.areas.kinds.contains(kind) ||
             kind == 'area' && _publicAreas.contains(key);
         final id =
@@ -552,6 +581,16 @@ class _ExchangeData {
           deleted: removed,
         );
         _save(state, key, values ?? old!.values, removed);
+      }
+    }
+    if (withdrewGoals) {
+      // Already sealed packets cannot be inspected. Rebuild only the goal
+      // queue from still-public projections, including after offline edits.
+      for (final row in db.select(
+        'SELECT peer FROM sync_goal_targets WHERE scope=?',
+        [scope],
+      )) {
+        _retire(_PeerFeature.goals, row['peer'] as String);
       }
     }
     _clean();
@@ -677,6 +716,7 @@ class _ExchangeData {
         '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
           SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
           (${include.join(' OR ')}) AND
+          (i.removed=0 OR i.kind NOT IN (${_PeerFeature.goals.sqlKinds})) AND
           (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
             SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=?1 AND k.record_id=i.record_id
           ))''',
@@ -718,7 +758,8 @@ class _ExchangeData {
       final jobs = db.select(
         '''
         SELECT j.record_id,i.kind,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
-        WHERE j.scope=? AND j.peer=? ORDER BY i.priority,j.record_id
+        WHERE j.scope=? AND j.peer=? ORDER BY i.priority,
+          CASE WHEN i.kind='goalVersion' THEN i.local_id END DESC, j.record_id
       ''',
         [scope, peer],
       );
@@ -897,6 +938,8 @@ class _ExchangeData {
         } else if (incoming.kind == 'areaOrder' ||
             incoming.kind == 'areaClosure') {
           validateAreaLayout(incoming);
+        } else if (_PeerFeature.goals.kinds.contains(incoming.kind)) {
+          validateGoalChange(incoming);
         }
         _remember(peer, incoming.id);
         final old = _lookup(incoming.id);
@@ -953,6 +996,14 @@ class _ExchangeData {
         except = null;
       }
     }
+    if (kind == 'goalReward' && state.conflicting('award')) {
+      // The first achievement is permanent. Tie-break on the shared goal ID.
+      final first = state.heads['award']!
+          .map((v) => v.value!)
+          .reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
+      state = state.edit(deviceId, {'award': first}, resolving: true);
+      except = null;
+    }
     final values = kind == 'timer'
         ? state.heads['timer']!
               .map<JournalFields>((v) => {'timer': v.value})
@@ -998,11 +1049,18 @@ class _ExchangeData {
       'areaOrder' => applyAreaOrder(values),
       'areaEntry' => applyAreaEntry(key, values, removed),
       'areaClosure' => applyAreaClosure(values, removed),
+      'goal' => applyGoal(key, values),
+      'goalVersion' => applyGoalVersion(key, values),
+      'goalReward' => applyGoalReward(values),
       _ => throw _badSnapshot,
     };
     if (kind == 'note' && links != values['tasks']) {
       state = state.edit(deviceId, {'tasks': values['tasks']});
       except = null;
+    }
+    if (_PeerFeature.goals.kinds.contains(kind) &&
+        privateGoal(kind, localId, values)) {
+      removed = true;
     }
     _save(
       state,
@@ -1019,7 +1077,10 @@ class _ExchangeData {
       'subtask' => const {'timer'},
       _ => const <String>{},
     };
-    if (kind == 'areaClosure' ||
+    if ((kind == 'areaEntry' || kind == 'goalVersion') &&
+        (_dirty & _bit('goalReward')) != 0) {
+      _capture(only: const {'goalReward'});
+    } else if (kind == 'areaClosure' ||
         (kind == 'timer' && !removed && pauseIfClosed(natural!))) {
       _capture(only: const {'timer'});
     } else if (old != null && children.isNotEmpty) {

@@ -48,6 +48,7 @@ final class JournalChannel {
       },
       supportsAppRules: trust.supportsAppRules,
       supportsAreaEntries: trust.supportsAreaEntries,
+      supportsGoals: trust.supportsGoals,
       seal: trust.sealChange,
     );
     sync.revision.addListener(_changed);
@@ -359,7 +360,7 @@ final class JournalChannel {
       _routes = routes;
       for (final route in routes.where((r) => r.isOnline)) {
         online.add(route.deviceId);
-        if (!_trust.supportsAreaEntries(route.deviceId)) {
+        if (!_trust.supportsGoals(route.deviceId)) {
           _refresh = true;
           _schedule();
         }

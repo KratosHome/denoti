@@ -42,6 +42,7 @@ class _Service {
           String? features,
           String? account,
           String? areaEntries,
+          String? goals,
           Object? body,
         })
       >[];
@@ -54,6 +55,7 @@ class _Service {
       features: request.headers.value('X-Denoti-Sync-Features'),
       account: request.headers.value('X-Denoti-Account-Sync'),
       areaEntries: request.headers.value('X-Denoti-Area-Entries'),
+      goals: request.headers.value('X-Denoti-Goals'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
     final out = request.response..statusCode = status;
@@ -229,6 +231,7 @@ void main() {
     expect(peer.trusted, isFalse);
     expect(peer.appRules, isFalse);
     expect(peer.areaEntries, isFalse);
+    expect(peer.goals, isFalse);
     s.status = 204;
     await s.api.enroll(_token, _phoneKey);
     await s.api.approve(_token, peer);
@@ -237,6 +240,8 @@ void main() {
     expect(s.calls.map((c) => c.auth), everyElement('Bearer $_token'));
     expect(s.calls.first.features, 'app-rules-v1');
     expect(s.calls.first.areaEntries, 'v1');
+    expect(s.calls.first.goals, 'v1');
+    expect(s.calls.skip(1).map((c) => c.goals), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.areaEntries), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.features), everyElement(isNull));
     expect(s.calls.map((c) => '${c.method} ${c.url}'), [
@@ -299,8 +304,15 @@ void main() {
       };
       final device = (await s.api.devices(_token)).single;
       expect(device.areaEntries, value);
+      expect(device.goals, isFalse);
       expect(device.appRules, !value);
       expect(device.accountSync, isTrue);
+      s.response = {
+        'devices': [
+          {..._device, 'trusted': true, 'areaEntries': true, 'goals': value},
+        ],
+      };
+      expect((await s.api.devices(_token)).single.goals, value);
     }
     for (final fields in [
       {'appRules': null},
@@ -313,6 +325,12 @@ void main() {
       {'areaEntries': 1},
       {'areaEntries': 'true'},
       {'areaEntries': true},
+      {'goals': null},
+      {'goals': 1},
+      {'goals': 'true'},
+      {'goals': true, 'areaEntries': true},
+      {'trusted': true, 'goals': true},
+      {'trusted': true, 'areaEntries': false, 'goals': true},
       {'unexpected': true},
       {'appRules': true, 'unexpected': true},
     ]) {

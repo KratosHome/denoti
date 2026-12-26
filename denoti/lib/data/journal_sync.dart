@@ -58,6 +58,7 @@ extension JournalExchange on JournalStore {
     required ChangeSealer seal,
     bool Function(String peer)? supportsAppRules,
     bool Function(String peer)? supportsAreaEntries,
+    bool Function(String peer)? supportsGoals,
   }) => JournalSync._(
     this,
     profileId,
@@ -66,6 +67,7 @@ extension JournalExchange on JournalStore {
     seal,
     supportsAppRules,
     supportsAreaEntries,
+    supportsGoals,
   );
 }
 
@@ -80,6 +82,7 @@ class JournalSync {
     this._seal,
     this._appRuleSupport,
     this._areaSupport,
+    this._goalSupport,
   ) {
     _store._transaction(() {
       _outbox = SyncOutbox.attached(
@@ -142,6 +145,7 @@ class JournalSync {
   final ChangeSealer _seal;
   final bool Function(String peer)? _appRuleSupport;
   final bool Function(String peer)? _areaSupport;
+  final bool Function(String peer)? _goalSupport;
   bool _supportsAppRules(String peer) => _appRuleSupport?.call(peer) ?? false;
   late final SyncOutbox _outbox;
   final _revision = ValueNotifier<int>(0);

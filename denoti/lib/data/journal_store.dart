@@ -38,6 +38,7 @@ part 'sync_app_rules.dart';
 part 'sync_area_entries.dart';
 part 'sync_area_layout.dart';
 part 'sync_exchange_data.dart';
+part 'sync_goals.dart';
 part 'sync_notes.dart';
 part 'sync_plans.dart';
 part 'sync_timers.dart';

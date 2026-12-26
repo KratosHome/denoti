@@ -61,25 +61,32 @@ export async function registerTrust(
 ) {
   const accounts = new DeviceFeature();
   const entries = new DeviceFeature();
+  const goals = new DeviceFeature();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
     const auth = principal(req);
     const appRules = req.headers['x-denoti-sync-features'] === 'app-rules-v1';
     const accountSync = req.headers['x-denoti-account-sync'] === 'v1';
     const areaEntries = req.headers['x-denoti-area-entries'] === 'v1';
+    const goalSync = areaEntries && req.headers['x-denoti-goals'] === 'v1';
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
     if (here?.trusted) {
       accounts.advertise(auth.profileId, here.id, here.publicKey, accountSync);
       entries.advertise(auth.profileId, here.id, here.publicKey, areaEntries);
+      goals.advertise(auth.profileId, here.id, here.publicKey, goalSync);
     }
     // Older clients reject every unexpected property on a device.
-    return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => ({
-      id, platform, publicKey, trusted,
-      ...(appRules && { appRules: rules }),
-      ...(accountSync && { accountSync: trusted && accounts.supports(auth.profileId, id, publicKey) }),
-      ...(areaEntries && { areaEntries: trusted && entries.supports(auth.profileId, id, publicKey) }),
-    })) };
+    return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {
+      const hasEntries = areaEntries && trusted && entries.supports(auth.profileId, id, publicKey);
+      return {
+        id, platform, publicKey, trusted,
+        ...(appRules && { appRules: rules }),
+        ...(accountSync && { accountSync: trusted && accounts.supports(auth.profileId, id, publicKey) }),
+        ...(areaEntries && { areaEntries: hasEntries }),
+        ...(goalSync && { goals: hasEntries && goals.supports(auth.profileId, id, publicKey) }),
+      };
+    }) };
   });
   for (const [url, mode] of [['/v1/trust', 'manual'], ['/v1/trust/account', 'account']] as const) {
     app.post(url, async (req, reply) => {

@@ -51,6 +51,7 @@ class TrustDevice {
     this.appRules = false,
     this.accountSync = false,
     this.areaEntries = false,
+    this.goals = false,
   });
 
   final String id;
@@ -60,6 +61,7 @@ class TrustDevice {
   final bool appRules;
   final bool accountSync;
   final bool areaEntries;
+  final bool goals;
 }
 
 /// Only the public key is enrolled. The seed stays in the platform vault.
@@ -247,6 +249,7 @@ class TrustClient {
         request.headers.set('X-Denoti-Sync-Features', 'app-rules-v1');
         request.headers.set('X-Denoti-Account-Sync', 'v1');
         request.headers.set('X-Denoti-Area-Entries', 'v1');
+        request.headers.set('X-Denoti-Goals', 'v1');
       }
       if (token != null) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
@@ -305,10 +308,13 @@ class TrustClient {
               4 +
                   (entry.containsKey('appRules') ? 1 : 0) +
                   (entry.containsKey('areaEntries') ? 1 : 0) +
+                  (entry.containsKey('goals') ? 1 : 0) +
                   (entry.containsKey('accountSync') ? 1 : 0) ||
           (entry.containsKey('appRules') && entry['appRules'] is! bool) ||
           (entry.containsKey('areaEntries') && entry['areaEntries'] is! bool) ||
           (entry['areaEntries'] == true && entry['trusted'] != true) ||
+          (entry.containsKey('goals') && entry['goals'] is! bool) ||
+          (entry['goals'] == true && entry['areaEntries'] != true) ||
           (entry.containsKey('accountSync') && entry['accountSync'] is! bool) ||
           (entry['accountSync'] == true && entry['trusted'] != true) ||
           !const {
@@ -334,6 +340,7 @@ class TrustClient {
         trusted: entry['trusted'] as bool,
         appRules: entry['appRules'] == true,
         areaEntries: entry['areaEntries'] == true,
+        goals: entry['goals'] == true,
         accountSync: entry['accountSync'] == true,
       );
     }).toList();

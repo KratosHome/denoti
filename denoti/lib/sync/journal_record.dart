@@ -31,6 +31,9 @@ const journalFields = <String, Set<String>>{
     'answers',
   },
   'areaClosure': {'area', 'day'},
+  'goal': {'stop'},
+  'goalVersion': {'goal', 'monday', 'rule', 'target', 'preferences'},
+  'goalReward': {'award'},
 };
 
 const _invalid = FormatException('Invalid journal record');

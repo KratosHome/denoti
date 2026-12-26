@@ -76,7 +76,7 @@ jobs:
           test/sync_analytics_test.dart test/private_diagnostics_test.dart
           test/change_test.dart test/journal_sync_test.dart
           test/journal_record_test.dart test/journal_delivery_test.dart
-          test/sync_coverage_test.dart test/sync_area_entries_test.dart
+          test/sync_coverage_test.dart test/sync_area_entries_test.dart test/sync_goals_test.dart
           test/sync_timers_test.dart test/sync_notes_test.dart
           test/sync_app_rules_test.dart test/app_rule_editor_test.dart
           test/app_rule_delivery_test.dart

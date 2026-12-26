@@ -7,6 +7,7 @@ import 'package:denoti/ui/protection.dart';
 import 'package:denoti/ui/sync_conflicts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 const _local = 'aaaaaaaa-1111-4111-8111-111111111111';
@@ -116,6 +117,89 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets('Goal rules show the week, area and requirement before saving', (
+    t,
+  ) async {
+    final sync = _Sync()
+      ..conflicts = [
+        _conflict(
+          'rule',
+          '["","work",0]',
+          '["Ранок","sport",20]',
+          kind: 'goalVersion',
+          title: 'Рух · Ранок · 2026-12-21',
+        ),
+      ];
+    final s = await t.open(sync);
+    await t.pressConflict(_key('conflicts'));
+    final monday = DateFormat.yMMMd(s.localeName)
+        .format(DateTime(2026, 12, 21));
+    expect(find.text('Рух · Ранок · $monday'), findsOneWidget);
+    expect(find.text(s.goalRuleTitle), findsOneWidget);
+    expect(
+      find.text('${s.dayGoalWork} · ${s.work} · ${s.goalNoteDays}'),
+      findsOneWidget,
+    );
+    final walk = 'Ранок · ${s.sport} · ${s.goalWalkFrom} 20 ${s.minutes}';
+    expect(find.text(walk), findsOneWidget);
+    expect(find.textContaining('["'), findsNothing);
+    await t.pressConflict(_key('choose-rule-remote'));
+    expect(find.text(walk), findsWidgets);
+    await t.pressConflict(_key('confirm'));
+    expect(sync.saved, [('rule', 'remote')]);
+  });
+
+  testWidgets('Goal conflicts separate frequency, preferences and end date', (
+    t,
+  ) async {
+    final sync = _Sync()
+      ..conflicts = [
+        _conflict(
+          'target',
+          '2',
+          '4',
+          kind: 'goalVersion',
+          title: ' · 2026-12-21',
+        ),
+        _conflict(
+          'preferences',
+          '0',
+          '5',
+          kind: 'goalVersion',
+          title: 'Рух · 2026-12-21',
+        ),
+        _conflict('stop', null, '2026-12-28', kind: 'goal', title: ''),
+      ];
+    final s = await t.open(sync, size: const Size(320, 568), scale: 2);
+    await t.pressConflict(_key('conflicts'));
+    final date = DateFormat.yMMMd(s.localeName);
+    await t.pressConflict(_key('choose-target-remote'));
+    expect(
+      find.text('${s.dayGoalWeek} · ${date.format(DateTime(2026, 12, 21))}'),
+      findsWidgets,
+    );
+    expect(find.text(s.dayGoalFrequency), findsWidgets);
+    expect(find.text('4'), findsWidgets);
+    await t.pressConflict(_key('confirm'));
+    await t.pressConflict(_key('choose-preferences-remote'));
+    expect(find.text(s.goalPrefs), findsWidgets);
+    expect(find.text('${s.goalPark} · ${s.goalFriends}'), findsWidgets);
+    expect(find.text(s.syncCleared), findsOneWidget);
+    await t.pressConflict(_key('confirm'));
+    await t.pressConflict(_key('choose-stop-local'));
+    expect(find.text(s.dayGoalWeek), findsWidgets);
+    expect(find.text(s.scheduleEndTitle), findsWidgets);
+    expect(find.text(s.repeatUnlimited), findsWidgets);
+    expect(find.text(date.format(DateTime(2026, 12, 28))), findsOneWidget);
+    await t.pressConflict(_key('confirm'));
+    expect(sync.saved, [
+      ('target', 'remote'),
+      ('preferences', 'remote'),
+      ('stop', 'local'),
+    ]);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets(
     'Area conflicts show readable ratings and answers instead of JSON',
     (t) async {

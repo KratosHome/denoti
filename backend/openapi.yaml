@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.10.0
+  version: 1.11.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -304,7 +304,10 @@ paths:
         сервер прибирає його оголошення та пропускає поле. Сам GET не надає
         довіри. Незалежний заголовок X-Denoti-Area-Entries зі значенням v1
         оголошує підтримку записів сфер за день за тими ж правилами.
-        Тільки такі запити отримують поле areaEntries. Кожна ознака
+        Тільки такі запити отримують поле areaEntries. Якщо запит додатково
+        містить X-Denoti-Goals зі значенням v1, сервер оголошує підтримку
+        цілей і додає поле goals. Без будь-якого з цих двох заголовків v1
+        сервер скидає оголошення цілей і пропускає поле goals. Кожна ознака
         належить конкретному профілю, пристрою та відкритому ключу.
         Оголошення в пам’яті діють до 30 днів, витіснення або
         перезапуску сервера. Наступний GET відновлює власне оголошення.
@@ -321,6 +324,11 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Area-Entries
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Goals
           required: false
           schema: { type: string }
           example: v1
@@ -876,6 +884,12 @@ components:
             type: object
             additionalProperties: false
             required: [id, platform, publicKey, trusted]
+            if:
+              properties: { goals: { const: true } }
+              required: [goals]
+            then:
+              properties: { areaEntries: { const: true }, trusted: { const: true } }
+              required: [areaEntries]
             properties:
               id: { $ref: '#/components/schemas/Id' }
               platform: { $ref: '#/components/schemas/Platform' }
@@ -892,6 +906,9 @@ components:
               areaEntries:
                 type: boolean
                 description: Довірений пристрій підтримує формат записів сфер за день. Поле доступне лише із заголовком X-Denoti-Area-Entries зі значенням v1.
+              goals:
+                type: boolean
+                description: Довірений пристрій підтримує цілі та записи сфер за день. Поле доступне лише із заголовками X-Denoti-Goals та X-Denoti-Area-Entries зі значенням v1.
       examples:
         - devices: []
         - devices:

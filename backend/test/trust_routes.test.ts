@@ -245,6 +245,42 @@ test('area entry support requires a trusted advertisement and keeps older roster
   assert.equal((await roster(1))[0].areaEntries, true);
 });
 
+test('goal sync needs both advertisements from each trusted device without changing older responses', async t => {
+  const { app, post } = await suite(t);
+  const areas = { 'x-denoti-area-entries': 'v1' };
+  const goals = { 'x-denoti-goals': 'v1' };
+  const current = { ...areas, ...goals };
+  const roster = async (n: number, headers: Record<string, string> = current) => {
+    const result = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(result.statusCode, 200);
+    return result.json().devices;
+  };
+  const entry = { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: true };
+  const supported = { ...entry, areaEntries: true, goals: true };
+  assert.equal((await app.inject({ url: '/v1/trust', headers: current })).statusCode, 401);
+  assert.deepEqual(await roster(2), [{ ...entry, trusted: false, areaEntries: false, goals: false }]);
+  assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+  assert.deepEqual(await roster(1), [{ ...entry, areaEntries: false, goals: false }]);
+  assert.deepEqual(await roster(2), [supported]);
+  assert.deepEqual(await roster(1, areas), [{ ...entry, areaEntries: true }]);
+  assert.deepEqual(await roster(1, goals), [entry]);
+  assert.deepEqual(await roster(1), [supported]);
+  assert.deepEqual(await roster(3), []);
+  for (const older of [areas, { ...areas, 'x-denoti-goals': 'v2' }]) {
+    assert.deepEqual(await roster(2, older), [{ ...entry, areaEntries: true }]);
+    assert.deepEqual(await roster(1), [{ ...entry, areaEntries: true, goals: false }]);
+    assert.deepEqual(await roster(2), [supported]);
+  }
+  assert.deepEqual(await roster(2, goals), [entry]);
+  assert.deepEqual(await roster(1), [{ ...entry, areaEntries: false, goals: false }]);
+  assert.deepEqual(await roster(2), [supported]);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  t.mock.timers.tick(30 * 24 * 60 * 60 * 1000 + 100);
+  assert.deepEqual(await roster(1), [{ ...entry, areaEntries: false, goals: false }]);
+  assert.deepEqual(await roster(2), [supported]);
+  assert.deepEqual(await roster(1), [supported]);
+});
+
 test('only the trusted owner can approve the exact key or manage the profile', async t => {
   const { app, post, del } = await suite(t);
   assert.equal((await post('/v1/trust', { publicKey: target.publicKey }, bearer(2))).statusCode, 204);

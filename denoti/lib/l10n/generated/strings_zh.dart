@@ -1434,25 +1434,19 @@ class StringsZh extends Strings {
   String get themeTitle => '主题';
 
   @override
-  String get themeMoon => '月夜';
+  String get themeOrbit => '轨道';
 
   @override
-  String get themeAurora => '极光';
+  String get themePorcelain => '白瓷';
 
   @override
-  String get themeEmber => '余烬';
+  String get themeShchedryk => '谢德里克';
 
   @override
-  String get themeCoast => '海岸';
+  String get themeAfterglow => '余晖';
 
   @override
-  String get themeSakura => '樱花';
-
-  @override
-  String get themeCarpathians => '喀尔巴阡山';
-
-  @override
-  String get themeNewYear => '新年';
+  String get themeMatcha => '抹茶';
 
   @override
   String get language => '语言';

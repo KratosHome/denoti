@@ -7,8 +7,8 @@ copies embedded in design files and app bundles.
 ## Project assets
 
 - Editable designs and artwork in `design/` (Figma, Sketch and SVG).
-- The logo and background in `denoti/assets/icon.png` and
-  `denoti/assets/landscape.png`, and the landscapes in `denoti/assets/themes/`.
+- The logo in `denoti/assets/icon.png` and the five illustrations in
+  `denoti/assets/themes/`.
 - Denoti app icons and launch images in the Android, iOS, Linux, macOS
   and Windows runners, including resized and converted versions.
 - Notification and alarm sounds in `denoti/assets/alerts/` and
@@ -30,6 +30,8 @@ These terms do not restrict rights granted by law or third parties.
 
 - Manrope is distributed under the SIL Open Font License 1.1. See
   [the font notice](denoti/assets/OFL.txt).
+- Lora is distributed under the SIL Open Font License 1.1. See
+  [the Lora font notice](denoti/assets/Lora-OFL.txt).
 - [Material Icons](https://fonts.google.com/icons) by Google are supplied
   by Flutter. Keep the notice supplied with the SDK's font. Flutter 3.50.3
   includes the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

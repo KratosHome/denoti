@@ -72,12 +72,12 @@ class AreaTasks extends StatelessWidget {
                   key: ValueKey('area-task-close-${item.id}'),
                   value: false,
                   shape: const CircleBorder(),
+                  splashRadius: 15,
+                  overlayColor: _checkFeedback(
+                    _taskAccent(item.plan, context.palette),
+                  ),
                   side: BorderSide(
-                    color: item.plan.color == null
-                        ? (item.plan.areaId == null
-                              ? context.palette.accent
-                              : areaColor(item.plan.areaId!, context.palette))
-                        : taskTint(item.plan.color!, context.palette),
+                    color: _taskAccent(item.plan, context.palette),
                     width: 1.9,
                   ),
                   onChanged: (_) =>
@@ -88,8 +88,9 @@ class AreaTasks extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: InkWell(
+                child: _TaskLink(
                   key: ValueKey('area-task-${item.id}'),
+                  accent: _taskAccent(item.plan, context.palette),
                   onTap: onOpen == null ? null : () => onOpen!(item),
                   child: Row(
                     children: [
@@ -99,7 +100,10 @@ class AreaTasks extends StatelessWidget {
                           children: [
                             Text(
                               item.plan.title,
-                              style: context._title.copyWith(fontSize: 16),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             Text(
                               _time(context, item.plan.minutes),
@@ -229,6 +233,7 @@ class _TaskWorkState extends State<_TaskWork> {
 
   Widget _row(BuildContext context, PlanSubtask task) {
     final target = WorkTarget.subtask(task.id);
+    final accent = _taskAccent(item.plan, context.palette);
     return Padding(
       key: ValueKey(task.id),
       padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 8, 4),
@@ -239,6 +244,8 @@ class _TaskWorkState extends State<_TaskWork> {
             child: Checkbox(
               key: ValueKey('subtask-close-${task.id}'),
               value: false,
+              splashRadius: 15,
+              overlayColor: _checkFeedback(accent),
               onChanged: (_) => _remove(context, task),
             ),
           ),
@@ -246,8 +253,9 @@ class _TaskWorkState extends State<_TaskWork> {
             child: LayoutBuilder(
               builder: (_, box) {
                 final inline = box.maxWidth >= 290;
-                final text = InkWell(
+                final text = _TaskLink(
                   key: ValueKey('subtask-open-${task.id}'),
+                  accent: accent,
                   onTap: () => _edit(context, task),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 44),
@@ -258,7 +266,10 @@ class _TaskWorkState extends State<_TaskWork> {
                       children: [
                         Text(
                           task.title,
-                          style: context._title.copyWith(fontSize: 14),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),

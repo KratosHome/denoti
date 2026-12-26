@@ -1525,25 +1525,19 @@ class StringsHi extends Strings {
   String get themeTitle => 'ऐप की थीम';
 
   @override
-  String get themeMoon => 'चाँदनी रात';
+  String get themeOrbit => 'कक्षा';
 
   @override
-  String get themeAurora => 'ध्रुवीय ज्योति';
+  String get themePorcelain => 'चीनी मिट्टी';
 
   @override
-  String get themeEmber => 'अंगारे';
+  String get themeShchedryk => 'श्चेद्रिक';
 
   @override
-  String get themeCoast => 'समुद्र तट';
+  String get themeAfterglow => 'सांझ की आभा';
 
   @override
-  String get themeSakura => 'चेरी के फूल';
-
-  @override
-  String get themeCarpathians => 'कार्पेथियन पर्वत';
-
-  @override
-  String get themeNewYear => 'नया साल';
+  String get themeMatcha => 'माचा';
 
   @override
   String get language => 'भाषा';

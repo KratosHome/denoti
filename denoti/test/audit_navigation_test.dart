@@ -178,7 +178,7 @@ void main() {
       await t.pressMacKey(LogicalKeyboardKey.escape);
       expect(_key('theme-picker'), findsNothing);
       expect(FocusManager.instance.primaryFocus, same(opener));
-      expect(profile.store.themeKey, 'moon');
+      expect(profile.store.themeKey, 'orbit');
     }, variant: mac);
 
     testWidgets('A5 edit after reading keeps selection at $size', (t) async {

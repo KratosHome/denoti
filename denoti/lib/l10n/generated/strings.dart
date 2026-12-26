@@ -2902,47 +2902,35 @@ abstract class Strings {
   /// **'Theme'**
   String get themeTitle;
 
-  /// No description provided for @themeMoon.
+  /// No description provided for @themeOrbit.
   ///
   /// In en, this message translates to:
-  /// **'Moonlit night'**
-  String get themeMoon;
+  /// **'Orbit'**
+  String get themeOrbit;
 
-  /// No description provided for @themeAurora.
+  /// No description provided for @themePorcelain.
   ///
   /// In en, this message translates to:
-  /// **'Aurora'**
-  String get themeAurora;
+  /// **'Porcelain'**
+  String get themePorcelain;
 
-  /// No description provided for @themeEmber.
+  /// No description provided for @themeShchedryk.
   ///
   /// In en, this message translates to:
-  /// **'Ember'**
-  String get themeEmber;
+  /// **'Shchedryk'**
+  String get themeShchedryk;
 
-  /// No description provided for @themeCoast.
+  /// No description provided for @themeAfterglow.
   ///
   /// In en, this message translates to:
-  /// **'Coast'**
-  String get themeCoast;
+  /// **'Afterglow'**
+  String get themeAfterglow;
 
-  /// No description provided for @themeSakura.
+  /// No description provided for @themeMatcha.
   ///
   /// In en, this message translates to:
-  /// **'Sakura'**
-  String get themeSakura;
-
-  /// No description provided for @themeCarpathians.
-  ///
-  /// In en, this message translates to:
-  /// **'Carpathians'**
-  String get themeCarpathians;
-
-  /// No description provided for @themeNewYear.
-  ///
-  /// In en, this message translates to:
-  /// **'New Year'**
-  String get themeNewYear;
+  /// **'Matcha'**
+  String get themeMatcha;
 
   /// No description provided for @language.
   ///

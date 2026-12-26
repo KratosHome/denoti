@@ -1506,25 +1506,19 @@ class StringsAr extends Strings {
   String get themeTitle => 'مظهر التطبيق';
 
   @override
-  String get themeMoon => 'ليلة مقمرة';
+  String get themeOrbit => 'المدار';
 
   @override
-  String get themeAurora => 'الشفق القطبي';
+  String get themePorcelain => 'الخزف';
 
   @override
-  String get themeEmber => 'الجمر';
+  String get themeShchedryk => 'شتشيدريك';
 
   @override
-  String get themeCoast => 'الساحل';
+  String get themeAfterglow => 'وهج الغروب';
 
   @override
-  String get themeSakura => 'أزهار الكرز';
-
-  @override
-  String get themeCarpathians => 'جبال الكاربات';
-
-  @override
-  String get themeNewYear => 'رأس السنة';
+  String get themeMatcha => 'ماتشا';
 
   @override
   String get language => 'اللغة';

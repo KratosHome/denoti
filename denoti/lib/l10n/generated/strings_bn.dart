@@ -1520,25 +1520,19 @@ class StringsBn extends Strings {
   String get themeTitle => 'অ্যাপের থিম';
 
   @override
-  String get themeMoon => 'জ্যোৎস্না রাত';
+  String get themeOrbit => 'কক্ষপথ';
 
   @override
-  String get themeAurora => 'মেরুজ্যোতি';
+  String get themePorcelain => 'চীনামাটি';
 
   @override
-  String get themeEmber => 'অঙ্গার';
+  String get themeShchedryk => 'শ্চেদ্রিক';
 
   @override
-  String get themeCoast => 'সমুদ্রতীর';
+  String get themeAfterglow => 'সন্ধ্যার আভা';
 
   @override
-  String get themeSakura => 'চেরি ফুল';
-
-  @override
-  String get themeCarpathians => 'কার্পাথিয়ান পর্বত';
-
-  @override
-  String get themeNewYear => 'নববর্ষ';
+  String get themeMatcha => 'মাচা';
 
   @override
   String get language => 'ভাষা';

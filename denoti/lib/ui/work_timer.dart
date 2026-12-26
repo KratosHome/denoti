@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -117,8 +118,11 @@ class WorkTimerButton extends StatelessWidget {
     target: target,
     builder: (timer, now) {
       final s = Strings.of(context);
-      final status = _status(context.palette, s, timer, now);
+      final palette = context.palette;
+      final status = _status(palette, s, timer, now);
       final running = timer?.runningAt(now) == true;
+      final expired = timer?.expiredAt(now) == true;
+      final tint = expired ? palette.gold : palette.accent;
       final action = running
           ? s.pauseReminder
           : timer == null
@@ -129,14 +133,14 @@ class WorkTimerButton extends StatelessWidget {
         minimumSize: const Size.square(44),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        foregroundColor: status.color,
+        foregroundColor: tint,
       );
       return Semantics(
         container: true,
         explicitChildNodes: true,
         child: Material(
-          color: status.color.withValues(alpha: .09),
-          borderRadius: BorderRadius.circular(14),
+          color: running ? palette.softAccent : palette.raised,
+          borderRadius: BorderRadius.circular(math.min(palette.radius, 16.0)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -147,7 +151,7 @@ class WorkTimerButton extends StatelessWidget {
                 onPressed: () => _toggle(context),
                 icon: Icon(
                   running ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  size: 26,
+                  size: 22,
                 ),
               ),
               Flexible(
@@ -164,10 +168,9 @@ class WorkTimerButton extends StatelessWidget {
                         value,
                         textDirection: TextDirection.ltr,
                         style: _digits.copyWith(
-                          color: timer == null
-                              ? context.palette.muted
-                              : status.color,
+                          color: running || expired ? tint : palette.muted,
                           fontSize: 14,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),

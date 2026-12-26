@@ -20,6 +20,14 @@ class _PeriodNavigator extends StatelessWidget {
     final past = last.isBefore(today);
     final previous = period.shift(first, -1);
     final title = period.range(s, first);
+    final arrow = IconButton.styleFrom(
+      foregroundColor: palette.accent,
+      disabledForegroundColor: palette.muted.withValues(alpha: .53),
+      minimumSize: Size.square(
+        Theme.of(context).platform == TargetPlatform.android ? 48 : 44,
+      ),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
     return Column(
       children: [
         Row(
@@ -28,7 +36,7 @@ class _PeriodNavigator extends StatelessWidget {
               key: const ValueKey('stats-previous'),
               tooltip: s.statsPrevious,
               icon: const Icon(Icons.chevron_left_rounded),
-              color: palette.accent,
+              style: arrow,
               onPressed: previous.year < 1 ? null : () => onDate(previous),
             ),
             Expanded(
@@ -36,7 +44,10 @@ class _PeriodNavigator extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: palette.heading.copyWith(fontSize: 17),
+                    style: palette.heading.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   if (last.isAfter(today) && period != _Period.week)
@@ -54,7 +65,7 @@ class _PeriodNavigator extends StatelessWidget {
               key: const ValueKey('stats-next'),
               tooltip: s.statsNext,
               icon: const Icon(Icons.chevron_right_rounded),
-              color: palette.accent,
+              style: arrow,
               onPressed: past ? () => onDate(period.shift(first, 1)) : null,
             ),
           ],

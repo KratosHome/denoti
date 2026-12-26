@@ -12,6 +12,7 @@ import '../data/journal_store.dart' show JournalStore, JournalSync;
 import '../day_page.dart' show JournalLandscape;
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'tabs.dart';
 import 'app_time_links.dart';
 import 'app_usage_limits.dart';
 import 'area_card.dart' show JournalCard;
@@ -483,7 +484,7 @@ class _AppTimePageState extends State<AppTimePage> {
             header: true,
             child: Text(
               s.appTimeTitle,
-              style: title.copyWith(fontSize: wide ? 32 : 26),
+              style: p.pageTitle(wide ? 32 : 26, height: 1.3),
             ),
           ),
           const SizedBox(height: 6),
@@ -597,8 +598,14 @@ class _AppTimePageState extends State<AppTimePage> {
           child: const JournalLandscape(),
         ),
         SafeArea(
+          bottom: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              JournalTabs.contentInset(context),
+            ),
             child: Center(child: content),
           ),
         ),

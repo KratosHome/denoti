@@ -1509,25 +1509,19 @@ class StringsTh extends Strings {
   String get themeTitle => 'ธีม';
 
   @override
-  String get themeMoon => 'คืนจันทร์ส่องแสง';
+  String get themeOrbit => 'วงโคจร';
 
   @override
-  String get themeAurora => 'แสงเหนือ';
+  String get themePorcelain => 'พอร์ซเลน';
 
   @override
-  String get themeEmber => 'ถ่านคุ';
+  String get themeShchedryk => 'เชดริก';
 
   @override
-  String get themeCoast => 'ชายฝั่ง';
+  String get themeAfterglow => 'แสงยามเย็น';
 
   @override
-  String get themeSakura => 'ซากุระ';
-
-  @override
-  String get themeCarpathians => 'เทือกเขาคาร์เพเทียน';
-
-  @override
-  String get themeNewYear => 'ปีใหม่';
+  String get themeMatcha => 'มัทฉะ';
 
   @override
   String get language => 'ภาษา';

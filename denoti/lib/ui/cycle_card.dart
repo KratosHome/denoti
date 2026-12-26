@@ -272,7 +272,10 @@ class CycleCheckInFields extends StatelessWidget {
     int selected,
     ValueChanged<int> onSelect,
   ) {
-    final accent = id == 'flow' ? context.palette.pink : context.palette.accent;
+    // The three feeling icons represent levels 2, 3 and 4 of the day scale.
+    final accent = id == 'flow'
+        ? context.palette.pink
+        : context.palette.mood(selected + 1);
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,

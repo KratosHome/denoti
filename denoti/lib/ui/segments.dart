@@ -18,53 +18,109 @@ class JournalSegments<T extends Enum> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
+  Widget build(BuildContext context) => JournalSegmentBar<T>(
+    fontSize: fontSize,
+    selected: selected,
+    onSelect: onChanged,
+    options: [
+      for (final option in options.entries)
+        (
+          id: '$prefix-${option.key.name}',
+          label: option.value,
+          value: option.key,
+          icon: null,
+        ),
+    ],
+  );
+}
+
+class JournalSegmentBar<T> extends StatelessWidget {
+  const JournalSegmentBar({
+    super.key,
+    this.fontSize = 14,
+    required this.selected,
+    required this.options,
+    required this.onSelect,
+  });
+
+  final double fontSize;
+  final T? selected;
+  final List<({String id, T value, String label, IconData? icon})> options;
+  final ValueChanged<T> onSelect;
+
+  @override
   Widget build(BuildContext context) {
-    return Material(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: context.palette.border),
+    final p = context.palette;
+    final minHeight = Theme.of(context).platform == TargetPlatform.android
+        ? 48.0
+        : 44.0;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(p.radius - 3),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.raised,
+        borderRadius: BorderRadius.circular(p.radius),
       ),
-      color: context.palette.surface,
       child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Row(
-          children: [
-            for (final mode in options.keys)
-              Expanded(
-                child: Semantics(
-                  key: ValueKey('$prefix-${mode.name}'),
-                  selected: mode == selected,
-                  child: TextButton(
-                    onPressed: () => onChanged(mode),
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(0, 40),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 6,
-                        horizontal: 4,
+        padding: const EdgeInsets.all(3),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final option in options)
+                Expanded(
+                  child: Semantics(
+                    key: ValueKey(option.id),
+                    selected: option.value == selected,
+                    child: TextButton(
+                      onPressed: () => onSelect(option.value),
+                      style: TextButton.styleFrom(
+                        minimumSize: Size(0, minHeight),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 6,
+                          horizontal: 4,
+                        ),
+                        shape: shape,
+                        elevation: option.value == selected ? 1 : 0,
+                        shadowColor: Colors.black.withValues(alpha: .14),
+                        backgroundColor: option.value == selected
+                            ? p.surface
+                            : Colors.transparent,
+                        foregroundColor: option.value == selected
+                            ? p.accent
+                            : p.muted,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      backgroundColor: mode == selected
-                          ? context.palette.softAccent
-                          : null,
-                      foregroundColor: mode == selected
-                          ? context.palette.text
-                          : context.palette.muted,
-                    ),
-                    child: Text(
-                      options[mode]!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: fontSize,
-                        fontWeight: FontWeight.w700,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (option.icon != null &&
+                              MediaQuery.textScalerOf(context)
+                                      .scale(fontSize) <=
+                                  16) ...[
+                            Icon(option.icon, size: 17),
+                            const SizedBox(width: 4),
+                          ],
+                          Flexible(
+                            child: Text(
+                              option.label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: fontSize,
+                                fontWeight: option.value == selected
+                                    ? FontWeight.w800
+                                    : FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

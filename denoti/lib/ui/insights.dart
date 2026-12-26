@@ -5,11 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'tabs.dart';
+import 'area_card.dart' show JournalCard;
 import 'area_style.dart';
 import 'day_media.dart';
 import 'day_goal.dart' show GoalSummaryCard;
 import 'notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'plans_page.dart' show editWeeklyGoal;
+import 'segments.dart';
 
 part 'archive_day.dart';
 part 'archive_week.dart';
@@ -29,16 +32,6 @@ extension on AppTheme {
   TextStyle get heading =>
       TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: text);
   TextStyle get sub => TextStyle(color: muted, fontSize: 14, height: 1.45);
-
-  Color mood(int value) => switch (value) {
-    1 => pink,
-    2 => light ? const Color(0xffa34b17) : const Color(0xfff8b286),
-    3 => gold,
-    4 when accent == mint || accent == pink || accent == gold => blue,
-    4 => accent,
-    5 => mint,
-    _ => muted,
-  };
 }
 
 DateTime _offset(DateTime day, int delta) =>
@@ -58,22 +51,14 @@ Widget _panel(
   Key? key,
   VoidCallback? onTap,
 }) {
-  final palette = context.palette;
-  final body = Padding(padding: const EdgeInsets.all(16), child: child);
-  return Material(
-    color: palette.surface,
-    shape: RoundedRectangleBorder(
-      side: BorderSide(color: palette.border),
-      borderRadius: BorderRadius.circular(palette.radius),
+  if (onTap == null) return JournalCard(child: child);
+  return JournalCard(
+    padding: EdgeInsets.zero,
+    child: InkWell(
+      key: key,
+      onTap: onTap,
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
     ),
-    child: onTap == null
-        ? body
-        : InkWell(
-            key: key,
-            borderRadius: BorderRadius.circular(palette.radius),
-            onTap: onTap,
-            child: body,
-          ),
   );
 }
 
@@ -374,60 +359,51 @@ class _StatsPageState extends State<StatsPage> {
         key: PageStorageKey(calendar ? 'calendar-scroll' : 'overview-scroll'),
         controller: calendar ? null : _overviewScroll,
         primary: false,
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 116),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          JournalTabs.contentInset(context),
+        ),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  runSpacing: 8,
                   children: [
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            s.stats,
-                            style: palette.heading.copyWith(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    Text(s.stats, style: palette.pageTitle(29)),
                     if (!calendar || !_firstEntry || data == null)
-                      const SizedBox(width: 10),
-                    if (!calendar || !_firstEntry || data == null)
-                      Flexible(
-                        child: _Picker(
-                          key: ValueKey(
-                            calendar ? 'calendar-filter' : 'stats-period',
-                          ),
-                          label: calendar
-                              ? (area == null
-                                    ? s.calendarAll
-                                    : areaTitle(s, area))
-                              : _period.title(s),
-                          color: area == null || !calendar
-                              ? palette.accent
-                              : areaColor(area.id, palette),
-                          icon: calendar
-                              ? (area == null
-                                    ? Icons.tune_rounded
-                                    : areaIcon(area.id, icon: area.icon))
-                              : Icons.date_range_outlined,
-                          onTap: calendar
-                              ? (data == null ? null : () => _pickArea(data))
-                              : _pickPeriod,
+                      _Picker(
+                        key: ValueKey(
+                          calendar ? 'calendar-filter' : 'stats-period',
                         ),
+                        label: calendar
+                            ? (area == null
+                                  ? s.calendarAll
+                                  : areaTitle(s, area))
+                            : _period.title(s),
+                        color: area == null || !calendar
+                            ? palette.accent
+                            : areaColor(area.id, palette),
+                        icon: calendar
+                            ? (area == null
+                                  ? Icons.tune_rounded
+                                  : areaIcon(area.id, icon: area.icon))
+                            : Icons.calendar_today_outlined,
+                        onTap: calendar
+                            ? (data == null ? null : () => _pickArea(data))
+                            : _pickPeriod,
                       ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                _SwitchBar(
+                const SizedBox(height: 16),
+                JournalSegmentBar<bool>(
                   selected: calendar,
                   options: [
                     (
@@ -496,7 +472,7 @@ class _StatsPageState extends State<StatsPage> {
                     today: widget.today,
                     onDate: (date) => _navigate(_period, date),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   _Overview(
                     data: data,
                     today: widget.today,
@@ -540,10 +516,14 @@ class _Picker extends StatelessWidget {
     style: OutlinedButton.styleFrom(
       foregroundColor: color,
       backgroundColor: context.palette.surface,
-      minimumSize: const Size(0, 44),
-      padding: const EdgeInsets.symmetric(horizontal: 11),
+      minimumSize: Size(
+        133,
+        Theme.of(context).platform == TargetPlatform.android ? 48 : 44,
+      ),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       side: BorderSide(color: context.palette.border),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
     ),
     onPressed: onTap,
     child: Row(
@@ -556,109 +536,12 @@ class _Picker extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
           ),
         ),
-        const SizedBox(width: 4),
-        const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+        const SizedBox(width: 6),
+        const Icon(Icons.expand_more_rounded, size: 19),
       ],
-    ),
-  );
-}
-
-class _SwitchBar<T> extends StatelessWidget {
-  const _SwitchBar({
-    required this.selected,
-    required this.options,
-    required this.onSelect,
-  });
-  final T selected;
-  final List<({String id, T value, String label, IconData? icon})> options;
-  final ValueChanged<T> onSelect;
-  @override
-  Widget build(BuildContext context) => Material(
-    shape: RoundedRectangleBorder(
-      side: BorderSide(color: context.palette.border),
-      borderRadius: BorderRadius.circular(15),
-    ),
-    color: context.palette.field,
-    child: Padding(
-      padding: const EdgeInsets.all(3),
-      child: Row(
-        children: [
-          for (final item in options)
-            Expanded(
-              child: Builder(
-                builder: (context) {
-                  final on = item.value == selected;
-                  final tint = on
-                      ? context.palette.accent
-                      : context.palette.muted;
-                  return Semantics(
-                    button: true,
-                    selected: on,
-                    child: Ink(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: on ? context.palette.softAccent : null,
-                      ),
-                      child: InkWell(
-                        key: ValueKey(item.id),
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => onSelect(item.value),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 40),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 5,
-                            ),
-                            child: LayoutBuilder(
-                              builder: (context, box) {
-                                final style = TextStyle(
-                                  fontSize: item.icon == null ? 15 : 14,
-                                  color: tint,
-                                  fontWeight: FontWeight.w700,
-                                );
-                                final painter = TextPainter(
-                                  text: TextSpan(
-                                    text: item.label,
-                                    style: DefaultTextStyle.of(context).style
-                                        .merge(style),
-                                  ),
-                                  textDirection: Directionality.of(context),
-                                  textScaler: MediaQuery.textScalerOf(context),
-                                )..layout();
-                                final fits = painter.width + 22 <= box.maxWidth;
-                                painter.dispose();
-                                return Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (item.icon != null && fits) ...[
-                                      Icon(item.icon, size: 17, color: tint),
-                                      const SizedBox(width: 4),
-                                    ],
-                                    Flexible(
-                                      child: Text(
-                                        item.label,
-                                        textAlign: TextAlign.center,
-                                        style: style,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-        ],
-      ),
     ),
   );
 }
@@ -786,7 +669,7 @@ Widget _fit(
       style: TextStyle(
         fontSize: size,
         color: color ?? context.palette.muted,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
       ),
     ),
   ),

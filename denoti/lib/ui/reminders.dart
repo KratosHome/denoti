@@ -214,7 +214,12 @@ class _ReminderListState extends State<_ReminderList>
     final active = rows.where((row) => row.rank == 0).length;
     return ListView(
       primary: false,
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        10,
+        20,
+        JournalTabs.contentInset(context),
+      ),
       children: [
         _RepeatGroup(
           children: [

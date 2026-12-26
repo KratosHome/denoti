@@ -498,6 +498,7 @@ class _JournalShellState extends State<JournalShell>
               children: [
                 DayPage(
                   store: store,
+                  active: tab == _Tab.day,
                   keyboardVisible: keyboard,
                   scrollController: _dayScroll,
                   goalRevision: revision,

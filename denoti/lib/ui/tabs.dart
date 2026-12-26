@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'dart:ui' as ui;
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
@@ -18,6 +19,17 @@ class JournalTabs extends StatelessWidget {
   final int selected;
   final List<String> labels;
   final ValueChanged<int> onSelect;
+  static const double _iosHeight = 66;
+
+  static double bottomExtent(BuildContext context) {
+    final safe = MediaQuery.viewPaddingOf(context).bottom;
+    return Platform.isIOS ? _iosHeight + safe : 64 + math.max(safe, 14);
+  }
+
+  // Trailing space inside scroll views keeps the final action reachable.
+  static double contentInset(BuildContext context) =>
+      bottomExtent(context) + 24;
+
   // Widget keys identify destinations independently of their display order.
   static const items = [
     (key: 'tab-0', icon: Icons.menu_book_rounded),
@@ -29,14 +41,27 @@ class JournalTabs extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
+  Widget build(BuildContext context) => Listener(
+    // Keep taps off controls behind the menu without painting over the list.
+    behavior: HitTestBehavior.opaque,
+    child: _bar(context, context.palette),
+  );
+
+  Widget _glass(Widget child) => ClipRRect(
+    borderRadius: BorderRadius.circular(34),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+      child: child,
+    ),
+  );
+
+  Widget _bar(BuildContext context, AppTheme p) {
     if (Platform.isIOS) {
       return SafeArea(
         top: false,
         bottom: false,
         child: SizedBox(
-          height: 66 + MediaQuery.viewPaddingOf(context).bottom,
+          height: bottomExtent(context),
           child: _AppleTabs(
             theme: p,
             selected: selected,
@@ -58,82 +83,66 @@ class JournalTabs extends StatelessWidget {
               borderRadius: BorderRadius.circular(34),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: p.light ? .12 : .35),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  color: Colors.black.withValues(alpha: p.light ? .12 : .22),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(34),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: p.border),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        p.raised.withValues(alpha: .91),
-                        p.surface.withValues(alpha: .94),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(34),
-                  ),
-                  child: Row(
-                    children: List.generate(labels.length, (i) {
-                      final active = i == selected;
-                      final tint = active ? p.accent : p.muted;
-                      return Expanded(
-                        child: Semantics(
-                          button: true,
-                          selected: active,
-                          label: labels[i],
-                          child: Tooltip(
-                            message: labels[i],
-                            excludeFromSemantics: true,
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: InkWell(
-                                key: ValueKey(items[i].key),
-                                borderRadius: BorderRadius.circular(28),
-                                onTap: () => onSelect(i),
-                                child: AnimatedContainer(
-                                  duration:
-                                      MediaQuery.disableAnimationsOf(context)
-                                      ? Duration.zero
-                                      : const Duration(milliseconds: 200),
-                                  curve: Curves.easeOutCubic,
-                                  height: 54,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(28),
-                                    color: active
-                                        ? p.softAccent
-                                        : Colors.transparent,
-                                    border: Border.all(
-                                      color: active
-                                          ? p.accent.withValues(alpha: .24)
-                                          : Colors.transparent,
-                                    ),
-                                  ),
-                                  child: ExcludeSemantics(
-                                    child: Icon(
-                                      items[i].icon,
-                                      size: 27,
-                                      color: tint,
-                                    ),
+            child: _glass(
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  border: Border.all(color: p.border),
+                  color: p.surface.withValues(alpha: .76),
+                  borderRadius: BorderRadius.circular(34),
+                ),
+                child: Row(
+                  children: List.generate(labels.length, (i) {
+                    final active = i == selected;
+                    final tint = active ? p.accent : p.muted;
+                    return Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: active,
+                        label: labels[i],
+                        child: Tooltip(
+                          message: labels[i],
+                          excludeFromSemantics: true,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              key: ValueKey(items[i].key),
+                              borderRadius: BorderRadius.circular(28),
+                              onTap: () => onSelect(i),
+                              child: AnimatedContainer(
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                height: 48,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(28),
+                                  color: active
+                                      ? p.softAccent
+                                      : Colors.transparent,
+                                ),
+                                child: ExcludeSemantics(
+                                  child: Icon(
+                                    items[i].icon,
+                                    size: 25,
+                                    color: tint,
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      );
-                    }),
-                  ),
+                      ),
+                    );
+                  }),
                 ),
               ),
             ),

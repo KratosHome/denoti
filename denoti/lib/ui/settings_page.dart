@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'tabs.dart';
 import 'theme_picker.dart';
 import 'account_page.dart';
 import 'analytics_settings.dart';
 import 'area_settings.dart';
+import 'area_card.dart' show JournalCard;
 import 'languages.dart';
 import 'native_services.dart';
 import 'plans_page.dart';
@@ -161,24 +163,25 @@ class _SettingsPageState extends State<SettingsPage> {
         : store.analyticsEnabled(origin);
 
     return SafeArea(
+      bottom: false,
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: SingleChildScrollView(
             key: const PageStorageKey('settings'),
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 90),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              8,
+              20,
+              JournalTabs.contentInset(context),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   s.settings,
-                  style: TextStyle(
-                    color: context.palette.text,
-                    fontSize: 28,
-                    height: 38 / 28,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: context.palette.pageTitle(30, height: 1.4),
                 ),
                 const SizedBox(height: 12),
                 _accountEntry(),
@@ -411,13 +414,8 @@ class _Group extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 8),
-      Material(
-        color: context.palette.surface,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: context.palette.border),
-          borderRadius: BorderRadius.circular(context.palette.radius),
-        ),
-        clipBehavior: Clip.antiAlias,
+      JournalCard(
+        padding: EdgeInsets.zero,
         child: Column(
           children: [
             for (final row in rows) ...[

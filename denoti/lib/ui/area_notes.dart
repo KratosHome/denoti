@@ -22,8 +22,8 @@ class AreaNotesButton extends StatelessWidget {
     final s = Strings.of(context);
     final color = areaColor(area.id, context.palette);
     return Material(
-      color: color.withValues(alpha: .07),
-      borderRadius: BorderRadius.circular(13),
+      color: context.palette.raised,
+      borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('area-notes-${area.id}'),
@@ -43,7 +43,7 @@ class AreaNotesButton extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               _AreaCount(id: area.id, count: count, color: color),
-              Icon(Icons.chevron_right_rounded, color: context.palette.faint),
+              Icon(Icons.chevron_right_rounded, color: context.palette.muted),
             ],
           ),
         ),
@@ -67,10 +67,6 @@ class _AreaCount extends StatelessWidget {
     key: ValueKey('area-notes-count-$id'),
     constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
     padding: const EdgeInsets.symmetric(horizontal: 7),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: .1),
-      borderRadius: BorderRadius.circular(9),
-    ),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,

@@ -1456,25 +1456,19 @@ class StringsJa extends Strings {
   String get themeTitle => 'テーマ';
 
   @override
-  String get themeMoon => '月夜';
+  String get themeOrbit => '軌道';
 
   @override
-  String get themeAurora => 'オーロラ';
+  String get themePorcelain => '磁器';
 
   @override
-  String get themeEmber => '残り火';
+  String get themeShchedryk => 'シチェドリック';
 
   @override
-  String get themeCoast => '海岸';
+  String get themeAfterglow => '残照';
 
   @override
-  String get themeSakura => '桜';
-
-  @override
-  String get themeCarpathians => 'カルパティア山脈';
-
-  @override
-  String get themeNewYear => '新年';
+  String get themeMatcha => '抹茶';
 
   @override
   String get language => '言語';

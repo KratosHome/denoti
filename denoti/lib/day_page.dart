@@ -1,6 +1,3 @@
-import 'dart:io';
-import 'dart:math' as math;
-
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -9,12 +6,14 @@ import 'data/journal_store.dart';
 import 'l10n/generated/strings.dart';
 import 'ui/app_theme.dart';
 import 'ui/theme_picker.dart';
+import 'ui/tabs.dart';
 import 'ui/area_card.dart';
 import 'ui/area_settings.dart';
 import 'ui/area_style.dart';
 import 'ui/counter_history.dart';
 import 'ui/cycle_card.dart';
 import 'ui/day_actions.dart';
+import 'ui/day_clock.dart';
 import 'ui/day_media.dart';
 import 'ui/day_goal.dart';
 import 'ui/emoji_counter.dart';
@@ -30,6 +29,7 @@ class DayPage extends StatefulWidget {
     super.key,
     this.scrollController,
     this.keyboardVisible = false,
+    this.active = true,
     this.goalRevision = 0,
     this.onGoals,
     this.onGoalsChanged,
@@ -44,7 +44,7 @@ class DayPage extends StatefulWidget {
   });
 
   final JournalStore store;
-  final bool keyboardVisible;
+  final bool keyboardVisible, active;
   final ScrollController? scrollController;
   final DateTime today, selected;
   final ValueChanged<DateTime> onSelect;
@@ -430,13 +430,8 @@ class _DayPageState extends State<DayPage> {
               ? s.savedState
               : null,
           child: Material(
-            color: active ? context.palette.accent : context.palette.field,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(context.palette.radius * .7),
-              side: BorderSide(
-                color: active ? context.palette.accent : context.palette.border,
-              ),
-            ),
+            color: active ? context.palette.accent : Colors.transparent,
+            borderRadius: BorderRadius.circular(context.palette.dateRadius),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               key: ValueKey('day-$offset'),
@@ -446,7 +441,7 @@ class _DayPageState extends State<DayPage> {
                 widget.onSelect(date);
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
                 child: Column(
                   children: [
                     FittedBox(
@@ -455,19 +450,27 @@ class _DayPageState extends State<DayPage> {
                         DateFormat.E(s.localeName).format(date),
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: active
                               ? context.palette.onAccent
                               : context.palette.muted,
                         ),
                       ),
                     ),
-                    Text(
-                      DateFormat.d(s.localeName).format(date),
-                      style: _title.copyWith(
-                        color: active
-                            ? context.palette.onAccent
-                            : context.palette.text,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        DateFormat.d(s.localeName).format(date),
+                        maxLines: 1,
+                        style: _title.copyWith(
+                          fontSize: 18,
+                          fontWeight: active
+                              ? FontWeight.w800
+                              : FontWeight.w700,
+                          color: active
+                              ? context.palette.onAccent
+                              : context.palette.text,
+                        ),
                       ),
                     ),
                     SizedBox(
@@ -512,18 +515,57 @@ class _DayPageState extends State<DayPage> {
     );
   }
 
-  Widget _header() {
-    final prefix = _day == _dates.last
-        ? '${s.today} · '
-        : _day == _dates[4]
-        ? '${s.yesterday} · '
-        : '';
+  Widget _header(bool wide) {
+    final date = DateFormat.MMMMd(s.localeName).format(_day);
+    final dateStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: context.palette.text,
+    );
+    final palette = context.palette;
+
+    final buildLabel = Text(
+      '${s.buildLabel} $buildVersion',
+      key: const ValueKey('day-build'),
+      style: TextStyle(
+        color: palette.muted,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final actions = <Widget>[
+      IconButton(
+        key: const ValueKey('day-theme'),
+        tooltip: s.themeTitle,
+        icon: const Icon(Icons.palette_outlined),
+        style: IconButton.styleFrom(
+          backgroundColor: palette.surface.withValues(alpha: .91),
+          foregroundColor: palette.text,
+          minimumSize: const Size.square(44),
+        ),
+        onPressed: () => showThemePicker(context),
+      ),
+      if (_dirty ||
+          _saved[_day]?.hasJournalEntry == true ||
+          _olderDrafts.isNotEmpty)
+        IconButton(
+          key: const ValueKey('day-actions'),
+          tooltip: s.dayActions,
+          icon: const Icon(Icons.more_horiz_rounded),
+          style: IconButton.styleFrom(
+            backgroundColor: palette.surface.withValues(alpha: .91),
+            foregroundColor: palette.text,
+          ),
+          onPressed: _actions,
+        ),
+    ];
     return Padding(
-      padding: const EdgeInsets.only(top: 9, bottom: 17),
+      padding: EdgeInsets.only(top: wide ? 26 : 9, bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -535,31 +577,7 @@ class _DayPageState extends State<DayPage> {
                       children: [
                         Text(
                           s.myDay,
-                          style: _title.copyWith(
-                            fontSize: 29,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.palette.background.withValues(
-                              alpha: .85,
-                            ),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '${s.buildLabel} $buildVersion',
-                            key: const ValueKey('day-build'),
-                            style: TextStyle(
-                              color: context.palette.text,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                          style: palette.pageTitle(wide ? 35 : 32, height: 1.4),
                         ),
                         if (_drafts[_day]?.sameJournalAs(
                               _saved[_day] ?? const DaySnapshot(),
@@ -592,51 +610,23 @@ class _DayPageState extends State<DayPage> {
                           ),
                       ],
                     ),
-                    Text(
-                      '$prefix${DateFormat.MMMMd(s.localeName).format(_day)}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: context.palette.text,
+                    const SizedBox(height: 4),
+                    if (widget.active && _day == widget.today)
+                      DayClock(date: date, style: dateStyle)
+                    else
+                      Text(
+                        _day == _dates[4] ? '${s.yesterday} · $date' : date,
+                        style: dateStyle,
                       ),
-                    ),
+                    const SizedBox(height: 4),
+                    buildLabel,
                   ],
                 ),
               ),
-              IconButton(
-                key: const ValueKey('day-theme'),
-                tooltip: s.themeTitle,
-                icon: const Icon(Icons.palette_outlined),
-                style: IconButton.styleFrom(
-                  backgroundColor: context.palette.surface.withValues(
-                    alpha: .91,
-                  ),
-                  foregroundColor: context.palette.accent,
-                  minimumSize: const Size.square(44),
-                ),
-                onPressed: () => showThemePicker(context),
-              ),
-              if (_dirty ||
-                  _saved[_day]?.hasJournalEntry == true ||
-                  _olderDrafts.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 6),
-                  child: IconButton(
-                    key: const ValueKey('day-actions'),
-                    tooltip: s.dayActions,
-                    icon: const Icon(Icons.more_horiz_rounded),
-                    style: IconButton.styleFrom(
-                      backgroundColor: context.palette.surface.withValues(
-                        alpha: .91,
-                      ),
-                      foregroundColor: context.palette.text,
-                    ),
-                    onPressed: _actions,
-                  ),
-                ),
+              Column(mainAxisSize: MainAxisSize.min, children: actions),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: wide ? 42 : 32),
           Row(
             children: [
               for (var i = 0; i < _dates.length; i++)
@@ -648,7 +638,7 @@ class _DayPageState extends State<DayPage> {
     );
   }
 
-  Widget _mainFields() {
+  Widget _mainFields(bool wide) {
     final mood = _entry.mood;
     final date = _day;
     final store = widget.store;
@@ -658,98 +648,119 @@ class _DayPageState extends State<DayPage> {
       key: ValueKey(('main', _day, _formRevision)),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        JournalCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(s.moodTitle, style: _title),
-                  if (mood != null)
-                    Text(
-                      ratingLabel(s, AreaScale.faces, mood),
-                      style: TextStyle(
-                        color: context.palette.accent,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              RatingRow(
-                scale: AreaScale.faces,
-                rating: mood,
-                onChanged: (value) => _update(
-                  _current.copyWith(entry: (mood: value, note: _entry.note)),
+              Text(
+                s.moodTitle,
+                style: _title.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
+              if (mood != null)
+                Text(
+                  ratingLabel(s, AreaScale.faces, mood),
+                  style: TextStyle(
+                    color: context.palette.mood(mood),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        JournalCard(
-          child: DayMedia(
-            store: store,
-            day: date,
-            attachments: original.attachments,
-            voiceDraftSaved:
-                !_failedWrites.containsKey(date) &&
-                original.attachments.any(
-                  (a) =>
-                      a.kind == AttachmentKind.voice &&
-                      !saved.attachments.contains(a),
-                ),
-            onChanged: (kind, value) {
-              if (!mounted || store != widget.store) return;
-              // The oldest editable day can move to the archive at midnight.
-              final draft = _drafts[date] ?? _saved[date] ?? original;
-              _saveChanges(
-                date,
-                draft.copyWith(
-                  attachments: [
-                    for (final file in draft.attachments)
-                      if (file.kind != kind) file,
-                    ?value,
-                  ],
-                ),
-                _saved[date] ?? saved,
-              );
-            },
-            textField: TextFormField(
-              key: const ValueKey('day-note'),
-              initialValue: _entry.note,
-              minLines: 3,
-              maxLines: 9,
-              textCapitalization: TextCapitalization.sentences,
-              cursorColor: context.palette.accent,
-              style: TextStyle(
-                color: context.palette.text,
-                fontSize: 16,
-                height: 1.5,
-              ),
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                hintText: s.noteHint,
-                hintStyle: TextStyle(color: context.palette.faint),
-                isCollapsed: true,
-              ),
-              onChanged: (text) => _update(
-                _current.copyWith(entry: (mood: _entry.mood, note: text)),
-              ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: wide ? 4 : 16),
+          child: RatingRow(
+            scale: AreaScale.faces,
+            rating: mood,
+            onChanged: (value) => _update(
+              _current.copyWith(entry: (mood: value, note: _entry.note)),
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        DayNotesButton(
-          store: store,
-          day: date,
-          count: _noteCounts[date] ?? 0,
-          showDate: false,
+        const SizedBox(height: 20),
+        JournalCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+                child: DayMedia(
+                  store: store,
+                  day: date,
+                  attachments: original.attachments,
+                  voiceDraftSaved:
+                      !_failedWrites.containsKey(date) &&
+                      original.attachments.any(
+                        (a) =>
+                            a.kind == AttachmentKind.voice &&
+                            !saved.attachments.contains(a),
+                      ),
+                  onChanged: (kind, value) {
+                    if (!mounted || store != widget.store) return;
+                    // The oldest editable day can move to the archive at midnight.
+                    final draft = _drafts[date] ?? _saved[date] ?? original;
+                    _saveChanges(
+                      date,
+                      draft.copyWith(
+                        attachments: [
+                          for (final file in draft.attachments)
+                            if (file.kind != kind) file,
+                          ?value,
+                        ],
+                      ),
+                      _saved[date] ?? saved,
+                    );
+                  },
+                  textField: TextFormField(
+                    key: const ValueKey('day-note'),
+                    initialValue: _entry.note,
+                    minLines: wide ? 4 : 2,
+                    maxLines: 9,
+                    textCapitalization: TextCapitalization.sentences,
+                    cursorColor: context.palette.accent,
+                    style: TextStyle(
+                      color: context.palette.text,
+                      fontSize: 16,
+                      height: 27 / 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: s.noteHint,
+                      hintStyle: TextStyle(color: context.palette.faint),
+                      isCollapsed: true,
+                    ),
+                    onChanged: (text) => _update(
+                      _current.copyWith(entry: (mood: _entry.mood, note: text)),
+                    ),
+                  ),
+                ),
+              ),
+              Divider(
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+                color: context.palette.border,
+              ),
+              DayNotesButton(
+                store: store,
+                day: date,
+                count: _noteCounts[date] ?? 0,
+                showDate: false,
+                inline: true,
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -985,37 +996,58 @@ class _DayPageState extends State<DayPage> {
     );
   }
 
-  Widget _scroll(List<Widget> children, {bool isSide = false}) =>
-      SingleChildScrollView(
-        controller: isSide ? null : widget.scrollController,
-        primary: false,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.only(top: isSide ? 7 : 0, bottom: 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
-      );
+  Widget _scroll(
+    List<Widget> children, {
+    required double bottom,
+    bool isSide = false,
+  }) => SingleChildScrollView(
+    controller: isSide ? null : widget.scrollController,
+    primary: false,
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    padding: EdgeInsets.only(top: isSide ? 7 : 0, bottom: bottom),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
 
-  Widget _journal(bool wide, bool keyboard, double available, bool sideStatus) {
-    final pin =
-        !keyboard &&
-        available >= 450 &&
-        MediaQuery.textScalerOf(context).scale(16) <= 21;
+  Widget _journal(
+    bool wide,
+    bool keyboard,
+    bool pin,
+    bool sideStatus,
+    double nav,
+  ) {
     final expanded = Expanded(
       key: const ValueKey('journal-scroll'),
       child: _scroll([
-        if (!pin && !keyboard) _header(),
-        _mainFields(),
+        if (!pin && !keyboard)
+          Stack(
+            children: [
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 144,
+                child: JournalLandscape(),
+              ),
+              _header(wide),
+            ],
+          ),
+        _mainFields(wide),
         if (!wide) ...[const SizedBox(height: 12), _areaFields()],
-      ]),
+      ], bottom: _hasIssue || keyboard ? 18 : nav),
     );
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (pin) _header(),
+        if (pin) _header(wide),
         expanded,
-        if (!sideStatus && (keyboard || _hasIssue)) _inputStatus(keyboard),
+        if (!sideStatus && (keyboard || _hasIssue))
+          Padding(
+            padding: EdgeInsets.only(bottom: nav),
+            child: _inputStatus(keyboard),
+          ),
       ],
     );
     return Row(
@@ -1032,7 +1064,13 @@ class _DayPageState extends State<DayPage> {
           ),
         ] else if (wide) ...[
           const SizedBox(width: 24),
-          Expanded(child: _scroll([_areaFields()], isSide: true)),
+          Expanded(
+            child: _scroll(
+              [_areaFields()],
+              isSide: true,
+              bottom: keyboard ? 18 : nav,
+            ),
+          ),
         ],
       ],
     );
@@ -1041,22 +1079,24 @@ class _DayPageState extends State<DayPage> {
   @override
   Widget build(BuildContext context) {
     final keyboard = widget.keyboardVisible;
-    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final nav = keyboard
-        ? 0.0
-        : Platform.isIOS
-        ? safeBottom + 66
-        : math.max(safeBottom, 14.0) + 64;
+    // Keep the viewport behind the floating tabs. Only the scroll content
+    // needs bottom space for the last control to clear the bar.
+    final nav = keyboard ? 0.0 : JournalTabs.contentInset(context);
     final top = MediaQuery.paddingOf(context).top;
+    final pin =
+        !keyboard &&
+        MediaQuery.sizeOf(context).height - top - nav >= 520 &&
+        MediaQuery.textScalerOf(context).scale(16) <= 21;
     return Stack(
       children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 164 + top,
-          child: const JournalLandscape(),
-        ),
+        if (pin)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: (MediaQuery.sizeOf(context).width >= 810 ? 182 : 144) + top,
+            child: const JournalLandscape(journal: true),
+          ),
         SafeArea(
           bottom: false,
           child: LayoutBuilder(
@@ -1078,7 +1118,7 @@ class _DayPageState extends State<DayPage> {
                         : 560,
                   ),
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(margin, 0, margin, nav),
+                    padding: EdgeInsets.symmetric(horizontal: margin),
                     child: _error
                         ? Center(
                             child: Column(
@@ -1092,12 +1132,7 @@ class _DayPageState extends State<DayPage> {
                               ],
                             ),
                           )
-                        : _journal(
-                            wide,
-                            keyboard,
-                            size.maxHeight - nav,
-                            sideStatus,
-                          ),
+                        : _journal(wide, keyboard, pin, sideStatus, nav),
                   ),
                 ),
               );
@@ -1110,64 +1145,76 @@ class _DayPageState extends State<DayPage> {
 }
 
 class JournalLandscape extends StatelessWidget {
-  const JournalLandscape({super.key});
+  const JournalLandscape({super.key, this.journal = false});
+  final bool journal;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final screen = MediaQuery.sizeOf(context);
+    final split = journal && screen.width >= 810 && screen.height >= 500;
+    final inset = screen.width > 580
+        ? 0.0
+        : MediaQuery.paddingOf(context).top * .55;
+    final sky = p.sky;
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final wide = box.maxWidth > 580;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  p.image,
-                  matchTextDirection: true,
-                  alignment: const Alignment(.65, -.28),
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: AlignmentDirectional.centerStart,
-                      end: AlignmentDirectional.centerEnd,
-                      colors: [
-                        p.background.withValues(alpha: wide ? 1 : .92),
-                        p.background.withValues(alpha: .77),
-                        p.background.withValues(alpha: 0),
-                        if (wide) p.background.withValues(alpha: 0),
-                        if (wide) p.background,
-                      ],
-                      stops: wide
-                          ? const [0, .22, .54, .90, 1]
-                          : const [0, .32, .76],
+        constraints: const BoxConstraints.tightFor(width: 1000),
+        child: FractionallySizedBox(
+          alignment: AlignmentDirectional.topStart,
+          widthFactor: split ? .5 : 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: sky),
+            child: Padding(
+              padding: EdgeInsets.only(top: inset),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    p.image,
+                    matchTextDirection: true,
+                    alignment: const Alignment(.65, -.28),
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: AlignmentDirectional.centerStart,
+                        end: AlignmentDirectional.centerEnd,
+                        colors: [
+                          if (inset == 0) p.background,
+                          sky.withValues(alpha: .94),
+                          sky.withValues(alpha: .80),
+                          sky.withValues(alpha: 0),
+                          if (inset == 0) p.background,
+                        ],
+                        stops: inset == 0
+                            ? const [0, .10, .42, .72, 1]
+                            : const [0, .45, .71],
+                      ),
                     ),
                   ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        p.background.withValues(alpha: .50),
-                        p.background.withValues(alpha: 0),
-                        p.background.withValues(alpha: .10),
-                        p.background,
-                      ],
-                      stops: const [0, .22, .5, 1],
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          sky.withValues(alpha: inset > 0 ? 1 : .25),
+                          sky.withValues(alpha: 0),
+                          p.background.withValues(alpha: 0),
+                          p.background,
+                        ],
+                        stops: const [0, .20, .62, .97],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

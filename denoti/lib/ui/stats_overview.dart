@@ -154,7 +154,7 @@ class _Overview extends StatelessWidget {
                   ),
                 ],
                 if (week case final review?) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 8),
                   _WeekChart(
                     days: days,
                     today: today,
@@ -393,7 +393,13 @@ class _Overview extends StatelessWidget {
     return Column(
       children: [
         line(
-          Text(s.areas, style: palette.heading.copyWith(fontSize: 15)),
+          Text(
+            s.areas,
+            style: palette.heading.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           (day) => _fit(
             context,
             weekday.format(day),
@@ -410,16 +416,16 @@ class _Overview extends StatelessWidget {
             onTap: () => onReport(area),
             borderRadius: BorderRadius.circular(12),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: line(
                 Row(
                   children: [
                     Icon(
                       areaIcon(area.id, icon: area.icon),
                       color: areaColor(area.id, palette),
-                      size: 17,
+                      size: 19,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 7),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,7 +433,9 @@ class _Overview extends StatelessWidget {
                           Text(
                             areaTitle(s, area),
                             style: palette.sub.copyWith(
-                              fontWeight: FontWeight.w600,
+                              color: palette.text,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           Text(
@@ -439,7 +447,8 @@ class _Overview extends StatelessWidget {
                               decimal,
                             ),
                             style: palette.sub.copyWith(
-                              fontSize: 11,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
                               color: areaColor(area.id, palette),
                             ),
                           ),
@@ -455,6 +464,7 @@ class _Overview extends StatelessWidget {
                   byDay[day]?[area.id],
                   date.format(day),
                   number,
+                  highlighted: day == (archiveDate ?? today),
                 ),
                 area: area,
               ),
@@ -470,8 +480,9 @@ class _Overview extends StatelessWidget {
     Area area,
     AreaEntry? value,
     String date,
-    NumberFormat number,
-  ) {
+    NumberFormat number, {
+    required bool highlighted,
+  }) {
     if (value == null || value.isEmpty) {
       return Center(
         child: Icon(Icons.circle, size: 5, color: context.palette.faint),
@@ -498,7 +509,10 @@ class _Overview extends StatelessWidget {
               number.format(rating),
               style: context.palette.heading.copyWith(
                 fontSize: 14,
-                color: color,
+                fontWeight: FontWeight.w800,
+                color: highlighted
+                    ? context.palette.accent
+                    : context.palette.text,
               ),
             ),
           };
@@ -520,7 +534,13 @@ class _Overview extends StatelessWidget {
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(title, style: context.palette.sub),
+      Text(
+        title,
+        style: context.palette.sub.copyWith(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
@@ -528,7 +548,7 @@ class _Overview extends StatelessWidget {
           key: ValueKey(key),
           style: context.palette.heading.copyWith(
             color: context.palette.accent,
-            fontSize: 31,
+            fontSize: 30,
             fontWeight: FontWeight.w800,
           ),
         ),

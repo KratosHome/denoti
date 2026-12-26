@@ -114,13 +114,13 @@ class _WeekChart extends StatelessWidget {
           child: ExcludeSemantics(
             child: Column(
               children: [
-                if (!future)
-                  _MoodBar(
-                    score: entry?.mood,
-                    number: number,
-                    hasEntry: entry != null,
-                  ),
-                const SizedBox(height: 8),
+                _MoodBar(
+                  score: entry?.mood,
+                  number: number,
+                  hasEntry: entry != null,
+                  highlighted: current,
+                ),
+                const SizedBox(height: 5),
                 _ArchiveDate(day: day, selected: current, future: future),
               ],
             ),
@@ -152,48 +152,66 @@ class _MoodBar extends StatelessWidget {
     this.label,
     this.compact = false,
     this.hasEntry = false,
+    this.highlighted = false,
   });
 
   final int? score;
   final String? label;
-  final bool compact, hasEntry;
+  final bool compact, hasEntry, highlighted;
   final NumberFormat number;
 
   @override
   Widget build(BuildContext context) {
     final value = score;
-    final color = context.palette.mood(value ?? 0);
-    return Column(
-      children: [
-        if (value == null && hasEntry)
-          Icon(Icons.edit_note_rounded, size: 17, color: context.palette.muted)
-        else
-          _fit(
-            context,
-            value == null ? '—' : number.format(value),
-            color: color,
-          ),
-        const SizedBox(height: 5),
-        Container(
-          width: compact ? 17 : 22,
-          height: value == null ? 3 : value * (compact ? 10.0 : 16.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                color.withValues(alpha: value == null ? .28 : 1),
-                color.withValues(alpha: .36),
-              ],
+    final p = context.palette;
+    final radius = switch (p) {
+      AppTheme.porcelain || AppTheme.afterglow => 5.0,
+      _ => 11.0,
+    };
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: compact ? 0 : 104),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          if (value != null) ...[
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                number.format(value),
+                style: TextStyle(
+                  color: highlighted ? p.accent : p.muted,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+          ] else if (hasEntry) ...[
+            Icon(Icons.edit_note_rounded, size: 17, color: p.muted),
+            const SizedBox(height: 2),
+          ],
+          Container(
+            width: value == null
+                ? 16
+                : compact
+                ? 17
+                : 22,
+            height: value == null ? 3 : value * (compact ? 10.0 : 17.0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              color: value == null
+                  ? p.border
+                  : highlighted
+                  ? p.accent
+                  : p.accent.withValues(alpha: .55),
             ),
           ),
-        ),
-        if (label != null) ...[
-          const SizedBox(height: 5),
-          _fit(context, label!, color: context.palette.muted),
+          if (label != null) ...[
+            const SizedBox(height: 5),
+            _fit(context, label!, color: p.muted),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

@@ -5,16 +5,12 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'area_style.dart';
+import 'area_card.dart' show JournalCard;
 import 'plans_page.dart' show editWeeklyGoal;
 
 const _title = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
 TextStyle _hint(BuildContext context) =>
     TextStyle(color: context.palette.muted, fontSize: 14, height: 1.4);
-RoundedRectangleBorder _shape(BuildContext context) => RoundedRectangleBorder(
-  borderRadius: BorderRadius.circular(context.palette.radius),
-  side: BorderSide(color: context.palette.border),
-);
-
 String goalName(Strings s, WeeklyGoal goal) {
   if (goal.rule.name.isNotEmpty) return goal.rule.name;
   return goal.rule.minimum > 0 ? s.dayGoalWalk : s.dayGoalWork;
@@ -54,10 +50,8 @@ class GoalSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    return Material(
-      shape: _shape(context),
-      color: context.palette.surface,
-      clipBehavior: Clip.antiAlias,
+    return JournalCard(
+      padding: EdgeInsets.zero,
       child: InkWell(
         key: const ValueKey('stats-goals'),
         onTap: onTap,
@@ -221,10 +215,8 @@ class _DayGoalCardState extends State<DayGoalCard> {
     };
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Material(
-        color: context.palette.surface,
-        shape: _shape(context),
-        clipBehavior: Clip.antiAlias,
+      child: JournalCard(
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

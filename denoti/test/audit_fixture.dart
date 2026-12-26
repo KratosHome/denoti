@@ -31,7 +31,7 @@ final class AuditFixture {
     store
       ..markStarted()
       ..setLanguage('uk')
-      ..setThemeKey(AppTheme.moon.name)
+      ..setThemeKey(AppTheme.orbit.name)
       ..putArea(const Area(id: 'work', name: areaName, scale: AreaScale.points))
       ..saveDay(day, entry, const {
         'work': AreaEntry(scale: AreaScale.points, rating: 4),

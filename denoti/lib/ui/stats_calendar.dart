@@ -19,14 +19,9 @@ class _FirstEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final s = Strings.of(context);
-    return Material(
+    return JournalCard(
       key: const ValueKey('calendar-first'),
-      color: palette.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(palette.radius),
-        side: BorderSide(color: palette.border),
-      ),
-      clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -209,136 +204,129 @@ class _Calendar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Material(
-          color: palette.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(palette.radius),
-            side: BorderSide(color: palette.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(11, 6, 11, 12),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextButton(
-                        key: const ValueKey('calendar-pick-date'),
-                        onPressed: onPickDate,
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          alignment: AlignmentDirectional.centerStart,
-                          minimumSize: const Size(0, 48),
-                        ),
-                        child: Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                _dateLabel(
-                                  DateFormat.yMMMM(s.localeName).format(first),
-                                  s,
-                                ),
-                                style: palette.heading,
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            Icon(
-                              Icons.expand_more_rounded,
-                              color: palette.accent,
-                              size: 19,
-                            ),
-                          ],
-                        ),
+        JournalCard(
+          padding: const EdgeInsets.fromLTRB(11, 6, 11, 12),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      key: const ValueKey('calendar-pick-date'),
+                      onPressed: onPickDate,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        alignment: AlignmentDirectional.centerStart,
+                        minimumSize: const Size(0, 48),
                       ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('calendar-previous'),
-                      tooltip: s.previousMonth,
-                      color: palette.accent,
-                      icon: const Icon(Icons.chevron_left_rounded),
-                      onPressed: first.year == 1 && first.month == 1
-                          ? null
-                          : () => onMonth(-1),
-                    ),
-                    IconButton(
-                      key: const ValueKey('calendar-next'),
-                      tooltip: s.nextMonth,
-                      color: palette.accent,
-                      icon: const Icon(Icons.chevron_right_rounded),
-                      onPressed: hasNext ? () => onMonth(1) : null,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Table(
-                  children: [
-                    TableRow(
-                      children: [
-                        for (int i = 0; i < 7; i++)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(2, 0, 2, 6),
-                            child: _fit(
-                              context,
-                              weekday.format(_offset(first, i - leading)),
-                              color:
-                                  _offset(first, i - leading).weekday >=
-                                      DateTime.saturday
-                                  ? palette.accent
-                                  : palette.muted,
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              _dateLabel(
+                                DateFormat.yMMMM(s.localeName).format(first),
+                                s,
+                              ),
+                              style: palette.heading,
                             ),
                           ),
-                      ],
-                    ),
-                    for (int row = -leading; row < last.day; row += 7)
-                      TableRow(
-                        children: [
-                          for (int i = row; i < row + 7; i++)
-                            if (i < 0 || i >= last.day)
-                              const SizedBox.shrink()
-                            else
-                              _day(context, _offset(first, i), date, number, s),
+                          const SizedBox(width: 2),
+                          Icon(
+                            Icons.expand_more_rounded,
+                            color: palette.accent,
+                            size: 19,
+                          ),
                         ],
                       ),
-                  ],
-                ),
-                Divider(height: 18, color: palette.border),
-                _SwitchBar<_MarkMode>(
-                  selected: hearts && mode != _MarkMode.dots
-                      ? _MarkMode.scores
-                      : mode,
-                  onSelect: onMode,
-                  options: [
-                    (
-                      id: 'calendar-mode-dots',
-                      label: s.calendarDots,
-                      icon: Icons.more_horiz_rounded,
-                      value: _MarkMode.dots,
                     ),
-                    if (hearts)
-                      (
-                        id: 'calendar-mode-hearts',
-                        label: s.hearts,
-                        icon: Icons.favorite_border_rounded,
-                        value: _MarkMode.scores,
-                      )
-                    else ...[
-                      (
-                        id: 'calendar-mode-scores',
-                        label: s.calendarScores,
-                        icon: Icons.star_border_rounded,
-                        value: _MarkMode.scores,
-                      ),
-                      (
-                        id: 'calendar-mode-faces',
-                        label: s.calendarFaces,
-                        icon: Icons.sentiment_satisfied_alt_rounded,
-                        value: _MarkMode.faces,
-                      ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('calendar-previous'),
+                    tooltip: s.previousMonth,
+                    color: palette.accent,
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    onPressed: first.year == 1 && first.month == 1
+                        ? null
+                        : () => onMonth(-1),
+                  ),
+                  IconButton(
+                    key: const ValueKey('calendar-next'),
+                    tooltip: s.nextMonth,
+                    color: palette.accent,
+                    icon: const Icon(Icons.chevron_right_rounded),
+                    onPressed: hasNext ? () => onMonth(1) : null,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Table(
+                children: [
+                  TableRow(
+                    children: [
+                      for (int i = 0; i < 7; i++)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(2, 0, 2, 6),
+                          child: _fit(
+                            context,
+                            weekday.format(_offset(first, i - leading)),
+                            color:
+                                _offset(first, i - leading).weekday >=
+                                    DateTime.saturday
+                                ? palette.accent
+                                : palette.muted,
+                          ),
+                        ),
                     ],
+                  ),
+                  for (int row = -leading; row < last.day; row += 7)
+                    TableRow(
+                      children: [
+                        for (int i = row; i < row + 7; i++)
+                          if (i < 0 || i >= last.day)
+                            const SizedBox.shrink()
+                          else
+                            _day(context, _offset(first, i), date, number, s),
+                      ],
+                    ),
+                ],
+              ),
+              Divider(height: 18, color: palette.border),
+              JournalSegmentBar<_MarkMode>(
+                selected: hearts && mode != _MarkMode.dots
+                    ? _MarkMode.scores
+                    : mode,
+                onSelect: onMode,
+                options: [
+                  (
+                    id: 'calendar-mode-dots',
+                    label: s.calendarDots,
+                    icon: Icons.more_horiz_rounded,
+                    value: _MarkMode.dots,
+                  ),
+                  if (hearts)
+                    (
+                      id: 'calendar-mode-hearts',
+                      label: s.hearts,
+                      icon: Icons.favorite_border_rounded,
+                      value: _MarkMode.scores,
+                    )
+                  else ...[
+                    (
+                      id: 'calendar-mode-scores',
+                      label: s.calendarScores,
+                      icon: Icons.star_border_rounded,
+                      value: _MarkMode.scores,
+                    ),
+                    (
+                      id: 'calendar-mode-faces',
+                      label: s.calendarFaces,
+                      icon: Icons.sentiment_satisfied_alt_rounded,
+                      value: _MarkMode.faces,
+                    ),
                   ],
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
         if (selected.year >= 1900) ...[
@@ -504,7 +492,7 @@ class _Calendar extends StatelessWidget {
         : filter == null
         ? palette.accent
         : areaColor(filter.id, palette);
-    final radius = BorderRadius.circular(13);
+    final radius = BorderRadius.circular(palette.dateRadius);
     final summary = !hasRecord
         ? s.noEntry
         : rating == null

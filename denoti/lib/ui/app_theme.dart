@@ -2,137 +2,125 @@ import 'package:material_ui/material_ui.dart';
 
 /// The enum name is also the stable key in the local appearance preference.
 enum AppTheme {
-  moon(
-    radius: 20,
-    background: Color(0xff0c1020),
-    surface: Color(0xff181d32),
-    raised: Color(0xff242b45),
-    field: Color(0xff14192d),
-    border: Color(0xff303854),
-    text: Color(0xfff6f6ff),
-    muted: Color(0xffbdc4dd),
-    accent: Color(0xffc2b0ff),
-    onAccent: Color(0xff211a3f),
-    softAccent: Color(0xff383258),
-    mint: Color(0xff76ddc1),
-    blue: Color(0xff93bfff),
-    gold: Color(0xfff8cd86),
-    pink: Color(0xffffa1c2),
-    danger: Color(0xffff9bb0),
-  ),
-  aurora(
-    radius: 24,
-    background: Color(0xff061c21),
-    surface: Color(0xff0d2b30),
-    raised: Color(0xff183d42),
-    field: Color(0xff0b242a),
-    border: Color(0xff21464d),
-    text: Color(0xffe8fffa),
-    muted: Color(0xffa6ced1),
-    accent: Color(0xff72f1cb),
-    onAccent: Color(0xff042a28),
-    softAccent: Color(0xff135043),
-    mint: Color(0xff72f1cb),
-    blue: Color(0xff8bdfef),
-    gold: Color(0xffffdb93),
-    pink: Color(0xfff8adcb),
-    danger: Color(0xffffa294),
-  ),
-  ember(
-    radius: 10,
-    background: Color(0xff161515),
-    surface: Color(0xff211f1e),
-    raised: Color(0xff302d2b),
-    field: Color(0xff1d1917),
-    border: Color(0xff3b3532),
-    text: Color(0xfffff7ee),
-    muted: Color(0xffc9bfba),
-    accent: Color(0xffff9b5f),
-    onAccent: Color(0xff321506),
-    softAccent: Color(0xff51311f),
-    mint: Color(0xffadd9ab),
-    blue: Color(0xffffc598),
-    gold: Color(0xffffd184),
-    pink: Color(0xffffaca8),
-    danger: Color(0xffff998d),
-  ),
-  coast(
+  orbit(
     radius: 19,
-    light: true,
-    background: Color(0xffedf5fd),
-    surface: Color(0xffffffff),
-    raised: Color(0xffeaf3ff),
-    field: Color(0xfff5f9ff),
-    border: Color(0xffd2e2f2),
-    text: Color(0xff122c4c),
-    muted: Color(0xff536d86),
-    accent: Color(0xff145dbd),
-    onAccent: Color(0xffffffff),
-    softAccent: Color(0xffdcebff),
-    mint: Color(0xff076953),
-    blue: Color(0xff225ba9),
-    gold: Color(0xff855000),
-    pink: Color(0xffa32f66),
-    danger: Color(0xffac273f),
+    background: Color(0xff0f1219),
+    surface: Color(0xff1a1e28),
+    raised: Color(0xff252b38),
+    field: Color(0xff141720),
+    border: Color(0xff343b49),
+    text: Color(0xfff3f5ff),
+    muted: Color(0xffaab3c9),
+    accent: Color(0xffa9c2ff),
+    onAccent: Color(0xff101d39),
+    softAccent: Color(0xff283752),
+    red: Color(0xffff8295),
+    coral: Color(0xffffa080),
+    green: Color(0xff9cde83),
+    mint: Color(0xff76d9b8),
+    blue: Color(0xffadcbff),
+    gold: Color(0xfffad18e),
+    pink: Color(0xfff4aebd),
+    danger: Color(0xffff989f),
+    sky: Color(0xff111a29),
   ),
-  sakura(
-    radius: 28,
+  porcelain(
+    radius: 13,
     light: true,
-    background: Color(0xfffff2f3),
-    surface: Color(0xfffffffd),
-    raised: Color(0xfffbe8ed),
-    field: Color(0xfffff9fa),
-    border: Color(0xfff3dde2),
-    text: Color(0xff462532),
-    muted: Color(0xff815b67),
-    accent: Color(0xffa92f57),
+    titleFont: 'Lora',
+    background: Color(0xfff8f5ef),
+    surface: Color(0xfffffdf9),
+    raised: Color(0xffedeae3),
+    field: Color(0xfff6f3ed),
+    border: Color(0xffd9d7d1),
+    text: Color(0xff19253d),
+    muted: Color(0xff606774),
+    accent: Color(0xff204da2),
     onAccent: Color(0xffffffff),
-    softAccent: Color(0xfffadde6),
-    mint: Color(0xff19644e),
-    blue: Color(0xff794383),
-    gold: Color(0xff88520e),
-    pink: Color(0xffa92f57),
-    danger: Color(0xffb51c36),
+    softAccent: Color(0xffe3ebfc),
+    red: Color(0xffb62c47),
+    coral: Color(0xffac4221),
+    green: Color(0xff457322),
+    mint: Color(0xff186952),
+    blue: Color(0xff23569d),
+    gold: Color(0xff8b530f),
+    pink: Color(0xff9d465d),
+    danger: Color(0xffb73542),
+    sky: Color(0xfffbf1e1),
   ),
-  carpathians(
+  shchedryk(
+    radius: 18,
+    titleFont: 'Lora',
+    background: Color(0xff092424),
+    surface: Color(0xff123332),
+    raised: Color(0xff1c4340),
+    field: Color(0xff0c2b2c),
+    border: Color(0xff31504b),
+    text: Color(0xfffff7e6),
+    muted: Color(0xffb0cac0),
+    accent: Color(0xffffd287),
+    onAccent: Color(0xff362000),
+    softAccent: Color(0xff4c4130),
+    red: Color(0xffff898d),
+    coral: Color(0xffffa885),
+    green: Color(0xffacdd7f),
+    mint: Color(0xff87dbb7),
+    blue: Color(0xffafdfdf),
+    gold: Color(0xffffd48a),
+    pink: Color(0xffffa69a),
+    danger: Color(0xffff9b90),
+    sky: Color(0xff073334),
+  ),
+  afterglow(
     radius: 12,
-    light: true,
-    background: Color(0xfff5f2e5),
-    surface: Color(0xfffffdf4),
-    raised: Color(0xffedeedc),
-    field: Color(0xfffaf9ee),
-    border: Color(0xffdedbc5),
-    text: Color(0xff1e342b),
-    muted: Color(0xff59664f),
-    accent: Color(0xff29583f),
-    onAccent: Color(0xfffffff2),
-    softAccent: Color(0xffddead5),
-    mint: Color(0xff206147),
-    blue: Color(0xff356749),
-    gold: Color(0xff79500b),
-    pink: Color(0xff96365a),
-    danger: Color(0xffa22d2a),
+    titleFont: 'Georgia',
+    background: Color(0xff21171f),
+    surface: Color(0xff30232c),
+    raised: Color(0xff432f36),
+    field: Color(0xff291c26),
+    border: Color(0xff503943),
+    text: Color(0xfffff4eb),
+    muted: Color(0xffd1b6b9),
+    accent: Color(0xffffad7d),
+    onAccent: Color(0xff36180f),
+    softAccent: Color(0xff56352f),
+    red: Color(0xffff8191),
+    coral: Color(0xffffa17e),
+    green: Color(0xffb4de83),
+    mint: Color(0xff9cdcbf),
+    blue: Color(0xffffbc9a),
+    gold: Color(0xffffd59d),
+    pink: Color(0xfff5aec0),
+    danger: Color(0xffff999d),
+    sky: Color(0xff432031),
   ),
-  newYear(
-    radius: 21,
-    background: Color(0xff071528),
-    surface: Color(0xff102540),
-    raised: Color(0xff1c3755),
-    field: Color(0xff0c1f35),
-    border: Color(0xff2c4864),
-    text: Color(0xfffff9ed),
-    muted: Color(0xffc6daed),
-    accent: Color(0xffffda8a),
-    onAccent: Color(0xff33200f),
-    softAccent: Color(0xff423c33),
-    mint: Color(0xff8beacb),
-    blue: Color(0xffaee2fb),
-    gold: Color(0xffffda8a),
-    pink: Color(0xffffacbc),
-    danger: Color(0xffffab95),
+  matcha(
+    radius: 24,
+    light: true,
+    background: Color(0xfff2f4e7),
+    surface: Color(0xfffcfcf5),
+    raised: Color(0xffe7ebd9),
+    field: Color(0xffeff1e4),
+    border: Color(0xffd6dcc6),
+    text: Color(0xff172c22),
+    muted: Color(0xff556554),
+    accent: Color(0xff255e3e),
+    onAccent: Color(0xfffffff3),
+    softAccent: Color(0xffddecc4),
+    red: Color(0xffab3042),
+    coral: Color(0xffa74924),
+    green: Color(0xff4f701e),
+    mint: Color(0xff206245),
+    blue: Color(0xff2b654d),
+    gold: Color(0xff84571d),
+    pink: Color(0xff994744),
+    danger: Color(0xffae323b),
+    sky: Color(0xfff5f0cc),
   );
 
   const AppTheme({
+    this.titleFont = 'Manrope',
+    required this.sky,
     this.light = false,
     required this.radius,
     required this.background,
@@ -145,6 +133,9 @@ enum AppTheme {
     required this.accent,
     required this.onAccent,
     required this.softAccent,
+    required this.red,
+    required this.coral,
+    required this.green,
     required this.mint,
     required this.blue,
     required this.gold,
@@ -152,18 +143,72 @@ enum AppTheme {
     required this.danger,
   });
 
+  final String titleFont;
+  final Color sky;
   final bool light;
   final double radius;
   final Color background, surface, raised, field, border;
   final Color text, muted, accent, onAccent, softAccent;
-  final Color mint, blue, gold, pink, danger;
+  final Color red, coral, green, mint, blue, gold, pink, danger;
 
-  Color get faint => Color.lerp(muted, surface, light ? .08 : .19)!;
+  Color mood(int value) => switch (value) {
+    1 => red,
+    2 => coral,
+    3 => gold,
+    4 => green,
+    5 => mint,
+    _ => muted,
+  };
+
+  TextStyle pageTitle(double size, {double? height}) => TextStyle(
+    color: text,
+    fontSize: size,
+    height: height,
+    fontFamily: titleFont,
+    fontFamilyFallback: titleFont == 'Georgia'
+        ? const ['Lora', 'serif', 'Manrope']
+        : null,
+    fontWeight: titleFont == 'Manrope' ? FontWeight.w800 : FontWeight.w700,
+  );
+
+  double get dateRadius => switch (this) {
+    orbit => 16,
+    porcelain => 9,
+    shchedryk => 15,
+    afterglow => 8,
+    matcha => 26,
+  };
+
+  bool get outlined => this != orbit && this != matcha;
+
+  BoxDecoration get panelDecoration => BoxDecoration(
+    color: surface,
+    borderRadius: BorderRadius.circular(radius),
+    border: outlined ? Border.all(color: border) : null,
+    boxShadow: light
+        ? [
+            BoxShadow(
+              color: text.withValues(alpha: .055),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ]
+        : null,
+  );
+
+  Color get faint => light ? muted : Color.lerp(muted, surface, .19)!;
   String get image => 'assets/themes/$name.jpg';
-  String get cover => this == moon ? 'assets/landscape.png' : image;
+  String get cover => image;
 
-  static AppTheme fromKey(String? key) =>
-      values.where((theme) => theme.name == key).firstOrNull ?? moon;
+  // Resolve previous local preferences without rewriting the journal on launch.
+  static AppTheme fromKey(String? key) => switch (key) {
+    'moon' || 'aurora' => orbit,
+    'coast' || 'sakura' => porcelain,
+    'newYear' => shchedryk,
+    'ember' => afterglow,
+    'carpathians' => matcha,
+    _ => values.where((theme) => theme.name == key).firstOrNull ?? orbit,
+  };
 
   ThemeData get material {
     final brightness = light ? Brightness.light : Brightness.dark;
@@ -178,6 +223,12 @@ enum AppTheme {
           onPrimaryContainer: text,
           secondary: mint,
           onSecondary: onAccent,
+          secondaryContainer: softAccent,
+          onSecondaryContainer: text,
+          tertiary: gold,
+          onTertiary: onAccent,
+          tertiaryContainer: raised,
+          onTertiaryContainer: text,
           surface: surface,
           onSurface: text,
           onSurfaceVariant: muted,
@@ -203,7 +254,12 @@ enum AppTheme {
         selectionColor: accent.withValues(alpha: .27),
         selectionHandleColor: accent,
       ),
-      dialogTheme: DialogThemeData(backgroundColor: surface),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
         modalBackgroundColor: surface,
@@ -239,5 +295,5 @@ class ThemeScope extends InheritedWidget {
 extension JournalPalette on BuildContext {
   AppTheme get palette =>
       dependOnInheritedWidgetOfExactType<ThemeScope>()?.selected ??
-      AppTheme.moon;
+      AppTheme.orbit;
 }

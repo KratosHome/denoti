@@ -1528,25 +1528,19 @@ class StringsId extends Strings {
   String get themeTitle => 'Tema';
 
   @override
-  String get themeMoon => 'Malam purnama';
+  String get themeOrbit => 'Orbit';
 
   @override
-  String get themeAurora => 'Aurora';
+  String get themePorcelain => 'Porselen';
 
   @override
-  String get themeEmber => 'Bara';
+  String get themeShchedryk => 'Shchedryk';
 
   @override
-  String get themeCoast => 'Pesisir';
+  String get themeAfterglow => 'Pendar senja';
 
   @override
-  String get themeSakura => 'Sakura';
-
-  @override
-  String get themeCarpathians => 'Karpatia';
-
-  @override
-  String get themeNewYear => 'Tahun Baru';
+  String get themeMatcha => 'Matcha';
 
   @override
   String get language => 'Bahasa';

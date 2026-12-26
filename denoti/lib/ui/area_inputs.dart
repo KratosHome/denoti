@@ -2,7 +2,7 @@ part of 'area_card.dart';
 
 InputDecoration _input(BuildContext context, Color color) {
   OutlineInputBorder outline(Color c) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(13),
+    borderRadius: BorderRadius.circular(12),
     borderSide: BorderSide(color: c),
   );
   return InputDecoration(

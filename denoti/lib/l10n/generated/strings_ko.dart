@@ -70,7 +70,7 @@ class StringsKo extends Strings {
 
   @override
   String get authLocalInfo =>
-      '로그인하면 Denoti가 확인된 기기 간에 일기의 추가, 수정, 삭제 내용을 자동으로 동기화해요.';
+      '로그인하면 Denoti가 같은 계정의 기기 간에 기록과 수정 및 삭제 사항을 자동으로 동기화합니다.';
 
   @override
   String get authUnavailable => '이 버전에는 아직 로그인이 설정되어 있지 않아요.';
@@ -124,49 +124,26 @@ class StringsKo extends Strings {
   String get authSignOutError => '서버에서 세션을 종료하지 못했어요. 연결을 확인하고 다시 시도하세요.';
 
   @override
-  String get authSessionHint =>
-      '계정에서 기기 상태를 확인하세요. 새 기기를 추가하려면 두 화면의 코드를 비교하세요.';
-
-  @override
   String get trustTitle => '신뢰할 수 있는 기기';
 
   @override
   String get trustStart => '다시 연결';
 
   @override
-  String get trustIntro =>
-      '첫 번째 기기는 자동으로 신뢰할 수 있는 기기로 등록돼요. 다른 기기를 추가하려면 두 기기의 코드를 비교하세요.';
-
-  @override
   String get trustHere => '이 기기';
-
-  @override
-  String get trustWaiting => '확인 대기 중';
 
   @override
   String get trustReady => '신뢰하는 기기';
 
   @override
-  String get trustCheck => '코드 비교';
-
-  @override
-  String get trustCodeInfo =>
-      '다른 기기에서 이 화면을 열고 현재 기기를 선택하세요. 모든 숫자가 일치하는 경우에만 확인을 누르세요.';
-
-  @override
-  String get trustMatch => '코드가 일치해요';
-
-  @override
   String get trustRefresh => '목록 새로 고침';
-
-  @override
-  String get trustPending => '5분 안에 신뢰할 수 있는 기기에서 코드를 확인한 후 목록을 새로 고치세요.';
 
   @override
   String get trustRevoke => '접근 권한 취소';
 
   @override
-  String get trustRevokeHint => '세션이 종료돼요. 다시 연결하려면 코드를 다시 비교해야 해요.';
+  String get trustRevokeHint =>
+      '해당 기기에서 로그아웃됩니다. 로컬 기록은 유지됩니다. 다시 연결하려면 해당 기기에서 다시 로그인하세요.';
 
   @override
   String get trustReset => '기기 키 변경';
@@ -192,14 +169,13 @@ class StringsKo extends Strings {
       '로그인 상태를 복원하려면 Denoti가 macOS 키체인에 저장된 세션을 읽도록 허용하세요. 암호는 시스템 대화상자에서만 입력하세요.';
 
   @override
-  String get syncAwaitingPair =>
-      '동기화가 아직 시작되지 않았습니다. 다른 기기에서 같은 계정에 로그인하고 목록을 새로 고친 후 두 화면의 코드를 비교하세요.';
+  String get syncAwaitingPair => '다른 기기에서 같은 계정으로 로그인하면 동기화가 자동으로 시작됩니다.';
+
+  @override
+  String get syncUpdateDevice => '다른 기기에서 Denoti를 업데이트하고 실행하세요.';
 
   @override
   String get trustVaultError => '보안 저장소를 사용할 수 없어요. 기기 잠금을 해제하고 다시 시도하세요.';
-
-  @override
-  String get trustLinked => '코드 확인 완료';
 
   @override
   String get trustSignOutHint => '로그아웃하면 이 기기의 키가 삭제돼요. 기기에 저장된 일기는 그대로 유지돼요.';
@@ -258,9 +234,6 @@ class StringsKo extends Strings {
       'Denoti는 기존 및 새 영역, 반복 설정과 하위 작업을 포함한 작업, 텍스트 메모와 링크, 저장한 일일 기분과 글, 타이머를 인증된 기기 간에 동기화합니다. 수정 및 삭제도 동기화됩니다.';
 
   @override
-  String get syncNewDevices => '코드가 일치한다고 확인하면 새 기기가 자동으로 동기화됩니다.';
-
-  @override
   String get syncExcluded =>
       '초안, 녹음, 그림, 비공개 추적 기록, 건강 데이터와 보안 설정은 이 기기에만 남습니다.';
 
@@ -310,7 +283,7 @@ class StringsKo extends Strings {
   String get syncServerMissing => '이 빌드에는 동기화 서버가 설정되어 있지 않습니다.';
 
   @override
-  String get syncNeedsPeer => '다른 기기를 연결하고 코드를 비교하세요.';
+  String get syncNeedsPeer => '다른 기기 대기 중';
 
   @override
   String get syncWaitingDelivery => '수신 확인 대기 중';

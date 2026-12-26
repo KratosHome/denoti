@@ -329,6 +329,17 @@ class _Api extends TrustClient {
   }
 
   @override
+  Future<void> enrollAccount(String token, String publicKey) async {
+    network.devices[id] = TrustDevice(
+      id: id,
+      platform: network.devices.isEmpty ? 'ios' : 'macos',
+      publicKey: publicKey,
+      trusted: true,
+      accountSync: true,
+    );
+  }
+
+  @override
   Future<void> enroll(String token, String publicKey) async {
     network.devices[id] = TrustDevice(
       id: id,
@@ -496,6 +507,125 @@ Future<void> _withPeers(
 }
 
 void main() {
+  test(
+    'Two account sign-ins discover each other and exchange both journals without a code',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final network = _Network();
+      await network.start();
+      addTearDown(network.close);
+      Future<_Peer> join(String title) async {
+        final peer = _Peer(network, legacy: false, onDisk: false);
+        addTearDown(peer.store.close);
+        peer.store.saveNote(
+          title: title,
+          body: 'Fixture',
+          links: const NoteLinks(),
+        );
+        await peer.trust.registerForAccount();
+        peer.open();
+        addTearDown(peer.channel.close);
+        await peer.channel.enable();
+        return peer;
+      }
+
+      final phone = await join('Phone');
+      await _until(() => !phone.channel.status.value.busy);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(phone.channel.status.value.hasPeers, isFalse);
+      final mac = await join('Mac');
+      await _until(
+        () => [phone, mac].every(
+          (p) =>
+              p.store.notes().length == 2 &&
+              p.channel.sync.pendingCount == 0 &&
+              p.channel.sync.settlementCount == 0,
+        ),
+      );
+      expect(phone.trust.verifiedPeerIds, [mac.id]);
+      expect(mac.trust.verifiedPeerIds, [phone.id]);
+      for (final peer in [phone, mac]) {
+        expect(
+          peer.store.notes().map((n) => n.title),
+          unorderedEquals(['Phone', 'Mac']),
+        );
+        expect(peer.channel.sync.deliveryStats.lastExchangeAt, isNotNull);
+      }
+      final edit = mac.store.notes(query: 'Phone').single;
+      mac.store.saveNote(
+        id: edit.id,
+        title: edit.title,
+        body: 'Edited on Mac',
+        links: const NoteLinks(),
+      );
+      await _until(
+        () =>
+            phone.store.notes(query: 'Phone').single.body == 'Edited on Mac' &&
+            mac.channel.sync.pendingCount == 0,
+      );
+      expect(phone.store.notes(), hasLength(2));
+    }, _Local()),
+  );
+
+  test(
+    'An empty third installation receives both journals after resume without duplicates',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final network = _Network();
+      await network.start();
+      addTearDown(network.close);
+      Future<_Peer> join() async {
+        final peer = _Peer(network, legacy: false, onDisk: false);
+        addTearDown(peer.store.close);
+        await peer.trust.registerForAccount();
+        peer.open();
+        addTearDown(peer.channel.close);
+        return peer;
+      }
+
+      final phone = await join();
+      final mac = await join();
+      final day = DateTime(2026, 12, 25);
+      const entry = (mood: 4, note: 'Day from phone');
+      phone.store.save(day, entry);
+      mac.store.saveNote(
+        title: 'Mac',
+        body: 'Linked note',
+        links: NoteLinks(days: [day]),
+      );
+      await phone.channel.enable();
+      await mac.channel.enable();
+      await _until(
+        () => [phone, mac].every(
+          (peer) =>
+              peer.store.notes().length == 1 &&
+              peer.store.readBetween(day, day)[day] == entry &&
+              peer.channel.sync.pendingCount == 0,
+        ),
+      );
+      phone.channel.pause();
+      mac.channel.pause();
+      final simulator = await join();
+      await simulator.channel.enable();
+      expect(simulator.channel.sync.pendingCount, 0);
+      phone.channel.resume();
+      mac.channel.resume();
+      final all = [phone, mac, simulator];
+      await _until(
+        () => all.every(
+          (peer) =>
+              peer.trust.verifiedPeerIds.length == 2 &&
+              peer.store.notes().length == 1 &&
+              peer.store.readBetween(day, day)[day] == entry &&
+              peer.channel.sync.pendingCount == 0 &&
+              peer.channel.sync.settlementCount == 0,
+        ),
+      );
+      for (final peer in all) {
+        expect(peer.store.notes().single.links.days, [day]);
+        expect(peer.channel.sync.diagnosticCounts.conflicts, 0);
+      }
+    }, _Local()),
+  );
+
   test(
     'Expiry replaces only the affected peer backlog with the latest offline edit',
     () => _withPeers(3, (net, clients) async {
@@ -1213,6 +1343,99 @@ void main() {
         () => receiver.has('Reading') && channel.sync.pendingCount == 0,
       );
       expect(net.deliveries, net.changes);
+    }),
+  );
+
+  test(
+    'An idle connection loss queues both sides and recovers without a tap',
+    () => _withPeers(2, (net, clients) async {
+      final mac = clients.first, phone = clients.last;
+      for (final client in clients) {
+        await client.channel.enable();
+      }
+      await _until(
+        () => clients.every(
+          (client) =>
+              client.channel.delivery.value == DeliveryState.online &&
+              !client.channel.status.value.busy,
+        ),
+      );
+      final previous = net.sockets[mac.id]!;
+      mac.api.offline = true;
+      await previous.close();
+      await _until(
+        () => mac.channel.status.value.issue == DeliveryIssue.connection,
+      );
+      mac.store.putArea(_reading);
+      phone.store.putArea(
+        const Area(id: 'writing', name: 'Writing', scale: AreaScale.points),
+      );
+      await _until(
+        () =>
+            mac.channel.sync.pendingCount == 1 &&
+            phone.channel.sync.queuedCount == 1,
+      );
+      expect(mac.has('Writing'), isFalse);
+      expect(phone.has('Reading'), isFalse);
+      expect(net.sockets.keys, [phone.id]);
+
+      mac.api.offline = false;
+      await _until(
+        () =>
+            mac.has('Writing') &&
+            phone.has('Reading') &&
+            clients.every(
+              (client) =>
+                  client.channel.sync.pendingCount == 0 &&
+                  client.channel.sync.settlementCount == 0 &&
+                  client.channel.status.value.issue == null,
+            ),
+      );
+      expect(net.sockets[mac.id], isNot(same(previous)));
+      expect(net.upgrades, 3);
+      expect(net.deliveries, hasLength(2));
+      expect(net.settled, unorderedEquals(net.deliveries));
+      expect(net.queue, isEmpty);
+      expect(net.receipts, isEmpty);
+    }),
+  );
+
+  test(
+    'A peer reconnect recovers a lost receipt without reopening the sender',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first, receiver = clients.last;
+      for (final client in clients) {
+        await client.channel.enable();
+      }
+      await _until(
+        () => clients.every(
+          (client) => client.channel.delivery.value == DeliveryState.online,
+        ),
+      );
+      final original = net.sockets[sender.id];
+      net.drop = _Drop.receipt;
+      sender.store.putArea(_reading);
+      await _until(
+        () =>
+            net.drop == null &&
+            sender.channel.sync.queuedCount == 1 &&
+            !sender.channel.status.value.busy,
+      );
+      final op = net.receipts.keys.single;
+      expect(receiver.has('Reading'), isTrue);
+      await net.sockets[receiver.id]!.close();
+      await _until(
+        () =>
+            net.upgrades >= 3 &&
+            sender.channel.sync.pendingCount == 0 &&
+            sender.channel.sync.settlementCount == 0,
+      );
+      expect(net.sockets[sender.id], same(original));
+      expect(net.upgrades, 3);
+      expect(net.changes, [op.id, op.id]);
+      expect(net.deliveries, [op.id]);
+      expect(net.settled, [op.id]);
+      expect(net.receipts, isEmpty);
     }),
   );
 

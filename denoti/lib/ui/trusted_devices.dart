@@ -18,7 +18,6 @@ extension _TrustedDevices on _AccountPageState {
   Future<bool> _confirm({
     required String title,
     required String details,
-    String? code,
     String? action,
     bool destructive = false,
   }) async {
@@ -33,28 +32,7 @@ extension _TrustedDevices on _AccountPageState {
       builder: (context) => AlertDialog(
         scrollable: true,
         title: Text(title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            if (code != null)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '${code.substring(0, 4)}  ${code.substring(4, 8)}  ${code.substring(8)}',
-                  key: const ValueKey('trust-code'),
-                  textDirection: TextDirection.ltr,
-                  style: TextStyle(
-                    color: context.palette.mint,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            Text(details),
-          ],
-        ),
+        content: Text(details),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -80,30 +58,6 @@ extension _TrustedDevices on _AccountPageState {
         access?.blocked != true &&
         access?.generation == generation;
   }
-
-  Future<void> _enroll() => _run(() async {
-    await _trust!.enroll();
-  }, managing: true);
-
-  Future<void> _compare(TrustDevice peer) => _run(() async {
-    final s = Strings.of(context);
-    final trust = _trust!;
-    final code = await trust.comparison(peer);
-    if (!mounted || !_session.connected) return;
-    final sync = _session._channel?.sync;
-    if (await _confirm(
-      title: _name(peer),
-      details: _session._startOnApproval || (sync != null && sync.enabled)
-          ? '${s.trustCodeInfo}\n\n${s.syncNewDevices}\n\n${s.syncScope}\n\n${s.appRulesHint}\n\n${s.syncExcluded}\n\n${sync == null ? s.syncQueueTerms : _syncTerms(s, sync)}'
-          : s.trustCodeInfo,
-      code: code,
-      action: s.trustMatch,
-    )) {
-      final session = _session;
-      await trust.confirm(peer, code);
-      session._checksLeft = 60;
-    }
-  }, managing: true);
 
   Future<void> _revoke(TrustDevice peer) => _run(() async {
     final s = Strings.of(context);
@@ -161,7 +115,7 @@ extension _TrustedDevices on _AccountPageState {
     final accepted = await _confirm(
       title: s.sync,
       details:
-          '$peers\n\n${s.syncScope}\n\n${s.appRulesHint}\n\n${s.syncExcluded}\n\n${s.syncNewDevices}\n\n${s.syncQueueTerms}',
+          '$peers\n\n${s.syncScope}\n\n${s.appRulesHint}\n\n${s.syncExcluded}\n\n${s.authLocalInfo}\n\n${s.syncQueueTerms}',
       action: channel.sync.enabled ? s.syncQueueConsent : s.syncStart,
     );
     if (!accepted || !mounted || !identical(channel, _session._channel)) return;
@@ -253,11 +207,10 @@ extension _TrustedDevices on _AccountPageState {
         ],
       ),
       if (here == null) ...[
-        Text(s.trustIntro, style: TextStyle(color: context.palette.muted)),
         FilledButton.icon(
           key: const ValueKey('trust-start'),
           icon: const Icon(Icons.add_moderator_outlined),
-          onPressed: _enroll,
+          onPressed: () => _run(_session._registerDevice, managing: true),
           label: Text(s.trustStart),
         ),
       ] else ...[
@@ -273,7 +226,7 @@ extension _TrustedDevices on _AccountPageState {
               children: [
                 Text('${s.trustHere} · ${_name(here)}', style: heading),
                 Text(
-                  trust.trusted ? s.trustReady : s.trustPending,
+                  trust.trusted ? s.trustReady : s.syncWaiting,
                   style: TextStyle(
                     color: trust.trusted
                         ? context.palette.mint
@@ -291,11 +244,11 @@ extension _TrustedDevices on _AccountPageState {
                             children: [
                               Text(_name(peer), style: heading),
                               Text(
-                                !peer.trusted
-                                    ? s.trustWaiting
-                                    : trust.verified(peer)
-                                    ? s.trustLinked
-                                    : s.trustReady,
+                                trust.verified(peer) && peer.trusted
+                                    ? s.trustReady
+                                    : !peer.accountSync
+                                    ? s.syncUpdateDevice
+                                    : s.trustError,
                                 style: TextStyle(
                                   color: trust.verified(peer)
                                       ? context.palette.mint
@@ -313,13 +266,6 @@ extension _TrustedDevices on _AccountPageState {
                             icon: const Icon(Icons.link_off_rounded),
                           ),
                       ],
-                    ),
-                    const SizedBox(height: 6),
-                    OutlinedButton.icon(
-                      key: ValueKey('trust-check-${peer.id}'),
-                      onPressed: () => _compare(peer),
-                      icon: const Icon(Icons.pin_outlined),
-                      label: Text(s.trustCheck),
                     ),
                   ],
               ],

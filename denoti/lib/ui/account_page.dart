@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart'
+    show debugPrint, kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -19,6 +20,8 @@ import 'sync_conflicts.dart';
 part 'trusted_devices.dart';
 
 const _names = {'apple': 'Apple', 'google': 'Google', 'microsoft': 'Microsoft'};
+const _traceSync =
+    kDebugMode && bool.fromEnvironment('DENOTI_SYNC_DIAGNOSTICS');
 
 /// Owned by the journal shell. The journal database never receives credentials.
 class AccountSession extends ChangeNotifier {
@@ -26,6 +29,7 @@ class AccountSession extends ChangeNotifier {
 
   factory AccountSession.configured() {
     final client = AuthClient.configured();
+    if (_traceSync) debugPrint('[DenotiSync] configured=${client != null}');
     return AccountSession(
       client,
       trust: client == null
@@ -58,28 +62,78 @@ class AccountSession extends ChangeNotifier {
 
   VoidCallback? onIncoming;
   bool _paused = false, _disposed = false;
-  bool _startOnApproval = false;
+  @visibleForTesting
+  bool get deliveryPaused => _paused;
+  bool _autoStartSync = false;
   int _generation = 0;
-  Timer? _vaultRetry;
-  Timer? _approvalTimer;
-  int _checksLeft = 0;
+  Timer? _restoreRetry;
+  int _recoveryAttempts = 0;
+  bool _hasPeers = false;
+  bool _needsUnlock = false;
   Future<void>? _registration;
+  Timer? _traceTimer;
+  String? _lastTrace;
+
+  void _scheduleTrace() {
+    if (!_traceSync || _traceTimer != null || _disposed) return;
+    // Coalesce the initial transfer, including bursts of multipart packets.
+    _traceTimer = Timer(const Duration(seconds: 1), () {
+      _traceTimer = null;
+      final channel = _channel;
+      if (channel == null || _disposed) return;
+      try {
+        final sync = channel.sync;
+        final status = channel.status.value;
+        final stats = sync.deliveryStats;
+        final counts = sync.diagnosticCounts;
+        final line =
+            'state=${channel.delivery.value.name} '
+            'paused=${status.paused} issue=${status.issue?.name ?? 'none'} '
+            'peers=${trust?.verifiedPeerIds.length ?? 0} '
+            'pending=${stats.pending} onServer=${stats.queued} '
+            'receivedPackets=${counts.received} conflicts=${counts.conflicts} '
+            'live=${counts.live}';
+        if (_lastTrace != line) debugPrint('[DenotiSync] $line');
+        _lastTrace = line;
+      } on Object {
+        debugPrint('[DenotiSync] counters unavailable');
+      }
+    });
+  }
 
   void _detach() {
-    _approvalTimer?.cancel();
     _registration = null;
-    _vaultRetry?.cancel();
+    _restoreRetry?.cancel();
     _generation++;
     _activeSync.value = null;
     final channel = _channel;
+    if (_traceSync) {
+      channel?.sync.revision.removeListener(_scheduleTrace);
+      channel?.status.removeListener(_scheduleTrace);
+      channel?.delivery.removeListener(_scheduleTrace);
+      _traceTimer?.cancel();
+      _traceTimer = null;
+      _lastTrace = null;
+    }
     _channel = null;
     _store = null;
     channel?.sync.incomingRevision.removeListener(_received);
     channel?.delivery.removeListener(_deliveryChanged);
+    channel?.status.removeListener(_statusChanged);
     channel?.close();
   }
 
   void _received() => onIncoming?.call();
+
+  // A second device can join while this account page is already open.
+  void _statusChanged() {
+    final ready = _channel?.status.value.hasPeers == true;
+    final locked = trust?.needsUnlock == true;
+    if (_hasPeers == ready && _needsUnlock == locked) return;
+    _hasPeers = ready;
+    _needsUnlock = locked;
+    if (!_disposed && (connected || locked)) notifyListeners();
+  }
 
   void _deliveryChanged() {
     final channel = _channel;
@@ -110,21 +164,30 @@ class AccountSession extends ChangeNotifier {
     }
     _detach();
     final generation = _generation;
-    final channel = JournalChannel(
-      store: store,
-      trust: trusted,
-      auth: client!,
-      onSession: (grant) {
-        if (_disposed ||
-            generation != _generation ||
-            _channel == null ||
-            grant.profileId != _channel!.sync.profileId ||
-            grant.deviceId != _channel!.sync.deviceId) {
-          return;
-        }
-        _set(grant, renewing: true);
-      },
-    );
+    final JournalChannel channel;
+    try {
+      channel = JournalChannel(
+        store: store,
+        trust: trusted,
+        auth: client!,
+        onSession: (grant) {
+          if (_disposed ||
+              generation != _generation ||
+              _channel == null ||
+              grant.profileId != _channel!.sync.profileId ||
+              grant.deviceId != _channel!.sync.deviceId) {
+            return;
+          }
+          _set(grant, renewing: true);
+        },
+      );
+    } catch (error) {
+      // Opening the outbox needs a short write transaction, even on restart.
+      if (!JournalStore.isBusy(error)) rethrow;
+      _scheduleRecovery(store, issue: DeliveryIssue.local);
+      return;
+    }
+    _recoveryAttempts = 0;
     if (offline && !channel.sync.enabled) {
       channel.close();
       return;
@@ -134,6 +197,15 @@ class AccountSession extends ChangeNotifier {
     _restoreIssue.value = null;
     channel.sync.incomingRevision.addListener(_received);
     channel.delivery.addListener(_deliveryChanged);
+    _hasPeers = channel.status.value.hasPeers;
+    _needsUnlock = trusted.needsUnlock;
+    channel.status.addListener(_statusChanged);
+    if (_traceSync) {
+      channel.sync.revision.addListener(_scheduleTrace);
+      channel.status.addListener(_scheduleTrace);
+      channel.delivery.addListener(_scheduleTrace);
+      _scheduleTrace();
+    }
     _activeSync.value = channel.sync;
     if (_paused) channel.pause();
   }
@@ -141,35 +213,8 @@ class AccountSession extends ChangeNotifier {
   // Opening the account page and resuming the app can happen together.
   Future<void> _registerDevice() {
     final generation = _generation;
-    return _registration ??= _register(generation).whenComplete(() {
+    return _registration ??= trust!.registerForAccount().whenComplete(() {
       if (generation == _generation) _registration = null;
-    });
-  }
-
-  Future<void> _register(int generation) async {
-    final device = trust!;
-    await device.refreshDevices();
-    if (_disposed || generation != _generation || !connected) return;
-    if (device.current == null && device.awaitingApproval) {
-      await device.enroll();
-    }
-  }
-
-  // The user may leave the account page before the other device confirms.
-  void _waitForApproval(JournalStore store) {
-    final device = trust!;
-    _approvalTimer?.cancel();
-    if (_paused ||
-        _checksLeft == 0 ||
-        !device.awaitingApproval ||
-        device.current == null ||
-        !device.peers.any(device.verified)) {
-      return;
-    }
-    _approvalTimer = Timer(const Duration(seconds: 5), () {
-      if (_disposed || _paused || !connected || _channel != null) return;
-      _checksLeft--;
-      _startRestore(store);
     });
   }
 
@@ -184,15 +229,14 @@ class AccountSession extends ChangeNotifier {
     if (!trust!.trusted) {
       if (_channel != null) _detach();
       _store = store;
-      _waitForApproval(store);
       return;
     }
     _attach(store);
     final channel = _channel;
-    if (!_startOnApproval || channel == null) return;
+    if (!_autoStartSync || channel == null) return;
     // Activate only the initial enrollment. Restarts must respect a manual
     // stop and must not upgrade a previously selected live-only connection.
-    _startOnApproval = false;
+    _autoStartSync = false;
     if (channel.sync.enabled) return;
     try {
       await channel.enable();
@@ -201,13 +245,32 @@ class AccountSession extends ChangeNotifier {
     }
   }
 
+  // Before a channel exists there is no delivery loop to retry transient
+  // failures. Never retry an interactive Keychain request here.
+  void _scheduleRecovery(
+    JournalStore? store, {
+    DeliveryIssue issue = DeliveryIssue.connection,
+  }) {
+    if (_disposed || _channel != null) return;
+    _restoreIssue.value = issue;
+    if (_paused ||
+        store == null ||
+        trust == null ||
+        trust!.needsUnlock ||
+        _restoreRetry?.isActive == true) {
+      return;
+    }
+    final delay = _recoveryAttempts < 6 ? 1 << _recoveryAttempts++ : 60;
+    _restoreRetry = Timer(Duration(seconds: delay), () => _startRestore(store));
+  }
+
   void _startRestore(JournalStore store, {int attempt = 0}) {
     if (_disposed ||
         _paused ||
         trust?.needsUnlock == true ||
         _channel != null ||
         restoring ||
-        _vaultRetry?.isActive == true) {
+        _restoreRetry?.isActive == true) {
       return;
     }
     _booting.value = true;
@@ -256,6 +319,8 @@ class AccountSession extends ChangeNotifier {
         } on VaultFailure {
           if (!_disposed) _restoreIssue.value = DeliveryIssue.storage;
         }
+      } else if (failure == AuthFailure.unavailable) {
+        _scheduleRecovery(store);
       } else {
         _restoreIssue.value = DeliveryIssue.connection;
       }
@@ -264,7 +329,7 @@ class AccountSession extends ChangeNotifier {
       if (!active()) return;
       _restoreIssue.value = DeliveryIssue.storage;
       if (trust!.needsUnlock || attempt >= 3) return;
-      _vaultRetry = Timer(
+      _restoreRetry = Timer(
         Duration(seconds: 1 << attempt),
         () => _startRestore(store, attempt: attempt + 1),
       );
@@ -294,11 +359,12 @@ class AccountSession extends ChangeNotifier {
         } on VaultFailure {
           if (!_disposed) _restoreIssue.value = DeliveryIssue.storage;
         }
+      } else if (error == AuthFailure.unavailable) {
+        _scheduleRecovery(store);
       } else {
         _restoreIssue.value = error == AuthFailure.conflict
             ? DeliveryIssue.trust
             : DeliveryIssue.connection;
-        if (error == AuthFailure.unavailable) _waitForApproval(store);
       }
     } on VaultFailure {
       if (current()) _restoreIssue.value = DeliveryIssue.storage;
@@ -319,20 +385,22 @@ class AccountSession extends ChangeNotifier {
         restoreIssue == DeliveryIssue.session) {
       return;
     }
-    _vaultRetry?.cancel();
+    _restoreRetry?.cancel();
+    _recoveryAttempts = 0;
     _startRestore(store);
   }
 
   void pause() {
     _paused = true;
-    _approvalTimer?.cancel();
-    _vaultRetry?.cancel();
+    _restoreRetry?.cancel();
+    _recoveryAttempts = 0;
     _channel?.pause();
   }
 
   void resume(JournalStore store) {
-    if (_disposed || client == null) return;
+    if (_disposed) return;
     _paused = false;
+    if (client == null) return;
     if (_channel != null) {
       _channel!.resume();
       return;
@@ -347,8 +415,8 @@ class AccountSession extends ChangeNotifier {
     _expiry?.cancel();
     _token = result?.token;
     if (!renewing) {
-      _startOnApproval = result != null && trust?.awaitingApproval == true;
-      _checksLeft = _startOnApproval ? 60 : 0;
+      _recoveryAttempts = 0;
+      _autoStartSync = result != null && trust?.awaitingApproval == true;
     }
     _restoreIssue.value = expired ? DeliveryIssue.session : null;
     if (result != null) {
@@ -443,8 +511,19 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   void _sessionChanged() {
+    if (_trust?.needsUnlock == true) {
+      if (!_busy) setState(() => _message = null);
+      return;
+    }
     if (_session.connected) {
-      if (!_busy) setState(() {});
+      if (_busy) return;
+      if (_available == null &&
+          _trust?.trusted == true &&
+          _session.restoreIssue == null) {
+        unawaited(_load());
+      } else {
+        setState(() {});
+      }
       return;
     }
     setState(() {
@@ -461,6 +540,9 @@ class _AccountPageState extends State<AccountPage> {
     bool managing = false,
   }) async {
     if (_busy) return;
+    final session = _session;
+    final store = widget.store;
+    var offline = false;
     setState(() {
       _busy = true;
       _message = null;
@@ -469,10 +551,12 @@ class _AccountPageState extends State<AccountPage> {
       await action();
     } catch (error) {
       if (!mounted) return;
-      if (_session.connected &&
-          _session._channel == null &&
-          error == AuthFailure.unavailable) {
-        _session._restoreIssue.value = DeliveryIssue.connection;
+      offline =
+          error == AuthFailure.unavailable || error == SyncFailure.unavailable;
+      if (session.connected &&
+          session.syncChannel == null &&
+          error == AuthFailure.conflict) {
+        session._restoreIssue.value = DeliveryIssue.trust;
       }
       final submittedCode = _flow?.url != null && _code.text.length == 12;
       _reset();
@@ -488,7 +572,13 @@ class _AccountPageState extends State<AccountPage> {
       } else if (error is VaultFailure) {
         _session._restoreIssue.value = DeliveryIssue.storage;
         if (_trust?.needsUnlock != true) _message = (s) => s.trustVaultError;
-      } else if (managing) {
+      } else if (offline &&
+          store != null &&
+          !signingOut &&
+          !managing &&
+          (session.connected || session.syncChannel != null)) {
+        _message = (s) => s.syncConnectionError;
+      } else if (managing || _googleStep == _GoogleStep.devices) {
         _message = (s) => s.trustError;
       } else if (error == AuthFailure.conflict) {
         _message = (s) => s.authConflict;
@@ -515,13 +605,20 @@ class _AccountPageState extends State<AccountPage> {
       _googleStep = null;
       if (mounted) {
         try {
-          await _session._syncDevice(widget.store);
+          await session._syncDevice(store);
         } on Object {
           _message ??= (s) => s.saveError;
         }
+        // A renewed grant can detach the old channel while the next roster
+        // request is offline. Check for a retry only after that handoff.
+        if (offline && session.connected) session._scheduleRecovery(store);
         if (mounted) {
           setState(() => _busy = false);
         }
+      } else if (store != null && session.connected && session._autoStartSync) {
+        // Finish a successful sign-in even if the user left settings while
+        // device registration was in flight. Resume coalesces duplicate work.
+        session._startRestore(store);
       }
     }
   }
@@ -530,11 +627,30 @@ class _AccountPageState extends State<AccountPage> {
     _available = null;
     if (_trust?.needsUnlock == true && !unlock) return;
     if (unlock && _session.connected) {
-      await _trust!.unlockCurrent();
-      if (!mounted) return;
+      final grant = await _trust!.unlockCurrent();
+      if (!mounted || !_session.connected) return;
+      if (_session._token != grant.token) _session._set(grant, renewing: true);
     }
     if (!_session.connected && _trust != null) {
-      final restored = await _trust!.restore(interactive: unlock);
+      final session = _session;
+      final store = widget.store;
+      final AuthResult? restored;
+      try {
+        restored = await _trust!.restore(interactive: unlock);
+      } on AuthFailure catch (error) {
+        if (error == AuthFailure.unavailable &&
+            !session._disposed &&
+            !session.connected &&
+            session.syncChannel == null) {
+          if (store != null &&
+              store.hasSyncEnabled &&
+              session.trust!.verifiedPeerIds.isNotEmpty) {
+            session._attach(store, offline: true);
+          }
+          session._scheduleRecovery(store);
+        }
+        rethrow;
+      }
       if (!mounted) return;
       if (restored != null && !_session.connected) {
         final channel = _session._channel;
@@ -768,7 +884,9 @@ class _AccountPageState extends State<AccountPage> {
                                 sync?.enabled == true &&
                                 _trust!.verifiedPeerIds.isEmpty)
                               Text(
-                                s.syncAwaitingPair,
+                                _trust!.peers.any((peer) => !peer.accountSync)
+                                    ? s.syncNeedsPeer
+                                    : s.syncAwaitingPair,
                                 key: const ValueKey('sync-awaiting-pair'),
                                 style: TextStyle(
                                   color: context.palette.gold,
@@ -789,7 +907,7 @@ class _AccountPageState extends State<AccountPage> {
                                 !needsUnlock &&
                                 _trust?.trusted != true)
                               Text(
-                                s.authSessionHint,
+                                s.syncWaiting,
                                 style: TextStyle(color: context.palette.muted),
                               ),
                           ],
@@ -825,11 +943,6 @@ class _AccountPageState extends State<AccountPage> {
                   else if (!connected &&
                       (_session.client == null ||
                           (_available?.isEmpty ?? false))) ...[
-                    Text(s.trustTitle, style: heading),
-                    Text(
-                      s.trustIntro,
-                      style: TextStyle(color: context.palette.muted),
-                    ),
                     Text(
                       s.authUnavailable,
                       style: TextStyle(color: context.palette.muted),

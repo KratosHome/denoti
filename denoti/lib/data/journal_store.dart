@@ -60,6 +60,11 @@ class JournalStore {
 
   static bool isStorageFull(Object error) =>
       error is SqliteException && error.resultCode == SqlError.SQLITE_FULL;
+  static bool isBusy(Object error) =>
+      error is SqliteException &&
+      (error.resultCode == SqlError.SQLITE_BUSY ||
+          error.resultCode == SqlError.SQLITE_LOCKED);
+
   static const _defaults = [
     Area(id: 'work', scale: AreaScale.points),
     Area(id: 'sport', scale: AreaScale.faces),

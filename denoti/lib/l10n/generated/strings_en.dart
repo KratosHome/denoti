@@ -72,7 +72,7 @@ class StringsEn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'When you sign in, Denoti automatically syncs entries, edits and deletions across verified devices.';
+      'When you sign in, Denoti automatically syncs entries, edits and deletions across devices on the same account.';
 
   @override
   String get authUnavailable =>
@@ -131,51 +131,26 @@ class StringsEn extends Strings {
       'Couldn’t end the session on the server. Check your connection and try again.';
 
   @override
-  String get authSessionHint =>
-      'Check the device status in your account. To add a new device, compare the codes on both screens.';
-
-  @override
   String get trustTitle => 'Trusted devices';
 
   @override
   String get trustStart => 'Retry connection';
 
   @override
-  String get trustIntro =>
-      'Your first device is trusted automatically. To add another, compare the code on both devices.';
-
-  @override
   String get trustHere => 'This device';
-
-  @override
-  String get trustWaiting => 'Awaiting confirmation';
 
   @override
   String get trustReady => 'Trusted';
 
   @override
-  String get trustCheck => 'Compare code';
-
-  @override
-  String get trustCodeInfo =>
-      'Open this section on the other device and select this one. Confirm only if every digit matches.';
-
-  @override
-  String get trustMatch => 'Codes match';
-
-  @override
   String get trustRefresh => 'Refresh list';
-
-  @override
-  String get trustPending =>
-      'Confirm the code on a trusted device within 5 minutes, then refresh the list.';
 
   @override
   String get trustRevoke => 'Revoke access';
 
   @override
   String get trustRevokeHint =>
-      'This will end the session. You’ll need to compare codes again to reconnect.';
+      'This will sign the device out. Its local entries will stay on it. Sign in again on that device to reconnect.';
 
   @override
   String get trustReset => 'Change device key';
@@ -204,14 +179,14 @@ class StringsEn extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'Sync hasn’t started yet. Sign in to the same account on the other device, refresh the list and compare the codes on both screens.';
+      'Sign in to the same account on another device. Sync will start automatically.';
+
+  @override
+  String get syncUpdateDevice => 'Update and open Denoti on the other device.';
 
   @override
   String get trustVaultError =>
       'Secure storage is unavailable. Unlock your device and try again.';
-
-  @override
-  String get trustLinked => 'Code verified';
 
   @override
   String get trustSignOutHint =>
@@ -272,10 +247,6 @@ class StringsEn extends Strings {
       'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too.';
 
   @override
-  String get syncNewDevices =>
-      'New devices sync automatically once you confirm the codes match.';
-
-  @override
   String get syncExcluded =>
       'Drafts, recordings, drawings, private trackers, health data and security settings stay on this device.';
 
@@ -327,7 +298,7 @@ class StringsEn extends Strings {
       'No sync server is configured for this build.';
 
   @override
-  String get syncNeedsPeer => 'Connect another device and compare the codes.';
+  String get syncNeedsPeer => 'Waiting for another device';
 
   @override
   String get syncWaitingDelivery => 'Waiting for delivery confirmation';

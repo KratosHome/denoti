@@ -57,6 +57,23 @@ void main() {
     await mac.sync.enable();
   }
 
+  test('Console totals exclude journal content and count a replay once', () async {
+    const secret = 'private text not for logs';
+    phone.store.saveNote(title: secret, body: secret, links: const NoteLinks());
+    expect(mac.sync.diagnosticCounts.received, 0);
+    await enable();
+    expect(mac.sync.diagnosticCounts.live.values, everyElement(0));
+    await phone.send(mac, replay: true);
+    final counts = mac.sync.diagnosticCounts;
+    expect(counts.received, 1);
+    expect(counts.live['note'], 1);
+    expect(counts.live.keys, orderedEquals(journalFields.keys));
+    expect(counts.conflicts, 0);
+    for (final value in [secret, _profile, _phone, _mac]) {
+      expect(counts.toString(), isNot(contains(value)));
+    }
+  });
+
   test('First transfer maps note links to the receiving journal and preserves local-only links', () async {
     final existing = mac.store.saveNote(
       title: 'Mac',

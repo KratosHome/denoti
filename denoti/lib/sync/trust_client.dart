@@ -49,6 +49,7 @@ class TrustDevice {
     required this.publicKey,
     required this.trusted,
     this.appRules = false,
+    this.accountSync = false,
   });
 
   final String id;
@@ -56,6 +57,7 @@ class TrustDevice {
   final String publicKey;
   final bool trusted;
   final bool appRules;
+  final bool accountSync;
 }
 
 /// Only the public key is enrolled. The seed stays in the platform vault.
@@ -86,8 +88,7 @@ class DeviceKeys {
     }
   }
 
-  /// Both sides compare the same number in person. A server trust flag or
-  /// matching device name must never replace verification of the pinned key.
+  /// Account enrollment and legacy comparison share the same relay keys.
   Future<({String code, Uint8List pairKey})> pair(
     String profileId,
     String localDeviceId,
@@ -242,6 +243,7 @@ class TrustClient {
       request.followRedirects = false;
       if (method == 'GET' && path == '/v1/trust') {
         request.headers.set('X-Denoti-Sync-Features', 'app-rules-v1');
+        request.headers.set('X-Denoti-Account-Sync', 'v1');
       }
       if (token != null) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
@@ -296,9 +298,13 @@ class TrustClient {
     final seenKeys = <String>{};
     return entries.map<TrustDevice>((entry) {
       if (entry is! Map<String, dynamic> ||
-          (entry.containsKey('appRules')
-              ? entry.length != 5 || entry['appRules'] is! bool
-              : entry.length != 4) ||
+          entry.length !=
+              4 +
+                  (entry.containsKey('appRules') ? 1 : 0) +
+                  (entry.containsKey('accountSync') ? 1 : 0) ||
+          (entry.containsKey('appRules') && entry['appRules'] is! bool) ||
+          (entry.containsKey('accountSync') && entry['accountSync'] is! bool) ||
+          (entry['accountSync'] == true && entry['trusted'] != true) ||
           !const {
             'android',
             'ios',
@@ -321,15 +327,22 @@ class TrustClient {
         publicKey: publicKey,
         trusted: entry['trusted'] as bool,
         appRules: entry['appRules'] == true,
+        accountSync: entry['accountSync'] == true,
       );
     }).toList();
   }
 
-  Future<void> enroll(String token, String publicKey) async {
+  Future<void> enroll(String token, String publicKey) =>
+      _register('/v1/trust', token, publicKey);
+
+  Future<void> enrollAccount(String token, String publicKey) =>
+      _register('/v1/trust/account', token, publicKey);
+
+  Future<void> _register(String path, String token, String publicKey) async {
     _publicBytes(publicKey);
     await _request(
       'POST',
-      '/v1/trust',
+      path,
       token: token,
       body: {'publicKey': publicKey},
       noContent: true,

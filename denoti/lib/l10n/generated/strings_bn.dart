@@ -72,7 +72,7 @@ class StringsBn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'সাইন ইন করলে Denoti যাচাই করা ডিভাইসগুলোতে ডায়েরির নতুন, সম্পাদিত ও মুছে ফেলা লেখাগুলো স্বয়ংক্রিয়ভাবে সিঙ্ক করে।';
+      'সাইন ইন করলে Denoti একই অ্যাকাউন্টের ডিভাইসগুলোর মধ্যে এন্ট্রি, পরিবর্তন ও মুছে ফেলার তথ্য স্বয়ংক্রিয়ভাবে সিঙ্ক করে।';
 
   @override
   String get authUnavailable =>
@@ -131,51 +131,26 @@ class StringsBn extends Strings {
       'সার্ভারে সেশন শেষ করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
 
   @override
-  String get authSessionHint =>
-      'অ্যাকাউন্টে ডিভাইসের অবস্থা দেখুন। নতুন ডিভাইস যোগ করতে দুই স্ক্রিনের কোড মিলিয়ে নিন।';
-
-  @override
   String get trustTitle => 'বিশ্বস্ত ডিভাইস';
 
   @override
   String get trustStart => 'আবার সংযোগ করুন';
 
   @override
-  String get trustIntro =>
-      'প্রথম ডিভাইসটি স্বয়ংক্রিয়ভাবে বিশ্বস্ত হিসেবে গণ্য হয়। আরেকটি ডিভাইস যোগ করতে দুটো ডিভাইসের কোড মিলিয়ে দেখুন।';
-
-  @override
   String get trustHere => 'এই ডিভাইস';
-
-  @override
-  String get trustWaiting => 'নিশ্চিত করার অপেক্ষায়';
 
   @override
   String get trustReady => 'বিশ্বস্ত';
 
   @override
-  String get trustCheck => 'কোড মিলিয়ে দেখুন';
-
-  @override
-  String get trustCodeInfo =>
-      'অন্য ডিভাইসে এই বিভাগটি খুলে বর্তমান ডিভাইসটি বেছে নিন। সব অঙ্ক মিললেই কেবল নিশ্চিত করুন।';
-
-  @override
-  String get trustMatch => 'কোড দুটো মিলেছে';
-
-  @override
   String get trustRefresh => 'তালিকা রিফ্রেশ করুন';
-
-  @override
-  String get trustPending =>
-      '৫ মিনিটের মধ্যে কোনো বিশ্বস্ত ডিভাইসে কোডটি নিশ্চিত করুন, তারপর তালিকা রিফ্রেশ করুন।';
 
   @override
   String get trustRevoke => 'অ্যাক্সেস বাতিল করুন';
 
   @override
   String get trustRevokeHint =>
-      'সেশন শেষ হবে। আবার যুক্ত হতে কোড দুটো নতুন করে মিলিয়ে দেখতে হবে।';
+      'ওই ডিভাইস থেকে সাইন আউট করা হবে। স্থানীয় এন্ট্রিগুলো সেখানে থাকবে। আবার সংযোগ করতে ওই ডিভাইসে সাইন ইন করুন।';
 
   @override
   String get trustReset => 'ডিভাইসের কী পরিবর্তন করুন';
@@ -204,14 +179,14 @@ class StringsBn extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'সিঙ্ক শুরু হয়নি। অন্য ডিভাইসে একই অ্যাকাউন্টে সাইন ইন করুন, তালিকা রিফ্রেশ করুন ও দুই স্ক্রিনের কোড মিলিয়ে দেখুন।';
+      'অন্য ডিভাইসে একই অ্যাকাউন্টে সাইন ইন করুন। সিঙ্ক স্বয়ংক্রিয়ভাবে শুরু হবে।';
+
+  @override
+  String get syncUpdateDevice => 'অন্য ডিভাইসে Denoti আপডেট করে খুলুন।';
 
   @override
   String get trustVaultError =>
       'সুরক্ষিত স্টোরেজ পাওয়া যাচ্ছে না। ডিভাইস আনলক করে আবার চেষ্টা করুন।';
-
-  @override
-  String get trustLinked => 'কোড মিলিয়ে দেখা হয়েছে';
 
   @override
   String get trustSignOutHint =>
@@ -272,10 +247,6 @@ class StringsBn extends Strings {
       'Denoti যাচাই করা ডিভাইসগুলোর মধ্যে বর্তমান ও নতুন ক্ষেত্র, পুনরাবৃত্তিসহ কাজ ও উপকাজ, লিঙ্কসহ টেক্সট নোট, সংরক্ষিত দৈনিক মেজাজ ও লেখা এবং টাইমার সিঙ্ক করবে। সম্পাদনা ও মুছে ফেলাও সিঙ্ক হবে।';
 
   @override
-  String get syncNewDevices =>
-      'কোড মেলার বিষয়টি নিশ্চিত করলে নতুন ডিভাইসগুলো স্বয়ংক্রিয়ভাবে সিঙ্ক হবে।';
-
-  @override
   String get syncExcluded =>
       'খসড়া, রেকর্ডিং, আঁকা ছবি, ব্যক্তিগত ট্র্যাকার, স্বাস্থ্যতথ্য ও নিরাপত্তা সেটিংস এই ডিভাইসেই থাকবে।';
 
@@ -326,7 +297,7 @@ class StringsBn extends Strings {
   String get syncServerMissing => 'এই সংস্করণে সিঙ্ক সার্ভার সেট আপ করা নেই।';
 
   @override
-  String get syncNeedsPeer => 'আরেকটি ডিভাইস যুক্ত করে কোড দুটো মিলিয়ে দেখুন।';
+  String get syncNeedsPeer => 'অন্য ডিভাইসের জন্য অপেক্ষা করা হচ্ছে';
 
   @override
   String get syncWaitingDelivery => 'পৌঁছানোর নিশ্চয়তার অপেক্ষায়';

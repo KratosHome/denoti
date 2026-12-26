@@ -68,7 +68,8 @@ class _JournalShellState extends State<JournalShell>
   static const _navigation = OptionalMethodChannel(
     'app.denoti.journal/navigation',
   );
-  late ProtectionController _protection;
+  ProtectionController? _protection;
+  bool get _blocked => _protection?.blocked ?? true;
   ModalRoute<dynamic>? _route;
   bool get _supportsTaps =>
       hasAppleServices ||
@@ -80,7 +81,13 @@ class _JournalShellState extends State<JournalShell>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _protection = ProtectionScope.of(context);
+    final protection = ProtectionScope.of(context);
+    if (!identical(_protection, protection)) {
+      // A hidden Mac window may not receive a frame when the lock timer fires.
+      _protection?.removeListener(_checkDelivery);
+      _protection = protection;
+      protection.addListener(_checkDelivery);
+    }
     _checkDelivery();
     _route = ModalRoute.of(context);
     final activity = timerActivityFor(widget.store);
@@ -116,7 +123,7 @@ class _JournalShellState extends State<JournalShell>
     }
     if (!hasAppleServices) return;
     timerActivityFor(widget.store).attach((message) {
-      if (!mounted || _protection.blocked) return;
+      if (!mounted || _blocked) return;
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(SnackBar(content: Text(message)));
@@ -147,6 +154,7 @@ class _JournalShellState extends State<JournalShell>
     _midnight?.cancel();
     _refill?.cancel();
     _incoming?.cancel();
+    _protection?.removeListener(_checkDelivery);
     syncEditors(widget.store).removeListener(_checkDelivery);
     _account.dispose();
     _dayClock.dispose();
@@ -156,8 +164,16 @@ class _JournalShellState extends State<JournalShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final wasAllowed = _canDeliver == true;
     _checkDelivery();
     if (state == AppLifecycleState.resumed) {
+      // Retry an interrupted startup without restarting a healthy channel.
+      if (wasAllowed &&
+          _canDeliver == true &&
+          _account.restoreIssue != null &&
+          _account.syncChannel == null) {
+        _account.resume(widget.store);
+      }
       _updateDay();
       _usageTimers?.refresh();
       unawaited(timerActivityFor(widget.store).resume());
@@ -167,11 +183,13 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _checkDelivery() {
-    final active = WidgetsBinding.instance.lifecycleState;
-    final allowed =
-        (active == null || active == AppLifecycleState.resumed) &&
-        !_protection.blocked &&
-        syncEditors(widget.store).value == 0;
+    final canRun = switch (WidgetsBinding.instance.lifecycleState) {
+      null || AppLifecycleState.resumed => true,
+      AppLifecycleState.inactive ||
+      AppLifecycleState.hidden => defaultTargetPlatform == TargetPlatform.macOS,
+      AppLifecycleState.paused || AppLifecycleState.detached => false,
+    };
+    final allowed = canRun && !_blocked && syncEditors(widget.store).value == 0;
     if (_canDeliver == allowed) return;
     _canDeliver = allowed;
     if (allowed) {
@@ -250,7 +268,7 @@ class _JournalShellState extends State<JournalShell>
   bool get _canNavigate =>
       mounted &&
       _route?.isCurrent == true &&
-      !_protection.blocked &&
+      !_blocked &&
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
 
   // Leave a tap queued while the lock screen, editor or a modal route is open.
@@ -353,7 +371,7 @@ class _JournalShellState extends State<JournalShell>
       if (!mounted || _pendingTap != null || tab != _Tab.plans) return;
       if (tap == null) {
         // A tap inside the app works without a native notification channel.
-        if (_route?.isCurrent != true || _protection.blocked) return;
+        if (_route?.isCurrent != true || _blocked) return;
       } else if (_checkTap) {
         return;
       } else if (!_canNavigate) {

@@ -73,7 +73,7 @@ class StringsAr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'عند تسجيل الدخول، يزامن Denoti التدوينات والتعديلات وعمليات الحذف تلقائيًا بين الأجهزة التي تم التحقق منها.';
+      'عند تسجيل الدخول، يزامن Denoti التدوينات والتعديلات وعمليات الحذف تلقائيًا بين الأجهزة المرتبطة بالحساب نفسه.';
 
   @override
   String get authUnavailable => 'لم يُضبط تسجيل الدخول بعد في هذا الإصدار.';
@@ -131,51 +131,26 @@ class StringsAr extends Strings {
       'تعذّر إنهاء الجلسة على الخادم. تحقّق من الاتصال وحاول مرة أخرى.';
 
   @override
-  String get authSessionHint =>
-      'راجع حالة الجهاز في حسابك. لإضافة جهاز جديد، قارن الرمزين على الشاشتين.';
-
-  @override
   String get trustTitle => 'الأجهزة الموثوقة';
 
   @override
   String get trustStart => 'إعادة محاولة الاتصال';
 
   @override
-  String get trustIntro =>
-      'يُعتمد جهازك الأول تلقائيًا كجهاز موثوق. لإضافة جهاز آخر، قارن الرمز على الجهازين.';
-
-  @override
   String get trustHere => 'هذا الجهاز';
-
-  @override
-  String get trustWaiting => 'بانتظار التأكيد';
 
   @override
   String get trustReady => 'موثوق';
 
   @override
-  String get trustCheck => 'مقارنة الرمز';
-
-  @override
-  String get trustCodeInfo =>
-      'افتح هذا القسم على الجهاز الآخر واختر الجهاز الحالي. لا تؤكّد إلا إذا تطابقت جميع الأرقام.';
-
-  @override
-  String get trustMatch => 'الرمزان متطابقان';
-
-  @override
   String get trustRefresh => 'تحديث القائمة';
-
-  @override
-  String get trustPending =>
-      'أكّد الرمز على جهاز موثوق خلال 5 دقائق، ثم حدّث القائمة.';
 
   @override
   String get trustRevoke => 'إلغاء الوصول';
 
   @override
   String get trustRevokeHint =>
-      'ستنتهي الجلسة. لإعادة الربط، ستحتاج إلى مقارنة الرمزين مجددًا.';
+      'سيتم تسجيل الخروج من هذا الجهاز. ستبقى التدوينات المحلية عليه. لإعادة الاتصال، سجّل الدخول مجددًا على ذلك الجهاز.';
 
   @override
   String get trustReset => 'تغيير مفتاح الجهاز';
@@ -203,14 +178,14 @@ class StringsAr extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'لم تبدأ المزامنة بعد. سجّل الدخول بالحساب نفسه على الجهاز الآخر، وحدّث القائمة وقارن الرمزين على الشاشتين.';
+      'سجّل الدخول إلى الحساب نفسه على جهاز آخر. ستبدأ المزامنة تلقائيًا.';
+
+  @override
+  String get syncUpdateDevice => 'حدّث Denoti وافتحه على الجهاز الآخر.';
 
   @override
   String get trustVaultError =>
       'التخزين الآمن غير متاح. افتح قفل جهازك وحاول مجددًا.';
-
-  @override
-  String get trustLinked => 'تم التحقق من الرمز';
 
   @override
   String get trustSignOutHint =>
@@ -271,10 +246,6 @@ class StringsAr extends Strings {
       'سيزامن Denoti بين الأجهزة التي تم التحقق منها المجالات الحالية والجديدة، والمهام وتكراراتها ومهامها الفرعية، والملاحظات النصية وروابطها، والمزاج والنص المحفوظين لكل يوم والمؤقتات. تشمل المزامنة أيضًا التعديلات والحذف.';
 
   @override
-  String get syncNewDevices =>
-      'تتم مزامنة الأجهزة الجديدة تلقائيًا بعد تأكيد تطابق الرمزين.';
-
-  @override
   String get syncExcluded =>
       'تبقى المسودات والتسجيلات والرسومات وأدوات التتبع الخاصة والبيانات الصحية وإعدادات الأمان على هذا الجهاز.';
 
@@ -325,7 +296,7 @@ class StringsAr extends Strings {
   String get syncServerMissing => 'لم يتم إعداد خادم المزامنة في هذا الإصدار.';
 
   @override
-  String get syncNeedsPeer => 'اربط جهازًا آخر وقارن الرمزين.';
+  String get syncNeedsPeer => 'في انتظار جهاز آخر';
 
   @override
   String get syncWaitingDelivery => 'بانتظار تأكيد التسليم';

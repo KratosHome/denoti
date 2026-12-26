@@ -168,8 +168,11 @@ struct LocalTests {
       readStatus = status
       _ = await invoke("read", failure: "interaction_required")
     }
-    readStatus = errSecUserCanceled
-    _ = await invoke("readInteractive", failure: "interaction_required")
+    for status in [errSecAuthFailed, errSecUserCanceled] {
+      readStatus = status
+      _ = await invoke("readInteractive", failure: "interaction_required")
+      precondition(keychainData == Data("test-grant".utf8))
+    }
     readStatus = errSecSuccess
     deviceOperations.removeAll()
     let savedGrant: String? = await withCheckedContinuation { ticket in

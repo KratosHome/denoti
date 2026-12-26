@@ -151,6 +151,35 @@ class JournalSync {
   int pendingFor(String peerId) =>
       _outbox.pendingFor(peerId) + _exchange.pending(peerId);
 
+  /// Per-device totals for the opt-in debug console. Never select payloads,
+  /// titles, local identifiers or account credentials.
+  ({Map<String, int> live, int conflicts, int received}) get diagnosticCounts {
+    final live = {for (final kind in journalFields.keys) kind: 0};
+    var conflicts = 0;
+    var received = 0;
+    if (enabled) {
+      for (final row in _db.select(
+        '''
+        SELECT kind, count(*) FILTER (WHERE removed = 0) AS live,
+               sum(conflicted) AS conflicts
+        FROM sync_items WHERE scope = ? GROUP BY kind
+      ''',
+        [_scope],
+      )) {
+        final kind = row['kind'] as String;
+        if (live.containsKey(kind)) live[kind] = row['live'] as int;
+        conflicts += row['conflicts'] as int;
+      }
+      received =
+          _db.select(
+                'SELECT count(*) AS total FROM sync_inbox WHERE scope = ?',
+                [_scope],
+              ).single['total']
+              as int;
+    }
+    return (live: live, conflicts: conflicts, received: received);
+  }
+
   /// Only a server-confirmed lease has a user-visible expiry. A local retry
   /// deadline can still trigger recovery after a lost queue response.
   SyncDeliveryStats get deliveryStats => _guarded(() {

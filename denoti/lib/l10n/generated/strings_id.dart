@@ -72,7 +72,7 @@ class StringsId extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Saat kamu masuk, Denoti otomatis menyinkronkan catatan, perubahan, dan penghapusan antarperangkat terverifikasi.';
+      'Saat Anda masuk, Denoti otomatis menyinkronkan entri, perubahan, dan penghapusan di semua perangkat dengan akun yang sama.';
 
   @override
   String get authUnavailable => 'Fitur masuk belum dikonfigurasi di versi ini.';
@@ -130,51 +130,26 @@ class StringsId extends Strings {
       'Gagal mengakhiri sesi di server. Periksa koneksimu lalu coba lagi.';
 
   @override
-  String get authSessionHint =>
-      'Periksa status perangkat di akunmu. Untuk menambahkan perangkat baru, cocokkan kode di kedua layar.';
-
-  @override
   String get trustTitle => 'Perangkat tepercaya';
 
   @override
   String get trustStart => 'Coba hubungkan lagi';
 
   @override
-  String get trustIntro =>
-      'Perangkat pertamamu otomatis dipercaya. Untuk menambahkan perangkat lain, cocokkan kode di kedua perangkat.';
-
-  @override
   String get trustHere => 'Perangkat ini';
-
-  @override
-  String get trustWaiting => 'Menunggu konfirmasi';
 
   @override
   String get trustReady => 'Tepercaya';
 
   @override
-  String get trustCheck => 'Cocokkan kode';
-
-  @override
-  String get trustCodeInfo =>
-      'Buka bagian ini di perangkat lain dan pilih perangkat yang sedang kamu gunakan. Konfirmasikan hanya jika semua angka cocok.';
-
-  @override
-  String get trustMatch => 'Kode cocok';
-
-  @override
   String get trustRefresh => 'Muat ulang daftar';
-
-  @override
-  String get trustPending =>
-      'Konfirmasikan kode di perangkat tepercaya dalam 5 menit, lalu muat ulang daftar.';
 
   @override
   String get trustRevoke => 'Cabut akses';
 
   @override
   String get trustRevokeHint =>
-      'Sesi akan berakhir. Untuk terhubung kembali, kamu perlu mencocokkan kode lagi.';
+      'Akun di perangkat tersebut akan keluar. Entri lokal tetap tersimpan. Untuk menghubungkannya kembali, masuk lagi di perangkat tersebut.';
 
   @override
   String get trustReset => 'Ganti kunci perangkat';
@@ -203,14 +178,14 @@ class StringsId extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'Sinkronisasi belum dimulai. Masuk dengan akun yang sama di perangkat lain, muat ulang daftar dan cocokkan kode di kedua layar.';
+      'Masuk ke akun yang sama di perangkat lain. Sinkronisasi akan dimulai otomatis.';
+
+  @override
+  String get syncUpdateDevice => 'Perbarui dan buka Denoti di perangkat lain.';
 
   @override
   String get trustVaultError =>
       'Penyimpanan aman tidak tersedia. Buka kunci perangkat dan coba lagi.';
-
-  @override
-  String get trustLinked => 'Kode terverifikasi';
 
   @override
   String get trustSignOutHint =>
@@ -272,10 +247,6 @@ class StringsId extends Strings {
       'Denoti akan menyinkronkan bidang lama dan baru, tugas beserta pengulangan dan subtugas, catatan teks dan tautannya, suasana hati dan teks harian yang disimpan, serta pengatur waktu antarperangkat terverifikasi. Perubahan dan penghapusan juga disinkronkan.';
 
   @override
-  String get syncNewDevices =>
-      'Perangkat baru akan disinkronkan otomatis setelah kamu mengonfirmasi bahwa kodenya cocok.';
-
-  @override
   String get syncExcluded =>
       'Draf, rekaman, gambar, pelacak pribadi, data kesehatan, dan pengaturan keamanan tetap di perangkat ini.';
 
@@ -328,7 +299,7 @@ class StringsId extends Strings {
       'Server sinkronisasi belum diatur untuk versi ini.';
 
   @override
-  String get syncNeedsPeer => 'Hubungkan perangkat lain dan cocokkan kodenya.';
+  String get syncNeedsPeer => 'Menunggu perangkat lain';
 
   @override
   String get syncWaitingDelivery => 'Menunggu konfirmasi penerimaan';

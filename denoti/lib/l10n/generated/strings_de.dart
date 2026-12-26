@@ -72,7 +72,7 @@ class StringsDe extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Nach der Anmeldung synchronisiert Denoti Einträge, Änderungen und Löschungen automatisch zwischen bestätigten Geräten.';
+      'Nach der Anmeldung synchronisiert Denoti Einträge, Änderungen und Löschungen automatisch zwischen Geräten mit demselben Konto.';
 
   @override
   String get authUnavailable =>
@@ -132,51 +132,26 @@ class StringsDe extends Strings {
       'Die Sitzung auf dem Server konnte nicht beendet werden. Prüfe deine Verbindung und versuche es erneut.';
 
   @override
-  String get authSessionHint =>
-      'Prüfe den Gerätestatus in deinem Konto. Um ein neues Gerät hinzuzufügen, vergleiche die Codes auf beiden Bildschirmen.';
-
-  @override
   String get trustTitle => 'Vertrauenswürdige Geräte';
 
   @override
   String get trustStart => 'Erneut verbinden';
 
   @override
-  String get trustIntro =>
-      'Dein erstes Gerät gilt automatisch als vertrauenswürdig. Vergleiche bei jedem weiteren Gerät den Code auf beiden Geräten.';
-
-  @override
   String get trustHere => 'Dieses Gerät';
-
-  @override
-  String get trustWaiting => 'Bestätigung ausstehend';
 
   @override
   String get trustReady => 'Vertrauenswürdig';
 
   @override
-  String get trustCheck => 'Code vergleichen';
-
-  @override
-  String get trustCodeInfo =>
-      'Öffne diesen Bereich auf dem anderen Gerät und wähle das aktuelle Gerät aus. Bestätige nur, wenn alle Ziffern übereinstimmen.';
-
-  @override
-  String get trustMatch => 'Codes stimmen überein';
-
-  @override
   String get trustRefresh => 'Liste aktualisieren';
-
-  @override
-  String get trustPending =>
-      'Bestätige den Code innerhalb von 5 Minuten auf einem vertrauenswürdigen Gerät und aktualisiere dann die Liste.';
 
   @override
   String get trustRevoke => 'Zugriff entziehen';
 
   @override
   String get trustRevokeHint =>
-      'Die Sitzung wird beendet. Um das Gerät erneut zu verbinden, musst du die Codes noch einmal vergleichen.';
+      'Das Gerät wird abgemeldet. Lokale Einträge bleiben erhalten. Melde dich dort erneut an, um die Verbindung wiederherzustellen.';
 
   @override
   String get trustReset => 'Geräteschlüssel ändern';
@@ -205,14 +180,15 @@ class StringsDe extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'Der Abgleich hat noch nicht begonnen. Melde dich auf dem anderen Gerät mit demselben Konto an, aktualisiere die Liste und vergleiche die Codes auf beiden Geräten.';
+      'Melde dich auf einem anderen Gerät mit demselben Konto an. Die Synchronisierung startet automatisch.';
+
+  @override
+  String get syncUpdateDevice =>
+      'Aktualisiere und öffne Denoti auf dem anderen Gerät.';
 
   @override
   String get trustVaultError =>
       'Der sichere Speicher ist nicht verfügbar. Entsperre dein Gerät und versuche es erneut.';
-
-  @override
-  String get trustLinked => 'Code überprüft';
 
   @override
   String get trustSignOutHint =>
@@ -274,10 +250,6 @@ class StringsDe extends Strings {
       'Denoti synchronisiert bestehende und neue Bereiche, Aufgaben mit Wiederholungen und Teilaufgaben, Textnotizen mit Verknüpfungen, gespeicherte Tagesstimmungen und Texte sowie Timer zwischen verifizierten Geräten. Änderungen und Löschungen werden ebenfalls übertragen.';
 
   @override
-  String get syncNewDevices =>
-      'Sobald du die Übereinstimmung der Codes bestätigst, werden neue Geräte automatisch synchronisiert.';
-
-  @override
   String get syncExcluded =>
       'Entwürfe, Aufnahmen, Zeichnungen, private Tracker, Gesundheitsdaten und Sicherheitseinstellungen bleiben auf diesem Gerät.';
 
@@ -330,8 +302,7 @@ class StringsDe extends Strings {
       'Für diese Version ist kein Synchronisierungsserver eingerichtet.';
 
   @override
-  String get syncNeedsPeer =>
-      'Verbinde ein weiteres Gerät und vergleiche die Codes.';
+  String get syncNeedsPeer => 'Warten auf ein weiteres Gerät';
 
   @override
   String get syncWaitingDelivery => 'Warten auf Zustellbestätigung';

@@ -73,7 +73,7 @@ class StringsTh extends Strings {
 
   @override
   String get authLocalInfo =>
-      'เมื่อคุณลงชื่อเข้าใช้ Denoti จะซิงค์การเพิ่ม แก้ไข และลบบันทึกระหว่างอุปกรณ์ที่ยืนยันแล้วโดยอัตโนมัติ';
+      'เมื่อเข้าสู่ระบบ Denoti จะซิงค์บันทึก การแก้ไข และการลบระหว่างอุปกรณ์ที่ใช้บัญชีเดียวกันโดยอัตโนมัติ';
 
   @override
   String get authUnavailable => 'เวอร์ชันนี้ยังไม่ได้ตั้งค่าการลงชื่อเข้าใช้';
@@ -131,51 +131,26 @@ class StringsTh extends Strings {
       'สิ้นสุดเซสชันบนเซิร์ฟเวอร์ไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
 
   @override
-  String get authSessionHint =>
-      'ตรวจสอบสถานะอุปกรณ์ในบัญชีของคุณ หากต้องการเพิ่มอุปกรณ์ใหม่ ให้เปรียบเทียบรหัสบนหน้าจอทั้งสองเครื่อง';
-
-  @override
   String get trustTitle => 'อุปกรณ์ที่เชื่อถือได้';
 
   @override
   String get trustStart => 'ลองเชื่อมต่ออีกครั้ง';
 
   @override
-  String get trustIntro =>
-      'อุปกรณ์เครื่องแรกจะได้รับความเชื่อถือโดยอัตโนมัติ หากต้องการเพิ่มเครื่องอื่น ให้เทียบรหัสบนอุปกรณ์ทั้งสองเครื่อง';
-
-  @override
   String get trustHere => 'อุปกรณ์นี้';
-
-  @override
-  String get trustWaiting => 'รอการยืนยัน';
 
   @override
   String get trustReady => 'เชื่อถือแล้ว';
 
   @override
-  String get trustCheck => 'เทียบรหัส';
-
-  @override
-  String get trustCodeInfo =>
-      'เปิดส่วนนี้ในอุปกรณ์อีกเครื่องแล้วเลือกเครื่องที่กำลังใช้อยู่ ยืนยันเมื่อตัวเลขทุกหลักตรงกันเท่านั้น';
-
-  @override
-  String get trustMatch => 'รหัสตรงกัน';
-
-  @override
   String get trustRefresh => 'รีเฟรชรายการ';
-
-  @override
-  String get trustPending =>
-      'ยืนยันรหัสบนอุปกรณ์ที่เชื่อถือได้ภายใน 5 นาที แล้วรีเฟรชรายการ';
 
   @override
   String get trustRevoke => 'เพิกถอนสิทธิ์เข้าถึง';
 
   @override
   String get trustRevokeHint =>
-      'เซสชันจะสิ้นสุดลง หากต้องการเชื่อมต่ออีกครั้ง คุณจะต้องเทียบรหัสใหม่';
+      'อุปกรณ์นั้นจะออกจากระบบ แต่บันทึกในเครื่องจะยังอยู่ หากต้องการเชื่อมต่ออีกครั้ง ให้เข้าสู่ระบบบนอุปกรณ์นั้นอีกครั้ง';
 
   @override
   String get trustReset => 'เปลี่ยนคีย์อุปกรณ์';
@@ -204,14 +179,14 @@ class StringsTh extends Strings {
 
   @override
   String get syncAwaitingPair =>
-      'การซิงค์ยังไม่เริ่ม ลงชื่อเข้าใช้บัญชีเดียวกันบนอุปกรณ์อีกเครื่อง รีเฟรชรายการ แล้วเปรียบเทียบรหัสบนทั้งสองหน้าจอ';
+      'เข้าสู่ระบบด้วยบัญชีเดียวกันบนอุปกรณ์อื่น ระบบจะเริ่มซิงค์โดยอัตโนมัติ';
+
+  @override
+  String get syncUpdateDevice => 'อัปเดตและเปิด Denoti บนอุปกรณ์อื่น';
 
   @override
   String get trustVaultError =>
       'พื้นที่จัดเก็บข้อมูลที่ปลอดภัยไม่พร้อมใช้งาน โปรดปลดล็อกอุปกรณ์แล้วลองอีกครั้ง';
-
-  @override
-  String get trustLinked => 'เทียบรหัสแล้ว';
 
   @override
   String get trustSignOutHint =>
@@ -273,10 +248,6 @@ class StringsTh extends Strings {
       'Denoti จะซิงค์หมวดหมู่เดิมและใหม่ งานที่มีการทำซ้ำและงานย่อย โน้ตข้อความและลิงก์ อารมณ์และข้อความรายวันที่บันทึกไว้ รวมถึงตัวจับเวลาระหว่างอุปกรณ์ที่ยืนยันแล้ว การแก้ไขและการลบจะซิงค์ด้วย';
 
   @override
-  String get syncNewDevices =>
-      'อุปกรณ์ใหม่จะซิงค์โดยอัตโนมัติเมื่อคุณยืนยันว่ารหัสตรงกัน';
-
-  @override
   String get syncExcluded =>
       'แบบร่าง เสียงบันทึก ภาพวาด ตัวติดตามส่วนตัว ข้อมูลสุขภาพและการตั้งค่าความปลอดภัยจะอยู่ในอุปกรณ์นี้เท่านั้น';
 
@@ -328,7 +299,7 @@ class StringsTh extends Strings {
       'แอปเวอร์ชันนี้ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์ซิงค์';
 
   @override
-  String get syncNeedsPeer => 'เชื่อมต่ออุปกรณ์อีกเครื่องแล้วเทียบรหัส';
+  String get syncNeedsPeer => 'กำลังรออุปกรณ์อื่น';
 
   @override
   String get syncWaitingDelivery => 'กำลังรอการยืนยันว่าได้รับแล้ว';

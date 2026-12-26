@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
@@ -25,10 +26,9 @@ class JournalTabs extends StatelessWidget {
     return Platform.isIOS ? _iosHeight + safe : 64 + math.max(safe, 14);
   }
 
-  static const double _fadeHeight = 24;
-
+  // Trailing space inside scroll views keeps the final action reachable.
   static double contentInset(BuildContext context) =>
-      bottomExtent(context) + _fadeHeight;
+      bottomExtent(context) + 24;
 
   // Widget keys identify destinations independently of their display order.
   static const items = [
@@ -41,33 +41,19 @@ class JournalTabs extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        IgnorePointer(
-          child: Container(
-            height: _fadeHeight,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [p.background.withValues(alpha: 0), p.background],
-              ),
-            ),
-          ),
-        ),
-        // The opaque area also intercepts taps in the margins of the pill.
-        ColoredBox(
-          key: const ValueKey('tabs-background'),
-          color: p.background,
-          child: _bar(context, p),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Listener(
+    // Keep taps off controls behind the menu without painting over the list.
+    behavior: HitTestBehavior.opaque,
+    child: _bar(context, context.palette),
+  );
+
+  Widget _glass(Widget child) => ClipRRect(
+    borderRadius: BorderRadius.circular(34),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+      child: child,
+    ),
+  );
 
   Widget _bar(BuildContext context, AppTheme p) {
     if (Platform.isIOS) {
@@ -97,64 +83,67 @@ class JournalTabs extends StatelessWidget {
               borderRadius: BorderRadius.circular(34),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: p.light ? .12 : .35),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+                  color: Colors.black.withValues(alpha: p.light ? .12 : .22),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
-            child: Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                border: Border.all(color: p.border),
-                color: p.surface,
-                borderRadius: BorderRadius.circular(34),
-              ),
-              child: Row(
-                children: List.generate(labels.length, (i) {
-                  final active = i == selected;
-                  final tint = active ? p.accent : p.muted;
-                  return Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: active,
-                      label: labels[i],
-                      child: Tooltip(
-                        message: labels[i],
-                        excludeFromSemantics: true,
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: InkWell(
-                            key: ValueKey(items[i].key),
-                            borderRadius: BorderRadius.circular(28),
-                            onTap: () => onSelect(i),
-                            child: AnimatedContainer(
-                              duration: MediaQuery.disableAnimationsOf(context)
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 200),
-                              curve: Curves.easeOutCubic,
-                              height: 48,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(28),
-                                color: active
-                                    ? p.softAccent
-                                    : Colors.transparent,
-                              ),
-                              child: ExcludeSemantics(
-                                child: Icon(
-                                  items[i].icon,
-                                  size: 25,
-                                  color: tint,
+            child: _glass(
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  border: Border.all(color: p.border),
+                  color: p.surface.withValues(alpha: .76),
+                  borderRadius: BorderRadius.circular(34),
+                ),
+                child: Row(
+                  children: List.generate(labels.length, (i) {
+                    final active = i == selected;
+                    final tint = active ? p.accent : p.muted;
+                    return Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: active,
+                        label: labels[i],
+                        child: Tooltip(
+                          message: labels[i],
+                          excludeFromSemantics: true,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              key: ValueKey(items[i].key),
+                              borderRadius: BorderRadius.circular(28),
+                              onTap: () => onSelect(i),
+                              child: AnimatedContainer(
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                height: 48,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(28),
+                                  color: active
+                                      ? p.softAccent
+                                      : Colors.transparent,
+                                ),
+                                child: ExcludeSemantics(
+                                  child: Icon(
+                                    items[i].icon,
+                                    size: 25,
+                                    color: tint,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  }),
+                ),
               ),
             ),
           ),

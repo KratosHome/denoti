@@ -61,6 +61,16 @@ private final class DenotiTabs: NSObject, FlutterPlatformView, UITabBarDelegate 
     super.init()
     bar.delegate = self
     bar.itemPositioning = .fill
+    if #available(iOS 26.0, *) {
+      // Liquid Glass draws its own capsule. Keep the enclosing view clear.
+      let appearance = UITabBarAppearance()
+      appearance.configureWithTransparentBackground()
+      appearance.shadowColor = .clear
+      bar.standardAppearance = appearance
+      bar.scrollEdgeAppearance = appearance
+      bar.backgroundColor = .clear
+      bar.isOpaque = false
+    }
     update(args)
     channel.setMethodCallHandler { [weak self] call, result in
       guard call.method == "update" else { result(FlutterMethodNotImplemented); return }

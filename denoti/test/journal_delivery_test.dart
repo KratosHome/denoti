@@ -508,6 +508,66 @@ Future<void> _withPeers(
 
 void main() {
   test(
+    'Same device IDs renegotiate support and drain encrypted area history in both directions',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2026, 12, 21);
+      const blank = (mood: null, note: '');
+      const sport = AreaEntry(
+        scale: AreaScale.faces,
+        note: 'Walk',
+        duration: 37,
+        walk: true,
+      );
+      mac.store.saveDay(day, blank, {'sport': sport});
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(
+        () =>
+            net.sockets.length == 2 &&
+            clients.every((p) => !p.channel.status.value.busy),
+      );
+      expect(phone.store.readBetween(day, day), isEmpty);
+      expect(mac.channel.sync.pendingCount, 0);
+      for (final peer in clients) {
+        final old = net.devices[peer.id]!;
+        net.devices[peer.id] = TrustDevice(
+          id: old.id,
+          publicKey: old.publicKey,
+          platform: old.platform,
+          trusted: true,
+          areaEntries: true,
+        );
+      }
+      // Capabilities change the approved roster, so existing routes must
+      // be replaced even when device IDs and keys stay the same.
+      final socket = net.sockets[mac.id];
+      for (final peer in clients) {
+        peer.channel.resume();
+      }
+      await _until(
+        () => phone.store.readAreasBetween(day, day)[day]?['sport'] == sport,
+      );
+      expect(net.sockets[mac.id], isNot(same(socket)));
+      final edited = sport.copyWith(duration: 54, note: 'Walk home');
+      phone.store.saveDay(day, blank, {'sport': edited});
+      await _until(
+        () => mac.store.readAreasBetween(day, day)[day]?['sport'] == edited,
+      );
+      await _until(
+        () => clients.every(
+          (p) =>
+              p.channel.sync.pendingCount == 0 &&
+              p.channel.sync.settlementCount == 0,
+        ),
+      );
+      expect(mac.channel.sync.conflicts, isEmpty);
+      expect(phone.channel.sync.conflicts, isEmpty);
+    }),
+  );
+
+  test(
     'Two account sign-ins discover each other and exchange both journals without a code',
     () => HttpOverrides.runWithHttpOverrides(() async {
       final network = _Network();

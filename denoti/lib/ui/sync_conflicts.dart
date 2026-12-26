@@ -154,33 +154,52 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'mood' => s.mood,
   'note' => s.areaNote,
   'timer' => s.workTimer,
+  'duration' => s.duration,
+  'walk' => s.walk,
+  'rating' => s.statsRatings,
+  'metric' => s.metricName,
+  'fields' || 'answers' => s.areaFieldsTitle,
+  'order' => s.areas,
+  'deleted' when conflict.kind == 'areaClosure' => s.areaClosedToday,
   _ => s.syncEntry,
 };
 
-String _title(Strings s, SyncConflict conflict) => conflict.title.trim().isEmpty
-    ? '${s.syncEntry} · ${_shortId(conflict.recordId)}'
-    : conflict.title;
+String _areaLabel(Strings s, JournalSync sync, String id) {
+  final title = sync.referenceTitle('area', id);
+  if (title != null && title != id) return title;
+  return switch (id) {
+    'work' => s.work,
+    'sport' => s.sport,
+    'sleep' => s.sleep,
+    _ => _shortId(id),
+  };
+}
+
+String _title(Strings s, JournalSync sync, SyncConflict conflict) {
+  if (conflict.kind == 'areaOrder') return s.areas;
+  if (conflict.areaRef case final ref?) {
+    final name = _areaLabel(s, sync, ref);
+    final day = DateTime.tryParse(conflict.title);
+    return day == null
+        ? name
+        : '$name · ${DateFormat.yMMMd(s.localeName).format(day)}';
+  }
+  return conflict.title.trim().isEmpty
+      ? '${s.syncEntry} · ${_shortId(conflict.recordId)}'
+      : conflict.title;
+}
 
 String _displayValue(
   BuildContext context,
   JournalSync sync,
-  String field,
+  SyncConflict conflict,
   String text,
 ) {
   final s = Strings.of(context);
-  String reference(String kind, String id) {
-    if (kind == 'area') {
-      final title = sync.referenceTitle(kind, id);
-      if (title != null && title != id) return title;
-      return switch (id) {
-        'work' => s.work,
-        'sport' => s.sport,
-        'sleep' => s.sleep,
-        _ => _shortId(id),
-      };
-    }
-    return sync.referenceTitle(kind, id) ?? _shortId(id);
-  }
+  final field = conflict.field;
+  String reference(String kind, String id) => kind == 'area'
+      ? _areaLabel(s, sync, id)
+      : sync.referenceTitle(kind, id) ?? _shortId(id);
 
   String time(int minutes) =>
       TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
@@ -217,6 +236,43 @@ String _displayValue(
 
   try {
     switch (field) {
+      case 'rating':
+        final value = jsonDecode(text) as Map;
+        final rating = value['rating'] as int?;
+        if (rating == null) return s.syncCleared;
+        return ratingLabel(
+          s,
+          AreaScale.values.byName(value['scale'] as String),
+          rating,
+          areaId: conflict.areaRef,
+        );
+      case 'duration':
+        return '$text ${conflict.areaRef == 'sleep' ? s.hours : s.minutes}';
+      case 'metric':
+        final value = jsonDecode(text) as Map;
+        if (value['metric'] == null) return s.syncCleared;
+        return "${value['field']} ${value['metric']} ${value['unit']}".trim();
+      case 'fields' || 'answers':
+        final definitions = field == 'fields';
+        final raw = jsonDecode(text);
+        final items = definitions
+            ? (raw['fields'] as List? ?? [])
+            : raw as List;
+        final lines = <String>[];
+        if (definitions && raw['field'] != '') {
+          lines.add("${raw['field']} ${raw['unit']}".trim());
+        }
+        for (final item in items.cast<Map<String, dynamic>>()) {
+          final answer = definitions ? null : AreaAnswer.fromJson(item);
+          final f = answer?.field ?? AreaField.fromJson(item);
+          final value = answer == null
+              ? fieldKindTitle(s, f.kind)
+              : f.kind == AreaFieldKind.yesNo
+              ? (answer.value == 'yes' ? s.areaYes : s.areaNo)
+              : answer.value;
+          lines.add('${fieldTitle(s, f)} · $value ${fieldUnit(s, f)}'.trim());
+        }
+        return lines.isEmpty ? s.syncCleared : lines.join('\n');
       case 'limit':
         return ruleSummary(
           s,
@@ -237,15 +293,22 @@ String _displayValue(
         return reference(field, text);
       case 'day':
         return date(text);
-      case 'visible' || 'pinned':
+      case 'visible' || 'pinned' || 'walk':
         return text == '1' ? s.areaYes : s.areaNo;
-      case 'tasks' || 'days' || 'areas' || 'schedules' || 'exceptions':
+      case 'tasks' ||
+          'days' ||
+          'areas' ||
+          'order' ||
+          'schedules' ||
+          'exceptions':
         final values = jsonDecode(text) as List;
         if (values.isEmpty) return s.syncCleared;
         return values
             .map((item) {
               if (field == 'days') return date(item as String);
-              if (field == 'areas') return reference('area', item as String);
+              if (field == 'areas' || field == 'order') {
+                return reference('area', item as String);
+              }
               final row = item as List;
               if (field == 'tasks') {
                 final label = reference('plan', row.first as String);
@@ -281,6 +344,9 @@ Widget _value(
 ) {
   final s = Strings.of(context);
   final text = variant.value;
+  if (conflict.field == 'deleted' && conflict.kind == 'areaClosure') {
+    return Text(text == '1' ? s.areaReopenToday : s.areaCloseToday);
+  }
   if (conflict.field == 'deleted') {
     return text == '1'
         ? Text(s.syncRemoved, style: TextStyle(color: context.palette.danger))
@@ -298,7 +364,7 @@ Widget _value(
       semanticLabel: icon.$2,
     );
   }
-  final label = _displayValue(context, sync, conflict.field, text);
+  final label = _displayValue(context, sync, conflict, text);
   return Text(label, style: const TextStyle(fontWeight: FontWeight.w600));
 }
 
@@ -341,7 +407,7 @@ class _ConflictPageState extends State<_ConflictPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              Text(_title(s, conflict), style: _heading),
+              Text(_title(s, widget.sync, conflict), style: _heading),
               Text(
                 _field(s, conflict),
                 style: TextStyle(color: context.palette.muted),
@@ -492,7 +558,7 @@ class _ConflictPageState extends State<_ConflictPage> {
         children: [
           Semantics(
             header: true,
-            child: Text(_title(s, conflict), style: _heading),
+            child: Text(_title(s, widget.sync, conflict), style: _heading),
           ),
           Text(
             _field(s, conflict),

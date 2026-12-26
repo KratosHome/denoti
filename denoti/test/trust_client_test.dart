@@ -41,6 +41,7 @@ class _Service {
           String? auth,
           String? features,
           String? account,
+          String? areaEntries,
           Object? body,
         })
       >[];
@@ -52,6 +53,7 @@ class _Service {
       auth: request.headers.value('authorization'),
       features: request.headers.value('X-Denoti-Sync-Features'),
       account: request.headers.value('X-Denoti-Account-Sync'),
+      areaEntries: request.headers.value('X-Denoti-Area-Entries'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
     final out = request.response..statusCode = status;
@@ -226,6 +228,7 @@ void main() {
     expect(peer.publicKey, _macKey);
     expect(peer.trusted, isFalse);
     expect(peer.appRules, isFalse);
+    expect(peer.areaEntries, isFalse);
     s.status = 204;
     await s.api.enroll(_token, _phoneKey);
     await s.api.approve(_token, peer);
@@ -233,6 +236,8 @@ void main() {
     await s.api.deleteProfile(_token);
     expect(s.calls.map((c) => c.auth), everyElement('Bearer $_token'));
     expect(s.calls.first.features, 'app-rules-v1');
+    expect(s.calls.first.areaEntries, 'v1');
+    expect(s.calls.skip(1).map((c) => c.areaEntries), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.features), everyElement(isNull));
     expect(s.calls.map((c) => '${c.method} ${c.url}'), [
       'GET /v1/trust',
@@ -281,6 +286,21 @@ void main() {
         ],
       };
       expect((await s.api.devices(_token)).single.appRules, value);
+      s.response = {
+        'devices': [
+          {
+            ..._device,
+            'trusted': true,
+            'appRules': !value,
+            'accountSync': true,
+            'areaEntries': value,
+          },
+        ],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.areaEntries, value);
+      expect(device.appRules, !value);
+      expect(device.accountSync, isTrue);
     }
     for (final fields in [
       {'appRules': null},
@@ -289,6 +309,10 @@ void main() {
       {'accountSync': 'true'},
       {'accountSync': true}, // A pending device cannot advertise.
       {'accountSync': null},
+      {'areaEntries': null},
+      {'areaEntries': 1},
+      {'areaEntries': 'true'},
+      {'areaEntries': true},
       {'unexpected': true},
       {'appRules': true, 'unexpected': true},
     ]) {

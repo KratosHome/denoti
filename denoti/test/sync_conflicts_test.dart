@@ -116,6 +116,36 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets(
+    'Area conflicts show readable ratings and answers instead of JSON',
+    (t) async {
+      final sync = _Sync()
+        ..conflicts = [
+          _conflict(
+            'rating',
+            '{"scale":"points","rating":4}',
+            '{"scale":"points","rating":2}',
+            kind: 'areaEntry',
+          ),
+          _conflict(
+            'answers',
+            '[]',
+            '[{"field":{"id":"pages","name":"Сторінки","kind":"number","unit":"шт."},"value":"12"}]',
+            kind: 'areaEntry',
+          ),
+        ];
+      final s = await t.open(sync);
+      await t.pressConflict(_key('conflicts'));
+      expect(find.text('4 / 5'), findsOneWidget);
+      expect(find.text('2 / 5'), findsOneWidget);
+      await t.pressConflict(_key('choose-rating-remote'));
+      await t.pressConflict(_key('confirm'));
+      expect(find.text(s.areaFieldsTitle), findsOneWidget);
+      expect(find.text('Сторінки · 12 шт.'), findsOneWidget);
+      expect(find.textContaining('"field"'), findsNothing);
+    },
+  );
+
   testWidgets('Conflicting colors and linked tasks show labels and titles', (
     t,
   ) async {

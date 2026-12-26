@@ -10,10 +10,36 @@ const _watchedTables = {
   'note': ['notes', 'note_days', 'note_areas', 'note_tasks'],
   'day': ['entries'],
   'timer': ['work_timers'],
+  'areaFields': ['areas'],
+  'areaOrder': ['areas'],
+  'areaEntry': ['area_entries'],
+  'areaClosure': ['area_closures'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
 const _badSnapshot = FormatException('Invalid journal snapshot');
+
+// Each optional family has independent targets and sealed packets. Clients
+// which cannot decode a family must still be able to drain the other queues.
+enum _PeerFeature {
+  rules('rule', {'appRule'}),
+  areas('area', {'areaFields', 'areaOrder', 'areaEntry', 'areaClosure'});
+
+  const _PeerFeature(this.table, this.kinds);
+  final String table;
+  final Set<String> kinds;
+  String get targets => 'sync_${table}_targets';
+  String get packets => 'sync_${table}_packets';
+  String get sqlKinds => kinds.map((kind) => "'$kind'").join(',');
+
+  bool supported(JournalSync sync, String peer) => switch (this) {
+    rules => sync._supportsAppRules(peer),
+    areas => sync._areaSupport?.call(peer) ?? false,
+  };
+
+  static _PeerFeature? forKind(String kind) =>
+      values.where((feature) => feature.kinds.contains(kind)).firstOrNull;
+}
 
 typedef _StoredItem = ({
   JournalRecord record,
@@ -51,6 +77,7 @@ class _ExchangeData {
 
   void _schema() {
     store._ensurePlanColors();
+    db.execute(_areaClosuresSchema);
     db.execute('''
       CREATE TABLE IF NOT EXISTS sync_consent(
         scope TEXT PRIMARY KEY, dirty INTEGER NOT NULL DEFAULT 0
@@ -74,13 +101,6 @@ class _ExchangeData {
       CREATE TABLE IF NOT EXISTS sync_targets(
         scope TEXT NOT NULL, peer TEXT NOT NULL, PRIMARY KEY(scope,peer)
       ) WITHOUT ROWID;
-      CREATE TABLE IF NOT EXISTS sync_rule_targets(
-        scope TEXT NOT NULL, peer TEXT NOT NULL, PRIMARY KEY(scope,peer),
-        FOREIGN KEY(scope,peer) REFERENCES sync_targets(scope,peer) ON DELETE CASCADE
-      ) WITHOUT ROWID;
-      CREATE TABLE IF NOT EXISTS sync_rule_packets(
-        sequence INTEGER PRIMARY KEY REFERENCES sync_pending(sequence) ON DELETE CASCADE
-      );
       CREATE TABLE IF NOT EXISTS sync_known(
         scope TEXT NOT NULL, peer TEXT NOT NULL, record_id TEXT NOT NULL,
         PRIMARY KEY(scope,peer,record_id)
@@ -100,6 +120,17 @@ class _ExchangeData {
         PRIMARY KEY(scope,peer,transfer,position)
       ) WITHOUT ROWID;
     ''');
+    for (final feature in _PeerFeature.values) {
+      db.execute('''
+      CREATE TABLE IF NOT EXISTS ${feature.targets}(
+        scope TEXT NOT NULL, peer TEXT NOT NULL, PRIMARY KEY(scope,peer),
+        FOREIGN KEY(scope,peer) REFERENCES sync_targets(scope,peer) ON DELETE CASCADE
+      ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS ${feature.packets}(
+        sequence INTEGER PRIMARY KEY REFERENCES sync_pending(sequence) ON DELETE CASCADE
+      );
+      ''');
+    }
   }
 
   void activate({required bool waitForPeer}) {
@@ -158,17 +189,20 @@ class _ExchangeData {
         scope,
       ]);
       if (enableQueue) _allowQueue();
+      final masks = <String, int>{};
       for (final entry in _watchedTables.entries) {
-        final bit = _bit(entry.key);
         for (final table in entry.value) {
-          for (final action in ['INSERT', 'UPDATE', 'DELETE']) {
-            db.execute('''
+          masks[table] = (masks[table] ?? 0) | _bit(entry.key);
+        }
+      }
+      for (final MapEntry(key: table, value: mask) in masks.entries) {
+        for (final action in ['INSERT', 'UPDATE', 'DELETE']) {
+          db.execute('''
             CREATE TEMP TRIGGER IF NOT EXISTS denoti_${table}_$action AFTER $action ON main.$table
             BEGIN
-              UPDATE sync_consent SET dirty=dirty | $bit WHERE (dirty & $bit)=0;
+              UPDATE sync_consent SET dirty=dirty | $mask WHERE (dirty & $mask)<>$mask;
             END
           ''');
-          }
         }
       }
       db.execute('UPDATE sync_consent SET dirty=? WHERE scope=?', [
@@ -327,9 +361,7 @@ class _ExchangeData {
         journalFields.keys.toList().indexOf(state.kind),
       ],
     );
-    final targets = state.kind == 'appRule'
-        ? 'sync_rule_targets'
-        : 'sync_targets';
+    final targets = _PeerFeature.forKind(state.kind)?.targets ?? 'sync_targets';
     db.execute(
       '''
       INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
@@ -350,6 +382,9 @@ class _ExchangeData {
         yield SyncConflict(
           recordId: item.record.id,
           kind: item.record.kind,
+          areaRef: _PeerFeature.areas.kinds.contains(item.record.kind)
+              ? item.values['area']
+              : null,
           field: field,
           title:
               item.values['title'] ??
@@ -438,6 +473,10 @@ class _ExchangeData {
         'note' => readNotes(),
         'day' => readDays(),
         'timer' => readTimers(),
+        'areaFields' => readAreaFields(),
+        'areaOrder' => readAreaOrder(),
+        'areaEntry' => readAreaEntries(),
+        'areaClosure' => readAreaClosures(),
         _ => throw _badSnapshot,
       };
       final previous = {
@@ -475,6 +514,14 @@ class _ExchangeData {
         // A note and a day require at least one non-empty field. Concurrent
         // clears must remain independent versions, not form an empty record.
         if (values != null && old != null) {
+          if (kind == 'areaEntry' && clearsAreaEntry(old.values, values)) {
+            // One surviving value protects against parallel clears. Keep
+            // unrelated unchanged fields out of the edit's conflict set.
+            final keep = _entryContent.firstWhere(
+              (f) => _hasEntryValue(f, values[f]),
+            );
+            patch[keep] = values[keep];
+          }
           if (kind == 'note' &&
               [
                 'title',
@@ -492,6 +539,7 @@ class _ExchangeData {
         final stable =
             kind == 'day' ||
             kind == 'timer' ||
+            _PeerFeature.areas.kinds.contains(kind) ||
             kind == 'area' && _publicAreas.contains(key);
         final id =
             old?.record.id ??
@@ -555,28 +603,37 @@ class _ExchangeData {
     db.execute('DELETE FROM sync_pending WHERE $_automatic', route);
   }
 
-  bool _hadRules(String peer) => db.select(
-    'SELECT 1 FROM sync_rule_targets WHERE scope=? AND peer=?',
+  bool _hasTarget(_PeerFeature feature, String peer) => db.select(
+    'SELECT 1 FROM ${feature.targets} WHERE scope=? AND peer=?',
     [scope, peer],
   ).isNotEmpty;
 
-  // A legacy reader cannot ACK this record kind. Cancel only rule traffic,
-  // preserving ordinary changes and any interrupted journal transfers.
-  void _retireRules(String peer) {
-    db.execute('DELETE FROM sync_rule_targets WHERE scope=? AND peer=?', [
+  void retireUnsupported(String peer) {
+    for (final feature in _PeerFeature.values) {
+      if (!feature.supported(owner, peer) && _hasTarget(feature, peer)) {
+        owner._commit(() => _retire(feature, peer));
+      }
+    }
+  }
+
+  // Cancel just this family's pending transfers, including any staged
+  // fragments, without disturbing other jobs for the same destination.
+  void _retire(_PeerFeature feature, String peer) {
+    db.execute('DELETE FROM ${feature.targets} WHERE scope=? AND peer=?', [
       scope,
       peer,
     ]);
     db.execute(
       '''
       DELETE FROM sync_jobs WHERE scope=?1 AND peer=?2 AND record_id IN
-        (SELECT record_id FROM sync_items WHERE scope=?1 AND kind='appRule')
+        (SELECT record_id FROM sync_items WHERE scope=?1 AND kind IN (${feature.sqlKinds}))
     ''',
       [scope, peer],
     );
-    const packets = '''
+    final packets =
+        '''
       profile_id=? AND local_device_id=? AND device_id=?
-      AND sequence IN (SELECT sequence FROM sync_rule_packets)
+      AND sequence IN (SELECT sequence FROM ${feature.packets})
     ''';
     final route = [owner.profileId, deviceId, peer];
     if (queuedDelivery) {
@@ -589,11 +646,7 @@ class _ExchangeData {
     db.execute('DELETE FROM sync_pending WHERE $packets', route);
   }
 
-  void _seed(
-    Set<String> peers,
-    Set<String> expiredPeers,
-    Set<String> rulePeers,
-  ) {
+  void _seed(Set<String> peers, Set<String> expiredPeers) {
     for (final peer in peers) {
       if (!isJournalId(peer) || peer == deviceId) throw _badSnapshot;
       db.execute('INSERT OR IGNORE INTO sync_targets(scope,peer) VALUES(?,?)', [
@@ -602,31 +655,36 @@ class _ExchangeData {
       ]);
       final first = db.updatedRows != 0;
       final expired = expiredPeers.contains(peer);
-      final supportsRules = rulePeers.contains(peer);
-      if (supportsRules) {
-        db.execute(
-          'INSERT OR IGNORE INTO sync_rule_targets(scope,peer) VALUES(?,?)',
-          [scope, peer],
+      final include = <String>[];
+      if (first || expired) {
+        include.add(
+          "i.kind NOT IN (${_PeerFeature.values.map((f) => f.sqlKinds).join(',')})",
         );
       }
-      // An upgraded device needs its rules, not a second copy of its journal.
-      final upgraded = supportsRules && db.updatedRows != 0;
-      if (first || expired || upgraded) {
+      for (final feature in _PeerFeature.values) {
+        if (!feature.supported(owner, peer)) continue;
         db.execute(
-          '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
-            SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
-            (CASE WHEN i.kind='appRule' THEN ?3 ELSE ?4 END) AND
-            (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
-              SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=?1 AND k.record_id=i.record_id
-            ))''',
-          [peer, scope, supportsRules ? 1 : 0, first || expired ? 1 : 0],
+          'INSERT OR IGNORE INTO ${feature.targets}(scope,peer) VALUES(?,?)',
+          [scope, peer],
         );
-        // The jobs and cancellation IDs must either both commit or both
-        // roll back. Do not reset incoming fragments or delivery receipts.
-        if (expired) {
-          if (pending(peer) == 0) throw StateError('Missing sync baseline');
-          _replacePackets(peer);
+        if (db.updatedRows != 0 || expired) {
+          include.add('i.kind IN (${feature.sqlKinds})');
         }
+      }
+      // Upgrading a peer seeds only the newly supported categories.
+      if (include.isEmpty) continue;
+      db.execute(
+        '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
+          SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
+          (${include.join(' OR ')}) AND
+          (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
+            SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=?1 AND k.record_id=i.record_id
+          ))''',
+        [peer, scope],
+      );
+      if (expired) {
+        if (pending(peer) == 0) throw StateError('Missing sync baseline');
+        _replacePackets(peer);
       }
     }
   }
@@ -639,18 +697,21 @@ class _ExchangeData {
 
   Future<void> _prepare(int generation) async {
     final peers = owner._peers().toSet();
-    final rulePeers = peers.where(owner._supportsAppRules).toSet();
     owner._commit(() {
       if (!_consented()) throw StateError('Sync disabled');
-      for (final peer in peers.difference(rulePeers)) {
-        if (_hadRules(peer)) _retireRules(peer);
+      for (final peer in peers) {
+        for (final feature in _PeerFeature.values) {
+          if (!feature.supported(owner, peer) && _hasTarget(feature, peer)) {
+            _retire(feature, peer);
+          }
+        }
       }
       final expired = queuedDelivery
           ? peers.where(_expired).toSet()
           : <String>{};
       // Re-read the journal, including edits made on another connection.
       _capture(all: expired.isNotEmpty);
-      _seed(peers, expired, rulePeers);
+      _seed(peers, expired);
     });
     var queued = false;
     for (final peer in peers) {
@@ -662,9 +723,9 @@ class _ExchangeData {
         [scope, peer],
       );
       for (final job in jobs) {
-        final rule = job['kind'] == 'appRule';
-        if (rule && !owner._supportsAppRules(peer)) {
-          owner._commit(() => _retireRules(peer));
+        final feature = _PeerFeature.forKind(job['kind'] as String);
+        if (feature != null && !feature.supported(owner, peer)) {
+          owner._commit(() => _retire(feature, peer));
           break;
         }
         final id = job['record_id'] as String;
@@ -694,8 +755,8 @@ class _ExchangeData {
               !owner._peers().contains(peer)) {
             return;
           }
-          if (rule && !owner._supportsAppRules(peer)) {
-            owner._commit(() => _retireRules(peer));
+          if (feature != null && !feature.supported(owner, peer)) {
+            owner._commit(() => _retire(feature, peer));
             return;
           }
         }
@@ -717,9 +778,9 @@ class _ExchangeData {
               operationId: p.key,
               ciphertext: p.value,
             );
-            if (rule) {
+            if (feature != null) {
               db.execute(
-                'INSERT INTO sync_rule_packets(sequence) VALUES(last_insert_rowid())',
+                'INSERT INTO ${feature.packets}(sequence) VALUES(last_insert_rowid())',
               );
             }
           }
@@ -831,6 +892,12 @@ class _ExchangeData {
         final encoded = utf8.decode(payload);
         final incoming = JournalRecord.decode(encoded);
         _capture();
+        if (incoming.kind == 'areaEntry' || incoming.kind == 'areaFields') {
+          validateAreaChange(incoming);
+        } else if (incoming.kind == 'areaOrder' ||
+            incoming.kind == 'areaClosure') {
+          validateAreaLayout(incoming);
+        }
         _remember(peer, incoming.id);
         final old = _lookup(incoming.id);
         final merged =
@@ -841,7 +908,8 @@ class _ExchangeData {
         // time. Its stale live record can now be reconciled, even if this
         // device's own state did not change during the merge.
         if (old != null &&
-            (incoming.kind != 'appRule' || owner._supportsAppRules(peer)) &&
+            (_PeerFeature.forKind(incoming.kind)?.supported(owner, peer) ??
+                true) &&
             (old.deleted || old.record.conflicting('deleted')) &&
             !incoming.deleted &&
             result != encoded &&
@@ -878,12 +946,26 @@ class _ExchangeData {
   void _apply(JournalRecord state, _StoredItem? old, {String? except}) {
     final kind = state.kind;
     final key = old?.local;
+    if (kind == 'areaOrder' && state.conflicting('order')) {
+      final merged = mergedAreaOrder(state);
+      if (merged != null) {
+        state = state.edit(deviceId, {'order': merged}, resolving: true);
+        except = null;
+      }
+    }
     final values = kind == 'timer'
         ? state.heads['timer']!
               .map<JournalFields>((v) => {'timer': v.value})
               .reduce(timerWinner)
         : state.values(previous: old?.values);
+    if (kind == 'areaEntry' && !state.deleted) {
+      keepAreaEntryContent(state, values);
+    }
     final natural = switch (kind) {
+      'areaFields' => areaFieldsKey(values),
+      'areaOrder' => _areaOrderKey,
+      'areaEntry' => areaEntryKey(values),
+      'areaClosure' => areaClosureKey(values),
       'area' => values['builtin'],
       'timer' => timerKey(values),
       'day' => values['day'],
@@ -912,6 +994,10 @@ class _ExchangeData {
       'day' => applyDay(key, values, removed),
       'timer' => applyTimer(key, values, removed),
       'appRule' => applyAppRule(state, removed),
+      'areaFields' => applyAreaFields(key, values, removed),
+      'areaOrder' => applyAreaOrder(values),
+      'areaEntry' => applyAreaEntry(key, values, removed),
+      'areaClosure' => applyAreaClosure(values, removed),
       _ => throw _badSnapshot,
     };
     if (kind == 'note' && links != values['tasks']) {
@@ -933,7 +1019,10 @@ class _ExchangeData {
       'subtask' => const {'timer'},
       _ => const <String>{},
     };
-    if (old != null && children.isNotEmpty) {
+    if (kind == 'areaClosure' ||
+        (kind == 'timer' && !removed && pauseIfClosed(natural!))) {
+      _capture(only: const {'timer'});
+    } else if (old != null && children.isNotEmpty) {
       _capture(only: children);
     } else {
       _clean();
@@ -956,12 +1045,20 @@ class _ExchangeData {
       final winner =
           versions.where((v) => v.id == operationId).firstOrNull ??
           (throw StateError('Invalid version'));
-      final next = old.record.edit(
+      var next = old.record.edit(
         deviceId,
         field == 'deleted' ? {} : {field: winner.value},
         resolving: true,
         deleted: field == 'deleted' && winner.value == '1',
       );
+      // Two explicit clear choices can leave no content. Represent that
+      // decision as a deletion so the peer never sees an invalid empty row.
+      if (next.kind == 'areaEntry' && !next.deleted && next.conflicts.isEmpty) {
+        final values = next.values();
+        if (_decodeEntry(localEntryArea(values['area']), values).isEmpty) {
+          next = next.edit(deviceId, const {}, deleted: true);
+        }
+      }
       _apply(next, old);
     });
     _notify();

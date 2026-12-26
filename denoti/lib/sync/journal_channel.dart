@@ -47,6 +47,7 @@ final class JournalChannel {
         return trust.verifiedPeerIds;
       },
       supportsAppRules: trust.supportsAppRules,
+      supportsAreaEntries: trust.supportsAreaEntries,
       seal: trust.sealChange,
     );
     sync.revision.addListener(_changed);
@@ -327,15 +328,24 @@ final class JournalChannel {
       await _disconnect();
       if (!_active(epoch)) return;
       // Roster changes invalidate the old routes, including when a verified
-      // peer upgrades and needs its first batch of shared app rules.
+      // peer upgrades and needs its first batch of newly supported records.
       await sync.prepare();
       if (!_active(epoch)) return;
+      final online = <String>{};
       final routes = await _trust.connectApproved(
         _auth,
         queuedDelivery: sync.queuedDelivery,
         active: () => _active(epoch),
         onPresence: () {
-          if (_active(epoch)) _schedule();
+          if (!_active(epoch)) return;
+          for (final route in _routes) {
+            if (route.isOnline) {
+              if (online.add(route.deviceId)) _refresh = true;
+            } else {
+              online.remove(route.deviceId);
+            }
+          }
+          _schedule();
         },
         saveIncoming: (peer, id, bytes) async {
           if (!_active(epoch)) return false;
@@ -347,6 +357,13 @@ final class JournalChannel {
         return;
       }
       _routes = routes;
+      for (final route in routes.where((r) => r.isOnline)) {
+        online.add(route.deviceId);
+        if (!_trust.supportsAreaEntries(route.deviceId)) {
+          _refresh = true;
+          _schedule();
+        }
+      }
     }
     var stalled = false;
     var delivered = false;

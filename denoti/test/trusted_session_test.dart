@@ -35,6 +35,7 @@ TrustDevice _peer(
   String publicKey, {
   bool trusted = true,
   bool appRules = false,
+  bool areaEntries = false,
   bool accountSync = false,
 }) => TrustDevice(
   id: _there,
@@ -42,6 +43,7 @@ TrustDevice _peer(
   publicKey: publicKey,
   trusted: trusted,
   appRules: appRules,
+  areaEntries: areaEntries,
   accountSync: accountSync,
 );
 
@@ -413,22 +415,49 @@ void main() {
     },
   );
 
-  test('An unpersisted feature upgrade cannot authorize app rules', () async {
+  test(
+    'Area entries follow peer upgrades and downgrades independently',
+    () async {
+      final key = (await DeviceKeys.generate()).publicKey;
+      final peer = api.peer = _peer(key, appRules: true, areaEntries: true);
+      await current.enroll();
+      expect(current.supportsAreaEntries(_there), isFalse);
+      await current.confirm(peer, await current.comparison(peer));
+      expect(current.supportsAreaEntries(_here), isFalse);
+      for (final supported in [true, false, true]) {
+        api.peer = _peer(key, appRules: true, areaEntries: supported);
+        await current.refreshDevices();
+        expect(current.supportsAreaEntries(_there), supported);
+        expect(current.supportsAppRules(_there), isTrue);
+        final offline = session();
+        expect(await offline.restoreForQueue(), isTrue);
+        expect(offline.supportsAreaEntries(_there), supported);
+      }
+      await current.revoke(peer);
+      expect(current.supportsAreaEntries(_there), isFalse);
+      expect(await session().restoreForQueue(), isFalse);
+    },
+  );
+
+  test('An unpersisted feature upgrade cannot authorize new records', () async {
     final key = await pair();
     expect(current.supportsAppRules(_there), isFalse);
-    api.peer = _peer(key.publicKey, appRules: true);
+    api.peer = _peer(key.publicKey, appRules: true, areaEntries: true);
     vault.readOnly = true;
     await expectLater(
       current.refreshDevices(),
       throwsA(VaultFailure.inaccessible),
     );
     expect(current.supportsAppRules(_there), isFalse);
+    expect(current.supportsAreaEntries(_there), isFalse);
     final offline = session();
     expect(await offline.restoreForQueue(), isTrue);
     expect(offline.supportsAppRules(_there), isFalse);
+    expect(offline.supportsAreaEntries(_there), isFalse);
     vault.readOnly = false;
     await current.refreshDevices();
     expect(current.supportsAppRules(_there), isTrue);
+    expect(current.supportsAreaEntries(_there), isTrue);
   });
 
   test('pending device or legacy pins never imply offline approval', () async {

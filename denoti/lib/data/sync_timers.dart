@@ -185,6 +185,20 @@ extension _SyncTimers on _ExchangeData {
     }
   }
 
+  // An offline start can arrive after today's closure. Keep the elapsed
+  // time, stop the notification and publish a causal pause to the sender.
+  bool pauseIfClosed(String key) {
+    final ref = _timerAddress(key);
+    if (ref.kind != 'area') return false;
+    final target = _resolveTimer(key);
+    if (!store.isAreaClosed(target.areaId!, ref.day!)) return false;
+    final now = DateTime.now();
+    final timer = store.workTimer(target);
+    if (timer == null || !timer.runningAt(now)) return false;
+    store._pauseTimer(timer, now);
+    return true;
+  }
+
   String applyTimer(
     String? localId,
     Map<String, String?> fields,

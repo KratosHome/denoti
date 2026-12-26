@@ -18,6 +18,19 @@ const journalFields = <String, Set<String>>{
   'day': {'day', 'mood', 'note'},
   'timer': {'timer'},
   'appRule': {'name', 'limit', 'link'},
+  'areaFields': {'area', 'fields'},
+  'areaOrder': {'order'},
+  'areaEntry': {
+    'area',
+    'day',
+    'rating',
+    'note',
+    'duration',
+    'walk',
+    'metric',
+    'answers',
+  },
+  'areaClosure': {'area', 'day'},
 };
 
 const _invalid = FormatException('Invalid journal record');

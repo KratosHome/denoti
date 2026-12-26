@@ -22,9 +22,9 @@ const conflict = (reply: FastifyReply) => reply.code(409).send({ error: 'conflic
 
 // Discovery only. Trust, session lifetime and revocation always come from the
 // database. After a restart each compatible client advertises on its next GET.
-const accountLifetime = 30 * 24 * 60 * 60 * 1000;
-const accountLimit = 16_384;
-class AccountSync {
+const featureLifetime = 30 * 24 * 60 * 60 * 1000;
+const featureLimit = 16_384;
+class DeviceFeature {
   private readonly entries = new Map<string, number>();
 
   advertise(profileId: string, deviceId: string, key: string, enabled: boolean) {
@@ -32,9 +32,9 @@ class AccountSync {
     this.entries.delete(id);
     if (!enabled) return;
     const now = Date.now();
-    this.entries.set(id, now + accountLifetime);
+    this.entries.set(id, now + featureLifetime);
     for (const [oldest, expires] of this.entries) {
-      if (this.entries.size <= accountLimit && expires > now) break;
+      if (this.entries.size <= featureLimit && expires > now) break;
       this.entries.delete(oldest);
     }
   }
@@ -59,20 +59,26 @@ export async function registerRotation(app: FastifyInstance, store: TrustStore, 
 export async function registerTrust(
   app: FastifyInstance, store: TrustStore, relay: Relay, principal: (req: FastifyRequest) => Principal,
 ) {
-  const accounts = new AccountSync();
+  const accounts = new DeviceFeature();
+  const entries = new DeviceFeature();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
     const auth = principal(req);
     const appRules = req.headers['x-denoti-sync-features'] === 'app-rules-v1';
     const accountSync = req.headers['x-denoti-account-sync'] === 'v1';
+    const areaEntries = req.headers['x-denoti-area-entries'] === 'v1';
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
-    if (here?.trusted) accounts.advertise(auth.profileId, here.id, here.publicKey, accountSync);
+    if (here?.trusted) {
+      accounts.advertise(auth.profileId, here.id, here.publicKey, accountSync);
+      entries.advertise(auth.profileId, here.id, here.publicKey, areaEntries);
+    }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => ({
       id, platform, publicKey, trusted,
       ...(appRules && { appRules: rules }),
       ...(accountSync && { accountSync: trusted && accounts.supports(auth.profileId, id, publicKey) }),
+      ...(areaEntries && { areaEntries: trusted && entries.supports(auth.profileId, id, publicKey) }),
     })) };
   });
   for (const [url, mode] of [['/v1/trust', 'manual'], ['/v1/trust/account', 'account']] as const) {

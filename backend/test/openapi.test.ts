@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.9.0');
+  assert.equal(api.info.version, '1.10.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -209,12 +209,17 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   const syncHeader = paths['/v1/trust']?.get?.parameters?.[1];
   assert.ok(syncHeader && 'name' in syncHeader && syncHeader.name === 'X-Denoti-Account-Sync' &&
     syncHeader.in === 'header' && !syncHeader.required && syncHeader.example === 'v1');
+  const entriesHeader = paths['/v1/trust']?.get?.parameters?.[2];
+  assert.ok(entriesHeader && 'name' in entriesHeader && entriesHeader.name === 'X-Denoti-Area-Entries' &&
+    entriesHeader.in === 'header' && !entriesHeader.required && entriesHeader.example === 'v1');
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
   const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
   assert.ok(devices({ devices: [entry] }));
   assert.ok(devices({ devices: [{ ...entry, appRules: true }] }));
   assert.ok(devices({ devices: [{ ...entry, trusted: true, appRules: false, accountSync: true }] }));
+  assert.ok(devices({ devices: [{ ...entry, trusted: true, appRules: false, accountSync: true, areaEntries: true }] }));
+  assert.ok(!devices({ devices: [{ ...entry, areaEntries: 'true' }] }));
   assert.ok(!devices({ devices: [{ ...entry, accountSync: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, appRules: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, privateKey: publicKey }] }));

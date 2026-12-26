@@ -57,6 +57,105 @@ void main() {
     await mac.sync.enable();
   }
 
+  test(
+    'Legacy peers receive area descriptions without daily answers or goals',
+    () async {
+      const field = AreaField(
+        id: 'topic',
+        name: 'LOCAL_FIELD',
+        kind: AreaFieldKind.text,
+      );
+      const entries = {
+        'reading': AreaEntry(
+          scale: AreaScale.points,
+          rating: 4,
+          note: 'LOCAL_NOTE',
+          answers: [AreaAnswer(field: field, value: 'LOCAL_ANSWER')],
+        ),
+        'sport': AreaEntry(scale: AreaScale.faces, walk: true, duration: 30),
+      };
+      phone.store
+        ..putArea(
+          const Area(
+            id: 'reading',
+            name: 'Reading',
+            scale: AreaScale.points,
+            fields: [field],
+          ),
+        )
+        ..saveWeeklyGoal(
+          day,
+          const GoalRule(
+            name: 'LOCAL_GOAL',
+            areaId: 'sport',
+            target: 1,
+            minimum: 20,
+          ),
+        )
+        ..saveDay(day, (mood: null, note: ''), entries);
+      expect(phone.store.setAreaClosed('reading', day, true, now: day), isTrue);
+      expect(phone.store.weeklyGoals(day).single.complete, isTrue);
+      expect(phone.store.readAreasBetween(day, day)[day], entries);
+
+      await enable();
+      await phone.sync.prepare();
+      final payload = utf8.decode(phone.changes.single.$2);
+      expect(JournalRecord.decode(payload).kind, 'area');
+      expect(payload, isNot(contains('LOCAL_')));
+      await phone.send(mac, replay: true);
+      final area = mac.store.listAreas().singleWhere(
+        (a) => a.name == 'Reading',
+      );
+      expect(area.fields, isEmpty);
+      expect(mac.store.isAreaClosed(area.id, day), isFalse);
+      expect(mac.store.weeklyGoals(day), isEmpty);
+      expect(mac.store.readBetween(day, day), isEmpty);
+      expect(mac.store.readAreasBetween(day, day), isEmpty);
+
+      const saved = (mood: null, note: 'Shared daily text');
+      phone.store.saveDay(day, saved, entries);
+      await phone.send(mac);
+      expect(mac.store.readBetween(day, day), {day: saved});
+      expect(mac.store.readAreasBetween(day, day), isEmpty);
+      phone.store.saveDay(day, saved, {'sport': entries['sport']!});
+      await phone.sync.prepare();
+      expect(phone.changes, isEmpty);
+    },
+  );
+
+  test('Local reminders, alarms and preferences stay on the sender', () async {
+    final once = Recurrence(unit: RepeatUnit.once);
+    phone.store
+      ..setThemeKey('moon')
+      ..setLanguage('uk')
+      ..setJournalReminder(
+        const JournalReminder(morning: true),
+        sound: 'system',
+      )
+      ..addAlarm(
+        AlarmDraft(title: 'Alarm', start: day, minutes: 420, rule: once),
+      )
+      ..addReminder(
+        ReminderDraft(title: 'Break', start: day, times: [500], rule: once),
+      );
+    expect(phone.store.themeKey, 'moon');
+    expect(phone.store.language, 'uk');
+    expect(phone.store.journalReminder.enabled, isTrue);
+    expect(phone.store.alarms(), hasLength(1));
+    expect(phone.store.reminders(), hasLength(1));
+    await enable();
+    await phone.sync.prepare();
+    expect(phone.changes, isEmpty);
+    phone.store.save(day, (mood: 4, note: ''));
+    await phone.send(mac);
+    expect(mac.store.readBetween(day, day)[day]?.mood, 4);
+    expect(mac.store.themeKey, isNull);
+    expect(mac.store.language, isNull);
+    expect(mac.store.journalReminder.enabled, isFalse);
+    expect(mac.store.alarms(), isEmpty);
+    expect(mac.store.reminders(), isEmpty);
+  });
+
   test('Console totals exclude journal content and count a replay once', () async {
     const secret = 'private text not for logs';
     phone.store.saveNote(title: secret, body: secret, links: const NoteLinks());

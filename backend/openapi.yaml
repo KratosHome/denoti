@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.9.0
+  version: 1.10.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -302,7 +302,11 @@ paths:
         accountSync до кожного пристрою й оголошує сумісність поточного
         довіреного пристрою. Без цього заголовка або з іншим значенням
         сервер прибирає його оголошення та пропускає поле. Сам GET не надає
-        довіри. Оголошення в пам’яті діють до 30 днів, витіснення або
+        довіри. Незалежний заголовок X-Denoti-Area-Entries зі значенням v1
+        оголошує підтримку записів сфер за день за тими ж правилами.
+        Тільки такі запити отримують поле areaEntries. Кожна ознака
+        належить конкретному профілю, пристрою та відкритому ключу.
+        Оголошення в пам’яті діють до 30 днів, витіснення або
         перезапуску сервера. Наступний GET відновлює власне оголошення.
       parameters:
         - in: header
@@ -312,6 +316,11 @@ paths:
           example: app-rules-v1
         - in: header
           name: X-Denoti-Account-Sync
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Area-Entries
           required: false
           schema: { type: string }
           example: v1
@@ -880,6 +889,9 @@ components:
               accountSync:
                 type: boolean
                 description: Довірений пристрій оголосив автоматичний обмін для поточного ключа. Поле доступне лише із заголовком X-Denoti-Account-Sync зі значенням v1.
+              areaEntries:
+                type: boolean
+                description: Довірений пристрій підтримує формат записів сфер за день. Поле доступне лише із заголовком X-Denoti-Area-Entries зі значенням v1.
       examples:
         - devices: []
         - devices:

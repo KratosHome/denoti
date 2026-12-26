@@ -678,6 +678,17 @@ void main() {
           ),
         );
         phone.store.save(day, (mood: 4, note: 'Today'));
+        final prior = DateTime(2026, 12, 19);
+        const blank = (mood: null, note: '');
+        const read = AreaEntry(
+          scale: AreaScale.faces,
+          rating: 4,
+          note: 'Chapter',
+        );
+        phone.store.saveDay(prior, blank, {
+          'reading': read,
+          'love': const AreaEntry(scale: AreaScale.hearts, rating: 2),
+        });
         phone.store.writeDraft(
           day,
           const DaySnapshot(entry: (mood: 1, note: 'Private unsaved draft')),
@@ -718,12 +729,28 @@ void main() {
           () =>
               desktop.store.notes().isNotEmpty &&
               desktop.store.readBetween(day, day).isNotEmpty &&
+              desktop.store.readAreasBetween(prior, prior).isNotEmpty &&
               phone.store.plansBetween(day, day).length == 2,
         );
         final remote = desktop.store.plansBetween(tomorrow, tomorrow).single;
         expect(remote.id, isNot(task));
         expect(remote.color, color);
         expect(remote.plan.title, 'Chapter');
+        final readingId = remote.plan.areaId!;
+        expect(desktop.store.readAreasBetween(prior, prior)[prior], {
+          readingId: read,
+        });
+        final edited = read.copyWith(note: 'Revised');
+        desktop.store.saveDay(prior, blank, {readingId: edited});
+        await exchanged(
+          () =>
+              phone.store.readAreasBetween(prior, prior)[prior]?['reading'] ==
+              edited,
+        );
+        expect(
+          phone.store.readAreasBetween(prior, prior)[prior],
+          contains('love'),
+        );
         expect(desktop.store.readDraft(day), isNull);
         final note = desktop.store.notes().single;
         expect(note.links.areas.single, remote.plan.areaId);

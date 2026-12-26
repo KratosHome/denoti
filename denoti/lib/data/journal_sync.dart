@@ -18,12 +18,14 @@ class SyncConflict {
     required this.title,
     required this.variants,
     this.kind = 'area',
+    this.areaRef,
   });
   final String recordId;
   final String field;
   final String title;
   final List<SyncVariant> variants;
   final String kind;
+  final String? areaRef;
 }
 
 typedef ChangeSealer = Future<Uint8List> Function(
@@ -55,7 +57,16 @@ extension JournalExchange on JournalStore {
     required List<String> Function() peers,
     required ChangeSealer seal,
     bool Function(String peer)? supportsAppRules,
-  }) => JournalSync._(this, profileId, deviceId, peers, seal, supportsAppRules);
+    bool Function(String peer)? supportsAreaEntries,
+  }) => JournalSync._(
+    this,
+    profileId,
+    deviceId,
+    peers,
+    seal,
+    supportsAppRules,
+    supportsAreaEntries,
+  );
 }
 
 /// One journal connection, with separate delivery state for every local
@@ -68,6 +79,7 @@ class JournalSync {
     this._peers,
     this._seal,
     this._appRuleSupport,
+    this._areaSupport,
   ) {
     _store._transaction(() {
       _outbox = SyncOutbox.attached(
@@ -129,6 +141,7 @@ class JournalSync {
   final List<String> Function() _peers;
   final ChangeSealer _seal;
   final bool Function(String peer)? _appRuleSupport;
+  final bool Function(String peer)? _areaSupport;
   bool _supportsAppRules(String peer) => _appRuleSupport?.call(peer) ?? false;
   late final SyncOutbox _outbox;
   final _revision = ValueNotifier<int>(0);
@@ -716,11 +729,7 @@ class JournalSync {
         !_peers().contains(relay.deviceId)) {
       return 0;
     }
-    if (enabled &&
-        !_supportsAppRules(relay.deviceId) &&
-        _exchange._hadRules(relay.deviceId)) {
-      _commit(() => _exchange._retireRules(relay.deviceId));
-    }
+    if (enabled) _exchange.retireUnsupported(relay.deviceId);
     final queued = relay.queuedDelivery;
     final saved = await relay.flush(
       _outbox,

@@ -28,6 +28,10 @@ These terms do not restrict rights granted by law or third parties.
 
 ## Third-party materials
 
+- The iOS tab bar uses [Solar Icon Set](https://github.com/480-Design/Solar-Icon-Set)
+  by Damir Tuarshe (480 Design), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The Linear and Bold Duotone SVGs are resized to 22 pt and tinted by the app.
 - Manrope is distributed under the SIL Open Font License 1.1. See
   [the font notice](denoti/assets/OFL.txt).
 - Lora is distributed under the SIL Open Font License 1.1. See

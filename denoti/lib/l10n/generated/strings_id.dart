@@ -253,8 +253,25 @@ class StringsId extends Strings {
       'Denoti akan menyinkronkan bidang lama dan baru, tugas beserta pengulangan dan subtugas, catatan teks dan tautannya, suasana hati dan teks harian yang disimpan, serta pengatur waktu antarperangkat terverifikasi. Perubahan dan penghapusan juga disinkronkan. Perangkat yang kompatibel juga menyinkronkan pengaturan dan nilai harian penghitung emoji serta tautan tugas ke bidang “Hubungan”.';
 
   @override
+  String get syncAttachments => 'Catatan suara dan gambar';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Aktifkan secara terpisah di kedua perangkat yang kompatibel.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Perangkat terverifikasi akan menyinkronkan catatan suara dan gambar dari semua hari yang disimpan, termasuk hari sebelumnya, beserta perubahan dan penghapusan. Draf dan file di atas 5 MiB tetap di sini. Menonaktifkannya tidak menghapus salinan tersimpan.';
+
+  @override
+  String get syncAttachmentsLarge => 'File lokal di atas 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Simpan lampiran';
+
+  @override
   String get syncExcluded =>
-      'Catatan dan entri lain di bidang “Hubungan”, data siklus, draf, rekaman, gambar, data kesehatan, dan pengaturan keamanan tetap di perangkat ini.';
+      'Catatan dan entri lain di bidang “Hubungan”, data siklus, draf, data kesehatan, dan pengaturan keamanan tetap di perangkat ini. Catatan suara dan gambar memerlukan persetujuan terpisah.';
 
   @override
   String get syncWaiting => 'Menunggu sinkronisasi';
@@ -2292,7 +2309,7 @@ class StringsId extends Strings {
 
   @override
   String get voiceHint =>
-      'Audio tetap di perangkat ini. Kamu juga bisa menambahkan teks ke entri.';
+      'Sinkronisasi audio memerlukan persetujuan terpisah. Kamu juga bisa menambahkan teks ke entri.';
 
   @override
   String get voicePermission =>
@@ -2393,7 +2410,7 @@ class StringsId extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti perlu mikrofon untuk merekam catatan suara yang dilampirkan ke entri harianmu. Audio tetap di perangkat ini.';
+      'Denoti perlu mikrofon untuk merekam catatan suara yang dilampirkan ke entri harianmu. Sinkronisasi audio memerlukan persetujuan terpisah.';
 
   @override
   String get voicePlaying => 'Sedang diputar';

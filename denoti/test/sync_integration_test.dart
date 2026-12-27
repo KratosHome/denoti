@@ -952,6 +952,40 @@ void main() {
         expect(desktop.store.notes(), hasLength(1));
         expect(phone.store.analyticsEnabled(phone.auth.origin), isFalse);
         desktop.store.setAnalyticsEnabled(desktop.auth.origin, false);
+        final fileDay = DateTime(2026, 12, 18);
+        final audio = Uint8List(70000)..[953] = 17;
+        desktop.store.saveDay(
+          fileDay,
+          (mood: 4, note: 'Voice note'),
+          {},
+          attachments: [
+            DayAttachment.create(AttachmentKind.voice, audio, durationMs: 1400),
+          ],
+        );
+        await desktop.channel.setAttachmentsEnabled(true);
+        await exchanged(
+          () =>
+              desktop.trust.current?.attachments == true &&
+              phone.store.readBetween(fileDay, fileDay)[fileDay]?.note ==
+                  'Voice note',
+        );
+        expect(phone.store.readAttachments(fileDay, fileDay), isEmpty);
+        await phone.channel.setAttachmentsEnabled(true);
+        await exchanged(
+          () => phone.store.readAttachments(fileDay, fileDay).isNotEmpty,
+        );
+        final voice = phone.store
+            .readAttachments(fileDay, fileDay)[fileDay]!
+            .single;
+        expect(voice.durationMs, 1400);
+        expect(phone.store.attachmentBytes(voice), audio);
+        await phone.channel.setAttachmentsEnabled(false);
+        await desktop.channel.setAttachmentsEnabled(false);
+        await exchanged(
+          () =>
+              phone.trust.current?.attachments == false &&
+              desktop.trust.current?.attachments == false,
+        );
         await phone.channel.disable();
         await desktop.channel.disable();
         expect(phone.store.hasSyncEnabled, isFalse);

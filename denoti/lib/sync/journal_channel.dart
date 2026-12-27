@@ -258,7 +258,11 @@ final class JournalChannel {
       // backs off, including an offline restart with a cached approval.
       // Even on a healthy long-lived socket, a previously submitted packet
       // can expire behind the send cursor without any new journal edits.
-      if (_trust.verifiedPeerIds.isNotEmpty && (_dirty || sync.needsRecovery)) {
+      // Unknown consent after restart must not cancel already queued files.
+      // The journal keeps edits until the first fresh roster and prepare().
+      if (!_trust.awaitingAttachmentRoster &&
+          _trust.verifiedPeerIds.isNotEmpty &&
+          (_dirty || sync.needsRecovery)) {
         _dirty = false;
         await sync.prepare();
       }

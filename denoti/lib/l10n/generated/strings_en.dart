@@ -253,8 +253,25 @@ class StringsEn extends Strings {
       'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too. Compatible devices also sync emoji counter settings, daily counts and task links to Relationships.';
 
   @override
+  String get syncAttachments => 'Voice notes and drawings';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Turn this on separately on both compatible devices.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Verified devices will sync voice notes and drawings from all saved days, including past entries, edits and deletions. Drafts and files over 5 MiB stay here. Turning this off keeps your saved copies.';
+
+  @override
+  String get syncAttachmentsLarge => 'Local files over 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Keep attachment';
+
+  @override
   String get syncExcluded =>
-      'Notes and other entries in Relationships, cycle data, drafts, recordings, drawings, health data and security settings stay on this device.';
+      'Notes and other entries in Relationships, cycle data, drafts, health data and security settings stay on this device. Voice notes and drawings require separate consent.';
 
   @override
   String get syncWaiting => 'Waiting to sync';
@@ -2281,7 +2298,7 @@ class StringsEn extends Strings {
 
   @override
   String get voiceHint =>
-      'Audio stays on this device. You can add text to your entry.';
+      'Audio sync requires separate consent. You can add text to your entry.';
 
   @override
   String get voicePermission =>
@@ -2381,7 +2398,7 @@ class StringsEn extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Record a voice note to attach to your day. Audio stays on this device.';
+      'Record a voice note to attach to your day. Audio sync requires separate consent.';
 
   @override
   String get voicePlaying => 'Playing';

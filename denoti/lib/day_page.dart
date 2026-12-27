@@ -174,7 +174,7 @@ class _DayPageState extends State<DayPage> {
           ),
       };
       _olderDrafts = store.olderJournalDraftDates(_dates.first);
-      final stored = store.readDrafts(_dates.first, now);
+      final stored = store.readDrafts(_dates.first, now, forEditing: true);
       // A failed write is still editable. Never overwrite the user's current
       // text with an older disk copy when returning from settings.
       for (final day in _dates) {
@@ -244,17 +244,43 @@ class _DayPageState extends State<DayPage> {
     _saveChanges(_day, next, _saved[_day] ?? const DaySnapshot());
   }
 
+  // A sync write can precede the batched refresh. Apply only the local
+  // additions, replacements and removals to the latest saved files.
+  DaySnapshot _mergeAttachments(
+    DateTime date,
+    DaySnapshot next,
+    DaySnapshot saved,
+  ) {
+    final latest = widget.store.readAttachments(date, date)[date] ?? const [];
+    if (identical(next.attachments, saved.attachments)) {
+      return next.copyWith(attachments: latest);
+    }
+    final files = {for (final file in latest) file.kind: file};
+    for (final file in saved.attachments) {
+      if (!next.attachments.contains(file)) files.remove(file.kind);
+    }
+    for (final file in next.attachments) {
+      if (!saved.attachments.contains(file)) files[file.kind] = file;
+    }
+    return next.copyWith(attachments: files.values.toList());
+  }
+
   void _saveChanges(DateTime date, DaySnapshot next, DaySnapshot saved) {
     final expired = date.isBefore(_dates.first);
     if (!expired && next.valid && !next.sameAs(saved)) {
       try {
         // Typing in the main note should not rewrite every area, attachment
         // and private tracker. Draft promotion and clearing still need saveDay.
-        if (!_drafts.containsKey(date) &&
+        final entryOnly =
+            !_drafts.containsKey(date) &&
             identical(next.areas, saved.areas) &&
             identical(next.attachments, saved.attachments) &&
             next.tracking == saved.tracking &&
-            (next.entry.mood != null || next.entry.note.trim().isNotEmpty)) {
+            (next.entry.mood != null || next.entry.note.trim().isNotEmpty);
+        if (!entryOnly || next.entry.mood != saved.entry.mood) {
+          next = _mergeAttachments(date, next, saved);
+        }
+        if (entryOnly) {
           widget.store.save(date, next.entry);
         } else {
           // A tap may land after sync has written a count but before the

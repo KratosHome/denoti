@@ -568,10 +568,40 @@ abstract class Strings {
   /// **'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too. Compatible devices also sync emoji counter settings, daily counts and task links to Relationships.'**
   String get syncScope;
 
+  /// No description provided for @syncAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes and drawings'**
+  String get syncAttachments;
+
+  /// No description provided for @syncAttachmentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this on separately on both compatible devices.'**
+  String get syncAttachmentsHint;
+
+  /// No description provided for @syncAttachmentsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified devices will sync voice notes and drawings from all saved days, including past entries, edits and deletions. Drafts and files over 5 MiB stay here. Turning this off keeps your saved copies.'**
+  String get syncAttachmentsConsent;
+
+  /// No description provided for @syncAttachmentsLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Local files over 5 MiB'**
+  String get syncAttachmentsLarge;
+
+  /// No description provided for @syncAttachmentKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep attachment'**
+  String get syncAttachmentKeep;
+
   /// No description provided for @syncExcluded.
   ///
   /// In en, this message translates to:
-  /// **'Notes and other entries in Relationships, cycle data, drafts, recordings, drawings, health data and security settings stay on this device.'**
+  /// **'Notes and other entries in Relationships, cycle data, drafts, health data and security settings stay on this device. Voice notes and drawings require separate consent.'**
   String get syncExcluded;
 
   /// No description provided for @syncWaiting.
@@ -4357,7 +4387,7 @@ abstract class Strings {
   /// No description provided for @voiceHint.
   ///
   /// In en, this message translates to:
-  /// **'Audio stays on this device. You can add text to your entry.'**
+  /// **'Audio sync requires separate consent. You can add text to your entry.'**
   String get voiceHint;
 
   /// No description provided for @voicePermission.
@@ -4543,7 +4573,7 @@ abstract class Strings {
   /// No description provided for @mediaMicUsage.
   ///
   /// In en, this message translates to:
-  /// **'Record a voice note to attach to your day. Audio stays on this device.'**
+  /// **'Record a voice note to attach to your day. Audio sync requires separate consent.'**
   String get mediaMicUsage;
 
   /// No description provided for @voicePlaying.

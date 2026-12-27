@@ -246,6 +246,11 @@ class _Network {
         expect(data, {'type': 'supersede', 'operationId': operation});
         queue.remove(op);
         receipts.remove(op);
+        // Match Inbox.supersede when a cancelled change is already in flight.
+        if (_inFlight[(id, target)] == operation) {
+          _inFlight.remove((id, target));
+          _drain(target);
+        }
         if (_disconnectAt(_Drop.superseded, id, socket)) return;
         socket.add(
           jsonEncode({
@@ -1033,6 +1038,20 @@ void main() {
       );
       await _until(() => mac.channel.sync.queuedCount == 4);
       final queued = net.queue.keys.toSet();
+      mac.api.offline = true;
+      await mac.restoreOffline(reopenJournal: true);
+      await _until(() => mac.channel.delivery.value == DeliveryState.retrying);
+      expect(mac.trust.supportsAttachments(phone.id), isFalse);
+      expect(mac.channel.sync.queuedCount, 4);
+      mac.api.offline = false;
+      mac.channel.resume();
+      await _until(
+        () =>
+            mac.trust.supportsAttachments(phone.id) &&
+            mac.channel.sync.queuedCount == 4 &&
+            !mac.channel.sync.needsSettlement(phone.id),
+      );
+      expect(net.queue.keys.toSet(), queued);
       final disabling = mac.channel.setAttachmentsEnabled(false);
       expect(mac.channel.sync.attachmentsEnabled, isFalse);
       expect(mac.trust.supportsAttachments(phone.id), isFalse);
@@ -1076,6 +1095,60 @@ void main() {
       expect(copy.durationMs, 1800);
       expect(phone.store.attachmentBytes(copy), clip);
     }, persistFirst: true),
+  );
+
+  test(
+    'Receiver opt-out lets the sender supersede an in-flight attachment before the next edit',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2026, 12, 20);
+      final next = DateTime(2026, 12, 21);
+      for (final peer in clients) {
+        await peer.channel.enable();
+        await peer.channel.setAttachmentsEnabled(true);
+      }
+      await _until(
+        () =>
+            mac.trust.supportsAttachments(phone.id) &&
+            clients.every((peer) => peer.settled),
+      );
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      mac.store.saveDay(
+        day,
+        (mood: null, note: ''),
+        {},
+        attachments: [
+          DayAttachment.create(
+            AttachmentKind.voice,
+            Uint8List(70000),
+            durationMs: 1500,
+          ),
+        ],
+      );
+      await _until(() => mac.channel.sync.queuedCount == 2);
+      final first = net.queue.keys.first;
+      mac.store.save(next, (mood: 4, note: 'After the clip'));
+      await _until(() => mac.channel.sync.queuedCount == 3);
+      mac.channel.pause();
+      await _until(() => net.sockets.isEmpty);
+      await phone.channel.setAttachmentsEnabled(false);
+      phone.channel.resume();
+      await _until(() => net.deliveries.contains(first.id));
+      expect(net.attachmentConsent.contains(phone.id), isFalse);
+      expect(phone.store.readAttachments(day, day), isEmpty);
+      mac.channel.resume();
+      await _until(
+        () =>
+            phone.store.readBetween(next, next)[next]?.note ==
+                'After the clip' &&
+            clients.every((peer) => peer.settled),
+      );
+      expect(mac.trust.supportsAttachments(phone.id), isFalse);
+      expect(phone.store.readAttachments(day, day), isEmpty);
+      expect(net.queue, isEmpty);
+      expect(net.receipts, isEmpty);
+    }),
   );
 
   test(

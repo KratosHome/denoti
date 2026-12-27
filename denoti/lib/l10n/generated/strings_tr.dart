@@ -254,8 +254,24 @@ class StringsTr extends Strings {
       'Denoti, mevcut ve yeni alanları, tekrarlanan görevleri ve alt görevleri, bağlantılı metin notlarını, kaydedilen günlük ruh hâlini ve metni ve zamanlayıcıları doğrulanmış cihazlar arasında eşzamanlar. Düzenlemeler ve silmeler de eşzamanlanır. Uyumlu cihazlarda emojili sayacın ayarları ve günlük değerleri ile görevlerin “İlişkiler” alanıyla bağlantıları da eşzamanlanır.';
 
   @override
+  String get syncAttachments => 'Sesli notlar ve çizimler';
+
+  @override
+  String get syncAttachmentsHint => 'Her iki uyumlu cihazda ayrı ayrı aç.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Doğrulanmış cihazlar, geçmiş günler dâhil tüm kayıtlı günlerin sesli notlarını ve çizimlerini, değişiklikleri ve silme işlemlerini eşzamanlar. Taslaklar ve 5 MiB üzerindeki dosyalar burada kalır. Bu seçeneği kapatmak kayıtlı kopyaları silmez.';
+
+  @override
+  String get syncAttachmentsLarge => '5 MiB üzerindeki yerel dosyalar';
+
+  @override
+  String get syncAttachmentKeep => 'Eki sakla';
+
+  @override
   String get syncExcluded =>
-      '“İlişkiler” alanındaki notlar ve diğer kayıtlar, adet döngüsü verileri, taslaklar, ses kayıtları, çizimler, sağlık verileri ve güvenlik ayarları bu cihazda kalır.';
+      '“İlişkiler” alanındaki notlar ve diğer kayıtlar, adet döngüsü verileri, taslaklar, sağlık verileri ve güvenlik ayarları bu cihazda kalır. Sesli notlar ve çizimler için ayrı onay gerekir.';
 
   @override
   String get syncWaiting => 'Eşitleme bekleniyor';
@@ -2282,7 +2298,7 @@ class StringsTr extends Strings {
 
   @override
   String get voiceHint =>
-      'Ses kaydı bu cihazda kalır. Günlük kaydına metin ekleyebilirsin.';
+      'Ses kayıtlarını eşzamanlamak için ayrı onay gerekir. Günlük kaydına metin ekleyebilirsin.';
 
   @override
   String get voicePermission =>
@@ -2382,7 +2398,7 @@ class StringsTr extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti, gününe ekleyeceğin sesli notları kaydetmek için mikrofonu kullanır. Ses kayıtları bu cihazda kalır.';
+      'Denoti, gününe ekleyeceğin sesli notları kaydetmek için mikrofonu kullanır. Ses kayıtlarını eşzamanlamak için ayrı onay gerekir.';
 
   @override
   String get voicePlaying => 'Oynatılıyor';

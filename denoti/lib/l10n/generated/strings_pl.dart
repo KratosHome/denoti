@@ -254,8 +254,25 @@ class StringsPl extends Strings {
       'Denoti zsynchronizuje na zweryfikowanych urządzeniach obecne i nowe obszary, zadania z powtórzeniami i podzadaniami, notatki tekstowe z powiązaniami, zapisany nastrój i tekst dnia oraz minutniki. Zmiany i usunięcia też będą synchronizowane. Zgodne urządzenia synchronizują też ustawienia i dzienne wartości licznika z emoji oraz powiązania zadań z obszarem „Relacje”.';
 
   @override
+  String get syncAttachments => 'Nagrania głosowe i rysunki';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Włącz osobno na obu zgodnych urządzeniach.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Zweryfikowane urządzenia będą synchronizować nagrania i rysunki ze wszystkich zapisanych dni, także wcześniejszych, wraz ze zmianami i usunięciami. Szkice i pliki powyżej 5 MiB zostaną tutaj. Wyłączenie tej opcji nie usunie zapisanych kopii.';
+
+  @override
+  String get syncAttachmentsLarge => 'Pliki lokalne powyżej 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Zachowaj załącznik';
+
+  @override
   String get syncExcluded =>
-      'Notatki i inne wpisy w obszarze „Relacje”, dane cyklu, szkice, nagrania, rysunki, dane zdrowotne i ustawienia zabezpieczeń pozostają na tym urządzeniu.';
+      'Notatki i inne wpisy w obszarze „Relacje”, dane cyklu, szkice, dane zdrowotne i ustawienia zabezpieczeń pozostają na tym urządzeniu. Nagrania głosowe i rysunki wymagają osobnej zgody.';
 
   @override
   String get syncWaiting => 'Oczekiwanie na synchronizację';
@@ -2292,7 +2309,7 @@ class StringsPl extends Strings {
 
   @override
   String get voiceHint =>
-      'Nagranie pozostaje na tym urządzeniu. Do wpisu możesz dodać tekst.';
+      'Synchronizacja nagrań wymaga osobnej zgody. Do wpisu możesz dodać tekst.';
 
   @override
   String get voicePermission =>
@@ -2395,7 +2412,7 @@ class StringsPl extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti używa mikrofonu do nagrywania notatek głosowych do wpisów w dzienniku. Nagrania pozostają na tym urządzeniu.';
+      'Denoti używa mikrofonu do nagrywania notatek głosowych do wpisów w dzienniku. Synchronizacja nagrań wymaga osobnej zgody.';
 
   @override
   String get voicePlaying => 'Odtwarzanie';

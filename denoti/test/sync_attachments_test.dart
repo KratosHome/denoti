@@ -24,7 +24,7 @@ JournalRecord _record(_Packet packet) =>
     JournalRecord.decode(utf8.decode(packet.$2));
 
 class _Client {
-  _Client(this.id, String peer, {Directory? directory})
+  _Client(this.id, this.peer, {Directory? directory})
     : store = directory == null
           ? JournalStore.memory()
           : JournalStore.open(directory) {
@@ -35,6 +35,7 @@ class _Client {
       supportsAttachments: (_) => compatible,
       seal: (target, operation, bytes) async {
         expect(target, peer);
+        onSeal?.call();
         // Keep fragments intact until JournalSync receives the last one.
         _outgoing.add((operation, Uint8List.fromList(bytes)));
         return Uint8List(40);
@@ -45,10 +46,12 @@ class _Client {
 
   static final _profile = SyncChange.uuid();
   final String id;
+  String peer;
   final JournalStore store;
   late final JournalSync sync;
   final _outgoing = <_Packet>[];
   bool compatible = true;
+  void Function()? onSeal;
   bool _closed = false;
 
   void close() {
@@ -189,6 +192,49 @@ void main() {
     },
   );
 
+  test(
+    'Removing a file while sealing does not enqueue stale fragments',
+    () async {
+      await optIn();
+      mac.save([_voice(Uint8List(140000))]);
+      mac.onSeal = () {
+        mac.onSeal = null;
+        mac.save([]);
+      };
+      await mac.sync.prepare();
+      expect(
+        mac.sync.pendingCount,
+        1,
+        reason: 'Only the new deletion job remains',
+      );
+      await mac.sync.prepare();
+      expect(mac.sync.pendingCount, 1);
+      final tombstone = _record(mac._outgoing.last);
+      expect(tombstone.deleted, isTrue);
+      expect(tombstone.values()['media'], isNull);
+    },
+  );
+
+  test(
+    'Replacing one queued recording leaves the other sealed files alone',
+    () async {
+      await optIn();
+      mac.save([_voice(audio), _ink(3)]);
+      final first = await mac.take();
+      expect(first, hasLength(2));
+      final ink = mac.files.singleWhere((f) => f.kind == AttachmentKind.ink);
+      mac.save([
+        _voice(Uint8List.fromList([1, 2, 3])),
+        ink,
+      ]);
+      final changed = await mac.take();
+      expect(_record(changed.single).values()['kind'], 'voice');
+      expect(mac.sync.pendingCount, 2);
+      mac.sync.setAttachmentsEnabled(false);
+      expect(mac.sync.pendingCount, 0);
+    },
+  );
+
   test('Re-enabling journal sync requires a new attachment opt-in', () async {
     await optIn();
     mac.save([_ink(8)]);
@@ -259,6 +305,33 @@ void main() {
     },
   );
 
+  test('Correcting an old draft cannot undo received additions, edits or deletions', () async {
+    await optIn();
+    mac.save([_ink(1)]);
+    await mac.send(phone);
+    final before = phone.files.single;
+    phone.store.writeDraft(
+      _day,
+      DaySnapshot(entry: (mood: 2, note: 'local draft'), attachments: [before]),
+    );
+    DaySnapshot editor() =>
+        phone.store.readDrafts(_day, _day, forEditing: true)[_day]!;
+    mac.save([_voice(audio), _ink(2)]);
+    await mac.send(phone);
+    expect(editor().attachments, unorderedEquals(phone.files));
+    expect(editor().entry.note, 'local draft');
+    expect(phone.store.readDraft(_day)!.attachments.single, before);
+    mac.save([]);
+    await mac.send(phone);
+    expect(editor().attachments, isEmpty);
+    final local = _ink(4);
+    phone.store.writeDraft(_day, DaySnapshot(attachments: [local]));
+    mac.save([_ink(5)]);
+    await mac.send(phone);
+    expect(editor().attachments.single, local);
+    expect(phone.bytes(AttachmentKind.ink), [5, 0, 255]);
+  });
+
   test(
     'Bad metadata, length, encoding or digest cannot replace a saved file',
     () async {
@@ -280,6 +353,9 @@ void main() {
         {'kind': 'unknown'},
         {'media': null},
         {'media': '[]'},
+        {
+          'media': jsonEncode([digest, 0, bytes.length, '']),
+        },
         {
           'media': jsonEncode([digest, 1, bytes.length, data]),
         },
@@ -317,6 +393,40 @@ void main() {
       expect(phone.bytes(AttachmentKind.ink), bytes);
     },
   );
+
+  test('Three identical 5 MiB copies can seed a new device without duplicating bytes', () async {
+    final third = _Client(SyncChange.uuid(), mac.id);
+    final fresh = _Client(SyncChange.uuid(), mac.id);
+    await optIn();
+    for (final client in [third, fresh]) {
+      await client.sync.enable();
+      client.sync.setAttachmentsEnabled(true);
+    }
+    final payload = Uint8List(_limit)..[0] = 82;
+    for (final client in [mac, phone, third]) {
+      client.save([_voice(payload)]);
+    }
+    final original = await mac.take();
+    await phone.send(mac);
+    mac.peer = third.id;
+    await third.send(mac);
+    expect(mac.sync.conflicts, isEmpty);
+    mac.peer = fresh.id;
+    final parts = await mac.take();
+    expect(
+      parts.length,
+      inInclusiveRange(original.length, original.length + 1),
+    );
+    for (final packet in parts) {
+      expect(await fresh.accept(mac, packet), isTrue);
+    }
+    expect(fresh.files, hasLength(1));
+    expect(
+      journalDigest(fresh.bytes(AttachmentKind.voice)),
+      journalDigest(payload),
+    );
+    expect(fresh.sync.conflicts, isEmpty);
+  });
 
   test('A 5 MiB recording resumes after restart and commits only after the last valid part', () async {
     final directory = Directory.systemTemp.createTempSync('denoti_media_');
@@ -417,6 +527,14 @@ void main() {
     await phone.send(mac);
     expect(mac.bytes(AttachmentKind.voice).length, _limit + 1);
     expect(mac.sync.oversizedAttachmentCount, 1);
+
+    // A rescan of saved media must not turn a local size limit into a deletion.
+    mac.store.saveDay(next, _empty, {}, attachments: [_ink(6)]);
+    await mac.send(phone);
+    final drawing = phone.store.readAttachments(next, next)[next]!.single;
+    expect(phone.store.attachmentBytes(drawing), [6, 0, 255]);
+    expect(phone.bytes(AttachmentKind.voice), audio);
+    expect(mac.bytes(AttachmentKind.voice).length, _limit + 1);
   });
 
   test(
@@ -437,38 +555,47 @@ void main() {
     },
   );
 
-  test(
-    'Concurrent changes to one drawing resolve without changing the voice note',
-    () async {
-      await optIn();
-      mac.save([_voice(audio), _ink(1)]);
-      await mac.send(phone);
-      for (final device in [mac, phone]) {
-        final voice = device.files.singleWhere(
-          (file) => file.kind == AttachmentKind.voice,
-        );
-        device.save([voice, _ink(device == mac ? 2 : 3)]);
-      }
-      await phone.sync.prepare();
-      await mac.send(phone);
-      await phone.send(mac);
-      for (final device in [mac, phone]) {
-        final conflict = device.sync.conflicts.single;
-        expect(conflict.kind, 'attachment');
-        expect(conflict.field, 'media');
-        expect(conflict.variants, hasLength(2));
-      }
-      final conflict = phone.sync.conflicts.single;
-      final winner = conflict.variants.singleWhere((v) => v.deviceId == mac.id);
-      await phone.sync.resolve(conflict, winner.operationId);
-      await phone.send(mac);
-      for (final device in [mac, phone]) {
-        expect(device.sync.conflicts, isEmpty);
-        expect(device.bytes(AttachmentKind.ink), [2, 0, 255]);
-        expect(device.bytes(AttachmentKind.voice), audio);
-      }
-    },
-  );
+  test('Editing one drawing again before resolving its conflict keeps both versions', () async {
+    await optIn();
+    mac.save([_voice(audio), _ink(1)]);
+    await mac.send(phone);
+    for (final device in [mac, phone]) {
+      final voice = device.files.singleWhere(
+        (file) => file.kind == AttachmentKind.voice,
+      );
+      device.save([voice, _ink(device == mac ? 2 : 3)]);
+    }
+    await phone.sync.prepare();
+    await mac.send(phone);
+    await phone.send(mac);
+    for (final device in [mac, phone]) {
+      final conflict = device.sync.conflicts.single;
+      expect(conflict.kind, 'attachment');
+      expect(conflict.field, 'media');
+      expect(conflict.variants, hasLength(2));
+    }
+    final before = phone.sync.conflicts.single;
+    final voice = mac.files.singleWhere((a) => a.kind == AttachmentKind.voice);
+    mac.save([voice, _ink(4)]);
+    await mac.send(phone);
+    final conflict = phone.sync.conflicts.single;
+    expect(conflict.variants, hasLength(2));
+    String version(SyncConflict c, _Client device) =>
+        c.variants.singleWhere((v) => v.deviceId == device.id).operationId;
+    expect(version(conflict, phone), version(before, phone));
+    expect(version(conflict, mac), isNot(version(before, mac)));
+    await expectLater(
+      phone.sync.resolve(before, version(before, mac)),
+      throwsStateError,
+    );
+    await phone.sync.resolve(conflict, version(conflict, mac));
+    await phone.send(mac);
+    for (final device in [mac, phone]) {
+      expect(device.sync.conflicts, isEmpty);
+      expect(device.bytes(AttachmentKind.ink), [4, 0, 255]);
+      expect(device.bytes(AttachmentKind.voice), audio);
+    }
+  });
 
   for (final keep in [true, false]) {
     test(

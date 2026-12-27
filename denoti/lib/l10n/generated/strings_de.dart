@@ -256,8 +256,25 @@ class StringsDe extends Strings {
       'Denoti synchronisiert bestehende und neue Bereiche, Aufgaben mit Wiederholungen und Teilaufgaben, Textnotizen mit Verknüpfungen, gespeicherte Tagesstimmungen und Texte sowie Timer zwischen verifizierten Geräten. Änderungen und Löschungen werden ebenfalls übertragen. Kompatible Geräte synchronisieren auch die Einstellungen und Tageswerte des Emoji-Zählers sowie Verknüpfungen von Aufgaben mit „Beziehungen“.';
 
   @override
+  String get syncAttachments => 'Sprachnotizen und Zeichnungen';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Auf beiden kompatiblen Geräten separat aktivieren.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Verifizierte Geräte synchronisieren Sprachnotizen und Zeichnungen aller gespeicherten Tage, auch frühere Einträge, Änderungen und Löschungen. Entwürfe und Dateien über 5 MiB bleiben hier. Beim Ausschalten bleiben gespeicherte Kopien erhalten.';
+
+  @override
+  String get syncAttachmentsLarge => 'Lokale Dateien über 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Anhang behalten';
+
+  @override
   String get syncExcluded =>
-      'Notizen und andere Einträge im Bereich „Beziehungen“, Zyklusdaten, Entwürfe, Aufnahmen, Zeichnungen, Gesundheitsdaten und Sicherheitseinstellungen bleiben auf diesem Gerät.';
+      'Notizen und andere Einträge im Bereich „Beziehungen“, Zyklusdaten, Entwürfe, Gesundheitsdaten und Sicherheitseinstellungen bleiben auf diesem Gerät. Für Sprachnotizen und Zeichnungen ist eine separate Zustimmung nötig.';
 
   @override
   String get syncWaiting => 'Warten auf Synchronisierung';
@@ -2307,7 +2324,7 @@ class StringsDe extends Strings {
 
   @override
   String get voiceHint =>
-      'Die Aufnahme bleibt auf diesem Gerät. Du kannst deinem Eintrag Text hinzufügen.';
+      'Audio wird nur mit separater Zustimmung synchronisiert. Du kannst deinem Eintrag Text hinzufügen.';
 
   @override
   String get voicePermission =>
@@ -2412,7 +2429,7 @@ class StringsDe extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti braucht das Mikrofon für Sprachnotizen zu deinem Tag. Die Aufnahmen bleiben auf diesem Gerät.';
+      'Denoti braucht das Mikrofon für Sprachnotizen zu deinem Tag. Audio wird nur mit separater Zustimmung synchronisiert.';
 
   @override
   String get voicePlaying => 'Wiedergabe läuft';

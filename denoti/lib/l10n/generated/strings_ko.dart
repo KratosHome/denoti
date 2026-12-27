@@ -240,8 +240,24 @@ class StringsKo extends Strings {
       'Denoti는 기존 및 새 영역, 반복 설정과 하위 작업을 포함한 작업, 텍스트 메모와 링크, 저장한 일일 기분과 글, 타이머를 인증된 기기 간에 동기화합니다. 수정 및 삭제도 동기화됩니다. 지원되는 기기에서는 이모지 카운터 설정과 날짜별 값, 작업과 ‘인간관계’ 영역의 연결도 동기화돼요.';
 
   @override
+  String get syncAttachments => '음성 메모와 그림';
+
+  @override
+  String get syncAttachmentsHint => '호환되는 두 기기에서 각각 켜 주세요.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      '인증한 기기 간에 이전 기록을 포함해 저장된 모든 날짜의 음성 메모와 그림을 동기화해요. 수정과 삭제도 반영돼요. 초안과 5 MiB를 초과하는 파일은 이 기기에만 남아요. 동기화를 꺼도 저장된 사본은 유지돼요.';
+
+  @override
+  String get syncAttachmentsLarge => '5 MiB를 초과하는 로컬 파일';
+
+  @override
+  String get syncAttachmentKeep => '첨부 파일 유지';
+
+  @override
   String get syncExcluded =>
-      '‘인간관계’ 영역의 메모와 기타 기록, 생리 주기 데이터, 초안, 녹음, 그림, 건강 데이터와 보안 설정은 이 기기에만 남아요.';
+      '‘인간관계’ 영역의 메모와 기타 기록, 생리 주기 데이터, 초안, 건강 데이터와 보안 설정은 이 기기에만 남아요. 음성 메모와 그림은 별도 동의가 필요해요.';
 
   @override
   String get syncWaiting => '동기화 대기 중';
@@ -2194,7 +2210,7 @@ class StringsKo extends Strings {
   String get voiceRedo => '다시 녹음';
 
   @override
-  String get voiceHint => '오디오는 이 기기에만 저장돼요. 일기에 글도 추가할 수 있어요.';
+  String get voiceHint => '오디오 동기화에는 별도 동의가 필요해요. 일기에 글도 추가할 수 있어요.';
 
   @override
   String get voicePermission => '음성 메모를 녹음하려면 기기 설정에서 Denoti의 마이크 사용을 허용해 주세요.';
@@ -2288,7 +2304,7 @@ class StringsKo extends Strings {
 
   @override
   String get mediaMicUsage =>
-      '일기에 첨부할 음성 메모를 녹음하려면 마이크가 필요해요. 오디오는 이 기기에만 저장돼요.';
+      '일기에 첨부할 음성 메모를 녹음하려면 마이크가 필요해요. 오디오 동기화에는 별도 동의가 필요해요.';
 
   @override
   String get voicePlaying => '재생 중';

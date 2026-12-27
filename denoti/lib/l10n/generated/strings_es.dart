@@ -256,8 +256,25 @@ class StringsEs extends Strings {
       'Denoti sincronizará entre dispositivos verificados las áreas nuevas y existentes, las tareas con repeticiones y subtareas, las notas de texto con enlaces, el ánimo y el texto guardados de cada día y los temporizadores. También se sincronizarán los cambios y las eliminaciones. Los dispositivos compatibles también sincronizan los ajustes y los valores diarios del contador con emoji y los vínculos de las tareas con «Relaciones».';
 
   @override
+  String get syncAttachments => 'Notas de voz y dibujos';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Actívalo por separado en ambos dispositivos compatibles.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Los dispositivos verificados sincronizarán las notas de voz y los dibujos de todos los días guardados, incluidos los anteriores, así como los cambios y las eliminaciones. Los borradores y archivos de más de 5 MiB se quedan aquí. Al desactivar esta opción se conservan las copias guardadas.';
+
+  @override
+  String get syncAttachmentsLarge => 'Archivos locales de más de 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Conservar adjunto';
+
+  @override
   String get syncExcluded =>
-      'Las notas y demás registros de «Relaciones», los datos del ciclo, los borradores, las grabaciones, los dibujos, los datos de salud y los ajustes de seguridad se quedan en este dispositivo.';
+      'Las notas y demás registros de «Relaciones», los datos del ciclo, los borradores, los datos de salud y los ajustes de seguridad se quedan en este dispositivo. Las notas de voz y los dibujos requieren un permiso aparte.';
 
   @override
   String get syncWaiting => 'Esperando para sincronizar';
@@ -2303,7 +2320,7 @@ class StringsEs extends Strings {
 
   @override
   String get voiceHint =>
-      'El audio se queda en este dispositivo. Puedes añadir texto a tu entrada.';
+      'Sincronizar el audio requiere un permiso aparte. Puedes añadir texto a tu entrada.';
 
   @override
   String get voicePermission =>
@@ -2408,7 +2425,7 @@ class StringsEs extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti usa el micrófono para grabar notas de voz y adjuntarlas a tu día. El audio se queda en este dispositivo.';
+      'Denoti usa el micrófono para grabar notas de voz y adjuntarlas a tu día. Sincronizar el audio requiere un permiso aparte.';
 
   @override
   String get voicePlaying => 'Reproduciendo';

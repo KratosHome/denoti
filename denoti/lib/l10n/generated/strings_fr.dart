@@ -254,8 +254,25 @@ class StringsFr extends Strings {
       'Denoti synchronisera les données actuelles et à venir entre les appareils vérifiés, y compris les domaines, les tâches récurrentes et les sous-tâches, les notes de texte et leurs liens, l’humeur et le texte enregistrés chaque jour et les minuteurs. Les modifications et suppressions seront aussi synchronisées. Les appareils compatibles synchronisent aussi les réglages et les valeurs quotidiennes du compteur avec emoji, ainsi que les liens des tâches avec « Relations ».';
 
   @override
+  String get syncAttachments => 'Notes vocales et dessins';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Active cette option séparément sur les deux appareils compatibles.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Les appareils vérifiés synchroniseront les notes vocales et les dessins de tous les jours enregistrés, y compris les précédents, ainsi que les modifications et suppressions. Les brouillons et fichiers de plus de 5 Mio restent ici. Désactiver cette option conserve les copies enregistrées.';
+
+  @override
+  String get syncAttachmentsLarge => 'Fichiers locaux de plus de 5 Mio';
+
+  @override
+  String get syncAttachmentKeep => 'Conserver la pièce jointe';
+
+  @override
   String get syncExcluded =>
-      'Les notes et autres entrées de « Relations », les données du cycle, les brouillons, les enregistrements, les dessins, les données de santé et les réglages de sécurité restent sur cet appareil.';
+      'Les notes et autres entrées de « Relations », les données du cycle, les brouillons, les données de santé et les réglages de sécurité restent sur cet appareil. Les notes vocales et les dessins nécessitent un accord distinct.';
 
   @override
   String get syncWaiting => 'En attente de synchronisation';
@@ -2299,7 +2316,7 @@ class StringsFr extends Strings {
 
   @override
   String get voiceHint =>
-      'L’audio reste sur cet appareil. Tu peux ajouter du texte à ton entrée.';
+      'La synchronisation audio nécessite un accord distinct. Tu peux ajouter du texte à ton entrée.';
 
   @override
   String get voicePermission =>
@@ -2401,7 +2418,7 @@ class StringsFr extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti utilise le micro pour enregistrer des notes vocales à joindre à ta journée. L’audio reste sur cet appareil.';
+      'Denoti utilise le micro pour enregistrer des notes vocales à joindre à ta journée. La synchronisation audio nécessite un accord distinct.';
 
   @override
   String get voicePlaying => 'Lecture en cours';

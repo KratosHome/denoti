@@ -254,8 +254,25 @@ class StringsVi extends Strings {
       'Denoti sẽ đồng bộ các lĩnh vực hiện có và mới, nhiệm vụ kèm lịch lặp và nhiệm vụ con, ghi chú văn bản và liên kết, tâm trạng và nội dung đã lưu trong ngày cùng bộ hẹn giờ giữa các thiết bị đã xác minh. Các thao tác sửa và xóa cũng được đồng bộ. Các thiết bị tương thích cũng đồng bộ cài đặt và giá trị hằng ngày của bộ đếm emoji cùng các liên kết giữa nhiệm vụ và lĩnh vực “Mối quan hệ”.';
 
   @override
+  String get syncAttachments => 'Ghi chú thoại và hình vẽ';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Bật riêng trên cả hai thiết bị tương thích.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Các thiết bị đã xác minh sẽ đồng bộ ghi chú thoại và hình vẽ của mọi ngày đã lưu, kể cả những ngày trước đây, cùng các thay đổi và thao tác xóa. Bản nháp và tệp lớn hơn 5 MiB vẫn ở đây. Tắt tùy chọn này không xóa các bản sao đã lưu.';
+
+  @override
+  String get syncAttachmentsLarge => 'Tệp cục bộ lớn hơn 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Giữ tệp đính kèm';
+
+  @override
   String get syncExcluded =>
-      'Ghi chú và các mục khác trong “Mối quan hệ”, dữ liệu chu kỳ, bản nháp, bản ghi âm, hình vẽ, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này.';
+      'Ghi chú và các mục khác trong “Mối quan hệ”, dữ liệu chu kỳ, bản nháp, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này. Ghi chú thoại và hình vẽ cần được cho phép riêng.';
 
   @override
   String get syncWaiting => 'Đang chờ đồng bộ';
@@ -2283,7 +2300,7 @@ class StringsVi extends Strings {
 
   @override
   String get voiceHint =>
-      'Âm thanh chỉ lưu trên thiết bị này. Bạn cũng có thể thêm văn bản vào mục nhật ký.';
+      'Đồng bộ âm thanh cần được cho phép riêng. Bạn cũng có thể thêm văn bản vào mục nhật ký.';
 
   @override
   String get voicePermission =>
@@ -2384,7 +2401,7 @@ class StringsVi extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti cần dùng micrô để ghi âm và đính kèm ghi chú thoại vào nhật ký hằng ngày. Âm thanh chỉ lưu trên thiết bị này.';
+      'Denoti cần dùng micrô để ghi âm và đính kèm ghi chú thoại vào nhật ký hằng ngày. Đồng bộ âm thanh cần được cho phép riêng.';
 
   @override
   String get voicePlaying => 'Đang phát';

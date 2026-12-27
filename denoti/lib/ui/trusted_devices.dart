@@ -130,6 +130,54 @@ extension _TrustedDevices on _AccountPageState {
     await channel.enable();
   }, managing: true);
 
+  Future<void> _toggleAttachments(JournalChannel channel, bool value) => _run(
+    () async {
+      if (value) {
+        final s = Strings.of(context);
+        final accepted = await _confirm(
+          title: s.syncAttachments,
+          details: '${s.syncAttachmentsConsent}\n\n${s.syncAttachmentsHint}',
+          action: s.syncStart,
+        );
+        if (!accepted || !mounted || _trust?.trusted != true) return;
+      }
+      if (!identical(channel, _session.syncChannel) || !channel.sync.enabled) {
+        return;
+      }
+      await channel.setAttachmentsEnabled(value);
+    },
+    managing: true,
+  );
+
+  Widget _attachmentToggle(Strings s, JournalChannel channel) {
+    final sync = channel.sync;
+    final enabled = sync.attachmentsEnabled;
+    final large = enabled ? sync.oversizedAttachmentCount : 0;
+    return Material(
+      color: context.palette.surface,
+      borderRadius: BorderRadius.circular(context.palette.radius),
+      clipBehavior: Clip.antiAlias,
+      child: SwitchListTile.adaptive(
+        key: const ValueKey('sync-attachments'),
+        value: enabled,
+        onChanged: enabled || _session.connected && _trust?.trusted == true
+            ? (value) => _toggleAttachments(channel, value)
+            : null,
+        title: Text(
+          s.syncAttachments,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          [
+            s.syncAttachmentsHint,
+            if (large > 0) '${s.syncAttachmentsLarge} · $large',
+          ].join('\n'),
+          style: TextStyle(color: context.palette.muted),
+        ),
+      ),
+    );
+  }
+
   Widget _syncPanel(Strings s, JournalChannel channel, TrustedSession trust) =>
       ValueListenableBuilder(
         valueListenable: channel.delivery,
@@ -168,7 +216,14 @@ extension _TrustedDevices on _AccountPageState {
               ),
             ),
           );
-          if (!enabled || channel.sync.queuedDelivery) return toggle;
+          if (!enabled) return toggle;
+          if (channel.sync.queuedDelivery) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [toggle, _attachmentToggle(s, channel)],
+            );
+          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,

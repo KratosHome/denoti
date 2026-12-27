@@ -1187,6 +1187,81 @@ void main() {
   );
 
   testWidgets(
+    'Attachment consent is separate, revocable and reset by disabling sync',
+    (t) async {
+      debugAppleServicesOverride = false;
+      addTearDown(() => debugAppleServicesOverride = null);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 568);
+      addTearDown(t.view.reset);
+      final client = _Client();
+      final trust = _OfflineSession(client, _Vault());
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final day = DateTime(2026, 12, 20);
+      const entry = (mood: 4, note: 'Ескіз');
+      final bytes = utf8.encode('stroke');
+      store.saveDay(
+        day,
+        entry,
+        {},
+        attachments: [DayAttachment.create(AttachmentKind.ink, bytes)],
+      );
+      final s = await t.open(client, trust: trust, store: store);
+      await t.verify('google');
+      final account = t.widget<AccountPage>(find.byType(AccountPage)).session;
+      final channel = account.syncChannel!;
+      final sync = find.byKey(const ValueKey('sync-enabled'));
+      final files = find.byKey(const ValueKey('sync-attachments'));
+      final details = find.textContaining(s.syncAttachmentsConsent);
+      void expectConsent(bool enabled) {
+        expect(t.widget<SwitchListTile>(sync).value, isTrue);
+        expect(t.widget<SwitchListTile>(files).value, enabled);
+        expect(channel.sync.attachmentsEnabled, enabled);
+      }
+
+      void expectLocalCopy() {
+        expect(store.readBetween(day, day)[day], entry);
+        final saved = store.readAttachments(day, day)[day]!.single;
+        expect(saved.kind, AttachmentKind.ink);
+        expect(store.attachmentBytes(saved), bytes);
+      }
+
+      expectConsent(false);
+      final pending = channel.sync.pendingCount;
+      expect(pending, greaterThan(0));
+      await t.openDialog(files);
+      expect(details, findsOneWidget);
+      expect(find.text(s.cancel), findsOneWidget);
+      expect(channel.sync.attachmentsEnabled, isFalse);
+      await t.answerTrust(false);
+      expectConsent(false);
+
+      await t.openDialog(files);
+      expect(details, findsOneWidget);
+      await t.answerTrust(true);
+      expectConsent(true);
+      await t.choose(files);
+      expect(_trust('confirm'), findsNothing);
+      expectConsent(false);
+      expect(channel.sync.pendingCount, pending);
+      expectLocalCopy();
+
+      await t.openDialog(files);
+      await t.answerTrust(true);
+      expectConsent(true);
+      await t.choose(sync);
+      expect(t.widget<SwitchListTile>(sync).value, isFalse);
+      expect(channel.sync.attachmentsEnabled, isFalse);
+      expectLocalCopy();
+      await t.openDialog(sync);
+      await t.answerTrust(true);
+      expectConsent(false);
+      expectLocalCopy();
+    },
+  );
+
+  testWidgets(
     'Existing live sync needs a separate confirmation for queued delivery',
     (t) async {
       debugAppleServicesOverride = false;

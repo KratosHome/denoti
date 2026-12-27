@@ -175,6 +175,13 @@ class _ExchangeData {
       );
       ''');
     }
+    if (!db
+        .select('PRAGMA table_info(sync_attachment_packets)')
+        .any((r) => r['name'] == 'record_id')) {
+      db.execute(
+        'ALTER TABLE sync_attachment_packets ADD COLUMN record_id TEXT',
+      );
+    }
   }
 
   void activate({required bool waitForPeer}) {
@@ -616,7 +623,11 @@ class _ExchangeData {
               if (old == null || old.values[e.key] != e.value) e.key: e.value,
         };
         if (old != null && patch.isEmpty && old.deleted == removed) continue;
-        if (kind == 'attachment' && removed) patch['media'] = null;
+        if (kind == 'attachment' && removed) {
+          // The remote version was never installed over a larger local file.
+          if (old?.values['media'] == null) continue;
+          patch['media'] = null;
+        }
         if (inheritedAlertSlot(kind, old, patch) case final slot?) {
           inheritedAlerts.add(slot);
         }
@@ -672,7 +683,7 @@ class _ExchangeData {
           deleted: removed,
         );
         if (kind == 'attachment' && old != null) {
-          retireStaleAttachmentPackets();
+          _retirePackets(_PeerFeature.attachments, recordId: state.id);
           if (removed) old.values['media'] = null;
           pruneAttachmentVariants(state);
         }
@@ -774,12 +785,22 @@ class _ExchangeData {
     ''',
       [scope, peer],
     );
+    _retirePackets(feature, peer: peer);
+  }
+
+  // A replaced recording may have hundreds of encrypted fragments. Cancel
+  // just that record without re-seeding other days or the other media kind.
+  void _retirePackets(_PeerFeature feature, {String? peer, String? recordId}) {
+    assert(
+      peer != null || (feature == _PeerFeature.attachments && recordId != null),
+    );
     final packets =
         '''
-      profile_id=? AND local_device_id=? AND device_id=?
-      AND sequence IN (SELECT sequence FROM ${feature.packets})
+      profile_id=? AND local_device_id=? ${peer == null ? '' : 'AND device_id=?'}
+      AND sequence IN (SELECT sequence FROM ${feature.packets}
+        ${recordId == null ? '' : 'WHERE record_id=?'})
     ''';
-    final route = [owner.profileId, deviceId, peer];
+    final route = [owner.profileId, deviceId, ?peer, ?recordId];
     if (queuedDelivery) {
       db.execute('''
         INSERT OR IGNORE INTO sync_replacements(profile_id,local_device_id,device_id,operation_id)
@@ -880,9 +901,24 @@ class _ExchangeData {
         final id = job['record_id'] as String;
         final payload = job['payload'] as String;
         final media = feature == _PeerFeature.attachments;
+        // Another save can run while the preceding job is being sealed.
+        if (media && (_dirty & _bit('attachment')) != 0) {
+          owner._commit(() => _capture());
+          owner._revision.value++;
+          return;
+        }
         final bytes = media
             ? attachmentWireBytes(JournalRecord.decode(payload))
             : utf8.encode(payload);
+        if (bytes == null) {
+          // Concurrent large attachments can exceed the wire envelope.
+          // Resolution schedules a fresh job with just the chosen version.
+          db.execute(
+            'DELETE FROM sync_jobs WHERE scope=? AND peer=? AND record_id=?',
+            [scope, peer, id],
+          );
+          continue;
+        }
         if (bytes.length > JournalRecord.maxBytes) {
           throw StateError('Journal item too large');
         }
@@ -915,6 +951,7 @@ class _ExchangeData {
         var stale = false;
         owner._commit(() {
           if (!_consented()) throw StateError('Sync disabled');
+          if (media && (_dirty & _bit('attachment')) != 0) _capture();
           db.execute(
             '''DELETE FROM sync_jobs WHERE scope=? AND peer=? AND record_id=?
             AND EXISTS(SELECT 1 FROM sync_items WHERE scope=? AND record_id=? AND payload=?)''',
@@ -930,7 +967,12 @@ class _ExchangeData {
               operationId: p.key,
               ciphertext: p.value,
             );
-            if (feature != null) {
+            if (media) {
+              db.execute(
+                'INSERT INTO sync_attachment_packets(sequence,record_id) VALUES(last_insert_rowid(),?)',
+                [id],
+              );
+            } else if (feature != null) {
               db.execute(
                 'INSERT INTO ${feature.packets}(sequence) VALUES(last_insert_rowid())',
               );
@@ -953,7 +995,7 @@ class _ExchangeData {
     if (bytes.isEmpty || bytes.length > 65536) throw _badSnapshot;
     // Outbound fragments are committed and flushed consecutively. A new
     // record abandons any incomplete transfer cancelled by its sender.
-    if (bytes.first != 68) {
+    if (bytes.first != 0x44) {
       db.execute('DELETE FROM sync_parts WHERE scope=? AND peer=?', [
         scope,
         peer,
@@ -1046,7 +1088,7 @@ class _ExchangeData {
         final encoded = utf8.decode(payload);
         var incoming = JournalRecord.decode(encoded);
         final attachment = incoming.kind == 'attachment';
-        if (bytes.first == 68 && (bytes[1] == 51) != attachment) {
+        if (bytes.first == 0x44 && (bytes[1] == 0x33) != attachment) {
           throw _badSnapshot;
         }
         final files = <String, Uint8List>{};

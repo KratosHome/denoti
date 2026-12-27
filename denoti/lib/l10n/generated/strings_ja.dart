@@ -242,8 +242,24 @@ class StringsJa extends Strings {
       'Denotiは、既存および新規の分野、タスクと繰り返し設定、サブタスク、テキストメモとリンク、保存した日ごとの気分と文章、タイマーを確認済みのデバイス間で同期します。編集と削除も反映されます。対応するデバイス間では、絵文字カウンターの設定と日ごとのカウント、タスクと「人間関係」の関連付けも同期されます。';
 
   @override
+  String get syncAttachments => '音声メモと手描きの絵';
+
+  @override
+  String get syncAttachmentsHint => '対応する両方のデバイスで個別にオンにしてください。';
+
+  @override
+  String get syncAttachmentsConsent =>
+      '確認済みのデバイス間で、過去の分を含む保存済みのすべての日記の音声メモと手描きの絵を同期します。変更や削除も反映されます。下書きと 5 MiB を超えるファイルはこのデバイスに残ります。オフにしても保存済みのコピーは削除されません。';
+
+  @override
+  String get syncAttachmentsLarge => '5 MiB を超えるローカルファイル';
+
+  @override
+  String get syncAttachmentKeep => '添付ファイルを残す';
+
+  @override
   String get syncExcluded =>
-      '「人間関係」のメモやその他の記録、月経周期のデータ、下書き、録音、手描きの絵、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。';
+      '「人間関係」のメモやその他の記録、月経周期のデータ、下書き、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。音声メモと手描きの絵には別途同意が必要です。';
 
   @override
   String get syncWaiting => '同期待ち';
@@ -2192,7 +2208,7 @@ class StringsJa extends Strings {
   String get voiceRedo => '録り直す';
 
   @override
-  String get voiceHint => '音声はこの端末に保存されます。日記には文章も追加できます。';
+  String get voiceHint => '音声の同期には別途同意が必要です。日記には文章も追加できます。';
 
   @override
   String get voicePermission => '音声メモを録音するには、端末の設定でDenotiにマイクの使用を許可してください。';
@@ -2285,7 +2301,7 @@ class StringsJa extends Strings {
   String get mediaOpenError => '添付ファイルを開けませんでした。もう一度お試しください。';
 
   @override
-  String get mediaMicUsage => '日記に添付する音声メモの録音にマイクを使用します。音声はこの端末に保存されます。';
+  String get mediaMicUsage => '日記に添付する音声メモの録音にマイクを使用します。音声の同期には別途同意が必要です。';
 
   @override
   String get voicePlaying => '再生中';

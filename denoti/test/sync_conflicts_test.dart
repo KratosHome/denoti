@@ -117,6 +117,32 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets(
+    'Attachment conflicts show sizes and duration without exposing the payload',
+    (t) async {
+      final sync = _Sync()
+        ..conflicts = [
+          _conflict(
+            'media',
+            '["private-digest",121000,2048]',
+            '["private-digest-2",8000,1024]',
+            title: '2026-12-27/voice',
+            kind: 'attachment',
+          ),
+        ];
+      final s = await t.open(sync, size: const Size(360, 660));
+      await t.pressConflict(_key('conflicts'));
+      expect(find.textContaining(s.mediaVoice), findsWidgets);
+      expect(find.text('2:01 · 2 KiB'), findsOneWidget);
+      expect(find.textContaining('private-digest'), findsNothing);
+      expect(find.text('0:08 · 1 KiB'), findsOneWidget);
+      await t.pressConflict(_key('choose-media-remote'));
+      expect(find.textContaining('private-digest'), findsNothing);
+      await t.pressConflict(_key('confirm'));
+      expect(sync.saved, [('media', 'remote')]);
+    },
+  );
+
   testWidgets('Goal rules show the week, area and requirement before saving', (
     t,
   ) async {

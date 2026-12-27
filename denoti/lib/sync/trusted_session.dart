@@ -84,9 +84,12 @@ class TrustedSession {
     _attachmentRevision++;
   }
 
+  bool get awaitingAttachmentRoster =>
+      _attachmentsEnabled && _listedAttachmentRevision != _attachmentRevision;
+
   bool supportsAttachments(String peer) =>
       _attachmentsEnabled &&
-      _listedAttachmentRevision == _attachmentRevision &&
+      !awaitingAttachmentRoster &&
       _readyQueue?.approved[peer]?.attachments == true;
 
   TrustDevice? get current =>
@@ -461,14 +464,12 @@ class TrustedSession {
 
   Future<void> _refreshForCurrentConsent() async {
     final generation = _generation;
-    while (generation == _generation) {
+    do {
       final revision = _attachmentRevision;
       await _refreshDevices();
       if (generation != _generation) throw AuthFailure.unauthorized;
-      if (revision != _attachmentRevision) continue;
       _listedAttachmentRevision = revision;
-      return;
-    }
+    } while (_listedAttachmentRevision != _attachmentRevision);
   }
 
   Future<void> _refreshDevices() async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'build_info.dart';
 import 'data/journal_store.dart';
 import 'l10n/generated/strings.dart';
+import 'startup_trace.dart';
 import 'ui/app_theme.dart';
 import 'ui/theme_picker.dart';
 import 'ui/tabs.dart';
@@ -19,6 +22,7 @@ import 'ui/day_media.dart';
 import 'ui/day_goal.dart';
 import 'ui/emoji_counter.dart';
 import 'ui/insights.dart' show showOlderDrafts;
+import 'ui/journal_loading.dart';
 import 'ui/keyboard_dismiss.dart';
 import 'ui/notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'ui/period_history.dart';
@@ -82,6 +86,7 @@ class _DayPageState extends State<DayPage> {
   late List<DateTime> _dates;
   Map<DateTime, int> _noteCounts = const {};
   final _areaNoteCounts = ValueNotifier<Map<String, int>>(const {});
+  Timer? _readRetry;
   bool _error = false;
   Strings get s => Strings.of(context);
   DateTime get _day => widget.selected;
@@ -93,20 +98,14 @@ class _DayPageState extends State<DayPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _fullDay.value = true;
-      _initialWork = null;
-      _initialGoals = null;
-    });
     widget.store.noteDaysRevision.addListener(_refreshNotes);
     widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
-    _readAreaNoteCounts();
     _load();
   }
 
   @override
   void dispose() {
+    _readRetry?.cancel();
     widget.store.noteDaysRevision.removeListener(_refreshNotes);
     widget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
     _fullDay.dispose();
@@ -122,7 +121,6 @@ class _DayPageState extends State<DayPage> {
       widget.store.noteDaysRevision.addListener(_refreshNotes);
       oldWidget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
       widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
-      _readAreaNoteCounts();
       _drafts.clear();
       _failedWrites.clear();
       _formRevision++;
@@ -134,7 +132,7 @@ class _DayPageState extends State<DayPage> {
     if (widget.today != oldWidget.today ||
         widget.store != oldWidget.store ||
         widget.areaRevision != oldWidget.areaRevision) {
-      _load();
+      _load(refreshAreas: widget.store != oldWidget.store);
     }
   }
 
@@ -156,53 +154,63 @@ class _DayPageState extends State<DayPage> {
     }
   }
 
-  void _load() {
+  Map<DateTime, DaySnapshot> _readDay(bool refreshAreas) {
+    final store = widget.store;
+    final now = widget.today;
+    _areas = store.listAreas();
+    if (refreshAreas) _readAreaNoteCounts();
+    _readNoteCounts();
+    if (!_fullDay.value) {
+      // The next layout mounts offscreen cards. Reuse the reads made here
+      // even if a writer takes the database lock between the two frames.
+      _loadTasks(store.workRevision.value);
+      _initialWork = DayWorkSnapshot.read(
+        store,
+        _day,
+        _areaTasks.values.expand((items) => items.map((item) => item.id)),
+      );
+      List<WeeklyGoal>? goals;
+      try {
+        goals = store.weeklyGoals(now);
+      } on Object {
+        // DayGoalCard keeps its own retry action.
+      }
+      _initialGoals = (goals: goals, areas: _areas);
+    }
+    if (!_areas.contains(_created)) _created = null;
+    _settings = store.trackerSettings;
+    _counterVisible =
+        _settings.counter && _areas.any((a) => a.id == 'love' && a.visible);
+    _periods = _settings.cycle ? store.periods() : const [];
+    final notes = store.readBetween(_dates.first, now);
+    final details = store.readAreasBetween(_dates.first, now);
+    final tracking = store.readTracking(_dates.first, now);
+    final attachments = store.readAttachments(_dates.first, now);
+    _saved = {
+      for (final date in {...notes.keys, ...tracking.keys})
+        date: DaySnapshot(
+          entry: notes[date] ?? (mood: null, note: ''),
+          areas: details[date] ?? const {},
+          tracking: tracking[date] ?? const TrackDay(),
+          attachments: attachments[date] ?? const [],
+        ),
+    };
+    _olderDrafts = store.olderJournalDraftDates(_dates.first);
+    return store.readDrafts(_dates.first, now, forEditing: true);
+  }
+
+  void _load({bool refreshAreas = false, int attempt = 0}) {
+    _readRetry?.cancel();
+    _readRetry = null;
     final now = widget.today;
     _dates = List.generate(
       6,
       (i) => DateTime(now.year, now.month, now.day - 5 + i),
     );
     try {
-      final store = widget.store;
-      _readNoteCounts();
-      _areas = store.listAreas();
-      if (!_fullDay.value) {
-        // The next layout mounts offscreen cards. Reuse the reads made here
-        // even if a writer takes the database lock between the two frames.
-        _loadTasks(store.workRevision.value);
-        _initialWork = DayWorkSnapshot.read(
-          store,
-          _day,
-          _areaTasks.values.expand((items) => items.map((item) => item.id)),
-        );
-        List<WeeklyGoal>? goals;
-        try {
-          goals = store.weeklyGoals(now);
-        } on Object {
-          // DayGoalCard keeps its own retry action.
-        }
-        _initialGoals = (goals: goals, areas: _areas);
-      }
-      if (!_areas.contains(_created)) _created = null;
-      _settings = store.trackerSettings;
-      _counterVisible =
-          _settings.counter && _areas.any((a) => a.id == 'love' && a.visible);
-      _periods = _settings.cycle ? store.periods() : const [];
-      final notes = store.readBetween(_dates.first, now);
-      final details = store.readAreasBetween(_dates.first, now);
-      final tracking = store.readTracking(_dates.first, now);
-      final attachments = store.readAttachments(_dates.first, now);
-      _saved = {
-        for (final date in {...notes.keys, ...tracking.keys})
-          date: DaySnapshot(
-            entry: notes[date] ?? (mood: null, note: ''),
-            areas: details[date] ?? const {},
-            tracking: tracking[date] ?? const TrackDay(),
-            attachments: attachments[date] ?? const [],
-          ),
-      };
-      _olderDrafts = store.olderJournalDraftDates(_dates.first);
-      final stored = store.readDrafts(_dates.first, now, forEditing: true);
+      final stored = widget.store.readSnapshot(
+        () => _readDay(refreshAreas || !_fullDay.value || _error),
+      );
       // A failed write is still editable. Never overwrite the user's current
       // text with an older disk copy when returning from settings.
       for (final day in _dates) {
@@ -245,8 +253,22 @@ class _DayPageState extends State<DayPage> {
         (date, _) => !_dates.contains(date) && !_failedWrites.containsKey(date),
       );
       _error = false;
-    } on Object {
-      _error = true;
+      if (!_fullDay.value) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _fullDay.value = true;
+          _initialWork = null;
+          _initialGoals = null;
+        });
+      }
+    } on Object catch (error) {
+      if (attempt < 5 && JournalStore.isBusy(error)) {
+        _readRetry = Timer(Duration(milliseconds: 50 << attempt), () {
+          setState(() => _load(refreshAreas: true, attempt: attempt + 1));
+        });
+      } else {
+        _error = true;
+      }
     }
   }
 
@@ -1189,6 +1211,13 @@ class _DayPageState extends State<DayPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_readRetry != null) return const JournalLoading();
+    if (startupTrace != null &&
+        !_error &&
+        widget.active &&
+        (ModalRoute.isCurrentOf(context) ?? true)) {
+      startupTrace?.afterFrame(context, StartupEvent.dayFrame);
+    }
     final keyboard = widget.keyboardVisible;
     // Keep the viewport behind the floating tabs. Only the scroll content
     // needs bottom space for the last control to clear the bar.

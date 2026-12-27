@@ -4,6 +4,7 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/notes_page.dart' show AreaNotesButton;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +82,64 @@ void main() {
     await t.pump();
     expect(t.getRect(_key('card-sport')), card);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  for (final lock in ['IMMEDIATE', 'EXCLUSIVE', 'persistent']) {
+    testWidgets(
+      'The first tap stays responsive with a $lock writer and restores note counts',
+      (t) async {
+        final dir = Directory.systemTemp.createTempSync('denoti-busy-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        store = JournalStore.open(dir)
+          ..markStarted()
+          ..setLanguage('uk')
+          ..saveNote(
+            title: 'Work',
+            body: '',
+            links: const NoteLinks(areas: ['work']),
+          );
+        addTearDown(store.close);
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = const Size(402, 874);
+        addTearDown(t.view.reset);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await t.pumpWidget(Denoti.launch(store: store));
+        await t.pumpAndSettle();
+        final strings = Strings.of(t.element(find.text('Почати')));
+        final writer = sqlite3.open('${dir.path}/denoti.sqlite');
+        addTearDown(writer.close);
+        final readable = lock == 'IMMEDIATE';
+        writer.execute(readable ? 'BEGIN IMMEDIATE' : 'BEGIN EXCLUSIVE');
+        final watch = Stopwatch()..start();
+        try {
+          await t.tap(find.text('Почати'));
+          await t.pump();
+          watch.stop();
+          expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+          expect(find.text(strings.readError), findsNothing);
+          expect(_key('card-work'), readable ? findsOneWidget : findsNothing);
+          if (lock == 'persistent') {
+            await t.pump(const Duration(seconds: 2));
+            expect(find.text(strings.readError), findsOneWidget);
+            expect(find.text(strings.retry), findsOneWidget);
+          }
+        } finally {
+          writer.execute('ROLLBACK');
+        }
+        if (lock == 'persistent') await t.tap(find.text(strings.retry));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pumpAndSettle();
+        expect(_key('card-work'), findsOneWidget);
+        final badge = t.widget<AreaNotesButton>(
+          find.byWidgetPredicate(
+            (w) => w is AreaNotesButton && w.area.id == 'work',
+          ),
+        );
+        expect(badge.count, 1);
+        expect(t.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
 
   for (final closed in [false, true]) {
     testWidgets(

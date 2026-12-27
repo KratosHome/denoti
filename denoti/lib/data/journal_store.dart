@@ -123,6 +123,24 @@ class JournalStore {
     }
   }
 
+  // Keep the day reads on one SQLite snapshot. A busy writer must yield to
+  // the UI immediately. Draft persistence happens after this synchronous read.
+  T readSnapshot<T>(T Function() read) {
+    final timeout =
+        _db.select('PRAGMA busy_timeout').single.values.single as int;
+    _db.execute('PRAGMA busy_timeout = 0');
+    try {
+      _db.execute('BEGIN DEFERRED');
+      try {
+        return read();
+      } finally {
+        if (!_db.autocommit) _db.execute('ROLLBACK');
+      }
+    } finally {
+      _db.execute('PRAGMA busy_timeout = $timeout');
+    }
+  }
+
   void _transaction(void Function() write) {
     _db.execute('BEGIN IMMEDIATE');
     try {

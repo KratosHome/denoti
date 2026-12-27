@@ -29,7 +29,7 @@ class _Session extends TrustedSession {
         api: TrustClient(origin: _origin),
         origin: _origin,
       );
-  final bool offline;
+  bool offline;
   final renewal = Completer<void>();
   final relay = Completer<List<RelayClient>>();
   int attempts = 0;
@@ -139,11 +139,16 @@ Future<void> _fill(JournalStore store, _Session session) async {
   sync.close();
 }
 
-Future<void> _launch(
+Future<AccountSession> _launch(
   WidgetTester t,
   JournalStore store,
-  AccountSession account,
+  _Session session,
 ) async {
+  t.view.devicePixelRatio = 1;
+  t.view.physicalSize = const Size(402, 874);
+  addTearDown(t.view.reset);
+  t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  final account = AccountSession(AuthClient(origin: _origin), trust: session);
   final protection = ProtectionController(store, protectionChannel)
     ..loading = false
     ..locked = false
@@ -167,21 +172,26 @@ Future<void> _launch(
       ),
     ),
   );
+  return account;
 }
+
+Future<void> _close(WidgetTester t, _Session session) async {
+  await t.pumpWidget(const SizedBox.shrink());
+  session.relay.complete([]);
+  await t.pump();
+}
+
+// pendingCount includes unsealed jobs. Check the actual packet separately.
+ResultSet _packets(Database db, _Session session, String op) => db.select(
+  'SELECT 1 FROM sync_pending WHERE device_id=? AND operation_id=?',
+  [session.verifiedPeerIds.single, op],
+);
 
 void main() {
   testWidgets(
     'First tap opens a populated day while a restored channel seals an offline edit',
     (t) async {
-      t.view.devicePixelRatio = 1;
-      t.view.physicalSize = const Size(402, 874);
-      addTearDown(t.view.reset);
-      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final session = _Session(false);
-      final account = AccountSession(
-        AuthClient(origin: _origin),
-        trust: session,
-      );
       final dir = Directory.systemTemp.createTempSync('denoti-first-tap-');
       addTearDown(() => dir.deleteSync(recursive: true));
       final seed = JournalStore.open(dir)
@@ -210,17 +220,13 @@ void main() {
           await resume.future;
         }
       };
-      await _launch(t, store, account);
+      final account = await _launch(t, store, session);
       await t.pump(Duration.zero);
       expect(operations, hasLength(1));
       final sync = account.syncChannel!.sync;
       final pending = sync.pendingCount;
       expect(pending, greaterThan(1));
-      // pendingCount includes unsealed jobs. Check the actual packet separately.
-      ResultSet packet() => db.select(
-        'SELECT 1 FROM sync_pending WHERE device_id=? AND operation_id=?',
-        [session.verifiedPeerIds.single, operations.single],
-      );
+      ResultSet packet() => _packets(db, session, operations.single);
       expect(packet(), isEmpty);
       await t.tap(find.text('Почати'));
       await t.pump(Duration.zero);
@@ -234,29 +240,96 @@ void main() {
       expect(account.syncChannel!.sync, same(sync));
       expect(sync.pendingCount, pending);
       expect(packet(), hasLength(1));
-      await t.pumpWidget(const SizedBox.shrink());
-      session.relay.complete([]);
-      await t.pump();
+      await _close(t, session);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   for (final offline in [false, true]) {
+    final network = offline ? 'an offline' : 'a slow';
+    testWidgets(
+      'First-frame edit queues once after $network launch and resume',
+      (t) async {
+        final session = _Session(offline);
+        final dir = Directory.systemTemp.createTempSync('denoti-resume-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        var store = JournalStore.open(dir)
+          ..markStarted()
+          ..setLanguage('uk');
+        addTearDown(() => store.close());
+        await _fill(store, session);
+        store.close();
+        store = JournalStore.open(dir);
+        final edits = <String>[];
+        session.beforeSeal = (op, bytes) async {
+          final item = JournalRecord.decode(utf8.decode(bytes));
+          if (item.kind == 'day' && item.values()['mood'] == '5') edits.add(op);
+        };
+        if (offline) session.renewal.complete();
+        final account = await _launch(t, store, session);
+        await t.pump(Duration.zero);
+        final channel = account.syncChannel!;
+        expect(session.attempts, 1);
+        expect(
+          channel.status.value.issue,
+          offline ? DeliveryIssue.connection : null,
+        );
+        expect(channel.status.value.busy, !offline);
+
+        await t.tap(find.text('Почати'));
+        await t.pump(Duration.zero);
+        expect(find.text('Entry 0'), findsOneWidget);
+        final today = DateTime.now();
+        await t.tap(find.byKey(const ValueKey('mood-5')));
+        await t.pump(Duration.zero);
+        expect(store.readBetween(today, today).values.single.mood, 5);
+        if (!offline) {
+          await t.pump(const Duration(milliseconds: 7600));
+          expect(channel.status.value.busy, isTrue);
+        }
+        final lifecycle = t.binding.handleAppLifecycleStateChanged;
+        lifecycle(AppLifecycleState.inactive);
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.paused);
+        session.offline = false;
+        if (!offline) session.renewal.complete();
+        await t.pump(const Duration(seconds: 3));
+        expect(channel.status.value.paused, isTrue);
+        expect(account.connected, isFalse);
+        expect(session.attempts, 1);
+
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.inactive);
+        lifecycle(AppLifecycleState.resumed);
+        await t.pump(Duration.zero);
+        expect(account.syncChannel, same(channel));
+        expect(channel.status.value.paused, isFalse);
+        expect(account.connected, isTrue);
+        expect(session.attempts, 2);
+        expect(edits, hasLength(1));
+        expect(find.text('Почати'), findsNothing);
+        expect(find.text('Entry 0'), findsOneWidget);
+        await _close(t, session);
+        store.close();
+        store = JournalStore.open(dir);
+        expect(store.readBetween(today, today).values.single, (
+          mood: 5,
+          note: 'Entry 0',
+        ));
+        final db = sqlite3.open('${dir.path}/denoti.sqlite');
+        addTearDown(db.close);
+        expect(_packets(db, session, edits.single), hasLength(1));
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
     final result = offline ? 'offline' : 'successful';
     for (final delayed in [false, true]) {
       final timing = delayed ? 'after' : 'before';
       testWidgets(
         'First tap opens a populated day with $result renewal $timing its first frame',
         (t) async {
-          t.view.devicePixelRatio = 1;
-          t.view.physicalSize = const Size(402, 874);
-          addTearDown(t.view.reset);
-          t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
           final session = _Session(offline);
-          final account = AccountSession(
-            AuthClient(origin: _origin),
-            trust: session,
-          );
           final store = JournalStore.memory()
             ..markStarted()
             ..setLanguage('uk');
@@ -289,7 +362,7 @@ void main() {
               () => messenger.setMockMethodCallHandler(channel, null),
             );
           }
-          await _launch(t, store, account);
+          final account = await _launch(t, store, session);
           if (!delayed) session.renewal.complete();
           await t.tap(find.text('Почати'));
           await t.pump(Duration.zero);
@@ -324,9 +397,7 @@ void main() {
             expect(ids, contains(startsWith('denoti.$kind.')));
           }
 
-          await t.pumpWidget(const SizedBox.shrink());
-          session.relay.complete([]);
-          await t.pump();
+          await _close(t, session);
         },
         variant: TargetPlatformVariant.only(TargetPlatform.iOS),
       );

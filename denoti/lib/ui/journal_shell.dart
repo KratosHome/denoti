@@ -52,7 +52,9 @@ class _JournalShellState extends State<JournalShell>
   final _plans = GlobalKey<PlansPageState>();
   final _dayScroll = ScrollController();
   _Tab tab = _Tab.day;
-  bool _visitedNotes = false;
+  final _visited = <_Tab>{};
+  DateTime? _initialTaskDay;
+  bool _initialReminders = false;
   late bool _welcome = widget.repeatWelcome;
   int revision = 0, areaRevision = 0;
   bool showCalendar = false;
@@ -322,7 +324,7 @@ class _JournalShellState extends State<JournalShell>
           if (value is String) _pendingTap = value;
         }
         if (!_canNavigate || _checkTap) return;
-        // Mount the task lists before routing a cold notification tap.
+        // Mount the journal before routing a cold notification tap.
         // The finally block schedules another frame for the pending tap.
         if (_welcome && _pendingTap != null) {
           setState(() => _welcome = false);
@@ -377,7 +379,13 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _showTask(DateTime day, int? id, {String? tap}) {
-    if (_plans.currentState?.showTasks(day) != true) return;
+    final plans = _plans.currentState;
+    if (plans == null) {
+      _initialTaskDay = day;
+      _initialReminders = false;
+    } else if (!plans.showTasks(day)) {
+      return;
+    }
     _selectTab(_Tab.plans);
     if (id != null) {
       _openAfterTabChange(tap, (plans) => plans.openTask(day, id));
@@ -419,7 +427,13 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _showReminders() {
-    _plans.currentState?.showReminders();
+    final plans = _plans.currentState;
+    if (plans == null) {
+      _initialTaskDay = null;
+      _initialReminders = true;
+    } else {
+      plans.showReminders();
+    }
     _selectTab(_Tab.plans);
   }
 
@@ -505,7 +519,7 @@ class _JournalShellState extends State<JournalShell>
     ScaffoldMessenger.of(context).clearSnackBars();
     setState(() {
       tab = next;
-      if (next == _Tab.notes) _visitedNotes = true;
+      _visited.add(next);
     });
   }
 
@@ -591,16 +605,21 @@ class _JournalShellState extends State<JournalShell>
                   areaRevision: areaRevision,
                   onAreasChanged: _areasChanged,
                 ),
-                PlansPage(
-                  key: _plans,
-                  alarmSync: account?.syncChannel?.sync,
-                  alarmPeers: account?.alarmPeers ?? const {},
-                  active: tab == _Tab.plans,
-                  store: store,
-                  today: today,
-                  areaRevision: areaRevision,
-                ),
-                if (_visitedNotes)
+                if (_visited.contains(_Tab.plans))
+                  PlansPage(
+                    key: _plans,
+                    initialTaskDay: _initialTaskDay,
+                    initialReminders: _initialReminders,
+                    alarmSync: account?.syncChannel?.sync,
+                    alarmPeers: account?.alarmPeers ?? const {},
+                    active: tab == _Tab.plans,
+                    store: store,
+                    today: today,
+                    areaRevision: areaRevision,
+                  )
+                else
+                  const SizedBox.shrink(),
+                if (_visited.contains(_Tab.notes))
                   NotesPage(
                     store: store,
                     active: tab == _Tab.notes,
@@ -608,19 +627,22 @@ class _JournalShellState extends State<JournalShell>
                   )
                 else
                   const SizedBox.shrink(),
-                StatsPage(
-                  active: tab == _Tab.stats,
-                  showCalendar: showCalendar,
-                  onViewChanged: (calendar) =>
-                      setState(() => showCalendar = calendar),
-                  store: store,
-                  today: today,
-                  onEdit: _edit,
-                  onGoals: _openGoals,
-                  onGoalsChanged: _goalsChanged,
-                  onGoal: (id) => _openGoals(focusId: id),
-                  revision: revision,
-                ),
+                if (_visited.contains(_Tab.stats))
+                  StatsPage(
+                    active: tab == _Tab.stats,
+                    showCalendar: showCalendar,
+                    onViewChanged: (calendar) =>
+                        setState(() => showCalendar = calendar),
+                    store: store,
+                    today: today,
+                    onEdit: _edit,
+                    onGoals: _openGoals,
+                    onGoalsChanged: _goalsChanged,
+                    onGoal: (id) => _openGoals(focusId: id),
+                    revision: revision,
+                  )
+                else
+                  const SizedBox.shrink(),
                 if (tab == _Tab.apps)
                   AppTimePage(
                     store: store,

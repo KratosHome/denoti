@@ -4,6 +4,7 @@ import UIKit
 class SceneDelegate: FlutterSceneDelegate {
   private let markdown = DenotiMarkdownFiles()
   private let webAuth = DenotiWebAuth()
+  private var flutterUIObservation: NSKeyValueObservation?
   private var cover: UILabel?
   private var ready = false
   private var firstActivation = true
@@ -23,6 +24,9 @@ class SceneDelegate: FlutterSceneDelegate {
       DenotiNotifications.captureTap(response)
     }
     guard let window, let controller = window.rootViewController as? FlutterViewController else { return }
+    // Keep the launch artwork until Flutter renders, then shorten only its fade.
+    controller.splashScreenView?.layer.speed = 2
+    flutterUIObservation = StartupTrace.observeFlutterUI(controller)
     StartupTrace.measure("registerWebAuth") {
       webAuth.register(controller.binaryMessenger, host: window)
     }
@@ -45,6 +49,7 @@ class SceneDelegate: FlutterSceneDelegate {
   }
 
   override func sceneDidDisconnect(_ scene: UIScene) {
+    flutterUIObservation = nil
     webAuth.disconnect()
     if #available(iOS 17.0, *) { TimerActivityController.shared.disconnect() }
     markdown.disconnect()
@@ -54,6 +59,11 @@ class SceneDelegate: FlutterSceneDelegate {
   override func sceneWillResignActive(_ scene: UIScene) {
     conceal()
     super.sceneWillResignActive(scene)
+  }
+
+  override func sceneWillEnterForeground(_ scene: UIScene) {
+    StartupTrace.mark(.event, "sceneWillEnterForeground")
+    super.sceneWillEnterForeground(scene)
   }
 
   override func sceneDidEnterBackground(_ scene: UIScene) {
@@ -66,6 +76,8 @@ class SceneDelegate: FlutterSceneDelegate {
     if firstActivation {
       firstActivation = false
       StartupTrace.mark(.event, "firstSceneActive")
+    } else {
+      StartupTrace.mark(.event, "sceneReactivated")
     }
     revealIfReady()
   }
@@ -90,8 +102,11 @@ class SceneDelegate: FlutterSceneDelegate {
 
   private func revealIfReady() {
     guard ready, window?.windowScene?.activationState == .foregroundActive else { return }
-    cover?.removeFromSuperview()
-    cover = nil
+    if let cover {
+      cover.removeFromSuperview()
+      self.cover = nil
+      StartupTrace.mark(.event, "privacyCoverRemoved")
+    }
     if firstReveal {
       firstReveal = false
       StartupTrace.mark(.event, "firstSceneReady")

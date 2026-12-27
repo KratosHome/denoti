@@ -12,6 +12,35 @@ import 'native_services.dart';
 const protectionChannel = MethodChannel('app.denoti.journal/protection');
 const _privacy = OptionalMethodChannel('app.denoti.journal/privacy');
 
+void _readyAfterFrame(bool Function() canReveal, {int? epoch}) {
+  final binding = WidgetsBinding.instance;
+  binding.addPostFrameCallback((_) async {
+    if (!canReveal()) return;
+    try {
+      await _privacy.invokeMethod<void>('ready', epoch);
+    } on PlatformException {
+      // The native cover stays up until the next successful foreground frame.
+    }
+  });
+  binding.ensureVisualUpdate();
+}
+
+// If opening the store fails, there is no controller to dismiss the iOS cover.
+AppLifecycleListener? watchStartupError(bool Function() isCurrent) {
+  if (!hasAppleServices || defaultTargetPlatform != TargetPlatform.iOS) {
+    return null;
+  }
+  bool canReveal() =>
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+      isCurrent();
+  void reveal() {
+    if (canReveal()) _readyAfterFrame(canReveal);
+  }
+
+  reveal();
+  return AppLifecycleListener(onResume: reveal);
+}
+
 /// An iOS status read can overlap opening SQLite. Only the controller may
 /// interpret the reply, after it can also check the journal's protection flag.
 class StartupStatus with WidgetsBindingObserver {
@@ -174,16 +203,10 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
   void _ready() {
     if (!hasAppleServices) return;
     final frame = _visibility;
-    final epoch = _windowEpoch;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (_disposed || obscured || frame != _visibility) return;
-      try {
-        await _privacy.invokeMethod<void>('ready', _mac ? epoch : null);
-      } on PlatformException {
-        // The native cover stays up until the next successful foreground frame.
-      }
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
+    _readyAfterFrame(
+      () => !_disposed && !obscured && frame == _visibility,
+      epoch: _mac ? _windowEpoch : null,
+    );
   }
 
   Future<void> load() async {

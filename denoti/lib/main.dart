@@ -254,6 +254,7 @@ class _DenotiState extends State<Denoti> {
   JournalStore? _store;
   security.StartupStatus? _status;
   security.ProtectionController? _protection;
+  AppLifecycleListener? _errorListener;
   bool _failed = false;
   bool _started = false;
   bool _repeatWelcome = false;
@@ -273,7 +274,11 @@ class _DenotiState extends State<Denoti> {
   }
 
   Future<void> _open() async {
-    if (_failed) setState(() => _failed = false);
+    if (_failed) {
+      _errorListener?.dispose();
+      _errorListener = null;
+      setState(() => _failed = false);
+    }
     JournalStore? openedStore;
     try {
       // path_provider does synchronous work before yielding on iOS.
@@ -297,6 +302,9 @@ class _DenotiState extends State<Denoti> {
       if (!mounted) return;
       startupTrace?.mark(StartupEvent.startupError);
       setState(() => _failed = true);
+      _errorListener = security.watchStartupError(
+        () => mounted && _failed && _store == null && _protection == null,
+      );
       return;
     }
     if (!_started || _repeatWelcome) {
@@ -318,6 +326,7 @@ class _DenotiState extends State<Denoti> {
 
   @override
   void dispose() {
+    _errorListener?.dispose();
     _status?.dispose();
     _protection?.dispose();
     if (widget.store == null) _store?.close();

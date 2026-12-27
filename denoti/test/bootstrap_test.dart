@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _channel = MethodChannel('test.denoti.bootstrap');
+const _privacy = MethodChannel('app.denoti.journal/privacy');
 
 Map<String, Object> _status(bool enabled) => {
   'accepted': true,
@@ -208,6 +209,53 @@ void main() {
     expect(find.text(strings.protectError), findsOneWidget);
   });
 
+  ios('An iOS resume reveals the retry screen only after its frame', (t) async {
+    final ready = <AppLifecycleState?>[];
+    messenger.setMockMethodCallHandler(_privacy, (call) async {
+      expect(call.method, 'ready');
+      ready.add(t.binding.lifecycleState);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(_privacy, null));
+    await launch(t);
+    final lifecycle = t.binding.handleAppLifecycleStateChanged;
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.hidden);
+    lifecycle(AppLifecycleState.paused);
+    paths.single.completeError(const FileSystemException('Unavailable'));
+    await t.pump();
+    lifecycle(AppLifecycleState.hidden);
+    lifecycle(AppLifecycleState.inactive);
+    await t.pump();
+    expect(ready, isEmpty);
+    lifecycle(AppLifecycleState.resumed);
+    expect(ready, isEmpty);
+    await t.pumpAndSettle();
+    _expectHidden();
+    expect(find.text(strings.readError), findsOneWidget);
+    expect(ready, [AppLifecycleState.resumed]);
+
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(ready, [AppLifecycleState.resumed, AppLifecycleState.resumed]);
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.resumed);
+    await t.tap(find.text(strings.retry));
+    await t.pump();
+    expect(ready, hasLength(2));
+    expect(replies, hasLength(2));
+    replies.first.complete(_status(false));
+    paths.last.complete(root);
+    await t.pump();
+    await t.pump();
+    _expectHidden();
+    replies.last.complete(_status(false));
+    await t.pumpAndSettle();
+    expect(find.byType(WelcomePage), findsOneWidget);
+    expect(find.text(strings.readError), findsNothing);
+  });
+
   ios('A failed database open discards its protection result on retry', (
     t,
   ) async {
@@ -224,6 +272,9 @@ void main() {
     expect(paths, hasLength(2));
     expect(replies, hasLength(2));
     paths.last.complete(root);
+    await t.pump();
+    await t.pump();
+    _expectHidden();
     replies.last.complete(_status(true));
     await t.pumpAndSettle();
     _expectHidden();

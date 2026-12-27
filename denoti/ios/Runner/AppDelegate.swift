@@ -17,6 +17,15 @@ enum StartupTrace {
     os_signpost(type, log: log, name: name)
   }
 
+  static func observeFlutterUI(_ controller: FlutterViewController) -> NSKeyValueObservation? {
+    guard let log else { return nil }
+    return controller.observe(\.isDisplayingFlutterUI, options: [.initial, .new]) { _, change in
+      if change.newValue == true {
+        os_signpost(.event, log: log, name: "displayingFlutterUI")
+      }
+    }
+  }
+
   static func measure<T>(_ name: StaticString, _ work: () -> T) -> T {
     guard log != nil else { return work() }
     mark(.begin, name)

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -64,6 +65,7 @@ class _DayPageState extends State<DayPage> {
     fontWeight: FontWeight.w700,
   );
 
+  final _fullDay = ValueNotifier(false);
   final _creationNotice = GlobalKey();
   Area? _created;
   final _drafts = <DateTime, DaySnapshot>{};
@@ -89,6 +91,9 @@ class _DayPageState extends State<DayPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fullDay.value = true;
+    });
     widget.store.noteDaysRevision.addListener(_refreshNotes);
     widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
     _readAreaNoteCounts();
@@ -99,6 +104,7 @@ class _DayPageState extends State<DayPage> {
   void dispose() {
     widget.store.noteDaysRevision.removeListener(_refreshNotes);
     widget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
+    _fullDay.dispose();
     _areaNoteCounts.dispose();
     super.dispose();
   }
@@ -814,10 +820,8 @@ class _DayPageState extends State<DayPage> {
     return _areaTasks[areaId] ?? const [];
   }
 
-  Widget _areaFields() => Column(
-    key: ValueKey(('areas', _day, _formRevision)),
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
+  List<Widget> _areaFields() {
+    return [
       Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -949,8 +953,8 @@ class _DayPageState extends State<DayPage> {
         onChanged: widget.onGoalsChanged,
         revision: (widget.areaRevision, widget.goalRevision),
       ),
-    ],
-  );
+    ];
+  }
 
   bool get _hasIssue => _failedWrites.containsKey(_day) || !_current.valid;
 
@@ -1011,16 +1015,58 @@ class _DayPageState extends State<DayPage> {
     List<Widget> children, {
     required double bottom,
     bool isSide = false,
-  }) => SingleChildScrollView(
-    controller: isSide ? null : widget.scrollController,
-    primary: false,
-    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: EdgeInsets.only(top: isSide ? 7 : 0, bottom: bottom),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
-    ),
-  );
+    bool withAreas = true,
+  }) {
+    final areas = withAreas ? _areaFields() : null;
+    final top = isSide ? 7.0 : 0.0;
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
+        controller: isSide ? null : widget.scrollController,
+        primary: false,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.only(top: top, bottom: bottom),
+        child: ValueListenableBuilder(
+          valueListenable: _fullDay,
+          builder: (context, full, _) {
+            // Measure in column order. A second layout overwrites the same
+            // offset. Restored scroll positions always need the full extent.
+            final offsets = !full && Scrollable.of(context).position.pixels == 0
+                ? <double>[top]
+                : null;
+            Widget section(Widget field) {
+              final i = (offsets?.length ?? 1) - 1;
+              offsets?.add(0);
+              return _DaySection(
+                key: field.key == null ? null : ValueKey(field.key),
+                measure: offsets == null
+                    ? null
+                    : (height) => offsets[i + 1] = offsets[i] + height,
+                child: LayoutBuilder(
+                  builder: (_, _) =>
+                      offsets == null || offsets[i] < viewport.maxHeight
+                      ? field
+                      : const SizedBox.shrink(),
+                ),
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...children.map(section),
+                if (areas != null)
+                  Column(
+                    key: ValueKey(('areas', _day, _formRevision)),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: areas.map(section).toList(),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
 
   Widget _journal(
     bool wide,
@@ -1031,23 +1077,27 @@ class _DayPageState extends State<DayPage> {
   ) {
     final expanded = Expanded(
       key: const ValueKey('journal-scroll'),
-      child: _scroll([
-        if (!pin && !keyboard)
-          Stack(
-            children: [
-              const Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 144,
-                child: JournalLandscape(),
-              ),
-              _header(wide),
-            ],
-          ),
-        _mainFields(wide),
-        if (!wide) ...[const SizedBox(height: 12), _areaFields()],
-      ], bottom: _hasIssue || keyboard ? 18 : nav),
+      child: _scroll(
+        [
+          if (!pin && !keyboard)
+            Stack(
+              children: [
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 144,
+                  child: JournalLandscape(),
+                ),
+                _header(wide),
+              ],
+            ),
+          _mainFields(wide),
+          if (!wide) const SizedBox(height: 12),
+        ],
+        withAreas: !wide,
+        bottom: _hasIssue || keyboard ? 18 : nav,
+      ),
     );
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1076,11 +1126,7 @@ class _DayPageState extends State<DayPage> {
         ] else if (wide) ...[
           const SizedBox(width: 24),
           Expanded(
-            child: _scroll(
-              [_areaFields()],
-              isSide: true,
-              bottom: keyboard ? 18 : nav,
-            ),
+            child: _scroll(const [], isSide: true, bottom: keyboard ? 18 : nav),
           ),
         ],
       ],
@@ -1152,6 +1198,33 @@ class _DayPageState extends State<DayPage> {
         ),
       ],
     );
+  }
+}
+
+class _DaySection extends SingleChildRenderObjectWidget {
+  const _DaySection({super.key, required this.measure, required super.child});
+  final ValueChanged<double>? measure;
+
+  @override
+  _RenderDaySection createRenderObject(BuildContext context) =>
+      _RenderDaySection()..measure = measure;
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderDaySection renderObject,
+  ) {
+    renderObject.measure = measure;
+  }
+}
+
+class _RenderDaySection extends RenderProxyBox {
+  ValueChanged<double>? measure;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    measure?.call(size.height);
   }
 }
 

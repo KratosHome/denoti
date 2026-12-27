@@ -5,6 +5,33 @@ import Testing
 @testable import Runner
 
 struct AlarmActionTests {
+  @Test func revokedAccessRequiresConfirmedAlarmRemoval() {
+    guard #available(iOS 26.0, *) else { return }
+    let kept = UUID(), stale = UUID(), orphan = UUID()
+    var live: Set<UUID> = [kept, stale, orphan]
+    func remove(_ cancel: (UUID) throws -> Void) -> Bool {
+      DenotiSystemAlarms.cancelWhileRevoked(
+        known: [kept, stale], keeping: [kept],
+        current: { live }, cancel: cancel
+      )
+    }
+    let failed = remove { _ in throw CocoaError(.fileReadNoPermission) }
+    #expect(!failed)
+    let cleared = remove { live.remove($0) }
+    #expect(cleared)
+    #expect(live == [kept])
+    let alreadyGone = remove { _ in Issue.record("Nothing left to cancel") }
+    #expect(alreadyGone)
+    var attempted = Set<UUID>()
+    let unreadable = DenotiSystemAlarms.cancelWhileRevoked(
+      known: [kept, stale], keeping: [kept],
+      current: { throw CocoaError(.fileReadNoPermission) },
+      cancel: { attempted.insert($0) }
+    )
+    #expect(!unreadable)
+    #expect(attempted == [stale])
+  }
+
   @Test(arguments: ["dew", "orbit", "chime", "tide"])
   func alarmUsesItsBundledMelody(_ id: String) throws {
     let file = try #require(SoundFiles.alarmURL(id))

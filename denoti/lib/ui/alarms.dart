@@ -20,10 +20,14 @@ DateTime _nextAlarmDay(DateTime now, int minutes) {
 class _AlarmsList extends StatefulWidget {
   const _AlarmsList({
     required this.store,
+    required this.sync,
+    required this.peers,
     required this.onAdd,
     required this.onChanged,
   });
   final JournalStore store;
+  final JournalSync? sync;
+  final Map<String, String> peers;
   final VoidCallback onAdd, onChanged;
 
   @override
@@ -34,10 +38,21 @@ class _AlarmsListState extends State<_AlarmsList>
     with _ReminderClock<_AlarmsList> {
   JournalStore get store => widget.store;
 
-  void _edit(AlarmItem item) =>
-      _openAlarmEditor(context, store, widget.onChanged, item: item);
+  void _edit(AlarmItem item) => _openAlarmEditor(
+    context,
+    store,
+    widget.onChanged,
+    item: item,
+    sync: widget.sync,
+    peers: widget.peers,
+  );
 
-  void _toggle(AlarmItem item, bool enable) {
+  void _toggle(AlarmItem row, bool enable) {
+    final item = store.alarmById(row.id);
+    if (item == null) {
+      widget.onChanged();
+      return;
+    }
     final now = DateTime.now();
     final draft = item.draft;
     final expired = enable && nextAlarm(draft, now) == null;
@@ -65,7 +80,7 @@ class _AlarmsListState extends State<_AlarmsList>
     });
     if (!saved) return;
     widget.onChanged();
-    unawaited(syncAlarms(context, store, ask: enable, cancelIds: [item.id]));
+    unawaited(syncAlarms(context, store, ask: enable && item.ringOn == null));
   }
 
   @override
@@ -92,14 +107,14 @@ class _AlarmsListState extends State<_AlarmsList>
       AlarmItem? first;
       for (final item in alarms) {
         final normal = nextAlarm(item.draft, now);
-        final snooze = state.snoozed[item.id];
+        final snooze = item.ringOn == null ? state.snoozed[item.id] : null;
         final waiting = !item.paused && snooze != null && snooze.isAfter(now);
         if (waiting) deferred.add(item.id);
         final date = waiting && (normal == null || snooze.isBefore(normal))
             ? snooze
             : normal;
         next[item.id] = date;
-        if (date == null || item.paused) continue;
+        if (date == null || !store.shouldRingAlarm(item)) continue;
         if (first == null || date.isBefore(next[first.id]!)) first = item;
       }
       final nearest = first;
@@ -220,12 +235,16 @@ class _AlarmsListState extends State<_AlarmsList>
     DateTime now,
   ) {
     final draft = item.draft;
-    final ringing = state.ringing.contains(item.id) && !item.paused;
-    final snoozed = next != null && next == state.snoozed[item.id];
+    final ringing =
+        store.shouldRingAlarm(item) && state.ringing.contains(item.id);
+    final snoozed =
+        item.ringOn == null && next != null && next == state.snoozed[item.id];
     final ended = next == null && !ringing;
     final enabled = !item.paused && !ended;
     final color = enabled ? context.palette.text : context.palette.muted;
     final status = [
+      if (item.ringOn != null || widget.peers.isNotEmpty)
+        _alarmDevice(s, widget.peers, item.ringOn),
       if (ringing)
         s.alarmRinging
       else if (ended)

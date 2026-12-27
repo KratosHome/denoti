@@ -512,6 +512,13 @@ class StringsEn extends Strings {
   String get alarmPast => 'Choose a future time or change the repeat settings.';
 
   @override
+  String get alarmDevice => 'Alarm device';
+
+  @override
+  String get alarmDeviceHint =>
+      'Open Denoti on the selected device to receive the schedule and allow alarms.';
+
+  @override
   String get alarmSignal => 'Alarm time';
 
   @override

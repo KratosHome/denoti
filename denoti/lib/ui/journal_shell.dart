@@ -58,6 +58,8 @@ class _JournalShellState extends State<JournalShell>
   Timer? _midnight;
   Timer? _refill;
   Timer? _alertRetry;
+  Timer? _alarmRetry;
+  int _alarmRetrySeconds = 5;
   Timer? _incoming;
   Timer? _ruleTimer;
   int _ruleRevision = 0;
@@ -124,6 +126,7 @@ class _JournalShellState extends State<JournalShell>
     }
     if (!hasAppleServices) return;
     alertsFor(widget.store).state.addListener(_alertStateChanged);
+    alarmsFor(widget.store).state.addListener(_alarmStateChanged);
     timerActivityFor(widget.store).attach((message) {
       if (!mounted || _blocked) return;
       ScaffoldMessenger.of(context)
@@ -156,7 +159,9 @@ class _JournalShellState extends State<JournalShell>
     _midnight?.cancel();
     _refill?.cancel();
     _alertRetry?.cancel();
+    _alarmRetry?.cancel();
     alertsFor(widget.store).state.removeListener(_alertStateChanged);
+    alarmsFor(widget.store).state.removeListener(_alarmStateChanged);
     _incoming?.cancel();
     _protection?.removeListener(_checkDelivery);
     syncEditors(widget.store).removeListener(_checkDelivery);
@@ -207,7 +212,7 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _accountChanged() {
-    if (mounted && tab == _Tab.apps) setState(() {});
+    if (mounted && (tab == _Tab.apps || tab == _Tab.plans)) setState(() {});
     _scheduleRules();
   }
 
@@ -256,6 +261,9 @@ class _JournalShellState extends State<JournalShell>
       if (!mounted) return;
       syncUpdates(widget.store).value++;
       _areasChanged();
+      if (hasAppleServices && alarmsFor(widget.store).hasChanges) {
+        unawaited(alarmsFor(widget.store).refresh(Strings.of(context)));
+      }
       timerActivityFor(widget.store).update(Strings.of(context));
     });
   }
@@ -402,6 +410,24 @@ class _JournalShellState extends State<JournalShell>
     _scheduleAlertRetry();
   }
 
+  // Native snapshots can arrive while a retry is pending. Keep its deadline.
+  void _alarmStateChanged() {
+    final alarms = alarmsFor(widget.store);
+    if (alarms.state.value.status != 'error') {
+      _alarmRetry?.cancel();
+      _alarmRetry = null;
+      _alarmRetrySeconds = 5;
+      return;
+    }
+    if (!_canRun) return;
+    _alarmRetry ??= Timer(Duration(seconds: _alarmRetrySeconds), () {
+      _alarmRetry = null;
+      if (!mounted || !_canRun) return;
+      _alarmRetrySeconds = (_alarmRetrySeconds * 2).clamp(5, 300);
+      unawaited(alarms.refresh(Strings.of(context)));
+    });
+  }
+
   // Equal errors don't notify ValueNotifier again. Keep retrying a failed
   // cancellation, even with no remaining alerts, while the app can run.
   void _scheduleAlertRetry([int seconds = 5]) {
@@ -544,6 +570,8 @@ class _JournalShellState extends State<JournalShell>
                 ),
                 PlansPage(
                   key: _plans,
+                  alarmSync: _account.syncChannel?.sync,
+                  alarmPeers: _account.alarmPeers,
                   active: tab == _Tab.plans,
                   store: store,
                   today: today,

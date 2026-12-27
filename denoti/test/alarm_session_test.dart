@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
@@ -55,6 +56,199 @@ void main() {
 
   Map lastSync() => calls.lastWhere((c) => c.method == 'sync').arguments as Map;
   List<Map> slots() => (lastSync()['alarms'] as List).cast<Map>();
+
+  AlarmDraft edit({
+    String? title,
+    int? minutes,
+    Recurrence? rule,
+    bool snooze = true,
+  }) => AlarmDraft(
+    title: title ?? daily.title,
+    start: daily.start,
+    minutes: minutes ?? daily.minutes,
+    rule: rule ?? daily.rule,
+    snooze: snooze,
+  );
+
+  for (final mode in ['alarm', 'reminder']) {
+    test(
+      '$mode resets a changed series once and preserves other snoozes',
+      () async {
+        final changed = store.addAlarm(daily);
+        final kept = store.addAlarm(daily);
+        final due = DateTime.now().add(const Duration(minutes: 10));
+        snapshot['mode'] = mode;
+        snapshot['snoozed'] = {
+          '$changed': due.millisecondsSinceEpoch,
+          '$kept': due.millisecondsSinceEpoch,
+        };
+        final session = alarmsFor(store);
+        await session.refresh(uk);
+        expect(session.state.value.snoozed.keys, containsAll([changed, kept]));
+        store.updateAlarm(changed, edit(title: 'Renamed'));
+        await session.refresh(uk);
+        expect(lastSync()['cancelIds'], isEmpty);
+        expect(session.state.value.snoozed.keys, containsAll([changed, kept]));
+
+        final moved = edit(minutes: 510);
+        store.updateAlarm(changed, moved);
+        await session.refresh(uk);
+        expect(lastSync()['cancelIds'], [changed]);
+        expect(lastSync()['requestPermission'], isFalse);
+        expect(lastSync()['activeIds'], containsAll([changed, kept]));
+        expect(session.state.value.snoozed.keys, [kept]);
+        expect(slots().where((s) => s['id'] == changed).first['date'].skip(3), [
+          8,
+          30,
+        ]);
+        snapshot['snoozed'] = {'$kept': due.millisecondsSinceEpoch};
+        store.updateAlarm(changed, moved);
+        await session.refresh(uk);
+        expect(lastSync()['cancelIds'], isEmpty);
+
+        snapshot['ringing'] = [changed, kept];
+        snapshot['snoozedRinging'] = [changed];
+        store.updateAlarm(
+          changed,
+          edit(
+            minutes: 510,
+            rule: Recurrence(unit: RepeatUnit.day, interval: 2),
+          ),
+        );
+        await session.snapshot();
+        expect(session.state.value.ringing, {kept});
+        expect(session.state.value.snoozedRinging, isEmpty);
+        expect(await session.control('snooze', changed), isFalse);
+        expect(calls.where((c) => c.method == 'control'), isEmpty);
+        await session.refresh(uk);
+        expect(lastSync()['cancelIds'], [changed]);
+        expect(session.state.value.ringing, {kept});
+        store.pauseAlarm(changed, true);
+        store.removeAlarm(kept);
+        await session.refresh(uk);
+        expect(lastSync()['cancelIds'], unorderedEquals([changed, kept]));
+        expect(lastSync()['activeIds'], isEmpty);
+        expect(slots(), isEmpty);
+        expect(session.state.value.ringing, isEmpty);
+        expect(session.state.value.snoozed, isEmpty);
+        expect(alertsFor(store).limit, 60);
+      },
+    );
+  }
+
+  test('A failed reset survives polling and a restart', () async {
+    final dir = Directory.systemTemp.createTempSync('denoti-alarm-retry-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    store.close();
+    store = JournalStore.open(dir);
+    final id = store.addAlarm(daily);
+    final due = DateTime.now().add(const Duration(minutes: 10));
+    snapshot['snoozed'] = {'$id': due.millisecondsSinceEpoch};
+    final session = alarmsFor(store);
+    await session.refresh(uk);
+    store.updateAlarm(id, edit(snooze: false));
+    snapshot['status'] = 'error';
+    await session.refresh(uk);
+    expect(lastSync()['cancelIds'], [id]);
+    expect(session.state.value.status, 'error');
+    snapshot['status'] = 'ok';
+    await session.snapshot();
+    expect(session.state.value.snoozed, isEmpty);
+    store.close();
+    store = JournalStore.open(dir);
+    final reopened = alarmsFor(store);
+    await reopened.snapshot();
+    expect(reopened.state.value.snoozed, isEmpty);
+    await reopened.refresh(uk);
+    expect(lastSync()['cancelIds'], [id]);
+    await reopened.refresh(uk);
+    expect(lastSync()['cancelIds'], isEmpty);
+  });
+
+  for (final status in ['denied', 'unset']) {
+    test('An AlarmKit reset needs explicit confirmation when $status', () async {
+      final id = store.addAlarm(daily);
+      store.pauseAlarm(id, true);
+      final session = alarmsFor(store);
+      snapshot['status'] = status;
+      await session.refresh(uk);
+      expect(store.pendingAlarmCancellations.keys, [id]);
+      snapshot['cancellationsConfirmed'] = false;
+      await session.refresh(uk);
+      expect(store.pendingAlarmCancellations.keys, [id]);
+      snapshot['cancellationsConfirmed'] = true;
+      await session.refresh(uk);
+      expect(lastSync()['cancelIds'], [id]);
+      expect(lastSync()['requestPermission'], isFalse);
+      expect(store.pendingAlarmCancellations, isEmpty);
+      expect(session.state.value.status, status);
+    });
+
+    test('The fallback removes old requests even when $status', () async {
+      final id = store.addAlarm(daily);
+      store.removeAlarm(id);
+      snapshot = {'mode': 'reminder', 'status': status};
+      final session = alarmsFor(store);
+      await session.refresh(uk);
+      expect(lastSync()['cancelIds'], [id]);
+      expect(lastSync()['requestPermission'], isFalse);
+      expect(store.pendingAlarmCancellations, isEmpty);
+      expect(session.state.value.status, status);
+    });
+  }
+
+  test(
+    'A late receipt cannot clear a second change to the same alarm',
+    () async {
+      final id = store.addAlarm(daily);
+      final session = alarmsFor(store);
+      await session.refresh(uk);
+      final sent = Completer<void>(), release = Completer<void>();
+      respond = (call) async {
+        if (call.method == 'sync' && !sent.isCompleted) {
+          sent.complete();
+          await release.future;
+        }
+        return snapshot;
+      };
+      store.updateAlarm(id, edit(minutes: 480));
+      final first = session.refresh(uk);
+      await sent.future;
+      expect(lastSync()['cancelIds'], [id]);
+      store.updateAlarm(id, edit(minutes: 495));
+      snapshot['ringing'] = [id];
+      release.complete();
+      await first;
+      expect(store.pendingAlarmCancellations.keys, [id]);
+      expect(session.state.value.ringing, isEmpty);
+      await session.refresh(uk);
+      expect(lastSync()['cancelIds'], [id]);
+      expect(store.pendingAlarmCancellations, isEmpty);
+      expect((slots().single['date'] as List).skip(3), [8, 15]);
+    },
+  );
+
+  test(
+    'Removing the last alarm retries a failed native cancellation',
+    () async {
+      final id = store.addAlarm(daily);
+      final session = alarmsFor(store);
+      await session.refresh(uk);
+      store.removeAlarm(id);
+      respond = (_) async => throw PlatformException(code: 'unavailable');
+      await session.refresh(uk);
+      expect(lastSync()['cancelIds'], [id]);
+      expect(session.state.value.status, 'error');
+      expect(session.state.value.needed, isTrue);
+      expect(store.pendingAlarmCancellations.keys, [id]);
+      respond = (_) async => snapshot;
+      await session.refresh(uk);
+      expect(lastSync()['cancelIds'], [id]);
+      expect(slots(), isEmpty);
+      expect(session.state.value.needed, isFalse);
+      expect(store.pendingAlarmCancellations, isEmpty);
+    },
+  );
 
   test('Native weekly alarms keep their own authorization and sound', () async {
     final id = store.addAlarm(daily);

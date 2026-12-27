@@ -512,6 +512,13 @@ class StringsUk extends Strings {
   String get alarmPast => 'Виберіть майбутній час або змініть повторення.';
 
   @override
+  String get alarmDevice => 'Де звучить будильник';
+
+  @override
+  String get alarmDeviceHint =>
+      'Відкрий Denoti на вибраному пристрої, щоб отримати розклад і дозволити сигнали.';
+
+  @override
   String get alarmSignal => 'Час сигналу';
 
   @override

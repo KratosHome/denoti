@@ -512,6 +512,13 @@ class StringsBn extends Strings {
       'পরবর্তী কোনো সময় বেছে নিন বা পুনরাবৃত্তির সেটিংস বদলান।';
 
   @override
+  String get alarmDevice => 'অ্যালার্মের ডিভাইস';
+
+  @override
+  String get alarmDeviceHint =>
+      'সময়সূচি পেতে এবং অ্যালার্মের অনুমতি দিতে নির্বাচিত ডিভাইসে Denoti খুলুন।';
+
+  @override
   String get alarmSignal => 'অ্যালার্মের সময়';
 
   @override

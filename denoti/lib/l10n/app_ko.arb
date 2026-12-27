@@ -152,6 +152,8 @@
   "alarmFallback": "이 기기에서는 일반 미리 알림만 사용할 수 있어요. 알림 소리는 알림 및 집중 모드 설정에 따라 달라져요.",
   "alarmLimit": "일부 알람을 예약하지 못했어요. 사용하지 않는 알람을 끄거나 예약 기간을 줄여 주세요.",
   "alarmPast": "현재보다 늦은 시간을 선택하거나 반복 설정을 변경해 주세요.",
+  "alarmDevice": "알람이 울릴 기기",
+  "alarmDeviceHint": "선택한 기기에서 Denoti를 열어 일정을 받고 알람을 허용하세요.",
   "alarmSignal": "알람 시간",
   "alarmEnabled": "켜짐",
   "alarmDisabled": "꺼짐",

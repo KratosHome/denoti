@@ -65,7 +65,7 @@ List<Map<String, Object>> plannedAlarms(
   final first = <_Slot>[];
   final later = <_Slot>[];
   for (final item in store.alarms()) {
-    if (item.paused) continue;
+    if (!store.shouldRingAlarm(item)) continue;
     final dates = _dates(item.draft, local).iterator;
     if (!dates.moveNext()) continue;
     final weekdays = nativeWeekly

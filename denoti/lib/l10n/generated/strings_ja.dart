@@ -486,6 +486,12 @@ class StringsJa extends Strings {
   String get alarmPast => 'これからの時刻を選ぶか、繰り返し設定を変更してください。';
 
   @override
+  String get alarmDevice => 'アラームを鳴らす端末';
+
+  @override
+  String get alarmDeviceHint => '選択した端末でDenotiを開いてスケジュールを受信し、アラームを許可してください。';
+
+  @override
   String get alarmSignal => 'アラーム時刻';
 
   @override

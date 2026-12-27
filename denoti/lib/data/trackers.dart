@@ -9,6 +9,8 @@ class TrackerSettings {
     this.reminderMinutes = 540,
   });
 
+  static const counterEmojis = ['❤️‍🔥', '🔥', '💋', '🍒', '✨'];
+
   final bool counter, cycle, reminders;
   final String emoji;
   final int? cycleLength, periodLength;

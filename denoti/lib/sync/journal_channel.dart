@@ -50,6 +50,8 @@ final class JournalChannel {
       supportsAreaEntries: trust.supportsAreaEntries,
       supportsGoals: trust.supportsGoals,
       supportsReminders: trust.supportsReminders,
+      supportsAlarms: trust.supportsAlarms,
+      supportsCounter: trust.supportsCounter,
       seal: trust.sealChange,
     );
     sync.revision.addListener(_changed);
@@ -363,7 +365,8 @@ final class JournalChannel {
         online.add(route.deviceId);
         // Only retry discovery once when a route comes online. Older
         // devices may never advertise the latest format.
-        if (!_trust.supportsReminders(route.deviceId)) {
+        if (!_trust.supportsAlarms(route.deviceId) ||
+            !_trust.supportsCounter(route.deviceId)) {
           _refresh = true;
           _schedule();
         }

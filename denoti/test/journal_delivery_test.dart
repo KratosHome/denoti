@@ -81,6 +81,8 @@ class _Network {
     _Peer peer, {
     bool goals = false,
     bool reminders = false,
+    bool alarms = false,
+    bool counter = false,
   }) {
     final device = devices[peer.id]!;
     devices[peer.id] = TrustDevice(
@@ -91,6 +93,8 @@ class _Network {
       areaEntries: true,
       goals: goals,
       reminders: reminders,
+      alarms: alarms,
+      counter: counter,
     );
   }
 
@@ -702,6 +706,155 @@ void main() {
       await _until(() => phone.store.reminders().isEmpty && settled());
       expect(mac.channel.sync.conflicts, isEmpty);
       expect(phone.channel.sync.conflicts, isEmpty);
+    }),
+  );
+
+  test(
+    'A reminder-only peer upgrades in place without taking over the alarm',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2026, 12, 21);
+      bool settled() => clients.every((peer) => peer.settled);
+      void advertise(_Peer peer, {required bool alarms}) => net.advertiseAreas(
+        peer,
+        goals: true,
+        reminders: true,
+        alarms: alarms,
+      );
+      advertise(mac, alarms: true);
+      advertise(phone, alarms: false);
+      const journal = JournalReminder(morning: true);
+      mac.store.setJournalReminder(journal, sound: 'system');
+      final id = mac.store.addAlarm(
+        AlarmDraft(
+          title: 'Morning',
+          start: day,
+          minutes: 420,
+          rule: Recurrence(unit: RepeatUnit.week, weekdays: {1, 3, 5}),
+          sound: 'dew',
+        ),
+      );
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(() => phone.store.journalReminder == journal && settled());
+      expect(phone.store.alarms(), isEmpty);
+      expect(mac.channel.sync.canSendAlarmTo(phone.id), isFalse);
+      final socket = net.sockets[mac.id];
+      advertise(phone, alarms: true);
+      for (final peer in clients) {
+        peer.channel.resume();
+      }
+      await _until(() => phone.store.alarms().isNotEmpty && settled());
+      expect(net.sockets[mac.id], isNot(same(socket)));
+      final copy = phone.store.alarms().single;
+      expect(copy.draft.rule.weekdays, {1, 3, 5});
+      expect(copy.draft.sound, isNull);
+      expect(phone.store.shouldRingAlarm(copy), isFalse);
+      expect(mac.store.shouldRingAlarm(mac.store.alarms().single), isTrue);
+      phone.store.updateAlarm(
+        copy.id,
+        AlarmDraft(
+          title: copy.draft.title,
+          start: day,
+          minutes: 435,
+          rule: copy.draft.rule,
+          snooze: false,
+        ),
+        paused: true,
+      );
+      await _until(() => mac.store.alarms().single.paused && settled());
+      final edited = mac.store.alarms().single;
+      expect(edited.id, id);
+      expect(edited.draft.minutes, 435);
+      expect(edited.draft.snooze, isFalse);
+      expect(edited.draft.sound, 'dew');
+      mac.store.pauseAlarm(id, false);
+      await _until(() => !phone.store.alarms().single.paused && settled());
+      expect(mac.store.shouldRingAlarm(mac.store.alarms().single), isTrue);
+      expect(phone.store.shouldRingAlarm(phone.store.alarms().single), isFalse);
+      expect(mac.channel.sync.canSendAlarmTo(phone.id), isTrue);
+      mac.channel.sync.sendAlarmTo(phone.id, edited.draft, id: id);
+      expect(mac.store.shouldRingAlarm(mac.store.alarms().single), isFalse);
+      expect(mac.store.alarms().single.transferPending, isTrue);
+      expect(phone.store.shouldRingAlarm(phone.store.alarms().single), isFalse);
+      mac.store.acknowledgeAlarmCancellations(
+        mac.store.pendingAlarmCancellations,
+      );
+      await _until(
+        () =>
+            phone.store.shouldRingAlarm(phone.store.alarms().single) &&
+            settled(),
+      );
+      expect(mac.store.shouldRingAlarm(mac.store.alarms().single), isFalse);
+      expect(phone.store.alarms().single.id, copy.id);
+      phone.store.removeAlarm(copy.id);
+      await _until(() => mac.store.alarms().isEmpty && settled());
+      for (final peer in clients) {
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }),
+  );
+
+  test(
+    'An upgraded iPhone receives only the Mac counter switch and symbol',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2020, 1, 1);
+      bool settled() => clients.every((peer) => peer.settled);
+      net.advertiseAreas(mac, goals: true, reminders: true, counter: true);
+      net.advertiseAreas(phone, goals: true, reminders: true);
+      const local = TrackerSettings(
+        counter: true,
+        emoji: '🍒',
+        cycle: true,
+        cycleLength: 28,
+        periodLength: 5,
+        reminders: true,
+      );
+      const journal = JournalReminder(noon: true);
+      mac.store
+        ..setTrackerSettings(local)
+        ..saveCounter(day, 3)
+        ..saveCycleDay(day, const TrackDay(flow: 1))
+        ..setJournalReminder(journal, sound: 'system');
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(() => phone.store.journalReminder == journal && settled());
+      expect(phone.store.trackerSettings, const TrackerSettings());
+      expect(phone.channel.sync.diagnosticCounts.live['counterSettings'], 0);
+      final socket = net.sockets[mac.id];
+      net.advertiseAreas(phone, goals: true, reminders: true, counter: true);
+      for (final peer in clients) {
+        peer.channel.resume();
+      }
+      await _until(() => phone.store.trackerSettings.counter && settled());
+      expect(net.sockets[mac.id], isNot(same(socket)));
+      expect(phone.channel.sync.diagnosticCounts.live['counterSettings'], 1);
+      expect(
+        phone.store.trackerSettings,
+        const TrackerSettings(counter: true, emoji: '🍒'),
+      );
+      expect(phone.store.readTracking(day, day), isEmpty);
+      expect(mac.trust.supportsAlarms(phone.id), isFalse);
+      phone.store
+        ..saveCounter(day, 1)
+        ..setTrackerSettings(const TrackerSettings(counter: true, emoji: '✨'));
+      await _until(() => mac.store.trackerSettings.emoji == '✨' && settled());
+      expect(mac.store.trackerSettings, local.copyWith(emoji: '✨'));
+      expect(
+        mac.store.readTracking(day, day)[day],
+        const TrackDay(count: 3, flow: 1),
+      );
+      mac.store.setTrackerSettings(
+        mac.store.trackerSettings.copyWith(counter: false),
+      );
+      await _until(() => !phone.store.trackerSettings.counter && settled());
+      expect(phone.store.readTracking(day, day)[day], const TrackDay(count: 1));
+      for (final peer in clients) {
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
     }),
   );
 

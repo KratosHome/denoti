@@ -4,13 +4,17 @@ import 'package:denoti/data/alarm_schedule.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/sync/change.dart';
 import 'package:denoti/ui/alarm_session.dart';
 import 'package:denoti/ui/alerts.dart';
+import 'package:denoti/ui/plans_page.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'journal_test_client.dart';
 
 Finder _key(String key) => find.byKey(ValueKey(key));
 
@@ -119,6 +123,136 @@ void main() {
   }
 
   List pending() => syncs.last['alarms'] as List;
+
+  const device = 'macOS · A12B34';
+  Future<(JournalTestClient, JournalTestClient)> openSyncedPlans(
+    WidgetTester t,
+  ) async {
+    final local = SyncChange.uuid(), peer = SyncChange.uuid();
+    final phone = JournalTestClient(local, peer)
+      ..reminders = true
+      ..alarms = true;
+    final mac = JournalTestClient(peer, local)
+      ..reminders = true
+      ..alarms = true;
+    mac.store.setSound('alarm', 'dew');
+    await phone.sync.enable();
+    await mac.sync.enable();
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(320, 568);
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('uk'),
+        supportedLocales: Strings.supportedLocales,
+        localizationsDelegates: Strings.localizationsDelegates,
+        theme: ThemeData(fontFamily: 'Manrope'),
+        home: Scaffold(
+          body: PlansPage(
+            store: phone.store,
+            today: DateUtils.dateOnly(DateTime.now()),
+            active: true,
+            areaRevision: 0,
+            alarmSync: phone.sync,
+            alarmPeers: {peer: device},
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.follow(['plans-alarms', 'alarm-add']);
+    return (phone, mac);
+  }
+
+  testWidgets(
+    'A narrow iPhone creates and edits an alarm that rings only on the Mac',
+    (t) async {
+      final (phone, mac) = await openSyncedPlans(t);
+      final peer = mac.id;
+      expect(_key('alarm-sound'), findsOneWidget);
+      await t.enterText(_key('alarm-title'), 'Підйом');
+      await t.choose('alarm-device');
+      expect(find.text(device), findsOneWidget);
+      await t.choose('alarm-device-$peer');
+      expect(_key('alarm-sound'), findsNothing);
+      await t.choose('alarm-save');
+      final alarm = phone.store.alarms().single;
+      expect(alarm.ringOn, peer);
+      expect(phone.store.shouldRingAlarm(alarm), isFalse);
+      expect(find.textContaining(device), findsOneWidget);
+      expect(_key('alarm-check'), findsNothing);
+      await phone.send(mac);
+      final owner = mac.store.alarms().single;
+      expect(mac.store.shouldRingAlarm(owner), isTrue);
+      expect(owner.draft.title, 'Підйом');
+      expect(alarmSound(mac.store, owner.draft), 'dew');
+
+      await t.choose('alarm-open-${alarm.id}');
+      expect(_key('alarm-sound'), findsNothing);
+      await t.enterText(_key('alarm-title'), 'Ранкова кава');
+      await t.follow(['alarm-snooze', 'alarm-save']);
+      expect(phone.store.alarms().single.ringOn, peer);
+      await phone.send(mac);
+      final edited = mac.store.alarms().single;
+      expect(edited.id, owner.id);
+      expect(edited.draft.title, 'Ранкова кава');
+      expect(edited.draft.snooze, isFalse);
+      expect(mac.store.shouldRingAlarm(edited), isTrue);
+      expect(plannedAlarms(phone.store, DateTime.now()), isEmpty);
+      await t.choose('alarm-toggle-${alarm.id}');
+      await phone.send(mac);
+      expect(mac.store.alarms().single.paused, isTrue);
+      await t.choose('alarm-toggle-${alarm.id}');
+      await phone.send(mac);
+      expect(mac.store.shouldRingAlarm(mac.store.alarms().single), isTrue);
+      expect(phone.store.shouldRingAlarm(phone.store.alarms().single), isFalse);
+      expect(syncs, isNotEmpty);
+      for (final call in syncs) {
+        expect(call['requestPermission'], isFalse);
+        expect(call['alarms'], isEmpty);
+        expect(call['activeIds'], isEmpty);
+      }
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'A failed local cancellation keeps the Mac silent until it is confirmed',
+    (t) async {
+      final (phone, mac) = await openSyncedPlans(t);
+      await t.choose('alarm-save');
+      final id = phone.store.alarms().single.id;
+      expect(pending().single['id'], id);
+      await phone.send(mac);
+      expect(mac.store.shouldRingAlarm(mac.store.alarms().single), isFalse);
+      await t.follow([
+        'alarm-open-$id',
+        'alarm-device',
+        'alarm-device-${mac.id}',
+      ]);
+      status = 'error';
+      await t.choose('alarm-save');
+      expect(syncs.last['cancelIds'], [id]);
+      expect(syncs.last['requestPermission'], isFalse);
+      expect(pending(), isEmpty);
+      expect(phone.store.alarms().single.transferPending, isTrue);
+      await phone.send(mac);
+      expect(plannedAlarms(mac.store, DateTime.now()), isEmpty);
+
+      status = 'ok';
+      final s = Strings.of(t.element(_key('plans-alarms')));
+      await alarmsFor(phone.store).refresh(s);
+      await t.pumpAndSettle();
+      expect(syncs.last['cancelIds'], [id]);
+      expect(phone.store.alarms().single.transferPending, isFalse);
+      await phone.send(mac);
+      expect(plannedAlarms(mac.store, DateTime.now()), hasLength(1));
+      expect(plannedAlarms(phone.store, DateTime.now()), isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets(
     'Create, change hour, choose sound, pause, edit, resume and delete',

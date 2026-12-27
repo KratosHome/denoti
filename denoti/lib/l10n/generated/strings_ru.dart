@@ -514,6 +514,13 @@ class StringsRu extends Strings {
       'Выбери время в будущем или измени параметры повтора.';
 
   @override
+  String get alarmDevice => 'Где звучит будильник';
+
+  @override
+  String get alarmDeviceHint =>
+      'Открой Denoti на выбранном устройстве, чтобы получить расписание и разрешить сигналы.';
+
+  @override
   String get alarmSignal => 'Время сигнала';
 
   @override

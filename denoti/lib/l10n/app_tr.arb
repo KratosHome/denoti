@@ -152,6 +152,8 @@
   "alarmFallback": "Bu aygıtta yalnızca standart anımsatıcılar kullanılabilir. Ses, bildirim ve Odak ayarlarına bağlıdır.",
   "alarmLimit": "Bazı alarmlar planlanamadı. Kullanmadığın alarmları kapat veya programı kısalt.",
   "alarmPast": "İleri bir saat seç veya yineleme ayarlarını değiştir.",
+  "alarmDevice": "Alarmın çalacağı cihaz",
+  "alarmDeviceHint": "Programı almak ve alarmlara izin vermek için seçtiğin cihazda Denoti’yi aç.",
   "alarmSignal": "Alarm saati",
   "alarmEnabled": "Açık",
   "alarmDisabled": "Kapalı",

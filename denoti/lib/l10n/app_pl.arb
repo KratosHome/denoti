@@ -152,6 +152,8 @@
   "alarmFallback": "Na tym urządzeniu dostępne są tylko zwykłe przypomnienia. Dźwięk zależy od ustawień powiadomień i trybu skupienia.",
   "alarmLimit": "Nie udało się zaplanować części alarmów. Wyłącz zbędne budziki lub skróć harmonogram.",
   "alarmPast": "Wybierz późniejszą godzinę lub zmień ustawienia powtarzania.",
+  "alarmDevice": "Urządzenie z budzikiem",
+  "alarmDeviceHint": "Otwórz Denoti na wybranym urządzeniu, aby pobrać harmonogram i zezwolić na alarmy.",
   "alarmSignal": "Godzina alarmu",
   "alarmEnabled": "Włączony",
   "alarmDisabled": "Wyłączony",

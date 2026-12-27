@@ -46,6 +46,9 @@ class AlarmSession {
   final state = ValueNotifier<AlarmState>(const AlarmState());
   Future<void> _pending = Future.value();
   bool? _fallback;
+  int _revision = -1;
+
+  bool get hasChanges => _revision != store.alarmRevision;
 
   Future<T> _serialize<T>(Future<T> Function() action) {
     final next = _pending.then((_) => action());
@@ -108,8 +111,13 @@ class AlarmSession {
 
   Set<int> _active() => {
     for (final item in store.alarms())
-      if (!item.paused) item.id,
+      if (store.shouldRingAlarm(item)) item.id,
   };
+
+  // A moved series still needs future slots, but the old native snooze and
+  // ringing state must stay hidden until the replacement has succeeded.
+  Set<int> _visible() =>
+      _active()..removeAll(store.pendingAlarmCancellations.keys);
 
   Future<void> refresh(
     Strings s, {
@@ -117,12 +125,13 @@ class AlarmSession {
     List<int> cancelIds = const [],
   }) => _serialize(() async {
     var needed = state.value.needed;
-    Set<int>? enabled;
+    final reset = cancelIds.toSet();
     try {
-      final ids = _active();
-      enabled = ids;
-      needed = ids.isNotEmpty;
+      _revision = store.alarmRevision;
       if (_fallback == null) await _read('snapshot');
+      final pending = store.pendingAlarmCancellations;
+      reset.addAll(pending.keys);
+      final ids = _active();
       final fallback = _fallback!;
       final now = DateTime.now();
       final slots = plannedAlarms(
@@ -144,12 +153,23 @@ class AlarmSession {
       final result = await _read('sync', {
         'alarms': slots,
         'activeIds': ids.toList(),
-        'cancelIds': cancelIds,
+        'cancelIds': reset.toList(),
         'requestPermission': ask,
         'stopLabel': s.alarmStop,
         'snoozeLabel': s.alarmSnooze,
         'reminderLabel': s.reminderLabel,
       });
+      // The notification fallback removes requests before returning a denied
+      // status. AlarmKit must explicitly verify removal without permission.
+      final confirmed = switch (result['status']) {
+        'ok' || 'limit' => true,
+        'denied' || 'unset' =>
+          result['mode'] == 'reminder' || result['cancellationsConfirmed'] == true,
+        _ => false,
+      };
+      if (confirmed) {
+        store.acknowledgeAlarmCancellations(pending);
+      }
       if (allowance > oldLimit ||
           (fallback && ask && other.state.value.status != result['status'])) {
         other.limit = allowance;
@@ -160,15 +180,34 @@ class AlarmSession {
           ids.length > scheduled.length &&
           store.alarms().any(
             (e) =>
-                !e.paused &&
+                ids.contains(e.id) &&
                 !scheduled.contains(e.id) &&
                 nextAlarm(e.draft, now) != null,
           );
-      _apply(result, ids, needed: needed, overLimit: missed);
+      // Another edit can commit while the system permission sheet is open.
+      final remaining = store.pendingAlarmCancellations;
+      ids
+        ..removeAll(reset)
+        ..removeAll(remaining.keys);
+      _apply(
+        result,
+        ids,
+        needed: needed || (result['status'] == 'error' && reset.isNotEmpty),
+        overLimit: missed,
+      );
     } on Object {
       final previous = state.value;
+      Set<int>? enabled;
+      try {
+        reset.addAll(store.pendingAlarmCancellations.keys);
+        enabled = _active();
+        needed = enabled.isNotEmpty;
+      } on Object {
+        // The journal may already be closed.
+      }
       bool keep(int id) =>
-          !cancelIds.contains(id) && (enabled?.contains(id) ?? true);
+          !reset.contains(id) && (enabled?.contains(id) ?? true);
+      needed = needed || reset.isNotEmpty;
       state.value = AlarmState(
         ringing: previous.ringing.where(keep).toSet(),
         snoozedRinging: previous.snoozedRinging.where(keep).toSet(),
@@ -177,7 +216,7 @@ class AlarmSession {
             if (keep(entry.key)) entry.key: entry.value,
         },
         fallback: _fallback ?? true,
-        status: needed || ask || cancelIds.isNotEmpty ? 'error' : 'unset',
+        status: needed || ask ? 'error' : 'unset',
         needed: needed,
       );
     }
@@ -185,7 +224,7 @@ class AlarmSession {
 
   Future<void> snapshot() => _serialize(() async {
     try {
-      _apply(await _read('snapshot'), _active());
+      _apply(await _read('snapshot'), _visible());
     } on Object {
       // A transient read error must not dismiss a ringing alarm.
     }
@@ -194,11 +233,12 @@ class AlarmSession {
   Future<bool> control(String action, int id) => _serialize(() async {
     if (!{'stop', 'snooze'}.contains(action)) return false;
     try {
+      if (action == 'snooze' && !_visible().contains(id)) return false;
       final ok = await alarmsChannel.invokeMethod<bool>('control', {
         'action': action,
         'id': id,
       });
-      _apply(await _read('snapshot'), _active());
+      _apply(await _read('snapshot'), _visible());
       return ok == true;
     } on Object {
       return false;

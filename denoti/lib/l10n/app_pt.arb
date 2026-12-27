@@ -152,6 +152,8 @@
   "alarmFallback": "Este dispositivo só permite lembretes comuns. O som depende dos ajustes de notificações e do modo Foco.",
   "alarmLimit": "Não foi possível agendar alguns alarmes. Desative os que não usa ou reduza o período de repetição.",
   "alarmPast": "Escolha um horário futuro ou altere a repetição.",
+  "alarmDevice": "Dispositivo do alarme",
+  "alarmDeviceHint": "Abra o Denoti no dispositivo escolhido para receber a programação e permitir alarmes.",
   "alarmSignal": "Horário do alarme",
   "alarmEnabled": "Ativado",
   "alarmDisabled": "Desativado",

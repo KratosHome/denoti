@@ -152,6 +152,8 @@
   "alarmFallback": "Su questo dispositivo sono disponibili solo i normali promemoria. Il suono dipende dalle impostazioni delle notifiche e della modalità Full immersion.",
   "alarmLimit": "Non è stato possibile programmare alcune sveglie. Disattiva quelle che non usi o riduci il periodo di ripetizione.",
   "alarmPast": "Scegli un orario futuro o modifica la ripetizione.",
+  "alarmDevice": "Dispositivo della sveglia",
+  "alarmDeviceHint": "Apri Denoti sul dispositivo scelto per ricevere la programmazione e consentire le sveglie.",
   "alarmSignal": "Ora della sveglia",
   "alarmEnabled": "Attiva",
   "alarmDisabled": "Disattivata",

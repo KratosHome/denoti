@@ -218,8 +218,19 @@ extension _SyncReminders on _ExchangeData {
             case 'area':
               if (value != null) localEntryArea(value);
             case 'schedule':
-              _decodeReminder(value);
-            case 'morning' || 'noon' || 'evening' || 'skipSaved' || 'paused':
+              if (state.kind == 'alarm') {
+                _decodeAlarm(value);
+              } else {
+                _decodeReminder(value);
+              }
+            case 'ringOn':
+              if (value == null || !isJournalId(value)) throw _badSnapshot;
+            case 'morning' ||
+                'noon' ||
+                'evening' ||
+                'skipSaved' ||
+                'paused' ||
+                'snooze':
               _alertNumber(value, 0, 1);
             case 'weekdays':
               _alertNumber(value, 1, 127);

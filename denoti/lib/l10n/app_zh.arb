@@ -152,6 +152,8 @@
   "alarmFallback": "此设备仅支持普通提醒。提示音取决于通知和专注模式的设置。",
   "alarmLimit": "部分闹钟无法安排。请关闭不需要的闹钟或缩短重复周期。",
   "alarmPast": "请选择未来的时间或更改重复设置。",
+  "alarmDevice": "闹钟响铃设备",
+  "alarmDeviceHint": "在所选设备上打开 Denoti，接收日程并允许闹钟响铃。",
   "alarmSignal": "响铃时间",
   "alarmEnabled": "已开启",
   "alarmDisabled": "已关闭",

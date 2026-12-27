@@ -8,9 +8,11 @@ const _platforms = {
   'windows': 'Windows',
 };
 
+String _deviceName(TrustDevice device) =>
+    '${_platforms[device.platform]} · ${device.id.substring(0, 6).toUpperCase()}';
+
 extension _TrustedDevices on _AccountPageState {
-  String _name(TrustDevice device) =>
-      '${_platforms[device.platform]} · ${device.id.substring(0, 6).toUpperCase()}';
+  String _name(TrustDevice device) => _deviceName(device);
 
   String _syncTerms(Strings s, JournalSync sync) =>
       sync.queuedDelivery ? s.syncQueueTerms : s.syncOnlineOnly;

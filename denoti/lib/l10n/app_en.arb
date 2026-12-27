@@ -159,6 +159,8 @@
   "alarmFallback": "Only standard reminders are available on this device. Sound depends on your notification and Focus settings.",
   "alarmLimit": "Some alarms couldn’t be scheduled. Turn off unused alarms or shorten the schedule.",
   "alarmPast": "Choose a future time or change the repeat settings.",
+  "alarmDevice": "Alarm device",
+  "alarmDeviceHint": "Open Denoti on the selected device to receive the schedule and allow alarms.",
   "alarmSignal": "Alarm time",
   "alarmEnabled": "On",
   "alarmDisabled": "Off",

@@ -483,6 +483,12 @@ class StringsKo extends Strings {
   String get alarmPast => '현재보다 늦은 시간을 선택하거나 반복 설정을 변경해 주세요.';
 
   @override
+  String get alarmDevice => '알람이 울릴 기기';
+
+  @override
+  String get alarmDeviceHint => '선택한 기기에서 Denoti를 열어 일정을 받고 알람을 허용하세요.';
+
+  @override
   String get alarmSignal => '알람 시간';
 
   @override

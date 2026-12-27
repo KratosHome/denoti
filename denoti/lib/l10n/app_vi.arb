@@ -152,6 +152,8 @@
   "alarmFallback": "Thiết bị này chỉ hỗ trợ lời nhắc thông thường. Âm thanh tùy thuộc vào cài đặt thông báo và chế độ Tập trung.",
   "alarmLimit": "Không thể lên lịch cho một số báo thức. Hãy tắt các báo thức không dùng hoặc rút ngắn lịch.",
   "alarmPast": "Chọn một thời điểm trong tương lai hoặc thay đổi lịch lặp lại.",
+  "alarmDevice": "Thiết bị phát báo thức",
+  "alarmDeviceHint": "Mở Denoti trên thiết bị đã chọn để nhận lịch và cho phép báo thức.",
   "alarmSignal": "Giờ báo thức",
   "alarmEnabled": "Đã bật",
   "alarmDisabled": "Đã tắt",

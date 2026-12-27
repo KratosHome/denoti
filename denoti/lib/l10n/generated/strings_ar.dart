@@ -507,6 +507,13 @@ class StringsAr extends Strings {
   String get alarmPast => 'اختر وقتًا لاحقًا أو غيّر إعدادات التكرار.';
 
   @override
+  String get alarmDevice => 'جهاز المنبّه';
+
+  @override
+  String get alarmDeviceHint =>
+      'افتح Denoti على الجهاز المحدد لتلقّي الجدول والسماح بالمنبّهات.';
+
+  @override
   String get alarmSignal => 'وقت الرنين';
 
   @override

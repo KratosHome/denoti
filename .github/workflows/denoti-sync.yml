@@ -16,6 +16,7 @@ on:
       - denoti/lib/ui/**
       - denoti/lib/l10n/**
       - denoti/test/change_test.dart
+      - denoti/test/alarm_*_test.dart
       - denoti/test/alerts_test.dart
       - denoti/test/audit_alerts_test.dart
       - denoti/test/goals_flow_test.dart
@@ -24,6 +25,7 @@ on:
       - denoti/test/plan_flow_test.dart
       - denoti/test/reminder_flow_test.dart
       - denoti/test/private_diagnostics_test.dart
+      - denoti/test/private_tracker_flows_test.dart
       - denoti/test/trust_client_test.dart
       - denoti/test/trusted_session_test.dart
       - denoti/test/auth_client_test.dart
@@ -83,7 +85,10 @@ jobs:
           test/journal_record_test.dart test/journal_delivery_test.dart
           test/sync_coverage_test.dart test/sync_area_entries_test.dart test/sync_goals_test.dart
           test/sync_reminders_test.dart test/sync_reminder_conflicts_test.dart
-          test/alerts_test.dart test/audit_alerts_test.dart
+          test/sync_alarms_test.dart test/sync_counter_test.dart test/alarm_store_test.dart test/alarm_schedule_test.dart
+          test/alarm_session_test.dart test/alarm_reconcile_test.dart test/alarm_signal_test.dart
+          test/alarm_devices_test.dart test/alarm_flow_test.dart
+          test/alerts_test.dart test/audit_alerts_test.dart test/private_tracker_flows_test.dart
           test/goals_flow_test.dart test/journal_prompt_flow_test.dart test/reminder_flow_test.dart
           test/sync_timers_test.dart test/sync_notes_test.dart
           test/sync_app_rules_test.dart test/app_rule_editor_test.dart

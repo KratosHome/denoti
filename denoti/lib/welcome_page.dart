@@ -205,6 +205,8 @@ class _Scene extends StatelessWidget {
                   child: Image.asset(
                     'assets/icon.png',
                     width: wide ? 52 : 44,
+                    // Half the 1024 px source keeps fine edges smooth at both sizes.
+                    cacheWidth: 512,
                     excludeFromSemantics: true,
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -296,6 +297,11 @@ class _DenotiState extends State<Denoti> {
       if (!mounted) return;
       startupTrace?.mark(StartupEvent.startupError);
       setState(() => _failed = true);
+      return;
+    }
+    if (!_started || _repeatWelcome) {
+      // Welcome and the lock screen share this bundled image and cache key.
+      unawaited(precacheImage(AssetImage(_theme.cover), context));
     }
   }
 

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings_en.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/app_theme.dart';
 import 'package:denoti/ui/journal_shell.dart';
 import 'package:denoti/ui/protection.dart' show StartupStatus;
 import 'package:denoti/ui/protection_page.dart';
@@ -74,6 +75,29 @@ void main() {
     expect(replies, hasLength(1));
     _expectHidden();
   }
+
+  ios('The selected cover is cached before the journal can appear', (t) async {
+    JournalStore.open(root)
+      ..setThemeKey(AppTheme.matcha.name)
+      ..close();
+    final cover = AssetImage(AppTheme.matcha.cover);
+    final key = (await t.runAsync(
+      () => cover.obtainKey(ImageConfiguration.empty),
+    ))!;
+    imageCache.evict(key);
+    await launch(t);
+    paths.single.complete(root);
+    await t.pump();
+    _expectHidden();
+    expect(imageCache.containsKey(key), isTrue);
+    replies.single.complete(_status(false));
+    await t.pumpAndSettle();
+    final rendered = find.byWidgetPredicate(
+      (w) => w is Image && w.fit == BoxFit.cover,
+    );
+    final config = createLocalImageConfiguration(t.element(rendered));
+    expect(await t.widget<Image>(rendered).image.obtainKey(config), key);
+  });
 
   ios('A background launch waits for resume before reading the vault', (
     t,

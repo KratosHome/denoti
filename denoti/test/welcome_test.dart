@@ -110,6 +110,33 @@ void main() {
     variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
   );
 
+  testWidgets('The logo reuses one cache key across layouts and densities', (
+    t,
+  ) async {
+    const icon = AssetImage('assets/icon.png');
+    final key = await t.runAsync(
+      () => ResizeImage(icon, width: 512).obtainKey(ImageConfiguration.empty),
+    );
+    await load(t, const Size(402, 874));
+    for (final (size, ratio, width) in [
+      (const Size(402, 874), 1.0, 44.0),
+      (const Size(402, 874), 3.0, 44.0),
+      (const Size(874, 402), 3.0, 52.0),
+      (const Size(940, 650), 2.0, 52.0),
+    ]) {
+      t.view.devicePixelRatio = ratio;
+      t.view.physicalSize = size * ratio;
+      await t.pumpAndSettle();
+      final target = find.byWidgetPredicate(
+        (w) => w is Image && w.image is ResizeImage,
+      );
+      final logo = t.widget<Image>(target);
+      final config = createLocalImageConfiguration(t.element(target));
+      expect(await logo.image.obtainKey(config), key);
+      expect(logo.width, width);
+    }
+  });
+
   testWidgets('Fold / unfold and open storage', (tester) async {
     await load(tester, const Size(466, 678));
     final title = find.text('Що робить твій\nдень кращим?');

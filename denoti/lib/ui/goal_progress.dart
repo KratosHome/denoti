@@ -3,39 +3,37 @@ part of 'goals.dart';
 class _ProgressPage extends StatefulWidget {
   const _ProgressPage({
     required this.store,
-    required this.initial,
+    required this.id,
+    required this.monday,
     required this.today,
-    required this.active,
   });
   final JournalStore store;
-  final WeeklyGoal initial;
-  final DateTime today;
-  final bool active;
+  final int id;
+  final DateTime monday, today;
   @override
   State<_ProgressPage> createState() => _ProgressPageState();
 }
 
 class _ProgressPageState extends State<_ProgressPage> {
-  late WeeklyGoal _goal = widget.initial;
-  bool get _past => _goal.monday != DayGoal.monday(widget.today);
-  bool get _editable => !_past && !_goal.ended;
+  late DateTime _monday = widget.monday;
+  WeeklyGoal? get _current => widget.store
+      .weeklyGoals(_monday, includeEnded: true)
+      .where((goal) => goal.id == widget.id)
+      .firstOrNull;
 
-  Future<void> _edit() async {
+  Future<void> _edit(WeeklyGoal goal) async {
     final changed = await editWeeklyGoal(
       context,
       widget.store,
       () => widget.today,
-      goal: _goal,
+      goal: goal,
     );
     if (!mounted || !changed) return;
-    final updated = widget.store
-        .weeklyGoals(widget.today)
-        .where((g) => g.id == _goal.id)
-        .firstOrNull;
-    if (updated == null) {
+    _monday = DayGoal.monday(widget.today);
+    if (_current?.ended != false) {
       Navigator.pop(context);
     } else {
-      setState(() => _goal = updated);
+      setState(() {});
     }
   }
 
@@ -51,7 +49,12 @@ class _ProgressPageState extends State<_ProgressPage> {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final g = _goal;
+    final g = _current;
+    if (g == null) {
+      return _Page(title: s.goalsTitle, children: [Text(s.goalEnded)]);
+    }
+    final past = _monday != DayGoal.monday(widget.today);
+    final editable = !past && !g.ended;
     final walk = g.rule.minimum > 0;
     final color = areaColor(g.area.id, context.palette);
     final reward = widget.store.goalReward;
@@ -59,12 +62,12 @@ class _ProgressPageState extends State<_ProgressPage> {
     final prefs = g.rule.preferences;
     return _Page(
       title: goalName(s, g),
-      action: _editable
+      action: editable
           ? IconButton(
               key: const ValueKey('goal-edit'),
               tooltip: s.dayGoalEdit,
               icon: Icon(Icons.tune_rounded, color: context.palette.accent),
-              onPressed: _edit,
+              onPressed: () => _edit(g),
             )
           : null,
       children: [
@@ -113,7 +116,7 @@ class _ProgressPageState extends State<_ProgressPage> {
               ),
               const SizedBox(height: 16),
               _WeekStrip(goal: g),
-              if (_editable && g.rule.weekdays != 0) ...[
+              if (editable && g.rule.weekdays != 0) ...[
                 const SizedBox(height: 14),
                 Row(
                   children: [
@@ -134,10 +137,12 @@ class _ProgressPageState extends State<_ProgressPage> {
         ),
         if (g.ended)
           Text(
-            widget.active ? s.goalEnded : s.goalInactive,
+            widget.store.listAreas().any((a) => a.id == g.area.id && a.visible)
+                ? s.goalEnded
+                : s.goalInactive,
             style: _hint(context),
           )
-        else if (_past)
+        else if (past)
           Text(s.goalArchived, style: _hint(context))
         else if (g.entries.containsKey(widget.today))
           Text(
@@ -151,7 +156,7 @@ class _ProgressPageState extends State<_ProgressPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(s.goalNoEntries, style: _title),
-                if (_editable) ...[
+                if (editable) ...[
                   const SizedBox(height: 6),
                   Text(
                     walk ? s.goalWalkRule : s.goalNoteRule,
@@ -161,9 +166,9 @@ class _ProgressPageState extends State<_ProgressPage> {
               ],
             ),
           ),
-        for (final e in g.entries.entries) _entry(s, e.key, e.value),
+        for (final e in g.entries.entries) _entry(s, e.key, e.value, walk),
         if (earned) _rewardCard(context, s),
-        if (_editable && !g.complete && prefs.isNotEmpty)
+        if (editable && !g.complete && prefs.isNotEmpty)
           _Box(
             color: context.palette.softAccent,
             child: Row(
@@ -192,10 +197,9 @@ class _ProgressPageState extends State<_ProgressPage> {
     );
   }
 
-  Widget _entry(Strings s, DateTime day, AreaEntry entry) {
+  Widget _entry(Strings s, DateTime day, AreaEntry entry, bool walk) {
     final text = entry.note.trim();
     final n = NumberFormat.decimalPattern(s.localeName);
-    final walk = _goal.rule.minimum > 0;
     return _Box(
       key: ValueKey('goal-entry-${day.day}'),
       onTap: () => showArchiveDay(

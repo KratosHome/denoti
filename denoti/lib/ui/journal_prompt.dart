@@ -6,8 +6,11 @@ String journalPromptSummary(BuildContext context, JournalReminder rule) =>
     : Strings.of(context).settingsOff;
 
 Future<void> showJournalPrompt(BuildContext context, JournalStore store) =>
-    Navigator.of(context)
-        .push<void>(MaterialPageRoute(builder: (_) => _JournalPrompt(store)));
+    withSyncEditor(
+      store,
+      () => Navigator.of(context)
+          .push<void>(MaterialPageRoute(builder: (_) => _JournalPrompt(store))),
+    );
 
 class _JournalPrompt extends StatefulWidget {
   const _JournalPrompt(this.store);

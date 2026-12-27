@@ -59,6 +59,7 @@ extension JournalExchange on JournalStore {
     bool Function(String peer)? supportsAppRules,
     bool Function(String peer)? supportsAreaEntries,
     bool Function(String peer)? supportsGoals,
+    bool Function(String peer)? supportsReminders,
   }) => JournalSync._(
     this,
     profileId,
@@ -68,6 +69,7 @@ extension JournalExchange on JournalStore {
     supportsAppRules,
     supportsAreaEntries,
     supportsGoals,
+    supportsReminders,
   );
 }
 
@@ -83,6 +85,7 @@ class JournalSync {
     this._appRuleSupport,
     this._areaSupport,
     this._goalSupport,
+    this._reminderSupport,
   ) {
     _store._transaction(() {
       _outbox = SyncOutbox.attached(
@@ -146,6 +149,7 @@ class JournalSync {
   final bool Function(String peer)? _appRuleSupport;
   final bool Function(String peer)? _areaSupport;
   final bool Function(String peer)? _goalSupport;
+  final bool Function(String peer)? _reminderSupport;
   bool _supportsAppRules(String peer) => _appRuleSupport?.call(peer) ?? false;
   late final SyncOutbox _outbox;
   final _revision = ValueNotifier<int>(0);

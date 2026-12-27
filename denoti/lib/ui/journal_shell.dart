@@ -57,6 +57,7 @@ class _JournalShellState extends State<JournalShell>
   late DateTime selected = today;
   Timer? _midnight;
   Timer? _refill;
+  Timer? _alertRetry;
   Timer? _incoming;
   Timer? _ruleTimer;
   int _ruleRevision = 0;
@@ -122,6 +123,7 @@ class _JournalShellState extends State<JournalShell>
       });
     }
     if (!hasAppleServices) return;
+    alertsFor(widget.store).state.addListener(_alertStateChanged);
     timerActivityFor(widget.store).attach((message) {
       if (!mounted || _blocked) return;
       ScaffoldMessenger.of(context)
@@ -153,6 +155,8 @@ class _JournalShellState extends State<JournalShell>
     WidgetsBinding.instance.removeObserver(this);
     _midnight?.cancel();
     _refill?.cancel();
+    _alertRetry?.cancel();
+    alertsFor(widget.store).state.removeListener(_alertStateChanged);
     _incoming?.cancel();
     _protection?.removeListener(_checkDelivery);
     syncEditors(widget.store).removeListener(_checkDelivery);
@@ -182,14 +186,16 @@ class _JournalShellState extends State<JournalShell>
     }
   }
 
+  bool get _canRun => switch (WidgetsBinding.instance.lifecycleState) {
+    null || AppLifecycleState.resumed => true,
+    AppLifecycleState.inactive ||
+    AppLifecycleState.hidden => defaultTargetPlatform == TargetPlatform.macOS,
+    AppLifecycleState.paused || AppLifecycleState.detached => false,
+  };
+
   void _checkDelivery() {
-    final canRun = switch (WidgetsBinding.instance.lifecycleState) {
-      null || AppLifecycleState.resumed => true,
-      AppLifecycleState.inactive ||
-      AppLifecycleState.hidden => defaultTargetPlatform == TargetPlatform.macOS,
-      AppLifecycleState.paused || AppLifecycleState.detached => false,
-    };
-    final allowed = canRun && !_blocked && syncEditors(widget.store).value == 0;
+    final allowed =
+        _canRun && !_blocked && syncEditors(widget.store).value == 0;
     if (_canDeliver == allowed) return;
     _canDeliver = allowed;
     if (allowed) {
@@ -248,6 +254,7 @@ class _JournalShellState extends State<JournalShell>
     _incoming ??= Timer(const Duration(milliseconds: 120), () {
       _incoming = null;
       if (!mounted) return;
+      syncUpdates(widget.store).value++;
       _areasChanged();
       timerActivityFor(widget.store).update(Strings.of(context));
     });
@@ -389,8 +396,28 @@ class _JournalShellState extends State<JournalShell>
     _selectTab(_Tab.plans);
   }
 
+  void _alertStateChanged() {
+    _alertRetry?.cancel();
+    _alertRetry = null;
+    _scheduleAlertRetry();
+  }
+
+  // Equal errors don't notify ValueNotifier again. Keep retrying a failed
+  // cancellation, even with no remaining alerts, while the app can run.
+  void _scheduleAlertRetry([int seconds = 5]) {
+    final alerts = alertsFor(widget.store);
+    if (alerts.state.value.status != 'error' || !_canRun) return;
+    _alertRetry ??= Timer(Duration(seconds: seconds), () async {
+      _alertRetry = null;
+      if (!mounted || !_canRun) return;
+      await alerts.refresh();
+      if (mounted) _scheduleAlertRetry((seconds * 2).clamp(5, 300));
+    });
+  }
+
   void _refreshAlerts() {
     if (!hasAppleServices) return;
+    _scheduleAlertRetry();
     unawaited(alarmsFor(widget.store).refresh(Strings.of(context)));
     unawaited(
       alertsFor(widget.store).refresh(

@@ -140,6 +140,10 @@ extension ReminderStore on JournalStore {
 
   int addReminder(ReminderDraft draft) {
     _checkReminder(draft);
+    return _insertReminder(draft);
+  }
+
+  int _insertReminder(ReminderDraft draft) {
     _db.execute('''
       INSERT INTO reminders(title, start, first_minute, second_minute, third_minute,
         area_id, sound, repeat_unit, repeat_interval, weekdays, month_day, ordinal,
@@ -155,6 +159,10 @@ extension ReminderStore on JournalStore {
     ]).singleOrNull;
     if (row == null) throw StateError('Missing reminder');
     _checkReminder(draft, row['area_id'] as String?);
+    _replaceReminder(id, draft);
+  }
+
+  void _replaceReminder(int id, ReminderDraft draft) {
     _db.execute(
       '''
       UPDATE reminders SET title = ?, start = ?, first_minute = ?, second_minute = ?,

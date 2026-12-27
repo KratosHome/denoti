@@ -49,6 +49,7 @@ final class JournalChannel {
       supportsAppRules: trust.supportsAppRules,
       supportsAreaEntries: trust.supportsAreaEntries,
       supportsGoals: trust.supportsGoals,
+      supportsReminders: trust.supportsReminders,
       seal: trust.sealChange,
     );
     sync.revision.addListener(_changed);
@@ -360,7 +361,9 @@ final class JournalChannel {
       _routes = routes;
       for (final route in routes.where((r) => r.isOnline)) {
         online.add(route.deviceId);
-        if (!_trust.supportsGoals(route.deviceId)) {
+        // Only retry discovery once when a route comes online. Older
+        // devices may never advertise the latest format.
+        if (!_trust.supportsReminders(route.deviceId)) {
           _refresh = true;
           _schedule();
         }

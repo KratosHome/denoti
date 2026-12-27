@@ -105,24 +105,28 @@ extension JournalReminderStore on JournalStore {
     );
     RangeError.checkValueInInterval(value.weekdays, 1, 127, 'weekdays');
     _transaction(() {
-      _db.execute(
-        '''
+      _writeJournalReminder(value);
+      setSound('journal', sound);
+    });
+  }
+
+  void _writeJournalReminder(JournalReminder value) {
+    _db.execute(
+      '''
         INSERT OR REPLACE INTO journal_reminder (
           id, morning, noon, evening, custom, custom_minutes, weekdays, skip_saved
         ) VALUES (1, ?, ?, ?, ?, ?, ?, ?)
       ''',
-        [
-          value.morning ? 1 : 0,
-          value.noon ? 1 : 0,
-          value.evening ? 1 : 0,
-          value.custom ? 1 : 0,
-          value.customMinutes,
-          value.weekdays,
-          value.skipSaved ? 1 : 0,
-        ],
-      );
-      setSound('journal', sound);
-    });
+      [
+        value.morning ? 1 : 0,
+        value.noon ? 1 : 0,
+        value.evening ? 1 : 0,
+        value.custom ? 1 : 0,
+        value.customMinutes,
+        value.weekdays,
+        value.skipSaved ? 1 : 0,
+      ],
+    );
   }
 
   // Drafts and private tracker-only days do not create journal entries.

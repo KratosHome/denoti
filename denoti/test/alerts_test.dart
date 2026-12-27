@@ -4,7 +4,9 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/sync/change.dart';
 import 'package:denoti/ui/alerts.dart';
+import 'package:denoti/ui/settings_page.dart';
 import 'package:denoti/ui/track_reminder.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +88,153 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Incoming batches rebuild the local queue across denial, resume, edits and stops',
+    (tester) async {
+      final remote = JournalStore.memory();
+      addTearDown(remote.close);
+      final profile = SyncChange.uuid();
+      final here = SyncChange.uuid(), there = SyncChange.uuid();
+      final packets = <(String, Uint8List)>[];
+      JournalSync connect(JournalStore db, String id, String peer) {
+        final sync = db.openSync(
+          profileId: profile,
+          deviceId: id,
+          peers: () => [peer],
+          supportsAreaEntries: (_) => true,
+          supportsGoals: (_) => true,
+          supportsReminders: (_) => true,
+          seal: (_, op, bytes) async {
+            if (id == there) packets.add((op, Uint8List.fromList(bytes)));
+            return Uint8List(40);
+          },
+        );
+        addTearDown(sync.close);
+        return sync;
+      }
+
+      final receiver = connect(store, here, there);
+      final sender = connect(remote, there, here);
+      await receiver.enable();
+      await sender.enable();
+      store
+        ..setLanguage('uk')
+        ..markStarted();
+      for (final group in ['task', 'reminder', 'journal', 'goal']) {
+        store.setSound(group, 'silent');
+      }
+      var status = 'denied';
+      respond((_) async => status);
+      const timerActivity = MethodChannel('app.denoti.journal/timer-activity');
+      messenger.setMockMethodCallHandler(timerActivity, (call) async {
+        if (call.method != 'settings') return null;
+        return {'notifications': true, 'notificationsAllowed': status == 'ok'};
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(timerActivity, null),
+      );
+      await tester.pumpWidget(Denoti(store: store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('tab-4')));
+      await tester.pumpAndSettle();
+      final account = tester
+          .widget<SettingsPage>(find.byType(SettingsPage))
+          .account;
+      final incoming = account.onIncoming!;
+      receiver.incomingRevision.addListener(incoming);
+      addTearDown(() => receiver.incomingRevision.removeListener(incoming));
+
+      Future<void> deliver() async {
+        final before = calls.length;
+        await sender.prepare();
+        expect(packets, isNotEmpty);
+        for (final (op, bytes) in packets) {
+          expect(await receiver.receive(there, op, bytes), isTrue);
+          expect(await receiver.receive(there, op, bytes), isTrue);
+        }
+        packets.clear();
+        await tester.pump(const Duration(milliseconds: 150));
+        await tester.pumpAndSettle();
+        expect(calls, hasLength(before + 1));
+      }
+
+      PlanDraft task(int minutes, int offset) => PlanDraft(
+        title: 'Move',
+        start: tomorrow,
+        minutes: minutes,
+        notifyBefore: offset,
+      );
+      remote.addPlan(task(600, 10));
+      final id = remote.addReminder(
+        ReminderDraft(
+          title: 'Water',
+          start: tomorrow,
+          times: [480],
+          rule: Recurrence(unit: RepeatUnit.once),
+          sound: 'system',
+        ),
+      );
+      remote.setJournalReminder(
+        const JournalReminder(evening: true),
+        sound: 'system',
+      );
+      final goal = remote.saveWeeklyGoal(
+        today,
+        const GoalRule(
+          name: 'Read',
+          areaId: 'work',
+          target: 1,
+          weekdays: 127,
+          sound: 'system',
+        ),
+      );
+      await deliver();
+      expect(alertsFor(store).state.value, (needed: true, status: 'denied'));
+      status = 'ok';
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(alertsFor(store).state.value, (needed: true, status: 'ok'));
+      final queued = alerts(calls.last);
+      expect(queued.map((a) => a['sound']), everyElement('silent'));
+      final ids = queued.map((a) => a['id'] as String).toSet();
+      expect(ids, hasLength(queued.length));
+      for (final kind in ['plan', 'reminder', 'goal', 'journal']) {
+        expect(ids, contains(startsWith('denoti.$kind.')));
+      }
+
+      PlanOccurrence plan() => remote.plansBetween(tomorrow, tomorrow).single;
+      remote.updatePlan(plan(), task(720, 30), onlyThis: false);
+      remote.pauseReminder(id, true);
+      await deliver();
+      final edited = alerts(calls.last);
+      expect(edited.where((a) => a['body'] == 'Water'), isEmpty);
+      expect(edited.singleWhere((a) => a['body'] == 'Move')['date'], [
+        tomorrow.year,
+        tomorrow.month,
+        tomorrow.day,
+        11,
+        30,
+      ]);
+      remote.setPlanDone(plan(), true);
+      remote.setJournalReminder(const JournalReminder(), sound: 'system');
+      remote.endWeeklyGoal(today, goal);
+      remote.pauseReminder(id, false);
+      await deliver();
+      expect(alerts(calls.last).single['body'], 'Water');
+      remote.removeReminder(id);
+      remote.removePlan(plan(), onlyThis: false);
+      await deliver();
+      expect(alerts(calls.last), isEmpty);
+      for (final call in calls) {
+        expect(call.method, 'sync');
+        expect(call.arguments['requestPermission'], isFalse);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
+  );
+
   test('A full queue exposes the journal cutoff until a slot opens', () async {
     respond((_) async => 'ok');
     final id = store.addPlan(exercise());
@@ -136,6 +285,32 @@ void main() {
       ]);
     },
   );
+
+  test('A burst of silent refreshes reads the newest schedule once after a slow write', () async {
+    final started = Completer<void>(), finish = Completer<void>();
+    respond((_) async {
+      if (!started.isCompleted) {
+        started.complete();
+        await finish.future;
+      }
+      return 'ok';
+    });
+    final session = alertsFor(store);
+    final initial = session.refresh();
+    await started.future;
+    store.addPlan(exercise());
+    final changed = session.refresh();
+    store.removePlan(
+      store.plansBetween(tomorrow, tomorrow).single,
+      onlyThis: false,
+    );
+    final cancelled = session.refresh();
+    finish.complete();
+    await Future.wait([initial, changed, cancelled]);
+    expect(calls, hasLength(2));
+    expect(alerts(calls.last), isEmpty);
+    expect(calls.last.arguments['requestPermission'], isFalse);
+  });
 
   test(
     'Editing and completing one occurrence replaces only its alert',

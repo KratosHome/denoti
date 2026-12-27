@@ -50,6 +50,7 @@ class AlertSession {
   Future<void>? timerSettingsReady;
   final state = ValueNotifier<AlertState>((status: 'unset', needed: false));
   Future<void> _queue = Future.value();
+  Future<TaskAlertReceipt>? _queuedRefresh;
   String? _journalBody, _goalBody, _timerBody;
   final journalCutoff = ValueNotifier<DateTime?>(null);
 
@@ -100,7 +101,13 @@ class AlertSession {
     if (!hasAppleServices) {
       return Future.value((status: 'unset', scheduled: null));
     }
-    final result = _queue.then<TaskAlertReceipt>((_) async {
+    // Incoming batches can outpace the native queue. Share a refresh only
+    // until it starts reading the store, never across a prompt or receipt.
+    final passive = !ask && !dayChanged && matches == null;
+    if (passive && _queuedRefresh != null) return _queuedRefresh!;
+    late final Future<TaskAlertReceipt> result;
+    result = _queue.then<TaskAlertReceipt>((_) async {
+      if (identical(_queuedRefresh, result)) _queuedRefresh = null;
       var needed = state.value.needed;
       String status;
       DateTime? scheduled;
@@ -133,13 +140,24 @@ class AlertSession {
                 !upcoming.any((item) => item.isJournal)
             ? upcoming.last.date
             : null;
+        final alerts = upcoming.map((a) => a.toMap()).toList();
         if (upcoming.any((alert) => builtInSounds.contains(alert.sound))) {
-          await installSounds();
+          try {
+            await installSounds();
+          } on Object {
+            // Still reconcile cancellations and unaffected alerts. The next
+            // refresh retries installation using the saved local melody.
+            for (final alert in alerts) {
+              if (builtInSounds.contains(alert['sound'])) {
+                alert['sound'] = 'system';
+              }
+            }
+          }
         }
         status =
             await alertsChannel.invokeMethod<String>('sync', {
               'requestPermission': ask,
-              'alerts': upcoming.map((a) => a.toMap()).toList(),
+              'alerts': alerts,
             }) ??
             'error';
         if (status == 'ok' && matches != null) {
@@ -153,13 +171,15 @@ class AlertSession {
           }
         }
       } on MissingPluginException {
-        status = needed || ask ? 'error' : 'unset';
+        status = needed || ask || state.value.needed ? 'error' : 'unset';
       } on Object {
         status = 'error';
       }
-      state.value = (status: status, needed: needed);
+      // Even an empty replacement can fail, leaving a stale alert scheduled.
+      state.value = (status: status, needed: needed || status == 'error');
       return (status: status, scheduled: scheduled);
     });
+    _queuedRefresh = passive ? result : null;
     _queue = result.then<void>((_) {});
     return result;
   }
@@ -248,7 +268,9 @@ class AlertsWarning extends StatelessWidget {
                 _ => s.enableAlerts,
               }, style: TextStyle(color: context.palette.text, fontSize: 13)),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => enableAlerts(context, store),
+              onTap: () => value.status == 'error'
+                  ? syncAlerts(context, store)
+                  : enableAlerts(context, store),
             ),
           ),
         );

@@ -17,6 +17,10 @@ const _watchedTables = {
   'goal': ['goals', 'goal_versions'],
   'goalVersion': ['goal_versions'],
   'goalReward': ['goal_rewards', 'goal_versions'],
+  'journalReminder': ['journal_reminder'],
+  'reminder': ['reminders'],
+  'planAlert': ['plan_schedules', 'plan_days'],
+  'goalAlert': ['goal_versions'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -27,7 +31,13 @@ const _badSnapshot = FormatException('Invalid journal snapshot');
 enum _PeerFeature {
   rules('rule', {'appRule'}),
   areas('area', {'areaFields', 'areaOrder', 'areaEntry', 'areaClosure'}),
-  goals('goal', {'goal', 'goalVersion', 'goalReward'});
+  goals('goal', {'goal', 'goalVersion', 'goalReward'}),
+  reminders('reminder', {
+    'journalReminder',
+    'reminder',
+    'planAlert',
+    'goalAlert',
+  });
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -42,11 +52,16 @@ enum _PeerFeature {
     goals =>
       sync._areaSupport?.call(peer) == true &&
           sync._goalSupport?.call(peer) == true,
+    reminders =>
+      goals.supported(sync, peer) && sync._reminderSupport?.call(peer) == true,
   };
 
   static _PeerFeature? forKind(String kind) =>
       values.where((feature) => feature.kinds.contains(kind)).firstOrNull;
 }
+
+bool _goalRecord(String kind) =>
+    kind == 'goalAlert' || _PeerFeature.goals.kinds.contains(kind);
 
 typedef _StoredItem = ({
   JournalRecord record,
@@ -368,7 +383,7 @@ class _ExchangeData {
         journalFields.keys.toList().indexOf(state.kind),
       ],
     );
-    if (removed && _PeerFeature.goals.kinds.contains(state.kind)) return;
+    if (removed && _goalRecord(state.kind)) return;
     final targets = _PeerFeature.forKind(state.kind)?.targets ?? 'sync_targets';
     db.execute(
       '''
@@ -394,12 +409,15 @@ class _ExchangeData {
               ? item.values['area']
               : null,
           field: field,
-          title: _PeerFeature.goals.kinds.contains(item.record.kind)
-              ? goalTitle(item)
-              : item.values['title'] ??
-                    item.values['name'] ??
-                    item.values['day'] ??
-                    '',
+          title: switch (item.record.kind) {
+            'planAlert' || 'goalAlert' => alertTitle(item),
+            'goal' || 'goalVersion' || 'goalReward' => goalTitle(item),
+            _ =>
+              item.values['title'] ??
+                  item.values['name'] ??
+                  item.values['day'] ??
+                  '',
+          },
           variants: List.unmodifiable(
             item.record.heads[field]!.map(
               (v) => SyncVariant(
@@ -473,6 +491,7 @@ class _ExchangeData {
     final changed = all ? (1 << _watchedTables.length) - 1 : _dirty;
     if (changed == 0) return;
     var withdrewGoals = false;
+    final inheritedAlerts = <String>{};
     for (final kind in _watchedTables.keys) {
       if ((changed & _bit(kind)) == 0) continue;
       if (only != null && !only.contains(kind)) continue;
@@ -490,6 +509,10 @@ class _ExchangeData {
         'goal' => readGoals(),
         'goalVersion' => readGoalVersions(),
         'goalReward' => readGoalReward(),
+        'journalReminder' => readJournalReminder(),
+        'reminder' => readReminders(),
+        'planAlert' => readPlanAlerts(),
+        'goalAlert' => readGoalAlerts(),
         _ => throw _badSnapshot,
       };
       final previous = {
@@ -503,7 +526,7 @@ class _ExchangeData {
         final values = data[key];
         // A private goal leaves the local projection without publishing a
         // tombstone. Retain its ID and clocks if it later becomes public.
-        if (values == null && _PeerFeature.goals.kinds.contains(kind)) {
+        if (values == null && _goalRecord(kind)) {
           final row = previous[key]!;
           if (row['removed'] == 0 &&
               privateGoal(kind, key, _item(row).values)) {
@@ -522,6 +545,14 @@ class _ExchangeData {
           throw _badSnapshot;
         }
         final previousRow = previous[key];
+        // A silent default is not an edit unless it replaces an active
+        // schedule that a legacy peer would otherwise carry forward.
+        if (previousRow == null &&
+            !inheritedAlerts.contains(key) &&
+            (kind == 'planAlert' && values?['offset'] == null ||
+                kind == 'goalAlert' && values?['goalTime'] == '[0,1260]')) {
+          continue;
+        }
         final removed =
             values == null ||
             kind == 'area' && owner._local(key)?.removed == true;
@@ -538,6 +569,9 @@ class _ExchangeData {
               if (old == null || old.values[e.key] != e.value) e.key: e.value,
         };
         if (old != null && patch.isEmpty && old.deleted == removed) continue;
+        if (inheritedAlertSlot(kind, old, patch) case final slot?) {
+          inheritedAlerts.add(slot);
+        }
         // A note and a day require at least one non-empty field. Concurrent
         // clears must remain independent versions, not form an empty record.
         if (values != null && old != null) {
@@ -568,6 +602,9 @@ class _ExchangeData {
             kind == 'timer' ||
             kind == 'goalVersion' ||
             kind == 'goalReward' ||
+            kind == 'journalReminder' ||
+            kind == 'planAlert' ||
+            kind == 'goalAlert' ||
             _PeerFeature.areas.kinds.contains(kind) ||
             kind == 'area' && _publicAreas.contains(key);
         final id =
@@ -580,17 +617,26 @@ class _ExchangeData {
           patch,
           deleted: removed,
         );
-        _save(state, key, values ?? old!.values, removed);
+        // If a public reminder moved into a private area, withdraw only
+        // its former public data and detach the private local row.
+        _save(
+          state,
+          removed && kind == 'reminder' ? null : key,
+          values ?? old!.values,
+          removed,
+        );
       }
     }
     if (withdrewGoals) {
-      // Already sealed packets cannot be inspected. Rebuild only the goal
-      // queue from still-public projections, including after offline edits.
-      for (final row in db.select(
-        'SELECT peer FROM sync_goal_targets WHERE scope=?',
-        [scope],
-      )) {
-        _retire(_PeerFeature.goals, row['peer'] as String);
+      // Already sealed packets cannot be inspected. Rebuild both affected
+      // queues from still-public projections, including after offline edits.
+      for (final feature in [_PeerFeature.goals, _PeerFeature.reminders]) {
+        for (final row in db.select(
+          'SELECT peer FROM ${feature.targets} WHERE scope=?',
+          [scope],
+        )) {
+          _retire(feature, row['peer'] as String);
+        }
       }
     }
     _clean();
@@ -716,7 +762,7 @@ class _ExchangeData {
         '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
           SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
           (${include.join(' OR ')}) AND
-          (i.removed=0 OR i.kind NOT IN (${_PeerFeature.goals.sqlKinds})) AND
+          (i.removed=0 OR i.kind NOT IN (${_PeerFeature.goals.sqlKinds},'goalAlert')) AND
           (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
             SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=?1 AND k.record_id=i.record_id
           ))''',
@@ -751,6 +797,9 @@ class _ExchangeData {
           : <String>{};
       // Re-read the journal, including edits made on another connection.
       _capture(all: expired.isNotEmpty);
+      // Withdrawing a private goal can retire the last expired packet.
+      // Keep its cancellation, without requiring a replacement baseline.
+      expired.retainWhere(_expired);
       _seed(peers, expired);
     });
     var queued = false;
@@ -940,6 +989,8 @@ class _ExchangeData {
           validateAreaLayout(incoming);
         } else if (_PeerFeature.goals.kinds.contains(incoming.kind)) {
           validateGoalChange(incoming);
+        } else if (_PeerFeature.reminders.kinds.contains(incoming.kind)) {
+          validateReminderChange(incoming);
         }
         _remember(peer, incoming.id);
         final old = _lookup(incoming.id);
@@ -949,11 +1000,12 @@ class _ExchangeData {
         final result = merged.encode();
         // A newly verified device does not receive old tombstones at seed
         // time. Its stale live record can now be reconciled, even if this
-        // device's own state did not change during the merge.
+        // device's own state did not change during the merge. A private
+        // goal is locally withdrawn, but has no tombstone to send back.
         if (old != null &&
             (_PeerFeature.forKind(incoming.kind)?.supported(owner, peer) ??
                 true) &&
-            (old.deleted || old.record.conflicting('deleted')) &&
+            (old.record.deleted || old.record.conflicting('deleted')) &&
             !incoming.deleted &&
             result != encoded &&
             _sharesHistory(old.record, incoming)) {
@@ -1019,6 +1071,9 @@ class _ExchangeData {
       'areaClosure' => areaClosureKey(values),
       'area' => values['builtin'],
       'timer' => timerKey(values),
+      'journalReminder' => _journalReminderKey,
+      'goalAlert' => '${values["goal"]}:${values["monday"]}',
+      'planAlert' => _planAlertKey(values),
       'day' => values['day'],
       _ => null,
     };
@@ -1036,10 +1091,18 @@ class _ExchangeData {
       removed = true;
       except = null;
     }
+    if (kind == 'planAlert' && !writePlanAlert(values, removed) && !removed) {
+      // A retired segment cannot be revived by a delayed alert.
+      state = state.edit(deviceId, const {}, deleted: true, resolving: true);
+      removed = true;
+      except = null;
+    }
+    final separateAlerts =
+        except != null && _PeerFeature.reminders.supported(owner, except);
     final links = values['tasks'];
     final localId = switch (kind) {
       'area' => _applyArea(key, values, removed),
-      'plan' => applyPlan(key, values, removed),
+      'plan' => applyPlan(key, values, removed, separateAlerts: separateAlerts),
       'subtask' => applySubtask(key, values, removed),
       'note' => applyNote(key, values, removed),
       'day' => applyDay(key, values, removed),
@@ -1050,7 +1113,15 @@ class _ExchangeData {
       'areaEntry' => applyAreaEntry(key, values, removed),
       'areaClosure' => applyAreaClosure(values, removed),
       'goal' => applyGoal(key, values),
-      'goalVersion' => applyGoalVersion(key, values),
+      'goalVersion' => applyGoalVersion(
+        key,
+        values,
+        separateAlerts: separateAlerts,
+      ),
+      'journalReminder' => applyJournalReminder(values),
+      'reminder' => applyReminder(key, values, removed),
+      'planAlert' => natural!,
+      'goalAlert' => applyGoalAlert(values),
       'goalReward' => applyGoalReward(values),
       _ => throw _badSnapshot,
     };
@@ -1058,8 +1129,7 @@ class _ExchangeData {
       state = state.edit(deviceId, {'tasks': values['tasks']});
       except = null;
     }
-    if (_PeerFeature.goals.kinds.contains(kind) &&
-        privateGoal(kind, localId, values)) {
+    if (_goalRecord(kind) && privateGoal(kind, localId, values)) {
       removed = true;
     }
     _save(
@@ -1073,13 +1143,18 @@ class _ExchangeData {
     // the sender has never seen. Record those consequences before the ACK.
     final children = switch (kind) {
       'area' => const {'timer'},
-      'plan' => const {'subtask', 'note', 'timer'},
+      'plan' => const {'subtask', 'note', 'timer', 'planAlert'},
       'subtask' => const {'timer'},
       _ => const <String>{},
     };
     if ((kind == 'areaEntry' || kind == 'goalVersion') &&
         (_dirty & _bit('goalReward')) != 0) {
-      _capture(only: const {'goalReward'});
+      _capture(
+        only: {
+          'goalReward',
+          if (kind == 'goalVersion' && !separateAlerts) 'goalAlert',
+        },
+      );
     } else if (kind == 'areaClosure' ||
         (kind == 'timer' && !removed && pauseIfClosed(natural!))) {
       _capture(only: const {'timer'});

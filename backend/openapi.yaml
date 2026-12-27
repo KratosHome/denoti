@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.11.0
+  version: 1.12.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -307,8 +307,11 @@ paths:
         Тільки такі запити отримують поле areaEntries. Якщо запит додатково
         містить X-Denoti-Goals зі значенням v1, сервер оголошує підтримку
         цілей і додає поле goals. Без будь-якого з цих двох заголовків v1
-        сервер скидає оголошення цілей і пропускає поле goals. Кожна ознака
-        належить конкретному профілю, пристрою та відкритому ключу.
+        сервер скидає оголошення цілей і пропускає поле goals.
+        Для нагадувань потрібні X-Denoti-Area-Entries, X-Denoti-Goals
+        та X-Denoti-Reminders зі значенням v1. Тільки такий запит отримує
+        поле reminders. Інші запити скидають оголошення підтримки нагадувань.
+        Кожна ознака належить конкретному профілю, пристрою та відкритому ключу.
         Оголошення в пам’яті діють до 30 днів, витіснення або
         перезапуску сервера. Наступний GET відновлює власне оголошення.
       parameters:
@@ -329,6 +332,11 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Goals
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Reminders
           required: false
           schema: { type: string }
           example: v1
@@ -884,12 +892,19 @@ components:
             type: object
             additionalProperties: false
             required: [id, platform, publicKey, trusted]
-            if:
-              properties: { goals: { const: true } }
-              required: [goals]
-            then:
-              properties: { areaEntries: { const: true }, trusted: { const: true } }
-              required: [areaEntries]
+            allOf:
+              - if:
+                  properties: { goals: { const: true } }
+                  required: [goals]
+                then:
+                  properties: { areaEntries: { const: true }, trusted: { const: true } }
+                  required: [areaEntries]
+              - if:
+                  properties: { reminders: { const: true } }
+                  required: [reminders]
+                then:
+                  properties: { goals: { const: true } }
+                  required: [goals]
             properties:
               id: { $ref: '#/components/schemas/Id' }
               platform: { $ref: '#/components/schemas/Platform' }
@@ -909,6 +924,9 @@ components:
               goals:
                 type: boolean
                 description: Довірений пристрій підтримує цілі та записи сфер за день. Поле доступне лише із заголовками X-Denoti-Goals та X-Denoti-Area-Entries зі значенням v1.
+              reminders:
+                type: boolean
+                description: Довірений пристрій підтримує нагадування, цілі та записи сфер за день. Поле доступне лише із заголовками X-Denoti-Reminders, X-Denoti-Goals та X-Denoti-Area-Entries зі значенням v1.
       examples:
         - devices: []
         - devices:

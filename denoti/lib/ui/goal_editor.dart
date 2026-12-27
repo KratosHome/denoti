@@ -8,6 +8,11 @@ Future<bool> editWeeklyGoal(
   String? initialAreaId,
 }) async {
   FocusScope.of(context).unfocus();
+  // A received schedule may already be saved before the next screen refresh.
+  final current = goal == null
+      ? null
+      : store.weeklyGoals(readDay()).where((g) => g.id == goal.id).firstOrNull;
+  if (goal != null && current == null) return false;
   final areas = store
       .listAreas()
       .where((a) => a.visible && a.id != 'cycle')
@@ -17,24 +22,27 @@ Future<bool> editWeeklyGoal(
         .showSnackBar(SnackBar(content: Text(Strings.of(context).goalNoAreas)));
     return false;
   }
-  return await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => _WeeklyGoalEditor(
-            store: store,
-            readDay: readDay,
-            goal: goal,
-            areas: areas,
-            initial:
-                goal?.area ??
-                areas
-                    .where((a) => a.id == (initialAreaId ?? 'work'))
-                    .firstOrNull ??
-                areas.first,
-          ),
+  final saved = await withSyncEditor(
+    store,
+    () => Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _WeeklyGoalEditor(
+          store: store,
+          readDay: readDay,
+          goal: current,
+          areas: areas,
+          initial:
+              current?.area ??
+              areas
+                  .where((a) => a.id == (initialAreaId ?? 'work'))
+                  .firstOrNull ??
+              areas.first,
         ),
-      ) ??
-      false;
+      ),
+    ),
+  );
+  return saved ?? false;
 }
 
 enum _GoalMode { walk, note }

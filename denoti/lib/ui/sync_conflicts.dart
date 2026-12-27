@@ -137,6 +137,7 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'question' => s.syncAreaQuestion,
   'scale' => s.areaScale,
   'visible' => s.showInJournal,
+  'title' when conflict.kind == 'reminder' => s.reminderText,
   'title' => conflict.kind == 'note' ? s.notesTitle : s.areaName,
   'minutes' => s.planTime,
   'area' => s.goalArea,
@@ -145,7 +146,16 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'target' => s.dayGoalFrequency,
   'preferences' => s.goalPrefs,
   'color' => s.planColor,
-  'schedules' => s.repeatSchedule,
+  'schedule' || 'schedules' => s.repeatSchedule,
+  'paused' => s.reminderLabel,
+  'morning' => s.journalMorning,
+  'noon' => s.journalNoon,
+  'evening' => s.journalEvening,
+  'skipSaved' => s.journalSkipSaved,
+  'customTime' => s.journalCustomTime,
+  'weekdays' => s.journalWeekdays,
+  'offset' => s.taskReminders,
+  'goalTime' => s.goalRemindDays,
   'exceptions' => s.planRepeat,
   'plan' => s.tasks,
   'day' => s.planDate,
@@ -181,16 +191,21 @@ String _areaLabel(Strings s, JournalSync sync, String id) {
 
 String _title(Strings s, JournalSync sync, SyncConflict conflict) {
   if (conflict.kind == 'areaOrder') return s.areas;
-  if (conflict.kind == 'goal' || conflict.kind == 'goalVersion') {
+  if (conflict.kind == 'journalReminder') return s.journalPromptTitle;
+  if (const {
+    'goal',
+    'goalVersion',
+    'goalAlert',
+    'planAlert',
+  }.contains(conflict.kind)) {
     final name = conflict.title.split(' · ');
-    final monday = conflict.kind == 'goalVersion'
-        ? DateTime.tryParse(name.last)
-        : null;
-    if (monday != null) name.removeLast();
+    final day = conflict.kind == 'goal' ? null : DateTime.tryParse(name.last);
+    if (day != null) name.removeLast();
     final title = name.join(' · ').trim();
+    final fallback = conflict.kind == 'planAlert' ? s.tasks : s.dayGoalWeek;
     return [
-      title.isEmpty ? s.dayGoalWeek : title,
-      if (monday != null) DateFormat.yMMMd(s.localeName).format(monday),
+      title.isEmpty ? fallback : title,
+      if (day != null) DateFormat.yMMMd(s.localeName).format(day),
     ].join(' · ');
   }
   if (conflict.areaRef case final ref?) {
@@ -221,6 +236,15 @@ String _displayValue(
       TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60).format(context);
   String date(String key) =>
       DateFormat.yMMMd(s.localeName).format(DateTime.parse(key));
+  String weekdays(int mask) {
+    if (mask == 0) return s.settingsOff;
+    final day = DateFormat.E(s.localeName);
+    return [
+      for (var i = 0; i < 7; i++)
+        if (mask & (1 << i) != 0) day.format(DateTime(2024, 1, i + 1)),
+    ].join(', ');
+  }
+
   String details(List<dynamic> row, int start) => [
     row[start] as String,
     time(row[start + 1] as int),
@@ -244,6 +268,8 @@ String _displayValue(
     );
     return [
       date(row.first as String),
+      if (field == 'schedule')
+        (row[1] as List).cast<int>().map(time).join(', '),
       if (row[1] case final String end when end != row.first) date(end),
       planScheduleLabel(s, rule, start),
       if (row.length > 9) details(row, 9),
@@ -252,6 +278,28 @@ String _displayValue(
 
   try {
     switch (field) {
+      case 'schedule':
+        return schedule(jsonDecode(text) as List);
+      case 'paused':
+        return text == '1' ? s.paused : s.active;
+      case 'morning' || 'noon' || 'evening':
+        return text == '1' ? s.settingsOn : s.settingsOff;
+      case 'weekdays':
+        return weekdays(int.parse(text));
+      case 'customTime':
+        final [bool enabled, int minutes] = jsonDecode(text) as List;
+        return [if (!enabled) s.settingsOff, time(minutes)].join(' · ');
+      case 'goalTime':
+        final [int mask, int minutes] = jsonDecode(text) as List;
+        return '${weekdays(mask)} · ${time(minutes)}';
+      case 'offset':
+        return switch (int.parse(text)) {
+          0 => s.alertAtStart,
+          60 => s.planHourBefore,
+          final lead => s.planMinutesBefore(
+            NumberFormat.decimalPattern(s.localeName).format(lead),
+          ),
+        };
       case 'rule':
         final [String name, String area, int minimum] =
             jsonDecode(text) as List;
@@ -331,7 +379,7 @@ String _displayValue(
         return reference(field, text);
       case 'day' || 'stop':
         return date(text);
-      case 'visible' || 'pinned' || 'walk':
+      case 'visible' || 'pinned' || 'walk' || 'skipSaved':
         return text == '1' ? s.areaYes : s.areaNo;
       case 'tasks' ||
           'days' ||
@@ -392,6 +440,7 @@ Widget _value(
   }
   if (conflict.field == 'color' && text == null) return Text(s.colorAuto);
   if (conflict.field == 'area' && text == null) return Text(s.planNoArea);
+  if (conflict.field == 'offset' && text == null) return Text(s.alertOff);
   if (conflict.field == 'stop' && text == null) return Text(s.repeatUnlimited);
   if (text == null || text.trim().isEmpty) return Text(s.syncCleared);
   final icon = areaIcons[text];

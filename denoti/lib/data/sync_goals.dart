@@ -72,7 +72,7 @@ extension _SyncGoals on _ExchangeData {
   bool privateGoal(String kind, String key, JournalFields values) {
     final id = switch (kind) {
       'goal' => int.parse(key),
-      'goalVersion' => _goalId(values['goal']),
+      'goalVersion' || 'goalAlert' => _goalId(values['goal']),
       'goalReward' => _goalId(values['award']!.substring(11)),
       _ => throw _badSnapshot,
     };
@@ -171,7 +171,11 @@ extension _SyncGoals on _ExchangeData {
     return '$id';
   }
 
-  String applyGoalVersion(String? key, JournalFields values) {
+  String applyGoalVersion(
+    String? key,
+    JournalFields values, {
+    required bool separateAlerts,
+  }) {
     final id = _goalId(values['goal']);
     final week = values['monday']!;
     final natural = '${values["goal"]}:$week';
@@ -179,17 +183,18 @@ extension _SyncGoals on _ExchangeData {
     if (!_isPublicGoal(id)) return natural;
     final rule = _decodeGoalRule(values['rule']);
     final mask = _goalNumber(values['preferences'], 0);
-    // Inherit this device's alert settings across a remote change of week.
-    // Never create an alert merely because another device had one.
+    // Legacy peers have no alert record. Only inherit their schedule
+    // across weeks. The sound always follows this device's preference.
     final local = db
         .select(
           '''
-      SELECT weekdays,reminder_minutes,sound FROM goal_versions
+      SELECT monday,weekdays,reminder_minutes,sound FROM goal_versions
       WHERE goal_id=? AND monday<=? ORDER BY monday DESC LIMIT 1
     ''',
           [id, week],
         )
         .firstOrNull;
+    final schedule = !separateAlerts || local?['monday'] == week ? local : null;
     store._writeGoalVersion(
       id,
       week,
@@ -202,8 +207,8 @@ extension _SyncGoals on _ExchangeData {
           for (final (bit, key) in GoalRule.preferenceKeys.indexed)
             if (mask & (1 << bit) != 0) key,
         },
-        weekdays: local?['weekdays'] as int? ?? 0,
-        reminderMinutes: local?['reminder_minutes'] as int? ?? 1260,
+        weekdays: schedule?['weekdays'] as int? ?? 0,
+        reminderMinutes: schedule?['reminder_minutes'] as int? ?? 1260,
         sound: local?['sound'] as String?,
       ),
     );

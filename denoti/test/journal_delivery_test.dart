@@ -77,6 +77,23 @@ class _Network {
     server.listen(_handle);
   }
 
+  void advertiseAreas(
+    _Peer peer, {
+    bool goals = false,
+    bool reminders = false,
+  }) {
+    final device = devices[peer.id]!;
+    devices[peer.id] = TrustDevice(
+      id: device.id,
+      publicKey: device.publicKey,
+      platform: device.platform,
+      trusted: true,
+      areaEntries: true,
+      goals: goals,
+      reminders: reminders,
+    );
+  }
+
   void _presence(String id, bool online) {
     for (final entry in sockets.entries) {
       final socket = entry.value;
@@ -311,6 +328,7 @@ class _Api extends TrustClient {
   final String id;
   bool offline = false, revoked = false;
   int rotations = 0;
+  int rosterRequests = 0;
   Completer<void>? block;
   bool checking = false;
 
@@ -351,6 +369,7 @@ class _Api extends TrustClient {
 
   @override
   Future<List<TrustDevice>> devices(String token) async {
+    rosterRequests++;
     checking = true;
     await block?.future;
     checking = false;
@@ -457,6 +476,11 @@ class _Peer {
     );
   }
 
+  bool get settled =>
+      !channel.status.value.busy &&
+      channel.sync.pendingCount == 0 &&
+      channel.sync.settlementCount == 0;
+
   Future<void> restoreOffline({bool reopenJournal = false}) async {
     channel.close();
     if (reopenJournal) {
@@ -531,14 +555,7 @@ void main() {
       expect(phone.store.readBetween(day, day), isEmpty);
       expect(mac.channel.sync.pendingCount, 0);
       for (final peer in clients) {
-        final old = net.devices[peer.id]!;
-        net.devices[peer.id] = TrustDevice(
-          id: old.id,
-          publicKey: old.publicKey,
-          platform: old.platform,
-          trusted: true,
-          areaEntries: true,
-        );
+        net.advertiseAreas(peer);
       }
       // Capabilities change the approved roster, so existing routes must
       // be replaced even when device IDs and keys stay the same.
@@ -573,26 +590,9 @@ void main() {
       final [mac, phone] = clients;
       final monday = DateTime(2026, 12, 21);
       final next = DateTime(2026, 12, 28);
-      void advertise(_Peer peer, {required bool goals}) {
-        final device = net.devices[peer.id]!;
-        net.devices[peer.id] = TrustDevice(
-          id: device.id,
-          publicKey: device.publicKey,
-          platform: device.platform,
-          trusted: true,
-          areaEntries: true,
-          goals: goals,
-        );
-      }
-
-      bool settled() => clients.every(
-        (p) =>
-            !p.channel.status.value.busy &&
-            p.channel.sync.pendingCount == 0 &&
-            p.channel.sync.settlementCount == 0,
-      );
-      advertise(mac, goals: true);
-      advertise(phone, goals: false);
+      bool settled() => clients.every((p) => p.settled);
+      net.advertiseAreas(mac, goals: true);
+      net.advertiseAreas(phone);
       mac.store
         ..saveDayGoal(monday, DayGoalKind.walk, 1)
         ..saveDay(
@@ -620,7 +620,7 @@ void main() {
       expect(phone.store.weeklyGoals(monday), isEmpty);
       expect(phone.store.goalReward, isNull);
       final socket = net.sockets[mac.id];
-      advertise(phone, goals: true);
+      net.advertiseAreas(phone, goals: true);
       for (final peer in clients) {
         peer.channel.resume();
       }
@@ -638,6 +638,117 @@ void main() {
       expect(mac.store.weeklyGoals(monday).single.rule.target, 1);
       expect(mac.channel.sync.conflicts, isEmpty);
       expect(phone.channel.sync.conflicts, isEmpty);
+    }),
+  );
+
+  test(
+    'Goal-only clients keep working and receive reminders on upgrade without re-pairing',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2026, 12, 21);
+      bool settled() => clients.every((p) => p.settled);
+      ReminderDraft draft(String title, List<int> times) => ReminderDraft(
+        title: title,
+        start: day,
+        times: times,
+        rule: Recurrence(unit: RepeatUnit.week, weekdays: {1, 3}),
+      );
+
+      net.advertiseAreas(mac, goals: true, reminders: true);
+      net.advertiseAreas(phone, goals: true);
+      mac.store.saveDayGoal(day, DayGoalKind.walk, 2);
+      final id = mac.store.addReminder(draft('Water', [540, 720]));
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(() => phone.store.weeklyGoals(day).isNotEmpty && settled());
+      final socket = net.sockets[mac.id];
+      final requests = mac.api.rosterRequests;
+      // A permanently older peer allows a one-off recheck on presence,
+      // never a retry every time the delivery worker wakes.
+      for (final target in [3, 4, 5]) {
+        mac.store.saveDayGoal(day, DayGoalKind.walk, target);
+        await _until(
+          () =>
+              phone.store.weeklyGoals(day).single.rule.target == target &&
+              settled(),
+        );
+      }
+      expect(mac.api.rosterRequests - requests, lessThanOrEqualTo(1));
+      expect(net.sockets[mac.id], same(socket));
+      expect(phone.store.reminders(), isEmpty);
+
+      net.advertiseAreas(phone, goals: true, reminders: true);
+      for (final peer in clients) {
+        peer.channel.resume();
+      }
+      await _until(() => phone.store.reminders().isNotEmpty && settled());
+      expect(net.sockets[mac.id], isNot(same(socket)));
+      expect(phone.store.weeklyGoals(day).single.rule.target, 5);
+      final received = phone.store.reminders().single;
+      expect(received.draft.title, 'Water');
+      expect(received.draft.times, [540, 720]);
+      expect(received.draft.rule.weekdays, {1, 3});
+      phone.store
+        ..updateReminder(received.id, draft('Water break', [600]))
+        ..pauseReminder(received.id, true);
+      await _until(
+        () => mac.store.reminderById(id)?.paused == true && settled(),
+      );
+      final changed = mac.store.reminders().single;
+      expect(changed.draft.title, 'Water break');
+      expect(changed.draft.times, [600]);
+      mac.store.removeReminder(id);
+      await _until(() => phone.store.reminders().isEmpty && settled());
+      expect(mac.channel.sync.conflicts, isEmpty);
+      expect(phone.channel.sync.conflicts, isEmpty);
+    }),
+  );
+
+  test(
+    'A private goal withdraws its queued alert and keeps other reminders',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2026, 12, 21);
+      for (final peer in clients) {
+        net.advertiseAreas(peer, goals: true, reminders: true);
+      }
+      GoalRule rule(String area) => GoalRule(
+        name: 'Focus',
+        areaId: area,
+        target: 2,
+        weekdays: 31,
+        reminderMinutes: 600,
+      );
+      final goal = mac.store.saveWeeklyGoal(day, rule('work'));
+      const journal = JournalReminder(noon: true);
+      mac.store.setJournalReminder(journal, sound: 'silent');
+      await mac.channel.enable();
+      await _until(() => mac.channel.sync.queuedCount == 4);
+      final original = net.queue.keys.toList();
+
+      // The receiver stays offline until the relay has retired the old
+      // family packets and accepted only the remaining public reminder.
+      mac.store.saveWeeklyGoal(day, rule('love'), id: goal);
+      await _until(
+        () =>
+            mac.channel.sync.queuedCount == 1 &&
+            net.queue.length == 1 &&
+            !mac.channel.sync.needsSettlement(phone.id),
+      );
+      expect(original.where(net.queue.containsKey), isEmpty);
+      final remaining = net.queue.keys.single;
+      await phone.channel.enable();
+      await _until(
+        () =>
+            phone.store.journalReminder == journal &&
+            clients.every((peer) => peer.settled),
+      );
+      expect(net.deliveries, [remaining.id]);
+      expect(phone.store.weeklyGoals(day), isEmpty);
+      expect(phone.channel.sync.diagnosticCounts.live['goalAlert'], 0);
+      expect(mac.store.weeklyGoals(day).single.rule.areaId, 'love');
+      expect(net.queue, isEmpty);
     }),
   );
 

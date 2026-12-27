@@ -52,6 +52,7 @@ class TrustDevice {
     this.accountSync = false,
     this.areaEntries = false,
     this.goals = false,
+    this.reminders = false,
   });
 
   final String id;
@@ -62,6 +63,7 @@ class TrustDevice {
   final bool accountSync;
   final bool areaEntries;
   final bool goals;
+  final bool reminders;
 }
 
 /// Only the public key is enrolled. The seed stays in the platform vault.
@@ -250,6 +252,7 @@ class TrustClient {
         request.headers.set('X-Denoti-Account-Sync', 'v1');
         request.headers.set('X-Denoti-Area-Entries', 'v1');
         request.headers.set('X-Denoti-Goals', 'v1');
+        request.headers.set('X-Denoti-Reminders', 'v1');
       }
       if (token != null) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
@@ -302,20 +305,22 @@ class TrustClient {
     if (response.length != 1 || entries is! List) throw AuthFailure.invalid;
     final seenIds = <String>{};
     final seenKeys = <String>{};
+    const features = {
+      'appRules',
+      'accountSync',
+      'areaEntries',
+      'goals',
+      'reminders',
+    };
     return entries.map<TrustDevice>((entry) {
       if (entry is! Map<String, dynamic> ||
-          entry.length !=
-              4 +
-                  (entry.containsKey('appRules') ? 1 : 0) +
-                  (entry.containsKey('areaEntries') ? 1 : 0) +
-                  (entry.containsKey('goals') ? 1 : 0) +
-                  (entry.containsKey('accountSync') ? 1 : 0) ||
-          (entry.containsKey('appRules') && entry['appRules'] is! bool) ||
-          (entry.containsKey('areaEntries') && entry['areaEntries'] is! bool) ||
+          entry.length != 4 + features.where(entry.containsKey).length ||
+          features.any(
+            (key) => entry.containsKey(key) && entry[key] is! bool,
+          ) ||
           (entry['areaEntries'] == true && entry['trusted'] != true) ||
-          (entry.containsKey('goals') && entry['goals'] is! bool) ||
           (entry['goals'] == true && entry['areaEntries'] != true) ||
-          (entry.containsKey('accountSync') && entry['accountSync'] is! bool) ||
+          (entry['reminders'] == true && entry['goals'] != true) ||
           (entry['accountSync'] == true && entry['trusted'] != true) ||
           !const {
             'android',
@@ -341,6 +346,7 @@ class TrustClient {
         appRules: entry['appRules'] == true,
         areaEntries: entry['areaEntries'] == true,
         goals: entry['goals'] == true,
+        reminders: entry['reminders'] == true,
         accountSync: entry['accountSync'] == true,
       );
     }).toList();

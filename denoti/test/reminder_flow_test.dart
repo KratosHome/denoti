@@ -1,6 +1,8 @@
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/alerts.dart';
+import 'package:denoti/ui/settings_page.dart';
+import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -76,6 +78,82 @@ void main() {
   }
 
   List<dynamic> pending() => syncs.last['alerts']! as List<dynamic>;
+
+  testWidgets('Open reminder follows incoming edits, pause and deletion', (
+    tester,
+  ) async {
+    ReminderDraft draft(int minutes) => ReminderDraft(
+      title: 'Вода',
+      start: tomorrow,
+      times: [minutes],
+      rule: Recurrence(unit: RepeatUnit.day),
+    );
+    final id = store.addReminder(draft(480));
+    await open(tester);
+    await tester.tapKey('tab-4');
+    final incoming = tester
+        .widget<SettingsPage>(find.byType(SettingsPage))
+        .account
+        .onIncoming!;
+    await tester.follow(['settings-reminders', 'reminder-open-$id']);
+    store
+      ..updateReminder(id, draft(630))
+      ..pauseReminder(id, true);
+    incoming();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+    expect(find.text('10:30'), findsOneWidget);
+    expect(pending(), isEmpty);
+
+    // An edit may arrive after the last redraw and before the user taps.
+    store.updateReminder(id, draft(735));
+    incoming();
+    await tester.tapKey('reminder-edit');
+    await tester.enterText(_key('reminder-title'), 'Перерва');
+    await tester.tapKey('reminder-save');
+    final item = store.reminders().single;
+    expect(item.draft.title, 'Перерва');
+    expect(item.draft.times, [735]);
+    expect(item.paused, isTrue);
+    expect(pending(), isEmpty);
+    expect(syncs.last['requestPermission'], isFalse);
+    store.removeReminder(id);
+    incoming();
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+    expect(_key('reminder-edit'), findsNothing);
+    expect(_key('reminder-add-inline'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Task editor reloads the advance warning after an open menu', (
+    tester,
+  ) async {
+    PlanDraft draft(int offset) => PlanDraft(
+      title: 'Нарада',
+      start: tomorrow,
+      minutes: 600,
+      notifyBefore: offset,
+    );
+    final id = store.addPlan(draft(10));
+    await open(tester);
+    await tester.tapKey('reminder-task-$id');
+    PlanOccurrence current() => store.plansBetween(tomorrow, tomorrow).single;
+    store.updatePlan(current(), draft(30), onlyThis: false);
+    await tester.tapKey('plan-action-edit');
+    await tester.enterText(_key('plan-title'), 'Зустріч');
+    await tester.tapKey('plan-save');
+    expect(current().plan.notifyBefore, 30);
+    expect(current().plan.title, 'Зустріч');
+    expect(pending().single['date'], [
+      tomorrow.year,
+      tomorrow.month,
+      tomorrow.day,
+      9,
+      30,
+    ]);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('Task alerts distinguish the previous evening from task day', (
     tester,
@@ -167,6 +245,7 @@ void main() {
       await open(tester);
       expect(syncs.any((call) => call['requestPermission'] == true), isFalse);
       await tester.tapKey('reminder-add');
+      expect(syncEditors(store).value, 1);
       await tester.enterText(_key('reminder-title'), 'Випити води');
       await tester.follow([
         'reminder-times',
@@ -187,6 +266,7 @@ void main() {
         'reminder-save',
       ]);
       final first = store.reminders().single;
+      expect(syncEditors(store).value, 0);
       expect(first.draft.areaId, 'sport');
       expect(first.draft.rule.unit, RepeatUnit.day);
       expect(first.draft.times.length, 3);

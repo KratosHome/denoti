@@ -8,6 +8,11 @@ final _editors = Expando<ValueNotifier<int>>();
 ValueNotifier<int> syncEditors(JournalStore store) =>
     _editors[store] ??= ValueNotifier(0);
 
+// Detail routes sit above JournalShell and need the same batched updates.
+final _updates = Expando<ValueNotifier<int>>();
+ValueNotifier<int> syncUpdates(JournalStore store) =>
+    _updates[store] ??= ValueNotifier(0);
+
 Future<T> withSyncEditor<T>(
   JournalStore store,
   Future<T> Function() open,

@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _strict = bool.fromEnvironment('DENOTI_STRICT_ALERTS');
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
@@ -15,7 +13,7 @@ void main() {
   late DateTime now;
   late WorkTarget work, sport;
   late List<Map> pending;
-  late bool rejectNextSync;
+  late int failuresLeft;
   late int installs;
 
   setUp(() {
@@ -27,7 +25,7 @@ void main() {
     work = WorkTarget.area('work', day);
     sport = WorkTarget.area('sport', day);
     pending = [];
-    rejectNextSync = false;
+    failuresLeft = 0;
     installs = 0;
     const activity = MethodChannel('app.denoti.journal/timer-activity');
     messenger.setMockMethodCallHandler(activity, (call) async {
@@ -37,11 +35,14 @@ void main() {
     messenger.setMockMethodCallHandler(alertsChannel, (call) async {
       if (call.method == 'installSounds') {
         installs++;
-        throw PlatformException(code: 'sound-install-failed');
+        if (installs == 1) {
+          throw PlatformException(code: 'sound-install-failed');
+        }
+        return true;
       }
       if (call.method != 'sync') throw UnsupportedError(call.method);
-      if (rejectNextSync) {
-        rejectNextSync = false;
+      if (failuresLeft > 0) {
+        failuresLeft--;
         throw PlatformException(code: 'queue-not-replaced');
       }
       pending = (call.arguments['alerts'] as List).cast<Map>();
@@ -74,18 +75,31 @@ void main() {
       expect(installs, 1);
       expect(store.workTimer(sport)!.sound, 'dew');
       final firstBatch = pending;
+      await session.refresh();
+      expect(installs, 2);
+      expect(pending.last['sound'], 'dew');
       store.pauseWorkTimer(sport, now: now.add(const Duration(minutes: 3)));
       await session.refresh();
       expect(session.state.value.status, 'ok');
       final unaffected = pending.single;
       expect(unaffected['sound'], 'system');
-      if (_strict) {
-        expect(
-          firstBatch,
-          contains(equals(unaffected)),
-          reason: 'An unrelated system alert must reach the native queue.',
-        );
-      }
+      expect(firstBatch, hasLength(2));
+      expect(firstBatch.first, unaffected);
+      expect(firstBatch.last['sound'], 'system');
+    },
+  );
+
+  test(
+    'Losing the native channel cannot confirm the last cancellation',
+    () async {
+      final session = alertsFor(store);
+      start(work, 2);
+      await session.refresh();
+      expect(pending, hasLength(1));
+      store.pauseWorkTimer(work, now: now.add(const Duration(minutes: 3)));
+      messenger.setMockMethodCallHandler(alertsChannel, null);
+      await session.refresh();
+      expect(session.state.value, (status: 'error', needed: true));
     },
   );
 
@@ -113,15 +127,21 @@ void main() {
         expect(warning, findsNothing);
 
         store.pauseWorkTimer(work, now: now.add(const Duration(minutes: 3)));
-        rejectNextSync = true;
+        failuresLeft = 2;
         await alertsFor(store).refresh();
         await tester.pumpAndSettle();
-        expect(rejectNextSync, isFalse);
+        expect(failuresLeft, 1);
         expect(store.workTimer(work)!.startedAt, isNull);
-        final warned = warning.evaluate().isNotEmpty;
-        await tester.pump(const Duration(hours: 1, seconds: 1));
+        expect(warning, findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
-        final afterHour = pending;
+        expect(failuresLeft, 0);
+        expect(warning, findsOneWidget);
+        expect(pending, hasLength(keepSecond ? 2 : 1));
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pumpAndSettle();
+        expect(pending, remaining);
+        expect(warning, findsNothing);
 
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.inactive,
@@ -133,14 +153,6 @@ void main() {
         expect(pending, remaining);
         expect(warning, findsNothing);
         await tester.pumpWidget(const SizedBox.shrink());
-        if (keepSecond || _strict) {
-          expect(
-            (warned, afterHour.length),
-            (true, remaining.length),
-            reason: 'Show the failed cancellation and retry while active.',
-          );
-          expect(afterHour, remaining);
-        }
       },
       variant: TargetPlatformVariant({
         TargetPlatform.iOS,

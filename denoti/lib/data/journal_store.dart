@@ -41,6 +41,7 @@ part 'sync_exchange_data.dart';
 part 'sync_goals.dart';
 part 'sync_notes.dart';
 part 'sync_plans.dart';
+part 'sync_reminders.dart';
 part 'sync_timers.dart';
 part 'weekly_goals.dart';
 part 'work_timers.dart';

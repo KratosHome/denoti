@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show Listenable, ValueListenable;
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +11,7 @@ import 'day_goal.dart';
 import 'insights.dart' show showArchiveDay;
 import 'native_services.dart';
 import 'plans_page.dart' show editWeeklyGoal;
+import 'sync_editor.dart';
 
 part 'goal_progress.dart';
 
@@ -54,11 +55,11 @@ Future<DateTime?> showGoals(
   return Navigator.push<DateTime>(
     context,
     MaterialPageRoute(
-      builder: (_) => ValueListenableBuilder(
-        valueListenable: clock,
-        builder: (_, today, _) => _GoalsPage(
+      builder: (_) => ListenableBuilder(
+        listenable: Listenable.merge([clock, syncUpdates(store)]),
+        builder: (_, _) => _GoalsPage(
           store: store,
-          today: today,
+          today: clock.value,
           clock: clock,
           focusId: focusId,
         ),
@@ -107,7 +108,7 @@ class _GoalsPageState extends State<_GoalsPage> {
   @override
   void didUpdateWidget(_GoalsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.today != widget.today) _load();
+    _load();
   }
 
   void _load() {
@@ -131,13 +132,16 @@ class _GoalsPageState extends State<_GoalsPage> {
     final selected = await Navigator.push<DateTime>(
       context,
       MaterialPageRoute(
-        builder: (_) => ValueListenableBuilder(
-          valueListenable: widget.clock,
-          builder: (_, today, _) => _ProgressPage(
+        builder: (_) => ListenableBuilder(
+          listenable: Listenable.merge([
+            widget.clock,
+            syncUpdates(widget.store),
+          ]),
+          builder: (_, _) => _ProgressPage(
             store: widget.store,
-            initial: goal,
-            today: today,
-            active: _eligible.contains(goal.area.id),
+            id: goal.id,
+            monday: goal.monday,
+            today: widget.clock.value,
           ),
         ),
       ),

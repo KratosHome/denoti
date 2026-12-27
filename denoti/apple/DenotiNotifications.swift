@@ -317,6 +317,14 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
         failed = true
       }
     }
+    // Removal has no completion handler. Report a stale planner request
+    // so the app retries the full replacement, including an empty queue.
+    if !cycle && !obsolete.isEmpty {
+      let remaining = await center.pendingNotificationRequests()
+      if remaining.contains(where: { expired($0.identifier) }) {
+        failed = true
+      }
+    }
     if failed { throw AlertError.scheduling }
   }
 

@@ -2,7 +2,10 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/l10n/generated/strings.dart';
+import 'package:denoti/ui/alerts.dart';
 import 'package:denoti/ui/goals.dart';
+import 'package:denoti/ui/settings_page.dart';
+import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,9 +83,11 @@ void main() {
     await t.open(store);
     await t.choose('tab-3');
     await t.choose('stats-add-goal');
+    expect(syncEditors(store).value, 1);
     await t.choose('day-goal-work');
     await t.enterText(await t.reveal('day-goal-name'), 'Reading');
     await t.choose('day-goal-save');
+    expect(syncEditors(store).value, 0);
     expect(store.hasEntriesThrough(today), isFalse);
     expect(store.weeklyGoals(today).single.rule.name, 'Reading');
     expect(_key('stats-sample'), findsOneWidget);
@@ -120,6 +125,61 @@ void main() {
       await t.back();
       await t.back();
     }
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Open goal keeps the latest incoming schedule on rename', (
+    t,
+  ) async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(alertsChannel, (_) async => 'ok');
+    addTearDown(() => messenger.setMockMethodCallHandler(alertsChannel, null));
+    GoalRule rule(String name, int minutes) => GoalRule(
+      name: name,
+      areaId: 'work',
+      target: 3,
+      weekdays: 5,
+      reminderMinutes: minutes,
+    );
+    final id = store.saveWeeklyGoal(today, rule('Reading', 480));
+    await t.open(store);
+    await t.choose('tab-4');
+    final incoming = t
+        .widget<SettingsPage>(find.byType(SettingsPage))
+        .account
+        .onIncoming!;
+    await t.choose('settings-goals');
+    store.saveWeeklyGoal(today, rule('Books', 600), id: id);
+    incoming();
+    await t.pump(const Duration(milliseconds: 150));
+    await t.pumpAndSettle();
+    expect(find.text('Books'), findsOneWidget);
+    await t.choose('goal-current-$id');
+    store.saveWeeklyGoal(today, rule('Study', 630), id: id);
+    incoming();
+    await t.pump(const Duration(milliseconds: 150));
+    await t.pumpAndSettle();
+    expect(find.text('Study'), findsOneWidget);
+    expect(find.textContaining('10:30'), findsOneWidget);
+    store.saveWeeklyGoal(today, rule('Study', 735), id: id);
+    incoming();
+    await t.tap(_key('goal-edit'));
+    await t.pumpAndSettle();
+    await t.enterText(await t.reveal('day-goal-name'), 'Learning');
+    await t.choose('day-goal-save');
+    expect(_key('goal-edit'), findsOneWidget);
+    final saved = store.weeklyGoals(today).single.rule;
+    expect(saved.name, 'Learning');
+    expect(saved.weekdays, 5);
+    expect(saved.reminderMinutes, 735);
+
+    store.endWeeklyGoal(today, id);
+    incoming();
+    await t.pump(const Duration(milliseconds: 150));
+    await t.pumpAndSettle();
+    expect(_key('goal-edit'), findsNothing);
+    expect(find.text(s.goalEnded), findsOneWidget);
     await t.pumpWidget(const SizedBox.shrink());
   });
 

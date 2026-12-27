@@ -1,62 +1,11 @@
-import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_record.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Client {
-  _Client(this.id, String peer, {Directory? directory})
-    : store = directory == null
-          ? JournalStore.memory()
-          : JournalStore.open(directory) {
-    sync = store.openSync(
-      profileId: profile,
-      deviceId: id,
-      peers: () => [peer],
-      supportsAreaEntries: (_) => areas,
-      supportsGoals: (_) => goals,
-      seal: (target, op, bytes) async {
-        expect(target, peer);
-        packets.add((op, JournalRecord.decode(utf8.decode(bytes))));
-        return Uint8List(40);
-      },
-    );
-    addTearDown(close);
-  }
-
-  static final profile = SyncChange.uuid();
-  final String id;
-  bool areas = true, goals = true;
-  final JournalStore store;
-  bool _closed = false;
-  void close() {
-    if (_closed) return;
-    _closed = true;
-    sync.close();
-    store.close();
-  }
-
-  late final JournalSync sync;
-  final packets = <(String, JournalRecord)>[];
-  Iterable<JournalRecord> get records => packets.map((p) => p.$2);
-
-  Future<void> send(_Client other) async {
-    await sync.prepare();
-    for (final (op, record) in packets) {
-      for (var i = 0; i < 2; i++) {
-        expect(
-          await other.sync.receive(id, op, record.bytes()),
-          isTrue,
-          reason: record.kind,
-        );
-      }
-    }
-    packets.clear();
-  }
-}
+import 'journal_test_client.dart';
 
 void main() {
   final first = DateTime(2026, 12, 7),
@@ -74,11 +23,11 @@ void main() {
     weekdays: 5,
     reminderMinutes: 673,
   );
-  late _Client a, b;
+  late JournalTestClient a, b;
   setUp(() {
     final left = SyncChange.uuid(), right = SyncChange.uuid();
-    a = _Client(left, right);
-    b = _Client(right, left);
+    a = JournalTestClient(left, right);
+    b = JournalTestClient(right, left);
   });
   Future<void> enable() async {
     await a.sync.enable();
@@ -428,7 +377,7 @@ void main() {
     () async {
       final dir = Directory.systemTemp.createTempSync('denoti-goals-');
       addTearDown(() => dir.deleteSync(recursive: true));
-      b = _Client(b.id, a.id, directory: dir);
+      b = JournalTestClient(b.id, a.id, directory: dir);
       a.store
         ..saveWeeklyGoal(first, rule)
         ..saveDay(first, entry, {'sport': walk});
@@ -440,7 +389,7 @@ void main() {
       await b.send(a);
       final pending = b.sync.pendingCount;
       b.close();
-      b = _Client(b.id, a.id, directory: dir);
+      b = JournalTestClient(b.id, a.id, directory: dir);
       expect(b.sync.enabled, isTrue);
       await b.sync.prepare();
       expect(b.packets, isEmpty);

@@ -648,7 +648,7 @@ void main() {
     skip: credentials == null ? 'Run npm run test:client from backend/' : false,
   );
   test(
-    'Opted-in editors synchronize a baseline, offline app rules, linked notes and a remote pause',
+    'Opted-in editors synchronize reminders, offline app rules, linked notes and a remote pause',
     () {
       return HttpOverrides.runWithHttpOverrides(() async {
         final (phone, desktop) = await pairedJournals(credentials!);
@@ -663,6 +663,7 @@ void main() {
             title: 'Chapter',
             start: day,
             minutes: 590,
+            notifyBefore: 10,
             areaId: 'reading',
             color: color,
             rule: Recurrence(unit: RepeatUnit.day),
@@ -696,6 +697,21 @@ void main() {
             areaId: 'reading',
             target: 1,
             weekdays: 3,
+            reminderMinutes: 720,
+            sound: 'dew',
+          ),
+        );
+        const journal = JournalReminder(evening: true, skipSaved: true);
+        phone.store.setJournalReminder(journal, sound: 'silent');
+        desktop.store.setSound('journal', 'tide');
+        final reminder = phone.store.addReminder(
+          ReminderDraft(
+            title: 'Read',
+            areaId: 'reading',
+            start: day,
+            times: [540, 900],
+            rule: Recurrence(unit: RepeatUnit.day),
+            sound: 'chime',
           ),
         );
         phone.store.writeDraft(
@@ -740,20 +756,51 @@ void main() {
               desktop.store.readBetween(day, day).isNotEmpty &&
               desktop.store.readAreasBetween(prior, prior).isNotEmpty &&
               desktop.store.goalReward != null &&
+              desktop.store.reminders().isNotEmpty &&
               phone.store.plansBetween(day, day).length == 2,
         );
         final remote = desktop.store.plansBetween(tomorrow, tomorrow).single;
         expect(remote.id, isNot(task));
         expect(remote.color, color);
         expect(remote.plan.title, 'Chapter');
+        expect(remote.plan.notifyBefore, 10);
         final readingId = remote.plan.areaId!;
+        expect(desktop.store.journalReminder, journal);
+        expect(desktop.store.soundFor('journal'), 'tide');
+        final copy = desktop.store.reminders().single;
+        expect(copy.draft.areaId, readingId);
+        expect(copy.draft.times, [540, 900]);
+        expect(copy.draft.sound, isNull);
+        desktop.store
+          ..updateReminder(
+            copy.id,
+            ReminderDraft(
+              title: copy.draft.title,
+              areaId: readingId,
+              start: day,
+              times: [600],
+              rule: copy.draft.rule,
+              sound: 'orbit',
+            ),
+          )
+          ..pauseReminder(copy.id, true);
+        await exchanged(
+          () => phone.store.reminderById(reminder)?.paused == true,
+        );
+        final paused = phone.store.reminders().single;
+        expect(paused.draft.times, [600]);
+        expect(paused.draft.sound, 'chime');
+        phone.store.removeReminder(reminder);
+        await exchanged(() => desktop.store.reminders().isEmpty);
         expect(desktop.store.readAreasBetween(prior, prior)[prior], {
           readingId: read,
         });
         final goal = desktop.store.weeklyGoals(prior).single;
         expect(goal.complete, isTrue);
         expect(goal.rule.areaId, readingId);
-        expect(goal.rule.weekdays, 0);
+        expect(goal.rule.weekdays, 3);
+        expect(goal.rule.reminderMinutes, 720);
+        expect(goal.rule.sound, isNull);
         expect(desktop.store.goalReward?.id, goal.id);
         desktop.store.saveWeeklyGoal(
           tomorrow,
@@ -763,7 +810,10 @@ void main() {
         await exchanged(
           () => phone.store.weeklyGoals(tomorrow).single.rule.target == 2,
         );
-        expect(phone.store.weeklyGoals(tomorrow).single.rule.weekdays, 3);
+        final nextRule = phone.store.weeklyGoals(tomorrow).single.rule;
+        expect(nextRule.weekdays, 0);
+        expect(nextRule.sound, 'dew');
+        expect(phone.store.weeklyGoals(prior).single.rule.weekdays, 3);
         final edited = read.copyWith(note: 'Revised');
         desktop.store.saveDay(prior, blank, {readingId: edited});
         await exchanged(

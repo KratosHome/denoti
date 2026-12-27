@@ -3,6 +3,7 @@ import 'package:denoti/l10n/generated/strings_en.dart';
 import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/alerts.dart';
+import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,6 +115,7 @@ void main() {
       'journal-evening',
       'journal-custom',
     ]);
+    expect(syncEditors(store).value, 1);
     expect(find.text(s.journalPromptBody), findsOneWidget);
     await t.follow([
       'journal-apply',
@@ -127,6 +129,7 @@ void main() {
     expect(requested(), isFalse);
     expect(store.journalReminder.enabled, isFalse);
     await t.choose('journal-save');
+    expect(syncEditors(store).value, 0);
     expect(requested(), isTrue);
     final saved = store.journalReminder;
     expect(saved.times, [480, 780, 1110, 1260]);

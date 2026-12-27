@@ -13,10 +13,13 @@ Future<void> _editReminder(
   ReminderItem? item,
 ) async {
   FocusScope.of(context).unfocus();
-  final saved = await Navigator.push<bool>(
-    context,
-    MaterialPageRoute(
-      builder: (_) => _ReminderEditor(store: store, initial: item),
+  final saved = await withSyncEditor(
+    store,
+    () => Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _ReminderEditor(store: store, initial: item),
+      ),
     ),
   );
   if (!context.mounted || saved != true) return;

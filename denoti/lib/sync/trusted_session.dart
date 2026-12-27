@@ -63,6 +63,8 @@ class TrustedSession {
       _readyQueue?.approved[peer]?.areaEntries == true;
   bool supportsGoals(String peer) =>
       supportsAreaEntries(peer) && _readyQueue?.approved[peer]?.goals == true;
+  bool supportsReminders(String peer) =>
+      supportsGoals(peer) && _readyQueue?.approved[peer]?.reminders == true;
   TrustDevice? get current =>
       _devices.where((d) => d.id == deviceId).firstOrNull;
   bool get enrolled => _keys != null;
@@ -151,6 +153,7 @@ class TrustedSession {
                 if (peer.appRules) 'appRules': true,
                 if (peer.areaEntries) 'areaEntries': true,
                 if (peer.goals) 'goals': true,
+                if (peer.reminders) 'reminders': true,
               },
           ],
           if (_refresh != null)
@@ -218,6 +221,7 @@ class TrustedSession {
             appRules: entry['appRules'] as bool? ?? false,
             areaEntries: entry['areaEntries'] as bool? ?? false,
             goals: entry['goals'] as bool? ?? false,
+            reminders: entry['reminders'] as bool? ?? false,
           );
         }
       }
@@ -501,7 +505,8 @@ class TrustedSession {
               previous[d.id]?.publicKey == d.publicKey &&
               previous[d.id]?.appRules == d.appRules &&
               previous[d.id]?.areaEntries == d.areaEntries &&
-              previous[d.id]?.goals == d.goals,
+              previous[d.id]?.goals == d.goals &&
+              previous[d.id]?.reminders == d.reminders,
         )) {
       return false;
     }

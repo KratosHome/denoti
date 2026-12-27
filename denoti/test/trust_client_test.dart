@@ -43,6 +43,7 @@ class _Service {
           String? account,
           String? areaEntries,
           String? goals,
+          String? reminders,
           Object? body,
         })
       >[];
@@ -56,6 +57,7 @@ class _Service {
       account: request.headers.value('X-Denoti-Account-Sync'),
       areaEntries: request.headers.value('X-Denoti-Area-Entries'),
       goals: request.headers.value('X-Denoti-Goals'),
+      reminders: request.headers.value('X-Denoti-Reminders'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
     final out = request.response..statusCode = status;
@@ -232,6 +234,7 @@ void main() {
     expect(peer.appRules, isFalse);
     expect(peer.areaEntries, isFalse);
     expect(peer.goals, isFalse);
+    expect(peer.reminders, isFalse);
     s.status = 204;
     await s.api.enroll(_token, _phoneKey);
     await s.api.approve(_token, peer);
@@ -241,6 +244,8 @@ void main() {
     expect(s.calls.first.features, 'app-rules-v1');
     expect(s.calls.first.areaEntries, 'v1');
     expect(s.calls.first.goals, 'v1');
+    expect(s.calls.first.reminders, 'v1');
+    expect(s.calls.skip(1).map((c) => c.reminders), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.goals), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.areaEntries), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.features), everyElement(isNull));
@@ -312,7 +317,21 @@ void main() {
           {..._device, 'trusted': true, 'areaEntries': true, 'goals': value},
         ],
       };
-      expect((await s.api.devices(_token)).single.goals, value);
+      final previous = (await s.api.devices(_token)).single;
+      expect(previous.goals, value);
+      expect(previous.reminders, isFalse);
+      s.response = {
+        'devices': [
+          {
+            ..._device,
+            'trusted': true,
+            'areaEntries': true,
+            'goals': true,
+            'reminders': value,
+          },
+        ],
+      };
+      expect((await s.api.devices(_token)).single.reminders, value);
     }
     for (final fields in [
       {'appRules': null},
@@ -331,6 +350,13 @@ void main() {
       {'goals': true, 'areaEntries': true},
       {'trusted': true, 'goals': true},
       {'trusted': true, 'areaEntries': false, 'goals': true},
+      {'reminders': null},
+      {'reminders': 1},
+      {'reminders': 'true'},
+      {'trusted': true, 'areaEntries': true, 'reminders': true},
+      {'trusted': true, 'areaEntries': true, 'goals': false, 'reminders': true},
+      {'trusted': true, 'goals': true, 'reminders': true},
+      {'areaEntries': true, 'goals': true, 'reminders': true},
       {'unexpected': true},
       {'appRules': true, 'unexpected': true},
     ]) {

@@ -62,6 +62,7 @@ export async function registerTrust(
   const accounts = new DeviceFeature();
   const entries = new DeviceFeature();
   const goals = new DeviceFeature();
+  const reminders = new DeviceFeature();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
     const auth = principal(req);
@@ -69,22 +70,26 @@ export async function registerTrust(
     const accountSync = req.headers['x-denoti-account-sync'] === 'v1';
     const areaEntries = req.headers['x-denoti-area-entries'] === 'v1';
     const goalSync = areaEntries && req.headers['x-denoti-goals'] === 'v1';
+    const reminderSync = goalSync && req.headers['x-denoti-reminders'] === 'v1';
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
     if (here?.trusted) {
       accounts.advertise(auth.profileId, here.id, here.publicKey, accountSync);
       entries.advertise(auth.profileId, here.id, here.publicKey, areaEntries);
       goals.advertise(auth.profileId, here.id, here.publicKey, goalSync);
+      reminders.advertise(auth.profileId, here.id, here.publicKey, reminderSync);
     }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {
       const hasEntries = areaEntries && trusted && entries.supports(auth.profileId, id, publicKey);
+      const hasGoals = goalSync && hasEntries && goals.supports(auth.profileId, id, publicKey);
       return {
         id, platform, publicKey, trusted,
         ...(appRules && { appRules: rules }),
         ...(accountSync && { accountSync: trusted && accounts.supports(auth.profileId, id, publicKey) }),
         ...(areaEntries && { areaEntries: hasEntries }),
-        ...(goalSync && { goals: hasEntries && goals.supports(auth.profileId, id, publicKey) }),
+        ...(goalSync && { goals: hasGoals }),
+        ...(reminderSync && { reminders: hasGoals && reminders.supports(auth.profileId, id, publicKey) }),
       };
     }) };
   });

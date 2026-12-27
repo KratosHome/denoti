@@ -39,8 +39,11 @@ void _showReminderDetails(
   Navigator.push<void>(
     context,
     MaterialPageRoute(
-      builder: (_) =>
-          _ReminderDetails(item: item, store: store, onChanged: onChanged),
+      builder: (_) => ListenableBuilder(
+        listenable: syncUpdates(store),
+        builder: (_, _) =>
+            _ReminderDetails(id: item.id, store: store, onChanged: onChanged),
+      ),
     ),
   );
 }
@@ -432,11 +435,11 @@ class _ReminderSwitch extends StatelessWidget {
 
 class _ReminderDetails extends StatefulWidget {
   const _ReminderDetails({
-    required this.item,
+    required this.id,
     required this.store,
     required this.onChanged,
   });
-  final ReminderItem item;
+  final int id;
   final JournalStore store;
   final VoidCallback onChanged;
   @override
@@ -445,15 +448,23 @@ class _ReminderDetails extends StatefulWidget {
 
 class _ReminderDetailsState extends State<_ReminderDetails>
     with _ReminderClock<_ReminderDetails> {
-  late ReminderItem _item = widget.item;
+  ReminderItem? get _current => widget.store.reminderById(widget.id);
 
   void _changed() {
     widget.onChanged();
-    final updated = widget.store.reminderById(_item.id);
-    if (updated != null && mounted) setState(() => _item = updated);
+    if (mounted) setState(() {});
+  }
+
+  void _edit() {
+    // A change can land before the batched screen refresh.
+    final current = _current;
+    if (current == null) return _changed();
+    _editReminder(context, widget.store, _changed, current);
   }
 
   Future<void> _remove() async {
+    final item = _current;
+    if (item == null) return _changed();
     final s = Strings.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
@@ -465,7 +476,7 @@ class _ReminderDetailsState extends State<_ReminderDetails>
           style: context._title.copyWith(fontSize: 20),
         ),
         content: Text(
-          '${_item.draft.title}\n${s.deleteReminderHint}',
+          '${item.draft.title}\n${s.deleteReminderHint}',
           style: context._meta.copyWith(fontSize: 16, height: 1.5),
         ),
         actions: [
@@ -485,7 +496,11 @@ class _ReminderDetailsState extends State<_ReminderDetails>
       ),
     );
     if (!mounted || confirmed != true) return;
-    if (!_writeReminder(context, () => widget.store.removeReminder(_item.id))) {
+    if (_current == null) return _changed();
+    if (!_writeReminder(
+      context,
+      () => widget.store.removeReminder(widget.id),
+    )) {
       return;
     }
     widget.onChanged();
@@ -496,22 +511,34 @@ class _ReminderDetailsState extends State<_ReminderDetails>
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final draft = _item.draft;
-    final next = _nextReminder(_item, DateTime.now());
+    final item = _current;
+    if (item == null) {
+      // Leave any confirmation dialog above this page alone.
+      if (ModalRoute.isCurrentOf(context) == true) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+            Navigator.pop(context);
+          }
+        });
+      }
+      return Scaffold(body: Center(child: Text(s.syncRemoved)));
+    }
+    final draft = item.draft;
+    final next = _nextReminder(item, DateTime.now());
     final area = widget.store
         .listAreas(includeRemoved: true)
         .where((a) => a.id == draft.areaId)
         .firstOrNull;
     final status = next == null
         ? s.ended
-        : _item.paused
+        : item.paused
         ? s.paused
         : s.active;
     return _RepeatPage(
       title: s.reminderLabel,
       action: s.editReminder,
       actionKey: 'reminder-edit',
-      onApply: () => _editReminder(context, widget.store, _changed, _item),
+      onApply: _edit,
       children: [
         Material(
           color: context.palette.softAccent,
@@ -558,11 +585,11 @@ class _ReminderDetailsState extends State<_ReminderDetails>
                     if (next != null)
                       _ReminderSwitch(
                         id: 'reminder-details-toggle',
-                        item: _item,
+                        item: item,
                         onToggle: () => _switchReminder(
                           context,
                           widget.store,
-                          _item,
+                          item,
                           _changed,
                         ),
                       ),
@@ -608,7 +635,7 @@ class _ReminderDetailsState extends State<_ReminderDetails>
             ),
           ],
         ),
-        if (next != null && !_item.paused) ...[
+        if (next != null && !item.paused) ...[
           const SizedBox(height: 16),
           _RepeatSummary(label: s.nextAlert, value: _alertDate(context, next)),
         ],

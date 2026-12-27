@@ -34,6 +34,23 @@ List<List<dynamic>> _planRows(String? raw) {
   return rows.cast<List<dynamic>>();
 }
 
+Recurrence _syncRule(List<dynamic> row) {
+  final mask = row[4] as int;
+  if (mask < 0 || mask > 127) throw _badPlan;
+  return Recurrence(
+    unit: RepeatUnit.values.byName(row[2] as String),
+    interval: row[3] as int,
+    weekdays: {
+      for (var i = 0; i < 7; i++)
+        if (mask & (1 << i) != 0) i + 1,
+    },
+    monthDay: row[5] as int?,
+    ordinal: row[6] as int?,
+    until: row[7] == null ? null : _syncPlanDate(row[7] as String),
+    count: row[8] as int?,
+  );
+}
+
 extension _SyncPlans on _ExchangeData {
   Row? _knownPlan(String ref) => db.select(
     "SELECT local_id,removed FROM sync_items WHERE scope=? AND kind='plan' AND record_id=?",
@@ -204,7 +221,12 @@ extension _SyncPlans on _ExchangeData {
       },
   };
 
-  String applyPlan(String? localId, Map<String, String?> fields, bool deleted) {
+  String applyPlan(
+    String? localId,
+    Map<String, String?> fields,
+    bool deleted, {
+    required bool separateAlerts,
+  }) {
     final previousId = localId == null ? null : int.parse(localId);
     if (deleted) {
       if (previousId != null) {
@@ -222,7 +244,7 @@ extension _SyncPlans on _ExchangeData {
     }
 
     // Replace just the schedule and exception rows, never the parent task.
-    // Notification offsets and private links stay on the receiving device.
+    // Keep matching offsets until the corresponding alert record arrives.
     PlanOccurrence? oneOff;
     final oldSchedules = <String, Row>{};
     final oldDays = <String, Row>{};
@@ -262,20 +284,7 @@ extension _SyncPlans on _ExchangeData {
         throw _badPlan;
       }
       previousEnd = through;
-      final mask = row[4] as int;
-      if (mask < 0 || mask > 127) throw _badPlan;
-      final rule = Recurrence(
-        unit: RepeatUnit.values.byName(row[2] as String),
-        interval: row[3] as int,
-        weekdays: {
-          for (var i = 0; i < 7; i++)
-            if (mask & (1 << i) != 0) i + 1,
-        },
-        monthDay: row[5] as int?,
-        ordinal: row[6] as int?,
-        until: row[7] == null ? null : _syncPlanDate(row[7] as String),
-        count: row[8] as int?,
-      );
+      final rule = _syncRule(row);
       final previous =
           oldSchedules[row[0]] ??
           (last ? oldSchedules.values.lastOrNull : null);
@@ -291,7 +300,9 @@ extension _SyncPlans on _ExchangeData {
             : row[12] as int?,
         start: start,
         rule: rule,
-        notifyBefore: previous?['notify_before'] as int?,
+        notifyBefore:
+            (separateAlerts ? oldSchedules[row[0]] : previous)?['notify_before']
+                as int?,
       );
       if (last) latest = draft;
       final lastDay = rule.lastDate(start);

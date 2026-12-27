@@ -388,14 +388,25 @@ class PlansPageState extends State<PlansPage> {
         ? await _chooseScope(context, remove)
         : false;
     if (!mounted || onlyThis == null) return;
-    if (!remove) {
-      await _editor(item: item, onlyThis: onlyThis);
+    // Another device can change this occurrence while either menu is open.
+    final current = widget.store
+        .plansBetween(item.date, item.date)
+        .where((plan) => plan.id == item.id)
+        .firstOrNull;
+    if (current == null || current.plan.repeating != item.plan.repeating) {
+      setState(_load);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(Strings.of(context).syncStale)));
       return;
     }
-    final confirm = await _confirmRemove(context, item, onlyThis);
+    if (!remove) {
+      await _editor(item: current, onlyThis: onlyThis);
+      return;
+    }
+    final confirm = await _confirmRemove(context, current, onlyThis);
     if (!mounted || !confirm) return;
     _write(() {
-      widget.store.removePlan(item, onlyThis: onlyThis);
+      widget.store.removePlan(current, onlyThis: onlyThis);
       _next = null;
     });
   }

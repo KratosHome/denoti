@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/journal_channel.dart';
+import 'package:denoti/sync/journal_record.dart';
 import 'package:denoti/sync/relay_client.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
@@ -16,6 +19,7 @@ import 'package:denoti/ui/protection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 final _origin = Uri.https('example.invalid');
 
@@ -47,9 +51,13 @@ class _Session extends TrustedSession {
   @override
   Future<bool> restoreForQueue() async => true;
 
+  Future<void> Function(String, Uint8List)? beforeSeal;
+
   @override
-  Future<Uint8List> sealChange(String peer, String op, Uint8List bytes) async =>
-      Uint8List(40);
+  Future<Uint8List> sealChange(String peer, String op, Uint8List bytes) async {
+    if (beforeSeal != null) await beforeSeal!(op, bytes);
+    return Uint8List(40);
+  }
 
   @override
   Future<AuthResult?> renewForDelivery() async {
@@ -131,7 +139,108 @@ Future<void> _fill(JournalStore store, _Session session) async {
   sync.close();
 }
 
+Future<void> _launch(
+  WidgetTester t,
+  JournalStore store,
+  AccountSession account,
+) async {
+  final protection = ProtectionController(store, protectionChannel)
+    ..loading = false
+    ..locked = false
+    ..hasOpened = true;
+  addTearDown(protection.dispose);
+  await t.pumpWidget(
+    ProtectionScope(
+      notifier: protection,
+      child: MaterialApp(
+        locale: const Locale('uk'),
+        supportedLocales: Strings.supportedLocales,
+        localizationsDelegates: Strings.localizationsDelegates,
+        home: AlarmHost(
+          store: store,
+          child: JournalShell(
+            store: store,
+            repeatWelcome: true,
+            createAccount: () => account,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 void main() {
+  testWidgets(
+    'First tap opens a populated day while a restored channel seals an offline edit',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(402, 874);
+      addTearDown(t.view.reset);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final session = _Session(false);
+      final account = AccountSession(
+        AuthClient(origin: _origin),
+        trust: session,
+      );
+      final dir = Directory.systemTemp.createTempSync('denoti-first-tap-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final seed = JournalStore.open(dir)
+        ..markStarted()
+        ..setLanguage('uk');
+      try {
+        await _fill(seed, session);
+        seed.saveNote(
+          title: 'Offline edit',
+          body: 'Pending',
+          links: const NoteLinks(),
+        );
+      } finally {
+        seed.close();
+      }
+      final store = JournalStore.open(dir);
+      addTearDown(store.close);
+      final db = sqlite3.open('${dir.path}/denoti.sqlite');
+      addTearDown(db.close);
+      final resume = Completer<void>();
+      final operations = <String>[];
+      session.beforeSeal = (op, bytes) async {
+        final item = JournalRecord.decode(utf8.decode(bytes));
+        if (item.kind == 'note' && item.values()['title'] == 'Offline edit') {
+          operations.add(op);
+          await resume.future;
+        }
+      };
+      await _launch(t, store, account);
+      await t.pump(Duration.zero);
+      expect(operations, hasLength(1));
+      final sync = account.syncChannel!.sync;
+      final pending = sync.pendingCount;
+      expect(pending, greaterThan(1));
+      // pendingCount includes unsealed jobs. Check the actual packet separately.
+      ResultSet packet() => db.select(
+        'SELECT 1 FROM sync_pending WHERE device_id=? AND operation_id=?',
+        [session.verifiedPeerIds.single, operations.single],
+      );
+      expect(packet(), isEmpty);
+      await t.tap(find.text('Почати'));
+      await t.pump(Duration.zero);
+      expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+      expect(find.text('Entry 0'), findsOneWidget);
+      expect(packet(), isEmpty);
+      session.renewal.complete();
+      resume.complete();
+      await t.pump(Duration.zero);
+      expect(account.connected, isTrue);
+      expect(account.syncChannel!.sync, same(sync));
+      expect(sync.pendingCount, pending);
+      expect(packet(), hasLength(1));
+      await t.pumpWidget(const SizedBox.shrink());
+      session.relay.complete([]);
+      await t.pump();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   for (final offline in [false, true]) {
     final result = offline ? 'offline' : 'successful';
     for (final delayed in [false, true]) {
@@ -180,29 +289,7 @@ void main() {
               () => messenger.setMockMethodCallHandler(channel, null),
             );
           }
-          final protection = ProtectionController(store, protectionChannel)
-            ..loading = false
-            ..locked = false
-            ..hasOpened = true;
-          addTearDown(protection.dispose);
-          await t.pumpWidget(
-            ProtectionScope(
-              notifier: protection,
-              child: MaterialApp(
-                locale: const Locale('uk'),
-                supportedLocales: Strings.supportedLocales,
-                localizationsDelegates: Strings.localizationsDelegates,
-                home: AlarmHost(
-                  store: store,
-                  child: JournalShell(
-                    store: store,
-                    repeatWelcome: true,
-                    createAccount: () => account,
-                  ),
-                ),
-              ),
-            ),
-          );
+          await _launch(t, store, account);
           if (!delayed) session.renewal.complete();
           await t.tap(find.text('Почати'));
           await t.pump(Duration.zero);

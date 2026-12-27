@@ -92,6 +92,16 @@ typedef _StoredItem = ({
   bool deleted,
 });
 
+String _wireReference(Database db, String scope, String kind, String localId) {
+  if (kind == 'area' && _publicAreas.contains(localId)) return localId;
+  final row = db.select(
+    'SELECT record_id FROM sync_items WHERE scope=? AND kind=? AND local_id=?',
+    [scope, kind, localId],
+  ).firstOrNull;
+  return row?['record_id'] as String? ??
+      (throw StateError('Unknown local reference'));
+}
+
 /// The journal marks itself dirty in the *same SQLite statement* as an editor
 /// write, including direct SQL and cascades. Sealing and the network run later
 /// without a database lock. A restart always reconciles the current journal.
@@ -109,6 +119,8 @@ class _ExchangeData {
   int _generation = 0;
   StreamSubscription<SqliteUpdate>? _subscription;
   Future<void>? _preparing;
+  int? _preparingGeneration;
+  bool _reopening = false;
 
   bool _consented() =>
       db.select('SELECT 1 FROM sync_consent WHERE scope=?', [scope]).isNotEmpty;
@@ -269,6 +281,7 @@ class _ExchangeData {
       ]);
     });
     enabled = true;
+    _reopening = !enableQueue;
     _subscription = db.updates.listen((event) {
       if (enabled && event.tableName == 'sync_consent' && _dirty != 0) {
         owner._revision.value++;
@@ -333,15 +346,8 @@ class _ExchangeData {
             ).single['n']
             as int;
 
-  String reference(String kind, String localId) {
-    if (kind == 'area' && _publicAreas.contains(localId)) return localId;
-    final row = db.select(
-      'SELECT record_id FROM sync_items WHERE scope=? AND kind=? AND local_id=?',
-      [scope, kind, localId],
-    ).firstOrNull;
-    return row?['record_id'] as String? ??
-        (throw StateError('Unknown local reference'));
-  }
+  String reference(String kind, String localId) =>
+      _wireReference(db, scope, kind, localId);
 
   String local(String kind, String wireId) {
     if (kind == 'area' && _publicAreas.contains(wireId)) return wireId;
@@ -538,15 +544,21 @@ class _ExchangeData {
   // On restart every kind is dirty. A separate SELECT per kind can scan the
   // same scope repeatedly. Read projections in primary-key order once, then
   // keep the dependency order below and fetch payloads only for changed rows.
-  Map<String, Map<String, Row>> _previousProjections() {
+  Map<String, Map<String, Row>> _previousProjections(_NoteDelta? delta) {
+    final ids = delta?.ids;
+    final notes = ids == null
+        ? ''
+        : ids.isEmpty
+        ? "AND kind<>'note'"
+        : "AND (kind<>'note' OR local_id IN (${List.filled(ids.length, '?').join(',')}))";
     final result = <String, Map<String, Row>>{};
     for (final row in db.select(
       '''
       SELECT kind, local_id, record_id, removed, projection
-      FROM sync_items WHERE scope=? AND local_id IS NOT NULL
+      FROM sync_items WHERE scope=? AND local_id IS NOT NULL $notes
       ORDER BY record_id
       ''',
-      [scope],
+      [scope, ...?ids],
     )) {
       final kind = row['kind'] as String;
       (result[kind] ??= {})[row['local_id'] as String] = row;
@@ -554,12 +566,12 @@ class _ExchangeData {
     return result;
   }
 
-  void _capture({Set<String>? only, bool all = false}) {
+  void _capture({Set<String>? only, bool all = false, _NoteDelta? delta}) {
     final mask = (1 << _watchedTables.length) - 1;
     final changed = all ? mask : _dirty;
     if (changed == 0) return;
     final snapshot = only == null && changed == mask
-        ? _previousProjections()
+        ? _previousProjections(delta)
         : null;
 
     _StoredItem previousItem(Row row) => snapshot == null
@@ -586,7 +598,9 @@ class _ExchangeData {
         'area' => _readAreas(),
         'plan' => readPlans(),
         'subtask' => readSubtasks(),
-        'note' => readNotes(),
+        'note' =>
+          (snapshot == null ? null : delta?.notes) ??
+              _noteProjections(db, scope),
         'day' => readDays(),
         'timer' => readTimers(),
         'areaFields' => readAreaFields(),
@@ -858,8 +872,11 @@ class _ExchangeData {
     db.execute('DELETE FROM sync_pending WHERE $packets', route);
   }
 
-  void _seed(Set<String> peers, Set<String> expiredPeers) {
-    for (final peer in peers) {
+  void _seed(
+    Map<String, Set<_PeerFeature>> features,
+    Set<String> expiredPeers,
+  ) {
+    for (final MapEntry(key: peer, value: supported) in features.entries) {
       if (!isJournalId(peer) || peer == deviceId) throw _badSnapshot;
       db.execute('INSERT OR IGNORE INTO sync_targets(scope,peer) VALUES(?,?)', [
         scope,
@@ -877,8 +894,7 @@ class _ExchangeData {
           "i.kind NOT IN (${_PeerFeature.values.map((f) => f.sqlKinds).join(',')})",
         );
       }
-      for (final feature in _PeerFeature.values) {
-        if (!feature.supported(owner, peer)) continue;
+      for (final feature in supported) {
         db.execute(
           'INSERT OR IGNORE INTO ${feature.targets}(scope,peer) VALUES(?,?)',
           [scope, peer],
@@ -891,7 +907,7 @@ class _ExchangeData {
       for (final category in SyncCategory._fromMask(active)) {
         for (final kind in category.kinds) {
           final feature = _PeerFeature.forKind(kind);
-          if (feature != null && !feature.supported(owner, peer)) continue;
+          if (feature != null && !supported.contains(feature)) continue;
           allowedKinds.add(kind);
           if (seed & category._bit != 0) include.add("i.kind='$kind'");
         }
@@ -929,18 +945,55 @@ class _ExchangeData {
 
   Future<void> prepare() {
     if (!enabled) return Future.value();
-    return _preparing ??= _prepare(_generation)
-        .whenComplete(() => _preparing = null);
+    // A new consent or roster must not join a cancelled preparation.
+    final active = _preparing;
+    if (active != null && _preparingGeneration == _generation) return active;
+    _preparingGeneration = _generation;
+    late final Future<void> next;
+    next = _prepare(_generation).whenComplete(() {
+      if (identical(_preparing, next)) _preparing = null;
+    });
+    return _preparing = next;
   }
 
+  // total_changes covers this connection, data_version covers other writers.
+  // Compare again under BEGIN IMMEDIATE before trusting the read-only worker.
+  (int, int) _version() => (
+    db.select('SELECT total_changes()').single.values.single as int,
+    db.select('PRAGMA data_version').single.values.single as int,
+  );
+
   Future<void> _prepare(int generation) async {
+    _NoteDelta? delta;
+    (int, int)? version;
+    final directory = store.supportDirectory;
+    if (_reopening &&
+        directory != null &&
+        owner._guarded(
+          () => db.select(
+            "SELECT 1 FROM sync_items WHERE scope=? AND kind='note' LIMIT 1 OFFSET 511",
+            [scope],
+          ).isNotEmpty,
+        )) {
+      version = owner._guarded(_version);
+      delta = await _scanNoteArchive('${directory.path}/denoti.sqlite', scope);
+      if (!enabled || generation != _generation) return;
+    }
+    _reopening = false;
     final peers = owner._peers().toSet();
     owner._commit(() {
+      if (version != null && version != _version()) delta = null;
       if (!_consented()) throw StateError('Sync disabled');
+      // Reuse capabilities only within this synchronous transaction. Sealing
+      // still checks the live peer, category and consent after each await.
+      final features = <String, Set<_PeerFeature>>{};
       for (final peer in peers) {
         reconcileCategories(peer);
+        final supported = features[peer] = <_PeerFeature>{};
         for (final feature in _PeerFeature.values) {
-          if (!feature.supported(owner, peer) && _hasTarget(feature, peer)) {
+          if (feature.supported(owner, peer)) {
+            supported.add(feature);
+          } else if (_hasTarget(feature, peer)) {
             _retire(feature, peer);
           }
         }
@@ -948,12 +1001,13 @@ class _ExchangeData {
       final expired = queuedDelivery
           ? peers.where(_expired).toSet()
           : <String>{};
-      // Re-read the journal, including edits made on another connection.
-      _capture(all: expired.isNotEmpty);
+      // An incoming record can clear dirty during the scan. Other connections
+      // do not share our TEMP triggers, so always finish the full comparison.
+      _capture(all: version != null || expired.isNotEmpty, delta: delta);
       // Withdrawing a private goal can retire the last expired packet.
       // Keep its cancellation, without requiring a replacement baseline.
       expired.retainWhere(_expired);
-      _seed(peers, expired);
+      _seed(features, expired);
     });
     var queued = false;
     for (final peer in peers) {

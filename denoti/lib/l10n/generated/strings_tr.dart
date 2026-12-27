@@ -1624,6 +1624,121 @@ class StringsTr extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Standart';
+
+  @override
+  String get themeHoliday => 'Bayramlar';
+
+  @override
+  String themeBase(String name) {
+    return 'Ana tema · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Bayramlarda temayı değiştir';
+
+  @override
+  String get holidayHint => 'Bayramdan 7 gün önce ve 7 gün sonra';
+
+  @override
+  String get holidayCalendar => 'Bayram takvimi';
+
+  @override
+  String get holidayAutomatic => 'Otomatik';
+
+  @override
+  String get holidayInternational => 'Uluslararası günler';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Cihaz bölgesi · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'Uygulamanın dili değişmez';
+
+  @override
+  String get holidayRegionSearch => 'Ülke veya bölge';
+
+  @override
+  String get holidayRegions => 'Ülkeler ve bölgeler';
+
+  @override
+  String get holidayNow => 'Şimdi';
+
+  @override
+  String get holidayUpNext => 'Sonraki tema';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return '$date itibarıyla — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Önizleme';
+
+  @override
+  String get holidayPreviewAction => 'Temayı önizle';
+
+  @override
+  String get holidayPreviewTitle => 'Tema önizlemeleri';
+
+  @override
+  String get holidayBrowse => 'Tüm bayramlar';
+
+  @override
+  String get holidayCatalog => 'Bayram temaları';
+
+  @override
+  String get holidayPreviewHint => 'Önizleme ana temayı değiştirmez';
+
+  @override
+  String get holidaySearch => 'Bayram adı';
+
+  @override
+  String get holidayEndPreview => 'Önizlemeyi bitir';
+
+  @override
+  String get holidayDisable => 'Bayram temalarını kapat';
+
+  @override
+  String get holidayEmpty => 'Henüz bayram teması yok';
+
+  @override
+  String get holidayEmptyHint =>
+      'İlk temalar kullanıma sunulduğunda otomatik geçişi buradan açabilirsin.';
+
+  @override
+  String get holidayBackToStandard => 'Standart temalara dön';
+
+  @override
+  String get holidayNoResults => 'Sonuç bulunamadı';
+
+  @override
+  String get holidayNoUpcoming => 'Planlanmış değişiklik yok';
+
+  @override
+  String get holidayLocalHint => 'Temalar ve takvim bu cihazda kayıtlı';
+
+  @override
+  String get holidaySharedHint => 'Ana tema tüm cihazlarda ortak';
+
+  @override
+  String get holidayChristmas => 'Noel';
+
+  @override
+  String get holidayEaster => 'Paskalya';
+
+  @override
+  String get holidayLabourDay => 'Emek ve Dayanışma Günü';
+
+  @override
+  String get holidayPolandConstitution => 'Polonya Anayasa Günü';
+
+  @override
+  String get holidayUkraineIndependence => 'Ukrayna Bağımsızlık Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

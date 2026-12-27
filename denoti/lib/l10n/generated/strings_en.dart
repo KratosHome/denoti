@@ -1627,6 +1627,121 @@ class StringsEn extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Standard';
+
+  @override
+  String get themeHoliday => 'Holidays';
+
+  @override
+  String themeBase(String name) {
+    return 'Base theme · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Change theme for holidays';
+
+  @override
+  String get holidayHint => '7 days before and 7 days after each holiday';
+
+  @override
+  String get holidayCalendar => 'Holiday calendar';
+
+  @override
+  String get holidayAutomatic => 'Automatic';
+
+  @override
+  String get holidayInternational => 'International holidays';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Device region · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'The app language won’t change';
+
+  @override
+  String get holidayRegionSearch => 'Country or region';
+
+  @override
+  String get holidayRegions => 'Countries and regions';
+
+  @override
+  String get holidayNow => 'Now';
+
+  @override
+  String get holidayUpNext => 'Next theme';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'From $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Preview';
+
+  @override
+  String get holidayPreviewAction => 'Preview theme';
+
+  @override
+  String get holidayPreviewTitle => 'Preview themes';
+
+  @override
+  String get holidayBrowse => 'All holidays';
+
+  @override
+  String get holidayCatalog => 'Holiday themes';
+
+  @override
+  String get holidayPreviewHint => 'Previewing won’t change your base theme';
+
+  @override
+  String get holidaySearch => 'Holiday name';
+
+  @override
+  String get holidayEndPreview => 'End preview';
+
+  @override
+  String get holidayDisable => 'Turn off holiday themes';
+
+  @override
+  String get holidayEmpty => 'No holiday themes yet';
+
+  @override
+  String get holidayEmptyHint =>
+      'You’ll be able to turn on automatic switching when the first themes arrive.';
+
+  @override
+  String get holidayBackToStandard => 'Back to standard themes';
+
+  @override
+  String get holidayNoResults => 'No matches';
+
+  @override
+  String get holidayNoUpcoming => 'No upcoming changes';
+
+  @override
+  String get holidayLocalHint => 'Themes and calendar saved on this device';
+
+  @override
+  String get holidaySharedHint => 'Your base theme is shared across devices';
+
+  @override
+  String get holidayChristmas => 'Christmas';
+
+  @override
+  String get holidayEaster => 'Easter';
+
+  @override
+  String get holidayLabourDay => 'Labour Day';
+
+  @override
+  String get holidayPolandConstitution => 'Polish Constitution Day';
+
+  @override
+  String get holidayUkraineIndependence => 'Independence Day of Ukraine';
+
+  @override
   String get language => 'Language';
 
   @override

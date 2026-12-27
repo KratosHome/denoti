@@ -1539,6 +1539,120 @@ class StringsZh extends Strings {
   String get themeMatcha => '抹茶';
 
   @override
+  String get themeStandard => '常规';
+
+  @override
+  String get themeHoliday => '节日';
+
+  @override
+  String themeBase(String name) {
+    return '基础主题 · $name';
+  }
+
+  @override
+  String get holidayEnabled => '节日期间更换主题';
+
+  @override
+  String get holidayHint => '从节日前 7 天到节日后 7 天';
+
+  @override
+  String get holidayCalendar => '节日日历';
+
+  @override
+  String get holidayAutomatic => '自动';
+
+  @override
+  String get holidayInternational => '国际节日';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return '设备地区 · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => '不会更改应用语言';
+
+  @override
+  String get holidayRegionSearch => '国家或地区';
+
+  @override
+  String get holidayRegions => '国家和地区';
+
+  @override
+  String get holidayNow => '当前';
+
+  @override
+  String get holidayUpNext => '下个主题';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return '$date起 — $name';
+  }
+
+  @override
+  String get holidayPreview => '预览';
+
+  @override
+  String get holidayPreviewAction => '预览主题';
+
+  @override
+  String get holidayPreviewTitle => '主题预览';
+
+  @override
+  String get holidayBrowse => '所有节日';
+
+  @override
+  String get holidayCatalog => '节日主题';
+
+  @override
+  String get holidayPreviewHint => '预览不会更改基础主题';
+
+  @override
+  String get holidaySearch => '节日名称';
+
+  @override
+  String get holidayEndPreview => '结束预览';
+
+  @override
+  String get holidayDisable => '关闭节日主题';
+
+  @override
+  String get holidayEmpty => '暂无节日主题';
+
+  @override
+  String get holidayEmptyHint => '首批主题上线后，即可在这里开启自动切换。';
+
+  @override
+  String get holidayBackToStandard => '返回常规主题';
+
+  @override
+  String get holidayNoResults => '无匹配结果';
+
+  @override
+  String get holidayNoUpcoming => '暂无切换计划';
+
+  @override
+  String get holidayLocalHint => '主题和日历已保存在此设备上';
+
+  @override
+  String get holidaySharedHint => '各设备共用基础主题';
+
+  @override
+  String get holidayChristmas => '圣诞节';
+
+  @override
+  String get holidayEaster => '复活节';
+
+  @override
+  String get holidayLabourDay => '劳动节';
+
+  @override
+  String get holidayPolandConstitution => '波兰宪法日';
+
+  @override
+  String get holidayUkraineIndependence => '乌克兰独立日';
+
+  @override
   String get language => '语言';
 
   @override

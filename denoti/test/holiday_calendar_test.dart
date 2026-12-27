@@ -9,6 +9,37 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Cards use the celebration date, not window or overlap boundaries', () {
+    final december = DateTime(2026, 12, 27);
+    final ukraine = calendar('UA');
+    expect(
+      ukraine.celebration(Holiday.easter, december),
+      DateTime.utc(2027, 5, 2),
+    );
+    final poland = calendar('PL');
+    expect(
+      poland.celebration(Holiday.easter, december),
+      DateTime.utc(2027, 3, 28),
+    );
+    expect(
+      poland.celebration(Holiday.polandConstitution, DateTime(2026, 5, 2)),
+      DateTime.utc(2026, 5, 3),
+    );
+    expect(ukraine.celebration(Holiday.polandConstitution, december), isNull);
+    expect(
+      ukraine.celebration(Holiday.christmas, DateTime(2027, 1, 1)),
+      DateTime.utc(2026, 12, 25),
+    );
+    expect(
+      ukraine.celebration(Holiday.christmas, DateTime(2027, 1, 2)),
+      DateTime.utc(2027, 12, 25),
+    );
+    expect(
+      calendar('IN').celebration(Holiday.diwali, DateTime(2028, 1, 1)),
+      isNull,
+    );
+  });
+
   test('All 64 IDs have dates, no Russian national calendar is registered', () {
     expect(Holiday.values.length, 64);
     expect(

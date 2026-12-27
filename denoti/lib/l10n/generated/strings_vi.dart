@@ -1629,6 +1629,121 @@ class StringsVi extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Tiêu chuẩn';
+
+  @override
+  String get themeHoliday => 'Ngày lễ';
+
+  @override
+  String themeBase(String name) {
+    return 'Chủ đề chính · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Đổi chủ đề vào ngày lễ';
+
+  @override
+  String get holidayHint => 'Từ 7 ngày trước đến 7 ngày sau ngày lễ';
+
+  @override
+  String get holidayCalendar => 'Lịch ngày lễ';
+
+  @override
+  String get holidayAutomatic => 'Tự động';
+
+  @override
+  String get holidayInternational => 'Ngày lễ quốc tế';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Khu vực của thiết bị · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'Ngôn ngữ ứng dụng sẽ không thay đổi';
+
+  @override
+  String get holidayRegionSearch => 'Quốc gia hoặc khu vực';
+
+  @override
+  String get holidayRegions => 'Quốc gia và khu vực';
+
+  @override
+  String get holidayNow => 'Hiện tại';
+
+  @override
+  String get holidayUpNext => 'Chủ đề tiếp theo';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'Từ $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Xem trước';
+
+  @override
+  String get holidayPreviewAction => 'Xem trước chủ đề';
+
+  @override
+  String get holidayPreviewTitle => 'Xem trước chủ đề';
+
+  @override
+  String get holidayBrowse => 'Tất cả ngày lễ';
+
+  @override
+  String get holidayCatalog => 'Chủ đề ngày lễ';
+
+  @override
+  String get holidayPreviewHint => 'Xem trước không làm đổi chủ đề chính';
+
+  @override
+  String get holidaySearch => 'Tên ngày lễ';
+
+  @override
+  String get holidayEndPreview => 'Kết thúc xem trước';
+
+  @override
+  String get holidayDisable => 'Tắt chủ đề ngày lễ';
+
+  @override
+  String get holidayEmpty => 'Chưa có chủ đề ngày lễ';
+
+  @override
+  String get holidayEmptyHint =>
+      'Khi có chủ đề đầu tiên, bạn có thể bật tính năng tự động đổi chủ đề tại đây.';
+
+  @override
+  String get holidayBackToStandard => 'Quay lại chủ đề tiêu chuẩn';
+
+  @override
+  String get holidayNoResults => 'Không có kết quả';
+
+  @override
+  String get holidayNoUpcoming => 'Chưa có lịch đổi chủ đề';
+
+  @override
+  String get holidayLocalHint => 'Chủ đề và lịch được lưu trên thiết bị này';
+
+  @override
+  String get holidaySharedHint => 'Các thiết bị dùng chung chủ đề chính';
+
+  @override
+  String get holidayChristmas => 'Giáng sinh';
+
+  @override
+  String get holidayEaster => 'Lễ Phục sinh';
+
+  @override
+  String get holidayLabourDay => 'Ngày Quốc tế Lao động';
+
+  @override
+  String get holidayPolandConstitution => 'Ngày Hiến pháp Ba Lan';
+
+  @override
+  String get holidayUkraineIndependence => 'Ngày Độc lập của Ukraina';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

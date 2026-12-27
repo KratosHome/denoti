@@ -6,8 +6,21 @@ import 'package:flutter/widgets.dart';
 
 import '../data/holiday_calendar.dart';
 import '../data/holiday_catalog.dart';
+import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'journal_clock.dart';
+
+extension HolidayLabel on Holiday {
+  String label(Strings s) => switch (this) {
+    Holiday.christmas => s.holidayChristmas,
+    Holiday.easter => s.holidayEaster,
+    Holiday.labourDay => s.holidayLabourDay,
+    Holiday.polandConstitution => s.holidayPolandConstitution,
+    Holiday.ukraineIndependence => s.holidayUkraineIndependence,
+    // Add the translated name alongside each newly registered palette.
+    _ => s.holidayCatalog,
+  };
+}
 
 /// Only completed themes are registered. No placeholder can mask a real holiday.
 @immutable
@@ -21,6 +34,49 @@ class HolidayThemes {
   final bool enabled;
   final String? region;
   final Map<Holiday, AppPalette> palettes;
+
+  bool matches(HolidayThemes other) =>
+      enabled == other.enabled &&
+      region == other.region &&
+      palettes == other.palettes;
+
+  String? resolveRegion(String? automatic) =>
+      holidayRegion(selected: region, systemRegion: automatic, language: '');
+}
+
+/// The journal and its modal routes share one local preview. It is never
+/// serialized with the two saved preferences or recomputed from a day entry.
+class HolidayControls extends InheritedWidget {
+  const HolidayControls({
+    super.key,
+    required this.themes,
+    required this.automaticRegion,
+    required this.preview,
+    required this.onPreview,
+    required this.onEnabledChanged,
+    required this.onRegionChanged,
+    required super.child,
+  });
+
+  final HolidayThemes themes;
+  final String? automaticRegion;
+  final Holiday? preview;
+  final ValueChanged<Holiday?> onPreview;
+  final ValueChanged<bool> onEnabledChanged;
+  final ValueChanged<String?> onRegionChanged;
+
+  String? get region => themes.resolveRegion(automaticRegion);
+
+  static HolidayControls? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HolidayControls>();
+
+  @override
+  bool updateShouldNotify(HolidayControls oldWidget) =>
+      !oldWidget.themes.matches(themes) ||
+      oldWidget.automaticRegion != automaticRegion ||
+      oldWidget.preview != preview ||
+      oldWidget.onEnabledChanged != onEnabledChanged ||
+      oldWidget.onRegionChanged != onRegionChanged;
 }
 
 /// Lives above the navigator, including onboarding and the lock screen.
@@ -29,13 +85,22 @@ class HolidayThemeBuilder extends StatefulWidget {
     super.key,
     required this.themes,
     required this.language,
+    required this.onEnabledChanged,
+    required this.onRegionChanged,
     required this.builder,
     required this.child,
   });
 
   final HolidayThemes themes;
   final String? language;
-  final Widget Function(HolidaySchedule? schedule, Widget child) builder;
+  final ValueChanged<bool> onEnabledChanged;
+  final ValueChanged<String?> onRegionChanged;
+  final Widget Function(
+    HolidaySchedule? schedule,
+    Holiday? preview,
+    Widget child,
+  )
+  builder;
   final Widget child;
 
   @override
@@ -46,6 +111,8 @@ class _HolidayThemeBuilderState extends State<HolidayThemeBuilder>
     with WidgetsBindingObserver {
   static const _channel = MethodChannel('app.denoti.journal/calendar');
   HolidaySchedule? _schedule;
+  Holiday? _preview;
+  String? _automaticRegion;
   Timer? _timer;
   bool _hidden = false;
 
@@ -62,7 +129,11 @@ class _HolidayThemeBuilderState extends State<HolidayThemeBuilder>
   @override
   void didUpdateWidget(HolidayThemeBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.themes != widget.themes ||
+    if (!widget.themes.palettes.containsKey(_preview) ||
+        oldWidget.onEnabledChanged != widget.onEnabledChanged) {
+      _preview = null;
+    }
+    if (!oldWidget.themes.matches(widget.themes) ||
         oldWidget.language != widget.language) {
       _schedule = _read();
     }
@@ -87,6 +158,11 @@ class _HolidayThemeBuilderState extends State<HolidayThemeBuilder>
   HolidaySchedule? _read() {
     _timer?.cancel();
     final themes = widget.themes;
+    final locale = WidgetsBinding.instance.platformDispatcher.locale;
+    _automaticRegion = holidayRegion(
+      systemRegion: locale.countryCode,
+      language: widget.language ?? locale.languageCode,
+    );
     if (!themes.enabled || themes.palettes.isEmpty) return null;
 
     final now = JournalClock.now();
@@ -100,25 +176,35 @@ class _HolidayThemeBuilderState extends State<HolidayThemeBuilder>
       }
       _timer = Timer(delay, _refresh);
     }
-    final locale = WidgetsBinding.instance.platformDispatcher.locale;
-    final region = holidayRegion(
-      selected: themes.region,
-      systemRegion: locale.countryCode,
-      language: widget.language ?? locale.languageCode,
-    );
     return HolidayCalendar(
       available: themes.palettes.keys.toSet(),
-      region: region,
+      region: themes.resolveRegion(_automaticRegion),
     ).resolve(now);
   }
 
   void _refresh() {
+    final previousRegion = _automaticRegion;
     final next = _read();
-    if (next != _schedule) setState(() => _schedule = next);
+    if (next != _schedule || previousRegion != _automaticRegion) {
+      setState(() => _schedule = next);
+    }
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(_schedule, widget.child);
+  Widget build(BuildContext context) => HolidayControls(
+    themes: widget.themes,
+    automaticRegion: _automaticRegion,
+    preview: _preview,
+    onPreview: _setPreview,
+    onEnabledChanged: widget.onEnabledChanged,
+    onRegionChanged: widget.onRegionChanged,
+    child: widget.builder(_schedule, _preview, widget.child),
+  );
+
+  void _setPreview(Holiday? value) {
+    if (value != null && !widget.themes.palettes.containsKey(value)) return;
+    setState(() => _preview = value);
+  }
 
   @override
   void dispose() {

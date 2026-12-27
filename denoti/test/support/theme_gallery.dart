@@ -49,6 +49,7 @@ class ThemeGallery {
           'welcome--first-launch.png',
           'day--entry.png',
           'theme-picker--from-day.png',
+          'theme-picker--holidays.png',
           'theme-picker--from-settings.png',
           for (final tab in ['plans', 'notes', 'stats', 'apps', 'settings'])
             '$tab--overview.png',

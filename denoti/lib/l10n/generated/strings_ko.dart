@@ -1560,6 +1560,120 @@ class StringsKo extends Strings {
   String get themeMatcha => '말차';
 
   @override
+  String get themeStandard => '기본';
+
+  @override
+  String get themeHoliday => '기념일';
+
+  @override
+  String themeBase(String name) {
+    return '기본 테마 · $name';
+  }
+
+  @override
+  String get holidayEnabled => '기념일에 테마 변경';
+
+  @override
+  String get holidayHint => '기념일 7일 전부터 7일 후까지';
+
+  @override
+  String get holidayCalendar => '기념일 달력';
+
+  @override
+  String get holidayAutomatic => '자동';
+
+  @override
+  String get holidayInternational => '국제 기념일';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return '기기 지역 · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => '앱 언어는 바뀌지 않아요';
+
+  @override
+  String get holidayRegionSearch => '국가 또는 지역';
+
+  @override
+  String get holidayRegions => '국가 및 지역';
+
+  @override
+  String get holidayNow => '현재';
+
+  @override
+  String get holidayUpNext => '다음 테마';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return '$date부터 — $name';
+  }
+
+  @override
+  String get holidayPreview => '미리 보기';
+
+  @override
+  String get holidayPreviewAction => '테마 미리 보기';
+
+  @override
+  String get holidayPreviewTitle => '테마 미리 보기';
+
+  @override
+  String get holidayBrowse => '모든 기념일';
+
+  @override
+  String get holidayCatalog => '기념일 테마';
+
+  @override
+  String get holidayPreviewHint => '미리 봐도 기본 테마는 바뀌지 않아요';
+
+  @override
+  String get holidaySearch => '기념일 이름';
+
+  @override
+  String get holidayEndPreview => '미리 보기 종료';
+
+  @override
+  String get holidayDisable => '기념일 테마 끄기';
+
+  @override
+  String get holidayEmpty => '아직 기념일 테마가 없어요';
+
+  @override
+  String get holidayEmptyHint => '첫 번째 테마가 추가되면 여기서 자동 전환을 켤 수 있어요.';
+
+  @override
+  String get holidayBackToStandard => '기본 테마로 돌아가기';
+
+  @override
+  String get holidayNoResults => '검색 결과가 없어요';
+
+  @override
+  String get holidayNoUpcoming => '예정된 변경이 없어요';
+
+  @override
+  String get holidayLocalHint => '테마와 달력은 이 기기에 저장돼요';
+
+  @override
+  String get holidaySharedHint => '기본 테마는 기기 간에 공유돼요';
+
+  @override
+  String get holidayChristmas => '크리스마스';
+
+  @override
+  String get holidayEaster => '부활절';
+
+  @override
+  String get holidayLabourDay => '노동절';
+
+  @override
+  String get holidayPolandConstitution => '폴란드 제헌절';
+
+  @override
+  String get holidayUkraineIndependence => '우크라이나 독립기념일';
+
+  @override
   String get language => '언어';
 
   @override

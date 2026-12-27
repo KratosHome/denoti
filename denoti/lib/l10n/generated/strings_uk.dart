@@ -1626,6 +1626,121 @@ class StringsUk extends Strings {
   String get themeMatcha => 'Матча';
 
   @override
+  String get themeStandard => 'Основні';
+
+  @override
+  String get themeHoliday => 'Святкові';
+
+  @override
+  String themeBase(String name) {
+    return 'Основна тема · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Змінювати тему у свята';
+
+  @override
+  String get holidayHint => 'За 7 днів до свята й 7 днів після';
+
+  @override
+  String get holidayCalendar => 'Календар свят';
+
+  @override
+  String get holidayAutomatic => 'Автоматично';
+
+  @override
+  String get holidayInternational => 'Міжнародні свята';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Регіон пристрою · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'Мова застосунку не зміниться';
+
+  @override
+  String get holidayRegionSearch => 'Країна або регіон';
+
+  @override
+  String get holidayRegions => 'Країни й регіони';
+
+  @override
+  String get holidayNow => 'Зараз';
+
+  @override
+  String get holidayUpNext => 'Наступна тема';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'З $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Перегляд';
+
+  @override
+  String get holidayPreviewAction => 'Переглянути тему';
+
+  @override
+  String get holidayPreviewTitle => 'Перегляд тем';
+
+  @override
+  String get holidayBrowse => 'Усі свята';
+
+  @override
+  String get holidayCatalog => 'Святкові теми';
+
+  @override
+  String get holidayPreviewHint => 'Перегляд не змінює основну тему';
+
+  @override
+  String get holidaySearch => 'Назва свята';
+
+  @override
+  String get holidayEndPreview => 'Завершити перегляд';
+
+  @override
+  String get holidayDisable => 'Вимкнути святкові теми';
+
+  @override
+  String get holidayEmpty => 'Святкових тем поки немає';
+
+  @override
+  String get holidayEmptyHint =>
+      'Коли з’являться перші теми, тут можна буде увімкнути автоматичну зміну.';
+
+  @override
+  String get holidayBackToStandard => 'До основних тем';
+
+  @override
+  String get holidayNoResults => 'Нічого не знайдено';
+
+  @override
+  String get holidayNoUpcoming => 'Немає запланованих змін';
+
+  @override
+  String get holidayLocalHint => 'Календар і теми збережено тут';
+
+  @override
+  String get holidaySharedHint => 'Основна тема спільна для пристроїв';
+
+  @override
+  String get holidayChristmas => 'Різдво';
+
+  @override
+  String get holidayEaster => 'Великдень';
+
+  @override
+  String get holidayLabourDay => 'День праці';
+
+  @override
+  String get holidayPolandConstitution => 'День Конституції Польщі';
+
+  @override
+  String get holidayUkraineIndependence => 'День Незалежності України';
+
+  @override
   String get language => 'Мова';
 
   @override

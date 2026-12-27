@@ -338,16 +338,26 @@ class _DenotiState extends State<Denoti> {
     final store = widget.store;
     final language = store.language;
     final local = store.localThemeEnabled;
+    final selected = AppTheme.fromKey(store.themeKey);
+    final saved = store.holidayPreferences;
+    final holidays = HolidayThemes(
+      enabled: saved.enabled ?? widget.holidays.enabled,
+      region: saved.hasRegion ? saved.region : widget.holidays.region,
+      palettes: widget.holidays.palettes,
+    );
     final syncPreferences =
         store.hasSyncEnabled &&
         store.syncCategories.contains(SyncCategory.preferences);
     return HolidayThemeBuilder(
-      themes: widget.holidays,
+      themes: holidays,
       language: language,
-      builder: (schedule, child) => ThemeScope(
-        selected: AppTheme.fromKey(store.themeKey),
+      onEnabledChanged: store.setHolidayThemesEnabled,
+      onRegionChanged: store.setHolidayCalendarRegion,
+      builder: (schedule, preview, child) => ThemeScope(
+        selected: selected,
         activePalette:
-            widget.activePalette ?? widget.holidays.palettes[schedule?.active],
+            widget.activePalette ??
+            holidays.palettes[preview ?? schedule?.active],
         holidaySchedule: schedule,
         onChange: (next) => store.setThemeKey(next.name),
         localThemeEnabled: local,

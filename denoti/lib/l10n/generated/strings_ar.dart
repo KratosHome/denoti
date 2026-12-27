@@ -1612,6 +1612,121 @@ class StringsAr extends Strings {
   String get themeMatcha => 'ماتشا';
 
   @override
+  String get themeStandard => 'أساسية';
+
+  @override
+  String get themeHoliday => 'الأعياد';
+
+  @override
+  String themeBase(String name) {
+    return 'السمة الأساسية · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'تغيير السمة في الأعياد';
+
+  @override
+  String get holidayHint => 'من 7 أيام قبل العيد حتى 7 أيام بعده';
+
+  @override
+  String get holidayCalendar => 'تقويم الأعياد';
+
+  @override
+  String get holidayAutomatic => 'تلقائي';
+
+  @override
+  String get holidayInternational => 'الأعياد الدولية';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'منطقة الجهاز · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'لن تتغير لغة التطبيق';
+
+  @override
+  String get holidayRegionSearch => 'البلد أو المنطقة';
+
+  @override
+  String get holidayRegions => 'البلدان والمناطق';
+
+  @override
+  String get holidayNow => 'الآن';
+
+  @override
+  String get holidayUpNext => 'السمة التالية';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'بدءًا من $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'معاينة';
+
+  @override
+  String get holidayPreviewAction => 'معاينة السمة';
+
+  @override
+  String get holidayPreviewTitle => 'معاينة السمات';
+
+  @override
+  String get holidayBrowse => 'كل الأعياد';
+
+  @override
+  String get holidayCatalog => 'سمات الأعياد';
+
+  @override
+  String get holidayPreviewHint => 'المعاينة لا تغيّر السمة الأساسية';
+
+  @override
+  String get holidaySearch => 'اسم العيد';
+
+  @override
+  String get holidayEndPreview => 'إنهاء المعاينة';
+
+  @override
+  String get holidayDisable => 'إيقاف سمات الأعياد';
+
+  @override
+  String get holidayEmpty => 'لا توجد سمات للأعياد بعد';
+
+  @override
+  String get holidayEmptyHint =>
+      'عند توفّر أولى السمات، ستتمكن من تفعيل التغيير التلقائي هنا.';
+
+  @override
+  String get holidayBackToStandard => 'العودة إلى السمات الأساسية';
+
+  @override
+  String get holidayNoResults => 'لا توجد نتائج';
+
+  @override
+  String get holidayNoUpcoming => 'لا توجد تغييرات مجدولة';
+
+  @override
+  String get holidayLocalHint => 'السمات والتقويم محفوظان على هذا الجهاز';
+
+  @override
+  String get holidaySharedHint => 'السمة الأساسية مشتركة بين الأجهزة';
+
+  @override
+  String get holidayChristmas => 'عيد الميلاد';
+
+  @override
+  String get holidayEaster => 'عيد الفصح';
+
+  @override
+  String get holidayLabourDay => 'عيد العمال';
+
+  @override
+  String get holidayPolandConstitution => 'يوم الدستور البولندي';
+
+  @override
+  String get holidayUkraineIndependence => 'عيد استقلال أوكرانيا';
+
+  @override
   String get language => 'اللغة';
 
   @override

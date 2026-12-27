@@ -1641,6 +1641,121 @@ class StringsNl extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Standaard';
+
+  @override
+  String get themeHoliday => 'Feestdagen';
+
+  @override
+  String themeBase(String name) {
+    return 'Basisthema · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Thema wisselen op feestdagen';
+
+  @override
+  String get holidayHint => 'Van 7 dagen voor tot 7 dagen na de feestdag';
+
+  @override
+  String get holidayCalendar => 'Feestdagenkalender';
+
+  @override
+  String get holidayAutomatic => 'Automatisch';
+
+  @override
+  String get holidayInternational => 'Internationale feestdagen';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Regio van apparaat · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'De taal van de app blijft hetzelfde';
+
+  @override
+  String get holidayRegionSearch => 'Land of regio';
+
+  @override
+  String get holidayRegions => 'Landen en regio’s';
+
+  @override
+  String get holidayNow => 'Nu';
+
+  @override
+  String get holidayUpNext => 'Volgend thema';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'Vanaf $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Voorbeeld';
+
+  @override
+  String get holidayPreviewAction => 'Thema bekijken';
+
+  @override
+  String get holidayPreviewTitle => 'Thema’s bekijken';
+
+  @override
+  String get holidayBrowse => 'Alle feestdagen';
+
+  @override
+  String get holidayCatalog => 'Feestdagenthema’s';
+
+  @override
+  String get holidayPreviewHint => 'Het voorbeeld verandert je basisthema niet';
+
+  @override
+  String get holidaySearch => 'Naam van feestdag';
+
+  @override
+  String get holidayEndPreview => 'Voorbeeld sluiten';
+
+  @override
+  String get holidayDisable => 'Feestdagenthema’s uitzetten';
+
+  @override
+  String get holidayEmpty => 'Nog geen feestdagenthema’s';
+
+  @override
+  String get holidayEmptyHint =>
+      'Zodra de eerste thema’s beschikbaar zijn, kun je hier automatisch wisselen aanzetten.';
+
+  @override
+  String get holidayBackToStandard => 'Terug naar standaardthema’s';
+
+  @override
+  String get holidayNoResults => 'Geen resultaten';
+
+  @override
+  String get holidayNoUpcoming => 'Geen wijzigingen gepland';
+
+  @override
+  String get holidayLocalHint => 'Thema’s en kalender zijn hier opgeslagen';
+
+  @override
+  String get holidaySharedHint => 'Het basisthema geldt voor al je apparaten';
+
+  @override
+  String get holidayChristmas => 'Kerstmis';
+
+  @override
+  String get holidayEaster => 'Pasen';
+
+  @override
+  String get holidayLabourDay => 'Dag van de Arbeid';
+
+  @override
+  String get holidayPolandConstitution => 'Dag van de Poolse Grondwet';
+
+  @override
+  String get holidayUkraineIndependence => 'Onafhankelijkheidsdag van Oekraïne';
+
+  @override
   String get language => 'Taal';
 
   @override

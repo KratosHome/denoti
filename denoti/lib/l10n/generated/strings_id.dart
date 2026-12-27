@@ -1635,6 +1635,121 @@ class StringsId extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Standar';
+
+  @override
+  String get themeHoliday => 'Hari raya';
+
+  @override
+  String themeBase(String name) {
+    return 'Tema utama · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Ganti tema saat hari raya';
+
+  @override
+  String get holidayHint => 'Dari 7 hari sebelum hingga 7 hari sesudahnya';
+
+  @override
+  String get holidayCalendar => 'Kalender hari raya';
+
+  @override
+  String get holidayAutomatic => 'Otomatis';
+
+  @override
+  String get holidayInternational => 'Hari besar internasional';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Wilayah perangkat · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'Bahasa aplikasi tidak akan berubah';
+
+  @override
+  String get holidayRegionSearch => 'Negara atau wilayah';
+
+  @override
+  String get holidayRegions => 'Negara dan wilayah';
+
+  @override
+  String get holidayNow => 'Sekarang';
+
+  @override
+  String get holidayUpNext => 'Tema berikutnya';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'Mulai $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Pratinjau';
+
+  @override
+  String get holidayPreviewAction => 'Pratinjau tema';
+
+  @override
+  String get holidayPreviewTitle => 'Pratinjau tema';
+
+  @override
+  String get holidayBrowse => 'Semua hari raya';
+
+  @override
+  String get holidayCatalog => 'Tema hari raya';
+
+  @override
+  String get holidayPreviewHint => 'Pratinjau tidak mengubah tema utama';
+
+  @override
+  String get holidaySearch => 'Nama hari raya';
+
+  @override
+  String get holidayEndPreview => 'Akhiri pratinjau';
+
+  @override
+  String get holidayDisable => 'Nonaktifkan tema hari raya';
+
+  @override
+  String get holidayEmpty => 'Belum ada tema hari raya';
+
+  @override
+  String get holidayEmptyHint =>
+      'Setelah tema pertama tersedia, kamu bisa mengaktifkan pergantian otomatis di sini.';
+
+  @override
+  String get holidayBackToStandard => 'Kembali ke tema standar';
+
+  @override
+  String get holidayNoResults => 'Tidak ada hasil';
+
+  @override
+  String get holidayNoUpcoming => 'Tidak ada perubahan terjadwal';
+
+  @override
+  String get holidayLocalHint => 'Tema dan kalender disimpan di sini';
+
+  @override
+  String get holidaySharedHint => 'Tema utama sama di semua perangkat';
+
+  @override
+  String get holidayChristmas => 'Natal';
+
+  @override
+  String get holidayEaster => 'Paskah';
+
+  @override
+  String get holidayLabourDay => 'Hari Buruh';
+
+  @override
+  String get holidayPolandConstitution => 'Hari Konstitusi Polandia';
+
+  @override
+  String get holidayUkraineIndependence => 'Hari Kemerdekaan Ukraina';
+
+  @override
   String get language => 'Bahasa';
 
   @override

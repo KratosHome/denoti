@@ -1627,6 +1627,121 @@ class StringsBn extends Strings {
   String get themeMatcha => 'মাচা';
 
   @override
+  String get themeStandard => 'সাধারণ';
+
+  @override
+  String get themeHoliday => 'উৎসব';
+
+  @override
+  String themeBase(String name) {
+    return 'মূল থিম · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'উৎসবের সময় থিম বদলান';
+
+  @override
+  String get holidayHint => 'উৎসবের ৭ দিন আগে থেকে ৭ দিন পর পর্যন্ত';
+
+  @override
+  String get holidayCalendar => 'উৎসবের ক্যালেন্ডার';
+
+  @override
+  String get holidayAutomatic => 'স্বয়ংক্রিয়';
+
+  @override
+  String get holidayInternational => 'আন্তর্জাতিক দিবস';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'ডিভাইসের অঞ্চল · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'অ্যাপের ভাষা বদলাবে না';
+
+  @override
+  String get holidayRegionSearch => 'দেশ বা অঞ্চল';
+
+  @override
+  String get holidayRegions => 'দেশ ও অঞ্চল';
+
+  @override
+  String get holidayNow => 'এখন';
+
+  @override
+  String get holidayUpNext => 'পরবর্তী থিম';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return '$date থেকে — $name';
+  }
+
+  @override
+  String get holidayPreview => 'প্রিভিউ';
+
+  @override
+  String get holidayPreviewAction => 'থিমের প্রিভিউ দেখুন';
+
+  @override
+  String get holidayPreviewTitle => 'থিমের প্রিভিউ';
+
+  @override
+  String get holidayBrowse => 'সব উৎসব';
+
+  @override
+  String get holidayCatalog => 'উৎসবের থিম';
+
+  @override
+  String get holidayPreviewHint => 'প্রিভিউ দেখলে মূল থিম বদলাবে না';
+
+  @override
+  String get holidaySearch => 'উৎসবের নাম';
+
+  @override
+  String get holidayEndPreview => 'প্রিভিউ বন্ধ করুন';
+
+  @override
+  String get holidayDisable => 'উৎসবের থিম বন্ধ করুন';
+
+  @override
+  String get holidayEmpty => 'উৎসবের থিম এখনও নেই';
+
+  @override
+  String get holidayEmptyHint =>
+      'প্রথম থিমগুলো এলে এখান থেকে স্বয়ংক্রিয়ভাবে থিম বদলানো চালু করতে পারবেন।';
+
+  @override
+  String get holidayBackToStandard => 'সাধারণ থিমে ফিরুন';
+
+  @override
+  String get holidayNoResults => 'কিছু পাওয়া যায়নি';
+
+  @override
+  String get holidayNoUpcoming => 'থিম বদলানোর কোনো সময় নির্ধারিত নেই';
+
+  @override
+  String get holidayLocalHint => 'থিম ও ক্যালেন্ডার এই ডিভাইসে রাখা হয়েছে';
+
+  @override
+  String get holidaySharedHint => 'সব ডিভাইসে মূল থিম একই';
+
+  @override
+  String get holidayChristmas => 'বড়দিন';
+
+  @override
+  String get holidayEaster => 'ইস্টার';
+
+  @override
+  String get holidayLabourDay => 'শ্রমিক দিবস';
+
+  @override
+  String get holidayPolandConstitution => 'পোল্যান্ডের সংবিধান দিবস';
+
+  @override
+  String get holidayUkraineIndependence => 'ইউক্রেনের স্বাধীনতা দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

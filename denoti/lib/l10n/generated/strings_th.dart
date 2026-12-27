@@ -1615,6 +1615,121 @@ class StringsTh extends Strings {
   String get themeMatcha => 'มัทฉะ';
 
   @override
+  String get themeStandard => 'มาตรฐาน';
+
+  @override
+  String get themeHoliday => 'เทศกาล';
+
+  @override
+  String themeBase(String name) {
+    return 'ธีมหลัก · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'เปลี่ยนธีมตามเทศกาล';
+
+  @override
+  String get holidayHint => 'ตั้งแต่ 7 วันก่อนถึง 7 วันหลังเทศกาล';
+
+  @override
+  String get holidayCalendar => 'ปฏิทินเทศกาล';
+
+  @override
+  String get holidayAutomatic => 'อัตโนมัติ';
+
+  @override
+  String get holidayInternational => 'วันสำคัญสากล';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'ภูมิภาคของอุปกรณ์ · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'ภาษาของแอปจะไม่เปลี่ยน';
+
+  @override
+  String get holidayRegionSearch => 'ประเทศหรือภูมิภาค';
+
+  @override
+  String get holidayRegions => 'ประเทศและภูมิภาค';
+
+  @override
+  String get holidayNow => 'ตอนนี้';
+
+  @override
+  String get holidayUpNext => 'ธีมถัดไป';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'ตั้งแต่ $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'ดูตัวอย่าง';
+
+  @override
+  String get holidayPreviewAction => 'ดูตัวอย่างธีม';
+
+  @override
+  String get holidayPreviewTitle => 'ตัวอย่างธีม';
+
+  @override
+  String get holidayBrowse => 'ทุกเทศกาล';
+
+  @override
+  String get holidayCatalog => 'ธีมเทศกาล';
+
+  @override
+  String get holidayPreviewHint => 'การดูตัวอย่างจะไม่เปลี่ยนธีมหลัก';
+
+  @override
+  String get holidaySearch => 'ชื่อเทศกาล';
+
+  @override
+  String get holidayEndPreview => 'ปิดตัวอย่าง';
+
+  @override
+  String get holidayDisable => 'ปิดธีมเทศกาล';
+
+  @override
+  String get holidayEmpty => 'ยังไม่มีธีมเทศกาล';
+
+  @override
+  String get holidayEmptyHint =>
+      'เมื่อมีธีมแรกแล้ว คุณจะเปิดการเปลี่ยนธีมอัตโนมัติได้ที่นี่';
+
+  @override
+  String get holidayBackToStandard => 'กลับไปที่ธีมมาตรฐาน';
+
+  @override
+  String get holidayNoResults => 'ไม่พบผลลัพธ์';
+
+  @override
+  String get holidayNoUpcoming => 'ยังไม่มีกำหนดเปลี่ยนธีม';
+
+  @override
+  String get holidayLocalHint => 'บันทึกธีมและปฏิทินไว้ในอุปกรณ์นี้';
+
+  @override
+  String get holidaySharedHint => 'ใช้ธีมหลักร่วมกันทุกอุปกรณ์';
+
+  @override
+  String get holidayChristmas => 'วันคริสต์มาส';
+
+  @override
+  String get holidayEaster => 'วันอีสเตอร์';
+
+  @override
+  String get holidayLabourDay => 'วันแรงงาน';
+
+  @override
+  String get holidayPolandConstitution => 'วันรัฐธรรมนูญโปแลนด์';
+
+  @override
+  String get holidayUkraineIndependence => 'วันประกาศอิสรภาพของยูเครน';
+
+  @override
   String get language => 'ภาษา';
 
   @override

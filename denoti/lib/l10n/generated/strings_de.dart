@@ -1644,6 +1644,122 @@ class StringsDe extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Standard';
+
+  @override
+  String get themeHoliday => 'Feiertage';
+
+  @override
+  String themeBase(String name) {
+    return 'Standarddesign · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Design an Feiertagen wechseln';
+
+  @override
+  String get holidayHint => '7 Tage vor bis 7 Tage nach dem Feiertag';
+
+  @override
+  String get holidayCalendar => 'Feiertagskalender';
+
+  @override
+  String get holidayAutomatic => 'Automatisch';
+
+  @override
+  String get holidayInternational => 'Internationale Feiertage';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Geräteregion · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'Die App-Sprache bleibt unverändert';
+
+  @override
+  String get holidayRegionSearch => 'Land oder Region';
+
+  @override
+  String get holidayRegions => 'Länder und Regionen';
+
+  @override
+  String get holidayNow => 'Aktuell';
+
+  @override
+  String get holidayUpNext => 'Nächstes Design';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'Ab $date – $name';
+  }
+
+  @override
+  String get holidayPreview => 'Vorschau';
+
+  @override
+  String get holidayPreviewAction => 'Design ansehen';
+
+  @override
+  String get holidayPreviewTitle => 'Designvorschau';
+
+  @override
+  String get holidayBrowse => 'Alle Feiertage';
+
+  @override
+  String get holidayCatalog => 'Feiertagsdesigns';
+
+  @override
+  String get holidayPreviewHint =>
+      'Die Vorschau ändert das Standarddesign nicht';
+
+  @override
+  String get holidaySearch => 'Name des Feiertags';
+
+  @override
+  String get holidayEndPreview => 'Vorschau beenden';
+
+  @override
+  String get holidayDisable => 'Feiertagsdesigns deaktivieren';
+
+  @override
+  String get holidayEmpty => 'Noch keine Feiertagsdesigns';
+
+  @override
+  String get holidayEmptyHint =>
+      'Sobald die ersten Designs verfügbar sind, kannst du hier den automatischen Wechsel aktivieren.';
+
+  @override
+  String get holidayBackToStandard => 'Zu den Standarddesigns';
+
+  @override
+  String get holidayNoResults => 'Keine Treffer';
+
+  @override
+  String get holidayNoUpcoming => 'Kein Wechsel geplant';
+
+  @override
+  String get holidayLocalHint => 'Designs und Kalender sind hier gespeichert';
+
+  @override
+  String get holidaySharedHint => 'Das Standarddesign gilt für alle Geräte';
+
+  @override
+  String get holidayChristmas => 'Weihnachten';
+
+  @override
+  String get holidayEaster => 'Ostern';
+
+  @override
+  String get holidayLabourDay => 'Tag der Arbeit';
+
+  @override
+  String get holidayPolandConstitution => 'Polnischer Verfassungstag';
+
+  @override
+  String get holidayUkraineIndependence => 'Unabhängigkeitstag der Ukraine';
+
+  @override
   String get language => 'Sprache';
 
   @override

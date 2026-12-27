@@ -294,13 +294,14 @@ class JournalStore {
       _db.select('SELECT started FROM preferences').single['started'] == 1;
   void markStarted() => _db.execute('UPDATE preferences SET started = 1');
 
+  bool _hasTable(String name) => _db.select(
+    "SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?",
+    [name],
+  ).isNotEmpty;
+
   String? _theme({required bool local}) {
     final table = local ? 'local_appearance' : 'appearance';
-    if (_db.select('SELECT 1 FROM sqlite_schema WHERE name=?', [
-      table,
-    ]).isEmpty) {
-      return null;
-    }
+    if (!_hasTable(table)) return null;
     return _db
             .select('SELECT theme FROM $table WHERE id=1')
             .firstOrNull?['theme']
@@ -323,6 +324,65 @@ class JournalStore {
     _preferencesRevision.value++;
   }
 
+  // NULL means no choice was made. An empty region explicitly selects the
+  // system calendar, without saving the system's current country.
+  ({bool? enabled, String? region, bool hasRegion}) get holidayPreferences {
+    final row = _hasTable('holiday_appearance')
+        ? _db.select(
+            'SELECT enabled,region FROM holiday_appearance WHERE local=?',
+            [localThemeEnabled ? 1 : 0],
+          ).firstOrNull
+        : null;
+    final enabled = row?['enabled'] as int?;
+    final region = row?['region'] as String?;
+    return (
+      enabled: enabled == null ? null : enabled == 1,
+      region: region == '' ? null : region,
+      hasRegion: region != null,
+    );
+  }
+
+  bool? get holidayThemesEnabled => holidayPreferences.enabled;
+  String? get holidayCalendarRegion => holidayPreferences.region;
+  bool get hasHolidayCalendarRegion => holidayPreferences.hasRegion;
+
+  void setHolidayThemesEnabled(bool enabled) =>
+      _setHolidayPreference(enabled: enabled);
+
+  void setHolidayCalendarRegion(String? region) {
+    final code = region?.trim().toUpperCase().replaceAll('_', '-');
+    if (code != null &&
+        !RegExp(r'^[A-Z]{2}(-[A-Z0-9]{1,3})?$').hasMatch(code)) {
+      throw ArgumentError.value(region, 'region');
+    }
+    _setHolidayPreference(region: code ?? '');
+  }
+
+  void _setHolidayPreference({bool? enabled, String? region}) {
+    final field = enabled == null ? 'region' : 'enabled';
+    final value = enabled == null ? region! : (enabled ? 1 : 0);
+    var changed = false;
+    _transaction(() {
+      _db.execute('''
+        CREATE TABLE IF NOT EXISTS holiday_appearance(
+          local INTEGER PRIMARY KEY CHECK(local IN (0,1)),
+          enabled INTEGER CHECK(enabled IN (0,1)),
+          region TEXT
+        )
+      ''');
+      _db.execute(
+        '''
+        INSERT INTO holiday_appearance(local,$field) VALUES(?,?)
+        ON CONFLICT(local) DO UPDATE SET $field=excluded.$field
+        WHERE $field IS NOT excluded.$field
+      ''',
+        [localThemeEnabled ? 1 : 0, value],
+      );
+      changed = _db.updatedRows != 0;
+    });
+    if (changed) _preferencesRevision.value++;
+  }
+
   // The override is never observed by the exchange. Keep receiving the
   // shared theme underneath it so turning it off needs no network round trip.
   void setLocalThemeEnabled(bool enabled) {
@@ -333,6 +393,15 @@ class JournalStore {
         _writeTheme(_theme(local: false) ?? 'orbit', local: true);
       } else {
         _db.execute('DELETE FROM local_appearance WHERE id=1');
+      }
+      if (_hasTable('holiday_appearance')) {
+        _db.execute('DELETE FROM holiday_appearance WHERE local=1');
+        if (enabled) {
+          _db.execute('''
+            INSERT INTO holiday_appearance(local,enabled,region)
+            SELECT 1,enabled,region FROM holiday_appearance WHERE local=0
+          ''');
+        }
       }
     });
     _preferencesRevision.value++;

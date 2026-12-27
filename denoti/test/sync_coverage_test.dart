@@ -40,6 +40,7 @@ void main() {
       addTearDown(store.close);
       final day = DateTime(2026, 12, 26);
       store.setThemeKey('moon');
+      store.setHolidayThemesEnabled(true);
       expect(store.setAreaClosed('work', day, true, now: day), isTrue);
       final sync = store.openSync(
         profileId: SyncChange.uuid(),

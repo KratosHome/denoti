@@ -171,6 +171,8 @@ void main() {
           await capture('day', 'entry');
           await tap(_key('day-theme'));
           await capture('theme-picker', 'from-day');
+          await tap(_key('theme-tab-holidays'));
+          await capture('theme-picker', 'holidays');
           await tap(_key('theme-close'));
           for (final (tab, id, index) in [
             ('1', 'plans', 1),

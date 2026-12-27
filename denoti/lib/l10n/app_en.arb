@@ -593,6 +593,66 @@
   "themeShchedryk": "Shchedryk",
   "themeAfterglow": "Afterglow",
   "themeMatcha": "Matcha",
+  "themeStandard": "Standard",
+  "themeHoliday": "Holidays",
+  "themeBase": "Base theme · {name}",
+  "@themeBase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayEnabled": "Change theme for holidays",
+  "holidayHint": "7 days before and 7 days after each holiday",
+  "holidayCalendar": "Holiday calendar",
+  "holidayAutomatic": "Automatic",
+  "holidayInternational": "International holidays",
+  "holidayDeviceRegion": "Device region · {name}",
+  "@holidayDeviceRegion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayLanguageHint": "The app language won’t change",
+  "holidayRegionSearch": "Country or region",
+  "holidayRegions": "Countries and regions",
+  "holidayNow": "Now",
+  "holidayUpNext": "Next theme",
+  "holidayFrom": "From {date} — {name}",
+  "@holidayFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayPreview": "Preview",
+  "holidayPreviewAction": "Preview theme",
+  "holidayPreviewTitle": "Preview themes",
+  "holidayBrowse": "All holidays",
+  "holidayCatalog": "Holiday themes",
+  "holidayPreviewHint": "Previewing won’t change your base theme",
+  "holidaySearch": "Holiday name",
+  "holidayEndPreview": "End preview",
+  "holidayDisable": "Turn off holiday themes",
+  "holidayEmpty": "No holiday themes yet",
+  "holidayEmptyHint": "You’ll be able to turn on automatic switching when the first themes arrive.",
+  "holidayBackToStandard": "Back to standard themes",
+  "holidayNoResults": "No matches",
+  "holidayNoUpcoming": "No upcoming changes",
+  "holidayLocalHint": "Themes and calendar saved on this device",
+  "holidaySharedHint": "Your base theme is shared across devices",
+  "holidayChristmas": "Christmas",
+  "holidayEaster": "Easter",
+  "holidayLabourDay": "Labour Day",
+  "holidayPolandConstitution": "Polish Constitution Day",
+  "holidayUkraineIndependence": "Independence Day of Ukraine",
   "language": "Language",
   "systemLanguage": "System language",
   "languageSyncHint": "Language syncs across your account. With “System language”, each device uses its own language.",

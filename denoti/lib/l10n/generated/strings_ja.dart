@@ -1560,6 +1560,120 @@ class StringsJa extends Strings {
   String get themeMatcha => '抹茶';
 
   @override
+  String get themeStandard => '標準';
+
+  @override
+  String get themeHoliday => '祝祭日';
+
+  @override
+  String themeBase(String name) {
+    return '基本テーマ · $name';
+  }
+
+  @override
+  String get holidayEnabled => '祝祭日にテーマを変更';
+
+  @override
+  String get holidayHint => '祝祭日の7日前から7日後まで';
+
+  @override
+  String get holidayCalendar => '祝祭日カレンダー';
+
+  @override
+  String get holidayAutomatic => '自動';
+
+  @override
+  String get holidayInternational => '世界共通の祝祭日';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'デバイスの地域 · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'アプリの言語は変わりません';
+
+  @override
+  String get holidayRegionSearch => '国または地域';
+
+  @override
+  String get holidayRegions => '国と地域';
+
+  @override
+  String get holidayNow => '現在';
+
+  @override
+  String get holidayUpNext => '次のテーマ';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return '$dateから — $name';
+  }
+
+  @override
+  String get holidayPreview => 'プレビュー';
+
+  @override
+  String get holidayPreviewAction => 'テーマをプレビュー';
+
+  @override
+  String get holidayPreviewTitle => 'テーマのプレビュー';
+
+  @override
+  String get holidayBrowse => 'すべての祝祭日';
+
+  @override
+  String get holidayCatalog => '祝祭日のテーマ';
+
+  @override
+  String get holidayPreviewHint => 'プレビューしても基本テーマは変わりません';
+
+  @override
+  String get holidaySearch => '祝祭日名';
+
+  @override
+  String get holidayEndPreview => 'プレビューを終了';
+
+  @override
+  String get holidayDisable => '祝祭日のテーマをオフにする';
+
+  @override
+  String get holidayEmpty => '祝祭日のテーマはまだありません';
+
+  @override
+  String get holidayEmptyHint => '最初のテーマが追加されると、ここで自動切り替えをオンにできます。';
+
+  @override
+  String get holidayBackToStandard => '標準テーマに戻る';
+
+  @override
+  String get holidayNoResults => '該当する項目がありません';
+
+  @override
+  String get holidayNoUpcoming => '今後の変更予定はありません';
+
+  @override
+  String get holidayLocalHint => 'テーマとカレンダーはこのデバイスに保存されます';
+
+  @override
+  String get holidaySharedHint => '基本テーマはデバイス間で共有されます';
+
+  @override
+  String get holidayChristmas => 'クリスマス';
+
+  @override
+  String get holidayEaster => 'イースター';
+
+  @override
+  String get holidayLabourDay => 'メーデー';
+
+  @override
+  String get holidayPolandConstitution => 'ポーランド憲法記念日';
+
+  @override
+  String get holidayUkraineIndependence => 'ウクライナ独立記念日';
+
+  @override
   String get language => '言語';
 
   @override

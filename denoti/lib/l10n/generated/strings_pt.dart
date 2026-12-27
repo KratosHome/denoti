@@ -1637,6 +1637,122 @@ class StringsPt extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Padrão';
+
+  @override
+  String get themeHoliday => 'Feriados';
+
+  @override
+  String themeBase(String name) {
+    return 'Tema base · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Mudar o tema nos feriados';
+
+  @override
+  String get holidayHint => 'De 7 dias antes a 7 dias depois do feriado';
+
+  @override
+  String get holidayCalendar => 'Calendário de feriados';
+
+  @override
+  String get holidayAutomatic => 'Automático';
+
+  @override
+  String get holidayInternational => 'Feriados internacionais';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Região do dispositivo · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'O idioma do app não mudará';
+
+  @override
+  String get holidayRegionSearch => 'País ou região';
+
+  @override
+  String get holidayRegions => 'Países e regiões';
+
+  @override
+  String get holidayNow => 'Agora';
+
+  @override
+  String get holidayUpNext => 'Próximo tema';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'A partir de $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Prévia';
+
+  @override
+  String get holidayPreviewAction => 'Ver prévia do tema';
+
+  @override
+  String get holidayPreviewTitle => 'Prévia dos temas';
+
+  @override
+  String get holidayBrowse => 'Todos os feriados';
+
+  @override
+  String get holidayCatalog => 'Temas festivos';
+
+  @override
+  String get holidayPreviewHint => 'A prévia não altera o tema base';
+
+  @override
+  String get holidaySearch => 'Nome do feriado';
+
+  @override
+  String get holidayEndPreview => 'Fechar prévia';
+
+  @override
+  String get holidayDisable => 'Desativar temas festivos';
+
+  @override
+  String get holidayEmpty => 'Ainda não há temas festivos';
+
+  @override
+  String get holidayEmptyHint =>
+      'Quando os primeiros temas estiverem disponíveis, você poderá ativar a troca automática aqui.';
+
+  @override
+  String get holidayBackToStandard => 'Voltar aos temas padrão';
+
+  @override
+  String get holidayNoResults => 'Nenhum resultado';
+
+  @override
+  String get holidayNoUpcoming => 'Nenhuma mudança prevista';
+
+  @override
+  String get holidayLocalHint => 'Temas e calendário salvos aqui';
+
+  @override
+  String get holidaySharedHint =>
+      'O tema base é compartilhado entre dispositivos';
+
+  @override
+  String get holidayChristmas => 'Natal';
+
+  @override
+  String get holidayEaster => 'Páscoa';
+
+  @override
+  String get holidayLabourDay => 'Dia do Trabalho';
+
+  @override
+  String get holidayPolandConstitution => 'Dia da Constituição da Polônia';
+
+  @override
+  String get holidayUkraineIndependence => 'Dia da Independência da Ucrânia';
+
+  @override
   String get language => 'Idioma';
 
   @override

@@ -1635,6 +1635,121 @@ class StringsPl extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Podstawowe';
+
+  @override
+  String get themeHoliday => 'Świąteczne';
+
+  @override
+  String themeBase(String name) {
+    return 'Motyw podstawowy · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Zmieniaj motyw na święta';
+
+  @override
+  String get holidayHint => 'Od 7 dni przed świętem do 7 dni po nim';
+
+  @override
+  String get holidayCalendar => 'Kalendarz świąt';
+
+  @override
+  String get holidayAutomatic => 'Automatycznie';
+
+  @override
+  String get holidayInternational => 'Święta międzynarodowe';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Region urządzenia · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'Język aplikacji się nie zmieni';
+
+  @override
+  String get holidayRegionSearch => 'Kraj lub region';
+
+  @override
+  String get holidayRegions => 'Kraje i regiony';
+
+  @override
+  String get holidayNow => 'Teraz';
+
+  @override
+  String get holidayUpNext => 'Następny motyw';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'Od $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Podgląd';
+
+  @override
+  String get holidayPreviewAction => 'Podejrzyj motyw';
+
+  @override
+  String get holidayPreviewTitle => 'Podgląd motywów';
+
+  @override
+  String get holidayBrowse => 'Wszystkie święta';
+
+  @override
+  String get holidayCatalog => 'Motywy świąteczne';
+
+  @override
+  String get holidayPreviewHint => 'Podgląd nie zmienia motywu podstawowego';
+
+  @override
+  String get holidaySearch => 'Nazwa święta';
+
+  @override
+  String get holidayEndPreview => 'Zakończ podgląd';
+
+  @override
+  String get holidayDisable => 'Wyłącz motywy świąteczne';
+
+  @override
+  String get holidayEmpty => 'Nie ma jeszcze motywów świątecznych';
+
+  @override
+  String get holidayEmptyHint =>
+      'Gdy pojawią się pierwsze motywy, tutaj włączysz automatyczną zmianę.';
+
+  @override
+  String get holidayBackToStandard => 'Wróć do motywów podstawowych';
+
+  @override
+  String get holidayNoResults => 'Brak wyników';
+
+  @override
+  String get holidayNoUpcoming => 'Brak zaplanowanych zmian';
+
+  @override
+  String get holidayLocalHint => 'Motywy i kalendarz zapisano tutaj';
+
+  @override
+  String get holidaySharedHint => 'Motyw podstawowy jest wspólny dla urządzeń';
+
+  @override
+  String get holidayChristmas => 'Boże Narodzenie';
+
+  @override
+  String get holidayEaster => 'Wielkanoc';
+
+  @override
+  String get holidayLabourDay => 'Święto Pracy';
+
+  @override
+  String get holidayPolandConstitution => 'Święto Konstytucji 3 Maja';
+
+  @override
+  String get holidayUkraineIndependence => 'Dzień Niepodległości Ukrainy';
+
+  @override
   String get language => 'Język';
 
   @override

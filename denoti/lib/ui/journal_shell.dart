@@ -17,6 +17,7 @@ import 'alarm_session.dart';
 import 'app_time_page.dart';
 import 'journal_clock.dart';
 import 'goals.dart';
+import 'holiday_preview.dart';
 import 'insights.dart';
 import 'native_services.dart';
 import 'notes_page.dart';
@@ -547,82 +548,85 @@ class _JournalShellState extends State<JournalShell>
       body: Stack(
         children: [
           Positioned.fill(
-            child: IndexedStack(
-              index: tab.index,
-              children: [
-                DayPage(
-                  store: store,
-                  active: tab == _Tab.day,
-                  keyboardVisible: keyboard,
-                  scrollController: _dayScroll,
-                  goalRevision: revision,
-                  onGoals: _openGoals,
-                  onGoalsChanged: _goalsChanged,
-                  today: today,
-                  selected: selected,
-                  onSelect: (value) => setState(() => selected = value),
-                  onOpenTask: (task) => _showTask(task.date, task.id),
-                  onProgressChanged: () {
-                    setState(() => revision++);
-                    unawaited(alertsFor(store).refresh(dayChanged: true));
-                  },
-                  areaRevision: areaRevision,
-                  onAreasChanged: _areasChanged,
-                ),
-                PlansPage(
-                  key: _plans,
-                  alarmSync: _account.syncChannel?.sync,
-                  alarmPeers: _account.alarmPeers,
-                  active: tab == _Tab.plans,
-                  store: store,
-                  today: today,
-                  areaRevision: areaRevision,
-                ),
-                if (_visitedNotes)
-                  NotesPage(
+            child: HolidayPreviewFrame(
+              keyboard: keyboard,
+              child: IndexedStack(
+                index: tab.index,
+                children: [
+                  DayPage(
                     store: store,
-                    active: tab == _Tab.notes,
-                    revision: areaRevision,
-                  )
-                else
-                  const SizedBox.shrink(),
-                StatsPage(
-                  active: tab == _Tab.stats,
-                  showCalendar: showCalendar,
-                  onViewChanged: (calendar) =>
-                      setState(() => showCalendar = calendar),
-                  store: store,
-                  today: today,
-                  onEdit: _edit,
-                  onGoals: _openGoals,
-                  onGoalsChanged: _goalsChanged,
-                  onGoal: (id) => _openGoals(focusId: id),
-                  revision: revision,
-                ),
-                if (tab == _Tab.apps)
-                  AppTimePage(
-                    store: store,
-                    desktopUsage: _desktopUsage,
-                    sync: _account.syncChannel?.sync,
-                    syncConfigured: _account.client != null,
-                    ruleRevision: _ruleRevision,
-                    today: today,
-                    onTasks: () => _showTask(today, null),
-                  )
-                else
-                  const SizedBox.shrink(),
-                if (tab == _Tab.settings)
-                  SettingsPage(
-                    account: _account,
-                    store: store,
-                    onAreasChanged: _areasChanged,
-                    onDay: () => _selectTab(_Tab.day),
-                    onReminders: _showReminders,
+                    active: tab == _Tab.day,
+                    keyboardVisible: keyboard,
+                    scrollController: _dayScroll,
+                    goalRevision: revision,
                     onGoals: _openGoals,
-                  )
-                else
-                  const SizedBox.shrink(),
-              ],
+                    onGoalsChanged: _goalsChanged,
+                    today: today,
+                    selected: selected,
+                    onSelect: (value) => setState(() => selected = value),
+                    onOpenTask: (task) => _showTask(task.date, task.id),
+                    onProgressChanged: () {
+                      setState(() => revision++);
+                      unawaited(alertsFor(store).refresh(dayChanged: true));
+                    },
+                    areaRevision: areaRevision,
+                    onAreasChanged: _areasChanged,
+                  ),
+                  PlansPage(
+                    key: _plans,
+                    alarmSync: _account.syncChannel?.sync,
+                    alarmPeers: _account.alarmPeers,
+                    active: tab == _Tab.plans,
+                    store: store,
+                    today: today,
+                    areaRevision: areaRevision,
+                  ),
+                  if (_visitedNotes)
+                    NotesPage(
+                      store: store,
+                      active: tab == _Tab.notes,
+                      revision: areaRevision,
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  StatsPage(
+                    active: tab == _Tab.stats,
+                    showCalendar: showCalendar,
+                    onViewChanged: (calendar) =>
+                        setState(() => showCalendar = calendar),
+                    store: store,
+                    today: today,
+                    onEdit: _edit,
+                    onGoals: _openGoals,
+                    onGoalsChanged: _goalsChanged,
+                    onGoal: (id) => _openGoals(focusId: id),
+                    revision: revision,
+                  ),
+                  if (tab == _Tab.apps)
+                    AppTimePage(
+                      store: store,
+                      desktopUsage: _desktopUsage,
+                      sync: _account.syncChannel?.sync,
+                      syncConfigured: _account.client != null,
+                      ruleRevision: _ruleRevision,
+                      today: today,
+                      onTasks: () => _showTask(today, null),
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  if (tab == _Tab.settings)
+                    SettingsPage(
+                      account: _account,
+                      store: store,
+                      onAreasChanged: _areasChanged,
+                      onDay: () => _selectTab(_Tab.day),
+                      onReminders: _showReminders,
+                      onGoals: _openGoals,
+                    )
+                  else
+                    const SizedBox.shrink(),
+                ],
+              ),
             ),
           ),
           if (!keyboard)

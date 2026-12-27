@@ -52,6 +52,25 @@ class HolidayCalendar {
   final String _country;
   final List<HolidayRule> _rules;
 
+  /// Date of the celebration, distinct from the first day of its theme.
+  /// Keep showing this occurrence through the end of its seven-day window.
+  DateTime? celebration(Holiday holiday, DateTime local) {
+    final today = DateTime.utc(local.year, local.month, local.day);
+    DateTime? earliest;
+    for (final rule in _rules) {
+      if (rule.holiday != holiday) continue;
+      for (var year = today.year - 1; year <= today.year + 1; year++) {
+        final date = rule.start(year, _country);
+        if (date == null ||
+            date.difference(today).inDays + rule.days - 1 < -_margin) {
+          continue;
+        }
+        if (earliest == null || date.isBefore(earliest)) earliest = date;
+      }
+    }
+    return earliest;
+  }
+
   HolidaySchedule resolve(DateTime local) {
     // Count calendar days, not elapsed hours between local midnights.
     final today = DateTime.utc(local.year, local.month, local.day);

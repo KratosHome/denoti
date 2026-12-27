@@ -1,33 +1,109 @@
 import Flutter
 import UIKit
+import os.signpost
+
+@MainActor
+enum StartupTrace {
+  private static let delegateStart = Int64(Date().timeIntervalSince1970 * 1_000_000)
+  private static let log: OSLog? = {
+    guard let flag = Bundle.main.object(forInfoDictionaryKey: "DenotiStartupTrace") as? String,
+          flag == "true" || flag == "1" else { return nil }
+    _ = delegateStart
+    return OSLog(subsystem: "app.denoti.journal", category: "Startup")
+  }()
+
+  static func mark(_ type: OSSignpostType, _ name: StaticString) {
+    guard let log else { return }
+    os_signpost(type, log: log, name: name)
+  }
+
+  static func measure<T>(_ name: StaticString, _ work: () -> T) -> T {
+    guard log != nil else { return work() }
+    mark(.begin, name)
+    defer { mark(.end, name) }
+    return work()
+  }
+
+  // The channel can queue during launch. Log the original offsets, not the receipt time.
+  static func register(_ bridge: FlutterImplicitEngineBridge) {
+    guard let log else { return }
+    let events: [String: StaticString] = [
+      "dartMain": "dartMain", "bindingReady": "bindingReady",
+      "pathStart": "pathStart", "pathEnd": "pathEnd",
+      "dbStart": "dbStart", "dbEnd": "dbEnd",
+      "statusStart": "statusStart", "statusEnd": "statusEnd",
+      "firstFrame": "firstFrame", "welcomeFrame": "welcomeFrame", "coverFrame": "coverFrame",
+      "startTap": "startTap", "dayFrame": "dayFrame", "lockFrame": "lockFrame",
+      "startupError": "startupError",
+    ]
+    let channel = FlutterMethodChannel(
+      name: "app.denoti.journal/startup", binaryMessenger: bridge.applicationRegistrar.messenger())
+    channel.setMethodCallHandler { call, result in
+      guard let value = call.arguments as? Int64, value >= 0, let name = events[call.method] else {
+        return result(FlutterMethodNotImplemented)
+      }
+      if call.method == "dartMain" {
+        os_signpost(.event, log: log, name: name, "delegate_to_dart_us=%{public}lld", value - delegateStart)
+      } else {
+        os_signpost(.event, log: log, name: name, "from_dart_us=%{public}lld", value)
+      }
+      result(nil)
+    }
+  }
+}
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private let notifications = DenotiNotifications()
-  private let protection = DenotiProtection()
-  private let voice = DenotiVoice()
+  private let notifications: DenotiNotifications
+  private let protection: DenotiProtection
+  private let voice: DenotiVoice
+
+  override init() {
+    StartupTrace.mark(.begin, "appDelegateInit")
+    notifications = DenotiNotifications()
+    protection = DenotiProtection()
+    voice = DenotiVoice()
+    super.init()
+    StartupTrace.mark(.end, "appDelegateInit")
+  }
+
+  override func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+  ) -> Bool {
+    StartupTrace.measure("didFinishLaunching") {
+      super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+  }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
-    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    StartupTrace.mark(.begin, "engineRegistration")
+    defer { StartupTrace.mark(.end, "engineRegistration") }
+    StartupTrace.register(engineBridge)
+    StartupTrace.measure("generatedPlugins") {
+      GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    }
     #if DENOTI_FAMILY_CONTROLS && !targetEnvironment(simulator)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiAppTime") {
-      AppTimeAccess.register(registrar)
+      StartupTrace.measure("registerAppTime") { AppTimeAccess.register(registrar) }
     }
     #endif
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiReminder") {
-      notifications.register(registrar.messenger())
+      StartupTrace.measure("registerNotifications") { notifications.register(registrar.messenger()) }
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiProtection") {
-      protection.register(registrar.messenger())
+      StartupTrace.measure("registerProtection") { protection.register(registrar.messenger()) }
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiBackup") {
-      DenotiBackupChannel.register(registrar.messenger())
+      StartupTrace.measure("registerBackup") { DenotiBackupChannel.register(registrar.messenger()) }
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiVoice") {
-      voice.register(registrar.messenger())
+      StartupTrace.measure("registerVoice") { voice.register(registrar.messenger()) }
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiTabs") {
-      registrar.register(DenotiTabsFactory(registrar.messenger()), withId: "app.denoti.journal/tabs")
+      StartupTrace.measure("registerTabs") {
+        registrar.register(DenotiTabsFactory(registrar.messenger()), withId: "app.denoti.journal/tabs")
+      }
     }
   }
 }

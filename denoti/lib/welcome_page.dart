@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'build_info.dart';
 import 'l10n/generated/strings.dart';
+import 'startup_trace.dart';
 import 'ui/app_theme.dart';
 import 'ui/languages.dart';
 import 'ui/native_services.dart';
@@ -15,6 +16,7 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    startupTrace?.afterFrame(context, StartupEvent.welcomeFrame);
     // Rotation can replace both panels while their routes are open.
     void language() => chooseLanguage(context);
     void storage() => showStorage(context, onStart);
@@ -97,7 +99,12 @@ class WelcomePage extends StatelessWidget {
                 child: inset(
                   JournalButton(
                     text: Strings.of(context).start,
-                    onTap: onStart,
+                    onTap: startupTrace == null
+                        ? onStart
+                        : () {
+                            startupTrace?.mark(StartupEvent.startTap);
+                            onStart();
+                          },
                   ),
                 ),
               ),
@@ -150,6 +157,14 @@ class _Scene extends StatelessWidget {
       children: [
         Image.asset(
           context.palette.cover,
+          frameBuilder: startupTrace == null
+              ? null
+              : (context, child, frame, _) {
+                  if (frame != null) {
+                    startupTrace?.afterFrame(context, StartupEvent.coverFrame);
+                  }
+                  return child;
+                },
           matchTextDirection: true,
           fit: BoxFit.cover,
           alignment: wide ? const Alignment(.63, 0) : const Alignment(.42, 0),

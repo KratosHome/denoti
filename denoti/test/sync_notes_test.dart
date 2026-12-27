@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:denoti/data/journal_store.dart';
@@ -56,6 +57,79 @@ void main() {
     await phone.sync.enable();
     await mac.sync.enable();
   }
+
+  test('Restart distinguishes a note and a plan with the same local ID and sends only offline changes', () async {
+    final dir = Directory.systemTemp.createTempSync('denoti-sync-restart-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+
+    Future<List<JournalRecord>> restart({bool enroll = false}) async {
+      final packets = <JournalRecord>[];
+      final store = JournalStore.open(dir);
+      final sync = store.openSync(
+        profileId: _profile,
+        deviceId: _phone,
+        peers: () => [_mac],
+        seal: (_, _, bytes) async {
+          packets.add(JournalRecord.decode(utf8.decode(bytes)));
+          return Uint8List(40);
+        },
+      );
+      try {
+        if (enroll) await sync.enable();
+        expect(sync.enabled, isTrue);
+        await sync.prepare();
+        return packets;
+      } finally {
+        sync.close();
+        store.close();
+      }
+    }
+
+    final seed = JournalStore.open(dir);
+    final plan = seed.addPlan(
+      PlanDraft(title: 'Task', start: day, minutes: 480),
+    );
+    final note = seed.saveNote(
+      title: 'Note',
+      body: 'Before',
+      links: const NoteLinks(),
+    );
+    seed.save(day, (mood: 3, note: 'Unchanged'));
+    seed.close();
+    expect(note.id, plan);
+    final initial = await restart(enroll: true);
+    expect(
+      initial.map((r) => r.kind),
+      unorderedEquals(['note', 'plan', 'day']),
+    );
+    final original = initial.singleWhere((r) => r.kind == 'note');
+    final task = initial.singleWhere((r) => r.kind == 'plan');
+    expect(original.id, isNot(task.id));
+    expect(await restart(), isEmpty);
+
+    final offline = JournalStore.open(dir);
+    offline.saveNote(
+      id: note.id,
+      title: note.title,
+      body: 'After',
+      links: note.links,
+    );
+    offline.removePlan(offline.plansBetween(day, day).single, onlyThis: false);
+    offline.close();
+
+    final changes = await restart();
+    expect(
+      changes.map((r) => (r.kind, r.id, r.deleted)),
+      unorderedEquals([('note', original.id, false), ('plan', task.id, true)]),
+    );
+    final edited = changes.singleWhere((r) => r.kind == 'note');
+    expect(edited.values()['body'], 'After');
+    expect(
+      edited.heads['title']!.single.id,
+      original.heads['title']!.single.id,
+    );
+    expect(await restart(), isEmpty);
+  });
 
   test(
     'Legacy peers receive area descriptions without daily answers or goals',

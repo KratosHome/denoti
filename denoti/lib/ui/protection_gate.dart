@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import '../startup_trace.dart';
 import 'app_theme.dart';
 import 'protection.dart';
 import 'protection_page.dart';
@@ -15,6 +16,10 @@ class ProtectionGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final access = ProtectionScope.of(context);
     final s = Strings.of(context);
+    final showLock = access.locked && !access.failed && !access.loading;
+    if (showLock && !access.obscured && !access.hasOpened) {
+      startupTrace?.afterFrame(context, StartupEvent.lockFrame);
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -54,7 +59,7 @@ class ProtectionGate extends StatelessWidget {
               ),
             ),
           ),
-        if (access.locked && !access.failed && !access.loading)
+        if (showLock)
           HeroControllerScope.none(
             child: Navigator(
               key: ValueKey(access.generation),

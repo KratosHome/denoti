@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../data/journal_store.dart';
+import '../startup_trace.dart';
 import 'native_services.dart';
 
 const protectionChannel = MethodChannel('app.denoti.journal/protection');
@@ -107,7 +108,10 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
     if (_disposed || busy) return;
     failed = false;
     loading = true;
+    startupTrace?.mark(StartupEvent.statusStart);
     await _request('status', const {});
+    startupTrace?.mark(StartupEvent.statusEnd);
+    if (failed) startupTrace?.mark(StartupEvent.startupError);
   }
 
   // A restored protected journal cannot be opened without its original vault.

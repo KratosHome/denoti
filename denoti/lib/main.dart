@@ -6,6 +6,7 @@ import 'data/journal_store.dart';
 import 'day_page.dart';
 import 'l10n/generated/strings.dart';
 import 'private_diagnostics.dart';
+import 'startup_trace.dart';
 import 'ui/app_theme.dart';
 import 'ui/editor_frame.dart';
 import 'ui/journal_shell.dart';
@@ -30,7 +31,9 @@ void _initialize() {
 }
 
 Future<void> main() async {
+  final trace = startupTrace;
   _initialize();
+  trace?.attach();
   runApp(const _Bootstrap());
 }
 
@@ -54,11 +57,16 @@ class _BootstrapState extends State<_Bootstrap> {
   Future<void> open() async {
     if (failed) setState(() => failed = false);
     try {
+      startupTrace?.mark(StartupEvent.pathStart);
       final directory = await getApplicationSupportDirectory();
+      startupTrace?.mark(StartupEvent.pathEnd);
       if (!mounted) return;
+      startupTrace?.mark(StartupEvent.dbStart);
       final opened = JournalStore.open(directory);
+      startupTrace?.mark(StartupEvent.dbEnd);
       setState(() => store = opened);
     } on Object {
+      startupTrace?.mark(StartupEvent.startupError);
       if (mounted) setState(() => failed = true);
     }
   }

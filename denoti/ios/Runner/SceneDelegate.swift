@@ -6,21 +6,33 @@ class SceneDelegate: FlutterSceneDelegate {
   private let webAuth = DenotiWebAuth()
   private var cover: UILabel?
   private var ready = false
+  private var firstActivation = true
+  private var firstReveal = true
 
   override func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
-    super.scene(scene, willConnectTo: session, options: connectionOptions)
+    StartupTrace.mark(.begin, "sceneConnection")
+    defer { StartupTrace.mark(.end, "sceneConnection") }
+    StartupTrace.measure("flutterSceneConnection") {
+      super.scene(scene, willConnectTo: session, options: connectionOptions)
+    }
     if let response = connectionOptions.notificationResponse {
       DenotiNotifications.captureTap(response)
     }
     guard let window, let controller = window.rootViewController as? FlutterViewController else { return }
-    webAuth.register(controller.binaryMessenger, host: window)
-    markdown.register(controller.binaryMessenger, host: controller)
+    StartupTrace.measure("registerWebAuth") {
+      webAuth.register(controller.binaryMessenger, host: window)
+    }
+    StartupTrace.measure("registerMarkdown") {
+      markdown.register(controller.binaryMessenger, host: controller)
+    }
     if #available(iOS 17.0, *) {
-      TimerActivityController.shared.register(controller.binaryMessenger)
+      StartupTrace.measure("registerTimerActivity") {
+        TimerActivityController.shared.register(controller.binaryMessenger)
+      }
     }
     let privacy = FlutterMethodChannel(
       name: "app.denoti.journal/privacy", binaryMessenger: controller.binaryMessenger)
@@ -51,6 +63,10 @@ class SceneDelegate: FlutterSceneDelegate {
 
   override func sceneDidBecomeActive(_ scene: UIScene) {
     super.sceneDidBecomeActive(scene)
+    if firstActivation {
+      firstActivation = false
+      StartupTrace.mark(.event, "firstSceneActive")
+    }
     revealIfReady()
   }
 
@@ -76,5 +92,9 @@ class SceneDelegate: FlutterSceneDelegate {
     guard ready, window?.windowScene?.activationState == .foregroundActive else { return }
     cover?.removeFromSuperview()
     cover = nil
+    if firstReveal {
+      firstReveal = false
+      StartupTrace.mark(.event, "firstSceneReady")
+    }
   }
 }

@@ -487,9 +487,37 @@ class _ExchangeData {
     return id;
   }
 
+  // On restart every kind is dirty. A separate SELECT per kind can scan the
+  // same scope repeatedly. Read projections in primary-key order once, then
+  // keep the dependency order below and fetch payloads only for changed rows.
+  Map<String, Map<String, Row>> _previousProjections() {
+    final result = <String, Map<String, Row>>{};
+    for (final row in db.select(
+      '''
+      SELECT kind, local_id, record_id, removed, projection
+      FROM sync_items WHERE scope=? AND local_id IS NOT NULL
+      ORDER BY record_id
+      ''',
+      [scope],
+    )) {
+      final kind = row['kind'] as String;
+      (result[kind] ??= {})[row['local_id'] as String] = row;
+    }
+    return result;
+  }
+
   void _capture({Set<String>? only, bool all = false}) {
-    final changed = all ? (1 << _watchedTables.length) - 1 : _dirty;
+    final mask = (1 << _watchedTables.length) - 1;
+    final changed = all ? mask : _dirty;
     if (changed == 0) return;
+    final snapshot = only == null && changed == mask
+        ? _previousProjections()
+        : null;
+
+    _StoredItem previousItem(Row row) => snapshot == null
+        ? _item(row)
+        : _lookup(row['record_id'] as String) ?? (throw _badSnapshot);
+
     var withdrewGoals = false;
     final inheritedAlerts = <String>{};
     for (final kind in _watchedTables.keys) {
@@ -515,13 +543,15 @@ class _ExchangeData {
         'goalAlert' => readGoalAlerts(),
         _ => throw _badSnapshot,
       };
-      final previous = {
-        for (final r in db.select(
-          'SELECT * FROM sync_items WHERE scope=? AND kind=? AND local_id IS NOT NULL',
-          [scope, kind],
-        ))
-          r['local_id'] as String: r,
-      };
+      final previous = snapshot != null
+          ? snapshot[kind] ?? const <String, Row>{}
+          : {
+              for (final r in db.select(
+                'SELECT * FROM sync_items WHERE scope=? AND kind=? AND local_id IS NOT NULL',
+                [scope, kind],
+              ))
+                r['local_id'] as String: r,
+            };
       for (final key in {...data.keys, ...previous.keys}) {
         final values = data[key];
         // A private goal leaves the local projection without publishing a
@@ -529,7 +559,7 @@ class _ExchangeData {
         if (values == null && _goalRecord(kind)) {
           final row = previous[key]!;
           if (row['removed'] == 0 &&
-              privateGoal(kind, key, _item(row).values)) {
+              privateGoal(kind, key, previousItem(row).values)) {
             db.execute(
               'UPDATE sync_items SET removed=1 WHERE scope=? AND record_id=?',
               [scope, row['record_id']],
@@ -562,7 +592,7 @@ class _ExchangeData {
                 previousRow['projection'] == jsonEncode(values))) {
           continue;
         }
-        final old = previousRow == null ? null : _item(previousRow);
+        final old = previousRow == null ? null : previousItem(previousRow);
         final patch = <String, String?>{
           if (values != null)
             for (final e in values.entries)

@@ -1,6 +1,8 @@
 import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,6 +75,41 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'First tap on the first welcome frame opens today exactly once',
+    (t) async {
+      final store = JournalStore.memory()
+        ..setLanguage('uk')
+        ..markStarted();
+      addTearDown(store.close);
+      addTearDown(t.view.reset);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = defaultTargetPlatform == TargetPlatform.iOS
+          ? const Size(402, 874)
+          : const Size(940, 650);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpWidget(Denoti.launch(store: store));
+      final start = find.text('Почати');
+      if (start.evaluate().isEmpty) await t.pump();
+      expect(start.hitTestable(), findsOneWidget);
+      final day = find.byType(DayPage, skipOffstage: false);
+      expect(day, findsNothing);
+
+      await t.tap(start);
+      await t.pump();
+      expect(start, findsNothing);
+      expect(day, findsOneWidget);
+      final opened = t.element(day);
+      final page = t.widget<DayPage>(day);
+      expect(page.selected, page.today);
+      await t.pumpAndSettle();
+      expect(t.element(day), same(opened));
+      expect(find.text('Мій день').hitTestable(), findsOneWidget);
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
+  );
+
   testWidgets('Fold / unfold and open storage', (tester) async {
     await load(tester, const Size(466, 678));
     final title = find.text('Що робить твій\nдень кращим?');

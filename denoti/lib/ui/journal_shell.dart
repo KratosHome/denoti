@@ -10,6 +10,7 @@ import '../app_time/desktop_usage.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../l10n/generated/strings.dart';
+import '../startup_trace.dart';
 import '../welcome_page.dart';
 import 'account_page.dart';
 import 'alerts.dart';
@@ -514,6 +515,9 @@ class _JournalShellState extends State<JournalShell>
     // Scaffold consumes the bottom inset before laying out its body. Read it
     // once here and leave the journal in place behind a sheet or editor.
     final current = ModalRoute.isCurrentOf(context) ?? true;
+    if (current && tab == _Tab.day) {
+      startupTrace?.afterFrame(context, StartupEvent.dayFrame);
+    }
     final keyboard = current && MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
       resizeToAvoidBottomInset: current,

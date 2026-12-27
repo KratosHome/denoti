@@ -1,7 +1,11 @@
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
+import 'package:denoti/ui/journal_clock.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,6 +78,57 @@ void main() {
       expect(button.bottom, lessThanOrEqualTo(size.height - bottom + .1));
       expect(tester.takeException(), isNull);
     });
+  }
+
+  for (final (holiday, today) in [
+    (Holiday.easter, DateTime(2027, 5, 2)),
+    (Holiday.christmas, DateTime(2026, 12, 25)),
+  ]) {
+    testWidgets(
+      'The installed ${holiday.name} portrait switches to its own day header',
+      (t) async {
+        JournalClock.debugNow = today;
+        addTearDown(() => JournalClock.debugNow = null);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        final phone = defaultTargetPlatform == TargetPlatform.iOS;
+        t.view.physicalSize = phone
+            ? const Size(390, 844)
+            : const Size(940, 650);
+        final store = JournalStore.memory()
+          ..setLanguage('uk')
+          ..setThemeKey('orbit')
+          ..setHolidayCalendarRegion('UA')
+          ..setHolidayThemesEnabled(true)
+          ..markStarted();
+        addTearDown(store.close);
+        final palette = holidayPalettes[holiday]!;
+        final portrait = find.image(
+          ResizeImage(AssetImage(palette.welcomeAsset), width: 540),
+        );
+        final header = find.image(AssetImage(palette.headerAsset));
+        await t.pumpWidget(Denoti.launch(store: store));
+        await t.pumpAndSettle();
+        expect(portrait, findsOneWidget);
+        expect(header, findsNothing);
+        expect(t.element(portrait).palette, same(palette));
+        expect(
+          Theme.of(t.element(portrait)).scaffoldBackgroundColor,
+          palette.background,
+        );
+        await t.tap(find.text('Почати'));
+        await t.pumpAndSettle();
+        expect(portrait, findsNothing);
+        expect(header, findsOneWidget);
+        expect(t.element(find.byType(DayPage)).palette, same(palette));
+        expect(store.themeKey, 'orbit');
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+      variant: TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
+    );
   }
 
   testWidgets(

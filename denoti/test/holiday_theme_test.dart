@@ -4,6 +4,7 @@ import 'package:denoti/day_page.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/holiday_themes.dart';
 import 'package:denoti/ui/journal_clock.dart';
 import 'package:flutter/services.dart';
@@ -248,6 +249,39 @@ void main() {
   );
 
   testWidgets(
+    'A regional Easter follows calendar changes and resumes without changing the base',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      JournalClock.debugNow = DateTime(2027, 3, 28);
+      mac.store
+        ..setThemeKey('afterglow')
+        ..setHolidayThemesEnabled(true)
+        ..setHolidayCalendarRegion('UA');
+      await mac.send(phone);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.afterglow);
+      mac.store.setHolidayCalendarRegion('PL');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.easter]));
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      JournalClock.debugNow = DateTime(2027, 5, 2);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.afterglow);
+      mac.store.setHolidayCalendarRegion('UA');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.easter]));
+      expect(phone.store.themeKey, 'afterglow');
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
     'The latest synced base returns with no calendar changes in the outbox',
     (t) async {
       final (phone, mac) = await _syncedJournals();
@@ -256,20 +290,15 @@ void main() {
         ..setHolidayThemesEnabled(true);
       await mac.send(phone);
       JournalClock.debugNow = DateTime(2027, 1, 1, 23, 59, 50);
-      await t.pumpWidget(
-        Denoti(
-          store: phone.store,
-          holidays: const HolidayThemes(palettes: _palettes),
-        ),
-      );
+      await t.pumpWidget(Denoti(store: phone.store));
       await t.pumpAndSettle();
-      expect(_scope(t).activePalette, AppTheme.shchedryk);
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.christmas]));
       expect(_scope(t).selected, AppTheme.matcha);
       mac.store.setThemeKey('porcelain');
       await mac.send(phone);
       await t.pumpAndSettle();
       expect(_scope(t).selected, AppTheme.porcelain);
-      expect(_scope(t).activePalette, AppTheme.shchedryk);
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.christmas]));
       JournalClock.debugNow = DateTime(2027, 1, 2);
       await t.pump(const Duration(seconds: 10));
       await t.pumpAndSettle();

@@ -12,12 +12,13 @@ import 'theme_screen_inventory.dart';
 
 /// Keep only the checksums in Git. Full-resolution images stay in .local/audit.
 class ThemeGallery {
-  ThemeGallery(this.mode) {
-    if (!['record', 'compare'].contains(mode)) {
+  ThemeGallery(this.mode, this.names) {
+    if (!['record', 'compare', 'holidays'].contains(mode)) {
       throw ArgumentError.value(mode, 'DENOTI_THEME_GALLERY');
     }
   }
   final String mode;
+  final Map<String, String> names;
   final _finished = <String>{};
   final _hashes = <String, String>{};
   static final _baseline = File('test/goldens/theme-gallery.json');
@@ -28,9 +29,11 @@ class ThemeGallery {
   static Map<String, String> _expected() =>
       (jsonDecode(_baseline.readAsStringSync()) as Map).cast<String, String>();
 
-  static void checkBaseline() => _validate(_expected());
+  static void checkBaseline() =>
+      _validate(_expected(), AppTheme.values.map((theme) => theme.name));
 
-  static void _validate(Map<String, String> hashes) {
+  static void _validate(Map<String, String> hashes, Iterable<String> themes) {
+    expect(themes, isNotEmpty);
     final ids = themeScreenIds();
     final sets = <String, Set<String>>{};
     for (final entry in hashes.entries) {
@@ -40,9 +43,9 @@ class ThemeGallery {
       expect(base64Decode(entry.value), hasLength(32));
       sets.putIfAbsent('$platform/$theme', () => {}).add(file);
     }
-    expect(sets, hasLength(AppTheme.values.length * 2));
+    expect(sets, hasLength(themes.length * 2));
     for (final platform in ['macOS', 'iOS']) {
-      final reference = sets['$platform/${AppTheme.orbit.name}'];
+      final reference = sets['$platform/${themes.first}'];
       expect(
         reference,
         containsAll([
@@ -62,21 +65,21 @@ class ThemeGallery {
         equals(ids.difference({otherPlatform})),
         reason: platform,
       );
-      for (final theme in AppTheme.values) {
-        expect(sets['$platform/${theme.name}'], equals(reference));
+      for (final theme in themes) {
+        expect(sets['$platform/$theme'], equals(reference));
       }
     }
   }
 
   Future<void> add(
     TargetPlatform platform,
-    AppTheme theme,
+    String theme,
     String id,
     String state,
     Uint8List png,
   ) async {
-    final path = '${platform.name}/${theme.name}/$id--$state.png';
-    expect(path, matches(r'^[a-zA-Z]+/[a-z]+/[a-z0-9-]+--[a-z0-9-]+\.png$'));
+    final path = '${platform.name}/$theme/$id--$state.png';
+    expect(path, matches(r'^[a-zA-Z]+/[a-zA-Z]+/[a-z0-9-]+--[a-z0-9-]+\.png$'));
     expect(_hashes, isNot(contains(path)));
     File('${directory.path}/$path')
       ..createSync(recursive: true)
@@ -84,12 +87,26 @@ class ThemeGallery {
     _hashes[path] = base64Encode((await Sha256().hash(png)).bytes);
   }
 
-  void finish(TargetPlatform platform, AppTheme theme) =>
-      _finished.add('${platform.name}/${theme.name}');
+  void finish(TargetPlatform platform, String theme) =>
+      _finished.add('${platform.name}/$theme');
 
   void verify() {
-    expect(_finished, hasLength(AppTheme.values.length * 2));
-    _validate(_hashes);
+    expect(_finished, hasLength(names.length * 2));
+    _validate(_hashes, names.keys);
+    if (mode == 'holidays') {
+      // The pilot must include every scenario of the standard gallery.
+      final reference = _expected().keys.where(
+        (p) => p.split('/')[1] == 'orbit',
+      );
+      for (final name in names.keys) {
+        expect(
+          _hashes.keys,
+          containsAll(
+            reference.map((p) => p.replaceFirst('/orbit/', '/$name/')),
+          ),
+        );
+      }
+    }
     final paths = _hashes.keys.toList()..sort();
     final expected = mode == 'compare' ? _expected() : _hashes;
     final changed = {
@@ -98,6 +115,8 @@ class ThemeGallery {
     }.where((p) => expected[p] != _hashes[p]).toList();
     final data = jsonEncode({
       'version': buildVersion,
+      'holidays': mode == 'holidays',
+      'names': names,
       'titles': {for (final row in readThemeScreens()) row.id: row.action},
       'paths': paths,
       'changed': changed,
@@ -105,9 +124,14 @@ class ThemeGallery {
     final template = File('test/support/theme_gallery.html').readAsStringSync();
     File('${directory.path}/index.html')
         .writeAsStringSync(template.replaceFirst('/*DATA*/', data));
-    if (mode == 'record') {
+    if (mode == 'record' || mode == 'holidays') {
       final sorted = {for (final p in paths) p: _hashes[p]};
-      _baseline
+      // Holiday captures are pending visual approval and never replace the
+      // checked-in standard references.
+      final output = mode == 'record'
+          ? _baseline
+          : File('${directory.path}/holiday-gallery.json');
+      output
         ..createSync(recursive: true)
         ..writeAsStringSync(
           '${const JsonEncoder.withIndent("  ").convert(sorted)}\n',

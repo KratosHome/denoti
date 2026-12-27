@@ -1,9 +1,11 @@
 import 'dart:ui' as ui;
 
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/tabs.dart';
 import 'package:denoti/ui/theme_picker.dart';
 import 'package:flutter/services.dart';
@@ -47,10 +49,10 @@ void main() {
     )..addFont(rootBundle.load('assets/Manrope.ttf'))).load();
   });
   test(
-    'Each standard theme ships distinct portrait and landscape artwork',
+    'Each installed palette ships distinct portrait and landscape artwork',
     () async {
       final all = <String>{};
-      for (final theme in AppTheme.values) {
+      for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
         for (final path in [theme.welcomeAsset, theme.headerAsset]) {
           expect(all.add(path), isTrue, reason: path);
           final asset = await rootBundle.load(path);
@@ -61,10 +63,15 @@ void main() {
           try {
             if (path == theme.welcomeAsset) {
               expect((image.width, image.height), (1343, 1920));
-            } else {
+            } else if (theme is AppTheme) {
               expect(
                 (image.width, image.height),
                 (887, theme == AppTheme.shchedryk ? 350 : 351),
+              );
+            } else {
+              expect(
+                (image.width, image.height),
+                (1310, theme == holidayPalettes[Holiday.easter] ? 514 : 513),
               );
             }
           } finally {

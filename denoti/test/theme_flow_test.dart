@@ -5,6 +5,7 @@ import 'package:denoti/day_page.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
 import 'package:denoti/ui/app_time_page.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/insights.dart';
 import 'package:denoti/ui/notes_page.dart';
 import 'package:denoti/ui/plans_page.dart';
@@ -53,14 +54,14 @@ void main() {
   });
 
   test('New themes keep normal text and control labels readable', () {
-    for (final theme in AppTheme.values) {
+    for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
       void check(Color foreground, Color background) {
         final a = foreground.computeLuminance() + .05;
         final b = background.computeLuminance() + .05;
         expect(
           a > b ? a / b : b / a,
           greaterThanOrEqualTo(4.5),
-          reason: '${theme.name}: $foreground on $background',
+          reason: '${theme.headerAsset}: $foreground on $background',
         );
       }
 

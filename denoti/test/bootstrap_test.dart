@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings_en.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
+import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/journal_loading.dart';
 import 'package:denoti/ui/journal_loading_art.dart';
 import 'package:denoti/ui/journal_shell.dart';
@@ -164,34 +167,54 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  ios('The selected cover is cached before the journal can appear', (t) async {
-    t.view.devicePixelRatio = 3;
-    t.view.physicalSize = const Size(1170, 2532);
-    addTearDown(t.view.reset);
-    JournalStore.open(root)
-      ..setThemeKey(AppTheme.matcha.name)
-      ..close();
-    final cover = ResizeImage(
-      AssetImage(AppTheme.matcha.welcomeAsset),
-      width: 810,
-    );
-    final key = (await t.runAsync(
-      () => cover.obtainKey(ImageConfiguration.empty),
-    ))!;
-    imageCache.evict(key);
-    await launch(t);
-    paths.single.complete(root);
-    await t.pump();
-    _expectHidden();
-    expect(imageCache.containsKey(key), isTrue);
-    replies.single.complete(_status(false));
-    await t.pumpAndSettle();
-    final rendered = find.byWidgetPredicate(
-      (w) => w is Image && w.fit == BoxFit.cover,
-    );
-    final config = createLocalImageConfiguration(t.element(rendered));
-    expect(await t.widget<Image>(rendered).image.obtainKey(config), key);
-  });
+  for (final (date, holiday) in [
+    (DateTime(2027, 2, 1), null),
+    (DateTime(2027, 5, 2), Holiday.easter),
+    (DateTime(2026, 12, 25), Holiday.christmas),
+  ]) {
+    ios('Only the active portrait is cached before unlocking on $date', (
+      t,
+    ) async {
+      JournalClock.debugNow = date;
+      addTearDown(() => JournalClock.debugNow = null);
+      final active = holidayPalettes[holiday] ?? AppTheme.matcha;
+      t.view.devicePixelRatio = 3;
+      t.view.physicalSize = const Size(1170, 2532);
+      addTearDown(t.view.reset);
+      JournalStore.open(root)
+        ..setThemeKey(AppTheme.matcha.name)
+        ..setHolidayCalendarRegion('UA')
+        ..setHolidayThemesEnabled(true)
+        ..close();
+      final keys = <AppPalette, Object>{};
+      for (final theme in [AppTheme.matcha, ...holidayPalettes.values]) {
+        final cover = ResizeImage(AssetImage(theme.welcomeAsset), width: 810);
+        final key = (await t.runAsync(
+          () => cover.obtainKey(ImageConfiguration.empty),
+        ))!;
+        keys[theme] = key;
+        imageCache.evict(key);
+      }
+      await launch(t);
+      paths.single.complete(root);
+      await t.pump();
+      _expectHidden();
+      for (final entry in keys.entries) {
+        expect(imageCache.containsKey(entry.value), entry.key == active);
+      }
+      replies.single.complete(_status(false));
+      await t.pumpAndSettle();
+      final rendered = find.byWidgetPredicate(
+        (w) => w is Image && w.fit == BoxFit.cover,
+      );
+      final config = createLocalImageConfiguration(t.element(rendered));
+      expect(
+        await t.widget<Image>(rendered).image.obtainKey(config),
+        keys[active],
+      );
+      await t.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   ios('A background launch waits for resume before reading the vault', (
     t,

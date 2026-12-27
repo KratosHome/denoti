@@ -1,5 +1,11 @@
+import 'package:denoti/data/holiday_catalog.dart';
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
+import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
+import 'package:denoti/ui/holiday_themes.dart';
+import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/theme_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +81,71 @@ void main() {
       )..addFont(rootBundle.load('assets/$font.ttf'))).load();
     }
   });
+
+  testWidgets(
+    'The installed holiday picker previews Easter without replacing Christmas',
+    (t) async {
+      JournalClock.debugNow = DateTime(2026, 12, 25);
+      addTearDown(() => JournalClock.debugNow = null);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(390, 844);
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory()
+        ..markStarted()
+        ..setLanguage('uk')
+        ..setThemeKey('matcha');
+      addTearDown(store.close);
+      await t.pumpWidget(Denoti(store: store));
+      await t.pumpAndSettle();
+      final day = _key('day-theme');
+      AppPalette palette() => t.element(day).palette;
+      Future<void> tap(String name) async {
+        final target = _key(name);
+        await Scrollable.ensureVisible(t.element(target), alignment: .5);
+        await t.pumpAndSettle();
+        expect(target.hitTestable(), findsOneWidget, reason: name);
+        await t.tap(target);
+        await t.pumpAndSettle();
+      }
+
+      expect(palette(), AppTheme.matcha);
+      expect(store.holidayThemesEnabled, isNull);
+      await tap('day-theme');
+      expect(_tile(AppTheme.shchedryk), findsOneWidget);
+      await tap('theme-tab-holidays');
+      expect(_key('holiday-feature-christmas'), findsOneWidget);
+      await tap('holiday-enabled');
+      expect(palette(), same(holidayPalettes[Holiday.christmas]));
+      await tap('holiday-browse');
+      expect(find.text('Великдень'), findsOneWidget);
+      expect(find.text('Різдво'), findsOneWidget);
+      await tap('holiday-preview-easter');
+      expect(palette(), same(holidayPalettes[Holiday.easter]));
+      expect(store.holidayThemesEnabled, isTrue);
+      expect(store.themeKey, 'matcha');
+      await tap('holiday-end-preview');
+      expect(palette(), same(holidayPalettes[Holiday.christmas]));
+      await tap('day-theme');
+      await tap('theme-tab-holidays');
+      await tap('holiday-enabled');
+      expect(palette(), AppTheme.matcha);
+      expect(store.holidayThemesEnabled, isFalse);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  test(
+    'Every supported locale has a distinct name for both pilot themes',
+    () async {
+      for (final locale in Strings.supportedLocales) {
+        final s = await Strings.delegate.load(locale);
+        final labels = {Holiday.easter.label(s), Holiday.christmas.label(s)};
+        expect(labels, hasLength(2), reason: locale.toString());
+        expect(labels, isNot(contains(s.holidayCatalog)));
+        expect(labels, isNot(contains('')));
+      }
+    },
+  );
 
   testWidgets('Shchedryk leads a grid of five selectable previews', (
     tester,

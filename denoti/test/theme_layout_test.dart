@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/tabs.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
@@ -161,19 +162,25 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  for (final theme in AppTheme.values) {
+  for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
     testWidgets(
-      '${theme.name} supports six tabs, a narrow phone and a wide window',
+      '${theme.headerAsset} supports six tabs, a narrow phone and a wide window',
       (t) async {
         final profile = AuditFixture();
-        profile.store.setThemeKey(theme.name);
+        if (theme is AppTheme) profile.store.setThemeKey(theme.name);
         t.view.devicePixelRatio = 1;
         addTearDown(t.view.reset);
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-        await t.pumpWidget(Denoti(store: profile.store));
-        for (final (size, scale) in const [
-          (Size(320, 568), 2.0),
-          (Size(1040, 780), 1.0),
+        await t.pumpWidget(
+          Denoti(
+            store: profile.store,
+            activePalette: theme is AppTheme ? null : theme,
+          ),
+        );
+        for (final (size, scale) in [
+          (const Size(320, 568), 2.0),
+          if (theme is! AppTheme) (const Size(844, 390), 1.0),
+          (const Size(1040, 780), 1.0),
         ]) {
           t.view.physicalSize = size;
           t.platformDispatcher.textScaleFactorTestValue = scale;
@@ -196,7 +203,7 @@ void main() {
             expect(
               t.takeException(),
               isNull,
-              reason: '${theme.name} / ${tab.key} / $size',
+              reason: '${theme.headerAsset} / ${tab.key} / $size',
             );
           }
         }

@@ -2,11 +2,15 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
+import 'package:denoti/ui/holiday_themes.dart';
 import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/tabs.dart';
+import 'package:denoti/ui/theme_picker.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +40,21 @@ void main() {
     return;
   }
 
-  final gallery = ThemeGallery(mode);
+  final holidays = mode == 'holidays';
+  final uk = lookupStrings(const Locale('uk'));
+  final choices = <String, ({AppPalette palette, String title})>{
+    if (holidays)
+      for (final MapEntry(key: holiday, value: palette)
+          in holidayPalettes.entries)
+        holiday.name: (palette: palette, title: holiday.label(uk))
+    else
+      for (final theme in AppTheme.values)
+        theme.name: (palette: theme, title: theme.label(uk)),
+  };
+  final gallery = ThemeGallery(
+    mode,
+    choices.map((key, value) => MapEntry(key, value.title)),
+  );
   setUpAll(() async {
     await AuditFixture.loadFont();
     for (final (name, file) in [
@@ -47,10 +65,12 @@ void main() {
     }
   });
 
-  for (final theme in AppTheme.values) {
+  for (final MapEntry(key: name, value: choice) in choices.entries) {
+    final palette = choice.palette;
+    final theme = palette is AppTheme ? palette : AppTheme.orbit;
     for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
       testWidgets(
-        '${theme.name} ${platform.name} visual references',
+        '$name ${platform.name} visual references',
         (t) async {
           JournalClock.debugNow = DateTime(2026, 12, 25, 9, 41);
           addTearDown(() => JournalClock.debugNow = null);
@@ -72,7 +92,11 @@ void main() {
             await t.pumpWidget(
               RepaintBoundary(
                 key: frame,
-                child: Denoti(store: store),
+                // Compare the same journal date without saving a holiday ID
+                // as a base theme or waiting for that holiday's actual date.
+                child: holidays
+                    ? Denoti(store: store, activePalette: palette)
+                    : Denoti(store: store, holidays: const HolidayThemes()),
               ),
             );
             await t.pumpAndSettle();
@@ -87,7 +111,8 @@ void main() {
 
           Future<void> capture(String id, String state) async {
             await t.pump();
-            expect(context().palette, theme, reason: id);
+            expect(context().palette, palette, reason: id);
+            expect(context().selectedTheme, theme, reason: id);
             final providers = t
                 .widgetList<Image>(find.byType(Image))
                 .map((i) => i.image)
@@ -119,7 +144,7 @@ void main() {
                 image.dispose();
               }
             });
-            await gallery.add(platform, theme, id, state, png!);
+            await gallery.add(platform, name, id, state, png!);
           }
 
           final fresh = JournalStore.memory()
@@ -162,10 +187,18 @@ void main() {
           final profile = AuditFixture();
           profile.store.setThemeKey(theme.name);
           await mount(profile.store);
+          expect(
+            t.widget<DayPage>(find.byType(DayPage)).selected,
+            AuditFixture.day,
+          );
+          expect(_key('day-actions'), findsOneWidget);
           await t.runAsync(
             () => Future.wait([
-              for (final choice in AppTheme.values)
-                precacheImage(AssetImage(choice.headerAsset), context()),
+              for (final p in [
+                ...AppTheme.values,
+                if (holidays) ...holidayPalettes.values,
+              ])
+                precacheImage(AssetImage(p.headerAsset), context()),
             ]),
           );
           await capture('day', 'entry');
@@ -173,7 +206,20 @@ void main() {
           await capture('theme-picker', 'from-day');
           await tap(_key('theme-tab-holidays'));
           await capture('theme-picker', 'holidays');
-          await tap(_key('theme-close'));
+          if (holidays) {
+            await tap(_key('holiday-calendar'));
+            await capture('theme-picker', 'regions');
+            await tap(_key('holiday-region-UA'));
+            await tap(_key('holiday-browse'));
+            await capture('theme-picker', 'catalog');
+            await tap(_key('holiday-preview-$name'));
+            expect(HolidayControls.maybeOf(context())?.preview?.name, name);
+            await capture('day', 'holiday-preview');
+            await tap(_key('holiday-end-preview'));
+            expect(profile.store.themeKey, theme.name);
+          } else {
+            await tap(_key('theme-close'));
+          }
           for (final (tab, id, index) in [
             ('1', 'plans', 1),
             ('2', 'notes', 2),
@@ -207,10 +253,16 @@ void main() {
             await run(t, store, capture);
             await t.pumpWidget(const SizedBox.shrink());
           }
-          await captureSystemScenes(t, theme, mount, capture);
+          await captureSystemScenes(
+            t,
+            theme,
+            mount,
+            capture,
+            includeLoading: holidays,
+          );
           if (!phone) t.view.physicalSize = const Size(940, 650);
           await captureEntryScenes(t, theme, mount, capture);
-          gallery.finish(platform, theme);
+          gallery.finish(platform, name);
         },
         variant: TargetPlatformVariant.only(platform),
         timeout: const Timeout(Duration(minutes: 4)),

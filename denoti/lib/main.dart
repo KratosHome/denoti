@@ -13,6 +13,7 @@ import 'private_diagnostics.dart';
 import 'startup_trace.dart';
 import 'ui/app_theme.dart';
 import 'ui/editor_frame.dart';
+import 'ui/holiday_palettes.dart';
 import 'ui/holiday_themes.dart';
 import 'ui/journal_loading.dart';
 import 'ui/journal_shell.dart';
@@ -245,6 +246,8 @@ class _KeyboardViewportState extends State<_KeyboardViewport> {
 }
 
 class Denoti extends StatefulWidget {
+  static const _installedHolidays = HolidayThemes(palettes: holidayPalettes);
+
   // Development builds also run in release mode on physical devices.
   static const _repeat = bool.fromEnvironment(
     'DENOTI_REPEAT_WELCOME',
@@ -256,7 +259,7 @@ class Denoti extends StatefulWidget {
     Future<Directory> Function() this.directory =
         getApplicationSupportDirectory,
     this.activePalette,
-    this.holidays = const HolidayThemes(),
+    this.holidays = _installedHolidays,
     this.protectionChannel = security.protectionChannel,
   }) : store = null,
        repeatWelcome = _repeat;
@@ -265,7 +268,7 @@ class Denoti extends StatefulWidget {
     super.key,
     required JournalStore this.store,
     this.activePalette,
-    this.holidays = const HolidayThemes(),
+    this.holidays = _installedHolidays,
     this.protectionChannel = security.protectionChannel,
   }) : directory = null,
        repeatWelcome = _repeat;
@@ -274,7 +277,7 @@ class Denoti extends StatefulWidget {
     super.key,
     required JournalStore this.store,
     this.activePalette,
-    this.holidays = const HolidayThemes(),
+    this.holidays = _installedHolidays,
     this.protectionChannel = security.protectionChannel,
   }) : directory = null,
        repeatWelcome = false;

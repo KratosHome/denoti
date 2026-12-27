@@ -3,6 +3,7 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/holiday_themes.dart';
 import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/plans_page.dart';
@@ -116,7 +117,10 @@ void main() {
     testWidgets(
       'Picker works at 200% with a keyboard and after resizing in $lang',
       (t) async {
-        final store = await t.launch(DateTime(2026, 12, 25));
+        final store = await t.launch(
+          DateTime(2026, 12, 25),
+          themes: const HolidayThemes(palettes: holidayPalettes),
+        );
         t.view.physicalSize = const Size(320, 568);
         t.platformDispatcher.textScaleFactorTestValue = 2;
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
@@ -134,7 +138,7 @@ void main() {
         await t.pumpAndSettle();
         await t.tapKey('holiday-browse');
         await t.tapKey('holiday-preview-easter');
-        expect(t.scope.activePalette, AppTheme.porcelain);
+        expect(t.scope.activePalette, same(holidayPalettes[Holiday.easter]));
         await t.tapKey('holiday-end-preview');
         await t.openHolidays();
         await t.tapKey('holiday-calendar');

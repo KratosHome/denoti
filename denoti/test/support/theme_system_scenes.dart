@@ -7,6 +7,7 @@ import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:denoti/ui/account_page.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/journal_loading.dart';
 import 'package:denoti/ui/sync_conflicts.dart';
 import 'package:denoti/ui/sync_status.dart';
 import 'package:flutter/services.dart';
@@ -82,8 +83,9 @@ Future<void> captureSystemScenes(
   WidgetTester t,
   AppTheme theme,
   Future<void> Function(JournalStore store) mount,
-  CaptureScene capture,
-) async {
+  CaptureScene capture, {
+  required bool includeLoading,
+}) async {
   final phone = t.view.physicalSize.width < 500;
   final store = AuditFixture().store..setThemeKey(theme.name);
   final messenger = t.binding.defaultBinaryMessenger;
@@ -137,6 +139,12 @@ Future<void> captureSystemScenes(
     await t.pumpAndSettle();
   }
 
+  if (includeLoading) {
+    await show(const JournalLoading());
+    await capture('bootstrap', 'loading');
+    nav.pop();
+    await t.pumpAndSettle();
+  }
   await show(JournalOpening(failed: true, retry: () {}));
   await capture('bootstrap', 'retry');
   final session = _Connected(phone);

@@ -28,7 +28,7 @@ summary{cursor:pointer}
 </style>
 <main>
 <small id="brand"></small>
-<h1>Стандартні теми</h1>
+<h1 id="title">Стандартні теми</h1>
 <p id="info"></p>
 <nav>
 <label>Екран і стан<select id="scene"></select></label>
@@ -45,14 +45,17 @@ summary{cursor:pointer}
 <p>Тестовий профіль · українська · 25.12.2026, 09:41 · масштаб 100%. Рендеринг Flutter, системні служби імітовано. Перевірка нативних елементів на пристроях проводиться окремо.</p>
 </main>
 <script>
-const {version,titles,paths,changed} = /*DATA*/;
+const {version,titles,paths,changed,names,holidays} = /*DATA*/;
 const byId = id => document.getElementById(id);
-const names = {orbit:'Орбіта',porcelain:'Порцеляна',shchedryk:'Щедрик',afterglow:'Післясвітло',matcha:'Матча'};
 const device=byId('device'),theme=byId('theme'),scene=byId('scene'),frames=byId('frames');
 const all=new Set(paths), ids=Object.keys(titles);
 const label = file => file.split('--')[0];
 const states = platform => [...new Set(paths.filter(p=>p.startsWith(platform+'/')).map(p=>p.split('/')[2].slice(0,-4)))].sort((a,b)=>ids.indexOf(label(a))-ids.indexOf(label(b)));
-byId('brand').textContent='DENOTI  /  '+version+'  /  25.4.1';
+byId('brand').textContent='DENOTI  /  '+version+'  /  '+(holidays?'25.4.5':'25.4.1');
+if(holidays){
+  byId('title').textContent='Святкові теми';
+  byId('hint').textContent='Теми застосовано до одного тестового дня для порівняння. Відкрий знімок у повному розмірі, щоб роздивитися деталі.';
+}
 for(const [id,name] of Object.entries(names))theme.add(new Option(name,id));
 const item=(list,text)=>{const li=document.createElement('li');li.textContent=text;list.append(li)};
 if(changed.length){

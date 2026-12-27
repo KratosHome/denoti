@@ -1,0 +1,276 @@
+import 'package:denoti/data/holiday_calendar.dart';
+import 'package:denoti/data/holiday_catalog.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
+    HolidayCalendar(
+      region: region,
+      available: available ?? Holiday.values.toSet(),
+    );
+
+void main() {
+  test('All 64 IDs have dates, no Russian national calendar is registered', () {
+    expect(Holiday.values.length, 64);
+    expect(
+      holidayCatalog.map((r) => r.holiday).toSet(),
+      Holiday.values.toSet(),
+    );
+    expect(
+      holidayCatalog.any((r) => r.region?.startsWith('RU') ?? false),
+      isFalse,
+    );
+    for (final rule in holidayCatalog) {
+      final date = rule.start(2026, rule.region?.split('-').first ?? '');
+      expect(date?.isUtc, isTrue, reason: rule.holiday.name);
+      expect(date?.year, 2026);
+      expect(rule.days, greaterThan(0));
+    }
+  });
+
+  test('Manual region wins, then system, then only unambiguous languages', () {
+    expect(
+      holidayRegion(selected: 'ca_qc', systemRegion: 'UA', language: 'pl'),
+      'CA-QC',
+    );
+    expect(holidayRegion(systemRegion: 'US', language: 'uk'), 'US');
+    expect(holidayRegion(language: 'uk'), 'UA');
+    expect(holidayRegion(language: 'pl'), 'PL');
+    for (final language in ['en', 'ar', 'fr', 'es', 'pt', 'bn', 'ru']) {
+      expect(holidayRegion(language: language), isNull);
+    }
+    expect(calendar('RU').resolve(DateTime(2026, 6, 12)).active, isNull);
+    expect(
+      calendar(null).resolve(DateTime(2026, 12, 25)).active,
+      Holiday.christmas,
+    );
+  });
+
+  test('Independence Day includes exactly seven local days on either side', () {
+    final ua = calendar('UA');
+    for (var d = 16; d <= 32; d++) {
+      final schedule = ua.resolve(DateTime(2026, 8, d, 23, 59));
+      expect(
+        schedule.active,
+        d == 16 || d == 32 ? null : Holiday.ukraineIndependence,
+      );
+      if (d < 32) {
+        expect(
+          schedule.nextChange,
+          d == 16 ? DateTime.utc(2026, 8, 17) : DateTime.utc(2026, 9),
+        );
+      }
+    }
+    expect(calendar('UA', {}).resolve(DateTime(2026, 8, 24)), (
+      active: null,
+      next: null,
+      nextChange: null,
+    ));
+  });
+
+  test('The next switch uses the winning theme, not the nominal end', () {
+    final pl = calendar('PL');
+    for (var d = -6; d <= 11; d++) {
+      final schedule = pl.resolve(DateTime(2026, 5, d));
+      if (d <= 1) {
+        expect(schedule, (
+          active: Holiday.labourDay,
+          nextChange: DateTime.utc(2026, 5, 2),
+          next: Holiday.polandConstitution,
+        ));
+      } else if (d <= 10) {
+        expect(schedule, (
+          active: Holiday.polandConstitution,
+          nextChange: DateTime.utc(2026, 5, 11),
+          next: null,
+        ));
+      } else {
+        expect(schedule.active, isNull);
+      }
+    }
+    // An installed international palette is never hidden by an unfinished one.
+    expect(
+      calendar('PL', {Holiday.labourDay}).resolve(DateTime(2026, 5, 3)).active,
+      Holiday.labourDay,
+    );
+  });
+
+  test(
+    'Cross-year Christmas ends on Jan 2, or yields directly to Epiphany',
+    () {
+      final christmas = calendar('UA', {Holiday.christmas});
+      expect(
+        christmas.resolve(DateTime(2026, 12, 17)).nextChange,
+        DateTime.utc(2026, 12, 18),
+      );
+      for (final day in [DateTime(2026, 12, 18), DateTime(2027, 1, 1)]) {
+        expect(christmas.resolve(day), (
+          active: Holiday.christmas,
+          nextChange: DateTime.utc(2027, 1, 2),
+          next: null,
+        ));
+      }
+      expect(christmas.resolve(DateTime(2027, 1, 2)).active, isNull);
+      expect(calendar('ES').resolve(DateTime(2026, 12, 30)), (
+        active: Holiday.christmas,
+        nextChange: DateTime.utc(2026, 12, 31),
+        next: Holiday.threeKings,
+      ));
+    },
+  );
+
+  test(
+    'Actual holiday wins, then future, region and fixed catalogue order',
+    () {
+      final catalog = [
+        for (final (id, region) in [
+          (Holiday.womensDay, null),
+          (Holiday.nyepi, 'ID'),
+          (Holiday.waisak, 'ID'),
+          (Holiday.bengaliNewYear, 'ID-BA'),
+        ])
+          HolidayRule(id, region, (year, _) => DateTime.utc(year, 3, 8)),
+      ];
+      for (final rules in [catalog, catalog.reversed]) {
+        Holiday? on(String region) => HolidayCalendar(
+          available: Holiday.values.toSet(),
+          region: region,
+          catalog: rules,
+        ).resolve(DateTime(2027, 3, 8)).active;
+        expect(on('ID-BA'), Holiday.bengaliNewYear);
+        expect(on('ID'), Holiday.nyepi);
+        expect(on('PL'), Holiday.womensDay);
+      }
+      expect(
+        calendar('ID').resolve(DateTime(2027, 3, 8)).active,
+        Holiday.nyepi,
+      );
+      expect(
+        calendar('JP').resolve(DateTime(2026, 5, 2)).active,
+        Holiday.labourDay,
+      );
+      expect(
+        calendar('JP').resolve(DateTime(2026, 5, 3)).active,
+        Holiday.greeneryDay,
+      );
+      expect(
+        calendar('JP').resolve(DateTime(2026, 5, 5)).active,
+        Holiday.childrensDay,
+      );
+    },
+  );
+
+  test('National rules apply inside a subdivision but not vice versa', () {
+    final april = DateTime(2027, 4, 23);
+    expect(calendar('GB-ENG').resolve(april).active, Holiday.saintGeorge);
+    expect(calendar('GB-WLS').resolve(april).active, isNull);
+    expect(calendar('TR').resolve(april).active, Holiday.turkeyChildren);
+    final june = DateTime(2027, 6, 24);
+    expect(calendar('CA-QC').resolve(june).active, Holiday.quebecNationalDay);
+    expect(calendar('CA').resolve(june).active, Holiday.canadaDay);
+    expect(
+      calendar('CA-QC').resolve(DateTime(2027, 7, 1)).active,
+      Holiday.canadaDay,
+    );
+  });
+
+  test('Each multi-day holiday uses both endpoints, including leap day', () {
+    final songkran = calendar('TH', {Holiday.songkran});
+    expect(
+      songkran.resolve(DateTime(2027, 4, 5)).nextChange,
+      DateTime.utc(2027, 4, 6),
+    );
+    expect(songkran.resolve(DateTime(2027, 4, 22)).active, Holiday.songkran);
+    expect(songkran.resolve(DateTime(2027, 4, 23)).active, isNull);
+    final cycle = HolidayCalendar(
+      region: null,
+      available: {Holiday.holi},
+      catalog: [
+        HolidayRule(
+          Holiday.holi,
+          null,
+          (y, _) => DateTime.utc(y, 2, 28),
+          days: 3,
+        ),
+        HolidayRule(Holiday.holi, null, (y, _) => DateTime.utc(y, 3, 5)),
+      ],
+    );
+    expect(
+      cycle.resolve(DateTime(2028, 2, 29)).nextChange,
+      DateTime.utc(2028, 3, 13),
+    );
+    expect(
+      calendar('GB-WLS').resolve(DateTime(2028, 2, 23)).active,
+      Holiday.saintDavid,
+    );
+  });
+
+  test(
+    'Regional movable holidays are not forecasts or copied between regions',
+    () {
+      DateTime? next(String country, Holiday holiday, int year) => calendar(
+        country,
+        {holiday},
+      ).resolve(DateTime(year, 1, 15)).nextChange;
+      expect(next('UA', Holiday.easter, 2027), DateTime.utc(2027, 4, 25));
+      expect(next('PL', Holiday.easter, 2027), DateTime.utc(2027, 3, 21));
+      expect(next('UA', Holiday.vyshyvanka, 2027), DateTime.utc(2027, 5, 13));
+      expect(next('CA', Holiday.thanksgiving, 2026), DateTime.utc(2026, 10, 5));
+      expect(
+        next('US', Holiday.thanksgiving, 2026),
+        DateTime.utc(2026, 11, 19),
+      );
+      expect(
+        next('CN', Holiday.springFestival, 2027),
+        DateTime.utc(2027, 1, 30),
+      );
+      expect(next('KR', Holiday.seollal, 2027), DateTime.utc(2027, 1, 31));
+      expect(next('KR', Holiday.seollal, 2028), isNull);
+      expect(next('AE', Holiday.eidAlFitr, 2027), isNull);
+      expect(next('TR', Holiday.eidAlFitr, 2027), DateTime.utc(2027, 3, 2));
+    },
+  );
+
+  test(
+    'Every predicted transition matches the daily result across three years',
+    () {
+      final regions = <String?>{
+        null,
+        for (final rule in holidayCatalog) rule.region,
+        for (final rule in holidayCatalog) rule.region?.split('-').first,
+        'BG',
+        'CY',
+        'GE',
+        'GR',
+        'MD',
+        'RO',
+        'RS',
+      };
+      final seen = <Holiday>{};
+      final first = DateTime.utc(2026);
+      final last = DateTime.utc(2029);
+      const day = Duration(days: 1);
+      for (final region in regions) {
+        final all = calendar(region);
+        var previous = all.resolve(first);
+        for (
+          var date = first.add(day);
+          !date.isAfter(last);
+          date = date.add(day)
+        ) {
+          final today = all.resolve(date);
+          if (previous.active case final id?) seen.add(id);
+          if (previous.active != today.active) {
+            expect(previous.nextChange, date, reason: '$region $date');
+            expect(previous.next, today.active, reason: '$region $date');
+          } else if (previous != today ||
+              previous.nextChange == null ||
+              !previous.nextChange!.isAfter(date)) {
+            fail('Incorrect prediction for $region $date: $previous -> $today');
+          }
+          previous = today;
+        }
+      }
+      expect(seen, Holiday.values.toSet());
+    },
+  );
+}

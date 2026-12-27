@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/holiday_calendar.dart';
 import '../data/preference_values.dart' show canonicalThemeKey;
 
 /// The enum name is the stable key for both shared and local themes.
@@ -371,6 +372,7 @@ class ThemeScope extends InheritedWidget {
     super.key,
     required this.selected,
     AppPalette? activePalette,
+    this.holidaySchedule,
     required this.onChange,
     this.localThemeEnabled = false,
     this.onLocalThemeChanged,
@@ -379,6 +381,7 @@ class ThemeScope extends InheritedWidget {
 
   final AppTheme selected;
   final AppPalette activePalette;
+  final HolidaySchedule? holidaySchedule;
   final ValueChanged<AppTheme> onChange;
   final bool localThemeEnabled;
   final ValueChanged<bool>? onLocalThemeChanged;
@@ -392,6 +395,7 @@ class ThemeScope extends InheritedWidget {
   bool updateShouldNotify(ThemeScope oldWidget) =>
       oldWidget.selected != selected ||
       oldWidget.activePalette != activePalette ||
+      oldWidget.holidaySchedule != holidaySchedule ||
       oldWidget.localThemeEnabled != localThemeEnabled ||
       oldWidget.onLocalThemeChanged != onLocalThemeChanged;
 }

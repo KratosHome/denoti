@@ -43,7 +43,7 @@
 
 ### Що зберігаємо
 
-- [Вибір користувача](../denoti/lib/data/preference_values.dart) зберігається за ключами `orbit`, `porcelain`, `shchedryk`, `afterglow`, `matcha`. [ThemeScope](../denoti/lib/ui/app_theme.dart) окремо передає `selected` і `activePalette`. Після завершення тимчасової палітри повертається актуальний вибір, включно зі зміною з іншого пристрою. Автоматичний вибір за датою і синхронізація перемикача заплановані у 25.4.2–25.4.4.
+- [Вибір користувача](../denoti/lib/data/preference_values.dart) зберігається за ключами `orbit`, `porcelain`, `shchedryk`, `afterglow`, `matcha`. [ThemeScope](../denoti/lib/ui/app_theme.dart) окремо передає `selected` і `activePalette`. Після завершення тимчасової палітри повертається актуальний вибір, включно зі зміною з іншого пристрою. За автоматичний вибір за датою відповідає 25.4.2, за керування та синхронізацію — 25.4.3 і 25.4.4.
 - На старті використовуємо `welcomeAsset`, у шапках сторінок — `headerAsset`. Якщо зображення недоступне, лишаються кольори палітри. Для невідомого ключа діє «Орбіта».
 - Під час перенесення кожної святкової теми з Figma вказуємо її сталий ідентифікатор, локалізовану назву, регіон і правило дати в каталозі. Палітра містить кольори, шрифт, радіуси та обидві ілюстрації. Перші святкові оформлення реалізуємо у 25.4.5.
 
@@ -78,6 +78,10 @@ DENOTI_THEME_GALLERY=record flutter test test/theme_gallery_test.dart
 
 ## 25.4.2. Календар і перетини
 
+**Реалізовано у гілці `feat/holiday-themes` для 0.1.0+78.** [Календар](../denoti/lib/data/holiday_calendar.dart) обчислює поточне свято, наступну тему й фактичний день переходу. [Каталог](../denoti/lib/data/holiday_catalog.dart) містить правила 64 свят. [Застосунок](../denoti/lib/ui/holiday_themes.dart) бере лише палітри, передані через `HolidayThemes.palettes`. За замовчуванням автозміну вимкнено, набір святкових палітр порожній. Перемикач додаємо у 25.4.3, синхронізацію налаштувань — у 25.4.4, перші дві палітри — у 25.4.5. Для перевірки переходів підставлено стандартні палітри лише в тестах.
+
+`ThemeScope.holidaySchedule` доступний над усіма маршрутами. Дати порівнюються за локальними полями року, місяця й дня. Для арифметики ці поля зберігаються в UTC без зсуву. Для показу `nextChange` використовуємо ці ж поля без перетворення через `toLocal()`. На iOS, macOS та Android зміна системного часу або часового поясу надходить через окремий канал `app.denoti.journal/calendar`. У Windows і Linux за активної автозміни перевірка відбувається принаймні раз на хвилину, поки вікно видиме. Без зареєстрованих палітр або з вимкненою автозміною таймер календаря не працює.
+
 **Вікно одноденного свята** триває 15 календарних днів включно із сімома днями до та після. Для підтвердженого багатоденного свята межі відраховуються від першого й останнього дня. Для днів самого свята відстань дорівнює нулю.
 
 1. Відібрати реалізовані та дозволені для вибраного регіону свята разом із міжнародними. Мова визначає переклад. В «Автоматично» брати регіон системи, за його відсутності використати однозначну відповідність мови або лише міжнародні свята. Врахувати підрегіони на кшталт Квебеку, Англії та Уельсу. Окремого календаря державних свят РФ не додавати.
@@ -96,6 +100,45 @@ DENOTI_THEME_GALLERY=record flutter test test/theme_gallery_test.dart
 | 23 квітня, англійський і турецький календарі | В Англії показати День святого Георгія, у Туреччині — День національного суверенітету й дітей. |
 | Різдво 25 грудня без іншої події поряд | 18 грудня – 1 січня включно діє Різдво. 2 січня повертається базова тема. |
 | Три свята поспіль, пропущена північ, високосний рік або перехід на літній час | Для кожної дати результат однаковий після перезапуску й безперервної роботи. Немає мерехтіння між варіантами. |
+
+[Тести календаря](../denoti/test/holiday_calendar_test.dart) перевіряють переходи за 2026–2028 роки для 38 варіантів календаря, зокрема міжнародного. Це 41 648 комбінацій дат і регіонів. [Тести інтерфейсу](../denoti/test/holiday_theme_test.dart) перевіряють опівніч, пропущену зміну, повернення з фону, оновлення регіону, відкритий діалог, фокус, виділення, прокрутку, чернетку, робочий таймер і повернення синхронізованої основної теми без нового запису в черзі. Для перевірки короткої доби запускаємо також у часовому поясі Нью-Йорка.
+
+```sh
+cd denoti
+flutter test test/easter_test.dart test/holiday_calendar_test.dart test/holiday_theme_test.dart
+TZ=America/New_York flutter test test/holiday_theme_test.dart
+```
+
+### Джерела дат і оновлення каталогу
+
+Регіони мають коди країн або підрегіонів, наприклад `UA`, `CA-QC`, `GB-ENG`, `GB-WLS`, `IN-WB`. Для календаря «Автоматично» спочатку використовуємо країну пристрою. Без неї українська мова дає `UA`, а неоднозначна мова на кшталт англійської чи португальської залишає міжнародні свята. Підрегіон обирають явно. До міжнародного набору віднесено Великдень, Різдво, День закоханих, Гелловін, Міжнародний жіночий день та День праці. Окремих свят РФ немає.
+
+**Щорічні правила.** [Пасхалія](../denoti/lib/data/easter.dart) використовує [алгоритми 9–10, §15.11.5](https://aa.usno.navy.mil/downloads/c15_usb_online.pdf#page=37). Для України, Єгипту, Греції, Румунії, Болгарії, Кіпру, Сербії, Молдови та Грузії обрали православну дату, для решти календарів — західну. [Карнавал у Бразилії](https://www.timeanddate.com/holidays/brazil/carnival-tuesday) прив’язано до вівторка за 47 днів до західного Великодня, [Шам-ель-Нессім](https://www.timeanddate.com/holidays/egypt/spring-festival) — до понеділка після коптського Великодня. Інші правила звірено для [Дня вишиванки](https://land.gov.ua/vitaiemo-z-dnem-vyshyvanky/), [Дня короля](https://www.royal-house.nl/topics/monarchy/king%E2%80%99s-day), [Дня моря](https://www.cao.go.jp/press/new_wave/20260717_01.html) та Дня подяки в [Канаді](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada/read-online/canadian-symbols.html) і [США](https://www.opm.gov/frequently-asked-questions/pay-and-leave-faq/pay-administration/what-are-federal-holidays/?os=v).
+
+**Таблиці за роками.** Перевіряємо дату самого свята в конкретному регіоні. Додаткові вихідні до неї не зараховуємо. Перед новим роком звіряємо місцеві публікації, додаємо підтверджений рік у `_confirmed` і посилання нижче. Відсутня дата означає пропуск. Розраховані дати й адреси джерел не завантажуються мережею під час роботи застосунку.
+
+| Регіон | Яку подію враховуємо | Джерело для конкретного року |
+| --- | --- | --- |
+| Китай | Перший день Свята весни, Свято ліхтарів, човнів-драконів та середини осені | Гонконзька обсерваторія, [2026](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2026e.pdf), [2027](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf) |
+| Південна Корея | Центральні дні Соллаля та Чхусока | KASA, [2026](https://www.kasa.go.kr/bbs/BBSMSTR_000000000010/view.do?nttId=B000000001860Pe2zT3), [2027](https://www.kasa.go.kr/prog/plcyBrf/brief/kor/sub01_01_04/view.do?mno=sub01_01_04&plcyBrfNo=431) |
+| В’єтнам | Тет і Tết Trung Thu | Тет [2026](https://dongnai.gov.vn/uploads/binhphuoc/news/2026_02/lich-tuan16-20.02.pdf), [2027](https://hatinh.gov.vn/vi/bai-viet/ha-tinh-du-kien-ban-phao-hoa-tai-3-diem-chao-don-nam-moi-dinh-mui-2027). Середина осені [2026](https://thankhe.hungyen.gov.vn/xa-than-khe-to-chuc-cac-hoat-dong-tet-trung-thu-nam-2026-c21242.html), [2027](https://lichngaytot.com/xem-ngay-tot-xau-15-09-2027) |
+| Таїланд | Лой Кратонг і фіксовані три дні Сонгкрану | [Лой Кратонг 2026](https://thailand.prd.go.th/en/content/category/detail/id/2078/iid/562050), [Сонгкран](https://www.tatnews.org/2017/03/songkran-top-tips-for-enjoying-thailands-new-year-celebrations/) |
+| Індонезія | Ньєпі й Весак | Спільний наказ міністерств, [2026](https://kemenkopmk.go.id/sites/default/files/pengumuman/2025-09/SKB%20Libur%20Nasional%20dan%20Cuti%20Bersama%20Tahun%202026.pdf), [2027](https://data-jdih.menpan.go.id/dokumen/2026skb002.pdf) |
+| Індія | Холі, Дівалі, Маха-Аштамі для Дурґа-пуджі | [2026](https://ctb.rajbhasha.gov.in/pdf/holiday_list_2026.pdf), [2027](https://cdnbbsr.s3waas.gov.in/s3kv05c620bb840f3c37721275743f5e1a/uploads/2026/12/2026120276.pdf) |
+| Західна Бенгалія | Бенгальський Новий рік | [2026](https://wb.gov.in/pdf/Holiday-2026.pdf), [2027](https://wbpay.in/wp-content/uploads/2026/12/west-bengal-govt-holiday-list-2027-4418-fp2-wb-holiday-list-2027.pdf) |
+| Бангладеш | Навамі й Дашамі на Дурґа-пуджу. [Новий рік 14 квітня](https://beautifulbangladesh.gov.bd/district-event/dhaka/events/31) | [2026](https://nycg.mofa.gov.bd/pages/static-pages/holidays-2026-0ea143-695266b035ce18e1c05aac98), [2027](https://www.dpp.gov.bd/upload_file/gazettes/63490_17920.pdf) |
+| Туреччина | Ід аль-Фітр і Ід аль-Адха, повні 3 та 4 дні | Diyanet, [2026](https://vakithesaplama.diyanet.gov.tr/dinigunler.php?yil=2026), [2027](https://vakithesaplama.diyanet.gov.tr/icerik.php?icerik=154) |
+
+Для інших регіонів з підтвердженням за спостереженням Місяця у 2026 році взято перший день кожного з двох свят. Дати 2027 року не прогнозуємо.
+
+| Регіон | Ід аль-Фітр 2026 | Ід аль-Адха 2026 |
+| --- | --- | --- |
+| ОАЕ | [20 березня](https://www.wam.ae/en/article/bz9l2ze-breaking-thursday-completes-ramadan-friday-marks) | [27 травня](https://www.wam.ae/en/article/c09b3a1-uae-council-for-fatwa-confirms-sighting-dhul) |
+| Саудівська Аравія | [20 березня](https://www.spa.gov.sa/fa/N2541040) | [27 травня](https://spa.gov.sa/en/N2587986) |
+| Єгипет | [20 березня](https://sis.gov.eg/en/media-center/news/dar-al-ifta-announces-friday-as-the-first-day-of-eidul-fitr/) | [27 травня](https://sis.gov.eg/en/media-center/news/president-el-sisi-performs-eid-adha-prayer/) |
+| Індонезія | [21 березня](https://aceh.kemenag.go.id/baca/pemerintah-tetapkan-1-syawal-1447-h-bertepatan-21-maret-2026) | [27 травня](https://simbi.kemenag.go.id/artikel/kemenag-tetapkan-1-zulhijah-1447-h-jatuh-pada-18-mei-iduladha-27-mei-2026) |
+| Індія | [21 березня](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2243227&lang=1&reg=3) | [28 травня](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2264022&lang=2&reg=3) |
+| Бангладеш | [21 березня](https://www.bssnews.net/news-flash/370215) | [28 травня](https://www.bssnews.net/news-flash/388240) |
 
 ## 25.4.3. Як користувач керує темами
 

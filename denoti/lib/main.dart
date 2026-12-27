@@ -8,6 +8,7 @@ import 'l10n/generated/strings.dart';
 import 'private_diagnostics.dart';
 import 'ui/app_theme.dart';
 import 'ui/editor_frame.dart';
+import 'ui/holiday_themes.dart';
 import 'ui/journal_shell.dart';
 import 'ui/keyboard_dismiss.dart';
 import 'ui/alarm_screen.dart';
@@ -281,6 +282,7 @@ class Denoti extends StatefulWidget {
     super.key,
     required this.store,
     this.activePalette,
+    this.holidays = const HolidayThemes(),
     this.protectionChannel = security.protectionChannel,
   }) : repeatWelcome = const bool.fromEnvironment(
          'DENOTI_REPEAT_WELCOME',
@@ -291,10 +293,12 @@ class Denoti extends StatefulWidget {
     super.key,
     required this.store,
     this.activePalette,
+    this.holidays = const HolidayThemes(),
     this.protectionChannel = security.protectionChannel,
   }) : repeatWelcome = false;
   final bool repeatWelcome;
   final AppPalette? activePalette;
+  final HolidayThemes holidays;
   final MethodChannel protectionChannel;
   final JournalStore store;
 
@@ -337,14 +341,21 @@ class _DenotiState extends State<Denoti> {
     final syncPreferences =
         store.hasSyncEnabled &&
         store.syncCategories.contains(SyncCategory.preferences);
-    return ThemeScope(
-      selected: AppTheme.fromKey(store.themeKey),
-      activePalette: widget.activePalette,
-      onChange: (next) => store.setThemeKey(next.name),
-      localThemeEnabled: local,
-      onLocalThemeChanged: local || syncPreferences
-          ? store.setLocalThemeEnabled
-          : null,
+    return HolidayThemeBuilder(
+      themes: widget.holidays,
+      language: language,
+      builder: (schedule, child) => ThemeScope(
+        selected: AppTheme.fromKey(store.themeKey),
+        activePalette:
+            widget.activePalette ?? widget.holidays.palettes[schedule?.active],
+        holidaySchedule: schedule,
+        onChange: (next) => store.setThemeKey(next.name),
+        localThemeEnabled: local,
+        onLocalThemeChanged: local || syncPreferences
+            ? store.setLocalThemeEnabled
+            : null,
+        child: child,
+      ),
       child: security.ProtectionScope(
         notifier: protection,
         child: LanguageScope(

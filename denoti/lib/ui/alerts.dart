@@ -107,12 +107,17 @@ class AlertSession {
     if (passive && _queuedRefresh != null) return _queuedRefresh!;
     late final Future<TaskAlertReceipt> result;
     result = _queue.then<TaskAlertReceipt>((_) async {
-      if (identical(_queuedRefresh, result)) _queuedRefresh = null;
       var needed = state.value.needed;
       String status;
       DateTime? scheduled;
       try {
-        if (timerSettingsReady != null) await timerSettingsReady;
+        // Fallback alarms can resize the planner queue while iOS returns
+        // timer settings. The pending read already includes that change.
+        try {
+          if (timerSettingsReady != null) await timerSettingsReady;
+        } finally {
+          if (identical(_queuedRefresh, result)) _queuedRefresh = null;
+        }
         final now = DateTime.now();
         if (dayChanged) {
           final rule = store.journalReminder;

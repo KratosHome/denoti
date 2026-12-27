@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import 'build_info.dart';
 import 'data/journal_store.dart';
 import 'l10n/generated/strings.dart';
+import 'startup_trace.dart';
 import 'ui/app_theme.dart';
 import 'ui/theme_picker.dart';
 import 'ui/tabs.dart';
@@ -18,6 +22,7 @@ import 'ui/day_media.dart';
 import 'ui/day_goal.dart';
 import 'ui/emoji_counter.dart';
 import 'ui/insights.dart' show showOlderDrafts;
+import 'ui/journal_loading.dart';
 import 'ui/keyboard_dismiss.dart';
 import 'ui/notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'ui/period_history.dart';
@@ -64,6 +69,9 @@ class _DayPageState extends State<DayPage> {
     fontWeight: FontWeight.w700,
   );
 
+  final _fullDay = ValueNotifier(false);
+  DayWorkSnapshot? _initialWork;
+  DayGoalData? _initialGoals;
   final _creationNotice = GlobalKey();
   final _note = TextEditingController();
   final _entryRevisions = <DateTime, int>{};
@@ -80,6 +88,9 @@ class _DayPageState extends State<DayPage> {
   late List<DateTime> _dates;
   Map<DateTime, int> _noteCounts = const {};
   final _areaNoteCounts = ValueNotifier<Map<String, int>>(const {});
+  Timer? _retry;
+  bool _waitingForRead = false;
+  final _deferredDrafts = <DateTime>{};
   bool _error = false;
   Strings get s => Strings.of(context);
   DateTime get _day => widget.selected;
@@ -93,15 +104,15 @@ class _DayPageState extends State<DayPage> {
     super.initState();
     widget.store.noteDaysRevision.addListener(_refreshNotes);
     widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
-    _readAreaNoteCounts();
     _load();
-    _note.text = _entry.note;
   }
 
   @override
   void dispose() {
+    _retry?.cancel();
     widget.store.noteDaysRevision.removeListener(_refreshNotes);
     widget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
+    _fullDay.dispose();
     _areaNoteCounts.dispose();
     _note.dispose();
     super.dispose();
@@ -115,9 +126,9 @@ class _DayPageState extends State<DayPage> {
       widget.store.noteDaysRevision.addListener(_refreshNotes);
       oldWidget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
       widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
-      _readAreaNoteCounts();
       _drafts.clear();
       _failedWrites.clear();
+      _deferredDrafts.clear();
       _formRevision++;
     }
     if (widget.selected != oldWidget.selected ||
@@ -127,9 +138,10 @@ class _DayPageState extends State<DayPage> {
     if (widget.today != oldWidget.today ||
         widget.store != oldWidget.store ||
         widget.areaRevision != oldWidget.areaRevision) {
-      _load();
+      _load(refreshAreas: widget.store != oldWidget.store);
+    } else if (widget.selected != oldWidget.selected) {
+      _note.text = _entry.note;
     }
-    if (_note.text != _entry.note) _note.text = _entry.note;
   }
 
   void _refreshNotes() => setState(_readNoteCounts);
@@ -150,38 +162,73 @@ class _DayPageState extends State<DayPage> {
     }
   }
 
-  void _load() {
+  Map<DateTime, DaySnapshot> _readDay(bool refreshAreas) {
+    final store = widget.store;
+    final now = widget.today;
+    _areas = store.listAreas();
+    if (refreshAreas) _readAreaNoteCounts();
+    _readNoteCounts();
+    if (!_fullDay.value) {
+      // The next layout mounts offscreen cards. Reuse the reads made here
+      // even if a writer takes the database lock between the two frames.
+      _loadTasks(store.workRevision.value);
+      _initialWork = DayWorkSnapshot.read(
+        store,
+        _day,
+        _areaTasks.values.expand((items) => items.map((item) => item.id)),
+      );
+      List<WeeklyGoal>? goals;
+      try {
+        goals = store.weeklyGoals(now);
+      } on Object {
+        // DayGoalCard keeps its own retry action.
+      }
+      _initialGoals = (goals: goals, areas: _areas);
+    }
+    if (!_areas.contains(_created)) _created = null;
+    _settings = store.trackerSettings;
+    _counterVisible =
+        _settings.counter && _areas.any((a) => a.id == 'love' && a.visible);
+    _periods = _settings.cycle ? store.periods() : const [];
+    final notes = store.readBetween(_dates.first, now);
+    final details = store.readAreasBetween(_dates.first, now);
+    final tracking = store.readTracking(_dates.first, now);
+    final attachments = store.readAttachments(_dates.first, now);
+    _saved = {
+      for (final date in {...notes.keys, ...tracking.keys})
+        date: DaySnapshot(
+          entry: notes[date] ?? (mood: null, note: ''),
+          areas: details[date] ?? const {},
+          tracking: tracking[date] ?? const TrackDay(),
+          attachments: attachments[date] ?? const [],
+        ),
+    };
+    _olderDrafts = store.olderJournalDraftDates(_dates.first);
+    return store.readDrafts(_dates.first, now, forEditing: true);
+  }
+
+  void _load({bool refreshAreas = false, int attempt = 0}) {
+    _retry?.cancel();
+    _waitingForRead = false;
     final now = widget.today;
     _dates = List.generate(
       6,
       (i) => DateTime(now.year, now.month, now.day - 5 + i),
     );
+    void retry() {
+      _retry = Timer(Duration(milliseconds: 50 << attempt), () {
+        setState(() => _load(refreshAreas: true, attempt: attempt + 1));
+      });
+    }
+
     try {
       final store = widget.store;
-      _readNoteCounts();
-      _areas = store.listAreas();
-      if (!_areas.contains(_created)) _created = null;
-      _settings = store.trackerSettings;
-      _counterVisible =
-          _settings.counter && _areas.any((a) => a.id == 'love' && a.visible);
-      _periods = _settings.cycle ? store.periods() : const [];
-      final notes = store.readBetween(_dates.first, now);
-      final details = store.readAreasBetween(_dates.first, now);
-      final tracking = store.readTracking(_dates.first, now);
-      final attachments = store.readAttachments(_dates.first, now);
       final previous = _saved;
+      final stored = store.readSnapshot(
+        () => _readDay(refreshAreas || !_fullDay.value || _error),
+      );
       _entryRevisions.clear();
-      _saved = {
-        for (final date in {...notes.keys, ...tracking.keys})
-          date: DaySnapshot(
-            entry: notes[date] ?? (mood: null, note: ''),
-            areas: details[date] ?? const {},
-            tracking: tracking[date] ?? const TrackDay(),
-            attachments: attachments[date] ?? const [],
-          ),
-      };
-      _olderDrafts = store.olderJournalDraftDates(_dates.first);
-      final stored = store.readDrafts(_dates.first, now, forEditing: true);
+      _deferredDrafts.clear();
       // A failed write is still editable. Never overwrite the user's current
       // text with an older disk copy when returning from settings.
       for (final day in _dates) {
@@ -225,21 +272,40 @@ class _DayPageState extends State<DayPage> {
         }
         if (pending ||
             (draft != null && (retained == null || !draft.sameAs(retained)))) {
-          _persistDraft(day);
+          // A reserved writer allows reads but may still block cleanup.
+          // Recheck the current snapshot on retry, never delete a later edit.
+          store.withoutBusyWait(
+            () => _persistDraft(day, deferBusy: !pending && attempt < 5),
+          );
         }
       }
+      if (_deferredDrafts.isNotEmpty) retry();
       _drafts.removeWhere(
         (date, _) => !_dates.contains(date) && !_failedWrites.containsKey(date),
       );
+      if (_note.text != _entry.note) _note.text = _entry.note;
       _error = false;
-    } on Object {
-      _error = true;
+      if (!_fullDay.value) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _fullDay.value = true;
+          _initialWork = null;
+          _initialGoals = null;
+        });
+      }
+    } on Object catch (error) {
+      if (attempt < 5 && JournalStore.isBusy(error)) {
+        _waitingForRead = true;
+        retry();
+      } else {
+        _error = true;
+      }
     }
   }
 
   // Persist the individual date immediately. iOS can terminate a suspended
   // process without sending another lifecycle callback.
-  void _persistDraft(DateTime date) {
+  void _persistDraft(DateTime date, {bool deferBusy = false}) {
     try {
       final draft = _drafts[date];
       if (draft == null) {
@@ -250,6 +316,10 @@ class _DayPageState extends State<DayPage> {
       }
       _failedWrites.remove(date);
     } on Object catch (error) {
+      if (deferBusy && JournalStore.isBusy(error)) {
+        _deferredDrafts.add(date);
+        return;
+      }
       _failedWrites[date] = JournalStore.isStorageFull(error);
     }
   }
@@ -321,6 +391,8 @@ class _DayPageState extends State<DayPage> {
         // and private tracker. Draft promotion and clearing still need saveDay.
         final entryOnly =
             !_drafts.containsKey(date) &&
+            !_deferredDrafts.contains(date) &&
+            !_failedWrites.containsKey(date) &&
             identical(next.areas, saved.areas) &&
             identical(next.attachments, saved.attachments) &&
             next.tracking == saved.tracking &&
@@ -869,7 +941,7 @@ class _DayPageState extends State<DayPage> {
 
   // One query across all cards. Editing a journal field must not expand
   // every recurrence rule again on each keystroke.
-  List<PlanOccurrence> _tasks(String areaId, int revision) {
+  void _loadTasks(int revision) {
     final key = (widget.store, _day, revision);
     if (_tasksFor != key) {
       _areaTasks = {};
@@ -886,13 +958,11 @@ class _DayPageState extends State<DayPage> {
         _tasksFor = null;
       }
     }
-    return _areaTasks[areaId] ?? const [];
   }
 
-  Widget _areaFields() => Column(
-    key: ValueKey(('areas', _day, _formRevision)),
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
+  List<Widget> _areaFields() {
+    final initialWork = _initialWork;
+    return [
       Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -955,13 +1025,18 @@ class _DayPageState extends State<DayPage> {
                 : AreaCard(
                     day: _day,
                     store: widget.store,
+                    initialWork: initialWork,
                     tasks: ValueListenableBuilder(
                       valueListenable: widget.store.workRevision,
-                      builder: (_, revision, _) => AreaTasks(
-                        store: widget.store,
-                        items: _tasks(area.id, revision),
-                        onOpen: widget.onOpenTask,
-                      ),
+                      builder: (_, revision, _) {
+                        _loadTasks(revision);
+                        return AreaTasks(
+                          store: widget.store,
+                          initialWork: initialWork,
+                          items: _areaTasks[area.id] ?? const [],
+                          onOpen: widget.onOpenTask,
+                        );
+                      },
                     ),
                     area: area,
                     notes: _areaNotes(area, _day),
@@ -1020,12 +1095,13 @@ class _DayPageState extends State<DayPage> {
       DayGoalCard(
         store: widget.store,
         day: widget.today,
+        initial: _initialGoals,
         onGoals: widget.onGoals,
         onChanged: widget.onGoalsChanged,
         revision: (widget.areaRevision, widget.goalRevision),
       ),
-    ],
-  );
+    ];
+  }
 
   bool get _hasIssue => _failedWrites.containsKey(_day) || !_current.valid;
 
@@ -1086,16 +1162,58 @@ class _DayPageState extends State<DayPage> {
     List<Widget> children, {
     required double bottom,
     bool isSide = false,
-  }) => SingleChildScrollView(
-    controller: isSide ? null : widget.scrollController,
-    primary: false,
-    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: EdgeInsets.only(top: isSide ? 7 : 0, bottom: bottom),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
-    ),
-  );
+    bool withAreas = true,
+  }) {
+    final areas = withAreas ? _areaFields() : null;
+    final top = isSide ? 7.0 : 0.0;
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
+        controller: isSide ? null : widget.scrollController,
+        primary: false,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.only(top: top, bottom: bottom),
+        child: ValueListenableBuilder(
+          valueListenable: _fullDay,
+          builder: (context, full, _) {
+            // Measure in column order. A second layout overwrites the same
+            // offset. Restored scroll positions always need the full extent.
+            final offsets = !full && Scrollable.of(context).position.pixels == 0
+                ? <double>[top]
+                : null;
+            Widget section(Widget field) {
+              final i = (offsets?.length ?? 1) - 1;
+              offsets?.add(0);
+              return _DaySection(
+                key: field.key == null ? null : ValueKey(field.key),
+                measure: offsets == null
+                    ? null
+                    : (height) => offsets[i + 1] = offsets[i] + height,
+                child: LayoutBuilder(
+                  builder: (_, _) =>
+                      offsets == null || offsets[i] < viewport.maxHeight
+                      ? field
+                      : const SizedBox.shrink(),
+                ),
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...children.map(section),
+                if (areas != null)
+                  Column(
+                    key: ValueKey(('areas', _day, _formRevision)),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: areas.map(section).toList(),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
 
   Widget _journal(
     bool wide,
@@ -1106,23 +1224,27 @@ class _DayPageState extends State<DayPage> {
   ) {
     final expanded = Expanded(
       key: const ValueKey('journal-scroll'),
-      child: _scroll([
-        if (!pin && !keyboard)
-          Stack(
-            children: [
-              const Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 144,
-                child: JournalLandscape(),
-              ),
-              _header(wide),
-            ],
-          ),
-        _mainFields(wide),
-        if (!wide) ...[const SizedBox(height: 12), _areaFields()],
-      ], bottom: _hasIssue || keyboard ? 18 : nav),
+      child: _scroll(
+        [
+          if (!pin && !keyboard)
+            Stack(
+              children: [
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 144,
+                  child: JournalLandscape(),
+                ),
+                _header(wide),
+              ],
+            ),
+          _mainFields(wide),
+          if (!wide) const SizedBox(height: 12),
+        ],
+        withAreas: !wide,
+        bottom: _hasIssue || keyboard ? 18 : nav,
+      ),
     );
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1151,11 +1273,7 @@ class _DayPageState extends State<DayPage> {
         ] else if (wide) ...[
           const SizedBox(width: 24),
           Expanded(
-            child: _scroll(
-              [_areaFields()],
-              isSide: true,
-              bottom: keyboard ? 18 : nav,
-            ),
+            child: _scroll(const [], isSide: true, bottom: keyboard ? 18 : nav),
           ),
         ],
       ],
@@ -1164,6 +1282,13 @@ class _DayPageState extends State<DayPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_waitingForRead) return const JournalLoading();
+    if (startupTrace != null &&
+        !_error &&
+        widget.active &&
+        (ModalRoute.isCurrentOf(context) ?? true)) {
+      startupTrace?.afterFrame(context, StartupEvent.dayFrame);
+    }
     final keyboard = widget.keyboardVisible;
     // Keep the viewport behind the floating tabs. Only the scroll content
     // needs bottom space for the last control to clear the bar.
@@ -1227,6 +1352,33 @@ class _DayPageState extends State<DayPage> {
         ),
       ],
     );
+  }
+}
+
+class _DaySection extends SingleChildRenderObjectWidget {
+  const _DaySection({super.key, required this.measure, required super.child});
+  final ValueChanged<double>? measure;
+
+  @override
+  _RenderDaySection createRenderObject(BuildContext context) =>
+      _RenderDaySection()..measure = measure;
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderDaySection renderObject,
+  ) {
+    renderObject.measure = measure;
+  }
+}
+
+class _RenderDaySection extends RenderProxyBox {
+  ValueChanged<double>? measure;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    measure?.call(size.height);
   }
 }
 

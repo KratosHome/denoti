@@ -37,6 +37,36 @@ void main() {
     addTearDown(() => store.close());
   });
 
+  test('Initial day data belongs to one store, date and work revision', () {
+    final id = store.addPlan(task(monday, daily: true));
+    final plan = WorkTarget.plan(id, monday);
+    final sub = store.addSubtask(id, monday, title: 'Крок');
+    final next = store.addSubtask(id, tuesday, title: 'Завтра');
+    for (final target in [area, plan, WorkTarget.subtask(sub)]) {
+      store.startWorkTimer(target, now: now);
+    }
+    store.setAreaClosed('sport', monday, true, now: now);
+    final snapshot = DayWorkSnapshot.read(store, now, [
+      for (var i = 1; i <= 400; i++) id + i,
+      id,
+    ]);
+    final other = JournalStore.memory();
+    addTearDown(other.close);
+    expect(snapshot.matches(other, monday), isFalse);
+    expect(snapshot.matches(store, tuesday), isFalse);
+    expect(snapshot.matches(store, monday), isTrue);
+    expect(snapshot.isClosed('sport'), isTrue);
+    expect(snapshot.isClosed('work'), isFalse);
+    expect(snapshot.subtasks(id).single.id, sub);
+    expect(snapshot.timer(WorkTarget.subtask(next)), isNull);
+    for (final target in [area, plan, WorkTarget.subtask(sub)]) {
+      expect(snapshot.timer(target)?.startedAt, now);
+    }
+    store.pauseWorkTimer(area, now: after(1));
+    expect(snapshot.matches(store, monday), isFalse);
+    expect(snapshot.matches(store, null), isFalse);
+  });
+
   test('v15 keeps notes, links and plans, without creating timers', () {
     final id = store.addPlan(task(monday, daily: true));
     final links = NoteLinks(

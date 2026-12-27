@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:denoti/data/journal_store.dart';
@@ -56,6 +57,194 @@ void main() {
     await phone.sync.enable();
     await mac.sync.enable();
   }
+
+  test(
+    'Large restart reconciles offline edits, links and competing writers',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('denoti-archive-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final store = JournalStore.open(dir);
+      addTearDown(store.close);
+      final packets = <JournalRecord>[];
+      JournalSync connect() => store.openSync(
+        profileId: _profile,
+        deviceId: _phone,
+        peers: () => [_mac],
+        seal: (_, _, bytes) async {
+          packets.add(JournalRecord.decode(utf8.decode(bytes)));
+          return Uint8List(40);
+        },
+      );
+      final plan = store.addPlan(
+        PlanDraft(title: 'Task', start: day, minutes: 480),
+      );
+      final links = NoteLinks(
+        days: [day, next],
+        tasks: [(planId: plan, day: null)],
+        areas: ['work'],
+      );
+      final notes = [
+        for (var i = 0; i < 520; i++)
+          store.saveNote(title: 'Note $i', body: 'Saved', links: links),
+      ];
+      var sync = connect();
+      addTearDown(() => sync.close());
+      await sync.enable();
+      final original = {
+        for (final item in packets.where((item) => item.kind == 'note'))
+          item.values()['title']: item.id,
+      };
+      expect(original, hasLength(notes.length));
+      sync.close();
+      packets.clear();
+
+      void edit(JournalStore writer, int index, String body) {
+        final note = notes[index];
+        writer.saveNote(
+          id: note.id,
+          title: note.title,
+          body: body,
+          links: links,
+        );
+      }
+
+      edit(store, 0, 'Offline');
+      store.deleteNote(notes[1].id);
+      store.saveNote(title: 'New', body: 'New offline note', links: links);
+      sync = connect();
+      final first = sync.prepare();
+      expect(sync.prepare(), same(first));
+      await first;
+      expect(packets, hasLength(3));
+      expect(packets.singleWhere((p) => p.deleted).id, original['Note 1']);
+      final edited = packets.singleWhere((p) => p.id == original['Note 0']);
+      expect(edited.values()['body'], 'Offline');
+      expect(edited.values()['days'], '["2026-12-20","2026-12-21"]');
+      expect(packets.any((p) => p.values()['title'] == 'New'), isTrue);
+      packets.clear();
+      sync.close();
+
+      // No time gap is required. Both writes happen before the first await
+      // returns, regardless of how far the background reader has progressed.
+      final other = JournalStore.open(dir);
+      addTearDown(other.close);
+      sync = connect();
+      final checking = sync.prepare();
+      edit(store, 2, 'Local');
+      edit(other, 3, 'External');
+      await checking;
+      expect(
+        packets.map((p) => p.values()['body']),
+        unorderedEquals(['Local', 'External']),
+      );
+      packets.clear();
+      sync.close();
+
+      // A different connection cannot trigger this connection's TEMP triggers.
+      sync = connect();
+      final external = sync.prepare();
+      edit(other, 4, 'Other connection only');
+      await external;
+      expect(packets.single.values()['body'], 'Other connection only');
+      packets.clear();
+      sync.close();
+
+      sync = connect();
+      final cancelled = sync.prepare();
+      sync.close();
+      await cancelled;
+      expect(packets, isEmpty);
+
+      sync = connect();
+      final old = sync.prepare();
+      await sync.disable();
+      edit(store, 5, 'After re-enabling');
+      await sync.enable();
+      await old;
+      expect(
+        packets.where(
+          (record) => record.values()['body'] == 'After re-enabling',
+        ),
+        hasLength(1),
+      );
+      packets.clear();
+      await sync.prepare();
+      expect(packets, isEmpty);
+    },
+  );
+
+  test('Restart distinguishes a note and a plan with the same local ID and sends only offline changes', () async {
+    final dir = Directory.systemTemp.createTempSync('denoti-sync-restart-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+
+    Future<List<JournalRecord>> restart({bool enroll = false}) async {
+      final packets = <JournalRecord>[];
+      final store = JournalStore.open(dir);
+      final sync = store.openSync(
+        profileId: _profile,
+        deviceId: _phone,
+        peers: () => [_mac],
+        seal: (_, _, bytes) async {
+          packets.add(JournalRecord.decode(utf8.decode(bytes)));
+          return Uint8List(40);
+        },
+      );
+      try {
+        if (enroll) await sync.enable();
+        expect(sync.enabled, isTrue);
+        await sync.prepare();
+        return packets;
+      } finally {
+        sync.close();
+        store.close();
+      }
+    }
+
+    final seed = JournalStore.open(dir);
+    final plan = seed.addPlan(
+      PlanDraft(title: 'Task', start: day, minutes: 480),
+    );
+    final note = seed.saveNote(
+      title: 'Note',
+      body: 'Before',
+      links: const NoteLinks(),
+    );
+    seed.save(day, (mood: 3, note: 'Unchanged'));
+    seed.close();
+    expect(note.id, plan);
+    final initial = await restart(enroll: true);
+    expect(
+      initial.map((r) => r.kind),
+      unorderedEquals(['note', 'plan', 'day']),
+    );
+    final original = initial.singleWhere((r) => r.kind == 'note');
+    final task = initial.singleWhere((r) => r.kind == 'plan');
+    expect(original.id, isNot(task.id));
+    expect(await restart(), isEmpty);
+
+    final offline = JournalStore.open(dir);
+    offline.saveNote(
+      id: note.id,
+      title: note.title,
+      body: 'After',
+      links: note.links,
+    );
+    offline.removePlan(offline.plansBetween(day, day).single, onlyThis: false);
+    offline.close();
+
+    final changes = await restart();
+    expect(
+      changes.map((r) => (r.kind, r.id, r.deleted)),
+      unorderedEquals([('note', original.id, false), ('plan', task.id, true)]),
+    );
+    final edited = changes.singleWhere((r) => r.kind == 'note');
+    expect(edited.values()['body'], 'After');
+    expect(
+      edited.heads['title']!.single.id,
+      original.heads['title']!.single.id,
+    );
+    expect(await restart(), isEmpty);
+  });
 
   test(
     'Legacy peers receive area descriptions without daily answers or goals',

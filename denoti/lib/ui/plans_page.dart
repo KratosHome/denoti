@@ -96,6 +96,8 @@ class PlansPage extends StatefulWidget {
     required this.today,
     required this.active,
     required this.areaRevision,
+    this.initialTaskDay,
+    this.initialReminders = false,
     this.alarmSync,
     this.alarmPeers = const {},
   });
@@ -103,6 +105,8 @@ class PlansPage extends StatefulWidget {
   final Map<String, String> alarmPeers;
   final JournalStore store;
   final DateTime today;
+  final DateTime? initialTaskDay;
+  final bool initialReminders;
   final bool active;
   final int areaRevision;
 
@@ -111,7 +115,7 @@ class PlansPage extends StatefulWidget {
 }
 
 class PlansPageState extends State<PlansPage> {
-  late DateTime _selected = widget.today;
+  late DateTime _selected = widget.initialTaskDay ?? widget.today;
   int? _firstWeekday;
   DateTime get _first =>
       _offset(_selected, -((_selected.weekday - _firstWeekday!) % 7));
@@ -143,7 +147,9 @@ class PlansPageState extends State<PlansPage> {
 
   bool _failed = false;
   bool? _completedExpanded;
-  _PlansTab _tab = _PlansTab.tasks;
+  late _PlansTab _tab = widget.initialReminders
+      ? _PlansTab.reminders
+      : _PlansTab.tasks;
   int _revision = 0;
 
   void showReminders() => _showTab(_PlansTab.reminders);

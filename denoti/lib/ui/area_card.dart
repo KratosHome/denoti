@@ -217,9 +217,11 @@ class AreaCard extends StatefulWidget {
     this.notes,
     this.store,
     this.tasks,
+    this.initialWork,
   });
 
   final JournalStore? store;
+  final DayWorkSnapshot? initialWork;
   final Widget? tasks;
   final Area area;
   final DateTime day;
@@ -319,7 +321,11 @@ class _AreaCardState extends State<AreaCard> {
         onClose: () => _setClosed(store, id, day, true),
       ),
       builder: (context, _, open) {
-        if (!store.isAreaClosed(id, day)) return open!;
+        final initial = widget.initialWork;
+        final closed = initial != null && initial.matches(store, day)
+            ? initial.isClosed(id)
+            : store.isAreaClosed(id, day);
+        if (!closed) return open!;
         final s = Strings.of(context);
         return JournalCard(
           child: Tooltip(
@@ -371,6 +377,7 @@ class _AreaCardState extends State<AreaCard> {
         ? null
         : WorkTimerButton(
             store: store,
+            initialWork: widget.initialWork,
             target: WorkTarget.area(id, widget.day),
             title: title,
             areaId: id,

@@ -20,12 +20,12 @@ extension _SyncPreferences on _ExchangeData {
       if (theme != null)
         'theme': {'key': 'theme', 'value': theme}
       else if (previous['theme'] case final row?)
-        'theme': _item(row).values,
+        'theme': _projection(row),
       if (languageNames.containsKey(language) ||
           language == null && previous.containsKey('language'))
         'language': {'key': 'language', 'value': language}
       else if (previous['language'] case final row?)
-        'language': _item(row).values,
+        'language': _projection(row),
     };
   }
 

@@ -257,11 +257,22 @@ class _DayPageState extends State<DayPage> {
             (next.entry.mood != null || next.entry.note.trim().isNotEmpty)) {
           widget.store.save(date, next.entry);
         } else {
+          // A tap may land after sync has written a count but before the
+          // batched refresh. Apply the tap to the latest saved value.
+          final editTracking = next.tracking != saved.tracking;
+          if (editTracking) {
+            final current =
+                widget.store.readTracking(date, date)[date]?.count ?? 0;
+            final shift = current - saved.tracking.count;
+            if (shift != 0) {
+              next = next.copyWith(tracking: next.tracking.adjustCount(shift));
+            }
+          }
           widget.store.saveDay(
             date,
             next.entry,
             next.areas,
-            tracking: next.tracking,
+            tracking: editTracking ? next.tracking : null,
             attachments: next.attachments,
           );
         }

@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.13.0');
+  assert.equal(api.info.version, '1.15.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -224,6 +224,12 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   const counterHeader = paths['/v1/trust']?.get?.parameters?.[6];
   assert.ok(counterHeader && 'name' in counterHeader && counterHeader.name === 'X-Denoti-Counter' &&
     counterHeader.in === 'header' && !counterHeader.required && counterHeader.example === 'v1');
+  const relationshipsHeader = paths['/v1/trust']?.get?.parameters?.[7];
+  assert.ok(relationshipsHeader && 'name' in relationshipsHeader && relationshipsHeader.name === 'X-Denoti-Relationships' &&
+    relationshipsHeader.in === 'header' && !relationshipsHeader.required && relationshipsHeader.example === 'v1');
+  const attachmentsHeader = paths['/v1/trust']?.get?.parameters?.[8];
+  assert.ok(attachmentsHeader && 'name' in attachmentsHeader && attachmentsHeader.name === 'X-Denoti-Attachments' &&
+    attachmentsHeader.in === 'header' && !attachmentsHeader.required && attachmentsHeader.example === 'v1');
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
   const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
@@ -257,6 +263,18 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   }
   assert.ok(!devices({ devices: [{ ...compatible, counter: 1 }] }));
   assert.ok(!devices({ devices: [{ ...compatible, counter: true, emoji: '⭐' }] }));
+  const relationships = { ...compatible, counter: true, relationships: true };
+  assert.ok(devices({ devices: [relationships, { ...relationships, relationships: false }] }));
+  for (const dependency of ['trusted', 'areaEntries', 'goals', 'reminders', 'counter']) {
+    assert.ok(!devices({ devices: [{ ...relationships, [dependency]: false }] }));
+  }
+  assert.ok(!devices({ devices: [{ ...compatible, relationships: true }] }));
+  assert.ok(!devices({ devices: [{ ...relationships, relationships: 'true' }] }));
+  assert.ok(!devices({ devices: [{ ...relationships, count: 3 }] }));
+  assert.ok(devices({ devices: [{ ...entry, trusted: true, attachments: true }, { ...entry, attachments: false }] }));
+  assert.ok(!devices({ devices: [{ ...entry, attachments: true }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, attachments: 'true' }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, attachments: true, filename: 'voice.m4a' }] }));
   assert.ok(!devices({ devices: [{ ...entry, areaEntries: 'true' }] }));
   assert.ok(!devices({ devices: [{ ...entry, accountSync: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, appRules: 1 }] }));

@@ -72,7 +72,7 @@ class StringsDe extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Nach der Anmeldung synchronisiert Denoti Einträge, Änderungen und Löschungen automatisch zwischen Geräten mit demselben Konto.';
+      'Nach der Anmeldung synchronisiert Denoti Einträge, Änderungen und Löschungen automatisch zwischen Geräten mit demselben Konto. Das gilt auch für die Tageswerte des privaten Zählers und Aufgabenverknüpfungen mit „Beziehungen“.';
 
   @override
   String get authUnavailable =>
@@ -236,6 +236,12 @@ class StringsDe extends Strings {
   String get syncAreaQuestion => 'Frage zum Bereich';
 
   @override
+  String get syncCounterValue => 'Tageswert des Zählers';
+
+  @override
+  String get syncRelationshipLink => 'Aufgabenverknüpfung mit „Beziehungen“';
+
+  @override
   String get syncEntry => 'Eintrag';
 
   @override
@@ -247,11 +253,11 @@ class StringsDe extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti synchronisiert bestehende und neue Bereiche, Aufgaben mit Wiederholungen und Teilaufgaben, Textnotizen mit Verknüpfungen, gespeicherte Tagesstimmungen und Texte sowie Timer zwischen verifizierten Geräten. Änderungen und Löschungen werden ebenfalls übertragen.';
+      'Denoti synchronisiert bestehende und neue Bereiche, Aufgaben mit Wiederholungen und Teilaufgaben, Textnotizen mit Verknüpfungen, gespeicherte Tagesstimmungen und Texte sowie Timer zwischen verifizierten Geräten. Änderungen und Löschungen werden ebenfalls übertragen. Kompatible Geräte synchronisieren auch die Einstellungen und Tageswerte des Emoji-Zählers sowie Verknüpfungen von Aufgaben mit „Beziehungen“.';
 
   @override
   String get syncExcluded =>
-      'Entwürfe, Aufnahmen, Zeichnungen, private Tracker, Gesundheitsdaten und Sicherheitseinstellungen bleiben auf diesem Gerät.';
+      'Notizen und andere Einträge im Bereich „Beziehungen“, Zyklusdaten, Entwürfe, Aufnahmen, Zeichnungen, Gesundheitsdaten und Sicherheitseinstellungen bleiben auf diesem Gerät.';
 
   @override
   String get syncWaiting => 'Warten auf Synchronisierung';
@@ -1924,7 +1930,7 @@ class StringsDe extends Strings {
 
   @override
   String get privacyHint =>
-      'Die Daten bleiben auf diesem Gerät und erscheinen weder im Hauptkalender noch in der allgemeinen Statistik. Wenn du einen Tracker ausschaltest, bleibt der Verlauf erhalten.';
+      'Bei aktivierter Synchronisierung werden die Einstellungen und Tageswerte des Zählers zwischen verifizierten Geräten abgeglichen. Zyklusdaten bleiben auf diesem Gerät.';
 
   @override
   String get emojiCounter => 'Emoji-Zähler';
@@ -2219,11 +2225,11 @@ class StringsDe extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'Die Notiz zu „Beziehungen“ erscheint im Tagesbericht. Den Zähler siehst du nur hier und im privaten Verlauf.';
+      'Deine Notiz zu „Beziehungen“ erscheint nur auf diesem Gerät im Tagesbericht. Bei aktivierter Synchronisierung siehst du die Tageswerte des Zählers auch auf deinen anderen verifizierten Geräten.';
 
   @override
   String get privateBoundary =>
-      'Private Einträge bleiben auf diesem Gerät. Sie erscheinen weder im Hauptkalender noch in Berichten oder Vorschlägen und werden nicht synchronisiert. Beim Ausschalten des Trackers bleibt der Verlauf erhalten.';
+      'Bei aktivierter Synchronisierung werden die Einstellungen und Tageswerte des Zählers zwischen verifizierten Geräten abgeglichen. Zyklusdaten bleiben auf diesem Gerät. Private Einträge erscheinen weder im Hauptkalender noch in Statistiken, Berichten oder Vorschlägen. Beim Ausschalten des Trackers bleibt der Verlauf erhalten.';
 
   @override
   String get cycleNoEstimate =>

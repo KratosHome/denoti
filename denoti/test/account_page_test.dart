@@ -156,7 +156,10 @@ class _Trust extends TrustClient {
   bool peerPresent = true, peerUpdated = true, revoked = false, deleted = false;
   int registrations = 0;
   @override
-  Future<List<TrustDevice>> devices(String token) async => [
+  Future<List<TrustDevice>> devices(
+    String token, {
+    bool attachments = false,
+  }) async => [
     ?here,
     if (peerPresent && !revoked)
       TrustDevice(

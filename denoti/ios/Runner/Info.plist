@@ -54,7 +54,7 @@
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Record a voice note to attach to your day. Audio stays on this device.</string>
+	<string>Record a voice note to attach to your day. Audio sync requires separate consent.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Denoti uses Face ID to unlock your journal and confirm changes to its protection settings.</string>
 	<key>NSAlarmKitUsageDescription</key>

@@ -151,6 +151,8 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'snooze' => s.alarmSnooze,
   'ringOn' => s.alarmDevice,
   'enabled' => s.emojiCounter,
+  'linked' => s.syncRelationshipLink,
+  'delta' => s.syncCounterValue,
   'emoji' => s.syncAreaIcon,
   'paused' => s.reminderLabel,
   'morning' => s.journalMorning,
@@ -203,12 +205,16 @@ String _title(Strings s, JournalSync sync, SyncConflict conflict) {
     'goalVersion',
     'goalAlert',
     'planAlert',
+    'relationshipLink',
   }.contains(conflict.kind)) {
     final name = conflict.title.split(' · ');
     final day = conflict.kind == 'goal' ? null : DateTime.tryParse(name.last);
     if (day != null) name.removeLast();
     final title = name.join(' · ').trim();
-    final fallback = conflict.kind == 'planAlert' ? s.tasks : s.dayGoalWeek;
+    final fallback =
+        conflict.kind == 'planAlert' || conflict.kind == 'relationshipLink'
+        ? s.tasks
+        : s.dayGoalWeek;
     return [
       title.isEmpty ? fallback : title,
       if (day != null) DateFormat.yMMMd(s.localeName).format(day),
@@ -293,7 +299,12 @@ String _displayValue(
         return text == '1' ? s.paused : s.active;
       case 'ringOn':
         return text.substring(0, 6).toUpperCase();
-      case 'morning' || 'noon' || 'evening' || 'snooze' || 'enabled':
+      case 'morning' ||
+          'noon' ||
+          'evening' ||
+          'snooze' ||
+          'enabled' ||
+          'linked':
         return text == '1' ? s.settingsOn : s.settingsOff;
       case 'weekdays':
         return weekdays(int.parse(text));

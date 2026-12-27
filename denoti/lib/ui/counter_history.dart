@@ -7,6 +7,7 @@ import 'app_theme.dart';
 import 'area_card.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
+import 'sync_editor.dart';
 
 part 'counter_editor.dart';
 
@@ -69,9 +70,7 @@ Future<void> showCounterHistory(
               ],
             ),
             const SizedBox(height: 12),
-            Flexible(
-              child: _History(store, settings.emoji, onChanged, initialDay),
-            ),
+            Flexible(child: _History(store, onChanged, initialDay)),
           ],
         ),
       ),
@@ -82,11 +81,10 @@ Future<void> showCounterHistory(
 enum _Span { week, month, year }
 
 class _History extends StatefulWidget {
-  const _History(this.store, this.emoji, this.onChanged, this.initialDay);
+  const _History(this.store, this.onChanged, this.initialDay);
   final VoidCallback onChanged;
   final DateTime? initialDay;
   final JournalStore store;
-  final String emoji;
 
   @override
   State<_History> createState() => _HistoryState();
@@ -97,12 +95,28 @@ class _HistoryState extends State<_History> {
   late DateTime _day = widget.initialDay ?? _today;
   _Span _span = _Span.month;
   bool _failed = false;
+  bool _enabled = true;
+  late String _emoji;
   late Map<DateTime, int> _counts, _moods, _drafts;
 
   @override
   void initState() {
     super.initState();
+    syncUpdates(widget.store).addListener(_refresh);
     _read();
+  }
+
+  @override
+  void dispose() {
+    syncUpdates(widget.store).removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    setState(_read);
+    if (!_failed && !_enabled && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.pop(context);
+    }
   }
 
   void _read() {
@@ -111,6 +125,9 @@ class _HistoryState extends State<_History> {
     final yearEnd = DateTime(_day.year + 1, 1, 6);
     final last = yearEnd.isAfter(_today) ? _today : yearEnd;
     try {
+      final settings = widget.store.trackerSettings;
+      _enabled = settings.counter;
+      _emoji = settings.emoji;
       _counts = {
         for (final e in widget.store.readTracking(first, last).entries)
           if (e.value.count > 0) e.key: e.value.count,
@@ -138,15 +155,17 @@ class _HistoryState extends State<_History> {
     });
   }
 
-  Future<void> _edit() async {
+  Future<void> _edit() => withSyncEditor(widget.store, _editDay);
+
+  Future<void> _editDay() async {
     final s = Strings.of(context);
     final store = widget.store;
     final day = _day;
-    final saved = _counts[day] ?? 0;
-    final int value;
+    final int saved, value;
     try {
       if (!store.trackerSettings.counter) return;
-      value = _drafts[day] ?? saved;
+      saved = store.readTracking(day, day)[day]?.count ?? 0;
+      value = store.readDraft(day)?.tracking.count ?? saved;
     } on Object {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(s.readError)));
@@ -163,7 +182,7 @@ class _HistoryState extends State<_History> {
         day: day,
         initial: value,
         hasDraft: value != saved,
-        emoji: widget.emoji,
+        emoji: _emoji,
         onSave: (count) => store.saveCounter(day, count),
       ),
     );
@@ -186,6 +205,7 @@ class _HistoryState extends State<_History> {
         ),
       );
     }
+    if (!_enabled) return const SizedBox.shrink();
     final number = NumberFormat.decimalPattern(s.localeName);
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: 20),
@@ -272,7 +292,7 @@ class _HistoryState extends State<_History> {
           const SizedBox(height: 12),
           Row(
             children: [
-              _metric(s.totalCount, '${widget.emoji} ${number.format(total)}'),
+              _metric(s.totalCount, '$_emoji ${number.format(total)}'),
               _metric(s.activeDays, number.format(counts.length)),
             ],
           ),
@@ -407,9 +427,9 @@ class _HistoryState extends State<_History> {
             title: Text(date.format(_day), style: _title),
             subtitle: Text(
               _drafts.containsKey(_day)
-                  ? '${s.draft} · ${widget.emoji} ×${number.format(_drafts[_day])}'
+                  ? '${s.draft} · $_emoji ×${number.format(_drafts[_day])}'
                   : _counts.containsKey(_day)
-                  ? '${widget.emoji} ×${number.format(_counts[_day])}'
+                  ? '$_emoji ×${number.format(_counts[_day])}'
                   : s.privateNoData,
               style: _drafts.containsKey(_day)
                   ? _caption(context).copyWith(color: context.palette.gold)
@@ -443,7 +463,7 @@ class _HistoryState extends State<_History> {
           ? null
           : [
               if (draft) Strings.of(context).draft,
-              widget.emoji,
+              _emoji,
               number.format(count),
             ].join(' '),
       child: Material(

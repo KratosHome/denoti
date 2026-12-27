@@ -250,6 +250,22 @@ extension _SyncAreaEntries on _ExchangeData {
     return result;
   }
 
+  void removeEmptyEntry(String day) {
+    final orphan = db
+        .select(
+          '''
+        SELECT note FROM entries WHERE day=?1 AND mood IS NULL
+          AND NOT EXISTS(SELECT 1 FROM area_entries WHERE day=?1)
+          AND NOT EXISTS(SELECT 1 FROM attachments WHERE saved_day=?1)
+      ''',
+          [day],
+        )
+        .firstOrNull;
+    if (orphan != null && (orphan['note'] as String).trim().isEmpty) {
+      db.execute('DELETE FROM entries WHERE day=?', [day]);
+    }
+  }
+
   String applyAreaEntry(String? key, JournalFields values, bool removed) {
     final natural = areaEntryKey(values);
     if (key != null && key != natural) throw _badSnapshot;
@@ -263,19 +279,7 @@ extension _SyncAreaEntries on _ExchangeData {
         id,
       ]);
       if (db.updatedRows == 0) return natural;
-      final orphan = db
-          .select(
-            '''
-        SELECT note FROM entries WHERE day=?1 AND mood IS NULL
-          AND NOT EXISTS(SELECT 1 FROM area_entries WHERE day=?1)
-          AND NOT EXISTS(SELECT 1 FROM attachments WHERE saved_day=?1)
-      ''',
-            [day],
-          )
-          .firstOrNull;
-      if (orphan != null && (orphan['note'] as String).trim().isEmpty) {
-        db.execute('DELETE FROM entries WHERE day=?', [day]);
-      }
+      removeEmptyEntry(day);
       return natural;
     }
     final entry = _decodeEntry(id, values);

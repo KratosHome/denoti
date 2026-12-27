@@ -52,6 +52,53 @@ Recurrence _syncRule(List<dynamic> row) {
 }
 
 extension _SyncPlans on _ExchangeData {
+  // Both optional records use the stable plan ID, never SQLite row numbers.
+  // An override can share a date with the start of its series.
+  Map<String, JournalFields> readPlanSlots(
+    String field,
+    String? Function(Row) value,
+  ) {
+    final result = <String, JournalFields>{};
+    for (final row in db.select(
+      '''
+      SELECT i.record_id,s.slot,s.notify_before,s.area_id
+      FROM (
+        SELECT plan_id,'start:' || start AS slot,notify_before,area_id FROM plan_schedules
+        UNION ALL
+        SELECT plan_id,'day:' || day,notify_before,area_id FROM plan_days WHERE title IS NOT NULL
+      ) AS s JOIN sync_items i
+        ON i.scope=? AND i.kind='plan' AND i.local_id=CAST(s.plan_id AS TEXT)
+    ''',
+      [scope],
+    )) {
+      final plan = row['record_id'] as String;
+      final slot = row['slot'] as String;
+      result['$plan:$slot'] = {'plan': plan, 'slot': slot, field: value(row)};
+    }
+    return result;
+  }
+
+  String? inheritedPlanSlot(
+    String kind,
+    _StoredItem? old,
+    JournalFields patch,
+    String child,
+    bool Function(JournalFields) enabled,
+  ) {
+    if (kind != 'plan' || old == null || !patch.containsKey('schedules')) {
+      return null;
+    }
+    final schedules = _planRows(old.values['schedules']);
+    final latest = _planRows(patch['schedules']).last.first;
+    if (schedules.any((row) => row.first == latest)) return null;
+    final previous = schedules.last.first;
+    final prefix = '${old.record.id}:start:';
+    final id = journalId(owner.profileId, child, '$prefix$previous');
+    final prior = _lookup(id);
+    if (prior == null || prior.deleted || !enabled(prior.values)) return null;
+    return '$prefix$latest';
+  }
+
   Row? _knownPlan(String ref) => db.select(
     "SELECT local_id,removed FROM sync_items WHERE scope=? AND kind='plan' AND record_id=?",
     [scope, ref],
@@ -133,13 +180,6 @@ extension _SyncPlans on _ExchangeData {
     final id = row['area_id'] as String?;
     if (id == null || id == 'love' || id == 'cycle') return null;
     return reference('area', id);
-  }
-
-  String? _linkedArea(String? ref, Row? previous) {
-    if (ref == null) return previous?['area_id'] == 'love' ? 'love' : null;
-    final id = local('area', ref);
-    if (id == 'love' || id == 'cycle') throw _badPlan;
-    return id;
   }
 
   // A series is one stable entity. The latest title, time, area and color
@@ -226,6 +266,7 @@ extension _SyncPlans on _ExchangeData {
     Map<String, String?> fields,
     bool deleted, {
     required bool separateAlerts,
+    required bool separateRelationships,
   }) {
     final previousId = localId == null ? null : int.parse(localId);
     if (deleted) {
@@ -273,6 +314,18 @@ extension _SyncPlans on _ExchangeData {
     ]);
     final id = previousId ?? db.lastInsertRowId;
 
+    final relationshipSlots = <String, bool>{};
+    String? linkedArea(String? ref, Row? previous, String slot) {
+      final linked = previous?['area_id'] == 'love';
+      if (separateRelationships && previousId != null) {
+        relationshipSlots[slot] = linked && ref == null;
+      }
+      if (ref == null) return linked ? 'love' : null;
+      final area = local('area', ref);
+      if (area == 'love' || area == 'cycle') throw _badPlan;
+      return area;
+    }
+
     late PlanDraft latest;
     DateTime? previousEnd;
     for (final (index, row) in segments.indexed) {
@@ -291,9 +344,10 @@ extension _SyncPlans on _ExchangeData {
       final draft = PlanDraft(
         title: _syncTitle(last ? fields['title'] : row[9] as String),
         minutes: last ? _planNumber(fields['minutes']) : row[10] as int,
-        areaId: _linkedArea(
+        areaId: linkedArea(
           last ? fields['area'] : row[11] as String?,
-          previous,
+          separateRelationships ? oldSchedules[row[0]] : previous,
+          'start:${row[0]}',
         ),
         color: last
             ? (fields['color'] == null ? null : _planNumber(fields['color']))
@@ -350,13 +404,16 @@ extension _SyncPlans on _ExchangeData {
           skipped,
           override ? _syncTitle(row[3] as String) : null,
           override ? row[4] as int : null,
-          override ? _linkedArea(row[5] as String?, old) : null,
+          override ? linkedArea(row[5] as String?, old, 'day:$key') : null,
           override ? (old?['notify_before']) : null,
         ],
       );
       if (color != null) store._writePlanColor(id, key, color, single: true);
     }
     if (previousId != null) {
+      if (separateRelationships) {
+        projectRelationshipSlots(reference('plan', '$id'), relationshipSlots);
+      }
       // Removing a final one-off exposes older history rather than moving
       // its work backwards onto the preceding segment.
       final moved = oldSchedules.containsKey(JournalStore._key(latest.start))

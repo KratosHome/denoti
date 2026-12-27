@@ -40,6 +40,8 @@ TrustDevice _peer(
   bool reminders = false,
   bool alarms = false,
   bool counter = false,
+  bool relationships = false,
+  bool attachments = false,
   bool accountSync = false,
 }) => TrustDevice(
   id: _there,
@@ -52,6 +54,8 @@ TrustDevice _peer(
   reminders: reminders,
   alarms: alarms,
   counter: counter,
+  relationships: relationships,
+  attachments: attachments,
   accountSync: accountSync,
 );
 
@@ -100,6 +104,8 @@ class _Api extends TrustClient {
   TrustDevice? peer;
   AuthResult nextGrant = _grant(rotated: true);
   Completer<void>? barrier;
+  Completer<void>? rosterBarrier;
+  final advertised = <bool>[];
 
   @override
   Future<void> enroll(String token, String publicKey) async {
@@ -115,7 +121,12 @@ class _Api extends TrustClient {
   }
 
   @override
-  Future<List<TrustDevice>> devices(String token) async {
+  Future<List<TrustDevice>> devices(
+    String token, {
+    bool attachments = false,
+  }) async {
+    advertised.add(attachments);
+    if (rosterBarrier != null) await rosterBarrier!.future;
     if (offline) throw AuthFailure.unavailable;
     return [
       if (publicKey != null && !revoked)
@@ -517,13 +528,14 @@ void main() {
   );
 
   test(
-    'Alarm and counter support follow independent verified upgrades offline',
+    'Verified feature upgrades and downgrades survive offline restoration',
     () async {
       final key = (await DeviceKeys.generate()).publicKey;
       TrustDevice device({
         bool reminders = true,
         bool alarms = true,
         bool counter = true,
+        bool relationships = true,
       }) => _peer(
         key,
         areaEntries: true,
@@ -531,17 +543,22 @@ void main() {
         reminders: reminders,
         alarms: alarms,
         counter: counter,
+        relationships: relationships,
       );
       final peer = api.peer = device();
       await current.enroll();
       expect(current.supportsAlarms(_there), isFalse);
       expect(current.supportsCounter(_there), isFalse);
+      expect(current.supportsRelationships(_there), isFalse);
       await current.confirm(peer, await current.comparison(peer));
       expect(current.supportsAlarms(_here), isFalse);
       expect(current.supportsCounter(_here), isFalse);
+      expect(current.supportsRelationships(_here), isFalse);
       for (final next in [
         device(alarms: false, counter: false),
         device(alarms: false),
+        device(),
+        device(relationships: false),
         device(),
         device(counter: false),
         device(),
@@ -559,12 +576,78 @@ void main() {
             client.supportsCounter(_there),
             next.reminders && next.counter,
           );
+          expect(
+            client.supportsRelationships(_there),
+            next.reminders && next.counter && next.relationships,
+          );
         }
       }
       await current.revoke(peer);
       expect(current.supportsAlarms(_there), isFalse);
       expect(current.supportsCounter(_there), isFalse);
+      expect(current.supportsRelationships(_there), isFalse);
       expect(await session().restoreForQueue(), isFalse);
+    },
+  );
+
+  test(
+    'Attachment consent is never restored from the approved key cache',
+    () async {
+      final key = await pair();
+      api.peer = _peer(key.publicKey, attachments: true);
+      expect(api.advertised, everyElement(isFalse));
+      current.setAttachmentsEnabled(true);
+      expect(current.supportsAttachments(_there), isFalse);
+      final original = vault.data;
+      await current.refreshDevices();
+      expect(api.advertised.last, isTrue);
+      expect(current.supportsAttachments(_there), isTrue);
+      expect(current.supportsAttachments(_here), isFalse);
+      expect(current.supportsRelationships(_there), isFalse);
+      expect(vault.data, original);
+      final data = jsonDecode(vault.data!);
+      data['approved'].single['attachments'] = true;
+      vault.data = jsonEncode(data);
+      final restored = session();
+      expect(await restored.restoreForQueue(), isTrue);
+      restored.setAttachmentsEnabled(true);
+      expect(restored.supportsAttachments(_there), isFalse);
+      await restored.restore();
+      expect(restored.supportsAttachments(_there), isFalse);
+      await restored.refreshDevices();
+      expect(api.advertised.last, isTrue);
+      expect(restored.supportsAttachments(_there), isTrue);
+      api.peer = _peer(key.publicKey);
+      await restored.refreshDevices();
+      expect(restored.supportsAttachments(_there), isFalse);
+      expect(restored.verifiedPeerIds, [_there]);
+    },
+  );
+
+  test(
+    'A late list cannot re-enable attachments or suppress a newer choice',
+    () async {
+      final key = await pair();
+      api.peer = _peer(key.publicKey, attachments: true);
+      current.setAttachmentsEnabled(true);
+      await current.refreshDevices();
+      expect(current.supportsAttachments(_there), isTrue);
+      api.advertised.clear();
+      api.rosterBarrier = Completer<void>();
+      final active = current.refreshDevices();
+      current.setAttachmentsEnabled(false);
+      expect(current.supportsAttachments(_there), isFalse);
+      final withdrawn = current.refreshDevices();
+      api.rosterBarrier!.complete();
+      await Future.wait([active, withdrawn]);
+      expect(api.advertised, [true, false]);
+      expect(current.supportsAttachments(_there), isFalse);
+      current.setAttachmentsEnabled(true);
+      expect(current.supportsAttachments(_there), isFalse);
+      await current.refreshDevices();
+      expect(current.supportsAttachments(_there), isTrue);
+      await current.revoke(api.peer!);
+      expect(current.supportsAttachments(_there), isFalse);
     },
   );
 
@@ -579,6 +662,7 @@ void main() {
       reminders: true,
       alarms: true,
       counter: true,
+      relationships: true,
     );
     vault.readOnly = true;
     await expectLater(
@@ -591,6 +675,7 @@ void main() {
     expect(current.supportsReminders(_there), isFalse);
     expect(current.supportsAlarms(_there), isFalse);
     expect(current.supportsCounter(_there), isFalse);
+    expect(current.supportsRelationships(_there), isFalse);
     final offline = session();
     expect(await offline.restoreForQueue(), isTrue);
     expect(offline.supportsAppRules(_there), isFalse);
@@ -599,6 +684,7 @@ void main() {
     expect(offline.supportsReminders(_there), isFalse);
     expect(offline.supportsAlarms(_there), isFalse);
     expect(offline.supportsCounter(_there), isFalse);
+    expect(offline.supportsRelationships(_there), isFalse);
     vault.readOnly = false;
     await current.refreshDevices();
     expect(current.supportsAppRules(_there), isTrue);
@@ -607,6 +693,7 @@ void main() {
     expect(current.supportsReminders(_there), isTrue);
     expect(current.supportsAlarms(_there), isTrue);
     expect(current.supportsCounter(_there), isTrue);
+    expect(current.supportsRelationships(_there), isTrue);
   });
 
   test('pending device or legacy pins never imply offline approval', () async {

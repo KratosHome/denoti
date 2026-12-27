@@ -70,7 +70,7 @@ class StringsKo extends Strings {
 
   @override
   String get authLocalInfo =>
-      '로그인하면 Denoti가 같은 계정의 기기 간에 기록과 수정 및 삭제 사항을 자동으로 동기화합니다.';
+      '로그인하면 Denoti가 같은 계정의 기기 간에 기록과 수정 및 삭제 사항을 자동으로 동기화합니다. 비공개 카운터의 날짜별 값과 ‘인간관계’ 영역에 연결한 작업 정보도 포함됩니다.';
 
   @override
   String get authUnavailable => '이 버전에는 아직 로그인이 설정되어 있지 않아요.';
@@ -220,6 +220,12 @@ class StringsKo extends Strings {
   String get syncAreaQuestion => '영역 질문';
 
   @override
+  String get syncCounterValue => '날짜별 카운터 값';
+
+  @override
+  String get syncRelationshipLink => '작업과 ‘인간관계’ 연결';
+
+  @override
   String get syncEntry => '기록';
 
   @override
@@ -231,11 +237,11 @@ class StringsKo extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti는 기존 및 새 영역, 반복 설정과 하위 작업을 포함한 작업, 텍스트 메모와 링크, 저장한 일일 기분과 글, 타이머를 인증된 기기 간에 동기화합니다. 수정 및 삭제도 동기화됩니다.';
+      'Denoti는 기존 및 새 영역, 반복 설정과 하위 작업을 포함한 작업, 텍스트 메모와 링크, 저장한 일일 기분과 글, 타이머를 인증된 기기 간에 동기화합니다. 수정 및 삭제도 동기화됩니다. 지원되는 기기에서는 이모지 카운터 설정과 날짜별 값, 작업과 ‘인간관계’ 영역의 연결도 동기화돼요.';
 
   @override
   String get syncExcluded =>
-      '초안, 녹음, 그림, 비공개 추적 기록, 건강 데이터와 보안 설정은 이 기기에만 남습니다.';
+      '‘인간관계’ 영역의 메모와 기타 기록, 생리 주기 데이터, 초안, 녹음, 그림, 건강 데이터와 보안 설정은 이 기기에만 남아요.';
 
   @override
   String get syncWaiting => '동기화 대기 중';
@@ -1829,7 +1835,7 @@ class StringsKo extends Strings {
 
   @override
   String get privacyHint =>
-      '이 기기에만 저장되며 기본 달력과 통계에는 표시되지 않아요. 기록 기능을 꺼도 이전 기록은 남아요.';
+      '동기화를 켜면 인증된 기기 간에 카운터 설정과 날짜별 값이 동기화돼요. 생리 주기 데이터는 이 기기에만 남아요.';
 
   @override
   String get emojiCounter => '이모지 카운터';
@@ -2113,11 +2119,11 @@ class StringsKo extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      '‘인간관계’ 메모는 일일 보고서에 표시돼요. 카운터는 여기와 비공개 기록 내역에서만 볼 수 있어요.';
+      '‘인간관계’ 메모는 이 기기의 일일 보고서에만 표시돼요. 동기화를 켜면 다른 인증된 기기에서도 날짜별 카운터 값을 볼 수 있어요.';
 
   @override
   String get privateBoundary =>
-      '비공개 표시는 이 기기에만 저장돼요. 기본 달력과 보고서, 추천에 반영되지 않고 동기화되지도 않아요. 기록 기능을 꺼도 내역은 남아요.';
+      '동기화를 켜면 인증된 기기 간에 카운터 설정과 날짜별 값이 동기화돼요. 생리 주기 데이터는 이 기기에만 남아요. 비공개 표시는 기본 달력, 통계, 보고서, 추천에 반영되지 않아요. 기록 기능을 꺼도 내역은 남아요.';
 
   @override
   String get cycleNoEstimate =>

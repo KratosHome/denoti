@@ -72,7 +72,7 @@ class StringsPl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Po zalogowaniu Denoti automatycznie synchronizuje wpisy, zmiany i usunięcia między urządzeniami na tym samym koncie.';
+      'Po zalogowaniu Denoti automatycznie synchronizuje wpisy, zmiany i usunięcia między urządzeniami na tym samym koncie. Obejmuje to także dzienne wartości prywatnego licznika i powiązania zadań z obszarem „Relacje”.';
 
   @override
   String get authUnavailable =>
@@ -234,6 +234,12 @@ class StringsPl extends Strings {
   String get syncAreaQuestion => 'Pytanie dotyczące sfery';
 
   @override
+  String get syncCounterValue => 'Dzienna wartość licznika';
+
+  @override
+  String get syncRelationshipLink => 'Powiązanie zadania z obszarem „Relacje”';
+
+  @override
   String get syncEntry => 'Wpis';
 
   @override
@@ -245,11 +251,11 @@ class StringsPl extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti zsynchronizuje na zweryfikowanych urządzeniach obecne i nowe obszary, zadania z powtórzeniami i podzadaniami, notatki tekstowe z powiązaniami, zapisany nastrój i tekst dnia oraz minutniki. Zmiany i usunięcia też będą synchronizowane.';
+      'Denoti zsynchronizuje na zweryfikowanych urządzeniach obecne i nowe obszary, zadania z powtórzeniami i podzadaniami, notatki tekstowe z powiązaniami, zapisany nastrój i tekst dnia oraz minutniki. Zmiany i usunięcia też będą synchronizowane. Zgodne urządzenia synchronizują też ustawienia i dzienne wartości licznika z emoji oraz powiązania zadań z obszarem „Relacje”.';
 
   @override
   String get syncExcluded =>
-      'Szkice, nagrania, rysunki, prywatne rejestry, dane zdrowotne i ustawienia zabezpieczeń pozostaną na tym urządzeniu.';
+      'Notatki i inne wpisy w obszarze „Relacje”, dane cyklu, szkice, nagrania, rysunki, dane zdrowotne i ustawienia zabezpieczeń pozostają na tym urządzeniu.';
 
   @override
   String get syncWaiting => 'Oczekiwanie na synchronizację';
@@ -1910,7 +1916,7 @@ class StringsPl extends Strings {
 
   @override
   String get privacyHint =>
-      'Dane pozostają tylko na tym urządzeniu. Nie widać ich w głównym kalendarzu ani w ogólnych statystykach. Po wyłączeniu rejestru historia zostaje zachowana.';
+      'Gdy synchronizacja jest włączona, zweryfikowane urządzenia wymieniają ustawienia i dzienne wartości licznika. Dane cyklu pozostają na tym urządzeniu.';
 
   @override
   String get emojiCounter => 'Licznik z emoji';
@@ -2205,11 +2211,11 @@ class StringsPl extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'Notatka ze sfery „Relacje” pojawia się w podsumowaniu dnia. Licznik widać tylko tutaj i w prywatnej historii.';
+      'Notatka z obszaru „Relacje” pojawia się w podsumowaniu dnia tylko na tym urządzeniu. Po włączeniu synchronizacji dzienne wartości licznika zobaczysz też na pozostałych zweryfikowanych urządzeniach.';
 
   @override
   String get privateBoundary =>
-      'Prywatne wpisy pozostają na tym urządzeniu. Nie trafiają do głównego kalendarza, podsumowań ani sugestii i nie są synchronizowane. Wyłączenie rejestru nie usuwa historii.';
+      'Gdy synchronizacja jest włączona, zweryfikowane urządzenia wymieniają ustawienia i dzienne wartości licznika. Dane cyklu pozostają na tym urządzeniu. Prywatne wpisy nie trafiają do głównego kalendarza, statystyk, podsumowań ani sugestii. Wyłączenie rejestru nie usuwa historii.';
 
   @override
   String get cycleNoEstimate =>

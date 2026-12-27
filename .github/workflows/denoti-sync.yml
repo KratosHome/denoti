@@ -8,6 +8,7 @@ on:
       - docs/sync-coverage.md
       - backend/**
       - denoti/lib/build_info.dart
+      - denoti/lib/day_page.dart
       - denoti/lib/main.dart
       - denoti/lib/private_diagnostics.dart
       - denoti/lib/sync/**
@@ -85,6 +86,7 @@ jobs:
           test/journal_record_test.dart test/journal_delivery_test.dart
           test/sync_coverage_test.dart test/sync_area_entries_test.dart test/sync_goals_test.dart
           test/sync_reminders_test.dart test/sync_reminder_conflicts_test.dart
+          test/sync_counter_values_test.dart test/sync_relationship_links_test.dart
           test/sync_alarms_test.dart test/sync_counter_test.dart test/alarm_store_test.dart test/alarm_schedule_test.dart
           test/alarm_session_test.dart test/alarm_reconcile_test.dart test/alarm_signal_test.dart
           test/alarm_devices_test.dart test/alarm_flow_test.dart

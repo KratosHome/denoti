@@ -73,7 +73,7 @@ class StringsTr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Oturum açtığınızda Denoti, aynı hesaba bağlı cihazlar arasında kayıtları, değişiklikleri ve silme işlemlerini otomatik olarak eşitler.';
+      'Oturum açtığınızda Denoti, aynı hesaba bağlı cihazlar arasında kayıtları, değişiklikleri ve silme işlemlerini otomatik olarak eşitler. Buna özel sayacın günlük değerleri ve görevlerin “İlişkiler” alanıyla bağlantıları da dahildir.';
 
   @override
   String get authUnavailable =>
@@ -234,6 +234,12 @@ class StringsTr extends Strings {
   String get syncAreaQuestion => 'Alan sorusu';
 
   @override
+  String get syncCounterValue => 'Günlük sayaç değeri';
+
+  @override
+  String get syncRelationshipLink => 'Görevin “İlişkiler” ile bağlantısı';
+
+  @override
   String get syncEntry => 'Kayıt';
 
   @override
@@ -245,11 +251,11 @@ class StringsTr extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti, mevcut ve yeni alanları, tekrarlanan görevleri ve alt görevleri, bağlantılı metin notlarını, kaydedilen günlük ruh hâlini ve metni ve zamanlayıcıları doğrulanmış cihazlar arasında eşzamanlar. Düzenlemeler ve silmeler de eşzamanlanır.';
+      'Denoti, mevcut ve yeni alanları, tekrarlanan görevleri ve alt görevleri, bağlantılı metin notlarını, kaydedilen günlük ruh hâlini ve metni ve zamanlayıcıları doğrulanmış cihazlar arasında eşzamanlar. Düzenlemeler ve silmeler de eşzamanlanır. Uyumlu cihazlarda emojili sayacın ayarları ve günlük değerleri ile görevlerin “İlişkiler” alanıyla bağlantıları da eşzamanlanır.';
 
   @override
   String get syncExcluded =>
-      'Taslaklar, ses kayıtları, çizimler, özel takipler, sağlık verileri ve güvenlik ayarları bu cihazda kalır.';
+      '“İlişkiler” alanındaki notlar ve diğer kayıtlar, adet döngüsü verileri, taslaklar, ses kayıtları, çizimler, sağlık verileri ve güvenlik ayarları bu cihazda kalır.';
 
   @override
   String get syncWaiting => 'Eşitleme bekleniyor';
@@ -1901,7 +1907,7 @@ class StringsTr extends Strings {
 
   @override
   String get privacyHint =>
-      'Veriler yalnızca bu cihazda saklanır. Ana takvimde ve genel istatistiklerde görünmez. Takibi kapattığında geçmişin korunur.';
+      'Eşzamanlama açıkken sayacın ayarları ve günlük değerleri doğrulanmış cihazlar arasında paylaşılır. Adet döngüsü verileri bu cihazda kalır.';
 
   @override
   String get emojiCounter => 'Emojili sayaç';
@@ -2195,11 +2201,11 @@ class StringsTr extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      '“İlişkiler” notu günün raporunda yer alır. Sayacı yalnızca burada ve özel geçmişinde görebilirsin.';
+      '“İlişkiler” notu yalnızca bu cihazdaki günlük raporda görünür. Eşzamanlama açıkken günlük sayaç değerlerini doğrulanmış diğer cihazlarında da görebilirsin.';
 
   @override
   String get privateBoundary =>
-      'Özel kayıtlar bu cihazda kalır. Ana takvimde, raporlarda ve önerilerde görünmez, eşitlenmez. Takibi kapattığında geçmişin korunur.';
+      'Eşzamanlama açıkken sayacın ayarları ve günlük değerleri doğrulanmış cihazlar arasında paylaşılır. Adet döngüsü verileri bu cihazda kalır. Özel kayıtlar ana takvimde, istatistiklerde, raporlarda ve önerilerde görünmez. Takibi kapattığında geçmişin korunur.';
 
   @override
   String get cycleNoEstimate =>

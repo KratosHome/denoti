@@ -726,7 +726,16 @@ void main() {
           ..setTrackerSettings(
             const TrackerSettings(counter: true, cycle: true, emoji: '🍒'),
           )
-          ..saveCounter(privateDay, 3);
+          ..saveCounter(privateDay, 3)
+          ..saveCycleDay(privateDay, const TrackDay(flow: 1))
+          ..addPlan(
+            PlanDraft(
+              title: 'Tickets',
+              start: privateDay,
+              minutes: 600,
+              areaId: 'love',
+            ),
+          );
         final alarm = desktop.store.addAlarm(
           AlarmDraft(
             title: 'Wake up',
@@ -774,6 +783,16 @@ void main() {
               desktop.store.reminders().isNotEmpty &&
               phone.store.alarms().isNotEmpty &&
               phone.store.trackerSettings.counter &&
+              phone.store
+                      .readTracking(privateDay, privateDay)[privateDay]
+                      ?.count ==
+                  3 &&
+              phone.store
+                      .plansBetween(privateDay, privateDay)
+                      .firstOrNull
+                      ?.plan
+                      .areaId ==
+                  'love' &&
               phone.store.plansBetween(day, day).length == 2,
         );
         expect(phone.sync.diagnosticCounts.live['counterSettings'], 1);
@@ -781,7 +800,13 @@ void main() {
           phone.store.trackerSettings,
           const TrackerSettings(counter: true, emoji: '🍒'),
         );
-        expect(phone.store.readTracking(privateDay, privateDay), isEmpty);
+        expect(phone.store.readTracking(privateDay, privateDay), {
+          privateDay: const TrackDay(count: 3),
+        });
+        expect(
+          phone.store.plansBetween(privateDay, privateDay).single.plan.title,
+          'Tickets',
+        );
         final silentCopy = phone.store.alarms().single;
         expect(silentCopy.draft.minutes, 420);
         expect(silentCopy.draft.sound, isNull);

@@ -68,7 +68,8 @@ class StringsZh extends Strings {
   String get authLocal => '本地模式';
 
   @override
-  String get authLocalInfo => '登录后，Denoti 会自动在同一账号的设备之间同步记录、修改和删除操作。';
+  String get authLocalInfo =>
+      '登录后，Denoti 会自动在同一账号的设备之间同步记录、修改和删除操作。同步内容包括私密计数器的每日计数以及任务与“人际关系”的关联。';
 
   @override
   String get authUnavailable => '此版本尚未配置登录功能。';
@@ -215,6 +216,12 @@ class StringsZh extends Strings {
   String get syncAreaQuestion => '分类问题';
 
   @override
+  String get syncCounterValue => '每日计数';
+
+  @override
+  String get syncRelationshipLink => '任务与“人际关系”的关联';
+
+  @override
   String get syncEntry => '记录';
 
   @override
@@ -226,10 +233,11 @@ class StringsZh extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti 将在已验证的设备间同步已有和新增的领域、任务及其重复设置和子任务、文字笔记及关联、已保存的每日心情和文字，以及计时器。编辑和删除也会同步。';
+      'Denoti 将在已验证的设备间同步已有和新增的领域、任务及其重复设置和子任务、文字笔记及关联、已保存的每日心情和文字，以及计时器。编辑和删除也会同步。支持此功能的设备还会同步表情计数器的设置、每日计数以及任务与“人际关系”领域的关联。';
 
   @override
-  String get syncExcluded => '草稿、录音、绘画、私人追踪记录、健康数据和安全设置仅保留在此设备上。';
+  String get syncExcluded =>
+      '“人际关系”领域的笔记和其他记录、生理周期数据、草稿、录音、绘画、健康数据和安全设置仅保留在此设备上。';
 
   @override
   String get syncWaiting => '等待同步';
@@ -1805,7 +1813,7 @@ class StringsZh extends Strings {
   String get privateTrackers => '私密记录';
 
   @override
-  String get privacyHint => '数据仅保存在这台设备上，不会显示在主日历和常规统计中。关闭记录功能后，历史记录仍会保留。';
+  String get privacyHint => '开启同步后，计数器设置和每日计数会在已验证的设备间同步。生理周期数据仅保留在此设备上。';
 
   @override
   String get emojiCounter => '表情计数器';
@@ -2087,11 +2095,12 @@ class StringsZh extends Strings {
   String get areaGood => '不错';
 
   @override
-  String get relationshipPrivacy => '“人际关系”中的笔记会出现在当日报告中。计数器仅在此处和私密历史记录中显示。';
+  String get relationshipPrivacy =>
+      '“人际关系”中的笔记仅在此设备的当日报告中显示。开启同步后，你也能在其他已验证的设备上查看每日计数。';
 
   @override
   String get privateBoundary =>
-      '私密标记仅保存在这台设备上，不会出现在主日历、报告或建议中，也不会同步。关闭记录功能后，历史记录仍会保留。';
+      '开启同步后，计数器设置和每日计数会在已验证的设备间同步。生理周期数据仅保留在此设备上。私密标记不会出现在主日历、统计、报告或建议中。关闭记录功能后，历史记录仍会保留。';
 
   @override
   String get cycleNoEstimate => '请输入月经开始日期和平时的周期天数，或记录四次月经开始日期，即可查看预测。';

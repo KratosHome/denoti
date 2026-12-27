@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.13.0
+  version: 1.15.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -318,6 +318,14 @@ paths:
         та X-Denoti-Counter зі значенням v1 незалежно від будильників.
         Без них сервер пропускає поле counter і скидає оголошення підтримки
         формату. Поле counter позначає лише сумісність клієнта.
+        Для значень лічильника за день і прив’язок задач до сфери «Стосунки»
+        до чотирьох заголовків лічильника додається X-Denoti-Relationships
+        зі значенням v1. Без повного набору сервер пропускає поле relationships
+        і скидає відповідну ознаку поточного пристрою.
+        Для вкладень потрібна окрема локальна згода. Лише за наявності
+        згоди клієнт надсилає X-Denoti-Attachments зі значенням v1 незалежно
+        від інших форматів. Без цього заголовка або з іншим значенням
+        сервер скидає оголошення поточного пристрою й пропускає поле attachments.
         Кожна ознака належить конкретному профілю, пристрою та відкритому ключу.
         Оголошення в пам’яті діють до 30 днів, витіснення або
         перезапуску сервера. Наступний GET відновлює власне оголошення.
@@ -354,6 +362,16 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Counter
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Relationships
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Attachments
           required: false
           schema: { type: string }
           example: v1
@@ -934,6 +952,17 @@ components:
                 then:
                   properties: { reminders: { const: true } }
                   required: [reminders]
+              - if:
+                  properties: { relationships: { const: true } }
+                  required: [relationships]
+                then:
+                  properties: { counter: { const: true } }
+                  required: [counter]
+              - if:
+                  properties: { attachments: { const: true } }
+                  required: [attachments]
+                then:
+                  properties: { trusted: { const: true } }
             properties:
               id: { $ref: '#/components/schemas/Id' }
               platform: { $ref: '#/components/schemas/Platform' }
@@ -962,6 +991,12 @@ components:
               counter:
                 type: boolean
                 description: Довірений пристрій підтримує формат налаштувань лічильника. Поле доступне лише із заголовками X-Denoti-Counter, X-Denoti-Reminders, X-Denoti-Goals та X-Denoti-Area-Entries зі значенням v1.
+              relationships:
+                type: boolean
+                description: Довірений пристрій підтримує значення лічильника за день і прив’язки задач до сфери «Стосунки». Поле доступне лише із заголовками X-Denoti-Relationships, X-Denoti-Counter, X-Denoti-Reminders, X-Denoti-Goals та X-Denoti-Area-Entries зі значенням v1.
+              attachments:
+                type: boolean
+                description: Довірений пристрій оголосив згоду на обмін вкладеннями для поточного ключа. Поле доступне лише із заголовком X-Denoti-Attachments зі значенням v1.
       examples:
         - devices: []
         - devices:

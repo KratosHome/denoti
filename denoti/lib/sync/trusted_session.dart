@@ -49,6 +49,9 @@ class TrustedSession {
   bool _needsUnlock = false;
   bool get needsUnlock => _needsUnlock;
   int _generation = 0;
+  bool _attachmentsEnabled = false;
+  int _attachmentRevision = 0;
+  int? _listedAttachmentRevision;
 
   AuthResult get _active => _grant ?? (throw AuthFailure.unauthorized);
   String get _token => _active.token!;
@@ -69,6 +72,23 @@ class TrustedSession {
       supportsReminders(peer) && _readyQueue?.approved[peer]?.alarms == true;
   bool supportsCounter(String peer) =>
       supportsReminders(peer) && _readyQueue?.approved[peer]?.counter == true;
+  bool supportsRelationships(String peer) =>
+      supportsCounter(peer) &&
+      _readyQueue?.approved[peer]?.relationships == true;
+
+  // Consent comes from this journal, never from the saved device roster.
+  // An older GET must not re-enable a peer after a quick off/on transition.
+  void setAttachmentsEnabled(bool value) {
+    if (_attachmentsEnabled == value) return;
+    _attachmentsEnabled = value;
+    _attachmentRevision++;
+  }
+
+  bool supportsAttachments(String peer) =>
+      _attachmentsEnabled &&
+      _listedAttachmentRevision == _attachmentRevision &&
+      _readyQueue?.approved[peer]?.attachments == true;
+
   TrustDevice? get current =>
       _devices.where((d) => d.id == deviceId).firstOrNull;
   bool get enrolled => _keys != null;
@@ -86,6 +106,11 @@ class TrustedSession {
       _devices.any((d) => d.id == peer.id && d.publicKey == peer.publicKey);
 
   void begin(AuthResult grant) {
+    if ((_queue?.profileId ?? _grant?.profileId) != grant.profileId ||
+        (_queue?.deviceId ?? _grant?.deviceId) != grant.deviceId) {
+      setAttachmentsEnabled(false);
+    }
+    _listedAttachmentRevision = null;
     _generation++;
     _queue = null;
     _allowLocalRestore = false;
@@ -160,6 +185,7 @@ class TrustedSession {
                 if (peer.reminders) 'reminders': true,
                 if (peer.alarms) 'alarms': true,
                 if (peer.counter) 'counter': true,
+                if (peer.relationships) 'relationships': true,
               },
           ],
           if (_refresh != null)
@@ -230,6 +256,7 @@ class TrustedSession {
             reminders: entry['reminders'] as bool? ?? false,
             alarms: entry['alarms'] as bool? ?? false,
             counter: entry['counter'] as bool? ?? false,
+            relationships: entry['relationships'] as bool? ?? false,
           );
         }
       }
@@ -427,16 +454,28 @@ class TrustedSession {
   // Only one request may issue the initial refresh credential.
   Future<void> refreshDevices() {
     final generation = _generation;
-    return _listing ??= _refreshDevices().whenComplete(() {
+    return _listing ??= _refreshForCurrentConsent().whenComplete(() {
       if (generation == _generation) _listing = null;
     });
+  }
+
+  Future<void> _refreshForCurrentConsent() async {
+    final generation = _generation;
+    while (generation == _generation) {
+      final revision = _attachmentRevision;
+      await _refreshDevices();
+      if (generation != _generation) throw AuthFailure.unauthorized;
+      if (revision != _attachmentRevision) continue;
+      _listedAttachmentRevision = revision;
+      return;
+    }
   }
 
   Future<void> _refreshDevices() async {
     final grant = _active;
     late final List<TrustDevice> devices;
     try {
-      devices = await api.devices(_token);
+      devices = await api.devices(_token, attachments: _attachmentsEnabled);
     } on AuthFailure catch (error) {
       if (identical(_grant, grant) && error != AuthFailure.unavailable) {
         _devices = [];
@@ -507,7 +546,8 @@ class TrustedSession {
             d.id: d,
     };
     final previous = _queue?.approved ?? const <String, TrustDevice>{};
-    if (previous.length == approved.length &&
+    final sameApproval =
+        previous.length == approved.length &&
         approved.values.every(
           (d) =>
               previous[d.id]?.publicKey == d.publicKey &&
@@ -516,7 +556,12 @@ class TrustedSession {
               previous[d.id]?.goals == d.goals &&
               previous[d.id]?.reminders == d.reminders &&
               previous[d.id]?.alarms == d.alarms &&
-              previous[d.id]?.counter == d.counter,
+              previous[d.id]?.counter == d.counter &&
+              previous[d.id]?.relationships == d.relationships,
+        );
+    if (sameApproval &&
+        approved.values.every(
+          (d) => previous[d.id]?.attachments == d.attachments,
         )) {
       return false;
     }
@@ -528,7 +573,8 @@ class TrustedSession {
             keys: _keys!,
             approved: approved,
           );
-    return true;
+    // A consent change invalidates old routes, but is never written to disk.
+    return !sameApproval;
   }
 
   void _checkPeer(TrustDevice peer) {
@@ -600,6 +646,8 @@ class TrustedSession {
   }
 
   Future<void> forget() async {
+    setAttachmentsEnabled(false);
+    _listedAttachmentRevision = null;
     _generation++;
     _queue = null;
     _allowLocalRestore = false;

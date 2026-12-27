@@ -55,6 +55,8 @@ class TrustDevice {
     this.reminders = false,
     this.alarms = false,
     this.counter = false,
+    this.relationships = false,
+    this.attachments = false,
   });
 
   final String id;
@@ -68,6 +70,8 @@ class TrustDevice {
   final bool reminders;
   final bool alarms;
   final bool counter;
+  final bool relationships;
+  final bool attachments;
 }
 
 /// Only the public key is enrolled. The seed stays in the platform vault.
@@ -243,6 +247,7 @@ class TrustClient {
     String? token,
     Map<String, String>? body,
     bool noContent = false,
+    bool attachments = false,
   }) async {
     if (token != null && !_opaque.hasMatch(token)) {
       throw AuthFailure.unauthorized;
@@ -259,6 +264,8 @@ class TrustClient {
         request.headers.set('X-Denoti-Reminders', 'v1');
         request.headers.set('X-Denoti-Alarms', 'v1');
         request.headers.set('X-Denoti-Counter', 'v1');
+        request.headers.set('X-Denoti-Relationships', 'v1');
+        if (attachments) request.headers.set('X-Denoti-Attachments', 'v1');
       }
       if (token != null) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
@@ -305,8 +312,16 @@ class TrustClient {
     }
   }
 
-  Future<List<TrustDevice>> devices(String token) async {
-    final response = await _request('GET', '/v1/trust', token: token);
+  Future<List<TrustDevice>> devices(
+    String token, {
+    bool attachments = false,
+  }) async {
+    final response = await _request(
+      'GET',
+      '/v1/trust',
+      token: token,
+      attachments: attachments,
+    );
     final entries = response['devices'];
     if (response.length != 1 || entries is! List) throw AuthFailure.invalid;
     final seenIds = <String>{};
@@ -319,6 +334,8 @@ class TrustClient {
       'reminders',
       'alarms',
       'counter',
+      'relationships',
+      'attachments',
     };
     return entries.map<TrustDevice>((entry) {
       if (entry is! Map<String, dynamic> ||
@@ -331,6 +348,8 @@ class TrustClient {
           (entry['reminders'] == true && entry['goals'] != true) ||
           (entry['alarms'] == true && entry['reminders'] != true) ||
           (entry['counter'] == true && entry['reminders'] != true) ||
+          (entry['relationships'] == true && entry['counter'] != true) ||
+          (entry['attachments'] == true && entry['trusted'] != true) ||
           (entry['accountSync'] == true && entry['trusted'] != true) ||
           !const {
             'android',
@@ -359,6 +378,8 @@ class TrustClient {
         reminders: entry['reminders'] == true,
         alarms: entry['alarms'] == true,
         counter: entry['counter'] == true,
+        relationships: entry['relationships'] == true,
+        attachments: attachments && entry['attachments'] == true,
         accountSync: entry['accountSync'] == true,
       );
     }).toList();

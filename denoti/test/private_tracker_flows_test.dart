@@ -305,6 +305,107 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
+  testWidgets(
+    'An upgraded iPhone shows the existing task and keeps open counter history current',
+    (t) async {
+      final left = SyncChange.uuid(), right = SyncChange.uuid();
+      final mac = JournalTestClient(left, right);
+      final phone = JournalTestClient(right, left);
+      for (final device in [mac, phone]) {
+        device
+          ..reminders = true
+          ..counter = true;
+        device.store
+          ..markStarted()
+          ..setLanguage('uk');
+        await device.sync.enable();
+      }
+      const title = 'Піти разом на прогулянку в парк';
+      PlanDraft draft(bool linked) => PlanDraft(
+        title: title,
+        start: today,
+        minutes: 960,
+        areaId: linked ? 'love' : null,
+        rule: Recurrence(unit: RepeatUnit.day),
+      );
+      mac.store
+        ..setTrackerSettings(const TrackerSettings(counter: true))
+        ..saveCounter(today, 3)
+        ..addPlan(draft(true));
+      await mac.send(phone);
+      final task = phone.store.plansBetween(today, today).single;
+      expect(task.plan.areaId, isNull);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 568);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      await t.choose('tab-4');
+      final incoming = t
+          .widget<SettingsPage>(find.byType(SettingsPage))
+          .account
+          .onIncoming!;
+      phone.sync.incomingRevision.addListener(incoming);
+      await t.choose('tab-0');
+      expect(t.widget<Text>(_key('counter-value')).data, '0');
+      expect(_inside('card-love', title), findsNothing);
+      Future<void> receive() async {
+        await mac.send(phone);
+        await t.pump(const Duration(milliseconds: 150));
+        await t.pumpAndSettle();
+      }
+
+      mac.relationships = phone.relationships = true;
+      await receive();
+      expect(t.widget<Text>(_key('counter-value')).data, '3');
+      expect(_inside('card-love', title), findsOneWidget);
+      await t.reveal('work-toggle-${WorkTarget.plan(task.id, today).key}');
+      await t.reveal('subtask-add-${task.id}');
+      await t.choose('counter-plus');
+      await phone.send(mac);
+      expect(mac.store.readTracking(today, today)[today]?.count, 4);
+      await t.choose('counter-history');
+      mac.store.saveCounter(today, 5);
+      await receive();
+      expect(_inside('counter-day-${today.day}', '×5'), findsOneWidget);
+      await t.choose('counter-edit');
+      expect(syncEditors(phone.store).value, 1);
+      await t.choose('private-counter-minus');
+      await t.choose('private-counter-save');
+      expect(syncEditors(phone.store).value, 0);
+      await t.choose('counter-close');
+      await phone.send(mac);
+      expect(mac.store.readTracking(today, today)[today]?.count, 4);
+      mac.store.updatePlan(
+        mac.store.plansBetween(today, today).single,
+        draft(false),
+        onlyThis: false,
+      );
+      await receive();
+      expect(_inside('card-love', title), findsNothing);
+      expect(phone.store.plansBetween(today, today).single.id, task.id);
+
+      // Tap after the remote write but before the batched UI refresh.
+      final plus = await t.reveal('counter-plus');
+      mac.store.saveCounter(today, 5);
+      await mac.send(phone);
+      expect(t.widget<Text>(_key('counter-value')).data, '4');
+      await t.tap(plus);
+      await t.pump(const Duration(milliseconds: 150));
+      await t.pumpAndSettle();
+      expect(t.widget<Text>(_key('counter-value')).data, '6');
+      await phone.send(mac);
+      expect(mac.store.readTracking(today, today)[today]?.count, 6);
+      await t.choose('counter-history');
+      mac.store.setTrackerSettings(const TrackerSettings(counter: false));
+      await receive();
+      expect(_key('counter-close'), findsNothing);
+      expect(_key('counter-value'), findsNothing);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   testWidgets('The day strip marks journal autosaves but not private edits', (
     t,
   ) async {

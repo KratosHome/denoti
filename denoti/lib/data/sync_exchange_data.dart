@@ -1130,6 +1130,13 @@ class _ExchangeData {
     );
   }
 
+  bool _emptyLiveDay(JournalRecord record) =>
+      record.kind == 'day' &&
+      !record.deleted &&
+      record.conflicts.isEmpty &&
+      record.heads['mood']!.first.value == null &&
+      record.heads['note']!.first.value?.trim().isEmpty == true;
+
   bool receive(String peer, String operation, Uint8List bytes) {
     if (!enabled ||
         !isJournalId(operation) ||
@@ -1160,7 +1167,9 @@ class _ExchangeData {
       if (payload != null) {
         final encoded = utf8.decode(payload);
         var incoming = JournalRecord.decode(encoded);
-        if (!localAllows(incoming.kind)) throw _badSnapshot;
+        if (!localAllows(incoming.kind) || _emptyLiveDay(incoming)) {
+          throw _badSnapshot;
+        }
         final attachment = incoming.kind == 'attachment';
         if (bytes.first == 0x44 && (bytes[1] == 0x33) != attachment) {
           throw _badSnapshot;
@@ -1248,6 +1257,12 @@ class _ExchangeData {
   }) {
     final kind = state.kind;
     final key = old?.local;
+    // The last two clear choices can be made on different devices. Only
+    // their combined result can become a tombstone, never an empty wire row.
+    if (_emptyLiveDay(state)) {
+      state = state.edit(deviceId, const {}, deleted: true);
+      except = null;
+    }
     if (kind == 'areaOrder' && state.conflicting('order')) {
       final merged = mergedAreaOrder(state);
       if (merged != null) {

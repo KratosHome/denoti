@@ -193,8 +193,22 @@ extension _SyncNotes on _ExchangeData {
       throw _invalidNoteChange;
     }
     final note = _noteText(fields['note']);
+    if (deleted && localId == null) return '';
+    final nextMood = deleted || mood == null ? null : int.parse(mood);
+    // Drafts are full snapshots. Update only fields inherited from the
+    // previous saved day so finishing a draft cannot undo a remote choice.
+    db.execute(
+      '''
+      UPDATE day_drafts SET
+        mood = CASE WHEN mood IS (SELECT mood FROM entries WHERE day=?1)
+                    THEN ?2 ELSE mood END,
+        note = CASE WHEN note = COALESCE((SELECT note FROM entries WHERE day=?1), '')
+                    THEN ?3 ELSE note END
+      WHERE day=?1
+      ''',
+      [key, nextMood, deleted ? '' : note],
+    );
     if (deleted) {
-      if (localId == null) return '';
       // Never call deleteDay here. Its cascades also clear local-only data.
       db.execute(
         '''
@@ -202,19 +216,14 @@ extension _SyncNotes on _ExchangeData {
           AND NOT EXISTS(SELECT 1 FROM area_entries WHERE day=?1)
           AND NOT EXISTS(SELECT 1 FROM attachments WHERE saved_day=?1)
       ''',
-        [localId],
+        [key],
       );
       if (db.updatedRows == 0) {
-        db.execute("UPDATE entries SET mood=NULL,note='' WHERE day=?", [
-          localId,
-        ]);
+        db.execute("UPDATE entries SET mood=NULL,note='' WHERE day=?", [key]);
       }
-      return localId;
+      return key;
     }
-    store._writeEntry(key, (
-      mood: mood == null ? null : int.parse(mood),
-      note: note,
-    ), false);
+    store._writeEntry(key, (mood: nextMood, note: note), false);
     return key;
   }
 }

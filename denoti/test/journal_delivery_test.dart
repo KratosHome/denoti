@@ -594,6 +594,78 @@ Future<void> _withPeers(
 
 void main() {
   test(
+    'Three offline area orders survive restart and one choice preserves each private slot',
+    () => _withPeers(3, (net, clients) async {
+      final [mac, phone, tablet] = clients;
+      bool drained() =>
+          clients.every((p) => p.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      List<String> order(_Peer p) => [
+        for (final area in p.store.listAreas()) area.id,
+      ];
+      for (final p in clients) {
+        net.advertiseAreas(p);
+      }
+      await Future.wait(clients.map((p) => p.channel.enable()));
+      await _until(() => net.sockets.length == 3 && drained());
+      for (final p in clients) {
+        p.channel.pause();
+      }
+      await _until(() => net.sockets.isEmpty);
+      mac.store.moveArea('sleep', 0);
+      phone.store.moveArea('sport', 0);
+      tablet.store.moveArea('work', 3);
+      final slots = {for (final p in clients) p: order(p).indexOf('love')};
+      for (final p in clients) {
+        p.channel.resume();
+      }
+      await _until(
+        () =>
+            clients.every(
+              (p) =>
+                  p.channel.sync.conflicts.singleOrNull?.variants.length == 3,
+            ) &&
+            drained(),
+      );
+      for (final p in clients) {
+        final conflict = p.channel.sync.conflicts.single;
+        expect((conflict.kind, conflict.field), ('areaOrder', 'order'));
+        expect(
+          conflict.variants.map((v) => v.deviceId),
+          unorderedEquals(clients.map((c) => c.id)),
+        );
+        for (final v in conflict.variants) {
+          expect(
+            jsonDecode(v.value!),
+            unorderedEquals(['work', 'sport', 'sleep']),
+          );
+        }
+      }
+      mac.channel.pause();
+      await _until(() => !net.sockets.containsKey(mac.id));
+      await mac.restoreOffline(reopenJournal: true);
+      final conflict = mac.channel.sync.conflicts.single;
+      final choice = conflict.variants.singleWhere(
+        (v) => v.deviceId == phone.id,
+      );
+      await mac.channel.sync.resolve(conflict, choice.operationId);
+      await _until(
+        () =>
+            clients.every((p) => p.channel.sync.conflicts.isEmpty) && drained(),
+      );
+      for (final p in clients) {
+        expect(order(p).indexOf('love'), slots[p]);
+        expect(order(p).where((id) => id != 'love'), [
+          'sport',
+          'work',
+          'sleep',
+        ]);
+      }
+    }, persistFirst: true),
+  );
+
+  test(
     'Same device IDs renegotiate support and drain encrypted area history in both directions',
     () => _withPeers(2, (net, clients) async {
       final [mac, phone] = clients;
@@ -2076,6 +2148,104 @@ void main() {
       await _until(() => receiver.has('Latest'));
       expect(net.deliveries, [replacement.id]);
       expect(receiver.channel.sync.conflicts, isEmpty);
+    }, persistFirst: true),
+  );
+
+  test(
+    'One task merges offline edits and keeps a title choice across restart and lost ACK',
+    () => _withPeers(2, (net, clients) async {
+      final [phone, mac] = clients;
+      final day = DateTime(2026, 12, 21);
+      PlanDraft task(String title, int minutes) =>
+          PlanDraft(title: title, start: day, minutes: minutes);
+      PlanOccurrence current(_Peer peer) =>
+          peer.store.plansBetween(day, day).single;
+      bool settled() =>
+          clients.every((peer) => peer.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      Future<void> disconnectPhone() async {
+        phone.channel.pause();
+        await _until(() => !net.sockets.containsKey(phone.id));
+      }
+
+      final macId = mac.store.addPlan(task('Walk', 540));
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(
+        () => phone.store.plansBetween(day, day).isNotEmpty && settled(),
+      );
+      final phoneId = current(phone).id;
+
+      await disconnectPhone();
+      mac.store.updatePlan(current(mac), task('Park', 540), onlyThis: false);
+      phone.store.updatePlan(
+        current(phone),
+        task('Walk', 600),
+        onlyThis: false,
+      );
+      await _until(() => mac.channel.sync.queuedCount == 1);
+      phone.channel.resume();
+      await _until(
+        () =>
+            current(mac).plan.minutes == 600 &&
+            current(phone).plan.title == 'Park' &&
+            settled(),
+      );
+      for (final peer in clients) {
+        final plan = current(peer).plan;
+        expect((plan.title, plan.minutes), ('Park', 600));
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+
+      await disconnectPhone();
+      mac.store.updatePlan(current(mac), task('Lake', 600), onlyThis: false);
+      phone.store.updatePlan(
+        current(phone),
+        task('Hill', 600),
+        onlyThis: false,
+      );
+      await _until(() => mac.channel.sync.queuedCount == 1);
+      await phone.restoreOffline(reopenJournal: true);
+      await _until(
+        () =>
+            clients.every((peer) => peer.channel.sync.conflicts.isNotEmpty) &&
+            settled(),
+      );
+      final conflict = phone.channel.sync.conflicts.single;
+      for (final peer in clients) {
+        final choice = peer.channel.sync.conflicts.single;
+        expect(choice.recordId, conflict.recordId);
+        expect((choice.kind, choice.field), ('plan', 'title'));
+        expect(
+          choice.variants.map((v) => (v.deviceId, v.value)),
+          unorderedEquals([(mac.id, 'Lake'), (phone.id, 'Hill')]),
+        );
+      }
+
+      await disconnectPhone();
+      final winner = conflict.variants.singleWhere((v) => v.deviceId == mac.id);
+      await phone.channel.sync.resolve(conflict, winner.operationId);
+      expect(phone.channel.sync.conflicts, isEmpty);
+      expect(current(phone).plan.title, 'Lake');
+      expect(mac.channel.sync.conflicts, hasLength(1));
+      final before = net.deliveries.length;
+      net.drop = _Drop.ack;
+      await phone.restoreOffline(reopenJournal: true);
+      await _until(() => mac.channel.sync.conflicts.isEmpty && settled());
+      final attempts = net.deliveries.skip(before).toList();
+      expect(attempts, hasLength(2));
+      expect(attempts.first, attempts.last);
+      expect(net.settled.where((id) => id == attempts.first), hasLength(1));
+      for (final (peer, id) in [(mac, macId), (phone, phoneId)]) {
+        final item = current(peer);
+        expect(
+          (item.id, item.plan.title, item.plan.minutes),
+          (id, 'Lake', 600),
+        );
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
     }, persistFirst: true),
   );
 

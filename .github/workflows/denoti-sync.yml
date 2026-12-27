@@ -17,6 +17,7 @@ on:
       - denoti/lib/ui/**
       - denoti/lib/l10n/**
       - denoti/test/change_test.dart
+      - denoti/test/day_draft_flow_test.dart
       - denoti/test/alarm_*_test.dart
       - denoti/test/alerts_test.dart
       - denoti/test/audit_alerts_test.dart
@@ -98,7 +99,7 @@ jobs:
           test/sync_app_rules_test.dart test/app_rule_editor_test.dart
           test/app_rule_delivery_test.dart
           test/sync_plans_test.dart test/plan_flow_test.dart
-          test/journal_conflicts_test.dart test/sync_conflicts_test.dart
+          test/journal_conflicts_test.dart test/sync_conflicts_test.dart test/day_draft_flow_test.dart
           test/account_page_test.dart test/onboarding_settings_test.dart
           test/trust_client_test.dart test/trusted_session_test.dart
         working-directory: denoti

@@ -1,6 +1,8 @@
-# 28.6.4.1–28.6.4.9 та 39.5. Що синхронізує Denoti
+# 28.6.4–28.6.5 та 39.5. Що синхронізує Denoti
 
-27.12.2026 · `0.1.0+80` · API `1.17.0` · `denoti.sqlite` v16 · [План робіт](roadmap.md#вхід-та-пристрої)
+27.12.2026 · `0.1.0+81` · API `1.17.0` · `denoti.sqlite` v16 · [План робіт](roadmap.md#вхід-та-пристрої)
+
+**Що змінилося у `+81`.** У чернетці дня текст і настрій оновлюються окремо. Якщо поле збігалося з попереднім збереженим значенням, воно отримує нове значення після обміну. Власні правки чернетки залишаються локальними. Якщо під час [вирішення конфліктів](server-rollout.md#2865-конфлікти-й-редагування) очистити і текст, і настрій, пристрої узгодять видалення спільного запису дня. Чернетки, записи сфер та вкладення збережуться.
 
 **Що змінилося у `+79` і `+80`.** Зміна вибору категорій більше не запускає повторне надсилання всієї спільної історії. Якщо до узгодження вибору прийшла стара копія вже видаленої нотатки, пристрій зберігає відповідь про видалення в черзі. Передавання чекає підтвердження, що обидва пристрої дозволяють обмін нотатками.
 
@@ -270,6 +272,7 @@
 flutter test --no-pub test/sync_coverage_test.dart test/sync_attachments_test.dart test/sync_preferences_test.dart
 flutter test --no-pub test/sync_categories_test.dart test/account_page_test.dart test/trust_client_test.dart test/trusted_session_test.dart
 flutter test --no-pub test/sync_notes_test.dart test/sync_area_entries_test.dart test/sync_goals_test.dart
+flutter test --no-pub test/day_draft_flow_test.dart test/sync_conflicts_test.dart
 flutter test --no-pub test/sync_reminders_test.dart test/sync_alarms_test.dart
 flutter test --no-pub test/sync_counter_test.dart test/sync_counter_values_test.dart test/sync_relationship_links_test.dart
 flutter test --no-pub test/private_tracker_flows_test.dart test/journal_delivery_test.dart

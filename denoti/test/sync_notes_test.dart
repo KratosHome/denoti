@@ -156,22 +156,29 @@ void main() {
     expect(mac.store.reminders(), isEmpty);
   });
 
-  test('Console totals exclude journal content and count a replay once', () async {
-    const secret = 'private text not for logs';
-    phone.store.saveNote(title: secret, body: secret, links: const NoteLinks());
-    expect(mac.sync.diagnosticCounts.received, 0);
-    await enable();
-    expect(mac.sync.diagnosticCounts.live.values, everyElement(0));
-    await phone.send(mac, replay: true);
-    final counts = mac.sync.diagnosticCounts;
-    expect(counts.received, 1);
-    expect(counts.live['note'], 1);
-    expect(counts.live.keys, orderedEquals(journalFields.keys));
-    expect(counts.conflicts, 0);
-    for (final value in [secret, _profile, _phone, _mac]) {
-      expect(counts.toString(), isNot(contains(value)));
-    }
-  });
+  test(
+    'Console totals exclude journal content and count a replay once',
+    () async {
+      const secret = 'private text not for logs';
+      phone.store.saveNote(
+        title: secret,
+        body: secret,
+        links: const NoteLinks(),
+      );
+      expect(mac.sync.diagnosticCounts.received, 0);
+      await enable();
+      expect(mac.sync.diagnosticCounts.live.values, everyElement(0));
+      await phone.send(mac, replay: true);
+      final counts = mac.sync.diagnosticCounts;
+      expect(counts.received, 1);
+      expect(counts.live['note'], 1);
+      expect(counts.live.keys, orderedEquals(journalFields.keys));
+      expect(counts.conflicts, 0);
+      for (final value in [secret, _profile, _phone, _mac]) {
+        expect(counts.toString(), isNot(contains(value)));
+      }
+    },
+  );
 
   test('First transfer maps note links to the receiving journal and preserves local-only links', () async {
     final existing = mac.store.saveNote(
@@ -428,6 +435,39 @@ void main() {
     );
   }
 
+  test('Only inherited day fields follow incoming edits and deletions in a local draft', () async {
+    await enable();
+    phone.store.save(day, (mood: null, note: 'Title'));
+    await phone.send(mac);
+    const draft = DaySnapshot(
+      entry: (mood: 1, note: 'Title'),
+      areas: {'sport': AreaEntry(scale: AreaScale.faces, duration: 1441)},
+      tracking: TrackDay(count: 2),
+    );
+    mac.store.writeDraft(day, draft);
+    phone.store.save(day, (mood: 5, note: 'Updated'));
+    await phone.send(mac, replay: true);
+    expect(mac.store.readBetween(day, day)[day], (mood: 5, note: 'Updated'));
+    expect(
+      mac.store
+          .readDraft(day)!
+          .sameAs(draft.copyWith(entry: (mood: 1, note: 'Updated'))),
+      isTrue,
+    );
+    phone.store.deleteDay(day);
+    await phone.send(mac, replay: true);
+    expect(mac.store.readBetween(day, day), isEmpty);
+    expect(
+      mac.store
+          .readDraft(day)!
+          .sameAs(draft.copyWith(entry: (mood: 1, note: ''))),
+      isTrue,
+    );
+    await mac.sync.prepare();
+    expect(mac.changes, isEmpty);
+    expect(phone.store.readDraft(day), isNull);
+  });
+
   test(
     'Two offline edits to the same calendar text retain both versions',
     () async {
@@ -435,6 +475,10 @@ void main() {
       phone.store.save(day, (mood: 4, note: 'Початок'));
       await phone.send(mac);
       phone.store.save(day, (mood: 5, note: 'З телефона'));
+      phone.store.writeDraft(
+        day,
+        const DaySnapshot(entry: (mood: 2, note: 'З телефона')),
+      );
       mac.store.save(day, (mood: 4, note: 'З комп’ютера'));
       await mac.sync.prepare();
       await phone.send(mac);
@@ -452,6 +496,11 @@ void main() {
       final selected = conflict.variants.singleWhere((v) => v.deviceId == _mac);
       await phone.sync.resolve(conflict, selected.operationId);
       await phone.send(mac, replay: true);
+      expect(phone.store.readDraft(day)!.entry, (
+        mood: 2,
+        note: 'З комп’ютера',
+      ));
+      expect(mac.store.readDraft(day), isNull);
       for (final client in [phone, mac]) {
         expect(client.sync.conflicts, isEmpty);
         expect(client.store.readBetween(day, day)[day], (
@@ -509,41 +558,97 @@ void main() {
     },
   );
 
-  test(
-    'An invalid day tombstone leaves saved data and attachments untouched',
-    () async {
-      await enable();
-      final valid = JournalRecord(
-        journalId(_profile, 'day', '2026-12-20'),
-        'day',
-        {},
-      ).edit(_phone, {'day': '2026-12-20', 'mood': '4', 'note': 'Saved'});
+  for (final separate in [false, true]) {
+    test(
+      'Choosing both empty day fields on ${separate ? "two devices" : "one device"} keeps drafts and clears the shared entry',
+      () async {
+        await enable();
+        phone.store.save(day, (mood: 4, note: 'Initial'));
+        await phone.send(mac);
+        phone.store.save(day, (mood: null, note: 'Initial'));
+        mac.store.save(day, (mood: 4, note: ''));
+        await mac.sync.prepare();
+        await phone.send(mac);
+        await mac.send(phone);
+        const draft = DaySnapshot(entry: (mood: 3, note: 'Unfinished'));
+        mac.store.writeDraft(day, draft);
+        for (final client in [phone, mac]) {
+          expect(
+            client.sync.conflicts.map((c) => c.field),
+            unorderedEquals(['mood', 'note']),
+          );
+        }
+        Future<void> clear(_Client client, String field) async {
+          final choice = client.sync.conflicts.singleWhere(
+            (c) => c.field == field,
+          );
+          final empty = choice.variants.singleWhere(
+            (v) => (v.value ?? '').isEmpty,
+          );
+          await client.sync.resolve(choice, empty.operationId);
+        }
+
+        await clear(phone, 'mood');
+        expect(phone.store.readBetween(day, day)[day]?.note, 'Initial');
+        await clear(separate ? mac : phone, 'note');
+        await phone.send(mac, replay: true);
+        await mac.send(phone, replay: true);
+        await phone.send(mac, replay: true);
+        for (final client in [phone, mac]) {
+          expect(client.sync.conflicts, isEmpty);
+          expect(client.store.readBetween(day, day), isEmpty);
+        }
+        expect(mac.store.readDraft(day)!.sameAs(draft), isTrue);
+        expect(phone.store.readDraft(day), isNull);
+        phone.store.save(day, (mood: 5, note: 'New entry'));
+        await phone.send(mac, replay: true);
+        expect(mac.store.readBetween(day, day)[day], (
+          mood: 5,
+          note: 'New entry',
+        ));
+        expect(mac.store.readDraft(day)!.sameAs(draft), isTrue);
+        expect(mac.sync.conflicts, isEmpty);
+      },
+    );
+  }
+
+  test('Invalid live days and tombstones leave saved data and attachments untouched', () async {
+    await enable();
+    final valid = JournalRecord(
+      journalId(_profile, 'day', '2026-12-20'),
+      'day',
+      {},
+    ).edit(_phone, {'day': '2026-12-20', 'mood': '4', 'note': 'Saved'});
+    expect(
+      await mac.sync.receive(_phone, SyncChange.uuid(), valid.bytes()),
+      isTrue,
+    );
+    final clip = DayAttachment.create(
+      AttachmentKind.voice,
+      Uint8List.fromList([5, 7]),
+    );
+    mac.store.saveDay(day, (mood: 4, note: 'Saved'), {}, attachments: [clip]);
+    final empty = valid.edit(_phone, {'mood': null, 'note': ' '});
+    expect(
+      await mac.sync.receive(_phone, SyncChange.uuid(), empty.bytes()),
+      isFalse,
+    );
+    for (final patch in <JournalFields>[
+      {'day': null},
+      {'day': '2026-12-21'},
+      {'mood': '10'},
+      {'note': null},
+    ]) {
+      final bad = valid.edit(_phone, patch, deleted: true);
       expect(
-        await mac.sync.receive(_phone, SyncChange.uuid(), valid.bytes()),
-        isTrue,
+        await mac.sync.receive(_phone, SyncChange.uuid(), bad.bytes()),
+        isFalse,
       );
-      final clip = DayAttachment.create(
-        AttachmentKind.voice,
-        Uint8List.fromList([5, 7]),
-      );
-      mac.store.saveDay(day, (mood: 4, note: 'Saved'), {}, attachments: [clip]);
-      for (final patch in <JournalFields>[
-        {'day': null},
-        {'day': '2026-12-21'},
-        {'mood': '10'},
-        {'note': null},
-      ]) {
-        final bad = valid.edit(_phone, patch, deleted: true);
-        expect(
-          await mac.sync.receive(_phone, SyncChange.uuid(), bad.bytes()),
-          isFalse,
-        );
-        expect(mac.store.readBetween(day, day)[day], (mood: 4, note: 'Saved'));
-        final media = mac.store.readAttachments(day, day)[day]!.single;
-        expect(mac.store.attachmentBytes(media), [5, 7]);
-      }
-    },
-  );
+      expect(mac.store.readBetween(day, day)[day], (mood: 4, note: 'Saved'));
+      final media = mac.store.readAttachments(day, day)[day]!.single;
+      expect(mac.store.attachmentBytes(media), [5, 7]);
+    }
+  });
 
   for (final action in ['skip', 'remove', 'collapse', 'move']) {
     test(

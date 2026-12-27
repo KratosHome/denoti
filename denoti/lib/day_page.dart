@@ -65,6 +65,8 @@ class _DayPageState extends State<DayPage> {
   );
 
   final _creationNotice = GlobalKey();
+  final _note = TextEditingController();
+  final _entryRevisions = <DateTime, int>{};
   Area? _created;
   final _drafts = <DateTime, DaySnapshot>{};
   Map<DateTime, DaySnapshot> _saved = {};
@@ -93,6 +95,7 @@ class _DayPageState extends State<DayPage> {
     widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
     _readAreaNoteCounts();
     _load();
+    _note.text = _entry.note;
   }
 
   @override
@@ -100,6 +103,7 @@ class _DayPageState extends State<DayPage> {
     widget.store.noteDaysRevision.removeListener(_refreshNotes);
     widget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
     _areaNoteCounts.dispose();
+    _note.dispose();
     super.dispose();
   }
 
@@ -125,6 +129,7 @@ class _DayPageState extends State<DayPage> {
         widget.areaRevision != oldWidget.areaRevision) {
       _load();
     }
+    if (_note.text != _entry.note) _note.text = _entry.note;
   }
 
   void _refreshNotes() => setState(_readNoteCounts);
@@ -164,6 +169,8 @@ class _DayPageState extends State<DayPage> {
       final details = store.readAreasBetween(_dates.first, now);
       final tracking = store.readTracking(_dates.first, now);
       final attachments = store.readAttachments(_dates.first, now);
+      final previous = _saved;
+      _entryRevisions.clear();
       _saved = {
         for (final date in {...notes.keys, ...tracking.keys})
           date: DaySnapshot(
@@ -178,10 +185,18 @@ class _DayPageState extends State<DayPage> {
       // A failed write is still editable. Never overwrite the user's current
       // text with an older disk copy when returning from settings.
       for (final day in _dates) {
+        _entryRevisions[day] = store.noteDaysRevision.value;
         final wasInvalid = _drafts[day]?.valid == false;
         final pending = _failedWrites.containsKey(day);
-        final draft = pending ? _drafts[day] : stored[day];
         final original = _saved[day] ?? const DaySnapshot();
+        var draft = pending ? _drafts[day] : stored[day];
+        if (pending && draft != null) {
+          draft = _mergeEntry(
+            draft,
+            previous[day]?.entry ?? (mood: null, note: ''),
+            original.entry,
+          );
+        }
         final value = draft?.reconciled(
           saved: original,
           areas: _areas,
@@ -244,6 +259,16 @@ class _DayPageState extends State<DayPage> {
     _saveChanges(_day, next, _saved[_day] ?? const DaySnapshot());
   }
 
+  DaySnapshot _mergeEntry(DaySnapshot next, Entry saved, Entry latest) {
+    if (latest == saved) return next;
+    return next.copyWith(
+      entry: (
+        mood: next.entry.mood == saved.mood ? latest.mood : next.entry.mood,
+        note: next.entry.note == saved.note ? latest.note : next.entry.note,
+      ),
+    );
+  }
+
   // A sync write can precede the batched refresh. Apply only the local
   // additions, replacements and removals to the latest saved files.
   DaySnapshot _mergeAttachments(
@@ -267,6 +292,29 @@ class _DayPageState extends State<DayPage> {
 
   void _saveChanges(DateTime date, DaySnapshot next, DaySnapshot saved) {
     final expired = date.isBefore(_dates.first);
+    // A sync write notifies the store before the shell refreshes all dates.
+    // Refresh an edited date once per notification, even for invalid drafts.
+    final revision = widget.store.noteDaysRevision.value;
+    if (!expired && _entryRevisions[date] != revision) {
+      try {
+        final latest =
+            widget.store.readBetween(date, date)[date] ??
+            (mood: null, note: '');
+        next = _mergeEntry(next, saved.entry, latest);
+        saved = saved.copyWith(entry: latest);
+        _saved[date] = saved;
+        _entryRevisions[date] = revision;
+        if (date == _day && _note.text != next.entry.note) {
+          _note.text = next.entry.note;
+        }
+      } on Object catch (error) {
+        setState(() {
+          _drafts[date] = next;
+          _failedWrites[date] = JournalStore.isStorageFull(error);
+        });
+        return;
+      }
+    }
     if (!expired && next.valid && !next.sameAs(saved)) {
       try {
         // Typing in the main note should not rewrite every area, attachment
@@ -396,6 +444,7 @@ class _DayPageState extends State<DayPage> {
           _saved[date] = DaySnapshot(tracking: private);
         }
       }
+      _note.text = _entry.note;
     });
     if (deleting) {
       widget.onProgressChanged();
@@ -760,7 +809,7 @@ class _DayPageState extends State<DayPage> {
                   },
                   textField: TextFormField(
                     key: const ValueKey('day-note'),
-                    initialValue: _entry.note,
+                    controller: _note,
                     minLines: wide ? 4 : 2,
                     maxLines: 9,
                     textCapitalization: TextCapitalization.sentences,

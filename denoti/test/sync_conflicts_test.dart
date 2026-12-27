@@ -5,6 +5,7 @@ import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/ui/area_style.dart';
 import 'package:denoti/ui/protection.dart';
 import 'package:denoti/ui/sync_conflicts.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -13,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 const _local = 'aaaaaaaa-1111-4111-8111-111111111111';
 const _other = 'bbbbbbbb-2222-4222-8222-222222222222';
 const _record = 'cccccccc-3333-4333-8333-333333333333';
+const _area = 'dddddddd-4444-4444-8444-444444444444';
 
 SyncConflict _conflict(
   String field,
@@ -45,8 +47,11 @@ class _Sync implements JournalSync {
   int changed = 0;
 
   @override
-  String? referenceTitle(String kind, String id) =>
-      kind == 'plan' && id == _record ? 'Читання' : null;
+  String? referenceTitle(String kind, String id) => switch ((kind, id)) {
+    ('plan', _record) => 'Читання',
+    ('area', _area) => 'Саморозвиток',
+    _ => null,
+  };
 
   @override
   Future<void> resolve(SyncConflict conflict, String operationId) async {
@@ -117,6 +122,71 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets(
+    'Area order, day text, mood and task title can be chosen independently',
+    (t) async {
+      final phone = defaultTargetPlatform == TargetPlatform.iOS;
+      const day = '2026-12-21';
+      const localNote = 'Прогулянка біля озера.\nЗустріч із друзями.';
+      const remoteNote = 'Прогулянка біля озера.\nВечірнє тренування.';
+      final sync = _Sync()
+        ..conflicts = [
+          _conflict(
+            'order',
+            '["sport","work","sleep","$_area"]',
+            '["$_area","sleep","work","sport"]',
+            kind: 'areaOrder',
+            title: '',
+          ),
+          _conflict('note', localNote, remoteNote, kind: 'day', title: day),
+          _conflict('mood', '2', '5', kind: 'day', title: day),
+          _conflict(
+            'title',
+            'Купити книгу',
+            'Взяти книгу',
+            kind: 'plan',
+            title: 'Купити книгу',
+          ),
+        ];
+      final s = await t.open(
+        sync,
+        size: phone ? const Size(320, 568) : const Size(1080, 760),
+        scale: phone ? 1.6 : 1,
+      );
+      await t.pressConflict(_key('conflicts'));
+      await t.pressConflict(_key('choose-order-remote'));
+      final localOrder = '${s.sport}\n${s.work}\n${s.sleep}\nСаморозвиток';
+      final remoteOrder = 'Саморозвиток\n${s.sleep}\n${s.work}\n${s.sport}';
+      expect(find.text(localOrder), findsOneWidget);
+      expect(find.text(remoteOrder), findsNWidgets(2));
+      expect(find.textContaining('["'), findsNothing);
+      expect(find.textContaining('DDDDDDDD'), findsNothing);
+      expect(find.textContaining(_area), findsNothing);
+      await t.pressConflict(_key('confirm'));
+
+      await t.pressConflict(_key('choose-note-local'));
+      expect(find.text(localNote), findsNWidgets(2));
+      expect(find.text(remoteNote), findsOneWidget);
+      await t.pressConflict(_key('confirm'));
+      await t.pressConflict(_key('choose-mood-remote'));
+      expect(find.text(s.mood2), findsOneWidget);
+      expect(find.text(s.mood5), findsNWidgets(2));
+      await t.pressConflict(_key('confirm'));
+      await t.pressConflict(_key('choose-title-remote'));
+      expect(find.text('Взяти книгу'), findsNWidgets(2));
+      await t.pressConflict(_key('confirm'));
+      expect(sync.saved, [
+        ('order', 'remote'),
+        ('note', 'local'),
+        ('mood', 'remote'),
+        ('title', 'remote'),
+      ]);
+      expect(find.text(s.syncNoConflicts), findsOneWidget);
+      expect(t.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
+  );
+
   for (final theme in [true, false]) {
     testWidgets(
       'Preference conflicts show the choices for ${theme ? "theme" : "language"}',

@@ -517,6 +517,13 @@ class StringsNl extends Strings {
       'Kies een tijd in de toekomst of pas de herhaling aan.';
 
   @override
+  String get alarmDevice => 'Apparaat voor de wekker';
+
+  @override
+  String get alarmDeviceHint =>
+      'Open Denoti op het gekozen apparaat om het schema te ontvangen en wekkers toe te staan.';
+
+  @override
   String get alarmSignal => 'Wektijd';
 
   @override

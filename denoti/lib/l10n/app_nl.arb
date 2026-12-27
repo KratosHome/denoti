@@ -152,6 +152,8 @@
   "alarmFallback": "Op dit apparaat zijn alleen gewone herinneringen beschikbaar. Het geluid hangt af van je instellingen voor meldingen en Focus.",
   "alarmLimit": "Niet alle wekkers konden worden ingepland. Schakel ongebruikte wekkers uit of verkort de planning.",
   "alarmPast": "Kies een tijd in de toekomst of pas de herhaling aan.",
+  "alarmDevice": "Apparaat voor de wekker",
+  "alarmDeviceHint": "Open Denoti op het gekozen apparaat om het schema te ontvangen en wekkers toe te staan.",
   "alarmSignal": "Wektijd",
   "alarmEnabled": "Aan",
   "alarmDisabled": "Uit",

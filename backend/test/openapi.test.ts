@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.12.0');
+  assert.equal(api.info.version, '1.13.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -218,6 +218,12 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   const remindersHeader = paths['/v1/trust']?.get?.parameters?.[4];
   assert.ok(remindersHeader && 'name' in remindersHeader && remindersHeader.name === 'X-Denoti-Reminders' &&
     remindersHeader.in === 'header' && !remindersHeader.required && remindersHeader.example === 'v1');
+  const alarmsHeader = paths['/v1/trust']?.get?.parameters?.[5];
+  assert.ok(alarmsHeader && 'name' in alarmsHeader && alarmsHeader.name === 'X-Denoti-Alarms' &&
+    alarmsHeader.in === 'header' && !alarmsHeader.required && alarmsHeader.example === 'v1');
+  const counterHeader = paths['/v1/trust']?.get?.parameters?.[6];
+  assert.ok(counterHeader && 'name' in counterHeader && counterHeader.name === 'X-Denoti-Counter' &&
+    counterHeader.in === 'header' && !counterHeader.required && counterHeader.example === 'v1');
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
   const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
@@ -239,6 +245,18 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   assert.ok(!devices({ devices: [{ ...compatible, goals: false }] }));
   assert.ok(!devices({ devices: [{ ...entry, trusted: true, areaEntries: true, reminders: true }] }));
   assert.ok(!devices({ devices: [{ ...compatible, reminders: 'true' }] }));
+  assert.ok(devices({ devices: [{ ...compatible, alarms: true, counter: true }] }));
+  for (const feature of ['alarms', 'counter']) {
+    const enabled = { ...compatible, [feature]: true };
+    assert.ok(devices({ devices: [enabled, { ...compatible, [feature]: false }] }));
+    for (const dependency of ['trusted', 'areaEntries', 'goals', 'reminders']) {
+      assert.ok(!devices({ devices: [{ ...enabled, [dependency]: false }] }));
+    }
+    assert.ok(!devices({ devices: [{ ...entry, trusted: true, areaEntries: true, goals: true, [feature]: true }] }));
+    assert.ok(!devices({ devices: [{ ...compatible, [feature]: 'true' }] }));
+  }
+  assert.ok(!devices({ devices: [{ ...compatible, counter: 1 }] }));
+  assert.ok(!devices({ devices: [{ ...compatible, counter: true, emoji: '⭐' }] }));
   assert.ok(!devices({ devices: [{ ...entry, areaEntries: 'true' }] }));
   assert.ok(!devices({ devices: [{ ...entry, accountSync: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, appRules: 1 }] }));

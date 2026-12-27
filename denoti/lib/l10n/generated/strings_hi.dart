@@ -514,6 +514,13 @@ class StringsHi extends Strings {
   String get alarmPast => 'आगे का समय चुनें या दोहराने की सेटिंग्स बदलें।';
 
   @override
+  String get alarmDevice => 'अलार्म का डिवाइस';
+
+  @override
+  String get alarmDeviceHint =>
+      'शेड्यूल पाने और अलार्म की अनुमति देने के लिए चुने हुए डिवाइस पर Denoti खोलें।';
+
+  @override
   String get alarmSignal => 'अलार्म का समय';
 
   @override

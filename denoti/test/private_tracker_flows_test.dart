@@ -1,8 +1,17 @@
+import 'dart:io';
+
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/sync/change.dart';
+import 'package:denoti/ui/settings_page.dart';
+import 'package:denoti/ui/sync_editor.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'journal_test_client.dart';
 
 final _s = StringsUk();
 const _emoji = '🍒';
@@ -109,6 +118,192 @@ void main() {
     await t.pumpWidget(Denoti(store: store));
     await t.pumpAndSettle();
   }
+
+  testWidgets(
+    'A legacy iPhone keeps the counter and relationship task link local',
+    (t) async {
+      final left = SyncChange.uuid(), right = SyncChange.uuid();
+      final mac = JournalTestClient(left, right);
+      final phone = JournalTestClient(right, left);
+      mac.store
+        ..setTrackerSettings(
+          const TrackerSettings(counter: true, emoji: _emoji),
+        )
+        ..saveCounter(today, 3);
+      final id = mac.store.addPlan(
+        PlanDraft(
+          title: 'Замовити квитки',
+          start: today,
+          minutes: 600,
+          areaId: 'love',
+        ),
+      );
+      final now = DateTime.now();
+      mac.store
+        ..addSubtask(id, today, title: 'Вибрати місця')
+        ..startWorkTimer(WorkTarget.area('love', today), now: now)
+        ..startWorkTimer(WorkTarget.plan(id, today), now: now);
+      phone.store
+        ..markStarted()
+        ..setLanguage('uk');
+      await mac.sync.enable();
+      await phone.sync.enable();
+      await mac.send(phone);
+      final task = phone.store.plansBetween(today, today).single;
+      final target = WorkTarget.plan(task.id, today);
+      expect(task.plan.areaId, isNull);
+      expect(phone.store.workTimer(target)?.runningAt(now), isTrue);
+      expect(phone.store.workTimer(WorkTarget.area('love', today)), isNull);
+      expect(phone.store.trackerSettings.counter, isFalse);
+      expect(phone.store.readTracking(today, today), isEmpty);
+
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 568);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_key('card-love'), findsOneWidget);
+      expect(find.text(_s.privateHistory), findsNothing);
+      expect(_key('area-task-${task.id}'), findsNothing);
+      await t.choose('tab-1');
+      expect(find.text('Замовити квитки'), findsOneWidget);
+      expect(find.text('Вибрати місця'), findsOneWidget);
+      await t.choose('plan-open-${task.id}');
+      await t.choose('plan-action-edit');
+      await t.choose('plan-area');
+      await t.choose('plan-area-love');
+      await t.choose('plan-save');
+      await t.choose('tab-0');
+      await t.reveal('area-task-${task.id}');
+      expect(find.text(_s.privateHistory), findsNothing);
+      await t.choose('tab-4');
+      await t.choose('settings-trackers');
+      await t.choose('tracker-counter');
+      await t.choose('tracker-save');
+      await t.choose('tab-0');
+      expect(find.text(_s.privateHistory), findsOneWidget);
+      expect(t.widget<Text>(_key('counter-value')).data, '0');
+      await t.choose('counter-plus');
+      await t.reveal('work-toggle-${target.key}');
+      await t.reveal('subtask-add-${task.id}');
+      expect(_inside('card-love', 'Вибрати місця'), findsOneWidget);
+      await phone.send(mac);
+      expect(phone.store.readTracking(today, today)[today]?.count, 1);
+      expect(mac.store.readTracking(today, today)[today]?.count, 3);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'A narrow iPhone receives the Mac counter and emoji but keeps its own history',
+    (t) async {
+      final directory = Directory.systemTemp.createTempSync('denoti_counter_');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final left = SyncChange.uuid(), right = SyncChange.uuid();
+      final mac = JournalTestClient(left, right)
+        ..reminders = true
+        ..counter = true;
+      JournalTestClient openPhone() =>
+          JournalTestClient(right, left, directory: directory)
+            ..reminders = true
+            ..counter = true;
+      var phone = openPhone();
+      for (final device in [mac, phone]) {
+        device.store
+          ..markStarted()
+          ..setLanguage('uk');
+        await device.sync.enable();
+      }
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final platform = debugDefaultTargetPlatformOverride;
+      try {
+        debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+        t.view.physicalSize = const Size(1040, 780);
+        await t.pumpWidget(Denoti(store: mac.store));
+        await t.pumpAndSettle();
+        await t.choose('tab-4');
+        await t.choose('settings-trackers');
+        expect(syncEditors(mac.store).value, 1);
+        await t.choose('tracker-counter');
+        await t.choose('emoji-$_emoji');
+        await t.choose('tracker-save');
+        expect(syncEditors(mac.store).value, 0);
+        await t.choose('tab-0');
+        await t.choose('counter-plus');
+        await t.choose('counter-plus');
+        expect(mac.store.readTracking(today, today)[today]?.count, 2);
+        await t.pumpWidget(const SizedBox.shrink());
+      } finally {
+        debugDefaultTargetPlatformOverride = platform;
+      }
+      mac.store.setTrackerSettings(
+        mac.store.trackerSettings.copyWith(cycle: true, cycleLength: 28),
+      );
+      t.view.physicalSize = const Size(320, 568);
+      Future<void> showPhone() async {
+        await t.pumpWidget(Denoti(store: phone.store));
+        await t.pumpAndSettle();
+        await t.choose('tab-4');
+        final incoming = t
+            .widget<SettingsPage>(find.byType(SettingsPage))
+            .account
+            .onIncoming!;
+        phone.sync.incomingRevision.addListener(incoming);
+        await t.choose('tab-0');
+      }
+
+      Future<void> receive() async {
+        await mac.send(phone);
+        await t.pump(const Duration(milliseconds: 150));
+        await t.pumpAndSettle();
+      }
+
+      await showPhone();
+      expect(_key('counter-plus'), findsNothing);
+      await receive();
+      expect(find.text(_s.privateHistory), findsOneWidget);
+      expect(_inside('card-love', _emoji), findsOneWidget);
+      expect(_key('cycle-card'), findsNothing);
+      expect(phone.store.trackerSettings.cycle, isFalse);
+      expect(phone.store.trackerSettings.cycleLength, isNull);
+      expect(t.widget<Text>(_key('counter-value')).data, '0');
+      await t.choose('counter-plus');
+      t.expectDayMark(null);
+      expect(t.widget<Text>(_key('counter-value')).data, '1');
+      expect(phone.store.readTracking(today, today)[today]?.count, 1);
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await phone.send(mac);
+      expect(mac.store.readTracking(today, today)[today]?.count, 2);
+      expect(mac.store.trackerSettings.cycle, isTrue);
+
+      await t.pumpWidget(const SizedBox.shrink());
+      phone.close();
+      phone = openPhone();
+      await showPhone();
+      expect(t.widget<Text>(_key('counter-value')).data, '1');
+      mac.store.setTrackerSettings(
+        mac.store.trackerSettings.copyWith(counter: false),
+      );
+      await receive();
+      expect(_key('counter-plus'), findsNothing);
+      expect(find.text(_s.privateHistory), findsNothing);
+      expect(phone.store.readTracking(today, today)[today]?.count, 1);
+      mac.store.setTrackerSettings(
+        mac.store.trackerSettings.copyWith(counter: true, emoji: '✨'),
+      );
+      await receive();
+      expect(_inside('card-love', '✨'), findsOneWidget);
+      expect(t.widget<Text>(_key('counter-value')).data, '1');
+      await t.choose('counter-history');
+      expect(_inside('counter-day-${today.day}', '×1'), findsOneWidget);
+      await t.choose('counter-close');
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets('The day strip marks journal autosaves but not private edits', (
     t,

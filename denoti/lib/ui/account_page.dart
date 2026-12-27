@@ -57,6 +57,15 @@ class AccountSession extends ChangeNotifier {
   ]);
   JournalChannel? get syncChannel => _channel;
   DeliveryIssue? get restoreIssue => _restoreIssue.value;
+  Map<String, String> get alarmPeers {
+    final session = trust;
+    if (session == null || _channel?.sync.enabled != true) return const {};
+    return {
+      for (final peer in session.peers)
+        if (session.supportsAlarms(peer.id)) peer.id: _deviceName(peer),
+    };
+  }
+
   bool get restoring => _booting.value;
   bool get connected => _token != null;
 

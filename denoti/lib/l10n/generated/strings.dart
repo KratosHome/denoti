@@ -1042,6 +1042,18 @@ abstract class Strings {
   /// **'Choose a future time or change the repeat settings.'**
   String get alarmPast;
 
+  /// No description provided for @alarmDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm device'**
+  String get alarmDevice;
+
+  /// No description provided for @alarmDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Denoti on the selected device to receive the schedule and allow alarms.'**
+  String get alarmDeviceHint;
+
   /// No description provided for @alarmSignal.
   ///
   /// In en, this message translates to:

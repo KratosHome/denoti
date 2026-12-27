@@ -513,6 +513,13 @@ class StringsId extends Strings {
   String get alarmPast => 'Pilih waktu yang akan datang atau ubah pengulangan.';
 
   @override
+  String get alarmDevice => 'Perangkat alarm';
+
+  @override
+  String get alarmDeviceHint =>
+      'Buka Denoti di perangkat yang dipilih untuk menerima jadwal dan mengizinkan alarm.';
+
+  @override
   String get alarmSignal => 'Waktu alarm';
 
   @override

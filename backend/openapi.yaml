@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.12.0
+  version: 1.13.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -311,6 +311,13 @@ paths:
         Для нагадувань потрібні X-Denoti-Area-Entries, X-Denoti-Goals
         та X-Denoti-Reminders зі значенням v1. Тільки такий запит отримує
         поле reminders. Інші запити скидають оголошення підтримки нагадувань.
+        Для будильників до цих трьох заголовків додається X-Denoti-Alarms
+        зі значенням v1. Без повного набору сервер пропускає поле alarms
+        і скидає оголошення підтримки будильників поточного пристрою.
+        Для налаштувань лічильника потрібні три заголовки нагадувань
+        та X-Denoti-Counter зі значенням v1 незалежно від будильників.
+        Без них сервер пропускає поле counter і скидає оголошення підтримки
+        формату. Поле counter позначає лише сумісність клієнта.
         Кожна ознака належить конкретному профілю, пристрою та відкритому ключу.
         Оголошення в пам’яті діють до 30 днів, витіснення або
         перезапуску сервера. Наступний GET відновлює власне оголошення.
@@ -337,6 +344,16 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Reminders
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Alarms
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Counter
           required: false
           schema: { type: string }
           example: v1
@@ -905,6 +922,18 @@ components:
                 then:
                   properties: { goals: { const: true } }
                   required: [goals]
+              - if:
+                  properties: { alarms: { const: true } }
+                  required: [alarms]
+                then:
+                  properties: { reminders: { const: true } }
+                  required: [reminders]
+              - if:
+                  properties: { counter: { const: true } }
+                  required: [counter]
+                then:
+                  properties: { reminders: { const: true } }
+                  required: [reminders]
             properties:
               id: { $ref: '#/components/schemas/Id' }
               platform: { $ref: '#/components/schemas/Platform' }
@@ -927,6 +956,12 @@ components:
               reminders:
                 type: boolean
                 description: Довірений пристрій підтримує нагадування, цілі та записи сфер за день. Поле доступне лише із заголовками X-Denoti-Reminders, X-Denoti-Goals та X-Denoti-Area-Entries зі значенням v1.
+              alarms:
+                type: boolean
+                description: Довірений пристрій підтримує обмін будильниками. Поле доступне лише із заголовками X-Denoti-Alarms, X-Denoti-Reminders, X-Denoti-Goals та X-Denoti-Area-Entries зі значенням v1.
+              counter:
+                type: boolean
+                description: Довірений пристрій підтримує формат налаштувань лічильника. Поле доступне лише із заголовками X-Denoti-Counter, X-Denoti-Reminders, X-Denoti-Goals та X-Denoti-Area-Entries зі значенням v1.
       examples:
         - devices: []
         - devices:

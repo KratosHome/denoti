@@ -517,6 +517,13 @@ class StringsEs extends Strings {
   String get alarmPast => 'Elige una hora futura o cambia la repetición.';
 
   @override
+  String get alarmDevice => 'Dispositivo de la alarma';
+
+  @override
+  String get alarmDeviceHint =>
+      'Abre Denoti en el dispositivo elegido para recibir el horario y permitir las alarmas.';
+
+  @override
   String get alarmSignal => 'Hora de la alarma';
 
   @override

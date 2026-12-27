@@ -96,7 +96,11 @@ class PlansPage extends StatefulWidget {
     required this.today,
     required this.active,
     required this.areaRevision,
+    this.alarmSync,
+    this.alarmPeers = const {},
   });
+  final JournalSync? alarmSync;
+  final Map<String, String> alarmPeers;
   final JournalStore store;
   final DateTime today;
   final bool active;
@@ -421,7 +425,13 @@ class PlansPageState extends State<PlansPage> {
     final showCompleted = _completedExpanded ?? pending.isEmpty;
     final reminders = _tab == _PlansTab.reminders;
     final alarms = _tab == _PlansTab.alarms;
-    void newAlarm() => _openAlarmEditor(context, widget.store, _changed);
+    void newAlarm() => _openAlarmEditor(
+      context,
+      widget.store,
+      _changed,
+      sync: widget.alarmSync,
+      peers: widget.alarmPeers,
+    );
     final week = _PlanWeek(
       onAdd: alarms
           ? newAlarm
@@ -487,6 +497,8 @@ class PlansPageState extends State<PlansPage> {
                 Expanded(
                   child: alarms
                       ? _AlarmsList(
+                          sync: widget.alarmSync,
+                          peers: widget.alarmPeers,
                           store: widget.store,
                           onAdd: newAlarm,
                           onChanged: _changed,

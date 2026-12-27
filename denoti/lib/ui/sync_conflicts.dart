@@ -147,6 +147,11 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'preferences' => s.goalPrefs,
   'color' => s.planColor,
   'schedule' || 'schedules' => s.repeatSchedule,
+  'paused' when conflict.kind == 'alarm' => s.alarm,
+  'snooze' => s.alarmSnooze,
+  'ringOn' => s.alarmDevice,
+  'enabled' => s.emojiCounter,
+  'emoji' => s.syncAreaIcon,
   'paused' => s.reminderLabel,
   'morning' => s.journalMorning,
   'noon' => s.journalNoon,
@@ -190,6 +195,7 @@ String _areaLabel(Strings s, JournalSync sync, String id) {
 }
 
 String _title(Strings s, JournalSync sync, SyncConflict conflict) {
+  if (conflict.kind == 'counterSettings') return s.emojiCounter;
   if (conflict.kind == 'areaOrder') return s.areas;
   if (conflict.kind == 'journalReminder') return s.journalPromptTitle;
   if (const {
@@ -269,7 +275,10 @@ String _displayValue(
     return [
       date(row.first as String),
       if (field == 'schedule')
-        (row[1] as List).cast<int>().map(time).join(', '),
+        if (row[1] case final int minutes)
+          time(minutes)
+        else
+          (row[1] as List).cast<int>().map(time).join(', '),
       if (row[1] case final String end when end != row.first) date(end),
       planScheduleLabel(s, rule, start),
       if (row.length > 9) details(row, 9),
@@ -282,7 +291,9 @@ String _displayValue(
         return schedule(jsonDecode(text) as List);
       case 'paused':
         return text == '1' ? s.paused : s.active;
-      case 'morning' || 'noon' || 'evening':
+      case 'ringOn':
+        return text.substring(0, 6).toUpperCase();
+      case 'morning' || 'noon' || 'evening' || 'snooze' || 'enabled':
         return text == '1' ? s.settingsOn : s.settingsOff;
       case 'weekdays':
         return weekdays(int.parse(text));

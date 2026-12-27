@@ -181,7 +181,11 @@ class _AlarmHostState extends State<AlarmHost> with WidgetsBindingObserver {
             ? null
             : store
                   .alarms()
-                  .where((a) => !a.paused && state.ringing.contains(a.id))
+                  .where(
+                    (a) =>
+                        store.shouldRingAlarm(a) &&
+                        state.ringing.contains(a.id),
+                  )
                   .firstOrNull;
         return Stack(
           fit: StackFit.expand,

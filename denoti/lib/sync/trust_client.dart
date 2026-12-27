@@ -53,6 +53,8 @@ class TrustDevice {
     this.areaEntries = false,
     this.goals = false,
     this.reminders = false,
+    this.alarms = false,
+    this.counter = false,
   });
 
   final String id;
@@ -64,6 +66,8 @@ class TrustDevice {
   final bool areaEntries;
   final bool goals;
   final bool reminders;
+  final bool alarms;
+  final bool counter;
 }
 
 /// Only the public key is enrolled. The seed stays in the platform vault.
@@ -253,6 +257,8 @@ class TrustClient {
         request.headers.set('X-Denoti-Area-Entries', 'v1');
         request.headers.set('X-Denoti-Goals', 'v1');
         request.headers.set('X-Denoti-Reminders', 'v1');
+        request.headers.set('X-Denoti-Alarms', 'v1');
+        request.headers.set('X-Denoti-Counter', 'v1');
       }
       if (token != null) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
@@ -311,6 +317,8 @@ class TrustClient {
       'areaEntries',
       'goals',
       'reminders',
+      'alarms',
+      'counter',
     };
     return entries.map<TrustDevice>((entry) {
       if (entry is! Map<String, dynamic> ||
@@ -321,6 +329,8 @@ class TrustClient {
           (entry['areaEntries'] == true && entry['trusted'] != true) ||
           (entry['goals'] == true && entry['areaEntries'] != true) ||
           (entry['reminders'] == true && entry['goals'] != true) ||
+          (entry['alarms'] == true && entry['reminders'] != true) ||
+          (entry['counter'] == true && entry['reminders'] != true) ||
           (entry['accountSync'] == true && entry['trusted'] != true) ||
           !const {
             'android',
@@ -347,6 +357,8 @@ class TrustClient {
         areaEntries: entry['areaEntries'] == true,
         goals: entry['goals'] == true,
         reminders: entry['reminders'] == true,
+        alarms: entry['alarms'] == true,
+        counter: entry['counter'] == true,
         accountSync: entry['accountSync'] == true,
       );
     }).toList();

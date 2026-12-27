@@ -518,6 +518,13 @@ class StringsDe extends Strings {
       'Wähle eine zukünftige Uhrzeit oder ändere die Wiederholung.';
 
   @override
+  String get alarmDevice => 'Weckergerät';
+
+  @override
+  String get alarmDeviceHint =>
+      'Öffne Denoti auf dem gewählten Gerät, um den Zeitplan zu empfangen und Wecker zu erlauben.';
+
+  @override
   String get alarmSignal => 'Weckzeit';
 
   @override

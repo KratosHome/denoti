@@ -45,6 +45,8 @@ const journalFields = <String, Set<String>>{
   'reminder': {'title', 'area', 'schedule', 'paused'},
   'planAlert': {'plan', 'slot', 'offset'},
   'goalAlert': {'goal', 'monday', 'goalTime'},
+  'alarm': {'title', 'schedule', 'snooze', 'paused', 'ringOn'},
+  'counterSettings': {'enabled', 'emoji'},
 };
 
 const _invalid = FormatException('Invalid journal record');

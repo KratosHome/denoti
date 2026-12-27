@@ -237,9 +237,22 @@ struct DenotiAlarmSignal: Codable, Hashable {
     return await next.value
   }
 
+  // Revocation can remove alarms before cancellation, or prevent reading the
+  // list altogether. Release a handover only after verifying the remaining IDs.
+  nonisolated static func cancelWhileRevoked(
+    known: Set<UUID>, keeping: Set<UUID>,
+    current: () throws -> Set<UUID>, cancel: (UUID) throws -> Void
+  ) -> Bool {
+    let candidates = (try? current()) ?? known
+    for id in candidates.subtracting(keeping) { try? cancel(id) }
+    guard let remaining = try? current() else { return false }
+    return remaining.isSubset(of: keeping)
+  }
+
   func sync(_ args: [String: Any]) async -> [String: Any] {
     await serialized { [self] in
       failure = nil
+      var cancellationsConfirmed = false
       do {
         if args["requestPermission"] as? Bool == true && manager.authorizationState == .notDetermined {
           _ = try await manager.requestAuthorization()
@@ -250,19 +263,24 @@ struct DenotiAlarmSignal: Codable, Hashable {
           // A user can edit or turn off an alarm while access is revoked.
           // Discard its old action token even if iOS already removed the alarm.
           let keep = Set(ids).subtracting(args["cancelIds"] as? [Int] ?? [])
-          var records = try read()
-          for (id, entry) in records where !keep.contains(entry.owner) {
-            try? manager.cancel(id: id)
-            records[id] = nil
-          }
-          try save(records)
+          let records = try read()
+          let retained = records.filter { keep.contains($0.value.owner) }
+          let cleared = Self.cancelWhileRevoked(
+            known: Set(records.keys), keeping: Set(retained.keys),
+            current: { Set(try manager.alarms.map(\.id)) },
+            cancel: { try manager.cancel(id: $0) }
+          )
+          try save(retained)
+          cancellationsConfirmed = cleared
         }
       } catch AlarmManager.AlarmError.maximumLimitReached {
         failure = "limit"
       } catch {
         failure = "error"
       }
-      return snapshot()
+      var result = snapshot()
+      if cancellationsConfirmed { result["cancellationsConfirmed"] = true }
+      return result
     }
   }
 

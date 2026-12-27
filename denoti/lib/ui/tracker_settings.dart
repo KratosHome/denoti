@@ -10,6 +10,7 @@ import 'editor_frame.dart';
 import 'journal_integer.dart';
 import 'native_services.dart';
 import 'period_history.dart';
+import 'sync_editor.dart';
 import 'track_reminder.dart';
 
 TextStyle _caption(BuildContext context) =>
@@ -33,14 +34,17 @@ Future<void> showTrackerSettings(
   VoidCallback onChanged,
 ) async {
   FocusManager.instance.primaryFocus?.unfocus();
-  final setup = await showModalBottomSheet<bool>(
-    context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    showDragHandle: true,
-    constraints: const BoxConstraints(maxWidth: 540),
-    backgroundColor: context.palette.background,
-    builder: (_) => _TrackerEditor(store, onChanged),
+  final setup = await withSyncEditor(
+    store,
+    () => showModalBottomSheet<bool>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 540),
+      backgroundColor: context.palette.background,
+      builder: (_) => _TrackerEditor(store, onChanged),
+    ),
   );
   if (setup == true && context.mounted) {
     await showPeriodHistory(context, store, () {
@@ -220,7 +224,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
               spacing: 4,
               runSpacing: 6,
               children: [
-                for (final emoji in ['❤️‍🔥', '🔥', '💋', '🍒', '✨'])
+                for (final emoji in TrackerSettings.counterEmojis)
                   Semantics(
                     button: true,
                     selected: _settings.emoji == emoji,

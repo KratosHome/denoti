@@ -44,6 +44,8 @@ class _Service {
           String? areaEntries,
           String? goals,
           String? reminders,
+          String? alarms,
+          String? counter,
           Object? body,
         })
       >[];
@@ -58,6 +60,8 @@ class _Service {
       areaEntries: request.headers.value('X-Denoti-Area-Entries'),
       goals: request.headers.value('X-Denoti-Goals'),
       reminders: request.headers.value('X-Denoti-Reminders'),
+      alarms: request.headers.value('X-Denoti-Alarms'),
+      counter: request.headers.value('X-Denoti-Counter'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
     final out = request.response..statusCode = status;
@@ -235,6 +239,8 @@ void main() {
     expect(peer.areaEntries, isFalse);
     expect(peer.goals, isFalse);
     expect(peer.reminders, isFalse);
+    expect(peer.alarms, isFalse);
+    expect(peer.counter, isFalse);
     s.status = 204;
     await s.api.enroll(_token, _phoneKey);
     await s.api.approve(_token, peer);
@@ -245,6 +251,10 @@ void main() {
     expect(s.calls.first.areaEntries, 'v1');
     expect(s.calls.first.goals, 'v1');
     expect(s.calls.first.reminders, 'v1');
+    expect(s.calls.first.alarms, 'v1');
+    expect(s.calls.first.counter, 'v1');
+    expect(s.calls.skip(1).map((c) => c.counter), everyElement(isNull));
+    expect(s.calls.skip(1).map((c) => c.alarms), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.reminders), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.goals), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.areaEntries), everyElement(isNull));
@@ -289,6 +299,12 @@ void main() {
   _httpTest('Trust roster accepts only explicitly advertised capabilities', (
     s,
   ) async {
+    const compatible = {
+      'trusted': true,
+      'areaEntries': true,
+      'goals': true,
+      'reminders': true,
+    };
     for (final value in [true, false]) {
       s.response = {
         'devices': [
@@ -322,16 +338,31 @@ void main() {
       expect(previous.reminders, isFalse);
       s.response = {
         'devices': [
-          {
-            ..._device,
-            'trusted': true,
-            'areaEntries': true,
-            'goals': true,
-            'reminders': value,
-          },
+          {..._device, ...compatible, 'reminders': value},
         ],
       };
-      expect((await s.api.devices(_token)).single.reminders, value);
+      final legacy = (await s.api.devices(_token)).single;
+      expect(legacy.reminders, value);
+      expect(legacy.alarms, isFalse);
+      expect(legacy.counter, isFalse);
+      s.response = {
+        'devices': [
+          {..._device, ...compatible, 'alarms': value},
+        ],
+      };
+      final alarmDevice = (await s.api.devices(_token)).single;
+      expect(alarmDevice.alarms, value);
+      expect(alarmDevice.counter, isFalse);
+      for (final alarms in [null, true, false]) {
+        s.response = {
+          'devices': [
+            {..._device, ...compatible, 'counter': value, 'alarms': ?alarms},
+          ],
+        };
+        final peer = (await s.api.devices(_token)).single;
+        expect(peer.counter, value);
+        expect(peer.alarms, alarms ?? false);
+      }
     }
     for (final fields in [
       {'appRules': null},
@@ -357,6 +388,15 @@ void main() {
       {'trusted': true, 'areaEntries': true, 'goals': false, 'reminders': true},
       {'trusted': true, 'goals': true, 'reminders': true},
       {'areaEntries': true, 'goals': true, 'reminders': true},
+      for (final feature in ['alarms', 'counter']) ...[
+        {feature: null},
+        {feature: 1},
+        {feature: 'true'},
+        {'trusted': true, 'areaEntries': true, 'goals': true, feature: true},
+        for (final required in compatible.keys)
+          {...compatible, required: false, feature: true},
+      ],
+      {...compatible, 'counter': true, 'emoji': '⭐'},
       {'unexpected': true},
       {'appRules': true, 'unexpected': true},
     ]) {

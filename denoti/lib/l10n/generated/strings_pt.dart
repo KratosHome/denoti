@@ -515,6 +515,13 @@ class StringsPt extends Strings {
   String get alarmPast => 'Escolha um horário futuro ou altere a repetição.';
 
   @override
+  String get alarmDevice => 'Dispositivo do alarme';
+
+  @override
+  String get alarmDeviceHint =>
+      'Abra o Denoti no dispositivo escolhido para receber a programação e permitir alarmes.';
+
+  @override
   String get alarmSignal => 'Horário do alarme';
 
   @override

@@ -648,7 +648,7 @@ void main() {
     skip: credentials == null ? 'Run npm run test:client from backend/' : false,
   );
   test(
-    'Opted-in editors synchronize reminders, offline app rules, linked notes and a remote pause',
+    'Opted-in editors synchronize alarms, reminders, offline app rules, linked notes and a remote pause',
     () {
       return HttpOverrides.runWithHttpOverrides(() async {
         final (phone, desktop) = await pairedJournals(credentials!);
@@ -721,6 +721,21 @@ void main() {
         desktop.store.addPlan(
           PlanDraft(title: 'Local', start: day, minutes: 10),
         );
+        final privateDay = DateTime(2020, 1, 1);
+        desktop.store
+          ..setTrackerSettings(
+            const TrackerSettings(counter: true, cycle: true, emoji: '🍒'),
+          )
+          ..saveCounter(privateDay, 3);
+        final alarm = desktop.store.addAlarm(
+          AlarmDraft(
+            title: 'Wake up',
+            start: day,
+            minutes: 420,
+            rule: Recurrence(unit: RepeatUnit.day),
+            sound: 'tide',
+          ),
+        );
         final target = WorkTarget.subtask(sub);
         phone.store.startWorkTimer(
           target,
@@ -757,7 +772,23 @@ void main() {
               desktop.store.readAreasBetween(prior, prior).isNotEmpty &&
               desktop.store.goalReward != null &&
               desktop.store.reminders().isNotEmpty &&
+              phone.store.alarms().isNotEmpty &&
+              phone.store.trackerSettings.counter &&
               phone.store.plansBetween(day, day).length == 2,
+        );
+        expect(phone.sync.diagnosticCounts.live['counterSettings'], 1);
+        expect(
+          phone.store.trackerSettings,
+          const TrackerSettings(counter: true, emoji: '🍒'),
+        );
+        expect(phone.store.readTracking(privateDay, privateDay), isEmpty);
+        final silentCopy = phone.store.alarms().single;
+        expect(silentCopy.draft.minutes, 420);
+        expect(silentCopy.draft.sound, isNull);
+        expect(phone.store.shouldRingAlarm(silentCopy), isFalse);
+        expect(
+          desktop.store.shouldRingAlarm(desktop.store.alarms().single),
+          isTrue,
         );
         final remote = desktop.store.plansBetween(tomorrow, tomorrow).single;
         expect(remote.id, isNot(task));
@@ -858,6 +889,7 @@ void main() {
           areaId: 'work',
         );
         phone.sync.bindAppRule('localOnlyId', rule);
+        phone.store.pauseAlarm(silentCopy.id, true);
         phone.store.save(day, (mood: 5, note: 'Saved offline'));
         await until(() => phone.sync.pendingCount > 0);
         await phone.reopen();
@@ -867,8 +899,21 @@ void main() {
         await exchanged(
           () =>
               desktop.sync.appRules.isNotEmpty &&
+              desktop.store.alarms().single.paused &&
               desktop.store.readBetween(day, day)[day]?.note == 'Saved offline',
         );
+        desktop.store.pauseAlarm(alarm, false);
+        await exchanged(() => !phone.store.alarms().single.paused);
+        expect(
+          desktop.store.shouldRingAlarm(desktop.store.alarms().single),
+          isTrue,
+        );
+        expect(
+          phone.store.shouldRingAlarm(phone.store.alarms().single),
+          isFalse,
+        );
+        desktop.store.removeAlarm(alarm);
+        await exchanged(() => phone.store.alarms().isEmpty);
         final received = desktop.sync.appRules.single;
         expect(received.id, rule.id);
         expect(received.name, 'Focus');

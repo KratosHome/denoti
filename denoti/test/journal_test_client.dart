@@ -19,6 +19,8 @@ class JournalTestClient {
       supportsAreaEntries: (_) => areas,
       supportsGoals: (_) => goals,
       supportsReminders: (_) => reminders,
+      supportsAlarms: (_) => alarms,
+      supportsCounter: (_) => counter,
       seal: (target, op, bytes) async {
         expect(target, peer);
         packets.add((op, JournalRecord.decode(utf8.decode(bytes))));
@@ -30,7 +32,8 @@ class JournalTestClient {
 
   static final profile = SyncChange.uuid();
   final String id;
-  bool areas = true, goals = true, reminders = false;
+  bool areas = true, goals = true, reminders = false, alarms = false;
+  bool counter = false;
   final JournalStore store;
   bool _closed = false;
   void close() {

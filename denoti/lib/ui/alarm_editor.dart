@@ -1,29 +1,43 @@
 part of 'plans_page.dart';
 
+String _alarmDevice(Strings s, Map<String, String> peers, String? id) =>
+    id == null
+    ? s.trustHere
+    : peers[id] ?? '${s.alarmDevice} · ${id.substring(0, 6).toUpperCase()}';
+
 Future<void> _openAlarmEditor(
   BuildContext context,
   JournalStore store,
   VoidCallback onChanged, {
   AlarmItem? item,
+  JournalSync? sync,
+  Map<String, String> peers = const {},
   bool trial = false,
 }) async {
   FocusScope.of(context).unfocus();
-  final action = await Navigator.push<_Action>(
-    context,
-    MaterialPageRoute(
-      builder: (_) => _AlarmEditor(store: store, initial: item, trial: trial),
-    ),
-  );
-  if (!context.mounted || action == null) return;
-  onChanged();
-  unawaited(
-    syncAlarms(
+  final initial = item == null ? null : store.alarmById(item.id);
+  if (item != null && initial == null) {
+    onChanged();
+    return;
+  }
+  final ask = await withSyncEditor(
+    store,
+    () => Navigator.push<bool>(
       context,
-      store,
-      ask: action == _Action.edit && item?.paused != true,
-      cancelIds: [if (item != null) item.id],
+      MaterialPageRoute(
+        builder: (_) => _AlarmEditor(
+          store: store,
+          initial: initial,
+          trial: trial,
+          sync: sync,
+          peers: peers,
+        ),
+      ),
     ),
   );
+  if (!context.mounted || ask == null) return;
+  onChanged();
+  unawaited(syncAlarms(context, store, ask: ask));
 }
 
 class _AlarmEditor extends StatefulWidget {
@@ -31,8 +45,12 @@ class _AlarmEditor extends StatefulWidget {
     required this.store,
     required this.initial,
     required this.trial,
+    required this.sync,
+    required this.peers,
   });
   final bool trial;
+  final JournalSync? sync;
+  final Map<String, String> peers;
   final JournalStore store;
   final AlarmItem? initial;
 
@@ -69,6 +87,36 @@ class _AlarmEditorState extends State<_AlarmEditor>
       _initial?.rule ?? Recurrence(unit: RepeatUnit.week, weekdays: _workdays);
   late bool _explicitStart = widget.initial != null;
   bool _blank = false;
+  late String? _ringOn = widget.initial?.ringOn;
+
+  Future<void> _chooseDevice() async {
+    _focus.unfocus();
+    final s = Strings.of(context);
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(s.alarmDevice),
+        children: [
+          for (final entry in {'': s.trustHere, ...widget.peers}.entries)
+            SimpleDialogOption(
+              key: ValueKey('alarm-device-${entry.key}'),
+              onPressed: () => Navigator.pop(context, entry.key),
+              child: ListTile(
+                title: Text(entry.value),
+                trailing: entry.key == (_ringOn ?? '')
+                    ? const Icon(Icons.check)
+                    : null,
+              ),
+            ),
+        ],
+      ),
+    );
+    if (mounted && selected != null) {
+      _stopPreview();
+      setState(() => _ringOn = selected.isEmpty ? null : selected);
+    }
+  }
+
   Future<int?>? _preview;
   Timer? _previewEnd;
 
@@ -142,13 +190,17 @@ class _AlarmEditorState extends State<_AlarmEditor>
       return;
     }
     final saved = _writeReminder(context, () {
-      if (widget.initial case final item?) {
+      if (_ringOn != null && widget.initial?.ringOn == null) {
+        widget.sync!.sendAlarmTo(_ringOn!, draft, id: widget.initial?.id);
+      } else if (widget.initial case final item?) {
         widget.store.updateAlarm(item.id, draft);
       } else {
         widget.store.addAlarm(draft);
       }
     });
-    if (saved) Navigator.pop(context, _Action.edit);
+    if (saved) {
+      Navigator.pop(context, _ringOn == null && widget.initial?.paused != true);
+    }
   }
 
   Future<void> _remove(bool fallback) async {
@@ -182,7 +234,7 @@ class _AlarmEditorState extends State<_AlarmEditor>
     );
     if (!mounted || confirmed != true) return;
     if (_writeReminder(context, () => widget.store.removeAlarm(item.id))) {
-      Navigator.pop(context, _Action.remove);
+      Navigator.pop(context, false);
     }
   }
 
@@ -351,28 +403,45 @@ class _AlarmEditorState extends State<_AlarmEditor>
         ],
         _RepeatGroup(
           children: [
-            _ReminderLine(
-              id: 'alarm-sound',
-              label: s.alertSound,
-              value: _sound == null ? '${s.soundFromGroup} · $label' : label,
-              icon: Icons.music_note_outlined,
-              onTap: _chooseSound,
-              trailing: IconButton(
-                key: const ValueKey('alarm-test'),
-                tooltip: _preview == null ? s.alarmTest : s.alarmStop,
-                icon: Icon(
-                  _preview == null
-                      ? Icons.play_circle_outline_rounded
-                      : Icons.stop_circle_outlined,
-                  color: _preview == null
-                      ? context.palette.accent
-                      : context.palette.mint,
-                  size: 26,
-                ),
-                onPressed: () => _togglePreview(sound),
+            if (!trial && (widget.peers.isNotEmpty || _ringOn != null))
+              _ReminderLine(
+                id: 'alarm-device',
+                label: s.alarmDevice,
+                value: _alarmDevice(s, widget.peers, _ringOn),
+                icon: Icons.devices_rounded,
+                note: _ringOn != null && widget.initial?.ringOn == null
+                    ? s.alarmDeviceHint
+                    : null,
+                onTap:
+                    widget.initial?.ringOn == null &&
+                        widget.sync != null &&
+                        widget.peers.isNotEmpty
+                    ? _chooseDevice
+                    : null,
               ),
-            ),
-            if (!fallback)
+            if (_ringOn == null)
+              _ReminderLine(
+                id: 'alarm-sound',
+                label: s.alertSound,
+                value: _sound == null ? '${s.soundFromGroup} · $label' : label,
+                icon: Icons.music_note_outlined,
+                onTap: _chooseSound,
+                trailing: IconButton(
+                  key: const ValueKey('alarm-test'),
+                  tooltip: _preview == null ? s.alarmTest : s.alarmStop,
+                  icon: Icon(
+                    _preview == null
+                        ? Icons.play_circle_outline_rounded
+                        : Icons.stop_circle_outlined,
+                    color: _preview == null
+                        ? context.palette.accent
+                        : context.palette.mint,
+                    size: 26,
+                  ),
+                  onPressed: () => _togglePreview(sound),
+                ),
+              ),
+            if (!fallback && _ringOn == null)
               _ReminderLine(
                 label: s.alarmHaptics,
                 value: s.alarmHapticsSystem,

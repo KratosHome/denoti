@@ -516,6 +516,13 @@ class StringsPl extends Strings {
       'Wybierz późniejszą godzinę lub zmień ustawienia powtarzania.';
 
   @override
+  String get alarmDevice => 'Urządzenie z budzikiem';
+
+  @override
+  String get alarmDeviceHint =>
+      'Otwórz Denoti na wybranym urządzeniu, aby pobrać harmonogram i zezwolić na alarmy.';
+
+  @override
   String get alarmSignal => 'Godzina alarmu';
 
   @override

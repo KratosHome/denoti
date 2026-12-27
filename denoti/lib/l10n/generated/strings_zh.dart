@@ -474,6 +474,12 @@ class StringsZh extends Strings {
   String get alarmPast => '请选择未来的时间或更改重复设置。';
 
   @override
+  String get alarmDevice => '闹钟响铃设备';
+
+  @override
+  String get alarmDeviceHint => '在所选设备上打开 Denoti，接收日程并允许闹钟响铃。';
+
+  @override
   String get alarmSignal => '响铃时间';
 
   @override

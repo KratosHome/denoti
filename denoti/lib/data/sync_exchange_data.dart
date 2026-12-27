@@ -21,6 +21,8 @@ const _watchedTables = {
   'reminder': ['reminders'],
   'planAlert': ['plan_schedules', 'plan_days'],
   'goalAlert': ['goal_versions'],
+  'alarm': ['alarms', 'alarm_routes'],
+  'counterSettings': ['tracker_settings'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -37,7 +39,9 @@ enum _PeerFeature {
     'reminder',
     'planAlert',
     'goalAlert',
-  });
+  }),
+  alarms('alarm', {'alarm'}),
+  counter('counter', {'counterSettings'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -54,6 +58,11 @@ enum _PeerFeature {
           sync._goalSupport?.call(peer) == true,
     reminders =>
       goals.supported(sync, peer) && sync._reminderSupport?.call(peer) == true,
+    alarms =>
+      reminders.supported(sync, peer) && sync._alarmSupport?.call(peer) == true,
+    counter =>
+      reminders.supported(sync, peer) &&
+          sync._counterSupport?.call(peer) == true,
   };
 
   static _PeerFeature? forKind(String kind) =>
@@ -99,6 +108,8 @@ class _ExchangeData {
 
   void _schema() {
     store._ensurePlanColors();
+    store._ensureAlarmCancellations();
+    db.execute(_alarmRoutesSchema);
     db.execute(_areaClosuresSchema);
     db.execute('''
       CREATE TABLE IF NOT EXISTS sync_consent(
@@ -541,6 +552,8 @@ class _ExchangeData {
         'reminder' => readReminders(),
         'planAlert' => readPlanAlerts(),
         'goalAlert' => readGoalAlerts(),
+        'alarm' => readAlarms(),
+        'counterSettings' => readCounterSettings(),
         _ => throw _badSnapshot,
       };
       final previous = snapshot != null
@@ -575,6 +588,12 @@ class _ExchangeData {
           throw _badSnapshot;
         }
         final previousRow = previous[key];
+        // A fresh installation must not turn off an existing counter.
+        if (kind == 'counterSettings' &&
+            previousRow == null &&
+            values?['enabled'] == '0') {
+          continue;
+        }
         // A silent default is not an edit unless it replaces an active
         // schedule that a legacy peer would otherwise carry forward.
         if (previousRow == null &&
@@ -632,6 +651,7 @@ class _ExchangeData {
             kind == 'timer' ||
             kind == 'goalVersion' ||
             kind == 'goalReward' ||
+            kind == 'counterSettings' ||
             kind == 'journalReminder' ||
             kind == 'planAlert' ||
             kind == 'goalAlert' ||
@@ -1019,8 +1039,11 @@ class _ExchangeData {
           validateAreaLayout(incoming);
         } else if (_PeerFeature.goals.kinds.contains(incoming.kind)) {
           validateGoalChange(incoming);
-        } else if (_PeerFeature.reminders.kinds.contains(incoming.kind)) {
+        } else if (_PeerFeature.reminders.kinds.contains(incoming.kind) ||
+            incoming.kind == 'alarm') {
           validateReminderChange(incoming);
+        } else if (incoming.kind == 'counterSettings') {
+          validateCounterChange(incoming);
         }
         _remember(peer, incoming.id);
         final old = _lookup(incoming.id);
@@ -1091,6 +1114,10 @@ class _ExchangeData {
               .map<JournalFields>((v) => {'timer': v.value})
               .reduce(timerWinner)
         : state.values(previous: old?.values);
+    if (kind == 'alarm' && state.conflicting('ringOn')) {
+      // Never keep different local winners for the same ringing device.
+      values['ringOn'] = state.heads['ringOn']!.first.value;
+    }
     if (kind == 'areaEntry' && !state.deleted) {
       keepAreaEntryContent(state, values);
     }
@@ -1102,6 +1129,7 @@ class _ExchangeData {
       'area' => values['builtin'],
       'timer' => timerKey(values),
       'journalReminder' => _journalReminderKey,
+      'counterSettings' => _counterKey,
       'goalAlert' => '${values["goal"]}:${values["monday"]}',
       'planAlert' => _planAlertKey(values),
       'day' => values['day'],
@@ -1152,6 +1180,8 @@ class _ExchangeData {
       'reminder' => applyReminder(key, values, removed),
       'planAlert' => natural!,
       'goalAlert' => applyGoalAlert(values),
+      'alarm' => applyAlarm(key, values, removed),
+      'counterSettings' => applyCounterSettings(values),
       'goalReward' => applyGoalReward(values),
       _ => throw _badSnapshot,
     };

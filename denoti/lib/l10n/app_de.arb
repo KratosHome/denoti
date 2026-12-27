@@ -152,6 +152,8 @@
   "alarmFallback": "Auf diesem Gerät sind nur normale Erinnerungen verfügbar. Der Ton hängt von deinen Einstellungen für Mitteilungen und Fokus ab.",
   "alarmLimit": "Einige Weckrufe konnten nicht geplant werden. Schalte ungenutzte Wecker aus oder verkürze den Zeitplan.",
   "alarmPast": "Wähle eine zukünftige Uhrzeit oder ändere die Wiederholung.",
+  "alarmDevice": "Weckergerät",
+  "alarmDeviceHint": "Öffne Denoti auf dem gewählten Gerät, um den Zeitplan zu empfangen und Wecker zu erlauben.",
   "alarmSignal": "Weckzeit",
   "alarmEnabled": "Ein",
   "alarmDisabled": "Aus",

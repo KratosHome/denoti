@@ -511,6 +511,13 @@ class StringsTh extends Strings {
   String get alarmPast => 'เลือกเวลาในอนาคตหรือเปลี่ยนการตั้งค่าการปลุกซ้ำ';
 
   @override
+  String get alarmDevice => 'อุปกรณ์ที่ปลุก';
+
+  @override
+  String get alarmDeviceHint =>
+      'เปิด Denoti บนอุปกรณ์ที่เลือกเพื่อรับกำหนดการและอนุญาตให้ตั้งปลุก';
+
+  @override
   String get alarmSignal => 'เวลาปลุก';
 
   @override

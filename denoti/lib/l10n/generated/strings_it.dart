@@ -516,6 +516,13 @@ class StringsIt extends Strings {
   String get alarmPast => 'Scegli un orario futuro o modifica la ripetizione.';
 
   @override
+  String get alarmDevice => 'Dispositivo della sveglia';
+
+  @override
+  String get alarmDeviceHint =>
+      'Apri Denoti sul dispositivo scelto per ricevere la programmazione e consentire le sveglie.';
+
+  @override
   String get alarmSignal => 'Ora della sveglia';
 
   @override

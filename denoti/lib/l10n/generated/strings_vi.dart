@@ -514,6 +514,13 @@ class StringsVi extends Strings {
       'Chọn một thời điểm trong tương lai hoặc thay đổi lịch lặp lại.';
 
   @override
+  String get alarmDevice => 'Thiết bị phát báo thức';
+
+  @override
+  String get alarmDeviceHint =>
+      'Mở Denoti trên thiết bị đã chọn để nhận lịch và cho phép báo thức.';
+
+  @override
   String get alarmSignal => 'Giờ báo thức';
 
   @override

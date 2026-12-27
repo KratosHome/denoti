@@ -513,6 +513,13 @@ class StringsTr extends Strings {
       'İleri bir saat seç veya yineleme ayarlarını değiştir.';
 
   @override
+  String get alarmDevice => 'Alarmın çalacağı cihaz';
+
+  @override
+  String get alarmDeviceHint =>
+      'Programı almak ve alarmlara izin vermek için seçtiğin cihazda Denoti’yi aç.';
+
+  @override
   String get alarmSignal => 'Alarm saati';
 
   @override

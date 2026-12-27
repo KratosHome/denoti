@@ -152,6 +152,8 @@
   "alarmFallback": "En este dispositivo solo están disponibles los recordatorios normales. El sonido depende de los ajustes de notificaciones y de los modos de concentración.",
   "alarmLimit": "No se han podido programar algunas alarmas. Desactiva las que no uses o acorta la programación.",
   "alarmPast": "Elige una hora futura o cambia la repetición.",
+  "alarmDevice": "Dispositivo de la alarma",
+  "alarmDeviceHint": "Abre Denoti en el dispositivo elegido para recibir el horario y permitir las alarmas.",
   "alarmSignal": "Hora de la alarma",
   "alarmEnabled": "Activada",
   "alarmDisabled": "Desactivada",

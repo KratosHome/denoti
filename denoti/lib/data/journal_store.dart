@@ -42,6 +42,8 @@ part 'sync_goals.dart';
 part 'sync_notes.dart';
 part 'sync_plans.dart';
 part 'sync_reminders.dart';
+part 'sync_alarms.dart';
+part 'sync_counter.dart';
 part 'sync_timers.dart';
 part 'weekly_goals.dart';
 part 'work_timers.dart';
@@ -77,6 +79,7 @@ class JournalStore {
   ];
   final Database _db;
   bool _areaClosuresReady = false;
+  int _alarmRevision = 0;
   final _noteDaysRevision = ValueNotifier<int>(0);
   final _noteAreasRevision = ValueNotifier<int>(0);
   final _noteTasksRevision = ValueNotifier<int>(0);

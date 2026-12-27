@@ -152,6 +152,8 @@
   "alarmFallback": "Perangkat ini hanya mendukung pengingat biasa. Bunyi bergantung pada pengaturan notifikasi dan mode Fokus.",
   "alarmLimit": "Beberapa alarm tidak dapat dijadwalkan. Matikan alarm yang tidak digunakan atau perpendek jadwal.",
   "alarmPast": "Pilih waktu yang akan datang atau ubah pengulangan.",
+  "alarmDevice": "Perangkat alarm",
+  "alarmDeviceHint": "Buka Denoti di perangkat yang dipilih untuk menerima jadwal dan mengizinkan alarm.",
   "alarmSignal": "Waktu alarm",
   "alarmEnabled": "Aktif",
   "alarmDisabled": "Nonaktif",

@@ -1249,6 +1249,100 @@ void main() {
     timeout: const Timeout(Duration(seconds: 90)),
   );
   test(
+    'Initial category selection withholds alarm history until the latest edit is allowed',
+    () {
+      return HttpOverrides.runWithHttpOverrides(() async {
+        // Only this loopback fixture exposes the queue for the test profile.
+        final (phone, desktop) = await pairedJournals(
+          credentials!,
+          originKey: 'expiryOrigin',
+        );
+        final phoneId = phone.trust.deviceId;
+        final all = SyncCategory.values.toSet();
+        bool drained() =>
+            phone.drained &&
+            desktop.drained &&
+            !phone.channel.status.value.busy &&
+            !desktop.channel.status.value.busy &&
+            !phone.sync.needsSettlement(desktop.trust.deviceId) &&
+            !desktop.sync.needsSettlement(phoneId);
+        AlarmDraft alarm(int minutes) => AlarmDraft(
+          title: 'Wake up',
+          start: DateTime(2026, 12, 7),
+          minutes: minutes,
+          rule: Recurrence(unit: RepeatUnit.day),
+        );
+
+        try {
+          final id = desktop.store.addAlarm(alarm(420));
+          final note = desktop.saveNote('Shared', 'Initial');
+          await phone.channel.setCategories(
+            all.difference({SyncCategory.alarms}),
+          );
+          final restricted = phone.sync.categoryToken;
+          await phone.channel.enable();
+          await until(() => phone.trust.current?.categories == restricted);
+          await desktop.channel.enable();
+          await until(
+            () =>
+                desktop.trust.categoriesFor(phoneId) == restricted &&
+                phone.store.notes().singleOrNull?.body == 'Initial' &&
+                drained(),
+          );
+          expect(desktop.trust.supportsAlarms(phoneId), isTrue);
+          expect(desktop.sync.canSendAlarmTo(phoneId), isFalse);
+          expect(phone.store.alarms(), isEmpty);
+          expect(phone.store.alarmRevision, 0);
+          expect(await _serverQueue(desktop), isEmpty);
+
+          await phone.close();
+          desktop.store.updateAlarm(id, alarm(480));
+          desktop.saveNote('Shared', 'Updated', id: note.id);
+          await until(
+            () =>
+                desktop.sync.queuedCount == 1 &&
+                desktop.sync.pendingCount == 1 &&
+                desktop.sync.settlementCount == 0 &&
+                !desktop.channel.status.value.busy,
+          );
+          expect(await _serverQueue(desktop), hasLength(1));
+          await phone.reopen();
+          await until(
+            () =>
+                phone.store.notes().singleOrNull?.body == 'Updated' &&
+                drained(),
+          );
+          expect(phone.sync.categoryToken, restricted);
+          expect(phone.store.alarms(), isEmpty);
+          expect(await _serverQueue(desktop), isEmpty);
+
+          await phone.channel.setCategories(all);
+          final allowed = phone.sync.categoryToken;
+          expect(allowed, isNot(restricted));
+          await until(
+            () =>
+                desktop.trust.categoriesFor(phoneId) == allowed &&
+                phone.store.alarms().singleOrNull?.draft.minutes == 480 &&
+                drained(),
+          );
+          expect(desktop.sync.canSendAlarmTo(phoneId), isTrue);
+          expect(phone.store.alarmRevision, 1);
+          expect(phone.store.alarms().single.ringOn, desktop.trust.deviceId);
+          for (final peer in [phone, desktop]) {
+            expect(peer.store.notes(), hasLength(1));
+            expect(peer.sync.conflicts, isEmpty);
+          }
+          expect(await _serverQueue(desktop), isEmpty);
+        } finally {
+          await phone.close();
+          await desktop.close();
+          await phone.trust.deleteProfile();
+        }
+      }, _Loopback());
+    },
+    skip: credentials == null ? 'Run npm run test:client from backend/' : false,
+  );
+  test(
     'Expired queue is rebuilt from current edits, deletions and offline conflicts',
     () {
       return HttpOverrides.runWithHttpOverrides(() async {

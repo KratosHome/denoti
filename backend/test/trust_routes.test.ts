@@ -582,6 +582,46 @@ test('category revisions are visible only to trusted clients for the same profil
   assert.deepEqual(await roster(2, 'v1'), [active, { ...peer, categories: 'v1' }]);
 });
 
+test('category markers require fresh advertisements after a restart or a +77 downgrade', async t => {
+  const devices = [
+    { id: phone.deviceId, platform: 'ios' as const, publicKey: opaque(9), trusted: true, appRules: true },
+    { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true, appRules: true },
+  ];
+  const { app: first } = await suite(t, async () => devices);
+  const legacy = {
+    ...accountHeader, 'x-denoti-sync-features': 'app-rules-v1', 'x-denoti-area-entries': 'v1',
+    'x-denoti-goals': 'v1', 'x-denoti-reminders': 'v1', 'x-denoti-alarms': 'v1',
+    'x-denoti-counter': 'v1', 'x-denoti-relationships': 'v1', 'x-denoti-preferences': 'v1',
+  };
+  const roster = async (app: typeof first, n: number, marker?: string) => {
+    const headers = { ...bearer(n), ...legacy, ...(marker && { 'x-denoti-categories': marker }) };
+    const response = await app.inject({ url: '/v1/trust', headers });
+    assert.equal(response.statusCode, 200);
+    return response.json().devices;
+  };
+  const [owner, peer] = devices.map(device => ({
+    ...device, accountSync: true, areaEntries: true, goals: true, reminders: true,
+    alarms: true, counter: true, relationships: true, preferences: true,
+  }));
+  const active = { ...owner, categories: 'v1' };
+  const old = 'v1.' + 'a'.repeat(32);
+  const next = 'v1.' + 'b'.repeat(32);
+  await roster(first, 2, old);
+  assert.deepEqual(await roster(first, 1, 'v1'), [active, { ...peer, categories: old }]);
+  await first.close();
+
+  const { app } = await suite(t, async () => devices);
+  const restarted = await roster(app, 1, 'v1');
+  assert.deepEqual(restarted[0], active);
+  assert.equal(Object.hasOwn(restarted[1], 'categories'), false);
+  assert.deepEqual(await roster(app, 2, next), [active, { ...peer, categories: next }]);
+  assert.deepEqual(await roster(app, 2), [owner, peer]);
+  assert.deepEqual(await roster(app, 1, 'v1'), [active, peer]);
+  assert.deepEqual(await roster(app, 2, next), [active, { ...peer, categories: next }]);
+  assert.deepEqual(await roster(app, 1), [owner, peer]);
+  assert.deepEqual(await roster(app, 1, 'v1'), [active, { ...peer, categories: next }]);
+});
+
 test('only the trusted owner can approve the exact key or manage the profile', async t => {
   const { app, post, del } = await suite(t);
   assert.equal((await post('/v1/trust', { publicKey: target.publicKey }, bearer(2))).statusCode, 204);

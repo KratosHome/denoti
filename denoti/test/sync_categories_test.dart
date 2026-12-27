@@ -261,6 +261,46 @@ void main() {
     },
   );
 
+  test('Losing the advertised token on a server restart does not lift a verified restriction', () async {
+    phone.sync.setCategories(_all.difference({SyncCategory.alarms}));
+    mac.remote = phone.sync.categoryToken;
+    phone.remote = mac.sync.categoryToken;
+    AlarmDraft alarm(int minutes) => AlarmDraft(
+      title: 'Wake',
+      start: _day,
+      minutes: minutes,
+      rule: Recurrence(unit: RepeatUnit.day),
+    );
+    final id = mac.store.addAlarm(alarm(420));
+    await enable();
+    await mac.send();
+    await phone.send();
+    await mac.send();
+    expect(mac.sync.canSendAlarmTo(phone.id), isFalse);
+    expect(phone.store.alarms(), isEmpty);
+
+    // The roster loses its in-memory advertisements before the phone returns.
+    mac.remote = null;
+    mac.store
+      ..updateAlarm(id, alarm(480))
+      ..save(_day, _entry);
+    await mac.sync.prepare();
+    expect(dataKinds(), ['day']);
+    await mac.send();
+    expect(phone.store.readBetween(_day, _day)[_day], _entry);
+    expect(mac.sync.canSendAlarmTo(phone.id), isFalse);
+    expect(phone.store.alarms(), isEmpty);
+
+    phone.sync.setCategories(_all);
+    mac.remote = phone.sync.categoryToken;
+    await mac.send();
+    await phone.send();
+    await mac.send();
+    expect(phone.store.alarms().single.draft.minutes, 480);
+    expect(phone.store.alarmRevision, 1);
+    expect(mac.sync.canSendAlarmTo(phone.id), isTrue);
+  });
+
   test(
     'Rejoining reminders restores all four schedules independently of alarms',
     () async {

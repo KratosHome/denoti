@@ -1550,6 +1550,17 @@ class StringsBn extends Strings {
   String get themeTitle => 'অ্যাপের থিম';
 
   @override
+  String get themeLocalOnly => 'শুধু এই ডিভাইসের থিম';
+
+  @override
+  String get themeLocalHint =>
+      'অ্যাকাউন্টের সর্বশেষ থিম ফিরিয়ে আনতে বন্ধ করুন।';
+
+  @override
+  String get themeSharedHint =>
+      'এখন থিমটি সব ডিভাইসে একই। বর্তমান থিমটি এখানে রাখতে চালু করুন।';
+
+  @override
   String get themeOrbit => 'কক্ষপথ';
 
   @override
@@ -1569,6 +1580,10 @@ class StringsBn extends Strings {
 
   @override
   String get systemLanguage => 'সিস্টেমের ভাষা';
+
+  @override
+  String get languageSyncHint =>
+      'আপনার অ্যাকাউন্টে ভাষা সিঙ্ক হয়। “সিস্টেমের ভাষা” বেছে নিলে প্রতিটি ডিভাইস নিজের ভাষা ব্যবহার করে।';
 
   @override
   String get searchLanguage => 'ভাষা খুঁজুন';

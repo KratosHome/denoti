@@ -1485,6 +1485,15 @@ class StringsKo extends Strings {
   String get themeTitle => '테마';
 
   @override
+  String get themeLocalOnly => '이 기기에서만 테마 사용';
+
+  @override
+  String get themeLocalHint => '끄면 계정의 최신 테마로 돌아가요.';
+
+  @override
+  String get themeSharedHint => '지금은 테마가 공유돼요. 켜면 이 기기에 현재 테마가 유지돼요.';
+
+  @override
   String get themeOrbit => '궤도';
 
   @override
@@ -1504,6 +1513,10 @@ class StringsKo extends Strings {
 
   @override
   String get systemLanguage => '시스템 언어';
+
+  @override
+  String get languageSyncHint =>
+      '언어 설정은 계정에 동기화돼요. ‘시스템 언어’를 선택하면 기기마다 해당 기기의 언어를 사용해요.';
 
   @override
   String get searchLanguage => '언어 검색';

@@ -1567,6 +1567,17 @@ class StringsDe extends Strings {
   String get themeTitle => 'Design';
 
   @override
+  String get themeLocalOnly => 'Design nur auf diesem Gerät';
+
+  @override
+  String get themeLocalHint =>
+      'Ausschalten, um das aktuelle Kontodesign wiederherzustellen.';
+
+  @override
+  String get themeSharedHint =>
+      'Das Design wird synchronisiert. Schalte die Option ein, um das aktuelle Design hier zu behalten.';
+
+  @override
   String get themeOrbit => 'Umlaufbahn';
 
   @override
@@ -1586,6 +1597,10 @@ class StringsDe extends Strings {
 
   @override
   String get systemLanguage => 'Systemsprache';
+
+  @override
+  String get languageSyncHint =>
+      'Die Sprache wird über dein Konto synchronisiert. Mit „Systemsprache“ verwendet jedes Gerät seine eigene Sprache.';
 
   @override
   String get searchLanguage => 'Sprache suchen';

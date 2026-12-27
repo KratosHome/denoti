@@ -117,6 +117,35 @@ extension on WidgetTester {
 }
 
 void main() {
+  for (final theme in [true, false]) {
+    testWidgets(
+      'Preference conflicts show the choices for ${theme ? "theme" : "language"}',
+      (t) async {
+        final sync = _Sync()
+          ..conflicts = [
+            _conflict(
+              'value',
+              theme ? 'orbit' : null,
+              theme ? 'matcha' : 'en',
+              title: theme ? 'theme' : 'language',
+              kind: 'preference',
+            ),
+          ];
+        final s = await t.open(sync, size: const Size(320, 568));
+        await t.pressConflict(_key('conflicts'));
+        expect(find.text(theme ? s.themeTitle : s.language), findsWidgets);
+        expect(
+          find.text(theme ? s.themeOrbit : s.systemLanguage),
+          findsOneWidget,
+        );
+        expect(find.text(theme ? s.themeMatcha : 'English'), findsOneWidget);
+        await t.pressConflict(_key('choose-value-remote'));
+        await t.pressConflict(_key('confirm'));
+        expect(sync.saved, [('value', 'remote')]);
+      },
+    );
+  }
+
   testWidgets(
     'Attachment conflicts show sizes and duration without exposing the payload',
     (t) async {

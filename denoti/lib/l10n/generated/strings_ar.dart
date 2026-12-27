@@ -1536,6 +1536,16 @@ class StringsAr extends Strings {
   String get themeTitle => 'مظهر التطبيق';
 
   @override
+  String get themeLocalOnly => 'السمة على هذا الجهاز فقط';
+
+  @override
+  String get themeLocalHint => 'أوقف هذا الخيار لاستعادة أحدث سمة للحساب.';
+
+  @override
+  String get themeSharedHint =>
+      'السمة مشتركة حاليًا. فعّل هذا الخيار للاحتفاظ بالسمة الحالية هنا.';
+
+  @override
   String get themeOrbit => 'المدار';
 
   @override
@@ -1555,6 +1565,10 @@ class StringsAr extends Strings {
 
   @override
   String get systemLanguage => 'لغة النظام';
+
+  @override
+  String get languageSyncHint =>
+      'تتم مزامنة اللغة عبر حسابك. عند اختيار «لغة النظام»، يستخدم كل جهاز لغته الخاصة.';
 
   @override
   String get searchLanguage => 'ابحث عن لغة';

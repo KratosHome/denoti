@@ -304,15 +304,6 @@ class _DenotiState extends State<Denoti> {
     super.dispose();
   }
 
-  late AppTheme theme = AppTheme.fromKey(widget.store.themeKey);
-
-  void _changeTheme(AppTheme next) {
-    if (theme == next) return;
-    widget.store.setThemeKey(next.name);
-    setState(() => theme = next);
-  }
-
-  late String? language = widget.store.language;
   late bool started;
   late final bool _repeatWelcome;
 
@@ -323,21 +314,28 @@ class _DenotiState extends State<Denoti> {
     _repeatWelcome = started && widget.repeatWelcome;
   }
 
-  void _changeLanguage(String? value) {
-    widget.store.setLanguage(value);
-    setState(() => language = value);
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: widget.store.preferencesRevision,
+    builder: (context, _, _) => _buildWithPreferences(),
+  );
+
+  Widget _buildWithPreferences() {
+    final store = widget.store;
+    final language = store.language;
+    final local = store.localThemeEnabled;
     return ThemeScope(
-      selected: theme,
-      onChange: _changeTheme,
+      selected: AppTheme.fromKey(store.themeKey),
+      onChange: (next) => store.setThemeKey(next.name),
+      localThemeEnabled: local,
+      onLocalThemeChanged: local || store.hasSyncEnabled
+          ? store.setLocalThemeEnabled
+          : null,
       child: security.ProtectionScope(
         notifier: protection,
         child: LanguageScope(
           selected: language,
-          onChange: _changeLanguage,
+          onChange: store.setLanguage,
           child: _Application(
             guarded: true,
             language: language,

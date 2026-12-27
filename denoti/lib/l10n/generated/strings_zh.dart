@@ -1464,6 +1464,15 @@ class StringsZh extends Strings {
   String get themeTitle => '主题';
 
   @override
+  String get themeLocalOnly => '主题仅用于此设备';
+
+  @override
+  String get themeLocalHint => '关闭后将恢复账号的最新主题。';
+
+  @override
+  String get themeSharedHint => '当前主题在设备间同步。开启后，此设备会保留当前主题。';
+
+  @override
   String get themeOrbit => '轨道';
 
   @override
@@ -1483,6 +1492,9 @@ class StringsZh extends Strings {
 
   @override
   String get systemLanguage => '跟随系统';
+
+  @override
+  String get languageSyncHint => '语言设置会在账号内同步。选择“跟随系统”后，每台设备将使用各自的系统语言。';
 
   @override
   String get searchLanguage => '搜索语言';

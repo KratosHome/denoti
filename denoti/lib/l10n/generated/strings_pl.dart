@@ -1559,6 +1559,16 @@ class StringsPl extends Strings {
   String get themeTitle => 'Motyw';
 
   @override
+  String get themeLocalOnly => 'Motyw tylko na tym urządzeniu';
+
+  @override
+  String get themeLocalHint => 'Wyłącz, aby przywrócić ostatni motyw konta.';
+
+  @override
+  String get themeSharedHint =>
+      'Motyw jest wspólny. Włącz, aby zachować tutaj obecny motyw.';
+
+  @override
   String get themeOrbit => 'Orbita';
 
   @override
@@ -1578,6 +1588,10 @@ class StringsPl extends Strings {
 
   @override
   String get systemLanguage => 'Język systemu';
+
+  @override
+  String get languageSyncHint =>
+      'Język synchronizuje się w ramach konta. Po wybraniu opcji „Język systemu” każde urządzenie używa własnego języka.';
 
   @override
   String get searchLanguage => 'Znajdź język';

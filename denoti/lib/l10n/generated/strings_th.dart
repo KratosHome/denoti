@@ -1539,6 +1539,16 @@ class StringsTh extends Strings {
   String get themeTitle => 'ธีม';
 
   @override
+  String get themeLocalOnly => 'ธีมเฉพาะอุปกรณ์นี้';
+
+  @override
+  String get themeLocalHint => 'ปิดเพื่อกลับไปใช้ธีมล่าสุดของบัญชี';
+
+  @override
+  String get themeSharedHint =>
+      'ขณะนี้ใช้ธีมร่วมกัน เปิดเพื่อเก็บธีมปัจจุบันไว้ในเครื่องนี้';
+
+  @override
   String get themeOrbit => 'วงโคจร';
 
   @override
@@ -1558,6 +1568,10 @@ class StringsTh extends Strings {
 
   @override
   String get systemLanguage => 'ภาษาของระบบ';
+
+  @override
+  String get languageSyncHint =>
+      'การตั้งค่าภาษาจะซิงค์ผ่านบัญชี เมื่อเลือก “ภาษาของระบบ” แต่ละเครื่องจะใช้ภาษาของตัวเอง';
 
   @override
   String get searchLanguage => 'ค้นหาภาษา';

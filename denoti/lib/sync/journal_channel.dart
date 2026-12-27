@@ -53,6 +53,7 @@ final class JournalChannel {
       supportsAlarms: trust.supportsAlarms,
       supportsCounter: trust.supportsCounter,
       supportsRelationships: trust.supportsRelationships,
+      supportsPreferences: trust.supportsPreferences,
       supportsAttachments: trust.supportsAttachments,
       seal: trust.sealChange,
     );
@@ -402,6 +403,7 @@ final class JournalChannel {
         // devices may never advertise the latest format.
         if (!_trust.supportsAlarms(route.deviceId) ||
             !_trust.supportsRelationships(route.deviceId) ||
+            !_trust.supportsPreferences(route.deviceId) ||
             (sync.attachmentsEnabled &&
                 !_trust.supportsAttachments(route.deviceId))) {
           _refresh = true;

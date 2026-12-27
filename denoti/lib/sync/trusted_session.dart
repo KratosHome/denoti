@@ -75,6 +75,8 @@ class TrustedSession {
   bool supportsRelationships(String peer) =>
       supportsCounter(peer) &&
       _readyQueue?.approved[peer]?.relationships == true;
+  bool supportsPreferences(String peer) =>
+      _readyQueue?.approved[peer]?.preferences == true;
 
   // Consent comes from this journal, never from the saved device roster.
   // An older GET must not re-enable a peer after a quick off/on transition.
@@ -189,6 +191,7 @@ class TrustedSession {
                 if (peer.alarms) 'alarms': true,
                 if (peer.counter) 'counter': true,
                 if (peer.relationships) 'relationships': true,
+                if (peer.preferences) 'preferences': true,
               },
           ],
           if (_refresh != null)
@@ -260,6 +263,7 @@ class TrustedSession {
             alarms: entry['alarms'] as bool? ?? false,
             counter: entry['counter'] as bool? ?? false,
             relationships: entry['relationships'] as bool? ?? false,
+            preferences: entry['preferences'] as bool? ?? false,
           );
         }
       }
@@ -558,7 +562,8 @@ class TrustedSession {
               previous[d.id]?.reminders == d.reminders &&
               previous[d.id]?.alarms == d.alarms &&
               previous[d.id]?.counter == d.counter &&
-              previous[d.id]?.relationships == d.relationships,
+              previous[d.id]?.relationships == d.relationships &&
+              previous[d.id]?.preferences == d.preferences,
         );
     if (sameApproval &&
         approved.values.every(

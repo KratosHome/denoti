@@ -1558,6 +1558,17 @@ class StringsId extends Strings {
   String get themeTitle => 'Tema';
 
   @override
+  String get themeLocalOnly => 'Tema hanya di perangkat ini';
+
+  @override
+  String get themeLocalHint =>
+      'Nonaktifkan untuk memulihkan tema akun terbaru.';
+
+  @override
+  String get themeSharedHint =>
+      'Tema saat ini dibagikan. Aktifkan untuk mempertahankan tema ini di sini.';
+
+  @override
   String get themeOrbit => 'Orbit';
 
   @override
@@ -1577,6 +1588,10 @@ class StringsId extends Strings {
 
   @override
   String get systemLanguage => 'Bahasa sistem';
+
+  @override
+  String get languageSyncHint =>
+      'Bahasa disinkronkan melalui akunmu. Dengan “Bahasa sistem”, tiap perangkat memakai bahasanya sendiri.';
 
   @override
   String get searchLanguage => 'Cari bahasa';

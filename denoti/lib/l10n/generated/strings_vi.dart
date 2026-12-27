@@ -1552,6 +1552,17 @@ class StringsVi extends Strings {
   String get themeTitle => 'Chủ đề';
 
   @override
+  String get themeLocalOnly => 'Chỉ dùng giao diện trên thiết bị này';
+
+  @override
+  String get themeLocalHint =>
+      'Tắt để khôi phục giao diện mới nhất của tài khoản.';
+
+  @override
+  String get themeSharedHint =>
+      'Giao diện đang được dùng chung. Bật để giữ giao diện hiện tại trên thiết bị này.';
+
+  @override
   String get themeOrbit => 'Quỹ đạo';
 
   @override
@@ -1571,6 +1582,10 @@ class StringsVi extends Strings {
 
   @override
   String get systemLanguage => 'Ngôn ngữ hệ thống';
+
+  @override
+  String get languageSyncHint =>
+      'Ngôn ngữ được đồng bộ qua tài khoản của bạn. Khi chọn “Ngôn ngữ hệ thống”, mỗi thiết bị dùng ngôn ngữ riêng.';
 
   @override
   String get searchLanguage => 'Tìm ngôn ngữ';

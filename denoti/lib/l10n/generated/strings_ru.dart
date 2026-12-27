@@ -1556,6 +1556,17 @@ class StringsRu extends Strings {
   String get themeTitle => 'Тема оформления';
 
   @override
+  String get themeLocalOnly => 'Тема только на этом устройстве';
+
+  @override
+  String get themeLocalHint =>
+      'Выключи, чтобы вернуть последнюю тему аккаунта.';
+
+  @override
+  String get themeSharedHint =>
+      'Сейчас тема общая. Если включить, здесь останется текущая тема.';
+
+  @override
   String get themeOrbit => 'Орбита';
 
   @override
@@ -1575,6 +1586,10 @@ class StringsRu extends Strings {
 
   @override
   String get systemLanguage => 'Язык системы';
+
+  @override
+  String get languageSyncHint =>
+      'Язык синхронизируется в рамках аккаунта. С опцией «Язык системы» каждое устройство использует свой язык.';
 
   @override
   String get searchLanguage => 'Найти язык';

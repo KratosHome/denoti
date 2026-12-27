@@ -1554,6 +1554,16 @@ class StringsHi extends Strings {
   String get themeTitle => 'ऐप की थीम';
 
   @override
+  String get themeLocalOnly => 'थीम सिर्फ़ इस डिवाइस पर';
+
+  @override
+  String get themeLocalHint => 'खाते की सबसे नई थीम वापस लाने के लिए बंद करें।';
+
+  @override
+  String get themeSharedHint =>
+      'अभी सभी डिवाइस पर एक ही थीम है। मौजूदा थीम यहाँ रखने के लिए चालू करें।';
+
+  @override
   String get themeOrbit => 'कक्षा';
 
   @override
@@ -1573,6 +1583,10 @@ class StringsHi extends Strings {
 
   @override
   String get systemLanguage => 'सिस्टम की भाषा';
+
+  @override
+  String get languageSyncHint =>
+      'भाषा आपके खाते में सिंक होती है। “सिस्टम की भाषा” चुनने पर हर डिवाइस अपनी भाषा इस्तेमाल करता है।';
 
   @override
   String get searchLanguage => 'भाषा खोजें';

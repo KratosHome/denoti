@@ -12,6 +12,7 @@ extension on WidgetTester {
   Future<void> launch(
     ValueChanged<AppTheme> onChange, {
     AppTheme selected = AppTheme.orbit,
+    ValueChanged<bool>? setLocal,
     String language = 'uk',
     Size size = const Size(390, 844),
     double scale = 1,
@@ -25,6 +26,7 @@ extension on WidgetTester {
       ThemeScope(
         selected: selected,
         onChange: onChange,
+        onLocalThemeChanged: setLocal,
         child: MaterialApp(
           theme: selected.material,
           locale: Locale(language),
@@ -79,6 +81,7 @@ void main() {
   ) async {
     final selected = <AppTheme>[];
     await tester.launch(selected.add);
+    expect(_key('theme-local-only'), findsNothing);
     expect(find.text('Тема оформлення'), findsOneWidget);
     final s = Strings.of(tester.element(_key('theme-picker')));
     expect(AppTheme.values, hasLength(5));
@@ -116,6 +119,29 @@ void main() {
     expect(selected, AppTheme.values.where((theme) => theme != AppTheme.orbit));
     expect(tester.takeException(), isNull);
   });
+
+  for (final locale in ['de', 'ar']) {
+    testWidgets('Local choice stays accessible at 200% in $locale', (t) async {
+      final changes = <bool>[];
+      await t.launch(
+        (_) => fail('The switch must not select a new theme'),
+        selected: AppTheme.porcelain,
+        language: locale,
+        size: const Size(320, 568),
+        scale: 2,
+        setLocal: changes.add,
+      );
+      final toggle = _key('theme-local-only');
+      await Scrollable.ensureVisible(t.element(toggle), alignment: .5);
+      await t.pumpAndSettle();
+      expect(toggle.hitTestable(), findsOneWidget);
+      await t.tap(toggle);
+      await t.pumpAndSettle();
+      expect(changes, [true]);
+      expect(_key('theme-picker'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
 
   testWidgets('Previews stack and stay reachable at 200% on a small phone', (
     tester,

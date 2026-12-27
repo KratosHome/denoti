@@ -1564,6 +1564,17 @@ class StringsNl extends Strings {
   String get themeTitle => 'Thema';
 
   @override
+  String get themeLocalOnly => 'Thema alleen op dit apparaat';
+
+  @override
+  String get themeLocalHint =>
+      'Schakel uit om het nieuwste accountthema terug te zetten.';
+
+  @override
+  String get themeSharedHint =>
+      'Je thema wordt gedeeld. Schakel in om het huidige thema hier te houden.';
+
+  @override
   String get themeOrbit => 'Omloopbaan';
 
   @override
@@ -1583,6 +1594,10 @@ class StringsNl extends Strings {
 
   @override
   String get systemLanguage => 'Systeemtaal';
+
+  @override
+  String get languageSyncHint =>
+      'De taal wordt via je account gesynchroniseerd. Bij ‘Systeemtaal’ gebruikt elk apparaat zijn eigen taal.';
 
   @override
   String get searchLanguage => 'Zoek een taal';

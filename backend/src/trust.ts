@@ -67,6 +67,7 @@ export async function registerTrust(
   const counter = new DeviceFeature();
   const relationships = new DeviceFeature();
   const attachments = new DeviceFeature();
+  const preferences = new DeviceFeature();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
     const auth = principal(req);
@@ -79,6 +80,7 @@ export async function registerTrust(
     const counterSync = reminderSync && req.headers['x-denoti-counter'] === 'v1';
     const relationshipSync = counterSync && req.headers['x-denoti-relationships'] === 'v1';
     const attachmentSync = req.headers['x-denoti-attachments'] === 'v1';
+    const preferenceSync = req.headers['x-denoti-preferences'] === 'v1';
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
     if (here?.trusted) {
@@ -90,6 +92,7 @@ export async function registerTrust(
       counter.advertise(auth.profileId, here.id, here.publicKey, counterSync);
       relationships.advertise(auth.profileId, here.id, here.publicKey, relationshipSync);
       attachments.advertise(auth.profileId, here.id, here.publicKey, attachmentSync);
+      preferences.advertise(auth.profileId, here.id, here.publicKey, preferenceSync);
     }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {
@@ -108,6 +111,7 @@ export async function registerTrust(
         ...(counterSync && { counter: hasCounter }),
         ...(relationshipSync && { relationships: hasCounter && relationships.supports(auth.profileId, id, publicKey) }),
         ...(attachmentSync && { attachments: trusted && attachments.supports(auth.profileId, id, publicKey) }),
+        ...(preferenceSync && { preferences: trusted && preferences.supports(auth.profileId, id, publicKey) }),
       };
     }) };
   });

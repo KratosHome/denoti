@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.15.0
+  version: 1.16.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -326,6 +326,11 @@ paths:
         згоди клієнт надсилає X-Denoti-Attachments зі значенням v1 незалежно
         від інших форматів. Без цього заголовка або з іншим значенням
         сервер скидає оголошення поточного пристрою й пропускає поле attachments.
+        X-Denoti-Preferences зі значенням v1 оголошує підтримку обміну
+        налаштуваннями оформлення й мови незалежно від інших форматів.
+        Без цього заголовка або з іншим значенням сервер скидає оголошення
+        поточного пристрою й пропускає поле preferences. Самі налаштування
+        передаються між пристроями лише в зашифрованих повідомленнях.
         Кожна ознака належить конкретному профілю, пристрою та відкритому ключу.
         Оголошення в пам’яті діють до 30 днів, витіснення або
         перезапуску сервера. Наступний GET відновлює власне оголошення.
@@ -372,6 +377,11 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Attachments
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Preferences
           required: false
           schema: { type: string }
           example: v1
@@ -963,6 +973,11 @@ components:
                   required: [attachments]
                 then:
                   properties: { trusted: { const: true } }
+              - if:
+                  properties: { preferences: { const: true } }
+                  required: [preferences]
+                then:
+                  properties: { trusted: { const: true } }
             properties:
               id: { $ref: '#/components/schemas/Id' }
               platform: { $ref: '#/components/schemas/Platform' }
@@ -997,6 +1012,9 @@ components:
               attachments:
                 type: boolean
                 description: Довірений пристрій оголосив згоду на обмін вкладеннями для поточного ключа. Поле доступне лише із заголовком X-Denoti-Attachments зі значенням v1.
+              preferences:
+                type: boolean
+                description: Довірений пристрій оголосив підтримку налаштувань оформлення й мови для поточного ключа. Поле доступне лише із заголовком X-Denoti-Preferences зі значенням v1.
       examples:
         - devices: []
         - devices:

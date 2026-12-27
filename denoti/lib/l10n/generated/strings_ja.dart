@@ -1485,6 +1485,15 @@ class StringsJa extends Strings {
   String get themeTitle => 'テーマ';
 
   @override
+  String get themeLocalOnly => 'このデバイスのみのテーマ';
+
+  @override
+  String get themeLocalHint => 'オフにするとアカウントの最新テーマに戻ります。';
+
+  @override
+  String get themeSharedHint => '現在のテーマは共有されています。オンにすると、このデバイスでは今のテーマを維持します。';
+
+  @override
   String get themeOrbit => '軌道';
 
   @override
@@ -1504,6 +1513,10 @@ class StringsJa extends Strings {
 
   @override
   String get systemLanguage => 'システムの言語';
+
+  @override
+  String get languageSyncHint =>
+      '言語設定はアカウント内で同期されます。「システムの言語」を選ぶと、各デバイスの言語が使われます。';
 
   @override
   String get searchLanguage => '言語を検索';

@@ -1562,6 +1562,17 @@ class StringsIt extends Strings {
   String get themeTitle => 'Tema';
 
   @override
+  String get themeLocalOnly => 'Tema solo su questo dispositivo';
+
+  @override
+  String get themeLocalHint =>
+      'Disattiva per ripristinare l’ultimo tema dell’account.';
+
+  @override
+  String get themeSharedHint =>
+      'Il tema è condiviso. Attiva per mantenere qui il tema attuale.';
+
+  @override
   String get themeOrbit => 'Orbita';
 
   @override
@@ -1581,6 +1592,10 @@ class StringsIt extends Strings {
 
   @override
   String get systemLanguage => 'Lingua di sistema';
+
+  @override
+  String get languageSyncHint =>
+      'La lingua si sincronizza tramite il tuo account. Con «Lingua di sistema» ogni dispositivo usa la propria lingua.';
 
   @override
   String get searchLanguage => 'Cerca una lingua';

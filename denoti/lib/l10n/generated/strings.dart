@@ -2956,6 +2956,24 @@ abstract class Strings {
   /// **'Theme'**
   String get themeTitle;
 
+  /// No description provided for @themeLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme on this device only'**
+  String get themeLocalOnly;
+
+  /// No description provided for @themeLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to restore the latest account theme.'**
+  String get themeLocalHint;
+
+  /// No description provided for @themeSharedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your theme is shared. Turn on to keep the current theme here.'**
+  String get themeSharedHint;
+
   /// No description provided for @themeOrbit.
   ///
   /// In en, this message translates to:
@@ -2997,6 +3015,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'System language'**
   String get systemLanguage;
+
+  /// No description provided for @languageSyncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Language syncs across your account. With “System language”, each device uses its own language.'**
+  String get languageSyncHint;
 
   /// No description provided for @searchLanguage.
   ///

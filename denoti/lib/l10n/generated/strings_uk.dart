@@ -1550,6 +1550,16 @@ class StringsUk extends Strings {
   String get themeTitle => 'Тема оформлення';
 
   @override
+  String get themeLocalOnly => 'Тема лише на цьому пристрої';
+
+  @override
+  String get themeLocalHint => 'Вимкни, щоб повернути останню тему акаунта.';
+
+  @override
+  String get themeSharedHint =>
+      'Зараз тема спільна. Якщо ввімкнути, тут залишиться поточна тема.';
+
+  @override
   String get themeOrbit => 'Орбіта';
 
   @override
@@ -1569,6 +1579,10 @@ class StringsUk extends Strings {
 
   @override
   String get systemLanguage => 'Мова системи';
+
+  @override
+  String get languageSyncHint =>
+      'Мова синхронізується в межах акаунта. З опцією «Мова системи» кожен пристрій використовує власну мову.';
 
   @override
   String get searchLanguage => 'Знайти мову';

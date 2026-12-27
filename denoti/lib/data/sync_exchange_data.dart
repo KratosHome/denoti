@@ -26,6 +26,7 @@ const _watchedTables = {
   'counterValue': ['tracking'],
   'relationshipLink': ['plan_schedules', 'plan_days'],
   'attachment': ['attachments', 'attachment_bytes'],
+  'preference': ['appearance', 'preferences'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -46,7 +47,8 @@ enum _PeerFeature {
   alarms('alarm', {'alarm'}),
   counter('counter', {'counterSettings'}),
   relationships('relationship', {'counterValue', 'relationshipLink'}),
-  attachments('attachment', {'attachment'});
+  attachments('attachment', {'attachment'}),
+  preferences('preference', {'preference'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -71,6 +73,7 @@ enum _PeerFeature {
     relationships =>
       counter.supported(sync, peer) &&
           sync._relationshipSupport?.call(peer) == true,
+    preferences => sync._preferenceSupport?.call(peer) == true,
     attachments =>
       sync.attachmentsEnabled && sync._attachmentSupport?.call(peer) == true,
   };
@@ -164,6 +167,7 @@ class _ExchangeData {
       ) WITHOUT ROWID;
     ''');
     db.execute(_attachmentSyncSchema);
+    db.execute(_appearanceSchema);
     for (final feature in _PeerFeature.values) {
       db.execute('''
       CREATE TABLE IF NOT EXISTS ${feature.targets}(
@@ -194,6 +198,7 @@ class _ExchangeData {
     } else {
       _attach(enableQueue: true);
     }
+    store._preferencesRevision.value++;
     owner._revision.value++;
   }
 
@@ -290,6 +295,7 @@ class _ExchangeData {
       owner._outbox.clear();
     });
     close();
+    store._preferencesRevision.value++;
     owner._revision.value++;
   }
 
@@ -442,6 +448,7 @@ class _ExchangeData {
           field: field,
           title: switch (item.record.kind) {
             'attachment' => attachmentKey(item.values),
+            'preference' => item.values['key']!,
             'planAlert' ||
             'goalAlert' ||
             'relationshipLink' => alertTitle(item),
@@ -561,6 +568,7 @@ class _ExchangeData {
         'counterValue' => readCounterValues(previous.values),
         'relationshipLink' => readRelationshipLinks(),
         'attachment' => readSavedAttachments(),
+        'preference' => readPreferences(previous),
         _ => throw _badSnapshot,
       };
       for (final key in {...data.keys, ...previous.keys}) {
@@ -666,6 +674,7 @@ class _ExchangeData {
             kind == 'goalReward' ||
             kind == 'counterSettings' ||
             kind == 'attachment' ||
+            kind == 'preference' ||
             _PeerFeature.relationships.kinds.contains(kind) ||
             kind == 'journalReminder' ||
             kind == 'planAlert' ||
@@ -1072,6 +1081,7 @@ class _ExchangeData {
     }
     final digest = journalDigest(bytes);
     var applied = false;
+    var preference = false;
     var reply = false;
     owner._commit(() {
       if (!_consented()) throw StateError('Sync disabled');
@@ -1107,6 +1117,8 @@ class _ExchangeData {
         } else if (_PeerFeature.reminders.kinds.contains(incoming.kind) ||
             incoming.kind == 'alarm') {
           validateReminderChange(incoming);
+        } else if (incoming.kind == 'preference') {
+          validatePreference(incoming);
         } else if (incoming.kind == 'counterSettings') {
           validateCounterChange(incoming);
         } else if (incoming.kind == 'counterValue') {
@@ -1141,6 +1153,7 @@ class _ExchangeData {
         }
         if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer, files: files);
+          preference = incoming.kind == 'preference';
           owner._outbox.recordExchange();
           applied = true;
         }
@@ -1153,6 +1166,7 @@ class _ExchangeData {
       ]);
     });
     if (applied) {
+      if (preference) store._preferencesRevision.value++;
       _notify();
     } else if (reply) {
       owner._revision.value++;
@@ -1209,6 +1223,7 @@ class _ExchangeData {
       'counterValue' => _counterValueKey(values),
       'day' => values['day'],
       'attachment' => attachmentKey(values),
+      'preference' => values['key']!,
       _ => null,
     };
     if (natural != null &&
@@ -1254,6 +1269,7 @@ class _ExchangeData {
       'note' => applyNote(key, values, removed),
       'day' => applyDay(key, values, removed),
       'attachment' => applyAttachment(state, values, removed, files),
+      'preference' => applyPreference(values),
       'timer' => applyTimer(key, values, removed),
       'appRule' => applyAppRule(state, removed),
       'areaFields' => applyAreaFields(key, values, removed),
@@ -1358,6 +1374,7 @@ class _ExchangeData {
       }
       _apply(next, old);
     });
+    if (conflict.kind == 'preference') store._preferencesRevision.value++;
     _notify();
     await prepare();
   }

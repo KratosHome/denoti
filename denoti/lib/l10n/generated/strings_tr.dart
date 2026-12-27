@@ -1548,6 +1548,16 @@ class StringsTr extends Strings {
   String get themeTitle => 'Tema';
 
   @override
+  String get themeLocalOnly => 'Tema yalnızca bu cihazda';
+
+  @override
+  String get themeLocalHint => 'Hesabın en son temasına dönmek için kapat.';
+
+  @override
+  String get themeSharedHint =>
+      'Tema şu anda ortak. Geçerli temayı burada tutmak için aç.';
+
+  @override
   String get themeOrbit => 'Yörünge';
 
   @override
@@ -1567,6 +1577,10 @@ class StringsTr extends Strings {
 
   @override
   String get systemLanguage => 'Sistem dili';
+
+  @override
+  String get languageSyncHint =>
+      'Dil tercihi hesabında eşzamanlanır. “Sistem dili” seçildiğinde her cihaz kendi dilini kullanır.';
 
   @override
   String get searchLanguage => 'Dil ara';

@@ -41,6 +41,7 @@ TrustDevice _peer(
   bool alarms = false,
   bool counter = false,
   bool relationships = false,
+  bool preferences = false,
   bool attachments = false,
   bool accountSync = false,
 }) => TrustDevice(
@@ -55,6 +56,7 @@ TrustDevice _peer(
   alarms: alarms,
   counter: counter,
   relationships: relationships,
+  preferences: preferences,
   attachments: attachments,
   accountSync: accountSync,
 );
@@ -536,6 +538,7 @@ void main() {
         bool alarms = true,
         bool counter = true,
         bool relationships = true,
+        bool preferences = true,
       }) => _peer(
         key,
         areaEntries: true,
@@ -544,17 +547,22 @@ void main() {
         alarms: alarms,
         counter: counter,
         relationships: relationships,
+        preferences: preferences,
       );
       final peer = api.peer = device();
       await current.enroll();
       expect(current.supportsAlarms(_there), isFalse);
       expect(current.supportsCounter(_there), isFalse);
       expect(current.supportsRelationships(_there), isFalse);
+      expect(current.supportsPreferences(_there), isFalse);
       await current.confirm(peer, await current.comparison(peer));
       expect(current.supportsAlarms(_here), isFalse);
       expect(current.supportsCounter(_here), isFalse);
       expect(current.supportsRelationships(_here), isFalse);
+      expect(current.supportsPreferences(_here), isFalse);
       for (final next in [
+        device(preferences: false),
+        device(),
         device(alarms: false, counter: false),
         device(alarms: false),
         device(),
@@ -571,6 +579,7 @@ void main() {
         expect(await offline.restoreForQueue(), isTrue);
         for (final client in [current, offline]) {
           expect(client.supportsReminders(_there), next.reminders);
+          expect(client.supportsPreferences(_there), next.preferences);
           expect(client.supportsAlarms(_there), next.reminders && next.alarms);
           expect(
             client.supportsCounter(_there),
@@ -586,6 +595,7 @@ void main() {
       expect(current.supportsAlarms(_there), isFalse);
       expect(current.supportsCounter(_there), isFalse);
       expect(current.supportsRelationships(_there), isFalse);
+      expect(current.supportsPreferences(_there), isFalse);
       expect(await session().restoreForQueue(), isFalse);
     },
   );
@@ -663,6 +673,7 @@ void main() {
       alarms: true,
       counter: true,
       relationships: true,
+      preferences: true,
     );
     vault.readOnly = true;
     await expectLater(
@@ -676,6 +687,7 @@ void main() {
     expect(current.supportsAlarms(_there), isFalse);
     expect(current.supportsCounter(_there), isFalse);
     expect(current.supportsRelationships(_there), isFalse);
+    expect(current.supportsPreferences(_there), isFalse);
     final offline = session();
     expect(await offline.restoreForQueue(), isTrue);
     expect(offline.supportsAppRules(_there), isFalse);
@@ -685,6 +697,7 @@ void main() {
     expect(offline.supportsAlarms(_there), isFalse);
     expect(offline.supportsCounter(_there), isFalse);
     expect(offline.supportsRelationships(_there), isFalse);
+    expect(offline.supportsPreferences(_there), isFalse);
     vault.readOnly = false;
     await current.refreshDevices();
     expect(current.supportsAppRules(_there), isTrue);
@@ -694,6 +707,7 @@ void main() {
     expect(current.supportsAlarms(_there), isTrue);
     expect(current.supportsCounter(_there), isTrue);
     expect(current.supportsRelationships(_there), isTrue);
+    expect(current.supportsPreferences(_there), isTrue);
   });
 
   test('pending device or legacy pins never imply offline approval', () async {

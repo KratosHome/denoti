@@ -123,7 +123,7 @@ void main() {
     },
   );
 
-  test('Local reminders, alarms and preferences stay on the sender', () async {
+  test('Legacy peers receive no alarms, reminders or preferences', () async {
     final once = Recurrence(unit: RepeatUnit.once);
     phone.store
       ..setThemeKey('moon')

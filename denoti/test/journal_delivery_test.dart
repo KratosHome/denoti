@@ -85,6 +85,7 @@ class _Network {
     bool alarms = false,
     bool counter = false,
     bool relationships = false,
+    bool preferences = false,
   }) {
     final device = devices[peer.id]!;
     devices[peer.id] = TrustDevice(
@@ -98,6 +99,7 @@ class _Network {
       alarms: alarms,
       counter: counter,
       relationships: relationships,
+      preferences: preferences,
     );
   }
 
@@ -409,6 +411,7 @@ class _Api extends TrustClient {
           alarms: peer.alarms,
           counter: peer.counter,
           relationships: peer.relationships,
+          preferences: peer.preferences,
           attachments:
               peer.trusted && network.attachmentConsent.contains(peer.id),
         ),
@@ -959,6 +962,72 @@ void main() {
         () => mac.store.readTracking(day, day)[day]?.count == 0 && settled(),
       );
       expect(mac.store.readTracking(day, day)[day], const TrackDay(flow: 1));
+      for (final peer in clients) {
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }),
+  );
+
+  test(
+    'An upgraded peer receives preferences without re-pairing and retains its local theme',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      bool settled() => clients.every((peer) => peer.settled);
+      void advertisePhone({required bool preferences}) => net.advertiseAreas(
+        phone,
+        goals: true,
+        reminders: true,
+        alarms: true,
+        counter: true,
+        relationships: true,
+        preferences: preferences,
+      );
+      net.advertiseAreas(mac, preferences: true);
+      advertisePhone(preferences: false);
+      const journal = JournalReminder(morning: true);
+      mac.store
+        ..setJournalReminder(journal, sound: 'system')
+        ..setThemeKey('porcelain')
+        ..setLanguage('en');
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(() => phone.store.journalReminder == journal && settled());
+      expect(mac.trust.supportsPreferences(phone.id), isFalse);
+      expect(phone.store.themeKey, isNull);
+      expect(phone.store.language, isNull);
+      expect(phone.channel.sync.diagnosticCounts.live['preference'], 0);
+
+      final socket = net.sockets[mac.id];
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      advertisePhone(preferences: true);
+      phone.channel.resume();
+      await _until(
+        () =>
+            phone.store.themeKey == 'porcelain' &&
+            phone.store.language == 'en' &&
+            settled(),
+      );
+      expect(net.sockets[mac.id], isNot(same(socket)));
+      expect(mac.trust.supportsPreferences(phone.id), isTrue);
+      expect(phone.trust.supportsPreferences(mac.id), isTrue);
+      expect(phone.trust.supportsRelationships(mac.id), isFalse);
+      expect(phone.channel.sync.diagnosticCounts.live['preference'], 2);
+
+      phone.store
+        ..setLocalThemeEnabled(true)
+        ..setThemeKey('matcha')
+        ..setLanguage('uk');
+      await _until(() => mac.store.language == 'uk' && settled());
+      expect(mac.store.themeKey, 'porcelain');
+      mac.store
+        ..setThemeKey('afterglow')
+        ..setLanguage('fr');
+      await _until(() => phone.store.language == 'fr' && settled());
+      expect(phone.store.themeKey, 'matcha');
+      phone.store.setLocalThemeEnabled(false);
+      expect(phone.store.themeKey, 'afterglow');
       for (final peer in clients) {
         expect(peer.channel.sync.conflicts, isEmpty);
       }

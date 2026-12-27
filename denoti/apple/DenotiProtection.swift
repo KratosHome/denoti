@@ -429,18 +429,25 @@ final class DenotiProtection {
   }
 
   private func snapshot(_ record: JournalCredential?, _ error: AccessFailure?) -> [String: Any] {
-    let context = LAContext()
     var kind = "none"
-    if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) {
-      switch context.biometryType {
-      case .faceID: kind = "face"
-      case .touchID: kind = "touch"
-      default: break
+    var biometric = false
+    // Biometric options are available only after creating a journal password.
+    if let record {
+      let context = LAContext()
+      if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) {
+        switch context.biometryType {
+        case .faceID: kind = "face"
+        case .touchID: kind = "touch"
+        default: break
+        }
+        if kind != "none", let enrolled = record.enrollment {
+          biometric = enrolled == enrollment(context)
+        }
       }
     }
     var values: [String: Any] = [
       "enabled": record != nil, "kind": kind, "delay": record?.delay ?? 0,
-      "biometric": kind != "none" && record?.enrollment != nil && record?.enrollment == enrollment(context),
+      "biometric": biometric,
       "retryAfter": record?.retryAfter ?? 0, "accepted": error == nil,
     ]
     if let error { values["error"] = error.rawValue }

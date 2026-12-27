@@ -12,6 +12,85 @@ import 'native_services.dart';
 const protectionChannel = MethodChannel('app.denoti.journal/protection');
 const _privacy = OptionalMethodChannel('app.denoti.journal/privacy');
 
+/// An iOS status read can overlap opening SQLite. Only the controller may
+/// interpret the reply, after it can also check the journal's protection flag.
+class StartupStatus with WidgetsBindingObserver {
+  StartupStatus(this._channel) {
+    final binding = WidgetsBinding.instance;
+    binding.addObserver(this);
+    final state = binding.lifecycleState;
+    _active = state == AppLifecycleState.resumed;
+    _suspended =
+        state == AppLifecycleState.paused || state == AppLifecycleState.hidden;
+    if (!_suspended) _read();
+  }
+
+  final MethodChannel _channel;
+  var _reply = Completer<Map<String, dynamic>?>();
+  bool _disposed = false;
+  late bool _suspended;
+  late bool _active;
+
+  Future<void> _read() async {
+    final reply = _reply;
+    // A channel error may arrive before the store has a consumer, or the
+    // database itself may fail. A later await still receives the error.
+    reply.future.ignore();
+    startupTrace?.mark(StartupEvent.statusStart);
+    try {
+      final data = await _channel.invokeMapMethod<String, dynamic>(
+        'status',
+        const {},
+      );
+      if (reply == _reply && !_disposed) reply.complete(data);
+    } on Object catch (error, stack) {
+      if (reply == _reply && !_disposed) reply.completeError(error, stack);
+    } finally {
+      if (reply == _reply && !_disposed) {
+        startupTrace?.mark(StartupEvent.statusEnd);
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _active = true;
+      if (_suspended) {
+        _suspended = false;
+        _read();
+      }
+    } else if (!_suspended &&
+        (_active || state != AppLifecycleState.inactive)) {
+      // A normal cold start may pass through inactive before the first resume.
+      _suspended = true;
+      final old = _reply;
+      _reply = Completer<Map<String, dynamic>?>();
+      if (!old.isCompleted) old.complete(null);
+    }
+  }
+
+  Future<Map<String, dynamic>?> take() async {
+    try {
+      while (!_disposed) {
+        final reply = _reply;
+        final data = await reply.future;
+        if (reply == _reply) return data;
+      }
+      return null;
+    } finally {
+      dispose();
+    }
+  }
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    WidgetsBinding.instance.removeObserver(this);
+    if (!_reply.isCompleted) _reply.complete(null);
+  }
+}
+
 class ProtectionScope extends InheritedNotifier<ProtectionController> {
   const ProtectionScope({
     super.key,
@@ -68,7 +147,10 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  void start() {
+  StartupStatus? _initial;
+
+  void start({StartupStatus? initial}) {
+    _initial = initial;
     WidgetsBinding.instance.addObserver(this);
     _privacy.setMethodCallHandler((call) async {
       if (_mac &&
@@ -108,9 +190,11 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
     if (_disposed || busy) return;
     failed = false;
     loading = true;
-    startupTrace?.mark(StartupEvent.statusStart);
-    await _request('status', const {});
-    startupTrace?.mark(StartupEvent.statusEnd);
+    final initial = _initial;
+    if (initial == null) startupTrace?.mark(StartupEvent.statusStart);
+    await _request('status', const {}, initial: initial);
+    _initial = null;
+    if (initial == null) startupTrace?.mark(StartupEvent.statusEnd);
     if (failed) startupTrace?.mark(StartupEvent.startupError);
   }
 
@@ -137,7 +221,11 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
     return _request(action, args);
   }
 
-  Future<String?> _request(String action, Map<String, Object> args) async {
+  Future<String?> _request(
+    String action,
+    Map<String, Object> args, {
+    StartupStatus? initial,
+  }) async {
     final ticket = _generation;
     busy = true;
     _creating = action == 'create';
@@ -150,10 +238,9 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_updateWindow());
     notifyListeners();
     try {
-      final data = await _channel.invokeMapMethod<String, dynamic>(
-        action,
-        args,
-      );
+      final data =
+          await (initial?.take() ??
+              _channel.invokeMapMethod<String, dynamic>(action, args));
       if (_disposed) return 'cancelled';
       final interrupted = ticket != _generation;
       if (data == null ||
@@ -319,6 +406,7 @@ class ProtectionController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _disposed = true;
+    _initial?.dispose();
     _timer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _privacy.setMethodCallHandler(null);

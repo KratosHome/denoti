@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -34,82 +37,13 @@ Future<void> main() async {
   final trace = startupTrace;
   _initialize();
   trace?.attach();
-  runApp(const _Bootstrap());
-}
-
-class _Bootstrap extends StatefulWidget {
-  const _Bootstrap();
-
-  @override
-  State<_Bootstrap> createState() => _BootstrapState();
-}
-
-class _BootstrapState extends State<_Bootstrap> {
-  JournalStore? store;
-  bool failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    open();
-  }
-
-  Future<void> open() async {
-    if (failed) setState(() => failed = false);
-    try {
-      startupTrace?.mark(StartupEvent.pathStart);
-      final directory = await getApplicationSupportDirectory();
-      startupTrace?.mark(StartupEvent.pathEnd);
-      if (!mounted) return;
-      startupTrace?.mark(StartupEvent.dbStart);
-      final opened = JournalStore.open(directory);
-      startupTrace?.mark(StartupEvent.dbEnd);
-      setState(() => store = opened);
-    } on Object {
-      startupTrace?.mark(StartupEvent.startupError);
-      if (mounted) setState(() => failed = true);
-    }
-  }
-
-  @override
-  void dispose() {
-    store?.close();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (store != null) return Denoti.launch(store: store!);
-    return _Application(
-      home: Builder(
-        builder: (context) {
-          final s = Strings.of(context);
-          return Scaffold(
-            body: Center(
-              child: failed
-                  ? Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(s.readError, textAlign: TextAlign.center),
-                          const SizedBox(height: 16),
-                          FilledButton(onPressed: open, child: Text(s.retry)),
-                        ],
-                      ),
-                    )
-                  : const CircularProgressIndicator(),
-            ),
-          );
-        },
-      ),
-    );
-  }
+  runApp(const Denoti.bootstrap());
 }
 
 class _Application extends StatelessWidget {
   const _Application({
     required this.home,
+    required this.material,
     this.language,
     this.store,
     this.guarded = false,
@@ -117,6 +51,7 @@ class _Application extends StatelessWidget {
   final bool guarded;
   final JournalStore? store;
   final Widget home;
+  final ThemeData material;
   final String? language;
 
   @override
@@ -135,7 +70,7 @@ class _Application extends StatelessWidget {
         return const Locale('en');
       },
       localizationsDelegates: Strings.localizationsDelegates,
-      theme: palette.material,
+      theme: material,
       themeAnimationDuration: Duration.zero,
       builder: (context, child) {
         Widget page = child!;
@@ -278,99 +213,190 @@ class _KeyboardViewportState extends State<_KeyboardViewport> {
 
 class Denoti extends StatefulWidget {
   // Development builds also run in release mode on physical devices.
+  static const _repeat = bool.fromEnvironment(
+    'DENOTI_REPEAT_WELCOME',
+    defaultValue: true,
+  );
+
+  const Denoti.bootstrap({
+    super.key,
+    Future<Directory> Function() this.directory =
+        getApplicationSupportDirectory,
+    this.protectionChannel = security.protectionChannel,
+  }) : store = null,
+       repeatWelcome = _repeat;
+
   const Denoti.launch({
     super.key,
-    required this.store,
+    required JournalStore this.store,
     this.protectionChannel = security.protectionChannel,
-  }) : repeatWelcome = const bool.fromEnvironment(
-         'DENOTI_REPEAT_WELCOME',
-         defaultValue: true,
-       );
+  }) : directory = null,
+       repeatWelcome = _repeat;
 
   const Denoti({
     super.key,
-    required this.store,
+    required JournalStore this.store,
     this.protectionChannel = security.protectionChannel,
-  }) : repeatWelcome = false;
+  }) : directory = null,
+       repeatWelcome = false;
+
   final bool repeatWelcome;
   final MethodChannel protectionChannel;
-  final JournalStore store;
+  final JournalStore? store;
+  final Future<Directory> Function()? directory;
 
   @override
   State<Denoti> createState() => _DenotiState();
 }
 
 class _DenotiState extends State<Denoti> {
-  late final protection = security.ProtectionController(
-    widget.store,
-    widget.protectionChannel,
-  )..start();
-
-  @override
-  void dispose() {
-    protection.dispose();
-    super.dispose();
-  }
-
-  late AppTheme theme = AppTheme.fromKey(widget.store.themeKey);
-
-  void _changeTheme(AppTheme next) {
-    if (theme == next) return;
-    widget.store.setThemeKey(next.name);
-    setState(() => theme = next);
-  }
-
-  late String? language = widget.store.language;
-  late bool started;
-  late final bool _repeatWelcome;
+  JournalStore? _store;
+  security.StartupStatus? _status;
+  security.ProtectionController? _protection;
+  bool _failed = false;
+  bool _started = false;
+  bool _repeatWelcome = false;
+  String? _language;
+  AppTheme _theme = AppTheme.orbit;
+  ThemeData? _material;
 
   @override
   void initState() {
     super.initState();
-    started = widget.store.started;
-    _repeatWelcome = started && widget.repeatWelcome;
+    final existing = widget.store;
+    if (existing != null) {
+      _attach(existing);
+    } else {
+      _open();
+    }
+  }
+
+  Future<void> _open() async {
+    if (_failed) setState(() => _failed = false);
+    JournalStore? openedStore;
+    try {
+      // path_provider does synchronous work before yielding on iOS.
+      if (hasAppleServices && defaultTargetPlatform == TargetPlatform.iOS) {
+        _status = security.StartupStatus(widget.protectionChannel);
+      }
+      startupTrace?.mark(StartupEvent.pathStart);
+      final directory = await widget.directory!();
+      if (!mounted) return;
+      startupTrace?.mark(StartupEvent.pathEnd);
+      startupTrace?.mark(StartupEvent.dbStart);
+      final opened = JournalStore.open(directory);
+      openedStore = opened;
+      startupTrace?.mark(StartupEvent.dbEnd);
+      _attach(opened);
+      setState(() {});
+    } on Object {
+      _status?.dispose();
+      _status = null;
+      openedStore?.close();
+      if (!mounted) return;
+      startupTrace?.mark(StartupEvent.startupError);
+      setState(() => _failed = true);
+    }
+  }
+
+  void _attach(JournalStore store) {
+    _started = store.started;
+    _repeatWelcome = _started && widget.repeatWelcome;
+    _language = store.language;
+    _selectTheme(AppTheme.fromKey(store.themeKey));
+    _store = store;
+    _protection = security.ProtectionController(store, widget.protectionChannel)
+      ..start(initial: _status);
+    _status = null;
+  }
+
+  @override
+  void dispose() {
+    _status?.dispose();
+    _protection?.dispose();
+    if (widget.store == null) _store?.close();
+    super.dispose();
+  }
+
+  void _selectTheme(AppTheme next) {
+    if (_theme == next) return;
+    _theme = next;
+    _material = null;
+  }
+
+  void _changeTheme(AppTheme next) {
+    if (_theme == next) return;
+    _store!.setThemeKey(next.name);
+    setState(() => _selectTheme(next));
   }
 
   void _changeLanguage(String? value) {
-    widget.store.setLanguage(value);
-    setState(() => language = value);
+    _store!.setLanguage(value);
+    setState(() => _language = value);
+  }
+
+  Widget _home() {
+    final store = _store;
+    if (store == null) {
+      if (!_failed) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      return Builder(
+        builder: (context) {
+          final s = Strings.of(context);
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(s.readError, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton(onPressed: _open, child: Text(s.retry)),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    }
+    if (_started) {
+      return JournalShell(store: store, repeatWelcome: _repeatWelcome);
+    }
+    return Builder(
+      builder: (context) => WelcomePage(
+        onStart: () {
+          try {
+            store.markStarted();
+            setState(() => _started = true);
+          } on Object {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(Strings.of(context).saveError)),
+            );
+          }
+        },
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return ThemeScope(
-      selected: theme,
+      selected: _theme,
       onChange: _changeTheme,
       child: security.ProtectionScope(
-        notifier: protection,
+        notifier: _protection,
         child: LanguageScope(
-          selected: language,
+          selected: _language,
           onChange: _changeLanguage,
           child: _Application(
-            guarded: true,
-            language: language,
-            store: started ? widget.store : null,
-            home: started
-                ? JournalShell(
-                    store: widget.store,
-                    repeatWelcome: _repeatWelcome,
-                  )
-                : Builder(
-                    builder: (context) => WelcomePage(
-                      onStart: () {
-                        try {
-                          widget.store.markStarted();
-                          setState(() => started = true);
-                        } on Object {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(Strings.of(context).saveError),
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                  ),
+            guarded: _protection != null,
+            material: _material ??= _theme.material,
+            language: _language,
+            store: _started ? _store : null,
+            home: _home(),
           ),
         ),
       ),

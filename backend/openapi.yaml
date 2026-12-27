@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.16.0
+  version: 1.17.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -331,6 +331,14 @@ paths:
         Без цього заголовка або з іншим значенням сервер скидає оголошення
         поточного пристрою й пропускає поле preferences. Самі налаштування
         передаються між пристроями лише в зашифрованих повідомленнях.
+        Для обміну вибором категорій довірений клієнт надсилає незалежний
+        заголовок X-Denoti-Categories. Значення v1 позначає стандартний
+        вибір. Для зміненого вибору клієнт додає крапку та 32 випадкові
+        шістнадцяткові символи в нижньому регістрі. Цей маркер не кодує
+        категорій. Лише такий запит отримує поле categories для довірених
+        пристроїв із чинним оголошенням. Якщо заголовка немає або значення
+        некоректне, сервер скидає оголошення поточного пристрою та пропускає
+        поле categories у всіх записах.
         Кожна ознака належить конкретному профілю, пристрою та відкритому ключу.
         Оголошення в пам’яті діють до 30 днів, витіснення або
         перезапуску сервера. Наступний GET відновлює власне оголошення.
@@ -384,6 +392,11 @@ paths:
           name: X-Denoti-Preferences
           required: false
           schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Categories
+          required: false
+          schema: { $ref: '#/components/schemas/CategoryAdvertisement' }
           example: v1
       responses:
         '200':
@@ -926,6 +939,10 @@ components:
       properties:
         deviceId: { $ref: '#/components/schemas/Id' }
         publicKey: { $ref: '#/components/schemas/PublicKey' }
+    CategoryAdvertisement:
+      type: string
+      pattern: '^v1(?:\.[0-9a-f]{32})?$'
+      description: Стандартний вибір v1 або v1 з крапкою та випадковим маркером зміни. Сам вибір категорій передається лише в зашифрованих повідомленнях.
     TrustDevices:
       type: object
       additionalProperties: false
@@ -978,6 +995,10 @@ components:
                   required: [preferences]
                 then:
                   properties: { trusted: { const: true } }
+              - if:
+                  required: [categories]
+                then:
+                  properties: { trusted: { const: true } }
             properties:
               id: { $ref: '#/components/schemas/Id' }
               platform: { $ref: '#/components/schemas/Platform' }
@@ -1015,6 +1036,7 @@ components:
               preferences:
                 type: boolean
                 description: Довірений пристрій оголосив підтримку налаштувань оформлення й мови для поточного ключа. Поле доступне лише із заголовком X-Denoti-Preferences зі значенням v1.
+              categories: { $ref: '#/components/schemas/CategoryAdvertisement' }
       examples:
         - devices: []
         - devices:

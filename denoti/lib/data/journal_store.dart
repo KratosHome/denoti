@@ -47,6 +47,7 @@ part 'sync_preferences.dart';
 part 'sync_reminders.dart';
 part 'sync_alarms.dart';
 part 'sync_counter.dart';
+part 'sync_categories.dart';
 part 'sync_relationship_links.dart';
 part 'sync_timers.dart';
 part 'weekly_goals.dart';

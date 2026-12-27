@@ -13,6 +13,7 @@ typedef _QueueTrust = ({
   String deviceId,
   DeviceKeys keys,
   Map<String, TrustDevice> approved,
+  Map<String, String> categories,
 });
 
 typedef _Saved = ({
@@ -52,6 +53,7 @@ class TrustedSession {
   bool _attachmentsEnabled = false;
   int _attachmentRevision = 0;
   int? _listedAttachmentRevision;
+  String _categories = 'v1';
 
   AuthResult get _active => _grant ?? (throw AuthFailure.unauthorized);
   String get _token => _active.token!;
@@ -77,6 +79,12 @@ class TrustedSession {
       _readyQueue?.approved[peer]?.relationships == true;
   bool supportsPreferences(String peer) =>
       _readyQueue?.approved[peer]?.preferences == true;
+  String? categoriesFor(String peer) => _readyQueue?.categories[peer];
+
+  void setCategories(String token) {
+    if (!TrustDevice.validCategoryToken(token)) throw AuthFailure.invalid;
+    _categories = token;
+  }
 
   // Consent comes from this journal, never from the saved device roster.
   // An older GET must not re-enable a peer after a quick off/on transition.
@@ -114,6 +122,7 @@ class TrustedSession {
     if ((_queue?.profileId ?? _grant?.profileId) != grant.profileId ||
         (_queue?.deviceId ?? _grant?.deviceId) != grant.deviceId) {
       setAttachmentsEnabled(false);
+      _categories = 'v1';
     }
     _listedAttachmentRevision = null;
     _generation++;
@@ -192,6 +201,7 @@ class TrustedSession {
                 if (peer.counter) 'counter': true,
                 if (peer.relationships) 'relationships': true,
                 if (peer.preferences) 'preferences': true,
+                'categories': ?_queue?.categories[peer.id],
               },
           ],
           if (_refresh != null)
@@ -241,6 +251,7 @@ class TrustedSession {
         throw const FormatException();
       }
       final approved = <String, TrustDevice>{};
+      final categories = <String, String>{};
       if (data['refreshToken'] is String) {
         for (final entry in (data['approved'] as List?) ?? const []) {
           final id = entry['id'] as String;
@@ -250,6 +261,13 @@ class TrustedSession {
               pins[id] != key ||
               approved.containsKey(id)) {
             throw const FormatException();
+          }
+          if (entry.containsKey('categories')) {
+            final token = entry['categories'];
+            if (!TrustDevice.validCategoryToken(token)) {
+              throw const FormatException();
+            }
+            categories[id] = token as String;
           }
           approved[id] = TrustDevice(
             id: id,
@@ -274,6 +292,7 @@ class TrustedSession {
               deviceId: data['deviceId'] as String,
               keys: keys,
               approved: approved,
+              categories: categories,
             );
       return (data: data, keys: keys, pins: pins, queue: queue);
     });
@@ -468,19 +487,26 @@ class TrustedSession {
 
   Future<void> _refreshForCurrentConsent() async {
     final generation = _generation;
+    String categories;
     do {
       final revision = _attachmentRevision;
+      categories = _categories;
       await _refreshDevices();
       if (generation != _generation) throw AuthFailure.unauthorized;
       _listedAttachmentRevision = revision;
-    } while (_listedAttachmentRevision != _attachmentRevision);
+    } while (_listedAttachmentRevision != _attachmentRevision ||
+        categories != _categories);
   }
 
   Future<void> _refreshDevices() async {
     final grant = _active;
     late final List<TrustDevice> devices;
     try {
-      devices = await api.devices(_token, attachments: _attachmentsEnabled);
+      devices = await api.devices(
+        _token,
+        attachments: _attachmentsEnabled,
+        categories: _categories,
+      );
     } on AuthFailure catch (error) {
       if (identical(_grant, grant) && error != AuthFailure.unavailable) {
         _devices = [];
@@ -551,6 +577,16 @@ class TrustedSession {
             d.id: d,
     };
     final previous = _queue?.approved ?? const <String, TrustDevice>{};
+    final categories = <String, String>{};
+    for (final peer in approved.values) {
+      // An expired discovery entry cannot undo a custom choice. Retain it
+      // only for the same pinned key until an explicit token replaces it.
+      final saved = previous[peer.id]?.publicKey == peer.publicKey
+          ? _queue?.categories[peer.id]
+          : null;
+      final token = peer.categories ?? (saved == 'v1' ? null : saved);
+      if (token != null) categories[peer.id] = token;
+    }
     final sameApproval =
         previous.length == approved.length &&
         approved.values.every(
@@ -563,7 +599,8 @@ class TrustedSession {
               previous[d.id]?.alarms == d.alarms &&
               previous[d.id]?.counter == d.counter &&
               previous[d.id]?.relationships == d.relationships &&
-              previous[d.id]?.preferences == d.preferences,
+              previous[d.id]?.preferences == d.preferences &&
+              _queue?.categories[d.id] == categories[d.id],
         );
     if (sameApproval &&
         approved.values.every(
@@ -578,6 +615,7 @@ class TrustedSession {
             deviceId: _active.deviceId!,
             keys: _keys!,
             approved: approved,
+            categories: categories,
           );
     // A consent change invalidates old routes, but is never written to disk.
     return !sameApproval;
@@ -653,6 +691,7 @@ class TrustedSession {
 
   Future<void> forget() async {
     setAttachmentsEnabled(false);
+    _categories = 'v1';
     _listedAttachmentRevision = null;
     _generation++;
     _queue = null;

@@ -42,6 +42,7 @@ TrustDevice _peer(
   bool counter = false,
   bool relationships = false,
   bool preferences = false,
+  String? categories,
   bool attachments = false,
   bool accountSync = false,
 }) => TrustDevice(
@@ -57,6 +58,7 @@ TrustDevice _peer(
   counter: counter,
   relationships: relationships,
   preferences: preferences,
+  categories: categories,
   attachments: attachments,
   accountSync: accountSync,
 );
@@ -108,6 +110,7 @@ class _Api extends TrustClient {
   Completer<void>? barrier;
   Completer<void>? rosterBarrier;
   final advertised = <bool>[];
+  final categoryVersions = <String>[];
 
   @override
   Future<void> enroll(String token, String publicKey) async {
@@ -126,8 +129,10 @@ class _Api extends TrustClient {
   Future<List<TrustDevice>> devices(
     String token, {
     bool attachments = false,
+    String categories = 'v1',
   }) async {
     advertised.add(attachments);
+    categoryVersions.add(categories);
     if (rosterBarrier != null) await rosterBarrier!.future;
     if (offline) throw AuthFailure.unavailable;
     return [
@@ -147,7 +152,11 @@ class _Api extends TrustClient {
   Future<void> approve(String token, TrustDevice peer) async {
     approvals++;
     if (offline) throw AuthFailure.unavailable;
-    this.peer = _peer(peer.publicKey, appRules: peer.appRules);
+    this.peer = _peer(
+      peer.publicKey,
+      appRules: peer.appRules,
+      categories: peer.categories,
+    );
   }
 
   @override
@@ -597,6 +606,65 @@ void main() {
       expect(current.supportsRelationships(_there), isFalse);
       expect(current.supportsPreferences(_there), isFalse);
       expect(await session().restoreForQueue(), isFalse);
+    },
+  );
+
+  test('Only a verified key retains its custom category token across discovery expiry', () async {
+    const custom = 'v1.0123456789abcdef0123456789abcdef';
+    const revised = 'v1.fedcba9876543210fedcba9876543210';
+    final key = (await DeviceKeys.generate()).publicKey;
+    final peer = api.peer = _peer(key, categories: custom);
+    await current.enroll();
+    expect(current.categoriesFor(_there), isNull);
+    await current.confirm(peer, await current.comparison(peer));
+    expect(current.categoriesFor(_here), isNull);
+    expect(current.categoriesFor(_there), custom);
+    for (final (seen, expected) in [
+      (null, custom),
+      (revised, revised),
+      (null, revised),
+      ('v1', 'v1'),
+      (null, null),
+      (custom, custom),
+    ]) {
+      api.peer = _peer(key, categories: seen);
+      await current.refreshDevices();
+      expect(current.categoriesFor(_there), expected);
+      final offline = session();
+      expect(await offline.restoreForQueue(), isTrue);
+      expect(offline.categoriesFor(_there), expected);
+    }
+    api.peer = _peer((await DeviceKeys.generate()).publicKey);
+    await expectLater(current.refreshDevices(), throwsA(AuthFailure.conflict));
+    expect(current.categoriesFor(_there), isNull);
+    expect(await session().restoreForQueue(), isFalse);
+  });
+
+  test(
+    'A pending roster advertises the latest category token before returning',
+    () async {
+      const early = 'v1.0123456789abcdef0123456789abcdef';
+      const latest = 'v1.fedcba9876543210fedcba9876543210';
+      await pair();
+      expect(api.categoryVersions, everyElement('v1'));
+      expect(
+        () => current.setCategories('notes'),
+        throwsA(AuthFailure.invalid),
+      );
+      api.categoryVersions.clear();
+      api.rosterBarrier = Completer<void>();
+      current.setCategories(early);
+      final active = current.refreshDevices();
+      current.setCategories(latest);
+      final changed = current.refreshDevices();
+      api.rosterBarrier!.complete();
+      await Future.wait([active, changed]);
+      expect(api.categoryVersions, [early, latest]);
+      expect(api.advertised, everyElement(isFalse));
+      await current.forget();
+      current.begin(_grant(profile: _operation));
+      await current.enroll();
+      expect(api.categoryVersions.last, 'v1');
     },
   );
 

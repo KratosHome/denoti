@@ -50,6 +50,7 @@ class _Network {
   final profile = SyncChange.uuid();
   final devices = <String, TrustDevice>{};
   final attachmentConsent = <String>{};
+  final categoryVersions = <String, String>{};
   final tokens = <String, String>{};
   final sockets = <String, WebSocket>{};
   final legacy = <String>{};
@@ -57,6 +58,7 @@ class _Network {
   final queue = <_Operation, ({String ciphertext, String expiresAt})>{};
   final receipts = <_Operation, String>{};
   final _inFlight = <(String, String), String>{};
+  final _deferred = <(String, String)>{};
   final outbound = <(String, _Operation)>[];
   List<String> get changes => [
     for (final (type, op) in outbound)
@@ -120,6 +122,7 @@ class _Network {
     _presence(id, false);
     paths.remove(id);
     _inFlight.removeWhere((pair, _) => pair.$2 == id);
+    _deferred.removeWhere((pair) => pair.$2 == id);
   }
 
   bool _disconnectAt(_Drop frame, String id, WebSocket socket) {
@@ -138,7 +141,7 @@ class _Network {
     }
     for (final op in queue.keys.where((op) => op.to == target)) {
       final pair = (op.from, target);
-      if (_inFlight.containsKey(pair)) continue;
+      if (_inFlight.containsKey(pair) || _deferred.contains(pair)) continue;
       _inFlight[pair] = op.id;
       deliveries.add(op.id);
       socket!.add(
@@ -217,6 +220,15 @@ class _Network {
           }),
         );
         _drain(target);
+      case 'defer':
+        // An online recipient may not have approved this sender yet.
+        // Retry on its next socket without acknowledging the queued record.
+        expect(data, {'type': 'defer', 'operationId': operation});
+        final pair = (target, id);
+        if (_inFlight[pair] == operation) {
+          _inFlight.remove(pair);
+          _deferred.add(pair);
+        }
       case 'ack':
         expect(_inFlight.remove((target, id)), operation);
         if (_disconnectAt(_Drop.ack, id, socket)) return;
@@ -385,6 +397,7 @@ class _Api extends TrustClient {
   Future<List<TrustDevice>> devices(
     String token, {
     bool attachments = false,
+    String categories = 'v1',
   }) async {
     rosterRequests++;
     checking = true;
@@ -392,11 +405,12 @@ class _Api extends TrustClient {
     checking = false;
     if (offline) throw AuthFailure.unavailable;
     if (revoked) throw AuthFailure.unauthorized;
-    if (!attachments) {
+    network.categoryVersions[id] = categories;
+    if (attachments) {
+      network.attachmentConsent.add(id);
+    } else {
       network.attachmentConsent.remove(id);
-      return network.devices.values.toList();
     }
-    network.attachmentConsent.add(id);
     return [
       for (final peer in network.devices.values)
         TrustDevice(
@@ -404,6 +418,7 @@ class _Api extends TrustClient {
           platform: peer.platform,
           publicKey: peer.publicKey,
           trusted: peer.trusted,
+          appRules: peer.appRules,
           accountSync: peer.accountSync,
           areaEntries: peer.areaEntries,
           goals: peer.goals,
@@ -412,8 +427,11 @@ class _Api extends TrustClient {
           counter: peer.counter,
           relationships: peer.relationships,
           preferences: peer.preferences,
+          categories: peer.trusted ? network.categoryVersions[peer.id] : null,
           attachments:
-              peer.trusted && network.attachmentConsent.contains(peer.id),
+              attachments &&
+              peer.trusted &&
+              network.attachmentConsent.contains(peer.id),
         ),
     ];
   }
@@ -1029,6 +1047,181 @@ void main() {
       phone.store.setLocalThemeEnabled(false);
       expect(phone.store.themeKey, 'afterglow');
       for (final peer in clients) {
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }),
+  );
+
+  test(
+    'A category chosen before activation filters both directions and reseeds on a live change',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final first = DateTime(2026, 12, 21);
+      final second = DateTime(2026, 12, 22);
+      const desktopDay = (mood: 4, note: 'Desktop entry');
+      const phoneDay = (mood: 3, note: 'Mobile entry');
+      final all = SyncCategory.values.toSet();
+      final withoutDay = {...all}..remove(SyncCategory.day);
+      bool settled() => clients.every((peer) => peer.settled);
+      mac.store
+        ..save(first, desktopDay)
+        ..saveNote(
+          title: 'Shared note',
+          body: 'Text',
+          links: const NoteLinks(),
+        );
+      phone.store.save(second, phoneDay);
+      await phone.channel.setCategories(withoutDay);
+      final custom = phone.channel.sync.categoryToken;
+      expect(custom, matches(RegExp(r'^v1\.[0-9a-f]{32}$')));
+      expect(phone.channel.sync.enabled, isFalse);
+      expect(net.sockets, isEmpty);
+      await phone.channel.enable();
+      await _until(() => net.sockets.containsKey(phone.id));
+      expect(net.categoryVersions[phone.id], custom);
+      await mac.channel.enable();
+      await _until(() => phone.store.notes().isNotEmpty && settled());
+      expect(mac.trust.categoriesFor(phone.id), custom);
+      expect(phone.trust.categoriesFor(mac.id), 'v1');
+      expect(mac.store.readBetween(first, second), {first: desktopDay});
+      expect(phone.store.readBetween(first, second), {second: phoneDay});
+      final socket = net.sockets[phone.id];
+      await phone.channel.setCategories({...withoutDay});
+      expect(phone.channel.sync.categoryToken, custom);
+      expect(net.sockets[phone.id], same(socket));
+
+      await phone.channel.setCategories(all);
+      final revised = phone.channel.sync.categoryToken;
+      expect(revised, isNot(anyOf('v1', custom)));
+      await _until(
+        () =>
+            mac.trust.categoriesFor(phone.id) == revised &&
+            mac.store.readBetween(second, second)[second] == phoneDay &&
+            phone.store.readBetween(first, first)[first] == desktopDay &&
+            settled(),
+      );
+      expect(net.sockets[phone.id], isNot(same(socket)));
+      expect(net.attachmentConsent, isEmpty);
+      for (final peer in clients) {
+        expect(peer.channel.sync.conflicts, isEmpty);
+        expect(peer.store.notes(), hasLength(1));
+      }
+    }),
+  );
+
+  test(
+    'Changing categories while paused retires an in-flight note on resume without blocking days',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(
+        () => net.sockets.length == 2 && clients.every((p) => p.settled),
+      );
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      mac.store.saveNote(
+        title: 'Queued before change',
+        body: 'Private',
+        links: const NoteLinks(),
+      );
+      await _until(
+        () => net.queue.length == 1 && mac.channel.sync.queuedCount == 1,
+      );
+      final old = net.queue.keys.single;
+      final day = DateTime(2026, 12, 22);
+      const entry = (mood: 3, note: 'After the queued note');
+      mac.store.save(day, entry);
+      await _until(() => mac.channel.sync.queuedCount == 2);
+      final requests = phone.api.rosterRequests;
+      await phone.channel.setCategories({SyncCategory.day});
+      final token = phone.channel.sync.categoryToken;
+      expect(phone.channel.status.value.paused, isTrue);
+      expect(phone.api.rosterRequests, requests);
+      expect(net.categoryVersions[phone.id], 'v1');
+      phone.channel.resume();
+      await _until(
+        () =>
+            mac.trust.categoriesFor(phone.id) == token &&
+            phone.store.readBetween(day, day)[day] == entry &&
+            clients.every((p) => p.settled),
+      );
+      expect(net.categoryVersions[phone.id], token);
+      expect(phone.channel.sync.categories, {SyncCategory.day});
+      expect(phone.channel.status.value.paused, isFalse);
+      expect(phone.store.notes(), isEmpty);
+      expect(net.outbound, contains(('supersede', old)));
+      expect(net.queue, isEmpty);
+      expect(net.receipts, isEmpty);
+      await phone.channel.setCategories(SyncCategory.values.toSet());
+      await _until(
+        () => phone.store.notes().isNotEmpty && clients.every((p) => p.settled),
+      );
+      expect(phone.store.notes().single.title, 'Queued before change');
+    }),
+  );
+
+  test(
+    'Two custom selections exchange their intersection and restore both histories once',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final first = DateTime(2026, 12, 24);
+      final second = DateTime(2026, 12, 25);
+      const desktopDay = (mood: 4, note: 'Morning');
+      const phoneDay = (mood: 3, note: 'Evening');
+      final all = SyncCategory.values.toSet();
+      bool settled() =>
+          clients.every((p) => p.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      for (final peer in clients) {
+        net.advertiseAreas(peer, preferences: true);
+      }
+      await mac.channel.setCategories({...all}..remove(SyncCategory.notes));
+      await phone.channel.setCategories({...all}..remove(SyncCategory.day));
+      mac.store
+        ..setThemeKey('porcelain')
+        ..save(first, desktopDay)
+        ..saveNote(title: 'Desktop', body: 'First', links: const NoteLinks());
+      phone.store
+        ..setLanguage('uk')
+        ..save(second, phoneDay)
+        ..saveNote(title: 'Mobile', body: 'Second', links: const NoteLinks());
+      await Future.wait(clients.map((peer) => peer.channel.enable()));
+      await _until(
+        () =>
+            phone.store.themeKey == 'porcelain' &&
+            mac.store.language == 'uk' &&
+            settled(),
+      );
+      expect(mac.store.readBetween(first, second), {first: desktopDay});
+      expect(phone.store.readBetween(first, second), {second: phoneDay});
+      expect(mac.store.notes().single.title, 'Desktop');
+      expect(phone.store.notes().single.title, 'Mobile');
+
+      await phone.channel.setCategories(all);
+      await _until(
+        () =>
+            mac.store.readBetween(second, second)[second] == phoneDay &&
+            phone.store.readBetween(first, first)[first] == desktopDay &&
+            settled(),
+      );
+      expect(mac.store.notes().single.title, 'Desktop');
+      expect(phone.store.notes().single.title, 'Mobile');
+      await mac.channel.setCategories(all);
+      await _until(
+        () => clients.every((p) => p.store.notes().length == 2) && settled(),
+      );
+      for (final peer in clients) {
+        expect(
+          peer.store.notes().map((note) => note.title),
+          unorderedEquals(['Mobile', 'Desktop']),
+        );
+        expect(peer.store.readBetween(first, second), {
+          first: desktopDay,
+          second: phoneDay,
+        });
         expect(peer.channel.sync.conflicts, isEmpty);
       }
     }),

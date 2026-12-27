@@ -73,7 +73,7 @@ class StringsTr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Oturum açtığınızda Denoti, aynı hesaba bağlı cihazlar arasında kayıtları, değişiklikleri ve silme işlemlerini otomatik olarak eşitler. Buna özel sayacın günlük değerleri ve görevlerin “İlişkiler” alanıyla bağlantıları da dahildir.';
+      'Oturum açtığınızda Denoti, aynı hesaptaki iki cihazda da seçilen kategorilerin geçmişini, değişikliklerini ve silme işlemlerini otomatik olarak eşitler. İlgili kategorileri açarsanız özel sayacın günlük değerleri ve görevlerin “İlişkiler” alanıyla bağlantıları da eşitlenir.';
 
   @override
   String get authUnavailable =>
@@ -251,7 +251,58 @@ class StringsTr extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti, mevcut ve yeni alanları, tekrarlanan görevleri ve alt görevleri, bağlantılı metin notlarını, kaydedilen günlük ruh hâlini ve metni ve zamanlayıcıları doğrulanmış cihazlar arasında eşzamanlar. Düzenlemeler ve silmeler de eşzamanlanır. Uyumlu cihazlarda emojili sayacın ayarları ve günlük değerleri ile görevlerin “İlişkiler” alanıyla bağlantıları da eşzamanlanır.';
+      'Doğrulanmış cihazlar yalnızca her iki cihazda da açık olan kategorilerin kayıtlı geçmişini, yeni kayıtlarını, değişikliklerini ve silme işlemlerini eşitler. Seçiminize göre özel sayacın ayarları ve günlük değerleri ile görevlerin “İlişkiler” alanıyla bağlantıları da buna dahildir.';
+
+  @override
+  String get syncCategories => 'Eşitleme kategorileri';
+
+  @override
+  String get syncCategoriesHint =>
+      'Seçiminiz bu cihaz için geçerlidir. Kayıtlı geçmiş, yeni kayıtlar, değişiklikler ve silme işlemleri yalnızca iki cihazda da açık olan kategoriler için eşitlenir. Bir kategoriyi kapattığınızda ona bağlı kategoriler de kapanır. Yerel veriler korunur. Ekleri ayrıca etkinleştirin.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Önce $categories seçeneğini etkinleştirin';
+  }
+
+  @override
+  String get syncCatDay => 'Günün ruh hâli ve metni';
+
+  @override
+  String get syncCatAreas => 'Alanlar, bilgi alanları ve sıralama';
+
+  @override
+  String get syncCatEntries => 'Alan kayıtları ve puanları';
+
+  @override
+  String get syncCatPlans => 'Görevler, tekrarlar ve alt görevler';
+
+  @override
+  String get syncCatNotes => 'Notlar ve bağlantılar';
+
+  @override
+  String get syncCatTimers => 'Zamanlayıcılar';
+
+  @override
+  String get syncCatGoals => 'Hedefler ve ödüller';
+
+  @override
+  String get syncCatReminders => 'Hatırlatmalar ve uyarılar';
+
+  @override
+  String get syncCatAlarms => 'Alarmlar';
+
+  @override
+  String get syncCatCounter => 'Özel sayaç ve günlük değerleri';
+
+  @override
+  String get syncCatRelationships => 'Görevlerin “İlişkiler” ile bağlantıları';
+
+  @override
+  String get syncCatRules => 'Uygulama süre sınırı kuralları';
+
+  @override
+  String get syncCatPreferences => 'Dil ve tema';
 
   @override
   String get syncAttachments => 'Sesli notlar ve çizimler';

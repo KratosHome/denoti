@@ -324,11 +324,14 @@ class _DenotiState extends State<Denoti> {
     final store = widget.store;
     final language = store.language;
     final local = store.localThemeEnabled;
+    final syncPreferences =
+        store.hasSyncEnabled &&
+        store.syncCategories.contains(SyncCategory.preferences);
     return ThemeScope(
       selected: AppTheme.fromKey(store.themeKey),
       onChange: (next) => store.setThemeKey(next.name),
       localThemeEnabled: local,
-      onLocalThemeChanged: local || store.hasSyncEnabled
+      onLocalThemeChanged: local || syncPreferences
           ? store.setLocalThemeEnabled
           : null,
       child: security.ProtectionScope(
@@ -336,6 +339,7 @@ class _DenotiState extends State<Denoti> {
         child: LanguageScope(
           selected: language,
           onChange: store.setLanguage,
+          syncEnabled: syncPreferences,
           child: _Application(
             guarded: true,
             language: language,

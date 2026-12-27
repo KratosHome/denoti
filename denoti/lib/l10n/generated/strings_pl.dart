@@ -72,7 +72,7 @@ class StringsPl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Po zalogowaniu Denoti automatycznie synchronizuje wpisy, zmiany i usunięcia między urządzeniami na tym samym koncie. Obejmuje to także dzienne wartości prywatnego licznika i powiązania zadań z obszarem „Relacje”.';
+      'Po zalogowaniu Denoti automatycznie synchronizuje historię, zmiany i usunięcia między urządzeniami na tym samym koncie tylko w kategoriach wybranych na obu. Po włączeniu odpowiednich kategorii obejmuje to też dzienne wartości prywatnego licznika i powiązania zadań z obszarem „Relacje”.';
 
   @override
   String get authUnavailable =>
@@ -251,7 +251,58 @@ class StringsPl extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti zsynchronizuje na zweryfikowanych urządzeniach obecne i nowe obszary, zadania z powtórzeniami i podzadaniami, notatki tekstowe z powiązaniami, zapisany nastrój i tekst dnia oraz minutniki. Zmiany i usunięcia też będą synchronizowane. Zgodne urządzenia synchronizują też ustawienia i dzienne wartości licznika z emoji oraz powiązania zadań z obszarem „Relacje”.';
+      'Zweryfikowane urządzenia będą synchronizować zapisaną historię, nowe wpisy, zmiany i usunięcia tylko w kategoriach włączonych na obu urządzeniach. Mogą one obejmować ustawienia i dzienne wartości prywatnego licznika oraz powiązania zadań z obszarem „Relacje”.';
+
+  @override
+  String get syncCategories => 'Kategorie synchronizacji';
+
+  @override
+  String get syncCategoriesHint =>
+      'Ten wybór dotyczy tego urządzenia. Zapisana historia, nowe wpisy, zmiany i usunięcia synchronizują się tylko w kategoriach włączonych na obu urządzeniach. Wyłączenie kategorii wyłącza też zależne od niej kategorie. Dane lokalne pozostają na urządzeniu. Załączniki włącz osobno.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Najpierw włącz $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Nastrój i tekst dnia';
+
+  @override
+  String get syncCatAreas => 'Obszary, pola i kolejność';
+
+  @override
+  String get syncCatEntries => 'Wpisy i oceny obszarów';
+
+  @override
+  String get syncCatPlans => 'Zadania, powtórzenia i podzadania';
+
+  @override
+  String get syncCatNotes => 'Notatki i powiązania';
+
+  @override
+  String get syncCatTimers => 'Minutniki';
+
+  @override
+  String get syncCatGoals => 'Cele i nagrody';
+
+  @override
+  String get syncCatReminders => 'Przypomnienia i alerty';
+
+  @override
+  String get syncCatAlarms => 'Budziki';
+
+  @override
+  String get syncCatCounter => 'Prywatny licznik i jego wartości';
+
+  @override
+  String get syncCatRelationships => 'Powiązania zadań z obszarem „Relacje”';
+
+  @override
+  String get syncCatRules => 'Reguły limitów czasu w aplikacjach';
+
+  @override
+  String get syncCatPreferences => 'Język i motyw';
 
   @override
   String get syncAttachments => 'Nagrania głosowe i rysunki';

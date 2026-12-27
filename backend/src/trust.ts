@@ -24,23 +24,29 @@ const conflict = (reply: FastifyReply) => reply.code(409).send({ error: 'conflic
 // database. After a restart each compatible client advertises on its next GET.
 const featureLifetime = 30 * 24 * 60 * 60 * 1000;
 const featureLimit = 16_384;
-class DeviceFeature {
-  private readonly entries = new Map<string, number>();
+const categoryAdvertisement = /^v1(?:\.[0-9a-f]{32})?$/;
+class DeviceFeature<T extends boolean | string = boolean> {
+  private readonly entries = new Map<string, { expires: number; value: T }>();
 
-  advertise(profileId: string, deviceId: string, key: string, enabled: boolean) {
+  advertise(profileId: string, deviceId: string, key: string, value: T | undefined) {
     const id = `${profileId}/${deviceId}/${key}`;
     this.entries.delete(id);
-    if (!enabled) return;
+    if (!value) return;
     const now = Date.now();
-    this.entries.set(id, now + featureLifetime);
-    for (const [oldest, expires] of this.entries) {
+    this.entries.set(id, { expires: now + featureLifetime, value });
+    for (const [oldest, { expires }] of this.entries) {
       if (this.entries.size <= featureLimit && expires > now) break;
       this.entries.delete(oldest);
     }
   }
 
+  value(profileId: string, deviceId: string, key: string) {
+    const entry = this.entries.get(`${profileId}/${deviceId}/${key}`);
+    return entry && entry.expires > Date.now() ? entry.value : undefined;
+  }
+
   supports(profileId: string, deviceId: string, key: string) {
-    return (this.entries.get(`${profileId}/${deviceId}/${key}`) ?? 0) > Date.now();
+    return this.value(profileId, deviceId, key) !== undefined;
   }
 }
 
@@ -68,6 +74,7 @@ export async function registerTrust(
   const relationships = new DeviceFeature();
   const attachments = new DeviceFeature();
   const preferences = new DeviceFeature();
+  const categories = new DeviceFeature<string>();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
     const auth = principal(req);
@@ -81,8 +88,11 @@ export async function registerTrust(
     const relationshipSync = counterSync && req.headers['x-denoti-relationships'] === 'v1';
     const attachmentSync = req.headers['x-denoti-attachments'] === 'v1';
     const preferenceSync = req.headers['x-denoti-preferences'] === 'v1';
+    const categoryHeader = req.headers['x-denoti-categories'];
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
+    const categorySync = here?.trusted && typeof categoryHeader === 'string' && categoryAdvertisement.test(categoryHeader);
+    if (here) categories.advertise(auth.profileId, here.id, here.publicKey, categorySync ? categoryHeader : undefined);
     if (here?.trusted) {
       accounts.advertise(auth.profileId, here.id, here.publicKey, accountSync);
       entries.advertise(auth.profileId, here.id, here.publicKey, areaEntries);
@@ -100,6 +110,7 @@ export async function registerTrust(
       const hasGoals = goalSync && hasEntries && goals.supports(auth.profileId, id, publicKey);
       const hasReminders = reminderSync && hasGoals && reminders.supports(auth.profileId, id, publicKey);
       const hasCounter = counterSync && hasReminders && counter.supports(auth.profileId, id, publicKey);
+      const categoryVersion = categorySync && trusted && categories.value(auth.profileId, id, publicKey);
       return {
         id, platform, publicKey, trusted,
         ...(appRules && { appRules: rules }),
@@ -112,6 +123,7 @@ export async function registerTrust(
         ...(relationshipSync && { relationships: hasCounter && relationships.supports(auth.profileId, id, publicKey) }),
         ...(attachmentSync && { attachments: trusted && attachments.supports(auth.profileId, id, publicKey) }),
         ...(preferenceSync && { preferences: trusted && preferences.supports(auth.profileId, id, publicKey) }),
+        ...(categoryVersion && { categories: categoryVersion }),
       };
     }) };
   });

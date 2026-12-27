@@ -72,7 +72,7 @@ class StringsId extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Saat Anda masuk, Denoti otomatis menyinkronkan entri, perubahan, dan penghapusan di semua perangkat dengan akun yang sama. Ini mencakup nilai harian penghitung pribadi dan tautan tugas ke bidang “Hubungan”.';
+      'Saat Anda masuk, Denoti otomatis menyinkronkan riwayat, perubahan, dan penghapusan antarperangkat dengan akun yang sama untuk kategori yang dipilih di keduanya. Jika kategori terkait diaktifkan, nilai harian penghitung pribadi dan tautan tugas ke “Hubungan” juga disinkronkan.';
 
   @override
   String get authUnavailable => 'Fitur masuk belum dikonfigurasi di versi ini.';
@@ -250,7 +250,58 @@ class StringsId extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti akan menyinkronkan bidang lama dan baru, tugas beserta pengulangan dan subtugas, catatan teks dan tautannya, suasana hati dan teks harian yang disimpan, serta pengatur waktu antarperangkat terverifikasi. Perubahan dan penghapusan juga disinkronkan. Perangkat yang kompatibel juga menyinkronkan pengaturan dan nilai harian penghitung emoji serta tautan tugas ke bidang “Hubungan”.';
+      'Perangkat terverifikasi hanya akan menyinkronkan riwayat tersimpan, entri baru, perubahan, dan penghapusan untuk kategori yang aktif di kedua perangkat. Ini dapat mencakup pengaturan dan nilai harian penghitung pribadi serta tautan tugas ke “Hubungan”.';
+
+  @override
+  String get syncCategories => 'Kategori sinkronisasi';
+
+  @override
+  String get syncCategoriesHint =>
+      'Pilihan ini berlaku untuk perangkat ini. Riwayat tersimpan, entri baru, perubahan, dan penghapusan hanya disinkronkan untuk kategori yang aktif di kedua perangkat. Jika Anda menonaktifkan suatu kategori, kategori yang bergantung padanya juga dinonaktifkan. Data lokal tetap tersimpan. Aktifkan lampiran secara terpisah.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Aktifkan $categories terlebih dahulu';
+  }
+
+  @override
+  String get syncCatDay => 'Suasana hati dan teks harian';
+
+  @override
+  String get syncCatAreas => 'Bidang, kolom, dan urutan';
+
+  @override
+  String get syncCatEntries => 'Entri dan penilaian bidang';
+
+  @override
+  String get syncCatPlans => 'Tugas, pengulangan, dan subtugas';
+
+  @override
+  String get syncCatNotes => 'Catatan dan tautan';
+
+  @override
+  String get syncCatTimers => 'Timer';
+
+  @override
+  String get syncCatGoals => 'Target dan hadiah';
+
+  @override
+  String get syncCatReminders => 'Pengingat dan peringatan';
+
+  @override
+  String get syncCatAlarms => 'Alarm';
+
+  @override
+  String get syncCatCounter => 'Penghitung pribadi dan nilai harian';
+
+  @override
+  String get syncCatRelationships => 'Tautan tugas ke “Hubungan”';
+
+  @override
+  String get syncCatRules => 'Aturan batas waktu aplikasi';
+
+  @override
+  String get syncCatPreferences => 'Bahasa dan tema';
 
   @override
   String get syncAttachments => 'Catatan suara dan gambar';

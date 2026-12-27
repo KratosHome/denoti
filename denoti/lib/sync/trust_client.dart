@@ -58,6 +58,7 @@ class TrustDevice {
     this.relationships = false,
     this.preferences = false,
     this.attachments = false,
+    this.categories,
   });
 
   final String id;
@@ -74,6 +75,12 @@ class TrustDevice {
   final bool relationships;
   final bool preferences;
   final bool attachments;
+  final String? categories;
+
+  // Never forward the selected categories or an arbitrary string as metadata.
+  static final _categoryToken = RegExp(r'^v1(?:\.[0-9a-f]{32})?$');
+  static bool validCategoryToken(Object? value) =>
+      value is String && _categoryToken.hasMatch(value);
 }
 
 /// Only the public key is enrolled. The seed stays in the platform vault.
@@ -250,6 +257,7 @@ class TrustClient {
     Map<String, String>? body,
     bool noContent = false,
     bool attachments = false,
+    String categories = 'v1',
   }) async {
     if (token != null && !_opaque.hasMatch(token)) {
       throw AuthFailure.unauthorized;
@@ -268,6 +276,7 @@ class TrustClient {
         request.headers.set('X-Denoti-Counter', 'v1');
         request.headers.set('X-Denoti-Relationships', 'v1');
         request.headers.set('X-Denoti-Preferences', 'v1');
+        request.headers.set('X-Denoti-Categories', categories);
         if (attachments) request.headers.set('X-Denoti-Attachments', 'v1');
       }
       if (token != null) {
@@ -318,12 +327,15 @@ class TrustClient {
   Future<List<TrustDevice>> devices(
     String token, {
     bool attachments = false,
+    String categories = 'v1',
   }) async {
+    if (!TrustDevice.validCategoryToken(categories)) throw AuthFailure.invalid;
     final response = await _request(
       'GET',
       '/v1/trust',
       token: token,
       attachments: attachments,
+      categories: categories,
     );
     final entries = response['devices'];
     if (response.length != 1 || entries is! List) throw AuthFailure.invalid;
@@ -343,7 +355,13 @@ class TrustClient {
     };
     return entries.map<TrustDevice>((entry) {
       if (entry is! Map<String, dynamic> ||
-          entry.length != 4 + features.where(entry.containsKey).length ||
+          entry.length !=
+              4 +
+                  features.where(entry.containsKey).length +
+                  (entry.containsKey('categories') ? 1 : 0) ||
+          (entry.containsKey('categories') &&
+              (entry['trusted'] != true ||
+                  !TrustDevice.validCategoryToken(entry['categories']))) ||
           features.any(
             (key) => entry.containsKey(key) && entry[key] is! bool,
           ) ||
@@ -386,6 +404,7 @@ class TrustClient {
         relationships: entry['relationships'] == true,
         preferences: entry['preferences'] == true,
         attachments: attachments && entry['attachments'] == true,
+        categories: entry['categories'] as String?,
         accountSync: entry['accountSync'] == true,
       );
     }).toList();

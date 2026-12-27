@@ -72,7 +72,7 @@ class StringsFr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'À la connexion, Denoti synchronise automatiquement les entrées, modifications et suppressions entre les appareils du même compte. Cela inclut les valeurs quotidiennes du compteur privé et les liens des tâches avec « Relations ».';
+      'À la connexion, Denoti synchronise automatiquement l’historique, les modifications et les suppressions entre les appareils du même compte pour les catégories sélectionnées sur les deux. Si tu actives les catégories concernées, cela inclut les valeurs quotidiennes du compteur privé et les liens des tâches avec « Relations ».';
 
   @override
   String get authUnavailable =>
@@ -251,7 +251,58 @@ class StringsFr extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti synchronisera les données actuelles et à venir entre les appareils vérifiés, y compris les domaines, les tâches récurrentes et les sous-tâches, les notes de texte et leurs liens, l’humeur et le texte enregistrés chaque jour et les minuteurs. Les modifications et suppressions seront aussi synchronisées. Les appareils compatibles synchronisent aussi les réglages et les valeurs quotidiennes du compteur avec emoji, ainsi que les liens des tâches avec « Relations ».';
+      'Les appareils vérifiés synchroniseront l’historique enregistré, les nouvelles entrées, les modifications et les suppressions uniquement pour les catégories activées sur les deux appareils. Cela peut inclure les réglages et les valeurs quotidiennes du compteur privé et les liens des tâches avec « Relations ».';
+
+  @override
+  String get syncCategories => 'Catégories à synchroniser';
+
+  @override
+  String get syncCategoriesHint =>
+      'Ton choix s’applique à cet appareil. Seuls l’historique, les nouvelles entrées, les modifications et les suppressions des catégories activées sur les deux appareils sont synchronisés. Désactiver une catégorie désactive aussi celles qui en dépendent. Les données locales sont conservées. Les pièces jointes s’activent séparément.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Active d’abord $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Humeur et texte du jour';
+
+  @override
+  String get syncCatAreas => 'Domaines, champs et ordre';
+
+  @override
+  String get syncCatEntries => 'Entrées et évaluations des domaines';
+
+  @override
+  String get syncCatPlans => 'Tâches, répétitions et sous-tâches';
+
+  @override
+  String get syncCatNotes => 'Notes et liens';
+
+  @override
+  String get syncCatTimers => 'Minuteurs';
+
+  @override
+  String get syncCatGoals => 'Objectifs et récompenses';
+
+  @override
+  String get syncCatReminders => 'Rappels et alertes';
+
+  @override
+  String get syncCatAlarms => 'Alarmes';
+
+  @override
+  String get syncCatCounter => 'Compteur privé et valeurs quotidiennes';
+
+  @override
+  String get syncCatRelationships => 'Liens des tâches avec « Relations »';
+
+  @override
+  String get syncCatRules => 'Règles de durée d’utilisation des apps';
+
+  @override
+  String get syncCatPreferences => 'Langue et thème';
 
   @override
   String get syncAttachments => 'Notes vocales et dessins';

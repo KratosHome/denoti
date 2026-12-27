@@ -72,7 +72,7 @@ class StringsEn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'When you sign in, Denoti automatically syncs entries, edits and deletions across devices on the same account. This includes your private daily counts and task links to Relationships.';
+      'When you sign in, Denoti automatically syncs saved history, edits and deletions across devices on the same account for categories selected on both. This includes private daily counts and task links to Relationships if you enable those categories.';
 
   @override
   String get authUnavailable =>
@@ -250,7 +250,58 @@ class StringsEn extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too. Compatible devices also sync emoji counter settings, daily counts and task links to Relationships.';
+      'Verified devices will sync saved history, new entries, edits and deletions only for categories enabled on both devices. These can include your private counter settings, daily counts and task links to Relationships.';
+
+  @override
+  String get syncCategories => 'Sync categories';
+
+  @override
+  String get syncCategoriesHint =>
+      'Your choices apply to this device. Saved history, new entries, edits and deletions sync only for categories enabled on both devices. Turning off a category also turns off any categories that depend on it. Local data stays on this device. Enable attachments separately.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'First enable $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Daily mood and text';
+
+  @override
+  String get syncCatAreas => 'Areas, fields and order';
+
+  @override
+  String get syncCatEntries => 'Area entries and ratings';
+
+  @override
+  String get syncCatPlans => 'Tasks, repeats and subtasks';
+
+  @override
+  String get syncCatNotes => 'Notes and links';
+
+  @override
+  String get syncCatTimers => 'Timers';
+
+  @override
+  String get syncCatGoals => 'Goals and rewards';
+
+  @override
+  String get syncCatReminders => 'Reminders and alerts';
+
+  @override
+  String get syncCatAlarms => 'Alarms';
+
+  @override
+  String get syncCatCounter => 'Private counter and daily counts';
+
+  @override
+  String get syncCatRelationships => 'Task links to Relationships';
+
+  @override
+  String get syncCatRules => 'App time limit rules';
+
+  @override
+  String get syncCatPreferences => 'Language and theme';
 
   @override
   String get syncAttachments => 'Voice notes and drawings';

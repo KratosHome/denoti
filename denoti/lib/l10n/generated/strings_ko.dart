@@ -70,7 +70,7 @@ class StringsKo extends Strings {
 
   @override
   String get authLocalInfo =>
-      '로그인하면 Denoti가 같은 계정의 기기 간에 기록과 수정 및 삭제 사항을 자동으로 동기화합니다. 비공개 카운터의 날짜별 값과 ‘인간관계’ 영역에 연결한 작업 정보도 포함됩니다.';
+      '로그인하면 같은 계정의 두 기기에서 모두 선택한 카테고리의 기록과 수정 및 삭제 사항이 자동으로 동기화됩니다. 해당 카테고리를 켜면 비공개 카운터의 날짜별 값과 작업을 ‘인간관계’에 연결한 정보도 동기화됩니다.';
 
   @override
   String get authUnavailable => '이 버전에는 아직 로그인이 설정되어 있지 않아요.';
@@ -237,7 +237,58 @@ class StringsKo extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti는 기존 및 새 영역, 반복 설정과 하위 작업을 포함한 작업, 텍스트 메모와 링크, 저장한 일일 기분과 글, 타이머를 인증된 기기 간에 동기화합니다. 수정 및 삭제도 동기화됩니다. 지원되는 기기에서는 이모지 카운터 설정과 날짜별 값, 작업과 ‘인간관계’ 영역의 연결도 동기화돼요.';
+      '인증된 두 기기에서 모두 켠 카테고리의 기존 기록과 새 기록, 수정 및 삭제 사항만 동기화됩니다. 선택에 따라 비공개 카운터 설정과 날짜별 값, 작업과 ‘인간관계’의 연결 정보도 포함됩니다.';
+
+  @override
+  String get syncCategories => '동기화할 카테고리';
+
+  @override
+  String get syncCategoriesHint =>
+      '이 선택은 이 기기에만 적용됩니다. 두 기기에서 모두 켠 카테고리의 기존 기록과 새 기록, 수정 및 삭제 사항만 동기화됩니다. 카테고리를 끄면 해당 카테고리가 필요한 다른 카테고리도 함께 꺼집니다. 기기의 데이터는 그대로 유지됩니다. 첨부 파일 동기화는 별도로 켜세요.';
+
+  @override
+  String syncRequires(String categories) {
+    return '먼저 ‘$categories’ 항목을 켜세요';
+  }
+
+  @override
+  String get syncCatDay => '오늘의 기분과 글';
+
+  @override
+  String get syncCatAreas => '영역, 입력 항목 및 순서';
+
+  @override
+  String get syncCatEntries => '영역별 기록과 평가';
+
+  @override
+  String get syncCatPlans => '작업, 반복 및 하위 작업';
+
+  @override
+  String get syncCatNotes => '메모와 연결 정보';
+
+  @override
+  String get syncCatTimers => '타이머';
+
+  @override
+  String get syncCatGoals => '목표와 보상';
+
+  @override
+  String get syncCatReminders => '미리 알림과 사전 알림';
+
+  @override
+  String get syncCatAlarms => '알람';
+
+  @override
+  String get syncCatCounter => '비공개 카운터와 날짜별 값';
+
+  @override
+  String get syncCatRelationships => '작업과 ‘인간관계’ 연결';
+
+  @override
+  String get syncCatRules => '앱 사용 시간 제한 규칙';
+
+  @override
+  String get syncCatPreferences => '언어와 테마';
 
   @override
   String get syncAttachments => '음성 메모와 그림';

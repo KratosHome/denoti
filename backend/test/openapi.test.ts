@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.16.0');
+  assert.equal(api.info.version, '1.17.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -233,6 +233,10 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   const preferencesHeader = paths['/v1/trust']?.get?.parameters?.[9];
   assert.ok(preferencesHeader && 'name' in preferencesHeader && preferencesHeader.name === 'X-Denoti-Preferences' &&
     preferencesHeader.in === 'header' && !preferencesHeader.required && preferencesHeader.example === 'v1');
+  const categoriesHeader = paths['/v1/trust']?.get?.parameters?.[10];
+  assert.ok(categoriesHeader && 'name' in categoriesHeader && categoriesHeader.name === 'X-Denoti-Categories' &&
+    categoriesHeader.in === 'header' && !categoriesHeader.required && categoriesHeader.example === 'v1');
+  const category = ajv.compile(categoriesHeader.schema as SchemaObject);
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
   const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
@@ -287,6 +291,17 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   for (const field of ['theme', 'language']) {
     assert.ok(!devices({ devices: [{ ...preferences, [field]: 'private' }] }));
   }
+  for (const categories of ['v1', 'v1.0123456789abcdef0123456789abcdef']) {
+    assert.ok(category(categories));
+    assert.ok(devices({ devices: [{ ...entry, trusted: true, categories }] }));
+    assert.ok(!devices({ devices: [{ ...entry, categories }] }));
+  }
+  for (const categories of [true, false, null, 1, 'v2', 'v1.', 'v1.' + 'f'.repeat(31),
+    'v1.' + 'a'.repeat(33), 'v1.' + 'A'.repeat(32), 'v1x' + 'a'.repeat(32), { notes: true }, ['notes']]) {
+    assert.ok(!category(categories));
+    assert.ok(!devices({ devices: [{ ...entry, trusted: true, categories }] }));
+  }
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, categories: 'v1', selected: ['notes'] }] }));
   assert.ok(!devices({ devices: [{ ...entry, areaEntries: 'true' }] }));
   assert.ok(!devices({ devices: [{ ...entry, accountSync: 1 }] }));
   assert.ok(!devices({ devices: [{ ...entry, appRules: 1 }] }));

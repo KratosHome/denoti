@@ -73,7 +73,7 @@ class StringsVi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Khi bạn đăng nhập, Denoti tự động đồng bộ các mục, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản. Dữ liệu đồng bộ bao gồm giá trị hằng ngày của bộ đếm riêng tư và liên kết giữa nhiệm vụ với “Mối quan hệ”.';
+      'Khi bạn đăng nhập, Denoti tự động đồng bộ lịch sử, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản đối với các danh mục đã chọn trên cả hai thiết bị. Nếu bạn bật các danh mục tương ứng, giá trị hằng ngày của bộ đếm riêng tư và liên kết giữa nhiệm vụ với “Mối quan hệ” cũng được đồng bộ.';
 
   @override
   String get authUnavailable =>
@@ -251,7 +251,58 @@ class StringsVi extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti sẽ đồng bộ các lĩnh vực hiện có và mới, nhiệm vụ kèm lịch lặp và nhiệm vụ con, ghi chú văn bản và liên kết, tâm trạng và nội dung đã lưu trong ngày cùng bộ hẹn giờ giữa các thiết bị đã xác minh. Các thao tác sửa và xóa cũng được đồng bộ. Các thiết bị tương thích cũng đồng bộ cài đặt và giá trị hằng ngày của bộ đếm emoji cùng các liên kết giữa nhiệm vụ và lĩnh vực “Mối quan hệ”.';
+      'Các thiết bị đã xác minh sẽ chỉ đồng bộ lịch sử đã lưu, mục mới, thay đổi và thao tác xóa trong các danh mục được bật trên cả hai thiết bị. Tùy lựa chọn, dữ liệu có thể bao gồm cài đặt và giá trị hằng ngày của bộ đếm riêng tư cùng liên kết giữa nhiệm vụ với “Mối quan hệ”.';
+
+  @override
+  String get syncCategories => 'Danh mục đồng bộ';
+
+  @override
+  String get syncCategoriesHint =>
+      'Lựa chọn này áp dụng cho thiết bị này. Lịch sử đã lưu, mục mới, thay đổi và thao tác xóa chỉ được đồng bộ trong các danh mục đã bật trên cả hai thiết bị. Khi bạn tắt một danh mục, các danh mục phụ thuộc cũng sẽ tắt. Dữ liệu trên thiết bị vẫn được giữ lại. Hãy bật riêng tính năng đồng bộ tệp đính kèm.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Bật $categories trước';
+  }
+
+  @override
+  String get syncCatDay => 'Tâm trạng và nội dung trong ngày';
+
+  @override
+  String get syncCatAreas => 'Lĩnh vực, trường và thứ tự';
+
+  @override
+  String get syncCatEntries => 'Mục ghi và điểm theo lĩnh vực';
+
+  @override
+  String get syncCatPlans => 'Nhiệm vụ, lịch lặp và nhiệm vụ con';
+
+  @override
+  String get syncCatNotes => 'Ghi chú và liên kết';
+
+  @override
+  String get syncCatTimers => 'Bộ hẹn giờ';
+
+  @override
+  String get syncCatGoals => 'Mục tiêu và phần thưởng';
+
+  @override
+  String get syncCatReminders => 'Lời nhắc và cảnh báo';
+
+  @override
+  String get syncCatAlarms => 'Báo thức';
+
+  @override
+  String get syncCatCounter => 'Bộ đếm riêng tư và giá trị hằng ngày';
+
+  @override
+  String get syncCatRelationships => 'Liên kết nhiệm vụ với “Mối quan hệ”';
+
+  @override
+  String get syncCatRules => 'Quy tắc giới hạn thời gian dùng ứng dụng';
+
+  @override
+  String get syncCatPreferences => 'Ngôn ngữ và chủ đề';
 
   @override
   String get syncAttachments => 'Ghi chú thoại và hình vẽ';

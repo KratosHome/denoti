@@ -48,6 +48,7 @@ class _Service {
           String? counter,
           String? relationships,
           String? preferences,
+          String? categories,
           String? attachments,
           Object? body,
         })
@@ -67,6 +68,7 @@ class _Service {
       counter: request.headers.value('X-Denoti-Counter'),
       relationships: request.headers.value('X-Denoti-Relationships'),
       preferences: request.headers.value('X-Denoti-Preferences'),
+      categories: request.headers.value('X-Denoti-Categories'),
       attachments: request.headers.value('X-Denoti-Attachments'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
@@ -249,6 +251,7 @@ void main() {
     expect(peer.counter, isFalse);
     expect(peer.relationships, isFalse);
     expect(peer.preferences, isFalse);
+    expect(peer.categories, isNull);
     expect(peer.attachments, isFalse);
     s.status = 204;
     await s.api.enroll(_token, _phoneKey);
@@ -264,8 +267,10 @@ void main() {
     expect(s.calls.first.counter, 'v1');
     expect(s.calls.first.relationships, 'v1');
     expect(s.calls.first.preferences, 'v1');
+    expect(s.calls.first.categories, 'v1');
     expect(s.calls.map((c) => c.attachments), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.preferences), everyElement(isNull));
+    expect(s.calls.skip(1).map((c) => c.categories), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.relationships), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.counter), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.alarms), everyElement(isNull));
@@ -309,6 +314,65 @@ void main() {
       expect(s.calls.last.features, 'app-rules-v1');
     },
   );
+
+  _httpTest('Only opaque category versions can cross the trust boundary', (
+    s,
+  ) async {
+    const own = 'v1.0123456789abcdef0123456789abcdef';
+    const remote = 'v1.fedcba9876543210fedcba9876543210';
+    final peer = {..._device, 'trusted': true};
+    for (final version in [null, 'v1', remote]) {
+      s.response = {
+        'devices': [
+          {...peer, 'categories': ?version},
+        ],
+      };
+      final device = (await s.api.devices(_token, categories: own)).single;
+      expect(device.categories, version);
+      expect(device.preferences, isFalse);
+      expect(s.calls.last.categories, own);
+      expect(s.calls.last.attachments, isNull);
+      expect(s.calls.last.url, '/v1/trust');
+      expect(s.calls.last.body, isNull);
+    }
+    final bad = [
+      '',
+      'notes,alarms',
+      'v2',
+      'v1.',
+      'v1.${'f' * 31}',
+      'v1.${'f' * 33}',
+      'v1.${'F' * 32}',
+      'v1.${'g' * 32}',
+      'v1\n',
+    ];
+    final requests = s.calls.length;
+    for (final version in bad) {
+      await expectLater(
+        s.api.devices(_token, categories: version),
+        throwsA(AuthFailure.invalid),
+      );
+    }
+    expect(s.calls, hasLength(requests));
+    for (final invalid in [
+      {..._device, 'categories': 'v1'},
+      {..._device, 'categories': remote},
+      for (final value in [
+        true,
+        1,
+        null,
+        ['notes'],
+        ...bad,
+      ])
+        {...peer, 'categories': value},
+      {...peer, 'categories': remote, 'selection': 'day'},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
+  });
 
   _httpTest('Preferences are independent and limited to trusted devices', (
     s,

@@ -72,7 +72,7 @@ class StringsDe extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Nach der Anmeldung synchronisiert Denoti Einträge, Änderungen und Löschungen automatisch zwischen Geräten mit demselben Konto. Das gilt auch für die Tageswerte des privaten Zählers und Aufgabenverknüpfungen mit „Beziehungen“.';
+      'Nach der Anmeldung synchronisiert Denoti den Verlauf, Änderungen und Löschungen automatisch zwischen Geräten desselben Kontos. Das gilt nur für beidseitig ausgewählte Kategorien. Je nach Auswahl gehören auch die Tageswerte des privaten Zählers und Aufgabenverknüpfungen mit „Beziehungen“ dazu.';
 
   @override
   String get authUnavailable =>
@@ -253,7 +253,58 @@ class StringsDe extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti synchronisiert bestehende und neue Bereiche, Aufgaben mit Wiederholungen und Teilaufgaben, Textnotizen mit Verknüpfungen, gespeicherte Tagesstimmungen und Texte sowie Timer zwischen verifizierten Geräten. Änderungen und Löschungen werden ebenfalls übertragen. Kompatible Geräte synchronisieren auch die Einstellungen und Tageswerte des Emoji-Zählers sowie Verknüpfungen von Aufgaben mit „Beziehungen“.';
+      'Verifizierte Geräte synchronisieren den gespeicherten Verlauf, neue Einträge, Änderungen und Löschungen nur für Kategorien, die auf beiden Geräten aktiviert sind. Dazu können die Einstellungen und Tageswerte des privaten Zählers sowie Aufgabenverknüpfungen mit „Beziehungen“ gehören.';
+
+  @override
+  String get syncCategories => 'Synchronisierung nach Kategorien';
+
+  @override
+  String get syncCategoriesHint =>
+      'Deine Auswahl gilt für dieses Gerät. Verlauf, neue Einträge, Änderungen und Löschungen werden nur für Kategorien synchronisiert, die auf beiden Geräten aktiviert sind. Schaltest du eine Kategorie aus, werden auch die davon abhängigen Kategorien deaktiviert. Lokale Daten bleiben erhalten. Anhänge aktivierst du separat.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Aktiviere zuerst $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Stimmung und Text des Tages';
+
+  @override
+  String get syncCatAreas => 'Bereiche, Felder und Reihenfolge';
+
+  @override
+  String get syncCatEntries => 'Einträge und Bewertungen der Bereiche';
+
+  @override
+  String get syncCatPlans => 'Aufgaben, Wiederholungen und Teilaufgaben';
+
+  @override
+  String get syncCatNotes => 'Notizen und Verknüpfungen';
+
+  @override
+  String get syncCatTimers => 'Timer';
+
+  @override
+  String get syncCatGoals => 'Ziele und Belohnungen';
+
+  @override
+  String get syncCatReminders => 'Erinnerungen und Hinweise';
+
+  @override
+  String get syncCatAlarms => 'Wecker';
+
+  @override
+  String get syncCatCounter => 'Privater Zähler und Tageswerte';
+
+  @override
+  String get syncCatRelationships => 'Aufgabenverknüpfungen mit „Beziehungen“';
+
+  @override
+  String get syncCatRules => 'Regeln für App-Zeitlimits';
+
+  @override
+  String get syncCatPreferences => 'Sprache und Design';
 
   @override
   String get syncAttachments => 'Sprachnotizen und Zeichnungen';

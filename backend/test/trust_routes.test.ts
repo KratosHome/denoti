@@ -22,7 +22,7 @@ const renew = '/v1/session/refresh-token';
 const account = '/v1/trust/account';
 const accountHeader = { 'x-denoti-account-sync': 'v1' };
 
-async function suite(t: TestContext) {
+async function suite(t: TestContext, roster?: TrustStore['trustDevices']) {
   const trusted = new Set<Principal>([phone, foreign]);
   const supportsRules = new Set<string>();
   const renewed: Principal = { ...phone, sessionId: grant.sessionId };
@@ -43,6 +43,7 @@ async function suite(t: TestContext) {
     async link() { return false; },
     async revoke() {},
     async trustDevices(p, appRules) {
+      if (roster) return roster(p, appRules);
       if (appRules) supportsRules.add(p.deviceId);
       else supportsRules.delete(p.deviceId);
       return p.profileId !== phone.profileId ? [] : [
@@ -527,6 +528,58 @@ test('preference support is independent, trusted and invisible to +76 clients', 
   assert.deepEqual(await roster(1), [disabled]);
   assert.deepEqual(await roster(2), [enabled]);
   assert.deepEqual(await roster(1), [enabled]);
+});
+
+test('category revisions are visible only to trusted clients for the same profile and exact key', async t => {
+  const owner = { id: phone.deviceId, platform: 'ios' as const, publicKey: opaque(9), trusted: true };
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: false };
+  const { app, post } = await suite(t, async p => [
+    { ...owner, id: p.profileId === phone.profileId ? phone.deviceId : foreign.deviceId, appRules: false },
+    { ...peer, appRules: false },
+  ]);
+  const roster = async (n: number, value?: string, extra: Record<string, string> = {}) => {
+    const headers = { ...bearer(n), ...extra, ...(value !== undefined && { 'x-denoti-categories': value }) };
+    const result = await app.inject({ url: '/v1/trust', headers });
+    assert.equal(result.statusCode, 200);
+    return result.json().devices;
+  };
+  const first = 'v1.0123456789abcdef0123456789abcdef';
+  const next = 'v1.' + 'b'.repeat(32);
+  const active = { ...owner, categories: 'v1' };
+  assert.equal((await app.inject({ url: '/v1/trust', headers: { 'x-denoti-categories': first } })).statusCode, 401);
+  const invalid = await post('/v1/trust', { publicKey: peer.publicKey, categories: ['notes'] }, bearer(2));
+  assert.equal(invalid.statusCode, 400);
+  assert.deepEqual(invalid.json(), { error: 'bad_request' });
+  assert.deepEqual(await roster(1, 'v1'), [active, peer]);
+  assert.deepEqual(await roster(2, first), [owner, peer]);
+  peer.trusted = true;
+  assert.deepEqual(await roster(1, 'v1'), [active, peer]);
+  assert.deepEqual(await roster(2, first), [active, { ...peer, categories: first }]);
+  assert.deepEqual(await roster(1, 'v1'), [active, { ...peer, categories: first }]);
+  assert.deepEqual((await roster(3, 'v1'))[1], peer);
+  peer.publicKey = opaque(10);
+  assert.deepEqual((await roster(1, 'v1'))[1], peer);
+  peer.publicKey = target.publicKey;
+  assert.deepEqual(await roster(2, next), [active, { ...peer, categories: next }]);
+  assert.deepEqual(await roster(1, 'v1'), [active, { ...peer, categories: next }]);
+  const legacy = { 'x-denoti-preferences': 'v1' };
+  assert.deepEqual(await roster(2, undefined, legacy), [
+    { ...owner, preferences: false }, { ...peer, preferences: true },
+  ]);
+  assert.deepEqual(await roster(1, 'v1', legacy), [
+    { ...active, preferences: true }, { ...peer, preferences: true },
+  ]);
+  for (const unsupported of [undefined, '', 'v2', 'V1', 'v1.', 'v1, v1', 'v1.notes', 'v1.' + 'a'.repeat(31),
+    'v1.' + 'a'.repeat(33), 'v1.' + 'A'.repeat(32), 'v1.' + 'z'.repeat(32), 'v1x' + '0'.repeat(32)]) {
+    assert.deepEqual(await roster(2, next), [active, { ...peer, categories: next }]);
+    assert.deepEqual(await roster(2, unsupported), [owner, peer]);
+    assert.deepEqual(await roster(1, 'v1'), [active, peer]);
+  }
+  assert.deepEqual(await roster(2, next), [active, { ...peer, categories: next }]);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  t.mock.timers.tick(30 * 24 * 60 * 60 * 1000 + 100);
+  assert.deepEqual(await roster(1, 'v1'), [active, peer]);
+  assert.deepEqual(await roster(2, 'v1'), [active, { ...peer, categories: 'v1' }]);
 });
 
 test('only the trusted owner can approve the exact key or manage the profile', async t => {

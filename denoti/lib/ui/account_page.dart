@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart'
-    show debugPrint, kDebugMode, visibleForTesting;
+    show debugPrint, kDebugMode, setEquals, visibleForTesting;
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -18,6 +19,7 @@ import 'protection.dart';
 import 'sync_conflicts.dart';
 
 part 'trusted_devices.dart';
+part 'sync_categories.dart';
 
 const _names = {'apple': 'Apple', 'google': 'Google', 'microsoft': 'Microsoft'};
 const _traceSync =
@@ -220,7 +222,9 @@ class AccountSession extends ChangeNotifier {
   }
 
   // Opening the account page and resuming the app can happen together.
-  Future<void> _registerDevice() {
+  Future<void> _registerDevice([JournalStore? store]) {
+    final journal = store ?? _store;
+    if (journal != null) trust!.setCategories(journal.syncCategoryToken);
     final generation = _generation;
     return _registration ??= trust!.registerForAccount().whenComplete(() {
       if (generation == _generation) _registration = null;
@@ -354,7 +358,7 @@ class AccountSession extends ChangeNotifier {
     final generation = _generation;
     bool current() => !_disposed && connected && generation == _generation;
     try {
-      await _registerDevice();
+      await _registerDevice(store);
       if (!current() || _paused) return;
       _restoreIssue.value = null;
       await _syncDevice(store);
@@ -543,6 +547,51 @@ class _AccountPageState extends State<AccountPage> {
     });
   }
 
+  Future<void> _chooseCategories(JournalStore store) async {
+    final session = _session;
+    final channel = session.syncChannel;
+    final generation = session._generation;
+    ProtectionController? protection() =>
+        context.getInheritedWidgetOfExactType<ProtectionScope>()?.notifier;
+    final access = protection();
+    final unlock = access?.generation;
+    if (_busy || access?.blocked == true) return;
+    final initial = Set<SyncCategory>.of(
+      channel?.sync.categories ?? store.syncCategories,
+    );
+    final selected = await showModalBottomSheet<Set<SyncCategory>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: const BoxConstraints(maxWidth: 560),
+      backgroundColor: context.palette.surface,
+      builder: (_) => _SyncCategories(initial: initial),
+    );
+    if (!mounted || selected == null || setEquals(initial, selected)) return;
+    if (_busy ||
+        !identical(store, widget.store) ||
+        !identical(session, _session) ||
+        generation != session._generation ||
+        !identical(channel, session.syncChannel) ||
+        !identical(access, protection()) ||
+        access?.blocked == true ||
+        unlock != access?.generation) {
+      return;
+    }
+    await _run(() async {
+      final current = channel?.sync.categories ?? store.syncCategories;
+      if (!setEquals(initial, current)) {
+        _message = (s) => s.syncStale;
+        return;
+      }
+      if (channel == null) {
+        store.setSyncCategories(selected);
+      } else {
+        await channel.setCategories(selected);
+      }
+    }, managing: true);
+  }
+
   Future<void> _run(
     Future<void> Function() action, {
     bool signingOut = false,
@@ -686,7 +735,7 @@ class _AccountPageState extends State<AccountPage> {
     final methods = await _client.linkedProviders(token);
     if (!mounted || token != _session._token) return;
     if (_googleStep != null) _googleStep = _GoogleStep.devices;
-    if (_trust != null) await _session._registerDevice();
+    if (_trust != null) await _session._registerDevice(widget.store);
     if (mounted && token == _session._token) _linked = methods;
   }
 
@@ -931,6 +980,8 @@ class _AccountPageState extends State<AccountPage> {
                         style: TextStyle(color: context.palette.danger),
                       ),
                     ),
+                  if (!_busy && flow == null && widget.store != null)
+                    _categoryRow(s, widget.store!, channel),
                   // A restored journal can queue edits before sign-in refreshes.
                   // Let the owner revoke consent even when providers are offline.
                   if (!_busy &&

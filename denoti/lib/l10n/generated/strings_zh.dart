@@ -69,7 +69,7 @@ class StringsZh extends Strings {
 
   @override
   String get authLocalInfo =>
-      '登录后，Denoti 会自动在同一账号的设备之间同步记录、修改和删除操作。同步内容包括私密计数器的每日计数以及任务与“人际关系”的关联。';
+      '登录后，Denoti 会在同一账号的设备之间自动同步双方都选中的类别，包括历史记录、修改和删除操作。启用相应类别后，还会同步私密计数器的每日计数以及任务与“人际关系”的关联。';
 
   @override
   String get authUnavailable => '此版本尚未配置登录功能。';
@@ -233,7 +233,58 @@ class StringsZh extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti 将在已验证的设备间同步已有和新增的领域、任务及其重复设置和子任务、文字笔记及关联、已保存的每日心情和文字，以及计时器。编辑和删除也会同步。支持此功能的设备还会同步表情计数器的设置、每日计数以及任务与“人际关系”领域的关联。';
+      '已验证的设备只会同步双方都启用的类别，包括已保存的历史记录、新增记录、修改和删除操作。根据你的选择，还可能同步私密计数器的设置、每日计数以及任务与“人际关系”的关联。';
+
+  @override
+  String get syncCategories => '同步类别';
+
+  @override
+  String get syncCategoriesHint =>
+      '此选择仅适用于本设备。只有两台设备都启用的类别才会同步已保存的历史记录、新增记录、修改和删除操作。关闭某个类别时，依赖它的类别也会关闭。本地数据会保留。附件同步需单独开启。';
+
+  @override
+  String syncRequires(String categories) {
+    return '请先启用$categories';
+  }
+
+  @override
+  String get syncCatDay => '每日心情和文字';
+
+  @override
+  String get syncCatAreas => '领域、字段及顺序';
+
+  @override
+  String get syncCatEntries => '领域记录和评分';
+
+  @override
+  String get syncCatPlans => '任务、重复设置和子任务';
+
+  @override
+  String get syncCatNotes => '随记和关联';
+
+  @override
+  String get syncCatTimers => '计时器';
+
+  @override
+  String get syncCatGoals => '目标和奖励';
+
+  @override
+  String get syncCatReminders => '提醒和预警';
+
+  @override
+  String get syncCatAlarms => '闹钟';
+
+  @override
+  String get syncCatCounter => '私密计数器和每日计数';
+
+  @override
+  String get syncCatRelationships => '任务与“人际关系”的关联';
+
+  @override
+  String get syncCatRules => '应用使用时间限额规则';
+
+  @override
+  String get syncCatPreferences => '语言和主题';
 
   @override
   String get syncAttachments => '语音笔记和绘画';

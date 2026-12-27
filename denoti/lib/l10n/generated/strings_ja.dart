@@ -70,7 +70,7 @@ class StringsJa extends Strings {
 
   @override
   String get authLocalInfo =>
-      'サインインすると、同じアカウントの端末間で記録の追加・変更・削除が自動的に同期されます。プライベートカウンターの日ごとの合計や、タスクと「人間関係」の関連付けも対象です。';
+      'サインインすると、同じアカウントの両方の端末で選んだカテゴリの履歴、編集、削除が自動的に同期されます。該当するカテゴリをオンにすると、プライベートカウンターの日ごとの値や、タスクと「人間関係」の関連付けも同期されます。';
 
   @override
   String get authUnavailable => 'このバージョンでは、ログイン機能はまだ設定されていません。';
@@ -239,7 +239,58 @@ class StringsJa extends Strings {
 
   @override
   String get syncScope =>
-      'Denotiは、既存および新規の分野、タスクと繰り返し設定、サブタスク、テキストメモとリンク、保存した日ごとの気分と文章、タイマーを確認済みのデバイス間で同期します。編集と削除も反映されます。対応するデバイス間では、絵文字カウンターの設定と日ごとのカウント、タスクと「人間関係」の関連付けも同期されます。';
+      '確認済みの両方の端末でオンにしたカテゴリに限り、保存済みの履歴、新しい記録、編集、削除が同期されます。選択に応じて、プライベートカウンターの設定と日ごとの値、タスクと「人間関係」の関連付けも同期されます。';
+
+  @override
+  String get syncCategories => '同期するカテゴリ';
+
+  @override
+  String get syncCategoriesHint =>
+      'この選択はこの端末にのみ適用されます。両方の端末でオンにしたカテゴリだけが同期されます。保存済みの履歴、新しい記録、編集、削除も対象です。カテゴリをオフにすると、それに依存するカテゴリもオフになります。端末のデータは残ります。添付ファイルの同期は別途オンにしてください。';
+
+  @override
+  String syncRequires(String categories) {
+    return '先に「$categories」をオンにしてください';
+  }
+
+  @override
+  String get syncCatDay => 'その日の気分と文章';
+
+  @override
+  String get syncCatAreas => '分野、入力欄、並び順';
+
+  @override
+  String get syncCatEntries => '分野ごとの記録と評価';
+
+  @override
+  String get syncCatPlans => 'タスク、繰り返し、サブタスク';
+
+  @override
+  String get syncCatNotes => 'メモと関連付け';
+
+  @override
+  String get syncCatTimers => 'タイマー';
+
+  @override
+  String get syncCatGoals => '目標とごほうび';
+
+  @override
+  String get syncCatReminders => 'リマインダーと事前通知';
+
+  @override
+  String get syncCatAlarms => 'アラーム';
+
+  @override
+  String get syncCatCounter => 'プライベートカウンターと日ごとの値';
+
+  @override
+  String get syncCatRelationships => 'タスクと「人間関係」の関連付け';
+
+  @override
+  String get syncCatRules => 'アプリの使用時間の制限ルール';
+
+  @override
+  String get syncCatPreferences => '言語とテーマ';
 
   @override
   String get syncAttachments => '音声メモと手描きの絵';

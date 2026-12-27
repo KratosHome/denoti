@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/data/preference_values.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
@@ -332,6 +333,28 @@ void main() {
       await tap('language-');
       await phone.send(mac);
       expect(mac.store.language, isNull);
+
+      phone.store
+        ..setLocalThemeEnabled(true)
+        ..setThemeKey('porcelain');
+      phone.sync.setCategories(
+        Set.of(phone.sync.categories)..remove(SyncCategory.preferences),
+      );
+      await t.pumpAndSettle();
+      await tap('settings-language');
+      expect(key('language-sync-hint'), findsNothing);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await tap('settings-theme');
+      expect(t.element(key('theme-picker')).palette, AppTheme.porcelain);
+      await tap('theme-local-only');
+      expect(t.element(key('theme-picker')).palette, AppTheme.matcha);
+      expect(key('theme-local-only'), findsNothing);
+      await tap('theme-close');
+      phone.sync.setCategories(SyncCategory.values.toSet());
+      await t.pumpAndSettle();
+      await tap('settings-language');
+      expect(key('language-sync-hint'), findsOneWidget);
       await t.pumpWidget(const SizedBox.shrink());
     },
   );

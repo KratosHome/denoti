@@ -11,16 +11,18 @@ class LanguageScope extends InheritedWidget {
     super.key,
     required this.selected,
     required this.onChange,
+    this.syncEnabled = false,
     required super.child,
   });
   final String? selected;
   final ValueChanged<String?> onChange;
+  final bool syncEnabled;
 
   static LanguageScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LanguageScope>()!;
   @override
   bool updateShouldNotify(LanguageScope oldWidget) =>
-      oldWidget.selected != selected;
+      oldWidget.selected != selected || oldWidget.syncEnabled != syncEnabled;
 }
 
 Future<void> chooseLanguage(BuildContext context) async {
@@ -65,7 +67,8 @@ class _LanguagePickerState extends State<_LanguagePicker> {
 
   Widget _content(BuildContext context, BoxConstraints box) {
     final s = Strings.of(context);
-    final current = LanguageScope.of(context).selected ?? '';
+    final scope = LanguageScope.of(context);
+    final current = scope.selected ?? '';
     final code = Localizations.localeOf(context).languageCode;
     final options =
         {'': s.systemLanguage, code: languageNames[code]!, ...languageNames}
@@ -83,10 +86,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
     );
     // Keep the same focused field when the keyboard leaves only one row.
     final short = box.maxHeight < 200;
-    final showSyncHint =
-        ThemeScope.maybeOf(context)?.onLocalThemeChanged != null &&
-        !short &&
-        query.isEmpty;
+    final showSyncHint = scope.syncEnabled && !short && query.isEmpty;
     final search = TextField(
       decoration: InputDecoration(
         hintText: s.searchLanguage,

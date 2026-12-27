@@ -73,7 +73,7 @@ class StringsAr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'عند تسجيل الدخول، يزامن Denoti التدوينات والتعديلات وعمليات الحذف تلقائيًا بين الأجهزة المرتبطة بالحساب نفسه. يشمل ذلك قيم العدّاد الخاص اليومية وروابط المهام بمجال «العلاقات».';
+      'عند تسجيل الدخول، يزامن Denoti السجل والتعديلات وعمليات الحذف تلقائيًا بين أجهزة الحساب نفسه للفئات المحددة على كلا الجهازين فقط. عند تفعيل الفئات المعنية، يشمل ذلك قيم العدّاد الخاص اليومية وروابط المهام بمجال «العلاقات».';
 
   @override
   String get authUnavailable => 'لم يُضبط تسجيل الدخول بعد في هذا الإصدار.';
@@ -249,7 +249,58 @@ class StringsAr extends Strings {
 
   @override
   String get syncScope =>
-      'سيزامن Denoti بين الأجهزة التي تم التحقق منها المجالات الحالية والجديدة، والمهام وتكراراتها ومهامها الفرعية، والملاحظات النصية وروابطها، والمزاج والنص المحفوظين لكل يوم والمؤقتات. تشمل المزامنة أيضًا التعديلات والحذف. تزامن الأجهزة المتوافقة أيضًا إعدادات عدّاد الرموز التعبيرية وقيمه اليومية وروابط المهام بمجال «العلاقات».';
+      'تتزامن السجلات المحفوظة والتدوينات الجديدة والتعديلات وعمليات الحذف بين الجهازين اللذين تم التحقق منهما للفئات المفعّلة على كليهما فقط. قد يشمل ذلك إعدادات العدّاد الخاص وقيمه اليومية وروابط المهام بمجال «العلاقات».';
+
+  @override
+  String get syncCategories => 'فئات المزامنة';
+
+  @override
+  String get syncCategoriesHint =>
+      'ينطبق اختيارك على هذا الجهاز. تتم مزامنة السجل المحفوظ والتدوينات الجديدة والتعديلات وعمليات الحذف للفئات المفعّلة على كلا الجهازين فقط. عند إيقاف فئة، تتوقف أيضًا الفئات التي تعتمد عليها. تبقى البيانات المحلية محفوظة. تُفعّل مزامنة المرفقات بشكل منفصل.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'فعّل $categories أولًا';
+  }
+
+  @override
+  String get syncCatDay => 'المزاج ونص اليوم';
+
+  @override
+  String get syncCatAreas => 'المجالات والحقول وترتيبها';
+
+  @override
+  String get syncCatEntries => 'تدوينات المجالات وتقييماتها';
+
+  @override
+  String get syncCatPlans => 'المهام وتكراراتها والمهام الفرعية';
+
+  @override
+  String get syncCatNotes => 'الملاحظات والروابط';
+
+  @override
+  String get syncCatTimers => 'المؤقّتات';
+
+  @override
+  String get syncCatGoals => 'الأهداف والمكافآت';
+
+  @override
+  String get syncCatReminders => 'التذكيرات والتنبيهات';
+
+  @override
+  String get syncCatAlarms => 'المنبّهات';
+
+  @override
+  String get syncCatCounter => 'العدّاد الخاص وقيمه اليومية';
+
+  @override
+  String get syncCatRelationships => 'روابط المهام بمجال «العلاقات»';
+
+  @override
+  String get syncCatRules => 'قواعد حدود وقت التطبيقات';
+
+  @override
+  String get syncCatPreferences => 'اللغة ومظهر التطبيق';
 
   @override
   String get syncAttachments => 'الملاحظات الصوتية والرسومات';

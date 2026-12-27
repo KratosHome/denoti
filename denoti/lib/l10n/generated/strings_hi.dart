@@ -73,7 +73,7 @@ class StringsHi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'साइन इन करने पर Denoti एक ही खाते वाले डिवाइसों के बीच प्रविष्टियाँ, बदलाव और हटाई गई प्रविष्टियों की जानकारी अपने आप सिंक करता है। इसमें निजी काउंटर की हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी शामिल हैं।';
+      'साइन इन करने पर Denoti एक ही खाते वाले दोनों डिवाइसों पर चुनी गई श्रेणियों का इतिहास, बदलाव और हटाई गई प्रविष्टियों की जानकारी अपने आप सिंक करता है। संबंधित श्रेणियाँ चालू करने पर निजी काउंटर की हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी सिंक होते हैं।';
 
   @override
   String get authUnavailable =>
@@ -252,7 +252,58 @@ class StringsHi extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti आपके सत्यापित डिवाइसों के बीच मौजूदा और नए क्षेत्र, दोहराए जाने वाले काम और उपकार्य, लिंक सहित टेक्स्ट नोट, दिन के सहेजे गए मूड और टेक्स्ट और टाइमर सिंक करेगा। बदलाव और हटाई गई चीज़ें भी सिंक होंगी। समर्थित डिवाइसों पर इमोजी काउंटर की सेटिंग, हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी सिंक होंगे।';
+      'सत्यापित डिवाइसों पर सिर्फ़ उन श्रेणियों का सहेजा गया इतिहास, नई प्रविष्टियाँ, बदलाव और हटाने की जानकारी सिंक होगी जो दोनों पर चालू हैं। इनमें निजी काउंटर की सेटिंग, हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी शामिल हो सकते हैं।';
+
+  @override
+  String get syncCategories => 'सिंक की श्रेणियाँ';
+
+  @override
+  String get syncCategoriesHint =>
+      'यह चुनाव इस डिवाइस पर लागू होता है। सिर्फ़ दोनों डिवाइसों पर चालू श्रेणियों का सहेजा गया इतिहास, नई प्रविष्टियाँ, बदलाव और हटाने की जानकारी सिंक होती है। किसी श्रेणी को बंद करने पर उस पर निर्भर श्रेणियाँ भी बंद हो जाती हैं। डिवाइस पर डेटा बना रहता है। अटैचमेंट अलग से चालू करें।';
+
+  @override
+  String syncRequires(String categories) {
+    return 'पहले $categories चालू करें';
+  }
+
+  @override
+  String get syncCatDay => 'दिन का मूड और टेक्स्ट';
+
+  @override
+  String get syncCatAreas => 'क्षेत्र, फ़ील्ड और क्रम';
+
+  @override
+  String get syncCatEntries => 'क्षेत्रों की प्रविष्टियाँ और रेटिंग';
+
+  @override
+  String get syncCatPlans => 'काम, दोहराव और उपकार्य';
+
+  @override
+  String get syncCatNotes => 'नोट्स और लिंक';
+
+  @override
+  String get syncCatTimers => 'टाइमर';
+
+  @override
+  String get syncCatGoals => 'लक्ष्य और इनाम';
+
+  @override
+  String get syncCatReminders => 'रिमाइंडर और अलर्ट';
+
+  @override
+  String get syncCatAlarms => 'अलार्म';
+
+  @override
+  String get syncCatCounter => 'निजी काउंटर और हर दिन की गिनती';
+
+  @override
+  String get syncCatRelationships => '“रिश्ते” क्षेत्र से कामों के लिंक';
+
+  @override
+  String get syncCatRules => 'ऐप की समय सीमा के नियम';
+
+  @override
+  String get syncCatPreferences => 'भाषा और थीम';
 
   @override
   String get syncAttachments => 'वॉइस नोट और चित्र';

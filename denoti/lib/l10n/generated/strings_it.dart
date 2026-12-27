@@ -72,7 +72,7 @@ class StringsIt extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Quando accedi, Denoti sincronizza automaticamente le voci, le modifiche e le eliminazioni tra i dispositivi dello stesso account. Sono inclusi i valori giornalieri del contatore privato e i collegamenti delle attività a «Relazioni».';
+      'Quando accedi, Denoti sincronizza automaticamente la cronologia, le modifiche e le eliminazioni tra dispositivi dello stesso account per le categorie selezionate su entrambi. Se attivi le relative categorie, sono inclusi anche i valori giornalieri del contatore privato e i collegamenti delle attività a «Relazioni».';
 
   @override
   String get authUnavailable =>
@@ -252,7 +252,59 @@ class StringsIt extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti sincronizzerà le aree esistenti e nuove, le attività con ripetizioni e sottoattività, le note di testo con collegamenti, l’umore e il testo salvati per ogni giorno e i timer tra i dispositivi verificati. Verranno sincronizzate anche modifiche ed eliminazioni. I dispositivi compatibili sincronizzano anche le impostazioni e i valori giornalieri del contatore con emoji e i collegamenti delle attività a «Relazioni».';
+      'I dispositivi verificati sincronizzeranno la cronologia salvata, le nuove voci, le modifiche e le eliminazioni solo per le categorie attive su entrambi. Possono essere inclusi anche le impostazioni e i valori giornalieri del contatore privato e i collegamenti delle attività a «Relazioni».';
+
+  @override
+  String get syncCategories => 'Categorie da sincronizzare';
+
+  @override
+  String get syncCategoriesHint =>
+      'La scelta vale per questo dispositivo. La cronologia salvata, le nuove voci, le modifiche e le eliminazioni si sincronizzano solo per le categorie attive su entrambi i dispositivi. Se disattivi una categoria, si disattivano anche quelle che ne dipendono. I dati locali restano sul dispositivo. Attiva gli allegati separatamente.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Attiva prima $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Umore e testo del giorno';
+
+  @override
+  String get syncCatAreas => 'Aree, campi e ordine';
+
+  @override
+  String get syncCatEntries => 'Voci e valutazioni delle aree';
+
+  @override
+  String get syncCatPlans => 'Attività, ripetizioni e sottoattività';
+
+  @override
+  String get syncCatNotes => 'Note e collegamenti';
+
+  @override
+  String get syncCatTimers => 'Timer';
+
+  @override
+  String get syncCatGoals => 'Obiettivi e ricompense';
+
+  @override
+  String get syncCatReminders => 'Promemoria e avvisi';
+
+  @override
+  String get syncCatAlarms => 'Sveglie';
+
+  @override
+  String get syncCatCounter => 'Contatore privato e valori giornalieri';
+
+  @override
+  String get syncCatRelationships =>
+      'Collegamenti delle attività a «Relazioni»';
+
+  @override
+  String get syncCatRules => 'Regole sui limiti di tempo delle app';
+
+  @override
+  String get syncCatPreferences => 'Lingua e tema';
 
   @override
   String get syncAttachments => 'Note vocali e disegni';

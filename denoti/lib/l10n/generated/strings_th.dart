@@ -73,7 +73,7 @@ class StringsTh extends Strings {
 
   @override
   String get authLocalInfo =>
-      'เมื่อเข้าสู่ระบบ Denoti จะซิงค์บันทึก การแก้ไข และการลบระหว่างอุปกรณ์ที่ใช้บัญชีเดียวกันโดยอัตโนมัติ รวมถึงค่าตัวนับส่วนตัวรายวันและการเชื่อมโยงงานกับหมวดหมู่ “ความสัมพันธ์”';
+      'เมื่อเข้าสู่ระบบ Denoti จะซิงค์ประวัติ การแก้ไข และการลบโดยอัตโนมัติเฉพาะหมวดที่เลือกไว้บนอุปกรณ์ทั้งสองเครื่องในบัญชีเดียวกัน หากเปิดหมวดที่เกี่ยวข้อง ระบบจะซิงค์ค่าตัวนับส่วนตัวรายวันและการเชื่อมโยงงานกับ “ความสัมพันธ์” ด้วย';
 
   @override
   String get authUnavailable => 'เวอร์ชันนี้ยังไม่ได้ตั้งค่าการลงชื่อเข้าใช้';
@@ -251,7 +251,58 @@ class StringsTh extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti จะซิงค์หมวดหมู่เดิมและใหม่ งานที่มีการทำซ้ำและงานย่อย โน้ตข้อความและลิงก์ อารมณ์และข้อความรายวันที่บันทึกไว้ รวมถึงตัวจับเวลาระหว่างอุปกรณ์ที่ยืนยันแล้ว การแก้ไขและการลบจะซิงค์ด้วย อุปกรณ์ที่รองรับจะซิงค์การตั้งค่าและค่ารายวันของตัวนับอีโมจิ รวมถึงการเชื่อมโยงงานกับหมวดหมู่ “ความสัมพันธ์” ด้วย';
+      'อุปกรณ์ที่ยืนยันแล้วจะซิงค์ประวัติที่บันทึกไว้ รายการใหม่ การแก้ไข และการลบเฉพาะหมวดที่เปิดไว้ทั้งสองเครื่อง ซึ่งอาจรวมถึงการตั้งค่าและค่ารายวันของตัวนับส่วนตัว รวมถึงการเชื่อมโยงงานกับ “ความสัมพันธ์”';
+
+  @override
+  String get syncCategories => 'หมวดที่ซิงค์';
+
+  @override
+  String get syncCategoriesHint =>
+      'ตัวเลือกนี้ใช้กับอุปกรณ์เครื่องนี้ ระบบจะซิงค์ประวัติที่บันทึกไว้ รายการใหม่ การแก้ไข และการลบเฉพาะหมวดที่เปิดไว้ทั้งสองเครื่อง เมื่อปิดหมวดใด หมวดที่ต้องใช้หมวดนั้นจะปิดไปด้วย ข้อมูลในเครื่องยังคงอยู่ เปิดการซิงค์ไฟล์แนบแยกต่างหาก';
+
+  @override
+  String syncRequires(String categories) {
+    return 'เปิด $categories ก่อน';
+  }
+
+  @override
+  String get syncCatDay => 'อารมณ์และข้อความประจำวัน';
+
+  @override
+  String get syncCatAreas => 'หมวดหมู่ ช่องกรอกข้อมูล และลำดับ';
+
+  @override
+  String get syncCatEntries => 'บันทึกและคะแนนของหมวดหมู่';
+
+  @override
+  String get syncCatPlans => 'งาน การทำซ้ำ และงานย่อย';
+
+  @override
+  String get syncCatNotes => 'โน้ตและลิงก์';
+
+  @override
+  String get syncCatTimers => 'ตัวจับเวลา';
+
+  @override
+  String get syncCatGoals => 'เป้าหมายและรางวัล';
+
+  @override
+  String get syncCatReminders => 'รายการเตือนและคำเตือน';
+
+  @override
+  String get syncCatAlarms => 'นาฬิกาปลุก';
+
+  @override
+  String get syncCatCounter => 'ตัวนับส่วนตัวและค่ารายวัน';
+
+  @override
+  String get syncCatRelationships => 'การเชื่อมโยงงานกับ “ความสัมพันธ์”';
+
+  @override
+  String get syncCatRules => 'กฎจำกัดเวลาใช้แอป';
+
+  @override
+  String get syncCatPreferences => 'ภาษาและธีม';
 
   @override
   String get syncAttachments => 'โน้ตเสียงและภาพวาด';

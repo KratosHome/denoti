@@ -51,6 +51,7 @@ const journalFields = <String, Set<String>>{
   'relationshipLink': {'plan', 'slot', 'linked'},
   'attachment': {'day', 'kind', 'media'},
   'preference': {'key', 'value'},
+  'holidayPreference': {'key', 'value'},
 };
 
 const _invalid = FormatException('Invalid journal record');

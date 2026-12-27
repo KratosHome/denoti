@@ -65,6 +65,7 @@ extension JournalExchange on JournalStore {
     bool Function(String peer)? supportsRelationships,
     bool Function(String peer)? supportsAttachments,
     bool Function(String peer)? supportsPreferences,
+    bool Function(String peer)? supportsHolidayPreferences,
     String? Function(String peer)? peerCategories,
   }) => JournalSync._(
     this,
@@ -81,6 +82,7 @@ extension JournalExchange on JournalStore {
     supportsRelationships,
     supportsAttachments,
     supportsPreferences,
+    supportsHolidayPreferences,
     peerCategories,
   );
 }
@@ -103,6 +105,7 @@ class JournalSync {
     this._relationshipSupport,
     this._attachmentSupport,
     this._preferenceSupport,
+    this._holidayPreferenceSupport,
     this._peerCategories,
   ) {
     _store._transaction(() {
@@ -184,6 +187,7 @@ class JournalSync {
   final bool Function(String peer)? _relationshipSupport;
   final bool Function(String peer)? _attachmentSupport;
   final bool Function(String peer)? _preferenceSupport;
+  final bool Function(String peer)? _holidayPreferenceSupport;
   final String? Function(String peer)? _peerCategories;
   bool _supportsAppRules(String peer) => _appRuleSupport?.call(peer) ?? false;
   late final SyncOutbox _outbox;

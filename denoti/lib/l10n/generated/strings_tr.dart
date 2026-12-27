@@ -1721,7 +1721,8 @@ class StringsTr extends Strings {
   String get holidayLocalHint => 'Temalar ve takvim bu cihazda kayıtlı';
 
   @override
-  String get holidaySharedHint => 'Ana tema tüm cihazlarda ortak';
+  String get holidaySharedHint =>
+      'Temalar ve tatil takvimi uyumlu cihazlar arasında eşitlenir';
 
   @override
   String get holidayChristmas => 'Noel';

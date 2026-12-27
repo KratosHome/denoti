@@ -1738,7 +1738,8 @@ class StringsNl extends Strings {
   String get holidayLocalHint => 'Thema’s en kalender zijn hier opgeslagen';
 
   @override
-  String get holidaySharedHint => 'Het basisthema geldt voor al je apparaten';
+  String get holidaySharedHint =>
+      'Thema’s en de feestdagenkalender worden gesynchroniseerd tussen compatibele apparaten';
 
   @override
   String get holidayChristmas => 'Kerstmis';

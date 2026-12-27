@@ -79,6 +79,9 @@ class TrustedSession {
       _readyQueue?.approved[peer]?.relationships == true;
   bool supportsPreferences(String peer) =>
       _readyQueue?.approved[peer]?.preferences == true;
+  bool supportsHolidayPreferences(String peer) =>
+      supportsPreferences(peer) &&
+      _readyQueue?.approved[peer]?.holidayPreferences == true;
   String? categoriesFor(String peer) => _readyQueue?.categories[peer];
 
   void setCategories(String token) {
@@ -201,6 +204,7 @@ class TrustedSession {
                 if (peer.counter) 'counter': true,
                 if (peer.relationships) 'relationships': true,
                 if (peer.preferences) 'preferences': true,
+                if (peer.holidayPreferences) 'holidayPreferences': true,
                 'categories': ?_queue?.categories[peer.id],
               },
           ],
@@ -282,6 +286,7 @@ class TrustedSession {
             counter: entry['counter'] as bool? ?? false,
             relationships: entry['relationships'] as bool? ?? false,
             preferences: entry['preferences'] as bool? ?? false,
+            holidayPreferences: entry['holidayPreferences'] as bool? ?? false,
           );
         }
       }
@@ -600,6 +605,7 @@ class TrustedSession {
               previous[d.id]?.counter == d.counter &&
               previous[d.id]?.relationships == d.relationships &&
               previous[d.id]?.preferences == d.preferences &&
+              previous[d.id]?.holidayPreferences == d.holidayPreferences &&
               _queue?.categories[d.id] == categories[d.id],
         );
     if (sameApproval &&

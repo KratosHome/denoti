@@ -1739,7 +1739,8 @@ class StringsEs extends Strings {
   String get holidayLocalHint => 'Los temas y el calendario se guardan aquí';
 
   @override
-  String get holidaySharedHint => 'El tema base se comparte entre dispositivos';
+  String get holidaySharedHint =>
+      'Los temas y el calendario de festivos se sincronizan entre dispositivos compatibles';
 
   @override
   String get holidayChristmas => 'Navidad';

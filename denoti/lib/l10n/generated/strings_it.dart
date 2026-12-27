@@ -1737,7 +1737,8 @@ class StringsIt extends Strings {
   String get holidayLocalHint => 'Temi e calendario salvati qui';
 
   @override
-  String get holidaySharedHint => 'Il tema base è condiviso tra i dispositivi';
+  String get holidaySharedHint =>
+      'I temi e il calendario delle festività si sincronizzano tra i dispositivi compatibili';
 
   @override
   String get holidayChristmas => 'Natale';

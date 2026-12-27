@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.17.0');
+  assert.equal(api.info.version, '1.18.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -237,6 +237,9 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   assert.ok(categoriesHeader && 'name' in categoriesHeader && categoriesHeader.name === 'X-Denoti-Categories' &&
     categoriesHeader.in === 'header' && !categoriesHeader.required && categoriesHeader.example === 'v1');
   const category = ajv.compile(categoriesHeader.schema as SchemaObject);
+  const holidayHeader = paths['/v1/trust']?.get?.parameters?.[11];
+  assert.ok(holidayHeader && 'name' in holidayHeader && holidayHeader.name === 'X-Denoti-Holiday-Preferences' &&
+    holidayHeader.in === 'header' && !holidayHeader.required && holidayHeader.example === 'v1');
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
   const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
@@ -288,7 +291,18 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   for (const invalid of [null, 'true', 1, { theme: 'dark', language: 'uk' }]) {
     assert.ok(!devices({ devices: [{ ...preferences, preferences: invalid }] }));
   }
-  for (const field of ['theme', 'language']) {
+  const holidays = { ...preferences, holidayPreferences: true };
+  assert.ok(devices({ devices: [holidays, { ...preferences, holidayPreferences: false },
+    { ...entry, preferences: false, holidayPreferences: false }] }));
+  assert.ok(!devices({ devices: [{ ...holidays, trusted: false }] }));
+  assert.ok(!devices({ devices: [{ ...holidays, preferences: false }] }));
+  for (const value of [true, false]) {
+    assert.ok(!devices({ devices: [{ ...entry, trusted: true, holidayPreferences: value }] }));
+  }
+  for (const invalid of [null, 'true', 1, { enabled: true, region: 'PL' }]) {
+    assert.ok(!devices({ devices: [{ ...preferences, holidayPreferences: invalid }] }));
+  }
+  for (const field of ['theme', 'language', 'holidayThemesEnabled', 'holidayCalendarRegion']) {
     assert.ok(!devices({ devices: [{ ...preferences, [field]: 'private' }] }));
   }
   for (const categories of ['v1', 'v1.0123456789abcdef0123456789abcdef']) {

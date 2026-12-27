@@ -1723,7 +1723,8 @@ class StringsUk extends Strings {
   String get holidayLocalHint => 'Календар і теми збережено тут';
 
   @override
-  String get holidaySharedHint => 'Основна тема спільна для пристроїв';
+  String get holidaySharedHint =>
+      'Теми й календар свят синхронізуються між сумісними пристроями';
 
   @override
   String get holidayChristmas => 'Різдво';

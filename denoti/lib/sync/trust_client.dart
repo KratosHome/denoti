@@ -57,6 +57,7 @@ class TrustDevice {
     this.counter = false,
     this.relationships = false,
     this.preferences = false,
+    this.holidayPreferences = false,
     this.attachments = false,
     this.categories,
   });
@@ -74,6 +75,7 @@ class TrustDevice {
   final bool counter;
   final bool relationships;
   final bool preferences;
+  final bool holidayPreferences;
   final bool attachments;
   final String? categories;
 
@@ -276,6 +278,7 @@ class TrustClient {
         request.headers.set('X-Denoti-Counter', 'v1');
         request.headers.set('X-Denoti-Relationships', 'v1');
         request.headers.set('X-Denoti-Preferences', 'v1');
+        request.headers.set('X-Denoti-Holiday-Preferences', 'v1');
         request.headers.set('X-Denoti-Categories', categories);
         if (attachments) request.headers.set('X-Denoti-Attachments', 'v1');
       }
@@ -351,6 +354,7 @@ class TrustClient {
       'counter',
       'relationships',
       'preferences',
+      'holidayPreferences',
       'attachments',
     };
     return entries.map<TrustDevice>((entry) {
@@ -372,6 +376,8 @@ class TrustClient {
           (entry['counter'] == true && entry['reminders'] != true) ||
           (entry['relationships'] == true && entry['counter'] != true) ||
           (entry['preferences'] == true && entry['trusted'] != true) ||
+          (entry['holidayPreferences'] == true &&
+              entry['preferences'] != true) ||
           (entry['attachments'] == true && entry['trusted'] != true) ||
           (entry['accountSync'] == true && entry['trusted'] != true) ||
           !const {
@@ -403,6 +409,7 @@ class TrustClient {
         counter: entry['counter'] == true,
         relationships: entry['relationships'] == true,
         preferences: entry['preferences'] == true,
+        holidayPreferences: entry['holidayPreferences'] == true,
         attachments: attachments && entry['attachments'] == true,
         categories: entry['categories'] as String?,
         accountSync: entry['accountSync'] == true,

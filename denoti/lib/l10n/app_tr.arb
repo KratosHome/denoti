@@ -525,7 +525,7 @@
   "holidayNoResults": "Sonuç bulunamadı",
   "holidayNoUpcoming": "Planlanmış değişiklik yok",
   "holidayLocalHint": "Temalar ve takvim bu cihazda kayıtlı",
-  "holidaySharedHint": "Ana tema tüm cihazlarda ortak",
+  "holidaySharedHint": "Temalar ve tatil takvimi uyumlu cihazlar arasında eşitlenir",
   "holidayChristmas": "Noel",
   "holidayEaster": "Paskalya",
   "holidayLabourDay": "Emek ve Dayanışma Günü",

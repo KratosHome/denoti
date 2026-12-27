@@ -1709,7 +1709,8 @@ class StringsAr extends Strings {
   String get holidayLocalHint => 'السمات والتقويم محفوظان على هذا الجهاز';
 
   @override
-  String get holidaySharedHint => 'السمة الأساسية مشتركة بين الأجهزة';
+  String get holidaySharedHint =>
+      'تتم مزامنة السمات وتقويم العطلات بين الأجهزة المتوافقة';
 
   @override
   String get holidayChristmas => 'عيد الميلاد';

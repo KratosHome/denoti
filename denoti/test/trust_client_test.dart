@@ -48,6 +48,7 @@ class _Service {
           String? counter,
           String? relationships,
           String? preferences,
+          String? holidayPreferences,
           String? categories,
           String? attachments,
           Object? body,
@@ -68,6 +69,7 @@ class _Service {
       counter: request.headers.value('X-Denoti-Counter'),
       relationships: request.headers.value('X-Denoti-Relationships'),
       preferences: request.headers.value('X-Denoti-Preferences'),
+      holidayPreferences: request.headers.value('X-Denoti-Holiday-Preferences'),
       categories: request.headers.value('X-Denoti-Categories'),
       attachments: request.headers.value('X-Denoti-Attachments'),
       body: body.isEmpty ? null : jsonDecode(body),
@@ -251,6 +253,7 @@ void main() {
     expect(peer.counter, isFalse);
     expect(peer.relationships, isFalse);
     expect(peer.preferences, isFalse);
+    expect(peer.holidayPreferences, isFalse);
     expect(peer.categories, isNull);
     expect(peer.attachments, isFalse);
     s.status = 204;
@@ -267,9 +270,14 @@ void main() {
     expect(s.calls.first.counter, 'v1');
     expect(s.calls.first.relationships, 'v1');
     expect(s.calls.first.preferences, 'v1');
+    expect(s.calls.first.holidayPreferences, 'v1');
     expect(s.calls.first.categories, 'v1');
     expect(s.calls.map((c) => c.attachments), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.preferences), everyElement(isNull));
+    expect(
+      s.calls.skip(1).map((c) => c.holidayPreferences),
+      everyElement(isNull),
+    );
     expect(s.calls.skip(1).map((c) => c.categories), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.relationships), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.counter), everyElement(isNull));
@@ -400,6 +408,38 @@ void main() {
       {..._device, 'preferences': true},
       for (final value in [1, null, 'true']) {...peer, 'preferences': value},
       {...peer, 'preferences': true, 'language': 'en'},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
+  });
+
+  _httpTest('Holiday preferences require a trusted preferences peer', (
+    s,
+  ) async {
+    final peer = {..._device, 'trusted': true, 'preferences': true};
+    for (final support in [true, false, null]) {
+      s.response = {
+        'devices': [
+          {...peer, 'holidayPreferences': ?support},
+        ],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.preferences, isTrue);
+      expect(device.holidayPreferences, support == true);
+      expect(s.calls.last.preferences, 'v1');
+      expect(s.calls.last.holidayPreferences, 'v1');
+      expect(s.calls.last.body, isNull);
+    }
+    for (final invalid in [
+      {..._device, 'preferences': true, 'holidayPreferences': true},
+      {..._device, 'trusted': true, 'holidayPreferences': true},
+      {...peer, 'preferences': false, 'holidayPreferences': true},
+      for (final value in [1, null, 'true'])
+        {...peer, 'holidayPreferences': value},
+      {...peer, 'holidayPreferences': true, 'holidayRegion': 'UA'},
     ]) {
       s.response = {
         'devices': [invalid],

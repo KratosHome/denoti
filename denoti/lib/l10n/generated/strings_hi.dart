@@ -1727,7 +1727,8 @@ class StringsHi extends Strings {
   String get holidayLocalHint => 'थीम और कैलेंडर इस डिवाइस पर सेव हैं';
 
   @override
-  String get holidaySharedHint => 'सभी डिवाइस पर मुख्य थीम एक ही है';
+  String get holidaySharedHint =>
+      'थीम और छुट्टियों का कैलेंडर संगत डिवाइसों के बीच सिंक होते हैं';
 
   @override
   String get holidayChristmas => 'क्रिसमस';

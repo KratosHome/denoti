@@ -54,6 +54,7 @@ final class JournalChannel {
       supportsCounter: trust.supportsCounter,
       supportsRelationships: trust.supportsRelationships,
       supportsPreferences: trust.supportsPreferences,
+      supportsHolidayPreferences: trust.supportsHolidayPreferences,
       supportsAttachments: trust.supportsAttachments,
       peerCategories: trust.categoriesFor,
       seal: trust.sealChange,

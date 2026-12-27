@@ -1656,7 +1656,7 @@ class StringsKo extends Strings {
   String get holidayLocalHint => '테마와 달력은 이 기기에 저장돼요';
 
   @override
-  String get holidaySharedHint => '기본 테마는 기기 간에 공유돼요';
+  String get holidaySharedHint => '호환되는 기기 간에 테마와 공휴일 캘린더가 동기화됩니다';
 
   @override
   String get holidayChristmas => '크리스마스';

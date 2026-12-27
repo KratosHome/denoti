@@ -525,7 +525,7 @@
   "holidayNoResults": "कोई नतीजा नहीं मिला",
   "holidayNoUpcoming": "अभी कोई बदलाव तय नहीं है",
   "holidayLocalHint": "थीम और कैलेंडर इस डिवाइस पर सेव हैं",
-  "holidaySharedHint": "सभी डिवाइस पर मुख्य थीम एक ही है",
+  "holidaySharedHint": "थीम और छुट्टियों का कैलेंडर संगत डिवाइसों के बीच सिंक होते हैं",
   "holidayChristmas": "क्रिसमस",
   "holidayEaster": "ईस्टर",
   "holidayLabourDay": "मज़दूर दिवस",

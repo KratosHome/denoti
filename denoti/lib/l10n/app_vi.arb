@@ -525,7 +525,7 @@
   "holidayNoResults": "Không có kết quả",
   "holidayNoUpcoming": "Chưa có lịch đổi chủ đề",
   "holidayLocalHint": "Chủ đề và lịch được lưu trên thiết bị này",
-  "holidaySharedHint": "Các thiết bị dùng chung chủ đề chính",
+  "holidaySharedHint": "Chủ đề và lịch ngày lễ được đồng bộ hóa giữa các thiết bị tương thích",
   "holidayChristmas": "Giáng sinh",
   "holidayEaster": "Lễ Phục sinh",
   "holidayLabourDay": "Ngày Quốc tế Lao động",

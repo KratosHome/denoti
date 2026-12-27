@@ -1726,7 +1726,8 @@ class StringsVi extends Strings {
   String get holidayLocalHint => 'Chủ đề và lịch được lưu trên thiết bị này';
 
   @override
-  String get holidaySharedHint => 'Các thiết bị dùng chung chủ đề chính';
+  String get holidaySharedHint =>
+      'Chủ đề và lịch ngày lễ được đồng bộ hóa giữa các thiết bị tương thích';
 
   @override
   String get holidayChristmas => 'Giáng sinh';

@@ -27,6 +27,7 @@ const _watchedTables = {
   'relationshipLink': ['plan_schedules', 'plan_days'],
   'attachment': ['attachments', 'attachment_bytes'],
   'preference': ['appearance', 'preferences'],
+  'holidayPreference': ['holiday_appearance'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -48,7 +49,8 @@ enum _PeerFeature {
   counter('counter', {'counterSettings'}),
   relationships('relationship', {'counterValue', 'relationshipLink'}),
   attachments('attachment', {'attachment'}),
-  preferences('preference', {'preference'});
+  preferences('preference', {'preference'}),
+  holidayPreferences('holiday_preference', {'holidayPreference'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -74,6 +76,9 @@ enum _PeerFeature {
       counter.supported(sync, peer) &&
           sync._relationshipSupport?.call(peer) == true,
     preferences => sync._preferenceSupport?.call(peer) == true,
+    holidayPreferences =>
+      preferences.supported(sync, peer) &&
+          sync._holidayPreferenceSupport?.call(peer) == true,
     attachments =>
       sync.attachmentsEnabled && sync._attachmentSupport?.call(peer) == true,
   };
@@ -170,6 +175,7 @@ class _ExchangeData {
     db.execute(_categorySchema);
     db.execute(_attachmentSyncSchema);
     db.execute(_appearanceSchema);
+    db.execute(_holidayAppearanceSchema);
     for (final feature in _PeerFeature.values) {
       db.execute('''
       CREATE TABLE IF NOT EXISTS ${feature.targets}(
@@ -255,8 +261,12 @@ class _ExchangeData {
       }
       for (final MapEntry(key: table, value: mask) in masks.entries) {
         for (final action in ['INSERT', 'UPDATE', 'DELETE']) {
+          final sharedOnly = table == 'holiday_appearance'
+              ? "WHEN ${action == 'DELETE' ? 'OLD' : 'NEW'}.local=0"
+              : '';
           db.execute('''
             CREATE TEMP TRIGGER IF NOT EXISTS denoti_${table}_$action AFTER $action ON main.$table
+            $sharedOnly
             BEGIN
               UPDATE sync_consent SET dirty=dirty | $mask WHERE (dirty & $mask)<>$mask;
             END
@@ -454,7 +464,7 @@ class _ExchangeData {
           field: field,
           title: switch (item.record.kind) {
             'attachment' => attachmentKey(item.values),
-            'preference' => item.values['key']!,
+            'preference' || 'holidayPreference' => item.values['key']!,
             'planAlert' ||
             'goalAlert' ||
             'relationshipLink' => alertTitle(item),
@@ -575,10 +585,13 @@ class _ExchangeData {
         'relationshipLink' => readRelationshipLinks(),
         'attachment' => readSavedAttachments(),
         'preference' => readPreferences(previous),
+        'holidayPreference' => readHolidayPreferences(),
         _ => throw _badSnapshot,
       };
       for (final key in {...data.keys, ...previous.keys}) {
         final values = data[key];
+        // Unset or unrecognized settings never erase a peer's explicit choice.
+        if (kind == 'holidayPreference' && values == null) continue;
         // A private goal leaves the local projection without publishing a
         // tombstone. Retain its ID and clocks if it later becomes public.
         if (values == null && _goalRecord(kind)) {
@@ -680,7 +693,7 @@ class _ExchangeData {
             kind == 'goalReward' ||
             kind == 'counterSettings' ||
             kind == 'attachment' ||
-            kind == 'preference' ||
+            SyncCategory.preferences.kinds.contains(kind) ||
             _PeerFeature.relationships.kinds.contains(kind) ||
             kind == 'journalReminder' ||
             kind == 'planAlert' ||
@@ -1180,7 +1193,11 @@ class _ExchangeData {
         } else if (_PeerFeature.reminders.kinds.contains(incoming.kind) ||
             incoming.kind == 'alarm') {
           validateReminderChange(incoming);
-        } else if (incoming.kind == 'preference') {
+        } else if (SyncCategory.preferences.kinds.contains(incoming.kind)) {
+          if (incoming.kind == 'holidayPreference' &&
+              !_PeerFeature.holidayPreferences.supported(owner, peer)) {
+            throw _badSnapshot;
+          }
           validatePreference(incoming);
         } else if (incoming.kind == 'counterSettings') {
           validateCounterChange(incoming);
@@ -1218,7 +1235,7 @@ class _ExchangeData {
         }
         if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer, files: files);
-          preference = incoming.kind == 'preference';
+          preference = SyncCategory.preferences.kinds.contains(incoming.kind);
           owner._outbox.recordExchange();
           applied = true;
         }
@@ -1288,7 +1305,7 @@ class _ExchangeData {
       'counterValue' => _counterValueKey(values),
       'day' => values['day'],
       'attachment' => attachmentKey(values),
-      'preference' => values['key']!,
+      'preference' || 'holidayPreference' => values['key']!,
       _ => null,
     };
     if (natural != null &&
@@ -1334,7 +1351,7 @@ class _ExchangeData {
       'note' => applyNote(key, values, removed),
       'day' => applyDay(key, values, removed),
       'attachment' => applyAttachment(state, values, removed, files),
-      'preference' => applyPreference(values),
+      'preference' || 'holidayPreference' => applyPreference(values),
       'timer' => applyTimer(key, values, removed),
       'appRule' => applyAppRule(state, removed),
       'areaFields' => applyAreaFields(key, values, removed),
@@ -1440,7 +1457,9 @@ class _ExchangeData {
       }
       _apply(next, old);
     });
-    if (conflict.kind == 'preference') store._preferencesRevision.value++;
+    if (SyncCategory.preferences.kinds.contains(conflict.kind)) {
+      store._preferencesRevision.value++;
+    }
     _notify();
     await prepare();
   }

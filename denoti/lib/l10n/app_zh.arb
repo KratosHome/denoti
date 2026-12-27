@@ -525,7 +525,7 @@
   "holidayNoResults": "无匹配结果",
   "holidayNoUpcoming": "暂无切换计划",
   "holidayLocalHint": "主题和日历已保存在此设备上",
-  "holidaySharedHint": "各设备共用基础主题",
+  "holidaySharedHint": "主题和节假日日历会在兼容设备之间同步",
   "holidayChristmas": "圣诞节",
   "holidayEaster": "复活节",
   "holidayLabourDay": "劳动节",

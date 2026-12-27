@@ -525,7 +525,7 @@
   "holidayNoResults": "ไม่พบผลลัพธ์",
   "holidayNoUpcoming": "ยังไม่มีกำหนดเปลี่ยนธีม",
   "holidayLocalHint": "บันทึกธีมและปฏิทินไว้ในอุปกรณ์นี้",
-  "holidaySharedHint": "ใช้ธีมหลักร่วมกันทุกอุปกรณ์",
+  "holidaySharedHint": "ธีมและปฏิทินวันหยุดจะซิงค์กันระหว่างอุปกรณ์ที่รองรับ",
   "holidayChristmas": "วันคริสต์มาส",
   "holidayEaster": "วันอีสเตอร์",
   "holidayLabourDay": "วันแรงงาน",

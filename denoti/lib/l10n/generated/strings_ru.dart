@@ -1730,7 +1730,8 @@ class StringsRu extends Strings {
   String get holidayLocalHint => 'Темы и календарь сохранены здесь';
 
   @override
-  String get holidaySharedHint => 'Основная тема общая для всех устройств';
+  String get holidaySharedHint =>
+      'Темы и календарь праздников синхронизируются между совместимыми устройствами';
 
   @override
   String get holidayChristmas => 'Рождество';

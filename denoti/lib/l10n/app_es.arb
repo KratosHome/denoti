@@ -525,7 +525,7 @@
   "holidayNoResults": "Sin resultados",
   "holidayNoUpcoming": "No hay cambios previstos",
   "holidayLocalHint": "Los temas y el calendario se guardan aquí",
-  "holidaySharedHint": "El tema base se comparte entre dispositivos",
+  "holidaySharedHint": "Los temas y el calendario de festivos se sincronizan entre dispositivos compatibles",
   "holidayChristmas": "Navidad",
   "holidayEaster": "Pascua",
   "holidayLabourDay": "Día del Trabajo",

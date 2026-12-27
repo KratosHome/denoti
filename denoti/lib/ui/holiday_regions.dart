@@ -1,5 +1,7 @@
+import '../data/preference_values.dart' show sharedHolidayRegions;
+
 /// Calendars in picker order, keeping subdivisions beside the parent country.
-final holidayRegionCodes = List<String>.unmodifiable(_names['en']!.keys);
+final holidayRegionCodes = List<String>.unmodifiable(sharedHolidayRegions);
 
 String holidayRegionName(String code, String language) {
   final names =

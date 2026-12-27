@@ -525,7 +525,7 @@
   "holidayNoResults": "Нічого не знайдено",
   "holidayNoUpcoming": "Немає запланованих змін",
   "holidayLocalHint": "Календар і теми збережено тут",
-  "holidaySharedHint": "Основна тема спільна для пристроїв",
+  "holidaySharedHint": "Теми й календар свят синхронізуються між сумісними пристроями",
   "holidayChristmas": "Різдво",
   "holidayEaster": "Великдень",
   "holidayLabourDay": "День праці",

@@ -1712,7 +1712,8 @@ class StringsTh extends Strings {
   String get holidayLocalHint => 'บันทึกธีมและปฏิทินไว้ในอุปกรณ์นี้';
 
   @override
-  String get holidaySharedHint => 'ใช้ธีมหลักร่วมกันทุกอุปกรณ์';
+  String get holidaySharedHint =>
+      'ธีมและปฏิทินวันหยุดจะซิงค์กันระหว่างอุปกรณ์ที่รองรับ';
 
   @override
   String get holidayChristmas => 'วันคริสต์มาส';

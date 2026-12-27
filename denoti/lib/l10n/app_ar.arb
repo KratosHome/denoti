@@ -525,7 +525,7 @@
   "holidayNoResults": "لا توجد نتائج",
   "holidayNoUpcoming": "لا توجد تغييرات مجدولة",
   "holidayLocalHint": "السمات والتقويم محفوظان على هذا الجهاز",
-  "holidaySharedHint": "السمة الأساسية مشتركة بين الأجهزة",
+  "holidaySharedHint": "تتم مزامنة السمات وتقويم العطلات بين الأجهزة المتوافقة",
   "holidayChristmas": "عيد الميلاد",
   "holidayEaster": "عيد الفصح",
   "holidayLabourDay": "عيد العمال",

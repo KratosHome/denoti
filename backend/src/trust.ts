@@ -73,7 +73,8 @@ export async function registerTrust(
   const counter = new DeviceFeature();
   const relationships = new DeviceFeature();
   const attachments = new DeviceFeature();
-  const preferences = new DeviceFeature();
+  // Keep the base capability and its extension on the same key and expiry.
+  const preferences = new DeviceFeature<'base' | 'holidays'>();
   const categories = new DeviceFeature<string>();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
@@ -88,11 +89,16 @@ export async function registerTrust(
     const relationshipSync = counterSync && req.headers['x-denoti-relationships'] === 'v1';
     const attachmentSync = req.headers['x-denoti-attachments'] === 'v1';
     const preferenceSync = req.headers['x-denoti-preferences'] === 'v1';
+    const holidaySync = preferenceSync && req.headers['x-denoti-holiday-preferences'] === 'v1';
     const categoryHeader = req.headers['x-denoti-categories'];
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
     const categorySync = here?.trusted && typeof categoryHeader === 'string' && categoryAdvertisement.test(categoryHeader);
     if (here) categories.advertise(auth.profileId, here.id, here.publicKey, categorySync ? categoryHeader : undefined);
+    if (here) {
+      const format = holidaySync ? 'holidays' : 'base';
+      preferences.advertise(auth.profileId, here.id, here.publicKey, here.trusted && preferenceSync ? format : undefined);
+    }
     if (here?.trusted) {
       accounts.advertise(auth.profileId, here.id, here.publicKey, accountSync);
       entries.advertise(auth.profileId, here.id, here.publicKey, areaEntries);
@@ -102,7 +108,6 @@ export async function registerTrust(
       counter.advertise(auth.profileId, here.id, here.publicKey, counterSync);
       relationships.advertise(auth.profileId, here.id, here.publicKey, relationshipSync);
       attachments.advertise(auth.profileId, here.id, here.publicKey, attachmentSync);
-      preferences.advertise(auth.profileId, here.id, here.publicKey, preferenceSync);
     }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {
@@ -110,6 +115,7 @@ export async function registerTrust(
       const hasGoals = goalSync && hasEntries && goals.supports(auth.profileId, id, publicKey);
       const hasReminders = reminderSync && hasGoals && reminders.supports(auth.profileId, id, publicKey);
       const hasCounter = counterSync && hasReminders && counter.supports(auth.profileId, id, publicKey);
+      const preferenceFormat = preferenceSync && trusted && preferences.value(auth.profileId, id, publicKey);
       const categoryVersion = categorySync && trusted && categories.value(auth.profileId, id, publicKey);
       return {
         id, platform, publicKey, trusted,
@@ -122,7 +128,8 @@ export async function registerTrust(
         ...(counterSync && { counter: hasCounter }),
         ...(relationshipSync && { relationships: hasCounter && relationships.supports(auth.profileId, id, publicKey) }),
         ...(attachmentSync && { attachments: trusted && attachments.supports(auth.profileId, id, publicKey) }),
-        ...(preferenceSync && { preferences: trusted && preferences.supports(auth.profileId, id, publicKey) }),
+        ...(preferenceSync && { preferences: Boolean(preferenceFormat) }),
+        ...(holidaySync && { holidayPreferences: preferenceFormat === 'holidays' }),
         ...(categoryVersion && { categories: categoryVersion }),
       };
     }) };

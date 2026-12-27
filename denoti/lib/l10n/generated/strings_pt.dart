@@ -1735,7 +1735,7 @@ class StringsPt extends Strings {
 
   @override
   String get holidaySharedHint =>
-      'O tema base é compartilhado entre dispositivos';
+      'Os temas e o calendário de feriados são sincronizados entre dispositivos compatíveis';
 
   @override
   String get holidayChristmas => 'Natal';

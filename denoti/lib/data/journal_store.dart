@@ -326,11 +326,16 @@ class JournalStore {
 
   // NULL means no choice was made. An empty region explicitly selects the
   // system calendar, without saving the system's current country.
-  ({bool? enabled, String? region, bool hasRegion}) get holidayPreferences {
+  ({bool? enabled, String? region, bool hasRegion}) get holidayPreferences =>
+      _holidayPreferences(local: localThemeEnabled);
+
+  ({bool? enabled, String? region, bool hasRegion}) _holidayPreferences({
+    required bool local,
+  }) {
     final row = _hasTable('holiday_appearance')
         ? _db.select(
             'SELECT enabled,region FROM holiday_appearance WHERE local=?',
-            [localThemeEnabled ? 1 : 0],
+            [local ? 1 : 0],
           ).firstOrNull
         : null;
     final enabled = row?['enabled'] as int?;
@@ -351,36 +356,41 @@ class JournalStore {
 
   void setHolidayCalendarRegion(String? region) {
     final code = region?.trim().toUpperCase().replaceAll('_', '-');
-    if (code != null &&
-        !RegExp(r'^[A-Z]{2}(-[A-Z0-9]{1,3})?$').hasMatch(code)) {
+    if (code != null && !sharedHolidayRegions.contains(code)) {
       throw ArgumentError.value(region, 'region');
     }
     _setHolidayPreference(region: code ?? '');
   }
 
   void _setHolidayPreference({bool? enabled, String? region}) {
-    final field = enabled == null ? 'region' : 'enabled';
-    final value = enabled == null ? region! : (enabled ? 1 : 0);
     var changed = false;
     _transaction(() {
-      _db.execute('''
-        CREATE TABLE IF NOT EXISTS holiday_appearance(
-          local INTEGER PRIMARY KEY CHECK(local IN (0,1)),
-          enabled INTEGER CHECK(enabled IN (0,1)),
-          region TEXT
-        )
-      ''');
-      _db.execute(
-        '''
-        INSERT INTO holiday_appearance(local,$field) VALUES(?,?)
-        ON CONFLICT(local) DO UPDATE SET $field=excluded.$field
-        WHERE $field IS NOT excluded.$field
-      ''',
-        [localThemeEnabled ? 1 : 0, value],
+      _db.execute(_holidayAppearanceSchema);
+      _writeHolidayPreference(
+        local: localThemeEnabled,
+        enabled: enabled,
+        region: region,
       );
       changed = _db.updatedRows != 0;
     });
     if (changed) _preferencesRevision.value++;
+  }
+
+  void _writeHolidayPreference({
+    required bool local,
+    bool? enabled,
+    String? region,
+  }) {
+    final field = enabled == null ? 'region' : 'enabled';
+    final value = enabled == null ? region! : (enabled ? 1 : 0);
+    _db.execute(
+      '''
+      INSERT INTO holiday_appearance(local,$field) VALUES(?,?)
+      ON CONFLICT(local) DO UPDATE SET $field=excluded.$field
+      WHERE $field IS NOT excluded.$field
+      ''',
+      [local ? 1 : 0, value],
+    );
   }
 
   // The override is never observed by the exchange. Keep receiving the

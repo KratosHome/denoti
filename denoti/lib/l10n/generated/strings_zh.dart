@@ -1635,7 +1635,7 @@ class StringsZh extends Strings {
   String get holidayLocalHint => '主题和日历已保存在此设备上';
 
   @override
-  String get holidaySharedHint => '各设备共用基础主题';
+  String get holidaySharedHint => '主题和节假日日历会在兼容设备之间同步';
 
   @override
   String get holidayChristmas => '圣诞节';

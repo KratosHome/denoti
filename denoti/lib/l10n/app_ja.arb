@@ -525,7 +525,7 @@
   "holidayNoResults": "該当する項目がありません",
   "holidayNoUpcoming": "今後の変更予定はありません",
   "holidayLocalHint": "テーマとカレンダーはこのデバイスに保存されます",
-  "holidaySharedHint": "基本テーマはデバイス間で共有されます",
+  "holidaySharedHint": "対応デバイス間でテーマと祝日カレンダーが同期されます",
   "holidayChristmas": "クリスマス",
   "holidayEaster": "イースター",
   "holidayLabourDay": "メーデー",

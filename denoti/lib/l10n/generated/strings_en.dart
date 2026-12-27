@@ -1724,7 +1724,8 @@ class StringsEn extends Strings {
   String get holidayLocalHint => 'Themes and calendar saved on this device';
 
   @override
-  String get holidaySharedHint => 'Your base theme is shared across devices';
+  String get holidaySharedHint =>
+      'Themes and the holiday calendar sync across compatible devices';
 
   @override
   String get holidayChristmas => 'Christmas';

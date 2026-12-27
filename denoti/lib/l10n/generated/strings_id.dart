@@ -1732,7 +1732,8 @@ class StringsId extends Strings {
   String get holidayLocalHint => 'Tema dan kalender disimpan di sini';
 
   @override
-  String get holidaySharedHint => 'Tema utama sama di semua perangkat';
+  String get holidaySharedHint =>
+      'Tema dan kalender hari libur disinkronkan antarperangkat yang kompatibel';
 
   @override
   String get holidayChristmas => 'Natal';

@@ -1742,7 +1742,8 @@ class StringsDe extends Strings {
   String get holidayLocalHint => 'Designs und Kalender sind hier gespeichert';
 
   @override
-  String get holidaySharedHint => 'Das Standarddesign gilt für alle Geräte';
+  String get holidaySharedHint =>
+      'Designs und Feiertagskalender werden zwischen kompatiblen Geräten synchronisiert';
 
   @override
   String get holidayChristmas => 'Weihnachten';

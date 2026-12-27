@@ -1724,7 +1724,8 @@ class StringsBn extends Strings {
   String get holidayLocalHint => 'থিম ও ক্যালেন্ডার এই ডিভাইসে রাখা হয়েছে';
 
   @override
-  String get holidaySharedHint => 'সব ডিভাইসে মূল থিম একই';
+  String get holidaySharedHint =>
+      'থিম ও ছুটির ক্যালেন্ডার সামঞ্জস্যপূর্ণ ডিভাইসগুলোর মধ্যে সিঙ্ক হয়';
 
   @override
   String get holidayChristmas => 'বড়দিন';

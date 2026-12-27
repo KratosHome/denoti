@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.17.0
+  version: 1.18.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -331,6 +331,11 @@ paths:
         Без цього заголовка або з іншим значенням сервер скидає оголошення
         поточного пристрою й пропускає поле preferences. Самі налаштування
         передаються між пристроями лише в зашифрованих повідомленнях.
+        Для обміну перемикачем і календарем свят потрібні два заголовки
+        X-Denoti-Preferences і X-Denoti-Holiday-Preferences зі значенням v1.
+        Лише за цієї умови відповідь містить поле holidayPreferences.
+        Якщо розширення відсутнє або невідоме, сервер скидає його ознаку
+        і зберігає базову підтримку за наявності X-Denoti-Preferences v1.
         Для обміну вибором категорій довірений клієнт надсилає незалежний
         заголовок X-Denoti-Categories. Значення v1 позначає стандартний
         вибір. Для зміненого вибору клієнт додає крапку та 32 випадкові
@@ -397,6 +402,11 @@ paths:
           name: X-Denoti-Categories
           required: false
           schema: { $ref: '#/components/schemas/CategoryAdvertisement' }
+          example: v1
+        - in: header
+          name: X-Denoti-Holiday-Preferences
+          required: false
+          schema: { type: string }
           example: v1
       responses:
         '200':
@@ -996,6 +1006,15 @@ components:
                 then:
                   properties: { trusted: { const: true } }
               - if:
+                  required: [holidayPreferences]
+                then:
+                  required: [preferences]
+              - if:
+                  properties: { holidayPreferences: { const: true } }
+                  required: [holidayPreferences]
+                then:
+                  properties: { preferences: { const: true } }
+              - if:
                   required: [categories]
                 then:
                   properties: { trusted: { const: true } }
@@ -1036,6 +1055,9 @@ components:
               preferences:
                 type: boolean
                 description: Довірений пристрій оголосив підтримку налаштувань оформлення й мови для поточного ключа. Поле доступне лише із заголовком X-Denoti-Preferences зі значенням v1.
+              holidayPreferences:
+                type: boolean
+                description: Довірений пристрій оголосив підтримку базових і святкових налаштувань для поточного ключа. Значення перемикача й регіон у списку пристроїв не передаються.
               categories: { $ref: '#/components/schemas/CategoryAdvertisement' }
       examples:
         - devices: []

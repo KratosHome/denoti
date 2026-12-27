@@ -1732,7 +1732,8 @@ class StringsPl extends Strings {
   String get holidayLocalHint => 'Motywy i kalendarz zapisano tutaj';
 
   @override
-  String get holidaySharedHint => 'Motyw podstawowy jest wspólny dla urządzeń';
+  String get holidaySharedHint =>
+      'Motywy i kalendarz świąt synchronizują się między zgodnymi urządzeniami';
 
   @override
   String get holidayChristmas => 'Boże Narodzenie';

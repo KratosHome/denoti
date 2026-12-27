@@ -1656,7 +1656,7 @@ class StringsJa extends Strings {
   String get holidayLocalHint => 'テーマとカレンダーはこのデバイスに保存されます';
 
   @override
-  String get holidaySharedHint => '基本テーマはデバイス間で共有されます';
+  String get holidaySharedHint => '対応デバイス間でテーマと祝日カレンダーが同期されます';
 
   @override
   String get holidayChristmas => 'クリスマス';

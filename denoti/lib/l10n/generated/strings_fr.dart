@@ -1737,7 +1737,8 @@ class StringsFr extends Strings {
   String get holidayLocalHint => 'Thèmes et calendrier enregistrés ici';
 
   @override
-  String get holidaySharedHint => 'Le thème de base est commun à tes appareils';
+  String get holidaySharedHint =>
+      'Les thèmes et le calendrier des fêtes se synchronisent entre les appareils compatibles';
 
   @override
   String get holidayChristmas => 'Noël';

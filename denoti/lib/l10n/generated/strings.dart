@@ -3283,7 +3283,7 @@ abstract class Strings {
   /// No description provided for @holidaySharedHint.
   ///
   /// In en, this message translates to:
-  /// **'Your base theme is shared across devices'**
+  /// **'Themes and the holiday calendar sync across compatible devices'**
   String get holidaySharedHint;
 
   /// No description provided for @holidayChristmas.

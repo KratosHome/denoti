@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
@@ -6,6 +8,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 Finder _key(String id) => find.byKey(ValueKey(id));
 
@@ -78,6 +81,66 @@ void main() {
     await t.pump();
     expect(t.getRect(_key('card-sport')), card);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  for (final closed in [false, true]) {
+    testWidgets(
+      'Deferred cards mount without waiting for SQLite (last card closed: $closed)',
+      (t) async {
+        final dir = Directory.systemTemp.createTempSync('denoti-day-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        store = JournalStore.open(dir)
+          ..markStarted()
+          ..setLanguage('uk');
+        addTearDown(store.close);
+        final now = DateTime.now();
+        final plan = store.addPlan(
+          PlanDraft(title: 'Рух', start: now, minutes: 540, areaId: 'sport'),
+        );
+        final task = store.addSubtask(plan, now, title: 'Розминка');
+        final target = WorkTarget.subtask(task);
+        store.startWorkTimer(target, now: now);
+        store.pauseWorkTimer(target, now: now.add(const Duration(minutes: 3)));
+        if (closed) {
+          expect(store.setAreaClosed('love', now, true, now: now), isTrue);
+        }
+        await start(t, const Size(402, 874));
+        expect(_key('card-work'), findsOneWidget);
+        expect(_key('card-sport'), findsNothing);
+        expect(_key('card-love'), findsNothing);
+
+        final writer = sqlite3.open('${dir.path}/denoti.sqlite');
+        addTearDown(writer.close);
+        writer.execute('BEGIN EXCLUSIVE');
+        final frame = Stopwatch()..start();
+        try {
+          await t.pump(const Duration(milliseconds: 16));
+        } finally {
+          frame.stop();
+          writer.execute('ROLLBACK');
+        }
+        expect(
+          t.takeException(),
+          isNull,
+          reason: 'Frame took ${frame.elapsed}',
+        );
+        // A caught SQLITE_BUSY still blocks for the store's 1500 ms timeout.
+        expect(frame.elapsed, lessThan(const Duration(seconds: 1)));
+        expect(_key('area-sport-expand'), findsOneWidget);
+        expect(_key('area-task-$plan'), findsOneWidget);
+        expect(find.text('Розминка'), findsOneWidget);
+        expect(find.text('00:03:00'), findsOneWidget);
+        expect(
+          _key(closed ? 'area-love-reopen' : 'area-love-expand'),
+          findsOneWidget,
+        );
+        store.editSubtask(task, title: 'Планка');
+        await t.pump();
+        expect(find.text('Планка'), findsOneWidget);
+        expect(find.text('Розминка'), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  }
 
   testWidgets('Resizing during the transition keeps focus and undo history', (
     t,

@@ -49,9 +49,11 @@ class AreaTasks extends StatelessWidget {
     required this.store,
     required this.items,
     this.onOpen,
+    this.initialWork,
   });
 
   final JournalStore store;
+  final DayWorkSnapshot? initialWork;
   final List<PlanOccurrence> items;
   final ValueChanged<PlanOccurrence>? onOpen;
 
@@ -123,7 +125,7 @@ class AreaTasks extends StatelessWidget {
               ),
             ],
           ),
-          _TaskWork(store: store, item: item),
+          _TaskWork(store: store, item: item, initialWork: initialWork),
         ],
       ],
     );
@@ -131,9 +133,10 @@ class AreaTasks extends StatelessWidget {
 }
 
 class _TaskWork extends StatefulWidget {
-  const _TaskWork({required this.store, required this.item});
+  const _TaskWork({required this.store, required this.item, this.initialWork});
   final JournalStore store;
   final PlanOccurrence item;
+  final DayWorkSnapshot? initialWork;
 
   @override
   State<_TaskWork> createState() => _TaskWorkState();
@@ -178,9 +181,15 @@ class _TaskWorkState extends State<_TaskWork> {
     return ValueListenableBuilder(
       valueListenable: store.workRevision,
       builder: (context, revision, _) {
+        final snapshot = widget.initialWork;
+        final initial = snapshot != null && snapshot.matches(store, item.date)
+            ? snapshot
+            : null;
         final key = (store, item.id, item.date, revision);
         if (_loaded != key) {
-          _tasks = store.subtasks(item.id, item.date);
+          _tasks = _loaded == null && initial != null
+              ? initial.subtasks(item.id)
+              : store.subtasks(item.id, item.date);
           _loaded = key;
         }
         return Column(
@@ -193,6 +202,7 @@ class _TaskWorkState extends State<_TaskWork> {
               children: [
                 WorkTimerButton(
                   store: store,
+                  initialWork: initial,
                   target: target,
                   title: item.plan.title,
                   areaId: item.plan.areaId,
@@ -221,7 +231,9 @@ class _TaskWorkState extends State<_TaskWork> {
                   borderRadius: BorderRadius.circular(14),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
-                    children: [for (final task in _tasks) _row(context, task)],
+                    children: [
+                      for (final task in _tasks) _row(context, task, initial),
+                    ],
                   ),
                 ),
               ),
@@ -231,7 +243,11 @@ class _TaskWorkState extends State<_TaskWork> {
     );
   }
 
-  Widget _row(BuildContext context, PlanSubtask task) {
+  Widget _row(
+    BuildContext context,
+    PlanSubtask task,
+    DayWorkSnapshot? initial,
+  ) {
     final target = WorkTarget.subtask(task.id);
     final accent = _taskAccent(item.plan, context.palette);
     return Padding(
@@ -286,6 +302,7 @@ class _TaskWorkState extends State<_TaskWork> {
                 );
                 final controls = WorkTimerButton(
                   store: store,
+                  initialWork: initial,
                   target: target,
                   title: task.title,
                   areaId: item.plan.areaId,

@@ -24,6 +24,8 @@ enum StartupEvent {
   coverFrame,
   startTap,
   dayFrame,
+  dayNextBegin,
+  dayNextEnd,
   lockFrame,
   startupError,
 }
@@ -59,13 +61,26 @@ class StartupTrace {
 
   void afterFrame(BuildContext context, StartupEvent event) {
     if (_finished || _sent.contains(event)) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (context.mounted) mark(event);
+    final binding = WidgetsBinding.instance;
+    binding.addPostFrameCallback((_) {
+      if (!context.mounted || _finished) return;
+      mark(event);
+      if (event != StartupEvent.dayFrame) return;
+      // Measure the next natural frame without requesting one for the trace.
+      binding.scheduleFrameCallback((_) {
+        if (!context.mounted) return;
+        _record(StartupEvent.dayNextBegin);
+        binding.addPostFrameCallback((_) => _record(StartupEvent.dayNextEnd));
+      }, scheduleNewFrame: false);
     });
   }
 
   void mark(StartupEvent event, [int? elapsedUs]) {
     if (_finished && event != StartupEvent.firstFrame) return;
+    _record(event, elapsedUs);
+  }
+
+  void _record(StartupEvent event, [int? elapsedUs]) {
     if (!_sent.add(event)) return;
     final us = elapsedUs ?? _clock.elapsedMicroseconds;
     developer.Timeline.instantSync(event.name);

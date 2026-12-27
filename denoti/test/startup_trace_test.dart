@@ -52,6 +52,35 @@ void main() {
     expect(times, orderedEquals(times.toList()..sort()));
   });
 
+  testWidgets('Day timing separates waiting for a frame from building it', (
+    t,
+  ) async {
+    final trace = StartupTrace()..attach();
+    final events = calls.where((c) => c.method.startsWith('day'));
+    await t.pumpWidget(
+      Builder(
+        builder: (context) {
+          trace.afterFrame(context, StartupEvent.dayFrame);
+          trace.afterFrame(context, StartupEvent.dayFrame);
+          return const SizedBox();
+        },
+      ),
+    );
+    expect(events.map((e) => e.method), ['dayFrame']);
+    expect(binding.hasScheduledFrame, isFalse);
+    binding.scheduleFrame();
+    await t.pump();
+    binding.scheduleFrame();
+    await t.pump();
+    expect(events.map((e) => e.method), [
+      'dayFrame',
+      'dayNextBegin',
+      'dayNextEnd',
+    ]);
+    final times = events.map((e) => e.arguments as int).toList();
+    expect(times, orderedEquals(times.toList()..sort()));
+  });
+
   for (final end in [StartupEvent.startupError, StartupEvent.lockFrame]) {
     testWidgets('A retry or unlock cannot replace ${end.name}', (t) async {
       final trace = StartupTrace()..attach();

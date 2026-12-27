@@ -66,6 +66,8 @@ class _DayPageState extends State<DayPage> {
   );
 
   final _fullDay = ValueNotifier(false);
+  DayWorkSnapshot? _initialWork;
+  DayGoalData? _initialGoals;
   final _creationNotice = GlobalKey();
   Area? _created;
   final _drafts = <DateTime, DaySnapshot>{};
@@ -92,7 +94,10 @@ class _DayPageState extends State<DayPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _fullDay.value = true;
+      if (!mounted) return;
+      _fullDay.value = true;
+      _initialWork = null;
+      _initialGoals = null;
     });
     widget.store.noteDaysRevision.addListener(_refreshNotes);
     widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
@@ -161,6 +166,23 @@ class _DayPageState extends State<DayPage> {
       final store = widget.store;
       _readNoteCounts();
       _areas = store.listAreas();
+      if (!_fullDay.value) {
+        // The next layout mounts offscreen cards. Reuse the reads made here
+        // even if a writer takes the database lock between the two frames.
+        _loadTasks(store.workRevision.value);
+        _initialWork = DayWorkSnapshot.read(
+          store,
+          _day,
+          _areaTasks.values.expand((items) => items.map((item) => item.id)),
+        );
+        List<WeeklyGoal>? goals;
+        try {
+          goals = store.weeklyGoals(now);
+        } on Object {
+          // DayGoalCard keeps its own retry action.
+        }
+        _initialGoals = (goals: goals, areas: _areas);
+      }
       if (!_areas.contains(_created)) _created = null;
       _settings = store.trackerSettings;
       _counterVisible =
@@ -800,7 +822,7 @@ class _DayPageState extends State<DayPage> {
 
   // One query across all cards. Editing a journal field must not expand
   // every recurrence rule again on each keystroke.
-  List<PlanOccurrence> _tasks(String areaId, int revision) {
+  void _loadTasks(int revision) {
     final key = (widget.store, _day, revision);
     if (_tasksFor != key) {
       _areaTasks = {};
@@ -817,10 +839,10 @@ class _DayPageState extends State<DayPage> {
         _tasksFor = null;
       }
     }
-    return _areaTasks[areaId] ?? const [];
   }
 
   List<Widget> _areaFields() {
+    final initialWork = _initialWork;
     return [
       Wrap(
         alignment: WrapAlignment.spaceBetween,
@@ -884,13 +906,18 @@ class _DayPageState extends State<DayPage> {
                 : AreaCard(
                     day: _day,
                     store: widget.store,
+                    initialWork: initialWork,
                     tasks: ValueListenableBuilder(
                       valueListenable: widget.store.workRevision,
-                      builder: (_, revision, _) => AreaTasks(
-                        store: widget.store,
-                        items: _tasks(area.id, revision),
-                        onOpen: widget.onOpenTask,
-                      ),
+                      builder: (_, revision, _) {
+                        _loadTasks(revision);
+                        return AreaTasks(
+                          store: widget.store,
+                          initialWork: initialWork,
+                          items: _areaTasks[area.id] ?? const [],
+                          onOpen: widget.onOpenTask,
+                        );
+                      },
                     ),
                     area: area,
                     notes: _areaNotes(area, _day),
@@ -949,6 +976,7 @@ class _DayPageState extends State<DayPage> {
       DayGoalCard(
         store: widget.store,
         day: widget.today,
+        initial: _initialGoals,
         onGoals: widget.onGoals,
         onChanged: widget.onGoalsChanged,
         revision: (widget.areaRevision, widget.goalRevision),

@@ -43,6 +43,7 @@ enum StartupTrace {
       "statusStart": "statusStart", "statusEnd": "statusEnd",
       "firstFrame": "firstFrame", "welcomeFrame": "welcomeFrame", "coverFrame": "coverFrame",
       "startTap": "startTap", "dayFrame": "dayFrame", "lockFrame": "lockFrame",
+      "dayNextBegin": "dayNextBegin", "dayNextEnd": "dayNextEnd",
       "startupError": "startupError",
     ]
     let channel = FlutterMethodChannel(
@@ -141,6 +142,8 @@ private final class DenotiTabs: NSObject, FlutterPlatformView, UITabBarDelegate 
   private let icons = ["SolarDay", "SolarPlans", "SolarNotes", "SolarStats", "SolarApps", "SolarSettings"]
 
   init(frame: CGRect, id: Int64, args: Any?, messenger: FlutterBinaryMessenger) {
+    StartupTrace.mark(.begin, "createDayTabs")
+    defer { StartupTrace.mark(.end, "createDayTabs") }
     channel = FlutterMethodChannel(name: "app.denoti.journal/tabs/\(id)", binaryMessenger: messenger)
     bar = UITabBar(frame: frame)
     super.init()

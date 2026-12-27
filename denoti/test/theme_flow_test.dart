@@ -168,7 +168,13 @@ void main() {
         await tester.pumpWidget(Denoti.launch(store: store));
         await tester.pumpAndSettle();
         expect(tester.element(_key('welcome-build')).palette, settings);
-        expect(find.image(AssetImage(settings.headerAsset)), findsOneWidget);
+        expect(
+          find.image(
+            ResizeImage(AssetImage(settings.welcomeAsset), width: 540),
+          ),
+          findsOneWidget,
+        );
+        expect(find.image(AssetImage(settings.headerAsset)), findsNothing);
         await tester.tap(find.text('Почати'));
         await tester.pumpAndSettle();
         expectTheme(settings, 0);

@@ -41,6 +41,11 @@ final _temporary = AppPalette(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await (FontLoader(
+      'Manrope',
+    )..addFont(rootBundle.load('assets/Manrope.ttf'))).load();
+  });
   test(
     'Each standard theme ships distinct portrait and landscape artwork',
     () async {
@@ -55,9 +60,12 @@ void main() {
           final image = await ui.ImageDescriptor.encoded(buffer);
           try {
             if (path == theme.welcomeAsset) {
-              expect((image.width, image.height), (1080, 1545));
+              expect((image.width, image.height), (1343, 1920));
             } else {
-              expect(image.width, greaterThan(image.height * 2));
+              expect(
+                (image.width, image.height),
+                (887, theme == AppTheme.shchedryk ? 350 : 351),
+              );
             }
           } finally {
             image.dispose();
@@ -91,8 +99,26 @@ void main() {
         t.view.devicePixelRatio = 1;
         t.view.physicalSize = const Size(390, 844);
         await t.pumpAndSettle();
-        expect(find.image(header), findsOneWidget);
-        expect(find.image(portrait), findsNothing);
+        expect(find.image(ResizeImage(portrait, width: 540)), findsOneWidget);
+        expect(find.image(header), findsNothing);
+        t.view.devicePixelRatio = 3;
+        t.view.physicalSize = const Size(1206, 2622);
+        t.view.padding = t.view.viewPadding = const FakeViewPadding(
+          top: 186,
+          bottom: 102,
+        );
+        await t.pumpAndSettle();
+        final scene = find.image(ResizeImage(portrait, width: 1080));
+        expect(scene, findsOneWidget);
+        final focus = t.getCenter(scene);
+        for (final label in ['welcome-language', 'welcome-build']) {
+          final control = find.byKey(ValueKey(label));
+          expect(control.hitTestable(), findsOneWidget);
+          expect(t.getRect(control).right, lessThan(focus.dx - 34));
+        }
+        t.view.resetPadding();
+        t.view.resetViewPadding();
+        t.view.devicePixelRatio = 1;
         expect(find.text('Почати').hitTestable(), findsOneWidget);
       }
       await t.pumpWidget(const SizedBox.shrink());

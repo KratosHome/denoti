@@ -173,7 +173,7 @@ enum AppTheme implements AppPalette {
   bool get outlined => this != orbit && this != matcha;
 
   @override
-  String get headerAsset => 'assets/themes/$name.jpg';
+  String get headerAsset => 'assets/themes/${name}_header.webp';
 
   @override
   String get welcomeAsset => 'assets/themes/${name}_welcome.webp';
@@ -242,6 +242,7 @@ extension PaletteStyle on AppPalette {
     alignment: alignment,
     matchTextDirection: matchTextDirection,
     fit: BoxFit.cover,
+    filterQuality: FilterQuality.high,
     excludeFromSemantics: true,
     errorBuilder: (_, _, _) => SizedBox(
       height: height,
@@ -257,6 +258,7 @@ extension PaletteStyle on AppPalette {
   }) => DecorationImage(
     image: AssetImage(headerAsset),
     fit: BoxFit.cover,
+    filterQuality: FilterQuality.high,
     alignment: alignment,
     opacity: opacity,
     matchTextDirection: matchTextDirection,

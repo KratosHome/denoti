@@ -26,6 +26,7 @@ class WelcomePage extends StatelessWidget {
           final padding = MediaQuery.paddingOf(context);
           final wide = width >= 780 && width > height;
           final compact = height < 755;
+          final stackLanguage = width < 500;
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final horizontal = wide
               ? (width * .05).clamp(32.0, 80.0)
@@ -33,7 +34,7 @@ class WelcomePage extends StatelessWidget {
           final top = math.max(padding.top + 8, compact ? 50.0 : 60.0);
           final availableHeight = height - padding.bottom;
           final imageHeight = math.max(
-            top + 94,
+            top + (stackLanguage ? 110 : 94),
             (height * (availableHeight < 840 ? .265 : .302)).clamp(
               152.0,
               344.0,
@@ -71,6 +72,7 @@ class WelcomePage extends StatelessWidget {
                           width: double.infinity,
                           child: _Scene(
                             wide: false,
+                            stackLanguage: stackLanguage,
                             top: top,
                             onLanguage: language,
                           ),
@@ -136,43 +138,123 @@ class _Scene extends StatelessWidget {
   const _Scene({
     required this.wide,
     required this.top,
+    this.stackLanguage = false,
     required this.onLanguage,
   });
   final bool wide;
   final double top;
+  final bool stackLanguage;
   final VoidCallback onLanguage;
 
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final brand = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRSuperellipse(
+          borderRadius: BorderRadius.circular(wide ? 14 : 11),
+          child: Image.asset(
+            'assets/icon.png',
+            width: wide ? 52 : 44,
+            excludeFromSemantics: true,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Denoti',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: wide ? 31 : 27,
+                  height: 36 / 27,
+                  fontWeight: FontWeight.w800,
+                  color: context.palette.text,
+                  letterSpacing: -.54,
+                ),
+              ),
+              Text(
+                '${Strings.of(context).buildLabel} $buildVersion',
+                key: const ValueKey('welcome-build'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: wide ? context.palette.muted : context.palette.text,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final language = Tooltip(
+      message: Strings.of(context).editLanguage,
+      child: TextButton.icon(
+        key: const ValueKey('welcome-language'),
+        onPressed: onLanguage,
+        style: TextButton.styleFrom(
+          foregroundColor: context.palette.text,
+          backgroundColor: context.palette.raised,
+          minimumSize: const Size(64, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          side: BorderSide(color: context.palette.border),
+        ),
+        icon: const Icon(Icons.language_rounded, size: 18),
+        label: Text(
+          Localizations.localeOf(context).languageCode.toUpperCase(),
+          textScaler: TextScaler.noScaling,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (wide)
-          LayoutBuilder(
+        FractionallySizedBox(
+          alignment: AlignmentDirectional.centerEnd,
+          widthFactor: wide ? 1 : .68,
+          child: LayoutBuilder(
             builder: (context, bounds) {
-              // Cover both axes and reuse the same decoded image while resizing.
+              // Decode only the active portrait, reusing sizes between resizes.
               final pixels =
-                  math.max(bounds.maxWidth, bounds.maxHeight * 1080 / 1545) *
+                  math.max(bounds.maxWidth, bounds.maxHeight * 1343 / 1920) *
                   MediaQuery.devicePixelRatioOf(context);
               final palette = context.palette;
               return Image.asset(
                 palette.welcomeAsset,
-                cacheWidth: pixels <= 540
-                    ? 540
-                    : pixels <= 810
-                    ? 810
-                    : null,
+                cacheWidth: switch (pixels) {
+                  <= 540 => 540,
+                  <= 810 => 810,
+                  <= 1080 => 1080,
+                  _ => null,
+                },
                 fit: BoxFit.cover,
                 excludeFromSemantics: true,
                 errorBuilder: (_, _, _) => ColoredBox(color: palette.sky),
               );
             },
-          )
-        else
-          context.palette.headerImage(
-            matchTextDirection: true,
-            alignment: const Alignment(.42, 0),
+          ),
+        ),
+        if (!wide)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: [
+                  context.palette.background,
+                  context.palette.background.withValues(alpha: 0),
+                ],
+                stops: const [.33, .61],
+              ),
+            ),
           ),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -216,77 +298,26 @@ class _Scene extends StatelessWidget {
             bottom: false,
             left: !wide || !rtl,
             right: !wide || rtl,
-            child: Row(
-              children: [
-                ClipRSuperellipse(
-                  borderRadius: BorderRadius.circular(wide ? 14 : 11),
-                  child: Image.asset(
-                    'assets/icon.png',
-                    width: wide ? 52 : 44,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Column(
+            child: stackLanguage
+                ? Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
                     children: [
-                      Text(
-                        'Denoti',
-                        textScaler: TextScaler.noScaling,
-                        style: TextStyle(
-                          fontSize: wide ? 31 : 27,
-                          height: 36 / 27,
-                          fontWeight: FontWeight.w800,
-                          color: context.palette.text,
-                          letterSpacing: -.54,
-                        ),
-                      ),
-                      Text(
-                        '${Strings.of(context).buildLabel} $buildVersion',
-                        key: const ValueKey('welcome-build'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textScaler: TextScaler.noScaling,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: wide
-                              ? context.palette.muted
-                              : context.palette.text,
-                        ),
+                      brand,
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 56),
+                        child: language,
                       ),
                     ],
+                  )
+                : Row(
+                    spacing: 12,
+                    children: [
+                      Flexible(child: brand),
+                      language,
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Tooltip(
-                  message: Strings.of(context).editLanguage,
-                  child: TextButton.icon(
-                    key: const ValueKey('welcome-language'),
-                    onPressed: onLanguage,
-                    style: TextButton.styleFrom(
-                      foregroundColor: context.palette.text,
-                      backgroundColor: context.palette.raised,
-                      minimumSize: const Size(64, 36),
-                      padding: const EdgeInsets.symmetric(horizontal: 11),
-                      side: BorderSide(color: context.palette.border),
-                    ),
-                    icon: const Icon(Icons.language_rounded, size: 18),
-                    label: Text(
-                      Localizations.localeOf(context).languageCode
-                          .toUpperCase(),
-                      textScaler: TextScaler.noScaling,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ],

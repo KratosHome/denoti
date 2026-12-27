@@ -147,6 +147,19 @@ String _categoryKinds(int mask) => [
     for (final kind in category.kinds) "'$kind'",
 ].join(',');
 
+// Pre-78 envelopes have no category index, but optional record families
+// already have a packet index. An untagged envelope can only be a base kind.
+int _kindMask(Iterable<String> kinds) =>
+    kinds.fold(0, (mask, kind) => mask | SyncCategory._flag(kind));
+
+final _legacyFlags =
+    '''
+  CASE
+    ${_PeerFeature.values.where((f) => f != _PeerFeature.attachments).map((f) => 'WHEN sequence IN (SELECT sequence FROM ${f.packets}) THEN ${_kindMask(f.kinds)}').join('\n')}
+    ELSE ${_kindMask(journalFields.keys.where((k) => _PeerFeature.forKind(k) == null))}
+  END
+''';
+
 extension _CategoryExchange on _ExchangeData {
   Row? _routeChoices(String peer) => db.select(
     'SELECT * FROM sync_category_routes WHERE scope=? AND peer=?',
@@ -194,6 +207,46 @@ extension _CategoryExchange on _ExchangeData {
   bool peerAllows(String peer, SyncCategory category) =>
       _effectiveMask(peer, _routeChoices(peer)) & category._bit != 0;
 
+  bool awaitingCategories(String peer, Row? row) {
+    final remote = owner._peerCategories?.call(peer);
+    return remote != null && remote != 'v1' && row?['received'] != remote;
+  }
+
+  // Keep work for previously shared categories while a new C1 is in flight.
+  // This mask can queue a reply, but only peerAllows can release it.
+  int _jobMask(String peer, Row? row) => awaitingCategories(peer, row)
+      ? (row?['active'] as int? ?? _allCategories) & store._selection.mask
+      : _effectiveMask(peer, row);
+
+  bool canQueueReply(String peer, SyncCategory category) =>
+      _jobMask(peer, _routeChoices(peer)) & category._bit != 0;
+
+  int _withdrawCategories(String peer, int blocked) {
+    // Index ambiguous legacy packets once. If a family spans two categories,
+    // only the still-allowed part of that family needs a replacement.
+    db.execute('''
+      INSERT INTO sync_category_packets(sequence,flag)
+      SELECT sequence,$_legacyFlags FROM sync_pending
+      WHERE ${_ExchangeData._automatic}
+        AND sequence NOT IN (SELECT sequence FROM sync_category_packets)
+        AND sequence NOT IN (SELECT sequence FROM sync_attachment_packets)
+    ''', _route(peer));
+    final flags = db.select(
+      '''
+      SELECT DISTINCT flag FROM sync_pending JOIN sync_category_packets USING(sequence)
+      WHERE ${_ExchangeData._automatic} AND flag & ? <> 0
+    ''',
+      [..._route(peer), blocked],
+    );
+    if (flags.isEmpty) return 0;
+    _withdraw(
+      peer,
+      'sequence IN (SELECT sequence FROM sync_category_packets WHERE flag & ? <> 0)',
+      [blocked],
+    );
+    return flags.fold<int>(0, (bits, row) => bits | (row['flag'] as int));
+  }
+
   void _withdraw(String peer, String where, List<Object?> args) {
     final condition = '${_ExchangeData._automatic} AND ($where)';
     final values = [..._route(peer), ...args];
@@ -211,24 +264,20 @@ extension _CategoryExchange on _ExchangeData {
   // enters the outbox. Retiring work never changes journal data or clocks.
   void reconcileCategories(String peer) {
     final row = _routeChoices(peer);
-    final active = _effectiveMask(peer, row);
+    final waiting = awaitingCategories(peer, row);
     final old = row?['active'] as int? ?? _allCategories;
+    final active = _jobMask(peer, row);
     var seed = active & ~old;
-    if (row == null || active != old) {
+    if (row == null ||
+        active != old ||
+        waiting && row['offered'] != _contextFor(peer)) {
       final disabled = _allCategories & ~active;
+      if (waiting || disabled != 0) {
+        seed |=
+            _withdrawCategories(peer, waiting ? _allCategories : disabled) &
+            active;
+      }
       if (disabled != 0) {
-        _withdraw(
-          peer,
-          'sequence IN (SELECT sequence FROM sync_category_packets WHERE flag & ? <> 0)',
-          [disabled],
-        );
-        // Pre-78 envelopes were sealed without a category index. Rebuild
-        // these once from allowed records; file consent stays independent.
-        _withdraw(peer, '''
-          sequence NOT IN (SELECT sequence FROM sync_category_packets)
-          AND sequence NOT IN (SELECT sequence FROM sync_attachment_packets)
-        ''', []);
-        if (db.updatedRows != 0) seed = active;
         db.execute(
           '''
           DELETE FROM sync_jobs WHERE scope=?1 AND peer=?2 AND record_id IN

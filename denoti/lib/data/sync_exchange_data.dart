@@ -1023,10 +1023,11 @@ class _ExchangeData {
       final jobs = db.select(
         '''
         SELECT j.record_id,i.kind,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
-        WHERE j.scope=? AND j.peer=? ORDER BY i.priority,
+        WHERE j.scope=? AND j.peer=? AND (?=0 OR i.kind='attachment')
+        ORDER BY i.priority,
           CASE WHEN i.kind='goalVersion' THEN i.local_id END DESC, j.record_id
       ''',
-        [scope, peer],
+        [scope, peer, awaitingCategories(peer, _routeChoices(peer)) ? 1 : 0],
       );
       for (final job in jobs) {
         final kind = job['kind'] as String;
@@ -1290,7 +1291,7 @@ class _ExchangeData {
             (old.record.deleted || old.record.conflicting('deleted')) &&
             !incoming.deleted &&
             (attachment ||
-                peerAllows(peer, SyncCategory._byKind[incoming.kind]!)) &&
+                canQueueReply(peer, SyncCategory._byKind[incoming.kind]!)) &&
             result != (attachment ? incoming.encode() : encoded) &&
             _sharesHistory(old.record, incoming)) {
           db.execute(

@@ -78,6 +78,324 @@ void main() {
     await phone.sync.enable();
   }
 
+  Database persistMac() {
+    final dir = Directory.systemTemp.createTempSync('denoti-category-route-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    mac = _Client(dir: dir)..peer = phone;
+    phone.peer = mac;
+    final db = sqlite3.open('${dir.path}/denoti.sqlite');
+    addTearDown(db.close);
+    db.execute('PRAGMA foreign_keys=ON');
+    return db;
+  }
+
+  List<String> dataKinds() => [
+    for (final (_, bytes) in mac.packets)
+      JournalRecord.decode(utf8.decode(bytes)).kind,
+  ];
+
+  Iterable<String> pendingIds(Database db) => db
+      .select('SELECT operation_id FROM sync_pending')
+      .map((row) => row['operation_id'] as String);
+
+  void confirmDelivery(Database db) {
+    // The fake transport applies changes but has no receipt handler.
+    db.execute('DELETE FROM sync_pending');
+    expect(mac.sync.pendingCount, 0);
+  }
+
+  for (final shareNotes in [true, false]) {
+    test(
+      'A stale note before C1 queues a deletion and ${shareNotes ? 'releases it on consent' : 'drops it on opt-out'}',
+      () async {
+        final db = persistMac();
+        final tablet = _Client()..peer = mac;
+        mac.peer = tablet;
+        phone.peer = tablet;
+        tablet.store.saveNote(
+          title: 'Shared',
+          body: 'Before deletion',
+          links: const NoteLinks(),
+        );
+        await enable();
+        await tablet.sync.enable();
+        await tablet.send();
+        tablet.peer = phone;
+        await tablet.send();
+        phone.store.deleteNote(phone.store.notes().single.id);
+        await phone.send();
+        expect(tablet.store.notes(), isEmpty);
+        expect(mac.store.notes().single.title, 'Shared');
+
+        // On their first direct route the Mac already submitted a stale note.
+        // Disabling notes can withdraw the upload, not a copy already in flight.
+        mac.peer = phone;
+        mac.remote = 'v1';
+        await mac.sync.prepare();
+        expect(dataKinds(), ['note']);
+        final (op, live) = mac.packets.removeAt(0);
+        final disabled = shareNotes ? SyncCategory.alarms : SyncCategory.notes;
+        mac.sync.setCategories(_all.difference({disabled}));
+        await mac.sync.prepare();
+        final choice = mac.packets.single;
+        final mask = shareNotes ? '1eff' : '1fef';
+        expect(utf8.decode(choice.$2), 'C1/${mac.sync.categoryToken}/$mask/0');
+        expect(
+          db
+              .select('SELECT operation_id FROM sync_pending ORDER BY sequence')
+              .map((row) => row['operation_id']),
+          [if (shareNotes) op, choice.$1],
+        );
+
+        phone.peer = mac;
+        phone.remote = mac.sync.categoryToken;
+        await phone.sync.prepare();
+        final request = phone.packets.single;
+        expect(utf8.decode(request.$2), 'C1/v1/1fff/1');
+        expect(phone.sync.pendingFor(mac.id), 1);
+        for (var i = 0; i < 2; i++) {
+          expect(await phone.sync.receive(mac.id, op, live), isTrue);
+          await phone.sync.prepare();
+          expect(phone.sync.pendingFor(mac.id), 2);
+          expect(phone.packets, [request]);
+        }
+        expect(phone.store.notes(), isEmpty);
+
+        await mac.send();
+        await phone.sync.prepare();
+        if (shareNotes) {
+          expect(phone.packets, hasLength(2));
+          final reply = JournalRecord.decode(
+            utf8.decode(phone.packets.last.$2),
+          );
+          expect(reply.id, JournalRecord.decode(utf8.decode(live)).id);
+          expect(reply.deleted, isTrue);
+        } else {
+          expect(phone.sync.pendingFor(mac.id), 1);
+          expect(phone.packets, [request]);
+        }
+        await phone.send();
+        await mac.send();
+        await phone.sync.prepare();
+        expect(phone.packets, isEmpty);
+        expect(mac.store.notes(), shareNotes ? isEmpty : hasLength(1));
+        expect(phone.sync.conflicts, isEmpty);
+        expect(mac.sync.conflicts, isEmpty);
+      },
+    );
+  }
+
+  test(
+    'A revised remote choice seeds only the newly shared category',
+    () async {
+      final db = persistMac();
+      final before = 'v1.${'a' * 32}', after = 'v1.${'b' * 32}';
+      mac.remote = before;
+      mac.store
+        ..save(_day, _entry)
+        ..setLanguage('uk');
+      await enable();
+      expect(utf8.decode(mac.packets.single.$2), 'C1/v1/1fff/1');
+      mac.packets.clear();
+      expect(
+        await mac.control('C1/$before/1ffe/0'),
+        isTrue,
+      ); // All except days.
+      await mac.send();
+      expect(phone.store.language, 'uk');
+      expect(phone.store.readBetween(_day, _day), isEmpty);
+      confirmDelivery(db);
+
+      mac.remote = after;
+      await mac.sync.prepare();
+      expect(utf8.decode(mac.packets.single.$2), 'C1/v1/1fff/1');
+      mac.packets.clear();
+      expect(await mac.control('C1/$after/1fff/0'), isTrue);
+      await mac.sync.prepare();
+      expect(dataKinds(), ['day']);
+      await mac.send();
+      expect(phone.store.readBetween(_day, _day), {_day: _entry});
+    },
+  );
+
+  test(
+    'A new remote token holds edits without replaying unchanged history',
+    () async {
+      final db = persistMac();
+      final previous = _day.subtract(const Duration(days: 1));
+      mac.remote = 'v1';
+      mac.store
+        ..save(previous, _entry)
+        ..save(_day, _entry)
+        ..setLanguage('uk');
+      await enable();
+      await mac.send();
+      expect(phone.store.language, 'uk');
+      expect(phone.store.readBetween(previous, _day), {
+        previous: _entry,
+        _day: _entry,
+      });
+      confirmDelivery(db);
+
+      final token = 'v1.${'a' * 32}';
+      mac.remote = token;
+      await mac.sync.prepare();
+      expect(utf8.decode(mac.packets.single.$2), 'C1/v1/1fff/1');
+      mac.packets.clear();
+      const edited = (mood: 5, note: 'While waiting');
+      mac.store.save(_day, edited);
+      await mac.sync.prepare();
+      expect(mac.packets, isEmpty);
+      expect(
+        await mac.control('C1/$token/1eff/0'),
+        isTrue,
+      ); // All except alarms.
+      await mac.sync.prepare();
+      expect(dataKinds(), ['day']);
+      await mac.send();
+      expect(phone.store.readBetween(previous, _day), {
+        previous: _entry,
+        _day: edited,
+      });
+      expect(phone.sync.conflicts, isEmpty);
+    },
+  );
+
+  test(
+    'Rejoining reminders restores all four schedules independently of alarms',
+    () async {
+      const journal = JournalReminder(evening: true);
+      final daily = Recurrence(unit: RepeatUnit.day);
+      mac.store
+        ..setJournalReminder(journal, sound: 'silent')
+        ..addReminder(
+          ReminderDraft(title: 'Read', start: _day, times: [720], rule: daily),
+        )
+        ..addPlan(
+          PlanDraft(title: 'Walk', start: _day, minutes: 960, notifyBefore: 10),
+        )
+        ..saveWeeklyGoal(
+          _day,
+          const GoalRule(
+            name: 'Focus',
+            areaId: 'work',
+            target: 2,
+            weekdays: 5,
+            reminderMinutes: 690,
+          ),
+        )
+        ..addAlarm(
+          AlarmDraft(title: 'Wake', start: _day, minutes: 420, rule: daily),
+        );
+      final noAlarms = _all.difference({SyncCategory.alarms});
+      phone.sync.setCategories(noAlarms.difference({SyncCategory.reminders}));
+      phone.remote = mac.sync.categoryToken;
+      mac.remote = phone.sync.categoryToken;
+      await enable();
+
+      Future<void> negotiate() async {
+        mac.remote = phone.sync.categoryToken;
+        await mac.send();
+        await phone.send();
+        await mac.send();
+      }
+
+      await negotiate();
+      final plan = phone.store.plansBetween(_day, _day).single;
+      final goal = phone.store.weeklyGoals(_day).single;
+      expect(plan.plan.notifyBefore, isNull);
+      expect(goal.rule.weekdays, 0);
+      expect(phone.store.journalReminder.enabled, isFalse);
+      expect(phone.store.reminders(), isEmpty);
+      expect(phone.store.alarms(), isEmpty);
+
+      phone.sync.setCategories(noAlarms);
+      await negotiate();
+      final updated = phone.store.plansBetween(_day, _day).single;
+      final rule = phone.store.weeklyGoals(_day).single;
+      expect(updated.id, plan.id);
+      expect(updated.plan.notifyBefore, 10);
+      expect(rule.id, goal.id);
+      expect(rule.rule.weekdays, 5);
+      expect(rule.rule.reminderMinutes, 690);
+      expect(phone.store.journalReminder, journal);
+      expect(phone.store.reminders().single.draft.times, [720]);
+      expect(phone.store.alarms(), isEmpty);
+
+      phone.sync.setCategories(_all);
+      await negotiate();
+      expect(phone.store.shouldRingAlarm(phone.store.alarms().single), isFalse);
+      expect(mac.store.shouldRingAlarm(mac.store.alarms().single), isTrue);
+      for (final client in [phone, mac]) {
+        expect(client.sync.conflicts, isEmpty);
+      }
+    },
+  );
+
+  test(
+    'Pending choices hold day text but respect separate attachment consent',
+    () async {
+      phone.sync.setCategories(_all.difference({SyncCategory.day}));
+      mac.remote = phone.sync.categoryToken;
+      phone.remote = mac.sync.categoryToken;
+      final voice = Uint8List.fromList([1, 2, 3]);
+      final ink = Uint8List.fromList([4, 5]);
+      mac.store.saveDay(
+        _day,
+        _entry,
+        {},
+        attachments: [
+          DayAttachment.create(AttachmentKind.voice, voice, durationMs: 1000),
+          DayAttachment.create(AttachmentKind.ink, ink),
+        ],
+      );
+      await enable();
+      await mac.send();
+      expect(phone.store.readAttachments(_day, _day), isEmpty);
+      expect(phone.store.readBetween(_day, _day), isEmpty);
+
+      // Delay the phone's C1 reply until after both file opt-ins.
+      for (final client in [phone, mac]) {
+        client.sync.setAttachmentsEnabled(true);
+      }
+      await mac.send();
+      final files = phone.store.readAttachments(_day, _day)[_day]!;
+      expect(files, hasLength(2));
+      for (final file in files) {
+        expect(
+          phone.store.attachmentBytes(file),
+          file.kind == AttachmentKind.voice ? voice : ink,
+        );
+      }
+      await phone.send();
+      await mac.send();
+      expect(phone.store.readBetween(_day, _day)[_day], (mood: null, note: ''));
+      expect(phone.store.readAttachments(_day, _day)[_day], hasLength(2));
+      expect(phone.sync.conflicts, isEmpty);
+    },
+  );
+
+  test(
+    'Disabling empty alarms preserves pre-78 day and plan operations',
+    () async {
+      final db = persistMac();
+      mac.store
+        ..save(_day, _entry)
+        ..addPlan(PlanDraft(title: 'Walk', start: _day, minutes: 960));
+      await enable();
+      expect(dataKinds(), unorderedEquals(['day', 'plan']));
+      final ids = mac.packets.map((packet) => packet.$1).toSet();
+      db.execute('DELETE FROM sync_category_packets');
+      mac.packets.clear();
+
+      mac.sync.setCategories(_all.difference({SyncCategory.alarms}));
+      await mac.sync.prepare();
+      expect(pendingIds(db), unorderedEquals(ids));
+      expect(mac.packets, isEmpty);
+      expect(mac.sync.pendingCount, 2);
+    },
+  );
+
   test(
     'All journal kinds have exactly one category or separate file consent',
     () {
@@ -306,28 +624,28 @@ void main() {
     expect(phone.store.readTracking(_day, _day)[_day]?.count, 5);
   });
 
-  test('Pre-upgrade packets without indexes are rebuilt only for selected categories', () async {
-    final dir = Directory.systemTemp.createTempSync('denoti-upgrade-');
-    addTearDown(() => dir.deleteSync(recursive: true));
-    final app = _Client(dir: dir)..peer = phone;
-    phone.peer = app;
-    app.store
+  test('Pre-upgrade packets retain permitted preferences and withdraw disabled days', () async {
+    final db = persistMac();
+    mac.store
       ..setLanguage('uk')
       ..save(_day, _entry);
-    await phone.sync.enable();
-    await app.sync.enable();
-    expect(app.sync.pendingCount, 2);
-    final db = sqlite3.open('${dir.path}/denoti.sqlite');
+    await enable();
+    expect(mac.sync.pendingCount, 2);
+    final preference = mac.packets.singleWhere(
+      (packet) =>
+          JournalRecord.decode(utf8.decode(packet.$2)).kind == 'preference',
+    );
     db.execute('DELETE FROM sync_category_packets');
-    db.close();
-    app.packets.clear();
-    app.sync.setCategories({SyncCategory.preferences});
-    await app.send();
-    expect(app.sync.pendingCount, 1);
+    mac.sync.setCategories({SyncCategory.preferences});
+    await mac.sync.prepare();
+    expect(pendingIds(db), [preference.$1]);
+    mac.packets.retainWhere((packet) => packet.$1 == preference.$1);
+    await mac.send();
+    expect(mac.sync.pendingCount, 1);
     expect(phone.store.language, 'uk');
     expect(phone.store.readBetween(_day, _day), isEmpty);
-    app.sync.setCategories(_all);
-    await app.send();
+    mac.sync.setCategories(_all);
+    await mac.send();
     expect(phone.store.readBetween(_day, _day), {_day: _entry});
   });
 

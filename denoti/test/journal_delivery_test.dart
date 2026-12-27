@@ -457,6 +457,7 @@ class _Api extends TrustClient {
 class _Session extends TrustedSession {
   _Session({required super.api, required super.origin, required super.vault});
   bool failOnce = false;
+  void Function(String peer, bool control)? onSeal;
 
   @override
   Future<Uint8List> sealChange(
@@ -468,6 +469,7 @@ class _Session extends TrustedSession {
       failOnce = false;
       throw AuthFailure.unavailable;
     }
+    onSeal?.call(peerId, plaintext.first == 0x43);
     return super.sealChange(peerId, operationId, plaintext);
   }
 }
@@ -1225,6 +1227,180 @@ void main() {
         expect(peer.channel.sync.conflicts, isEmpty);
       }
     }),
+  );
+
+  test(
+    'Changing empty alarms preserves an offline legacy queue and skips unrelated history',
+    () => _withPeers(3, (net, clients) async {
+      final [phone, mac, tablet] = clients;
+      // The offline tablet has not advertised category support.
+      net.categoryVersions.remove(tablet.id);
+      for (final peer in [phone, mac]) {
+        net.advertiseAreas(peer, goals: true, reminders: true, alarms: true);
+        await peer.channel.enable();
+      }
+      await _until(
+        () => net.sockets.length == 2 && phone.settled && mac.settled,
+      );
+      final first = DateTime(2026, 12, 1);
+      final last = DateTime(2026, 12, 8);
+      for (var i = 0; i < 8; i++) {
+        phone.store.save(first.add(Duration(days: i)), (
+          mood: 4,
+          note: 'Entry $i',
+        ));
+      }
+      bool synced() =>
+          phone.channel.sync.pendingFor(mac.id) == 0 &&
+          mac.channel.sync.pendingFor(phone.id) == 0 &&
+          net.queue.keys.every((op) => op.to == tablet.id) &&
+          net.receipts.isEmpty;
+      await _until(
+        () =>
+            mac.store.readBetween(first, last).length == 8 &&
+            phone.channel.sync.queuedCount == 8 &&
+            mac.channel.sync.queuedCount == 8 &&
+            synced(),
+      );
+      // Both online journals relay their copy to the absent third peer.
+      final backlog = Map.of(net.queue);
+      expect(backlog, hasLength(16));
+      // Packets created before +78 have no category index.
+      phone.db.execute('DELETE FROM sync_category_packets');
+      final controlPeers = <String>{};
+      final dataPeers = <String>{};
+      for (final peer in [phone, mac]) {
+        peer.trust.onSeal = (id, control) =>
+            (control ? controlPeers : dataPeers).add(id);
+      }
+      final all = SyncCategory.values.toSet();
+      for (final selection in [
+        all.difference({SyncCategory.alarms}),
+        all,
+      ]) {
+        net.outbound.clear();
+        controlPeers.clear();
+        await phone.channel.setCategories(selection);
+        final token = phone.channel.sync.categoryToken;
+        await _until(
+          () =>
+              mac.trust.categoriesFor(phone.id) == token &&
+              controlPeers.containsAll([phone.id, mac.id]) &&
+              synced(),
+        );
+        expect(net.queue, backlog);
+        // A reconnect may retry an existing operation with its original ID.
+        for (final (type, op) in net.outbound) {
+          if (op.to != tablet.id) continue;
+          expect(type, 'change');
+          expect(backlog, contains(op));
+        }
+        expect(dataPeers, isEmpty);
+      }
+      await tablet.channel.enable();
+      await _until(() => clients.every((p) => p.settled) && net.queue.isEmpty);
+      for (final peer in clients) {
+        expect(
+          peer.store.readBetween(first, last),
+          phone.store.readBetween(first, last),
+        );
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }, persistFirst: true),
+  );
+
+  test(
+    'Disabling plans after a lost queue confirmation withdraws the stale note edit across restart',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      const common = {
+        SyncCategory.areas,
+        SyncCategory.plans,
+        SyncCategory.notes,
+      };
+      const desktop = {...common, SyncCategory.day};
+      const mobile = {...common, SyncCategory.preferences};
+      bool settled() =>
+          clients.every((peer) => peer.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      await mac.channel.setCategories(desktop);
+      await phone.channel.setCategories(mobile);
+      final keep = mac.store.saveNote(
+        title: 'Keep',
+        body: 'Original',
+        links: const NoteLinks(),
+      );
+      final remove = phone.store.saveNote(
+        title: 'Remove',
+        body: 'Original',
+        links: const NoteLinks(),
+      );
+      await Future.wait(clients.map((peer) => peer.channel.enable()));
+      await _until(
+        () => clients.every((p) => p.store.notes().length == 2) && settled(),
+      );
+      final keepOnPhone = phone.store.notes(query: 'Keep').single.id;
+      final removeOnMac = mac.store.notes(query: 'Remove').single.id;
+      void edit(String body) => mac.store.saveNote(
+        id: keep.id,
+        title: keep.title,
+        body: body,
+        links: keep.links,
+      );
+
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      mac.api.offline = true;
+      net.drop = _Drop.queued;
+      edit('Interrupted');
+      await _until(
+        () =>
+            net.drop == null &&
+            mac.channel.delivery.value == DeliveryState.retrying,
+      );
+      final old = net.queue.keys.single;
+      expect(mac.channel.sync.queuedCount, 0);
+
+      // The relay has the edit, but the sender never saw its confirmation.
+      await mac.channel.setCategories({...desktop}..remove(SyncCategory.plans));
+      edit('Latest');
+      final day = DateTime(2026, 12, 26);
+      mac.store
+        ..deleteNote(removeOnMac)
+        ..save(day, (mood: 4, note: 'Desktop only'))
+        ..putArea(_reading);
+      mac.api.offline = false;
+      await mac.restoreOffline(reopenJournal: true);
+      expect(mac.channel.sync.categories, {
+        SyncCategory.areas,
+        SyncCategory.day,
+      });
+      await _until(() => net.outbound.contains(('supersede', old)));
+      phone.channel.resume();
+      await _until(() => phone.has('Reading') && settled());
+      expect(net.deliveries, isNot(contains(old.id)));
+      expect(phone.store.readBetween(day, day), isEmpty);
+      expect(phone.store.noteById(keepOnPhone)?.body, 'Original');
+      expect(phone.store.noteById(remove.id), isNotNull);
+
+      await mac.channel.setCategories(desktop);
+      await _until(
+        () =>
+            phone.store.noteById(keepOnPhone)?.body == 'Latest' &&
+            phone.store.noteById(remove.id) == null &&
+            settled(),
+      );
+      expect(mac.store.notes().single.id, keep.id);
+      expect(phone.store.notes().single.id, keepOnPhone);
+      expect(net.deliveries, isNot(contains(old.id)));
+      expect(phone.store.readBetween(day, day), isEmpty);
+      for (final peer in clients) {
+        expect(peer.store.notes().single.body, 'Latest');
+        expect(peer.channel.sync.conflicts, isEmpty);
+        expect(peer.channel.sync.queuedCount, 0);
+      }
+    }, persistFirst: true),
   );
 
   test(

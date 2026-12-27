@@ -41,6 +41,7 @@ TrustDevice _peer(
   bool alarms = false,
   bool counter = false,
   bool relationships = false,
+  bool attachments = false,
   bool accountSync = false,
 }) => TrustDevice(
   id: _there,
@@ -54,6 +55,7 @@ TrustDevice _peer(
   alarms: alarms,
   counter: counter,
   relationships: relationships,
+  attachments: attachments,
   accountSync: accountSync,
 );
 
@@ -102,6 +104,8 @@ class _Api extends TrustClient {
   TrustDevice? peer;
   AuthResult nextGrant = _grant(rotated: true);
   Completer<void>? barrier;
+  Completer<void>? rosterBarrier;
+  final advertised = <bool>[];
 
   @override
   Future<void> enroll(String token, String publicKey) async {
@@ -117,7 +121,12 @@ class _Api extends TrustClient {
   }
 
   @override
-  Future<List<TrustDevice>> devices(String token) async {
+  Future<List<TrustDevice>> devices(
+    String token, {
+    bool attachments = false,
+  }) async {
+    advertised.add(attachments);
+    if (rosterBarrier != null) await rosterBarrier!.future;
     if (offline) throw AuthFailure.unavailable;
     return [
       if (publicKey != null && !revoked)
@@ -578,6 +587,67 @@ void main() {
       expect(current.supportsCounter(_there), isFalse);
       expect(current.supportsRelationships(_there), isFalse);
       expect(await session().restoreForQueue(), isFalse);
+    },
+  );
+
+  test(
+    'Attachment consent is never restored from the approved key cache',
+    () async {
+      final key = await pair();
+      api.peer = _peer(key.publicKey, attachments: true);
+      expect(api.advertised, everyElement(isFalse));
+      current.setAttachmentsEnabled(true);
+      expect(current.supportsAttachments(_there), isFalse);
+      final original = vault.data;
+      await current.refreshDevices();
+      expect(api.advertised.last, isTrue);
+      expect(current.supportsAttachments(_there), isTrue);
+      expect(current.supportsAttachments(_here), isFalse);
+      expect(current.supportsRelationships(_there), isFalse);
+      expect(vault.data, original);
+      final data = jsonDecode(vault.data!);
+      data['approved'].single['attachments'] = true;
+      vault.data = jsonEncode(data);
+      final restored = session();
+      expect(await restored.restoreForQueue(), isTrue);
+      restored.setAttachmentsEnabled(true);
+      expect(restored.supportsAttachments(_there), isFalse);
+      await restored.restore();
+      expect(restored.supportsAttachments(_there), isFalse);
+      await restored.refreshDevices();
+      expect(api.advertised.last, isTrue);
+      expect(restored.supportsAttachments(_there), isTrue);
+      api.peer = _peer(key.publicKey);
+      await restored.refreshDevices();
+      expect(restored.supportsAttachments(_there), isFalse);
+      expect(restored.verifiedPeerIds, [_there]);
+    },
+  );
+
+  test(
+    'A late list cannot re-enable attachments or suppress a newer choice',
+    () async {
+      final key = await pair();
+      api.peer = _peer(key.publicKey, attachments: true);
+      current.setAttachmentsEnabled(true);
+      await current.refreshDevices();
+      expect(current.supportsAttachments(_there), isTrue);
+      api.advertised.clear();
+      api.rosterBarrier = Completer<void>();
+      final active = current.refreshDevices();
+      current.setAttachmentsEnabled(false);
+      expect(current.supportsAttachments(_there), isFalse);
+      final withdrawn = current.refreshDevices();
+      api.rosterBarrier!.complete();
+      await Future.wait([active, withdrawn]);
+      expect(api.advertised, [true, false]);
+      expect(current.supportsAttachments(_there), isFalse);
+      current.setAttachmentsEnabled(true);
+      expect(current.supportsAttachments(_there), isFalse);
+      await current.refreshDevices();
+      expect(current.supportsAttachments(_there), isTrue);
+      await current.revoke(api.peer!);
+      expect(current.supportsAttachments(_there), isFalse);
     },
   );
 

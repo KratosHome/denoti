@@ -63,6 +63,7 @@ extension JournalExchange on JournalStore {
     bool Function(String peer)? supportsAlarms,
     bool Function(String peer)? supportsCounter,
     bool Function(String peer)? supportsRelationships,
+    bool Function(String peer)? supportsAttachments,
   }) => JournalSync._(
     this,
     profileId,
@@ -76,6 +77,7 @@ extension JournalExchange on JournalStore {
     supportsAlarms,
     supportsCounter,
     supportsRelationships,
+    supportsAttachments,
   );
 }
 
@@ -95,6 +97,7 @@ class JournalSync {
     this._alarmSupport,
     this._counterSupport,
     this._relationshipSupport,
+    this._attachmentSupport,
   ) {
     _store._transaction(() {
       _outbox = SyncOutbox.attached(
@@ -137,6 +140,11 @@ class JournalSync {
   ValueListenable<int> get incomingRevision => _incoming;
   bool get enabled => !_closed && _exchange.enabled;
   bool get queuedDelivery => enabled && _exchange.queuedDelivery;
+  bool get attachmentsEnabled => enabled && _exchange.attachmentsAllowed;
+  void setAttachmentsEnabled(bool value) =>
+      _exchange.setAttachmentsEnabled(value);
+  int get oversizedAttachmentCount => _exchange.oversizedAttachmentCount;
+
   bool get hasAppRulePeers => enabled && _peers().any(_supportsAppRules);
 
   /// A first device can wait for a pair without capturing any records.
@@ -162,6 +170,7 @@ class JournalSync {
   final bool Function(String peer)? _alarmSupport;
   final bool Function(String peer)? _counterSupport;
   final bool Function(String peer)? _relationshipSupport;
+  final bool Function(String peer)? _attachmentSupport;
   bool _supportsAppRules(String peer) => _appRuleSupport?.call(peer) ?? false;
   late final SyncOutbox _outbox;
   final _revision = ValueNotifier<int>(0);

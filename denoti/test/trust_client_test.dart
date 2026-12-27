@@ -47,6 +47,7 @@ class _Service {
           String? alarms,
           String? counter,
           String? relationships,
+          String? attachments,
           Object? body,
         })
       >[];
@@ -64,6 +65,7 @@ class _Service {
       alarms: request.headers.value('X-Denoti-Alarms'),
       counter: request.headers.value('X-Denoti-Counter'),
       relationships: request.headers.value('X-Denoti-Relationships'),
+      attachments: request.headers.value('X-Denoti-Attachments'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
     final out = request.response..statusCode = status;
@@ -244,6 +246,7 @@ void main() {
     expect(peer.alarms, isFalse);
     expect(peer.counter, isFalse);
     expect(peer.relationships, isFalse);
+    expect(peer.attachments, isFalse);
     s.status = 204;
     await s.api.enroll(_token, _phoneKey);
     await s.api.approve(_token, peer);
@@ -257,6 +260,7 @@ void main() {
     expect(s.calls.first.alarms, 'v1');
     expect(s.calls.first.counter, 'v1');
     expect(s.calls.first.relationships, 'v1');
+    expect(s.calls.map((c) => c.attachments), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.relationships), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.counter), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.alarms), everyElement(isNull));
@@ -300,6 +304,38 @@ void main() {
       expect(s.calls.last.features, 'app-rules-v1');
     },
   );
+
+  _httpTest('Attachments require independent opt-in on each roster request', (
+    s,
+  ) async {
+    final peer = {..._device, 'trusted': true};
+    for (final support in [true, false, null]) {
+      s.response = {
+        'devices': [
+          {...peer, 'attachments': ?support},
+        ],
+      };
+      final device = (await s.api.devices(_token, attachments: true)).single;
+      expect(device.attachments, support == true);
+      expect(device.relationships, isFalse);
+      expect(s.calls.last.attachments, 'v1');
+      expect((await s.api.devices(_token)).single.attachments, isFalse);
+      expect(s.calls.last.attachments, isNull);
+    }
+    for (final invalid in [
+      {..._device, 'attachments': true},
+      for (final value in [1, null, 'true']) {...peer, 'attachments': value},
+      {...peer, 'attachments': true, 'filename': 'voice.m4a'},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(
+        s.api.devices(_token, attachments: true),
+        throwsA(AuthFailure.invalid),
+      );
+    }
+  });
 
   _httpTest('Trust roster accepts only explicitly advertised capabilities', (
     s,

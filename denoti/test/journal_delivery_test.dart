@@ -49,6 +49,7 @@ enum _Drop { queued, ack, receipt, settled, cleared, superseded }
 class _Network {
   final profile = SyncChange.uuid();
   final devices = <String, TrustDevice>{};
+  final attachmentConsent = <String>{};
   final tokens = <String, String>{};
   final sockets = <String, WebSocket>{};
   final legacy = <String>{};
@@ -374,14 +375,39 @@ class _Api extends TrustClient {
   }
 
   @override
-  Future<List<TrustDevice>> devices(String token) async {
+  Future<List<TrustDevice>> devices(
+    String token, {
+    bool attachments = false,
+  }) async {
     rosterRequests++;
     checking = true;
     await block?.future;
     checking = false;
     if (offline) throw AuthFailure.unavailable;
     if (revoked) throw AuthFailure.unauthorized;
-    return network.devices.values.toList();
+    if (!attachments) {
+      network.attachmentConsent.remove(id);
+      return network.devices.values.toList();
+    }
+    network.attachmentConsent.add(id);
+    return [
+      for (final peer in network.devices.values)
+        TrustDevice(
+          id: peer.id,
+          platform: peer.platform,
+          publicKey: peer.publicKey,
+          trusted: peer.trusted,
+          accountSync: peer.accountSync,
+          areaEntries: peer.areaEntries,
+          goals: peer.goals,
+          reminders: peer.reminders,
+          alarms: peer.alarms,
+          counter: peer.counter,
+          relationships: peer.relationships,
+          attachments:
+              peer.trusted && network.attachmentConsent.contains(peer.id),
+        ),
+    ];
   }
 
   @override
@@ -932,6 +958,124 @@ void main() {
         expect(peer.channel.sync.conflicts, isEmpty);
       }
     }),
+  );
+
+  test(
+    'Attachments require both opt-ins and disabling journal sync withdraws consent',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2026, 12, 20);
+      final bytes = Uint8List.fromList([8, 2, 5]);
+      mac.store.saveDay(
+        day,
+        (mood: 4, note: 'Saved'),
+        {},
+        attachments: [DayAttachment.create(AttachmentKind.ink, bytes)],
+      );
+      bool settled() => clients.every((peer) => peer.settled);
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(
+        () => phone.store.readBetween(day, day).isNotEmpty && settled(),
+      );
+      expect(net.attachmentConsent, isEmpty);
+      final enabling = mac.channel.setAttachmentsEnabled(true);
+      expect(mac.channel.sync.attachmentsEnabled, isTrue);
+      await enabling;
+      await _until(() => net.attachmentConsent.contains(mac.id) && settled());
+      expect(phone.store.readAttachments(day, day), isEmpty);
+      expect(mac.trust.supportsAttachments(phone.id), isFalse);
+      await phone.channel.setAttachmentsEnabled(true);
+      await _until(
+        () => phone.store.readAttachments(day, day).isNotEmpty && settled(),
+      );
+      final copy = phone.store.readAttachments(day, day)[day]!.single;
+      expect(phone.store.attachmentBytes(copy), bytes);
+      expect(mac.trust.supportsRelationships(phone.id), isFalse);
+      expect(mac.trust.supportsAttachments(phone.id), isTrue);
+      await phone.channel.disable();
+      expect(phone.channel.sync.attachmentsEnabled, isFalse);
+      expect(phone.trust.supportsAttachments(mac.id), isFalse);
+      await _until(() => !net.attachmentConsent.contains(phone.id));
+      await phone.channel.enable();
+      await _until(() => net.sockets.containsKey(phone.id) && settled());
+      expect(net.attachmentConsent, {mac.id});
+      expect(phone.channel.sync.attachmentsEnabled, isFalse);
+      expect(phone.store.attachmentBytes(copy), bytes);
+    }),
+  );
+
+  test(
+    'Opting out cancels queued attachment fragments and preserves the saved day',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2026, 12, 20);
+      final clip = Uint8List(96 * 1024);
+      for (final peer in clients) {
+        await peer.channel.enable();
+        await peer.channel.setAttachmentsEnabled(true);
+      }
+      await _until(
+        () =>
+            clients.every((peer) => peer.settled) &&
+            mac.trust.supportsAttachments(phone.id),
+      );
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      mac.store.saveDay(
+        day,
+        (mood: 3, note: 'Keep me'),
+        {},
+        attachments: [
+          DayAttachment.create(AttachmentKind.voice, clip, durationMs: 1800),
+        ],
+      );
+      await _until(() => mac.channel.sync.queuedCount == 4);
+      final queued = net.queue.keys.toSet();
+      final disabling = mac.channel.setAttachmentsEnabled(false);
+      expect(mac.channel.sync.attachmentsEnabled, isFalse);
+      expect(mac.trust.supportsAttachments(phone.id), isFalse);
+      await disabling;
+      await _until(
+        () =>
+            net.queue.length == 1 &&
+            mac.channel.sync.queuedCount == 1 &&
+            !mac.channel.sync.needsSettlement(phone.id),
+      );
+      expect(
+        net.outbound
+            .where((event) => event.$1 == 'supersede')
+            .map((event) => event.$2),
+        unorderedEquals(queued.difference(net.queue.keys.toSet())),
+      );
+      phone.channel.resume();
+      await _until(
+        () =>
+            phone.store.readBetween(day, day)[day]?.note == 'Keep me' &&
+            clients.every((peer) => peer.settled),
+      );
+      expect(phone.store.readAttachments(day, day), isEmpty);
+
+      mac.api.offline = true;
+      await mac.channel.setAttachmentsEnabled(true);
+      await _until(() => mac.channel.delivery.value == DeliveryState.retrying);
+      await mac.restoreOffline(reopenJournal: true);
+      expect(mac.channel.sync.attachmentsEnabled, isTrue);
+      expect(mac.trust.supportsAttachments(phone.id), isFalse);
+      expect(net.attachmentConsent, {phone.id});
+      mac.api.offline = false;
+      mac.channel.resume();
+      await _until(
+        () =>
+            phone.store.readAttachments(day, day).isNotEmpty &&
+            clients.every((peer) => peer.settled),
+      );
+      expect(net.attachmentConsent, {mac.id, phone.id});
+      final copy = phone.store.readAttachments(day, day)[day]!.single;
+      expect(copy.durationMs, 1800);
+      expect(phone.store.attachmentBytes(copy), clip);
+    }, persistFirst: true),
   );
 
   test(

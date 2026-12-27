@@ -35,6 +35,7 @@ part 'notes.dart';
 part 'plans.dart';
 part 'reminders.dart';
 part 'sync_app_rules.dart';
+part 'sync_attachments.dart';
 part 'sync_area_entries.dart';
 part 'sync_area_layout.dart';
 part 'sync_exchange_data.dart';

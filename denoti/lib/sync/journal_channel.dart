@@ -53,8 +53,10 @@ final class JournalChannel {
       supportsAlarms: trust.supportsAlarms,
       supportsCounter: trust.supportsCounter,
       supportsRelationships: trust.supportsRelationships,
+      supportsAttachments: trust.supportsAttachments,
       seal: trust.sealChange,
     );
+    _trust.setAttachmentsEnabled(sync.attachmentsEnabled);
     sync.revision.addListener(_changed);
     _status = ValueNotifier(_currentStatus);
     if (sync.enabled) resume();
@@ -130,14 +132,42 @@ final class JournalChannel {
     }
   }
 
+  Future<void> setAttachmentsEnabled(bool value) async {
+    _checkIdentity();
+    if (value == sync.attachmentsEnabled) return;
+    if (!sync.enabled) throw StateError('Enable journal sync first');
+    final restart = _running;
+    // Invalidate the old socket before a staged upload can finish.
+    pause();
+    try {
+      sync.setAttachmentsEnabled(value);
+      _trust.setAttachmentsEnabled(value);
+    } finally {
+      if (restart) resume();
+    }
+  }
+
   Future<void> disable() async {
     if (_closed) return;
+    final withdraw = sync.attachmentsEnabled;
     pause();
     await sync.disable();
     if (!_closed) {
+      _trust.setAttachmentsEnabled(false);
+      if (withdraw && _trust.trusted) unawaited(_withdrawAttachments());
       _issue = null;
       _delivery.value = DeliveryState.off;
       _publish();
+    }
+  }
+
+  Future<void> _withdrawAttachments() async {
+    try {
+      await _trust.refreshDevices();
+    } on AuthFailure {
+      // Local consent is already off. The next roster GET also withdraws it.
+    } on VaultFailure {
+      // Do not prompt for credentials to disable sync.
     }
   }
 
@@ -367,7 +397,9 @@ final class JournalChannel {
         // Only retry discovery once when a route comes online. Older
         // devices may never advertise the latest format.
         if (!_trust.supportsAlarms(route.deviceId) ||
-            !_trust.supportsRelationships(route.deviceId)) {
+            !_trust.supportsRelationships(route.deviceId) ||
+            (sync.attachmentsEnabled &&
+                !_trust.supportsAttachments(route.deviceId))) {
           _refresh = true;
           _schedule();
         }

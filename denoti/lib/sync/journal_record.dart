@@ -49,6 +49,7 @@ const journalFields = <String, Set<String>>{
   'counterSettings': {'enabled', 'emoji'},
   'counterValue': {'day', 'source', 'delta'},
   'relationshipLink': {'plan', 'slot', 'linked'},
+  'attachment': {'day', 'kind', 'media'},
 };
 
 const _invalid = FormatException('Invalid journal record');

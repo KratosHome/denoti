@@ -25,6 +25,7 @@ const _watchedTables = {
   'counterSettings': ['tracker_settings'],
   'counterValue': ['tracking'],
   'relationshipLink': ['plan_schedules', 'plan_days'],
+  'attachment': ['attachments', 'attachment_bytes'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -44,7 +45,8 @@ enum _PeerFeature {
   }),
   alarms('alarm', {'alarm'}),
   counter('counter', {'counterSettings'}),
-  relationships('relationship', {'counterValue', 'relationshipLink'});
+  relationships('relationship', {'counterValue', 'relationshipLink'}),
+  attachments('attachment', {'attachment'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -69,6 +71,8 @@ enum _PeerFeature {
     relationships =>
       counter.supported(sync, peer) &&
           sync._relationshipSupport?.call(peer) == true,
+    attachments =>
+      sync.attachmentsEnabled && sync._attachmentSupport?.call(peer) == true,
   };
 
   static _PeerFeature? forKind(String kind) =>
@@ -159,6 +163,7 @@ class _ExchangeData {
         PRIMARY KEY(scope,peer,transfer,position)
       ) WITHOUT ROWID;
     ''');
+    db.execute(_attachmentSyncSchema);
     for (final feature in _PeerFeature.values) {
       db.execute('''
       CREATE TABLE IF NOT EXISTS ${feature.targets}(
@@ -214,7 +219,7 @@ class _ExchangeData {
       '''
       INSERT INTO sync_items(scope,record_id,kind,local_id,payload,projection,removed,conflicted,priority)
       SELECT ?,record_id,kind,local_id,payload,projection,removed,conflicted,priority
-      FROM sync_items WHERE scope=?
+      FROM sync_items WHERE scope=? AND kind<>'attachment'
     ''',
       [scope, previous['scope']],
     );
@@ -272,6 +277,7 @@ class _ExchangeData {
         [owner.profileId, deviceId],
       );
       if (!enabled) return;
+      if (attachmentsAllowed) clearAttachmentTransfers();
       db.execute('DELETE FROM sync_consent WHERE scope=?', [scope]);
       cancel(null);
       owner._outbox.clear();
@@ -417,6 +423,7 @@ class _ExchangeData {
       'SELECT * FROM sync_items WHERE scope=? AND conflicted=1',
       [scope],
     )) {
+      if (row['kind'] == 'attachment' && !attachmentsAllowed) continue;
       final item = _item(row);
       for (final field in item.record.conflicts) {
         yield SyncConflict(
@@ -427,6 +434,7 @@ class _ExchangeData {
               : null,
           field: field,
           title: switch (item.record.kind) {
+            'attachment' => attachmentKey(item.values),
             'planAlert' ||
             'goalAlert' ||
             'relationshipLink' => alertTitle(item),
@@ -515,6 +523,7 @@ class _ExchangeData {
     for (final kind in _watchedTables.keys) {
       if ((changed & _bit(kind)) == 0) continue;
       if (only != null && !only.contains(kind)) continue;
+      if (kind == 'attachment' && !attachmentsAllowed) continue;
       final previous = {
         for (final r in db.select(
           'SELECT * FROM sync_items WHERE scope=? AND kind=? AND local_id IS NOT NULL',
@@ -544,6 +553,7 @@ class _ExchangeData {
         'counterSettings' => readCounterSettings(),
         'counterValue' => readCounterValues(previous.values),
         'relationshipLink' => readRelationshipLinks(),
+        'attachment' => readSavedAttachments(),
         _ => throw _badSnapshot,
       };
       for (final key in {...data.keys, ...previous.keys}) {
@@ -606,6 +616,7 @@ class _ExchangeData {
               if (old == null || old.values[e.key] != e.value) e.key: e.value,
         };
         if (old != null && patch.isEmpty && old.deleted == removed) continue;
+        if (kind == 'attachment' && removed) patch['media'] = null;
         if (inheritedAlertSlot(kind, old, patch) case final slot?) {
           inheritedAlerts.add(slot);
         }
@@ -643,6 +654,7 @@ class _ExchangeData {
             kind == 'goalVersion' ||
             kind == 'goalReward' ||
             kind == 'counterSettings' ||
+            kind == 'attachment' ||
             _PeerFeature.relationships.kinds.contains(kind) ||
             kind == 'journalReminder' ||
             kind == 'planAlert' ||
@@ -659,6 +671,11 @@ class _ExchangeData {
           patch,
           deleted: removed,
         );
+        if (kind == 'attachment' && old != null) {
+          retireStaleAttachmentPackets();
+          if (removed) old.values['media'] = null;
+          pruneAttachmentVariants(state);
+        }
         // If a public reminder moved into a private area, withdraw only
         // its former public data and detach the private local row.
         _save(
@@ -862,7 +879,10 @@ class _ExchangeData {
         }
         final id = job['record_id'] as String;
         final payload = job['payload'] as String;
-        final bytes = utf8.encode(payload);
+        final media = feature == _PeerFeature.attachments;
+        final bytes = media
+            ? attachmentWireBytes(JournalRecord.decode(payload))
+            : utf8.encode(payload);
         if (bytes.length > JournalRecord.maxBytes) {
           throw StateError('Journal item too large');
         }
@@ -873,7 +893,7 @@ class _ExchangeData {
           final raw = total == 1
               ? bytes
               : Uint8List.fromList([
-                  ...utf8.encode('D2/$transfer/$i/$total/'),
+                  ...utf8.encode('${media ? 'D3' : 'D2'}/$transfer/$i/$total/'),
                   ...Uint8List.sublistView(
                     bytes,
                     i * _chunkSize,
@@ -941,10 +961,12 @@ class _ExchangeData {
       return bytes;
     }
     final prefix = ascii.decode(bytes.take(55).toList(), allowInvalid: true);
-    final match = RegExp(r'^D2/([0-9a-f-]{36})/(\d{1,3})/(\d{1,3})/')
+    final media = prefix.startsWith('D3/');
+    if (media && !attachmentsAllowed) throw _badSnapshot;
+    final match = RegExp(r'^D[23]/([0-9a-f-]{36})/(\d{1,3})/(\d{1,3})/')
         .firstMatch(prefix);
     if (match == null || !isJournalId(match[1]!)) throw _badSnapshot;
-    final transfer = match[1]!;
+    final transfer = media ? 'D3/${match[1]}' : match[1]!;
     final index = int.parse(match[2]!);
     final total = int.parse(match[3]!);
     final data = Uint8List.sublistView(bytes, match.end);
@@ -1022,7 +1044,16 @@ class _ExchangeData {
       final payload = _assemble(peer, bytes);
       if (payload != null) {
         final encoded = utf8.decode(payload);
-        final incoming = JournalRecord.decode(encoded);
+        var incoming = JournalRecord.decode(encoded);
+        final attachment = incoming.kind == 'attachment';
+        if (bytes.first == 68 && (bytes[1] == 51) != attachment) {
+          throw _badSnapshot;
+        }
+        final files = <String, Uint8List>{};
+        if (attachment) {
+          if (!attachmentsAllowed) throw _badSnapshot;
+          incoming = unpackAttachment(incoming, files);
+        }
         _capture();
         if (incoming.kind == 'areaEntry' || incoming.kind == 'areaFields') {
           validateAreaChange(incoming);
@@ -1056,7 +1087,7 @@ class _ExchangeData {
                 true) &&
             (old.record.deleted || old.record.conflicting('deleted')) &&
             !incoming.deleted &&
-            result != encoded &&
+            result != (attachment ? incoming.encode() : encoded) &&
             _sharesHistory(old.record, incoming)) {
           db.execute(
             '''
@@ -1067,7 +1098,7 @@ class _ExchangeData {
           reply = db.updatedRows != 0;
         }
         if (old == null || old.record.encode() != result) {
-          _apply(merged, old, except: peer);
+          _apply(merged, old, except: peer, files: files);
           owner._outbox.recordExchange();
           applied = true;
         }
@@ -1087,7 +1118,12 @@ class _ExchangeData {
     return true;
   }
 
-  void _apply(JournalRecord state, _StoredItem? old, {String? except}) {
+  void _apply(
+    JournalRecord state,
+    _StoredItem? old, {
+    String? except,
+    Map<String, Uint8List> files = const {},
+  }) {
     final kind = state.kind;
     final key = old?.local;
     if (kind == 'areaOrder' && state.conflicting('order')) {
@@ -1130,6 +1166,7 @@ class _ExchangeData {
       'planAlert' || 'relationshipLink' => _planAlertKey(values),
       'counterValue' => _counterValueKey(values),
       'day' => values['day'],
+      'attachment' => attachmentKey(values),
       _ => null,
     };
     if (natural != null &&
@@ -1174,6 +1211,7 @@ class _ExchangeData {
       'subtask' => applySubtask(key, values, removed),
       'note' => applyNote(key, values, removed),
       'day' => applyDay(key, values, removed),
+      'attachment' => applyAttachment(state, values, removed, files),
       'timer' => applyTimer(key, values, removed),
       'appRule' => applyAppRule(state, removed),
       'areaFields' => applyAreaFields(key, values, removed),
@@ -1260,7 +1298,11 @@ class _ExchangeData {
           (throw StateError('Invalid version'));
       var next = old.record.edit(
         deviceId,
-        field == 'deleted' ? {} : {field: winner.value},
+        old.record.kind == 'attachment'
+            ? resolveAttachment(old.record, winner)
+            : field == 'deleted'
+            ? {}
+            : {field: winner.value},
         resolving: true,
         deleted: field == 'deleted' && winner.value == '1',
       );

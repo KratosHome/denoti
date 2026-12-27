@@ -448,6 +448,46 @@ test('relationship support requires the counter chain and preserves the +74 rost
   assert.deepEqual(await roster(1), [disabled]);
 });
 
+test('attachment opt-in is independent, trusted, revocable and invisible to +75 clients', async t => {
+  const { app, post } = await suite(t);
+  const optedIn = { 'x-denoti-attachments': 'v1' };
+  const legacy = {
+    'x-denoti-area-entries': 'v1', 'x-denoti-goals': 'v1', 'x-denoti-reminders': 'v1',
+    'x-denoti-alarms': 'v1', 'x-denoti-counter': 'v1', 'x-denoti-relationships': 'v1',
+  };
+  const roster = async (n: number, headers: Record<string, string> = optedIn) => {
+    const result = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(result.statusCode, 200);
+    return result.json().devices;
+  };
+  const entry = { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: true };
+  const enabled = { ...entry, attachments: true };
+  const disabled = { ...entry, attachments: false };
+  const compatible = { ...entry, areaEntries: true, goals: true, reminders: true,
+    alarms: true, counter: true, relationships: true };
+  assert.equal((await app.inject({ url: '/v1/trust', headers: optedIn })).statusCode, 401);
+  assert.deepEqual(await roster(2), [{ ...disabled, trusted: false }]);
+  assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+  assert.deepEqual(await roster(1), [disabled]);
+  assert.deepEqual(await roster(2), [enabled]);
+  assert.deepEqual(await roster(1), [enabled]);
+  assert.deepEqual(await roster(3), []);
+  assert.deepEqual(await roster(2, { ...legacy, ...optedIn }), [{ ...compatible, attachments: true }]);
+  assert.deepEqual(await roster(1, legacy), [compatible]);
+  assert.deepEqual(await roster(2, legacy), [compatible]);
+  assert.deepEqual(await roster(1, { ...legacy, ...optedIn }), [{ ...compatible, attachments: false }]);
+  const disabledHeaders: Record<string, string>[] = [{}, { 'x-denoti-attachments': 'v2' }];
+  for (const off of disabledHeaders) {
+    assert.deepEqual(await roster(2), [enabled]);
+    assert.deepEqual(await roster(2, off), [entry]);
+    assert.deepEqual(await roster(1), [disabled]);
+  }
+  assert.deepEqual(await roster(2), [enabled]);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  t.mock.timers.tick(30 * 24 * 60 * 60 * 1000 + 100);
+  assert.deepEqual(await roster(1), [disabled]);
+});
+
 test('only the trusted owner can approve the exact key or manage the profile', async t => {
   const { app, post, del } = await suite(t);
   assert.equal((await post('/v1/trust', { publicKey: target.publicKey }, bearer(2))).statusCode, 204);

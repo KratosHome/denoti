@@ -54,9 +54,11 @@ class WorkTimerButton extends StatelessWidget {
     required this.target,
     required this.title,
     this.areaId,
+    this.initialWork,
   });
 
   final JournalStore store;
+  final DayWorkSnapshot? initialWork;
   final WorkTarget target;
   final String title;
   final String? areaId;
@@ -117,6 +119,7 @@ class WorkTimerButton extends StatelessWidget {
   Widget build(BuildContext context) => _WorkClock(
     store: store,
     target: target,
+    initialWork: initialWork,
     builder: (timer, now) {
       final s = Strings.of(context);
       final palette = context.palette;
@@ -205,8 +208,10 @@ class _WorkClock extends StatefulWidget {
     required this.store,
     required this.target,
     required this.builder,
+    this.initialWork,
   });
   final JournalStore store;
+  final DayWorkSnapshot? initialWork;
   final WorkTarget target;
   final Widget Function(WorkTimer?, DateTime) builder;
 
@@ -224,7 +229,7 @@ class _WorkClockState extends State<_WorkClock> {
   void initState() {
     super.initState();
     widget.store.workRevision.addListener(_reload);
-    _read();
+    _read(widget.initialWork);
   }
 
   @override
@@ -251,8 +256,10 @@ class _WorkClockState extends State<_WorkClock> {
 
   void _reload() => setState(_read);
 
-  void _read() {
-    _timer = widget.store.workTimer(widget.target);
+  void _read([DayWorkSnapshot? initial]) {
+    _timer = initial != null && initial.matches(widget.store, widget.target.day)
+        ? initial.timer(widget.target)
+        : widget.store.workTimer(widget.target);
     _schedule();
   }
 

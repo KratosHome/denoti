@@ -1,8 +1,11 @@
 import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/sync/change.dart';
+import 'package:denoti/sync/journal_record.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -226,6 +229,137 @@ void main() {
     expect(_key('calendar-mark-${_date(today)}'), findsOneWidget);
     expect(find.text('Сонячно й тепло'), findsOneWidget);
   });
+
+  Future<(JournalSync, String, JournalRecord)> sharedDay() async {
+    final profile = SyncChange.uuid(), peer = SyncChange.uuid();
+    final sync = store.openSync(
+      profileId: profile,
+      deviceId: SyncChange.uuid(),
+      peers: () => [peer],
+      seal: (_, _, _) async => Uint8List(40),
+    );
+    addTearDown(sync.close);
+    final date = _date(today);
+    final initial = JournalRecord(
+      journalId(profile, 'day', date),
+      'day',
+      {},
+    ).edit(peer, {'day': date, 'mood': '3', 'note': 'Спільний запис'});
+    await sync.enable();
+    expect(
+      await sync.receive(peer, SyncChange.uuid(), initial.bytes()),
+      isTrue,
+    );
+    return (sync, peer, initial);
+  }
+
+  testWidgets(
+    'Sync preserves the focused local draft, selection and date while updating the saved day',
+    (t) async {
+      final (sync, peer, initial) = await sharedDay();
+      await open(t);
+      await t.fill('area-sport-duration', '1441');
+      await t.fill('day-note', 'Локальна чернетка');
+      final editor = t.widget<EditableText>(
+        find.descendant(
+          of: _key('day-note'),
+          matching: find.byType(EditableText),
+        ),
+      );
+      const selection = TextSelection(baseOffset: 1, extentOffset: 6);
+      editor.controller.selection = selection;
+      final incoming = initial.edit(peer, {'mood': '5', 'note': 'Із телефона'});
+      expect(
+        await sync.receive(peer, SyncChange.uuid(), incoming.bytes()),
+        isTrue,
+      );
+      t.widget<DayPage>(find.byType(DayPage)).onAreasChanged();
+      await t.pumpAndSettle();
+      expect(editor.focusNode.hasFocus, isTrue);
+      expect(editor.controller.selection, selection);
+      expect(t.input('day-note'), 'Локальна чернетка');
+      await t.choose('day-1');
+      expect(t.input('day-note'), isEmpty);
+      await t.choose('day-0');
+      expect(t.input('day-note'), 'Локальна чернетка');
+      expect(store.readBetween(today, today)[today], (
+        mood: 5,
+        note: 'Із телефона',
+      ));
+      await t.dayAction('discard-draft', confirm: true);
+      expect(t.input('day-note'), 'Із телефона');
+    },
+  );
+
+  testWidgets(
+    'An open editor follows a remote note without publishing its draft',
+    (t) async {
+      final (sync, peer, initial) = await sharedDay();
+      await open(t);
+      await t.fill('area-sport-duration', '1441');
+      await t.choose('mood-2');
+      final incoming = initial.edit(peer, {'note': 'Із телефона'});
+      expect(
+        await sync.receive(peer, SyncChange.uuid(), incoming.bytes()),
+        isTrue,
+      );
+      t.widget<DayPage>(find.byType(DayPage)).onAreasChanged();
+      await t.pumpAndSettle();
+      expect(t.input('day-note'), 'Із телефона');
+      expect(store.readDraft(today)!.entry, (mood: 2, note: 'Із телефона'));
+      expect(store.readBetween(today, today)[today], (
+        mood: 3,
+        note: 'Із телефона',
+      ));
+      await t.fill('area-sport-duration', '45');
+      expect(store.readBetween(today, today)[today], (
+        mood: 2,
+        note: 'Із телефона',
+      ));
+    },
+  );
+
+  for (final reopen in [true, false]) {
+    testWidgets(
+      'Correcting a local draft ${reopen ? 'after restart' : 'before the sync refresh'} keeps a resolved mood and the unfinished text',
+      (t) async {
+        final (sync, peer, initial) = await sharedDay();
+        await open(t);
+        await t.choose('mood-2');
+        await t.fill('area-sport-duration', '1441');
+        await t.fill('day-note', 'Локальна чернетка');
+        await t.reveal('area-sport-duration');
+        expect(store.readDraft(today)!.entry.note, 'Локальна чернетка');
+        final incoming = initial.edit(peer, {'mood': '5'});
+        expect(
+          await sync.receive(peer, SyncChange.uuid(), incoming.bytes()),
+          isTrue,
+        );
+        final conflict = sync.conflicts.single;
+        expect(conflict.field, 'mood');
+        final selected = conflict.variants.singleWhere(
+          (v) => v.deviceId == peer,
+        );
+        await sync.resolve(conflict, selected.operationId);
+        expect(sync.conflicts, isEmpty);
+        sync.close();
+        if (reopen) await restart(t);
+        expect(store.readBetween(today, today)[today], (
+          mood: 5,
+          note: 'Спільний запис',
+        ));
+        expect(t.input('day-note'), 'Локальна чернетка');
+        expect(t.input('area-sport-duration'), '1441');
+        await t.fill('area-sport-duration', '45');
+        await restart(t);
+        expect(store.readDraft(today), isNull);
+        expect(store.readBetween(today, today)[today], (
+          mood: 5,
+          note: 'Локальна чернетка',
+        ));
+      },
+    );
+  }
 
   testWidgets('Discard restores saved fields immediately and on reopening', (
     t,

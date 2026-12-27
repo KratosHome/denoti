@@ -17,6 +17,7 @@ String _noteText(String? value) {
 
 // Wire order depends on stable references, never a device's row IDs.
 String _linkSet(Iterable<Object> links) {
+  if (links.isEmpty) return '[]';
   final sorted = links.map(jsonEncode).toList()..sort();
   return '[${sorted.join(',')}]';
 }
@@ -43,28 +44,95 @@ List<Object?> _decodeLinks(String? value) {
   }
 }
 
-extension _SyncNotes on _ExchangeData {
-  Map<String, Map<String, String?>> readNotes() => {
-    for (final item in store.notes())
-      item.id.toString(): {
-        'title': item.title,
-        'body': item.body,
-        'pinned': item.pinned ? '1' : '0',
-        'days': _linkSet(item.links.days.map(JournalStore._key)),
-        'areas': _linkSet([
-          for (final area in item.links.areas)
-            if (area != 'cycle' && area != 'love') reference('area', area),
-        ]),
-        'tasks': _linkSet([
-          for (final link in item.links.tasks)
-            [
-              reference('plan', link.planId.toString()),
-              link.day == null ? null : JournalStore._key(link.day!),
-            ],
-        ]),
-      },
-  };
+// Only a small change set crosses isolates. A missing or stale result always
+// falls back to the ordinary transactional comparison, including deletions.
+typedef _NoteDelta = ({Map<String, JournalFields> notes, Set<String> ids});
 
+Future<_NoteDelta?> _scanNoteArchive(String path, String scope) async {
+  try {
+    return await Isolate.run(() {
+      final db = sqlite3.open(path, mode: OpenMode.readOnly);
+      try {
+        final notes = _noteProjections(db, scope);
+        final removed = <String>{};
+        for (final row in db.select(
+          "SELECT local_id,projection FROM sync_items WHERE scope=? AND kind='note' AND removed=0 AND local_id IS NOT NULL",
+          [scope],
+        )) {
+          final id = row['local_id'] as String;
+          final current = notes[id];
+          if (current == null) {
+            removed.add(id);
+          } else if (jsonEncode(current) == row['projection']) {
+            notes.remove(id);
+          }
+        }
+        if (notes.length + removed.length > 64) return null;
+        return (notes: notes, ids: {...notes.keys, ...removed});
+      } finally {
+        db.close();
+      }
+    }, debugName: 'Denoti note comparison');
+  } on Object {
+    // A busy reader, unsupported isolate or newly linked, unsynced plan
+    // must not prevent a regular sync. Never log database contents.
+    return null;
+  }
+}
+
+// Project stored calendar keys directly. Hydrating editor models here
+// would parse every linked day into local time just to format it again.
+Map<String, JournalFields> _noteProjections(Database db, String scope) {
+  final notes = db.select('SELECT id,title,body,pinned FROM notes');
+  if (notes.isEmpty) return {};
+
+  final days = <int, List<String>>{};
+  final areas = <int, List<String>>{};
+  final tasks = <int, List<List<String?>>>{};
+  final areaRefs = <String, String>{};
+  final planRefs = <int, String>{};
+  for (final row in db.select('SELECT note_id,day FROM note_days')) {
+    (days[row['note_id'] as int] ??= []).add(row['day'] as String);
+  }
+  for (final row in db.select(
+    "SELECT note_id,area_id FROM note_areas WHERE area_id NOT IN ('cycle','love')",
+  )) {
+    final id = row['area_id'] as String;
+    final ref = areaRefs.putIfAbsent(
+      id,
+      () => _wireReference(db, scope, 'area', id),
+    );
+    (areas[row['note_id'] as int] ??= []).add(ref);
+  }
+  // Use the same occurrence/series normalization as the note editor.
+  for (final row in db.select('SELECT $_taskLinkColumns FROM note_tasks')) {
+    final id = row['plan_id'] as int;
+    final ref = planRefs.putIfAbsent(
+      id,
+      () => _wireReference(db, scope, 'plan', '$id'),
+    );
+    (tasks[row['note_id'] as int] ??= []).add([
+      ref,
+      row['linked_day'] as String?,
+    ]);
+  }
+
+  final result = <String, JournalFields>{};
+  for (final row in notes) {
+    final id = row['id'] as int;
+    result['$id'] = {
+      'title': row['title'] as String,
+      'body': row['body'] as String,
+      'pinned': row['pinned'] == 1 ? '1' : '0',
+      'days': _linkSet(days[id] ?? const []),
+      'areas': _linkSet(areas[id] ?? const []),
+      'tasks': _linkSet(tasks[id] ?? const []),
+    };
+  }
+  return result;
+}
+
+extension _SyncNotes on _ExchangeData {
   String applyNote(String? localId, Map<String, String?> fields, bool deleted) {
     final id = localId == null ? null : int.parse(localId);
     final title = _noteText(fields['title']);
@@ -193,8 +261,22 @@ extension _SyncNotes on _ExchangeData {
       throw _invalidNoteChange;
     }
     final note = _noteText(fields['note']);
+    if (deleted && localId == null) return '';
+    final nextMood = deleted || mood == null ? null : int.parse(mood);
+    // Drafts are full snapshots. Update only fields inherited from the
+    // previous saved day so finishing a draft cannot undo a remote choice.
+    db.execute(
+      '''
+      UPDATE day_drafts SET
+        mood = CASE WHEN mood IS (SELECT mood FROM entries WHERE day=?1)
+                    THEN ?2 ELSE mood END,
+        note = CASE WHEN note = COALESCE((SELECT note FROM entries WHERE day=?1), '')
+                    THEN ?3 ELSE note END
+      WHERE day=?1
+      ''',
+      [key, nextMood, deleted ? '' : note],
+    );
     if (deleted) {
-      if (localId == null) return '';
       // Never call deleteDay here. Its cascades also clear local-only data.
       db.execute(
         '''
@@ -202,19 +284,14 @@ extension _SyncNotes on _ExchangeData {
           AND NOT EXISTS(SELECT 1 FROM area_entries WHERE day=?1)
           AND NOT EXISTS(SELECT 1 FROM attachments WHERE saved_day=?1)
       ''',
-        [localId],
+        [key],
       );
       if (db.updatedRows == 0) {
-        db.execute("UPDATE entries SET mood=NULL,note='' WHERE day=?", [
-          localId,
-        ]);
+        db.execute("UPDATE entries SET mood=NULL,note='' WHERE day=?", [key]);
       }
-      return localId;
+      return key;
     }
-    store._writeEntry(key, (
-      mood: mood == null ? null : int.parse(mood),
-      note: note,
-    ), false);
+    store._writeEntry(key, (mood: nextMood, note: note), false);
     return key;
   }
 }

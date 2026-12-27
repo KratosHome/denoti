@@ -116,17 +116,21 @@ class GoalSummaryCard extends StatelessWidget {
   }
 }
 
+typedef DayGoalData = ({List<WeeklyGoal>? goals, List<Area> areas});
+
 class DayGoalCard extends StatefulWidget {
   const DayGoalCard({
     super.key,
     required this.store,
     required this.day,
+    this.initial,
     this.revision,
     this.onGoals,
     this.onChanged,
   });
   final JournalStore store;
   final DateTime day;
+  final DayGoalData? initial;
   final Object? revision;
   final VoidCallback? onGoals, onChanged;
 
@@ -141,7 +145,7 @@ class _DayGoalCardState extends State<DayGoalCard> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(widget.initial);
   }
 
   @override
@@ -161,11 +165,18 @@ class _DayGoalCardState extends State<DayGoalCard> {
       ? DayGoalKind.work
       : null;
 
-  void _load() {
+  void _load([DayGoalData? initial]) {
     try {
-      final goals = widget.store.weeklyGoals(widget.day);
-      final visible = widget.store
-          .listAreas()
+      final data =
+          initial ??
+          (
+            goals: widget.store.weeklyGoals(widget.day),
+            areas: widget.store.listAreas(),
+          );
+      final goals = data.goals;
+      _goals = goals;
+      if (goals == null) return;
+      final visible = data.areas
           .where((a) => a.visible)
           .map((a) => a.id)
           .toSet();
@@ -175,7 +186,6 @@ class _DayGoalCardState extends State<DayGoalCard> {
               !goals.any((g) => _template(g) == k))
             k,
       ];
-      _goals = goals;
     } on Object {
       _goals = null;
     }

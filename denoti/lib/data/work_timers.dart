@@ -133,6 +133,83 @@ final class WorkTimer {
 
 typedef PlanTimerInterval = ({int planId, int from, int? to});
 
+/// Read-only data shared by the cards mounted across the first two day frames.
+/// Actions still read the live store, as do clocks after a work revision.
+final class DayWorkSnapshot {
+  DayWorkSnapshot.read(this._store, this._day, Iterable<int> planIds)
+    : _revision = _store.workRevision.value {
+    final date = JournalStore._key(_day);
+    final db = _store._db;
+    if (_store._hasAreaClosures) {
+      for (final row in db.select(
+        'SELECT area_id FROM area_closures WHERE day = ?',
+        [date],
+      )) {
+        _closed.add(row['area_id'] as String);
+      }
+    }
+    void readTimers(String where, List<Object> args) {
+      for (final row in db.select(
+        'SELECT * FROM work_timers WHERE $where',
+        args,
+      )) {
+        final timer = WorkTimer._read(row);
+        _timers[timer.target] = timer;
+      }
+    }
+
+    readTimers(
+      'day = ? AND area_id IN (SELECT id FROM areas WHERE removed = 0 AND visible = 1)',
+      [date],
+    );
+    // Bound the parameter count even for large imported schedules.
+    final ids = planIds.toList();
+    for (var offset = 0; offset < ids.length; offset += 400) {
+      final batch = ids.skip(offset).take(400).toList();
+      final filter =
+          "day = ? AND plan_id IN (${batch.map((_) => '?').join(',')})";
+      final args = [date, ...batch];
+      readTimers(filter, args);
+      final rows = db.select(
+        'SELECT * FROM plan_subtasks WHERE $filter ORDER BY id',
+        args,
+      );
+      if (rows.isEmpty) continue;
+      for (final row in rows) {
+        final task = PlanSubtask._read(row);
+        (_subtasks[task.planId] ??= []).add(task);
+      }
+      readTimers(
+        'subtask_id IN (SELECT id FROM plan_subtasks WHERE $filter)',
+        args,
+      );
+    }
+  }
+
+  final JournalStore _store;
+  final DateTime _day;
+  final int _revision;
+  final _closed = <String>{};
+  final _timers = <WorkTarget, WorkTimer>{};
+  final _subtasks = <int, List<PlanSubtask>>{};
+
+  // Subtask targets are uniquely identified by ID and have no day.
+  bool matches(JournalStore store, DateTime? day) =>
+      identical(_store, store) &&
+      _revision == store.workRevision.value &&
+      (day == null ||
+          (_day.year == day.year &&
+              _day.month == day.month &&
+              _day.day == day.day));
+
+  bool isClosed(String id) => _closed.contains(id);
+  WorkTimer? timer(WorkTarget target) => _timers[target];
+  List<PlanSubtask> subtasks(int id) {
+    final items = _subtasks[id];
+    return items == null ? const [] : UnmodifiableListView(items);
+  }
+}
+
 extension WorkStore on JournalStore {
   List<PlanTimerInterval> runningPlanTimers(DateTime now) => [
     for (final row in _db.select(

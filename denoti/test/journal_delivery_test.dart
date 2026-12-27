@@ -4,7 +4,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:denoti/build_info.dart';
+import 'package:denoti/data/alarm_schedule.dart';
 import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/data/notification_schedule.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_channel.dart';
@@ -457,6 +459,7 @@ class _Api extends TrustClient {
 class _Session extends TrustedSession {
   _Session({required super.api, required super.origin, required super.vault});
   bool failOnce = false;
+  void Function(String peer, String operation, Uint8List plaintext)? onSeal;
 
   @override
   Future<Uint8List> sealChange(
@@ -468,6 +471,7 @@ class _Session extends TrustedSession {
       failOnce = false;
       throw AuthFailure.unavailable;
     }
+    onSeal?.call(peerId, operationId, plaintext);
     return super.sealChange(peerId, operationId, plaintext);
   }
 }
@@ -589,6 +593,78 @@ Future<void> _withPeers(
 }
 
 void main() {
+  test(
+    'Three offline area orders survive restart and one choice preserves each private slot',
+    () => _withPeers(3, (net, clients) async {
+      final [mac, phone, tablet] = clients;
+      bool drained() =>
+          clients.every((p) => p.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      List<String> order(_Peer p) => [
+        for (final area in p.store.listAreas()) area.id,
+      ];
+      for (final p in clients) {
+        net.advertiseAreas(p);
+      }
+      await Future.wait(clients.map((p) => p.channel.enable()));
+      await _until(() => net.sockets.length == 3 && drained());
+      for (final p in clients) {
+        p.channel.pause();
+      }
+      await _until(() => net.sockets.isEmpty);
+      mac.store.moveArea('sleep', 0);
+      phone.store.moveArea('sport', 0);
+      tablet.store.moveArea('work', 3);
+      final slots = {for (final p in clients) p: order(p).indexOf('love')};
+      for (final p in clients) {
+        p.channel.resume();
+      }
+      await _until(
+        () =>
+            clients.every(
+              (p) =>
+                  p.channel.sync.conflicts.singleOrNull?.variants.length == 3,
+            ) &&
+            drained(),
+      );
+      for (final p in clients) {
+        final conflict = p.channel.sync.conflicts.single;
+        expect((conflict.kind, conflict.field), ('areaOrder', 'order'));
+        expect(
+          conflict.variants.map((v) => v.deviceId),
+          unorderedEquals(clients.map((c) => c.id)),
+        );
+        for (final v in conflict.variants) {
+          expect(
+            jsonDecode(v.value!),
+            unorderedEquals(['work', 'sport', 'sleep']),
+          );
+        }
+      }
+      mac.channel.pause();
+      await _until(() => !net.sockets.containsKey(mac.id));
+      await mac.restoreOffline(reopenJournal: true);
+      final conflict = mac.channel.sync.conflicts.single;
+      final choice = conflict.variants.singleWhere(
+        (v) => v.deviceId == phone.id,
+      );
+      await mac.channel.sync.resolve(conflict, choice.operationId);
+      await _until(
+        () =>
+            clients.every((p) => p.channel.sync.conflicts.isEmpty) && drained(),
+      );
+      for (final p in clients) {
+        expect(order(p).indexOf('love'), slots[p]);
+        expect(order(p).where((id) => id != 'love'), [
+          'sport',
+          'work',
+          'sleep',
+        ]);
+      }
+    }, persistFirst: true),
+  );
+
   test(
     'Same device IDs renegotiate support and drain encrypted area history in both directions',
     () => _withPeers(2, (net, clients) async {
@@ -761,6 +837,166 @@ void main() {
       expect(mac.channel.sync.conflicts, isEmpty);
       expect(phone.channel.sync.conflicts, isEmpty);
     }),
+  );
+
+  test(
+    'Four offline reminder edits and an alarm handoff survive a cold reconnect',
+    () => _withPeers(2, (net, clients) async {
+      final [phone, mac] = clients;
+      final day = DateTime(2026, 12, 21);
+      final once = Recurrence(unit: RepeatUnit.once);
+      bool settled() =>
+          clients.every((peer) => peer.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      PlanDraft task(int? lead) => PlanDraft(
+        title: 'Walk',
+        start: day,
+        minutes: 600,
+        notifyBefore: lead,
+      );
+      GoalRule goal(int minutes) => GoalRule(
+        name: 'Focus',
+        areaId: 'work',
+        target: 2,
+        weekdays: 1,
+        reminderMinutes: minutes,
+      );
+      ReminderDraft reminder(int minutes) => ReminderDraft(
+        title: 'Water',
+        start: day,
+        times: [minutes],
+        rule: once,
+      );
+      AlarmDraft alarm(int minutes) =>
+          AlarmDraft(title: 'Wake', start: day, minutes: minutes, rule: once);
+      List<PlannedAlert> alerts(_Peer peer) => plannedAlerts(
+        peer.store,
+        day,
+        journalBody: 'Journal',
+        goalBody: 'Goal',
+      );
+      List<(String, int)> today(_Peer peer) => [
+        for (final slot in alerts(peer))
+          if (slot.date.isBefore(DateTime(2026, 12, 22)))
+            (slot.body, slot.date.hour * 60 + slot.date.minute),
+      ];
+
+      for (final peer in clients) {
+        net.advertiseAreas(peer, goals: true, reminders: true, alarms: true);
+        await peer.channel.setCategories({
+          SyncCategory.areas,
+          SyncCategory.plans,
+          SyncCategory.goals,
+          SyncCategory.reminders,
+          SyncCategory.alarms,
+        });
+      }
+      mac.store
+        ..setJournalReminder(const JournalReminder(morning: true), sound: 'dew')
+        ..addReminder(reminder(540))
+        ..addPlan(task(10))
+        ..saveWeeklyGoal(day, goal(660));
+      final id = mac.store.addAlarm(alarm(420));
+      phone.store.setSound('alarm', 'tide');
+      await Future.wait(clients.map((peer) => peer.channel.enable()));
+      await _until(() => phone.store.alarms().isNotEmpty && settled());
+      expect(today(phone), [
+        ('Journal', 480),
+        ('Water', 540),
+        ('Walk', 590),
+        ('Goal', 660),
+      ]);
+      expect(plannedAlarms(mac.store, day).single['date'], [
+        2026,
+        12,
+        21,
+        7,
+        0,
+      ]);
+      expect(plannedAlarms(phone.store, day), isEmpty);
+
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      phone.store
+        ..setJournalReminder(const JournalReminder(noon: true), sound: 'silent')
+        ..updateReminder(phone.store.reminders().single.id, reminder(555))
+        ..updatePlan(
+          phone.store.plansBetween(day, day).single,
+          task(30),
+          onlyThis: false,
+        )
+        ..saveWeeklyGoal(
+          day,
+          goal(690),
+          id: phone.store.weeklyGoals(day).single.id,
+        );
+
+      // A receipt for the old time cannot release the newer handoff.
+      mac.store.updateAlarm(id, alarm(450));
+      final stale = mac.store.pendingAlarmCancellations;
+      mac.channel.sync.sendAlarmTo(phone.id, alarm(450), id: id);
+      mac.store.acknowledgeAlarmCancellations(stale);
+      expect(mac.store.alarmById(id)!.transferPending, isTrue);
+      expect(plannedAlarms(mac.store, day), isEmpty);
+      mac.store.acknowledgeAlarmCancellations(
+        mac.store.pendingAlarmCancellations,
+      );
+      await _until(() => mac.channel.sync.queuedCount == 1);
+      await phone.restoreOffline(reopenJournal: true);
+      await _until(
+        () =>
+            mac.store.journalReminder.noon &&
+            phone.store.alarms().single.ringOn == null &&
+            settled(),
+      );
+      for (final peer in clients) {
+        expect(today(peer), [
+          ('Water', 555),
+          ('Walk', 570),
+          ('Goal', 690),
+          ('Journal', 780),
+        ]);
+      }
+      expect(mac.store.soundFor('journal'), 'dew');
+      expect(phone.store.soundFor('journal'), 'silent');
+      expect(plannedAlarms(mac.store, day), isEmpty);
+      final slot = plannedAlarms(phone.store, day).single;
+      expect(slot['date'], [2026, 12, 21, 7, 30]);
+      expect(slot['sound'], 'tide');
+      phone.store.acknowledgeAlarmCancellations(
+        phone.store.pendingAlarmCancellations,
+      );
+
+      mac.store
+        ..setJournalReminder(const JournalReminder(), sound: 'dew')
+        ..pauseReminder(mac.store.reminders().single.id, true)
+        ..updatePlan(
+          mac.store.plansBetween(day, day).single,
+          task(null),
+          onlyThis: false,
+        )
+        ..endWeeklyGoal(day, mac.store.weeklyGoals(day).single.id);
+      await _until(() => !phone.store.journalReminder.enabled && settled());
+      for (final peer in clients) {
+        expect(alerts(peer), isEmpty);
+      }
+      expect(plannedAlarms(phone.store, day), [slot]);
+
+      // Losing the deletion ACK must not bring the phone alarm back.
+      final before = net.deliveries.length;
+      net.drop = _Drop.ack;
+      mac.store.removeAlarm(id);
+      await _until(() => phone.store.alarms().isEmpty && settled());
+      final attempts = net.deliveries.skip(before).toList();
+      expect(attempts, hasLength(2));
+      expect(attempts.first, attempts.last);
+      expect(phone.store.pendingAlarmCancellations.keys, [slot['id']]);
+      for (final peer in clients) {
+        expect(plannedAlarms(peer.store, day), isEmpty);
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }, persistFirst: true),
   );
 
   test(
@@ -1063,6 +1299,19 @@ void main() {
       final all = SyncCategory.values.toSet();
       final withoutDay = {...all}..remove(SyncCategory.day);
       bool settled() => clients.every((peer) => peer.settled);
+      // A stale roster can cause local sealing before the first refresh.
+      // Check what reached the relay, including anything the receiver ignored.
+      final dayPackets = <String, String>{};
+      Set<String> daySenders() =>
+          net.changes.map((id) => dayPackets[id]).nonNulls.toSet();
+      for (final client in clients) {
+        client.trust.onSeal = (_, operation, bytes) {
+          if (bytes.first == 0x7b &&
+              jsonDecode(utf8.decode(bytes))['kind'] == 'day') {
+            dayPackets[operation] = client.id;
+          }
+        };
+      }
       mac.store
         ..save(first, desktopDay)
         ..saveNote(
@@ -1085,6 +1334,7 @@ void main() {
       expect(phone.trust.categoriesFor(mac.id), 'v1');
       expect(mac.store.readBetween(first, second), {first: desktopDay});
       expect(phone.store.readBetween(first, second), {second: phoneDay});
+      expect(daySenders(), isEmpty);
       final socket = net.sockets[phone.id];
       await phone.channel.setCategories({...withoutDay});
       expect(phone.channel.sync.categoryToken, custom);
@@ -1101,6 +1351,7 @@ void main() {
             settled(),
       );
       expect(net.sockets[phone.id], isNot(same(socket)));
+      expect(daySenders(), {mac.id, phone.id});
       expect(net.attachmentConsent, isEmpty);
       for (final peer in clients) {
         expect(peer.channel.sync.conflicts, isEmpty);
@@ -1225,6 +1476,180 @@ void main() {
         expect(peer.channel.sync.conflicts, isEmpty);
       }
     }),
+  );
+
+  test(
+    'Changing empty alarms preserves an offline legacy queue and skips unrelated history',
+    () => _withPeers(3, (net, clients) async {
+      final [phone, mac, tablet] = clients;
+      // The offline tablet has not advertised category support.
+      net.categoryVersions.remove(tablet.id);
+      for (final peer in [phone, mac]) {
+        net.advertiseAreas(peer, goals: true, reminders: true, alarms: true);
+        await peer.channel.enable();
+      }
+      await _until(
+        () => net.sockets.length == 2 && phone.settled && mac.settled,
+      );
+      final first = DateTime(2026, 12, 1);
+      final last = DateTime(2026, 12, 8);
+      for (var i = 0; i < 8; i++) {
+        phone.store.save(first.add(Duration(days: i)), (
+          mood: 4,
+          note: 'Entry $i',
+        ));
+      }
+      bool synced() =>
+          phone.channel.sync.pendingFor(mac.id) == 0 &&
+          mac.channel.sync.pendingFor(phone.id) == 0 &&
+          net.queue.keys.every((op) => op.to == tablet.id) &&
+          net.receipts.isEmpty;
+      await _until(
+        () =>
+            mac.store.readBetween(first, last).length == 8 &&
+            phone.channel.sync.queuedCount == 8 &&
+            mac.channel.sync.queuedCount == 8 &&
+            synced(),
+      );
+      // Both online journals relay their copy to the absent third peer.
+      final backlog = Map.of(net.queue);
+      expect(backlog, hasLength(16));
+      // Packets created before +78 have no category index.
+      phone.db.execute('DELETE FROM sync_category_packets');
+      final controlPeers = <String>{};
+      final dataPeers = <String>{};
+      for (final peer in [phone, mac]) {
+        peer.trust.onSeal = (id, _, bytes) =>
+            (bytes.first == 0x43 ? controlPeers : dataPeers).add(id);
+      }
+      final all = SyncCategory.values.toSet();
+      for (final selection in [
+        all.difference({SyncCategory.alarms}),
+        all,
+      ]) {
+        net.outbound.clear();
+        controlPeers.clear();
+        await phone.channel.setCategories(selection);
+        final token = phone.channel.sync.categoryToken;
+        await _until(
+          () =>
+              mac.trust.categoriesFor(phone.id) == token &&
+              controlPeers.containsAll([phone.id, mac.id]) &&
+              synced(),
+        );
+        expect(net.queue, backlog);
+        // A reconnect may retry an existing operation with its original ID.
+        for (final (type, op) in net.outbound) {
+          if (op.to != tablet.id) continue;
+          expect(type, 'change');
+          expect(backlog, contains(op));
+        }
+        expect(dataPeers, isEmpty);
+      }
+      await tablet.channel.enable();
+      await _until(() => clients.every((p) => p.settled) && net.queue.isEmpty);
+      for (final peer in clients) {
+        expect(
+          peer.store.readBetween(first, last),
+          phone.store.readBetween(first, last),
+        );
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }, persistFirst: true),
+  );
+
+  test(
+    'Disabling plans after a lost queue confirmation withdraws the stale note edit across restart',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      const common = {
+        SyncCategory.areas,
+        SyncCategory.plans,
+        SyncCategory.notes,
+      };
+      const desktop = {...common, SyncCategory.day};
+      const mobile = {...common, SyncCategory.preferences};
+      bool settled() =>
+          clients.every((peer) => peer.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      await mac.channel.setCategories(desktop);
+      await phone.channel.setCategories(mobile);
+      final keep = mac.store.saveNote(
+        title: 'Keep',
+        body: 'Original',
+        links: const NoteLinks(),
+      );
+      final remove = phone.store.saveNote(
+        title: 'Remove',
+        body: 'Original',
+        links: const NoteLinks(),
+      );
+      await Future.wait(clients.map((peer) => peer.channel.enable()));
+      await _until(
+        () => clients.every((p) => p.store.notes().length == 2) && settled(),
+      );
+      final keepOnPhone = phone.store.notes(query: 'Keep').single.id;
+      final removeOnMac = mac.store.notes(query: 'Remove').single.id;
+      void edit(String body) => mac.store.saveNote(
+        id: keep.id,
+        title: keep.title,
+        body: body,
+        links: keep.links,
+      );
+
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      mac.api.offline = true;
+      net.drop = _Drop.queued;
+      edit('Interrupted');
+      await _until(
+        () =>
+            net.drop == null &&
+            mac.channel.delivery.value == DeliveryState.retrying,
+      );
+      final old = net.queue.keys.single;
+      expect(mac.channel.sync.queuedCount, 0);
+
+      // The relay has the edit, but the sender never saw its confirmation.
+      await mac.channel.setCategories({...desktop}..remove(SyncCategory.plans));
+      edit('Latest');
+      final day = DateTime(2026, 12, 26);
+      mac.store
+        ..deleteNote(removeOnMac)
+        ..save(day, (mood: 4, note: 'Desktop only'))
+        ..putArea(_reading);
+      mac.api.offline = false;
+      await mac.restoreOffline(reopenJournal: true);
+      expect(mac.channel.sync.categories, {
+        SyncCategory.areas,
+        SyncCategory.day,
+      });
+      await _until(() => net.outbound.contains(('supersede', old)));
+      phone.channel.resume();
+      await _until(() => phone.has('Reading') && settled());
+      expect(net.deliveries, isNot(contains(old.id)));
+      expect(phone.store.readBetween(day, day), isEmpty);
+      expect(phone.store.noteById(keepOnPhone)?.body, 'Original');
+      expect(phone.store.noteById(remove.id), isNotNull);
+
+      await mac.channel.setCategories(desktop);
+      await _until(
+        () =>
+            phone.store.noteById(keepOnPhone)?.body == 'Latest' &&
+            phone.store.noteById(remove.id) == null &&
+            settled(),
+      );
+      expect(mac.store.notes().single.id, keep.id);
+      expect(phone.store.notes().single.id, keepOnPhone);
+      expect(net.deliveries, isNot(contains(old.id)));
+      expect(phone.store.readBetween(day, day), isEmpty);
+      for (final peer in clients) {
+        expect(peer.store.notes().single.body, 'Latest');
+        expect(peer.channel.sync.conflicts, isEmpty);
+        expect(peer.channel.sync.queuedCount, 0);
+      }
+    }, persistFirst: true),
   );
 
   test(
@@ -1356,6 +1781,101 @@ void main() {
       final copy = phone.store.readAttachments(day, day)[day]!.single;
       expect(copy.durationMs, 1800);
       expect(phone.store.attachmentBytes(copy), clip);
+    }, persistFirst: true),
+  );
+
+  test(
+    'Mid-transfer opt-out survives restart and lets queued text pass before media resume',
+    () => _withPeers(2, (net, clients) async {
+      final [phone, mac] = clients;
+      final day = DateTime(2026, 12, 20);
+      final next = DateTime(2026, 12, 21);
+      final audio = Uint8List(70000)
+        ..first = 13
+        ..last = 97;
+      const dniDot = [0x44, 0x4e, 0x49, 1, 0, 4, 0, 0, 0, 1, 20, 0, 20, 0];
+      final ink = Uint8List.fromList(dniDot);
+      bool settled() => clients.every((peer) => peer.settled);
+      List<DayAttachment> files(_Peer peer) =>
+          peer.store.readAttachments(day, day)[day] ?? [];
+      for (final peer in clients) {
+        await peer.channel.enable();
+        await peer.channel.setAttachmentsEnabled(true);
+      }
+      await _until(
+        () =>
+            settled() &&
+            mac.trust.supportsAttachments(phone.id) &&
+            phone.trust.supportsAttachments(mac.id) &&
+            clients.every(
+              (p) => p.channel.delivery.value == DeliveryState.online,
+            ),
+      );
+
+      // Keep the recipient offline after it stores part 1 but loses the ACK.
+      phone.api.offline = true;
+      net.drop = _Drop.ack;
+      mac.store.saveDay(
+        day,
+        (mood: null, note: ''),
+        {},
+        attachments: [
+          DayAttachment.create(AttachmentKind.voice, audio, durationMs: 1800),
+        ],
+      );
+      await _until(() => net.drop == null && mac.channel.sync.queuedCount == 2);
+      final parts = net.queue.keys.toList();
+      expect(parts, hasLength(2));
+      expect(phone.db.select('SELECT 1 FROM sync_parts'), hasLength(1));
+      expect(files(phone), isEmpty);
+      mac.store.save(next, (mood: 3, note: 'After the clip'));
+      await _until(() => mac.channel.sync.queuedCount == 3);
+      mac.channel.pause();
+      await _until(() => net.sockets.isEmpty);
+      phone.channel.pause();
+      await phone.channel.setAttachmentsEnabled(false);
+      phone.api.offline = false;
+      await phone.restoreOffline(reopenJournal: true);
+      expect(phone.channel.sync.attachmentsEnabled, isFalse);
+      await _until(() => net.deliveries.contains(parts.last.id));
+      expect(net.attachmentConsent, {mac.id});
+      expect(net.receipts, contains(parts.first));
+      expect(net.queue, contains(parts.last));
+      expect(files(phone), isEmpty);
+
+      mac.channel.resume();
+      await _until(
+        () =>
+            phone.store.readBetween(next, next)[next]?.note ==
+                'After the clip' &&
+            settled(),
+      );
+      expect(net.outbound, contains(('supersede', parts.last)));
+      expect(phone.db.select('SELECT 1 FROM sync_parts'), isEmpty);
+      expect(files(phone), isEmpty);
+      expect(mac.trust.supportsAttachments(phone.id), isFalse);
+
+      phone.store.saveDay(
+        day,
+        (mood: null, note: ''),
+        {},
+        attachments: [DayAttachment.create(AttachmentKind.ink, ink)],
+      );
+      await phone.channel.setAttachmentsEnabled(true);
+      await _until(
+        () => clients.every((peer) => files(peer).length == 2) && settled(),
+      );
+      expect(net.attachmentConsent, {mac.id, phone.id});
+      for (final peer in clients) {
+        final byKind = {for (final file in files(peer)) file.kind: file};
+        final voice = byKind[AttachmentKind.voice]!;
+        expect(voice.durationMs, 1800);
+        expect(peer.store.attachmentBytes(voice), audio);
+        expect(peer.store.attachmentBytes(byKind[AttachmentKind.ink]!), ink);
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+      expect(net.queue, isEmpty);
+      expect(net.receipts, isEmpty);
     }, persistFirst: true),
   );
 
@@ -1628,6 +2148,104 @@ void main() {
       await _until(() => receiver.has('Latest'));
       expect(net.deliveries, [replacement.id]);
       expect(receiver.channel.sync.conflicts, isEmpty);
+    }, persistFirst: true),
+  );
+
+  test(
+    'One task merges offline edits and keeps a title choice across restart and lost ACK',
+    () => _withPeers(2, (net, clients) async {
+      final [phone, mac] = clients;
+      final day = DateTime(2026, 12, 21);
+      PlanDraft task(String title, int minutes) =>
+          PlanDraft(title: title, start: day, minutes: minutes);
+      PlanOccurrence current(_Peer peer) =>
+          peer.store.plansBetween(day, day).single;
+      bool settled() =>
+          clients.every((peer) => peer.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      Future<void> disconnectPhone() async {
+        phone.channel.pause();
+        await _until(() => !net.sockets.containsKey(phone.id));
+      }
+
+      final macId = mac.store.addPlan(task('Walk', 540));
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(
+        () => phone.store.plansBetween(day, day).isNotEmpty && settled(),
+      );
+      final phoneId = current(phone).id;
+
+      await disconnectPhone();
+      mac.store.updatePlan(current(mac), task('Park', 540), onlyThis: false);
+      phone.store.updatePlan(
+        current(phone),
+        task('Walk', 600),
+        onlyThis: false,
+      );
+      await _until(() => mac.channel.sync.queuedCount == 1);
+      phone.channel.resume();
+      await _until(
+        () =>
+            current(mac).plan.minutes == 600 &&
+            current(phone).plan.title == 'Park' &&
+            settled(),
+      );
+      for (final peer in clients) {
+        final plan = current(peer).plan;
+        expect((plan.title, plan.minutes), ('Park', 600));
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+
+      await disconnectPhone();
+      mac.store.updatePlan(current(mac), task('Lake', 600), onlyThis: false);
+      phone.store.updatePlan(
+        current(phone),
+        task('Hill', 600),
+        onlyThis: false,
+      );
+      await _until(() => mac.channel.sync.queuedCount == 1);
+      await phone.restoreOffline(reopenJournal: true);
+      await _until(
+        () =>
+            clients.every((peer) => peer.channel.sync.conflicts.isNotEmpty) &&
+            settled(),
+      );
+      final conflict = phone.channel.sync.conflicts.single;
+      for (final peer in clients) {
+        final choice = peer.channel.sync.conflicts.single;
+        expect(choice.recordId, conflict.recordId);
+        expect((choice.kind, choice.field), ('plan', 'title'));
+        expect(
+          choice.variants.map((v) => (v.deviceId, v.value)),
+          unorderedEquals([(mac.id, 'Lake'), (phone.id, 'Hill')]),
+        );
+      }
+
+      await disconnectPhone();
+      final winner = conflict.variants.singleWhere((v) => v.deviceId == mac.id);
+      await phone.channel.sync.resolve(conflict, winner.operationId);
+      expect(phone.channel.sync.conflicts, isEmpty);
+      expect(current(phone).plan.title, 'Lake');
+      expect(mac.channel.sync.conflicts, hasLength(1));
+      final before = net.deliveries.length;
+      net.drop = _Drop.ack;
+      await phone.restoreOffline(reopenJournal: true);
+      await _until(() => mac.channel.sync.conflicts.isEmpty && settled());
+      final attempts = net.deliveries.skip(before).toList();
+      expect(attempts, hasLength(2));
+      expect(attempts.first, attempts.last);
+      expect(net.settled.where((id) => id == attempts.first), hasLength(1));
+      for (final (peer, id) in [(mac, macId), (phone, phoneId)]) {
+        final item = current(peer);
+        expect(
+          (item.id, item.plan.title, item.plan.minutes),
+          (id, 'Lake', 600),
+        );
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
     }, persistFirst: true),
   );
 
@@ -2499,6 +3117,100 @@ void main() {
       expect(sender.channel.status.value.issue, isNull);
       expect(sender.api.rotations, 1);
     }),
+  );
+
+  test(
+    'A revised goal counts walks from both peers after restart and keeps its completed week',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final monday = DateTime(2026, 12, 7);
+      final tuesday = DateTime(2026, 12, 8);
+      final wednesday = DateTime(2026, 12, 9);
+      final next = DateTime(2026, 12, 14);
+      bool settled() =>
+          clients.every((peer) => peer.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      void walk(_Peer peer, DateTime day, int minutes) {
+        peer.store.saveDay(
+          day,
+          (mood: null, note: ''),
+          {
+            'sport': AreaEntry(
+              scale: AreaScale.faces,
+              walk: true,
+              duration: minutes,
+            ),
+          },
+        );
+      }
+
+      for (final peer in clients) {
+        net.advertiseAreas(peer, goals: true);
+        await peer.channel.setCategories({
+          SyncCategory.areas,
+          SyncCategory.entries,
+          SyncCategory.goals,
+        });
+        await peer.channel.enable();
+      }
+      final macId = mac.store.saveWeeklyGoal(
+        monday,
+        const GoalRule(name: 'Walk', areaId: 'sport', target: 3, minimum: 20),
+      );
+      walk(mac, monday, 25);
+      await _until(
+        () =>
+            phone.store.weeklyGoals(monday).singleOrNull?.minutes == 25 &&
+            settled(),
+      );
+      final phoneId = phone.store.weeklyGoals(monday).single.id;
+      phone.store.saveWeeklyGoal(
+        monday,
+        const GoalRule(name: 'Walk', areaId: 'sport', target: 2, minimum: 30),
+        id: phoneId,
+      );
+      await _until(
+        () =>
+            mac.store.weeklyGoals(monday).single.rule.minimum == 30 &&
+            settled(),
+      );
+      for (final peer in clients) {
+        expect(peer.store.weeklyGoals(monday).single.entries, isEmpty);
+        expect(peer.store.goalReward, isNull);
+      }
+
+      mac.channel.pause();
+      await _until(() => !net.sockets.containsKey(mac.id));
+      walk(phone, tuesday, 30);
+      walk(mac, wednesday, 45);
+      await _until(() => phone.channel.sync.queuedCount > 0);
+      for (final peer in clients) {
+        expect(peer.store.weeklyGoals(monday).single.complete, isFalse);
+      }
+      await mac.restoreOffline(reopenJournal: true);
+      await _until(
+        () =>
+            clients.every((peer) => peer.store.goalReward != null) && settled(),
+      );
+      mac.store.endWeeklyGoal(next, macId);
+      await _until(() => phone.store.weeklyGoals(next).isEmpty && settled());
+      for (final (peer, id) in [(mac, macId), (phone, phoneId)]) {
+        final goal = peer.store.weeklyGoals(monday).single;
+        expect(goal.id, id);
+        expect(goal.rule.target, 2);
+        expect(goal.entries.keys, unorderedEquals([tuesday, wednesday]));
+        expect(goal.minutes, 75);
+        expect(goal.complete, isTrue);
+        expect(peer.store.goalReward, (id: id, monday: monday));
+        expect(peer.store.weeklyGoals(next), isEmpty);
+        expect(
+          peer.store.weeklyGoals(next, includeEnded: true).single.ended,
+          isTrue,
+        );
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }, persistFirst: true),
   );
 
   test(

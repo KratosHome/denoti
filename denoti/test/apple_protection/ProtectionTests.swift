@@ -78,6 +78,7 @@ func SecItemDelete(_ query: CFDictionary) -> OSStatus {
   return errSecSuccess
 }
 final class LAContext {
+  static var capabilityChecks = 0
   var interactionNotAllowed = false
   var biometryType: LABiometryType { bioType }
   var evaluatedPolicyDomainState: Data? { bioHash }
@@ -88,6 +89,7 @@ final class LAContext {
   var invalidated = false
   func invalidate() { invalidated = true }
   func canEvaluatePolicy(_ policy: LAPolicy, error: UnsafeMutableRawPointer?) -> Bool {
+    Self.capabilityChecks += 1
     return available
   }
   @MainActor func evaluatePolicy(_ policy: LAPolicy, localizedReason: String) async throws -> Bool {
@@ -204,11 +206,15 @@ struct LocalTests {
     let args = ["password": password]
     let wrong = ["password": "incorrect"]
     let reason = ["reason": "test"]
+    let checks = LAContext.capabilityChecks
     var s = await d.call("status")
     precondition(s["enabled"] as? Bool == false)
+    precondition(s["kind"] as? String == "none" && s["biometric"] as? Bool == false)
+    precondition(LAContext.capabilityChecks == checks)
     _ = await d.call("create", ["password": "short"], failure: "weak")
     s = await d.call("create", args)
     precondition(s["enabled"] as? Bool == true)
+    precondition(s["kind"] as? String == "face" && LAContext.capabilityChecks == checks + 1)
     guard let saved = keychainData else { fatalError() }
     let rec = try PropertyListSerialization.propertyList(from: saved, format: nil) as! [String: Any]
     precondition(rec["salt"] as? Data == Data(repeating: 42, count: 16))

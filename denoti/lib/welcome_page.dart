@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'build_info.dart';
 import 'l10n/generated/strings.dart';
+import 'startup_trace.dart';
 import 'ui/app_theme.dart';
 import 'ui/languages.dart';
 import 'ui/native_services.dart';
@@ -13,8 +14,43 @@ class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key, required this.onStart});
   final VoidCallback onStart;
 
+  static bool _wide(Size size) => size.width >= 780 && size.width > size.height;
+
+  static double _height(Size size, EdgeInsets padding) {
+    final top = math.max(padding.top + 8, size.height < 755 ? 50.0 : 60.0);
+    return math.max(
+      top + (size.width < 500 ? 110 : 94),
+      (size.height * (size.height - padding.bottom < 840 ? .265 : .302)).clamp(
+        152.0,
+        344.0,
+      ),
+    );
+  }
+
+  // Use the same cache key while the protection check is still in progress.
+  static ImageProvider artwork(AppPalette palette, MediaQueryData view) {
+    final size = view.size;
+    final wide = _wide(size);
+    final width = size.width * (wide ? .48 : .68);
+    final height = wide ? size.height : _height(size, view.padding);
+    final pixels =
+        math.max(width, height * 1343 / 1920) * view.devicePixelRatio;
+    final cacheWidth = switch (pixels) {
+      <= 540 => 540,
+      <= 810 => 810,
+      <= 1080 => 1080,
+      _ => null,
+    };
+    return ResizeImage.resizeIfNeeded(
+      cacheWidth,
+      null,
+      AssetImage(palette.welcomeAsset),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    startupTrace?.afterFrame(context, StartupEvent.welcomeFrame);
     // Rotation can replace both panels while their routes are open.
     void language() => chooseLanguage(context);
     void storage() => showStorage(context, onStart);
@@ -24,7 +60,7 @@ class WelcomePage extends StatelessWidget {
         builder: (context, box) {
           final width = box.maxWidth, height = box.maxHeight;
           final padding = MediaQuery.paddingOf(context);
-          final wide = width >= 780 && width > height;
+          final wide = _wide(box.biggest);
           final compact = height < 755;
           final stackLanguage = width < 500;
           final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -33,13 +69,7 @@ class WelcomePage extends StatelessWidget {
               : (width * .051).clamp(18.0, 36.0);
           final top = math.max(padding.top + 8, compact ? 50.0 : 60.0);
           final availableHeight = height - padding.bottom;
-          final imageHeight = math.max(
-            top + (stackLanguage ? 110 : 94),
-            (height * (availableHeight < 840 ? .265 : .302)).clamp(
-              152.0,
-              344.0,
-            ),
-          );
+          final imageHeight = _height(box.biggest, padding);
           Widget inset(Widget child) => SafeArea(
             top: false,
             bottom: false,
@@ -99,7 +129,12 @@ class WelcomePage extends StatelessWidget {
                 child: inset(
                   JournalButton(
                     text: Strings.of(context).start,
-                    onTap: onStart,
+                    onTap: startupTrace == null
+                        ? onStart
+                        : () {
+                            startupTrace?.mark(StartupEvent.startTap);
+                            onStart();
+                          },
                   ),
                 ),
               ),
@@ -156,6 +191,7 @@ class _Scene extends StatelessWidget {
           borderRadius: BorderRadius.circular(wide ? 14 : 11),
           child: Image.asset(
             'assets/icon.png',
+            cacheWidth: 512,
             width: wide ? 52 : 44,
             excludeFromSemantics: true,
           ),
@@ -220,26 +256,22 @@ class _Scene extends StatelessWidget {
         FractionallySizedBox(
           alignment: AlignmentDirectional.centerEnd,
           widthFactor: wide ? 1 : .68,
-          child: LayoutBuilder(
-            builder: (context, bounds) {
-              // Decode only the active portrait, reusing sizes between resizes.
-              final pixels =
-                  math.max(bounds.maxWidth, bounds.maxHeight * 1343 / 1920) *
-                  MediaQuery.devicePixelRatioOf(context);
-              final palette = context.palette;
-              return Image.asset(
-                palette.welcomeAsset,
-                cacheWidth: switch (pixels) {
-                  <= 540 => 540,
-                  <= 810 => 810,
-                  <= 1080 => 1080,
-                  _ => null,
-                },
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-                errorBuilder: (_, _, _) => ColoredBox(color: palette.sky),
-              );
-            },
+          child: Image(
+            image: WelcomePage.artwork(context.palette, MediaQuery.of(context)),
+            frameBuilder: startupTrace == null
+                ? null
+                : (context, child, frame, _) {
+                    if (frame != null) {
+                      startupTrace?.afterFrame(
+                        context,
+                        StartupEvent.coverFrame,
+                      );
+                    }
+                    return child;
+                  },
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
+            errorBuilder: (_, _, _) => ColoredBox(color: context.palette.sky),
           ),
         ),
         if (!wide)

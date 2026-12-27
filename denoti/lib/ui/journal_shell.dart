@@ -15,10 +15,10 @@ import 'account_page.dart';
 import 'alerts.dart';
 import 'alarm_session.dart';
 import 'app_time_page.dart';
-import 'journal_clock.dart';
 import 'goals.dart';
 import 'holiday_preview.dart';
 import 'insights.dart';
+import 'journal_clock.dart';
 import 'native_services.dart';
 import 'notes_page.dart';
 import 'plans_page.dart';
@@ -36,9 +36,11 @@ class JournalShell extends StatefulWidget {
     super.key,
     required this.store,
     this.repeatWelcome = false,
+    this.createAccount = AccountSession.configured,
   });
   final bool repeatWelcome;
   final JournalStore store;
+  final AccountSession Function() createAccount;
 
   @override
   State<JournalShell> createState() => _JournalShellState();
@@ -46,11 +48,14 @@ class JournalShell extends StatefulWidget {
 
 class _JournalShellState extends State<JournalShell>
     with WidgetsBindingObserver {
-  final _account = AccountSession.configured();
+  AccountSession? _account;
+  bool _firstFrameDone = false;
   final _plans = GlobalKey<PlansPageState>();
   final _dayScroll = ScrollController();
   _Tab tab = _Tab.day;
-  bool _visitedNotes = false;
+  final _visited = <_Tab>{};
+  DateTime? _initialTaskDay;
+  bool _initialReminders = false;
   late bool _welcome = widget.repeatWelcome;
   int revision = 0, areaRevision = 0;
   bool showCalendar = false;
@@ -110,8 +115,7 @@ class _JournalShellState extends State<JournalShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _account.onIncoming = _remoteChanges;
-    _account.syncChanges.addListener(_accountChanged);
+    unawaited(_startDelivery());
     syncEditors(widget.store).addListener(_checkDelivery);
     _updateDay();
     if (defaultTargetPlatform == TargetPlatform.macOS) {
@@ -151,7 +155,7 @@ class _JournalShellState extends State<JournalShell>
 
   @override
   void dispose() {
-    _account.syncChanges.removeListener(_accountChanged);
+    _account?.syncChanges.removeListener(_accountChanged);
     _ruleTimer?.cancel();
     _usageTimers?.dispose();
     _desktopUsage?.dispose();
@@ -167,7 +171,7 @@ class _JournalShellState extends State<JournalShell>
     _incoming?.cancel();
     _protection?.removeListener(_checkDelivery);
     syncEditors(widget.store).removeListener(_checkDelivery);
-    _account.dispose();
+    _account?.dispose();
     _dayClock.dispose();
     _dayScroll.dispose();
     super.dispose();
@@ -179,11 +183,13 @@ class _JournalShellState extends State<JournalShell>
     _checkDelivery();
     if (state == AppLifecycleState.resumed) {
       // Retry an interrupted startup without restarting a healthy channel.
-      if (wasAllowed &&
+      final account = _account;
+      if (account != null &&
+          wasAllowed &&
           _canDeliver == true &&
-          _account.restoreIssue != null &&
-          _account.syncChannel == null) {
-        _account.resume(widget.store);
+          account.restoreIssue != null &&
+          account.syncChannel == null) {
+        account.resume(widget.store);
       }
       _updateDay();
       _usageTimers?.refresh();
@@ -200,16 +206,30 @@ class _JournalShellState extends State<JournalShell>
     AppLifecycleState.paused || AppLifecycleState.detached => false,
   };
 
+  Future<void> _startDelivery() async {
+    // Let the welcome or day frame and pending notification callbacks go first.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    _firstFrameDone = true;
+    _checkDelivery();
+  }
+
+  AccountSession _createAccount() => widget.createAccount()
+    ..onIncoming = _remoteChanges
+    ..syncChanges.addListener(_accountChanged);
+
   void _checkDelivery() {
+    if (!_firstFrameDone || (_account == null && _blocked)) return;
     final allowed =
         _canRun && !_blocked && syncEditors(widget.store).value == 0;
     if (_canDeliver == allowed) return;
     _canDeliver = allowed;
+    final account = _account ??= _createAccount();
     if (allowed) {
-      _account.resume(widget.store);
+      account.resume(widget.store);
       _scheduleRules();
     } else {
-      _account.pause();
+      account.pause();
     }
   }
 
@@ -219,7 +239,7 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _scheduleRules() {
-    if (_canDeliver != true || _account.syncChannel?.sync.enabled != true) {
+    if (_canDeliver != true || _account?.syncChannel?.sync.enabled != true) {
       return;
     }
     _ruleTimer ??= Timer(const Duration(milliseconds: 150), () async {
@@ -229,13 +249,13 @@ class _JournalShellState extends State<JournalShell>
         _scheduleRules();
         return;
       }
-      final sync = _account.syncChannel?.sync;
+      final sync = _account?.syncChannel?.sync;
       if (sync == null || !sync.enabled) return;
       _applyingRules = true;
       bool active() =>
           mounted &&
           _canDeliver == true &&
-          identical(sync, _account.syncChannel?.sync);
+          identical(sync, _account?.syncChannel?.sync);
       try {
         if (await applyAppRules(
               sync,
@@ -305,7 +325,7 @@ class _JournalShellState extends State<JournalShell>
           if (value is String) _pendingTap = value;
         }
         if (!_canNavigate || _checkTap) return;
-        // Mount the task lists before routing a cold notification tap.
+        // Mount the journal before routing a cold notification tap.
         // The finally block schedules another frame for the pending tap.
         if (_welcome && _pendingTap != null) {
           setState(() => _welcome = false);
@@ -360,7 +380,13 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _showTask(DateTime day, int? id, {String? tap}) {
-    if (_plans.currentState?.showTasks(day) != true) return;
+    final plans = _plans.currentState;
+    if (plans == null) {
+      _initialTaskDay = day;
+      _initialReminders = false;
+    } else if (!plans.showTasks(day)) {
+      return;
+    }
     _selectTab(_Tab.plans);
     if (id != null) {
       _openAfterTabChange(tap, (plans) => plans.openTask(day, id));
@@ -402,7 +428,13 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _showReminders() {
-    _plans.currentState?.showReminders();
+    final plans = _plans.currentState;
+    if (plans == null) {
+      _initialTaskDay = null;
+      _initialReminders = true;
+    } else {
+      plans.showReminders();
+    }
     _selectTab(_Tab.plans);
   }
 
@@ -488,7 +520,7 @@ class _JournalShellState extends State<JournalShell>
     ScaffoldMessenger.of(context).clearSnackBars();
     setState(() {
       tab = next;
-      if (next == _Tab.notes) _visitedNotes = true;
+      _visited.add(next);
     });
   }
 
@@ -538,6 +570,7 @@ class _JournalShellState extends State<JournalShell>
       );
     }
     final store = widget.store;
+    final account = _account;
     final s = Strings.of(context);
     // Scaffold consumes the bottom inset before laying out its body. Read it
     // once here and leave the journal in place behind a sheet or editor.
@@ -572,16 +605,21 @@ class _JournalShellState extends State<JournalShell>
                     areaRevision: areaRevision,
                     onAreasChanged: _areasChanged,
                   ),
-                  PlansPage(
-                    key: _plans,
-                    alarmSync: _account.syncChannel?.sync,
-                    alarmPeers: _account.alarmPeers,
-                    active: tab == _Tab.plans,
-                    store: store,
-                    today: today,
-                    areaRevision: areaRevision,
-                  ),
-                  if (_visitedNotes)
+                  if (_visited.contains(_Tab.plans))
+                    PlansPage(
+                      key: _plans,
+                      initialTaskDay: _initialTaskDay,
+                      initialReminders: _initialReminders,
+                      alarmSync: account?.syncChannel?.sync,
+                      alarmPeers: account?.alarmPeers ?? const {},
+                      active: tab == _Tab.plans,
+                      store: store,
+                      today: today,
+                      areaRevision: areaRevision,
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  if (_visited.contains(_Tab.notes))
                     NotesPage(
                       store: store,
                       active: tab == _Tab.notes,
@@ -589,34 +627,37 @@ class _JournalShellState extends State<JournalShell>
                     )
                   else
                     const SizedBox.shrink(),
-                  StatsPage(
-                    active: tab == _Tab.stats,
-                    showCalendar: showCalendar,
-                    onViewChanged: (calendar) =>
-                        setState(() => showCalendar = calendar),
-                    store: store,
-                    today: today,
-                    onEdit: _edit,
-                    onGoals: _openGoals,
-                    onGoalsChanged: _goalsChanged,
-                    onGoal: (id) => _openGoals(focusId: id),
-                    revision: revision,
-                  ),
+                  if (_visited.contains(_Tab.stats))
+                    StatsPage(
+                      active: tab == _Tab.stats,
+                      showCalendar: showCalendar,
+                      onViewChanged: (calendar) =>
+                          setState(() => showCalendar = calendar),
+                      store: store,
+                      today: today,
+                      onEdit: _edit,
+                      onGoals: _openGoals,
+                      onGoalsChanged: _goalsChanged,
+                      onGoal: (id) => _openGoals(focusId: id),
+                      revision: revision,
+                    )
+                  else
+                    const SizedBox.shrink(),
                   if (tab == _Tab.apps)
                     AppTimePage(
                       store: store,
                       desktopUsage: _desktopUsage,
-                      sync: _account.syncChannel?.sync,
-                      syncConfigured: _account.client != null,
+                      sync: account?.syncChannel?.sync,
+                      syncConfigured: account?.client != null,
                       ruleRevision: _ruleRevision,
                       today: today,
                       onTasks: () => _showTask(today, null),
                     )
                   else
                     const SizedBox.shrink(),
-                  if (tab == _Tab.settings)
+                  if (tab == _Tab.settings && account != null)
                     SettingsPage(
-                      account: _account,
+                      account: account,
                       store: store,
                       onAreasChanged: _areasChanged,
                       onDay: () => _selectTab(_Tab.day),

@@ -225,6 +225,41 @@ void main() {
     expect(mac.records, isEmpty);
   });
 
+  test(
+    'Restart preserves the last shared preferences for unknown local choices',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('denoti-prefs-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      phone.close();
+      phone = open(phone.id, mac.id, dir);
+      phone.store
+        ..setThemeKey('matcha')
+        ..setLanguage('uk');
+      await enable();
+      await phone.send(mac);
+      expect(mac.store.themeKey, 'matcha');
+      expect(mac.store.language, 'uk');
+
+      phone.store
+        ..setThemeKey('future-theme')
+        ..setLanguage('xx');
+      phone.close();
+      phone = open(phone.id, mac.id, dir);
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      expect(phone.store.themeKey, 'future-theme');
+      expect(phone.store.language, 'xx');
+
+      phone.store
+        ..setThemeKey('porcelain')
+        ..setLanguage('de');
+      await phone.send(mac);
+      expect(mac.store.themeKey, 'porcelain');
+      expect(mac.store.language, 'de');
+      expect(mac.sync.conflicts, isEmpty);
+    },
+  );
+
   test('Foreign keys, deletions, mismatched IDs and invalid choices cannot change settings', () async {
     await enable();
     phone.store.setProtectionRequired(true);

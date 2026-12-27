@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math' show Random;
 import 'dart:typed_data';
 
@@ -119,6 +120,29 @@ class JournalStore {
     } catch (_) {
       store.close();
       rethrow;
+    }
+  }
+
+  // Keep the day reads on one SQLite snapshot. A busy writer must yield to
+  // the UI immediately. Draft persistence happens after this synchronous read.
+  T readSnapshot<T>(T Function() read) => withoutBusyWait(() {
+    _db.execute('BEGIN DEFERRED');
+    try {
+      return read();
+    } finally {
+      if (!_db.autocommit) _db.execute('ROLLBACK');
+    }
+  });
+
+  // Only for synchronous startup work that can be retried on a later frame.
+  T withoutBusyWait<T>(T Function() action) {
+    final timeout =
+        _db.select('PRAGMA busy_timeout').single.values.single as int;
+    _db.execute('PRAGMA busy_timeout = 0');
+    try {
+      return action();
+    } finally {
+      _db.execute('PRAGMA busy_timeout = $timeout');
     }
   }
 
@@ -309,7 +333,12 @@ class JournalStore {
   }
 
   bool get localThemeEnabled => _theme(local: true) != null;
-  String? get themeKey => _theme(local: true) ?? _theme(local: false);
+  String? get themeKey => themePreference.key;
+
+  ({String? key, bool local}) get themePreference {
+    final local = _theme(local: true);
+    return (key: local ?? _theme(local: false), local: local != null);
+  }
 
   void _writeTheme(String key, {required bool local}) {
     final table = local ? 'local_appearance' : 'appearance';

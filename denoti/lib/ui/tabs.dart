@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,7 +62,7 @@ class JournalTabs extends StatelessWidget {
         bottom: false,
         child: SizedBox(
           height: bottomExtent(context),
-          child: _AppleTabs(
+          child: IosJournalTabs(
             theme: p,
             selected: selected,
             labels: labels,
@@ -153,8 +153,10 @@ class JournalTabs extends StatelessWidget {
   }
 }
 
-class _AppleTabs extends StatefulWidget {
-  const _AppleTabs({
+@visibleForTesting
+class IosJournalTabs extends StatefulWidget {
+  const IosJournalTabs({
+    super.key,
     required this.selected,
     required this.labels,
     required this.rtl,
@@ -167,11 +169,12 @@ class _AppleTabs extends StatefulWidget {
   final AppPalette theme;
   final ValueChanged<int> onSelect;
   @override
-  State<_AppleTabs> createState() => _AppleTabsState();
+  State<IosJournalTabs> createState() => _IosJournalTabsState();
 }
 
-class _AppleTabsState extends State<_AppleTabs> {
+class _IosJournalTabsState extends State<IosJournalTabs> {
   MethodChannel? _channel;
+  IosJournalTabs? _creating;
   Map<String, Object> get _config => {
     'index': widget.selected,
     'labels': widget.labels,
@@ -182,6 +185,13 @@ class _AppleTabsState extends State<_AppleTabs> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    // UIKit applies creationParams while the platform view is being created.
+    _creating = widget;
+  }
+
+  @override
   void dispose() {
     _channel?.setMethodCallHandler(null);
     super.dispose();
@@ -189,6 +199,7 @@ class _AppleTabsState extends State<_AppleTabs> {
 
   void _connect(int id) {
     if (!mounted) return;
+    _channel?.setMethodCallHandler(null);
     _channel = MethodChannel('app.denoti.journal/tabs/$id')
       ..setMethodCallHandler((call) async {
         final index = call.arguments;
@@ -200,16 +211,22 @@ class _AppleTabsState extends State<_AppleTabs> {
           widget.onSelect(index);
         }
       });
-    _channel!.invokeMethod<void>('update', _config);
+    _update(_creating);
+    _creating = null;
   }
 
   @override
-  void didUpdateWidget(covariant _AppleTabs oldWidget) {
+  void didUpdateWidget(covariant IosJournalTabs oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.selected != oldWidget.selected ||
-        widget.rtl != oldWidget.rtl ||
-        widget.theme != oldWidget.theme ||
-        !listEquals(widget.labels, oldWidget.labels)) {
+    _update(oldWidget);
+  }
+
+  void _update(IosJournalTabs? previous) {
+    if (previous == null ||
+        widget.selected != previous.selected ||
+        widget.rtl != previous.rtl ||
+        widget.theme != previous.theme ||
+        !listEquals(widget.labels, previous.labels)) {
       _channel?.invokeMethod<void>('update', _config);
     }
   }

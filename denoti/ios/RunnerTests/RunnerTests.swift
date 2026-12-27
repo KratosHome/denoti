@@ -1,8 +1,20 @@
-#if os(iOS) && canImport(AlarmKit) && !targetEnvironment(macCatalyst)
-import Foundation
-import AVFoundation
 import Testing
+import UIKit
 @testable import Runner
+
+struct TabIconTests {
+  @Test(arguments: ["SolarDay", "SolarPlans", "SolarNotes", "SolarStats", "SolarApps", "SolarSettings"])
+  func tabIconsHaveMatchingTemplateSizes(_ name: String) throws {
+    for asset in [name, name + "Selected"] {
+      let icon = try #require(UIImage(named: asset))
+      #expect(icon.size == CGSize(width: 22, height: 22))
+      #expect(icon.renderingMode == .alwaysTemplate)
+    }
+  }
+}
+
+#if os(iOS) && canImport(AlarmKit) && !targetEnvironment(macCatalyst)
+import AVFoundation
 
 struct AlarmActionTests {
   @Test func revokedAccessRequiresConfirmedAlarmRemoval() {

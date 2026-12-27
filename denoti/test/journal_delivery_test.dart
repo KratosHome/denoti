@@ -2508,6 +2508,88 @@ void main() {
   );
 
   test(
+    'Alternating clients keep task and subtask timers separate after a lost ACK',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final start = DateTime(2026, 12, 27, 9);
+      const parentTime = Duration(
+        minutes: 1,
+        seconds: 16,
+        microseconds: 795031,
+      );
+      const childTime = Duration(seconds: 42);
+      final handoff = start.add(parentTime);
+      final finish = handoff.add(childTime);
+      Future<void> disconnect(_Peer peer) async {
+        peer.channel.close();
+        await _until(() => net.sockets.isEmpty);
+      }
+
+      await phone.channel.enable();
+      await _until(() => net.sockets.containsKey(phone.id));
+      await disconnect(phone);
+      await mac.channel.enable();
+      final id = mac.store.addPlan(
+        PlanDraft(title: 'Task', start: start, minutes: 540),
+      );
+      final parent = WorkTarget.plan(id, start);
+      mac.store.startWorkTimer(
+        parent,
+        now: start,
+        endsAt: start.add(const Duration(hours: 1)),
+        notify: true,
+      );
+      await _until(() => mac.channel.sync.queuedCount == 2);
+      expect(mac.store.pendingWorkTimers(handoff), hasLength(1));
+      await disconnect(mac);
+
+      await phone.restoreOffline();
+      await _until(() => phone.store.activeWorkTimer(handoff) != null);
+      final copy = phone.store.plansBetween(start, start).single;
+      expect(phone.store.pendingWorkTimers(handoff), isEmpty);
+      phone.store.pauseWorkTimer(WorkTarget.plan(copy.id, start), now: handoff);
+      final child = phone.store.addSubtask(copy.id, start, title: 'Child');
+      phone.store.startWorkTimer(WorkTarget.subtask(child), now: handoff);
+      await _until(() => phone.channel.sync.queuedCount == 3);
+      await disconnect(phone);
+
+      final first = net.queue.keys.first.id;
+      net.drop = _Drop.ack;
+      await mac.restoreOffline(reopenJournal: true);
+      await _until(() => mac.settled && net.queue.isEmpty);
+      expect(net.deliveries.where((op) => op == first), hasLength(2));
+      expect(mac.store.pendingWorkTimers(finish), isEmpty);
+      final received = mac.store.subtasks(id, start).single;
+      final target = WorkTarget.subtask(received.id);
+      expect(mac.store.workTimer(target)!.startedAt, handoff);
+      mac.store.pauseWorkTimer(target, now: finish);
+      await _until(() => mac.channel.sync.queuedCount == 1);
+      await disconnect(mac);
+
+      await phone.restoreOffline();
+      await _until(() => phone.settled && net.queue.isEmpty);
+      await disconnect(phone);
+      await mac.restoreOffline(reopenJournal: true);
+      await _until(() => mac.settled && net.receipts.isEmpty);
+      for (final peer in clients) {
+        final store = peer.store;
+        final task = store.plansBetween(start, start).single;
+        final item = store.subtasks(task.id, start).single;
+        expect(
+          store.workTimer(WorkTarget.plan(task.id, start))!.accumulated,
+          parentTime,
+        );
+        expect(
+          store.workTimer(WorkTarget.subtask(item.id))!.accumulated,
+          childTime,
+        );
+        expect(store.activeWorkTimer(finish), isNull);
+        expect(store.pendingWorkTimers(finish), isEmpty);
+      }
+    }, persistFirst: true),
+  );
+
+  test(
     'Explicit opt-in replaces the live socket and receives the queued backlog',
     () => _withPeers(2, (net, clients) async {
       final legacy = clients.first, sender = clients.last;

@@ -208,6 +208,45 @@ class StringsDe extends Strings {
   String get syncQueue => 'Ausstehende Übertragungen';
 
   @override
+  String get syncToSend => 'Versand ausstehend';
+
+  @override
+  String get syncOnServer => 'Auf dem Server';
+
+  @override
+  String get syncNeedsChoice => 'Auswahl erforderlich';
+
+  @override
+  String get syncCompare => 'Versionen vergleichen';
+
+  @override
+  String get syncDecideLater => 'Später entscheiden';
+
+  @override
+  String get syncOtherDevice => 'Anderes Gerät';
+
+  @override
+  String get syncMergeManually => 'Manuell zusammenführen';
+
+  @override
+  String get syncKeepBoth => 'Beide behalten';
+
+  @override
+  String get syncPreview => 'Vorschau';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Kopie';
+
+  @override
+  String get syncLinks => 'Verknüpfungen';
+
+  @override
+  String get syncNoLinks => 'Keine Verknüpfungen';
+
+  @override
   String get syncChoose => 'Diese Version behalten';
 
   @override

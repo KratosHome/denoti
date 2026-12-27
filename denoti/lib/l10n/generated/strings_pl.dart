@@ -207,6 +207,45 @@ class StringsPl extends Strings {
   String get syncQueue => 'Oczekują na dostarczenie';
 
   @override
+  String get syncToSend => 'Oczekują na wysłanie';
+
+  @override
+  String get syncOnServer => 'Na serwerze';
+
+  @override
+  String get syncNeedsChoice => 'Wymagają wyboru';
+
+  @override
+  String get syncCompare => 'Porównaj wersje';
+
+  @override
+  String get syncDecideLater => 'Zdecyduj później';
+
+  @override
+  String get syncOtherDevice => 'Inne urządzenie';
+
+  @override
+  String get syncMergeManually => 'Scal ręcznie';
+
+  @override
+  String get syncKeepBoth => 'Zachowaj obie';
+
+  @override
+  String get syncPreview => 'Podgląd';
+
+  @override
+  String get syncOriginal => 'Oryginał';
+
+  @override
+  String get syncCopy => 'Kopia';
+
+  @override
+  String get syncLinks => 'Powiązania';
+
+  @override
+  String get syncNoLinks => 'Brak powiązań';
+
+  @override
   String get syncChoose => 'Zachowaj tę wersję';
 
   @override

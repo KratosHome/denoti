@@ -189,6 +189,45 @@ class StringsZh extends Strings {
   String get syncQueue => '等待送达';
 
   @override
+  String get syncToSend => '等待发送';
+
+  @override
+  String get syncOnServer => '已在服务器上';
+
+  @override
+  String get syncNeedsChoice => '需要选择';
+
+  @override
+  String get syncCompare => '比较版本';
+
+  @override
+  String get syncDecideLater => '稍后决定';
+
+  @override
+  String get syncOtherDevice => '其他设备';
+
+  @override
+  String get syncMergeManually => '手动合并';
+
+  @override
+  String get syncKeepBoth => '保留两个版本';
+
+  @override
+  String get syncPreview => '预览';
+
+  @override
+  String get syncOriginal => '原件';
+
+  @override
+  String get syncCopy => '副本';
+
+  @override
+  String get syncLinks => '关联';
+
+  @override
+  String get syncNoLinks => '无关联';
+
+  @override
   String get syncChoose => '保留此版本';
 
   @override

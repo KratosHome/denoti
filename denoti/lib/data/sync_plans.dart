@@ -34,6 +34,55 @@ List<List<dynamic>> _planRows(String? raw) {
   return rows.cast<List<dynamic>>();
 }
 
+List<List<dynamic>> _planDayRows(String? raw) {
+  final exceptions = _planRows(raw);
+  String? lastException;
+  for (final row in exceptions) {
+    final override = row.length == 7;
+    if (!override && row.length != 3) throw _badPlan;
+    final key = row[0] as String;
+    _syncPlanDate(key);
+    if (lastException != null && lastException.compareTo(key) >= 0) {
+      throw _badPlan;
+    }
+    lastException = key;
+    final done = row[1] as int, skipped = row[2] as int;
+    if (done < 0 ||
+        skipped < 0 ||
+        done + skipped > 1 ||
+        (skipped == 1 && override)) {
+      throw _badPlan;
+    }
+    if (override) {
+      _syncTitle(row[3] as String);
+      RangeError.checkValueInInterval(row[4] as int, 0, 1439);
+      final color = row[6] as int?;
+      if (color != null) {
+        RangeError.checkValueInInterval(color, 0xff000000, 0xffffffff);
+      }
+    }
+  }
+  return exceptions;
+}
+
+typedef _PlanDayVersion = ({String json, String fingerprint, String? area});
+
+Map<String, _PlanDayVersion> _planDays(List<List<dynamic>> rows) {
+  final result = <String, _PlanDayVersion>{};
+  for (final row in rows) {
+    final json = jsonEncode(row);
+    final fingerprint = row.length == 3
+        ? '${row[1]}${row[2]}'
+        : journalDigest(utf8.encode(json));
+    result[row.first as String] = (
+      json: json,
+      fingerprint: fingerprint,
+      area: row.length == 7 ? row[5] as String? : null,
+    );
+  }
+  return result;
+}
+
 Recurrence _syncRule(List<dynamic> row) {
   final mask = row[4] as int;
   if (mask < 0 || mask > 127) throw _badPlan;
@@ -51,7 +100,156 @@ Recurrence _syncRule(List<dynamic> row) {
   );
 }
 
+const _planBaseLimit = 64 * 1024;
+
 extension _SyncPlans on _ExchangeData {
+  // v2 sends only current field revisions. Cache a few previous versions
+  // locally so an absent day can be distinguished from a new checkmark.
+  void rememberPlanBase(JournalRecord old, JournalRecord next) {
+    if (next.deleted) {
+      db.execute('DELETE FROM sync_plan_bases WHERE scope=? AND record_id=?', [
+        scope,
+        old.id,
+      ]);
+      return;
+    }
+    if (old.deleted ||
+        old.conflicting('deleted') ||
+        old.conflicting('exceptions')) {
+      return;
+    }
+    final heads = old.heads['exceptions']!;
+    final raw = heads.first.value!;
+    if (raw.length > _planBaseLimit ||
+        next.heads['exceptions']!.every((v) => v.value == raw)) {
+      return;
+    }
+    final clock = SplayTreeMap<String, int>();
+    for (final version in heads) {
+      for (final e in version.clock.entries) {
+        if (e.value > (clock[e.key] ?? 0)) clock[e.key] = e.value;
+      }
+    }
+    final days = jsonEncode(
+      _planDays(_planRows(raw))
+          .map((day, row) => MapEntry(day, row.fingerprint)),
+    );
+    if (days.length > _planBaseLimit) return;
+    db.execute('INSERT OR IGNORE INTO sync_plan_bases VALUES(?,?,?,?)', [
+      scope,
+      old.id,
+      jsonEncode(clock),
+      days,
+    ]);
+    db.execute(
+      '''
+      DELETE FROM sync_plan_bases WHERE rowid IN (
+        SELECT rowid FROM sync_plan_bases WHERE scope=? AND record_id=?
+        ORDER BY rowid DESC LIMIT -1 OFFSET 8
+      )
+    ''',
+      [scope, old.id],
+    );
+  }
+
+  SyncVariant previewPlanChoice(SyncConflict conflict, SyncVariant choice) {
+    if (!localAllows('plan')) return choice;
+    final record = _lookup(conflict.recordId)?.record;
+    if (record == null || record.kind != 'plan') return choice;
+    final versions = record.heads['exceptions']!;
+    if (!conflict._matches(versions)) return choice;
+    final winner = versions
+        .where((v) => v.id == choice.operationId)
+        .firstOrNull;
+    if (winner == null) return choice;
+    final joined = mergedPlanDays(record, winner: winner);
+    if (joined == null) return choice;
+    return SyncVariant(
+      operationId: choice.operationId,
+      deviceId: choice.deviceId,
+      value: joined.heads['exceptions']!.single.value,
+    );
+  }
+
+  JournalRecord? mergedPlanDays(JournalRecord state, {FieldRevision? winner}) {
+    if (state.deleted ||
+        state.conflicting('deleted') ||
+        !state.conflicting('exceptions')) {
+      return null;
+    }
+    try {
+      final days = _combineDays(state, winner);
+      if (days == null) return null;
+      final joined = state.edit(deviceId, {
+        'exceptions': days,
+      }, resolving: true);
+      if (joined.bytes().length > JournalRecord.maxBytes) return null;
+      return joined;
+    } on FormatException {
+      return null;
+    } on ArgumentError {
+      return null;
+    } on StateError {
+      return null;
+    } on TypeError {
+      return null;
+    }
+  }
+
+  String? _combineDays(JournalRecord state, FieldRevision? winner) {
+    final heads = state.heads['exceptions']!;
+    final common = SplayTreeMap<String, int>.from(heads.first.clock);
+    for (final version in heads.skip(1)) {
+      common.removeWhere((key, _) => !version.clock.containsKey(key));
+      common.updateAll((key, value) {
+        final other = version.clock[key]!;
+        return other < value ? other : value;
+      });
+    }
+    // If two of three branches share a later edit, the common minimum
+    // cannot distinguish a subsequent undo from an untouched day.
+    final changed = <String>{};
+    for (final version in heads) {
+      for (final e in version.clock.entries) {
+        if (e.value != common[e.key] && !changed.add(e.key)) return null;
+      }
+    }
+    final base = db.select(
+      'SELECT days FROM sync_plan_bases WHERE scope=? AND record_id=? AND clock=?',
+      [scope, state.id, jsonEncode(common)],
+    ).firstOrNull;
+    if (base == null) return null;
+    final before = jsonDecode(base['days'] as String) as Map<String, dynamic>;
+    final branches = <Map<String, _PlanDayVersion>>[];
+    var remaining = _planBaseLimit;
+    for (final v in heads) {
+      final raw = v.value;
+      if (raw == null || raw.length > remaining) return null;
+      remaining -= utf8.encode(raw).length;
+      if (remaining < 0) return null;
+      branches.add(_planDays(_planDayRows(raw)));
+    }
+    final dates = SplayTreeSet<String>.of(branches.expand((b) => b.keys));
+    final result = <String>[];
+    final selected = winner == null ? null : branches[heads.indexOf(winner)];
+    for (final day in dates) {
+      final rows = {for (final b in branches) b[day]};
+      if (rows.length > 1) {
+        rows.removeWhere((row) => row?.fingerprint == before[day]);
+      }
+      if (rows.length > 1 && winner == null) return null;
+      // An explicit choice resolves only the dates changed on both sides.
+      final row = rows.length == 1 ? rows.single : selected![day];
+      if (row == null) continue;
+      if (row.area != null) {
+        final area = local('area', row.area!);
+        if (area == 'love' || area == 'cycle') return null;
+      }
+      result.add(row.json);
+    }
+    return '[${result.join(',')}]';
+  }
+
   // Both optional records use the stable plan ID, never SQLite row numbers.
   // An override can share a date with the start of its series.
   Map<String, JournalFields> readPlanSlots(
@@ -276,7 +474,7 @@ extension _SyncPlans on _ExchangeData {
       return localId ?? '';
     }
     final segments = _planRows(fields['schedules']);
-    final exceptions = _planRows(fields['exceptions']);
+    final exceptions = _planDayRows(fields['exceptions']);
     if (fields.length != 6 ||
         segments.isEmpty ||
         !fields.containsKey('area') ||
@@ -373,23 +571,10 @@ extension _SyncPlans on _ExchangeData {
       }
     }
 
-    String? lastException;
     for (final row in exceptions) {
       final override = row.length == 7;
-      if (!override && row.length != 3) throw _badPlan;
       final key = row[0] as String;
-      _syncPlanDate(key);
-      if (lastException != null && lastException.compareTo(key) >= 0) {
-        throw _badPlan;
-      }
-      lastException = key;
       final done = row[1] as int, skipped = row[2] as int;
-      if (done < 0 ||
-          skipped < 0 ||
-          done + skipped > 1 ||
-          (skipped == 1 && override)) {
-        throw _badPlan;
-      }
       final old = oldDays[key];
       final color = override ? row[6] as int? : null;
       db.execute(
@@ -402,7 +587,7 @@ extension _SyncPlans on _ExchangeData {
           key,
           done,
           skipped,
-          override ? _syncTitle(row[3] as String) : null,
+          override ? row[3] as String : null,
           override ? row[4] as int : null,
           override ? linkedArea(row[5] as String?, old, 'day:$key') : null,
           override ? (old?['notify_before']) : null,

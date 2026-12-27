@@ -206,6 +206,45 @@ class StringsTh extends Strings {
   String get syncQueue => 'รอการส่งมอบ';
 
   @override
+  String get syncToSend => 'รอส่ง';
+
+  @override
+  String get syncOnServer => 'บนเซิร์ฟเวอร์';
+
+  @override
+  String get syncNeedsChoice => 'ต้องเลือก';
+
+  @override
+  String get syncCompare => 'เปรียบเทียบเวอร์ชัน';
+
+  @override
+  String get syncDecideLater => 'ตัดสินใจภายหลัง';
+
+  @override
+  String get syncOtherDevice => 'อุปกรณ์อื่น';
+
+  @override
+  String get syncMergeManually => 'รวมด้วยตนเอง';
+
+  @override
+  String get syncKeepBoth => 'เก็บทั้งสองเวอร์ชัน';
+
+  @override
+  String get syncPreview => 'ตัวอย่าง';
+
+  @override
+  String get syncOriginal => 'ต้นฉบับ';
+
+  @override
+  String get syncCopy => 'สำเนา';
+
+  @override
+  String get syncLinks => 'การเชื่อมโยง';
+
+  @override
+  String get syncNoLinks => 'ไม่มีการเชื่อมโยง';
+
+  @override
   String get syncChoose => 'เก็บเวอร์ชันนี้ไว้';
 
   @override

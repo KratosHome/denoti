@@ -207,6 +207,45 @@ class StringsIt extends Strings {
   String get syncQueue => 'In attesa di consegna';
 
   @override
+  String get syncToSend => 'In attesa di invio';
+
+  @override
+  String get syncOnServer => 'Sul server';
+
+  @override
+  String get syncNeedsChoice => 'Scelta richiesta';
+
+  @override
+  String get syncCompare => 'Confronta versioni';
+
+  @override
+  String get syncDecideLater => 'Decidi più tardi';
+
+  @override
+  String get syncOtherDevice => 'Altro dispositivo';
+
+  @override
+  String get syncMergeManually => 'Unisci manualmente';
+
+  @override
+  String get syncKeepBoth => 'Conserva entrambe';
+
+  @override
+  String get syncPreview => 'Anteprima';
+
+  @override
+  String get syncOriginal => 'Originale';
+
+  @override
+  String get syncCopy => 'Copia';
+
+  @override
+  String get syncLinks => 'Collegamenti';
+
+  @override
+  String get syncNoLinks => 'Nessun collegamento';
+
+  @override
   String get syncChoose => 'Mantieni questa versione';
 
   @override

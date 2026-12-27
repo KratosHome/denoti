@@ -26,6 +26,7 @@ class _Status {
     if (!active.sync.enabled || issue == DeliveryIssue.session) return;
     try {
       queuedDelivery = active.sync.queuedDelivery;
+      if (!needsUnlock) decisions = active.sync.conflicts.length;
       stats = active.sync.deliveryStats;
     } on Object {
       // A failed local read must never look like an empty queue.
@@ -38,6 +39,7 @@ class _Status {
   DeliveryIssue? issue;
   SyncDeliveryStats? stats;
   bool queuedDelivery = false;
+  int decisions = 0;
   DeliveryStatus? get status => channel?.status.value;
 
   _Summary describe(Strings s, AppTheme p) {
@@ -178,10 +180,19 @@ class SyncStatusLabel extends StatelessWidget {
       if (state.issue == DeliveryIssue.session && !state.restoring) {
         return Text(s.authSessionEnded, style: TextStyle(color: palette.gold));
       }
-      final text = count == 0
-          ? summary.title
-          : '${summary.title} · ${s.syncQueue}: ${NumberFormat.decimalPattern(s.localeName).format(count)}';
-      return Text(text, style: TextStyle(color: summary.color));
+      final number = NumberFormat.decimalPattern(s.localeName);
+      final text = [
+        if (state.decisions > 0)
+          '${s.syncNeedsChoice} · ${number.format(state.decisions)}',
+        summary.title,
+        if (count > 0) '${s.syncQueue} · ${number.format(count)}',
+      ].join(' · ');
+      return Text(
+        text,
+        style: TextStyle(
+          color: state.decisions == 0 ? summary.color : palette.gold,
+        ),
+      );
     });
   }
 }
@@ -296,7 +307,19 @@ class SyncStatusPage extends StatelessWidget {
                     Text(s.syncRetrying, style: body),
                   if (!state.configured || state.stats != null) ...[
                     Divider(height: 8, color: p.border),
-                    ..._metrics(context, s, state.stats, state.queuedDelivery),
+                    ..._metrics(context, s, state),
+                    if (state.decisions > 0)
+                      OutlinedButton.icon(
+                        key: const ValueKey('sync-status-compare'),
+                        onPressed: () => session
+                            .conflictSection(
+                              state.channel!.sync,
+                              onAreasChanged,
+                            )
+                            .compare(context),
+                        icon: const Icon(Icons.compare_arrows_rounded),
+                        label: Text(s.syncCompare, textAlign: TextAlign.center),
+                      ),
                   ],
                 ],
               ),
@@ -356,12 +379,8 @@ class SyncStatusPage extends StatelessWidget {
     );
   }
 
-  List<Widget> _metrics(
-    BuildContext context,
-    Strings s,
-    SyncDeliveryStats? stats,
-    bool queuedDelivery,
-  ) {
+  List<Widget> _metrics(BuildContext context, Strings s, _Status state) {
+    final stats = state.stats;
     final p = context.palette;
     final number = NumberFormat.decimalPattern(s.localeName);
     String date(DateTime at) {
@@ -403,12 +422,18 @@ class SyncStatusPage extends StatelessWidget {
             ? s.syncNever
             : date(stats.lastExchangeAt!),
       ),
-      metric('pending', s.syncQueue, number.format(stats.pending)),
-      if (queuedDelivery) ...[
-        metric('queued', s.syncQueued, number.format(stats.queued)),
+      metric(
+        'pending',
+        s.syncToSend,
+        number.format(stats.pending - stats.queued),
+      ),
+      if (state.queuedDelivery) ...[
+        metric('queued', s.syncOnServer, number.format(stats.queued)),
         if (stats.expiresAt case final expiry?)
           metric('expires', s.syncExpires, date(expiry)),
       ],
+      if (!state.needsUnlock)
+        metric('decisions', s.syncNeedsChoice, number.format(state.decisions)),
     ];
   }
 }

@@ -193,6 +193,45 @@ class StringsKo extends Strings {
   String get syncQueue => '전송 대기 중';
 
   @override
+  String get syncToSend => '전송 대기 중';
+
+  @override
+  String get syncOnServer => '서버에 있음';
+
+  @override
+  String get syncNeedsChoice => '선택 필요';
+
+  @override
+  String get syncCompare => '버전 비교';
+
+  @override
+  String get syncDecideLater => '나중에 결정';
+
+  @override
+  String get syncOtherDevice => '다른 기기';
+
+  @override
+  String get syncMergeManually => '직접 병합';
+
+  @override
+  String get syncKeepBoth => '둘 다 유지';
+
+  @override
+  String get syncPreview => '미리보기';
+
+  @override
+  String get syncOriginal => '원본';
+
+  @override
+  String get syncCopy => '사본';
+
+  @override
+  String get syncLinks => '연결';
+
+  @override
+  String get syncNoLinks => '연결 없음';
+
+  @override
   String get syncChoose => '이 버전 유지';
 
   @override

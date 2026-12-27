@@ -207,6 +207,45 @@ class StringsNl extends Strings {
   String get syncQueue => 'Wachten op aflevering';
 
   @override
+  String get syncToSend => 'Wacht op verzending';
+
+  @override
+  String get syncOnServer => 'Op de server';
+
+  @override
+  String get syncNeedsChoice => 'Keuze nodig';
+
+  @override
+  String get syncCompare => 'Versies vergelijken';
+
+  @override
+  String get syncDecideLater => 'Later beslissen';
+
+  @override
+  String get syncOtherDevice => 'Ander apparaat';
+
+  @override
+  String get syncMergeManually => 'Handmatig samenvoegen';
+
+  @override
+  String get syncKeepBoth => 'Beide bewaren';
+
+  @override
+  String get syncPreview => 'Voorbeeld';
+
+  @override
+  String get syncOriginal => 'Origineel';
+
+  @override
+  String get syncCopy => 'Kopie';
+
+  @override
+  String get syncLinks => 'Koppelingen';
+
+  @override
+  String get syncNoLinks => 'Geen koppelingen';
+
+  @override
   String get syncChoose => 'Deze versie behouden';
 
   @override

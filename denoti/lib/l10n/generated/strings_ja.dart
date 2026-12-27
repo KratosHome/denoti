@@ -195,6 +195,45 @@ class StringsJa extends Strings {
   String get syncQueue => '配信待ち';
 
   @override
+  String get syncToSend => '送信待ち';
+
+  @override
+  String get syncOnServer => 'サーバー上';
+
+  @override
+  String get syncNeedsChoice => '選択が必要';
+
+  @override
+  String get syncCompare => 'バージョンを比較';
+
+  @override
+  String get syncDecideLater => '後で決める';
+
+  @override
+  String get syncOtherDevice => '別のデバイス';
+
+  @override
+  String get syncMergeManually => '手動で統合';
+
+  @override
+  String get syncKeepBoth => '両方を残す';
+
+  @override
+  String get syncPreview => 'プレビュー';
+
+  @override
+  String get syncOriginal => 'オリジナル';
+
+  @override
+  String get syncCopy => 'コピー';
+
+  @override
+  String get syncLinks => 'リンク';
+
+  @override
+  String get syncNoLinks => 'リンクなし';
+
+  @override
   String get syncChoose => 'このバージョンを残す';
 
   @override

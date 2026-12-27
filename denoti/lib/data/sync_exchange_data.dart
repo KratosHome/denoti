@@ -156,6 +156,12 @@ class _ExchangeData {
         PRIMARY KEY(scope,record_id), UNIQUE(scope,kind,local_id)
       ) WITHOUT ROWID;
       CREATE INDEX IF NOT EXISTS sync_conflicted ON sync_items(scope,conflicted);
+      CREATE TABLE IF NOT EXISTS sync_plan_bases(
+        scope TEXT NOT NULL REFERENCES sync_consent(scope) ON DELETE CASCADE,
+        record_id TEXT NOT NULL, clock TEXT NOT NULL, days TEXT NOT NULL,
+        PRIMARY KEY(scope,record_id,clock),
+        FOREIGN KEY(scope,record_id) REFERENCES sync_items(scope,record_id) ON DELETE CASCADE
+      );
       CREATE TABLE IF NOT EXISTS sync_targets(
         scope TEXT NOT NULL, peer TEXT NOT NULL, PRIMARY KEY(scope,peer)
       ) WITHOUT ROWID;
@@ -742,6 +748,9 @@ class _ExchangeData {
           patch,
           deleted: removed,
         );
+        if (kind == 'plan' && old != null) {
+          rememberPlanBase(old.record, state);
+        }
         if (kind == 'attachment' && old != null) {
           _retirePackets(_PeerFeature.attachments, recordId: state.id);
           if (removed) old.values['media'] = null;
@@ -1054,8 +1063,11 @@ class _ExchangeData {
         final bytes = media
             ? attachmentWireBytes(JournalRecord.decode(payload))
             : utf8.encode(payload);
-        if (bytes == null) {
-          // Concurrent large attachments can exceed the wire envelope.
+        if (bytes == null ||
+            (kind == 'plan' &&
+                bytes.length > JournalRecord.maxBytes &&
+                JournalRecord.decode(payload).conflicting('exceptions'))) {
+          // Concurrent large attachments or day lists can exceed the wire envelope.
           // Resolution schedules a fresh job with just the chosen version.
           db.execute(
             'DELETE FROM sync_jobs WHERE scope=? AND peer=? AND record_id=?',
@@ -1372,6 +1384,9 @@ class _ExchangeData {
       state = state.edit(deviceId, {'award': first}, resolving: true);
       except = null;
     }
+    final joinedPlan = kind == 'plan' ? mergedPlanDays(state) : null;
+    if (joinedPlan != null) state = joinedPlan;
+    if (kind == 'plan' && old != null) rememberPlanBase(old.record, state);
     final values = kind == 'timer'
         ? state.heads['timer']!
               .map<JournalFields>((v) => {'timer': v.value})
@@ -1479,7 +1494,9 @@ class _ExchangeData {
       localId.isEmpty ? natural : localId,
       values,
       removed,
-      except: except,
+      // Keep the sender's alert/relationship capabilities while applying
+      // the plan, but send the joined revision back to the sender too.
+      except: joinedPlan == null ? except : null,
     );
     // Parent writes can invalidate local links and dependent timers that
     // the sender has never seen. Record those consequences before the ACK.
@@ -1521,25 +1538,32 @@ class _ExchangeData {
       final field = conflict.field;
       final versions = old.record.heads[field]!;
       if (!old.record.conflicts.contains(field) ||
-          versions.length != conflict.variants.length ||
-          !versions.every(
-            (v) => conflict.variants.any((c) => c.operationId == v.id),
-          )) {
+          !conflict._matches(versions)) {
         throw StateError('Conflict changed');
       }
       final winner =
           versions.where((v) => v.id == operationId).firstOrNull ??
           (throw StateError('Invalid version'));
-      var next = old.record.edit(
-        deviceId,
-        old.record.kind == 'attachment'
-            ? resolveAttachment(old.record, winner)
-            : field == 'deleted'
-            ? {}
-            : {field: winner.value},
-        resolving: true,
-        deleted: field == 'deleted' && winner.value == '1',
-      );
+      final joinedPlan = old.record.kind == 'plan' && field == 'exceptions'
+          ? mergedPlanDays(old.record, winner: winner)
+          : null;
+      var next =
+          joinedPlan ??
+          old.record.edit(
+            deviceId,
+            old.record.kind == 'attachment'
+                ? resolveAttachment(old.record, winner)
+                : field == 'deleted'
+                ? {}
+                : {field: winner.value},
+            resolving: true,
+            deleted: field == 'deleted' && winner.value == '1',
+          );
+      if (next.kind == 'plan' &&
+          field == 'exceptions' &&
+          next.bytes().length > JournalRecord.maxBytes) {
+        throw StateError('Journal item too large');
+      }
       // Two explicit clear choices can leave no content. Represent that
       // decision as a deletion so the peer never sees an invalid empty row.
       if (next.kind == 'areaEntry' && !next.deleted && next.conflicts.isEmpty) {

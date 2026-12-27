@@ -207,6 +207,45 @@ class StringsFr extends Strings {
   String get syncQueue => 'En attente de livraison';
 
   @override
+  String get syncToSend => 'En attente d’envoi';
+
+  @override
+  String get syncOnServer => 'Sur le serveur';
+
+  @override
+  String get syncNeedsChoice => 'Choix requis';
+
+  @override
+  String get syncCompare => 'Comparer les versions';
+
+  @override
+  String get syncDecideLater => 'Décider plus tard';
+
+  @override
+  String get syncOtherDevice => 'Autre appareil';
+
+  @override
+  String get syncMergeManually => 'Fusionner manuellement';
+
+  @override
+  String get syncKeepBoth => 'Garder les deux';
+
+  @override
+  String get syncPreview => 'Aperçu';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Copie';
+
+  @override
+  String get syncLinks => 'Liens';
+
+  @override
+  String get syncNoLinks => 'Aucun lien';
+
+  @override
   String get syncChoose => 'Conserver cette version';
 
   @override

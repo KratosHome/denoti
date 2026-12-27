@@ -1127,7 +1127,8 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 250));
       await t.pumpAndSettle();
-      expect(value('pending'), '${initial + 1}');
+      expect(value('pending'), '$initial');
+      expect(value('decisions'), '0');
       expect(value('queued'), '1');
       final date = DateFormat.yMMMd(s.localeName);
       expect(value('expires'), contains(date.format(expiry)));
@@ -1152,6 +1153,25 @@ void main() {
       expect(value('queued'), '1');
       expect(find.textContaining('Приватний запис'), findsNothing);
       expect(find.textContaining('Локальна зміна'), findsNothing);
+      expect(_status('compare'), findsNothing);
+      const otherDay = '2026-12-20';
+      final conflicting =
+          JournalRecord(journalId(_profile, 'day', otherDay), 'day', {}).edit(
+            _remote,
+            {'day': otherDay, 'mood': '3', 'note': 'Правка з телефона'},
+          );
+      expect(
+        await sync.receive(_remote, SyncChange.uuid(), conflicting.bytes()),
+        isTrue,
+      );
+      await t.pumpAndSettle();
+      expect(value('decisions'), '1');
+      expect(find.textContaining('Правка з телефона'), findsNothing);
+      await t.choose(_status('compare'));
+      expect(find.text('Правка з телефона'), findsOneWidget);
+      expect(find.text('Локальна зміна'), findsOneWidget);
+      await t.choose(find.byKey(const ValueKey('sync-later')));
+      expect(value('decisions'), '1');
     },
   );
 

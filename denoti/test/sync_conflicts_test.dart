@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
+import 'package:denoti/sync/change.dart';
+import 'package:denoti/sync/journal_record.dart';
 import 'package:denoti/ui/area_style.dart';
 import 'package:denoti/ui/protection.dart';
 import 'package:denoti/ui/sync_conflicts.dart';
@@ -39,6 +41,14 @@ class _Sync implements JournalSync {
   @override
   int pendingCount = 2;
   @override
+  SyncDeliveryStats get deliveryStats => (
+    pending: pendingCount,
+    queued: 0,
+    expiresAt: null,
+    lastExchangeAt: null,
+    recovering: false,
+  );
+  @override
   String deviceId = _local;
   @override
   List<SyncConflict> conflicts = [_conflict('name', 'Біг', 'Рух')];
@@ -70,7 +80,7 @@ Finder _key(String id) => find.byKey(ValueKey('sync-$id'));
 
 extension on WidgetTester {
   Future<Strings> open(
-    _Sync sync, {
+    JournalSync sync, {
     ProtectionController? protection,
     ValueNotifier<JournalSync?>? activeSync,
     Size size = const Size(390, 700),
@@ -81,7 +91,7 @@ extension on WidgetTester {
     platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(view.reset);
     addTearDown(platformDispatcher.clearTextScaleFactorTestValue);
-    addTearDown(sync.revision.dispose);
+    if (sync is _Sync) addTearDown(sync.revision.dispose);
     final app = MaterialApp(
       locale: const Locale('uk'),
       supportedLocales: Strings.supportedLocales,
@@ -91,7 +101,10 @@ extension on WidgetTester {
         body: SyncConflictSection(
           sync: sync,
           activeSync: activeSync,
-          onChanged: () => sync.changed++,
+          deviceNames: const {_other: 'iOS · BBBBBB'},
+          onChanged: () {
+            if (sync is _Sync) sync.changed++;
+          },
         ),
       ),
     );
@@ -122,6 +135,175 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets('Defer preserves both texts and highlights disjoint edits', (
+    t,
+  ) async {
+    const local = 'Зустріч о 15:00 у парку з 👩‍💻';
+    const other = 'Зустріч о 17:00 у парку з 👨‍💻';
+    final sync = _Sync()
+      ..pendingCount = 0
+      ..conflicts = [_conflict('note', local, other, kind: 'day')];
+    final s = await t.open(sync);
+    expect(find.text('${s.syncNeedsChoice} · 1'), findsOneWidget);
+    expect(find.text('${s.syncToSend} · 0'), findsOneWidget);
+    await t.pressConflict(_key('conflicts'));
+    final span = t.widget<Text>(find.text(local)).textSpan! as TextSpan;
+    expect(
+      span.children!
+          .whereType<TextSpan>()
+          .where((e) => e.style?.decoration == TextDecoration.underline)
+          .map((e) => e.text),
+      ['15:00', '👩‍💻'],
+    );
+    await t.pressConflict(_key('later'));
+    expect(sync.saved, isEmpty);
+    expect(find.text(s.syncCompare), findsOneWidget);
+    await t.pressConflict(_key('conflicts'));
+    expect(find.text(local), findsOneWidget);
+    expect(find.text(other), findsOneWidget);
+  });
+
+  Future<
+    ({JournalStore store, JournalSync sync, JournalRecord remote, Strings s})
+  >
+  noteConflict(WidgetTester t, {double scale = 1}) async {
+    final store = JournalStore.memory();
+    final sync = store.openSync(
+      profileId: _area,
+      deviceId: _local,
+      peers: () => [_other],
+      seal: (_, _, _) async => Uint8List(40),
+    );
+    addTearDown(() {
+      sync.close();
+      store.close();
+    });
+    await sync.enable();
+    final base = JournalRecord(_record, 'note', {}).edit(_other, {
+      'title': 'Прогулянка',
+      'body': 'Парк',
+      'pinned': '1',
+      'areas': '[]',
+      'days': '["2026-12-27"]',
+      'tasks': '[]',
+    });
+    expect(await sync.receive(_other, SyncChange.uuid(), base.bytes()), isTrue);
+    final note = store.notes().single;
+    store.saveNote(
+      id: note.id,
+      title: note.title,
+      body: 'Озеро',
+      links: note.links,
+    );
+    await sync.prepare();
+    final remote = base.edit(_other, {'body': 'Сад'});
+    expect(
+      await sync.receive(_other, SyncChange.uuid(), remote.bytes()),
+      isTrue,
+    );
+    final s = await t.open(sync, scale: scale, size: const Size(360, 740));
+    await t.pressConflict(_key('conflicts'));
+    return (store: store, sync: sync, remote: remote, s: s);
+  }
+
+  testWidgets('Manual merge previews text and links before saving', (t) async {
+    final (:store, :sync, :s, remote: _) = await noteConflict(t, scale: 1.5);
+    await t.pressConflict(find.text(s.syncMergeManually));
+    final input = _key('merge-text');
+    final initial = t.widget<TextField>(input).controller!.text;
+    expect(initial, contains('Озеро'));
+    expect(initial, contains('Сад'));
+    t.view.viewInsets = const FakeViewPadding(bottom: 296);
+    await t.pumpAndSettle();
+    await t.enterText(input, 'Сад біля озера');
+    await t.pressConflict(_key('preview'));
+    t.view.resetViewInsets();
+    await t.pumpAndSettle();
+    expect(find.text('Сад біля озера'), findsOneWidget);
+    expect(
+      find.textContaining(
+        DateFormat.yMMMd('uk').format(DateTime(2026, 12, 27)),
+      ),
+      findsOneWidget,
+    );
+    expect(sync.conflicts, hasLength(1));
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(input).controller!.text, 'Сад біля озера');
+    await t.pressConflict(_key('preview'));
+    await t.pressConflict(find.text(s.back));
+    expect(t.widget<TextField>(input).controller!.text, 'Сад біля озера');
+    await t.pressConflict(_key('preview'));
+    await t.pressConflict(_key('confirm'));
+    expect(sync.conflicts, isEmpty);
+    final merged = store.notes().single;
+    expect(merged.body, 'Сад біля озера');
+    expect(merged.links.days, [DateTime(2026, 12, 27)]);
+    expect(merged.pinned, isTrue);
+    expect(find.text(s.syncNoConflicts), findsOneWidget);
+  });
+
+  testWidgets('A stale manual merge preserves the unsaved draft for copying', (
+    t,
+  ) async {
+    final (:store, :sync, :s, :remote) = await noteConflict(t);
+    await t.pressConflict(find.text(s.syncMergeManually));
+    await t.enterText(_key('merge-text'), 'Мій варіант');
+    await t.pressConflict(_key('preview'));
+    final changed = remote.edit(_other, {'body': 'Третій варіант'});
+    expect(
+      await sync.receive(_other, SyncChange.uuid(), changed.bytes()),
+      isTrue,
+    );
+    await t.pumpAndSettle();
+    await t.pressConflict(_key('confirm'));
+    expect(find.text(s.syncStale), findsOneWidget);
+    final draft = t.widget<TextField>(_key('merge-text'));
+    expect(draft.controller!.text, 'Мій варіант');
+    expect(draft.readOnly, isTrue);
+    expect(_key('confirm'), findsNothing);
+    await t.pressConflict(find.text(s.syncCompare));
+    expect(find.text('Третій варіант'), findsOneWidget);
+    expect(sync.conflicts, hasLength(1));
+    expect(store.notes(), hasLength(1));
+  });
+
+  testWidgets('Keep both creates a second note only on confirmation', (
+    t,
+  ) async {
+    final (:store, :sync, :s, remote: _) = await noteConflict(t);
+    await t.pressConflict(find.text(s.syncKeepBoth));
+    expect(find.text(s.syncOriginal), findsOneWidget);
+    expect(find.text(s.syncCopy), findsOneWidget);
+    await t.pressConflict(find.text(s.cancel));
+    expect(store.notes(), hasLength(1));
+    expect(sync.conflicts, hasLength(1));
+    await t.pressConflict(find.text(s.syncKeepBoth));
+    await t.pressConflict(_key('confirm'));
+    expect(sync.conflicts, isEmpty);
+    expect(store.notes().map((n) => n.body), unorderedEquals(['Озеро', 'Сад']));
+    expect(store.notes().map((n) => n.id).toSet(), hasLength(2));
+  });
+
+  testWidgets('A newer incoming edit invalidates the open note preview', (
+    t,
+  ) async {
+    final (:store, :sync, :s, :remote) = await noteConflict(t);
+    await t.pressConflict(find.text(s.syncKeepBoth));
+    final changed = remote.edit(_other, {'body': 'Ліс'});
+    expect(
+      await sync.receive(_other, SyncChange.uuid(), changed.bytes()),
+      isTrue,
+    );
+    await t.pumpAndSettle();
+    await t.pressConflict(_key('confirm'));
+    expect(find.text(s.syncStale), findsOneWidget);
+    expect(find.text('Ліс'), findsOneWidget);
+    expect(find.text('Сад'), findsNothing);
+    expect(store.notes(), hasLength(1));
+    expect(sync.conflicts, hasLength(1));
+  });
+
   testWidgets(
     'Area order, day text, mood and task title can be chosen independently',
     (t) async {
@@ -399,15 +581,15 @@ void main() {
     (t) async {
       final sync = _Sync();
       final s = await t.open(sync);
-      expect(find.text('${s.syncConflicts} · 1'), findsOneWidget);
-      expect(find.text('${s.syncQueue} · 2'), findsOneWidget);
+      expect(find.text('${s.syncNeedsChoice} · 1'), findsOneWidget);
+      expect(find.text('${s.syncToSend} · 2'), findsOneWidget);
       await t.pressConflict(_key('conflicts'));
       expect(find.text(s.syncAreaName), findsOneWidget);
       expect(find.text('Спорт'), findsOneWidget);
       expect(find.text('Біг'), findsOneWidget);
       expect(find.text('Рух'), findsOneWidget);
       expect(find.text(s.syncLocalVersion), findsOneWidget);
-      expect(find.text('BBBBBBBB'), findsOneWidget);
+      expect(find.text('iOS · BBBBBB'), findsOneWidget);
       await t.pressConflict(_key('choose-name-local'));
       await t.pressConflict(find.text(s.cancel));
       expect(sync.saved, isEmpty);
@@ -421,8 +603,8 @@ void main() {
       expect(sync.changed, 1);
       expect(find.text(s.syncNoConflicts), findsOneWidget);
       await t.pressConflict(find.byTooltip(s.back));
-      expect(find.text('${s.syncConflicts} · 0'), findsOneWidget);
-      expect(find.text('${s.syncQueue} · 2'), findsOneWidget);
+      expect(find.text('${s.syncNeedsChoice} · 0'), findsOneWidget);
+      expect(find.text('${s.syncToSend} · 2'), findsOneWidget);
     },
   );
 

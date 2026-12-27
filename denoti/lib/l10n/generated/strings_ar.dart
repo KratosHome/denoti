@@ -205,6 +205,45 @@ class StringsAr extends Strings {
   String get syncQueue => 'بانتظار التسليم';
 
   @override
+  String get syncToSend => 'بانتظار الإرسال';
+
+  @override
+  String get syncOnServer => 'على الخادم';
+
+  @override
+  String get syncNeedsChoice => 'يتطلب اختيارًا';
+
+  @override
+  String get syncCompare => 'مقارنة النسخ';
+
+  @override
+  String get syncDecideLater => 'اتخاذ القرار لاحقًا';
+
+  @override
+  String get syncOtherDevice => 'جهاز آخر';
+
+  @override
+  String get syncMergeManually => 'دمج يدوي';
+
+  @override
+  String get syncKeepBoth => 'الاحتفاظ بالنسختين';
+
+  @override
+  String get syncPreview => 'معاينة';
+
+  @override
+  String get syncOriginal => 'الأصل';
+
+  @override
+  String get syncCopy => 'نسخة';
+
+  @override
+  String get syncLinks => 'الروابط';
+
+  @override
+  String get syncNoLinks => 'بلا روابط';
+
+  @override
   String get syncChoose => 'الاحتفاظ بهذه النسخة';
 
   @override

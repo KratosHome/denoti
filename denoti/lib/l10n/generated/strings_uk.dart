@@ -205,6 +205,45 @@ class StringsUk extends Strings {
   String get syncQueue => 'Очікують доставки';
 
   @override
+  String get syncToSend => 'Очікують надсилання';
+
+  @override
+  String get syncOnServer => 'На сервері';
+
+  @override
+  String get syncNeedsChoice => 'Потрібен вибір';
+
+  @override
+  String get syncCompare => 'Порівняти версії';
+
+  @override
+  String get syncDecideLater => 'Вирішити пізніше';
+
+  @override
+  String get syncOtherDevice => 'Інший пристрій';
+
+  @override
+  String get syncMergeManually => 'Об’єднати вручну';
+
+  @override
+  String get syncKeepBoth => 'Зберегти обидві';
+
+  @override
+  String get syncPreview => 'Попередній перегляд';
+
+  @override
+  String get syncOriginal => 'Оригінал';
+
+  @override
+  String get syncCopy => 'Копія';
+
+  @override
+  String get syncLinks => 'Прив’язки';
+
+  @override
+  String get syncNoLinks => 'Без прив’язок';
+
+  @override
   String get syncChoose => 'Залишити цю версію';
 
   @override

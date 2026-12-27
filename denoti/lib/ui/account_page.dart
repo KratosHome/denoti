@@ -59,6 +59,19 @@ class AccountSession extends ChangeNotifier {
   ]);
   JournalChannel? get syncChannel => _channel;
   DeliveryIssue? get restoreIssue => _restoreIssue.value;
+  SyncConflictSection conflictSection(
+    JournalSync sync,
+    VoidCallback onChanged,
+  ) => SyncConflictSection(
+    sync: sync,
+    activeSync: _activeSync,
+    onChanged: onChanged,
+    deviceNames: {
+      for (final peer in trust?.peers ?? const <TrustDevice>[])
+        peer.id: _deviceName(peer),
+    },
+  );
+
   Map<String, String> get alarmPeers {
     final session = trust;
     if (session == null || _channel?.sync.enabled != true) return const {};
@@ -991,6 +1004,15 @@ class _AccountPageState extends State<AccountPage> {
                           !connected ||
                           _trust?.trusted != true))
                     _syncPanel(s, channel, _trust!),
+                  if (!_busy &&
+                      flow == null &&
+                      !needsUnlock &&
+                      sync != null &&
+                      (connected ? _trust?.trusted == true : sync.enabled))
+                    _session.conflictSection(
+                      sync,
+                      () => widget.onAreasChanged?.call(),
+                    ),
                   if (_busy)
                     const LinearProgressIndicator()
                   else if (needsUnlock)
@@ -1102,12 +1124,6 @@ class _AccountPageState extends State<AccountPage> {
                       ..._devicePanel(s, _trust!, heading),
                     if (connected && _trust?.trusted == true && channel != null)
                       _syncPanel(s, channel, _trust!),
-                    if (connected && _trust?.trusted == true && sync != null)
-                      SyncConflictSection(
-                        sync: sync,
-                        activeSync: _session._activeSync,
-                        onChanged: () => widget.onAreasChanged?.call(),
-                      ),
                     if (connected && _linked.isNotEmpty) ...[
                       Text(s.authMethods, style: heading),
                       for (final id in _linked)

@@ -206,6 +206,45 @@ class StringsEn extends Strings {
   String get syncQueue => 'Awaiting delivery';
 
   @override
+  String get syncToSend => 'Waiting to send';
+
+  @override
+  String get syncOnServer => 'On the server';
+
+  @override
+  String get syncNeedsChoice => 'Needs a decision';
+
+  @override
+  String get syncCompare => 'Compare versions';
+
+  @override
+  String get syncDecideLater => 'Decide later';
+
+  @override
+  String get syncOtherDevice => 'Other device';
+
+  @override
+  String get syncMergeManually => 'Merge manually';
+
+  @override
+  String get syncKeepBoth => 'Keep both';
+
+  @override
+  String get syncPreview => 'Preview';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Copy';
+
+  @override
+  String get syncLinks => 'Links';
+
+  @override
+  String get syncNoLinks => 'No links';
+
+  @override
   String get syncChoose => 'Keep this version';
 
   @override

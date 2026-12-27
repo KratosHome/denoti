@@ -205,6 +205,45 @@ class StringsId extends Strings {
   String get syncQueue => 'Menunggu pengiriman';
 
   @override
+  String get syncToSend => 'Menunggu dikirim';
+
+  @override
+  String get syncOnServer => 'Di server';
+
+  @override
+  String get syncNeedsChoice => 'Perlu keputusan';
+
+  @override
+  String get syncCompare => 'Bandingkan versi';
+
+  @override
+  String get syncDecideLater => 'Putuskan nanti';
+
+  @override
+  String get syncOtherDevice => 'Perangkat lain';
+
+  @override
+  String get syncMergeManually => 'Gabungkan manual';
+
+  @override
+  String get syncKeepBoth => 'Simpan keduanya';
+
+  @override
+  String get syncPreview => 'Pratinjau';
+
+  @override
+  String get syncOriginal => 'Asli';
+
+  @override
+  String get syncCopy => 'Salinan';
+
+  @override
+  String get syncLinks => 'Tautan';
+
+  @override
+  String get syncNoLinks => 'Tanpa tautan';
+
+  @override
   String get syncChoose => 'Gunakan versi ini';
 
   @override

@@ -207,6 +207,45 @@ class StringsTr extends Strings {
   String get syncQueue => 'Teslimat bekleyenler';
 
   @override
+  String get syncToSend => 'Gönderilmeyi bekliyor';
+
+  @override
+  String get syncOnServer => 'Sunucuda';
+
+  @override
+  String get syncNeedsChoice => 'Seçim gerekiyor';
+
+  @override
+  String get syncCompare => 'Sürümleri karşılaştır';
+
+  @override
+  String get syncDecideLater => 'Daha sonra karar ver';
+
+  @override
+  String get syncOtherDevice => 'Diğer cihaz';
+
+  @override
+  String get syncMergeManually => 'Elle birleştir';
+
+  @override
+  String get syncKeepBoth => 'İkisini de sakla';
+
+  @override
+  String get syncPreview => 'Önizleme';
+
+  @override
+  String get syncOriginal => 'Asıl';
+
+  @override
+  String get syncCopy => 'Kopya';
+
+  @override
+  String get syncLinks => 'Bağlantılar';
+
+  @override
+  String get syncNoLinks => 'Bağlantı yok';
+
+  @override
   String get syncChoose => 'Bu sürümü tut';
 
   @override

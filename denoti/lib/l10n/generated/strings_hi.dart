@@ -208,6 +208,45 @@ class StringsHi extends Strings {
   String get syncQueue => 'डिलीवरी का इंतज़ार है';
 
   @override
+  String get syncToSend => 'भेजने की प्रतीक्षा में';
+
+  @override
+  String get syncOnServer => 'सर्वर पर';
+
+  @override
+  String get syncNeedsChoice => 'चुनना ज़रूरी है';
+
+  @override
+  String get syncCompare => 'संस्करणों की तुलना करें';
+
+  @override
+  String get syncDecideLater => 'बाद में तय करें';
+
+  @override
+  String get syncOtherDevice => 'दूसरा डिवाइस';
+
+  @override
+  String get syncMergeManually => 'मैन्युअल रूप से मिलाएँ';
+
+  @override
+  String get syncKeepBoth => 'दोनों रखें';
+
+  @override
+  String get syncPreview => 'पूर्वावलोकन';
+
+  @override
+  String get syncOriginal => 'मूल';
+
+  @override
+  String get syncCopy => 'कॉपी';
+
+  @override
+  String get syncLinks => 'लिंक';
+
+  @override
+  String get syncNoLinks => 'कोई लिंक नहीं';
+
+  @override
   String get syncChoose => 'यह वर्शन रखें';
 
   @override

@@ -206,6 +206,45 @@ class StringsBn extends Strings {
   String get syncQueue => 'পৌঁছানোর অপেক্ষায়';
 
   @override
+  String get syncToSend => 'পাঠানোর অপেক্ষায়';
+
+  @override
+  String get syncOnServer => 'সার্ভারে আছে';
+
+  @override
+  String get syncNeedsChoice => 'সিদ্ধান্ত প্রয়োজন';
+
+  @override
+  String get syncCompare => 'সংস্করণ তুলনা করুন';
+
+  @override
+  String get syncDecideLater => 'পরে সিদ্ধান্ত নিন';
+
+  @override
+  String get syncOtherDevice => 'অন্য ডিভাইস';
+
+  @override
+  String get syncMergeManually => 'নিজে একত্র করুন';
+
+  @override
+  String get syncKeepBoth => 'দুটিই রাখুন';
+
+  @override
+  String get syncPreview => 'প্রাকদর্শন';
+
+  @override
+  String get syncOriginal => 'মূল';
+
+  @override
+  String get syncCopy => 'অনুলিপি';
+
+  @override
+  String get syncLinks => 'লিঙ্ক';
+
+  @override
+  String get syncNoLinks => 'কোনো লিঙ্ক নেই';
+
+  @override
   String get syncChoose => 'এই সংস্করণটি রাখুন';
 
   @override

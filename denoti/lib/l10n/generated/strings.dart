@@ -478,6 +478,84 @@ abstract class Strings {
   /// **'Awaiting delivery'**
   String get syncQueue;
 
+  /// No description provided for @syncToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get syncToSend;
+
+  /// No description provided for @syncOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'On the server'**
+  String get syncOnServer;
+
+  /// No description provided for @syncNeedsChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a decision'**
+  String get syncNeedsChoice;
+
+  /// No description provided for @syncCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare versions'**
+  String get syncCompare;
+
+  /// No description provided for @syncDecideLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later'**
+  String get syncDecideLater;
+
+  /// No description provided for @syncOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Other device'**
+  String get syncOtherDevice;
+
+  /// No description provided for @syncMergeManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge manually'**
+  String get syncMergeManually;
+
+  /// No description provided for @syncKeepBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get syncKeepBoth;
+
+  /// No description provided for @syncPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get syncPreview;
+
+  /// No description provided for @syncOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get syncOriginal;
+
+  /// No description provided for @syncCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get syncCopy;
+
+  /// No description provided for @syncLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get syncLinks;
+
+  /// No description provided for @syncNoLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'No links'**
+  String get syncNoLinks;
+
   /// No description provided for @syncChoose.
   ///
   /// In en, this message translates to:

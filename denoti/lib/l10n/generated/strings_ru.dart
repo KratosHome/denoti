@@ -206,6 +206,45 @@ class StringsRu extends Strings {
   String get syncQueue => 'Ожидают доставки';
 
   @override
+  String get syncToSend => 'Ожидают отправки';
+
+  @override
+  String get syncOnServer => 'На сервере';
+
+  @override
+  String get syncNeedsChoice => 'Нужен выбор';
+
+  @override
+  String get syncCompare => 'Сравнить версии';
+
+  @override
+  String get syncDecideLater => 'Решить позже';
+
+  @override
+  String get syncOtherDevice => 'Другое устройство';
+
+  @override
+  String get syncMergeManually => 'Объединить вручную';
+
+  @override
+  String get syncKeepBoth => 'Сохранить обе';
+
+  @override
+  String get syncPreview => 'Предпросмотр';
+
+  @override
+  String get syncOriginal => 'Оригинал';
+
+  @override
+  String get syncCopy => 'Копия';
+
+  @override
+  String get syncLinks => 'Привязки';
+
+  @override
+  String get syncNoLinks => 'Без привязок';
+
+  @override
   String get syncChoose => 'Оставить эту версию';
 
   @override

@@ -208,6 +208,45 @@ class StringsEs extends Strings {
   String get syncQueue => 'Pendientes de entrega';
 
   @override
+  String get syncToSend => 'Pendientes de envío';
+
+  @override
+  String get syncOnServer => 'En el servidor';
+
+  @override
+  String get syncNeedsChoice => 'Requieren una decisión';
+
+  @override
+  String get syncCompare => 'Comparar versiones';
+
+  @override
+  String get syncDecideLater => 'Decidir más tarde';
+
+  @override
+  String get syncOtherDevice => 'Otro dispositivo';
+
+  @override
+  String get syncMergeManually => 'Combinar manualmente';
+
+  @override
+  String get syncKeepBoth => 'Conservar ambas';
+
+  @override
+  String get syncPreview => 'Vista previa';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Copia';
+
+  @override
+  String get syncLinks => 'Vínculos';
+
+  @override
+  String get syncNoLinks => 'Sin vínculos';
+
+  @override
   String get syncChoose => 'Conservar esta versión';
 
   @override

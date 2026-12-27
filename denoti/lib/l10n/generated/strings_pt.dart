@@ -207,6 +207,45 @@ class StringsPt extends Strings {
   String get syncQueue => 'Aguardando entrega';
 
   @override
+  String get syncToSend => 'Aguardando envio';
+
+  @override
+  String get syncOnServer => 'No servidor';
+
+  @override
+  String get syncNeedsChoice => 'Exigem uma escolha';
+
+  @override
+  String get syncCompare => 'Comparar versões';
+
+  @override
+  String get syncDecideLater => 'Decidir depois';
+
+  @override
+  String get syncOtherDevice => 'Outro dispositivo';
+
+  @override
+  String get syncMergeManually => 'Mesclar manualmente';
+
+  @override
+  String get syncKeepBoth => 'Manter as duas';
+
+  @override
+  String get syncPreview => 'Prévia';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Cópia';
+
+  @override
+  String get syncLinks => 'Vínculos';
+
+  @override
+  String get syncNoLinks => 'Sem vínculos';
+
+  @override
   String get syncChoose => 'Manter esta versão';
 
   @override

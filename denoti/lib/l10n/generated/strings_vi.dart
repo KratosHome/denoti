@@ -207,6 +207,45 @@ class StringsVi extends Strings {
   String get syncQueue => 'Đang chờ chuyển';
 
   @override
+  String get syncToSend => 'Chờ gửi';
+
+  @override
+  String get syncOnServer => 'Trên máy chủ';
+
+  @override
+  String get syncNeedsChoice => 'Cần lựa chọn';
+
+  @override
+  String get syncCompare => 'So sánh phiên bản';
+
+  @override
+  String get syncDecideLater => 'Quyết định sau';
+
+  @override
+  String get syncOtherDevice => 'Thiết bị khác';
+
+  @override
+  String get syncMergeManually => 'Hợp nhất thủ công';
+
+  @override
+  String get syncKeepBoth => 'Giữ cả hai';
+
+  @override
+  String get syncPreview => 'Xem trước';
+
+  @override
+  String get syncOriginal => 'Bản gốc';
+
+  @override
+  String get syncCopy => 'Bản sao';
+
+  @override
+  String get syncLinks => 'Liên kết';
+
+  @override
+  String get syncNoLinks => 'Không có liên kết';
+
+  @override
   String get syncChoose => 'Giữ phiên bản này';
 
   @override

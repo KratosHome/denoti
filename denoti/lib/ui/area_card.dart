@@ -8,6 +8,7 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart';
 import 'app_theme.dart';
+import 'journal_clock.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
 import 'native_services.dart';
@@ -273,7 +274,9 @@ class _AreaCardState extends State<AreaCard> {
           closed &&
           hasAppleServices &&
           store.workTimer(WorkTarget.area(id, day))?.notify == true;
-      if (!store.setAreaClosed(id, day, closed, now: DateTime.now())) return;
+      if (!store.setAreaClosed(id, day, closed, now: JournalClock.now())) {
+        return;
+      }
       FocusScope.of(context).unfocus();
       if (notify) unawaited(syncAlerts(context, store));
       messenger.clearSnackBars();
@@ -308,7 +311,7 @@ class _AreaCardState extends State<AreaCard> {
   Widget build(BuildContext context) {
     final store = widget.store;
     final day = widget.day;
-    if (store == null || !DateUtils.isSameDay(day, DateTime.now())) {
+    if (store == null || !DateUtils.isSameDay(day, JournalClock.now())) {
       return _openCard(context);
     }
     final id = widget.area.id;

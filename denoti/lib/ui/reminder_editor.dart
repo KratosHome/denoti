@@ -51,7 +51,7 @@ class _ReminderEditorState extends State<_ReminderEditor>
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final nextHour = DateTime(now.year, now.month, now.day, now.hour + 1);
     _start = _initial?.start ?? DateUtils.dateOnly(nextHour);
     _times = _initial?.times ?? [nextHour.hour * 60];
@@ -92,7 +92,10 @@ class _ReminderEditorState extends State<_ReminderEditor>
 
   DateTime? _firstAlert() {
     if (_rule.onOrAfter(_start, _start) == null) return null;
-    return _nextReminder(ReminderItem(id: 0, draft: _draft), DateTime.now());
+    return _nextReminder(
+      ReminderItem(id: 0, draft: _draft),
+      JournalClock.now(),
+    );
   }
 
   void _save() {
@@ -123,7 +126,7 @@ class _ReminderEditorState extends State<_ReminderEditor>
 
   Future<void> _chooseDate() async {
     _focus.unfocus();
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(JournalClock.now());
     final date = await _pickScheduleDate(
       context,
       start: _start,

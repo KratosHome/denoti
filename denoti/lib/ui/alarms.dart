@@ -53,7 +53,7 @@ class _AlarmsListState extends State<_AlarmsList>
       widget.onChanged();
       return;
     }
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final draft = item.draft;
     final expired = enable && nextAlarm(draft, now) == null;
     if (expired && draft.rule.repeating) {
@@ -88,7 +88,7 @@ class _AlarmsListState extends State<_AlarmsList>
     valueListenable: alarmsFor(store).state,
     builder: (context, state, _) {
       final s = Strings.of(context);
-      final now = DateTime.now();
+      final now = JournalClock.now();
       final List<AlarmItem> alarms;
       try {
         alarms = store.alarms();
@@ -347,11 +347,7 @@ class _AlarmHeader extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Ink(
         decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage(context.palette.image),
-            fit: BoxFit.cover,
-            matchTextDirection: true,
-          ),
+          image: context.palette.headerDecoration(matchTextDirection: true),
         ),
         child: Ink(
           decoration: BoxDecoration(
@@ -409,7 +405,7 @@ class _AlarmHeader extends StatelessWidget {
                   Text(
                     [
                       if (when != null)
-                        DateUtils.isSameDay(when, DateTime.now())
+                        DateUtils.isSameDay(when, JournalClock.now())
                             ? s.today
                             : DateFormat.MMMEd(s.localeName).format(when),
                       caption,

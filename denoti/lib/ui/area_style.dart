@@ -57,7 +57,7 @@ String fieldKindTitle(Strings s, AreaFieldKind kind) => switch (kind) {
   AreaFieldKind.yesNo => s.areaFieldYesNo,
 };
 
-Color ratingColor(AppTheme theme, AreaScale scale, int value) =>
+Color ratingColor(AppPalette theme, AreaScale scale, int value) =>
     theme.mood(scale == AreaScale.hearts && value == 2 ? 5 : value);
 
 String ratingLabel(Strings s, AreaScale scale, int rating, {String? areaId}) {
@@ -73,14 +73,16 @@ String ratingLabel(Strings s, AreaScale scale, int rating, {String? areaId}) {
   }
 }
 
-Color areaColor(String id, [AppTheme palette = AppTheme.orbit]) => switch (id) {
-  'work' => palette.blue,
-  'sport' => palette.mint,
-  'love' || 'cycle' => palette.pink,
-  // Keep sleep distinct from work, sport, relationships and custom areas.
-  'sleep' => palette.light ? const Color(0xff6441ad) : const Color(0xffc7b5ff),
-  _ => palette.gold,
-};
+Color areaColor(String id, [AppPalette palette = AppTheme.orbit]) =>
+    switch (id) {
+      'work' => palette.blue,
+      'sport' => palette.mint,
+      'love' || 'cycle' => palette.pink,
+      // Keep sleep distinct from work, sport, relationships and custom areas.
+      'sleep' =>
+        palette.light ? const Color(0xff6441ad) : const Color(0xffc7b5ff),
+      _ => palette.gold,
+    };
 
 // The stored keys are independent of font code points and the current locale.
 // Screen readers pronounce the matching symbols in the user's system language.

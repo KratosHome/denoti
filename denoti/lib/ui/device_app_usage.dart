@@ -50,7 +50,7 @@ class _Group {
   int ms = 0;
   final apps = <String>[];
 
-  Color color(AppTheme p) => target.area != null
+  Color color(AppPalette p) => target.area != null
       ? areaColor(target.area!.id, p)
       : target.planId != null
       ? p.accent
@@ -424,7 +424,7 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
     return bytes;
   }
 
-  Widget _appIcon(String id, AppTheme theme) {
+  Widget _appIcon(String id, AppPalette theme) {
     final fallback = Icon(Icons.apps_rounded, color: theme.muted);
     return SizedBox.square(
       dimension: 30,

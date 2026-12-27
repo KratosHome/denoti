@@ -5,7 +5,7 @@ String _reminderTimeText(BuildContext context, List<int> times) =>
 
 String _alertDate(BuildContext context, DateTime date) {
   final s = Strings.of(context);
-  final day = DateUtils.isSameDay(date, DateTime.now())
+  final day = DateUtils.isSameDay(date, JournalClock.now())
       ? s.today
       : DateFormat.yMMMd(s.localeName).format(date);
   return '$day · ${TimeOfDay.fromDateTime(date).format(context)}';
@@ -61,7 +61,7 @@ mixin _ReminderClock<T extends StatefulWidget> on State<T> {
   }
 
   void _tick() {
-    final now = DateTime.now();
+    final now = JournalClock.now();
     _timer?.cancel();
     _timer = Timer(
       const Duration(minutes: 1) -
@@ -125,7 +125,7 @@ class _ActiveReminderCountState extends State<ActiveReminderCount>
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final int count;
     try {
       count = widget.store
@@ -162,7 +162,7 @@ class _ReminderListState extends State<_ReminderList>
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final store = widget.store;
     final List<({ReminderItem item, DateTime? next, int rank})> rows;
     final List<PlannedAlert> tasks;
@@ -329,7 +329,7 @@ class _ReminderListState extends State<_ReminderList>
     final s = Strings.of(context);
     final occurrence = alert.plan!;
     final task = occurrence.plan;
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final date = alert.date;
     final dayFormat = date.year == now.year && occurrence.date.year == now.year
         ? DateFormat.MMMd(s.localeName)
@@ -524,7 +524,7 @@ class _ReminderDetailsState extends State<_ReminderDetails>
       return Scaffold(body: Center(child: Text(s.syncRemoved)));
     }
     final draft = item.draft;
-    final next = _nextReminder(item, DateTime.now());
+    final next = _nextReminder(item, JournalClock.now());
     final area = widget.store
         .listAreas(includeRemoved: true)
         .where((a) => a.id == draft.areaId)

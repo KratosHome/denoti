@@ -14,6 +14,7 @@ Future<DateTime?> _pickScheduleDate(
   if (!choosingEnd && rule?.repeating != true) {
     return showDatePicker(
       context: context,
+      currentDate: JournalClock.now(),
       initialDate: start,
       firstDate: first,
       lastDate: _latest,
@@ -47,6 +48,7 @@ Future<DateTime?> _pickScheduleDate(
           Future<void> typeDate() async {
             final value = await showDatePicker(
               context: context,
+              currentDate: JournalClock.now(),
               initialEntryMode: DatePickerEntryMode.input,
               initialDate: selected,
               firstDate: first,

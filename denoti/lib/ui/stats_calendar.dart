@@ -32,11 +32,7 @@ class _FirstEntry extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 26),
                 child: AspectRatio(
                   aspectRatio: 2.05,
-                  child: Image.asset(
-                    palette.cover,
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                  ),
+                  child: palette.headerImage(),
                 ),
               ),
               Container(

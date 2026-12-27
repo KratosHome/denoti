@@ -15,6 +15,7 @@ import 'account_page.dart';
 import 'alerts.dart';
 import 'alarm_session.dart';
 import 'app_time_page.dart';
+import 'journal_clock.dart';
 import 'goals.dart';
 import 'insights.dart';
 import 'native_services.dart';
@@ -52,7 +53,7 @@ class _JournalShellState extends State<JournalShell>
   late bool _welcome = widget.repeatWelcome;
   int revision = 0, areaRevision = 0;
   bool showCalendar = false;
-  final _dayClock = ValueNotifier(DateUtils.dateOnly(DateTime.now()));
+  final _dayClock = ValueNotifier(DateUtils.dateOnly(JournalClock.now()));
   DateTime get today => _dayClock.value;
   late DateTime selected = today;
   Timer? _midnight;
@@ -459,7 +460,7 @@ class _JournalShellState extends State<JournalShell>
       DateTime(today.year, today.month, today.day - 5);
 
   void _updateDay() {
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final current = DateUtils.dateOnly(now);
     if (current != today) {
       setState(() {

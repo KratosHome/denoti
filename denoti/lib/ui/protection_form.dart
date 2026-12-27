@@ -43,9 +43,7 @@ class _LockScreenState extends State<LockScreen> {
                 widthFactor: 1,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage(context.palette.cover),
-                      fit: BoxFit.cover,
+                    image: context.palette.headerDecoration(
                       alignment: const Alignment(.64, 0),
                     ),
                   ),

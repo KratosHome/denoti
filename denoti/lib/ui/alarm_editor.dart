@@ -61,7 +61,7 @@ class _AlarmEditor extends StatefulWidget {
 class _AlarmEditorState extends State<_AlarmEditor>
     with _ReminderClock<_AlarmEditor> {
   late final AlarmDraft? _initial = widget.trial
-      ? _trialDraft(Strings.of(context), DateTime.now())
+      ? _trialDraft(Strings.of(context), JournalClock.now())
       : widget.initial?.draft;
 
   AlarmDraft _trialDraft(Strings s, DateTime now) {
@@ -81,7 +81,8 @@ class _AlarmEditorState extends State<_AlarmEditor>
   final _focus = FocusNode();
   late String? _sound = _initial?.sound;
   late bool _snooze = _initial?.snooze ?? true;
-  late DateTime _start = _initial?.start ?? DateUtils.dateOnly(DateTime.now());
+  late DateTime _start =
+      _initial?.start ?? DateUtils.dateOnly(JournalClock.now());
   late int _minutes = _initial?.minutes ?? 7 * 60;
   late Recurrence _rule =
       _initial?.rule ?? Recurrence(unit: RepeatUnit.week, weekdays: _workdays);
@@ -175,7 +176,7 @@ class _AlarmEditorState extends State<_AlarmEditor>
 
   void _save() {
     final draft = _draft;
-    if (draft == null || nextAlarm(draft, DateTime.now()) == null) {
+    if (draft == null || nextAlarm(draft, JournalClock.now()) == null) {
       setState(() {});
       return;
     }
@@ -240,7 +241,7 @@ class _AlarmEditorState extends State<_AlarmEditor>
 
   void _autoStart() {
     if (_explicitStart) return;
-    final now = DateTime.now();
+    final now = JournalClock.now();
     _start = _rule.repeating
         ? DateUtils.dateOnly(now)
         : _nextAlarmDay(now, _minutes);
@@ -248,7 +249,7 @@ class _AlarmEditorState extends State<_AlarmEditor>
 
   Future<void> _chooseDate() async {
     _focus.unfocus();
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(JournalClock.now());
     final date = await _pickScheduleDate(
       context,
       start: _start,
@@ -303,7 +304,7 @@ class _AlarmEditorState extends State<_AlarmEditor>
     final s = Strings.of(context);
     final fallback = alarmsFor(widget.store).state.value.fallback;
     final draft = _draft;
-    final first = draft == null ? null : nextAlarm(draft, DateTime.now());
+    final first = draft == null ? null : nextAlarm(draft, JournalClock.now());
     final sound = effectiveSound(widget.store, 'alarm', override: _sound);
     final label = soundLabel(s, widget.store, sound);
     final isNew = widget.initial == null;

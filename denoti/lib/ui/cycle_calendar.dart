@@ -177,7 +177,7 @@ class _CycleCalendar extends StatelessWidget {
   );
 
   Widget _cell(
-    AppTheme palette,
+    AppPalette palette,
     Strings s,
     DateTime day,
     DateFormat date,

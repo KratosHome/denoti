@@ -55,7 +55,7 @@ class JournalTabs extends StatelessWidget {
     ),
   );
 
-  Widget _bar(BuildContext context, AppTheme p) {
+  Widget _bar(BuildContext context, AppPalette p) {
     if (Platform.isIOS) {
       return SafeArea(
         top: false,
@@ -164,7 +164,7 @@ class _AppleTabs extends StatefulWidget {
   final int selected;
   final List<String> labels;
   final bool rtl;
-  final AppTheme theme;
+  final AppPalette theme;
   final ValueChanged<int> onSelect;
   @override
   State<_AppleTabs> createState() => _AppleTabsState();

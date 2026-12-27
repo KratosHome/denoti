@@ -160,7 +160,9 @@ List<DateTime> _repeatDates(
   );
   return upcomingReminders(
     ReminderItem(id: 0, draft: draft),
-    wholeSeries ? start.subtract(const Duration(seconds: 1)) : DateTime.now(),
+    wholeSeries
+        ? start.subtract(const Duration(seconds: 1))
+        : JournalClock.now(),
     limit: limit,
   ).map((alert) => alert.date).toList();
 }

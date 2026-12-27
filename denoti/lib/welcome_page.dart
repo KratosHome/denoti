@@ -148,13 +148,32 @@ class _Scene extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          context.palette.cover,
-          matchTextDirection: true,
-          fit: BoxFit.cover,
-          alignment: wide ? const Alignment(.63, 0) : const Alignment(.42, 0),
-          excludeFromSemantics: true,
-        ),
+        if (wide)
+          LayoutBuilder(
+            builder: (context, bounds) {
+              // Cover both axes and reuse the same decoded image while resizing.
+              final pixels =
+                  math.max(bounds.maxWidth, bounds.maxHeight * 1080 / 1545) *
+                  MediaQuery.devicePixelRatioOf(context);
+              final palette = context.palette;
+              return Image.asset(
+                palette.welcomeAsset,
+                cacheWidth: pixels <= 540
+                    ? 540
+                    : pixels <= 810
+                    ? 810
+                    : null,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => ColoredBox(color: palette.sky),
+              );
+            },
+          )
+        else
+          context.palette.headerImage(
+            matchTextDirection: true,
+            alignment: const Alignment(.42, 0),
+          ),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -173,6 +192,20 @@ class _Scene extends StatelessWidget {
             ),
           ),
         ),
+        if (!wide)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const AlignmentDirectional(-.46, -.2),
+                radius: .68,
+                colors: [
+                  context.palette.background.withValues(alpha: .84),
+                  context.palette.background.withValues(alpha: 0),
+                ],
+                stops: const [.34, 1],
+              ),
+            ),
+          ),
         Positioned.directional(
           textDirection: Directionality.of(context),
           top: top,
@@ -219,7 +252,9 @@ class _Scene extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: context.palette.muted,
+                          color: wide
+                              ? context.palette.muted
+                              : context.palette.text,
                         ),
                       ),
                     ],

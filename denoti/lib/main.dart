@@ -73,27 +73,34 @@ class _BootstrapState extends State<_Bootstrap> {
   Widget build(BuildContext context) {
     if (store != null) return Denoti.launch(store: store!);
     return _Application(
-      home: Builder(
-        builder: (context) {
-          final s = Strings.of(context);
-          return Scaffold(
-            body: Center(
-              child: failed
-                  ? Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(s.readError, textAlign: TextAlign.center),
-                          const SizedBox(height: 16),
-                          FilledButton(onPressed: open, child: Text(s.retry)),
-                        ],
-                      ),
-                    )
-                  : const CircularProgressIndicator(),
-            ),
-          );
-        },
+      home: JournalOpening(failed: failed, retry: open),
+    );
+  }
+}
+
+class JournalOpening extends StatelessWidget {
+  const JournalOpening({super.key, required this.failed, required this.retry});
+  final bool failed;
+  final VoidCallback retry;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return Scaffold(
+      body: Center(
+        child: failed
+            ? Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(s.readError, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton(onPressed: retry, child: Text(s.retry)),
+                  ],
+                ),
+              )
+            : const CircularProgressIndicator(),
       ),
     );
   }
@@ -273,6 +280,7 @@ class Denoti extends StatefulWidget {
   const Denoti.launch({
     super.key,
     required this.store,
+    this.activePalette,
     this.protectionChannel = security.protectionChannel,
   }) : repeatWelcome = const bool.fromEnvironment(
          'DENOTI_REPEAT_WELCOME',
@@ -282,9 +290,11 @@ class Denoti extends StatefulWidget {
   const Denoti({
     super.key,
     required this.store,
+    this.activePalette,
     this.protectionChannel = security.protectionChannel,
   }) : repeatWelcome = false;
   final bool repeatWelcome;
+  final AppPalette? activePalette;
   final MethodChannel protectionChannel;
   final JournalStore store;
 
@@ -329,6 +339,7 @@ class _DenotiState extends State<Denoti> {
         store.syncCategories.contains(SyncCategory.preferences);
     return ThemeScope(
       selected: AppTheme.fromKey(store.themeKey),
+      activePalette: widget.activePalette,
       onChange: (next) => store.setThemeKey(next.name),
       localThemeEnabled: local,
       onLocalThemeChanged: local || syncPreferences

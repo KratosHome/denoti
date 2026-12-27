@@ -57,7 +57,7 @@ class _ThemePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = ThemeScope.of(context);
-    final p = scope.selected;
+    final p = scope.activePalette;
     final s = Strings.of(context);
     return SafeArea(
       top: false,
@@ -199,7 +199,7 @@ class _Preview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selected = theme == context.palette;
+    final selected = theme == context.selectedTheme;
     final featured = theme == AppTheme.shchedryk;
     final name = theme.label(Strings.of(context));
     final badge = selected
@@ -286,7 +286,8 @@ class _Preview extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Ink.image(
-                        image: AssetImage(theme.image),
+                        image: AssetImage(theme.headerAsset),
+                        onImageError: (_, _) {},
                         height: 73,
                         fit: BoxFit.cover,
                       ),
@@ -321,11 +322,9 @@ class _HolidayBanner extends StatelessWidget {
     final largeText = MediaQuery.textScalerOf(context).scale(22) > 30;
     return Ink(
       decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(theme.image),
+        image: theme.headerDecoration(
           alignment: AlignmentDirectional.centerEnd,
           matchTextDirection: true,
-          fit: BoxFit.cover,
         ),
       ),
       child: Ink(

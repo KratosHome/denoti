@@ -18,6 +18,7 @@ import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'tabs.dart';
 import 'area_style.dart';
+import 'journal_clock.dart';
 import 'native_services.dart';
 import 'note_format.dart';
 import 'note_links.dart';
@@ -33,7 +34,7 @@ part 'note_scope.dart';
 part 'area_notes.dart';
 part 'task_notes.dart';
 
-extension on AppTheme {
+extension on AppPalette {
   TextStyle get heading => pageTitle(27, height: 1.3);
   TextStyle get label =>
       TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: text);
@@ -56,7 +57,7 @@ extension on AppTheme {
 
 String _timestamp(BuildContext context, DateTime date, {bool full = false}) {
   final s = Strings.of(context);
-  final today = DateTime.now();
+  final today = JournalClock.now();
   final value = date.toLocal();
   final day = switch (value) {
     _ when !full && DateUtils.isSameDay(value, today) => s.today,
@@ -246,7 +247,8 @@ class _NotesPageState extends State<NotesPage> {
     final s = Strings.of(context);
     final day = await showDatePicker(
       context: context,
-      initialDate: _scope?.day ?? DateUtils.dateOnly(DateTime.now()),
+      currentDate: JournalClock.now(),
+      initialDate: _scope?.day ?? DateUtils.dateOnly(JournalClock.now()),
       firstDate: DateTime(1900),
       lastDate: DateTime(9999, 12, 31),
       helpText: s.notesForDay,
@@ -274,7 +276,7 @@ class _NotesPageState extends State<NotesPage> {
       if (!mounted || area == null) return;
       await _showScope(
         _NoteScope(
-          _scope?.day ?? DateTime.now(),
+          _scope?.day ?? JournalClock.now(),
           area: area,
           allDates: _scope?.allDates ?? true,
         ),
@@ -1083,9 +1085,7 @@ class _NoteCard extends StatelessWidget {
       child: Ink(
         decoration: pinned
             ? BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage(palette.cover),
-                  fit: BoxFit.cover,
+                image: palette.headerDecoration(
                   alignment: const Alignment(.65, -.2),
                 ),
               )

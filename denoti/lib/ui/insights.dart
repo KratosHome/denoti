@@ -8,6 +8,7 @@ import 'app_theme.dart';
 import 'tabs.dart';
 import 'area_card.dart' show JournalCard;
 import 'area_style.dart';
+import 'journal_clock.dart';
 import 'day_media.dart';
 import 'day_goal.dart' show GoalSummaryCard;
 import 'notes_page.dart' show AreaNotesButton, DayNotesButton;
@@ -28,7 +29,7 @@ part 'stats_fields.dart';
 part 'stats_month.dart';
 part 'stats_year.dart';
 
-extension on AppTheme {
+extension on AppPalette {
   TextStyle get heading =>
       TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: text);
   TextStyle get sub => TextStyle(color: muted, fontSize: 14, height: 1.45);
@@ -296,6 +297,7 @@ class _StatsPageState extends State<StatsPage> {
     final first = DateTime(1900);
     final date = await showDatePicker(
       context: context,
+      currentDate: JournalClock.now(),
       initialDate: _selected.isBefore(first) ? first : _selected,
       firstDate: first,
       lastDate: DateTime(9999, 12, 31),

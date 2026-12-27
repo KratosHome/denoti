@@ -193,7 +193,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.palette_outlined,
                       color: context.palette.accent,
                       title: s.themeTitle,
-                      detail: Text(context.palette.label(s)),
+                      detail: Text(context.selectedTheme.label(s)),
                       onTap: () => showThemePicker(context),
                     ),
                     _Row(

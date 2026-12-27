@@ -1208,12 +1208,9 @@ class JournalLandscape extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    p.image,
+                  p.headerImage(
                     matchTextDirection: true,
                     alignment: const Alignment(.65, -.28),
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
                   ),
                   DecoratedBox(
                     decoration: BoxDecoration(

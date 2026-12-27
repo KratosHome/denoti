@@ -7,8 +7,9 @@ copies embedded in design files and app bundles.
 ## Project assets
 
 - Editable designs and artwork in `design/` (Figma, Sketch and SVG).
-- The logo in `denoti/assets/icon.png` and the five illustrations in
-  `denoti/assets/themes/`.
+- The logo in `denoti/assets/icon.png` and the illustrations for the five
+  standard themes in `denoti/assets/themes/`. Each theme has a landscape
+  header (`<theme>.jpg`) and a portrait welcome image (`<theme>_welcome.webp`).
 - Denoti app icons and launch images in the Android, iOS, Linux, macOS
   and Windows runners, including resized and converted versions.
 - Notification and alarm sounds in `denoti/assets/alerts/` and

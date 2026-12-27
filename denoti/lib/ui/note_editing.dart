@@ -1,6 +1,10 @@
 part of 'notes_page.dart';
 
-TextStyle _blockStyle(AppTheme palette, NoteBlock block, {bool large = false}) {
+TextStyle _blockStyle(
+  AppPalette palette,
+  NoteBlock block, {
+  bool large = false,
+}) {
   final size = large ? 20.0 : 17.0;
   final body = TextStyle(
     fontSize: size,
@@ -36,7 +40,7 @@ TextStyle _blockStyle(AppTheme palette, NoteBlock block, {bool large = false}) {
 }
 
 TextStyle _markStyle(
-  AppTheme palette,
+  AppPalette palette,
   Set<NoteMark> marks, {
   bool large = false,
 }) =>

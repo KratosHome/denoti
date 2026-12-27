@@ -128,7 +128,7 @@ class _PlanEditorState extends State<_PlanEditor> {
     if (minutes != null) {
       return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
     }
-    final hour = TimeOfDay.now().hour;
+    final hour = JournalClock.now().hour;
     return hour < 23
         ? TimeOfDay(hour: hour + 1, minute: 0)
         : const TimeOfDay(hour: 23, minute: 59);
@@ -380,7 +380,7 @@ class _PlanEditorState extends State<_PlanEditor> {
   }
 
   _AlertPreview _preview(PlanDraft draft) {
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final first = taskAlertTime(
       draft.firstDate,
       draft.minutes,
@@ -535,7 +535,7 @@ class _PlanEditorState extends State<_PlanEditor> {
 
   Widget _options(Strings s) {
     final area = widget.areas.where((area) => area.id == _areaId).firstOrNull;
-    final dateFormat = _date.year == DateTime.now().year
+    final dateFormat = _date.year == JournalClock.now().year
         ? DateFormat.MMMMd(s.localeName)
         : DateFormat.yMMMd(s.localeName);
     return Material(

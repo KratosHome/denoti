@@ -72,7 +72,7 @@ class StringsId extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Saat Anda masuk, Denoti otomatis menyinkronkan entri, perubahan, dan penghapusan di semua perangkat dengan akun yang sama.';
+      'Saat Anda masuk, Denoti otomatis menyinkronkan entri, perubahan, dan penghapusan di semua perangkat dengan akun yang sama. Ini mencakup nilai harian penghitung pribadi dan tautan tugas ke bidang “Hubungan”.';
 
   @override
   String get authUnavailable => 'Fitur masuk belum dikonfigurasi di versi ini.';
@@ -233,6 +233,12 @@ class StringsId extends Strings {
   String get syncAreaQuestion => 'Pertanyaan tentang aspek';
 
   @override
+  String get syncCounterValue => 'Nilai harian penghitung';
+
+  @override
+  String get syncRelationshipLink => 'Tautan tugas ke “Hubungan”';
+
+  @override
   String get syncEntry => 'Catatan';
 
   @override
@@ -244,11 +250,11 @@ class StringsId extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti akan menyinkronkan bidang lama dan baru, tugas beserta pengulangan dan subtugas, catatan teks dan tautannya, suasana hati dan teks harian yang disimpan, serta pengatur waktu antarperangkat terverifikasi. Perubahan dan penghapusan juga disinkronkan.';
+      'Denoti akan menyinkronkan bidang lama dan baru, tugas beserta pengulangan dan subtugas, catatan teks dan tautannya, suasana hati dan teks harian yang disimpan, serta pengatur waktu antarperangkat terverifikasi. Perubahan dan penghapusan juga disinkronkan. Perangkat yang kompatibel juga menyinkronkan pengaturan dan nilai harian penghitung emoji serta tautan tugas ke bidang “Hubungan”.';
 
   @override
   String get syncExcluded =>
-      'Draf, rekaman, gambar, pelacak pribadi, data kesehatan, dan pengaturan keamanan tetap di perangkat ini.';
+      'Catatan dan entri lain di bidang “Hubungan”, data siklus, draf, rekaman, gambar, data kesehatan, dan pengaturan keamanan tetap di perangkat ini.';
 
   @override
   String get syncWaiting => 'Menunggu sinkronisasi';
@@ -1912,7 +1918,7 @@ class StringsId extends Strings {
 
   @override
   String get privacyHint =>
-      'Data hanya disimpan di perangkat ini dan tidak muncul di kalender atau statistik utama. Jika pelacak dimatikan, riwayatnya tetap tersimpan.';
+      'Saat sinkronisasi aktif, pengaturan dan nilai harian penghitung disinkronkan antarperangkat terverifikasi. Data siklus tetap di perangkat ini.';
 
   @override
   String get emojiCounter => 'Penghitung emoji';
@@ -2205,11 +2211,11 @@ class StringsId extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'Catatan Hubungan muncul di laporan harian. Penghitung hanya terlihat di sini dan di riwayat pribadi.';
+      'Catatan “Hubungan” hanya muncul di laporan harian pada perangkat ini. Saat sinkronisasi aktif, Anda juga bisa melihat nilai harian penghitung di perangkat terverifikasi lainnya.';
 
   @override
   String get privateBoundary =>
-      'Tanda pribadi hanya tersimpan di perangkat ini. Tanda ini tidak muncul di kalender utama, laporan, atau saran, dan tidak disinkronkan. Riwayat tetap tersimpan saat pelacak dimatikan.';
+      'Saat sinkronisasi aktif, pengaturan dan nilai harian penghitung disinkronkan antarperangkat terverifikasi. Data siklus tetap di perangkat ini. Tanda pribadi tidak muncul di kalender utama, statistik, laporan, atau saran. Riwayat tetap tersimpan saat pelacak dimatikan.';
 
   @override
   String get cycleNoEstimate =>

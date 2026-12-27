@@ -72,7 +72,7 @@ class StringsIt extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Quando accedi, Denoti sincronizza automaticamente le voci, le modifiche e le eliminazioni tra i dispositivi dello stesso account.';
+      'Quando accedi, Denoti sincronizza automaticamente le voci, le modifiche e le eliminazioni tra i dispositivi dello stesso account. Sono inclusi i valori giornalieri del contatore privato e i collegamenti delle attività a «Relazioni».';
 
   @override
   String get authUnavailable =>
@@ -235,6 +235,12 @@ class StringsIt extends Strings {
   String get syncAreaQuestion => 'Domanda sull’ambito';
 
   @override
+  String get syncCounterValue => 'Valore giornaliero del contatore';
+
+  @override
+  String get syncRelationshipLink => 'Collegamento dell’attività a «Relazioni»';
+
+  @override
   String get syncEntry => 'Annotazione';
 
   @override
@@ -246,11 +252,11 @@ class StringsIt extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti sincronizzerà le aree esistenti e nuove, le attività con ripetizioni e sottoattività, le note di testo con collegamenti, l’umore e il testo salvati per ogni giorno e i timer tra i dispositivi verificati. Verranno sincronizzate anche modifiche ed eliminazioni.';
+      'Denoti sincronizzerà le aree esistenti e nuove, le attività con ripetizioni e sottoattività, le note di testo con collegamenti, l’umore e il testo salvati per ogni giorno e i timer tra i dispositivi verificati. Verranno sincronizzate anche modifiche ed eliminazioni. I dispositivi compatibili sincronizzano anche le impostazioni e i valori giornalieri del contatore con emoji e i collegamenti delle attività a «Relazioni».';
 
   @override
   String get syncExcluded =>
-      'Bozze, registrazioni, disegni, monitoraggi privati, dati sanitari e impostazioni di sicurezza restano su questo dispositivo.';
+      'Le note e le altre voci di «Relazioni», i dati del ciclo, le bozze, le registrazioni, i disegni, i dati sanitari e le impostazioni di sicurezza restano su questo dispositivo.';
 
   @override
   String get syncWaiting => 'In attesa di sincronizzazione';
@@ -1917,7 +1923,7 @@ class StringsIt extends Strings {
 
   @override
   String get privacyHint =>
-      'I dati restano su questo dispositivo e non compaiono nel calendario principale o nelle statistiche generali. Se disattivi un monitoraggio, la cronologia viene conservata.';
+      'Con la sincronizzazione attiva, i dispositivi verificati condividono le impostazioni e i valori giornalieri del contatore. I dati del ciclo restano su questo dispositivo.';
 
   @override
   String get emojiCounter => 'Contatore con emoji';
@@ -2212,11 +2218,11 @@ class StringsIt extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'La nota di «Relazioni» compare nel riepilogo del giorno. Il contatore è visibile solo qui e nella cronologia privata.';
+      'La nota di «Relazioni» compare nel riepilogo del giorno solo su questo dispositivo. Con la sincronizzazione attiva, puoi vedere i valori giornalieri del contatore sugli altri dispositivi verificati.';
 
   @override
   String get privateBoundary =>
-      'I dati privati restano su questo dispositivo. Non compaiono nel calendario principale, nei riepiloghi o nei suggerimenti e non si sincronizzano. Se disattivi un monitoraggio, la cronologia viene conservata.';
+      'Con la sincronizzazione attiva, i dispositivi verificati condividono le impostazioni e i valori giornalieri del contatore. I dati del ciclo restano su questo dispositivo. I dati privati non compaiono nel calendario principale, nelle statistiche, nei riepiloghi o nei suggerimenti. Se disattivi il monitoraggio, la cronologia viene conservata.';
 
   @override
   String get cycleNoEstimate =>

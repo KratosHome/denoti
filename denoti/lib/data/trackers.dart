@@ -80,6 +80,9 @@ class TrackDay {
       flow != 0 || feeling != 0 || pain || tired || bloating;
   bool get isEmpty => count == 0 && !hasCycleData;
 
+  TrackDay adjustCount(int delta) =>
+      copyWith(count: (count + delta).clamp(0, 999));
+
   TrackDay copyWith({
     int? count,
     int? flow,

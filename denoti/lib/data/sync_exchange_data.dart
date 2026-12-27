@@ -23,6 +23,8 @@ const _watchedTables = {
   'goalAlert': ['goal_versions'],
   'alarm': ['alarms', 'alarm_routes'],
   'counterSettings': ['tracker_settings'],
+  'counterValue': ['tracking'],
+  'relationshipLink': ['plan_schedules', 'plan_days'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -41,7 +43,8 @@ enum _PeerFeature {
     'goalAlert',
   }),
   alarms('alarm', {'alarm'}),
-  counter('counter', {'counterSettings'});
+  counter('counter', {'counterSettings'}),
+  relationships('relationship', {'counterValue', 'relationshipLink'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -63,6 +66,9 @@ enum _PeerFeature {
     counter =>
       reminders.supported(sync, peer) &&
           sync._counterSupport?.call(peer) == true,
+    relationships =>
+      counter.supported(sync, peer) &&
+          sync._relationshipSupport?.call(peer) == true,
   };
 
   static _PeerFeature? forKind(String kind) =>
@@ -421,7 +427,9 @@ class _ExchangeData {
               : null,
           field: field,
           title: switch (item.record.kind) {
-            'planAlert' || 'goalAlert' => alertTitle(item),
+            'planAlert' ||
+            'goalAlert' ||
+            'relationshipLink' => alertTitle(item),
             'goal' || 'goalVersion' || 'goalReward' => goalTitle(item),
             _ =>
               item.values['title'] ??
@@ -503,9 +511,17 @@ class _ExchangeData {
     if (changed == 0) return;
     var withdrewGoals = false;
     final inheritedAlerts = <String>{};
+    final inheritedRelationships = <String>{};
     for (final kind in _watchedTables.keys) {
       if ((changed & _bit(kind)) == 0) continue;
       if (only != null && !only.contains(kind)) continue;
+      final previous = {
+        for (final r in db.select(
+          'SELECT * FROM sync_items WHERE scope=? AND kind=? AND local_id IS NOT NULL',
+          [scope, kind],
+        ))
+          r['local_id'] as String: r,
+      };
       final data = switch (kind) {
         'area' => _readAreas(),
         'plan' => readPlans(),
@@ -526,14 +542,9 @@ class _ExchangeData {
         'goalAlert' => readGoalAlerts(),
         'alarm' => readAlarms(),
         'counterSettings' => readCounterSettings(),
+        'counterValue' => readCounterValues(previous.values),
+        'relationshipLink' => readRelationshipLinks(),
         _ => throw _badSnapshot,
-      };
-      final previous = {
-        for (final r in db.select(
-          'SELECT * FROM sync_items WHERE scope=? AND kind=? AND local_id IS NOT NULL',
-          [scope, kind],
-        ))
-          r['local_id'] as String: r,
       };
       for (final key in {...data.keys, ...previous.keys}) {
         final values = data[key];
@@ -564,6 +575,13 @@ class _ExchangeData {
             values?['enabled'] == '0') {
           continue;
         }
+        // Missing links on pre-upgrade devices carry no unlink intent.
+        if (kind == 'relationshipLink' &&
+            previousRow == null &&
+            !inheritedRelationships.contains(key) &&
+            values?['linked'] == '0') {
+          continue;
+        }
         // A silent default is not an edit unless it replaces an active
         // schedule that a legacy peer would otherwise carry forward.
         if (previousRow == null &&
@@ -590,6 +608,9 @@ class _ExchangeData {
         if (old != null && patch.isEmpty && old.deleted == removed) continue;
         if (inheritedAlertSlot(kind, old, patch) case final slot?) {
           inheritedAlerts.add(slot);
+        }
+        if (inheritedRelationshipSlot(kind, old, patch) case final slot?) {
+          inheritedRelationships.add(slot);
         }
         // A note and a day require at least one non-empty field. Concurrent
         // clears must remain independent versions, not form an empty record.
@@ -622,6 +643,7 @@ class _ExchangeData {
             kind == 'goalVersion' ||
             kind == 'goalReward' ||
             kind == 'counterSettings' ||
+            _PeerFeature.relationships.kinds.contains(kind) ||
             kind == 'journalReminder' ||
             kind == 'planAlert' ||
             kind == 'goalAlert' ||
@@ -1014,6 +1036,10 @@ class _ExchangeData {
           validateReminderChange(incoming);
         } else if (incoming.kind == 'counterSettings') {
           validateCounterChange(incoming);
+        } else if (incoming.kind == 'counterValue') {
+          validateCounterValue(incoming);
+        } else if (incoming.kind == 'relationshipLink') {
+          validateRelationshipLink(incoming);
         }
         _remember(peer, incoming.id);
         final old = _lookup(incoming.id);
@@ -1101,7 +1127,8 @@ class _ExchangeData {
       'journalReminder' => _journalReminderKey,
       'counterSettings' => _counterKey,
       'goalAlert' => '${values["goal"]}:${values["monday"]}',
-      'planAlert' => _planAlertKey(values),
+      'planAlert' || 'relationshipLink' => _planAlertKey(values),
+      'counterValue' => _counterValueKey(values),
       'day' => values['day'],
       _ => null,
     };
@@ -1119,8 +1146,13 @@ class _ExchangeData {
       removed = true;
       except = null;
     }
-    if (kind == 'planAlert' && !writePlanAlert(values, removed) && !removed) {
-      // A retired segment cannot be revived by a delayed alert.
+    final obsoleteSlot = switch (kind) {
+      'planAlert' => !writePlanAlert(values, removed),
+      'relationshipLink' => applyRelationshipLink(key, values, removed) == null,
+      _ => false,
+    };
+    if (obsoleteSlot && !removed) {
+      // A delayed alert or link cannot revive a retired segment.
       state = state.edit(deviceId, const {}, deleted: true, resolving: true);
       removed = true;
       except = null;
@@ -1130,7 +1162,15 @@ class _ExchangeData {
     final links = values['tasks'];
     final localId = switch (kind) {
       'area' => _applyArea(key, values, removed),
-      'plan' => applyPlan(key, values, removed, separateAlerts: separateAlerts),
+      'plan' => applyPlan(
+        key,
+        values,
+        removed,
+        separateAlerts: separateAlerts,
+        separateRelationships:
+            except != null &&
+            _PeerFeature.relationships.supported(owner, except),
+      ),
       'subtask' => applySubtask(key, values, removed),
       'note' => applyNote(key, values, removed),
       'day' => applyDay(key, values, removed),
@@ -1148,7 +1188,8 @@ class _ExchangeData {
       ),
       'journalReminder' => applyJournalReminder(values),
       'reminder' => applyReminder(key, values, removed),
-      'planAlert' => natural!,
+      'planAlert' || 'relationshipLink' => natural!,
+      'counterValue' => applyCounterValue(values, old),
       'goalAlert' => applyGoalAlert(values),
       'alarm' => applyAlarm(key, values, removed),
       'counterSettings' => applyCounterSettings(values),
@@ -1173,7 +1214,13 @@ class _ExchangeData {
     // the sender has never seen. Record those consequences before the ACK.
     final children = switch (kind) {
       'area' => const {'timer'},
-      'plan' => const {'subtask', 'note', 'timer', 'planAlert'},
+      'plan' => const {
+        'subtask',
+        'note',
+        'timer',
+        'planAlert',
+        'relationshipLink',
+      },
       'subtask' => const {'timer'},
       _ => const <String>{},
     };

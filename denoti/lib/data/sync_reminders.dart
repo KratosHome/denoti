@@ -77,17 +77,14 @@ extension _SyncReminders on _ExchangeData {
     _StoredItem? old,
     JournalFields patch,
   ) {
-    if (kind == 'plan' && old != null && patch.containsKey('schedules')) {
-      final schedules = _planRows(old.values['schedules']);
-      final latest = _planRows(patch['schedules']).last.first;
-      if (schedules.any((row) => row.first == latest)) return null;
-      final previous = schedules.last.first;
-      final prefix = '${old.record.id}:start:';
-      final id = journalId(owner.profileId, 'planAlert', '$prefix$previous');
-      final alert = _lookup(id);
-      if (alert != null && !alert.deleted && alert.values['offset'] != null) {
-        return '$prefix$latest';
-      }
+    if (kind == 'plan') {
+      return inheritedPlanSlot(
+        kind,
+        old,
+        patch,
+        'planAlert',
+        (values) => values['offset'] != null,
+      );
     } else if (kind == 'goalVersion' && old == null) {
       final goal = patch['goal'];
       final week = patch['monday'];
@@ -134,32 +131,8 @@ extension _SyncReminders on _ExchangeData {
         },
   };
 
-  // A single occurrence can mute a series. Address its override separately
-  // even when its date coincides with the start of the series.
-  Map<String, JournalFields> readPlanAlerts() {
-    final result = <String, JournalFields>{};
-    for (final row in db.select(
-      '''
-      SELECT i.record_id, alerts.slot, alerts.notify_before
-      FROM (
-        SELECT plan_id,'start:' || start AS slot,notify_before FROM plan_schedules
-        UNION ALL
-        SELECT plan_id,'day:' || day,notify_before FROM plan_days WHERE title IS NOT NULL
-      ) AS alerts JOIN sync_items i
-        ON i.scope=? AND i.kind='plan' AND i.local_id=CAST(alerts.plan_id AS TEXT)
-    ''',
-      [scope],
-    )) {
-      final plan = row['record_id'] as String;
-      final slot = row['slot'] as String;
-      result['$plan:$slot'] = {
-        'plan': plan,
-        'slot': slot,
-        'offset': row['notify_before']?.toString(),
-      };
-    }
-    return result;
-  }
+  Map<String, JournalFields> readPlanAlerts() =>
+      readPlanSlots('offset', (row) => row['notify_before']?.toString());
 
   Map<String, JournalFields> readGoalAlerts() {
     final result = <String, JournalFields>{};
@@ -321,7 +294,8 @@ extension _SyncReminders on _ExchangeData {
 
   String alertTitle(_StoredItem item) {
     final values = item.values;
-    if (item.record.kind == 'planAlert') {
+    if (item.record.kind == 'planAlert' ||
+        item.record.kind == 'relationshipLink') {
       final title = referenceTitle('plan', values['plan']!) ?? '';
       return '$title · ${values["slot"]!.split(":").last}';
     }

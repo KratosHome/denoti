@@ -72,7 +72,7 @@ class StringsEs extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Cuando inicias sesión, Denoti sincroniza automáticamente las entradas, los cambios y las eliminaciones entre los dispositivos de la misma cuenta.';
+      'Cuando inicias sesión, Denoti sincroniza automáticamente las entradas, los cambios y las eliminaciones entre los dispositivos de la misma cuenta. Esto incluye los valores diarios del contador privado y los vínculos de las tareas con «Relaciones».';
 
   @override
   String get authUnavailable =>
@@ -236,6 +236,12 @@ class StringsEs extends Strings {
   String get syncAreaQuestion => 'Pregunta del área';
 
   @override
+  String get syncCounterValue => 'Valor diario del contador';
+
+  @override
+  String get syncRelationshipLink => 'Vínculo de la tarea con «Relaciones»';
+
+  @override
   String get syncEntry => 'Entrada';
 
   @override
@@ -247,11 +253,11 @@ class StringsEs extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti sincronizará entre dispositivos verificados las áreas nuevas y existentes, las tareas con repeticiones y subtareas, las notas de texto con enlaces, el ánimo y el texto guardados de cada día y los temporizadores. También se sincronizarán los cambios y las eliminaciones.';
+      'Denoti sincronizará entre dispositivos verificados las áreas nuevas y existentes, las tareas con repeticiones y subtareas, las notas de texto con enlaces, el ánimo y el texto guardados de cada día y los temporizadores. También se sincronizarán los cambios y las eliminaciones. Los dispositivos compatibles también sincronizan los ajustes y los valores diarios del contador con emoji y los vínculos de las tareas con «Relaciones».';
 
   @override
   String get syncExcluded =>
-      'Los borradores, grabaciones, dibujos, registros privados, datos de salud y ajustes de seguridad se quedan en este dispositivo.';
+      'Las notas y demás registros de «Relaciones», los datos del ciclo, los borradores, las grabaciones, los dibujos, los datos de salud y los ajustes de seguridad se quedan en este dispositivo.';
 
   @override
   String get syncWaiting => 'Esperando para sincronizar';
@@ -1921,7 +1927,7 @@ class StringsEs extends Strings {
 
   @override
   String get privacyHint =>
-      'Los datos se guardan solo en este dispositivo. No aparecen en el calendario principal ni en las estadísticas generales. Si desactivas un seguimiento, se conserva el historial.';
+      'Si activas la sincronización, los dispositivos verificados comparten los ajustes y los valores diarios del contador. Los datos del ciclo se quedan en este dispositivo.';
 
   @override
   String get emojiCounter => 'Contador con emoji';
@@ -2216,11 +2222,11 @@ class StringsEs extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'La nota de «Relaciones» aparece en el informe del día. El contador solo se ve aquí y en tu historial privado.';
+      'La nota de «Relaciones» aparece en el informe del día solo en este dispositivo. Si activas la sincronización, puedes ver los valores diarios del contador en tus otros dispositivos verificados.';
 
   @override
   String get privateBoundary =>
-      'Los registros privados se quedan en este dispositivo. No aparecen en el calendario principal, los informes ni las sugerencias, y no se sincronizan. Si desactivas el seguimiento, se conserva el historial.';
+      'Si activas la sincronización, los dispositivos verificados comparten los ajustes y los valores diarios del contador. Los datos del ciclo se quedan en este dispositivo. Los registros privados no aparecen en el calendario principal, las estadísticas, los informes ni las sugerencias. Si desactivas el seguimiento, se conserva el historial.';
 
   @override
   String get cycleNoEstimate =>

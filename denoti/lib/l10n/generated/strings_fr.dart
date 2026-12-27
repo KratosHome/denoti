@@ -72,7 +72,7 @@ class StringsFr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'À la connexion, Denoti synchronise automatiquement les entrées, modifications et suppressions entre les appareils du même compte.';
+      'À la connexion, Denoti synchronise automatiquement les entrées, modifications et suppressions entre les appareils du même compte. Cela inclut les valeurs quotidiennes du compteur privé et les liens des tâches avec « Relations ».';
 
   @override
   String get authUnavailable =>
@@ -234,6 +234,12 @@ class StringsFr extends Strings {
   String get syncAreaQuestion => 'Question du domaine';
 
   @override
+  String get syncCounterValue => 'Valeur quotidienne du compteur';
+
+  @override
+  String get syncRelationshipLink => 'Lien de la tâche avec « Relations »';
+
+  @override
   String get syncEntry => 'Entrée';
 
   @override
@@ -245,11 +251,11 @@ class StringsFr extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti synchronisera les données actuelles et à venir entre les appareils vérifiés, y compris les domaines, les tâches récurrentes et les sous-tâches, les notes de texte et leurs liens, l’humeur et le texte enregistrés chaque jour et les minuteurs. Les modifications et suppressions seront aussi synchronisées.';
+      'Denoti synchronisera les données actuelles et à venir entre les appareils vérifiés, y compris les domaines, les tâches récurrentes et les sous-tâches, les notes de texte et leurs liens, l’humeur et le texte enregistrés chaque jour et les minuteurs. Les modifications et suppressions seront aussi synchronisées. Les appareils compatibles synchronisent aussi les réglages et les valeurs quotidiennes du compteur avec emoji, ainsi que les liens des tâches avec « Relations ».';
 
   @override
   String get syncExcluded =>
-      'Les brouillons, enregistrements, dessins, suivis privés, données de santé et réglages de sécurité restent sur cet appareil.';
+      'Les notes et autres entrées de « Relations », les données du cycle, les brouillons, les enregistrements, les dessins, les données de santé et les réglages de sécurité restent sur cet appareil.';
 
   @override
   String get syncWaiting => 'En attente de synchronisation';
@@ -1917,7 +1923,7 @@ class StringsFr extends Strings {
 
   @override
   String get privacyHint =>
-      'Les données restent sur cet appareil et sont masquées dans le calendrier principal et les statistiques générales. Si tu désactives un suivi, son historique est conservé.';
+      'Si tu actives la synchronisation, tes appareils vérifiés partagent les réglages et les valeurs quotidiennes du compteur. Les données du cycle restent sur cet appareil.';
 
   @override
   String get emojiCounter => 'Compteur avec emoji';
@@ -2212,11 +2218,11 @@ class StringsFr extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'La note de la rubrique « Relations » figure dans le bilan du jour. Le compteur n’est visible qu’ici et dans ton historique privé.';
+      'La note de « Relations » figure dans le bilan du jour sur cet appareil uniquement. Si tu actives la synchronisation, tu peux voir les valeurs quotidiennes du compteur sur tes autres appareils vérifiés.';
 
   @override
   String get privateBoundary =>
-      'Tes relevés privés restent sur cet appareil. Ils sont exclus du calendrier principal, des bilans, des suggestions et de la synchronisation. Si tu désactives un suivi, son historique est conservé.';
+      'Si tu actives la synchronisation, tes appareils vérifiés partagent les réglages et les valeurs quotidiennes du compteur. Les données du cycle restent sur cet appareil. Tes relevés privés ne figurent pas dans le calendrier principal, les statistiques, les bilans ni les suggestions. Si tu désactives un suivi, son historique est conservé.';
 
   @override
   String get cycleNoEstimate =>

@@ -83,6 +83,7 @@ class _Network {
     bool reminders = false,
     bool alarms = false,
     bool counter = false,
+    bool relationships = false,
   }) {
     final device = devices[peer.id]!;
     devices[peer.id] = TrustDevice(
@@ -95,6 +96,7 @@ class _Network {
       reminders: reminders,
       alarms: alarms,
       counter: counter,
+      relationships: relationships,
     );
   }
 
@@ -797,7 +799,7 @@ void main() {
   );
 
   test(
-    'An upgraded iPhone receives only the Mac counter switch and symbol',
+    'A +74 iPhone receives only the Mac counter switch and symbol',
     () => _withPeers(2, (net, clients) async {
       final [mac, phone] = clients;
       final day = DateTime(2020, 1, 1);
@@ -852,6 +854,80 @@ void main() {
       );
       await _until(() => !phone.store.trackerSettings.counter && settled());
       expect(phone.store.readTracking(day, day)[day], const TrackDay(count: 1));
+      for (final peer in clients) {
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }),
+  );
+
+  test(
+    'Downgrading to +74 retires queued counts and links until the next upgrade',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final day = DateTime(2020, 1, 1);
+      bool settled() => clients.every((peer) => peer.settled);
+      void advertise(_Peer peer, {required bool relationships}) =>
+          net.advertiseAreas(
+            peer,
+            goals: true,
+            reminders: true,
+            counter: true,
+            relationships: relationships,
+          );
+      advertise(mac, relationships: true);
+      advertise(phone, relationships: true);
+      mac.store
+        ..setTrackerSettings(const TrackerSettings(counter: true, cycle: true))
+        ..saveCounter(day, 3)
+        ..saveCycleDay(day, const TrackDay(flow: 1))
+        ..addPlan(
+          PlanDraft(title: 'Tickets', start: day, minutes: 600, areaId: 'love'),
+        );
+      await mac.channel.enable();
+      await _until(() => mac.channel.sync.queuedCount == 4);
+      final originalPackets = net.queue.keys.toSet();
+      advertise(phone, relationships: false);
+      mac.channel.resume();
+      await _until(
+        () =>
+            mac.channel.sync.queuedCount == 2 &&
+            net.queue.length == 2 &&
+            !mac.channel.sync.needsSettlement(phone.id),
+      );
+      expect(originalPackets.containsAll(net.queue.keys), isTrue);
+      await phone.channel.enable();
+      await _until(
+        () =>
+            phone.store.trackerSettings.counter &&
+            phone.store.plansBetween(day, day).isNotEmpty &&
+            settled(),
+      );
+      final original = phone.store.plansBetween(day, day).single;
+      expect(original.plan.areaId, isNull);
+      expect(phone.store.readTracking(day, day), isEmpty);
+      expect(mac.trust.supportsRelationships(phone.id), isFalse);
+      final socket = net.sockets[mac.id];
+      advertise(phone, relationships: true);
+      for (final peer in clients) {
+        peer.channel.resume();
+      }
+      await _until(
+        () =>
+            phone.store.readTracking(day, day)[day]?.count == 3 &&
+            phone.store.plansBetween(day, day).single.plan.areaId == 'love' &&
+            settled(),
+      );
+      expect(net.sockets[mac.id], isNot(same(socket)));
+      expect(mac.trust.supportsRelationships(phone.id), isTrue);
+      expect(mac.trust.supportsAlarms(phone.id), isFalse);
+      expect(phone.store.plansBetween(day, day).single.id, original.id);
+      expect(phone.store.readTracking(day, day)[day], const TrackDay(count: 3));
+      expect(phone.store.trackerSettings.cycle, isFalse);
+      phone.store.saveCounter(day, 0);
+      await _until(
+        () => mac.store.readTracking(day, day)[day]?.count == 0 && settled(),
+      );
+      expect(mac.store.readTracking(day, day)[day], const TrackDay(flow: 1));
       for (final peer in clients) {
         expect(peer.channel.sync.conflicts, isEmpty);
       }

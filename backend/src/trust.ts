@@ -65,6 +65,7 @@ export async function registerTrust(
   const reminders = new DeviceFeature();
   const alarms = new DeviceFeature();
   const counter = new DeviceFeature();
+  const relationships = new DeviceFeature();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
     const auth = principal(req);
@@ -75,6 +76,7 @@ export async function registerTrust(
     const reminderSync = goalSync && req.headers['x-denoti-reminders'] === 'v1';
     const alarmSync = reminderSync && req.headers['x-denoti-alarms'] === 'v1';
     const counterSync = reminderSync && req.headers['x-denoti-counter'] === 'v1';
+    const relationshipSync = counterSync && req.headers['x-denoti-relationships'] === 'v1';
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
     if (here?.trusted) {
@@ -84,12 +86,14 @@ export async function registerTrust(
       reminders.advertise(auth.profileId, here.id, here.publicKey, reminderSync);
       alarms.advertise(auth.profileId, here.id, here.publicKey, alarmSync);
       counter.advertise(auth.profileId, here.id, here.publicKey, counterSync);
+      relationships.advertise(auth.profileId, here.id, here.publicKey, relationshipSync);
     }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {
       const hasEntries = areaEntries && trusted && entries.supports(auth.profileId, id, publicKey);
       const hasGoals = goalSync && hasEntries && goals.supports(auth.profileId, id, publicKey);
       const hasReminders = reminderSync && hasGoals && reminders.supports(auth.profileId, id, publicKey);
+      const hasCounter = counterSync && hasReminders && counter.supports(auth.profileId, id, publicKey);
       return {
         id, platform, publicKey, trusted,
         ...(appRules && { appRules: rules }),
@@ -98,7 +102,8 @@ export async function registerTrust(
         ...(goalSync && { goals: hasGoals }),
         ...(reminderSync && { reminders: hasReminders }),
         ...(alarmSync && { alarms: hasReminders && alarms.supports(auth.profileId, id, publicKey) }),
-        ...(counterSync && { counter: hasReminders && counter.supports(auth.profileId, id, publicKey) }),
+        ...(counterSync && { counter: hasCounter }),
+        ...(relationshipSync && { relationships: hasCounter && relationships.supports(auth.profileId, id, publicKey) }),
       };
     }) };
   });

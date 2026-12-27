@@ -247,7 +247,7 @@ abstract class Strings {
   /// No description provided for @authLocalInfo.
   ///
   /// In en, this message translates to:
-  /// **'When you sign in, Denoti automatically syncs entries, edits and deletions across devices on the same account.'**
+  /// **'When you sign in, Denoti automatically syncs entries, edits and deletions across devices on the same account. This includes your private daily counts and task links to Relationships.'**
   String get authLocalInfo;
 
   /// No description provided for @authUnavailable.
@@ -532,6 +532,18 @@ abstract class Strings {
   /// **'Area question'**
   String get syncAreaQuestion;
 
+  /// No description provided for @syncCounterValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily counter value'**
+  String get syncCounterValue;
+
+  /// No description provided for @syncRelationshipLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Task link to Relationships'**
+  String get syncRelationshipLink;
+
   /// No description provided for @syncEntry.
   ///
   /// In en, this message translates to:
@@ -553,13 +565,13 @@ abstract class Strings {
   /// No description provided for @syncScope.
   ///
   /// In en, this message translates to:
-  /// **'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too.'**
+  /// **'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too. Compatible devices also sync emoji counter settings, daily counts and task links to Relationships.'**
   String get syncScope;
 
   /// No description provided for @syncExcluded.
   ///
   /// In en, this message translates to:
-  /// **'Drafts, recordings, drawings, private trackers, health data and security settings stay on this device.'**
+  /// **'Notes and other entries in Relationships, cycle data, drafts, recordings, drawings, health data and security settings stay on this device.'**
   String get syncExcluded;
 
   /// No description provided for @syncWaiting.
@@ -3637,7 +3649,7 @@ abstract class Strings {
   /// No description provided for @privacyHint.
   ///
   /// In en, this message translates to:
-  /// **'Only on this device. Hidden from the main calendar and stats. Turning a tracker off keeps its history.'**
+  /// **'When sync is on, verified devices share counter settings and daily counts. Cycle data stays on this device.'**
   String get privacyHint;
 
   /// No description provided for @emojiCounter.
@@ -4201,13 +4213,13 @@ abstract class Strings {
   /// No description provided for @relationshipPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'The relationship note appears in the day report. The counter is visible only here and in your private history.'**
+  /// **'Your Relationships note appears in the day report on this device only. With sync on, you can see daily counts on your other verified devices.'**
   String get relationshipPrivacy;
 
   /// No description provided for @privateBoundary.
   ///
   /// In en, this message translates to:
-  /// **'Private marks stay on this device. They’re excluded from the general calendar, reports, suggestions and sync. Turning a tracker off keeps its saved history.'**
+  /// **'When sync is on, verified devices share counter settings and daily counts. Cycle data stays on this device. Private marks stay out of the main calendar, stats, reports and suggestions. Turning a tracker off keeps its history.'**
   String get privateBoundary;
 
   /// No description provided for @cycleNoEstimate.

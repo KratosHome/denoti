@@ -69,7 +69,8 @@ class StringsJa extends Strings {
   String get authLocal => 'ローカルモード';
 
   @override
-  String get authLocalInfo => 'サインインすると、同じアカウントの端末間で記録の追加・変更・削除が自動的に同期されます。';
+  String get authLocalInfo =>
+      'サインインすると、同じアカウントの端末間で記録の追加・変更・削除が自動的に同期されます。プライベートカウンターの日ごとの合計や、タスクと「人間関係」の関連付けも対象です。';
 
   @override
   String get authUnavailable => 'このバージョンでは、ログイン機能はまだ設定されていません。';
@@ -221,6 +222,12 @@ class StringsJa extends Strings {
   String get syncAreaQuestion => '項目の質問';
 
   @override
+  String get syncCounterValue => '日ごとのカウント';
+
+  @override
+  String get syncRelationshipLink => 'タスクと「人間関係」の関連付け';
+
+  @override
   String get syncEntry => '記録';
 
   @override
@@ -232,11 +239,11 @@ class StringsJa extends Strings {
 
   @override
   String get syncScope =>
-      'Denotiは、既存および新規の分野、タスクと繰り返し設定、サブタスク、テキストメモとリンク、保存した日ごとの気分と文章、タイマーを確認済みのデバイス間で同期します。編集と削除も反映されます。';
+      'Denotiは、既存および新規の分野、タスクと繰り返し設定、サブタスク、テキストメモとリンク、保存した日ごとの気分と文章、タイマーを確認済みのデバイス間で同期します。編集と削除も反映されます。対応するデバイス間では、絵文字カウンターの設定と日ごとのカウント、タスクと「人間関係」の関連付けも同期されます。';
 
   @override
   String get syncExcluded =>
-      '下書き、録音、手描きの絵、非公開のトラッカー、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。';
+      '「人間関係」のメモやその他の記録、月経周期のデータ、下書き、録音、手描きの絵、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。';
 
   @override
   String get syncWaiting => '同期待ち';
@@ -1828,7 +1835,7 @@ class StringsJa extends Strings {
 
   @override
   String get privacyHint =>
-      'このデバイスにのみ保存され、通常のカレンダーや統計には表示されません。記録機能をオフにしても履歴は残ります。';
+      '同期をオンにすると、カウンターの設定と日ごとのカウントが確認済みのデバイス間で同期されます。月経周期のデータはこのデバイスにのみ保存されます。';
 
   @override
   String get emojiCounter => '絵文字カウンター';
@@ -2111,11 +2118,11 @@ class StringsJa extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      '「人間関係」のメモはその日のレポートに表示されます。カウンターが表示されるのは、こことプライベート履歴だけです。';
+      '「人間関係」のメモはこのデバイスの日別レポートにのみ表示されます。同期をオンにすると、他の確認済みデバイスでも日ごとのカウントを確認できます。';
 
   @override
   String get privateBoundary =>
-      'プライベート記録はこのデバイスにのみ保存されます。通常のカレンダーやレポート、提案には反映されず、同期もされません。記録機能をオフにしても履歴は残ります。';
+      '同期をオンにすると、カウンターの設定と日ごとのカウントが確認済みのデバイス間で同期されます。月経周期のデータはこのデバイスにのみ保存されます。プライベート記録は通常のカレンダー、統計、レポート、提案には反映されません。記録機能をオフにしても履歴は残ります。';
 
   @override
   String get cycleNoEstimate =>

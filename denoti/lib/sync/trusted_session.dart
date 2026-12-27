@@ -69,6 +69,9 @@ class TrustedSession {
       supportsReminders(peer) && _readyQueue?.approved[peer]?.alarms == true;
   bool supportsCounter(String peer) =>
       supportsReminders(peer) && _readyQueue?.approved[peer]?.counter == true;
+  bool supportsRelationships(String peer) =>
+      supportsCounter(peer) &&
+      _readyQueue?.approved[peer]?.relationships == true;
   TrustDevice? get current =>
       _devices.where((d) => d.id == deviceId).firstOrNull;
   bool get enrolled => _keys != null;
@@ -160,6 +163,7 @@ class TrustedSession {
                 if (peer.reminders) 'reminders': true,
                 if (peer.alarms) 'alarms': true,
                 if (peer.counter) 'counter': true,
+                if (peer.relationships) 'relationships': true,
               },
           ],
           if (_refresh != null)
@@ -230,6 +234,7 @@ class TrustedSession {
             reminders: entry['reminders'] as bool? ?? false,
             alarms: entry['alarms'] as bool? ?? false,
             counter: entry['counter'] as bool? ?? false,
+            relationships: entry['relationships'] as bool? ?? false,
           );
         }
       }
@@ -516,7 +521,8 @@ class TrustedSession {
               previous[d.id]?.goals == d.goals &&
               previous[d.id]?.reminders == d.reminders &&
               previous[d.id]?.alarms == d.alarms &&
-              previous[d.id]?.counter == d.counter,
+              previous[d.id]?.counter == d.counter &&
+              previous[d.id]?.relationships == d.relationships,
         )) {
       return false;
     }

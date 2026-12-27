@@ -46,6 +46,7 @@ class _Service {
           String? reminders,
           String? alarms,
           String? counter,
+          String? relationships,
           Object? body,
         })
       >[];
@@ -62,6 +63,7 @@ class _Service {
       reminders: request.headers.value('X-Denoti-Reminders'),
       alarms: request.headers.value('X-Denoti-Alarms'),
       counter: request.headers.value('X-Denoti-Counter'),
+      relationships: request.headers.value('X-Denoti-Relationships'),
       body: body.isEmpty ? null : jsonDecode(body),
     ));
     final out = request.response..statusCode = status;
@@ -241,6 +243,7 @@ void main() {
     expect(peer.reminders, isFalse);
     expect(peer.alarms, isFalse);
     expect(peer.counter, isFalse);
+    expect(peer.relationships, isFalse);
     s.status = 204;
     await s.api.enroll(_token, _phoneKey);
     await s.api.approve(_token, peer);
@@ -253,6 +256,8 @@ void main() {
     expect(s.calls.first.reminders, 'v1');
     expect(s.calls.first.alarms, 'v1');
     expect(s.calls.first.counter, 'v1');
+    expect(s.calls.first.relationships, 'v1');
+    expect(s.calls.skip(1).map((c) => c.relationships), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.counter), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.alarms), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.reminders), everyElement(isNull));
@@ -362,6 +367,19 @@ void main() {
         final peer = (await s.api.devices(_token)).single;
         expect(peer.counter, value);
         expect(peer.alarms, alarms ?? false);
+        expect(peer.relationships, isFalse);
+        s.response = {
+          'devices': [
+            {
+              ..._device,
+              ...compatible,
+              'counter': true,
+              'alarms': ?alarms,
+              'relationships': value,
+            },
+          ],
+        };
+        expect((await s.api.devices(_token)).single.relationships, value);
       }
     }
     for (final fields in [
@@ -397,6 +415,11 @@ void main() {
           {...compatible, required: false, feature: true},
       ],
       {...compatible, 'counter': true, 'emoji': '⭐'},
+      for (final invalid in [null, 'true', 1])
+        {...compatible, 'counter': true, 'relationships': invalid},
+      {...compatible, 'relationships': true},
+      {...compatible, 'counter': false, 'relationships': true},
+      {...compatible, 'counter': true, 'relationships': true, 'count': 3},
       {'unexpected': true},
       {'appRules': true, 'unexpected': true},
     ]) {

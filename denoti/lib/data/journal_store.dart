@@ -44,6 +44,7 @@ part 'sync_plans.dart';
 part 'sync_reminders.dart';
 part 'sync_alarms.dart';
 part 'sync_counter.dart';
+part 'sync_relationship_links.dart';
 part 'sync_timers.dart';
 part 'weekly_goals.dart';
 part 'work_timers.dart';
@@ -437,28 +438,33 @@ class JournalStore {
     }
     _transaction(() {
       if (!enabled(trackerSettings)) throw StateError('Tracker disabled');
-      final current = readTracking(day, day).values.firstOrNull;
-      final tracking = update(current ?? const TrackDay());
-      _writeTracking(_key(day), tracking);
-
-      // The same date may have a pending day edit. Patch only the chosen
-      // tracker in both versions without publishing the rest of the draft.
-      final draft = readDraft(day);
-      if (draft == null) return;
-      final updated = draft.copyWith(tracking: update(draft.tracking));
-      final saved = DaySnapshot(
-        entry:
-            readBetween(day, day).values.firstOrNull ?? (mood: null, note: ''),
-        areas: readAreasBetween(day, day).values.firstOrNull ?? const {},
-        tracking: tracking,
-        attachments: readAttachments(day, day)[day] ?? const [],
-      );
-      if (updated.sameAs(saved)) {
-        discardDraft(day);
-      } else if (!updated.sameAs(draft)) {
-        _writeDraft(day, updated);
-      }
+      _updateTracking(day, update);
     });
+  }
+
+  // Sync may receive a count before the preference or while the counter is
+  // hidden. The caller owns the transaction and has validated the change.
+  void _updateTracking(DateTime day, TrackDay Function(TrackDay) update) {
+    final current = readTracking(day, day).values.firstOrNull;
+    final tracking = update(current ?? const TrackDay());
+    _writeTracking(_key(day), tracking);
+
+    // The same date may have a pending day edit. Patch only the chosen
+    // tracker in both versions without publishing the rest of the draft.
+    final draft = readDraft(day);
+    if (draft == null) return;
+    final updated = draft.copyWith(tracking: update(draft.tracking));
+    final saved = DaySnapshot(
+      entry: readBetween(day, day).values.firstOrNull ?? (mood: null, note: ''),
+      areas: readAreasBetween(day, day).values.firstOrNull ?? const {},
+      tracking: tracking,
+      attachments: readAttachments(day, day)[day] ?? const [],
+    );
+    if (updated.sameAs(saved)) {
+      discardDraft(day);
+    } else if (!updated.sameAs(draft)) {
+      _writeDraft(day, updated);
+    }
   }
 
   void _writeTracking(String key, TrackDay value) {

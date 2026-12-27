@@ -73,7 +73,7 @@ class StringsVi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Khi bạn đăng nhập, Denoti tự động đồng bộ các mục, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản.';
+      'Khi bạn đăng nhập, Denoti tự động đồng bộ các mục, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản. Dữ liệu đồng bộ bao gồm giá trị hằng ngày của bộ đếm riêng tư và liên kết giữa nhiệm vụ với “Mối quan hệ”.';
 
   @override
   String get authUnavailable =>
@@ -234,6 +234,12 @@ class StringsVi extends Strings {
   String get syncAreaQuestion => 'Câu hỏi của mục';
 
   @override
+  String get syncCounterValue => 'Giá trị bộ đếm theo ngày';
+
+  @override
+  String get syncRelationshipLink => 'Liên kết nhiệm vụ với “Mối quan hệ”';
+
+  @override
   String get syncEntry => 'Mục nhật ký';
 
   @override
@@ -245,11 +251,11 @@ class StringsVi extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti sẽ đồng bộ các lĩnh vực hiện có và mới, nhiệm vụ kèm lịch lặp và nhiệm vụ con, ghi chú văn bản và liên kết, tâm trạng và nội dung đã lưu trong ngày cùng bộ hẹn giờ giữa các thiết bị đã xác minh. Các thao tác sửa và xóa cũng được đồng bộ.';
+      'Denoti sẽ đồng bộ các lĩnh vực hiện có và mới, nhiệm vụ kèm lịch lặp và nhiệm vụ con, ghi chú văn bản và liên kết, tâm trạng và nội dung đã lưu trong ngày cùng bộ hẹn giờ giữa các thiết bị đã xác minh. Các thao tác sửa và xóa cũng được đồng bộ. Các thiết bị tương thích cũng đồng bộ cài đặt và giá trị hằng ngày của bộ đếm emoji cùng các liên kết giữa nhiệm vụ và lĩnh vực “Mối quan hệ”.';
 
   @override
   String get syncExcluded =>
-      'Bản nháp, bản ghi âm, hình vẽ, trình theo dõi riêng tư, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này.';
+      'Ghi chú và các mục khác trong “Mối quan hệ”, dữ liệu chu kỳ, bản nháp, bản ghi âm, hình vẽ, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này.';
 
   @override
   String get syncWaiting => 'Đang chờ đồng bộ';
@@ -1902,7 +1908,7 @@ class StringsVi extends Strings {
 
   @override
   String get privacyHint =>
-      'Dữ liệu chỉ lưu trên thiết bị này và không hiện trong lịch hay thống kê chung. Khi tắt theo dõi, lịch sử vẫn được giữ lại.';
+      'Khi bật đồng bộ, các thiết bị đã xác minh sẽ chia sẻ cài đặt và giá trị hằng ngày của bộ đếm. Dữ liệu chu kỳ vẫn ở trên thiết bị này.';
 
   @override
   String get emojiCounter => 'Bộ đếm emoji';
@@ -2196,11 +2202,11 @@ class StringsVi extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'Ghi chú về mối quan hệ xuất hiện trong báo cáo ngày. Bộ đếm chỉ hiển thị ở đây và trong lịch sử riêng tư.';
+      'Ghi chú về mối quan hệ chỉ xuất hiện trong báo cáo ngày trên thiết bị này. Khi bật đồng bộ, bạn có thể xem giá trị bộ đếm theo ngày trên các thiết bị đã xác minh khác.';
 
   @override
   String get privateBoundary =>
-      'Các dấu riêng tư chỉ được lưu trên thiết bị này, không xuất hiện trong lịch chung, báo cáo hay gợi ý và không được đồng bộ. Khi tắt theo dõi, lịch sử vẫn được giữ lại.';
+      'Khi bật đồng bộ, các thiết bị đã xác minh sẽ chia sẻ cài đặt và giá trị hằng ngày của bộ đếm. Dữ liệu chu kỳ vẫn ở trên thiết bị này. Các dấu riêng tư không xuất hiện trong lịch chung, số liệu thống kê, báo cáo hay gợi ý. Khi tắt theo dõi, lịch sử vẫn được giữ lại.';
 
   @override
   String get cycleNoEstimate =>

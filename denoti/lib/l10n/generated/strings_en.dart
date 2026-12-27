@@ -72,7 +72,7 @@ class StringsEn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'When you sign in, Denoti automatically syncs entries, edits and deletions across devices on the same account.';
+      'When you sign in, Denoti automatically syncs entries, edits and deletions across devices on the same account. This includes your private daily counts and task links to Relationships.';
 
   @override
   String get authUnavailable =>
@@ -233,6 +233,12 @@ class StringsEn extends Strings {
   String get syncAreaQuestion => 'Area question';
 
   @override
+  String get syncCounterValue => 'Daily counter value';
+
+  @override
+  String get syncRelationshipLink => 'Task link to Relationships';
+
+  @override
   String get syncEntry => 'Entry';
 
   @override
@@ -244,11 +250,11 @@ class StringsEn extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too.';
+      'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too. Compatible devices also sync emoji counter settings, daily counts and task links to Relationships.';
 
   @override
   String get syncExcluded =>
-      'Drafts, recordings, drawings, private trackers, health data and security settings stay on this device.';
+      'Notes and other entries in Relationships, cycle data, drafts, recordings, drawings, health data and security settings stay on this device.';
 
   @override
   String get syncWaiting => 'Waiting to sync';
@@ -1900,7 +1906,7 @@ class StringsEn extends Strings {
 
   @override
   String get privacyHint =>
-      'Only on this device. Hidden from the main calendar and stats. Turning a tracker off keeps its history.';
+      'When sync is on, verified devices share counter settings and daily counts. Cycle data stays on this device.';
 
   @override
   String get emojiCounter => 'Emoji counter';
@@ -2195,11 +2201,11 @@ class StringsEn extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'The relationship note appears in the day report. The counter is visible only here and in your private history.';
+      'Your Relationships note appears in the day report on this device only. With sync on, you can see daily counts on your other verified devices.';
 
   @override
   String get privateBoundary =>
-      'Private marks stay on this device. They’re excluded from the general calendar, reports, suggestions and sync. Turning a tracker off keeps its saved history.';
+      'When sync is on, verified devices share counter settings and daily counts. Cycle data stays on this device. Private marks stay out of the main calendar, stats, reports and suggestions. Turning a tracker off keeps its history.';
 
   @override
   String get cycleNoEstimate =>

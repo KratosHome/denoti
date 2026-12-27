@@ -72,7 +72,7 @@ class StringsNl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Na het inloggen synchroniseert Denoti notities, wijzigingen en verwijderingen automatisch tussen apparaten met hetzelfde account.';
+      'Na het inloggen synchroniseert Denoti notities, wijzigingen en verwijderingen automatisch tussen apparaten met hetzelfde account. Dit geldt ook voor de dagstanden van de privételler en de koppelingen van taken met ‘Relaties’.';
 
   @override
   String get authUnavailable =>
@@ -235,6 +235,12 @@ class StringsNl extends Strings {
   String get syncAreaQuestion => 'Vraag over het gebied';
 
   @override
+  String get syncCounterValue => 'Dagstand van de teller';
+
+  @override
+  String get syncRelationshipLink => 'Taakkoppeling met ‘Relaties’';
+
+  @override
   String get syncEntry => 'Bericht';
 
   @override
@@ -246,11 +252,11 @@ class StringsNl extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti synchroniseert bestaande en nieuwe gebieden, taken met herhalingen en subtaken, tekstnotities met koppelingen, opgeslagen dagstemmingen en teksten en timers tussen geverifieerde apparaten. Wijzigingen en verwijderingen worden ook gesynchroniseerd.';
+      'Denoti synchroniseert bestaande en nieuwe gebieden, taken met herhalingen en subtaken, tekstnotities met koppelingen, opgeslagen dagstemmingen en teksten en timers tussen geverifieerde apparaten. Wijzigingen en verwijderingen worden ook gesynchroniseerd. Compatibele apparaten synchroniseren ook de instellingen en dagstanden van de emojiteller en de koppelingen van taken met ‘Relaties’.';
 
   @override
   String get syncExcluded =>
-      'Concepten, opnamen, tekeningen, privétrackers, gezondheidsgegevens en beveiligingsinstellingen blijven op dit apparaat.';
+      'Notities en andere registraties bij ‘Relaties’, cyclusgegevens, concepten, opnamen, tekeningen, gezondheidsgegevens en beveiligingsinstellingen blijven op dit apparaat.';
 
   @override
   String get syncWaiting => 'Wachten op synchronisatie';
@@ -1920,7 +1926,7 @@ class StringsNl extends Strings {
 
   @override
   String get privacyHint =>
-      'Je gegevens blijven op dit apparaat en zijn verborgen in de hoofdkalender en algemene statistieken. Als je een tracker uitschakelt, blijft de geschiedenis bewaard.';
+      'Als synchronisatie aanstaat, delen je geverifieerde apparaten de instellingen en dagstanden van de teller. Cyclusgegevens blijven op dit apparaat.';
 
   @override
   String get emojiCounter => 'Teller met emoji';
@@ -2215,11 +2221,11 @@ class StringsNl extends Strings {
 
   @override
   String get relationshipPrivacy =>
-      'De notitie bij ‘Relaties’ staat in je dagoverzicht. De teller zie je alleen hier en in je privégeschiedenis.';
+      'Je notitie bij ‘Relaties’ staat alleen op dit apparaat in je dagoverzicht. Als synchronisatie aanstaat, zie je de dagstanden van de teller ook op je andere geverifieerde apparaten.';
 
   @override
   String get privateBoundary =>
-      'Privéregistraties blijven op dit apparaat. Ze verschijnen niet in de hoofdkalender, overzichten of suggesties en worden niet gesynchroniseerd. Als je een tracker uitschakelt, blijft de geschiedenis bewaard.';
+      'Als synchronisatie aanstaat, delen je geverifieerde apparaten de instellingen en dagstanden van de teller. Cyclusgegevens blijven op dit apparaat. Privéregistraties verschijnen niet in de hoofdkalender, statistieken, overzichten of suggesties. Als je een tracker uitschakelt, blijft de geschiedenis bewaard.';
 
   @override
   String get cycleNoEstimate =>

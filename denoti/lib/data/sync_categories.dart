@@ -69,6 +69,11 @@ const _categorySchema = '''
     sequence INTEGER PRIMARY KEY REFERENCES sync_pending(sequence) ON DELETE CASCADE,
     flag INTEGER NOT NULL
   );
+  -- Older builds insert two positional values into sync_category_packets.
+  CREATE TABLE IF NOT EXISTS sync_category_records(
+    sequence INTEGER PRIMARY KEY REFERENCES sync_category_packets(sequence) ON DELETE CASCADE,
+    record_id TEXT NOT NULL
+  );
 ''';
 
 typedef _CategorySelection = ({int mask, String token});
@@ -221,7 +226,7 @@ extension _CategoryExchange on _ExchangeData {
   bool canQueueReply(String peer, SyncCategory category) =>
       _jobMask(peer, _routeChoices(peer)) & category._bit != 0;
 
-  int _withdrawCategories(String peer, int blocked) {
+  int _withdrawCategories(String peer, int blocked, int active) {
     // Index ambiguous legacy packets once. If a family spans two categories,
     // only the still-allowed part of that family needs a replacement.
     db.execute('''
@@ -231,20 +236,42 @@ extension _CategoryExchange on _ExchangeData {
         AND sequence NOT IN (SELECT sequence FROM sync_category_packets)
         AND sequence NOT IN (SELECT sequence FROM sync_attachment_packets)
     ''', _route(peer));
-    final flags = db.select(
+    // Only legacy or expired packets need a full category baseline.
+    final seeds = db.select(
       '''
-      SELECT DISTINCT flag FROM sync_pending JOIN sync_category_packets USING(sequence)
+      SELECT DISTINCT CASE WHEN r.sequence IS NULL OR COALESCE(queued_until,attempt_until)<=?
+        THEN flag ELSE 0 END AS seed
+      FROM sync_pending JOIN sync_category_packets USING(sequence)
+      LEFT JOIN sync_category_records r USING(sequence)
       WHERE ${_ExchangeData._automatic} AND flag & ? <> 0
     ''',
-      [..._route(peer), blocked],
+      [DateTime.now().millisecondsSinceEpoch, ..._route(peer), blocked],
     );
-    if (flags.isEmpty) return 0;
+    if (seeds.isEmpty) return 0;
+    final seed = seeds.fold<int>(0, (bits, row) => bits | (row['seed'] as int));
+    final retry = blocked & active & ~seed;
+    if (retry != 0) {
+      // Preserve the job before withdrawal cascades to its packet index.
+      // Multiple fragments and revisions collapse to the latest local record.
+      db.execute(
+        '''
+        INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
+        SELECT i.scope,device_id,i.record_id FROM sync_pending
+        JOIN sync_category_packets USING(sequence)
+        JOIN sync_category_records r USING(sequence)
+        JOIN sync_items i ON i.scope=? AND i.record_id=r.record_id
+        WHERE ${_ExchangeData._automatic} AND flag & ? <> 0
+          AND ${_ExchangeData._canSeed('sync_pending.device_id')}
+      ''',
+        [scope, ..._route(peer), retry],
+      );
+    }
     _withdraw(
       peer,
       'sequence IN (SELECT sequence FROM sync_category_packets WHERE flag & ? <> 0)',
       [blocked],
     );
-    return flags.fold<int>(0, (bits, row) => bits | (row['flag'] as int));
+    return seed & active;
   }
 
   void _withdraw(String peer, String where, List<Object?> args) {
@@ -273,9 +300,11 @@ extension _CategoryExchange on _ExchangeData {
         waiting && row['offered'] != _contextFor(peer)) {
       final disabled = _allCategories & ~active;
       if (waiting || disabled != 0) {
-        seed |=
-            _withdrawCategories(peer, waiting ? _allCategories : disabled) &
-            active;
+        seed |= _withdrawCategories(
+          peer,
+          waiting ? _allCategories : disabled,
+          active,
+        );
       }
       if (disabled != 0) {
         db.execute(

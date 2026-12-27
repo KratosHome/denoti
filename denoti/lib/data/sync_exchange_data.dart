@@ -872,6 +872,14 @@ class _ExchangeData {
     db.execute('DELETE FROM sync_pending WHERE $packets', route);
   }
 
+  static String _canSeed(String peer) =>
+      '''
+    (i.removed=0 OR i.kind NOT IN (${_PeerFeature.goals.sqlKinds},'goalAlert')) AND
+    (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
+      SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=$peer AND k.record_id=i.record_id
+    ))
+  ''';
+
   void _seed(
     Map<String, Set<_PeerFeature>> features,
     Set<String> expiredPeers,
@@ -924,10 +932,7 @@ class _ExchangeData {
           SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
           (${include.join(' OR ')}) AND
           i.kind IN (${allowedKinds.map((kind) => "'$kind'").join(',')}) AND
-          (i.removed=0 OR i.kind NOT IN (${_PeerFeature.goals.sqlKinds},'goalAlert')) AND
-          (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
-            SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=?1 AND k.record_id=i.record_id
-          ))''',
+          ${_canSeed('?1')}''',
         [peer, scope],
       );
       if (expired) {
@@ -1110,23 +1115,27 @@ class _ExchangeData {
               operationId: p.key,
               ciphertext: p.value,
             );
-            if (!media) {
-              // Use the pending row's id for both indexes, even when the
-              // category is also an optional wire feature.
-              db.execute(
-                'INSERT INTO sync_category_packets VALUES(last_insert_rowid(),?)',
-                [flag],
-              );
-            }
+            final sequence = db.lastInsertRowId;
             if (media) {
               db.execute(
-                'INSERT INTO sync_attachment_packets(sequence,record_id) VALUES(last_insert_rowid(),?)',
-                [id],
+                'INSERT INTO sync_attachment_packets(sequence,record_id) VALUES(?,?)',
+                [sequence, id],
               );
-            } else if (feature != null) {
+            } else {
               db.execute(
-                'INSERT INTO ${feature.packets}(sequence) VALUES(last_insert_rowid())',
+                'INSERT INTO sync_category_packets(sequence,flag) VALUES(?,?)',
+                [sequence, flag],
               );
+              db.execute(
+                'INSERT INTO sync_category_records(sequence,record_id) VALUES(?,?)',
+                [sequence, id],
+              );
+              if (feature != null) {
+                db.execute(
+                  'INSERT INTO ${feature.packets}(sequence) VALUES(?)',
+                  [sequence],
+                );
+              }
             }
           }
           _remember(peer, id);

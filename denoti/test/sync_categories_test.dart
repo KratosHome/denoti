@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_record.dart';
+import 'package:denoti/sync/sync_exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -15,8 +16,25 @@ final _all = SyncCategory.values.toSet();
 typedef _Packet = (String, Uint8List);
 
 class _Client {
-  _Client({Directory? dir})
-    : store = dir == null ? JournalStore.memory() : JournalStore.open(dir) {
+  _Client({Directory? dir}) {
+    _open(dir);
+    addTearDown(_close);
+  }
+
+  void _close() {
+    sync.close();
+    store.close();
+  }
+
+  void restart() {
+    final dir = store.supportDirectory!;
+    _close();
+    packets.clear();
+    _open(dir);
+  }
+
+  void _open(Directory? dir) {
+    store = dir == null ? JournalStore.memory() : JournalStore.open(dir);
     sync = store.openSync(
       profileId: _profile,
       deviceId: id,
@@ -37,15 +55,12 @@ class _Client {
         return Uint8List(40);
       },
     );
-    addTearDown(() {
-      sync.close();
-      store.close();
-    });
   }
+
   static final _profile = SyncChange.uuid();
   final id = SyncChange.uuid();
-  final JournalStore store;
-  late final JournalSync sync;
+  late JournalStore store;
+  late JournalSync sync;
   late _Client peer;
   String? remote;
   void Function()? onSeal;
@@ -648,6 +663,233 @@ void main() {
     await mac.send();
     expect(phone.store.readBetween(_day, _day), {_day: _entry});
   });
+
+  for (final deleted in [false, true]) {
+    test(
+      'After a lost receipt C1 restores only the pending day ${deleted ? 'deletion' : 'edit'}',
+      () async {
+        final db = persistMac();
+        mac.remote = phone.sync.categoryToken;
+        phone.remote = mac.sync.categoryToken;
+        final yesterday = _day.subtract(const Duration(days: 1));
+        mac.store
+          ..save(yesterday, _entry)
+          ..save(_day, _entry);
+        final note = mac.store.saveNote(
+          title: 'Queued',
+          body: 'Before',
+          links: const NoteLinks(),
+        );
+        await enable();
+        await mac.send();
+        confirmDelivery(db);
+        final localId = phone.store.notes().single.id;
+
+        const edited = (mood: 5, note: 'Queued day');
+        if (deleted) {
+          mac.store.deleteDay(_day);
+        } else {
+          mac.store.save(_day, edited);
+        }
+        mac.store.saveNote(
+          id: note.id,
+          title: note.title,
+          body: 'After',
+          links: note.links,
+        );
+        await mac.sync.prepare();
+        expect(dataKinds(), unorderedEquals(['day', 'note']));
+        final outbox = SyncOutbox.attached(
+          db,
+          profileId: _Client._profile,
+          localDeviceId: mac.id,
+        );
+        addTearDown(outbox.close);
+        final submitted = <String>{};
+        final delivery = QueuedDelivery(outbox, phone.id, null);
+        await delivery.flush(
+          connected: () => true,
+          settle: () async => true,
+          submit: (id, _) async {
+            submitted.add(id);
+            if (submitted.length == 2) return null;
+            return SubmissionResult.queued(
+              DateTime.now().add(const Duration(days: 1)),
+            );
+          },
+          schedule: () {},
+        );
+        expect(outbox.queuedCount, 1);
+        expect(delivery.stalled, isTrue);
+
+        phone.sync.setCategories(_all.difference({SyncCategory.notes}));
+        mac.remote = phone.sync.categoryToken;
+        mac.restart();
+        await mac.sync.prepare();
+        expect(utf8.decode(mac.packets.single.$2), 'C1/v1/1fff/1');
+        expect(pendingIds(db), [mac.packets.single.$1]);
+        expect(submitted, hasLength(2));
+        for (final id in submitted) {
+          expect(outbox.clearReplacement(phone.id, id), isTrue);
+        }
+        await mac.send();
+        // Restart again before the remote selection reaches the sender.
+        mac.restart();
+        await phone.send();
+        await mac.sync.prepare();
+        expect(dataKinds(), ['day']);
+        expect(
+          JournalRecord.decode(utf8.decode(mac.packets.single.$2)).deleted,
+          deleted,
+        );
+        await mac.send();
+        expect(phone.store.readBetween(yesterday, _day), {
+          yesterday: _entry,
+          if (!deleted) _day: edited,
+        });
+        expect(phone.store.notes().single.body, 'Before');
+        confirmDelivery(db);
+
+        phone.sync.setCategories(_all);
+        mac.remote = phone.sync.categoryToken;
+        await mac.send();
+        await phone.send();
+        await mac.sync.prepare();
+        expect(dataKinds(), ['note']);
+        await mac.send();
+        expect(phone.store.notes().single.id, localId);
+        expect(phone.store.notes().single.body, 'After');
+        expect(phone.sync.conflicts, isEmpty);
+        expect(mac.sync.conflicts, isEmpty);
+      },
+    );
+  }
+
+  for (final legacy in [true, false]) {
+    test(
+      'C1 limits fallback to the category with an ${legacy ? 'unindexed' : 'expired'} packet',
+      () async {
+        final db = persistMac();
+        mac.remote = phone.sync.categoryToken;
+        phone.remote = mac.sync.categoryToken;
+        final previous = _day.subtract(const Duration(days: 1));
+        mac.store
+          ..save(previous, _entry)
+          ..save(_day, _entry)
+          ..saveNote(title: 'Unchanged', body: 'One', links: const NoteLinks());
+        final note = mac.store.saveNote(
+          title: 'Edited',
+          body: 'Two',
+          links: const NoteLinks(),
+        );
+        await enable();
+        await mac.send();
+        confirmDelivery(db);
+        const edit = (mood: 5, note: 'Revised');
+        mac.store.save(_day, edit);
+        await mac.sync.prepare();
+        final dayOp = mac.packets.single.$1;
+        if (legacy) {
+          // Reopen a database with category flags but no per-record index.
+          db.execute('DROP TABLE sync_category_records');
+        }
+        mac.restart();
+        mac.store.saveNote(
+          id: note.id,
+          title: note.title,
+          body: 'Three',
+          links: note.links,
+        );
+        await mac.sync.prepare();
+        expect(dataKinds(), ['note']);
+        if (!legacy) {
+          db.execute(
+            'UPDATE sync_pending SET queued_until=1 WHERE operation_id=?',
+            [dayOp],
+          );
+        }
+        phone.sync.setCategories(_all.difference({SyncCategory.alarms}));
+        mac.remote = phone.sync.categoryToken;
+        mac.packets.clear();
+        await mac.send();
+        await phone.send();
+        await mac.sync.prepare();
+        expect(dataKinds(), unorderedEquals(['day', 'day', 'note']));
+        await mac.send();
+        expect(phone.store.readBetween(previous, _day), {
+          previous: _entry,
+          _day: edit,
+        });
+        expect(
+          phone.store.notes().map((n) => n.body),
+          unorderedEquals(['One', 'Three']),
+        );
+        confirmDelivery(db);
+        expect(db.select('SELECT 1 FROM sync_category_records'), isEmpty);
+        expect(db.select('PRAGMA foreign_key_check'), isEmpty);
+      },
+    );
+  }
+
+  test(
+    'C1 coalesces pending fragments and revisions of a single note',
+    () async {
+      final db = persistMac();
+      mac.remote = phone.sync.categoryToken;
+      phone.remote = mac.sync.categoryToken;
+      mac.store.saveNote(
+        title: 'Unchanged',
+        body: 'Keep',
+        links: const NoteLinks(),
+      );
+      final note = mac.store.saveNote(
+        title: 'Long',
+        body: 'Original',
+        links: const NoteLinks(),
+      );
+      await enable();
+      await mac.send();
+      confirmDelivery(db);
+      final localId = phone.store
+          .notes()
+          .singleWhere((n) => n.title == note.title)
+          .id;
+      Future<void> revise(String body) async {
+        mac.store.saveNote(
+          id: note.id,
+          title: note.title,
+          body: body,
+          links: note.links,
+        );
+        await mac.sync.prepare();
+      }
+
+      await revise('a' * 160000);
+      final fragments = mac.packets.length;
+      expect(fragments, greaterThan(1));
+      final (op, bytes) = mac.packets.removeAt(0);
+      expect(await phone.sync.receive(mac.id, op, bytes), isTrue);
+      db.execute('DELETE FROM sync_pending WHERE operation_id=?', [op]);
+      final latest = 'b' * 160000;
+      await revise(latest);
+      expect(pendingIds(db), hasLength(2 * fragments - 1));
+      phone.sync.setCategories(_all.difference({SyncCategory.alarms}));
+      mac.remote = phone.sync.categoryToken;
+      mac.restart();
+      await mac.send();
+      await phone.send();
+      await mac.sync.prepare();
+      expect(mac.packets, hasLength(fragments));
+      await mac.send();
+      expect(
+        phone.store.notes().singleWhere((n) => n.id == localId).body,
+        latest,
+      );
+      expect(phone.store.notes(), hasLength(2));
+      expect(phone.sync.conflicts, isEmpty);
+      confirmDelivery(db);
+    },
+  );
 
   test('A disabled large note leaves no new fragments on disk', () async {
     final dir = Directory.systemTemp.createTempSync('denoti-parts-');

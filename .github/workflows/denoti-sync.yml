@@ -85,6 +85,8 @@ jobs:
           test/change_test.dart test/journal_sync_test.dart
           test/journal_record_test.dart test/journal_delivery_test.dart
           test/sync_coverage_test.dart test/sync_area_entries_test.dart test/sync_goals_test.dart
+          test/sync_categories_test.dart test/sync_attachments_test.dart test/sync_preferences_test.dart
+          test/sync_queue_consent_test.dart test/sync_status_data_test.dart
           test/sync_reminders_test.dart test/sync_reminder_conflicts_test.dart
           test/sync_counter_values_test.dart test/sync_relationship_links_test.dart
           test/sync_alarms_test.dart test/sync_counter_test.dart test/alarm_store_test.dart test/alarm_schedule_test.dart

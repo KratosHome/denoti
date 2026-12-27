@@ -14,28 +14,31 @@ extension ThemeLabel on AppTheme {
 }
 
 Future<void> showThemePicker(BuildContext context) async {
-  final change = ThemeScope.of(context).onChange;
-  final current = context.palette;
   final selected = await showModalBottomSheet<AppTheme>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: current.background,
+    backgroundColor: Colors.transparent,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
     ),
     clipBehavior: Clip.antiAlias,
     constraints: const BoxConstraints(maxWidth: 540),
-    builder: (context) => ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * .82,
+    builder: (context) => Material(
+      color: context.palette.background,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .82,
+        ),
+        child: const _ThemePicker(),
       ),
-      child: const _ThemePicker(),
     ),
   );
-  if (!context.mounted || selected == null || selected == current) return;
+  if (!context.mounted || selected == null) return;
+  final scope = ThemeScope.of(context);
+  if (selected == scope.selected) return;
   try {
-    change(selected);
+    scope.onChange(selected);
   } on Object {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(Strings.of(context).planError)));
@@ -53,7 +56,8 @@ class _ThemePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
+    final scope = ThemeScope.of(context);
+    final p = scope.selected;
     final s = Strings.of(context);
     return SafeArea(
       top: false,
@@ -111,6 +115,11 @@ class _ThemePicker extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (scope.onLocalThemeChanged case final change?)
+                  _LocalThemeSwitch(
+                    value: scope.localThemeEnabled,
+                    onChanged: change,
+                  ),
                 for (final row in _rows)
                   if (narrow || row.length == 1)
                     for (final theme in row) _Preview(theme)
@@ -128,6 +137,56 @@ class _ThemePicker extends StatelessWidget {
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _LocalThemeSwitch extends StatefulWidget {
+  const _LocalThemeSwitch({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  State<_LocalThemeSwitch> createState() => _LocalThemeSwitchState();
+}
+
+class _LocalThemeSwitchState extends State<_LocalThemeSwitch> {
+  bool _failed = false;
+
+  void _change(bool value) {
+    try {
+      widget.onChanged(value);
+      if (_failed) setState(() => _failed = false);
+    } on Object {
+      setState(() => _failed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final p = context.palette;
+    return SwitchListTile.adaptive(
+      key: const ValueKey('theme-local-only'),
+      contentPadding: EdgeInsets.zero,
+      value: widget.value,
+      onChanged: _change,
+      title: Text(
+        s.themeLocalOnly,
+        style: TextStyle(color: p.text, fontWeight: FontWeight.w700),
+      ),
+      subtitle: Semantics(
+        liveRegion: _failed,
+        child: Text(
+          _failed
+              ? s.saveError
+              : widget.value
+              ? s.themeLocalHint
+              : s.themeSharedHint,
+          style: TextStyle(color: _failed ? p.danger : p.muted),
         ),
       ),
     );

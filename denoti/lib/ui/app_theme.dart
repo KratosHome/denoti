@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The enum name is also the stable key in the local appearance preference.
+import '../data/preference_values.dart' show canonicalThemeKey;
+
+/// The enum name is the stable key for both shared and local themes.
 enum AppTheme {
   orbit(
     radius: 19,
@@ -201,14 +203,10 @@ enum AppTheme {
   String get cover => image;
 
   // Resolve previous local preferences without rewriting the journal on launch.
-  static AppTheme fromKey(String? key) => switch (key) {
-    'moon' || 'aurora' => orbit,
-    'coast' || 'sakura' => porcelain,
-    'newYear' => shchedryk,
-    'ember' => afterglow,
-    'carpathians' => matcha,
-    _ => values.where((theme) => theme.name == key).firstOrNull ?? orbit,
-  };
+  static AppTheme fromKey(String? key) {
+    final name = canonicalThemeKey(key);
+    return values.where((theme) => theme.name == name).firstOrNull ?? orbit;
+  }
 
   ThemeData get material {
     final brightness = light ? Brightness.light : Brightness.dark;
@@ -278,22 +276,28 @@ class ThemeScope extends InheritedWidget {
     super.key,
     required this.selected,
     required this.onChange,
+    this.localThemeEnabled = false,
+    this.onLocalThemeChanged,
     required super.child,
   });
 
   final AppTheme selected;
   final ValueChanged<AppTheme> onChange;
+  final bool localThemeEnabled;
+  final ValueChanged<bool>? onLocalThemeChanged;
 
-  static ThemeScope of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ThemeScope>()!;
+  static ThemeScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ThemeScope>();
+
+  static ThemeScope of(BuildContext context) => maybeOf(context)!;
 
   @override
   bool updateShouldNotify(ThemeScope oldWidget) =>
-      oldWidget.selected != selected;
+      oldWidget.selected != selected ||
+      oldWidget.localThemeEnabled != localThemeEnabled ||
+      oldWidget.onLocalThemeChanged != onLocalThemeChanged;
 }
 
 extension JournalPalette on BuildContext {
-  AppTheme get palette =>
-      dependOnInheritedWidgetOfExactType<ThemeScope>()?.selected ??
-      AppTheme.orbit;
+  AppTheme get palette => ThemeScope.maybeOf(this)?.selected ?? AppTheme.orbit;
 }

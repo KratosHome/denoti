@@ -26,6 +26,7 @@ const _watchedTables = {
   'counterValue': ['tracking'],
   'relationshipLink': ['plan_schedules', 'plan_days'],
   'attachment': ['attachments', 'attachment_bytes'],
+  'preference': ['appearance', 'preferences'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -46,7 +47,8 @@ enum _PeerFeature {
   alarms('alarm', {'alarm'}),
   counter('counter', {'counterSettings'}),
   relationships('relationship', {'counterValue', 'relationshipLink'}),
-  attachments('attachment', {'attachment'});
+  attachments('attachment', {'attachment'}),
+  preferences('preference', {'preference'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -71,6 +73,7 @@ enum _PeerFeature {
     relationships =>
       counter.supported(sync, peer) &&
           sync._relationshipSupport?.call(peer) == true,
+    preferences => sync._preferenceSupport?.call(peer) == true,
     attachments =>
       sync.attachmentsEnabled && sync._attachmentSupport?.call(peer) == true,
   };
@@ -163,7 +166,10 @@ class _ExchangeData {
         PRIMARY KEY(scope,peer,transfer,position)
       ) WITHOUT ROWID;
     ''');
+    db.execute(_categorySettings);
+    db.execute(_categorySchema);
     db.execute(_attachmentSyncSchema);
+    db.execute(_appearanceSchema);
     for (final feature in _PeerFeature.values) {
       db.execute('''
       CREATE TABLE IF NOT EXISTS ${feature.targets}(
@@ -174,6 +180,13 @@ class _ExchangeData {
         sequence INTEGER PRIMARY KEY REFERENCES sync_pending(sequence) ON DELETE CASCADE
       );
       ''');
+    }
+    if (!db
+        .select('PRAGMA table_info(sync_attachment_packets)')
+        .any((r) => r['name'] == 'record_id')) {
+      db.execute(
+        'ALTER TABLE sync_attachment_packets ADD COLUMN record_id TEXT',
+      );
     }
   }
 
@@ -187,6 +200,7 @@ class _ExchangeData {
     } else {
       _attach(enableQueue: true);
     }
+    store._preferencesRevision.value++;
     owner._revision.value++;
   }
 
@@ -283,6 +297,7 @@ class _ExchangeData {
       owner._outbox.clear();
     });
     close();
+    store._preferencesRevision.value++;
     owner._revision.value++;
   }
 
@@ -293,6 +308,7 @@ class _ExchangeData {
     for (final table in [
       'sync_jobs',
       'sync_targets',
+      'sync_category_routes',
       if (peer != null) 'sync_parts',
     ]) {
       db.execute(
@@ -363,12 +379,13 @@ class _ExchangeData {
     [scope, id],
   ).isNotEmpty;
 
+  JournalFields _projection(Row row) =>
+      Map<String, String?>.from(jsonDecode(row['projection'] as String) as Map);
+
   _StoredItem _item(Row row) => (
     record: JournalRecord.decode(row['payload'] as String),
     local: row['local_id'] as String?,
-    values: Map<String, String?>.from(
-      jsonDecode(row['projection'] as String) as Map,
-    ),
+    values: _projection(row),
     deleted: row['removed'] == 1,
   );
 
@@ -408,12 +425,15 @@ class _ExchangeData {
     );
     if (removed && _goalRecord(state.kind)) return;
     final targets = _PeerFeature.forKind(state.kind)?.targets ?? 'sync_targets';
+    final flag = SyncCategory._flag(state.kind);
     db.execute(
       '''
       INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
-      SELECT scope,peer,? FROM $targets WHERE scope=? AND peer IS NOT ?
+      SELECT t.scope,t.peer,? FROM $targets t
+      LEFT JOIN sync_category_routes c ON t.scope=c.scope AND t.peer=c.peer
+      WHERE t.scope=? AND t.peer IS NOT ? AND (?4=0 OR (coalesce(c.active, ?) & ?4)<>0)
     ''',
-      [state.id, scope, except],
+      [state.id, scope, except, flag, _allCategories],
     );
   }
 
@@ -423,7 +443,7 @@ class _ExchangeData {
       'SELECT * FROM sync_items WHERE scope=? AND conflicted=1',
       [scope],
     )) {
-      if (row['kind'] == 'attachment' && !attachmentsAllowed) continue;
+      if (!localAllows(row['kind'] as String)) continue;
       final item = _item(row);
       for (final field in item.record.conflicts) {
         yield SyncConflict(
@@ -435,6 +455,7 @@ class _ExchangeData {
           field: field,
           title: switch (item.record.kind) {
             'attachment' => attachmentKey(item.values),
+            'preference' => item.values['key']!,
             'planAlert' ||
             'goalAlert' ||
             'relationshipLink' => alertTitle(item),
@@ -584,6 +605,7 @@ class _ExchangeData {
         'counterValue' => readCounterValues(previous.values),
         'relationshipLink' => readRelationshipLinks(),
         'attachment' => readSavedAttachments(),
+        'preference' => readPreferences(previous),
         _ => throw _badSnapshot,
       };
       for (final key in {...data.keys, ...previous.keys}) {
@@ -646,7 +668,11 @@ class _ExchangeData {
               if (old == null || old.values[e.key] != e.value) e.key: e.value,
         };
         if (old != null && patch.isEmpty && old.deleted == removed) continue;
-        if (kind == 'attachment' && removed) patch['media'] = null;
+        if (kind == 'attachment' && removed) {
+          // The remote version was never installed over a larger local file.
+          if (old?.values['media'] == null) continue;
+          patch['media'] = null;
+        }
         if (inheritedAlertSlot(kind, old, patch) case final slot?) {
           inheritedAlerts.add(slot);
         }
@@ -685,6 +711,7 @@ class _ExchangeData {
             kind == 'goalReward' ||
             kind == 'counterSettings' ||
             kind == 'attachment' ||
+            kind == 'preference' ||
             _PeerFeature.relationships.kinds.contains(kind) ||
             kind == 'journalReminder' ||
             kind == 'planAlert' ||
@@ -702,7 +729,7 @@ class _ExchangeData {
           deleted: removed,
         );
         if (kind == 'attachment' && old != null) {
-          retireStaleAttachmentPackets();
+          _retirePackets(_PeerFeature.attachments, recordId: state.id);
           if (removed) old.values['media'] = null;
           pruneAttachmentVariants(state);
         }
@@ -783,6 +810,7 @@ class _ExchangeData {
   ).isNotEmpty;
 
   void retireUnsupported(String peer) {
+    owner._commit(() => reconcileCategories(peer));
     for (final feature in _PeerFeature.values) {
       if (!feature.supported(owner, peer) && _hasTarget(feature, peer)) {
         owner._commit(() => _retire(feature, peer));
@@ -804,12 +832,22 @@ class _ExchangeData {
     ''',
       [scope, peer],
     );
+    _retirePackets(feature, peer: peer);
+  }
+
+  // A replaced recording may have hundreds of encrypted fragments. Cancel
+  // just that record without re-seeding other days or the other media kind.
+  void _retirePackets(_PeerFeature feature, {String? peer, String? recordId}) {
+    assert(
+      peer != null || (feature == _PeerFeature.attachments && recordId != null),
+    );
     final packets =
         '''
-      profile_id=? AND local_device_id=? AND device_id=?
-      AND sequence IN (SELECT sequence FROM ${feature.packets})
+      profile_id=? AND local_device_id=? ${peer == null ? '' : 'AND device_id=?'}
+      AND sequence IN (SELECT sequence FROM ${feature.packets}
+        ${recordId == null ? '' : 'WHERE record_id=?'})
     ''';
-    final route = [owner.profileId, deviceId, peer];
+    final route = [owner.profileId, deviceId, ?peer, ?recordId];
     if (queuedDelivery) {
       db.execute('''
         INSERT OR IGNORE INTO sync_replacements(profile_id,local_device_id,device_id,operation_id)
@@ -829,6 +867,10 @@ class _ExchangeData {
       ]);
       final first = db.updatedRows != 0;
       final expired = expiredPeers.contains(peer);
+      final choices = _routeChoices(peer)!;
+      final active = choices['active'] as int;
+      final seed = choices['seed'] as int;
+      final allowedKinds = <String>{'attachment'};
       final include = <String>[];
       if (first || expired) {
         include.add(
@@ -845,12 +887,27 @@ class _ExchangeData {
           include.add('i.kind IN (${feature.sqlKinds})');
         }
       }
-      // Upgrading a peer seeds only the newly supported categories.
+      // A category only seeds after both choices and the wire format agree.
+      for (final category in SyncCategory._fromMask(active)) {
+        for (final kind in category.kinds) {
+          final feature = _PeerFeature.forKind(kind);
+          if (feature != null && !feature.supported(owner, peer)) continue;
+          allowedKinds.add(kind);
+          if (seed & category._bit != 0) include.add("i.kind='$kind'");
+        }
+      }
+      if (seed != 0) {
+        db.execute(
+          'UPDATE sync_category_routes SET seed=0 WHERE scope=? AND peer=?',
+          [scope, peer],
+        );
+      }
       if (include.isEmpty) continue;
       db.execute(
         '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
           SELECT i.scope,?1,i.record_id FROM sync_items i WHERE i.scope=?2 AND
           (${include.join(' OR ')}) AND
+          i.kind IN (${allowedKinds.map((kind) => "'$kind'").join(',')}) AND
           (i.removed=0 OR i.kind NOT IN (${_PeerFeature.goals.sqlKinds},'goalAlert')) AND
           (i.removed=0 OR i.kind='area' OR i.conflicted=1 OR EXISTS(
             SELECT 1 FROM sync_known k WHERE k.scope=i.scope AND k.peer=?1 AND k.record_id=i.record_id
@@ -858,7 +915,13 @@ class _ExchangeData {
         [peer, scope],
       );
       if (expired) {
-        if (pending(peer) == 0) throw StateError('Missing sync baseline');
+        if (pending(peer) == 0 && choices['offered'] == null) {
+          throw StateError('Missing sync baseline');
+        }
+        db.execute(
+          'UPDATE sync_category_routes SET offered=NULL WHERE scope=? AND peer=?',
+          [scope, peer],
+        );
         _replacePackets(peer);
       }
     }
@@ -875,6 +938,7 @@ class _ExchangeData {
     owner._commit(() {
       if (!_consented()) throw StateError('Sync disabled');
       for (final peer in peers) {
+        reconcileCategories(peer);
         for (final feature in _PeerFeature.values) {
           if (!feature.supported(owner, peer) && _hasTarget(feature, peer)) {
             _retire(feature, peer);
@@ -893,6 +957,15 @@ class _ExchangeData {
     });
     var queued = false;
     for (final peer in peers) {
+      if (_contextFor(peer) != null &&
+          await offerCategories(peer, generation)) {
+        queued = true;
+      }
+      if (!enabled ||
+          generation != _generation ||
+          !owner._peers().contains(peer)) {
+        return;
+      }
       final jobs = db.select(
         '''
         SELECT j.record_id,i.kind,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
@@ -902,7 +975,9 @@ class _ExchangeData {
         [scope, peer],
       );
       for (final job in jobs) {
-        final feature = _PeerFeature.forKind(job['kind'] as String);
+        final kind = job['kind'] as String;
+        final flag = SyncCategory._flag(kind);
+        final feature = _PeerFeature.forKind(kind);
         if (feature != null && !feature.supported(owner, peer)) {
           owner._commit(() => _retire(feature, peer));
           break;
@@ -910,9 +985,24 @@ class _ExchangeData {
         final id = job['record_id'] as String;
         final payload = job['payload'] as String;
         final media = feature == _PeerFeature.attachments;
+        // Another save can run while the preceding job is being sealed.
+        if (media && (_dirty & _bit('attachment')) != 0) {
+          owner._commit(() => _capture());
+          owner._revision.value++;
+          return;
+        }
         final bytes = media
             ? attachmentWireBytes(JournalRecord.decode(payload))
             : utf8.encode(payload);
+        if (bytes == null) {
+          // Concurrent large attachments can exceed the wire envelope.
+          // Resolution schedules a fresh job with just the chosen version.
+          db.execute(
+            'DELETE FROM sync_jobs WHERE scope=? AND peer=? AND record_id=?',
+            [scope, peer, id],
+          );
+          continue;
+        }
         if (bytes.length > JournalRecord.maxBytes) {
           throw StateError('Journal item too large');
         }
@@ -937,6 +1027,10 @@ class _ExchangeData {
               !owner._peers().contains(peer)) {
             return;
           }
+          if (flag != 0 && !peerAllows(peer, SyncCategory._byKind[kind]!)) {
+            owner._commit(() => reconcileCategories(peer));
+            return;
+          }
           if (feature != null && !feature.supported(owner, peer)) {
             owner._commit(() => _retire(feature, peer));
             return;
@@ -945,6 +1039,7 @@ class _ExchangeData {
         var stale = false;
         owner._commit(() {
           if (!_consented()) throw StateError('Sync disabled');
+          if (media && (_dirty & _bit('attachment')) != 0) _capture();
           db.execute(
             '''DELETE FROM sync_jobs WHERE scope=? AND peer=? AND record_id=?
             AND EXISTS(SELECT 1 FROM sync_items WHERE scope=? AND record_id=? AND payload=?)''',
@@ -960,7 +1055,20 @@ class _ExchangeData {
               operationId: p.key,
               ciphertext: p.value,
             );
-            if (feature != null) {
+            if (!media) {
+              // Use the pending row's id for both indexes, even when the
+              // category is also an optional wire feature.
+              db.execute(
+                'INSERT INTO sync_category_packets VALUES(last_insert_rowid(),?)',
+                [flag],
+              );
+            }
+            if (media) {
+              db.execute(
+                'INSERT INTO sync_attachment_packets(sequence,record_id) VALUES(last_insert_rowid(),?)',
+                [id],
+              );
+            } else if (feature != null) {
               db.execute(
                 'INSERT INTO ${feature.packets}(sequence) VALUES(last_insert_rowid())',
               );
@@ -983,7 +1091,7 @@ class _ExchangeData {
     if (bytes.isEmpty || bytes.length > 65536) throw _badSnapshot;
     // Outbound fragments are committed and flushed consecutively. A new
     // record abandons any incomplete transfer cancelled by its sender.
-    if (bytes.first != 68) {
+    if (bytes.first != 0x44) {
       db.execute('DELETE FROM sync_parts WHERE scope=? AND peer=?', [
         scope,
         peer,
@@ -1009,6 +1117,7 @@ class _ExchangeData {
       throw _badSnapshot;
     }
     final args = [scope, peer, transfer];
+    if (!media) checkFragment(peer, transfer, index, data);
     if (index == 0) {
       db.execute(
         'DELETE FROM sync_parts WHERE scope=? AND peer=? AND transfer<>?',
@@ -1060,6 +1169,7 @@ class _ExchangeData {
     }
     final digest = journalDigest(bytes);
     var applied = false;
+    var preference = false;
     var reply = false;
     owner._commit(() {
       if (!_consented()) throw StateError('Sync disabled');
@@ -1071,12 +1181,18 @@ class _ExchangeData {
         if (prior['digest'] != digest) throw _badSnapshot;
         return;
       }
-      final payload = _assemble(peer, bytes);
+      final control = bytes.first == 0x43;
+      if (control) {
+        receiveCategories(peer, bytes);
+        reply = true;
+      }
+      final payload = control ? null : _assemble(peer, bytes);
       if (payload != null) {
         final encoded = utf8.decode(payload);
         var incoming = JournalRecord.decode(encoded);
+        if (!localAllows(incoming.kind)) throw _badSnapshot;
         final attachment = incoming.kind == 'attachment';
-        if (bytes.first == 68 && (bytes[1] == 51) != attachment) {
+        if (bytes.first == 0x44 && (bytes[1] == 0x33) != attachment) {
           throw _badSnapshot;
         }
         final files = <String, Uint8List>{};
@@ -1095,6 +1211,8 @@ class _ExchangeData {
         } else if (_PeerFeature.reminders.kinds.contains(incoming.kind) ||
             incoming.kind == 'alarm') {
           validateReminderChange(incoming);
+        } else if (incoming.kind == 'preference') {
+          validatePreference(incoming);
         } else if (incoming.kind == 'counterSettings') {
           validateCounterChange(incoming);
         } else if (incoming.kind == 'counterValue') {
@@ -1117,6 +1235,8 @@ class _ExchangeData {
                 true) &&
             (old.record.deleted || old.record.conflicting('deleted')) &&
             !incoming.deleted &&
+            (attachment ||
+                peerAllows(peer, SyncCategory._byKind[incoming.kind]!)) &&
             result != (attachment ? incoming.encode() : encoded) &&
             _sharesHistory(old.record, incoming)) {
           db.execute(
@@ -1129,6 +1249,7 @@ class _ExchangeData {
         }
         if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer, files: files);
+          preference = incoming.kind == 'preference';
           owner._outbox.recordExchange();
           applied = true;
         }
@@ -1141,6 +1262,7 @@ class _ExchangeData {
       ]);
     });
     if (applied) {
+      if (preference) store._preferencesRevision.value++;
       _notify();
     } else if (reply) {
       owner._revision.value++;
@@ -1197,6 +1319,7 @@ class _ExchangeData {
       'counterValue' => _counterValueKey(values),
       'day' => values['day'],
       'attachment' => attachmentKey(values),
+      'preference' => values['key']!,
       _ => null,
     };
     if (natural != null &&
@@ -1242,6 +1365,7 @@ class _ExchangeData {
       'note' => applyNote(key, values, removed),
       'day' => applyDay(key, values, removed),
       'attachment' => applyAttachment(state, values, removed, files),
+      'preference' => applyPreference(values),
       'timer' => applyTimer(key, values, removed),
       'appRule' => applyAppRule(state, removed),
       'areaFields' => applyAreaFields(key, values, removed),
@@ -1314,6 +1438,7 @@ class _ExchangeData {
     owner._commit(() {
       _capture();
       final old = _lookup(conflict.recordId)!;
+      if (!localAllows(old.record.kind)) throw StateError('Category disabled');
       final field = conflict.field;
       final versions = old.record.heads[field]!;
       if (!old.record.conflicts.contains(field) ||
@@ -1346,6 +1471,7 @@ class _ExchangeData {
       }
       _apply(next, old);
     });
+    if (conflict.kind == 'preference') store._preferencesRevision.value++;
     _notify();
     await prepare();
   }

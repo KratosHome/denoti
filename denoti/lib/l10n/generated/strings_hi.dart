@@ -73,7 +73,7 @@ class StringsHi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'साइन इन करने पर Denoti एक ही खाते वाले डिवाइसों के बीच प्रविष्टियाँ, बदलाव और हटाई गई प्रविष्टियों की जानकारी अपने आप सिंक करता है। इसमें निजी काउंटर की हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी शामिल हैं।';
+      'साइन इन करने पर Denoti एक ही खाते वाले दोनों डिवाइसों पर चुनी गई श्रेणियों का इतिहास, बदलाव और हटाई गई प्रविष्टियों की जानकारी अपने आप सिंक करता है। संबंधित श्रेणियाँ चालू करने पर निजी काउंटर की हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी सिंक होते हैं।';
 
   @override
   String get authUnavailable =>
@@ -252,11 +252,78 @@ class StringsHi extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti आपके सत्यापित डिवाइसों के बीच मौजूदा और नए क्षेत्र, दोहराए जाने वाले काम और उपकार्य, लिंक सहित टेक्स्ट नोट, दिन के सहेजे गए मूड और टेक्स्ट और टाइमर सिंक करेगा। बदलाव और हटाई गई चीज़ें भी सिंक होंगी। समर्थित डिवाइसों पर इमोजी काउंटर की सेटिंग, हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी सिंक होंगे।';
+      'सत्यापित डिवाइसों पर सिर्फ़ उन श्रेणियों का सहेजा गया इतिहास, नई प्रविष्टियाँ, बदलाव और हटाने की जानकारी सिंक होगी जो दोनों पर चालू हैं। इनमें निजी काउंटर की सेटिंग, हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी शामिल हो सकते हैं।';
+
+  @override
+  String get syncCategories => 'सिंक की श्रेणियाँ';
+
+  @override
+  String get syncCategoriesHint =>
+      'यह चुनाव इस डिवाइस पर लागू होता है। सिर्फ़ दोनों डिवाइसों पर चालू श्रेणियों का सहेजा गया इतिहास, नई प्रविष्टियाँ, बदलाव और हटाने की जानकारी सिंक होती है। किसी श्रेणी को बंद करने पर उस पर निर्भर श्रेणियाँ भी बंद हो जाती हैं। डिवाइस पर डेटा बना रहता है। अटैचमेंट अलग से चालू करें।';
+
+  @override
+  String syncRequires(String categories) {
+    return 'पहले $categories चालू करें';
+  }
+
+  @override
+  String get syncCatDay => 'दिन का मूड और टेक्स्ट';
+
+  @override
+  String get syncCatAreas => 'क्षेत्र, फ़ील्ड और क्रम';
+
+  @override
+  String get syncCatEntries => 'क्षेत्रों की प्रविष्टियाँ और रेटिंग';
+
+  @override
+  String get syncCatPlans => 'काम, दोहराव और उपकार्य';
+
+  @override
+  String get syncCatNotes => 'नोट्स और लिंक';
+
+  @override
+  String get syncCatTimers => 'टाइमर';
+
+  @override
+  String get syncCatGoals => 'लक्ष्य और इनाम';
+
+  @override
+  String get syncCatReminders => 'रिमाइंडर और अलर्ट';
+
+  @override
+  String get syncCatAlarms => 'अलार्म';
+
+  @override
+  String get syncCatCounter => 'निजी काउंटर और हर दिन की गिनती';
+
+  @override
+  String get syncCatRelationships => '“रिश्ते” क्षेत्र से कामों के लिंक';
+
+  @override
+  String get syncCatRules => 'ऐप की समय सीमा के नियम';
+
+  @override
+  String get syncCatPreferences => 'भाषा और थीम';
+
+  @override
+  String get syncAttachments => 'वॉइस नोट और चित्र';
+
+  @override
+  String get syncAttachmentsHint => 'दोनों संगत डिवाइस पर अलग-अलग चालू करें।';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'पुष्टि किए गए डिवाइस पर पहले के दिनों समेत सभी सेव किए गए दिनों के वॉइस नोट और चित्र सिंक होंगे। बदलाव और हटाने की कार्रवाइयाँ भी सिंक होंगी। ड्राफ़्ट और 5 MiB से बड़ी फ़ाइलें यहीं रहेंगी। इसे बंद करने पर सेव की गई कॉपियाँ नहीं हटेंगी।';
+
+  @override
+  String get syncAttachmentsLarge => '5 MiB से बड़ी स्थानीय फ़ाइलें';
+
+  @override
+  String get syncAttachmentKeep => 'अटैचमेंट रखें';
 
   @override
   String get syncExcluded =>
-      '“रिश्ते” क्षेत्र के नोट और दूसरी एंट्री, मासिक चक्र का डेटा, ड्राफ़्ट, रिकॉर्डिंग, चित्र, स्वास्थ्य डेटा और सुरक्षा सेटिंग इसी डिवाइस पर रहेंगे।';
+      '“रिश्ते” क्षेत्र के नोट और दूसरी एंट्री, मासिक चक्र का डेटा, ड्राफ़्ट, स्वास्थ्य डेटा और सुरक्षा सेटिंग इसी डिवाइस पर रहेंगे। वॉइस नोट और चित्रों के लिए अलग से सहमति चाहिए।';
 
   @override
   String get syncWaiting => 'सिंक का इंतज़ार है';
@@ -1538,6 +1605,16 @@ class StringsHi extends Strings {
   String get themeTitle => 'ऐप की थीम';
 
   @override
+  String get themeLocalOnly => 'थीम सिर्फ़ इस डिवाइस पर';
+
+  @override
+  String get themeLocalHint => 'खाते की सबसे नई थीम वापस लाने के लिए बंद करें।';
+
+  @override
+  String get themeSharedHint =>
+      'अभी सभी डिवाइस पर एक ही थीम है। मौजूदा थीम यहाँ रखने के लिए चालू करें।';
+
+  @override
   String get themeOrbit => 'कक्षा';
 
   @override
@@ -1557,6 +1634,10 @@ class StringsHi extends Strings {
 
   @override
   String get systemLanguage => 'सिस्टम की भाषा';
+
+  @override
+  String get languageSyncHint =>
+      'भाषा आपके खाते में सिंक होती है। “सिस्टम की भाषा” चुनने पर हर डिवाइस अपनी भाषा इस्तेमाल करता है।';
 
   @override
   String get searchLanguage => 'भाषा खोजें';
@@ -2289,7 +2370,7 @@ class StringsHi extends Strings {
 
   @override
   String get voiceHint =>
-      'ऑडियो इसी डिवाइस पर रहेगा। आप प्रविष्टि में टेक्स्ट भी जोड़ सकते हैं।';
+      'ऑडियो सिंक करने के लिए अलग से सहमति चाहिए। आप प्रविष्टि में टेक्स्ट भी जोड़ सकते हैं।';
 
   @override
   String get voicePermission =>
@@ -2390,7 +2471,7 @@ class StringsHi extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'दिन की प्रविष्टि के लिए वॉइस नोट रिकॉर्ड करने में Denoti को माइक्रोफ़ोन की ज़रूरत है। ऑडियो इसी डिवाइस पर रहेगा।';
+      'दिन की प्रविष्टि के लिए वॉइस नोट रिकॉर्ड करने में Denoti को माइक्रोफ़ोन की ज़रूरत है। ऑडियो सिंक करने के लिए अलग से सहमति चाहिए।';
 
   @override
   String get voicePlaying => 'ऑडियो चल रहा है';

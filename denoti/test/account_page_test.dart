@@ -152,6 +152,7 @@ class _Vault extends DeviceVault {
 
 class _Trust extends TrustClient {
   _Trust() : super(origin: Uri.https('example.invalid'));
+  final categoryVersions = <String>[];
   TrustDevice? here;
   bool peerPresent = true, peerUpdated = true, revoked = false, deleted = false;
   int registrations = 0;
@@ -159,17 +160,22 @@ class _Trust extends TrustClient {
   Future<List<TrustDevice>> devices(
     String token, {
     bool attachments = false,
-  }) async => [
-    ?here,
-    if (peerPresent && !revoked)
-      TrustDevice(
-        id: _remote,
-        platform: 'macos',
-        trusted: true,
-        accountSync: peerUpdated,
-        publicKey: 'CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-      ),
-  ];
+    String categories = 'v1',
+  }) async {
+    categoryVersions.add(categories);
+    return [
+      ?here,
+      if (peerPresent && !revoked)
+        TrustDevice(
+          id: _remote,
+          platform: 'macos',
+          trusted: true,
+          accountSync: peerUpdated,
+          publicKey: 'CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+        ),
+    ];
+  }
+
   @override
   Future<void> enrollAccount(String token, String publicKey) async {
     registrations++;
@@ -528,6 +534,30 @@ void main() {
       account = createAccount()..resume(store);
       await t.pumpAndSettle();
     }
+
+    testWidgets(
+      'Registration uses the saved category token before the first roster',
+      (t) async {
+        final messenger = t.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(web, (_) async => _Client.appCode);
+        addTearDown(() => messenger.setMockMethodCallHandler(web, null));
+        await start(t, automatic: true);
+        store.setSyncCategories(
+          SyncCategory.values.toSet()..remove(SyncCategory.day),
+        );
+        final token = store.syncCategoryToken;
+        expect(token, matches(RegExp(r'^v1\.[0-9a-f]{32}$')));
+        await t.choose(_key('google'));
+        expect(api.categoryVersions, isNotEmpty);
+        expect(api.categoryVersions, everyElement(token));
+        await account.syncChannel!.disable();
+        api.categoryVersions.clear();
+        await restart(t);
+        expect(api.categoryVersions, isNotEmpty);
+        expect(api.categoryVersions, everyElement(token));
+        expect(account.syncChannel!.sync.enabled, isFalse);
+      },
+    );
 
     testWidgets('Google starts sync without a backup and sign-out stops it', (
       t,
@@ -1183,6 +1213,223 @@ void main() {
       await t.answerTrust(true);
       expect(store.hasSyncEnabled, isFalse);
       expect(store.readBetween(day, day)[day]?.note, 'Прогулянка');
+    },
+  );
+
+  testWidgets(
+    'Category choices are staged before sign-in and honored on first sync',
+    (t) async {
+      debugAppleServicesOverride = false;
+      addTearDown(() => debugAppleServicesOverride = null);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 568);
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final client = _Client();
+      final trust = _OfflineSession(client, _Vault());
+      final s = await t.open(client, trust: trust, store: store);
+      final account = t.widget<AccountPage>(find.byType(AccountPage)).session;
+      final row = find.byKey(const ValueKey('sync-categories'));
+      final save = find.byKey(const ValueKey('sync-categories-apply'));
+      final cancel = find.byKey(const ValueKey('sync-categories-cancel'));
+      Finder tile(SyncCategory category) =>
+          find.byKey(ValueKey('sync-category-${category.name}'));
+      SwitchListTile toggle(SyncCategory category) =>
+          t.widget<SwitchListTile>(tile(category));
+      final original = Set.of(store.syncCategories);
+      const child = SyncCategory.entries;
+      const parent = SyncCategory.areas;
+      final chosen = SyncCategory.allowed(original.where((c) => c != parent));
+      expect(row, findsOneWidget);
+      expect(account.connected, isFalse);
+      await t.choose(row);
+      expect(find.text(s.syncCategoriesHint), findsOneWidget);
+      expect(find.byKey(const ValueKey('sync-attachments')), findsNothing);
+      await t.choose(tile(parent));
+      expect(toggle(child).value, isFalse);
+      expect(toggle(child).onChanged, isNull);
+      expect(
+        find.descendant(
+          of: tile(child),
+          matching: find.text(s.syncRequires(s.syncCatAreas)),
+        ),
+        findsOneWidget,
+      );
+      expect(toggle(SyncCategory.relationships).onChanged, isNull);
+      expect(find.textContaining(s.settingsOff), findsWidgets);
+      expect(store.syncCategories, original);
+      await t.choose(cancel);
+      expect(store.syncCategories, original);
+      await t.choose(row);
+      expect(toggle(child).value, isTrue);
+      await t.choose(tile(parent));
+      await t.choose(save);
+      expect(store.syncCategories, chosen);
+      expect(
+        find.text('${chosen.length}/${SyncCategory.values.length}'),
+        findsOneWidget,
+      );
+      await t.verify('google');
+      final sync = account.syncChannel!.sync;
+      expect(sync.enabled, isTrue);
+      expect(sync.categories, chosen);
+      expect(sync.attachmentsEnabled, isFalse);
+      expect(row, findsOneWidget);
+
+      await t.choose(row);
+      await t.choose(tile(parent));
+      expect(toggle(child).onChanged, isNotNull);
+      expect(toggle(child).value, isFalse);
+      await t.choose(save);
+      expect(sync.categories, {...chosen, parent});
+      await t.choose(find.byKey(const ValueKey('sync-enabled')));
+      expect(sync.enabled, isFalse);
+      await t.choose(row);
+      await t.choose(tile(parent));
+      await t.choose(save);
+      expect(sync.enabled, isFalse);
+      expect(store.syncCategories, chosen);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'All categories can be cleared and restored without a configured account',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 568);
+      t.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final session = AccountSession(null);
+      addTearDown(session.dispose);
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: Strings.supportedLocales,
+          localizationsDelegates: Strings.localizationsDelegates,
+          home: AccountPage(session: session, store: store),
+        ),
+      );
+      await t.pumpAndSettle();
+      final row = find.byKey(const ValueKey('sync-categories'));
+      final apply = find.byKey(const ValueKey('sync-categories-apply'));
+      await t.choose(row);
+      for (final category in SyncCategory.values) {
+        final control = find.byKey(ValueKey('sync-category-${category.name}'));
+        if (t.widget<SwitchListTile>(control).value) await t.choose(control);
+      }
+      expect(store.syncCategories, isNotEmpty);
+      await t.choose(apply);
+      expect(store.syncCategories, isEmpty);
+      await t.choose(row);
+      final first = SyncCategory.values.firstWhere((c) => c.requires.isEmpty);
+      await t.choose(find.byKey(ValueKey('sync-category-${first.name}')));
+      await t.choose(apply);
+      expect(store.syncCategories, {first});
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets('An expired session cannot apply a stale category selection', (
+    t,
+  ) async {
+    debugAppleServicesOverride = false;
+    addTearDown(() => debugAppleServicesOverride = null);
+    final client = _Client();
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final initial = Set.of(store.syncCategories);
+    final trust = _OfflineSession(client, _Vault());
+    await t.open(client, trust: trust, store: store);
+    await t.verify('google');
+    final account = t.widget<AccountPage>(find.byType(AccountPage)).session;
+    account.pause();
+    await t.choose(find.byKey(const ValueKey('sync-categories')));
+    await t.choose(find.byKey(const ValueKey('sync-category-day')));
+    await t.pump(const Duration(minutes: 6));
+    await t.pumpAndSettle();
+    expect(account.connected, isFalse);
+    await t.choose(find.byKey(const ValueKey('sync-categories-apply')));
+    expect(store.syncCategories, initial);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Attachment consent is separate, revocable and reset by disabling sync',
+    (t) async {
+      debugAppleServicesOverride = false;
+      addTearDown(() => debugAppleServicesOverride = null);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 568);
+      addTearDown(t.view.reset);
+      final client = _Client();
+      final trust = _OfflineSession(client, _Vault());
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final day = DateTime(2026, 12, 20);
+      const entry = (mood: 4, note: 'Ескіз');
+      final bytes = utf8.encode('stroke');
+      store.saveDay(
+        day,
+        entry,
+        {},
+        attachments: [DayAttachment.create(AttachmentKind.ink, bytes)],
+      );
+      final s = await t.open(client, trust: trust, store: store);
+      await t.verify('google');
+      final account = t.widget<AccountPage>(find.byType(AccountPage)).session;
+      final channel = account.syncChannel!;
+      final sync = find.byKey(const ValueKey('sync-enabled'));
+      final files = find.byKey(const ValueKey('sync-attachments'));
+      final details = find.textContaining(s.syncAttachmentsConsent);
+      void expectConsent(bool enabled) {
+        expect(t.widget<SwitchListTile>(sync).value, isTrue);
+        expect(t.widget<SwitchListTile>(files).value, enabled);
+        expect(channel.sync.attachmentsEnabled, enabled);
+      }
+
+      void expectLocalCopy() {
+        expect(store.readBetween(day, day)[day], entry);
+        final saved = store.readAttachments(day, day)[day]!.single;
+        expect(saved.kind, AttachmentKind.ink);
+        expect(store.attachmentBytes(saved), bytes);
+      }
+
+      expectConsent(false);
+      final pending = channel.sync.pendingCount;
+      expect(pending, greaterThan(0));
+      await t.openDialog(files);
+      expect(details, findsOneWidget);
+      expect(find.text(s.cancel), findsOneWidget);
+      expect(channel.sync.attachmentsEnabled, isFalse);
+      await t.answerTrust(false);
+      expectConsent(false);
+
+      await t.openDialog(files);
+      expect(details, findsOneWidget);
+      await t.answerTrust(true);
+      expectConsent(true);
+      await t.choose(files);
+      expect(_trust('confirm'), findsNothing);
+      expectConsent(false);
+      expect(channel.sync.pendingCount, pending);
+      expectLocalCopy();
+
+      await t.openDialog(files);
+      await t.answerTrust(true);
+      expectConsent(true);
+      await t.choose(sync);
+      expect(t.widget<SwitchListTile>(sync).value, isFalse);
+      expect(channel.sync.attachmentsEnabled, isFalse);
+      expectLocalCopy();
+      await t.openDialog(sync);
+      await t.answerTrust(true);
+      expectConsent(false);
+      expectLocalCopy();
     },
   );
 

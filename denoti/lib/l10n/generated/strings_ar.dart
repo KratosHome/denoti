@@ -73,7 +73,7 @@ class StringsAr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'عند تسجيل الدخول، يزامن Denoti التدوينات والتعديلات وعمليات الحذف تلقائيًا بين الأجهزة المرتبطة بالحساب نفسه. يشمل ذلك قيم العدّاد الخاص اليومية وروابط المهام بمجال «العلاقات».';
+      'عند تسجيل الدخول، يزامن Denoti السجل والتعديلات وعمليات الحذف تلقائيًا بين أجهزة الحساب نفسه للفئات المحددة على كلا الجهازين فقط. عند تفعيل الفئات المعنية، يشمل ذلك قيم العدّاد الخاص اليومية وروابط المهام بمجال «العلاقات».';
 
   @override
   String get authUnavailable => 'لم يُضبط تسجيل الدخول بعد في هذا الإصدار.';
@@ -249,11 +249,79 @@ class StringsAr extends Strings {
 
   @override
   String get syncScope =>
-      'سيزامن Denoti بين الأجهزة التي تم التحقق منها المجالات الحالية والجديدة، والمهام وتكراراتها ومهامها الفرعية، والملاحظات النصية وروابطها، والمزاج والنص المحفوظين لكل يوم والمؤقتات. تشمل المزامنة أيضًا التعديلات والحذف. تزامن الأجهزة المتوافقة أيضًا إعدادات عدّاد الرموز التعبيرية وقيمه اليومية وروابط المهام بمجال «العلاقات».';
+      'تتزامن السجلات المحفوظة والتدوينات الجديدة والتعديلات وعمليات الحذف بين الجهازين اللذين تم التحقق منهما للفئات المفعّلة على كليهما فقط. قد يشمل ذلك إعدادات العدّاد الخاص وقيمه اليومية وروابط المهام بمجال «العلاقات».';
+
+  @override
+  String get syncCategories => 'فئات المزامنة';
+
+  @override
+  String get syncCategoriesHint =>
+      'ينطبق اختيارك على هذا الجهاز. تتم مزامنة السجل المحفوظ والتدوينات الجديدة والتعديلات وعمليات الحذف للفئات المفعّلة على كلا الجهازين فقط. عند إيقاف فئة، تتوقف أيضًا الفئات التي تعتمد عليها. تبقى البيانات المحلية محفوظة. تُفعّل مزامنة المرفقات بشكل منفصل.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'فعّل $categories أولًا';
+  }
+
+  @override
+  String get syncCatDay => 'المزاج ونص اليوم';
+
+  @override
+  String get syncCatAreas => 'المجالات والحقول وترتيبها';
+
+  @override
+  String get syncCatEntries => 'تدوينات المجالات وتقييماتها';
+
+  @override
+  String get syncCatPlans => 'المهام وتكراراتها والمهام الفرعية';
+
+  @override
+  String get syncCatNotes => 'الملاحظات والروابط';
+
+  @override
+  String get syncCatTimers => 'المؤقّتات';
+
+  @override
+  String get syncCatGoals => 'الأهداف والمكافآت';
+
+  @override
+  String get syncCatReminders => 'التذكيرات والتنبيهات';
+
+  @override
+  String get syncCatAlarms => 'المنبّهات';
+
+  @override
+  String get syncCatCounter => 'العدّاد الخاص وقيمه اليومية';
+
+  @override
+  String get syncCatRelationships => 'روابط المهام بمجال «العلاقات»';
+
+  @override
+  String get syncCatRules => 'قواعد حدود وقت التطبيقات';
+
+  @override
+  String get syncCatPreferences => 'اللغة ومظهر التطبيق';
+
+  @override
+  String get syncAttachments => 'الملاحظات الصوتية والرسومات';
+
+  @override
+  String get syncAttachmentsHint =>
+      'فعّل هذا الخيار على كل جهاز من الجهازين المتوافقين على حدة.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'ستتم مزامنة الملاحظات الصوتية والرسومات لجميع الأيام المحفوظة، بما فيها الأيام السابقة، مع التعديلات وعمليات الحذف بين الأجهزة التي تم التحقق منها. تبقى المسودات والملفات الأكبر من 5 MiB هنا. لن يؤدي إيقاف المزامنة إلى حذف النسخ المحفوظة.';
+
+  @override
+  String get syncAttachmentsLarge => 'ملفات محلية أكبر من 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'الاحتفاظ بالمرفق';
 
   @override
   String get syncExcluded =>
-      'تبقى الملاحظات والإدخالات الأخرى في مجال «العلاقات» وبيانات الدورة والمسودات والتسجيلات والرسومات والبيانات الصحية وإعدادات الأمان على هذا الجهاز.';
+      'تبقى الملاحظات والإدخالات الأخرى في مجال «العلاقات» وبيانات الدورة والمسودات والبيانات الصحية وإعدادات الأمان على هذا الجهاز. تتطلب الملاحظات الصوتية والرسومات موافقة منفصلة.';
 
   @override
   String get syncWaiting => 'بانتظار المزامنة';
@@ -1519,6 +1587,16 @@ class StringsAr extends Strings {
   String get themeTitle => 'مظهر التطبيق';
 
   @override
+  String get themeLocalOnly => 'السمة على هذا الجهاز فقط';
+
+  @override
+  String get themeLocalHint => 'أوقف هذا الخيار لاستعادة أحدث سمة للحساب.';
+
+  @override
+  String get themeSharedHint =>
+      'السمة مشتركة حاليًا. فعّل هذا الخيار للاحتفاظ بالسمة الحالية هنا.';
+
+  @override
   String get themeOrbit => 'المدار';
 
   @override
@@ -1538,6 +1616,10 @@ class StringsAr extends Strings {
 
   @override
   String get systemLanguage => 'لغة النظام';
+
+  @override
+  String get languageSyncHint =>
+      'تتم مزامنة اللغة عبر حسابك. عند اختيار «لغة النظام»، يستخدم كل جهاز لغته الخاصة.';
 
   @override
   String get searchLanguage => 'ابحث عن لغة';
@@ -2262,7 +2344,7 @@ class StringsAr extends Strings {
 
   @override
   String get voiceHint =>
-      'يبقى الصوت على هذا الجهاز. يمكنك إضافة نص إلى تدوينتك.';
+      'تتطلب مزامنة الصوت موافقة منفصلة. يمكنك إضافة نص إلى تدوينتك.';
 
   @override
   String get voicePermission =>
@@ -2360,7 +2442,7 @@ class StringsAr extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'يحتاج Denoti إلى الميكروفون لتسجيل ملاحظة صوتية وإرفاقها بتدوينة يومك. يبقى الصوت على هذا الجهاز.';
+      'يحتاج Denoti إلى الميكروفون لتسجيل ملاحظة صوتية وإرفاقها بتدوينة يومك. تتطلب مزامنة الصوت موافقة منفصلة.';
 
   @override
   String get voicePlaying => 'جارٍ التشغيل';

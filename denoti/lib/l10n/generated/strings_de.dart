@@ -72,7 +72,7 @@ class StringsDe extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Nach der Anmeldung synchronisiert Denoti Einträge, Änderungen und Löschungen automatisch zwischen Geräten mit demselben Konto. Das gilt auch für die Tageswerte des privaten Zählers und Aufgabenverknüpfungen mit „Beziehungen“.';
+      'Nach der Anmeldung synchronisiert Denoti den Verlauf, Änderungen und Löschungen automatisch zwischen Geräten desselben Kontos. Das gilt nur für beidseitig ausgewählte Kategorien. Je nach Auswahl gehören auch die Tageswerte des privaten Zählers und Aufgabenverknüpfungen mit „Beziehungen“ dazu.';
 
   @override
   String get authUnavailable =>
@@ -253,11 +253,79 @@ class StringsDe extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti synchronisiert bestehende und neue Bereiche, Aufgaben mit Wiederholungen und Teilaufgaben, Textnotizen mit Verknüpfungen, gespeicherte Tagesstimmungen und Texte sowie Timer zwischen verifizierten Geräten. Änderungen und Löschungen werden ebenfalls übertragen. Kompatible Geräte synchronisieren auch die Einstellungen und Tageswerte des Emoji-Zählers sowie Verknüpfungen von Aufgaben mit „Beziehungen“.';
+      'Verifizierte Geräte synchronisieren den gespeicherten Verlauf, neue Einträge, Änderungen und Löschungen nur für Kategorien, die auf beiden Geräten aktiviert sind. Dazu können die Einstellungen und Tageswerte des privaten Zählers sowie Aufgabenverknüpfungen mit „Beziehungen“ gehören.';
+
+  @override
+  String get syncCategories => 'Synchronisierung nach Kategorien';
+
+  @override
+  String get syncCategoriesHint =>
+      'Deine Auswahl gilt für dieses Gerät. Verlauf, neue Einträge, Änderungen und Löschungen werden nur für Kategorien synchronisiert, die auf beiden Geräten aktiviert sind. Schaltest du eine Kategorie aus, werden auch die davon abhängigen Kategorien deaktiviert. Lokale Daten bleiben erhalten. Anhänge aktivierst du separat.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Aktiviere zuerst $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Stimmung und Text des Tages';
+
+  @override
+  String get syncCatAreas => 'Bereiche, Felder und Reihenfolge';
+
+  @override
+  String get syncCatEntries => 'Einträge und Bewertungen der Bereiche';
+
+  @override
+  String get syncCatPlans => 'Aufgaben, Wiederholungen und Teilaufgaben';
+
+  @override
+  String get syncCatNotes => 'Notizen und Verknüpfungen';
+
+  @override
+  String get syncCatTimers => 'Timer';
+
+  @override
+  String get syncCatGoals => 'Ziele und Belohnungen';
+
+  @override
+  String get syncCatReminders => 'Erinnerungen und Hinweise';
+
+  @override
+  String get syncCatAlarms => 'Wecker';
+
+  @override
+  String get syncCatCounter => 'Privater Zähler und Tageswerte';
+
+  @override
+  String get syncCatRelationships => 'Aufgabenverknüpfungen mit „Beziehungen“';
+
+  @override
+  String get syncCatRules => 'Regeln für App-Zeitlimits';
+
+  @override
+  String get syncCatPreferences => 'Sprache und Design';
+
+  @override
+  String get syncAttachments => 'Sprachnotizen und Zeichnungen';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Auf beiden kompatiblen Geräten separat aktivieren.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Verifizierte Geräte synchronisieren Sprachnotizen und Zeichnungen aller gespeicherten Tage, auch frühere Einträge, Änderungen und Löschungen. Entwürfe und Dateien über 5 MiB bleiben hier. Beim Ausschalten bleiben gespeicherte Kopien erhalten.';
+
+  @override
+  String get syncAttachmentsLarge => 'Lokale Dateien über 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Anhang behalten';
 
   @override
   String get syncExcluded =>
-      'Notizen und andere Einträge im Bereich „Beziehungen“, Zyklusdaten, Entwürfe, Aufnahmen, Zeichnungen, Gesundheitsdaten und Sicherheitseinstellungen bleiben auf diesem Gerät.';
+      'Notizen und andere Einträge im Bereich „Beziehungen“, Zyklusdaten, Entwürfe, Gesundheitsdaten und Sicherheitseinstellungen bleiben auf diesem Gerät. Für Sprachnotizen und Zeichnungen ist eine separate Zustimmung nötig.';
 
   @override
   String get syncWaiting => 'Warten auf Synchronisierung';
@@ -1550,6 +1618,17 @@ class StringsDe extends Strings {
   String get themeTitle => 'Design';
 
   @override
+  String get themeLocalOnly => 'Design nur auf diesem Gerät';
+
+  @override
+  String get themeLocalHint =>
+      'Ausschalten, um das aktuelle Kontodesign wiederherzustellen.';
+
+  @override
+  String get themeSharedHint =>
+      'Das Design wird synchronisiert. Schalte die Option ein, um das aktuelle Design hier zu behalten.';
+
+  @override
   String get themeOrbit => 'Umlaufbahn';
 
   @override
@@ -1569,6 +1648,10 @@ class StringsDe extends Strings {
 
   @override
   String get systemLanguage => 'Systemsprache';
+
+  @override
+  String get languageSyncHint =>
+      'Die Sprache wird über dein Konto synchronisiert. Mit „Systemsprache“ verwendet jedes Gerät seine eigene Sprache.';
 
   @override
   String get searchLanguage => 'Sprache suchen';
@@ -2307,7 +2390,7 @@ class StringsDe extends Strings {
 
   @override
   String get voiceHint =>
-      'Die Aufnahme bleibt auf diesem Gerät. Du kannst deinem Eintrag Text hinzufügen.';
+      'Audio wird nur mit separater Zustimmung synchronisiert. Du kannst deinem Eintrag Text hinzufügen.';
 
   @override
   String get voicePermission =>
@@ -2412,7 +2495,7 @@ class StringsDe extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti braucht das Mikrofon für Sprachnotizen zu deinem Tag. Die Aufnahmen bleiben auf diesem Gerät.';
+      'Denoti braucht das Mikrofon für Sprachnotizen zu deinem Tag. Audio wird nur mit separater Zustimmung synchronisiert.';
 
   @override
   String get voicePlaying => 'Wiedergabe läuft';

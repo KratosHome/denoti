@@ -16,6 +16,7 @@ import '../sync/relay_client.dart';
 import '../sync/sync_exchange.dart';
 import 'area.dart';
 import 'note_markdown.dart';
+import 'preference_values.dart';
 import 'recurrence.dart';
 import 'trackers.dart';
 
@@ -42,9 +43,11 @@ part 'sync_exchange_data.dart';
 part 'sync_goals.dart';
 part 'sync_notes.dart';
 part 'sync_plans.dart';
+part 'sync_preferences.dart';
 part 'sync_reminders.dart';
 part 'sync_alarms.dart';
 part 'sync_counter.dart';
+part 'sync_categories.dart';
 part 'sync_relationship_links.dart';
 part 'sync_timers.dart';
 part 'weekly_goals.dart';
@@ -85,11 +88,13 @@ class JournalStore {
   final _noteDaysRevision = ValueNotifier<int>(0);
   final _noteAreasRevision = ValueNotifier<int>(0);
   final _noteTasksRevision = ValueNotifier<int>(0);
+  final _preferencesRevision = ValueNotifier<int>(0);
   final _workRevision = ValueNotifier<int>(0);
 
   ValueListenable<int> get noteDaysRevision => _noteDaysRevision;
   ValueListenable<int> get noteAreasRevision => _noteAreasRevision;
   ValueListenable<int> get noteTasksRevision => _noteTasksRevision;
+  ValueListenable<int> get preferencesRevision => _preferencesRevision;
   ValueListenable<int> get workRevision => _workRevision;
 
   static JournalStore open(Directory directory) {
@@ -269,6 +274,7 @@ class JournalStore {
     _noteDaysRevision.dispose();
     _noteAreasRevision.dispose();
     _noteTasksRevision.dispose();
+    _preferencesRevision.dispose();
     _workRevision.dispose();
     _db.close();
   }
@@ -288,36 +294,66 @@ class JournalStore {
       _db.select('SELECT started FROM preferences').single['started'] == 1;
   void markStarted() => _db.execute('UPDATE preferences SET started = 1');
 
-  // Optional local preference, independent of the synchronized journal.
-  String? get themeKey {
-    if (_db
-        .select("SELECT 1 FROM sqlite_schema WHERE name='appearance'")
-        .isEmpty) {
+  String? _theme({required bool local}) {
+    final table = local ? 'local_appearance' : 'appearance';
+    if (_db.select('SELECT 1 FROM sqlite_schema WHERE name=?', [
+      table,
+    ]).isEmpty) {
       return null;
     }
     return _db
-            .select('SELECT theme FROM appearance WHERE id=1')
+            .select('SELECT theme FROM $table WHERE id=1')
             .firstOrNull?['theme']
         as String?;
   }
 
-  void setThemeKey(String key) => _transaction(() {
-    _db.execute('''
-      CREATE TABLE IF NOT EXISTS appearance (
-        id INTEGER PRIMARY KEY CHECK (id = 1),
-        theme TEXT NOT NULL
-      )
-    ''');
-    _db.execute('INSERT OR REPLACE INTO appearance(id, theme) VALUES(1, ?)', [
-      key,
-    ]);
-  });
+  bool get localThemeEnabled => _theme(local: true) != null;
+  String? get themeKey => themePreference.key;
+
+  ({String? key, bool local}) get themePreference {
+    final local = _theme(local: true);
+    return (key: local ?? _theme(local: false), local: local != null);
+  }
+
+  void _writeTheme(String key, {required bool local}) {
+    final table = local ? 'local_appearance' : 'appearance';
+    _db.execute('INSERT OR REPLACE INTO $table(id,theme) VALUES(1,?)', [key]);
+  }
+
+  void setThemeKey(String key) {
+    _transaction(() {
+      _db.execute(_appearanceSchema);
+      _writeTheme(key, local: localThemeEnabled);
+    });
+    _preferencesRevision.value++;
+  }
+
+  // The override is never observed by the exchange. Keep receiving the
+  // shared theme underneath it so turning it off needs no network round trip.
+  void setLocalThemeEnabled(bool enabled) {
+    if (localThemeEnabled == enabled) return;
+    _transaction(() {
+      _db.execute(_appearanceSchema);
+      if (enabled) {
+        _writeTheme(_theme(local: false) ?? 'orbit', local: true);
+      } else {
+        _db.execute('DELETE FROM local_appearance WHERE id=1');
+      }
+    });
+    _preferencesRevision.value++;
+  }
 
   String? get language =>
       _db.select('SELECT language FROM preferences').single['language']
           as String?;
-  void setLanguage(String? code) =>
+
+  void _writeLanguage(String? code) =>
       _db.execute('UPDATE preferences SET language = ?', [code]);
+
+  void setLanguage(String? code) {
+    _writeLanguage(code);
+    _preferencesRevision.value++;
+  }
 
   int get skippedImports =>
       _db

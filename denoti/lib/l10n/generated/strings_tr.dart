@@ -73,7 +73,7 @@ class StringsTr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Oturum açtığınızda Denoti, aynı hesaba bağlı cihazlar arasında kayıtları, değişiklikleri ve silme işlemlerini otomatik olarak eşitler. Buna özel sayacın günlük değerleri ve görevlerin “İlişkiler” alanıyla bağlantıları da dahildir.';
+      'Oturum açtığınızda Denoti, aynı hesaptaki iki cihazda da seçilen kategorilerin geçmişini, değişikliklerini ve silme işlemlerini otomatik olarak eşitler. İlgili kategorileri açarsanız özel sayacın günlük değerleri ve görevlerin “İlişkiler” alanıyla bağlantıları da eşitlenir.';
 
   @override
   String get authUnavailable =>
@@ -251,11 +251,78 @@ class StringsTr extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti, mevcut ve yeni alanları, tekrarlanan görevleri ve alt görevleri, bağlantılı metin notlarını, kaydedilen günlük ruh hâlini ve metni ve zamanlayıcıları doğrulanmış cihazlar arasında eşzamanlar. Düzenlemeler ve silmeler de eşzamanlanır. Uyumlu cihazlarda emojili sayacın ayarları ve günlük değerleri ile görevlerin “İlişkiler” alanıyla bağlantıları da eşzamanlanır.';
+      'Doğrulanmış cihazlar yalnızca her iki cihazda da açık olan kategorilerin kayıtlı geçmişini, yeni kayıtlarını, değişikliklerini ve silme işlemlerini eşitler. Seçiminize göre özel sayacın ayarları ve günlük değerleri ile görevlerin “İlişkiler” alanıyla bağlantıları da buna dahildir.';
+
+  @override
+  String get syncCategories => 'Eşitleme kategorileri';
+
+  @override
+  String get syncCategoriesHint =>
+      'Seçiminiz bu cihaz için geçerlidir. Kayıtlı geçmiş, yeni kayıtlar, değişiklikler ve silme işlemleri yalnızca iki cihazda da açık olan kategoriler için eşitlenir. Bir kategoriyi kapattığınızda ona bağlı kategoriler de kapanır. Yerel veriler korunur. Ekleri ayrıca etkinleştirin.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Önce $categories seçeneğini etkinleştirin';
+  }
+
+  @override
+  String get syncCatDay => 'Günün ruh hâli ve metni';
+
+  @override
+  String get syncCatAreas => 'Alanlar, bilgi alanları ve sıralama';
+
+  @override
+  String get syncCatEntries => 'Alan kayıtları ve puanları';
+
+  @override
+  String get syncCatPlans => 'Görevler, tekrarlar ve alt görevler';
+
+  @override
+  String get syncCatNotes => 'Notlar ve bağlantılar';
+
+  @override
+  String get syncCatTimers => 'Zamanlayıcılar';
+
+  @override
+  String get syncCatGoals => 'Hedefler ve ödüller';
+
+  @override
+  String get syncCatReminders => 'Hatırlatmalar ve uyarılar';
+
+  @override
+  String get syncCatAlarms => 'Alarmlar';
+
+  @override
+  String get syncCatCounter => 'Özel sayaç ve günlük değerleri';
+
+  @override
+  String get syncCatRelationships => 'Görevlerin “İlişkiler” ile bağlantıları';
+
+  @override
+  String get syncCatRules => 'Uygulama süre sınırı kuralları';
+
+  @override
+  String get syncCatPreferences => 'Dil ve tema';
+
+  @override
+  String get syncAttachments => 'Sesli notlar ve çizimler';
+
+  @override
+  String get syncAttachmentsHint => 'Her iki uyumlu cihazda ayrı ayrı aç.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Doğrulanmış cihazlar, geçmiş günler dâhil tüm kayıtlı günlerin sesli notlarını ve çizimlerini, değişiklikleri ve silme işlemlerini eşzamanlar. Taslaklar ve 5 MiB üzerindeki dosyalar burada kalır. Bu seçeneği kapatmak kayıtlı kopyaları silmez.';
+
+  @override
+  String get syncAttachmentsLarge => '5 MiB üzerindeki yerel dosyalar';
+
+  @override
+  String get syncAttachmentKeep => 'Eki sakla';
 
   @override
   String get syncExcluded =>
-      '“İlişkiler” alanındaki notlar ve diğer kayıtlar, adet döngüsü verileri, taslaklar, ses kayıtları, çizimler, sağlık verileri ve güvenlik ayarları bu cihazda kalır.';
+      '“İlişkiler” alanındaki notlar ve diğer kayıtlar, adet döngüsü verileri, taslaklar, sağlık verileri ve güvenlik ayarları bu cihazda kalır. Sesli notlar ve çizimler için ayrı onay gerekir.';
 
   @override
   String get syncWaiting => 'Eşitleme bekleniyor';
@@ -1532,6 +1599,16 @@ class StringsTr extends Strings {
   String get themeTitle => 'Tema';
 
   @override
+  String get themeLocalOnly => 'Tema yalnızca bu cihazda';
+
+  @override
+  String get themeLocalHint => 'Hesabın en son temasına dönmek için kapat.';
+
+  @override
+  String get themeSharedHint =>
+      'Tema şu anda ortak. Geçerli temayı burada tutmak için aç.';
+
+  @override
   String get themeOrbit => 'Yörünge';
 
   @override
@@ -1551,6 +1628,10 @@ class StringsTr extends Strings {
 
   @override
   String get systemLanguage => 'Sistem dili';
+
+  @override
+  String get languageSyncHint =>
+      'Dil tercihi hesabında eşzamanlanır. “Sistem dili” seçildiğinde her cihaz kendi dilini kullanır.';
 
   @override
   String get searchLanguage => 'Dil ara';
@@ -2282,7 +2363,7 @@ class StringsTr extends Strings {
 
   @override
   String get voiceHint =>
-      'Ses kaydı bu cihazda kalır. Günlük kaydına metin ekleyebilirsin.';
+      'Ses kayıtlarını eşzamanlamak için ayrı onay gerekir. Günlük kaydına metin ekleyebilirsin.';
 
   @override
   String get voicePermission =>
@@ -2382,7 +2463,7 @@ class StringsTr extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti, gününe ekleyeceğin sesli notları kaydetmek için mikrofonu kullanır. Ses kayıtları bu cihazda kalır.';
+      'Denoti, gününe ekleyeceğin sesli notları kaydetmek için mikrofonu kullanır. Ses kayıtlarını eşzamanlamak için ayrı onay gerekir.';
 
   @override
   String get voicePlaying => 'Oynatılıyor';

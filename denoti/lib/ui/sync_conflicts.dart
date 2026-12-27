@@ -9,9 +9,11 @@ import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'app_usage_limits.dart' show ruleSummary;
 import 'area_style.dart';
+import 'languages.dart' show languageNames;
 import 'plans_page.dart' show planScheduleLabel;
 import 'protection.dart';
 import 'task_color.dart';
+import 'theme_picker.dart' show ThemeLabel;
 
 const _heading = TextStyle(fontSize: 18, fontWeight: FontWeight.w800);
 
@@ -152,6 +154,9 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'ringOn' => s.alarmDevice,
   'enabled' => s.emojiCounter,
   'linked' => s.syncRelationshipLink,
+  'media' => s.syncAttachments,
+  'value' when conflict.kind == 'preference' =>
+    conflict.title == 'theme' ? s.themeTitle : s.language,
   'delta' => s.syncCounterValue,
   'emoji' => s.syncAreaIcon,
   'paused' => s.reminderLabel,
@@ -197,6 +202,14 @@ String _areaLabel(Strings s, JournalSync sync, String id) {
 }
 
 String _title(Strings s, JournalSync sync, SyncConflict conflict) {
+  if (conflict.kind == 'attachment') {
+    final parts = conflict.title.split('/');
+    final date = DateTime.tryParse(parts.first);
+    if (date == null || parts.length != 2) return s.syncAttachments;
+    final type = parts.last == 'voice' ? s.mediaVoice : s.mediaInk;
+    return '$type · ${DateFormat.yMMMd(s.localeName).format(date)}';
+  }
+  if (conflict.kind == 'preference') return s.settings;
   if (conflict.kind == 'counterSettings') return s.emojiCounter;
   if (conflict.kind == 'areaOrder') return s.areas;
   if (conflict.kind == 'journalReminder') return s.journalPromptTitle;
@@ -452,6 +465,39 @@ Widget _value(
 ) {
   final s = Strings.of(context);
   final text = variant.value;
+  if (conflict.kind == 'preference') {
+    if (conflict.title == 'theme') return Text(AppTheme.fromKey(text).label(s));
+    return Text(
+      text == null ? s.systemLanguage : languageNames[text] ?? s.readError,
+    );
+  }
+  if (conflict.kind == 'attachment') {
+    if (conflict.field == 'deleted') {
+      return text == '1'
+          ? Text(s.mediaRemove, style: TextStyle(color: context.palette.danger))
+          : Text(s.syncAttachmentKeep);
+    }
+    // Never display raw attachment metadata or file bytes.
+    if (text == null) return Text(s.mediaRemove);
+    try {
+      if (jsonDecode(text) case [String _, int duration, int bytes]) {
+        final size = NumberFormat.decimalPattern(s.localeName);
+        return Text(
+          [
+            if (duration > 0)
+              '${duration ~/ 60000}:${((duration ~/ 1000) % 60).toString().padLeft(2, '0')}',
+            if (bytes < 1024)
+              '${size.format(bytes)} B'
+            else
+              '${size.format(bytes / 1024)} KiB',
+          ].join(' · '),
+        );
+      }
+    } on FormatException {
+      return Text(s.mediaOpenError);
+    }
+    return Text(s.mediaOpenError);
+  }
   if (conflict.field == 'deleted' && conflict.kind == 'areaClosure') {
     return Text(text == '1' ? s.areaReopenToday : s.areaCloseToday);
   }

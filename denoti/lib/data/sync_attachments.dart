@@ -9,6 +9,15 @@ const _attachmentSyncSchema = '''
     id TEXT PRIMARY KEY REFERENCES attachments(id) ON DELETE CASCADE,
     digest TEXT NOT NULL
   ) WITHOUT ROWID;
+  CREATE TABLE IF NOT EXISTS sync_draft_media(
+    day TEXT NOT NULL REFERENCES day_drafts(day) ON DELETE CASCADE,
+    kind TEXT NOT NULL, original_id TEXT,
+    PRIMARY KEY(day,kind)
+  ) WITHOUT ROWID;
+  CREATE TRIGGER IF NOT EXISTS refresh_draft_media AFTER UPDATE OF areas ON day_drafts
+  BEGIN
+    DELETE FROM sync_draft_media WHERE day=NEW.day;
+  END;
   CREATE TABLE IF NOT EXISTS sync_attachment_variants(
     scope TEXT NOT NULL, record_id TEXT NOT NULL, digest TEXT NOT NULL, payload BLOB NOT NULL,
     PRIMARY KEY(scope,record_id,digest),
@@ -95,20 +104,6 @@ extension _SyncAttachments on _ExchangeData {
     // the device still drops all partial transfers via cancel(peer).
   }
 
-  // If a saved file is replaced or removed while offline, its previous bytes
-  // must not be flushed later. Re-seed from the current versions only.
-  void retireStaleAttachmentPackets() {
-    for (final row in db.select(
-      '''
-      SELECT DISTINCT device_id FROM sync_pending JOIN sync_attachment_packets USING(sequence)
-      WHERE profile_id=? AND local_device_id=?
-    ''',
-      [owner.profileId, deviceId],
-    )) {
-      _retire(_PeerFeature.attachments, row['device_id'] as String);
-    }
-  }
-
   void _rememberDigest(String id, String digest) {
     db.execute(
       'INSERT OR REPLACE INTO sync_attachment_hashes(id,digest) VALUES(?,?)',
@@ -178,15 +173,27 @@ extension _SyncAttachments on _ExchangeData {
     return bytes;
   }
 
-  Uint8List attachmentWireBytes(JournalRecord state) => _mapMedia(state, (raw) {
-    final m = _media(raw);
-    return jsonEncode([
-      m.digest,
-      m.duration,
-      m.size,
-      base64Encode(_file(state, m)),
-    ]);
-  }).bytes();
+  Uint8List? attachmentWireBytes(JournalRecord state) {
+    // Count the extra JSON and base64 bytes before loading any large blobs.
+    final pending = <String>{};
+    var size = state.bytes().length;
+    for (final v in state.heads['media']!) {
+      if (v.value == null) continue;
+      final m = _media(v.value!);
+      size += 5;
+      if (pending.add(m.digest)) size += ((m.size + 2) ~/ 3) * 4;
+    }
+    if (size > JournalRecord.maxBytes) return null;
+    return _mapMedia(state, (raw) {
+      final m = _media(raw);
+      return jsonEncode([
+        m.digest,
+        m.duration,
+        m.size,
+        pending.remove(m.digest) ? base64Encode(_file(state, m)) : '',
+      ]);
+    }).bytes();
+  }
 
   JournalRecord unpackAttachment(
     JournalRecord state,
@@ -225,19 +232,24 @@ extension _SyncAttachments on _ExchangeData {
       ]) {
         if (size < 1 ||
             size > _maxAttachmentBytes ||
-            data.length != ((size + 2) ~/ 3) * 4 ||
             duration < 0 ||
             duration > 601000 ||
             kind == AttachmentKind.ink && duration != 0) {
           throw _badSnapshot;
         }
-        final bytes = base64Decode(data);
-        if (bytes.length != size ||
-            journalDigest(bytes) != digest ||
-            base64Encode(bytes) != data) {
-          throw _badSnapshot;
+        // A later revision can reuse bytes verified in this envelope only.
+        if (data.isEmpty) {
+          if (files[digest]?.length != size) throw _badSnapshot;
+        } else {
+          if (data.length != ((size + 2) ~/ 3) * 4) throw _badSnapshot;
+          final bytes = base64Decode(data);
+          if (bytes.length != size ||
+              journalDigest(bytes) != digest ||
+              base64Encode(bytes) != data) {
+            throw _badSnapshot;
+          }
+          files[digest] = bytes;
         }
-        files[digest] = bytes;
         return jsonEncode([digest, duration, size]);
       }
       throw _badSnapshot;
@@ -251,9 +263,9 @@ extension _SyncAttachments on _ExchangeData {
     };
   }
 
-  void pruneAttachmentVariants(JournalRecord state) {
+  void pruneAttachmentVariants(JournalRecord state, {bool shadowed = false}) {
     final keep = {
-      if (state.conflicts.isNotEmpty)
+      if (state.conflicts.isNotEmpty || shadowed)
         for (final v in state.heads['media']!)
           if (v.value != null) _media(v.value!).digest,
     };
@@ -287,7 +299,7 @@ extension _SyncAttachments on _ExchangeData {
         .firstOrNull;
     final localOnly =
         existing != null && (existing['size'] as int) > _maxAttachmentBytes;
-    if (state.conflicting('deleted') && !removed && fields['media'] == null) {
+    if (!removed && fields['media'] == null) {
       fields['media'] = state.heads['media']!
           .firstWhere((v) => v.value != null)
           .value;
@@ -310,6 +322,17 @@ extension _SyncAttachments on _ExchangeData {
           existing?['digest'] != m.digest ||
           existing?['duration_ms'] != m.duration) {
         final bytes = m == null ? null : files[m.digest] ?? _file(state, m);
+        // A draft contains a full snapshot. Preserve the raw draft, but
+        // remember which references were merely inherited from the day.
+        db.execute(
+          """
+          INSERT OR IGNORE INTO sync_draft_media(day,kind,original_id)
+          SELECT d.day,?2,?3 FROM day_drafts d
+          LEFT JOIN attachments a ON a.draft_day=d.day AND a.kind=?2
+          WHERE d.day=?1 AND a.id IS ?3
+        """,
+          [day, kind.name, existing?['id']],
+        );
         if (existing != null) {
           db.execute('UPDATE attachments SET saved_day=NULL WHERE id=?', [
             existing['id'],
@@ -336,7 +359,8 @@ extension _SyncAttachments on _ExchangeData {
         }
       }
     }
-    if (!localOnly || removed) pruneAttachmentVariants(state);
+    if (localOnly) fields['media'] = null;
+    pruneAttachmentVariants(state, shadowed: localOnly);
     return key;
   }
 }

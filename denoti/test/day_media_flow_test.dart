@@ -122,9 +122,9 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(voiceChannel, null));
   });
 
-  Future<void> open(WidgetTester t) async {
+  Future<void> open(WidgetTester t, {Size size = const Size(402, 874)}) async {
     t.view.devicePixelRatio = 1;
-    t.view.physicalSize = const Size(402, 874);
+    t.view.physicalSize = size;
     addTearDown(t.view.reset);
     await t.pumpWidget(Denoti(store: store));
     await t.pumpAndSettle();
@@ -137,6 +137,67 @@ void main() {
     await t.pumpWidget(Denoti(store: store));
     await t.pumpAndSettle();
   }
+
+  testWidgets(
+    'A tap before the next refresh preserves incoming media for each unedited kind',
+    (t) async {
+      await open(t, size: const Size(320, 568));
+      final audio = DayAttachment.create(AttachmentKind.voice, voice.bytes);
+      final ink = DayAttachment.create(
+        AttachmentKind.ink,
+        Uint8List.fromList([1, 2]),
+      );
+      void receive(List<DayAttachment> files) => store.saveDay(
+        day,
+        store.readBetween(day, day)[day] ?? (mood: null, note: ''),
+        store.readAreasBetween(day, day)[day] ?? {},
+        attachments: files,
+      );
+
+      // The sync transaction is complete, but the batched UI reload is pending.
+      final walk = await t.reveal('area-sport-walk');
+      receive([audio]);
+      expect(_key('day-attachment-voice'), findsNothing);
+      await t.tap(walk);
+      await t.pumpAndSettle();
+      expect(store.readAreasBetween(day, day)[day]!['sport']!.walk, isTrue);
+      expect(store.readAttachments(day, day)[day], [audio]);
+      expect(_key('day-attachment-voice'), findsOneWidget);
+
+      final mood = await t.reveal('mood-4');
+      receive([audio, ink]);
+      await t.tap(mood);
+      await t.pumpAndSettle();
+      expect(store.readBetween(day, day)[day]?.mood, 4);
+      expect(_key('day-attachment-ink'), findsOneWidget);
+
+      final remove = await t.reveal('remove-ink');
+      final replacement = DayAttachment.create(
+        AttachmentKind.voice,
+        Uint8List.fromList([9, 3, 1]),
+      );
+      receive([replacement, ink]);
+      await t.tap(remove);
+      await t.pumpAndSettle();
+      await t.choose('media-remove-confirm');
+      expect(store.readDraft(day), isNull);
+      expect(store.readAttachments(day, day)[day], [replacement]);
+      expect(_key('day-attachment-ink'), findsNothing);
+      expect(_key('day-attachment-voice'), findsOneWidget);
+
+      final walkAgain = await t.reveal('area-sport-walk');
+      receive([]);
+      await t.tap(walkAgain);
+      await t.pumpAndSettle();
+      expect(store.readAttachments(day, day), isEmpty);
+      expect(store.readDraft(day), isNull);
+      expect(_key('day-attachment-voice'), findsNothing);
+      await restart(t);
+      expect(store.readBetween(day, day)[day]?.mood, 4);
+      expect(_key('day-attachment-voice'), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets(
     'Attaching a recording autosaves a voice-only day for replay after restart',

@@ -72,7 +72,7 @@ class StringsBn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'সাইন ইন করলে Denoti একই অ্যাকাউন্টের ডিভাইসগুলোর মধ্যে এন্ট্রি, পরিবর্তন ও মুছে ফেলার তথ্য স্বয়ংক্রিয়ভাবে সিঙ্ক করে। এর মধ্যে ব্যক্তিগত কাউন্টারের প্রতিদিনের মান এবং “সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্কও রয়েছে।';
+      'সাইন ইন করলে Denoti একই অ্যাকাউন্টের দুই ডিভাইসে বেছে নেওয়া বিভাগগুলোর ইতিহাস, পরিবর্তন ও মুছে ফেলার তথ্য স্বয়ংক্রিয়ভাবে সিঙ্ক করে। সংশ্লিষ্ট বিভাগ চালু করলে ব্যক্তিগত কাউন্টারের দৈনিক মান ও “সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্কও সিঙ্ক হয়।';
 
   @override
   String get authUnavailable =>
@@ -250,11 +250,79 @@ class StringsBn extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti যাচাই করা ডিভাইসগুলোর মধ্যে বর্তমান ও নতুন ক্ষেত্র, পুনরাবৃত্তিসহ কাজ ও উপকাজ, লিঙ্কসহ টেক্সট নোট, সংরক্ষিত দৈনিক মেজাজ ও লেখা এবং টাইমার সিঙ্ক করবে। সম্পাদনা ও মুছে ফেলাও সিঙ্ক হবে। সমর্থিত ডিভাইসগুলোতে ইমোজি কাউন্টারের সেটিংস, প্রতিদিনের মান এবং “সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্কও সিঙ্ক হবে।';
+      'যাচাই করা দুই ডিভাইসেই চালু থাকা বিভাগগুলোর সংরক্ষিত ইতিহাস, নতুন এন্ট্রি, পরিবর্তন ও মুছে ফেলার তথ্য সিঙ্ক হবে। এর মধ্যে ব্যক্তিগত কাউন্টারের সেটিংস, দৈনিক মান ও “সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্কও থাকতে পারে।';
+
+  @override
+  String get syncCategories => 'সিঙ্কের বিভাগ';
+
+  @override
+  String get syncCategoriesHint =>
+      'এই পছন্দ এই ডিভাইসের জন্য প্রযোজ্য। শুধু দুই ডিভাইসেই চালু থাকা বিভাগগুলোর সংরক্ষিত ইতিহাস, নতুন এন্ট্রি, পরিবর্তন ও মুছে ফেলার তথ্য সিঙ্ক হয়। কোনো বিভাগ বন্ধ করলে তার ওপর নির্ভরশীল বিভাগগুলোও বন্ধ হয়। ডিভাইসের ডেটা থেকে যায়। সংযুক্তি আলাদাভাবে চালু করুন।';
+
+  @override
+  String syncRequires(String categories) {
+    return 'প্রথমে $categories চালু করুন';
+  }
+
+  @override
+  String get syncCatDay => 'দিনের মেজাজ ও লেখা';
+
+  @override
+  String get syncCatAreas => 'ক্ষেত্র, ঘর ও ক্রম';
+
+  @override
+  String get syncCatEntries => 'ক্ষেত্রের এন্ট্রি ও মূল্যায়ন';
+
+  @override
+  String get syncCatPlans => 'কাজ, পুনরাবৃত্তি ও উপকাজ';
+
+  @override
+  String get syncCatNotes => 'নোট ও লিঙ্ক';
+
+  @override
+  String get syncCatTimers => 'টাইমার';
+
+  @override
+  String get syncCatGoals => 'লক্ষ্য ও পুরস্কার';
+
+  @override
+  String get syncCatReminders => 'রিমাইন্ডার ও সতর্কতা';
+
+  @override
+  String get syncCatAlarms => 'অ্যালার্ম';
+
+  @override
+  String get syncCatCounter => 'ব্যক্তিগত কাউন্টার ও দৈনিক মান';
+
+  @override
+  String get syncCatRelationships => '“সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্ক';
+
+  @override
+  String get syncCatRules => 'অ্যাপের সময়সীমার নিয়ম';
+
+  @override
+  String get syncCatPreferences => 'ভাষা ও থিম';
+
+  @override
+  String get syncAttachments => 'ভয়েস নোট ও আঁকা ছবি';
+
+  @override
+  String get syncAttachmentsHint =>
+      'দুটি সামঞ্জস্যপূর্ণ ডিভাইসেই আলাদাভাবে চালু করুন।';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'যাচাই করা ডিভাইসগুলোতে আগের দিনসহ সব সংরক্ষিত দিনের ভয়েস নোট ও আঁকা ছবি সিঙ্ক হবে। পরিবর্তন ও মুছে ফেলার তথ্যও সিঙ্ক হবে। খসড়া ও ৫ MiB-এর বড় ফাইল এখানেই থাকবে। বন্ধ করলে সংরক্ষিত কপি মুছবে না।';
+
+  @override
+  String get syncAttachmentsLarge => '৫ MiB-এর বড় স্থানীয় ফাইল';
+
+  @override
+  String get syncAttachmentKeep => 'সংযুক্তি রাখুন';
 
   @override
   String get syncExcluded =>
-      '“সম্পর্ক” ক্ষেত্রের নোট ও অন্যান্য এন্ট্রি, মাসিক চক্রের তথ্য, খসড়া, রেকর্ডিং, আঁকা ছবি, স্বাস্থ্যতথ্য ও নিরাপত্তা সেটিংস এই ডিভাইসেই থাকবে।';
+      '“সম্পর্ক” ক্ষেত্রের নোট ও অন্যান্য এন্ট্রি, মাসিক চক্রের তথ্য, খসড়া, স্বাস্থ্যতথ্য ও নিরাপত্তা সেটিংস এই ডিভাইসেই থাকবে। ভয়েস নোট ও আঁকা ছবির জন্য আলাদা সম্মতি প্রয়োজন।';
 
   @override
   String get syncWaiting => 'সিঙ্কের অপেক্ষায়';
@@ -1533,6 +1601,17 @@ class StringsBn extends Strings {
   String get themeTitle => 'অ্যাপের থিম';
 
   @override
+  String get themeLocalOnly => 'শুধু এই ডিভাইসের থিম';
+
+  @override
+  String get themeLocalHint =>
+      'অ্যাকাউন্টের সর্বশেষ থিম ফিরিয়ে আনতে বন্ধ করুন।';
+
+  @override
+  String get themeSharedHint =>
+      'এখন থিমটি সব ডিভাইসে একই। বর্তমান থিমটি এখানে রাখতে চালু করুন।';
+
+  @override
   String get themeOrbit => 'কক্ষপথ';
 
   @override
@@ -1552,6 +1631,10 @@ class StringsBn extends Strings {
 
   @override
   String get systemLanguage => 'সিস্টেমের ভাষা';
+
+  @override
+  String get languageSyncHint =>
+      'আপনার অ্যাকাউন্টে ভাষা সিঙ্ক হয়। “সিস্টেমের ভাষা” বেছে নিলে প্রতিটি ডিভাইস নিজের ভাষা ব্যবহার করে।';
 
   @override
   String get searchLanguage => 'ভাষা খুঁজুন';
@@ -2281,7 +2364,7 @@ class StringsBn extends Strings {
 
   @override
   String get voiceHint =>
-      'অডিও এই ডিভাইসেই থাকবে। ডায়েরিতে এর সঙ্গে লিখতেও পারবেন।';
+      'অডিও সিঙ্ক করতে আলাদা সম্মতি প্রয়োজন। ডায়েরিতে এর সঙ্গে লিখতেও পারবেন।';
 
   @override
   String get voicePermission =>
@@ -2382,7 +2465,7 @@ class StringsBn extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'দিনের লেখার সঙ্গে ভয়েস নোট যুক্ত করতে Denoti-এর মাইক্রোফোন প্রয়োজন। অডিও এই ডিভাইসেই থাকবে।';
+      'দিনের লেখার সঙ্গে ভয়েস নোট যুক্ত করতে Denoti-এর মাইক্রোফোন প্রয়োজন। অডিও সিঙ্ক করতে আলাদা সম্মতি প্রয়োজন।';
 
   @override
   String get voicePlaying => 'অডিও চলছে';

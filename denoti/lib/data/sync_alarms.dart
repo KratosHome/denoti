@@ -19,7 +19,8 @@ extension AlarmRouting on JournalSync {
       enabled &&
       peer != deviceId &&
       _peers().contains(peer) &&
-      _PeerFeature.alarms.supported(this, peer);
+      _PeerFeature.alarms.supported(this, peer) &&
+      _exchange.peerAllows(peer, SyncCategory.alarms);
 
   // A transfer can only originate on the current ringing device. Do not
   // publish the new destination until the local OS has removed the old alarm.

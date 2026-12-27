@@ -69,7 +69,7 @@ class StringsZh extends Strings {
 
   @override
   String get authLocalInfo =>
-      '登录后，Denoti 会自动在同一账号的设备之间同步记录、修改和删除操作。同步内容包括私密计数器的每日计数以及任务与“人际关系”的关联。';
+      '登录后，Denoti 会在同一账号的设备之间自动同步双方都选中的类别，包括历史记录、修改和删除操作。启用相应类别后，还会同步私密计数器的每日计数以及任务与“人际关系”的关联。';
 
   @override
   String get authUnavailable => '此版本尚未配置登录功能。';
@@ -233,11 +233,78 @@ class StringsZh extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti 将在已验证的设备间同步已有和新增的领域、任务及其重复设置和子任务、文字笔记及关联、已保存的每日心情和文字，以及计时器。编辑和删除也会同步。支持此功能的设备还会同步表情计数器的设置、每日计数以及任务与“人际关系”领域的关联。';
+      '已验证的设备只会同步双方都启用的类别，包括已保存的历史记录、新增记录、修改和删除操作。根据你的选择，还可能同步私密计数器的设置、每日计数以及任务与“人际关系”的关联。';
+
+  @override
+  String get syncCategories => '同步类别';
+
+  @override
+  String get syncCategoriesHint =>
+      '此选择仅适用于本设备。只有两台设备都启用的类别才会同步已保存的历史记录、新增记录、修改和删除操作。关闭某个类别时，依赖它的类别也会关闭。本地数据会保留。附件同步需单独开启。';
+
+  @override
+  String syncRequires(String categories) {
+    return '请先启用$categories';
+  }
+
+  @override
+  String get syncCatDay => '每日心情和文字';
+
+  @override
+  String get syncCatAreas => '领域、字段及顺序';
+
+  @override
+  String get syncCatEntries => '领域记录和评分';
+
+  @override
+  String get syncCatPlans => '任务、重复设置和子任务';
+
+  @override
+  String get syncCatNotes => '随记和关联';
+
+  @override
+  String get syncCatTimers => '计时器';
+
+  @override
+  String get syncCatGoals => '目标和奖励';
+
+  @override
+  String get syncCatReminders => '提醒和预警';
+
+  @override
+  String get syncCatAlarms => '闹钟';
+
+  @override
+  String get syncCatCounter => '私密计数器和每日计数';
+
+  @override
+  String get syncCatRelationships => '任务与“人际关系”的关联';
+
+  @override
+  String get syncCatRules => '应用使用时间限额规则';
+
+  @override
+  String get syncCatPreferences => '语言和主题';
+
+  @override
+  String get syncAttachments => '语音笔记和绘画';
+
+  @override
+  String get syncAttachmentsHint => '请在两台兼容设备上分别开启。';
+
+  @override
+  String get syncAttachmentsConsent =>
+      '已验证的设备将同步所有已保存日记中的语音笔记和绘画，包括过去的记录、修改和删除。草稿和超过 5 MiB 的文件仅保留在此设备上。关闭此选项不会删除已保存的副本。';
+
+  @override
+  String get syncAttachmentsLarge => '超过 5 MiB 的本地文件';
+
+  @override
+  String get syncAttachmentKeep => '保留附件';
 
   @override
   String get syncExcluded =>
-      '“人际关系”领域的笔记和其他记录、生理周期数据、草稿、录音、绘画、健康数据和安全设置仅保留在此设备上。';
+      '“人际关系”领域的笔记和其他记录、生理周期数据、草稿、健康数据和安全设置仅保留在此设备上。语音笔记和绘画需要单独授权。';
 
   @override
   String get syncWaiting => '等待同步';
@@ -1448,6 +1515,15 @@ class StringsZh extends Strings {
   String get themeTitle => '主题';
 
   @override
+  String get themeLocalOnly => '主题仅用于此设备';
+
+  @override
+  String get themeLocalHint => '关闭后将恢复账号的最新主题。';
+
+  @override
+  String get themeSharedHint => '当前主题在设备间同步。开启后，此设备会保留当前主题。';
+
+  @override
   String get themeOrbit => '轨道';
 
   @override
@@ -1467,6 +1543,9 @@ class StringsZh extends Strings {
 
   @override
   String get systemLanguage => '跟随系统';
+
+  @override
+  String get languageSyncHint => '语言设置会在账号内同步。选择“跟随系统”后，每台设备将使用各自的系统语言。';
 
   @override
   String get searchLanguage => '搜索语言';
@@ -2169,7 +2248,7 @@ class StringsZh extends Strings {
   String get voiceRedo => '重新录音';
 
   @override
-  String get voiceHint => '音频仅保存在此设备上。你还可以在日记中添加文字。';
+  String get voiceHint => '同步音频需要单独授权。你还可以在日记中添加文字。';
 
   @override
   String get voicePermission => '请在系统设置中允许 Denoti 使用麦克风，以便录制语音笔记。';
@@ -2262,7 +2341,7 @@ class StringsZh extends Strings {
   String get mediaOpenError => '无法打开附件，请重试。';
 
   @override
-  String get mediaMicUsage => 'Denoti 需要使用麦克风录制语音笔记并附加到当天的日记。音频仅保存在此设备上。';
+  String get mediaMicUsage => 'Denoti 需要使用麦克风录制语音笔记并附加到当天的日记。同步音频需要单独授权。';
 
   @override
   String get voicePlaying => '正在播放';

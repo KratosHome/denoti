@@ -50,6 +50,7 @@ const journalFields = <String, Set<String>>{
   'counterValue': {'day', 'source', 'delta'},
   'relationshipLink': {'plan', 'slot', 'linked'},
   'attachment': {'day', 'kind', 'media'},
+  'preference': {'key', 'value'},
 };
 
 const _invalid = FormatException('Invalid journal record');
@@ -235,7 +236,12 @@ final class JournalRecord {
       final before = heads[e.key] ?? const <FieldRevision>[];
       final ambiguous =
           before.isNotEmpty &&
-          conflicting(e.key) &&
+          (conflicting(e.key) ||
+              // Media and its tombstone share a clock, even when two
+              // different files both have a live deletion flag.
+              kind == 'attachment' &&
+                  e.key == 'deleted' &&
+                  conflicting('media')) &&
           !resolving &&
           kind != 'timer';
       final clock = SplayTreeMap<String, int>();

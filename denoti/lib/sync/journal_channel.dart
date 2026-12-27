@@ -53,9 +53,12 @@ final class JournalChannel {
       supportsAlarms: trust.supportsAlarms,
       supportsCounter: trust.supportsCounter,
       supportsRelationships: trust.supportsRelationships,
+      supportsPreferences: trust.supportsPreferences,
       supportsAttachments: trust.supportsAttachments,
+      peerCategories: trust.categoriesFor,
       seal: trust.sealChange,
     );
+    _trust.setCategories(sync.categoryToken);
     _trust.setAttachmentsEnabled(sync.attachmentsEnabled);
     sync.revision.addListener(_changed);
     _status = ValueNotifier(_currentStatus);
@@ -120,6 +123,7 @@ final class JournalChannel {
       throw AuthFailure.conflict;
     }
     if (sync.enabled && !sync.queuedDelivery) pause();
+    _trust.setCategories(sync.categoryToken);
     final epoch = _epoch;
     try {
       await sync.enable(waitForPeer: true);
@@ -129,6 +133,23 @@ final class JournalChannel {
       // Activation and sealing are separate. If the first seal failed after
       // consent committed, leave the durable jobs eligible for automatic retry.
       if (!_closed && epoch == _epoch && sync.enabled) resume();
+    }
+  }
+
+  Future<void> setCategories(Set<SyncCategory> categories) async {
+    _checkIdentity();
+    final current = sync.categories;
+    if (current.length == categories.length &&
+        current.containsAll(categories)) {
+      return;
+    }
+    final restart = _running;
+    pause();
+    try {
+      sync.setCategories(categories);
+      _trust.setCategories(sync.categoryToken);
+    } finally {
+      if (restart) resume();
     }
   }
 
@@ -258,7 +279,11 @@ final class JournalChannel {
       // backs off, including an offline restart with a cached approval.
       // Even on a healthy long-lived socket, a previously submitted packet
       // can expire behind the send cursor without any new journal edits.
-      if (_trust.verifiedPeerIds.isNotEmpty && (_dirty || sync.needsRecovery)) {
+      // Unknown consent after restart must not cancel already queued files.
+      // The journal keeps edits until the first fresh roster and prepare().
+      if (!_trust.awaitingAttachmentRoster &&
+          _trust.verifiedPeerIds.isNotEmpty &&
+          (_dirty || sync.needsRecovery)) {
         _dirty = false;
         await sync.prepare();
       }
@@ -392,23 +417,18 @@ final class JournalChannel {
         return;
       }
       _routes = routes;
-      for (final route in routes.where((r) => r.isOnline)) {
-        online.add(route.deviceId);
-        // Only retry discovery once when a route comes online. Older
-        // devices may never advertise the latest format.
-        if (!_trust.supportsAlarms(route.deviceId) ||
-            !_trust.supportsRelationships(route.deviceId) ||
-            (sync.attachmentsEnabled &&
-                !_trust.supportsAttachments(route.deviceId))) {
-          _refresh = true;
-          _schedule();
-        }
+      online.addAll(routes.where((r) => r.isOnline).map((r) => r.deviceId));
+      if (online.isNotEmpty) {
+        // Even a fully compatible peer may have changed its selection between
+        // the roster GET and the ready frame. Recheck once before uploading.
+        _refresh = true;
+        _schedule();
       }
     }
     var stalled = false;
     var delivered = false;
     for (final route in _routes) {
-      if (!_active(epoch)) return;
+      if (!_active(epoch) || _refresh) return;
       if (!route.canDeliver) continue;
       if (sync.pendingFor(route.deviceId) == 0 &&
           !sync.needsSettlement(route.deviceId)) {

@@ -73,7 +73,7 @@ class StringsVi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Khi bạn đăng nhập, Denoti tự động đồng bộ các mục, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản. Dữ liệu đồng bộ bao gồm giá trị hằng ngày của bộ đếm riêng tư và liên kết giữa nhiệm vụ với “Mối quan hệ”.';
+      'Khi bạn đăng nhập, Denoti tự động đồng bộ lịch sử, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản đối với các danh mục đã chọn trên cả hai thiết bị. Nếu bạn bật các danh mục tương ứng, giá trị hằng ngày của bộ đếm riêng tư và liên kết giữa nhiệm vụ với “Mối quan hệ” cũng được đồng bộ.';
 
   @override
   String get authUnavailable =>
@@ -251,11 +251,79 @@ class StringsVi extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti sẽ đồng bộ các lĩnh vực hiện có và mới, nhiệm vụ kèm lịch lặp và nhiệm vụ con, ghi chú văn bản và liên kết, tâm trạng và nội dung đã lưu trong ngày cùng bộ hẹn giờ giữa các thiết bị đã xác minh. Các thao tác sửa và xóa cũng được đồng bộ. Các thiết bị tương thích cũng đồng bộ cài đặt và giá trị hằng ngày của bộ đếm emoji cùng các liên kết giữa nhiệm vụ và lĩnh vực “Mối quan hệ”.';
+      'Các thiết bị đã xác minh sẽ chỉ đồng bộ lịch sử đã lưu, mục mới, thay đổi và thao tác xóa trong các danh mục được bật trên cả hai thiết bị. Tùy lựa chọn, dữ liệu có thể bao gồm cài đặt và giá trị hằng ngày của bộ đếm riêng tư cùng liên kết giữa nhiệm vụ với “Mối quan hệ”.';
+
+  @override
+  String get syncCategories => 'Danh mục đồng bộ';
+
+  @override
+  String get syncCategoriesHint =>
+      'Lựa chọn này áp dụng cho thiết bị này. Lịch sử đã lưu, mục mới, thay đổi và thao tác xóa chỉ được đồng bộ trong các danh mục đã bật trên cả hai thiết bị. Khi bạn tắt một danh mục, các danh mục phụ thuộc cũng sẽ tắt. Dữ liệu trên thiết bị vẫn được giữ lại. Hãy bật riêng tính năng đồng bộ tệp đính kèm.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Bật $categories trước';
+  }
+
+  @override
+  String get syncCatDay => 'Tâm trạng và nội dung trong ngày';
+
+  @override
+  String get syncCatAreas => 'Lĩnh vực, trường và thứ tự';
+
+  @override
+  String get syncCatEntries => 'Mục ghi và điểm theo lĩnh vực';
+
+  @override
+  String get syncCatPlans => 'Nhiệm vụ, lịch lặp và nhiệm vụ con';
+
+  @override
+  String get syncCatNotes => 'Ghi chú và liên kết';
+
+  @override
+  String get syncCatTimers => 'Bộ hẹn giờ';
+
+  @override
+  String get syncCatGoals => 'Mục tiêu và phần thưởng';
+
+  @override
+  String get syncCatReminders => 'Lời nhắc và cảnh báo';
+
+  @override
+  String get syncCatAlarms => 'Báo thức';
+
+  @override
+  String get syncCatCounter => 'Bộ đếm riêng tư và giá trị hằng ngày';
+
+  @override
+  String get syncCatRelationships => 'Liên kết nhiệm vụ với “Mối quan hệ”';
+
+  @override
+  String get syncCatRules => 'Quy tắc giới hạn thời gian dùng ứng dụng';
+
+  @override
+  String get syncCatPreferences => 'Ngôn ngữ và chủ đề';
+
+  @override
+  String get syncAttachments => 'Ghi chú thoại và hình vẽ';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Bật riêng trên cả hai thiết bị tương thích.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Các thiết bị đã xác minh sẽ đồng bộ ghi chú thoại và hình vẽ của mọi ngày đã lưu, kể cả những ngày trước đây, cùng các thay đổi và thao tác xóa. Bản nháp và tệp lớn hơn 5 MiB vẫn ở đây. Tắt tùy chọn này không xóa các bản sao đã lưu.';
+
+  @override
+  String get syncAttachmentsLarge => 'Tệp cục bộ lớn hơn 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Giữ tệp đính kèm';
 
   @override
   String get syncExcluded =>
-      'Ghi chú và các mục khác trong “Mối quan hệ”, dữ liệu chu kỳ, bản nháp, bản ghi âm, hình vẽ, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này.';
+      'Ghi chú và các mục khác trong “Mối quan hệ”, dữ liệu chu kỳ, bản nháp, dữ liệu sức khỏe và cài đặt bảo mật vẫn ở trên thiết bị này. Ghi chú thoại và hình vẽ cần được cho phép riêng.';
 
   @override
   String get syncWaiting => 'Đang chờ đồng bộ';
@@ -1535,6 +1603,17 @@ class StringsVi extends Strings {
   String get themeTitle => 'Chủ đề';
 
   @override
+  String get themeLocalOnly => 'Chỉ dùng giao diện trên thiết bị này';
+
+  @override
+  String get themeLocalHint =>
+      'Tắt để khôi phục giao diện mới nhất của tài khoản.';
+
+  @override
+  String get themeSharedHint =>
+      'Giao diện đang được dùng chung. Bật để giữ giao diện hiện tại trên thiết bị này.';
+
+  @override
   String get themeOrbit => 'Quỹ đạo';
 
   @override
@@ -1554,6 +1633,10 @@ class StringsVi extends Strings {
 
   @override
   String get systemLanguage => 'Ngôn ngữ hệ thống';
+
+  @override
+  String get languageSyncHint =>
+      'Ngôn ngữ được đồng bộ qua tài khoản của bạn. Khi chọn “Ngôn ngữ hệ thống”, mỗi thiết bị dùng ngôn ngữ riêng.';
 
   @override
   String get searchLanguage => 'Tìm ngôn ngữ';
@@ -2283,7 +2366,7 @@ class StringsVi extends Strings {
 
   @override
   String get voiceHint =>
-      'Âm thanh chỉ lưu trên thiết bị này. Bạn cũng có thể thêm văn bản vào mục nhật ký.';
+      'Đồng bộ âm thanh cần được cho phép riêng. Bạn cũng có thể thêm văn bản vào mục nhật ký.';
 
   @override
   String get voicePermission =>
@@ -2384,7 +2467,7 @@ class StringsVi extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti cần dùng micrô để ghi âm và đính kèm ghi chú thoại vào nhật ký hằng ngày. Âm thanh chỉ lưu trên thiết bị này.';
+      'Denoti cần dùng micrô để ghi âm và đính kèm ghi chú thoại vào nhật ký hằng ngày. Đồng bộ âm thanh cần được cho phép riêng.';
 
   @override
   String get voicePlaying => 'Đang phát';

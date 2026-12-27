@@ -72,7 +72,7 @@ class StringsId extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Saat Anda masuk, Denoti otomatis menyinkronkan entri, perubahan, dan penghapusan di semua perangkat dengan akun yang sama. Ini mencakup nilai harian penghitung pribadi dan tautan tugas ke bidang “Hubungan”.';
+      'Saat Anda masuk, Denoti otomatis menyinkronkan riwayat, perubahan, dan penghapusan antarperangkat dengan akun yang sama untuk kategori yang dipilih di keduanya. Jika kategori terkait diaktifkan, nilai harian penghitung pribadi dan tautan tugas ke “Hubungan” juga disinkronkan.';
 
   @override
   String get authUnavailable => 'Fitur masuk belum dikonfigurasi di versi ini.';
@@ -250,11 +250,79 @@ class StringsId extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti akan menyinkronkan bidang lama dan baru, tugas beserta pengulangan dan subtugas, catatan teks dan tautannya, suasana hati dan teks harian yang disimpan, serta pengatur waktu antarperangkat terverifikasi. Perubahan dan penghapusan juga disinkronkan. Perangkat yang kompatibel juga menyinkronkan pengaturan dan nilai harian penghitung emoji serta tautan tugas ke bidang “Hubungan”.';
+      'Perangkat terverifikasi hanya akan menyinkronkan riwayat tersimpan, entri baru, perubahan, dan penghapusan untuk kategori yang aktif di kedua perangkat. Ini dapat mencakup pengaturan dan nilai harian penghitung pribadi serta tautan tugas ke “Hubungan”.';
+
+  @override
+  String get syncCategories => 'Kategori sinkronisasi';
+
+  @override
+  String get syncCategoriesHint =>
+      'Pilihan ini berlaku untuk perangkat ini. Riwayat tersimpan, entri baru, perubahan, dan penghapusan hanya disinkronkan untuk kategori yang aktif di kedua perangkat. Jika Anda menonaktifkan suatu kategori, kategori yang bergantung padanya juga dinonaktifkan. Data lokal tetap tersimpan. Aktifkan lampiran secara terpisah.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Aktifkan $categories terlebih dahulu';
+  }
+
+  @override
+  String get syncCatDay => 'Suasana hati dan teks harian';
+
+  @override
+  String get syncCatAreas => 'Bidang, kolom, dan urutan';
+
+  @override
+  String get syncCatEntries => 'Entri dan penilaian bidang';
+
+  @override
+  String get syncCatPlans => 'Tugas, pengulangan, dan subtugas';
+
+  @override
+  String get syncCatNotes => 'Catatan dan tautan';
+
+  @override
+  String get syncCatTimers => 'Timer';
+
+  @override
+  String get syncCatGoals => 'Target dan hadiah';
+
+  @override
+  String get syncCatReminders => 'Pengingat dan peringatan';
+
+  @override
+  String get syncCatAlarms => 'Alarm';
+
+  @override
+  String get syncCatCounter => 'Penghitung pribadi dan nilai harian';
+
+  @override
+  String get syncCatRelationships => 'Tautan tugas ke “Hubungan”';
+
+  @override
+  String get syncCatRules => 'Aturan batas waktu aplikasi';
+
+  @override
+  String get syncCatPreferences => 'Bahasa dan tema';
+
+  @override
+  String get syncAttachments => 'Catatan suara dan gambar';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Aktifkan secara terpisah di kedua perangkat yang kompatibel.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Perangkat terverifikasi akan menyinkronkan catatan suara dan gambar dari semua hari yang disimpan, termasuk hari sebelumnya, beserta perubahan dan penghapusan. Draf dan file di atas 5 MiB tetap di sini. Menonaktifkannya tidak menghapus salinan tersimpan.';
+
+  @override
+  String get syncAttachmentsLarge => 'File lokal di atas 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Simpan lampiran';
 
   @override
   String get syncExcluded =>
-      'Catatan dan entri lain di bidang “Hubungan”, data siklus, draf, rekaman, gambar, data kesehatan, dan pengaturan keamanan tetap di perangkat ini.';
+      'Catatan dan entri lain di bidang “Hubungan”, data siklus, draf, data kesehatan, dan pengaturan keamanan tetap di perangkat ini. Catatan suara dan gambar memerlukan persetujuan terpisah.';
 
   @override
   String get syncWaiting => 'Menunggu sinkronisasi';
@@ -1541,6 +1609,17 @@ class StringsId extends Strings {
   String get themeTitle => 'Tema';
 
   @override
+  String get themeLocalOnly => 'Tema hanya di perangkat ini';
+
+  @override
+  String get themeLocalHint =>
+      'Nonaktifkan untuk memulihkan tema akun terbaru.';
+
+  @override
+  String get themeSharedHint =>
+      'Tema saat ini dibagikan. Aktifkan untuk mempertahankan tema ini di sini.';
+
+  @override
   String get themeOrbit => 'Orbit';
 
   @override
@@ -1560,6 +1639,10 @@ class StringsId extends Strings {
 
   @override
   String get systemLanguage => 'Bahasa sistem';
+
+  @override
+  String get languageSyncHint =>
+      'Bahasa disinkronkan melalui akunmu. Dengan “Bahasa sistem”, tiap perangkat memakai bahasanya sendiri.';
 
   @override
   String get searchLanguage => 'Cari bahasa';
@@ -2292,7 +2375,7 @@ class StringsId extends Strings {
 
   @override
   String get voiceHint =>
-      'Audio tetap di perangkat ini. Kamu juga bisa menambahkan teks ke entri.';
+      'Sinkronisasi audio memerlukan persetujuan terpisah. Kamu juga bisa menambahkan teks ke entri.';
 
   @override
   String get voicePermission =>
@@ -2393,7 +2476,7 @@ class StringsId extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti perlu mikrofon untuk merekam catatan suara yang dilampirkan ke entri harianmu. Audio tetap di perangkat ini.';
+      'Denoti perlu mikrofon untuk merekam catatan suara yang dilampirkan ke entri harianmu. Sinkronisasi audio memerlukan persetujuan terpisah.';
 
   @override
   String get voicePlaying => 'Sedang diputar';

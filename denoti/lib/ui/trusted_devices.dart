@@ -17,6 +17,35 @@ extension _TrustedDevices on _AccountPageState {
   String _syncTerms(Strings s, JournalSync sync) =>
       sync.queuedDelivery ? s.syncQueueTerms : s.syncOnlineOnly;
 
+  Widget _categoryRow(Strings s, JournalStore store, JournalChannel? channel) {
+    final selected = channel?.sync.categories ?? store.syncCategories;
+    final number = NumberFormat.decimalPattern(s.localeName);
+    return Material(
+      color: context.palette.surface,
+      borderRadius: BorderRadius.circular(context.palette.radius),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: const ValueKey('sync-categories'),
+        onTap: () => _chooseCategories(store),
+        title: Text(
+          s.syncCategories,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${number.format(selected.length)}/${number.format(SyncCategory.values.length)}',
+              textDirection: TextDirection.ltr,
+              style: TextStyle(color: context.palette.muted),
+            ),
+            Icon(Icons.chevron_right_rounded, color: context.palette.muted),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<bool> _confirm({
     required String title,
     required String details,
@@ -95,40 +124,95 @@ extension _TrustedDevices on _AccountPageState {
     if (mounted) _reset();
   }, managing: true);
 
-  Future<void> _toggleSync(
-    JournalChannel channel,
-    bool enabled,
-  ) => _run(() async {
-    if (!enabled) {
-      await channel.disable();
-      return;
-    }
-    final s = Strings.of(context);
-    final trust = _trust!;
-    final approved = trust.verifiedPeerIds.toSet();
-    if (approved.isEmpty && trust.trusted && !channel.sync.enabled) {
-      await channel.enable();
-      return;
-    }
-    final peers = trust.peers
-        .where((peer) => approved.contains(peer.id))
-        .map(_name)
-        .join(', ');
-    final accepted = await _confirm(
-      title: s.sync,
-      details:
-          '$peers\n\n${s.syncScope}\n\n${s.appRulesHint}\n\n${s.syncExcluded}\n\n${s.authLocalInfo}\n\n${s.syncQueueTerms}',
-      action: channel.sync.enabled ? s.syncQueueConsent : s.syncStart,
+  Future<void> _toggleSync(JournalChannel channel, bool enabled) =>
+      _run(() async {
+        if (!enabled) {
+          await channel.disable();
+          return;
+        }
+        final s = Strings.of(context);
+        final trust = _trust!;
+        final approved = trust.verifiedPeerIds.toSet();
+        if (approved.isEmpty && trust.trusted && !channel.sync.enabled) {
+          await channel.enable();
+          return;
+        }
+        final peers = trust.peers
+            .where((peer) => approved.contains(peer.id))
+            .map(_name)
+            .join(', ');
+        final accepted = await _confirm(
+          title: s.sync,
+          details: [
+            peers,
+            s.syncScope,
+            if (channel.sync.categories.contains(SyncCategory.rules))
+              s.appRulesHint,
+            s.syncExcluded,
+            s.authLocalInfo,
+            s.syncQueueTerms,
+          ].join('\n\n'),
+          action: channel.sync.enabled ? s.syncQueueConsent : s.syncStart,
+        );
+        if (!accepted || !mounted || !identical(channel, _session._channel)) {
+          return;
+        }
+        final current = trust.verifiedPeerIds;
+        if (!trust.trusted ||
+            approved.length != current.length ||
+            !approved.containsAll(current)) {
+          throw AuthFailure.conflict;
+        }
+        await channel.enable();
+      }, managing: true);
+
+  Future<void> _toggleAttachments(JournalChannel channel, bool value) => _run(
+    () async {
+      if (value) {
+        final s = Strings.of(context);
+        final accepted = await _confirm(
+          title: s.syncAttachments,
+          details: '${s.syncAttachmentsConsent}\n\n${s.syncAttachmentsHint}',
+          action: s.syncStart,
+        );
+        if (!accepted || !mounted || _trust?.trusted != true) return;
+      }
+      if (!identical(channel, _session.syncChannel) || !channel.sync.enabled) {
+        return;
+      }
+      await channel.setAttachmentsEnabled(value);
+    },
+    managing: true,
+  );
+
+  Widget _attachmentToggle(Strings s, JournalChannel channel) {
+    final sync = channel.sync;
+    final enabled = sync.attachmentsEnabled;
+    final large = enabled ? sync.oversizedAttachmentCount : 0;
+    return Material(
+      color: context.palette.surface,
+      borderRadius: BorderRadius.circular(context.palette.radius),
+      clipBehavior: Clip.antiAlias,
+      child: SwitchListTile.adaptive(
+        key: const ValueKey('sync-attachments'),
+        value: enabled,
+        onChanged: enabled || _session.connected && _trust?.trusted == true
+            ? (value) => _toggleAttachments(channel, value)
+            : null,
+        title: Text(
+          s.syncAttachments,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          [
+            s.syncAttachmentsHint,
+            if (large > 0) '${s.syncAttachmentsLarge} · $large',
+          ].join('\n'),
+          style: TextStyle(color: context.palette.muted),
+        ),
+      ),
     );
-    if (!accepted || !mounted || !identical(channel, _session._channel)) return;
-    final current = trust.verifiedPeerIds;
-    if (!trust.trusted ||
-        approved.length != current.length ||
-        !approved.containsAll(current)) {
-      throw AuthFailure.conflict;
-    }
-    await channel.enable();
-  }, managing: true);
+  }
 
   Widget _syncPanel(Strings s, JournalChannel channel, TrustedSession trust) =>
       ValueListenableBuilder(
@@ -168,7 +252,14 @@ extension _TrustedDevices on _AccountPageState {
               ),
             ),
           );
-          if (!enabled || channel.sync.queuedDelivery) return toggle;
+          if (!enabled) return toggle;
+          if (channel.sync.queuedDelivery) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [toggle, _attachmentToggle(s, channel)],
+            );
+          }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,

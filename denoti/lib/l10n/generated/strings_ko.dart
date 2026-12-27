@@ -70,7 +70,7 @@ class StringsKo extends Strings {
 
   @override
   String get authLocalInfo =>
-      '로그인하면 Denoti가 같은 계정의 기기 간에 기록과 수정 및 삭제 사항을 자동으로 동기화합니다. 비공개 카운터의 날짜별 값과 ‘인간관계’ 영역에 연결한 작업 정보도 포함됩니다.';
+      '로그인하면 같은 계정의 두 기기에서 모두 선택한 카테고리의 기록과 수정 및 삭제 사항이 자동으로 동기화됩니다. 해당 카테고리를 켜면 비공개 카운터의 날짜별 값과 작업을 ‘인간관계’에 연결한 정보도 동기화됩니다.';
 
   @override
   String get authUnavailable => '이 버전에는 아직 로그인이 설정되어 있지 않아요.';
@@ -237,11 +237,78 @@ class StringsKo extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti는 기존 및 새 영역, 반복 설정과 하위 작업을 포함한 작업, 텍스트 메모와 링크, 저장한 일일 기분과 글, 타이머를 인증된 기기 간에 동기화합니다. 수정 및 삭제도 동기화됩니다. 지원되는 기기에서는 이모지 카운터 설정과 날짜별 값, 작업과 ‘인간관계’ 영역의 연결도 동기화돼요.';
+      '인증된 두 기기에서 모두 켠 카테고리의 기존 기록과 새 기록, 수정 및 삭제 사항만 동기화됩니다. 선택에 따라 비공개 카운터 설정과 날짜별 값, 작업과 ‘인간관계’의 연결 정보도 포함됩니다.';
+
+  @override
+  String get syncCategories => '동기화할 카테고리';
+
+  @override
+  String get syncCategoriesHint =>
+      '이 선택은 이 기기에만 적용됩니다. 두 기기에서 모두 켠 카테고리의 기존 기록과 새 기록, 수정 및 삭제 사항만 동기화됩니다. 카테고리를 끄면 해당 카테고리가 필요한 다른 카테고리도 함께 꺼집니다. 기기의 데이터는 그대로 유지됩니다. 첨부 파일 동기화는 별도로 켜세요.';
+
+  @override
+  String syncRequires(String categories) {
+    return '먼저 ‘$categories’ 항목을 켜세요';
+  }
+
+  @override
+  String get syncCatDay => '오늘의 기분과 글';
+
+  @override
+  String get syncCatAreas => '영역, 입력 항목 및 순서';
+
+  @override
+  String get syncCatEntries => '영역별 기록과 평가';
+
+  @override
+  String get syncCatPlans => '작업, 반복 및 하위 작업';
+
+  @override
+  String get syncCatNotes => '메모와 연결 정보';
+
+  @override
+  String get syncCatTimers => '타이머';
+
+  @override
+  String get syncCatGoals => '목표와 보상';
+
+  @override
+  String get syncCatReminders => '미리 알림과 사전 알림';
+
+  @override
+  String get syncCatAlarms => '알람';
+
+  @override
+  String get syncCatCounter => '비공개 카운터와 날짜별 값';
+
+  @override
+  String get syncCatRelationships => '작업과 ‘인간관계’ 연결';
+
+  @override
+  String get syncCatRules => '앱 사용 시간 제한 규칙';
+
+  @override
+  String get syncCatPreferences => '언어와 테마';
+
+  @override
+  String get syncAttachments => '음성 메모와 그림';
+
+  @override
+  String get syncAttachmentsHint => '호환되는 두 기기에서 각각 켜 주세요.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      '인증한 기기 간에 이전 기록을 포함해 저장된 모든 날짜의 음성 메모와 그림을 동기화해요. 수정과 삭제도 반영돼요. 초안과 5 MiB를 초과하는 파일은 이 기기에만 남아요. 동기화를 꺼도 저장된 사본은 유지돼요.';
+
+  @override
+  String get syncAttachmentsLarge => '5 MiB를 초과하는 로컬 파일';
+
+  @override
+  String get syncAttachmentKeep => '첨부 파일 유지';
 
   @override
   String get syncExcluded =>
-      '‘인간관계’ 영역의 메모와 기타 기록, 생리 주기 데이터, 초안, 녹음, 그림, 건강 데이터와 보안 설정은 이 기기에만 남아요.';
+      '‘인간관계’ 영역의 메모와 기타 기록, 생리 주기 데이터, 초안, 건강 데이터와 보안 설정은 이 기기에만 남아요. 음성 메모와 그림은 별도 동의가 필요해요.';
 
   @override
   String get syncWaiting => '동기화 대기 중';
@@ -1469,6 +1536,15 @@ class StringsKo extends Strings {
   String get themeTitle => '테마';
 
   @override
+  String get themeLocalOnly => '이 기기에서만 테마 사용';
+
+  @override
+  String get themeLocalHint => '끄면 계정의 최신 테마로 돌아가요.';
+
+  @override
+  String get themeSharedHint => '지금은 테마가 공유돼요. 켜면 이 기기에 현재 테마가 유지돼요.';
+
+  @override
   String get themeOrbit => '궤도';
 
   @override
@@ -1488,6 +1564,10 @@ class StringsKo extends Strings {
 
   @override
   String get systemLanguage => '시스템 언어';
+
+  @override
+  String get languageSyncHint =>
+      '언어 설정은 계정에 동기화돼요. ‘시스템 언어’를 선택하면 기기마다 해당 기기의 언어를 사용해요.';
 
   @override
   String get searchLanguage => '언어 검색';
@@ -2194,7 +2274,7 @@ class StringsKo extends Strings {
   String get voiceRedo => '다시 녹음';
 
   @override
-  String get voiceHint => '오디오는 이 기기에만 저장돼요. 일기에 글도 추가할 수 있어요.';
+  String get voiceHint => '오디오 동기화에는 별도 동의가 필요해요. 일기에 글도 추가할 수 있어요.';
 
   @override
   String get voicePermission => '음성 메모를 녹음하려면 기기 설정에서 Denoti의 마이크 사용을 허용해 주세요.';
@@ -2288,7 +2368,7 @@ class StringsKo extends Strings {
 
   @override
   String get mediaMicUsage =>
-      '일기에 첨부할 음성 메모를 녹음하려면 마이크가 필요해요. 오디오는 이 기기에만 저장돼요.';
+      '일기에 첨부할 음성 메모를 녹음하려면 마이크가 필요해요. 오디오 동기화에는 별도 동의가 필요해요.';
 
   @override
   String get voicePlaying => '재생 중';

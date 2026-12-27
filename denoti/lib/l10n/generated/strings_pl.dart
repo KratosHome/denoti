@@ -72,7 +72,7 @@ class StringsPl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Po zalogowaniu Denoti automatycznie synchronizuje wpisy, zmiany i usunięcia między urządzeniami na tym samym koncie. Obejmuje to także dzienne wartości prywatnego licznika i powiązania zadań z obszarem „Relacje”.';
+      'Po zalogowaniu Denoti automatycznie synchronizuje historię, zmiany i usunięcia między urządzeniami na tym samym koncie tylko w kategoriach wybranych na obu. Po włączeniu odpowiednich kategorii obejmuje to też dzienne wartości prywatnego licznika i powiązania zadań z obszarem „Relacje”.';
 
   @override
   String get authUnavailable =>
@@ -251,11 +251,79 @@ class StringsPl extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti zsynchronizuje na zweryfikowanych urządzeniach obecne i nowe obszary, zadania z powtórzeniami i podzadaniami, notatki tekstowe z powiązaniami, zapisany nastrój i tekst dnia oraz minutniki. Zmiany i usunięcia też będą synchronizowane. Zgodne urządzenia synchronizują też ustawienia i dzienne wartości licznika z emoji oraz powiązania zadań z obszarem „Relacje”.';
+      'Zweryfikowane urządzenia będą synchronizować zapisaną historię, nowe wpisy, zmiany i usunięcia tylko w kategoriach włączonych na obu urządzeniach. Mogą one obejmować ustawienia i dzienne wartości prywatnego licznika oraz powiązania zadań z obszarem „Relacje”.';
+
+  @override
+  String get syncCategories => 'Kategorie synchronizacji';
+
+  @override
+  String get syncCategoriesHint =>
+      'Ten wybór dotyczy tego urządzenia. Zapisana historia, nowe wpisy, zmiany i usunięcia synchronizują się tylko w kategoriach włączonych na obu urządzeniach. Wyłączenie kategorii wyłącza też zależne od niej kategorie. Dane lokalne pozostają na urządzeniu. Załączniki włącz osobno.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Najpierw włącz $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Nastrój i tekst dnia';
+
+  @override
+  String get syncCatAreas => 'Obszary, pola i kolejność';
+
+  @override
+  String get syncCatEntries => 'Wpisy i oceny obszarów';
+
+  @override
+  String get syncCatPlans => 'Zadania, powtórzenia i podzadania';
+
+  @override
+  String get syncCatNotes => 'Notatki i powiązania';
+
+  @override
+  String get syncCatTimers => 'Minutniki';
+
+  @override
+  String get syncCatGoals => 'Cele i nagrody';
+
+  @override
+  String get syncCatReminders => 'Przypomnienia i alerty';
+
+  @override
+  String get syncCatAlarms => 'Budziki';
+
+  @override
+  String get syncCatCounter => 'Prywatny licznik i jego wartości';
+
+  @override
+  String get syncCatRelationships => 'Powiązania zadań z obszarem „Relacje”';
+
+  @override
+  String get syncCatRules => 'Reguły limitów czasu w aplikacjach';
+
+  @override
+  String get syncCatPreferences => 'Język i motyw';
+
+  @override
+  String get syncAttachments => 'Nagrania głosowe i rysunki';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Włącz osobno na obu zgodnych urządzeniach.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Zweryfikowane urządzenia będą synchronizować nagrania i rysunki ze wszystkich zapisanych dni, także wcześniejszych, wraz ze zmianami i usunięciami. Szkice i pliki powyżej 5 MiB zostaną tutaj. Wyłączenie tej opcji nie usunie zapisanych kopii.';
+
+  @override
+  String get syncAttachmentsLarge => 'Pliki lokalne powyżej 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Zachowaj załącznik';
 
   @override
   String get syncExcluded =>
-      'Notatki i inne wpisy w obszarze „Relacje”, dane cyklu, szkice, nagrania, rysunki, dane zdrowotne i ustawienia zabezpieczeń pozostają na tym urządzeniu.';
+      'Notatki i inne wpisy w obszarze „Relacje”, dane cyklu, szkice, dane zdrowotne i ustawienia zabezpieczeń pozostają na tym urządzeniu. Nagrania głosowe i rysunki wymagają osobnej zgody.';
 
   @override
   String get syncWaiting => 'Oczekiwanie na synchronizację';
@@ -1542,6 +1610,16 @@ class StringsPl extends Strings {
   String get themeTitle => 'Motyw';
 
   @override
+  String get themeLocalOnly => 'Motyw tylko na tym urządzeniu';
+
+  @override
+  String get themeLocalHint => 'Wyłącz, aby przywrócić ostatni motyw konta.';
+
+  @override
+  String get themeSharedHint =>
+      'Motyw jest wspólny. Włącz, aby zachować tutaj obecny motyw.';
+
+  @override
   String get themeOrbit => 'Orbita';
 
   @override
@@ -1561,6 +1639,10 @@ class StringsPl extends Strings {
 
   @override
   String get systemLanguage => 'Język systemu';
+
+  @override
+  String get languageSyncHint =>
+      'Język synchronizuje się w ramach konta. Po wybraniu opcji „Język systemu” każde urządzenie używa własnego języka.';
 
   @override
   String get searchLanguage => 'Znajdź język';
@@ -2292,7 +2374,7 @@ class StringsPl extends Strings {
 
   @override
   String get voiceHint =>
-      'Nagranie pozostaje na tym urządzeniu. Do wpisu możesz dodać tekst.';
+      'Synchronizacja nagrań wymaga osobnej zgody. Do wpisu możesz dodać tekst.';
 
   @override
   String get voicePermission =>
@@ -2395,7 +2477,7 @@ class StringsPl extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti używa mikrofonu do nagrywania notatek głosowych do wpisów w dzienniku. Nagrania pozostają na tym urządzeniu.';
+      'Denoti używa mikrofonu do nagrywania notatek głosowych do wpisów w dzienniku. Synchronizacja nagrań wymaga osobnej zgody.';
 
   @override
   String get voicePlaying => 'Odtwarzanie';

@@ -1,46 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/preference_values.dart' show languageNames;
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 
-const languageNames = {
-  'uk': 'Українська',
-  'en': 'English',
-  'ar': 'العربية',
-  'bn': 'বাংলা',
-  'zh': '简体中文',
-  'nl': 'Nederlands',
-  'fr': 'Français',
-  'de': 'Deutsch',
-  'hi': 'हिन्दी',
-  'id': 'Bahasa Indonesia',
-  'it': 'Italiano',
-  'ja': '日本語',
-  'ko': '한국어',
-  'pl': 'Polski',
-  'pt': 'Português',
-  'ru': 'Русский',
-  'es': 'Español',
-  'th': 'ไทย',
-  'tr': 'Türkçe',
-  'vi': 'Tiếng Việt',
-};
+export '../data/preference_values.dart' show languageNames;
 
 class LanguageScope extends InheritedWidget {
   const LanguageScope({
     super.key,
     required this.selected,
     required this.onChange,
+    this.syncEnabled = false,
     required super.child,
   });
   final String? selected;
   final ValueChanged<String?> onChange;
+  final bool syncEnabled;
 
   static LanguageScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LanguageScope>()!;
   @override
   bool updateShouldNotify(LanguageScope oldWidget) =>
-      oldWidget.selected != selected;
+      oldWidget.selected != selected || oldWidget.syncEnabled != syncEnabled;
 }
 
 Future<void> chooseLanguage(BuildContext context) async {
@@ -85,7 +67,8 @@ class _LanguagePickerState extends State<_LanguagePicker> {
 
   Widget _content(BuildContext context, BoxConstraints box) {
     final s = Strings.of(context);
-    final current = LanguageScope.of(context).selected ?? '';
+    final scope = LanguageScope.of(context);
+    final current = scope.selected ?? '';
     final code = Localizations.localeOf(context).languageCode;
     final options =
         {'': s.systemLanguage, code: languageNames[code]!, ...languageNames}
@@ -103,6 +86,7 @@ class _LanguagePickerState extends State<_LanguagePicker> {
     );
     // Keep the same focused field when the keyboard leaves only one row.
     final short = box.maxHeight < 200;
+    final showSyncHint = scope.syncEnabled && !short && query.isEmpty;
     final search = TextField(
       decoration: InputDecoration(
         hintText: s.searchLanguage,
@@ -192,8 +176,19 @@ class _LanguagePickerState extends State<_LanguagePicker> {
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  itemCount: options.length,
-                  itemBuilder: option,
+                  itemCount: options.length + (showSyncHint ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (!showSyncHint) return option(context, index);
+                    if (index != 0) return option(context, index - 1);
+                    return Padding(
+                      key: const ValueKey('language-sync-hint'),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                      child: Text(
+                        s.languageSyncHint,
+                        style: TextStyle(color: context.palette.muted),
+                      ),
+                    );
+                  },
                 ),
         ),
       ],

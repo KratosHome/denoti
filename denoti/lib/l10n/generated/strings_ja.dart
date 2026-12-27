@@ -70,7 +70,7 @@ class StringsJa extends Strings {
 
   @override
   String get authLocalInfo =>
-      'サインインすると、同じアカウントの端末間で記録の追加・変更・削除が自動的に同期されます。プライベートカウンターの日ごとの合計や、タスクと「人間関係」の関連付けも対象です。';
+      'サインインすると、同じアカウントの両方の端末で選んだカテゴリの履歴、編集、削除が自動的に同期されます。該当するカテゴリをオンにすると、プライベートカウンターの日ごとの値や、タスクと「人間関係」の関連付けも同期されます。';
 
   @override
   String get authUnavailable => 'このバージョンでは、ログイン機能はまだ設定されていません。';
@@ -239,11 +239,78 @@ class StringsJa extends Strings {
 
   @override
   String get syncScope =>
-      'Denotiは、既存および新規の分野、タスクと繰り返し設定、サブタスク、テキストメモとリンク、保存した日ごとの気分と文章、タイマーを確認済みのデバイス間で同期します。編集と削除も反映されます。対応するデバイス間では、絵文字カウンターの設定と日ごとのカウント、タスクと「人間関係」の関連付けも同期されます。';
+      '確認済みの両方の端末でオンにしたカテゴリに限り、保存済みの履歴、新しい記録、編集、削除が同期されます。選択に応じて、プライベートカウンターの設定と日ごとの値、タスクと「人間関係」の関連付けも同期されます。';
+
+  @override
+  String get syncCategories => '同期するカテゴリ';
+
+  @override
+  String get syncCategoriesHint =>
+      'この選択はこの端末にのみ適用されます。両方の端末でオンにしたカテゴリだけが同期されます。保存済みの履歴、新しい記録、編集、削除も対象です。カテゴリをオフにすると、それに依存するカテゴリもオフになります。端末のデータは残ります。添付ファイルの同期は別途オンにしてください。';
+
+  @override
+  String syncRequires(String categories) {
+    return '先に「$categories」をオンにしてください';
+  }
+
+  @override
+  String get syncCatDay => 'その日の気分と文章';
+
+  @override
+  String get syncCatAreas => '分野、入力欄、並び順';
+
+  @override
+  String get syncCatEntries => '分野ごとの記録と評価';
+
+  @override
+  String get syncCatPlans => 'タスク、繰り返し、サブタスク';
+
+  @override
+  String get syncCatNotes => 'メモと関連付け';
+
+  @override
+  String get syncCatTimers => 'タイマー';
+
+  @override
+  String get syncCatGoals => '目標とごほうび';
+
+  @override
+  String get syncCatReminders => 'リマインダーと事前通知';
+
+  @override
+  String get syncCatAlarms => 'アラーム';
+
+  @override
+  String get syncCatCounter => 'プライベートカウンターと日ごとの値';
+
+  @override
+  String get syncCatRelationships => 'タスクと「人間関係」の関連付け';
+
+  @override
+  String get syncCatRules => 'アプリの使用時間の制限ルール';
+
+  @override
+  String get syncCatPreferences => '言語とテーマ';
+
+  @override
+  String get syncAttachments => '音声メモと手描きの絵';
+
+  @override
+  String get syncAttachmentsHint => '対応する両方のデバイスで個別にオンにしてください。';
+
+  @override
+  String get syncAttachmentsConsent =>
+      '確認済みのデバイス間で、過去の分を含む保存済みのすべての日記の音声メモと手描きの絵を同期します。変更や削除も反映されます。下書きと 5 MiB を超えるファイルはこのデバイスに残ります。オフにしても保存済みのコピーは削除されません。';
+
+  @override
+  String get syncAttachmentsLarge => '5 MiB を超えるローカルファイル';
+
+  @override
+  String get syncAttachmentKeep => '添付ファイルを残す';
 
   @override
   String get syncExcluded =>
-      '「人間関係」のメモやその他の記録、月経周期のデータ、下書き、録音、手描きの絵、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。';
+      '「人間関係」のメモやその他の記録、月経周期のデータ、下書き、健康データ、セキュリティ設定はこのデバイスにのみ保存されます。音声メモと手描きの絵には別途同意が必要です。';
 
   @override
   String get syncWaiting => '同期待ち';
@@ -1469,6 +1536,15 @@ class StringsJa extends Strings {
   String get themeTitle => 'テーマ';
 
   @override
+  String get themeLocalOnly => 'このデバイスのみのテーマ';
+
+  @override
+  String get themeLocalHint => 'オフにするとアカウントの最新テーマに戻ります。';
+
+  @override
+  String get themeSharedHint => '現在のテーマは共有されています。オンにすると、このデバイスでは今のテーマを維持します。';
+
+  @override
   String get themeOrbit => '軌道';
 
   @override
@@ -1488,6 +1564,10 @@ class StringsJa extends Strings {
 
   @override
   String get systemLanguage => 'システムの言語';
+
+  @override
+  String get languageSyncHint =>
+      '言語設定はアカウント内で同期されます。「システムの言語」を選ぶと、各デバイスの言語が使われます。';
 
   @override
   String get searchLanguage => '言語を検索';
@@ -2192,7 +2272,7 @@ class StringsJa extends Strings {
   String get voiceRedo => '録り直す';
 
   @override
-  String get voiceHint => '音声はこの端末に保存されます。日記には文章も追加できます。';
+  String get voiceHint => '音声の同期には別途同意が必要です。日記には文章も追加できます。';
 
   @override
   String get voicePermission => '音声メモを録音するには、端末の設定でDenotiにマイクの使用を許可してください。';
@@ -2285,7 +2365,7 @@ class StringsJa extends Strings {
   String get mediaOpenError => '添付ファイルを開けませんでした。もう一度お試しください。';
 
   @override
-  String get mediaMicUsage => '日記に添付する音声メモの録音にマイクを使用します。音声はこの端末に保存されます。';
+  String get mediaMicUsage => '日記に添付する音声メモの録音にマイクを使用します。音声の同期には別途同意が必要です。';
 
   @override
   String get voicePlaying => '再生中';

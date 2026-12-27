@@ -72,7 +72,7 @@ class StringsFr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'À la connexion, Denoti synchronise automatiquement les entrées, modifications et suppressions entre les appareils du même compte. Cela inclut les valeurs quotidiennes du compteur privé et les liens des tâches avec « Relations ».';
+      'À la connexion, Denoti synchronise automatiquement l’historique, les modifications et les suppressions entre les appareils du même compte pour les catégories sélectionnées sur les deux. Si tu actives les catégories concernées, cela inclut les valeurs quotidiennes du compteur privé et les liens des tâches avec « Relations ».';
 
   @override
   String get authUnavailable =>
@@ -251,11 +251,79 @@ class StringsFr extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti synchronisera les données actuelles et à venir entre les appareils vérifiés, y compris les domaines, les tâches récurrentes et les sous-tâches, les notes de texte et leurs liens, l’humeur et le texte enregistrés chaque jour et les minuteurs. Les modifications et suppressions seront aussi synchronisées. Les appareils compatibles synchronisent aussi les réglages et les valeurs quotidiennes du compteur avec emoji, ainsi que les liens des tâches avec « Relations ».';
+      'Les appareils vérifiés synchroniseront l’historique enregistré, les nouvelles entrées, les modifications et les suppressions uniquement pour les catégories activées sur les deux appareils. Cela peut inclure les réglages et les valeurs quotidiennes du compteur privé et les liens des tâches avec « Relations ».';
+
+  @override
+  String get syncCategories => 'Catégories à synchroniser';
+
+  @override
+  String get syncCategoriesHint =>
+      'Ton choix s’applique à cet appareil. Seuls l’historique, les nouvelles entrées, les modifications et les suppressions des catégories activées sur les deux appareils sont synchronisés. Désactiver une catégorie désactive aussi celles qui en dépendent. Les données locales sont conservées. Les pièces jointes s’activent séparément.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Active d’abord $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Humeur et texte du jour';
+
+  @override
+  String get syncCatAreas => 'Domaines, champs et ordre';
+
+  @override
+  String get syncCatEntries => 'Entrées et évaluations des domaines';
+
+  @override
+  String get syncCatPlans => 'Tâches, répétitions et sous-tâches';
+
+  @override
+  String get syncCatNotes => 'Notes et liens';
+
+  @override
+  String get syncCatTimers => 'Minuteurs';
+
+  @override
+  String get syncCatGoals => 'Objectifs et récompenses';
+
+  @override
+  String get syncCatReminders => 'Rappels et alertes';
+
+  @override
+  String get syncCatAlarms => 'Alarmes';
+
+  @override
+  String get syncCatCounter => 'Compteur privé et valeurs quotidiennes';
+
+  @override
+  String get syncCatRelationships => 'Liens des tâches avec « Relations »';
+
+  @override
+  String get syncCatRules => 'Règles de durée d’utilisation des apps';
+
+  @override
+  String get syncCatPreferences => 'Langue et thème';
+
+  @override
+  String get syncAttachments => 'Notes vocales et dessins';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Active cette option séparément sur les deux appareils compatibles.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Les appareils vérifiés synchroniseront les notes vocales et les dessins de tous les jours enregistrés, y compris les précédents, ainsi que les modifications et suppressions. Les brouillons et fichiers de plus de 5 Mio restent ici. Désactiver cette option conserve les copies enregistrées.';
+
+  @override
+  String get syncAttachmentsLarge => 'Fichiers locaux de plus de 5 Mio';
+
+  @override
+  String get syncAttachmentKeep => 'Conserver la pièce jointe';
 
   @override
   String get syncExcluded =>
-      'Les notes et autres entrées de « Relations », les données du cycle, les brouillons, les enregistrements, les dessins, les données de santé et les réglages de sécurité restent sur cet appareil.';
+      'Les notes et autres entrées de « Relations », les données du cycle, les brouillons, les données de santé et les réglages de sécurité restent sur cet appareil. Les notes vocales et les dessins nécessitent un accord distinct.';
 
   @override
   String get syncWaiting => 'En attente de synchronisation';
@@ -1545,6 +1613,17 @@ class StringsFr extends Strings {
   String get themeTitle => 'Thème';
 
   @override
+  String get themeLocalOnly => 'Thème sur cet appareil uniquement';
+
+  @override
+  String get themeLocalHint =>
+      'Désactive cette option pour retrouver le dernier thème du compte.';
+
+  @override
+  String get themeSharedHint =>
+      'Ton thème est partagé. Active cette option pour garder ici le thème actuel.';
+
+  @override
   String get themeOrbit => 'Orbite';
 
   @override
@@ -1564,6 +1643,10 @@ class StringsFr extends Strings {
 
   @override
   String get systemLanguage => 'Langue du système';
+
+  @override
+  String get languageSyncHint =>
+      'La langue se synchronise sur ton compte. Avec « Langue du système », chaque appareil utilise sa propre langue.';
 
   @override
   String get searchLanguage => 'Rechercher une langue';
@@ -2299,7 +2382,7 @@ class StringsFr extends Strings {
 
   @override
   String get voiceHint =>
-      'L’audio reste sur cet appareil. Tu peux ajouter du texte à ton entrée.';
+      'La synchronisation audio nécessite un accord distinct. Tu peux ajouter du texte à ton entrée.';
 
   @override
   String get voicePermission =>
@@ -2401,7 +2484,7 @@ class StringsFr extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti utilise le micro pour enregistrer des notes vocales à joindre à ta journée. L’audio reste sur cet appareil.';
+      'Denoti utilise le micro pour enregistrer des notes vocales à joindre à ta journée. La synchronisation audio nécessite un accord distinct.';
 
   @override
   String get voicePlaying => 'Lecture en cours';

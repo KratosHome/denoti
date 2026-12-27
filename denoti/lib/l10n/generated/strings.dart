@@ -247,7 +247,7 @@ abstract class Strings {
   /// No description provided for @authLocalInfo.
   ///
   /// In en, this message translates to:
-  /// **'When you sign in, Denoti automatically syncs entries, edits and deletions across devices on the same account. This includes your private daily counts and task links to Relationships.'**
+  /// **'When you sign in, Denoti automatically syncs saved history, edits and deletions across devices on the same account for categories selected on both. This includes private daily counts and task links to Relationships if you enable those categories.'**
   String get authLocalInfo;
 
   /// No description provided for @authUnavailable.
@@ -565,13 +565,139 @@ abstract class Strings {
   /// No description provided for @syncScope.
   ///
   /// In en, this message translates to:
-  /// **'Denoti will sync existing and new areas, tasks with repeats and subtasks, text notes and links, saved daily moods and text, and timers across verified devices. Edits and deletions will sync too. Compatible devices also sync emoji counter settings, daily counts and task links to Relationships.'**
+  /// **'Verified devices will sync saved history, new entries, edits and deletions only for categories enabled on both devices. These can include your private counter settings, daily counts and task links to Relationships.'**
   String get syncScope;
+
+  /// No description provided for @syncCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync categories'**
+  String get syncCategories;
+
+  /// No description provided for @syncCategoriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices apply to this device. Saved history, new entries, edits and deletions sync only for categories enabled on both devices. Turning off a category also turns off any categories that depend on it. Local data stays on this device. Enable attachments separately.'**
+  String get syncCategoriesHint;
+
+  /// No description provided for @syncRequires.
+  ///
+  /// In en, this message translates to:
+  /// **'First enable {categories}'**
+  String syncRequires(String categories);
+
+  /// No description provided for @syncCatDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily mood and text'**
+  String get syncCatDay;
+
+  /// No description provided for @syncCatAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas, fields and order'**
+  String get syncCatAreas;
+
+  /// No description provided for @syncCatEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Area entries and ratings'**
+  String get syncCatEntries;
+
+  /// No description provided for @syncCatPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks, repeats and subtasks'**
+  String get syncCatPlans;
+
+  /// No description provided for @syncCatNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and links'**
+  String get syncCatNotes;
+
+  /// No description provided for @syncCatTimers.
+  ///
+  /// In en, this message translates to:
+  /// **'Timers'**
+  String get syncCatTimers;
+
+  /// No description provided for @syncCatGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and rewards'**
+  String get syncCatGoals;
+
+  /// No description provided for @syncCatReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and alerts'**
+  String get syncCatReminders;
+
+  /// No description provided for @syncCatAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms'**
+  String get syncCatAlarms;
+
+  /// No description provided for @syncCatCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Private counter and daily counts'**
+  String get syncCatCounter;
+
+  /// No description provided for @syncCatRelationships.
+  ///
+  /// In en, this message translates to:
+  /// **'Task links to Relationships'**
+  String get syncCatRelationships;
+
+  /// No description provided for @syncCatRules.
+  ///
+  /// In en, this message translates to:
+  /// **'App time limit rules'**
+  String get syncCatRules;
+
+  /// No description provided for @syncCatPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Language and theme'**
+  String get syncCatPreferences;
+
+  /// No description provided for @syncAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice notes and drawings'**
+  String get syncAttachments;
+
+  /// No description provided for @syncAttachmentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this on separately on both compatible devices.'**
+  String get syncAttachmentsHint;
+
+  /// No description provided for @syncAttachmentsConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified devices will sync voice notes and drawings from all saved days, including past entries, edits and deletions. Drafts and files over 5 MiB stay here. Turning this off keeps your saved copies.'**
+  String get syncAttachmentsConsent;
+
+  /// No description provided for @syncAttachmentsLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Local files over 5 MiB'**
+  String get syncAttachmentsLarge;
+
+  /// No description provided for @syncAttachmentKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep attachment'**
+  String get syncAttachmentKeep;
 
   /// No description provided for @syncExcluded.
   ///
   /// In en, this message translates to:
-  /// **'Notes and other entries in Relationships, cycle data, drafts, recordings, drawings, health data and security settings stay on this device.'**
+  /// **'Notes and other entries in Relationships, cycle data, drafts, health data and security settings stay on this device. Voice notes and drawings require separate consent.'**
   String get syncExcluded;
 
   /// No description provided for @syncWaiting.
@@ -2926,6 +3052,24 @@ abstract class Strings {
   /// **'Theme'**
   String get themeTitle;
 
+  /// No description provided for @themeLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme on this device only'**
+  String get themeLocalOnly;
+
+  /// No description provided for @themeLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to restore the latest account theme.'**
+  String get themeLocalHint;
+
+  /// No description provided for @themeSharedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your theme is shared. Turn on to keep the current theme here.'**
+  String get themeSharedHint;
+
   /// No description provided for @themeOrbit.
   ///
   /// In en, this message translates to:
@@ -2967,6 +3111,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'System language'**
   String get systemLanguage;
+
+  /// No description provided for @languageSyncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Language syncs across your account. With “System language”, each device uses its own language.'**
+  String get languageSyncHint;
 
   /// No description provided for @searchLanguage.
   ///
@@ -4357,7 +4507,7 @@ abstract class Strings {
   /// No description provided for @voiceHint.
   ///
   /// In en, this message translates to:
-  /// **'Audio stays on this device. You can add text to your entry.'**
+  /// **'Audio sync requires separate consent. You can add text to your entry.'**
   String get voiceHint;
 
   /// No description provided for @voicePermission.
@@ -4543,7 +4693,7 @@ abstract class Strings {
   /// No description provided for @mediaMicUsage.
   ///
   /// In en, this message translates to:
-  /// **'Record a voice note to attach to your day. Audio stays on this device.'**
+  /// **'Record a voice note to attach to your day. Audio sync requires separate consent.'**
   String get mediaMicUsage;
 
   /// No description provided for @voicePlaying.

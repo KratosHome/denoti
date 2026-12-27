@@ -72,7 +72,7 @@ class StringsNl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Na het inloggen synchroniseert Denoti notities, wijzigingen en verwijderingen automatisch tussen apparaten met hetzelfde account. Dit geldt ook voor de dagstanden van de privételler en de koppelingen van taken met ‘Relaties’.';
+      'Na het inloggen synchroniseert Denoti automatisch de geschiedenis, wijzigingen en verwijderingen tussen apparaten met hetzelfde account voor de categorieën die op beide zijn gekozen. Als je de bijbehorende categorieën inschakelt, geldt dit ook voor de dagstanden van de privételler en de koppelingen van taken met ‘Relaties’.';
 
   @override
   String get authUnavailable =>
@@ -252,11 +252,79 @@ class StringsNl extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti synchroniseert bestaande en nieuwe gebieden, taken met herhalingen en subtaken, tekstnotities met koppelingen, opgeslagen dagstemmingen en teksten en timers tussen geverifieerde apparaten. Wijzigingen en verwijderingen worden ook gesynchroniseerd. Compatibele apparaten synchroniseren ook de instellingen en dagstanden van de emojiteller en de koppelingen van taken met ‘Relaties’.';
+      'Geverifieerde apparaten synchroniseren de opgeslagen geschiedenis, nieuwe gegevens, wijzigingen en verwijderingen alleen voor categorieën die op beide apparaten aanstaan. Dit kan ook de instellingen en dagstanden van de privételler en de koppelingen van taken met ‘Relaties’ omvatten.';
+
+  @override
+  String get syncCategories => 'Synchronisatiecategorieën';
+
+  @override
+  String get syncCategoriesHint =>
+      'Je keuze geldt voor dit apparaat. Opgeslagen geschiedenis, nieuwe gegevens, wijzigingen en verwijderingen worden alleen gesynchroniseerd voor categorieën die op beide apparaten aanstaan. Als je een categorie uitzet, gaan de categorieën die ervan afhangen ook uit. Lokale gegevens blijven bewaard. Bijlagen zet je apart aan.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Schakel eerst $categories in';
+  }
+
+  @override
+  String get syncCatDay => 'Stemming en tekst van de dag';
+
+  @override
+  String get syncCatAreas => 'Gebieden, velden en volgorde';
+
+  @override
+  String get syncCatEntries => 'Gegevens en scores per gebied';
+
+  @override
+  String get syncCatPlans => 'Taken, herhalingen en subtaken';
+
+  @override
+  String get syncCatNotes => 'Notities en koppelingen';
+
+  @override
+  String get syncCatTimers => 'Timers';
+
+  @override
+  String get syncCatGoals => 'Doelen en beloningen';
+
+  @override
+  String get syncCatReminders => 'Herinneringen en meldingen';
+
+  @override
+  String get syncCatAlarms => 'Wekkers';
+
+  @override
+  String get syncCatCounter => 'Privételler en dagstanden';
+
+  @override
+  String get syncCatRelationships => 'Koppelingen van taken met ‘Relaties’';
+
+  @override
+  String get syncCatRules => 'Regels voor tijdslimieten per app';
+
+  @override
+  String get syncCatPreferences => 'Taal en thema';
+
+  @override
+  String get syncAttachments => 'Spraaknotities en tekeningen';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Schakel dit op beide compatibele apparaten apart in.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Geverifieerde apparaten synchroniseren spraaknotities en tekeningen van alle opgeslagen dagen, ook eerdere dagen, inclusief wijzigingen en verwijderingen. Concepten en bestanden groter dan 5 MiB blijven hier. Bij uitschakelen blijven opgeslagen kopieën behouden.';
+
+  @override
+  String get syncAttachmentsLarge => 'Lokale bestanden groter dan 5 MiB';
+
+  @override
+  String get syncAttachmentKeep => 'Bijlage behouden';
 
   @override
   String get syncExcluded =>
-      'Notities en andere registraties bij ‘Relaties’, cyclusgegevens, concepten, opnamen, tekeningen, gezondheidsgegevens en beveiligingsinstellingen blijven op dit apparaat.';
+      'Notities en andere registraties bij ‘Relaties’, cyclusgegevens, concepten, gezondheidsgegevens en beveiligingsinstellingen blijven op dit apparaat. Voor spraaknotities en tekeningen is aparte toestemming nodig.';
 
   @override
   String get syncWaiting => 'Wachten op synchronisatie';
@@ -1547,6 +1615,17 @@ class StringsNl extends Strings {
   String get themeTitle => 'Thema';
 
   @override
+  String get themeLocalOnly => 'Thema alleen op dit apparaat';
+
+  @override
+  String get themeLocalHint =>
+      'Schakel uit om het nieuwste accountthema terug te zetten.';
+
+  @override
+  String get themeSharedHint =>
+      'Je thema wordt gedeeld. Schakel in om het huidige thema hier te houden.';
+
+  @override
   String get themeOrbit => 'Omloopbaan';
 
   @override
@@ -1566,6 +1645,10 @@ class StringsNl extends Strings {
 
   @override
   String get systemLanguage => 'Systeemtaal';
+
+  @override
+  String get languageSyncHint =>
+      'De taal wordt via je account gesynchroniseerd. Bij ‘Systeemtaal’ gebruikt elk apparaat zijn eigen taal.';
 
   @override
   String get searchLanguage => 'Zoek een taal';
@@ -2303,7 +2386,7 @@ class StringsNl extends Strings {
 
   @override
   String get voiceHint =>
-      'De opname blijft op dit apparaat. Je kunt tekst aan je pagina toevoegen.';
+      'Audio wordt alleen met aparte toestemming gesynchroniseerd. Je kunt tekst aan je pagina toevoegen.';
 
   @override
   String get voicePermission =>
@@ -2406,7 +2489,7 @@ class StringsNl extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti gebruikt de microfoon om spraaknotities op te nemen en aan je dag toe te voegen. De audio blijft op dit apparaat.';
+      'Denoti gebruikt de microfoon om spraaknotities op te nemen en aan je dag toe te voegen. Audio wordt alleen met aparte toestemming gesynchroniseerd.';
 
   @override
   String get voicePlaying => 'Wordt afgespeeld';

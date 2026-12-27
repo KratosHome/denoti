@@ -190,13 +190,42 @@ final class DaySnapshot {
 }
 
 extension DayDraftStore on JournalStore {
-  Map<DateTime, DaySnapshot> readDrafts(DateTime first, DateTime last) {
+  Map<DateTime, DaySnapshot> readDrafts(
+    DateTime first,
+    DateTime last, {
+    bool forEditing = false,
+  }) {
     final rows = _db.select(
       'SELECT * FROM day_drafts WHERE day BETWEEN ? AND ? ORDER BY day',
       [JournalStore._key(first), JournalStore._key(last)],
     );
     if (rows.isEmpty) return const {};
     final attachments = _attachmentsBetween(first, last, draft: true);
+    // Correcting an unrelated invalid field must not remove a file received
+    // since the draft was created, or resurrect a remotely deleted file.
+    if (forEditing &&
+        _db
+            .select("SELECT 1 FROM sqlite_schema WHERE name='sync_draft_media'")
+            .isNotEmpty) {
+      for (final row in _db.select(
+        """
+        SELECT r.day,r.kind,r.original_id,a.id,a.duration_ms FROM sync_draft_media r
+        LEFT JOIN attachments a ON a.saved_day=r.day AND a.kind=r.kind
+        WHERE r.day BETWEEN ? AND ?
+      """,
+        [JournalStore._key(first), JournalStore._key(last)],
+      )) {
+        final day = row['day'] as String;
+        final kind = AttachmentKind.values.byName(row['kind'] as String);
+        final files = attachments[day] ??= [];
+        final draft = files.where((a) => a.kind == kind).firstOrNull;
+        if (draft?.id != row['original_id']) continue;
+        files.remove(draft);
+        if (row['id'] case final String id) {
+          files.add(DayAttachment._(id, kind, row['duration_ms'] as int));
+        }
+      }
+    }
     return {
       for (final row in rows)
         DateTime.parse(row['day'] as String): DaySnapshot._read(

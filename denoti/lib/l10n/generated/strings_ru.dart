@@ -73,7 +73,7 @@ class StringsRu extends Strings {
 
   @override
   String get authLocalInfo =>
-      'После входа Denoti автоматически синхронизирует записи, изменения и удаления между устройствами одного аккаунта. Это касается и ежедневных значений личного счётчика и привязок задач к сфере «Отношения».';
+      'После входа Denoti автоматически синхронизирует историю, изменения и удаления между устройствами одного аккаунта только для категорий, выбранных на обоих. Если включить соответствующие категории, это касается и ежедневных значений личного счётчика и привязок задач к «Отношениям».';
 
   @override
   String get authUnavailable => 'В этой сборке вход ещё не настроен.';
@@ -250,11 +250,79 @@ class StringsRu extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti будет передавать между проверенными устройствами новые и существующие сферы, задачи с повторами и подзадачами, текстовые заметки с привязками, сохранённые настроение и текст дня, а также таймеры. Изменения и удаления тоже синхронизируются. На совместимых устройствах также синхронизируются настройки и ежедневные значения счётчика с эмодзи и привязки задач к сфере «Отношения».';
+      'Проверенные устройства будут обмениваться сохранённой историей, новыми записями, изменениями и удалениями только для категорий, включённых на обоих устройствах. Сюда могут входить настройки и ежедневные значения личного счётчика и привязки задач к «Отношениям».';
+
+  @override
+  String get syncCategories => 'Категории синхронизации';
+
+  @override
+  String get syncCategoriesHint =>
+      'Этот выбор действует на этом устройстве. Сохранённая история, новые записи, изменения и удаления синхронизируются только для категорий, включённых на обоих устройствах. При отключении категории зависимые от неё категории тоже отключатся. Локальные данные останутся. Вложения включаются отдельно.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Сначала включи $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Настроение и текст дня';
+
+  @override
+  String get syncCatAreas => 'Сферы, поля и порядок';
+
+  @override
+  String get syncCatEntries => 'Записи и оценки сфер';
+
+  @override
+  String get syncCatPlans => 'Задачи, повторы и подзадачи';
+
+  @override
+  String get syncCatNotes => 'Заметки и привязки';
+
+  @override
+  String get syncCatTimers => 'Таймеры';
+
+  @override
+  String get syncCatGoals => 'Цели и награды';
+
+  @override
+  String get syncCatReminders => 'Напоминания и предупреждения';
+
+  @override
+  String get syncCatAlarms => 'Будильники';
+
+  @override
+  String get syncCatCounter => 'Личный счётчик и его значения';
+
+  @override
+  String get syncCatRelationships => 'Привязки задач к «Отношениям»';
+
+  @override
+  String get syncCatRules => 'Правила лимитов приложений';
+
+  @override
+  String get syncCatPreferences => 'Язык и тема';
+
+  @override
+  String get syncAttachments => 'Голосовые записи и рисунки';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Включи отдельно на обоих совместимых устройствах.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Проверенные устройства будут синхронизировать голосовые записи и рисунки за все сохранённые дни, включая прошлые, а также изменения и удаления. Черновики и файлы больше 5 МиБ останутся здесь. Отключение не удалит сохранённые копии.';
+
+  @override
+  String get syncAttachmentsLarge => 'Локальные файлы больше 5 МиБ';
+
+  @override
+  String get syncAttachmentKeep => 'Оставить вложение';
 
   @override
   String get syncExcluded =>
-      'Заметки и другие записи в сфере «Отношения», данные цикла, черновики, записи голоса, рисунки, медицинские данные и настройки защиты остаются на этом устройстве.';
+      'Заметки и другие записи в сфере «Отношения», данные цикла, черновики, медицинские данные и настройки защиты остаются на этом устройстве. Для голосовых записей и рисунков требуется отдельное согласие.';
 
   @override
   String get syncWaiting => 'Ожидание синхронизации';
@@ -1539,6 +1607,17 @@ class StringsRu extends Strings {
   String get themeTitle => 'Тема оформления';
 
   @override
+  String get themeLocalOnly => 'Тема только на этом устройстве';
+
+  @override
+  String get themeLocalHint =>
+      'Выключи, чтобы вернуть последнюю тему аккаунта.';
+
+  @override
+  String get themeSharedHint =>
+      'Сейчас тема общая. Если включить, здесь останется текущая тема.';
+
+  @override
   String get themeOrbit => 'Орбита';
 
   @override
@@ -1558,6 +1637,10 @@ class StringsRu extends Strings {
 
   @override
   String get systemLanguage => 'Язык системы';
+
+  @override
+  String get languageSyncHint =>
+      'Язык синхронизируется в рамках аккаунта. С опцией «Язык системы» каждое устройство использует свой язык.';
 
   @override
   String get searchLanguage => 'Найти язык';
@@ -2288,7 +2371,7 @@ class StringsRu extends Strings {
 
   @override
   String get voiceHint =>
-      'Аудио останется на этом устройстве. К записи можно добавить текст.';
+      'Аудио синхронизируется только с отдельного согласия. К записи можно добавить текст.';
 
   @override
   String get voicePermission =>
@@ -2390,7 +2473,7 @@ class StringsRu extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Denoti использует микрофон для записи голосовых заметок в дневнике. Аудио останется на этом устройстве.';
+      'Denoti использует микрофон для записи голосовых заметок в дневнике. Аудио синхронизируется только с отдельного согласия.';
 
   @override
   String get voicePlaying => 'Воспроизведение';

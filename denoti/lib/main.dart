@@ -264,6 +264,8 @@ class _DenotiState extends State<Denoti> {
   bool _started = false;
   bool _repeatWelcome = false;
   String? _language;
+  bool _localTheme = false;
+  bool _syncPreferences = false;
   AppTheme _theme = AppTheme.orbit;
   ThemeData? _material;
 
@@ -321,9 +323,9 @@ class _DenotiState extends State<Denoti> {
   void _attach(JournalStore store) {
     _started = store.started;
     _repeatWelcome = _started && widget.repeatWelcome;
-    _language = store.language;
-    _selectTheme(AppTheme.fromKey(store.themeKey));
+    _readPreferences(store);
     _store = store;
+    store.preferencesRevision.addListener(_preferencesChanged);
     _protection = security.ProtectionController(store, widget.protectionChannel)
       ..start(initial: _status);
     _status = null;
@@ -333,26 +335,28 @@ class _DenotiState extends State<Denoti> {
   void dispose() {
     _errorListener?.dispose();
     _status?.dispose();
+    _store?.preferencesRevision.removeListener(_preferencesChanged);
     _protection?.dispose();
     if (widget.store == null) _store?.close();
     super.dispose();
   }
 
-  void _selectTheme(AppTheme next) {
-    if (_theme == next) return;
-    _theme = next;
-    _material = null;
+  void _preferencesChanged() {
+    setState(() => _readPreferences(_store!));
   }
 
-  void _changeTheme(AppTheme next) {
-    if (_theme == next) return;
-    _store!.setThemeKey(next.name);
-    setState(() => _selectTheme(next));
-  }
-
-  void _changeLanguage(String? value) {
-    _store!.setLanguage(value);
-    setState(() => _language = value);
+  void _readPreferences(JournalStore store) {
+    _language = store.language;
+    final appearance = store.themePreference;
+    _localTheme = appearance.local;
+    _syncPreferences =
+        store.hasSyncEnabled &&
+        store.syncCategories.contains(SyncCategory.preferences);
+    final next = AppTheme.fromKey(appearance.key);
+    if (_theme != next) {
+      _theme = next;
+      _material = null;
+    }
   }
 
   Widget _home() {
@@ -403,12 +407,17 @@ class _DenotiState extends State<Denoti> {
   Widget build(BuildContext context) {
     return ThemeScope(
       selected: _theme,
-      onChange: _changeTheme,
+      onChange: (next) => _store!.setThemeKey(next.name),
+      localThemeEnabled: _localTheme,
+      onLocalThemeChanged: _localTheme || _syncPreferences
+          ? _store!.setLocalThemeEnabled
+          : null,
       child: security.ProtectionScope(
         notifier: _protection,
         child: LanguageScope(
           selected: _language,
-          onChange: _changeLanguage,
+          onChange: (value) => _store!.setLanguage(value),
+          syncEnabled: _syncPreferences,
           child: _Application(
             loading: _loading,
             guarded: _protection != null,

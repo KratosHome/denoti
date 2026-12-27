@@ -72,7 +72,7 @@ class StringsUk extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Після входу Denoti автоматично синхронізує записи, зміни й видалення між пристроями одного акаунта. Це стосується й щоденних значень приватного лічильника та прив’язок задач до сфери «Стосунки».';
+      'Після входу Denoti автоматично синхронізує історію, зміни й видалення у вибраних категоріях між пристроями одного акаунта. Якщо ввімкнути відповідні категорії, передаватимуться й щоденні значення приватного лічильника та прив’язки задач до «Стосунків».';
 
   @override
   String get authUnavailable => 'У цій збірці вхід ще не налаштовано.';
@@ -249,11 +249,79 @@ class StringsUk extends Strings {
 
   @override
   String get syncScope =>
-      'Denoti синхронізуватиме з перевіреними пристроями наявні й нові сфери, задачі з повторами та підзадачами, текстові нотатки з прив’язками, збережені настрій і текст дня та таймери. На сумісних пристроях також синхронізуються налаштування й щоденні значення лічильника з емоджі та прив’язки задач до сфери «Стосунки». Зміни й видалення передаються автоматично.';
+      'Перевірені пристрої синхронізуватимуть збережену історію, нові записи, зміни й видалення лише в категоріях, увімкнених на обох пристроях. Залежно від вибору це також стосується налаштувань і щоденних значень приватного лічильника та прив’язок задач до «Стосунків».';
+
+  @override
+  String get syncCategories => 'Категорії синхронізації';
+
+  @override
+  String get syncCategoriesHint =>
+      'Цей вибір діє на цьому пристрої. Збережена історія, нові записи, зміни й видалення синхронізуються лише для категорій, увімкнених на обох пристроях. Якщо вимкнути категорію, залежні від неї теж вимкнуться. Локальні дані залишаться. Вкладення вмикаються окремо.';
+
+  @override
+  String syncRequires(String categories) {
+    return 'Спочатку ввімкни $categories';
+  }
+
+  @override
+  String get syncCatDay => 'Настрій і текст дня';
+
+  @override
+  String get syncCatAreas => 'Сфери, поля та порядок';
+
+  @override
+  String get syncCatEntries => 'Записи й оцінки сфер';
+
+  @override
+  String get syncCatPlans => 'Задачі, повтори й підзадачі';
+
+  @override
+  String get syncCatNotes => 'Нотатки й прив’язки';
+
+  @override
+  String get syncCatTimers => 'Таймери';
+
+  @override
+  String get syncCatGoals => 'Цілі та нагороди';
+
+  @override
+  String get syncCatReminders => 'Нагадування й попередження';
+
+  @override
+  String get syncCatAlarms => 'Будильники';
+
+  @override
+  String get syncCatCounter => 'Приватний лічильник і його значення';
+
+  @override
+  String get syncCatRelationships => 'Прив’язки задач до «Стосунків»';
+
+  @override
+  String get syncCatRules => 'Правила лімітів застосунків';
+
+  @override
+  String get syncCatPreferences => 'Мова й тема';
+
+  @override
+  String get syncAttachments => 'Голосові записи й малюнки';
+
+  @override
+  String get syncAttachmentsHint =>
+      'Увімкни окремо на обох сумісних пристроях.';
+
+  @override
+  String get syncAttachmentsConsent =>
+      'Між перевіреними пристроями передаватимуться голосові записи й малюнки за всі збережені дні, зокрема попередні, а також зміни й видалення. Чернетки та файли понад 5 МіБ залишаться тут. Вимкнення синхронізації не видалить збережені копії.';
+
+  @override
+  String get syncAttachmentsLarge => 'Локальні файли понад 5 МіБ';
+
+  @override
+  String get syncAttachmentKeep => 'Залишити вкладення';
 
   @override
   String get syncExcluded =>
-      'Нотатки й інші записи у сфері «Стосунки», дані циклу, чернетки, голосові записи, малюнки, медичні дані та налаштування захисту залишаються на цьому пристрої.';
+      'Нотатки й інші записи у сфері «Стосунки», дані циклу, чернетки, медичні дані та налаштування захисту залишаються на цьому пристрої. Для голосових записів і малюнків потрібна окрема згода.';
 
   @override
   String get syncWaiting => 'Очікуємо на синхронізацію';
@@ -1533,6 +1601,16 @@ class StringsUk extends Strings {
   String get themeTitle => 'Тема оформлення';
 
   @override
+  String get themeLocalOnly => 'Тема лише на цьому пристрої';
+
+  @override
+  String get themeLocalHint => 'Вимкни, щоб повернути останню тему акаунта.';
+
+  @override
+  String get themeSharedHint =>
+      'Зараз тема спільна. Якщо ввімкнути, тут залишиться поточна тема.';
+
+  @override
   String get themeOrbit => 'Орбіта';
 
   @override
@@ -1552,6 +1630,10 @@ class StringsUk extends Strings {
 
   @override
   String get systemLanguage => 'Мова системи';
+
+  @override
+  String get languageSyncHint =>
+      'Мова синхронізується в межах акаунта. З опцією «Мова системи» кожен пристрій використовує власну мову.';
 
   @override
   String get searchLanguage => 'Знайти мову';
@@ -2281,7 +2363,7 @@ class StringsUk extends Strings {
 
   @override
   String get voiceHint =>
-      'Аудіо залишиться на цьому пристрої. До нотатки можна додати текст.';
+      'Аудіо синхронізується лише за окремою згодою. До нотатки можна додати текст.';
 
   @override
   String get voicePermission =>
@@ -2382,7 +2464,7 @@ class StringsUk extends Strings {
 
   @override
   String get mediaMicUsage =>
-      'Мікрофон потрібен для голосових нотаток за день. Аудіо залишиться на цьому пристрої.';
+      'Мікрофон потрібен для голосових нотаток за день. Аудіо синхронізується лише за окремою згодою.';
 
   @override
   String get voicePlaying => 'Відтворення';

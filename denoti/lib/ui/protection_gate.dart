@@ -9,7 +9,8 @@ import 'protection_page.dart';
 /// The journal navigator (including any modal and unsaved draft) stays mounted
 /// after first unlock. The login navigator never shares an overlay with it.
 class ProtectionGate extends StatelessWidget {
-  const ProtectionGate({super.key, required this.child});
+  const ProtectionGate({super.key, required this.loading, required this.child});
+  final Widget loading;
   final Widget child;
 
   @override
@@ -32,10 +33,13 @@ class ProtectionGate extends StatelessWidget {
             ),
           ),
         if (access.loading)
-          ColoredBox(
-            color: context.palette.background,
-            child: const Center(child: CircularProgressIndicator()),
-          ),
+          if (!access.hasOpened)
+            loading
+          else
+            ColoredBox(
+              color: context.palette.background,
+              child: const Center(child: CircularProgressIndicator()),
+            ),
         if (access.failed)
           Scaffold(
             body: SafeArea(

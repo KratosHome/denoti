@@ -2,6 +2,6 @@
 <resources>
     <style name="LaunchTheme" parent="@style/NormalTheme">
         <item name="android:windowSplashScreenBackground">@color/denoti_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/journal_launch</item>
     </style>
 </resources>

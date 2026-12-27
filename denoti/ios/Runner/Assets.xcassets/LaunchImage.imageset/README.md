@@ -1,5 +1,5 @@
 # Launch Screen Assets
 
-You can customize the launch screen with your own desired assets by replacing the image files in this directory.
-
-You can also do it by opening your Flutter project's Xcode project with `open ios/Runner.xcworkspace`, selecting `Runner/Assets.xcassets` in the Project Navigator and dropping in the desired images.
+These assets match the first frame of `JournalLoadingArt` before the saved
+theme is available. From `denoti/`, regenerate the iOS and Android splash
+images with `flutter test --no-pub tool/render_launch_image.dart`.

@@ -13,6 +13,7 @@ import 'private_diagnostics.dart';
 import 'startup_trace.dart';
 import 'ui/app_theme.dart';
 import 'ui/editor_frame.dart';
+import 'ui/journal_loading.dart';
 import 'ui/journal_shell.dart';
 import 'ui/keyboard_dismiss.dart';
 import 'ui/alarm_screen.dart';
@@ -44,6 +45,7 @@ Future<void> main() async {
 class _Application extends StatelessWidget {
   const _Application({
     required this.home,
+    required this.loading,
     required this.material,
     this.language,
     this.store,
@@ -52,6 +54,7 @@ class _Application extends StatelessWidget {
   final bool guarded;
   final JournalStore? store;
   final Widget home;
+  final Widget loading;
   final ThemeData material;
   final String? language;
 
@@ -76,7 +79,7 @@ class _Application extends StatelessWidget {
       builder: (context, child) {
         Widget page = child!;
         if (guarded) {
-          page = ProtectionGate(child: page);
+          page = ProtectionGate(loading: loading, child: page);
           if (hasAppleServices) page = AlarmHost(store: store, child: page);
         }
         return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -251,6 +254,8 @@ class Denoti extends StatefulWidget {
 }
 
 class _DenotiState extends State<Denoti> {
+  // Move the same animation from the initial route to the protection gate.
+  final _loading = JournalLoading(key: GlobalKey());
   JournalStore? _store;
   security.StartupStatus? _status;
   security.ProtectionController? _protection;
@@ -353,9 +358,7 @@ class _DenotiState extends State<Denoti> {
   Widget _home() {
     final store = _store;
     if (store == null) {
-      if (!_failed) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      }
+      if (!_failed) return _loading;
       return Builder(
         builder: (context) {
           final s = Strings.of(context);
@@ -407,6 +410,7 @@ class _DenotiState extends State<Denoti> {
           selected: _language,
           onChange: _changeLanguage,
           child: _Application(
+            loading: _loading,
             guarded: _protection != null,
             material: _material ??= _theme.material,
             language: _language,

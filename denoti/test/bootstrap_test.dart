@@ -5,6 +5,8 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings_en.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/journal_loading.dart';
+import 'package:denoti/ui/journal_loading_art.dart';
 import 'package:denoti/ui/journal_shell.dart';
 import 'package:denoti/ui/protection.dart' show StartupStatus;
 import 'package:denoti/ui/protection_page.dart';
@@ -76,6 +78,91 @@ void main() {
     expect(replies, hasLength(1));
     _expectHidden();
   }
+
+  JournalLoadingArt artwork(WidgetTester t) {
+    final paint = t.widget<CustomPaint>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint && widget.painter is JournalLoadingArt,
+      ),
+    );
+    return paint.painter! as JournalLoadingArt;
+  }
+
+  for (final theme in AppTheme.values) {
+    ios('The journal keeps drawing when ${theme.name} is loaded', (t) async {
+      JournalStore.open(root)
+        ..setThemeKey(theme.name)
+        ..close();
+      await launch(t);
+      await t.pump(const Duration(milliseconds: 160));
+      final animation = artwork(t).progress;
+      expect(animation.value, inExclusiveRange(0, 1));
+      paths.single.complete(root);
+      await t.pump();
+      _expectHidden();
+      expect(artwork(t).theme, theme);
+      expect(artwork(t).progress, same(animation));
+      await t.pump(const Duration(seconds: 2));
+      expect(animation.isCompleted, isTrue);
+      _expectHidden();
+      replies.single.complete(_status(true));
+      await t.pump();
+      await t.pump();
+      expect(find.byType(JournalLoading), findsNothing);
+      expect(find.byType(LockScreen), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final reduce in [true, false]) {
+    final feature = reduce ? 'reduceMotion' : 'disableAnimations';
+    ios('Show a still journal with $feature enabled', (t) async {
+      final platform = t.binding.platformDispatcher;
+      platform.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+        reduceMotion: reduce,
+        disableAnimations: !reduce,
+      );
+      addTearDown(platform.clearAccessibilityFeaturesTestValue);
+      await launch(t);
+      expect(artwork(t).progress.isCompleted, isTrue);
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
+  ios('The journal stays centered through a resize', (t) async {
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await launch(t);
+    final art = find.descendant(
+      of: find.byType(JournalLoading),
+      matching: find.byType(FittedBox),
+    );
+    final progress = artwork(t).progress;
+    for (final size in const [Size(320, 568), Size(192, 128), Size(960, 640)]) {
+      await t.binding.setSurfaceSize(size);
+      await t.pump(const Duration(milliseconds: 80));
+      final bounds = t.getRect(art);
+      expect(bounds.center, size.center(Offset.zero));
+      expect(bounds.width, lessThanOrEqualTo(size.width));
+      expect(bounds.height, lessThanOrEqualTo(size.height));
+      expect(artwork(t).progress, same(progress));
+    }
+    await t.pumpWidget(const SizedBox());
+  });
+
+  ios('The animated journal never delays the first tap', (t) async {
+    await launch(t);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(artwork(t).progress.isCompleted, isFalse);
+    paths.single.complete(root);
+    replies.single.complete(_status(false));
+    await t.pump();
+    expect(find.byType(WelcomePage), findsOneWidget);
+    await t.tap(find.text(strings.start));
+    await t.pump();
+    expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
 
   ios('The selected cover is cached before the journal can appear', (t) async {
     JournalStore.open(root)

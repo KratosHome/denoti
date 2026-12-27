@@ -24,8 +24,19 @@ class SceneDelegate: FlutterSceneDelegate {
       DenotiNotifications.captureTap(response)
     }
     guard let window, let controller = window.rootViewController as? FlutterViewController else { return }
-    // Keep the launch artwork until Flutter renders, then shorten only its fade.
-    controller.splashScreenView?.layer.speed = 2
+    // Flutter removes the splash on its first frame, even mid-animation.
+    if let splash = controller.splashScreenView {
+      splash.isUserInteractionEnabled = false
+      splash.layer.speed = 2
+      if !UIAccessibility.isReduceMotionEnabled,
+         let book = splash.subviews.first(where: { $0 is UIImageView }) {
+        let lift = CAKeyframeAnimation(keyPath: "transform.scale")
+        lift.values = [1, 1.035, 1]
+        lift.calculationMode = .cubic
+        lift.duration = 0.38
+        book.layer.add(lift, forKey: "journalEntrance")
+      }
+    }
     flutterUIObservation = StartupTrace.observeFlutterUI(controller)
     StartupTrace.measure("registerWebAuth") {
       webAuth.register(controller.binaryMessenger, host: window)

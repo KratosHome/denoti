@@ -1805,6 +1805,15 @@ class StringsUk extends Strings {
   String get holidayGermanUnity => 'День німецької єдності';
 
   @override
+  String get holidayPolandIndependence => 'День незалежності Польщі';
+
+  @override
+  String get holidayItalyRepublic => 'День Республіки в Італії';
+
+  @override
+  String get holidayFerragosto => 'Феррагосто';
+
+  @override
   String get language => 'Мова';
 
   @override

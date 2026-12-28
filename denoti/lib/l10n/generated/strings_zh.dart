@@ -1716,6 +1716,15 @@ class StringsZh extends Strings {
   String get holidayGermanUnity => '德国统一日';
 
   @override
+  String get holidayPolandIndependence => '波兰独立日';
+
+  @override
+  String get holidayItalyRepublic => '意大利共和国日';
+
+  @override
+  String get holidayFerragosto => '意大利八月节';
+
+  @override
   String get language => '语言';
 
   @override

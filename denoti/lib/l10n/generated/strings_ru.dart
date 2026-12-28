@@ -1812,6 +1812,15 @@ class StringsRu extends Strings {
   String get holidayGermanUnity => 'День германского единства';
 
   @override
+  String get holidayPolandIndependence => 'День независимости Польши';
+
+  @override
+  String get holidayItalyRepublic => 'День Республики в Италии';
+
+  @override
+  String get holidayFerragosto => 'Феррагосто';
+
+  @override
   String get language => 'Язык';
 
   @override

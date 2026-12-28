@@ -1821,6 +1821,16 @@ class StringsIt extends Strings {
   String get holidayGermanUnity => 'Giorno dell’unità tedesca';
 
   @override
+  String get holidayPolandIndependence =>
+      'Festa dell’indipendenza della Polonia';
+
+  @override
+  String get holidayItalyRepublic => 'Festa della Repubblica';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
   String get language => 'Lingua';
 
   @override

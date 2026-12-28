@@ -3442,6 +3442,24 @@ abstract class Strings {
   /// **'German Unity Day'**
   String get holidayGermanUnity;
 
+  /// No description provided for @holidayPolandIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish Independence Day'**
+  String get holidayPolandIndependence;
+
+  /// No description provided for @holidayItalyRepublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italian Republic Day'**
+  String get holidayItalyRepublic;
+
+  /// No description provided for @holidayFerragosto.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferragosto'**
+  String get holidayFerragosto;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

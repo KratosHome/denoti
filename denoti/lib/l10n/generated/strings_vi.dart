@@ -1808,6 +1808,15 @@ class StringsVi extends Strings {
   String get holidayGermanUnity => 'Ngày Thống nhất Đức';
 
   @override
+  String get holidayPolandIndependence => 'Ngày Độc lập Ba Lan';
+
+  @override
+  String get holidayItalyRepublic => 'Ngày Cộng hòa Ý';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

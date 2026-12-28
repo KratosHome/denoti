@@ -1791,6 +1791,15 @@ class StringsAr extends Strings {
   String get holidayGermanUnity => 'يوم الوحدة الألمانية';
 
   @override
+  String get holidayPolandIndependence => 'عيد استقلال بولندا';
+
+  @override
+  String get holidayItalyRepublic => 'عيد الجمهورية الإيطالية';
+
+  @override
+  String get holidayFerragosto => 'فيراغوستو';
+
+  @override
   String get language => 'اللغة';
 
   @override

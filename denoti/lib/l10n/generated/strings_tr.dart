@@ -1803,6 +1803,15 @@ class StringsTr extends Strings {
   String get holidayGermanUnity => 'Alman Birliği Günü';
 
   @override
+  String get holidayPolandIndependence => 'Polonya Bağımsızlık Günü';
+
+  @override
+  String get holidayItalyRepublic => 'İtalya Cumhuriyet Bayramı';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
   String get language => 'Dil';
 
   @override

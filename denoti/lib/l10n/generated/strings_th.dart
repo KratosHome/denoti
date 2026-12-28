@@ -1794,6 +1794,15 @@ class StringsTh extends Strings {
   String get holidayGermanUnity => 'วันเอกภาพเยอรมัน';
 
   @override
+  String get holidayPolandIndependence => 'วันประกาศอิสรภาพของโปแลนด์';
+
+  @override
+  String get holidayItalyRepublic => 'วันสาธารณรัฐอิตาลี';
+
+  @override
+  String get holidayFerragosto => 'แฟร์ราโกสโต';
+
+  @override
   String get language => 'ภาษา';
 
   @override

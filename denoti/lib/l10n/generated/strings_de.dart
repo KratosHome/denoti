@@ -1824,6 +1824,15 @@ class StringsDe extends Strings {
   String get holidayGermanUnity => 'Tag der Deutschen Einheit';
 
   @override
+  String get holidayPolandIndependence => 'Polnischer Unabhängigkeitstag';
+
+  @override
+  String get holidayItalyRepublic => 'Tag der Italienischen Republik';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
   String get language => 'Sprache';
 
   @override

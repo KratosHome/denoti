@@ -1820,6 +1820,15 @@ class StringsNl extends Strings {
   String get holidayGermanUnity => 'Dag van de Duitse eenheid';
 
   @override
+  String get holidayPolandIndependence => 'Poolse Onafhankelijkheidsdag';
+
+  @override
+  String get holidayItalyRepublic => 'Dag van de Italiaanse Republiek';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
   String get language => 'Taal';
 
   @override

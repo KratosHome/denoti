@@ -1737,6 +1737,15 @@ class StringsJa extends Strings {
   String get holidayGermanUnity => 'ドイツ統一の日';
 
   @override
+  String get holidayPolandIndependence => 'ポーランド独立記念日';
+
+  @override
+  String get holidayItalyRepublic => 'イタリア共和国記念日';
+
+  @override
+  String get holidayFerragosto => 'フェラゴスト';
+
+  @override
   String get language => '言語';
 
   @override

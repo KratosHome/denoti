@@ -1814,6 +1814,15 @@ class StringsPl extends Strings {
   String get holidayGermanUnity => 'Dzień Jedności Niemiec';
 
   @override
+  String get holidayPolandIndependence => 'Narodowe Święto Niepodległości';
+
+  @override
+  String get holidayItalyRepublic => 'Święto Republiki Włoskiej';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
   String get language => 'Język';
 
   @override

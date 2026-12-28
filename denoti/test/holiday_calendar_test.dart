@@ -11,6 +11,44 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Polish Independence Day takes over from Halloween only in Poland', () {
+    final installed = holidayExamples.keys.toSet();
+    final pl = calendar('PL', installed);
+    final it = calendar('IT', installed);
+    final handover = DateTime.utc(2027, 11, 6);
+    expect(pl.resolve(DateTime(2027, 11, 5, 23, 59)), (
+      active: Holiday.halloween,
+      next: Holiday.polandIndependence,
+      nextChange: handover,
+    ));
+    expect(pl.resolve(handover), (
+      active: Holiday.polandIndependence,
+      next: null,
+      nextChange: DateTime.utc(2027, 11, 19),
+    ));
+    expect(it.resolve(handover).active, Holiday.halloween);
+    expect(it.resolve(DateTime(2027, 11, 11)).active, isNull);
+  });
+
+  test('Polish and Italian cards show the local celebration date', () {
+    final installed = holidayExamples.keys.toSet();
+    for (final holiday in const [
+      Holiday.polandConstitution,
+      Holiday.polandIndependence,
+      Holiday.italyRepublic,
+      Holiday.ferragosto,
+    ]) {
+      final (:date, :region) = holidayExamples[holiday]!;
+      final other = region == 'PL' ? 'IT' : 'PL';
+      final january = DateTime(date.year);
+      expect(
+        calendar(region, installed).celebration(holiday, january),
+        DateTime.utc(date.year, date.month, date.day),
+      );
+      expect(calendar(other, installed).celebration(holiday, january), isNull);
+    }
+  });
+
   test('French and Belgian July themes are confined to their calendars', () {
     final installed = holidayExamples.keys.toSet();
     final france = calendar('FR', installed);

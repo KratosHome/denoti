@@ -1816,6 +1816,15 @@ class StringsPt extends Strings {
   String get holidayGermanUnity => 'Dia da Unidade Alemã';
 
   @override
+  String get holidayPolandIndependence => 'Dia da Independência da Polônia';
+
+  @override
+  String get holidayItalyRepublic => 'Dia da República Italiana';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
   String get language => 'Idioma';
 
   @override

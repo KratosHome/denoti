@@ -1809,6 +1809,15 @@ class StringsHi extends Strings {
   String get holidayGermanUnity => 'जर्मन एकता दिवस';
 
   @override
+  String get holidayPolandIndependence => 'पोलैंड का स्वतंत्रता दिवस';
+
+  @override
+  String get holidayItalyRepublic => 'इटली का गणतंत्र दिवस';
+
+  @override
+  String get holidayFerragosto => 'फ़ेरागोस्तो';
+
+  @override
   String get language => 'भाषा';
 
   @override

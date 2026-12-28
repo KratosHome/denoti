@@ -1814,6 +1814,15 @@ class StringsId extends Strings {
   String get holidayGermanUnity => 'Hari Persatuan Jerman';
 
   @override
+  String get holidayPolandIndependence => 'Hari Kemerdekaan Polandia';
+
+  @override
+  String get holidayItalyRepublic => 'Hari Republik Italia';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
   String get language => 'Bahasa';
 
   @override

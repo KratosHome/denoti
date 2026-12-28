@@ -2032,6 +2032,15 @@ class StringsTr extends Strings {
   String get holidayTurkeyRepublic => 'Cumhuriyet Bayramı';
 
   @override
+  String get holidaySaintDavid => 'Aziz David Günü';
+
+  @override
+  String get holidaySaintGeorge => 'Aziz George Günü';
+
+  @override
+  String get holidayWomensDay => 'Dünya Kadınlar Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

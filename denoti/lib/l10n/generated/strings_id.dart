@@ -2043,6 +2043,15 @@ class StringsId extends Strings {
   String get holidayTurkeyRepublic => 'Hari Republik Turki';
 
   @override
+  String get holidaySaintDavid => 'Hari Santo David';
+
+  @override
+  String get holidaySaintGeorge => 'Hari Santo George';
+
+  @override
+  String get holidayWomensDay => 'Hari Perempuan Internasional';
+
+  @override
   String get language => 'Bahasa';
 
   @override

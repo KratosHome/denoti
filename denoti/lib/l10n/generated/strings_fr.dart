@@ -2055,6 +2055,15 @@ class StringsFr extends Strings {
   String get holidayTurkeyRepublic => 'Fête de la République turque';
 
   @override
+  String get holidaySaintDavid => 'Saint-David';
+
+  @override
+  String get holidaySaintGeorge => 'Saint-Georges';
+
+  @override
+  String get holidayWomensDay => 'Journée internationale des droits des femmes';
+
+  @override
   String get language => 'Langue';
 
   @override

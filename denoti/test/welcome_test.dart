@@ -117,10 +117,40 @@ void main() {
     await t.pumpWidget(const SizedBox.shrink());
   });
 
+  for (final language in ['uk', 'ar']) {
+    testWidgets('Day actions clear the portraits in $language', (t) async {
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory()
+        ..setLanguage(language)
+        ..markStarted();
+      addTearDown(store.close);
+      final palette = holidayPalettes[Holiday.womensDay]!;
+      for (final size in const [
+        Size(390, 844),
+        Size(320, 568),
+        Size(1040, 780),
+      ]) {
+        t.view.physicalSize = size;
+        await t.pumpWidget(Denoti(store: store, activePalette: palette));
+        await t.pumpAndSettle();
+        final art = t.getRect(find.image(AssetImage(palette.headerAsset)));
+        final action = t.getRect(find.byKey(const ValueKey('day-theme')));
+        // The last face reaches 90% of the original artwork's width.
+        final gap = language == 'ar'
+            ? art.left + art.width * .1 - action.right
+            : action.left - (art.left + art.width * .9);
+        expect(gap, greaterThanOrEqualTo(0), reason: '$size');
+      }
+      await t.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
   for (final holiday in [
     Holiday.uaeUnion,
     Holiday.turkeyChildren,
     Holiday.turkeyRepublic,
+    Holiday.saintGeorge,
   ]) {
     testWidgets(
       'Arabic day preserves the orientation of ${holiday.name} artwork',

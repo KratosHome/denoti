@@ -2041,6 +2041,15 @@ class StringsRu extends Strings {
   String get holidayTurkeyRepublic => 'День Республики в Турции';
 
   @override
+  String get holidaySaintDavid => 'День святого Давида';
+
+  @override
+  String get holidaySaintGeorge => 'День святого Георгия';
+
+  @override
+  String get holidayWomensDay => 'Международный женский день';
+
+  @override
   String get language => 'Язык';
 
   @override

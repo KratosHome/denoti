@@ -2037,6 +2037,15 @@ class StringsVi extends Strings {
   String get holidayTurkeyRepublic => 'Ngày Cộng hòa Thổ Nhĩ Kỳ';
 
   @override
+  String get holidaySaintDavid => 'Ngày Thánh David';
+
+  @override
+  String get holidaySaintGeorge => 'Ngày Thánh George';
+
+  @override
+  String get holidayWomensDay => 'Ngày Quốc tế Phụ nữ';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

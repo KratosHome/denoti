@@ -2048,6 +2048,15 @@ class StringsPt extends Strings {
   String get holidayTurkeyRepublic => 'Dia da República da Turquia';
 
   @override
+  String get holidaySaintDavid => 'Dia de São David';
+
+  @override
+  String get holidaySaintGeorge => 'Dia de São Jorge';
+
+  @override
+  String get holidayWomensDay => 'Dia Internacional da Mulher';
+
+  @override
   String get language => 'Idioma';
 
   @override

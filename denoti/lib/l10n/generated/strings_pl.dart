@@ -2044,6 +2044,15 @@ class StringsPl extends Strings {
   String get holidayTurkeyRepublic => 'Dzień Republiki Turcji';
 
   @override
+  String get holidaySaintDavid => 'Dzień Świętego Dawida';
+
+  @override
+  String get holidaySaintGeorge => 'Dzień Świętego Jerzego';
+
+  @override
+  String get holidayWomensDay => 'Międzynarodowy Dzień Kobiet';
+
+  @override
   String get language => 'Język';
 
   @override

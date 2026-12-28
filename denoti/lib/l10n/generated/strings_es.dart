@@ -2053,6 +2053,15 @@ class StringsEs extends Strings {
   String get holidayTurkeyRepublic => 'Día de la República de Turquía';
 
   @override
+  String get holidaySaintDavid => 'Día de San David';
+
+  @override
+  String get holidaySaintGeorge => 'Día de San Jorge';
+
+  @override
+  String get holidayWomensDay => 'Día Internacional de la Mujer';
+
+  @override
   String get language => 'Idioma';
 
   @override

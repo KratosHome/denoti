@@ -53,6 +53,7 @@ void main() {
   test(
     'Each installed palette ships distinct portrait and landscape artwork',
     () async {
+      expect(holidayPalettes.keys, unorderedEquals(Holiday.values));
       expect(holidayExamples.keys, unorderedEquals(holidayPalettes.keys));
       final all = <String>{};
       final portraitsTwoByThree = {
@@ -60,6 +61,10 @@ void main() {
         holidayPalettes[Holiday.shamElNessim]!,
         holidayPalettes[Holiday.turkeyChildren]!,
         holidayPalettes[Holiday.turkeyRepublic]!,
+        holidayPalettes[Holiday.saintDavid]!,
+        holidayPalettes[Holiday.saintGeorge]!,
+        holidayPalettes[Holiday.womensDay]!,
+        holidayPalettes[Holiday.labourDay]!,
       };
       final headerHeights = {
         holidayPalettes[Holiday.greeneryDay]!: 511,

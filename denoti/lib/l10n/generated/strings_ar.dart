@@ -2020,6 +2020,15 @@ class StringsAr extends Strings {
   String get holidayTurkeyRepublic => 'عيد الجمهورية التركية';
 
   @override
+  String get holidaySaintDavid => 'عيد القديس ديفيد';
+
+  @override
+  String get holidaySaintGeorge => 'عيد القديس جورج';
+
+  @override
+  String get holidayWomensDay => 'اليوم العالمي للمرأة';
+
+  @override
   String get language => 'اللغة';
 
   @override

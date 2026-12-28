@@ -3874,6 +3874,24 @@ abstract class Strings {
   /// **'Turkish Republic Day'**
   String get holidayTurkeyRepublic;
 
+  /// No description provided for @holidaySaintDavid.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint David’s Day'**
+  String get holidaySaintDavid;
+
+  /// No description provided for @holidaySaintGeorge.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint George’s Day'**
+  String get holidaySaintGeorge;
+
+  /// No description provided for @holidayWomensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Women’s Day'**
+  String get holidayWomensDay;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

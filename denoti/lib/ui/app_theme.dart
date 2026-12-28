@@ -182,6 +182,9 @@ enum AppTheme implements AppPalette {
   @override
   bool get mirrorHeaderInRtl => true;
 
+  @override
+  double get dayHeaderEndInset => 0;
+
   // Resolve previous local preferences without rewriting the journal on launch.
   static AppTheme fromKey(String? key) {
     final name = canonicalThemeKey(key);
@@ -196,6 +199,7 @@ class AppPalette {
     required this.headerAsset,
     required this.welcomeAsset,
     this.mirrorHeaderInRtl = true,
+    this.dayHeaderEndInset = 0,
     required this.dateRadius,
     this.outlined = true,
     this.titleFont = 'Manrope',
@@ -224,6 +228,7 @@ class AppPalette {
 
   final String headerAsset, welcomeAsset;
   final bool mirrorHeaderInRtl;
+  final double dayHeaderEndInset;
   final double dateRadius;
   final bool outlined;
   final String titleFont;

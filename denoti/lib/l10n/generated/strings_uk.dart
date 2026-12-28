@@ -2034,6 +2034,15 @@ class StringsUk extends Strings {
   String get holidayTurkeyRepublic => 'День Республіки Туреччини';
 
   @override
+  String get holidaySaintDavid => 'День святого Давида';
+
+  @override
+  String get holidaySaintGeorge => 'День святого Георгія';
+
+  @override
+  String get holidayWomensDay => 'Міжнародний жіночий день';
+
+  @override
   String get language => 'Мова';
 
   @override

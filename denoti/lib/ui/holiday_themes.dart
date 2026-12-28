@@ -16,7 +16,6 @@ extension HolidayLabel on Holiday {
     Holiday.easter => s.holidayEaster,
     Holiday.valentinesDay => s.holidayValentinesDay,
     Holiday.halloween => s.holidayHalloween,
-    Holiday.labourDay => s.holidayLabourDay,
     Holiday.polandConstitution => s.holidayPolandConstitution,
     Holiday.vyshyvanka => s.holidayVyshyvanka,
     Holiday.ukraineConstitution => s.holidayUkraineConstitution,
@@ -73,8 +72,10 @@ extension HolidayLabel on Holiday {
     Holiday.shamElNessim => s.holidayShamElNessim,
     Holiday.turkeyChildren => s.holidayTurkeyChildren,
     Holiday.turkeyRepublic => s.holidayTurkeyRepublic,
-    // Add the translated name alongside each newly registered palette.
-    _ => s.holidayCatalog,
+    Holiday.saintDavid => s.holidaySaintDavid,
+    Holiday.saintGeorge => s.holidaySaintGeorge,
+    Holiday.womensDay => s.holidayWomensDay,
+    Holiday.labourDay => s.holidayLabourDay,
   };
 }
 

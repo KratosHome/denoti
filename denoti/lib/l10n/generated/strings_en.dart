@@ -2035,6 +2035,15 @@ class StringsEn extends Strings {
   String get holidayTurkeyRepublic => 'Turkish Republic Day';
 
   @override
+  String get holidaySaintDavid => 'Saint David’s Day';
+
+  @override
+  String get holidaySaintGeorge => 'Saint George’s Day';
+
+  @override
+  String get holidayWomensDay => 'International Women’s Day';
+
+  @override
   String get language => 'Language';
 
   @override

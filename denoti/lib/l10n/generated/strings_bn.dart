@@ -2036,6 +2036,15 @@ class StringsBn extends Strings {
   String get holidayTurkeyRepublic => 'তুরস্কের প্রজাতন্ত্র দিবস';
 
   @override
+  String get holidaySaintDavid => 'সেন্ট ডেভিড দিবস';
+
+  @override
+  String get holidaySaintGeorge => 'সেন্ট জর্জ দিবস';
+
+  @override
+  String get holidayWomensDay => 'আন্তর্জাতিক নারী দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

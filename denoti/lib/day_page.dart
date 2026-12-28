@@ -1237,7 +1237,10 @@ class _DayPageState extends State<DayPage> {
                   left: 0,
                   right: 0,
                   height: 144,
-                  child: JournalLandscape(title: s.myDay),
+                  child: JournalLandscape(
+                    title: s.myDay,
+                    endInset: context.palette.dayHeaderEndInset,
+                  ),
                 ),
                 _header(wide),
               ],
@@ -1309,7 +1312,11 @@ class _DayPageState extends State<DayPage> {
             left: 0,
             right: 0,
             height: (MediaQuery.sizeOf(context).width >= 810 ? 182 : 144) + top,
-            child: JournalLandscape(journal: true, title: s.myDay),
+            child: JournalLandscape(
+              journal: true,
+              title: s.myDay,
+              endInset: context.palette.dayHeaderEndInset,
+            ),
           ),
         SafeArea(
           bottom: false,
@@ -1389,10 +1396,12 @@ class JournalLandscape extends StatelessWidget {
   const JournalLandscape({
     super.key,
     this.journal = false,
+    this.endInset = 0,
     required this.title,
     this.titleStyle,
   });
   final bool journal;
+  final double endInset;
   final String title;
   final TextStyle? titleStyle;
 
@@ -1408,7 +1417,8 @@ class JournalLandscape extends StatelessWidget {
     // Long translations can reach the artwork even at default text size.
     var coverage = (scaler.scale(32) / 32 - 1) / .30;
     if (coverage < 1) {
-      final width = math.min(constraints.maxWidth, 1000.0) * (split ? .5 : 1);
+      final panel = math.min(constraints.maxWidth, 1000.0) * (split ? .5 : 1);
+      final width = math.max(1.0, panel - endInset);
       final titleWidth = TextPainter.computeWidth(
         text: TextSpan(
           text: title,
@@ -1437,13 +1447,13 @@ class JournalLandscape extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(color: sky),
             child: Padding(
-              padding: EdgeInsets.only(top: inset),
+              padding: EdgeInsetsDirectional.only(top: inset, end: endInset),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   p.directionalHeader(
                     context,
-                    alignment: const Alignment(.65, -.28),
+                    alignment: Alignment(endInset > 0 ? 1 : .65, -.28),
                   ),
                   DecoratedBox(
                     decoration: BoxDecoration(
@@ -1455,10 +1465,17 @@ class JournalLandscape extends StatelessWidget {
                           sky.withValues(alpha: .94),
                           sky.withValues(alpha: .80),
                           sky.withValues(alpha: tint),
-                          if (inset == 0) p.background,
+                          if (inset == 0)
+                            p.background
+                          else if (endInset > 0) ...[
+                            sky.withValues(alpha: tint),
+                            sky,
+                          ],
                         ],
                         stops: inset == 0
                             ? const [0, .10, .42, .72, 1]
+                            : endInset > 0
+                            ? const [0, .45, .71, .89, 1]
                             : const [0, .45, .71],
                       ),
                     ),

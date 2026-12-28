@@ -1961,6 +1961,15 @@ class StringsKo extends Strings {
   String get holidayTurkeyRepublic => '튀르키예 공화국의 날';
 
   @override
+  String get holidaySaintDavid => '성 데이비드의 날';
+
+  @override
+  String get holidaySaintGeorge => '성 조지의 날';
+
+  @override
+  String get holidayWomensDay => '세계 여성의 날';
+
+  @override
   String get language => '언어';
 
   @override

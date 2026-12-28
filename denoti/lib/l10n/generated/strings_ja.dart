@@ -1960,6 +1960,15 @@ class StringsJa extends Strings {
   String get holidayTurkeyRepublic => 'トルコ共和国記念日';
 
   @override
+  String get holidaySaintDavid => '聖デイヴィッドの日';
+
+  @override
+  String get holidaySaintGeorge => '聖ジョージの日';
+
+  @override
+  String get holidayWomensDay => '国際女性デー';
+
+  @override
   String get language => '言語';
 
   @override

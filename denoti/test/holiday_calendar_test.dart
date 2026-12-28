@@ -12,14 +12,61 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
 
 void main() {
   test(
+    'British calendars hand regional holidays over to international ones',
+    () {
+      for (final (region, local, international, month, day, change) in [
+        ('GB-WLS', Holiday.saintDavid, Holiday.womensDay, 3, 1, 5),
+        ('GB-ENG', Holiday.saintGeorge, Holiday.labourDay, 4, 23, 27),
+      ]) {
+        final date = DateTime.utc(2027, month, day);
+        final handover = DateTime.utc(2027, month, change);
+        final selected = calendar(region);
+        expect(calendar('GB').celebration(local, date), isNull);
+        expect(selected.celebration(local, date), date);
+        for (final moment in [
+          date.subtract(const Duration(days: 7)),
+          handover.subtract(const Duration(minutes: 1)),
+        ]) {
+          expect(selected.resolve(moment), (
+            active: local,
+            next: international,
+            nextChange: handover,
+          ));
+        }
+        expect(selected.resolve(handover).active, international);
+      }
+    },
+  );
+
+  test('Ukraine switches from Labour Day to Easter without a gap in 2027', () {
+    final ua = calendar('UA');
+    expect(ua.resolve(DateTime(2027, 4, 23, 23, 59)).active, isNull);
+    expect(ua.resolve(DateTime(2027, 4, 24)), (
+      active: Holiday.labourDay,
+      next: Holiday.easter,
+      nextChange: DateTime.utc(2027, 5, 2),
+    ));
+    expect(ua.resolve(DateTime(2027, 5, 1, 23, 59)).active, Holiday.labourDay);
+    expect(ua.resolve(DateTime(2027, 5, 2)), (
+      active: Holiday.easter,
+      next: null,
+      nextChange: DateTime.utc(2027, 5, 10),
+    ));
+  });
+
+  test(
     'Egypt switches from Orthodox Easter to Sham El-Nessim the next day',
     () {
       final installed = holidayExamples.keys.toSet();
       final egypt = calendar('EG', installed);
-      for (final monday in [
-        DateTime.utc(2026, 4, 13),
-        DateTime.utc(2027, 5, 3),
-        DateTime.utc(2028, 4, 17),
+      for (final (monday, change, next) in [
+        (DateTime.utc(2026, 4, 13), DateTime.utc(2026, 4, 21), null),
+        (DateTime.utc(2027, 5, 3), DateTime.utc(2027, 5, 11), null),
+        (
+          DateTime.utc(2028, 4, 17),
+          DateTime.utc(2028, 4, 24),
+          Holiday.labourDay,
+        ),
       ]) {
         final sunday = monday.subtract(const Duration(days: 1));
         expect(egypt.celebration(Holiday.shamElNessim, sunday), monday);
@@ -30,8 +77,8 @@ void main() {
         ));
         expect(egypt.resolve(monday), (
           active: Holiday.shamElNessim,
-          nextChange: monday.add(const Duration(days: 8)),
-          next: null,
+          nextChange: change,
+          next: next,
         ));
         expect(
           calendar('UA', installed).resolve(monday).active,
@@ -405,8 +452,8 @@ void main() {
     ));
     expect(pt.resolve(handover), (
       active: Holiday.portugalFreedom,
-      next: null,
-      nextChange: DateTime.utc(2025, 5, 3),
+      next: Holiday.labourDay,
+      nextChange: DateTime.utc(2025, 4, 28),
     ));
     expect(es.resolve(handover).active, Holiday.easter);
   });
@@ -497,8 +544,8 @@ void main() {
       ));
       expect(nl.resolve(DateTime(2025, 4, 23)), (
         active: Holiday.kingsDay,
-        next: null,
-        nextChange: DateTime.utc(2025, 5, 4),
+        next: Holiday.labourDay,
+        nextChange: DateTime.utc(2025, 4, 29),
       ));
       expect(
         nl.celebration(Holiday.kingsDay, DateTime(2027)),
@@ -551,9 +598,9 @@ void main() {
     final emirates = calendar('AE', installed);
     final india = calendar('IN', installed);
     final turkey = calendar('TR', installed);
-    for (final (holiday, month, day, duration) in const [
-      (Holiday.eidAlFitr, 3, 9, 3),
-      (Holiday.eidAlAdha, 5, 16, 4),
+    for (final (holiday, month, first, after, inEmirates) in const [
+      (Holiday.eidAlFitr, 3, 9, 19, Holiday.womensDay),
+      (Holiday.eidAlAdha, 5, 9, 27, null),
     ]) {
       final date = holidayExamples[holiday]!.date;
       expect(emirates.resolve(date).active, holiday);
@@ -562,13 +609,17 @@ void main() {
         india.celebration(holiday, date),
         DateTime.utc(2026, month, date.day + 1),
       );
-      final start = DateTime(2027, month, day - 7);
+      final start = DateTime(2027, month, first);
+      expect(
+        turkey.resolve(start.subtract(const Duration(days: 1))).active,
+        month == 3 ? Holiday.womensDay : Holiday.labourDay,
+      );
       expect(turkey.resolve(start).active, holiday);
       expect(
         turkey.resolve(start).nextChange,
-        DateTime.utc(2027, month, day + duration + 7),
+        DateTime.utc(2027, month, after),
       );
-      expect(emirates.resolve(start).active, isNull);
+      expect(emirates.resolve(start).active, inEmirates);
     }
   });
 

@@ -2052,6 +2052,15 @@ class StringsNl extends Strings {
   String get holidayTurkeyRepublic => 'Dag van de Turkse Republiek';
 
   @override
+  String get holidaySaintDavid => 'Sint-Davidsdag';
+
+  @override
+  String get holidaySaintGeorge => 'Sint-Jorisdag';
+
+  @override
+  String get holidayWomensDay => 'Internationale Vrouwendag';
+
+  @override
   String get language => 'Taal';
 
   @override

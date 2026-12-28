@@ -1933,6 +1933,15 @@ class StringsZh extends Strings {
   String get holidayTurkeyRepublic => '土耳其共和国日';
 
   @override
+  String get holidaySaintDavid => '圣大卫日';
+
+  @override
+  String get holidaySaintGeorge => '圣乔治日';
+
+  @override
+  String get holidayWomensDay => '国际妇女节';
+
+  @override
   String get language => '语言';
 
   @override

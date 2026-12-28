@@ -2023,6 +2023,15 @@ class StringsTh extends Strings {
   String get holidayTurkeyRepublic => 'วันสาธารณรัฐตุรกี';
 
   @override
+  String get holidaySaintDavid => 'วันนักบุญเดวิด';
+
+  @override
+  String get holidaySaintGeorge => 'วันนักบุญจอร์จ';
+
+  @override
+  String get holidayWomensDay => 'วันสตรีสากล';
+
+  @override
   String get language => 'ภาษา';
 
   @override

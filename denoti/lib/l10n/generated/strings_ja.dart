@@ -1689,6 +1689,18 @@ class StringsJa extends Strings {
   String get holidaySaintNicholas => '聖ニコラウスの日';
 
   @override
+  String get holidaySpringFestival => '春節';
+
+  @override
+  String get holidaySeollal => 'ソルラル';
+
+  @override
+  String get holidayTet => 'テト';
+
+  @override
+  String get holidaySongkran => 'ソンクラーン';
+
+  @override
   String get language => '言語';
 
   @override

@@ -3346,6 +3346,30 @@ abstract class Strings {
   /// **'Saint Nicholas Day'**
   String get holidaySaintNicholas;
 
+  /// No description provided for @holidaySpringFestival.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring Festival'**
+  String get holidaySpringFestival;
+
+  /// No description provided for @holidaySeollal.
+  ///
+  /// In en, this message translates to:
+  /// **'Seollal'**
+  String get holidaySeollal;
+
+  /// No description provided for @holidayTet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tết'**
+  String get holidayTet;
+
+  /// No description provided for @holidaySongkran.
+  ///
+  /// In en, this message translates to:
+  /// **'Songkran'**
+  String get holidaySongkran;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

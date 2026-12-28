@@ -1772,6 +1772,18 @@ class StringsIt extends Strings {
   String get holidaySaintNicholas => 'Festa di San Nicola';
 
   @override
+  String get holidaySpringFestival => 'Festa di primavera';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Lingua';
 
   @override

@@ -1773,6 +1773,18 @@ class StringsFr extends Strings {
   String get holidaySaintNicholas => 'Saint-Nicolas';
 
   @override
+  String get holidaySpringFestival => 'Fête du Printemps';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Têt';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Langue';
 
   @override

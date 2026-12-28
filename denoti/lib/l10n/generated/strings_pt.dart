@@ -1768,6 +1768,18 @@ class StringsPt extends Strings {
   String get holidaySaintNicholas => 'Dia de São Nicolau';
 
   @override
+  String get holidaySpringFestival => 'Festival da Primavera';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Idioma';
 
   @override

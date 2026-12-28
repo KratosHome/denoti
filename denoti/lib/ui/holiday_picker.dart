@@ -284,7 +284,7 @@ class _Feature extends StatelessWidget {
                 sky.withValues(alpha: .87),
                 sky.withValues(alpha: large ? .86 : 0),
               ],
-              stops: const [0, .30, .56, .82],
+              stops: const [0, .30, .62, .82],
             ),
           ),
           child: InkWell(

@@ -1773,6 +1773,18 @@ class StringsEs extends Strings {
   String get holidaySaintNicholas => 'Día de San Nicolás';
 
   @override
+  String get holidaySpringFestival => 'Fiesta de la Primavera';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Idioma';
 
   @override

@@ -11,6 +11,35 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Regional New Year themes hand over to the nearest holiday', () {
+    final installed = holidayExamples.keys.toSet();
+    for (final (holiday, handover) in const [
+      (Holiday.springFestival, 10),
+      (Holiday.seollal, 11),
+      (Holiday.tet, 10),
+    ]) {
+      final (:date, :region) = holidayExamples[holiday]!;
+      final local = calendar(region, installed);
+      expect(local.celebration(holiday, date), DateTime.utc(2027, 2, date.day));
+      final change = DateTime.utc(2027, 2, handover);
+      expect(local.resolve(date), (
+        active: holiday,
+        nextChange: change,
+        next: Holiday.valentinesDay,
+      ));
+      expect(local.resolve(change).active, Holiday.valentinesDay);
+      expect(local.celebration(holiday, DateTime(2028, 1)), isNull);
+    }
+    expect(
+      calendar('UA', installed).resolve(DateTime(2027, 2, 6)).active,
+      isNull,
+    );
+    expect(
+      calendar('VN', installed).resolve(DateTime(2027, 4, 13)).active,
+      isNull,
+    );
+  });
+
   test('Ukrainian themes respect the selected region and moving dates', () {
     final installed = holidayExamples.keys.toSet();
     final ua = calendar('UA', installed);

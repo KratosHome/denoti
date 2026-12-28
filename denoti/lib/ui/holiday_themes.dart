@@ -22,6 +22,10 @@ extension HolidayLabel on Holiday {
     Holiday.ukraineConstitution => s.holidayUkraineConstitution,
     Holiday.ukraineIndependence => s.holidayUkraineIndependence,
     Holiday.saintNicholas => s.holidaySaintNicholas,
+    Holiday.springFestival => s.holidaySpringFestival,
+    Holiday.seollal => s.holidaySeollal,
+    Holiday.tet => s.holidayTet,
+    Holiday.songkran => s.holidaySongkran,
     // Add the translated name alongside each newly registered palette.
     _ => s.holidayCatalog,
   };

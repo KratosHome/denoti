@@ -289,12 +289,14 @@ void main() {
     Holiday.ukraineConstitution,
     Holiday.ukraineIndependence,
     Holiday.saintNicholas,
+    Holiday.songkran,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
       (t) async {
         final (:date, :region) = holidayExamples[holiday]!;
         final DateTime(:year, :month, :day) = date;
+        final lastDay = holiday == Holiday.songkran ? day + 2 : day;
         final (phone, mac) = await _syncedJournals();
         mac.store
           ..setThemeKey('matcha')
@@ -308,14 +310,14 @@ void main() {
         expect(_scope(t).holidaySchedule?.next, holiday);
         for (final moment in [
           DateTime(year, month, day - 7),
-          DateTime(year, month, day + 7, 23, 59),
+          DateTime(year, month, lastDay + 7, 23, 59),
         ]) {
           await _changeClock(t, moment);
           expect(_scope(t).activePalette, same(holidayPalettes[holiday]));
           expect(_scope(t).holidaySchedule?.active, holiday);
           expect(_scope(t).selected, AppTheme.matcha);
         }
-        await _changeClock(t, DateTime(year, month, day + 8));
+        await _changeClock(t, DateTime(year, month, lastDay + 8));
         expect(_scope(t).activePalette, AppTheme.matcha);
         expect(phone.store.holidayThemesEnabled, isTrue);
         await phone.sync.prepare();
@@ -324,6 +326,52 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'Synced lunar calendars change the active art without replacing the base',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('CN')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 1, 29, 23, 59);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      await _changeClock(t, DateTime(2027, 1, 30));
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.springFestival]),
+      );
+      await _changeClock(t, DateTime(2027, 2, 9, 23, 59));
+      mac.store.setHolidayCalendarRegion('VN');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.tet]));
+      await _changeClock(t, DateTime(2027, 2, 10));
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.valentinesDay]),
+      );
+      mac.store.setHolidayCalendarRegion('KR');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.seollal]));
+      await _changeClock(t, DateTime(2027, 2, 11));
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.valentinesDay]),
+      );
+      await _changeClock(t, DateTime(2027, 2, 22));
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      expect(phone.store.holidayThemesEnabled, isTrue);
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'The latest synced base returns with no calendar changes in the outbox',

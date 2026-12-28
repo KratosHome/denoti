@@ -1758,6 +1758,18 @@ class StringsEn extends Strings {
   String get holidaySaintNicholas => 'Saint Nicholas Day';
 
   @override
+  String get holidaySpringFestival => 'Spring Festival';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Language';
 
   @override

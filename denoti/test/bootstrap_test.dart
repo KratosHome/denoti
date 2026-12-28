@@ -173,9 +173,7 @@ void main() {
     for (final entry in holidayExamples.entries)
       (entry.value.date, entry.key, entry.value.region),
   ]) {
-    ios('Only the active portrait is cached before unlocking on $date', (
-      t,
-    ) async {
+    ios('Only the active portrait is cached for $region on $date', (t) async {
       JournalClock.debugNow = date;
       addTearDown(() => JournalClock.debugNow = null);
       final active = holiday == null

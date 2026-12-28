@@ -1766,6 +1766,18 @@ class StringsPl extends Strings {
   String get holidaySaintNicholas => 'Dzień Świętego Mikołaja';
 
   @override
+  String get holidaySpringFestival => 'Święto Wiosny';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Język';
 
   @override

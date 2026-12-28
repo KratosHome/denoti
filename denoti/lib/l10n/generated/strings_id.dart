@@ -1766,6 +1766,18 @@ class StringsId extends Strings {
   String get holidaySaintNicholas => 'Hari Santo Nikolas';
 
   @override
+  String get holidaySpringFestival => 'Imlek';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Bahasa';
 
   @override

@@ -1776,6 +1776,18 @@ class StringsDe extends Strings {
   String get holidaySaintNicholas => 'Nikolaustag';
 
   @override
+  String get holidaySpringFestival => 'Frühlingsfest';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Sprache';
 
   @override

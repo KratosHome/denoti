@@ -1772,6 +1772,18 @@ class StringsNl extends Strings {
   String get holidaySaintNicholas => 'Sint-Nicolaasdag';
 
   @override
+  String get holidaySpringFestival => 'Lentefeest';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
   String get language => 'Taal';
 
   @override

@@ -1417,7 +1417,8 @@ class JournalLandscape extends StatelessWidget {
         textDirection: Directionality.of(context),
         textScaler: scaler,
       );
-      coverage = math.max(coverage, ((titleWidth + 20) / width - .45) / .25);
+      // Reach full tint before the last glyph crosses the brightest artwork.
+      coverage = math.max(coverage, ((titleWidth + 20) / width - .45) / .20);
     }
     // Localized dates can extend past a short title on small phones.
     final minTint = screen.width < 350 ? .50 : 0.0;

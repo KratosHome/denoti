@@ -125,6 +125,10 @@ void main() {
         (Holiday.ukraineConstitution, 'День Конституції України'),
         (Holiday.ukraineIndependence, 'День Незалежності України'),
         (Holiday.saintNicholas, 'День святого Миколая'),
+        (Holiday.springFestival, 'Свято весни'),
+        (Holiday.seollal, 'Соллаль'),
+        (Holiday.tet, 'Тет'),
+        (Holiday.songkran, 'Сонгкран'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);

@@ -242,11 +242,12 @@ class _HolidayTitle extends StatelessWidget {
       textScaler: scaler,
       locale: locale,
     )..layout();
-    // Japanese permits breaks between characters. Fit short titles as a unit
-    // so a small kana or a prolonged sound mark never wraps on its own.
-    final width = locale.languageCode == 'ja'
-        ? painter.maxIntrinsicWidth
-        : painter.minIntrinsicWidth;
+    // Korean and Japanese can wrap within a word, leaving a single glyph
+    // on the second line. Fit short titles as a unit for these scripts.
+    final width = switch (locale.languageCode) {
+      'ja' || 'ko' => painter.maxIntrinsicWidth,
+      _ => painter.minIntrinsicWidth,
+    };
     painter.dispose();
     if (width <= constraints.maxWidth) return Text(label, style: style);
     // Reserve a little space for rounding. Even long compounds grow from

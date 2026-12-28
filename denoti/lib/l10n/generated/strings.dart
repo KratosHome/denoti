@@ -3778,6 +3778,30 @@ abstract class Strings {
   /// **'Mountain Day'**
   String get holidayMountainDay;
 
+  /// No description provided for @holidayHangulDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Hangul Day'**
+  String get holidayHangulDay;
+
+  /// No description provided for @holidayTetTrungThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Tết Trung Thu'**
+  String get holidayTetTrungThu;
+
+  /// No description provided for @holidayVietnamIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese Independence Day'**
+  String get holidayVietnamIndependence;
+
+  /// No description provided for @holidayLoyKrathong.
+  ///
+  /// In en, this message translates to:
+  /// **'Loy Krathong'**
+  String get holidayLoyKrathong;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

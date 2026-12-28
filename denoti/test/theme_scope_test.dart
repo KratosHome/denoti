@@ -60,6 +60,10 @@ void main() {
         holidayPalettes[Holiday.childrensDay]!: 511,
         holidayPalettes[Holiday.marineDay]!: 511,
         holidayPalettes[Holiday.mountainDay]!: 512,
+        holidayPalettes[Holiday.hangulDay]!: 512,
+        holidayPalettes[Holiday.tetTrungThu]!: 512,
+        holidayPalettes[Holiday.vietnamIndependence]!: 511,
+        holidayPalettes[Holiday.loyKrathong]!: 511,
       };
       for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
         for (final path in [theme.welcomeAsset, theme.headerAsset]) {

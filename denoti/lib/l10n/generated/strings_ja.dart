@@ -1912,6 +1912,18 @@ class StringsJa extends Strings {
   String get holidayMountainDay => '山の日';
 
   @override
+  String get holidayHangulDay => 'ハングルの日';
+
+  @override
+  String get holidayTetTrungThu => 'ベトナムの中秋節';
+
+  @override
+  String get holidayVietnamIndependence => 'ベトナム独立記念日';
+
+  @override
+  String get holidayLoyKrathong => 'ロイクラトン';
+
+  @override
   String get language => '言語';
 
   @override

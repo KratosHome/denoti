@@ -1995,6 +1995,18 @@ class StringsPl extends Strings {
   String get holidayMountainDay => 'Dzień Gór';
 
   @override
+  String get holidayHangulDay => 'Dzień Hangulu';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Dzień Niepodległości Wietnamu';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
   String get language => 'Język';
 
   @override

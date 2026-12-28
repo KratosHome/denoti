@@ -1987,6 +1987,18 @@ class StringsEn extends Strings {
   String get holidayMountainDay => 'Mountain Day';
 
   @override
+  String get holidayHangulDay => 'Hangul Day';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Vietnamese Independence Day';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
   String get language => 'Language';
 
   @override

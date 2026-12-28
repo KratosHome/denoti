@@ -1988,6 +1988,18 @@ class StringsBn extends Strings {
   String get holidayMountainDay => 'পর্বত দিবস';
 
   @override
+  String get holidayHangulDay => 'হাঙ্গুল দিবস';
+
+  @override
+  String get holidayTetTrungThu => 'ভিয়েতনামের মধ্য-শরৎ উৎসব';
+
+  @override
+  String get holidayVietnamIndependence => 'ভিয়েতনামের স্বাধীনতা দিবস';
+
+  @override
+  String get holidayLoyKrathong => 'লয় ক্রাথং';
+
+  @override
   String get language => 'ভাষা';
 
   @override

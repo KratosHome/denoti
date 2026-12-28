@@ -2004,6 +2004,19 @@ class StringsIt extends Strings {
   String get holidayMountainDay => 'Giornata della montagna';
 
   @override
+  String get holidayHangulDay => 'Giorno dell’hangul';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence =>
+      'Festa dell’indipendenza del Vietnam';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
   String get language => 'Lingua';
 
   @override

@@ -1990,6 +1990,18 @@ class StringsHi extends Strings {
   String get holidayMountainDay => 'पर्वत दिवस';
 
   @override
+  String get holidayHangulDay => 'हंगुल दिवस';
+
+  @override
+  String get holidayTetTrungThu => 'वियतनामी मध्य शरद उत्सव';
+
+  @override
+  String get holidayVietnamIndependence => 'वियतनाम का स्वतंत्रता दिवस';
+
+  @override
+  String get holidayLoyKrathong => 'लॉय क्राथोंग';
+
+  @override
   String get language => 'भाषा';
 
   @override

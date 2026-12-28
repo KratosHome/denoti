@@ -2006,6 +2006,18 @@ class StringsDe extends Strings {
   String get holidayMountainDay => 'Tag der Berge';
 
   @override
+  String get holidayHangulDay => 'Hangeul-Tag';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Unabhängigkeitstag Vietnams';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
   String get language => 'Sprache';
 
   @override

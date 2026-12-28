@@ -1995,6 +1995,18 @@ class StringsId extends Strings {
   String get holidayMountainDay => 'Hari Gunung';
 
   @override
+  String get holidayHangulDay => 'Hari Hangeul';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Hari Kemerdekaan Vietnam';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
   String get language => 'Bahasa';
 
   @override

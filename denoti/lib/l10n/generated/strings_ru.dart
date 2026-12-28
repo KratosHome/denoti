@@ -1993,6 +1993,18 @@ class StringsRu extends Strings {
   String get holidayMountainDay => 'День гор';
 
   @override
+  String get holidayHangulDay => 'День хангыля';
+
+  @override
+  String get holidayTetTrungThu => 'Тет Чунг Тху';
+
+  @override
+  String get holidayVietnamIndependence => 'День независимости Вьетнама';
+
+  @override
+  String get holidayLoyKrathong => 'Лой Кратонг';
+
+  @override
   String get language => 'Язык';
 
   @override

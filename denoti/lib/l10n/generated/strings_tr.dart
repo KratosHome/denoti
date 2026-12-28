@@ -1984,6 +1984,18 @@ class StringsTr extends Strings {
   String get holidayMountainDay => 'Dağ Günü';
 
   @override
+  String get holidayHangulDay => 'Hangıl Günü';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Vietnam Bağımsızlık Günü';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
   String get language => 'Dil';
 
   @override

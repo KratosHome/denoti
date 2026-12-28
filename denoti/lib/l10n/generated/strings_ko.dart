@@ -1913,6 +1913,18 @@ class StringsKo extends Strings {
   String get holidayMountainDay => '산의 날';
 
   @override
+  String get holidayHangulDay => '한글날';
+
+  @override
+  String get holidayTetTrungThu => '베트남 중추절';
+
+  @override
+  String get holidayVietnamIndependence => '베트남 독립기념일';
+
+  @override
+  String get holidayLoyKrathong => '러이끄라통';
+
+  @override
   String get language => '언어';
 
   @override

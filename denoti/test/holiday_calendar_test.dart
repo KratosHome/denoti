@@ -11,6 +11,55 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test(
+    'Vietnam switches between its September themes only when they overlap',
+    () {
+      final vn = calendar('VN', holidayExamples.keys.toSet());
+      expect(vn.resolve(DateTime(2026, 9, 10)).active, isNull);
+      expect(vn.resolve(DateTime(2026, 9, 18)).active, Holiday.tetTrungThu);
+      expect(vn.resolve(DateTime(2027, 8, 25)).active, isNull);
+      for (final date in [
+        DateTime(2027, 8, 26),
+        DateTime(2027, 9, 8, 23, 59),
+      ]) {
+        expect(vn.resolve(date), (
+          active: Holiday.vietnamIndependence,
+          next: Holiday.tetTrungThu,
+          nextChange: DateTime.utc(2027, 9, 9),
+        ));
+      }
+      expect(vn.resolve(DateTime(2027, 9, 9)), (
+        active: Holiday.tetTrungThu,
+        next: null,
+        nextChange: DateTime.utc(2027, 9, 23),
+      ));
+      expect(vn.celebration(Holiday.tetTrungThu, DateTime(2028)), isNull);
+    },
+  );
+
+  test('Thailand changes from Halloween to Loy Krathong on the closer day', () {
+    final th = calendar('TH', holidayExamples.keys.toSet());
+    expect(
+      th.celebration(Holiday.loyKrathong, DateTime(2026)),
+      DateTime.utc(2026, 11, 24),
+    );
+    expect(
+      th.celebration(Holiday.loyKrathong, DateTime(2027)),
+      DateTime.utc(2027, 11, 13),
+    );
+    expect(th.celebration(Holiday.loyKrathong, DateTime(2028)), isNull);
+    expect(th.resolve(DateTime(2027, 11, 6, 23, 59)), (
+      active: Holiday.halloween,
+      next: Holiday.loyKrathong,
+      nextChange: DateTime.utc(2027, 11, 7),
+    ));
+    expect(th.resolve(DateTime(2027, 11, 7)), (
+      active: Holiday.loyKrathong,
+      next: null,
+      nextChange: DateTime.utc(2027, 11, 21),
+    ));
+  });
+
   test('Japan switches directly from Greenery Day to Children’s Day', () {
     final jp = calendar('JP', {Holiday.greeneryDay, Holiday.childrensDay});
     expect(jp.resolve(DateTime(2027, 4, 26)).active, isNull);

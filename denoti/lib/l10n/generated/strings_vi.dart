@@ -1989,6 +1989,18 @@ class StringsVi extends Strings {
   String get holidayMountainDay => 'Ngày Núi';
 
   @override
+  String get holidayHangulDay => 'Ngày chữ Hangeul';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Ngày Quốc khánh Việt Nam';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

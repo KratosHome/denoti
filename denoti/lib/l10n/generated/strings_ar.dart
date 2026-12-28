@@ -1972,6 +1972,18 @@ class StringsAr extends Strings {
   String get holidayMountainDay => 'يوم الجبال';
 
   @override
+  String get holidayHangulDay => 'يوم الهانغول';
+
+  @override
+  String get holidayTetTrungThu => 'مهرجان منتصف الخريف الفيتنامي';
+
+  @override
+  String get holidayVietnamIndependence => 'عيد استقلال فيتنام';
+
+  @override
+  String get holidayLoyKrathong => 'لوي كراثونغ';
+
+  @override
   String get language => 'اللغة';
 
   @override

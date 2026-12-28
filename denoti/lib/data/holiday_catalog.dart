@@ -225,7 +225,7 @@ final holidayCatalog = List<HolidayRule>.unmodifiable([
   _fixed(Holiday.hangulDay, 'KR', 10, 9),
   _confirmed(Holiday.tetTrungThu, 'VN', {2026: (9, 25), 2027: (9, 15)}),
   _fixed(Holiday.vietnamIndependence, 'VN', 9, 2),
-  _confirmed(Holiday.loyKrathong, 'TH', {2026: (11, 24)}),
+  _confirmed(Holiday.loyKrathong, 'TH', {2026: (11, 24), 2027: (11, 13)}),
 
   _fixed(Holiday.indiaRepublic, 'IN', 1, 26),
   _fixed(Holiday.indiaIndependence, 'IN', 8, 15),

@@ -315,6 +315,7 @@ void main() {
     Holiday.chuseok,
     Holiday.marineDay,
     Holiday.mountainDay,
+    Holiday.hangulDay,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -402,6 +403,20 @@ void main() {
       DateTime(2027, 5, 5),
       DateTime(2027, 5, 13),
     ),
+    (
+      'VN',
+      Holiday.vietnamIndependence,
+      Holiday.tetTrungThu,
+      DateTime(2027, 9, 9),
+      DateTime(2027, 9, 23),
+    ),
+    (
+      'TH',
+      Holiday.halloween,
+      Holiday.loyKrathong,
+      DateTime(2027, 11, 7),
+      DateTime(2027, 11, 21),
+    ),
   ]) {
     testWidgets(
       'Synced $region calendar changes from ${previous.name} to ${next.name} without syncing artwork',
@@ -475,11 +490,19 @@ void main() {
       await t.pumpWidget(Denoti(store: phone.store));
       await t.pumpAndSettle();
       expect(_scope(t).activePalette, same(holidayPalettes[Holiday.midAutumn]));
-      mac.store.setHolidayCalendarRegion('KR');
-      await mac.send(phone);
-      await t.pumpAndSettle();
-      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.chuseok]));
-      expect(_scope(t).holidaySchedule?.nextChange, DateTime.utc(2027, 9, 23));
+      for (final (region, holiday) in const [
+        ('KR', Holiday.chuseok),
+        ('VN', Holiday.tetTrungThu),
+      ]) {
+        mac.store.setHolidayCalendarRegion(region);
+        await mac.send(phone);
+        await t.pumpAndSettle();
+        expect(_scope(t).activePalette, same(holidayPalettes[holiday]));
+        expect(
+          _scope(t).holidaySchedule?.nextChange,
+          DateTime.utc(2027, 9, 23),
+        );
+      }
       expect(phone.store.themeKey, 'matcha');
       await phone.sync.prepare();
       expect(phone.records, isEmpty);

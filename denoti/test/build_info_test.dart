@@ -4,6 +4,7 @@ import 'package:denoti/build_info.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/main.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,39 @@ void main() {
         .trim();
     expect(fallbackBuildVersion, version);
   });
+
+  testWidgets(
+    'Arabic keeps the build number in reading order on both screens',
+    (t) async {
+      final store = JournalStore.memory()..setLanguage('ar');
+      addTearDown(store.close);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(390, 844);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(Denoti.launch(store: store));
+      await t.pumpAndSettle();
+      void checkVersion(String key) {
+        final label = _key(key);
+        expect(Directionality.of(t.element(label)), TextDirection.rtl);
+        final paragraph = t.renderObject<RenderParagraph>(label);
+        final start = paragraph.text.toPlainText().indexOf(buildVersion);
+        expect(start, greaterThanOrEqualTo(0));
+        double left(int offset) => paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: offset, extentOffset: offset + 1),
+            )
+            .single
+            .left;
+        expect(left(start), lessThan(left(start + buildVersion.length - 1)));
+      }
+
+      checkVersion('welcome-build');
+      await t.tap(find.byType(FilledButton));
+      await t.pumpAndSettle();
+      checkVersion('day-build');
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   Future<JournalStore> launch(WidgetTester t) async {
     const navigation = MethodChannel('app.denoti.journal/navigation');

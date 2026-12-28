@@ -1778,6 +1778,18 @@ class StringsPl extends Strings {
   String get holidaySongkran => 'Songkran';
 
   @override
+  String get holidayEidAlFitr => 'Święto Przerwania Postu';
+
+  @override
+  String get holidayEidAlAdha => 'Święto Ofiarowania';
+
+  @override
+  String get holidayDiwali => 'Diwali';
+
+  @override
+  String get holidayHoli => 'Holi';
+
+  @override
   String get language => 'Język';
 
   @override

@@ -1769,6 +1769,18 @@ class StringsUk extends Strings {
   String get holidaySongkran => 'Сонгкран';
 
   @override
+  String get holidayEidAlFitr => 'Ід аль-Фітр';
+
+  @override
+  String get holidayEidAlAdha => 'Ід аль-Адха';
+
+  @override
+  String get holidayDiwali => 'Дівалі';
+
+  @override
+  String get holidayHoli => 'Холі';
+
+  @override
   String get language => 'Мова';
 
   @override

@@ -1776,6 +1776,18 @@ class StringsRu extends Strings {
   String get holidaySongkran => 'Сонгкран';
 
   @override
+  String get holidayEidAlFitr => 'Ураза-байрам';
+
+  @override
+  String get holidayEidAlAdha => 'Курбан-байрам';
+
+  @override
+  String get holidayDiwali => 'Дивали';
+
+  @override
+  String get holidayHoli => 'Холи';
+
+  @override
   String get language => 'Язык';
 
   @override

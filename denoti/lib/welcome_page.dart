@@ -217,7 +217,7 @@ class _Scene extends StatelessWidget {
                 ),
               ),
               Text(
-                '${Strings.of(context).buildLabel} $buildVersion',
+                '${Strings.of(context).buildLabel} ${displayBuildVersion(context)}',
                 key: const ValueKey('welcome-build'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

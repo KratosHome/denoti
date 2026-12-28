@@ -14,4 +14,8 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.seollal: (region: 'KR', date: DateTime(2027, 2, 7)),
   Holiday.tet: (region: 'VN', date: DateTime(2027, 2, 6)),
   Holiday.songkran: (region: 'TH', date: DateTime(2027, 4, 13)),
+  Holiday.eidAlFitr: (region: 'AE', date: DateTime(2026, 3, 20)),
+  Holiday.eidAlAdha: (region: 'AE', date: DateTime(2026, 5, 27)),
+  Holiday.diwali: (region: 'IN', date: DateTime(2027, 10, 29)),
+  Holiday.holi: (region: 'IN', date: DateTime(2027, 3, 23)),
 };

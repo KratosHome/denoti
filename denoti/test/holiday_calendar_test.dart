@@ -11,6 +11,57 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Eid dates are regional and unavailable years are skipped', () {
+    final installed = holidayExamples.keys.toSet();
+    final emirates = calendar('AE', installed);
+    final india = calendar('IN', installed);
+    final turkey = calendar('TR', installed);
+    for (final (holiday, month, day, duration) in const [
+      (Holiday.eidAlFitr, 3, 9, 3),
+      (Holiday.eidAlAdha, 5, 16, 4),
+    ]) {
+      final date = holidayExamples[holiday]!.date;
+      expect(emirates.resolve(date).active, holiday);
+      expect(emirates.celebration(holiday, DateTime(2027)), isNull);
+      expect(
+        india.celebration(holiday, date),
+        DateTime.utc(2026, month, date.day + 1),
+      );
+      final start = DateTime(2027, month, day - 7);
+      expect(turkey.resolve(start).active, holiday);
+      expect(
+        turkey.resolve(start).nextChange,
+        DateTime.utc(2027, month, day + duration + 7),
+      );
+      expect(emirates.resolve(start).active, isNull);
+    }
+  });
+
+  test('Holi and Diwali yield to Easter and Halloween without a gap', () {
+    final india = calendar('IN', holidayExamples.keys.toSet());
+    for (final (holiday, month, day, next) in const [
+      (Holiday.holi, 3, 26, Holiday.easter),
+      (Holiday.diwali, 10, 30, Holiday.halloween),
+    ]) {
+      final date = holidayExamples[holiday]!.date;
+      final change = DateTime.utc(2027, month, day);
+      expect(
+        india.celebration(holiday, date),
+        DateTime.utc(2027, month, date.day),
+      );
+      expect(india.resolve(DateTime(2027, month, date.day - 7)), (
+        active: holiday,
+        next: next,
+        nextChange: change,
+      ));
+      expect(
+        india.resolve(DateTime(2027, month, day - 1, 23, 59)).active,
+        holiday,
+      );
+      expect(india.resolve(change).active, next);
+    }
+  });
+
   test('Regional New Year themes hand over to the nearest holiday', () {
     final installed = holidayExamples.keys.toSet();
     for (final (holiday, handover) in const [

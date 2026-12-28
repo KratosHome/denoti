@@ -1778,6 +1778,18 @@ class StringsId extends Strings {
   String get holidaySongkran => 'Songkran';
 
   @override
+  String get holidayEidAlFitr => 'Idulfitri';
+
+  @override
+  String get holidayEidAlAdha => 'Iduladha';
+
+  @override
+  String get holidayDiwali => 'Diwali';
+
+  @override
+  String get holidayHoli => 'Holi';
+
+  @override
   String get language => 'Bahasa';
 
   @override

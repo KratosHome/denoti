@@ -1773,6 +1773,18 @@ class StringsHi extends Strings {
   String get holidaySongkran => 'सोंगक्रान';
 
   @override
+  String get holidayEidAlFitr => 'ईद-उल-फ़ित्र';
+
+  @override
+  String get holidayEidAlAdha => 'ईद-उल-अज़हा';
+
+  @override
+  String get holidayDiwali => 'दिवाली';
+
+  @override
+  String get holidayHoli => 'होली';
+
+  @override
   String get language => 'भाषा';
 
   @override

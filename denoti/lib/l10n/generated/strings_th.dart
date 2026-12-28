@@ -1758,6 +1758,18 @@ class StringsTh extends Strings {
   String get holidaySongkran => 'สงกรานต์';
 
   @override
+  String get holidayEidAlFitr => 'วันอีดิ้ลฟิตริ';
+
+  @override
+  String get holidayEidAlAdha => 'วันอีดิ้ลอัฎฮา';
+
+  @override
+  String get holidayDiwali => 'เทศกาลดิวาลี';
+
+  @override
+  String get holidayHoli => 'เทศกาลโฮลี';
+
+  @override
   String get language => 'ภาษา';
 
   @override

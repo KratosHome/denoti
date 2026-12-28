@@ -129,6 +129,10 @@ void main() {
         (Holiday.seollal, 'Соллаль'),
         (Holiday.tet, 'Тет'),
         (Holiday.songkran, 'Сонгкран'),
+        (Holiday.eidAlFitr, 'Ід аль-Фітр'),
+        (Holiday.eidAlAdha, 'Ід аль-Адха'),
+        (Holiday.diwali, 'Дівалі'),
+        (Holiday.holi, 'Холі'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);

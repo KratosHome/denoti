@@ -290,6 +290,8 @@ void main() {
     Holiday.ukraineIndependence,
     Holiday.saintNicholas,
     Holiday.songkran,
+    Holiday.eidAlFitr,
+    Holiday.eidAlAdha,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -326,6 +328,39 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'India switches from regional to shared themes without syncing transient art',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('porcelain')
+        ..setHolidayCalendarRegion('IN')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 3, 23);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      for (final (month, day, holiday) in const [
+        (3, 23, Holiday.holi),
+        (3, 26, Holiday.easter),
+        (4, 5, null),
+        (10, 29, Holiday.diwali),
+        (10, 30, Holiday.halloween),
+        (11, 8, null),
+      ]) {
+        await _changeClock(t, DateTime(2027, month, day));
+        expect(
+          _scope(t).activePalette,
+          same(holidayPalettes[holiday] ?? AppTheme.porcelain),
+        );
+        expect(_scope(t).selected, AppTheme.porcelain);
+      }
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'Synced lunar calendars change the active art without replacing the base',

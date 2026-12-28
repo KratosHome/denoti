@@ -1785,6 +1785,18 @@ class StringsFr extends Strings {
   String get holidaySongkran => 'Songkran';
 
   @override
+  String get holidayEidAlFitr => 'Aïd el-Fitr';
+
+  @override
+  String get holidayEidAlAdha => 'Aïd el-Adha';
+
+  @override
+  String get holidayDiwali => 'Diwali';
+
+  @override
+  String get holidayHoli => 'Holi';
+
+  @override
   String get language => 'Langue';
 
   @override

@@ -684,7 +684,7 @@ class _DayPageState extends State<DayPage> {
     final palette = context.palette;
 
     final buildLabel = Text(
-      '${s.buildLabel} $buildVersion',
+      '${s.buildLabel} ${displayBuildVersion(context)}',
       key: const ValueKey('day-build'),
       style: TextStyle(
         color: MediaQuery.sizeOf(context).width < 370

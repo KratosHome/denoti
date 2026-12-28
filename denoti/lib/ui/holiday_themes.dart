@@ -26,6 +26,10 @@ extension HolidayLabel on Holiday {
     Holiday.seollal => s.holidaySeollal,
     Holiday.tet => s.holidayTet,
     Holiday.songkran => s.holidaySongkran,
+    Holiday.eidAlFitr => s.holidayEidAlFitr,
+    Holiday.eidAlAdha => s.holidayEidAlAdha,
+    Holiday.diwali => s.holidayDiwali,
+    Holiday.holi => s.holidayHoli,
     // Add the translated name alongside each newly registered palette.
     _ => s.holidayCatalog,
   };

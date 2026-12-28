@@ -1755,6 +1755,18 @@ class StringsAr extends Strings {
   String get holidaySongkran => 'سونغكران';
 
   @override
+  String get holidayEidAlFitr => 'عيد الفطر';
+
+  @override
+  String get holidayEidAlAdha => 'عيد الأضحى';
+
+  @override
+  String get holidayDiwali => 'ديوالي';
+
+  @override
+  String get holidayHoli => 'هولي';
+
+  @override
   String get language => 'اللغة';
 
   @override

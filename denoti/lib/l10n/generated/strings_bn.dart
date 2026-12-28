@@ -1770,6 +1770,18 @@ class StringsBn extends Strings {
   String get holidaySongkran => 'সংক্রান';
 
   @override
+  String get holidayEidAlFitr => 'ঈদুল ফিতর';
+
+  @override
+  String get holidayEidAlAdha => 'ঈদুল আজহা';
+
+  @override
+  String get holidayDiwali => 'দীপাবলি';
+
+  @override
+  String get holidayHoli => 'হোলি';
+
+  @override
   String get language => 'ভাষা';
 
   @override

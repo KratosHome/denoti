@@ -3370,6 +3370,30 @@ abstract class Strings {
   /// **'Songkran'**
   String get holidaySongkran;
 
+  /// No description provided for @holidayEidAlFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get holidayEidAlFitr;
+
+  /// No description provided for @holidayEidAlAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get holidayEidAlAdha;
+
+  /// No description provided for @holidayDiwali.
+  ///
+  /// In en, this message translates to:
+  /// **'Diwali'**
+  String get holidayDiwali;
+
+  /// No description provided for @holidayHoli.
+  ///
+  /// In en, this message translates to:
+  /// **'Holi'**
+  String get holidayHoli;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

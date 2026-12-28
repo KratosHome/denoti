@@ -1830,6 +1830,18 @@ class StringsEs extends Strings {
   String get holidayFerragosto => 'Ferragosto';
 
   @override
+  String get holidayThreeKings => 'Día de Reyes';
+
+  @override
+  String get holidaySpainNationalDay => 'Fiesta Nacional de España';
+
+  @override
+  String get holidayPortugalFreedom => 'Día de la Libertad';
+
+  @override
+  String get holidayPortugalDay => 'Día de Portugal';
+
+  @override
   String get language => 'Idioma';
 
   @override

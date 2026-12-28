@@ -1823,6 +1823,18 @@ class StringsId extends Strings {
   String get holidayFerragosto => 'Ferragosto';
 
   @override
+  String get holidayThreeKings => 'Hari Tiga Raja';
+
+  @override
+  String get holidaySpainNationalDay => 'Hari Nasional Spanyol';
+
+  @override
+  String get holidayPortugalFreedom => 'Hari Kebebasan';
+
+  @override
+  String get holidayPortugalDay => 'Hari Portugal';
+
+  @override
   String get language => 'Bahasa';
 
   @override

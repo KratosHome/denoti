@@ -1814,6 +1814,18 @@ class StringsUk extends Strings {
   String get holidayFerragosto => 'Феррагосто';
 
   @override
+  String get holidayThreeKings => 'День трьох королів';
+
+  @override
+  String get holidaySpainNationalDay => 'Національне свято Іспанії';
+
+  @override
+  String get holidayPortugalFreedom => 'День свободи';
+
+  @override
+  String get holidayPortugalDay => 'День Португалії';
+
+  @override
   String get language => 'Мова';
 
   @override

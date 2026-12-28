@@ -1815,6 +1815,18 @@ class StringsBn extends Strings {
   String get holidayFerragosto => 'ফেররাগোস্তো';
 
   @override
+  String get holidayThreeKings => 'তিন রাজার উৎসব';
+
+  @override
+  String get holidaySpainNationalDay => 'স্পেনের জাতীয় দিবস';
+
+  @override
+  String get holidayPortugalFreedom => 'মুক্তি দিবস';
+
+  @override
+  String get holidayPortugalDay => 'পর্তুগাল দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

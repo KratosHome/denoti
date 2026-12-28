@@ -11,6 +11,40 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Freedom Day takes over from Easter only in Portugal', () {
+    final installed = holidayExamples.keys.toSet();
+    final pt = calendar('PT', installed);
+    final es = calendar('ES', installed);
+    final handover = DateTime.utc(2025, 4, 23);
+    expect(pt.resolve(DateTime(2025, 4, 22)), (
+      active: Holiday.easter,
+      next: Holiday.portugalFreedom,
+      nextChange: handover,
+    ));
+    expect(pt.resolve(handover), (
+      active: Holiday.portugalFreedom,
+      next: null,
+      nextChange: DateTime.utc(2025, 5, 3),
+    ));
+    expect(es.resolve(handover).active, Holiday.easter);
+  });
+
+  test('Spain and Portugal keep their own holidays in the picker', () {
+    final installed = holidayExamples.keys.toSet();
+    final es = calendar('ES', installed);
+    final pt = calendar('PT', installed);
+    final december = DateTime(2026, 12, 30);
+    for (final (holiday, local, other, date) in [
+      (Holiday.threeKings, es, pt, DateTime.utc(2027, 1, 6)),
+      (Holiday.spainNationalDay, es, pt, DateTime.utc(2027, 10, 12)),
+      (Holiday.portugalFreedom, pt, es, DateTime.utc(2027, 4, 25)),
+      (Holiday.portugalDay, pt, es, DateTime.utc(2027, 6, 10)),
+    ]) {
+      expect(local.celebration(holiday, december), date);
+      expect(other.celebration(holiday, december), isNull);
+    }
+  });
+
   test('Polish Independence Day takes over from Halloween only in Poland', () {
     final installed = holidayExamples.keys.toSet();
     final pl = calendar('PL', installed);
@@ -373,11 +407,19 @@ void main() {
         ));
       }
       expect(christmas.resolve(DateTime(2027, 1, 2)).active, isNull);
-      expect(calendar('ES').resolve(DateTime(2026, 12, 30)), (
+      final spain = calendar('ES', holidayExamples.keys.toSet());
+      expect(spain.resolve(DateTime(2026, 12, 30)), (
         active: Holiday.christmas,
         nextChange: DateTime.utc(2026, 12, 31),
         next: Holiday.threeKings,
       ));
+      for (final day in [DateTime(2026, 12, 31), DateTime(2027, 1, 13)]) {
+        expect(spain.resolve(day), (
+          active: Holiday.threeKings,
+          nextChange: DateTime.utc(2027, 1, 14),
+          next: null,
+        ));
+      }
     },
   );
 

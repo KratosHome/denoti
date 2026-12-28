@@ -1800,6 +1800,18 @@ class StringsAr extends Strings {
   String get holidayFerragosto => 'فيراغوستو';
 
   @override
+  String get holidayThreeKings => 'عيد الملوك الثلاثة';
+
+  @override
+  String get holidaySpainNationalDay => 'العيد الوطني الإسباني';
+
+  @override
+  String get holidayPortugalFreedom => 'يوم الحرية';
+
+  @override
+  String get holidayPortugalDay => 'يوم البرتغال';
+
+  @override
   String get language => 'اللغة';
 
   @override

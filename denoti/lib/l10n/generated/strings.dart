@@ -3460,6 +3460,30 @@ abstract class Strings {
   /// **'Ferragosto'**
   String get holidayFerragosto;
 
+  /// No description provided for @holidayThreeKings.
+  ///
+  /// In en, this message translates to:
+  /// **'Three Kings Day'**
+  String get holidayThreeKings;
+
+  /// No description provided for @holidaySpainNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'National Day of Spain'**
+  String get holidaySpainNationalDay;
+
+  /// No description provided for @holidayPortugalFreedom.
+  ///
+  /// In en, this message translates to:
+  /// **'Freedom Day'**
+  String get holidayPortugalFreedom;
+
+  /// No description provided for @holidayPortugalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Portugal Day'**
+  String get holidayPortugalDay;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

@@ -1823,6 +1823,18 @@ class StringsPl extends Strings {
   String get holidayFerragosto => 'Ferragosto';
 
   @override
+  String get holidayThreeKings => 'Święto Trzech Króli';
+
+  @override
+  String get holidaySpainNationalDay => 'Święto Narodowe Hiszpanii';
+
+  @override
+  String get holidayPortugalFreedom => 'Dzień Wolności';
+
+  @override
+  String get holidayPortugalDay => 'Dzień Portugalii';
+
+  @override
   String get language => 'Język';
 
   @override

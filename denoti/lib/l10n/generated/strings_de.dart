@@ -1833,6 +1833,18 @@ class StringsDe extends Strings {
   String get holidayFerragosto => 'Ferragosto';
 
   @override
+  String get holidayThreeKings => 'Heilige Drei Könige';
+
+  @override
+  String get holidaySpainNationalDay => 'Spanischer Nationalfeiertag';
+
+  @override
+  String get holidayPortugalFreedom => 'Tag der Freiheit';
+
+  @override
+  String get holidayPortugalDay => 'Portugal-Tag';
+
+  @override
   String get language => 'Sprache';
 
   @override

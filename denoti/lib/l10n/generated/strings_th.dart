@@ -1803,6 +1803,18 @@ class StringsTh extends Strings {
   String get holidayFerragosto => 'แฟร์ราโกสโต';
 
   @override
+  String get holidayThreeKings => 'วันสามกษัตริย์';
+
+  @override
+  String get holidaySpainNationalDay => 'วันชาติสเปน';
+
+  @override
+  String get holidayPortugalFreedom => 'วันเสรีภาพ';
+
+  @override
+  String get holidayPortugalDay => 'วันโปรตุเกส';
+
+  @override
   String get language => 'ภาษา';
 
   @override

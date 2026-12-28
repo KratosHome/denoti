@@ -305,6 +305,9 @@ void main() {
     Holiday.polandConstitution,
     Holiday.italyRepublic,
     Holiday.ferragosto,
+    Holiday.spainNationalDay,
+    Holiday.portugalFreedom,
+    Holiday.portugalDay,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -356,6 +359,13 @@ void main() {
       Holiday.polandIndependence,
       DateTime(2027, 11, 6),
       DateTime(2027, 11, 19),
+    ),
+    (
+      'ES',
+      Holiday.christmas,
+      Holiday.threeKings,
+      DateTime(2026, 12, 31),
+      DateTime(2027, 1, 14),
     ),
   ]) {
     testWidgets(

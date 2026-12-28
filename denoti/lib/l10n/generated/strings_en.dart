@@ -1815,6 +1815,18 @@ class StringsEn extends Strings {
   String get holidayFerragosto => 'Ferragosto';
 
   @override
+  String get holidayThreeKings => 'Three Kings Day';
+
+  @override
+  String get holidaySpainNationalDay => 'National Day of Spain';
+
+  @override
+  String get holidayPortugalFreedom => 'Freedom Day';
+
+  @override
+  String get holidayPortugalDay => 'Portugal Day';
+
+  @override
   String get language => 'Language';
 
   @override

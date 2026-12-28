@@ -1812,6 +1812,18 @@ class StringsTr extends Strings {
   String get holidayFerragosto => 'Ferragosto';
 
   @override
+  String get holidayThreeKings => 'Üç Kral Günü';
+
+  @override
+  String get holidaySpainNationalDay => 'İspanya Ulusal Bayramı';
+
+  @override
+  String get holidayPortugalFreedom => 'Özgürlük Günü';
+
+  @override
+  String get holidayPortugalDay => 'Portekiz Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

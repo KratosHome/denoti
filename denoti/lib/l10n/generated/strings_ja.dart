@@ -1924,6 +1924,18 @@ class StringsJa extends Strings {
   String get holidayLoyKrathong => 'ロイクラトン';
 
   @override
+  String get holidayIndiaRepublic => 'インド共和国記念日';
+
+  @override
+  String get holidayIndiaIndependence => 'インド独立記念日';
+
+  @override
+  String get holidayDurgaPuja => 'ドゥルガー・プージャー';
+
+  @override
+  String get holidayBengaliNewYear => 'ベンガル新年';
+
+  @override
   String get language => '言語';
 
   @override

@@ -64,6 +64,10 @@ void main() {
         holidayPalettes[Holiday.tetTrungThu]!: 512,
         holidayPalettes[Holiday.vietnamIndependence]!: 511,
         holidayPalettes[Holiday.loyKrathong]!: 511,
+        holidayPalettes[Holiday.indiaRepublic]!: 512,
+        holidayPalettes[Holiday.indiaIndependence]!: 511,
+        holidayPalettes[Holiday.durgaPuja]!: 511,
+        holidayPalettes[Holiday.bengaliNewYear]!: 512,
       };
       for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
         for (final path in [theme.welcomeAsset, theme.headerAsset]) {

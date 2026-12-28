@@ -12,6 +12,87 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
 
 void main() {
   test(
+    'West Bengal shares Indian national holidays but has its own New Year',
+    () {
+      final installed = holidayExamples.keys.toSet();
+      final india = calendar('IN', installed);
+      final bengal = calendar('IN-WB', installed);
+      final bangladesh = calendar('BD', installed);
+      for (final holiday in [
+        Holiday.indiaRepublic,
+        Holiday.indiaIndependence,
+      ]) {
+        final date = holidayExamples[holiday]!.date;
+        expect(india.resolve(date).active, holiday);
+        expect(bengal.resolve(date).active, holiday);
+        expect(bangladesh.celebration(holiday, date), isNull);
+      }
+      const newYear = Holiday.bengaliNewYear;
+      final from = DateTime(2027);
+      expect(india.celebration(newYear, from), isNull);
+      expect(bangladesh.celebration(newYear, from), DateTime.utc(2027, 4, 14));
+      expect(bengal.celebration(newYear, from), DateTime.utc(2027, 4, 15));
+      expect(bengal.celebration(newYear, DateTime(2028)), isNull);
+      expect(
+        bangladesh.celebration(newYear, DateTime(2028)),
+        DateTime.utc(2028, 4, 14),
+      );
+      for (final (local, first) in [(bangladesh, 7), (bengal, 8)]) {
+        expect(local.resolve(DateTime(2027, 4, first - 1)).active, isNull);
+        expect(local.resolve(DateTime(2027, 4, first)), (
+          active: newYear,
+          next: null,
+          nextChange: DateTime.utc(2027, 4, first + 15),
+        ));
+      }
+    },
+  );
+
+  test('Durga Puja yields to Halloween on different days in 2026', () {
+    final installed = holidayExamples.keys.toSet();
+    for (final (region, day) in const [('IN', 25), ('BD', 26)]) {
+      final local = calendar(region, installed);
+      expect(local.resolve(DateTime(2026, 10, day - 1, 23, 59)), (
+        active: Holiday.durgaPuja,
+        next: Holiday.halloween,
+        nextChange: DateTime.utc(2026, 10, day),
+      ));
+      expect(local.resolve(DateTime(2026, 10, day)).active, Holiday.halloween);
+    }
+  });
+
+  test(
+    'Durga Puja ends a week after the last local celebration day in 2027',
+    () {
+      final installed = holidayExamples.keys.toSet();
+      for (final (region, day2026, day2027, last) in const [
+        ('IN', 19, 7, 7),
+        ('IN-WB', 19, 7, 7),
+        ('BD', 20, 9, 10),
+      ]) {
+        final local = calendar(region, installed);
+        const holiday = Holiday.durgaPuja;
+        expect(
+          local.celebration(holiday, DateTime(2026)),
+          DateTime.utc(2026, 10, day2026),
+        );
+        expect(
+          local.celebration(holiday, DateTime(2027)),
+          DateTime.utc(2027, 10, day2027),
+        );
+        expect(local.celebration(holiday, DateTime(2028)), isNull);
+        expect(local.resolve(DateTime(2027, 10, day2027 - 7)).active, holiday);
+        expect(local.resolve(DateTime(2027, 10, last + 7, 23, 59)), (
+          active: holiday,
+          next: null,
+          nextChange: DateTime.utc(2027, 10, last + 8),
+        ));
+        expect(local.resolve(DateTime(2027, 10, last + 8)).active, isNull);
+      }
+    },
+  );
+
+  test(
     'Vietnam switches between its September themes only when they overlap',
     () {
       final vn = calendar('VN', holidayExamples.keys.toSet());

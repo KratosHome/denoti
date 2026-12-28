@@ -1987,6 +1987,18 @@ class StringsTh extends Strings {
   String get holidayLoyKrathong => 'ลอยกระทง';
 
   @override
+  String get holidayIndiaRepublic => 'วันสาธารณรัฐอินเดีย';
+
+  @override
+  String get holidayIndiaIndependence => 'วันเอกราชอินเดีย';
+
+  @override
+  String get holidayDurgaPuja => 'เทศกาลทุรคาบูชา';
+
+  @override
+  String get holidayBengaliNewYear => 'วันปีใหม่เบงกาลี';
+
+  @override
   String get language => 'ภาษา';
 
   @override

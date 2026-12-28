@@ -3802,6 +3802,30 @@ abstract class Strings {
   /// **'Loy Krathong'**
   String get holidayLoyKrathong;
 
+  /// No description provided for @holidayIndiaRepublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Indian Republic Day'**
+  String get holidayIndiaRepublic;
+
+  /// No description provided for @holidayIndiaIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Indian Independence Day'**
+  String get holidayIndiaIndependence;
+
+  /// No description provided for @holidayDurgaPuja.
+  ///
+  /// In en, this message translates to:
+  /// **'Durga Puja'**
+  String get holidayDurgaPuja;
+
+  /// No description provided for @holidayBengaliNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Bengali New Year'**
+  String get holidayBengaliNewYear;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

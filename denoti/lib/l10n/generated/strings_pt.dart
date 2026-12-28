@@ -2009,6 +2009,18 @@ class StringsPt extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Dia da República da Índia';
+
+  @override
+  String get holidayIndiaIndependence => 'Dia da Independência da Índia';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Ano Novo bengali';
+
+  @override
   String get language => 'Idioma';
 
   @override

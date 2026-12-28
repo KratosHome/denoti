@@ -2005,6 +2005,18 @@ class StringsRu extends Strings {
   String get holidayLoyKrathong => 'Лой Кратонг';
 
   @override
+  String get holidayIndiaRepublic => 'День Республики Индия';
+
+  @override
+  String get holidayIndiaIndependence => 'День независимости Индии';
+
+  @override
+  String get holidayDurgaPuja => 'Дурга-пуджа';
+
+  @override
+  String get holidayBengaliNewYear => 'Бенгальский Новый год';
+
+  @override
   String get language => 'Язык';
 
   @override

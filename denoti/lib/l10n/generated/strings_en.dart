@@ -1999,6 +1999,18 @@ class StringsEn extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Indian Republic Day';
+
+  @override
+  String get holidayIndiaIndependence => 'Indian Independence Day';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Bengali New Year';
+
+  @override
   String get language => 'Language';
 
   @override

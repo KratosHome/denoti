@@ -2007,6 +2007,18 @@ class StringsId extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Hari Republik India';
+
+  @override
+  String get holidayIndiaIndependence => 'Hari Kemerdekaan India';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Tahun Baru Bengali';
+
+  @override
   String get language => 'Bahasa';
 
   @override

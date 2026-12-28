@@ -1996,6 +1996,18 @@ class StringsTr extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Hindistan Cumhuriyet Bayramı';
+
+  @override
+  String get holidayIndiaIndependence => 'Hindistan Bağımsızlık Günü';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Bengal Yeni Yılı';
+
+  @override
   String get language => 'Dil';
 
   @override

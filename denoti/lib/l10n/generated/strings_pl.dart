@@ -2007,6 +2007,18 @@ class StringsPl extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Dzień Republiki Indii';
+
+  @override
+  String get holidayIndiaIndependence => 'Dzień Niepodległości Indii';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Pudźa';
+
+  @override
+  String get holidayBengaliNewYear => 'Bengalski Nowy Rok';
+
+  @override
   String get language => 'Język';
 
   @override

@@ -1897,6 +1897,18 @@ class StringsZh extends Strings {
   String get holidayLoyKrathong => '水灯节';
 
   @override
+  String get holidayIndiaRepublic => '印度共和国日';
+
+  @override
+  String get holidayIndiaIndependence => '印度独立日';
+
+  @override
+  String get holidayDurgaPuja => '杜尔迦女神节';
+
+  @override
+  String get holidayBengaliNewYear => '孟加拉新年';
+
+  @override
   String get language => '语言';
 
   @override

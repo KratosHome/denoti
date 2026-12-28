@@ -1984,6 +1984,18 @@ class StringsAr extends Strings {
   String get holidayLoyKrathong => 'لوي كراثونغ';
 
   @override
+  String get holidayIndiaRepublic => 'يوم الجمهورية الهندية';
+
+  @override
+  String get holidayIndiaIndependence => 'عيد استقلال الهند';
+
+  @override
+  String get holidayDurgaPuja => 'دورغا بوجا';
+
+  @override
+  String get holidayBengaliNewYear => 'رأس السنة البنغالية';
+
+  @override
   String get language => 'اللغة';
 
   @override

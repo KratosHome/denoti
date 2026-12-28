@@ -2001,6 +2001,18 @@ class StringsVi extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Ngày Cộng hòa Ấn Độ';
+
+  @override
+  String get holidayIndiaIndependence => 'Ngày Độc lập Ấn Độ';
+
+  @override
+  String get holidayDurgaPuja => 'Lễ hội Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Tết Bengal';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

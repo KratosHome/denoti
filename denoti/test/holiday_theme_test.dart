@@ -316,6 +316,10 @@ void main() {
     Holiday.marineDay,
     Holiday.mountainDay,
     Holiday.hangulDay,
+    Holiday.indiaRepublic,
+    Holiday.indiaIndependence,
+    Holiday.durgaPuja,
+    Holiday.bengaliNewYear,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -443,6 +447,38 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'A synced change to West Bengal moves New Year without changing the base',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('BD')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 4, 7, 23, 59);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      final newYear = holidayPalettes[Holiday.bengaliNewYear]!;
+      expect(_scope(t).activePalette, same(newYear));
+      mac.store.setHolidayCalendarRegion('IN-WB');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      expect(_scope(t).holidaySchedule?.nextChange, DateTime.utc(2027, 4, 8));
+      await _changeClock(t, DateTime(2027, 4, 8));
+      expect(_scope(t).activePalette, same(newYear));
+      await _changeClock(t, DateTime(2027, 4, 23));
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      expect(phone.store.holidayCalendarRegion, 'IN-WB');
+      expect(phone.store.holidayThemesEnabled, isTrue);
+      expect(phone.store.themeKey, 'matcha');
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'India switches from regional to shared themes without syncing transient art',

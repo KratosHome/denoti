@@ -2018,6 +2018,18 @@ class StringsDe extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Tag der Republik Indien';
+
+  @override
+  String get holidayIndiaIndependence => 'Unabhängigkeitstag Indiens';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Bengalisches Neujahr';
+
+  @override
   String get language => 'Sprache';
 
   @override

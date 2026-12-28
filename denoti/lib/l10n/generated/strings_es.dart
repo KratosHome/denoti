@@ -2015,6 +2015,18 @@ class StringsEs extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Día de la República de la India';
+
+  @override
+  String get holidayIndiaIndependence => 'Día de la Independencia de la India';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Año Nuevo bengalí';
+
+  @override
   String get language => 'Idioma';
 
   @override

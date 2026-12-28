@@ -2000,6 +2000,18 @@ class StringsBn extends Strings {
   String get holidayLoyKrathong => 'লয় ক্রাথং';
 
   @override
+  String get holidayIndiaRepublic => 'ভারতের প্রজাতন্ত্র দিবস';
+
+  @override
+  String get holidayIndiaIndependence => 'ভারতের স্বাধীনতা দিবস';
+
+  @override
+  String get holidayDurgaPuja => 'দুর্গাপূজা';
+
+  @override
+  String get holidayBengaliNewYear => 'বাংলা নববর্ষ';
+
+  @override
   String get language => 'ভাষা';
 
   @override

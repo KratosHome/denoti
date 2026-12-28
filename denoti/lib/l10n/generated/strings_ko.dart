@@ -1925,6 +1925,18 @@ class StringsKo extends Strings {
   String get holidayLoyKrathong => '러이끄라통';
 
   @override
+  String get holidayIndiaRepublic => '인도 공화국의 날';
+
+  @override
+  String get holidayIndiaIndependence => '인도 독립기념일';
+
+  @override
+  String get holidayDurgaPuja => '두르가 푸자';
+
+  @override
+  String get holidayBengaliNewYear => '벵골 설날';
+
+  @override
   String get language => '언어';
 
   @override

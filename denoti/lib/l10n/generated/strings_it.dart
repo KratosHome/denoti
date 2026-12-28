@@ -2017,6 +2017,18 @@ class StringsIt extends Strings {
   String get holidayLoyKrathong => 'Loy Krathong';
 
   @override
+  String get holidayIndiaRepublic => 'Festa della Repubblica indiana';
+
+  @override
+  String get holidayIndiaIndependence => 'Festa dell’indipendenza dell’India';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Capodanno bengalese';
+
+  @override
   String get language => 'Lingua';
 
   @override

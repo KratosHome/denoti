@@ -323,6 +323,8 @@ void main() {
     Holiday.nyepi,
     Holiday.waisak,
     Holiday.indonesiaIndependence,
+    Holiday.uaeUnion,
+    Holiday.turkeyChildren,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -451,6 +453,20 @@ void main() {
       Holiday.easter,
       DateTime(2027, 3, 27),
       DateTime(2027, 4, 5),
+    ),
+    (
+      'EG',
+      Holiday.easter,
+      Holiday.shamElNessim,
+      DateTime(2027, 5, 3),
+      DateTime(2027, 5, 11),
+    ),
+    (
+      'TR',
+      Holiday.turkeyRepublic,
+      Holiday.halloween,
+      DateTime(2027, 10, 30),
+      DateTime(2027, 11, 8),
     ),
   ]) {
     testWidgets(

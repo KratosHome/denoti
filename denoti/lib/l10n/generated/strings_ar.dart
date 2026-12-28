@@ -2008,6 +2008,18 @@ class StringsAr extends Strings {
   String get holidayBangladeshIndependence => 'عيد استقلال بنغلاديش';
 
   @override
+  String get holidayUaeUnion => 'عيد الاتحاد الإماراتي';
+
+  @override
+  String get holidayShamElNessim => 'شم النسيم';
+
+  @override
+  String get holidayTurkeyChildren => 'عيد السيادة الوطنية والطفل';
+
+  @override
+  String get holidayTurkeyRepublic => 'عيد الجمهورية التركية';
+
+  @override
   String get language => 'اللغة';
 
   @override

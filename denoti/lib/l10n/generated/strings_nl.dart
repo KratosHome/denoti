@@ -2039,6 +2039,19 @@ class StringsNl extends Strings {
       'Onafhankelijkheidsdag van Bangladesh';
 
   @override
+  String get holidayUaeUnion => 'Dag van de Unie van de VAE';
+
+  @override
+  String get holidayShamElNessim => 'Sham el-Nessim';
+
+  @override
+  String get holidayTurkeyChildren =>
+      'Dag van de Nationale Soevereiniteit en het Kind';
+
+  @override
+  String get holidayTurkeyRepublic => 'Dag van de Turkse Republiek';
+
+  @override
   String get language => 'Taal';
 
   @override

@@ -282,13 +282,9 @@ class _Feature extends StatelessWidget {
       color: sky,
       clipBehavior: Clip.antiAlias,
       borderRadius: BorderRadius.circular(18),
-      child: Ink(
-        decoration: BoxDecoration(
-          image: p.headerDecoration(
-            alignment: AlignmentDirectional.centerEnd,
-            matchTextDirection: true,
-          ),
-        ),
+      child: p.directionalHeader(
+        context,
+        alignment: AlignmentDirectional.centerEnd,
         child: Ink(
           decoration: BoxDecoration(
             gradient: LinearGradient(

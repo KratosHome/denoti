@@ -2032,6 +2032,18 @@ class StringsPl extends Strings {
       'Dzień Niepodległości Bangladeszu';
 
   @override
+  String get holidayUaeUnion => 'Dzień Unii ZEA';
+
+  @override
+  String get holidayShamElNessim => 'Szam el-Nesim';
+
+  @override
+  String get holidayTurkeyChildren => 'Dzień Suwerenności Narodowej i Dziecka';
+
+  @override
+  String get holidayTurkeyRepublic => 'Dzień Republiki Turcji';
+
+  @override
   String get language => 'Język';
 
   @override

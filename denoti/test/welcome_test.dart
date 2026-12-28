@@ -88,6 +88,62 @@ void main() {
     });
   }
 
+  testWidgets('Arabic welcome keeps the sync disclosure above Start', (
+    t,
+  ) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    t.view.padding = t.view.viewPadding = const FakeViewPadding(
+      top: 47,
+      bottom: 34,
+    );
+    addTearDown(t.view.reset);
+    final store = JournalStore.memory()..setLanguage('ar');
+    addTearDown(store.close);
+    await t.pumpWidget(
+      Denoti.launch(
+        store: store,
+        activePalette: holidayPalettes[Holiday.uaeUnion]!,
+      ),
+    );
+    await t.pumpAndSettle();
+    final s = Strings.of(t.element(find.byType(Scaffold)));
+    final detail = find.text('${s.syncDetail}\n${s.syncPrivacy}');
+    expect(
+      t.getRect(detail).bottom,
+      lessThan(t.getRect(find.byType(FilledButton)).top - 18),
+    );
+    expect(find.text(s.start).hitTestable(), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  for (final holiday in [
+    Holiday.uaeUnion,
+    Holiday.turkeyChildren,
+    Holiday.turkeyRepublic,
+  ]) {
+    testWidgets(
+      'Arabic day preserves the orientation of ${holiday.name} artwork',
+      (t) async {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = const Size(390, 844);
+        addTearDown(t.view.reset);
+        final store = JournalStore.memory()
+          ..setLanguage('ar')
+          ..markStarted();
+        addTearDown(store.close);
+        final palette = holidayPalettes[holiday]!;
+        await t.pumpWidget(Denoti(store: store, activePalette: palette));
+        await t.pumpAndSettle();
+        final flag = find.image(AssetImage(palette.headerAsset));
+        expect(Directionality.of(t.element(flag)), TextDirection.rtl);
+        expect(t.widget<Image>(flag).matchTextDirection, isFalse);
+        expect(t.getCenter(flag).dx, lessThan(195));
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
   for (final (language, size, holiday) in [
     ('ar', const Size(780, 520), Holiday.canadaDay),
     ('en', const Size(900, 510), Holiday.usIndependence),

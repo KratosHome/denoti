@@ -2025,6 +2025,18 @@ class StringsVi extends Strings {
   String get holidayBangladeshIndependence => 'Ngày Độc lập Bangladesh';
 
   @override
+  String get holidayUaeUnion => 'Ngày Liên bang UAE';
+
+  @override
+  String get holidayShamElNessim => 'Lễ Sham El-Nessim';
+
+  @override
+  String get holidayTurkeyChildren => 'Ngày Chủ quyền Quốc gia và Thiếu nhi';
+
+  @override
+  String get holidayTurkeyRepublic => 'Ngày Cộng hòa Thổ Nhĩ Kỳ';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

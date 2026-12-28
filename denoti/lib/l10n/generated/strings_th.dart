@@ -2011,6 +2011,18 @@ class StringsTh extends Strings {
   String get holidayBangladeshIndependence => 'วันเอกราชบังกลาเทศ';
 
   @override
+  String get holidayUaeUnion => 'วันสหภาพสหรัฐอาหรับเอมิเรตส์';
+
+  @override
+  String get holidayShamElNessim => 'ชาม เอล-เนสซิม';
+
+  @override
+  String get holidayTurkeyChildren => 'วันอธิปไตยแห่งชาติและวันเด็ก';
+
+  @override
+  String get holidayTurkeyRepublic => 'วันสาธารณรัฐตุรกี';
+
+  @override
   String get language => 'ภาษา';
 
   @override

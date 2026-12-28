@@ -341,9 +341,9 @@ class StorageBanner extends StatelessWidget {
                 child: FractionallySizedBox(
                   alignment: AlignmentDirectional.centerEnd,
                   widthFactor: .65,
-                  child: context.palette.headerImage(
+                  child: context.palette.directionalHeader(
+                    context,
                     alignment: const Alignment(.5, -.1),
-                    matchTextDirection: true,
                   ),
                 ),
               ),

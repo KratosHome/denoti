@@ -2020,6 +2020,18 @@ class StringsTr extends Strings {
   String get holidayBangladeshIndependence => 'Bangladeş Bağımsızlık Günü';
 
   @override
+  String get holidayUaeUnion => 'BAE Birlik Günü';
+
+  @override
+  String get holidayShamElNessim => 'Şem en-Nesim';
+
+  @override
+  String get holidayTurkeyChildren => 'Ulusal Egemenlik ve Çocuk Bayramı';
+
+  @override
+  String get holidayTurkeyRepublic => 'Cumhuriyet Bayramı';
+
+  @override
   String get language => 'Dil';
 
   @override

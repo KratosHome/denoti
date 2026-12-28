@@ -89,7 +89,7 @@ class WelcomePage extends StatelessWidget {
             ),
           );
           final intro = _Intro(
-            compact: wide ? height < 500 : availableHeight < 800,
+            compact: wide ? height < 500 : availableHeight < (rtl ? 850 : 800),
             wide: wide,
             onStorage: storage,
           );

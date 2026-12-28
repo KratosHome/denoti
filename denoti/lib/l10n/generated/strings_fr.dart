@@ -2042,6 +2042,19 @@ class StringsFr extends Strings {
       'Fête de l’indépendance du Bangladesh';
 
   @override
+  String get holidayUaeUnion => 'Fête de l’Union des Émirats arabes unis';
+
+  @override
+  String get holidayShamElNessim => 'Cham el-Nessim';
+
+  @override
+  String get holidayTurkeyChildren =>
+      'Fête de la souveraineté nationale et des enfants';
+
+  @override
+  String get holidayTurkeyRepublic => 'Fête de la République turque';
+
+  @override
   String get language => 'Langue';
 
   @override

@@ -2042,6 +2042,19 @@ class StringsDe extends Strings {
   String get holidayBangladeshIndependence => 'Unabhängigkeitstag Bangladeschs';
 
   @override
+  String get holidayUaeUnion => 'Tag der Union der VAE';
+
+  @override
+  String get holidayShamElNessim => 'Scham el-Nessim';
+
+  @override
+  String get holidayTurkeyChildren =>
+      'Tag der nationalen Souveränität und des Kindes';
+
+  @override
+  String get holidayTurkeyRepublic => 'Tag der Republik Türkei';
+
+  @override
   String get language => 'Sprache';
 
   @override

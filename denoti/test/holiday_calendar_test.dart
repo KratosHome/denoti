@@ -11,6 +11,54 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test(
+    'Egypt switches from Orthodox Easter to Sham El-Nessim the next day',
+    () {
+      final installed = holidayExamples.keys.toSet();
+      final egypt = calendar('EG', installed);
+      for (final monday in [
+        DateTime.utc(2026, 4, 13),
+        DateTime.utc(2027, 5, 3),
+        DateTime.utc(2028, 4, 17),
+      ]) {
+        final sunday = monday.subtract(const Duration(days: 1));
+        expect(egypt.celebration(Holiday.shamElNessim, sunday), monday);
+        expect(egypt.resolve(sunday), (
+          active: Holiday.easter,
+          nextChange: monday,
+          next: Holiday.shamElNessim,
+        ));
+        expect(egypt.resolve(monday), (
+          active: Holiday.shamElNessim,
+          nextChange: monday.add(const Duration(days: 8)),
+          next: null,
+        ));
+        expect(
+          calendar('UA', installed).resolve(monday).active,
+          Holiday.easter,
+        );
+      }
+    },
+  );
+
+  test('Turkey hands Republic Day over to Halloween on the tied day', () {
+    final installed = holidayExamples.keys.toSet();
+    final turkey = calendar('TR', installed);
+    final emirates = calendar('AE', installed);
+    final republicDay = holidayExamples[Holiday.turkeyRepublic]!.date;
+    expect(turkey.resolve(republicDay), (
+      active: Holiday.turkeyRepublic,
+      nextChange: DateTime.utc(2027, 10, 30),
+      next: Holiday.halloween,
+    ));
+    expect(turkey.resolve(DateTime(2027, 10, 30)).active, Holiday.halloween);
+    expect(emirates.resolve(republicDay).active, Holiday.halloween);
+    for (final holiday in [Holiday.turkeyChildren, Holiday.turkeyRepublic]) {
+      expect(emirates.celebration(holiday, republicDay), isNull);
+    }
+    expect(turkey.celebration(Holiday.uaeUnion, republicDay), isNull);
+  });
+
   test('Indonesian holidays use local dates and skip unconfirmed years', () {
     final installed = holidayExamples.keys.toSet();
     final indonesia = calendar('ID', installed);

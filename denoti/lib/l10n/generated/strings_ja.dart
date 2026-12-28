@@ -1948,6 +1948,18 @@ class StringsJa extends Strings {
   String get holidayBangladeshIndependence => 'バングラデシュ独立記念日';
 
   @override
+  String get holidayUaeUnion => 'アラブ首長国連邦建国記念日';
+
+  @override
+  String get holidayShamElNessim => 'シャム・エル・ネシーム';
+
+  @override
+  String get holidayTurkeyChildren => '国民主権と子どもの日';
+
+  @override
+  String get holidayTurkeyRepublic => 'トルコ共和国記念日';
+
+  @override
   String get language => '言語';
 
   @override

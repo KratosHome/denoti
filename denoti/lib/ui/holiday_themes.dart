@@ -69,6 +69,10 @@ extension HolidayLabel on Holiday {
     Holiday.waisak => s.holidayWaisak,
     Holiday.indonesiaIndependence => s.holidayIndonesiaIndependence,
     Holiday.bangladeshIndependence => s.holidayBangladeshIndependence,
+    Holiday.uaeUnion => s.holidayUaeUnion,
+    Holiday.shamElNessim => s.holidayShamElNessim,
+    Holiday.turkeyChildren => s.holidayTurkeyChildren,
+    Holiday.turkeyRepublic => s.holidayTurkeyRepublic,
     // Add the translated name alongside each newly registered palette.
     _ => s.holidayCatalog,
   };

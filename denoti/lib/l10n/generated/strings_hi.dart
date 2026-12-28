@@ -2026,6 +2026,18 @@ class StringsHi extends Strings {
   String get holidayBangladeshIndependence => 'बांग्लादेश का स्वतंत्रता दिवस';
 
   @override
+  String get holidayUaeUnion => 'यूएई का संघ दिवस';
+
+  @override
+  String get holidayShamElNessim => 'शाम अल-नसीम';
+
+  @override
+  String get holidayTurkeyChildren => 'राष्ट्रीय संप्रभुता और बाल दिवस';
+
+  @override
+  String get holidayTurkeyRepublic => 'तुर्की का गणतंत्र दिवस';
+
+  @override
   String get language => 'भाषा';
 
   @override

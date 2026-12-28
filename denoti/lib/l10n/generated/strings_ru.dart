@@ -2029,6 +2029,18 @@ class StringsRu extends Strings {
   String get holidayBangladeshIndependence => 'День независимости Бангладеш';
 
   @override
+  String get holidayUaeUnion => 'День Союза ОАЭ';
+
+  @override
+  String get holidayShamElNessim => 'Шам-эль-Нессим';
+
+  @override
+  String get holidayTurkeyChildren => 'День национального суверенитета и детей';
+
+  @override
+  String get holidayTurkeyRepublic => 'День Республики в Турции';
+
+  @override
   String get language => 'Язык';
 
   @override

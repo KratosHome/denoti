@@ -345,10 +345,8 @@ class _AlarmHeader extends StatelessWidget {
         side: BorderSide(color: context.palette.accent.withValues(alpha: .40)),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: BoxDecoration(
-          image: context.palette.headerDecoration(matchTextDirection: true),
-        ),
+      child: context.palette.directionalHeader(
+        context,
         child: Ink(
           decoration: BoxDecoration(
             gradient: LinearGradient(

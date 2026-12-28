@@ -2023,6 +2023,18 @@ class StringsEn extends Strings {
   String get holidayBangladeshIndependence => 'Bangladeshi Independence Day';
 
   @override
+  String get holidayUaeUnion => 'UAE Union Day';
+
+  @override
+  String get holidayShamElNessim => 'Sham El-Nessim';
+
+  @override
+  String get holidayTurkeyChildren => 'National Sovereignty and Children’s Day';
+
+  @override
+  String get holidayTurkeyRepublic => 'Turkish Republic Day';
+
+  @override
   String get language => 'Language';
 
   @override

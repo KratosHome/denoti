@@ -175,6 +175,10 @@ void main() {
         (Holiday.waisak, 'Весак'),
         (Holiday.indonesiaIndependence, 'День незалежності Індонезії'),
         (Holiday.bangladeshIndependence, 'День незалежності Бангладеш'),
+        (Holiday.uaeUnion, 'День Союзу ОАЕ'),
+        (Holiday.shamElNessim, 'Шам-ель-Нессім'),
+        (Holiday.turkeyChildren, 'День національного суверенітету й дітей'),
+        (Holiday.turkeyRepublic, 'День Республіки Туреччини'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);
@@ -250,6 +254,14 @@ void main() {
     (Holiday.indonesiaIndependence, 'uk', 'Індонезії'),
     (Holiday.bangladeshIndependence, 'bn', 'বাংলাদেশের'),
     (Holiday.bangladeshIndependence, 'uk', 'Бангладеш'),
+    (Holiday.uaeUnion, 'ar', 'الإماراتي'),
+    (Holiday.uaeUnion, 'uk', 'Союзу'),
+    (Holiday.shamElNessim, 'ar', 'النسيم'),
+    (Holiday.shamElNessim, 'uk', 'Нессім'),
+    (Holiday.turkeyChildren, 'tr', 'Egemenlik'),
+    (Holiday.turkeyChildren, 'uk', 'суверенітету'),
+    (Holiday.turkeyRepublic, 'tr', 'Cumhuriyet'),
+    (Holiday.turkeyRepublic, 'uk', 'Республіки'),
   ]) {
     testWidgets(
       '${holiday.name} wraps between words on small phones in $lang',

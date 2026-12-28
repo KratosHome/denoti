@@ -3850,6 +3850,30 @@ abstract class Strings {
   /// **'Bangladeshi Independence Day'**
   String get holidayBangladeshIndependence;
 
+  /// No description provided for @holidayUaeUnion.
+  ///
+  /// In en, this message translates to:
+  /// **'UAE Union Day'**
+  String get holidayUaeUnion;
+
+  /// No description provided for @holidayShamElNessim.
+  ///
+  /// In en, this message translates to:
+  /// **'Sham El-Nessim'**
+  String get holidayShamElNessim;
+
+  /// No description provided for @holidayTurkeyChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'National Sovereignty and Children’s Day'**
+  String get holidayTurkeyChildren;
+
+  /// No description provided for @holidayTurkeyRepublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish Republic Day'**
+  String get holidayTurkeyRepublic;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

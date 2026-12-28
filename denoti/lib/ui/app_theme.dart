@@ -179,6 +179,9 @@ enum AppTheme implements AppPalette {
   @override
   String get welcomeAsset => 'assets/themes/${name}_welcome.webp';
 
+  @override
+  bool get mirrorHeaderInRtl => true;
+
   // Resolve previous local preferences without rewriting the journal on launch.
   static AppTheme fromKey(String? key) {
     final name = canonicalThemeKey(key);
@@ -192,6 +195,7 @@ class AppPalette {
   const AppPalette({
     required this.headerAsset,
     required this.welcomeAsset,
+    this.mirrorHeaderInRtl = true,
     required this.dateRadius,
     this.outlined = true,
     this.titleFont = 'Manrope',
@@ -219,6 +223,7 @@ class AppPalette {
   });
 
   final String headerAsset, welcomeAsset;
+  final bool mirrorHeaderInRtl;
   final double dateRadius;
   final bool outlined;
   final String titleFont;
@@ -231,6 +236,55 @@ class AppPalette {
 }
 
 extension PaletteStyle on AppPalette {
+  Widget directionalHeader(
+    BuildContext context, {
+    AlignmentGeometry alignment = Alignment.center,
+    Widget? child,
+  }) {
+    if (mirrorHeaderInRtl || Directionality.of(context) != TextDirection.rtl) {
+      if (child == null) {
+        return headerImage(alignment: alignment, matchTextDirection: true);
+      }
+      return Ink(
+        decoration: BoxDecoration(
+          image: headerDecoration(
+            alignment: alignment,
+            matchTextDirection: true,
+          ),
+        ),
+        child: child,
+      );
+    }
+
+    // Crop the illustrated end without reversing flags. Cards reserve more
+    // space for their multi-line captions than the page header does.
+    final isCard = child != null;
+    final art = ColoredBox(
+      color: sky,
+      child: FractionallySizedBox(
+        widthFactor: isCard ? .43 : .62,
+        alignment: Alignment.centerLeft,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [sky.withValues(alpha: 0), sky],
+              stops: const [.72, 1],
+            ),
+          ),
+          child: headerImage(alignment: Alignment(isCard ? .56 : .95, -.28)),
+        ),
+      ),
+    );
+    if (child == null) return art;
+    return Stack(
+      children: [
+        Positioned.fill(child: art),
+        Material(type: MaterialType.transparency, child: child),
+      ],
+    );
+  }
+
   Image headerImage({
     double? height,
     double? width,

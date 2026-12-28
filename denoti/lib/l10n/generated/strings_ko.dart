@@ -1949,6 +1949,18 @@ class StringsKo extends Strings {
   String get holidayBangladeshIndependence => '방글라데시 독립기념일';
 
   @override
+  String get holidayUaeUnion => '아랍에미리트 연방 수립일';
+
+  @override
+  String get holidayShamElNessim => '샴 엘네심';
+
+  @override
+  String get holidayTurkeyChildren => '국가 주권과 어린이의 날';
+
+  @override
+  String get holidayTurkeyRepublic => '튀르키예 공화국의 날';
+
+  @override
   String get language => '언어';
 
   @override

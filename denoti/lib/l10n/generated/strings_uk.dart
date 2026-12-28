@@ -2022,6 +2022,18 @@ class StringsUk extends Strings {
   String get holidayBangladeshIndependence => 'День незалежності Бангладеш';
 
   @override
+  String get holidayUaeUnion => 'День Союзу ОАЕ';
+
+  @override
+  String get holidayShamElNessim => 'Шам-ель-Нессім';
+
+  @override
+  String get holidayTurkeyChildren => 'День національного суверенітету й дітей';
+
+  @override
+  String get holidayTurkeyRepublic => 'День Республіки Туреччини';
+
+  @override
   String get language => 'Мова';
 
   @override

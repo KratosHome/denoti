@@ -2024,6 +2024,18 @@ class StringsBn extends Strings {
   String get holidayBangladeshIndependence => 'বাংলাদেশের স্বাধীনতা দিবস';
 
   @override
+  String get holidayUaeUnion => 'সংযুক্ত আরব আমিরাতের ইউনিয়ন দিবস';
+
+  @override
+  String get holidayShamElNessim => 'শাম এল-নেসিম';
+
+  @override
+  String get holidayTurkeyChildren => 'জাতীয় সার্বভৌমত্ব ও শিশু দিবস';
+
+  @override
+  String get holidayTurkeyRepublic => 'তুরস্কের প্রজাতন্ত্র দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

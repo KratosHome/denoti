@@ -55,6 +55,12 @@ void main() {
     () async {
       expect(holidayExamples.keys, unorderedEquals(holidayPalettes.keys));
       final all = <String>{};
+      final portraitsTwoByThree = {
+        holidayPalettes[Holiday.uaeUnion]!,
+        holidayPalettes[Holiday.shamElNessim]!,
+        holidayPalettes[Holiday.turkeyChildren]!,
+        holidayPalettes[Holiday.turkeyRepublic]!,
+      };
       final headerHeights = {
         holidayPalettes[Holiday.greeneryDay]!: 511,
         holidayPalettes[Holiday.childrensDay]!: 511,
@@ -83,7 +89,11 @@ void main() {
           final image = await ui.ImageDescriptor.encoded(buffer);
           try {
             if (path == theme.welcomeAsset) {
-              expect((image.width, image.height), (1343, 1920));
+              expect(
+                (image.width, image.height),
+                (portraitsTwoByThree.contains(theme) ? 1280 : 1343, 1920),
+                reason: path,
+              );
             } else if (theme is AppTheme) {
               expect(
                 (image.width, image.height),

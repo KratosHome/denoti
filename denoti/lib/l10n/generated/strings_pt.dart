@@ -2035,6 +2035,19 @@ class StringsPt extends Strings {
       'Dia da Independência de Bangladesh';
 
   @override
+  String get holidayUaeUnion => 'Dia da União dos Emirados Árabes Unidos';
+
+  @override
+  String get holidayShamElNessim => 'Sham el-Nessim';
+
+  @override
+  String get holidayTurkeyChildren =>
+      'Dia da Soberania Nacional e das Crianças';
+
+  @override
+  String get holidayTurkeyRepublic => 'Dia da República da Turquia';
+
+  @override
   String get language => 'Idioma';
 
   @override

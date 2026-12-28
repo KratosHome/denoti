@@ -533,6 +533,41 @@ class StringsNl extends Strings {
       'De lokale back-up is gewijzigd of niet beschikbaar. Vernieuw de gegevens en probeer het opnieuw.';
 
   @override
+  String get backupImport => 'Herstellen uit bestand…';
+
+  @override
+  String get backupImportHint =>
+      'Voer het wachtwoord van de gekozen back-up in om deze te controleren zonder je dagboek te wijzigen.';
+
+  @override
+  String get backupImportCheck => 'Bestand controleren';
+
+  @override
+  String get backupImportPreview => 'Voorbeeld';
+
+  @override
+  String get backupImportDate => 'Wijzigingsdatum van bestand';
+
+  @override
+  String get backupImportAttachments => 'Bijlagen';
+
+  @override
+  String get backupImportWarning =>
+      'Bij herstel wordt je huidige dagboek vervangen door de gegevens uit de back-up. Alle wijzigingen die ontbreken in de back-up gaan verloren.';
+
+  @override
+  String get backupImportReadError =>
+      'Het bestand kan niet worden geopend. Kies een .denoti-back-up waartoe je toegang hebt.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Deze versie van Denoti ondersteunt de bestandsindeling of gegevensstructuur van deze back-up niet.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Het bestand is groter dan de toegestane maximumgrootte voor een back-up.';
+
+  @override
   String get start => 'Beginnen';
 
   @override

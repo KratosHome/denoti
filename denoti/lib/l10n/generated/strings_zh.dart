@@ -495,6 +495,36 @@ class StringsZh extends Strings {
   String get backupExportStale => '本地备份已更改或不可用。请刷新后重试。';
 
   @override
+  String get backupImport => '从文件恢复…';
+
+  @override
+  String get backupImportHint => '输入所选备份的密码即可验证备份，日记内容不会改变。';
+
+  @override
+  String get backupImportCheck => '验证文件';
+
+  @override
+  String get backupImportPreview => '预览';
+
+  @override
+  String get backupImportDate => '文件修改日期';
+
+  @override
+  String get backupImportAttachments => '附件';
+
+  @override
+  String get backupImportWarning => '恢复后，备份中的数据将替换当前日记。备份中未包含的更改将会丢失。';
+
+  @override
+  String get backupImportReadError => '无法打开文件。请选择可访问的 .denoti 格式备份。';
+
+  @override
+  String get backupImportIncompatible => '此版本的 Denoti 不支持该备份的格式或数据结构。';
+
+  @override
+  String get backupImportTooLarge => '文件超过了备份大小上限。';
+
+  @override
   String get start => '开始';
 
   @override

@@ -529,6 +529,40 @@ class StringsUk extends Strings {
       'Локальна копія змінилася або недоступна. Онови дані й спробуй ще раз.';
 
   @override
+  String get backupImport => 'Відновити з файлу…';
+
+  @override
+  String get backupImportHint =>
+      'Введи пароль вибраної копії, щоб перевірити її без змін у щоденнику.';
+
+  @override
+  String get backupImportCheck => 'Перевірити файл';
+
+  @override
+  String get backupImportPreview => 'Попередній перегляд';
+
+  @override
+  String get backupImportDate => 'Дата зміни файлу';
+
+  @override
+  String get backupImportAttachments => 'Вкладення';
+
+  @override
+  String get backupImportWarning =>
+      'Відновлення замінить поточний щоденник даними з копії. Зміни, яких у ній немає, буде втрачено.';
+
+  @override
+  String get backupImportReadError =>
+      'Не вдалося відкрити файл. Вибери доступну копію у форматі .denoti.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Ця версія Denoti не підтримує формат або структуру даних цієї копії.';
+
+  @override
+  String get backupImportTooLarge => 'Файл перевищує допустимий розмір копії.';
+
+  @override
   String get start => 'Почати';
 
   @override

@@ -529,6 +529,41 @@ class StringsEn extends Strings {
       'The local backup has changed or is unavailable. Refresh and try again.';
 
   @override
+  String get backupImport => 'Restore from file…';
+
+  @override
+  String get backupImportHint =>
+      'Enter the password for the selected backup to verify it without changing your journal.';
+
+  @override
+  String get backupImportCheck => 'Verify file';
+
+  @override
+  String get backupImportPreview => 'Preview';
+
+  @override
+  String get backupImportDate => 'File modified';
+
+  @override
+  String get backupImportAttachments => 'Attachments';
+
+  @override
+  String get backupImportWarning =>
+      'Restoring will replace your current journal with the data in the backup. Any changes missing from the backup will be lost.';
+
+  @override
+  String get backupImportReadError =>
+      'Couldn’t open the file. Choose a .denoti backup you can access.';
+
+  @override
+  String get backupImportIncompatible =>
+      'This version of Denoti doesn’t support the format or data structure of this backup.';
+
+  @override
+  String get backupImportTooLarge =>
+      'The file exceeds the maximum backup size.';
+
+  @override
   String get start => 'Start';
 
   @override

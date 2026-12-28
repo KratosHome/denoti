@@ -526,6 +526,41 @@ class StringsAr extends Strings {
       'تغيّرت النسخة الاحتياطية المحلية أو لم تعد متاحة. حدّث البيانات وحاول مجددًا.';
 
   @override
+  String get backupImport => 'استعادة من ملف…';
+
+  @override
+  String get backupImportHint =>
+      'أدخل كلمة سر النسخة الاحتياطية المحددة للتحقق منها دون تغيير يومياتك.';
+
+  @override
+  String get backupImportCheck => 'التحقق من الملف';
+
+  @override
+  String get backupImportPreview => 'معاينة';
+
+  @override
+  String get backupImportDate => 'تاريخ تعديل الملف';
+
+  @override
+  String get backupImportAttachments => 'المرفقات';
+
+  @override
+  String get backupImportWarning =>
+      'ستحلّ بيانات النسخة الاحتياطية محلّ يومياتك الحالية عند الاستعادة. ستفقد أي تغييرات لا تتضمنها النسخة الاحتياطية.';
+
+  @override
+  String get backupImportReadError =>
+      'تعذّر فتح الملف. اختر نسخة احتياطية بتنسيق .denoti يمكنك الوصول إليها.';
+
+  @override
+  String get backupImportIncompatible =>
+      'لا يدعم هذا الإصدار من Denoti تنسيق هذه النسخة الاحتياطية أو بنية بياناتها.';
+
+  @override
+  String get backupImportTooLarge =>
+      'يتجاوز حجم الملف الحد الأقصى المسموح به للنسخة الاحتياطية.';
+
+  @override
   String get start => 'ابدأ';
 
   @override

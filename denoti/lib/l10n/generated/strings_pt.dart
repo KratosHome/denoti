@@ -533,6 +533,41 @@ class StringsPt extends Strings {
       'O backup local mudou ou não está disponível. Atualize os dados e tente de novo.';
 
   @override
+  String get backupImport => 'Restaurar de um arquivo…';
+
+  @override
+  String get backupImportHint =>
+      'Digite a senha do backup selecionado para verificá-lo sem alterar seu diário.';
+
+  @override
+  String get backupImportCheck => 'Verificar arquivo';
+
+  @override
+  String get backupImportPreview => 'Prévia';
+
+  @override
+  String get backupImportDate => 'Data de modificação do arquivo';
+
+  @override
+  String get backupImportAttachments => 'Anexos';
+
+  @override
+  String get backupImportWarning =>
+      'A restauração substituirá seu diário atual pelos dados do backup. Todas as alterações que não estiverem no backup serão perdidas.';
+
+  @override
+  String get backupImportReadError =>
+      'Não foi possível abrir o arquivo. Escolha um backup no formato .denoti ao qual você tenha acesso.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Esta versão do Denoti não é compatível com o formato ou a estrutura de dados deste backup.';
+
+  @override
+  String get backupImportTooLarge =>
+      'O arquivo excede o tamanho máximo permitido para um backup.';
+
+  @override
   String get start => 'Começar';
 
   @override

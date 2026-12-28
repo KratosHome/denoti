@@ -530,6 +530,41 @@ class StringsId extends Strings {
       'Cadangan lokal telah berubah atau tidak tersedia. Muat ulang dan coba lagi.';
 
   @override
+  String get backupImport => 'Pulihkan dari file…';
+
+  @override
+  String get backupImportHint =>
+      'Masukkan kata sandi cadangan yang dipilih untuk memeriksanya tanpa mengubah jurnalmu.';
+
+  @override
+  String get backupImportCheck => 'Periksa file';
+
+  @override
+  String get backupImportPreview => 'Pratinjau';
+
+  @override
+  String get backupImportDate => 'Tanggal perubahan file';
+
+  @override
+  String get backupImportAttachments => 'Lampiran';
+
+  @override
+  String get backupImportWarning =>
+      'Pemulihan akan mengganti jurnalmu saat ini dengan data dari cadangan. Semua perubahan yang tidak ada dalam cadangan akan hilang.';
+
+  @override
+  String get backupImportReadError =>
+      'File tidak dapat dibuka. Pilih cadangan berformat .denoti yang bisa kamu akses.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Versi Denoti ini tidak mendukung format atau struktur data cadangan ini.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Ukuran file melebihi batas maksimum untuk cadangan.';
+
+  @override
   String get start => 'Mulai';
 
   @override

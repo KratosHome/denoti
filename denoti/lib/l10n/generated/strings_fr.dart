@@ -532,6 +532,41 @@ class StringsFr extends Strings {
       'La sauvegarde locale a changé ou n’est pas disponible. Actualise les données et réessaie.';
 
   @override
+  String get backupImport => 'Restaurer à partir d’un fichier…';
+
+  @override
+  String get backupImportHint =>
+      'Saisis le mot de passe de la sauvegarde sélectionnée pour la vérifier sans modifier ton journal.';
+
+  @override
+  String get backupImportCheck => 'Vérifier le fichier';
+
+  @override
+  String get backupImportPreview => 'Aperçu';
+
+  @override
+  String get backupImportDate => 'Date de modification du fichier';
+
+  @override
+  String get backupImportAttachments => 'Pièces jointes';
+
+  @override
+  String get backupImportWarning =>
+      'La restauration remplacera ton journal actuel par les données de la sauvegarde. Les modifications absentes de la sauvegarde seront perdues.';
+
+  @override
+  String get backupImportReadError =>
+      'Impossible d’ouvrir le fichier. Choisis une sauvegarde au format .denoti à laquelle tu as accès.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Cette version de Denoti ne prend pas en charge le format ou la structure des données de cette sauvegarde.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Le fichier dépasse la taille maximale autorisée pour une sauvegarde.';
+
+  @override
   String get start => 'Commencer';
 
   @override

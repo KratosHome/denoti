@@ -531,6 +531,41 @@ class StringsVi extends Strings {
       'Bản sao lưu trên thiết bị đã thay đổi hoặc không khả dụng. Hãy làm mới dữ liệu rồi thử lại.';
 
   @override
+  String get backupImport => 'Khôi phục từ tệp…';
+
+  @override
+  String get backupImportHint =>
+      'Nhập mật khẩu của bản sao lưu đã chọn để kiểm tra mà không thay đổi nhật ký.';
+
+  @override
+  String get backupImportCheck => 'Kiểm tra tệp';
+
+  @override
+  String get backupImportPreview => 'Xem trước';
+
+  @override
+  String get backupImportDate => 'Ngày sửa đổi tệp';
+
+  @override
+  String get backupImportAttachments => 'Tệp đính kèm';
+
+  @override
+  String get backupImportWarning =>
+      'Khi khôi phục, dữ liệu từ bản sao lưu sẽ thay thế nhật ký hiện tại. Mọi thay đổi không có trong bản sao lưu sẽ bị mất.';
+
+  @override
+  String get backupImportReadError =>
+      'Không thể mở tệp. Hãy chọn một bản sao lưu có định dạng .denoti mà bạn có thể truy cập.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Phiên bản Denoti này không hỗ trợ định dạng hoặc cấu trúc dữ liệu của bản sao lưu này.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Tệp vượt quá kích thước tối đa cho phép của bản sao lưu.';
+
+  @override
   String get start => 'Bắt đầu';
 
   @override

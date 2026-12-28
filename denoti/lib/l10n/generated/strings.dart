@@ -1072,6 +1072,66 @@ abstract class Strings {
   /// **'The local backup has changed or is unavailable. Refresh and try again.'**
   String get backupExportStale;
 
+  /// No description provided for @backupImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from file…'**
+  String get backupImport;
+
+  /// No description provided for @backupImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password for the selected backup to verify it without changing your journal.'**
+  String get backupImportHint;
+
+  /// No description provided for @backupImportCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify file'**
+  String get backupImportCheck;
+
+  /// No description provided for @backupImportPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get backupImportPreview;
+
+  /// No description provided for @backupImportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'File modified'**
+  String get backupImportDate;
+
+  /// No description provided for @backupImportAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get backupImportAttachments;
+
+  /// No description provided for @backupImportWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring will replace your current journal with the data in the backup. Any changes missing from the backup will be lost.'**
+  String get backupImportWarning;
+
+  /// No description provided for @backupImportReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the file. Choose a .denoti backup you can access.'**
+  String get backupImportReadError;
+
+  /// No description provided for @backupImportIncompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Denoti doesn’t support the format or data structure of this backup.'**
+  String get backupImportIncompatible;
+
+  /// No description provided for @backupImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file exceeds the maximum backup size.'**
+  String get backupImportTooLarge;
+
   /// No description provided for @start.
   ///
   /// In en, this message translates to:

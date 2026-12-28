@@ -10,7 +10,9 @@ Future<void> showJournalBackup(BuildContext context) async {
   );
 }
 
-/// Create, check or export an encrypted copy without replacing the journal.
+const _backupChannel = MethodChannel('app.denoti.journal/backup');
+
+/// Create, check, export or preview a copy without replacing the journal.
 class _BackupPage extends StatefulWidget {
   const _BackupPage({super.key});
 
@@ -23,17 +25,19 @@ enum _BackupState { loading, unreadable, stale, create, verify, replace }
 enum _ExportState { idle, saving, saved, failed }
 
 class _BackupPageState extends State<_BackupPage> {
-  static const _channel = MethodChannel('app.denoti.journal/backup');
   final _password = TextEditingController();
   final _repeat = TextEditingController();
   _BackupState _step = _BackupState.loading;
   int? _modified;
   _ExportState _export = _ExportState.idle;
+  _ImportFile? _selection;
+  bool _picking = false;
+  String? _pickError;
   bool _submitting = false;
   bool _verified = false;
   String? _error;
 
-  bool get _busy => _submitting || _export == _ExportState.saving;
+  bool get _busy => _submitting || _picking || _export == _ExportState.saving;
 
   bool get _creating =>
       _step == _BackupState.create || _step == _BackupState.replace;
@@ -64,7 +68,7 @@ class _BackupPageState extends State<_BackupPage> {
       setState(() => _step = _BackupState.loading);
     }
     try {
-      final stamp = await _channel.invokeMethod<int>('lastModified');
+      final stamp = await _backupChannel.invokeMethod<int>('lastModified');
       if (!mounted) return;
       setState(() {
         _modified = stamp;
@@ -81,6 +85,7 @@ class _BackupPageState extends State<_BackupPage> {
     _repeat.clear();
     setState(() {
       _step = next;
+      _pickError = null;
       _verified = false;
       _export = _ExportState.idle;
       _error = null;
@@ -92,12 +97,13 @@ class _BackupPageState extends State<_BackupPage> {
     FocusScope.of(context).unfocus();
     setState(() {
       _submitting = true;
+      _pickError = null;
       _export = _ExportState.idle;
       _error = null;
       _verified = false;
     });
     try {
-      final stamp = await _channel.invokeMethod<int>(
+      final stamp = await _backupChannel.invokeMethod<int>(
         _creating ? 'create' : 'verify',
         {'password': _password.text, if (_creating) 'expected': _modified},
       );
@@ -135,10 +141,11 @@ class _BackupPageState extends State<_BackupPage> {
     _repeat.clear();
     setState(() {
       _export = _ExportState.saving;
+      _pickError = null;
       _error = null;
     });
     try {
-      final name = await _channel.invokeMethod<String>('export', {
+      final name = await _backupChannel.invokeMethod<String>('export', {
         'expected': stamp,
       });
       if (!mounted) return;
@@ -155,13 +162,51 @@ class _BackupPageState extends State<_BackupPage> {
     }
   }
 
+  Future<void> _pickImport() async {
+    final access = ProtectionScope.of(context);
+    if (_busy || access.blocked || access.busy) return;
+    final generation = access.generation;
+    _change(_step);
+    setState(() => _picking = true);
+    String? pending;
+    try {
+      final result = await _backupChannel.invokeMapMethod<String, Object?>(
+        'pickImport',
+      );
+      if (result == null) return;
+      pending = result['id'] as String;
+      if (!mounted || access.generation != generation || access.locked) return;
+      final name = result['name'] as String;
+      final modified = DateTime.fromMillisecondsSinceEpoch(
+        result['modified'] as int,
+      );
+      if (pending.isEmpty || name.isEmpty || name.contains('/')) {
+        throw const FormatException();
+      }
+      _selection = (id: pending, name: name, modified: modified);
+      pending = null;
+    } on Object catch (error) {
+      if (mounted) _pickError = _importError(Strings.of(context), error);
+    } finally {
+      if (pending != null) unawaited(_discardImport(pending));
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    if (_selection case final file?) {
+      return _BackupImport(
+        file: file,
+        close: () => setState(() => _selection = null),
+      );
+    }
     final replacing = _step == _BackupState.replace;
     void edit(String _) => setState(() {
       _verified = false;
       _error = null;
+      _pickError = null;
       if (_export != _ExportState.saving) _export = _ExportState.idle;
     });
     void back() =>
@@ -179,6 +224,24 @@ class _BackupPageState extends State<_BackupPage> {
           children: [
             _Note(s.backupIntro),
             const SizedBox(height: 20),
+            if (!replacing && _step != _BackupState.loading) ...[
+              _Action(
+                id: 'backup-import',
+                label: s.backupImport,
+                icon: Icons.folder_open_rounded,
+                secondary: true,
+                onTap: _busy ? null : _pickImport,
+              ),
+              if (_picking) ...[
+                const SizedBox(height: 10),
+                const LinearProgressIndicator(),
+              ],
+              if (_pickError case final message?) ...[
+                const SizedBox(height: 10),
+                _ImportError(message),
+              ],
+              const SizedBox(height: 20),
+            ],
             if (_step == _BackupState.loading)
               const LinearProgressIndicator()
             else if (_step == _BackupState.unreadable ||
@@ -189,7 +252,7 @@ class _BackupPageState extends State<_BackupPage> {
                     : s.backupReadError,
                 style: _body(context).copyWith(color: context.palette.danger),
               ),
-              TextButton(onPressed: _load, child: Text(s.retry)),
+              TextButton(onPressed: _busy ? null : _load, child: Text(s.retry)),
             ] else ...[
               if (_modified case final stamp?) ...[
                 _Banner(

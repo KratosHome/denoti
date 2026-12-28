@@ -532,6 +532,41 @@ class StringsPl extends Strings {
       'Lokalna kopia zapasowa zmieniła się lub jest niedostępna. Odśwież dane i spróbuj ponownie.';
 
   @override
+  String get backupImport => 'Przywróć z pliku…';
+
+  @override
+  String get backupImportHint =>
+      'Wpisz hasło wybranej kopii zapasowej, aby ją sprawdzić bez wprowadzania zmian w dzienniku.';
+
+  @override
+  String get backupImportCheck => 'Sprawdź plik';
+
+  @override
+  String get backupImportPreview => 'Podgląd';
+
+  @override
+  String get backupImportDate => 'Data modyfikacji pliku';
+
+  @override
+  String get backupImportAttachments => 'Załączniki';
+
+  @override
+  String get backupImportWarning =>
+      'Przywrócenie zastąpi bieżący dziennik danymi z kopii zapasowej. Wszystkie zmiany, których nie ma w kopii, zostaną utracone.';
+
+  @override
+  String get backupImportReadError =>
+      'Nie udało się otworzyć pliku. Wybierz kopię w formacie .denoti, do której masz dostęp.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Ta wersja Denoti nie obsługuje formatu lub struktury danych tej kopii zapasowej.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Plik przekracza dopuszczalny rozmiar kopii zapasowej.';
+
+  @override
   String get start => 'Zacznij';
 
   @override

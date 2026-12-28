@@ -506,6 +506,40 @@ class StringsJa extends Strings {
       'このデバイスのバックアップが変更されたか、利用できません。情報を更新してもう一度お試しください。';
 
   @override
+  String get backupImport => 'ファイルから復元…';
+
+  @override
+  String get backupImportHint =>
+      '選択したバックアップのパスワードを入力してください。日記の内容を変更せずにバックアップを検証します。';
+
+  @override
+  String get backupImportCheck => 'ファイルを検証';
+
+  @override
+  String get backupImportPreview => 'プレビュー';
+
+  @override
+  String get backupImportDate => 'ファイルの更新日時';
+
+  @override
+  String get backupImportAttachments => '添付ファイル';
+
+  @override
+  String get backupImportWarning =>
+      '復元すると、現在の日記はバックアップのデータに置き換わります。バックアップに含まれない変更は失われます。';
+
+  @override
+  String get backupImportReadError =>
+      'ファイルを開けませんでした。アクセス可能な .denoti 形式のバックアップを選択してください。';
+
+  @override
+  String get backupImportIncompatible =>
+      'このバージョンのDenotiは、このバックアップの形式またはデータ構造に対応していません。';
+
+  @override
+  String get backupImportTooLarge => 'ファイルがバックアップの最大サイズを超えています。';
+
+  @override
   String get start => 'はじめる';
 
   @override

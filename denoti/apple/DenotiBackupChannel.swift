@@ -1,11 +1,11 @@
 import Foundation
+import UniformTypeIdentifiers
 #if os(iOS)
 import Flutter
 import UIKit
 #else
 import Cocoa
 import FlutterMacOS
-import UniformTypeIdentifiers
 #endif
 
 @MainActor
@@ -26,6 +26,7 @@ final class DenotiBackupChannel: NSObject {
   private var channel: FlutterMethodChannel?
   private var pending: FlutterResult?
   private var generation = 0
+  private var selection: (id: String, file: DenotiBackupImport)?
 
   func register(_ messenger: FlutterBinaryMessenger, host: Host) {
     self.host = host
@@ -35,14 +36,28 @@ final class DenotiBackupChannel: NSObject {
     bridge.setMethodCallHandler { [weak self] call, reply in
       let method = call.method
       let arguments = call.arguments as? [String: Any]
-      if method == "export" {
+      if method == "discardImport" {
+        guard let self, arguments?.count == 1, let id = arguments?["id"] as? String,
+              self.selection?.id == id else { return reply(Self.failure(DenotiBackupError.stale)) }
+        self.selection = nil
+        return reply(nil)
+      }
+      if ["pickImport", "previewImport", "export"].contains(method) {
         guard let self, self.pending == nil else {
           return reply(FlutterError(code: "busy", message: nil, details: nil))
         }
-        guard arguments?.count == 1, let expected = arguments?["expected"] as? Int64 else {
-          return reply(Self.failure(DenotiBackupError.unavailable))
+        self.pending = reply
+        if method == "pickImport", call.arguments == nil {
+          self.selection = nil
+          self.pickImport()
+        } else if method == "previewImport", arguments?.count == 2,
+                  let id = arguments?["id"] as? String, let password = arguments?["password"] as? String {
+          self.previewImport(id: id, password: password)
+        } else if method == "export", arguments?.count == 1, let expected = arguments?["expected"] as? Int64 {
+          self.export(expected: expected)
+        } else {
+          self.finish(Self.failure(DenotiBackupError.unavailable))
         }
-        self.export(expected: expected, reply: reply)
         return
       }
       guard ["lastModified", "create", "verify"].contains(method) else {
@@ -63,6 +78,7 @@ final class DenotiBackupChannel: NSObject {
     let code: String
     switch error {
     case DenotiBackupError.tooLarge: code = "tooLarge"
+    case DenotiBackupError.incompatible: code = "incompatible"
     case DenotiBackupError.invalidBackup: code = "invalidBackup"
     case DenotiBackupError.invalidPassword: code = "invalidPassword"
     case DenotiBackupError.stale: code = "stale"
@@ -101,8 +117,90 @@ final class DenotiBackupChannel: NSObject {
     return try milliseconds(archive.create(password: password))
   }
 
-  private func export(expected: Int64, reply: @escaping FlutterResult) {
-    pending = reply
+  private func pickImport() {
+    guard let type = UTType(filenameExtension: "denoti") else {
+      return finish(Self.failure(DenotiBackupError.unavailable))
+    }
+    #if os(iOS)
+    present(UIDocumentPickerViewController(forOpeningContentTypes: [type], asCopy: false))
+    #else
+    guard let host, host.isVisible, host.attachedSheet == nil else {
+      return finish(FlutterError(code: "busy", message: nil, details: nil))
+    }
+    let token = generation
+    let panel = NSOpenPanel()
+    self.panel = panel
+    panel.allowedContentTypes = [type]
+    panel.canChooseFiles = true
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    panel.resolvesAliases = false
+    panel.beginSheetModal(for: host) { response in
+      guard self.generation == token else { return }
+      guard response == .OK, let url = panel.url else { return self.finish(nil) }
+      self.readImport(url)
+    }
+    #endif
+  }
+
+  // Hold file-provider access only long enough to freeze the encrypted bytes.
+  nonisolated private static func readSelection(_ url: URL) throws -> DenotiBackupImport {
+    guard url.isFileURL, url.pathExtension.lowercased() == "denoti",
+          !url.lastPathComponent.unicodeScalars.contains(where: {
+            $0.properties.isBidiControl || $0.properties.generalCategory == .control || $0 == "/"
+          }) else { throw DenotiBackupError.invalidBackup }
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    #if os(macOS)
+    if !FileManager.default.isUbiquitousItem(at: url) { return try DenotiBackupImport(reading: url) }
+    #endif
+    var error: NSError?
+    var result: Result<DenotiBackupImport, Error>?
+    NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: &error) { file in
+      result = Result { try DenotiBackupImport(reading: file) }
+    }
+    guard error == nil, let result else { throw DenotiBackupError.unavailable }
+    return try result.get()
+  }
+
+  private func readImport(_ url: URL) {
+    let token = generation
+    Self.queue.async {
+      let result = Result { try Self.readSelection(url) }
+      DispatchQueue.main.async {
+        guard self.generation == token else { return }
+        switch result {
+        case .success(let file):
+          let id = UUID().uuidString
+          self.selection = (id, file)
+          self.finish(["id": id, "name": url.lastPathComponent,
+                       "modified": Int64(file.modified.timeIntervalSince1970 * 1000)])
+        case .failure(let error): self.finish(Self.failure(error))
+        }
+      }
+    }
+  }
+
+  private func previewImport(id: String, password: String) {
+    guard let selection, selection.id == id else { return finish(Self.failure(DenotiBackupError.stale)) }
+    let token = generation
+    Self.queue.async {
+      let result = Result { try selection.file.preview(password: password) }
+      DispatchQueue.main.async {
+        guard self.generation == token else { return }
+        // The page can discard its selection while verification is running.
+        guard self.selection?.id == id else { return self.finish(Self.failure(DenotiBackupError.stale)) }
+        switch result {
+        case .success(let counts):
+          self.selection = nil
+          self.finish(["entries": counts.entries, "attachments": counts.attachments])
+        case .failure(let error): self.finish(Self.failure(error))
+        }
+      }
+    }
+  }
+
+  private func export(expected: Int64) {
     let token = generation
     Self.queue.async {
       do {
@@ -111,7 +209,8 @@ final class DenotiBackupChannel: NSObject {
         let url = try file.stage()
         DispatchQueue.main.async {
           guard self.generation == token else { return Self.removeStage(url.deletingLastPathComponent()) }
-          self.present(url)
+          self.exportFolder = url.deletingLastPathComponent()
+          self.present(UIDocumentPickerViewController(forExporting: [url], asCopy: true))
         }
         #else
         DispatchQueue.main.async {
@@ -130,6 +229,7 @@ final class DenotiBackupChannel: NSObject {
     channel?.setMethodCallHandler(nil)
     channel = nil
     host = nil
+    selection = nil
     #if os(iOS)
     picker?.dismiss(animated: false)
     #else
@@ -158,14 +258,13 @@ final class DenotiBackupChannel: NSObject {
     queue.async { try? FileManager.default.removeItem(at: folder) }
   }
 
-  private func present(_ url: URL) {
-    exportFolder = url.deletingLastPathComponent()
+  private func present(_ controller: UIDocumentPickerViewController) {
     guard let host, host.presentedViewController == nil,
           host.viewIfLoaded?.window?.windowScene?.activationState == .foregroundActive else {
       return finish(FlutterError(code: "busy", message: nil, details: nil))
     }
-    let controller = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
     controller.delegate = self
+    controller.allowsMultipleSelection = false
     controller.presentationController?.delegate = self
     picker = controller
     host.present(controller, animated: true)
@@ -204,7 +303,11 @@ final class DenotiBackupChannel: NSObject {
 #if os(iOS)
 extension DenotiBackupChannel: UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
   func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-    if controller === picker { finish(urls.first?.lastPathComponent) }
+    guard controller === picker else { return }
+    controller.delegate = nil
+    picker = nil
+    guard urls.count == 1, let url = urls.first else { return finish(nil) }
+    if exportFolder == nil { readImport(url) } else { finish(url.lastPathComponent) }
   }
 
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {

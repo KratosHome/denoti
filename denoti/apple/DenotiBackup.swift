@@ -6,7 +6,7 @@ import SQLite3
 import Security
 
 enum DenotiBackupError: Error {
-  case invalidPassword, tooLarge, invalidBackup, unavailable, stale
+  case invalidPassword, tooLarge, invalidBackup, incompatible, unavailable, stale
 }
 
 /// A single device-local recovery point. Call on the backup channel's serial queue.
@@ -31,7 +31,7 @@ struct DenotiBackup {
   }
 
   func create(password: String) throws -> Date {
-    try validate(password)
+    try Self.validate(password)
     do {
       var destination = folder
       try FileManager.default.createDirectory(
@@ -60,7 +60,7 @@ struct DenotiBackup {
   }
 
   func verify(password: String) throws -> Date {
-    try validate(password)
+    try Self.validate(password)
     return try verify(archive, password: password, expected: nil)
   }
 
@@ -90,13 +90,13 @@ struct DenotiBackup {
     return date
   }
 
-  private func validate(_ password: String) throws {
+  fileprivate static func validate(_ password: String) throws {
     guard password.utf8.count <= 1024,
       password.trimmingCharacters(in: .whitespacesAndNewlines).count >= 12
     else { throw DenotiBackupError.invalidPassword }
   }
 
-  private func key(_ password: String, salt: Data) throws -> SymmetricKey {
+  private static func key(_ password: String, salt: Data) throws -> SymmetricKey {
     let normalized = password.precomposedStringWithCanonicalMapping
     var derived = Data(count: 32)
     defer { derived.resetBytes(in: 0..<derived.count) }
@@ -123,7 +123,7 @@ struct DenotiBackup {
     }
     guard status == errSecSuccess else { throw DenotiBackupError.unavailable }
     let header = Self.signature + salt
-    let box = try AES.GCM.seal(image, using: key(password, salt: salt), authenticating: header)
+    let box = try AES.GCM.seal(image, using: Self.key(password, salt: salt), authenticating: header)
     guard let combined = box.combined else { throw DenotiBackupError.unavailable }
     var options: Data.WritingOptions = [.withoutOverwriting]
     #if os(iOS)
@@ -146,20 +146,7 @@ struct DenotiBackup {
       guard parent >= 0 else { throw DenotiBackupError.unavailable }
       defer { close(parent) }
       let fd = openat(parent, file.lastPathComponent, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
-      guard fd >= 0 else { throw DenotiBackupError.unavailable }
-      let input = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
-      defer { try? input.close() }
-      var info = stat()
-      guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG
-      else { throw DenotiBackupError.unavailable }
-      // V1 contains a whole SQLite image of one or more 512-byte (or larger) pages.
-      let imageSize = Int(info.st_size) - Self.headerSize - 12 - 16
-      guard imageSize <= JournalImage.maxBytes else { throw DenotiBackupError.tooLarge }
-      guard imageSize > 0, imageSize.isMultiple(of: 512),
-        let bytes = try input.read(upToCount: Int(info.st_size) + 1),
-        bytes.count == info.st_size, bytes.starts(with: Self.signature)
-      else { throw DenotiBackupError.invalidBackup }
-      return (bytes, date)
+      return (try Self.readEncrypted(fd).bytes, date)
     } catch let error as DenotiBackupError {
       throw error
     } catch {
@@ -167,19 +154,77 @@ struct DenotiBackup {
     }
   }
 
+  // Own the descriptor. A file provider may grant access only to this file, not its parent.
+  fileprivate static func readEncrypted(_ fd: Int32) throws -> (bytes: Data, modified: Date) {
+    guard fd >= 0 else { throw DenotiBackupError.unavailable }
+    let input = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+    defer { try? input.close() }
+    var info = stat()
+    guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG
+    else { throw DenotiBackupError.unavailable }
+    let imageSize = Int(info.st_size) - headerSize - 12 - 16
+    guard imageSize <= JournalImage.maxBytes else { throw DenotiBackupError.tooLarge }
+    let bytes: Data
+    do {
+      bytes = try input.read(upToCount: Int(info.st_size) + 1) ?? Data()
+    } catch {
+      throw DenotiBackupError.unavailable
+    }
+    guard bytes.count == info.st_size, bytes.count >= signature.count,
+      bytes.starts(with: signature.dropLast())
+    else { throw DenotiBackupError.invalidBackup }
+    guard bytes.starts(with: signature) else { throw DenotiBackupError.incompatible }
+    // V1 contains a whole SQLite image of one or more 512-byte (or larger) pages.
+    guard imageSize > 0, imageSize.isMultiple(of: 512) else { throw DenotiBackupError.invalidBackup }
+    let stamp = info.st_mtimespec
+    let modified = Date(timeIntervalSince1970: Double(stamp.tv_sec) + Double(stamp.tv_nsec) / 1e9)
+    // The platform channel sends milliseconds to Dart's DateTime.
+    guard abs(modified.timeIntervalSince1970) <= 8_640_000_000_000
+    else { throw DenotiBackupError.unavailable }
+    return (bytes, modified)
+  }
+
   private func verify(_ file: URL, password: String, expected: SHA256.Digest?) throws -> Date {
     let (bytes, date) = try encrypted(file)
-    let header = bytes.prefix(Self.headerSize)
+    _ = try Self.inspect(bytes, password: password, expected: expected)
+    return date
+  }
+
+  fileprivate static func inspect(_ bytes: Data, password: String, expected: SHA256.Digest? = nil)
+    throws -> (entries: Int, attachments: Int)
+  {
+    let header = bytes.prefix(headerSize)
     let secret = try key(password, salt: header.suffix(16))
     do {
       let box = try AES.GCM.SealedBox(combined: bytes.dropFirst(header.count))
       var image = try AES.GCM.open(box, using: secret, authenticating: header)
+      defer { image.resetBytes(in: image.indices) }
       if let expected, SHA256.hash(data: image) != expected { throw DenotiBackupError.invalidBackup }
-      try JournalImage.checkRestore(&image)
-      return date
+      return try JournalImage.checkRestore(&image)
+    } catch DenotiBackupError.incompatible {
+      throw DenotiBackupError.incompatible
     } catch {
       throw DenotiBackupError.invalidBackup
     }
+  }
+}
+
+/// Keep only the encrypted selection after relinquishing access to the provider.
+struct DenotiBackupImport {
+  private let bytes: Data
+  let modified: Date  // V1 does not store a snapshot timestamp.
+
+  init(reading url: URL) throws {
+    guard url.isFileURL, !url.hasDirectoryPath, !url.path.utf8.contains(0)
+    else { throw DenotiBackupError.unavailable }
+    guard url.pathExtension.lowercased() == "denoti" else { throw DenotiBackupError.invalidBackup }
+    let fd = open(url.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+    (bytes, modified) = try DenotiBackup.readEncrypted(fd)
+  }
+
+  func preview(password: String) throws -> (entries: Int, attachments: Int) {
+    try DenotiBackup.validate(password)
+    return try DenotiBackup.inspect(bytes, password: password)
   }
 }
 
@@ -323,18 +368,29 @@ private enum JournalImage {
     return Data(bytesNoCopy: bytes, count: Int(size), deallocator: .custom { p, _ in sqlite3_free(p) })
   }
 
-  static func checkRestore(_ image: inout Data) throws {
-    try image.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
+  static func checkRestore(_ image: inout Data) throws -> (entries: Int, attachments: Int) {
+    guard image.count >= 100, image.starts(with: "SQLite format 3\0".utf8),
+      image[18] == 1, image[19] == 1
+    else { throw DenotiBackupError.invalidBackup }
+    return try image.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
       let db = try open()
       defer { sqlite3_close(db) }
       let size = Int64(bytes.count)
       let flags = UInt32(SQLITE_DESERIALIZE_READONLY)
+      sqlite3_limit(db, SQLITE_LIMIT_ATTACHED, 0)
+      sqlite3_limit(db, SQLITE_LIMIT_LENGTH, Int32(maxBytes))
       guard sqlite3_deserialize(db, "main", bytes.bindMemory(to: UInt8.self).baseAddress, size, size, flags)
         == SQLITE_OK,
-        sqlite3_exec(db, "PRAGMA temp_store=MEMORY; PRAGMA trusted_schema=OFF;", nil, nil, nil) == SQLITE_OK,
-        try value(db, "PRAGMA user_version") == "16",
-        try value(db, "PRAGMA integrity_check") == "ok",
-        try value(db, "PRAGMA foreign_key_check") == nil,
+        sqlite3_exec(db, "PRAGMA temp_store=MEMORY; PRAGMA trusted_schema=OFF; PRAGMA query_only=ON;",
+          nil, nil, nil) == SQLITE_OK,
+        let pages = try value(db, "PRAGMA page_count").flatMap(Int.init),
+        let pageSize = try value(db, "PRAGMA page_size").flatMap(Int.init),
+        pages * pageSize == bytes.count
+      else { throw DenotiBackupError.invalidBackup }
+
+      // V16 uses ordinary tables only. Exclude virtual tables before checking their contents.
+      guard try value(db, "PRAGMA user_version") == "16",
+        try value(db, "SELECT 1 FROM sqlite_master WHERE type='table' AND rootpage=0 LIMIT 1") == nil,
         try value(db, """
           SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN (
             'entries', 'preferences', 'areas', 'area_entries', 'tracker_settings', 'tracking',
@@ -343,12 +399,28 @@ private enum JournalImage {
             'goals', 'goal_versions', 'goal_rewards', 'notes', 'note_days', 'note_areas', 'note_tasks',
             'plan_subtasks', 'work_timers')
           """) == "27",
+        try value(db, """
+          SELECT count(*) FROM pragma_table_info('entries') WHERE name IN ('day','mood','note')
+          """) == "3",
+        try value(db, """
+          SELECT count(*) FROM pragma_table_info('attachments')
+          WHERE name IN ('id','kind','duration_ms','saved_day','draft_day')
+          """) == "5"
+      else { throw DenotiBackupError.incompatible }
+
+      guard try value(db, "PRAGMA integrity_check(1)") == "ok",
+        try value(db, "PRAGMA foreign_key_check") == nil,
         try value(db, "SELECT id FROM preferences WHERE id=1 AND protection_required IN (0,1)") == "1",
         try value(db, """
           SELECT 1 FROM attachments LEFT JOIN attachment_bytes USING (id)
-          WHERE typeof(payload) <> 'blob' OR length(payload)=0 LIMIT 1
-          """) == nil
+          WHERE typeof(payload) <> 'blob' OR length(payload)=0
+             OR (saved_day IS NULL AND draft_day IS NULL) LIMIT 1
+          """) == nil,
+        let entries = try value(db, "SELECT count(*) FROM entries").flatMap(Int.init),
+        let attachments = try value(db, "SELECT count(*) FROM attachments").flatMap(Int.init),
+        try value(db, "SELECT count(*) FROM attachment_bytes") == String(attachments)
       else { throw DenotiBackupError.invalidBackup }
+      return (entries, attachments)
     }
   }
 }

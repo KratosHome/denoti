@@ -528,6 +528,41 @@ class StringsTr extends Strings {
       'Yerel yedek değişti veya kullanılamıyor. Bilgileri yenileyip tekrar dene.';
 
   @override
+  String get backupImport => 'Dosyadan geri yükle…';
+
+  @override
+  String get backupImportHint =>
+      'Günlüğünde değişiklik yapmadan seçili yedeği doğrulamak için yedeğin parolasını gir.';
+
+  @override
+  String get backupImportCheck => 'Dosyayı doğrula';
+
+  @override
+  String get backupImportPreview => 'Önizleme';
+
+  @override
+  String get backupImportDate => 'Dosyanın değiştirilme tarihi';
+
+  @override
+  String get backupImportAttachments => 'Ekler';
+
+  @override
+  String get backupImportWarning =>
+      'Geri yükleme, mevcut günlüğünü yedekteki verilerle değiştirir. Yedekte bulunmayan tüm değişiklikler kaybolur.';
+
+  @override
+  String get backupImportReadError =>
+      'Dosya açılamadı. Erişebildiğin .denoti biçiminde bir yedek seç.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Denoti’nin bu sürümü, bu yedeğin biçimini veya veri yapısını desteklemiyor.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Dosya, izin verilen en büyük yedek boyutunu aşıyor.';
+
+  @override
   String get start => 'Başla';
 
   @override

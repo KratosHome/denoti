@@ -503,6 +503,40 @@ class StringsKo extends Strings {
       '이 기기의 백업이 변경되었거나 사용할 수 없어요. 새로고침하고 다시 시도하세요.';
 
   @override
+  String get backupImport => '파일에서 복원…';
+
+  @override
+  String get backupImportHint =>
+      '선택한 백업의 비밀번호를 입력하세요. 일기 내용을 변경하지 않고 백업을 확인할 수 있어요.';
+
+  @override
+  String get backupImportCheck => '파일 확인';
+
+  @override
+  String get backupImportPreview => '미리보기';
+
+  @override
+  String get backupImportDate => '파일 수정일';
+
+  @override
+  String get backupImportAttachments => '첨부 파일';
+
+  @override
+  String get backupImportWarning =>
+      '복원하면 현재 일기가 백업의 데이터로 대체돼요. 백업에 포함되지 않은 변경 사항은 모두 사라져요.';
+
+  @override
+  String get backupImportReadError =>
+      '파일을 열 수 없어요. 접근할 수 있는 .denoti 형식의 백업을 선택하세요.';
+
+  @override
+  String get backupImportIncompatible =>
+      '이 버전의 Denoti에서는 이 백업의 형식 또는 데이터 구조를 지원하지 않아요.';
+
+  @override
+  String get backupImportTooLarge => '파일이 백업의 최대 허용 크기를 초과했어요.';
+
+  @override
   String get start => '시작하기';
 
   @override

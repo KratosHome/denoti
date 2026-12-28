@@ -530,6 +530,40 @@ class StringsRu extends Strings {
       'Локальная копия изменилась или недоступна. Обнови данные и попробуй ещё раз.';
 
   @override
+  String get backupImport => 'Восстановить из файла…';
+
+  @override
+  String get backupImportHint =>
+      'Введи пароль выбранной копии, чтобы проверить её без изменений в дневнике.';
+
+  @override
+  String get backupImportCheck => 'Проверить файл';
+
+  @override
+  String get backupImportPreview => 'Предпросмотр';
+
+  @override
+  String get backupImportDate => 'Дата изменения файла';
+
+  @override
+  String get backupImportAttachments => 'Вложения';
+
+  @override
+  String get backupImportWarning =>
+      'При восстановлении данные из копии заменят текущий дневник. Изменения, которых нет в копии, будут потеряны.';
+
+  @override
+  String get backupImportReadError =>
+      'Не удалось открыть файл. Выбери доступную копию в формате .denoti.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Эта версия Denoti не поддерживает формат или структуру данных этой копии.';
+
+  @override
+  String get backupImportTooLarge => 'Файл превышает допустимый размер копии.';
+
+  @override
   String get start => 'Начать';
 
   @override

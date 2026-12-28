@@ -380,6 +380,246 @@ void main() {
     expect(find.text(s.backupExportStale), findsNothing);
   });
 
+  const picked = {
+    'id': 'test-selection',
+    'name': 'Denoti-2026-12-28-115207-b1dbc923.denoti',
+    'modified': date,
+  };
+  final pick = keyed('protection-backup-import');
+  final input = keyed('protection-import-password');
+  final check = keyed('protection-import-check');
+
+  testWidgets(
+    'An external file can be checked without an existing local backup',
+    (t) async {
+      handle = (call) async => switch (call.method) {
+        'pickImport' => picked,
+        'previewImport' => {'entries': 27, 'attachments': 3},
+        _ => null,
+      };
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      await t.fill(passphrase, repeat: passphrase);
+      await t.choose(pick);
+      expect(calls.last.method, 'pickImport');
+      expect(calls.last.arguments, isNull);
+      expect(find.text(passphrase), findsNothing);
+      expect(find.text(picked['name']! as String), findsOneWidget);
+      expect(find.text(s.backupCreate), findsNothing);
+      expect(t.widget<FilledButton>(check).onPressed, isNull);
+      await t.enterText(input, passphrase);
+      await t.pumpAndSettle();
+      await checkPasswordFocus(t, ['import-password'], submit: check);
+      await t.choose(check);
+      expect(calls.last.arguments, {
+        'id': picked['id'],
+        'password': passphrase,
+      });
+      expect(find.text(s.backupSuccess), findsOneWidget);
+      expect(find.text(s.backupImportWarning), findsOneWidget);
+      expect(find.text(s.backupImportAttachments), findsOneWidget);
+      expect(find.text('27'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text(s.backupReplace), findsNothing);
+      await t.choose(find.text(s.close));
+      expect(find.text(s.backupCreate), findsOneWidget);
+      expect(find.text(passphrase), findsNothing);
+      expect(calls.map((c) => c.method), [
+        'lastModified',
+        'pickImport',
+        'previewImport',
+      ]);
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('A cancelled or rejected file never displaces a local backup', (
+    t,
+  ) async {
+    handle = (call) async => call.method == 'lastModified' ? date : null;
+    final s = await t.openStorage();
+    await t.choose(keyed('storage-backup'));
+    await t.fill(passphrase);
+    final choosing = Completer<Object?>();
+    handle = (_) => choosing.future;
+    await t.ensureVisible(pick);
+    await t.pumpAndSettle();
+    await t.tap(pick);
+    await t.pump();
+    expect(t.widget<FilledButton>(pick).onPressed, isNull);
+    expect(find.text(passphrase), findsNothing);
+    await t.binding.handlePopRoute();
+    await t.pump();
+    choosing.complete(null);
+    await t.pumpAndSettle();
+    expect(find.text(s.backupImportReadError), findsNothing);
+    expect(find.text(s.backupVerify), findsOneWidget);
+    for (final failure in {
+      'unavailable': s.backupImportReadError,
+      'invalidBackup': s.backupImportReadError,
+      'tooLarge': s.backupImportTooLarge,
+      'incompatible': s.backupImportIncompatible,
+    }.entries) {
+      handle = (_) async =>
+          throw PlatformException(code: failure.key, message: 'sensitive path');
+      await t.choose(pick);
+      expect(find.text(failure.value), findsOneWidget);
+      expect(find.textContaining('sensitive'), findsNothing);
+      expect(find.text(s.backupExport), findsOneWidget);
+      expect(find.text(s.backupSuccess), findsNothing);
+    }
+    handle = (_) async => picked;
+    await t.choose(pick);
+    await t.enterText(input, passphrase);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(calls.last.method, 'discardImport');
+    expect(calls.last.arguments, {'id': picked['id']});
+    expect(find.text(passphrase), findsNothing);
+    expect(find.text(s.backupVerify), findsOneWidget);
+    expect(calls.map((c) => c.method), [
+      'lastModified',
+      ...List.filled(6, 'pickImport'),
+      'discardImport',
+    ]);
+  });
+
+  testWidgets('Retry checks the same selection and never double-submits', (
+    t,
+  ) async {
+    handle = (call) async {
+      if (call.method == 'lastModified') {
+        throw PlatformException(code: 'unavailable');
+      }
+      if (call.method == 'pickImport') return picked;
+      throw PlatformException(code: 'invalidBackup', message: 'private data');
+    };
+    final s = await t.openStorage();
+    await t.choose(keyed('storage-backup'));
+    expect(find.text(s.backupReadError), findsOneWidget);
+    await t.choose(pick);
+    expect(find.text(s.backupImportHint), findsOneWidget);
+    await t.enterText(input, 'wrong password');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    expect(find.text(s.backupVerifyError), findsOneWidget);
+    expect(find.text('wrong password'), findsNothing);
+    expect(find.textContaining('private data'), findsNothing);
+    expect(find.text(s.backupImportAttachments), findsNothing);
+    final pending = Completer<Object?>();
+    handle = (_) => pending.future;
+    await t.enterText(input, passphrase);
+    await t.pumpAndSettle();
+    final onTap = t.widget<FilledButton>(check).onPressed!;
+    onTap();
+    onTap();
+    await t.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.text(passphrase), findsNothing);
+    expect(find.text(s.backupVerifyError), findsNothing);
+    await t.binding.handlePopRoute();
+    await t.pump();
+    expect(calls.map((c) => c.method), [
+      'lastModified',
+      'pickImport',
+      'previewImport',
+      'previewImport',
+    ]);
+    pending.complete({'entries': 0, 'attachments': 0});
+    await t.pumpAndSettle();
+    expect(find.text(s.backupImportWarning), findsOneWidget);
+    expect(find.text('0'), findsNWidgets(2));
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text(s.backupReadError), findsOneWidget);
+    expect(calls, hasLength(4));
+  });
+
+  testWidgets(
+    'An incompatible or stale selection is closed without showing counts',
+    (t) async {
+      final s = await t.openStorage();
+      await t.choose(keyed('storage-backup'));
+      for (final code in ['incompatible', 'stale', 'malformed']) {
+        handle = (call) async {
+          if (call.method == 'pickImport') return picked;
+          if (call.method == 'discardImport') return null;
+          if (code == 'malformed') return {'entries': -1, 'attachments': 10};
+          throw PlatformException(code: code);
+        };
+        await t.choose(pick);
+        await t.enterText(input, passphrase);
+        await t.choose(check);
+        expect(
+          find.text(
+            code == 'incompatible'
+                ? s.backupImportIncompatible
+                : s.backupImportReadError,
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(TextField), findsNothing);
+        expect(find.text(s.backupSuccess), findsNothing);
+        expect(find.text(s.backupImportAttachments), findsNothing);
+        await t.choose(find.text(s.close));
+        expect(calls.last.method, 'discardImport');
+      }
+    },
+  );
+
+  testWidgets('A late file selection is released if the screen closes', (
+    t,
+  ) async {
+    final pending = Completer<Object?>();
+    handle = (call) async =>
+        call.method == 'pickImport' ? pending.future : null;
+    await t.openStorage();
+    await t.choose(keyed('storage-backup'));
+    await t.tap(pick);
+    await t.pump();
+    await t.pumpWidget(const SizedBox.shrink());
+    pending.complete(picked);
+    await t.pumpAndSettle();
+    expect(calls.map((c) => c.method), [
+      'lastModified',
+      'pickImport',
+      'discardImport',
+    ]);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets(
+    'File names and an enlarged preview fit a narrow screen and a resized window',
+    (t) async {
+      final s = await t.openStorage();
+      t.platformDispatcher.textScaleFactorTestValue = 1.85;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      t.view.physicalSize = const Size(320, 568);
+      await t.pumpAndSettle();
+      await t.choose(keyed('storage-backup'));
+      handle = (call) async => call.method == 'pickImport'
+          ? {...picked, 'name': '${"ДовгаНазва" * 12}.denoti'}
+          : {'entries': 1270, 'attachments': 82};
+      await t.choose(pick);
+      expect(find.textContaining(s.backupImportDate), findsOneWidget);
+      t.view.physicalSize = const Size(700, 320);
+      t.view.viewInsets = const FakeViewPadding(bottom: 165);
+      await t.enterText(input, passphrase);
+      await t.pumpAndSettle();
+      await t.choose(check);
+      t.view.viewInsets = FakeViewPadding.zero;
+      for (final size in [const Size(320, 568), const Size(1040, 780)]) {
+        t.view.physicalSize = size;
+        await t.pumpAndSettle();
+        expect(find.text(s.backupImportWarning), findsOneWidget);
+        expect(find.text('1270'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      }
+      await t.choose(find.text(s.close));
+    },
+  );
+
   testWidgets('Backup form fits large text and landscape with keyboard', (
     t,
   ) async {

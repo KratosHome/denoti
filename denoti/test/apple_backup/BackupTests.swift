@@ -18,19 +18,23 @@ struct BackupTests {
     }
   }
 
-  // Read the format independently so a successful verify can't conceal an empty snapshot.
-  private static func decrypt(_ archive: Data) throws -> Data {
-    let signature = Data("Denoti\u{1}".utf8)
-    precondition(archive.starts(with: signature))
-    let header = archive.prefix(signature.count + 16)
+  private static func testKey(_ header: Data) -> SymmetricKey {
     var bytes = [UInt8](repeating: 0, count: 32)
     let result = CCKeyDerivationPBKDF(
       CCPBKDFAlgorithm(kCCPBKDF2), passphrase, passphrase.utf8.count,
       Array(header.suffix(16)), 16, CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256),
       600_000, &bytes, 32)
     precondition(result == kCCSuccess)
+    return SymmetricKey(data: bytes)
+  }
+
+  // Read the format independently so a successful verify can't conceal an empty snapshot.
+  private static func decrypt(_ archive: Data) throws -> Data {
+    let signature = Data("Denoti\u{1}".utf8)
+    precondition(archive.starts(with: signature))
+    let header = archive.prefix(signature.count + 16)
     let box = try AES.GCM.SealedBox(combined: archive.dropFirst(header.count))
-    return try AES.GCM.open(box, using: SymmetricKey(data: bytes), authenticating: header)
+    return try AES.GCM.open(box, using: testKey(header), authenticating: header)
   }
 
   private static func stamp(_ backup: DenotiBackup) throws -> Int64 {
@@ -90,6 +94,74 @@ struct BackupTests {
     return first
   }
 
+  private static func checkImport(_ root: URL, archive: Data, image: Data) throws {
+    let files = FileManager.default
+    let url = root.appendingPathComponent("renamed.DENOTI")
+    let modified = Date(timeIntervalSince1970: 1_700_000_000)
+    try archive.write(to: url)
+    try files.setAttributes([.modificationDate: modified], ofItemAtPath: url.path)
+    let selection = try DenotiBackupImport(reading: url)
+    precondition(selection.modified == modified)
+    try expectFailure(.invalidPassword) { try selection.preview(password: "short") }
+    try expectFailure(.invalidBackup) { try selection.preview(password: "wrong password") }
+    let untouched = try Data(contentsOf: url)
+    precondition(untouched == archive)
+
+    // The provider can replace or remove a document after the picker returns.
+    try files.removeItem(at: url)
+    let preview = try selection.preview(password: passphrase.decomposedStringWithCanonicalMapping)
+    precondition(preview.entries == 1 && preview.attachments == 2)
+    try expectFailure(.unavailable) { try DenotiBackupImport(reading: url) }
+    try expectFailure(.unavailable) {
+      try DenotiBackupImport(reading: root.appendingPathComponent("linked.denoti"))
+    }
+    try expectFailure(.invalidBackup) {
+      try DenotiBackupImport(reading: root.appendingPathComponent("denoti.sqlite"))
+    }
+    try files.createDirectory(at: url, withIntermediateDirectories: false)
+    try expectFailure(.unavailable) { try DenotiBackupImport(reading: url) }
+    try files.removeItem(at: url)
+    try archive.prefix(20).write(to: url)
+    try expectFailure(.invalidBackup) { try DenotiBackupImport(reading: url) }
+    var changed = archive
+    changed[6] = 2
+    try changed.write(to: url)
+    try expectFailure(.incompatible) { try DenotiBackupImport(reading: url) }
+    changed = archive
+    changed[changed.count - 1] ^= 1
+    try changed.write(to: url)
+    try expectFailure(.invalidBackup) {
+      try DenotiBackupImport(reading: url).preview(password: passphrase)
+    }
+
+    // A valid password and authentication tag do not imply a compatible journal.
+    let header = archive.prefix(23)
+    let key = testKey(header)
+    func checkImage(_ bytes: Data, _ reason: DenotiBackupError) throws {
+      let box = try AES.GCM.seal(bytes, using: key, authenticating: header)
+      try (header + box.combined!).write(to: url)
+      try expectFailure(reason) {
+        try DenotiBackupImport(reading: url).preview(password: passphrase)
+      }
+    }
+    var newer = image
+    newer[63] = 17  // SQLite user_version, big-endian
+    try checkImage(newer, .incompatible)
+    try checkImage(Data(count: image.count), .invalidBackup)
+
+    var incomplete = image
+    incomplete.withUnsafeMutableBytes { (buffer: UnsafeMutableRawBufferPointer) in
+      var db: OpaquePointer?
+      precondition(sqlite3_open(":memory:", &db) == SQLITE_OK)
+      defer { sqlite3_close(db) }
+      let size = Int64(buffer.count)
+      let start = buffer.bindMemory(to: UInt8.self).baseAddress
+      precondition(sqlite3_deserialize(db, "main", start, size, size, 0) == SQLITE_OK)
+      precondition(sqlite3_exec(db, "DELETE FROM attachment_bytes", nil, nil, nil) == SQLITE_OK)
+    }
+    try checkImage(incomplete, .invalidBackup)
+  }
+
   static func main() throws {
     let files = FileManager.default
     let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -118,17 +190,24 @@ struct BackupTests {
       PRAGMA user_version=16;
       CREATE TABLE preferences(id INTEGER PRIMARY KEY, protection_required INTEGER);
       INSERT INTO preferences VALUES(1,1);
-      CREATE TABLE entries(day TEXT PRIMARY KEY, note TEXT);
-      CREATE TABLE attachments(id TEXT PRIMARY KEY, day TEXT REFERENCES entries(day));
+      CREATE TABLE entries(day TEXT PRIMARY KEY, mood INTEGER, note TEXT);
+      CREATE TABLE day_drafts(day TEXT PRIMARY KEY);
+      CREATE TABLE attachments(
+        id TEXT PRIMARY KEY, kind TEXT, duration_ms INTEGER,
+        saved_day TEXT REFERENCES entries(day), draft_day TEXT REFERENCES day_drafts(day)
+      );
       CREATE TABLE attachment_bytes(id TEXT PRIMARY KEY REFERENCES attachments(id), payload BLOB);
-      INSERT INTO entries VALUES ('2026-12-20', 'synthetic journal marker');
-      INSERT INTO attachments VALUES ('recording', '2026-12-20');
+      INSERT INTO entries VALUES ('2026-12-20', 3, 'synthetic journal marker');
+      INSERT INTO day_drafts VALUES ('2026-12-20');
+      INSERT INTO attachments VALUES ('recording', 'voice', 1234, '2026-12-20', '2026-12-20');
+      INSERT INTO attachments VALUES ('drawing', 'ink', 0, NULL, '2026-12-20');
       INSERT INTO attachment_bytes VALUES ('recording', CAST('synthetic voice marker' AS BLOB));
+      INSERT INTO attachment_bytes VALUES ('drawing', CAST('synthetic ink marker' AS BLOB));
       """)
     for table in [
       "areas", "area_entries", "tracker_settings", "tracking", "periods", "plans",
       "plan_schedules", "plan_days", "notification_sounds", "sound_settings", "reminders",
-      "alarms", "day_drafts", "journal_reminder", "goals", "goal_versions", "goal_rewards",
+      "alarms", "journal_reminder", "goals", "goal_versions", "goal_rewards",
       "notes", "note_days", "note_areas", "note_tasks", "plan_subtasks", "work_timers",
     ] {
       exec("CREATE TABLE \(table)(id INTEGER PRIMARY KEY)")
@@ -139,7 +218,7 @@ struct BackupTests {
     try expectFailure(.invalidPassword) {
       try backup.create(password: String(repeating: "я", count: 513))
     }
-    exec("BEGIN; INSERT INTO entries VALUES ('2026-12-21', 'pending write')")
+    exec("BEGIN; INSERT INTO entries VALUES ('2026-12-21', 5, 'pending write')")
     let before = try Data(contentsOf: journal)
     let created = try backup.create(password: passphrase)
     let modified = try backup.lastModified()
@@ -149,6 +228,10 @@ struct BackupTests {
     let archive = try Data(contentsOf: file)
     let first = try checkExport(backup, archive: archive, created: created)
     let restored = try decrypt(archive)
+    try checkImport(root, archive: archive, image: restored)
+    let unchangedJournal = try Data(contentsOf: journal)
+    let unchangedBackup = try Data(contentsOf: file)
+    precondition(unchangedJournal == before && unchangedBackup == archive)
     for marker in ["SQLite format 3", "synthetic journal marker", "synthetic voice marker"] {
       precondition(archive.range(of: Data(marker.utf8)) == nil)
       precondition(restored.range(of: Data(marker.utf8)) != nil)
@@ -184,7 +267,7 @@ struct BackupTests {
     try expectFailure(.unavailable) { try backup.create(password: passphrase) }
     exec("PRAGMA user_version=16; DELETE FROM entries")
     try expectFailure(.unavailable) { try backup.create(password: passphrase) }
-    exec("INSERT INTO entries VALUES ('2026-12-20','ok'); DELETE FROM attachment_bytes")
+    exec("INSERT INTO entries VALUES ('2026-12-20',3,'ok'); DELETE FROM attachment_bytes")
     try expectFailure(.unavailable) { try backup.create(password: passphrase) }
     let preserved = try Data(contentsOf: file)
     precondition(archive == preserved)
@@ -211,6 +294,8 @@ struct BackupTests {
     _ = try backup.verify(password: passphrase)
     let current = try backup.export(expected: stamp(backup))
     precondition(current.data == second)
+    let preview = try DenotiBackupImport(reading: file).preview(password: passphrase)
+    precondition(preview.entries == 1 && preview.attachments == 0)
     try first.write(to: root.appendingPathComponent("delayed.denoti"))
     let delayed = try Data(contentsOf: root.appendingPathComponent("delayed.denoti"))
     precondition(delayed == archive)
@@ -218,6 +303,7 @@ struct BackupTests {
     let oversized = try FileHandle(forWritingTo: file)
     try oversized.truncate(atOffset: 67_109_000)
     try oversized.close()
+    try expectFailure(.tooLarge) { try DenotiBackupImport(reading: file) }
     try expectFailure(.tooLarge) { try backup.verify(password: passphrase) }
     try expectFailure(.tooLarge) { try backup.export(expected: stamp(backup)) }
     print("Denoti encrypted backup checks passed")

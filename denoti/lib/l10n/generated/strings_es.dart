@@ -534,6 +534,41 @@ class StringsEs extends Strings {
       'La copia local cambió o no está disponible. Actualiza los datos y vuelve a intentarlo.';
 
   @override
+  String get backupImport => 'Restaurar desde un archivo…';
+
+  @override
+  String get backupImportHint =>
+      'Introduce la contraseña de la copia seleccionada para verificarla sin modificar tu diario.';
+
+  @override
+  String get backupImportCheck => 'Verificar archivo';
+
+  @override
+  String get backupImportPreview => 'Vista previa';
+
+  @override
+  String get backupImportDate => 'Fecha de modificación del archivo';
+
+  @override
+  String get backupImportAttachments => 'Archivos adjuntos';
+
+  @override
+  String get backupImportWarning =>
+      'Al restaurar, los datos de la copia reemplazarán tu diario actual. Se perderán todos los cambios que no figuren en la copia.';
+
+  @override
+  String get backupImportReadError =>
+      'No se pudo abrir el archivo. Elige una copia en formato .denoti a la que tengas acceso.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Esta versión de Denoti no admite el formato o la estructura de datos de esta copia.';
+
+  @override
+  String get backupImportTooLarge =>
+      'El archivo supera el tamaño máximo permitido para una copia de seguridad.';
+
+  @override
   String get start => 'Empezar';
 
   @override

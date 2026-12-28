@@ -534,6 +534,41 @@ class StringsDe extends Strings {
       'Das lokale Backup wurde geändert oder ist nicht verfügbar. Aktualisiere die Ansicht und versuche es erneut.';
 
   @override
+  String get backupImport => 'Aus Datei wiederherstellen…';
+
+  @override
+  String get backupImportHint =>
+      'Gib das Passwort für das ausgewählte Backup ein, um es zu prüfen, ohne dein Tagebuch zu ändern.';
+
+  @override
+  String get backupImportCheck => 'Datei prüfen';
+
+  @override
+  String get backupImportPreview => 'Vorschau';
+
+  @override
+  String get backupImportDate => 'Änderungsdatum der Datei';
+
+  @override
+  String get backupImportAttachments => 'Anhänge';
+
+  @override
+  String get backupImportWarning =>
+      'Bei der Wiederherstellung wird dein aktuelles Tagebuch durch die Daten aus dem Backup ersetzt. Alle Änderungen, die im Backup fehlen, gehen verloren.';
+
+  @override
+  String get backupImportReadError =>
+      'Die Datei konnte nicht geöffnet werden. Wähle ein zugängliches Backup im Format .denoti aus.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Diese Version von Denoti unterstützt das Format oder die Datenstruktur dieses Backups nicht.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Die Datei überschreitet die maximale Größe für Backups.';
+
+  @override
   String get start => 'Loslegen';
 
   @override

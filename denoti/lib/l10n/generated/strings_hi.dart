@@ -530,6 +530,41 @@ class StringsHi extends Strings {
       'लोकल बैकअप बदल गया है या उपलब्ध नहीं है। रीफ़्रेश करके फिर कोशिश करें।';
 
   @override
+  String get backupImport => 'फ़ाइल से डेटा वापस लाएँ…';
+
+  @override
+  String get backupImportHint =>
+      'डायरी में कोई बदलाव किए बिना चुने हुए बैकअप की जाँच करने के लिए उसका पासवर्ड डालें।';
+
+  @override
+  String get backupImportCheck => 'फ़ाइल जाँचें';
+
+  @override
+  String get backupImportPreview => 'झलक';
+
+  @override
+  String get backupImportDate => 'फ़ाइल में बदलाव की तारीख';
+
+  @override
+  String get backupImportAttachments => 'अटैचमेंट';
+
+  @override
+  String get backupImportWarning =>
+      'डेटा वापस लाने पर बैकअप का डेटा आपकी मौजूदा डायरी की जगह ले लेगा। जो बदलाव बैकअप में नहीं हैं, वे खो जाएँगे।';
+
+  @override
+  String get backupImportReadError =>
+      'फ़ाइल नहीं खुल सकी। ऐसी .denoti बैकअप फ़ाइल चुनें जिसे आप खोल सकते हैं।';
+
+  @override
+  String get backupImportIncompatible =>
+      'Denoti का यह वर्शन इस बैकअप के फ़ॉर्मैट या डेटा की संरचना का समर्थन नहीं करता।';
+
+  @override
+  String get backupImportTooLarge =>
+      'फ़ाइल का आकार बैकअप के लिए तय सीमा से ज़्यादा है।';
+
+  @override
   String get start => 'शुरू करें';
 
   @override

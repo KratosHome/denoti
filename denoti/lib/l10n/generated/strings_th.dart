@@ -529,6 +529,41 @@ class StringsTh extends Strings {
       'ข้อมูลสำรองในอุปกรณ์นี้มีการเปลี่ยนแปลงหรือไม่พร้อมใช้งาน โปรดรีเฟรชแล้วลองอีกครั้ง';
 
   @override
+  String get backupImport => 'กู้คืนจากไฟล์…';
+
+  @override
+  String get backupImportHint =>
+      'ป้อนรหัสผ่านของข้อมูลสำรองที่เลือกเพื่อตรวจสอบโดยไม่เปลี่ยนแปลงบันทึกประจำวัน';
+
+  @override
+  String get backupImportCheck => 'ตรวจสอบไฟล์';
+
+  @override
+  String get backupImportPreview => 'ตัวอย่าง';
+
+  @override
+  String get backupImportDate => 'วันที่แก้ไขไฟล์';
+
+  @override
+  String get backupImportAttachments => 'ไฟล์แนบ';
+
+  @override
+  String get backupImportWarning =>
+      'การกู้คืนจะแทนที่บันทึกประจำวันปัจจุบันด้วยข้อมูลจากข้อมูลสำรอง การเปลี่ยนแปลงที่ไม่ได้อยู่ในข้อมูลสำรองจะสูญหาย';
+
+  @override
+  String get backupImportReadError =>
+      'เปิดไฟล์ไม่ได้ โปรดเลือกไฟล์สำรองรูปแบบ .denoti ที่คุณเข้าถึงได้';
+
+  @override
+  String get backupImportIncompatible =>
+      'Denoti เวอร์ชันนี้ไม่รองรับรูปแบบหรือโครงสร้างข้อมูลของข้อมูลสำรองนี้';
+
+  @override
+  String get backupImportTooLarge =>
+      'ไฟล์มีขนาดเกินขีดจำกัดที่อนุญาตสำหรับข้อมูลสำรอง';
+
+  @override
   String get start => 'เริ่มใช้งาน';
 
   @override

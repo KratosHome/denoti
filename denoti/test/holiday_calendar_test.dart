@@ -11,6 +11,48 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('French and Belgian July themes are confined to their calendars', () {
+    final installed = holidayExamples.keys.toSet();
+    final france = calendar('FR', installed);
+    final belgium = calendar('BE', installed);
+    for (final day in [14, 21]) {
+      final overlap = DateTime(2027, 7, day);
+      expect(france.resolve(overlap).active, Holiday.bastilleDay);
+      expect(belgium.resolve(overlap).active, Holiday.belgiumNationalDay);
+      expect(calendar('DE', installed).resolve(overlap).active, isNull);
+    }
+    expect(
+      france.celebration(Holiday.belgiumNationalDay, DateTime(2027)),
+      isNull,
+    );
+    expect(belgium.celebration(Holiday.bastilleDay, DateTime(2027)), isNull);
+  });
+
+  test(
+    "King's Day moves to Saturday and takes over from Easter at the midpoint",
+    () {
+      final nl = calendar('NL', holidayExamples.keys.toSet());
+      expect(
+        nl.celebration(Holiday.kingsDay, DateTime(2025)),
+        DateTime.utc(2025, 4, 26),
+      );
+      expect(nl.resolve(DateTime(2025, 4, 22, 23, 59)), (
+        active: Holiday.easter,
+        next: Holiday.kingsDay,
+        nextChange: DateTime.utc(2025, 4, 23),
+      ));
+      expect(nl.resolve(DateTime(2025, 4, 23)), (
+        active: Holiday.kingsDay,
+        next: null,
+        nextChange: DateTime.utc(2025, 5, 4),
+      ));
+      expect(
+        nl.celebration(Holiday.kingsDay, DateTime(2027)),
+        DateTime.utc(2027, 4, 27),
+      );
+    },
+  );
+
   test('Thanksgiving follows the selected country, including Quebec', () {
     final installed = holidayExamples.keys.toSet();
     for (final region in ['CA', 'CA-QC', 'US']) {

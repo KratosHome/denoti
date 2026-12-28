@@ -1802,6 +1802,18 @@ class StringsId extends Strings {
   String get holidayQuebecNationalDay => 'Hari Nasional Quebec';
 
   @override
+  String get holidayBastilleDay => 'Hari Nasional Prancis';
+
+  @override
+  String get holidayKingsDay => 'Hari Raja';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Hari Nasional Belgia';
+
+  @override
+  String get holidayGermanUnity => 'Hari Persatuan Jerman';
+
+  @override
   String get language => 'Bahasa';
 
   @override

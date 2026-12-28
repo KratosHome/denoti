@@ -1809,6 +1809,18 @@ class StringsFr extends Strings {
   String get holidayQuebecNationalDay => 'Fête nationale du Québec';
 
   @override
+  String get holidayBastilleDay => 'Fête nationale française';
+
+  @override
+  String get holidayKingsDay => 'Fête du Roi';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Fête nationale belge';
+
+  @override
+  String get holidayGermanUnity => 'Jour de l’unité allemande';
+
+  @override
   String get language => 'Langue';
 
   @override

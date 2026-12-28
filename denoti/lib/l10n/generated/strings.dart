@@ -3418,6 +3418,30 @@ abstract class Strings {
   /// **'Quebec National Day'**
   String get holidayQuebecNationalDay;
 
+  /// No description provided for @holidayBastilleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'French National Day'**
+  String get holidayBastilleDay;
+
+  /// No description provided for @holidayKingsDay.
+  ///
+  /// In en, this message translates to:
+  /// **'King’s Day'**
+  String get holidayKingsDay;
+
+  /// No description provided for @holidayBelgiumNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Belgian National Day'**
+  String get holidayBelgiumNationalDay;
+
+  /// No description provided for @holidayGermanUnity.
+  ///
+  /// In en, this message translates to:
+  /// **'German Unity Day'**
+  String get holidayGermanUnity;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

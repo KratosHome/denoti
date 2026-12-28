@@ -1794,6 +1794,18 @@ class StringsEn extends Strings {
   String get holidayQuebecNationalDay => 'Quebec National Day';
 
   @override
+  String get holidayBastilleDay => 'French National Day';
+
+  @override
+  String get holidayKingsDay => 'King’s Day';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Belgian National Day';
+
+  @override
+  String get holidayGermanUnity => 'German Unity Day';
+
+  @override
   String get language => 'Language';
 
   @override

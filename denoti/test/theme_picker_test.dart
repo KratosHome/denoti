@@ -139,6 +139,10 @@ void main() {
         (Holiday.canadaDay, 'День Канади'),
         (Holiday.usIndependence, 'День незалежності США'),
         (Holiday.quebecNationalDay, 'Національне свято Квебеку'),
+        (Holiday.bastilleDay, 'Національне свято Франції'),
+        (Holiday.kingsDay, 'День короля'),
+        (Holiday.belgiumNationalDay, 'Національне свято Бельгії'),
+        (Holiday.germanUnity, 'День німецької єдності'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);
@@ -167,6 +171,10 @@ void main() {
     (Holiday.usIndependence, 'nl', 'Onafhankelijkheidsdag'),
     (Holiday.usIndependence, 'de', 'Unabhängigkeitstag'),
     (Holiday.thanksgiving, 'it', 'Ringraziamento'),
+    (Holiday.bastilleDay, 'fr', 'nationale'),
+    (Holiday.kingsDay, 'nl', 'Koningsdag'),
+    (Holiday.belgiumNationalDay, 'de', 'Nationalfeiertag'),
+    (Holiday.germanUnity, 'uk', 'німецької'),
   ]) {
     testWidgets(
       '${holiday.name} wraps between words on small phones in $lang',
@@ -191,9 +199,8 @@ void main() {
         await t.tap(_key('theme-tab-holidays'));
         await t.pumpAndSettle();
         final card = _key('holiday-feature-${holiday.name}');
-        final label = holiday.label(Strings.of(t.element(card)));
-        final start = label.indexOf(word);
-        expect(start, greaterThanOrEqualTo(0));
+        final strings = Strings.of(t.element(card));
+        final label = holiday.label(strings);
         final title = find.descendant(of: card, matching: find.text(label));
         for (final (width, scale) in [
           (320.0, 1.0),
@@ -204,21 +211,40 @@ void main() {
           t.view.physicalSize = Size(width, 568);
           t.platformDispatcher.textScaleFactorTestValue = scale;
           await t.pumpAndSettle();
-          final paragraph = t.renderObject<RenderParagraph>(title);
-          final size = paragraph.text.style!.fontSize!;
-          expect(
-            paragraph.textScaler.scale(size),
-            greaterThanOrEqualTo(scale == 2 ? 20 : 14),
-            reason: '$width at $scale',
-          );
-          final boxes = paragraph.getBoxesForSelection(
-            TextSelection(baseOffset: start, extentOffset: start + word.length),
-          );
-          expect(
-            boxes.map((box) => box.top).toSet(),
-            hasLength(1),
-            reason: '$width at $scale',
-          );
+          for (final (target, words) in [
+            (title, [word]),
+            (
+              find.text(strings.holidayCalendar),
+              strings.holidayCalendar.split(' '),
+            ),
+            (
+              find.text(strings.holidayPreviewTitle),
+              strings.holidayPreviewTitle.split(' '),
+            ),
+          ]) {
+            final paragraph = t.renderObject<RenderParagraph>(target);
+            final size = paragraph.text.style!.fontSize!;
+            expect(
+              paragraph.textScaler.scale(size),
+              greaterThanOrEqualTo(scale == 2 ? 20 : 14),
+              reason: '$width at $scale',
+            );
+            for (final part in words) {
+              final start = paragraph.text.toPlainText().indexOf(part);
+              expect(start, greaterThanOrEqualTo(0));
+              final boxes = paragraph.getBoxesForSelection(
+                TextSelection(
+                  baseOffset: start,
+                  extentOffset: start + part.length,
+                ),
+              );
+              expect(
+                boxes.map((box) => box.top).toSet(),
+                hasLength(1),
+                reason: '$part at width $width, scale $scale',
+              );
+            }
+          }
         }
         await t.pumpWidget(const SizedBox.shrink());
       },

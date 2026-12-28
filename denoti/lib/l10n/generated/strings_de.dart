@@ -1812,6 +1812,18 @@ class StringsDe extends Strings {
   String get holidayQuebecNationalDay => 'Nationalfeiertag Québecs';
 
   @override
+  String get holidayBastilleDay => 'Französischer Nationalfeiertag';
+
+  @override
+  String get holidayKingsDay => 'Königstag';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Belgischer Nationalfeiertag';
+
+  @override
+  String get holidayGermanUnity => 'Tag der Deutschen Einheit';
+
+  @override
   String get language => 'Sprache';
 
   @override

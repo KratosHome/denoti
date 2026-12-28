@@ -1802,6 +1802,18 @@ class StringsPl extends Strings {
   String get holidayQuebecNationalDay => 'Święto Narodowe Quebecu';
 
   @override
+  String get holidayBastilleDay => 'Święto Narodowe Francji';
+
+  @override
+  String get holidayKingsDay => 'Dzień Króla';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Święto Narodowe Belgii';
+
+  @override
+  String get holidayGermanUnity => 'Dzień Jedności Niemiec';
+
+  @override
   String get language => 'Język';
 
   @override

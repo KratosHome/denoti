@@ -1800,6 +1800,18 @@ class StringsRu extends Strings {
   String get holidayQuebecNationalDay => 'Национальный праздник Квебека';
 
   @override
+  String get holidayBastilleDay => 'Национальный праздник Франции';
+
+  @override
+  String get holidayKingsDay => 'День короля';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Национальный праздник Бельгии';
+
+  @override
+  String get holidayGermanUnity => 'День германского единства';
+
+  @override
   String get language => 'Язык';
 
   @override

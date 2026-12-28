@@ -1725,6 +1725,18 @@ class StringsKo extends Strings {
   String get holidayQuebecNationalDay => '퀘벡 국경일';
 
   @override
+  String get holidayBastilleDay => '프랑스 혁명 기념일';
+
+  @override
+  String get holidayKingsDay => '국왕의 날';
+
+  @override
+  String get holidayBelgiumNationalDay => '벨기에 국경일';
+
+  @override
+  String get holidayGermanUnity => '독일 통일의 날';
+
+  @override
   String get language => '언어';
 
   @override

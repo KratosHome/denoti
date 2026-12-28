@@ -1782,6 +1782,18 @@ class StringsTh extends Strings {
   String get holidayQuebecNationalDay => 'วันชาติควิเบก';
 
   @override
+  String get holidayBastilleDay => 'วันชาติฝรั่งเศส';
+
+  @override
+  String get holidayKingsDay => 'วันกษัตริย์เนเธอร์แลนด์';
+
+  @override
+  String get holidayBelgiumNationalDay => 'วันชาติเบลเยียม';
+
+  @override
+  String get holidayGermanUnity => 'วันเอกภาพเยอรมัน';
+
+  @override
   String get language => 'ภาษา';
 
   @override

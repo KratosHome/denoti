@@ -1797,6 +1797,18 @@ class StringsHi extends Strings {
   String get holidayQuebecNationalDay => 'क्यूबेक का राष्ट्रीय दिवस';
 
   @override
+  String get holidayBastilleDay => 'फ़्रांस का राष्ट्रीय दिवस';
+
+  @override
+  String get holidayKingsDay => 'राजा दिवस';
+
+  @override
+  String get holidayBelgiumNationalDay => 'बेल्जियम का राष्ट्रीय दिवस';
+
+  @override
+  String get holidayGermanUnity => 'जर्मन एकता दिवस';
+
+  @override
   String get language => 'भाषा';
 
   @override

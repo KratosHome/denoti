@@ -295,6 +295,10 @@ void main() {
     Holiday.thanksgiving,
     Holiday.canadaDay,
     Holiday.usIndependence,
+    Holiday.bastilleDay,
+    Holiday.kingsDay,
+    Holiday.belgiumNationalDay,
+    Holiday.germanUnity,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',

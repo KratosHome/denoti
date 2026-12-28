@@ -1704,6 +1704,18 @@ class StringsZh extends Strings {
   String get holidayQuebecNationalDay => '魁北克省庆日';
 
   @override
+  String get holidayBastilleDay => '法国国庆日';
+
+  @override
+  String get holidayKingsDay => '国王节';
+
+  @override
+  String get holidayBelgiumNationalDay => '比利时国庆日';
+
+  @override
+  String get holidayGermanUnity => '德国统一日';
+
+  @override
   String get language => '语言';
 
   @override

@@ -1804,6 +1804,18 @@ class StringsPt extends Strings {
   String get holidayQuebecNationalDay => 'Festa Nacional do Quebec';
 
   @override
+  String get holidayBastilleDay => 'Dia Nacional da França';
+
+  @override
+  String get holidayKingsDay => 'Dia do Rei';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Dia Nacional da Bélgica';
+
+  @override
+  String get holidayGermanUnity => 'Dia da Unidade Alemã';
+
+  @override
   String get language => 'Idioma';
 
   @override

@@ -1794,6 +1794,18 @@ class StringsBn extends Strings {
   String get holidayQuebecNationalDay => 'ক্যুবেকের জাতীয় দিবস';
 
   @override
+  String get holidayBastilleDay => 'ফ্রান্সের জাতীয় দিবস';
+
+  @override
+  String get holidayKingsDay => 'রাজার দিবস';
+
+  @override
+  String get holidayBelgiumNationalDay => 'বেলজিয়ামের জাতীয় দিবস';
+
+  @override
+  String get holidayGermanUnity => 'জার্মান ঐক্য দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

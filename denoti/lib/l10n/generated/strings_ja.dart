@@ -1725,6 +1725,18 @@ class StringsJa extends Strings {
   String get holidayQuebecNationalDay => 'ケベック州の祝日';
 
   @override
+  String get holidayBastilleDay => 'フランス革命記念日';
+
+  @override
+  String get holidayKingsDay => '国王の日';
+
+  @override
+  String get holidayBelgiumNationalDay => 'ベルギー建国記念日';
+
+  @override
+  String get holidayGermanUnity => 'ドイツ統一の日';
+
+  @override
   String get language => '言語';
 
   @override

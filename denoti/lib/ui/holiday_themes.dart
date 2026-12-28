@@ -34,6 +34,10 @@ extension HolidayLabel on Holiday {
     Holiday.canadaDay => s.holidayCanadaDay,
     Holiday.usIndependence => s.holidayUsIndependence,
     Holiday.quebecNationalDay => s.holidayQuebecNationalDay,
+    Holiday.bastilleDay => s.holidayBastilleDay,
+    Holiday.kingsDay => s.holidayKingsDay,
+    Holiday.belgiumNationalDay => s.holidayBelgiumNationalDay,
+    Holiday.germanUnity => s.holidayGermanUnity,
     // Add the translated name alongside each newly registered palette.
     _ => s.holidayCatalog,
   };

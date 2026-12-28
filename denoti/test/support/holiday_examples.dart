@@ -22,4 +22,8 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.canadaDay: (region: 'CA', date: DateTime(2027, 7, 1)),
   Holiday.usIndependence: (region: 'US', date: DateTime(2027, 7, 4)),
   Holiday.quebecNationalDay: (region: 'CA-QC', date: DateTime(2027, 6, 24)),
+  Holiday.bastilleDay: (region: 'FR', date: DateTime(2027, 7, 14)),
+  Holiday.kingsDay: (region: 'NL', date: DateTime(2027, 4, 27)),
+  Holiday.belgiumNationalDay: (region: 'BE', date: DateTime(2027, 7, 21)),
+  Holiday.germanUnity: (region: 'DE', date: DateTime(2027, 10, 3)),
 };

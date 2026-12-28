@@ -1796,6 +1796,18 @@ class StringsVi extends Strings {
   String get holidayQuebecNationalDay => 'Ngày Quốc khánh Québec';
 
   @override
+  String get holidayBastilleDay => 'Quốc khánh Pháp';
+
+  @override
+  String get holidayKingsDay => 'Ngày Nhà vua';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Quốc khánh Bỉ';
+
+  @override
+  String get holidayGermanUnity => 'Ngày Thống nhất Đức';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

@@ -1793,6 +1793,18 @@ class StringsUk extends Strings {
   String get holidayQuebecNationalDay => 'Національне свято Квебеку';
 
   @override
+  String get holidayBastilleDay => 'Національне свято Франції';
+
+  @override
+  String get holidayKingsDay => 'День короля';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Національне свято Бельгії';
+
+  @override
+  String get holidayGermanUnity => 'День німецької єдності';
+
+  @override
   String get language => 'Мова';
 
   @override

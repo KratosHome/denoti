@@ -1808,6 +1808,18 @@ class StringsNl extends Strings {
   String get holidayQuebecNationalDay => 'Nationale feestdag van Québec';
 
   @override
+  String get holidayBastilleDay => 'Franse nationale feestdag';
+
+  @override
+  String get holidayKingsDay => 'Koningsdag';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Belgische nationale feestdag';
+
+  @override
+  String get holidayGermanUnity => 'Dag van de Duitse eenheid';
+
+  @override
   String get language => 'Taal';
 
   @override

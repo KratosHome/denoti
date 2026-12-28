@@ -178,8 +178,7 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final color = calendar ? p.muted : p.accent;
-    final stacked = MediaQuery.textScalerOf(context).scale(15) > 20;
-    final label = Text(
+    final label = _HolidayTitle(
       title,
       style: TextStyle(
         fontSize: calendar ? 15 : 17,
@@ -189,7 +188,6 @@ class _ActionRow extends StatelessWidget {
     );
     final selection = Text(
       value,
-      textAlign: stacked ? TextAlign.start : TextAlign.end,
       style: TextStyle(
         fontSize: calendar ? 13 : 14,
         fontWeight: calendar ? FontWeight.w600 : FontWeight.w800,
@@ -206,17 +204,13 @@ class _ActionRow extends StatelessWidget {
           children: [
             if (calendar)
               Icon(Icons.calendar_month_outlined, color: p.accent, size: 22),
-            if (stacked)
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [label, selection],
-                ),
-              )
-            else ...[
-              Expanded(flex: calendar ? 9 : 11, child: label),
-              Expanded(flex: calendar ? 11 : 9, child: selection),
-            ],
+            Expanded(
+              child: OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: 6,
+                children: [label, selection],
+              ),
+            ),
             Icon(Icons.chevron_right_rounded, size: 20, color: color),
           ],
         ),
@@ -225,22 +219,17 @@ class _ActionRow extends StatelessWidget {
   }
 }
 
-class _Feature extends StatelessWidget {
-  const _Feature({
-    required this.holiday,
-    required this.palette,
-    required this.tag,
-    required this.detail,
-    required this.onTap,
-  });
-  final Holiday holiday;
-  final AppPalette palette;
-  final String tag, detail;
-  final VoidCallback onTap;
+class _HolidayTitle extends StatelessWidget {
+  const _HolidayTitle(this.label, {required this.style});
 
-  Widget _title(BuildContext context, BoxConstraints constraints) {
-    final label = holiday.label(Strings.of(context));
-    final style = palette.pageTitle(25, height: 1.35);
+  final String label;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: _fit);
+
+  Widget _fit(BuildContext context, BoxConstraints constraints) {
+    final sizeLimit = style.fontSize!;
     final scaler = MediaQuery.textScalerOf(context);
     // Include the letter spacing that Text inherits from the surrounding card.
     final painter = TextPainter(
@@ -258,11 +247,25 @@ class _Feature extends StatelessWidget {
     // Reserve a little space for rounding. Even long compounds grow from
     // 14 logical pixels at 100% to at least 20 at 200%.
     final minimum = (6 + 8 / scaler.scale(1)).clamp(10.0, 14.0);
-    final size = (25 * (constraints.maxWidth - 2) / width)
+    final size = (sizeLimit * (constraints.maxWidth - 2) / width)
         .floorToDouble()
-        .clamp(minimum, 25.0);
+        .clamp(minimum, sizeLimit);
     return Text(label, style: style.copyWith(fontSize: size));
   }
+}
+
+class _Feature extends StatelessWidget {
+  const _Feature({
+    required this.holiday,
+    required this.palette,
+    required this.tag,
+    required this.detail,
+    required this.onTap,
+  });
+  final Holiday holiday;
+  final AppPalette palette;
+  final String tag, detail;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -317,7 +320,10 @@ class _Feature extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    LayoutBuilder(builder: _title),
+                    _HolidayTitle(
+                      holiday.label(Strings.of(context)),
+                      style: palette.pageTitle(25, height: 1.35),
+                    ),
                     Text(
                       detail,
                       style: TextStyle(

@@ -1888,6 +1888,18 @@ class StringsJa extends Strings {
   String get holidayDayOfTheDead => '死者の日';
 
   @override
+  String get holidayLanternFestival => '元宵節';
+
+  @override
+  String get holidayDragonBoat => '端午節';
+
+  @override
+  String get holidayMidAutumn => '中秋節';
+
+  @override
+  String get holidayChuseok => '秋夕（チュソク）';
+
+  @override
   String get language => '言語';
 
   @override

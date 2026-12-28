@@ -1980,6 +1980,18 @@ class StringsIt extends Strings {
   String get holidayDayOfTheDead => 'Giorno dei Morti';
 
   @override
+  String get holidayLanternFestival => 'Festa delle lanterne';
+
+  @override
+  String get holidayDragonBoat => 'Festa delle barche drago';
+
+  @override
+  String get holidayMidAutumn => 'Festa di metà autunno';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Lingua';
 
   @override

@@ -1962,6 +1962,18 @@ class StringsUk extends Strings {
   String get holidayDayOfTheDead => 'День мертвих';
 
   @override
+  String get holidayLanternFestival => 'Свято ліхтарів';
+
+  @override
+  String get holidayDragonBoat => 'Свято човнів-драконів';
+
+  @override
+  String get holidayMidAutumn => 'Свято середини осені';
+
+  @override
+  String get holidayChuseok => 'Чхусок';
+
+  @override
   String get language => 'Мова';
 
   @override

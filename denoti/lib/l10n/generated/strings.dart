@@ -3730,6 +3730,30 @@ abstract class Strings {
   /// **'Day of the Dead'**
   String get holidayDayOfTheDead;
 
+  /// No description provided for @holidayLanternFestival.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern Festival'**
+  String get holidayLanternFestival;
+
+  /// No description provided for @holidayDragonBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Dragon Boat Festival'**
+  String get holidayDragonBoat;
+
+  /// No description provided for @holidayMidAutumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-Autumn Festival'**
+  String get holidayMidAutumn;
+
+  /// No description provided for @holidayChuseok.
+  ///
+  /// In en, this message translates to:
+  /// **'Chuseok'**
+  String get holidayChuseok;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

@@ -310,6 +310,9 @@ void main() {
     Holiday.portugalDay,
     Holiday.brazilIndependence,
     Holiday.mexicoIndependence,
+    Holiday.dragonBoat,
+    Holiday.midAutumn,
+    Holiday.chuseok,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -383,6 +386,13 @@ void main() {
       DateTime(2027, 11, 1),
       DateTime(2027, 11, 10),
     ),
+    (
+      'CN',
+      Holiday.valentinesDay,
+      Holiday.lanternFestival,
+      DateTime(2027, 2, 17),
+      DateTime(2027, 2, 28),
+    ),
   ]) {
     testWidgets(
       'Synced $region calendar changes from ${previous.name} to ${next.name} without syncing artwork',
@@ -437,6 +447,31 @@ void main() {
         );
         expect(_scope(t).selected, AppTheme.porcelain);
       }
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Switching the synced calendar at Mid-Autumn changes only the artwork',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      JournalClock.debugNow = DateTime(2027, 9, 15);
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('CN')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.midAutumn]));
+      mac.store.setHolidayCalendarRegion('KR');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.chuseok]));
+      expect(_scope(t).holidaySchedule?.nextChange, DateTime.utc(2027, 9, 23));
+      expect(phone.store.themeKey, 'matcha');
       await phone.sync.prepare();
       expect(phone.records, isEmpty);
       await t.pumpWidget(const SizedBox.shrink());

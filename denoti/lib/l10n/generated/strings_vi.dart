@@ -1965,6 +1965,18 @@ class StringsVi extends Strings {
   String get holidayDayOfTheDead => 'Ngày của người chết';
 
   @override
+  String get holidayLanternFestival => 'Tết Nguyên tiêu';
+
+  @override
+  String get holidayDragonBoat => 'Tết Đoan Ngọ';
+
+  @override
+  String get holidayMidAutumn => 'Tết Trung thu';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

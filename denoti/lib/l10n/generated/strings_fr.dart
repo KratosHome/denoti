@@ -1980,6 +1980,18 @@ class StringsFr extends Strings {
   String get holidayDayOfTheDead => 'Fête des Morts';
 
   @override
+  String get holidayLanternFestival => 'Fête des lanternes';
+
+  @override
+  String get holidayDragonBoat => 'Fête des bateaux-dragons';
+
+  @override
+  String get holidayMidAutumn => 'Fête de la mi-automne';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Langue';
 
   @override

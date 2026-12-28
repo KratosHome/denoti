@@ -1971,6 +1971,18 @@ class StringsPl extends Strings {
   String get holidayDayOfTheDead => 'Święto Zmarłych';
 
   @override
+  String get holidayLanternFestival => 'Święto Latarni';
+
+  @override
+  String get holidayDragonBoat => 'Święto Smoczych Łodzi';
+
+  @override
+  String get holidayMidAutumn => 'Święto Środka Jesieni';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Język';
 
   @override

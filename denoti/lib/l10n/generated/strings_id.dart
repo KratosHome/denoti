@@ -1971,6 +1971,18 @@ class StringsId extends Strings {
   String get holidayDayOfTheDead => 'Hari Orang Mati';
 
   @override
+  String get holidayLanternFestival => 'Festival Lampion';
+
+  @override
+  String get holidayDragonBoat => 'Festival Perahu Naga';
+
+  @override
+  String get holidayMidAutumn => 'Festival Pertengahan Musim Gugur';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Bahasa';
 
   @override

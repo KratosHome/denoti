@@ -1966,6 +1966,18 @@ class StringsHi extends Strings {
   String get holidayDayOfTheDead => 'मृतकों का दिवस';
 
   @override
+  String get holidayLanternFestival => 'लालटेन महोत्सव';
+
+  @override
+  String get holidayDragonBoat => 'ड्रैगन बोट महोत्सव';
+
+  @override
+  String get holidayMidAutumn => 'मध्य शरद उत्सव';
+
+  @override
+  String get holidayChuseok => 'चुसॉक';
+
+  @override
   String get language => 'भाषा';
 
   @override

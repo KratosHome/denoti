@@ -155,6 +155,10 @@ void main() {
         (Holiday.brazilIndependence, 'День незалежності Бразилії'),
         (Holiday.mexicoIndependence, 'День незалежності Мексики'),
         (Holiday.dayOfTheDead, 'День мертвих'),
+        (Holiday.lanternFestival, 'Свято ліхтарів'),
+        (Holiday.dragonBoat, 'Свято човнів-драконів'),
+        (Holiday.midAutumn, 'Свято середини осені'),
+        (Holiday.chuseok, 'Чхусок'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);
@@ -199,6 +203,10 @@ void main() {
     (Holiday.brazilIndependence, 'pt', 'Independência'),
     (Holiday.mexicoIndependence, 'es', 'Independencia'),
     (Holiday.dayOfTheDead, 'es', 'Muertos'),
+    (Holiday.lanternFestival, 'zh', '元宵节'),
+    (Holiday.dragonBoat, 'zh', '端午节'),
+    (Holiday.midAutumn, 'zh', '中秋节'),
+    (Holiday.chuseok, 'ko', '추석'),
   ]) {
     testWidgets(
       '${holiday.name} wraps between words on small phones in $lang',

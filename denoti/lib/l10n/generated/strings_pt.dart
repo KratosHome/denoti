@@ -1973,6 +1973,18 @@ class StringsPt extends Strings {
   String get holidayDayOfTheDead => 'Dia dos Mortos';
 
   @override
+  String get holidayLanternFestival => 'Festival das Lanternas';
+
+  @override
+  String get holidayDragonBoat => 'Festival dos Barcos-Dragão';
+
+  @override
+  String get holidayMidAutumn => 'Festival do Meio do Outono';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Idioma';
 
   @override

@@ -1963,6 +1963,18 @@ class StringsEn extends Strings {
   String get holidayDayOfTheDead => 'Day of the Dead';
 
   @override
+  String get holidayLanternFestival => 'Lantern Festival';
+
+  @override
+  String get holidayDragonBoat => 'Dragon Boat Festival';
+
+  @override
+  String get holidayMidAutumn => 'Mid-Autumn Festival';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Language';
 
   @override

@@ -11,6 +11,54 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test(
+    'China switches from Valentine’s Day to Lantern Festival on the tie',
+    () {
+      final installed = holidayExamples.keys.toSet();
+      final cn = calendar('CN', installed);
+      final change = DateTime.utc(2027, 2, 17);
+      expect(cn.resolve(DateTime(2027, 2, 16)), (
+        active: Holiday.valentinesDay,
+        next: Holiday.lanternFestival,
+        nextChange: change,
+      ));
+      expect(cn.resolve(change), (
+        active: Holiday.lanternFestival,
+        next: null,
+        nextChange: DateTime.utc(2027, 2, 28),
+      ));
+      expect(
+        calendar('KR', installed).resolve(change).active,
+        Holiday.valentinesDay,
+      );
+    },
+  );
+
+  test('Lunar celebrations use their own calendar and dates for each year', () {
+    final installed = holidayExamples.keys.toSet();
+    final china = calendar('CN', installed);
+    final korea = calendar('KR', installed);
+    for (final (holiday, month, day) in const [
+      (Holiday.lanternFestival, 3, 3),
+      (Holiday.dragonBoat, 6, 19),
+      (Holiday.midAutumn, 9, 25),
+      (Holiday.chuseok, 9, 25),
+    ]) {
+      final (:region, :date) = holidayExamples[holiday]!;
+      final local = region == 'CN' ? china : korea;
+      final other = region == 'CN' ? korea : china;
+      for (final observed in [
+        DateTime.utc(2026, month, day),
+        DateTime.utc(2027, date.month, date.day),
+      ]) {
+        expect(local.celebration(holiday, DateTime(observed.year)), observed);
+        expect(local.resolve(observed).active, holiday);
+        expect(other.celebration(holiday, observed), isNull);
+      }
+      expect(local.celebration(holiday, DateTime(2028)), isNull);
+    }
+  });
+
   test('Carnival can precede or follow Valentine’s Day in Brazil', () {
     final br = calendar('BR', holidayExamples.keys.toSet());
     for (final (year, day) in [(2026, 17), (2027, 9), (2028, 29)]) {

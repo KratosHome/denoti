@@ -1861,6 +1861,18 @@ class StringsZh extends Strings {
   String get holidayDayOfTheDead => '亡灵节';
 
   @override
+  String get holidayLanternFestival => '元宵节';
+
+  @override
+  String get holidayDragonBoat => '端午节';
+
+  @override
+  String get holidayMidAutumn => '中秋节';
+
+  @override
+  String get holidayChuseok => '韩国秋夕';
+
+  @override
   String get language => '语言';
 
   @override

@@ -1982,6 +1982,18 @@ class StringsDe extends Strings {
   String get holidayDayOfTheDead => 'Tag der Toten';
 
   @override
+  String get holidayLanternFestival => 'Laternenfest';
+
+  @override
+  String get holidayDragonBoat => 'Drachenbootfest';
+
+  @override
+  String get holidayMidAutumn => 'Mondfest';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Sprache';
 
   @override

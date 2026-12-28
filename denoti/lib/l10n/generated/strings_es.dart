@@ -1979,6 +1979,18 @@ class StringsEs extends Strings {
   String get holidayDayOfTheDead => 'Día de Muertos';
 
   @override
+  String get holidayLanternFestival => 'Festival de los Faroles';
+
+  @override
+  String get holidayDragonBoat => 'Festival del Bote del Dragón';
+
+  @override
+  String get holidayMidAutumn => 'Festival del Medio Otoño';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
   String get language => 'Idioma';
 
   @override

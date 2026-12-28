@@ -108,7 +108,7 @@ void main() {
       await t.choose('area-work-apply');
       expect(store.readAreasBetween(today, today)[today]?['work']?.note, draft);
       expect(store.readDraft(today), isNull);
-      t.expectCount('work', 1);
+      t.expectCount('work', 2);
     },
   );
 
@@ -133,21 +133,21 @@ void main() {
       await t.choose('stats-calendar');
       await t.choose('calendar-previous');
       await t.choose('calendar-details');
-      t.expectCount('books', 1);
+      t.expectCount('books', 2);
       await t.choose('area-notes-books');
       expect(_control('note-open-${linked.id}'), findsOneWidget);
       await t.choose('area-notes-back');
       expect(_control('archive-day'), findsOneWidget);
       add('books', today);
       await t.pumpAndSettle();
-      t.expectCount('books', 2);
+      t.expectCount('books', 3);
       expect(
         store.readAreasBetween(day, day)[day]!['books']!.note,
         'Перший розділ',
       );
       await t.choose('archive-close');
       await t.choose('tab-0');
-      t.expectCount('books', 2);
+      t.expectCount('books', 3);
     },
   );
 

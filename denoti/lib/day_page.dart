@@ -103,6 +103,7 @@ class _DayPageState extends State<DayPage> {
   void initState() {
     super.initState();
     widget.store.noteDaysRevision.addListener(_refreshNotes);
+    widget.store.noteSourcesRevision.addListener(_sourceChanged);
     widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
     _load();
   }
@@ -111,6 +112,7 @@ class _DayPageState extends State<DayPage> {
   void dispose() {
     _retry?.cancel();
     widget.store.noteDaysRevision.removeListener(_refreshNotes);
+    widget.store.noteSourcesRevision.removeListener(_sourceChanged);
     widget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
     _fullDay.dispose();
     _areaNoteCounts.dispose();
@@ -122,6 +124,8 @@ class _DayPageState extends State<DayPage> {
   void didUpdateWidget(covariant DayPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.store != oldWidget.store) {
+      oldWidget.store.noteSourcesRevision.removeListener(_sourceChanged);
+      widget.store.noteSourcesRevision.addListener(_sourceChanged);
       oldWidget.store.noteDaysRevision.removeListener(_refreshNotes);
       widget.store.noteDaysRevision.addListener(_refreshNotes);
       oldWidget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
@@ -144,7 +148,27 @@ class _DayPageState extends State<DayPage> {
     }
   }
 
+  void _sourceChanged() {
+    setState(() => _load());
+    widget.onProgressChanged();
+  }
+
   void _refreshNotes() => setState(_readNoteCounts);
+
+  void _refreshSourceCounts(DaySnapshot before, DaySnapshot after) {
+    final areasChanged =
+        !identical(before.areas, after.areas) &&
+        {...before.areas.keys, ...after.areas.keys}.any(
+          (id) =>
+              (before.areas[id]?.note.trim().isNotEmpty ?? false) !=
+              (after.areas[id]?.note.trim().isNotEmpty ?? false),
+        );
+    if (areasChanged) _readAreaNoteCounts();
+    if (areasChanged ||
+        before.entry.note.trim().isEmpty != after.entry.note.trim().isEmpty) {
+      _readNoteCounts();
+    }
+  }
 
   void _readAreaNoteCounts() {
     try {
@@ -433,6 +457,7 @@ class _DayPageState extends State<DayPage> {
         return;
       }
       setState(() {
+        _refreshSourceCounts(saved, next);
         if (next.hasJournalEntry || !next.tracking.isEmpty) {
           _saved[date] = next.stored;
         } else {
@@ -511,7 +536,9 @@ class _DayPageState extends State<DayPage> {
       // Recreate the input controllers so undo cannot bring back discarded text.
       _formRevision++;
       if (deleting) {
-        final private = _saved.remove(date)?.tracking;
+        final prior = _saved.remove(date);
+        if (prior != null) _refreshSourceCounts(prior, const DaySnapshot());
+        final private = prior?.tracking;
         if (private != null && !private.isEmpty) {
           _saved[date] = DaySnapshot(tracking: private);
         }

@@ -94,7 +94,13 @@ struct BackupTests {
     return first
   }
 
-  private static func checkImport(_ root: URL, archive: Data, image: Data) throws {
+  private typealias EarlierBackups = (
+    uncolored: DenotiBackupImport, unranked: DenotiBackupImport, legacy: DenotiBackupImport
+  )
+
+  private static func checkImport(_ root: URL, archive: Data, image: Data) throws
+    -> EarlierBackups
+  {
     let files = FileManager.default
     let url = root.appendingPathComponent("renamed.DENOTI")
     let modified = Date(timeIntervalSince1970: 1_700_000_000)
@@ -169,9 +175,19 @@ struct BackupTests {
     try checkImage(modifiedImage("UPDATE day_drafts SET areas='[]'"), .invalidBackup)
     try checkImage(modifiedImage("CREATE VIEW unexpected AS SELECT * FROM entries"), .incompatible)
     try checkImage(modifiedImage("ALTER TABLE notes ADD COLUMN unexpected AS (id + 1)"), .incompatible)
+    func earlier(_ sql: String) throws -> DenotiBackupImport {
+      let box = try AES.GCM.seal(modifiedImage(sql), using: key, authenticating: header)
+      try (header + box.combined!).write(to: url)
+      return try DenotiBackupImport(reading: url)
+    }
+    let uncolored = "DROP TABLE note_folder_colors"
+    let unranked = uncolored + "; DROP TABLE note_folder_order"
+    return try (earlier(uncolored), earlier(unranked),
+      earlier(unranked + "; DROP TABLE note_filings; DROP TABLE note_folders; DROP TABLE note_sort"))
   }
 
   private static func checkReplacement(_ backup: DenotiBackup, _ selection: DenotiBackupImport,
+    _ earlier: EarlierBackups,
     _ db: OpaquePointer?, _ exec: (String) -> Void) throws
   {
     func expect(_ condition: String) {
@@ -189,13 +205,19 @@ struct BackupTests {
       INSERT INTO sync_pending VALUES (2);
       UPDATE sync_category_settings SET enabled=0;
       UPDATE sync_schema SET version=5;
+      UPDATE note_sort SET mode='name';
+      DELETE FROM note_folder_colors;
+      DELETE FROM note_folder_order;
+      DELETE FROM note_filings;
+      DELETE FROM note_folders;
+      DELETE FROM notes;
       INSERT INTO notes VALUES (15);
       DROP TRIGGER archive_only;
       DELETE FROM alarms;
       INSERT INTO alarms VALUES (42, 'system', 0);
       CREATE TABLE alarm_cancellations(alarm_id INTEGER PRIMARY KEY);
       CREATE TRIGGER alarm_reset_on_delete AFTER DELETE ON alarms BEGIN
-        INSERT INTO alarm_cancellations VALUES(OLD.id);
+        INSERT INTO alarm_cancellations VALUES(OLD.id) ON CONFLICT(alarm_id) DO NOTHING;
       END;
       UPDATE alarm_routes SET alarm_id=42;
       DELETE FROM notification_sounds WHERE id='external';
@@ -222,7 +244,13 @@ struct BackupTests {
     exec("DROP TRIGGER reject_restore")
     try selection.restore(password: passphrase, into: backup)
     expect("(SELECT note FROM entries)='synthetic journal marker'")
-    expect("(SELECT count(*) FROM notes)=0")
+    expect("(SELECT id FROM notes)=14")
+    expect("(SELECT count(*) FROM note_folders)=2")
+    expect("(SELECT name FROM note_folders WHERE parent_id='root')='Project'")
+    expect("(SELECT position FROM note_folder_order WHERE folder_id='child')=0")
+    expect("(SELECT color FROM note_folder_colors WHERE folder_id='child')=3")
+    expect("(SELECT count(*) FROM note_folder_colors WHERE folder_id='root' AND color IS NULL)=1")
+    expect("(SELECT folder_id FROM note_filings WHERE note_id=14 AND position=2 AND order_key='67a4a05c-70e7-4ea7-8aba-4427c7900cd0')='child'")
     expect("(SELECT count(*) FROM sync_consent)=0")
     expect("(SELECT count(*) FROM sync_pending)=0")
     expect("(SELECT enabled FROM sync_category_settings)=0")
@@ -241,6 +269,23 @@ struct BackupTests {
     expect("(SELECT count(*) FROM attachment_bytes)=2")
     expect("(SELECT CAST(payload AS TEXT) FROM attachment_bytes WHERE id='recording')='synthetic voice marker'")
     expect("(SELECT protection_required FROM preferences)=0")
+    expect("(SELECT mode FROM note_sort)='name'")
+    // +90 retains folder ranks and has no explicit colors.
+    try earlier.uncolored.restore(password: passphrase, into: backup)
+    expect("(SELECT count(*) FROM note_folder_colors)=0")
+    expect("(SELECT position FROM note_folder_order WHERE folder_id='child')=0")
+    // +88 has folders and note positions, but no sibling ranks.
+    try earlier.unranked.restore(password: passphrase, into: backup)
+    expect("(SELECT count(*) FROM note_folder_order)=0")
+    expect("(SELECT name FROM note_folders WHERE parent_id='root')='Project'")
+    expect("(SELECT folder_id FROM note_filings WHERE note_id=14 AND position=2)='child'")
+    // A v16 archive from before folders cannot leave obsolete memberships
+    // or replace this installation's current display preferences.
+    try earlier.legacy.restore(password: passphrase, into: backup)
+    expect("(SELECT id FROM notes)=14")
+    expect("(SELECT count(*) FROM note_folders)=0")
+    expect("(SELECT count(*) FROM note_filings)=0")
+    expect("(SELECT mode FROM note_sort)='name'")
     exec("UPDATE preferences SET protection_required=1; INSERT INTO sync_consent VALUES(1)")
   }
 
@@ -318,7 +363,20 @@ struct BackupTests {
     ] {
       exec("CREATE TABLE \(table)(id INTEGER PRIMARY KEY)")
     }
-    exec("INSERT INTO tracker_settings VALUES (1)")
+    exec("""
+      INSERT INTO tracker_settings VALUES(1);
+      CREATE TABLE note_sort(scope TEXT PRIMARY KEY, mode TEXT, ids TEXT);
+      INSERT INTO note_sort VALUES ('all','oldest','');
+      CREATE TABLE note_folders(id TEXT PRIMARY KEY, name TEXT, parent_id TEXT);
+      CREATE TABLE note_folder_order(folder_id TEXT PRIMARY KEY REFERENCES note_folders(id) ON DELETE CASCADE, position INTEGER NOT NULL);
+      CREATE TABLE note_folder_colors(folder_id TEXT PRIMARY KEY REFERENCES note_folders(id) ON DELETE CASCADE, color INTEGER CHECK(color BETWEEN 0 AND 3));
+      CREATE TABLE note_filings(note_id INTEGER PRIMARY KEY REFERENCES notes(id), folder_id TEXT, position INTEGER, order_key TEXT);
+      INSERT INTO notes VALUES(14);
+      INSERT INTO note_folders VALUES ('root','Work',NULL),('child','Project','root');
+      INSERT INTO note_folder_order VALUES ('child',0);
+      INSERT INTO note_folder_colors VALUES ('root',NULL),('child',3);
+      INSERT INTO note_filings VALUES(14,'child',2,'67a4a05c-70e7-4ea7-8aba-4427c7900cd0');
+      """)
 
     try expectFailure(.invalidPassword) { try backup.create(password: "short") }
     try expectFailure(.invalidPassword) { try backup.create(password: "     short     ") }
@@ -335,7 +393,7 @@ struct BackupTests {
     let archive = try Data(contentsOf: file)
     let first = try checkExport(backup, archive: archive, created: created)
     let restored = try decrypt(archive)
-    try checkImport(root, archive: archive, image: restored)
+    let earlier = try checkImport(root, archive: archive, image: restored)
     let unchangedJournal = try Data(contentsOf: journal)
     let unchangedBackup = try Data(contentsOf: file)
     precondition(unchangedJournal == before && unchangedBackup == archive)
@@ -351,7 +409,7 @@ struct BackupTests {
     precondition(values.isExcludedFromBackup == true || marker > 0)
     exec("ROLLBACK")
     let selection = try DenotiBackupImport(reading: root.appendingPathComponent(first.name))
-    try checkReplacement(backup, selection, db, exec)
+    try checkReplacement(backup, selection, earlier, db, exec)
     let existingCopy = try Data(contentsOf: file)
     precondition(existingCopy == archive)
     try expectFailure(.invalidBackup) { try backup.verify(password: "unrelated password") }

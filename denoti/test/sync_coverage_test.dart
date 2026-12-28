@@ -40,6 +40,7 @@ void main() {
       addTearDown(store.close);
       final day = DateTime(2026, 12, 26);
       store.setThemeKey('moon');
+      store.setNoteSort('all', NoteSort.name);
       expect(store.setAreaClosed('work', day, true, now: day), isTrue);
       final sync = store.openSync(
         profileId: SyncChange.uuid(),
@@ -66,6 +67,12 @@ void main() {
         (columns[row['tbl'] as String] ??= []).add(row['col'] as String);
       }
       final inventory = _inventory('SQLite');
+      final summary = File('../docs/sync-coverage.md').readAsStringSync();
+      final columnCount = columns.values.expand((names) => names).length;
+      expect(
+        summary,
+        contains('| **Разом** | **${columns.length}** | **$columnCount** |'),
+      );
       expect(inventory.keys, unorderedEquals(columns.keys));
       for (final entry in columns.entries) {
         expect(
@@ -79,6 +86,12 @@ void main() {
 
   test('The audit lists all record kinds and their exact v2 fields', () {
     final inventory = _inventory('JournalRecord');
+    final summary = File('../docs/sync-coverage.md').readAsStringSync();
+    final fieldCount = journalFields.values.expand((fields) => fields).length;
+    expect(
+      summary,
+      contains('визначає ${journalFields.length} типів і $fieldCount '),
+    );
     expect(inventory.keys, unorderedEquals(journalFields.keys));
     for (final entry in journalFields.entries) {
       expect(

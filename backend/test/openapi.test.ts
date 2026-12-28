@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.17.0');
+  assert.equal(api.info.version, '1.18.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -236,6 +236,15 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   const categoriesHeader = paths['/v1/trust']?.get?.parameters?.[10];
   assert.ok(categoriesHeader && 'name' in categoriesHeader && categoriesHeader.name === 'X-Denoti-Categories' &&
     categoriesHeader.in === 'header' && !categoriesHeader.required && categoriesHeader.example === 'v1');
+  const folderHeader = paths['/v1/trust']?.get?.parameters?.[11];
+  assert.ok(folderHeader && 'name' in folderHeader && folderHeader.name === 'X-Denoti-Note-Folders' &&
+    folderHeader.in === 'header' && !folderHeader.required && folderHeader.example === 'v1');
+  const sortHeader = paths['/v1/trust']?.get?.parameters?.[12];
+  assert.ok(sortHeader && 'name' in sortHeader && sortHeader.name === 'X-Denoti-Note-Sort' &&
+    sortHeader.in === 'header' && !sortHeader.required && sortHeader.example === 'v1');
+  const colorHeader = paths['/v1/trust']?.get?.parameters?.[13];
+  assert.ok(colorHeader && 'name' in colorHeader && colorHeader.name === 'X-Denoti-Note-Folder-Colors' &&
+    colorHeader.in === 'header' && !colorHeader.required && colorHeader.example === 'v1');
   const category = ajv.compile(categoriesHeader.schema as SchemaObject);
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
@@ -282,6 +291,22 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   assert.ok(!devices({ devices: [{ ...entry, attachments: true }] }));
   assert.ok(!devices({ devices: [{ ...entry, trusted: true, attachments: 'true' }] }));
   assert.ok(!devices({ devices: [{ ...entry, trusted: true, attachments: true, filename: 'voice.m4a' }] }));
+  assert.ok(devices({ devices: [{ ...entry, trusted: true, noteFolders: true }, { ...entry, noteFolders: false }] }));
+  assert.ok(!devices({ devices: [{ ...entry, noteFolders: true }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, noteFolders: 'private' }] }));
+  const sorting = { ...entry, trusted: true, noteFolders: true, noteSort: true };
+  assert.ok(devices({ devices: [sorting, { ...entry, noteFolders: false, noteSort: false }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, noteSort: true }] }));
+  assert.ok(!devices({ devices: [{ ...sorting, noteFolders: false }] }));
+  assert.ok(!devices({ devices: [{ ...sorting, trusted: false }] }));
+  assert.ok(!devices({ devices: [{ ...sorting, noteSort: 'manual' }] }));
+  const colors = { ...entry, trusted: true, noteFolders: true, noteFolderColors: true };
+  assert.ok(devices({ devices: [colors, { ...sorting, noteFolderColors: false }] }));
+  assert.ok(!devices({ devices: [{ ...entry, trusted: true, noteFolderColors: true }] }));
+  assert.ok(!devices({ devices: [{ ...colors, noteFolders: false }] }));
+  assert.ok(!devices({ devices: [{ ...colors, trusted: false }] }));
+  assert.ok(!devices({ devices: [{ ...colors, noteFolderColors: 2 }] }));
+  assert.ok(!devices({ devices: [{ ...colors, color: 2 }] }));
   const preferences = { ...entry, trusted: true, preferences: true };
   assert.ok(devices({ devices: [preferences, { ...entry, preferences: false }] }));
   assert.ok(!devices({ devices: [{ ...entry, preferences: true }] }));

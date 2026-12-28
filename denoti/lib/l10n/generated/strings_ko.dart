@@ -433,6 +433,9 @@ class StringsKo extends Strings {
   String get colorAuto => '자동';
 
   @override
+  String get colorAccent => '강조색';
+
+  @override
   String get colorLavender => '라벤더';
 
   @override
@@ -2937,6 +2940,78 @@ class StringsKo extends Strings {
 
   @override
   String get scheduleStartInvalid => '시작일은 마지막 날과 같거나 그보다 빠른 날짜로 선택해 주세요.';
+
+  @override
+  String get notesAllTab => '전체';
+
+  @override
+  String get notesFolders => '폴더';
+
+  @override
+  String get notesFolder => '폴더';
+
+  @override
+  String get notesFolderName => '폴더 이름';
+
+  @override
+  String get notesUnfiled => '미분류';
+
+  @override
+  String get notesMyFolders => '내 폴더';
+
+  @override
+  String get notesByDate => '날짜별';
+
+  @override
+  String get notesNewFolder => '새 폴더';
+
+  @override
+  String get notesEditFolder => '폴더 편집';
+
+  @override
+  String get notesFolderColor => '폴더 색상';
+
+  @override
+  String get notesMoveFolder => '폴더 이동';
+
+  @override
+  String get notesMove => '폴더로 이동';
+
+  @override
+  String get notesDeleteFolder => '폴더를 삭제할까요?';
+
+  @override
+  String get notesDeleteFolderHint => '메모는 미분류로 이동하고 하위 폴더는 한 단계 위로 이동합니다.';
+
+  @override
+  String get notesSorting => '정렬 방식';
+
+  @override
+  String get notesSortName => '이름순';
+
+  @override
+  String get notesSortChanged => '최근 수정순';
+
+  @override
+  String get notesSortNew => '최신순';
+
+  @override
+  String get notesSortOld => '오래된 순';
+
+  @override
+  String get notesSortManual => '사용자 지정 순서';
+
+  @override
+  String get notesFolderSearch => '폴더 검색';
+
+  @override
+  String get notesEmptyFolder => '빈 폴더';
+
+  @override
+  String get notesSubfolders => '하위 폴더';
+
+  @override
+  String get notesLinkDay => '날짜 연결';
 
   @override
   String get notesCreate => '메모 작성';

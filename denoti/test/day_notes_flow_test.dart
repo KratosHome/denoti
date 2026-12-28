@@ -62,6 +62,7 @@ void main() {
       expect(store.readDraft(yesterday)!.sameAs(draft), isTrue);
       expect(store.hasEntriesThrough(today), isFalse);
       await t.choose('tab-2');
+      await t.choose('notes-tab-all');
       await t.choose('note-open-$id');
       await t.choose('note-edit');
       await t.enterText(_key('note-body'), 'Оновлений текст');
@@ -134,6 +135,7 @@ void main() {
         .id;
     await t.start(store);
     await t.choose('tab-2');
+    await t.choose('notes-tab-all');
     await t.choose('note-open-$id');
     await t.choose(('note-day', today));
     await t.choose('note-menu-$id');
@@ -162,6 +164,7 @@ void main() {
   ) async {
     await t.start(store);
     await t.choose('tab-2');
+    await t.choose('notes-tab-all');
     await t.choose('notes-calendar');
     await t.tap(find.text('Готово'));
     await t.pumpAndSettle();

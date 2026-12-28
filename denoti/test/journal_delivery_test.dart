@@ -98,6 +98,9 @@ class _Network {
     bool counter = false,
     bool relationships = false,
     bool preferences = false,
+    bool noteFolders = false,
+    bool noteSort = false,
+    bool noteFolderColors = false,
   }) {
     final device = devices[peer.id]!;
     devices[peer.id] = TrustDevice(
@@ -112,6 +115,9 @@ class _Network {
       counter: counter,
       relationships: relationships,
       preferences: preferences,
+      noteFolders: noteFolders,
+      noteSort: noteSort,
+      noteFolderColors: noteFolderColors,
     );
   }
 
@@ -443,6 +449,9 @@ class _Api extends TrustClient {
           counter: peer.counter,
           relationships: peer.relationships,
           preferences: peer.preferences,
+          noteFolders: peer.noteFolders,
+          noteSort: peer.noteSort,
+          noteFolderColors: peer.noteFolderColors,
           categories: peer.trusted ? network.categoryVersions[peer.id] : null,
           attachments:
               attachments &&
@@ -607,6 +616,184 @@ Future<void> _withPeers(
 }
 
 void main() {
+  test(
+    'Folder colors backfill on upgrade, survive reconnect and reset independently of sorting',
+    () => _withPeers(2, (net, clients) async {
+      final [phone, mac] = clients;
+      bool drained() =>
+          clients.every((p) => p.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      net.advertiseAreas(mac, noteFolders: true, noteFolderColors: true);
+      net.advertiseAreas(phone, noteFolders: true, noteSort: true);
+      final id = mac.store.createNoteFolder('Work', color: 2);
+      await phone.channel.enable();
+      await mac.channel.enable();
+      await _until(() => phone.store.noteFolders().length == 1 && drained());
+      expect(mac.trust.supportsNoteFolderColors(phone.id), isFalse);
+      expect(phone.store.noteFolders().single.color, isNull);
+
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      net.advertiseAreas(phone, noteFolders: true, noteFolderColors: true);
+      phone.channel.resume();
+      await _until(
+        () => phone.store.noteFolders().single.color == 2 && drained(),
+      );
+      expect(mac.trust.supportsNoteFolderColors(phone.id), isTrue);
+      expect(phone.trust.supportsNoteFolderColors(mac.id), isTrue);
+      expect(phone.trust.supportsNoteSort(mac.id), isFalse);
+
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      phone.store.editNoteFolder(id, 'Plans', color: 0);
+      await phone.restoreOffline(reopenJournal: true);
+      phone.channel.resume();
+      await _until(
+        () => mac.store.noteFolders().single.color == 0 && drained(),
+      );
+      expect(mac.store.noteFolders().single.name, 'Plans');
+      mac.store.editNoteFolder(id, 'Plans', color: null);
+      await _until(
+        () => phone.store.noteFolders().single.color == null && drained(),
+      );
+      for (final peer in clients) {
+        expect(peer.store.noteFolders().single.id, id);
+        expect(peer.store.noteFolders().single.name, 'Plans');
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }, persistFirst: true),
+  );
+
+  test(
+    'Sort modes follow a folder-only peer upgrade, reconnect and manual restore',
+    () => _withPeers(2, (net, clients) async {
+      final [phone, mac] = clients;
+      bool drained() =>
+          clients.every((peer) => peer.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      net.advertiseAreas(mac, noteFolders: true, noteSort: true);
+      net.advertiseAreas(phone, noteFolders: true);
+      final first = mac.store.createNoteFolder('Work');
+      final second = mac.store.createNoteFolder('Ideas');
+      mac.store
+        ..orderNoteFolders(null, [first, second])
+        ..setNoteSort('folders:-', NoteSort.name)
+        ..setNoteSort('notes:$first', NoteSort.reverseName)
+        ..setNoteSort('dates', NoteSort.oldest)
+        ..setNoteSort('day', NoteSort.name)
+        ..setNoteSort('all', NoteSort.oldest);
+      await phone.channel.enable();
+      await mac.channel.enable();
+      await _until(() => phone.store.noteFolders().length == 2 && drained());
+      expect(mac.trust.supportsNoteSort(phone.id), isFalse);
+      expect(phone.store.noteSortPreferences(), isEmpty);
+      expect(phone.store.noteFolders().first.id, first);
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      net.advertiseAreas(phone, noteFolders: true, noteSort: true);
+      phone.channel.resume();
+      await _until(
+        () => phone.store.noteSortPreferences().length == 5 && drained(),
+      );
+      expect(mac.trust.supportsNoteSort(phone.id), isTrue);
+      expect(phone.trust.supportsNoteSort(mac.id), isTrue);
+      Map<String, NoteSort> modes(_Peer p) => p.store.noteSortPreferences().map(
+        (key, value) => MapEntry(key, value.sort),
+      );
+      expect(modes(phone), modes(mac));
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      phone.store
+        ..setNoteSort('folders:-', NoteSort.manual)
+        ..setNoteSort('notes:$first', NoteSort.newest)
+        ..setNoteSort('notes:-', NoteSort.oldest);
+      await phone.restoreOffline(reopenJournal: true);
+      phone.channel.resume();
+      await _until(() => modes(mac)['notes:-'] == NoteSort.oldest && drained());
+      expect(modes(mac), modes(phone));
+      expect(modes(mac)['folders:-'], NoteSort.manual);
+      expect(modes(mac)['notes:$first'], NoteSort.newest);
+      for (final peer in clients) {
+        expect(peer.store.noteFolders().map((f) => f.id), [first, second]);
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }, persistFirst: true),
+  );
+
+  test(
+    'Shared folder and unfiled ranks survive encrypted delivery, offline edits and a cold restart',
+    () => _withPeers(2, (net, clients) async {
+      final [phone, mac] = clients;
+      for (final p in clients) {
+        net.advertiseAreas(p, noteFolders: true);
+      }
+      final work = mac.store.createNoteFolder('Work');
+      final ideas = mac.store.createNoteFolder('Ideas');
+      final day = DateTime(2026, 12, 28);
+      int save(String title, String? folder) => mac.store
+          .saveNote(
+            title: title,
+            body: 'Text $title',
+            links: NoteLinks(days: [day]),
+            initialFolderId: folder,
+          )
+          .id;
+      final a = save('First', work), b = save('Second', work);
+      final c = save('Third', null), d = save('Fourth', null);
+      mac.store
+        ..orderNoteFolders(null, [work, ideas])
+        ..orderFolderNotes(work, [a, b])
+        ..orderFolderNotes(null, [c, d]);
+      bool drained() =>
+          clients.every((p) => p.settled) &&
+          net.queue.isEmpty &&
+          net.receipts.isEmpty;
+      List<String> titles(_Peer peer, String? folder) => [
+        for (final id in peer.store.orderedFolderNotes(folder))
+          peer.store.noteById(id)!.title,
+      ];
+      bool firstIs(_Peer peer, String folder) => peer.store.noteFolders().any(
+        (item) => item.id == folder && item.position == 0,
+      );
+      await phone.channel.enable();
+      await mac.channel.enable();
+      await _until(
+        () =>
+            phone.store.notes().length == 4 &&
+            firstIs(phone, work) &&
+            drained(),
+      );
+      expect(phone.trust.supportsNoteFolders(mac.id), isTrue);
+      expect(mac.trust.supportsNoteFolders(phone.id), isTrue);
+      expect(titles(phone, work), ['First', 'Second']);
+      expect(titles(phone, null), ['Third', 'Fourth']);
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+      phone.store
+        ..orderNoteFolders(null, [ideas, work])
+        ..orderFolderNotes(
+          work,
+          phone.store.orderedFolderNotes(work).reversed.toList(),
+        )
+        ..orderFolderNotes(
+          null,
+          phone.store.orderedFolderNotes(null).reversed.toList(),
+        );
+      await phone.restoreOffline(reopenJournal: true);
+      phone.channel.resume();
+      await _until(() => firstIs(mac, ideas) && drained());
+      for (final peer in clients) {
+        expect(firstIs(peer, ideas), isTrue);
+        expect(titles(peer, work), ['Second', 'First']);
+        expect(titles(peer, null), ['Fourth', 'Third']);
+        expect(peer.store.notes(day: day), hasLength(4));
+        expect(peer.channel.sync.conflicts, isEmpty);
+      }
+    }, persistFirst: true),
+  );
+
   test(
     'Three offline area orders survive restart and one choice preserves each private slot',
     () => _withPeers(3, (net, clients) async {

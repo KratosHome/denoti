@@ -6,12 +6,14 @@ class DayNotesButton extends StatelessWidget {
     required this.store,
     required this.day,
     this.count,
+    this.sourceThrough,
     this.showDate = true,
     this.inline = false,
   });
 
   final JournalStore store;
   final DateTime day;
+  final DateTime? sourceThrough;
   final int? count;
   final bool showDate;
   final bool inline;
@@ -25,7 +27,12 @@ class DayNotesButton extends StatelessWidget {
         int? total;
         try {
           total =
-              store.noteCountsBetween(day, day)[DateUtils.dateOnly(day)] ?? 0;
+              store.noteCountsBetween(
+                day,
+                day,
+                through: sourceThrough,
+              )[DateUtils.dateOnly(day)] ??
+              0;
         } on Object {
           // The list can retry the read without blocking the journal.
         }
@@ -40,7 +47,11 @@ class DayNotesButton extends StatelessWidget {
     final iso = day.toIso8601String().split('T').first;
     final row = InkWell(
       key: ValueKey('day-notes-$iso'),
-      onTap: () => _showNotes(context, store, _NoteScope(day)),
+      onTap: () => _showNotes(
+        context,
+        store,
+        _NoteScope(day, sourceThrough: sourceThrough),
+      ),
       child: Padding(
         padding: inline
             ? const EdgeInsetsDirectional.fromSTEB(16, 15, 10, 15)

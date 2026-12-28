@@ -453,6 +453,9 @@ class StringsEn extends Strings {
   String get colorAuto => 'Automatic';
 
   @override
+  String get colorAccent => 'Accent';
+
+  @override
   String get colorLavender => 'Lavender';
 
   @override
@@ -3052,6 +3055,79 @@ class StringsEn extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Choose a start date on or before the last day.';
+
+  @override
+  String get notesAllTab => 'All';
+
+  @override
+  String get notesFolders => 'Folders';
+
+  @override
+  String get notesFolder => 'Folder';
+
+  @override
+  String get notesFolderName => 'Folder name';
+
+  @override
+  String get notesUnfiled => 'Unfiled';
+
+  @override
+  String get notesMyFolders => 'My folders';
+
+  @override
+  String get notesByDate => 'By date';
+
+  @override
+  String get notesNewFolder => 'New folder';
+
+  @override
+  String get notesEditFolder => 'Edit folder';
+
+  @override
+  String get notesFolderColor => 'Folder color';
+
+  @override
+  String get notesMoveFolder => 'Move folder';
+
+  @override
+  String get notesMove => 'Move to folder';
+
+  @override
+  String get notesDeleteFolder => 'Delete folder?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Notes will move to Unfiled. Subfolders will move up one level.';
+
+  @override
+  String get notesSorting => 'Sort order';
+
+  @override
+  String get notesSortName => 'By name';
+
+  @override
+  String get notesSortChanged => 'Last modified';
+
+  @override
+  String get notesSortNew => 'Newest first';
+
+  @override
+  String get notesSortOld => 'Oldest first';
+
+  @override
+  String get notesSortManual => 'Custom order';
+
+  @override
+  String get notesFolderSearch => 'Search folders';
+
+  @override
+  String get notesEmptyFolder => 'Empty folder';
+
+  @override
+  String get notesSubfolders => 'Subfolders';
+
+  @override
+  String get notesLinkDay => 'Link to day';
 
   @override
   String get notesCreate => 'Create note';

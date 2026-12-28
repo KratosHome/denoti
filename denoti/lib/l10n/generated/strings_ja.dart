@@ -435,6 +435,9 @@ class StringsJa extends Strings {
   String get colorAuto => '自動';
 
   @override
+  String get colorAccent => 'アクセント';
+
+  @override
   String get colorLavender => 'ラベンダー';
 
   @override
@@ -2929,6 +2932,78 @@ class StringsJa extends Strings {
 
   @override
   String get scheduleStartInvalid => '開始日には最終日以前の日付を選んでください。';
+
+  @override
+  String get notesAllTab => 'すべて';
+
+  @override
+  String get notesFolders => 'フォルダ';
+
+  @override
+  String get notesFolder => 'フォルダ';
+
+  @override
+  String get notesFolderName => 'フォルダ名';
+
+  @override
+  String get notesUnfiled => '未分類';
+
+  @override
+  String get notesMyFolders => 'マイフォルダ';
+
+  @override
+  String get notesByDate => '日付別';
+
+  @override
+  String get notesNewFolder => '新規フォルダ';
+
+  @override
+  String get notesEditFolder => 'フォルダを編集';
+
+  @override
+  String get notesFolderColor => 'フォルダの色';
+
+  @override
+  String get notesMoveFolder => 'フォルダを移動';
+
+  @override
+  String get notesMove => 'フォルダに移動';
+
+  @override
+  String get notesDeleteFolder => 'フォルダを削除しますか？';
+
+  @override
+  String get notesDeleteFolderHint => 'メモは「未分類」に移動し、サブフォルダは1階層上に移動します。';
+
+  @override
+  String get notesSorting => '並べ替え';
+
+  @override
+  String get notesSortName => '名前順';
+
+  @override
+  String get notesSortChanged => '更新順';
+
+  @override
+  String get notesSortNew => '新しい順';
+
+  @override
+  String get notesSortOld => '古い順';
+
+  @override
+  String get notesSortManual => 'カスタム順';
+
+  @override
+  String get notesFolderSearch => 'フォルダを検索';
+
+  @override
+  String get notesEmptyFolder => '空のフォルダ';
+
+  @override
+  String get notesSubfolders => 'サブフォルダ';
+
+  @override
+  String get notesLinkDay => '日付にリンク';
 
   @override
   String get notesCreate => 'メモを作成';

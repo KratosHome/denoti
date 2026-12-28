@@ -428,6 +428,9 @@ class StringsZh extends Strings {
   String get colorAuto => '自动';
 
   @override
+  String get colorAccent => '强调色';
+
+  @override
   String get colorLavender => '薰衣草紫';
 
   @override
@@ -2896,6 +2899,78 @@ class StringsZh extends Strings {
 
   @override
   String get scheduleStartInvalid => '请选择不晚于最后一天的开始日期。';
+
+  @override
+  String get notesAllTab => '全部';
+
+  @override
+  String get notesFolders => '文件夹';
+
+  @override
+  String get notesFolder => '文件夹';
+
+  @override
+  String get notesFolderName => '文件夹名称';
+
+  @override
+  String get notesUnfiled => '未归档';
+
+  @override
+  String get notesMyFolders => '我的文件夹';
+
+  @override
+  String get notesByDate => '按日期';
+
+  @override
+  String get notesNewFolder => '新建文件夹';
+
+  @override
+  String get notesEditFolder => '编辑文件夹';
+
+  @override
+  String get notesFolderColor => '文件夹颜色';
+
+  @override
+  String get notesMoveFolder => '移动文件夹';
+
+  @override
+  String get notesMove => '移至文件夹';
+
+  @override
+  String get notesDeleteFolder => '删除文件夹？';
+
+  @override
+  String get notesDeleteFolderHint => '笔记将移至“未归档”，子文件夹将上移一级。';
+
+  @override
+  String get notesSorting => '排序方式';
+
+  @override
+  String get notesSortName => '按名称';
+
+  @override
+  String get notesSortChanged => '最近修改';
+
+  @override
+  String get notesSortNew => '最新优先';
+
+  @override
+  String get notesSortOld => '最早优先';
+
+  @override
+  String get notesSortManual => '自定义顺序';
+
+  @override
+  String get notesFolderSearch => '搜索文件夹';
+
+  @override
+  String get notesEmptyFolder => '空文件夹';
+
+  @override
+  String get notesSubfolders => '子文件夹';
+
+  @override
+  String get notesLinkDay => '关联日期';
 
   @override
   String get notesCreate => '新建随记';

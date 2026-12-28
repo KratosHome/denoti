@@ -455,6 +455,9 @@ class StringsPl extends Strings {
   String get colorAuto => 'Automatyczny';
 
   @override
+  String get colorAccent => 'Kolor akcentu';
+
+  @override
   String get colorLavender => 'Lawendowy';
 
   @override
@@ -3071,6 +3074,79 @@ class StringsPl extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Wybierz datę rozpoczęcia nie późniejszą niż data zakończenia.';
+
+  @override
+  String get notesAllTab => 'Wszystkie';
+
+  @override
+  String get notesFolders => 'Foldery';
+
+  @override
+  String get notesFolder => 'Folder';
+
+  @override
+  String get notesFolderName => 'Nazwa folderu';
+
+  @override
+  String get notesUnfiled => 'Bez folderu';
+
+  @override
+  String get notesMyFolders => 'Moje foldery';
+
+  @override
+  String get notesByDate => 'Według dat';
+
+  @override
+  String get notesNewFolder => 'Nowy folder';
+
+  @override
+  String get notesEditFolder => 'Edytuj folder';
+
+  @override
+  String get notesFolderColor => 'Kolor folderu';
+
+  @override
+  String get notesMoveFolder => 'Przenieś folder';
+
+  @override
+  String get notesMove => 'Przenieś do folderu';
+
+  @override
+  String get notesDeleteFolder => 'Usunąć folder?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Notatki trafią do „Bez folderu”. Podfoldery zostaną przeniesione o poziom wyżej.';
+
+  @override
+  String get notesSorting => 'Sortowanie';
+
+  @override
+  String get notesSortName => 'Według nazwy';
+
+  @override
+  String get notesSortChanged => 'Ostatnia zmiana';
+
+  @override
+  String get notesSortNew => 'Najnowsze najpierw';
+
+  @override
+  String get notesSortOld => 'Najstarsze najpierw';
+
+  @override
+  String get notesSortManual => 'Własna kolejność';
+
+  @override
+  String get notesFolderSearch => 'Szukaj folderów';
+
+  @override
+  String get notesEmptyFolder => 'Pusty folder';
+
+  @override
+  String get notesSubfolders => 'Podfoldery';
+
+  @override
+  String get notesLinkDay => 'Połącz z dniem';
 
   @override
   String get notesCreate => 'Utwórz notatkę';

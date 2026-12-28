@@ -454,6 +454,9 @@ class StringsRu extends Strings {
   String get colorAuto => 'Автоматически';
 
   @override
+  String get colorAccent => 'Акцентный';
+
+  @override
   String get colorLavender => 'Лавандовый';
 
   @override
@@ -3067,6 +3070,79 @@ class StringsRu extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Выбери дату начала не позднее последнего дня.';
+
+  @override
+  String get notesAllTab => 'Все';
+
+  @override
+  String get notesFolders => 'Папки';
+
+  @override
+  String get notesFolder => 'Папка';
+
+  @override
+  String get notesFolderName => 'Название папки';
+
+  @override
+  String get notesUnfiled => 'Без папки';
+
+  @override
+  String get notesMyFolders => 'Мои папки';
+
+  @override
+  String get notesByDate => 'По датам';
+
+  @override
+  String get notesNewFolder => 'Новая папка';
+
+  @override
+  String get notesEditFolder => 'Изменить папку';
+
+  @override
+  String get notesFolderColor => 'Цвет папки';
+
+  @override
+  String get notesMoveFolder => 'Переместить папку';
+
+  @override
+  String get notesMove => 'Переместить в папку';
+
+  @override
+  String get notesDeleteFolder => 'Удалить папку?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Заметки перейдут в «Без папки». Подпапки поднимутся на один уровень.';
+
+  @override
+  String get notesSorting => 'Сортировка';
+
+  @override
+  String get notesSortName => 'По названию';
+
+  @override
+  String get notesSortChanged => 'По изменению';
+
+  @override
+  String get notesSortNew => 'Сначала новые';
+
+  @override
+  String get notesSortOld => 'Сначала старые';
+
+  @override
+  String get notesSortManual => 'Свой порядок';
+
+  @override
+  String get notesFolderSearch => 'Поиск по папкам';
+
+  @override
+  String get notesEmptyFolder => 'Папка пуста';
+
+  @override
+  String get notesSubfolders => 'Подпапки';
+
+  @override
+  String get notesLinkDay => 'Привязать к дню';
 
   @override
   String get notesCreate => 'Создать заметку';

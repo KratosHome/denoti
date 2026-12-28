@@ -20,8 +20,8 @@ const _noteLimit = 2000;
 
 // Older entries may be longer. Selecting, copying or deleting a single
 // character in those notes must never truncate the rest of the text.
-class _NoteLimit extends TextInputFormatter {
-  const _NoteLimit();
+class AreaNoteLimit extends TextInputFormatter {
+  const AreaNoteLimit();
 
   @override
   TextEditingValue formatEditUpdate(
@@ -39,7 +39,7 @@ class _NoteLimit extends TextInputFormatter {
   }
 }
 
-class _NoteInput extends StatelessWidget {
+class _NoteInput extends StatefulWidget {
   const _NoteInput({
     required this.inputKey,
     required this.label,
@@ -55,28 +55,54 @@ class _NoteInput extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   @override
+  State<_NoteInput> createState() => _NoteInputState();
+}
+
+class _NoteInputState extends State<_NoteInput> {
+  late final _controller = TextEditingController(text: widget.note);
+
+  @override
+  void didUpdateWidget(_NoteInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // An edit made in Notes or received via sync can update an already
+    // mounted card. Preserve selection and composition while typing here.
+    if (oldWidget.note != widget.note && _controller.text != widget.note) {
+      _controller.text = widget.note;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
-    final count = note.characters.length;
+    final count = widget.note.characters.length;
+    final color = widget.color;
+    final label = widget.label;
+    final expanded = widget.expanded;
     final showCounter = expanded || count >= _noteLimit - 100;
     return Semantics(
       label: label,
       child: TextFormField(
-        key: ValueKey(inputKey),
-        initialValue: note,
+        key: ValueKey(widget.inputKey),
+        controller: _controller,
         minLines: expanded ? 6 : 3,
         maxLines: expanded ? 15 : 9,
         textAlignVertical: TextAlignVertical.top,
         textCapitalization: TextCapitalization.sentences,
         cursorColor: color,
-        inputFormatters: const [_NoteLimit()],
+        inputFormatters: const [AreaNoteLimit()],
         style: TextStyle(
           fontSize: 15,
           color: context.palette.text,
           height: 1.45,
         ),
-        onChanged: onChanged,
+        onChanged: widget.onChanged,
         decoration: _input(context, color).copyWith(
           hint: ExcludeSemantics(
             child: Text(

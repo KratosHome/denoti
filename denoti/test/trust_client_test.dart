@@ -48,6 +48,9 @@ class _Service {
           String? counter,
           String? relationships,
           String? preferences,
+          String? noteFolders,
+          String? noteSort,
+          String? noteFolderColors,
           String? categories,
           String? attachments,
           Object? body,
@@ -68,6 +71,9 @@ class _Service {
       counter: request.headers.value('X-Denoti-Counter'),
       relationships: request.headers.value('X-Denoti-Relationships'),
       preferences: request.headers.value('X-Denoti-Preferences'),
+      noteFolders: request.headers.value('X-Denoti-Note-Folders'),
+      noteSort: request.headers.value('X-Denoti-Note-Sort'),
+      noteFolderColors: request.headers.value('X-Denoti-Note-Folder-Colors'),
       categories: request.headers.value('X-Denoti-Categories'),
       attachments: request.headers.value('X-Denoti-Attachments'),
       body: body.isEmpty ? null : jsonDecode(body),
@@ -251,6 +257,9 @@ void main() {
     expect(peer.counter, isFalse);
     expect(peer.relationships, isFalse);
     expect(peer.preferences, isFalse);
+    expect(peer.noteFolders, isFalse);
+    expect(peer.noteSort, isFalse);
+    expect(peer.noteFolderColors, isFalse);
     expect(peer.categories, isNull);
     expect(peer.attachments, isFalse);
     s.status = 204;
@@ -267,6 +276,15 @@ void main() {
     expect(s.calls.first.counter, 'v1');
     expect(s.calls.first.relationships, 'v1');
     expect(s.calls.first.preferences, 'v1');
+    expect(s.calls.first.noteFolders, 'v1');
+    expect(s.calls.skip(1).map((c) => c.noteFolders), everyElement(isNull));
+    expect(s.calls.first.noteSort, 'v1');
+    expect(s.calls.skip(1).map((c) => c.noteSort), everyElement(isNull));
+    expect(s.calls.first.noteFolderColors, 'v1');
+    expect(
+      s.calls.skip(1).map((c) => c.noteFolderColors),
+      everyElement(isNull),
+    );
     expect(s.calls.first.categories, 'v1');
     expect(s.calls.map((c) => c.attachments), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.preferences), everyElement(isNull));
@@ -366,6 +384,88 @@ void main() {
       ])
         {...peer, 'categories': value},
       {...peer, 'categories': remote, 'selection': 'day'},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
+  });
+
+  _httpTest('Folder support is optional and requires trust', (s) async {
+    final peer = {..._device, 'trusted': true};
+    for (final support in [true, false, null]) {
+      s.response = {
+        'devices': [
+          {...peer, 'noteFolders': ?support},
+        ],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.noteFolders, support == true);
+      expect(s.calls.last.noteFolders, 'v1');
+      expect(s.calls.last.body, isNull);
+    }
+    for (final invalid in [
+      {..._device, 'noteFolders': true},
+      for (final value in [1, null, 'true']) {...peer, 'noteFolders': value},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
+  });
+
+  _httpTest('Note sorting requires a trusted folder-capable device', (s) async {
+    final peer = {..._device, 'trusted': true, 'noteFolders': true};
+    for (final support in [true, false, null]) {
+      s.response = {
+        'devices': [
+          {...peer, 'noteSort': ?support},
+        ],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.noteFolders, isTrue);
+      expect(device.noteSort, support == true);
+      expect(s.calls.last.noteSort, 'v1');
+      expect(s.calls.last.body, isNull);
+    }
+    for (final invalid in [
+      {..._device, 'trusted': true, 'noteSort': true},
+      {...peer, 'noteFolders': false, 'noteSort': true},
+      {...peer, 'trusted': false, 'noteSort': true},
+      for (final value in [1, null, 'manual']) {...peer, 'noteSort': value},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
+  });
+
+  _httpTest('Folder colors require trusted folders, independently of sorting', (
+    s,
+  ) async {
+    final peer = {..._device, 'trusted': true, 'noteFolders': true};
+    for (final support in [true, false, null]) {
+      s.response = {
+        'devices': [
+          {...peer, 'noteFolderColors': ?support},
+        ],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.noteFolderColors, support == true);
+      expect(device.noteSort, isFalse);
+      expect(s.calls.last.noteFolderColors, 'v1');
+      expect(s.calls.last.body, isNull);
+    }
+    for (final invalid in [
+      {..._device, 'trusted': true, 'noteFolderColors': true},
+      {...peer, 'noteFolders': false, 'noteFolderColors': true},
+      {...peer, 'trusted': false, 'noteFolderColors': true},
+      {...peer, 'noteFolderColors': true, 'color': 1},
+      for (final value in [2, null, 'blue'])
+        {...peer, 'noteFolderColors': value},
     ]) {
       s.response = {
         'devices': [invalid],

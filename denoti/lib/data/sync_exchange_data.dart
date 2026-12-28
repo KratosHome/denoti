@@ -27,6 +27,10 @@ const _watchedTables = {
   'relationshipLink': ['plan_schedules', 'plan_days'],
   'attachment': ['attachments', 'attachment_bytes'],
   'preference': ['appearance', 'preferences'],
+  'noteFolder': ['note_folders', 'note_folder_order'],
+  'noteFiling': ['note_filings'],
+  'noteSort': ['note_sort'],
+  'noteFolderColor': ['note_folder_colors'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -48,7 +52,10 @@ enum _PeerFeature {
   counter('counter', {'counterSettings'}),
   relationships('relationship', {'counterValue', 'relationshipLink'}),
   attachments('attachment', {'attachment'}),
-  preferences('preference', {'preference'});
+  preferences('preference', {'preference'}),
+  noteFolders('folder', {'noteFolder', 'noteFiling'}),
+  noteSort('noteSort', {'noteSort'}),
+  noteFolderColors('folderColor', {'noteFolderColor'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -74,6 +81,13 @@ enum _PeerFeature {
       counter.supported(sync, peer) &&
           sync._relationshipSupport?.call(peer) == true,
     preferences => sync._preferenceSupport?.call(peer) == true,
+    noteFolders => sync._noteFolderSupport?.call(peer) == true,
+    noteSort =>
+      noteFolders.supported(sync, peer) &&
+          sync._noteSortSupport?.call(peer) == true,
+    noteFolderColors =>
+      noteFolders.supported(sync, peer) &&
+          sync._noteFolderColorSupport?.call(peer) == true,
     attachments =>
       sync.attachmentsEnabled && sync._attachmentSupport?.call(peer) == true,
   };
@@ -84,6 +98,9 @@ enum _PeerFeature {
 
 bool _goalRecord(String kind) =>
     kind == 'goalAlert' || _PeerFeature.goals.kinds.contains(kind);
+
+bool _folderDependent(String kind) =>
+    kind == 'noteFiling' || kind == 'noteSort' || kind == 'noteFolderColor';
 
 typedef _StoredItem = ({
   JournalRecord record,
@@ -189,6 +206,8 @@ class _ExchangeData {
     db.execute(_categorySchema);
     db.execute(_attachmentSyncSchema);
     db.execute(_appearanceSchema);
+    db.execute(_noteFolderSchema);
+    db.execute(_noteSortSchema);
     for (final feature in _PeerFeature.values) {
       db.execute('''
       CREATE TABLE IF NOT EXISTS ${feature.targets}(
@@ -370,6 +389,13 @@ class _ExchangeData {
     if (!enabled) return null;
     try {
       final key = local(kind, id);
+      if (kind == 'noteFolder') {
+        return db.select('SELECT name FROM note_folders WHERE id=?', [
+              key,
+            ]).firstOrNull?['name']
+            as String?;
+      }
+      if (kind == 'note') return store.noteById(int.parse(key))?.displayTitle;
       if (kind == 'area') {
         final name = owner._local(key)?.area.name;
         return name == null || name.isEmpty ? key : name;
@@ -436,6 +462,9 @@ class _ExchangeData {
         journalFields.keys.toList().indexOf(state.kind),
       ],
     );
+    if (state.kind == 'noteFiling' && !removed && key != null) {
+      rememberFilingKey(key);
+    }
     if (removed && _goalRecord(state.kind)) return;
     final targets = _PeerFeature.forKind(state.kind)?.targets ?? 'sync_targets';
     final flag = SyncCategory._flag(state.kind);
@@ -469,6 +498,10 @@ class _ExchangeData {
           title: switch (item.record.kind) {
             'attachment' => attachmentKey(item.values),
             'preference' => item.values['key']!,
+            'noteFiling' => referenceTitle('note', item.values['note']!) ?? '',
+            'noteSort' => item.values['scope']!,
+            'noteFolderColor' =>
+              referenceTitle('noteFolder', item.values['folder']!) ?? '',
             'planAlert' ||
             'goalAlert' ||
             'relationshipLink' => alertTitle(item),
@@ -627,10 +660,20 @@ class _ExchangeData {
         'relationshipLink' => readRelationshipLinks(),
         'attachment' => readSavedAttachments(),
         'preference' => readPreferences(previous),
+        'noteFolder' => readNoteFolders(),
+        'noteFiling' => readNoteFilings(),
+        'noteSort' => readNoteSorts(),
+        'noteFolderColor' => readFolderColors(),
         _ => throw _badSnapshot,
       };
       for (final key in {...data.keys, ...previous.keys}) {
         final values = data[key];
+        // Missing or unsupported legacy preferences carry no reset intent.
+        if (kind == 'noteSort' &&
+            values == null &&
+            !deletedFolderOwner(_sortOwner(key))) {
+          continue;
+        }
         // A private goal leaves the local projection without publishing a
         // tombstone. Retain its ID and clocks if it later becomes public.
         if (values == null && _goalRecord(kind)) {
@@ -689,6 +732,15 @@ class _ExchangeData {
               if (old == null || old.values[e.key] != e.value) e.key: e.value,
         };
         if (old != null && patch.isEmpty && old.deleted == removed) continue;
+        if (kind == 'noteFolder' && values != null) {
+          // Do not introduce a null clock on unranked +88 folders. A move,
+          // however, must record the reset even if the prior rank was null.
+          if (old == null && values['position'] == null) {
+            patch.remove('position');
+          } else if (patch.containsKey('parent')) {
+            patch['position'] = values['position'];
+          }
+        }
         if (kind == 'attachment' && removed) {
           // The remote version was never installed over a larger local file.
           if (old?.values['media'] == null) continue;
@@ -733,6 +785,7 @@ class _ExchangeData {
             kind == 'counterSettings' ||
             kind == 'attachment' ||
             kind == 'preference' ||
+            _folderDependent(kind) ||
             _PeerFeature.relationships.kinds.contains(kind) ||
             kind == 'journalReminder' ||
             kind == 'planAlert' ||
@@ -741,13 +794,16 @@ class _ExchangeData {
             kind == 'area' && _publicAreas.contains(key);
         final id =
             old?.record.id ??
-            (stable
+            (kind == 'noteFolder'
+                ? key
+                : stable
                 ? journalId(owner.profileId, kind, key)
                 : SyncChange.uuid());
         final state = (old?.record ?? JournalRecord(id, kind, {})).edit(
           deviceId,
           patch,
           deleted: removed,
+          resolving: removed && _folderDependent(kind),
         );
         if (kind == 'plan' && old != null) {
           rememberPlanBase(old.record, state);
@@ -1296,6 +1352,12 @@ class _ExchangeData {
           validateReminderChange(incoming);
         } else if (incoming.kind == 'preference') {
           validatePreference(incoming);
+        } else if (_PeerFeature.noteFolders.kinds.contains(incoming.kind)) {
+          validateNoteFolder(incoming);
+        } else if (incoming.kind == 'noteSort') {
+          validateNoteSort(incoming);
+        } else if (incoming.kind == 'noteFolderColor') {
+          validateFolderColor(incoming);
         } else if (incoming.kind == 'counterSettings') {
           validateCounterChange(incoming);
         } else if (incoming.kind == 'counterValue') {
@@ -1374,6 +1436,10 @@ class _ExchangeData {
         except = null;
       }
     }
+    if (kind == 'noteFolder' && staleFolderRank(state)) {
+      state = state.edit(deviceId, const {'position': null}, resolving: true);
+      except = null;
+    }
     if (kind == 'goalReward' && state.conflicting('award')) {
       // The first achievement is permanent. Tie-break on the shared goal ID.
       final first = state.heads['award']!
@@ -1431,10 +1497,14 @@ class _ExchangeData {
     final obsoleteSlot = switch (kind) {
       'planAlert' => !writePlanAlert(values, removed),
       'relationshipLink' => applyRelationshipLink(key, values, removed) == null,
+      'noteFiling' => deletedFilingOwner(values['note']!),
+      'noteSort' => deletedFolderOwner(_sortOwner(values['scope']!)),
+      'noteFolderColor' => deletedFolderOwner(values['folder']),
       _ => false,
     };
-    if (obsoleteSlot && !removed) {
-      // A delayed alert or link cannot revive a retired segment.
+    if (obsoleteSlot &&
+        (!removed || _folderDependent(kind) && !state.deleted)) {
+      // A delayed alert or link cannot revive a retired segment or a deleted note.
       state = state.edit(deviceId, const {}, deleted: true, resolving: true);
       removed = true;
       except = null;
@@ -1455,6 +1525,10 @@ class _ExchangeData {
       ),
       'subtask' => applySubtask(key, values, removed),
       'note' => applyNote(key, values, removed),
+      'noteFolder' => applyNoteFolder(state.id, values, removed),
+      'noteFiling' => applyNoteFiling(values, removed),
+      'noteSort' => applyNoteSort(values, removed),
+      'noteFolderColor' => applyFolderColor(values, removed),
       'day' => applyDay(key, values, removed),
       'attachment' => applyAttachment(state, values, removed, files),
       'preference' => applyPreference(values),
@@ -1496,6 +1570,14 @@ class _ExchangeData {
       // the plan, but send the joined revision back to the sender too.
       except: joinedPlan == null ? except : null,
     );
+    if (kind == 'note' &&
+        (state.deleted || !removed && (old == null || old.deleted))) {
+      reconcileFiling(state.id, removed: state.deleted);
+    }
+    if (kind == 'noteFolder' &&
+        (state.deleted || !removed && (old == null || old.deleted))) {
+      reconcileFolderOptions(state.id, removed: state.deleted, except: except);
+    }
     // Parent writes can invalidate local links and dependent timers that
     // the sender has never seen. Record those consequences before the ACK.
     final children = switch (kind) {

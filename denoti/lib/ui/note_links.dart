@@ -5,6 +5,7 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'area_style.dart';
+import 'note_folder_color.dart';
 
 const _bold = TextStyle(fontWeight: FontWeight.w800);
 
@@ -57,6 +58,8 @@ class NoteLinksBar extends StatelessWidget {
     this.onOpenDay,
     this.onOpenArea,
     this.onOpenTask,
+    this.folder,
+    this.onFolder,
   });
 
   final JournalStore store;
@@ -65,6 +68,8 @@ class NoteLinksBar extends StatelessWidget {
   final ValueChanged<DateTime>? onOpenDay;
   final ValueChanged<Area>? onOpenArea;
   final ValueChanged<NoteTaskLink>? onOpenTask;
+  final NoteFolder? folder;
+  final VoidCallback? onFolder;
 
   Future<NoteLinks?> _pick(
     BuildContext context,
@@ -216,6 +221,14 @@ class NoteLinksBar extends StatelessWidget {
             onTap: onOpenDay == null
                 ? () => _edit(context, _Target.day, day: day)
                 : () => onOpenDay!(day),
+          ),
+        if (onFolder != null)
+          _Chip(
+            key: const ValueKey('note-folder'),
+            label: folder?.name ?? s.notesUnfiled,
+            icon: Icons.folder_outlined,
+            color: folder?.tint(palette) ?? palette.accent,
+            onTap: onFolder!,
           ),
         _Chip(
           key: const ValueKey('note-link'),

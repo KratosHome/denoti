@@ -637,6 +637,95 @@ test('preference support is independent, trusted and invisible to +76 clients', 
   assert.deepEqual(await roster(1), [enabled]);
 });
 
+test('note folders require a compatible trusted peer and stay invisible to older rosters', async t => {
+  const { app, post } = await suite(t);
+  const folders = { 'x-denoti-note-folders': 'v1' };
+  const roster = async (n: number, headers: Record<string, string> = folders) => {
+    const result = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(result.statusCode, 200);
+    return result.json().devices;
+  };
+  const entry = { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: true };
+  assert.equal((await app.inject({ url: '/v1/trust', headers: folders })).statusCode, 401);
+  assert.equal((await post('/v1/trust', { publicKey: target.publicKey, noteFolders: ['private'] }, bearer(2))).statusCode, 400);
+  assert.deepEqual(await roster(2), [{ ...entry, trusted: false, noteFolders: false }]);
+  assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+  assert.deepEqual(await roster(1), [{ ...entry, noteFolders: false }]);
+  assert.deepEqual(await roster(2), [{ ...entry, noteFolders: true }]);
+  assert.deepEqual(await roster(1), [{ ...entry, noteFolders: true }]);
+  assert.deepEqual(await roster(1, {}), [entry]);
+  assert.deepEqual(await roster(3), []);
+  assert.deepEqual(await roster(2, { 'x-denoti-note-folders': 'v2' }), [entry]);
+  assert.deepEqual(await roster(1), [{ ...entry, noteFolders: false }]);
+});
+
+test('note sorting needs both advertisements and never changes the folder-only roster', async t => {
+  const { app, post } = await suite(t);
+  const folders = { 'x-denoti-note-folders': 'v1' };
+  const sort = { 'x-denoti-note-sort': 'v1' };
+  const both = { ...folders, ...sort };
+  const roster = async (n: number, headers: Record<string, string> = both) => {
+    const result = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(result.statusCode, 200);
+    return result.json().devices;
+  };
+  const entry = { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: true };
+  const legacy = { ...entry, noteFolders: true };
+  const enabled = { ...legacy, noteSort: true };
+  assert.equal((await app.inject({ url: '/v1/trust', headers: both })).statusCode, 401);
+  assert.equal((await post('/v1/trust', { publicKey: target.publicKey, noteSort: 'manual' }, bearer(2))).statusCode, 400);
+  assert.deepEqual(await roster(2), [{ ...entry, trusted: false, noteFolders: false, noteSort: false }]);
+  assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+  assert.deepEqual(await roster(1), [{ ...entry, noteFolders: false, noteSort: false }]);
+  assert.deepEqual(await roster(2), [enabled]);
+  assert.deepEqual(await roster(1), [enabled]);
+  assert.deepEqual(await roster(1, folders), [legacy]);
+  assert.deepEqual(await roster(1, sort), [entry]);
+  assert.deepEqual(await roster(3), []);
+  for (const headers of [folders, { ...folders, 'x-denoti-note-sort': 'v2' }]) {
+    assert.deepEqual(await roster(2, headers), [legacy]);
+    assert.deepEqual(await roster(1), [{ ...legacy, noteSort: false }]);
+    assert.deepEqual(await roster(2), [enabled]);
+  }
+  assert.deepEqual(await roster(2, sort), [entry]);
+  assert.deepEqual(await roster(1), [{ ...entry, noteFolders: false, noteSort: false }]);
+});
+
+test('folder colors require folders and remain independent of sorting on upgrades and downgrades', async t => {
+  const { app, post } = await suite(t);
+  const folders = { 'x-denoti-note-folders': 'v1' };
+  const colors = { 'x-denoti-note-folder-colors': 'v1' };
+  const previous = { ...folders, 'x-denoti-note-sort': 'v1' };
+  const current = { ...previous, ...colors };
+  const roster = async (n: number, headers: Record<string, string> = current) => {
+    const result = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(result.statusCode, 200);
+    return result.json().devices;
+  };
+  const entry = { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: true };
+  const legacy = { ...entry, noteFolders: true, noteSort: true };
+  const disabled = { ...entry, noteFolders: false, noteSort: false, noteFolderColors: false };
+  assert.equal((await app.inject({ url: '/v1/trust', headers: current })).statusCode, 401);
+  assert.equal((await post('/v1/trust', { publicKey: target.publicKey, color: 1 }, bearer(2))).statusCode, 400);
+  assert.deepEqual(await roster(2), [{ ...disabled, trusted: false }]);
+  assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+  assert.deepEqual(await roster(1), [disabled]);
+  assert.deepEqual(await roster(2), [{ ...legacy, noteFolderColors: true }]);
+  assert.deepEqual(await roster(1, previous), [legacy]);
+  assert.deepEqual(await roster(1, folders), [{ ...entry, noteFolders: true }]);
+  assert.deepEqual(await roster(1, colors), [entry]);
+  assert.deepEqual(await roster(1), [{ ...legacy, noteFolderColors: true }]);
+  assert.deepEqual(await roster(3), []);
+  for (const headers of [previous, { ...previous, 'x-denoti-note-folder-colors': 'v2' }]) {
+    assert.deepEqual(await roster(2, headers), [legacy]);
+    assert.deepEqual(await roster(1), [{ ...legacy, noteFolderColors: false }]);
+    assert.deepEqual(await roster(2, { ...folders, ...colors }), [{ ...entry, noteFolders: true, noteFolderColors: true }]);
+    assert.deepEqual(await roster(1), [{ ...legacy, noteSort: false, noteFolderColors: true }]);
+  }
+  assert.deepEqual(await roster(2, colors), [entry]);
+  assert.deepEqual(await roster(1), [disabled]);
+});
+
 test('category revisions are visible only to trusted clients for the same profile and exact key', async t => {
   const owner = { id: phone.deviceId, platform: 'ios' as const, publicKey: opaque(9), trusted: true };
   const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: false };

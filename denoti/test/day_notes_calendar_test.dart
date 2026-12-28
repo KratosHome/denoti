@@ -116,7 +116,7 @@ void main() {
     expect(
       find.descendant(
         of: _key('day-notes-count-2026-11-30'),
-        matching: find.text('2'),
+        matching: find.text('3'),
       ),
       findsOneWidget,
     );
@@ -152,10 +152,32 @@ void main() {
       expect(_key('calendar-edit'), findsNothing);
       expect(find.text('Майбутній запис'), findsNothing);
       await t.choose('day-notes-2027-01-02');
+      expect(find.text('Майбутній запис'), findsNothing);
       expect(_key('note-open-${note.id}'), findsOneWidget);
       await t.choose('day-notes-back');
       await t.choose('calendar-today');
       expect(_key('day-notes-2026-12-17'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Calendar uses its own date cutoff for both markers and the opened list',
+    (t) async {
+      final tomorrow = DateTime(2026, 12, 18);
+      store.save(tomorrow, (mood: 3, note: 'Прихований запис'));
+      final linked = create(tomorrow);
+      await t.openCalendar(store);
+      await t.choose('calendar-day-2026-12-18');
+      expect(
+        find.descendant(
+          of: _key('day-notes-count-2026-12-18'),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+      await t.choose('day-notes-2026-12-18');
+      expect(_key('note-open-${linked.id}'), findsOneWidget);
+      expect(find.text('Прихований запис'), findsNothing);
     },
   );
 }

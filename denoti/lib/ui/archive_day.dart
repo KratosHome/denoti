@@ -8,14 +8,35 @@ Future<void> _showDayDetails(
   ValueChanged<DateTime> onEdit, {
   bool allowWeek = true,
 }) async {
+  final local = data.store.noteSourcesRevision;
+  final remote = syncUpdates(data.store);
+  final changes = Listenable.merge([local, remote]);
+  var revision = (local.value, remote.value);
   final edit = await Navigator.push<DateTime>(
     context,
     MaterialPageRoute(
-      builder: (_) => _ArchiveDay(
-        day: selected,
-        data: data,
-        today: today,
-        allowWeek: allowWeek,
+      builder: (_) => ListenableBuilder(
+        listenable: changes,
+        builder: (context, _) {
+          final current = (local.value, remote.value);
+          if (revision != current) {
+            try {
+              data = _readRange(data.store, selected, selected);
+              revision = current;
+            } on Object {
+              return Scaffold(
+                appBar: AppBar(),
+                body: Center(child: Text(Strings.of(context).readError)),
+              );
+            }
+          }
+          return _ArchiveDay(
+            day: selected,
+            data: data,
+            today: today,
+            allowWeek: allowWeek,
+          );
+        },
       ),
     ),
   );

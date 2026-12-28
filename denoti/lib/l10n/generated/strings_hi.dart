@@ -453,6 +453,9 @@ class StringsHi extends Strings {
   String get colorAuto => 'अपने आप';
 
   @override
+  String get colorAccent => 'एक्सेंट';
+
+  @override
   String get colorLavender => 'लैवेंडर';
 
   @override
@@ -3063,6 +3066,79 @@ class StringsHi extends Strings {
   @override
   String get scheduleStartInvalid =>
       'शुरू होने की तारीख के लिए आखिरी दिन या उससे पहले का कोई दिन चुनें।';
+
+  @override
+  String get notesAllTab => 'सभी';
+
+  @override
+  String get notesFolders => 'फ़ोल्डर';
+
+  @override
+  String get notesFolder => 'फ़ोल्डर';
+
+  @override
+  String get notesFolderName => 'फ़ोल्डर का नाम';
+
+  @override
+  String get notesUnfiled => 'बिना फ़ोल्डर';
+
+  @override
+  String get notesMyFolders => 'मेरे फ़ोल्डर';
+
+  @override
+  String get notesByDate => 'तारीख के अनुसार';
+
+  @override
+  String get notesNewFolder => 'नया फ़ोल्डर';
+
+  @override
+  String get notesEditFolder => 'फ़ोल्डर संपादित करें';
+
+  @override
+  String get notesFolderColor => 'फ़ोल्डर का रंग';
+
+  @override
+  String get notesMoveFolder => 'फ़ोल्डर ले जाएँ';
+
+  @override
+  String get notesMove => 'फ़ोल्डर में ले जाएँ';
+
+  @override
+  String get notesDeleteFolder => 'फ़ोल्डर हटाएँ?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'नोट बिना फ़ोल्डर में जाएँगे। सबफ़ोल्डर एक स्तर ऊपर जाएँगे।';
+
+  @override
+  String get notesSorting => 'क्रम';
+
+  @override
+  String get notesSortName => 'नाम के अनुसार';
+
+  @override
+  String get notesSortChanged => 'अंतिम बदलाव';
+
+  @override
+  String get notesSortNew => 'नए पहले';
+
+  @override
+  String get notesSortOld => 'पुराने पहले';
+
+  @override
+  String get notesSortManual => 'अपना क्रम';
+
+  @override
+  String get notesFolderSearch => 'फ़ोल्डर खोजें';
+
+  @override
+  String get notesEmptyFolder => 'खाली फ़ोल्डर';
+
+  @override
+  String get notesSubfolders => 'सबफ़ोल्डर';
+
+  @override
+  String get notesLinkDay => 'दिन से जोड़ें';
 
   @override
   String get notesCreate => 'नोट बनाएँ';

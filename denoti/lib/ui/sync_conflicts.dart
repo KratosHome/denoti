@@ -10,6 +10,8 @@ import 'app_theme.dart';
 import 'app_usage_limits.dart' show ruleSummary;
 import 'area_style.dart';
 import 'languages.dart' show languageNames;
+import 'note_folder_color.dart';
+import 'note_sort_label.dart';
 import 'plans_page.dart' show planScheduleLabel;
 import 'protection.dart';
 import 'task_color.dart';
@@ -153,6 +155,10 @@ ProtectionController? _protection(BuildContext context) =>
 String _shortId(String id) => id.split('-').first.toUpperCase();
 
 String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
+  'name' when conflict.kind == 'noteFolder' => s.notesFolderName,
+  'parent' || 'folder' => s.notesFolder,
+  'position' => s.notesSortManual,
+  'mode' when conflict.kind == 'noteSort' => s.notesSorting,
   'name' => conflict.kind == 'appRule' ? s.appRuleName : s.syncAreaName,
   'limit' => s.appLimit,
   'link' => s.appTimeLink,
@@ -168,6 +174,7 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'rule' => s.goalRuleTitle,
   'target' => s.dayGoalFrequency,
   'preferences' => s.goalPrefs,
+  'color' when conflict.kind == 'noteFolderColor' => s.notesFolderColor,
   'color' => s.planColor,
   'schedule' || 'schedules' => s.repeatSchedule,
   'paused' when conflict.kind == 'alarm' => s.alarm,
@@ -229,6 +236,21 @@ String _title(Strings s, JournalSync sync, SyncConflict conflict) {
     if (date == null || parts.length != 2) return s.syncAttachments;
     final type = parts.last == 'voice' ? s.mediaVoice : s.mediaInk;
     return '$type · ${DateFormat.yMMMd(s.localeName).format(date)}';
+  }
+  if (conflict.kind == 'noteSort') {
+    final scope = conflict.title;
+    final label = switch (scope) {
+      'all' => s.notesAllTab,
+      'day' => s.notesForDayFilter,
+      'dates' => s.notesByDate,
+      'folders:-' => s.notesMyFolders,
+      'notes:-' => s.notesUnfiled,
+      _ => null,
+    };
+    if (label != null) return '${s.notes} · $label';
+    final section = scope.startsWith('folders:') ? s.notesSubfolders : s.notes;
+    final name = sync.referenceTitle('noteFolder', scope.split(':').last);
+    return name == null ? section : '$name · $section';
   }
   if (conflict.kind == 'preference') return s.settings;
   if (conflict.kind == 'counterSettings') return s.emojiCounter;
@@ -328,6 +350,16 @@ String _displayValue(
 
   try {
     switch (field) {
+      case 'mode' when conflict.kind == 'noteSort':
+        return NoteSort.values
+            .byName(text)
+            .label(s, dates: conflict.title == 'dates');
+      case 'folder':
+      case 'parent':
+        return reference('noteFolder', text);
+      case 'position':
+        return NumberFormat.decimalPattern(s.localeName)
+            .format(int.parse(text) + 1);
       case 'schedule':
         return schedule(jsonDecode(text) as List);
       case 'paused':
@@ -424,6 +456,8 @@ String _displayValue(
       case 'link':
         final parts = text.split(':');
         return reference(parts.first, parts.last);
+      case 'color' when conflict.kind == 'noteFolderColor':
+        return FolderColor.values[int.parse(text)].label(s);
       case 'color':
         return taskColorLabel(s, int.parse(text));
       case 'scale':
@@ -600,6 +634,8 @@ Widget _value(
         ? Text(s.syncRemoved, style: TextStyle(color: context.palette.danger))
         : Text(s.syncKeep);
   }
+  if (text == null && conflict.field == 'folder') return Text(s.notesUnfiled);
+  if (text == null && conflict.field == 'parent') return Text(s.notesMyFolders);
   if (conflict.field == 'color' && text == null) return Text(s.colorAuto);
   if (conflict.field == 'area' && text == null) return Text(s.planNoArea);
   if (conflict.field == 'offset' && text == null) return Text(s.alertOff);

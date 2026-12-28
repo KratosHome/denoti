@@ -82,6 +82,14 @@ class TrustedSession {
   bool supportsRelationships(String peer) =>
       supportsCounter(peer) &&
       _readyQueue?.approved[peer]?.relationships == true;
+  bool supportsNoteFolders(String peer) =>
+      _readyQueue?.approved[peer]?.noteFolders == true;
+  bool supportsNoteSort(String peer) =>
+      supportsNoteFolders(peer) &&
+      _readyQueue?.approved[peer]?.noteSort == true;
+  bool supportsNoteFolderColors(String peer) =>
+      supportsNoteFolders(peer) &&
+      _readyQueue?.approved[peer]?.noteFolderColors == true;
   bool supportsPreferences(String peer) =>
       _readyQueue?.approved[peer]?.preferences == true;
   String? categoriesFor(String peer) => _readyQueue?.categories[peer];
@@ -216,6 +224,9 @@ class TrustedSession {
                 if (peer.counter) 'counter': true,
                 if (peer.relationships) 'relationships': true,
                 if (peer.preferences) 'preferences': true,
+                if (peer.noteFolders) 'noteFolders': true,
+                if (peer.noteSort) 'noteSort': true,
+                if (peer.noteFolderColors) 'noteFolderColors': true,
                 'categories': ?_queue?.categories[peer.id],
               },
           ],
@@ -298,6 +309,9 @@ class TrustedSession {
             counter: entry['counter'] as bool? ?? false,
             relationships: entry['relationships'] as bool? ?? false,
             preferences: entry['preferences'] as bool? ?? false,
+            noteFolders: entry['noteFolders'] as bool? ?? false,
+            noteSort: entry['noteSort'] as bool? ?? false,
+            noteFolderColors: entry['noteFolderColors'] as bool? ?? false,
           );
         }
       }
@@ -633,6 +647,9 @@ class TrustedSession {
               previous[d.id]?.counter == d.counter &&
               previous[d.id]?.relationships == d.relationships &&
               previous[d.id]?.preferences == d.preferences &&
+              previous[d.id]?.noteFolders == d.noteFolders &&
+              previous[d.id]?.noteSort == d.noteSort &&
+              previous[d.id]?.noteFolderColors == d.noteFolderColors &&
               _queue?.categories[d.id] == categories[d.id],
         );
     if (sameApproval &&

@@ -454,6 +454,9 @@ class StringsId extends Strings {
   String get colorAuto => 'Otomatis';
 
   @override
+  String get colorAccent => 'Aksen';
+
+  @override
   String get colorLavender => 'Lavender';
 
   @override
@@ -3074,6 +3077,79 @@ class StringsId extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Pilih tanggal mulai pada atau sebelum hari terakhir.';
+
+  @override
+  String get notesAllTab => 'Semua';
+
+  @override
+  String get notesFolders => 'Folder';
+
+  @override
+  String get notesFolder => 'Folder';
+
+  @override
+  String get notesFolderName => 'Nama folder';
+
+  @override
+  String get notesUnfiled => 'Tanpa folder';
+
+  @override
+  String get notesMyFolders => 'Folder saya';
+
+  @override
+  String get notesByDate => 'Menurut tanggal';
+
+  @override
+  String get notesNewFolder => 'Folder baru';
+
+  @override
+  String get notesEditFolder => 'Edit folder';
+
+  @override
+  String get notesFolderColor => 'Warna folder';
+
+  @override
+  String get notesMoveFolder => 'Pindahkan folder';
+
+  @override
+  String get notesMove => 'Pindahkan ke folder';
+
+  @override
+  String get notesDeleteFolder => 'Hapus folder?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Catatan masuk ke Tanpa folder. Subfolder naik satu tingkat.';
+
+  @override
+  String get notesSorting => 'Urutan';
+
+  @override
+  String get notesSortName => 'Menurut nama';
+
+  @override
+  String get notesSortChanged => 'Terakhir diubah';
+
+  @override
+  String get notesSortNew => 'Terbaru dahulu';
+
+  @override
+  String get notesSortOld => 'Terlama dahulu';
+
+  @override
+  String get notesSortManual => 'Urutan khusus';
+
+  @override
+  String get notesFolderSearch => 'Cari folder';
+
+  @override
+  String get notesEmptyFolder => 'Folder kosong';
+
+  @override
+  String get notesSubfolders => 'Subfolder';
+
+  @override
+  String get notesLinkDay => 'Tautkan ke hari';
 
   @override
   String get notesCreate => 'Buat catatan';

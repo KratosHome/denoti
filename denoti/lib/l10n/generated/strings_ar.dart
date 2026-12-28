@@ -450,6 +450,9 @@ class StringsAr extends Strings {
   String get colorAuto => 'تلقائي';
 
   @override
+  String get colorAccent => 'لون التمييز';
+
+  @override
   String get colorLavender => 'لافندر';
 
   @override
@@ -3026,6 +3029,79 @@ class StringsAr extends Strings {
 
   @override
   String get scheduleStartInvalid => 'اختر تاريخ بدء يوافق آخر يوم أو يسبقه.';
+
+  @override
+  String get notesAllTab => 'الكل';
+
+  @override
+  String get notesFolders => 'المجلدات';
+
+  @override
+  String get notesFolder => 'مجلد';
+
+  @override
+  String get notesFolderName => 'اسم المجلد';
+
+  @override
+  String get notesUnfiled => 'بلا مجلد';
+
+  @override
+  String get notesMyFolders => 'مجلداتي';
+
+  @override
+  String get notesByDate => 'حسب التاريخ';
+
+  @override
+  String get notesNewFolder => 'مجلد جديد';
+
+  @override
+  String get notesEditFolder => 'تعديل المجلد';
+
+  @override
+  String get notesFolderColor => 'لون المجلد';
+
+  @override
+  String get notesMoveFolder => 'نقل المجلد';
+
+  @override
+  String get notesMove => 'نقل إلى مجلد';
+
+  @override
+  String get notesDeleteFolder => 'حذف المجلد؟';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'ستنتقل الملاحظات إلى «بلا مجلد» وسترتفع المجلدات الفرعية مستوى واحدًا.';
+
+  @override
+  String get notesSorting => 'الترتيب';
+
+  @override
+  String get notesSortName => 'حسب الاسم';
+
+  @override
+  String get notesSortChanged => 'آخر تعديل';
+
+  @override
+  String get notesSortNew => 'الأحدث أولًا';
+
+  @override
+  String get notesSortOld => 'الأقدم أولًا';
+
+  @override
+  String get notesSortManual => 'ترتيب مخصص';
+
+  @override
+  String get notesFolderSearch => 'البحث في المجلدات';
+
+  @override
+  String get notesEmptyFolder => 'مجلد فارغ';
+
+  @override
+  String get notesSubfolders => 'المجلدات الفرعية';
+
+  @override
+  String get notesLinkDay => 'ربط بيوم';
 
   @override
   String get notesCreate => 'إنشاء ملاحظة';

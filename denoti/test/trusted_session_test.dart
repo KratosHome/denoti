@@ -42,6 +42,9 @@ TrustDevice _peer(
   bool counter = false,
   bool relationships = false,
   bool preferences = false,
+  bool noteFolders = false,
+  bool noteSort = false,
+  bool noteFolderColors = false,
   String? categories,
   bool attachments = false,
   bool accountSync = false,
@@ -58,6 +61,9 @@ TrustDevice _peer(
   counter: counter,
   relationships: relationships,
   preferences: preferences,
+  noteFolders: noteFolders,
+  noteSort: noteSort,
+  noteFolderColors: noteFolderColors,
   categories: categories,
   attachments: attachments,
   accountSync: accountSync,
@@ -559,6 +565,9 @@ void main() {
         bool counter = true,
         bool relationships = true,
         bool preferences = true,
+        bool noteFolders = true,
+        bool noteSort = true,
+        bool noteFolderColors = true,
       }) => _peer(
         key,
         areaEntries: true,
@@ -568,6 +577,9 @@ void main() {
         counter: counter,
         relationships: relationships,
         preferences: preferences,
+        noteFolders: noteFolders,
+        noteSort: noteSort,
+        noteFolderColors: noteFolderColors,
       );
       final peer = api.peer = device();
       await current.enroll();
@@ -575,12 +587,21 @@ void main() {
       expect(current.supportsCounter(_there), isFalse);
       expect(current.supportsRelationships(_there), isFalse);
       expect(current.supportsPreferences(_there), isFalse);
+      expect(current.supportsNoteSort(_there), isFalse);
+      expect(current.supportsNoteFolderColors(_there), isFalse);
       await current.confirm(peer, await current.comparison(peer));
       expect(current.supportsAlarms(_here), isFalse);
       expect(current.supportsCounter(_here), isFalse);
       expect(current.supportsRelationships(_here), isFalse);
       expect(current.supportsPreferences(_here), isFalse);
+      expect(current.supportsNoteSort(_here), isFalse);
+      expect(current.supportsNoteFolderColors(_here), isFalse);
       for (final next in [
+        device(noteFolderColors: false),
+        device(),
+        device(noteSort: false),
+        device(),
+        device(noteFolders: false),
         device(preferences: false),
         device(),
         device(alarms: false, counter: false),
@@ -600,6 +621,15 @@ void main() {
         for (final client in [current, offline]) {
           expect(client.supportsReminders(_there), next.reminders);
           expect(client.supportsPreferences(_there), next.preferences);
+          expect(client.supportsNoteFolders(_there), next.noteFolders);
+          expect(
+            client.supportsNoteSort(_there),
+            next.noteFolders && next.noteSort,
+          );
+          expect(
+            client.supportsNoteFolderColors(_there),
+            next.noteFolders && next.noteFolderColors,
+          );
           expect(client.supportsAlarms(_there), next.reminders && next.alarms);
           expect(
             client.supportsCounter(_there),
@@ -616,6 +646,8 @@ void main() {
       expect(current.supportsCounter(_there), isFalse);
       expect(current.supportsRelationships(_there), isFalse);
       expect(current.supportsPreferences(_there), isFalse);
+      expect(current.supportsNoteSort(_there), isFalse);
+      expect(current.supportsNoteFolderColors(_there), isFalse);
       expect(await session().restoreForQueue(), isFalse);
     },
   );

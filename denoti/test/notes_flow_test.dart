@@ -47,6 +47,7 @@ void main() {
     t,
   ) async {
     final db = await t.openNotes();
+    await t.tapNote('notes-tab-all');
     await t.tapNote('note-create');
     await t.enterText(k('note-body'), ' \n ');
     await t.tapNote('note-back');
@@ -77,6 +78,13 @@ void main() {
       await t.enterText(k('note-body'), '\n  Похід у гори\nМаршрут до озера');
       await t.tapNote('note-back');
       final id = db.notes().single.id;
+      expect(
+        find.descendant(of: k('folder-none'), matching: find.text('1')),
+        findsOneWidget,
+      );
+      await t.tapNote('folder-none');
+      expect(k('note-open-$id'), findsOneWidget);
+      await t.tapNote('notes-tab-all');
       expect(find.text('Похід у гори'), findsOneWidget);
       await t.tapNote('note-open-$id');
       await t.tapNote('note-edit');
@@ -149,6 +157,7 @@ void main() {
     'Compact editor flushes pending text on background and system back',
     (t) async {
       final db = await t.openNotes(locale: 'de', size: const Size(320, 610));
+      await t.tapNote('notes-tab-all');
       await t.tapNote('note-create');
       t.view.viewInsets = const FakeViewPadding(bottom: 258);
       await t.pumpAndSettle();

@@ -1742,6 +1742,12 @@ class StringsPl extends Strings {
   String get holidayEaster => 'Wielkanoc';
 
   @override
+  String get holidayValentinesDay => 'Walentynki';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
   String get holidayLabourDay => 'Święto Pracy';
 
   @override

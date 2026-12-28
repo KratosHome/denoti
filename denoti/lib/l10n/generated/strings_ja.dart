@@ -1665,6 +1665,12 @@ class StringsJa extends Strings {
   String get holidayEaster => 'イースター';
 
   @override
+  String get holidayValentinesDay => 'バレンタインデー';
+
+  @override
+  String get holidayHalloween => 'ハロウィン';
+
+  @override
   String get holidayLabourDay => 'メーデー';
 
   @override

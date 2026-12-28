@@ -1740,6 +1740,12 @@ class StringsRu extends Strings {
   String get holidayEaster => 'Пасха';
 
   @override
+  String get holidayValentinesDay => 'День влюблённых';
+
+  @override
+  String get holidayHalloween => 'Хэллоуин';
+
+  @override
   String get holidayLabourDay => 'День труда';
 
   @override

@@ -1744,6 +1744,12 @@ class StringsPt extends Strings {
   String get holidayEaster => 'Páscoa';
 
   @override
+  String get holidayValentinesDay => 'Dia de São Valentim';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
   String get holidayLabourDay => 'Dia do Trabalho';
 
   @override

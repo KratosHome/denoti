@@ -1736,6 +1736,12 @@ class StringsVi extends Strings {
   String get holidayEaster => 'Lễ Phục sinh';
 
   @override
+  String get holidayValentinesDay => 'Ngày lễ tình nhân';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
   String get holidayLabourDay => 'Ngày Quốc tế Lao động';
 
   @override

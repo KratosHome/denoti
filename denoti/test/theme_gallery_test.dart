@@ -57,6 +57,15 @@ void main() {
   );
   setUpAll(() async {
     await AuditFixture.loadFont();
+    // flutter_tester substitutes square glyphs for the editor's list markers.
+    if (Platform.isMacOS) {
+      final menlo = File('/System/Library/Fonts/Menlo.ttc');
+      if (await menlo.exists()) {
+        await (FontLoader(
+          'Menlo',
+        )..addFont(menlo.readAsBytes().then(ByteData.sublistView))).load();
+      }
+    }
     for (final (name, file) in [
       ('Lora', 'assets/Lora.ttf'),
       ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
@@ -113,6 +122,15 @@ void main() {
             await t.pump();
             expect(context().palette, palette, reason: id);
             expect(context().selectedTheme, theme, reason: id);
+            for (final picker in t.widgetList<CalendarDatePicker>(
+              find.byType(CalendarDatePicker),
+            )) {
+              expect(
+                picker.currentDate,
+                AuditFixture.day,
+                reason: '$id / $state',
+              );
+            }
             final providers = t
                 .widgetList<Image>(find.byType(Image))
                 .map((i) => i.image)

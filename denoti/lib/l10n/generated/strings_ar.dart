@@ -1719,6 +1719,12 @@ class StringsAr extends Strings {
   String get holidayEaster => 'عيد الفصح';
 
   @override
+  String get holidayValentinesDay => 'عيد الحب';
+
+  @override
+  String get holidayHalloween => 'الهالوين';
+
+  @override
   String get holidayLabourDay => 'عيد العمال';
 
   @override

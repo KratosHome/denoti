@@ -1737,6 +1737,12 @@ class StringsHi extends Strings {
   String get holidayEaster => 'ईस्टर';
 
   @override
+  String get holidayValentinesDay => 'वैलेंटाइन डे';
+
+  @override
+  String get holidayHalloween => 'हैलोवीन';
+
+  @override
   String get holidayLabourDay => 'मज़दूर दिवस';
 
   @override

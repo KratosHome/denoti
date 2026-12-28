@@ -14,6 +14,8 @@ extension HolidayLabel on Holiday {
   String label(Strings s) => switch (this) {
     Holiday.christmas => s.holidayChristmas,
     Holiday.easter => s.holidayEaster,
+    Holiday.valentinesDay => s.holidayValentinesDay,
+    Holiday.halloween => s.holidayHalloween,
     Holiday.labourDay => s.holidayLabourDay,
     Holiday.polandConstitution => s.holidayPolandConstitution,
     Holiday.ukraineIndependence => s.holidayUkraineIndependence,

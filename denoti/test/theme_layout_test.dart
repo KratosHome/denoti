@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:denoti/day_page.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
 import 'package:denoti/ui/holiday_palettes.dart';
@@ -53,6 +54,80 @@ void main() {
       await t.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  for (final (width, title, scale) in const [
+    (390.0, 'Мій день', 2.0),
+    (320.0, 'La mia giornata', 1.0),
+  ]) {
+    testWidgets('Holiday headers keep "$title" readable at ${scale}x', (
+      t,
+    ) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = Size(width, 144);
+      addTearDown(t.view.reset);
+      for (final p in holidayPalettes.values) {
+        final key = GlobalKey();
+        await t.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: MediaQueryData(
+                size: Size(width, 844),
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: ThemeScope(
+                selected: AppTheme.orbit,
+                activePalette: p,
+                onChange: (_) {},
+                child: RepaintBoundary(
+                  key: key,
+                  child: JournalLandscape(dayTitle: title),
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.runAsync(
+          () => precacheImage(
+            AssetImage(p.headerAsset),
+            key.currentContext!,
+            onError: (error, stack) => throw error,
+          ),
+        );
+        await t.pumpAndSettle();
+        final layer = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
+        final contrast = await t.runAsync(() async {
+          final image = await layer.toImage();
+          try {
+            final pixels = (await image.toByteData(
+              format: ui.ImageByteFormat.rawRgba,
+            ))!;
+            final text = p.text.computeLuminance() + .05;
+            var minimum = 21.0;
+            // Measure the illustration before painting any text over it.
+            for (var i = 0; i < pixels.lengthInBytes; i += 4) {
+              final background =
+                  Color.fromARGB(
+                    255,
+                    pixels.getUint8(i),
+                    pixels.getUint8(i + 1),
+                    pixels.getUint8(i + 2),
+                  ).computeLuminance() +
+                  .05;
+              final ratio = text > background
+                  ? text / background
+                  : background / text;
+              if (ratio < minimum) minimum = ratio;
+            }
+            return minimum;
+          } finally {
+            image.dispose();
+          }
+        });
+        expect(contrast, greaterThanOrEqualTo(4.5), reason: p.headerAsset);
+      }
+    });
+  }
 
   testWidgets(
     'Storage scrolls behind the fixed menu without a full-width mask',

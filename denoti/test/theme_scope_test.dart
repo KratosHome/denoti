@@ -71,7 +71,7 @@ void main() {
             } else {
               expect(
                 (image.width, image.height),
-                (1310, theme == holidayPalettes[Holiday.easter] ? 514 : 513),
+                (1310, theme == holidayPalettes[Holiday.christmas] ? 513 : 514),
               );
             }
           } finally {

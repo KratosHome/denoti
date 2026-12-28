@@ -1665,6 +1665,12 @@ class StringsKo extends Strings {
   String get holidayEaster => '부활절';
 
   @override
+  String get holidayValentinesDay => '밸런타인데이';
+
+  @override
+  String get holidayHalloween => '핼러윈';
+
+  @override
   String get holidayLabourDay => '노동절';
 
   @override

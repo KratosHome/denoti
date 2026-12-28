@@ -1747,6 +1747,12 @@ class StringsIt extends Strings {
   String get holidayEaster => 'Pasqua';
 
   @override
+  String get holidayValentinesDay => 'San Valentino';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
   String get holidayLabourDay => 'Festa del lavoro';
 
   @override

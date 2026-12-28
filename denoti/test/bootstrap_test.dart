@@ -169,7 +169,9 @@ void main() {
 
   for (final (date, holiday) in [
     (DateTime(2027, 2, 1), null),
+    (DateTime(2027, 2, 14), Holiday.valentinesDay),
     (DateTime(2027, 5, 2), Holiday.easter),
+    (DateTime(2027, 10, 31), Holiday.halloween),
     (DateTime(2026, 12, 25), Holiday.christmas),
   ]) {
     ios('Only the active portrait is cached before unlocking on $date', (
@@ -177,7 +179,9 @@ void main() {
     ) async {
       JournalClock.debugNow = date;
       addTearDown(() => JournalClock.debugNow = null);
-      final active = holidayPalettes[holiday] ?? AppTheme.matcha;
+      final active = holiday == null
+          ? AppTheme.matcha
+          : holidayPalettes[holiday]!;
       t.view.devicePixelRatio = 3;
       t.view.physicalSize = const Size(1170, 2532);
       addTearDown(t.view.reset);

@@ -281,6 +281,43 @@ void main() {
     },
   );
 
+  for (final (holiday, month, day) in const [
+    (Holiday.valentinesDay, 2, 14),
+    (Holiday.halloween, 10, 31),
+  ]) {
+    testWidgets(
+      '${holiday.name} follows the full local window without syncing the palette',
+      (t) async {
+        final (phone, mac) = await _syncedJournals();
+        mac.store
+          ..setThemeKey('matcha')
+          ..setHolidayCalendarRegion('UA')
+          ..setHolidayThemesEnabled(true);
+        await mac.send(phone);
+        JournalClock.debugNow = DateTime(2027, month, day - 8, 23, 59);
+        await t.pumpWidget(Denoti(store: phone.store));
+        await t.pumpAndSettle();
+        expect(_scope(t).activePalette, AppTheme.matcha);
+        expect(_scope(t).holidaySchedule?.next, holiday);
+        for (final date in [
+          DateTime(2027, month, day - 7),
+          DateTime(2027, month, day + 7, 23, 59),
+        ]) {
+          await _changeClock(t, date);
+          expect(_scope(t).activePalette, same(holidayPalettes[holiday]));
+          expect(_scope(t).holidaySchedule?.active, holiday);
+          expect(_scope(t).selected, AppTheme.matcha);
+        }
+        await _changeClock(t, DateTime(2027, month, day + 8));
+        expect(_scope(t).activePalette, AppTheme.matcha);
+        expect(phone.store.holidayThemesEnabled, isTrue);
+        await phone.sync.prepare();
+        expect(phone.records, isEmpty);
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
   testWidgets(
     'The latest synced base returns with no calendar changes in the outbox',
     (t) async {

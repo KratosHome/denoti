@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:intl/intl.dart' show DateFormat;
@@ -686,7 +687,9 @@ class _DayPageState extends State<DayPage> {
       '${s.buildLabel} $buildVersion',
       key: const ValueKey('day-build'),
       style: TextStyle(
-        color: palette.muted,
+        color: MediaQuery.sizeOf(context).width < 370
+            ? palette.text
+            : palette.muted,
         fontSize: 12,
         fontWeight: FontWeight.w600,
       ),
@@ -1229,12 +1232,12 @@ class _DayPageState extends State<DayPage> {
           if (!pin && !keyboard)
             Stack(
               children: [
-                const Positioned(
+                Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
                   height: 144,
-                  child: JournalLandscape(),
+                  child: JournalLandscape(dayTitle: s.myDay),
                 ),
                 _header(wide),
               ],
@@ -1306,7 +1309,7 @@ class _DayPageState extends State<DayPage> {
             left: 0,
             right: 0,
             height: (MediaQuery.sizeOf(context).width >= 810 ? 182 : 144) + top,
-            child: const JournalLandscape(journal: true),
+            child: JournalLandscape(journal: true, dayTitle: s.myDay),
           ),
         SafeArea(
           bottom: false,
@@ -1383,14 +1386,31 @@ class _RenderDaySection extends RenderProxyBox {
 }
 
 class JournalLandscape extends StatelessWidget {
-  const JournalLandscape({super.key, this.journal = false});
+  const JournalLandscape({super.key, this.journal = false, this.dayTitle});
   final bool journal;
+  final String? dayTitle;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final screen = MediaQuery.sizeOf(context);
-    final split = journal && screen.width >= 810 && screen.height >= 500;
+    final wide = screen.width >= 810 && screen.height >= 500;
+    final split = journal && wide;
+    final scaler = MediaQuery.textScalerOf(context);
+    // Long translations can reach the artwork even at default text size.
+    var coverage = (scaler.scale(32) / 32 - 1) / .30;
+    if (dayTitle != null && coverage < 1) {
+      final width = math.min(screen.width, 1000.0) * (wide ? .5 : 1);
+      final titleWidth = TextPainter.computeWidth(
+        text: TextSpan(text: dayTitle, style: p.pageTitle(wide ? 35 : 32)),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      );
+      coverage = math.max(coverage, ((titleWidth + 20) / width - .45) / .25);
+    }
+    // Localized dates can extend past a short title on small phones.
+    final minTint = screen.width < 350 ? .50 : 0.0;
+    final tint = (coverage * .75).clamp(minTint, .75);
     final inset = screen.width > 580
         ? 0.0
         : MediaQuery.paddingOf(context).top * .55;
@@ -1422,7 +1442,7 @@ class JournalLandscape extends StatelessWidget {
                           if (inset == 0) p.background,
                           sky.withValues(alpha: .94),
                           sky.withValues(alpha: .80),
-                          sky.withValues(alpha: 0),
+                          sky.withValues(alpha: tint),
                           if (inset == 0) p.background,
                         ],
                         stops: inset == 0

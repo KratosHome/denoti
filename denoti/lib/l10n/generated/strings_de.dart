@@ -1752,6 +1752,12 @@ class StringsDe extends Strings {
   String get holidayEaster => 'Ostern';
 
   @override
+  String get holidayValentinesDay => 'Valentinstag';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
   String get holidayLabourDay => 'Tag der Arbeit';
 
   @override

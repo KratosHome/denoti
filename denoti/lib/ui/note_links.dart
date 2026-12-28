@@ -545,6 +545,7 @@ class _PickerState extends State<_Picker> {
       borderRadius: BorderRadius.circular(context.palette.radius),
       child: CalendarDatePicker(
         key: ValueKey(_day),
+        currentDate: JournalClock.now(),
         initialDate: _day,
         firstDate: _first,
         lastDate: _last,

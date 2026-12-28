@@ -81,7 +81,9 @@ void main() {
   }
 
   for (final (holiday, today) in [
+    (Holiday.valentinesDay, DateTime(2027, 2, 14)),
     (Holiday.easter, DateTime(2027, 5, 2)),
+    (Holiday.halloween, DateTime(2027, 10, 31)),
     (Holiday.christmas, DateTime(2026, 12, 25)),
   ]) {
     testWidgets(

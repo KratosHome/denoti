@@ -1731,6 +1731,12 @@ class StringsTr extends Strings {
   String get holidayEaster => 'Paskalya';
 
   @override
+  String get holidayValentinesDay => 'Sevgililer Günü';
+
+  @override
+  String get holidayHalloween => 'Cadılar Bayramı';
+
+  @override
   String get holidayLabourDay => 'Emek ve Dayanışma Günü';
 
   @override

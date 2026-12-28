@@ -1733,6 +1733,12 @@ class StringsUk extends Strings {
   String get holidayEaster => 'Великдень';
 
   @override
+  String get holidayValentinesDay => 'День закоханих';
+
+  @override
+  String get holidayHalloween => 'Гелловін';
+
+  @override
   String get holidayLabourDay => 'День праці';
 
   @override

@@ -184,6 +184,9 @@ class _Scene extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final size = MediaQuery.sizeOf(context);
+    final compactArtwork =
+        size.width < 370 || (stackLanguage && size.height < 755);
     final brand = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -284,7 +287,7 @@ class _Scene extends StatelessWidget {
                   context.palette.background,
                   context.palette.background.withValues(alpha: 0),
                 ],
-                stops: const [.33, .61],
+                stops: compactArtwork ? const [.55, .87] : const [.33, .61],
               ),
             ),
           ),

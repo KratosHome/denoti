@@ -1722,6 +1722,12 @@ class StringsTh extends Strings {
   String get holidayEaster => 'วันอีสเตอร์';
 
   @override
+  String get holidayValentinesDay => 'วันวาเลนไทน์';
+
+  @override
+  String get holidayHalloween => 'วันฮาโลวีน';
+
+  @override
   String get holidayLabourDay => 'วันแรงงาน';
 
   @override

@@ -1748,6 +1748,12 @@ class StringsNl extends Strings {
   String get holidayEaster => 'Pasen';
 
   @override
+  String get holidayValentinesDay => 'Valentijnsdag';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
   String get holidayLabourDay => 'Dag van de Arbeid';
 
   @override

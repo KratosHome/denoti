@@ -83,7 +83,7 @@ void main() {
   });
 
   testWidgets(
-    'The installed holiday picker previews Easter without replacing Christmas',
+    'Previewing other holidays preserves Christmas and the saved base theme',
     (t) async {
       JournalClock.debugNow = DateTime(2026, 12, 25);
       addTearDown(() => JournalClock.debugNow = null);
@@ -116,17 +116,23 @@ void main() {
       expect(_key('holiday-feature-christmas'), findsOneWidget);
       await tap('holiday-enabled');
       expect(palette(), same(holidayPalettes[Holiday.christmas]));
-      await tap('holiday-browse');
-      expect(find.text('Великдень'), findsOneWidget);
-      expect(find.text('Різдво'), findsOneWidget);
-      await tap('holiday-preview-easter');
-      expect(palette(), same(holidayPalettes[Holiday.easter]));
-      expect(store.holidayThemesEnabled, isTrue);
-      expect(store.themeKey, 'matcha');
-      await tap('holiday-end-preview');
-      expect(palette(), same(holidayPalettes[Holiday.christmas]));
-      await tap('day-theme');
-      await tap('theme-tab-holidays');
+      for (final (holiday, title) in const [
+        (Holiday.valentinesDay, 'День закоханих'),
+        (Holiday.easter, 'Великдень'),
+        (Holiday.halloween, 'Гелловін'),
+      ]) {
+        await tap('holiday-browse');
+        expect(find.text(title), findsOneWidget);
+        expect(find.text('Різдво'), findsOneWidget);
+        await tap('holiday-preview-${holiday.name}');
+        expect(palette(), same(holidayPalettes[holiday]));
+        expect(store.holidayThemesEnabled, isTrue);
+        expect(store.themeKey, 'matcha');
+        await tap('holiday-end-preview');
+        expect(palette(), same(holidayPalettes[Holiday.christmas]));
+        await tap('day-theme');
+        await tap('theme-tab-holidays');
+      }
       await tap('holiday-enabled');
       expect(palette(), AppTheme.matcha);
       expect(store.holidayThemesEnabled, isFalse);
@@ -135,12 +141,16 @@ void main() {
   );
 
   test(
-    'Every supported locale has a distinct name for both pilot themes',
+    'Every supported locale has distinct names for installed holidays',
     () async {
       for (final locale in Strings.supportedLocales) {
         final s = await Strings.delegate.load(locale);
-        final labels = {Holiday.easter.label(s), Holiday.christmas.label(s)};
-        expect(labels, hasLength(2), reason: locale.toString());
+        final labels = {for (final h in holidayPalettes.keys) h.label(s)};
+        expect(
+          labels,
+          hasLength(holidayPalettes.length),
+          reason: locale.toString(),
+        );
         expect(labels, isNot(contains(s.holidayCatalog)));
         expect(labels, isNot(contains('')));
       }

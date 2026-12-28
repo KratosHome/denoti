@@ -3298,6 +3298,18 @@ abstract class Strings {
   /// **'Easter'**
   String get holidayEaster;
 
+  /// No description provided for @holidayValentinesDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Valentine’s Day'**
+  String get holidayValentinesDay;
+
+  /// No description provided for @holidayHalloween.
+  ///
+  /// In en, this message translates to:
+  /// **'Halloween'**
+  String get holidayHalloween;
+
   /// No description provided for @holidayLabourDay.
   ///
   /// In en, this message translates to:

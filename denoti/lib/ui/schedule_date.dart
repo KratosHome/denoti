@@ -111,6 +111,7 @@ Future<DateTime?> _pickScheduleDate(
                 clipBehavior: Clip.antiAlias,
                 child: CalendarDatePicker(
                   key: ValueKey(selected),
+                  currentDate: JournalClock.now(),
                   initialDate: selected,
                   firstDate: first,
                   lastDate: _latest,

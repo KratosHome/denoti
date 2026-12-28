@@ -102,13 +102,57 @@ void main() {
     lifecycle(AppLifecycleState.resumed);
   }
 
+  // Advance through rendered frames instead of simulating one long stall.
+  Future<void> draw(WidgetTester t, int milliseconds) async {
+    for (var elapsed = 0; elapsed < milliseconds; elapsed += 20) {
+      await t.pump(const Duration(milliseconds: 20));
+    }
+  }
+
+  final apple = TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.macOS,
+  });
+
+  for (final delay in ['first frame', 'second frame', 'resume']) {
+    testWidgets('A delayed $delay cannot skip the journal stroke', (t) async {
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpWidget(Denoti(store: store, protectionChannel: _channel));
+      replies.single.complete(_status(false));
+      if (delay == 'resume') {
+        await t.pumpAndSettle();
+        backgroundAndResume(t);
+      }
+      if (delay != 'first frame') await t.pump();
+      await t.pump(const Duration(milliseconds: 800));
+      expect(find.byType(JournalLoading), findsOneWidget);
+      final progress = artwork(t).progress;
+      expect(progress.value, lessThan(.3));
+      final previous = progress.value;
+      await t.pump(const Duration(milliseconds: 20));
+      expect(progress.value, inExclusiveRange(previous, 1));
+      final fade = find.ancestor(
+        of: find.byType(JournalLoading),
+        matching: find.byType(FadeTransition),
+      );
+      expect(t.widget<FadeTransition>(fade).opacity.value, 1);
+      await t.tap(find.text(strings.start));
+      await t.pump();
+      expect(find.byType(JournalLoading), findsNothing);
+      expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    }, variant: apple);
+  }
+
   for (final theme in AppTheme.values) {
     ios('The journal keeps drawing when ${theme.name} is loaded', (t) async {
       JournalStore.open(root)
         ..setThemeKey(theme.name)
         ..close();
       await launch(t);
-      await t.pump(const Duration(milliseconds: 160));
+      await draw(t, 160);
       final animation = artwork(t).progress;
       expect(animation.value, inExclusiveRange(0, 1));
       paths.single.complete(root);
@@ -116,7 +160,7 @@ void main() {
       _expectHidden();
       expect(artwork(t).theme, theme);
       expect(artwork(t).progress, same(animation));
-      await t.pump(const Duration(seconds: 2));
+      await draw(t, 600);
       expect(animation.isCompleted, isTrue);
       _expectHidden();
       replies.single.complete(_status(true));
@@ -179,7 +223,7 @@ void main() {
     expect(artwork(t).progress.value, 0);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.pump();
-    await t.pump(const Duration(milliseconds: 180));
+    await draw(t, 180);
     expect(artwork(t).progress.value, inExclusiveRange(0, 1));
     await t.pumpAndSettle();
     expect(find.byType(JournalLoading), findsNothing);
@@ -193,11 +237,13 @@ void main() {
     paths.single.complete(root);
     replies.single.complete(_status(false));
     await t.pump();
-    await t.pump(const Duration(milliseconds: 240));
+    await draw(t, 240);
     expect(find.byType(WelcomePage), findsOneWidget);
     expect(artwork(t).progress, same(animation));
     expect(animation.value, inExclusiveRange(0, 1));
-    await t.pump(const Duration(milliseconds: 360));
+    await draw(t, 300);
+    expect(find.byType(JournalLoading), findsOneWidget);
+    await draw(t, 40);
     await t.pump();
     expect(find.byType(JournalLoading), findsNothing);
     expect(find.byType(WelcomePage), findsOneWidget);
@@ -221,10 +267,12 @@ void main() {
 
     backgroundAndResume(t);
     await t.pump();
-    await t.pump(const Duration(milliseconds: 80));
+    await draw(t, 80);
     expect(artwork(t).progress.value, inExclusiveRange(0, 1));
     expect(find.text(strings.start).hitTestable(), findsOneWidget);
-    await t.pump(const Duration(milliseconds: 200));
+    await draw(t, 120);
+    expect(find.byType(JournalLoading), findsOneWidget);
+    await draw(t, 40);
     await t.pump();
     expect(find.byType(JournalLoading), findsNothing);
     expect(replies, hasLength(1));

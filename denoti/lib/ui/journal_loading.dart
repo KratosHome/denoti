@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart' show Ticker, TickerCallback;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
@@ -22,6 +23,7 @@ class _JournalTransitionState extends State<JournalTransition>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   static const _launch = Duration(milliseconds: 560);
   static const _resume = Duration(milliseconds: 220);
+  static const _maxStep = Duration(milliseconds: 50);
   late final _progress = AnimationController(vsync: this, duration: _launch);
   // Finish the stroke before fading the last frame out.
   late final _stroke = _progress.drive(
@@ -29,6 +31,18 @@ class _JournalTransitionState extends State<JournalTransition>
   );
   bool _backgrounded = false;
   bool _reduceMotion = false;
+  Duration? _lastTick;
+  Duration _played = Duration.zero;
+
+  // The warm-up timestamp can predate the first vsync by the entire
+  // animation. Start on that tick and limit jumps after a slow frame.
+  @override
+  Ticker createTicker(TickerCallback onTick) => super.createTicker((elapsed) {
+    final delta = elapsed - (_lastTick ?? elapsed);
+    _lastTick = elapsed;
+    _played += delta > _maxStep ? _maxStep : delta;
+    onTick(_played);
+  });
 
   @override
   void initState() {
@@ -62,6 +76,8 @@ class _JournalTransitionState extends State<JournalTransition>
 
   void _play() {
     if (_reduceMotion || _progress.isAnimating || _progress.isCompleted) return;
+    _lastTick = null;
+    _played = Duration.zero;
     _progress.forward().then((_) {
       if (mounted && !widget.waiting) setState(() {});
     });
@@ -101,7 +117,7 @@ class _JournalTransitionState extends State<JournalTransition>
     if (_progress.isCompleted) return const SizedBox.shrink();
 
     // A ready screen receives the very first tap, even mid-transition.
-    final fadeStart = _progress.duration == _resume ? 0.0 : .76;
+    final fadeStart = _progress.duration == _resume ? .60 : .76;
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => setState(() => _progress.value = 1),

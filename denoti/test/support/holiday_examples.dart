@@ -34,4 +34,8 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.spainNationalDay: (region: 'ES', date: DateTime(2027, 10, 12)),
   Holiday.portugalFreedom: (region: 'PT', date: DateTime(2027, 4, 25)),
   Holiday.portugalDay: (region: 'PT', date: DateTime(2027, 6, 10)),
+  Holiday.brazilCarnival: (region: 'BR', date: DateTime(2027, 2, 9)),
+  Holiday.brazilIndependence: (region: 'BR', date: DateTime(2027, 9, 7)),
+  Holiday.mexicoIndependence: (region: 'MX', date: DateTime(2027, 9, 16)),
+  Holiday.dayOfTheDead: (region: 'MX', date: DateTime(2027, 11, 2)),
 };

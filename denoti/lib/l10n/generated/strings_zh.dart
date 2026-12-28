@@ -1737,6 +1737,18 @@ class StringsZh extends Strings {
   String get holidayPortugalDay => '葡萄牙日';
 
   @override
+  String get holidayBrazilCarnival => '巴西狂欢节';
+
+  @override
+  String get holidayBrazilIndependence => '巴西独立日';
+
+  @override
+  String get holidayMexicoIndependence => '墨西哥独立日';
+
+  @override
+  String get holidayDayOfTheDead => '亡灵节';
+
+  @override
   String get language => '语言';
 
   @override

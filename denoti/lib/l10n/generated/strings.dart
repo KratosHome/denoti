@@ -3484,6 +3484,30 @@ abstract class Strings {
   /// **'Portugal Day'**
   String get holidayPortugalDay;
 
+  /// No description provided for @holidayBrazilCarnival.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazilian Carnival'**
+  String get holidayBrazilCarnival;
+
+  /// No description provided for @holidayBrazilIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazilian Independence Day'**
+  String get holidayBrazilIndependence;
+
+  /// No description provided for @holidayMexicoIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Mexican Independence Day'**
+  String get holidayMexicoIndependence;
+
+  /// No description provided for @holidayDayOfTheDead.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the Dead'**
+  String get holidayDayOfTheDead;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

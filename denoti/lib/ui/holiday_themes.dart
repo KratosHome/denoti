@@ -45,6 +45,10 @@ extension HolidayLabel on Holiday {
     Holiday.spainNationalDay => s.holidaySpainNationalDay,
     Holiday.portugalFreedom => s.holidayPortugalFreedom,
     Holiday.portugalDay => s.holidayPortugalDay,
+    Holiday.brazilCarnival => s.holidayBrazilCarnival,
+    Holiday.brazilIndependence => s.holidayBrazilIndependence,
+    Holiday.mexicoIndependence => s.holidayMexicoIndependence,
+    Holiday.dayOfTheDead => s.holidayDayOfTheDead,
     // Add the translated name alongside each newly registered palette.
     _ => s.holidayCatalog,
   };

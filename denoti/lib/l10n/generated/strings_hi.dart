@@ -1830,6 +1830,18 @@ class StringsHi extends Strings {
   String get holidayPortugalDay => 'पुर्तगाल दिवस';
 
   @override
+  String get holidayBrazilCarnival => 'ब्राज़ील का कार्निवल';
+
+  @override
+  String get holidayBrazilIndependence => 'ब्राज़ील का स्वतंत्रता दिवस';
+
+  @override
+  String get holidayMexicoIndependence => 'मेक्सिको का स्वतंत्रता दिवस';
+
+  @override
+  String get holidayDayOfTheDead => 'मृतकों का दिवस';
+
+  @override
   String get language => 'भाषा';
 
   @override

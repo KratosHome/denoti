@@ -11,6 +11,60 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Carnival can precede or follow Valentine’s Day in Brazil', () {
+    final br = calendar('BR', holidayExamples.keys.toSet());
+    for (final (year, day) in [(2026, 17), (2027, 9), (2028, 29)]) {
+      expect(
+        br.celebration(Holiday.brazilCarnival, DateTime(year)),
+        DateTime.utc(year, 2, day),
+      );
+    }
+    expect(br.resolve(DateTime(2026, 2, 14)), (
+      active: Holiday.valentinesDay,
+      next: Holiday.brazilCarnival,
+      nextChange: DateTime.utc(2026, 2, 16),
+    ));
+    expect(br.resolve(DateTime(2027, 2, 2)), (
+      active: Holiday.brazilCarnival,
+      next: Holiday.valentinesDay,
+      nextChange: DateTime.utc(2027, 2, 12),
+    ));
+  });
+
+  test('Mexico keeps both days of the Day of the Dead after Halloween', () {
+    final mx = calendar('MX', holidayExamples.keys.toSet());
+    expect(mx.resolve(DateTime(2027, 10, 31)), (
+      active: Holiday.halloween,
+      next: Holiday.dayOfTheDead,
+      nextChange: DateTime.utc(2027, 11, 1),
+    ));
+    for (final day in [1, 2, 9]) {
+      final date = DateTime(2027, 11, day);
+      expect(
+        mx.celebration(Holiday.dayOfTheDead, date),
+        DateTime.utc(2027, 11, 1),
+      );
+      expect(mx.resolve(date), (
+        active: Holiday.dayOfTheDead,
+        next: null,
+        nextChange: DateTime.utc(2027, 11, 10),
+      ));
+    }
+  });
+
+  test('Overlapping independence themes stay in their own country', () {
+    final installed = holidayExamples.keys.toSet();
+    final br = calendar('BR', installed);
+    final mx = calendar('MX', installed);
+    final date = DateTime(2027, 9, 12);
+    expect(br.resolve(date).active, Holiday.brazilIndependence);
+    expect(mx.resolve(date).active, Holiday.mexicoIndependence);
+    expect(br.celebration(Holiday.mexicoIndependence, date), isNull);
+    expect(mx.celebration(Holiday.brazilIndependence, date), isNull);
+    expect(br.celebration(Holiday.dayOfTheDead, date), isNull);
+    expect(mx.celebration(Holiday.brazilCarnival, date), isNull);
+  });
+
   test('Freedom Day takes over from Easter only in Portugal', () {
     final installed = holidayExamples.keys.toSet();
     final pt = calendar('PT', installed);

@@ -1843,6 +1843,18 @@ class StringsIt extends Strings {
   String get holidayPortugalDay => 'Giorno del Portogallo';
 
   @override
+  String get holidayBrazilCarnival => 'Carnevale brasiliano';
+
+  @override
+  String get holidayBrazilIndependence => 'Festa dell’indipendenza del Brasile';
+
+  @override
+  String get holidayMexicoIndependence => 'Festa dell’indipendenza del Messico';
+
+  @override
+  String get holidayDayOfTheDead => 'Giorno dei Morti';
+
+  @override
   String get language => 'Lingua';
 
   @override

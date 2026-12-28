@@ -1835,6 +1835,18 @@ class StringsId extends Strings {
   String get holidayPortugalDay => 'Hari Portugal';
 
   @override
+  String get holidayBrazilCarnival => 'Karnaval Brasil';
+
+  @override
+  String get holidayBrazilIndependence => 'Hari Kemerdekaan Brasil';
+
+  @override
+  String get holidayMexicoIndependence => 'Hari Kemerdekaan Meksiko';
+
+  @override
+  String get holidayDayOfTheDead => 'Hari Orang Mati';
+
+  @override
   String get language => 'Bahasa';
 
   @override

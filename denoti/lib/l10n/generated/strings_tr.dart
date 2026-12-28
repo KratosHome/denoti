@@ -1824,6 +1824,18 @@ class StringsTr extends Strings {
   String get holidayPortugalDay => 'Portekiz Günü';
 
   @override
+  String get holidayBrazilCarnival => 'Brezilya Karnavalı';
+
+  @override
+  String get holidayBrazilIndependence => 'Brezilya Bağımsızlık Günü';
+
+  @override
+  String get holidayMexicoIndependence => 'Meksika Bağımsızlık Günü';
+
+  @override
+  String get holidayDayOfTheDead => 'Ölüler Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

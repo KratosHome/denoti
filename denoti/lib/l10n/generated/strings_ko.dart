@@ -1758,6 +1758,18 @@ class StringsKo extends Strings {
   String get holidayPortugalDay => '포르투갈의 날';
 
   @override
+  String get holidayBrazilCarnival => '브라질 카니발';
+
+  @override
+  String get holidayBrazilIndependence => '브라질 독립기념일';
+
+  @override
+  String get holidayMexicoIndependence => '멕시코 독립기념일';
+
+  @override
+  String get holidayDayOfTheDead => '죽은 자의 날';
+
+  @override
   String get language => '언어';
 
   @override

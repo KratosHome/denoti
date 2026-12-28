@@ -1826,6 +1826,18 @@ class StringsUk extends Strings {
   String get holidayPortugalDay => 'День Португалії';
 
   @override
+  String get holidayBrazilCarnival => 'Карнавал у Бразилії';
+
+  @override
+  String get holidayBrazilIndependence => 'День незалежності Бразилії';
+
+  @override
+  String get holidayMexicoIndependence => 'День незалежності Мексики';
+
+  @override
+  String get holidayDayOfTheDead => 'День мертвих';
+
+  @override
   String get language => 'Мова';
 
   @override

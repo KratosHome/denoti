@@ -1845,6 +1845,18 @@ class StringsDe extends Strings {
   String get holidayPortugalDay => 'Portugal-Tag';
 
   @override
+  String get holidayBrazilCarnival => 'Karneval in Brasilien';
+
+  @override
+  String get holidayBrazilIndependence => 'Unabhängigkeitstag Brasiliens';
+
+  @override
+  String get holidayMexicoIndependence => 'Unabhängigkeitstag Mexikos';
+
+  @override
+  String get holidayDayOfTheDead => 'Tag der Toten';
+
+  @override
   String get language => 'Sprache';
 
   @override

@@ -1812,6 +1812,18 @@ class StringsAr extends Strings {
   String get holidayPortugalDay => 'يوم البرتغال';
 
   @override
+  String get holidayBrazilCarnival => 'كرنفال البرازيل';
+
+  @override
+  String get holidayBrazilIndependence => 'عيد استقلال البرازيل';
+
+  @override
+  String get holidayMexicoIndependence => 'عيد استقلال المكسيك';
+
+  @override
+  String get holidayDayOfTheDead => 'يوم الموتى';
+
+  @override
   String get language => 'اللغة';
 
   @override

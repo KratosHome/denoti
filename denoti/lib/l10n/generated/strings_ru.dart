@@ -1833,6 +1833,18 @@ class StringsRu extends Strings {
   String get holidayPortugalDay => 'День Португалии';
 
   @override
+  String get holidayBrazilCarnival => 'Карнавал в Бразилии';
+
+  @override
+  String get holidayBrazilIndependence => 'День независимости Бразилии';
+
+  @override
+  String get holidayMexicoIndependence => 'День независимости Мексики';
+
+  @override
+  String get holidayDayOfTheDead => 'День мёртвых';
+
+  @override
   String get language => 'Язык';
 
   @override

@@ -1841,6 +1841,18 @@ class StringsNl extends Strings {
   String get holidayPortugalDay => 'Dag van Portugal';
 
   @override
+  String get holidayBrazilCarnival => 'Carnaval in Brazilië';
+
+  @override
+  String get holidayBrazilIndependence => 'Onafhankelijkheidsdag van Brazilië';
+
+  @override
+  String get holidayMexicoIndependence => 'Onafhankelijkheidsdag van Mexico';
+
+  @override
+  String get holidayDayOfTheDead => 'Dag van de Doden';
+
+  @override
   String get language => 'Taal';
 
   @override

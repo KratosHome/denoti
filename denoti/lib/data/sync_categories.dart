@@ -347,7 +347,7 @@ extension _CategoryExchange on _ExchangeData {
 
   // C1 is inside the existing authenticated pair envelope. The trust roster
   // advertises only a random version, never the mask or the selected names.
-  Future<bool> offerCategories(String peer, int generation) async {
+  Future<bool> offerCategories(String peer, bool Function() active) async {
     final context = _contextFor(peer);
     if (context == null) return false;
     final row = _routeChoices(peer)!;
@@ -359,8 +359,7 @@ extension _CategoryExchange on _ExchangeData {
     final frame =
         'C1/${choice.token}/${choice.mask.toRadixString(16)}/${request ? 1 : 0}';
     final sealed = await owner._seal(peer, op, utf8.encode(frame));
-    if (!enabled ||
-        _generation != generation ||
+    if (!active() ||
         !owner._peers().contains(peer) ||
         context != _contextFor(peer)) {
       return false;

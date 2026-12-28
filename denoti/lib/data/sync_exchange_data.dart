@@ -119,7 +119,8 @@ class _ExchangeData {
   int _generation = 0;
   StreamSubscription<SqliteUpdate>? _subscription;
   Future<void>? _preparing;
-  int? _preparingGeneration;
+  (int, int)? _preparingGeneration;
+  int _pauseEpoch = 0;
   bool _reopening = false;
 
   bool _consented() =>
@@ -957,14 +958,20 @@ class _ExchangeData {
     }
   }
 
+  // A pause cancels only the active pass. The next one picks up unfinished
+  // jobs without invalidating note previews or deleting any sealed packets.
+  void pausePreparation() => _pauseEpoch++;
+
   Future<void> prepare() {
     if (!enabled) return Future.value();
     // A new consent or roster must not join a cancelled preparation.
-    final active = _preparing;
-    if (active != null && _preparingGeneration == _generation) return active;
-    _preparingGeneration = _generation;
+    final generation = (_generation, _pauseEpoch);
+    final current = _preparing;
+    if (current != null && _preparingGeneration == generation) return current;
+    _preparingGeneration = generation;
+    bool active() => enabled && generation == (_generation, _pauseEpoch);
     late final Future<void> next;
-    next = _prepare(_generation).whenComplete(() {
+    next = _prepare(active).whenComplete(() {
       if (identical(_preparing, next)) _preparing = null;
     });
     return _preparing = next;
@@ -977,7 +984,7 @@ class _ExchangeData {
     db.select('PRAGMA data_version').single.values.single as int,
   );
 
-  Future<void> _prepare(int generation) async {
+  Future<void> _prepare(bool Function() active) async {
     _NoteDelta? delta;
     (int, int)? version;
     final directory = store.supportDirectory;
@@ -991,7 +998,7 @@ class _ExchangeData {
         )) {
       version = owner._guarded(_version);
       delta = await _scanNoteArchive('${directory.path}/denoti.sqlite', scope);
-      if (!enabled || generation != _generation) return;
+      if (!active()) return;
     }
     _reopening = false;
     final peers = owner._peers().toSet();
@@ -1025,15 +1032,10 @@ class _ExchangeData {
     });
     var queued = false;
     for (final peer in peers) {
-      if (_contextFor(peer) != null &&
-          await offerCategories(peer, generation)) {
+      if (_contextFor(peer) != null && await offerCategories(peer, active)) {
         queued = true;
       }
-      if (!enabled ||
-          generation != _generation ||
-          !owner._peers().contains(peer)) {
-        return;
-      }
+      if (!active() || !owner._peers().contains(peer)) return;
       final jobs = db.select(
         '''
         SELECT j.record_id,i.kind,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
@@ -1094,11 +1096,7 @@ class _ExchangeData {
                 ]);
           final operation = SyncChange.uuid();
           packets[operation] = await owner._seal(peer, operation, raw);
-          if (!enabled ||
-              generation != _generation ||
-              !owner._peers().contains(peer)) {
-            return;
-          }
+          if (!active() || !owner._peers().contains(peer)) return;
           if (flag != 0 && !peerAllows(peer, SyncCategory._byKind[kind]!)) {
             owner._commit(() => reconcileCategories(peer));
             return;

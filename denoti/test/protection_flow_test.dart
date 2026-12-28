@@ -521,6 +521,41 @@ void main() {
     expect(session.deliveryPaused, isFalse);
   }, variant: TargetPlatformVariant.mobile());
 
+  testWidgets('Mobile delivery waits for both foreground and editor close', (
+    t,
+  ) async {
+    device.password = null;
+    await t.open(store);
+    final session = await t.deliverySession();
+    final lifecycle = t.binding.handleAppLifecycleStateChanged;
+    for (final finishInBackground in [true, false]) {
+      await withSyncEditor(store, () async {
+        expect(session.deliveryPaused, isTrue);
+        lifecycle(AppLifecycleState.inactive);
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.paused);
+        await t.pump(const Duration(minutes: 3));
+        expect(session.deliveryPaused, isTrue);
+        if (!finishInBackground) {
+          lifecycle(AppLifecycleState.hidden);
+          lifecycle(AppLifecycleState.inactive);
+          lifecycle(AppLifecycleState.resumed);
+          await t.pump();
+          expect(session.deliveryPaused, isTrue);
+        }
+      });
+      if (finishInBackground) {
+        expect(session.deliveryPaused, isTrue);
+        lifecycle(AppLifecycleState.hidden);
+        lifecycle(AppLifecycleState.inactive);
+        expect(session.deliveryPaused, isTrue);
+        lifecycle(AppLifecycleState.resumed);
+      }
+      await t.pumpAndSettle();
+      expect(session.deliveryPaused, isFalse);
+    }
+  }, variant: TargetPlatformVariant.mobile());
+
   group('macOS window privacy', () {
     late Map<String, Object?> window;
     setUp(() {

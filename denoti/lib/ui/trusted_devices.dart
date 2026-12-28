@@ -52,6 +52,8 @@ extension _TrustedDevices on _AccountPageState {
     String? action,
     bool destructive = false,
   }) async {
+    final session = _session;
+    final accountGeneration = session._generation;
     final access = context
         .getInheritedWidgetOfExactType<ProtectionScope>()
         ?.notifier;
@@ -85,7 +87,9 @@ extension _TrustedDevices on _AccountPageState {
     );
     return accepted == true &&
         mounted &&
-        _session.connected &&
+        identical(session, _session) &&
+        session._generation == accountGeneration &&
+        session.connected &&
         access?.blocked != true &&
         access?.generation == generation;
   }
@@ -99,8 +103,16 @@ extension _TrustedDevices on _AccountPageState {
       destructive: true,
     )) {
       final account = _session;
-      await _trust!.revoke(peer);
-      account._channel?.sync.cancelDelivery(revokedPeer: peer.id);
+      final trust = account.trust!;
+      final profileId = trust.profileId;
+      final deviceId = trust.deviceId;
+      await trust.revoke(peer);
+      final sync = account._channel?.sync;
+      if (sync != null &&
+          sync.profileId == profileId &&
+          sync.deviceId == deviceId) {
+        sync.cancelDelivery(revokedPeer: peer.id);
+      }
     }
   }, managing: true);
 
@@ -115,11 +127,12 @@ extension _TrustedDevices on _AccountPageState {
     )) {
       return;
     }
+    final trust = account.trust!;
     try {
-      await account.trust!.deleteProfile();
-      await account._channel?.disable();
+      await trust.deleteProfile();
+      if (!trust.hasProfile) await account._channel?.disable();
     } finally {
-      if (!account.trust!.enrolled) account._set(null);
+      if (!trust.hasProfile) account._set(null);
     }
     if (mounted) _reset();
   }, managing: true);

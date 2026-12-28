@@ -8,6 +8,7 @@ import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/journal_channel.dart';
 import 'package:denoti/sync/journal_record.dart';
 import 'package:denoti/sync/relay_client.dart';
+import 'package:denoti/sync/sync_api.dart' show SyncHandshake;
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:denoti/ui/account_page.dart';
@@ -83,6 +84,7 @@ class _Session extends TrustedSession {
     required Future<bool> Function(String, String, Uint8List) saveIncoming,
     required bool Function() active,
     required void Function() onPresence,
+    SyncHandshake? handshake,
   }) => relay.future;
 }
 

@@ -171,6 +171,10 @@ class JournalSync {
 
   Future<void> disable() async => _exchange.deactivate();
   Future<void> prepare() => _exchange.prepare();
+
+  /// Cancel in-progress sealing without changing consent or saved edits.
+  void pausePreparation() => _exchange.pausePreparation();
+
   String? referenceTitle(String kind, String id) =>
       _exchange.referenceTitle(kind, id);
 

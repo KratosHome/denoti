@@ -1790,6 +1790,18 @@ class StringsPl extends Strings {
   String get holidayHoli => 'Holi';
 
   @override
+  String get holidayThanksgiving => 'Święto Dziękczynienia';
+
+  @override
+  String get holidayCanadaDay => 'Dzień Kanady';
+
+  @override
+  String get holidayUsIndependence => 'Dzień Niepodległości USA';
+
+  @override
+  String get holidayQuebecNationalDay => 'Święto Narodowe Quebecu';
+
+  @override
   String get language => 'Język';
 
   @override

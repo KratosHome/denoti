@@ -30,6 +30,10 @@ extension HolidayLabel on Holiday {
     Holiday.eidAlAdha => s.holidayEidAlAdha,
     Holiday.diwali => s.holidayDiwali,
     Holiday.holi => s.holidayHoli,
+    Holiday.thanksgiving => s.holidayThanksgiving,
+    Holiday.canadaDay => s.holidayCanadaDay,
+    Holiday.usIndependence => s.holidayUsIndependence,
+    Holiday.quebecNationalDay => s.holidayQuebecNationalDay,
     // Add the translated name alongside each newly registered palette.
     _ => s.holidayCatalog,
   };

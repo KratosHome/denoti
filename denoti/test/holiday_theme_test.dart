@@ -292,6 +292,9 @@ void main() {
     Holiday.songkran,
     Holiday.eidAlFitr,
     Holiday.eidAlAdha,
+    Holiday.thanksgiving,
+    Holiday.canadaDay,
+    Holiday.usIndependence,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -328,6 +331,34 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'Synced Quebec calendar changes to Canada Day without syncing the artwork',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('CA-QC')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 6, 27, 23, 59);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.quebecNationalDay]),
+      );
+      await _changeClock(t, DateTime(2027, 6, 28));
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.canadaDay]));
+      await _changeClock(t, DateTime(2027, 7, 9));
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      expect(phone.store.holidayCalendarRegion, 'CA-QC');
+      expect(phone.store.holidayThemesEnabled, isTrue);
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'India switches from regional to shared themes without syncing transient art',

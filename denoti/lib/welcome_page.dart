@@ -14,6 +14,9 @@ class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key, required this.onStart});
   final VoidCallback onStart;
 
+  static const _portraitRatio = 1343 / 1920;
+  static const _wideArtworkFraction = .48;
+
   static bool _wide(Size size) => size.width >= 780 && size.width > size.height;
 
   static double _height(Size size, EdgeInsets padding) {
@@ -31,10 +34,10 @@ class WelcomePage extends StatelessWidget {
   static ImageProvider artwork(AppPalette palette, MediaQueryData view) {
     final size = view.size;
     final wide = _wide(size);
-    final width = size.width * (wide ? .48 : .68);
+    final width = size.width * (wide ? _wideArtworkFraction : .68);
     final height = wide ? size.height : _height(size, view.padding);
     final pixels =
-        math.max(width, height * 1343 / 1920) * view.devicePixelRatio;
+        math.max(width, height * _portraitRatio) * view.devicePixelRatio;
     final cacheWidth = switch (pixels) {
       <= 540 => 540,
       <= 810 => 810,
@@ -187,6 +190,15 @@ class _Scene extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final compactArtwork =
         size.width < 370 || (stackLanguage && size.height < 755);
+    // The quiet top-left of the portrait can be cropped or opposite the logo.
+    final protectBrand =
+        wide &&
+        (rtl ||
+            size.width * WelcomePage._wideArtworkFraction >
+                size.height * WelcomePage._portraitRatio);
+    final fadeStart = protectBrand
+        ? ((top + 64) / size.height).clamp(.1, .5)
+        : .1;
     final brand = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -298,13 +310,15 @@ class _Scene extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 context.palette.background.withValues(alpha: .94),
-                context.palette.background.withValues(alpha: .74),
+                context.palette.background.withValues(
+                  alpha: protectBrand ? .86 : .74,
+                ),
                 context.palette.background.withValues(alpha: 0),
                 context.palette.background.withValues(alpha: 0),
                 context.palette.background.withValues(alpha: wide ? .16 : 1),
               ],
               stops: wide
-                  ? const [0, .1, .31, .85, 1]
+                  ? [0, fadeStart, math.max(.31, fadeStart + .14), .85, 1]
                   : const [0, .22, .55, .78, 1],
             ),
           ),

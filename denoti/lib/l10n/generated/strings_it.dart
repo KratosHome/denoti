@@ -1796,6 +1796,19 @@ class StringsIt extends Strings {
   String get holidayHoli => 'Holi';
 
   @override
+  String get holidayThanksgiving => 'Giorno del Ringraziamento';
+
+  @override
+  String get holidayCanadaDay => 'Festa del Canada';
+
+  @override
+  String get holidayUsIndependence =>
+      'Giorno dell’indipendenza degli Stati Uniti';
+
+  @override
+  String get holidayQuebecNationalDay => 'Festa nazionale del Québec';
+
+  @override
   String get language => 'Lingua';
 
   @override

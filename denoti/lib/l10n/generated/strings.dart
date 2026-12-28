@@ -3394,6 +3394,30 @@ abstract class Strings {
   /// **'Holi'**
   String get holidayHoli;
 
+  /// No description provided for @holidayThanksgiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanksgiving'**
+  String get holidayThanksgiving;
+
+  /// No description provided for @holidayCanadaDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Canada Day'**
+  String get holidayCanadaDay;
+
+  /// No description provided for @holidayUsIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'U.S. Independence Day'**
+  String get holidayUsIndependence;
+
+  /// No description provided for @holidayQuebecNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Quebec National Day'**
+  String get holidayQuebecNationalDay;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

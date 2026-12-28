@@ -241,19 +241,26 @@ class _Feature extends StatelessWidget {
   Widget _title(BuildContext context, BoxConstraints constraints) {
     final label = holiday.label(Strings.of(context));
     final style = palette.pageTitle(25, height: 1.35);
-    // Fit the longest word while keeping the system text scaler enabled.
+    final scaler = MediaQuery.textScalerOf(context);
+    // Include the letter spacing that Text inherits from the surrounding card.
     final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
+      text: TextSpan(
+        text: label,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
       textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
+      textScaler: scaler,
+      locale: Localizations.localeOf(context),
     )..layout();
     final width = painter.minIntrinsicWidth;
     painter.dispose();
     if (width <= constraints.maxWidth) return Text(label, style: style);
-    final size = (25 * constraints.maxWidth / width).floorToDouble().clamp(
-      17.0,
-      25.0,
-    );
+    // Reserve a little space for rounding. Even long compounds grow from
+    // 14 logical pixels at 100% to at least 20 at 200%.
+    final minimum = (6 + 8 / scaler.scale(1)).clamp(10.0, 14.0);
+    final size = (25 * (constraints.maxWidth - 2) / width)
+        .floorToDouble()
+        .clamp(minimum, 25.0);
     return Text(label, style: style.copyWith(fontSize: size));
   }
 

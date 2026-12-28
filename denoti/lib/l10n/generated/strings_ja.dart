@@ -1713,6 +1713,18 @@ class StringsJa extends Strings {
   String get holidayHoli => 'ホーリー祭';
 
   @override
+  String get holidayThanksgiving => '感謝祭';
+
+  @override
+  String get holidayCanadaDay => 'カナダ・デー';
+
+  @override
+  String get holidayUsIndependence => 'アメリカ独立記念日';
+
+  @override
+  String get holidayQuebecNationalDay => 'ケベック州の祝日';
+
+  @override
   String get language => '言語';
 
   @override

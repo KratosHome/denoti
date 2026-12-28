@@ -12,6 +12,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/holiday_examples.dart';
+
 Finder _key(String name) => find.byKey(ValueKey(name));
 Finder _tile(AppTheme theme) => _key('theme-${theme.name}');
 
@@ -133,6 +135,10 @@ void main() {
         (Holiday.eidAlAdha, 'Ід аль-Адха'),
         (Holiday.diwali, 'Дівалі'),
         (Holiday.holi, 'Холі'),
+        (Holiday.thanksgiving, 'День подяки'),
+        (Holiday.canadaDay, 'День Канади'),
+        (Holiday.usIndependence, 'День незалежності США'),
+        (Holiday.quebecNationalDay, 'Національне свято Квебеку'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);
@@ -153,48 +159,71 @@ void main() {
     },
   );
 
-  testWidgets('Independence Day wraps between words on small phones', (
-    t,
-  ) async {
-    JournalClock.debugNow = DateTime(2027, 8, 24);
-    addTearDown(() => JournalClock.debugNow = null);
-    t.view.devicePixelRatio = 1;
-    t.view.physicalSize = const Size(320, 568);
-    addTearDown(t.view.reset);
-    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-    final store = JournalStore.memory()
-      ..markStarted()
-      ..setLanguage('uk')
-      ..setHolidayCalendarRegion('UA')
-      ..setHolidayThemesEnabled(true);
-    addTearDown(store.close);
-    await t.pumpWidget(Denoti(store: store));
-    await t.pumpAndSettle();
-    await t.tap(_key('day-theme'));
-    await t.pumpAndSettle();
-    await t.tap(_key('theme-tab-holidays'));
-    await t.pumpAndSettle();
-    for (final (width, scale) in [(320.0, 1.0), (390.0, 2.0), (320.0, 2.0)]) {
-      t.view.physicalSize = Size(width, 568);
-      t.platformDispatcher.textScaleFactorTestValue = scale;
-      await t.pumpAndSettle();
-      final title = find.text('День Незалежності України');
-      final paragraph = t.renderObject<RenderParagraph>(title);
-      final start = 'День '.length;
-      final boxes = paragraph.getBoxesForSelection(
-        TextSelection(
-          baseOffset: start,
-          extentOffset: start + 'Незалежності'.length,
-        ),
-      );
-      expect(
-        boxes.map((box) => box.top).toSet(),
-        hasLength(1),
-        reason: '$width at $scale',
-      );
-    }
-    await t.pumpWidget(const SizedBox.shrink());
-  });
+  for (final (holiday, lang, word) in const [
+    (Holiday.ukraineIndependence, 'uk', 'Незалежності'),
+    (Holiday.usIndependence, 'uk', 'незалежності'),
+    (Holiday.usIndependence, 'en', 'Independence'),
+    (Holiday.usIndependence, 'fr', 'l’indépendance'),
+    (Holiday.usIndependence, 'nl', 'Onafhankelijkheidsdag'),
+    (Holiday.usIndependence, 'de', 'Unabhängigkeitstag'),
+    (Holiday.thanksgiving, 'it', 'Ringraziamento'),
+  ]) {
+    testWidgets(
+      '${holiday.name} wraps between words on small phones in $lang',
+      (t) async {
+        final (:date, :region) = holidayExamples[holiday]!;
+        JournalClock.debugNow = date;
+        addTearDown(() => JournalClock.debugNow = null);
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = const Size(320, 568);
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        final store = JournalStore.memory()
+          ..markStarted()
+          ..setLanguage(lang)
+          ..setHolidayCalendarRegion(region)
+          ..setHolidayThemesEnabled(true);
+        addTearDown(store.close);
+        await t.pumpWidget(Denoti(store: store));
+        await t.pumpAndSettle();
+        await t.tap(_key('day-theme'));
+        await t.pumpAndSettle();
+        await t.tap(_key('theme-tab-holidays'));
+        await t.pumpAndSettle();
+        final card = _key('holiday-feature-${holiday.name}');
+        final label = holiday.label(Strings.of(t.element(card)));
+        final start = label.indexOf(word);
+        expect(start, greaterThanOrEqualTo(0));
+        final title = find.descendant(of: card, matching: find.text(label));
+        for (final (width, scale) in [
+          (320.0, 1.0),
+          (390.0, 1.0),
+          (390.0, 2.0),
+          (320.0, 2.0),
+        ]) {
+          t.view.physicalSize = Size(width, 568);
+          t.platformDispatcher.textScaleFactorTestValue = scale;
+          await t.pumpAndSettle();
+          final paragraph = t.renderObject<RenderParagraph>(title);
+          final size = paragraph.text.style!.fontSize!;
+          expect(
+            paragraph.textScaler.scale(size),
+            greaterThanOrEqualTo(scale == 2 ? 20 : 14),
+            reason: '$width at $scale',
+          );
+          final boxes = paragraph.getBoxesForSelection(
+            TextSelection(baseOffset: start, extentOffset: start + word.length),
+          );
+          expect(
+            boxes.map((box) => box.top).toSet(),
+            hasLength(1),
+            reason: '$width at $scale',
+          );
+        }
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 
   test(
     'Every supported locale has distinct names for installed holidays',

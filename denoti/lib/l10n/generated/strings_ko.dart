@@ -1713,6 +1713,18 @@ class StringsKo extends Strings {
   String get holidayHoli => '홀리';
 
   @override
+  String get holidayThanksgiving => '추수감사절';
+
+  @override
+  String get holidayCanadaDay => '캐나다의 날';
+
+  @override
+  String get holidayUsIndependence => '미국 독립기념일';
+
+  @override
+  String get holidayQuebecNationalDay => '퀘벡 국경일';
+
+  @override
   String get language => '언어';
 
   @override

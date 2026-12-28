@@ -1800,6 +1800,18 @@ class StringsDe extends Strings {
   String get holidayHoli => 'Holi';
 
   @override
+  String get holidayThanksgiving => 'Thanksgiving';
+
+  @override
+  String get holidayCanadaDay => 'Kanada-Tag';
+
+  @override
+  String get holidayUsIndependence => 'Unabhängigkeitstag der USA';
+
+  @override
+  String get holidayQuebecNationalDay => 'Nationalfeiertag Québecs';
+
+  @override
   String get language => 'Sprache';
 
   @override

@@ -11,6 +11,45 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Thanksgiving follows the selected country, including Quebec', () {
+    final installed = holidayExamples.keys.toSet();
+    for (final region in ['CA', 'CA-QC', 'US']) {
+      final local = calendar(region, installed);
+      final us = region == 'US';
+      final date = us ? DateTime.utc(2027, 11, 25) : DateTime.utc(2027, 10, 11);
+      final other = us ? DateTime(2027, 10, 11) : DateTime(2027, 11, 25);
+      expect(local.celebration(Holiday.thanksgiving, DateTime(2027)), date);
+      expect(local.resolve(date.subtract(const Duration(days: 7))), (
+        active: Holiday.thanksgiving,
+        next: null,
+        nextChange: date.add(const Duration(days: 8)),
+      ));
+      expect(local.resolve(other).active, isNull);
+    }
+  });
+
+  test('Quebec hands over to Canada Day without affecting other regions', () {
+    final installed = holidayExamples.keys.toSet();
+    final quebec = calendar('CA-QC', installed);
+    final canada = calendar('CA', installed);
+    final us = calendar('US', installed);
+    expect(quebec.resolve(DateTime(2027, 6, 17)), (
+      active: Holiday.quebecNationalDay,
+      next: Holiday.canadaDay,
+      nextChange: DateTime.utc(2027, 6, 28),
+    ));
+    expect(canada.resolve(DateTime(2027, 6, 17)).active, isNull);
+    expect(
+      canada.celebration(Holiday.quebecNationalDay, DateTime(2027)),
+      isNull,
+    );
+    expect(canada.resolve(DateTime(2027, 6, 24)).active, Holiday.canadaDay);
+    final fourth = DateTime(2027, 7, 4);
+    expect(quebec.resolve(fourth), canada.resolve(fourth));
+    expect(quebec.resolve(fourth).active, Holiday.canadaDay);
+    expect(us.resolve(fourth).active, Holiday.usIndependence);
+  });
+
   test('Eid dates are regional and unavailable years are skipped', () {
     final installed = holidayExamples.keys.toSet();
     final emirates = calendar('AE', installed);
@@ -103,7 +142,12 @@ void main() {
       final day = holidayExamples[holiday]!.date;
       expect(ua.resolve(day).active, holiday);
       for (final region in ['PL', 'US', null]) {
-        expect(calendar(region, installed).resolve(day).active, isNull);
+        final overlap =
+            region == 'US' && holiday == Holiday.ukraineConstitution;
+        expect(
+          calendar(region, installed).resolve(day).active,
+          overlap ? Holiday.usIndependence : null,
+        );
       }
     }
     expect(

@@ -1792,6 +1792,18 @@ class StringsPt extends Strings {
   String get holidayHoli => 'Holi';
 
   @override
+  String get holidayThanksgiving => 'Dia de Ação de Graças';
+
+  @override
+  String get holidayCanadaDay => 'Dia do Canadá';
+
+  @override
+  String get holidayUsIndependence => 'Dia da Independência dos EUA';
+
+  @override
+  String get holidayQuebecNationalDay => 'Festa Nacional do Quebec';
+
+  @override
   String get language => 'Idioma';
 
   @override

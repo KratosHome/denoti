@@ -1770,6 +1770,18 @@ class StringsTh extends Strings {
   String get holidayHoli => 'เทศกาลโฮลี';
 
   @override
+  String get holidayThanksgiving => 'วันขอบคุณพระเจ้า';
+
+  @override
+  String get holidayCanadaDay => 'วันชาติแคนาดา';
+
+  @override
+  String get holidayUsIndependence => 'วันประกาศอิสรภาพของสหรัฐฯ';
+
+  @override
+  String get holidayQuebecNationalDay => 'วันชาติควิเบก';
+
+  @override
   String get language => 'ภาษา';
 
   @override

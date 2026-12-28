@@ -1767,6 +1767,18 @@ class StringsAr extends Strings {
   String get holidayHoli => 'هولي';
 
   @override
+  String get holidayThanksgiving => 'عيد الشكر';
+
+  @override
+  String get holidayCanadaDay => 'يوم كندا';
+
+  @override
+  String get holidayUsIndependence => 'عيد استقلال الولايات المتحدة';
+
+  @override
+  String get holidayQuebecNationalDay => 'العيد الوطني لكيبيك';
+
+  @override
   String get language => 'اللغة';
 
   @override

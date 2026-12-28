@@ -1779,6 +1779,18 @@ class StringsTr extends Strings {
   String get holidayHoli => 'Holi';
 
   @override
+  String get holidayThanksgiving => 'Şükran Günü';
+
+  @override
+  String get holidayCanadaDay => 'Kanada Günü';
+
+  @override
+  String get holidayUsIndependence => 'ABD Bağımsızlık Günü';
+
+  @override
+  String get holidayQuebecNationalDay => 'Québec Ulusal Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

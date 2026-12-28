@@ -1790,6 +1790,18 @@ class StringsId extends Strings {
   String get holidayHoli => 'Holi';
 
   @override
+  String get holidayThanksgiving => 'Thanksgiving';
+
+  @override
+  String get holidayCanadaDay => 'Hari Kanada';
+
+  @override
+  String get holidayUsIndependence => 'Hari Kemerdekaan Amerika Serikat';
+
+  @override
+  String get holidayQuebecNationalDay => 'Hari Nasional Quebec';
+
+  @override
   String get language => 'Bahasa';
 
   @override

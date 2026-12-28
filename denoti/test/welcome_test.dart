@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
@@ -5,7 +9,10 @@ import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
 import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/journal_clock.dart';
+import 'package:denoti/welcome_page.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/rendering.dart'
+    show RenderParagraph, RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,6 +85,77 @@ void main() {
       }
       expect(button.bottom, lessThanOrEqualTo(size.height - bottom + .1));
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (language, size, holiday) in [
+    ('ar', const Size(780, 520), Holiday.canadaDay),
+    ('en', const Size(900, 510), Holiday.usIndependence),
+  ]) {
+    testWidgets('Build label contrasts with cropped ${holiday.name} artwork', (
+      t,
+    ) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = size;
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory()..setLanguage(language);
+      addTearDown(store.close);
+      final key = GlobalKey();
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: Denoti.launch(
+            store: store,
+            activePalette: holidayPalettes[holiday]!,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final label = find.byKey(const ValueKey('welcome-build'));
+      final context = t.element(label);
+      final artwork = WelcomePage.artwork(
+        context.palette,
+        MediaQuery.of(context),
+      );
+      await t.runAsync(
+        () => precacheImage(artwork, context, onError: (e, _) => throw e),
+      );
+      await t.pumpAndSettle();
+
+      // Sample the artwork under the label without including the glyphs.
+      final rect = t.getRect(label);
+      final paragraph = t.renderObject<RenderParagraph>(label);
+      final span = paragraph.text as TextSpan;
+      final foreground = span.style!.color!.computeLuminance() + .05;
+      paragraph.text = TextSpan(
+        text: span.text,
+        style: span.style!.copyWith(color: Colors.transparent),
+      );
+      await t.pump();
+      final layer = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
+      final worst = await t.runAsync(() async {
+        final image = await layer.toImage();
+        try {
+          final pixels = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          var minimum = 21.0;
+          for (var y = rect.top.ceil(); y < rect.bottom.floor(); y++) {
+            for (var x = rect.left.ceil(); x < rect.right.floor(); x++) {
+              final rgb = pixels.getUint32(4 * (y * image.width + x)) >> 8;
+              final background =
+                  Color(0xff000000 | rgb).computeLuminance() + .05;
+              final ratio = foreground / background;
+              minimum = math.min(minimum, math.max(ratio, 1 / ratio));
+            }
+          }
+          return minimum;
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(worst, greaterThanOrEqualTo(4.5));
+      await t.pumpWidget(const SizedBox.shrink());
     });
   }
 

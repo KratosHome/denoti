@@ -52,6 +52,29 @@ bool _validFolderName(String name) =>
     !name.contains(RegExp(r'[\x00-\x1f\x7f]')) &&
     name.characters.length <= 120;
 
+// Unicode code point order places Є, І, Ї and Ґ outside the Ukrainian alphabet.
+String noteNameKey(String text) {
+  const alphabet = 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя';
+  final lower = text.trimLeft().toLowerCase();
+  return String.fromCharCodes(
+    lower.codeUnits.map((c) {
+      if (c < 0x400 || c > 0x4ff) return c;
+      final index = alphabet.indexOf(String.fromCharCode(c));
+      return index < 0 ? c : 0x500 + index;
+    }),
+  );
+}
+
+int compareNoteTies(JournalNote a, JournalNote b) {
+  final title = a.title.compareTo(b.title);
+  if (title != 0) return title;
+  final body = a.body.compareTo(b.body);
+  if (body != 0) return body;
+  String days(JournalNote note) =>
+      (note.links.days.map(JournalStore._key).toList()..sort()).join(',');
+  return days(a).compareTo(days(b));
+}
+
 extension NoteFolderStore on JournalStore {
   bool _hasFolderTable(String name) => _db.select(
     "SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?",
@@ -297,56 +320,74 @@ extension NoteFolderStore on JournalStore {
       ).isNotEmpty;
 
   List<int> orderedFolderNotes(String? folderId) {
-    if (!_hasFolders) {
-      return folderId != null
-          ? const []
-          : [
-              for (final row in _db.select(
-                'SELECT id FROM notes ORDER BY pinned DESC,updated_at DESC,id DESC',
-              ))
-                row['id'] as int,
-            ];
+    final folders = noteFolderIds();
+    return manualNoteOrder(
+      folderId,
+      notes().where((n) => folders[n.id] == folderId),
+    );
+  }
+
+  // Keep explicit ranks first. Arrival times and local row IDs can differ
+  // between devices, so neither is an ordering key for unranked notes.
+  List<int> manualNoteOrder(String? folderId, Iterable<JournalNote> members) {
+    final remaining = {for (final n in members) n.id: n};
+    if (remaining.length < 2) return remaining.keys.toList();
+    final ranked = <int>[];
+    if (_hasFolders) {
+      for (final row in _db.select(
+        '''
+        SELECT note_id FROM note_filings
+        WHERE folder_id IS ? AND position IS NOT NULL
+        ORDER BY position,order_key
+      ''',
+        [folderId],
+      )) {
+        final id = row['note_id'] as int;
+        if (remaining.remove(id) != null) ranked.add(id);
+      }
     }
-    // Concurrent reorders can leave two rows at the same rank. The note's
-    // shared reference survives restarts, disconnection and backup restore.
-    const order = '''
-      ORDER BY f.position IS NULL,f.position,
-        CASE WHEN f.position IS NOT NULL THEN f.order_key END,
-        n.pinned DESC,n.updated_at DESC,n.id DESC
-    ''';
-    final rows = folderId == null
-        ? _db.select('''
-            SELECT n.id FROM notes n
-            LEFT JOIN note_filings f ON f.note_id=n.id
-            LEFT JOIN note_folders d ON d.id=f.folder_id
-            WHERE d.id IS NULL $order
-          ''')
-        : _db.select(
-            '''
-            SELECT n.id FROM note_filings f
-            JOIN notes n ON n.id=f.note_id
-            JOIN note_folders d ON d.id=f.folder_id
-            WHERE f.folder_id=? $order
-          ''',
-            [folderId],
-          );
-    return [for (final row in rows) row['id'] as int];
+    final tail =
+        [
+          for (final n in remaining.values)
+            (note: n, key: noteNameKey(n.cardTitle)),
+        ]..sort((a, b) {
+          if (a.note.pinned != b.note.pinned) return a.note.pinned ? -1 : 1;
+          final name = a.key.compareTo(b.key);
+          return name != 0 ? name : compareNoteTies(a.note, b.note);
+        });
+    return ranked..addAll(tail.map((e) => e.note.id));
   }
 
   void orderFolderNotes(String? folderId, List<int> noteIds) {
     _transaction(() {
       _db.execute(_noteFolderSchema);
       _requireFolder(folderId);
-      final remaining = orderedFolderNotes(folderId).toSet();
+      // A normal drag supplies every member. Validate IDs without loading
+      // the Markdown and links for the entire journal inside the transaction.
+      final remaining = {
+        for (final row in _db.select(
+          folderId == null
+              ? '''SELECT n.id FROM notes n
+                  LEFT JOIN note_filings f ON f.note_id=n.id
+                  LEFT JOIN note_folders d ON d.id=f.folder_id
+                  WHERE d.id IS NULL'''
+              : 'SELECT note_id AS id FROM note_filings WHERE folder_id=?',
+          [?folderId],
+        ))
+          row['id'] as int,
+      };
       for (final id in noteIds) {
         if (!remaining.remove(id)) {
           throw ArgumentError('Invalid folder selection');
         }
       }
+      final tail = remaining.isEmpty
+          ? const <int>[]
+          : orderedFolderNotes(folderId).where(remaining.contains);
       final write = _db.prepare(_filingUpsert);
       try {
         var position = 0;
-        for (final id in noteIds.followedBy(remaining)) {
+        for (final id in noteIds.followedBy(tail)) {
           write.execute([id, folderId, position++]);
         }
       } finally {

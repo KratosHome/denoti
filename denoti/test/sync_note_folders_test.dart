@@ -432,6 +432,65 @@ void main() {
     );
   }
 
+  test(
+    'Unranked notes converge even when delivered in reverse order',
+    () async {
+      final folder = mac.store.createNoteFolder('Shared');
+      final a = add('A', folder), b = add('B', folder);
+      add('C', folder);
+      add('Free A');
+      add('Free B');
+      await enable();
+      Future<void> reverseDelivery() async {
+        await mac.sync.prepare();
+        mac.packets.sort(
+          (x, y) => (y.$2.values()['title'] ?? '').compareTo(
+            x.$2.values()['title'] ?? '',
+          ),
+        );
+        await mac.send(phone);
+      }
+
+      await reverseDelivery();
+      expect(titles(phone, folder), titles(mac, folder));
+      expect(titles(phone, null), titles(mac, null));
+      expect(phone.store.hasOrderedNotes(folder), isFalse);
+      mac.store.orderFolderNotes(folder, [b, a]);
+      add('D', folder);
+      add('E', folder);
+      await reverseDelivery();
+      for (final client in [mac, phone]) {
+        expect(titles(client, folder), ['B', 'A', 'C', 'D', 'E']);
+      }
+    },
+  );
+
+  test('Repeated titles and bodies use calendar days to break ties', () async {
+    for (final d in [24, 25]) {
+      mac.store.saveNote(
+        title: 'Notes',
+        body: 'Daily',
+        links: NoteLinks(days: [DateTime(2026, 12, d)]),
+      );
+    }
+    await enable();
+    await mac.sync.prepare();
+    final reversed = mac.packets.reversed.toList();
+    mac.packets
+      ..clear()
+      ..addAll(reversed);
+    await mac.send(phone);
+    for (final client in [mac, phone]) {
+      expect(
+        [
+          for (final id in client.store.orderedFolderNotes(null))
+            client.store.noteById(id)!.links.days.single.day,
+        ],
+        [24, 25],
+      );
+    }
+  });
+
   test('Equal manual ranks converge after concurrent reorders with reversed local row IDs', () async {
     final folder = mac.store.createNoteFolder('Shared');
     final a = add('A', folder), b = add('B', folder), c = add('C', folder);

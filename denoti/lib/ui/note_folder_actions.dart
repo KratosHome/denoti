@@ -162,7 +162,7 @@ Future<_Destination?> _pickFolder(
       f.id: _folderPath(folders, f),
   };
   final choices = paths.keys.toList()
-    ..sort((a, b) => _nameKey(paths[a]!).compareTo(_nameKey(paths[b]!)));
+    ..sort((a, b) => noteNameKey(paths[a]!).compareTo(noteNameKey(paths[b]!)));
   var query = '';
   return showModalBottomSheet<_Destination>(
     context: context,

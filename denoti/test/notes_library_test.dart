@@ -406,18 +406,11 @@ void main() {
       expect(order, ['Ґанок', 'Екран', 'Єнот', 'Інше']);
       await t.go('notes-sort');
       await t.go('sort-manual');
-      final handle = _key('note-drag-${notes.last.id}');
-      final distance =
-          t.getCenter(_key('note-drag-${notes[2].id}')).dy -
-          t.getCenter(handle).dy;
-      await t.timedDrag(
-        handle,
-        Offset(0, distance + 20),
-        const Duration(milliseconds: 600),
-      );
-      await t.pumpAndSettle();
+      final before = store.orderedFolderNotes(folder);
+      expect(before, [notes[1].id, notes[3].id, notes[2].id, notes[0].id]);
+      await t.moveAbove('note-drag-${notes[2].id}', 'note-drag-${notes[1].id}');
       final ids = store.orderedFolderNotes(folder);
-      expect(ids.first, notes[2].id);
+      expect(ids, [notes[2].id, notes[1].id, notes[3].id, notes[0].id]);
       await t.go('notes-sort');
       await t.go('sort-oldest');
       await t.go('notes-sort');
@@ -481,13 +474,17 @@ void main() {
               .first,
         ),
       );
-      await t.ensureVisible(_key('note-drag-${extra.id}'));
-      await t.pumpAndSettle();
-      expect(_key('note-drag-${extra.id}').hitTestable(), findsOneWidget);
-      expect(_key('note-menu-${extra.id}'), findsOneWidget);
       await t.dragUntilVisible(find.text('Назва'), list, const Offset(0, -170));
       await t.pumpAndSettle();
       expect(find.text('Назва'), findsOneWidget);
+      await t.dragUntilVisible(
+        _key('note-drag-${extra.id}'),
+        list,
+        const Offset(0, -170),
+      );
+      await t.pumpAndSettle();
+      expect(_key('note-drag-${extra.id}').hitTestable(), findsOneWidget);
+      expect(_key('note-menu-${extra.id}'), findsOneWidget);
       await t.dragUntilVisible(
         _key('notes-tab-folders'),
         list,

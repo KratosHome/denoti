@@ -86,6 +86,34 @@ void main() {
   });
 
   testWidgets(
+    'Manual lists match before the first drag despite reversed delivery',
+    (t) async {
+      for (final title in ['Alpha', 'Beta', 'Gamma']) {
+        mac.store.saveNote(
+          title: title,
+          body: '',
+          links: const NoteLinks(),
+          initialFolderId: c,
+        );
+      }
+      await mac.sync.prepare();
+      mac.packets.sort(
+        (a, b) => (b.$2.values()['title'] ?? '').compareTo(
+          a.$2.values()['title'] ?? '',
+        ),
+      );
+      await mac.send(phone);
+      for (final client in [mac, phone]) {
+        final ids = {for (final n in client.store.notes()) n.title: n.id};
+        await t.openFolders(client.store, width: client == mac ? 1080 : 390);
+        await t.go('folder-$c');
+        t.expectOrder('note-row', [ids['Alpha']!, ids['Beta']!, ids['Gamma']!]);
+        expect(client.store.hasOrderedNotes(c), isFalse);
+      }
+    },
+  );
+
+  testWidgets(
     'The phone shows received ranks and dragging updates the desktop list and tree',
     (t) async {
       await mac.send(phone);

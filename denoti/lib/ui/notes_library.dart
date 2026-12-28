@@ -16,19 +16,6 @@ class _LibraryItem {
   String title(Strings s) => note?.cardTitle ?? noteSourceTitle(s, source!);
 }
 
-// Unicode code point order places Є, І, Ї and Ґ outside the Ukrainian alphabet.
-String _nameKey(String text) {
-  const alphabet = 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя';
-  final lower = text.trimLeft().toLowerCase();
-  return String.fromCharCodes(
-    lower.codeUnits.map((c) {
-      if (c < 0x400 || c > 0x4ff) return c;
-      final index = alphabet.indexOf(String.fromCharCode(c));
-      return index < 0 ? c : 0x500 + index;
-    }),
-  );
-}
-
 String _isoDay(DateTime date) => date.toIso8601String().split('T').first;
 
 class _NotesLibrary {
@@ -156,12 +143,11 @@ class _NotesLibrary {
         _latest[parent] = timestamp;
       }
     }
-    // Until the first drag, keep the original pinned/recent order.
     _positions = const {};
-    if (inFolder && sort == NoteSort.manual && store.hasOrderedNotes(folder)) {
-      _positions = {
-        for (final (i, id) in store.orderedFolderNotes(folder).indexed) id: i,
-      };
+    if (inFolder && sort == NoteSort.manual) {
+      final members = notes.where((note) => filings[note.id] == folder);
+      final order = store.manualNoteOrder(folder, members);
+      _positions = {for (final (i, id) in order.indexed) id: i};
     }
   }
 
@@ -216,7 +202,7 @@ class _NotesLibrary {
         _ => 0,
       };
       if (rank != 0) return mode == NoteSort.oldest ? -rank : rank;
-      final name = _nameKey(a.name).compareTo(_nameKey(b.name));
+      final name = noteNameKey(a.name).compareTo(noteNameKey(b.name));
       return name == 0
           ? a.id.compareTo(b.id)
           : mode == NoteSort.reverseName
@@ -249,7 +235,7 @@ class _NotesLibrary {
     final names = <_LibraryItem, String>{};
     if (mode == NoteSort.name || mode == NoteSort.reverseName) {
       for (final item in items) {
-        names[item] = _nameKey(item.title(s));
+        names[item] = noteNameKey(item.title(s));
       }
     }
     items.sort((a, b) {
@@ -266,9 +252,11 @@ class _NotesLibrary {
         _ => b.modified.compareTo(a.modified),
       };
       if (cmp != 0) return cmp;
-      return a.note != null && b.note != null
-          ? b.note!.id.compareTo(a.note!.id)
-          : a.key.compareTo(b.key);
+      if (a.note == null || b.note == null) return a.key.compareTo(b.key);
+      if (mode == NoteSort.name || mode == NoteSort.reverseName) {
+        return compareNoteTies(a.note!, b.note!);
+      }
+      return b.note!.id.compareTo(a.note!.id);
     });
     return items;
   }

@@ -208,6 +208,45 @@ class StringsEs extends Strings {
   String get syncQueue => 'Pendientes de entrega';
 
   @override
+  String get syncToSend => 'Pendientes de envío';
+
+  @override
+  String get syncOnServer => 'En el servidor';
+
+  @override
+  String get syncNeedsChoice => 'Requieren una decisión';
+
+  @override
+  String get syncCompare => 'Comparar versiones';
+
+  @override
+  String get syncDecideLater => 'Decidir más tarde';
+
+  @override
+  String get syncOtherDevice => 'Otro dispositivo';
+
+  @override
+  String get syncMergeManually => 'Combinar manualmente';
+
+  @override
+  String get syncKeepBoth => 'Conservar ambas';
+
+  @override
+  String get syncPreview => 'Vista previa';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Copia';
+
+  @override
+  String get syncLinks => 'Vínculos';
+
+  @override
+  String get syncNoLinks => 'Sin vínculos';
+
+  @override
   String get syncChoose => 'Conservar esta versión';
 
   @override
@@ -437,7 +476,7 @@ class StringsEs extends Strings {
 
   @override
   String get backupIntro =>
-      'La copia de seguridad cifrada de tu diario se guarda solo en este dispositivo. Puedes verificarla sin iniciar sesión ni modificar tus entradas.';
+      'La copia de seguridad incluye las entradas del diario, las notas de voz y los dibujos. Puedes crearla y verificarla sin iniciar sesión.';
 
   @override
   String get backupPasswordHint =>
@@ -475,6 +514,92 @@ class StringsEs extends Strings {
   @override
   String get backupTooLarge =>
       'Tu diario es demasiado grande para hacer una copia en este dispositivo.';
+
+  @override
+  String get backupExport => 'Guardar archivo…';
+
+  @override
+  String get backupExportHint =>
+      'El archivo contendrá los datos tal como estaban al crear la copia. Para abrirlo necesitarás la contraseña de esa copia.';
+
+  @override
+  String get backupExportSuccess => 'Se guardó el archivo cifrado.';
+
+  @override
+  String get backupExportError =>
+      'No se pudo guardar el archivo. Comprueba el espacio disponible o elige otra carpeta.';
+
+  @override
+  String get backupExportStale =>
+      'La copia local cambió o no está disponible. Actualiza los datos y vuelve a intentarlo.';
+
+  @override
+  String get backupImport => 'Restaurar desde un archivo…';
+
+  @override
+  String get backupImportHint =>
+      'Introduce la contraseña de la copia seleccionada para verificarla sin modificar tu diario.';
+
+  @override
+  String get backupImportCheck => 'Verificar archivo';
+
+  @override
+  String get backupImportPreview => 'Vista previa';
+
+  @override
+  String get backupImportDate => 'Fecha de modificación del archivo';
+
+  @override
+  String get backupImportAttachments => 'Archivos adjuntos';
+
+  @override
+  String get backupImportWarning =>
+      'Al restaurar, los datos de la copia reemplazarán tu diario actual. Se perderán todos los cambios que no figuren en la copia.';
+
+  @override
+  String get backupImportReadError =>
+      'No se pudo abrir el archivo. Elige una copia en formato .denoti a la que tengas acceso.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Esta versión de Denoti no admite el formato o la estructura de datos de esta copia.';
+
+  @override
+  String get backupImportTooLarge =>
+      'El archivo supera el tamaño máximo permitido para una copia de seguridad.';
+
+  @override
+  String get backupRestore => 'Restaurar diario…';
+
+  @override
+  String get backupRestoreConfirm => 'Reemplazar diario';
+
+  @override
+  String get backupRestoreHint =>
+      'Vuelve a introducir la contraseña de esta copia para confirmar el reemplazo. La sincronización se desactivará en este dispositivo. Si algo falla, se conservarán tus datos actuales.';
+
+  @override
+  String get backupRestoreProgress => 'Restaurando el diario…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Diario restaurado. La sincronización está desactivada en este dispositivo.';
+
+  @override
+  String get backupRestoreError =>
+      'No se pudo restaurar el diario. Tus datos actuales se han conservado.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'La contraseña de la copia es incorrecta. Inténtalo de nuevo.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Los cambios sin enviar se eliminarán de la cola. Las entradas restauradas se quedarán en este dispositivo hasta que vuelvas a activar la sincronización.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Las alarmas restauradas se pondrán en pausa.';
 
   @override
   String get start => 'Empezar';

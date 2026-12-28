@@ -30,6 +30,8 @@ class _Client extends AuthClient {
   bool automatic = false;
   AuthFailure? finishFailure;
   SyncFailure? profileFailure;
+  Completer<void>? signOutResponse;
+  Completer<void>? profileResponse;
   Duration lifetime = const Duration(minutes: 5);
   String? lastProfileToken;
   static final appCode = "aB_-${'k' * 39}";
@@ -44,6 +46,7 @@ class _Client extends AuthClient {
   @override
   Future<Set<String>> linkedProviders(String token) async {
     lastProfileToken = token;
+    if (profileResponse case final gate?) await gate.future;
     if (profileFailure case final failure?) throw failure;
     return {...methods};
   }
@@ -103,6 +106,7 @@ class _Client extends AuthClient {
   @override
   Future<void> signOut(String token) async {
     signOuts++;
+    if (signOutResponse case final gate?) await gate.future;
     if (offline) throw SyncFailure.unavailable;
     methods.clear();
   }
@@ -121,6 +125,7 @@ class _Vault extends DeviceVault {
   bool denyRotationWrite = false;
   int prompts = 0;
   Completer<String?>? pendingRead;
+  Completer<void>? rotationWrite;
   @override
   Future<String?> read() async {
     if (needsAccess) throw VaultFailure.interactionRequired;
@@ -137,8 +142,9 @@ class _Vault extends DeviceVault {
 
   @override
   Future<void> write(String value) async {
-    if (denyRotationWrite && jsonDecode(value)['refreshToken'] == 'next') {
-      throw VaultFailure.interactionRequired;
+    if (jsonDecode(value)['refreshToken'] == 'next') {
+      if (denyRotationWrite) throw VaultFailure.interactionRequired;
+      if (rotationWrite case final gate?) await gate.future;
     }
     if (locked) throw AuthFailure.unavailable;
     data = value;
@@ -154,6 +160,9 @@ class _Trust extends TrustClient {
   _Trust() : super(origin: Uri.https('example.invalid'));
   final categoryVersions = <String>[];
   TrustDevice? here;
+  String deviceId = _local;
+  Completer<void>? deletionResponse;
+  Completer<void>? deviceResponse;
   bool peerPresent = true, peerUpdated = true, revoked = false, deleted = false;
   int registrations = 0;
   @override
@@ -163,6 +172,7 @@ class _Trust extends TrustClient {
     String categories = 'v1',
   }) async {
     categoryVersions.add(categories);
+    if (deviceResponse case final gate?) await gate.future;
     return [
       ?here,
       if (peerPresent && !revoked)
@@ -180,7 +190,7 @@ class _Trust extends TrustClient {
   Future<void> enrollAccount(String token, String publicKey) async {
     registrations++;
     here = TrustDevice(
-      id: _local,
+      id: deviceId,
       platform: 'ios',
       publicKey: publicKey,
       trusted: true,
@@ -202,6 +212,7 @@ class _Trust extends TrustClient {
 
   @override
   Future<void> deleteProfile(String token) async {
+    if (deletionResponse case final gate?) await gate.future;
     deleted = true;
   }
 }
@@ -215,6 +226,7 @@ class _RestartApi extends _Trust {
   bool unavailable = false;
   AuthFailure? rotationFailure;
   Completer<void>? registrationGate;
+  Completer<void>? rotationGate;
   @override
   Future<void> enrollAccount(String token, String publicKey) async {
     if (unavailable) throw AuthFailure.unavailable;
@@ -227,6 +239,7 @@ class _RestartApi extends _Trust {
     String refreshToken,
   ) async {
     rotations.add(refreshToken);
+    if (rotationGate case final gate?) await gate.future;
     if (rotationFailure case final error?) throw error;
     return (
       grant: AuthResult(
@@ -604,6 +617,251 @@ void main() {
       expect(signIns, 1);
     });
 
+    Future<void> expireAndResume(WidgetTester t) async {
+      account.pause();
+      await t.pump(const Duration(minutes: 6));
+      expect(account.connected, isFalse);
+      account.resume(store);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+      expect(account.connected, isTrue);
+      expect(api.rotations, ['refresh']);
+    }
+
+    testWidgets('A late profile failure cannot sign out a restored session', (
+      t,
+    ) async {
+      await start(t);
+      await t.verify('google');
+      final app = t.widget<MaterialApp>(find.byType(MaterialApp));
+      await t.pumpWidget(const SizedBox.shrink());
+      final gate = client.profileResponse = Completer<void>();
+      client.lastProfileToken = null;
+      await t.pumpWidget(app);
+      await t.pump();
+      expect(client.lastProfileToken, _access);
+      await expireAndResume(t);
+      client.profileResponse = null;
+      gate.completeError(SyncFailure.unauthorized);
+      await t.pumpAndSettle();
+      expect(account.connected, isTrue);
+      expect(account.trust!.trusted, isTrue);
+      expect(client.lastProfileToken, isNot(_access));
+      expect(_key('google'), findsNothing);
+      expect(jsonDecode(vault.data!)['refreshToken'], 'next');
+    });
+
+    for (final paused in [false, true]) {
+      testWidgets(
+        'A stale profile 401 preserves rotation pending roster (paused: $paused)',
+        (t) async {
+          await start(t);
+          client.lifetime = const Duration(seconds: 45);
+          account.pause();
+          await t.verify('google');
+          expect(api.rotations, isEmpty);
+          final channel = account.syncChannel!;
+          final app = t.widget<MaterialApp>(find.byType(MaterialApp));
+          await t.pumpWidget(const SizedBox.shrink());
+          final profile = client.profileResponse = Completer<void>();
+          client.lastProfileToken = null;
+          await t.pumpWidget(app);
+          await t.pump();
+          expect(client.lastProfileToken, _access);
+          final roster = api.deviceResponse = Completer<void>();
+          account.resume(store);
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 500));
+          expect(api.rotations, ['refresh']);
+          expect(account.trust!.trusted, isFalse);
+          expect(jsonDecode(vault.data!)['refreshToken'], 'next');
+          if (paused) account.pause();
+          client.profileResponse = null;
+          profile.completeError(SyncFailure.unauthorized);
+          await t.pump();
+          expect(account.connected, isTrue);
+          expect(account.syncChannel, same(channel));
+          expect(account.trust!.trusted, isFalse);
+          expect(jsonDecode(vault.data!)['refreshToken'], 'next');
+          roster.complete();
+          await t.pump();
+          if (paused) account.resume(store);
+          await t.pumpAndSettle();
+          expect(account.connected, isTrue);
+          expect(account.trust!.trusted, isTrue);
+          expect(account.syncChannel, same(channel));
+          expect(client.lastProfileToken, 'B' * 43);
+          expect(api.rotations, ['refresh']);
+        },
+      );
+    }
+
+    testWidgets('An expired confirmation cannot delete a restored profile', (
+      t,
+    ) async {
+      await start(t);
+      await t.verify('google');
+      expect(account.trust!.trusted, isTrue);
+      await t.trustDialog('delete');
+      await expireAndResume(t);
+      await t.answerTrust(true);
+      expect(api.deleted, isFalse);
+      expect(account.connected, isTrue);
+      expect(account.trust!.trusted, isTrue);
+      expect(store.hasSyncEnabled, isTrue);
+    });
+
+    Future<Completer<void>> pendingSignOut(WidgetTester t) async {
+      final s = await start(t);
+      await t.verify('google');
+      final gate = client.signOutResponse = Completer<void>();
+      await t.openDialog(find.text(s.authSignOut));
+      await t.tap(_trust('confirm'));
+      await t.pump();
+      expect(client.signOuts, 1);
+      return gate;
+    }
+
+    Future<void> expectSignedOut(WidgetTester t) async {
+      expect(account.connected, isFalse);
+      expect(account.trust!.hasProfile, isFalse);
+      expect(account.syncChannel, isNull);
+      expect(store.hasSyncEnabled, isFalse);
+      expect(vault.data == null, isTrue);
+      await restart(t);
+      expect(account.connected, isFalse);
+      expect(account.syncChannel, isNull);
+      expect(api.rotations, ['refresh']);
+    }
+
+    testWidgets('Successful sign-out also closes a rotated device session', (
+      t,
+    ) async {
+      final gate = await pendingSignOut(t);
+      await expireAndResume(t);
+      gate.complete();
+      await t.pumpAndSettle();
+      await expectSignedOut(t);
+    });
+
+    testWidgets('An old sign-out 401 leaves a rotated device session active', (
+      t,
+    ) async {
+      final gate = await pendingSignOut(t);
+      await expireAndResume(t);
+      gate.completeError(SyncFailure.unauthorized);
+      await t.pumpAndSettle();
+      expect(account.connected, isTrue);
+      expect(account.trust!.trusted, isTrue);
+      expect(jsonDecode(vault.data!)['refreshToken'], 'next');
+      expect(account.syncChannel?.sync.enabled, isTrue);
+    });
+
+    for (final step in ['response', 'vault write']) {
+      testWidgets('Successful sign-out wins against a delayed rotation $step', (
+        t,
+      ) async {
+        final logout = await pendingSignOut(t);
+        final rotation = Completer<void>();
+        if (step == 'response') {
+          api.rotationGate = rotation;
+        } else {
+          vault.rotationWrite = rotation;
+        }
+        account.pause();
+        await t.pump(const Duration(minutes: 6));
+        account.resume(store);
+        await t.pump();
+        expect(api.rotations, ['refresh']);
+        expect(account.syncChannel, isNull);
+        logout.complete();
+        await t.pump();
+        rotation.complete();
+        await t.pumpAndSettle();
+        await expectSignedOut(t);
+      });
+    }
+
+    testWidgets('Successful sign-out cannot clear a new device login', (
+      t,
+    ) async {
+      final gate = await pendingSignOut(t);
+      account.pause();
+      await t.pump(const Duration(minutes: 6));
+      await account.trust!.forget();
+      api.deviceId = _remote;
+      await account.trust!.rememberLogin(
+        AuthResult(
+          token: 'C' * 43,
+          sessionId: '06666666-6666-4666-8666-666666666666',
+          deviceId: _remote,
+          profileId: _profile,
+          expiresAt: DateTime.now().toUtc().add(const Duration(minutes: 5)),
+        ),
+      );
+      account.resume(store);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+      expect(account.trust!.deviceId, _remote);
+      expect(account.connected, isTrue);
+      gate.complete();
+      await t.pumpAndSettle();
+      expect(account.connected, isTrue);
+      expect(account.trust!.trusted, isTrue);
+      expect(account.syncChannel?.sync.deviceId, _remote);
+      expect(jsonDecode(vault.data!)['deviceId'], _remote);
+    });
+
+    testWidgets('A confirmed profile deletion also closes a renewed session', (
+      t,
+    ) async {
+      await start(t);
+      await t.verify('google');
+      final gate = api.deletionResponse = Completer<void>();
+      await t.trustDialog('delete');
+      await t.tap(_trust('confirm'));
+      await t.pump();
+      await expireAndResume(t);
+      gate.complete();
+      await t.pumpAndSettle();
+      expect(api.deleted, isTrue);
+      expect(account.connected, isFalse);
+      expect(account.syncChannel, isNull);
+      expect(vault.data, isNull);
+      expect(store.hasSyncEnabled, isFalse);
+    });
+
+    testWidgets(
+      'Revocation during pause stops delivery on resume and retains journal data',
+      (t) async {
+        await start(t);
+        api.peerPresent = true;
+        await t.verify('google');
+        expect(account.trust!.verifiedPeerIds, [_remote]);
+        account.pause();
+        final requests = api.categoryVersions.length;
+        api.here = null;
+        final day = DateTime(2026, 12, 28);
+        store.save(day, (mood: 3, note: 'During pause'));
+        await t.pump(const Duration(minutes: 3));
+        expect(api.categoryVersions, hasLength(requests));
+        expect(account.connected, isTrue);
+        account.resume(store);
+        await t.pumpAndSettle();
+        expect(account.connected, isFalse);
+        expect(account.restoreIssue, DeliveryIssue.session);
+        expect(account.syncChannel, isNull);
+        expect(account.trust!.verifiedPeerIds, isEmpty);
+        final restored = createAccount();
+        addTearDown(restored.dispose);
+        expect(await restored.trust!.restoreForQueue(), isFalse);
+        expect(store.readBetween(day, day)[day]?.note, 'During pause');
+        final after = api.categoryVersions.length;
+        await t.pump(const Duration(minutes: 1));
+        expect(api.categoryVersions, hasLength(after));
+      },
+    );
+
     testWidgets('Enrollment failure keeps login until its original expiry', (
       t,
     ) async {
@@ -639,6 +897,56 @@ void main() {
         expect(api.registrations, 1);
         expect(account.syncChannel!.sync.queuedDelivery, isTrue);
         expect(store.hasSyncEnabled, isTrue);
+      },
+    );
+
+    testWidgets(
+      'A restored journal stays local after enrollment until sync is confirmed',
+      (t) async {
+        final dir = Directory.systemTemp.createTempSync('denoti-restored-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final day = DateTime(2026, 12, 28);
+        final original = JournalStore.open(dir);
+        original.save(day, (mood: 4, note: 'Restored entry'));
+        original.close();
+
+        final restored = Directory('${dir.path}/restored')..createSync();
+        final copy = File('${dir.path}/denoti.sqlite')
+            .copySync('${restored.path}/denoti.sqlite');
+        final db = sqlite3.open(copy.path);
+        try {
+          db.execute('''
+            CREATE TABLE journal_restore_policy(id INTEGER PRIMARY KEY CHECK(id=1));
+            INSERT INTO journal_restore_policy(id) VALUES(1);
+          ''');
+        } finally {
+          db.close();
+        }
+
+        final s = await start(t, directory: restored);
+        api.peerPresent = true;
+        await t.verify('google');
+        expect(account.trust!.trusted, isTrue);
+        expect(account.trust!.verifiedPeerIds, [_remote]);
+        expect(store.hasSyncEnabled, isFalse);
+        expect(account.syncChannel!.sync.pendingCount, 0);
+
+        await restart(t);
+        await t.showAccount(client, account, store);
+        final toggle = find.byKey(const ValueKey('sync-enabled'));
+        expect(t.widget<SwitchListTile>(toggle).value, isFalse);
+        await t.openDialog(toggle);
+        expect(find.textContaining(s.syncScope), findsOneWidget);
+        await t.answerTrust(false);
+        expect(store.hasSyncEnabled, isFalse);
+        expect(account.syncChannel!.sync.pendingCount, 0);
+        expect(store.readBetween(day, day)[day]?.note, 'Restored entry');
+
+        await t.openDialog(toggle);
+        await t.answerTrust(true);
+        expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+        expect(store.hasSyncEnabled, isTrue);
+        expect(account.syncChannel!.sync.pendingCount, greaterThan(0));
       },
     );
 
@@ -1127,7 +1435,8 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 250));
       await t.pumpAndSettle();
-      expect(value('pending'), '${initial + 1}');
+      expect(value('pending'), '$initial');
+      expect(value('decisions'), '0');
       expect(value('queued'), '1');
       final date = DateFormat.yMMMd(s.localeName);
       expect(value('expires'), contains(date.format(expiry)));
@@ -1152,6 +1461,25 @@ void main() {
       expect(value('queued'), '1');
       expect(find.textContaining('Приватний запис'), findsNothing);
       expect(find.textContaining('Локальна зміна'), findsNothing);
+      expect(_status('compare'), findsNothing);
+      const otherDay = '2026-12-20';
+      final conflicting =
+          JournalRecord(journalId(_profile, 'day', otherDay), 'day', {}).edit(
+            _remote,
+            {'day': otherDay, 'mood': '3', 'note': 'Правка з телефона'},
+          );
+      expect(
+        await sync.receive(_remote, SyncChange.uuid(), conflicting.bytes()),
+        isTrue,
+      );
+      await t.pumpAndSettle();
+      expect(value('decisions'), '1');
+      expect(find.textContaining('Правка з телефона'), findsNothing);
+      await t.choose(_status('compare'));
+      expect(find.text('Правка з телефона'), findsOneWidget);
+      expect(find.text('Локальна зміна'), findsOneWidget);
+      await t.choose(find.byKey(const ValueKey('sync-later')));
+      expect(value('decisions'), '1');
     },
   );
 

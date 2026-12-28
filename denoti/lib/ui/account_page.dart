@@ -59,6 +59,19 @@ class AccountSession extends ChangeNotifier {
   ]);
   JournalChannel? get syncChannel => _channel;
   DeliveryIssue? get restoreIssue => _restoreIssue.value;
+  SyncConflictSection conflictSection(
+    JournalSync sync,
+    VoidCallback onChanged,
+  ) => SyncConflictSection(
+    sync: sync,
+    activeSync: _activeSync,
+    onChanged: onChanged,
+    deviceNames: {
+      for (final peer in trust?.peers ?? const <TrustDevice>[])
+        peer.id: _deviceName(peer),
+    },
+  );
+
   Map<String, String> get alarmPeers {
     final session = trust;
     if (session == null || _channel?.sync.enabled != true) return const {};
@@ -70,6 +83,11 @@ class AccountSession extends ChangeNotifier {
 
   bool get restoring => _booting.value;
   bool get connected => _token != null;
+
+  // Delivery publishes a rotated grant only after verifying the new roster.
+  // Until then the UI may still have an older credential for this device.
+  bool get _awaitingGrant =>
+      connected && trust?.hasProfile == true && !trust!.usesToken(_token!);
 
   VoidCallback? onIncoming;
   bool _paused = false, _disposed = false;
@@ -239,6 +257,7 @@ class AccountSession extends ChangeNotifier {
         trust!.needsUnlock) {
       return;
     }
+    if (_awaitingGrant) return;
     if (!trust!.trusted) {
       if (_channel != null) _detach();
       _store = store;
@@ -250,7 +269,7 @@ class AccountSession extends ChangeNotifier {
     // Activate only the initial enrollment. Restarts must respect a manual
     // stop and must not upgrade a previously selected live-only connection.
     _autoStartSync = false;
-    if (channel.sync.enabled) return;
+    if (channel.sync.enabled || store.requiresSyncOptIn) return;
     try {
       await channel.enable();
     } finally {
@@ -599,6 +618,7 @@ class _AccountPageState extends State<AccountPage> {
   }) async {
     if (_busy) return;
     final session = _session;
+    final token = session._token;
     final store = widget.store;
     var offline = false;
     setState(() {
@@ -608,7 +628,19 @@ class _AccountPageState extends State<AccountPage> {
     try {
       await action();
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || !identical(session, _session)) return;
+      // A delayed management response belongs to the session that sent it.
+      // Loading the page itself can legitimately renew the access token.
+      if ((signingOut || managing) &&
+          token != session._token &&
+          (session.connected || error is! VaultFailure)) {
+        return;
+      }
+      if (session._awaitingGrant &&
+          (error == AuthFailure.unauthorized ||
+              error == SyncFailure.unauthorized)) {
+        return;
+      }
       offline =
           error == AuthFailure.unavailable || error == SyncFailure.unavailable;
       if (session.connected &&
@@ -726,17 +758,32 @@ class _AccountPageState extends State<AccountPage> {
     }
     final providers = await _client.providers();
     if (!mounted) return;
-    final token = _session._token;
-    if (token != null) await _refresh(token);
+    await _refresh();
     _available = providers;
   });
 
-  Future<void> _refresh(String token) async {
-    final methods = await _client.linkedProviders(token);
-    if (!mounted || token != _session._token) return;
-    if (_googleStep != null) _googleStep = _GoogleStep.devices;
-    if (_trust != null) await _session._registerDevice(widget.store);
-    if (mounted && token == _session._token) _linked = methods;
+  Future<void> _refresh() async {
+    final session = _session;
+    // A background renewal can replace the credential while the profile or
+    // roster is in flight. Retry with the new one, including after an old 401.
+    while (mounted && identical(session, _session) && session.connected) {
+      final token = session._token!;
+      try {
+        final methods = await _client.linkedProviders(token);
+        if (!mounted || !identical(session, _session)) return;
+        if (token != session._token) continue;
+        if (_googleStep != null) _googleStep = _GoogleStep.devices;
+        if (session.trust != null) await session._registerDevice(widget.store);
+        if (token != session._token) continue;
+        _linked = methods;
+        return;
+      } catch (error) {
+        if (token == session._token ||
+            (error is! SyncFailure && error is! AuthFailure)) {
+          rethrow;
+        }
+      }
+    }
   }
 
   Future<void> _start(String provider) => _run(() async {
@@ -827,7 +874,7 @@ class _AccountPageState extends State<AccountPage> {
     final available = _available;
     _available = null;
     if (_googleStep != null) _googleStep = _GoogleStep.profile;
-    await _refresh(result.token!);
+    await _refresh();
     _available = available;
   }
 
@@ -851,16 +898,46 @@ class _AccountPageState extends State<AccountPage> {
     }
     if (!mounted || !account.connected) return;
     final token = account._token!;
+    final trust = account.trust;
+    final store = widget.store;
+    final profile = trust?.hasProfile == true ? trust!.profileId : null;
+    final device = trust?.hasProfile == true ? trust!.deviceId : null;
+    // A successful logout revokes this installation, including any grant
+    // rotated while awaiting the server. A fresh login has a new device ID.
+    bool sameLogin() => profile == null
+        ? token == account._token
+        : trust!.hasProfile &&
+              trust.profileId == profile &&
+              trust.deviceId == device;
     await _client.signOut(token);
-    if (token == account._token) {
-      try {
-        await account._channel?.disable();
-      } finally {
+    if (!sameLogin()) return;
+    try {
+      final channel = account._channel;
+      if (channel != null) {
+        await channel.disable();
+      } else if (!account._disposed &&
+          store != null &&
+          profile != null &&
+          device != null &&
+          store.hasSyncEnabled) {
+        // Expiry can detach the channel before the rotation response arrives.
+        final sync = store.openSync(
+          profileId: profile,
+          deviceId: device,
+          peers: () => const [],
+          seal: trust!.sealChange,
+        );
         try {
-          await account.trust?.forget();
+          await sync.disable();
         } finally {
-          account._set(null);
+          sync.close();
         }
+      }
+    } finally {
+      if (sameLogin()) {
+        final clearing = trust?.forget();
+        account._set(null);
+        await clearing;
       }
     }
     if (mounted) _reset();
@@ -991,6 +1068,15 @@ class _AccountPageState extends State<AccountPage> {
                           !connected ||
                           _trust?.trusted != true))
                     _syncPanel(s, channel, _trust!),
+                  if (!_busy &&
+                      flow == null &&
+                      !needsUnlock &&
+                      sync != null &&
+                      (connected ? _trust?.trusted == true : sync.enabled))
+                    _session.conflictSection(
+                      sync,
+                      () => widget.onAreasChanged?.call(),
+                    ),
                   if (_busy)
                     const LinearProgressIndicator()
                   else if (needsUnlock)
@@ -1102,12 +1188,6 @@ class _AccountPageState extends State<AccountPage> {
                       ..._devicePanel(s, _trust!, heading),
                     if (connected && _trust?.trusted == true && channel != null)
                       _syncPanel(s, channel, _trust!),
-                    if (connected && _trust?.trusted == true && sync != null)
-                      SyncConflictSection(
-                        sync: sync,
-                        activeSync: _session._activeSync,
-                        onChanged: () => widget.onAreasChanged?.call(),
-                      ),
                     if (connected && _linked.isNotEmpty) ...[
                       Text(s.authMethods, style: heading),
                       for (final id in _linked)

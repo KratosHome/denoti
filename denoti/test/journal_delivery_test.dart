@@ -32,10 +32,13 @@ class _Vault extends DeviceVault {
 
 const _reading = Area(id: 'reading', name: 'Reading', scale: AreaScale.points);
 
-Future<void> _until(bool Function() done) async {
+Future<void> _until(
+  bool Function() done, {
+  Duration timeout = const Duration(seconds: 15),
+}) async {
   final watch = Stopwatch()..start();
   while (!done()) {
-    if (watch.elapsed > const Duration(seconds: 15)) {
+    if (watch.elapsed > timeout) {
       fail('Delivery did not settle');
     }
     await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -74,6 +77,11 @@ class _Network {
   late final HttpServer server;
   late final Uri origin;
   int upgrades = 0;
+  int profileRequests = 0;
+  int deviceRequests = 0;
+  Completer<void>? holdProfile;
+  bool holdUpgrade = false;
+  bool holdReady = false;
   _Drop? drop;
 
   Future<void> start() async {
@@ -291,6 +299,8 @@ class _Network {
     final id = tokens[request.headers.value('authorization')]!;
     final response = request.response;
     if (request.uri.path == '/v1/me') {
+      profileRequests++;
+      if (holdProfile case final waiting?) await waiting.future;
       response.write(
         jsonEncode({
           'profileId': profile,
@@ -301,6 +311,7 @@ class _Network {
       );
       await response.close();
     } else if (request.uri.path == '/v1/devices') {
+      deviceRequests++;
       response.write(
         jsonEncode({
           'devices': [
@@ -313,6 +324,7 @@ class _Network {
     } else {
       expect(request.uri.path, legacy.contains(id) ? '/v1/sync' : '/v2/sync');
       upgrades++;
+      if (holdUpgrade) return;
       final socket = await WebSocketTransformer.upgrade(request);
       final previous = sockets[id];
       if (previous != null) {
@@ -320,15 +332,17 @@ class _Network {
         unawaited(previous.close());
       }
       paths[id] = request.uri.path;
-      socket.add(
-        jsonEncode({
-          'type': 'ready',
-          'deviceId': id,
-          'onlineDeviceIds': sockets.keys
-              .where((peer) => paths[peer] == paths[id])
-              .toList(),
-        }),
-      );
+      if (!holdReady) {
+        socket.add(
+          jsonEncode({
+            'type': 'ready',
+            'deviceId': id,
+            'onlineDeviceIds': sockets.keys
+                .where((peer) => paths[peer] == paths[id])
+                .toList(),
+          }),
+        );
+      }
       _presence(id, true);
       sockets[id] = socket;
       _drain(id);
@@ -2508,6 +2522,88 @@ void main() {
   );
 
   test(
+    'Alternating clients keep task and subtask timers separate after a lost ACK',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      final start = DateTime(2026, 12, 27, 9);
+      const parentTime = Duration(
+        minutes: 1,
+        seconds: 16,
+        microseconds: 795031,
+      );
+      const childTime = Duration(seconds: 42);
+      final handoff = start.add(parentTime);
+      final finish = handoff.add(childTime);
+      Future<void> disconnect(_Peer peer) async {
+        peer.channel.close();
+        await _until(() => net.sockets.isEmpty);
+      }
+
+      await phone.channel.enable();
+      await _until(() => net.sockets.containsKey(phone.id));
+      await disconnect(phone);
+      await mac.channel.enable();
+      final id = mac.store.addPlan(
+        PlanDraft(title: 'Task', start: start, minutes: 540),
+      );
+      final parent = WorkTarget.plan(id, start);
+      mac.store.startWorkTimer(
+        parent,
+        now: start,
+        endsAt: start.add(const Duration(hours: 1)),
+        notify: true,
+      );
+      await _until(() => mac.channel.sync.queuedCount == 2);
+      expect(mac.store.pendingWorkTimers(handoff), hasLength(1));
+      await disconnect(mac);
+
+      await phone.restoreOffline();
+      await _until(() => phone.store.activeWorkTimer(handoff) != null);
+      final copy = phone.store.plansBetween(start, start).single;
+      expect(phone.store.pendingWorkTimers(handoff), isEmpty);
+      phone.store.pauseWorkTimer(WorkTarget.plan(copy.id, start), now: handoff);
+      final child = phone.store.addSubtask(copy.id, start, title: 'Child');
+      phone.store.startWorkTimer(WorkTarget.subtask(child), now: handoff);
+      await _until(() => phone.channel.sync.queuedCount == 3);
+      await disconnect(phone);
+
+      final first = net.queue.keys.first.id;
+      net.drop = _Drop.ack;
+      await mac.restoreOffline(reopenJournal: true);
+      await _until(() => mac.settled && net.queue.isEmpty);
+      expect(net.deliveries.where((op) => op == first), hasLength(2));
+      expect(mac.store.pendingWorkTimers(finish), isEmpty);
+      final received = mac.store.subtasks(id, start).single;
+      final target = WorkTarget.subtask(received.id);
+      expect(mac.store.workTimer(target)!.startedAt, handoff);
+      mac.store.pauseWorkTimer(target, now: finish);
+      await _until(() => mac.channel.sync.queuedCount == 1);
+      await disconnect(mac);
+
+      await phone.restoreOffline();
+      await _until(() => phone.settled && net.queue.isEmpty);
+      await disconnect(phone);
+      await mac.restoreOffline(reopenJournal: true);
+      await _until(() => mac.settled && net.receipts.isEmpty);
+      for (final peer in clients) {
+        final store = peer.store;
+        final task = store.plansBetween(start, start).single;
+        final item = store.subtasks(task.id, start).single;
+        expect(
+          store.workTimer(WorkTarget.plan(task.id, start))!.accumulated,
+          parentTime,
+        );
+        expect(
+          store.workTimer(WorkTarget.subtask(item.id))!.accumulated,
+          childTime,
+        );
+        expect(store.activeWorkTimer(finish), isNull);
+        expect(store.pendingWorkTimers(finish), isEmpty);
+      }
+    }, persistFirst: true),
+  );
+
+  test(
     'Explicit opt-in replaces the live socket and receives the queued backlog',
     () => _withPeers(2, (net, clients) async {
       final legacy = clients.first, sender = clients.last;
@@ -3211,6 +3307,159 @@ void main() {
         expect(peer.channel.sync.conflicts, isEmpty);
       }
     }, persistFirst: true),
+  );
+
+  test(
+    'Pause stops preparing a large note between fragments and resume sends it once',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first;
+      final receiver = clients.last;
+      final channel = sender.channel;
+      final text = 'Test' * 40000;
+      sender.store.saveNote(
+        title: 'Draft',
+        body: text,
+        links: const NoteLinks(),
+      );
+      var fragments = 0;
+      sender.trust.onSeal = (_, _, _) {
+        if (++fragments == 1) channel.pause();
+      };
+      await channel.enable();
+      expect(fragments, 1);
+      expect(channel.status.value.paused, isTrue);
+      expect(channel.sync.pendingCount, 1);
+      expect(net.upgrades, 0);
+      await receiver.channel.enable();
+      channel.resume();
+      await _until(
+        () =>
+            receiver.store.notes().isNotEmpty &&
+            sender.settled &&
+            receiver.settled,
+      );
+      expect(receiver.store.notes().single.body, text);
+      expect(net.changes, hasLength(fragments - 1));
+      expect(net.deliveries, net.changes);
+      expect(net.receipts, isEmpty);
+    }),
+  );
+
+  test(
+    'Pause during the profile check prevents the next device request',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first;
+      final blocker = net.holdProfile = Completer();
+      await sender.channel.enable();
+      await _until(() => net.profileRequests == 1);
+      sender.channel.pause();
+      try {
+        await _until(
+          () => !sender.channel.status.value.busy,
+          timeout: const Duration(seconds: 2),
+        );
+      } finally {
+        blocker.complete();
+      }
+      expect(net.deviceRequests, 0);
+      expect(net.upgrades, 0);
+      expect(sender.channel.status.value.paused, isTrue);
+    }),
+  );
+
+  for (final stage in ['upgrade', 'ready']) {
+    test(
+      'Pause interrupts a blocked $stage and resumes the same pending edit',
+      () => _withPeers(2, (net, clients) async {
+        final sender = clients.first;
+        final receiver = clients.last;
+        final channel = sender.channel;
+        net.holdUpgrade = stage == 'upgrade';
+        net.holdReady = stage == 'ready';
+        sender.store.putArea(_reading);
+        await channel.enable();
+        await _until(
+          () => net.holdUpgrade
+              ? net.upgrades == 1
+              : net.sockets.containsKey(sender.id),
+        );
+        expect(channel.status.value.busy, isTrue);
+        channel.pause();
+        await _until(
+          () => !channel.status.value.busy && net.sockets.isEmpty,
+          timeout: const Duration(seconds: 2),
+        );
+        expect(channel.status.value.paused, isTrue);
+        expect(channel.retryNow(), isFalse);
+        expect(channel.sync.pendingCount, 1);
+        expect(net.changes, isEmpty);
+        net.holdUpgrade = net.holdReady = false;
+        await receiver.channel.enable();
+        channel.resume();
+        await _until(
+          () =>
+              receiver.has(_reading.name) && sender.settled && receiver.settled,
+        );
+        expect(net.changes, hasLength(1));
+        expect(net.receipts, isEmpty);
+        expect(net.queue, isEmpty);
+      }),
+    );
+  }
+
+  test(
+    'Disable during ready disconnects without uploading or reconnecting',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first;
+      final channel = sender.channel;
+      sender.store.putArea(_reading);
+      net.holdReady = true;
+      await channel.enable();
+      await _until(() => net.sockets.containsKey(sender.id));
+      await channel.disable();
+      await _until(
+        () => !channel.status.value.busy && net.sockets.isEmpty,
+        timeout: const Duration(seconds: 2),
+      );
+      expect(channel.sync.enabled, isFalse);
+      expect(channel.sync.pendingCount, 0);
+      expect(channel.delivery.value, DeliveryState.off);
+      expect(sender.has(_reading.name), isTrue);
+      sender.store.putArea(_reading.copyWith(name: 'Offline'));
+      channel.resume();
+      expect(channel.retryNow(), isFalse);
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      expect(net.upgrades, 1);
+      expect(net.changes, isEmpty);
+      expect(net.sockets, isEmpty);
+    }),
+  );
+
+  test(
+    'Closing a manual connection before ready releases the socket for a new channel',
+    () => _withPeers(2, (net, clients) async {
+      final sender = clients.first;
+      final receiver = clients.last;
+      net.legacy.add(sender.id);
+      net.holdReady = true;
+      final cancelled = expectLater(
+        sender.channel.connect(receiver.id),
+        throwsStateError,
+      );
+      await _until(() => net.sockets.containsKey(sender.id));
+      sender.channel.close();
+      await _until(
+        () => net.sockets.isEmpty,
+        timeout: const Duration(seconds: 2),
+      );
+      await cancelled;
+      net.holdReady = false;
+      sender.open();
+      final relay = await sender.channel.connect(receiver.id);
+      expect(relay.connected, isTrue);
+      expect(net.upgrades, 2);
+      expect(net.changes, isEmpty);
+    }),
   );
 
   test(

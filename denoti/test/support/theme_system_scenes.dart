@@ -15,16 +15,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../audit_fixture.dart';
+import 'theme_merge_scenes.dart';
 import 'theme_navigation.dart';
 
 class _Providers extends Fake implements AuthClient {
+  _Providers(this.platform);
+
+  @override
+  final String platform;
+  @override
+  Uri get origin => Uri.https('example.invalid');
   @override
   Future<Set<String>> providers() async => {'google', 'apple'};
+  @override
+  Future<Set<String>> linkedProviders(String token) async => {'google'};
 }
 
 class _Devices extends Fake implements TrustedSession {
   _Devices(bool phone)
-    : current = _device('abc123', phone),
+    : current = _device('abc12300-1111-4111-8111-111111111111', phone),
       peers = [_device('fed456', !phone)];
 
   static TrustDevice _device(String id, bool phone) => TrustDevice(
@@ -39,6 +48,31 @@ class _Devices extends Fake implements TrustedSession {
   @override
   final List<TrustDevice> peers;
   @override
+  Uri get origin => Uri.https('example.invalid');
+  @override
+  bool get hasProfile => true;
+  @override
+  String get profileId => '33333333-3333-4333-8333-333333333333';
+  @override
+  String get deviceId => current.id;
+  @override
+  bool get awaitingApproval => false;
+  @override
+  bool usesToken(String token) => token == 'gallery';
+  @override
+  Future<AuthResult> restore({bool interactive = false}) async => AuthResult(
+    token: 'gallery',
+    profileId: profileId,
+    deviceId: deviceId,
+    expiresAt: DateTime.now().add(const Duration(hours: 1)),
+  );
+  @override
+  void setCategories(String token) {}
+  @override
+  void setAttachmentsEnabled(bool value) {}
+  @override
+  Future<void> registerForAccount() async {}
+  @override
   bool get trusted => true;
   @override
   bool get needsUnlock => false;
@@ -50,18 +84,19 @@ class _Devices extends Fake implements TrustedSession {
   List<String> get verifiedPeerIds => [peers.single.id];
 }
 
-class _Connected extends AccountSession {
-  _Connected(bool phone) : super(_Providers(), trust: _Devices(phone));
-
-  @override
-  bool get connected => true;
-}
-
 class _ThemeConflict extends Fake implements JournalSync {
   @override
   final ValueNotifier<int> revision = ValueNotifier(0);
   @override
   int get pendingCount => 0;
+  @override
+  SyncDeliveryStats get deliveryStats => (
+    pending: pendingCount,
+    queued: 0,
+    expiresAt: null,
+    lastExchangeAt: null,
+    recovering: false,
+  );
   @override
   String get deviceId => 'local';
   @override
@@ -140,19 +175,23 @@ Future<void> captureSystemScenes(
   }
 
   if (includeLoading) {
-    await show(const JournalLoading());
+    await show(const JournalTransition());
     await capture('bootstrap', 'loading');
     nav.pop();
     await t.pumpAndSettle();
   }
-  await show(JournalOpening(failed: true, retry: () {}));
+  await show(JournalOpenError(retry: () {}));
   await capture('bootstrap', 'retry');
-  final session = _Connected(phone);
-  addTearDown(session.dispose);
+  final devices = _Devices(phone);
+  final session = AccountSession(
+    _Providers(devices.current.platform),
+    trust: devices,
+  );
   await show(
     SyncStatusPage(session: session, store: store, onAreasChanged: () {}),
   );
   await open('sync-status-account');
+  expect(session.syncChannel, isNotNull);
   await capture('sync-account', 'connected');
   const revoke = 'trust-revoke-fed456';
   await Scrollable.ensureVisible(t.element(key(revoke)), alignment: .5);
@@ -181,5 +220,8 @@ Future<void> captureSystemScenes(
   await open('sync-choose-value-two');
   expect(key('sync-confirm'), findsOneWidget);
   await capture('sync-confirm', 'choose');
+  await t.closeScene();
+  await captureNoteResolution(t, show, capture);
   await t.pumpWidget(const SizedBox.shrink());
+  session.dispose();
 }

@@ -86,7 +86,8 @@ export async function buildApp(
     routes.delete('/v1/session', async (request, reply) => {
       const auth = principals.get(request)!;
       await store.revoke(auth);
-      relay.revoke(auth);
+      // Logout retires the device family, including a concurrent rotation.
+      relay.disconnect(auth.profileId, auth.deviceId);
       return reply.code(204).send();
     });
     for (const url of syncRoutes) {

@@ -104,9 +104,6 @@ enum StartupTrace {
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiProtection") {
       StartupTrace.measure("registerProtection") { protection.register(registrar.messenger()) }
     }
-    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiBackup") {
-      StartupTrace.measure("registerBackup") { DenotiBackupChannel.register(registrar.messenger()) }
-    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiVoice") {
       StartupTrace.measure("registerVoice") { voice.register(registrar.messenger()) }
     }

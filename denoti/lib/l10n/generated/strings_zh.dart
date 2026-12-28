@@ -189,6 +189,45 @@ class StringsZh extends Strings {
   String get syncQueue => '等待送达';
 
   @override
+  String get syncToSend => '等待发送';
+
+  @override
+  String get syncOnServer => '已在服务器上';
+
+  @override
+  String get syncNeedsChoice => '需要选择';
+
+  @override
+  String get syncCompare => '比较版本';
+
+  @override
+  String get syncDecideLater => '稍后决定';
+
+  @override
+  String get syncOtherDevice => '其他设备';
+
+  @override
+  String get syncMergeManually => '手动合并';
+
+  @override
+  String get syncKeepBoth => '保留两个版本';
+
+  @override
+  String get syncPreview => '预览';
+
+  @override
+  String get syncOriginal => '原件';
+
+  @override
+  String get syncCopy => '副本';
+
+  @override
+  String get syncLinks => '关联';
+
+  @override
+  String get syncNoLinks => '无关联';
+
+  @override
   String get syncChoose => '保留此版本';
 
   @override
@@ -407,7 +446,7 @@ class StringsZh extends Strings {
   String get backupTitle => '加密备份';
 
   @override
-  String get backupIntro => '加密的日记备份仅保存在此设备上。无需登录即可验证备份，验证不会更改日记内容。';
+  String get backupIntro => '备份包含日记内容、语音笔记和绘画。无需登录即可创建和验证备份。';
 
   @override
   String get backupPasswordHint =>
@@ -439,6 +478,79 @@ class StringsZh extends Strings {
 
   @override
   String get backupTooLarge => '日记过大，无法在这台设备上创建备份。';
+
+  @override
+  String get backupExport => '保存文件…';
+
+  @override
+  String get backupExportHint => '文件将包含创建备份时的数据。打开文件需要该备份的密码。';
+
+  @override
+  String get backupExportSuccess => '已保存加密文件。';
+
+  @override
+  String get backupExportError => '无法保存文件。请检查可用空间或选择其他文件夹。';
+
+  @override
+  String get backupExportStale => '本地备份已更改或不可用。请刷新后重试。';
+
+  @override
+  String get backupImport => '从文件恢复…';
+
+  @override
+  String get backupImportHint => '输入所选备份的密码即可验证备份，日记内容不会改变。';
+
+  @override
+  String get backupImportCheck => '验证文件';
+
+  @override
+  String get backupImportPreview => '预览';
+
+  @override
+  String get backupImportDate => '文件修改日期';
+
+  @override
+  String get backupImportAttachments => '附件';
+
+  @override
+  String get backupImportWarning => '恢复后，备份中的数据将替换当前日记。备份中未包含的更改将会丢失。';
+
+  @override
+  String get backupImportReadError => '无法打开文件。请选择可访问的 .denoti 格式备份。';
+
+  @override
+  String get backupImportIncompatible => '此版本的 Denoti 不支持该备份的格式或数据结构。';
+
+  @override
+  String get backupImportTooLarge => '文件超过了备份大小上限。';
+
+  @override
+  String get backupRestore => '恢复日记…';
+
+  @override
+  String get backupRestoreConfirm => '替换日记';
+
+  @override
+  String get backupRestoreHint => '请再次输入此备份的密码以确认替换。此设备将关闭同步。如果发生错误，当前数据将会保留。';
+
+  @override
+  String get backupRestoreProgress => '正在恢复日记…';
+
+  @override
+  String get backupRestoreSuccess => '日记已恢复。此设备已关闭同步。';
+
+  @override
+  String get backupRestoreError => '无法恢复日记。当前数据已保留。';
+
+  @override
+  String get backupRestorePasswordError => '备份密码不正确。请重试。';
+
+  @override
+  String get backupRestoreWarning =>
+      '尚未发送的更改将从队列中移除。恢复的日记内容只会保存在此设备上，直到你重新开启同步。';
+
+  @override
+  String get backupRestoreAlarms => '恢复的闹钟将暂停。';
 
   @override
   String get start => '开始';

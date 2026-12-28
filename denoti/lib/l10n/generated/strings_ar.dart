@@ -205,6 +205,45 @@ class StringsAr extends Strings {
   String get syncQueue => 'بانتظار التسليم';
 
   @override
+  String get syncToSend => 'بانتظار الإرسال';
+
+  @override
+  String get syncOnServer => 'على الخادم';
+
+  @override
+  String get syncNeedsChoice => 'يتطلب اختيارًا';
+
+  @override
+  String get syncCompare => 'مقارنة النسخ';
+
+  @override
+  String get syncDecideLater => 'اتخاذ القرار لاحقًا';
+
+  @override
+  String get syncOtherDevice => 'جهاز آخر';
+
+  @override
+  String get syncMergeManually => 'دمج يدوي';
+
+  @override
+  String get syncKeepBoth => 'الاحتفاظ بالنسختين';
+
+  @override
+  String get syncPreview => 'معاينة';
+
+  @override
+  String get syncOriginal => 'الأصل';
+
+  @override
+  String get syncCopy => 'نسخة';
+
+  @override
+  String get syncLinks => 'الروابط';
+
+  @override
+  String get syncNoLinks => 'بلا روابط';
+
+  @override
   String get syncChoose => 'الاحتفاظ بهذه النسخة';
 
   @override
@@ -430,7 +469,7 @@ class StringsAr extends Strings {
 
   @override
   String get backupIntro =>
-      'تُحفظ النسخة الاحتياطية المشفّرة من يومياتك على هذا الجهاز فقط. يمكنك التحقق منها دون تسجيل الدخول أو تغيير تدويناتك.';
+      'تشمل النسخة الاحتياطية تدويناتك وملاحظاتك الصوتية ورسوماتك. يمكنك إنشاؤها والتحقق منها دون تسجيل الدخول.';
 
   @override
   String get backupPasswordHint =>
@@ -467,6 +506,91 @@ class StringsAr extends Strings {
   @override
   String get backupTooLarge =>
       'حجم يومياتك أكبر من أن يسمح بإنشاء نسخة احتياطية على هذا الجهاز.';
+
+  @override
+  String get backupExport => 'حفظ الملف…';
+
+  @override
+  String get backupExportHint =>
+      'سيحتوي الملف على بياناتك كما كانت عند إنشاء النسخة الاحتياطية. ستحتاج إلى كلمة سر النسخة الاحتياطية لفتحه.';
+
+  @override
+  String get backupExportSuccess => 'تم حفظ الملف المشفّر.';
+
+  @override
+  String get backupExportError =>
+      'تعذّر حفظ الملف. تحقّق من مساحة التخزين المتاحة أو اختر مجلدًا آخر.';
+
+  @override
+  String get backupExportStale =>
+      'تغيّرت النسخة الاحتياطية المحلية أو لم تعد متاحة. حدّث البيانات وحاول مجددًا.';
+
+  @override
+  String get backupImport => 'استعادة من ملف…';
+
+  @override
+  String get backupImportHint =>
+      'أدخل كلمة سر النسخة الاحتياطية المحددة للتحقق منها دون تغيير يومياتك.';
+
+  @override
+  String get backupImportCheck => 'التحقق من الملف';
+
+  @override
+  String get backupImportPreview => 'معاينة';
+
+  @override
+  String get backupImportDate => 'تاريخ تعديل الملف';
+
+  @override
+  String get backupImportAttachments => 'المرفقات';
+
+  @override
+  String get backupImportWarning =>
+      'ستحلّ بيانات النسخة الاحتياطية محلّ يومياتك الحالية عند الاستعادة. ستفقد أي تغييرات لا تتضمنها النسخة الاحتياطية.';
+
+  @override
+  String get backupImportReadError =>
+      'تعذّر فتح الملف. اختر نسخة احتياطية بتنسيق .denoti يمكنك الوصول إليها.';
+
+  @override
+  String get backupImportIncompatible =>
+      'لا يدعم هذا الإصدار من Denoti تنسيق هذه النسخة الاحتياطية أو بنية بياناتها.';
+
+  @override
+  String get backupImportTooLarge =>
+      'يتجاوز حجم الملف الحد الأقصى المسموح به للنسخة الاحتياطية.';
+
+  @override
+  String get backupRestore => 'استعادة اليوميات…';
+
+  @override
+  String get backupRestoreConfirm => 'استبدال اليوميات';
+
+  @override
+  String get backupRestoreHint =>
+      'أدخل كلمة سر هذه النسخة الاحتياطية مرة أخرى لتأكيد الاستبدال. ستتوقف المزامنة على هذا الجهاز. إذا حدث خطأ، ستبقى بياناتك الحالية محفوظة.';
+
+  @override
+  String get backupRestoreProgress => 'جارٍ استعادة اليوميات…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'تمت استعادة اليوميات. المزامنة متوقفة على هذا الجهاز.';
+
+  @override
+  String get backupRestoreError =>
+      'تعذرت استعادة اليوميات. بقيت بياناتك الحالية محفوظة.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'كلمة سر النسخة الاحتياطية غير صحيحة. حاول مرة أخرى.';
+
+  @override
+  String get backupRestoreWarning =>
+      'ستُحذف التغييرات التي لم تُرسل من قائمة الانتظار. ستبقى التدوينات المستعادة على هذا الجهاز حتى تُعيد تفعيل المزامنة.';
+
+  @override
+  String get backupRestoreAlarms => 'سيتم إيقاف المنبّهات المستعادة مؤقتًا.';
 
   @override
   String get start => 'ابدأ';

@@ -208,6 +208,45 @@ class StringsDe extends Strings {
   String get syncQueue => 'Ausstehende Übertragungen';
 
   @override
+  String get syncToSend => 'Versand ausstehend';
+
+  @override
+  String get syncOnServer => 'Auf dem Server';
+
+  @override
+  String get syncNeedsChoice => 'Auswahl erforderlich';
+
+  @override
+  String get syncCompare => 'Versionen vergleichen';
+
+  @override
+  String get syncDecideLater => 'Später entscheiden';
+
+  @override
+  String get syncOtherDevice => 'Anderes Gerät';
+
+  @override
+  String get syncMergeManually => 'Manuell zusammenführen';
+
+  @override
+  String get syncKeepBoth => 'Beide behalten';
+
+  @override
+  String get syncPreview => 'Vorschau';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Kopie';
+
+  @override
+  String get syncLinks => 'Verknüpfungen';
+
+  @override
+  String get syncNoLinks => 'Keine Verknüpfungen';
+
+  @override
   String get syncChoose => 'Diese Version behalten';
 
   @override
@@ -437,7 +476,7 @@ class StringsDe extends Strings {
 
   @override
   String get backupIntro =>
-      'Das verschlüsselte Backup deines Tagebuchs bleibt auf diesem Gerät. Du kannst es ohne Anmeldung prüfen. Deine Einträge bleiben dabei unverändert.';
+      'Das Backup enthält deine Tagebucheinträge, Sprachnotizen und Zeichnungen. Du kannst es ohne Anmeldung erstellen und prüfen.';
 
   @override
   String get backupPasswordHint =>
@@ -475,6 +514,92 @@ class StringsDe extends Strings {
   @override
   String get backupTooLarge =>
       'Dein Tagebuch ist zu groß für ein Backup auf diesem Gerät.';
+
+  @override
+  String get backupExport => 'Datei speichern…';
+
+  @override
+  String get backupExportHint =>
+      'Die Datei enthält den Stand deiner Daten zum Zeitpunkt des Backups. Zum Öffnen brauchst du das Passwort dieses Backups.';
+
+  @override
+  String get backupExportSuccess => 'Verschlüsselte Datei gespeichert.';
+
+  @override
+  String get backupExportError =>
+      'Die Datei konnte nicht gespeichert werden. Prüfe den freien Speicherplatz oder wähle einen anderen Ordner.';
+
+  @override
+  String get backupExportStale =>
+      'Das lokale Backup wurde geändert oder ist nicht verfügbar. Aktualisiere die Ansicht und versuche es erneut.';
+
+  @override
+  String get backupImport => 'Aus Datei wiederherstellen…';
+
+  @override
+  String get backupImportHint =>
+      'Gib das Passwort für das ausgewählte Backup ein, um es zu prüfen, ohne dein Tagebuch zu ändern.';
+
+  @override
+  String get backupImportCheck => 'Datei prüfen';
+
+  @override
+  String get backupImportPreview => 'Vorschau';
+
+  @override
+  String get backupImportDate => 'Änderungsdatum der Datei';
+
+  @override
+  String get backupImportAttachments => 'Anhänge';
+
+  @override
+  String get backupImportWarning =>
+      'Bei der Wiederherstellung wird dein aktuelles Tagebuch durch die Daten aus dem Backup ersetzt. Alle Änderungen, die im Backup fehlen, gehen verloren.';
+
+  @override
+  String get backupImportReadError =>
+      'Die Datei konnte nicht geöffnet werden. Wähle ein zugängliches Backup im Format .denoti aus.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Diese Version von Denoti unterstützt das Format oder die Datenstruktur dieses Backups nicht.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Die Datei überschreitet die maximale Größe für Backups.';
+
+  @override
+  String get backupRestore => 'Tagebuch wiederherstellen…';
+
+  @override
+  String get backupRestoreConfirm => 'Tagebuch ersetzen';
+
+  @override
+  String get backupRestoreHint =>
+      'Gib das Passwort für dieses Backup erneut ein, um das Ersetzen zu bestätigen. Die Synchronisierung wird auf diesem Gerät deaktiviert. Bei einem Fehler bleiben deine aktuellen Daten erhalten.';
+
+  @override
+  String get backupRestoreProgress => 'Tagebuch wird wiederhergestellt…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Tagebuch wiederhergestellt. Die Synchronisierung ist auf diesem Gerät deaktiviert.';
+
+  @override
+  String get backupRestoreError =>
+      'Das Tagebuch konnte nicht wiederhergestellt werden. Deine aktuellen Daten sind erhalten geblieben.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Das Passwort für das Backup ist falsch. Versuche es erneut.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Noch nicht gesendete Änderungen werden aus der Warteschlange entfernt. Die wiederhergestellten Einträge bleiben auf diesem Gerät, bis du die Synchronisierung wieder aktivierst.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Wiederhergestellte Wecker werden pausiert.';
 
   @override
   String get start => 'Loslegen';

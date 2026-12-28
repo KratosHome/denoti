@@ -124,7 +124,8 @@ class _ExchangeData {
   int _generation = 0;
   StreamSubscription<SqliteUpdate>? _subscription;
   Future<void>? _preparing;
-  int? _preparingGeneration;
+  (int, int)? _preparingGeneration;
+  int _pauseEpoch = 0;
   bool _reopening = false;
 
   bool _consented() =>
@@ -161,6 +162,12 @@ class _ExchangeData {
         PRIMARY KEY(scope,record_id), UNIQUE(scope,kind,local_id)
       ) WITHOUT ROWID;
       CREATE INDEX IF NOT EXISTS sync_conflicted ON sync_items(scope,conflicted);
+      CREATE TABLE IF NOT EXISTS sync_plan_bases(
+        scope TEXT NOT NULL REFERENCES sync_consent(scope) ON DELETE CASCADE,
+        record_id TEXT NOT NULL, clock TEXT NOT NULL, days TEXT NOT NULL,
+        PRIMARY KEY(scope,record_id,clock),
+        FOREIGN KEY(scope,record_id) REFERENCES sync_items(scope,record_id) ON DELETE CASCADE
+      );
       CREATE TABLE IF NOT EXISTS sync_targets(
         scope TEXT NOT NULL, peer TEXT NOT NULL, PRIMARY KEY(scope,peer)
       ) WITHOUT ROWID;
@@ -755,6 +762,9 @@ class _ExchangeData {
           patch,
           deleted: removed,
         );
+        if (kind == 'plan' && old != null) {
+          rememberPlanBase(old.record, state);
+        }
         if (kind == 'attachment' && old != null) {
           _retirePackets(_PeerFeature.attachments, recordId: state.id);
           if (removed) old.values['media'] = null;
@@ -961,14 +971,20 @@ class _ExchangeData {
     }
   }
 
+  // A pause cancels only the active pass. The next one picks up unfinished
+  // jobs without invalidating note previews or deleting any sealed packets.
+  void pausePreparation() => _pauseEpoch++;
+
   Future<void> prepare() {
     if (!enabled) return Future.value();
     // A new consent or roster must not join a cancelled preparation.
-    final active = _preparing;
-    if (active != null && _preparingGeneration == _generation) return active;
-    _preparingGeneration = _generation;
+    final generation = (_generation, _pauseEpoch);
+    final current = _preparing;
+    if (current != null && _preparingGeneration == generation) return current;
+    _preparingGeneration = generation;
+    bool active() => enabled && generation == (_generation, _pauseEpoch);
     late final Future<void> next;
-    next = _prepare(_generation).whenComplete(() {
+    next = _prepare(active).whenComplete(() {
       if (identical(_preparing, next)) _preparing = null;
     });
     return _preparing = next;
@@ -981,7 +997,7 @@ class _ExchangeData {
     db.select('PRAGMA data_version').single.values.single as int,
   );
 
-  Future<void> _prepare(int generation) async {
+  Future<void> _prepare(bool Function() active) async {
     _NoteDelta? delta;
     (int, int)? version;
     final directory = store.supportDirectory;
@@ -995,7 +1011,7 @@ class _ExchangeData {
         )) {
       version = owner._guarded(_version);
       delta = await _scanNoteArchive('${directory.path}/denoti.sqlite', scope);
-      if (!enabled || generation != _generation) return;
+      if (!active()) return;
     }
     _reopening = false;
     final peers = owner._peers().toSet();
@@ -1029,15 +1045,10 @@ class _ExchangeData {
     });
     var queued = false;
     for (final peer in peers) {
-      if (_contextFor(peer) != null &&
-          await offerCategories(peer, generation)) {
+      if (_contextFor(peer) != null && await offerCategories(peer, active)) {
         queued = true;
       }
-      if (!enabled ||
-          generation != _generation ||
-          !owner._peers().contains(peer)) {
-        return;
-      }
+      if (!active() || !owner._peers().contains(peer)) return;
       final jobs = db.select(
         '''
         SELECT j.record_id,i.kind,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
@@ -1067,8 +1078,11 @@ class _ExchangeData {
         final bytes = media
             ? attachmentWireBytes(JournalRecord.decode(payload))
             : utf8.encode(payload);
-        if (bytes == null) {
-          // Concurrent large attachments can exceed the wire envelope.
+        if (bytes == null ||
+            (kind == 'plan' &&
+                bytes.length > JournalRecord.maxBytes &&
+                JournalRecord.decode(payload).conflicting('exceptions'))) {
+          // Concurrent large attachments or day lists can exceed the wire envelope.
           // Resolution schedules a fresh job with just the chosen version.
           db.execute(
             'DELETE FROM sync_jobs WHERE scope=? AND peer=? AND record_id=?',
@@ -1095,11 +1109,7 @@ class _ExchangeData {
                 ]);
           final operation = SyncChange.uuid();
           packets[operation] = await owner._seal(peer, operation, raw);
-          if (!enabled ||
-              generation != _generation ||
-              !owner._peers().contains(peer)) {
-            return;
-          }
+          if (!active() || !owner._peers().contains(peer)) return;
           if (flag != 0 && !peerAllows(peer, SyncCategory._byKind[kind]!)) {
             owner._commit(() => reconcileCategories(peer));
             return;
@@ -1389,6 +1399,9 @@ class _ExchangeData {
       state = state.edit(deviceId, {'award': first}, resolving: true);
       except = null;
     }
+    final joinedPlan = kind == 'plan' ? mergedPlanDays(state) : null;
+    if (joinedPlan != null) state = joinedPlan;
+    if (kind == 'plan' && old != null) rememberPlanBase(old.record, state);
     final values = kind == 'timer'
         ? state.heads['timer']!
               .map<JournalFields>((v) => {'timer': v.value})
@@ -1496,7 +1509,9 @@ class _ExchangeData {
       localId.isEmpty ? natural : localId,
       values,
       removed,
-      except: except,
+      // Keep the sender's alert/relationship capabilities while applying
+      // the plan, but send the joined revision back to the sender too.
+      except: joinedPlan == null ? except : null,
     );
     // Parent writes can invalidate local links and dependent timers that
     // the sender has never seen. Record those consequences before the ACK.
@@ -1538,25 +1553,32 @@ class _ExchangeData {
       final field = conflict.field;
       final versions = old.record.heads[field]!;
       if (!old.record.conflicts.contains(field) ||
-          versions.length != conflict.variants.length ||
-          !versions.every(
-            (v) => conflict.variants.any((c) => c.operationId == v.id),
-          )) {
+          !conflict._matches(versions)) {
         throw StateError('Conflict changed');
       }
       final winner =
           versions.where((v) => v.id == operationId).firstOrNull ??
           (throw StateError('Invalid version'));
-      var next = old.record.edit(
-        deviceId,
-        old.record.kind == 'attachment'
-            ? resolveAttachment(old.record, winner)
-            : field == 'deleted'
-            ? {}
-            : {field: winner.value},
-        resolving: true,
-        deleted: field == 'deleted' && winner.value == '1',
-      );
+      final joinedPlan = old.record.kind == 'plan' && field == 'exceptions'
+          ? mergedPlanDays(old.record, winner: winner)
+          : null;
+      var next =
+          joinedPlan ??
+          old.record.edit(
+            deviceId,
+            old.record.kind == 'attachment'
+                ? resolveAttachment(old.record, winner)
+                : field == 'deleted'
+                ? {}
+                : {field: winner.value},
+            resolving: true,
+            deleted: field == 'deleted' && winner.value == '1',
+          );
+      if (next.kind == 'plan' &&
+          field == 'exceptions' &&
+          next.bytes().length > JournalRecord.maxBytes) {
+        throw StateError('Journal item too large');
+      }
       // Two explicit clear choices can leave no content. Represent that
       // decision as a deletion so the peer never sees an invalid empty row.
       if (next.kind == 'areaEntry' && !next.deleted && next.conflicts.isEmpty) {

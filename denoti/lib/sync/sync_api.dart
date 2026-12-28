@@ -19,6 +19,25 @@ enum SyncFailure implements Exception {
   invalidResponse,
 }
 
+/// One connection attempt, including HTTP checks before the WebSocket is ready.
+/// The owner can stop it before the channel has any established routes to close.
+final class SyncHandshake {
+  bool _cancelled = false;
+  HttpClient? _request;
+  RelayClient? _relay;
+
+  void cancel() {
+    _cancelled = true;
+    _request?.close(force: true);
+    final relay = _relay;
+    if (relay != null) unawaited(relay.close());
+  }
+
+  void _check() {
+    if (_cancelled) throw SyncFailure.unavailable;
+  }
+}
+
 /// Native client for an already authenticated session. There is no implicit
 /// account, automatic network access at launch, or journal upload endpoint.
 final class SyncApi {
@@ -58,10 +77,17 @@ final class SyncApi {
     return value;
   }
 
-  Future<Map<String, dynamic>> _request(String method, String path) async {
+  Future<Map<String, dynamic>> _request(
+    String method,
+    String path, [
+    SyncHandshake? handshake,
+  ]) async {
+    handshake?._check();
     final client = HttpClient()..findProxy = (_) => 'DIRECT';
+    handshake?._request = client;
     Future<Map<String, dynamic>> run() async {
       final request = await client.openUrl(method, _origin.resolve(path));
+      handshake?._check();
       request.followRedirects = false;
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $_token');
       final response = await request.close();
@@ -93,12 +119,13 @@ final class SyncApi {
     } on Object {
       throw SyncFailure.unavailable;
     } finally {
+      handshake?._request = null;
       client.close(force: true);
     }
   }
 
-  Future<SyncProfile> profile() async {
-    final data = await _request('GET', '/v1/me');
+  Future<SyncProfile> profile({SyncHandshake? handshake}) async {
+    final data = await _request('GET', '/v1/me', handshake);
     final providers = data['providers'];
     if (providers is! List ||
         providers.toSet().length != providers.length ||
@@ -113,8 +140,8 @@ final class SyncApi {
     );
   }
 
-  Future<List<SyncDevice>> devices() async {
-    final data = await _request('GET', '/v1/devices');
+  Future<List<SyncDevice>> devices({SyncHandshake? handshake}) async {
+    final data = await _request('GET', '/v1/devices', handshake);
     final entries = data['devices'];
     if (entries is! List) throw SyncFailure.invalidResponse;
     return entries
@@ -142,13 +169,17 @@ final class SyncApi {
     List<RelayClient> peers = const [],
     bool Function()? active,
     void Function()? onPresence,
+    SyncHandshake? handshake,
   }) async {
     if (active?.call() == false) throw SyncFailure.unavailable;
-    final profileData = await profile();
+    final profileData = await profile(handshake: handshake);
+    if (active?.call() == false) throw SyncFailure.unavailable;
     if (profileData.deviceId != relay.localDeviceId) {
       throw SyncFailure.unauthorized;
     }
-    final live = (await devices()).map((device) => device.id).toSet();
+    final live = (await devices(handshake: handshake))
+        .map((device) => device.id)
+        .toSet();
     if (!live.contains(relay.deviceId) ||
         peers.any((peer) => !live.contains(peer.deviceId)) ||
         active?.call() == false) {
@@ -156,18 +187,24 @@ final class SyncApi {
       // The automatic worker must refresh its roster without signing out.
       throw active == null ? SyncFailure.unauthorized : SyncFailure.unavailable;
     }
-    await relay.connect(
-      endpoint: _origin.replace(
-        scheme: _origin.scheme == 'https' ? 'wss' : 'ws',
-        path: queuedDelivery ? '/v2/sync' : '/v1/sync',
-      ),
-      token: _token,
-      queuedDelivery: queuedDelivery,
-      peers: peers,
-      active: active,
-      onPresence: onPresence,
-      allowInsecureLoopback: _origin.scheme == 'http',
-    );
+    handshake?._check();
+    handshake?._relay = relay;
+    try {
+      await relay.connect(
+        endpoint: _origin.replace(
+          scheme: _origin.scheme == 'https' ? 'wss' : 'ws',
+          path: queuedDelivery ? '/v2/sync' : '/v1/sync',
+        ),
+        token: _token,
+        queuedDelivery: queuedDelivery,
+        peers: peers,
+        active: active,
+        onPresence: onPresence,
+        allowInsecureLoopback: _origin.scheme == 'http',
+      );
+    } finally {
+      handshake?._relay = null;
+    }
   }
 
   Future<void> signOut() async {

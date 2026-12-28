@@ -2,10 +2,11 @@ import Flutter
 import UIKit
 
 class SceneDelegate: FlutterSceneDelegate {
+  private let backup = DenotiBackupChannel()
   private let markdown = DenotiMarkdownFiles()
   private let webAuth = DenotiWebAuth()
   private var flutterUIObservation: NSKeyValueObservation?
-  private var cover: UILabel?
+  private var cover: UIImageView?
   private var ready = false
   private var firstActivation = true
   private var firstReveal = true
@@ -24,22 +25,17 @@ class SceneDelegate: FlutterSceneDelegate {
       DenotiNotifications.captureTap(response)
     }
     guard let window, let controller = window.rootViewController as? FlutterViewController else { return }
-    // Flutter removes the splash on its first frame, even mid-animation.
+    // Hand the still first frame to Flutter, which draws the entire stroke.
     if let splash = controller.splashScreenView {
       splash.isUserInteractionEnabled = false
       splash.layer.speed = 2
-      if !UIAccessibility.isReduceMotionEnabled,
-         let book = splash.subviews.first(where: { $0 is UIImageView }) {
-        let lift = CAKeyframeAnimation(keyPath: "transform.scale")
-        lift.values = [1, 1.035, 1]
-        lift.calculationMode = .cubic
-        lift.duration = 0.38
-        book.layer.add(lift, forKey: "journalEntrance")
-      }
     }
     flutterUIObservation = StartupTrace.observeFlutterUI(controller)
     StartupTrace.measure("registerWebAuth") {
       webAuth.register(controller.binaryMessenger, host: window)
+    }
+    StartupTrace.measure("registerBackup") {
+      backup.register(controller.binaryMessenger, host: controller)
     }
     StartupTrace.measure("registerMarkdown") {
       markdown.register(controller.binaryMessenger, host: controller)
@@ -61,6 +57,7 @@ class SceneDelegate: FlutterSceneDelegate {
 
   override func sceneDidDisconnect(_ scene: UIScene) {
     flutterUIObservation = nil
+    backup.disconnect()
     webAuth.disconnect()
     if #available(iOS 17.0, *) { TimerActivityController.shared.disconnect() }
     markdown.disconnect()
@@ -93,22 +90,26 @@ class SceneDelegate: FlutterSceneDelegate {
     revealIfReady()
   }
 
+  static func makePrivacyCover() -> UIImageView {
+    let book = UIImageView(image: UIImage(named: "LaunchImage"))
+    book.contentMode = .center
+    book.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    book.backgroundColor = UIColor(red: 15 / 255, green: 18 / 255, blue: 25 / 255, alpha: 1)
+    book.isUserInteractionEnabled = true
+    book.accessibilityViewIsModal = true
+    book.isAccessibilityElement = true
+    book.accessibilityLabel = "Denoti"
+    return book
+  }
+
   // UIKit may take the switcher snapshot before Flutter paints its next frame.
   private func conceal() {
     ready = false
     guard let window else { return }
-    let label = cover ?? UILabel()
-    label.frame = window.bounds
-    label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    label.backgroundColor = UIColor(red: 12 / 255, green: 16 / 255, blue: 32 / 255, alpha: 1)
-    label.text = "Denoti"
-    label.textAlignment = .center
-    label.font = .systemFont(ofSize: 28, weight: .bold)
-    label.textColor = .white
-    label.isUserInteractionEnabled = true
-    label.accessibilityViewIsModal = true
-    window.addSubview(label)
-    cover = label
+    let book = cover ?? Self.makePrivacyCover()
+    book.frame = window.bounds
+    window.addSubview(book)
+    cover = book
   }
 
   private func revealIfReady() {

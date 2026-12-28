@@ -207,6 +207,45 @@ class StringsPl extends Strings {
   String get syncQueue => 'Oczekują na dostarczenie';
 
   @override
+  String get syncToSend => 'Oczekują na wysłanie';
+
+  @override
+  String get syncOnServer => 'Na serwerze';
+
+  @override
+  String get syncNeedsChoice => 'Wymagają wyboru';
+
+  @override
+  String get syncCompare => 'Porównaj wersje';
+
+  @override
+  String get syncDecideLater => 'Zdecyduj później';
+
+  @override
+  String get syncOtherDevice => 'Inne urządzenie';
+
+  @override
+  String get syncMergeManually => 'Scal ręcznie';
+
+  @override
+  String get syncKeepBoth => 'Zachowaj obie';
+
+  @override
+  String get syncPreview => 'Podgląd';
+
+  @override
+  String get syncOriginal => 'Oryginał';
+
+  @override
+  String get syncCopy => 'Kopia';
+
+  @override
+  String get syncLinks => 'Powiązania';
+
+  @override
+  String get syncNoLinks => 'Brak powiązań';
+
+  @override
   String get syncChoose => 'Zachowaj tę wersję';
 
   @override
@@ -435,7 +474,7 @@ class StringsPl extends Strings {
 
   @override
   String get backupIntro =>
-      'Zaszyfrowana kopia zapasowa dziennika jest przechowywana tylko na tym urządzeniu. Możesz ją sprawdzić bez logowania i bez zmiany wpisów.';
+      'Kopia zapasowa zawiera wpisy w dzienniku, nagrania głosowe i rysunki. Możesz ją utworzyć i sprawdzić bez logowania.';
 
   @override
   String get backupPasswordHint =>
@@ -473,6 +512,91 @@ class StringsPl extends Strings {
   @override
   String get backupTooLarge =>
       'Dziennik jest za duży, by utworzyć kopię na tym urządzeniu.';
+
+  @override
+  String get backupExport => 'Zapisz plik…';
+
+  @override
+  String get backupExportHint =>
+      'Plik będzie zawierać dane z chwili utworzenia kopii. Do jego otwarcia potrzebne będzie hasło do tej kopii.';
+
+  @override
+  String get backupExportSuccess => 'Zapisano zaszyfrowany plik.';
+
+  @override
+  String get backupExportError =>
+      'Nie udało się zapisać pliku. Sprawdź ilość wolnego miejsca lub wybierz inny folder.';
+
+  @override
+  String get backupExportStale =>
+      'Lokalna kopia zapasowa zmieniła się lub jest niedostępna. Odśwież dane i spróbuj ponownie.';
+
+  @override
+  String get backupImport => 'Przywróć z pliku…';
+
+  @override
+  String get backupImportHint =>
+      'Wpisz hasło wybranej kopii zapasowej, aby ją sprawdzić bez wprowadzania zmian w dzienniku.';
+
+  @override
+  String get backupImportCheck => 'Sprawdź plik';
+
+  @override
+  String get backupImportPreview => 'Podgląd';
+
+  @override
+  String get backupImportDate => 'Data modyfikacji pliku';
+
+  @override
+  String get backupImportAttachments => 'Załączniki';
+
+  @override
+  String get backupImportWarning =>
+      'Przywrócenie zastąpi bieżący dziennik danymi z kopii zapasowej. Wszystkie zmiany, których nie ma w kopii, zostaną utracone.';
+
+  @override
+  String get backupImportReadError =>
+      'Nie udało się otworzyć pliku. Wybierz kopię w formacie .denoti, do której masz dostęp.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Ta wersja Denoti nie obsługuje formatu lub struktury danych tej kopii zapasowej.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Plik przekracza dopuszczalny rozmiar kopii zapasowej.';
+
+  @override
+  String get backupRestore => 'Przywróć dziennik…';
+
+  @override
+  String get backupRestoreConfirm => 'Zastąp dziennik';
+
+  @override
+  String get backupRestoreHint =>
+      'Wpisz ponownie hasło tej kopii, aby potwierdzić zastąpienie dziennika. Synchronizacja na tym urządzeniu zostanie wyłączona. W razie błędu obecne dane zostaną zachowane.';
+
+  @override
+  String get backupRestoreProgress => 'Przywracanie dziennika…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Przywrócono dziennik. Synchronizacja na tym urządzeniu jest wyłączona.';
+
+  @override
+  String get backupRestoreError =>
+      'Nie udało się przywrócić dziennika. Obecne dane zostały zachowane.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Nieprawidłowe hasło kopii zapasowej. Spróbuj ponownie.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Niewysłane zmiany zostaną usunięte z kolejki. Przywrócone wpisy pozostaną na tym urządzeniu do czasu ponownego włączenia synchronizacji.';
+
+  @override
+  String get backupRestoreAlarms => 'Przywrócone budziki zostaną wstrzymane.';
 
   @override
   String get start => 'Zacznij';

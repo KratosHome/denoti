@@ -207,6 +207,45 @@ class StringsVi extends Strings {
   String get syncQueue => 'Đang chờ chuyển';
 
   @override
+  String get syncToSend => 'Chờ gửi';
+
+  @override
+  String get syncOnServer => 'Trên máy chủ';
+
+  @override
+  String get syncNeedsChoice => 'Cần lựa chọn';
+
+  @override
+  String get syncCompare => 'So sánh phiên bản';
+
+  @override
+  String get syncDecideLater => 'Quyết định sau';
+
+  @override
+  String get syncOtherDevice => 'Thiết bị khác';
+
+  @override
+  String get syncMergeManually => 'Hợp nhất thủ công';
+
+  @override
+  String get syncKeepBoth => 'Giữ cả hai';
+
+  @override
+  String get syncPreview => 'Xem trước';
+
+  @override
+  String get syncOriginal => 'Bản gốc';
+
+  @override
+  String get syncCopy => 'Bản sao';
+
+  @override
+  String get syncLinks => 'Liên kết';
+
+  @override
+  String get syncNoLinks => 'Không có liên kết';
+
+  @override
   String get syncChoose => 'Giữ phiên bản này';
 
   @override
@@ -435,7 +474,7 @@ class StringsVi extends Strings {
 
   @override
   String get backupIntro =>
-      'Bản sao lưu nhật ký được mã hóa chỉ được lưu trên thiết bị này. Bạn có thể kiểm tra bản sao lưu mà không cần đăng nhập và không làm thay đổi nội dung nhật ký.';
+      'Bản sao lưu gồm các mục nhật ký, ghi chú thoại và hình vẽ. Bạn có thể tạo và kiểm tra bản sao lưu mà không cần đăng nhập.';
 
   @override
   String get backupPasswordHint =>
@@ -472,6 +511,91 @@ class StringsVi extends Strings {
 
   @override
   String get backupTooLarge => 'Nhật ký quá lớn để sao lưu trên thiết bị này.';
+
+  @override
+  String get backupExport => 'Lưu tệp…';
+
+  @override
+  String get backupExportHint =>
+      'Tệp sẽ chứa dữ liệu tại thời điểm tạo bản sao lưu. Bạn cần mật khẩu của bản sao lưu đó để mở tệp.';
+
+  @override
+  String get backupExportSuccess => 'Đã lưu tệp được mã hóa.';
+
+  @override
+  String get backupExportError =>
+      'Không thể lưu tệp. Hãy kiểm tra dung lượng trống hoặc chọn thư mục khác.';
+
+  @override
+  String get backupExportStale =>
+      'Bản sao lưu trên thiết bị đã thay đổi hoặc không khả dụng. Hãy làm mới dữ liệu rồi thử lại.';
+
+  @override
+  String get backupImport => 'Khôi phục từ tệp…';
+
+  @override
+  String get backupImportHint =>
+      'Nhập mật khẩu của bản sao lưu đã chọn để kiểm tra mà không thay đổi nhật ký.';
+
+  @override
+  String get backupImportCheck => 'Kiểm tra tệp';
+
+  @override
+  String get backupImportPreview => 'Xem trước';
+
+  @override
+  String get backupImportDate => 'Ngày sửa đổi tệp';
+
+  @override
+  String get backupImportAttachments => 'Tệp đính kèm';
+
+  @override
+  String get backupImportWarning =>
+      'Khi khôi phục, dữ liệu từ bản sao lưu sẽ thay thế nhật ký hiện tại. Mọi thay đổi không có trong bản sao lưu sẽ bị mất.';
+
+  @override
+  String get backupImportReadError =>
+      'Không thể mở tệp. Hãy chọn một bản sao lưu có định dạng .denoti mà bạn có thể truy cập.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Phiên bản Denoti này không hỗ trợ định dạng hoặc cấu trúc dữ liệu của bản sao lưu này.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Tệp vượt quá kích thước tối đa cho phép của bản sao lưu.';
+
+  @override
+  String get backupRestore => 'Khôi phục nhật ký…';
+
+  @override
+  String get backupRestoreConfirm => 'Thay thế nhật ký';
+
+  @override
+  String get backupRestoreHint =>
+      'Nhập lại mật khẩu của bản sao lưu này để xác nhận thay thế. Tính năng đồng bộ sẽ tắt trên thiết bị này. Nếu xảy ra lỗi, dữ liệu hiện tại sẽ được giữ nguyên.';
+
+  @override
+  String get backupRestoreProgress => 'Đang khôi phục nhật ký…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Đã khôi phục nhật ký. Tính năng đồng bộ đã tắt trên thiết bị này.';
+
+  @override
+  String get backupRestoreError =>
+      'Không thể khôi phục nhật ký. Dữ liệu hiện tại vẫn nguyên vẹn.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Mật khẩu bản sao lưu không đúng. Hãy thử lại.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Các thay đổi chưa gửi sẽ bị xóa khỏi hàng đợi. Các mục đã khôi phục sẽ chỉ nằm trên thiết bị này cho đến khi bạn bật lại tính năng đồng bộ.';
+
+  @override
+  String get backupRestoreAlarms => 'Các báo thức được khôi phục sẽ tạm dừng.';
 
   @override
   String get start => 'Bắt đầu';

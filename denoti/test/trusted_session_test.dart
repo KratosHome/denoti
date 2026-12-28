@@ -115,6 +115,9 @@ class _Api extends TrustClient {
   AuthResult nextGrant = _grant(rotated: true);
   Completer<void>? barrier;
   Completer<void>? rosterBarrier;
+  Completer<void>? delayedResponse;
+  Completer<void>? deletion;
+  Completer<void>? revocation;
   final advertised = <bool>[];
   final categoryVersions = <String>[];
 
@@ -141,7 +144,7 @@ class _Api extends TrustClient {
     categoryVersions.add(categories);
     if (rosterBarrier != null) await rosterBarrier!.future;
     if (offline) throw AuthFailure.unavailable;
-    return [
+    final roster = [
       if (publicKey != null && !revoked)
         TrustDevice(
           id: _here,
@@ -152,6 +155,8 @@ class _Api extends TrustClient {
         ),
       ?peer,
     ];
+    if (delayedResponse != null) await delayedResponse!.future;
+    return roster;
   }
 
   @override
@@ -166,7 +171,13 @@ class _Api extends TrustClient {
   }
 
   @override
+  Future<void> deleteProfile(String token) async {
+    await deletion?.future;
+  }
+
+  @override
   Future<void> revoke(String token, String deviceId) async {
+    if (revocation case final gate?) await gate.future;
     if (peer?.id == deviceId) peer = null;
   }
 
@@ -974,6 +985,123 @@ void main() {
       expect(await session().restoreForQueue(), isFalse);
     },
   );
+
+  test('A stale device list cannot approve a revoked peer again', () async {
+    final remote = api.peer = _peer(
+      (await DeviceKeys.generate()).publicKey,
+      accountSync: true,
+    );
+    await current.registerForAccount();
+    expect(current.verifiedPeerIds, [_there]);
+    api.categoryVersions.clear();
+    final delayed = api.delayedResponse = Completer<void>();
+    final refresh = current.refreshDevices();
+    await current.revoke(remote);
+    expect(current.verifiedPeerIds, isEmpty);
+    delayed.complete();
+    await refresh;
+    expect(api.categoryVersions, ['v1']);
+    expect(current.trusted, isTrue);
+    expect(current.peers, isEmpty);
+    expect(current.verifiedPeerIds, isEmpty);
+    expect(await session().restoreForQueue(), isFalse);
+    await expectLater(
+      current.sealChange(_there, _operation, _edit),
+      throwsA(AuthFailure.conflict),
+    );
+  });
+
+  test(
+    'A delayed list can still revoke this device during peer removal',
+    () async {
+      final remote = api.peer = _peer(
+        (await DeviceKeys.generate()).publicKey,
+        accountSync: true,
+      );
+      await current.registerForAccount();
+      api.revoked = true;
+      final delayed = api.delayedResponse = Completer<void>();
+      final refresh = current.refreshDevices();
+      await current.revoke(remote);
+      delayed.complete();
+      await expectLater(refresh, throwsA(AuthFailure.unauthorized));
+      expect(current.trusted, isFalse);
+      expect(current.verifiedPeerIds, isEmpty);
+      expect(await session().restoreForQueue(), isFalse);
+    },
+  );
+
+  for (final first in ['rotation', 'revocation']) {
+    test(
+      'Concurrent rotation and revocation keep access removed ($first first)',
+      () async {
+        final remote = api.peer = _peer(
+          (await DeviceKeys.generate()).publicKey,
+          accountSync: true,
+        );
+        await current.registerForAccount();
+        expect(current.verifiedPeerIds, [_there]);
+        final renewal = api.barrier = Completer<void>();
+        final revoke = api.revocation = Completer<void>();
+        final renew = current.restore();
+        while (api.rotations == 0) {
+          await Future<void>.delayed(Duration.zero);
+        }
+        final removal = current.revoke(remote);
+        if (first == 'rotation') {
+          renewal.complete();
+          await renew;
+        } else {
+          revoke.complete();
+          await removal;
+        }
+        if (!renewal.isCompleted) renewal.complete();
+        if (!revoke.isCompleted) revoke.complete();
+        await renew;
+        await removal;
+        expect(current.verifiedPeerIds, isEmpty);
+        expect(current.verified(remote), isFalse);
+        expect(await session().restoreForQueue(), isFalse);
+        final stored = jsonDecode(vault.data!) as Map<String, dynamic>;
+        expect(stored['refreshToken'], _token(4));
+        expect(stored['pins'], isNot(contains(_there)));
+        await expectLater(
+          current.sealChange(_there, _operation, _edit),
+          throwsA(AuthFailure.conflict),
+        );
+        await current.refreshDevices();
+        expect(current.trusted, isTrue);
+        expect(current.peers, isEmpty);
+      },
+    );
+  }
+
+  test('Profile deletion still applies after credential rotation', () async {
+    await current.registerForAccount();
+    final gate = api.deletion = Completer<void>();
+    final deleting = current.deleteProfile();
+    await current.restore();
+    expect(api.rotations, 1);
+    gate.complete();
+    await deleting;
+    expect(current.enrolled, isFalse);
+    expect(vault.data, isNull);
+  });
+
+  test('Late profile deletion leaves a later login intact', () async {
+    await current.registerForAccount();
+    final gate = api.deletion = Completer<void>();
+    final deleting = current.deleteProfile();
+    await current.forget();
+    await current.rememberLogin(_grant(profile: _operation, id: _there));
+    final replacement = vault.data;
+    gate.complete();
+    await deleting;
+    expect(vault.data, replacement);
+    expect(current.profileId, _operation);
+    expect(current.deviceId, _there);
+    expect((await session().restore())?.profileId, _operation);
+  });
 
   test('A sign-out during enrollment never publishes a key', () async {
     final pending = current.enroll();

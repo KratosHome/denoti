@@ -206,6 +206,45 @@ class StringsTh extends Strings {
   String get syncQueue => 'รอการส่งมอบ';
 
   @override
+  String get syncToSend => 'รอส่ง';
+
+  @override
+  String get syncOnServer => 'บนเซิร์ฟเวอร์';
+
+  @override
+  String get syncNeedsChoice => 'ต้องเลือก';
+
+  @override
+  String get syncCompare => 'เปรียบเทียบเวอร์ชัน';
+
+  @override
+  String get syncDecideLater => 'ตัดสินใจภายหลัง';
+
+  @override
+  String get syncOtherDevice => 'อุปกรณ์อื่น';
+
+  @override
+  String get syncMergeManually => 'รวมด้วยตนเอง';
+
+  @override
+  String get syncKeepBoth => 'เก็บทั้งสองเวอร์ชัน';
+
+  @override
+  String get syncPreview => 'ตัวอย่าง';
+
+  @override
+  String get syncOriginal => 'ต้นฉบับ';
+
+  @override
+  String get syncCopy => 'สำเนา';
+
+  @override
+  String get syncLinks => 'การเชื่อมโยง';
+
+  @override
+  String get syncNoLinks => 'ไม่มีการเชื่อมโยง';
+
+  @override
   String get syncChoose => 'เก็บเวอร์ชันนี้ไว้';
 
   @override
@@ -433,7 +472,7 @@ class StringsTh extends Strings {
 
   @override
   String get backupIntro =>
-      'ข้อมูลสำรองของบันทึกประจำวันที่เข้ารหัสจะเก็บไว้ในอุปกรณ์นี้เท่านั้น คุณตรวจสอบข้อมูลสำรองได้โดยไม่ต้องลงชื่อเข้าใช้ และบันทึกจะไม่เปลี่ยนแปลง';
+      'ข้อมูลสำรองประกอบด้วยบันทึกประจำวัน โน้ตเสียง และภาพวาด คุณสร้างและตรวจสอบข้อมูลสำรองได้โดยไม่ต้องลงชื่อเข้าใช้';
 
   @override
   String get backupPasswordHint =>
@@ -470,6 +509,91 @@ class StringsTh extends Strings {
   @override
   String get backupTooLarge =>
       'ไดอารีมีขนาดใหญ่เกินกว่าจะสำรองข้อมูลบนอุปกรณ์นี้ได้';
+
+  @override
+  String get backupExport => 'บันทึกไฟล์…';
+
+  @override
+  String get backupExportHint =>
+      'ไฟล์จะมีข้อมูล ณ เวลาที่สำรองไว้ คุณต้องใช้รหัสผ่านของข้อมูลสำรองชุดนั้นเพื่อเปิดไฟล์';
+
+  @override
+  String get backupExportSuccess => 'บันทึกไฟล์ที่เข้ารหัสแล้ว';
+
+  @override
+  String get backupExportError =>
+      'บันทึกไฟล์ไม่ได้ ตรวจสอบพื้นที่ว่างหรือเลือกโฟลเดอร์อื่น';
+
+  @override
+  String get backupExportStale =>
+      'ข้อมูลสำรองในอุปกรณ์นี้มีการเปลี่ยนแปลงหรือไม่พร้อมใช้งาน โปรดรีเฟรชแล้วลองอีกครั้ง';
+
+  @override
+  String get backupImport => 'กู้คืนจากไฟล์…';
+
+  @override
+  String get backupImportHint =>
+      'ป้อนรหัสผ่านของข้อมูลสำรองที่เลือกเพื่อตรวจสอบโดยไม่เปลี่ยนแปลงบันทึกประจำวัน';
+
+  @override
+  String get backupImportCheck => 'ตรวจสอบไฟล์';
+
+  @override
+  String get backupImportPreview => 'ตัวอย่าง';
+
+  @override
+  String get backupImportDate => 'วันที่แก้ไขไฟล์';
+
+  @override
+  String get backupImportAttachments => 'ไฟล์แนบ';
+
+  @override
+  String get backupImportWarning =>
+      'การกู้คืนจะแทนที่บันทึกประจำวันปัจจุบันด้วยข้อมูลจากข้อมูลสำรอง การเปลี่ยนแปลงที่ไม่ได้อยู่ในข้อมูลสำรองจะสูญหาย';
+
+  @override
+  String get backupImportReadError =>
+      'เปิดไฟล์ไม่ได้ โปรดเลือกไฟล์สำรองรูปแบบ .denoti ที่คุณเข้าถึงได้';
+
+  @override
+  String get backupImportIncompatible =>
+      'Denoti เวอร์ชันนี้ไม่รองรับรูปแบบหรือโครงสร้างข้อมูลของข้อมูลสำรองนี้';
+
+  @override
+  String get backupImportTooLarge =>
+      'ไฟล์มีขนาดเกินขีดจำกัดที่อนุญาตสำหรับข้อมูลสำรอง';
+
+  @override
+  String get backupRestore => 'กู้คืนบันทึกประจำวัน…';
+
+  @override
+  String get backupRestoreConfirm => 'แทนที่บันทึกประจำวัน';
+
+  @override
+  String get backupRestoreHint =>
+      'ป้อนรหัสผ่านของข้อมูลสำรองนี้อีกครั้งเพื่อยืนยันการแทนที่ ระบบจะปิดการซิงค์บนอุปกรณ์นี้ หากเกิดข้อผิดพลาด ข้อมูลปัจจุบันจะยังอยู่ครบ';
+
+  @override
+  String get backupRestoreProgress => 'กำลังกู้คืนบันทึกประจำวัน…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'กู้คืนบันทึกประจำวันแล้ว การซิงค์บนอุปกรณ์นี้ปิดอยู่';
+
+  @override
+  String get backupRestoreError =>
+      'กู้คืนบันทึกประจำวันไม่สำเร็จ ข้อมูลปัจจุบันยังอยู่ครบ';
+
+  @override
+  String get backupRestorePasswordError =>
+      'รหัสผ่านของข้อมูลสำรองไม่ถูกต้อง โปรดลองอีกครั้ง';
+
+  @override
+  String get backupRestoreWarning =>
+      'ระบบจะนำการเปลี่ยนแปลงที่ยังไม่ได้ส่งออกจากคิว บันทึกที่กู้คืนจะอยู่ในอุปกรณ์นี้เท่านั้นจนกว่าคุณจะเปิดการซิงค์อีกครั้ง';
+
+  @override
+  String get backupRestoreAlarms => 'ระบบจะหยุดนาฬิกาปลุกที่กู้คืนไว้ชั่วคราว';
 
   @override
   String get start => 'เริ่มใช้งาน';

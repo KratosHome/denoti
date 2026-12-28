@@ -206,6 +206,45 @@ class StringsBn extends Strings {
   String get syncQueue => 'পৌঁছানোর অপেক্ষায়';
 
   @override
+  String get syncToSend => 'পাঠানোর অপেক্ষায়';
+
+  @override
+  String get syncOnServer => 'সার্ভারে আছে';
+
+  @override
+  String get syncNeedsChoice => 'সিদ্ধান্ত প্রয়োজন';
+
+  @override
+  String get syncCompare => 'সংস্করণ তুলনা করুন';
+
+  @override
+  String get syncDecideLater => 'পরে সিদ্ধান্ত নিন';
+
+  @override
+  String get syncOtherDevice => 'অন্য ডিভাইস';
+
+  @override
+  String get syncMergeManually => 'নিজে একত্র করুন';
+
+  @override
+  String get syncKeepBoth => 'দুটিই রাখুন';
+
+  @override
+  String get syncPreview => 'প্রাকদর্শন';
+
+  @override
+  String get syncOriginal => 'মূল';
+
+  @override
+  String get syncCopy => 'অনুলিপি';
+
+  @override
+  String get syncLinks => 'লিঙ্ক';
+
+  @override
+  String get syncNoLinks => 'কোনো লিঙ্ক নেই';
+
+  @override
   String get syncChoose => 'এই সংস্করণটি রাখুন';
 
   @override
@@ -432,7 +471,7 @@ class StringsBn extends Strings {
 
   @override
   String get backupIntro =>
-      'ডায়েরির এনক্রিপ্ট করা ব্যাকআপ শুধু এই ডিভাইসেই থাকে। সাইন ইন না করেই এটি যাচাই করতে পারবেন। এতে আপনার লেখা বদলাবে না।';
+      'ব্যাকআপে আপনার ডায়েরির লেখা, ভয়েস নোট ও আঁকা ছবি থাকে। সাইন ইন না করেই ব্যাকআপ তৈরি ও যাচাই করতে পারেন।';
 
   @override
   String get backupPasswordHint =>
@@ -469,6 +508,92 @@ class StringsBn extends Strings {
   @override
   String get backupTooLarge =>
       'ডায়েরিটি এত বড় যে এই ডিভাইসে এর ব্যাকআপ তৈরি করা যাচ্ছে না।';
+
+  @override
+  String get backupExport => 'ফাইল সংরক্ষণ করুন…';
+
+  @override
+  String get backupExportHint =>
+      'ব্যাকআপ তৈরির সময় আপনার তথ্য যেমন ছিল, ফাইলেও তেমনই থাকবে। ফাইলটি খুলতে ওই ব্যাকআপের পাসওয়ার্ড লাগবে।';
+
+  @override
+  String get backupExportSuccess => 'এনক্রিপ্ট করা ফাইলটি সংরক্ষণ করা হয়েছে।';
+
+  @override
+  String get backupExportError =>
+      'ফাইলটি সংরক্ষণ করা যায়নি। কতটা জায়গা খালি আছে তা দেখুন বা অন্য ফোল্ডার বেছে নিন।';
+
+  @override
+  String get backupExportStale =>
+      'স্থানীয় ব্যাকআপটি বদলে গেছে বা পাওয়া যাচ্ছে না। রিফ্রেশ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get backupImport => 'ফাইল থেকে পুনরুদ্ধার করুন…';
+
+  @override
+  String get backupImportHint =>
+      'ডায়েরিতে কোনো পরিবর্তন না করে নির্বাচিত ব্যাকআপটি যাচাই করতে সেটির পাসওয়ার্ড দিন।';
+
+  @override
+  String get backupImportCheck => 'ফাইল যাচাই করুন';
+
+  @override
+  String get backupImportPreview => 'পূর্বরূপ';
+
+  @override
+  String get backupImportDate => 'ফাইল পরিবর্তনের তারিখ';
+
+  @override
+  String get backupImportAttachments => 'সংযুক্তি';
+
+  @override
+  String get backupImportWarning =>
+      'পুনরুদ্ধার করলে ব্যাকআপের ডেটা আপনার বর্তমান ডায়েরির জায়গা নেবে। ব্যাকআপে নেই এমন সব পরিবর্তন হারিয়ে যাবে।';
+
+  @override
+  String get backupImportReadError =>
+      'ফাইলটি খোলা যায়নি। আপনার অ্যাক্সেস আছে এমন একটি .denoti ব্যাকআপ বেছে নিন।';
+
+  @override
+  String get backupImportIncompatible =>
+      'Denoti-এর এই সংস্করণটি এই ব্যাকআপের ফরম্যাট বা ডেটার গঠন সমর্থন করে না।';
+
+  @override
+  String get backupImportTooLarge =>
+      'ফাইলটি ব্যাকআপের জন্য অনুমোদিত সর্বোচ্চ আকারের চেয়ে বড়।';
+
+  @override
+  String get backupRestore => 'ডায়েরি পুনরুদ্ধার করুন…';
+
+  @override
+  String get backupRestoreConfirm => 'ডায়েরি প্রতিস্থাপন করুন';
+
+  @override
+  String get backupRestoreHint =>
+      'প্রতিস্থাপন নিশ্চিত করতে এই ব্যাকআপের পাসওয়ার্ড আবার দিন। এই ডিভাইসে সিঙ্ক বন্ধ হয়ে যাবে। কোনো সমস্যা হলে আপনার বর্তমান ডেটা অক্ষত থাকবে।';
+
+  @override
+  String get backupRestoreProgress => 'ডায়েরি পুনরুদ্ধার করা হচ্ছে…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'ডায়েরি পুনরুদ্ধার করা হয়েছে। এই ডিভাইসে সিঙ্ক বন্ধ আছে।';
+
+  @override
+  String get backupRestoreError =>
+      'ডায়েরি পুনরুদ্ধার করা যায়নি। আপনার বর্তমান ডেটা অক্ষত আছে।';
+
+  @override
+  String get backupRestorePasswordError =>
+      'ব্যাকআপের পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।';
+
+  @override
+  String get backupRestoreWarning =>
+      'এখনও পাঠানো হয়নি এমন পরিবর্তনগুলো অপেক্ষার তালিকা থেকে সরিয়ে দেওয়া হবে। আপনি আবার সিঙ্ক চালু না করা পর্যন্ত পুনরুদ্ধার করা লেখাগুলো এই ডিভাইসেই থাকবে।';
+
+  @override
+  String get backupRestoreAlarms =>
+      'পুনরুদ্ধার করা অ্যালার্মগুলো সাময়িকভাবে বন্ধ থাকবে।';
 
   @override
   String get start => 'শুরু করুন';

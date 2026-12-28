@@ -11,6 +11,14 @@ class _ReminderSync extends Fake implements JournalSync {
   @override
   int get pendingCount => 0;
   @override
+  SyncDeliveryStats get deliveryStats => (
+    pending: pendingCount,
+    queued: 0,
+    expiresAt: null,
+    lastExchangeAt: null,
+    recovering: false,
+  );
+  @override
   String get deviceId => 'local';
   @override
   List<SyncConflict> conflicts = [];

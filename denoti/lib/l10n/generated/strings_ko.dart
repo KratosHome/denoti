@@ -193,6 +193,45 @@ class StringsKo extends Strings {
   String get syncQueue => '전송 대기 중';
 
   @override
+  String get syncToSend => '전송 대기 중';
+
+  @override
+  String get syncOnServer => '서버에 있음';
+
+  @override
+  String get syncNeedsChoice => '선택 필요';
+
+  @override
+  String get syncCompare => '버전 비교';
+
+  @override
+  String get syncDecideLater => '나중에 결정';
+
+  @override
+  String get syncOtherDevice => '다른 기기';
+
+  @override
+  String get syncMergeManually => '직접 병합';
+
+  @override
+  String get syncKeepBoth => '둘 다 유지';
+
+  @override
+  String get syncPreview => '미리보기';
+
+  @override
+  String get syncOriginal => '원본';
+
+  @override
+  String get syncCopy => '사본';
+
+  @override
+  String get syncLinks => '연결';
+
+  @override
+  String get syncNoLinks => '연결 없음';
+
+  @override
   String get syncChoose => '이 버전 유지';
 
   @override
@@ -413,7 +452,7 @@ class StringsKo extends Strings {
 
   @override
   String get backupIntro =>
-      '암호화된 일기 백업은 이 기기에만 저장돼요. 로그인하지 않고도 백업을 확인할 수 있으며 일기 내용은 바뀌지 않아요.';
+      '백업에는 일기, 음성 메모와 그림이 포함돼요. 로그인하지 않고도 백업을 만들고 확인할 수 있어요.';
 
   @override
   String get backupPasswordHint =>
@@ -445,6 +484,86 @@ class StringsKo extends Strings {
 
   @override
   String get backupTooLarge => '일기 용량이 너무 커서 이 기기에 백업을 만들 수 없어요.';
+
+  @override
+  String get backupExport => '파일 저장…';
+
+  @override
+  String get backupExportHint =>
+      '파일에는 백업을 만들 당시의 데이터가 저장돼요. 파일을 열려면 해당 백업의 비밀번호가 필요해요.';
+
+  @override
+  String get backupExportSuccess => '암호화된 파일을 저장했어요.';
+
+  @override
+  String get backupExportError => '파일을 저장할 수 없어요. 여유 공간을 확인하거나 다른 폴더를 선택하세요.';
+
+  @override
+  String get backupExportStale =>
+      '이 기기의 백업이 변경되었거나 사용할 수 없어요. 새로고침하고 다시 시도하세요.';
+
+  @override
+  String get backupImport => '파일에서 복원…';
+
+  @override
+  String get backupImportHint =>
+      '선택한 백업의 비밀번호를 입력하세요. 일기 내용을 변경하지 않고 백업을 확인할 수 있어요.';
+
+  @override
+  String get backupImportCheck => '파일 확인';
+
+  @override
+  String get backupImportPreview => '미리보기';
+
+  @override
+  String get backupImportDate => '파일 수정일';
+
+  @override
+  String get backupImportAttachments => '첨부 파일';
+
+  @override
+  String get backupImportWarning =>
+      '복원하면 현재 일기가 백업의 데이터로 대체돼요. 백업에 포함되지 않은 변경 사항은 모두 사라져요.';
+
+  @override
+  String get backupImportReadError =>
+      '파일을 열 수 없어요. 접근할 수 있는 .denoti 형식의 백업을 선택하세요.';
+
+  @override
+  String get backupImportIncompatible =>
+      '이 버전의 Denoti에서는 이 백업의 형식 또는 데이터 구조를 지원하지 않아요.';
+
+  @override
+  String get backupImportTooLarge => '파일이 백업의 최대 허용 크기를 초과했어요.';
+
+  @override
+  String get backupRestore => '일기 복원…';
+
+  @override
+  String get backupRestoreConfirm => '일기 교체';
+
+  @override
+  String get backupRestoreHint =>
+      '일기 교체를 확인하려면 이 백업의 비밀번호를 다시 입력하세요. 이 기기에서 동기화가 꺼져요. 오류가 발생해도 현재 데이터는 유지돼요.';
+
+  @override
+  String get backupRestoreProgress => '일기 복원 중…';
+
+  @override
+  String get backupRestoreSuccess => '일기를 복원했어요. 이 기기에서 동기화가 꺼졌어요.';
+
+  @override
+  String get backupRestoreError => '일기를 복원하지 못했어요. 현재 데이터는 그대로 유지돼요.';
+
+  @override
+  String get backupRestorePasswordError => '백업 비밀번호가 올바르지 않아요. 다시 시도하세요.';
+
+  @override
+  String get backupRestoreWarning =>
+      '아직 보내지 않은 변경 사항은 전송 대기열에서 삭제돼요. 동기화를 다시 켤 때까지 복원한 일기는 이 기기에만 남아요.';
+
+  @override
+  String get backupRestoreAlarms => '복원된 알람은 일시 정지돼요.';
 
   @override
   String get start => '시작하기';

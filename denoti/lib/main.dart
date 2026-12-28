@@ -23,6 +23,7 @@ import 'ui/languages.dart';
 import 'ui/native_services.dart';
 import 'ui/protection.dart' as security;
 import 'ui/protection_gate.dart';
+import 'ui/protection_page.dart' show JournalRestoreHost;
 import 'ui/timer_commands.dart';
 import 'welcome_page.dart';
 
@@ -44,9 +45,8 @@ Future<void> main() async {
   runApp(const Denoti.bootstrap());
 }
 
-class JournalOpening extends StatelessWidget {
-  const JournalOpening({super.key, required this.failed, required this.retry});
-  final bool failed;
+class JournalOpenError extends StatelessWidget {
+  const JournalOpenError({super.key, required this.retry});
   final VoidCallback retry;
 
   @override
@@ -54,19 +54,17 @@ class JournalOpening extends StatelessWidget {
     final s = Strings.of(context);
     return Scaffold(
       body: Center(
-        child: failed
-            ? Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(s.readError, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
-                    FilledButton(onPressed: retry, child: Text(s.retry)),
-                  ],
-                ),
-              )
-            : const JournalLoading(),
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(s.readError, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: retry, child: Text(s.retry)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -75,7 +73,7 @@ class JournalOpening extends StatelessWidget {
 class _Application extends StatelessWidget {
   const _Application({
     required this.home,
-    required this.loading,
+    required this.loadingKey,
     required this.material,
     this.language,
     this.store,
@@ -84,7 +82,7 @@ class _Application extends StatelessWidget {
   final bool guarded;
   final JournalStore? store;
   final Widget home;
-  final Widget loading;
+  final Key loadingKey;
   final ThemeData material;
   final String? language;
 
@@ -109,8 +107,17 @@ class _Application extends StatelessWidget {
       builder: (context, child) {
         Widget page = child!;
         if (guarded) {
-          page = ProtectionGate(loading: loading, child: page);
-          if (hasAppleServices) page = AlarmHost(store: store, child: page);
+          Widget protect(Widget body) =>
+              ProtectionGate(loadingKey: loadingKey, child: body);
+          page = hasAppleServices
+              ? JournalRestoreHost(
+                  store: store,
+                  builder: (restore) => AlarmHost(
+                    store: restore == null ? store : null,
+                    child: protect(restore ?? child),
+                  ),
+                )
+              : protect(page);
         }
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: palette.light
@@ -295,7 +302,7 @@ class Denoti extends StatefulWidget {
 
 class _DenotiState extends State<Denoti> {
   // Move the same animation from the initial route to the protection gate.
-  final _loading = JournalLoading(key: GlobalKey());
+  final _loadingKey = GlobalKey();
   JournalStore? _store;
   security.StartupStatus? _status;
   security.ProtectionController? _protection;
@@ -404,9 +411,8 @@ class _DenotiState extends State<Denoti> {
   Widget _home() {
     final store = _store;
     if (store == null) {
-      if (!_failed) return _loading;
-      return JournalOpening(
-        failed: true,
+      if (!_failed) return JournalTransition(key: _loadingKey);
+      return JournalOpenError(
         retry: () {
           if (_failed) _open();
         },
@@ -474,7 +480,7 @@ class _DenotiState extends State<Denoti> {
               onChange: (value) => store!.setLanguage(value),
               syncEnabled: _syncPreferences,
               child: _Application(
-                loading: _loading,
+                loadingKey: _loadingKey,
                 guarded: _protection != null,
                 material: _material,
                 language: _language,

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { once } from 'node:events';
+import { EventEmitter, once } from 'node:events';
+import type { Socket } from 'node:net';
 import { test, type TestContext } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 import { WebSocket } from 'ws';
 import { buildApp } from '../src/app.js';
 import type { Principal, TrustStore } from '../src/store.js';
@@ -89,8 +91,23 @@ async function suite(t: TestContext, roster?: TrustStore['trustDevices']) {
   const sockets = new Set<WebSocket>();
   t.after(async () => {
     for (const ws of sockets) ws.terminate();
+    // Injected streams have no TCP peer to finish a closing handshake.
+    for (const ws of app.websocketServer.clients) ws.terminate();
     await app.close();
   });
+  async function queued(n: number) {
+    await app.ready();
+    const frames: unknown[] = [];
+    const ws = await app.injectWS('/v2/sync', {
+      headers: bearer(n), socket: { remoteAddress: '127.0.0.1' } as Socket,
+    }, {
+      onInit(socket) {
+        socket.on('message', bytes => frames.push(JSON.parse(bytes.toString())));
+      },
+    });
+    sockets.add(ws);
+    return { ws, frames };
+  }
   function socket(base: string, account: number) {
     const ws = new WebSocket(base.replace('http:', 'ws:') + '/v1/sync', { headers: bearer(account) });
     sockets.add(ws);
@@ -100,8 +117,98 @@ async function suite(t: TestContext, roster?: TrustStore['trustDevices']) {
     app.inject({ method: 'POST', url, payload, headers });
   const del = (url: string, headers: Record<string, string> = bearer(1)) =>
     app.inject({ method: 'DELETE', url, headers });
-  return { app, calls, post, del, socket };
+  return { app, calls, post, del, socket, queued, store };
 }
+
+test('logout closes a concurrently rotated device before a pending queue read can deliver',
+  { timeout: 5000 }, async t => {
+    const { store, post, del, queued } = await suite(t);
+    assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+    const peer = await queued(2);
+    const unrelated = await queued(3);
+    const gate = new EventEmitter();
+    const started = once(gate, 'logout');
+    store.revoke = async auth => {
+      gate.emit('logout', auth);
+      await once(gate, 'commit');
+    };
+    const logout = Promise.resolve(del('/v1/session'));
+    assert.deepEqual(await started, [phone]);
+    assert.equal((await post(rotate, { refreshToken }, {})).statusCode, 200);
+    const reading = once(gate, 'read');
+    store.pendingSenders = async () => [mac.deviceId];
+    store.nextChange = async () => {
+      gate.emit('read');
+      await once(gate, 'release');
+      return { operationId: randomUUID(), ciphertext: Buffer.alloc(48, 1) };
+    };
+    const renewed = await queued(6);
+    await reading;
+    gate.emit('commit');
+    assert.equal((await logout).statusCode, 204);
+    gate.emit('release');
+    await setImmediate();
+    assert.deepEqual(renewed.frames, [
+      { type: 'ready', deviceId: phone.deviceId, onlineDeviceIds: [mac.deviceId] },
+    ]);
+    assert.notEqual(renewed.ws.readyState, WebSocket.OPEN);
+    assert.deepEqual(peer.frames.at(-1), { type: 'presence', deviceId: phone.deviceId, online: false });
+    assert.equal(peer.ws.readyState, WebSocket.OPEN);
+    assert.equal(unrelated.ws.readyState, WebSocket.OPEN);
+  });
+
+test('ACK remains recoverable after sender rotation until the new socket settles it',
+  { timeout: 5000 }, async t => {
+    const { store, post, queued } = await suite(t);
+    assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+    const operationId = randomUUID();
+    const ciphertext = Buffer.alloc(48, 1);
+    const ack = Buffer.alloc(28, 2);
+    let receipt: Buffer | undefined;
+    store.pendingSenders = async auth => auth === mac ? [phone.deviceId] : [];
+    store.nextChange = async () => receipt ? null : { operationId, ciphertext };
+    store.acknowledge = async (auth, from, id, bytes) => {
+      if (auth !== mac || from !== phone.deviceId || id !== operationId) return false;
+      receipt = bytes;
+      return true;
+    };
+    store.enqueue = async (auth, to, id, bytes) =>
+      auth.sessionId === grant.sessionId && to === mac.deviceId && id === operationId &&
+      bytes.equals(ciphertext) && receipt ? { type: 'ack', ciphertext: receipt } : null;
+    store.settle = async (auth, to, id) => {
+      if (auth.sessionId !== grant.sessionId || to !== mac.deviceId || id !== operationId) return false;
+      receipt = undefined;
+      return true;
+    };
+
+    const old = await queued(1);
+    const recipient = await queued(2);
+    assert.equal((await post(rotate, { refreshToken }, {})).statusCode, 200);
+    await setImmediate();
+    assert.notEqual(old.ws.readyState, WebSocket.OPEN);
+    assert.equal(recipient.ws.readyState, WebSocket.OPEN);
+    assert.deepEqual(recipient.frames[1], {
+      type: 'change', from: phone.deviceId, operationId, ciphertext: ciphertext.toString('base64'),
+    });
+    recipient.ws.send(JSON.stringify({
+      type: 'ack', to: phone.deviceId, operationId, ciphertext: ack.toString('base64'),
+    }));
+    await setImmediate();
+    assert.deepEqual(receipt, ack);
+    await assert.rejects(queued(1), /Unexpected server response: 401/);
+    const sender = await queued(6);
+    const route = { to: mac.deviceId, operationId };
+    sender.ws.send(JSON.stringify({ type: 'change', ...route, ciphertext: ciphertext.toString('base64') }));
+    await setImmediate();
+    assert.deepEqual(sender.frames.at(-1), {
+      type: 'ack', from: mac.deviceId, operationId, ciphertext: ack.toString('base64'),
+    });
+    assert.deepEqual(receipt, ack);
+    sender.ws.send(JSON.stringify({ type: 'settled', ...route, confirm: true }));
+    await setImmediate();
+    assert.deepEqual(sender.frames.at(-1), { type: 'cleared', deviceId: mac.deviceId, operationId });
+    assert.equal(receipt, undefined);
+  });
 
 test('trust routes require native bearer requests and reject unrecognized request data', async t => {
   const { app, post, del, calls } = await suite(t);

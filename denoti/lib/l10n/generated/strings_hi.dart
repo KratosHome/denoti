@@ -208,6 +208,45 @@ class StringsHi extends Strings {
   String get syncQueue => 'डिलीवरी का इंतज़ार है';
 
   @override
+  String get syncToSend => 'भेजने की प्रतीक्षा में';
+
+  @override
+  String get syncOnServer => 'सर्वर पर';
+
+  @override
+  String get syncNeedsChoice => 'चुनना ज़रूरी है';
+
+  @override
+  String get syncCompare => 'संस्करणों की तुलना करें';
+
+  @override
+  String get syncDecideLater => 'बाद में तय करें';
+
+  @override
+  String get syncOtherDevice => 'दूसरा डिवाइस';
+
+  @override
+  String get syncMergeManually => 'मैन्युअल रूप से मिलाएँ';
+
+  @override
+  String get syncKeepBoth => 'दोनों रखें';
+
+  @override
+  String get syncPreview => 'पूर्वावलोकन';
+
+  @override
+  String get syncOriginal => 'मूल';
+
+  @override
+  String get syncCopy => 'कॉपी';
+
+  @override
+  String get syncLinks => 'लिंक';
+
+  @override
+  String get syncNoLinks => 'कोई लिंक नहीं';
+
+  @override
   String get syncChoose => 'यह वर्शन रखें';
 
   @override
@@ -433,7 +472,7 @@ class StringsHi extends Strings {
 
   @override
   String get backupIntro =>
-      'आपकी डायरी का एन्क्रिप्ट किया गया बैकअप सिर्फ़ इस डिवाइस पर रहता है। आप साइन इन किए बिना इसकी जाँच कर सकते हैं। इससे आपकी प्रविष्टियाँ नहीं बदलतीं।';
+      'बैकअप में आपकी डायरी की प्रविष्टियाँ, वॉइस नोट और चित्र शामिल हैं। आप साइन इन किए बिना बैकअप बना सकते हैं और उसकी जाँच कर सकते हैं।';
 
   @override
   String get backupPasswordHint =>
@@ -471,6 +510,91 @@ class StringsHi extends Strings {
   @override
   String get backupTooLarge =>
       'डायरी का आकार इतना बड़ा है कि इस डिवाइस पर इसका बैकअप नहीं बनाया जा सकता।';
+
+  @override
+  String get backupExport => 'फ़ाइल सेव करें…';
+
+  @override
+  String get backupExportHint =>
+      'फ़ाइल में आपका डेटा वैसा ही होगा जैसा बैकअप बनाते समय था। फ़ाइल खोलने के लिए उस बैकअप का पासवर्ड चाहिए।';
+
+  @override
+  String get backupExportSuccess => 'एन्क्रिप्ट की गई फ़ाइल सेव हो गई।';
+
+  @override
+  String get backupExportError =>
+      'फ़ाइल सेव नहीं हो सकी। खाली जगह की जाँच करें या कोई दूसरा फ़ोल्डर चुनें।';
+
+  @override
+  String get backupExportStale =>
+      'लोकल बैकअप बदल गया है या उपलब्ध नहीं है। रीफ़्रेश करके फिर कोशिश करें।';
+
+  @override
+  String get backupImport => 'फ़ाइल से डेटा वापस लाएँ…';
+
+  @override
+  String get backupImportHint =>
+      'डायरी में कोई बदलाव किए बिना चुने हुए बैकअप की जाँच करने के लिए उसका पासवर्ड डालें।';
+
+  @override
+  String get backupImportCheck => 'फ़ाइल जाँचें';
+
+  @override
+  String get backupImportPreview => 'झलक';
+
+  @override
+  String get backupImportDate => 'फ़ाइल में बदलाव की तारीख';
+
+  @override
+  String get backupImportAttachments => 'अटैचमेंट';
+
+  @override
+  String get backupImportWarning =>
+      'डेटा वापस लाने पर बैकअप का डेटा आपकी मौजूदा डायरी की जगह ले लेगा। जो बदलाव बैकअप में नहीं हैं, वे खो जाएँगे।';
+
+  @override
+  String get backupImportReadError =>
+      'फ़ाइल नहीं खुल सकी। ऐसी .denoti बैकअप फ़ाइल चुनें जिसे आप खोल सकते हैं।';
+
+  @override
+  String get backupImportIncompatible =>
+      'Denoti का यह वर्शन इस बैकअप के फ़ॉर्मैट या डेटा की संरचना का समर्थन नहीं करता।';
+
+  @override
+  String get backupImportTooLarge =>
+      'फ़ाइल का आकार बैकअप के लिए तय सीमा से ज़्यादा है।';
+
+  @override
+  String get backupRestore => 'डायरी वापस लाएँ…';
+
+  @override
+  String get backupRestoreConfirm => 'डायरी बदलें';
+
+  @override
+  String get backupRestoreHint =>
+      'डायरी बदलने की पुष्टि के लिए इस बैकअप का पासवर्ड फिर से डालें। इस डिवाइस पर सिंक बंद हो जाएगा। कोई गड़बड़ी होने पर आपका मौजूदा डेटा सुरक्षित रहेगा।';
+
+  @override
+  String get backupRestoreProgress => 'डायरी वापस लाई जा रही है…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'डायरी वापस आ गई है। इस डिवाइस पर सिंक बंद है।';
+
+  @override
+  String get backupRestoreError =>
+      'डायरी वापस नहीं लाई जा सकी। आपका मौजूदा डेटा सुरक्षित है।';
+
+  @override
+  String get backupRestorePasswordError =>
+      'बैकअप का पासवर्ड गलत है। फिर से कोशिश करें।';
+
+  @override
+  String get backupRestoreWarning =>
+      'जो बदलाव अभी तक नहीं भेजे गए हैं, उन्हें कतार से हटा दिया जाएगा। जब तक आप दोबारा सिंक चालू नहीं करेंगे, वापस लाई गई एंट्रियाँ इसी डिवाइस पर रहेंगी।';
+
+  @override
+  String get backupRestoreAlarms => 'वापस लाए गए अलार्म रोक दिए जाएँगे।';
 
   @override
   String get start => 'शुरू करें';

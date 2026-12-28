@@ -205,6 +205,45 @@ class StringsId extends Strings {
   String get syncQueue => 'Menunggu pengiriman';
 
   @override
+  String get syncToSend => 'Menunggu dikirim';
+
+  @override
+  String get syncOnServer => 'Di server';
+
+  @override
+  String get syncNeedsChoice => 'Perlu keputusan';
+
+  @override
+  String get syncCompare => 'Bandingkan versi';
+
+  @override
+  String get syncDecideLater => 'Putuskan nanti';
+
+  @override
+  String get syncOtherDevice => 'Perangkat lain';
+
+  @override
+  String get syncMergeManually => 'Gabungkan manual';
+
+  @override
+  String get syncKeepBoth => 'Simpan keduanya';
+
+  @override
+  String get syncPreview => 'Pratinjau';
+
+  @override
+  String get syncOriginal => 'Asli';
+
+  @override
+  String get syncCopy => 'Salinan';
+
+  @override
+  String get syncLinks => 'Tautan';
+
+  @override
+  String get syncNoLinks => 'Tanpa tautan';
+
+  @override
   String get syncChoose => 'Gunakan versi ini';
 
   @override
@@ -434,7 +473,7 @@ class StringsId extends Strings {
 
   @override
   String get backupIntro =>
-      'Cadangan terenkripsi jurnalmu hanya disimpan di perangkat ini. Kamu bisa memeriksanya tanpa masuk ke akun atau mengubah catatanmu.';
+      'Cadangan berisi entri jurnal, catatan suara, dan gambar. Kamu bisa membuat dan memeriksanya tanpa masuk ke akun.';
 
   @override
   String get backupPasswordHint =>
@@ -471,6 +510,91 @@ class StringsId extends Strings {
   @override
   String get backupTooLarge =>
       'Jurnalmu terlalu besar untuk dicadangkan di perangkat ini.';
+
+  @override
+  String get backupExport => 'Simpan file…';
+
+  @override
+  String get backupExportHint =>
+      'File akan berisi datamu saat cadangan dibuat. Kamu perlu kata sandi cadangan itu untuk membuka file.';
+
+  @override
+  String get backupExportSuccess => 'File terenkripsi berhasil disimpan.';
+
+  @override
+  String get backupExportError =>
+      'File tidak dapat disimpan. Periksa ruang penyimpanan yang tersedia atau pilih folder lain.';
+
+  @override
+  String get backupExportStale =>
+      'Cadangan lokal telah berubah atau tidak tersedia. Muat ulang dan coba lagi.';
+
+  @override
+  String get backupImport => 'Pulihkan dari file…';
+
+  @override
+  String get backupImportHint =>
+      'Masukkan kata sandi cadangan yang dipilih untuk memeriksanya tanpa mengubah jurnalmu.';
+
+  @override
+  String get backupImportCheck => 'Periksa file';
+
+  @override
+  String get backupImportPreview => 'Pratinjau';
+
+  @override
+  String get backupImportDate => 'Tanggal perubahan file';
+
+  @override
+  String get backupImportAttachments => 'Lampiran';
+
+  @override
+  String get backupImportWarning =>
+      'Pemulihan akan mengganti jurnalmu saat ini dengan data dari cadangan. Semua perubahan yang tidak ada dalam cadangan akan hilang.';
+
+  @override
+  String get backupImportReadError =>
+      'File tidak dapat dibuka. Pilih cadangan berformat .denoti yang bisa kamu akses.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Versi Denoti ini tidak mendukung format atau struktur data cadangan ini.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Ukuran file melebihi batas maksimum untuk cadangan.';
+
+  @override
+  String get backupRestore => 'Pulihkan jurnal…';
+
+  @override
+  String get backupRestoreConfirm => 'Ganti jurnal';
+
+  @override
+  String get backupRestoreHint =>
+      'Masukkan lagi kata sandi cadangan ini untuk mengonfirmasi penggantian. Sinkronisasi di perangkat ini akan dinonaktifkan. Jika terjadi kesalahan, data saat ini akan tetap utuh.';
+
+  @override
+  String get backupRestoreProgress => 'Memulihkan jurnal…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Jurnal dipulihkan. Sinkronisasi di perangkat ini nonaktif.';
+
+  @override
+  String get backupRestoreError =>
+      'Jurnal tidak dapat dipulihkan. Datamu saat ini tetap utuh.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Kata sandi cadangan salah. Coba lagi.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Perubahan yang belum terkirim akan dihapus dari antrean. Entri yang dipulihkan akan tetap di perangkat ini hingga kamu mengaktifkan kembali sinkronisasi.';
+
+  @override
+  String get backupRestoreAlarms => 'Alarm yang dipulihkan akan dijeda.';
 
   @override
   String get start => 'Mulai';

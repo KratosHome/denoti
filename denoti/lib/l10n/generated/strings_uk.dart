@@ -205,6 +205,45 @@ class StringsUk extends Strings {
   String get syncQueue => 'Очікують доставки';
 
   @override
+  String get syncToSend => 'Очікують надсилання';
+
+  @override
+  String get syncOnServer => 'На сервері';
+
+  @override
+  String get syncNeedsChoice => 'Потрібен вибір';
+
+  @override
+  String get syncCompare => 'Порівняти версії';
+
+  @override
+  String get syncDecideLater => 'Вирішити пізніше';
+
+  @override
+  String get syncOtherDevice => 'Інший пристрій';
+
+  @override
+  String get syncMergeManually => 'Об’єднати вручну';
+
+  @override
+  String get syncKeepBoth => 'Зберегти обидві';
+
+  @override
+  String get syncPreview => 'Попередній перегляд';
+
+  @override
+  String get syncOriginal => 'Оригінал';
+
+  @override
+  String get syncCopy => 'Копія';
+
+  @override
+  String get syncLinks => 'Прив’язки';
+
+  @override
+  String get syncNoLinks => 'Без прив’язок';
+
+  @override
   String get syncChoose => 'Залишити цю версію';
 
   @override
@@ -433,7 +472,7 @@ class StringsUk extends Strings {
 
   @override
   String get backupIntro =>
-      'Зашифрована копія щоденника зберігається лише на цьому пристрої. Її перевірка не змінює записи й не потребує входу в акаунт.';
+      'Копія містить записи щоденника, голосові записи й малюнки. Створити й перевірити її можна без входу в акаунт.';
 
   @override
   String get backupPasswordHint =>
@@ -470,6 +509,91 @@ class StringsUk extends Strings {
   @override
   String get backupTooLarge =>
       'Щоденник завеликий для створення копії на цьому пристрої.';
+
+  @override
+  String get backupExport => 'Зберегти файл…';
+
+  @override
+  String get backupExportHint =>
+      'Файл міститиме дані на момент створення копії. Щоб відкрити його, потрібен пароль цієї копії.';
+
+  @override
+  String get backupExportSuccess => 'Зашифрований файл збережено.';
+
+  @override
+  String get backupExportError =>
+      'Не вдалося зберегти файл. Перевір вільне місце або вибери іншу папку.';
+
+  @override
+  String get backupExportStale =>
+      'Локальна копія змінилася або недоступна. Онови дані й спробуй ще раз.';
+
+  @override
+  String get backupImport => 'Відновити з файлу…';
+
+  @override
+  String get backupImportHint =>
+      'Введи пароль вибраної копії, щоб перевірити її без змін у щоденнику.';
+
+  @override
+  String get backupImportCheck => 'Перевірити файл';
+
+  @override
+  String get backupImportPreview => 'Попередній перегляд';
+
+  @override
+  String get backupImportDate => 'Дата зміни файлу';
+
+  @override
+  String get backupImportAttachments => 'Вкладення';
+
+  @override
+  String get backupImportWarning =>
+      'Відновлення замінить поточний щоденник даними з копії. Зміни, яких у ній немає, буде втрачено.';
+
+  @override
+  String get backupImportReadError =>
+      'Не вдалося відкрити файл. Вибери доступну копію у форматі .denoti.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Ця версія Denoti не підтримує формат або структуру даних цієї копії.';
+
+  @override
+  String get backupImportTooLarge => 'Файл перевищує допустимий розмір копії.';
+
+  @override
+  String get backupRestore => 'Відновити щоденник…';
+
+  @override
+  String get backupRestoreConfirm => 'Замінити щоденник';
+
+  @override
+  String get backupRestoreHint =>
+      'Введи пароль цієї копії ще раз, щоб підтвердити заміну. Обмін вимкнеться на цьому пристрої. У разі помилки поточні дані збережуться.';
+
+  @override
+  String get backupRestoreProgress => 'Відновлюємо щоденник…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Щоденник відновлено. Обмін на цьому пристрої вимкнено.';
+
+  @override
+  String get backupRestoreError =>
+      'Не вдалося відновити щоденник. Поточні дані збережено.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Неправильний пароль копії. Спробуй ще раз.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Невідправлені зміни буде видалено з черги. Відновлені записи залишаться на цьому пристрої, доки ти сам не ввімкнеш обмін.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Відновлені будильники буде поставлено на паузу.';
 
   @override
   String get start => 'Почати';

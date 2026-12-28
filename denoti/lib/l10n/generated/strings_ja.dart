@@ -195,6 +195,45 @@ class StringsJa extends Strings {
   String get syncQueue => '配信待ち';
 
   @override
+  String get syncToSend => '送信待ち';
+
+  @override
+  String get syncOnServer => 'サーバー上';
+
+  @override
+  String get syncNeedsChoice => '選択が必要';
+
+  @override
+  String get syncCompare => 'バージョンを比較';
+
+  @override
+  String get syncDecideLater => '後で決める';
+
+  @override
+  String get syncOtherDevice => '別のデバイス';
+
+  @override
+  String get syncMergeManually => '手動で統合';
+
+  @override
+  String get syncKeepBoth => '両方を残す';
+
+  @override
+  String get syncPreview => 'プレビュー';
+
+  @override
+  String get syncOriginal => 'オリジナル';
+
+  @override
+  String get syncCopy => 'コピー';
+
+  @override
+  String get syncLinks => 'リンク';
+
+  @override
+  String get syncNoLinks => 'リンクなし';
+
+  @override
   String get syncChoose => 'このバージョンを残す';
 
   @override
@@ -414,8 +453,7 @@ class StringsJa extends Strings {
   String get backupTitle => '暗号化されたバックアップ';
 
   @override
-  String get backupIntro =>
-      '暗号化された日記のバックアップはこのデバイスにのみ保存されます。ログインせずに検証でき、日記の内容は変わりません。';
+  String get backupIntro => 'バックアップには日記の記録、音声メモ、手描きの絵が含まれます。ログインせずに作成・検証できます。';
 
   @override
   String get backupPasswordHint =>
@@ -449,6 +487,86 @@ class StringsJa extends Strings {
 
   @override
   String get backupTooLarge => '日記のサイズが大きすぎるため、このデバイスではバックアップを作成できません。';
+
+  @override
+  String get backupExport => 'ファイルを保存…';
+
+  @override
+  String get backupExportHint =>
+      'ファイルにはバックアップ作成時点のデータが保存されます。開くには、そのバックアップのパスワードが必要です。';
+
+  @override
+  String get backupExportSuccess => '暗号化されたファイルを保存しました。';
+
+  @override
+  String get backupExportError => 'ファイルを保存できませんでした。空き容量を確認するか、別のフォルダを選んでください。';
+
+  @override
+  String get backupExportStale =>
+      'このデバイスのバックアップが変更されたか、利用できません。情報を更新してもう一度お試しください。';
+
+  @override
+  String get backupImport => 'ファイルから復元…';
+
+  @override
+  String get backupImportHint =>
+      '選択したバックアップのパスワードを入力してください。日記の内容を変更せずにバックアップを検証します。';
+
+  @override
+  String get backupImportCheck => 'ファイルを検証';
+
+  @override
+  String get backupImportPreview => 'プレビュー';
+
+  @override
+  String get backupImportDate => 'ファイルの更新日時';
+
+  @override
+  String get backupImportAttachments => '添付ファイル';
+
+  @override
+  String get backupImportWarning =>
+      '復元すると、現在の日記はバックアップのデータに置き換わります。バックアップに含まれない変更は失われます。';
+
+  @override
+  String get backupImportReadError =>
+      'ファイルを開けませんでした。アクセス可能な .denoti 形式のバックアップを選択してください。';
+
+  @override
+  String get backupImportIncompatible =>
+      'このバージョンのDenotiは、このバックアップの形式またはデータ構造に対応していません。';
+
+  @override
+  String get backupImportTooLarge => 'ファイルがバックアップの最大サイズを超えています。';
+
+  @override
+  String get backupRestore => '日記を復元…';
+
+  @override
+  String get backupRestoreConfirm => '日記を置き換える';
+
+  @override
+  String get backupRestoreHint =>
+      'このバックアップのパスワードをもう一度入力して、日記の置き換えを確定してください。このデバイスの同期はオフになります。エラーが発生しても現在のデータは保持されます。';
+
+  @override
+  String get backupRestoreProgress => '日記を復元中…';
+
+  @override
+  String get backupRestoreSuccess => '日記を復元しました。このデバイスの同期はオフです。';
+
+  @override
+  String get backupRestoreError => '日記を復元できませんでした。現在のデータは保持されています。';
+
+  @override
+  String get backupRestorePasswordError => 'バックアップのパスワードが違います。もう一度入力してください。';
+
+  @override
+  String get backupRestoreWarning =>
+      '未送信の変更は送信待ちの一覧から削除されます。復元した記録は、同期を再びオンにするまでこのデバイスにのみ保存されます。';
+
+  @override
+  String get backupRestoreAlarms => '復元したアラームは一時停止されます。';
 
   @override
   String get start => 'はじめる';

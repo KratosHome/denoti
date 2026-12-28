@@ -206,6 +206,45 @@ class StringsRu extends Strings {
   String get syncQueue => 'Ожидают доставки';
 
   @override
+  String get syncToSend => 'Ожидают отправки';
+
+  @override
+  String get syncOnServer => 'На сервере';
+
+  @override
+  String get syncNeedsChoice => 'Нужен выбор';
+
+  @override
+  String get syncCompare => 'Сравнить версии';
+
+  @override
+  String get syncDecideLater => 'Решить позже';
+
+  @override
+  String get syncOtherDevice => 'Другое устройство';
+
+  @override
+  String get syncMergeManually => 'Объединить вручную';
+
+  @override
+  String get syncKeepBoth => 'Сохранить обе';
+
+  @override
+  String get syncPreview => 'Предпросмотр';
+
+  @override
+  String get syncOriginal => 'Оригинал';
+
+  @override
+  String get syncCopy => 'Копия';
+
+  @override
+  String get syncLinks => 'Привязки';
+
+  @override
+  String get syncNoLinks => 'Без привязок';
+
+  @override
   String get syncChoose => 'Оставить эту версию';
 
   @override
@@ -434,7 +473,7 @@ class StringsRu extends Strings {
 
   @override
   String get backupIntro =>
-      'Зашифрованная копия дневника хранится только на этом устройстве. Её проверка не меняет записи и не требует входа в аккаунт.';
+      'В копию входят записи дневника, голосовые записи и рисунки. Создать и проверить её можно без входа в аккаунт.';
 
   @override
   String get backupPasswordHint =>
@@ -471,6 +510,91 @@ class StringsRu extends Strings {
   @override
   String get backupTooLarge =>
       'Дневник слишком большой для создания копии на этом устройстве.';
+
+  @override
+  String get backupExport => 'Сохранить файл…';
+
+  @override
+  String get backupExportHint =>
+      'В файле будут данные на момент создания копии. Чтобы открыть его, понадобится пароль этой копии.';
+
+  @override
+  String get backupExportSuccess => 'Зашифрованный файл сохранён.';
+
+  @override
+  String get backupExportError =>
+      'Не удалось сохранить файл. Проверь свободное место или выбери другую папку.';
+
+  @override
+  String get backupExportStale =>
+      'Локальная копия изменилась или недоступна. Обнови данные и попробуй ещё раз.';
+
+  @override
+  String get backupImport => 'Восстановить из файла…';
+
+  @override
+  String get backupImportHint =>
+      'Введи пароль выбранной копии, чтобы проверить её без изменений в дневнике.';
+
+  @override
+  String get backupImportCheck => 'Проверить файл';
+
+  @override
+  String get backupImportPreview => 'Предпросмотр';
+
+  @override
+  String get backupImportDate => 'Дата изменения файла';
+
+  @override
+  String get backupImportAttachments => 'Вложения';
+
+  @override
+  String get backupImportWarning =>
+      'При восстановлении данные из копии заменят текущий дневник. Изменения, которых нет в копии, будут потеряны.';
+
+  @override
+  String get backupImportReadError =>
+      'Не удалось открыть файл. Выбери доступную копию в формате .denoti.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Эта версия Denoti не поддерживает формат или структуру данных этой копии.';
+
+  @override
+  String get backupImportTooLarge => 'Файл превышает допустимый размер копии.';
+
+  @override
+  String get backupRestore => 'Восстановить дневник…';
+
+  @override
+  String get backupRestoreConfirm => 'Заменить дневник';
+
+  @override
+  String get backupRestoreHint =>
+      'Введи пароль этой копии ещё раз, чтобы подтвердить замену. Обмен на этом устройстве отключится. В случае ошибки текущие данные сохранятся.';
+
+  @override
+  String get backupRestoreProgress => 'Восстанавливаем дневник…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Дневник восстановлен. Обмен на этом устройстве отключён.';
+
+  @override
+  String get backupRestoreError =>
+      'Не удалось восстановить дневник. Текущие данные сохранены.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Неверный пароль копии. Попробуй ещё раз.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Неотправленные изменения будут удалены из очереди. Восстановленные записи останутся на этом устройстве, пока ты сам не включишь обмен.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Восстановленные будильники будут поставлены на паузу.';
 
   @override
   String get start => 'Начать';

@@ -6,19 +6,24 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_record.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 const _profile = 'ace9b7c8-b68d-457d-9122-17248335568c';
 const _phone = 'e624381b-037e-435c-bacc-401ecf590970';
 const _mac = '086ce72b-28b9-43d5-a469-e2551168ac6d';
 
 class _Client {
-  _Client(this.id, String peer) {
+  _Client(this.id, String peer, {Directory? directory})
+    : store = directory == null
+          ? JournalStore.memory()
+          : JournalStore.open(directory) {
     sync = store.openSync(
       profileId: _profile,
       deviceId: id,
       peers: () => [peer],
       seal: (target, op, bytes) async {
         expect(target, peer);
+        if (offline) throw const SocketException('Offline');
         changes.add((op, Uint8List.fromList(bytes)));
         return Uint8List(40);
       },
@@ -29,8 +34,9 @@ class _Client {
     });
   }
 
+  bool offline = false;
   final String id;
-  final store = JournalStore.memory();
+  final JournalStore store;
   late final JournalSync sync;
   final changes = <(String, Uint8List)>[];
 
@@ -57,6 +63,276 @@ void main() {
     await phone.sync.enable();
     await mac.sync.enable();
   }
+
+  Future<void> editBoth({
+    bool titles = false,
+    NoteLinks links = const NoteLinks(),
+  }) async {
+    final original = phone.store.saveNote(
+      title: 'Title',
+      body: 'First',
+      links: links,
+    );
+    phone.store.setNotePinned(original.id, true);
+    await enable();
+    await phone.send(mac);
+    for (final client in [phone, mac]) {
+      final note = client.store.notes().single;
+      final name = client == phone ? 'Phone' : 'Mac';
+      client.store.saveNote(
+        id: note.id,
+        title: titles ? name : note.title,
+        body: '**$name**',
+        links: note.links,
+      );
+    }
+    await mac.sync.prepare();
+    await phone.send(mac);
+    await mac.send(phone);
+  }
+
+  SyncNotePreview preview(_Client client, [String field = 'body']) => client
+      .sync
+      .previewNote(client.sync.conflicts.singleWhere((v) => v.field == field))!;
+
+  test(
+    'Manual merge changes only the reviewed field and survives replay',
+    () async {
+      await editBoth(titles: true, links: NoteLinks(days: [day]));
+      final body = preview(phone);
+      final title = preview(phone, 'title');
+      const merged = '## Підсумок\n**Mac**\n**Phone** 🌿\n';
+      await expectLater(
+        phone.sync.mergeNote(body, 'bad\u0000'),
+        throwsFormatException,
+      );
+      await phone.sync.mergeNote(body, merged);
+      await expectLater(phone.sync.keepBothNotes(title), throwsStateError);
+      await phone.send(mac, replay: true);
+      for (final client in [phone, mac]) {
+        expect(client.sync.conflicts.single.field, 'title');
+        expect(preview(client, 'title').body, merged);
+      }
+      await mac.sync.mergeNote(preview(mac, 'title'), 'Merged');
+      await mac.send(phone, replay: true);
+      for (final client in [phone, mac]) {
+        expect(client.sync.conflicts, isEmpty);
+        final note = client.store.notes().single;
+        expect(note.title, 'Merged');
+        expect(note.body, merged);
+        expect(note.pinned, isTrue);
+        expect(note.links.days, [day]);
+      }
+    },
+  );
+
+  test(
+    'Two offline keep-both decisions preserve paired text, links and privacy',
+    () async {
+      final plan = phone.store.addPlan(
+        PlanDraft(
+          title: 'Read',
+          start: day,
+          minutes: 900,
+          rule: Recurrence(unit: RepeatUnit.day),
+        ),
+      );
+      await editBoth(
+        titles: true,
+        links: NoteLinks(
+          days: [day],
+          areas: ['love', 'work'],
+          tasks: [(planId: plan, day: next)],
+        ),
+      );
+      final body = preview(phone);
+      final title = preview(mac, 'title');
+      expect(body.canKeepBoth, isTrue);
+      expect(body.versions, title.versions);
+      expect(body.versions, [
+        (title: 'Mac', body: '**Mac**'),
+        (title: 'Phone', body: '**Phone**'),
+      ]);
+      expect(body.links['days'], '["2026-12-20"]');
+      expect(body.links['areas'], '["work"]');
+      expect(body.links['tasks'], contains('2026-12-21'));
+      expect(body.hasLocalRelationship, isTrue);
+      expect(title.hasLocalRelationship, isFalse);
+      await phone.sync.keepBothNotes(body);
+      await mac.sync.keepBothNotes(title);
+      await expectLater(phone.sync.keepBothNotes(body), throwsStateError);
+      await phone.send(mac, replay: true);
+      await mac.send(phone, replay: true);
+      await phone.send(mac, replay: true);
+      for (final client in [phone, mac]) {
+        expect(client.sync.conflicts, isEmpty);
+        final notes = client.store.notes();
+        expect(
+          notes.map((n) => (title: n.title, body: n.body)),
+          unorderedEquals(body.versions),
+        );
+        expect(notes.map((n) => n.id).toSet(), hasLength(2));
+        for (final note in notes) {
+          expect(note.pinned, isTrue);
+          expect(note.links.days, [day]);
+          expect(note.links.tasks.single.day, next);
+          expect(
+            note.links.areas,
+            unorderedEquals(client == phone ? ['work', 'love'] : ['work']),
+          );
+        }
+      }
+    },
+  );
+
+  test(
+    'Failure to prepare delivery cannot undo a confirmed note choice',
+    () async {
+      await editBoth();
+      phone.offline = true;
+      await phone.sync.keepBothNotes(preview(phone));
+      expect(phone.sync.conflicts, isEmpty);
+      expect(phone.store.notes(), hasLength(2));
+      await expectLater(phone.sync.prepare(), throwsA(isA<SocketException>()));
+      expect(phone.sync.pendingCount, greaterThan(0));
+      phone.offline = false;
+      await phone.send(mac, replay: true);
+      expect(mac.sync.conflicts, isEmpty);
+      expect(
+        mac.store.notes().map((n) => n.body),
+        unorderedEquals(['**Mac**', '**Phone**']),
+      );
+    },
+  );
+
+  test(
+    'Out-of-order copy is reused when resolving the original offline',
+    () async {
+      await editBoth();
+      final original = phone.sync.conflicts.single.recordId;
+      final choice = preview(mac);
+      await phone.sync.keepBothNotes(preview(phone));
+      await phone.sync.prepare();
+      final (op, bytes) = phone.changes.singleWhere((packet) {
+        final record = JournalRecord.decode(utf8.decode(packet.$2));
+        return record.kind == 'note' && record.id != original;
+      });
+      expect(await mac.sync.receive(_phone, op, bytes), isTrue);
+      expect(mac.store.notes(), hasLength(2));
+      await mac.sync.keepBothNotes(choice);
+      expect(await mac.sync.receive(_phone, SyncChange.uuid(), bytes), isTrue);
+      await phone.send(mac, replay: true);
+      await mac.send(phone, replay: true);
+      for (final client in [phone, mac]) {
+        expect(client.sync.conflicts, isEmpty);
+        expect(
+          client.store.notes().map((n) => n.body),
+          unorderedEquals(['**Phone**', '**Mac**']),
+        );
+      }
+    },
+  );
+
+  test(
+    'Unsent changes to private and public links invalidate the preview',
+    () async {
+      await editBoth();
+      final note = phone.store.notes().single;
+      final initial = preview(phone);
+      phone.store.setNoteArea(note.id, 'love', linked: true);
+      await expectLater(phone.sync.keepBothNotes(initial), throwsStateError);
+      final updated = preview(phone);
+      expect(updated.hasLocalRelationship, isTrue);
+      phone.store.setNoteDay(note.id, day, linked: true);
+      await expectLater(phone.sync.mergeNote(updated, 'Old'), throwsStateError);
+      expect(phone.sync.previewNote(phone.sync.conflicts.single), isNull);
+      await phone.sync.prepare();
+      expect(preview(phone).links['days'], '["2026-12-20"]');
+      expect(phone.store.notes().single.body, note.body);
+    },
+  );
+
+  test('A separate link conflict survives a manual merge and prevents unsafe copying', () async {
+    await editBoth();
+    phone.store.setNoteDay(phone.store.notes().single.id, day, linked: true);
+    mac.store.setNoteDay(mac.store.notes().single.id, next, linked: true);
+    await mac.sync.prepare();
+    await phone.send(mac);
+    await mac.send(phone);
+    final choice = preview(phone);
+    expect(choice.canKeepBoth, isFalse);
+    await expectLater(phone.sync.keepBothNotes(choice), throwsStateError);
+    await phone.sync.mergeNote(choice, 'Both');
+    await phone.send(mac, replay: true);
+    for (final client in [phone, mac]) {
+      final note = client.store.notes().single;
+      expect(note.body, 'Both');
+      expect(note.links.days.single, client == phone ? day : next);
+      expect(client.sync.conflicts.single.field, 'days');
+    }
+  });
+
+  test(
+    'Failed original update rolls back the new note, links and sync jobs',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('denoti-note-conflict-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      phone = _Client(_phone, _mac, directory: dir);
+      await editBoth(
+        links: NoteLinks(days: [day], areas: ['work']),
+      );
+      final db = sqlite3.open('${dir.path}/denoti.sqlite');
+      addTearDown(db.close);
+      final choice = preview(phone);
+      final pending = phone.sync.pendingCount;
+      db.execute("""
+        CREATE TRIGGER reject_update BEFORE UPDATE ON notes
+        BEGIN SELECT RAISE(ABORT, 'rollback'); END
+      """);
+      await expectLater(
+        phone.sync.keepBothNotes(choice),
+        throwsA(isA<SqliteException>()),
+      );
+      expect(phone.store.notes().single.body, choice.body);
+      expect(phone.sync.pendingCount, pending);
+      for (final table in ['note_areas', 'note_days']) {
+        expect(db.select('SELECT * FROM $table'), hasLength(1));
+      }
+      expect(
+        db.select("SELECT * FROM sync_items WHERE kind = 'note'"),
+        hasLength(1),
+      );
+      db.execute('DROP TRIGGER reject_update');
+      await phone.sync.keepBothNotes(choice);
+      expect(phone.store.notes(), hasLength(2));
+      expect(phone.sync.conflicts, isEmpty);
+    },
+  );
+
+  test('A remote edit, disabled category or different device rejects a prior decision', () async {
+    await editBoth();
+    final conflict = phone.sync.conflicts.single;
+    final choice = preview(phone);
+    await expectLater(mac.sync.keepBothNotes(choice), throwsStateError);
+    final note = mac.store.notes().single;
+    mac.store.saveNote(
+      id: note.id,
+      title: note.title,
+      body: 'Revised',
+      links: note.links,
+    );
+    await mac.send(phone);
+    expect(phone.sync.previewNote(conflict), isNull);
+    await expectLater(phone.sync.mergeNote(choice, 'Old'), throwsStateError);
+    final fresh = preview(phone);
+    expect(fresh.versions.map((v) => v.body), contains('Revised'));
+    phone.sync.setCategories(
+      SyncCategory.values.toSet()..remove(SyncCategory.notes),
+    );
+    expect(phone.sync.previewNote(conflict), isNull);
+    await expectLater(phone.sync.keepBothNotes(fresh), throwsStateError);
+    expect(phone.store.notes(), hasLength(1));
+  });
 
   test(
     'Large restart reconciles offline edits, links and competing writers',

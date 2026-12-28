@@ -2,6 +2,19 @@ import Testing
 import UIKit
 @testable import Runner
 
+struct JournalCoverTests {
+  @Test @MainActor func privacyCoverUsesTheOpaqueLaunchBackgroundAndBook() throws {
+    let cover = SceneDelegate.makePrivacyCover()
+    let image = try #require(cover.image)
+    #expect(image.size == CGSize(width: 256, height: 224))
+    #expect(cover.contentMode == .center)
+    #expect(cover.backgroundColor?.cgColor.alpha == 1)
+    #expect(cover.isUserInteractionEnabled)
+    #expect(cover.accessibilityViewIsModal)
+    #expect(cover.accessibilityLabel == "Denoti")
+  }
+}
+
 struct TabIconTests {
   @Test(arguments: ["SolarDay", "SolarPlans", "SolarNotes", "SolarStats", "SolarApps", "SolarSettings"])
   func tabIconsHaveMatchingTemplateSizes(_ name: String) throws {

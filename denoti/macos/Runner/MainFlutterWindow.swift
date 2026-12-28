@@ -4,6 +4,7 @@ import FlutterMacOS
 class MainFlutterWindow: NSWindow {
   private let notifications = DenotiNotifications()
   private let protection = DenotiProtection()
+  private let backup = DenotiBackupChannel()
   private let voice = DenotiVoice()
   private let appUsage = AppUsageTracker()
   private let markdown = DenotiMarkdownFiles()
@@ -22,7 +23,7 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
     contentMinSize = NSSize(width: 360, height: 510)
     appearance = NSAppearance(named: .darkAqua)
-    backgroundColor = NSColor(srgbRed: 12 / 255, green: 16 / 255, blue: 32 / 255, alpha: 1)
+    backgroundColor = NSColor(srgbRed: 15 / 255, green: 18 / 255, blue: 25 / 255, alpha: 1)
     center()
 
     RegisterGeneratedPlugins(registry: flutterViewController)
@@ -30,7 +31,7 @@ class MainFlutterWindow: NSWindow {
     appUsage.register(messenger)
     notifications.register(messenger)
     protection.register(messenger)
-    DenotiBackupChannel.register(messenger)
+    backup.register(messenger, host: self)
     voice.register(messenger)
     markdown.register(messenger, host: self)
     webAuth.register(messenger, host: self)
@@ -87,14 +88,13 @@ class MainFlutterWindow: NSWindow {
       view.autoresizingMask = [.width, .height]
       view.wantsLayer = true
       view.layer?.backgroundColor = backgroundColor.cgColor
-      let label = NSTextField(labelWithString: "Denoti")
-      label.font = .systemFont(ofSize: 28, weight: .bold)
-      label.textColor = .white
-      label.sizeToFit()
-      label.setFrameOrigin(NSPoint(x: view.bounds.midX - label.frame.width / 2,
-                                   y: view.bounds.midY - label.frame.height / 2))
-      label.autoresizingMask = [.minXMargin, .maxXMargin, .minYMargin, .maxYMargin]
-      view.addSubview(label)
+      let book = NSImageView(frame: view.bounds)
+      book.autoresizingMask = [.width, .height]
+      book.image = NSImage(named: "LaunchImage")
+      book.imageAlignment = .alignCenter
+      book.imageScaling = .scaleProportionallyDown
+      book.setAccessibilityLabel("Denoti")
+      view.addSubview(book)
       contentView.addSubview(view)
       cover = view
     }
@@ -109,6 +109,7 @@ class MainFlutterWindow: NSWindow {
   }
 
   @objc private func closing(_ notification: Notification) {
+    backup.disconnect()
     webAuth.disconnect()
     coverTimer?.invalidate()
     epoch += 1

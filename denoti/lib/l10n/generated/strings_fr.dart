@@ -207,6 +207,45 @@ class StringsFr extends Strings {
   String get syncQueue => 'En attente de livraison';
 
   @override
+  String get syncToSend => 'En attente d’envoi';
+
+  @override
+  String get syncOnServer => 'Sur le serveur';
+
+  @override
+  String get syncNeedsChoice => 'Choix requis';
+
+  @override
+  String get syncCompare => 'Comparer les versions';
+
+  @override
+  String get syncDecideLater => 'Décider plus tard';
+
+  @override
+  String get syncOtherDevice => 'Autre appareil';
+
+  @override
+  String get syncMergeManually => 'Fusionner manuellement';
+
+  @override
+  String get syncKeepBoth => 'Garder les deux';
+
+  @override
+  String get syncPreview => 'Aperçu';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Copie';
+
+  @override
+  String get syncLinks => 'Liens';
+
+  @override
+  String get syncNoLinks => 'Aucun lien';
+
+  @override
   String get syncChoose => 'Conserver cette version';
 
   @override
@@ -435,7 +474,7 @@ class StringsFr extends Strings {
 
   @override
   String get backupIntro =>
-      'La sauvegarde chiffrée de ton journal reste sur cet appareil. Tu peux la vérifier sans te connecter ni modifier tes entrées.';
+      'La sauvegarde comprend les entrées de ton journal, tes notes vocales et tes dessins. Tu peux la créer et la vérifier sans te connecter.';
 
   @override
   String get backupPasswordHint =>
@@ -473,6 +512,92 @@ class StringsFr extends Strings {
   @override
   String get backupTooLarge =>
       'Ton journal est trop volumineux pour être sauvegardé sur cet appareil.';
+
+  @override
+  String get backupExport => 'Enregistrer le fichier…';
+
+  @override
+  String get backupExportHint =>
+      'Le fichier contiendra tes données telles qu’elles étaient au moment de la sauvegarde. Pour l’ouvrir, il te faudra le mot de passe de cette sauvegarde.';
+
+  @override
+  String get backupExportSuccess => 'Fichier chiffré enregistré.';
+
+  @override
+  String get backupExportError =>
+      'Impossible d’enregistrer le fichier. Vérifie l’espace disponible ou choisis un autre dossier.';
+
+  @override
+  String get backupExportStale =>
+      'La sauvegarde locale a changé ou n’est pas disponible. Actualise les données et réessaie.';
+
+  @override
+  String get backupImport => 'Restaurer à partir d’un fichier…';
+
+  @override
+  String get backupImportHint =>
+      'Saisis le mot de passe de la sauvegarde sélectionnée pour la vérifier sans modifier ton journal.';
+
+  @override
+  String get backupImportCheck => 'Vérifier le fichier';
+
+  @override
+  String get backupImportPreview => 'Aperçu';
+
+  @override
+  String get backupImportDate => 'Date de modification du fichier';
+
+  @override
+  String get backupImportAttachments => 'Pièces jointes';
+
+  @override
+  String get backupImportWarning =>
+      'La restauration remplacera ton journal actuel par les données de la sauvegarde. Les modifications absentes de la sauvegarde seront perdues.';
+
+  @override
+  String get backupImportReadError =>
+      'Impossible d’ouvrir le fichier. Choisis une sauvegarde au format .denoti à laquelle tu as accès.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Cette version de Denoti ne prend pas en charge le format ou la structure des données de cette sauvegarde.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Le fichier dépasse la taille maximale autorisée pour une sauvegarde.';
+
+  @override
+  String get backupRestore => 'Restaurer le journal…';
+
+  @override
+  String get backupRestoreConfirm => 'Remplacer le journal';
+
+  @override
+  String get backupRestoreHint =>
+      'Saisis à nouveau le mot de passe de cette sauvegarde pour confirmer le remplacement. La synchronisation sera désactivée sur cet appareil. En cas d’erreur, tes données actuelles seront conservées.';
+
+  @override
+  String get backupRestoreProgress => 'Restauration du journal…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Journal restauré. La synchronisation est désactivée sur cet appareil.';
+
+  @override
+  String get backupRestoreError =>
+      'Impossible de restaurer le journal. Tes données actuelles ont été conservées.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Le mot de passe de la sauvegarde est incorrect. Réessaie.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Les modifications non envoyées seront retirées de la file d’attente. Les entrées restaurées resteront sur cet appareil jusqu’à ce que tu réactives la synchronisation.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Les alarmes restaurées seront mises en pause.';
 
   @override
   String get start => 'Commencer';

@@ -16,6 +16,8 @@ import 'protection.dart';
 import 'task_color.dart';
 import 'theme_picker.dart' show ThemeLabel;
 
+part 'sync_note_resolution.dart';
+
 const _heading = TextStyle(fontSize: 18, fontWeight: FontWeight.w800);
 
 class SyncConflictSection extends StatelessWidget {
@@ -24,9 +26,11 @@ class SyncConflictSection extends StatelessWidget {
     required this.sync,
     required this.onChanged,
     this.activeSync,
+    this.deviceNames = const {},
   });
 
   final JournalSync sync;
+  final Map<String, String> deviceNames;
   final VoidCallback onChanged;
   final ValueListenable<JournalSync?>? activeSync;
 
@@ -62,61 +66,78 @@ class SyncConflictSection extends StatelessWidget {
     );
   }
 
+  void compare(BuildContext context) {
+    if (!_active || _protection(context)?.blocked == true) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => _guard(_ConflictPage(source: this))),
+    );
+  }
+
+  Widget _summary(BuildContext context, int count) {
+    final s = Strings.of(context);
+    final p = context.palette;
+    final stats = sync.deliveryStats;
+    final number = NumberFormat.decimalPattern(s.localeName);
+    return Wrap(
+      spacing: 16,
+      runSpacing: 4,
+      children: [
+        for (final (label, value) in [
+          (s.syncToSend, stats.pending - stats.queued),
+          (s.syncOnServer, stats.queued),
+          (s.syncNeedsChoice, count),
+        ])
+          Text(
+            '$label · ${number.format(value)}',
+            style: label == s.syncNeedsChoice && count != 0
+                ? TextStyle(color: p.gold, fontWeight: FontWeight.w800)
+                : TextStyle(color: p.muted),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final format = NumberFormat.decimalPattern(s.localeName);
+    final p = context.palette;
     return ValueListenableBuilder(
       valueListenable: sync.revision,
       builder: (_, _, _) {
+        if (!_active) return const SizedBox.shrink();
         final count = sync.conflicts.length;
         return Material(
-          color: context.palette.surface,
-          borderRadius: BorderRadius.circular(context.palette.radius),
+          color: p.surface,
+          borderRadius: BorderRadius.circular(p.radius),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: const ValueKey('sync-conflicts'),
-            onTap: () {
-              if (!_active || _protection(context)?.blocked == true) return;
-              Navigator.of(context).push<void>(
-                MaterialPageRoute(
-                  builder: (_) => _guard(_ConflictPage(source: this)),
-                ),
-              );
-            },
+            onTap: () => compare(context),
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
                 children: [
-                  Icon(
-                    count == 0
-                        ? Icons.sync_rounded
-                        : Icons.compare_arrows_rounded,
-                    color: count == 0
-                        ? context.palette.accent
-                        : context.palette.gold,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
-                      children: [
-                        Text(
-                          '${s.syncConflicts} · ${format.format(count)}',
+                  Row(
+                    children: [
+                      Icon(
+                        count == 0
+                            ? Icons.sync_rounded
+                            : Icons.compare_arrows_rounded,
+                        color: count == 0 ? p.accent : p.gold,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          count == 0 ? s.syncConflicts : s.syncCompare,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
-                        Text(
-                          '${s.syncQueue} · ${format.format(sync.pendingCount)}',
-                          style: TextStyle(color: context.palette.muted),
-                        ),
-                      ],
-                    ),
+                      ),
+                      Icon(Icons.chevron_right_rounded, color: p.muted),
+                    ],
                   ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: context.palette.muted,
-                  ),
+                  _summary(context, count),
                 ],
               ),
             ),
@@ -256,10 +277,11 @@ String _displayValue(
   BuildContext context,
   JournalSync sync,
   SyncConflict conflict,
-  String text,
-) {
+  String text, {
+  String? linkField,
+}) {
   final s = Strings.of(context);
-  final field = conflict.field;
+  final field = linkField ?? conflict.field;
   String reference(String kind, String id) => kind == 'area'
       ? _areaLabel(s, sync, id)
       : sync.referenceTitle(kind, id) ?? _shortId(id);
@@ -464,12 +486,84 @@ String _displayValue(
   }
 }
 
+// A bounded word diff keeps separate edits visible. Long notes only scan
+// their common edges, without splitting grapheme clusters or allocating a grid.
+TextSpan _highlight(AppPalette p, String text, String other) {
+  final changed = TextStyle(
+    backgroundColor: p.softAccent,
+    color: p.text,
+    decoration: TextDecoration.underline,
+    decorationColor: p.accent,
+    decorationThickness: 2,
+  );
+  final tokens = RegExp(r'\s+|\S+');
+  List<String> words(String value) =>
+      tokens.allMatches(value).take(257).map((m) => m[0]!).toList();
+  final left = words(text);
+  final right = words(other);
+  if (left.length > 256 ||
+      right.length > 256 ||
+      left.length == 1 && right.length == 1) {
+    final a = text.characters.iterator;
+    final b = other.characters.iterator;
+    var start = 0;
+    while (a.moveNext() && b.moveNext() && a.current == b.current) {
+      start += a.current.length;
+    }
+    final x = text.characters.iteratorAtEnd;
+    final y = other.characters.iteratorAtEnd;
+    var suffix = 0;
+    while (x.moveBack() && y.moveBack() && x.current == y.current) {
+      final size = suffix + x.current.length;
+      if (start + size > text.length || start + size > other.length) break;
+      suffix = size;
+    }
+    final end = text.length - suffix;
+    return TextSpan(
+      children: [
+        TextSpan(text: text.substring(0, start)),
+        TextSpan(text: text.substring(start, end), style: changed),
+        TextSpan(text: text.substring(end)),
+      ],
+    );
+  }
+
+  final lengths = List.generate(
+    left.length + 1,
+    (_) => List.filled(right.length + 1, 0),
+  );
+  for (var i = left.length - 1; i >= 0; i--) {
+    for (var j = right.length - 1; j >= 0; j--) {
+      final down = lengths[i + 1][j];
+      final across = lengths[i][j + 1];
+      lengths[i][j] = left[i] == right[j]
+          ? 1 + lengths[i + 1][j + 1]
+          : down > across
+          ? down
+          : across;
+    }
+  }
+  final spans = <TextSpan>[];
+  for (int i = 0, j = 0; i < left.length;) {
+    if (j < right.length && left[i] == right[j]) {
+      spans.add(TextSpan(text: left[i++]));
+      j++;
+    } else if (j < right.length && lengths[i][j + 1] > lengths[i + 1][j]) {
+      j++;
+    } else {
+      spans.add(TextSpan(text: left[i++], style: changed));
+    }
+  }
+  return TextSpan(children: spans);
+}
+
 Widget _value(
   BuildContext context,
   JournalSync sync,
   SyncConflict conflict,
-  SyncVariant variant,
-) {
+  SyncVariant variant, {
+  bool highlight = false,
+}) {
   final s = Strings.of(context);
   final text = variant.value;
   if (conflict.kind == 'holidayPreference') {
@@ -538,7 +632,25 @@ Widget _value(
     );
   }
   final label = _displayValue(context, sync, conflict, text);
-  return Text(label, style: const TextStyle(fontWeight: FontWeight.w600));
+  const style = TextStyle(fontWeight: FontWeight.w600);
+  if (highlight &&
+      const {
+        'title',
+        'name',
+        'question',
+        'details',
+        'body',
+        'note',
+      }.contains(conflict.field)) {
+    final other = conflict.variants.where((v) => v.value != text).firstOrNull;
+    if (other != null) {
+      return Text.rich(
+        _highlight(context.palette, label, other.value ?? ''),
+        style: style,
+      );
+    }
+  }
+  return Text(label, style: style);
 }
 
 class _ConflictPage extends StatefulWidget {
@@ -553,6 +665,51 @@ class _ConflictPage extends StatefulWidget {
 class _ConflictPageState extends State<_ConflictPage> {
   bool _saving = false;
 
+  Future<void> _editNote(
+    SyncConflict conflict,
+    SyncNotePreview preview, {
+    required bool keepBoth,
+  }) async {
+    final source = widget.source;
+    final access = _protection(context);
+    final generation = access?.generation;
+    bool active() =>
+        mounted &&
+        source._active &&
+        access?.blocked != true &&
+        generation == access?.generation &&
+        identical(_protection(context), access);
+    if (_saving || !active()) return;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: keepBoth,
+      builder: (_) => source._guard(
+        _NoteResolution(
+          sync: source.sync,
+          conflict: conflict,
+          preview: preview,
+          keepBoth: keepBoth,
+          onConfirm: (text) async {
+            if (!active()) throw StateError('Session changed');
+            if (text == null) {
+              await source.sync.keepBothNotes(preview);
+            } else {
+              await source.sync.mergeNote(preview, text);
+            }
+          },
+        ),
+        dialog: true,
+      ),
+    );
+    if (!mounted || !active() || accepted == null) return;
+    if (accepted) {
+      source.onChanged();
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(Strings.of(context).syncStale)));
+    }
+  }
+
   Future<void> _select(SyncConflict conflict, SyncVariant choice) async {
     final access = _protection(context);
     if (_saving || !widget.source._active || access?.blocked == true) return;
@@ -564,6 +721,9 @@ class _ConflictPageState extends State<_ConflictPage> {
       for (final v in value.variants) (v.operationId, v.deviceId, v.value),
     };
     final variants = snapshot(conflict);
+    final result = conflict.kind == 'plan' && conflict.field == 'exceptions'
+        ? sync.previewPlanChoice(conflict, choice)
+        : choice;
     final s = Strings.of(context);
     final accepted = await showDialog<bool>(
       context: context,
@@ -585,7 +745,7 @@ class _ConflictPageState extends State<_ConflictPage> {
                 _field(s, conflict),
                 style: TextStyle(color: context.palette.muted),
               ),
-              _value(context, sync, conflict, choice),
+              _value(context, sync, conflict, result),
             ],
           ),
           actions: [
@@ -677,8 +837,6 @@ class _ConflictPageState extends State<_ConflictPage> {
                 builder: (_, _, _) {
                   if (!widget.source._active) return Text(s.authSessionEnded);
                   final conflicts = widget.sync.conflicts;
-                  final count = NumberFormat.decimalPattern(s.localeName)
-                      .format(widget.sync.pendingCount);
                   return ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                     itemCount: conflicts.length + 1,
@@ -687,11 +845,7 @@ class _ConflictPageState extends State<_ConflictPage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             spacing: 8,
                             children: [
-                              Text('${s.syncQueue} · $count', style: _heading),
-                              Text(
-                                s.syncQueueHint,
-                                style: TextStyle(color: context.palette.muted),
-                              ),
+                              widget.source._summary(context, conflicts.length),
                               Text(
                                 conflicts.isEmpty
                                     ? s.syncNoConflicts
@@ -701,6 +855,17 @@ class _ConflictPageState extends State<_ConflictPage> {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
+                              if (conflicts.isNotEmpty)
+                                Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: TextButton(
+                                    key: const ValueKey('sync-later'),
+                                    onPressed: _saving
+                                        ? null
+                                        : () => Navigator.maybePop(context),
+                                    child: Text(s.syncDecideLater),
+                                  ),
+                                ),
                               if (_saving) const LinearProgressIndicator(),
                             ],
                           )
@@ -717,6 +882,11 @@ class _ConflictPageState extends State<_ConflictPage> {
 
   Widget _fieldCard(Strings s, SyncConflict conflict) {
     final local = widget.sync.deviceId;
+    final preview =
+        conflict.kind == 'note' &&
+            (conflict.field == 'title' || conflict.field == 'body')
+        ? widget.sync.previewNote(conflict)
+        : null;
     return Container(
       key: ValueKey('sync-field-${conflict.recordId}-${conflict.field}'),
       margin: const EdgeInsets.only(top: 16),
@@ -772,7 +942,9 @@ class _ConflictPageState extends State<_ConflictPage> {
                                 child: Text(
                                   variant.deviceId == local
                                       ? s.syncLocalVersion
-                                      : _shortId(variant.deviceId),
+                                      : widget.source.deviceNames[variant
+                                                .deviceId] ??
+                                            '${s.syncOtherDevice} · ${_shortId(variant.deviceId)}',
                                   style: TextStyle(
                                     color: context.palette.muted,
                                   ),
@@ -780,7 +952,13 @@ class _ConflictPageState extends State<_ConflictPage> {
                               ),
                             ],
                           ),
-                          _value(context, widget.sync, conflict, variant),
+                          _value(
+                            context,
+                            widget.sync,
+                            conflict,
+                            variant,
+                            highlight: true,
+                          ),
                           OutlinedButton(
                             key: ValueKey(
                               'sync-choose-${conflict.field}-${variant.operationId}',
@@ -800,6 +978,32 @@ class _ConflictPageState extends State<_ConflictPage> {
               );
             },
           ),
+          if (preview != null)
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                FilledButton.tonal(
+                  key: ValueKey(
+                    'sync-merge-${conflict.recordId}-${conflict.field}',
+                  ),
+                  onPressed: _saving
+                      ? null
+                      : () => _editNote(conflict, preview, keepBoth: false),
+                  child: Text(s.syncMergeManually, textAlign: TextAlign.center),
+                ),
+                if (preview.canKeepBoth)
+                  OutlinedButton(
+                    key: ValueKey(
+                      'sync-both-${conflict.recordId}-${conflict.field}',
+                    ),
+                    onPressed: _saving
+                        ? null
+                        : () => _editNote(conflict, preview, keepBoth: true),
+                    child: Text(s.syncKeepBoth, textAlign: TextAlign.center),
+                  ),
+              ],
+            ),
         ],
       ),
     );

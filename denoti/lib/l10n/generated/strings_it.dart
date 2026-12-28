@@ -207,6 +207,45 @@ class StringsIt extends Strings {
   String get syncQueue => 'In attesa di consegna';
 
   @override
+  String get syncToSend => 'In attesa di invio';
+
+  @override
+  String get syncOnServer => 'Sul server';
+
+  @override
+  String get syncNeedsChoice => 'Scelta richiesta';
+
+  @override
+  String get syncCompare => 'Confronta versioni';
+
+  @override
+  String get syncDecideLater => 'Decidi più tardi';
+
+  @override
+  String get syncOtherDevice => 'Altro dispositivo';
+
+  @override
+  String get syncMergeManually => 'Unisci manualmente';
+
+  @override
+  String get syncKeepBoth => 'Conserva entrambe';
+
+  @override
+  String get syncPreview => 'Anteprima';
+
+  @override
+  String get syncOriginal => 'Originale';
+
+  @override
+  String get syncCopy => 'Copia';
+
+  @override
+  String get syncLinks => 'Collegamenti';
+
+  @override
+  String get syncNoLinks => 'Nessun collegamento';
+
+  @override
   String get syncChoose => 'Mantieni questa versione';
 
   @override
@@ -437,7 +476,7 @@ class StringsIt extends Strings {
 
   @override
   String get backupIntro =>
-      'Il backup crittografato del diario rimane solo su questo dispositivo. Puoi verificarlo senza accedere al tuo account e senza modificare le annotazioni.';
+      'Il backup include le annotazioni del diario, le note vocali e i disegni. Puoi crearlo e verificarlo senza accedere al tuo account.';
 
   @override
   String get backupPasswordHint =>
@@ -475,6 +514,92 @@ class StringsIt extends Strings {
   @override
   String get backupTooLarge =>
       'Il diario è troppo grande per il backup su questo dispositivo.';
+
+  @override
+  String get backupExport => 'Salva file…';
+
+  @override
+  String get backupExportHint =>
+      'Il file conterrà i dati così com’erano al momento della creazione del backup. Per aprirlo ti servirà la password di quel backup.';
+
+  @override
+  String get backupExportSuccess => 'File crittografato salvato.';
+
+  @override
+  String get backupExportError =>
+      'Impossibile salvare il file. Controlla lo spazio disponibile o scegli un’altra cartella.';
+
+  @override
+  String get backupExportStale =>
+      'Il backup locale è cambiato o non è disponibile. Aggiorna i dati e riprova.';
+
+  @override
+  String get backupImport => 'Ripristina da file…';
+
+  @override
+  String get backupImportHint =>
+      'Inserisci la password del backup selezionato per verificarlo senza modificare il diario.';
+
+  @override
+  String get backupImportCheck => 'Verifica file';
+
+  @override
+  String get backupImportPreview => 'Anteprima';
+
+  @override
+  String get backupImportDate => 'Data di modifica del file';
+
+  @override
+  String get backupImportAttachments => 'Allegati';
+
+  @override
+  String get backupImportWarning =>
+      'Il ripristino sostituirà il diario attuale con i dati del backup. Le modifiche non incluse nel backup andranno perse.';
+
+  @override
+  String get backupImportReadError =>
+      'Impossibile aprire il file. Scegli un backup in formato .denoti a cui hai accesso.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Questa versione di Denoti non supporta il formato o la struttura dei dati di questo backup.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Il file supera le dimensioni massime consentite per un backup.';
+
+  @override
+  String get backupRestore => 'Ripristina diario…';
+
+  @override
+  String get backupRestoreConfirm => 'Sostituisci diario';
+
+  @override
+  String get backupRestoreHint =>
+      'Inserisci di nuovo la password di questo backup per confermare la sostituzione. La sincronizzazione verrà disattivata su questo dispositivo. In caso di errore, i dati attuali verranno conservati.';
+
+  @override
+  String get backupRestoreProgress => 'Ripristino del diario…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Diario ripristinato. La sincronizzazione è disattivata su questo dispositivo.';
+
+  @override
+  String get backupRestoreError =>
+      'Impossibile ripristinare il diario. I dati attuali sono rimasti intatti.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'La password del backup non è corretta. Riprova.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Le modifiche non inviate verranno rimosse dalla coda. Le voci ripristinate rimarranno su questo dispositivo finché non riattiverai la sincronizzazione.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Le sveglie ripristinate verranno messe in pausa.';
 
   @override
   String get start => 'Inizia';

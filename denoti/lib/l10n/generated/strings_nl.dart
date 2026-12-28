@@ -207,6 +207,45 @@ class StringsNl extends Strings {
   String get syncQueue => 'Wachten op aflevering';
 
   @override
+  String get syncToSend => 'Wacht op verzending';
+
+  @override
+  String get syncOnServer => 'Op de server';
+
+  @override
+  String get syncNeedsChoice => 'Keuze nodig';
+
+  @override
+  String get syncCompare => 'Versies vergelijken';
+
+  @override
+  String get syncDecideLater => 'Later beslissen';
+
+  @override
+  String get syncOtherDevice => 'Ander apparaat';
+
+  @override
+  String get syncMergeManually => 'Handmatig samenvoegen';
+
+  @override
+  String get syncKeepBoth => 'Beide bewaren';
+
+  @override
+  String get syncPreview => 'Voorbeeld';
+
+  @override
+  String get syncOriginal => 'Origineel';
+
+  @override
+  String get syncCopy => 'Kopie';
+
+  @override
+  String get syncLinks => 'Koppelingen';
+
+  @override
+  String get syncNoLinks => 'Geen koppelingen';
+
+  @override
   String get syncChoose => 'Deze versie behouden';
 
   @override
@@ -436,7 +475,7 @@ class StringsNl extends Strings {
 
   @override
   String get backupIntro =>
-      'Je versleutelde dagboekback-up blijft op dit apparaat. Je kunt de back-up controleren zonder in te loggen of je berichten te wijzigen.';
+      'De back-up bevat je dagboekberichten, spraaknotities en tekeningen. Je kunt de back-up maken en controleren zonder in te loggen.';
 
   @override
   String get backupPasswordHint =>
@@ -474,6 +513,91 @@ class StringsNl extends Strings {
   @override
   String get backupTooLarge =>
       'Je dagboek is te groot voor een back-up op dit apparaat.';
+
+  @override
+  String get backupExport => 'Bestand opslaan…';
+
+  @override
+  String get backupExportHint =>
+      'Het bestand bevat je gegevens zoals ze waren toen je de back-up maakte. Je hebt het wachtwoord van die back-up nodig om het bestand te openen.';
+
+  @override
+  String get backupExportSuccess => 'Versleuteld bestand opgeslagen.';
+
+  @override
+  String get backupExportError =>
+      'Het bestand kon niet worden opgeslagen. Controleer de beschikbare opslagruimte of kies een andere map.';
+
+  @override
+  String get backupExportStale =>
+      'De lokale back-up is gewijzigd of niet beschikbaar. Vernieuw de gegevens en probeer het opnieuw.';
+
+  @override
+  String get backupImport => 'Herstellen uit bestand…';
+
+  @override
+  String get backupImportHint =>
+      'Voer het wachtwoord van de gekozen back-up in om deze te controleren zonder je dagboek te wijzigen.';
+
+  @override
+  String get backupImportCheck => 'Bestand controleren';
+
+  @override
+  String get backupImportPreview => 'Voorbeeld';
+
+  @override
+  String get backupImportDate => 'Wijzigingsdatum van bestand';
+
+  @override
+  String get backupImportAttachments => 'Bijlagen';
+
+  @override
+  String get backupImportWarning =>
+      'Bij herstel wordt je huidige dagboek vervangen door de gegevens uit de back-up. Alle wijzigingen die ontbreken in de back-up gaan verloren.';
+
+  @override
+  String get backupImportReadError =>
+      'Het bestand kan niet worden geopend. Kies een .denoti-back-up waartoe je toegang hebt.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Deze versie van Denoti ondersteunt de bestandsindeling of gegevensstructuur van deze back-up niet.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Het bestand is groter dan de toegestane maximumgrootte voor een back-up.';
+
+  @override
+  String get backupRestore => 'Dagboek herstellen…';
+
+  @override
+  String get backupRestoreConfirm => 'Dagboek vervangen';
+
+  @override
+  String get backupRestoreHint =>
+      'Voer het wachtwoord van deze back-up opnieuw in om de vervanging te bevestigen. Synchronisatie wordt op dit apparaat uitgeschakeld. Als er iets misgaat, blijven je huidige gegevens behouden.';
+
+  @override
+  String get backupRestoreProgress => 'Dagboek wordt hersteld…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Dagboek hersteld. Synchronisatie staat uit op dit apparaat.';
+
+  @override
+  String get backupRestoreError =>
+      'Het dagboek kon niet worden hersteld. Je huidige gegevens zijn behouden.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Het wachtwoord van de back-up is onjuist. Probeer het opnieuw.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Niet-verzonden wijzigingen worden uit de wachtrij verwijderd. De herstelde dagboekberichten blijven op dit apparaat totdat je synchronisatie weer inschakelt.';
+
+  @override
+  String get backupRestoreAlarms => 'Herstelde wekkers worden gepauzeerd.';
 
   @override
   String get start => 'Beginnen';

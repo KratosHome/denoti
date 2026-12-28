@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'auth_client.dart';
 import 'relay_client.dart';
+import 'sync_api.dart' show SyncHandshake;
 import 'trust_client.dart';
 
 export 'trust_client.dart' show VaultFailure;
@@ -46,10 +47,12 @@ class TrustedSession {
   Future<AuthResult?>? _restoring;
   Future<void>? _enrolling;
   Future<void>? _listing;
+  Future<void> _vaultWrites = Future<void>.value();
   bool _needsSave = false;
   bool _needsUnlock = false;
   bool get needsUnlock => _needsUnlock;
   int _generation = 0;
+  int _revocationRevision = 0;
   bool _attachmentsEnabled = false;
   int _attachmentRevision = 0;
   int? _listedAttachmentRevision;
@@ -57,6 +60,8 @@ class TrustedSession {
 
   AuthResult get _active => _grant ?? (throw AuthFailure.unauthorized);
   String get _token => _active.token!;
+  bool get hasProfile => _queue != null || _grant != null;
+  bool usesToken(String token) => _grant?.token == token;
   String get profileId => _queue?.profileId ?? _active.profileId!;
   String get deviceId => _queue?.deviceId ?? _active.deviceId!;
   _QueueTrust? get _readyQueue => _needsSave ? null : _queue;
@@ -150,7 +155,7 @@ class TrustedSession {
     // A new provider login must never evict a pending or trusted device key.
     if (previous?.keys != null) throw VaultFailure.inaccessible;
     await _secure(
-      () => vault.write(
+      () => _writeVault(
         jsonEncode({
           'v': 2,
           'kind': 'session',
@@ -176,11 +181,21 @@ class TrustedSession {
     }
   }
 
+  // A late credential write must never restore a revoked login after clear.
+  // The initiating caller handles failures. They must not block later edits.
+  Future<void> _writeVault(String? value) {
+    final edit = _vaultWrites.then(
+      (_) => value == null ? vault.clear() : vault.write(value),
+    );
+    _vaultWrites = edit.catchError((Object _) {});
+    return edit;
+  }
+
   Future<void> _persist() async {
     if (_keys == null) return;
     if (_needsUnlock) throw VaultFailure.interactionRequired;
     await _secure(
-      () => vault.write(
+      () => _writeVault(
         jsonEncode({
           'v': 1,
           'origin': origin.origin,
@@ -222,6 +237,7 @@ class TrustedSession {
   }
 
   Future<_Saved?> _readVault({bool interactive = false}) async {
+    await _vaultWrites;
     if (_needsUnlock && !interactive) throw VaultFailure.interactionRequired;
     // Bound the read itself. A late native reply must never rotate a grant.
     final encoded = await _secure(
@@ -306,7 +322,7 @@ class TrustedSession {
   // A cancelled prompt can be retried after the vault has changed. Validate
   // its owner before rotating a credential or committing a pending write.
   void _acceptVault(_Saved? saved) {
-    if (saved != null && (_queue != null || _grant != null)) {
+    if (saved != null && hasProfile) {
       final keys = _queue?.keys ?? _keys;
       if (saved.data['profileId'] != profileId ||
           saved.data['deviceId'] != deviceId ||
@@ -337,6 +353,7 @@ class TrustedSession {
 
   Future<AuthResult?> _restore(bool interactive) async {
     final generation = _generation;
+    final revocations = _revocationRevision;
     if (_needsSave) {
       // Never submit the old refresh token after a successful rotation.
       if (interactive) {
@@ -381,7 +398,7 @@ class TrustedSession {
           if (saved.queue != null) {
             // A refused renewal also invalidates the next offline start.
             data.remove('approved');
-            await _secure(() => vault.write(jsonEncode(data)));
+            await _secure(() => _writeVault(jsonEncode(data)));
           }
         }
         rethrow;
@@ -401,10 +418,15 @@ class TrustedSession {
     if (!grant.expiresAt!.isAfter(DateTime.now())) {
       throw AuthFailure.unauthorized;
     }
+    // A revoke can complete after this rotation read the vault. Preserve
+    // the newer approvals while committing the new credential.
+    final revoked = revocations != _revocationRevision;
+    final pins = revoked ? _pins : saved.pins;
+    final queue = revoked ? _queue : saved.queue;
     begin(grant);
     _keys = saved.keys;
-    _pins = saved.pins;
-    _queue = saved.queue;
+    _pins = pins;
+    _queue = queue;
     _refresh = fresh;
     if (fresh != null) {
       _needsSave = true;
@@ -492,18 +514,24 @@ class TrustedSession {
 
   Future<void> _refreshForCurrentConsent() async {
     final generation = _generation;
-    String categories;
-    do {
+    while (true) {
       final revision = _attachmentRevision;
-      categories = _categories;
-      await _refreshDevices();
+      final categories = _categories;
+      final revoked = _revocationRevision;
+      await _refreshDevices(revoked);
       if (generation != _generation) throw AuthFailure.unauthorized;
-      _listedAttachmentRevision = revision;
-    } while (_listedAttachmentRevision != _attachmentRevision ||
-        categories != _categories);
+      if (revoked != _revocationRevision) {
+        // revoke() already removed the recipient. Don't start another GET
+        // from an obsolete request after the channel may have paused.
+        if (!trusted || _needsSave) throw AuthFailure.conflict;
+      } else {
+        _listedAttachmentRevision = revision;
+      }
+      if (revision == _attachmentRevision && categories == _categories) return;
+    }
   }
 
-  Future<void> _refreshDevices() async {
+  Future<void> _refreshDevices(int revoked) async {
     final grant = _active;
     late final List<TrustDevice> devices;
     try {
@@ -524,9 +552,9 @@ class TrustedSession {
     }
     if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
     final here = devices.where((d) => d.id == deviceId).firstOrNull;
-    _devices = [];
     final changed = here != null && here.publicKey != _keys?.publicKey;
     if (changed || (_refresh != null && here?.trusted != true)) {
+      _devices = [];
       if (_queue != null) {
         _queue = null;
         _pins.clear();
@@ -534,6 +562,10 @@ class TrustedSession {
       }
       throw changed ? AuthFailure.conflict : AuthFailure.unauthorized;
     }
+    // Even a superseded response can invalidate our own credentials, but
+    // it can never restore a revoked peer or its offline approval.
+    if (revoked != _revocationRevision) return;
+    _devices = [];
     if (here?.trusted == true && _refresh == null) {
       final refresh = await api.issueRefresh(_token);
       if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
@@ -568,6 +600,7 @@ class TrustedSession {
       _needsSave = true;
       await _persist();
       if (!identical(_grant, grant)) throw AuthFailure.unauthorized;
+      if (revoked != _revocationRevision) return;
       _needsSave = false;
     }
     _devices = List.unmodifiable(devices);
@@ -680,19 +713,34 @@ class TrustedSession {
     if (!trusted || peer.id == deviceId) throw AuthFailure.conflict;
     final grant = _active;
     await api.revoke(_token, peer.id);
-    if (!identical(_grant, grant)) return;
+    final active = _grant;
+    if (active == null ||
+        active.profileId != grant.profileId ||
+        active.deviceId != grant.deviceId) {
+      return;
+    }
+    _revocationRevision++;
     _pins.remove(peer.id);
     _devices = _devices.where((d) => d.id != peer.id).toList(growable: false);
-    _updateQueue(_devices);
+    // A concurrent renewal may have cleared the roster but retained other
+    // approved recipients for offline delivery.
+    final queue = _queue;
+    if (queue != null) {
+      _updateQueue(
+        queue.approved.values.where((d) => d.id != peer.id).toList(),
+      );
+    }
     _needsSave = true;
     await _persist();
-    if (identical(_grant, grant)) _needsSave = false;
+    if (identical(_grant, active)) _needsSave = false;
   }
 
   Future<void> deleteProfile() async {
     if (!trusted) throw AuthFailure.conflict;
+    final grant = _active;
     await api.deleteProfile(_token);
-    await forget();
+    // Profile deletion covers all its credentials, including a fresh one.
+    if (_grant?.profileId == grant.profileId) await forget();
   }
 
   Future<void> forget() async {
@@ -710,7 +758,7 @@ class TrustedSession {
     _devices = [];
     _enrolling = null;
     _listing = null;
-    await _secure(vault.clear);
+    await _secure(() => _writeVault(null));
   }
 
   /// Seal for a locally pinned and approved recipient without refreshing
@@ -778,6 +826,7 @@ class TrustedSession {
     saveIncoming,
     required bool Function() active,
     required void Function() onPresence,
+    SyncHandshake? handshake,
   }) async {
     final queue = _readyQueue;
     final grant = _grant;
@@ -814,6 +863,7 @@ class TrustedSession {
             queuedDelivery: queuedDelivery,
             active: valid,
             onPresence: onPresence,
+            handshake: handshake,
           );
       if (!valid()) throw AuthFailure.conflict;
       return routes;
@@ -829,6 +879,7 @@ class TrustedSession {
     String peerId, {
     required Future<bool> Function(String operationId, Uint8List bytes)
     saveIncoming,
+    SyncHandshake? handshake,
   }) async {
     await refreshDevices();
     final queue = _readyQueue;
@@ -844,7 +895,7 @@ class TrustedSession {
     _checkPeer(peer);
     final relay = await _relay(queue, peer, saveIncoming);
     try {
-      await auth.session(_token).connect(relay);
+      await auth.session(_token).connect(relay, handshake: handshake);
       if (queue != _readyQueue) throw AuthFailure.conflict;
       return relay;
     } on Object {

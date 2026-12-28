@@ -67,8 +67,11 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
-  Future<void> launch(WidgetTester t) async {
+  Future<void> launch(WidgetTester t, {bool inactive = false}) async {
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    if (inactive) {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    }
     await t.pumpWidget(
       Denoti.bootstrap(
         directory: () {
@@ -93,13 +96,67 @@ void main() {
     return paint.painter! as JournalLoadingArt;
   }
 
+  void backgroundAndResume(WidgetTester t) {
+    final lifecycle = t.binding.handleAppLifecycleStateChanged;
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.hidden);
+    lifecycle(AppLifecycleState.paused);
+    lifecycle(AppLifecycleState.hidden);
+    lifecycle(AppLifecycleState.inactive);
+    lifecycle(AppLifecycleState.resumed);
+  }
+
+  // Advance through rendered frames instead of simulating one long stall.
+  Future<void> draw(WidgetTester t, int milliseconds) async {
+    for (var elapsed = 0; elapsed < milliseconds; elapsed += 20) {
+      await t.pump(const Duration(milliseconds: 20));
+    }
+  }
+
+  final apple = TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.macOS,
+  });
+
+  for (final delay in ['first frame', 'second frame', 'resume']) {
+    testWidgets('A delayed $delay cannot skip the journal stroke', (t) async {
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpWidget(Denoti(store: store, protectionChannel: _channel));
+      replies.single.complete(_status(false));
+      if (delay == 'resume') {
+        await t.pumpAndSettle();
+        backgroundAndResume(t);
+      }
+      if (delay != 'first frame') await t.pump();
+      await t.pump(const Duration(milliseconds: 800));
+      expect(find.byType(JournalLoading), findsOneWidget);
+      final progress = artwork(t).progress;
+      expect(progress.value, lessThan(.3));
+      final previous = progress.value;
+      await t.pump(const Duration(milliseconds: 20));
+      expect(progress.value, inExclusiveRange(previous, 1));
+      final fade = find.ancestor(
+        of: find.byType(JournalLoading),
+        matching: find.byType(FadeTransition),
+      );
+      expect(t.widget<FadeTransition>(fade).opacity.value, 1);
+      await t.tap(find.text(strings.start));
+      await t.pump();
+      expect(find.byType(JournalLoading), findsNothing);
+      expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    }, variant: apple);
+  }
+
   for (final theme in AppTheme.values) {
     ios('The journal keeps drawing when ${theme.name} is loaded', (t) async {
       JournalStore.open(root)
         ..setThemeKey(theme.name)
         ..close();
       await launch(t);
-      await t.pump(const Duration(milliseconds: 160));
+      await draw(t, 160);
       final animation = artwork(t).progress;
       expect(animation.value, inExclusiveRange(0, 1));
       paths.single.complete(root);
@@ -107,7 +164,7 @@ void main() {
       _expectHidden();
       expect(artwork(t).theme, theme);
       expect(artwork(t).progress, same(animation));
-      await t.pump(const Duration(seconds: 2));
+      await draw(t, 600);
       expect(animation.isCompleted, isTrue);
       _expectHidden();
       replies.single.complete(_status(true));
@@ -130,6 +187,13 @@ void main() {
       addTearDown(platform.clearAccessibilityFeaturesTestValue);
       await launch(t);
       expect(artwork(t).progress.isCompleted, isTrue);
+      paths.single.complete(root);
+      replies.single.complete(_status(false));
+      await t.pump();
+      expect(find.byType(JournalLoading), findsNothing);
+      backgroundAndResume(t);
+      await t.pump();
+      expect(find.byType(JournalLoading), findsNothing);
       await t.pumpWidget(const SizedBox());
     });
   }
@@ -154,6 +218,70 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  ios('The book starts drawing only when iOS becomes active', (t) async {
+    await launch(t, inactive: true);
+    paths.single.complete(root);
+    replies.single.complete(_status(false));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(artwork(t).progress.value, 0);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pump();
+    await draw(t, 180);
+    expect(artwork(t).progress.value, inExclusiveRange(0, 1));
+    await t.pumpAndSettle();
+    expect(find.byType(JournalLoading), findsNothing);
+  });
+
+  ios('A fast launch finishes drawing the book over the ready screen', (
+    t,
+  ) async {
+    await launch(t);
+    final animation = artwork(t).progress;
+    paths.single.complete(root);
+    replies.single.complete(_status(false));
+    await t.pump();
+    await draw(t, 240);
+    expect(find.byType(WelcomePage), findsOneWidget);
+    expect(artwork(t).progress, same(animation));
+    expect(animation.value, inExclusiveRange(0, 1));
+    await draw(t, 300);
+    expect(find.byType(JournalLoading), findsOneWidget);
+    await draw(t, 40);
+    await t.pump();
+    expect(find.byType(JournalLoading), findsNothing);
+    expect(find.byType(WelcomePage), findsOneWidget);
+  });
+
+  ios('A real background return plays a short book transition only once', (
+    t,
+  ) async {
+    await launch(t);
+    paths.single.complete(root);
+    replies.single.complete(_status(false));
+    await t.pumpAndSettle();
+    final lifecycle = t.binding.handleAppLifecycleStateChanged;
+    lifecycle(AppLifecycleState.inactive);
+    await t.pump();
+    expect(find.byType(JournalLoading), findsOneWidget);
+    expect(find.byType(WelcomePage), findsNothing);
+    lifecycle(AppLifecycleState.resumed);
+    await t.pump();
+    expect(find.byType(JournalLoading), findsNothing);
+
+    backgroundAndResume(t);
+    await t.pump();
+    await draw(t, 80);
+    expect(artwork(t).progress.value, inExclusiveRange(0, 1));
+    expect(find.text(strings.start).hitTestable(), findsOneWidget);
+    await draw(t, 120);
+    expect(find.byType(JournalLoading), findsOneWidget);
+    await draw(t, 40);
+    await t.pump();
+    expect(find.byType(JournalLoading), findsNothing);
+    expect(replies, hasLength(1));
+  });
+
   ios('The animated journal never delays the first tap', (t) async {
     await launch(t);
     expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -165,6 +293,7 @@ void main() {
     await t.tap(find.text(strings.start));
     await t.pump();
     expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+    expect(find.byType(JournalLoading), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
 

@@ -207,6 +207,45 @@ class StringsTr extends Strings {
   String get syncQueue => 'Teslimat bekleyenler';
 
   @override
+  String get syncToSend => 'Gönderilmeyi bekliyor';
+
+  @override
+  String get syncOnServer => 'Sunucuda';
+
+  @override
+  String get syncNeedsChoice => 'Seçim gerekiyor';
+
+  @override
+  String get syncCompare => 'Sürümleri karşılaştır';
+
+  @override
+  String get syncDecideLater => 'Daha sonra karar ver';
+
+  @override
+  String get syncOtherDevice => 'Diğer cihaz';
+
+  @override
+  String get syncMergeManually => 'Elle birleştir';
+
+  @override
+  String get syncKeepBoth => 'İkisini de sakla';
+
+  @override
+  String get syncPreview => 'Önizleme';
+
+  @override
+  String get syncOriginal => 'Asıl';
+
+  @override
+  String get syncCopy => 'Kopya';
+
+  @override
+  String get syncLinks => 'Bağlantılar';
+
+  @override
+  String get syncNoLinks => 'Bağlantı yok';
+
+  @override
   String get syncChoose => 'Bu sürümü tut';
 
   @override
@@ -432,7 +471,7 @@ class StringsTr extends Strings {
 
   @override
   String get backupIntro =>
-      'Günlüğünün şifreli yedeği yalnızca bu cihazda saklanır. Oturum açmadan ve kayıtlarını değiştirmeden yedeği doğrulayabilirsin.';
+      'Yedek, günlük kayıtlarını, sesli notları ve çizimleri içerir. Oturum açmadan yedek oluşturabilir ve doğrulayabilirsin.';
 
   @override
   String get backupPasswordHint =>
@@ -469,6 +508,91 @@ class StringsTr extends Strings {
   @override
   String get backupTooLarge =>
       'Günlüğün bu cihazda yedeklenemeyecek kadar büyük.';
+
+  @override
+  String get backupExport => 'Dosyayı kaydet…';
+
+  @override
+  String get backupExportHint =>
+      'Dosyada verilerin yedek oluşturulduğu andaki hâli yer alır. Dosyayı açmak için bu yedeğin parolası gerekir.';
+
+  @override
+  String get backupExportSuccess => 'Şifrelenmiş dosya kaydedildi.';
+
+  @override
+  String get backupExportError =>
+      'Dosya kaydedilemedi. Boş alanı kontrol et veya başka bir klasör seç.';
+
+  @override
+  String get backupExportStale =>
+      'Yerel yedek değişti veya kullanılamıyor. Bilgileri yenileyip tekrar dene.';
+
+  @override
+  String get backupImport => 'Dosyadan geri yükle…';
+
+  @override
+  String get backupImportHint =>
+      'Günlüğünde değişiklik yapmadan seçili yedeği doğrulamak için yedeğin parolasını gir.';
+
+  @override
+  String get backupImportCheck => 'Dosyayı doğrula';
+
+  @override
+  String get backupImportPreview => 'Önizleme';
+
+  @override
+  String get backupImportDate => 'Dosyanın değiştirilme tarihi';
+
+  @override
+  String get backupImportAttachments => 'Ekler';
+
+  @override
+  String get backupImportWarning =>
+      'Geri yükleme, mevcut günlüğünü yedekteki verilerle değiştirir. Yedekte bulunmayan tüm değişiklikler kaybolur.';
+
+  @override
+  String get backupImportReadError =>
+      'Dosya açılamadı. Erişebildiğin .denoti biçiminde bir yedek seç.';
+
+  @override
+  String get backupImportIncompatible =>
+      'Denoti’nin bu sürümü, bu yedeğin biçimini veya veri yapısını desteklemiyor.';
+
+  @override
+  String get backupImportTooLarge =>
+      'Dosya, izin verilen en büyük yedek boyutunu aşıyor.';
+
+  @override
+  String get backupRestore => 'Günlüğü geri yükle…';
+
+  @override
+  String get backupRestoreConfirm => 'Günlüğü değiştir';
+
+  @override
+  String get backupRestoreHint =>
+      'Değiştirmeyi onaylamak için bu yedeğin parolasını tekrar gir. Bu cihazda eşzamanlama kapatılacak. Hata oluşursa mevcut verilerin korunacak.';
+
+  @override
+  String get backupRestoreProgress => 'Günlük geri yükleniyor…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Günlük geri yüklendi. Bu cihazda eşzamanlama kapalı.';
+
+  @override
+  String get backupRestoreError =>
+      'Günlük geri yüklenemedi. Mevcut verilerin korundu.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Yedek parolası yanlış. Tekrar dene.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Gönderilmemiş değişiklikler kuyruktan silinecek. Sen eşzamanlamayı yeniden açana kadar geri yüklenen kayıtlar yalnızca bu cihazda kalacak.';
+
+  @override
+  String get backupRestoreAlarms => 'Geri yüklenen alarmlar duraklatılacak.';
 
   @override
   String get start => 'Başla';

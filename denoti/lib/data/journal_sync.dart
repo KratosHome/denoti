@@ -26,6 +26,10 @@ class SyncConflict {
   final List<SyncVariant> variants;
   final String kind;
   final String? areaRef;
+
+  bool _matches(List<FieldRevision> current) =>
+      current.length == variants.length &&
+      current.every((v) => variants.any((c) => c.operationId == v.id));
 }
 
 typedef ChangeSealer = Future<Uint8List> Function(
@@ -170,6 +174,10 @@ class JournalSync {
 
   Future<void> disable() async => _exchange.deactivate();
   Future<void> prepare() => _exchange.prepare();
+
+  /// Cancel in-progress sealing without changing consent or saved edits.
+  void pausePreparation() => _exchange.pausePreparation();
+
   String? referenceTitle(String kind, String id) =>
       _exchange.referenceTitle(kind, id);
 
@@ -435,6 +443,13 @@ class JournalSync {
     await _write(record, const {}, deleted: deleted);
   }
 
+  SyncVariant previewPlanChoice(SyncConflict conflict, SyncVariant choice) {
+    if (!enabled || conflict.kind != 'plan' || conflict.field != 'exceptions') {
+      return choice;
+    }
+    return _guarded(() => _exchange.previewPlanChoice(conflict, choice));
+  }
+
   Future<void> resolve(SyncConflict conflict, String operationId) async {
     if (enabled && _exchange.contains(conflict.recordId)) {
       await _exchange.resolve(conflict, operationId);
@@ -464,6 +479,15 @@ class JournalSync {
       deleted: flag && selected.value == '1',
     );
   }
+
+  SyncNotePreview? previewNote(SyncConflict conflict) =>
+      enabled ? _guarded(() => _exchange.previewNote(conflict)) : null;
+
+  Future<void> mergeNote(SyncNotePreview preview, String text) =>
+      _exchange.resolveNote(preview, text: text);
+
+  Future<void> keepBothNotes(SyncNotePreview preview) =>
+      _exchange.resolveNote(preview);
 
   static Future<String> _digest(Uint8List bytes) async =>
       base64Encode((await Sha256().hash(bytes)).bytes);

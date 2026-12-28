@@ -478,6 +478,84 @@ abstract class Strings {
   /// **'Awaiting delivery'**
   String get syncQueue;
 
+  /// No description provided for @syncToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get syncToSend;
+
+  /// No description provided for @syncOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'On the server'**
+  String get syncOnServer;
+
+  /// No description provided for @syncNeedsChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a decision'**
+  String get syncNeedsChoice;
+
+  /// No description provided for @syncCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare versions'**
+  String get syncCompare;
+
+  /// No description provided for @syncDecideLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide later'**
+  String get syncDecideLater;
+
+  /// No description provided for @syncOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Other device'**
+  String get syncOtherDevice;
+
+  /// No description provided for @syncMergeManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge manually'**
+  String get syncMergeManually;
+
+  /// No description provided for @syncKeepBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get syncKeepBoth;
+
+  /// No description provided for @syncPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get syncPreview;
+
+  /// No description provided for @syncOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get syncOriginal;
+
+  /// No description provided for @syncCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get syncCopy;
+
+  /// No description provided for @syncLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get syncLinks;
+
+  /// No description provided for @syncNoLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'No links'**
+  String get syncNoLinks;
+
   /// No description provided for @syncChoose.
   ///
   /// In en, this message translates to:
@@ -901,7 +979,7 @@ abstract class Strings {
   /// No description provided for @backupIntro.
   ///
   /// In en, this message translates to:
-  /// **'Your encrypted journal backup stays on this device. You can verify it without signing in or changing your entries.'**
+  /// **'The backup includes your journal entries, voice notes and drawings. You can create and verify it without signing in.'**
   String get backupIntro;
 
   /// No description provided for @backupPasswordHint.
@@ -963,6 +1041,150 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Your journal is too large to back up on this device.'**
   String get backupTooLarge;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Save file…'**
+  String get backupExport;
+
+  /// No description provided for @backupExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The file will contain your data as it was when you created the backup. You’ll need the backup password to open it.'**
+  String get backupExportHint;
+
+  /// No description provided for @backupExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted file saved.'**
+  String get backupExportSuccess;
+
+  /// No description provided for @backupExportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the file. Check your available storage or choose another folder.'**
+  String get backupExportError;
+
+  /// No description provided for @backupExportStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The local backup has changed or is unavailable. Refresh and try again.'**
+  String get backupExportStale;
+
+  /// No description provided for @backupImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from file…'**
+  String get backupImport;
+
+  /// No description provided for @backupImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password for the selected backup to verify it without changing your journal.'**
+  String get backupImportHint;
+
+  /// No description provided for @backupImportCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify file'**
+  String get backupImportCheck;
+
+  /// No description provided for @backupImportPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get backupImportPreview;
+
+  /// No description provided for @backupImportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'File modified'**
+  String get backupImportDate;
+
+  /// No description provided for @backupImportAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get backupImportAttachments;
+
+  /// No description provided for @backupImportWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring will replace your current journal with the data in the backup. Any changes missing from the backup will be lost.'**
+  String get backupImportWarning;
+
+  /// No description provided for @backupImportReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the file. Choose a .denoti backup you can access.'**
+  String get backupImportReadError;
+
+  /// No description provided for @backupImportIncompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Denoti doesn’t support the format or data structure of this backup.'**
+  String get backupImportIncompatible;
+
+  /// No description provided for @backupImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file exceeds the maximum backup size.'**
+  String get backupImportTooLarge;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore journal…'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace journal'**
+  String get backupRestoreConfirm;
+
+  /// No description provided for @backupRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter the backup password to confirm the replacement. Sync will turn off on this device. If anything goes wrong, your current data will be kept.'**
+  String get backupRestoreHint;
+
+  /// No description provided for @backupRestoreProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring journal…'**
+  String get backupRestoreProgress;
+
+  /// No description provided for @backupRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal restored. Sync is off on this device.'**
+  String get backupRestoreSuccess;
+
+  /// No description provided for @backupRestoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t restore your journal. Your current data is intact.'**
+  String get backupRestoreError;
+
+  /// No description provided for @backupRestorePasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect backup password. Try again.'**
+  String get backupRestorePasswordError;
+
+  /// No description provided for @backupRestoreWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsent changes will be removed from the queue. Restored entries will stay on this device until you turn sync back on.'**
+  String get backupRestoreWarning;
+
+  /// No description provided for @backupRestoreAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored alarms will be paused.'**
+  String get backupRestoreAlarms;
 
   /// No description provided for @start.
   ///

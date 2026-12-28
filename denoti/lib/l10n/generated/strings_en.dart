@@ -206,6 +206,45 @@ class StringsEn extends Strings {
   String get syncQueue => 'Awaiting delivery';
 
   @override
+  String get syncToSend => 'Waiting to send';
+
+  @override
+  String get syncOnServer => 'On the server';
+
+  @override
+  String get syncNeedsChoice => 'Needs a decision';
+
+  @override
+  String get syncCompare => 'Compare versions';
+
+  @override
+  String get syncDecideLater => 'Decide later';
+
+  @override
+  String get syncOtherDevice => 'Other device';
+
+  @override
+  String get syncMergeManually => 'Merge manually';
+
+  @override
+  String get syncKeepBoth => 'Keep both';
+
+  @override
+  String get syncPreview => 'Preview';
+
+  @override
+  String get syncOriginal => 'Original';
+
+  @override
+  String get syncCopy => 'Copy';
+
+  @override
+  String get syncLinks => 'Links';
+
+  @override
+  String get syncNoLinks => 'No links';
+
+  @override
   String get syncChoose => 'Keep this version';
 
   @override
@@ -433,7 +472,7 @@ class StringsEn extends Strings {
 
   @override
   String get backupIntro =>
-      'Your encrypted journal backup stays on this device. You can verify it without signing in or changing your entries.';
+      'The backup includes your journal entries, voice notes and drawings. You can create and verify it without signing in.';
 
   @override
   String get backupPasswordHint =>
@@ -470,6 +509,91 @@ class StringsEn extends Strings {
   @override
   String get backupTooLarge =>
       'Your journal is too large to back up on this device.';
+
+  @override
+  String get backupExport => 'Save file…';
+
+  @override
+  String get backupExportHint =>
+      'The file will contain your data as it was when you created the backup. You’ll need the backup password to open it.';
+
+  @override
+  String get backupExportSuccess => 'Encrypted file saved.';
+
+  @override
+  String get backupExportError =>
+      'Couldn’t save the file. Check your available storage or choose another folder.';
+
+  @override
+  String get backupExportStale =>
+      'The local backup has changed or is unavailable. Refresh and try again.';
+
+  @override
+  String get backupImport => 'Restore from file…';
+
+  @override
+  String get backupImportHint =>
+      'Enter the password for the selected backup to verify it without changing your journal.';
+
+  @override
+  String get backupImportCheck => 'Verify file';
+
+  @override
+  String get backupImportPreview => 'Preview';
+
+  @override
+  String get backupImportDate => 'File modified';
+
+  @override
+  String get backupImportAttachments => 'Attachments';
+
+  @override
+  String get backupImportWarning =>
+      'Restoring will replace your current journal with the data in the backup. Any changes missing from the backup will be lost.';
+
+  @override
+  String get backupImportReadError =>
+      'Couldn’t open the file. Choose a .denoti backup you can access.';
+
+  @override
+  String get backupImportIncompatible =>
+      'This version of Denoti doesn’t support the format or data structure of this backup.';
+
+  @override
+  String get backupImportTooLarge =>
+      'The file exceeds the maximum backup size.';
+
+  @override
+  String get backupRestore => 'Restore journal…';
+
+  @override
+  String get backupRestoreConfirm => 'Replace journal';
+
+  @override
+  String get backupRestoreHint =>
+      'Re-enter the backup password to confirm the replacement. Sync will turn off on this device. If anything goes wrong, your current data will be kept.';
+
+  @override
+  String get backupRestoreProgress => 'Restoring journal…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Journal restored. Sync is off on this device.';
+
+  @override
+  String get backupRestoreError =>
+      'Couldn’t restore your journal. Your current data is intact.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Incorrect backup password. Try again.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Unsent changes will be removed from the queue. Restored entries will stay on this device until you turn sync back on.';
+
+  @override
+  String get backupRestoreAlarms => 'Restored alarms will be paused.';
 
   @override
   String get start => 'Start';

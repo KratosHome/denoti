@@ -84,6 +84,7 @@ void main() {
           JournalClock.debugNow = DateTime(2026, 12, 25, 9, 41);
           addTearDown(() => JournalClock.debugNow = null);
           final phone = platform == TargetPlatform.iOS;
+          t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
           t.view.devicePixelRatio = 1;
           t.view.physicalSize = phone
               ? const Size(390, 844)
@@ -131,10 +132,17 @@ void main() {
                 reason: '$id / $state',
               );
             }
-            final providers = t
-                .widgetList<Image>(find.byType(Image))
-                .map((i) => i.image)
-                .toSet();
+            // The full catalogue exceeds the image cache. Wait for the
+            // mounted artwork, including the picker cards painted by Ink.
+            final providers = {
+              for (final image in t.widgetList<Image>(find.byType(Image)))
+                image.image,
+              for (final ink in t.widgetList<Ink>(find.byType(Ink)))
+                if (ink.decoration case BoxDecoration(
+                  image: DecorationImage(:final image),
+                ))
+                  image,
+            };
             final ready = await t.runAsync(() async {
               await Future.wait([
                 for (final provider in providers)
@@ -210,15 +218,6 @@ void main() {
             AuditFixture.day,
           );
           expect(_key('day-actions'), findsOneWidget);
-          await t.runAsync(
-            () => Future.wait([
-              for (final p in [
-                ...AppTheme.values,
-                if (holidays) ...holidayPalettes.values,
-              ])
-                precacheImage(AssetImage(p.headerAsset), context()),
-            ]),
-          );
           await capture('day', 'entry');
           await tap(_key('day-theme'));
           await capture('theme-picker', 'from-day');

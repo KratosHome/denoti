@@ -92,6 +92,7 @@ final class JournalChannel {
   }
 
   List<RelayClient> _routes = const [];
+  SyncHandshake? _handshake;
   Timer? _timer;
   DateTime? _due;
   int _epoch = 0;
@@ -199,6 +200,7 @@ final class JournalChannel {
     _epoch++;
     _running = _wake = _manual = false;
     _timer?.cancel();
+    sync.pausePreparation();
     unawaited(_disconnect());
     _delivery.value = sync.enabled ? DeliveryState.waiting : DeliveryState.off;
     _publish();
@@ -237,6 +239,8 @@ final class JournalChannel {
   }
 
   Future<void> _disconnect() async {
+    _handshake?.cancel();
+    _handshake = null;
     final previous = _routes;
     _routes = const [];
     await Future.wait(previous.map((relay) => relay.dispose()));
@@ -393,9 +397,11 @@ final class JournalChannel {
       await sync.prepare();
       if (!_active(epoch)) return;
       final online = <String>{};
+      final handshake = _handshake = SyncHandshake();
       final routes = await _trust.connectApproved(
         _auth,
         queuedDelivery: sync.queuedDelivery,
+        handshake: handshake,
         active: () => _active(epoch),
         onPresence: () {
           if (!_active(epoch)) return;
@@ -417,6 +423,7 @@ final class JournalChannel {
         await Future.wait(routes.map((relay) => relay.dispose()));
         return;
       }
+      _handshake = null;
       _routes = routes;
       online.addAll(routes.where((r) => r.isOnline).map((r) => r.deviceId));
       if (online.isNotEmpty) {
@@ -472,9 +479,11 @@ final class JournalChannel {
     try {
       await _disconnect();
       if (_closed || epoch != _epoch) throw StateError('Channel closed');
+      final handshake = _handshake = SyncHandshake();
       final relay = await _trust.connect(
         _auth,
         peerId,
+        handshake: handshake,
         saveIncoming: (id, data) async {
           if (_closed || epoch != _epoch || sync.enabled) return false;
           return sync.receive(peerId, id, data);
@@ -491,6 +500,7 @@ final class JournalChannel {
       _routes = [relay];
       return relay;
     } finally {
+      _handshake = null;
       _connecting = false;
     }
   }

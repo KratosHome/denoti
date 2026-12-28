@@ -160,6 +160,7 @@ void main() {
     profile,
   ) async {
     await t.open('tab-2');
+    await t.open('notes-tab-all');
     await t.open('note-open-${profile.store.notes().single.id}');
     final icon = find.descendant(
       of: _key('note-link'),

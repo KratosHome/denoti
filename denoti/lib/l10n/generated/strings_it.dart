@@ -457,6 +457,9 @@ class StringsIt extends Strings {
   String get colorAuto => 'Automatico';
 
   @override
+  String get colorAccent => 'Colore di accento';
+
+  @override
   String get colorLavender => 'Lavanda';
 
   @override
@@ -3386,6 +3389,79 @@ class StringsIt extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Scegli una data di inizio uguale o precedente alla data di fine.';
+
+  @override
+  String get notesAllTab => 'Tutte';
+
+  @override
+  String get notesFolders => 'Cartelle';
+
+  @override
+  String get notesFolder => 'Cartella';
+
+  @override
+  String get notesFolderName => 'Nome cartella';
+
+  @override
+  String get notesUnfiled => 'Senza cartella';
+
+  @override
+  String get notesMyFolders => 'Le mie cartelle';
+
+  @override
+  String get notesByDate => 'Per data';
+
+  @override
+  String get notesNewFolder => 'Nuova cartella';
+
+  @override
+  String get notesEditFolder => 'Modifica cartella';
+
+  @override
+  String get notesFolderColor => 'Colore cartella';
+
+  @override
+  String get notesMoveFolder => 'Sposta cartella';
+
+  @override
+  String get notesMove => 'Sposta in cartella';
+
+  @override
+  String get notesDeleteFolder => 'Eliminare la cartella?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Le note passeranno a «Senza cartella». Le sottocartelle saliranno di un livello.';
+
+  @override
+  String get notesSorting => 'Ordinamento';
+
+  @override
+  String get notesSortName => 'Per nome';
+
+  @override
+  String get notesSortChanged => 'Ultima modifica';
+
+  @override
+  String get notesSortNew => 'Prima le più recenti';
+
+  @override
+  String get notesSortOld => 'Prima le più vecchie';
+
+  @override
+  String get notesSortManual => 'Ordine personalizzato';
+
+  @override
+  String get notesFolderSearch => 'Cerca cartelle';
+
+  @override
+  String get notesEmptyFolder => 'Cartella vuota';
+
+  @override
+  String get notesSubfolders => 'Sottocartelle';
+
+  @override
+  String get notesLinkDay => 'Collega al giorno';
 
   @override
   String get notesCreate => 'Crea nota';

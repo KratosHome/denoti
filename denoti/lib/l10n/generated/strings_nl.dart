@@ -456,6 +456,9 @@ class StringsNl extends Strings {
   String get colorAuto => 'Automatisch';
 
   @override
+  String get colorAccent => 'Accentkleur';
+
+  @override
   String get colorLavender => 'Lavendel';
 
   @override
@@ -3386,6 +3389,79 @@ class StringsNl extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Kies een begindatum op of vóór de einddatum.';
+
+  @override
+  String get notesAllTab => 'Alles';
+
+  @override
+  String get notesFolders => 'Mappen';
+
+  @override
+  String get notesFolder => 'Map';
+
+  @override
+  String get notesFolderName => 'Mapnaam';
+
+  @override
+  String get notesUnfiled => 'Zonder map';
+
+  @override
+  String get notesMyFolders => 'Mijn mappen';
+
+  @override
+  String get notesByDate => 'Op datum';
+
+  @override
+  String get notesNewFolder => 'Nieuwe map';
+
+  @override
+  String get notesEditFolder => 'Map bewerken';
+
+  @override
+  String get notesFolderColor => 'Mapkleur';
+
+  @override
+  String get notesMoveFolder => 'Map verplaatsen';
+
+  @override
+  String get notesMove => 'Naar map verplaatsen';
+
+  @override
+  String get notesDeleteFolder => 'Map verwijderen?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Notities gaan naar ‘Zonder map’. Submappen gaan één niveau omhoog.';
+
+  @override
+  String get notesSorting => 'Sortering';
+
+  @override
+  String get notesSortName => 'Op naam';
+
+  @override
+  String get notesSortChanged => 'Laatst gewijzigd';
+
+  @override
+  String get notesSortNew => 'Nieuwste eerst';
+
+  @override
+  String get notesSortOld => 'Oudste eerst';
+
+  @override
+  String get notesSortManual => 'Eigen volgorde';
+
+  @override
+  String get notesFolderSearch => 'Mappen zoeken';
+
+  @override
+  String get notesEmptyFolder => 'Lege map';
+
+  @override
+  String get notesSubfolders => 'Submappen';
+
+  @override
+  String get notesLinkDay => 'Aan dag koppelen';
 
   @override
   String get notesCreate => 'Notitie maken';

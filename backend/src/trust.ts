@@ -75,6 +75,9 @@ export async function registerTrust(
   const attachments = new DeviceFeature();
   // Keep the base capability and its extension on the same key and expiry.
   const preferences = new DeviceFeature<'base' | 'holidays'>();
+  const noteFolders = new DeviceFeature();
+  const noteSort = new DeviceFeature();
+  const noteFolderColors = new DeviceFeature();
   const categories = new DeviceFeature<string>();
   await app.register(rateLimit, { max: 60, timeWindow: '1 minute', cache: 2000 });
   app.get('/v1/trust', async req => {
@@ -90,6 +93,9 @@ export async function registerTrust(
     const attachmentSync = req.headers['x-denoti-attachments'] === 'v1';
     const preferenceSync = req.headers['x-denoti-preferences'] === 'v1';
     const holidaySync = preferenceSync && req.headers['x-denoti-holiday-preferences'] === 'v1';
+    const folderSync = req.headers['x-denoti-note-folders'] === 'v1';
+    const sortSync = folderSync && req.headers['x-denoti-note-sort'] === 'v1';
+    const colorSync = folderSync && req.headers['x-denoti-note-folder-colors'] === 'v1';
     const categoryHeader = req.headers['x-denoti-categories'];
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
@@ -108,6 +114,9 @@ export async function registerTrust(
       counter.advertise(auth.profileId, here.id, here.publicKey, counterSync);
       relationships.advertise(auth.profileId, here.id, here.publicKey, relationshipSync);
       attachments.advertise(auth.profileId, here.id, here.publicKey, attachmentSync);
+      noteFolders.advertise(auth.profileId, here.id, here.publicKey, folderSync);
+      noteSort.advertise(auth.profileId, here.id, here.publicKey, sortSync);
+      noteFolderColors.advertise(auth.profileId, here.id, here.publicKey, colorSync);
     }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {
@@ -116,6 +125,7 @@ export async function registerTrust(
       const hasReminders = reminderSync && hasGoals && reminders.supports(auth.profileId, id, publicKey);
       const hasCounter = counterSync && hasReminders && counter.supports(auth.profileId, id, publicKey);
       const preferenceFormat = preferenceSync && trusted && preferences.value(auth.profileId, id, publicKey);
+      const hasFolders = folderSync && trusted && noteFolders.supports(auth.profileId, id, publicKey);
       const categoryVersion = categorySync && trusted && categories.value(auth.profileId, id, publicKey);
       return {
         id, platform, publicKey, trusted,
@@ -130,6 +140,9 @@ export async function registerTrust(
         ...(attachmentSync && { attachments: trusted && attachments.supports(auth.profileId, id, publicKey) }),
         ...(preferenceSync && { preferences: Boolean(preferenceFormat) }),
         ...(holidaySync && { holidayPreferences: preferenceFormat === 'holidays' }),
+        ...(folderSync && { noteFolders: hasFolders }),
+        ...(sortSync && { noteSort: hasFolders && noteSort.supports(auth.profileId, id, publicKey) }),
+        ...(colorSync && { noteFolderColors: hasFolders && noteFolderColors.supports(auth.profileId, id, publicKey) }),
         ...(categoryVersion && { categories: categoryVersion }),
       };
     }) };

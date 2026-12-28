@@ -147,6 +147,7 @@ void main() {
       (t) async {
         final db = await t.openJournal();
         await t.pressKeyed('tab-2');
+        await t.pressKeyed('notes-tab-all');
         await t.pressKeyed('note-create');
         await t.enterText(_key('note-body'), 'Текст');
         await t.rotate(const Size(390, 844), keyboard: 310);

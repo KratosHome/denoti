@@ -452,6 +452,9 @@ class StringsTr extends Strings {
   String get colorAuto => 'Otomatik';
 
   @override
+  String get colorAccent => 'Vurgu rengi';
+
+  @override
   String get colorLavender => 'Lavanta';
 
   @override
@@ -3347,6 +3350,79 @@ class StringsTr extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Başlangıç tarihi olarak son günü veya daha önceki bir günü seç.';
+
+  @override
+  String get notesAllTab => 'Tümü';
+
+  @override
+  String get notesFolders => 'Klasörler';
+
+  @override
+  String get notesFolder => 'Klasör';
+
+  @override
+  String get notesFolderName => 'Klasör adı';
+
+  @override
+  String get notesUnfiled => 'Klasörsüz';
+
+  @override
+  String get notesMyFolders => 'Klasörlerim';
+
+  @override
+  String get notesByDate => 'Tarihe göre';
+
+  @override
+  String get notesNewFolder => 'Yeni klasör';
+
+  @override
+  String get notesEditFolder => 'Klasörü düzenle';
+
+  @override
+  String get notesFolderColor => 'Klasör rengi';
+
+  @override
+  String get notesMoveFolder => 'Klasörü taşı';
+
+  @override
+  String get notesMove => 'Klasöre taşı';
+
+  @override
+  String get notesDeleteFolder => 'Klasör silinsin mi?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Notlar Klasörsüz bölümüne taşınır. Alt klasörler bir üst düzeye çıkar.';
+
+  @override
+  String get notesSorting => 'Sıralama';
+
+  @override
+  String get notesSortName => 'Ada göre';
+
+  @override
+  String get notesSortChanged => 'Son değişiklik';
+
+  @override
+  String get notesSortNew => 'Önce en yeni';
+
+  @override
+  String get notesSortOld => 'Önce en eski';
+
+  @override
+  String get notesSortManual => 'Özel sıra';
+
+  @override
+  String get notesFolderSearch => 'Klasör ara';
+
+  @override
+  String get notesEmptyFolder => 'Boş klasör';
+
+  @override
+  String get notesSubfolders => 'Alt klasörler';
+
+  @override
+  String get notesLinkDay => 'Güne bağla';
 
   @override
   String get notesCreate => 'Not oluştur';

@@ -168,6 +168,7 @@ extension NoteStore on JournalStore {
         : collection.where((note) => note.matchesQuery(query)).toList();
   }
 
+  // Only explicit links can open the calendar beyond today's date.
   DateTime? get lastNoteDay {
     final day = _db
         .select('SELECT MAX(day) AS day FROM note_days')
@@ -175,11 +176,26 @@ extension NoteStore on JournalStore {
     return day == null ? null : DateTime.parse(day as String);
   }
 
-  Map<DateTime, int> noteCountsBetween(DateTime first, DateTime last) {
+  Map<DateTime, int> noteCountsBetween(
+    DateTime first,
+    DateTime last, {
+    DateTime? through,
+  }) {
+    final today = through ?? DateTime.now();
+    final end = dayDistance(today, last) > 0 ? today : last;
     final rows = _db.select(
-      'SELECT day, COUNT(*) AS total FROM note_days '
-      'WHERE day BETWEEN ? AND ? GROUP BY day ORDER BY day',
-      [JournalStore._key(first), JournalStore._key(last)],
+      '''
+      SELECT day, COUNT(*) AS total FROM (
+        SELECT day FROM note_days WHERE day BETWEEN ?1 AND ?2
+        UNION ALL SELECT day FROM ($_dayTexts) WHERE day BETWEEN ?1 AND ?3
+        UNION ALL SELECT day FROM ($_areaTexts) WHERE day BETWEEN ?1 AND ?3
+      ) GROUP BY day ORDER BY day
+      ''',
+      [
+        JournalStore._key(first),
+        JournalStore._key(last),
+        JournalStore._key(end),
+      ],
     );
     return {
       for (final row in rows)
@@ -189,7 +205,13 @@ extension NoteStore on JournalStore {
 
   Map<String, int> noteCountsByArea() {
     final rows = _db.select(
-      'SELECT area_id, COUNT(*) AS total FROM note_areas GROUP BY area_id',
+      '''
+      SELECT area_id, COUNT(*) AS total FROM (
+        SELECT area_id FROM note_areas
+        UNION ALL SELECT area_id FROM ($_areaTexts) WHERE day <= ?
+      ) GROUP BY area_id
+    ''',
+      [JournalStore._key(DateTime.now())],
     );
     return {
       for (final row in rows) row['area_id'] as String: row['total'] as int,
@@ -200,15 +222,18 @@ extension NoteStore on JournalStore {
     final row = _db
         .select(
           '''
-      SELECT a.visible = 1 AND a.removed = 0 AS active,
-             COUNT(n.note_id) AS total, COUNT(d.note_id) AS for_day
-      FROM areas a
-      LEFT JOIN note_areas n ON n.area_id = a.id
-      LEFT JOIN note_days d ON d.note_id = n.note_id AND d.day = ?2
-      WHERE a.id = ?1 AND a.id <> 'cycle'
-      GROUP BY a.id
+      WITH matches AS (
+        SELECT d.day FROM note_areas n
+        LEFT JOIN note_days d ON d.note_id = n.note_id AND d.day = ?2
+        WHERE n.area_id = ?1
+        UNION ALL SELECT day FROM ($_areaTexts) WHERE area_id = ?1 AND day <= ?3
+      )
+      SELECT visible = 1 AND removed = 0 AS active,
+             (SELECT COUNT(*) FROM matches) AS total,
+             (SELECT COUNT(*) FROM matches WHERE day = ?2) AS for_day
+      FROM areas WHERE id = ?1 AND id <> 'cycle'
       ''',
-          [areaId, JournalStore._key(day)],
+          [areaId, JournalStore._key(day), JournalStore._key(DateTime.now())],
         )
         .singleOrNull;
     if (row == null) return (active: false, forDay: 0, total: 0);
@@ -365,6 +390,7 @@ extension NoteStore on JournalStore {
 
   JournalNote saveNote({
     int? id,
+    String? initialFolderId,
     required String title,
     required String body,
     required NoteLinks links,
@@ -389,6 +415,10 @@ extension NoteStore on JournalStore {
           stamp,
         ]);
         key = _db.lastInsertRowId;
+        if (initialFolderId != null) {
+          _requireFolder(initialFolderId);
+          _writeFiling(key, initialFolderId, null);
+        }
       } else {
         _db.execute('UPDATE notes SET title=?,body=?,updated_at=? WHERE id=?', [
           title,

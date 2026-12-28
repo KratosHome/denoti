@@ -14,6 +14,7 @@ import 'day_goal.dart' show GoalSummaryCard;
 import 'notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'plans_page.dart' show editWeeklyGoal;
 import 'segments.dart';
+import 'sync_editor.dart' show syncUpdates;
 
 part 'archive_day.dart';
 part 'archive_week.dart';
@@ -181,6 +182,7 @@ class _StatsPageState extends State<StatsPage> {
     _noteCounts = widget.store.noteCountsBetween(
       first,
       _Period.month.end(first),
+      through: widget.today,
     );
     _lastNoteDay = widget.store.lastNoteDay;
     if (_lastNoteDay != null) _calendarOpened = true;

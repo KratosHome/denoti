@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.18.0
+  version: 1.19.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -336,6 +336,18 @@ paths:
         Лише за цієї умови відповідь містить поле holidayPreferences.
         Якщо розширення відсутнє або невідоме, сервер скидає його ознаку
         і зберігає базову підтримку за наявності X-Denoti-Preferences v1.
+        X-Denoti-Note-Folders зі значенням v1 оголошує підтримку папок
+        і ручного порядку нотаток. Без нього або за іншого значення сервер
+        скидає оголошення поточного пристрою та пропускає поле noteFolders.
+        Додатковий заголовок X-Denoti-Note-Sort зі значенням v1 оголошує
+        підтримку обміну вибраним режимом сортування. Якщо хоча б один із
+        двох заголовків відсутній або має інше значення, сервер скидає
+        оголошення підтримки сортування та пропускає поле noteSort.
+        X-Denoti-Note-Folder-Colors зі значенням v1 разом із X-Denoti-Note-Folders
+        зі значенням v1 оголошує підтримку кольорів папок незалежно від
+        сортування. Без цієї пари сервер скидає оголошення підтримки кольорів
+        і пропускає поле noteFolderColors. Назви, кольори, прив’язки й режими
+        сортування передаються лише в зашифрованих повідомленнях.
         Для обміну вибором категорій довірений клієнт надсилає незалежний
         заголовок X-Denoti-Categories. Значення v1 позначає стандартний
         вибір. Для зміненого вибору клієнт додає крапку та 32 випадкові
@@ -402,6 +414,21 @@ paths:
           name: X-Denoti-Categories
           required: false
           schema: { $ref: '#/components/schemas/CategoryAdvertisement' }
+          example: v1
+        - in: header
+          name: X-Denoti-Note-Folders
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Note-Sort
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Note-Folder-Colors
+          required: false
+          schema: { type: string }
           example: v1
         - in: header
           name: X-Denoti-Holiday-Preferences
@@ -1015,6 +1042,23 @@ components:
                 then:
                   properties: { preferences: { const: true } }
               - if:
+                  properties: { noteFolders: { const: true } }
+                  required: [noteFolders]
+                then:
+                  properties: { trusted: { const: true } }
+              - if:
+                  properties: { noteSort: { const: true } }
+                  required: [noteSort]
+                then:
+                  properties: { noteFolders: { const: true } }
+                  required: [noteFolders]
+              - if:
+                  properties: { noteFolderColors: { const: true } }
+                  required: [noteFolderColors]
+                then:
+                  properties: { noteFolders: { const: true } }
+                  required: [noteFolders]
+              - if:
                   required: [categories]
                 then:
                   properties: { trusted: { const: true } }
@@ -1058,6 +1102,15 @@ components:
               holidayPreferences:
                 type: boolean
                 description: Довірений пристрій оголосив підтримку базових і святкових налаштувань для поточного ключа. Значення перемикача й регіон у списку пристроїв не передаються.
+              noteFolders:
+                type: boolean
+                description: Сумісність довіреного пристрою з папками нотаток для поточного ключа. Поле доступне лише із заголовком X-Denoti-Note-Folders зі значенням v1.
+              noteSort:
+                type: boolean
+                description: Підтримка обміну режимами сортування нотаток і папок. Поле доступне лише із заголовками X-Denoti-Note-Folders та X-Denoti-Note-Sort зі значенням v1.
+              noteFolderColors:
+                type: boolean
+                description: Підтримка обміну кольорами папок. Поле доступне лише із заголовками X-Denoti-Note-Folders та X-Denoti-Note-Folder-Colors зі значенням v1.
               categories: { $ref: '#/components/schemas/CategoryAdvertisement' }
       examples:
         - devices: []

@@ -235,6 +235,13 @@ class AreaCard extends StatefulWidget {
   State<AreaCard> createState() => _AreaCardState();
 }
 
+// A nested Notes route can browse the saved text, but cannot replace an
+// area while its expanded form still owns an unapplied edit.
+final _expandedArea = Expando<(DateTime, String)>();
+
+bool isAreaBeingEdited(JournalStore store, DateTime day, String? areaId) =>
+    _expandedArea[store] == (day, areaId);
+
 class _AreaCardState extends State<AreaCard> {
   int _revision = 0;
 
@@ -244,16 +251,23 @@ class _AreaCardState extends State<AreaCard> {
     final area = widget.area;
     final original = widget.entry;
     final notes = widget.notes;
-    final result = await showModalBottomSheet<AreaEntry>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 560),
-      backgroundColor: context.palette.background,
-      builder: (_) =>
-          _AreaEditor(area: area, day: day, initial: original, notes: notes),
-    );
+    final store = widget.store;
+    if (store != null) _expandedArea[store] = (day, area.id);
+    final AreaEntry? result;
+    try {
+      result = await showModalBottomSheet<AreaEntry>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        showDragHandle: true,
+        constraints: const BoxConstraints(maxWidth: 560),
+        backgroundColor: context.palette.background,
+        builder: (_) =>
+            _AreaEditor(area: area, day: day, initial: original, notes: notes),
+      );
+    } finally {
+      if (store != null) _expandedArea[store] = null;
+    }
     if (!mounted ||
         result == null ||
         result == original ||

@@ -457,6 +457,9 @@ class StringsEs extends Strings {
   String get colorAuto => 'Automático';
 
   @override
+  String get colorAccent => 'Color de acento';
+
+  @override
   String get colorLavender => 'Lavanda';
 
   @override
@@ -3387,6 +3390,79 @@ class StringsEs extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Elige una fecha de inicio igual o anterior a la fecha de fin.';
+
+  @override
+  String get notesAllTab => 'Todas';
+
+  @override
+  String get notesFolders => 'Carpetas';
+
+  @override
+  String get notesFolder => 'Carpeta';
+
+  @override
+  String get notesFolderName => 'Nombre de la carpeta';
+
+  @override
+  String get notesUnfiled => 'Sin carpeta';
+
+  @override
+  String get notesMyFolders => 'Mis carpetas';
+
+  @override
+  String get notesByDate => 'Por fecha';
+
+  @override
+  String get notesNewFolder => 'Nueva carpeta';
+
+  @override
+  String get notesEditFolder => 'Editar carpeta';
+
+  @override
+  String get notesFolderColor => 'Color de carpeta';
+
+  @override
+  String get notesMoveFolder => 'Mover carpeta';
+
+  @override
+  String get notesMove => 'Mover a carpeta';
+
+  @override
+  String get notesDeleteFolder => '¿Eliminar carpeta?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Las notas pasarán a «Sin carpeta». Las subcarpetas subirán un nivel.';
+
+  @override
+  String get notesSorting => 'Orden';
+
+  @override
+  String get notesSortName => 'Por nombre';
+
+  @override
+  String get notesSortChanged => 'Modificación';
+
+  @override
+  String get notesSortNew => 'Más recientes primero';
+
+  @override
+  String get notesSortOld => 'Más antiguas primero';
+
+  @override
+  String get notesSortManual => 'Orden personal';
+
+  @override
+  String get notesFolderSearch => 'Buscar carpetas';
+
+  @override
+  String get notesEmptyFolder => 'Carpeta vacía';
+
+  @override
+  String get notesSubfolders => 'Subcarpetas';
+
+  @override
+  String get notesLinkDay => 'Vincular a un día';
 
   @override
   String get notesCreate => 'Crear nota';

@@ -97,6 +97,7 @@ void main() {
       await t.choose('plan-save');
       expect(find.text('Прогулянка'), findsOneWidget);
       await t.choose('tab-2');
+      await t.choose('notes-tab-all');
       expect(_key('notes-import'), findsNothing);
       expect(find.text(strings.notesImportFile), findsNothing);
       await t.choose('note-create');

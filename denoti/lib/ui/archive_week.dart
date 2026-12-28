@@ -36,8 +36,19 @@ class _ArchiveWeekState extends State<_ArchiveWeek> {
   @override
   void initState() {
     super.initState();
+    widget.store.noteSourcesRevision.addListener(_sourceChanged);
+    syncUpdates(widget.store).addListener(_sourceChanged);
     _read();
   }
+
+  @override
+  void dispose() {
+    widget.store.noteSourcesRevision.removeListener(_sourceChanged);
+    syncUpdates(widget.store).removeListener(_sourceChanged);
+    super.dispose();
+  }
+
+  void _sourceChanged() => setState(_read);
 
   void _read() {
     final sunday = _offset(_monday, 6);

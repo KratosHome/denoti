@@ -330,6 +330,7 @@ class _Calendar extends StatelessWidget {
           DayNotesButton(
             store: data.store,
             day: selected,
+            sourceThrough: today,
             count: noteCounts[selected] ?? 0,
           ),
         ],

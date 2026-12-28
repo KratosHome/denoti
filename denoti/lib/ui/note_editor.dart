@@ -5,10 +5,14 @@ class _NoteEditor extends StatefulWidget {
     required this.store,
     required this.initial,
     required this.origin,
+    this.folder,
+    this.initialLinks,
   });
   final JournalStore store;
   final JournalNote? initial;
   final _NoteScope? origin;
+  final NoteFolder? folder;
+  final NoteLinks? initialLinks;
 
   @override
   State<_NoteEditor> createState() => _NoteEditorState();
@@ -18,8 +22,12 @@ enum _SaveState { idle, pending, failed, empty, erasedDraft }
 
 class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
   late JournalNote? _saved = widget.initial;
+  late NoteFolder? _folder = widget.folder;
   late NoteLinks _links =
-      _saved?.links ?? widget.origin?.initialLinks ?? const NoteLinks();
+      _saved?.links ??
+      widget.initialLinks ??
+      widget.origin?.initialLinks ??
+      const NoteLinks();
   late bool _creating = widget.initial == null;
   late bool _editing = _creating;
   late final _title = TextEditingController(text: _saved?.title);
@@ -102,6 +110,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
       }
       final note = widget.store.saveNote(
         id: _saved?.id,
+        initialFolderId: _saved == null ? _folder?.id : null,
         title: _title.text,
         body: _body.text,
         links: _links,
@@ -252,7 +261,24 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _chooseFolder() async {
+    if (_leaving || !_flush()) return;
+    try {
+      final store = widget.store;
+      final choice = await _pickFolder(context, store, selected: _folder?.id);
+      if (!mounted || choice == null) return;
+      final target = choice.id == null
+          ? null
+          : store.noteFolders().firstWhere((f) => f.id == choice.id);
+      if (_saved case final note?) store.moveNoteToFolder(note.id, choice.id);
+      setState(() => _folder = target);
+    } on Object {
+      if (mounted) _reportError(context);
+    }
+  }
+
   Future<void> _action(_NoteAction action) async {
+    if (action == _NoteAction.move) return _chooseFolder();
     if (action == _NoteAction.export) {
       if (!_leaving && _flush()) await _showExport(context, _saved!);
       return;
@@ -521,6 +547,8 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
       store: widget.store,
       links: _links,
       onChanged: _updateLinks,
+      folder: _folder,
+      onFolder: _chooseFolder,
       onOpenDay: _editing ? null : (day) => _openScope(_NoteScope(day)),
       onOpenArea: _editing ? null : _openArea,
       onOpenTask: _editing ? null : _openTask,

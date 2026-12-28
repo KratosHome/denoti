@@ -302,6 +302,17 @@ extension _SyncNotes on _ExchangeData {
             JournalRecord(id, 'note', {}).edit(deviceId, fields),
             null,
           );
+          // The copy belongs in the same visible folder, with no duplicate
+          // rank. An earlier delivery of its own filing takes precedence.
+          db.execute(
+            '''
+            INSERT INTO note_filings(note_id,folder_id)
+            SELECT ?,folder_id FROM note_filings JOIN note_folders ON id=folder_id
+            WHERE note_id=? ON CONFLICT(note_id) DO NOTHING
+          ''',
+            [local('note', id), note.id],
+          );
+          if (db.updatedRows != 0) _capture(only: const {'noteFiling'});
         } else if (existing.record.kind != 'note' ||
             existing.deleted ||
             existing.record.conflicts.isNotEmpty ||

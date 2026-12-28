@@ -3,14 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 
-const _choices = [
-  null,
-  0xffc2b0ff,
-  0xff93bfff,
-  0xff76ddc1,
-  0xfff8cd86,
-  0xffff93b2,
-];
+const _choices = [0xffc2b0ff, 0xff93bfff, 0xff76ddc1, 0xfff8cd86, 0xffff93b2];
 
 String taskColorLabel(Strings s, int? value) => switch (value) {
   null => s.colorAuto,
@@ -47,27 +40,65 @@ class TaskColorPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final choices = [..._choices, if (!_choices.contains(value)) value];
+    return ColorChoicePicker(
+      title: s.planColor,
+      keyPrefix: 'plan-color',
+      value: value,
+      onChanged: onChanged,
+      choices: {
+        for (final argb in _choices)
+          argb: (taskColorLabel(s, argb), Color(argb)),
+        if (value != null && !_choices.contains(value))
+          value!: (taskColorLabel(s, value), Color(value!)),
+      },
+    );
+  }
+}
+
+class ColorChoicePicker extends StatelessWidget {
+  const ColorChoicePicker({
+    super.key,
+    required this.title,
+    required this.keyPrefix,
+    required this.choices,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title, keyPrefix;
+  final Map<int, (String, Color)> choices;
+  final int? value;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final automatic = Strings.of(context).colorAuto;
+    final palette = context.palette;
+    final options = <int?, (String, Color)>{
+      null: (automatic, palette.softAccent),
+      ...choices,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${s.planColor} · ${taskColorLabel(s, value)}',
+          '$title · ${choices[value]?.$1 ?? automatic}',
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Wrap(
           children: [
-            for (final choice in choices)
+            for (final MapEntry(key: choice, value: (label, tint))
+                in options.entries)
               Semantics(
                 selected: value == choice,
                 button: true,
-                label: taskColorLabel(s, choice),
+                label: label,
                 child: Tooltip(
-                  message: taskColorLabel(s, choice),
+                  message: label,
                   excludeFromSemantics: true,
                   child: InkResponse(
-                    key: ValueKey('plan-color-${choice ?? 'auto'}'),
+                    key: ValueKey('$keyPrefix-${choice ?? 'auto'}'),
                     onTap: () => onChanged(choice),
                     radius: 24,
                     child: SizedBox.square(
@@ -81,7 +112,7 @@ class TaskColorPicker extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: value == choice
-                                  ? context.palette.text
+                                  ? palette.text
                                   : Colors.transparent,
                               width: 2,
                             ),
@@ -89,9 +120,7 @@ class TaskColorPicker extends StatelessWidget {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: choice == null
-                                  ? context.palette.softAccent
-                                  : Color(choice),
+                              color: tint,
                             ),
                             child: Icon(
                               choice == null
@@ -101,8 +130,8 @@ class TaskColorPicker extends StatelessWidget {
                                   : null,
                               size: 18,
                               color: choice == null
-                                  ? context.palette.accent
-                                  : Color(choice).computeLuminance() < .18
+                                  ? palette.accent
+                                  : tint.computeLuminance() < .18
                                   ? Colors.white
                                   : Colors.black,
                             ),

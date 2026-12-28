@@ -59,6 +59,7 @@ class _Sync implements JournalSync {
   @override
   String? referenceTitle(String kind, String id) => switch ((kind, id)) {
     ('plan', _record) => 'Читання',
+    ('noteFolder', _record) => 'Зустрічі',
     ('area', _area) => 'Саморозвиток',
     _ => null,
   };
@@ -135,6 +136,72 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets('Folder color conflicts display swatch names instead of IDs', (
+    t,
+  ) async {
+    final sync = _Sync()
+      ..conflicts = [
+        _conflict(
+          'color',
+          null,
+          '2',
+          kind: 'noteFolderColor',
+          title: 'Зустрічі',
+        ),
+      ];
+    final s = await t.open(sync);
+    await t.pressConflict(_key('conflicts'));
+    expect(find.text('Зустрічі'), findsOneWidget);
+    expect(find.text(s.notesFolderColor), findsOneWidget);
+    expect(find.text(s.colorAuto), findsOneWidget);
+    expect(find.text(s.colorMint), findsOneWidget);
+    await t.pressConflict(_key('choose-color-remote'));
+    await t.pressConflict(_key('confirm'));
+    expect(sync.saved, [('color', 'remote')]);
+  });
+
+  testWidgets('Sort conflicts show the folder and translated sort modes', (
+    t,
+  ) async {
+    final sync = _Sync()
+      ..conflicts = [
+        _conflict(
+          'mode',
+          'manual',
+          'reverseName',
+          kind: 'noteSort',
+          title: 'folders:$_record',
+        ),
+      ];
+    final s = await t.open(sync);
+    await t.pressConflict(_key('conflicts'));
+    expect(find.text('Зустрічі · ${s.notesSubfolders}'), findsOneWidget);
+    expect(find.text(s.notesSorting), findsOneWidget);
+    expect(find.text(s.notesSortManual), findsOneWidget);
+    expect(find.text('${s.notesSortName}  ↓'), findsOneWidget);
+    expect(find.textContaining(_record), findsNothing);
+    await t.pressConflict(_key('choose-mode-remote'));
+    await t.pressConflict(_key('confirm'));
+    expect(sync.saved, [('mode', 'remote')]);
+  });
+  testWidgets('Folder choices show names and the unfiled option', (t) async {
+    final sync = _Sync()
+      ..conflicts = [
+        _conflict(
+          'folder',
+          _record,
+          null,
+          kind: 'noteFiling',
+          title: 'План роботи',
+        ),
+      ];
+    final s = await t.open(sync);
+    await t.pressConflict(_key('conflicts'));
+    expect(find.text('Зустрічі'), findsOneWidget);
+    expect(find.text(s.notesUnfiled), findsOneWidget);
+    expect(find.text(_record), findsNothing);
+  });
+
   testWidgets('Defer preserves both texts and highlights disjoint edits', (
     t,
   ) async {

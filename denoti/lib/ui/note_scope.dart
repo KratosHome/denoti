@@ -1,17 +1,23 @@
 part of 'notes_page.dart';
 
 class _NoteScope {
-  _NoteScope(DateTime date, {this.area, this.allDates = false})
-    : day = DateUtils.dateOnly(date),
-      task = null;
+  _NoteScope(
+    DateTime date, {
+    this.area,
+    this.sourceThrough,
+    this.allDates = false,
+  }) : day = DateUtils.dateOnly(date),
+       task = null;
 
   _NoteScope.task(_TaskTarget target, {bool series = false})
     : task = target,
       area = null,
+      sourceThrough = null,
       day = target.item?.date ?? target.series.firstDate,
       allDates = series || target.item == null;
 
   final DateTime day;
+  final DateTime? sourceThrough;
   final Area? area;
   final _TaskTarget? task;
   final bool allDates;
@@ -36,7 +42,7 @@ class _NoteScope {
       NoteLinks(areas: [?area?.id], days: [?filterDay], tasks: [?taskLink]);
 
   _NoteScope withFilter(bool all) => task == null
-      ? _NoteScope(day, area: area, allDates: all)
+      ? _NoteScope(day, area: area, allDates: all, sourceThrough: sourceThrough)
       : _NoteScope.task(task!, series: all);
 
   bool matches(JournalNote note) {

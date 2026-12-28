@@ -940,6 +940,12 @@ abstract class Strings {
   /// **'Automatic'**
   String get colorAuto;
 
+  /// No description provided for @colorAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get colorAccent;
+
   /// No description provided for @colorLavender.
   ///
   /// In en, this message translates to:
@@ -6339,6 +6345,150 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Choose a start date on or before the last day.'**
   String get scheduleStartInvalid;
+
+  /// No description provided for @notesAllTab.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notesAllTab;
+
+  /// No description provided for @notesFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get notesFolders;
+
+  /// No description provided for @notesFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get notesFolder;
+
+  /// No description provided for @notesFolderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get notesFolderName;
+
+  /// No description provided for @notesUnfiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfiled'**
+  String get notesUnfiled;
+
+  /// No description provided for @notesMyFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'My folders'**
+  String get notesMyFolders;
+
+  /// No description provided for @notesByDate.
+  ///
+  /// In en, this message translates to:
+  /// **'By date'**
+  String get notesByDate;
+
+  /// No description provided for @notesNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get notesNewFolder;
+
+  /// No description provided for @notesEditFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit folder'**
+  String get notesEditFolder;
+
+  /// No description provided for @notesFolderColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder color'**
+  String get notesFolderColor;
+
+  /// No description provided for @notesMoveFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Move folder'**
+  String get notesMoveFolder;
+
+  /// No description provided for @notesMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get notesMove;
+
+  /// No description provided for @notesDeleteFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder?'**
+  String get notesDeleteFolder;
+
+  /// No description provided for @notesDeleteFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes will move to Unfiled. Subfolders will move up one level.'**
+  String get notesDeleteFolderHint;
+
+  /// No description provided for @notesSorting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort order'**
+  String get notesSorting;
+
+  /// No description provided for @notesSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get notesSortName;
+
+  /// No description provided for @notesSortChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Last modified'**
+  String get notesSortChanged;
+
+  /// No description provided for @notesSortNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get notesSortNew;
+
+  /// No description provided for @notesSortOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get notesSortOld;
+
+  /// No description provided for @notesSortManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom order'**
+  String get notesSortManual;
+
+  /// No description provided for @notesFolderSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search folders'**
+  String get notesFolderSearch;
+
+  /// No description provided for @notesEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty folder'**
+  String get notesEmptyFolder;
+
+  /// No description provided for @notesSubfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolders'**
+  String get notesSubfolders;
+
+  /// No description provided for @notesLinkDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to day'**
+  String get notesLinkDay;
 
   /// No description provided for @notesCreate.
   ///

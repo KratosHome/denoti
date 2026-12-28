@@ -94,7 +94,7 @@ void main() {
       expect(
         find.descendant(
           of: _key('area-notes-count-work'),
-          matching: find.text('1'),
+          matching: find.text('2'),
         ),
         findsOneWidget,
       );

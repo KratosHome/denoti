@@ -52,6 +52,10 @@ const journalFields = <String, Set<String>>{
   'attachment': {'day', 'kind', 'media'},
   'preference': {'key', 'value'},
   'holidayPreference': {'key', 'value'},
+  'noteFolder': {'name', 'parent', 'position'},
+  'noteFiling': {'note', 'folder', 'position'},
+  'noteSort': {'scope', 'mode'},
+  'noteFolderColor': {'folder', 'color'},
 };
 
 const _invalid = FormatException('Invalid journal record');
@@ -128,13 +132,20 @@ final class JournalRecord {
   });
   Uint8List bytes() => utf8.encode(encode());
 
+  // Unranked +88 folders have no position clock. Keep their canonical
+  // bytes intact and introduce the clock only on a later edit.
+  static Set<String> _fields(String kind, Map<String, Object?> heads) =>
+      kind == 'noteFolder' && !heads.containsKey('position')
+      ? const {'name', 'parent'}
+      : journalFields[kind]!;
+
   factory JournalRecord.decode(String text) {
     try {
       final raw = jsonDecode(text) as Map<String, dynamic>;
       final id = raw['record'] as String;
       final kind = raw['kind'] as String;
       final data = raw['heads'] as Map<String, dynamic>;
-      final allowed = journalFields[kind]!;
+      final allowed = _fields(kind, data);
       if (!isJournalId(id) ||
           data.length != allowed.length + 1 ||
           !data.keys.toSet().containsAll({...allowed, 'deleted'})) {
@@ -184,7 +195,7 @@ final class JournalRecord {
     if (conflicting('deleted')) {
       yield 'deleted';
     } else if (!deleted) {
-      for (final key in journalFields[kind]!) {
+      for (final key in _fields(kind, heads)) {
         if (conflicting(key)) yield key;
       }
     }
@@ -192,7 +203,7 @@ final class JournalRecord {
 
   JournalFields values({JournalFields? previous}) {
     final result = <String, String?>{
-      for (final field in journalFields[kind]!)
+      for (final field in _fields(kind, heads))
         field:
             conflicting(field) &&
                 previous != null &&
@@ -272,7 +283,8 @@ final class JournalRecord {
 
   JournalRecord merge(JournalRecord incoming, String localDevice) {
     if (incoming.kind != kind || incoming.id != id) throw _invalid;
-    final merged = <String, List<FieldRevision>>{};
+    // Late packets from before manual ordering cannot clear a newer rank.
+    final merged = {...heads};
     for (final e in incoming.heads.entries) {
       final known = heads[e.key] ?? const <FieldRevision>[];
       final candidates = [...known];

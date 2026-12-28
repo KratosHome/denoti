@@ -455,6 +455,9 @@ class StringsVi extends Strings {
   String get colorAuto => 'Tự động';
 
   @override
+  String get colorAccent => 'Màu nhấn';
+
+  @override
   String get colorLavender => 'Tím oải hương';
 
   @override
@@ -3356,6 +3359,79 @@ class StringsVi extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Chọn ngày bắt đầu trùng với hoặc trước ngày cuối cùng.';
+
+  @override
+  String get notesAllTab => 'Tất cả';
+
+  @override
+  String get notesFolders => 'Thư mục';
+
+  @override
+  String get notesFolder => 'Thư mục';
+
+  @override
+  String get notesFolderName => 'Tên thư mục';
+
+  @override
+  String get notesUnfiled => 'Chưa xếp';
+
+  @override
+  String get notesMyFolders => 'Thư mục của tôi';
+
+  @override
+  String get notesByDate => 'Theo ngày';
+
+  @override
+  String get notesNewFolder => 'Thư mục mới';
+
+  @override
+  String get notesEditFolder => 'Chỉnh sửa thư mục';
+
+  @override
+  String get notesFolderColor => 'Màu thư mục';
+
+  @override
+  String get notesMoveFolder => 'Di chuyển thư mục';
+
+  @override
+  String get notesMove => 'Chuyển vào thư mục';
+
+  @override
+  String get notesDeleteFolder => 'Xóa thư mục?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Ghi chú sẽ chuyển vào Chưa xếp. Thư mục con sẽ chuyển lên một cấp.';
+
+  @override
+  String get notesSorting => 'Sắp xếp';
+
+  @override
+  String get notesSortName => 'Theo tên';
+
+  @override
+  String get notesSortChanged => 'Lần sửa cuối';
+
+  @override
+  String get notesSortNew => 'Mới nhất trước';
+
+  @override
+  String get notesSortOld => 'Cũ nhất trước';
+
+  @override
+  String get notesSortManual => 'Tùy chỉnh';
+
+  @override
+  String get notesFolderSearch => 'Tìm thư mục';
+
+  @override
+  String get notesEmptyFolder => 'Thư mục trống';
+
+  @override
+  String get notesSubfolders => 'Thư mục con';
+
+  @override
+  String get notesLinkDay => 'Liên kết ngày';
 
   @override
   String get notesCreate => 'Tạo ghi chú';

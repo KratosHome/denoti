@@ -5,8 +5,10 @@ const _fileChannel = MethodChannel('app.denoti.journal/markdown');
 Future<JournalNote?> _pickMarkdown(
   BuildContext context,
   JournalStore store,
-  List<JournalNote> notes,
-) async {
+  List<JournalNote> notes, {
+  required String? folderId,
+  required NoteLinks links,
+}) async {
   while (context.mounted) {
     late final String name;
     late final MarkdownFile file;
@@ -38,6 +40,8 @@ Future<JournalNote?> _pickMarkdown(
           file: file,
           store: store,
           duplicate: duplicate,
+          folderId: folderId,
+          links: links,
         ),
       ),
     );
@@ -101,11 +105,15 @@ class _ImportPreview extends StatefulWidget {
     required this.file,
     required this.store,
     required this.duplicate,
+    required this.folderId,
+    required this.links,
   });
   final String name;
   final MarkdownFile file;
   final JournalStore store;
   final bool duplicate;
+  final String? folderId;
+  final NoteLinks links;
 
   @override
   State<_ImportPreview> createState() => _ImportPreviewState();
@@ -123,7 +131,8 @@ class _ImportPreviewState extends State<_ImportPreview> {
       note = widget.store.saveNote(
         title: widget.file.title,
         body: widget.file.body,
-        links: const NoteLinks(),
+        links: widget.links,
+        initialFolderId: widget.folderId,
       );
     } on Object {
       _adding = false;

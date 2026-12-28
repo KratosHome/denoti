@@ -457,6 +457,9 @@ class StringsDe extends Strings {
   String get colorAuto => 'Automatisch';
 
   @override
+  String get colorAccent => 'Akzentfarbe';
+
+  @override
   String get colorLavender => 'Lavendel';
 
   @override
@@ -3393,6 +3396,79 @@ class StringsDe extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Wähle ein Startdatum, das nicht nach dem Enddatum liegt.';
+
+  @override
+  String get notesAllTab => 'Alle';
+
+  @override
+  String get notesFolders => 'Ordner';
+
+  @override
+  String get notesFolder => 'Ordner';
+
+  @override
+  String get notesFolderName => 'Ordnername';
+
+  @override
+  String get notesUnfiled => 'Ohne Ordner';
+
+  @override
+  String get notesMyFolders => 'Meine Ordner';
+
+  @override
+  String get notesByDate => 'Nach Datum';
+
+  @override
+  String get notesNewFolder => 'Neuer Ordner';
+
+  @override
+  String get notesEditFolder => 'Ordner bearbeiten';
+
+  @override
+  String get notesFolderColor => 'Ordnerfarbe';
+
+  @override
+  String get notesMoveFolder => 'Ordner verschieben';
+
+  @override
+  String get notesMove => 'In Ordner verschieben';
+
+  @override
+  String get notesDeleteFolder => 'Ordner löschen?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Notizen werden unter „Ohne Ordner“ abgelegt. Unterordner rücken eine Ebene nach oben.';
+
+  @override
+  String get notesSorting => 'Sortierung';
+
+  @override
+  String get notesSortName => 'Nach Name';
+
+  @override
+  String get notesSortChanged => 'Zuletzt geändert';
+
+  @override
+  String get notesSortNew => 'Neueste zuerst';
+
+  @override
+  String get notesSortOld => 'Älteste zuerst';
+
+  @override
+  String get notesSortManual => 'Eigene Reihenfolge';
+
+  @override
+  String get notesFolderSearch => 'Ordner suchen';
+
+  @override
+  String get notesEmptyFolder => 'Leerer Ordner';
+
+  @override
+  String get notesSubfolders => 'Unterordner';
+
+  @override
+  String get notesLinkDay => 'Mit Tag verknüpfen';
 
   @override
   String get notesCreate => 'Notiz erstellen';

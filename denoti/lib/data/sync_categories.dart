@@ -7,7 +7,11 @@ enum SyncCategory {
   areas(2, {'area', 'areaFields', 'areaOrder'}),
   entries(4, {'areaEntry', 'areaClosure'}, {areas}),
   plans(8, {'plan', 'subtask'}, {areas}),
-  notes(16, {'note'}, {plans}),
+  notes(
+    16,
+    {'note', 'noteFolder', 'noteFiling', 'noteSort', 'noteFolderColor'},
+    {plans},
+  ),
   timers(32, {'timer'}, {plans}),
   goals(64, {'goal', 'goalVersion', 'goalReward'}, {areas}),
   reminders(

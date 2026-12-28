@@ -185,6 +185,7 @@ void main() {
       final profile = AuditFixture();
       await t.openJournal(profile, window: size);
       await t.open('tab-2');
+      await t.open('notes-tab-all');
       await t.open('note-open-${profile.store.notes().single.id}');
       await t.open('note-edit');
       const text = 'Ранкова кава';

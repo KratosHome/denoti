@@ -455,6 +455,9 @@ class StringsFr extends Strings {
   String get colorAuto => 'Automatique';
 
   @override
+  String get colorAccent => 'Couleur d’accentuation';
+
+  @override
   String get colorLavender => 'Lavande';
 
   @override
@@ -3388,6 +3391,79 @@ class StringsFr extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Choisis une date de début antérieure ou égale à la date de fin.';
+
+  @override
+  String get notesAllTab => 'Tout';
+
+  @override
+  String get notesFolders => 'Dossiers';
+
+  @override
+  String get notesFolder => 'Dossier';
+
+  @override
+  String get notesFolderName => 'Nom du dossier';
+
+  @override
+  String get notesUnfiled => 'Sans dossier';
+
+  @override
+  String get notesMyFolders => 'Mes dossiers';
+
+  @override
+  String get notesByDate => 'Par date';
+
+  @override
+  String get notesNewFolder => 'Nouveau dossier';
+
+  @override
+  String get notesEditFolder => 'Modifier le dossier';
+
+  @override
+  String get notesFolderColor => 'Couleur du dossier';
+
+  @override
+  String get notesMoveFolder => 'Déplacer le dossier';
+
+  @override
+  String get notesMove => 'Déplacer vers un dossier';
+
+  @override
+  String get notesDeleteFolder => 'Supprimer le dossier ?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Les notes iront dans « Sans dossier ». Les sous-dossiers remonteront d’un niveau.';
+
+  @override
+  String get notesSorting => 'Ordre de tri';
+
+  @override
+  String get notesSortName => 'Par nom';
+
+  @override
+  String get notesSortChanged => 'Modification';
+
+  @override
+  String get notesSortNew => 'Plus récents en premier';
+
+  @override
+  String get notesSortOld => 'Plus anciens en premier';
+
+  @override
+  String get notesSortManual => 'Ordre personnalisé';
+
+  @override
+  String get notesFolderSearch => 'Rechercher un dossier';
+
+  @override
+  String get notesEmptyFolder => 'Dossier vide';
+
+  @override
+  String get notesSubfolders => 'Sous-dossiers';
+
+  @override
+  String get notesLinkDay => 'Associer à un jour';
 
   @override
   String get notesCreate => 'Créer une note';

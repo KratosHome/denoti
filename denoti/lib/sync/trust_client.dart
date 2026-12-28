@@ -58,6 +58,9 @@ class TrustDevice {
     this.relationships = false,
     this.preferences = false,
     this.holidayPreferences = false,
+    this.noteFolders = false,
+    this.noteSort = false,
+    this.noteFolderColors = false,
     this.attachments = false,
     this.categories,
   });
@@ -76,6 +79,9 @@ class TrustDevice {
   final bool relationships;
   final bool preferences;
   final bool holidayPreferences;
+  final bool noteFolders;
+  final bool noteSort;
+  final bool noteFolderColors;
   final bool attachments;
   final String? categories;
 
@@ -279,6 +285,9 @@ class TrustClient {
         request.headers.set('X-Denoti-Relationships', 'v1');
         request.headers.set('X-Denoti-Preferences', 'v1');
         request.headers.set('X-Denoti-Holiday-Preferences', 'v1');
+        request.headers.set('X-Denoti-Note-Folders', 'v1');
+        request.headers.set('X-Denoti-Note-Sort', 'v1');
+        request.headers.set('X-Denoti-Note-Folder-Colors', 'v1');
         request.headers.set('X-Denoti-Categories', categories);
         if (attachments) request.headers.set('X-Denoti-Attachments', 'v1');
       }
@@ -355,6 +364,9 @@ class TrustClient {
       'relationships',
       'preferences',
       'holidayPreferences',
+      'noteFolders',
+      'noteSort',
+      'noteFolderColors',
       'attachments',
     };
     return entries.map<TrustDevice>((entry) {
@@ -378,6 +390,9 @@ class TrustClient {
           (entry['preferences'] == true && entry['trusted'] != true) ||
           (entry['holidayPreferences'] == true &&
               entry['preferences'] != true) ||
+          (entry['noteFolders'] == true && entry['trusted'] != true) ||
+          (entry['noteSort'] == true && entry['noteFolders'] != true) ||
+          (entry['noteFolderColors'] == true && entry['noteFolders'] != true) ||
           (entry['attachments'] == true && entry['trusted'] != true) ||
           (entry['accountSync'] == true && entry['trusted'] != true) ||
           !const {
@@ -410,6 +425,9 @@ class TrustClient {
         relationships: entry['relationships'] == true,
         preferences: entry['preferences'] == true,
         holidayPreferences: entry['holidayPreferences'] == true,
+        noteFolders: entry['noteFolders'] == true,
+        noteSort: entry['noteSort'] == true,
+        noteFolderColors: entry['noteFolderColors'] == true,
         attachments: attachments && entry['attachments'] == true,
         categories: entry['categories'] as String?,
         accountSync: entry['accountSync'] == true,

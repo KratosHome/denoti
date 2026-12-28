@@ -17,6 +17,7 @@ extension on WidgetTester {
     await pumpWidget(Denoti(store: store));
     await pumpAndSettle();
     await choose('tab-2');
+    await choose('notes-tab-all');
   }
 
   Future<void> choose<T extends Object>(T id) async {

@@ -453,6 +453,9 @@ class StringsTh extends Strings {
   String get colorAuto => 'อัตโนมัติ';
 
   @override
+  String get colorAccent => 'สีเน้น';
+
+  @override
   String get colorLavender => 'ลาเวนเดอร์';
 
   @override
@@ -3330,6 +3333,79 @@ class StringsTh extends Strings {
   @override
   String get scheduleStartInvalid =>
       'เลือกวันที่เริ่มให้ตรงกับหรือก่อนวันสุดท้าย';
+
+  @override
+  String get notesAllTab => 'ทั้งหมด';
+
+  @override
+  String get notesFolders => 'โฟลเดอร์';
+
+  @override
+  String get notesFolder => 'โฟลเดอร์';
+
+  @override
+  String get notesFolderName => 'ชื่อโฟลเดอร์';
+
+  @override
+  String get notesUnfiled => 'ไม่มีโฟลเดอร์';
+
+  @override
+  String get notesMyFolders => 'โฟลเดอร์ของฉัน';
+
+  @override
+  String get notesByDate => 'ตามวันที่';
+
+  @override
+  String get notesNewFolder => 'โฟลเดอร์ใหม่';
+
+  @override
+  String get notesEditFolder => 'แก้ไขโฟลเดอร์';
+
+  @override
+  String get notesFolderColor => 'สีโฟลเดอร์';
+
+  @override
+  String get notesMoveFolder => 'ย้ายโฟลเดอร์';
+
+  @override
+  String get notesMove => 'ย้ายไปยังโฟลเดอร์';
+
+  @override
+  String get notesDeleteFolder => 'ลบโฟลเดอร์ไหม';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'โน้ตจะย้ายไปที่ไม่มีโฟลเดอร์ ส่วนโฟลเดอร์ย่อยจะเลื่อนขึ้นหนึ่งระดับ';
+
+  @override
+  String get notesSorting => 'การจัดเรียง';
+
+  @override
+  String get notesSortName => 'ตามชื่อ';
+
+  @override
+  String get notesSortChanged => 'แก้ไขล่าสุด';
+
+  @override
+  String get notesSortNew => 'ใหม่สุดก่อน';
+
+  @override
+  String get notesSortOld => 'เก่าสุดก่อน';
+
+  @override
+  String get notesSortManual => 'ลำดับกำหนดเอง';
+
+  @override
+  String get notesFolderSearch => 'ค้นหาโฟลเดอร์';
+
+  @override
+  String get notesEmptyFolder => 'โฟลเดอร์ว่าง';
+
+  @override
+  String get notesSubfolders => 'โฟลเดอร์ย่อย';
+
+  @override
+  String get notesLinkDay => 'เชื่อมกับวัน';
 
   @override
   String get notesCreate => 'สร้างโน้ต';

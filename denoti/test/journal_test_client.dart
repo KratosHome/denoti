@@ -24,6 +24,9 @@ class JournalTestClient {
       supportsRelationships: (_) => relationships,
       supportsPreferences: (_) => preferences,
       supportsHolidayPreferences: (_) => holidayPreferences,
+      supportsNoteFolders: (_) => noteFolders,
+      supportsNoteSort: (_) => noteSort,
+      supportsNoteFolderColors: (_) => noteFolderColors,
       seal: (target, op, bytes) async {
         expect(target, peer);
         packets.add((op, JournalRecord.decode(utf8.decode(bytes))));
@@ -38,6 +41,9 @@ class JournalTestClient {
   bool areas = true, goals = true, reminders = false, alarms = false;
   bool counter = false, relationships = false, preferences = false;
   bool holidayPreferences = false;
+  bool noteFolders = false;
+  bool noteSort = false;
+  bool noteFolderColors = false;
   final JournalStore store;
   bool _closed = false;
   void close() {

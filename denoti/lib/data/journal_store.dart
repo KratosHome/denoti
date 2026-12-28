@@ -34,6 +34,9 @@ part 'day_goals.dart';
 part 'journal_reminder.dart';
 part 'journal_sync.dart';
 part 'notes.dart';
+part 'note_folders.dart';
+part 'note_sources.dart';
+part 'note_sort.dart';
 part 'plans.dart';
 part 'reminders.dart';
 part 'sync_app_rules.dart';
@@ -43,6 +46,7 @@ part 'sync_area_layout.dart';
 part 'sync_exchange_data.dart';
 part 'sync_goals.dart';
 part 'sync_notes.dart';
+part 'sync_note_folders.dart';
 part 'sync_plans.dart';
 part 'sync_preferences.dart';
 part 'sync_reminders.dart';
@@ -86,12 +90,14 @@ class JournalStore {
   final Database _db;
   bool _areaClosuresReady = false;
   int _alarmRevision = 0;
+  final _noteSourcesRevision = ValueNotifier<int>(0);
   final _noteDaysRevision = ValueNotifier<int>(0);
   final _noteAreasRevision = ValueNotifier<int>(0);
   final _noteTasksRevision = ValueNotifier<int>(0);
   final _preferencesRevision = ValueNotifier<int>(0);
   final _workRevision = ValueNotifier<int>(0);
 
+  ValueListenable<int> get noteSourcesRevision => _noteSourcesRevision;
   ValueListenable<int> get noteDaysRevision => _noteDaysRevision;
   ValueListenable<int> get noteAreasRevision => _noteAreasRevision;
   ValueListenable<int> get noteTasksRevision => _noteTasksRevision;
@@ -114,6 +120,7 @@ class JournalStore {
     _db.execute(_alarmCancellationSchema);
     _ensurePlanColors();
     _db.execute(_areaClosuresSchema);
+    _db.execute(_noteFolderSchema);
   });
 
   // Set by the native transaction. Even a subsequent device enrollment must
@@ -318,6 +325,7 @@ class JournalStore {
 
   void close() {
     _analytics.dispose();
+    _noteSourcesRevision.dispose();
     _noteDaysRevision.dispose();
     _noteAreasRevision.dispose();
     _noteTasksRevision.dispose();

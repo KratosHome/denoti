@@ -462,7 +462,9 @@ private enum JournalImage {
     "goals", "goal_versions", "goal_rewards", "notes", "note_days", "note_areas", "note_tasks",
     "plan_subtasks", "work_timers", "journal_reminder", "reminders", "alarms",
   ]
-  private static let optionalTables = ["plan_colors", "area_closures"]
+  private static let optionalTables = [
+    "plan_colors", "area_closures", "note_folders", "note_filings", "note_folder_order", "note_folder_colors",
+  ]
 
   // V16 stores these three structured values as TEXT. Dart decodes them on
   // startup, so SQLite integrity checks alone cannot guarantee a readable day.

@@ -456,6 +456,9 @@ class StringsPt extends Strings {
   String get colorAuto => 'Automática';
 
   @override
+  String get colorAccent => 'Cor de destaque';
+
+  @override
   String get colorLavender => 'Lavanda';
 
   @override
@@ -3372,6 +3375,79 @@ class StringsPt extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Escolha uma data de início igual ou anterior à data de término.';
+
+  @override
+  String get notesAllTab => 'Todas';
+
+  @override
+  String get notesFolders => 'Pastas';
+
+  @override
+  String get notesFolder => 'Pasta';
+
+  @override
+  String get notesFolderName => 'Nome da pasta';
+
+  @override
+  String get notesUnfiled => 'Sem pasta';
+
+  @override
+  String get notesMyFolders => 'Minhas pastas';
+
+  @override
+  String get notesByDate => 'Por data';
+
+  @override
+  String get notesNewFolder => 'Nova pasta';
+
+  @override
+  String get notesEditFolder => 'Editar pasta';
+
+  @override
+  String get notesFolderColor => 'Cor da pasta';
+
+  @override
+  String get notesMoveFolder => 'Mover pasta';
+
+  @override
+  String get notesMove => 'Mover para pasta';
+
+  @override
+  String get notesDeleteFolder => 'Excluir pasta?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'As notas irão para «Sem pasta». As subpastas subirão um nível.';
+
+  @override
+  String get notesSorting => 'Ordenação';
+
+  @override
+  String get notesSortName => 'Por nome';
+
+  @override
+  String get notesSortChanged => 'Modificação';
+
+  @override
+  String get notesSortNew => 'Mais recentes primeiro';
+
+  @override
+  String get notesSortOld => 'Mais antigas primeiro';
+
+  @override
+  String get notesSortManual => 'Ordem personalizada';
+
+  @override
+  String get notesFolderSearch => 'Buscar pastas';
+
+  @override
+  String get notesEmptyFolder => 'Pasta vazia';
+
+  @override
+  String get notesSubfolders => 'Subpastas';
+
+  @override
+  String get notesLinkDay => 'Vincular a um dia';
 
   @override
   String get notesCreate => 'Criar nota';

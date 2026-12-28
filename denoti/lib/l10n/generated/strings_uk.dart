@@ -453,6 +453,9 @@ class StringsUk extends Strings {
   String get colorAuto => 'Автоматично';
 
   @override
+  String get colorAccent => 'Акцентний';
+
+  @override
   String get colorLavender => 'Лавандовий';
 
   @override
@@ -3347,6 +3350,79 @@ class StringsUk extends Strings {
   @override
   String get scheduleStartInvalid =>
       'Вибери дату початку не пізніше останнього дня.';
+
+  @override
+  String get notesAllTab => 'Усі';
+
+  @override
+  String get notesFolders => 'Папки';
+
+  @override
+  String get notesFolder => 'Папка';
+
+  @override
+  String get notesFolderName => 'Назва папки';
+
+  @override
+  String get notesUnfiled => 'Без папки';
+
+  @override
+  String get notesMyFolders => 'Мої папки';
+
+  @override
+  String get notesByDate => 'За датами';
+
+  @override
+  String get notesNewFolder => 'Нова папка';
+
+  @override
+  String get notesEditFolder => 'Редагувати папку';
+
+  @override
+  String get notesFolderColor => 'Колір папки';
+
+  @override
+  String get notesMoveFolder => 'Перемістити папку';
+
+  @override
+  String get notesMove => 'Перемістити до папки';
+
+  @override
+  String get notesDeleteFolder => 'Видалити папку?';
+
+  @override
+  String get notesDeleteFolderHint =>
+      'Нотатки перейдуть до «Без папки». Підпапки піднімуться на рівень вище.';
+
+  @override
+  String get notesSorting => 'Сортування';
+
+  @override
+  String get notesSortName => 'За назвою';
+
+  @override
+  String get notesSortChanged => 'За зміною';
+
+  @override
+  String get notesSortNew => 'Спочатку нові';
+
+  @override
+  String get notesSortOld => 'Спочатку старі';
+
+  @override
+  String get notesSortManual => 'Власний порядок';
+
+  @override
+  String get notesFolderSearch => 'Пошук у папках';
+
+  @override
+  String get notesEmptyFolder => 'Папка порожня';
+
+  @override
+  String get notesSubfolders => 'Підпапки';
+
+  @override
+  String get notesLinkDay => 'Прив’язати до дня';
 
   @override
   String get notesCreate => 'Створити нотатку';

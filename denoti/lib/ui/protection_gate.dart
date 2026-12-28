@@ -2,15 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
 import '../startup_trace.dart';
-import 'app_theme.dart';
+import 'journal_loading.dart';
 import 'protection.dart';
 import 'protection_page.dart';
 
 /// The journal navigator (including any modal and unsaved draft) stays mounted
 /// after first unlock. The login navigator never shares an overlay with it.
 class ProtectionGate extends StatelessWidget {
-  const ProtectionGate({super.key, required this.loading, required this.child});
-  final Widget loading;
+  const ProtectionGate({
+    super.key,
+    required this.loadingKey,
+    required this.child,
+  });
+  final Key loadingKey;
   final Widget child;
 
   @override
@@ -32,14 +36,6 @@ class ProtectionGate extends StatelessWidget {
               child: TickerMode(enabled: !access.blocked, child: child),
             ),
           ),
-        if (access.loading)
-          if (!access.hasOpened)
-            loading
-          else
-            ColoredBox(
-              color: context.palette.background,
-              child: const Center(child: CircularProgressIndicator()),
-            ),
         if (access.failed)
           Scaffold(
             body: SafeArea(
@@ -71,19 +67,11 @@ class ProtectionGate extends StatelessWidget {
                   MaterialPageRoute<void>(builder: (_) => const LockScreen()),
             ),
           ),
-        if (access.obscured)
-          BlockSemantics(
-            child: ColoredBox(
-              color: context.palette.background,
-              child: Center(
-                child: Icon(
-                  Icons.lock_outline_rounded,
-                  size: 44,
-                  color: context.palette.accent,
-                ),
-              ),
-            ),
-          ),
+        JournalTransition(
+          key: loadingKey,
+          waiting: access.loading,
+          obscured: access.obscured,
+        ),
       ],
     );
   }

@@ -1282,7 +1282,7 @@ class _DayPageState extends State<DayPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_waitingForRead) return const JournalLoading();
+    if (_waitingForRead) return const JournalTransition();
     if (startupTrace != null &&
         !_error &&
         widget.active &&

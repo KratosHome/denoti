@@ -45,7 +45,7 @@ Future<void> main() async {
 class _Application extends StatelessWidget {
   const _Application({
     required this.home,
-    required this.loading,
+    required this.loadingKey,
     required this.material,
     this.language,
     this.store,
@@ -54,7 +54,7 @@ class _Application extends StatelessWidget {
   final bool guarded;
   final JournalStore? store;
   final Widget home;
-  final Widget loading;
+  final Key loadingKey;
   final ThemeData material;
   final String? language;
 
@@ -79,7 +79,7 @@ class _Application extends StatelessWidget {
       builder: (context, child) {
         Widget page = child!;
         if (guarded) {
-          page = ProtectionGate(loading: loading, child: page);
+          page = ProtectionGate(loadingKey: loadingKey, child: page);
           if (hasAppleServices) page = AlarmHost(store: store, child: page);
         }
         return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -255,7 +255,7 @@ class Denoti extends StatefulWidget {
 
 class _DenotiState extends State<Denoti> {
   // Move the same animation from the initial route to the protection gate.
-  final _loading = JournalLoading(key: GlobalKey());
+  final _loadingKey = GlobalKey();
   JournalStore? _store;
   security.StartupStatus? _status;
   security.ProtectionController? _protection;
@@ -362,7 +362,7 @@ class _DenotiState extends State<Denoti> {
   Widget _home() {
     final store = _store;
     if (store == null) {
-      if (!_failed) return _loading;
+      if (!_failed) return JournalTransition(key: _loadingKey);
       return Builder(
         builder: (context) {
           final s = Strings.of(context);
@@ -424,7 +424,7 @@ class _DenotiState extends State<Denoti> {
           onChange: (value) => _store!.setLanguage(value),
           syncEnabled: _syncPreferences,
           child: _Application(
-            loading: _loading,
+            loadingKey: _loadingKey,
             guarded: _protection != null,
             material: _material ??= _theme.material,
             language: _language,

@@ -1656,7 +1656,16 @@ class StringsZh extends Strings {
   String get holidayPolandConstitution => '波兰宪法日';
 
   @override
+  String get holidayVyshyvanka => '乌克兰刺绣衬衫日';
+
+  @override
+  String get holidayUkraineConstitution => '乌克兰宪法日';
+
+  @override
   String get holidayUkraineIndependence => '乌克兰独立日';
+
+  @override
+  String get holidaySaintNicholas => '圣尼古拉日';
 
   @override
   String get language => '语言';

@@ -1237,7 +1237,7 @@ class _DayPageState extends State<DayPage> {
                   left: 0,
                   right: 0,
                   height: 144,
-                  child: JournalLandscape(dayTitle: s.myDay),
+                  child: JournalLandscape(title: s.myDay),
                 ),
                 _header(wide),
               ],
@@ -1309,7 +1309,7 @@ class _DayPageState extends State<DayPage> {
             left: 0,
             right: 0,
             height: (MediaQuery.sizeOf(context).width >= 810 ? 182 : 144) + top,
-            child: JournalLandscape(journal: true, dayTitle: s.myDay),
+            child: JournalLandscape(journal: true, title: s.myDay),
           ),
         SafeArea(
           bottom: false,
@@ -1386,12 +1386,20 @@ class _RenderDaySection extends RenderProxyBox {
 }
 
 class JournalLandscape extends StatelessWidget {
-  const JournalLandscape({super.key, this.journal = false, this.dayTitle});
+  const JournalLandscape({
+    super.key,
+    this.journal = false,
+    required this.title,
+    this.titleStyle,
+  });
   final bool journal;
-  final String? dayTitle;
+  final String title;
+  final TextStyle? titleStyle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: _build);
+
+  Widget _build(BuildContext context, BoxConstraints constraints) {
     final p = context.palette;
     final screen = MediaQuery.sizeOf(context);
     final wide = screen.width >= 810 && screen.height >= 500;
@@ -1399,10 +1407,13 @@ class JournalLandscape extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     // Long translations can reach the artwork even at default text size.
     var coverage = (scaler.scale(32) / 32 - 1) / .30;
-    if (dayTitle != null && coverage < 1) {
-      final width = math.min(screen.width, 1000.0) * (wide ? .5 : 1);
+    if (coverage < 1) {
+      final width = math.min(constraints.maxWidth, 1000.0) * (split ? .5 : 1);
       final titleWidth = TextPainter.computeWidth(
-        text: TextSpan(text: dayTitle, style: p.pageTitle(wide ? 35 : 32)),
+        text: TextSpan(
+          text: title,
+          style: titleStyle ?? p.pageTitle(wide ? 35 : 32),
+        ),
         textDirection: Directionality.of(context),
         textScaler: scaler,
       );

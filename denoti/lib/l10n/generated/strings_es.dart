@@ -1761,7 +1761,16 @@ class StringsEs extends Strings {
   String get holidayPolandConstitution => 'Día de la Constitución de Polonia';
 
   @override
+  String get holidayVyshyvanka => 'Día de la vyshyvanka';
+
+  @override
+  String get holidayUkraineConstitution => 'Día de la Constitución de Ucrania';
+
+  @override
   String get holidayUkraineIndependence => 'Día de la Independencia de Ucrania';
+
+  @override
+  String get holidaySaintNicholas => 'Día de San Nicolás';
 
   @override
   String get language => 'Idioma';

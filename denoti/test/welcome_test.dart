@@ -1,4 +1,3 @@
-import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
@@ -10,6 +9,8 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/holiday_examples.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -80,16 +81,12 @@ void main() {
     });
   }
 
-  for (final (holiday, today) in [
-    (Holiday.valentinesDay, DateTime(2027, 2, 14)),
-    (Holiday.easter, DateTime(2027, 5, 2)),
-    (Holiday.halloween, DateTime(2027, 10, 31)),
-    (Holiday.christmas, DateTime(2026, 12, 25)),
-  ]) {
+  for (final MapEntry(key: holiday, value: example)
+      in holidayExamples.entries) {
     testWidgets(
       'The installed ${holiday.name} portrait switches to its own day header',
       (t) async {
-        JournalClock.debugNow = today;
+        JournalClock.debugNow = example.date;
         addTearDown(() => JournalClock.debugNow = null);
         t.view.devicePixelRatio = 1;
         addTearDown(t.view.reset);
@@ -100,7 +97,7 @@ void main() {
         final store = JournalStore.memory()
           ..setLanguage('uk')
           ..setThemeKey('orbit')
-          ..setHolidayCalendarRegion('UA')
+          ..setHolidayCalendarRegion(example.region)
           ..setHolidayThemesEnabled(true)
           ..markStarted();
         addTearDown(store.close);

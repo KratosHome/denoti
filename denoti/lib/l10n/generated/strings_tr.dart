@@ -1743,7 +1743,16 @@ class StringsTr extends Strings {
   String get holidayPolandConstitution => 'Polonya Anayasa Günü';
 
   @override
+  String get holidayVyshyvanka => 'Ukrayna İşlemeli Gömlek Günü';
+
+  @override
+  String get holidayUkraineConstitution => 'Ukrayna Anayasa Günü';
+
+  @override
   String get holidayUkraineIndependence => 'Ukrayna Bağımsızlık Günü';
+
+  @override
+  String get holidaySaintNicholas => 'Aziz Nikola Günü';
 
   @override
   String get language => 'Dil';

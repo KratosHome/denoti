@@ -1760,7 +1760,16 @@ class StringsNl extends Strings {
   String get holidayPolandConstitution => 'Dag van de Poolse Grondwet';
 
   @override
+  String get holidayVyshyvanka => 'Dag van de vysjyvanka';
+
+  @override
+  String get holidayUkraineConstitution => 'Dag van de Oekraïense Grondwet';
+
+  @override
   String get holidayUkraineIndependence => 'Onafhankelijkheidsdag van Oekraïne';
+
+  @override
+  String get holidaySaintNicholas => 'Sint-Nicolaasdag';
 
   @override
   String get language => 'Taal';

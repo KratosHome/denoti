@@ -1746,7 +1746,16 @@ class StringsBn extends Strings {
   String get holidayPolandConstitution => 'পোল্যান্ডের সংবিধান দিবস';
 
   @override
+  String get holidayVyshyvanka => 'ইউক্রেনীয় সূচিকর্মের শার্ট দিবস';
+
+  @override
+  String get holidayUkraineConstitution => 'ইউক্রেনের সংবিধান দিবস';
+
+  @override
   String get holidayUkraineIndependence => 'ইউক্রেনের স্বাধীনতা দিবস';
+
+  @override
+  String get holidaySaintNicholas => 'সেন্ট নিকোলাস দিবস';
 
   @override
   String get language => 'ভাষা';

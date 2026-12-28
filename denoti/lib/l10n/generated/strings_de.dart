@@ -1764,7 +1764,16 @@ class StringsDe extends Strings {
   String get holidayPolandConstitution => 'Polnischer Verfassungstag';
 
   @override
+  String get holidayVyshyvanka => 'Tag der Wyschywanka';
+
+  @override
+  String get holidayUkraineConstitution => 'Verfassungstag der Ukraine';
+
+  @override
   String get holidayUkraineIndependence => 'Unabhängigkeitstag der Ukraine';
+
+  @override
+  String get holidaySaintNicholas => 'Nikolaustag';
 
   @override
   String get language => 'Sprache';

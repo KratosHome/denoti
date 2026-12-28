@@ -257,6 +257,7 @@ class _AppTimePageState extends State<AppTimePage> {
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.android;
     final wide = MediaQuery.sizeOf(context).width >= 800;
+    final headerStyle = p.pageTitle(wide ? 32 : 26, height: 1.3);
     final title = TextStyle(
       color: p.text,
       fontSize: 19,
@@ -482,10 +483,7 @@ class _AppTimePageState extends State<AppTimePage> {
         children: [
           Semantics(
             header: true,
-            child: Text(
-              s.appTimeTitle,
-              style: p.pageTitle(wide ? 32 : 26, height: 1.3),
-            ),
+            child: Text(s.appTimeTitle, style: headerStyle),
           ),
           const SizedBox(height: 6),
           Row(
@@ -595,7 +593,10 @@ class _AppTimePageState extends State<AppTimePage> {
           left: 0,
           right: 0,
           height: 164 + MediaQuery.paddingOf(context).top,
-          child: const JournalLandscape(),
+          child: JournalLandscape(
+            title: s.appTimeTitle,
+            titleStyle: headerStyle,
+          ),
         ),
         SafeArea(
           bottom: false,

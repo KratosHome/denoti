@@ -1754,7 +1754,16 @@ class StringsPl extends Strings {
   String get holidayPolandConstitution => 'Święto Konstytucji 3 Maja';
 
   @override
+  String get holidayVyshyvanka => 'Dzień Wyszywanki';
+
+  @override
+  String get holidayUkraineConstitution => 'Dzień Konstytucji Ukrainy';
+
+  @override
   String get holidayUkraineIndependence => 'Dzień Niepodległości Ukrainy';
+
+  @override
+  String get holidaySaintNicholas => 'Dzień Świętego Mikołaja';
 
   @override
   String get language => 'Język';

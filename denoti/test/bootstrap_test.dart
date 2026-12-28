@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings_en.dart';
 import 'package:denoti/main.dart';
@@ -17,6 +16,8 @@ import 'package:denoti/welcome_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/holiday_examples.dart';
 
 const _channel = MethodChannel('test.denoti.bootstrap');
 const _privacy = MethodChannel('app.denoti.journal/privacy');
@@ -167,12 +168,10 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  for (final (date, holiday) in [
-    (DateTime(2027, 2, 1), null),
-    (DateTime(2027, 2, 14), Holiday.valentinesDay),
-    (DateTime(2027, 5, 2), Holiday.easter),
-    (DateTime(2027, 10, 31), Holiday.halloween),
-    (DateTime(2026, 12, 25), Holiday.christmas),
+  for (final (date, holiday, region) in [
+    (DateTime(2027, 2, 1), null, 'UA'),
+    for (final entry in holidayExamples.entries)
+      (entry.value.date, entry.key, entry.value.region),
   ]) {
     ios('Only the active portrait is cached before unlocking on $date', (
       t,
@@ -187,7 +186,7 @@ void main() {
       addTearDown(t.view.reset);
       JournalStore.open(root)
         ..setThemeKey(AppTheme.matcha.name)
-        ..setHolidayCalendarRegion('UA')
+        ..setHolidayCalendarRegion(region)
         ..setHolidayThemesEnabled(true)
         ..close();
       final keys = <AppPalette, Object>{};

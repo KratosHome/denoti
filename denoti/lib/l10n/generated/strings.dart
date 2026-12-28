@@ -3322,11 +3322,29 @@ abstract class Strings {
   /// **'Polish Constitution Day'**
   String get holidayPolandConstitution;
 
+  /// No description provided for @holidayVyshyvanka.
+  ///
+  /// In en, this message translates to:
+  /// **'Vyshyvanka Day'**
+  String get holidayVyshyvanka;
+
+  /// No description provided for @holidayUkraineConstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Constitution Day of Ukraine'**
+  String get holidayUkraineConstitution;
+
   /// No description provided for @holidayUkraineIndependence.
   ///
   /// In en, this message translates to:
   /// **'Independence Day of Ukraine'**
   String get holidayUkraineIndependence;
+
+  /// No description provided for @holidaySaintNicholas.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint Nicholas Day'**
+  String get holidaySaintNicholas;
 
   /// No description provided for @language.
   ///

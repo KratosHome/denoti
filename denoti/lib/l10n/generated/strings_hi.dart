@@ -1749,7 +1749,16 @@ class StringsHi extends Strings {
   String get holidayPolandConstitution => 'पोलैंड का संविधान दिवस';
 
   @override
+  String get holidayVyshyvanka => 'यूक्रेनी कढ़ाईदार कमीज़ दिवस';
+
+  @override
+  String get holidayUkraineConstitution => 'यूक्रेन का संविधान दिवस';
+
+  @override
   String get holidayUkraineIndependence => 'यूक्रेन का स्वतंत्रता दिवस';
+
+  @override
+  String get holidaySaintNicholas => 'संत निकोलस दिवस';
 
   @override
   String get language => 'भाषा';

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'journal_test_client.dart';
+import 'support/holiday_examples.dart';
 
 // Stand-ins are confined to tests. Runtime registers only finished artwork.
 const _palettes = {
@@ -281,34 +282,40 @@ void main() {
     },
   );
 
-  for (final (holiday, month, day) in const [
-    (Holiday.valentinesDay, 2, 14),
-    (Holiday.halloween, 10, 31),
+  for (final holiday in const [
+    Holiday.valentinesDay,
+    Holiday.halloween,
+    Holiday.vyshyvanka,
+    Holiday.ukraineConstitution,
+    Holiday.ukraineIndependence,
+    Holiday.saintNicholas,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
       (t) async {
+        final (:date, :region) = holidayExamples[holiday]!;
+        final DateTime(:year, :month, :day) = date;
         final (phone, mac) = await _syncedJournals();
         mac.store
           ..setThemeKey('matcha')
-          ..setHolidayCalendarRegion('UA')
+          ..setHolidayCalendarRegion(region)
           ..setHolidayThemesEnabled(true);
         await mac.send(phone);
-        JournalClock.debugNow = DateTime(2027, month, day - 8, 23, 59);
+        JournalClock.debugNow = DateTime(year, month, day - 8, 23, 59);
         await t.pumpWidget(Denoti(store: phone.store));
         await t.pumpAndSettle();
         expect(_scope(t).activePalette, AppTheme.matcha);
         expect(_scope(t).holidaySchedule?.next, holiday);
-        for (final date in [
-          DateTime(2027, month, day - 7),
-          DateTime(2027, month, day + 7, 23, 59),
+        for (final moment in [
+          DateTime(year, month, day - 7),
+          DateTime(year, month, day + 7, 23, 59),
         ]) {
-          await _changeClock(t, date);
+          await _changeClock(t, moment);
           expect(_scope(t).activePalette, same(holidayPalettes[holiday]));
           expect(_scope(t).holidaySchedule?.active, holiday);
           expect(_scope(t).selected, AppTheme.matcha);
         }
-        await _changeClock(t, DateTime(2027, month, day + 8));
+        await _changeClock(t, DateTime(year, month, day + 8));
         expect(_scope(t).activePalette, AppTheme.matcha);
         expect(phone.store.holidayThemesEnabled, isTrue);
         await phone.sync.prepare();

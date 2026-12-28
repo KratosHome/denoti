@@ -1759,8 +1759,17 @@ class StringsIt extends Strings {
   String get holidayPolandConstitution => 'Festa della Costituzione polacca';
 
   @override
+  String get holidayVyshyvanka => 'Giornata della vyshyvanka';
+
+  @override
+  String get holidayUkraineConstitution => 'Festa della Costituzione ucraina';
+
+  @override
   String get holidayUkraineIndependence =>
       'Giorno dell’indipendenza dell’Ucraina';
+
+  @override
+  String get holidaySaintNicholas => 'Festa di San Nicola';
 
   @override
   String get language => 'Lingua';

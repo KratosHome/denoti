@@ -51,7 +51,7 @@ const device=byId('device'),theme=byId('theme'),scene=byId('scene'),frames=byId(
 const all=new Set(paths), ids=Object.keys(titles);
 const label = file => file.split('--')[0];
 const states = platform => [...new Set(paths.filter(p=>p.startsWith(platform+'/')).map(p=>p.split('/')[2].slice(0,-4)))].sort((a,b)=>ids.indexOf(label(a))-ids.indexOf(label(b)));
-byId('brand').textContent='DENOTI  /  '+version+'  /  '+(holidays?'25.4.5':'25.4.1');
+byId('brand').textContent='DENOTI  /  '+version+'  /  '+(holidays?'25.4.5–25.4.6':'25.4.1');
 if(holidays){
   byId('title').textContent='Святкові теми';
   byId('hint').textContent='Теми застосовано до одного тестового дня для порівняння. Відкрий знімок у повному розмірі, щоб роздивитися деталі.';

@@ -1756,7 +1756,16 @@ class StringsPt extends Strings {
   String get holidayPolandConstitution => 'Dia da Constituição da Polônia';
 
   @override
+  String get holidayVyshyvanka => 'Dia da vyshyvanka';
+
+  @override
+  String get holidayUkraineConstitution => 'Dia da Constituição da Ucrânia';
+
+  @override
   String get holidayUkraineIndependence => 'Dia da Independência da Ucrânia';
+
+  @override
+  String get holidaySaintNicholas => 'Dia de São Nicolau';
 
   @override
   String get language => 'Idioma';

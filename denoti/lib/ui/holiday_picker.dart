@@ -178,6 +178,24 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final color = calendar ? p.muted : p.accent;
+    final stacked = MediaQuery.textScalerOf(context).scale(15) > 20;
+    final label = Text(
+      title,
+      style: TextStyle(
+        fontSize: calendar ? 15 : 17,
+        fontWeight: FontWeight.w800,
+        color: p.text,
+      ),
+    );
+    final selection = Text(
+      value,
+      textAlign: stacked ? TextAlign.start : TextAlign.end,
+      style: TextStyle(
+        fontSize: calendar ? 13 : 14,
+        fontWeight: calendar ? FontWeight.w600 : FontWeight.w800,
+        color: color,
+      ),
+    );
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -188,29 +206,17 @@ class _ActionRow extends StatelessWidget {
           children: [
             if (calendar)
               Icon(Icons.calendar_month_outlined, color: p.accent, size: 22),
-            Expanded(
-              flex: calendar ? 9 : 11,
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontSize: calendar ? 15 : 17,
-                  fontWeight: FontWeight.w800,
-                  color: p.text,
+            if (stacked)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [label, selection],
                 ),
-              ),
-            ),
-            Expanded(
-              flex: calendar ? 11 : 9,
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: TextStyle(
-                  fontSize: calendar ? 13 : 14,
-                  fontWeight: calendar ? FontWeight.w600 : FontWeight.w800,
-                  color: color,
-                ),
-              ),
-            ),
+              )
+            else ...[
+              Expanded(flex: calendar ? 9 : 11, child: label),
+              Expanded(flex: calendar ? 11 : 9, child: selection),
+            ],
             Icon(Icons.chevron_right_rounded, size: 20, color: color),
           ],
         ),
@@ -232,10 +238,28 @@ class _Feature extends StatelessWidget {
   final String tag, detail;
   final VoidCallback onTap;
 
+  Widget _title(BuildContext context, BoxConstraints constraints) {
+    final label = holiday.label(Strings.of(context));
+    final style = palette.pageTitle(25, height: 1.35);
+    // Fit the longest word while keeping the system text scaler enabled.
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.minIntrinsicWidth;
+    painter.dispose();
+    if (width <= constraints.maxWidth) return Text(label, style: style);
+    final size = (25 * constraints.maxWidth / width).floorToDouble().clamp(
+      17.0,
+      25.0,
+    );
+    return Text(label, style: style.copyWith(fontSize: size));
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = palette;
-    final s = Strings.of(context);
     final large = MediaQuery.textScalerOf(context).scale(15) > 20;
     final sky = p.sky;
     return Material(
@@ -286,10 +310,7 @@ class _Feature extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    Text(
-                      holiday.label(s),
-                      style: p.pageTitle(25, height: 1.35),
-                    ),
+                    LayoutBuilder(builder: _title),
                     Text(
                       detail,
                       style: TextStyle(

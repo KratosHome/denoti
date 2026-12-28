@@ -55,9 +55,10 @@ void main() {
     },
   );
 
-  for (final (width, title, scale) in const [
-    (390.0, 'Мій день', 2.0),
-    (320.0, 'La mia giornata', 1.0),
+  for (final (width, title, scale, fontSize) in const [
+    (390.0, 'Мій день', 2.0, 32.0),
+    (320.0, 'La mia giornata', 1.0, 32.0),
+    (390.0, 'Час у застосунках', 1.0, 26.0),
   ]) {
     testWidgets('Holiday headers keep "$title" readable at ${scale}x', (
       t,
@@ -81,7 +82,10 @@ void main() {
                 onChange: (_) {},
                 child: RepaintBoundary(
                   key: key,
-                  child: JournalLandscape(dayTitle: title),
+                  child: JournalLandscape(
+                    title: title,
+                    titleStyle: p.pageTitle(fontSize),
+                  ),
                 ),
               ),
             ),
@@ -268,6 +272,14 @@ void main() {
               index,
             );
             expect(t.element(_key(tab.key)).palette, theme);
+            if (tab.key == 'tab-apps') {
+              final header = t.widget<JournalLandscape>(
+                find.byType(JournalLandscape),
+              );
+              final title = t.widget<Text>(find.text('Час у застосунках'));
+              expect(header.title, title.data);
+              expect(header.titleStyle, title.style);
+            }
             final menu = find.byType(JournalTabs);
             expect(
               t.getBottomLeft(find.byType(IndexedStack).first).dy,

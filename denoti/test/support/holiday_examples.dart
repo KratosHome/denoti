@@ -1,0 +1,13 @@
+import 'package:denoti/data/holiday_catalog.dart';
+
+// Independent dates for exercising the installed art through the real calendar.
+final holidayExamples = <Holiday, ({String region, DateTime date})>{
+  Holiday.valentinesDay: (region: 'UA', date: DateTime(2027, 2, 14)),
+  Holiday.easter: (region: 'UA', date: DateTime(2027, 5, 2)),
+  Holiday.halloween: (region: 'UA', date: DateTime(2027, 10, 31)),
+  Holiday.christmas: (region: 'UA', date: DateTime(2026, 12, 25)),
+  Holiday.vyshyvanka: (region: 'UA', date: DateTime(2027, 5, 20)),
+  Holiday.ukraineConstitution: (region: 'UA', date: DateTime(2027, 6, 28)),
+  Holiday.ukraineIndependence: (region: 'UA', date: DateTime(2027, 8, 24)),
+  Holiday.saintNicholas: (region: 'UA', date: DateTime(2027, 12, 6)),
+};

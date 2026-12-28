@@ -7,6 +7,7 @@ import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:denoti/ui/holiday_themes.dart';
 import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/theme_picker.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,6 +121,10 @@ void main() {
         (Holiday.valentinesDay, 'День закоханих'),
         (Holiday.easter, 'Великдень'),
         (Holiday.halloween, 'Гелловін'),
+        (Holiday.vyshyvanka, 'День вишиванки'),
+        (Holiday.ukraineConstitution, 'День Конституції України'),
+        (Holiday.ukraineIndependence, 'День Незалежності України'),
+        (Holiday.saintNicholas, 'День святого Миколая'),
       ]) {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);
@@ -139,6 +144,49 @@ void main() {
       await t.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('Independence Day wraps between words on small phones', (
+    t,
+  ) async {
+    JournalClock.debugNow = DateTime(2027, 8, 24);
+    addTearDown(() => JournalClock.debugNow = null);
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(320, 568);
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final store = JournalStore.memory()
+      ..markStarted()
+      ..setLanguage('uk')
+      ..setHolidayCalendarRegion('UA')
+      ..setHolidayThemesEnabled(true);
+    addTearDown(store.close);
+    await t.pumpWidget(Denoti(store: store));
+    await t.pumpAndSettle();
+    await t.tap(_key('day-theme'));
+    await t.pumpAndSettle();
+    await t.tap(_key('theme-tab-holidays'));
+    await t.pumpAndSettle();
+    for (final (width, scale) in [(320.0, 1.0), (390.0, 2.0), (320.0, 2.0)]) {
+      t.view.physicalSize = Size(width, 568);
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      await t.pumpAndSettle();
+      final title = find.text('День Незалежності України');
+      final paragraph = t.renderObject<RenderParagraph>(title);
+      final start = 'День '.length;
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(
+          baseOffset: start,
+          extentOffset: start + 'Незалежності'.length,
+        ),
+      );
+      expect(
+        boxes.map((box) => box.top).toSet(),
+        hasLength(1),
+        reason: '$width at $scale',
+      );
+    }
+    await t.pumpWidget(const SizedBox.shrink());
+  });
 
   test(
     'Every supported locale has distinct names for installed holidays',

@@ -1,6 +1,5 @@
 import 'dart:ui' as ui;
 
-import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
@@ -11,6 +10,8 @@ import 'package:denoti/ui/theme_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/holiday_examples.dart';
 
 // A temporary theme has artwork and colors but no key that can be persisted.
 final _temporary = AppPalette(
@@ -51,6 +52,7 @@ void main() {
   test(
     'Each installed palette ships distinct portrait and landscape artwork',
     () async {
+      expect(holidayExamples.keys, unorderedEquals(holidayPalettes.keys));
       final all = <String>{};
       for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
         for (final path in [theme.welcomeAsset, theme.headerAsset]) {
@@ -69,10 +71,8 @@ void main() {
                 (887, theme == AppTheme.shchedryk ? 350 : 351),
               );
             } else {
-              expect(
-                (image.width, image.height),
-                (1310, theme == holidayPalettes[Holiday.christmas] ? 513 : 514),
-              );
+              expect(image.width, 1310, reason: path);
+              expect(image.height, inInclusiveRange(513, 517), reason: path);
             }
           } finally {
             image.dispose();

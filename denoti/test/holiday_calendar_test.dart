@@ -2,6 +2,8 @@ import 'package:denoti/data/holiday_calendar.dart';
 import 'package:denoti/data/holiday_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/holiday_examples.dart';
+
 HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     HolidayCalendar(
       region: region,
@@ -9,6 +11,32 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Ukrainian themes respect the selected region and moving dates', () {
+    final installed = holidayExamples.keys.toSet();
+    final ua = calendar('UA', installed);
+    for (final holiday in const [
+      Holiday.vyshyvanka,
+      Holiday.ukraineConstitution,
+      Holiday.ukraineIndependence,
+      Holiday.saintNicholas,
+    ]) {
+      final day = holidayExamples[holiday]!.date;
+      expect(ua.resolve(day).active, holiday);
+      for (final region in ['PL', 'US', null]) {
+        expect(calendar(region, installed).resolve(day).active, isNull);
+      }
+    }
+    expect(
+      ua.celebration(Holiday.vyshyvanka, DateTime(2028, 1, 1)),
+      DateTime.utc(2028, 5, 18),
+    );
+    expect(ua.resolve(DateTime(2027, 12, 14)).next, Holiday.christmas);
+    expect(
+      ua.resolve(DateTime(2027, 12, 14)).nextChange,
+      DateTime.utc(2027, 12, 18),
+    );
+  });
+
   test('Cards use the celebration date, not window or overlap boundaries', () {
     final december = DateTime(2026, 12, 27);
     final ukraine = calendar('UA');

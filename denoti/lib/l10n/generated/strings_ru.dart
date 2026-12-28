@@ -1752,7 +1752,16 @@ class StringsRu extends Strings {
   String get holidayPolandConstitution => 'День Конституции Польши';
 
   @override
+  String get holidayVyshyvanka => 'День вышиванки';
+
+  @override
+  String get holidayUkraineConstitution => 'День Конституции Украины';
+
+  @override
   String get holidayUkraineIndependence => 'День Независимости Украины';
+
+  @override
+  String get holidaySaintNicholas => 'День святого Николая';
 
   @override
   String get language => 'Язык';

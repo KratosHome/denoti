@@ -1677,7 +1677,16 @@ class StringsKo extends Strings {
   String get holidayPolandConstitution => '폴란드 제헌절';
 
   @override
+  String get holidayVyshyvanka => '우크라이나 자수 셔츠의 날';
+
+  @override
+  String get holidayUkraineConstitution => '우크라이나 제헌절';
+
+  @override
   String get holidayUkraineIndependence => '우크라이나 독립기념일';
+
+  @override
+  String get holidaySaintNicholas => '성 니콜라스의 날';
 
   @override
   String get language => '언어';

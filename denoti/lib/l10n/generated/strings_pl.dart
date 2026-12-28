@@ -2019,6 +2019,19 @@ class StringsPl extends Strings {
   String get holidayBengaliNewYear => 'Bengalski Nowy Rok';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Wesak';
+
+  @override
+  String get holidayIndonesiaIndependence => 'Dzień Niepodległości Indonezji';
+
+  @override
+  String get holidayBangladeshIndependence =>
+      'Dzień Niepodległości Bangladeszu';
+
+  @override
   String get language => 'Język';
 
   @override

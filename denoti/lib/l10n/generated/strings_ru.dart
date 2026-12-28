@@ -2017,6 +2017,18 @@ class StringsRu extends Strings {
   String get holidayBengaliNewYear => 'Бенгальский Новый год';
 
   @override
+  String get holidayNyepi => 'Ньепи';
+
+  @override
+  String get holidayWaisak => 'Весак';
+
+  @override
+  String get holidayIndonesiaIndependence => 'День независимости Индонезии';
+
+  @override
+  String get holidayBangladeshIndependence => 'День независимости Бангладеш';
+
+  @override
   String get language => 'Язык';
 
   @override

@@ -2012,6 +2012,18 @@ class StringsBn extends Strings {
   String get holidayBengaliNewYear => 'বাংলা নববর্ষ';
 
   @override
+  String get holidayNyepi => 'ন্যেপি';
+
+  @override
+  String get holidayWaisak => 'বুদ্ধ পূর্ণিমা';
+
+  @override
+  String get holidayIndonesiaIndependence => 'ইন্দোনেশিয়ার স্বাধীনতা দিবস';
+
+  @override
+  String get holidayBangladeshIndependence => 'বাংলাদেশের স্বাধীনতা দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

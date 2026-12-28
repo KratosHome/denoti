@@ -2029,6 +2029,20 @@ class StringsIt extends Strings {
   String get holidayBengaliNewYear => 'Capodanno bengalese';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesak';
+
+  @override
+  String get holidayIndonesiaIndependence =>
+      'Festa dell’indipendenza dell’Indonesia';
+
+  @override
+  String get holidayBangladeshIndependence =>
+      'Festa dell’indipendenza del Bangladesh';
+
+  @override
   String get language => 'Lingua';
 
   @override

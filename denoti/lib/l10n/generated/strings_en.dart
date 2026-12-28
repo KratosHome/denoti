@@ -2011,6 +2011,18 @@ class StringsEn extends Strings {
   String get holidayBengaliNewYear => 'Bengali New Year';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesak';
+
+  @override
+  String get holidayIndonesiaIndependence => 'Indonesian Independence Day';
+
+  @override
+  String get holidayBangladeshIndependence => 'Bangladeshi Independence Day';
+
+  @override
   String get language => 'Language';
 
   @override

@@ -1909,6 +1909,18 @@ class StringsZh extends Strings {
   String get holidayBengaliNewYear => '孟加拉新年';
 
   @override
+  String get holidayNyepi => '巴厘岛静居日';
+
+  @override
+  String get holidayWaisak => '卫塞节';
+
+  @override
+  String get holidayIndonesiaIndependence => '印度尼西亚独立日';
+
+  @override
+  String get holidayBangladeshIndependence => '孟加拉国独立日';
+
+  @override
   String get language => '语言';
 
   @override

@@ -2008,6 +2008,18 @@ class StringsTr extends Strings {
   String get holidayBengaliNewYear => 'Bengal Yeni Yılı';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesak';
+
+  @override
+  String get holidayIndonesiaIndependence => 'Endonezya Bağımsızlık Günü';
+
+  @override
+  String get holidayBangladeshIndependence => 'Bangladeş Bağımsızlık Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

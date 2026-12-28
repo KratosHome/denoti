@@ -3826,6 +3826,30 @@ abstract class Strings {
   /// **'Bengali New Year'**
   String get holidayBengaliNewYear;
 
+  /// No description provided for @holidayNyepi.
+  ///
+  /// In en, this message translates to:
+  /// **'Nyepi'**
+  String get holidayNyepi;
+
+  /// No description provided for @holidayWaisak.
+  ///
+  /// In en, this message translates to:
+  /// **'Vesak'**
+  String get holidayWaisak;
+
+  /// No description provided for @holidayIndonesiaIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian Independence Day'**
+  String get holidayIndonesiaIndependence;
+
+  /// No description provided for @holidayBangladeshIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangladeshi Independence Day'**
+  String get holidayBangladeshIndependence;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

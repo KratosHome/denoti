@@ -2030,6 +2030,18 @@ class StringsDe extends Strings {
   String get holidayBengaliNewYear => 'Bengalisches Neujahr';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesakh';
+
+  @override
+  String get holidayIndonesiaIndependence => 'Unabhängigkeitstag Indonesiens';
+
+  @override
+  String get holidayBangladeshIndependence => 'Unabhängigkeitstag Bangladeschs';
+
+  @override
   String get language => 'Sprache';
 
   @override

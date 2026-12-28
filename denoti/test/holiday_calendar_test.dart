@@ -11,6 +11,57 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Indonesian holidays use local dates and skip unconfirmed years', () {
+    final installed = holidayExamples.keys.toSet();
+    final indonesia = calendar('ID', installed);
+    final bangladesh = calendar('BD', installed);
+    for (final (holiday, month, day) in [
+      (Holiday.nyepi, 3, 19),
+      (Holiday.waisak, 5, 31),
+    ]) {
+      final date = holidayExamples[holiday]!.date;
+      expect(
+        indonesia.celebration(holiday, DateTime(2026)),
+        DateTime.utc(2026, month, day),
+      );
+      expect(indonesia.resolve(date).active, holiday);
+      expect(indonesia.celebration(holiday, DateTime(2028)), isNull);
+      expect(bangladesh.celebration(holiday, date), isNull);
+    }
+    final august = DateTime(2028, 8, 17);
+    expect(indonesia.resolve(august).active, Holiday.indonesiaIndependence);
+    expect(
+      bangladesh.celebration(Holiday.indonesiaIndependence, august),
+      isNull,
+    );
+    expect(
+      indonesia.celebration(Holiday.bangladeshIndependence, august),
+      isNull,
+    );
+  });
+
+  test('Bangladesh moves from Independence Day to Easter and back to base', () {
+    final bd = calendar('BD', holidayExamples.keys.toSet());
+    for (final (year, first, transition) in [(2026, 24, 31), (2027, 19, 27)]) {
+      final before = bd.resolve(DateTime(year, 3, first - 1));
+      expect(before.next, Holiday.bangladeshIndependence);
+      expect(before.nextChange, DateTime.utc(year, 3, first));
+      for (var day = first; day < transition; day++) {
+        expect(bd.resolve(DateTime(year, 3, day)), (
+          active: Holiday.bangladeshIndependence,
+          nextChange: DateTime.utc(year, 3, transition),
+          next: Holiday.easter,
+        ));
+      }
+      expect(bd.resolve(DateTime(year, 3, transition)).active, Holiday.easter);
+    }
+    expect(bd.resolve(DateTime(2027, 4, 5)), (
+      active: null,
+      nextChange: DateTime.utc(2027, 4, 7),
+      next: Holiday.bengaliNewYear,
+    ));
+  });
+
   test(
     'West Bengal shares Indian national holidays but has its own New Year',
     () {

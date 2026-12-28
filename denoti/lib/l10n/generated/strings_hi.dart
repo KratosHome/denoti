@@ -2014,6 +2014,18 @@ class StringsHi extends Strings {
   String get holidayBengaliNewYear => 'बंगाली नववर्ष';
 
   @override
+  String get holidayNyepi => 'न्येपी';
+
+  @override
+  String get holidayWaisak => 'बुद्ध पूर्णिमा';
+
+  @override
+  String get holidayIndonesiaIndependence => 'इंडोनेशिया का स्वतंत्रता दिवस';
+
+  @override
+  String get holidayBangladeshIndependence => 'बांग्लादेश का स्वतंत्रता दिवस';
+
+  @override
   String get language => 'भाषा';
 
   @override

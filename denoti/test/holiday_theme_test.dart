@@ -320,6 +320,9 @@ void main() {
     Holiday.indiaIndependence,
     Holiday.durgaPuja,
     Holiday.bengaliNewYear,
+    Holiday.nyepi,
+    Holiday.waisak,
+    Holiday.indonesiaIndependence,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -420,6 +423,34 @@ void main() {
       Holiday.loyKrathong,
       DateTime(2027, 11, 7),
       DateTime(2027, 11, 21),
+    ),
+    (
+      'ID',
+      Holiday.nyepi,
+      Holiday.eidAlFitr,
+      DateTime(2026, 3, 20),
+      DateTime(2026, 4, 13),
+    ),
+    (
+      'ID',
+      Holiday.eidAlFitr,
+      Holiday.easter,
+      DateTime(2026, 3, 29),
+      DateTime(2026, 4, 13),
+    ),
+    (
+      'ID',
+      Holiday.eidAlAdha,
+      Holiday.waisak,
+      DateTime(2026, 5, 29),
+      DateTime(2026, 6, 8),
+    ),
+    (
+      'BD',
+      Holiday.bangladeshIndependence,
+      Holiday.easter,
+      DateTime(2027, 3, 27),
+      DateTime(2027, 4, 5),
     ),
   ]) {
     testWidgets(

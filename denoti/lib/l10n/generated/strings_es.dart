@@ -2027,6 +2027,20 @@ class StringsEs extends Strings {
   String get holidayBengaliNewYear => 'Año Nuevo bengalí';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesak';
+
+  @override
+  String get holidayIndonesiaIndependence =>
+      'Día de la Independencia de Indonesia';
+
+  @override
+  String get holidayBangladeshIndependence =>
+      'Día de la Independencia de Bangladés';
+
+  @override
   String get language => 'Idioma';
 
   @override

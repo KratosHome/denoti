@@ -2019,6 +2019,18 @@ class StringsId extends Strings {
   String get holidayBengaliNewYear => 'Tahun Baru Bengali';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Waisak';
+
+  @override
+  String get holidayIndonesiaIndependence => 'Hari Kemerdekaan Indonesia';
+
+  @override
+  String get holidayBangladeshIndependence => 'Hari Kemerdekaan Bangladesh';
+
+  @override
   String get language => 'Bahasa';
 
   @override

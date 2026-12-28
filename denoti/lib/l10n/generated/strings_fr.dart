@@ -2028,6 +2028,20 @@ class StringsFr extends Strings {
   String get holidayBengaliNewYear => 'Nouvel An bengali';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesak';
+
+  @override
+  String get holidayIndonesiaIndependence =>
+      'Fête de l’indépendance de l’Indonésie';
+
+  @override
+  String get holidayBangladeshIndependence =>
+      'Fête de l’indépendance du Bangladesh';
+
+  @override
   String get language => 'Langue';
 
   @override

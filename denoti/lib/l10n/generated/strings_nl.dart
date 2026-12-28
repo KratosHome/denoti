@@ -2025,6 +2025,20 @@ class StringsNl extends Strings {
   String get holidayBengaliNewYear => 'Bengaals Nieuwjaar';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesak';
+
+  @override
+  String get holidayIndonesiaIndependence =>
+      'Onafhankelijkheidsdag van Indonesië';
+
+  @override
+  String get holidayBangladeshIndependence =>
+      'Onafhankelijkheidsdag van Bangladesh';
+
+  @override
   String get language => 'Taal';
 
   @override

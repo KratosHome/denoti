@@ -54,4 +54,8 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.indiaIndependence: (region: 'IN', date: DateTime(2027, 8, 15)),
   Holiday.durgaPuja: (region: 'IN', date: DateTime(2027, 10, 7)),
   Holiday.bengaliNewYear: (region: 'BD', date: DateTime(2027, 4, 14)),
+  Holiday.nyepi: (region: 'ID', date: DateTime(2027, 3, 8)),
+  Holiday.waisak: (region: 'ID', date: DateTime(2027, 5, 20)),
+  Holiday.indonesiaIndependence: (region: 'ID', date: DateTime(2027, 8, 17)),
+  Holiday.bangladeshIndependence: (region: 'BD', date: DateTime(2027, 3, 26)),
 };

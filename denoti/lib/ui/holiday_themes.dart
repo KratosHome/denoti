@@ -65,6 +65,10 @@ extension HolidayLabel on Holiday {
     Holiday.indiaIndependence => s.holidayIndiaIndependence,
     Holiday.durgaPuja => s.holidayDurgaPuja,
     Holiday.bengaliNewYear => s.holidayBengaliNewYear,
+    Holiday.nyepi => s.holidayNyepi,
+    Holiday.waisak => s.holidayWaisak,
+    Holiday.indonesiaIndependence => s.holidayIndonesiaIndependence,
+    Holiday.bangladeshIndependence => s.holidayBangladeshIndependence,
     // Add the translated name alongside each newly registered palette.
     _ => s.holidayCatalog,
   };

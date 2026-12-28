@@ -1937,6 +1937,18 @@ class StringsKo extends Strings {
   String get holidayBengaliNewYear => '벵골 설날';
 
   @override
+  String get holidayNyepi => '녜삐';
+
+  @override
+  String get holidayWaisak => '베삭';
+
+  @override
+  String get holidayIndonesiaIndependence => '인도네시아 독립기념일';
+
+  @override
+  String get holidayBangladeshIndependence => '방글라데시 독립기념일';
+
+  @override
   String get language => '언어';
 
   @override

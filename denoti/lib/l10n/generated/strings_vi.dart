@@ -2013,6 +2013,18 @@ class StringsVi extends Strings {
   String get holidayBengaliNewYear => 'Tết Bengal';
 
   @override
+  String get holidayNyepi => 'Lễ Nyepi';
+
+  @override
+  String get holidayWaisak => 'Lễ Phật đản';
+
+  @override
+  String get holidayIndonesiaIndependence => 'Ngày Độc lập Indonesia';
+
+  @override
+  String get holidayBangladeshIndependence => 'Ngày Độc lập Bangladesh';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

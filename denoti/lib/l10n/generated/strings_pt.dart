@@ -2021,6 +2021,20 @@ class StringsPt extends Strings {
   String get holidayBengaliNewYear => 'Ano Novo bengali';
 
   @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesak';
+
+  @override
+  String get holidayIndonesiaIndependence =>
+      'Dia da Independência da Indonésia';
+
+  @override
+  String get holidayBangladeshIndependence =>
+      'Dia da Independência de Bangladesh';
+
+  @override
   String get language => 'Idioma';
 
   @override

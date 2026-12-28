@@ -2010,6 +2010,18 @@ class StringsUk extends Strings {
   String get holidayBengaliNewYear => 'Бенгальський Новий рік';
 
   @override
+  String get holidayNyepi => 'Ньєпі';
+
+  @override
+  String get holidayWaisak => 'Весак';
+
+  @override
+  String get holidayIndonesiaIndependence => 'День незалежності Індонезії';
+
+  @override
+  String get holidayBangladeshIndependence => 'День незалежності Бангладеш';
+
+  @override
   String get language => 'Мова';
 
   @override

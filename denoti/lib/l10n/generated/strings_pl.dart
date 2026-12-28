@@ -474,7 +474,7 @@ class StringsPl extends Strings {
 
   @override
   String get backupIntro =>
-      'Zaszyfrowana kopia zapasowa dziennika jest przechowywana tylko na tym urządzeniu. Możesz ją sprawdzić bez logowania i bez zmiany wpisów.';
+      'Kopia zapasowa zawiera wpisy w dzienniku, nagrania głosowe i rysunki. Możesz ją utworzyć i sprawdzić bez logowania.';
 
   @override
   String get backupPasswordHint =>
@@ -512,6 +512,24 @@ class StringsPl extends Strings {
   @override
   String get backupTooLarge =>
       'Dziennik jest za duży, by utworzyć kopię na tym urządzeniu.';
+
+  @override
+  String get backupExport => 'Zapisz plik…';
+
+  @override
+  String get backupExportHint =>
+      'Plik będzie zawierać dane z chwili utworzenia kopii. Do jego otwarcia potrzebne będzie hasło do tej kopii.';
+
+  @override
+  String get backupExportSuccess => 'Zapisano zaszyfrowany plik.';
+
+  @override
+  String get backupExportError =>
+      'Nie udało się zapisać pliku. Sprawdź ilość wolnego miejsca lub wybierz inny folder.';
+
+  @override
+  String get backupExportStale =>
+      'Lokalna kopia zapasowa zmieniła się lub jest niedostępna. Odśwież dane i spróbuj ponownie.';
 
   @override
   String get start => 'Zacznij';

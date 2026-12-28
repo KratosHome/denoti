@@ -472,7 +472,7 @@ class StringsHi extends Strings {
 
   @override
   String get backupIntro =>
-      'आपकी डायरी का एन्क्रिप्ट किया गया बैकअप सिर्फ़ इस डिवाइस पर रहता है। आप साइन इन किए बिना इसकी जाँच कर सकते हैं। इससे आपकी प्रविष्टियाँ नहीं बदलतीं।';
+      'बैकअप में आपकी डायरी की प्रविष्टियाँ, वॉइस नोट और चित्र शामिल हैं। आप साइन इन किए बिना बैकअप बना सकते हैं और उसकी जाँच कर सकते हैं।';
 
   @override
   String get backupPasswordHint =>
@@ -510,6 +510,24 @@ class StringsHi extends Strings {
   @override
   String get backupTooLarge =>
       'डायरी का आकार इतना बड़ा है कि इस डिवाइस पर इसका बैकअप नहीं बनाया जा सकता।';
+
+  @override
+  String get backupExport => 'फ़ाइल सेव करें…';
+
+  @override
+  String get backupExportHint =>
+      'फ़ाइल में आपका डेटा वैसा ही होगा जैसा बैकअप बनाते समय था। फ़ाइल खोलने के लिए उस बैकअप का पासवर्ड चाहिए।';
+
+  @override
+  String get backupExportSuccess => 'एन्क्रिप्ट की गई फ़ाइल सेव हो गई।';
+
+  @override
+  String get backupExportError =>
+      'फ़ाइल सेव नहीं हो सकी। खाली जगह की जाँच करें या कोई दूसरा फ़ोल्डर चुनें।';
+
+  @override
+  String get backupExportStale =>
+      'लोकल बैकअप बदल गया है या उपलब्ध नहीं है। रीफ़्रेश करके फिर कोशिश करें।';
 
   @override
   String get start => 'शुरू करें';

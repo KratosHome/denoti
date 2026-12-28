@@ -446,7 +446,7 @@ class StringsZh extends Strings {
   String get backupTitle => '加密备份';
 
   @override
-  String get backupIntro => '加密的日记备份仅保存在此设备上。无需登录即可验证备份，验证不会更改日记内容。';
+  String get backupIntro => '备份包含日记内容、语音笔记和绘画。无需登录即可创建和验证备份。';
 
   @override
   String get backupPasswordHint =>
@@ -478,6 +478,21 @@ class StringsZh extends Strings {
 
   @override
   String get backupTooLarge => '日记过大，无法在这台设备上创建备份。';
+
+  @override
+  String get backupExport => '保存文件…';
+
+  @override
+  String get backupExportHint => '文件将包含创建备份时的数据。打开文件需要该备份的密码。';
+
+  @override
+  String get backupExportSuccess => '已保存加密文件。';
+
+  @override
+  String get backupExportError => '无法保存文件。请检查可用空间或选择其他文件夹。';
+
+  @override
+  String get backupExportStale => '本地备份已更改或不可用。请刷新后重试。';
 
   @override
   String get start => '开始';

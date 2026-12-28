@@ -476,7 +476,7 @@ class StringsDe extends Strings {
 
   @override
   String get backupIntro =>
-      'Das verschlüsselte Backup deines Tagebuchs bleibt auf diesem Gerät. Du kannst es ohne Anmeldung prüfen. Deine Einträge bleiben dabei unverändert.';
+      'Das Backup enthält deine Tagebucheinträge, Sprachnotizen und Zeichnungen. Du kannst es ohne Anmeldung erstellen und prüfen.';
 
   @override
   String get backupPasswordHint =>
@@ -514,6 +514,24 @@ class StringsDe extends Strings {
   @override
   String get backupTooLarge =>
       'Dein Tagebuch ist zu groß für ein Backup auf diesem Gerät.';
+
+  @override
+  String get backupExport => 'Datei speichern…';
+
+  @override
+  String get backupExportHint =>
+      'Die Datei enthält den Stand deiner Daten zum Zeitpunkt des Backups. Zum Öffnen brauchst du das Passwort dieses Backups.';
+
+  @override
+  String get backupExportSuccess => 'Verschlüsselte Datei gespeichert.';
+
+  @override
+  String get backupExportError =>
+      'Die Datei konnte nicht gespeichert werden. Prüfe den freien Speicherplatz oder wähle einen anderen Ordner.';
+
+  @override
+  String get backupExportStale =>
+      'Das lokale Backup wurde geändert oder ist nicht verfügbar. Aktualisiere die Ansicht und versuche es erneut.';
 
   @override
   String get start => 'Loslegen';

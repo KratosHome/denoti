@@ -476,7 +476,7 @@ class StringsEs extends Strings {
 
   @override
   String get backupIntro =>
-      'La copia de seguridad cifrada de tu diario se guarda solo en este dispositivo. Puedes verificarla sin iniciar sesión ni modificar tus entradas.';
+      'La copia de seguridad incluye las entradas del diario, las notas de voz y los dibujos. Puedes crearla y verificarla sin iniciar sesión.';
 
   @override
   String get backupPasswordHint =>
@@ -514,6 +514,24 @@ class StringsEs extends Strings {
   @override
   String get backupTooLarge =>
       'Tu diario es demasiado grande para hacer una copia en este dispositivo.';
+
+  @override
+  String get backupExport => 'Guardar archivo…';
+
+  @override
+  String get backupExportHint =>
+      'El archivo contendrá los datos tal como estaban al crear la copia. Para abrirlo necesitarás la contraseña de esa copia.';
+
+  @override
+  String get backupExportSuccess => 'Se guardó el archivo cifrado.';
+
+  @override
+  String get backupExportError =>
+      'No se pudo guardar el archivo. Comprueba el espacio disponible o elige otra carpeta.';
+
+  @override
+  String get backupExportStale =>
+      'La copia local cambió o no está disponible. Actualiza los datos y vuelve a intentarlo.';
 
   @override
   String get start => 'Empezar';

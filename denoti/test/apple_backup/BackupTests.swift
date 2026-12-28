@@ -7,7 +7,7 @@ import SQLite3
 struct BackupTests {
   private static let passphrase = "Надійна тестова фраза 🐝"
 
-  private static func expectFailure(_ reason: DenotiBackupError, _ operation: () throws -> Date)
+  private static func expectFailure<T>(_ reason: DenotiBackupError, _ operation: () throws -> T)
     throws
   {
     do {
@@ -33,6 +33,63 @@ struct BackupTests {
     return try AES.GCM.open(box, using: SymmetricKey(data: bytes), authenticating: header)
   }
 
+  private static func stamp(_ backup: DenotiBackup) throws -> Int64 {
+    guard let date = try backup.lastModified() else { fatalError("Missing backup") }
+    return Int64(date.timeIntervalSince1970 * 1000)
+  }
+
+  private static func checkExport(_ backup: DenotiBackup, archive: Data, created: Date) throws
+    -> DenotiBackupExport
+  {
+    let files = FileManager.default
+    let root = backup.directory
+    let source = root.appendingPathComponent("Backups/Journal.denoti")
+    let expected = try stamp(backup)
+    try expectFailure(.stale) { try backup.export(expected: expected - 1) }
+    let first = try backup.export(expected: expected)
+    let repeatExport = try backup.export(expected: expected)
+    let format = DateFormatter()
+    format.locale = Locale(identifier: "en_US_POSIX")
+    format.dateFormat = "yyyy-MM-dd-HHmmss"
+    precondition(first.name.hasPrefix("Denoti-\(format.string(from: created))-"))
+    precondition(first.name.hasSuffix(".denoti") && first.name != repeatExport.name)
+    precondition(first.data == archive && repeatExport.data == archive)
+
+    // Files is given an isolated copy until it returns or cancels the picker.
+    let staged = try first.stage()
+    let other = try first.stage()
+    defer { try? files.removeItem(at: other.deletingLastPathComponent()) }
+    precondition(staged != other && staged.lastPathComponent == first.name)
+    let parent = staged.deletingLastPathComponent()
+    let folderPermissions = try files.attributesOfItem(atPath: parent.path)[.posixPermissions] as? Int
+    let filePermissions = try files.attributesOfItem(atPath: staged.path)[.posixPermissions] as? Int
+    precondition(folderPermissions == 0o700 && filePermissions == 0o600)
+    try files.removeItem(at: parent)
+    let otherBytes = try Data(contentsOf: other)
+    precondition(otherBytes == archive && !files.fileExists(atPath: parent.path))
+
+    let destination = root.appendingPathComponent(first.name)
+    try first.write(to: destination)
+    try repeatExport.write(to: root.appendingPathComponent(repeatExport.name))
+    let exported = try Data(contentsOf: destination)
+    let restored = try decrypt(exported)
+    precondition(exported == archive && restored.range(of: Data("synthetic voice marker".utf8)) != nil)
+    let link = root.appendingPathComponent("linked.denoti")
+    try files.createSymbolicLink(at: link, withDestinationURL: source)
+    let alias = root.appendingPathComponent("alias")
+    try files.createSymbolicLink(at: alias, withDestinationURL: source.deletingLastPathComponent())
+    for invalid in [
+      source, link, alias.appendingPathComponent("Journal.denoti"),
+      root.appendingPathComponent("denoti.sqlite"), root.appendingPathComponent("no-extension"),
+      URL(string: "https://example.invalid/Journal.denoti")!,
+    ] {
+      try expectFailure(.unavailable) { try first.write(to: invalid) }
+    }
+    let unchanged = try backup.lastModified()
+    precondition(unchanged == created)
+    return first
+  }
+
   static func main() throws {
     let files = FileManager.default
     let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -45,6 +102,7 @@ struct BackupTests {
     let backup = DenotiBackup(directory: root)
     let initial = try backup.lastModified()
     precondition(initial == nil)
+    try expectFailure(.stale) { try backup.export(expected: 123) }
     try expectFailure(.unavailable) { try backup.create(password: passphrase) }
     precondition(!files.fileExists(atPath: journal.path))
 
@@ -89,6 +147,7 @@ struct BackupTests {
     let after = try Data(contentsOf: journal)
     precondition(created == modified && created == verified && before == after)
     let archive = try Data(contentsOf: file)
+    let first = try checkExport(backup, archive: archive, created: created)
     let restored = try decrypt(archive)
     for marker in ["SQLite format 3", "synthetic journal marker", "synthetic voice marker"] {
       precondition(archive.range(of: Data(marker.utf8)) == nil)
@@ -107,9 +166,17 @@ struct BackupTests {
       changed[index] ^= 1
       try changed.write(to: file)
       try expectFailure(.invalidBackup) { try backup.verify(password: passphrase) }
+      if index == 0 {
+        try expectFailure(.invalidBackup) { try backup.export(expected: stamp(backup)) }
+      }
     }
     try archive.prefix(20).write(to: file)
     try expectFailure(.invalidBackup) { try backup.verify(password: passphrase) }
+    try expectFailure(.invalidBackup) { try backup.export(expected: stamp(backup)) }
+    try files.removeItem(at: file)
+    try files.createSymbolicLink(at: file, withDestinationURL: root.appendingPathComponent(first.name))
+    try expectFailure(.unavailable) { try backup.export(expected: Int64(created.timeIntervalSince1970 * 1000)) }
+    try files.removeItem(at: file)
     try archive.write(to: file)
 
     // A broken source must never overwrite a usable copy.
@@ -131,17 +198,28 @@ struct BackupTests {
     let contents = try files.contentsOfDirectory(atPath: folder.path)
     precondition(contents == [file.lastPathComponent])
     precondition(second.prefix(23) != archive.prefix(23))
+    try expectFailure(.stale) { try backup.export(expected: Int64(created.timeIntervalSince1970 * 1000)) }
+    let saved = root.appendingPathComponent(first.name)
+    let old = try Data(contentsOf: saved)
+    precondition(old == archive)
+    try expectFailure(.unavailable) { try first.write(to: file) }
     exec("CREATE TABLE extra(payload BLOB); INSERT INTO extra VALUES (zeroblob(67108864))")
     try expectFailure(.tooLarge) { try backup.create(password: passphrase) }
     let protected = try Data(contentsOf: file)
     precondition(protected == second)
     try files.moveItem(at: journal, to: root.appendingPathComponent("old.sqlite"))
     _ = try backup.verify(password: passphrase)
+    let current = try backup.export(expected: stamp(backup))
+    precondition(current.data == second)
+    try first.write(to: root.appendingPathComponent("delayed.denoti"))
+    let delayed = try Data(contentsOf: root.appendingPathComponent("delayed.denoti"))
+    precondition(delayed == archive)
     precondition(!files.fileExists(atPath: journal.path))
     let oversized = try FileHandle(forWritingTo: file)
     try oversized.truncate(atOffset: 67_109_000)
     try oversized.close()
     try expectFailure(.tooLarge) { try backup.verify(password: passphrase) }
+    try expectFailure(.tooLarge) { try backup.export(expected: stamp(backup)) }
     print("Denoti encrypted backup checks passed")
   }
 }

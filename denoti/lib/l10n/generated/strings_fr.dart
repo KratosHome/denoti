@@ -474,7 +474,7 @@ class StringsFr extends Strings {
 
   @override
   String get backupIntro =>
-      'La sauvegarde chiffrée de ton journal reste sur cet appareil. Tu peux la vérifier sans te connecter ni modifier tes entrées.';
+      'La sauvegarde comprend les entrées de ton journal, tes notes vocales et tes dessins. Tu peux la créer et la vérifier sans te connecter.';
 
   @override
   String get backupPasswordHint =>
@@ -512,6 +512,24 @@ class StringsFr extends Strings {
   @override
   String get backupTooLarge =>
       'Ton journal est trop volumineux pour être sauvegardé sur cet appareil.';
+
+  @override
+  String get backupExport => 'Enregistrer le fichier…';
+
+  @override
+  String get backupExportHint =>
+      'Le fichier contiendra tes données telles qu’elles étaient au moment de la sauvegarde. Pour l’ouvrir, il te faudra le mot de passe de cette sauvegarde.';
+
+  @override
+  String get backupExportSuccess => 'Fichier chiffré enregistré.';
+
+  @override
+  String get backupExportError =>
+      'Impossible d’enregistrer le fichier. Vérifie l’espace disponible ou choisis un autre dossier.';
+
+  @override
+  String get backupExportStale =>
+      'La sauvegarde locale a changé ou n’est pas disponible. Actualise les données et réessaie.';
 
   @override
   String get start => 'Commencer';

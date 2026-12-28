@@ -10,7 +10,7 @@ Future<void> showJournalBackup(BuildContext context) async {
   );
 }
 
-/// A local restore rehearsal. The journal is never replaced by this screen.
+/// Create, check or export an encrypted copy without replacing the journal.
 class _BackupPage extends StatefulWidget {
   const _BackupPage({super.key});
 
@@ -18,7 +18,9 @@ class _BackupPage extends StatefulWidget {
   State<_BackupPage> createState() => _BackupPageState();
 }
 
-enum _BackupState { loading, unreadable, create, verify, replace }
+enum _BackupState { loading, unreadable, stale, create, verify, replace }
+
+enum _ExportState { idle, saving, saved, failed }
 
 class _BackupPageState extends State<_BackupPage> {
   static const _channel = MethodChannel('app.denoti.journal/backup');
@@ -26,9 +28,12 @@ class _BackupPageState extends State<_BackupPage> {
   final _repeat = TextEditingController();
   _BackupState _step = _BackupState.loading;
   int? _modified;
-  bool _busy = false;
+  _ExportState _export = _ExportState.idle;
+  bool _submitting = false;
   bool _verified = false;
   String? _error;
+
+  bool get _busy => _submitting || _export == _ExportState.saving;
 
   bool get _creating =>
       _step == _BackupState.create || _step == _BackupState.replace;
@@ -77,6 +82,7 @@ class _BackupPageState extends State<_BackupPage> {
     setState(() {
       _step = next;
       _verified = false;
+      _export = _ExportState.idle;
       _error = null;
     });
   }
@@ -85,7 +91,8 @@ class _BackupPageState extends State<_BackupPage> {
     if (_busy || !_valid || ProtectionScope.of(context).blocked) return;
     FocusScope.of(context).unfocus();
     setState(() {
-      _busy = true;
+      _submitting = true;
+      _export = _ExportState.idle;
       _error = null;
       _verified = false;
     });
@@ -110,7 +117,40 @@ class _BackupPageState extends State<_BackupPage> {
       if (mounted) {
         _password.clear();
         _repeat.clear();
-        setState(() => _busy = false);
+        setState(() => _submitting = false);
+      }
+    }
+  }
+
+  Future<void> _saveFile() async {
+    final stamp = _modified;
+    if (_busy ||
+        _step != _BackupState.verify ||
+        stamp == null ||
+        ProtectionScope.of(context).blocked) {
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    _password.clear();
+    _repeat.clear();
+    setState(() {
+      _export = _ExportState.saving;
+      _error = null;
+    });
+    try {
+      final name = await _channel.invokeMethod<String>('export', {
+        'expected': stamp,
+      });
+      if (!mounted) return;
+      setState(() {
+        _export = name == null ? _ExportState.idle : _ExportState.saved;
+      });
+    } on Object catch (error) {
+      if (!mounted) return;
+      if (error is PlatformException && error.code == 'stale') {
+        _change(_BackupState.stale);
+      } else {
+        setState(() => _export = _ExportState.failed);
       }
     }
   }
@@ -122,6 +162,7 @@ class _BackupPageState extends State<_BackupPage> {
     void edit(String _) => setState(() {
       _verified = false;
       _error = null;
+      if (_export != _ExportState.saving) _export = _ExportState.idle;
     });
     void back() =>
         replacing ? _change(_BackupState.verify) : Navigator.pop(context);
@@ -140,9 +181,12 @@ class _BackupPageState extends State<_BackupPage> {
             const SizedBox(height: 20),
             if (_step == _BackupState.loading)
               const LinearProgressIndicator()
-            else if (_step == _BackupState.unreadable) ...[
+            else if (_step == _BackupState.unreadable ||
+                _step == _BackupState.stale) ...[
               Text(
-                s.backupReadError,
+                _step == _BackupState.stale
+                    ? s.backupExportStale
+                    : s.backupReadError,
                 style: _body(context).copyWith(color: context.palette.danger),
               ),
               TextButton(onPressed: _load, child: Text(s.retry)),
@@ -155,12 +199,39 @@ class _BackupPageState extends State<_BackupPage> {
                   title: DateFormat.yMMMd(s.localeName)
                       .add_Hm()
                       .format(DateTime.fromMillisecondsSinceEpoch(stamp)),
-                  description: _verified
-                      ? s.backupSuccess
-                      : replacing
+                  description: replacing
                       ? s.backupReplacePrompt
-                      : s.backupTitle,
+                      : s.backupExportHint,
                 ),
+                if (!replacing) ...[
+                  const SizedBox(height: 12),
+                  _Action(
+                    id: 'backup-export',
+                    label: s.backupExport,
+                    icon: Icons.file_download_outlined,
+                    secondary: !_verified,
+                    onTap: _busy ? null : _saveFile,
+                  ),
+                  if (_export != _ExportState.idle) ...[
+                    const SizedBox(height: 10),
+                    if (_export == _ExportState.saving)
+                      const LinearProgressIndicator()
+                    else
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _export == _ExportState.saved
+                              ? s.backupExportSuccess
+                              : s.backupExportError,
+                          style: _body(context).copyWith(
+                            color: _export == _ExportState.saved
+                                ? context.palette.accent
+                                : context.palette.danger,
+                          ),
+                        ),
+                      ),
+                  ],
+                ],
                 const SizedBox(height: 20),
               ],
               if (_creating) ...[
@@ -209,7 +280,7 @@ class _BackupPageState extends State<_BackupPage> {
                 ),
                 const SizedBox(height: 12),
               ],
-              if (_busy) ...[
+              if (_submitting) ...[
                 const LinearProgressIndicator(),
                 const SizedBox(height: 12),
               ],
@@ -223,6 +294,13 @@ class _BackupPageState extends State<_BackupPage> {
                 icon: _creating ? Icons.save_outlined : Icons.verified_outlined,
                 onTap: !_busy && _valid ? _submit : null,
               ),
+              if (_verified) ...[
+                const SizedBox(height: 10),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(s.backupSuccess, style: _body(context)),
+                ),
+              ],
               if (_modified != null) ...[
                 const SizedBox(height: 10),
                 TextButton(

@@ -472,7 +472,7 @@ class StringsTh extends Strings {
 
   @override
   String get backupIntro =>
-      'ข้อมูลสำรองของบันทึกประจำวันที่เข้ารหัสจะเก็บไว้ในอุปกรณ์นี้เท่านั้น คุณตรวจสอบข้อมูลสำรองได้โดยไม่ต้องลงชื่อเข้าใช้ และบันทึกจะไม่เปลี่ยนแปลง';
+      'ข้อมูลสำรองประกอบด้วยบันทึกประจำวัน โน้ตเสียง และภาพวาด คุณสร้างและตรวจสอบข้อมูลสำรองได้โดยไม่ต้องลงชื่อเข้าใช้';
 
   @override
   String get backupPasswordHint =>
@@ -509,6 +509,24 @@ class StringsTh extends Strings {
   @override
   String get backupTooLarge =>
       'ไดอารีมีขนาดใหญ่เกินกว่าจะสำรองข้อมูลบนอุปกรณ์นี้ได้';
+
+  @override
+  String get backupExport => 'บันทึกไฟล์…';
+
+  @override
+  String get backupExportHint =>
+      'ไฟล์จะมีข้อมูล ณ เวลาที่สำรองไว้ คุณต้องใช้รหัสผ่านของข้อมูลสำรองชุดนั้นเพื่อเปิดไฟล์';
+
+  @override
+  String get backupExportSuccess => 'บันทึกไฟล์ที่เข้ารหัสแล้ว';
+
+  @override
+  String get backupExportError =>
+      'บันทึกไฟล์ไม่ได้ ตรวจสอบพื้นที่ว่างหรือเลือกโฟลเดอร์อื่น';
+
+  @override
+  String get backupExportStale =>
+      'ข้อมูลสำรองในอุปกรณ์นี้มีการเปลี่ยนแปลงหรือไม่พร้อมใช้งาน โปรดรีเฟรชแล้วลองอีกครั้ง';
 
   @override
   String get start => 'เริ่มใช้งาน';

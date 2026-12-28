@@ -471,7 +471,7 @@ class StringsTr extends Strings {
 
   @override
   String get backupIntro =>
-      'Günlüğünün şifreli yedeği yalnızca bu cihazda saklanır. Oturum açmadan ve kayıtlarını değiştirmeden yedeği doğrulayabilirsin.';
+      'Yedek, günlük kayıtlarını, sesli notları ve çizimleri içerir. Oturum açmadan yedek oluşturabilir ve doğrulayabilirsin.';
 
   @override
   String get backupPasswordHint =>
@@ -508,6 +508,24 @@ class StringsTr extends Strings {
   @override
   String get backupTooLarge =>
       'Günlüğün bu cihazda yedeklenemeyecek kadar büyük.';
+
+  @override
+  String get backupExport => 'Dosyayı kaydet…';
+
+  @override
+  String get backupExportHint =>
+      'Dosyada verilerin yedek oluşturulduğu andaki hâli yer alır. Dosyayı açmak için bu yedeğin parolası gerekir.';
+
+  @override
+  String get backupExportSuccess => 'Şifrelenmiş dosya kaydedildi.';
+
+  @override
+  String get backupExportError =>
+      'Dosya kaydedilemedi. Boş alanı kontrol et veya başka bir klasör seç.';
+
+  @override
+  String get backupExportStale =>
+      'Yerel yedek değişti veya kullanılamıyor. Bilgileri yenileyip tekrar dene.';
 
   @override
   String get start => 'Başla';

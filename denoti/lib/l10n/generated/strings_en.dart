@@ -472,7 +472,7 @@ class StringsEn extends Strings {
 
   @override
   String get backupIntro =>
-      'Your encrypted journal backup stays on this device. You can verify it without signing in or changing your entries.';
+      'The backup includes your journal entries, voice notes and drawings. You can create and verify it without signing in.';
 
   @override
   String get backupPasswordHint =>
@@ -509,6 +509,24 @@ class StringsEn extends Strings {
   @override
   String get backupTooLarge =>
       'Your journal is too large to back up on this device.';
+
+  @override
+  String get backupExport => 'Save file…';
+
+  @override
+  String get backupExportHint =>
+      'The file will contain your data as it was when you created the backup. You’ll need the backup password to open it.';
+
+  @override
+  String get backupExportSuccess => 'Encrypted file saved.';
+
+  @override
+  String get backupExportError =>
+      'Couldn’t save the file. Check your available storage or choose another folder.';
+
+  @override
+  String get backupExportStale =>
+      'The local backup has changed or is unavailable. Refresh and try again.';
 
   @override
   String get start => 'Start';

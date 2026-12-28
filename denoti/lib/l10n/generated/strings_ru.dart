@@ -473,7 +473,7 @@ class StringsRu extends Strings {
 
   @override
   String get backupIntro =>
-      'Зашифрованная копия дневника хранится только на этом устройстве. Её проверка не меняет записи и не требует входа в аккаунт.';
+      'В копию входят записи дневника, голосовые записи и рисунки. Создать и проверить её можно без входа в аккаунт.';
 
   @override
   String get backupPasswordHint =>
@@ -510,6 +510,24 @@ class StringsRu extends Strings {
   @override
   String get backupTooLarge =>
       'Дневник слишком большой для создания копии на этом устройстве.';
+
+  @override
+  String get backupExport => 'Сохранить файл…';
+
+  @override
+  String get backupExportHint =>
+      'В файле будут данные на момент создания копии. Чтобы открыть его, понадобится пароль этой копии.';
+
+  @override
+  String get backupExportSuccess => 'Зашифрованный файл сохранён.';
+
+  @override
+  String get backupExportError =>
+      'Не удалось сохранить файл. Проверь свободное место или выбери другую папку.';
+
+  @override
+  String get backupExportStale =>
+      'Локальная копия изменилась или недоступна. Обнови данные и попробуй ещё раз.';
 
   @override
   String get start => 'Начать';

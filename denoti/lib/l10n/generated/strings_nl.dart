@@ -475,7 +475,7 @@ class StringsNl extends Strings {
 
   @override
   String get backupIntro =>
-      'Je versleutelde dagboekback-up blijft op dit apparaat. Je kunt de back-up controleren zonder in te loggen of je berichten te wijzigen.';
+      'De back-up bevat je dagboekberichten, spraaknotities en tekeningen. Je kunt de back-up maken en controleren zonder in te loggen.';
 
   @override
   String get backupPasswordHint =>
@@ -513,6 +513,24 @@ class StringsNl extends Strings {
   @override
   String get backupTooLarge =>
       'Je dagboek is te groot voor een back-up op dit apparaat.';
+
+  @override
+  String get backupExport => 'Bestand opslaan…';
+
+  @override
+  String get backupExportHint =>
+      'Het bestand bevat je gegevens zoals ze waren toen je de back-up maakte. Je hebt het wachtwoord van die back-up nodig om het bestand te openen.';
+
+  @override
+  String get backupExportSuccess => 'Versleuteld bestand opgeslagen.';
+
+  @override
+  String get backupExportError =>
+      'Het bestand kon niet worden opgeslagen. Controleer de beschikbare opslagruimte of kies een andere map.';
+
+  @override
+  String get backupExportStale =>
+      'De lokale back-up is gewijzigd of niet beschikbaar. Vernieuw de gegevens en probeer het opnieuw.';
 
   @override
   String get start => 'Beginnen';

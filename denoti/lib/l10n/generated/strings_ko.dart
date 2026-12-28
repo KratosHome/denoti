@@ -452,7 +452,7 @@ class StringsKo extends Strings {
 
   @override
   String get backupIntro =>
-      '암호화된 일기 백업은 이 기기에만 저장돼요. 로그인하지 않고도 백업을 확인할 수 있으며 일기 내용은 바뀌지 않아요.';
+      '백업에는 일기, 음성 메모와 그림이 포함돼요. 로그인하지 않고도 백업을 만들고 확인할 수 있어요.';
 
   @override
   String get backupPasswordHint =>
@@ -484,6 +484,23 @@ class StringsKo extends Strings {
 
   @override
   String get backupTooLarge => '일기 용량이 너무 커서 이 기기에 백업을 만들 수 없어요.';
+
+  @override
+  String get backupExport => '파일 저장…';
+
+  @override
+  String get backupExportHint =>
+      '파일에는 백업을 만들 당시의 데이터가 저장돼요. 파일을 열려면 해당 백업의 비밀번호가 필요해요.';
+
+  @override
+  String get backupExportSuccess => '암호화된 파일을 저장했어요.';
+
+  @override
+  String get backupExportError => '파일을 저장할 수 없어요. 여유 공간을 확인하거나 다른 폴더를 선택하세요.';
+
+  @override
+  String get backupExportStale =>
+      '이 기기의 백업이 변경되었거나 사용할 수 없어요. 새로고침하고 다시 시도하세요.';
 
   @override
   String get start => '시작하기';

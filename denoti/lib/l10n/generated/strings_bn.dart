@@ -471,7 +471,7 @@ class StringsBn extends Strings {
 
   @override
   String get backupIntro =>
-      'ডায়েরির এনক্রিপ্ট করা ব্যাকআপ শুধু এই ডিভাইসেই থাকে। সাইন ইন না করেই এটি যাচাই করতে পারবেন। এতে আপনার লেখা বদলাবে না।';
+      'ব্যাকআপে আপনার ডায়েরির লেখা, ভয়েস নোট ও আঁকা ছবি থাকে। সাইন ইন না করেই ব্যাকআপ তৈরি ও যাচাই করতে পারেন।';
 
   @override
   String get backupPasswordHint =>
@@ -508,6 +508,24 @@ class StringsBn extends Strings {
   @override
   String get backupTooLarge =>
       'ডায়েরিটি এত বড় যে এই ডিভাইসে এর ব্যাকআপ তৈরি করা যাচ্ছে না।';
+
+  @override
+  String get backupExport => 'ফাইল সংরক্ষণ করুন…';
+
+  @override
+  String get backupExportHint =>
+      'ব্যাকআপ তৈরির সময় আপনার তথ্য যেমন ছিল, ফাইলেও তেমনই থাকবে। ফাইলটি খুলতে ওই ব্যাকআপের পাসওয়ার্ড লাগবে।';
+
+  @override
+  String get backupExportSuccess => 'এনক্রিপ্ট করা ফাইলটি সংরক্ষণ করা হয়েছে।';
+
+  @override
+  String get backupExportError =>
+      'ফাইলটি সংরক্ষণ করা যায়নি। কতটা জায়গা খালি আছে তা দেখুন বা অন্য ফোল্ডার বেছে নিন।';
+
+  @override
+  String get backupExportStale =>
+      'স্থানীয় ব্যাকআপটি বদলে গেছে বা পাওয়া যাচ্ছে না। রিফ্রেশ করে আবার চেষ্টা করুন।';
 
   @override
   String get start => 'শুরু করুন';

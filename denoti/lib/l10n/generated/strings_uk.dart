@@ -472,7 +472,7 @@ class StringsUk extends Strings {
 
   @override
   String get backupIntro =>
-      'Зашифрована копія щоденника зберігається лише на цьому пристрої. Її перевірка не змінює записи й не потребує входу в акаунт.';
+      'Копія містить записи щоденника, голосові записи й малюнки. Створити й перевірити її можна без входу в акаунт.';
 
   @override
   String get backupPasswordHint =>
@@ -509,6 +509,24 @@ class StringsUk extends Strings {
   @override
   String get backupTooLarge =>
       'Щоденник завеликий для створення копії на цьому пристрої.';
+
+  @override
+  String get backupExport => 'Зберегти файл…';
+
+  @override
+  String get backupExportHint =>
+      'Файл міститиме дані на момент створення копії. Щоб відкрити його, потрібен пароль цієї копії.';
+
+  @override
+  String get backupExportSuccess => 'Зашифрований файл збережено.';
+
+  @override
+  String get backupExportError =>
+      'Не вдалося зберегти файл. Перевір вільне місце або вибери іншу папку.';
+
+  @override
+  String get backupExportStale =>
+      'Локальна копія змінилася або недоступна. Онови дані й спробуй ще раз.';
 
   @override
   String get start => 'Почати';

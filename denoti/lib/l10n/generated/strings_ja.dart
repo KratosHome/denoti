@@ -453,8 +453,7 @@ class StringsJa extends Strings {
   String get backupTitle => '暗号化されたバックアップ';
 
   @override
-  String get backupIntro =>
-      '暗号化された日記のバックアップはこのデバイスにのみ保存されます。ログインせずに検証でき、日記の内容は変わりません。';
+  String get backupIntro => 'バックアップには日記の記録、音声メモ、手描きの絵が含まれます。ログインせずに作成・検証できます。';
 
   @override
   String get backupPasswordHint =>
@@ -488,6 +487,23 @@ class StringsJa extends Strings {
 
   @override
   String get backupTooLarge => '日記のサイズが大きすぎるため、このデバイスではバックアップを作成できません。';
+
+  @override
+  String get backupExport => 'ファイルを保存…';
+
+  @override
+  String get backupExportHint =>
+      'ファイルにはバックアップ作成時点のデータが保存されます。開くには、そのバックアップのパスワードが必要です。';
+
+  @override
+  String get backupExportSuccess => '暗号化されたファイルを保存しました。';
+
+  @override
+  String get backupExportError => 'ファイルを保存できませんでした。空き容量を確認するか、別のフォルダを選んでください。';
+
+  @override
+  String get backupExportStale =>
+      'このデバイスのバックアップが変更されたか、利用できません。情報を更新してもう一度お試しください。';
 
   @override
   String get start => 'はじめる';

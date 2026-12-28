@@ -979,7 +979,7 @@ abstract class Strings {
   /// No description provided for @backupIntro.
   ///
   /// In en, this message translates to:
-  /// **'Your encrypted journal backup stays on this device. You can verify it without signing in or changing your entries.'**
+  /// **'The backup includes your journal entries, voice notes and drawings. You can create and verify it without signing in.'**
   String get backupIntro;
 
   /// No description provided for @backupPasswordHint.
@@ -1041,6 +1041,36 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Your journal is too large to back up on this device.'**
   String get backupTooLarge;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Save file…'**
+  String get backupExport;
+
+  /// No description provided for @backupExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The file will contain your data as it was when you created the backup. You’ll need the backup password to open it.'**
+  String get backupExportHint;
+
+  /// No description provided for @backupExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted file saved.'**
+  String get backupExportSuccess;
+
+  /// No description provided for @backupExportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the file. Check your available storage or choose another folder.'**
+  String get backupExportError;
+
+  /// No description provided for @backupExportStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The local backup has changed or is unavailable. Refresh and try again.'**
+  String get backupExportStale;
 
   /// No description provided for @start.
   ///

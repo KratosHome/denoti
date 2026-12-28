@@ -58,7 +58,7 @@ extension on WidgetTester {
 
 void main() {
   late List<MethodCall> calls;
-  late Future<int?> Function(MethodCall) handle;
+  late Future<Object?> Function(MethodCall) handle;
   setUp(() {
     calls = [];
     handle = (call) async => call.method == 'lastModified' ? null : date;
@@ -286,6 +286,100 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Only an existing copy can be exported, including right after creation',
+    (t) async {
+      final s = await t.openStorage();
+      await t.choose(keyed('storage-backup'));
+      final save = keyed('protection-backup-export');
+      expect(save, findsNothing);
+      await t.fill(passphrase, repeat: passphrase);
+      await t.choose(keyed('protection-backup-submit'));
+      expect(find.text(s.backupExportHint), findsOneWidget);
+      handle = (_) async => 'Denoti-2026-12-19-111320-dce845c1.denoti';
+      await t.choose(save);
+      expect(calls.map((c) => c.method), ['lastModified', 'create', 'export']);
+      expect(calls.last.arguments, {'expected': date});
+      expect(find.text(s.backupExportSuccess), findsOneWidget);
+      await t.choose(find.text(s.backupReplace));
+      expect(save, findsNothing);
+      expect(find.text(s.backupExportSuccess), findsNothing);
+      await t.choose(find.text(s.cancel));
+      expect(save, findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Export sends just the displayed version, waits for the picker and permits cancellation',
+    (t) async {
+      final pending = Completer<String?>();
+      handle = (call) {
+        if (call.method == 'lastModified') return Future.value(date);
+        return pending.future;
+      };
+      final s = await t.openStorage(size: passwordWindow);
+      await t.choose(keyed('storage-backup'));
+      final save = keyed('protection-backup-export');
+      expect(find.text(s.backupExport), findsOneWidget);
+      await t.fill(passphrase);
+      await t.ensureVisible(save);
+      await t.pumpAndSettle();
+      await t.tap(save);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 150));
+      expect(calls.map((c) => c.method), ['lastModified', 'export']);
+      expect(t.widget<FilledButton>(save).onPressed, isNull);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text(passphrase), findsNothing);
+      await t.binding.handlePopRoute();
+      await t.pump();
+      expect(save, findsOneWidget);
+      expect(calls.map((c) => c.method), ['lastModified', 'export']);
+      expect(calls.last.arguments, {'expected': date});
+      pending.complete(null);
+      await t.pumpAndSettle();
+      expect(find.text(s.backupExportSuccess), findsNothing);
+      expect(find.text(s.backupExportError), findsNothing);
+      expect(find.text(s.backupSuccess), findsNothing);
+      handle = (_) async => 'Denoti.denoti';
+      await t.choose(save);
+      expect(find.text(s.backupExportSuccess), findsOneWidget);
+      expect(find.text(s.backupSuccess), findsNothing);
+      handle = (_) async => null;
+      await t.choose(save);
+      expect(find.text(s.backupExportSuccess), findsNothing);
+      expect(calls.where((c) => c.method == 'export'), hasLength(3));
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('A changed copy must be reloaded before another export', (
+    t,
+  ) async {
+    handle = (_) async => date;
+    final s = await t.openStorage();
+    await t.choose(keyed('storage-backup'));
+    final save = keyed('protection-backup-export');
+    handle = (_) async =>
+        throw PlatformException(code: 'unavailable', message: 'private path');
+    await t.choose(save);
+    expect(find.text(s.backupExportError), findsOneWidget);
+    expect(find.textContaining('private path'), findsNothing);
+    handle = (_) async => throw PlatformException(code: 'stale');
+    await t.choose(save);
+    expect(find.text(s.backupExportStale), findsOneWidget);
+    expect(save, findsNothing);
+    expect(find.text(s.backupReplace), findsNothing);
+    handle = (_) async => date + 1000;
+    await t.choose(find.text(s.retry));
+    expect(calls.last.method, 'lastModified');
+    handle = (_) async => 'Second.denoti';
+    await t.choose(save);
+    expect(calls.last.arguments, {'expected': date + 1000});
+    expect(find.text(s.backupExportSuccess), findsOneWidget);
+    expect(find.text(s.backupExportStale), findsNothing);
+  });
+
   testWidgets('Backup form fits large text and landscape with keyboard', (
     t,
   ) async {
@@ -302,6 +396,9 @@ void main() {
     await t.fill(passphrase, repeat: passphrase);
     await t.choose(keyed('protection-backup-submit'));
     expect(find.text(s.backupSuccess), findsOneWidget);
+    handle = (_) async => 'Denoti.denoti';
+    await t.choose(keyed('protection-backup-export'));
+    expect(find.text(s.backupExportSuccess), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 }

@@ -1,11 +1,12 @@
 import CommonCrypto
 import CryptoKit
+import Darwin
 import Foundation
 import SQLite3
 import Security
 
 enum DenotiBackupError: Error {
-  case invalidPassword, tooLarge, invalidBackup, unavailable
+  case invalidPassword, tooLarge, invalidBackup, unavailable, stale
 }
 
 /// A single device-local recovery point. Call on the backup channel's serial queue.
@@ -61,6 +62,22 @@ struct DenotiBackup {
   func verify(password: String) throws -> Date {
     try validate(password)
     return try verify(archive, password: password, expected: nil)
+  }
+
+  // Freeze the encrypted bytes before the picker opens. A replacement in
+  // another window must not change the contents of a pending export.
+  func export(expected: Int64) throws -> DenotiBackupExport {
+    guard let date = try lastModified(), Int64(date.timeIntervalSince1970 * 1000) == expected
+    else { throw DenotiBackupError.stale }
+    let (data, modified) = try encrypted(archive)
+    guard modified == date, try lastModified() == date else { throw DenotiBackupError.stale }
+
+    let format = DateFormatter()
+    format.locale = Locale(identifier: "en_US_POSIX")
+    format.dateFormat = "yyyy-MM-dd-HHmmss"
+    let suffix = UUID().uuidString.prefix(8).lowercased()
+    return DenotiBackupExport(
+      name: "Denoti-\(format.string(from: date))-\(suffix).denoti", data: data, folder: folder)
   }
 
   private func modificationDate(of file: URL) throws -> Date {
@@ -122,26 +139,36 @@ struct DenotiBackup {
     return SHA256.hash(data: image)
   }
 
-  private func verify(_ file: URL, password: String, expected: SHA256.Digest?) throws -> Date {
-    let date: Date
-    let bytes: Data
-    let limit = JournalImage.maxBytes + Self.headerSize + 12 + 16
+  private func encrypted(_ file: URL) throws -> (Data, Date) {
     do {
-      date = try modificationDate(of: file)
-      let input = try FileHandle(forReadingFrom: file)
+      let date = try modificationDate(of: file)
+      let parent = open(folder.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+      guard parent >= 0 else { throw DenotiBackupError.unavailable }
+      defer { close(parent) }
+      let fd = openat(parent, file.lastPathComponent, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+      guard fd >= 0 else { throw DenotiBackupError.unavailable }
+      let input = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
       defer { try? input.close() }
-      let size = try input.seekToEnd()
-      guard size <= limit else { throw DenotiBackupError.tooLarge }
-      try input.seek(toOffset: 0)
-      bytes = try input.read(upToCount: Int(size) + 1) ?? Data()
-      guard bytes.count == size else { throw DenotiBackupError.invalidBackup }
+      var info = stat()
+      guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG
+      else { throw DenotiBackupError.unavailable }
+      // V1 contains a whole SQLite image of one or more 512-byte (or larger) pages.
+      let imageSize = Int(info.st_size) - Self.headerSize - 12 - 16
+      guard imageSize <= JournalImage.maxBytes else { throw DenotiBackupError.tooLarge }
+      guard imageSize > 0, imageSize.isMultiple(of: 512),
+        let bytes = try input.read(upToCount: Int(info.st_size) + 1),
+        bytes.count == info.st_size, bytes.starts(with: Self.signature)
+      else { throw DenotiBackupError.invalidBackup }
+      return (bytes, date)
     } catch let error as DenotiBackupError {
       throw error
     } catch {
       throw DenotiBackupError.unavailable
     }
-    guard bytes.count > Self.headerSize + 28, bytes.starts(with: Self.signature)
-    else { throw DenotiBackupError.invalidBackup }
+  }
+
+  private func verify(_ file: URL, password: String, expected: SHA256.Digest?) throws -> Date {
+    let (bytes, date) = try encrypted(file)
     let header = bytes.prefix(Self.headerSize)
     let secret = try key(password, salt: header.suffix(16))
     do {
@@ -154,6 +181,78 @@ struct DenotiBackup {
       throw DenotiBackupError.invalidBackup
     }
   }
+}
+
+struct DenotiBackupExport {
+  let name: String
+  let data: Data
+  fileprivate let folder: URL
+
+  // First export in a process also reclaims files left by a terminated picker.
+  private static let scratch: URL = {
+    let root = FileManager.default.temporaryDirectory
+      .appendingPathComponent("denoti-backup-export", isDirectory: true)
+    try? FileManager.default.removeItem(at: root)
+    return root
+  }()
+
+  /// The iOS document picker exports a copy. Its delegate removes this
+  /// private directory on completion, cancellation or scene disconnect.
+  func stage() throws -> URL {
+    let files = FileManager.default
+    let directory = Self.scratch.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    var attributes: [FileAttributeKey: Any] = [.posixPermissions: 0o700]
+    var options: Data.WritingOptions = [.withoutOverwriting]
+    #if os(iOS)
+    attributes[.protectionKey] = FileProtectionType.complete
+    options.insert(.completeFileProtection)
+    #endif
+    try files.createDirectory(at: Self.scratch, withIntermediateDirectories: true, attributes: attributes)
+    try files.createDirectory(at: directory, withIntermediateDirectories: false, attributes: attributes)
+    let file = directory.appendingPathComponent(name, isDirectory: false)
+    do {
+      try data.write(to: file, options: options)
+      try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+      return file
+    } catch {
+      try? files.removeItem(at: directory)
+      throw error
+    }
+  }
+
+  #if os(macOS)
+  func write(to destination: URL) throws {
+    guard destination.isFileURL else { throw DenotiBackupError.unavailable }
+    let scoped = destination.startAccessingSecurityScopedResource()
+    defer { if scoped { destination.stopAccessingSecurityScopedResource() } }
+    let files = FileManager.default
+    if !files.isUbiquitousItem(at: destination) &&
+        !files.isUbiquitousItem(at: destination.deletingLastPathComponent()) {
+      return try atomicWrite(to: destination)
+    }
+    var error: NSError?
+    var result: Result<Void, Error>?
+    NSFileCoordinator().coordinate(writingItemAt: destination, options: .forReplacing, error: &error) {
+      url in result = Result { try atomicWrite(to: url) }
+    }
+    guard error == nil, let result else { throw DenotiBackupError.unavailable }
+    try result.get()
+  }
+
+  private func atomicWrite(to url: URL) throws {
+    guard url.isFileURL, url.pathExtension.lowercased() == "denoti", !url.hasDirectoryPath,
+      url.deletingLastPathComponent().resolvingSymlinksInPath() != folder.resolvingSymlinksInPath()
+    else { throw DenotiBackupError.unavailable }
+    var info = stat()
+    if lstat(url.path, &info) == 0 {
+      guard info.st_mode & S_IFMT == S_IFREG, info.st_nlink == 1
+      else { throw DenotiBackupError.unavailable }
+    } else if errno != ENOENT {
+      throw DenotiBackupError.unavailable
+    }
+    try data.write(to: url, options: .atomic)
+  }
+  #endif
 }
 
 private enum JournalImage {

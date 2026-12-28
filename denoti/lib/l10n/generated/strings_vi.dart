@@ -474,7 +474,7 @@ class StringsVi extends Strings {
 
   @override
   String get backupIntro =>
-      'Bản sao lưu nhật ký được mã hóa chỉ được lưu trên thiết bị này. Bạn có thể kiểm tra bản sao lưu mà không cần đăng nhập và không làm thay đổi nội dung nhật ký.';
+      'Bản sao lưu gồm các mục nhật ký, ghi chú thoại và hình vẽ. Bạn có thể tạo và kiểm tra bản sao lưu mà không cần đăng nhập.';
 
   @override
   String get backupPasswordHint =>
@@ -511,6 +511,24 @@ class StringsVi extends Strings {
 
   @override
   String get backupTooLarge => 'Nhật ký quá lớn để sao lưu trên thiết bị này.';
+
+  @override
+  String get backupExport => 'Lưu tệp…';
+
+  @override
+  String get backupExportHint =>
+      'Tệp sẽ chứa dữ liệu tại thời điểm tạo bản sao lưu. Bạn cần mật khẩu của bản sao lưu đó để mở tệp.';
+
+  @override
+  String get backupExportSuccess => 'Đã lưu tệp được mã hóa.';
+
+  @override
+  String get backupExportError =>
+      'Không thể lưu tệp. Hãy kiểm tra dung lượng trống hoặc chọn thư mục khác.';
+
+  @override
+  String get backupExportStale =>
+      'Bản sao lưu trên thiết bị đã thay đổi hoặc không khả dụng. Hãy làm mới dữ liệu rồi thử lại.';
 
   @override
   String get start => 'Bắt đầu';

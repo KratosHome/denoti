@@ -469,7 +469,7 @@ class StringsAr extends Strings {
 
   @override
   String get backupIntro =>
-      'تُحفظ النسخة الاحتياطية المشفّرة من يومياتك على هذا الجهاز فقط. يمكنك التحقق منها دون تسجيل الدخول أو تغيير تدويناتك.';
+      'تشمل النسخة الاحتياطية تدويناتك وملاحظاتك الصوتية ورسوماتك. يمكنك إنشاؤها والتحقق منها دون تسجيل الدخول.';
 
   @override
   String get backupPasswordHint =>
@@ -506,6 +506,24 @@ class StringsAr extends Strings {
   @override
   String get backupTooLarge =>
       'حجم يومياتك أكبر من أن يسمح بإنشاء نسخة احتياطية على هذا الجهاز.';
+
+  @override
+  String get backupExport => 'حفظ الملف…';
+
+  @override
+  String get backupExportHint =>
+      'سيحتوي الملف على بياناتك كما كانت عند إنشاء النسخة الاحتياطية. ستحتاج إلى كلمة سر النسخة الاحتياطية لفتحه.';
+
+  @override
+  String get backupExportSuccess => 'تم حفظ الملف المشفّر.';
+
+  @override
+  String get backupExportError =>
+      'تعذّر حفظ الملف. تحقّق من مساحة التخزين المتاحة أو اختر مجلدًا آخر.';
+
+  @override
+  String get backupExportStale =>
+      'تغيّرت النسخة الاحتياطية المحلية أو لم تعد متاحة. حدّث البيانات وحاول مجددًا.';
 
   @override
   String get start => 'ابدأ';

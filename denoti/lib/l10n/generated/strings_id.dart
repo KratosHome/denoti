@@ -473,7 +473,7 @@ class StringsId extends Strings {
 
   @override
   String get backupIntro =>
-      'Cadangan terenkripsi jurnalmu hanya disimpan di perangkat ini. Kamu bisa memeriksanya tanpa masuk ke akun atau mengubah catatanmu.';
+      'Cadangan berisi entri jurnal, catatan suara, dan gambar. Kamu bisa membuat dan memeriksanya tanpa masuk ke akun.';
 
   @override
   String get backupPasswordHint =>
@@ -510,6 +510,24 @@ class StringsId extends Strings {
   @override
   String get backupTooLarge =>
       'Jurnalmu terlalu besar untuk dicadangkan di perangkat ini.';
+
+  @override
+  String get backupExport => 'Simpan file…';
+
+  @override
+  String get backupExportHint =>
+      'File akan berisi datamu saat cadangan dibuat. Kamu perlu kata sandi cadangan itu untuk membuka file.';
+
+  @override
+  String get backupExportSuccess => 'File terenkripsi berhasil disimpan.';
+
+  @override
+  String get backupExportError =>
+      'File tidak dapat disimpan. Periksa ruang penyimpanan yang tersedia atau pilih folder lain.';
+
+  @override
+  String get backupExportStale =>
+      'Cadangan lokal telah berubah atau tidak tersedia. Muat ulang dan coba lagi.';
 
   @override
   String get start => 'Mulai';

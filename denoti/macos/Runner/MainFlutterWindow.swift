@@ -4,6 +4,7 @@ import FlutterMacOS
 class MainFlutterWindow: NSWindow {
   private let notifications = DenotiNotifications()
   private let protection = DenotiProtection()
+  private let backup = DenotiBackupChannel()
   private let voice = DenotiVoice()
   private let appUsage = AppUsageTracker()
   private let markdown = DenotiMarkdownFiles()
@@ -30,7 +31,7 @@ class MainFlutterWindow: NSWindow {
     appUsage.register(messenger)
     notifications.register(messenger)
     protection.register(messenger)
-    DenotiBackupChannel.register(messenger)
+    backup.register(messenger, host: self)
     voice.register(messenger)
     markdown.register(messenger, host: self)
     webAuth.register(messenger, host: self)
@@ -108,6 +109,7 @@ class MainFlutterWindow: NSWindow {
   }
 
   @objc private func closing(_ notification: Notification) {
+    backup.disconnect()
     webAuth.disconnect()
     coverTimer?.invalidate()
     epoch += 1

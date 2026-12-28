@@ -475,7 +475,7 @@ class StringsPt extends Strings {
 
   @override
   String get backupIntro =>
-      'O backup criptografado do diário fica apenas neste dispositivo. Você pode verificá-lo sem entrar na conta nem alterar suas entradas.';
+      'O backup inclui as entradas do diário, as notas de voz e os desenhos. Você pode criar e verificar o backup sem entrar na conta.';
 
   @override
   String get backupPasswordHint =>
@@ -513,6 +513,24 @@ class StringsPt extends Strings {
   @override
   String get backupTooLarge =>
       'Seu diário é grande demais para fazer backup neste dispositivo.';
+
+  @override
+  String get backupExport => 'Salvar arquivo…';
+
+  @override
+  String get backupExportHint =>
+      'O arquivo conterá seus dados como estavam no momento da criação do backup. Para abri-lo, você precisará da senha desse backup.';
+
+  @override
+  String get backupExportSuccess => 'Arquivo criptografado salvo.';
+
+  @override
+  String get backupExportError =>
+      'Não foi possível salvar o arquivo. Verifique o espaço disponível ou escolha outra pasta.';
+
+  @override
+  String get backupExportStale =>
+      'O backup local mudou ou não está disponível. Atualize os dados e tente de novo.';
 
   @override
   String get start => 'Começar';

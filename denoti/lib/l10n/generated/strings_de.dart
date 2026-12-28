@@ -1994,6 +1994,18 @@ class StringsDe extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Tag des Grüns';
+
+  @override
+  String get holidayChildrensDay => 'Kindertag';
+
+  @override
+  String get holidayMarineDay => 'Tag des Meeres';
+
+  @override
+  String get holidayMountainDay => 'Tag der Berge';
+
+  @override
   String get language => 'Sprache';
 
   @override

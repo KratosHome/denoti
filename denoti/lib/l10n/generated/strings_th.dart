@@ -1963,6 +1963,18 @@ class StringsTh extends Strings {
   String get holidayChuseok => 'ชูซอก';
 
   @override
+  String get holidayGreeneryDay => 'วันสีเขียว';
+
+  @override
+  String get holidayChildrensDay => 'วันเด็ก';
+
+  @override
+  String get holidayMarineDay => 'วันแห่งทะเล';
+
+  @override
+  String get holidayMountainDay => 'วันแห่งภูเขา';
+
+  @override
   String get language => 'ภาษา';
 
   @override

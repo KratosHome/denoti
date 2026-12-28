@@ -1989,6 +1989,18 @@ class StringsNl extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Dag van het Groen';
+
+  @override
+  String get holidayChildrensDay => 'Kinderdag';
+
+  @override
+  String get holidayMarineDay => 'Dag van de Zee';
+
+  @override
+  String get holidayMountainDay => 'Dag van de Bergen';
+
+  @override
   String get language => 'Taal';
 
   @override

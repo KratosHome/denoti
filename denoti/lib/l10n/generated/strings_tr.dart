@@ -1972,6 +1972,18 @@ class StringsTr extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Yeşillik Günü';
+
+  @override
+  String get holidayChildrensDay => 'Çocuk Günü';
+
+  @override
+  String get holidayMarineDay => 'Deniz Günü';
+
+  @override
+  String get holidayMountainDay => 'Dağ Günü';
+
+  @override
   String get language => 'Dil';
 
   @override

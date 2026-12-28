@@ -42,4 +42,8 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.dragonBoat: (region: 'CN', date: DateTime(2027, 6, 9)),
   Holiday.midAutumn: (region: 'CN', date: DateTime(2027, 9, 15)),
   Holiday.chuseok: (region: 'KR', date: DateTime(2027, 9, 15)),
+  Holiday.greeneryDay: (region: 'JP', date: DateTime(2027, 5, 4)),
+  Holiday.childrensDay: (region: 'JP', date: DateTime(2027, 5, 5)),
+  Holiday.marineDay: (region: 'JP', date: DateTime(2027, 7, 19)),
+  Holiday.mountainDay: (region: 'JP', date: DateTime(2027, 8, 11)),
 };

@@ -1985,6 +1985,18 @@ class StringsPt extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Dia do Verde';
+
+  @override
+  String get holidayChildrensDay => 'Dia das Crianças';
+
+  @override
+  String get holidayMarineDay => 'Dia do Mar';
+
+  @override
+  String get holidayMountainDay => 'Dia da Montanha';
+
+  @override
   String get language => 'Idioma';
 
   @override

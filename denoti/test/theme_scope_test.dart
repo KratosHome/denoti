@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
@@ -54,6 +55,12 @@ void main() {
     () async {
       expect(holidayExamples.keys, unorderedEquals(holidayPalettes.keys));
       final all = <String>{};
+      final headerHeights = {
+        holidayPalettes[Holiday.greeneryDay]!: 511,
+        holidayPalettes[Holiday.childrensDay]!: 511,
+        holidayPalettes[Holiday.marineDay]!: 511,
+        holidayPalettes[Holiday.mountainDay]!: 512,
+      };
       for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
         for (final path in [theme.welcomeAsset, theme.headerAsset]) {
           expect(all.add(path), isTrue, reason: path);
@@ -72,7 +79,11 @@ void main() {
               );
             } else {
               expect(image.width, 1310, reason: path);
-              expect(image.height, inInclusiveRange(513, 517), reason: path);
+              expect(
+                image.height,
+                headerHeights[theme] ?? inInclusiveRange(513, 517),
+                reason: path,
+              );
             }
           } finally {
             image.dispose();

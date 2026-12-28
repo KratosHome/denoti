@@ -1978,6 +1978,18 @@ class StringsHi extends Strings {
   String get holidayChuseok => 'चुसॉक';
 
   @override
+  String get holidayGreeneryDay => 'हरियाली दिवस';
+
+  @override
+  String get holidayChildrensDay => 'बाल दिवस';
+
+  @override
+  String get holidayMarineDay => 'समुद्र दिवस';
+
+  @override
+  String get holidayMountainDay => 'पर्वत दिवस';
+
+  @override
   String get language => 'भाषा';
 
   @override

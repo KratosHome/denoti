@@ -11,6 +11,57 @@ HolidayCalendar calendar(String? region, [Set<Holiday>? available]) =>
     );
 
 void main() {
+  test('Japan switches directly from Greenery Day to Children’s Day', () {
+    final jp = calendar('JP', {Holiday.greeneryDay, Holiday.childrensDay});
+    expect(jp.resolve(DateTime(2027, 4, 26)).active, isNull);
+    for (final date in [DateTime(2027, 4, 27), DateTime(2027, 5, 4, 23, 59)]) {
+      expect(jp.resolve(date), (
+        active: Holiday.greeneryDay,
+        next: Holiday.childrensDay,
+        nextChange: DateTime.utc(2027, 5, 5),
+      ));
+    }
+    for (final date in [DateTime(2027, 5, 5), DateTime(2027, 5, 12, 23, 59)]) {
+      expect(jp.resolve(date), (
+        active: Holiday.childrensDay,
+        next: null,
+        nextChange: DateTime.utc(2027, 5, 13),
+      ));
+    }
+    expect(jp.resolve(DateTime(2027, 5, 13)).active, isNull);
+  });
+
+  test('Japan observes Marine Day on the third Monday of July', () {
+    final jp = calendar('JP');
+    for (final (year, day) in [(2026, 20), (2027, 19), (2028, 17)]) {
+      final from = DateTime(year);
+      expect(
+        jp.celebration(Holiday.marineDay, from),
+        DateTime.utc(year, 7, day),
+      );
+    }
+  });
+
+  test(
+    'Japanese themes use the local date and stay out of Korea’s calendar',
+    () {
+      final installed = holidayExamples.keys.toSet();
+      final jp = calendar('JP', installed);
+      final kr = calendar('KR', installed);
+      for (final MapEntry(key: holiday, value: sample)
+          in holidayExamples.entries) {
+        if (sample.region != 'JP') continue;
+        final DateTime(:year, :month, :day) = sample.date;
+        expect(
+          jp.celebration(holiday, sample.date),
+          DateTime.utc(year, month, day),
+        );
+        expect(jp.resolve(sample.date).active, holiday);
+        expect(kr.celebration(holiday, sample.date), isNull);
+      }
+    },
+  );
+
   test(
     'China switches from Valentine’s Day to Lantern Festival on the tie',
     () {

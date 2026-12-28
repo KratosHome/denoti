@@ -1992,6 +1992,18 @@ class StringsFr extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Journée de la verdure';
+
+  @override
+  String get holidayChildrensDay => 'Fête des enfants';
+
+  @override
+  String get holidayMarineDay => 'Jour de la mer';
+
+  @override
+  String get holidayMountainDay => 'Jour de la montagne';
+
+  @override
   String get language => 'Langue';
 
   @override

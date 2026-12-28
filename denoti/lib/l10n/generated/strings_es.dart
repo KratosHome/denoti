@@ -1991,6 +1991,18 @@ class StringsEs extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Día de la Naturaleza';
+
+  @override
+  String get holidayChildrensDay => 'Día de los Niños';
+
+  @override
+  String get holidayMarineDay => 'Día del Mar';
+
+  @override
+  String get holidayMountainDay => 'Día de la Montaña';
+
+  @override
   String get language => 'Idioma';
 
   @override

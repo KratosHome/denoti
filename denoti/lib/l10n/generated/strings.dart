@@ -3754,6 +3754,30 @@ abstract class Strings {
   /// **'Chuseok'**
   String get holidayChuseok;
 
+  /// No description provided for @holidayGreeneryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Greenery Day'**
+  String get holidayGreeneryDay;
+
+  /// No description provided for @holidayChildrensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Children’s Day'**
+  String get holidayChildrensDay;
+
+  /// No description provided for @holidayMarineDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Marine Day'**
+  String get holidayMarineDay;
+
+  /// No description provided for @holidayMountainDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountain Day'**
+  String get holidayMountainDay;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

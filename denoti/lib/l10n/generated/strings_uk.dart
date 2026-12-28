@@ -1974,6 +1974,18 @@ class StringsUk extends Strings {
   String get holidayChuseok => 'Чхусок';
 
   @override
+  String get holidayGreeneryDay => 'День зелені';
+
+  @override
+  String get holidayChildrensDay => 'День дітей';
+
+  @override
+  String get holidayMarineDay => 'День моря';
+
+  @override
+  String get holidayMountainDay => 'День гір';
+
+  @override
   String get language => 'Мова';
 
   @override

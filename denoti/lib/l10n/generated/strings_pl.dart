@@ -1983,6 +1983,18 @@ class StringsPl extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Dzień Zieleni';
+
+  @override
+  String get holidayChildrensDay => 'Dzień Dziecka';
+
+  @override
+  String get holidayMarineDay => 'Dzień Morza';
+
+  @override
+  String get holidayMountainDay => 'Dzień Gór';
+
+  @override
   String get language => 'Język';
 
   @override

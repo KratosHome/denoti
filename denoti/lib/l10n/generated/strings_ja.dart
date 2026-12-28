@@ -1900,6 +1900,18 @@ class StringsJa extends Strings {
   String get holidayChuseok => '秋夕（チュソク）';
 
   @override
+  String get holidayGreeneryDay => 'みどりの日';
+
+  @override
+  String get holidayChildrensDay => 'こどもの日';
+
+  @override
+  String get holidayMarineDay => '海の日';
+
+  @override
+  String get holidayMountainDay => '山の日';
+
+  @override
   String get language => '言語';
 
   @override

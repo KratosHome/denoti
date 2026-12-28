@@ -231,6 +231,7 @@ class _HolidayTitle extends StatelessWidget {
   Widget _fit(BuildContext context, BoxConstraints constraints) {
     final sizeLimit = style.fontSize!;
     final scaler = MediaQuery.textScalerOf(context);
+    final locale = Localizations.localeOf(context);
     // Include the letter spacing that Text inherits from the surrounding card.
     final painter = TextPainter(
       text: TextSpan(
@@ -239,9 +240,13 @@ class _HolidayTitle extends StatelessWidget {
       ),
       textDirection: Directionality.of(context),
       textScaler: scaler,
-      locale: Localizations.localeOf(context),
+      locale: locale,
     )..layout();
-    final width = painter.minIntrinsicWidth;
+    // Japanese permits breaks between characters. Fit short titles as a unit
+    // so a small kana or a prolonged sound mark never wraps on its own.
+    final width = locale.languageCode == 'ja'
+        ? painter.maxIntrinsicWidth
+        : painter.minIntrinsicWidth;
     painter.dispose();
     if (width <= constraints.maxWidth) return Text(label, style: style);
     // Reserve a little space for rounding. Even long compounds grow from

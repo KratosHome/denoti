@@ -1977,6 +1977,18 @@ class StringsVi extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Ngày Cây xanh';
+
+  @override
+  String get holidayChildrensDay => 'Ngày Trẻ em';
+
+  @override
+  String get holidayMarineDay => 'Ngày Biển';
+
+  @override
+  String get holidayMountainDay => 'Ngày Núi';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

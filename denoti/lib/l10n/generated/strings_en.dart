@@ -1975,6 +1975,18 @@ class StringsEn extends Strings {
   String get holidayChuseok => 'Chuseok';
 
   @override
+  String get holidayGreeneryDay => 'Greenery Day';
+
+  @override
+  String get holidayChildrensDay => 'Children’s Day';
+
+  @override
+  String get holidayMarineDay => 'Marine Day';
+
+  @override
+  String get holidayMountainDay => 'Mountain Day';
+
+  @override
   String get language => 'Language';
 
   @override

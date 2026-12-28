@@ -313,6 +313,8 @@ void main() {
     Holiday.dragonBoat,
     Holiday.midAutumn,
     Holiday.chuseok,
+    Holiday.marineDay,
+    Holiday.mountainDay,
   ]) {
     testWidgets(
       '${holiday.name} follows the full local window without syncing the palette',
@@ -392,6 +394,13 @@ void main() {
       Holiday.lanternFestival,
       DateTime(2027, 2, 17),
       DateTime(2027, 2, 28),
+    ),
+    (
+      'JP',
+      Holiday.greeneryDay,
+      Holiday.childrensDay,
+      DateTime(2027, 5, 5),
+      DateTime(2027, 5, 13),
     ),
   ]) {
     testWidgets(

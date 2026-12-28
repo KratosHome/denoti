@@ -1976,6 +1976,18 @@ class StringsBn extends Strings {
   String get holidayChuseok => 'চুসক';
 
   @override
+  String get holidayGreeneryDay => 'সবুজ দিবস';
+
+  @override
+  String get holidayChildrensDay => 'শিশু দিবস';
+
+  @override
+  String get holidayMarineDay => 'সমুদ্র দিবস';
+
+  @override
+  String get holidayMountainDay => 'পর্বত দিবস';
+
+  @override
   String get language => 'ভাষা';
 
   @override

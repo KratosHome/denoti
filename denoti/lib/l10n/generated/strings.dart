@@ -1132,6 +1132,60 @@ abstract class Strings {
   /// **'The file exceeds the maximum backup size.'**
   String get backupImportTooLarge;
 
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore journal…'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace journal'**
+  String get backupRestoreConfirm;
+
+  /// No description provided for @backupRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter the backup password to confirm the replacement. Sync will turn off on this device. If anything goes wrong, your current data will be kept.'**
+  String get backupRestoreHint;
+
+  /// No description provided for @backupRestoreProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring journal…'**
+  String get backupRestoreProgress;
+
+  /// No description provided for @backupRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal restored. Sync is off on this device.'**
+  String get backupRestoreSuccess;
+
+  /// No description provided for @backupRestoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t restore your journal. Your current data is intact.'**
+  String get backupRestoreError;
+
+  /// No description provided for @backupRestorePasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect backup password. Try again.'**
+  String get backupRestorePasswordError;
+
+  /// No description provided for @backupRestoreWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsent changes will be removed from the queue. Restored entries will stay on this device until you turn sync back on.'**
+  String get backupRestoreWarning;
+
+  /// No description provided for @backupRestoreAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored alarms will be paused.'**
+  String get backupRestoreAlarms;
+
   /// No description provided for @start.
   ///
   /// In en, this message translates to:

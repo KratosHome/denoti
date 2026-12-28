@@ -565,6 +565,38 @@ class StringsHi extends Strings {
       'फ़ाइल का आकार बैकअप के लिए तय सीमा से ज़्यादा है।';
 
   @override
+  String get backupRestore => 'डायरी वापस लाएँ…';
+
+  @override
+  String get backupRestoreConfirm => 'डायरी बदलें';
+
+  @override
+  String get backupRestoreHint =>
+      'डायरी बदलने की पुष्टि के लिए इस बैकअप का पासवर्ड फिर से डालें। इस डिवाइस पर सिंक बंद हो जाएगा। कोई गड़बड़ी होने पर आपका मौजूदा डेटा सुरक्षित रहेगा।';
+
+  @override
+  String get backupRestoreProgress => 'डायरी वापस लाई जा रही है…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'डायरी वापस आ गई है। इस डिवाइस पर सिंक बंद है।';
+
+  @override
+  String get backupRestoreError =>
+      'डायरी वापस नहीं लाई जा सकी। आपका मौजूदा डेटा सुरक्षित है।';
+
+  @override
+  String get backupRestorePasswordError =>
+      'बैकअप का पासवर्ड गलत है। फिर से कोशिश करें।';
+
+  @override
+  String get backupRestoreWarning =>
+      'जो बदलाव अभी तक नहीं भेजे गए हैं, उन्हें कतार से हटा दिया जाएगा। जब तक आप दोबारा सिंक चालू नहीं करेंगे, वापस लाई गई एंट्रियाँ इसी डिवाइस पर रहेंगी।';
+
+  @override
+  String get backupRestoreAlarms => 'वापस लाए गए अलार्म रोक दिए जाएँगे।';
+
+  @override
   String get start => 'शुरू करें';
 
   @override

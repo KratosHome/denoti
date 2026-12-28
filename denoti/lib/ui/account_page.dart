@@ -269,7 +269,7 @@ class AccountSession extends ChangeNotifier {
     // Activate only the initial enrollment. Restarts must respect a manual
     // stop and must not upgrade a previously selected live-only connection.
     _autoStartSync = false;
-    if (channel.sync.enabled) return;
+    if (channel.sync.enabled || store.requiresSyncOptIn) return;
     try {
       await channel.enable();
     } finally {

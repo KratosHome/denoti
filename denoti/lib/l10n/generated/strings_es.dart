@@ -569,6 +569,39 @@ class StringsEs extends Strings {
       'El archivo supera el tamaño máximo permitido para una copia de seguridad.';
 
   @override
+  String get backupRestore => 'Restaurar diario…';
+
+  @override
+  String get backupRestoreConfirm => 'Reemplazar diario';
+
+  @override
+  String get backupRestoreHint =>
+      'Vuelve a introducir la contraseña de esta copia para confirmar el reemplazo. La sincronización se desactivará en este dispositivo. Si algo falla, se conservarán tus datos actuales.';
+
+  @override
+  String get backupRestoreProgress => 'Restaurando el diario…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Diario restaurado. La sincronización está desactivada en este dispositivo.';
+
+  @override
+  String get backupRestoreError =>
+      'No se pudo restaurar el diario. Tus datos actuales se han conservado.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'La contraseña de la copia es incorrecta. Inténtalo de nuevo.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Los cambios sin enviar se eliminarán de la cola. Las entradas restauradas se quedarán en este dispositivo hasta que vuelvas a activar la sincronización.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Las alarmas restauradas se pondrán en pausa.';
+
+  @override
   String get start => 'Empezar';
 
   @override

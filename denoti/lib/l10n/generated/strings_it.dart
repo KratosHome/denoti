@@ -569,6 +569,39 @@ class StringsIt extends Strings {
       'Il file supera le dimensioni massime consentite per un backup.';
 
   @override
+  String get backupRestore => 'Ripristina diario…';
+
+  @override
+  String get backupRestoreConfirm => 'Sostituisci diario';
+
+  @override
+  String get backupRestoreHint =>
+      'Inserisci di nuovo la password di questo backup per confermare la sostituzione. La sincronizzazione verrà disattivata su questo dispositivo. In caso di errore, i dati attuali verranno conservati.';
+
+  @override
+  String get backupRestoreProgress => 'Ripristino del diario…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Diario ripristinato. La sincronizzazione è disattivata su questo dispositivo.';
+
+  @override
+  String get backupRestoreError =>
+      'Impossibile ripristinare il diario. I dati attuali sono rimasti intatti.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'La password del backup non è corretta. Riprova.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Le modifiche non inviate verranno rimosse dalla coda. Le voci ripristinate rimarranno su questo dispositivo finché non riattiverai la sincronizzazione.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Le sveglie ripristinate verranno messe in pausa.';
+
+  @override
   String get start => 'Inizia';
 
   @override

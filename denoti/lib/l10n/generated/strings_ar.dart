@@ -561,6 +561,38 @@ class StringsAr extends Strings {
       'يتجاوز حجم الملف الحد الأقصى المسموح به للنسخة الاحتياطية.';
 
   @override
+  String get backupRestore => 'استعادة اليوميات…';
+
+  @override
+  String get backupRestoreConfirm => 'استبدال اليوميات';
+
+  @override
+  String get backupRestoreHint =>
+      'أدخل كلمة سر هذه النسخة الاحتياطية مرة أخرى لتأكيد الاستبدال. ستتوقف المزامنة على هذا الجهاز. إذا حدث خطأ، ستبقى بياناتك الحالية محفوظة.';
+
+  @override
+  String get backupRestoreProgress => 'جارٍ استعادة اليوميات…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'تمت استعادة اليوميات. المزامنة متوقفة على هذا الجهاز.';
+
+  @override
+  String get backupRestoreError =>
+      'تعذرت استعادة اليوميات. بقيت بياناتك الحالية محفوظة.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'كلمة سر النسخة الاحتياطية غير صحيحة. حاول مرة أخرى.';
+
+  @override
+  String get backupRestoreWarning =>
+      'ستُحذف التغييرات التي لم تُرسل من قائمة الانتظار. ستبقى التدوينات المستعادة على هذا الجهاز حتى تُعيد تفعيل المزامنة.';
+
+  @override
+  String get backupRestoreAlarms => 'سيتم إيقاف المنبّهات المستعادة مؤقتًا.';
+
+  @override
   String get start => 'ابدأ';
 
   @override

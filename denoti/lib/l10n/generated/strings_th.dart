@@ -564,6 +564,38 @@ class StringsTh extends Strings {
       'ไฟล์มีขนาดเกินขีดจำกัดที่อนุญาตสำหรับข้อมูลสำรอง';
 
   @override
+  String get backupRestore => 'กู้คืนบันทึกประจำวัน…';
+
+  @override
+  String get backupRestoreConfirm => 'แทนที่บันทึกประจำวัน';
+
+  @override
+  String get backupRestoreHint =>
+      'ป้อนรหัสผ่านของข้อมูลสำรองนี้อีกครั้งเพื่อยืนยันการแทนที่ ระบบจะปิดการซิงค์บนอุปกรณ์นี้ หากเกิดข้อผิดพลาด ข้อมูลปัจจุบันจะยังอยู่ครบ';
+
+  @override
+  String get backupRestoreProgress => 'กำลังกู้คืนบันทึกประจำวัน…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'กู้คืนบันทึกประจำวันแล้ว การซิงค์บนอุปกรณ์นี้ปิดอยู่';
+
+  @override
+  String get backupRestoreError =>
+      'กู้คืนบันทึกประจำวันไม่สำเร็จ ข้อมูลปัจจุบันยังอยู่ครบ';
+
+  @override
+  String get backupRestorePasswordError =>
+      'รหัสผ่านของข้อมูลสำรองไม่ถูกต้อง โปรดลองอีกครั้ง';
+
+  @override
+  String get backupRestoreWarning =>
+      'ระบบจะนำการเปลี่ยนแปลงที่ยังไม่ได้ส่งออกจากคิว บันทึกที่กู้คืนจะอยู่ในอุปกรณ์นี้เท่านั้นจนกว่าคุณจะเปิดการซิงค์อีกครั้ง';
+
+  @override
+  String get backupRestoreAlarms => 'ระบบจะหยุดนาฬิกาปลุกที่กู้คืนไว้ชั่วคราว';
+
+  @override
   String get start => 'เริ่มใช้งาน';
 
   @override

@@ -12,7 +12,7 @@ Future<void> showJournalBackup(BuildContext context) async {
 
 const _backupChannel = MethodChannel('app.denoti.journal/backup');
 
-/// Create, check, export or preview a copy without replacing the journal.
+/// Local copy management and a separate, verified file import.
 class _BackupPage extends StatefulWidget {
   const _BackupPage({super.key});
 

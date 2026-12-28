@@ -565,6 +565,38 @@ class StringsId extends Strings {
       'Ukuran file melebihi batas maksimum untuk cadangan.';
 
   @override
+  String get backupRestore => 'Pulihkan jurnal…';
+
+  @override
+  String get backupRestoreConfirm => 'Ganti jurnal';
+
+  @override
+  String get backupRestoreHint =>
+      'Masukkan lagi kata sandi cadangan ini untuk mengonfirmasi penggantian. Sinkronisasi di perangkat ini akan dinonaktifkan. Jika terjadi kesalahan, data saat ini akan tetap utuh.';
+
+  @override
+  String get backupRestoreProgress => 'Memulihkan jurnal…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Jurnal dipulihkan. Sinkronisasi di perangkat ini nonaktif.';
+
+  @override
+  String get backupRestoreError =>
+      'Jurnal tidak dapat dipulihkan. Datamu saat ini tetap utuh.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Kata sandi cadangan salah. Coba lagi.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Perubahan yang belum terkirim akan dihapus dari antrean. Entri yang dipulihkan akan tetap di perangkat ini hingga kamu mengaktifkan kembali sinkronisasi.';
+
+  @override
+  String get backupRestoreAlarms => 'Alarm yang dipulihkan akan dijeda.';
+
+  @override
   String get start => 'Mulai';
 
   @override

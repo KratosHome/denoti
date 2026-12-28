@@ -566,6 +566,38 @@ class StringsVi extends Strings {
       'Tệp vượt quá kích thước tối đa cho phép của bản sao lưu.';
 
   @override
+  String get backupRestore => 'Khôi phục nhật ký…';
+
+  @override
+  String get backupRestoreConfirm => 'Thay thế nhật ký';
+
+  @override
+  String get backupRestoreHint =>
+      'Nhập lại mật khẩu của bản sao lưu này để xác nhận thay thế. Tính năng đồng bộ sẽ tắt trên thiết bị này. Nếu xảy ra lỗi, dữ liệu hiện tại sẽ được giữ nguyên.';
+
+  @override
+  String get backupRestoreProgress => 'Đang khôi phục nhật ký…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Đã khôi phục nhật ký. Tính năng đồng bộ đã tắt trên thiết bị này.';
+
+  @override
+  String get backupRestoreError =>
+      'Không thể khôi phục nhật ký. Dữ liệu hiện tại vẫn nguyên vẹn.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Mật khẩu bản sao lưu không đúng. Hãy thử lại.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Các thay đổi chưa gửi sẽ bị xóa khỏi hàng đợi. Các mục đã khôi phục sẽ chỉ nằm trên thiết bị này cho đến khi bạn bật lại tính năng đồng bộ.';
+
+  @override
+  String get backupRestoreAlarms => 'Các báo thức được khôi phục sẽ tạm dừng.';
+
+  @override
   String get start => 'Bắt đầu';
 
   @override

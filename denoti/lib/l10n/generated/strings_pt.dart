@@ -568,6 +568,38 @@ class StringsPt extends Strings {
       'O arquivo excede o tamanho máximo permitido para um backup.';
 
   @override
+  String get backupRestore => 'Restaurar diário…';
+
+  @override
+  String get backupRestoreConfirm => 'Substituir diário';
+
+  @override
+  String get backupRestoreHint =>
+      'Digite a senha deste backup novamente para confirmar a substituição. A sincronização será desativada neste dispositivo. Se houver um erro, seus dados atuais serão mantidos.';
+
+  @override
+  String get backupRestoreProgress => 'Restaurando o diário…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Diário restaurado. A sincronização está desativada neste dispositivo.';
+
+  @override
+  String get backupRestoreError =>
+      'Não foi possível restaurar o diário. Seus dados atuais foram mantidos.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Senha do backup incorreta. Tente novamente.';
+
+  @override
+  String get backupRestoreWarning =>
+      'As alterações não enviadas serão removidas da fila. Os registros restaurados ficarão neste dispositivo até você reativar a sincronização.';
+
+  @override
+  String get backupRestoreAlarms => 'Os alarmes restaurados serão pausados.';
+
+  @override
   String get start => 'Começar';
 
   @override

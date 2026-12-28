@@ -190,17 +190,26 @@ struct DenotiBackup {
     return date
   }
 
-  fileprivate static func inspect(_ bytes: Data, password: String, expected: SHA256.Digest? = nil)
+  fileprivate static func inspect(
+    _ bytes: Data, password: String, expected: SHA256.Digest? = nil, restoringTo destination: URL? = nil
+  )
     throws -> (entries: Int, attachments: Int)
   {
     let header = bytes.prefix(headerSize)
     let secret = try key(password, salt: header.suffix(16))
+    var image: Data
     do {
       let box = try AES.GCM.SealedBox(combined: bytes.dropFirst(header.count))
-      var image = try AES.GCM.open(box, using: secret, authenticating: header)
+      image = try AES.GCM.open(box, using: secret, authenticating: header)
+    } catch {
+      throw destination == nil ? DenotiBackupError.invalidBackup : DenotiBackupError.invalidPassword
+    }
+    do {
       defer { image.resetBytes(in: image.indices) }
       if let expected, SHA256.hash(data: image) != expected { throw DenotiBackupError.invalidBackup }
-      return try JournalImage.checkRestore(&image)
+      return try JournalImage.checkRestore(&image, restoringTo: destination)
+    } catch DenotiBackupError.unavailable where destination != nil {
+      throw DenotiBackupError.unavailable
     } catch DenotiBackupError.incompatible {
       throw DenotiBackupError.incompatible
     } catch {
@@ -225,6 +234,12 @@ struct DenotiBackupImport {
   func preview(password: String) throws -> (entries: Int, attachments: Int) {
     try DenotiBackup.validate(password)
     return try DenotiBackup.inspect(bytes, password: password)
+  }
+
+  func restore(password: String, into backup: DenotiBackup) throws {
+    try DenotiBackup.validate(password)
+    let journal = backup.directory.appendingPathComponent("denoti.sqlite")
+    _ = try DenotiBackup.inspect(bytes, password: password, restoringTo: journal)
   }
 }
 
@@ -304,9 +319,10 @@ private enum JournalImage {
   // The SQLite image and CryptoKit buffers coexist briefly on the device.
   static let maxBytes = 64 * 1024 * 1024
 
-  private static func open(_ path: String = ":memory:") throws -> OpaquePointer {
+  private static func open(_ path: String = ":memory:", writable: Bool = false) throws -> OpaquePointer {
     var handle: OpaquePointer?
-    let flags = path == ":memory:" ? SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE : SQLITE_OPEN_READONLY
+    let flags = path == ":memory:" ? SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE :
+      (writable ? SQLITE_OPEN_READWRITE | SQLITE_OPEN_NOFOLLOW : SQLITE_OPEN_READONLY)
     guard sqlite3_open_v2(path, &handle, flags | SQLITE_OPEN_PRIVATECACHE, nil) == SQLITE_OK,
       let db = handle
     else {
@@ -368,7 +384,9 @@ private enum JournalImage {
     return Data(bytesNoCopy: bytes, count: Int(size), deallocator: .custom { p, _ in sqlite3_free(p) })
   }
 
-  static func checkRestore(_ image: inout Data) throws -> (entries: Int, attachments: Int) {
+  static func checkRestore(_ image: inout Data, restoringTo destination: URL?) throws
+    -> (entries: Int, attachments: Int)
+  {
     guard image.count >= 100, image.starts(with: "SQLite format 3\0".utf8),
       image[18] == 1, image[19] == 1
     else { throw DenotiBackupError.invalidBackup }
@@ -388,9 +406,16 @@ private enum JournalImage {
         pages * pageSize == bytes.count
       else { throw DenotiBackupError.invalidBackup }
 
-      // V16 uses ordinary tables only. Exclude virtual tables before checking their contents.
+      // V16 uses ordinary tables only. Exclude views, virtual tables and generated
+      // columns before reading values or running integrity checks on the image.
       guard try value(db, "PRAGMA user_version") == "16",
-        try value(db, "SELECT 1 FROM sqlite_master WHERE type='table' AND rootpage=0 LIMIT 1") == nil,
+        try value(db, """
+          SELECT 1 FROM sqlite_master WHERE type='view' OR (type='table' AND rootpage=0) LIMIT 1
+          """) == nil,
+        try value(db, """
+          SELECT 1 FROM sqlite_master m JOIN pragma_table_xinfo(m.name) c
+          WHERE m.type='table' AND c.hidden<>0 LIMIT 1
+          """) == nil,
         try value(db, """
           SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN (
             'entries', 'preferences', 'areas', 'area_entries', 'tracker_settings', 'tracking',
@@ -411,6 +436,7 @@ private enum JournalImage {
       guard try value(db, "PRAGMA integrity_check(1)") == "ok",
         try value(db, "PRAGMA foreign_key_check") == nil,
         try value(db, "SELECT id FROM preferences WHERE id=1 AND protection_required IN (0,1)") == "1",
+        try value(db, "SELECT id FROM tracker_settings WHERE id=1") == "1",
         try value(db, """
           SELECT 1 FROM attachments LEFT JOIN attachment_bytes USING (id)
           WHERE typeof(payload) <> 'blob' OR length(payload)=0
@@ -420,7 +446,210 @@ private enum JournalImage {
         let attachments = try value(db, "SELECT count(*) FROM attachments").flatMap(Int.init),
         try value(db, "SELECT count(*) FROM attachment_bytes") == String(attachments)
       else { throw DenotiBackupError.invalidBackup }
+      try checkJSON(db, "SELECT fields FROM areas NOT INDEXED WHERE fields IS NOT NULL", [AreaField].self)
+      try checkJSON(db, "SELECT answers FROM area_entries NOT INDEXED", [AreaAnswer].self)
+      try checkJSON(db, "SELECT areas FROM day_drafts NOT INDEXED", [String: DraftArea].self)
+      if let destination { try replace(from: db, at: destination, entries: entries, attachments: attachments) }
       return (entries, attachments)
     }
+  }
+
+  // Dependency order. These are journal records, never SQL or schema objects from a backup.
+  // Device preferences, protection, local sounds, consent and routing are not portable.
+  private static let journalTables = [
+    "entries", "areas", "tracker_settings", "tracking", "periods", "area_entries",
+    "day_drafts", "attachments", "attachment_bytes", "plans", "plan_schedules", "plan_days",
+    "goals", "goal_versions", "goal_rewards", "notes", "note_days", "note_areas", "note_tasks",
+    "plan_subtasks", "work_timers", "journal_reminder", "reminders", "alarms",
+  ]
+  private static let optionalTables = ["plan_colors", "area_closures"]
+
+  // V16 stores these three structured values as TEXT. Dart decodes them on
+  // startup, so SQLite integrity checks alone cannot guarantee a readable day.
+  private struct AreaField: Decodable {
+    enum Kind: String, Decodable { case number, text, yesNo }
+    let id, name, unit: String
+    let kind: Kind
+  }
+
+  private struct AreaAnswer: Decodable {
+    let field: AreaField
+    let value: String
+  }
+
+  private struct DraftArea: Decodable {
+    enum Scale: String, Decodable { case faces, points, hearts }
+    let scale: Scale
+    let note, field, unit: String
+    let rating, duration, metric: Int?
+    let answers: [AreaAnswer]?
+  }
+
+  private static func checkJSON<T: Decodable>(_ db: OpaquePointer, _ sql: String, _ type: T.Type) throws {
+    let query = try statement(db, sql)
+    defer { sqlite3_finalize(query) }
+    let decoder = JSONDecoder()
+    while true {
+      switch sqlite3_step(query) {
+      case SQLITE_DONE: return
+      case SQLITE_ROW:
+        guard sqlite3_column_type(query, 0) == SQLITE_TEXT, let text = sqlite3_column_text(query, 0)
+        else { throw DenotiBackupError.invalidBackup }
+        let data = Data(bytes: text, count: Int(sqlite3_column_bytes(query, 0)))
+        _ = try decoder.decode(type, from: data)
+      default: throw DenotiBackupError.invalidBackup
+      }
+    }
+  }
+
+  private static func execute(_ db: OpaquePointer, _ sql: String) throws {
+    guard sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK else { throw DenotiBackupError.unavailable }
+  }
+
+  private static func statement(_ db: OpaquePointer, _ sql: String) throws -> OpaquePointer {
+    var result: OpaquePointer?
+    guard sqlite3_prepare_v2(db, sql, -1, &result, nil) == SQLITE_OK, let result
+    else { throw DenotiBackupError.unavailable }
+    return result
+  }
+
+  private static func tables(_ db: OpaquePointer) throws -> Set<String> {
+    let query = try statement(db, "SELECT name FROM sqlite_master WHERE type='table'")
+    defer { sqlite3_finalize(query) }
+    var names = Set<String>()
+    while true {
+      switch sqlite3_step(query) {
+      case SQLITE_DONE: return names
+      case SQLITE_ROW:
+        guard let name = sqlite3_column_text(query, 0) else { throw DenotiBackupError.incompatible }
+        names.insert(String(cString: name))
+      default: throw DenotiBackupError.unavailable
+      }
+    }
+  }
+
+  // Keep the untrusted image on its own query-only connection. Only values are bound
+  // into the local schema. The incoming database can never define a trigger on it.
+  private static func copy(_ table: String, from source: OpaquePointer, to target: OpaquePointer) throws {
+    let local = try statement(target, "SELECT * FROM \(table) LIMIT 0")
+    defer { sqlite3_finalize(local) }
+    let read = try statement(source, "SELECT * FROM \(table) NOT INDEXED")
+    defer { sqlite3_finalize(read) }
+    let count = sqlite3_column_count(local)
+    guard count == sqlite3_column_count(read) else { throw DenotiBackupError.incompatible }
+    var parameters = [String]()
+    var types = [Int32]()
+    var invalid = [String]()
+    var pause: Int32?
+    for column in 0..<count {
+      guard let name = sqlite3_column_name(local, column), let other = sqlite3_column_name(read, column),
+        strcmp(name, other) == 0, let type = sqlite3_column_decltype(local, column),
+        let incoming = sqlite3_column_decltype(read, column), strcmp(type, incoming) == 0
+      else { throw DenotiBackupError.incompatible }
+      switch String(cString: type) {
+      case "INTEGER": types.append(SQLITE_INTEGER)
+      case "TEXT": types.append(SQLITE_TEXT)
+      case "BLOB": types.append(SQLITE_BLOB)
+      default: throw DenotiBackupError.incompatible
+      }
+      let field = String(cString: name)
+      // Dart parses these directly. SQLite's declared TEXT/INTEGER types alone
+      // cannot prevent a bad calendar key or an out-of-range timestamp.
+      switch field {
+      case "day", "start", "end", "monday", "stop_monday", "occurrence_day", "through_day", "until_day":
+        invalid.append("date(\(field), '+0 days') IS NOT \(field)")
+      case "updated_at", "started_us", "ends_us":
+        invalid.append("\(field) NOT BETWEEN -8640000000000000000 AND 8640000000000000000")
+      default: break
+      }
+      if table == "alarms" && field == "paused" { pause = column }
+      if field == "sound" {
+        let sound = "(SELECT id FROM notification_sounds WHERE id=?)"
+        parameters.append(table == "work_timers" ? "COALESCE(\(sound),'system')" : sound)
+      } else {
+        parameters.append("?")
+      }
+    }
+    if !invalid.isEmpty {
+      let sql = "SELECT 1 FROM \(table) NOT INDEXED WHERE \(invalid.joined(separator: " OR ")) LIMIT 1"
+      guard try value(source, sql) == nil else { throw DenotiBackupError.invalidBackup }
+    }
+    let insert = try statement(target, "INSERT INTO \(table) VALUES(\(parameters.joined(separator: ",")))")
+    defer { sqlite3_finalize(insert) }
+    while true {
+      switch sqlite3_step(read) {
+      case SQLITE_DONE: return
+      case SQLITE_ROW:
+        for column in 0..<count {
+          let type = sqlite3_column_type(read, column)
+          guard type == SQLITE_NULL || type == types[Int(column)] else { throw DenotiBackupError.invalidBackup }
+          let result = column == pause
+            ? sqlite3_bind_int(insert, column + 1, 1)
+            : sqlite3_bind_value(insert, column + 1, sqlite3_column_value(read, column))
+          guard result == SQLITE_OK else { throw DenotiBackupError.unavailable }
+        }
+        guard sqlite3_step(insert) == SQLITE_DONE, sqlite3_changes(target) == 1,
+          sqlite3_reset(insert) == SQLITE_OK else { throw DenotiBackupError.unavailable }
+      default: throw DenotiBackupError.invalidBackup
+      }
+    }
+  }
+
+  private static func replace(from source: OpaquePointer, at url: URL, entries: Int, attachments: Int) throws {
+    let incoming = try tables(source)
+
+    // Apple container paths can start with /var, a symlink to /private/var.
+    // Resolve the trusted parent only. SQLITE_OPEN_NOFOLLOW must still reject a linked journal.
+    guard let parent = realpath(url.deletingLastPathComponent().path, nil)
+    else { throw DenotiBackupError.unavailable }
+    defer { free(parent) }
+    let path = String(cString: parent) + "/" + url.lastPathComponent
+    var info = stat()
+    guard lstat(path, &info) == 0, info.st_mode & S_IFMT == S_IFREG, info.st_nlink == 1
+    else { throw DenotiBackupError.unavailable }
+    let db = try open(path, writable: true)
+    defer { sqlite3_close(db) }
+    try execute(db, """
+      PRAGMA temp_store=MEMORY; PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON;
+      PRAGMA synchronous=FULL; BEGIN IMMEDIATE; PRAGMA defer_foreign_keys=ON;
+      """)
+    // SQLite keeps the pre-restore pages in its rollback journal (or in the WAL snapshot)
+    // until the replacement, device policy and foreign keys are all verified and committed.
+    defer { if sqlite3_get_autocommit(db) == 0 { sqlite3_exec(db, "ROLLBACK", nil, nil, nil) } }
+    guard let mode = try value(db, "PRAGMA journal_mode"),
+      ["delete", "truncate", "persist", "wal"].contains(mode),
+      try value(db, "PRAGMA foreign_keys") == "1",
+      try value(db, "PRAGMA user_version") == "16",
+      try value(db, "SELECT id FROM preferences WHERE id=1 AND protection_required IN (0,1)") == "1",
+      try value(db, "PRAGMA integrity_check(1)") == "ok"
+    else { throw DenotiBackupError.unavailable }
+
+    let local = try tables(db)
+    let selected = journalTables + optionalTables.filter { incoming.contains($0) }
+    guard Set(selected).isSubset(of: local) else { throw DenotiBackupError.incompatible }
+    // Optional sync families vary by version. Retain only local schema and category preferences.
+    for name in local where name.hasPrefix("sync_") && name != "sync_category_settings" && name != "sync_schema" {
+      guard name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_") })
+      else { throw DenotiBackupError.incompatible }
+      try execute(db, "DELETE FROM \(name)")
+    }
+    if local.contains("alarm_routes") { try execute(db, "DELETE FROM alarm_routes") }
+    // The destination's own alarm_reset_on_delete trigger journals OS cancellation requests.
+    for table in (journalTables + optionalTables).reversed() where local.contains(table) {
+      try execute(db, "DELETE FROM \(table)")
+    }
+    for table in selected { try copy(table, from: source, to: db) }
+    try execute(db, """
+      CREATE TABLE IF NOT EXISTS journal_restore_policy(id INTEGER PRIMARY KEY CHECK(id=1));
+      INSERT OR IGNORE INTO journal_restore_policy(id) VALUES(1);
+      """)
+    guard try value(db, "SELECT id FROM journal_restore_policy WHERE id=1") == "1",
+      try value(db, "SELECT count(*) FROM entries") == String(entries),
+      try value(db, "SELECT count(*) FROM attachments") == String(attachments),
+      try value(db, "SELECT count(*) FROM attachment_bytes") == String(attachments),
+      try value(db, "PRAGMA foreign_key_check") == nil,
+      try value(db, "PRAGMA integrity_check(1)") == "ok"
+    else { throw DenotiBackupError.unavailable }
+    try execute(db, "COMMIT")
   }
 }

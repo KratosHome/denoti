@@ -563,6 +563,38 @@ class StringsTr extends Strings {
       'Dosya, izin verilen en büyük yedek boyutunu aşıyor.';
 
   @override
+  String get backupRestore => 'Günlüğü geri yükle…';
+
+  @override
+  String get backupRestoreConfirm => 'Günlüğü değiştir';
+
+  @override
+  String get backupRestoreHint =>
+      'Değiştirmeyi onaylamak için bu yedeğin parolasını tekrar gir. Bu cihazda eşzamanlama kapatılacak. Hata oluşursa mevcut verilerin korunacak.';
+
+  @override
+  String get backupRestoreProgress => 'Günlük geri yükleniyor…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Günlük geri yüklendi. Bu cihazda eşzamanlama kapalı.';
+
+  @override
+  String get backupRestoreError =>
+      'Günlük geri yüklenemedi. Mevcut verilerin korundu.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Yedek parolası yanlış. Tekrar dene.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Gönderilmemiş değişiklikler kuyruktan silinecek. Sen eşzamanlamayı yeniden açana kadar geri yüklenen kayıtlar yalnızca bu cihazda kalacak.';
+
+  @override
+  String get backupRestoreAlarms => 'Geri yüklenen alarmlar duraklatılacak.';
+
+  @override
   String get start => 'Başla';
 
   @override

@@ -564,6 +564,38 @@ class StringsEn extends Strings {
       'The file exceeds the maximum backup size.';
 
   @override
+  String get backupRestore => 'Restore journal…';
+
+  @override
+  String get backupRestoreConfirm => 'Replace journal';
+
+  @override
+  String get backupRestoreHint =>
+      'Re-enter the backup password to confirm the replacement. Sync will turn off on this device. If anything goes wrong, your current data will be kept.';
+
+  @override
+  String get backupRestoreProgress => 'Restoring journal…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Journal restored. Sync is off on this device.';
+
+  @override
+  String get backupRestoreError =>
+      'Couldn’t restore your journal. Your current data is intact.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Incorrect backup password. Try again.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Unsent changes will be removed from the queue. Restored entries will stay on this device until you turn sync back on.';
+
+  @override
+  String get backupRestoreAlarms => 'Restored alarms will be paused.';
+
+  @override
   String get start => 'Start';
 
   @override

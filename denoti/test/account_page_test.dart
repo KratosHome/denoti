@@ -901,6 +901,56 @@ void main() {
     );
 
     testWidgets(
+      'A restored journal stays local after enrollment until sync is confirmed',
+      (t) async {
+        final dir = Directory.systemTemp.createTempSync('denoti-restored-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final day = DateTime(2026, 12, 28);
+        final original = JournalStore.open(dir);
+        original.save(day, (mood: 4, note: 'Restored entry'));
+        original.close();
+
+        final restored = Directory('${dir.path}/restored')..createSync();
+        final copy = File('${dir.path}/denoti.sqlite')
+            .copySync('${restored.path}/denoti.sqlite');
+        final db = sqlite3.open(copy.path);
+        try {
+          db.execute('''
+            CREATE TABLE journal_restore_policy(id INTEGER PRIMARY KEY CHECK(id=1));
+            INSERT INTO journal_restore_policy(id) VALUES(1);
+          ''');
+        } finally {
+          db.close();
+        }
+
+        final s = await start(t, directory: restored);
+        api.peerPresent = true;
+        await t.verify('google');
+        expect(account.trust!.trusted, isTrue);
+        expect(account.trust!.verifiedPeerIds, [_remote]);
+        expect(store.hasSyncEnabled, isFalse);
+        expect(account.syncChannel!.sync.pendingCount, 0);
+
+        await restart(t);
+        await t.showAccount(client, account, store);
+        final toggle = find.byKey(const ValueKey('sync-enabled'));
+        expect(t.widget<SwitchListTile>(toggle).value, isFalse);
+        await t.openDialog(toggle);
+        expect(find.textContaining(s.syncScope), findsOneWidget);
+        await t.answerTrust(false);
+        expect(store.hasSyncEnabled, isFalse);
+        expect(account.syncChannel!.sync.pendingCount, 0);
+        expect(store.readBetween(day, day)[day]?.note, 'Restored entry');
+
+        await t.openDialog(toggle);
+        await t.answerTrust(true);
+        expect(t.widget<SwitchListTile>(toggle).value, isTrue);
+        expect(store.hasSyncEnabled, isTrue);
+        expect(account.syncChannel!.sync.pendingCount, greaterThan(0));
+      },
+    );
+
+    testWidgets(
       'Opening a second device starts sync without revisiting settings',
       (t) async {
         final s = await start(t);

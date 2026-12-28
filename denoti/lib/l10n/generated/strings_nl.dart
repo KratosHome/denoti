@@ -568,6 +568,38 @@ class StringsNl extends Strings {
       'Het bestand is groter dan de toegestane maximumgrootte voor een back-up.';
 
   @override
+  String get backupRestore => 'Dagboek herstellen…';
+
+  @override
+  String get backupRestoreConfirm => 'Dagboek vervangen';
+
+  @override
+  String get backupRestoreHint =>
+      'Voer het wachtwoord van deze back-up opnieuw in om de vervanging te bevestigen. Synchronisatie wordt op dit apparaat uitgeschakeld. Als er iets misgaat, blijven je huidige gegevens behouden.';
+
+  @override
+  String get backupRestoreProgress => 'Dagboek wordt hersteld…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Dagboek hersteld. Synchronisatie staat uit op dit apparaat.';
+
+  @override
+  String get backupRestoreError =>
+      'Het dagboek kon niet worden hersteld. Je huidige gegevens zijn behouden.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Het wachtwoord van de back-up is onjuist. Probeer het opnieuw.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Niet-verzonden wijzigingen worden uit de wachtrij verwijderd. De herstelde dagboekberichten blijven op dit apparaat totdat je synchronisatie weer inschakelt.';
+
+  @override
+  String get backupRestoreAlarms => 'Herstelde wekkers worden gepauzeerd.';
+
+  @override
   String get start => 'Beginnen';
 
   @override

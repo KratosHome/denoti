@@ -7,7 +7,7 @@ Future<void> _discardImport(String id) async {
   try {
     await _backupChannel.invokeMethod<void>('discardImport', {'id': id});
   } on PlatformException {
-    // A closed window or a completed preview already released this selection.
+    // A closed window or a completed restore already released this selection.
   } on MissingPluginException {
     // The native channel disconnected first.
   }
@@ -46,6 +46,8 @@ class _BackupImportState extends State<_BackupImport> {
   final _password = TextEditingController();
   _ImportCounts? _counts;
   bool _checking = false;
+  bool _confirming = false;
+  bool _handedOff = false;
   bool _retry = true;
   String? _error;
 
@@ -54,7 +56,7 @@ class _BackupImportState extends State<_BackupImport> {
 
   @override
   void dispose() {
-    if (_counts == null) unawaited(_discardImport(widget.file.id));
+    if (!_handedOff) unawaited(_discardImport(widget.file.id));
     _password.dispose();
     super.dispose();
   }
@@ -99,6 +101,16 @@ class _BackupImportState extends State<_BackupImport> {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
+    final host = context.findAncestorStateOfType<_JournalRestoreHostState>();
+    if (_confirming && host != null) {
+      return _RestoreConfirmation(
+        file: widget.file,
+        cancel: () => setState(() => _confirming = false),
+        confirm: (password) {
+          if (!_handedOff) _handedOff = host.start(widget.file, password);
+        },
+      );
+    }
     final date = DateFormat.yMMMd(s.localeName)
         .add_Hm()
         .format(widget.file.modified);
@@ -141,8 +153,18 @@ class _BackupImportState extends State<_BackupImport> {
               const SizedBox(height: 20),
               _Note(s.backupImportWarning),
               const SizedBox(height: 20),
+              if (host != null) ...[
+                _Action(
+                  id: 'import-restore',
+                  label: s.backupRestore,
+                  icon: Icons.restore_rounded,
+                  onTap: () => setState(() => _confirming = true),
+                ),
+                const SizedBox(height: 12),
+              ],
               _Action(
                 id: 'import-close',
+                secondary: host != null,
                 label: s.close,
                 icon: Icons.close_rounded,
                 onTap: widget.close,

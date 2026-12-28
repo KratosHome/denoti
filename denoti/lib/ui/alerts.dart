@@ -50,6 +50,7 @@ class AlertSession {
   Future<void>? timerSettingsReady;
   final state = ValueNotifier<AlertState>((status: 'unset', needed: false));
   Future<void> _queue = Future.value();
+  Future<void> get idle => _queue;
   Future<TaskAlertReceipt>? _queuedRefresh;
   String? _journalBody, _goalBody, _timerBody;
   final journalCutoff = ValueNotifier<DateTime?>(null);

@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/alarm_session.dart';
+import 'package:denoti/ui/alerts.dart';
+import 'package:denoti/ui/journal_shell.dart';
 import 'package:denoti/ui/native_services.dart';
+import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,13 +28,14 @@ extension on WidgetTester {
   }
 
   Future<Strings> openStorage({
+    JournalStore? journal,
     bool welcome = false,
     Size size = const Size(360, 680),
   }) async {
     view.devicePixelRatio = 1;
     view.physicalSize = size;
     addTearDown(view.reset);
-    final store = JournalStore.memory()..setLanguage('uk');
+    final store = (journal ?? JournalStore.memory())..setLanguage('uk');
     addTearDown(store.close);
     if (!welcome) store.markStarted();
     await pumpWidget(Denoti(store: store));
@@ -389,6 +394,150 @@ void main() {
   final input = keyed('protection-import-password');
   final check = keyed('protection-import-check');
 
+  final restore = keyed('protection-import-restore');
+  final password = keyed('protection-restore-password');
+  final confirm = keyed('protection-restore-confirm');
+
+  Future<Strings> confirmPage(WidgetTester t, JournalStore store) async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const activity = MethodChannel('app.denoti.journal/timer-activity');
+    messenger.setMockMethodCallHandler(
+      alarmsChannel,
+      (_) async => {'mode': 'alarm', 'status': 'ok'},
+    );
+    messenger.setMockMethodCallHandler(alertsChannel, (_) async => 'ok');
+    messenger.setMockMethodCallHandler(activity, (_) async => null);
+    addTearDown(() {
+      for (final channel in [activity, alertsChannel, alarmsChannel]) {
+        messenger.setMockMethodCallHandler(channel, null);
+      }
+    });
+    handle = (call) async => switch (call.method) {
+      'pickImport' => picked,
+      'previewImport' => {'entries': 1, 'attachments': 0},
+      _ => null,
+    };
+    final s = await t.openStorage(size: passwordWindow, journal: store);
+    await t.choose(keyed('storage-backup'));
+    await t.choose(pick);
+    expect(restore, findsNothing);
+    await t.enterText(input, passphrase);
+    await t.choose(check);
+    await t.choose(restore);
+    expect(find.text(s.backupRestoreWarning), findsOneWidget);
+    expect(find.text(s.backupRestoreAlarms), findsOneWidget);
+    expect(t.widget<TextField>(password).controller!.text, isEmpty);
+    expect(t.widget<FilledButton>(confirm).onPressed, isNull);
+    return s;
+  }
+
+  testWidgets(
+    'Restore requires an explicit action after preview and can be cancelled',
+    (t) async {
+      final store = JournalStore.memory();
+      final s = await confirmPage(t, store);
+      await t.enterText(password, passphrase);
+      await t.pumpAndSettle();
+      await checkPasswordFocus(t, ['restore-password'], submit: confirm);
+      await t.showKeyboard(password);
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      expect(calls.last.method, 'previewImport');
+      await t.choose(find.text(s.cancel));
+      expect(find.text(s.backupSuccess), findsOneWidget);
+      expect(find.text(passphrase), findsNothing);
+      await t.choose(restore);
+      expect(t.widget<TextField>(password).controller!.text, isEmpty);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.choose(find.text(s.close));
+      expect(calls.map((c) => c.method), [
+        'lastModified',
+        'pickImport',
+        'previewImport',
+        'discardImport',
+      ]);
+      expect(store.requiresSyncOptIn, isFalse);
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets(
+    'A wrong second password can be retried. Only one commit runs with delivery paused',
+    (t) async {
+      final store = JournalStore.memory();
+      final day = DateUtils.dateOnly(DateTime.now());
+      store.save(day, (mood: null, note: 'Before restore'));
+      final s = await confirmPage(t, store);
+      handle = (call) async =>
+          throw PlatformException(code: 'invalidPassword', message: 'secret');
+      await t.enterText(password, 'wrong again');
+      await t.pumpAndSettle();
+      await t.choose(confirm);
+      expect(find.text(s.backupRestorePasswordError), findsOneWidget);
+      expect(find.textContaining('secret'), findsNothing);
+      expect(find.text('wrong again'), findsNothing);
+      expect(store.readBetween(day, day)[day]!.note, 'Before restore');
+      final pending = Completer<bool>();
+      handle = (call) => pending.future;
+      await t.enterText(password, passphrase);
+      await t.pumpAndSettle();
+      final submit = t.widget<FilledButton>(confirm).onPressed!;
+      submit();
+      submit();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 16));
+      expect(syncEditors(store).value, greaterThan(0));
+      expect(find.byType(JournalShell, skipOffstage: false), findsNothing);
+      expect(find.text(s.backupRestoreProgress), findsOneWidget);
+      expect(find.text(passphrase), findsNothing);
+      expect(calls.map((c) => c.method), [
+        'lastModified',
+        'pickImport',
+        'previewImport',
+        'restoreImport',
+        'restoreImport',
+      ]);
+      expect(calls.last.arguments, {
+        'id': picked['id'],
+        'password': passphrase,
+        'confirmed': true,
+      });
+      store.save(day, (mood: null, note: 'After restore'));
+      pending.complete(true);
+      await t.pumpAndSettle();
+      expect(syncEditors(store).value, 0);
+      expect(find.text(s.backupRestoreSuccess), findsOneWidget);
+      expect(find.byType(JournalShell), findsOneWidget);
+      expect(store.readBetween(day, day)[day]!.note, 'After restore');
+      expect(calls.last.method, 'restoreImport');
+    },
+    variant: passwordPlatforms,
+  );
+
+  testWidgets('Failed transaction returns to the original journal', (t) async {
+    final store = JournalStore.memory();
+    final day = DateTime(2026, 1, 8);
+    store.save(day, (mood: 4, note: 'Original'));
+    final s = await confirmPage(t, store);
+    handle = (call) async {
+      if (call.method == 'discardImport') return null;
+      throw PlatformException(code: 'restoreFailed', message: 'private path');
+    };
+    await t.enterText(password, passphrase);
+    await t.pumpAndSettle();
+    await t.choose(confirm);
+    expect(find.text(s.backupRestoreError), findsOneWidget);
+    expect(find.textContaining('private path'), findsNothing);
+    expect(find.text(s.backupRestoreSuccess), findsNothing);
+    await t.choose(find.text(s.close));
+    expect(calls.last.method, 'discardImport');
+    expect(store.readBetween(day, day)[day]!.note, 'Original');
+    expect(store.requiresSyncOptIn, isFalse);
+    expect(find.byType(JournalShell), findsOneWidget);
+  });
+
   testWidgets(
     'An external file can be checked without an existing local backup',
     (t) async {
@@ -429,6 +578,7 @@ void main() {
         'lastModified',
         'pickImport',
         'previewImport',
+        'discardImport',
       ]);
     },
     variant: passwordPlatforms,
@@ -533,7 +683,8 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.text(s.backupReadError), findsOneWidget);
-    expect(calls, hasLength(4));
+    expect(calls.last.method, 'discardImport');
+    expect(calls, hasLength(5));
   });
 
   testWidgets(
@@ -616,6 +767,15 @@ void main() {
         expect(find.text('1270'), findsOneWidget);
         expect(t.takeException(), isNull);
       }
+      await t.choose(restore);
+      for (final size in [const Size(320, 568), const Size(1040, 780)]) {
+        t.view.physicalSize = size;
+        await t.pumpAndSettle();
+        expect(find.text(s.backupRestoreWarning), findsOneWidget);
+        expect(t.widget<FilledButton>(confirm).onPressed, isNull);
+        expect(t.takeException(), isNull);
+      }
+      await t.choose(find.text(s.cancel));
       await t.choose(find.text(s.close));
     },
   );

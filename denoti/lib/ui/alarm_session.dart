@@ -45,6 +45,7 @@ class AlarmSession {
   final JournalStore store;
   final state = ValueNotifier<AlarmState>(const AlarmState());
   Future<void> _pending = Future.value();
+  Future<void> get idle => _pending;
   bool? _fallback;
   int _revision = -1;
 
@@ -164,7 +165,8 @@ class AlarmSession {
       final confirmed = switch (result['status']) {
         'ok' || 'limit' => true,
         'denied' || 'unset' =>
-          result['mode'] == 'reminder' || result['cancellationsConfirmed'] == true,
+          result['mode'] == 'reminder' ||
+              result['cancellationsConfirmed'] == true,
         _ => false,
       };
       if (confirmed) {

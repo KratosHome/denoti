@@ -540,6 +540,35 @@ class StringsJa extends Strings {
   String get backupImportTooLarge => 'ファイルがバックアップの最大サイズを超えています。';
 
   @override
+  String get backupRestore => '日記を復元…';
+
+  @override
+  String get backupRestoreConfirm => '日記を置き換える';
+
+  @override
+  String get backupRestoreHint =>
+      'このバックアップのパスワードをもう一度入力して、日記の置き換えを確定してください。このデバイスの同期はオフになります。エラーが発生しても現在のデータは保持されます。';
+
+  @override
+  String get backupRestoreProgress => '日記を復元中…';
+
+  @override
+  String get backupRestoreSuccess => '日記を復元しました。このデバイスの同期はオフです。';
+
+  @override
+  String get backupRestoreError => '日記を復元できませんでした。現在のデータは保持されています。';
+
+  @override
+  String get backupRestorePasswordError => 'バックアップのパスワードが違います。もう一度入力してください。';
+
+  @override
+  String get backupRestoreWarning =>
+      '未送信の変更は送信待ちの一覧から削除されます。復元した記録は、同期を再びオンにするまでこのデバイスにのみ保存されます。';
+
+  @override
+  String get backupRestoreAlarms => '復元したアラームは一時停止されます。';
+
+  @override
   String get start => 'はじめる';
 
   @override

@@ -563,6 +563,39 @@ class StringsBn extends Strings {
       'ফাইলটি ব্যাকআপের জন্য অনুমোদিত সর্বোচ্চ আকারের চেয়ে বড়।';
 
   @override
+  String get backupRestore => 'ডায়েরি পুনরুদ্ধার করুন…';
+
+  @override
+  String get backupRestoreConfirm => 'ডায়েরি প্রতিস্থাপন করুন';
+
+  @override
+  String get backupRestoreHint =>
+      'প্রতিস্থাপন নিশ্চিত করতে এই ব্যাকআপের পাসওয়ার্ড আবার দিন। এই ডিভাইসে সিঙ্ক বন্ধ হয়ে যাবে। কোনো সমস্যা হলে আপনার বর্তমান ডেটা অক্ষত থাকবে।';
+
+  @override
+  String get backupRestoreProgress => 'ডায়েরি পুনরুদ্ধার করা হচ্ছে…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'ডায়েরি পুনরুদ্ধার করা হয়েছে। এই ডিভাইসে সিঙ্ক বন্ধ আছে।';
+
+  @override
+  String get backupRestoreError =>
+      'ডায়েরি পুনরুদ্ধার করা যায়নি। আপনার বর্তমান ডেটা অক্ষত আছে।';
+
+  @override
+  String get backupRestorePasswordError =>
+      'ব্যাকআপের পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।';
+
+  @override
+  String get backupRestoreWarning =>
+      'এখনও পাঠানো হয়নি এমন পরিবর্তনগুলো অপেক্ষার তালিকা থেকে সরিয়ে দেওয়া হবে। আপনি আবার সিঙ্ক চালু না করা পর্যন্ত পুনরুদ্ধার করা লেখাগুলো এই ডিভাইসেই থাকবে।';
+
+  @override
+  String get backupRestoreAlarms =>
+      'পুনরুদ্ধার করা অ্যালার্মগুলো সাময়িকভাবে বন্ধ থাকবে।';
+
+  @override
   String get start => 'শুরু করুন';
 
   @override

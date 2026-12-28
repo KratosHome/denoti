@@ -149,17 +149,99 @@ struct BackupTests {
     try checkImage(newer, .incompatible)
     try checkImage(Data(count: image.count), .invalidBackup)
 
-    var incomplete = image
-    incomplete.withUnsafeMutableBytes { (buffer: UnsafeMutableRawBufferPointer) in
-      var db: OpaquePointer?
-      precondition(sqlite3_open(":memory:", &db) == SQLITE_OK)
-      defer { sqlite3_close(db) }
-      let size = Int64(buffer.count)
-      let start = buffer.bindMemory(to: UInt8.self).baseAddress
-      precondition(sqlite3_deserialize(db, "main", start, size, size, 0) == SQLITE_OK)
-      precondition(sqlite3_exec(db, "DELETE FROM attachment_bytes", nil, nil, nil) == SQLITE_OK)
+    func modifiedImage(_ sql: String) -> Data {
+      var data = image
+      data.withUnsafeMutableBytes { (buffer: UnsafeMutableRawBufferPointer) in
+        var db: OpaquePointer?
+        precondition(sqlite3_open(":memory:", &db) == SQLITE_OK)
+        defer { sqlite3_close(db) }
+        let size = Int64(buffer.count)
+        let start = buffer.bindMemory(to: UInt8.self).baseAddress
+        precondition(sqlite3_deserialize(db, "main", start, size, size, 0) == SQLITE_OK)
+        precondition(sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK)
+      }
+      return data
     }
-    try checkImage(incomplete, .invalidBackup)
+    try checkImage(modifiedImage("DELETE FROM attachment_bytes"), .invalidBackup)
+    try checkImage(modifiedImage("DELETE FROM tracker_settings"), .invalidBackup)
+    try checkImage(modifiedImage("UPDATE areas SET fields='[invalid'"), .invalidBackup)
+    try checkImage(modifiedImage("UPDATE area_entries SET answers='[{}]'"), .invalidBackup)
+    try checkImage(modifiedImage("UPDATE day_drafts SET areas='[]'"), .invalidBackup)
+    try checkImage(modifiedImage("CREATE VIEW unexpected AS SELECT * FROM entries"), .incompatible)
+    try checkImage(modifiedImage("ALTER TABLE notes ADD COLUMN unexpected AS (id + 1)"), .incompatible)
+  }
+
+  private static func checkReplacement(_ backup: DenotiBackup, _ selection: DenotiBackupImport,
+    _ db: OpaquePointer?, _ exec: (String) -> Void) throws
+  {
+    func expect(_ condition: String) {
+      var query: OpaquePointer?
+      precondition(sqlite3_prepare_v2(db, "SELECT (\(condition))", -1, &query, nil) == SQLITE_OK)
+      defer { sqlite3_finalize(query) }
+      precondition(sqlite3_step(query) == SQLITE_ROW && sqlite3_column_int(query, 0) == 1, condition)
+    }
+
+    // A second, newer journal already has its own local consent, protection and unsent work.
+    exec("""
+      UPDATE entries SET note='local';
+      UPDATE preferences SET protection_required=0;
+      DELETE FROM sync_pending;
+      INSERT INTO sync_pending VALUES (2);
+      UPDATE sync_category_settings SET enabled=0;
+      UPDATE sync_schema SET version=5;
+      INSERT INTO notes VALUES (15);
+      DROP TRIGGER archive_only;
+      DELETE FROM alarms;
+      INSERT INTO alarms VALUES (42, 'system', 0);
+      CREATE TABLE alarm_cancellations(alarm_id INTEGER PRIMARY KEY);
+      CREATE TRIGGER alarm_reset_on_delete AFTER DELETE ON alarms BEGIN
+        INSERT INTO alarm_cancellations VALUES(OLD.id);
+      END;
+      UPDATE alarm_routes SET alarm_id=42;
+      DELETE FROM notification_sounds WHERE id='external';
+      INSERT INTO notification_sounds VALUES ('local');
+      DELETE FROM area_closures;
+      CREATE TABLE plan_colors(plan_id INTEGER PRIMARY KEY);
+      INSERT INTO plan_colors VALUES(1);
+      CREATE TRIGGER reject_restore BEFORE INSERT ON attachment_bytes
+        BEGIN SELECT RAISE(ABORT, 'test rollback'); END;
+      """)
+    try expectFailure(.invalidPassword) { try selection.restore(password: "not the password", into: backup) }
+    for mode in ["WAL", "DELETE"] {
+      exec("PRAGMA journal_mode=\(mode)")
+      try expectFailure(.unavailable) { try selection.restore(password: passphrase, into: backup) }
+      expect("(SELECT note FROM entries)='local'")
+      expect("(SELECT id FROM sync_pending)=2")
+      expect("(SELECT count(*) FROM sync_consent)=1")
+      expect("(SELECT count(*) FROM attachment_bytes)=2")
+      expect("(SELECT id FROM notes)=15")
+      expect("(SELECT id FROM alarms)=42")
+      expect("(SELECT count(*) FROM alarm_cancellations)=0")
+      expect("(SELECT count(*) FROM sqlite_master WHERE name='journal_restore_policy')=0")
+    }
+    exec("DROP TRIGGER reject_restore")
+    try selection.restore(password: passphrase, into: backup)
+    expect("(SELECT note FROM entries)='synthetic journal marker'")
+    expect("(SELECT count(*) FROM notes)=0")
+    expect("(SELECT count(*) FROM sync_consent)=0")
+    expect("(SELECT count(*) FROM sync_pending)=0")
+    expect("(SELECT enabled FROM sync_category_settings)=0")
+    expect("(SELECT version FROM sync_schema)=5")
+    expect("(SELECT id FROM journal_restore_policy)=1")
+    expect("(SELECT count(*) FROM sqlite_master WHERE name='archive_only')=0")
+    expect("(SELECT alarm_id FROM alarm_cancellations)=42")
+    expect("(SELECT count(*) FROM alarm_routes)=0")
+    expect("(SELECT count(*) FROM alarms WHERE id=10 AND paused=1 AND sound IS NULL)=1")
+    expect("(SELECT seq FROM sqlite_sequence WHERE name='alarms')=42")
+    expect("(SELECT sound FROM work_timers)='system'")
+    expect("(SELECT count(*) FROM notification_sounds WHERE id='local')=1")
+    expect("(SELECT count(*) FROM notification_sounds WHERE id='external')=0")
+    expect("(SELECT count(*) FROM plan_colors)=0")
+    expect("(SELECT area_id FROM area_closures)='sport'")
+    expect("(SELECT count(*) FROM attachment_bytes)=2")
+    expect("(SELECT CAST(payload AS TEXT) FROM attachment_bytes WHERE id='recording')='synthetic voice marker'")
+    expect("(SELECT protection_required FROM preferences)=0")
+    exec("UPDATE preferences SET protection_required=1; INSERT INTO sync_consent VALUES(1)")
   }
 
   static func main() throws {
@@ -190,28 +272,53 @@ struct BackupTests {
       PRAGMA user_version=16;
       CREATE TABLE preferences(id INTEGER PRIMARY KEY, protection_required INTEGER);
       INSERT INTO preferences VALUES(1,1);
+      CREATE TABLE sync_consent(id INTEGER PRIMARY KEY);
+      CREATE TABLE sync_pending(id INTEGER PRIMARY KEY);
+      INSERT INTO sync_consent VALUES(1);
+      INSERT INTO sync_pending VALUES(1);
+      CREATE TABLE sync_category_settings(enabled INTEGER);
+      CREATE TABLE sync_schema(version INTEGER PRIMARY KEY);
+      INSERT INTO sync_category_settings VALUES(1);
+      INSERT INTO sync_schema VALUES(4);
+      CREATE TABLE notification_sounds(id TEXT PRIMARY KEY);
+      INSERT INTO notification_sounds VALUES('system'), ('external');
+      CREATE TABLE alarms(id INTEGER PRIMARY KEY AUTOINCREMENT, sound TEXT, paused INTEGER);
+      INSERT INTO alarms VALUES (10, 'external', 0);
+      CREATE TABLE alarm_routes(alarm_id INTEGER PRIMARY KEY);
+      INSERT INTO alarm_routes VALUES (10);
+      CREATE TRIGGER archive_only AFTER INSERT ON alarms BEGIN SELECT RAISE(ABORT, 'archive'); END;
+      CREATE TABLE work_timers(id INTEGER PRIMARY KEY, sound TEXT NOT NULL);
+      INSERT INTO work_timers VALUES (1, 'external');
+      CREATE TABLE area_closures(day TEXT, area_id TEXT, PRIMARY KEY(day,area_id)) WITHOUT ROWID;
+      INSERT INTO area_closures VALUES ('2026-12-20','sport');
       CREATE TABLE entries(day TEXT PRIMARY KEY, mood INTEGER, note TEXT);
-      CREATE TABLE day_drafts(day TEXT PRIMARY KEY);
+      CREATE TABLE areas(id TEXT PRIMARY KEY, fields TEXT);
+      INSERT INTO areas VALUES('sport','[{"id":"a","name":"A","unit":"","kind":"number"}]');
+      CREATE TABLE area_entries(id TEXT PRIMARY KEY, answers TEXT);
+      INSERT INTO area_entries VALUES('sport','[]');
+      CREATE TABLE day_drafts(day TEXT PRIMARY KEY, areas TEXT NOT NULL);
       CREATE TABLE attachments(
         id TEXT PRIMARY KEY, kind TEXT, duration_ms INTEGER,
         saved_day TEXT REFERENCES entries(day), draft_day TEXT REFERENCES day_drafts(day)
       );
       CREATE TABLE attachment_bytes(id TEXT PRIMARY KEY REFERENCES attachments(id), payload BLOB);
       INSERT INTO entries VALUES ('2026-12-20', 3, 'synthetic journal marker');
-      INSERT INTO day_drafts VALUES ('2026-12-20');
+      INSERT INTO day_drafts VALUES ('2026-12-20',
+        '{"sport":{"scale":"faces","note":"","walk":0,"field":"","unit":""}}');
       INSERT INTO attachments VALUES ('recording', 'voice', 1234, '2026-12-20', '2026-12-20');
       INSERT INTO attachments VALUES ('drawing', 'ink', 0, NULL, '2026-12-20');
       INSERT INTO attachment_bytes VALUES ('recording', CAST('synthetic voice marker' AS BLOB));
       INSERT INTO attachment_bytes VALUES ('drawing', CAST('synthetic ink marker' AS BLOB));
       """)
     for table in [
-      "areas", "area_entries", "tracker_settings", "tracking", "periods", "plans",
-      "plan_schedules", "plan_days", "notification_sounds", "sound_settings", "reminders",
-      "alarms", "journal_reminder", "goals", "goal_versions", "goal_rewards",
-      "notes", "note_days", "note_areas", "note_tasks", "plan_subtasks", "work_timers",
+      "tracker_settings", "tracking", "periods", "plans",
+      "plan_schedules", "plan_days", "sound_settings", "reminders", "journal_reminder",
+      "goals", "goal_versions", "goal_rewards", "notes", "note_days", "note_areas",
+      "note_tasks", "plan_subtasks",
     ] {
       exec("CREATE TABLE \(table)(id INTEGER PRIMARY KEY)")
     }
+    exec("INSERT INTO tracker_settings VALUES (1)")
 
     try expectFailure(.invalidPassword) { try backup.create(password: "short") }
     try expectFailure(.invalidPassword) { try backup.create(password: "     short     ") }
@@ -243,6 +350,10 @@ struct BackupTests {
     let marker = getxattr(folder.path, "com.apple.metadata:com_apple_backup_excludeItem", nil, 0, 0, 0)
     precondition(values.isExcludedFromBackup == true || marker > 0)
     exec("ROLLBACK")
+    let selection = try DenotiBackupImport(reading: root.appendingPathComponent(first.name))
+    try checkReplacement(backup, selection, db, exec)
+    let existingCopy = try Data(contentsOf: file)
+    precondition(existingCopy == archive)
     try expectFailure(.invalidBackup) { try backup.verify(password: "unrelated password") }
     for index in [0, 8, archive.count / 2, archive.count - 1] {
       var changed = archive
@@ -291,6 +402,10 @@ struct BackupTests {
     let protected = try Data(contentsOf: file)
     precondition(protected == second)
     try files.moveItem(at: journal, to: root.appendingPathComponent("old.sqlite"))
+    try expectFailure(.unavailable) { try selection.restore(password: passphrase, into: backup) }
+    try files.createSymbolicLink(at: journal, withDestinationURL: root.appendingPathComponent("old.sqlite"))
+    try expectFailure(.unavailable) { try selection.restore(password: passphrase, into: backup) }
+    try files.removeItem(at: journal)
     _ = try backup.verify(password: passphrase)
     let current = try backup.export(expected: stamp(backup))
     precondition(current.data == second)

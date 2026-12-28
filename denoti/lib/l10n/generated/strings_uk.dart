@@ -563,6 +563,39 @@ class StringsUk extends Strings {
   String get backupImportTooLarge => 'Файл перевищує допустимий розмір копії.';
 
   @override
+  String get backupRestore => 'Відновити щоденник…';
+
+  @override
+  String get backupRestoreConfirm => 'Замінити щоденник';
+
+  @override
+  String get backupRestoreHint =>
+      'Введи пароль цієї копії ще раз, щоб підтвердити заміну. Обмін вимкнеться на цьому пристрої. У разі помилки поточні дані збережуться.';
+
+  @override
+  String get backupRestoreProgress => 'Відновлюємо щоденник…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Щоденник відновлено. Обмін на цьому пристрої вимкнено.';
+
+  @override
+  String get backupRestoreError =>
+      'Не вдалося відновити щоденник. Поточні дані збережено.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Неправильний пароль копії. Спробуй ще раз.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Невідправлені зміни буде видалено з черги. Відновлені записи залишаться на цьому пристрої, доки ти сам не ввімкнеш обмін.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Відновлені будильники буде поставлено на паузу.';
+
+  @override
   String get start => 'Почати';
 
   @override

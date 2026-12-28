@@ -537,6 +537,35 @@ class StringsKo extends Strings {
   String get backupImportTooLarge => '파일이 백업의 최대 허용 크기를 초과했어요.';
 
   @override
+  String get backupRestore => '일기 복원…';
+
+  @override
+  String get backupRestoreConfirm => '일기 교체';
+
+  @override
+  String get backupRestoreHint =>
+      '일기 교체를 확인하려면 이 백업의 비밀번호를 다시 입력하세요. 이 기기에서 동기화가 꺼져요. 오류가 발생해도 현재 데이터는 유지돼요.';
+
+  @override
+  String get backupRestoreProgress => '일기 복원 중…';
+
+  @override
+  String get backupRestoreSuccess => '일기를 복원했어요. 이 기기에서 동기화가 꺼졌어요.';
+
+  @override
+  String get backupRestoreError => '일기를 복원하지 못했어요. 현재 데이터는 그대로 유지돼요.';
+
+  @override
+  String get backupRestorePasswordError => '백업 비밀번호가 올바르지 않아요. 다시 시도하세요.';
+
+  @override
+  String get backupRestoreWarning =>
+      '아직 보내지 않은 변경 사항은 전송 대기열에서 삭제돼요. 동기화를 다시 켤 때까지 복원한 일기는 이 기기에만 남아요.';
+
+  @override
+  String get backupRestoreAlarms => '복원된 알람은 일시 정지돼요.';
+
+  @override
   String get start => '시작하기';
 
   @override

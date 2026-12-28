@@ -569,6 +569,39 @@ class StringsDe extends Strings {
       'Die Datei überschreitet die maximale Größe für Backups.';
 
   @override
+  String get backupRestore => 'Tagebuch wiederherstellen…';
+
+  @override
+  String get backupRestoreConfirm => 'Tagebuch ersetzen';
+
+  @override
+  String get backupRestoreHint =>
+      'Gib das Passwort für dieses Backup erneut ein, um das Ersetzen zu bestätigen. Die Synchronisierung wird auf diesem Gerät deaktiviert. Bei einem Fehler bleiben deine aktuellen Daten erhalten.';
+
+  @override
+  String get backupRestoreProgress => 'Tagebuch wird wiederhergestellt…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Tagebuch wiederhergestellt. Die Synchronisierung ist auf diesem Gerät deaktiviert.';
+
+  @override
+  String get backupRestoreError =>
+      'Das Tagebuch konnte nicht wiederhergestellt werden. Deine aktuellen Daten sind erhalten geblieben.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Das Passwort für das Backup ist falsch. Versuche es erneut.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Noch nicht gesendete Änderungen werden aus der Warteschlange entfernt. Die wiederhergestellten Einträge bleiben auf diesem Gerät, bis du die Synchronisierung wieder aktivierst.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Wiederhergestellte Wecker werden pausiert.';
+
+  @override
   String get start => 'Loslegen';
 
   @override

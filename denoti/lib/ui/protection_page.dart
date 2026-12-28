@@ -5,13 +5,18 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
+import 'alarm_session.dart';
+import 'alerts.dart';
 import 'app_theme.dart';
 import 'native_services.dart';
 import 'protection.dart';
+import 'sync_editor.dart';
 
 part 'backup_import.dart';
 part 'backup_page.dart';
+part 'backup_restore.dart';
 part 'protection_form.dart';
 
 TextStyle _title(BuildContext context) => TextStyle(

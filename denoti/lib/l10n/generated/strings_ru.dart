@@ -564,6 +564,39 @@ class StringsRu extends Strings {
   String get backupImportTooLarge => 'Файл превышает допустимый размер копии.';
 
   @override
+  String get backupRestore => 'Восстановить дневник…';
+
+  @override
+  String get backupRestoreConfirm => 'Заменить дневник';
+
+  @override
+  String get backupRestoreHint =>
+      'Введи пароль этой копии ещё раз, чтобы подтвердить замену. Обмен на этом устройстве отключится. В случае ошибки текущие данные сохранятся.';
+
+  @override
+  String get backupRestoreProgress => 'Восстанавливаем дневник…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Дневник восстановлен. Обмен на этом устройстве отключён.';
+
+  @override
+  String get backupRestoreError =>
+      'Не удалось восстановить дневник. Текущие данные сохранены.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Неверный пароль копии. Попробуй ещё раз.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Неотправленные изменения будут удалены из очереди. Восстановленные записи останутся на этом устройстве, пока ты сам не включишь обмен.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Восстановленные будильники будут поставлены на паузу.';
+
+  @override
   String get start => 'Начать';
 
   @override

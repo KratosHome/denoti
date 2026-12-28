@@ -567,6 +567,39 @@ class StringsFr extends Strings {
       'Le fichier dépasse la taille maximale autorisée pour une sauvegarde.';
 
   @override
+  String get backupRestore => 'Restaurer le journal…';
+
+  @override
+  String get backupRestoreConfirm => 'Remplacer le journal';
+
+  @override
+  String get backupRestoreHint =>
+      'Saisis à nouveau le mot de passe de cette sauvegarde pour confirmer le remplacement. La synchronisation sera désactivée sur cet appareil. En cas d’erreur, tes données actuelles seront conservées.';
+
+  @override
+  String get backupRestoreProgress => 'Restauration du journal…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Journal restauré. La synchronisation est désactivée sur cet appareil.';
+
+  @override
+  String get backupRestoreError =>
+      'Impossible de restaurer le journal. Tes données actuelles ont été conservées.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Le mot de passe de la sauvegarde est incorrect. Réessaie.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Les modifications non envoyées seront retirées de la file d’attente. Les entrées restaurées resteront sur cet appareil jusqu’à ce que tu réactives la synchronisation.';
+
+  @override
+  String get backupRestoreAlarms =>
+      'Les alarmes restaurées seront mises en pause.';
+
+  @override
   String get start => 'Commencer';
 
   @override

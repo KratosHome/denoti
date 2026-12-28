@@ -525,6 +525,34 @@ class StringsZh extends Strings {
   String get backupImportTooLarge => '文件超过了备份大小上限。';
 
   @override
+  String get backupRestore => '恢复日记…';
+
+  @override
+  String get backupRestoreConfirm => '替换日记';
+
+  @override
+  String get backupRestoreHint => '请再次输入此备份的密码以确认替换。此设备将关闭同步。如果发生错误，当前数据将会保留。';
+
+  @override
+  String get backupRestoreProgress => '正在恢复日记…';
+
+  @override
+  String get backupRestoreSuccess => '日记已恢复。此设备已关闭同步。';
+
+  @override
+  String get backupRestoreError => '无法恢复日记。当前数据已保留。';
+
+  @override
+  String get backupRestorePasswordError => '备份密码不正确。请重试。';
+
+  @override
+  String get backupRestoreWarning =>
+      '尚未发送的更改将从队列中移除。恢复的日记内容只会保存在此设备上，直到你重新开启同步。';
+
+  @override
+  String get backupRestoreAlarms => '恢复的闹钟将暂停。';
+
+  @override
   String get start => '开始';
 
   @override

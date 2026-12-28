@@ -26,7 +26,8 @@ final class DenotiBackupChannel: NSObject {
   private var channel: FlutterMethodChannel?
   private var pending: FlutterResult?
   private var generation = 0
-  private var selection: (id: String, file: DenotiBackupImport)?
+  private var selection: (id: String, file: DenotiBackupImport, previewed: Bool)?
+  private var restoring = false
 
   func register(_ messenger: FlutterBinaryMessenger, host: Host) {
     self.host = host
@@ -36,14 +37,17 @@ final class DenotiBackupChannel: NSObject {
     bridge.setMethodCallHandler { [weak self] call, reply in
       let method = call.method
       let arguments = call.arguments as? [String: Any]
+      guard let self, !self.restoring else {
+        return reply(FlutterError(code: "busy", message: nil, details: nil))
+      }
       if method == "discardImport" {
-        guard let self, arguments?.count == 1, let id = arguments?["id"] as? String,
+        guard arguments?.count == 1, let id = arguments?["id"] as? String,
               self.selection?.id == id else { return reply(Self.failure(DenotiBackupError.stale)) }
         self.selection = nil
         return reply(nil)
       }
-      if ["pickImport", "previewImport", "export"].contains(method) {
-        guard let self, self.pending == nil else {
+      if ["pickImport", "previewImport", "restoreImport", "export"].contains(method) {
+        guard self.pending == nil else {
           return reply(FlutterError(code: "busy", message: nil, details: nil))
         }
         self.pending = reply
@@ -53,6 +57,11 @@ final class DenotiBackupChannel: NSObject {
         } else if method == "previewImport", arguments?.count == 2,
                   let id = arguments?["id"] as? String, let password = arguments?["password"] as? String {
           self.previewImport(id: id, password: password)
+        } else if method == "restoreImport", arguments?.count == 3,
+                  let id = arguments?["id"] as? String, let password = arguments?["password"] as? String,
+                  let confirmed = arguments?["confirmed"] as? NSNumber,
+                  CFGetTypeID(confirmed) == CFBooleanGetTypeID(), confirmed.boolValue {
+          self.restoreImport(id: id, password: password)
         } else if method == "export", arguments?.count == 1, let expected = arguments?["expected"] as? Int64 {
           self.export(expected: expected)
         } else {
@@ -172,7 +181,7 @@ final class DenotiBackupChannel: NSObject {
         switch result {
         case .success(let file):
           let id = UUID().uuidString
-          self.selection = (id, file)
+          self.selection = (id, file, false)
           self.finish(["id": id, "name": url.lastPathComponent,
                        "modified": Int64(file.modified.timeIntervalSince1970 * 1000)])
         case .failure(let error): self.finish(Self.failure(error))
@@ -183,6 +192,7 @@ final class DenotiBackupChannel: NSObject {
 
   private func previewImport(id: String, password: String) {
     guard let selection, selection.id == id else { return finish(Self.failure(DenotiBackupError.stale)) }
+    self.selection?.previewed = false
     let token = generation
     Self.queue.async {
       let result = Result { try selection.file.preview(password: password) }
@@ -192,9 +202,31 @@ final class DenotiBackupChannel: NSObject {
         guard self.selection?.id == id else { return self.finish(Self.failure(DenotiBackupError.stale)) }
         switch result {
         case .success(let counts):
-          self.selection = nil
+          self.selection?.previewed = true
           self.finish(["entries": counts.entries, "attachments": counts.attachments])
         case .failure(let error): self.finish(Self.failure(error))
+        }
+      }
+    }
+  }
+
+  private func restoreImport(id: String, password: String) {
+    guard let selection, selection.id == id, selection.previewed else {
+      return finish(Self.failure(DenotiBackupError.stale))
+    }
+    restoring = true
+    Self.queue.async {
+      let result = Result { try selection.file.restore(password: password, into: Self.archive()) }
+      DispatchQueue.main.async {
+        self.restoring = false
+        switch result {
+        case .success:
+          self.selection = nil
+          self.finish(true)
+        case .failure(DenotiBackupError.invalidPassword):
+          self.finish(Self.failure(DenotiBackupError.invalidPassword))
+        case .failure:
+          self.finish(FlutterError(code: "restoreFailed", message: nil, details: nil))
         }
       }
     }
@@ -235,7 +267,9 @@ final class DenotiBackupChannel: NSObject {
     #else
     panel?.cancel(nil)
     #endif
-    finish(nil)
+    // A confirmed transaction may already have committed. Its real outcome
+    // must reach the caller before the journal and exchange are restarted.
+    if !restoring { finish(nil) }
   }
 
   private func finish(_ value: Any?) {

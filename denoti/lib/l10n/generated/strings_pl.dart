@@ -567,6 +567,38 @@ class StringsPl extends Strings {
       'Plik przekracza dopuszczalny rozmiar kopii zapasowej.';
 
   @override
+  String get backupRestore => 'Przywróć dziennik…';
+
+  @override
+  String get backupRestoreConfirm => 'Zastąp dziennik';
+
+  @override
+  String get backupRestoreHint =>
+      'Wpisz ponownie hasło tej kopii, aby potwierdzić zastąpienie dziennika. Synchronizacja na tym urządzeniu zostanie wyłączona. W razie błędu obecne dane zostaną zachowane.';
+
+  @override
+  String get backupRestoreProgress => 'Przywracanie dziennika…';
+
+  @override
+  String get backupRestoreSuccess =>
+      'Przywrócono dziennik. Synchronizacja na tym urządzeniu jest wyłączona.';
+
+  @override
+  String get backupRestoreError =>
+      'Nie udało się przywrócić dziennika. Obecne dane zostały zachowane.';
+
+  @override
+  String get backupRestorePasswordError =>
+      'Nieprawidłowe hasło kopii zapasowej. Spróbuj ponownie.';
+
+  @override
+  String get backupRestoreWarning =>
+      'Niewysłane zmiany zostaną usunięte z kolejki. Przywrócone wpisy pozostaną na tym urządzeniu do czasu ponownego włączenia synchronizacji.';
+
+  @override
+  String get backupRestoreAlarms => 'Przywrócone budziki zostaną wstrzymane.';
+
+  @override
   String get start => 'Zacznij';
 
   @override

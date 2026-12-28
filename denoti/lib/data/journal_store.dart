@@ -108,6 +108,29 @@ class JournalStore {
 
   static JournalStore memory() => _initialize(sqlite3.openInMemory(), null);
 
+  // Install the optional v16 tables and cancellation triggers from this app,
+  // never from the selected archive. The native writer uses this same file.
+  void prepareForRestore() => _transaction(() {
+    _db.execute(_alarmCancellationSchema);
+    _ensurePlanColors();
+    _db.execute(_areaClosuresSchema);
+  });
+
+  // Set by the native transaction. Even a subsequent device enrollment must
+  // wait for the user to turn on exchange explicitly on a restored journal.
+  bool get requiresSyncOptIn =>
+      _db
+          .select(
+            "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='journal_restore_policy'",
+          )
+          .isNotEmpty &&
+      _db.select('SELECT 1 FROM journal_restore_policy WHERE id=1').isNotEmpty;
+
+  void journalRestored() {
+    _alarmRevision++;
+    _preferencesRevision.value++;
+  }
+
   static JournalStore _initialize(Database db, Directory? directory) {
     final store = JournalStore._(db, directory);
     try {

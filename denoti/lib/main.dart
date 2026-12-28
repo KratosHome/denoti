@@ -21,6 +21,7 @@ import 'ui/languages.dart';
 import 'ui/native_services.dart';
 import 'ui/protection.dart' as security;
 import 'ui/protection_gate.dart';
+import 'ui/protection_page.dart' show JournalRestoreHost;
 import 'ui/timer_commands.dart';
 import 'welcome_page.dart';
 
@@ -79,8 +80,17 @@ class _Application extends StatelessWidget {
       builder: (context, child) {
         Widget page = child!;
         if (guarded) {
-          page = ProtectionGate(loadingKey: loadingKey, child: page);
-          if (hasAppleServices) page = AlarmHost(store: store, child: page);
+          Widget protect(Widget body) =>
+              ProtectionGate(loadingKey: loadingKey, child: body);
+          page = hasAppleServices
+              ? JournalRestoreHost(
+                  store: store,
+                  builder: (restore) => AlarmHost(
+                    store: restore == null ? store : null,
+                    child: protect(restore ?? child),
+                  ),
+                )
+              : protect(page);
         }
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: palette.light

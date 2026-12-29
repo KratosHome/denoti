@@ -35,6 +35,42 @@ class Alerts(unittest.TestCase):
         self.assertEqual(self.state, {})
         self.send.assert_not_called()
 
+    def test_first_missed_pull_retries_only_once_and_rechecks_before_notifying(self):
+        retry = Mock()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            def cycle(ok):
+                monitor.run(root, lambda _: dict(backup=True, mac_backup=ok),
+                            self.send, retry_backup=retry)
+            cycle(False)
+            self.assertFalse(json.loads((root / 'status.json').read_bytes())['checks']['mac_backup'])
+            cycle(True)
+            retry.assert_called_once()
+            self.send.assert_not_called()
+            for value in (False, False, False, True):
+                cycle(value)
+            self.assertEqual(retry.call_count, 2)
+            self.assertEqual([c.args[0] for c in self.send.call_args_list], [
+                'Denoti\nНе вдалося підтвердити резервну копію сервера на Mac.',
+                'Denoti\nРезервну копію сервера на Mac підтверджено.',
+            ])
+
+    def test_no_pull_without_healthy_server_backup_or_on_unknown_check(self):
+        retry = Mock()
+        for checks in [dict(backup=False, mac_backup=False), dict(mac_backup=False),
+                       dict(backup=True), dict(backup=True, mac_backup=True)]:
+            with tempfile.TemporaryDirectory() as folder:
+                monitor.run(Path(folder), lambda _: checks, self.send, retry_backup=retry)
+        retry.assert_not_called()
+
+    def test_local_backup_message_does_not_hide_other_failures(self):
+        for _ in range(2):
+            self.check(mac_backup=False, api=False)
+        message = self.send.call_args.args[0]
+        self.assertIn('резервну копію сервера на Mac', message)
+        self.assertIn('Збій — API через HTTPS', message)
+        self.assertEqual(self.state, dict(mac_backup=monitor.SENT, api=monitor.SENT))
+
     def test_absent_signal_preserves_incident_without_duplicate_alerts(self):
         self.check(postgres=False, tls=False)
         self.check(postgres=False, tls=False)

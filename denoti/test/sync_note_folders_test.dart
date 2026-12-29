@@ -104,6 +104,44 @@ void main() {
     }
   });
 
+  for (final ranked in [false, true]) {
+    test(
+      'An offline note move discards the old folder rank even on replay (ranked: $ranked)',
+      () async {
+        final p = mac.store.createNoteFolder('P');
+        final q = mac.store.createNoteFolder('Q');
+        final z = add('Z', p), b = add('B', p);
+        add('C', q);
+        if (ranked) mac.store.orderFolderNotes(p, [b, z]);
+        await enable();
+        await mac.send(phone);
+        final remote = phone.store.notes().singleWhere((n) => n.title == 'Z');
+        phone.store.moveNoteToFolder(remote.id, q);
+        mac.store.orderFolderNotes(p, [z, b]);
+        await phone.sync.prepare();
+        await mac.sync.prepare();
+        final stale = mac.records.singleWhere(
+          (r) => r.kind == 'noteFiling' && r.values()['position'] == '0',
+        );
+        await mac.send(phone);
+        await phone.send(mac);
+        await mac.send(phone);
+        expect(
+          await phone.sync.receive(mac.id, SyncChange.uuid(), stale.bytes()),
+          isTrue,
+        );
+        for (final client in [mac, phone]) {
+          expect(client.sync.conflicts, isEmpty);
+          expect(titles(client, p), ['B']);
+          expect(titles(client, q), ['C', 'Z']);
+          expect(client.store.hasOrderedNotes(q), isFalse);
+          await client.sync.prepare();
+          expect(client.records, isEmpty);
+        }
+      },
+    );
+  }
+
   test('Parallel folder reorders keep conflicts explicit and break ties by shared ID', () async {
     final a = mac.store.createNoteFolder('A');
     final b = mac.store.createNoteFolder('B');
@@ -332,8 +370,11 @@ void main() {
     phone.store.moveNoteToFolder(received.id, null);
     mac.store.moveNoteToFolder(key, first);
     await phone.sync.prepare();
+    await mac.sync.prepare();
+    final losingMove = mac.records.singleWhere((r) => r.kind == 'noteFiling');
     await mac.send(phone);
     await phone.send(mac);
+    expect(phone.sync.conflicts.single.field, 'folder');
     final conflict = mac.sync.conflicts.single;
     expect(conflict.field, 'folder');
     expect(conflict.title, 'Edited');
@@ -343,6 +384,11 @@ void main() {
       conflict.variants.singleWhere((v) => v.value == null).operationId,
     );
     await mac.send(phone);
+    expect(
+      await phone.sync.receive(mac.id, SyncChange.uuid(), losingMove.bytes()),
+      isTrue,
+    );
+    expect(mac.sync.conflicts, isEmpty);
     expect(titles(mac, null), ['Edited']);
     expect(titles(phone, null), ['Edited']);
     expect(phone.sync.conflicts, isEmpty);

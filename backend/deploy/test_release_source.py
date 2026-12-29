@@ -4,6 +4,7 @@ import importlib.util
 import io
 import os
 from pathlib import Path
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -59,6 +60,26 @@ class Source(unittest.TestCase):
             payload = self.archive()
         with patch.object(source, '_download', lambda _repo, _sha, out: out.write(payload)):
             return source.fetch(repo, sha, self.out, self.base, self.workflow)
+
+    def test_repository_archive_passes_the_same_checks_as_the_server(self):
+        root = Path(__file__).resolve().parents[2]
+        if not (root / '.git').exists():
+            self.skipTest('Requires a Git checkout')
+        # The VPS validates the whole archive, including native app assets.
+        # Include only tracked files and preserve symlinks as archive entries.
+        paths = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).split(b'\0')
+
+        def download(_repo, _sha, out):
+            with tarfile.open(fileobj=out, mode='w:gz', compresslevel=1, dereference=False) as archive:
+                for raw in paths:
+                    if raw:
+                        name = os.fsdecode(raw)
+                        self.assertFalse((root / name).is_symlink(), f'Symlink in release: {name}')
+                        archive.add(root / name, arcname=f'{PREFIX}/{name}', recursive=False)
+
+        with patch.object(source, '_download', download):
+            result = source.fetch(REPO, SHA, self.out, root / 'backend', root / source.WORKFLOW)
+        self.assertEqual(result, source.fingerprint(self.out))
 
     def test_context_contains_only_runtime_and_hashes_by_relative_names(self):
         mask = os.umask(0o077)

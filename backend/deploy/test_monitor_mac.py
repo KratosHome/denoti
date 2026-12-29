@@ -77,7 +77,10 @@ class MacTest(unittest.TestCase):
             self.assertEqual(args[args.index('--noproxy') + 1], '*')
             body = self.body
         elif program == '/bin/launchctl':
-            if args[1] == 'print-disabled':
+            if args[1] == 'kickstart':
+                self.assertEqual(args, [program, 'kickstart', f'gui/{os.getuid()}/app.denoti.backup-pull'])
+                body = b''
+            elif args[1] == 'print-disabled':
                 body = self.disabled
             else:
                 self.assertEqual(args[1:], ['print', f'gui/{os.getuid()}/app.denoti.backup-pull'])
@@ -151,6 +154,41 @@ class MacTest(unittest.TestCase):
         for status in [b'', b'last exit code = 1', b'last exit code = 01']:
             self.status = status
             self.assertFalse(mac._backup(NOW))
+
+    def test_retry_only_for_missing_daily_archive_when_safe(self):
+        self.status = b'state = not running\nlast exit code = 0'
+        def retries():
+            return sum(call[1] == 'kickstart' for call in self.called)
+        mac.retry_backup(NOW)
+        self.today.chmod(0o644)
+        mac.retry_backup(NOW)
+        self.today.unlink()
+        self.today.symlink_to(self.yesterday)
+        mac.retry_backup(NOW)
+        self.today.unlink()
+        mac.retry_backup(NOW - 1)
+        self.disabled = b'"app.denoti.backup-pull" => disabled'
+        mac.retry_backup(NOW)
+        self.disabled = b''
+        self.yesterday.chmod(0o644)
+        mac.retry_backup(NOW)
+        self.yesterday.chmod(0o600)
+        self.status = b'state = running\nlast exit code = 0'
+        mac.retry_backup(NOW)
+        self.assertEqual(retries(), 0)
+        for code in (b'0', b'1'):
+            self.status = b'state = not running\nlast exit code = ' + code
+            mac.retry_backup(NOW)
+        self.assertEqual(retries(), 2)
+        self.fail.add('/bin/launchctl')
+        mac.retry_backup(NOW)
+        self.assertEqual(retries(), 2)
+
+    def test_native_banner_uses_one_title(self):
+        self.assertTrue(mac.notify('Denoti\nПеревірка копії'))
+        self.assertEqual(self.called[-1][-1], 'Перевірка копії')
+        self.assertTrue(mac.notify('Denoti · Тест\nПеревірка копії'))
+        self.assertIn('Тест', self.called[-1][-1])
 
     def test_notification_argument_and_timeout(self):
         message = '-e "Тест"\nquoted'

@@ -80,27 +80,42 @@ def _public(host):
     return response == b'{"status":"ok"}200'
 
 
-def _backup(now):
+def _backup(now, *, retry=False):
     base = HOME / 'Library/Application Support/DenotiBackups'
     archives = base / 'archives'
     if not _private(base, True) or not _private(archives, True):
         return False
     domain = f'gui/{os.getuid()}'
     status = _run(['/bin/launchctl', 'print', f'{domain}/{LABEL}'])
-    if not re.search(rb'(?m)^\s*last exit code = 0$', status):
+    if not retry and not re.search(rb'(?m)^\s*last exit code = 0$', status):
         return False
     disabled = _run(['/bin/launchctl', 'print-disabled', domain])
     if re.search(rb'"' + re.escape(LABEL.encode()) + rb'"\s*=>\s*(?:true|disabled|1)\b', disabled):
         return False
     utc = dt.datetime.fromtimestamp(now, dt.timezone.utc)
     # The daily 02:00 UTC copy is due on the Mac by 06:00 UTC.
-    for days in range(2 if utc.hour < 6 else 1):
-        path = archives / f'denoti-{utc.date() - dt.timedelta(days=days)}.tar.age'
-        try:
-            return _private(path)
-        except FileNotFoundError:
-            continue
+    try:
+        return _private(archives / f'denoti-{utc.date()}.tar.age')
+    except FileNotFoundError:
+        pass
+    try:
+        previous = _private(archives / f'denoti-{utc.date() - dt.timedelta(days=1)}.tar.age')
+    except FileNotFoundError:
+        return False
+    if utc.hour < 6:
+        return previous
+    # A sleeping Mac may have missed the hourly pull. Never interrupt a running one.
+    if retry and previous and re.search(rb'(?m)^\s*state = not running$', status):
+        _run(['/bin/launchctl', 'kickstart', f'{domain}/{LABEL}'])
     return False
+
+
+def retry_backup(now):
+    try:
+        _backup(now, retry=True)
+    except ERRORS:
+        # The negative result is already persisted. The next probe checks the file again.
+        pass
 
 
 def collect(target: str, host: str, now: int) -> dict[str, bool]:
@@ -120,7 +135,7 @@ def collect(target: str, host: str, now: int) -> dict[str, bool]:
 def notify(text: str) -> bool:
     script = 'on run argv\n display notification (item 1 of argv) with title "Denoti"\nend run'
     try:
-        _run(['/usr/bin/osascript', '-e', script, '--', text], timeout=10)
+        _run(['/usr/bin/osascript', '-e', script, '--', text.removeprefix('Denoti\n')], timeout=10)
         return True
     except ERRORS:
         return False

@@ -732,12 +732,15 @@ class _ExchangeData {
               if (old == null || old.values[e.key] != e.value) e.key: e.value,
         };
         if (old != null && patch.isEmpty && old.deleted == removed) continue;
-        if (kind == 'noteFolder' && values != null) {
-          // Do not introduce a null clock on unranked +88 folders. A move,
-          // however, must record the reset even if the prior rank was null.
-          if (old == null && values['position'] == null) {
+        if (values != null && _PeerFeature.noteFolders.kinds.contains(kind)) {
+          // Only +88 folders can omit the position clock. A move must
+          // record the reset even if the old folder had no manual ranks.
+          if (kind == 'noteFolder' &&
+              old == null &&
+              values['position'] == null) {
             patch.remove('position');
-          } else if (patch.containsKey('parent')) {
+          } else if (patch.containsKey('parent') ||
+              patch.containsKey('folder')) {
             patch['position'] = values['position'];
           }
         }
@@ -1436,7 +1439,8 @@ class _ExchangeData {
         except = null;
       }
     }
-    if (kind == 'noteFolder' && staleFolderRank(state)) {
+    if (_PeerFeature.noteFolders.kinds.contains(kind) &&
+        staleFolderRank(state)) {
       state = state.edit(deviceId, const {'position': null}, resolving: true);
       except = null;
     }

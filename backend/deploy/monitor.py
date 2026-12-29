@@ -21,7 +21,7 @@ LABELS = {
     'telegram': 'сповіщення Telegram',
     'monitor': 'статус VPS через SSH',
     'public': 'доступність API з Mac',
-    'mac_backup': 'копія на Mac',
+    'mac_backup': 'резервна копія сервера на Mac',
 }
 FIRST, PENDING, SENT = 1, 2, 3
 
@@ -62,10 +62,17 @@ def update(state, checks, notify, test=False):
             failed.append(key)
 
     lines = []
-    for prefix, keys in [('Збій', failed), ('Відновлено', recovered),
-                         ('Збій під час недоступності сповіщень, уже відновлено', missed)]:
-        if keys:
-            lines.append(prefix + ' — ' + ', '.join(LABELS[key] for key in keys))
+    for prefix, keys, backup_text in [
+        ('Збій', failed, 'Не вдалося підтвердити резервну копію сервера на Mac.'),
+        ('Відновлено', recovered, 'Резервну копію сервера на Mac підтверджено.'),
+        ('Збій під час недоступності сповіщень, уже відновлено', missed,
+         'Була затримка перевірки резервної копії сервера на Mac. Зараз усе гаразд.'),
+    ]:
+        if 'mac_backup' in keys:
+            lines.append(backup_text)
+        labels = [LABELS[k] for k in keys if k != 'mac_backup']
+        if labels:
+            lines.append(prefix + ' — ' + ', '.join(labels))
     if not lines:
         return True
     title = 'Denoti · Тест' if test else 'Denoti'
@@ -95,7 +102,7 @@ def simulate(notify):
         raise RuntimeError()
 
 
-def run(directory, probe, notify, server=False):
+def run(directory, probe, notify, server=False, retry_backup=None):
     with (directory / '.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         path = directory / 'state.json'
@@ -103,7 +110,8 @@ def run(directory, probe, notify, server=False):
         if not isinstance(state, dict) or any(k not in LABELS or type(v) is not int or
                                               v not in (FIRST, PENDING, SENT) for k, v in state.items()):
             raise ValueError()
-        checks = probe(int(time.time()))
+        now = int(time.time())
+        checks = probe(now)
         if server:
             import monitor_telegram as tg
             delivered = update(state, checks, notify)
@@ -112,6 +120,9 @@ def run(directory, probe, notify, server=False):
             delivered = update(state, checks, notify)
         write_json(path, state)
         write_json(directory / 'status.json', {'at': int(time.time()), 'checks': checks}, share=server)
+        if (retry_backup and checks.get('backup') and checks.get('mac_backup') is False
+                and state.get('mac_backup') == FIRST):
+            retry_backup(now)
         if not delivered and not server:
             raise RuntimeError()
 
@@ -143,7 +154,8 @@ def main(args):
         print('MAC_TEST=pass')
     elif len(args) == 3 and args[0] == 'mac':
         import monitor_mac
-        run(HERE, lambda now: monitor_mac.collect(args[1], args[2], now), monitor_mac.notify)
+        run(HERE, lambda now: monitor_mac.collect(args[1], args[2], now),
+            monitor_mac.notify, retry_backup=monitor_mac.retry_backup)
     else:
         raise ValueError()
 

@@ -11,9 +11,13 @@ void main() {
   testWidgets('Render the native launch screens', (tester) async {
     await tester.runAsync(() async {
       const ios = 'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage';
+      const mac =
+          'macos/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage';
       for (final scale in [1, 2, 3]) {
         final suffix = scale == 1 ? '' : '@${scale}x';
-        await _render('$ios$suffix.png', JournalLoadingArt.size, scale);
+        final file = '$ios$suffix.png';
+        await _render(file, JournalLoadingArt.size, scale);
+        if (scale <= 2) await File(file).copy('$mac$suffix.png');
       }
       // Android 12+ masks a 288 dp drawable to a 192 dp circle.
       await _render(

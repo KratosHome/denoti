@@ -184,7 +184,8 @@ extension _SyncNoteFolders on _ExchangeData {
   // The accepted move reset its rank in the same operation. An offline
   // reorder at the old parent has no meaning in the destination.
   bool staleFolderRank(JournalRecord record) {
-    final move = record.heads['parent']!.singleOrNull;
+    final location = record.kind == 'noteFolder' ? 'parent' : 'folder';
+    final move = record.heads[location]!.singleOrNull;
     final ranks = record.heads['position'];
     if (move == null ||
         ranks == null ||

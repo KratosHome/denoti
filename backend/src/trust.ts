@@ -104,29 +104,33 @@ export async function registerTrust(
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
     const categorySync = here?.trusted && typeof categoryHeader === 'string' && categoryAdvertisement.test(categoryHeader);
-    if (here?.trusted) {
+    if (here) {
       const device = [auth.profileId, here.id, here.publicKey] as const;
+      // A device losing trust must also withdraw its previous declarations.
+      // They cannot become visible again until it advertises as trusted.
+      const advertise = (feature: DeviceFeature, enabled: boolean) =>
+        feature.advertise(...device, here.trusted && enabled);
       const format = holidaySync ? 'holidays' : 'base';
       // Always update every advertisement. One GET can change several
       // formats, but an unchanged refresh must never trigger a reply loop.
       const changed = [
         // Persisted rules can be withdrawn on the first GET after a restart.
-        here.appRulesChanged ?? appRuleAds.advertise(...device, here.appRules),
-        accounts.advertise(...device, accountSync),
-        entries.advertise(...device, areaEntries),
-        goals.advertise(...device, goalSync),
-        reminders.advertise(...device, reminderSync),
-        alarms.advertise(...device, alarmSync),
-        counter.advertise(...device, counterSync),
-        relationships.advertise(...device, relationshipSync),
-        attachments.advertise(...device, attachmentSync),
-        noteFolders.advertise(...device, folderSync),
-        noteSort.advertise(...device, sortSync),
-        noteFolderColors.advertise(...device, colorSync),
-        preferences.advertise(...device, preferenceSync ? format : undefined),
+        here.appRulesChanged ?? advertise(appRuleAds, here.appRules),
+        advertise(accounts, accountSync),
+        advertise(entries, areaEntries),
+        advertise(goals, goalSync),
+        advertise(reminders, reminderSync),
+        advertise(alarms, alarmSync),
+        advertise(counter, counterSync),
+        advertise(relationships, relationshipSync),
+        advertise(attachments, attachmentSync),
+        advertise(noteFolders, folderSync),
+        advertise(noteSort, sortSync),
+        advertise(noteFolderColors, colorSync),
+        preferences.advertise(...device, here.trusted && preferenceSync ? format : undefined),
         categories.advertise(...device, categorySync ? categoryHeader : undefined),
       ];
-      if (changed.some(Boolean)) relay.rosterChanged(auth.profileId, auth.deviceId);
+      if (here.trusted && changed.some(Boolean)) relay.rosterChanged(auth.profileId, auth.deviceId);
     }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {

@@ -639,7 +639,70 @@ Future<void> _withPeers(
   }, _Local());
 }
 
+Future<void> _checkIdle(int count) => _withPeers(count, (net, clients) async {
+  net.rosterEvents = true;
+  final before = [for (final peer in clients) peer.api.rosterRequests];
+  for (final peer in clients) {
+    await peer.channel.enable();
+  }
+  await _until(
+    () =>
+        net.rosterRevisions.length == count &&
+        clients.indexed.every(
+          (p) => p.$2.api.rosterRequests >= before[p.$1] + 2 && p.$2.settled,
+        ),
+  );
+  // Allow presence and any post-ready work to drain before counting.
+  await Future<void>.delayed(const Duration(seconds: 1));
+  var runs = 0;
+  for (final peer in clients) {
+    peer.channel.status.addListener(() {
+      if (peer.channel.status.value.busy) runs++;
+    });
+  }
+  int requests() => clients.fold(0, (sum, p) => sum + p.api.rosterRequests);
+  final baseline = requests();
+  final upgrades = net.upgrades;
+  final watch = Stopwatch()..start();
+  await Future<void>.delayed(const Duration(minutes: 10));
+  expect(watch.elapsed.inMinutes, greaterThanOrEqualTo(10));
+  expect(runs, 0);
+  expect(requests(), baseline);
+  expect(net.upgrades, upgrades);
+  expect(net.sockets, hasLength(count));
+  expect(net.outbound, isEmpty);
+  expect(net.deliveries, isEmpty);
+  expect(net.queue, isEmpty);
+  expect(net.receipts, isEmpty);
+  expect(net.settlementAttempts, isEmpty);
+  expect(clients.every((p) => p.settled), isTrue);
+
+  // A long idle interval must not force a roster GET on the next edit.
+  clients.first.store.putArea(_reading);
+  if (count == 2) {
+    await _until(
+      () =>
+          clients.last.has('Reading') &&
+          clients.every((p) => p.settled) &&
+          net.receipts.isEmpty,
+    );
+    expect(net.changes, hasLength(1));
+    expect(net.deliveries, net.changes);
+    expect(net.queue, isEmpty);
+  } else {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(clients.single.has('Reading'), isTrue);
+    expect(net.changes, isEmpty);
+  }
+  expect(requests(), baseline);
+});
+
 void main() {
+  if (Platform.environment['DENOTI_SYNC_IDLE_TEST'] == '1') {
+    test('Ten minutes idle with and without a peer, then an edit', () async {
+      await Future.wait([_checkIdle(1), _checkIdle(2)]);
+    }, timeout: const Timeout(Duration(minutes: 12)));
+  }
   test(
     'Folder colors backfill on upgrade, survive reconnect and reset independently of sorting',
     () => _withPeers(2, (net, clients) async {
@@ -2340,6 +2403,76 @@ void main() {
       expect(net.deliveries, hasLength(11));
       expect(net.upgrades, 2);
       expect(clients.map((c) => c.api.rosterRequests), requests);
+    }),
+  );
+
+  test(
+    'Event clients recover a lost receipt and offline edits after relay restart',
+    () => _withPeers(2, (net, clients) async {
+      net.rosterEvents = true;
+      final [mac, phone] = clients;
+      bool online() => clients.every(
+        (p) => p.channel.delivery.value == DeliveryState.online && p.settled,
+      );
+      for (final peer in clients) {
+        await peer.channel.enable();
+      }
+      await _until(online);
+      net.drop = _Drop.receipt;
+      mac.store.putArea(_reading);
+      await _until(
+        () =>
+            net.drop == null &&
+            net.receipts.length == 1 &&
+            mac.channel.sync.queuedCount == 1 &&
+            phone.has('Reading'),
+      );
+      final first = net.receipts.keys.single;
+      phone.channel.pause();
+      await _until(() => !net.sockets.containsKey(phone.id));
+
+      // Restart the relay with only its durable queue and receipts intact.
+      mac.api.offline = true;
+      net.categoryVersions.clear();
+      net.attachmentConsent.clear();
+      await net.sockets[mac.id]!.close();
+      await _until(
+        () =>
+            net.sockets.isEmpty &&
+            mac.channel.delivery.value == DeliveryState.retrying,
+      );
+      mac.store.saveNote(
+        title: 'Offline edit',
+        body: 'From Mac',
+        links: const NoteLinks(),
+      );
+      mac.api.offline = false;
+      await _until(
+        () =>
+            net.cleared.contains(first.id) &&
+            net.queue.length == 1 &&
+            mac.channel.sync.queuedCount == 1,
+      );
+      expect(net.deliveries, [first.id]);
+      phone.channel.resume();
+      await _until(() => phone.store.notes().isNotEmpty && online());
+      final note = phone.store.notes().single;
+      expect(note.body, 'From Mac');
+      phone.store.saveNote(
+        id: note.id,
+        title: note.title,
+        body: 'From phone',
+        links: note.links,
+      );
+      await _until(
+        () => mac.store.notes().single.body == 'From phone' && online(),
+      );
+      expect(net.rosterRevisions, hasLength(2));
+      expect(net.deliveries, hasLength(3));
+      expect(net.deliveries.toSet(), hasLength(3));
+      expect(net.settled, unorderedEquals(net.deliveries));
+      expect(net.queue, isEmpty);
+      expect(net.receipts, isEmpty);
     }),
   );
 

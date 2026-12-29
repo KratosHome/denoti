@@ -764,6 +764,35 @@ test('holiday support extends base preferences only for trusted peers on the sam
   assert.deepEqual(await roster(2), supported());
 });
 
+test('restoring trust requires new advertisements before peers can use previous capabilities', async t => {
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
+  const owner = { id: phone.deviceId, platform: 'ios' as const, publicKey: opaque(8), trusted: true };
+  const { app, queued } = await suite(t, async () => [owner, peer].map(d => ({ ...d, appRules: false })));
+  const watcher = await queued(1, 'v1');
+  const roster = async (n: number) => {
+    const response = await app.inject({ url: '/v1/trust', headers: {
+      ...bearer(n), 'x-denoti-preferences': 'v1', 'x-denoti-holiday-preferences': 'v1',
+      'x-denoti-attachments': 'v1', 'x-denoti-note-folders': 'v1', 'x-denoti-categories': 'v1',
+    } });
+    assert.equal(response.statusCode, 200);
+    await setImmediate();
+    return response.json().devices[1];
+  };
+  const active = { ...peer, preferences: true, holidayPreferences: true,
+    attachments: true, noteFolders: true, categories: 'v1' };
+  assert.deepEqual(await roster(2), active);
+  assert.deepEqual(await roster(1), active);
+  peer.trusted = false;
+  await roster(2);
+  peer.trusted = true;
+  assert.deepEqual(await roster(1), { ...peer, preferences: false, holidayPreferences: false,
+    attachments: false, noteFolders: false });
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1)]);
+  assert.deepEqual(await roster(2), active);
+  assert.deepEqual(await roster(1), active);
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2)]);
+});
+
 test('holiday preferences and note capabilities can be advertised and withdrawn independently', async t => {
   const { app, post } = await suite(t);
   const preferences = { 'x-denoti-preferences': 'v1', 'x-denoti-holiday-preferences': 'v1' };

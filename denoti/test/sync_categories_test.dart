@@ -46,9 +46,9 @@ class _Client {
       supportsAlarms: (_) => true,
       supportsCounter: (_) => true,
       supportsRelationships: (_) => true,
-      supportsPreferences: (_) => true,
+      supportsPreferences: (_) => supportsPreferences,
       supportsHolidayPreferences: (_) => true,
-      supportsNoteFolders: (_) => true,
+      supportsNoteFolders: (_) => supportsNoteFolders,
       supportsNoteSort: (_) => true,
       supportsNoteFolderColors: (_) => true,
       supportsAttachments: (_) => true,
@@ -66,6 +66,8 @@ class _Client {
   late JournalStore store;
   late JournalSync sync;
   late _Client peer;
+  bool supportsPreferences = true;
+  bool supportsNoteFolders = true;
   String? remote;
   void Function()? onSeal;
   final packets = <_Packet>[];
@@ -542,6 +544,78 @@ void main() {
     },
   );
 
+  test('A category re-enabled before its format returns keeps only allowed changes', () async {
+    final db = persistMac();
+    mac.store.setLanguage('uk');
+    await enable();
+    await mac.send();
+    confirmDelivery(db);
+
+    mac.supportsPreferences = false;
+    await mac.sync.prepare();
+    mac.sync.setCategories({});
+    mac.store
+      ..setLanguage('pl')
+      ..save(_day, _entry);
+    await mac.sync.prepare();
+    mac.sync.setCategories({SyncCategory.preferences});
+    await mac.sync.prepare();
+    expect(mac.packets, isEmpty);
+    expect(mac.sync.pendingCount, 0);
+    expect(phone.store.language, 'uk');
+
+    mac.supportsPreferences = true;
+    await mac.sync.prepare();
+    expect(dataKinds(), ['preference']);
+    await mac.send();
+    expect(phone.store.language, 'pl');
+    expect(phone.store.readBetween(_day, _day), isEmpty);
+  });
+
+  test(
+    'A stale folder received while paused gets only its deletion on resume',
+    () async {
+      final db = persistMac();
+      final tablet = _Client()..peer = mac;
+      mac.peer = tablet;
+      phone.peer = tablet;
+      final deleted = tablet.store.createNoteFolder('Deleted');
+      tablet.store.createNoteFolder('Kept');
+      await enable();
+      await tablet.sync.enable();
+      await tablet.send();
+      tablet.peer = phone;
+      await tablet.send();
+      tablet.peer = mac;
+      mac.store.deleteNoteFolder(deleted);
+      await mac.send();
+
+      // The first direct baseline omits deletions unknown to this peer.
+      mac.peer = phone;
+      phone.peer = mac;
+      await mac.send();
+      confirmDelivery(db);
+      expect(phone.store.noteFolders(), hasLength(2));
+      mac.supportsNoteFolders = false;
+      await mac.sync.prepare();
+      await phone.send();
+      await mac.sync.prepare();
+      expect(mac.packets, isEmpty);
+      expect(mac.sync.pendingCount, 0);
+      expect(mac.store.noteFolders().single.name, 'Kept');
+
+      mac.supportsNoteFolders = true;
+      await mac.sync.prepare();
+      expect(dataKinds(), ['noteFolder']);
+      expect(
+        JournalRecord.decode(utf8.decode(mac.packets.single.$2)).deleted,
+        isTrue,
+      );
+      await mac.send();
+      expect(phone.store.noteFolders().single.name, 'Kept');
+    },
+  );
+
   test(
     'The preferences category controls holiday settings on both peers',
     () async {
@@ -707,6 +781,35 @@ void main() {
     await mac.send();
     expect(phone.store.notes(), isEmpty);
     expect(phone.sync.conflicts, isEmpty);
+  });
+
+  test('Format loss during sealing defers just the edit and lets other kinds drain', () async {
+    final db = persistMac();
+    mac.store
+      ..setLanguage('uk')
+      ..setThemeKey('matcha');
+    await enable();
+    await mac.send();
+    confirmDelivery(db);
+
+    mac.store.setLanguage('pl');
+    mac.onSeal = () => mac.supportsPreferences = false;
+    await mac.sync.prepare();
+    expect(dataKinds(), ['preference']);
+    expect(pendingIds(db), isEmpty);
+    mac.packets.clear();
+    mac.onSeal = null;
+    mac.store.save(_day, _entry);
+    await mac.send();
+    confirmDelivery(db);
+    expect(phone.store.readBetween(_day, _day), {_day: _entry});
+    expect(phone.store.language, 'uk');
+
+    mac.supportsPreferences = true;
+    await mac.sync.prepare();
+    expect(dataKinds(), ['preference']);
+    await mac.send();
+    expect(phone.store.language, 'pl');
   });
 
   test(

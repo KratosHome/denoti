@@ -197,6 +197,16 @@ class _ExchangeData {
         PRIMARY KEY(scope,peer,record_id),
         FOREIGN KEY(scope,record_id) REFERENCES sync_items(scope,record_id)
       ) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS sync_paused_kinds(
+        scope TEXT NOT NULL, peer TEXT NOT NULL, kind TEXT NOT NULL,
+        PRIMARY KEY(scope,peer,kind),
+        FOREIGN KEY(scope,peer) REFERENCES sync_targets(scope,peer) ON DELETE CASCADE
+      ) WITHOUT ROWID;
+      CREATE TEMP VIEW IF NOT EXISTS sync_ready_jobs AS
+        SELECT j.scope,j.peer,j.record_id,i.kind,i.payload,i.priority,i.local_id
+        FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
+        WHERE NOT EXISTS (SELECT 1 FROM sync_paused_kinds p
+          WHERE p.scope=j.scope AND p.peer=j.peer AND p.kind=i.kind);
       CREATE TABLE IF NOT EXISTS sync_inbox(
         scope TEXT NOT NULL, peer TEXT NOT NULL, operation TEXT NOT NULL, digest TEXT NOT NULL,
         PRIMARY KEY(scope,peer,operation)
@@ -377,7 +387,7 @@ class _ExchangeData {
   int pending([String? peer]) => !enabled
       ? 0
       : db.select(
-              'SELECT count(*) AS n FROM sync_jobs WHERE scope=?${peer == null ? '' : ' AND peer=?'}',
+              'SELECT count(*) AS n FROM sync_ready_jobs WHERE scope=?${peer == null ? '' : ' AND peer=?'}',
               [scope, ?peer],
             ).single['n']
             as int;
@@ -900,23 +910,72 @@ class _ExchangeData {
     db.execute('DELETE FROM sync_pending WHERE $_automatic', route);
   }
 
+  void retireUnsupported(String peer) {
+    owner._commit(() {
+      reconcileCategories(peer);
+      for (final feature in _PeerFeature.values) {
+        if (!feature.supported(owner, peer)) _pauseFeature(feature, peer);
+      }
+    });
+  }
+
   bool _hasTarget(_PeerFeature feature, String peer) => db.select(
     'SELECT 1 FROM ${feature.targets} WHERE scope=? AND peer=?',
     [scope, peer],
   ).isNotEmpty;
 
-  void retireUnsupported(String peer) {
-    owner._commit(() => reconcileCategories(peer));
-    for (final feature in _PeerFeature.values) {
-      if (!feature.supported(owner, peer) && _hasTarget(feature, peer)) {
-        owner._commit(() => _retire(feature, peer));
-      }
+  // Keep the initialized target so edits still coalesce by record ID across
+  // restarts. Only packets without a receipt need to become jobs again.
+  void _pauseFeature(_PeerFeature feature, String peer) {
+    if (!_hasTarget(feature, peer)) return;
+    // File support also represents explicit consent.
+    if (feature == _PeerFeature.attachments) {
+      _retire(feature, peer);
+      return;
     }
+    db.execute(
+      '''INSERT OR IGNORE INTO sync_paused_kinds(scope,peer,kind) VALUES
+         ${feature.kinds.map((kind) => "(?1,?2,'$kind')").join(',')}''',
+      [scope, peer],
+    );
+    // An older build can enqueue packets even when a pause already exists.
+    final packets =
+        '''
+      FROM sync_pending JOIN ${feature.packets} USING(sequence)
+      LEFT JOIN sync_category_records r USING(sequence)
+      WHERE $_automatic
+    ''';
+    final route = _route(peer);
+    final reset = db
+        .select(
+          '''SELECT MAX(CASE WHEN r.sequence IS NULL OR COALESCE(queued_until,attempt_until)<=?
+         THEN 1 ELSE 0 END) AS reset $packets''',
+          [DateTime.now().millisecondsSinceEpoch, ...route],
+        )
+        .single['reset'];
+    if (reset == null) return;
+    // Expired or unindexed legacy packets require a fresh family baseline.
+    if (reset == 1) {
+      _retire(feature, peer);
+      return;
+    }
+    db.execute(
+      '''INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
+         SELECT ?,device_id,r.record_id $packets''',
+      [scope, ...route],
+    );
+    _retirePackets(feature, peer: peer);
   }
+
+  void _clearPause(String peer, String kinds) => db.execute(
+    'DELETE FROM sync_paused_kinds WHERE scope=? AND peer=? AND kind IN ($kinds)',
+    [scope, peer],
+  );
 
   // Cancel just this family's pending transfers, including any staged
   // fragments, without disturbing other jobs for the same destination.
   void _retire(_PeerFeature feature, String peer) {
+    _clearPause(peer, feature.sqlKinds);
     db.execute('DELETE FROM ${feature.targets} WHERE scope=? AND peer=?', [
       scope,
       peer,
@@ -977,12 +1036,32 @@ class _ExchangeData {
       final choices = _routeChoices(peer)!;
       final active = choices['active'] as int;
       final seed = choices['seed'] as int;
+      final paused = db
+          .select(
+            'SELECT kind FROM sync_paused_kinds WHERE scope=? AND peer=?',
+            [scope, peer],
+          )
+          .map((r) => r['kind'] as String)
+          .toSet();
       final allowedKinds = <String>{'attachment'};
       final include = <String>[];
       if (first || expired) {
         include.add(
           "i.kind NOT IN (${_PeerFeature.values.map((f) => f.sqlKinds).join(',')})",
         );
+      }
+      final resumed = supported.where((f) => f.kinds.any(paused.contains));
+      if (resumed.isNotEmpty) {
+        final kinds = resumed.map((f) => f.sqlKinds).join(',');
+        // A record created and deleted during the pause may never have
+        // reached this device. Apply the same visibility rules as a seed.
+        db.execute(
+          '''DELETE FROM sync_jobs WHERE scope=?1 AND peer=?2 AND EXISTS (
+            SELECT 1 FROM sync_items i WHERE i.scope=?1 AND i.record_id=sync_jobs.record_id
+            AND i.kind IN ($kinds) AND NOT (${_canSeed('?2')}))''',
+          [scope, peer],
+        );
+        _clearPause(peer, kinds);
       }
       for (final feature in supported) {
         db.execute(
@@ -997,7 +1076,13 @@ class _ExchangeData {
       for (final category in SyncCategory._fromMask(active)) {
         for (final kind in category.kinds) {
           final feature = _PeerFeature.forKind(kind);
-          if (feature != null && !supported.contains(feature)) continue;
+          // A category can be re-enabled while its format is paused. Keep
+          // that baseline queued until the peer advertises the format again.
+          if (feature != null &&
+              !supported.contains(feature) &&
+              !paused.contains(kind)) {
+            continue;
+          }
           allowedKinds.add(kind);
           if (seed & category._bit != 0) include.add("i.kind='$kind'");
         }
@@ -1086,8 +1171,8 @@ class _ExchangeData {
         for (final feature in _PeerFeature.values) {
           if (feature.supported(owner, peer)) {
             supported.add(feature);
-          } else if (_hasTarget(feature, peer)) {
-            _retire(feature, peer);
+          } else {
+            _pauseFeature(feature, peer);
           }
         }
       }
@@ -1110,10 +1195,10 @@ class _ExchangeData {
       if (!active() || !owner._peers().contains(peer)) return;
       final jobs = db.select(
         '''
-        SELECT j.record_id,i.kind,i.payload FROM sync_jobs j JOIN sync_items i USING(scope,record_id)
-        WHERE j.scope=? AND j.peer=? AND (?=0 OR i.kind='attachment')
-        ORDER BY i.priority,
-          CASE WHEN i.kind='goalVersion' THEN i.local_id END DESC, j.record_id
+        SELECT record_id,kind,payload FROM sync_ready_jobs
+        WHERE scope=? AND peer=? AND (?=0 OR kind='attachment')
+        ORDER BY priority,
+          CASE WHEN kind='goalVersion' THEN local_id END DESC, record_id
       ''',
         [scope, peer, awaitingCategories(peer, _routeChoices(peer)) ? 1 : 0],
       );
@@ -1122,7 +1207,7 @@ class _ExchangeData {
         final flag = SyncCategory._flag(kind);
         final feature = _PeerFeature.forKind(kind);
         if (feature != null && !feature.supported(owner, peer)) {
-          owner._commit(() => _retire(feature, peer));
+          owner._commit(() => _pauseFeature(feature, peer));
           break;
         }
         final id = job['record_id'] as String;
@@ -1174,7 +1259,7 @@ class _ExchangeData {
             return;
           }
           if (feature != null && !feature.supported(owner, peer)) {
-            owner._commit(() => _retire(feature, peer));
+            owner._commit(() => _pauseFeature(feature, peer));
             return;
           }
         }
@@ -1183,9 +1268,10 @@ class _ExchangeData {
           if (!_consented()) throw StateError('Sync disabled');
           if (media && (_dirty & _bit('attachment')) != 0) _capture();
           db.execute(
-            '''DELETE FROM sync_jobs WHERE scope=? AND peer=? AND record_id=?
-            AND EXISTS(SELECT 1 FROM sync_items WHERE scope=? AND record_id=? AND payload=?)''',
-            [scope, peer, id, scope, id, payload],
+            '''DELETE FROM sync_jobs WHERE scope=?1 AND peer=?2 AND record_id=?3
+            AND EXISTS(SELECT 1 FROM sync_ready_jobs
+              WHERE scope=?1 AND peer=?2 AND record_id=?3 AND payload=?4)''',
+            [scope, peer, id, payload],
           );
           if (db.updatedRows == 0) {
             stale = true;
@@ -1396,21 +1482,24 @@ class _ExchangeData {
         // device's own state did not change during the merge. A private
         // goal is locally withdrawn, but has no tombstone to send back.
         if (old != null &&
-            (_PeerFeature.forKind(incoming.kind)?.supported(owner, peer) ??
-                true) &&
             (old.record.deleted || old.record.conflicting('deleted')) &&
             !incoming.deleted &&
             (attachment ||
                 canQueueReply(peer, SyncCategory._byKind[incoming.kind]!)) &&
             result != (attachment ? incoming.encode() : encoded) &&
             _sharesHistory(old.record, incoming)) {
-          db.execute(
-            '''
-            INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id) VALUES(?,?,?)
-          ''',
-            [scope, peer, incoming.id],
-          );
-          reply = db.updatedRows != 0;
+          final feature = _PeerFeature.forKind(incoming.kind);
+          if (feature != null && !_hasTarget(feature, peer)) {
+            // _remember made this deletion eligible for the first baseline.
+            reply = feature.supported(owner, peer);
+          } else if (!attachment ||
+              _PeerFeature.attachments.supported(owner, peer)) {
+            db.execute(
+              'INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id) VALUES(?,?,?)',
+              [scope, peer, incoming.id],
+            );
+            reply = db.updatedRows != 0;
+          }
         }
         if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer, files: files);

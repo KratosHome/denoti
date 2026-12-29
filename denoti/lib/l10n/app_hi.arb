@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "अन्य वर्कआउट",
   "healthTotal": "कुल",
   "healthPreview": "प्रीव्यू",
-  "healthKm": "किमी"
+  "healthKm": "किमी",
+  "healthStrength": "स्ट्रेंथ ट्रेनिंग",
+  "healthHiking": "हाइकिंग",
+  "healthYoga": "योग",
+  "healthHiit": "उच्च तीव्रता वाली इंटरवल ट्रेनिंग",
+  "healthElliptical": "एलिप्टिकल",
+  "healthRowing": "रोइंग",
+  "healthPilates": "पिलाटेस"
 }

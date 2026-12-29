@@ -3946,4 +3946,25 @@ class StringsNl extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Krachttraining';
+
+  @override
+  String get healthHiking => 'Hiken';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Intensieve intervaltraining';
+
+  @override
+  String get healthElliptical => 'Crosstrainer';
+
+  @override
+  String get healthRowing => 'Roeien';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

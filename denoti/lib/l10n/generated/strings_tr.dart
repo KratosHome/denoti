@@ -3897,4 +3897,25 @@ class StringsTr extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Kuvvet antrenmanı';
+
+  @override
+  String get healthHiking => 'Doğa yürüyüşü';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Yüksek yoğunluklu aralıklı antrenman';
+
+  @override
+  String get healthElliptical => 'Eliptik bisiklet';
+
+  @override
+  String get healthRowing => 'Kürek';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

@@ -1,4 +1,17 @@
-enum WorkoutKind { walking, running, cycling, swimming, other }
+enum WorkoutKind {
+  walking,
+  running,
+  cycling,
+  swimming,
+  strength,
+  hiking,
+  yoga,
+  hiit,
+  elliptical,
+  rowing,
+  pilates,
+  other,
+}
 
 final class ImportedWorkout {
   ImportedWorkout({

@@ -3877,4 +3877,25 @@ class StringsTh extends Strings {
 
   @override
   String get healthKm => 'กม.';
+
+  @override
+  String get healthStrength => 'ฝึกความแข็งแรง';
+
+  @override
+  String get healthHiking => 'เดินป่า';
+
+  @override
+  String get healthYoga => 'โยคะ';
+
+  @override
+  String get healthHiit => 'ออกกำลังกายแบบหนักสลับพัก';
+
+  @override
+  String get healthElliptical => 'เครื่องเดินวงรี';
+
+  @override
+  String get healthRowing => 'พายเรือ';
+
+  @override
+  String get healthPilates => 'พิลาทิส';
 }

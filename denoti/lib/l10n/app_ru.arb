@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "Другая тренировка",
   "healthTotal": "Всего",
   "healthPreview": "Посмотреть",
-  "healthKm": "км"
+  "healthKm": "км",
+  "healthStrength": "Силовая тренировка",
+  "healthHiking": "Пеший поход",
+  "healthYoga": "Йога",
+  "healthHiit": "Высокоинтенсивные интервалы",
+  "healthElliptical": "Эллиптический тренажёр",
+  "healthRowing": "Гребля",
+  "healthPilates": "Пилатес"
 }

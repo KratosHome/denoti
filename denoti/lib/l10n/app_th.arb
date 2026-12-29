@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "การออกกำลังกายอื่นๆ",
   "healthTotal": "รวม",
   "healthPreview": "ดูตัวอย่าง",
-  "healthKm": "กม."
+  "healthKm": "กม.",
+  "healthStrength": "ฝึกความแข็งแรง",
+  "healthHiking": "เดินป่า",
+  "healthYoga": "โยคะ",
+  "healthHiit": "ออกกำลังกายแบบหนักสลับพัก",
+  "healthElliptical": "เครื่องเดินวงรี",
+  "healthRowing": "พายเรือ",
+  "healthPilates": "พิลาทิส"
 }

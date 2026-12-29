@@ -26,6 +26,8 @@ class _HealthSettingsState extends State<_HealthSettings> {
   var _status = _HealthStatus.checking;
   SleepResult? _sleep;
   WorkoutResult? _workouts;
+  StreamSubscription<WorkoutResult>? _workoutSubscription;
+  Timer? _firstWorkoutTimeout;
   late final AppLifecycleListener _lifecycle;
   int _revision = 0;
 
@@ -46,11 +48,20 @@ class _HealthSettingsState extends State<_HealthSettings> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _clear();
     super.dispose();
+  }
+
+  void _stopWorkouts() {
+    _firstWorkoutTimeout?.cancel();
+    _firstWorkoutTimeout = null;
+    unawaited(_workoutSubscription?.cancel());
+    _workoutSubscription = null;
   }
 
   void _clear() {
     _revision++;
+    _stopWorkouts();
     _sleep = null;
     _workouts = null;
     _status = _HealthStatus.ready;
@@ -119,20 +130,41 @@ class _HealthSettingsState extends State<_HealthSettings> {
       // The prompt finished. HealthKit does not disclose read permission.
       _requested.addAll(pending);
     }
-    final (sleep, workouts) = await (
-      _selected.contains(HealthType.sleep)
-          ? _read(_access.readSleep(_day))
-          : Future<SleepResult?>.value(),
-      _selected.contains(HealthType.workouts)
-          ? _read(_access.readWorkouts(_day))
-          : Future<WorkoutResult?>.value(),
-    ).wait;
-    if (!current()) return;
-    setState(() {
-      _sleep = sleep;
-      _workouts = workouts;
-      _status = _HealthStatus.preview;
-    });
+    final waiting = {..._selected};
+    void received(HealthType type, VoidCallback update) {
+      if (!current()) return;
+      setState(() {
+        update();
+        waiting.remove(type);
+        if (waiting.isEmpty) _status = _HealthStatus.preview;
+      });
+    }
+
+    if (_selected.contains(HealthType.workouts)) {
+      void failed() {
+        if (!current()) return;
+        _stopWorkouts();
+        received(HealthType.workouts, () => _workouts = null);
+      }
+
+      // A quiet stream is expected after the first batch, even on an empty day.
+      _firstWorkoutTimeout = Timer(const Duration(seconds: 15), failed);
+      _workoutSubscription = _access
+          .watchWorkouts(_day)
+          .listen(
+            (result) => received(HealthType.workouts, () {
+              _firstWorkoutTimeout?.cancel();
+              _firstWorkoutTimeout = null;
+              _workouts = result;
+            }),
+            onError: (Object _) => failed(),
+            onDone: failed,
+          );
+    }
+    if (_selected.contains(HealthType.sleep)) {
+      final sleep = await _read(_access.readSleep(_day));
+      received(HealthType.sleep, () => _sleep = sleep);
+    }
   }
 
   Future<void> _pickDate() async {
@@ -320,11 +352,18 @@ class _HealthSettingsState extends State<_HealthSettings> {
                             for (final item in workouts.preview.needsChoice)
                               _workout(workouts, item),
                           ],
-                          if (workouts.preview.included.length > 1)
+                          if (workouts.preview.included.length > 1) ...[
                             Text(
                               '${s.healthTotal} · ${_duration(workouts.preview.activeDuration)}',
                               style: _rowTitle(context),
                             ),
+                            if (workouts.preview.walkingDuration >
+                                Duration.zero)
+                              Text(
+                                '${s.walk} · ${_duration(workouts.preview.walkingDuration)}',
+                                style: hint,
+                              ),
+                          ],
                         ],
                       ]),
                     if ((showResult && empty) ||
@@ -383,6 +422,13 @@ class _HealthSettingsState extends State<_HealthSettings> {
       WorkoutKind.running => s.healthRunning,
       WorkoutKind.cycling => s.healthCycling,
       WorkoutKind.swimming => s.healthSwimming,
+      WorkoutKind.strength => s.healthStrength,
+      WorkoutKind.hiking => s.healthHiking,
+      WorkoutKind.yoga => s.healthYoga,
+      WorkoutKind.hiit => s.healthHiit,
+      WorkoutKind.elliptical => s.healthElliptical,
+      WorkoutKind.rowing => s.healthRowing,
+      WorkoutKind.pilates => s.healthPilates,
       WorkoutKind.other => s.healthOtherWorkout,
     };
     return _measurement(

@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "Latihan lain",
   "healthTotal": "Total",
   "healthPreview": "Pratinjau",
-  "healthKm": "km"
+  "healthKm": "km",
+  "healthStrength": "Latihan kekuatan",
+  "healthHiking": "Mendaki",
+  "healthYoga": "Yoga",
+  "healthHiit": "Interval intensitas tinggi",
+  "healthElliptical": "Eliptikal",
+  "healthRowing": "Mendayung",
+  "healthPilates": "Pilates"
 }

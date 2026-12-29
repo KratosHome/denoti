@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "Diğer antrenman",
   "healthTotal": "Toplam",
   "healthPreview": "Önizle",
-  "healthKm": "km"
+  "healthKm": "km",
+  "healthStrength": "Kuvvet antrenmanı",
+  "healthHiking": "Doğa yürüyüşü",
+  "healthYoga": "Yoga",
+  "healthHiit": "Yüksek yoğunluklu aralıklı antrenman",
+  "healthElliptical": "Eliptik bisiklet",
+  "healthRowing": "Kürek",
+  "healthPilates": "Pilates"
 }

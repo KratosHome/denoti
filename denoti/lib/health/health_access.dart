@@ -28,6 +28,10 @@ class HealthAccess {
   const HealthAccess();
 
   static const channel = MethodChannel('app.denoti.journal/health');
+  static const workoutEvents = EventChannel(
+    'app.denoti.journal/health/workouts',
+  );
+  static int _nextWatch = 0;
   static final _stages = SleepStage.values.asNameMap();
   static final _kinds = WorkoutKind.values.asNameMap();
 
@@ -48,11 +52,24 @@ class HealthAccess {
   }
 
   Future<SleepResult> readSleep(DateTime day) async {
-    final rows = await _read(
-      HealthType.sleep,
-      DateTime(day.year, day.month, day.day - 1, 12),
-      DateTime(day.year, day.month, day.day, 12),
-    );
+    final start = DateTime(
+      day.year,
+      day.month,
+      day.day - 1,
+      12,
+    ).millisecondsSinceEpoch;
+    final end = DateTime(
+      day.year,
+      day.month,
+      day.day,
+      12,
+    ).millisecondsSinceEpoch;
+    final data = await channel.invokeMethod<Object?>('readSamples', {
+      'type': HealthType.sleep.name,
+      'startMs': start,
+      'endMs': end,
+    });
+    final rows = _samples(data, HealthType.sleep, start, end);
     final samples = <ImportedSleepSample>[];
     final names = <String, String>{};
     for (final row in rows) {
@@ -77,55 +94,78 @@ class HealthAccess {
     );
   }
 
-  Future<WorkoutResult> readWorkouts(DateTime day) async {
-    final rows = await _read(
-      HealthType.workouts,
-      DateTime(day.year, day.month, day.day),
-      DateTime(day.year, day.month, day.day + 1),
-    );
-    final workouts = <ImportedWorkout>[];
-    final names = <String, String>{};
-    for (final row in rows) {
-      final active = row.fields['activeMs'];
-      final distance = row.fields['distanceMeters'];
-      if (active is! int ||
-          active <= 0 ||
-          active > row.end.difference(row.start).inMilliseconds ||
-          distance != null &&
-              (distance is! num || !distance.isFinite || distance < 0)) {
-        throw PlatformException(code: 'failed');
-      }
-      workouts.add(
-        ImportedWorkout(
-          uuid: row.uuid,
-          source: row.source,
-          kind: _kinds[row.fields['kind']] ?? WorkoutKind.other,
-          start: row.start,
-          end: row.end,
-          activeDuration: Duration(milliseconds: active),
-          distanceMeters: (distance as num?)?.toDouble(),
-        ),
-      );
-      names[row.source] = row.name;
+  /// One active day at a time. Closing the preview discards the entire index.
+  Stream<WorkoutResult> watchWorkouts(DateTime day) {
+    final id = ++_nextWatch;
+    final start = DateTime(day.year, day.month, day.day).millisecondsSinceEpoch;
+    final end = DateTime(
+      day.year,
+      day.month,
+      day.day + 1,
+    ).millisecondsSinceEpoch;
+    final byId = <String, ({ImportedWorkout workout, String name})>{};
+    return workoutEvents
+        .receiveBroadcastStream({'id': id, 'startMs': start, 'endMs': end})
+        .where((event) => event is! Map || event['id'] == id)
+        .map((event) {
+          if (event is! Map<Object?, Object?>) {
+            throw PlatformException(code: 'failed');
+          }
+          if (event['error'] case final String code) {
+            throw PlatformException(code: code);
+          }
+          final deleted = event['deleted'];
+          if (deleted is! List<Object?> ||
+              deleted.any((uuid) => uuid is! String || uuid.trim().isEmpty)) {
+            throw PlatformException(code: 'failed');
+          }
+          // Validate the full update before changing any existing entries.
+          final additions = [
+            for (final row in _samples(
+              event['added'],
+              HealthType.workouts,
+              start,
+              end,
+            ))
+              (workout: _workout(row), name: row.name),
+          ];
+          for (final entry in additions) {
+            byId[entry.workout.uuid] = entry;
+          }
+          for (final uuid in deleted.cast<String>()) {
+            byId.remove(uuid.trim().toLowerCase());
+          }
+          return (
+            preview: previewWorkouts(byId.values.map((entry) => entry.workout)),
+            sourceNames: Map<String, String>.unmodifiable({
+              for (final entry in byId.values) entry.workout.source: entry.name,
+            }),
+          );
+        });
+  }
+
+  ImportedWorkout _workout(_Sample row) {
+    final active = row.fields['activeMs'];
+    final distance = row.fields['distanceMeters'];
+    if (active is! int ||
+        active <= 0 ||
+        active > row.end.difference(row.start).inMilliseconds ||
+        distance != null &&
+            (distance is! num || !distance.isFinite || distance < 0)) {
+      throw PlatformException(code: 'failed');
     }
-    return (
-      preview: previewWorkouts(workouts),
-      sourceNames: Map<String, String>.unmodifiable(names),
+    return ImportedWorkout(
+      uuid: row.uuid,
+      source: row.source,
+      kind: _kinds[row.fields['kind']] ?? WorkoutKind.other,
+      start: row.start,
+      end: row.end,
+      activeDuration: Duration(milliseconds: active),
+      distanceMeters: (distance as num?)?.toDouble(),
     );
   }
 
-  Future<List<_Sample>> _read(
-    HealthType type,
-    DateTime from,
-    DateTime until,
-  ) async {
-    final lower = from.millisecondsSinceEpoch;
-    final upper = until.millisecondsSinceEpoch;
-    final rows = await channel.invokeMethod<Object?>('readSamples', {
-      'type': type.name,
-      'startMs': lower,
-      'endMs': upper,
-    });
+  List<_Sample> _samples(Object? rows, HealthType type, int lower, int upper) {
     if (rows is! List<Object?>) throw PlatformException(code: 'failed');
 
     final samples = <_Sample>[];

@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "その他のワークアウト",
   "healthTotal": "合計",
   "healthPreview": "プレビュー",
-  "healthKm": "km"
+  "healthKm": "km",
+  "healthStrength": "筋力トレーニング",
+  "healthHiking": "ハイキング",
+  "healthYoga": "ヨガ",
+  "healthHiit": "高強度インターバルトレーニング",
+  "healthElliptical": "エリプティカル",
+  "healthRowing": "ローイング",
+  "healthPilates": "ピラティス"
 }

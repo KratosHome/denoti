@@ -3935,4 +3935,25 @@ class StringsPt extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Treino de força';
+
+  @override
+  String get healthHiking => 'Caminhada em trilha';
+
+  @override
+  String get healthYoga => 'Ioga';
+
+  @override
+  String get healthHiit => 'Intervalos de alta intensidade';
+
+  @override
+  String get healthElliptical => 'Elíptico';
+
+  @override
+  String get healthRowing => 'Remo';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

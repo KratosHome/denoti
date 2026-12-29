@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "기타 운동",
   "healthTotal": "합계",
   "healthPreview": "미리보기",
-  "healthKm": "km"
+  "healthKm": "km",
+  "healthStrength": "근력 운동",
+  "healthHiking": "하이킹",
+  "healthYoga": "요가",
+  "healthHiit": "고강도 인터벌 트레이닝",
+  "healthElliptical": "일립티컬",
+  "healthRowing": "조정",
+  "healthPilates": "필라테스"
 }

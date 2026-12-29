@@ -3899,4 +3899,25 @@ class StringsBn extends Strings {
 
   @override
   String get healthKm => 'কিমি';
+
+  @override
+  String get healthStrength => 'শক্তিবর্ধক ব্যায়াম';
+
+  @override
+  String get healthHiking => 'হাইকিং';
+
+  @override
+  String get healthYoga => 'যোগব্যায়াম';
+
+  @override
+  String get healthHiit => 'উচ্চ তীব্রতার বিরতিভিত্তিক ব্যায়াম';
+
+  @override
+  String get healthElliptical => 'এলিপটিক্যাল';
+
+  @override
+  String get healthRowing => 'রোয়িং';
+
+  @override
+  String get healthPilates => 'পিলাটিস';
 }

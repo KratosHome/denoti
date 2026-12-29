@@ -28,7 +28,27 @@ struct HealthAccessTests {
     #expect(HealthAccess.workoutKind(.running) == "running")
     #expect(HealthAccess.workoutKind(.cycling) == "cycling")
     #expect(HealthAccess.workoutKind(.swimming) == "swimming")
-    #expect(HealthAccess.workoutKind(.yoga) == "other")
+    #expect(HealthAccess.workoutKind(.hiking) == "hiking")
+    #expect(HealthAccess.workoutKind(.traditionalStrengthTraining) == "strength")
+    #expect(HealthAccess.workoutKind(.functionalStrengthTraining) == "strength")
+    #expect(HealthAccess.workoutKind(.highIntensityIntervalTraining) == "hiit")
+    #expect(HealthAccess.workoutKind(.elliptical) == "elliptical")
+    #expect(HealthAccess.workoutKind(.rowing) == "rowing")
+    #expect(HealthAccess.workoutKind(.pilates) == "pilates")
+    #expect(HealthAccess.workoutKind(.yoga) == "yoga")
+    #expect(HealthAccess.workoutKind(.other) == "other")
+  }
+
+  @Test func workoutWindowAllowsClockChangesAndRejectsInvalidBounds() {
+    func predicate(_ hours: Int64) -> NSPredicate? {
+      HealthAccess.predicate(
+        ["startMs": Int64(0), "endMs": hours * 3_600_000], options: [.strictStartDate])
+    }
+    #expect(predicate(23) != nil)
+    #expect(predicate(25) != nil)
+    #expect(predicate(0) == nil)
+    #expect(predicate(-1) == nil)
+    #expect(predicate(48) == nil)
   }
 }
 

@@ -3926,4 +3926,25 @@ class StringsId extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Latihan kekuatan';
+
+  @override
+  String get healthHiking => 'Mendaki';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Interval intensitas tinggi';
+
+  @override
+  String get healthElliptical => 'Eliptikal';
+
+  @override
+  String get healthRowing => 'Mendayung';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

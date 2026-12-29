@@ -3949,4 +3949,25 @@ class StringsEs extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Entrenamiento de fuerza';
+
+  @override
+  String get healthHiking => 'Senderismo';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Intervalos de alta intensidad';
+
+  @override
+  String get healthElliptical => 'Elíptica';
+
+  @override
+  String get healthRowing => 'Remo';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

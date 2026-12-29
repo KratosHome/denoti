@@ -50,9 +50,22 @@ void main() {
   };
   late JournalStore store;
   late Future<Object?> Function(MethodCall) respond;
+  late MockStreamHandlerEventSink changes;
+  late int watchId;
+  late List<Object>? initial;
+  int stopped = 0;
+
+  void update({
+    List<Object> added = const [],
+    List<String> deleted = const [],
+  }) {
+    changes.success({'id': watchId, 'added': added, 'deleted': deleted});
+  }
 
   setUp(() {
     calls.clear();
+    stopped = 0;
+    initial = [run];
     JournalClock.debugNow = day.add(const Duration(hours: 14));
     store = JournalStore.memory()
       ..setLanguage('uk')
@@ -60,17 +73,29 @@ void main() {
     respond = (call) async => switch (call.method) {
       'isAvailable' => true,
       'requestAccess' => null,
-      'readSamples' =>
-        (call.arguments as Map)['type'] == 'sleep' ? [sleep] : [run],
+      'readSamples' => [sleep],
       _ => throw StateError('Unexpected operation'),
     };
     messenger.setMockMethodCallHandler(HealthAccess.channel, (call) async {
       calls.add(call);
       return respond(call);
     });
+    messenger.setMockStreamHandler(
+      HealthAccess.workoutEvents,
+      MockStreamHandler.inline(
+        onListen: (args, events) {
+          calls.add(MethodCall('listen', args));
+          watchId = (args as Map)['id'] as int;
+          changes = events;
+          if (initial case final rows?) update(added: rows);
+        },
+        onCancel: (_) => stopped++,
+      ),
+    );
     addTearDown(() {
       JournalClock.debugNow = null;
       messenger.setMockMethodCallHandler(HealthAccess.channel, null);
+      messenger.setMockStreamHandler(HealthAccess.workoutEvents, null);
       store.close();
     });
   });
@@ -140,25 +165,27 @@ void main() {
     (t) async {
       await open(t);
       await t.choose(_key('health-workouts'));
-      final normal = respond;
-      respond = (call) async {
-        if (call.method != 'readSamples') return normal(call);
-        return [
-          run,
-          run,
-          {
-            ...run,
-            'uuid': 'b',
-            'source': 'test.second',
-            'sourceName': 'Second watch',
-          },
-        ];
-      };
+      initial = [
+        run,
+        run,
+        {
+          ...run,
+          'uuid': 'b',
+          'source': 'test.second',
+          'sourceName': 'Second watch',
+        },
+      ];
       await t.choose(_key('health-read'));
       expect(find.text(s.healthOverlap), findsOneWidget);
       expect(find.textContaining('Example Watch'), findsOneWidget);
       expect(find.textContaining('Second watch'), findsOneWidget);
       expect(find.textContaining(s.healthTotal), findsNothing);
+      update(deleted: ['B']);
+      await t.pumpAndSettle();
+      expect(find.text(s.healthOverlap), findsNothing);
+      expect(find.textContaining('Second watch'), findsNothing);
+      expect(find.textContaining('7,5 км'), findsOneWidget);
+      expect(calls.where((call) => call.method == 'listen'), hasLength(1));
     },
     variant: ios,
   );
@@ -231,7 +258,7 @@ void main() {
     await t.choose(_key('health-read'));
     expect(find.textContaining('7,5 км'), findsOneWidget);
     expect(find.text(s.healthCancelled), findsNothing);
-    expect(calls.last.arguments['type'], 'workouts');
+    expect(calls.last.method, 'listen');
   }, variant: ios);
 
   testWidgets('leaving a pending request never starts a read', (t) async {
@@ -302,6 +329,106 @@ void main() {
     expect(calls, hasLength(3));
   }, variant: ios);
 
+  testWidgets('workouts change without polling or duplicating walking time', (
+    t,
+  ) async {
+    initial = [];
+    await open(t);
+    await t.choose(_key('health-workouts'));
+    await t.choose(_key('health-read'));
+    expect(find.text(s.healthEmpty), findsOneWidget);
+    await t.pump(const Duration(minutes: 5));
+    expect(calls, hasLength(3));
+    expect(stopped, 0);
+    final walk = {
+      ...source,
+      'uuid': 'walk',
+      'kind': 'walking',
+      'startMs': DateTime(2026, 12, 29, 8).millisecondsSinceEpoch,
+      'endMs': DateTime(2026, 12, 29, 8, 20).millisecondsSinceEpoch,
+      'activeMs': 1200000,
+    };
+    update(added: [run, walk, walk]);
+    await t.pumpAndSettle();
+    expect(find.text('Разом · 1 год'), findsOneWidget);
+    expect(find.text('Прогулянка · 20 хв'), findsOneWidget);
+    update(
+      added: [
+        {...run, 'kind': 'strength', 'activeMs': 1800000},
+      ],
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Разом · 50 хв'), findsOneWidget);
+    expect(find.textContaining(s.healthStrength), findsOneWidget);
+    update(deleted: ['walk', 'a']);
+    await t.pumpAndSettle();
+    expect(find.text(s.healthEmpty), findsOneWidget);
+    expect(find.textContaining(s.healthTotal), findsNothing);
+    expect(calls, hasLength(3));
+    await t.choose(find.byTooltip(s.back));
+    expect(stopped, 1);
+    expect(store.readDraft(day), isNull);
+  }, variant: ios);
+
+  testWidgets('backgrounding stops workouts and discards late events', (
+    t,
+  ) async {
+    await open(t);
+    await t.choose(_key('health-workouts'));
+    await t.choose(_key('health-read'));
+    final oldId = watchId;
+    expect(find.textContaining('7,5 км'), findsOneWidget);
+    await backgroundAndResume(t);
+    expect(stopped, 1);
+    expect(calls, hasLength(3));
+    expect(find.textContaining('7,5 км'), findsNothing);
+    initial = [];
+    await t.choose(_key('health-read'));
+    expect(watchId, isNot(oldId));
+    changes.success({
+      'id': oldId,
+      'added': [run],
+      'deleted': [],
+    });
+    await t.pumpAndSettle();
+    expect(find.text(s.healthEmpty), findsOneWidget);
+    await t.choose(_key('health-workouts'));
+    expect(stopped, 2);
+  }, variant: ios);
+
+  testWidgets('workout failure drops stale totals and preserves sleep', (
+    t,
+  ) async {
+    await open(t);
+    await t.choose(_key('health-workouts'));
+    await t.choose(_key('health-sleep'));
+    await t.choose(_key('health-read'));
+    expect(find.textContaining('7,5 км'), findsOneWidget);
+    changes.success({'id': watchId, 'error': 'failed'});
+    await t.pumpAndSettle();
+    expect(find.textContaining('7,5 км'), findsNothing);
+    expect(find.textContaining('7 год 40 хв'), findsOneWidget);
+    expect(find.text(s.healthError), findsOneWidget);
+    expect(stopped, 1);
+    await t.choose(_key('health-read'));
+    expect(find.textContaining('7,5 км'), findsOneWidget);
+    expect(find.text(s.healthError), findsNothing);
+  }, variant: ios);
+
+  testWidgets('timeout only applies to the first workout batch', (t) async {
+    initial = null;
+    await open(t);
+    await t.choose(_key('health-workouts'));
+    await t.ensureVisible(_key('health-read'));
+    await t.pumpAndSettle();
+    await t.tap(_key('health-read'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 16));
+    await t.pumpAndSettle();
+    expect(find.text(s.healthError), findsOneWidget);
+    expect(stopped, 1);
+  }, variant: ios);
+
   testWidgets(
     'changing the date clears results and reads only after confirmation',
     (t) async {
@@ -315,6 +442,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.textContaining('7,5 км'), findsNothing);
       expect(calls, hasLength(3));
+      expect(stopped, 1);
       await t.choose(_key('health-read'));
       expect(
         calls.last.arguments['startMs'],

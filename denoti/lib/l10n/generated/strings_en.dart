@@ -3900,4 +3900,25 @@ class StringsEn extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Strength training';
+
+  @override
+  String get healthHiking => 'Hiking';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'High-intensity intervals';
+
+  @override
+  String get healthElliptical => 'Elliptical';
+
+  @override
+  String get healthRowing => 'Rowing';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

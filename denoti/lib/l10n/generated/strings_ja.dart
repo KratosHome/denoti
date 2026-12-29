@@ -3754,4 +3754,25 @@ class StringsJa extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => '筋力トレーニング';
+
+  @override
+  String get healthHiking => 'ハイキング';
+
+  @override
+  String get healthYoga => 'ヨガ';
+
+  @override
+  String get healthHiit => '高強度インターバルトレーニング';
+
+  @override
+  String get healthElliptical => 'エリプティカル';
+
+  @override
+  String get healthRowing => 'ローイング';
+
+  @override
+  String get healthPilates => 'ピラティス';
 }

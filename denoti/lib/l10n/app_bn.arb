@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "অন্যান্য ব্যায়াম",
   "healthTotal": "মোট",
   "healthPreview": "প্রিভিউ",
-  "healthKm": "কিমি"
+  "healthKm": "কিমি",
+  "healthStrength": "শক্তিবর্ধক ব্যায়াম",
+  "healthHiking": "হাইকিং",
+  "healthYoga": "যোগব্যায়াম",
+  "healthHiit": "উচ্চ তীব্রতার বিরতিভিত্তিক ব্যায়াম",
+  "healthElliptical": "এলিপটিক্যাল",
+  "healthRowing": "রোয়িং",
+  "healthPilates": "পিলাটিস"
 }

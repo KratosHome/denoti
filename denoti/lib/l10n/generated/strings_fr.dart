@@ -3950,4 +3950,25 @@ class StringsFr extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Musculation';
+
+  @override
+  String get healthHiking => 'Randonnée';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Intervalles à haute intensité';
+
+  @override
+  String get healthElliptical => 'Vélo elliptique';
+
+  @override
+  String get healthRowing => 'Aviron';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

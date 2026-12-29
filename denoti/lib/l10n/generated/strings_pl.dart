@@ -3925,4 +3925,25 @@ class StringsPl extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Trening siłowy';
+
+  @override
+  String get healthHiking => 'Wędrówka';
+
+  @override
+  String get healthYoga => 'Joga';
+
+  @override
+  String get healthHiit => 'Interwały o wysokiej intensywności';
+
+  @override
+  String get healthElliptical => 'Orbitrek';
+
+  @override
+  String get healthRowing => 'Wioślarstwo';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

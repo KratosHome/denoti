@@ -3761,4 +3761,25 @@ class StringsKo extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => '근력 운동';
+
+  @override
+  String get healthHiking => '하이킹';
+
+  @override
+  String get healthYoga => '요가';
+
+  @override
+  String get healthHiit => '고강도 인터벌 트레이닝';
+
+  @override
+  String get healthElliptical => '일립티컬';
+
+  @override
+  String get healthRowing => '조정';
+
+  @override
+  String get healthPilates => '필라테스';
 }

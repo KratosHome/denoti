@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "تمرين آخر",
   "healthTotal": "المجموع",
   "healthPreview": "معاينة",
-  "healthKm": "كم"
+  "healthKm": "كم",
+  "healthStrength": "تمارين القوة",
+  "healthHiking": "المشي الجبلي",
+  "healthYoga": "اليوغا",
+  "healthHiit": "تمارين متقطعة عالية الشدة",
+  "healthElliptical": "الجهاز البيضاوي",
+  "healthRowing": "التجديف",
+  "healthPilates": "البيلاتس"
 }

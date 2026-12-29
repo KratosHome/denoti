@@ -3715,4 +3715,25 @@ class StringsZh extends Strings {
 
   @override
   String get healthKm => '公里';
+
+  @override
+  String get healthStrength => '力量训练';
+
+  @override
+  String get healthHiking => '徒步';
+
+  @override
+  String get healthYoga => '瑜伽';
+
+  @override
+  String get healthHiit => '高强度间歇训练';
+
+  @override
+  String get healthElliptical => '椭圆机';
+
+  @override
+  String get healthRowing => '划船';
+
+  @override
+  String get healthPilates => '普拉提';
 }

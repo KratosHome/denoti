@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "Inny trening",
   "healthTotal": "Łącznie",
   "healthPreview": "Podgląd",
-  "healthKm": "km"
+  "healthKm": "km",
+  "healthStrength": "Trening siłowy",
+  "healthHiking": "Wędrówka",
+  "healthYoga": "Joga",
+  "healthHiit": "Interwały o wysokiej intensywności",
+  "healthElliptical": "Orbitrek",
+  "healthRowing": "Wioślarstwo",
+  "healthPilates": "Pilates"
 }

@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "Bài tập khác",
   "healthTotal": "Tổng cộng",
   "healthPreview": "Xem trước",
-  "healthKm": "km"
+  "healthKm": "km",
+  "healthStrength": "Tập sức mạnh",
+  "healthHiking": "Đi bộ đường dài",
+  "healthYoga": "Yoga",
+  "healthHiit": "Tập ngắt quãng cường độ cao",
+  "healthElliptical": "Máy tập elip",
+  "healthRowing": "Chèo thuyền",
+  "healthPilates": "Pilates"
 }

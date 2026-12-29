@@ -7383,6 +7383,48 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'km'**
   String get healthKm;
+
+  /// No description provided for @healthStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength training'**
+  String get healthStrength;
+
+  /// No description provided for @healthHiking.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiking'**
+  String get healthHiking;
+
+  /// No description provided for @healthYoga.
+  ///
+  /// In en, this message translates to:
+  /// **'Yoga'**
+  String get healthYoga;
+
+  /// No description provided for @healthHiit.
+  ///
+  /// In en, this message translates to:
+  /// **'High-intensity intervals'**
+  String get healthHiit;
+
+  /// No description provided for @healthElliptical.
+  ///
+  /// In en, this message translates to:
+  /// **'Elliptical'**
+  String get healthElliptical;
+
+  /// No description provided for @healthRowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Rowing'**
+  String get healthRowing;
+
+  /// No description provided for @healthPilates.
+  ///
+  /// In en, this message translates to:
+  /// **'Pilates'**
+  String get healthPilates;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

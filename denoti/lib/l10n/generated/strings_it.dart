@@ -3947,4 +3947,25 @@ class StringsIt extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Allenamento della forza';
+
+  @override
+  String get healthHiking => 'Escursionismo';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Intervalli ad alta intensità';
+
+  @override
+  String get healthElliptical => 'Ellittica';
+
+  @override
+  String get healthRowing => 'Canottaggio';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

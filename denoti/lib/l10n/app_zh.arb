@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "其他体能训练",
   "healthTotal": "总计",
   "healthPreview": "预览",
-  "healthKm": "公里"
+  "healthKm": "公里",
+  "healthStrength": "力量训练",
+  "healthHiking": "徒步",
+  "healthYoga": "瑜伽",
+  "healthHiit": "高强度间歇训练",
+  "healthElliptical": "椭圆机",
+  "healthRowing": "划船",
+  "healthPilates": "普拉提"
 }

@@ -3955,4 +3955,25 @@ class StringsDe extends Strings {
 
   @override
   String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Krafttraining';
+
+  @override
+  String get healthHiking => 'Wandern';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Hochintensives Intervalltraining';
+
+  @override
+  String get healthElliptical => 'Crosstrainer';
+
+  @override
+  String get healthRowing => 'Rudern';
+
+  @override
+  String get healthPilates => 'Pilates';
 }

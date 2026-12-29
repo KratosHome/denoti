@@ -2,8 +2,13 @@ import Flutter
 import HealthKit
 import UIKit
 
-final class HealthAccess {
+final class HealthAccess: NSObject, FlutterStreamHandler {
   private lazy var store = HKHealthStore()
+  private var workoutQuery: HKAnchoredObjectQuery?
+
+  private static var available: Bool {
+    UIDevice.current.userInterfaceIdiom == .phone && HKHealthStore.isHealthDataAvailable()
+  }
 
   static func register(_ messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "app.denoti.journal/health", binaryMessenger: messenger)
@@ -11,6 +16,12 @@ final class HealthAccess {
     channel.setMethodCallHandler { call, result in
       access.handle(call, result)
     }
+    let workouts = FlutterEventChannel(
+      name: "app.denoti.journal/health/workouts", binaryMessenger: messenger)
+    workouts.setStreamHandler(access)
+    NotificationCenter.default.addObserver(
+      access, selector: #selector(stopWorkouts),
+      name: UIApplication.didEnterBackgroundNotification, object: nil)
   }
 
   private static func error(_ code: String) -> FlutterError {
@@ -34,9 +45,8 @@ final class HealthAccess {
   }
 
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
-    let available = UIDevice.current.userInterfaceIdiom == .phone && HKHealthStore.isHealthDataAvailable()
-    if call.method == "isAvailable" { return result(available) }
-    guard available else { return result(Self.error("unavailable")) }
+    if call.method == "isAvailable" { return result(Self.available) }
+    guard Self.available else { return result(Self.error("unavailable")) }
     let args = call.arguments as? [String: Any]
     switch call.method {
     case "requestAccess":
@@ -55,15 +65,10 @@ final class HealthAccess {
         }
       }
     case "readSamples":
-      guard let name = args?["type"] as? String, let type = Self.sampleType(name),
-            let start = args?["startMs"] as? Int64, let end = args?["endMs"] as? Int64,
-            start < end, Double(end) - Double(start) <= 26 * 3_600_000 else {
+      guard args?["type"] as? String == "sleep", let type = Self.sampleType("sleep"),
+            let predicate = Self.predicate(args, options: []) else {
         return result(Self.error("invalidArguments"))
       }
-      let lower = Date(timeIntervalSince1970: Double(start) / 1000)
-      let upper = Date(timeIntervalSince1970: Double(end) / 1000)
-      let predicate = HKQuery.predicateForSamples(
-        withStart: lower, end: upper, options: name == "workouts" ? [.strictStartDate] : [])
       let order = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
       let query = HKSampleQuery(
         sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [order]
@@ -79,6 +84,66 @@ final class HealthAccess {
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+
+  static func predicate(_ args: [String: Any]?, options: HKQueryOptions) -> NSPredicate? {
+    guard let start = args?["startMs"] as? Int64, let end = args?["endMs"] as? Int64,
+          start < end, Double(end) - Double(start) <= 26 * 3_600_000 else { return nil }
+    return HKQuery.predicateForSamples(
+      withStart: Date(timeIntervalSince1970: Double(start) / 1000),
+      end: Date(timeIntervalSince1970: Double(end) / 1000), options: options)
+  }
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    stopWorkouts()
+    guard let args = arguments as? [String: Any], let id = args["id"] as? Int64,
+          let predicate = Self.predicate(args, options: [.strictStartDate]) else {
+      events(Self.error("invalidArguments"))
+      return nil
+    }
+    guard Self.available, UIApplication.shared.applicationState != .background else {
+      events(["id": id, "error": "unavailable"])
+      return nil
+    }
+    // HealthKit owns the cursor for this date only. Reopening starts with a fresh day.
+    let receive: (HKAnchoredObjectQuery, [HKSample]?, [HKDeletedObject]?, HKQueryAnchor?, Error?) -> Void = {
+      [weak self] query, samples, deleted, _, error in
+      DispatchQueue.main.async {
+        guard let self, self.workoutQuery === query else { return }
+        guard error == nil, let samples, let deleted else {
+          self.stopWorkouts()
+          events(["id": id, "error": Self.failure(error).code])
+          return
+        }
+        events([
+          "id": id,
+          "added": samples.compactMap(Self.row),
+          "deleted": deleted.map { $0.uuid.uuidString },
+        ])
+      }
+    }
+    let query = HKAnchoredObjectQuery(
+      type: HKObjectType.workoutType(), predicate: predicate, anchor: nil,
+      limit: HKObjectQueryNoLimit, resultsHandler: receive)
+    query.updateHandler = receive
+    workoutQuery = query
+    store.execute(query)
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    stopWorkouts()
+    return nil
+  }
+
+  @objc private func stopWorkouts() {
+    guard let query = workoutQuery else { return }
+    workoutQuery = nil
+    store.stop(query)
+  }
+
+  deinit {
+    stopWorkouts()
   }
 
   static func row(_ sample: HKSample) -> [String: Any]? {
@@ -131,6 +196,13 @@ final class HealthAccess {
     case .running: return "running"
     case .cycling: return "cycling"
     case .swimming: return "swimming"
+    case .traditionalStrengthTraining, .functionalStrengthTraining: return "strength"
+    case .hiking: return "hiking"
+    case .yoga: return "yoga"
+    case .highIntensityIntervalTraining: return "hiit"
+    case .elliptical: return "elliptical"
+    case .rowing: return "rowing"
+    case .pilates: return "pilates"
     default: return "other"
     }
   }

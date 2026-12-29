@@ -3910,4 +3910,25 @@ class StringsHi extends Strings {
 
   @override
   String get healthKm => 'किमी';
+
+  @override
+  String get healthStrength => 'स्ट्रेंथ ट्रेनिंग';
+
+  @override
+  String get healthHiking => 'हाइकिंग';
+
+  @override
+  String get healthYoga => 'योग';
+
+  @override
+  String get healthHiit => 'उच्च तीव्रता वाली इंटरवल ट्रेनिंग';
+
+  @override
+  String get healthElliptical => 'एलिप्टिकल';
+
+  @override
+  String get healthRowing => 'रोइंग';
+
+  @override
+  String get healthPilates => 'पिलाटेस';
 }

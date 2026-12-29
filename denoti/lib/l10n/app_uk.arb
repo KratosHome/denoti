@@ -1208,5 +1208,12 @@
   "healthOtherWorkout": "Інше тренування",
   "healthTotal": "Разом",
   "healthPreview": "Переглянути",
-  "healthKm": "км"
+  "healthKm": "км",
+  "healthStrength": "Силове тренування",
+  "healthHiking": "Піший похід",
+  "healthYoga": "Йога",
+  "healthHiit": "Високоінтенсивні інтервали",
+  "healthElliptical": "Еліптичний тренажер",
+  "healthRowing": "Веслування",
+  "healthPilates": "Пілатес"
 }

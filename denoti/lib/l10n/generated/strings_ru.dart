@@ -3915,4 +3915,25 @@ class StringsRu extends Strings {
 
   @override
   String get healthKm => 'км';
+
+  @override
+  String get healthStrength => 'Силовая тренировка';
+
+  @override
+  String get healthHiking => 'Пеший поход';
+
+  @override
+  String get healthYoga => 'Йога';
+
+  @override
+  String get healthHiit => 'Высокоинтенсивные интервалы';
+
+  @override
+  String get healthElliptical => 'Эллиптический тренажёр';
+
+  @override
+  String get healthRowing => 'Гребля';
+
+  @override
+  String get healthPilates => 'Пилатес';
 }

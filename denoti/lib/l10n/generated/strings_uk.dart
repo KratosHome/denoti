@@ -3901,4 +3901,25 @@ class StringsUk extends Strings {
 
   @override
   String get healthKm => 'км';
+
+  @override
+  String get healthStrength => 'Силове тренування';
+
+  @override
+  String get healthHiking => 'Піший похід';
+
+  @override
+  String get healthYoga => 'Йога';
+
+  @override
+  String get healthHiit => 'Високоінтенсивні інтервали';
+
+  @override
+  String get healthElliptical => 'Еліптичний тренажер';
+
+  @override
+  String get healthRowing => 'Веслування';
+
+  @override
+  String get healthPilates => 'Пілатес';
 }

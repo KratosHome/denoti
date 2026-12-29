@@ -3869,4 +3869,25 @@ class StringsAr extends Strings {
 
   @override
   String get healthKm => 'كم';
+
+  @override
+  String get healthStrength => 'تمارين القوة';
+
+  @override
+  String get healthHiking => 'المشي الجبلي';
+
+  @override
+  String get healthYoga => 'اليوغا';
+
+  @override
+  String get healthHiit => 'تمارين متقطعة عالية الشدة';
+
+  @override
+  String get healthElliptical => 'الجهاز البيضاوي';
+
+  @override
+  String get healthRowing => 'التجديف';
+
+  @override
+  String get healthPilates => 'البيلاتس';
 }

@@ -8,6 +8,7 @@ void main() {
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   const channel = MethodChannel('app.denoti.journal/health');
+  const workoutsChannel = EventChannel('app.denoti.journal/health/workouts');
   const health = HealthAccess();
   final day = DateTime(2026, 3, 29, 16, 30);
   final midnight = DateTime(2026, 3, 29).millisecondsSinceEpoch;
@@ -36,9 +37,26 @@ void main() {
     });
   }
 
+  void mockWorkouts(void Function(int, MockStreamHandlerEventSink) send) {
+    messenger.setMockStreamHandler(
+      workoutsChannel,
+      MockStreamHandler.inline(
+        onListen: (args, events) {
+          calls.add(MethodCall('listen', args));
+          send((args as Map)['id'] as int, events);
+        },
+      ),
+    );
+  }
+
+  void snapshot(Object? added) => mockWorkouts((id, events) {
+    events.success({'id': id, 'added': added, 'deleted': []});
+  });
+
   setUp(() {
     calls.clear();
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    addTearDown(() => messenger.setMockStreamHandler(workoutsChannel, null));
   });
 
   test(
@@ -118,33 +136,23 @@ void main() {
   test(
     'workout starts use a half-open local day with no clipping at midnight',
     () async {
-      mock(
-        (_) => [
-          {...run, 'uuid': 'previous', 'startMs': midnight - 1},
-          run,
-          {
-            ...run,
-            'uuid': 'late',
-            'startMs': next - 60000,
-            'endMs': next + 1740000,
-            'kind': 'futureSport',
-            'distanceMeters': 2300,
-          },
-          {
-            ...run,
-            'uuid': 'tomorrow',
-            'startMs': next,
-            'endMs': next + 1800000,
-          },
-        ],
-      );
-      final result = await health.readWorkouts(day);
-      expect(calls.single.method, 'readSamples');
-      expect(calls.single.arguments, {
-        'type': 'workouts',
-        'startMs': midnight,
-        'endMs': next,
-      });
+      snapshot([
+        {...run, 'uuid': 'previous', 'startMs': midnight - 1},
+        run,
+        {
+          ...run,
+          'uuid': 'late',
+          'startMs': next - 60000,
+          'endMs': next + 1740000,
+          'kind': 'futureSport',
+          'distanceMeters': 2300,
+        },
+        {...run, 'uuid': 'tomorrow', 'startMs': next, 'endMs': next + 1800000},
+      ]);
+      final result = await health.watchWorkouts(day).first;
+      expect(calls.single.method, 'listen');
+      expect(calls.single.arguments['startMs'], midnight);
+      expect(calls.single.arguments['endMs'], next);
       expect(result.sourceNames, {'app.watch': 'My Watch'});
       final workouts = result.preview.included;
       expect(workouts.map((w) => w.uuid), ['uid', 'late']);
@@ -161,15 +169,17 @@ void main() {
   test(
     'empty reads do not imply denial, block another type, or reuse old data',
     () async {
-      mock(
-        (call) => (call.arguments as Map)['type'] == 'workouts' ? [run] : [],
-      );
+      mock((_) => []);
+      snapshot([run]);
       final sleep = await health.readSleep(day);
       expect(sleep.previews, isEmpty);
       expect(sleep.sourceNames, isEmpty);
-      expect((await health.readWorkouts(day)).preview.included, hasLength(1));
-      mock((_) => []);
-      final nextRead = await health.readWorkouts(day);
+      expect(
+        (await health.watchWorkouts(day).first).preview.included,
+        hasLength(1),
+      );
+      snapshot([]);
+      final nextRead = await health.watchWorkouts(day).first;
       expect(nextRead.preview.included, isEmpty);
       expect(nextRead.sourceNames, isEmpty);
     },
@@ -184,8 +194,8 @@ void main() {
     expect(calls.single.method, 'requestAccess');
     mock((_) => throw PlatformException(code: 'unavailable'));
     await expectLater(health.readSleep(day), withCode('unavailable'));
-    mock((_) => throw PlatformException(code: 'failed'));
-    await expectLater(health.readWorkouts(day), withCode('failed'));
+    mockWorkouts((id, events) => events.success({'id': id, 'error': 'failed'}));
+    await expectLater(health.watchWorkouts(day).first, withCode('failed'));
   });
 
   test(
@@ -202,9 +212,102 @@ void main() {
           {...run, 'distanceMeters': -1},
         ],
       ]) {
-        mock((_) => response);
-        await expectLater(health.readWorkouts(day), withCode('failed'));
+        snapshot(response);
+        await expectLater(health.watchWorkouts(day).first, withCode('failed'));
       }
+    },
+  );
+
+  test(
+    'incremental batches replace, deduplicate and remove affected workouts',
+    () async {
+      final other = {
+        ...run,
+        'uuid': 'other',
+        'source': 'garmin',
+        'sourceName': 'Connect',
+      };
+      final walk = {
+        ...run,
+        'uuid': 'walk',
+        'kind': 'walking',
+        'startMs': midnight + 1800000,
+        'endMs': midnight + 3000000,
+        'activeMs': 1200000,
+      };
+      mockWorkouts((id, events) {
+        void send(List<Object> added, List<String> deleted) =>
+            events.success({'id': id, 'added': added, 'deleted': deleted});
+        send([run, walk], []);
+        send([
+          {...run, 'uuid': 'UID', 'activeMs': 900000},
+          walk,
+        ], []);
+        send([other], []);
+        send([], ['UID', 'uid']);
+        send(
+          [
+            {...run, 'uuid': 'new', 'kind': 'hiking'},
+          ],
+          ['other'],
+        );
+        send([], ['new', 'WALK', 'missing']);
+      });
+      final snapshots = await health.watchWorkouts(day).take(6).toList();
+      expect(snapshots.map((s) => s.preview.activeDuration.inMinutes), [
+        45,
+        35,
+        20,
+        45,
+        45,
+        0,
+      ]);
+      expect(snapshots[2].preview.needsChoice, hasLength(2));
+      expect(snapshots[3].preview.needsChoice, isEmpty);
+      expect(snapshots[3].sourceNames['garmin'], 'Connect');
+      expect(snapshots[4].sourceNames, {'app.watch': 'My Watch'});
+      expect(snapshots[4].preview.included.first.kind, WorkoutKind.hiking);
+      expect(snapshots[4].preview.walkingDuration.inMinutes, 20);
+      expect(snapshots.last.sourceNames, isEmpty);
+      expect(snapshots.last.preview.included, isEmpty);
+    },
+  );
+
+  test(
+    'stale sessions and broken batches never modify the current snapshot',
+    () async {
+      mockWorkouts((id, events) {
+        events.success({
+          'id': id - 1,
+          'added': [run],
+          'deleted': [],
+        });
+        events.success({'id': id, 'added': [], 'deleted': []});
+        events.success({
+          'id': id,
+          'added': [
+            run,
+            {...run, 'activeMs': -1},
+          ],
+          'deleted': [],
+        });
+        events.success({
+          'id': id,
+          'added': [run],
+          'deleted': [' '],
+        });
+        events.success({'id': id, 'added': [], 'deleted': []});
+        events.endOfStream();
+      });
+      final failures = <String>[];
+      final results = await health.watchWorkouts(day).handleError((
+        Object error,
+      ) {
+        failures.add((error as PlatformException).code);
+      }).toList();
+      expect(failures, ['failed', 'failed']);
+      expect(results, hasLength(2));
+      expect(results.every((r) => r.preview.included.isEmpty), isTrue);
     },
   );
 }

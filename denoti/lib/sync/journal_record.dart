@@ -63,6 +63,22 @@ const _invalid = FormatException('Invalid journal record');
 final _uuid = RegExp(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
 bool isJournalId(String id) => _uuid.hasMatch(id);
 
+// End of the four-digit calendar years used by the journal (exclusive).
+const _noteTimeLimitMs = 253402300800000;
+
+// v2 readers require exactly four items per field revision. UUIDv7 keeps the
+// author's time inside the encrypted revision, separate from relay packet IDs.
+// The 12-bit fraction of a millisecond preserves all 1,000 microsecond values.
+String _noteRevisionId(int micros) {
+  final random = SyncChange.uuid();
+  if (micros < 0 || micros >= _noteTimeLimitMs * 1000) return random;
+  final millis = (micros ~/ 1000).toRadixString(16).padLeft(12, '0');
+  final fraction = (micros % 1000 * 4096 ~/ 1000)
+      .toRadixString(16)
+      .padLeft(3, '0');
+  return '${millis.substring(0, 8)}-${millis.substring(8)}-7$fraction${random.substring(18)}';
+}
+
 String journalDigest(List<int> bytes) =>
     base64Url.encode(const DartSha256().hashSync(bytes).bytes);
 
@@ -85,6 +101,20 @@ final class FieldRevision {
   final String device;
   final Map<String, int> clock;
   final String? value;
+
+  int? get noteEditMicros {
+    if (id[14] != '7' || !'89ab'.contains(id[19])) return null;
+    final millis = int.parse(
+      id.substring(0, 8) + id.substring(9, 13),
+      radix: 16,
+    );
+    final fraction = int.parse(id.substring(15, 18), radix: 16);
+    final us = (fraction * 1000 + 4095) ~/ 4096;
+    if (millis >= _noteTimeLimitMs || us * 4096 ~/ 1000 != fraction) {
+      return null;
+    }
+    return millis * 1000 + us;
+  }
 
   List<Object?> toJson() => [id, device, clock, value];
 
@@ -242,9 +272,16 @@ final class JournalRecord {
     JournalFields patch, {
     bool deleted = false,
     bool resolving = false,
+    int? noteEditMicros,
   }) {
     final result = {...heads};
-    final operation = SyncChange.uuid();
+    final operation =
+        kind == 'note' &&
+            (patch.containsKey('title') || patch.containsKey('body'))
+        ? _noteRevisionId(
+            noteEditMicros ?? DateTime.now().microsecondsSinceEpoch,
+          )
+        : SyncChange.uuid();
     for (final e in {...patch, 'deleted': deleted ? '1' : '0'}.entries) {
       final before = heads[e.key] ?? const <FieldRevision>[];
       final ambiguous =

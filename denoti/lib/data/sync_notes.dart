@@ -93,14 +93,19 @@ List<Object?> _decodeLinks(String? value) {
 
 // Only a small change set crosses isolates. A missing or stale result always
 // falls back to the ordinary transactional comparison, including deletions.
-typedef _NoteDelta = ({Map<String, JournalFields> notes, Set<String> ids});
+typedef _NoteDelta = ({
+  Map<String, JournalFields> notes,
+  Map<String, int> editTimes,
+  Set<String> ids,
+});
 
 Future<_NoteDelta?> _scanNoteArchive(String path, String scope) async {
   try {
     return await Isolate.run(() {
       final db = sqlite3.open(path, mode: OpenMode.readOnly);
       try {
-        final notes = _noteProjections(db, scope);
+        final editTimes = <String, int>{};
+        final notes = _noteProjections(db, scope, editTimes);
         final removed = <String>{};
         for (final row in db.select(
           "SELECT local_id,projection FROM sync_items WHERE scope=? AND kind='note' AND removed=0 AND local_id IS NOT NULL",
@@ -112,10 +117,15 @@ Future<_NoteDelta?> _scanNoteArchive(String path, String scope) async {
             removed.add(id);
           } else if (jsonEncode(current) == row['projection']) {
             notes.remove(id);
+            editTimes.remove(id);
           }
         }
         if (notes.length + removed.length > 64) return null;
-        return (notes: notes, ids: {...notes.keys, ...removed});
+        return (
+          notes: notes,
+          editTimes: editTimes,
+          ids: {...notes.keys, ...removed},
+        );
       } finally {
         db.close();
       }
@@ -129,8 +139,12 @@ Future<_NoteDelta?> _scanNoteArchive(String path, String scope) async {
 
 // Project stored calendar keys directly. Hydrating editor models here
 // would parse every linked day into local time just to format it again.
-Map<String, JournalFields> _noteProjections(Database db, String scope) {
-  final notes = db.select('SELECT id,title,body,pinned FROM notes');
+Map<String, JournalFields> _noteProjections(
+  Database db,
+  String scope,
+  Map<String, int> editTimes,
+) {
+  final notes = db.select('SELECT id,title,body,pinned,updated_at FROM notes');
   if (notes.isEmpty) return {};
 
   final days = <int, List<String>>{};
@@ -167,6 +181,8 @@ Map<String, JournalFields> _noteProjections(Database db, String scope) {
   final result = <String, JournalFields>{};
   for (final row in notes) {
     final id = row['id'] as int;
+    // Keep the projection unchanged so upgrading does not resend the archive.
+    editTimes['$id'] = row['updated_at'] as int;
     result['$id'] = {
       'title': row['title'] as String,
       'body': row['body'] as String,
@@ -177,6 +193,37 @@ Map<String, JournalFields> _noteProjections(Database db, String scope) {
     };
   }
   return result;
+}
+
+// Vector clocks already selected the content. Only date the visible versions,
+// including equal concurrent edits and independently merged title/body edits.
+int? _noteEditTime(
+  JournalRecord state,
+  _StoredItem? old,
+  JournalFields fields,
+) {
+  int? latest;
+  var newText = old == null || old.deleted;
+  for (final field in const ['title', 'body']) {
+    final previous = old?.record.heads[field];
+    var dated = false;
+    for (final revision in state.heads[field]!) {
+      if (revision.value != fields[field]) continue;
+      final stamp = revision.noteEditMicros;
+      if (stamp == null) continue;
+      dated = true;
+      if (latest == null || stamp > latest) latest = stamp;
+      if (previous == null || !previous.any((v) => v.id == revision.id)) {
+        newText = true;
+      }
+    }
+    // An older client changed this field. Never borrow an unrelated time
+    // from the other field or roll it back on a later pin/link update.
+    if (!dated && old != null && fields[field] != old.values[field]) {
+      return null;
+    }
+  }
+  return newText ? latest : null;
 }
 
 extension _SyncNotes on _ExchangeData {
@@ -341,7 +388,13 @@ extension _SyncNotes on _ExchangeData {
     _apply(next, current);
   }
 
-  String applyNote(String? localId, Map<String, String?> fields, bool deleted) {
+  String applyNote(
+    JournalRecord state,
+    _StoredItem? old,
+    JournalFields fields,
+    bool deleted,
+  ) {
+    final localId = old?.local;
     final id = localId == null ? null : int.parse(localId);
     final title = _noteText(fields['title']);
     final body = _noteText(fields['body']);
@@ -403,11 +456,12 @@ extension _SyncNotes on _ExchangeData {
         for (final item in tasks.entries) [item.value, item.key.$2],
       ]);
     }
+    final editedAt = _noteEditTime(state, old, fields);
     db.execute(
       '''
-      INSERT INTO notes(id,title,body,pinned,updated_at) VALUES(?,?,?,?,?)
+      INSERT INTO notes(id,title,body,pinned,updated_at) VALUES(?1,?2,?3,?4,COALESCE(?5,?6))
       ON CONFLICT(id) DO UPDATE SET title=excluded.title, body=excluded.body, pinned=excluded.pinned,
-        updated_at=CASE WHEN notes.title <> excluded.title OR notes.body <> excluded.body
+        updated_at=CASE WHEN ?5 IS NOT NULL OR notes.title <> excluded.title OR notes.body <> excluded.body
           THEN excluded.updated_at ELSE notes.updated_at END
     ''',
       [
@@ -415,7 +469,8 @@ extension _SyncNotes on _ExchangeData {
         title,
         body,
         pinned == '1' ? 1 : 0,
-        DateTime.now().microsecondsSinceEpoch,
+        editedAt,
+        editedAt == null ? DateTime.now().microsecondsSinceEpoch : null,
       ],
     );
     final key = id ?? db.lastInsertRowId;

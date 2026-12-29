@@ -96,6 +96,73 @@ void main() {
       .previewNote(client.sync.conflicts.singleWhere((v) => v.field == field))!;
 
   test(
+    'Legacy snapshots stay readable without a timestamp-only rewrite',
+    () async {
+      await enable();
+      final record = SyncChange.uuid();
+      final v4 = SyncChange.uuid();
+      final legacy = JournalRecord(record, 'note', {
+        for (final field in const {
+          'title': 'Old',
+          'body': 'Body',
+          'pinned': '0',
+          'areas': '[]',
+          'tasks': '[]',
+          'days': '[]',
+          'deleted': '0',
+        }.entries)
+          field.key: [
+            FieldRevision(v4, _phone, {_phone: 1}, field.value),
+          ],
+      });
+      Future<void> receive(JournalRecord note) async {
+        expect(
+          await mac.sync.receive(_phone, SyncChange.uuid(), note.bytes()),
+          isTrue,
+        );
+      }
+
+      await receive(legacy);
+      final initial = mac.store.notes().single;
+      expect(initial.title, 'Old');
+      await mac.sync.prepare();
+      expect(mac.changes, isEmpty);
+      final pinned = legacy.edit(_phone, {'pinned': '1'});
+      await receive(pinned);
+      expect(mac.store.notes().single.updatedAt, initial.updatedAt);
+
+      final editedAt = DateTime.utc(2021, 1, 2).microsecondsSinceEpoch + 123987;
+      final titled = pinned.edit(_phone, {
+        'title': 'New',
+      }, noteEditMicros: editedAt);
+      await receive(titled);
+      expect(
+        mac.store.notes().single.updatedAt.microsecondsSinceEpoch,
+        editedAt,
+      );
+
+      // A later edit from +99 has a v4 body and an unchanged, dated title.
+      final id = SyncChange.uuid();
+      final body = JournalRecord(record, 'note', {
+        ...titled.heads,
+        'body': [
+          FieldRevision(id, _phone, {_phone: 2}, 'Older app'),
+        ],
+        'deleted': [
+          FieldRevision(id, _phone, {_phone: 4}, '0'),
+        ],
+      });
+      await receive(body);
+      final after = mac.store.notes().single;
+      expect(after.body, 'Older app');
+      expect(after.updatedAt.microsecondsSinceEpoch, isNot(editedAt));
+      await receive(body.edit(_phone, {'pinned': '0'}));
+      expect(mac.store.notes().single.updatedAt, after.updatedAt);
+      expect(mac.sync.conflicts, isEmpty);
+    },
+  );
+
+  test(
     'Manual merge changes only the reviewed field and survives replay',
     () async {
       await editBoth(titles: true, links: NoteLinks(days: [day]));
@@ -115,6 +182,10 @@ void main() {
       }
       await mac.sync.mergeNote(preview(mac, 'title'), 'Merged');
       await mac.send(phone, replay: true);
+      expect(
+        phone.store.notes().single.updatedAt,
+        mac.store.notes().single.updatedAt,
+      );
       for (final client in [phone, mac]) {
         expect(client.sync.conflicts, isEmpty);
         final note = client.store.notes().single;
@@ -164,6 +235,10 @@ void main() {
       await phone.send(mac, replay: true);
       await mac.send(phone, replay: true);
       await phone.send(mac, replay: true);
+      expect(
+        {for (final n in phone.store.notes()) n.title: n.updatedAt},
+        {for (final n in mac.store.notes()) n.title: n.updatedAt},
+      );
       for (final client in [phone, mac]) {
         expect(client.sync.conflicts, isEmpty);
         final notes = client.store.notes();
@@ -395,6 +470,10 @@ void main() {
       expect(packets.singleWhere((p) => p.deleted).id, original['Note 1']);
       final edited = packets.singleWhere((p) => p.id == original['Note 0']);
       expect(edited.values()['body'], 'Offline');
+      expect(
+        edited.heads['body']!.single.noteEditMicros,
+        store.noteById(notes.first.id)!.updatedAt.microsecondsSinceEpoch,
+      );
       expect(edited.values()['days'], '["2026-12-20","2026-12-21"]');
       expect(packets.any((p) => p.values()['title'] == 'New'), isTrue);
       packets.clear();
@@ -728,23 +807,27 @@ void main() {
     );
     await phone.send(mac);
     final copy = mac.store.notes().single;
-    phone.store.saveNote(
+    final title = phone.store.saveNote(
       id: initial.id,
       title: 'After',
       body: initial.body,
       links: initial.links,
     );
-    mac.store.saveNote(
+    final body = mac.store.saveNote(
       id: copy.id,
       title: copy.title,
       body: '**Edited**',
       links: copy.links,
     );
     await mac.sync.prepare();
-    await phone.send(mac);
-    await mac.send(phone);
+    await phone.send(mac, replay: true);
+    await mac.send(phone, replay: true);
+    final expected = title.updatedAt.isAfter(body.updatedAt)
+        ? title.updatedAt
+        : body.updatedAt;
     for (final client in [phone, mac]) {
       final note = client.store.notes().single;
+      expect(note.updatedAt, expected);
       expect(note.title, 'After');
       expect(note.body, '**Edited**');
       expect(client.sync.conflicts, isEmpty);

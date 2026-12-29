@@ -420,12 +420,14 @@ extension NoteStore on JournalStore {
           _writeFiling(key, initialFolderId, null);
         }
       } else {
-        _db.execute('UPDATE notes SET title=?,body=?,updated_at=? WHERE id=?', [
-          title,
-          body,
-          stamp,
-          id,
-        ]);
+        _db.execute(
+          '''
+          UPDATE notes SET title=?1,body=?2,
+            updated_at=CASE WHEN title<>?1 OR body<>?2 THEN ?3 ELSE updated_at END
+          WHERE id=?4
+          ''',
+          [title, body, stamp, id],
+        );
         if (_db.updatedRows == 0) throw StateError('Note no longer exists');
         key = id;
       }

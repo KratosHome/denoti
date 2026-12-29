@@ -22,6 +22,27 @@ void main() {
     {},
   ).edit(a, {'day': '2026-12-20', 'note': 'saved', 'mood': '4'});
 
+  test('Note revisions preserve every microsecond in a v2 snapshot', () {
+    final base = DateTime.utc(2026, 12, 29).microsecondsSinceEpoch;
+    final note = JournalRecord(SyncChange.uuid(), 'note', {}).edit(a, {
+      'title': 'Title',
+      'body': 'Before',
+      'pinned': '0',
+      'days': '[]',
+      'areas': '[]',
+      'tasks': '[]',
+    }, noteEditMicros: base);
+    for (var us = 0; us < 1000; us++) {
+      final next = note.edit(b, {'body': 'After'}, noteEditMicros: base + us);
+      final received = JournalRecord.decode(next.encode());
+      expect(received.heads['title']!.single.noteEditMicros, base);
+      expect(received.heads['body']!.single.noteEditMicros, base + us);
+    }
+    final pin = note.edit(b, {'pinned': '1'});
+    expect(pin.heads['pinned']!.single.noteEditMicros, isNull);
+    expect(saved().heads['note']!.single.noteEditMicros, isNull);
+  });
+
   test(
     'Causal delivery is idempotent and order independent on three replicas',
     () {

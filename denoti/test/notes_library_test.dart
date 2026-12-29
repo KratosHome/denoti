@@ -4,6 +4,7 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 Finder _key(String name) => find.byKey(ValueKey(name));
 final _today = DateUtils.dateOnly(DateTime.now());
@@ -51,6 +52,39 @@ extension on WidgetTester {
 }
 
 void main() {
+  for (final (width, order) in [
+    (1080.0, ['A', 'B', 'C']),
+    (390.0, ['C', 'B', 'A']),
+    (430.0, ['A', 'C', 'B']),
+  ]) {
+    testWidgets('Edit-time ties ignore local insertion order $order', (
+      t,
+    ) async {
+      final root = Directory.systemTemp.createTempSync('notes-time-');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final store = JournalStore.open(root);
+      addTearDown(store.close);
+      for (final body in order) {
+        store.saveNote(title: 'Звіт', body: body, links: const NoteLinks());
+      }
+      final db = sqlite3.open('${root.path}/denoti.sqlite');
+      addTearDown(db.close);
+      // A and B share the exact same edit time. C is one microsecond newer.
+      db.execute("UPDATE notes SET updated_at = ? + (body = 'C')", [
+        DateTime.utc(2026, 12, 29).microsecondsSinceEpoch,
+      ]);
+      await t.open(store, width: width);
+      await t.go('notes-tab-all');
+      double y(String body) => t.getTopLeft(find.text(body)).dy;
+      expect(y('C'), lessThan(y('A')));
+      expect(y('A'), lessThan(y('B')));
+      await t.go('notes-sort');
+      await t.go('sort-oldest');
+      expect(y('A'), lessThan(y('B')));
+      expect(y('B'), lessThan(y('C')));
+    });
+  }
+
   testWidgets('Folders opens first. A direct drag saves the displayed order', (
     t,
   ) async {

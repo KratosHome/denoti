@@ -639,6 +639,8 @@ class _ExchangeData {
         : _lookup(row['record_id'] as String) ?? (throw _badSnapshot);
 
     var withdrewGoals = false;
+    final noteDelta = snapshot == null ? null : delta;
+    final noteTimes = noteDelta?.editTimes ?? <String, int>{};
     final inheritedAlerts = <String>{};
     final inheritedRelationships = <String>{};
     for (final kind in _watchedTables.keys) {
@@ -658,9 +660,7 @@ class _ExchangeData {
         'area' => _readAreas(),
         'plan' => readPlans(),
         'subtask' => readSubtasks(),
-        'note' =>
-          (snapshot == null ? null : delta?.notes) ??
-              _noteProjections(db, scope),
+        'note' => noteDelta?.notes ?? _noteProjections(db, scope, noteTimes),
         'day' => readDays(),
         'timer' => readTimers(),
         'areaFields' => readAreaFields(),
@@ -830,6 +830,7 @@ class _ExchangeData {
           patch,
           deleted: removed,
           resolving: removed && _folderDependent(kind),
+          noteEditMicros: kind == 'note' ? noteTimes[key] : null,
         );
         if (kind == 'plan' && old != null) {
           rememberPlanBase(old.record, state);
@@ -1653,7 +1654,7 @@ class _ExchangeData {
             _PeerFeature.relationships.supported(owner, except),
       ),
       'subtask' => applySubtask(key, values, removed),
-      'note' => applyNote(key, values, removed),
+      'note' => applyNote(state, old, values, removed),
       'noteFolder' => applyNoteFolder(state.id, values, removed),
       'noteFiling' => applyNoteFiling(values, removed),
       'noteSort' => applyNoteSort(values, removed),

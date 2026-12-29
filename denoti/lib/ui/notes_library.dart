@@ -253,10 +253,8 @@ class _NotesLibrary {
       };
       if (cmp != 0) return cmp;
       if (a.note == null || b.note == null) return a.key.compareTo(b.key);
-      if (mode == NoteSort.name || mode == NoteSort.reverseName) {
-        return compareNoteTies(a.note!, b.note!);
-      }
-      return b.note!.id.compareTo(a.note!.id);
+      // Local row IDs reflect delivery order, even for identical edit times.
+      return compareNoteTies(a.note!, b.note!);
     });
     return items;
   }

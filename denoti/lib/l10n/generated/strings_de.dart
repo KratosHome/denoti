@@ -1772,6 +1772,301 @@ class StringsDe extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Standard';
+
+  @override
+  String get themeHoliday => 'Feiertage';
+
+  @override
+  String themeBase(String name) {
+    return 'Standarddesign · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Design an Feiertagen wechseln';
+
+  @override
+  String get holidayHint => '7 Tage vor bis 7 Tage nach dem Feiertag';
+
+  @override
+  String get holidayCalendar => 'Feiertagskalender';
+
+  @override
+  String get holidayAutomatic => 'Automatisch';
+
+  @override
+  String get holidayInternational => 'Internationale Feiertage';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Geräteregion · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'Die App-Sprache bleibt unverändert';
+
+  @override
+  String get holidayRegionSearch => 'Land oder Region';
+
+  @override
+  String get holidayRegions => 'Länder und Regionen';
+
+  @override
+  String get holidayNow => 'Aktuell';
+
+  @override
+  String get holidayUpNext => 'Nächstes Design';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'Ab $date – $name';
+  }
+
+  @override
+  String get holidayPreview => 'Vorschau';
+
+  @override
+  String get holidayPreviewAction => 'Design ansehen';
+
+  @override
+  String get holidayPreviewTitle => 'Designvorschau';
+
+  @override
+  String get holidayBrowse => 'Alle Feiertage';
+
+  @override
+  String get holidayCatalog => 'Feiertagsdesigns';
+
+  @override
+  String get holidayPreviewHint =>
+      'Die Vorschau ändert das Standarddesign nicht';
+
+  @override
+  String get holidaySearch => 'Name des Feiertags';
+
+  @override
+  String get holidayEndPreview => 'Vorschau beenden';
+
+  @override
+  String get holidayDisable => 'Feiertagsdesigns deaktivieren';
+
+  @override
+  String get holidayEmpty => 'Noch keine Feiertagsdesigns';
+
+  @override
+  String get holidayEmptyHint =>
+      'Sobald die ersten Designs verfügbar sind, kannst du hier den automatischen Wechsel aktivieren.';
+
+  @override
+  String get holidayBackToStandard => 'Zu den Standarddesigns';
+
+  @override
+  String get holidayNoResults => 'Keine Treffer';
+
+  @override
+  String get holidayNoUpcoming => 'Kein Wechsel geplant';
+
+  @override
+  String get holidayLocalHint => 'Designs und Kalender sind hier gespeichert';
+
+  @override
+  String get holidaySharedHint =>
+      'Designs und Feiertagskalender werden zwischen kompatiblen Geräten synchronisiert';
+
+  @override
+  String get holidayChristmas => 'Weihnachten';
+
+  @override
+  String get holidayEaster => 'Ostern';
+
+  @override
+  String get holidayValentinesDay => 'Valentinstag';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
+  String get holidayLabourDay => 'Tag der Arbeit';
+
+  @override
+  String get holidayPolandConstitution => 'Polnischer Verfassungstag';
+
+  @override
+  String get holidayVyshyvanka => 'Tag der Wyschywanka';
+
+  @override
+  String get holidayUkraineConstitution => 'Verfassungstag der Ukraine';
+
+  @override
+  String get holidayUkraineIndependence => 'Unabhängigkeitstag der Ukraine';
+
+  @override
+  String get holidaySaintNicholas => 'Nikolaustag';
+
+  @override
+  String get holidaySpringFestival => 'Frühlingsfest';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
+  String get holidayEidAlFitr => 'Fest des Fastenbrechens';
+
+  @override
+  String get holidayEidAlAdha => 'Opferfest';
+
+  @override
+  String get holidayDiwali => 'Diwali';
+
+  @override
+  String get holidayHoli => 'Holi';
+
+  @override
+  String get holidayThanksgiving => 'Thanksgiving';
+
+  @override
+  String get holidayCanadaDay => 'Kanada-Tag';
+
+  @override
+  String get holidayUsIndependence => 'Unabhängigkeitstag der USA';
+
+  @override
+  String get holidayQuebecNationalDay => 'Nationalfeiertag Québecs';
+
+  @override
+  String get holidayBastilleDay => 'Französischer Nationalfeiertag';
+
+  @override
+  String get holidayKingsDay => 'Königstag';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Belgischer Nationalfeiertag';
+
+  @override
+  String get holidayGermanUnity => 'Tag der Deutschen Einheit';
+
+  @override
+  String get holidayPolandIndependence => 'Polnischer Unabhängigkeitstag';
+
+  @override
+  String get holidayItalyRepublic => 'Tag der Italienischen Republik';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
+  String get holidayThreeKings => 'Heilige Drei Könige';
+
+  @override
+  String get holidaySpainNationalDay => 'Spanischer Nationalfeiertag';
+
+  @override
+  String get holidayPortugalFreedom => 'Tag der Freiheit';
+
+  @override
+  String get holidayPortugalDay => 'Portugal-Tag';
+
+  @override
+  String get holidayBrazilCarnival => 'Karneval in Brasilien';
+
+  @override
+  String get holidayBrazilIndependence => 'Unabhängigkeitstag Brasiliens';
+
+  @override
+  String get holidayMexicoIndependence => 'Unabhängigkeitstag Mexikos';
+
+  @override
+  String get holidayDayOfTheDead => 'Tag der Toten';
+
+  @override
+  String get holidayLanternFestival => 'Laternenfest';
+
+  @override
+  String get holidayDragonBoat => 'Drachenbootfest';
+
+  @override
+  String get holidayMidAutumn => 'Mondfest';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
+  String get holidayGreeneryDay => 'Tag des Grüns';
+
+  @override
+  String get holidayChildrensDay => 'Kindertag';
+
+  @override
+  String get holidayMarineDay => 'Tag des Meeres';
+
+  @override
+  String get holidayMountainDay => 'Tag der Berge';
+
+  @override
+  String get holidayHangulDay => 'Hangeul-Tag';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Unabhängigkeitstag Vietnams';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
+  String get holidayIndiaRepublic => 'Tag der Republik Indien';
+
+  @override
+  String get holidayIndiaIndependence => 'Unabhängigkeitstag Indiens';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Bengalisches Neujahr';
+
+  @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesakh';
+
+  @override
+  String get holidayIndonesiaIndependence => 'Unabhängigkeitstag Indonesiens';
+
+  @override
+  String get holidayBangladeshIndependence => 'Unabhängigkeitstag Bangladeschs';
+
+  @override
+  String get holidayUaeUnion => 'Tag der Union der VAE';
+
+  @override
+  String get holidayShamElNessim => 'Scham el-Nessim';
+
+  @override
+  String get holidayTurkeyChildren =>
+      'Tag der nationalen Souveränität und des Kindes';
+
+  @override
+  String get holidayTurkeyRepublic => 'Tag der Republik Türkei';
+
+  @override
+  String get holidaySaintDavid => 'Tag des heiligen David';
+
+  @override
+  String get holidaySaintGeorge => 'Georgstag';
+
+  @override
+  String get holidayWomensDay => 'Internationaler Frauentag';
+
+  @override
   String get language => 'Sprache';
 
   @override

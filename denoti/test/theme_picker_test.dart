@@ -1,9 +1,18 @@
+import 'package:denoti/data/holiday_catalog.dart';
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings.dart';
+import 'package:denoti/main.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
+import 'package:denoti/ui/holiday_themes.dart';
+import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/theme_picker.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/holiday_examples.dart';
 
 Finder _key(String name) => find.byKey(ValueKey(name));
 Finder _tile(AppTheme theme) => _key('theme-${theme.name}');
@@ -75,6 +84,302 @@ void main() {
       )..addFont(rootBundle.load('assets/$font.ttf'))).load();
     }
   });
+
+  testWidgets(
+    'Previewing other holidays preserves Christmas and the saved base theme',
+    (t) async {
+      JournalClock.debugNow = DateTime(2026, 12, 25);
+      addTearDown(() => JournalClock.debugNow = null);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(390, 844);
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory()
+        ..markStarted()
+        ..setLanguage('uk')
+        ..setThemeKey('matcha');
+      addTearDown(store.close);
+      await t.pumpWidget(Denoti(store: store));
+      await t.pumpAndSettle();
+      final day = _key('day-theme');
+      AppPalette palette() => t.element(day).palette;
+      Future<void> tap(String name) async {
+        final target = _key(name);
+        await Scrollable.ensureVisible(t.element(target), alignment: .5);
+        await t.pumpAndSettle();
+        expect(target.hitTestable(), findsOneWidget, reason: name);
+        await t.tap(target);
+        await t.pumpAndSettle();
+      }
+
+      expect(palette(), AppTheme.matcha);
+      expect(store.holidayThemesEnabled, isNull);
+      await tap('day-theme');
+      expect(_tile(AppTheme.shchedryk), findsOneWidget);
+      await tap('theme-tab-holidays');
+      expect(_key('holiday-feature-christmas'), findsOneWidget);
+      await tap('holiday-enabled');
+      expect(palette(), same(holidayPalettes[Holiday.christmas]));
+      for (final (holiday, title) in const [
+        (Holiday.valentinesDay, 'День закоханих'),
+        (Holiday.easter, 'Великдень'),
+        (Holiday.halloween, 'Гелловін'),
+        (Holiday.vyshyvanka, 'День вишиванки'),
+        (Holiday.ukraineConstitution, 'День Конституції України'),
+        (Holiday.ukraineIndependence, 'День Незалежності України'),
+        (Holiday.saintNicholas, 'День святого Миколая'),
+        (Holiday.springFestival, 'Свято весни'),
+        (Holiday.seollal, 'Соллаль'),
+        (Holiday.tet, 'Тет'),
+        (Holiday.songkran, 'Сонгкран'),
+        (Holiday.eidAlFitr, 'Ід аль-Фітр'),
+        (Holiday.eidAlAdha, 'Ід аль-Адха'),
+        (Holiday.diwali, 'Дівалі'),
+        (Holiday.holi, 'Холі'),
+        (Holiday.thanksgiving, 'День подяки'),
+        (Holiday.canadaDay, 'День Канади'),
+        (Holiday.usIndependence, 'День незалежності США'),
+        (Holiday.quebecNationalDay, 'Національне свято Квебеку'),
+        (Holiday.bastilleDay, 'Національне свято Франції'),
+        (Holiday.kingsDay, 'День короля'),
+        (Holiday.belgiumNationalDay, 'Національне свято Бельгії'),
+        (Holiday.germanUnity, 'День німецької єдності'),
+        (Holiday.polandConstitution, 'День Конституції Польщі'),
+        (Holiday.polandIndependence, 'День незалежності Польщі'),
+        (Holiday.italyRepublic, 'День Республіки в Італії'),
+        (Holiday.ferragosto, 'Феррагосто'),
+        (Holiday.threeKings, 'День трьох королів'),
+        (Holiday.spainNationalDay, 'Національне свято Іспанії'),
+        (Holiday.portugalFreedom, 'День свободи'),
+        (Holiday.portugalDay, 'День Португалії'),
+        (Holiday.brazilCarnival, 'Карнавал у Бразилії'),
+        (Holiday.brazilIndependence, 'День незалежності Бразилії'),
+        (Holiday.mexicoIndependence, 'День незалежності Мексики'),
+        (Holiday.dayOfTheDead, 'День мертвих'),
+        (Holiday.lanternFestival, 'Свято ліхтарів'),
+        (Holiday.dragonBoat, 'Свято човнів-драконів'),
+        (Holiday.midAutumn, 'Свято середини осені'),
+        (Holiday.chuseok, 'Чхусок'),
+        (Holiday.greeneryDay, 'День зелені'),
+        (Holiday.childrensDay, 'День дітей'),
+        (Holiday.marineDay, 'День моря'),
+        (Holiday.mountainDay, 'День гір'),
+        (Holiday.hangulDay, 'День хангиля'),
+        (Holiday.tetTrungThu, 'Tết Trung Thu'),
+        (Holiday.vietnamIndependence, 'День незалежності В’єтнаму'),
+        (Holiday.loyKrathong, 'Лой Кратонг'),
+        (Holiday.indiaRepublic, 'День Республіки Індії'),
+        (Holiday.indiaIndependence, 'День незалежності Індії'),
+        (Holiday.durgaPuja, 'Дурґа-пуджа'),
+        (Holiday.bengaliNewYear, 'Бенгальський Новий рік'),
+        (Holiday.nyepi, 'Ньєпі'),
+        (Holiday.waisak, 'Весак'),
+        (Holiday.indonesiaIndependence, 'День незалежності Індонезії'),
+        (Holiday.bangladeshIndependence, 'День незалежності Бангладеш'),
+        (Holiday.uaeUnion, 'День Союзу ОАЕ'),
+        (Holiday.shamElNessim, 'Шам-ель-Нессім'),
+        (Holiday.turkeyChildren, 'День національного суверенітету й дітей'),
+        (Holiday.turkeyRepublic, 'День Республіки Туреччини'),
+        (Holiday.saintDavid, 'День святого Давида'),
+        (Holiday.saintGeorge, 'День святого Георгія'),
+        (Holiday.womensDay, 'Міжнародний жіночий день'),
+        (Holiday.labourDay, 'День праці'),
+      ]) {
+        await tap('holiday-browse');
+        expect(find.text(title), findsOneWidget);
+        expect(find.text('Різдво'), findsOneWidget);
+        final preview = 'holiday-preview-${holiday.name}';
+        final ink = t.widget<Ink>(
+          find.descendant(of: _key(preview), matching: find.byType(Ink)),
+        );
+        final image = (ink.decoration! as BoxDecoration).image!.image;
+        expect(image, isA<ResizeImage>());
+        final thumbnail = image as ResizeImage;
+        expect(thumbnail.width, lessThanOrEqualTo(256));
+        expect(
+          thumbnail.imageProvider,
+          AssetImage(holidayPalettes[holiday]!.headerAsset),
+        );
+        await tap(preview);
+        expect(palette(), same(holidayPalettes[holiday]));
+        expect(store.holidayThemesEnabled, isTrue);
+        expect(store.themeKey, 'matcha');
+        await tap('holiday-end-preview');
+        expect(palette(), same(holidayPalettes[Holiday.christmas]));
+        await tap('day-theme');
+        await tap('theme-tab-holidays');
+      }
+      await tap('holiday-enabled');
+      expect(palette(), AppTheme.matcha);
+      expect(store.holidayThemesEnabled, isFalse);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  for (final (holiday, lang, word) in const [
+    (Holiday.ukraineIndependence, 'uk', 'Незалежності'),
+    (Holiday.usIndependence, 'uk', 'незалежності'),
+    (Holiday.usIndependence, 'en', 'Independence'),
+    (Holiday.usIndependence, 'fr', 'l’indépendance'),
+    (Holiday.usIndependence, 'nl', 'Onafhankelijkheidsdag'),
+    (Holiday.usIndependence, 'de', 'Unabhängigkeitstag'),
+    (Holiday.thanksgiving, 'it', 'Ringraziamento'),
+    (Holiday.bastilleDay, 'fr', 'nationale'),
+    (Holiday.kingsDay, 'nl', 'Koningsdag'),
+    (Holiday.belgiumNationalDay, 'de', 'Nationalfeiertag'),
+    (Holiday.germanUnity, 'uk', 'німецької'),
+    (Holiday.polandConstitution, 'pl', 'Konstytucji'),
+    (Holiday.polandIndependence, 'pl', 'Niepodległości'),
+    (Holiday.italyRepublic, 'it', 'Repubblica'),
+    (Holiday.ferragosto, 'it', 'Ferragosto'),
+    (Holiday.threeKings, 'es', 'Reyes'),
+    (Holiday.spainNationalDay, 'es', 'Nacional'),
+    (Holiday.portugalFreedom, 'pt', 'Liberdade'),
+    (Holiday.portugalDay, 'pt', 'Portugal'),
+    (Holiday.brazilCarnival, 'pt', 'Carnaval'),
+    (Holiday.brazilIndependence, 'pt', 'Independência'),
+    (Holiday.mexicoIndependence, 'es', 'Independencia'),
+    (Holiday.dayOfTheDead, 'es', 'Muertos'),
+    (Holiday.lanternFestival, 'zh', '元宵节'),
+    (Holiday.dragonBoat, 'zh', '端午节'),
+    (Holiday.midAutumn, 'zh', '中秋节'),
+    (Holiday.chuseok, 'ko', '추석'),
+    (Holiday.greeneryDay, 'ja', 'みどりの日'),
+    (Holiday.childrensDay, 'ja', 'こどもの日'),
+    (Holiday.marineDay, 'ja', '海の日'),
+    (Holiday.mountainDay, 'ja', '山の日'),
+    (Holiday.hangulDay, 'ko', '한글날'),
+    (Holiday.tetTrungThu, 'vi', 'Trung'),
+    (Holiday.tetTrungThu, 'ko', '중추절'),
+    (Holiday.vietnamIndependence, 'vi', 'khánh'),
+    (Holiday.vietnamIndependence, 'ko', '독립기념일'),
+    (Holiday.vietnamIndependence, 'uk', 'незалежності'),
+    (Holiday.loyKrathong, 'th', 'ลอยกระทง'),
+    (Holiday.indiaRepublic, 'hi', 'गणतंत्र'),
+    (Holiday.indiaRepublic, 'uk', 'Республіки'),
+    (Holiday.indiaIndependence, 'hi', 'स्वतंत्रता'),
+    (Holiday.indiaIndependence, 'uk', 'незалежності'),
+    (Holiday.durgaPuja, 'hi', 'दुर्गा'),
+    (Holiday.durgaPuja, 'bn', 'দুর্গাপূজা'),
+    (Holiday.bengaliNewYear, 'bn', 'নববর্ষ'),
+    (Holiday.bengaliNewYear, 'uk', 'Бенгальський'),
+    (Holiday.nyepi, 'id', 'Nyepi'),
+    (Holiday.nyepi, 'uk', 'Ньєпі'),
+    (Holiday.waisak, 'id', 'Waisak'),
+    (Holiday.waisak, 'uk', 'Весак'),
+    (Holiday.indonesiaIndependence, 'id', 'Kemerdekaan'),
+    (Holiday.indonesiaIndependence, 'uk', 'Індонезії'),
+    (Holiday.bangladeshIndependence, 'bn', 'বাংলাদেশের'),
+    (Holiday.bangladeshIndependence, 'uk', 'Бангладеш'),
+    (Holiday.uaeUnion, 'ar', 'الإماراتي'),
+    (Holiday.uaeUnion, 'uk', 'Союзу'),
+    (Holiday.shamElNessim, 'ar', 'النسيم'),
+    (Holiday.shamElNessim, 'uk', 'Нессім'),
+    (Holiday.turkeyChildren, 'tr', 'Egemenlik'),
+    (Holiday.turkeyChildren, 'uk', 'суверенітету'),
+    (Holiday.turkeyRepublic, 'tr', 'Cumhuriyet'),
+    (Holiday.turkeyRepublic, 'uk', 'Республіки'),
+    (Holiday.saintDavid, 'en', 'David’s'),
+    (Holiday.saintDavid, 'uk', 'Давида'),
+    (Holiday.saintGeorge, 'en', 'George’s'),
+    (Holiday.saintGeorge, 'uk', 'Георгія'),
+    (Holiday.womensDay, 'en', 'International'),
+    (Holiday.womensDay, 'uk', 'Міжнародний'),
+    (Holiday.labourDay, 'en', 'Labour'),
+    (Holiday.labourDay, 'uk', 'праці'),
+  ]) {
+    testWidgets(
+      '${holiday.name} wraps between words on small phones in $lang',
+      (t) async {
+        final (:date, :region) = holidayExamples[holiday]!;
+        JournalClock.debugNow = date;
+        addTearDown(() => JournalClock.debugNow = null);
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = const Size(320, 568);
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        final store = JournalStore.memory()
+          ..markStarted()
+          ..setLanguage(lang)
+          ..setHolidayCalendarRegion(region)
+          ..setHolidayThemesEnabled(true);
+        addTearDown(store.close);
+        await t.pumpWidget(Denoti(store: store));
+        await t.pumpAndSettle();
+        await t.tap(_key('day-theme'));
+        await t.pumpAndSettle();
+        await t.tap(_key('theme-tab-holidays'));
+        await t.pumpAndSettle();
+        final card = _key('holiday-feature-${holiday.name}');
+        final strings = Strings.of(t.element(card));
+        final label = holiday.label(strings);
+        final title = find.descendant(of: card, matching: find.text(label));
+        for (final (width, scale) in [
+          (320.0, 1.0),
+          (390.0, 1.0),
+          (390.0, 2.0),
+          (320.0, 2.0),
+        ]) {
+          t.view.physicalSize = Size(width, 568);
+          t.platformDispatcher.textScaleFactorTestValue = scale;
+          await t.pumpAndSettle();
+          for (final (target, words) in [
+            (title, [word]),
+            (
+              find.text(strings.holidayCalendar),
+              strings.holidayCalendar.split(' '),
+            ),
+            (
+              find.text(strings.holidayPreviewTitle),
+              strings.holidayPreviewTitle.split(' '),
+            ),
+          ]) {
+            final paragraph = t.renderObject<RenderParagraph>(target);
+            final size = paragraph.text.style!.fontSize!;
+            expect(
+              paragraph.textScaler.scale(size),
+              greaterThanOrEqualTo(scale == 2 ? 20 : 14),
+              reason: '$width at $scale',
+            );
+            for (final part in words) {
+              final start = paragraph.text.toPlainText().indexOf(part);
+              expect(start, greaterThanOrEqualTo(0));
+              final boxes = paragraph.getBoxesForSelection(
+                TextSelection(
+                  baseOffset: start,
+                  extentOffset: start + part.length,
+                ),
+              );
+              expect(
+                boxes.map((box) => box.top).toSet(),
+                hasLength(1),
+                reason: '$part at width $width, scale $scale',
+              );
+            }
+          }
+        }
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
+  test(
+    'Every supported locale has distinct names for installed holidays',
+    () async {
+      for (final locale in Strings.supportedLocales) {
+        final s = await Strings.delegate.load(locale);
+        final labels = {
+          for (final h in holidayPalettes.keys) h.label(s).trim().toLowerCase(),
+        };
+        expect(
+          labels,
+          hasLength(holidayPalettes.length),
+          reason: locale.toString(),
+        );
+        expect(labels, isNot(contains(s.holidayCatalog.trim().toLowerCase())));
+        expect(labels, isNot(contains('')));
+      }
+    },
+  );
 
   testWidgets('Shchedryk leads a grid of five selectable previews', (
     tester,

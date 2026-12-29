@@ -106,7 +106,7 @@ class _NotesFilter extends StatelessWidget {
       (_TaskTarget(), _) => (s.notesThisOccurrence, s.noteLinkSeries),
       (_, Area()) => (
         s.notesOnDate(
-          (scope.day.year == DateTime.now().year
+          (scope.day.year == JournalClock.now().year
                   ? DateFormat.MMMMd(s.localeName)
                   : DateFormat.yMMMd(s.localeName))
               .format(scope.day),

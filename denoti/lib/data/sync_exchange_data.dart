@@ -31,6 +31,7 @@ const _watchedTables = {
   'noteFiling': ['note_filings'],
   'noteSort': ['note_sort'],
   'noteFolderColor': ['note_folder_colors'],
+  'holidayPreference': ['holiday_appearance'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -53,6 +54,7 @@ enum _PeerFeature {
   relationships('relationship', {'counterValue', 'relationshipLink'}),
   attachments('attachment', {'attachment'}),
   preferences('preference', {'preference'}),
+  holidayPreferences('holiday_preference', {'holidayPreference'}),
   noteFolders('folder', {'noteFolder', 'noteFiling'}),
   noteSort('noteSort', {'noteSort'}),
   noteFolderColors('folderColor', {'noteFolderColor'});
@@ -81,6 +83,9 @@ enum _PeerFeature {
       counter.supported(sync, peer) &&
           sync._relationshipSupport?.call(peer) == true,
     preferences => sync._preferenceSupport?.call(peer) == true,
+    holidayPreferences =>
+      preferences.supported(sync, peer) &&
+          sync._holidayPreferenceSupport?.call(peer) == true,
     noteFolders => sync._noteFolderSupport?.call(peer) == true,
     noteSort =>
       noteFolders.supported(sync, peer) &&
@@ -206,6 +211,7 @@ class _ExchangeData {
     db.execute(_categorySchema);
     db.execute(_attachmentSyncSchema);
     db.execute(_appearanceSchema);
+    db.execute(_holidayAppearanceSchema);
     db.execute(_noteFolderSchema);
     db.execute(_noteSortSchema);
     for (final feature in _PeerFeature.values) {
@@ -293,8 +299,12 @@ class _ExchangeData {
       }
       for (final MapEntry(key: table, value: mask) in masks.entries) {
         for (final action in ['INSERT', 'UPDATE', 'DELETE']) {
+          final sharedOnly = table == 'holiday_appearance'
+              ? "WHEN ${action == 'DELETE' ? 'OLD' : 'NEW'}.local=0"
+              : '';
           db.execute('''
             CREATE TEMP TRIGGER IF NOT EXISTS denoti_${table}_$action AFTER $action ON main.$table
+            $sharedOnly
             BEGIN
               UPDATE sync_consent SET dirty=dirty | $mask WHERE (dirty & $mask)<>$mask;
             END
@@ -497,7 +507,7 @@ class _ExchangeData {
           field: field,
           title: switch (item.record.kind) {
             'attachment' => attachmentKey(item.values),
-            'preference' => item.values['key']!,
+            'preference' || 'holidayPreference' => item.values['key']!,
             'noteFiling' => referenceTitle('note', item.values['note']!) ?? '',
             'noteSort' => item.values['scope']!,
             'noteFolderColor' =>
@@ -660,6 +670,7 @@ class _ExchangeData {
         'relationshipLink' => readRelationshipLinks(),
         'attachment' => readSavedAttachments(),
         'preference' => readPreferences(previous),
+        'holidayPreference' => readHolidayPreferences(),
         'noteFolder' => readNoteFolders(),
         'noteFiling' => readNoteFilings(),
         'noteSort' => readNoteSorts(),
@@ -668,6 +679,8 @@ class _ExchangeData {
       };
       for (final key in {...data.keys, ...previous.keys}) {
         final values = data[key];
+        // Unset or unrecognized settings never erase a peer's explicit choice.
+        if (kind == 'holidayPreference' && values == null) continue;
         // Missing or unsupported legacy preferences carry no reset intent.
         if (kind == 'noteSort' &&
             values == null &&
@@ -787,7 +800,7 @@ class _ExchangeData {
             kind == 'goalReward' ||
             kind == 'counterSettings' ||
             kind == 'attachment' ||
-            kind == 'preference' ||
+            SyncCategory.preferences.kinds.contains(kind) ||
             _folderDependent(kind) ||
             _PeerFeature.relationships.kinds.contains(kind) ||
             kind == 'journalReminder' ||
@@ -1353,7 +1366,11 @@ class _ExchangeData {
         } else if (_PeerFeature.reminders.kinds.contains(incoming.kind) ||
             incoming.kind == 'alarm') {
           validateReminderChange(incoming);
-        } else if (incoming.kind == 'preference') {
+        } else if (SyncCategory.preferences.kinds.contains(incoming.kind)) {
+          if (incoming.kind == 'holidayPreference' &&
+              !_PeerFeature.holidayPreferences.supported(owner, peer)) {
+            throw _badSnapshot;
+          }
           validatePreference(incoming);
         } else if (_PeerFeature.noteFolders.kinds.contains(incoming.kind)) {
           validateNoteFolder(incoming);
@@ -1397,7 +1414,7 @@ class _ExchangeData {
         }
         if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer, files: files);
-          preference = incoming.kind == 'preference';
+          preference = SyncCategory.preferences.kinds.contains(incoming.kind);
           owner._outbox.recordExchange();
           applied = true;
         }
@@ -1481,7 +1498,7 @@ class _ExchangeData {
       'counterValue' => _counterValueKey(values),
       'day' => values['day'],
       'attachment' => attachmentKey(values),
-      'preference' => values['key']!,
+      'preference' || 'holidayPreference' => values['key']!,
       _ => null,
     };
     if (natural != null &&
@@ -1535,7 +1552,7 @@ class _ExchangeData {
       'noteFolderColor' => applyFolderColor(values, removed),
       'day' => applyDay(key, values, removed),
       'attachment' => applyAttachment(state, values, removed, files),
-      'preference' => applyPreference(values),
+      'preference' || 'holidayPreference' => applyPreference(values),
       'timer' => applyTimer(key, values, removed),
       'appRule' => applyAppRule(state, removed),
       'areaFields' => applyAreaFields(key, values, removed),
@@ -1658,7 +1675,9 @@ class _ExchangeData {
       }
       _apply(next, old);
     });
-    if (conflict.kind == 'preference') store._preferencesRevision.value++;
+    if (SyncCategory.preferences.kinds.contains(conflict.kind)) {
+      store._preferencesRevision.value++;
+    }
     _notify();
     await prepare();
   }

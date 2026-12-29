@@ -3328,6 +3328,576 @@ abstract class Strings {
   /// **'Matcha'**
   String get themeMatcha;
 
+  /// No description provided for @themeStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get themeStandard;
+
+  /// No description provided for @themeHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holidays'**
+  String get themeHoliday;
+
+  /// No description provided for @themeBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Base theme · {name}'**
+  String themeBase(String name);
+
+  /// No description provided for @holidayEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Change theme for holidays'**
+  String get holidayEnabled;
+
+  /// No description provided for @holidayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days before and 7 days after each holiday'**
+  String get holidayHint;
+
+  /// No description provided for @holidayCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday calendar'**
+  String get holidayCalendar;
+
+  /// No description provided for @holidayAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get holidayAutomatic;
+
+  /// No description provided for @holidayInternational.
+  ///
+  /// In en, this message translates to:
+  /// **'International holidays'**
+  String get holidayInternational;
+
+  /// No description provided for @holidayDeviceRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Device region · {name}'**
+  String holidayDeviceRegion(String name);
+
+  /// No description provided for @holidayLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app language won’t change'**
+  String get holidayLanguageHint;
+
+  /// No description provided for @holidayRegionSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Country or region'**
+  String get holidayRegionSearch;
+
+  /// No description provided for @holidayRegions.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries and regions'**
+  String get holidayRegions;
+
+  /// No description provided for @holidayNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get holidayNow;
+
+  /// No description provided for @holidayUpNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next theme'**
+  String get holidayUpNext;
+
+  /// No description provided for @holidayFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date} — {name}'**
+  String holidayFrom(String date, String name);
+
+  /// No description provided for @holidayPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get holidayPreview;
+
+  /// No description provided for @holidayPreviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview theme'**
+  String get holidayPreviewAction;
+
+  /// No description provided for @holidayPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview themes'**
+  String get holidayPreviewTitle;
+
+  /// No description provided for @holidayBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'All holidays'**
+  String get holidayBrowse;
+
+  /// No description provided for @holidayCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday themes'**
+  String get holidayCatalog;
+
+  /// No description provided for @holidayPreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Previewing won’t change your base theme'**
+  String get holidayPreviewHint;
+
+  /// No description provided for @holidaySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday name'**
+  String get holidaySearch;
+
+  /// No description provided for @holidayEndPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'End preview'**
+  String get holidayEndPreview;
+
+  /// No description provided for @holidayDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off holiday themes'**
+  String get holidayDisable;
+
+  /// No description provided for @holidayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No holiday themes yet'**
+  String get holidayEmpty;
+
+  /// No description provided for @holidayEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll be able to turn on automatic switching when the first themes arrive.'**
+  String get holidayEmptyHint;
+
+  /// No description provided for @holidayBackToStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to standard themes'**
+  String get holidayBackToStandard;
+
+  /// No description provided for @holidayNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get holidayNoResults;
+
+  /// No description provided for @holidayNoUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming changes'**
+  String get holidayNoUpcoming;
+
+  /// No description provided for @holidayLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes and calendar saved on this device'**
+  String get holidayLocalHint;
+
+  /// No description provided for @holidaySharedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes and the holiday calendar sync across compatible devices'**
+  String get holidaySharedHint;
+
+  /// No description provided for @holidayChristmas.
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas'**
+  String get holidayChristmas;
+
+  /// No description provided for @holidayEaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Easter'**
+  String get holidayEaster;
+
+  /// No description provided for @holidayValentinesDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Valentine’s Day'**
+  String get holidayValentinesDay;
+
+  /// No description provided for @holidayHalloween.
+  ///
+  /// In en, this message translates to:
+  /// **'Halloween'**
+  String get holidayHalloween;
+
+  /// No description provided for @holidayLabourDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour Day'**
+  String get holidayLabourDay;
+
+  /// No description provided for @holidayPolandConstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish Constitution Day'**
+  String get holidayPolandConstitution;
+
+  /// No description provided for @holidayVyshyvanka.
+  ///
+  /// In en, this message translates to:
+  /// **'Vyshyvanka Day'**
+  String get holidayVyshyvanka;
+
+  /// No description provided for @holidayUkraineConstitution.
+  ///
+  /// In en, this message translates to:
+  /// **'Constitution Day of Ukraine'**
+  String get holidayUkraineConstitution;
+
+  /// No description provided for @holidayUkraineIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Independence Day of Ukraine'**
+  String get holidayUkraineIndependence;
+
+  /// No description provided for @holidaySaintNicholas.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint Nicholas Day'**
+  String get holidaySaintNicholas;
+
+  /// No description provided for @holidaySpringFestival.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring Festival'**
+  String get holidaySpringFestival;
+
+  /// No description provided for @holidaySeollal.
+  ///
+  /// In en, this message translates to:
+  /// **'Seollal'**
+  String get holidaySeollal;
+
+  /// No description provided for @holidayTet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tết'**
+  String get holidayTet;
+
+  /// No description provided for @holidaySongkran.
+  ///
+  /// In en, this message translates to:
+  /// **'Songkran'**
+  String get holidaySongkran;
+
+  /// No description provided for @holidayEidAlFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get holidayEidAlFitr;
+
+  /// No description provided for @holidayEidAlAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get holidayEidAlAdha;
+
+  /// No description provided for @holidayDiwali.
+  ///
+  /// In en, this message translates to:
+  /// **'Diwali'**
+  String get holidayDiwali;
+
+  /// No description provided for @holidayHoli.
+  ///
+  /// In en, this message translates to:
+  /// **'Holi'**
+  String get holidayHoli;
+
+  /// No description provided for @holidayThanksgiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanksgiving'**
+  String get holidayThanksgiving;
+
+  /// No description provided for @holidayCanadaDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Canada Day'**
+  String get holidayCanadaDay;
+
+  /// No description provided for @holidayUsIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'U.S. Independence Day'**
+  String get holidayUsIndependence;
+
+  /// No description provided for @holidayQuebecNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Quebec National Day'**
+  String get holidayQuebecNationalDay;
+
+  /// No description provided for @holidayBastilleDay.
+  ///
+  /// In en, this message translates to:
+  /// **'French National Day'**
+  String get holidayBastilleDay;
+
+  /// No description provided for @holidayKingsDay.
+  ///
+  /// In en, this message translates to:
+  /// **'King’s Day'**
+  String get holidayKingsDay;
+
+  /// No description provided for @holidayBelgiumNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Belgian National Day'**
+  String get holidayBelgiumNationalDay;
+
+  /// No description provided for @holidayGermanUnity.
+  ///
+  /// In en, this message translates to:
+  /// **'German Unity Day'**
+  String get holidayGermanUnity;
+
+  /// No description provided for @holidayPolandIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish Independence Day'**
+  String get holidayPolandIndependence;
+
+  /// No description provided for @holidayItalyRepublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italian Republic Day'**
+  String get holidayItalyRepublic;
+
+  /// No description provided for @holidayFerragosto.
+  ///
+  /// In en, this message translates to:
+  /// **'Ferragosto'**
+  String get holidayFerragosto;
+
+  /// No description provided for @holidayThreeKings.
+  ///
+  /// In en, this message translates to:
+  /// **'Three Kings Day'**
+  String get holidayThreeKings;
+
+  /// No description provided for @holidaySpainNationalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'National Day of Spain'**
+  String get holidaySpainNationalDay;
+
+  /// No description provided for @holidayPortugalFreedom.
+  ///
+  /// In en, this message translates to:
+  /// **'Freedom Day'**
+  String get holidayPortugalFreedom;
+
+  /// No description provided for @holidayPortugalDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Portugal Day'**
+  String get holidayPortugalDay;
+
+  /// No description provided for @holidayBrazilCarnival.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazilian Carnival'**
+  String get holidayBrazilCarnival;
+
+  /// No description provided for @holidayBrazilIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazilian Independence Day'**
+  String get holidayBrazilIndependence;
+
+  /// No description provided for @holidayMexicoIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Mexican Independence Day'**
+  String get holidayMexicoIndependence;
+
+  /// No description provided for @holidayDayOfTheDead.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the Dead'**
+  String get holidayDayOfTheDead;
+
+  /// No description provided for @holidayLanternFestival.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern Festival'**
+  String get holidayLanternFestival;
+
+  /// No description provided for @holidayDragonBoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Dragon Boat Festival'**
+  String get holidayDragonBoat;
+
+  /// No description provided for @holidayMidAutumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-Autumn Festival'**
+  String get holidayMidAutumn;
+
+  /// No description provided for @holidayChuseok.
+  ///
+  /// In en, this message translates to:
+  /// **'Chuseok'**
+  String get holidayChuseok;
+
+  /// No description provided for @holidayGreeneryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Greenery Day'**
+  String get holidayGreeneryDay;
+
+  /// No description provided for @holidayChildrensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Children’s Day'**
+  String get holidayChildrensDay;
+
+  /// No description provided for @holidayMarineDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Marine Day'**
+  String get holidayMarineDay;
+
+  /// No description provided for @holidayMountainDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountain Day'**
+  String get holidayMountainDay;
+
+  /// No description provided for @holidayHangulDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Hangul Day'**
+  String get holidayHangulDay;
+
+  /// No description provided for @holidayTetTrungThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Tết Trung Thu'**
+  String get holidayTetTrungThu;
+
+  /// No description provided for @holidayVietnamIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese Independence Day'**
+  String get holidayVietnamIndependence;
+
+  /// No description provided for @holidayLoyKrathong.
+  ///
+  /// In en, this message translates to:
+  /// **'Loy Krathong'**
+  String get holidayLoyKrathong;
+
+  /// No description provided for @holidayIndiaRepublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Indian Republic Day'**
+  String get holidayIndiaRepublic;
+
+  /// No description provided for @holidayIndiaIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Indian Independence Day'**
+  String get holidayIndiaIndependence;
+
+  /// No description provided for @holidayDurgaPuja.
+  ///
+  /// In en, this message translates to:
+  /// **'Durga Puja'**
+  String get holidayDurgaPuja;
+
+  /// No description provided for @holidayBengaliNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Bengali New Year'**
+  String get holidayBengaliNewYear;
+
+  /// No description provided for @holidayNyepi.
+  ///
+  /// In en, this message translates to:
+  /// **'Nyepi'**
+  String get holidayNyepi;
+
+  /// No description provided for @holidayWaisak.
+  ///
+  /// In en, this message translates to:
+  /// **'Vesak'**
+  String get holidayWaisak;
+
+  /// No description provided for @holidayIndonesiaIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Indonesian Independence Day'**
+  String get holidayIndonesiaIndependence;
+
+  /// No description provided for @holidayBangladeshIndependence.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangladeshi Independence Day'**
+  String get holidayBangladeshIndependence;
+
+  /// No description provided for @holidayUaeUnion.
+  ///
+  /// In en, this message translates to:
+  /// **'UAE Union Day'**
+  String get holidayUaeUnion;
+
+  /// No description provided for @holidayShamElNessim.
+  ///
+  /// In en, this message translates to:
+  /// **'Sham El-Nessim'**
+  String get holidayShamElNessim;
+
+  /// No description provided for @holidayTurkeyChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'National Sovereignty and Children’s Day'**
+  String get holidayTurkeyChildren;
+
+  /// No description provided for @holidayTurkeyRepublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish Republic Day'**
+  String get holidayTurkeyRepublic;
+
+  /// No description provided for @holidaySaintDavid.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint David’s Day'**
+  String get holidaySaintDavid;
+
+  /// No description provided for @holidaySaintGeorge.
+  ///
+  /// In en, this message translates to:
+  /// **'Saint George’s Day'**
+  String get holidaySaintGeorge;
+
+  /// No description provided for @holidayWomensDay.
+  ///
+  /// In en, this message translates to:
+  /// **'International Women’s Day'**
+  String get holidayWomensDay;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

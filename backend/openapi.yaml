@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.18.0
+  version: 1.19.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -331,6 +331,11 @@ paths:
         Без цього заголовка або з іншим значенням сервер скидає оголошення
         поточного пристрою й пропускає поле preferences. Самі налаштування
         передаються між пристроями лише в зашифрованих повідомленнях.
+        Для обміну перемикачем і календарем свят потрібні два заголовки
+        X-Denoti-Preferences і X-Denoti-Holiday-Preferences зі значенням v1.
+        Лише за цієї умови відповідь містить поле holidayPreferences.
+        Якщо розширення відсутнє або невідоме, сервер скидає його ознаку
+        і зберігає базову підтримку за наявності X-Denoti-Preferences v1.
         X-Denoti-Note-Folders зі значенням v1 оголошує підтримку папок
         і ручного порядку нотаток. Без нього або за іншого значення сервер
         скидає оголошення поточного пристрою та пропускає поле noteFolders.
@@ -422,6 +427,11 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Note-Folder-Colors
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Holiday-Preferences
           required: false
           schema: { type: string }
           example: v1
@@ -1023,6 +1033,15 @@ components:
                 then:
                   properties: { trusted: { const: true } }
               - if:
+                  required: [holidayPreferences]
+                then:
+                  required: [preferences]
+              - if:
+                  properties: { holidayPreferences: { const: true } }
+                  required: [holidayPreferences]
+                then:
+                  properties: { preferences: { const: true } }
+              - if:
                   properties: { noteFolders: { const: true } }
                   required: [noteFolders]
                 then:
@@ -1080,6 +1099,9 @@ components:
               preferences:
                 type: boolean
                 description: Довірений пристрій оголосив підтримку налаштувань оформлення й мови для поточного ключа. Поле доступне лише із заголовком X-Denoti-Preferences зі значенням v1.
+              holidayPreferences:
+                type: boolean
+                description: Довірений пристрій оголосив підтримку базових і святкових налаштувань для поточного ключа. Значення перемикача й регіон у списку пристроїв не передаються.
               noteFolders:
                 type: boolean
                 description: Сумісність довіреного пристрою з папками нотаток для поточного ключа. Поле доступне лише із заголовком X-Denoti-Note-Folders зі значенням v1.

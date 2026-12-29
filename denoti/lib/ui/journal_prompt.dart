@@ -76,7 +76,7 @@ class _JournalPromptState extends State<_JournalPrompt>
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final saved = _rule.skipSaved && widget.store.hasJournalEntry(now);
     final next = upcomingJournalTimes(
       _rule,

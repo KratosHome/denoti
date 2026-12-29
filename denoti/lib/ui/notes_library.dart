@@ -22,7 +22,7 @@ class _NotesLibrary {
   _NotesLibrary(this.tab);
 
   _NotesTab tab;
-  DateTime day = DateUtils.dateOnly(DateTime.now());
+  DateTime day = DateUtils.dateOnly(JournalClock.now());
   String? areaId;
   String? folder;
   bool archive = false;

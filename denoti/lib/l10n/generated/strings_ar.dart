@@ -1739,6 +1739,299 @@ class StringsAr extends Strings {
   String get themeMatcha => 'ماتشا';
 
   @override
+  String get themeStandard => 'أساسية';
+
+  @override
+  String get themeHoliday => 'الأعياد';
+
+  @override
+  String themeBase(String name) {
+    return 'السمة الأساسية · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'تغيير السمة في الأعياد';
+
+  @override
+  String get holidayHint => 'من 7 أيام قبل العيد حتى 7 أيام بعده';
+
+  @override
+  String get holidayCalendar => 'تقويم الأعياد';
+
+  @override
+  String get holidayAutomatic => 'تلقائي';
+
+  @override
+  String get holidayInternational => 'الأعياد الدولية';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'منطقة الجهاز · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'لن تتغير لغة التطبيق';
+
+  @override
+  String get holidayRegionSearch => 'البلد أو المنطقة';
+
+  @override
+  String get holidayRegions => 'البلدان والمناطق';
+
+  @override
+  String get holidayNow => 'الآن';
+
+  @override
+  String get holidayUpNext => 'السمة التالية';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'بدءًا من $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'معاينة';
+
+  @override
+  String get holidayPreviewAction => 'معاينة السمة';
+
+  @override
+  String get holidayPreviewTitle => 'معاينة السمات';
+
+  @override
+  String get holidayBrowse => 'كل الأعياد';
+
+  @override
+  String get holidayCatalog => 'سمات الأعياد';
+
+  @override
+  String get holidayPreviewHint => 'المعاينة لا تغيّر السمة الأساسية';
+
+  @override
+  String get holidaySearch => 'اسم العيد';
+
+  @override
+  String get holidayEndPreview => 'إنهاء المعاينة';
+
+  @override
+  String get holidayDisable => 'إيقاف سمات الأعياد';
+
+  @override
+  String get holidayEmpty => 'لا توجد سمات للأعياد بعد';
+
+  @override
+  String get holidayEmptyHint =>
+      'عند توفّر أولى السمات، ستتمكن من تفعيل التغيير التلقائي هنا.';
+
+  @override
+  String get holidayBackToStandard => 'العودة إلى السمات الأساسية';
+
+  @override
+  String get holidayNoResults => 'لا توجد نتائج';
+
+  @override
+  String get holidayNoUpcoming => 'لا توجد تغييرات مجدولة';
+
+  @override
+  String get holidayLocalHint => 'السمات والتقويم محفوظان على هذا الجهاز';
+
+  @override
+  String get holidaySharedHint =>
+      'تتم مزامنة السمات وتقويم العطلات بين الأجهزة المتوافقة';
+
+  @override
+  String get holidayChristmas => 'عيد الميلاد';
+
+  @override
+  String get holidayEaster => 'عيد الفصح';
+
+  @override
+  String get holidayValentinesDay => 'عيد الحب';
+
+  @override
+  String get holidayHalloween => 'الهالوين';
+
+  @override
+  String get holidayLabourDay => 'عيد العمال';
+
+  @override
+  String get holidayPolandConstitution => 'يوم الدستور البولندي';
+
+  @override
+  String get holidayVyshyvanka => 'يوم القميص الأوكراني المطرّز';
+
+  @override
+  String get holidayUkraineConstitution => 'يوم الدستور الأوكراني';
+
+  @override
+  String get holidayUkraineIndependence => 'عيد استقلال أوكرانيا';
+
+  @override
+  String get holidaySaintNicholas => 'عيد القديس نيقولاوس';
+
+  @override
+  String get holidaySpringFestival => 'عيد الربيع';
+
+  @override
+  String get holidaySeollal => 'سولّال';
+
+  @override
+  String get holidayTet => 'تيت';
+
+  @override
+  String get holidaySongkran => 'سونغكران';
+
+  @override
+  String get holidayEidAlFitr => 'عيد الفطر';
+
+  @override
+  String get holidayEidAlAdha => 'عيد الأضحى';
+
+  @override
+  String get holidayDiwali => 'ديوالي';
+
+  @override
+  String get holidayHoli => 'هولي';
+
+  @override
+  String get holidayThanksgiving => 'عيد الشكر';
+
+  @override
+  String get holidayCanadaDay => 'يوم كندا';
+
+  @override
+  String get holidayUsIndependence => 'عيد استقلال الولايات المتحدة';
+
+  @override
+  String get holidayQuebecNationalDay => 'العيد الوطني لكيبيك';
+
+  @override
+  String get holidayBastilleDay => 'العيد الوطني الفرنسي';
+
+  @override
+  String get holidayKingsDay => 'يوم الملك';
+
+  @override
+  String get holidayBelgiumNationalDay => 'العيد الوطني البلجيكي';
+
+  @override
+  String get holidayGermanUnity => 'يوم الوحدة الألمانية';
+
+  @override
+  String get holidayPolandIndependence => 'عيد استقلال بولندا';
+
+  @override
+  String get holidayItalyRepublic => 'عيد الجمهورية الإيطالية';
+
+  @override
+  String get holidayFerragosto => 'فيراغوستو';
+
+  @override
+  String get holidayThreeKings => 'عيد الملوك الثلاثة';
+
+  @override
+  String get holidaySpainNationalDay => 'العيد الوطني الإسباني';
+
+  @override
+  String get holidayPortugalFreedom => 'يوم الحرية';
+
+  @override
+  String get holidayPortugalDay => 'يوم البرتغال';
+
+  @override
+  String get holidayBrazilCarnival => 'كرنفال البرازيل';
+
+  @override
+  String get holidayBrazilIndependence => 'عيد استقلال البرازيل';
+
+  @override
+  String get holidayMexicoIndependence => 'عيد استقلال المكسيك';
+
+  @override
+  String get holidayDayOfTheDead => 'يوم الموتى';
+
+  @override
+  String get holidayLanternFestival => 'مهرجان الفوانيس';
+
+  @override
+  String get holidayDragonBoat => 'مهرجان قوارب التنين';
+
+  @override
+  String get holidayMidAutumn => 'مهرجان منتصف الخريف';
+
+  @override
+  String get holidayChuseok => 'تشوسوك';
+
+  @override
+  String get holidayGreeneryDay => 'يوم الخضرة';
+
+  @override
+  String get holidayChildrensDay => 'يوم الأطفال';
+
+  @override
+  String get holidayMarineDay => 'يوم البحر';
+
+  @override
+  String get holidayMountainDay => 'يوم الجبال';
+
+  @override
+  String get holidayHangulDay => 'يوم الهانغول';
+
+  @override
+  String get holidayTetTrungThu => 'مهرجان منتصف الخريف الفيتنامي';
+
+  @override
+  String get holidayVietnamIndependence => 'عيد استقلال فيتنام';
+
+  @override
+  String get holidayLoyKrathong => 'لوي كراثونغ';
+
+  @override
+  String get holidayIndiaRepublic => 'يوم الجمهورية الهندية';
+
+  @override
+  String get holidayIndiaIndependence => 'عيد استقلال الهند';
+
+  @override
+  String get holidayDurgaPuja => 'دورغا بوجا';
+
+  @override
+  String get holidayBengaliNewYear => 'رأس السنة البنغالية';
+
+  @override
+  String get holidayNyepi => 'نيبي';
+
+  @override
+  String get holidayWaisak => 'فيساك';
+
+  @override
+  String get holidayIndonesiaIndependence => 'عيد استقلال إندونيسيا';
+
+  @override
+  String get holidayBangladeshIndependence => 'عيد استقلال بنغلاديش';
+
+  @override
+  String get holidayUaeUnion => 'عيد الاتحاد الإماراتي';
+
+  @override
+  String get holidayShamElNessim => 'شم النسيم';
+
+  @override
+  String get holidayTurkeyChildren => 'عيد السيادة الوطنية والطفل';
+
+  @override
+  String get holidayTurkeyRepublic => 'عيد الجمهورية التركية';
+
+  @override
+  String get holidaySaintDavid => 'عيد القديس ديفيد';
+
+  @override
+  String get holidaySaintGeorge => 'عيد القديس جورج';
+
+  @override
+  String get holidayWomensDay => 'اليوم العالمي للمرأة';
+
+  @override
   String get language => 'اللغة';
 
   @override

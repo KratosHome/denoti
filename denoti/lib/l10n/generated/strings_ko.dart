@@ -1682,6 +1682,297 @@ class StringsKo extends Strings {
   String get themeMatcha => '말차';
 
   @override
+  String get themeStandard => '기본';
+
+  @override
+  String get themeHoliday => '기념일';
+
+  @override
+  String themeBase(String name) {
+    return '기본 테마 · $name';
+  }
+
+  @override
+  String get holidayEnabled => '기념일에 테마 변경';
+
+  @override
+  String get holidayHint => '기념일 7일 전부터 7일 후까지';
+
+  @override
+  String get holidayCalendar => '기념일 달력';
+
+  @override
+  String get holidayAutomatic => '자동';
+
+  @override
+  String get holidayInternational => '국제 기념일';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return '기기 지역 · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => '앱 언어는 바뀌지 않아요';
+
+  @override
+  String get holidayRegionSearch => '국가 또는 지역';
+
+  @override
+  String get holidayRegions => '국가 및 지역';
+
+  @override
+  String get holidayNow => '현재';
+
+  @override
+  String get holidayUpNext => '다음 테마';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return '$date부터 — $name';
+  }
+
+  @override
+  String get holidayPreview => '미리 보기';
+
+  @override
+  String get holidayPreviewAction => '테마 미리 보기';
+
+  @override
+  String get holidayPreviewTitle => '테마 미리 보기';
+
+  @override
+  String get holidayBrowse => '모든 기념일';
+
+  @override
+  String get holidayCatalog => '기념일 테마';
+
+  @override
+  String get holidayPreviewHint => '미리 봐도 기본 테마는 바뀌지 않아요';
+
+  @override
+  String get holidaySearch => '기념일 이름';
+
+  @override
+  String get holidayEndPreview => '미리 보기 종료';
+
+  @override
+  String get holidayDisable => '기념일 테마 끄기';
+
+  @override
+  String get holidayEmpty => '아직 기념일 테마가 없어요';
+
+  @override
+  String get holidayEmptyHint => '첫 번째 테마가 추가되면 여기서 자동 전환을 켤 수 있어요.';
+
+  @override
+  String get holidayBackToStandard => '기본 테마로 돌아가기';
+
+  @override
+  String get holidayNoResults => '검색 결과가 없어요';
+
+  @override
+  String get holidayNoUpcoming => '예정된 변경이 없어요';
+
+  @override
+  String get holidayLocalHint => '테마와 달력은 이 기기에 저장돼요';
+
+  @override
+  String get holidaySharedHint => '호환되는 기기 간에 테마와 공휴일 캘린더가 동기화됩니다';
+
+  @override
+  String get holidayChristmas => '크리스마스';
+
+  @override
+  String get holidayEaster => '부활절';
+
+  @override
+  String get holidayValentinesDay => '밸런타인데이';
+
+  @override
+  String get holidayHalloween => '핼러윈';
+
+  @override
+  String get holidayLabourDay => '노동절';
+
+  @override
+  String get holidayPolandConstitution => '폴란드 제헌절';
+
+  @override
+  String get holidayVyshyvanka => '우크라이나 자수 셔츠의 날';
+
+  @override
+  String get holidayUkraineConstitution => '우크라이나 제헌절';
+
+  @override
+  String get holidayUkraineIndependence => '우크라이나 독립기념일';
+
+  @override
+  String get holidaySaintNicholas => '성 니콜라스의 날';
+
+  @override
+  String get holidaySpringFestival => '춘절';
+
+  @override
+  String get holidaySeollal => '설날';
+
+  @override
+  String get holidayTet => '뗏';
+
+  @override
+  String get holidaySongkran => '송끄란';
+
+  @override
+  String get holidayEidAlFitr => '이드 알피트르';
+
+  @override
+  String get holidayEidAlAdha => '이드 알아드하';
+
+  @override
+  String get holidayDiwali => '디왈리';
+
+  @override
+  String get holidayHoli => '홀리';
+
+  @override
+  String get holidayThanksgiving => '추수감사절';
+
+  @override
+  String get holidayCanadaDay => '캐나다의 날';
+
+  @override
+  String get holidayUsIndependence => '미국 독립기념일';
+
+  @override
+  String get holidayQuebecNationalDay => '퀘벡 국경일';
+
+  @override
+  String get holidayBastilleDay => '프랑스 혁명 기념일';
+
+  @override
+  String get holidayKingsDay => '국왕의 날';
+
+  @override
+  String get holidayBelgiumNationalDay => '벨기에 국경일';
+
+  @override
+  String get holidayGermanUnity => '독일 통일의 날';
+
+  @override
+  String get holidayPolandIndependence => '폴란드 독립기념일';
+
+  @override
+  String get holidayItalyRepublic => '이탈리아 공화국 기념일';
+
+  @override
+  String get holidayFerragosto => '페라고스토';
+
+  @override
+  String get holidayThreeKings => '동방박사의 날';
+
+  @override
+  String get holidaySpainNationalDay => '스페인 국경일';
+
+  @override
+  String get holidayPortugalFreedom => '자유의 날';
+
+  @override
+  String get holidayPortugalDay => '포르투갈의 날';
+
+  @override
+  String get holidayBrazilCarnival => '브라질 카니발';
+
+  @override
+  String get holidayBrazilIndependence => '브라질 독립기념일';
+
+  @override
+  String get holidayMexicoIndependence => '멕시코 독립기념일';
+
+  @override
+  String get holidayDayOfTheDead => '죽은 자의 날';
+
+  @override
+  String get holidayLanternFestival => '원소절';
+
+  @override
+  String get holidayDragonBoat => '단오절';
+
+  @override
+  String get holidayMidAutumn => '중추절';
+
+  @override
+  String get holidayChuseok => '추석';
+
+  @override
+  String get holidayGreeneryDay => '녹색의 날';
+
+  @override
+  String get holidayChildrensDay => '어린이날';
+
+  @override
+  String get holidayMarineDay => '바다의 날';
+
+  @override
+  String get holidayMountainDay => '산의 날';
+
+  @override
+  String get holidayHangulDay => '한글날';
+
+  @override
+  String get holidayTetTrungThu => '베트남 중추절';
+
+  @override
+  String get holidayVietnamIndependence => '베트남 독립기념일';
+
+  @override
+  String get holidayLoyKrathong => '러이끄라통';
+
+  @override
+  String get holidayIndiaRepublic => '인도 공화국의 날';
+
+  @override
+  String get holidayIndiaIndependence => '인도 독립기념일';
+
+  @override
+  String get holidayDurgaPuja => '두르가 푸자';
+
+  @override
+  String get holidayBengaliNewYear => '벵골 설날';
+
+  @override
+  String get holidayNyepi => '녜삐';
+
+  @override
+  String get holidayWaisak => '베삭';
+
+  @override
+  String get holidayIndonesiaIndependence => '인도네시아 독립기념일';
+
+  @override
+  String get holidayBangladeshIndependence => '방글라데시 독립기념일';
+
+  @override
+  String get holidayUaeUnion => '아랍에미리트 연방 수립일';
+
+  @override
+  String get holidayShamElNessim => '샴 엘네심';
+
+  @override
+  String get holidayTurkeyChildren => '국가 주권과 어린이의 날';
+
+  @override
+  String get holidayTurkeyRepublic => '튀르키예 공화국의 날';
+
+  @override
+  String get holidaySaintDavid => '성 데이비드의 날';
+
+  @override
+  String get holidaySaintGeorge => '성 조지의 날';
+
+  @override
+  String get holidayWomensDay => '세계 여성의 날';
+
+  @override
   String get language => '언어';
 
   @override

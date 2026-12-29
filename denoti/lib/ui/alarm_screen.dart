@@ -8,6 +8,7 @@ import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'alarm_session.dart';
 import 'app_theme.dart';
+import 'journal_clock.dart';
 import 'protection.dart';
 
 class AlarmWarning extends StatelessWidget {
@@ -234,7 +235,7 @@ class _SignalState extends State<_Signal> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = JournalClock.now();
     _when = widget.preview ? nextAlarm(widget.item.draft, now) ?? now : now;
     if (widget.preview) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -325,9 +326,7 @@ class _SignalState extends State<_Signal> {
                         stops: const [0, .52, 1],
                       ),
                     ),
-                    child: Image.asset(
-                      context.palette.cover,
-                      fit: BoxFit.cover,
+                    child: context.palette.headerImage(
                       alignment: const Alignment(.73, -.17),
                     ),
                   ),

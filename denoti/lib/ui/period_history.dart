@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'journal_clock.dart';
 import 'cycle_card.dart';
 
 part 'cycle_calendar.dart';
@@ -100,7 +101,7 @@ class _History extends StatefulWidget {
 }
 
 class _HistoryState extends State<_History> {
-  final _today = DateUtils.dateOnly(DateTime.now());
+  final _today = DateUtils.dateOnly(JournalClock.now());
   late DateTime _month;
   Set<DateTime> _marks = {};
   Set<DateTime> _drafts = {};
@@ -367,7 +368,7 @@ class _CheckIns extends StatefulWidget {
 }
 
 class _CheckInsState extends State<_CheckIns> {
-  final _today = DateTime.now();
+  final _today = JournalClock.now();
   late DateTime _month = DateTime(widget.initial.year, widget.initial.month);
   List<MapEntry<DateTime, TrackDay>>? _days;
 
@@ -522,14 +523,14 @@ class _Editor extends StatefulWidget {
 
 class _EditorState extends State<_Editor> {
   late DateTime _start =
-      widget.period?.start ?? DateUtils.dateOnly(DateTime.now());
+      widget.period?.start ?? DateUtils.dateOnly(JournalClock.now());
   late DateTime? _selectedEnd = widget.period?.end;
   late bool _ongoing = widget.period?.end == null;
   String? _error;
 
   DateTime get _end {
     if (_selectedEnd case final value?) return value;
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(JournalClock.now());
     final length = widget.usualLength ?? 1;
     final suggested = DateTime(
       _start.year,
@@ -543,9 +544,10 @@ class _EditorState extends State<_Editor> {
     final s = Strings.of(context);
     final day = await showDatePicker(
       context: context,
+      currentDate: JournalClock.now(),
       initialDate: start ? _start : _end,
       firstDate: start ? DateTime(1900) : _start,
-      lastDate: DateTime.now(),
+      lastDate: JournalClock.now(),
       helpText: start ? s.startDate : s.endDate,
       cancelText: s.cancel,
       confirmText: s.done,

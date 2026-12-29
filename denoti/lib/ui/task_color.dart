@@ -16,7 +16,7 @@ String taskColorLabel(Strings s, int? value) => switch (value) {
 };
 
 /// Keep the stored, user-selected swatch intact when adjusting foreground contrast.
-Color taskTint(int value, AppTheme palette) {
+Color taskTint(int value, AppPalette palette) {
   final swatch = Color(value);
   final luminance = swatch.computeLuminance();
   if (palette.light && luminance > .14) {

@@ -18,6 +18,7 @@ import 'app_theme.dart';
 import 'tabs.dart';
 import 'area_card.dart' show JournalCard;
 import 'area_style.dart';
+import 'journal_clock.dart';
 import 'editor_frame.dart';
 import 'native_services.dart';
 import 'notes_page.dart' show showTaskNotes;
@@ -340,7 +341,7 @@ class PlansPageState extends State<PlansPage> {
       expected = nextTaskAlert(
         store,
         draft,
-        DateTime.now(),
+        JournalClock.now(),
         item: item,
         onlyThis: onlyThis,
       );
@@ -930,7 +931,7 @@ class _NextRepeat extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final date =
-        (item.date.year == DateTime.now().year
+        (item.date.year == JournalClock.now().year
                 ? DateFormat.MMMEd(s.localeName)
                 : DateFormat.yMMMEd(s.localeName))
             .format(item.date);
@@ -994,13 +995,7 @@ class _EmptyDay extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          Image.asset(
-            context.palette.image,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: 148,
-            excludeFromSemantics: true,
-          ),
+          context.palette.headerImage(width: double.infinity, height: 148),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
             child: Column(

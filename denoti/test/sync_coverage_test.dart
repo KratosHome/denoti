@@ -31,6 +31,16 @@ Map<String, List<String>> _inventory(String header) {
 }
 
 void main() {
+  test('New record kinds keep the priorities stored by build 94', () {
+    expect(journalFields.keys.skip(23).take(5), [
+      'preference',
+      'noteFolder',
+      'noteFiling',
+      'noteSort',
+      'noteFolderColor',
+    ]);
+  });
+
   test(
     'Every journal column has exactly one coverage classification',
     () async {
@@ -40,6 +50,7 @@ void main() {
       addTearDown(store.close);
       final day = DateTime(2026, 12, 26);
       store.setThemeKey('moon');
+      store.setHolidayThemesEnabled(true);
       store.setNoteSort('all', NoteSort.name);
       expect(store.setAreaClosed('work', day, true, now: day), isTrue);
       final sync = store.openSync(

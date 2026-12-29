@@ -9,6 +9,7 @@ import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'app_usage_limits.dart' show ruleSummary;
 import 'area_style.dart';
+import 'holiday_regions.dart';
 import 'languages.dart' show languageNames;
 import 'note_folder_color.dart';
 import 'note_sort_label.dart';
@@ -185,6 +186,11 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'media' => s.syncAttachments,
   'value' when conflict.kind == 'preference' =>
     conflict.title == 'theme' ? s.themeTitle : s.language,
+  'value' when conflict.kind == 'holidayPreference' => switch (conflict.title) {
+    'holidayEnabled' => s.holidayEnabled,
+    'holidayRegion' => s.holidayCalendar,
+    _ => s.syncEntry,
+  },
   'delta' => s.syncCounterValue,
   'emoji' => s.syncAreaIcon,
   'paused' => s.reminderLabel,
@@ -253,6 +259,7 @@ String _title(Strings s, JournalSync sync, SyncConflict conflict) {
     return name == null ? section : '$name · $section';
   }
   if (conflict.kind == 'preference') return s.settings;
+  if (conflict.kind == 'holidayPreference') return s.holidayCatalog;
   if (conflict.kind == 'counterSettings') return s.emojiCounter;
   if (conflict.kind == 'areaOrder') return s.areas;
   if (conflict.kind == 'journalReminder') return s.journalPromptTitle;
@@ -515,7 +522,7 @@ String _displayValue(
 
 // A bounded word diff keeps separate edits visible. Long notes only scan
 // their common edges, without splitting grapheme clusters or allocating a grid.
-TextSpan _highlight(AppTheme p, String text, String other) {
+TextSpan _highlight(AppPalette p, String text, String other) {
   final changed = TextStyle(
     backgroundColor: p.softAccent,
     color: p.text,
@@ -593,6 +600,16 @@ Widget _value(
 }) {
   final s = Strings.of(context);
   final text = variant.value;
+  if (conflict.kind == 'holidayPreference') {
+    return Text(switch ((conflict.title, text)) {
+      ('holidayEnabled', '1') => s.settingsOn,
+      ('holidayEnabled', '0') => s.settingsOff,
+      ('holidayRegion', null) => s.holidayAutomatic,
+      ('holidayRegion', final code?) when holidayRegionCodes.contains(code) =>
+        holidayRegionName(code, s.localeName),
+      _ => s.readError,
+    });
+  }
   if (conflict.kind == 'preference') {
     if (conflict.title == 'theme') return Text(AppTheme.fromKey(text).label(s));
     return Text(

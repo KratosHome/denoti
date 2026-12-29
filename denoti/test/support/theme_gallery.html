@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Denoti · Перевірка тем</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131b;color:#f3f5ff;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1420px;margin:auto;padding:32px clamp(16px,4vw,64px)}
+h1{font-size:clamp(24px,4vw,40px);letter-spacing:-.035em;margin:8px 0}
+h2{font-size:20px;margin:28px 0 4px}
+p,summary{color:#b1bdd6;margin:6px 0 18px}
+small{color:#a1c2ff;font-weight:650;letter-spacing:.07em}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:end;border-block:1px solid #303847;padding:15px 0}
+label{display:grid;gap:5px;color:#bdc9df;font-size:13px}
+select,button{background:#202838;color:white;border:1px solid #3f4960;border-radius:10px;font:inherit;min-height:42px;padding:8px 12px;cursor:pointer;max-width:100%}
+button{font-size:16px}button:hover,select:hover{background:#34415b}
+label:first-child{flex:1;min-width:min(260px,100%)}
+section{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))}
+section.phone{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+article{min-width:0}
+img{display:block;width:100%;height:auto;max-width:1040px;border-radius:14px;outline:1px solid #3a4358}
+.phone img{max-width:390px}
+b{display:block;margin:0 0 10px}
+.changed{color:#ffcb88}
+details{margin:24px 0;overflow-wrap:anywhere}
+summary{cursor:pointer}
+</style>
+<main>
+<small id="brand"></small>
+<h1 id="title">Стандартні теми</h1>
+<p id="info"></p>
+<nav>
+<label>Екран і стан<select id="scene"></select></label>
+<button id="prev" aria-label="Попередній стан">←</button>
+<button id="next" aria-label="Наступний стан">→</button>
+<label>Розмір<select id="device"><option value="macOS">Mac</option><option value="iOS">iPhone</option></select></label>
+<label>Оформлення<select id="theme"><option value="">Усі теми</option></select></label>
+</nav>
+<h2 id="heading"></h2>
+<p id="hint">Відкрий знімок у повному розмірі, щоб роздивитися деталі.</p>
+<section id="frames"></section>
+<details id="delta" hidden><summary class="changed">Зміни проти еталона</summary><ul></ul></details>
+<details><summary id="missing"></summary><ul id="list"></ul></details>
+<p>Тестовий профіль · українська · 25.12.2026, 09:41 · масштаб 100%. Рендеринг Flutter, системні служби імітовано. Перевірка нативних елементів на пристроях проводиться окремо.</p>
+</main>
+<script>
+const {version,titles,paths,changed,names,holidays} = /*DATA*/;
+const byId = id => document.getElementById(id);
+const device=byId('device'),theme=byId('theme'),scene=byId('scene'),frames=byId('frames');
+const all=new Set(paths), ids=Object.keys(titles);
+const label = file => file.split('--')[0];
+const states = platform => [...new Set(paths.filter(p=>p.startsWith(platform+'/')).map(p=>p.split('/')[2].slice(0,-4)))].sort((a,b)=>ids.indexOf(label(a))-ids.indexOf(label(b)));
+byId('brand').textContent='DENOTI  /  '+version+'  /  '+(holidays?'25.4.5–25.4.6':'25.4.1');
+if(holidays){
+  byId('title').textContent='Святкові теми';
+  byId('hint').textContent='Теми застосовано до одного тестового дня для порівняння. Відкрий знімок у повному розмірі, щоб роздивитися деталі.';
+}
+for(const [id,name] of Object.entries(names))theme.add(new Option(name,id));
+const item=(list,text)=>{const li=document.createElement('li');li.textContent=text;list.append(li)};
+if(changed.length){
+  byId('delta').hidden=false;
+  for(const path of changed)item(byId('delta').querySelector('ul'),path);
+}
+function render(){
+  const state=scene.value;
+  byId('heading').textContent=titles[label(state)];
+  frames.replaceChildren();
+  frames.classList.toggle('phone',device.value==='iOS');
+  for(const [id,name] of Object.entries(names)){
+    const path=[device.value,id,state+'.png'].join('/');
+    if(!all.has(path)||(theme.value&&theme.value!==id))continue;
+    const card=document.createElement('article'), title=document.createElement('b'), link=document.createElement('a'), img=new Image();
+    title.textContent=name;
+    if(changed.includes(path)){title.className='changed';title.textContent+=' · зміна'}
+    link.href=img.src=path;
+    link.target='_blank';link.rel='noopener';
+    img.alt=name+' · '+state;
+    link.append(img);card.append(title,link);frames.append(card);
+  }
+}
+function refresh(){
+  const target=scene.value||'welcome--first-launch';
+  scene.replaceChildren();
+  const options=states(device.value), captured=new Set(options.map(label));
+  for(const state of options)scene.add(new Option(state.replace('--',' · '),state));
+  if(options.includes(target))scene.value=target;
+  byId('info').textContent=paths.length+' знімків загалом. Для '+device.selectedOptions[0].text+' є '+options.length+' станів, охоплено '+captured.size+' із '+ids.length+' пунктів карти.';
+  byId('missing').textContent='Без знімка на вибраній платформі · '+(ids.length-captured.size);
+  byId('list').replaceChildren();
+  const reasons={'app-filter':'Фільтр груп є лише на iPhone.', 'app-devices':'Список пристроїв у цьому розділі є лише на Mac.'};
+  for(const id of ids)if(!captured.has(id))item(byId('list'),id+' · '+(reasons[id]||titles[id]));
+  render();
+}
+function step(d){scene.selectedIndex=(scene.selectedIndex+d+scene.length)%scene.length;render()}
+byId('next').onclick=()=>step(1);
+byId('prev').onclick=()=>step(-1);
+device.onchange=refresh;
+scene.onchange=theme.onchange=render;
+refresh();
+</script>
+</html>

@@ -42,7 +42,7 @@ class _Status {
   int decisions = 0;
   DeliveryStatus? get status => channel?.status.value;
 
-  _Summary describe(Strings s, AppTheme p) {
+  _Summary describe(Strings s, AppPalette p) {
     _Summary line(String title, IconData icon, Color color, [String? hint]) =>
         (title: title, hint: hint, icon: icon, color: color);
     if (!configured) {
@@ -239,7 +239,7 @@ class SyncStatusPage extends StatelessWidget {
     );
   }
 
-  Widget _body(BuildContext context, Strings s, AppTheme p, _Status state) {
+  Widget _body(BuildContext context, Strings s, AppPalette p, _Status state) {
     final summary = state.describe(s, p);
     final status = state.status;
     final issue = state.issue;

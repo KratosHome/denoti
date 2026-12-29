@@ -1,11 +1,23 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:denoti/data/holiday_catalog.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
+import 'package:denoti/ui/journal_clock.dart';
+import 'package:denoti/welcome_page.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/rendering.dart'
+    show RenderParagraph, RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/holiday_examples.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -76,6 +88,212 @@ void main() {
     });
   }
 
+  testWidgets('Arabic welcome keeps the sync disclosure above Start', (
+    t,
+  ) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    t.view.padding = t.view.viewPadding = const FakeViewPadding(
+      top: 47,
+      bottom: 34,
+    );
+    addTearDown(t.view.reset);
+    final store = JournalStore.memory()..setLanguage('ar');
+    addTearDown(store.close);
+    await t.pumpWidget(
+      Denoti.launch(
+        store: store,
+        activePalette: holidayPalettes[Holiday.uaeUnion]!,
+      ),
+    );
+    await t.pumpAndSettle();
+    final s = Strings.of(t.element(find.byType(Scaffold)));
+    final detail = find.text('${s.syncDetail}\n${s.syncPrivacy}');
+    expect(
+      t.getRect(detail).bottom,
+      lessThan(t.getRect(find.byType(FilledButton)).top - 18),
+    );
+    expect(find.text(s.start).hitTestable(), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  for (final language in ['uk', 'ar']) {
+    testWidgets('Day actions clear the portraits in $language', (t) async {
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory()
+        ..setLanguage(language)
+        ..markStarted();
+      addTearDown(store.close);
+      final palette = holidayPalettes[Holiday.womensDay]!;
+      for (final size in const [
+        Size(390, 844),
+        Size(320, 568),
+        Size(1040, 780),
+      ]) {
+        t.view.physicalSize = size;
+        await t.pumpWidget(Denoti(store: store, activePalette: palette));
+        await t.pumpAndSettle();
+        final art = t.getRect(find.image(AssetImage(palette.headerAsset)));
+        final action = t.getRect(find.byKey(const ValueKey('day-theme')));
+        // The last face reaches 90% of the original artwork's width.
+        final gap = language == 'ar'
+            ? art.left + art.width * .1 - action.right
+            : action.left - (art.left + art.width * .9);
+        expect(gap, greaterThanOrEqualTo(0), reason: '$size');
+      }
+      await t.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  for (final holiday in [
+    Holiday.uaeUnion,
+    Holiday.turkeyChildren,
+    Holiday.turkeyRepublic,
+    Holiday.saintGeorge,
+  ]) {
+    testWidgets(
+      'Arabic day preserves the orientation of ${holiday.name} artwork',
+      (t) async {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = const Size(390, 844);
+        addTearDown(t.view.reset);
+        final store = JournalStore.memory()
+          ..setLanguage('ar')
+          ..markStarted();
+        addTearDown(store.close);
+        final palette = holidayPalettes[holiday]!;
+        await t.pumpWidget(Denoti(store: store, activePalette: palette));
+        await t.pumpAndSettle();
+        final flag = find.image(AssetImage(palette.headerAsset));
+        expect(Directionality.of(t.element(flag)), TextDirection.rtl);
+        expect(t.widget<Image>(flag).matchTextDirection, isFalse);
+        expect(t.getCenter(flag).dx, lessThan(195));
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
+  for (final (language, size, holiday) in [
+    ('ar', const Size(780, 520), Holiday.canadaDay),
+    ('en', const Size(900, 510), Holiday.usIndependence),
+  ]) {
+    testWidgets('Build label contrasts with cropped ${holiday.name} artwork', (
+      t,
+    ) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = size;
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory()..setLanguage(language);
+      addTearDown(store.close);
+      final key = GlobalKey();
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: Denoti.launch(
+            store: store,
+            activePalette: holidayPalettes[holiday]!,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final label = find.byKey(const ValueKey('welcome-build'));
+      final context = t.element(label);
+      final artwork = WelcomePage.artwork(
+        context.palette,
+        MediaQuery.of(context),
+      );
+      await t.runAsync(
+        () => precacheImage(artwork, context, onError: (e, _) => throw e),
+      );
+      await t.pumpAndSettle();
+
+      // Sample the artwork under the label without including the glyphs.
+      final rect = t.getRect(label);
+      final paragraph = t.renderObject<RenderParagraph>(label);
+      final span = paragraph.text as TextSpan;
+      final foreground = span.style!.color!.computeLuminance() + .05;
+      paragraph.text = TextSpan(
+        text: span.text,
+        style: span.style!.copyWith(color: Colors.transparent),
+      );
+      await t.pump();
+      final layer = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
+      final worst = await t.runAsync(() async {
+        final image = await layer.toImage();
+        try {
+          final pixels = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          var minimum = 21.0;
+          for (var y = rect.top.ceil(); y < rect.bottom.floor(); y++) {
+            for (var x = rect.left.ceil(); x < rect.right.floor(); x++) {
+              final rgb = pixels.getUint32(4 * (y * image.width + x)) >> 8;
+              final background =
+                  Color(0xff000000 | rgb).computeLuminance() + .05;
+              final ratio = foreground / background;
+              minimum = math.min(minimum, math.max(ratio, 1 / ratio));
+            }
+          }
+          return minimum;
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(worst, greaterThanOrEqualTo(4.5));
+      await t.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  for (final MapEntry(key: holiday, value: example)
+      in holidayExamples.entries) {
+    testWidgets(
+      'The installed ${holiday.name} portrait switches to its own day header',
+      (t) async {
+        JournalClock.debugNow = example.date;
+        addTearDown(() => JournalClock.debugNow = null);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        final phone = defaultTargetPlatform == TargetPlatform.iOS;
+        t.view.physicalSize = phone
+            ? const Size(390, 844)
+            : const Size(940, 650);
+        final store = JournalStore.memory()
+          ..setLanguage('uk')
+          ..setThemeKey('orbit')
+          ..setHolidayCalendarRegion(example.region)
+          ..setHolidayThemesEnabled(true)
+          ..markStarted();
+        addTearDown(store.close);
+        final palette = holidayPalettes[holiday]!;
+        final portrait = find.image(
+          ResizeImage(AssetImage(palette.welcomeAsset), width: 540),
+        );
+        final header = find.image(AssetImage(palette.headerAsset));
+        await t.pumpWidget(Denoti.launch(store: store));
+        await t.pumpAndSettle();
+        expect(portrait, findsOneWidget);
+        expect(header, findsNothing);
+        expect(t.element(portrait).palette, same(palette));
+        expect(
+          Theme.of(t.element(portrait)).scaffoldBackgroundColor,
+          palette.background,
+        );
+        await t.tap(find.text('Почати'));
+        await t.pumpAndSettle();
+        expect(portrait, findsNothing);
+        expect(header, findsOneWidget);
+        expect(t.element(find.byType(DayPage)).palette, same(palette));
+        expect(store.themeKey, 'orbit');
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+      variant: TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
+    );
+  }
+
   testWidgets(
     'First tap on the first welcome frame opens today exactly once',
     (t) async {
@@ -127,9 +345,7 @@ void main() {
       t.view.devicePixelRatio = ratio;
       t.view.physicalSize = size * ratio;
       await t.pumpAndSettle();
-      final target = find.byWidgetPredicate(
-        (w) => w is Image && w.image is ResizeImage,
-      );
+      final target = find.image(ResizeImage(icon, width: 512));
       final logo = t.widget<Image>(target);
       final config = createLocalImageConfiguration(t.element(target));
       expect(await logo.image.obtainKey(config), key);

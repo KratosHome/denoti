@@ -13,6 +13,8 @@ import 'private_diagnostics.dart';
 import 'startup_trace.dart';
 import 'ui/app_theme.dart';
 import 'ui/editor_frame.dart';
+import 'ui/holiday_palettes.dart';
+import 'ui/holiday_themes.dart';
 import 'ui/journal_loading.dart';
 import 'ui/journal_shell.dart';
 import 'ui/keyboard_dismiss.dart';
@@ -41,6 +43,31 @@ Future<void> main() async {
   _initialize();
   trace?.attach();
   runApp(const Denoti.bootstrap());
+}
+
+class JournalOpenError extends StatelessWidget {
+  const JournalOpenError({super.key, required this.retry});
+  final VoidCallback retry;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(s.readError, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: retry, child: Text(s.retry)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Application extends StatelessWidget {
@@ -226,6 +253,8 @@ class _KeyboardViewportState extends State<_KeyboardViewport> {
 }
 
 class Denoti extends StatefulWidget {
+  static const _installedHolidays = HolidayThemes(palettes: holidayPalettes);
+
   // Development builds also run in release mode on physical devices.
   static const _repeat = bool.fromEnvironment(
     'DENOTI_REPEAT_WELCOME',
@@ -236,6 +265,8 @@ class Denoti extends StatefulWidget {
     super.key,
     Future<Directory> Function() this.directory =
         getApplicationSupportDirectory,
+    this.activePalette,
+    this.holidays = _installedHolidays,
     this.protectionChannel = security.protectionChannel,
   }) : store = null,
        repeatWelcome = _repeat;
@@ -243,6 +274,8 @@ class Denoti extends StatefulWidget {
   const Denoti.launch({
     super.key,
     required JournalStore this.store,
+    this.activePalette,
+    this.holidays = _installedHolidays,
     this.protectionChannel = security.protectionChannel,
   }) : directory = null,
        repeatWelcome = _repeat;
@@ -250,11 +283,15 @@ class Denoti extends StatefulWidget {
   const Denoti({
     super.key,
     required JournalStore this.store,
+    this.activePalette,
+    this.holidays = _installedHolidays,
     this.protectionChannel = security.protectionChannel,
   }) : directory = null,
        repeatWelcome = false;
 
   final bool repeatWelcome;
+  final AppPalette? activePalette;
+  final HolidayThemes holidays;
   final MethodChannel protectionChannel;
   final JournalStore? store;
   final Future<Directory> Function()? directory;
@@ -277,7 +314,12 @@ class _DenotiState extends State<Denoti> {
   bool _localTheme = false;
   bool _syncPreferences = false;
   AppTheme _theme = AppTheme.orbit;
-  ThemeData? _material;
+  bool _warmWelcome = false;
+  bool? _holidaysEnabled;
+  String? _region;
+  bool _hasRegion = false;
+  AppPalette? _materialPalette;
+  late ThemeData _material;
 
   @override
   void initState() {
@@ -324,15 +366,12 @@ class _DenotiState extends State<Denoti> {
       );
       return;
     }
-    if (!_started || _repeatWelcome) {
-      // Welcome and the lock screen share this bundled image and cache key.
-      unawaited(precacheImage(AssetImage(_theme.cover), context));
-    }
   }
 
   void _attach(JournalStore store) {
     _started = store.started;
     _repeatWelcome = _started && widget.repeatWelcome;
+    _warmWelcome = widget.store == null && (!_started || _repeatWelcome);
     _readPreferences(store);
     _store = store;
     store.preferencesRevision.addListener(_preferencesChanged);
@@ -362,40 +401,20 @@ class _DenotiState extends State<Denoti> {
     _syncPreferences =
         store.hasSyncEnabled &&
         store.syncCategories.contains(SyncCategory.preferences);
-    final next = AppTheme.fromKey(appearance.key);
-    if (_theme != next) {
-      _theme = next;
-      _material = null;
-    }
+    _theme = AppTheme.fromKey(appearance.key);
+    final saved = store.holidayPreferences;
+    _holidaysEnabled = saved.enabled;
+    _region = saved.region;
+    _hasRegion = saved.hasRegion;
   }
 
   Widget _home() {
     final store = _store;
     if (store == null) {
       if (!_failed) return JournalTransition(key: _loadingKey);
-      return Builder(
-        builder: (context) {
-          final s = Strings.of(context);
-          return Scaffold(
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(s.readError, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () {
-                        if (_failed) _open();
-                      },
-                      child: Text(s.retry),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
+      return JournalOpenError(
+        retry: () {
+          if (_failed) _open();
         },
       );
     }
@@ -420,29 +439,59 @@ class _DenotiState extends State<Denoti> {
 
   @override
   Widget build(BuildContext context) {
-    return ThemeScope(
-      selected: _theme,
-      onChange: (next) => _store!.setThemeKey(next.name),
-      localThemeEnabled: _localTheme,
-      onLocalThemeChanged: _localTheme || _syncPreferences
-          ? _store!.setLocalThemeEnabled
-          : null,
-      child: security.ProtectionScope(
-        notifier: _protection,
-        child: LanguageScope(
-          selected: _language,
-          onChange: (value) => _store!.setLanguage(value),
-          syncEnabled: _syncPreferences,
-          child: _Application(
-            loadingKey: _loadingKey,
-            guarded: _protection != null,
-            material: _material ??= _theme.material,
-            language: _language,
-            store: _started ? _store : null,
-            home: _home(),
+    final store = _store;
+    final holidays = HolidayThemes(
+      enabled: _holidaysEnabled ?? widget.holidays.enabled,
+      region: _hasRegion ? _region : widget.holidays.region,
+      palettes: widget.holidays.palettes,
+    );
+    return HolidayThemeBuilder(
+      themes: holidays,
+      language: _language,
+      onEnabledChanged: store?.setHolidayThemesEnabled ?? (_) {},
+      onRegionChanged: store?.setHolidayCalendarRegion ?? (_) {},
+      builder: (schedule, preview, home) {
+        final palette =
+            widget.activePalette ??
+            holidays.palettes[preview ?? schedule?.active] ??
+            _theme;
+        if (_warmWelcome) {
+          _warmWelcome = false;
+          final view = MediaQueryData.fromView(View.of(context));
+          unawaited(precacheImage(WelcomePage.artwork(palette, view), context));
+        }
+        if (_materialPalette != palette) {
+          _materialPalette = palette;
+          _material = palette.material;
+        }
+        return ThemeScope(
+          selected: _theme,
+          activePalette: palette,
+          holidaySchedule: schedule,
+          onChange: (next) => store!.setThemeKey(next.name),
+          localThemeEnabled: _localTheme,
+          onLocalThemeChanged: _localTheme || _syncPreferences
+              ? store!.setLocalThemeEnabled
+              : null,
+          child: security.ProtectionScope(
+            notifier: _protection,
+            child: LanguageScope(
+              selected: _language,
+              onChange: (value) => store!.setLanguage(value),
+              syncEnabled: _syncPreferences,
+              child: _Application(
+                loadingKey: _loadingKey,
+                guarded: _protection != null,
+                material: _material,
+                language: _language,
+                store: _started ? store : null,
+                home: home,
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
+      child: _home(),
     );
   }
 }

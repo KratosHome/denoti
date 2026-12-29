@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'journal_clock.dart';
 import 'area_card.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
@@ -91,7 +92,7 @@ class _History extends StatefulWidget {
 }
 
 class _HistoryState extends State<_History> {
-  final _today = DateUtils.dateOnly(DateTime.now());
+  final _today = DateUtils.dateOnly(JournalClock.now());
   late DateTime _day = widget.initialDay ?? _today;
   _Span _span = _Span.month;
   bool _failed = false;

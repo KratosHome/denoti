@@ -11,7 +11,7 @@ enum FolderColor {
   mint,
   pink;
 
-  Color tint(AppTheme theme) => switch (this) {
+  Color tint(AppPalette theme) => switch (this) {
     accent => theme.accent,
     gold => theme.gold,
     mint => theme.mint,
@@ -27,7 +27,7 @@ enum FolderColor {
 }
 
 extension NoteFolderTint on NoteFolder {
-  Color tint(AppTheme theme) {
+  Color tint(AppPalette theme) {
     final index = color ?? id.codeUnitAt(0) % FolderColor.values.length;
     return FolderColor.values[index].tint(theme);
   }

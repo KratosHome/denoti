@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.18.0');
+  assert.equal(api.info.version, '1.19.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -203,49 +203,20 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   const publicKey = Buffer.alloc(32, 7).toString('base64url');
   const deviceId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
   const entry = { id: deviceId, platform: 'ios', publicKey, trusted: false };
-  const header = paths['/v1/trust']?.get?.parameters?.[0];
-  assert.ok(header && 'name' in header && header.name === 'X-Denoti-Sync-Features' &&
-    header.in === 'header' && !header.required && header.example === 'app-rules-v1');
-  const syncHeader = paths['/v1/trust']?.get?.parameters?.[1];
-  assert.ok(syncHeader && 'name' in syncHeader && syncHeader.name === 'X-Denoti-Account-Sync' &&
-    syncHeader.in === 'header' && !syncHeader.required && syncHeader.example === 'v1');
-  const entriesHeader = paths['/v1/trust']?.get?.parameters?.[2];
-  assert.ok(entriesHeader && 'name' in entriesHeader && entriesHeader.name === 'X-Denoti-Area-Entries' &&
-    entriesHeader.in === 'header' && !entriesHeader.required && entriesHeader.example === 'v1');
-  const goalsHeader = paths['/v1/trust']?.get?.parameters?.[3];
-  assert.ok(goalsHeader && 'name' in goalsHeader && goalsHeader.name === 'X-Denoti-Goals' &&
-    goalsHeader.in === 'header' && !goalsHeader.required && goalsHeader.example === 'v1');
-  const remindersHeader = paths['/v1/trust']?.get?.parameters?.[4];
-  assert.ok(remindersHeader && 'name' in remindersHeader && remindersHeader.name === 'X-Denoti-Reminders' &&
-    remindersHeader.in === 'header' && !remindersHeader.required && remindersHeader.example === 'v1');
-  const alarmsHeader = paths['/v1/trust']?.get?.parameters?.[5];
-  assert.ok(alarmsHeader && 'name' in alarmsHeader && alarmsHeader.name === 'X-Denoti-Alarms' &&
-    alarmsHeader.in === 'header' && !alarmsHeader.required && alarmsHeader.example === 'v1');
-  const counterHeader = paths['/v1/trust']?.get?.parameters?.[6];
-  assert.ok(counterHeader && 'name' in counterHeader && counterHeader.name === 'X-Denoti-Counter' &&
-    counterHeader.in === 'header' && !counterHeader.required && counterHeader.example === 'v1');
-  const relationshipsHeader = paths['/v1/trust']?.get?.parameters?.[7];
-  assert.ok(relationshipsHeader && 'name' in relationshipsHeader && relationshipsHeader.name === 'X-Denoti-Relationships' &&
-    relationshipsHeader.in === 'header' && !relationshipsHeader.required && relationshipsHeader.example === 'v1');
-  const attachmentsHeader = paths['/v1/trust']?.get?.parameters?.[8];
-  assert.ok(attachmentsHeader && 'name' in attachmentsHeader && attachmentsHeader.name === 'X-Denoti-Attachments' &&
-    attachmentsHeader.in === 'header' && !attachmentsHeader.required && attachmentsHeader.example === 'v1');
-  const preferencesHeader = paths['/v1/trust']?.get?.parameters?.[9];
-  assert.ok(preferencesHeader && 'name' in preferencesHeader && preferencesHeader.name === 'X-Denoti-Preferences' &&
-    preferencesHeader.in === 'header' && !preferencesHeader.required && preferencesHeader.example === 'v1');
-  const categoriesHeader = paths['/v1/trust']?.get?.parameters?.[10];
-  assert.ok(categoriesHeader && 'name' in categoriesHeader && categoriesHeader.name === 'X-Denoti-Categories' &&
-    categoriesHeader.in === 'header' && !categoriesHeader.required && categoriesHeader.example === 'v1');
-  const folderHeader = paths['/v1/trust']?.get?.parameters?.[11];
-  assert.ok(folderHeader && 'name' in folderHeader && folderHeader.name === 'X-Denoti-Note-Folders' &&
-    folderHeader.in === 'header' && !folderHeader.required && folderHeader.example === 'v1');
-  const sortHeader = paths['/v1/trust']?.get?.parameters?.[12];
-  assert.ok(sortHeader && 'name' in sortHeader && sortHeader.name === 'X-Denoti-Note-Sort' &&
-    sortHeader.in === 'header' && !sortHeader.required && sortHeader.example === 'v1');
-  const colorHeader = paths['/v1/trust']?.get?.parameters?.[13];
-  assert.ok(colorHeader && 'name' in colorHeader && colorHeader.name === 'X-Denoti-Note-Folder-Colors' &&
-    colorHeader.in === 'header' && !colorHeader.required && colorHeader.example === 'v1');
-  const category = ajv.compile(categoriesHeader.schema as SchemaObject);
+  const parameters = paths['/v1/trust']?.get?.parameters;
+  function optionalHeader(name: string, example = 'v1') {
+    const param = parameters?.find(value => 'name' in value && value.name === name);
+    assert.ok(param && 'name' in param && param.in === 'header' && !param.required && param.example === example, name);
+    return param;
+  }
+  optionalHeader('X-Denoti-Sync-Features', 'app-rules-v1');
+  for (const name of [
+    'X-Denoti-Account-Sync', 'X-Denoti-Area-Entries', 'X-Denoti-Goals', 'X-Denoti-Reminders',
+    'X-Denoti-Alarms', 'X-Denoti-Counter', 'X-Denoti-Relationships', 'X-Denoti-Attachments',
+    'X-Denoti-Preferences', 'X-Denoti-Holiday-Preferences', 'X-Denoti-Note-Folders',
+    'X-Denoti-Note-Sort', 'X-Denoti-Note-Folder-Colors',
+  ]) optionalHeader(name);
+  const category = ajv.compile(optionalHeader('X-Denoti-Categories').schema as SchemaObject);
   const response = paths['/v1/trust']?.get?.responses?.['200'];
   assert.ok(response && 'content' in response);
   const devices = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
@@ -313,7 +284,18 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   for (const invalid of [null, 'true', 1, { theme: 'dark', language: 'uk' }]) {
     assert.ok(!devices({ devices: [{ ...preferences, preferences: invalid }] }));
   }
-  for (const field of ['theme', 'language']) {
+  const holidays = { ...preferences, holidayPreferences: true };
+  assert.ok(devices({ devices: [holidays, { ...preferences, holidayPreferences: false },
+    { ...entry, preferences: false, holidayPreferences: false }] }));
+  assert.ok(!devices({ devices: [{ ...holidays, trusted: false }] }));
+  assert.ok(!devices({ devices: [{ ...holidays, preferences: false }] }));
+  for (const value of [true, false]) {
+    assert.ok(!devices({ devices: [{ ...entry, trusted: true, holidayPreferences: value }] }));
+  }
+  for (const invalid of [null, 'true', 1, { enabled: true, region: 'PL' }]) {
+    assert.ok(!devices({ devices: [{ ...preferences, holidayPreferences: invalid }] }));
+  }
+  for (const field of ['theme', 'language', 'holidayThemesEnabled', 'holidayCalendarRegion']) {
     assert.ok(!devices({ devices: [{ ...preferences, [field]: 'private' }] }));
   }
   for (const categories of ['v1', 'v1.0123456789abcdef0123456789abcdef']) {

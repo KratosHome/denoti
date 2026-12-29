@@ -1,0 +1,836 @@
+import 'package:denoti/data/holiday_catalog.dart';
+import 'package:denoti/data/journal_store.dart';
+import 'package:denoti/day_page.dart';
+import 'package:denoti/main.dart';
+import 'package:denoti/sync/change.dart';
+import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
+import 'package:denoti/ui/holiday_themes.dart';
+import 'package:denoti/ui/journal_clock.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'journal_test_client.dart';
+import 'support/holiday_examples.dart';
+
+// Stand-ins are confined to tests. Runtime registers only finished artwork.
+const _palettes = {
+  Holiday.christmas: AppTheme.shchedryk,
+  Holiday.ukraineIndependence: AppTheme.matcha,
+  Holiday.labourDay: AppTheme.afterglow,
+  Holiday.polandConstitution: AppTheme.porcelain,
+};
+
+ThemeScope _scope(WidgetTester t) =>
+    t.widget<ThemeScope>(find.byType(ThemeScope));
+
+Future<(JournalTestClient, JournalTestClient)> _syncedJournals() async {
+  final a = SyncChange.uuid(), b = SyncChange.uuid();
+  final phone = JournalTestClient(a, b)
+    ..preferences = true
+    ..holidayPreferences = true;
+  final mac = JournalTestClient(b, a)
+    ..preferences = true
+    ..holidayPreferences = true;
+  await phone.sync.enable();
+  await mac.sync.enable();
+  return (phone, mac);
+}
+
+Future<void> _changeClock(WidgetTester t, DateTime now) async {
+  JournalClock.debugNow = now;
+  await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+    'app.denoti.journal/calendar',
+    const StandardMethodCodec().encodeMethodCall(const MethodCall('changed')),
+    null,
+  );
+  await t.pumpAndSettle();
+}
+
+void main() {
+  tearDown(() => JournalClock.debugNow = null);
+
+  testWidgets(
+    'Welcome responds to the system region, explicit selection, preview and disabling',
+    (t) async {
+      final store = JournalStore.memory()..setLanguage('uk');
+      addTearDown(store.close);
+      JournalClock.debugNow = DateTime(2026, 8, 24);
+      t.platformDispatcher.localeTestValue = const Locale('en', 'PL');
+      addTearDown(t.platformDispatcher.clearLocaleTestValue);
+
+      Future<void> show({
+        bool enabled = true,
+        String? region,
+        AppPalette? preview,
+      }) async {
+        await t.pumpWidget(
+          Denoti.launch(
+            store: store,
+            activePalette: preview,
+            holidays: HolidayThemes(
+              enabled: enabled,
+              region: region,
+              palettes: _palettes,
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+      }
+
+      await show();
+      expect(_scope(t).activePalette, AppTheme.orbit);
+      t.platformDispatcher.localeTestValue = const Locale('en', 'UA');
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      await show(region: 'PL');
+      expect(_scope(t).activePalette, AppTheme.orbit);
+      await show(region: 'UA', preview: AppTheme.afterglow);
+      expect(_scope(t).activePalette, AppTheme.afterglow);
+      await show(region: 'UA');
+      expect(_scope(t).holidaySchedule?.active, Holiday.ukraineIndependence);
+      await show(enabled: false);
+      expect(_scope(t).activePalette, AppTheme.orbit);
+      expect(_scope(t).holidaySchedule, isNull);
+      expect(store.themeKey, isNull);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Midnight switches directly between holidays and preserves the editor',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(390, 844);
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory()
+        ..markStarted()
+        ..setLanguage('uk');
+      addTearDown(store.close);
+      JournalClock.debugNow = DateTime(2026, 5, 1, 23, 59, 50);
+      await t.pumpWidget(
+        Denoti(
+          store: store,
+          holidays: const HolidayThemes(
+            enabled: true,
+            region: 'PL',
+            palettes: _palettes,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.afterglow);
+      expect(_scope(t).holidaySchedule?.next, Holiday.polandConstitution);
+      final page = t.element(find.byType(DayPage));
+      await t.tap(find.byKey(const ValueKey('day-1')));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.afterglow);
+      final field = find.byKey(const ValueKey('day-note'));
+      await t.enterText(field, 'Текст чернетки');
+      await t.pumpAndSettle();
+      final editable = find.descendant(
+        of: field,
+        matching: find.byType(EditableText),
+      );
+      final editor = t.widget<EditableText>(editable);
+      editor.controller.selection = const TextSelection(
+        baseOffset: 2,
+        extentOffset: 5,
+      );
+      await t.pumpAndSettle();
+      final focus = editor.focusNode;
+      final scroll = Scrollable.of(t.element(field)).position;
+      scroll.jumpTo(72);
+      await t.pumpAndSettle();
+      final offset = scroll.pixels;
+      expect(offset, greaterThan(0));
+      expect(focus.hasFocus, isTrue);
+      final work = WorkTarget.area('work', JournalClock.now());
+      store.startWorkTimer(work, now: JournalClock.now());
+      final revision = store.preferencesRevision.value;
+
+      JournalClock.debugNow = DateTime(2026, 5, 2);
+      await t.pump(const Duration(seconds: 10));
+      expect(_scope(t).activePalette, AppTheme.porcelain);
+      await t.pumpAndSettle();
+      expect(t.element(find.byType(DayPage)), same(page));
+      expect(page.palette, AppTheme.porcelain);
+      expect(t.widget<EditableText>(editable).focusNode, same(focus));
+      expect(focus.hasFocus, isTrue);
+      expect(editor.controller.text, 'Текст чернетки');
+      expect(
+        editor.controller.selection,
+        const TextSelection(baseOffset: 2, extentOffset: 5),
+      );
+      expect(
+        Scrollable.of(t.element(field)).position.pixels,
+        closeTo(offset, 1),
+      );
+      expect(store.preferencesRevision.value, revision);
+      final timer = store.workTimer(work)!;
+      expect(timer.runningAt(JournalClock.now()), isTrue);
+      expect(timer.elapsed(JournalClock.now()), const Duration(seconds: 10));
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('The next local midnight can be less than 24 hours away', (
+    t,
+  ) async {
+    // In America/New_York this day is 23 hours long. The Welsh theme
+    // expires at the end of March 8 regardless of the device's timezone.
+    final store = JournalStore.memory();
+    addTearDown(store.close);
+    final start = DateTime(2026, 3, 8);
+    final midnight = DateTime(2026, 3, 9);
+    JournalClock.debugNow = start;
+    await t.pumpWidget(
+      Denoti(
+        store: store,
+        holidays: const HolidayThemes(
+          enabled: true,
+          region: 'GB-WLS',
+          palettes: {Holiday.saintDavid: AppTheme.matcha},
+        ),
+      ),
+    );
+    expect(_scope(t).activePalette, AppTheme.matcha);
+    const second = Duration(seconds: 1);
+    JournalClock.debugNow = midnight.subtract(second);
+    await t.pump(midnight.difference(start) - second);
+    expect(_scope(t).activePalette, AppTheme.matcha);
+    JournalClock.debugNow = midnight;
+    await t.pump(second);
+    expect(_scope(t).activePalette, AppTheme.orbit);
+    await t.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'A skipped midnight and native time changes refresh an open dialog',
+    (t) async {
+      final store = JournalStore.memory()..setLanguage('uk');
+      addTearDown(store.close);
+      JournalClock.debugNow = DateTime(2026, 12, 17);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpWidget(
+        Denoti(
+          store: store,
+          holidays: const HolidayThemes(
+            enabled: true,
+            region: 'UA',
+            palettes: _palettes,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('welcome-language')));
+      await t.pumpAndSettle();
+      final dialog = t.element(find.byType(BottomSheet));
+      expect(dialog.palette, AppTheme.orbit);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      JournalClock.debugNow = DateTime(2027, 1, 1);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(dialog.palette, AppTheme.shchedryk);
+      await _changeClock(t, DateTime(2027, 1, 2));
+      expect(dialog.palette, AppTheme.orbit);
+      await _changeClock(t, DateTime(2027, 1, 1, 23, 59, 58));
+      expect(dialog.palette, AppTheme.shchedryk);
+      JournalClock.debugNow = DateTime(2027, 1, 2);
+      await t.pump(const Duration(seconds: 2));
+      expect(dialog.palette, AppTheme.orbit);
+      expect(t.element(find.byType(BottomSheet)), same(dialog));
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'A regional Easter follows calendar changes and resumes without changing the base',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      JournalClock.debugNow = DateTime(2027, 3, 28);
+      mac.store
+        ..setThemeKey('afterglow')
+        ..setHolidayThemesEnabled(true)
+        ..setHolidayCalendarRegion('UA');
+      await mac.send(phone);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.afterglow);
+      mac.store.setHolidayCalendarRegion('PL');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.easter]));
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      JournalClock.debugNow = DateTime(2027, 5, 2);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.polandConstitution]),
+      );
+      mac.store.setHolidayCalendarRegion('UA');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.easter]));
+      expect(phone.store.themeKey, 'afterglow');
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  for (final holiday in const [
+    Holiday.valentinesDay,
+    Holiday.halloween,
+    Holiday.vyshyvanka,
+    Holiday.ukraineConstitution,
+    Holiday.ukraineIndependence,
+    Holiday.saintNicholas,
+    Holiday.songkran,
+    Holiday.eidAlAdha,
+    Holiday.thanksgiving,
+    Holiday.canadaDay,
+    Holiday.usIndependence,
+    Holiday.bastilleDay,
+    Holiday.belgiumNationalDay,
+    Holiday.germanUnity,
+    Holiday.italyRepublic,
+    Holiday.ferragosto,
+    Holiday.spainNationalDay,
+    Holiday.portugalDay,
+    Holiday.brazilIndependence,
+    Holiday.mexicoIndependence,
+    Holiday.dragonBoat,
+    Holiday.midAutumn,
+    Holiday.chuseok,
+    Holiday.marineDay,
+    Holiday.mountainDay,
+    Holiday.hangulDay,
+    Holiday.indiaRepublic,
+    Holiday.indiaIndependence,
+    Holiday.durgaPuja,
+    Holiday.bengaliNewYear,
+    Holiday.nyepi,
+    Holiday.waisak,
+    Holiday.indonesiaIndependence,
+    Holiday.uaeUnion,
+    Holiday.womensDay,
+  ]) {
+    testWidgets(
+      '${holiday.name} follows the full local window without syncing the palette',
+      (t) async {
+        final (:date, :region) = holidayExamples[holiday]!;
+        final DateTime(:year, :month, :day) = date;
+        final lastDay = holiday == Holiday.songkran ? day + 2 : day;
+        final (phone, mac) = await _syncedJournals();
+        mac.store
+          ..setThemeKey('matcha')
+          ..setHolidayCalendarRegion(region)
+          ..setHolidayThemesEnabled(true);
+        await mac.send(phone);
+        JournalClock.debugNow = DateTime(year, month, day - 8, 23, 59);
+        await t.pumpWidget(Denoti(store: phone.store));
+        await t.pumpAndSettle();
+        expect(_scope(t).activePalette, AppTheme.matcha);
+        expect(_scope(t).holidaySchedule?.next, holiday);
+        for (final moment in [
+          DateTime(year, month, day - 7),
+          DateTime(year, month, lastDay + 7, 23, 59),
+        ]) {
+          await _changeClock(t, moment);
+          expect(_scope(t).activePalette, same(holidayPalettes[holiday]));
+          expect(_scope(t).holidaySchedule?.active, holiday);
+          expect(_scope(t).selected, AppTheme.matcha);
+        }
+        await _changeClock(t, DateTime(year, month, lastDay + 8));
+        expect(_scope(t).activePalette, AppTheme.matcha);
+        expect(phone.store.holidayThemesEnabled, isTrue);
+        await phone.sync.prepare();
+        expect(phone.records, isEmpty);
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
+  for (final (region, previous, next, transition, end) in [
+    (
+      'GB-WLS',
+      Holiday.valentinesDay,
+      Holiday.saintDavid,
+      DateTime(2027, 2, 22),
+      DateTime(2027, 3, 16),
+    ),
+    (
+      'GB-WLS',
+      Holiday.saintDavid,
+      Holiday.womensDay,
+      DateTime(2027, 3, 5),
+      DateTime(2027, 3, 16),
+    ),
+    (
+      'AE',
+      Holiday.womensDay,
+      Holiday.eidAlFitr,
+      DateTime(2026, 3, 14),
+      DateTime(2026, 3, 28),
+    ),
+    (
+      'GB-ENG',
+      Holiday.saintGeorge,
+      Holiday.labourDay,
+      DateTime(2027, 4, 27),
+      DateTime(2027, 5, 9),
+    ),
+    (
+      'TR',
+      Holiday.turkeyChildren,
+      Holiday.labourDay,
+      DateTime(2027, 4, 27),
+      DateTime(2027, 5, 27),
+    ),
+    (
+      'PT',
+      Holiday.portugalFreedom,
+      Holiday.labourDay,
+      DateTime(2027, 4, 28),
+      DateTime(2027, 5, 9),
+    ),
+    (
+      'NL',
+      Holiday.kingsDay,
+      Holiday.labourDay,
+      DateTime(2027, 4, 29),
+      DateTime(2027, 5, 9),
+    ),
+    (
+      'UA',
+      Holiday.labourDay,
+      Holiday.easter,
+      DateTime(2027, 5, 2),
+      DateTime(2027, 5, 10),
+    ),
+    (
+      'PL',
+      Holiday.labourDay,
+      Holiday.polandConstitution,
+      DateTime(2027, 5, 2),
+      DateTime(2027, 5, 11),
+    ),
+    (
+      'JP',
+      Holiday.labourDay,
+      Holiday.greeneryDay,
+      DateTime(2027, 5, 3),
+      DateTime(2027, 5, 13),
+    ),
+    (
+      'CA-QC',
+      Holiday.quebecNationalDay,
+      Holiday.canadaDay,
+      DateTime(2027, 6, 28),
+      DateTime(2027, 7, 9),
+    ),
+    (
+      'PL',
+      Holiday.halloween,
+      Holiday.polandIndependence,
+      DateTime(2027, 11, 6),
+      DateTime(2027, 11, 19),
+    ),
+    (
+      'ES',
+      Holiday.christmas,
+      Holiday.threeKings,
+      DateTime(2026, 12, 31),
+      DateTime(2027, 1, 14),
+    ),
+    (
+      'BR',
+      Holiday.brazilCarnival,
+      Holiday.valentinesDay,
+      DateTime(2027, 2, 12),
+      DateTime(2027, 2, 22),
+    ),
+    (
+      'MX',
+      Holiday.halloween,
+      Holiday.dayOfTheDead,
+      DateTime(2027, 11, 1),
+      DateTime(2027, 11, 10),
+    ),
+    (
+      'CN',
+      Holiday.valentinesDay,
+      Holiday.lanternFestival,
+      DateTime(2027, 2, 17),
+      DateTime(2027, 2, 28),
+    ),
+    (
+      'JP',
+      Holiday.greeneryDay,
+      Holiday.childrensDay,
+      DateTime(2027, 5, 5),
+      DateTime(2027, 5, 13),
+    ),
+    (
+      'VN',
+      Holiday.vietnamIndependence,
+      Holiday.tetTrungThu,
+      DateTime(2027, 9, 9),
+      DateTime(2027, 9, 23),
+    ),
+    (
+      'TH',
+      Holiday.halloween,
+      Holiday.loyKrathong,
+      DateTime(2027, 11, 7),
+      DateTime(2027, 11, 21),
+    ),
+    (
+      'ID',
+      Holiday.nyepi,
+      Holiday.eidAlFitr,
+      DateTime(2026, 3, 20),
+      DateTime(2026, 4, 13),
+    ),
+    (
+      'ID',
+      Holiday.eidAlFitr,
+      Holiday.easter,
+      DateTime(2026, 3, 29),
+      DateTime(2026, 4, 13),
+    ),
+    (
+      'ID',
+      Holiday.eidAlAdha,
+      Holiday.waisak,
+      DateTime(2026, 5, 29),
+      DateTime(2026, 6, 8),
+    ),
+    (
+      'BD',
+      Holiday.bangladeshIndependence,
+      Holiday.easter,
+      DateTime(2027, 3, 27),
+      DateTime(2027, 4, 5),
+    ),
+    (
+      'EG',
+      Holiday.easter,
+      Holiday.shamElNessim,
+      DateTime(2027, 5, 3),
+      DateTime(2027, 5, 11),
+    ),
+    (
+      'TR',
+      Holiday.turkeyRepublic,
+      Holiday.halloween,
+      DateTime(2027, 10, 30),
+      DateTime(2027, 11, 8),
+    ),
+  ]) {
+    testWidgets(
+      'Synced $region calendar changes from ${previous.name} to ${next.name} without syncing artwork',
+      (t) async {
+        final (phone, mac) = await _syncedJournals();
+        mac.store
+          ..setThemeKey('matcha')
+          ..setHolidayCalendarRegion(region)
+          ..setHolidayThemesEnabled(true);
+        await mac.send(phone);
+        JournalClock.debugNow = transition.subtract(const Duration(minutes: 1));
+        await t.pumpWidget(Denoti(store: phone.store));
+        await t.pumpAndSettle();
+        expect(_scope(t).activePalette, same(holidayPalettes[previous]));
+        await _changeClock(t, transition);
+        expect(_scope(t).activePalette, same(holidayPalettes[next]));
+        await _changeClock(t, end);
+        expect(_scope(t).activePalette, AppTheme.matcha);
+        expect(phone.store.holidayCalendarRegion, region);
+        expect(phone.store.holidayThemesEnabled, isTrue);
+        await phone.sync.prepare();
+        expect(phone.records, isEmpty);
+        await t.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
+  testWidgets(
+    'A synced change to West Bengal moves New Year without changing the base',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('BD')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 4, 7, 23, 59);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      final newYear = holidayPalettes[Holiday.bengaliNewYear]!;
+      expect(_scope(t).activePalette, same(newYear));
+      mac.store.setHolidayCalendarRegion('IN-WB');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      expect(_scope(t).holidaySchedule?.nextChange, DateTime.utc(2027, 4, 8));
+      await _changeClock(t, DateTime(2027, 4, 8));
+      expect(_scope(t).activePalette, same(newYear));
+      await _changeClock(t, DateTime(2027, 4, 23));
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      expect(phone.store.holidayCalendarRegion, 'IN-WB');
+      expect(phone.store.holidayThemesEnabled, isTrue);
+      expect(phone.store.themeKey, 'matcha');
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'India switches from regional to shared themes without syncing transient art',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('porcelain')
+        ..setHolidayCalendarRegion('IN')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 3, 23);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      for (final (month, day, holiday) in const [
+        (3, 23, Holiday.holi),
+        (3, 26, Holiday.easter),
+        (4, 5, null),
+        (10, 29, Holiday.diwali),
+        (10, 30, Holiday.halloween),
+        (11, 8, null),
+      ]) {
+        await _changeClock(t, DateTime(2027, month, day));
+        expect(
+          _scope(t).activePalette,
+          same(holidayPalettes[holiday] ?? AppTheme.porcelain),
+        );
+        expect(_scope(t).selected, AppTheme.porcelain);
+      }
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Switching the synced calendar at Mid-Autumn changes only the artwork',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      JournalClock.debugNow = DateTime(2027, 9, 15);
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('CN')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.midAutumn]));
+      for (final (region, holiday) in const [
+        ('KR', Holiday.chuseok),
+        ('VN', Holiday.tetTrungThu),
+      ]) {
+        mac.store.setHolidayCalendarRegion(region);
+        await mac.send(phone);
+        await t.pumpAndSettle();
+        expect(_scope(t).activePalette, same(holidayPalettes[holiday]));
+        expect(
+          _scope(t).holidaySchedule?.nextChange,
+          DateTime.utc(2027, 9, 23),
+        );
+      }
+      expect(phone.store.themeKey, 'matcha');
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Synced lunar calendars change the active art without replacing the base',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('CN')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 1, 29, 23, 59);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      await _changeClock(t, DateTime(2027, 1, 30));
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.springFestival]),
+      );
+      await _changeClock(t, DateTime(2027, 2, 9, 23, 59));
+      mac.store.setHolidayCalendarRegion('VN');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.tet]));
+      await _changeClock(t, DateTime(2027, 2, 10));
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.valentinesDay]),
+      );
+      mac.store.setHolidayCalendarRegion('KR');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.seollal]));
+      await _changeClock(t, DateTime(2027, 2, 11));
+      expect(
+        _scope(t).activePalette,
+        same(holidayPalettes[Holiday.valentinesDay]),
+      );
+      await _changeClock(t, DateTime(2027, 2, 22));
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      expect(phone.store.holidayThemesEnabled, isTrue);
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'The latest synced base returns with no calendar changes in the outbox',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 1, 1, 23, 59, 50);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.christmas]));
+      expect(_scope(t).selected, AppTheme.matcha);
+      mac.store.setThemeKey('porcelain');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).selected, AppTheme.porcelain);
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.christmas]));
+      JournalClock.debugNow = DateTime(2027, 1, 2);
+      await t.pump(const Duration(seconds: 10));
+      await t.pumpAndSettle();
+      expect(_scope(t).activePalette, AppTheme.porcelain);
+      expect(phone.store.themeKey, 'porcelain');
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'The open picker follows shared changes while overrides and previews stay local',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(390, 844);
+      addTearDown(t.view.reset);
+      t.platformDispatcher.localeTestValue = const Locale('en', 'PL');
+      addTearDown(t.platformDispatcher.clearLocaleTestValue);
+      JournalClock.debugNow = DateTime(2026, 8, 24);
+      final (phone, mac) = await _syncedJournals();
+      phone.store.markStarted();
+      await t.pumpWidget(
+        Denoti(
+          store: phone.store,
+          holidays: const HolidayThemes(palettes: _palettes),
+        ),
+      );
+      await t.pumpAndSettle();
+
+      Finder key(String name) => find.byKey(ValueKey(name));
+      bool holidaySwitch() => t
+          .widget<Switch>(
+            find.descendant(
+              of: key('holiday-enabled'),
+              matching: find.byType(Switch),
+            ),
+          )
+          .value;
+
+      Future<void> tap(String name) async {
+        final target = key(name);
+        await Scrollable.ensureVisible(t.element(target), alignment: .5);
+        await t.pumpAndSettle();
+        await t.tap(target);
+        await t.pumpAndSettle();
+      }
+
+      await tap('day-theme');
+      await tap('theme-tab-holidays');
+      expect(holidaySwitch(), isFalse);
+      mac.store
+        ..setHolidayCalendarRegion('UA')
+        ..setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(find.text('Ukraine'), findsOneWidget);
+      expect(holidaySwitch(), isTrue);
+      expect(key('holiday-feature-ukraineIndependence'), findsOneWidget);
+      expect(t.element(key('theme-picker')).palette, AppTheme.matcha);
+
+      await tap('theme-local-only');
+      await tap('holiday-enabled');
+      expect(_scope(t).holidaySchedule, isNull);
+      mac.store
+        ..setThemeKey('porcelain')
+        ..setHolidayCalendarRegion(null);
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(find.text('Ukraine'), findsOneWidget);
+      expect(_scope(t).activePalette, AppTheme.orbit);
+      await tap('theme-local-only');
+      expect(find.text('Automatic · Poland'), findsOneWidget);
+      expect(holidaySwitch(), isTrue);
+      expect(_scope(t).activePalette, AppTheme.porcelain);
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+
+      await tap('holiday-browse');
+      await tap('holiday-preview-christmas');
+      expect(_scope(t).activePalette, AppTheme.shchedryk);
+      mac.store.setHolidayCalendarRegion('UA');
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).holidaySchedule?.active, Holiday.ukraineIndependence);
+      expect(_scope(t).activePalette, AppTheme.shchedryk);
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await tap('holiday-end-preview');
+      expect(t.element(find.byType(DayPage)).palette, AppTheme.matcha);
+      expect(_scope(t).selected, AppTheme.porcelain);
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+
+      await tap('day-theme');
+      await tap('theme-afterglow');
+      expect(_scope(t).selected, AppTheme.afterglow);
+      expect(_scope(t).activePalette, AppTheme.matcha);
+      await phone.sync.prepare();
+      expect(phone.records.single.values(), {
+        'key': 'theme',
+        'value': 'afterglow',
+      });
+      await phone.send(mac);
+      expect(mac.store.themeKey, 'afterglow');
+      expect(mac.store.holidayThemesEnabled, isTrue);
+      expect(mac.store.holidayCalendarRegion, 'UA');
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+}

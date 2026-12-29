@@ -14,6 +14,43 @@ class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key, required this.onStart});
   final VoidCallback onStart;
 
+  static const _portraitRatio = 1343 / 1920;
+  static const _wideArtworkFraction = .48;
+
+  static bool _wide(Size size) => size.width >= 780 && size.width > size.height;
+
+  static double _height(Size size, EdgeInsets padding) {
+    final top = math.max(padding.top + 8, size.height < 755 ? 50.0 : 60.0);
+    return math.max(
+      top + (size.width < 500 ? 110 : 94),
+      (size.height * (size.height - padding.bottom < 840 ? .265 : .302)).clamp(
+        152.0,
+        344.0,
+      ),
+    );
+  }
+
+  // Use the same cache key while the protection check is still in progress.
+  static ImageProvider artwork(AppPalette palette, MediaQueryData view) {
+    final size = view.size;
+    final wide = _wide(size);
+    final width = size.width * (wide ? _wideArtworkFraction : .68);
+    final height = wide ? size.height : _height(size, view.padding);
+    final pixels =
+        math.max(width, height * _portraitRatio) * view.devicePixelRatio;
+    final cacheWidth = switch (pixels) {
+      <= 540 => 540,
+      <= 810 => 810,
+      <= 1080 => 1080,
+      _ => null,
+    };
+    return ResizeImage.resizeIfNeeded(
+      cacheWidth,
+      null,
+      AssetImage(palette.welcomeAsset),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     startupTrace?.afterFrame(context, StartupEvent.welcomeFrame);
@@ -26,21 +63,16 @@ class WelcomePage extends StatelessWidget {
         builder: (context, box) {
           final width = box.maxWidth, height = box.maxHeight;
           final padding = MediaQuery.paddingOf(context);
-          final wide = width >= 780 && width > height;
+          final wide = _wide(box.biggest);
           final compact = height < 755;
+          final stackLanguage = width < 500;
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final horizontal = wide
               ? (width * .05).clamp(32.0, 80.0)
               : (width * .051).clamp(18.0, 36.0);
           final top = math.max(padding.top + 8, compact ? 50.0 : 60.0);
           final availableHeight = height - padding.bottom;
-          final imageHeight = math.max(
-            top + 94,
-            (height * (availableHeight < 840 ? .265 : .302)).clamp(
-              152.0,
-              344.0,
-            ),
-          );
+          final imageHeight = _height(box.biggest, padding);
           Widget inset(Widget child) => SafeArea(
             top: false,
             bottom: false,
@@ -57,7 +89,7 @@ class WelcomePage extends StatelessWidget {
             ),
           );
           final intro = _Intro(
-            compact: wide ? height < 500 : availableHeight < 800,
+            compact: wide ? height < 500 : availableHeight < (rtl ? 850 : 800),
             wide: wide,
             onStorage: storage,
           );
@@ -73,6 +105,7 @@ class WelcomePage extends StatelessWidget {
                           width: double.infinity,
                           child: _Scene(
                             wide: false,
+                            stackLanguage: stackLanguage,
                             top: top,
                             onLanguage: language,
                           ),
@@ -143,33 +176,133 @@ class _Scene extends StatelessWidget {
   const _Scene({
     required this.wide,
     required this.top,
+    this.stackLanguage = false,
     required this.onLanguage,
   });
   final bool wide;
   final double top;
+  final bool stackLanguage;
   final VoidCallback onLanguage;
 
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final size = MediaQuery.sizeOf(context);
+    final compactArtwork =
+        size.width < 370 || (stackLanguage && size.height < 755);
+    // The quiet top-left of the portrait can be cropped or opposite the logo.
+    final protectBrand =
+        wide &&
+        (rtl ||
+            size.width * WelcomePage._wideArtworkFraction >
+                size.height * WelcomePage._portraitRatio);
+    final fadeStart = protectBrand
+        ? ((top + 64) / size.height).clamp(.1, .5)
+        : .1;
+    final brand = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRSuperellipse(
+          borderRadius: BorderRadius.circular(wide ? 14 : 11),
+          child: Image.asset(
+            'assets/icon.png',
+            cacheWidth: 512,
+            width: wide ? 52 : 44,
+            excludeFromSemantics: true,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Denoti',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: wide ? 31 : 27,
+                  height: 36 / 27,
+                  fontWeight: FontWeight.w800,
+                  color: context.palette.text,
+                  letterSpacing: -.54,
+                ),
+              ),
+              Text(
+                '${Strings.of(context).buildLabel} ${displayBuildVersion(context)}',
+                key: const ValueKey('welcome-build'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: wide ? context.palette.muted : context.palette.text,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    final language = Tooltip(
+      message: Strings.of(context).editLanguage,
+      child: TextButton.icon(
+        key: const ValueKey('welcome-language'),
+        onPressed: onLanguage,
+        style: TextButton.styleFrom(
+          foregroundColor: context.palette.text,
+          backgroundColor: context.palette.raised,
+          minimumSize: const Size(64, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          side: BorderSide(color: context.palette.border),
+        ),
+        icon: const Icon(Icons.language_rounded, size: 18),
+        label: Text(
+          Localizations.localeOf(context).languageCode.toUpperCase(),
+          textScaler: TextScaler.noScaling,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+        ),
+      ),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          context.palette.cover,
-          frameBuilder: startupTrace == null
-              ? null
-              : (context, child, frame, _) {
-                  if (frame != null) {
-                    startupTrace?.afterFrame(context, StartupEvent.coverFrame);
-                  }
-                  return child;
-                },
-          matchTextDirection: true,
-          fit: BoxFit.cover,
-          alignment: wide ? const Alignment(.63, 0) : const Alignment(.42, 0),
-          excludeFromSemantics: true,
+        FractionallySizedBox(
+          alignment: AlignmentDirectional.centerEnd,
+          widthFactor: wide ? 1 : .68,
+          child: Image(
+            image: WelcomePage.artwork(context.palette, MediaQuery.of(context)),
+            frameBuilder: startupTrace == null
+                ? null
+                : (context, child, frame, _) {
+                    if (frame != null) {
+                      startupTrace?.afterFrame(
+                        context,
+                        StartupEvent.coverFrame,
+                      );
+                    }
+                    return child;
+                  },
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
+            errorBuilder: (_, _, _) => ColoredBox(color: context.palette.sky),
+          ),
         ),
+        if (!wide)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: [
+                  context.palette.background,
+                  context.palette.background.withValues(alpha: 0),
+                ],
+                stops: compactArtwork ? const [.55, .87] : const [.33, .61],
+              ),
+            ),
+          ),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -177,17 +310,33 @@ class _Scene extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 context.palette.background.withValues(alpha: .94),
-                context.palette.background.withValues(alpha: .74),
+                context.palette.background.withValues(
+                  alpha: protectBrand ? .86 : .74,
+                ),
                 context.palette.background.withValues(alpha: 0),
                 context.palette.background.withValues(alpha: 0),
                 context.palette.background.withValues(alpha: wide ? .16 : 1),
               ],
               stops: wide
-                  ? const [0, .1, .31, .85, 1]
+                  ? [0, fadeStart, math.max(.31, fadeStart + .14), .85, 1]
                   : const [0, .22, .55, .78, 1],
             ),
           ),
         ),
+        if (!wide)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const AlignmentDirectional(-.46, -.2),
+                radius: .68,
+                colors: [
+                  context.palette.background.withValues(alpha: .84),
+                  context.palette.background.withValues(alpha: 0),
+                ],
+                stops: const [.34, 1],
+              ),
+            ),
+          ),
         Positioned.directional(
           textDirection: Directionality.of(context),
           top: top,
@@ -198,77 +347,26 @@ class _Scene extends StatelessWidget {
             bottom: false,
             left: !wide || !rtl,
             right: !wide || rtl,
-            child: Row(
-              children: [
-                ClipRSuperellipse(
-                  borderRadius: BorderRadius.circular(wide ? 14 : 11),
-                  child: Image.asset(
-                    'assets/icon.png',
-                    width: wide ? 52 : 44,
-                    // Half the 1024 px source keeps fine edges smooth at both sizes.
-                    cacheWidth: 512,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Column(
+            child: stackLanguage
+                ? Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 4,
                     children: [
-                      Text(
-                        'Denoti',
-                        textScaler: TextScaler.noScaling,
-                        style: TextStyle(
-                          fontSize: wide ? 31 : 27,
-                          height: 36 / 27,
-                          fontWeight: FontWeight.w800,
-                          color: context.palette.text,
-                          letterSpacing: -.54,
-                        ),
-                      ),
-                      Text(
-                        '${Strings.of(context).buildLabel} $buildVersion',
-                        key: const ValueKey('welcome-build'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textScaler: TextScaler.noScaling,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: context.palette.muted,
-                        ),
+                      brand,
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 56),
+                        child: language,
                       ),
                     ],
+                  )
+                : Row(
+                    spacing: 12,
+                    children: [
+                      Flexible(child: brand),
+                      language,
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Tooltip(
-                  message: Strings.of(context).editLanguage,
-                  child: TextButton.icon(
-                    key: const ValueKey('welcome-language'),
-                    onPressed: onLanguage,
-                    style: TextButton.styleFrom(
-                      foregroundColor: context.palette.text,
-                      backgroundColor: context.palette.raised,
-                      minimumSize: const Size(64, 36),
-                      padding: const EdgeInsets.symmetric(horizontal: 11),
-                      side: BorderSide(color: context.palette.border),
-                    ),
-                    icon: const Icon(Icons.language_rounded, size: 18),
-                    label: Text(
-                      Localizations.localeOf(context).languageCode
-                          .toUpperCase(),
-                      textScaler: TextScaler.noScaling,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ],

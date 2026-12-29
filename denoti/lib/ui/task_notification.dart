@@ -2,7 +2,7 @@ part of 'plans_page.dart';
 
 String _taskDateTime(BuildContext context, DateTime day, [int? minutes]) {
   final locale = Strings.of(context).localeName;
-  final date = day.year == DateTime.now().year
+  final date = day.year == JournalClock.now().year
       ? DateFormat.MMMMd(locale)
       : DateFormat.yMMMMd(locale);
   return '${date.format(day)} · ${_time(context, minutes ?? day.hour * 60 + day.minute)}';
@@ -202,7 +202,7 @@ class _TaskConfirmation extends StatelessWidget {
       _ when saved.expected == null => s.planAlertNone,
       'ok' when scheduled != null =>
         '${s.planAlertScheduled}\n${_taskDateTime(context, scheduled)}',
-      'ok' when saved.expected!.isAfter(DateTime.now()) => s.planAlertFull,
+      'ok' when saved.expected!.isAfter(JournalClock.now()) => s.planAlertFull,
       _ => s.planAlertNotSet,
     };
     final warned = saved.receipt.status == 'error' || (saved.enabled && !sent);

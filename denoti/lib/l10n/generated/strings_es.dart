@@ -1770,6 +1770,301 @@ class StringsEs extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Estándar';
+
+  @override
+  String get themeHoliday => 'Festivos';
+
+  @override
+  String themeBase(String name) {
+    return 'Tema base · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Cambiar el tema en festivos';
+
+  @override
+  String get holidayHint => 'Desde 7 días antes hasta 7 días después';
+
+  @override
+  String get holidayCalendar => 'Calendario festivo';
+
+  @override
+  String get holidayAutomatic => 'Automático';
+
+  @override
+  String get holidayInternational => 'Festivos internacionales';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Región del dispositivo · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'El idioma de la app no cambiará';
+
+  @override
+  String get holidayRegionSearch => 'País o región';
+
+  @override
+  String get holidayRegions => 'Países y regiones';
+
+  @override
+  String get holidayNow => 'Ahora';
+
+  @override
+  String get holidayUpNext => 'Próximo tema';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'A partir del $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Vista previa';
+
+  @override
+  String get holidayPreviewAction => 'Ver tema';
+
+  @override
+  String get holidayPreviewTitle => 'Vista previa de temas';
+
+  @override
+  String get holidayBrowse => 'Todos los festivos';
+
+  @override
+  String get holidayCatalog => 'Temas festivos';
+
+  @override
+  String get holidayPreviewHint => 'La vista previa no cambia el tema base';
+
+  @override
+  String get holidaySearch => 'Nombre del festivo';
+
+  @override
+  String get holidayEndPreview => 'Salir de la vista previa';
+
+  @override
+  String get holidayDisable => 'Desactivar temas festivos';
+
+  @override
+  String get holidayEmpty => 'Aún no hay temas festivos';
+
+  @override
+  String get holidayEmptyHint =>
+      'Cuando estén disponibles los primeros temas, podrás activar aquí el cambio automático.';
+
+  @override
+  String get holidayBackToStandard => 'Volver a los temas estándar';
+
+  @override
+  String get holidayNoResults => 'Sin resultados';
+
+  @override
+  String get holidayNoUpcoming => 'No hay cambios previstos';
+
+  @override
+  String get holidayLocalHint => 'Los temas y el calendario se guardan aquí';
+
+  @override
+  String get holidaySharedHint =>
+      'Los temas y el calendario de festivos se sincronizan entre dispositivos compatibles';
+
+  @override
+  String get holidayChristmas => 'Navidad';
+
+  @override
+  String get holidayEaster => 'Pascua';
+
+  @override
+  String get holidayValentinesDay => 'Día de San Valentín';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
+  String get holidayLabourDay => 'Día del Trabajo';
+
+  @override
+  String get holidayPolandConstitution => 'Día de la Constitución de Polonia';
+
+  @override
+  String get holidayVyshyvanka => 'Día de la vyshyvanka';
+
+  @override
+  String get holidayUkraineConstitution => 'Día de la Constitución de Ucrania';
+
+  @override
+  String get holidayUkraineIndependence => 'Día de la Independencia de Ucrania';
+
+  @override
+  String get holidaySaintNicholas => 'Día de San Nicolás';
+
+  @override
+  String get holidaySpringFestival => 'Fiesta de la Primavera';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
+  String get holidayEidAlFitr => 'Eid al-Fitr';
+
+  @override
+  String get holidayEidAlAdha => 'Eid al-Adha';
+
+  @override
+  String get holidayDiwali => 'Diwali';
+
+  @override
+  String get holidayHoli => 'Holi';
+
+  @override
+  String get holidayThanksgiving => 'Día de Acción de Gracias';
+
+  @override
+  String get holidayCanadaDay => 'Día de Canadá';
+
+  @override
+  String get holidayUsIndependence => 'Día de la Independencia de EE. UU.';
+
+  @override
+  String get holidayQuebecNationalDay => 'Fiesta Nacional de Quebec';
+
+  @override
+  String get holidayBastilleDay => 'Fiesta Nacional de Francia';
+
+  @override
+  String get holidayKingsDay => 'Día del Rey';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Fiesta Nacional de Bélgica';
+
+  @override
+  String get holidayGermanUnity => 'Día de la Unidad Alemana';
+
+  @override
+  String get holidayPolandIndependence => 'Día de la Independencia de Polonia';
+
+  @override
+  String get holidayItalyRepublic => 'Día de la República Italiana';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
+  String get holidayThreeKings => 'Día de Reyes';
+
+  @override
+  String get holidaySpainNationalDay => 'Fiesta Nacional de España';
+
+  @override
+  String get holidayPortugalFreedom => 'Día de la Libertad';
+
+  @override
+  String get holidayPortugalDay => 'Día de Portugal';
+
+  @override
+  String get holidayBrazilCarnival => 'Carnaval de Brasil';
+
+  @override
+  String get holidayBrazilIndependence => 'Día de la Independencia de Brasil';
+
+  @override
+  String get holidayMexicoIndependence => 'Día de la Independencia de México';
+
+  @override
+  String get holidayDayOfTheDead => 'Día de Muertos';
+
+  @override
+  String get holidayLanternFestival => 'Festival de los Faroles';
+
+  @override
+  String get holidayDragonBoat => 'Festival del Bote del Dragón';
+
+  @override
+  String get holidayMidAutumn => 'Festival del Medio Otoño';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
+  String get holidayGreeneryDay => 'Día de la Naturaleza';
+
+  @override
+  String get holidayChildrensDay => 'Día de los Niños';
+
+  @override
+  String get holidayMarineDay => 'Día del Mar';
+
+  @override
+  String get holidayMountainDay => 'Día de la Montaña';
+
+  @override
+  String get holidayHangulDay => 'Día del Hangul';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Día de la Independencia de Vietnam';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
+  String get holidayIndiaRepublic => 'Día de la República de la India';
+
+  @override
+  String get holidayIndiaIndependence => 'Día de la Independencia de la India';
+
+  @override
+  String get holidayDurgaPuja => 'Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Año Nuevo bengalí';
+
+  @override
+  String get holidayNyepi => 'Nyepi';
+
+  @override
+  String get holidayWaisak => 'Vesak';
+
+  @override
+  String get holidayIndonesiaIndependence =>
+      'Día de la Independencia de Indonesia';
+
+  @override
+  String get holidayBangladeshIndependence =>
+      'Día de la Independencia de Bangladés';
+
+  @override
+  String get holidayUaeUnion => 'Día de la Unión de los EAU';
+
+  @override
+  String get holidayShamElNessim => 'Sham el-Nessim';
+
+  @override
+  String get holidayTurkeyChildren => 'Día de la Soberanía Nacional y del Niño';
+
+  @override
+  String get holidayTurkeyRepublic => 'Día de la República de Turquía';
+
+  @override
+  String get holidaySaintDavid => 'Día de San David';
+
+  @override
+  String get holidaySaintGeorge => 'Día de San Jorge';
+
+  @override
+  String get holidayWomensDay => 'Día Internacional de la Mujer';
+
+  @override
   String get language => 'Idioma';
 
   @override

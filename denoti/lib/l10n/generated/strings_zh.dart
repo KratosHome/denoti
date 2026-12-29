@@ -1654,6 +1654,297 @@ class StringsZh extends Strings {
   String get themeMatcha => '抹茶';
 
   @override
+  String get themeStandard => '常规';
+
+  @override
+  String get themeHoliday => '节日';
+
+  @override
+  String themeBase(String name) {
+    return '基础主题 · $name';
+  }
+
+  @override
+  String get holidayEnabled => '节日期间更换主题';
+
+  @override
+  String get holidayHint => '从节日前 7 天到节日后 7 天';
+
+  @override
+  String get holidayCalendar => '节日日历';
+
+  @override
+  String get holidayAutomatic => '自动';
+
+  @override
+  String get holidayInternational => '国际节日';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return '设备地区 · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => '不会更改应用语言';
+
+  @override
+  String get holidayRegionSearch => '国家或地区';
+
+  @override
+  String get holidayRegions => '国家和地区';
+
+  @override
+  String get holidayNow => '当前';
+
+  @override
+  String get holidayUpNext => '下个主题';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return '$date起 — $name';
+  }
+
+  @override
+  String get holidayPreview => '预览';
+
+  @override
+  String get holidayPreviewAction => '预览主题';
+
+  @override
+  String get holidayPreviewTitle => '主题预览';
+
+  @override
+  String get holidayBrowse => '所有节日';
+
+  @override
+  String get holidayCatalog => '节日主题';
+
+  @override
+  String get holidayPreviewHint => '预览不会更改基础主题';
+
+  @override
+  String get holidaySearch => '节日名称';
+
+  @override
+  String get holidayEndPreview => '结束预览';
+
+  @override
+  String get holidayDisable => '关闭节日主题';
+
+  @override
+  String get holidayEmpty => '暂无节日主题';
+
+  @override
+  String get holidayEmptyHint => '首批主题上线后，即可在这里开启自动切换。';
+
+  @override
+  String get holidayBackToStandard => '返回常规主题';
+
+  @override
+  String get holidayNoResults => '无匹配结果';
+
+  @override
+  String get holidayNoUpcoming => '暂无切换计划';
+
+  @override
+  String get holidayLocalHint => '主题和日历已保存在此设备上';
+
+  @override
+  String get holidaySharedHint => '主题和节假日日历会在兼容设备之间同步';
+
+  @override
+  String get holidayChristmas => '圣诞节';
+
+  @override
+  String get holidayEaster => '复活节';
+
+  @override
+  String get holidayValentinesDay => '情人节';
+
+  @override
+  String get holidayHalloween => '万圣节';
+
+  @override
+  String get holidayLabourDay => '劳动节';
+
+  @override
+  String get holidayPolandConstitution => '波兰宪法日';
+
+  @override
+  String get holidayVyshyvanka => '乌克兰刺绣衬衫日';
+
+  @override
+  String get holidayUkraineConstitution => '乌克兰宪法日';
+
+  @override
+  String get holidayUkraineIndependence => '乌克兰独立日';
+
+  @override
+  String get holidaySaintNicholas => '圣尼古拉日';
+
+  @override
+  String get holidaySpringFestival => '春节';
+
+  @override
+  String get holidaySeollal => '韩国春节';
+
+  @override
+  String get holidayTet => '越南春节';
+
+  @override
+  String get holidaySongkran => '泰国泼水节';
+
+  @override
+  String get holidayEidAlFitr => '开斋节';
+
+  @override
+  String get holidayEidAlAdha => '古尔邦节';
+
+  @override
+  String get holidayDiwali => '排灯节';
+
+  @override
+  String get holidayHoli => '洒红节';
+
+  @override
+  String get holidayThanksgiving => '感恩节';
+
+  @override
+  String get holidayCanadaDay => '加拿大国庆日';
+
+  @override
+  String get holidayUsIndependence => '美国独立日';
+
+  @override
+  String get holidayQuebecNationalDay => '魁北克省庆日';
+
+  @override
+  String get holidayBastilleDay => '法国国庆日';
+
+  @override
+  String get holidayKingsDay => '国王节';
+
+  @override
+  String get holidayBelgiumNationalDay => '比利时国庆日';
+
+  @override
+  String get holidayGermanUnity => '德国统一日';
+
+  @override
+  String get holidayPolandIndependence => '波兰独立日';
+
+  @override
+  String get holidayItalyRepublic => '意大利共和国日';
+
+  @override
+  String get holidayFerragosto => '意大利八月节';
+
+  @override
+  String get holidayThreeKings => '三王节';
+
+  @override
+  String get holidaySpainNationalDay => '西班牙国庆日';
+
+  @override
+  String get holidayPortugalFreedom => '自由日';
+
+  @override
+  String get holidayPortugalDay => '葡萄牙日';
+
+  @override
+  String get holidayBrazilCarnival => '巴西狂欢节';
+
+  @override
+  String get holidayBrazilIndependence => '巴西独立日';
+
+  @override
+  String get holidayMexicoIndependence => '墨西哥独立日';
+
+  @override
+  String get holidayDayOfTheDead => '亡灵节';
+
+  @override
+  String get holidayLanternFestival => '元宵节';
+
+  @override
+  String get holidayDragonBoat => '端午节';
+
+  @override
+  String get holidayMidAutumn => '中秋节';
+
+  @override
+  String get holidayChuseok => '韩国秋夕';
+
+  @override
+  String get holidayGreeneryDay => '绿之日';
+
+  @override
+  String get holidayChildrensDay => '儿童节';
+
+  @override
+  String get holidayMarineDay => '海之日';
+
+  @override
+  String get holidayMountainDay => '山之日';
+
+  @override
+  String get holidayHangulDay => '韩文日';
+
+  @override
+  String get holidayTetTrungThu => '越南中秋节';
+
+  @override
+  String get holidayVietnamIndependence => '越南国庆日';
+
+  @override
+  String get holidayLoyKrathong => '水灯节';
+
+  @override
+  String get holidayIndiaRepublic => '印度共和国日';
+
+  @override
+  String get holidayIndiaIndependence => '印度独立日';
+
+  @override
+  String get holidayDurgaPuja => '杜尔迦女神节';
+
+  @override
+  String get holidayBengaliNewYear => '孟加拉新年';
+
+  @override
+  String get holidayNyepi => '巴厘岛静居日';
+
+  @override
+  String get holidayWaisak => '卫塞节';
+
+  @override
+  String get holidayIndonesiaIndependence => '印度尼西亚独立日';
+
+  @override
+  String get holidayBangladeshIndependence => '孟加拉国独立日';
+
+  @override
+  String get holidayUaeUnion => '阿联酋联邦成立日';
+
+  @override
+  String get holidayShamElNessim => '闻风节';
+
+  @override
+  String get holidayTurkeyChildren => '国家主权和儿童节';
+
+  @override
+  String get holidayTurkeyRepublic => '土耳其共和国日';
+
+  @override
+  String get holidaySaintDavid => '圣大卫日';
+
+  @override
+  String get holidaySaintGeorge => '圣乔治日';
+
+  @override
+  String get holidayWomensDay => '国际妇女节';
+
+  @override
   String get language => '语言';
 
   @override

@@ -637,6 +637,85 @@ test('preference support is independent, trusted and invisible to +76 clients', 
   assert.deepEqual(await roster(1), [enabled]);
 });
 
+test('holiday support extends base preferences only for trusted peers on the same profile and key', async t => {
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: false };
+  const { app, post } = await suite(t, async () => [{ ...peer, appRules: false }]);
+  const base = { 'x-denoti-preferences': 'v1' };
+  const extension = { 'x-denoti-holiday-preferences': 'v1' };
+  const updated = { ...base, ...extension };
+  const roster = async (n: number, headers: Record<string, string> = updated) => {
+    const response = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(response.statusCode, 200);
+    return response.json().devices;
+  };
+  const unavailable = () => [{ ...peer, preferences: false, holidayPreferences: false }];
+  const standard = () => [{ ...peer, preferences: true, holidayPreferences: false }];
+  const supported = () => [{ ...peer, preferences: true, holidayPreferences: true }];
+  assert.equal((await app.inject({ url: '/v1/trust', headers: updated })).statusCode, 401);
+  const invalid = await post('/v1/trust', {
+    publicKey: target.publicKey, holidayPreferences: { enabled: true, region: 'UA' },
+  }, bearer(2));
+  assert.equal(invalid.statusCode, 400);
+  assert.deepEqual(invalid.json(), { error: 'bad_request' });
+  assert.deepEqual(await roster(2), unavailable());
+  peer.trusted = true;
+  assert.deepEqual(await roster(1), unavailable());
+  assert.deepEqual(await roster(2), supported());
+  assert.deepEqual(await roster(1), supported());
+  assert.deepEqual(await roster(1, base), [{ ...peer, preferences: true }]);
+  assert.deepEqual(await roster(1, {}), [peer]);
+  assert.deepEqual(await roster(3), unavailable());
+  peer.publicKey = opaque(9);
+  assert.deepEqual(await roster(1), unavailable());
+  peer.publicKey = target.publicKey;
+  assert.deepEqual(await roster(1), supported());
+  for (const value of ['', 'v2', 'V1', 'v1, v1']) {
+    assert.deepEqual(await roster(2, { ...base, 'x-denoti-holiday-preferences': value }), [{ ...peer, preferences: true }]);
+    assert.deepEqual(await roster(1), standard());
+    assert.deepEqual(await roster(2), supported());
+    assert.deepEqual(await roster(2, { ...extension, 'x-denoti-preferences': value }), [peer]);
+    assert.deepEqual(await roster(1), unavailable());
+    assert.deepEqual(await roster(2), supported());
+  }
+  assert.deepEqual(await roster(2, base), [{ ...peer, preferences: true }]);
+  assert.deepEqual(await roster(1), standard());
+  assert.deepEqual(await roster(2, extension), [peer]);
+  assert.deepEqual(await roster(1), unavailable());
+  assert.deepEqual(await roster(2), supported());
+  peer.trusted = false;
+  assert.deepEqual(await roster(1), unavailable());
+  assert.deepEqual(await roster(2), unavailable());
+  peer.trusted = true;
+  assert.deepEqual(await roster(1), unavailable());
+  assert.deepEqual(await roster(2), supported());
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  t.mock.timers.tick(30 * 24 * 60 * 60 * 1000 + 100);
+  assert.deepEqual(await roster(1), unavailable());
+  assert.deepEqual(await roster(2), supported());
+});
+
+test('holiday preferences and note capabilities can be advertised and withdrawn independently', async t => {
+  const { app, post } = await suite(t);
+  const preferences = { 'x-denoti-preferences': 'v1', 'x-denoti-holiday-preferences': 'v1' };
+  const notes = { 'x-denoti-note-folders': 'v1', 'x-denoti-note-sort': 'v1', 'x-denoti-note-folder-colors': 'v1' };
+  const all = { ...preferences, ...notes };
+  const roster = async (n: number, headers: Record<string, string>) => {
+    const response = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(response.statusCode, 200);
+    return response.json().devices;
+  };
+  const peer = { id: mac.deviceId, platform: 'macos', publicKey: target.publicKey, trusted: true };
+  const themes = { preferences: true, holidayPreferences: true };
+  const folders = { noteFolders: true, noteSort: true, noteFolderColors: true };
+  assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+  assert.deepEqual(await roster(2, all), [{ ...peer, ...themes, ...folders }]);
+  assert.deepEqual(await roster(1, all), [{ ...peer, ...themes, ...folders }]);
+  assert.deepEqual(await roster(2, notes), [{ ...peer, ...folders }]);
+  assert.deepEqual(await roster(1, all), [{ ...peer, ...folders, preferences: false, holidayPreferences: false }]);
+  assert.deepEqual(await roster(2, preferences), [{ ...peer, ...themes }]);
+  assert.deepEqual(await roster(1, all), [{ ...peer, ...themes, noteFolders: false, noteSort: false, noteFolderColors: false }]);
+});
+
 test('note folders require a compatible trusted peer and stay invisible to older rosters', async t => {
   const { app, post } = await suite(t);
   const folders = { 'x-denoti-note-folders': 'v1' };

@@ -227,7 +227,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
         : null;
     _openScope(
       _NoteScope(
-        day ?? origin?.day ?? DateTime.now(),
+        day ?? origin?.day ?? JournalClock.now(),
         area: area,
         allDates: day == null,
       ),

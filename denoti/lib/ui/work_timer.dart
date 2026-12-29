@@ -8,6 +8,7 @@ import '../data/journal_store.dart';
 import '../data/notification_schedule.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'journal_clock.dart';
 import 'alerts.dart';
 import 'editor_frame.dart';
 import 'native_services.dart';
@@ -31,7 +32,7 @@ String formatElapsed(Duration duration) {
 }
 
 ({Color color, String label}) _status(
-  AppTheme palette,
+  AppPalette palette,
   Strings s,
   WorkTimer? timer,
   DateTime now,
@@ -63,7 +64,7 @@ class WorkTimerButton extends StatelessWidget {
   final String? areaId;
 
   void _toggle(BuildContext context) {
-    final now = DateTime.now();
+    final now = JournalClock.now();
     try {
       // Read on tap as well, in case another tap arrived before the next frame.
       final timer = store.workTimer(target);
@@ -266,7 +267,7 @@ class _WorkClockState extends State<_WorkClock> {
 
   void _schedule() {
     _tick?.cancel();
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final timer = _timer;
     if (!_visible || timer == null || !timer.runningAt(now)) {
       _lifecycle?.dispose();
@@ -296,7 +297,8 @@ class _WorkClockState extends State<_WorkClock> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(_timer, DateTime.now());
+  Widget build(BuildContext context) =>
+      widget.builder(_timer, JournalClock.now());
 }
 
 enum _Action { start, pause, reset }
@@ -341,7 +343,7 @@ class _TimerSheetState extends State<_TimerSheet> {
 
   Future<void> _chooseEnd() async {
     final s = Strings.of(context);
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final initial = _deadline(now) ?? now.add(const Duration(minutes: 30));
     final choice = await showTaskTimeDialog(
       context,
@@ -349,7 +351,7 @@ class _TimerSheetState extends State<_TimerSheet> {
       title: s.workEndTime,
     );
     if (!mounted || choice == null) return;
-    final selected = DateTime.now();
+    final selected = JournalClock.now();
     final minutes = choice.hour * 60 + choice.minute;
     final today = DateUtils.dateOnly(selected);
     var end = localScheduleTime(today, minutes);
@@ -405,7 +407,7 @@ class _TimerSheetState extends State<_TimerSheet> {
     final s = Strings.of(context);
     final store = widget.store;
     final target = widget.target;
-    final now = DateTime.now();
+    final now = JournalClock.now();
     final end = action == _Action.start ? _deadline(now) : null;
     if (end != null && !end.isAfter(now)) {
       setState(() => _error = s.planAlertPast);
@@ -449,7 +451,7 @@ class _TimerSheetState extends State<_TimerSheet> {
       final result = await session.syncWorkTimer(target, ask: true);
       warning = switch (result.status) {
         'ok' when result.scheduled != null => null,
-        'ok' when end.isAfter(DateTime.now()) => s.planAlertFull,
+        'ok' when end.isAfter(JournalClock.now()) => s.planAlertFull,
         'denied' => s.alertDenied,
         'error' => s.alertFailed,
         _ => s.planAlertNotSet,

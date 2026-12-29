@@ -465,6 +465,54 @@ void main() {
     );
   }
 
+  for (final (key, local, remote) in const [
+    ('holidayEnabled', '0', '1'),
+    ('holidayRegion', 'CA-QC', null),
+    ('holidayRegion', null, 'PL'),
+  ]) {
+    testWidgets(
+      'Holiday conflict and confirmation localize $key ($local to $remote)',
+      (t) async {
+        final sync = _Sync()
+          ..conflicts = [
+            _conflict(
+              'value',
+              local,
+              remote,
+              title: key,
+              kind: 'holidayPreference',
+            ),
+          ];
+        final s = await t.open(sync, size: const Size(320, 568));
+        await t.pressConflict(_key('conflicts'));
+        final field = key == 'holidayEnabled'
+            ? s.holidayEnabled
+            : s.holidayCalendar;
+        final (first, second) = switch (local) {
+          '0' => (s.settingsOff, s.settingsOn),
+          'CA-QC' => ('Квебек', s.holidayAutomatic),
+          _ => (s.holidayAutomatic, 'Польща'),
+        };
+        expect(find.text(s.holidayCatalog), findsOneWidget);
+        expect(find.text(field), findsOneWidget);
+        expect(find.text(first), findsOneWidget);
+        expect(find.text(second), findsOneWidget);
+        expect(find.text(key), findsNothing);
+        await t.pressConflict(_key('choose-value-remote'));
+        final dialog = find.byType(AlertDialog);
+        for (final value in [s.holidayCatalog, field, second]) {
+          expect(
+            find.descendant(of: dialog, matching: find.text(value)),
+            findsOneWidget,
+          );
+        }
+        await t.pressConflict(_key('confirm'));
+        expect(sync.saved, [('value', 'remote')]);
+        expect(sync.conflicts, isEmpty);
+      },
+    );
+  }
+
   testWidgets(
     'Attachment conflicts show sizes and duration without exposing the payload',
     (t) async {

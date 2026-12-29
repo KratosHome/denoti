@@ -1,13 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/auth_client.dart';
+import 'package:denoti/sync/journal_channel.dart';
 import 'package:denoti/sync/sync_api.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
 
 final _origin = Uri.https('sync.example.invalid');
 const _profile = '00b00e0f-2ca3-4020-842e-d70bf16de127';
@@ -42,6 +46,7 @@ TrustDevice _peer(
   bool counter = false,
   bool relationships = false,
   bool preferences = false,
+  bool holidayPreferences = false,
   bool noteFolders = false,
   bool noteSort = false,
   bool noteFolderColors = false,
@@ -61,6 +66,7 @@ TrustDevice _peer(
   counter: counter,
   relationships: relationships,
   preferences: preferences,
+  holidayPreferences: holidayPreferences,
   noteFolders: noteFolders,
   noteSort: noteSort,
   noteFolderColors: noteFolderColors,
@@ -369,8 +375,7 @@ void main() {
     },
   );
 
-  test('offline envelopes use the same key as the recipient, before and after restart', () async {
-    final recipient = await pair();
+  Future<SecretKey> recipientKey(DeviceKeys recipient) async {
     final proof = await recipient.pair(
       _profile,
       _there,
@@ -381,6 +386,79 @@ void main() {
         trusted: true,
       ),
     );
+    return SecretKey(proof.pairKey);
+  }
+
+  test('An offline channel seals only the shared holiday choices for a verified upgrade', () async {
+    final recipient = await pair();
+    final key = await recipientKey(recipient);
+    api.peer = _peer(
+      recipient.publicKey,
+      preferences: true,
+      holidayPreferences: true,
+    );
+    await current.refreshDevices();
+    api.offline = true;
+    final offline = session();
+    expect(await offline.restoreForQueue(), isTrue);
+    final dir = Directory.systemTemp.createTempSync('denoti-holiday-queue-');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final sender = JournalStore.open(dir)
+      ..setHolidayThemesEnabled(true)
+      ..setHolidayCalendarRegion('UA')
+      ..setLocalThemeEnabled(true)
+      ..setHolidayThemesEnabled(false)
+      ..setHolidayCalendarRegion('PL');
+    addTearDown(sender.close);
+    final auth = _NoRelay(_origin);
+    final channel = JournalChannel(store: sender, trust: offline, auth: auth);
+    addTearDown(channel.close);
+    await channel.sync.enable();
+    expect(channel.sync.pendingCount, 2);
+    final db = sqlite3.open(
+      '${dir.path}/denoti.sqlite',
+      mode: OpenMode.readOnly,
+    );
+    addTearDown(db.close);
+    final receiver = JournalStore.memory();
+    addTearDown(receiver.close);
+    final sync = receiver.openSync(
+      profileId: _profile,
+      deviceId: _there,
+      peers: () => [_here],
+      supportsPreferences: (_) => true,
+      supportsHolidayPreferences: (_) => true,
+      seal: (_, _, _) async => fail('Unexpected echo'),
+    );
+    addTearDown(sync.close);
+    await sync.enable();
+    for (final row in db.select(
+      'SELECT operation_id,ciphertext FROM sync_pending WHERE device_id=?',
+      [_there],
+    )) {
+      final id = row['operation_id'] as String;
+      final plain = await AesGcm.with256bits().decrypt(
+        SecretBox.fromConcatenation(
+          row['ciphertext'] as Uint8List,
+          nonceLength: 12,
+          macLength: 16,
+        ),
+        secretKey: key,
+        aad: utf8.encode('denoti-v1/change/$_here/$_there/$id'),
+      );
+      expect(await sync.receive(_here, id, Uint8List.fromList(plain)), isTrue);
+    }
+    await sync.prepare();
+    expect(receiver.holidayPreferences, (
+      enabled: true,
+      region: 'UA',
+      hasRegion: true,
+    ));
+    expect(auth.calls, 0);
+  });
+
+  test('offline envelopes use the same key as the recipient, before and after restart', () async {
+    final key = await recipientKey(await pair());
     api.offline = true;
     final before = vault.data;
     final offline = session();
@@ -406,7 +484,7 @@ void main() {
       final bytes = await client.sealChange(_there, _operation, _edit);
       final plain = await AesGcm.with256bits().decrypt(
         SecretBox.fromConcatenation(bytes, nonceLength: 12, macLength: 16),
-        secretKey: SecretKey(proof.pairKey),
+        secretKey: key,
         aad: utf8.encode('denoti-v1/change/$_here/$_there/$_operation'),
       );
       expect(plain, _edit);
@@ -565,6 +643,7 @@ void main() {
         bool counter = true,
         bool relationships = true,
         bool preferences = true,
+        bool holidayPreferences = true,
         bool noteFolders = true,
         bool noteSort = true,
         bool noteFolderColors = true,
@@ -577,6 +656,7 @@ void main() {
         counter: counter,
         relationships: relationships,
         preferences: preferences,
+        holidayPreferences: holidayPreferences,
         noteFolders: noteFolders,
         noteSort: noteSort,
         noteFolderColors: noteFolderColors,
@@ -587,6 +667,7 @@ void main() {
       expect(current.supportsCounter(_there), isFalse);
       expect(current.supportsRelationships(_there), isFalse);
       expect(current.supportsPreferences(_there), isFalse);
+      expect(current.supportsHolidayPreferences(_there), isFalse);
       expect(current.supportsNoteSort(_there), isFalse);
       expect(current.supportsNoteFolderColors(_there), isFalse);
       await current.confirm(peer, await current.comparison(peer));
@@ -594,6 +675,7 @@ void main() {
       expect(current.supportsCounter(_here), isFalse);
       expect(current.supportsRelationships(_here), isFalse);
       expect(current.supportsPreferences(_here), isFalse);
+      expect(current.supportsHolidayPreferences(_here), isFalse);
       expect(current.supportsNoteSort(_here), isFalse);
       expect(current.supportsNoteFolderColors(_here), isFalse);
       for (final next in [
@@ -603,6 +685,8 @@ void main() {
         device(),
         device(noteFolders: false),
         device(preferences: false),
+        device(),
+        device(holidayPreferences: false),
         device(),
         device(alarms: false, counter: false),
         device(alarms: false),
@@ -621,6 +705,10 @@ void main() {
         for (final client in [current, offline]) {
           expect(client.supportsReminders(_there), next.reminders);
           expect(client.supportsPreferences(_there), next.preferences);
+          expect(
+            client.supportsHolidayPreferences(_there),
+            next.preferences && next.holidayPreferences,
+          );
           expect(client.supportsNoteFolders(_there), next.noteFolders);
           expect(
             client.supportsNoteSort(_there),
@@ -646,6 +734,7 @@ void main() {
       expect(current.supportsCounter(_there), isFalse);
       expect(current.supportsRelationships(_there), isFalse);
       expect(current.supportsPreferences(_there), isFalse);
+      expect(current.supportsHolidayPreferences(_there), isFalse);
       expect(current.supportsNoteSort(_there), isFalse);
       expect(current.supportsNoteFolderColors(_there), isFalse);
       expect(await session().restoreForQueue(), isFalse);
@@ -785,6 +874,7 @@ void main() {
       counter: true,
       relationships: true,
       preferences: true,
+      holidayPreferences: true,
     );
     vault.readOnly = true;
     await expectLater(
@@ -799,6 +889,7 @@ void main() {
     expect(current.supportsCounter(_there), isFalse);
     expect(current.supportsRelationships(_there), isFalse);
     expect(current.supportsPreferences(_there), isFalse);
+    expect(current.supportsHolidayPreferences(_there), isFalse);
     final offline = session();
     expect(await offline.restoreForQueue(), isTrue);
     expect(offline.supportsAppRules(_there), isFalse);
@@ -809,6 +900,7 @@ void main() {
     expect(offline.supportsCounter(_there), isFalse);
     expect(offline.supportsRelationships(_there), isFalse);
     expect(offline.supportsPreferences(_there), isFalse);
+    expect(offline.supportsHolidayPreferences(_there), isFalse);
     vault.readOnly = false;
     await current.refreshDevices();
     expect(current.supportsAppRules(_there), isTrue);
@@ -819,6 +911,7 @@ void main() {
     expect(current.supportsCounter(_there), isTrue);
     expect(current.supportsRelationships(_there), isTrue);
     expect(current.supportsPreferences(_there), isTrue);
+    expect(current.supportsHolidayPreferences(_there), isTrue);
   });
 
   test('pending device or legacy pins never imply offline approval', () async {

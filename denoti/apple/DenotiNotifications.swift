@@ -10,11 +10,32 @@ import Cocoa
 import FlutterMacOS
 #endif
 
+@MainActor
+private final class CalendarChanges: NSObject {
+  private let channel: FlutterMethodChannel
+
+  init(_ messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "app.denoti.journal/calendar", binaryMessenger: messenger)
+    super.init()
+    for name in [Notification.Name.NSSystemClockDidChange, .NSSystemTimeZoneDidChange] {
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(changed), name: name, object: nil)
+    }
+  }
+
+  @objc private nonisolated func changed() {
+    Task { @MainActor [weak self] in
+      self?.channel.invokeMethod("changed", arguments: nil)
+    }
+  }
+}
+
 /// Both runners retain one instance. Cycle notifications use their own identifier
 /// so replacing the planner's queue cannot cancel a private cycle reminder.
 @MainActor
 final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
   private let center = UNUserNotificationCenter.current()
+  private var calendarChanges: CalendarChanges?
   private var lastUpdate: Task<Void, Never>?
   private var alarmChannel: FlutterMethodChannel?
   private var navigationChannel: FlutterMethodChannel?
@@ -25,6 +46,7 @@ final class DenotiNotifications: NSObject, UNUserNotificationCenterDelegate {
 
   func register(_ messenger: FlutterBinaryMessenger) {
     center.delegate = self
+    calendarChanges = CalendarChanges(messenger)
     connectAlarms(messenger)
     let navigation = FlutterMethodChannel(
       name: "app.denoti.journal/navigation", binaryMessenger: messenger)

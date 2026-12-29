@@ -10,6 +10,14 @@ const _appearanceSchema = '''
   );
 ''';
 
+const _holidayAppearanceSchema = '''
+  CREATE TABLE IF NOT EXISTS holiday_appearance(
+    local INTEGER PRIMARY KEY CHECK(local IN (0,1)),
+    enabled INTEGER CHECK(enabled IN (0,1)),
+    region TEXT
+  )
+''';
+
 extension _SyncPreferences on _ExchangeData {
   Map<String, JournalFields> readPreferences(Map<String, Row> previous) {
     final theme = canonicalThemeKey(store._theme(local: false));
@@ -29,17 +37,37 @@ extension _SyncPreferences on _ExchangeData {
     };
   }
 
+  Map<String, JournalFields> readHolidayPreferences() {
+    final settings = store._holidayPreferences(local: false);
+    return {
+      if (settings.enabled case final enabled?)
+        'holidayEnabled': {
+          'key': 'holidayEnabled',
+          'value': enabled ? '1' : '0',
+        },
+      if (settings.hasRegion &&
+          (settings.region == null ||
+              sharedHolidayRegions.contains(settings.region)))
+        'holidayRegion': {'key': 'holidayRegion', 'value': settings.region},
+    };
+  }
+
   void validatePreference(JournalRecord state) {
     final key = state.heads['key']!.first.value;
-    if (state.conflicting('key') ||
+    bool valid(String? value) => switch ((state.kind, key)) {
+      ('preference', 'theme') => sharedThemeKeys.contains(value),
+      ('preference', 'language') =>
+        value == null || languageNames.containsKey(value),
+      ('holidayPreference', 'holidayEnabled') => value == '0' || value == '1',
+      ('holidayPreference', 'holidayRegion') =>
+        value == null || sharedHolidayRegions.contains(value),
+      _ => false,
+    };
+    if (key == null ||
+        state.conflicting('key') ||
         state.heads['deleted']!.any((v) => v.value != '0') ||
-        key != 'theme' && key != 'language' ||
-        state.id != journalId(owner.profileId, state.kind, key!) ||
-        state.heads['value']!.any(
-          (v) => key == 'theme'
-              ? !sharedThemeKeys.contains(v.value)
-              : v.value != null && !languageNames.containsKey(v.value),
-        )) {
+        state.id != journalId(owner.profileId, state.kind, key) ||
+        state.heads['value']!.any((v) => !valid(v.value))) {
       throw _badSnapshot;
     }
   }
@@ -51,6 +79,16 @@ extension _SyncPreferences on _ExchangeData {
         store._writeTheme(values['value']!, local: false);
       case 'language':
         store._writeLanguage(values['value']);
+      case 'holidayEnabled':
+        store._writeHolidayPreference(
+          local: false,
+          enabled: values['value'] == '1',
+        );
+      case 'holidayRegion':
+        store._writeHolidayPreference(
+          local: false,
+          region: values['value'] ?? '',
+        );
       default:
         throw _badSnapshot;
     }

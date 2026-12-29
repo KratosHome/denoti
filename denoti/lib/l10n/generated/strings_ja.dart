@@ -1681,6 +1681,297 @@ class StringsJa extends Strings {
   String get themeMatcha => '抹茶';
 
   @override
+  String get themeStandard => '標準';
+
+  @override
+  String get themeHoliday => '祝祭日';
+
+  @override
+  String themeBase(String name) {
+    return '基本テーマ · $name';
+  }
+
+  @override
+  String get holidayEnabled => '祝祭日にテーマを変更';
+
+  @override
+  String get holidayHint => '祝祭日の7日前から7日後まで';
+
+  @override
+  String get holidayCalendar => '祝祭日カレンダー';
+
+  @override
+  String get holidayAutomatic => '自動';
+
+  @override
+  String get holidayInternational => '世界共通の祝祭日';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'デバイスの地域 · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'アプリの言語は変わりません';
+
+  @override
+  String get holidayRegionSearch => '国または地域';
+
+  @override
+  String get holidayRegions => '国と地域';
+
+  @override
+  String get holidayNow => '現在';
+
+  @override
+  String get holidayUpNext => '次のテーマ';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return '$dateから — $name';
+  }
+
+  @override
+  String get holidayPreview => 'プレビュー';
+
+  @override
+  String get holidayPreviewAction => 'テーマをプレビュー';
+
+  @override
+  String get holidayPreviewTitle => 'テーマのプレビュー';
+
+  @override
+  String get holidayBrowse => 'すべての祝祭日';
+
+  @override
+  String get holidayCatalog => '祝祭日のテーマ';
+
+  @override
+  String get holidayPreviewHint => 'プレビューしても基本テーマは変わりません';
+
+  @override
+  String get holidaySearch => '祝祭日名';
+
+  @override
+  String get holidayEndPreview => 'プレビューを終了';
+
+  @override
+  String get holidayDisable => '祝祭日のテーマをオフにする';
+
+  @override
+  String get holidayEmpty => '祝祭日のテーマはまだありません';
+
+  @override
+  String get holidayEmptyHint => '最初のテーマが追加されると、ここで自動切り替えをオンにできます。';
+
+  @override
+  String get holidayBackToStandard => '標準テーマに戻る';
+
+  @override
+  String get holidayNoResults => '該当する項目がありません';
+
+  @override
+  String get holidayNoUpcoming => '今後の変更予定はありません';
+
+  @override
+  String get holidayLocalHint => 'テーマとカレンダーはこのデバイスに保存されます';
+
+  @override
+  String get holidaySharedHint => '対応デバイス間でテーマと祝日カレンダーが同期されます';
+
+  @override
+  String get holidayChristmas => 'クリスマス';
+
+  @override
+  String get holidayEaster => 'イースター';
+
+  @override
+  String get holidayValentinesDay => 'バレンタインデー';
+
+  @override
+  String get holidayHalloween => 'ハロウィン';
+
+  @override
+  String get holidayLabourDay => 'メーデー';
+
+  @override
+  String get holidayPolandConstitution => 'ポーランド憲法記念日';
+
+  @override
+  String get holidayVyshyvanka => 'ウクライナ刺繍シャツの日';
+
+  @override
+  String get holidayUkraineConstitution => 'ウクライナ憲法記念日';
+
+  @override
+  String get holidayUkraineIndependence => 'ウクライナ独立記念日';
+
+  @override
+  String get holidaySaintNicholas => '聖ニコラウスの日';
+
+  @override
+  String get holidaySpringFestival => '春節';
+
+  @override
+  String get holidaySeollal => 'ソルラル';
+
+  @override
+  String get holidayTet => 'テト';
+
+  @override
+  String get holidaySongkran => 'ソンクラーン';
+
+  @override
+  String get holidayEidAlFitr => 'イード・アル＝フィトル';
+
+  @override
+  String get holidayEidAlAdha => 'イード・アル＝アドハー';
+
+  @override
+  String get holidayDiwali => 'ディワリ';
+
+  @override
+  String get holidayHoli => 'ホーリー祭';
+
+  @override
+  String get holidayThanksgiving => '感謝祭';
+
+  @override
+  String get holidayCanadaDay => 'カナダ・デー';
+
+  @override
+  String get holidayUsIndependence => 'アメリカ独立記念日';
+
+  @override
+  String get holidayQuebecNationalDay => 'ケベック州の祝日';
+
+  @override
+  String get holidayBastilleDay => 'フランス革命記念日';
+
+  @override
+  String get holidayKingsDay => '国王の日';
+
+  @override
+  String get holidayBelgiumNationalDay => 'ベルギー建国記念日';
+
+  @override
+  String get holidayGermanUnity => 'ドイツ統一の日';
+
+  @override
+  String get holidayPolandIndependence => 'ポーランド独立記念日';
+
+  @override
+  String get holidayItalyRepublic => 'イタリア共和国記念日';
+
+  @override
+  String get holidayFerragosto => 'フェラゴスト';
+
+  @override
+  String get holidayThreeKings => '東方三博士の日';
+
+  @override
+  String get holidaySpainNationalDay => 'スペイン国祭日';
+
+  @override
+  String get holidayPortugalFreedom => '自由の日';
+
+  @override
+  String get holidayPortugalDay => 'ポルトガルの日';
+
+  @override
+  String get holidayBrazilCarnival => 'ブラジルのカーニバル';
+
+  @override
+  String get holidayBrazilIndependence => 'ブラジル独立記念日';
+
+  @override
+  String get holidayMexicoIndependence => 'メキシコ独立記念日';
+
+  @override
+  String get holidayDayOfTheDead => '死者の日';
+
+  @override
+  String get holidayLanternFestival => '元宵節';
+
+  @override
+  String get holidayDragonBoat => '端午節';
+
+  @override
+  String get holidayMidAutumn => '中秋節';
+
+  @override
+  String get holidayChuseok => '秋夕（チュソク）';
+
+  @override
+  String get holidayGreeneryDay => 'みどりの日';
+
+  @override
+  String get holidayChildrensDay => 'こどもの日';
+
+  @override
+  String get holidayMarineDay => '海の日';
+
+  @override
+  String get holidayMountainDay => '山の日';
+
+  @override
+  String get holidayHangulDay => 'ハングルの日';
+
+  @override
+  String get holidayTetTrungThu => 'ベトナムの中秋節';
+
+  @override
+  String get holidayVietnamIndependence => 'ベトナム独立記念日';
+
+  @override
+  String get holidayLoyKrathong => 'ロイクラトン';
+
+  @override
+  String get holidayIndiaRepublic => 'インド共和国記念日';
+
+  @override
+  String get holidayIndiaIndependence => 'インド独立記念日';
+
+  @override
+  String get holidayDurgaPuja => 'ドゥルガー・プージャー';
+
+  @override
+  String get holidayBengaliNewYear => 'ベンガル新年';
+
+  @override
+  String get holidayNyepi => 'ニュピ';
+
+  @override
+  String get holidayWaisak => 'ウェーサーカ祭';
+
+  @override
+  String get holidayIndonesiaIndependence => 'インドネシア独立記念日';
+
+  @override
+  String get holidayBangladeshIndependence => 'バングラデシュ独立記念日';
+
+  @override
+  String get holidayUaeUnion => 'アラブ首長国連邦建国記念日';
+
+  @override
+  String get holidayShamElNessim => 'シャム・エル・ネシーム';
+
+  @override
+  String get holidayTurkeyChildren => '国民主権と子どもの日';
+
+  @override
+  String get holidayTurkeyRepublic => 'トルコ共和国記念日';
+
+  @override
+  String get holidaySaintDavid => '聖デイヴィッドの日';
+
+  @override
+  String get holidaySaintGeorge => '聖ジョージの日';
+
+  @override
+  String get holidayWomensDay => '国際女性デー';
+
+  @override
   String get language => '言語';
 
   @override

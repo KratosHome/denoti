@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/holiday_calendar.dart';
 import '../data/preference_values.dart' show canonicalThemeKey;
 
 /// The enum name is the stable key for both shared and local themes.
-enum AppTheme {
+enum AppTheme implements AppPalette {
   orbit(
     radius: 19,
     background: Color(0xff0f1219),
@@ -145,6 +146,91 @@ enum AppTheme {
     required this.danger,
   });
 
+  @override
+  final String titleFont;
+  @override
+  final Color sky;
+  @override
+  final bool light;
+  @override
+  final double radius;
+  @override
+  final Color background, surface, raised, field, border;
+  @override
+  final Color text, muted, accent, onAccent, softAccent;
+  @override
+  final Color red, coral, green, mint, blue, gold, pink, danger;
+
+  @override
+  double get dateRadius => switch (this) {
+    orbit => 16,
+    porcelain => 9,
+    shchedryk => 15,
+    afterglow => 8,
+    matcha => 26,
+  };
+
+  @override
+  bool get outlined => this != orbit && this != matcha;
+
+  @override
+  String get headerAsset => 'assets/themes/${name}_header.webp';
+
+  @override
+  String get welcomeAsset => 'assets/themes/${name}_welcome.webp';
+
+  @override
+  bool get mirrorHeaderInRtl => true;
+
+  @override
+  double get dayHeaderEndInset => 0;
+
+  // Resolve previous local preferences without rewriting the journal on launch.
+  static AppTheme fromKey(String? key) {
+    final name = canonicalThemeKey(key);
+    return values.where((theme) => theme.name == name).firstOrNull ?? orbit;
+  }
+}
+
+/// Display tokens only. Transient palettes never enter the list of saved keys.
+@immutable
+class AppPalette {
+  const AppPalette({
+    required this.headerAsset,
+    required this.welcomeAsset,
+    this.mirrorHeaderInRtl = true,
+    this.dayHeaderEndInset = 0,
+    required this.dateRadius,
+    this.outlined = true,
+    this.titleFont = 'Manrope',
+    required this.sky,
+    this.light = false,
+    required this.radius,
+    required this.background,
+    required this.surface,
+    required this.raised,
+    required this.field,
+    required this.border,
+    required this.text,
+    required this.muted,
+    required this.accent,
+    required this.onAccent,
+    required this.softAccent,
+    required this.red,
+    required this.coral,
+    required this.green,
+    required this.mint,
+    required this.blue,
+    required this.gold,
+    required this.pink,
+    required this.danger,
+  });
+
+  final String headerAsset, welcomeAsset;
+  final bool mirrorHeaderInRtl;
+  final double dayHeaderEndInset;
+  final double dateRadius;
+  final bool outlined;
   final String titleFont;
   final Color sky;
   final bool light;
@@ -152,6 +238,93 @@ enum AppTheme {
   final Color background, surface, raised, field, border;
   final Color text, muted, accent, onAccent, softAccent;
   final Color red, coral, green, mint, blue, gold, pink, danger;
+}
+
+extension PaletteStyle on AppPalette {
+  Widget directionalHeader(
+    BuildContext context, {
+    AlignmentGeometry alignment = Alignment.center,
+    Widget? child,
+  }) {
+    if (mirrorHeaderInRtl || Directionality.of(context) != TextDirection.rtl) {
+      if (child == null) {
+        return headerImage(alignment: alignment, matchTextDirection: true);
+      }
+      return Ink(
+        decoration: BoxDecoration(
+          image: headerDecoration(
+            alignment: alignment,
+            matchTextDirection: true,
+          ),
+        ),
+        child: child,
+      );
+    }
+
+    // Crop the illustrated end without reversing flags. Cards reserve more
+    // space for their multi-line captions than the page header does.
+    final isCard = child != null;
+    final art = ColoredBox(
+      color: sky,
+      child: FractionallySizedBox(
+        widthFactor: isCard ? .43 : .62,
+        alignment: Alignment.centerLeft,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [sky.withValues(alpha: 0), sky],
+              stops: const [.72, 1],
+            ),
+          ),
+          child: headerImage(alignment: Alignment(isCard ? .56 : .95, -.28)),
+        ),
+      ),
+    );
+    if (child == null) return art;
+    return Stack(
+      children: [
+        Positioned.fill(child: art),
+        Material(type: MaterialType.transparency, child: child),
+      ],
+    );
+  }
+
+  Image headerImage({
+    double? height,
+    double? width,
+    AlignmentGeometry alignment = Alignment.center,
+    bool matchTextDirection = false,
+  }) => Image.asset(
+    headerAsset,
+    height: height,
+    width: width,
+    alignment: alignment,
+    matchTextDirection: matchTextDirection,
+    fit: BoxFit.cover,
+    filterQuality: FilterQuality.high,
+    excludeFromSemantics: true,
+    errorBuilder: (_, _, _) => SizedBox(
+      height: height,
+      width: width,
+      child: ColoredBox(color: sky),
+    ),
+  );
+
+  DecorationImage headerDecoration({
+    AlignmentGeometry alignment = Alignment.center,
+    bool matchTextDirection = false,
+    double opacity = 1,
+  }) => DecorationImage(
+    image: AssetImage(headerAsset),
+    fit: BoxFit.cover,
+    filterQuality: FilterQuality.high,
+    alignment: alignment,
+    opacity: opacity,
+    matchTextDirection: matchTextDirection,
+    // Keep the underlying themed surface when optional artwork is unavailable.
+    onError: (_, _) {},
+  );
 
   Color mood(int value) => switch (value) {
     1 => red,
@@ -173,16 +346,6 @@ enum AppTheme {
     fontWeight: titleFont == 'Manrope' ? FontWeight.w800 : FontWeight.w700,
   );
 
-  double get dateRadius => switch (this) {
-    orbit => 16,
-    porcelain => 9,
-    shchedryk => 15,
-    afterglow => 8,
-    matcha => 26,
-  };
-
-  bool get outlined => this != orbit && this != matcha;
-
   BoxDecoration get panelDecoration => BoxDecoration(
     color: surface,
     borderRadius: BorderRadius.circular(radius),
@@ -199,14 +362,6 @@ enum AppTheme {
   );
 
   Color get faint => light ? muted : Color.lerp(muted, surface, .19)!;
-  String get image => 'assets/themes/$name.jpg';
-  String get cover => image;
-
-  // Resolve previous local preferences without rewriting the journal on launch.
-  static AppTheme fromKey(String? key) {
-    final name = canonicalThemeKey(key);
-    return values.where((theme) => theme.name == name).firstOrNull ?? orbit;
-  }
 
   ThemeData get material {
     final brightness = light ? Brightness.light : Brightness.dark;
@@ -275,13 +430,17 @@ class ThemeScope extends InheritedWidget {
   const ThemeScope({
     super.key,
     required this.selected,
+    AppPalette? activePalette,
+    this.holidaySchedule,
     required this.onChange,
     this.localThemeEnabled = false,
     this.onLocalThemeChanged,
     required super.child,
-  });
+  }) : activePalette = activePalette ?? selected;
 
   final AppTheme selected;
+  final AppPalette activePalette;
+  final HolidaySchedule? holidaySchedule;
   final ValueChanged<AppTheme> onChange;
   final bool localThemeEnabled;
   final ValueChanged<bool>? onLocalThemeChanged;
@@ -294,10 +453,15 @@ class ThemeScope extends InheritedWidget {
   @override
   bool updateShouldNotify(ThemeScope oldWidget) =>
       oldWidget.selected != selected ||
+      oldWidget.activePalette != activePalette ||
+      oldWidget.holidaySchedule != holidaySchedule ||
       oldWidget.localThemeEnabled != localThemeEnabled ||
       oldWidget.onLocalThemeChanged != onLocalThemeChanged;
 }
 
 extension JournalPalette on BuildContext {
-  AppTheme get palette => ThemeScope.maybeOf(this)?.selected ?? AppTheme.orbit;
+  AppTheme get selectedTheme =>
+      ThemeScope.maybeOf(this)?.selected ?? AppTheme.orbit;
+  AppPalette get palette =>
+      ThemeScope.maybeOf(this)?.activePalette ?? AppTheme.orbit;
 }

@@ -113,12 +113,7 @@ class _FirstOverview extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
-                child: Image.asset(
-                  palette.cover,
-                  height: 108,
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
-                ),
+                child: palette.headerImage(height: 108),
               ),
               const SizedBox(height: 16),
               Text(s.statsStart, style: palette.heading.copyWith(fontSize: 21)),

@@ -1756,6 +1756,299 @@ class StringsVi extends Strings {
   String get themeMatcha => 'Matcha';
 
   @override
+  String get themeStandard => 'Tiêu chuẩn';
+
+  @override
+  String get themeHoliday => 'Ngày lễ';
+
+  @override
+  String themeBase(String name) {
+    return 'Chủ đề chính · $name';
+  }
+
+  @override
+  String get holidayEnabled => 'Đổi chủ đề vào ngày lễ';
+
+  @override
+  String get holidayHint => 'Từ 7 ngày trước đến 7 ngày sau ngày lễ';
+
+  @override
+  String get holidayCalendar => 'Lịch ngày lễ';
+
+  @override
+  String get holidayAutomatic => 'Tự động';
+
+  @override
+  String get holidayInternational => 'Ngày lễ quốc tế';
+
+  @override
+  String holidayDeviceRegion(String name) {
+    return 'Khu vực của thiết bị · $name';
+  }
+
+  @override
+  String get holidayLanguageHint => 'Ngôn ngữ ứng dụng sẽ không thay đổi';
+
+  @override
+  String get holidayRegionSearch => 'Quốc gia hoặc khu vực';
+
+  @override
+  String get holidayRegions => 'Quốc gia và khu vực';
+
+  @override
+  String get holidayNow => 'Hiện tại';
+
+  @override
+  String get holidayUpNext => 'Chủ đề tiếp theo';
+
+  @override
+  String holidayFrom(String date, String name) {
+    return 'Từ $date — $name';
+  }
+
+  @override
+  String get holidayPreview => 'Xem trước';
+
+  @override
+  String get holidayPreviewAction => 'Xem trước chủ đề';
+
+  @override
+  String get holidayPreviewTitle => 'Xem trước chủ đề';
+
+  @override
+  String get holidayBrowse => 'Tất cả ngày lễ';
+
+  @override
+  String get holidayCatalog => 'Chủ đề ngày lễ';
+
+  @override
+  String get holidayPreviewHint => 'Xem trước không làm đổi chủ đề chính';
+
+  @override
+  String get holidaySearch => 'Tên ngày lễ';
+
+  @override
+  String get holidayEndPreview => 'Kết thúc xem trước';
+
+  @override
+  String get holidayDisable => 'Tắt chủ đề ngày lễ';
+
+  @override
+  String get holidayEmpty => 'Chưa có chủ đề ngày lễ';
+
+  @override
+  String get holidayEmptyHint =>
+      'Khi có chủ đề đầu tiên, bạn có thể bật tính năng tự động đổi chủ đề tại đây.';
+
+  @override
+  String get holidayBackToStandard => 'Quay lại chủ đề tiêu chuẩn';
+
+  @override
+  String get holidayNoResults => 'Không có kết quả';
+
+  @override
+  String get holidayNoUpcoming => 'Chưa có lịch đổi chủ đề';
+
+  @override
+  String get holidayLocalHint => 'Chủ đề và lịch được lưu trên thiết bị này';
+
+  @override
+  String get holidaySharedHint =>
+      'Chủ đề và lịch ngày lễ được đồng bộ hóa giữa các thiết bị tương thích';
+
+  @override
+  String get holidayChristmas => 'Giáng sinh';
+
+  @override
+  String get holidayEaster => 'Lễ Phục sinh';
+
+  @override
+  String get holidayValentinesDay => 'Ngày lễ tình nhân';
+
+  @override
+  String get holidayHalloween => 'Halloween';
+
+  @override
+  String get holidayLabourDay => 'Ngày Quốc tế Lao động';
+
+  @override
+  String get holidayPolandConstitution => 'Ngày Hiến pháp Ba Lan';
+
+  @override
+  String get holidayVyshyvanka => 'Ngày áo thêu truyền thống Ukraina';
+
+  @override
+  String get holidayUkraineConstitution => 'Ngày Hiến pháp Ukraina';
+
+  @override
+  String get holidayUkraineIndependence => 'Ngày Độc lập của Ukraina';
+
+  @override
+  String get holidaySaintNicholas => 'Ngày Thánh Nicôla';
+
+  @override
+  String get holidaySpringFestival => 'Tết Trung Quốc';
+
+  @override
+  String get holidaySeollal => 'Seollal';
+
+  @override
+  String get holidayTet => 'Tết Nguyên đán';
+
+  @override
+  String get holidaySongkran => 'Songkran';
+
+  @override
+  String get holidayEidAlFitr => 'Lễ Eid al-Fitr';
+
+  @override
+  String get holidayEidAlAdha => 'Lễ Eid al-Adha';
+
+  @override
+  String get holidayDiwali => 'Lễ Diwali';
+
+  @override
+  String get holidayHoli => 'Lễ Holi';
+
+  @override
+  String get holidayThanksgiving => 'Lễ Tạ ơn';
+
+  @override
+  String get holidayCanadaDay => 'Quốc khánh Canada';
+
+  @override
+  String get holidayUsIndependence => 'Ngày Độc lập Hoa Kỳ';
+
+  @override
+  String get holidayQuebecNationalDay => 'Ngày Quốc khánh Québec';
+
+  @override
+  String get holidayBastilleDay => 'Quốc khánh Pháp';
+
+  @override
+  String get holidayKingsDay => 'Ngày Nhà vua';
+
+  @override
+  String get holidayBelgiumNationalDay => 'Quốc khánh Bỉ';
+
+  @override
+  String get holidayGermanUnity => 'Ngày Thống nhất Đức';
+
+  @override
+  String get holidayPolandIndependence => 'Ngày Độc lập Ba Lan';
+
+  @override
+  String get holidayItalyRepublic => 'Ngày Cộng hòa Ý';
+
+  @override
+  String get holidayFerragosto => 'Ferragosto';
+
+  @override
+  String get holidayThreeKings => 'Lễ Ba Vua';
+
+  @override
+  String get holidaySpainNationalDay => 'Quốc khánh Tây Ban Nha';
+
+  @override
+  String get holidayPortugalFreedom => 'Ngày Tự do';
+
+  @override
+  String get holidayPortugalDay => 'Ngày Bồ Đào Nha';
+
+  @override
+  String get holidayBrazilCarnival => 'Lễ hội Carnival Brazil';
+
+  @override
+  String get holidayBrazilIndependence => 'Ngày Độc lập Brazil';
+
+  @override
+  String get holidayMexicoIndependence => 'Ngày Độc lập Mexico';
+
+  @override
+  String get holidayDayOfTheDead => 'Ngày của người chết';
+
+  @override
+  String get holidayLanternFestival => 'Tết Nguyên tiêu';
+
+  @override
+  String get holidayDragonBoat => 'Tết Đoan Ngọ';
+
+  @override
+  String get holidayMidAutumn => 'Tết Trung thu (Trung Quốc)';
+
+  @override
+  String get holidayChuseok => 'Chuseok';
+
+  @override
+  String get holidayGreeneryDay => 'Ngày Cây xanh';
+
+  @override
+  String get holidayChildrensDay => 'Ngày Trẻ em';
+
+  @override
+  String get holidayMarineDay => 'Ngày Biển';
+
+  @override
+  String get holidayMountainDay => 'Ngày Núi';
+
+  @override
+  String get holidayHangulDay => 'Ngày chữ Hangeul';
+
+  @override
+  String get holidayTetTrungThu => 'Tết Trung Thu';
+
+  @override
+  String get holidayVietnamIndependence => 'Ngày Quốc khánh Việt Nam';
+
+  @override
+  String get holidayLoyKrathong => 'Loy Krathong';
+
+  @override
+  String get holidayIndiaRepublic => 'Ngày Cộng hòa Ấn Độ';
+
+  @override
+  String get holidayIndiaIndependence => 'Ngày Độc lập Ấn Độ';
+
+  @override
+  String get holidayDurgaPuja => 'Lễ hội Durga Puja';
+
+  @override
+  String get holidayBengaliNewYear => 'Tết Bengal';
+
+  @override
+  String get holidayNyepi => 'Lễ Nyepi';
+
+  @override
+  String get holidayWaisak => 'Lễ Phật đản';
+
+  @override
+  String get holidayIndonesiaIndependence => 'Ngày Độc lập Indonesia';
+
+  @override
+  String get holidayBangladeshIndependence => 'Ngày Độc lập Bangladesh';
+
+  @override
+  String get holidayUaeUnion => 'Ngày Liên bang UAE';
+
+  @override
+  String get holidayShamElNessim => 'Lễ Sham El-Nessim';
+
+  @override
+  String get holidayTurkeyChildren => 'Ngày Chủ quyền Quốc gia và Thiếu nhi';
+
+  @override
+  String get holidayTurkeyRepublic => 'Ngày Cộng hòa Thổ Nhĩ Kỳ';
+
+  @override
+  String get holidaySaintDavid => 'Ngày Thánh David';
+
+  @override
+  String get holidaySaintGeorge => 'Ngày Thánh George';
+
+  @override
+  String get holidayWomensDay => 'Ngày Quốc tế Phụ nữ';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

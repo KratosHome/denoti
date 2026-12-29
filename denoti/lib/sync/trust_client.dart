@@ -57,6 +57,7 @@ class TrustDevice {
     this.counter = false,
     this.relationships = false,
     this.preferences = false,
+    this.holidayPreferences = false,
     this.noteFolders = false,
     this.noteSort = false,
     this.noteFolderColors = false,
@@ -77,6 +78,7 @@ class TrustDevice {
   final bool counter;
   final bool relationships;
   final bool preferences;
+  final bool holidayPreferences;
   final bool noteFolders;
   final bool noteSort;
   final bool noteFolderColors;
@@ -282,6 +284,7 @@ class TrustClient {
         request.headers.set('X-Denoti-Counter', 'v1');
         request.headers.set('X-Denoti-Relationships', 'v1');
         request.headers.set('X-Denoti-Preferences', 'v1');
+        request.headers.set('X-Denoti-Holiday-Preferences', 'v1');
         request.headers.set('X-Denoti-Note-Folders', 'v1');
         request.headers.set('X-Denoti-Note-Sort', 'v1');
         request.headers.set('X-Denoti-Note-Folder-Colors', 'v1');
@@ -360,6 +363,7 @@ class TrustClient {
       'counter',
       'relationships',
       'preferences',
+      'holidayPreferences',
       'noteFolders',
       'noteSort',
       'noteFolderColors',
@@ -384,6 +388,10 @@ class TrustClient {
           (entry['counter'] == true && entry['reminders'] != true) ||
           (entry['relationships'] == true && entry['counter'] != true) ||
           (entry['preferences'] == true && entry['trusted'] != true) ||
+          (entry.containsKey('holidayPreferences') &&
+              !entry.containsKey('preferences')) ||
+          (entry['holidayPreferences'] == true &&
+              entry['preferences'] != true) ||
           (entry['noteFolders'] == true && entry['trusted'] != true) ||
           (entry['noteSort'] == true && entry['noteFolders'] != true) ||
           (entry['noteFolderColors'] == true && entry['noteFolders'] != true) ||
@@ -418,6 +426,7 @@ class TrustClient {
         counter: entry['counter'] == true,
         relationships: entry['relationships'] == true,
         preferences: entry['preferences'] == true,
+        holidayPreferences: entry['holidayPreferences'] == true,
         noteFolders: entry['noteFolders'] == true,
         noteSort: entry['noteSort'] == true,
         noteFolderColors: entry['noteFolderColors'] == true,

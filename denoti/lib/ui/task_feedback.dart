@@ -1,6 +1,6 @@
 part of 'plans_page.dart';
 
-Color _taskAccent(PlanDraft plan, AppTheme palette) {
+Color _taskAccent(PlanDraft plan, AppPalette palette) {
   if (plan.color case final color?) return taskTint(color, palette);
   if (plan.areaId case final id?) return areaColor(id, palette);
   return palette.accent;

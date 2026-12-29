@@ -42,7 +42,7 @@ Future<void> _showDayDetails(
   );
   if (edit != null &&
       context.mounted &&
-      _editable(edit, DateUtils.dateOnly(DateTime.now()))) {
+      _editable(edit, DateUtils.dateOnly(JournalClock.now()))) {
     onEdit(edit);
   }
 }
@@ -275,11 +275,7 @@ class _DayHeader extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: palette.background,
-        image: DecorationImage(
-          image: AssetImage(palette.cover),
-          opacity: palette.light ? .32 : .4,
-          fit: BoxFit.cover,
-        ),
+        image: palette.headerDecoration(opacity: palette.light ? .32 : .4),
         borderRadius: BorderRadius.circular(palette.radius),
       ),
       foregroundDecoration: BoxDecoration(

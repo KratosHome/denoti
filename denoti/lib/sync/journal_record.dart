@@ -10,6 +10,7 @@ import 'change.dart';
 /// can start with any such snapshot, including outstanding conflicts.
 typedef JournalFields = Map<String, String?>;
 
+// The index is persisted as sync_items.priority. Append new kinds at the end.
 const journalFields = <String, Set<String>>{
   'area': {'builtin', 'name', 'icon', 'question', 'scale', 'visible'},
   'plan': {'title', 'minutes', 'area', 'color', 'schedules', 'exceptions'},
@@ -55,6 +56,7 @@ const journalFields = <String, Set<String>>{
   'noteFiling': {'note', 'folder', 'position'},
   'noteSort': {'scope', 'mode'},
   'noteFolderColor': {'folder', 'color'},
+  'holidayPreference': {'key', 'value'},
 };
 
 const _invalid = FormatException('Invalid journal record');

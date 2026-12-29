@@ -6,6 +6,7 @@ import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'area_card.dart' show JournalCard;
 import 'area_style.dart';
+import 'journal_clock.dart';
 
 final _first = DateTime(1);
 final _last = DateTime(9999, 12, 31);
@@ -40,7 +41,7 @@ class NotesDateHeader extends StatelessWidget {
     final s = Strings.of(context);
     final palette = context.palette;
     final local = MaterialLocalizations.of(context);
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(JournalClock.now());
     final start = DateUtils.addDaysToDate(
       day,
       -((day.weekday - local.firstDayOfWeekIndex) % 7),
@@ -122,14 +123,15 @@ class NotesDateHeader extends StatelessWidget {
                 style: button,
                 color: palette.accent,
                 icon: const Icon(Icons.today_outlined, size: 20),
-                onPressed: () => onDay(DateUtils.dateOnly(DateTime.now())),
+                onPressed: () => onDay(DateUtils.dateOnly(JournalClock.now())),
               )
             else
               Flexible(
                 child: TextButton(
                   key: const ValueKey('notes-today'),
                   style: textButton,
-                  onPressed: () => onDay(DateUtils.dateOnly(DateTime.now())),
+                  onPressed: () =>
+                      onDay(DateUtils.dateOnly(JournalClock.now())),
                   child: Text(s.today),
                 ),
               ),
@@ -426,7 +428,7 @@ class _NotesCalendarState extends State<_NotesCalendar> {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final p = context.palette;
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(JournalClock.now());
     final short = DateFormat.E(s.localeName);
     final long = DateFormat.yMMMMEEEEd(s.localeName);
     final days = DateUtils.getDaysInMonth(month.year, month.month);
@@ -580,7 +582,8 @@ class _NotesCalendarState extends State<_NotesCalendar> {
                 ),
                 FilledButton.tonal(
                   key: const ValueKey('notes-calendar-today'),
-                  onPressed: () => select(DateUtils.dateOnly(DateTime.now())),
+                  onPressed: () =>
+                      select(DateUtils.dateOnly(JournalClock.now())),
                   child: Text(s.today),
                 ),
               ],

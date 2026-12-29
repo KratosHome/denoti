@@ -10,7 +10,7 @@ class JournalLoadingArt extends CustomPainter {
   JournalLoadingArt({required this.theme, required this.progress})
     : super(repaint: progress);
 
-  final AppTheme theme;
+  final AppPalette theme;
   final Animation<double> progress;
   static const size = Size(256, 224);
 

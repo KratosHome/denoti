@@ -324,11 +324,7 @@ class _Banner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      image: DecorationImage(
-        image: AssetImage(context.palette.image),
-        fit: BoxFit.cover,
-        alignment: Alignment.centerRight,
-      ),
+      image: context.palette.headerDecoration(alignment: Alignment.centerRight),
       border: Border.all(color: context.palette.border),
       borderRadius: BorderRadius.circular(context.palette.radius),
     ),

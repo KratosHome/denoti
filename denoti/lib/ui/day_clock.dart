@@ -4,13 +4,14 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'journal_clock.dart';
 
 class DayClock extends StatefulWidget {
   const DayClock({
     super.key,
     required this.date,
     required this.style,
-    this.now = DateTime.now,
+    this.now = JournalClock.now,
   });
 
   final String date;

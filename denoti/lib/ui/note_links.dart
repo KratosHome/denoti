@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'journal_clock.dart';
 import 'area_style.dart';
 import 'note_folder_color.dart';
 
@@ -17,7 +18,7 @@ enum _Target {
   const _Target(this.icon);
   final IconData icon;
 
-  Color color(AppTheme palette) => switch (this) {
+  Color color(AppPalette palette) => switch (this) {
     task => palette.accent,
     area => palette.mint,
     day => palette.blue,
@@ -348,7 +349,7 @@ class _PickerState extends State<_Picker> {
         (old != null
             ? widget.store.noteTaskOccurrence(old)?.date
             : widget.links.days.firstOrNull) ??
-        DateUtils.dateOnly(DateTime.now());
+        DateUtils.dateOnly(JournalClock.now());
     if (widget.target == _Target.task) {
       _tasks = widget.store.plansBetween(_day, _day);
       _task = _tasks.where((t) => t.id == old?.planId).firstOrNull;
@@ -376,6 +377,7 @@ class _PickerState extends State<_Picker> {
   Future<void> _chooseDate() async {
     final selected = await showDatePicker(
       context: context,
+      currentDate: JournalClock.now(),
       initialDate: _day,
       firstDate: _day.isBefore(_first) ? _day : _first,
       confirmText: Strings.of(context).done,
@@ -556,6 +558,7 @@ class _PickerState extends State<_Picker> {
       borderRadius: BorderRadius.circular(context.palette.radius),
       child: CalendarDatePicker(
         key: ValueKey(_day),
+        currentDate: JournalClock.now(),
         initialDate: _day,
         firstDate: _first,
         lastDate: _last,
@@ -577,7 +580,7 @@ class _PickerState extends State<_Picker> {
       ],
     ),
     TextButton(
-      onPressed: () => _changeDate(DateUtils.dateOnly(DateTime.now())),
+      onPressed: () => _changeDate(DateUtils.dateOnly(JournalClock.now())),
       child: Text(s.today),
     ),
   ];

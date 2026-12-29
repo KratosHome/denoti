@@ -46,6 +46,7 @@ Future<PlanOccurrence?> _pickOccurrence(
 
   final date = await showDatePicker(
     context: context,
+    currentDate: JournalClock.now(),
     initialDate: item.date,
     firstDate: DateTime(item.date.year < 1900 ? item.date.year : 1900),
     lastDate: DateTime(9999, 12, 31),

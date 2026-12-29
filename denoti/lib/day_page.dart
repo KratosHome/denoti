@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:intl/intl.dart' show DateFormat;
@@ -739,10 +740,12 @@ class _DayPageState extends State<DayPage> {
     final palette = context.palette;
 
     final buildLabel = Text(
-      '${s.buildLabel} $buildVersion',
+      '${s.buildLabel} ${displayBuildVersion(context)}',
       key: const ValueKey('day-build'),
       style: TextStyle(
-        color: palette.muted,
+        color: MediaQuery.sizeOf(context).width < 370
+            ? palette.text
+            : palette.muted,
         fontSize: 12,
         fontWeight: FontWeight.w600,
       ),
@@ -1289,12 +1292,15 @@ class _DayPageState extends State<DayPage> {
           if (!pin && !keyboard)
             Stack(
               children: [
-                const Positioned(
+                Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
                   height: 144,
-                  child: JournalLandscape(),
+                  child: JournalLandscape(
+                    title: s.myDay,
+                    endInset: context.palette.dayHeaderEndInset,
+                  ),
                 ),
                 _header(wide),
               ],
@@ -1366,7 +1372,11 @@ class _DayPageState extends State<DayPage> {
             left: 0,
             right: 0,
             height: (MediaQuery.sizeOf(context).width >= 810 ? 182 : 144) + top,
-            child: const JournalLandscape(journal: true),
+            child: JournalLandscape(
+              journal: true,
+              title: s.myDay,
+              endInset: context.palette.dayHeaderEndInset,
+            ),
           ),
         SafeArea(
           bottom: false,
@@ -1443,14 +1453,46 @@ class _RenderDaySection extends RenderProxyBox {
 }
 
 class JournalLandscape extends StatelessWidget {
-  const JournalLandscape({super.key, this.journal = false});
+  const JournalLandscape({
+    super.key,
+    this.journal = false,
+    this.endInset = 0,
+    required this.title,
+    this.titleStyle,
+  });
   final bool journal;
+  final double endInset;
+  final String title;
+  final TextStyle? titleStyle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: _build);
+
+  Widget _build(BuildContext context, BoxConstraints constraints) {
     final p = context.palette;
     final screen = MediaQuery.sizeOf(context);
-    final split = journal && screen.width >= 810 && screen.height >= 500;
+    final wide = screen.width >= 810 && screen.height >= 500;
+    final split = journal && wide;
+    final scaler = MediaQuery.textScalerOf(context);
+    // Long translations can reach the artwork even at default text size.
+    var coverage = (scaler.scale(32) / 32 - 1) / .30;
+    if (coverage < 1) {
+      final panel = math.min(constraints.maxWidth, 1000.0) * (split ? .5 : 1);
+      final width = math.max(1.0, panel - endInset);
+      final titleWidth = TextPainter.computeWidth(
+        text: TextSpan(
+          text: title,
+          style: titleStyle ?? p.pageTitle(wide ? 35 : 32),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+      );
+      // Reach full tint before the last glyph crosses the brightest artwork.
+      coverage = math.max(coverage, ((titleWidth + 20) / width - .45) / .20);
+    }
+    // Localized dates can extend past a short title on small phones.
+    final minTint = screen.width < 350 ? .50 : 0.0;
+    final tint = (coverage * .75).clamp(minTint, .75);
     final inset = screen.width > 580
         ? 0.0
         : MediaQuery.paddingOf(context).top * .55;
@@ -1465,16 +1507,13 @@ class JournalLandscape extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(color: sky),
             child: Padding(
-              padding: EdgeInsets.only(top: inset),
+              padding: EdgeInsetsDirectional.only(top: inset, end: endInset),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    p.image,
-                    matchTextDirection: true,
-                    alignment: const Alignment(.65, -.28),
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
+                  p.directionalHeader(
+                    context,
+                    alignment: Alignment(endInset > 0 ? 1 : .65, -.28),
                   ),
                   DecoratedBox(
                     decoration: BoxDecoration(
@@ -1485,11 +1524,18 @@ class JournalLandscape extends StatelessWidget {
                           if (inset == 0) p.background,
                           sky.withValues(alpha: .94),
                           sky.withValues(alpha: .80),
-                          sky.withValues(alpha: 0),
-                          if (inset == 0) p.background,
+                          sky.withValues(alpha: tint),
+                          if (inset == 0)
+                            p.background
+                          else if (endInset > 0) ...[
+                            sky.withValues(alpha: tint),
+                            sky,
+                          ],
                         ],
                         stops: inset == 0
                             ? const [0, .10, .42, .72, 1]
+                            : endInset > 0
+                            ? const [0, .45, .71, .89, 1]
                             : const [0, .45, .71],
                       ),
                     ),

@@ -6,10 +6,13 @@ import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_record.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart';
+
+import 'journal_test_client.dart';
 
 final _s = StringsUk();
 Finder _key<T extends Object>(T name) => find.byKey(ValueKey(name));
@@ -170,6 +173,134 @@ void main() {
     });
     expect(store.readDrafts(yesterday, today), isEmpty);
   });
+
+  for (final invalid in [false, true]) {
+    testWidgets(
+      'A Sport ${invalid ? 'draft' : 'edit'} before the next frame preserves a received Work note',
+      (t) async {
+        final device = SyncChange.uuid();
+        final phone = JournalTestClient(SyncChange.uuid(), device);
+        final sync = store.openSync(
+          profileId: JournalTestClient.profile,
+          deviceId: device,
+          peers: () => [phone.id],
+          supportsAreaEntries: (_) => true,
+          seal: (_, _, _) async => Uint8List(40),
+        );
+        addTearDown(sync.close);
+        const work = AreaEntry(
+          scale: AreaScale.points,
+          note: 'Зустріч із командою',
+        );
+        phone.store.saveDay(today, (mood: null, note: ''), {'work': work});
+        await phone.sync.enable();
+        await sync.enable();
+        await open(t);
+        await t.fill('area-sport-duration', invalid ? '1441' : '35');
+        await t.fill('area-sport-note', 'Біг');
+        final (op, record) = phone.packets.singleWhere(
+          (p) => p.$2.kind == 'areaEntry',
+        );
+        expect(await sync.receive(phone.id, op, record.bytes()), isTrue);
+        AreaEntry? currentWork() => invalid
+            ? store.readDraft(today)?.areas['work']
+            : store.readAreasBetween(today, today)[today]?['work'];
+        expect(currentWork(), work);
+        // No frame or batched shell refresh between delivery and the next edit.
+        t.testTextInput.enterText('Біг біля озера');
+        expect(currentWork(), work);
+        await t.pumpAndSettle();
+        if (invalid) await t.fill('area-sport-duration', '35');
+        expect(sync.conflicts, isEmpty);
+        sync.close();
+        await restart(t);
+        expect(store.readDraft(today), isNull);
+        expect(t.input('area-work-note'), work.note);
+        expect(t.input('area-sport-note'), 'Біг біля озера');
+        expect(t.input('area-sport-duration'), '35');
+        expect(store.noteSources(day: today).map((s) => (s.areaId, s.body)), [
+          ('sport', 'Біг біля озера'),
+          ('work', work.note),
+        ]);
+      },
+    );
+  }
+
+  testWidgets(
+    'An invalid duration keeps the last edits private until correction after restart',
+    (t) async {
+      const saved = (mood: 3, note: 'Початок дня');
+      const sport = AreaEntry(
+        scale: AreaScale.faces,
+        duration: 30,
+        note: 'Розминка',
+      );
+      store
+        ..save(today, (mood: 5, note: 'Сьогодні'))
+        ..saveDay(yesterday, saved, {'sport': sport});
+      final desktop = defaultTargetPlatform == TargetPlatform.macOS;
+      await open(
+        t,
+        size: desktop ? const Size(1080, 740) : const Size(390, 844),
+      );
+      await t.choose('day-1');
+      await t.fill('area-sport-duration', '1441');
+      await t.fill('day-note', 'Підсумок дня');
+      await t.fill('area-sport-note', 'Прогулянка');
+      final walk = await t.reveal('area-sport-walk');
+      // The keyboard can commit the final word and a chip can be tapped
+      // before the next frame rebuilds the card.
+      t.testTextInput.enterText('Прогулянка парком');
+      expect(
+        store.readDraft(yesterday)?.areas['sport']?.note,
+        'Прогулянка парком',
+      );
+      await t.tap(walk);
+      expect(
+        store.readDraft(yesterday)?.areas['sport']?.note,
+        'Прогулянка парком',
+      );
+      final lifecycle = t.binding.handleAppLifecycleStateChanged;
+      lifecycle(AppLifecycleState.inactive);
+      lifecycle(AppLifecycleState.hidden);
+      lifecycle(AppLifecycleState.paused);
+      await t.pump();
+      lifecycle(AppLifecycleState.hidden);
+      lifecycle(AppLifecycleState.inactive);
+      lifecycle(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+
+      final pending = sport.copyWith(
+        duration: 1441,
+        note: 'Прогулянка парком',
+        walk: true,
+      );
+      expect(store.readDraft(yesterday)?.areas['sport'], pending);
+      await restart(t);
+      expect(t.input('day-note'), 'Сьогодні');
+      expect(store.noteSources(day: yesterday).map((s) => s.body), [
+        saved.note,
+        sport.note,
+      ]);
+      await t.choose('day-1');
+      expect(t.input('day-note'), 'Підсумок дня');
+      expect(t.input('area-sport-duration'), '1441');
+      expect(t.input('area-sport-note'), pending.note);
+      await t.fill('area-sport-duration', '45');
+      await restart(t);
+      expect(store.readDrafts(yesterday, today), isEmpty);
+      expect(store.readAreasBetween(yesterday, today), {
+        yesterday: {'sport': pending.copyWith(duration: 45)},
+      });
+      expect(store.noteSources(day: today).single.body, 'Сьогодні');
+      expect(store.noteSources(day: yesterday).map((s) => (s.areaId, s.body)), [
+        (null, 'Підсумок дня'),
+        ('sport', pending.note),
+      ]);
+      expect(store.notes(), isEmpty);
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
+  );
 
   testWidgets('Failed autosave keeps a recovery draft until retry succeeds', (
     t,

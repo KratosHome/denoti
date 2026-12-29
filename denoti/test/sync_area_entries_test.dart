@@ -19,14 +19,22 @@ class AreasClient {
       deviceId: id,
       peers: () => [peer],
       supportsAreaEntries: supported ?? (_) => true,
+      supportsAttachments: (_) => true,
       seal: (target, op, bytes) async {
         expect(target, peer);
         changes.add((op, Uint8List.fromList(bytes)));
         return Uint8List(40);
       },
     );
-    addTearDown(store.close);
-    addTearDown(sync.close);
+    addTearDown(close);
+  }
+
+  bool _closed = false;
+  void close() {
+    if (_closed) return;
+    _closed = true;
+    sync.close();
+    store.close();
   }
 
   static final profile = SyncChange.uuid();
@@ -84,6 +92,133 @@ void main() {
     await enable();
     await phone.send(mac);
   }
+
+  test(
+    'Correcting an invalid number after restart keeps received notes',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('denoti-area-draft-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      mac = AreasClient(mac.id, phone.id, journal: JournalStore.open(dir));
+      await shareSport();
+      mac.store.writeDraft(
+        day,
+        DaySnapshot(
+          entry: (mood: null, note: 'Local day'),
+          areas: {'sport': sport.copyWith(duration: 1441)},
+        ),
+      );
+      final changed = sport.copyWith(note: 'New text', rating: 2);
+      const work = AreaEntry(scale: AreaScale.points, note: 'Work');
+      phone.store.saveDay(day, blank, {'sport': changed, 'work': work});
+      await phone.send(mac, replay: true);
+      mac.close();
+      mac = AreasClient(mac.id, phone.id, journal: JournalStore.open(dir));
+      final draft = mac.store.readDraft(day)!;
+      expect(draft.entry.note, 'Local day');
+      expect(draft.valid, isFalse);
+      expect(draft.areas, {
+        'sport': changed.copyWith(duration: 1441),
+        'work': work,
+      });
+      expect(entries(mac), {'sport': changed, 'work': work});
+      mac.store.saveDay(day, draft.entry, {
+        ...draft.areas,
+        'sport': draft.areas['sport']!.copyWith(duration: 40),
+      });
+      await mac.send(phone);
+      expect(entries(phone), {
+        'sport': changed.copyWith(duration: 40),
+        'work': work,
+      });
+      expect(mac.store.readDraft(day), isNull);
+    },
+  );
+
+  test('Draft edits survive updates and deletion without reviving inherited fields', () async {
+    await shareSport();
+    final local = sport.copyWith(duration: 1441, note: 'Local text');
+    mac.store.writeDraft(day, DaySnapshot(areas: {'sport': local}));
+    phone.store.saveDay(day, blank, {
+      'sport': sport.copyWith(note: 'Remote text', rating: 1),
+    });
+    await phone.send(mac);
+    expect(mac.store.readDraft(day)!.areas['sport'], local.copyWith(rating: 1));
+    phone.store.deleteDay(day);
+    await phone.send(mac, replay: true);
+    expect(entries(mac), isEmpty);
+    expect(
+      mac.store.readDraft(day)!.areas['sport'],
+      local.copyWith(rating: null, walk: false),
+    );
+  });
+
+  test(
+    'Clearing the last local field keeps an unrelated incoming note',
+    () async {
+      const start = AreaEntry(scale: AreaScale.points, rating: 4);
+      phone.store.saveDay(day, blank, {'work': start});
+      await enable();
+      await phone.send(mac);
+      mac.store.writeDraft(
+        day,
+        DaySnapshot(areas: {'sport': sport.copyWith(duration: 1441)}),
+      );
+      phone.store.saveDay(day, blank, {'work': start.copyWith(note: 'New')});
+      await phone.send(mac);
+      expect(
+        mac.store.readDraft(day)!.areas['work'],
+        start.copyWith(note: 'New', rating: null),
+      );
+    },
+  );
+
+  test('A pending numeric answer does not replace other incoming answers', () {
+    const hours = AreaField(id: 'focus', name: '', kind: AreaFieldKind.number);
+    const calls = AreaField(
+      id: 'meetings',
+      name: '',
+      kind: AreaFieldKind.number,
+    );
+    const invalid = AreaAnswer(field: hours, value: '25');
+    const received = AreaAnswer(field: calls, value: '3');
+    const work = AreaEntry(scale: AreaScale.points, note: 'Before');
+    final local = work.copyWith(answers: [invalid]);
+    final incoming = work.copyWith(note: 'New', answers: [received]);
+    final result = mergeAreaEdits({'work': local}, {'work': work}, {
+      'work': incoming,
+    })['work']!;
+    expect(result.note, 'New');
+    expect(result.answers, unorderedEquals([invalid, received]));
+    expect(result.validAnswers, isFalse);
+  });
+
+  test(
+    'Refreshing a draft area retains links to incoming attachments',
+    () async {
+      await shareSport();
+      phone.sync.setAttachmentsEnabled(true);
+      mac.sync.setAttachmentsEnabled(true);
+      mac.store.writeDraft(
+        day,
+        DaySnapshot(areas: {'sport': sport.copyWith(duration: 1441)}),
+      );
+      final ink = DayAttachment.create(
+        AttachmentKind.ink,
+        Uint8List.fromList([1, 2, 3]),
+      );
+      phone.store.saveDay(day, blank, {'sport': sport}, attachments: [ink]);
+      await phone.send(mac);
+      final received = mac.store.readAttachments(day, day)[day]!.single;
+      phone.store.saveDay(day, blank, {
+        'sport': sport.copyWith(note: 'New text'),
+      });
+      await phone.send(mac);
+      final draft = mac.store.readDrafts(day, day, forEditing: true)[day]!;
+      expect(draft.areas['sport']!.note, 'New text');
+      expect(draft.attachments.single, received);
+      expect(mac.store.readDraft(day)!.attachments, isEmpty);
+    },
+  );
 
   test(
     'Area-only days preserve archived answers and count towards a local goal',

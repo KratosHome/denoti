@@ -1,5 +1,76 @@
 part of 'journal_store.dart';
 
+// A draft is a full snapshot. Only fields edited since the previous save
+// should override an incoming value, including when the edit is still invalid.
+Map<String, AreaEntry> mergeAreaEdits(
+  Map<String, AreaEntry> edited,
+  Map<String, AreaEntry> saved,
+  Map<String, AreaEntry> latest,
+) {
+  if (identical(edited, saved)) return latest;
+  Map<String, AreaEntry>? result;
+  for (final id in {...edited.keys, ...saved.keys}) {
+    final next = _mergeAreaEdit(edited[id], saved[id], latest[id]);
+    if (next == latest[id]) continue;
+    result ??= {...latest};
+    if (next == null) {
+      result.remove(id);
+    } else {
+      result[id] = next;
+    }
+  }
+  return result ?? latest;
+}
+
+AreaEntry? _mergeAreaEdit(
+  AreaEntry? edit,
+  AreaEntry? saved,
+  AreaEntry? latest,
+) {
+  if (edit == saved || edit == latest) return latest;
+  if (saved == latest) return edit;
+  // Clearing the last field removes the row from the local snapshot, but
+  // other fields might have arrived while the editor was still open.
+  final empty = AreaEntry(scale: edit?.scale ?? saved!.scale);
+  edit ??= empty;
+  final before = saved ?? empty;
+  final remote = latest ?? empty;
+  final ratingChanged =
+      edit.rating != before.rating || edit.scale != before.scale;
+  final metricChanged =
+      (edit.metric, edit.field, edit.unit) !=
+      (before.metric, before.field, before.unit);
+  Map<String, AreaAnswer> answers(AreaEntry entry) => {
+    for (final answer in entry.answers) answer.field.id: answer,
+  };
+  final local = answers(edit),
+      original = answers(before),
+      merged = answers(remote);
+  for (final id in {...local.keys, ...original.keys}) {
+    if (local[id] == original[id]) continue;
+    final change = local[id];
+    if (change == null) {
+      merged.remove(id);
+    } else {
+      merged[id] = change;
+    }
+  }
+  final value = remote.copyWith(
+    note: edit.note != before.note ? edit.note : remote.note,
+    rating: ratingChanged ? edit.rating : remote.rating,
+    scale: ratingChanged ? edit.scale : remote.scale,
+    duration: edit.duration != before.duration
+        ? edit.duration
+        : remote.duration,
+    walk: edit.walk != before.walk ? edit.walk : remote.walk,
+    metric: metricChanged ? edit.metric : remote.metric,
+    field: metricChanged ? edit.field : remote.field,
+    unit: metricChanged ? edit.unit : remote.unit,
+    answers: merged.values.toList(),
+  );
+  return value.isEmpty ? null : value;
+}
+
 // Keep the historical scale with its rating and the legacy units with their
 // measurement. Editing the area's description never rewrites history.
 JournalFields _entryFields(String ref, String day, AreaEntry entry) => {
@@ -266,6 +337,43 @@ extension _SyncAreaEntries on _ExchangeData {
     }
   }
 
+  void _refreshAreaDraft(String day, String id, AreaEntry? incoming) {
+    final row = db.select('SELECT * FROM day_drafts WHERE day=?', [
+      day,
+    ]).singleOrNull;
+    if (row == null) return;
+    final prior = db.select(
+      'SELECT * FROM area_entries WHERE day=? AND area_id=?',
+      [day, id],
+    ).singleOrNull;
+    final draft = DaySnapshot._read(row, const []);
+    final local = draft.areas[id];
+    final next = _mergeAreaEdit(
+      local,
+      prior == null ? null : JournalStore._areaEntry(prior),
+      incoming,
+    );
+    if (next == local) return;
+    final areas = {...draft.areas}..remove(id);
+    if (next != null) areas[id] = next;
+    // The refresh_draft_media trigger resets inherited links on an editor
+    // write. This remote patch must retain them until the user edits again.
+    final links = db.select(
+      'SELECT kind, original_id FROM sync_draft_media WHERE day=?',
+      [day],
+    );
+    db.execute('UPDATE day_drafts SET areas=? WHERE day=?', [
+      draft.copyWith(areas: areas)._encodedAreas,
+      day,
+    ]);
+    for (final link in links) {
+      db.execute(
+        'INSERT INTO sync_draft_media(day,kind,original_id) VALUES(?,?,?)',
+        [day, link['kind'], link['original_id']],
+      );
+    }
+  }
+
   String applyAreaEntry(String? key, JournalFields values, bool removed) {
     final natural = areaEntryKey(values);
     if (key != null && key != natural) throw _badSnapshot;
@@ -274,6 +382,7 @@ extension _SyncAreaEntries on _ExchangeData {
     // saveDay replaces the whole day and drops its draft. A remote change
     // owns one (date, area) pair only, even for a hidden or archived area.
     if (removed) {
+      _refreshAreaDraft(day, id, null);
       db.execute('DELETE FROM area_entries WHERE day=? AND area_id=?', [
         day,
         id,
@@ -284,6 +393,7 @@ extension _SyncAreaEntries on _ExchangeData {
     }
     final entry = _decodeEntry(id, values);
     if (entry.isEmpty) throw _badSnapshot;
+    _refreshAreaDraft(day, id, entry);
     db.execute(
       "INSERT INTO entries(day,note) VALUES(?, '') ON CONFLICT(day) DO NOTHING",
       [day],

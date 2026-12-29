@@ -262,10 +262,10 @@ class _DayPageState extends State<DayPage> {
         final original = _saved[day] ?? const DaySnapshot();
         var draft = pending ? _drafts[day] : stored[day];
         if (pending && draft != null) {
-          draft = _mergeEntry(
+          draft = _mergeDay(
             draft,
-            previous[day]?.entry ?? (mood: null, note: ''),
-            original.entry,
+            previous[day] ?? const DaySnapshot(),
+            original,
           );
         }
         final value = draft?.reconciled(
@@ -353,13 +353,18 @@ class _DayPageState extends State<DayPage> {
     _saveChanges(_day, next, _saved[_day] ?? const DaySnapshot());
   }
 
-  DaySnapshot _mergeEntry(DaySnapshot next, Entry saved, Entry latest) {
-    if (latest == saved) return next;
+  DaySnapshot _mergeDay(
+    DaySnapshot next,
+    DaySnapshot saved,
+    DaySnapshot latest,
+  ) {
+    final edit = next.entry;
     return next.copyWith(
       entry: (
-        mood: next.entry.mood == saved.mood ? latest.mood : next.entry.mood,
-        note: next.entry.note == saved.note ? latest.note : next.entry.note,
+        mood: edit.mood == saved.entry.mood ? latest.entry.mood : edit.mood,
+        note: edit.note == saved.entry.note ? latest.entry.note : edit.note,
       ),
+      areas: mergeAreaEdits(next.areas, saved.areas, latest.areas),
     );
   }
 
@@ -384,18 +389,28 @@ class _DayPageState extends State<DayPage> {
     return next.copyWith(attachments: files.values.toList());
   }
 
-  void _saveChanges(DateTime date, DaySnapshot next, DaySnapshot saved) {
+  void _saveChanges(
+    DateTime date,
+    DaySnapshot next,
+    DaySnapshot saved, {
+    bool draftOnly = false,
+  }) {
     final expired = date.isBefore(_dates.first);
     // A sync write notifies the store before the shell refreshes all dates.
     // Refresh an edited date once per notification, even for invalid drafts.
     final revision = widget.store.noteDaysRevision.value;
     if (!expired && _entryRevisions[date] != revision) {
       try {
-        final latest =
-            widget.store.readBetween(date, date)[date] ??
-            (mood: null, note: '');
-        next = _mergeEntry(next, saved.entry, latest);
-        saved = saved.copyWith(entry: latest);
+        final store = widget.store;
+        final latest = store.readSnapshot(
+          () => saved.copyWith(
+            entry:
+                store.readBetween(date, date)[date] ?? (mood: null, note: ''),
+            areas: store.readAreasBetween(date, date)[date] ?? const {},
+          ),
+        );
+        next = _mergeDay(next, saved, latest);
+        saved = latest;
         _saved[date] = saved;
         _entryRevisions[date] = revision;
         if (date == _day && _note.text != next.entry.note) {
@@ -409,7 +424,7 @@ class _DayPageState extends State<DayPage> {
         return;
       }
     }
-    if (!expired && next.valid && !next.sameAs(saved)) {
+    if (!draftOnly && !expired && next.valid && !next.sameAs(saved)) {
       try {
         // Typing in the main note should not rewrite every area, attachment
         // and private tracker. Draft promotion and clearing still need saveDay.
@@ -551,14 +566,28 @@ class _DayPageState extends State<DayPage> {
     }
   }
 
-  void _updateArea(Area area, AreaEntry value) {
-    final areas = {..._current.areas};
+  void _updateArea(
+    JournalStore store,
+    DateTime date,
+    Area area,
+    AreaEntry value, {
+    bool draftOnly = false,
+  }) {
+    if (!mounted || widget.store != store) return;
+    final saved = _saved[date] ?? const DaySnapshot();
+    final current = _drafts[date] ?? saved;
+    final areas = {...current.areas};
     if (value.isEmpty) {
       areas.remove(area.id);
     } else {
       areas[area.id] = value;
     }
-    _update(_current.copyWith(areas: areas));
+    _saveChanges(
+      date,
+      current.copyWith(areas: areas),
+      saved,
+      draftOnly: draftOnly,
+    );
   }
 
   Future<void> _addArea() async {
@@ -988,6 +1017,8 @@ class _DayPageState extends State<DayPage> {
   }
 
   List<Widget> _areaFields() {
+    final date = _day;
+    final store = widget.store;
     final initialWork = _initialWork;
     return [
       Wrap(
@@ -1084,7 +1115,9 @@ class _DayPageState extends State<DayPage> {
                             ),
                           )
                         : null,
-                    onChanged: (v) => _updateArea(area, v),
+                    onChanged: (v) => _updateArea(store, date, area, v),
+                    onCheckpoint: (v) =>
+                        _updateArea(store, date, area, v, draftOnly: true),
                     onEdit: () => editArea(
                       context,
                       widget.store,

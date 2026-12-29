@@ -11,6 +11,7 @@ import 'app_theme.dart';
 import 'area_style.dart';
 import 'journal_integer.dart';
 import 'native_services.dart';
+import 'sync_editor.dart';
 import 'work_timer.dart';
 
 part 'area_inputs.dart';
@@ -213,6 +214,7 @@ class AreaCard extends StatefulWidget {
     required this.entry,
     required this.onChanged,
     required this.onEdit,
+    this.onCheckpoint,
     this.counter,
     this.notes,
     this.store,
@@ -228,6 +230,7 @@ class AreaCard extends StatefulWidget {
   final AreaEntry entry;
   final ValueChanged<AreaEntry> onChanged;
   final VoidCallback onEdit;
+  final ValueChanged<AreaEntry>? onCheckpoint;
   final Widget? counter, notes;
 
   @override
@@ -243,41 +246,75 @@ bool isAreaBeingEdited(JournalStore store, DateTime day, String? areaId) =>
 
 class _AreaCardState extends State<AreaCard> {
   int _revision = 0;
+  late AreaEntry _entry = widget.entry;
+
+  @override
+  void didUpdateWidget(AreaCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A sheet, including one opened before a resize, can replace the
+    // initial values of the number and answer fields on this card.
+    if (_entry != widget.entry) {
+      _entry = widget.entry;
+      _revision++;
+    }
+  }
+
+  void _change(AreaEntry value) {
+    // The keyboard and the next tap can both arrive before a rebuild.
+    _entry = value;
+    widget.onChanged(value);
+  }
 
   Future<void> _expand() async {
     FocusScope.of(context).unfocus();
-    final day = widget.day;
-    final area = widget.area;
-    final original = widget.entry;
-    final notes = widget.notes;
-    final store = widget.store;
-    if (store != null) _expandedArea[store] = (day, area.id);
-    final AreaEntry? result;
-    try {
-      result = await showModalBottomSheet<AreaEntry>(
-        context: context,
-        useSafeArea: true,
-        isScrollControlled: true,
-        showDragHandle: true,
-        constraints: const BoxConstraints(maxWidth: 560),
-        backgroundColor: context.palette.background,
-        builder: (_) =>
-            _AreaEditor(area: area, day: day, initial: original, notes: notes),
-      );
-    } finally {
-      if (store != null) _expandedArea[store] = null;
+    // The card can be replaced when the window crosses the two-column
+    // breakpoint. Its callbacks still belong to the day that opened the sheet.
+    final card = widget;
+    final store = card.store;
+    final original = _entry;
+    var draft = original;
+    var checkpoint = original;
+    Future<void> edit() async {
+      if (store != null) _expandedArea[store] = (card.day, card.area.id);
+      try {
+        final result = await showModalBottomSheet<AreaEntry>(
+          context: context,
+          useSafeArea: true,
+          isScrollControlled: true,
+          showDragHandle: true,
+          constraints: const BoxConstraints(maxWidth: 560),
+          backgroundColor: context.palette.background,
+          builder: (_) => _AreaEditor(
+            area: card.area,
+            day: card.day,
+            initial: original,
+            notes: card.notes,
+            onChanged: (value) => draft = value,
+            onBackground: () {
+              if (draft == checkpoint) return;
+              card.onCheckpoint?.call(draft);
+              checkpoint = draft;
+            },
+          ),
+        );
+        // Only explicit Cancel returns the original. Back, drag and barrier
+        // dismissal keep the latest input, including invalid numeric drafts.
+        final value = result ?? draft;
+        if (value == original) {
+          if (checkpoint != original) card.onCheckpoint?.call(original);
+          return;
+        }
+        card.onChanged(value);
+      } finally {
+        if (store != null) _expandedArea[store] = null;
+      }
     }
-    if (!mounted ||
-        result == null ||
-        result == original ||
-        widget.day != day ||
-        widget.area.id != area.id ||
-        widget.entry != original) {
-      return;
+
+    if (store == null) {
+      await edit();
+    } else {
+      await withSyncEditor(store, edit);
     }
-    // Recreate this card's text inputs, including their selection and undo history.
-    setState(() => _revision++);
-    widget.onChanged(result);
   }
 
   void _setClosed(JournalStore store, String id, DateTime day, bool closed) {
@@ -462,10 +499,10 @@ class _AreaCardState extends State<AreaCard> {
           _AreaFields(
             key: ValueKey((id, widget.day, _revision)),
             area: area,
-            entry: widget.entry,
+            readEntry: () => _entry,
             counter: widget.counter,
             notes: widget.notes,
-            onChanged: widget.onChanged,
+            onChanged: _change,
           ),
           ?widget.tasks,
         ],
@@ -479,12 +516,16 @@ class _AreaEditor extends StatefulWidget {
     required this.area,
     required this.day,
     required this.initial,
+    required this.onChanged,
+    required this.onBackground,
     this.notes,
   });
 
   final Area area;
   final DateTime day;
   final AreaEntry initial;
+  final ValueChanged<AreaEntry> onChanged;
+  final VoidCallback onBackground;
   final Widget? notes;
 
   @override
@@ -493,6 +534,27 @@ class _AreaEditor extends StatefulWidget {
 
 class _AreaEditorState extends State<_AreaEditor> {
   late AreaEntry _draft = widget.initial;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onInactive: _checkpoint,
+      onHide: _checkpoint,
+      onDetach: _checkpoint,
+    );
+  }
+
+  void _checkpoint() {
+    if (ModalRoute.of(context)?.isActive == true) widget.onBackground();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -537,7 +599,7 @@ class _AreaEditorState extends State<_AreaEditor> {
                   ),
                   IconButton(
                     key: ValueKey('area-$id-cancel'),
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => Navigator.pop(context, widget.initial),
                     tooltip: s.cancel,
                     color: context.palette.muted,
                     icon: const Icon(Icons.close_rounded),
@@ -547,10 +609,13 @@ class _AreaEditorState extends State<_AreaEditor> {
               const SizedBox(height: 20),
               _AreaFields(
                 area: area,
-                entry: _draft,
+                readEntry: () => _draft,
                 expanded: true,
                 notes: widget.notes,
-                onChanged: (v) => setState(() => _draft = v),
+                onChanged: (v) {
+                  setState(() => _draft = v);
+                  widget.onChanged(v);
+                },
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -580,7 +645,7 @@ class _AreaFields extends StatelessWidget {
   const _AreaFields({
     super.key,
     required this.area,
-    required this.entry,
+    required this.readEntry,
     required this.onChanged,
     this.expanded = false,
     this.counter,
@@ -588,12 +653,13 @@ class _AreaFields extends StatelessWidget {
   });
 
   final Area area;
-  final AreaEntry entry;
+  final ValueGetter<AreaEntry> readEntry;
   final bool expanded;
   final ValueChanged<AreaEntry> onChanged;
   final Widget? counter, notes;
 
   void _answer(AreaField field, String value) {
+    final entry = readEntry();
     final answers = {
       for (final answer in entry.allAnswers) answer.field.id: answer,
     };
@@ -616,6 +682,7 @@ class _AreaFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final id = area.id;
+    final entry = readEntry();
     final prefix = expanded ? 'area-$id-full' : 'area-$id';
     final color = areaColor(id, context.palette);
     final scale = entry.rating == null ? area.scale : entry.scale;
@@ -652,7 +719,10 @@ class _AreaFields extends StatelessWidget {
           keyPrefix: prefix,
           rating: entry.rating,
           onChanged: (v) => onChanged(
-            entry.copyWith(scale: v == null ? area.scale : scale, rating: v),
+            readEntry().copyWith(
+              scale: v == null ? area.scale : scale,
+              rating: v,
+            ),
           ),
         ),
         if (scale != area.scale)
@@ -678,7 +748,7 @@ class _AreaFields extends StatelessWidget {
           color: color,
           expanded: expanded,
           note: entry.note,
-          onChanged: (note) => onChanged(entry.copyWith(note: note)),
+          onChanged: (note) => onChanged(readEntry().copyWith(note: note)),
         ),
         if (isSport || id == 'sleep')
           _Measure(
@@ -694,7 +764,7 @@ class _AreaFields extends StatelessWidget {
                 ? ''
                 : NumberFormat('0', s.localeName).format(entry.duration),
             onChanged: (text) =>
-                onChanged(entry.copyWith(duration: int.tryParse(text))),
+                onChanged(readEntry().copyWith(duration: int.tryParse(text))),
           ),
         if (isSport)
           Align(
@@ -702,7 +772,7 @@ class _AreaFields extends StatelessWidget {
             child: FilterChip(
               key: ValueKey('$prefix-walk'),
               selected: entry.walk,
-              onSelected: (v) => onChanged(entry.copyWith(walk: v)),
+              onSelected: (v) => onChanged(readEntry().copyWith(walk: v)),
               visualDensity: VisualDensity.compact,
               backgroundColor: context.palette.field,
               selectedColor: color.withValues(alpha: .15),

@@ -155,6 +155,11 @@ class _ExchangeData {
   ).isNotEmpty;
 
   void _schema() {
+    final legacy = db
+        .select(
+          "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='sync_paused_kinds'",
+        )
+        .isEmpty;
     store._ensurePlanColors();
     store._ensureAlarmCancellations();
     db.execute(_alarmRoutesSchema);
@@ -241,6 +246,81 @@ class _ExchangeData {
       db.execute(
         'ALTER TABLE sync_attachment_packets ADD COLUMN record_id TEXT',
       );
+    }
+    if (legacy && _consented()) _restoreLegacyTargets();
+  }
+
+  // Before +96 a temporary capability loss removed the corresponding targets.
+  // Recover only established routes, before the first capture. Any unsent
+  // changes and subsequent offline edits then follow the normal job path.
+  void _restoreLegacyTargets() {
+    for (final route in db.select(
+      '''SELECT peer,active FROM sync_targets JOIN sync_category_routes USING(scope,peer)
+         WHERE scope=? AND active<>0 AND seed=0''',
+      [scope],
+    )) {
+      final peer = route['peer'] as String;
+      if (_expired(peer)) continue;
+      final active = route['active'] as int;
+      // sync_known includes packets that never arrived. Only a complete
+      // version sent back by this same peer proves it had the exact clocks.
+      late final received = _legacyRows(
+        'SELECT digest FROM sync_inbox WHERE scope=? AND peer=?',
+        [scope, peer],
+      ).map((r) => r['digest'] as String).toSet();
+      for (final feature in _PeerFeature.values) {
+        if (feature == _PeerFeature.attachments ||
+            _kindMask(feature.kinds) & active == 0 ||
+            _hasTarget(feature, peer)) {
+          continue;
+        }
+        final retry = <String>[];
+        var matched = false;
+        final records = _legacyRows(
+          '''
+          SELECT i.record_id, CASE WHEN i.removed=0 AND i.conflicted=0
+            AND length(CAST(i.payload AS BLOB))<=?3 THEN i.payload END AS payload
+          FROM sync_items i WHERE i.scope=?1 AND i.kind IN (${feature.sqlKinds})
+            AND i.kind IN (${_categoryKinds(active)}) AND ${_canSeed('?2')}
+        ''',
+          [scope, peer, _chunkSize],
+        );
+        for (final row in records) {
+          if (received.isEmpty) continue;
+          final payload = row['payload'] as String?;
+          if (payload != null &&
+              received.contains(journalDigest(utf8.encode(payload)))) {
+            matched = true;
+          } else {
+            retry.add(row['record_id'] as String);
+          }
+        }
+        if (!matched) continue;
+        db.execute('INSERT INTO ${feature.targets}(scope,peer) VALUES(?,?)', [
+          scope,
+          peer,
+        ]);
+        _markPaused(feature, peer);
+        for (final id in retry) {
+          db.execute(
+            'INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id) VALUES(?,?,?)',
+            [scope, peer, id],
+          );
+        }
+      }
+    }
+  }
+
+  // Stream the one-time comparison without loading the archive into memory.
+  Iterable<Row> _legacyRows(String sql, List<Object?> args) sync* {
+    final statement = db.prepare(sql);
+    try {
+      final rows = statement.selectCursor(args);
+      while (rows.moveNext()) {
+        yield rows.current;
+      }
+    } finally {
+      statement.close();
     }
   }
 
@@ -944,6 +1024,14 @@ class _ExchangeData {
     [scope, peer],
   ).isNotEmpty;
 
+  void _markPaused(_PeerFeature feature, String peer) {
+    db.execute(
+      '''INSERT OR IGNORE INTO sync_paused_kinds(scope,peer,kind) VALUES
+         ${feature.kinds.map((kind) => "(?1,?2,'$kind')").join(',')}''',
+      [scope, peer],
+    );
+  }
+
   // Keep the initialized target so edits still coalesce by record ID across
   // restarts. Only packets without a receipt need to become jobs again.
   void _pauseFeature(_PeerFeature feature, String peer) {
@@ -953,11 +1041,7 @@ class _ExchangeData {
       _retire(feature, peer);
       return;
     }
-    db.execute(
-      '''INSERT OR IGNORE INTO sync_paused_kinds(scope,peer,kind) VALUES
-         ${feature.kinds.map((kind) => "(?1,?2,'$kind')").join(',')}''',
-      [scope, peer],
-    );
+    _markPaused(feature, peer);
     // An older build can enqueue packets even when a pause already exists.
     final packets =
         '''

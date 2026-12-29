@@ -475,20 +475,17 @@ class _NotesPageState extends State<NotesPage> {
       Navigator.pop(context);
       return;
     }
-    final scope = await withSyncEditor(
-      widget.store,
-      () => Navigator.of(context).push<_NoteScope>(
-        MaterialPageRoute(
-          builder: (_) => _NoteEditor(
-            store: widget.store,
-            initial: note,
-            origin: _scope,
-            initialLinks: note == null ? _currentScope?.initialLinks : null,
-            folder:
-                _library.folders[note == null
-                    ? _library.folder
-                    : _library.filings[note.id]],
-          ),
+    final scope = await Navigator.of(context).push<_NoteScope>(
+      MaterialPageRoute(
+        builder: (_) => _NoteEditor(
+          store: widget.store,
+          initial: note,
+          origin: _scope,
+          initialLinks: note == null ? _currentScope?.initialLinks : null,
+          folder:
+              _library.folders[note == null
+                  ? _library.folder
+                  : _library.filings[note.id]],
         ),
       ),
     );

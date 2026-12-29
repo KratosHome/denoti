@@ -40,6 +40,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
   Timer? _timer;
   _SaveState _state = _SaveState.idle;
   bool _leaving = false;
+  bool _holdingSync = false;
 
   bool get _blank => _title.text.trim().isEmpty && _body.text.trim().isEmpty;
 
@@ -47,6 +48,46 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    syncUpdates(widget.store).addListener(_refreshReader);
+    _updateSyncPause();
+  }
+
+  // Reading and editing share a route. Only a draft needs a stable snapshot.
+  void _updateSyncPause() {
+    final hold = !_leaving && (_editing || _state != _SaveState.idle);
+    if (_holdingSync == hold) return;
+    _holdingSync = hold;
+    syncEditors(widget.store).value += hold ? 1 : -1;
+  }
+
+  bool _refreshReader() {
+    if (_leaving || !mounted) return false;
+    if (_editing || _state != _SaveState.idle) return true;
+    try {
+      final current = widget.store.noteById(_saved!.id);
+      if (current == null) {
+        // A linked list or picker may be above the deleted note.
+        final route = ModalRoute.of(context)!;
+        if (route.isCurrent) {
+          _exit();
+        } else if (route.isActive) {
+          _leaving = true;
+          Navigator.of(context).removeRoute(route);
+        }
+        return false;
+      }
+      final folder = widget.store.noteFolderLabel(current.id);
+      _history.load(current);
+      setState(() {
+        _saved = current;
+        _links = current.links;
+        _folder = folder;
+      });
+      return true;
+    } on Object {
+      _reportError(context);
+      return false;
+    }
   }
 
   @override
@@ -62,6 +103,9 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    syncUpdates(widget.store).removeListener(_refreshReader);
+    _leaving = true;
+    _updateSyncPause();
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _scroll.dispose();
@@ -81,8 +125,13 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     _timer = Timer(const Duration(milliseconds: 400), _flush);
   }
 
-  void _updateLinks(NoteLinks value) {
+  void _updateLinks(NoteLinks original, NoteLinks value) {
+    if (!_refreshReader()) return;
     if (value == _links) return;
+    if (_links != original) {
+      _reportError(context);
+      return;
+    }
     setState(() {
       _links = value;
       _state = _SaveState.pending;
@@ -124,6 +173,8 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     } on Object {
       setState(() => _state = _SaveState.failed);
       return false;
+    } finally {
+      _updateSyncPause();
     }
   }
 
@@ -150,6 +201,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
       _editing = false;
       _creating = false;
     });
+    _updateSyncPause();
   }
 
   void _selectMode(_NoteMode mode) {
@@ -157,10 +209,13 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
       if (!_blank) _done();
       return;
     }
+    // The shell may still be batching the latest incoming change.
+    if (!_refreshReader()) return;
     setState(() {
       _editing = true;
       _body.source = mode == _NoteMode.markdown;
     });
+    _updateSyncPause();
   }
 
   void _format(NoteFormat format) {
@@ -179,7 +234,8 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     _changed('');
   }
 
-  void _toggleCheck(int offset) {
+  void _toggleCheck(String displayedBody, int offset) {
+    if (!_refreshReader() || _body.text != displayedBody) return;
     final text = _body.document.toggle(offset);
     if (_leaving || text == _body.text) return;
     _history.command(
@@ -244,21 +300,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     }
     final id = _saved!.id;
     await _showNotes(context, widget.store, scope, returnToNote: id);
-    if (!mounted) return;
-    try {
-      final current = widget.store.noteById(id);
-      if (current == null) {
-        _exit();
-        return;
-      }
-      setState(() {
-        _saved = current;
-        _links = current.links;
-      });
-    } on Object {
-      _reportError(context);
-      _exit();
-    }
+    _refreshReader();
   }
 
   Future<void> _chooseFolder() async {
@@ -266,7 +308,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     try {
       final store = widget.store;
       final choice = await _pickFolder(context, store, selected: _folder?.id);
-      if (!mounted || choice == null) return;
+      if (!mounted || _leaving || choice == null) return;
       final target = choice.id == null
           ? null
           : store.noteFolders().firstWhere((f) => f.id == choice.id);
@@ -278,6 +320,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
   }
 
   Future<void> _action(_NoteAction action) async {
+    if (!_refreshReader()) return;
     if (action == _NoteAction.move) return _chooseFolder();
     if (action == _NoteAction.export) {
       if (!_leaving && _flush()) await _showExport(context, _saved!);
@@ -286,7 +329,7 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     final note = _saved!;
     try {
       if (action == _NoteAction.delete) {
-        if (!await _confirmRemoval(context) || !mounted) return;
+        if (!await _confirmRemoval(context) || !mounted || _leaving) return;
         widget.store.deleteNote(note.id);
         _exit();
       } else {
@@ -543,10 +586,11 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     final s = Strings.of(context);
     final note = _saved;
     final error = _state == _SaveState.failed || _state == _SaveState.empty;
+    final displayedLinks = _links;
     final links = NoteLinksBar(
       store: widget.store,
-      links: _links,
-      onChanged: _updateLinks,
+      links: displayedLinks,
+      onChanged: (value) => _updateLinks(displayedLinks, value),
       folder: _folder,
       onFolder: _chooseFolder,
       onOpenDay: _editing ? null : (day) => _openScope(_NoteScope(day)),
@@ -566,7 +610,12 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
     return PopScope<_NoteScope>(
       canPop: _state == _SaveState.idle,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _back();
+        if (popped) {
+          _leaving = true;
+          _updateSyncPause();
+        } else {
+          _back();
+        }
       },
       child: Scaffold(
         body: SafeArea(
@@ -586,7 +635,8 @@ class _NoteEditorState extends State<_NoteEditor> with WidgetsBindingObserver {
                             links: links,
                             scroll: _scroll,
                             large: _large,
-                            onToggle: _toggleCheck,
+                            onToggle: (offset) =>
+                                _toggleCheck(note.body, offset),
                           ),
                   ),
                   if (error)

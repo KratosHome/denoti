@@ -3,6 +3,7 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -43,6 +44,128 @@ extension on WidgetTester {
 }
 
 void main() {
+  testWidgets('Read mode follows remote changes and reopens the latest text', (
+    t,
+  ) async {
+    final store = await t.openNotes();
+    await t.tapNote('notes-tab-all');
+    await t.tapNote('note-create');
+    await t.enterText(k('note-body'), 'Чернетка');
+    await t.pump();
+    await t.tapNote('note-mode-read');
+    expect(k('note-edit'), findsOneWidget);
+    expect(syncEditors(store).value, 0);
+    final id = store.notes().single.id;
+    final folder = store.createNoteFolder('Робочі');
+    const links = NoteLinks(areas: ['sport']);
+    store.saveNote(
+      id: id,
+      title: 'Новий заголовок',
+      body: 'З телефона',
+      links: links,
+    );
+    store.moveNoteToFolder(id, folder);
+    syncUpdates(store).value++;
+    await t.pumpAndSettle();
+    expect(find.text('Новий заголовок'), findsOneWidget);
+    expect(find.text('З телефона'), findsOneWidget);
+    expect(find.text('Робочі'), findsOneWidget);
+    expect(k('note-area-sport'), findsOneWidget);
+
+    // The next edit can arrive before the shell broadcasts its batch.
+    store.saveNote(
+      id: id,
+      title: 'Новіший',
+      body: 'Останній текст',
+      links: links,
+    );
+    await t.tapNote('note-mode-markdown');
+    expect(syncEditors(store).value, 1);
+    expect(t.widget<TextField>(k('note-title')).controller!.text, 'Новіший');
+    expect(
+      t.widget<TextField>(k('note-body')).controller!.text,
+      'Останній текст',
+    );
+    expect(t.widget<IconButton>(k('note-undo')).onPressed, isNull);
+    await t.enterText(k('note-body'), 'Моя правка');
+    syncUpdates(store).value++;
+    await t.pump();
+    expect(t.widget<TextField>(k('note-body')).controller!.text, 'Моя правка');
+    await t.tapNote('note-done');
+    expect(syncEditors(store).value, 0);
+    expect(store.noteById(id)!.links, links);
+    await t.tapNote('note-back');
+    await t.tapNote('note-open-$id');
+    expect(find.text('Моя правка'), findsOneWidget);
+    expect(syncEditors(store).value, 0);
+    store.deleteNote(id);
+    syncUpdates(store).value++;
+    await t.pumpAndSettle();
+    expect(k('note-create'), findsOneWidget);
+    expect(k('note-open-$id'), findsNothing);
+    expect(syncEditors(store).value, 0);
+  });
+
+  testWidgets('Leaving a note releases only its own editing pause', (t) async {
+    final store = await t.openNotes();
+    await withSyncEditor(store, () async {
+      await t.tapNote('note-create');
+      expect(syncEditors(store).value, 2);
+      await t.enterText(k('note-body'), 'Текст');
+      await t.tapNote('note-done');
+      expect(syncEditors(store).value, 1);
+      await t.tapNote('note-edit');
+      await t.tapNote('note-mode-markdown');
+      await t.tapNote('note-mode-text');
+      expect(syncEditors(store).value, 2);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(syncEditors(store).value, 1);
+    });
+    expect(syncEditors(store).value, 0);
+  });
+
+  testWidgets('Remote deletion leaves the linked list on top', (t) async {
+    final store = await t.openNotes();
+    final note = store.saveNote(
+      title: 'Спорт',
+      body: 'Заняття',
+      links: const NoteLinks(areas: ['sport']),
+    );
+    await t.tapNote('notes-tab-all');
+    await t.tapNote('note-open-${note.id}');
+    await t.tapNote('note-area-sport');
+    expect(k('area-notes-back'), findsOneWidget);
+    store.deleteNote(note.id);
+    syncUpdates(store).value++;
+    await t.pumpAndSettle();
+    expect(k('area-notes-back'), findsOneWidget);
+    await t.tapNote('area-notes-back');
+    expect(k('note-edit'), findsNothing);
+    expect(k('note-open-${note.id}'), findsNothing);
+    expect(k('note-create'), findsOneWidget);
+  });
+
+  testWidgets('An open link picker cannot replace newer links', (t) async {
+    final store = await t.openNotes();
+    await t.tapNote('note-create');
+    await t.enterText(k('note-body'), 'Початок');
+    await t.tapNote('note-done');
+    final note = store.notes().single;
+    await t.tapNote('note-link');
+    await t.tapNote('note-link-area');
+    await t.tapNote('note-link-area-sport');
+    const links = NoteLinks(areas: ['work']);
+    store.saveNote(id: note.id, title: 'Зміна', body: 'Оновлено', links: links);
+    syncUpdates(store).value++;
+    await t.pumpAndSettle();
+    await t.tapNote('note-link-save');
+    expect(store.notes().single.links, links);
+    expect(store.notes().single.body, 'Оновлено');
+    expect(k('note-area-work'), findsOneWidget);
+    expect(syncEditors(store).value, 0);
+  });
+
   testWidgets('Ignore blank or erased new drafts, preserve an existing note', (
     t,
   ) async {
@@ -140,16 +263,21 @@ void main() {
       await t.pumpAndSettle();
       expect(db.notes(), isEmpty);
       expect(await t.binding.handleRequestAppExit(), AppExitResponse.cancel);
+      await t.tapNote('note-done');
+      expect(syncEditors(db).value, 1);
+      syncUpdates(db).value++;
       await t.tapNote('note-back');
       expect(t.widget<TextField>(k('note-body')).controller!.text, 'Моя думка');
       sql.execute('DROP TRIGGER reject_note');
       await t.tapNote('note-retry');
       expect(db.notes().single.body, 'Моя думка');
+      expect(syncEditors(db).value, 1);
       await t.enterText(k('note-body'), 'Останні зміни');
       expect(await t.binding.handleRequestAppExit(), AppExitResponse.exit);
       expect(db.notes().single.body, 'Останні зміни');
       await t.tapNote('note-back');
       expect(db.notes(), hasLength(1));
+      expect(syncEditors(db).value, 0);
     },
   );
 

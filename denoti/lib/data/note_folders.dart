@@ -134,6 +134,29 @@ extension NoteFolderStore on JournalStore {
     ];
   }
 
+  // A live reader only needs the folder label, not the ordered folder tree.
+  NoteFolder? noteFolderLabel(int noteId) {
+    if (!_hasFolders) return null;
+    final colored = _hasFolderTable('note_folder_colors');
+    final row = _db
+        .select(
+          '''
+      SELECT f.id, f.name, ${colored ? 'c.color' : 'NULL AS color'}
+      FROM note_filings n JOIN note_folders f ON f.id=n.folder_id
+      ${colored ? 'LEFT JOIN note_folder_colors c ON c.folder_id=f.id' : ''}
+      WHERE n.note_id=?
+      ''',
+          [noteId],
+        )
+        .singleOrNull;
+    if (row == null) return null;
+    return NoteFolder(
+      id: row['id'] as String,
+      name: row['name'] as String,
+      color: row['color'] as int?,
+    );
+  }
+
   Map<int, String> noteFolderIds() => !_hasFolders
       ? const {}
       : {

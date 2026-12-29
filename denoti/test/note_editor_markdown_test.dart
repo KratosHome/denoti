@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/sync_editor.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -155,6 +156,33 @@ void main() {
     },
   );
 
+  testWidgets('An outdated checkbox cannot replace newer text or links', (
+    t,
+  ) async {
+    final store = setup();
+    final note = store.saveNote(
+      title: '',
+      body: '- [ ] Перший',
+      links: const NoteLinks(),
+    );
+    await t.open(store);
+    await t.choose('note-open-${note.id}');
+    const links = NoteLinks(areas: ['sport']);
+    store.saveNote(
+      id: note.id,
+      title: 'Нове',
+      body: '- [ ] Інший',
+      links: links,
+    );
+    await t.choose('note-check-0');
+    expect(store.notes().single.body, '- [ ] Інший');
+    expect(find.text('Нове'), findsOneWidget);
+    await t.choose('note-check-0');
+    expect(store.notes().single.body, '- [x] Інший');
+    expect(store.notes().single.links, links);
+    expect(syncEditors(store).value, 0);
+  });
+
   testWidgets(
     'A checklist write failure can retry without producing a second note',
     (t) async {
@@ -175,9 +203,13 @@ void main() {
       await t.choose('note-open-${note.id}');
       await t.choose('note-check-0');
       expect(_k('note-retry'), findsOneWidget);
+      expect(syncEditors(store).value, 1);
+      syncUpdates(store).value++;
+      await t.pumpAndSettle();
       expect(store.notes().single.body, note.body);
       sql.execute('DROP TRIGGER fail_toggle');
       await t.choose('note-retry');
+      expect(syncEditors(store).value, 0);
       expect(_k('note-retry'), findsNothing);
       expect(store.notes().single.body, '- [x] Зарядка');
       await t.choose('note-edit');

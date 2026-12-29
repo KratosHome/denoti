@@ -38,9 +38,10 @@ void main() {
       store = JournalStore.open(root);
       expect(store.noteFolders(), isEmpty);
       expect(store.noteFolderIds(), isEmpty);
+      expect(store.noteFolderLabel(original.id), isNull);
       expect(store.orderedFolderNotes(null), [original.id]);
       final parent = store.createNoteFolder('  Plans ');
-      final middle = store.createNoteFolder('Work', parentId: parent);
+      final middle = store.createNoteFolder('Work', parentId: parent, color: 2);
       final child = store.createNoteFolder('Morning', parentId: middle);
       final inside = store.saveNote(
         title: 'Another',
@@ -67,7 +68,9 @@ void main() {
       expect(saved['folders']!.sort, NoteSort.name);
       expect(saved['folders']!.order, [middle, parent]);
       expect(store.noteFolderIds(), {original.id: middle, inside.id: child});
+      expect(store.noteFolderLabel(original.id)?.color, 2);
       store.renameNoteFolder(middle, 'Важливе');
+      expect(store.noteFolderLabel(original.id)?.name, 'Важливе');
       expect(
         store.noteFolders().firstWhere((f) => f.id == middle).name,
         'Важливе',
@@ -78,6 +81,7 @@ void main() {
         parent,
       );
       expect(store.noteFolderIds(), {inside.id: child});
+      expect(store.noteFolderLabel(original.id), isNull);
       expect(store.orderedFolderNotes(null), [original.id]);
       final after = store.notes(day: day, areaId: 'sport').single;
       expect(after.id, original.id);

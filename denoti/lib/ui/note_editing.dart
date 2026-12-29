@@ -225,6 +225,23 @@ class _NoteHistory extends ChangeNotifier {
     _typing = null;
   }
 
+  void load(JournalNote note) {
+    if (title.text == note.title && body.text == note.body) return;
+    // Undo must never restore a snapshot from before a remote edit.
+    _group?.cancel();
+    _typing = null;
+    _undo.clear();
+    _redo.clear();
+    _replaying = true;
+    try {
+      title.text = note.title;
+      body.text = note.body;
+    } finally {
+      _replaying = false;
+    }
+    notifyListeners();
+  }
+
   bool? restore({required bool redo}) {
     final from = redo ? _redo : _undo;
     if (from.isEmpty) return null;

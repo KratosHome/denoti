@@ -392,18 +392,31 @@ class _TrendState extends State<_Trend> {
       final n = (tasks ? data.days[d]?.tasks : m.value(data.days[d])) ?? 0;
       return n > a ? n : a;
     });
-    final headline = tasks && v.tasks > 0
-        ? NumberFormat.percentPattern(s.localeName).format(v.done / v.tasks)
-        : m.display(s, v);
+    String completion(StatsTotals total) =>
+        NumberFormat.percentPattern(s.localeName)
+            .format(total.done / total.tasks);
+
+    final headline = tasks && v.tasks > 0 ? completion(v) : m.display(s, v);
     final heading = tasks
         ? s.statsCompletedDaily
         : '${widget.title} · ${s.statsDaily}';
+
+    String comparison(StatsSnapshot prior, num change) {
+      final dates = _dates(s, prior.first, prior.last);
+      if (tasks) {
+        final totals = prior.totals;
+        return '$dates · ${completion(totals)} (${m.display(s, totals)})';
+      }
+      final sign = change > 0
+          ? '+'
+          : change < 0
+          ? '−'
+          : '';
+      return '$sign${m.unit(s, change.abs())} · $dates';
+    }
+
     final caption = delta != null && previous != null
-        ? '${delta > 0
-              ? "+"
-              : delta < 0
-              ? "−"
-              : ""}${m.unit(s, delta.abs())} · ${_dates(s, previous.first, previous.last)}'
+        ? comparison(previous, delta)
         : now == null
         ? s.statsEmptyRange
         : m == StatsMetric.mood

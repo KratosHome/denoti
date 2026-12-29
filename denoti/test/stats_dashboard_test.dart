@@ -99,6 +99,21 @@ void main() {
     await t.choose('tab-3');
   }
 
+  testWidgets('Task comparison uses the previous completion rate and sample', (
+    t,
+  ) async {
+    // The same number completed can mean 100% last week and 33% now.
+    final prior = DateTime(2026, 12, 20);
+    store.addPlan(PlanDraft(title: 'Previous', start: prior, minutes: 510));
+    store.setPlanDone(store.plansBetween(prior, prior).single, true);
+    await open(t);
+    expect(find.text('33%'), findsOneWidget);
+    final caption = t.widget<Text>(_key('stats-trend-caption')).data!;
+    expect(caption, contains('100%'));
+    expect(caption, contains('1 із 1'));
+    expect(caption, contains('14–20'));
+  });
+
   testWidgets(
     'Checking and reopening a task updates the chart and both peers',
     (t) async {

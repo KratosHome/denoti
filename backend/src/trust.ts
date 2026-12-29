@@ -28,16 +28,18 @@ const categoryAdvertisement = /^v1(?:\.[0-9a-f]{32})?$/;
 class DeviceFeature<T extends boolean | string = boolean> {
   private readonly entries = new Map<string, { expires: number; value: T }>();
 
-  advertise(profileId: string, deviceId: string, key: string, value: T | undefined) {
+  advertise(profileId: string, deviceId: string, key: string, value: T | undefined, lifetime = featureLifetime) {
     const id = `${profileId}/${deviceId}/${key}`;
+    const previous = this.entries.get(id);
     this.entries.delete(id);
-    if (!value) return;
+    if (!value) return previous !== undefined;
     const now = Date.now();
-    this.entries.set(id, { expires: now + featureLifetime, value });
+    this.entries.set(id, { expires: now + lifetime, value });
     for (const [oldest, { expires }] of this.entries) {
       if (this.entries.size <= featureLimit && expires > now) break;
       this.entries.delete(oldest);
     }
+    return !previous || previous.value !== value || previous.expires <= now;
   }
 
   value(profileId: string, deviceId: string, key: string) {
@@ -66,6 +68,8 @@ export async function registerTrust(
   app: FastifyInstance, store: TrustStore, relay: Relay, principal: (req: FastifyRequest) => Principal,
 ) {
   const accounts = new DeviceFeature();
+  const appRuleAds = new DeviceFeature();
+  const registrations = new DeviceFeature<'pending' | 'approved'>();
   const entries = new DeviceFeature();
   const goals = new DeviceFeature();
   const reminders = new DeviceFeature();
@@ -100,23 +104,29 @@ export async function registerTrust(
     const devices = await store.trustDevices(auth, appRules);
     const here = devices.find(d => d.id === auth.deviceId);
     const categorySync = here?.trusted && typeof categoryHeader === 'string' && categoryAdvertisement.test(categoryHeader);
-    if (here) categories.advertise(auth.profileId, here.id, here.publicKey, categorySync ? categoryHeader : undefined);
-    if (here) {
-      const format = holidaySync ? 'holidays' : 'base';
-      preferences.advertise(auth.profileId, here.id, here.publicKey, here.trusted && preferenceSync ? format : undefined);
-    }
     if (here?.trusted) {
-      accounts.advertise(auth.profileId, here.id, here.publicKey, accountSync);
-      entries.advertise(auth.profileId, here.id, here.publicKey, areaEntries);
-      goals.advertise(auth.profileId, here.id, here.publicKey, goalSync);
-      reminders.advertise(auth.profileId, here.id, here.publicKey, reminderSync);
-      alarms.advertise(auth.profileId, here.id, here.publicKey, alarmSync);
-      counter.advertise(auth.profileId, here.id, here.publicKey, counterSync);
-      relationships.advertise(auth.profileId, here.id, here.publicKey, relationshipSync);
-      attachments.advertise(auth.profileId, here.id, here.publicKey, attachmentSync);
-      noteFolders.advertise(auth.profileId, here.id, here.publicKey, folderSync);
-      noteSort.advertise(auth.profileId, here.id, here.publicKey, sortSync);
-      noteFolderColors.advertise(auth.profileId, here.id, here.publicKey, colorSync);
+      const device = [auth.profileId, here.id, here.publicKey] as const;
+      const format = holidaySync ? 'holidays' : 'base';
+      // Always update every advertisement. One GET can change several
+      // formats, but an unchanged refresh must never trigger a reply loop.
+      const changed = [
+        // Persisted rules can be withdrawn on the first GET after a restart.
+        here.appRulesChanged ?? appRuleAds.advertise(...device, here.appRules),
+        accounts.advertise(...device, accountSync),
+        entries.advertise(...device, areaEntries),
+        goals.advertise(...device, goalSync),
+        reminders.advertise(...device, reminderSync),
+        alarms.advertise(...device, alarmSync),
+        counter.advertise(...device, counterSync),
+        relationships.advertise(...device, relationshipSync),
+        attachments.advertise(...device, attachmentSync),
+        noteFolders.advertise(...device, folderSync),
+        noteSort.advertise(...device, sortSync),
+        noteFolderColors.advertise(...device, colorSync),
+        preferences.advertise(...device, preferenceSync ? format : undefined),
+        categories.advertise(...device, categorySync ? categoryHeader : undefined),
+      ];
+      if (changed.some(Boolean)) relay.rosterChanged(auth.profileId, auth.deviceId);
     }
     // Older clients reject every unexpected property on a device.
     return { devices: devices.map(({ id, platform, publicKey, trusted, appRules: rules }) => {
@@ -153,7 +163,15 @@ export async function registerTrust(
       if (!isDevicePublicKey(body?.publicKey)) return invalid(reply);
       const auth = principal(req);
       if (!await store.enroll(auth, body.publicKey, mode)) return conflict(reply);
-      accounts.advertise(auth.profileId, auth.deviceId, body.publicKey, mode === 'account');
+      const device = [auth.profileId, auth.deviceId, body.publicKey] as const;
+      const changed = accounts.advertise(...device, mode === 'account');
+      // A retry does not extend a pending request's five-minute lifetime.
+      const previous = registrations.value(...device);
+      if (mode === 'account') registrations.advertise(...device, 'approved');
+      else if (!previous) registrations.advertise(...device, 'pending', 5 * 60_000);
+      if (changed || !previous || (mode === 'account' && previous === 'pending')) {
+        relay.rosterChanged(auth.profileId, auth.deviceId);
+      }
       return reply.code(204).send();
     });
   }
@@ -164,6 +182,9 @@ export async function registerTrust(
     const auth = principal(req);
     if (body.deviceId === auth.deviceId) return invalid(reply);
     if (!await store.approve(auth, body.deviceId, body.publicKey)) return conflict(reply);
+    if (registrations.advertise(auth.profileId, body.deviceId, body.publicKey, 'approved')) {
+      relay.rosterChanged(auth.profileId);
+    }
     return reply.code(204).send();
   });
   app.post('/v1/session/refresh-token', async (req, reply) => {
@@ -177,6 +198,7 @@ export async function registerTrust(
     if (!uuid.test(deviceId) || deviceId === auth.deviceId) return invalid(reply);
     if (!await store.revokeDevice(auth, deviceId)) return denied(reply);
     relay.disconnect(auth.profileId, deviceId);
+    relay.rosterChanged(auth.profileId, deviceId);
     return reply.code(204).send();
   });
   app.delete('/v1/me', async (req, reply) => {

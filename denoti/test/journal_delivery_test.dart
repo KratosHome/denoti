@@ -58,6 +58,8 @@ class _Network {
   final categoryVersions = <String, String>{};
   final tokens = <String, String>{};
   final sockets = <String, WebSocket>{};
+  bool rosterEvents = false;
+  final rosterRevisions = <String, int>{};
   final legacy = <String>{};
   final paths = <String, String>{};
   final queue = <_Operation, ({String ciphertext, String expiresAt})>{};
@@ -133,8 +135,16 @@ class _Network {
     }
   }
 
+  void notifyRoster(_Peer recipient, {bool skipOne = false}) {
+    final id = recipient.id;
+    final revision = rosterRevisions[id]! + (skipOne ? 2 : 1);
+    rosterRevisions[id] = revision;
+    sockets[id]!.add(jsonEncode({'type': 'roster', 'revision': revision}));
+  }
+
   void _remove(String id) {
     sockets.remove(id);
+    rosterRevisions.remove(id);
     _presence(id, false);
     paths.remove(id);
     _inFlight.removeWhere((pair, _) => pair.$2 == id);
@@ -329,6 +339,8 @@ class _Network {
       await response.close();
     } else {
       expect(request.uri.path, legacy.contains(id) ? '/v1/sync' : '/v2/sync');
+      final requested = request.headers.value('x-denoti-roster-events');
+      if (legacy.contains(id)) expect(requested, isNull);
       upgrades++;
       if (holdUpgrade) return;
       final socket = await WebSocketTransformer.upgrade(request);
@@ -338,11 +350,15 @@ class _Network {
         unawaited(previous.close());
       }
       paths[id] = request.uri.path;
+      if (rosterEvents && requested == 'v1' && paths[id] == '/v2/sync') {
+        rosterRevisions[id] = 0;
+      }
       if (!holdReady) {
         socket.add(
           jsonEncode({
             'type': 'ready',
             'deviceId': id,
+            if (rosterRevisions.containsKey(id)) 'rosterRevision': 0,
             'onlineDeviceIds': sockets.keys
                 .where((peer) => paths[peer] == paths[id])
                 .toList(),
@@ -378,6 +394,7 @@ class _Api extends TrustClient {
   int rotations = 0;
   int rosterRequests = 0;
   Completer<void>? block;
+  Completer<void>? holdSnapshot;
   bool checking = false;
 
   AuthResult grant() {
@@ -433,7 +450,7 @@ class _Api extends TrustClient {
     } else {
       network.attachmentConsent.remove(id);
     }
-    return [
+    final snapshot = [
       for (final peer in network.devices.values)
         TrustDevice(
           id: peer.id,
@@ -459,6 +476,12 @@ class _Api extends TrustClient {
               network.attachmentConsent.contains(peer.id),
         ),
     ];
+    final hold = holdSnapshot;
+    if (hold != null) {
+      holdSnapshot = null;
+      await hold.future;
+    }
+    return snapshot;
   }
 
   @override
@@ -2178,6 +2201,147 @@ void main() {
       expect(phone.channel.sync.diagnosticCounts.live['goalAlert'], 0);
       expect(mac.store.weeklyGoals(day).single.rule.areaId, 'love');
       expect(net.queue, isEmpty);
+    }),
+  );
+
+  test(
+    'A lone account discovers its first peer by event before the peer opens a socket',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final net = _Network()..rosterEvents = true;
+      await net.start();
+      addTearDown(net.close);
+      Future<_Peer> join() async {
+        final peer = _Peer(net, legacy: false, onDisk: false);
+        addTearDown(peer.store.close);
+        await peer.trust.registerForAccount();
+        peer.open();
+        addTearDown(peer.channel.close);
+        return peer;
+      }
+
+      final phone = await join();
+      phone.store.putArea(_reading);
+      final before = phone.api.rosterRequests;
+      await phone.channel.enable();
+      await _until(
+        () =>
+            net.rosterRevisions[phone.id] == 0 &&
+            phone.api.rosterRequests >= before + 2 &&
+            !phone.channel.status.value.busy,
+        timeout: const Duration(seconds: 4),
+      );
+      expect(phone.channel.status.value.hasPeers, isFalse);
+      expect(net.changes, isEmpty);
+
+      final mac = await join();
+      net.notifyRoster(phone);
+      await _until(
+        () => phone.channel.sync.queuedCount == 1,
+        timeout: const Duration(seconds: 4),
+      );
+      expect(phone.trust.verifiedPeerIds, [mac.id]);
+      expect(net.sockets.keys, [phone.id]);
+      expect(net.queue.keys.single.to, mac.id);
+      await mac.channel.enable();
+      await _until(() => mac.has('Reading') && phone.settled && mac.settled);
+      expect(net.deliveries, hasLength(1));
+      expect(phone.channel.status.value.hasPeers, isTrue);
+    }, _Local()),
+  );
+
+  test(
+    'Ready and a skipped roster revision reconcile formats and revocation without polling',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      net.rosterEvents = true;
+      mac.store
+        ..setLanguage('uk')
+        ..createNoteFolder('Work');
+      // The advertisement changes after the first GET, before subscription.
+      // The recipient stays offline, so presence cannot trigger a refresh.
+      final beforeReady = net.holdProfile = Completer<void>();
+      try {
+        await mac.channel.enable();
+        await _until(() => net.profileRequests == 1);
+        expect(mac.trust.supportsPreferences(phone.id), isFalse);
+        net.advertiseAreas(phone, preferences: true);
+      } finally {
+        beforeReady.complete();
+      }
+      await _until(
+        () =>
+            mac.channel.sync.queuedCount == 1 && !mac.channel.status.value.busy,
+        timeout: const Duration(seconds: 4),
+      );
+      expect(mac.trust.supportsPreferences(phone.id), isTrue);
+      expect(mac.trust.supportsNoteFolders(phone.id), isFalse);
+      final first = net.queue.keys.single;
+      net.advertiseAreas(phone, preferences: true, noteFolders: true);
+      net.notifyRoster(mac, skipOne: true);
+      await _until(
+        () =>
+            mac.channel.sync.queuedCount == 2 && !mac.channel.status.value.busy,
+        timeout: const Duration(seconds: 4),
+      );
+      expect(mac.trust.supportsNoteFolders(phone.id), isTrue);
+      expect(net.queue.keys, contains(first));
+      // A reconnect can retry the same unacknowledged operation.
+      expect(net.changes.toSet(), hasLength(2));
+      expect(net.queue, hasLength(2));
+      final requests = mac.api.rosterRequests;
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      expect(mac.api.rosterRequests, requests);
+
+      net.devices.remove(phone.id);
+      net.notifyRoster(mac);
+      await _until(
+        () =>
+            !mac.channel.status.value.hasPeers &&
+            mac.channel.sync.pendingFor(phone.id) == 0 &&
+            net.rosterRevisions.containsKey(mac.id) &&
+            !mac.channel.status.value.busy,
+        timeout: const Duration(seconds: 4),
+      );
+      expect(mac.trust.verifiedPeerIds, isEmpty);
+      expect(mac.store.noteFolders().single.name, 'Work');
+      mac.channel.pause();
+      await _until(() => net.sockets.isEmpty);
+    }),
+  );
+
+  test(
+    'A category hint during an older account GET requires a fresh snapshot',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      net.rosterEvents = true;
+      final before = mac.api.rosterRequests;
+      await mac.channel.enable();
+      await _until(
+        () =>
+            net.rosterRevisions[mac.id] == 0 &&
+            mac.api.rosterRequests >= before + 2 &&
+            mac.settled,
+      );
+      final held = mac.api.holdSnapshot = Completer<void>();
+      final older = mac.trust.refreshDevices();
+      const token = 'v1.0123456789abcdef0123456789abcdef';
+      try {
+        await _until(() => mac.api.holdSnapshot == null);
+        net.categoryVersions[phone.id] = token;
+        net.notifyRoster(mac);
+        await _until(() => mac.channel.status.value.busy);
+      } finally {
+        held.complete();
+      }
+      await older;
+      await _until(
+        () =>
+            mac.trust.categoriesFor(phone.id) == token &&
+            !mac.channel.status.value.busy &&
+            net.sockets.containsKey(mac.id),
+        timeout: const Duration(seconds: 4),
+      );
+      expect(net.sockets.keys, [mac.id]);
     }),
   );
 

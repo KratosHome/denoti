@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.19.0
+  version: 1.20.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -648,12 +648,29 @@ paths:
     get:
       operationId: connectQueuedRelay
       summary: Відкрити WebSocket із відкладеною доставкою зашифрованих змін
+      parameters:
+        - in: header
+          name: X-Denoti-Roster-Events
+          required: false
+          schema: { type: string, const: v1 }
+          description: Запит подій про зміни списку пристроїв на цьому з’єднанні.
       description: |
         Потрібна сесія довіреного пристрою. До підключення отримайте згоду
         користувача на тимчасове зберігання зашифрованих змін і звірте ключі
         пристроїв. Токен передається лише в Authorization під час узгодження
         WebSocket. Сервер визначає from за сесією. Повідомлення ready та
         presence показують лише підключення до /v2/sync у цьому профілі.
+
+        Якщо клієнт передав X-Denoti-Roster-Events зі значенням v1, сервер
+        підтверджує підтримку полем rosterRevision зі значенням 0 у ready.
+        Довірений пристрій може слухати події до появи першої пари.
+        Після реєстрації, схвалення або відкликання пристрою, виходу з акаунта,
+        зміни форматів або маркера категорій сервер надсилає подію roster
+        іншим підписаним пристроям профілю. Номер revision зростає на одиницю
+        для кожної події в межах з’єднання, починаючи з 1.
+        Після ready та за кожного нового номера, навіть із пропуском,
+        звірте актуальний список через GET /v1/trust. Подія сама по собі
+        не надає доступу. Без підтвердження у ready діє попередній протокол.
 
         Надсилайте change, навіть якщо одержувач офлайн. Після запису до
         черги сервер повертає queued з ідентифікатором одержувача та строком
@@ -1196,6 +1213,25 @@ components:
         - type: ready
           deviceId: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
           onlineDeviceIds: [bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb]
+    RosterReady:
+      type: object
+      additionalProperties: false
+      required: [type, deviceId, onlineDeviceIds, rosterRevision]
+      properties:
+        type: { const: ready }
+        deviceId: { $ref: '#/components/schemas/Id' }
+        onlineDeviceIds:
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Id' }
+        rosterRevision: { type: integer, const: 0 }
+    RosterChanged:
+      type: object
+      additionalProperties: false
+      required: [type, revision]
+      properties:
+        type: { const: roster }
+        revision: { type: integer, minimum: 1, maximum: 9007199254740991 }
     Presence:
       type: object
       additionalProperties: false
@@ -1322,6 +1358,8 @@ components:
     ServerFrameV2:
       oneOf:
         - { $ref: '#/components/schemas/ServerFrame' }
+        - { $ref: '#/components/schemas/RosterReady' }
+        - { $ref: '#/components/schemas/RosterChanged' }
         - { $ref: '#/components/schemas/Queued' }
         - { $ref: '#/components/schemas/Cleared' }
         - { $ref: '#/components/schemas/Superseded' }

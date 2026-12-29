@@ -94,7 +94,9 @@ final class JournalChannel {
     if (!_closed) _status.value = _currentStatus;
   }
 
-  List<RelayClient> _routes = const [];
+  RelayConnection? _connection;
+  List<RelayClient> get _routes => _connection?.routes ?? const [];
+  bool _rosterHint = false;
   SyncHandshake? _handshake;
   Timer? _timer;
   DateTime? _due;
@@ -244,9 +246,9 @@ final class JournalChannel {
   Future<void> _disconnect() async {
     _handshake?.cancel();
     _handshake = null;
-    final previous = _routes;
-    _routes = const [];
-    await Future.wait(previous.map((relay) => relay.dispose()));
+    final previous = _connection;
+    _connection = null;
+    await previous?.dispose();
   }
 
   void _changed() {
@@ -359,14 +361,19 @@ final class JournalChannel {
     if (!_active(epoch)) return;
     _checkIdentity();
     final disconnected =
-        _trust.verifiedPeerIds.isNotEmpty &&
-        (_routes.isEmpty || !_routes.first.connected);
+        _connection?.connected == false ||
+        (_connection == null && _trust.verifiedPeerIds.isNotEmpty);
     if (_refresh ||
         renewed != null ||
         disconnected ||
         _refreshAt?.isAfter(DateTime.now()) != true) {
       _refresh = false;
-      await _trust.refreshDevices();
+      if (_rosterHint) {
+        _rosterHint = false;
+        await _trust.refreshAfterEvent(() => _active(epoch));
+      } else {
+        await _trust.refreshDevices();
+      }
       if (!_active(epoch)) return;
       _checkIdentity();
       if (!_trust.trusted) throw AuthFailure.unauthorized;
@@ -385,32 +392,42 @@ final class JournalChannel {
       if (!_active(epoch)) return;
     }
     final peers = _trust.verifiedPeerIds;
-    if (peers.isEmpty) {
+    if (peers.isEmpty && !sync.queuedDelivery) {
       await _disconnect();
       if (_active(epoch)) _delivery.value = DeliveryState.waiting;
       return;
     }
-    if (_routes.length != peers.length ||
-        !_routes.first.connected ||
+    if (_connection?.connected != true ||
+        _routes.length != peers.length ||
         _routes.any((route) => !peers.contains(route.deviceId))) {
       await _disconnect();
       if (!_active(epoch)) return;
       // Roster changes invalidate the old routes, including when a verified
       // peer upgrades and needs its first batch of newly supported records.
-      await sync.prepare();
+      if (peers.isNotEmpty) await sync.prepare();
       if (!_active(epoch)) return;
       final online = <String>{};
       final handshake = _handshake = SyncHandshake();
-      final routes = await _trust.connectApproved(
+      void rosterChanged() {
+        if (!_active(epoch)) return;
+        _rosterHint = _refresh = true;
+        _schedule();
+      }
+
+      final connection = await _trust.connectApproved(
         _auth,
         queuedDelivery: sync.queuedDelivery,
         handshake: handshake,
         active: () => _active(epoch),
+        onRoster: rosterChanged,
         onPresence: () {
           if (!_active(epoch)) return;
           for (final route in _routes) {
             if (route.isOnline) {
-              if (online.add(route.deviceId)) _refresh = true;
+              if (online.add(route.deviceId) &&
+                  _connection?.rosterEvents != true) {
+                _refresh = true;
+              }
             } else {
               online.remove(route.deviceId);
             }
@@ -423,13 +440,17 @@ final class JournalChannel {
         },
       );
       if (!_active(epoch)) {
-        await Future.wait(routes.map((relay) => relay.dispose()));
+        await connection.dispose();
         return;
       }
       _handshake = null;
-      _routes = routes;
-      online.addAll(routes.where((r) => r.isOnline).map((r) => r.deviceId));
-      if (online.isNotEmpty) {
+      _connection = connection;
+      online.addAll(_routes.where((r) => r.isOnline).map((r) => r.deviceId));
+      if (connection.rosterEvents) {
+        // An event may have happened between the GET and subscription. Do
+        // not upload until a snapshot taken after ready has been checked.
+        rosterChanged();
+      } else if (online.isNotEmpty) {
         // Even a fully compatible peer may have changed its selection between
         // the roster GET and the ready frame. Recheck once before uploading.
         _refresh = true;
@@ -463,7 +484,9 @@ final class JournalChannel {
       }
     }
     if (!_active(epoch)) return;
-    if (stalled || !_routes.first.connected) throw SyncFailure.unavailable;
+    if (stalled || _connection?.connected != true) {
+      throw SyncFailure.unavailable;
+    }
     if (delivered && reportExchange) {
       unawaited(_analytics.report(SyncResult.success));
     }
@@ -500,7 +523,7 @@ final class JournalChannel {
         await relay.dispose();
         throw AuthFailure.unauthorized;
       }
-      _routes = [relay];
+      _connection = relay.connection;
       return relay;
     } finally {
       _handshake = null;

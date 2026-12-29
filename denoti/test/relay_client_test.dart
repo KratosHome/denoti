@@ -39,6 +39,7 @@ void main() {
   late List<Map<String, dynamic>> sent;
   late String readyId;
   late bool online;
+  late bool supportsRoster;
   late bool redirect;
   late Future<bool> Function(String, Uint8List) saveIncoming;
   late List<Uint8List> received;
@@ -71,6 +72,7 @@ void main() {
     sent = [];
     received = [];
     online = true;
+    supportsRoster = false;
     redirect = false;
     readyId = _alice;
     saveIncoming = (_, bytes) async {
@@ -103,6 +105,7 @@ void main() {
           'type': 'ready',
           'deviceId': readyId,
           'onlineDeviceIds': [if (online) _bob],
+          if (supportsRoster) 'rosterRevision': 0,
         }),
       );
     });
@@ -148,6 +151,67 @@ void main() {
       }),
     );
   }
+
+  Future<RelayConnection> watchRoster(void Function() onRoster) async {
+    final connection = RelayConnection(
+      localDeviceId: _alice,
+      routes: const [],
+      timeout: const Duration(seconds: 1),
+    );
+    addTearDown(connection.dispose);
+    await HttpOverrides.runWithHttpOverrides(
+      () => connection.connect(
+        endpoint: endpoint.replace(path: '/v2/sync'),
+        token: _token,
+        queuedDelivery: true,
+        allowInsecureLoopback: true,
+        onRoster: onRoster,
+      ),
+      _Loopback(),
+    );
+    return connection;
+  }
+
+  test(
+    'an empty v2 roster deduplicates hints and defers unknown data',
+    () async {
+      supportsRoster = true;
+      var changes = 0;
+      final connection = await watchRoster(() => changes++);
+      expect(requests.single.headers.value('X-Denoti-Roster-Events'), 'v1');
+      expect(connection.rosterEvents, isTrue);
+      for (final revision in [1, 1, 3, 2]) {
+        relay.add(jsonEncode({'type': 'roster', 'revision': revision}));
+      }
+      await send('change');
+      await _until(() => sent.isNotEmpty);
+      expect(changes, 2);
+      expect(sent.single, {
+        'type': 'defer',
+        'to': _bob,
+        'operationId': _operation,
+      });
+      expect(received, isEmpty);
+      relay.add(
+        jsonEncode({'type': 'roster', 'revision': 4, 'deviceId': _bob}),
+      );
+      await _until(() => !connection.connected);
+      expect(changes, 2);
+    },
+  );
+
+  test(
+    'legacy v2 ready permits delivery but never enables roster hints',
+    () async {
+      var changes = 0;
+      final connection = await watchRoster(() => changes++);
+      expect(connection.connected, isTrue);
+      expect(connection.rosterEvents, isFalse);
+      relay.add(jsonEncode({'type': 'roster', 'revision': 1}));
+      await _until(() => !connection.connected);
+      expect(changes, 0);
+    },
+  );
 
   test(
     'standalone sealing validates input, binds the operation and does no I/O',

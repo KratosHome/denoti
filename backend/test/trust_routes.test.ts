@@ -95,11 +95,12 @@ async function suite(t: TestContext, roster?: TrustStore['trustDevices']) {
     for (const ws of app.websocketServer.clients) ws.terminate();
     await app.close();
   });
-  async function queued(n: number) {
+  async function queued(n: number, events?: string, path = '/v2/sync') {
     await app.ready();
     const frames: unknown[] = [];
-    const ws = await app.injectWS('/v2/sync', {
-      headers: bearer(n), socket: { remoteAddress: '127.0.0.1' } as Socket,
+    const ws = await app.injectWS(path, {
+      headers: { ...bearer(n), ...(events && { 'x-denoti-roster-events': events }) },
+      socket: { remoteAddress: '127.0.0.1' } as Socket,
     }, {
       onInit(socket) {
         socket.on('message', bytes => frames.push(JSON.parse(bytes.toString())));
@@ -119,6 +120,75 @@ async function suite(t: TestContext, roster?: TrustStore['trustDevices']) {
     app.inject({ method: 'DELETE', url, headers });
   return { app, calls, post, del, socket, queued, store };
 }
+
+const rosterFrames = (frames: unknown[]) =>
+  frames.filter(frame => (frame as { type: string }).type === 'roster');
+const hint = (revision: number) => ({ type: 'roster', revision });
+
+test('a lone v2 subscriber discovers the first account peer and its changed capabilities once',
+  { timeout: 5000 }, async t => {
+    const { app, queued, post, del } = await suite(t);
+    const watcher = await queued(1, 'v1');
+    const outside = await queued(3, 'v1');
+    await setImmediate();
+    assert.deepEqual(watcher.frames, [
+      { type: 'ready', deviceId: phone.deviceId, onlineDeviceIds: [], rosterRevision: 0 },
+    ]);
+    const enroll = (key: string) => post(account, { publicKey: key }, bearer(2));
+    assert.equal((await enroll(opaque(8))).statusCode, 409);
+    assert.equal((await enroll(target.publicKey)).statusCode, 204);
+    assert.equal((await enroll(target.publicKey)).statusCode, 204);
+    await setImmediate();
+    assert.deepEqual(rosterFrames(watcher.frames), [hint(1)]);
+    const other = await queued(2, 'v1');
+    const advertise = async (categories: string, folders = true) => {
+      const headers = {
+        ...bearer(2), ...accountHeader, 'x-denoti-categories': categories,
+        ...(folders && { 'x-denoti-note-folders': 'v1', 'x-denoti-note-sort': 'v1' }),
+      };
+      const res = await app.inject({ url: '/v1/trust', headers });
+      assert.equal(res.statusCode, 200);
+      assert.ok(!('appRulesChanged' in res.json().devices[0]));
+      await setImmediate();
+    };
+    await advertise('v1');
+    await advertise('v1');
+    assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2)]);
+    const token = 'v1.' + 'a'.repeat(32);
+    await advertise(token);
+    await advertise(token, false);
+    await advertise(token, false);
+    assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2), hint(3), hint(4)]);
+    assert.deepEqual(rosterFrames(other.frames), []);
+    assert.equal((await del('/v1/trust/' + mac.deviceId)).statusCode, 204);
+    await setImmediate();
+    assert.notEqual(other.ws.readyState, WebSocket.OPEN);
+    assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2), hint(3), hint(4), hint(5)]);
+    assert.deepEqual(rosterFrames(outside.frames), []);
+  });
+
+test('manual enrollment, approval and logout yield hints only on a negotiated v2 connection',
+  { timeout: 5000 }, async t => {
+    const { queued, post, del } = await suite(t);
+    const watcher = await queued(1, 'v1');
+    assert.equal((await post('/v1/trust', { publicKey: target.publicKey }, bearer(2))).statusCode, 204);
+    assert.equal((await post('/v1/trust/approve', target)).statusCode, 204);
+    await setImmediate();
+    assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2)]);
+    const legacy = await queued(2);
+    await setImmediate();
+    assert.deepEqual(legacy.frames[0], { type: 'ready', deviceId: mac.deviceId, onlineDeviceIds: [phone.deviceId] });
+    assert.equal((await del('/v1/session', bearer(2))).statusCode, 204);
+    await setImmediate();
+    assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2), hint(3)]);
+    assert.deepEqual(rosterFrames(legacy.frames), []);
+    for (const [path, version] of [['/v1/sync', 'v1'], ['/v2/sync', 'future'], ['/v2/sync', undefined]] as const) {
+      const peer = await queued(1, version, path);
+      assert.equal((await del('/v1/session', bearer(2))).statusCode, 204);
+      await setImmediate();
+      assert.deepEqual(peer.frames, [{ type: 'ready', deviceId: phone.deviceId, onlineDeviceIds: [] }]);
+    }
+  });
 
 test('logout closes a concurrently rotated device before a pending queue read can deliver',
   { timeout: 5000 }, async t => {

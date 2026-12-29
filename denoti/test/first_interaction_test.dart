@@ -32,7 +32,7 @@ class _Session extends TrustedSession {
       );
   bool offline;
   final renewal = Completer<void>();
-  final relay = Completer<List<RelayClient>>();
+  final relay = Completer<RelayConnection>();
   int attempts = 0;
 
   @override
@@ -78,12 +78,13 @@ class _Session extends TrustedSession {
 
   // Keep the transport pending after the grant so no socket is needed.
   @override
-  Future<List<RelayClient>> connectApproved(
+  Future<RelayConnection> connectApproved(
     AuthClient auth, {
     required bool queuedDelivery,
     required Future<bool> Function(String, String, Uint8List) saveIncoming,
     required bool Function() active,
     required void Function() onPresence,
+    required void Function() onRoster,
     SyncHandshake? handshake,
   }) => relay.future;
 }
@@ -179,7 +180,9 @@ Future<AccountSession> _launch(
 
 Future<void> _close(WidgetTester t, _Session session) async {
   await t.pumpWidget(const SizedBox.shrink());
-  session.relay.complete([]);
+  session.relay.complete(
+    RelayConnection(localDeviceId: session.deviceId, routes: const []),
+  );
   await t.pump();
 }
 

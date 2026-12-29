@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.19.0');
+  assert.equal(api.info.version, '1.20.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -95,6 +95,26 @@ test('only the v2 client may settle, supersede or defer without sending cipherte
   }
   assert.ok(client({ type: 'change', to, operationId, ciphertext: Buffer.alloc(29).toString('base64') }));
   assert.ok(client({ type: 'ack', to, operationId, ciphertext: Buffer.alloc(28).toString('base64') }));
+});
+
+test('roster hints are opt-in, server-only and confined to v2', () => {
+  const v1 = contract('/v1/sync');
+  const v2 = contract('/v2/sync');
+  const server = ajv.compile(v2.serverToClient as SchemaObject);
+  const deviceId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const ready = { type: 'ready', deviceId, onlineDeviceIds: [], rosterRevision: 0 };
+  const event = { type: 'roster', revision: 1 };
+  const header = api.paths?.['/v2/sync']?.get?.parameters?.find(p => 'name' in p && p.name === 'X-Denoti-Roster-Events');
+  assert.ok(header && 'in' in header && header.in === 'header' && !header.required);
+  assert.deepEqual(header.schema, { type: 'string', const: 'v1' });
+  assert.ok(server(ready) && server(event));
+  for (const definition of [v1.clientToServer, v1.serverToClient, v2.clientToServer]) {
+    const validate = ajv.compile(definition as SchemaObject);
+    assert.ok(!validate(ready) && !validate(event));
+  }
+  assert.ok(!server({ ...ready, rosterRevision: 1 }));
+  assert.ok(!server({ ...event, deviceId }));
+  for (const revision of [0, -1, 1.5, 2 ** 53, '1', null]) assert.ok(!server({ ...event, revision }));
 });
 
 test('v2 replacement confirmation identifies one destination and operation', () => {

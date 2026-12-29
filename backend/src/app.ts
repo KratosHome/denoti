@@ -88,6 +88,7 @@ export async function buildApp(
       await store.revoke(auth);
       // Logout retires the device family, including a concurrent rotation.
       relay.disconnect(auth.profileId, auth.deviceId);
+      relay.rosterChanged(auth.profileId, auth.deviceId);
       return reply.code(204).send();
     });
     for (const url of syncRoutes) {
@@ -97,6 +98,7 @@ export async function buildApp(
           .send({ error: 'upgrade_required' }),
         wsHandler: (socket, request) => relay.attach(
           socket, principals.get(request)!, url === '/v2/sync' ? 'queued' : 'live',
+          request.headers['x-denoti-roster-events'] === 'v1',
         ),
       });
     }

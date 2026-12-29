@@ -44,10 +44,8 @@ final class RelayClient implements TrustedSyncPeer {
   final _cipher = AesGcm.with256bits();
   _Session? _session;
 
-  bool get connected =>
-      _session?.active != false &&
-      _session?.ready.isCompleted == true &&
-      _session?.socket?.readyState == WebSocket.open;
+  RelayConnection? get connection => _session?.connection;
+  bool get connected => connection?.connected ?? false;
 
   @override
   bool get isOnline => connected && _session!.online.contains(deviceId);
@@ -64,68 +62,19 @@ final class RelayClient implements TrustedSyncPeer {
     List<RelayClient> peers = const [],
     bool Function()? active,
     void Function()? onPresence,
-  }) async {
-    // One socket per installation, one authenticated key and in-flight
-    // receipt per pair. A peer becoming online never creates a new trust.
-    final routes = {
-      deviceId: this,
-      for (final peer in peers) peer.deviceId: peer,
-    };
-    if (active?.call() == false ||
-        routes.length != peers.length + 1 ||
-        routes.values.any(
-          (p) => p._session != null || p.localDeviceId != localDeviceId,
-        )) {
-      throw StateError('Cannot start a relay session');
-    }
-    final loopback =
-        allowInsecureLoopback &&
-        endpoint.scheme == 'ws' &&
-        const {'127.0.0.1', '::1'}.contains(endpoint.host);
-    if ((!loopback && endpoint.scheme != 'wss') ||
-        endpoint.host.isEmpty ||
-        (endpoint.hasPort && (endpoint.port < 1 || endpoint.port > 65535)) ||
-        endpoint.userInfo.isNotEmpty ||
-        endpoint.path != (queuedDelivery ? '/v2/sync' : '/v1/sync') ||
-        endpoint.hasQuery ||
-        endpoint.hasFragment ||
-        !_bearer.hasMatch(token)) {
-      throw ArgumentError('Invalid relay endpoint or credentials');
-    }
-
-    // Uri.port defaults to zero for ws/wss on some Dart SDKs.
-    final address = endpoint.hasPort
-        ? endpoint
-        : endpoint.replace(port: loopback ? 80 : 443);
-    final session = _Session(routes, active, onPresence, queuedDelivery);
-    for (final route in routes.values) {
-      route._session = session;
-    }
-    try {
-      final socket = await WebSocket.connect(
-        address.toString(),
-        headers: {HttpHeaders.authorizationHeader: 'Bearer $token'},
-        customClient: session.http,
-        compression: CompressionOptions.compressionOff,
-        maxPayloadLength: _frameLimit,
-      ).timeout(timeout);
-      if (session != _session || !session.active) {
-        await socket.close();
-        throw StateError('Cancelled');
-      }
-      session.socket = socket;
-      if (session.automatic) socket.pingInterval = const Duration(seconds: 20);
-      unawaited(_receive(session, socket));
-      if (!await session.ready.future.timeout(timeout) || session != _session) {
-        throw StateError('Rejected');
-      }
-    } on Object {
-      if (session == _session) await close();
-      throw StateError('Relay connection failed');
-    } finally {
-      session.http.close(force: true);
-    }
-  }
+  }) =>
+      RelayConnection(
+        localDeviceId: localDeviceId,
+        routes: [this, ...peers],
+        timeout: timeout,
+      ).connect(
+        endpoint: endpoint,
+        token: token,
+        allowInsecureLoopback: allowInsecureLoopback,
+        queuedDelivery: queuedDelivery,
+        active: active,
+        onPresence: onPresence,
+      );
 
   /// No I/O. The caller can commit this envelope and the edit in one transaction.
   Future<Uint8List> sealChange(String operationId, Uint8List plaintext) async {
@@ -316,6 +265,154 @@ final class RelayClient implements TrustedSyncPeer {
     );
   }
 
+  Future<void> _accept(
+    _Session session,
+    Map<String, dynamic> message,
+    String type,
+    String id,
+  ) async {
+    final pending = session.pending[deviceId];
+    final delivery = session.deliveries[deviceId];
+    if (type == 'ack' && pending?.id != id && delivery == null) return;
+    final text = message['ciphertext'] as String;
+    final bytes = base64Decode(text);
+    if (base64Encode(bytes) != text) throw const FormatException();
+    final plaintext = await _open(type, id, bytes);
+    if (_session != session || !canDeliver) return;
+    if (type == 'ack') {
+      if (delivery != null) {
+        final current = session.pending[deviceId];
+        if (!delivery.confirm(
+          id,
+          inFlight: current != null && current.id == id && current.sent,
+        )) {
+          return;
+        }
+        if (_session != session || !canDeliver) return;
+        unawaited(_settle(session, delivery));
+      }
+      if (session.pending[deviceId]?.id == id) {
+        session.finish(deviceId, const SubmissionResult.delivered());
+      }
+      return;
+    }
+    if (!await saveIncoming(id, Uint8List.fromList(plaintext))) return;
+    final receipt = await _seal('ack', id, const []);
+    if (_session == session && canDeliver) _send(session, 'ack', id, receipt);
+  }
+
+  Future<void> close() async {
+    await connection?.close();
+  }
+
+  /// Unlike [close], permanently releases the pair key.
+  Future<void> dispose() async {
+    await close();
+    _key.destroy();
+  }
+}
+
+/// One authenticated socket per installation. It can listen for the first
+/// trusted peer without constructing a pair or accepting journal changes.
+final class RelayConnection {
+  RelayConnection({
+    required this.localDeviceId,
+    required List<RelayClient> routes,
+    this.timeout = const Duration(seconds: 10),
+  }) : routes = List.unmodifiable(routes);
+
+  final String localDeviceId;
+  final List<RelayClient> routes;
+  final Duration timeout;
+  _Session? _session;
+  bool get rosterEvents => _session?.rosterRevision != null;
+
+  bool get connected =>
+      _session?.active != false &&
+      _session?.ready.isCompleted == true &&
+      _session?.socket?.readyState == WebSocket.open;
+
+  Future<void> connect({
+    required Uri endpoint,
+    required String token,
+    bool allowInsecureLoopback = false,
+    bool queuedDelivery = false,
+    void Function()? onRoster,
+    bool Function()? active,
+    void Function()? onPresence,
+  }) async {
+    final pairs = {for (final route in routes) route.deviceId: route};
+    if (_session != null ||
+        !_uuid.hasMatch(localDeviceId) ||
+        timeout <= Duration.zero ||
+        active?.call() == false ||
+        (onRoster != null && !queuedDelivery) ||
+        (pairs.isEmpty && onRoster == null) ||
+        pairs.length != routes.length ||
+        pairs.values.any(
+          (p) => p._session != null || p.localDeviceId != localDeviceId,
+        )) {
+      throw StateError('Cannot start a relay session');
+    }
+    final loopback =
+        allowInsecureLoopback &&
+        endpoint.scheme == 'ws' &&
+        const {'127.0.0.1', '::1'}.contains(endpoint.host);
+    if ((!loopback && endpoint.scheme != 'wss') ||
+        endpoint.host.isEmpty ||
+        (endpoint.hasPort && (endpoint.port < 1 || endpoint.port > 65535)) ||
+        endpoint.userInfo.isNotEmpty ||
+        endpoint.path != (queuedDelivery ? '/v2/sync' : '/v1/sync') ||
+        endpoint.hasQuery ||
+        endpoint.hasFragment ||
+        !_bearer.hasMatch(token)) {
+      throw ArgumentError('Invalid relay endpoint or credentials');
+    }
+
+    // Uri.port defaults to zero for ws/wss on some Dart SDKs.
+    final address = endpoint.hasPort
+        ? endpoint
+        : endpoint.replace(port: loopback ? 80 : 443);
+    final session = _session = _Session(
+      this,
+      pairs,
+      active,
+      onPresence,
+      onRoster,
+      queuedDelivery,
+    );
+    for (final route in routes) {
+      route._session = session;
+    }
+    try {
+      final socket = await WebSocket.connect(
+        address.toString(),
+        headers: {
+          HttpHeaders.authorizationHeader: 'Bearer $token',
+          if (onRoster != null) 'X-Denoti-Roster-Events': 'v1',
+        },
+        customClient: session.http,
+        compression: CompressionOptions.compressionOff,
+        maxPayloadLength: _frameLimit,
+      ).timeout(timeout);
+      if (session != _session || !session.active) {
+        await socket.close();
+        throw StateError('Cancelled');
+      }
+      session.socket = socket;
+      if (session.automatic) socket.pingInterval = const Duration(seconds: 20);
+      unawaited(_receive(session, socket));
+      if (!await session.ready.future.timeout(timeout) || session != _session) {
+        throw StateError('Rejected');
+      }
+    } on Object {
+      if (session == _session) await close();
+      throw StateError('Relay connection failed');
+    } finally {
+      session.http.close(force: true);
+    }
+  }
+
   Future<void> _receive(_Session session, WebSocket socket) async {
     try {
       await for (final frame in socket) {
@@ -336,8 +433,12 @@ final class RelayClient implements TrustedSyncPeer {
     final type = message['type'];
     if (!session.ready.isCompleted) {
       final online = message['onlineDeviceIds'];
+      final events =
+          session.onRoster != null &&
+          message['rosterRevision'] is int &&
+          message['rosterRevision'] == 0;
       if (type != 'ready' ||
-          message.length != 3 ||
+          message.length != (events ? 4 : 3) ||
           message['deviceId'] != localDeviceId ||
           online is! List ||
           !online.every((id) => id is String && _uuid.hasMatch(id)) ||
@@ -348,7 +449,25 @@ final class RelayClient implements TrustedSyncPeer {
       session.online.addAll(
         online.cast<String>().where(session.routes.containsKey),
       );
+      if (events) session.rosterRevision = 0;
       session.ready.complete(true);
+      return;
+    }
+
+    if (type == 'roster') {
+      final previous = session.rosterRevision;
+      final revision = message['revision'];
+      if (previous == null ||
+          message.length != 2 ||
+          revision is! int ||
+          revision < 1 ||
+          revision > 9007199254740991) {
+        throw const FormatException();
+      }
+      if (revision <= previous) return;
+      // Events are hints. Even a gap only requires one authoritative GET.
+      session.rosterRevision = revision;
+      session.onRoster!();
       return;
     }
 
@@ -446,45 +565,10 @@ final class RelayClient implements TrustedSyncPeer {
     await route._accept(session, message, type as String, id);
   }
 
-  Future<void> _accept(
-    _Session session,
-    Map<String, dynamic> message,
-    String type,
-    String id,
-  ) async {
-    final pending = session.pending[deviceId];
-    final delivery = session.deliveries[deviceId];
-    if (type == 'ack' && pending?.id != id && delivery == null) return;
-    final text = message['ciphertext'] as String;
-    final bytes = base64Decode(text);
-    if (base64Encode(bytes) != text) throw const FormatException();
-    final plaintext = await _open(type, id, bytes);
-    if (_session != session || !canDeliver) return;
-    if (type == 'ack') {
-      if (delivery != null) {
-        final current = session.pending[deviceId];
-        if (!delivery.confirm(
-          id,
-          inFlight: current != null && current.id == id && current.sent,
-        )) {
-          return;
-        }
-        if (_session != session || !canDeliver) return;
-        unawaited(_settle(session, delivery));
-      }
-      if (session.pending[deviceId]?.id == id) {
-        session.finish(deviceId, const SubmissionResult.delivered());
-      }
-      return;
-    }
-    if (!await saveIncoming(id, Uint8List.fromList(plaintext))) return;
-    final receipt = await _seal('ack', id, const []);
-    if (_session == session && canDeliver) _send(session, 'ack', id, receipt);
-  }
-
   Future<void> close() async {
     final session = _session;
     if (session == null) return;
+    _session = null;
     for (final route in session.routes.values) {
       route._session = null;
       session.finish(route.deviceId, null);
@@ -505,10 +589,11 @@ final class RelayClient implements TrustedSyncPeer {
     }
   }
 
-  /// Unlike [close], permanently releases the pair key.
   Future<void> dispose() async {
     await close();
-    _key.destroy();
+    for (final route in routes) {
+      route._key.destroy();
+    }
   }
 }
 
@@ -527,7 +612,17 @@ final class _Pending {
 }
 
 final class _Session {
-  _Session(this.routes, this._active, this.onPresence, this.queuedDelivery);
+  _Session(
+    this.connection,
+    this.routes,
+    this._active,
+    this.onPresence,
+    this.onRoster,
+    this.queuedDelivery,
+  );
+  final RelayConnection connection;
+  final void Function()? onRoster;
+  int? rosterRevision;
   final bool queuedDelivery;
   final deliveries = <String, QueuedDelivery>{};
   final replayOnReturn = <String>{};

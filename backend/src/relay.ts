@@ -43,6 +43,7 @@ type Peer = {
   alive: boolean;
   pending: Map<string, Pending>;
   inbox?: Inbox;
+  rosterRevision?: number;
 };
 
 function send(peer: Peer, message: object): boolean {
@@ -109,7 +110,21 @@ export class Relay {
       !!other.inbox === !!peer.inbox && this.current(other));
   }
 
-  attach(socket: WebSocket, auth: Principal, mode: 'live' | 'queued') {
+  // A revision belongs to one socket. No peer identity, keys, feature flags
+  // or category choices travel in this hint. GET /v1/trust stays authoritative.
+  rosterChanged(profileId: string, exceptDevice?: string) {
+    for (const peer of this.peers.values()) {
+      if (peer.rosterRevision === undefined || peer.auth.profileId !== profileId ||
+          peer.auth.deviceId === exceptDevice || !this.current(peer)) continue;
+      void this.validate(peer).then(valid => {
+        if (valid && peer.rosterRevision !== undefined && this.current(peer)) {
+          send(peer, { type: 'roster', revision: ++peer.rosterRevision });
+        }
+      }).catch(() => peer.socket.terminate());
+    }
+  }
+
+  attach(socket: WebSocket, auth: Principal, mode: 'live' | 'queued', rosterEvents = false) {
     const old = this.peers.get(auth.deviceId);
     if (old) {
       this.remove(old);
@@ -117,6 +132,7 @@ export class Relay {
     }
     const peer: Peer = { socket, auth, alive: true, pending: new Map() };
     if (mode === 'queued') {
+      if (rosterEvents) peer.rosterRevision = 0;
       peer.inbox = new Inbox(this.store, auth,
         frame => this.current(peer) && send(peer, frame), () => socket.terminate());
     }
@@ -149,7 +165,8 @@ export class Relay {
     });
     const online = this.related(peer);
     send(peer, { type: 'ready', deviceId: auth.deviceId,
-      onlineDeviceIds: online.map(p => p.auth.deviceId) });
+      onlineDeviceIds: online.map(p => p.auth.deviceId),
+      ...(peer.rosterRevision !== undefined && { rosterRevision: peer.rosterRevision }) });
     for (const other of online) send(other, { type: 'presence', deviceId: auth.deviceId, online: true });
     void peer.inbox?.start().catch(() => socket.terminate());
   }

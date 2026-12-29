@@ -526,6 +526,14 @@ class TrustedSession {
     });
   }
 
+  // An account-screen GET may have captured a snapshot before the event.
+  // Only a GET started after the hint can close that window.
+  Future<void> refreshAfterEvent(bool Function() active) async {
+    final pending = _listing;
+    if (pending != null) await pending;
+    if (active()) await refreshDevices();
+  }
+
   Future<void> _refreshForCurrentConsent() async {
     final generation = _generation;
     while (true) {
@@ -832,7 +840,7 @@ class TrustedSession {
 
   /// One WebSocket serves every currently verified pair. The caller first
   /// refreshes the roster and commits initial packets for that exact roster.
-  Future<List<RelayClient>> connectApproved(
+  Future<RelayConnection> connectApproved(
     AuthClient auth, {
     required bool queuedDelivery,
     required Future<bool> Function(
@@ -843,47 +851,61 @@ class TrustedSession {
     saveIncoming,
     required bool Function() active,
     required void Function() onPresence,
+    required void Function() onRoster,
     SyncHandshake? handshake,
   }) async {
     final queue = _readyQueue;
     final grant = _grant;
     bool valid() =>
         active() &&
+        grant != null &&
         identical(_grant, grant) &&
+        !_needsSave &&
         trusted &&
         _readyQueue == queue &&
-        grant!.expiresAt!.isAfter(DateTime.now());
-    if (queue == null || !valid() || auth.origin.origin != origin.origin) {
+        grant.expiresAt!.isAfter(DateTime.now());
+    if ((queue == null && !queuedDelivery) ||
+        !valid() ||
+        auth.origin.origin != origin.origin) {
       throw AuthFailure.conflict;
     }
     final routes = <RelayClient>[];
     try {
-      for (final peer in queue.approved.values) {
-        if (!valid() || !peer.trusted || !verified(peer)) {
-          throw AuthFailure.conflict;
+      if (queue != null) {
+        for (final peer in queue.approved.values) {
+          if (!valid() || !peer.trusted || !verified(peer)) {
+            throw AuthFailure.conflict;
+          }
+          _checkPeer(peer);
+          routes.add(
+            await _relay(
+              queue,
+              peer,
+              (id, bytes) => saveIncoming(peer.id, id, bytes),
+            ),
+          );
         }
-        _checkPeer(peer);
-        routes.add(
-          await _relay(
-            queue,
-            peer,
-            (id, bytes) => saveIncoming(peer.id, id, bytes),
-          ),
-        );
       }
       if (!valid()) throw AuthFailure.conflict;
+      final connection = RelayConnection(
+        localDeviceId: deviceId,
+        routes: routes,
+      );
       await auth
           .session(_token)
-          .connect(
-            routes.first,
-            peers: routes.skip(1).toList(growable: false),
+          .connectRoutes(
+            connection,
+            onRoster: queuedDelivery ? onRoster : null,
             queuedDelivery: queuedDelivery,
             active: valid,
             onPresence: onPresence,
             handshake: handshake,
           );
-      if (!valid()) throw AuthFailure.conflict;
-      return routes;
+      if (!valid()) {
+        await connection.close();
+        throw AuthFailure.conflict;
+      }
+      return connection;
     } on Object {
       await Future.wait(routes.map((relay) => relay.dispose()));
       rethrow;

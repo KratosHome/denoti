@@ -24,7 +24,7 @@ enum SyncFailure implements Exception {
 final class SyncHandshake {
   bool _cancelled = false;
   HttpClient? _request;
-  RelayClient? _relay;
+  RelayConnection? _relay;
 
   void cancel() {
     _cancelled = true;
@@ -170,6 +170,25 @@ final class SyncApi {
     bool Function()? active,
     void Function()? onPresence,
     SyncHandshake? handshake,
+  }) => connectRoutes(
+    RelayConnection(
+      localDeviceId: relay.localDeviceId,
+      routes: [relay, ...peers],
+      timeout: relay.timeout,
+    ),
+    queuedDelivery: queuedDelivery,
+    active: active,
+    onPresence: onPresence,
+    handshake: handshake,
+  );
+
+  Future<void> connectRoutes(
+    RelayConnection relay, {
+    required bool queuedDelivery,
+    bool Function()? active,
+    void Function()? onPresence,
+    void Function()? onRoster,
+    SyncHandshake? handshake,
   }) async {
     if (active?.call() == false) throw SyncFailure.unavailable;
     final profileData = await profile(handshake: handshake);
@@ -180,8 +199,7 @@ final class SyncApi {
     final live = (await devices(handshake: handshake))
         .map((device) => device.id)
         .toSet();
-    if (!live.contains(relay.deviceId) ||
-        peers.any((peer) => !live.contains(peer.deviceId)) ||
+    if (relay.routes.any((peer) => !live.contains(peer.deviceId)) ||
         active?.call() == false) {
       // An approved recipient may have disappeared during the upgrade.
       // The automatic worker must refresh its roster without signing out.
@@ -197,7 +215,7 @@ final class SyncApi {
         ),
         token: _token,
         queuedDelivery: queuedDelivery,
-        peers: peers,
+        onRoster: onRoster,
         active: active,
         onPresence: onPresence,
         allowInsecureLoopback: _origin.scheme == 'http',

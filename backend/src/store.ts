@@ -9,7 +9,9 @@ export type Principal = { profileId: string; deviceId: string; sessionId: string
 export type Platform = 'ios' | 'macos' | 'android' | 'linux' | 'windows';
 export type SessionGrant = Principal & { token: string; expiresAt: string };
 type Device = { id: string; platform: string };
-export type TrustDevice = Device & { publicKey: string; trusted: boolean; appRules: boolean };
+export type TrustDevice = Device & {
+  publicKey: string; trusted: boolean; appRules: boolean; appRulesChanged?: boolean;
+};
 export type RotatedGrant = SessionGrant & { refreshToken: string };
 
 export interface Store {
@@ -262,22 +264,26 @@ export class PostgresStore implements TrustStore {
   }
 
   async trustDevices(auth: Principal, appRules?: boolean): Promise<TrustDevice[]> {
-    const { rows } = await this.pool.query<Device & { public_key: Buffer; trusted: boolean; app_rules: boolean }>(`
+    const { rows } = await this.pool.query<Device & {
+      public_key: Buffer; trusted: boolean; app_rules: boolean; app_rules_changed: boolean;
+    }>(`
       WITH caller AS (${currentSession}), advertised AS (
         UPDATE denoti.devices SET app_rules = $4
          WHERE profile_id = $1 AND id = $2 AND app_rules <> $4 AND EXISTS (SELECT 1 FROM caller)
          RETURNING id, app_rules
       )
       SELECT d.id, d.platform, d.public_key, d.trusted_at IS NOT NULL AS trusted,
-             COALESCE(a.app_rules, d.app_rules) AS app_rules
+             COALESCE(a.app_rules, d.app_rules) AS app_rules, a.id IS NOT NULL AS app_rules_changed
         FROM denoti.devices d
         LEFT JOIN advertised a ON a.id = d.id
        WHERE d.profile_id = $1 AND EXISTS (SELECT 1 FROM caller) AND ${visibleDevice}
          AND (d.trusted_at IS NOT NULL OR d.pending_until > statement_timestamp())
        ORDER BY d.created_at, d.id
     `, [...principalIds(auth), appRules]);
-    return rows.map(({ id, platform, public_key, trusted, app_rules }) =>
-      ({ id, platform, publicKey: public_key.toString('base64url'), trusted, appRules: app_rules }));
+    return rows.map(({ id, platform, public_key, trusted, app_rules, app_rules_changed }) => ({
+      id, platform, publicKey: public_key.toString('base64url'), trusted, appRules: app_rules,
+      ...(id === auth.deviceId && appRules !== undefined && { appRulesChanged: app_rules_changed }),
+    }));
   }
 
   async enroll(auth: Principal, publicKey: string, mode: 'manual' | 'account' = 'manual') {

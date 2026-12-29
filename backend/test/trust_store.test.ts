@@ -87,6 +87,11 @@ test('device trust, session families and profile lifecycle', {
     assert.deepEqual(await support(b, true), [a.deviceId, b.deviceId].sort());
     assert.deepEqual(await support({ ...a, sessionId: b.sessionId }, false), []);
     assert.deepEqual(await support(b, false), [a.deviceId]);
+    const changed = async (value: boolean) =>
+      (await store.trustDevices(a, value)).find(d => d.id === a.deviceId)?.appRulesChanged;
+    assert.equal(await changed(true), false);
+    assert.equal(await changed(false), true);
+    assert.equal(await changed(false), false);
     assert.deepEqual(await support(a, false), []);
   });
 

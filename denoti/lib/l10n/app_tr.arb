@@ -1215,5 +1215,22 @@
   "healthHiit": "Yüksek yoğunluklu aralıklı antrenman",
   "healthElliptical": "Eliptik bisiklet",
   "healthRowing": "Kürek",
-  "healthPilates": "Pilates"
+  "healthPilates": "Pilates",
+  "healthAdd": "Güne ekle",
+  "healthSkip": "Atla",
+  "healthAdded": "Güne eklendi",
+  "healthSkipped": "Atlandı",
+  "healthKeep": "Elle girilen kaydı koru",
+  "healthSeparate": "Ayrı say",
+  "healthConflict": "Zaten sayıldı mı?",
+  "healthConflictHint": "Bu farklı bir antrenmansa ayrı sayın. Kaydınız ve zamanlayıcınız değişmez.",
+  "healthManual": "Elle girilen kayıt",
+  "healthReplace": "Zamanı çakışan antrenman değiştirilsin mi?",
+  "healthReplaceHint": "Yalnızca seçilen antrenman toplama dahil edilir.",
+  "healthShowSport": "Günüm’de Egzersiz’i göster",
+  "healthClear": "Antrenman seçimlerini temizle",
+  "healthClearHint": "Bu iPhone’da bu günlük için kaydedilen tüm seçimler silinsin mi? Sağlık kayıtları ve elle girilen kayıtlar değişmez.",
+  "healthWorkoutHint": "Bu iPhone’da Egzersiz bölümünde yalnızca onaylanan antrenmanlar görünür. Sağlık verileriniz hiçbir zaman sunucuya gönderilmez.",
+  "healthFrom": "Apple Sağlık’tan",
+  "healthReview": "Antrenmanları gözden geçir"
 }

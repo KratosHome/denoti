@@ -3971,4 +3971,60 @@ class StringsFr extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Ajouter à la journée';
+
+  @override
+  String get healthSkip => 'Ignorer';
+
+  @override
+  String get healthAdded => 'Ajouté à la journée';
+
+  @override
+  String get healthSkipped => 'Ignoré';
+
+  @override
+  String get healthKeep => 'Garder la saisie manuelle';
+
+  @override
+  String get healthSeparate => 'Compter séparément';
+
+  @override
+  String get healthConflict => 'Déjà compté ?';
+
+  @override
+  String get healthConflictHint =>
+      'S’il s’agit d’un autre entraînement, comptez-le séparément. Votre saisie et le minuteur resteront inchangés.';
+
+  @override
+  String get healthManual => 'Saisie manuelle';
+
+  @override
+  String get healthReplace =>
+      'Remplacer l’entraînement qui chevauche celui-ci ?';
+
+  @override
+  String get healthReplaceHint =>
+      'Seul l’entraînement sélectionné sera pris en compte dans le total.';
+
+  @override
+  String get healthShowSport => 'Afficher « Exercice » dans « Ma journée »';
+
+  @override
+  String get healthClear => 'Effacer les choix d’entraînement';
+
+  @override
+  String get healthClearHint =>
+      'Effacer tous les choix enregistrés pour ce journal sur cet iPhone ? Les données de Santé et les saisies manuelles resteront inchangées.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Sur cet iPhone, seuls les entraînements confirmés s’affichent dans « Exercice ». Vos données de santé ne sont jamais envoyées au serveur.';
+
+  @override
+  String get healthFrom => 'Depuis l’app Santé d’Apple';
+
+  @override
+  String get healthReview => 'Vérifier les entraînements';
 }

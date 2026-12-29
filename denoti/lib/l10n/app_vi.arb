@@ -1215,5 +1215,22 @@
   "healthHiit": "Tập ngắt quãng cường độ cao",
   "healthElliptical": "Máy tập elip",
   "healthRowing": "Chèo thuyền",
-  "healthPilates": "Pilates"
+  "healthPilates": "Pilates",
+  "healthAdd": "Thêm vào ngày",
+  "healthSkip": "Bỏ qua",
+  "healthAdded": "Đã thêm vào ngày",
+  "healthSkipped": "Đã bỏ qua",
+  "healthKeep": "Giữ mục nhập thủ công",
+  "healthSeparate": "Tính riêng",
+  "healthConflict": "Đã tính rồi?",
+  "healthConflictHint": "Nếu đây là buổi tập khác, hãy tính riêng. Mục bạn đã nhập và bộ hẹn giờ sẽ không thay đổi.",
+  "healthManual": "Mục nhập thủ công",
+  "healthReplace": "Thay thế buổi tập trùng giờ?",
+  "healthReplaceHint": "Chỉ buổi tập đã chọn được tính vào tổng.",
+  "healthShowSport": "Hiển thị “Tập thể dục” trong “Ngày của tôi”",
+  "healthClear": "Xóa lựa chọn buổi tập",
+  "healthClearHint": "Xóa tất cả lựa chọn đã lưu cho nhật ký này trên iPhone này? Dữ liệu trong ứng dụng Sức khỏe và các mục nhập thủ công sẽ không thay đổi.",
+  "healthWorkoutHint": "Trên iPhone này, chỉ các buổi tập đã xác nhận mới xuất hiện trong “Tập thể dục”. Dữ liệu sức khỏe của bạn không bao giờ được gửi đến máy chủ.",
+  "healthFrom": "Từ ứng dụng Sức khỏe của Apple",
+  "healthReview": "Xem lại các buổi tập"
 }

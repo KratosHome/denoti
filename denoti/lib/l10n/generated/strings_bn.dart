@@ -3920,4 +3920,59 @@ class StringsBn extends Strings {
 
   @override
   String get healthPilates => 'পিলাটিস';
+
+  @override
+  String get healthAdd => 'দিনে যোগ করুন';
+
+  @override
+  String get healthSkip => 'এড়িয়ে যান';
+
+  @override
+  String get healthAdded => 'দিনে যোগ করা হয়েছে';
+
+  @override
+  String get healthSkipped => 'এড়িয়ে যাওয়া হয়েছে';
+
+  @override
+  String get healthKeep => 'হাতে লেখা এন্ট্রি রাখুন';
+
+  @override
+  String get healthSeparate => 'আলাদাভাবে গণনা করুন';
+
+  @override
+  String get healthConflict => 'আগেই গণনা করা হয়েছে কি?';
+
+  @override
+  String get healthConflictHint =>
+      'এটি অন্য কোনো ব্যায়াম হলে আলাদাভাবে গণনা করুন। আপনার এন্ট্রি ও টাইমার অপরিবর্তিত থাকবে।';
+
+  @override
+  String get healthManual => 'হাতে লেখা এন্ট্রি';
+
+  @override
+  String get healthReplace => 'একই সময়ের ব্যায়ামটি বদলাবেন?';
+
+  @override
+  String get healthReplaceHint =>
+      'মোট হিসাবে শুধু নির্বাচিত ব্যায়ামটি ধরা হবে।';
+
+  @override
+  String get healthShowSport => '‘আমার দিন’-এ ‘ব্যায়াম’ দেখান';
+
+  @override
+  String get healthClear => 'ব্যায়ামের পছন্দ মুছুন';
+
+  @override
+  String get healthClearHint =>
+      'এই iPhone-এ এই ডায়েরির জন্য সংরক্ষিত সব পছন্দ মুছবেন? Health-এর রেকর্ড ও হাতে লেখা এন্ট্রিগুলো অপরিবর্তিত থাকবে।';
+
+  @override
+  String get healthWorkoutHint =>
+      'এই iPhone-এ ‘ব্যায়াম’ বিভাগে শুধু নিশ্চিত করা ব্যায়ামগুলো দেখা যায়। আপনার স্বাস্থ্য সংক্রান্ত তথ্য কখনোই সার্ভারে পাঠানো হয় না।';
+
+  @override
+  String get healthFrom => 'Apple Health থেকে';
+
+  @override
+  String get healthReview => 'ব্যায়ামগুলো পর্যালোচনা করুন';
 }

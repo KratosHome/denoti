@@ -3976,4 +3976,59 @@ class StringsDe extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Zum Tag hinzufügen';
+
+  @override
+  String get healthSkip => 'Überspringen';
+
+  @override
+  String get healthAdded => 'Zum Tag hinzugefügt';
+
+  @override
+  String get healthSkipped => 'Übersprungen';
+
+  @override
+  String get healthKeep => 'Manuellen Eintrag behalten';
+
+  @override
+  String get healthSeparate => 'Separat zählen';
+
+  @override
+  String get healthConflict => 'Schon gezählt?';
+
+  @override
+  String get healthConflictHint =>
+      'Wenn es sich um ein anderes Training handelt, zähle es separat. Dein Eintrag und dein Timer bleiben unverändert.';
+
+  @override
+  String get healthManual => 'Manueller Eintrag';
+
+  @override
+  String get healthReplace => 'Das zeitlich überlappende Training ersetzen?';
+
+  @override
+  String get healthReplaceHint =>
+      'Nur das ausgewählte Training zählt zur Gesamtsumme.';
+
+  @override
+  String get healthShowSport => '„Sport“ in „Mein Tag“ anzeigen';
+
+  @override
+  String get healthClear => 'Trainingsauswahl zurücksetzen';
+
+  @override
+  String get healthClearHint =>
+      'Alle für dieses Tagebuch auf diesem iPhone gespeicherten Entscheidungen löschen? Health-Daten und manuelle Einträge bleiben unverändert.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Auf diesem iPhone erscheinen unter „Sport“ nur bestätigte Trainings. Deine Gesundheitsdaten werden nie an den Server gesendet.';
+
+  @override
+  String get healthFrom => 'Aus Apple Health';
+
+  @override
+  String get healthReview => 'Trainings prüfen';
 }

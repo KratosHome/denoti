@@ -3921,4 +3921,59 @@ class StringsEn extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Add to day';
+
+  @override
+  String get healthSkip => 'Skip';
+
+  @override
+  String get healthAdded => 'Added to day';
+
+  @override
+  String get healthSkipped => 'Skipped';
+
+  @override
+  String get healthKeep => 'Keep manual entry';
+
+  @override
+  String get healthSeparate => 'Count separately';
+
+  @override
+  String get healthConflict => 'Already counted?';
+
+  @override
+  String get healthConflictHint =>
+      'If this is a different workout, count it separately. Your entry and timer will stay unchanged.';
+
+  @override
+  String get healthManual => 'Manual entry';
+
+  @override
+  String get healthReplace => 'Replace the overlapping workout?';
+
+  @override
+  String get healthReplaceHint =>
+      'Only the selected workout will count in the total.';
+
+  @override
+  String get healthShowSport => 'Show Exercise in My day';
+
+  @override
+  String get healthClear => 'Clear workout choices';
+
+  @override
+  String get healthClearHint =>
+      'Remove all saved choices for this journal on this iPhone? Health records and manual entries will stay unchanged.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Only confirmed workouts appear in Exercise on this iPhone. Your health data is never sent to the server.';
+
+  @override
+  String get healthFrom => 'From Apple Health';
+
+  @override
+  String get healthReview => 'Review workouts';
 }

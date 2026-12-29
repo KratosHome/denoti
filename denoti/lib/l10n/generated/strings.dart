@@ -7425,6 +7425,108 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Pilates'**
   String get healthPilates;
+
+  /// No description provided for @healthAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to day'**
+  String get healthAdd;
+
+  /// No description provided for @healthSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get healthSkip;
+
+  /// No description provided for @healthAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to day'**
+  String get healthAdded;
+
+  /// No description provided for @healthSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get healthSkipped;
+
+  /// No description provided for @healthKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep manual entry'**
+  String get healthKeep;
+
+  /// No description provided for @healthSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Count separately'**
+  String get healthSeparate;
+
+  /// No description provided for @healthConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Already counted?'**
+  String get healthConflict;
+
+  /// No description provided for @healthConflictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If this is a different workout, count it separately. Your entry and timer will stay unchanged.'**
+  String get healthConflictHint;
+
+  /// No description provided for @healthManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry'**
+  String get healthManual;
+
+  /// No description provided for @healthReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the overlapping workout?'**
+  String get healthReplace;
+
+  /// No description provided for @healthReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the selected workout will count in the total.'**
+  String get healthReplaceHint;
+
+  /// No description provided for @healthShowSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Exercise in My day'**
+  String get healthShowSport;
+
+  /// No description provided for @healthClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear workout choices'**
+  String get healthClear;
+
+  /// No description provided for @healthClearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all saved choices for this journal on this iPhone? Health records and manual entries will stay unchanged.'**
+  String get healthClearHint;
+
+  /// No description provided for @healthWorkoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirmed workouts appear in Exercise on this iPhone. Your health data is never sent to the server.'**
+  String get healthWorkoutHint;
+
+  /// No description provided for @healthFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From Apple Health'**
+  String get healthFrom;
+
+  /// No description provided for @healthReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review workouts'**
+  String get healthReview;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

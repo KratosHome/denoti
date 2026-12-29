@@ -3890,4 +3890,58 @@ class StringsAr extends Strings {
 
   @override
   String get healthPilates => 'البيلاتس';
+
+  @override
+  String get healthAdd => 'إضافة إلى اليوم';
+
+  @override
+  String get healthSkip => 'تخطي';
+
+  @override
+  String get healthAdded => 'تمت الإضافة إلى اليوم';
+
+  @override
+  String get healthSkipped => 'تم التخطي';
+
+  @override
+  String get healthKeep => 'الاحتفاظ بالإدخال اليدوي';
+
+  @override
+  String get healthSeparate => 'احتساب التمرين بشكل منفصل';
+
+  @override
+  String get healthConflict => 'هل احتُسب هذا التمرين من قبل؟';
+
+  @override
+  String get healthConflictHint =>
+      'إذا كان هذا تمرينًا آخر، فاحتسبه بشكل منفصل. سيبقى إدخالك والمؤقت دون تغيير.';
+
+  @override
+  String get healthManual => 'إدخال يدوي';
+
+  @override
+  String get healthReplace => 'استبدال التمرين المتداخل؟';
+
+  @override
+  String get healthReplaceHint => 'سيُحتسب التمرين المحدد فقط ضمن المجموع.';
+
+  @override
+  String get healthShowSport => 'إظهار «التمارين» في «يومي»';
+
+  @override
+  String get healthClear => 'مسح اختيارات التمارين';
+
+  @override
+  String get healthClearHint =>
+      'هل تريد إزالة جميع الاختيارات المحفوظة لهذه اليوميات على جهاز iPhone هذا؟ ستبقى سجلات تطبيق «صحتي» والإدخالات اليدوية دون تغيير.';
+
+  @override
+  String get healthWorkoutHint =>
+      'تظهر التمارين المؤكدة فقط ضمن «التمارين» على جهاز iPhone هذا. لا تُرسل بياناتك الصحية إلى الخادم أبدًا.';
+
+  @override
+  String get healthFrom => 'من تطبيق «صحتي» من Apple';
+
+  @override
+  String get healthReview => 'مراجعة التمارين';
 }

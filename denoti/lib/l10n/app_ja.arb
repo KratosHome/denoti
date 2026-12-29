@@ -1215,5 +1215,22 @@
   "healthHiit": "高強度インターバルトレーニング",
   "healthElliptical": "エリプティカル",
   "healthRowing": "ローイング",
-  "healthPilates": "ピラティス"
+  "healthPilates": "ピラティス",
+  "healthAdd": "この日に追加",
+  "healthSkip": "スキップ",
+  "healthAdded": "この日に追加済み",
+  "healthSkipped": "スキップ済み",
+  "healthKeep": "手入力の記録を残す",
+  "healthSeparate": "別々に集計",
+  "healthConflict": "すでに集計済みですか？",
+  "healthConflictHint": "別のワークアウトの場合は、別々に集計してください。記録とタイマーは変更されません。",
+  "healthManual": "手入力の記録",
+  "healthReplace": "時間が重なるワークアウトを置き換えますか？",
+  "healthReplaceHint": "選択したワークアウトのみが合計に含まれます。",
+  "healthShowSport": "「マイデイ」に「運動」を表示",
+  "healthClear": "ワークアウトの選択をクリア",
+  "healthClearHint": "このiPhoneに保存されたこの日記の選択内容をすべて消去しますか？ヘルスケアの記録と手入力の記録は変更されません。",
+  "healthWorkoutHint": "このiPhoneの「運動」には確認済みのワークアウトのみが表示されます。ヘルスケアデータがサーバーに送信されることはありません。",
+  "healthFrom": "Appleの「ヘルスケア」から",
+  "healthReview": "ワークアウトを確認"
 }

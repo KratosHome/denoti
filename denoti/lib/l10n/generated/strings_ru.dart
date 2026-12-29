@@ -3936,4 +3936,60 @@ class StringsRu extends Strings {
 
   @override
   String get healthPilates => 'Пилатес';
+
+  @override
+  String get healthAdd => 'Добавить в день';
+
+  @override
+  String get healthSkip => 'Пропустить';
+
+  @override
+  String get healthAdded => 'Добавлено в день';
+
+  @override
+  String get healthSkipped => 'Пропущено';
+
+  @override
+  String get healthKeep => 'Оставить ручную запись';
+
+  @override
+  String get healthSeparate => 'Учесть отдельно';
+
+  @override
+  String get healthConflict => 'Уже учтено?';
+
+  @override
+  String get healthConflictHint =>
+      'Если это другая тренировка, учтите её отдельно. Ваша запись и таймер останутся без изменений.';
+
+  @override
+  String get healthManual => 'Ручная запись';
+
+  @override
+  String get healthReplace =>
+      'Заменить тренировку, которая совпадает по времени?';
+
+  @override
+  String get healthReplaceHint =>
+      'В итоге будет учтена только выбранная тренировка.';
+
+  @override
+  String get healthShowSport => 'Показывать «Спорт» в разделе «Мой день»';
+
+  @override
+  String get healthClear => 'Сбросить выбор тренировок';
+
+  @override
+  String get healthClearHint =>
+      'Сбросить все решения, сохранённые для этого дневника на этом iPhone? Данные приложения «Здоровье» и ручные записи останутся без изменений.';
+
+  @override
+  String get healthWorkoutHint =>
+      'В разделе «Спорт» на этом iPhone отображаются только подтверждённые тренировки. Ваши данные о здоровье никогда не отправляются на сервер.';
+
+  @override
+  String get healthFrom => 'Из приложения «Здоровье» Apple';
+
+  @override
+  String get healthReview => 'Проверить тренировки';
 }

@@ -3956,4 +3956,59 @@ class StringsPt extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Adicionar ao dia';
+
+  @override
+  String get healthSkip => 'Ignorar';
+
+  @override
+  String get healthAdded => 'Adicionado ao dia';
+
+  @override
+  String get healthSkipped => 'Ignorado';
+
+  @override
+  String get healthKeep => 'Manter registro manual';
+
+  @override
+  String get healthSeparate => 'Contar separadamente';
+
+  @override
+  String get healthConflict => 'Já foi contabilizado?';
+
+  @override
+  String get healthConflictHint =>
+      'Se for outro treino, conte-o separadamente. Seu registro e o cronômetro permanecerão inalterados.';
+
+  @override
+  String get healthManual => 'Registro manual';
+
+  @override
+  String get healthReplace => 'Substituir o treino com horário sobreposto?';
+
+  @override
+  String get healthReplaceHint =>
+      'Apenas o treino selecionado será incluído no total.';
+
+  @override
+  String get healthShowSport => 'Mostrar “Exercício” em “Meu dia”';
+
+  @override
+  String get healthClear => 'Limpar escolhas de treinos';
+
+  @override
+  String get healthClearHint =>
+      'Remover todas as escolhas salvas para este diário neste iPhone? Os registros do app Saúde e os registros manuais permanecerão inalterados.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Neste iPhone, apenas os treinos confirmados aparecem em “Exercício”. Seus dados de saúde nunca são enviados ao servidor.';
+
+  @override
+  String get healthFrom => 'Do app Saúde da Apple';
+
+  @override
+  String get healthReview => 'Revisar treinos';
 }

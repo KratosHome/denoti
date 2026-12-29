@@ -3775,4 +3775,57 @@ class StringsJa extends Strings {
 
   @override
   String get healthPilates => 'ピラティス';
+
+  @override
+  String get healthAdd => 'この日に追加';
+
+  @override
+  String get healthSkip => 'スキップ';
+
+  @override
+  String get healthAdded => 'この日に追加済み';
+
+  @override
+  String get healthSkipped => 'スキップ済み';
+
+  @override
+  String get healthKeep => '手入力の記録を残す';
+
+  @override
+  String get healthSeparate => '別々に集計';
+
+  @override
+  String get healthConflict => 'すでに集計済みですか？';
+
+  @override
+  String get healthConflictHint => '別のワークアウトの場合は、別々に集計してください。記録とタイマーは変更されません。';
+
+  @override
+  String get healthManual => '手入力の記録';
+
+  @override
+  String get healthReplace => '時間が重なるワークアウトを置き換えますか？';
+
+  @override
+  String get healthReplaceHint => '選択したワークアウトのみが合計に含まれます。';
+
+  @override
+  String get healthShowSport => '「マイデイ」に「運動」を表示';
+
+  @override
+  String get healthClear => 'ワークアウトの選択をクリア';
+
+  @override
+  String get healthClearHint =>
+      'このiPhoneに保存されたこの日記の選択内容をすべて消去しますか？ヘルスケアの記録と手入力の記録は変更されません。';
+
+  @override
+  String get healthWorkoutHint =>
+      'このiPhoneの「運動」には確認済みのワークアウトのみが表示されます。ヘルスケアデータがサーバーに送信されることはありません。';
+
+  @override
+  String get healthFrom => 'Appleの「ヘルスケア」から';
+
+  @override
+  String get healthReview => 'ワークアウトを確認';
 }

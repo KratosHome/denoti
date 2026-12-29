@@ -94,6 +94,38 @@ class HealthAccess {
     );
   }
 
+  /// Reopen only the records the user explicitly attached to this day.
+  Future<WorkoutResult?> readSelectedWorkouts(
+    DateTime day,
+    Set<String> ids,
+  ) async {
+    if (ids.isEmpty) return null;
+    final start = DateTime(day.year, day.month, day.day).millisecondsSinceEpoch;
+    final end = DateTime(
+      day.year,
+      day.month,
+      day.day + 1,
+    ).millisecondsSinceEpoch;
+    final data = await channel.invokeMethod<Object?>('readSamples', {
+      'type': HealthType.workouts.name,
+      'startMs': start,
+      'endMs': end,
+      'ids': ids.toList(),
+    });
+    final names = <String, String>{};
+    final selected = <ImportedWorkout>[];
+    for (final row in _samples(data, HealthType.workouts, start, end)) {
+      if (!ids.contains(row.uuid.trim().toLowerCase())) continue;
+      selected.add(_workout(row));
+      names[row.source] = row.name;
+    }
+    if (selected.isEmpty) return null;
+    return (
+      preview: previewWorkouts(selected),
+      sourceNames: Map<String, String>.unmodifiable(names),
+    );
+  }
+
   /// One active day at a time. Closing the preview discards the entire index.
   Stream<WorkoutResult> watchWorkouts(DateTime day) {
     final id = ++_nextWatch;

@@ -3947,4 +3947,59 @@ class StringsId extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Tambahkan ke hari tersebut';
+
+  @override
+  String get healthSkip => 'Lewati';
+
+  @override
+  String get healthAdded => 'Ditambahkan ke hari tersebut';
+
+  @override
+  String get healthSkipped => 'Dilewati';
+
+  @override
+  String get healthKeep => 'Pertahankan entri manual';
+
+  @override
+  String get healthSeparate => 'Hitung terpisah';
+
+  @override
+  String get healthConflict => 'Sudah dihitung?';
+
+  @override
+  String get healthConflictHint =>
+      'Jika ini latihan yang berbeda, hitung secara terpisah. Entri dan pengatur waktu Anda tidak akan berubah.';
+
+  @override
+  String get healthManual => 'Entri manual';
+
+  @override
+  String get healthReplace => 'Ganti latihan yang waktunya tumpang tindih?';
+
+  @override
+  String get healthReplaceHint =>
+      'Hanya latihan yang dipilih yang akan dihitung dalam total.';
+
+  @override
+  String get healthShowSport => 'Tampilkan Olahraga di Hari Saya';
+
+  @override
+  String get healthClear => 'Hapus pilihan latihan';
+
+  @override
+  String get healthClearHint =>
+      'Hapus semua pilihan yang disimpan untuk jurnal ini di iPhone ini? Catatan Kesehatan dan entri manual tidak akan berubah.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Hanya latihan yang dikonfirmasi yang muncul di Olahraga di iPhone ini. Data kesehatan Anda tidak pernah dikirim ke server.';
+
+  @override
+  String get healthFrom => 'Dari Apple Health';
+
+  @override
+  String get healthReview => 'Tinjau latihan';
 }

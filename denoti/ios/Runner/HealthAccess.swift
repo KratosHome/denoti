@@ -5,6 +5,7 @@ import UIKit
 final class HealthAccess: NSObject, FlutterStreamHandler {
   private lazy var store = HKHealthStore()
   private var workoutQuery: HKAnchoredObjectQuery?
+  private static let choicesQueue = DispatchQueue(label: "app.denoti.journal.health.choices")
 
   private static var available: Bool {
     UIDevice.current.userInterfaceIdiom == .phone && HKHealthStore.isHealthDataAvailable()
@@ -46,8 +47,25 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
 
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     if call.method == "isAvailable" { return result(Self.available) }
-    guard Self.available else { return result(Self.error("unavailable")) }
     let args = call.arguments as? [String: Any]
+    let method = call.method
+    if ["readWorkoutChoices", "writeWorkoutChoices", "clearWorkoutChoices"].contains(method) {
+      // Local choices must also be removable after HealthKit access is lost.
+      Self.choicesQueue.async {
+        do {
+          let root = try FileManager.default.url(
+            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+          let response = try WorkoutChoiceStore(directory: root).perform(method, args)
+          DispatchQueue.main.async { result(response) }
+        } catch WorkoutChoiceStore.Failure.invalidArguments {
+          DispatchQueue.main.async { result(Self.error("invalidArguments")) }
+        } catch {
+          DispatchQueue.main.async { result(Self.error("failed")) }
+        }
+      }
+      return
+    }
+    guard Self.available else { return result(Self.error("unavailable")) }
     switch call.method {
     case "requestAccess":
       guard let names = args?["types"] as? [String], !names.isEmpty else {
@@ -65,8 +83,8 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
         }
       }
     case "readSamples":
-      guard args?["type"] as? String == "sleep", let type = Self.sampleType("sleep"),
-            let predicate = Self.predicate(args, options: []) else {
+      guard let name = args?["type"] as? String, let type = Self.sampleType(name),
+            let predicate = Self.readPredicate(args) else {
         return result(Self.error("invalidArguments"))
       }
       let order = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
@@ -84,6 +102,21 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
     default:
       result(FlutterMethodNotImplemented)
     }
+  }
+
+  static func readPredicate(_ args: [String: Any]?) -> NSPredicate? {
+    guard let args, let type = args["type"] as? String else { return nil }
+    if type == "sleep", args["ids"] == nil { return predicate(args, options: []) }
+    guard type == "workouts", let ids = args["ids"] as? [String], !ids.isEmpty,
+          let window = predicate(args, options: [.strictStartDate]) else { return nil }
+    var uuids = Set<UUID>()
+    for id in ids {
+      guard let uuid = WorkoutChoiceStore.uuid(id) else { return nil }
+      uuids.insert(uuid)
+    }
+    return NSCompoundPredicate(andPredicateWithSubpredicates: [
+      window, HKQuery.predicateForObjects(with: uuids),
+    ])
   }
 
   static func predicate(_ args: [String: Any]?, options: HKQueryOptions) -> NSPredicate? {
@@ -205,5 +238,96 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
     case .pilates: return "pilates"
     default: return "other"
     }
+  }
+}
+
+/// Device-only decisions, serialized on HealthAccess.choicesQueue. No samples or totals.
+struct WorkoutChoiceStore {
+  enum Failure: Error { case invalidArguments, invalidStorage }
+
+  let directory: URL
+
+  static func uuid(_ value: String) -> UUID? {
+    guard value.utf8.count == 36, let id = UUID(uuidString: value),
+          id.uuidString.lowercased() == value.lowercased() else { return nil }
+    return id
+  }
+
+  func perform(_ method: String, _ args: [String: Any]?) throws -> [String: String]? {
+    guard let args, let scope = args["scope"] as? String, scope.utf8.count == 64,
+          scope.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
+    else { throw Failure.invalidArguments }
+    let root = directory.appendingPathComponent("WorkoutChoices", isDirectory: true)
+    let folder = root.appendingPathComponent(scope, isDirectory: true)
+    if method == "clearWorkoutChoices" {
+      guard args.count == 1 else { throw Failure.invalidArguments }
+      if try exists(root, .typeDirectory), try exists(folder, .typeDirectory) {
+        try FileManager.default.removeItem(at: folder)
+      }
+      return nil
+    }
+
+    guard let day = args["day"] as? String, day.utf8.count == 10 else { throw Failure.invalidArguments }
+    let date = DateFormatter()
+    date.locale = Locale(identifier: "en_US_POSIX")
+    date.timeZone = TimeZone(secondsFromGMT: 0)
+    date.dateFormat = "yyyy-MM-dd"
+    guard let parsed = date.date(from: day), date.string(from: parsed) == day
+    else { throw Failure.invalidArguments }
+    let file = folder.appendingPathComponent(day + ".plist")
+    let present = try exists(root, .typeDirectory) && exists(folder, .typeDirectory)
+      && exists(file, .typeRegular)
+    if method == "readWorkoutChoices", args.count == 2 {
+      guard present else { return [:] }
+      let stored = try PropertyListDecoder().decode([String: String].self, from: Data(contentsOf: file))
+      guard let choices = validated(stored) else { throw Failure.invalidStorage }
+      return choices
+    }
+    guard method == "writeWorkoutChoices", args.count == 3,
+          let raw = args["choices"] as? [String: String], let choices = validated(raw)
+    else { throw Failure.invalidArguments }
+    if choices.isEmpty {
+      if present { try FileManager.default.removeItem(at: file) }
+      return nil
+    }
+    for url in [root, folder] {
+      if try !exists(url, .typeDirectory) {
+        try FileManager.default.createDirectory(
+          at: url, withIntermediateDirectories: false,
+          attributes: [.posixPermissions: 0o700, .protectionKey: FileProtectionType.complete])
+      }
+      try excludeFromBackup(url)
+    }
+    let data = try PropertyListEncoder().encode(choices)
+    try data.write(to: file, options: [.atomic, .completeFileProtection])
+    try excludeFromBackup(file)
+    return nil
+  }
+
+  private func validated(_ choices: [String: String]) -> [String: String]? {
+    var normalized = [String: String]()
+    for (key, value) in choices {
+      guard let id = Self.uuid(key)?.uuidString.lowercased(), normalized[id] == nil,
+            value == "accepted" || value == "skipped" else { return nil }
+      normalized[id] = value
+    }
+    return normalized
+  }
+
+  private func exists(_ url: URL, _ type: FileAttributeType) throws -> Bool {
+    do {
+      let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+      guard attributes[.type] as? FileAttributeType == type else { throw Failure.invalidStorage }
+      return true
+    } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+      return false
+    }
+  }
+
+  private func excludeFromBackup(_ url: URL) throws {
+    var destination = url
+    var flags = URLResourceValues()
+    flags.isExcludedFromBackup = true
+    try destination.setResourceValues(flags)
   }
 }

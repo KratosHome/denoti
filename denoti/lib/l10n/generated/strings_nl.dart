@@ -3967,4 +3967,59 @@ class StringsNl extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Aan dag toevoegen';
+
+  @override
+  String get healthSkip => 'Overslaan';
+
+  @override
+  String get healthAdded => 'Aan dag toegevoegd';
+
+  @override
+  String get healthSkipped => 'Overgeslagen';
+
+  @override
+  String get healthKeep => 'Handmatige invoer behouden';
+
+  @override
+  String get healthSeparate => 'Apart meetellen';
+
+  @override
+  String get healthConflict => 'Al meegeteld?';
+
+  @override
+  String get healthConflictHint =>
+      'Als dit een andere training is, tel die dan apart mee. Je invoer en timer blijven ongewijzigd.';
+
+  @override
+  String get healthManual => 'Handmatige invoer';
+
+  @override
+  String get healthReplace => 'Overlappende training vervangen?';
+
+  @override
+  String get healthReplaceHint =>
+      'Alleen de geselecteerde training telt mee voor het totaal.';
+
+  @override
+  String get healthShowSport => 'Toon ‘Beweging’ in ‘Mijn dag’';
+
+  @override
+  String get healthClear => 'Trainingskeuzes wissen';
+
+  @override
+  String get healthClearHint =>
+      'Alle keuzes wissen die voor dit dagboek op deze iPhone zijn opgeslagen? Gegevens in Gezondheid en handmatige invoer blijven ongewijzigd.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Op deze iPhone zie je alleen bevestigde trainingen in ‘Beweging’. Je gezondheidsgegevens worden nooit naar de server gestuurd.';
+
+  @override
+  String get healthFrom => 'Uit Apple Gezondheid';
+
+  @override
+  String get healthReview => 'Trainingen beoordelen';
 }

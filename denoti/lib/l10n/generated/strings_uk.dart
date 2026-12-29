@@ -3922,4 +3922,59 @@ class StringsUk extends Strings {
 
   @override
   String get healthPilates => 'Пілатес';
+
+  @override
+  String get healthAdd => 'Додати до дня';
+
+  @override
+  String get healthSkip => 'Пропустити';
+
+  @override
+  String get healthAdded => 'Додано до дня';
+
+  @override
+  String get healthSkipped => 'Пропущено';
+
+  @override
+  String get healthKeep => 'Залишити ручний запис';
+
+  @override
+  String get healthSeparate => 'Врахувати окремо';
+
+  @override
+  String get healthConflict => 'Уже враховано?';
+
+  @override
+  String get healthConflictHint =>
+      'Якщо це інше тренування, врахуй його окремо. Запис і таймер залишаться без змін.';
+
+  @override
+  String get healthManual => 'Ручний запис';
+
+  @override
+  String get healthReplace => 'Замінити тренування, що збігається в часі?';
+
+  @override
+  String get healthReplaceHint =>
+      'У підсумку буде враховано лише вибране тренування.';
+
+  @override
+  String get healthShowSport => 'Показати «Спорт» у розділі «Мій день»';
+
+  @override
+  String get healthClear => 'Скинути вибір тренувань';
+
+  @override
+  String get healthClearHint =>
+      'Скинути всі рішення, збережені для цього щоденника на цьому iPhone? Дані програми «Здоров’я» та ручні записи залишаться без змін.';
+
+  @override
+  String get healthWorkoutHint =>
+      'У «Спорті» на цьому iPhone з’являться лише підтверджені тренування. Denoti не надсилає дані про здоров’я на сервер.';
+
+  @override
+  String get healthFrom => 'З Apple Health';
+
+  @override
+  String get healthReview => 'Переглянути тренування';
 }

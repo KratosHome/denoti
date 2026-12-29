@@ -224,12 +224,18 @@ class _JournalShellState extends State<JournalShell>
         _canRun && !_blocked && syncEditors(widget.store).value == 0;
     if (_canDeliver == allowed) return;
     _canDeliver = allowed;
+    final firstAccount = _account == null;
     final account = _account ??= _createAccount();
     if (allowed) {
       account.resume(widget.store);
       _scheduleRules();
     } else {
       account.pause();
+    }
+    if (firstAccount &&
+        hasAppleServices &&
+        defaultTargetPlatform == TargetPlatform.iOS) {
+      setState(() {});
     }
   }
 
@@ -588,6 +594,22 @@ class _JournalShellState extends State<JournalShell>
                 children: [
                   DayPage(
                     store: store,
+                    sportWorkouts:
+                        tab == _Tab.day &&
+                            current &&
+                            !_blocked &&
+                            account != null &&
+                            hasAppleServices &&
+                            defaultTargetPlatform == TargetPlatform.iOS
+                        ? (readEntry) => WorkoutDay(
+                            key: ValueKey((store, selected)),
+                            day: selected,
+                            store: store,
+                            account: account,
+                            readEntry: readEntry,
+                            onAreasChanged: _areasChanged,
+                          )
+                        : null,
                     active: tab == _Tab.day,
                     keyboardVisible: keyboard,
                     scrollController: _dayScroll,

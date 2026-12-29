@@ -3898,4 +3898,58 @@ class StringsTh extends Strings {
 
   @override
   String get healthPilates => 'พิลาทิส';
+
+  @override
+  String get healthAdd => 'เพิ่มในวันที่เลือก';
+
+  @override
+  String get healthSkip => 'ข้าม';
+
+  @override
+  String get healthAdded => 'เพิ่มในวันที่เลือกแล้ว';
+
+  @override
+  String get healthSkipped => 'ข้ามแล้ว';
+
+  @override
+  String get healthKeep => 'เก็บรายการที่ป้อนเอง';
+
+  @override
+  String get healthSeparate => 'นับแยก';
+
+  @override
+  String get healthConflict => 'นับไปแล้วใช่ไหม';
+
+  @override
+  String get healthConflictHint =>
+      'หากเป็นการออกกำลังกายคนละครั้ง ให้นับแยกกัน รายการและตัวจับเวลาของคุณจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthManual => 'รายการที่ป้อนเอง';
+
+  @override
+  String get healthReplace => 'แทนที่การออกกำลังกายที่มีเวลาซ้อนกันไหม';
+
+  @override
+  String get healthReplaceHint => 'จะนับเฉพาะการออกกำลังกายที่เลือกในยอดรวม';
+
+  @override
+  String get healthShowSport => 'แสดง “การออกกำลังกาย” ใน “วันของฉัน”';
+
+  @override
+  String get healthClear => 'ล้างตัวเลือกการออกกำลังกาย';
+
+  @override
+  String get healthClearHint =>
+      'ลบตัวเลือกทั้งหมดที่บันทึกไว้สำหรับบันทึกประจำวันนี้บน iPhone เครื่องนี้ไหม ข้อมูลในแอปสุขภาพและรายการที่ป้อนเองจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthWorkoutHint =>
+      'ใน iPhone เครื่องนี้ เฉพาะรายการที่ยืนยันแล้วจะแสดงใน “การออกกำลังกาย” ระบบจะไม่ส่งข้อมูลสุขภาพของคุณไปยังเซิร์ฟเวอร์โดยเด็ดขาด';
+
+  @override
+  String get healthFrom => 'จากแอปสุขภาพของ Apple';
+
+  @override
+  String get healthReview => 'ตรวจสอบการออกกำลังกาย';
 }

@@ -3946,4 +3946,59 @@ class StringsPl extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Dodaj do dnia';
+
+  @override
+  String get healthSkip => 'Pomiń';
+
+  @override
+  String get healthAdded => 'Dodano do dnia';
+
+  @override
+  String get healthSkipped => 'Pominięto';
+
+  @override
+  String get healthKeep => 'Zachowaj ręczny wpis';
+
+  @override
+  String get healthSeparate => 'Policz osobno';
+
+  @override
+  String get healthConflict => 'Już uwzględniono?';
+
+  @override
+  String get healthConflictHint =>
+      'Jeśli to inny trening, policz go osobno. Twój wpis i minutnik pozostaną bez zmian.';
+
+  @override
+  String get healthManual => 'Ręczny wpis';
+
+  @override
+  String get healthReplace => 'Zastąpić trening, który pokrywa się w czasie?';
+
+  @override
+  String get healthReplaceHint =>
+      'Do sumy zostanie wliczony tylko wybrany trening.';
+
+  @override
+  String get healthShowSport => 'Pokaż „Ćwiczenia” w sekcji „Mój dzień”';
+
+  @override
+  String get healthClear => 'Wyczyść wybory dotyczące treningów';
+
+  @override
+  String get healthClearHint =>
+      'Usunąć wszystkie wybory zapisane dla tego dziennika na tym iPhonie? Dane w aplikacji Zdrowie i ręczne wpisy pozostaną bez zmian.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Na tym iPhonie w sekcji „Ćwiczenia” pojawiają się tylko potwierdzone treningi. Twoje dane zdrowotne nigdy nie są wysyłane na serwer.';
+
+  @override
+  String get healthFrom => 'Z aplikacji Zdrowie Apple';
+
+  @override
+  String get healthReview => 'Przejrzyj treningi';
 }

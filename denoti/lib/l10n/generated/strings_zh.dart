@@ -3736,4 +3736,56 @@ class StringsZh extends Strings {
 
   @override
   String get healthPilates => '普拉提';
+
+  @override
+  String get healthAdd => '添加到当天';
+
+  @override
+  String get healthSkip => '跳过';
+
+  @override
+  String get healthAdded => '已添加到当天';
+
+  @override
+  String get healthSkipped => '已跳过';
+
+  @override
+  String get healthKeep => '保留手动记录';
+
+  @override
+  String get healthSeparate => '单独计入';
+
+  @override
+  String get healthConflict => '已计入？';
+
+  @override
+  String get healthConflictHint => '如果这是另一次训练，请单独计入。你的记录和计时器将保持不变。';
+
+  @override
+  String get healthManual => '手动记录';
+
+  @override
+  String get healthReplace => '替换时间重叠的训练？';
+
+  @override
+  String get healthReplaceHint => '只有所选训练会计入总数。';
+
+  @override
+  String get healthShowSport => '在“我的一天”中显示“运动”';
+
+  @override
+  String get healthClear => '清除训练选择';
+
+  @override
+  String get healthClearHint =>
+      '要清除此 iPhone 上为这本日记保存的所有选择吗？“健康”中的记录和手动记录将保持不变。';
+
+  @override
+  String get healthWorkoutHint => '此 iPhone 上的“运动”中只会显示已确认的训练。你的健康数据绝不会发送到服务器。';
+
+  @override
+  String get healthFrom => '来自 Apple“健康”';
+
+  @override
+  String get healthReview => '查看训练';
 }

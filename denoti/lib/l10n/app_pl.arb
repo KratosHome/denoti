@@ -1215,5 +1215,22 @@
   "healthHiit": "Interwały o wysokiej intensywności",
   "healthElliptical": "Orbitrek",
   "healthRowing": "Wioślarstwo",
-  "healthPilates": "Pilates"
+  "healthPilates": "Pilates",
+  "healthAdd": "Dodaj do dnia",
+  "healthSkip": "Pomiń",
+  "healthAdded": "Dodano do dnia",
+  "healthSkipped": "Pominięto",
+  "healthKeep": "Zachowaj ręczny wpis",
+  "healthSeparate": "Policz osobno",
+  "healthConflict": "Już uwzględniono?",
+  "healthConflictHint": "Jeśli to inny trening, policz go osobno. Twój wpis i minutnik pozostaną bez zmian.",
+  "healthManual": "Ręczny wpis",
+  "healthReplace": "Zastąpić trening, który pokrywa się w czasie?",
+  "healthReplaceHint": "Do sumy zostanie wliczony tylko wybrany trening.",
+  "healthShowSport": "Pokaż „Ćwiczenia” w sekcji „Mój dzień”",
+  "healthClear": "Wyczyść wybory dotyczące treningów",
+  "healthClearHint": "Usunąć wszystkie wybory zapisane dla tego dziennika na tym iPhonie? Dane w aplikacji Zdrowie i ręczne wpisy pozostaną bez zmian.",
+  "healthWorkoutHint": "Na tym iPhonie w sekcji „Ćwiczenia” pojawiają się tylko potwierdzone treningi. Twoje dane zdrowotne nigdy nie są wysyłane na serwer.",
+  "healthFrom": "Z aplikacji Zdrowie Apple",
+  "healthReview": "Przejrzyj treningi"
 }

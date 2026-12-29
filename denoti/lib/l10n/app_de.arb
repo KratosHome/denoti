@@ -1215,5 +1215,22 @@
   "healthHiit": "Hochintensives Intervalltraining",
   "healthElliptical": "Crosstrainer",
   "healthRowing": "Rudern",
-  "healthPilates": "Pilates"
+  "healthPilates": "Pilates",
+  "healthAdd": "Zum Tag hinzufügen",
+  "healthSkip": "Überspringen",
+  "healthAdded": "Zum Tag hinzugefügt",
+  "healthSkipped": "Übersprungen",
+  "healthKeep": "Manuellen Eintrag behalten",
+  "healthSeparate": "Separat zählen",
+  "healthConflict": "Schon gezählt?",
+  "healthConflictHint": "Wenn es sich um ein anderes Training handelt, zähle es separat. Dein Eintrag und dein Timer bleiben unverändert.",
+  "healthManual": "Manueller Eintrag",
+  "healthReplace": "Das zeitlich überlappende Training ersetzen?",
+  "healthReplaceHint": "Nur das ausgewählte Training zählt zur Gesamtsumme.",
+  "healthShowSport": "„Sport“ in „Mein Tag“ anzeigen",
+  "healthClear": "Trainingsauswahl zurücksetzen",
+  "healthClearHint": "Alle für dieses Tagebuch auf diesem iPhone gespeicherten Entscheidungen löschen? Health-Daten und manuelle Einträge bleiben unverändert.",
+  "healthWorkoutHint": "Auf diesem iPhone erscheinen unter „Sport“ nur bestätigte Trainings. Deine Gesundheitsdaten werden nie an den Server gesendet.",
+  "healthFrom": "Aus Apple Health",
+  "healthReview": "Trainings prüfen"
 }

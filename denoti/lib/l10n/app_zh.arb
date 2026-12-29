@@ -1215,5 +1215,22 @@
   "healthHiit": "高强度间歇训练",
   "healthElliptical": "椭圆机",
   "healthRowing": "划船",
-  "healthPilates": "普拉提"
+  "healthPilates": "普拉提",
+  "healthAdd": "添加到当天",
+  "healthSkip": "跳过",
+  "healthAdded": "已添加到当天",
+  "healthSkipped": "已跳过",
+  "healthKeep": "保留手动记录",
+  "healthSeparate": "单独计入",
+  "healthConflict": "已计入？",
+  "healthConflictHint": "如果这是另一次训练，请单独计入。你的记录和计时器将保持不变。",
+  "healthManual": "手动记录",
+  "healthReplace": "替换时间重叠的训练？",
+  "healthReplaceHint": "只有所选训练会计入总数。",
+  "healthShowSport": "在“我的一天”中显示“运动”",
+  "healthClear": "清除训练选择",
+  "healthClearHint": "要清除此 iPhone 上为这本日记保存的所有选择吗？“健康”中的记录和手动记录将保持不变。",
+  "healthWorkoutHint": "此 iPhone 上的“运动”中只会显示已确认的训练。你的健康数据绝不会发送到服务器。",
+  "healthFrom": "来自 Apple“健康”",
+  "healthReview": "查看训练"
 }

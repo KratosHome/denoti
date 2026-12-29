@@ -1215,5 +1215,22 @@
   "healthHiit": "Intensieve intervaltraining",
   "healthElliptical": "Crosstrainer",
   "healthRowing": "Roeien",
-  "healthPilates": "Pilates"
+  "healthPilates": "Pilates",
+  "healthAdd": "Aan dag toevoegen",
+  "healthSkip": "Overslaan",
+  "healthAdded": "Aan dag toegevoegd",
+  "healthSkipped": "Overgeslagen",
+  "healthKeep": "Handmatige invoer behouden",
+  "healthSeparate": "Apart meetellen",
+  "healthConflict": "Al meegeteld?",
+  "healthConflictHint": "Als dit een andere training is, tel die dan apart mee. Je invoer en timer blijven ongewijzigd.",
+  "healthManual": "Handmatige invoer",
+  "healthReplace": "Overlappende training vervangen?",
+  "healthReplaceHint": "Alleen de geselecteerde training telt mee voor het totaal.",
+  "healthShowSport": "Toon ‘Beweging’ in ‘Mijn dag’",
+  "healthClear": "Trainingskeuzes wissen",
+  "healthClearHint": "Alle keuzes wissen die voor dit dagboek op deze iPhone zijn opgeslagen? Gegevens in Gezondheid en handmatige invoer blijven ongewijzigd.",
+  "healthWorkoutHint": "Op deze iPhone zie je alleen bevestigde trainingen in ‘Beweging’. Je gezondheidsgegevens worden nooit naar de server gestuurd.",
+  "healthFrom": "Uit Apple Gezondheid",
+  "healthReview": "Trainingen beoordelen"
 }

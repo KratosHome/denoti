@@ -636,6 +636,10 @@ private enum JournalImage {
       try execute(db, "DELETE FROM \(name)")
     }
     if local.contains("alarm_routes") { try execute(db, "DELETE FROM alarm_routes") }
+    // Invalidate local sidecars in the same transaction as the journal replacement.
+    if local.contains("local_journal_generation") {
+      try execute(db, "DELETE FROM local_journal_generation")
+    }
     // The destination's own alarm_reset_on_delete trigger journals OS cancellation requests.
     for table in (journalTables + optionalTables).reversed() where local.contains(table) {
       try execute(db, "DELETE FROM \(table)")

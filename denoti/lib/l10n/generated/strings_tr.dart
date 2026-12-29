@@ -3918,4 +3918,59 @@ class StringsTr extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Güne ekle';
+
+  @override
+  String get healthSkip => 'Atla';
+
+  @override
+  String get healthAdded => 'Güne eklendi';
+
+  @override
+  String get healthSkipped => 'Atlandı';
+
+  @override
+  String get healthKeep => 'Elle girilen kaydı koru';
+
+  @override
+  String get healthSeparate => 'Ayrı say';
+
+  @override
+  String get healthConflict => 'Zaten sayıldı mı?';
+
+  @override
+  String get healthConflictHint =>
+      'Bu farklı bir antrenmansa ayrı sayın. Kaydınız ve zamanlayıcınız değişmez.';
+
+  @override
+  String get healthManual => 'Elle girilen kayıt';
+
+  @override
+  String get healthReplace => 'Zamanı çakışan antrenman değiştirilsin mi?';
+
+  @override
+  String get healthReplaceHint =>
+      'Yalnızca seçilen antrenman toplama dahil edilir.';
+
+  @override
+  String get healthShowSport => 'Günüm’de Egzersiz’i göster';
+
+  @override
+  String get healthClear => 'Antrenman seçimlerini temizle';
+
+  @override
+  String get healthClearHint =>
+      'Bu iPhone’da bu günlük için kaydedilen tüm seçimler silinsin mi? Sağlık kayıtları ve elle girilen kayıtlar değişmez.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Bu iPhone’da Egzersiz bölümünde yalnızca onaylanan antrenmanlar görünür. Sağlık verileriniz hiçbir zaman sunucuya gönderilmez.';
+
+  @override
+  String get healthFrom => 'Apple Sağlık’tan';
+
+  @override
+  String get healthReview => 'Antrenmanları gözden geçir';
 }

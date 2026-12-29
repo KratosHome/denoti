@@ -3931,4 +3931,58 @@ class StringsHi extends Strings {
 
   @override
   String get healthPilates => 'पिलाटेस';
+
+  @override
+  String get healthAdd => 'दिन में जोड़ें';
+
+  @override
+  String get healthSkip => 'छोड़ें';
+
+  @override
+  String get healthAdded => 'दिन में जोड़ा गया';
+
+  @override
+  String get healthSkipped => 'छोड़ा गया';
+
+  @override
+  String get healthKeep => 'मैन्युअल एंट्री रखें';
+
+  @override
+  String get healthSeparate => 'अलग से गिनें';
+
+  @override
+  String get healthConflict => 'पहले ही गिना जा चुका है?';
+
+  @override
+  String get healthConflictHint =>
+      'अगर यह कोई दूसरा वर्कआउट है, तो इसे अलग से गिनें। आपकी एंट्री और टाइमर में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthManual => 'मैन्युअल एंट्री';
+
+  @override
+  String get healthReplace => 'एक ही समय पर दर्ज वर्कआउट को बदलें?';
+
+  @override
+  String get healthReplaceHint => 'कुल में सिर्फ़ चुना गया वर्कआउट गिना जाएगा।';
+
+  @override
+  String get healthShowSport => '‘मेरा दिन’ में ‘व्यायाम’ दिखाएँ';
+
+  @override
+  String get healthClear => 'वर्कआउट के चुनाव मिटाएँ';
+
+  @override
+  String get healthClearHint =>
+      'इस iPhone पर इस जर्नल के लिए सेव किए गए सभी चुनाव मिटाएँ? हेल्थ के रिकॉर्ड और मैन्युअल एंट्री में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthWorkoutHint =>
+      'इस iPhone पर ‘व्यायाम’ में सिर्फ़ वे वर्कआउट दिखते हैं जिनकी आपने पुष्टि की है। आपकी सेहत से जुड़ा डेटा कभी भी सर्वर पर नहीं भेजा जाता।';
+
+  @override
+  String get healthFrom => 'Apple Health से';
+
+  @override
+  String get healthReview => 'वर्कआउट की समीक्षा करें';
 }

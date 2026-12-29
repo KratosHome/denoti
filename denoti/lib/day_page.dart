@@ -40,6 +40,7 @@ class DayPage extends StatefulWidget {
     this.onGoals,
     this.onGoalsChanged,
     this.onOpenTask,
+    this.sportWorkouts,
     required this.store,
     required this.today,
     required this.selected,
@@ -55,6 +56,7 @@ class DayPage extends StatefulWidget {
   final DateTime today, selected;
   final ValueChanged<DateTime> onSelect;
   final ValueChanged<PlanOccurrence>? onOpenTask;
+  final Widget Function(AreaEntry? Function() readEntry)? sportWorkouts;
   final VoidCallback onProgressChanged, onAreasChanged;
   final int areaRevision, goalRevision;
   final VoidCallback? onGoals, onGoalsChanged;
@@ -1086,6 +1088,12 @@ class _DayPageState extends State<DayPage> {
                 : AreaCard(
                     day: _day,
                     store: widget.store,
+                    sportWorkouts: area.id == 'sport'
+                        ? widget.sportWorkouts?.call(
+                            () =>
+                                (_drafts[date] ?? _saved[date])?.areas['sport'],
+                          )
+                        : null,
                     initialWork: initialWork,
                     tasks: ValueListenableBuilder(
                       valueListenable: widget.store.workRevision,

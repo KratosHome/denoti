@@ -1215,5 +1215,22 @@
   "healthHiit": "Intervalos de alta intensidad",
   "healthElliptical": "Elíptica",
   "healthRowing": "Remo",
-  "healthPilates": "Pilates"
+  "healthPilates": "Pilates",
+  "healthAdd": "Añadir al día",
+  "healthSkip": "Omitir",
+  "healthAdded": "Añadido al día",
+  "healthSkipped": "Omitido",
+  "healthKeep": "Conservar el registro manual",
+  "healthSeparate": "Contar por separado",
+  "healthConflict": "¿Ya se ha contado?",
+  "healthConflictHint": "Si es otro entrenamiento, cuéntalo por separado. Tu registro y el temporizador no cambiarán.",
+  "healthManual": "Registro manual",
+  "healthReplace": "¿Reemplazar el entrenamiento que coincide en el tiempo?",
+  "healthReplaceHint": "Solo se incluirá en el total el entrenamiento seleccionado.",
+  "healthShowSport": "Mostrar «Ejercicio» en «Mi día»",
+  "healthClear": "Borrar las selecciones de entrenamientos",
+  "healthClearHint": "¿Borrar todas las selecciones guardadas para este diario en este iPhone? Los datos de Salud y los registros manuales no cambiarán.",
+  "healthWorkoutHint": "En este iPhone, solo aparecen en «Ejercicio» los entrenamientos confirmados. Tus datos de salud nunca se envían al servidor.",
+  "healthFrom": "De Salud de Apple",
+  "healthReview": "Revisar entrenamientos"
 }

@@ -1436,5 +1436,22 @@
   "healthHiit": "High-intensity intervals",
   "healthElliptical": "Elliptical",
   "healthRowing": "Rowing",
-  "healthPilates": "Pilates"
+  "healthPilates": "Pilates",
+  "healthAdd": "Add to day",
+  "healthSkip": "Skip",
+  "healthAdded": "Added to day",
+  "healthSkipped": "Skipped",
+  "healthKeep": "Keep manual entry",
+  "healthSeparate": "Count separately",
+  "healthConflict": "Already counted?",
+  "healthConflictHint": "If this is a different workout, count it separately. Your entry and timer will stay unchanged.",
+  "healthManual": "Manual entry",
+  "healthReplace": "Replace the overlapping workout?",
+  "healthReplaceHint": "Only the selected workout will count in the total.",
+  "healthShowSport": "Show Exercise in My day",
+  "healthClear": "Clear workout choices",
+  "healthClearHint": "Remove all saved choices for this journal on this iPhone? Health records and manual entries will stay unchanged.",
+  "healthWorkoutHint": "Only confirmed workouts appear in Exercise on this iPhone. Your health data is never sent to the server.",
+  "healthFrom": "From Apple Health",
+  "healthReview": "Review workouts"
 }

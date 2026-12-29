@@ -3782,4 +3782,57 @@ class StringsKo extends Strings {
 
   @override
   String get healthPilates => '필라테스';
+
+  @override
+  String get healthAdd => '이날에 추가';
+
+  @override
+  String get healthSkip => '건너뛰기';
+
+  @override
+  String get healthAdded => '이날에 추가됨';
+
+  @override
+  String get healthSkipped => '건너뜀';
+
+  @override
+  String get healthKeep => '직접 입력한 기록 유지';
+
+  @override
+  String get healthSeparate => '별도로 합산';
+
+  @override
+  String get healthConflict => '이미 합산된 운동인가요?';
+
+  @override
+  String get healthConflictHint => '다른 운동이라면 별도로 합산하세요. 기존 기록과 타이머는 그대로 유지됩니다.';
+
+  @override
+  String get healthManual => '직접 입력한 기록';
+
+  @override
+  String get healthReplace => '시간이 겹치는 운동을 대체할까요?';
+
+  @override
+  String get healthReplaceHint => '선택한 운동만 합계에 포함됩니다.';
+
+  @override
+  String get healthShowSport => '‘나의 하루’에 ‘운동’ 표시';
+
+  @override
+  String get healthClear => '운동 선택 내역 지우기';
+
+  @override
+  String get healthClearHint =>
+      '이 iPhone에 저장된 이 일지의 선택 내역을 모두 지울까요? 건강 앱 기록과 직접 입력한 기록은 그대로 유지됩니다.';
+
+  @override
+  String get healthWorkoutHint =>
+      '이 iPhone의 ‘운동’에는 확인한 운동만 표시됩니다. 건강 데이터는 서버로 전송되지 않습니다.';
+
+  @override
+  String get healthFrom => 'Apple 건강 앱에서 가져옴';
+
+  @override
+  String get healthReview => '운동 검토';
 }

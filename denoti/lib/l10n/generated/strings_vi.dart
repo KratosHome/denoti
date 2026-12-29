@@ -3933,4 +3933,58 @@ class StringsVi extends Strings {
 
   @override
   String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Thêm vào ngày';
+
+  @override
+  String get healthSkip => 'Bỏ qua';
+
+  @override
+  String get healthAdded => 'Đã thêm vào ngày';
+
+  @override
+  String get healthSkipped => 'Đã bỏ qua';
+
+  @override
+  String get healthKeep => 'Giữ mục nhập thủ công';
+
+  @override
+  String get healthSeparate => 'Tính riêng';
+
+  @override
+  String get healthConflict => 'Đã tính rồi?';
+
+  @override
+  String get healthConflictHint =>
+      'Nếu đây là buổi tập khác, hãy tính riêng. Mục bạn đã nhập và bộ hẹn giờ sẽ không thay đổi.';
+
+  @override
+  String get healthManual => 'Mục nhập thủ công';
+
+  @override
+  String get healthReplace => 'Thay thế buổi tập trùng giờ?';
+
+  @override
+  String get healthReplaceHint => 'Chỉ buổi tập đã chọn được tính vào tổng.';
+
+  @override
+  String get healthShowSport => 'Hiển thị “Tập thể dục” trong “Ngày của tôi”';
+
+  @override
+  String get healthClear => 'Xóa lựa chọn buổi tập';
+
+  @override
+  String get healthClearHint =>
+      'Xóa tất cả lựa chọn đã lưu cho nhật ký này trên iPhone này? Dữ liệu trong ứng dụng Sức khỏe và các mục nhập thủ công sẽ không thay đổi.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Trên iPhone này, chỉ các buổi tập đã xác nhận mới xuất hiện trong “Tập thể dục”. Dữ liệu sức khỏe của bạn không bao giờ được gửi đến máy chủ.';
+
+  @override
+  String get healthFrom => 'Từ ứng dụng Sức khỏe của Apple';
+
+  @override
+  String get healthReview => 'Xem lại các buổi tập';
 }

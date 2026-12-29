@@ -50,6 +50,98 @@ struct HealthAccessTests {
     #expect(predicate(-1) == nil)
     #expect(predicate(48) == nil)
   }
+
+  @Test func savedWorkoutsRequireBothIDsAndABoundedWindow() {
+    var args: [String: Any] = ["type": "workouts", "startMs": Int64(0), "endMs": Int64(86_400_000)]
+    #expect(HealthAccess.readPredicate(args) == nil)
+    args["ids"] = [String]()
+    #expect(HealthAccess.readPredicate(args) == nil)
+    args["ids"] = [UUID().uuidString, "invalid"]
+    #expect(HealthAccess.readPredicate(args) == nil)
+    args["ids"] = [UUID().uuidString]
+    let query = HealthAccess.readPredicate(args) as? NSCompoundPredicate
+    #expect(query?.compoundPredicateType == .and)
+    #expect(query?.subpredicates.count == 2)
+    args["endMs"] = Int64(48 * 3_600_000)
+    #expect(HealthAccess.readPredicate(args) == nil)
+    args["endMs"] = Int64(86_400_000)
+    args["type"] = "sleep"
+    #expect(HealthAccess.readPredicate(args) == nil)
+    args.removeValue(forKey: "ids")
+    #expect(HealthAccess.readPredicate(args) != nil)
+  }
+}
+
+struct WorkoutChoiceTests {
+  private let first = String(repeating: "a", count: 64)
+  private let second = String(repeating: "b", count: 64)
+  private let day = "2026-12-29"
+
+  private func withStore(_ body: (WorkoutChoiceStore) throws -> Void) throws {
+    let files = FileManager.default
+    let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try files.createDirectory(at: directory, withIntermediateDirectories: false)
+    defer { try? files.removeItem(at: directory) }
+    try body(WorkoutChoiceStore(directory: directory))
+  }
+
+  @Test func choicesAreReplacedPerDayAndClearedPerScope() throws {
+    try withStore { store in
+      let id = UUID().uuidString
+      let next = "2026-12-30"
+      func read(_ scope: String, _ date: String) throws -> [String: String]? {
+        try store.perform("readWorkoutChoices", ["scope": scope, "day": date])
+      }
+      func write(_ scope: String, _ date: String, _ choices: [String: String]) throws {
+        _ = try store.perform("writeWorkoutChoices", ["scope": scope, "day": date, "choices": choices])
+      }
+      #expect(try read(first, day) == [:])
+      try write(first, day, [id: "skipped"])
+      try write(first, day, [id: "accepted"])
+      try write(first, next, [id: "skipped"])
+      try write(second, day, [id: "skipped"])
+      #expect(try read(first, day) == [id.lowercased(): "accepted"])
+      let file = store.directory.appendingPathComponent("WorkoutChoices/\(first)/\(day).plist")
+      let flags = try file.resourceValues(forKeys: [.isExcludedFromBackupKey])
+      #expect(flags.isExcludedFromBackup == true)
+      #if !targetEnvironment(simulator)
+      let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
+      #expect(attributes[.protectionKey] as? FileProtectionType == .complete)
+      #endif
+      try write(first, day, [:])
+      #expect(try read(first, day) == [:])
+      #expect(try read(first, next) == [id.lowercased(): "skipped"])
+      _ = try store.perform("clearWorkoutChoices", ["scope": first])
+      #expect(try read(first, next) == [:])
+      #expect(try read(second, day) == [id.lowercased(): "skipped"])
+    }
+  }
+
+  @Test func rejectsPathsUnknownChoicesAndLinkedDirectories() throws {
+    try withStore { store in
+      let id = UUID().uuidString
+      for scope in ["../", first.uppercased(), String(first.dropLast())] {
+        #expect(throws: WorkoutChoiceStore.Failure.self) {
+          try store.perform("clearWorkoutChoices", ["scope": scope])
+        }
+      }
+      for invalidDay in ["2026-02-29", "../outside", "2026-12-1"] {
+        #expect(throws: WorkoutChoiceStore.Failure.self) {
+          try store.perform("readWorkoutChoices", ["scope": first, "day": invalidDay])
+        }
+      }
+      for choices in [["not-an-id": "accepted"], [id: "unknown"]] {
+        #expect(throws: WorkoutChoiceStore.Failure.self) {
+          try store.perform("writeWorkoutChoices", ["scope": first, "day": day, "choices": choices])
+        }
+      }
+      let link = store.directory.appendingPathComponent("WorkoutChoices")
+      try FileManager.default.createSymbolicLink(at: link, withDestinationURL: store.directory)
+      #expect(throws: WorkoutChoiceStore.Failure.self) {
+        try store.perform("writeWorkoutChoices", ["scope": first, "day": day, "choices": [id: "accepted"]])
+      }
+    }
+  }
 }
 
 struct JournalCoverTests {

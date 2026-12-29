@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../health/health_access.dart';
 import '../health/workout_import.dart';
+import '../health/workout_journal.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'tabs.dart';
@@ -30,6 +31,7 @@ import 'timer_activity.dart';
 import 'tracker_settings.dart';
 
 part 'health_settings.dart';
+part 'sport_workouts.dart';
 
 TextStyle _rowTitle(BuildContext context) => TextStyle(
   fontSize: 16,
@@ -320,10 +322,11 @@ class _SettingsPageState extends State<SettingsPage> {
                         color: context.palette.pink,
                         title: s.healthTitle,
                         detail: Text('${s.sleep} · ${s.healthWorkouts}'),
-                        onTap: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(
-                            builder: (_) => const _HealthSettings(),
-                          ),
+                        onTap: () => _openHealth(
+                          context,
+                          widget.store,
+                          widget.account,
+                          widget.onAreasChanged,
                         ),
                       ),
                     ],

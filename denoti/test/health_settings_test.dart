@@ -53,6 +53,7 @@ void main() {
   late MockStreamHandlerEventSink changes;
   late int watchId;
   late List<Object>? initial;
+  final decisions = <String, String>{};
   int stopped = 0;
 
   void update({
@@ -64,17 +65,36 @@ void main() {
 
   setUp(() {
     calls.clear();
+    decisions.clear();
     stopped = 0;
     initial = [run];
     JournalClock.debugNow = day.add(const Duration(hours: 14));
     store = JournalStore.memory()
       ..setLanguage('uk')
       ..markStarted();
-    respond = (call) async => switch (call.method) {
-      'isAvailable' => true,
-      'requestAccess' => null,
-      'readSamples' => [sleep],
-      _ => throw StateError('Unexpected operation'),
+    respond = (call) async {
+      switch (call.method) {
+        case 'isAvailable':
+          return true;
+        case 'requestAccess':
+          return null;
+        case 'readSamples':
+          return call.arguments['type'] == 'sleep' ? [sleep] : initial;
+        case 'readWorkoutChoices':
+          return {...decisions};
+        case 'writeWorkoutChoices':
+          decisions
+            ..clear()
+            ..addAll(
+              Map<String, String>.from(call.arguments['choices'] as Map),
+            );
+          return null;
+        case 'clearWorkoutChoices':
+          decisions.clear();
+          return null;
+        default:
+          throw StateError('Unexpected operation');
+      }
     };
     messenger.setMockMethodCallHandler(HealthAccess.channel, (call) async {
       calls.add(call);
@@ -369,6 +389,164 @@ void main() {
     expect(stopped, 1);
     expect(store.readDraft(day), isNull);
   }, variant: ios);
+
+  testWidgets(
+    'Sport adds a local total without changing manual time or timer',
+    (t) async {
+      const manual = {
+        'sport': AreaEntry(
+          scale: AreaScale.faces,
+          rating: 4,
+          note: 'Keep',
+          duration: 20,
+        ),
+      };
+      final target = WorkTarget.area('sport', day);
+      store
+        ..saveDay(day, (mood: 4, note: 'Manual'), manual)
+        ..startWorkTimer(target, now: day.add(const Duration(hours: 8)))
+        ..pauseWorkTimer(
+          target,
+          now: day.add(const Duration(hours: 8, minutes: 10)),
+        );
+      await open(t, scale: 1.5, theme: AppTheme.porcelain);
+      await t.choose(find.byTooltip(s.back));
+      await t.choose(_key('tab-0'));
+      await t.choose(_key('sport-health'));
+      expect(_key('health-date'), findsNothing);
+      expect(_key('health-sleep'), findsNothing);
+      expect(calls.where((c) => c.method == 'requestAccess'), isEmpty);
+      await t.choose(_key('health-read'));
+      await t.choose(_key('health-add-0'));
+      expect(find.text(s.healthConflict), findsOneWidget);
+      expect(find.text('${s.healthManual} · 20 хв'), findsOneWidget);
+      expect(find.text('${s.workTimer} · 10 хв'), findsOneWidget);
+      expect(decisions, isEmpty);
+      await t.choose(_key('health-confirm-0'));
+      expect(decisions, {'a': 'accepted'});
+      expect(find.text(s.healthAdded), findsOneWidget);
+      await t.choose(find.byTooltip(s.back));
+      expect(find.text('${s.healthFrom} · 40 хв'), findsOneWidget);
+      expect(find.text('Разом · 1 год'), findsOneWidget);
+      expect(calls.last.arguments['ids'], ['a']);
+      expect(store.readAreasBetween(day, day)[day], manual);
+      expect(store.workTimer(target)?.accumulated, const Duration(minutes: 10));
+      expect(store.readDraft(day), isNull);
+      await t.choose(_key('sport-health'));
+      await t.choose(_key('health-read'));
+      expect(_key('health-add-0'), findsNothing);
+      await t.choose(_key('health-undo-0'));
+      await t.choose(find.byTooltip(s.back));
+      expect(find.textContaining('Example Watch'), findsNothing);
+      expect(decisions, isEmpty);
+      expect(store.readAreasBetween(day, day)[day], manual);
+      expect(t.takeException(), isNull);
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'keep manual remembers the decision and keeps an invalid draft intact',
+    (t) async {
+      const draft = DaySnapshot(
+        entry: (mood: null, note: 'Draft'),
+        areas: {
+          'sport': AreaEntry(
+            scale: AreaScale.faces,
+            duration: 1441,
+            note: 'Preserve',
+          ),
+        },
+      );
+      store.writeDraft(day, draft);
+      await open(t);
+      await t.choose(_key('health-workouts'));
+      await t.choose(_key('health-read'));
+      await t.choose(_key('health-add-0'));
+      await t.choose(_key('health-keep-0'));
+      expect(decisions, {'a': 'skipped'});
+      await t.choose(_key('health-read'));
+      expect(find.textContaining('Example Watch'), findsNothing);
+      expect(_key('health-skipped'), findsOneWidget);
+      await t.choose(_key('health-clear'));
+      expect(decisions, isNotEmpty);
+      await t.choose(_key('health-clear-confirm'));
+      expect(decisions, isEmpty);
+      expect(store.readDraft(day)?.sameJournalAs(draft), isTrue);
+      expect(store.readAreasBetween(day, day), isEmpty);
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'a hidden Sport area and replacing a duplicate both require a choice',
+    (t) async {
+      store.removeArea('sport');
+      initial = [
+        run,
+        {...run, 'uuid': 'b', 'source': 'second', 'sourceName': 'Second'},
+      ];
+      await open(t);
+      await t.choose(_key('health-workouts'));
+      await t.choose(_key('health-read'));
+      expect(_key('health-add-0'), findsNothing);
+      expect(store.listAreas().any((a) => a.id == 'sport'), isFalse);
+      await t.choose(_key('health-show-sport'));
+      expect(
+        store.listAreas().any((a) => a.id == 'sport' && a.visible),
+        isTrue,
+      );
+      await t.choose(_key('health-add-0'));
+      expect(decisions, {'a': 'accepted', 'b': 'skipped'});
+      expect(find.text(s.healthOverlap), findsNothing);
+      await t.choose(_key('health-skipped'));
+      await t.choose(_key('health-add-1'));
+      expect(find.text(s.healthReplace), findsOneWidget);
+      expect(decisions['a'], 'accepted');
+      await t.choose(_key('health-confirm-1'));
+      expect(decisions, {'a': 'skipped', 'b': 'accepted'});
+      expect(find.text(s.healthAdded), findsOneWidget);
+      expect(store.readDraft(day), isNull);
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'a removed workout cancels pending confirmation and failed saves can retry',
+    (t) async {
+      store.saveDay(
+        day,
+        (mood: null, note: ''),
+        const {'sport': AreaEntry(scale: AreaScale.faces, walk: true)},
+      );
+      await open(t);
+      await t.choose(_key('health-workouts'));
+      await t.choose(_key('health-read'));
+      await t.choose(_key('health-add-0'));
+      expect(_key('health-confirm-0'), findsOneWidget);
+      update(deleted: ['a']);
+      await t.pumpAndSettle();
+      expect(_key('health-confirm-0'), findsNothing);
+      expect(decisions, isEmpty);
+      update(added: [run]);
+      await t.pumpAndSettle();
+      final normal = respond;
+      respond = (call) async {
+        if (call.method == 'writeWorkoutChoices') {
+          throw PlatformException(code: 'failed', message: 'secret');
+        }
+        return normal(call);
+      };
+      await t.choose(_key('health-skip-0'));
+      expect(find.text(s.saveError), findsOneWidget);
+      expect(find.textContaining('secret'), findsNothing);
+      expect(decisions, isEmpty);
+      respond = normal;
+      await t.choose(_key('health-skip-0'));
+      expect(decisions, {'a': 'skipped'});
+    },
+    variant: ios,
+  );
 
   testWidgets('backgrounding stops workouts and discards late events', (
     t,

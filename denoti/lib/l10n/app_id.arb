@@ -1215,5 +1215,22 @@
   "healthHiit": "Interval intensitas tinggi",
   "healthElliptical": "Eliptikal",
   "healthRowing": "Mendayung",
-  "healthPilates": "Pilates"
+  "healthPilates": "Pilates",
+  "healthAdd": "Tambahkan ke hari tersebut",
+  "healthSkip": "Lewati",
+  "healthAdded": "Ditambahkan ke hari tersebut",
+  "healthSkipped": "Dilewati",
+  "healthKeep": "Pertahankan entri manual",
+  "healthSeparate": "Hitung terpisah",
+  "healthConflict": "Sudah dihitung?",
+  "healthConflictHint": "Jika ini latihan yang berbeda, hitung secara terpisah. Entri dan pengatur waktu Anda tidak akan berubah.",
+  "healthManual": "Entri manual",
+  "healthReplace": "Ganti latihan yang waktunya tumpang tindih?",
+  "healthReplaceHint": "Hanya latihan yang dipilih yang akan dihitung dalam total.",
+  "healthShowSport": "Tampilkan Olahraga di Hari Saya",
+  "healthClear": "Hapus pilihan latihan",
+  "healthClearHint": "Hapus semua pilihan yang disimpan untuk jurnal ini di iPhone ini? Catatan Kesehatan dan entri manual tidak akan berubah.",
+  "healthWorkoutHint": "Hanya latihan yang dikonfirmasi yang muncul di Olahraga di iPhone ini. Data kesehatan Anda tidak pernah dikirim ke server.",
+  "healthFrom": "Dari Apple Health",
+  "healthReview": "Tinjau latihan"
 }

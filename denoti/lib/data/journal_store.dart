@@ -65,6 +65,34 @@ class JournalStore {
     : _analytics = _AnalyticsConsent(supportDirectory);
 
   final Directory? supportDirectory;
+
+  // Identifies this installation's current journal, including after an in-place
+  // restore. Only a random namespace belongs here, never private sidecar data.
+  String? localJournalGeneration({bool create = false}) {
+    if (create) {
+      _transaction(() {
+        _db.execute('''
+          CREATE TABLE IF NOT EXISTS local_journal_generation(
+            id INTEGER PRIMARY KEY CHECK (id = 1), generation TEXT NOT NULL
+          );
+          INSERT OR IGNORE INTO local_journal_generation VALUES (1, lower(hex(randomblob(16))));
+        ''');
+      });
+    } else if (_db
+        .select(
+          "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='local_journal_generation'",
+        )
+        .isEmpty) {
+      return null;
+    }
+    return _db
+            .select(
+              'SELECT generation FROM local_journal_generation WHERE id=1',
+            )
+            .firstOrNull?['generation']
+        as String?;
+  }
+
   final _AnalyticsConsent _analytics;
   ValueListenable<String?> get analyticsRecipient => _analytics.recipient;
   bool analyticsEnabled(Uri origin) =>

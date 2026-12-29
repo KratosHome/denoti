@@ -131,6 +131,15 @@
 
 | ID | Код | Дія | Що зняти | Тест |
 | --- | --- | --- | --- | --- |
+| `folder-editor` | `ui/note_folder_actions:showDialog` | Створити папку або змінити її назву й колір | Поле назви, палітра, поточний колір, збереження | `notes_library` |
+| `folder-menu` | `ui/note_folder_actions:PopupMenuButton` | Відкрити меню папки | Назва, переміщення, видалення | `notes_library` |
+| `folder-delete` | `ui/note_folder_actions:showDialog` | Видалити папку | Підтвердження та скасування | `notes_library` |
+| `folder-destination` | `ui/note_folder_actions:showModalBottomSheet` | Перемістити нотатку або папку | Дерево папок, пошук, створення папки | `notes_library` |
+| `notes-sort` | `ui/note_folder_actions:PopupMenuButton` | Вибрати порядок відображення нотаток | Ручний порядок, режими сортування й поточний вибір | `notes_library` |
+| `note-day-filter` | `ui/notes_dates:PopupMenuButton` | Вкладка дня у нотатках → сфера | Назва сфери, поточний вибір, контраст | `notes_dates` |
+| `note-calendar` | `ui/notes_dates:showDialog+showModalBottomSheet` | Відкрити календар нотаток на Mac або iPhone | Місяць, вибір року, точки записів, поточна дата | `notes_dates` |
+| `note-archive` | `ui/notes_archive:#NotesArchive` | Переглянути нотатки за датами | Дерево дат, лічильники, бічна панель на Mac | `notes_dates` |
+| `note-source` | `ui/note_source_editor:showDialog` | Редагувати текст дня через нотатки | Дата, текст, скасування і збереження | `note_source_flow` |
 | `note-search` | `ui/notes_page:#_search` | Знайти нотатку й очистити рядок пошуку | Збіги, немає результатів, фокус, перехід назад | `notes_flow` |
 | `note-menu` | `ui/notes_page:PopupMenuButton` | Меню нотатки у списку та всередині фільтра | Закріпити, експорт, відв’язати, видалити, недоступні команди | `notes_flow` |
 | `note-delete` | `ui/notes_page:showDialog` | Видалити нотатку | Підтвердження, скасування, відновлення з повідомлення | `notes_flow` |

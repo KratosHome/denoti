@@ -87,6 +87,7 @@ Future<void> captureEditorScenes(WidgetTester t, CaptureScene capture) async {
   await t.openScene('plans-tasks');
 
   await t.openScene('tab-2');
+  await t.openScene('notes-tab-all');
   await t.openScene('note-menu-1');
   await capture('note-menu', 'existing');
   await t.closeScene();

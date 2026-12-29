@@ -384,11 +384,24 @@ class _Cards extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Ink.image(
-                image: AssetImage(p.headerAsset),
-                onImageError: (_, _) {},
+              SizedBox(
                 height: 78,
-                fit: BoxFit.cover,
+                child: LayoutBuilder(
+                  builder: (context, bounds) {
+                    // Cover the 78px strip and reuse cache keys on window resize.
+                    final width = bounds.maxWidth.clamp(204.0, 512.0);
+                    final pixels =
+                        width * MediaQuery.devicePixelRatioOf(context);
+                    return Ink.image(
+                      image: ResizeImage(
+                        AssetImage(p.headerAsset),
+                        width: ((pixels / 64).ceil() * 64).clamp(256, 768),
+                      ),
+                      onImageError: (_, _) {},
+                      fit: BoxFit.cover,
+                    );
+                  },
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 6, 12, 9),

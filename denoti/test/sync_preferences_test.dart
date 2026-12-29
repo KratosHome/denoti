@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:denoti/data/holiday_calendar.dart';
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/data/preference_values.dart';
 import 'package:denoti/day_page.dart';
@@ -8,10 +9,12 @@ import 'package:denoti/main.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_record.dart';
 import 'package:denoti/ui/app_theme.dart';
+import 'package:denoti/ui/holiday_palettes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'journal_test_client.dart';
+import 'support/holiday_examples.dart';
 
 void main() {
   late JournalTestClient mac, phone;
@@ -41,6 +44,60 @@ void main() {
       );
     },
   );
+
+  for (final fromMac in [true, false]) {
+    test(
+      '${fromMac ? "Mac to phone" : "Phone to Mac"} shares choices and resolves every holiday locally',
+      () async {
+        final (sender, receiver) = fromMac ? (mac, phone) : (phone, mac);
+        mac.holidayPreferences = phone.holidayPreferences = true;
+        await enable();
+        final installed = holidayPalettes.keys.toSet();
+        final themes = AppTheme.values;
+        for (final (i, entry) in holidayExamples.entries.indexed) {
+          final (:date, :region) = entry.value;
+          final base = themes[i % themes.length].name;
+          sender.store
+            ..setThemeKey(base)
+            ..setHolidayCalendarRegion(region)
+            ..setHolidayThemesEnabled(true);
+          await sender.sync.prepare();
+          expect(
+            sender.records.map((r) => r.values()),
+            unorderedEquals([
+              {'key': 'theme', 'value': base},
+              {'key': 'holidayRegion', 'value': region},
+              {'key': 'holidayEnabled', 'value': '1'},
+            ]),
+            reason: entry.key.name,
+          );
+          await sender.send(receiver);
+          final calendar = HolidayCalendar(
+            available: installed,
+            region: receiver.store.holidayCalendarRegion,
+          );
+          expect(receiver.store.holidayThemesEnabled, isTrue);
+          expect(calendar.resolve(date).active, entry.key);
+          expect(receiver.store.themeKey, base);
+          receiver.store
+            ..setHolidayCalendarRegion(null)
+            ..setHolidayThemesEnabled(false);
+          await receiver.send(sender);
+          expect(sender.store.holidayPreferences, (
+            enabled: false,
+            region: null,
+            hasRegion: true,
+          ));
+          expect(sender.store.themeKey, base);
+        }
+        for (final client in [mac, phone]) {
+          expect(client.sync.conflicts, isEmpty);
+          await client.sync.prepare();
+          expect(client.records, isEmpty);
+        }
+      },
+    );
+  }
 
   test(
     'A clean journal receives the theme and language without sending defaults',

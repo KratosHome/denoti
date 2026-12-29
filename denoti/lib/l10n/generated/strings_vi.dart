@@ -1974,7 +1974,7 @@ class StringsVi extends Strings {
   String get holidayDragonBoat => 'Tết Đoan Ngọ';
 
   @override
-  String get holidayMidAutumn => 'Tết Trung thu';
+  String get holidayMidAutumn => 'Tết Trung thu (Trung Quốc)';
 
   @override
   String get holidayChuseok => 'Chuseok';

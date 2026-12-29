@@ -48,6 +48,9 @@ class _Client {
       supportsRelationships: (_) => true,
       supportsPreferences: (_) => true,
       supportsHolidayPreferences: (_) => true,
+      supportsNoteFolders: (_) => true,
+      supportsNoteSort: (_) => true,
+      supportsNoteFolderColors: (_) => true,
       supportsAttachments: (_) => true,
       peerCategories: (_) => remote,
       seal: (_, op, bytes) async {
@@ -568,6 +571,69 @@ void main() {
       expect(mac.sync.pendingCount, 0);
       mac.sync.setCategories(_all);
       await mac.send();
+      expect(phone.store.holidayPreferences, (
+        enabled: false,
+        region: null,
+        hasRegion: true,
+      ));
+      expect(phone.sync.conflicts, isEmpty);
+    },
+  );
+
+  test(
+    'Folder colors and sorting stay separate from theme and calendar consent',
+    () async {
+      mac.store.setSyncCategories({SyncCategory.preferences});
+      mac.store.createNoteFolder('Work', color: 1);
+      mac.store
+        ..setNoteSort('all', NoteSort.name)
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('GB-WLS')
+        ..setHolidayThemesEnabled(true);
+      await enable();
+      expect(
+        dataKinds(),
+        unorderedEquals([
+          'preference',
+          'holidayPreference',
+          'holidayPreference',
+        ]),
+      );
+      await mac.send();
+      expect(phone.store.themeKey, 'matcha');
+      expect(phone.store.holidayPreferences, mac.store.holidayPreferences);
+      expect(phone.store.noteFolders(), isEmpty);
+      expect(phone.store.noteSortPreferences(), isEmpty);
+
+      mac.sync.setCategories(_all.difference({SyncCategory.preferences}));
+      mac.store
+        ..setThemeKey('orbit')
+        ..setHolidayCalendarRegion(null)
+        ..setHolidayThemesEnabled(false);
+      await mac.sync.prepare();
+      expect(
+        dataKinds(),
+        unorderedEquals(['noteFolder', 'noteSort', 'noteFolderColor']),
+      );
+      await mac.send();
+      expect(phone.store.noteFolders().single.color, 1);
+      expect(phone.store.noteSortPreferences()['all']?.sort, NoteSort.name);
+      expect(phone.store.themeKey, 'matcha');
+      expect(phone.store.holidayCalendarRegion, 'GB-WLS');
+      expect(phone.store.holidayThemesEnabled, isTrue);
+
+      mac.sync.setCategories(_all);
+      await mac.sync.prepare();
+      expect(
+        dataKinds(),
+        unorderedEquals([
+          'preference',
+          'holidayPreference',
+          'holidayPreference',
+        ]),
+      );
+      await mac.send();
+      expect(phone.store.themeKey, 'orbit');
       expect(phone.store.holidayPreferences, (
         enabled: false,
         region: null,

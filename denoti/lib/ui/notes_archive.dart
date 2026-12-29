@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
+import 'journal_clock.dart';
 import 'notes_dates.dart';
 
 /// A view over calendar links. Browsing it never changes a note's folder.
@@ -233,7 +234,7 @@ class _NotesArchiveState extends State<NotesArchive> {
     final s = Strings.of(context);
     final local = MaterialLocalizations.of(context);
     final selected = DateUtils.isSameDay(widget.day, date);
-    final today = DateUtils.isSameDay(DateTime.now(), date);
+    final today = DateUtils.isSameDay(JournalClock.now(), date);
     final title = toBeginningOfSentenceCase(
       weekday.format(date).replaceAll('ʼ', '’'),
       s.localeName,

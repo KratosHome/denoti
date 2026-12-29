@@ -187,7 +187,19 @@ void main() {
         await tap('holiday-browse');
         expect(find.text(title), findsOneWidget);
         expect(find.text('Різдво'), findsOneWidget);
-        await tap('holiday-preview-${holiday.name}');
+        final preview = 'holiday-preview-${holiday.name}';
+        final ink = t.widget<Ink>(
+          find.descendant(of: _key(preview), matching: find.byType(Ink)),
+        );
+        final image = (ink.decoration! as BoxDecoration).image!.image;
+        expect(image, isA<ResizeImage>());
+        final thumbnail = image as ResizeImage;
+        expect(thumbnail.width, lessThanOrEqualTo(256));
+        expect(
+          thumbnail.imageProvider,
+          AssetImage(holidayPalettes[holiday]!.headerAsset),
+        );
+        await tap(preview);
         expect(palette(), same(holidayPalettes[holiday]));
         expect(store.holidayThemesEnabled, isTrue);
         expect(store.themeKey, 'matcha');
@@ -355,13 +367,15 @@ void main() {
     () async {
       for (final locale in Strings.supportedLocales) {
         final s = await Strings.delegate.load(locale);
-        final labels = {for (final h in holidayPalettes.keys) h.label(s)};
+        final labels = {
+          for (final h in holidayPalettes.keys) h.label(s).trim().toLowerCase(),
+        };
         expect(
           labels,
           hasLength(holidayPalettes.length),
           reason: locale.toString(),
         );
-        expect(labels, isNot(contains(s.holidayCatalog)));
+        expect(labels, isNot(contains(s.holidayCatalog.trim().toLowerCase())));
         expect(labels, isNot(contains('')));
       }
     },

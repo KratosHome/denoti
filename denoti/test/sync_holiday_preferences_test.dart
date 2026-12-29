@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_record.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -176,6 +177,64 @@ void main() {
     },
   );
 
+  test('A notes-capable peer gains holidays without replaying folders or sort settings', () async {
+    for (final client in [mac, phone]) {
+      client
+        ..noteFolders = true
+        ..noteSort = true
+        ..noteFolderColors = true;
+    }
+    mac.holidayPreferences = false;
+    mac.store.createNoteFolder('Work', color: 2);
+    mac.store
+      ..setNoteSort('all', NoteSort.oldest)
+      ..setThemeKey('matcha')
+      ..setHolidayThemesEnabled(true)
+      ..setHolidayCalendarRegion('GB-WLS');
+    await enable();
+    expect(
+      mac.records.map((r) => r.kind),
+      unorderedEquals([
+        'preference',
+        'noteFolder',
+        'noteSort',
+        'noteFolderColor',
+      ]),
+    );
+    await mac.send(phone);
+    expect(phone.store.themeKey, 'matcha');
+    expect(phone.store.holidayThemesEnabled, isNull);
+    expect(phone.store.hasHolidayCalendarRegion, isFalse);
+    expect(phone.store.noteFolders().single.color, 2);
+    expect(phone.store.noteSortPreferences()['all']?.sort, NoteSort.oldest);
+
+    mac.store.setHolidayCalendarRegion('GB-ENG');
+    mac.holidayPreferences = true;
+    await mac.sync.prepare();
+    expect(mac.records.map((r) => r.kind), [
+      'holidayPreference',
+      'holidayPreference',
+    ]);
+    await mac.send(phone);
+    expect(phone.store.holidayPreferences, (
+      enabled: true,
+      region: 'GB-ENG',
+      hasRegion: true,
+    ));
+    phone.store
+      ..setHolidayThemesEnabled(false)
+      ..setNoteSort('all', NoteSort.name);
+    await phone.sync.prepare();
+    expect(
+      phone.records.map((r) => r.kind),
+      unorderedEquals(['holidayPreference', 'noteSort']),
+    );
+    await phone.send(mac);
+    expect(mac.store.holidayThemesEnabled, isFalse);
+    expect(mac.store.noteSortPreferences()['all']?.sort, NoteSort.name);
+    expect(mac.sync.conflicts, isEmpty);
+  });
+
   test(
     'Both capabilities are required and skipped records remain retryable',
     () async {
@@ -232,6 +291,83 @@ void main() {
           region: null,
           hasRegion: true,
         ));
+      }
+    },
+  );
+
+  test(
+    'Offline edits survive two restarts and resolve under the phone override',
+    () async {
+      final root = Directory.systemTemp.createTempSync('denoti-reconnect-');
+      addTearDown(() => root.deleteSync(recursive: true));
+      void restart() {
+        mac.close();
+        phone.close();
+        mac = open(
+          mac.id,
+          phone.id,
+          Directory('${root.path}/mac')..createSync(),
+        );
+        phone = open(
+          phone.id,
+          mac.id,
+          Directory('${root.path}/phone')..createSync(),
+        );
+      }
+
+      restart();
+      mac.store
+        ..setThemeKey('orbit')
+        ..setHolidayCalendarRegion('UA')
+        ..setHolidayThemesEnabled(true);
+      await enable();
+      await mac.send(phone);
+      mac.store
+        ..setThemeKey('matcha')
+        ..setHolidayCalendarRegion('GB-WLS');
+      phone.store
+        ..setHolidayCalendarRegion('GB-ENG')
+        ..setHolidayThemesEnabled(false)
+        ..setLocalThemeEnabled(true)
+        ..setThemeKey('porcelain')
+        ..setHolidayCalendarRegion('PL')
+        ..setHolidayThemesEnabled(true);
+      restart();
+      await phone.sync.prepare();
+      expect(
+        phone.records.map((r) => r.values()),
+        unorderedEquals([
+          {'key': 'holidayRegion', 'value': 'GB-ENG'},
+          {'key': 'holidayEnabled', 'value': '0'},
+        ]),
+      );
+      await mac.send(phone);
+      await phone.send(mac);
+      final conflict = phone.sync.conflicts.single;
+      expect(conflict.title, 'holidayRegion');
+      await phone.sync.resolve(
+        conflict,
+        conflict.variants.singleWhere((v) => v.value == 'GB-ENG').operationId,
+      );
+      await phone.send(mac);
+      restart();
+      expect(phone.store.themeKey, 'porcelain');
+      expect(phone.store.holidayPreferences, (
+        enabled: true,
+        region: 'PL',
+        hasRegion: true,
+      ));
+      phone.store.setLocalThemeEnabled(false);
+      for (final device in [mac, phone]) {
+        expect(device.sync.conflicts, isEmpty);
+        expect(device.store.themeKey, 'matcha');
+        expect(device.store.holidayPreferences, (
+          enabled: false,
+          region: 'GB-ENG',
+          hasRegion: true,
+        ));
+        await device.sync.prepare();
+        expect(device.records, isEmpty);
       }
     },
   );

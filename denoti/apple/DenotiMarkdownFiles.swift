@@ -19,10 +19,10 @@ private enum MarkdownIO {
   static let limit = 2 * 1024 * 1024
   static let types = ["md", "markdown"].compactMap { UTType(filenameExtension: $0) }
 
-  static func valid(_ name: String) -> Bool {
+  static func valid(_ name: String, csv: Bool = false) -> Bool {
     let filename = name as NSString
     let stem = filename.deletingPathExtension
-    return ["md", "markdown"].contains(filename.pathExtension.lowercased())
+    return (csv ? ["csv"] : ["md", "markdown"]).contains(filename.pathExtension.lowercased())
       && name.utf8.count <= 255
       && !stem.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "."))).isEmpty
       && !name.contains(where: { $0 == "/" || $0 == "\\" || $0 == ":" })
@@ -97,8 +97,8 @@ private enum MarkdownIO {
     }
   }
   #else
-  static func write(_ data: Data, to destination: URL) throws {
-    guard destination.isFileURL, valid(destination.lastPathComponent) else {
+  static func write(_ data: Data, to destination: URL, csv: Bool) throws {
+    guard destination.isFileURL, valid(destination.lastPathComponent, csv: csv) else {
       throw MarkdownFailure.unsupported
     }
     let scoped = destination.startAccessingSecurityScopedResource()
@@ -135,8 +135,10 @@ final class DenotiMarkdownFiles: NSObject {
   typealias Host = UIViewController
   private weak var picker: UIDocumentPickerViewController?
   private var exportFolder: URL?
+  private weak var sharing: UIActivityViewController?
   #else
   typealias Host = NSWindow
+  private var sharing: NSSharingServicePicker?
   #endif
   private weak var host: Host?
   private var channel: FlutterMethodChannel?
@@ -151,15 +153,21 @@ final class DenotiMarkdownFiles: NSObject {
     let bridge = FlutterMethodChannel(name: "app.denoti.journal/markdown", binaryMessenger: messenger)
     channel = bridge
     bridge.setMethodCallHandler { [weak self] call, reply in
-      guard call.method == "pick" || call.method == "save" else {
+      guard ["pick", "save", "saveCsv", "shareText"].contains(call.method) else {
         return reply(FlutterMethodNotImplemented)
       }
       guard let self, self.pending == nil else { return reply(MarkdownFailure.busy.flutter) }
       self.pending = reply
       if call.method == "pick" {
         self.pick()
+      } else if call.method == "shareText" {
+        guard let text = call.arguments as? String, !text.isEmpty else {
+          return self.finish(MarkdownFailure.unsupported.flutter)
+        }
+        self.share(text)
       } else if let args = call.arguments as? [String: Any],
-                let name = args["name"] as? String, MarkdownIO.valid(name),
+                let name = args["name"] as? String,
+                MarkdownIO.valid(name, csv: call.method == "saveCsv"),
                 let bytes = args["bytes"] as? FlutterStandardTypedData {
         self.save(bytes.data, name: name)
       } else {
@@ -171,13 +179,17 @@ final class DenotiMarkdownFiles: NSObject {
   private func finish(_ value: Any?) {
     generation += 1
     #if os(iOS)
+    sharing?.completionWithItemsHandler = nil
     picker?.delegate = nil
     picker = nil
     if let folder = exportFolder {
       try? FileManager.default.removeItem(at: folder)
       exportFolder = nil
     }
+    #else
+    sharing?.delegate = nil
     #endif
+    sharing = nil
     let reply = pending
     pending = nil
     reply?(value)
@@ -201,11 +213,31 @@ final class DenotiMarkdownFiles: NSObject {
 
   #if os(iOS)
   func disconnect() {
+    sharing?.dismiss(animated: false)
     picker?.dismiss(animated: false)
     finish(nil)
     channel?.setMethodCallHandler(nil)
     channel = nil
     host = nil
+  }
+
+  private func share(_ text: String) {
+    guard let host, host.presentedViewController == nil,
+          let view = host.viewIfLoaded, view.window?.windowScene?.activationState == .foregroundActive
+    else { return finish(MarkdownFailure.busy.flutter) }
+    let sheet = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+    if let popover = sheet.popoverPresentationController {
+      popover.sourceView = view
+      popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+      popover.permittedArrowDirections = []
+    }
+    sheet.completionWithItemsHandler = { [weak self, weak sheet] _, _, _, error in
+      guard let self, let sheet, self.sharing === sheet else { return }
+      if error != nil { self.finish(MarkdownFailure.write.flutter) }
+      else { self.finish(nil) }
+    }
+    sharing = sheet
+    host.present(sheet, animated: true)
   }
 
   private func present(_ controller: UIDocumentPickerViewController) {
@@ -244,6 +276,17 @@ final class DenotiMarkdownFiles: NSObject {
     }
   }
   #else
+  private func share(_ text: String) {
+    guard let host, let view = host.contentView, host.attachedSheet == nil, NSApp.isActive else {
+      return finish(MarkdownFailure.busy.flutter)
+    }
+    let picker = NSSharingServicePicker(items: [text])
+    sharing = picker
+    picker.delegate = self
+    let origin = NSRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+    picker.show(relativeTo: origin, of: view, preferredEdge: .minY)
+  }
+
   private func pick() {
     guard let host, host.attachedSheet == nil else { return finish(MarkdownFailure.busy.flutter) }
     let panel = NSOpenPanel()
@@ -260,8 +303,9 @@ final class DenotiMarkdownFiles: NSObject {
   private func save(_ data: Data, name: String) {
     guard let host, host.attachedSheet == nil else { return finish(MarkdownFailure.busy.flutter) }
     let panel = NSSavePanel()
+    let csv = (name as NSString).pathExtension.lowercased() == "csv"
     panel.nameFieldStringValue = name
-    panel.allowedContentTypes = MarkdownIO.types
+    panel.allowedContentTypes = csv ? [.commaSeparatedText] : MarkdownIO.types
     panel.allowsOtherFileTypes = false
     panel.isExtensionHidden = false
     panel.beginSheetModal(for: host) { response in
@@ -269,7 +313,7 @@ final class DenotiMarkdownFiles: NSObject {
       Task {
         do {
           try await Task.detached(priority: .userInitiated) {
-            try MarkdownIO.write(data, to: url)
+            try MarkdownIO.write(data, to: url, csv: csv)
           }.value
           self.finish(url.lastPathComponent)
         } catch {
@@ -300,6 +344,12 @@ extension DenotiMarkdownFiles: UIDocumentPickerDelegate, UIAdaptivePresentationC
 
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
     if presentationController.presentedViewController === picker { finish(nil) }
+  }
+}
+#else
+extension DenotiMarkdownFiles: @preconcurrency NSSharingServicePickerDelegate {
+  func sharingServicePicker(_ picker: NSSharingServicePicker, didChoose service: NSSharingService?) {
+    if picker === sharing { finish(nil) }
   }
 }
 #endif

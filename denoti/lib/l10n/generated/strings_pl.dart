@@ -341,7 +341,7 @@ class StringsPl extends Strings {
   String get syncCatRules => 'Reguły limitów czasu w aplikacjach';
 
   @override
-  String get syncCatPreferences => 'Język i motyw';
+  String get syncCatPreferences => 'Język, motyw i karty statystyk';
 
   @override
   String get syncAttachments => 'Nagrania głosowe i rysunki';
@@ -2103,6 +2103,124 @@ class StringsPl extends Strings {
 
   @override
   String get editDay => 'Otwórz w zakładce „Dzień”';
+
+  @override
+  String get statsAllTime => 'Cały czas';
+
+  @override
+  String get statsCustomDates => 'Własne daty';
+
+  @override
+  String get statsEmptyRange => 'Brak danych dla tych dat';
+
+  @override
+  String get statsCompare => 'Porównaj z poprzednim okresem';
+
+  @override
+  String get statsReset => 'Resetuj';
+
+  @override
+  String get statsAreas => 'Obszary';
+
+  @override
+  String get statsMyAi => 'Moja AI';
+
+  @override
+  String get statsCards => 'Dostosuj wskaźniki';
+
+  @override
+  String get statsByArea => 'Wskaźniki wg obszaru';
+
+  @override
+  String get statsCompletedDaily => 'Wykonane dziennie';
+
+  @override
+  String get statsRemaining => 'Pozostało';
+
+  @override
+  String get statsMultiHint =>
+      'Dotknij nazwy jednego obszaru lub zaznacz kilka.';
+
+  @override
+  String get statsSeparate => 'Czas skupienia i czas minutnika liczymy osobno.';
+
+  @override
+  String get statsLow => 'Minimum';
+
+  @override
+  String get statsHigh => 'Maksimum';
+
+  @override
+  String get statsDaily => 'Według dni';
+
+  @override
+  String get statsSavedTimers => 'Czas zapisanych minutników';
+
+  @override
+  String get statsTimerHint =>
+      'Liczą się tylko zapisane minutniki. Ukończenie zadania usuwa jego minutniki.';
+
+  @override
+  String get statsShortGoals => 'Cele';
+
+  @override
+  String get statsShortFocus => 'Skupienie';
+
+  @override
+  String get statsShortMeetings => 'Spotkania';
+
+  @override
+  String get statsAiSummary => 'Podsumowanie';
+
+  @override
+  String get statsAiMetrics => 'Dodaj do raportu';
+
+  @override
+  String get statsAiQuestion => 'Pytanie do AI';
+
+  @override
+  String get statsAiTemplates => 'Szablony pytań';
+
+  @override
+  String get statsAiPatterns => 'Znajdź prawidłowości';
+
+  @override
+  String get statsAiCompare => 'Porównaj okresy';
+
+  @override
+  String get statsAiPlan => 'Zaproponuj plan';
+
+  @override
+  String get statsAiNoQuestion => 'Bez pytania';
+
+  @override
+  String get statsAiExcluded => 'Raport nie zawiera';
+
+  @override
+  String get statsAiPrivate =>
+      'Treści dziennika, załączników, nazw zadań i własnych obszarów, prywatnych rejestrów, danych zdrowotnych, czasu przed ekranem ani wydarzeń z kalendarza.';
+
+  @override
+  String get statsAiOpen => 'Podgląd raportu';
+
+  @override
+  String get statsAiPreview => 'Podgląd';
+
+  @override
+  String get statsAiMissing => '—  Brak wartości w tym dniu';
+
+  @override
+  String get statsAiSelect => 'Wybierz co najmniej jeden wskaźnik';
+
+  @override
+  String get statsAiNoData => 'Brak danych do raportu';
+
+  @override
+  String get statsAiCopied => 'Skopiowano raport';
+
+  @override
+  String get statsAiFailed =>
+      'Nie udało się udostępnić raportu. Spróbuj inaczej.';
 
   @override
   String get statsOverview => 'Przegląd';

@@ -9,13 +9,15 @@ Future<void> _openAreaReport(
   DateTime today,
   ValueChanged<DateTime> onEdit, {
   required bool allowWeek,
+  StatsSnapshot? snapshot,
+  bool compare = true,
 }) async {
   final records = {
     for (final day in data.entries.keys)
       if (data.byDay[day]?[area.id] case final value? when !value.isEmpty)
         day: value,
   };
-  if (records.isEmpty || area.id == 'cycle') return;
+  if ((records.isEmpty && snapshot == null) || area.id == 'cycle') return;
   final ratings = <AreaScale, List<int>>{};
   for (final value in records.values) {
     if (value.rating case final score?) {
@@ -24,6 +26,8 @@ Future<void> _openAreaReport(
   }
   _WeekChange? change;
   if (period == _Period.week &&
+      compare &&
+      (snapshot == null || snapshot.previous != null) &&
       ratings.length == 1 &&
       ratings.keys.single != AreaScale.hearts) {
     try {
@@ -69,39 +73,48 @@ Future<void> _openAreaReport(
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _panel(
-                context,
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      period.range(s, first),
-                      style: context.palette.heading.copyWith(fontSize: 17),
-                    ),
-                    const SizedBox(height: 12),
-                    _AreaRatings(
-                      area: area,
-                      records: records,
-                      ratings: ratings,
-                    ),
-                    if (period == _Period.week) ...[
-                      const SizedBox(height: 16),
-                      _AreaChart(
-                        area: area,
-                        first: first,
-                        today: today,
-                        records: records,
-                        onDay: open,
+              if (snapshot != null) ...[
+                _Summary(snapshot: snapshot, area: area),
+                if (snapshot.byArea[area.id]!.goals > 0)
+                  _GoalsProgress(snapshot: snapshot, area: area),
+                const SizedBox(height: 12),
+              ],
+              if (records.isNotEmpty)
+                _panel(
+                  context,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        snapshot == null
+                            ? period.range(s, first)
+                            : _dates(s, snapshot.first, snapshot.last),
+                        style: context.palette.heading.copyWith(fontSize: 17),
                       ),
+                      const SizedBox(height: 12),
+                      _AreaRatings(
+                        area: area,
+                        records: records,
+                        ratings: ratings,
+                      ),
+                      if (period == _Period.week) ...[
+                        const SizedBox(height: 16),
+                        _AreaChart(
+                          area: area,
+                          first: first,
+                          today: today,
+                          records: records,
+                          onDay: open,
+                        ),
+                      ],
+                      if (change case final delta?) ...[
+                        Divider(height: 26, color: context.palette.border),
+                        _changeRow(context, s, delta, 'report-change'),
+                      ],
                     ],
-                    if (change case final delta?) ...[
-                      Divider(height: 26, color: context.palette.border),
-                      _changeRow(context, s, delta, 'report-change'),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-              if (area.id == 'sport') ...[
+              if (area.id == 'sport' && records.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _WalkSummary(records: records.values),
               ],

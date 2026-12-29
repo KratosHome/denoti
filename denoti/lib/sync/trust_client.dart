@@ -58,6 +58,7 @@ class TrustDevice {
     this.relationships = false,
     this.preferences = false,
     this.holidayPreferences = false,
+    this.statsPreferences = false,
     this.noteFolders = false,
     this.noteSort = false,
     this.noteFolderColors = false,
@@ -79,6 +80,7 @@ class TrustDevice {
   final bool relationships;
   final bool preferences;
   final bool holidayPreferences;
+  final bool statsPreferences;
   final bool noteFolders;
   final bool noteSort;
   final bool noteFolderColors;
@@ -285,6 +287,7 @@ class TrustClient {
         request.headers.set('X-Denoti-Relationships', 'v1');
         request.headers.set('X-Denoti-Preferences', 'v1');
         request.headers.set('X-Denoti-Holiday-Preferences', 'v1');
+        request.headers.set('X-Denoti-Stats-Preferences', 'v1');
         request.headers.set('X-Denoti-Note-Folders', 'v1');
         request.headers.set('X-Denoti-Note-Sort', 'v1');
         request.headers.set('X-Denoti-Note-Folder-Colors', 'v1');
@@ -364,6 +367,7 @@ class TrustClient {
       'relationships',
       'preferences',
       'holidayPreferences',
+      'statsPreferences',
       'noteFolders',
       'noteSort',
       'noteFolderColors',
@@ -392,6 +396,9 @@ class TrustClient {
               !entry.containsKey('preferences')) ||
           (entry['holidayPreferences'] == true &&
               entry['preferences'] != true) ||
+          (entry.containsKey('statsPreferences') &&
+              !entry.containsKey('preferences')) ||
+          (entry['statsPreferences'] == true && entry['preferences'] != true) ||
           (entry['noteFolders'] == true && entry['trusted'] != true) ||
           (entry['noteSort'] == true && entry['noteFolders'] != true) ||
           (entry['noteFolderColors'] == true && entry['noteFolders'] != true) ||
@@ -427,6 +434,7 @@ class TrustClient {
         relationships: entry['relationships'] == true,
         preferences: entry['preferences'] == true,
         holidayPreferences: entry['holidayPreferences'] == true,
+        statsPreferences: entry['statsPreferences'] == true,
         noteFolders: entry['noteFolders'] == true,
         noteSort: entry['noteSort'] == true,
         noteFolderColors: entry['noteFolderColors'] == true,

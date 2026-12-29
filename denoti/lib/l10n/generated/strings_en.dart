@@ -340,7 +340,7 @@ class StringsEn extends Strings {
   String get syncCatRules => 'App time limit rules';
 
   @override
-  String get syncCatPreferences => 'Language and theme';
+  String get syncCatPreferences => 'Language, theme and statistics cards';
 
   @override
   String get syncAttachments => 'Voice notes and drawings';
@@ -2094,6 +2094,123 @@ class StringsEn extends Strings {
 
   @override
   String get editDay => 'Open in Day';
+
+  @override
+  String get statsAllTime => 'All time';
+
+  @override
+  String get statsCustomDates => 'Custom dates';
+
+  @override
+  String get statsEmptyRange => 'No data for these dates';
+
+  @override
+  String get statsCompare => 'Compare with previous period';
+
+  @override
+  String get statsReset => 'Reset';
+
+  @override
+  String get statsAreas => 'Areas';
+
+  @override
+  String get statsMyAi => 'My AI';
+
+  @override
+  String get statsCards => 'Customize metrics';
+
+  @override
+  String get statsByArea => 'Metrics by area';
+
+  @override
+  String get statsCompletedDaily => 'Completed by day';
+
+  @override
+  String get statsRemaining => 'Remaining';
+
+  @override
+  String get statsMultiHint =>
+      'Tap a name for one area or check multiple areas.';
+
+  @override
+  String get statsSeparate => 'Focus and timer hours are counted separately.';
+
+  @override
+  String get statsLow => 'Minimum';
+
+  @override
+  String get statsHigh => 'Maximum';
+
+  @override
+  String get statsDaily => 'By day';
+
+  @override
+  String get statsSavedTimers => 'Saved timer time';
+
+  @override
+  String get statsTimerHint =>
+      'Only saved timers count. Completing a task removes its timers.';
+
+  @override
+  String get statsShortGoals => 'Goals';
+
+  @override
+  String get statsShortFocus => 'Focus';
+
+  @override
+  String get statsShortMeetings => 'Meetings';
+
+  @override
+  String get statsAiSummary => 'Summary';
+
+  @override
+  String get statsAiMetrics => 'Include in report';
+
+  @override
+  String get statsAiQuestion => 'Question for AI';
+
+  @override
+  String get statsAiTemplates => 'Question templates';
+
+  @override
+  String get statsAiPatterns => 'Find patterns';
+
+  @override
+  String get statsAiCompare => 'Compare periods';
+
+  @override
+  String get statsAiPlan => 'Suggest a plan';
+
+  @override
+  String get statsAiNoQuestion => 'No question';
+
+  @override
+  String get statsAiExcluded => 'Excluded from the report';
+
+  @override
+  String get statsAiPrivate =>
+      'Journal text, attachments, task and custom area names, private trackers, Health data, screen time and calendar events.';
+
+  @override
+  String get statsAiOpen => 'Preview report';
+
+  @override
+  String get statsAiPreview => 'Preview';
+
+  @override
+  String get statsAiMissing => '—  No value for this day';
+
+  @override
+  String get statsAiSelect => 'Choose at least one metric';
+
+  @override
+  String get statsAiNoData => 'No data to report';
+
+  @override
+  String get statsAiCopied => 'Report copied';
+
+  @override
+  String get statsAiFailed => 'Could not share the report. Try another option.';
 
   @override
   String get statsOverview => 'Overview';

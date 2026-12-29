@@ -95,6 +95,9 @@ class TrustedSession {
   bool supportsHolidayPreferences(String peer) =>
       supportsPreferences(peer) &&
       _readyQueue?.approved[peer]?.holidayPreferences == true;
+  bool supportsStatsPreferences(String peer) =>
+      supportsPreferences(peer) &&
+      _readyQueue?.approved[peer]?.statsPreferences == true;
   String? categoriesFor(String peer) => _readyQueue?.categories[peer];
 
   void setCategories(String token) {
@@ -228,6 +231,7 @@ class TrustedSession {
                 if (peer.relationships) 'relationships': true,
                 if (peer.preferences) 'preferences': true,
                 if (peer.holidayPreferences) 'holidayPreferences': true,
+                if (peer.statsPreferences) 'statsPreferences': true,
                 if (peer.noteFolders) 'noteFolders': true,
                 if (peer.noteSort) 'noteSort': true,
                 if (peer.noteFolderColors) 'noteFolderColors': true,
@@ -314,6 +318,7 @@ class TrustedSession {
             relationships: entry['relationships'] as bool? ?? false,
             preferences: entry['preferences'] as bool? ?? false,
             holidayPreferences: entry['holidayPreferences'] as bool? ?? false,
+            statsPreferences: entry['statsPreferences'] as bool? ?? false,
             noteFolders: entry['noteFolders'] as bool? ?? false,
             noteSort: entry['noteSort'] as bool? ?? false,
             noteFolderColors: entry['noteFolderColors'] as bool? ?? false,
@@ -653,6 +658,7 @@ class TrustedSession {
               previous[d.id]?.relationships == d.relationships &&
               previous[d.id]?.preferences == d.preferences &&
               previous[d.id]?.holidayPreferences == d.holidayPreferences &&
+              previous[d.id]?.statsPreferences == d.statsPreferences &&
               previous[d.id]?.noteFolders == d.noteFolders &&
               previous[d.id]?.noteSort == d.noteSort &&
               previous[d.id]?.noteFolderColors == d.noteFolderColors &&

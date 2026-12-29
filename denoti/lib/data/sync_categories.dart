@@ -23,7 +23,7 @@ enum SyncCategory {
   counter(512, {'counterSettings', 'counterValue'}),
   relationships(1024, {'relationshipLink'}, {plans}),
   rules(2048, {'appRule'}, {plans}),
-  preferences(4096, {'preference', 'holidayPreference'});
+  preferences(4096, {'preference', 'holidayPreference', 'statsPreference'});
 
   const SyncCategory(this._bit, this.kinds, [this.requires = const {}]);
   final int _bit;

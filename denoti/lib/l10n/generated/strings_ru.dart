@@ -340,7 +340,7 @@ class StringsRu extends Strings {
   String get syncCatRules => 'Правила лимитов приложений';
 
   @override
-  String get syncCatPreferences => 'Язык и тема';
+  String get syncCatPreferences => 'Язык, тема и карточки статистики';
 
   @override
   String get syncAttachments => 'Голосовые записи и рисунки';
@@ -2100,6 +2100,124 @@ class StringsRu extends Strings {
 
   @override
   String get editDay => 'Открыть в разделе «День»';
+
+  @override
+  String get statsAllTime => 'Всё время';
+
+  @override
+  String get statsCustomDates => 'Свои даты';
+
+  @override
+  String get statsEmptyRange => 'За эти даты данных нет';
+
+  @override
+  String get statsCompare => 'Сравнить с предыдущим периодом';
+
+  @override
+  String get statsReset => 'Сбросить';
+
+  @override
+  String get statsAreas => 'Сферы';
+
+  @override
+  String get statsMyAi => 'Мой ИИ';
+
+  @override
+  String get statsCards => 'Настроить показатели';
+
+  @override
+  String get statsByArea => 'Показатели по сферам';
+
+  @override
+  String get statsCompletedDaily => 'Выполнено по дням';
+
+  @override
+  String get statsRemaining => 'Осталось';
+
+  @override
+  String get statsMultiHint =>
+      'Нажми на название для одной сферы или отметь несколько.';
+
+  @override
+  String get statsSeparate => 'Фокус и время таймеров считаем отдельно.';
+
+  @override
+  String get statsLow => 'Минимум';
+
+  @override
+  String get statsHigh => 'Максимум';
+
+  @override
+  String get statsDaily => 'По дням';
+
+  @override
+  String get statsSavedTimers => 'Сохранённое время таймеров';
+
+  @override
+  String get statsTimerHint =>
+      'Учитываются только сохранённые таймеры. После завершения задачи её таймеры удаляются.';
+
+  @override
+  String get statsShortGoals => 'Цели';
+
+  @override
+  String get statsShortFocus => 'Фокус';
+
+  @override
+  String get statsShortMeetings => 'Встречи';
+
+  @override
+  String get statsAiSummary => 'Сводка';
+
+  @override
+  String get statsAiMetrics => 'Что добавить';
+
+  @override
+  String get statsAiQuestion => 'Вопрос для ИИ';
+
+  @override
+  String get statsAiTemplates => 'Шаблоны вопросов';
+
+  @override
+  String get statsAiPatterns => 'Найди закономерности';
+
+  @override
+  String get statsAiCompare => 'Сравни периоды';
+
+  @override
+  String get statsAiPlan => 'Предложи план';
+
+  @override
+  String get statsAiNoQuestion => 'Без вопроса';
+
+  @override
+  String get statsAiExcluded => 'В отчёт не входят';
+
+  @override
+  String get statsAiPrivate =>
+      'Тексты записей, вложения, названия задач и своих сфер, приватные трекеры, данные здоровья, экранное время и события календаря.';
+
+  @override
+  String get statsAiOpen => 'Посмотреть отчёт';
+
+  @override
+  String get statsAiPreview => 'Предпросмотр';
+
+  @override
+  String get statsAiMissing => '—  Нет значения за этот день';
+
+  @override
+  String get statsAiSelect => 'Выбери хотя бы один показатель';
+
+  @override
+  String get statsAiNoData => 'Нет данных для отчёта';
+
+  @override
+  String get statsAiCopied => 'Отчёт скопирован';
+
+  @override
+  String get statsAiFailed =>
+      'Не удалось поделиться отчётом. Попробуй другой способ.';
 
   @override
   String get statsOverview => 'Обзор';

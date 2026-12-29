@@ -342,7 +342,7 @@ class StringsHi extends Strings {
   String get syncCatRules => 'ऐप की समय सीमा के नियम';
 
   @override
-  String get syncCatPreferences => 'भाषा और थीम';
+  String get syncCatPreferences => 'भाषा, थीम और आँकड़ों के कार्ड';
 
   @override
   String get syncAttachments => 'वॉइस नोट और चित्र';
@@ -2097,6 +2097,123 @@ class StringsHi extends Strings {
 
   @override
   String get editDay => '‘दिन’ टैब में खोलें';
+
+  @override
+  String get statsAllTime => 'सभी समय';
+
+  @override
+  String get statsCustomDates => 'अपनी तारीखें';
+
+  @override
+  String get statsEmptyRange => 'इन तारीखों के लिए डेटा नहीं है';
+
+  @override
+  String get statsCompare => 'पिछली अवधि से तुलना करें';
+
+  @override
+  String get statsReset => 'रीसेट';
+
+  @override
+  String get statsAreas => 'क्षेत्र';
+
+  @override
+  String get statsMyAi => 'मेरा AI';
+
+  @override
+  String get statsCards => 'मापदंड बदलें';
+
+  @override
+  String get statsByArea => 'क्षेत्र के अनुसार मापदंड';
+
+  @override
+  String get statsCompletedDaily => 'हर दिन पूरे हुए';
+
+  @override
+  String get statsRemaining => 'शेष';
+
+  @override
+  String get statsMultiHint => 'एक क्षेत्र के लिए नाम पर टैप करें या कई चुनें।';
+
+  @override
+  String get statsSeparate => 'फ़ोकस और टाइमर का समय अलग गिना जाता है।';
+
+  @override
+  String get statsLow => 'न्यूनतम';
+
+  @override
+  String get statsHigh => 'अधिकतम';
+
+  @override
+  String get statsDaily => 'दिन के अनुसार';
+
+  @override
+  String get statsSavedTimers => 'सहेजे गए टाइमर का समय';
+
+  @override
+  String get statsTimerHint =>
+      'सिर्फ़ सहेजे गए टाइमर गिने जाते हैं। काम पूरा करने पर उसके टाइमर हट जाते हैं।';
+
+  @override
+  String get statsShortGoals => 'लक्ष्य';
+
+  @override
+  String get statsShortFocus => 'फ़ोकस';
+
+  @override
+  String get statsShortMeetings => 'मीटिंग';
+
+  @override
+  String get statsAiSummary => 'सारांश';
+
+  @override
+  String get statsAiMetrics => 'रिपोर्ट में शामिल करें';
+
+  @override
+  String get statsAiQuestion => 'एआई के लिए सवाल';
+
+  @override
+  String get statsAiTemplates => 'सवालों के नमूने';
+
+  @override
+  String get statsAiPatterns => 'पैटर्न खोजो';
+
+  @override
+  String get statsAiCompare => 'अवधियों की तुलना करो';
+
+  @override
+  String get statsAiPlan => 'एक योजना सुझाओ';
+
+  @override
+  String get statsAiNoQuestion => 'बिना सवाल के';
+
+  @override
+  String get statsAiExcluded => 'रिपोर्ट में शामिल नहीं हैं';
+
+  @override
+  String get statsAiPrivate =>
+      'डायरी का टेक्स्ट, अटैचमेंट, काम और कस्टम क्षेत्रों के नाम, निजी ट्रैकर, स्वास्थ्य डेटा, स्क्रीन टाइम और कैलेंडर इवेंट।';
+
+  @override
+  String get statsAiOpen => 'रिपोर्ट का पूर्वावलोकन';
+
+  @override
+  String get statsAiPreview => 'पूर्वावलोकन';
+
+  @override
+  String get statsAiMissing => '—  इस दिन का कोई मान नहीं है';
+
+  @override
+  String get statsAiSelect => 'कम से कम एक मापदंड चुनें';
+
+  @override
+  String get statsAiNoData => 'रिपोर्ट के लिए कोई डेटा नहीं है';
+
+  @override
+  String get statsAiCopied => 'रिपोर्ट कॉपी हो गई';
+
+  @override
+  String get statsAiFailed =>
+      'रिपोर्ट शेयर नहीं हो सकी। कोई दूसरा तरीका आज़माएँ।';
 
   @override
   String get statsOverview => 'सारांश';

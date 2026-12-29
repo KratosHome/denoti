@@ -339,7 +339,7 @@ class StringsAr extends Strings {
   String get syncCatRules => 'قواعد حدود وقت التطبيقات';
 
   @override
-  String get syncCatPreferences => 'اللغة ومظهر التطبيق';
+  String get syncCatPreferences => 'اللغة والمظهر وبطاقات الإحصاءات';
 
   @override
   String get syncAttachments => 'الملاحظات الصوتية والرسومات';
@@ -2079,6 +2079,123 @@ class StringsAr extends Strings {
 
   @override
   String get editDay => 'فتح في تبويب «اليوم»';
+
+  @override
+  String get statsAllTime => 'كل الوقت';
+
+  @override
+  String get statsCustomDates => 'تواريخ مخصصة';
+
+  @override
+  String get statsEmptyRange => 'لا توجد بيانات لهذه التواريخ';
+
+  @override
+  String get statsCompare => 'مقارنة بالفترة السابقة';
+
+  @override
+  String get statsReset => 'إعادة ضبط';
+
+  @override
+  String get statsAreas => 'المجالات';
+
+  @override
+  String get statsMyAi => 'ذكائي الاصطناعي';
+
+  @override
+  String get statsCards => 'تخصيص المؤشرات';
+
+  @override
+  String get statsByArea => 'المؤشرات حسب المجال';
+
+  @override
+  String get statsCompletedDaily => 'المنجز يوميًا';
+
+  @override
+  String get statsRemaining => 'المتبقي';
+
+  @override
+  String get statsMultiHint =>
+      'اضغط على الاسم لاختيار مجال واحد أو حدد عدة مجالات.';
+
+  @override
+  String get statsSeparate => 'يُحسب وقت التركيز ووقت المؤقت بشكل منفصل.';
+
+  @override
+  String get statsLow => 'الأدنى';
+
+  @override
+  String get statsHigh => 'الأعلى';
+
+  @override
+  String get statsDaily => 'يوميًا';
+
+  @override
+  String get statsSavedTimers => 'وقت المؤقتات المحفوظة';
+
+  @override
+  String get statsTimerHint =>
+      'تُحتسب المؤقتات المحفوظة فقط. تُحذف مؤقتات المهمة عند إكمالها.';
+
+  @override
+  String get statsShortGoals => 'الأهداف';
+
+  @override
+  String get statsShortFocus => 'التركيز';
+
+  @override
+  String get statsShortMeetings => 'الاجتماعات';
+
+  @override
+  String get statsAiSummary => 'ملخّص';
+
+  @override
+  String get statsAiMetrics => 'ما يُضاف إلى التقرير';
+
+  @override
+  String get statsAiQuestion => 'سؤال للذكاء الاصطناعي';
+
+  @override
+  String get statsAiTemplates => 'نماذج الأسئلة';
+
+  @override
+  String get statsAiPatterns => 'ابحث عن الأنماط';
+
+  @override
+  String get statsAiCompare => 'قارن بين الفترات';
+
+  @override
+  String get statsAiPlan => 'اقترح خطة';
+
+  @override
+  String get statsAiNoQuestion => 'بدون سؤال';
+
+  @override
+  String get statsAiExcluded => 'لا يشمل التقرير';
+
+  @override
+  String get statsAiPrivate =>
+      'نصوص اليوميات والمرفقات وأسماء المهام والمجالات المخصصة والمتتبعات الخاصة وبيانات الصحة ومدة استخدام الجهاز وأحداث التقويم.';
+
+  @override
+  String get statsAiOpen => 'معاينة التقرير';
+
+  @override
+  String get statsAiPreview => 'معاينة';
+
+  @override
+  String get statsAiMissing => '—  لا توجد قيمة لهذا اليوم';
+
+  @override
+  String get statsAiSelect => 'اختر مؤشرًا واحدًا على الأقل';
+
+  @override
+  String get statsAiNoData => 'لا توجد بيانات للتقرير';
+
+  @override
+  String get statsAiCopied => 'تم نسخ التقرير';
+
+  @override
+  String get statsAiFailed => 'تعذّرت مشاركة التقرير. جرّب طريقة أخرى.';
 
   @override
   String get statsOverview => 'نظرة عامة';

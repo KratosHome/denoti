@@ -16,6 +16,7 @@ import 'note_sort_label.dart';
 import 'plans_page.dart' show planScheduleLabel;
 import 'protection.dart';
 import 'task_color.dart';
+import 'stats_labels.dart';
 import 'theme_picker.dart' show ThemeLabel;
 
 part 'sync_note_resolution.dart';
@@ -184,6 +185,7 @@ String _field(Strings s, SyncConflict conflict) => switch (conflict.field) {
   'enabled' => s.emojiCounter,
   'linked' => s.syncRelationshipLink,
   'media' => s.syncAttachments,
+  'value' when conflict.kind == 'statsPreference' => s.statsOverview,
   'value' when conflict.kind == 'preference' =>
     conflict.title == 'theme' ? s.themeTitle : s.language,
   'value' when conflict.kind == 'holidayPreference' => switch (conflict.title) {
@@ -258,6 +260,7 @@ String _title(Strings s, JournalSync sync, SyncConflict conflict) {
     final name = sync.referenceTitle('noteFolder', scope.split(':').last);
     return name == null ? section : '$name · $section';
   }
+  if (conflict.kind == 'statsPreference') return s.stats;
   if (conflict.kind == 'preference') return s.settings;
   if (conflict.kind == 'holidayPreference') return s.holidayCatalog;
   if (conflict.kind == 'counterSettings') return s.emojiCounter;
@@ -600,6 +603,12 @@ Widget _value(
 }) {
   final s = Strings.of(context);
   final text = variant.value;
+  if (conflict.kind == 'statsPreference') {
+    return Text(
+      StatsMetric.parse(text)?.map((m) => statsLabel(s, m)).join(' · ') ??
+          s.readError,
+    );
+  }
   if (conflict.kind == 'holidayPreference') {
     return Text(switch ((conflict.title, text)) {
       ('holidayEnabled', '1') => s.settingsOn,

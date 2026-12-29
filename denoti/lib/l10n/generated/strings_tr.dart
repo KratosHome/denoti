@@ -341,7 +341,7 @@ class StringsTr extends Strings {
   String get syncCatRules => 'Uygulama süre sınırı kuralları';
 
   @override
-  String get syncCatPreferences => 'Dil ve tema';
+  String get syncCatPreferences => 'Dil, tema ve istatistik kartları';
 
   @override
   String get syncAttachments => 'Sesli notlar ve çizimler';
@@ -2092,6 +2092,123 @@ class StringsTr extends Strings {
 
   @override
   String get editDay => 'Gün sekmesinde aç';
+
+  @override
+  String get statsAllTime => 'Tüm zamanlar';
+
+  @override
+  String get statsCustomDates => 'Özel tarihler';
+
+  @override
+  String get statsEmptyRange => 'Bu tarihlerde veri yok';
+
+  @override
+  String get statsCompare => 'Önceki dönemle karşılaştır';
+
+  @override
+  String get statsReset => 'Sıfırla';
+
+  @override
+  String get statsAreas => 'Alanlar';
+
+  @override
+  String get statsMyAi => 'Yapay zekâm';
+
+  @override
+  String get statsCards => 'Ölçümleri özelleştir';
+
+  @override
+  String get statsByArea => 'Alana göre ölçümler';
+
+  @override
+  String get statsCompletedDaily => 'Günlük tamamlanan';
+
+  @override
+  String get statsRemaining => 'Kalan';
+
+  @override
+  String get statsMultiHint =>
+      'Tek alan için adına dokun veya birkaç alanı işaretle.';
+
+  @override
+  String get statsSeparate => 'Odak ve sayaç süreleri ayrı hesaplanır.';
+
+  @override
+  String get statsLow => 'En az';
+
+  @override
+  String get statsHigh => 'En çok';
+
+  @override
+  String get statsDaily => 'Günlük';
+
+  @override
+  String get statsSavedTimers => 'Kayıtlı zamanlayıcı süresi';
+
+  @override
+  String get statsTimerHint =>
+      'Yalnızca kayıtlı zamanlayıcılar sayılır. Görev tamamlandığında zamanlayıcıları silinir.';
+
+  @override
+  String get statsShortGoals => 'Hedefler';
+
+  @override
+  String get statsShortFocus => 'Odak';
+
+  @override
+  String get statsShortMeetings => 'Toplantılar';
+
+  @override
+  String get statsAiSummary => 'Özet';
+
+  @override
+  String get statsAiMetrics => 'Rapora eklenecekler';
+
+  @override
+  String get statsAiQuestion => 'Yapay zekâya soru';
+
+  @override
+  String get statsAiTemplates => 'Soru şablonları';
+
+  @override
+  String get statsAiPatterns => 'Örüntüleri bul';
+
+  @override
+  String get statsAiCompare => 'Dönemleri karşılaştır';
+
+  @override
+  String get statsAiPlan => 'Bir plan öner';
+
+  @override
+  String get statsAiNoQuestion => 'Soru yok';
+
+  @override
+  String get statsAiExcluded => 'Rapora dahil edilmeyenler';
+
+  @override
+  String get statsAiPrivate =>
+      'Günlük metinleri, ekler, görev ve özel alan adları, gizli takipler, sağlık verileri, ekran süresi ve takvim etkinlikleri.';
+
+  @override
+  String get statsAiOpen => 'Raporu önizle';
+
+  @override
+  String get statsAiPreview => 'Önizleme';
+
+  @override
+  String get statsAiMissing => '—  Bu gün için değer yok';
+
+  @override
+  String get statsAiSelect => 'En az bir ölçüt seç';
+
+  @override
+  String get statsAiNoData => 'Rapor için veri yok';
+
+  @override
+  String get statsAiCopied => 'Rapor kopyalandı';
+
+  @override
+  String get statsAiFailed => 'Rapor paylaşılamadı. Başka bir yol dene.';
 
   @override
   String get statsOverview => 'Genel bakış';

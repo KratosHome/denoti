@@ -24,6 +24,7 @@ class JournalTestClient {
       supportsRelationships: (_) => relationships,
       supportsPreferences: (_) => preferences,
       supportsHolidayPreferences: (_) => holidayPreferences,
+      supportsStatsPreferences: (_) => statsPreferences,
       supportsNoteFolders: (_) => noteFolders,
       supportsNoteSort: (_) => noteSort,
       supportsNoteFolderColors: (_) => noteFolderColors,
@@ -41,6 +42,7 @@ class JournalTestClient {
   bool areas = true, goals = true, reminders = false, alarms = false;
   bool counter = false, relationships = false, preferences = false;
   bool holidayPreferences = false;
+  bool statsPreferences = false;
   bool noteFolders = false;
   bool noteSort = false;
   bool noteFolderColors = false;

@@ -343,7 +343,7 @@ class StringsIt extends Strings {
   String get syncCatRules => 'Regole sui limiti di tempo delle app';
 
   @override
-  String get syncCatPreferences => 'Lingua e tema';
+  String get syncCatPreferences => 'Lingua, tema e schede statistiche';
 
   @override
   String get syncAttachments => 'Note vocali e disegni';
@@ -2116,6 +2116,125 @@ class StringsIt extends Strings {
 
   @override
   String get editDay => 'Apri in «Giorno»';
+
+  @override
+  String get statsAllTime => 'Da sempre';
+
+  @override
+  String get statsCustomDates => 'Date personalizzate';
+
+  @override
+  String get statsEmptyRange => 'Nessun dato per queste date';
+
+  @override
+  String get statsCompare => 'Confronta con il periodo precedente';
+
+  @override
+  String get statsReset => 'Ripristina';
+
+  @override
+  String get statsAreas => 'Aree';
+
+  @override
+  String get statsMyAi => 'La mia IA';
+
+  @override
+  String get statsCards => 'Personalizza indicatori';
+
+  @override
+  String get statsByArea => 'Indicatori per area';
+
+  @override
+  String get statsCompletedDaily => 'Completate al giorno';
+
+  @override
+  String get statsRemaining => 'Rimanenti';
+
+  @override
+  String get statsMultiHint =>
+      'Tocca un nome per una sola area o selezionane più di una.';
+
+  @override
+  String get statsSeparate =>
+      'Il tempo di concentrazione e il timer sono conteggiati separatamente.';
+
+  @override
+  String get statsLow => 'Minimo';
+
+  @override
+  String get statsHigh => 'Massimo';
+
+  @override
+  String get statsDaily => 'Per giorno';
+
+  @override
+  String get statsSavedTimers => 'Tempo dei timer salvati';
+
+  @override
+  String get statsTimerHint =>
+      'Vengono conteggiati solo i timer salvati. Quando completi un’attività, i suoi timer vengono eliminati.';
+
+  @override
+  String get statsShortGoals => 'Obiettivi';
+
+  @override
+  String get statsShortFocus => 'Concentrazione';
+
+  @override
+  String get statsShortMeetings => 'Riunioni';
+
+  @override
+  String get statsAiSummary => 'Riepilogo';
+
+  @override
+  String get statsAiMetrics => 'Da includere nel rapporto';
+
+  @override
+  String get statsAiQuestion => 'Domanda per l’IA';
+
+  @override
+  String get statsAiTemplates => 'Modelli di domande';
+
+  @override
+  String get statsAiPatterns => 'Individua gli schemi ricorrenti';
+
+  @override
+  String get statsAiCompare => 'Confronta i periodi';
+
+  @override
+  String get statsAiPlan => 'Proponi un piano';
+
+  @override
+  String get statsAiNoQuestion => 'Senza domanda';
+
+  @override
+  String get statsAiExcluded => 'Esclusi dal rapporto';
+
+  @override
+  String get statsAiPrivate =>
+      'Testi del diario, allegati, nomi delle attività e delle aree personalizzate, registri privati, dati di Salute, tempo di utilizzo ed eventi del calendario.';
+
+  @override
+  String get statsAiOpen => 'Anteprima del rapporto';
+
+  @override
+  String get statsAiPreview => 'Anteprima';
+
+  @override
+  String get statsAiMissing => '—  Nessun valore per questo giorno';
+
+  @override
+  String get statsAiSelect => 'Scegli almeno un indicatore';
+
+  @override
+  String get statsAiNoData => 'Nessun dato per il rapporto';
+
+  @override
+  String get statsAiCopied => 'Rapporto copiato';
+
+  @override
+  String get statsAiFailed =>
+      'Impossibile condividere il rapporto. Prova un altro metodo.';
 
   @override
   String get statsOverview => 'Riepilogo';

@@ -57,6 +57,7 @@ const journalFields = <String, Set<String>>{
   'noteSort': {'scope', 'mode'},
   'noteFolderColor': {'folder', 'color'},
   'holidayPreference': {'key', 'value'},
+  'statsPreference': {'key', 'value'},
 };
 
 const _invalid = FormatException('Invalid journal record');

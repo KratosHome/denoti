@@ -11,6 +11,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var report: StatsExportChannel? = null
     private var signIn: GoogleSignInChannel? = null
     private var vault: DeviceVaultChannel? = null
     private var usage: UsageChannel? = null
@@ -19,6 +20,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        report = StatsExportChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         signIn = GoogleSignInChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         vault = DeviceVaultChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         usage = UsageChannel(this, flutterEngine.dartExecutor.binaryMessenger)
@@ -46,6 +48,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         calendarReceiver?.let { unregisterReceiver(it) }
         calendarReceiver = null
+        report?.dispose()
+        report = null
         usage?.dispose()
         usage = null
         notifications?.dispose()
@@ -55,6 +59,14 @@ class MainActivity : FlutterActivity() {
         signIn?.dispose()
         signIn = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == StatsExportChannel.REQUEST) {
+            report?.onActivityResult(resultCode, data)
+        } else {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

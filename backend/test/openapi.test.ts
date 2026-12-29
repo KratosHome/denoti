@@ -15,7 +15,7 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.19.0');
+  assert.equal(api.info.version, '1.20.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
@@ -213,7 +213,7 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   for (const name of [
     'X-Denoti-Account-Sync', 'X-Denoti-Area-Entries', 'X-Denoti-Goals', 'X-Denoti-Reminders',
     'X-Denoti-Alarms', 'X-Denoti-Counter', 'X-Denoti-Relationships', 'X-Denoti-Attachments',
-    'X-Denoti-Preferences', 'X-Denoti-Holiday-Preferences', 'X-Denoti-Note-Folders',
+    'X-Denoti-Preferences', 'X-Denoti-Stats-Preferences', 'X-Denoti-Holiday-Preferences', 'X-Denoti-Note-Folders',
     'X-Denoti-Note-Sort', 'X-Denoti-Note-Folder-Colors',
   ]) optionalHeader(name);
   const category = ajv.compile(optionalHeader('X-Denoti-Categories').schema as SchemaObject);
@@ -284,6 +284,9 @@ test('trusted device endpoints expose only public keys, never local secrets or c
   for (const invalid of [null, 'true', 1, { theme: 'dark', language: 'uk' }]) {
     assert.ok(!devices({ devices: [{ ...preferences, preferences: invalid }] }));
   }
+  assert.ok(devices({ devices: [{ ...preferences, statsPreferences: true }] }));
+  assert.ok(!devices({ devices: [{ ...entry, statsPreferences: true }] }));
+  assert.ok(!devices({ devices: [{ ...preferences, preferences: false, statsPreferences: true }] }));
   const holidays = { ...preferences, holidayPreferences: true };
   assert.ok(devices({ devices: [holidays, { ...preferences, holidayPreferences: false },
     { ...entry, preferences: false, holidayPreferences: false }] }));

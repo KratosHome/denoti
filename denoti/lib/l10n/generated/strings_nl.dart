@@ -342,7 +342,7 @@ class StringsNl extends Strings {
   String get syncCatRules => 'Regels voor tijdslimieten per app';
 
   @override
-  String get syncCatPreferences => 'Taal en thema';
+  String get syncCatPreferences => 'Taal, thema en statistiekkaarten';
 
   @override
   String get syncAttachments => 'Spraaknotities en tekeningen';
@@ -2112,6 +2112,124 @@ class StringsNl extends Strings {
 
   @override
   String get editDay => 'Open in ‘Dag’';
+
+  @override
+  String get statsAllTime => 'Altijd';
+
+  @override
+  String get statsCustomDates => 'Eigen datums';
+
+  @override
+  String get statsEmptyRange => 'Geen gegevens voor deze datums';
+
+  @override
+  String get statsCompare => 'Vergelijk met vorige periode';
+
+  @override
+  String get statsReset => 'Herstellen';
+
+  @override
+  String get statsAreas => 'Gebieden';
+
+  @override
+  String get statsMyAi => 'Mijn AI';
+
+  @override
+  String get statsCards => 'Statistieken aanpassen';
+
+  @override
+  String get statsByArea => 'Cijfers per gebied';
+
+  @override
+  String get statsCompletedDaily => 'Voltooid per dag';
+
+  @override
+  String get statsRemaining => 'Resterend';
+
+  @override
+  String get statsMultiHint =>
+      'Tik op een naam voor één gebied of vink er meerdere aan.';
+
+  @override
+  String get statsSeparate => 'Focustijd en timertijd worden apart geteld.';
+
+  @override
+  String get statsLow => 'Minimum';
+
+  @override
+  String get statsHigh => 'Maximum';
+
+  @override
+  String get statsDaily => 'Per dag';
+
+  @override
+  String get statsSavedTimers => 'Opgeslagen timertijd';
+
+  @override
+  String get statsTimerHint =>
+      'Alleen opgeslagen timers tellen mee. Als je een taak voltooit, worden de bijbehorende timers verwijderd.';
+
+  @override
+  String get statsShortGoals => 'Doelen';
+
+  @override
+  String get statsShortFocus => 'Focus';
+
+  @override
+  String get statsShortMeetings => 'Vergaderingen';
+
+  @override
+  String get statsAiSummary => 'Samenvatting';
+
+  @override
+  String get statsAiMetrics => 'Opnemen in rapport';
+
+  @override
+  String get statsAiQuestion => 'Vraag voor AI';
+
+  @override
+  String get statsAiTemplates => 'Voorbeeldvragen';
+
+  @override
+  String get statsAiPatterns => 'Zoek patronen';
+
+  @override
+  String get statsAiCompare => 'Vergelijk perioden';
+
+  @override
+  String get statsAiPlan => 'Stel een plan voor';
+
+  @override
+  String get statsAiNoQuestion => 'Zonder vraag';
+
+  @override
+  String get statsAiExcluded => 'Niet in het rapport';
+
+  @override
+  String get statsAiPrivate =>
+      'Dagboekteksten, bijlagen, namen van taken en eigen gebieden, privétrackers, gezondheidsgegevens, schermtijd en agenda-afspraken.';
+
+  @override
+  String get statsAiOpen => 'Rapport bekijken';
+
+  @override
+  String get statsAiPreview => 'Voorbeeld';
+
+  @override
+  String get statsAiMissing => '—  Geen waarde voor deze dag';
+
+  @override
+  String get statsAiSelect => 'Kies minstens één meetwaarde';
+
+  @override
+  String get statsAiNoData => 'Geen gegevens voor het rapport';
+
+  @override
+  String get statsAiCopied => 'Rapport gekopieerd';
+
+  @override
+  String get statsAiFailed =>
+      'Kan het rapport niet delen. Probeer een andere manier.';
 
   @override
   String get statsOverview => 'Overzicht';

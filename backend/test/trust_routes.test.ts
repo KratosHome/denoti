@@ -971,3 +971,24 @@ test('pending relay upgrades fail and revocation, rotation and deletion close on
     assert.equal((await closed)[0], 1008);
     assert.equal(otherWs.readyState, WebSocket.OPEN);
   });
+
+test('statistics layout requires base preferences, peer support and an explicit header', async t => {
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
+  const { app } = await suite(t, async () => [{ ...peer, appRules: false }]);
+  const base = { 'x-denoti-preferences': 'v1' };
+  const stats = { 'x-denoti-stats-preferences': 'v1' };
+  const roster = async (n: number, headers: Record<string, string> = { ...base, ...stats }) => {
+    const response = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(response.statusCode, 200);
+    return response.json().devices;
+  };
+  assert.deepEqual(await roster(1), [{ ...peer, preferences: false, statsPreferences: false }]);
+  assert.deepEqual(await roster(2), [{ ...peer, preferences: true, statsPreferences: true }]);
+  assert.deepEqual(await roster(1, base), [{ ...peer, preferences: true }]);
+  assert.deepEqual(await roster(1, stats), [peer]);
+  assert.deepEqual(await roster(1), [{ ...peer, preferences: true, statsPreferences: true }]);
+  await roster(2, { ...base, 'x-denoti-stats-preferences': 'v2' });
+  assert.deepEqual(await roster(1), [{ ...peer, preferences: true, statsPreferences: false }]);
+  peer.trusted = false;
+  assert.deepEqual(await roster(1), [{ ...peer, preferences: false, statsPreferences: false }]);
+});

@@ -340,7 +340,7 @@ class StringsBn extends Strings {
   String get syncCatRules => 'অ্যাপের সময়সীমার নিয়ম';
 
   @override
-  String get syncCatPreferences => 'ভাষা ও থিম';
+  String get syncCatPreferences => 'ভাষা, থিম ও পরিসংখ্যান কার্ড';
 
   @override
   String get syncAttachments => 'ভয়েস নোট ও আঁকা ছবি';
@@ -2097,6 +2097,124 @@ class StringsBn extends Strings {
   String get editDay => '‘দিন’ ট্যাবে খুলুন';
 
   @override
+  String get statsAllTime => 'সব সময়';
+
+  @override
+  String get statsCustomDates => 'নিজস্ব তারিখ';
+
+  @override
+  String get statsEmptyRange => 'এই তারিখগুলোর তথ্য নেই';
+
+  @override
+  String get statsCompare => 'আগের সময়ের সাথে তুলনা করুন';
+
+  @override
+  String get statsReset => 'রিসেট';
+
+  @override
+  String get statsAreas => 'ক্ষেত্র';
+
+  @override
+  String get statsMyAi => 'আমার এআই';
+
+  @override
+  String get statsCards => 'সূচক সাজান';
+
+  @override
+  String get statsByArea => 'ক্ষেত্র অনুযায়ী সূচক';
+
+  @override
+  String get statsCompletedDaily => 'দৈনিক সম্পন্ন';
+
+  @override
+  String get statsRemaining => 'বাকি';
+
+  @override
+  String get statsMultiHint =>
+      'একটির জন্য নাম চাপুন বা একাধিক ক্ষেত্র টিক দিন।';
+
+  @override
+  String get statsSeparate => 'ফোকাস ও টাইমারের সময় আলাদা গণনা হয়।';
+
+  @override
+  String get statsLow => 'সর্বনিম্ন';
+
+  @override
+  String get statsHigh => 'সর্বোচ্চ';
+
+  @override
+  String get statsDaily => 'দিন অনুযায়ী';
+
+  @override
+  String get statsSavedTimers => 'সংরক্ষিত টাইমারের সময়';
+
+  @override
+  String get statsTimerHint =>
+      'কাজ শেষ করলে টাইমার বিরতিতে যায় এবং রেকর্ড করা সময় সংরক্ষিত থাকে।';
+
+  @override
+  String get statsShortGoals => 'লক্ষ্য';
+
+  @override
+  String get statsShortFocus => 'মনোযোগ';
+
+  @override
+  String get statsShortMeetings => 'মিটিং';
+
+  @override
+  String get statsAiSummary => 'সারাংশ';
+
+  @override
+  String get statsAiMetrics => 'রিপোর্টে যা থাকবে';
+
+  @override
+  String get statsAiQuestion => 'এআই-এর জন্য প্রশ্ন';
+
+  @override
+  String get statsAiTemplates => 'প্রশ্নের নমুনা';
+
+  @override
+  String get statsAiPatterns => 'ধরন খুঁজে বের করো';
+
+  @override
+  String get statsAiCompare => 'সময়কাল তুলনা করো';
+
+  @override
+  String get statsAiPlan => 'একটি পরিকল্পনা প্রস্তাব করো';
+
+  @override
+  String get statsAiNoQuestion => 'প্রশ্ন ছাড়া';
+
+  @override
+  String get statsAiExcluded => 'রিপোর্টে যা থাকবে না';
+
+  @override
+  String get statsAiPrivate =>
+      'ডায়েরির লেখা, সংযুক্তি, কাজ ও নিজের তৈরি বিভাগের নাম, ব্যক্তিগত ট্র্যাকার, স্বাস্থ্যতথ্য, স্ক্রিন টাইম ও ক্যালেন্ডারের ইভেন্ট।';
+
+  @override
+  String get statsAiOpen => 'রিপোর্ট দেখুন';
+
+  @override
+  String get statsAiPreview => 'প্রাকদর্শন';
+
+  @override
+  String get statsAiMissing => '—  এই দিনের কোনো মান নেই';
+
+  @override
+  String get statsAiSelect => 'অন্তত একটি সূচক বেছে নিন';
+
+  @override
+  String get statsAiNoData => 'রিপোর্টের জন্য কোনো তথ্য নেই';
+
+  @override
+  String get statsAiCopied => 'রিপোর্ট কপি করা হয়েছে';
+
+  @override
+  String get statsAiFailed =>
+      'রিপোর্ট শেয়ার করা যায়নি। অন্য পদ্ধতি চেষ্টা করুন।';
+
+  @override
   String get statsOverview => 'সারাংশ';
 
   @override
@@ -3833,7 +3951,7 @@ class StringsBn extends Strings {
   String get workTimerRunning => 'চলছে';
 
   @override
-  String get subtaskClearConfirm => 'কাজটি শেষ করে এর উপকাজগুলো মুছে ফেলবেন?';
+  String get subtaskClearConfirm => 'উপকাজগুলো রেখে কাজটি শেষ করবেন?';
 
   @override
   String get workScheduleConfirm =>

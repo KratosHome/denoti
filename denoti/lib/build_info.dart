@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart'
     show BuildContext, Directionality, TextDirection;
 
 // Standalone test runners can compile without Flutter's build defines.
-const fallbackBuildVersion = '0.1.0+101';
+const fallbackBuildVersion = '0.1.0+102';
 const buildVersion = appBuildName == null || appBuildNumber == null
     ? fallbackBuildVersion
     : '$appBuildName+$appBuildNumber';

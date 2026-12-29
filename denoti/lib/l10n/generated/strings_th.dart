@@ -341,7 +341,7 @@ class StringsTh extends Strings {
   String get syncCatRules => 'กฎจำกัดเวลาใช้แอป';
 
   @override
-  String get syncCatPreferences => 'ภาษาและธีม';
+  String get syncCatPreferences => 'ภาษา ธีม และการ์ดสถิติ';
 
   @override
   String get syncAttachments => 'โน้ตเสียงและภาพวาด';
@@ -2084,6 +2084,122 @@ class StringsTh extends Strings {
   String get editDay => 'เปิดในแท็บรายวัน';
 
   @override
+  String get statsAllTime => 'ตลอดเวลา';
+
+  @override
+  String get statsCustomDates => 'กำหนดวันที่';
+
+  @override
+  String get statsEmptyRange => 'ไม่มีข้อมูลในวันเหล่านี้';
+
+  @override
+  String get statsCompare => 'เทียบกับช่วงก่อนหน้า';
+
+  @override
+  String get statsReset => 'รีเซ็ต';
+
+  @override
+  String get statsAreas => 'ด้านต่าง ๆ';
+
+  @override
+  String get statsMyAi => 'AI ของฉัน';
+
+  @override
+  String get statsCards => 'ปรับตัวชี้วัด';
+
+  @override
+  String get statsByArea => 'ตัวชี้วัดรายด้าน';
+
+  @override
+  String get statsCompletedDaily => 'เสร็จต่อวัน';
+
+  @override
+  String get statsRemaining => 'คงเหลือ';
+
+  @override
+  String get statsMultiHint => 'แตะชื่อเพื่อเลือกด้านเดียวหรือติ๊กหลายด้าน';
+
+  @override
+  String get statsSeparate => 'เวลาโฟกัสและเวลาจับเวลานับแยกกัน';
+
+  @override
+  String get statsLow => 'น้อยสุด';
+
+  @override
+  String get statsHigh => 'มากสุด';
+
+  @override
+  String get statsDaily => 'รายวัน';
+
+  @override
+  String get statsSavedTimers => 'เวลาจากตัวจับเวลาที่บันทึกไว้';
+
+  @override
+  String get statsTimerHint =>
+      'เมื่อทำงานเสร็จ ตัวจับเวลาจะหยุดชั่วคราวและระบบจะเก็บเวลาที่บันทึกไว้';
+
+  @override
+  String get statsShortGoals => 'เป้าหมาย';
+
+  @override
+  String get statsShortFocus => 'สมาธิ';
+
+  @override
+  String get statsShortMeetings => 'การประชุม';
+
+  @override
+  String get statsAiSummary => 'สรุป';
+
+  @override
+  String get statsAiMetrics => 'รวมในรายงาน';
+
+  @override
+  String get statsAiQuestion => 'คำถามสำหรับ AI';
+
+  @override
+  String get statsAiTemplates => 'ตัวอย่างคำถาม';
+
+  @override
+  String get statsAiPatterns => 'ค้นหารูปแบบ';
+
+  @override
+  String get statsAiCompare => 'เปรียบเทียบช่วงเวลา';
+
+  @override
+  String get statsAiPlan => 'เสนอแผน';
+
+  @override
+  String get statsAiNoQuestion => 'ไม่ระบุคำถาม';
+
+  @override
+  String get statsAiExcluded => 'ข้อมูลที่ไม่รวมในรายงาน';
+
+  @override
+  String get statsAiPrivate =>
+      'ข้อความในบันทึก ไฟล์แนบ ชื่องานและหมวดหมู่ที่สร้างเอง ตัวติดตามส่วนตัว ข้อมูลสุขภาพ เวลาหน้าจอ และกิจกรรมในปฏิทิน';
+
+  @override
+  String get statsAiOpen => 'ดูตัวอย่างรายงาน';
+
+  @override
+  String get statsAiPreview => 'ตัวอย่าง';
+
+  @override
+  String get statsAiMissing => '—  ไม่มีค่าสำหรับวันนี้';
+
+  @override
+  String get statsAiSelect => 'เลือกอย่างน้อยหนึ่งตัวชี้วัด';
+
+  @override
+  String get statsAiNoData => 'ไม่มีข้อมูลสำหรับรายงาน';
+
+  @override
+  String get statsAiCopied => 'คัดลอกรายงานแล้ว';
+
+  @override
+  String get statsAiFailed => 'แชร์รายงานไม่ได้ ลองใช้วิธีอื่น';
+
+  @override
   String get statsOverview => 'ภาพรวม';
 
   @override
@@ -3811,7 +3927,7 @@ class StringsTh extends Strings {
 
   @override
   String get subtaskClearConfirm =>
-      'ทำงานนี้ให้เสร็จและลบงานย่อยทั้งหมดของงานนี้ไหม';
+      'ทำเครื่องหมายว่างานเสร็จแล้วและเก็บงานย่อยไว้ไหม';
 
   @override
   String get workScheduleConfirm =>

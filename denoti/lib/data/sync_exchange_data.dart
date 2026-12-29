@@ -32,6 +32,7 @@ const _watchedTables = {
   'noteSort': ['note_sort'],
   'noteFolderColor': ['note_folder_colors'],
   'holidayPreference': ['holiday_appearance'],
+  'statsPreference': ['stats_layout'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -55,6 +56,7 @@ enum _PeerFeature {
   attachments('attachment', {'attachment'}),
   preferences('preference', {'preference'}),
   holidayPreferences('holiday_preference', {'holidayPreference'}),
+  statsPreferences('stats_preference', {'statsPreference'}),
   noteFolders('folder', {'noteFolder', 'noteFiling'}),
   noteSort('noteSort', {'noteSort'}),
   noteFolderColors('folderColor', {'noteFolderColor'});
@@ -86,6 +88,9 @@ enum _PeerFeature {
     holidayPreferences =>
       preferences.supported(sync, peer) &&
           sync._holidayPreferenceSupport?.call(peer) == true,
+    statsPreferences =>
+      preferences.supported(sync, peer) &&
+          sync._statsPreferenceSupport?.call(peer) == true,
     noteFolders => sync._noteFolderSupport?.call(peer) == true,
     noteSort =>
       noteFolders.supported(sync, peer) &&
@@ -227,6 +232,7 @@ class _ExchangeData {
     db.execute(_attachmentSyncSchema);
     db.execute(_appearanceSchema);
     db.execute(_holidayAppearanceSchema);
+    db.execute(_statsLayoutSchema);
     db.execute(_noteFolderSchema);
     db.execute(_noteSortSchema);
     for (final feature in _PeerFeature.values) {
@@ -542,6 +548,8 @@ class _ExchangeData {
     JournalFields projection,
     bool removed, {
     String? except,
+    bool queue = true,
+    _StoredItem? previous,
   }) {
     db.execute(
       '''
@@ -565,9 +573,19 @@ class _ExchangeData {
     if (state.kind == 'noteFiling' && !removed && key != null) {
       rememberFilingKey(key);
     }
-    if (removed && _goalRecord(state.kind)) return;
-    final targets = _PeerFeature.forKind(state.kind)?.targets ?? 'sync_targets';
-    final flag = SyncCategory._flag(state.kind);
+    if (!queue || removed && _goalRecord(state.kind)) return;
+    _enqueueRecord(state.kind, state.id, except: except);
+    if (state.kind == 'plan' &&
+        !removed &&
+        previous != null &&
+        !previous.deleted) {
+      queueReopenedWork(previous, projection);
+    }
+  }
+
+  void _enqueueRecord(String kind, String recordId, {String? except}) {
+    final targets = _PeerFeature.forKind(kind)?.targets ?? 'sync_targets';
+    final flag = SyncCategory._flag(kind);
     db.execute(
       '''
       INSERT OR IGNORE INTO sync_jobs(scope,peer,record_id)
@@ -575,7 +593,7 @@ class _ExchangeData {
       LEFT JOIN sync_category_routes c ON t.scope=c.scope AND t.peer=c.peer
       WHERE t.scope=? AND t.peer IS NOT ? AND (?4=0 OR (coalesce(c.active, ?) & ?4)<>0)
     ''',
-      [state.id, scope, except, flag, _allCategories],
+      [recordId, scope, except, flag, _allCategories],
     );
   }
 
@@ -597,7 +615,9 @@ class _ExchangeData {
           field: field,
           title: switch (item.record.kind) {
             'attachment' => attachmentKey(item.values),
-            'preference' || 'holidayPreference' => item.values['key']!,
+            'preference' ||
+            'holidayPreference' ||
+            'statsPreference' => item.values['key']!,
             'noteFiling' => referenceTitle('note', item.values['note']!) ?? '',
             'noteSort' => item.values['scope']!,
             'noteFolderColor' =>
@@ -706,7 +726,12 @@ class _ExchangeData {
     return result;
   }
 
-  void _capture({Set<String>? only, bool all = false, _NoteDelta? delta}) {
+  void _capture({
+    Set<String>? only,
+    bool all = false,
+    _NoteDelta? delta,
+    bool derivedTimerPause = false,
+  }) {
     final mask = (1 << _watchedTables.length) - 1;
     final changed = all ? mask : _dirty;
     if (changed == 0) return;
@@ -761,6 +786,7 @@ class _ExchangeData {
         'attachment' => readSavedAttachments(),
         'preference' => readPreferences(previous),
         'holidayPreference' => readHolidayPreferences(),
+        'statsPreference' => readStatsPreferences(),
         'noteFolder' => readNoteFolders(),
         'noteFiling' => readNoteFilings(),
         'noteSort' => readNoteSorts(),
@@ -770,8 +796,9 @@ class _ExchangeData {
       for (final key in {...data.keys, ...previous.keys}) {
         final values = data[key];
         // Unset or unrecognized settings never erase a peer's explicit choice.
-        if (kind == 'holidayPreference' && values == null) continue;
-        // Missing or unsupported legacy preferences carry no reset intent.
+        if (SyncCategory.preferences.kinds.contains(kind) && values == null) {
+          continue;
+        }
         if (kind == 'noteSort' &&
             values == null &&
             !deletedFolderOwner(_sortOwner(key))) {
@@ -911,6 +938,7 @@ class _ExchangeData {
           deleted: removed,
           resolving: removed && _folderDependent(kind),
           noteEditMicros: kind == 'note' ? noteTimes[key] : null,
+          derivedTimerPause: derivedTimerPause,
         );
         if (kind == 'plan' && old != null) {
           rememberPlanBase(old.record, state);
@@ -927,6 +955,7 @@ class _ExchangeData {
           removed && kind == 'reminder' ? null : key,
           values ?? old!.values,
           removed,
+          previous: old,
         );
       }
     }
@@ -1557,8 +1586,8 @@ class _ExchangeData {
             incoming.kind == 'alarm') {
           validateReminderChange(incoming);
         } else if (SyncCategory.preferences.kinds.contains(incoming.kind)) {
-          if (incoming.kind == 'holidayPreference' &&
-              !_PeerFeature.holidayPreferences.supported(owner, peer)) {
+          if (incoming.kind != 'preference' &&
+              !_PeerFeature.forKind(incoming.kind)!.supported(owner, peer)) {
             throw _badSnapshot;
           }
           validatePreference(incoming);
@@ -1666,9 +1695,7 @@ class _ExchangeData {
     if (joinedPlan != null) state = joinedPlan;
     if (kind == 'plan' && old != null) rememberPlanBase(old.record, state);
     final values = kind == 'timer'
-        ? state.heads['timer']!
-              .map<JournalFields>((v) => {'timer': v.value})
-              .reduce(timerWinner)
+        ? {'timer': state.heads['timer']!.reduce(timerWinner).value}
         : state.values(previous: old?.values);
     if (kind == 'alarm' && state.conflicting('ringOn')) {
       // Never keep different local winners for the same ringing device.
@@ -1691,12 +1718,18 @@ class _ExchangeData {
       'counterValue' => _counterValueKey(values),
       'day' => values['day'],
       'attachment' => attachmentKey(values),
-      'preference' || 'holidayPreference' => values['key']!,
+      'preference' ||
+      'holidayPreference' ||
+      'statsPreference' => values['key']!,
       _ => null,
     };
     if (natural != null &&
         state.id != journalId(owner.profileId, kind, natural)) {
       throw _badSnapshot;
+    }
+    final legacyCleanup = old != null && isLegacyWorkCleanup(state, old);
+    if (legacyCleanup) {
+      state = state.edit(deviceId, const {}, resolving: true);
     }
     var removed = state.conflicting('deleted')
         ? (kind == 'timer' || old?.deleted == true)
@@ -1745,7 +1778,9 @@ class _ExchangeData {
       'noteFolderColor' => applyFolderColor(values, removed),
       'day' => applyDay(key, values, removed),
       'attachment' => applyAttachment(state, values, removed, files),
-      'preference' || 'holidayPreference' => applyPreference(values),
+      'preference' ||
+      'holidayPreference' ||
+      'statsPreference' => applyPreference(values),
       'timer' => applyTimer(key, values, removed),
       'appRule' => applyAppRule(state, removed),
       'areaFields' => applyAreaFields(key, values, removed),
@@ -1783,6 +1818,9 @@ class _ExchangeData {
       // Keep the sender's alert/relationship capabilities while applying
       // the plan, but send the joined revision back to the sender too.
       except: joinedPlan == null ? except : null,
+      // A legacy peer would just remove this work again until the task reopens.
+      queue: !legacyCleanup,
+      previous: old,
     );
     if (kind == 'note' &&
         (state.deleted || !removed && (old == null || old.deleted))) {
@@ -1816,9 +1854,12 @@ class _ExchangeData {
       );
     } else if (kind == 'areaClosure' ||
         (kind == 'timer' && !removed && pauseIfClosed(natural!))) {
-      _capture(only: const {'timer'});
+      _capture(
+        only: const {'timer'},
+        derivedTimerPause: kind == 'timer' && !natural!.startsWith('area:'),
+      );
     } else if (old != null && children.isNotEmpty) {
-      _capture(only: children);
+      _capture(only: children, derivedTimerPause: kind == 'plan');
     } else {
       _clean();
     }

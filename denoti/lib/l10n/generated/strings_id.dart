@@ -340,7 +340,7 @@ class StringsId extends Strings {
   String get syncCatRules => 'Aturan batas waktu aplikasi';
 
   @override
-  String get syncCatPreferences => 'Bahasa dan tema';
+  String get syncCatPreferences => 'Bahasa, tema, dan kartu statistik';
 
   @override
   String get syncAttachments => 'Catatan suara dan gambar';
@@ -2104,6 +2104,123 @@ class StringsId extends Strings {
   String get editDay => 'Buka di tab Hari';
 
   @override
+  String get statsAllTime => 'Sepanjang waktu';
+
+  @override
+  String get statsCustomDates => 'Tanggal khusus';
+
+  @override
+  String get statsEmptyRange => 'Tidak ada data untuk tanggal ini';
+
+  @override
+  String get statsCompare => 'Bandingkan dengan periode sebelumnya';
+
+  @override
+  String get statsReset => 'Atur ulang';
+
+  @override
+  String get statsAreas => 'Bidang';
+
+  @override
+  String get statsMyAi => 'AI saya';
+
+  @override
+  String get statsCards => 'Atur metrik';
+
+  @override
+  String get statsByArea => 'Metrik per bidang';
+
+  @override
+  String get statsCompletedDaily => 'Selesai per hari';
+
+  @override
+  String get statsRemaining => 'Tersisa';
+
+  @override
+  String get statsMultiHint =>
+      'Ketuk nama untuk satu bidang atau centang beberapa bidang.';
+
+  @override
+  String get statsSeparate => 'Waktu fokus dan pewaktu dihitung terpisah.';
+
+  @override
+  String get statsLow => 'Minimum';
+
+  @override
+  String get statsHigh => 'Maksimum';
+
+  @override
+  String get statsDaily => 'Per hari';
+
+  @override
+  String get statsSavedTimers => 'Waktu pewaktu tersimpan';
+
+  @override
+  String get statsTimerHint =>
+      'Menyelesaikan tugas menjeda pewaktunya dan menyimpan waktu yang tercatat.';
+
+  @override
+  String get statsShortGoals => 'Tujuan';
+
+  @override
+  String get statsShortFocus => 'Fokus';
+
+  @override
+  String get statsShortMeetings => 'Rapat';
+
+  @override
+  String get statsAiSummary => 'Ringkasan';
+
+  @override
+  String get statsAiMetrics => 'Sertakan dalam laporan';
+
+  @override
+  String get statsAiQuestion => 'Pertanyaan untuk AI';
+
+  @override
+  String get statsAiTemplates => 'Templat pertanyaan';
+
+  @override
+  String get statsAiPatterns => 'Temukan pola';
+
+  @override
+  String get statsAiCompare => 'Bandingkan periode';
+
+  @override
+  String get statsAiPlan => 'Sarankan rencana';
+
+  @override
+  String get statsAiNoQuestion => 'Tanpa pertanyaan';
+
+  @override
+  String get statsAiExcluded => 'Tidak disertakan dalam laporan';
+
+  @override
+  String get statsAiPrivate =>
+      'Teks jurnal, lampiran, nama tugas dan bidang buatan sendiri, pelacak pribadi, data kesehatan, durasi layar, dan acara kalender.';
+
+  @override
+  String get statsAiOpen => 'Pratinjau laporan';
+
+  @override
+  String get statsAiPreview => 'Pratinjau';
+
+  @override
+  String get statsAiMissing => '—  Tidak ada nilai untuk hari ini';
+
+  @override
+  String get statsAiSelect => 'Pilih setidaknya satu metrik';
+
+  @override
+  String get statsAiNoData => 'Tidak ada data untuk laporan';
+
+  @override
+  String get statsAiCopied => 'Laporan disalin';
+
+  @override
+  String get statsAiFailed => 'Laporan tidak dapat dibagikan. Coba cara lain.';
+
+  @override
   String get statsOverview => 'Ringkasan';
 
   @override
@@ -3859,7 +3976,7 @@ class StringsId extends Strings {
 
   @override
   String get subtaskClearConfirm =>
-      'Selesaikan tugas ini dan hapus semua subtugasnya?';
+      'Selesaikan tugas ini dan pertahankan subtugasnya?';
 
   @override
   String get workScheduleConfirm =>

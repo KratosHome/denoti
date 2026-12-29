@@ -739,7 +739,7 @@ abstract class Strings {
   /// No description provided for @syncCatPreferences.
   ///
   /// In en, this message translates to:
-  /// **'Language and theme'**
+  /// **'Language, theme and statistics cards'**
   String get syncCatPreferences;
 
   /// No description provided for @syncAttachments.
@@ -3993,6 +3993,234 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Open in Day'**
   String get editDay;
+
+  /// No description provided for @statsAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get statsAllTime;
+
+  /// No description provided for @statsCustomDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom dates'**
+  String get statsCustomDates;
+
+  /// No description provided for @statsEmptyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for these dates'**
+  String get statsEmptyRange;
+
+  /// No description provided for @statsCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with previous period'**
+  String get statsCompare;
+
+  /// No description provided for @statsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get statsReset;
+
+  /// No description provided for @statsAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Areas'**
+  String get statsAreas;
+
+  /// No description provided for @statsMyAi.
+  ///
+  /// In en, this message translates to:
+  /// **'My AI'**
+  String get statsMyAi;
+
+  /// No description provided for @statsCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize metrics'**
+  String get statsCards;
+
+  /// No description provided for @statsByArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Metrics by area'**
+  String get statsByArea;
+
+  /// No description provided for @statsCompletedDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed by day'**
+  String get statsCompletedDaily;
+
+  /// No description provided for @statsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get statsRemaining;
+
+  /// No description provided for @statsMultiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a name for one area or check multiple areas.'**
+  String get statsMultiHint;
+
+  /// No description provided for @statsSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus and timer hours are counted separately.'**
+  String get statsSeparate;
+
+  /// No description provided for @statsLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get statsLow;
+
+  /// No description provided for @statsHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get statsHigh;
+
+  /// No description provided for @statsDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'By day'**
+  String get statsDaily;
+
+  /// No description provided for @statsSavedTimers.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved timer time'**
+  String get statsSavedTimers;
+
+  /// No description provided for @statsTimerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Completing a task pauses its timers and keeps the time tracked.'**
+  String get statsTimerHint;
+
+  /// No description provided for @statsShortGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get statsShortGoals;
+
+  /// No description provided for @statsShortFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get statsShortFocus;
+
+  /// No description provided for @statsShortMeetings.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetings'**
+  String get statsShortMeetings;
+
+  /// No description provided for @statsAiSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get statsAiSummary;
+
+  /// No description provided for @statsAiMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Include in report'**
+  String get statsAiMetrics;
+
+  /// No description provided for @statsAiQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question for AI'**
+  String get statsAiQuestion;
+
+  /// No description provided for @statsAiTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Question templates'**
+  String get statsAiTemplates;
+
+  /// No description provided for @statsAiPatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Find patterns'**
+  String get statsAiPatterns;
+
+  /// No description provided for @statsAiCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare periods'**
+  String get statsAiCompare;
+
+  /// No description provided for @statsAiPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a plan'**
+  String get statsAiPlan;
+
+  /// No description provided for @statsAiNoQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'No question'**
+  String get statsAiNoQuestion;
+
+  /// No description provided for @statsAiExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded from the report'**
+  String get statsAiExcluded;
+
+  /// No description provided for @statsAiPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal text, attachments, task and custom area names, private trackers, Health data, screen time and calendar events.'**
+  String get statsAiPrivate;
+
+  /// No description provided for @statsAiOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview report'**
+  String get statsAiOpen;
+
+  /// No description provided for @statsAiPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get statsAiPreview;
+
+  /// No description provided for @statsAiMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'—  No value for this day'**
+  String get statsAiMissing;
+
+  /// No description provided for @statsAiSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one metric'**
+  String get statsAiSelect;
+
+  /// No description provided for @statsAiNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data to report'**
+  String get statsAiNoData;
+
+  /// No description provided for @statsAiCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied'**
+  String get statsAiCopied;
+
+  /// No description provided for @statsAiFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the report. Try another option.'**
+  String get statsAiFailed;
 
   /// No description provided for @statsOverview.
   ///
@@ -7261,7 +7489,7 @@ abstract class Strings {
   /// No description provided for @subtaskClearConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Complete this task and delete its subtasks?'**
+  /// **'Complete this task and keep its subtasks?'**
   String get subtaskClearConfirm;
 
   /// No description provided for @workScheduleConfirm.

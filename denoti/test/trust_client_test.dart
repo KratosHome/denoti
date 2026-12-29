@@ -49,6 +49,7 @@ class _Service {
           String? relationships,
           String? preferences,
           String? holidayPreferences,
+          String? statsPreferences,
           String? noteFolders,
           String? noteSort,
           String? noteFolderColors,
@@ -73,6 +74,7 @@ class _Service {
       relationships: request.headers.value('X-Denoti-Relationships'),
       preferences: request.headers.value('X-Denoti-Preferences'),
       holidayPreferences: request.headers.value('X-Denoti-Holiday-Preferences'),
+      statsPreferences: request.headers.value('X-Denoti-Stats-Preferences'),
       noteFolders: request.headers.value('X-Denoti-Note-Folders'),
       noteSort: request.headers.value('X-Denoti-Note-Sort'),
       noteFolderColors: request.headers.value('X-Denoti-Note-Folder-Colors'),
@@ -280,6 +282,7 @@ void main() {
     expect(s.calls.first.relationships, 'v1');
     expect(s.calls.first.preferences, 'v1');
     expect(s.calls.first.holidayPreferences, 'v1');
+    expect(s.calls.first.statsPreferences, 'v1');
     expect(s.calls.first.noteFolders, 'v1');
     expect(s.calls.skip(1).map((c) => c.noteFolders), everyElement(isNull));
     expect(s.calls.first.noteSort, 'v1');
@@ -541,6 +544,37 @@ void main() {
       for (final value in [1, null, 'true'])
         {...peer, 'holidayPreferences': value},
       {...peer, 'holidayPreferences': true, 'holidayRegion': 'UA'},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
+  });
+
+  _httpTest('Statistics cards require a trusted preferences peer', (s) async {
+    final peer = {..._device, 'trusted': true, 'preferences': true};
+    for (final support in [true, false, null]) {
+      s.response = {
+        'devices': [
+          {...peer, 'statsPreferences': ?support},
+        ],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.preferences, isTrue);
+      expect(device.statsPreferences, support == true);
+      expect(s.calls.last.preferences, 'v1');
+      expect(s.calls.last.statsPreferences, 'v1');
+      expect(s.calls.last.body, isNull);
+    }
+    for (final invalid in [
+      {..._device, 'preferences': true, 'statsPreferences': true},
+      {..._device, 'trusted': true, 'statsPreferences': false},
+      {..._device, 'trusted': true, 'statsPreferences': true},
+      {...peer, 'preferences': false, 'statsPreferences': true},
+      for (final value in [1, null, 'true'])
+        {...peer, 'statsPreferences': value},
+      {...peer, 'statsPreferences': true, 'metrics': 'timer'},
     ]) {
       s.response = {
         'devices': [invalid],

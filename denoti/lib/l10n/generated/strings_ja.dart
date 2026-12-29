@@ -329,7 +329,7 @@ class StringsJa extends Strings {
   String get syncCatRules => 'アプリの使用時間の制限ルール';
 
   @override
-  String get syncCatPreferences => '言語とテーマ';
+  String get syncCatPreferences => '言語、テーマ、統計カード';
 
   @override
   String get syncAttachments => '音声メモと手描きの絵';
@@ -2021,6 +2021,121 @@ class StringsJa extends Strings {
   String get editDay => '「日記」で開く';
 
   @override
+  String get statsAllTime => '全期間';
+
+  @override
+  String get statsCustomDates => '日付指定';
+
+  @override
+  String get statsEmptyRange => 'この期間のデータはありません';
+
+  @override
+  String get statsCompare => '前の期間と比較';
+
+  @override
+  String get statsReset => 'リセット';
+
+  @override
+  String get statsAreas => '分野';
+
+  @override
+  String get statsMyAi => 'マイAI';
+
+  @override
+  String get statsCards => '指標を設定';
+
+  @override
+  String get statsByArea => '分野別の指標';
+
+  @override
+  String get statsCompletedDaily => '日別の完了数';
+
+  @override
+  String get statsRemaining => '残り';
+
+  @override
+  String get statsMultiHint => '名前をタップして1つ選ぶか、複数の分野にチェックを入れます。';
+
+  @override
+  String get statsSeparate => '集中時間とタイマーの時間は別々に集計します。';
+
+  @override
+  String get statsLow => '最小';
+
+  @override
+  String get statsHigh => '最大';
+
+  @override
+  String get statsDaily => '日別';
+
+  @override
+  String get statsSavedTimers => '保存済みタイマーの時間';
+
+  @override
+  String get statsTimerHint => 'タスクを完了するとタイマーが一時停止し、計測時間は保存されます。';
+
+  @override
+  String get statsShortGoals => '目標';
+
+  @override
+  String get statsShortFocus => '集中';
+
+  @override
+  String get statsShortMeetings => '会議';
+
+  @override
+  String get statsAiSummary => '概要';
+
+  @override
+  String get statsAiMetrics => 'レポートに含める項目';
+
+  @override
+  String get statsAiQuestion => 'AI への質問';
+
+  @override
+  String get statsAiTemplates => '質問テンプレート';
+
+  @override
+  String get statsAiPatterns => '傾向を見つけて';
+
+  @override
+  String get statsAiCompare => '期間を比較して';
+
+  @override
+  String get statsAiPlan => '計画を提案して';
+
+  @override
+  String get statsAiNoQuestion => '質問なし';
+
+  @override
+  String get statsAiExcluded => 'レポートに含めない項目';
+
+  @override
+  String get statsAiPrivate =>
+      '日記の本文、添付ファイル、タスク名、独自の分野名、非公開トラッカー、ヘルスケアデータ、スクリーンタイム、カレンダーの予定。';
+
+  @override
+  String get statsAiOpen => 'レポートを確認';
+
+  @override
+  String get statsAiPreview => 'プレビュー';
+
+  @override
+  String get statsAiMissing => '—  この日の値はありません';
+
+  @override
+  String get statsAiSelect => '指標を1つ以上選んでください';
+
+  @override
+  String get statsAiNoData => 'レポート用のデータがありません';
+
+  @override
+  String get statsAiCopied => 'レポートをコピーしました';
+
+  @override
+  String get statsAiFailed => 'レポートを共有できませんでした。別の方法をお試しください。';
+
+  @override
   String get statsOverview => '概要';
 
   @override
@@ -3690,7 +3805,7 @@ class StringsJa extends Strings {
   String get workTimerRunning => '計測中';
 
   @override
-  String get subtaskClearConfirm => 'このタスクを完了し、サブタスクを削除しますか？';
+  String get subtaskClearConfirm => 'サブタスクを残して、このタスクを完了しますか？';
 
   @override
   String get workScheduleConfirm =>

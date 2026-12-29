@@ -70,6 +70,7 @@ extension JournalExchange on JournalStore {
     bool Function(String peer)? supportsAttachments,
     bool Function(String peer)? supportsPreferences,
     bool Function(String peer)? supportsHolidayPreferences,
+    bool Function(String peer)? supportsStatsPreferences,
     bool Function(String peer)? supportsNoteFolders,
     bool Function(String peer)? supportsNoteSort,
     bool Function(String peer)? supportsNoteFolderColors,
@@ -90,6 +91,7 @@ extension JournalExchange on JournalStore {
     supportsAttachments,
     supportsPreferences,
     supportsHolidayPreferences,
+    supportsStatsPreferences,
     supportsNoteFolders,
     supportsNoteSort,
     supportsNoteFolderColors,
@@ -116,6 +118,7 @@ class JournalSync {
     this._attachmentSupport,
     this._preferenceSupport,
     this._holidayPreferenceSupport,
+    this._statsPreferenceSupport,
     this._noteFolderSupport,
     this._noteSortSupport,
     this._noteFolderColorSupport,
@@ -205,6 +208,7 @@ class JournalSync {
   final bool Function(String peer)? _attachmentSupport;
   final bool Function(String peer)? _preferenceSupport;
   final bool Function(String peer)? _holidayPreferenceSupport;
+  final bool Function(String peer)? _statsPreferenceSupport;
   final bool Function(String peer)? _noteFolderSupport;
   final bool Function(String peer)? _noteSortSupport;
   final bool Function(String peer)? _noteFolderColorSupport;

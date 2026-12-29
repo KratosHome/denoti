@@ -57,6 +57,7 @@ const journalFields = <String, Set<String>>{
   'noteSort': {'scope', 'mode'},
   'noteFolderColor': {'folder', 'color'},
   'holidayPreference': {'key', 'value'},
+  'statsPreference': {'key', 'value'},
 };
 
 const _invalid = FormatException('Invalid journal record');
@@ -64,14 +65,14 @@ final _uuid = RegExp(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
 bool isJournalId(String id) => _uuid.hasMatch(id);
 
 // End of the four-digit calendar years used by the journal (exclusive).
-const _noteTimeLimitMs = 253402300800000;
+const _revisionTimeLimitMs = 253402300800000;
 
 // v2 readers require exactly four items per field revision. UUIDv7 keeps the
 // author's time inside the encrypted revision, separate from relay packet IDs.
 // The 12-bit fraction of a millisecond preserves all 1,000 microsecond values.
-String _noteRevisionId(int micros) {
+String _timedRevisionId(int micros) {
   final random = SyncChange.uuid();
-  if (micros < 0 || micros >= _noteTimeLimitMs * 1000) return random;
+  if (micros < 0 || micros >= _revisionTimeLimitMs * 1000) return random;
   final millis = (micros ~/ 1000).toRadixString(16).padLeft(12, '0');
   final fraction = (micros % 1000 * 4096 ~/ 1000)
       .toRadixString(16)
@@ -102,7 +103,9 @@ final class FieldRevision {
   final Map<String, int> clock;
   final String? value;
 
-  int? get noteEditMicros {
+  int? get noteEditMicros => editMicros;
+
+  int? get editMicros {
     if (id[14] != '7' || !'89ab'.contains(id[19])) return null;
     final millis = int.parse(
       id.substring(0, 8) + id.substring(9, 13),
@@ -110,7 +113,7 @@ final class FieldRevision {
     );
     final fraction = int.parse(id.substring(15, 18), radix: 16);
     final us = (fraction * 1000 + 4095) ~/ 4096;
-    if (millis >= _noteTimeLimitMs || us * 4096 ~/ 1000 != fraction) {
+    if (millis >= _revisionTimeLimitMs || us * 4096 ~/ 1000 != fraction) {
       return null;
     }
     return millis * 1000 + us;
@@ -273,12 +276,18 @@ final class JournalRecord {
     bool deleted = false,
     bool resolving = false,
     int? noteEditMicros,
+    bool derivedTimerPause = false,
   }) {
     final result = {...heads};
-    final operation =
+    final noteEdit =
         kind == 'note' &&
-            (patch.containsKey('title') || patch.containsKey('body'))
-        ? _noteRevisionId(
+        (patch.containsKey('title') || patch.containsKey('body'));
+    // Older clients delete completed work. Timestamp explicit removals so
+    // an upgraded peer can distinguish them from that automatic cleanup.
+    final workRemoval = deleted && (kind == 'timer' || kind == 'subtask');
+    final operation =
+        noteEdit || workRemoval || (kind == 'timer' && derivedTimerPause)
+        ? _timedRevisionId(
             noteEditMicros ?? DateTime.now().microsecondsSinceEpoch,
           )
         : SyncChange.uuid();

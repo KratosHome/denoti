@@ -6,22 +6,45 @@ void _workMessage(BuildContext context, String text) {
     ..showSnackBar(SnackBar(content: Text(text)));
 }
 
+Future<void> togglePlanCompletion(
+  BuildContext context,
+  JournalStore store,
+  PlanOccurrence item, {
+  bool warnAboutTimers = false,
+}) => _confirmCompletion(context, store, item, () {
+  store.setPlanDone(item, !item.done, now: JournalClock.now());
+  unawaited(syncAlerts(context, store));
+}, warnAboutTimers: warnAboutTimers);
+
 Future<void> _confirmCompletion(
   BuildContext context,
   JournalStore store,
   PlanOccurrence item,
-  VoidCallback complete,
-) async {
+  VoidCallback complete, {
+  bool warnAboutTimers = false,
+}) async {
   final s = Strings.of(context);
   try {
-    if (!item.done && store.subtasks(item.id, item.date).isNotEmpty) {
+    final hasSubtasks =
+        !item.done && store.subtasks(item.id, item.date).isNotEmpty;
+    if (hasSubtasks ||
+        (!item.done &&
+            warnAboutTimers &&
+            store.workTimer(WorkTarget.plan(item.id, item.date)) != null)) {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           scrollable: true,
           backgroundColor: context.palette.surface,
-          title: Text(s.subtaskClearConfirm, style: context._title),
-          content: Text(item.plan.title),
+          title: Text(
+            hasSubtasks ? s.subtaskClearConfirm : s.planCheck,
+            style: context._title,
+          ),
+          content: Text(
+            warnAboutTimers
+                ? '${item.plan.title}\n\n${s.statsTimerHint}'
+                : item.plan.title,
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -82,11 +105,7 @@ class AreaTasks extends StatelessWidget {
                     color: _taskAccent(item.plan, context.palette),
                     width: 1.9,
                   ),
-                  onChanged: (_) =>
-                      _confirmCompletion(context, store, item, () {
-                        store.setPlanDone(item, true);
-                        unawaited(syncAlerts(context, store));
-                      }),
+                  onChanged: (_) => togglePlanCompletion(context, store, item),
                 ),
               ),
               Expanded(

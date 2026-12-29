@@ -433,8 +433,7 @@ extension _SyncNotes on _ExchangeData {
         if (deleted) continue;
         // A note written offline can still point at a removed occurrence.
         // Keep the note and its other links, including completed tasks.
-        if (deletedPlan(ref) ||
-            date != null && obsoletePlanDay(ref, date, allowDone: true)) {
+        if (deletedPlan(ref) || date != null && obsoletePlanDay(ref, date)) {
           normalized = true;
           continue;
         }

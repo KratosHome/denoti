@@ -12,9 +12,49 @@ class _Overview extends StatelessWidget {
     this.onGoals,
     this.onWalkPlan,
     this.archiveDate,
+    this.wideAreas = false,
+    this.compare = true,
   });
 
   final _RangeData data;
+  final bool wideAreas, compare;
+  Widget? weekAreas(BuildContext context) {
+    final s = Strings.of(context);
+    final active = <String, List<AreaEntry>>{};
+    for (final day in data.byDay.values) {
+      for (final item in day.entries) {
+        if (!item.value.isEmpty) (active[item.key] ??= []).add(item.value);
+      }
+    }
+    final areas = data.areas.where((a) => active.containsKey(a.id)).toList();
+    if (areas.isEmpty) return null;
+    return _panel(
+      context,
+      _areaWeek(
+        context,
+        s,
+        areas,
+        List.generate(7, (i) => _offset(first, i)),
+        data.byDay,
+        DateFormat.E(s.localeName),
+        NumberFormat.decimalPattern(s.localeName),
+        active,
+        NumberFormat('0.0', s.localeName),
+        (a) => _openAreaReport(
+          context,
+          a,
+          data,
+          period,
+          first,
+          today,
+          onEdit,
+          allowWeek: true,
+          compare: compare,
+        ),
+      ),
+    );
+  }
+
   final DateTime today;
   final ValueChanged<DateTime> onEdit;
   final ValueChanged<DateTime>? onMonth;
@@ -61,6 +101,7 @@ class _Overview extends StatelessWidget {
       today,
       onEdit,
       allowWeek: !archive,
+      compare: compare,
     );
 
     return Column(
@@ -90,6 +131,7 @@ class _Overview extends StatelessWidget {
                     _Period.week => s.archiveWeekEmpty,
                     _Period.month => s.monthEmpty,
                     _Period.year => s.statsYearEmpty,
+                    _ => s.statsEmptyRange,
                   },
                   style: palette.heading.copyWith(fontSize: 16),
                   textAlign: TextAlign.center,
@@ -192,7 +234,8 @@ class _Overview extends StatelessWidget {
           const SizedBox(height: 12),
           GoalSummaryCard(goals: goals, onTap: onGoals),
         ],
-        if (areas.isNotEmpty) ...[
+        if (areas.isNotEmpty &&
+            (archive || period != _Period.week || !wideAreas)) ...[
           const SizedBox(height: 12),
           _panel(
             context,

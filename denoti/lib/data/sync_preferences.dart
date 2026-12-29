@@ -18,7 +18,78 @@ const _holidayAppearanceSchema = '''
   )
 ''';
 
+const _statsLayoutSchema = '''
+  CREATE TABLE IF NOT EXISTS stats_layout(
+    id INTEGER PRIMARY KEY CHECK(id=1), metrics TEXT NOT NULL
+  )
+''';
+
+enum StatsMetric {
+  tasks,
+  timer,
+  goals,
+  mood,
+  focus,
+  meetings,
+  sleep,
+  activity,
+  distance,
+  walks,
+  entries,
+  notes,
+  fields;
+
+  static const defaults = [tasks, timer, goals, mood];
+
+  static List<StatsMetric>? parse(String? raw) {
+    if (raw == null || raw.isEmpty || raw.length > 160) return null;
+    final result = <StatsMetric>{};
+    for (final key in raw.split(',')) {
+      final metric = values.where((m) => m.name == key).firstOrNull;
+      if (metric == null || !result.add(metric)) return null;
+    }
+    return List.unmodifiable(result);
+  }
+}
+
+// Only a deliberate card choice is shared. Time ranges, private views, AI
+// prompts and report drafts never enter the preferences projection.
+extension StatsLayout on JournalStore {
+  String? get _statsLayout => _hasTable('stats_layout')
+      ? (_db
+                .select('SELECT metrics FROM stats_layout WHERE id=1')
+                .firstOrNull?['metrics']
+            as String?)
+      : null;
+  List<StatsMetric> get statsMetrics =>
+      StatsMetric.parse(_statsLayout) ?? StatsMetric.defaults;
+
+  void _writeStatsLayout(String raw) => _db.execute(
+    'INSERT OR REPLACE INTO stats_layout(id,metrics) VALUES(1,?)',
+    [raw],
+  );
+
+  void setStatsMetrics(List<StatsMetric> metrics) {
+    final raw = metrics.map((m) => m.name).join(',');
+    if (StatsMetric.parse(raw) == null) throw ArgumentError.value(metrics);
+    if (_statsLayout == raw) return;
+    _transaction(() {
+      _db.execute(_statsLayoutSchema);
+      _writeStatsLayout(raw);
+    });
+    _preferencesRevision.value++;
+  }
+}
+
 extension _SyncPreferences on _ExchangeData {
+  Map<String, JournalFields> readStatsPreferences() {
+    final raw = store._statsLayout;
+    return {
+      if (StatsMetric.parse(raw) != null)
+        'metrics': {'key': 'metrics', 'value': raw},
+    };
+  }
+
   Map<String, JournalFields> readPreferences(Map<String, Row> previous) {
     final theme = canonicalThemeKey(store._theme(local: false));
     final language = store.language;
@@ -55,6 +126,7 @@ extension _SyncPreferences on _ExchangeData {
   void validatePreference(JournalRecord state) {
     final key = state.heads['key']!.first.value;
     bool valid(String? value) => switch ((state.kind, key)) {
+      ('statsPreference', 'metrics') => StatsMetric.parse(value) != null,
       ('preference', 'theme') => sharedThemeKeys.contains(value),
       ('preference', 'language') =>
         value == null || languageNames.containsKey(value),
@@ -75,6 +147,8 @@ extension _SyncPreferences on _ExchangeData {
   String applyPreference(JournalFields values) {
     final key = values['key']!;
     switch (key) {
+      case 'metrics':
+        store._writeStatsLayout(values['value']!);
       case 'theme':
         store._writeTheme(values['value']!, local: false);
       case 'language':

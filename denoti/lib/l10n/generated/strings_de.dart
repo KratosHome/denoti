@@ -343,7 +343,7 @@ class StringsDe extends Strings {
   String get syncCatRules => 'Regeln für App-Zeitlimits';
 
   @override
-  String get syncCatPreferences => 'Sprache und Design';
+  String get syncCatPreferences => 'Sprache, Design und Statistikkarten';
 
   @override
   String get syncAttachments => 'Sprachnotizen und Zeichnungen';
@@ -2117,6 +2117,124 @@ class StringsDe extends Strings {
   String get editDay => 'In „Tag“ öffnen';
 
   @override
+  String get statsAllTime => 'Gesamter Zeitraum';
+
+  @override
+  String get statsCustomDates => 'Eigene Daten';
+
+  @override
+  String get statsEmptyRange => 'Keine Daten für diesen Zeitraum';
+
+  @override
+  String get statsCompare => 'Mit vorherigem Zeitraum vergleichen';
+
+  @override
+  String get statsReset => 'Zurücksetzen';
+
+  @override
+  String get statsAreas => 'Bereiche';
+
+  @override
+  String get statsMyAi => 'Meine KI';
+
+  @override
+  String get statsCards => 'Kennzahlen anpassen';
+
+  @override
+  String get statsByArea => 'Kennzahlen je Bereich';
+
+  @override
+  String get statsCompletedDaily => 'Pro Tag erledigt';
+
+  @override
+  String get statsRemaining => 'Übrig';
+
+  @override
+  String get statsMultiHint =>
+      'Tippe für einen Bereich auf den Namen oder markiere mehrere Bereiche.';
+
+  @override
+  String get statsSeparate => 'Fokus- und Timerzeit werden getrennt gezählt.';
+
+  @override
+  String get statsLow => 'Minimum';
+
+  @override
+  String get statsHigh => 'Maximum';
+
+  @override
+  String get statsDaily => 'Pro Tag';
+
+  @override
+  String get statsSavedTimers => 'Gespeicherte Timerzeiten';
+
+  @override
+  String get statsTimerHint =>
+      'Beim Abschließen einer Aufgabe pausieren die Timer. Die erfasste Zeit bleibt erhalten.';
+
+  @override
+  String get statsShortGoals => 'Ziele';
+
+  @override
+  String get statsShortFocus => 'Fokus';
+
+  @override
+  String get statsShortMeetings => 'Besprechungen';
+
+  @override
+  String get statsAiSummary => 'Übersicht';
+
+  @override
+  String get statsAiMetrics => 'In den Bericht aufnehmen';
+
+  @override
+  String get statsAiQuestion => 'Frage an die KI';
+
+  @override
+  String get statsAiTemplates => 'Fragevorlagen';
+
+  @override
+  String get statsAiPatterns => 'Finde Muster';
+
+  @override
+  String get statsAiCompare => 'Vergleiche die Zeiträume';
+
+  @override
+  String get statsAiPlan => 'Schlage einen Plan vor';
+
+  @override
+  String get statsAiNoQuestion => 'Ohne Frage';
+
+  @override
+  String get statsAiExcluded => 'Nicht im Bericht enthalten';
+
+  @override
+  String get statsAiPrivate =>
+      'Tagebuchtexte, Anhänge, Namen von Aufgaben und eigenen Bereichen, private Tracker, Gesundheitsdaten, Bildschirmzeit und Kalendertermine.';
+
+  @override
+  String get statsAiOpen => 'Bericht ansehen';
+
+  @override
+  String get statsAiPreview => 'Vorschau';
+
+  @override
+  String get statsAiMissing => '—  Kein Wert für diesen Tag';
+
+  @override
+  String get statsAiSelect => 'Wähle mindestens eine Kennzahl';
+
+  @override
+  String get statsAiNoData => 'Keine Daten für den Bericht';
+
+  @override
+  String get statsAiCopied => 'Bericht kopiert';
+
+  @override
+  String get statsAiFailed =>
+      'Der Bericht konnte nicht geteilt werden. Versuche es auf anderem Weg.';
+
+  @override
   String get statsOverview => 'Übersicht';
 
   @override
@@ -3887,7 +4005,7 @@ class StringsDe extends Strings {
 
   @override
   String get subtaskClearConfirm =>
-      'Aufgabe abschließen und ihre Unteraufgaben löschen?';
+      'Aufgabe abschließen und Unteraufgaben behalten?';
 
   @override
   String get workScheduleConfirm =>

@@ -304,7 +304,7 @@ class PlansPageState extends State<PlansPage> {
   void _toggle(PlanOccurrence item) {
     final store = widget.store;
     _write(() {
-      store.setPlanDone(item, !item.done);
+      store.setPlanDone(item, !item.done, now: JournalClock.now());
       _next = null;
       if (!item.done && item.plan.repeating) {
         final date = store.nextPlanDate(item, openOnly: true);

@@ -631,7 +631,8 @@ void main() {
           );
         }
         await phone.send(mac);
-        expect(mac.store.subtaskById(late), isNull);
+        final retained = action == 'complete';
+        expect(mac.store.subtaskById(late) != null, retained);
         expect(mac.store.pendingWorkTimers(now), isEmpty);
         expect(phone.sync.conflicts, isEmpty);
         expect(mac.sync.conflicts, isEmpty);
@@ -647,9 +648,15 @@ void main() {
           ),
         );
         await mac.send(phone);
-        expect(phone.store.subtasks(rows.first.id, _second), isEmpty);
+        final children = phone.store.subtasks(rows.first.id, _second);
+        expect(children, hasLength(retained ? 1 : 0));
+        if (retained) {
+          expect(children.single.title, 'Local');
+          final target = WorkTarget.subtask(children.single.id);
+          expect(phone.store.workTimer(target)!.startedAt, isNull);
+        }
         await phone.send(mac);
-        expect(mac.store.subtaskById(late), isNull);
+        expect(mac.store.subtaskById(late) != null, retained);
         expect(mac.store.pendingWorkTimers(now), isEmpty);
       },
     );

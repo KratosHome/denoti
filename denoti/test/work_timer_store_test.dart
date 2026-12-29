@@ -199,37 +199,66 @@ void main() {
     return sub;
   }
 
-  test('closing one occurrence removes its work, leaving links and the next day intact', () {
-    final id = store.addPlan(task(monday, daily: true));
-    final link = (planId: id, day: monday);
-    final note = store.saveNote(
-      title: 'План',
-      body: '',
-      links: NoteLinks(tasks: [link]),
-    );
-    final a = startBoth(id, monday);
-    final b = startBoth(id, tuesday);
-    store.setPlanDone(item(monday), true);
-    expect(store.noteById(note.id)!.links.tasks, [link]);
-    expect(store.subtasks(id, monday), isEmpty);
-    expect(store.workTimer(a), isNull);
-    expect(store.workTimer(WorkTarget.plan(id, monday)), isNull);
-    expect(
-      store.pendingWorkTimers(now).map((t) => t.target),
-      containsAll([b, WorkTarget.plan(id, tuesday)]),
-    );
-    expect(
-      () => store.addSubtask(id, monday, title: 'Новий'),
-      throwsStateError,
-    );
-    expect(() => store.startWorkTimer(a, now: now), throwsStateError);
-    expect(
-      () => store.startWorkTimer(WorkTarget.plan(id, monday), now: now),
-      throwsStateError,
-    );
-    store.setPlanDone(item(monday), false);
-    expect(store.subtasks(id, monday), isEmpty);
-  });
+  test(
+    'completion pauses work, preserving links, durations and the next day',
+    () {
+      final id = store.addPlan(task(monday, daily: true));
+      final link = (planId: id, day: monday);
+      final note = store.saveNote(
+        title: 'План',
+        body: '',
+        links: NoteLinks(tasks: [link]),
+      );
+      final a = startBoth(id, monday);
+      final b = startBoth(id, tuesday);
+      final plan = WorkTarget.plan(id, monday);
+      store.setPlanDone(item(monday), true, now: after(2));
+      store.setPlanDone(item(monday), true, now: after(5));
+      reopen();
+      expect(store.noteById(note.id)!.links.tasks, [link]);
+      expect(store.subtasks(id, monday).single.id, a.subtaskId);
+      for (final target in [plan, a]) {
+        final saved = store.workTimer(target)!;
+        expect(saved.elapsed(after(8)), const Duration(minutes: 2));
+        expect(saved.startedAt, isNull);
+        expect(saved.endsAt, isNull);
+        expect(saved.notify, isFalse);
+        expect(store.workTimerByKey(target.key), isNull);
+        expect(
+          store.applyTimerCommand(
+            action: 'resume',
+            key: target.key,
+            startedUs: null,
+            elapsedUs: saved.accumulated.inMicroseconds,
+            now: after(8),
+          ),
+          isFalse,
+        );
+      }
+      expect(
+        store.pendingWorkTimers(now).map((t) => t.target),
+        containsAll([b, WorkTarget.plan(id, tuesday)]),
+      );
+      expect(
+        () => store.addSubtask(id, monday, title: 'Новий'),
+        throwsStateError,
+      );
+      expect(() => store.startWorkTimer(a, now: now), throwsStateError);
+      expect(
+        () => store.startWorkTimer(WorkTarget.plan(id, monday), now: now),
+        throwsStateError,
+      );
+      store.setPlanDone(item(monday), false);
+      expect(store.subtasks(id, monday).single.id, a.subtaskId);
+      expect(store.workTimerByKey(plan.key)!.startedAt, isNull);
+      store.startWorkTimer(a, now: after(8));
+      expect(store.workTimer(a)!.elapsed(after(9)), const Duration(minutes: 3));
+      expect(
+        store.workTimer(plan)!.elapsed(after(9)),
+        const Duration(minutes: 2),
+      );
+    },
+  );
 
   test(
     'skip and truncate clean only affected dates including their alerts',

@@ -306,13 +306,12 @@ extension _SyncPlans on _ExchangeData {
 
   // Unknown parents must retry. Only a known change to the task can
   // invalidate work that was created offline against an older schedule.
-  bool obsoletePlanDay(String planRef, DateTime day, {bool allowDone = false}) {
+  bool obsoletePlanDay(String planRef, DateTime day) {
     final row = _knownPlan(planRef);
     if (row == null) return false;
     if (row['removed'] == 1) return true;
     final id = int.parse(row['local_id'] as String);
-    final item = store._occurrences(day, day, id: id).singleOrNull;
-    return item == null || (!allowDone && item.done);
+    return store._occurrences(day, day, id: id).isEmpty;
   }
 
   // A standalone task can move while its subtask is queued offline. Bind
@@ -340,6 +339,44 @@ extension _SyncPlans on _ExchangeData {
     return obsoletePlanDay(ref, _subtaskDay(null, id));
   }
 
+  // Undo also restores the existing work on peers that used to delete it.
+  // Reuse the same record IDs, clocks, and category routing as normal edits.
+  void queueReopenedWork(_StoredItem plan, JournalFields values) {
+    final before = plan.values['exceptions'];
+    if (before == values['exceptions'] || before == '[]') return;
+    final closed = {
+      for (final row in _planRows(values['exceptions']))
+        if (row[1] == 1 || row[2] == 1) row.first as String,
+    };
+    final id = int.parse(plan.local!);
+    void queueTimer(String key) {
+      final ref = journalId(owner.profileId, 'timer', key);
+      if (contains(ref)) _enqueueRecord('timer', ref);
+    }
+
+    for (final row in _planRows(before)) {
+      final day = row.first as String;
+      if (row[1] != 1 ||
+          closed.contains(day) ||
+          !store._planIsOpen(id, DateTime.parse(day))) {
+        continue;
+      }
+      queueTimer('plan:${plan.record.id}:$day');
+      for (final child in db.select(
+        '''
+        SELECT i.record_id FROM plan_subtasks s JOIN sync_items i
+          ON i.scope=? AND i.kind='subtask' AND i.local_id=CAST(s.id AS TEXT)
+        WHERE s.plan_id=? AND s.day=? AND i.removed=0
+        ''',
+        [scope, id, day],
+      )) {
+        final ref = child['record_id'] as String;
+        _enqueueRecord('subtask', ref);
+        queueTimer('subtask:$ref');
+      }
+    }
+  }
+
   // Local work may not have reached the editor that changed the task.
   // Apply the same completion/skip rules as on the originating device.
   void _reconcileRemotePlan(int id, PlanOccurrence? oneOff, PlanDraft latest) {
@@ -357,12 +394,14 @@ extension _SyncPlans on _ExchangeData {
     """,
       [id],
     );
+    final now = DateTime.now();
     for (final row in dates) {
       final key = row['day'] as String;
       final day = DateTime.parse(key);
       final item = store._occurrences(day, day, id: id).singleOrNull;
-      if (item?.done != false) store._removePlanWork(id, key);
+      if (item?.done == true) store._pausePlanWork(id, key, now);
       if (item == null) {
+        store._removePlanWork(id, key);
         db.execute(
           'DELETE FROM note_tasks WHERE plan_id=? AND occurrence_day=?',
           [id, key],
@@ -624,7 +663,7 @@ extension _SyncPlans on _ExchangeData {
     final day = _subtaskDay(fields['day'], plan);
     final title = _syncTitle(fields['title']), details = fields['details']!;
     store._checkSubtask(title, details);
-    store._checkOpenPlan(plan, day);
+    if (store._occurrences(day, day, id: plan).isEmpty) throw _badPlan;
     db.execute(
       '''
       INSERT INTO plan_subtasks(id,plan_id,day,title,details) VALUES(?,?,?,?,?)

@@ -510,14 +510,14 @@ extension PlanStore on JournalStore {
       _occurrences(item.date, item.date, id: item.id).singleOrNull ??
       (throw StateError('This occurrence no longer exists'));
 
-  void setPlanDone(PlanOccurrence item, bool done) {
+  void setPlanDone(PlanOccurrence item, bool done, {DateTime? now}) {
     var changed = false;
     _transaction(() {
       final current = _currentPlan(item);
       if (current.done == done) return;
       changed = true;
       final key = JournalStore._key(item.date);
-      if (done) _removePlanWork(item.id, key);
+      if (done) _pausePlanWork(item.id, key, now ?? DateTime.now());
       if (!done && identical(current.plan, current.series)) {
         _db.execute('DELETE FROM plan_days WHERE plan_id = ? AND day = ?', [
           item.id,

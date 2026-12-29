@@ -327,7 +327,7 @@ class StringsKo extends Strings {
   String get syncCatRules => '앱 사용 시간 제한 규칙';
 
   @override
-  String get syncCatPreferences => '언어와 테마';
+  String get syncCatPreferences => '언어, 테마 및 통계 카드';
 
   @override
   String get syncAttachments => '음성 메모와 그림';
@@ -2022,6 +2022,121 @@ class StringsKo extends Strings {
   String get editDay => '‘하루’에서 열기';
 
   @override
+  String get statsAllTime => '전체 기간';
+
+  @override
+  String get statsCustomDates => '날짜 지정';
+
+  @override
+  String get statsEmptyRange => '해당 기간에 데이터가 없습니다';
+
+  @override
+  String get statsCompare => '이전 기간과 비교';
+
+  @override
+  String get statsReset => '초기화';
+
+  @override
+  String get statsAreas => '영역';
+
+  @override
+  String get statsMyAi => '내 AI';
+
+  @override
+  String get statsCards => '지표 설정';
+
+  @override
+  String get statsByArea => '영역별 지표';
+
+  @override
+  String get statsCompletedDaily => '일별 완료';
+
+  @override
+  String get statsRemaining => '남음';
+
+  @override
+  String get statsMultiHint => '한 영역은 이름을 누르고 여러 영역은 체크하세요.';
+
+  @override
+  String get statsSeparate => '집중 시간과 타이머 시간은 따로 계산합니다.';
+
+  @override
+  String get statsLow => '최소';
+
+  @override
+  String get statsHigh => '최대';
+
+  @override
+  String get statsDaily => '일별';
+
+  @override
+  String get statsSavedTimers => '저장된 타이머 시간';
+
+  @override
+  String get statsTimerHint => '할 일을 완료하면 타이머가 일시 정지되고 기록한 시간은 유지됩니다.';
+
+  @override
+  String get statsShortGoals => '목표';
+
+  @override
+  String get statsShortFocus => '집중';
+
+  @override
+  String get statsShortMeetings => '회의';
+
+  @override
+  String get statsAiSummary => '요약';
+
+  @override
+  String get statsAiMetrics => '보고서에 포함할 항목';
+
+  @override
+  String get statsAiQuestion => 'AI에게 할 질문';
+
+  @override
+  String get statsAiTemplates => '질문 템플릿';
+
+  @override
+  String get statsAiPatterns => '패턴을 찾아 줘';
+
+  @override
+  String get statsAiCompare => '기간을 비교해 줘';
+
+  @override
+  String get statsAiPlan => '계획을 제안해 줘';
+
+  @override
+  String get statsAiNoQuestion => '질문 없음';
+
+  @override
+  String get statsAiExcluded => '보고서에서 제외되는 항목';
+
+  @override
+  String get statsAiPrivate =>
+      '일기 내용, 첨부 파일, 할 일 및 사용자 지정 영역 이름, 비공개 트래커, 건강 데이터, 스크린 타임, 캘린더 일정.';
+
+  @override
+  String get statsAiOpen => '보고서 미리 보기';
+
+  @override
+  String get statsAiPreview => '미리 보기';
+
+  @override
+  String get statsAiMissing => '—  이 날짜에 값이 없음';
+
+  @override
+  String get statsAiSelect => '지표를 하나 이상 선택하세요';
+
+  @override
+  String get statsAiNoData => '보고서에 넣을 데이터가 없습니다';
+
+  @override
+  String get statsAiCopied => '보고서를 복사했습니다';
+
+  @override
+  String get statsAiFailed => '보고서를 공유할 수 없습니다. 다른 방법을 시도하세요.';
+
+  @override
   String get statsOverview => '요약';
 
   @override
@@ -3697,7 +3812,7 @@ class StringsKo extends Strings {
   String get workTimerRunning => '진행 중';
 
   @override
-  String get subtaskClearConfirm => '이 할 일을 완료하고 하위 할 일을 삭제할까요?';
+  String get subtaskClearConfirm => '하위 할 일을 유지하고 이 할 일을 완료할까요?';
 
   @override
   String get workScheduleConfirm =>

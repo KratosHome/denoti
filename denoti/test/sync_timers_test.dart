@@ -288,36 +288,173 @@ void main() {
       phone.store.workTimer(targets.last)!.accumulated,
       const Duration(minutes: 2),
     );
-    phone.store.setPlanDone(phone.store.plansBetween(now, now).single, true);
-    await phone.sendTo(mac);
-    expect(mac.store.workTimer(copies[1]), isNull);
-    expect(mac.store.workTimer(copies[2]), isNull);
-    expect(mac.store.workTimer(copies.first), isNotNull);
+    phone.store.setPlanDone(
+      phone.store.plansBetween(now, now).single,
+      true,
+      now: after(3),
+    );
+    await phone.sendTo(mac, twice: true);
+    await mac.sendTo(phone, twice: true);
+    for (final peer in [phone, mac]) {
+      final list = peer == phone ? targets : copies;
+      expect(peer.store.plansBetween(now, now).single.done, isTrue);
+      expect(
+        peer.store.workTimer(list[1])!.elapsed(after(20)),
+        const Duration(minutes: 3),
+      );
+      expect(
+        peer.store.workTimer(list[2])!.elapsed(after(20)),
+        const Duration(minutes: 2),
+      );
+      expect(peer.store.workTimer(list.first)!.startedAt, now);
+      expect(peer.sync.conflicts, isEmpty);
+    }
+    mac.store.setPlanDone(plan, false);
+    await mac.sendTo(phone);
+    expect(phone.store.plansBetween(now, now).single.done, isFalse);
+    expect(phone.store.subtasks(id, now).single.id, targets.last.subtaskId);
+    expect(phone.store.workTimer(targets[1])!.startedAt, isNull);
+    expect(phone.store.workTimer(targets.last)!.startedAt, isNull);
   });
 
-  test('An offline start arriving after task completion is acknowledged and reset at the origin', () async {
-    final id = phone.store.addPlan(
-      PlanDraft(title: 'Read', start: now, minutes: 720),
-    );
-    await phone.sendTo(mac);
-    final item = mac.store.plansBetween(now, now).single;
-    final target = WorkTarget.plan(id, now);
-    phone.store.startWorkTimer(
-      target,
-      now: now,
-      endsAt: after(10),
-      notify: true,
-    );
-    await phone.sync.prepare();
-    mac.store.setPlanDone(item, true);
-    await mac.sync.prepare();
-    await phone.sendTo(mac, twice: true);
-    expect(mac.store.workTimer(WorkTarget.plan(item.id, now)), isNull);
-    await mac.sendTo(phone, twice: true);
-    expect(phone.store.plansBetween(now, now).single.done, isTrue);
-    expect(phone.store.workTimer(target), isNull);
-    expect(phone.store.pendingWorkTimers(after(1)), isEmpty);
-  });
+  test(
+    'An offline start arriving after completion is paused on both devices',
+    () async {
+      final id = phone.store.addPlan(
+        PlanDraft(title: 'Read', start: now, minutes: 720),
+      );
+      await phone.sendTo(mac);
+      final item = mac.store.plansBetween(now, now).single;
+      final target = WorkTarget.plan(id, now);
+      phone.store.startWorkTimer(
+        target,
+        now: now,
+        endsAt: after(10),
+        notify: true,
+      );
+      await phone.sync.prepare();
+      mac.store.setPlanDone(item, true);
+      await mac.sync.prepare();
+      await phone.sendTo(mac, twice: true);
+      final stopped = mac.store.workTimer(WorkTarget.plan(item.id, now))!;
+      expect(stopped.startedAt, isNull);
+      expect(
+        stopped.accumulated,
+        lessThanOrEqualTo(const Duration(minutes: 10)),
+      );
+      await mac.sendTo(phone, twice: true);
+      await phone.sendTo(mac, twice: true);
+      expect(phone.store.plansBetween(now, now).single.done, isTrue);
+      expect(phone.store.workTimer(target)!.startedAt, isNull);
+      expect(
+        phone.store.workTimer(target)!.accumulated,
+        mac.store.workTimer(WorkTarget.plan(item.id, now))!.accumulated,
+      );
+      expect(phone.store.pendingWorkTimers(after(1)), isEmpty);
+    },
+  );
+
+  test(
+    'Old completion cleanup does not erase work or echo until undo',
+    () async {
+      final id = phone.store.addPlan(
+        PlanDraft(title: 'Read', start: now, minutes: 720),
+      );
+      final child = phone.store.addSubtask(id, now, title: 'First');
+      final targets = [WorkTarget.plan(id, now), WorkTarget.subtask(child)];
+      for (final target in targets) {
+        phone.store.startWorkTimer(target, now: now);
+        phone.store.pauseWorkTimer(target, now: after(4));
+      }
+      await phone.sync.prepare();
+      final work =
+          [
+                for (final packet in phone.packets)
+                  JournalRecord.decode(utf8.decode(packet.$2)),
+              ]
+              .where(
+                (record) => record.kind == 'timer' || record.kind == 'subtask',
+              )
+              .toList();
+      expect(work, hasLength(3));
+      await phone.sendTo(mac);
+      final item = phone.store.plansBetween(now, now).single;
+      phone.store.setPlanDone(item, true, now: after(5));
+      await phone.sendTo(mac);
+
+      for (final row in work) {
+        // Historical v2 tombstones used a random revision ID for automatic cleanup.
+        final deleted = row.edit(_desktop, const {}, deleted: true);
+        final revision = deleted.heads['deleted']!.single;
+        final legacy = JournalRecord(row.id, row.kind, {
+          ...deleted.heads,
+          'deleted': [
+            FieldRevision(SyncChange.uuid(), _desktop, revision.clock, '1'),
+          ],
+        });
+        for (var retry = 0; retry < 2; ++retry) {
+          expect(
+            await phone.sync.receive(
+              _desktop,
+              SyncChange.uuid(),
+              legacy.bytes(),
+            ),
+            isTrue,
+          );
+        }
+      }
+      await phone.sync.prepare();
+      expect(phone.packets, isEmpty);
+      expect(phone.sync.conflicts, isEmpty);
+      expect(phone.store.subtaskById(child)!.title, 'First');
+      for (final target in targets) {
+        expect(
+          phone.store.workTimer(target)!.accumulated,
+          const Duration(minutes: 4),
+        );
+      }
+
+      phone.store.setPlanDone(item, false);
+      await phone.sync.prepare();
+      final restored = phone.packets.map(
+        (p) => JournalRecord.decode(utf8.decode(p.$2)),
+      );
+      for (final row in work) {
+        final live = restored.singleWhere((r) => r.id == row.id);
+        expect(live.deleted, isFalse);
+        expect(live.heads['deleted']!.single.clock[_desktop], 1);
+      }
+    },
+  );
+
+  test(
+    'Explicit removal before completion still reaches a closed task',
+    () async {
+      final id = phone.store.addPlan(
+        PlanDraft(title: 'Read', start: now, minutes: 720),
+      );
+      final child = phone.store.addSubtask(id, now, title: 'First');
+      final parent = WorkTarget.plan(id, now);
+      phone.store.startWorkTimer(parent, now: now);
+      phone.store.startWorkTimer(WorkTarget.subtask(child), now: now);
+      await phone.sendTo(mac);
+      final item = mac.store.plansBetween(now, now).single;
+      final target = WorkTarget.plan(item.id, now);
+      final copy = mac.store.subtasks(item.id, now).single;
+      phone.store.resetWorkTimer(parent);
+      phone.store.removeSubtask(child);
+      phone.store.setPlanDone(phone.store.plansBetween(now, now).single, true);
+      await phone.sendTo(mac, twice: true);
+      await mac.sendTo(phone, twice: true);
+      expect(mac.store.workTimer(target), isNull);
+      expect(mac.store.subtaskById(copy.id), isNull);
+      expect(mac.store.workTimer(WorkTarget.subtask(copy.id)), isNull);
+      expect(phone.store.workTimer(parent), isNull);
+      expect(phone.store.subtaskById(child), isNull);
+      expect(phone.sync.conflicts, isEmpty);
+      expect(mac.sync.conflicts, isEmpty);
+    },
+  );
 
   test(
     'A concurrent reset beats a paused version and a subsequent start works',

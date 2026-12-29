@@ -1,6 +1,6 @@
 part of 'insights.dart';
 
-enum _MarkMode { dots, scores, faces }
+enum _MarkMode { dots, scores, faces, hearts }
 
 // An area may have used more than one scale during the displayed month.
 Set<AreaScale> _calendarScales(_RangeData data, Area area) {
@@ -149,6 +149,11 @@ class _EmptyPeriod extends StatelessWidget {
 class _Calendar extends StatelessWidget {
   const _Calendar({
     required this.data,
+    required this.snapshot,
+    required this.compact,
+    required this.wide,
+    required this.onStep,
+    required this.onPrivate,
     required this.noteCounts,
     required this.lastNoteDay,
     required this.area,
@@ -165,6 +170,17 @@ class _Calendar extends StatelessWidget {
   });
 
   final _RangeData data;
+  final StatsSnapshot snapshot;
+  final bool compact, wide;
+  final ValueChanged<int>? onStep;
+  final VoidCallback? onPrivate;
+  Set<String> get ids => snapshot.areaIds;
+  bool _matches(Map<String, AreaEntry> values) => values.entries.any(
+    (e) => !e.value.isEmpty && (ids.isEmpty || ids.contains(e.key)),
+  );
+  bool _inRange(DateTime date) =>
+      !date.isBefore(snapshot.first) && !date.isAfter(snapshot.last);
+  bool get _hasHeartArea => data.areas.any((a) => a.id == 'love');
   final Map<DateTime, int> noteCounts;
   final DateTime? lastNoteDay;
   final Area? area;
@@ -180,9 +196,14 @@ class _Calendar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final s = Strings.of(context);
-    final first = DateTime(selected.year, selected.month);
-    final last = DateTime(first.year, first.month + 1, 0);
-    final leading = first.weekday - DateTime.monday;
+    final first = compact
+        ? snapshot.first
+        : DateTime(selected.year, selected.month);
+    final last = compact
+        ? snapshot.last
+        : DateTime(first.year, first.month + 1, 0);
+    final span = dayDistance(first, last) + 1;
+    final leading = compact && span == 7 ? 0 : first.weekday - DateTime.monday;
     final scales = area == null
         ? const <AreaScale>{}
         : _calendarScales(data, area!);
@@ -195,11 +216,58 @@ class _Calendar extends StatelessWidget {
     final hasNext =
         last.isBefore(today) || (lastNoteDay?.isAfter(last) ?? false);
     final noMatches =
-        area != null &&
-        !data.byDay.values.any((values) => values[area!.id]?.isEmpty == false);
-    return Column(
+        ids.isNotEmpty &&
+        !data.byDay.values.any(_matches) &&
+        snapshot.totals.tasks == 0 &&
+        snapshot.totals.timerSessions == 0;
+    final selectedTotals = snapshot.days[selected];
+    final selectedHearts = hearts && mode != _MarkMode.dots;
+    final showHearts = hearts || (area == null && ids.isEmpty && _hasHeartArea);
+    final options = JournalSegmentBar<_MarkMode>(
+      selected: selectedHearts
+          ? _MarkMode.hearts
+          : mode == _MarkMode.hearts
+          ? _MarkMode.scores
+          : mode,
+      onSelect: (value) {
+        if (value == _MarkMode.hearts && area == null) onFilter('love');
+        onMode(value == _MarkMode.hearts ? _MarkMode.scores : value);
+      },
+      options: [
+        (
+          id: 'calendar-mode-dots',
+          label: s.calendarDots,
+          icon: Icons.more_horiz_rounded,
+          value: _MarkMode.dots,
+        ),
+        if (!hearts) ...[
+          (
+            id: 'calendar-mode-faces',
+            label: s.calendarFaces,
+            icon: Icons.sentiment_satisfied_alt_rounded,
+            value: _MarkMode.faces,
+          ),
+          (
+            id: 'calendar-mode-scores',
+            label: s.calendarScores,
+            icon: Icons.star_border_rounded,
+            value: _MarkMode.scores,
+          ),
+        ],
+        if (showHearts)
+          (
+            id: 'calendar-mode-hearts',
+            label: s.hearts,
+            icon: Icons.favorite_border_rounded,
+            value: _MarkMode.hearts,
+          ),
+      ],
+    );
+    final grid = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        options,
+        const SizedBox(height: 10),
         JournalCard(
           padding: const EdgeInsets.fromLTRB(11, 6, 11, 12),
           child: Column(
@@ -219,10 +287,13 @@ class _Calendar extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              _dateLabel(
-                                DateFormat.yMMMM(s.localeName).format(first),
-                                s,
-                              ),
+                              compact
+                                  ? _dates(s, first, last, year: false)
+                                  : _dateLabel(
+                                      DateFormat.yMMMM(s.localeName)
+                                          .format(first),
+                                      s,
+                                    ),
                               style: palette.heading,
                             ),
                           ),
@@ -236,22 +307,26 @@ class _Calendar extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconButton(
-                    key: const ValueKey('calendar-previous'),
-                    tooltip: s.previousMonth,
-                    color: palette.accent,
-                    icon: const Icon(Icons.chevron_left_rounded),
-                    onPressed: first.year == 1 && first.month == 1
-                        ? null
-                        : () => onMonth(-1),
-                  ),
-                  IconButton(
-                    key: const ValueKey('calendar-next'),
-                    tooltip: s.nextMonth,
-                    color: palette.accent,
-                    icon: const Icon(Icons.chevron_right_rounded),
-                    onPressed: hasNext ? () => onMonth(1) : null,
-                  ),
+                  if (!compact || onStep != null)
+                    IconButton(
+                      key: const ValueKey('calendar-previous'),
+                      tooltip: compact ? s.statsPrevious : s.previousMonth,
+                      color: palette.accent,
+                      icon: const Icon(Icons.chevron_left_rounded),
+                      onPressed: first.year == 1 && first.month == 1
+                          ? null
+                          : () => compact ? onStep!(-1) : onMonth(-1),
+                    ),
+                  if (!compact || onStep != null)
+                    IconButton(
+                      key: const ValueKey('calendar-next'),
+                      tooltip: compact ? s.statsNext : s.nextMonth,
+                      color: palette.accent,
+                      icon: const Icon(Icons.chevron_right_rounded),
+                      onPressed: (compact ? last.isBefore(today) : hasNext)
+                          ? () => compact ? onStep!(1) : onMonth(1)
+                          : null,
+                    ),
                 ],
               ),
               const SizedBox(height: 3),
@@ -274,11 +349,11 @@ class _Calendar extends StatelessWidget {
                         ),
                     ],
                   ),
-                  for (int row = -leading; row < last.day; row += 7)
+                  for (int row = -leading; row < span; row += 7)
                     TableRow(
                       children: [
                         for (int i = row; i < row + 7; i++)
-                          if (i < 0 || i >= last.day)
+                          if (i < 0 || i >= span)
                             const SizedBox.shrink()
                           else
                             _day(context, _offset(first, i), date, number, s),
@@ -286,45 +361,45 @@ class _Calendar extends StatelessWidget {
                     ),
                 ],
               ),
-              Divider(height: 18, color: palette.border),
-              JournalSegmentBar<_MarkMode>(
-                selected: hearts && mode != _MarkMode.dots
-                    ? _MarkMode.scores
-                    : mode,
-                onSelect: onMode,
-                options: [
-                  (
-                    id: 'calendar-mode-dots',
-                    label: s.calendarDots,
-                    icon: Icons.more_horiz_rounded,
-                    value: _MarkMode.dots,
-                  ),
-                  if (hearts)
-                    (
-                      id: 'calendar-mode-hearts',
-                      label: s.hearts,
-                      icon: Icons.favorite_border_rounded,
-                      value: _MarkMode.scores,
-                    )
-                  else ...[
-                    (
-                      id: 'calendar-mode-scores',
-                      label: s.calendarScores,
-                      icon: Icons.star_border_rounded,
-                      value: _MarkMode.scores,
-                    ),
-                    (
-                      id: 'calendar-mode-faces',
-                      label: s.calendarFaces,
-                      icon: Icons.sentiment_satisfied_alt_rounded,
-                      value: _MarkMode.faces,
-                    ),
-                  ],
-                ],
-              ),
             ],
           ),
         ),
+        if (selectedHearts) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            alignment: WrapAlignment.spaceEvenly,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              Text(
+                '${s.heartHigh} · ${number.format(snapshot.totals.togetherDays)}',
+                style: palette.sub.copyWith(
+                  color: areaColor(area!.id, palette),
+                ),
+              ),
+              Text(
+                '${s.heartLow} · ${number.format(snapshot.totals.difficultDays)}',
+                style: palette.sub,
+              ),
+              Text(
+                '${s.calendarUnrated} · ${number.format(snapshot.dayCount - snapshot.totals.togetherDays - snapshot.totals.difficultDays)}',
+                style: palette.sub,
+              ),
+            ],
+          ),
+        ] else if (data.entries.isNotEmpty && !noMatches) ...[
+          const SizedBox(height: 7),
+          _legend(context, s, scales),
+        ],
+      ],
+    );
+    final detail = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (selectedTotals != null) ...[
+          const SizedBox(height: 8),
+          _dayMetrics(context, s, selectedTotals),
+        ],
         if (selected.year >= 1900) ...[
           const SizedBox(height: 12),
           DayNotesButton(
@@ -361,8 +436,6 @@ class _Calendar extends StatelessWidget {
             onPressed: () => onFilter(null),
           ),
         ] else ...[
-          const SizedBox(height: 7),
-          _legend(context, s, scales),
           const SizedBox(height: 8),
           _preview(
             context,
@@ -372,23 +445,80 @@ class _Calendar extends StatelessWidget {
             number,
             today,
             onEdit,
-            empty: area != null ? s.calendarAreaEmpty : s.noEntry,
+            empty: ids.isNotEmpty ? s.calendarAreaEmpty : s.noEntry,
+            filters: ids,
             filter: area,
             mode: mode,
             onDetails: () =>
                 _showDayDetails(context, selected, data, today, onEdit),
           ),
         ],
+        if (area?.id == 'love' && onPrivate != null)
+          TextButton.icon(
+            key: const ValueKey('calendar-private'),
+            onPressed: onPrivate,
+            icon: const Icon(Icons.lock_outline_rounded),
+            label: Text(s.privateHistory),
+          ),
       ],
+    );
+    return wide
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(flex: 57, child: grid),
+              const SizedBox(width: 16),
+              Expanded(flex: 42, child: detail),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [grid, detail],
+          );
+  }
+
+  Widget _dayMetrics(BuildContext context, Strings s, StatsTotals totals) {
+    final metrics = [
+      for (final m in [
+        StatsMetric.tasks,
+        StatsMetric.timer,
+        StatsMetric.focus,
+        StatsMetric.meetings,
+        StatsMetric.activity,
+        StatsMetric.distance,
+        StatsMetric.sleep,
+      ])
+        if (m.value(totals) != null) m,
+    ];
+    if (metrics.isEmpty) return const SizedBox.shrink();
+    return _panel(
+      context,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            _dateLabel(DateFormat.MMMMEEEEd(s.localeName).format(selected), s),
+            style: context.palette.heading,
+          ),
+          for (final m in metrics)
+            _pair(context, statsLabel(s, m), m.display(s, totals)),
+          if (totals.timerSessions > 0 && totals.focus != null)
+            Text(s.statsSeparate, style: context.palette.sub),
+        ],
+      ),
     );
   }
 
   Widget _legend(BuildContext context, Strings s, Set<AreaScale> scales) {
     final palette = context.palette;
     final active = data.areas.where(
-      (a) => data.byDay.values.any((v) => v[a.id]?.isEmpty == false),
+      (a) =>
+          (ids.isEmpty || ids.contains(a.id)) &&
+          data.byDay.values.any((v) => v[a.id]?.isEmpty == false),
     );
-    if (mode == _MarkMode.dots && area == null && active.isNotEmpty) {
+    if ((mode == _MarkMode.dots || ids.length > 1) &&
+        area == null &&
+        active.isNotEmpty) {
       return Wrap(
         alignment: WrapAlignment.center,
         spacing: 4,
@@ -480,8 +610,9 @@ class _Calendar extends StatelessWidget {
     final future = day.isAfter(today);
     final enabled = !future || count > 0 || selected.isAfter(today);
     final hasRecord =
-        !future && (filter == null ? entry != null : value?.isEmpty == false);
-    final rating = filter == null ? entry?.mood : value?.rating;
+        !future &&
+        (ids.isEmpty ? entry != null : _matches(data.byDay[day] ?? const {}));
+    final rating = ids.isEmpty ? entry?.mood : value?.rating;
     final scale = value?.scale ?? AreaScale.faces;
     final iso = day.toIso8601String().split('T').first;
     final color = selectedDay
@@ -514,9 +645,13 @@ class _Calendar extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 2),
             child: Ink(
-              height: 46,
+              height: wide ? 58 : 46,
               decoration: BoxDecoration(
-                color: selectedDay ? palette.accent : null,
+                color: selectedDay
+                    ? palette.accent
+                    : _inRange(day) && snapshot.dayCount < 28
+                    ? palette.softAccent
+                    : null,
                 borderRadius: radius,
                 border: !selectedDay && day == today
                     ? Border.all(color: palette.accent)
@@ -594,13 +729,35 @@ class _Calendar extends StatelessWidget {
     NumberFormat number,
     Color color,
   ) {
-    if (mode == _MarkMode.dots && area == null) {
-      final ids = data.byDay[day]?.keys.toList() ?? const <String>[];
-      if (ids.length > 1) {
+    if (area == null && (mode == _MarkMode.dots || ids.length > 1)) {
+      final points = (data.byDay[day] ?? const <String, AreaEntry>{}).entries
+          .where(
+            (e) => !e.value.isEmpty && (ids.isEmpty || ids.contains(e.key)),
+          )
+          .toList();
+      if (mode != _MarkMode.dots) {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final id in ids.take(3))
+            for (final e in points.take(3))
+              _rating(
+                context,
+                e.value.scale,
+                e.value.rating,
+                number,
+                areaColor(e.key, context.palette),
+              ),
+            if (points.length > 3)
+              Icon(Icons.add_rounded, size: 12, color: color),
+          ],
+        );
+      }
+      final markers = points.map((e) => e.key).toList();
+      if (markers.length > 1) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final id in markers.take(3))
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 1),
                 child: _dot(
@@ -609,18 +766,29 @@ class _Calendar extends StatelessWidget {
                   outlined: day == selected,
                 ),
               ),
-            if (ids.length > 3) Icon(Icons.add_rounded, size: 12, color: color),
+            if (markers.length > 3)
+              Icon(Icons.add_rounded, size: 12, color: color),
           ],
         );
       }
-      if (ids.isNotEmpty) {
+      if (markers.isNotEmpty) {
         return _dot(
           context,
-          areaColor(ids.first, context.palette),
+          areaColor(markers.first, context.palette),
           outlined: day == selected,
         );
       }
     }
+    return _rating(context, scale, rating, number, color);
+  }
+
+  Widget _rating(
+    BuildContext context,
+    AreaScale scale,
+    int? rating,
+    NumberFormat number,
+    Color color,
+  ) {
     if (mode == _MarkMode.dots || rating == null) return _dot(context, color);
     // A saved two-state rating never becomes a 1/5 or 2/5 mood.
     if (scale == AreaScale.hearts) {

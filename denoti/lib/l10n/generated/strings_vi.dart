@@ -341,7 +341,7 @@ class StringsVi extends Strings {
   String get syncCatRules => 'Quy tắc giới hạn thời gian dùng ứng dụng';
 
   @override
-  String get syncCatPreferences => 'Ngôn ngữ và chủ đề';
+  String get syncCatPreferences => 'Ngôn ngữ, chủ đề và thẻ thống kê';
 
   @override
   String get syncAttachments => 'Ghi chú thoại và hình vẽ';
@@ -2098,6 +2098,123 @@ class StringsVi extends Strings {
   String get editDay => 'Mở trong mục Ngày';
 
   @override
+  String get statsAllTime => 'Toàn bộ';
+
+  @override
+  String get statsCustomDates => 'Ngày tùy chọn';
+
+  @override
+  String get statsEmptyRange => 'Không có dữ liệu cho các ngày này';
+
+  @override
+  String get statsCompare => 'So sánh với kỳ trước';
+
+  @override
+  String get statsReset => 'Đặt lại';
+
+  @override
+  String get statsAreas => 'Lĩnh vực';
+
+  @override
+  String get statsMyAi => 'AI của tôi';
+
+  @override
+  String get statsCards => 'Tùy chỉnh chỉ số';
+
+  @override
+  String get statsByArea => 'Chỉ số theo lĩnh vực';
+
+  @override
+  String get statsCompletedDaily => 'Hoàn thành mỗi ngày';
+
+  @override
+  String get statsRemaining => 'Còn lại';
+
+  @override
+  String get statsMultiHint =>
+      'Chạm tên để chọn một hoặc đánh dấu nhiều lĩnh vực.';
+
+  @override
+  String get statsSeparate => 'Thời gian tập trung và hẹn giờ được tính riêng.';
+
+  @override
+  String get statsLow => 'Tối thiểu';
+
+  @override
+  String get statsHigh => 'Tối đa';
+
+  @override
+  String get statsDaily => 'Theo ngày';
+
+  @override
+  String get statsSavedTimers => 'Thời gian đã lưu trên bộ đếm';
+
+  @override
+  String get statsTimerHint =>
+      'Khi hoàn thành công việc, bộ đếm giờ sẽ tạm dừng và thời gian đã ghi vẫn được giữ lại.';
+
+  @override
+  String get statsShortGoals => 'Mục tiêu';
+
+  @override
+  String get statsShortFocus => 'Tập trung';
+
+  @override
+  String get statsShortMeetings => 'Cuộc họp';
+
+  @override
+  String get statsAiSummary => 'Tóm tắt';
+
+  @override
+  String get statsAiMetrics => 'Đưa vào báo cáo';
+
+  @override
+  String get statsAiQuestion => 'Câu hỏi cho AI';
+
+  @override
+  String get statsAiTemplates => 'Câu hỏi mẫu';
+
+  @override
+  String get statsAiPatterns => 'Tìm quy luật';
+
+  @override
+  String get statsAiCompare => 'So sánh các giai đoạn';
+
+  @override
+  String get statsAiPlan => 'Đề xuất kế hoạch';
+
+  @override
+  String get statsAiNoQuestion => 'Không có câu hỏi';
+
+  @override
+  String get statsAiExcluded => 'Không đưa vào báo cáo';
+
+  @override
+  String get statsAiPrivate =>
+      'Nội dung nhật ký, tệp đính kèm, tên nhiệm vụ và lĩnh vực tự tạo, mục theo dõi riêng tư, dữ liệu sức khỏe, thời gian sử dụng màn hình và sự kiện lịch.';
+
+  @override
+  String get statsAiOpen => 'Xem trước báo cáo';
+
+  @override
+  String get statsAiPreview => 'Xem trước';
+
+  @override
+  String get statsAiMissing => '—  Không có giá trị cho ngày này';
+
+  @override
+  String get statsAiSelect => 'Chọn ít nhất một chỉ số';
+
+  @override
+  String get statsAiNoData => 'Không có dữ liệu để báo cáo';
+
+  @override
+  String get statsAiCopied => 'Đã sao chép báo cáo';
+
+  @override
+  String get statsAiFailed => 'Không thể chia sẻ báo cáo. Hãy thử cách khác.';
+
+  @override
   String get statsOverview => 'Tổng quan';
 
   @override
@@ -3845,7 +3962,7 @@ class StringsVi extends Strings {
 
   @override
   String get subtaskClearConfirm =>
-      'Hoàn thành việc này và xóa các việc phụ của nó?';
+      'Hoàn thành công việc này và giữ lại các công việc con?';
 
   @override
   String get workScheduleConfirm =>

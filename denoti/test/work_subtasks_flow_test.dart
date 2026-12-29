@@ -124,7 +124,7 @@ void main() {
     expect(store.plansBetween(day, day).single.done, isFalse);
     await t.tapItem('area-task-close-$id');
     expect(_key('area-task-$id'), findsNothing);
-    expect(store.workTimer(task), isNull);
+    expect(store.workTimer(task)!.startedAt, isNull);
     expect(store.workTimer(area), isNotNull);
     expect(store.plansBetween(day, day).single.done, isTrue);
     await t.tapItem('tab-1');
@@ -210,8 +210,9 @@ void main() {
     expect(_key('subtask-open-$child'), findsOneWidget);
     await t.tapItem('plan-toggle-$id');
     await t.tapItem('subtask-clear-confirm');
-    expect(store.subtasks(id, day), isEmpty);
-    expect(store.workTimer(target), isNull);
+    expect(store.subtasks(id, day).single.id, child);
+    expect(store.workTimer(target)!.accumulated, const Duration(minutes: 5));
+    expect(store.workTimer(target)!.startedAt, isNull);
     expect(store.plansBetween(day, day).single.done, isTrue);
     await t.tapItem('tab-0');
     expect(_key('area-task-$id'), findsNothing);

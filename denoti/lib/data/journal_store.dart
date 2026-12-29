@@ -39,6 +39,7 @@ part 'note_sources.dart';
 part 'note_sort.dart';
 part 'plans.dart';
 part 'reminders.dart';
+part 'stats_snapshot.dart';
 part 'sync_app_rules.dart';
 part 'sync_attachments.dart';
 part 'sync_area_entries.dart';

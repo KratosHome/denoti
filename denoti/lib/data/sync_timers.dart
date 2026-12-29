@@ -132,15 +132,18 @@ extension _SyncTimers on _ExchangeData {
 
   // This ordering only breaks ties between concurrent versions. A causal
   // resume always supersedes a pause. Never sum overlapping intervals.
-  Map<String, String?> timerWinner(
-    Map<String, String?> a,
-    Map<String, String?> b,
-  ) {
-    final left = _decodeTimer(a);
-    final right = _decodeTimer(b);
+  FieldRevision timerWinner(FieldRevision a, FieldRevision b) {
+    final left = _decodeTimer({'timer': a.value});
+    final right = _decodeTimer({'timer': b.value});
     if (left.key != right.key) throw _timerInvalid;
     if ((left.started == null) != (right.started == null)) {
       return left.started == null ? a : b;
+    }
+    // A receiver pauses immediately to silence alerts, even if the author's
+    // exact stop time is still in transit. Never count that delivery delay.
+    if (left.started == null &&
+        (a.editMicros == null) != (b.editMicros == null)) {
+      return a.editMicros == null ? a : b;
     }
     if (left.elapsed != right.elapsed) {
       return left.elapsed > right.elapsed ? a : b;
@@ -156,9 +159,29 @@ extension _SyncTimers on _ExchangeData {
     return (left.origin ?? '').compareTo(right.origin ?? '') >= 0 ? a : b;
   }
 
-  // If an offline start reaches a device after the task was closed there,
-  // supersede it with a reset instead of reactivating an orphaned alert.
-  // An unknown parent is different: the missing dependency must arrive first.
+  // Pre-statistics clients automatically delete work when a task closes.
+  // Join their deletion clock only for work still present on this completed
+  // occurrence. New explicit resets have clocked revision IDs.
+  bool isLegacyWorkCleanup(JournalRecord state, _StoredItem old) {
+    if (old.deleted ||
+        old.local == null ||
+        (state.kind != 'timer' && state.kind != 'subtask')) {
+      return false;
+    }
+    final deletes = state.heads['deleted']!.where((v) => v.value == '1');
+    if (deletes.isEmpty || deletes.any((v) => v.editMicros != null)) {
+      return false;
+    }
+    final target = state.kind == 'timer'
+        ? _resolveTimer(old.local!)
+        : WorkTarget.subtask(int.parse(old.local!));
+    if (target.areaId != null) return false;
+    if (state.kind == 'timer' && store.workTimer(target) == null) return false;
+    return store._taskOccurrence(target)?.done == true;
+  }
+
+  // Deleting or skipping a task invalidates the timer. A completed task
+  // retains its history. An unknown parent must still arrive first.
   bool obsoleteTimer(String key) {
     final ref = _timerAddress(key);
     if (ref.kind == 'area') return false;
@@ -188,13 +211,17 @@ extension _SyncTimers on _ExchangeData {
   // An offline start can arrive after today's closure. Keep the elapsed
   // time, stop the notification and publish a causal pause to the sender.
   bool pauseIfClosed(String key) {
-    final ref = _timerAddress(key);
-    if (ref.kind != 'area') return false;
     final target = _resolveTimer(key);
-    if (!store.isAreaClosed(target.areaId!, ref.day!)) return false;
-    final now = DateTime.now();
     final timer = store.workTimer(target);
-    if (timer == null || !timer.runningAt(now)) return false;
+    if (timer == null || timer.startedAt == null) return false;
+    final now = DateTime.now();
+    if (target.areaId case final area?) {
+      if (!store.isAreaClosed(area, target.day!) || timer.expiredAt(now)) {
+        return false;
+      }
+    } else if (store._taskIsOpen(target)) {
+      return false;
+    }
     store._pauseTimer(timer, now);
     return true;
   }

@@ -245,12 +245,22 @@ extension WorkStore on JournalStore {
       PlanSubtask._read(row),
   ];
 
-  void _checkOpenPlan(int planId, DateTime day) {
+  bool _planIsOpen(int planId, DateTime day) {
     final date = _planDay(day);
-    if (_occurrences(date, date, id: planId).singleOrNull?.done != false) {
-      throw StateError('No open task for this date');
-    }
+    return _occurrences(date, date, id: planId).singleOrNull?.done == false;
   }
+
+  PlanOccurrence? _taskOccurrence(WorkTarget target) {
+    final child = target.subtaskId == null
+        ? null
+        : subtaskById(target.subtaskId!);
+    final plan = target.planId ?? child?.planId;
+    final day = target.day ?? child?.day;
+    if (plan == null || day == null) return null;
+    return _occurrences(day, day, id: plan).singleOrNull;
+  }
+
+  bool _taskIsOpen(WorkTarget target) => _taskOccurrence(target)?.done == false;
 
   void _checkSubtask(String title, String details) {
     if (title.trim().isEmpty ||
@@ -271,7 +281,9 @@ extension WorkStore on JournalStore {
     _checkSubtask(title, details);
     late int id;
     _transaction(() {
-      _checkOpenPlan(planId, day);
+      if (!_planIsOpen(planId, day)) {
+        throw StateError('No open task for this date');
+      }
       _db.execute(
         'INSERT INTO plan_subtasks(plan_id, day, title, details) VALUES (?, ?, ?, ?)',
         [planId, JournalStore._key(day), title.trim(), details],
@@ -346,8 +358,7 @@ extension WorkStore on JournalStore {
             [id],
           ).isNotEmpty;
     }
-    // Completing or skipping an occurrence also removes all its timers.
-    return true;
+    return _taskIsOpen(target);
   }
 
   WorkTimer? activeWorkTimer(DateTime now) {
@@ -462,12 +473,8 @@ extension WorkStore on JournalStore {
             isAreaClosed(id, target.day!)) {
           throw StateError('Area already closed for today');
         }
-      } else if (target.planId case final id?) {
-        _checkOpenPlan(id, target.day!);
-      } else if (_db.select('SELECT 1 FROM plan_subtasks WHERE id = ?', [
-        target.subtaskId,
-      ]).isEmpty) {
-        throw StateError('Missing subtask');
+      } else if (!_taskIsOpen(target)) {
+        throw StateError('No open task for this date');
       }
       _startTimer(target, now, endsAt: endsAt, notify: notify, sound: sound);
     });
@@ -533,15 +540,29 @@ extension WorkStore on JournalStore {
 
   // Hiding the card removes its controls. Keep all accrued work for restore,
   // and leave timers reachable in Plans alone.
-  bool _pauseAreaTimers(String areaId, DateTime now) {
+  bool _pauseAreaTimers(String areaId, DateTime now) =>
+      _pauseTimers('area_id = ?2', [areaId], now);
+
+  // Completion stops clocks without discarding the work counted by statistics.
+  // A subtask has no day of its own in work_timers.
+  void _pausePlanWork(int planId, String day, DateTime now) {
+    _pauseTimers(
+      '(plan_id = ?2 AND day = ?3) OR subtask_id IN '
+      '(SELECT id FROM plan_subtasks WHERE plan_id = ?2 AND day = ?3)',
+      [planId, day],
+      now,
+    );
+  }
+
+  bool _pauseTimers(String filter, List<Object> args, DateTime now) {
     _db.execute(
       '''
       UPDATE work_timers SET
         elapsed_us = elapsed_us + max(0, min(coalesce(ends_us, ?1), ?1) - started_us),
         started_us = NULL, ends_us = NULL, notify = 0
-      WHERE area_id = ?2 AND started_us IS NOT NULL
+      WHERE started_us IS NOT NULL AND ($filter)
       ''',
-      [now.microsecondsSinceEpoch, areaId],
+      [now.microsecondsSinceEpoch, ...args],
     );
     return _db.updatedRows > 0;
   }

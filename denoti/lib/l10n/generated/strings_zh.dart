@@ -323,7 +323,7 @@ class StringsZh extends Strings {
   String get syncCatRules => '应用使用时间限额规则';
 
   @override
-  String get syncCatPreferences => '语言和主题';
+  String get syncCatPreferences => '语言、主题和统计卡片';
 
   @override
   String get syncAttachments => '语音笔记和绘画';
@@ -1993,6 +1993,120 @@ class StringsZh extends Strings {
   String get editDay => '在“日记”中打开';
 
   @override
+  String get statsAllTime => '全部时间';
+
+  @override
+  String get statsCustomDates => '自选日期';
+
+  @override
+  String get statsEmptyRange => '这些日期没有数据';
+
+  @override
+  String get statsCompare => '与上一时段比较';
+
+  @override
+  String get statsReset => '重置';
+
+  @override
+  String get statsAreas => '领域';
+
+  @override
+  String get statsMyAi => '我的 AI';
+
+  @override
+  String get statsCards => '自定义指标';
+
+  @override
+  String get statsByArea => '各领域指标';
+
+  @override
+  String get statsCompletedDaily => '每日完成';
+
+  @override
+  String get statsRemaining => '剩余';
+
+  @override
+  String get statsMultiHint => '轻触名称选择一个领域，或勾选多个领域。';
+
+  @override
+  String get statsSeparate => '专注时间与计时器时间分开统计。';
+
+  @override
+  String get statsLow => '最小值';
+
+  @override
+  String get statsHigh => '最大值';
+
+  @override
+  String get statsDaily => '按天';
+
+  @override
+  String get statsSavedTimers => '已保存的计时器时长';
+
+  @override
+  String get statsTimerHint => '完成任务后，计时器会暂停，已记录的时间会保留。';
+
+  @override
+  String get statsShortGoals => '目标';
+
+  @override
+  String get statsShortFocus => '专注';
+
+  @override
+  String get statsShortMeetings => '会议';
+
+  @override
+  String get statsAiSummary => '汇总';
+
+  @override
+  String get statsAiMetrics => '报告内容';
+
+  @override
+  String get statsAiQuestion => '向 AI 提问';
+
+  @override
+  String get statsAiTemplates => '问题模板';
+
+  @override
+  String get statsAiPatterns => '找出规律';
+
+  @override
+  String get statsAiCompare => '比较两个时段';
+
+  @override
+  String get statsAiPlan => '推荐一个计划';
+
+  @override
+  String get statsAiNoQuestion => '不提问';
+
+  @override
+  String get statsAiExcluded => '报告不包含';
+
+  @override
+  String get statsAiPrivate => '日记正文、附件、任务名称、自定义领域名称、私密跟踪记录、健康数据、屏幕使用时间和日历日程。';
+
+  @override
+  String get statsAiOpen => '预览报告';
+
+  @override
+  String get statsAiPreview => '预览';
+
+  @override
+  String get statsAiMissing => '—  当天没有数值';
+
+  @override
+  String get statsAiSelect => '请至少选择一项指标';
+
+  @override
+  String get statsAiNoData => '没有可用于报告的数据';
+
+  @override
+  String get statsAiCopied => '已复制报告';
+
+  @override
+  String get statsAiFailed => '无法分享报告，请尝试其他方式。';
+
+  @override
   String get statsOverview => '概览';
 
   @override
@@ -3653,7 +3767,7 @@ class StringsZh extends Strings {
   String get workTimerRunning => '计时中';
 
   @override
-  String get subtaskClearConfirm => '完成此任务并删除其子任务？';
+  String get subtaskClearConfirm => '完成此任务并保留子任务吗？';
 
   @override
   String get workScheduleConfirm => '更改日程将删除部分重复项及其计时器和子任务。要保存更改吗？';

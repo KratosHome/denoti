@@ -342,7 +342,7 @@ class StringsPt extends Strings {
   String get syncCatRules => 'Regras de limites de tempo dos apps';
 
   @override
-  String get syncCatPreferences => 'Idioma e tema';
+  String get syncCatPreferences => 'Idioma, tema e cartões de estatísticas';
 
   @override
   String get syncAttachments => 'Notas de voz e desenhos';
@@ -2110,6 +2110,124 @@ class StringsPt extends Strings {
   String get editDay => 'Abrir em “Dia”';
 
   @override
+  String get statsAllTime => 'Todo o período';
+
+  @override
+  String get statsCustomDates => 'Datas próprias';
+
+  @override
+  String get statsEmptyRange => 'Sem dados para estas datas';
+
+  @override
+  String get statsCompare => 'Comparar com o período anterior';
+
+  @override
+  String get statsReset => 'Redefinir';
+
+  @override
+  String get statsAreas => 'Áreas';
+
+  @override
+  String get statsMyAi => 'Minha IA';
+
+  @override
+  String get statsCards => 'Personalizar métricas';
+
+  @override
+  String get statsByArea => 'Métricas por área';
+
+  @override
+  String get statsCompletedDaily => 'Concluídas por dia';
+
+  @override
+  String get statsRemaining => 'Restantes';
+
+  @override
+  String get statsMultiHint => 'Toque no nome para uma área ou marque várias.';
+
+  @override
+  String get statsSeparate =>
+      'O tempo de foco e o do temporizador são contados separadamente.';
+
+  @override
+  String get statsLow => 'Mínimo';
+
+  @override
+  String get statsHigh => 'Máximo';
+
+  @override
+  String get statsDaily => 'Por dia';
+
+  @override
+  String get statsSavedTimers => 'Tempo dos temporizadores salvos';
+
+  @override
+  String get statsTimerHint =>
+      'Ao concluir uma tarefa, os temporizadores são pausados e o tempo registrado é mantido.';
+
+  @override
+  String get statsShortGoals => 'Metas';
+
+  @override
+  String get statsShortFocus => 'Foco';
+
+  @override
+  String get statsShortMeetings => 'Reuniões';
+
+  @override
+  String get statsAiSummary => 'Resumo';
+
+  @override
+  String get statsAiMetrics => 'Incluir no relatório';
+
+  @override
+  String get statsAiQuestion => 'Pergunta para a IA';
+
+  @override
+  String get statsAiTemplates => 'Modelos de perguntas';
+
+  @override
+  String get statsAiPatterns => 'Identifique padrões';
+
+  @override
+  String get statsAiCompare => 'Compare os períodos';
+
+  @override
+  String get statsAiPlan => 'Sugira um plano';
+
+  @override
+  String get statsAiNoQuestion => 'Sem pergunta';
+
+  @override
+  String get statsAiExcluded => 'Ficam fora do relatório';
+
+  @override
+  String get statsAiPrivate =>
+      'Textos do diário, anexos, nomes de tarefas e áreas personalizadas, registros privados, dados de saúde, tempo de tela e eventos do calendário.';
+
+  @override
+  String get statsAiOpen => 'Visualizar relatório';
+
+  @override
+  String get statsAiPreview => 'Prévia';
+
+  @override
+  String get statsAiMissing => '—  Sem valor para este dia';
+
+  @override
+  String get statsAiSelect => 'Escolha pelo menos um indicador';
+
+  @override
+  String get statsAiNoData => 'Não há dados para o relatório';
+
+  @override
+  String get statsAiCopied => 'Relatório copiado';
+
+  @override
+  String get statsAiFailed =>
+      'Não foi possível compartilhar o relatório. Tente de outra forma.';
+
+  @override
   String get statsOverview => 'Resumo';
 
   @override
@@ -3868,7 +3986,7 @@ class StringsPt extends Strings {
 
   @override
   String get subtaskClearConfirm =>
-      'Concluir a tarefa e excluir suas subtarefas?';
+      'Concluir esta tarefa e manter as subtarefas?';
 
   @override
   String get workScheduleConfirm =>

@@ -771,21 +771,21 @@ test('restoring trust requires new advertisements before peers can use previous 
   const watcher = await queued(1, 'v1');
   const roster = async (n: number) => {
     const response = await app.inject({ url: '/v1/trust', headers: {
-      ...bearer(n), 'x-denoti-preferences': 'v1', 'x-denoti-holiday-preferences': 'v1',
+      ...bearer(n), 'x-denoti-preferences': 'v1', 'x-denoti-holiday-preferences': 'v1', 'x-denoti-stats-preferences': 'v1',
       'x-denoti-attachments': 'v1', 'x-denoti-note-folders': 'v1', 'x-denoti-categories': 'v1',
     } });
     assert.equal(response.statusCode, 200);
     await setImmediate();
     return response.json().devices[1];
   };
-  const active = { ...peer, preferences: true, holidayPreferences: true,
+  const active = { ...peer, preferences: true, holidayPreferences: true, statsPreferences: true,
     attachments: true, noteFolders: true, categories: 'v1' };
   assert.deepEqual(await roster(2), active);
   assert.deepEqual(await roster(1), active);
   peer.trusted = false;
   await roster(2);
   peer.trusted = true;
-  assert.deepEqual(await roster(1), { ...peer, preferences: false, holidayPreferences: false,
+  assert.deepEqual(await roster(1), { ...peer, preferences: false, holidayPreferences: false, statsPreferences: false,
     attachments: false, noteFolders: false });
   assert.deepEqual(rosterFrames(watcher.frames), [hint(1)]);
   assert.deepEqual(await roster(2), active);
@@ -1070,3 +1070,47 @@ test('pending relay upgrades fail and revocation, rotation and deletion close on
     assert.equal((await closed)[0], 1008);
     assert.equal(otherWs.readyState, WebSocket.OPEN);
   });
+
+test('statistics layout requires base preferences, peer support and an explicit header', async t => {
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
+  const { app } = await suite(t, async () => [{ ...peer, appRules: false }]);
+  const base = { 'x-denoti-preferences': 'v1' };
+  const stats = { 'x-denoti-stats-preferences': 'v1' };
+  const roster = async (n: number, headers: Record<string, string> = { ...base, ...stats }) => {
+    const response = await app.inject({ url: '/v1/trust', headers: { ...bearer(n), ...headers } });
+    assert.equal(response.statusCode, 200);
+    return response.json().devices;
+  };
+  assert.deepEqual(await roster(1), [{ ...peer, preferences: false, statsPreferences: false }]);
+  assert.deepEqual(await roster(2), [{ ...peer, preferences: true, statsPreferences: true }]);
+  assert.deepEqual(await roster(1, base), [{ ...peer, preferences: true }]);
+  assert.deepEqual(await roster(1, stats), [peer]);
+  assert.deepEqual(await roster(1), [{ ...peer, preferences: true, statsPreferences: true }]);
+  await roster(2, { ...base, 'x-denoti-stats-preferences': 'v2' });
+  assert.deepEqual(await roster(1), [{ ...peer, preferences: true, statsPreferences: false }]);
+  peer.trusted = false;
+  assert.deepEqual(await roster(1), [{ ...peer, preferences: false, statsPreferences: false }]);
+});
+
+test('statistics support wakes a v2 peer once per change without resetting holiday preferences', async t => {
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
+  const { app, queued } = await suite(t, async () => [{ ...peer, appRules: false }]);
+  const watcher = await queued(1, 'v1');
+  const base = { 'x-denoti-preferences': 'v1', 'x-denoti-holiday-preferences': 'v1' };
+  const withStats = { ...base, 'x-denoti-stats-preferences': 'v1' };
+  const advertise = async (headers: Record<string, string>) => {
+    const response = await app.inject({ url: '/v1/trust', headers: { ...bearer(2), ...headers } });
+    assert.equal(response.statusCode, 200);
+    await setImmediate();
+    return response.json().devices[0];
+  };
+  const old = { ...peer, preferences: true, holidayPreferences: true };
+  assert.deepEqual(await advertise(base), old);
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1)]);
+  assert.deepEqual(await advertise(withStats), { ...old, statsPreferences: true });
+  await advertise(withStats);
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2)]);
+  assert.deepEqual(await advertise(base), old);
+  await advertise(base);
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2), hint(3)]);
+});

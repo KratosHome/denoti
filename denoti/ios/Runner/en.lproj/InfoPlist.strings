@@ -1,3 +1,4 @@
 "NSAlarmKitUsageDescription" = "Denoti uses alarms to alert you at the time you choose, even when your screen is locked.";
 "NSFaceIDUsageDescription" = "Denoti uses Face ID to unlock your journal and confirm changes to its protection settings.";
 "NSMicrophoneUsageDescription" = "Record a voice note to attach to your day. Audio sync requires separate consent.";
+"NSHealthShareUsageDescription" = "Denoti reads the sleep or workouts you select to show a preview for the chosen date on this iPhone.";

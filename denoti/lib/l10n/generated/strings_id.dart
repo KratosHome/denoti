@@ -3864,4 +3864,66 @@ class StringsId extends Strings {
   @override
   String get workScheduleConfirm =>
       'Mengubah jadwal akan menghapus beberapa pengulangan beserta timer dan subtugasnya. Simpan perubahan?';
+
+  @override
+  String get healthIntegrations => 'Integrasi';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Latihan';
+
+  @override
+  String get healthHint =>
+      'Lihat pratinjau data yang dipilih di iPhone ini. Denoti tidak menyimpannya di jurnal atau mengirimkannya ke server.';
+
+  @override
+  String get healthRead => 'Minta akses dan lihat pratinjau';
+
+  @override
+  String get healthUnavailable =>
+      'Apple Health tidak tersedia di perangkat ini.';
+
+  @override
+  String get healthEmpty => 'Tidak ada catatan yang tersedia';
+
+  @override
+  String get healthHelp =>
+      'Periksa akses Denoti di Kesehatan → Profil → App. Kamu tetap bisa memasukkan data secara manual.';
+
+  @override
+  String get healthError => 'Data tidak dapat dibaca. Coba lagi.';
+
+  @override
+  String get healthCancelled => 'Permintaan dibatalkan.';
+
+  @override
+  String get healthSleepWindow =>
+      'Data tidur dimulai pukul 12 siang pada hari sebelumnya hingga pukul 12 siang pada tanggal yang dipilih.';
+
+  @override
+  String get healthOverlap =>
+      'Latihan yang waktunya tumpang tindih tidak masuk dalam total.';
+
+  @override
+  String get healthRunning => 'Lari';
+
+  @override
+  String get healthCycling => 'Bersepeda';
+
+  @override
+  String get healthSwimming => 'Berenang';
+
+  @override
+  String get healthOtherWorkout => 'Latihan lain';
+
+  @override
+  String get healthTotal => 'Total';
+
+  @override
+  String get healthPreview => 'Pratinjau';
+
+  @override
+  String get healthKm => 'km';
 }

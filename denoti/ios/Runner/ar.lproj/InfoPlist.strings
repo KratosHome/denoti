@@ -1,3 +1,4 @@
 "NSAlarmKitUsageDescription" = "يستخدم Denoti المنبّهات لتنبيهك في الوقت الذي تختاره، حتى عندما تكون الشاشة مقفلة.";
 "NSFaceIDUsageDescription" = "يستخدم Denoti بصمة الوجه لفتح يومياتك وتأكيد تغييرات إعدادات الحماية.";
 "NSMicrophoneUsageDescription" = "يحتاج Denoti إلى الميكروفون لتسجيل ملاحظة صوتية وإرفاقها بتدوينة يومك. تتطلب مزامنة الصوت موافقة منفصلة.";
+"NSHealthShareUsageDescription" = "يقرأ Denoti بيانات النوم أو التمارين التي تختارها لعرض معاينة للتاريخ المحدد على هذا الـ iPhone.";

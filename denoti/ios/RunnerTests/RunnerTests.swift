@@ -1,6 +1,36 @@
+import HealthKit
 import Testing
 import UIKit
 @testable import Runner
+
+struct HealthAccessTests {
+  @Test func onlySleepAndWorkoutsAreRecognized() {
+    #expect(HealthAccess.sampleType("sleep") == HKObjectType.categoryType(forIdentifier: .sleepAnalysis))
+    #expect(HealthAccess.sampleType("workouts") == HKObjectType.workoutType())
+    #expect(HealthAccess.sampleType("heartRate") == nil)
+    #expect(HealthAccess.sampleType("workoutRoute") == nil)
+  }
+
+  @Test func sleepStagesIncludeLegacySleepAndExcludeUnknownValues() {
+    #expect(HealthAccess.sleepStage(1) == "asleepUnspecified")
+    #expect(HealthAccess.sleepStage(HKCategoryValueSleepAnalysis.awake.rawValue) == "awake")
+    #expect(HealthAccess.sleepStage(HKCategoryValueSleepAnalysis.inBed.rawValue) == "inBed")
+    #expect(HealthAccess.sleepStage(999) == nil)
+    if #available(iOS 16.0, *) {
+      #expect(HealthAccess.sleepStage(HKCategoryValueSleepAnalysis.asleepCore.rawValue) == "asleepCore")
+      #expect(HealthAccess.sleepStage(HKCategoryValueSleepAnalysis.asleepDeep.rawValue) == "asleepDeep")
+      #expect(HealthAccess.sleepStage(HKCategoryValueSleepAnalysis.asleepREM.rawValue) == "asleepREM")
+    }
+  }
+
+  @Test func walkingIsDistinctFromOtherWorkouts() {
+    #expect(HealthAccess.workoutKind(.walking) == "walking")
+    #expect(HealthAccess.workoutKind(.running) == "running")
+    #expect(HealthAccess.workoutKind(.cycling) == "cycling")
+    #expect(HealthAccess.workoutKind(.swimming) == "swimming")
+    #expect(HealthAccess.workoutKind(.yoga) == "other")
+  }
+}
 
 struct JournalCoverTests {
   @Test @MainActor func privacyCoverUsesTheOpaqueLaunchBackgroundAndBook() throws {

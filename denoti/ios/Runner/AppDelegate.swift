@@ -93,6 +93,9 @@ enum StartupTrace {
     StartupTrace.measure("generatedPlugins") {
       GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiHealth") {
+      HealthAccess.register(registrar.messenger())
+    }
     #if DENOTI_FAMILY_CONTROLS && !targetEnvironment(simulator)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DenotiAppTime") {
       StartupTrace.measure("registerAppTime") { AppTimeAccess.register(registrar) }

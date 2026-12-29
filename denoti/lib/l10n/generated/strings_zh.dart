@@ -3657,4 +3657,62 @@ class StringsZh extends Strings {
 
   @override
   String get workScheduleConfirm => '更改日程将删除部分重复项及其计时器和子任务。要保存更改吗？';
+
+  @override
+  String get healthIntegrations => '应用集成';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => '体能训练';
+
+  @override
+  String get healthHint =>
+      '在此 iPhone 上预览所选数据。Denoti 不会将数据保存到你的日记中，也不会将其发送到服务器。';
+
+  @override
+  String get healthRead => '请求访问并预览';
+
+  @override
+  String get healthUnavailable => '此设备无法使用 Apple 健康。';
+
+  @override
+  String get healthEmpty => '没有可用记录';
+
+  @override
+  String get healthHelp => '请在健康 → 个人资料 → App 中检查 Denoti 的访问权限。你仍可手动输入数据。';
+
+  @override
+  String get healthError => '无法读取数据，请重试。';
+
+  @override
+  String get healthCancelled => '请求已取消。';
+
+  @override
+  String get healthSleepWindow => '睡眠数据涵盖所选日期前一天中午至所选日期中午的时段。';
+
+  @override
+  String get healthOverlap => '时间重叠的体能训练不计入总时长。';
+
+  @override
+  String get healthRunning => '跑步';
+
+  @override
+  String get healthCycling => '骑行';
+
+  @override
+  String get healthSwimming => '游泳';
+
+  @override
+  String get healthOtherWorkout => '其他体能训练';
+
+  @override
+  String get healthTotal => '总计';
+
+  @override
+  String get healthPreview => '预览';
+
+  @override
+  String get healthKm => '公里';
 }

@@ -3808,4 +3808,65 @@ class StringsAr extends Strings {
   @override
   String get workScheduleConfirm =>
       'سيؤدي تغيير الجدول إلى حذف بعض التكرارات مع مؤقّتاتها ومهامها الفرعية. هل تريد حفظ التغييرات؟';
+
+  @override
+  String get healthIntegrations => 'عمليات التكامل';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'التمارين';
+
+  @override
+  String get healthHint =>
+      'عاين البيانات المحددة على هذا الـ iPhone. لن يحفظها Denoti في يومياتك أو يرسلها إلى أي خادم.';
+
+  @override
+  String get healthRead => 'طلب الوصول والمعاينة';
+
+  @override
+  String get healthUnavailable =>
+      'تطبيق صحتي من Apple غير متاح على هذا الجهاز.';
+
+  @override
+  String get healthEmpty => 'لا توجد سجلات متاحة';
+
+  @override
+  String get healthHelp =>
+      'تحقق من صلاحيات وصول Denoti في صحتي ← الملف الشخصي ← التطبيقات. لا يزال بإمكانك إدخال البيانات يدويًا.';
+
+  @override
+  String get healthError => 'تعذرت قراءة البيانات. حاول مرة أخرى.';
+
+  @override
+  String get healthCancelled => 'أُلغي الطلب.';
+
+  @override
+  String get healthSleepWindow =>
+      'تشمل بيانات النوم الفترة من ظهر اليوم السابق للتاريخ المحدد حتى ظهر اليوم المحدد.';
+
+  @override
+  String get healthOverlap => 'تُستبعد التمارين المتداخلة من المجموع.';
+
+  @override
+  String get healthRunning => 'الجري';
+
+  @override
+  String get healthCycling => 'ركوب الدراجات';
+
+  @override
+  String get healthSwimming => 'السباحة';
+
+  @override
+  String get healthOtherWorkout => 'تمرين آخر';
+
+  @override
+  String get healthTotal => 'المجموع';
+
+  @override
+  String get healthPreview => 'معاينة';
+
+  @override
+  String get healthKm => 'كم';
 }

@@ -3816,4 +3816,65 @@ class StringsTh extends Strings {
   @override
   String get workScheduleConfirm =>
       'การเปลี่ยนกำหนดการจะลบงานที่ทำซ้ำบางครั้งพร้อมตัวจับเวลาและงานย่อยที่เกี่ยวข้อง ต้องการบันทึกการเปลี่ยนแปลงไหม';
+
+  @override
+  String get healthIntegrations => 'การเชื่อมต่อ';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'การออกกำลังกาย';
+
+  @override
+  String get healthHint =>
+      'ดูตัวอย่างข้อมูลที่เลือกบน iPhone เครื่องนี้ Denoti จะไม่บันทึกข้อมูลลงในบันทึกประจำวันของคุณหรือส่งไปยังเซิร์ฟเวอร์';
+
+  @override
+  String get healthRead => 'ขอสิทธิ์เข้าถึงและดูตัวอย่าง';
+
+  @override
+  String get healthUnavailable => 'Apple Health ไม่พร้อมใช้งานบนอุปกรณ์นี้';
+
+  @override
+  String get healthEmpty => 'ไม่มีบันทึกที่แสดงได้';
+
+  @override
+  String get healthHelp =>
+      'ตรวจสอบสิทธิ์การเข้าถึงของ Denoti ในแอปสุขภาพ → โปรไฟล์ → แอป คุณยังป้อนข้อมูลด้วยตนเองได้';
+
+  @override
+  String get healthError => 'อ่านข้อมูลไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get healthCancelled => 'ยกเลิกคำขอแล้ว';
+
+  @override
+  String get healthSleepWindow =>
+      'แสดงข้อมูลการนอนหลับตั้งแต่เที่ยงวันก่อนวันที่เลือกจนถึงเที่ยงของวันที่เลือก';
+
+  @override
+  String get healthOverlap =>
+      'การออกกำลังกายที่มีช่วงเวลาทับซ้อนกันจะไม่นับรวมในยอดรวม';
+
+  @override
+  String get healthRunning => 'วิ่ง';
+
+  @override
+  String get healthCycling => 'ปั่นจักรยาน';
+
+  @override
+  String get healthSwimming => 'ว่ายน้ำ';
+
+  @override
+  String get healthOtherWorkout => 'การออกกำลังกายอื่นๆ';
+
+  @override
+  String get healthTotal => 'รวม';
+
+  @override
+  String get healthPreview => 'ดูตัวอย่าง';
+
+  @override
+  String get healthKm => 'กม.';
 }

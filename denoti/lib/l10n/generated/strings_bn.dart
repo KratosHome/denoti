@@ -3838,4 +3838,65 @@ class StringsBn extends Strings {
   @override
   String get workScheduleConfirm =>
       'সময়সূচি বদলালে কয়েকটি পুনরাবৃত্তি এবং সেগুলোর টাইমার ও উপকাজ মুছে যাবে। পরিবর্তনগুলো সংরক্ষণ করবেন?';
+
+  @override
+  String get healthIntegrations => 'ইন্টিগ্রেশন';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'ব্যায়াম';
+
+  @override
+  String get healthHint =>
+      'এই iPhone-এ বেছে নেওয়া ডেটার প্রিভিউ দেখুন। Denoti এই ডেটা আপনার জার্নালে সংরক্ষণ করবে না বা কোনো সার্ভারে পাঠাবে না।';
+
+  @override
+  String get healthRead => 'অ্যাক্সেস চেয়ে প্রিভিউ দেখুন';
+
+  @override
+  String get healthUnavailable => 'এই ডিভাইসে Apple Health উপলভ্য নয়।';
+
+  @override
+  String get healthEmpty => 'কোনো রেকর্ড পাওয়া যায়নি';
+
+  @override
+  String get healthHelp =>
+      'Health → প্রোফাইল → অ্যাপস-এ Denoti-এর অ্যাক্সেস পরীক্ষা করুন। আপনি এখনও নিজে ডেটা লিখতে পারবেন।';
+
+  @override
+  String get healthError => 'ডেটা পড়া যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get healthCancelled => 'অনুরোধ বাতিল করা হয়েছে।';
+
+  @override
+  String get healthSleepWindow =>
+      'বেছে নেওয়া তারিখের আগের দিন দুপুর ১২টা থেকে ওই তারিখের দুপুর ১২টা পর্যন্ত ঘুমের তথ্য দেখানো হয়।';
+
+  @override
+  String get healthOverlap =>
+      'যেসব ব্যায়ামের সময় একে অপরের সঙ্গে মিলে যায়, সেগুলো মোট হিসাবে ধরা হয় না।';
+
+  @override
+  String get healthRunning => 'দৌড়';
+
+  @override
+  String get healthCycling => 'সাইক্লিং';
+
+  @override
+  String get healthSwimming => 'সাঁতার';
+
+  @override
+  String get healthOtherWorkout => 'অন্যান্য ব্যায়াম';
+
+  @override
+  String get healthTotal => 'মোট';
+
+  @override
+  String get healthPreview => 'প্রিভিউ';
+
+  @override
+  String get healthKm => 'কিমি';
 }

@@ -71,6 +71,8 @@
 	<true/>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Denoti reads the sleep or workouts you select to show a preview for the chosen date on this iPhone.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record a voice note to attach to your day. Audio sync requires separate consent.</string>
 	<key>NSFaceIDUsageDescription</key>

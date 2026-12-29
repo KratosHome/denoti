@@ -1,0 +1,435 @@
+part of 'settings_page.dart';
+
+class _HealthSettings extends StatefulWidget {
+  const _HealthSettings();
+
+  @override
+  State<_HealthSettings> createState() => _HealthSettingsState();
+}
+
+enum _HealthStatus {
+  checking,
+  unavailable,
+  checkFailed,
+  ready,
+  loading,
+  cancelled,
+  failed,
+  preview,
+}
+
+class _HealthSettingsState extends State<_HealthSettings> {
+  static const _access = HealthAccess();
+  final _selected = <HealthType>{};
+  final _requested = <HealthType>{};
+  var _day = DateUtils.dateOnly(JournalClock.now());
+  var _status = _HealthStatus.checking;
+  SleepResult? _sleep;
+  WorkoutResult? _workouts;
+  late final AppLifecycleListener _lifecycle;
+  int _revision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () {
+        if (_status == _HealthStatus.loading ||
+            _status == _HealthStatus.preview) {
+          setState(_clear);
+        }
+      },
+    );
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _revision++;
+    _sleep = null;
+    _workouts = null;
+    _status = _HealthStatus.ready;
+  }
+
+  Future<void> _check() async {
+    if (_status != _HealthStatus.checking) {
+      setState(() => _status = _HealthStatus.checking);
+    }
+    final available = await _read(_access.isAvailable());
+    if (!mounted) return;
+    setState(
+      () => _status = switch (available) {
+        true => _HealthStatus.ready,
+        false => _HealthStatus.unavailable,
+        null => _HealthStatus.checkFailed,
+      },
+    );
+  }
+
+  // Keep the other category usable if one HealthKit query fails.
+  Future<T?> _read<T>(Future<T> query) async {
+    try {
+      return await query.timeout(const Duration(seconds: 15));
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    } on TimeoutException {
+      return null;
+    }
+  }
+
+  Future<void> _preview() async {
+    if (_selected.isEmpty || _status == _HealthStatus.loading) return;
+    setState(() {
+      _clear();
+      _status = _HealthStatus.loading;
+    });
+    final revision = _revision;
+    bool current() => mounted && revision == _revision;
+    final pending = _selected.difference(_requested);
+    if (pending.isNotEmpty) {
+      try {
+        await _access.requestAccess(pending);
+      } on PlatformException catch (error) {
+        if (current()) {
+          setState(
+            () => _status = switch (error.code) {
+              'cancelled' => _HealthStatus.cancelled,
+              'unavailable' => _HealthStatus.unavailable,
+              _ => _HealthStatus.failed,
+            },
+          );
+        }
+        return;
+      } on MissingPluginException {
+        if (current()) setState(() => _status = _HealthStatus.unavailable);
+        return;
+      }
+      if (!mounted || revision != _revision) return;
+      if (ModalRoute.of(context)?.isCurrent != true) {
+        setState(_clear);
+        return;
+      }
+      // The prompt finished. HealthKit does not disclose read permission.
+      _requested.addAll(pending);
+    }
+    final (sleep, workouts) = await (
+      _selected.contains(HealthType.sleep)
+          ? _read(_access.readSleep(_day))
+          : Future<SleepResult?>.value(),
+      _selected.contains(HealthType.workouts)
+          ? _read(_access.readWorkouts(_day))
+          : Future<WorkoutResult?>.value(),
+    ).wait;
+    if (!current()) return;
+    setState(() {
+      _sleep = sleep;
+      _workouts = workouts;
+      _status = _HealthStatus.preview;
+    });
+  }
+
+  Future<void> _pickDate() async {
+    final today = DateUtils.dateOnly(JournalClock.now());
+    final s = Strings.of(context);
+    final day = await showDatePicker(
+      context: context,
+      currentDate: today,
+      initialDate: _day.isAfter(today) ? today : _day,
+      firstDate: DateTime(1900),
+      lastDate: today,
+      helpText: s.planDate,
+      cancelText: s.cancel,
+      confirmText: s.done,
+    );
+    if (mounted && day != null && day != _day) {
+      setState(() {
+        _day = day;
+        _clear();
+      });
+    }
+  }
+
+  Widget _choice(HealthType type, String label, IconData icon, Color color) =>
+      CheckboxListTile.adaptive(
+        key: ValueKey('health-${type.name}'),
+        value: _selected.contains(type),
+        activeColor: context.palette.accent,
+        checkColor: context.palette.onAccent,
+        title: Text(label, style: _rowTitle(context)),
+        secondary: _rowIcon(icon, color),
+        contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 12),
+        minTileHeight: 62,
+        onChanged: _status == _HealthStatus.loading
+            ? null
+            : (value) => setState(() {
+                if (value == true) {
+                  _selected.add(type);
+                } else {
+                  _selected.remove(type);
+                }
+                _clear();
+              }),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final p = context.palette;
+    final loading = _status == _HealthStatus.loading;
+    final hint = TextStyle(fontSize: 14, height: 1.45, color: p.muted);
+    final showResult = _status == _HealthStatus.preview;
+    final sleep = _sleep;
+    final workouts = _workouts;
+    final sleepSelected = _selected.contains(HealthType.sleep);
+    final workoutsSelected = _selected.contains(HealthType.workouts);
+    final empty =
+        sleepSelected && (sleep?.previews.isEmpty ?? true) ||
+        workoutsSelected && (workouts?.sourceNames.isEmpty ?? true);
+    final unavailable = _status == _HealthStatus.unavailable;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: p.background,
+        foregroundColor: p.text,
+        leading: IconButton(
+          tooltip: s.back,
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+        ),
+        title: Text(s.healthTitle),
+      ),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 26),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  Text(s.healthHint, style: hint),
+                  if (_status == _HealthStatus.checking)
+                    const Center(child: CircularProgressIndicator.adaptive())
+                  else if (unavailable ||
+                      _status == _HealthStatus.checkFailed) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        unavailable ? s.healthUnavailable : s.healthError,
+                        style: _rowTitle(context),
+                      ),
+                    ),
+                    Text(s.healthHelp, style: hint),
+                    OutlinedButton(onPressed: _check, child: Text(s.retry)),
+                  ] else ...[
+                    JournalCard(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          _choice(
+                            HealthType.sleep,
+                            s.sleep,
+                            Icons.bedtime_outlined,
+                            p.blue,
+                          ),
+                          Divider(
+                            height: 1,
+                            indent: 70,
+                            endIndent: 16,
+                            color: p.border,
+                          ),
+                          _choice(
+                            HealthType.workouts,
+                            s.healthWorkouts,
+                            Icons.directions_run_rounded,
+                            p.mint,
+                          ),
+                        ],
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      key: const ValueKey('health-date'),
+                      onPressed: loading ? null : _pickDate,
+                      icon: const Icon(Icons.calendar_today_outlined, size: 19),
+                      label: Text(DateFormat.yMMMd(s.localeName).format(_day)),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                      ),
+                    ),
+                    if (sleepSelected) Text(s.healthSleepWindow, style: hint),
+                    FilledButton(
+                      key: const ValueKey('health-read'),
+                      onPressed: loading || _selected.isEmpty ? null : _preview,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 13,
+                        ),
+                      ),
+                      child: loading
+                          ? const SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator.adaptive(),
+                            )
+                          : Text(
+                              _selected.isNotEmpty &&
+                                      _requested.containsAll(_selected)
+                                  ? s.healthPreview
+                                  : s.healthRead,
+                              textAlign: TextAlign.center,
+                            ),
+                    ),
+                    if (_status == _HealthStatus.cancelled ||
+                        _status == _HealthStatus.failed)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _status == _HealthStatus.cancelled
+                              ? s.healthCancelled
+                              : s.healthError,
+                          style: hint.copyWith(color: p.text),
+                        ),
+                      ),
+                    if (showResult && sleepSelected)
+                      _results(s.sleep, sleep == null, [
+                        if (sleep != null)
+                          for (final entry in sleep.previews.entries)
+                            _measurement(
+                              sleep.sourceNames[entry.key]!,
+                              entry.value.duration,
+                              entry.value.intervals.first.start,
+                              entry.value.intervals.last.end,
+                            ),
+                      ]),
+                    if (showResult && workoutsSelected)
+                      _results(s.healthWorkouts, workouts == null, [
+                        if (workouts != null) ...[
+                          for (final item in workouts.preview.included)
+                            _workout(workouts, item),
+                          if (workouts.preview.needsChoice.isNotEmpty) ...[
+                            Text(s.healthOverlap, style: hint),
+                            for (final item in workouts.preview.needsChoice)
+                              _workout(workouts, item),
+                          ],
+                          if (workouts.preview.included.length > 1)
+                            Text(
+                              '${s.healthTotal} · ${_duration(workouts.preview.activeDuration)}',
+                              style: _rowTitle(context),
+                            ),
+                        ],
+                      ]),
+                    if ((showResult && empty) ||
+                        _status == _HealthStatus.failed)
+                      Text(s.healthHelp, style: hint),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _results(String title, bool failed, List<Widget> rows) {
+    final s = Strings.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: JournalCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(title, style: _rowTitle(context)),
+            ),
+            if (rows.isEmpty)
+              Text(
+                failed ? s.healthError : s.healthEmpty,
+                style: TextStyle(color: context.palette.muted),
+              ),
+            ...rows,
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _duration(Duration duration) {
+    final s = Strings.of(context);
+    final format = NumberFormat.decimalPattern(s.localeName).format;
+    final minutes = duration.inMinutes.remainder(60);
+    return [
+      if (duration.inHours > 0) '${format(duration.inHours)} ${s.hours}',
+      if (minutes > 0) '${format(minutes)} ${s.minutes}',
+      if (duration.inMinutes == 0) '<${format(1)} ${s.minutes}',
+    ].join(' ');
+  }
+
+  Widget _workout(WorkoutResult result, ImportedWorkout item) {
+    final s = Strings.of(context);
+    final kind = switch (item.kind) {
+      WorkoutKind.walking => s.walk,
+      WorkoutKind.running => s.healthRunning,
+      WorkoutKind.cycling => s.healthCycling,
+      WorkoutKind.swimming => s.healthSwimming,
+      WorkoutKind.other => s.healthOtherWorkout,
+    };
+    return _measurement(
+      '$kind · ${result.sourceNames[item.source]!}',
+      item.activeDuration,
+      item.start,
+      item.end,
+      item.distanceMeters,
+    );
+  }
+
+  Widget _measurement(
+    String title,
+    Duration duration,
+    DateTime start,
+    DateTime end, [
+    double? distance,
+  ]) {
+    final s = Strings.of(context);
+    final time = DateFormat.jm(s.localeName);
+    final from = start.toLocal(), to = end.toLocal();
+    String stamp(DateTime t) => DateUtils.isSameDay(t, _day)
+        ? time.format(t)
+        : DateFormat.MMMd(s.localeName).add_jm().format(t);
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(color: context.palette.muted, height: 1.4),
+          ),
+          Text(
+            [
+              '${stamp(from)} – ${stamp(to)}',
+              _duration(duration),
+              if (distance != null)
+                '${NumberFormat('0.##', s.localeName).format(distance / 1000)} ${s.healthKm}',
+            ].join(' · '),
+            style: TextStyle(
+              color: context.palette.text,
+              fontWeight: FontWeight.w600,
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -3836,4 +3836,65 @@ class StringsTr extends Strings {
   @override
   String get workScheduleConfirm =>
       'Programı değiştirdiğinde bazı tekrarlar, zamanlayıcıları ve alt görevleriyle birlikte silinecek. Değişiklikler kaydedilsin mi?';
+
+  @override
+  String get healthIntegrations => 'Entegrasyonlar';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Antrenmanlar';
+
+  @override
+  String get healthHint =>
+      'Seçtiğin verileri bu iPhone’da önizle. Denoti bu verileri günlüğüne kaydetmez veya sunucuya göndermez.';
+
+  @override
+  String get healthRead => 'Erişim iste ve önizle';
+
+  @override
+  String get healthUnavailable => 'Apple Sağlık bu aygıtta kullanılamıyor.';
+
+  @override
+  String get healthEmpty => 'Kullanılabilir kayıt yok';
+
+  @override
+  String get healthHelp =>
+      'Sağlık → Profil → Uygulamalar bölümünden Denoti’nin erişimini kontrol et. Verileri elle girmeye devam edebilirsin.';
+
+  @override
+  String get healthError => 'Veriler okunamadı. Yeniden dene.';
+
+  @override
+  String get healthCancelled => 'İstek iptal edildi.';
+
+  @override
+  String get healthSleepWindow =>
+      'Uyku, bir önceki günün öğle saatinden seçilen günün öğle saatine kadar gösterilir.';
+
+  @override
+  String get healthOverlap =>
+      'Zamanları çakışan antrenmanlar toplama dahil edilmez.';
+
+  @override
+  String get healthRunning => 'Koşu';
+
+  @override
+  String get healthCycling => 'Bisiklet';
+
+  @override
+  String get healthSwimming => 'Yüzme';
+
+  @override
+  String get healthOtherWorkout => 'Diğer antrenman';
+
+  @override
+  String get healthTotal => 'Toplam';
+
+  @override
+  String get healthPreview => 'Önizle';
+
+  @override
+  String get healthKm => 'km';
 }

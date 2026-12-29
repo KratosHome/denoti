@@ -3840,4 +3840,65 @@ class StringsUk extends Strings {
   @override
   String get workScheduleConfirm =>
       'Після зміни розкладу частина повторів зникне разом із таймерами й підзадачами. Зберегти зміни?';
+
+  @override
+  String get healthIntegrations => 'Інтеграції';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Тренування';
+
+  @override
+  String get healthHint =>
+      'Переглянь вибрані дані на цьому iPhone. Denoti не зберігає їх у щоденнику й не надсилає на сервер.';
+
+  @override
+  String get healthRead => 'Запитати доступ і переглянути';
+
+  @override
+  String get healthUnavailable => 'Apple Health недоступний на цьому пристрої.';
+
+  @override
+  String get healthEmpty => 'Немає доступних записів';
+
+  @override
+  String get healthHelp =>
+      'Перевір доступ Denoti у «Здоров’я» → профіль → «Програми». Дані й далі можна вводити вручну.';
+
+  @override
+  String get healthError => 'Не вдалося прочитати дані. Спробуй ще раз.';
+
+  @override
+  String get healthCancelled => 'Запит скасовано.';
+
+  @override
+  String get healthSleepWindow =>
+      'Сон від полудня попереднього дня до полудня вибраного дня.';
+
+  @override
+  String get healthOverlap =>
+      'Тренування, що перетинаються в часі, не враховано в підсумку.';
+
+  @override
+  String get healthRunning => 'Біг';
+
+  @override
+  String get healthCycling => 'Велоспорт';
+
+  @override
+  String get healthSwimming => 'Плавання';
+
+  @override
+  String get healthOtherWorkout => 'Інше тренування';
+
+  @override
+  String get healthTotal => 'Разом';
+
+  @override
+  String get healthPreview => 'Переглянути';
+
+  @override
+  String get healthKm => 'км';
 }

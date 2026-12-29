@@ -1,0 +1,5 @@
+// Runner only. The optional timer config selects Group.entitlements for both
+// targets. Use its Runner counterpart so the widget keeps its original rights.
+CODE_SIGN_ENTITLEMENTS = Runner/Health.entitlements
+#include? "../TimerActivity/TimerActivity.local.xcconfig"
+CODE_SIGN_ENTITLEMENTS = Runner/$(inherited:base).entitlements

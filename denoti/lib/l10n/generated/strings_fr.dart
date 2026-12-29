@@ -3888,4 +3888,66 @@ class StringsFr extends Strings {
   @override
   String get workScheduleConfirm =>
       'La modification du calendrier supprimera certaines occurrences, leurs minuteurs et leurs sous-tâches. Enregistrer les modifications ?';
+
+  @override
+  String get healthIntegrations => 'Intégrations';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Entraînements';
+
+  @override
+  String get healthHint =>
+      'Consulte les données sélectionnées sur cet iPhone. Denoti ne les enregistre pas dans ton journal et ne les envoie à aucun serveur.';
+
+  @override
+  String get healthRead => 'Demander l’accès et afficher';
+
+  @override
+  String get healthUnavailable =>
+      'Apple Santé est indisponible sur cet appareil.';
+
+  @override
+  String get healthEmpty => 'Aucun enregistrement disponible';
+
+  @override
+  String get healthHelp =>
+      'Vérifie l’accès de Denoti dans Santé → Profil → Apps. Tu peux toujours saisir des données manuellement.';
+
+  @override
+  String get healthError => 'Lecture impossible. Réessaie.';
+
+  @override
+  String get healthCancelled => 'Demande annulée.';
+
+  @override
+  String get healthSleepWindow =>
+      'Le sommeil est affiché de midi la veille à midi le jour choisi.';
+
+  @override
+  String get healthOverlap =>
+      'Les entraînements qui se chevauchent sont exclus du total.';
+
+  @override
+  String get healthRunning => 'Course à pied';
+
+  @override
+  String get healthCycling => 'Vélo';
+
+  @override
+  String get healthSwimming => 'Natation';
+
+  @override
+  String get healthOtherWorkout => 'Autre entraînement';
+
+  @override
+  String get healthTotal => 'Total';
+
+  @override
+  String get healthPreview => 'Aperçu';
+
+  @override
+  String get healthKm => 'km';
 }

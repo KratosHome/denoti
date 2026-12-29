@@ -3850,4 +3850,66 @@ class StringsVi extends Strings {
   @override
   String get workScheduleConfirm =>
       'Thay đổi lịch sẽ xóa một số lần lặp cùng với bộ hẹn giờ và việc phụ tương ứng. Lưu thay đổi?';
+
+  @override
+  String get healthIntegrations => 'Tích hợp';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Buổi tập';
+
+  @override
+  String get healthHint =>
+      'Xem trước dữ liệu đã chọn trên iPhone này. Denoti sẽ không lưu dữ liệu vào nhật ký của bạn hoặc gửi đến máy chủ.';
+
+  @override
+  String get healthRead => 'Yêu cầu quyền truy cập và xem trước';
+
+  @override
+  String get healthUnavailable =>
+      'Apple Health không khả dụng trên thiết bị này.';
+
+  @override
+  String get healthEmpty => 'Không có bản ghi nào để hiển thị';
+
+  @override
+  String get healthHelp =>
+      'Kiểm tra quyền truy cập của Denoti trong Sức khỏe → Hồ sơ → Ứng dụng. Bạn vẫn có thể nhập dữ liệu thủ công.';
+
+  @override
+  String get healthError => 'Không đọc được dữ liệu. Hãy thử lại.';
+
+  @override
+  String get healthCancelled => 'Đã hủy yêu cầu.';
+
+  @override
+  String get healthSleepWindow =>
+      'Dữ liệu giấc ngủ được tính từ 12 giờ trưa hôm trước đến 12 giờ trưa ngày đã chọn.';
+
+  @override
+  String get healthOverlap =>
+      'Các buổi tập trùng thời gian không được tính vào tổng thời lượng.';
+
+  @override
+  String get healthRunning => 'Chạy bộ';
+
+  @override
+  String get healthCycling => 'Đạp xe';
+
+  @override
+  String get healthSwimming => 'Bơi lội';
+
+  @override
+  String get healthOtherWorkout => 'Bài tập khác';
+
+  @override
+  String get healthTotal => 'Tổng cộng';
+
+  @override
+  String get healthPreview => 'Xem trước';
+
+  @override
+  String get healthKm => 'km';
 }

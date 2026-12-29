@@ -3849,4 +3849,65 @@ class StringsHi extends Strings {
   @override
   String get workScheduleConfirm =>
       'शेड्यूल बदलने पर कुछ दोहराव और उनसे जुड़े टाइमर और उपकार्य मिट जाएँगे। बदलाव सहेजें?';
+
+  @override
+  String get healthIntegrations => 'इंटीग्रेशन';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'वर्कआउट';
+
+  @override
+  String get healthHint =>
+      'इस iPhone पर चुने हुए डेटा का प्रीव्यू देखें। Denoti इसे आपकी डायरी में सेव नहीं करेगा या किसी सर्वर पर नहीं भेजेगा।';
+
+  @override
+  String get healthRead => 'ऐक्सेस माँगें और प्रीव्यू देखें';
+
+  @override
+  String get healthUnavailable => 'इस डिवाइस पर Apple Health उपलब्ध नहीं है।';
+
+  @override
+  String get healthEmpty => 'कोई रिकॉर्ड उपलब्ध नहीं है';
+
+  @override
+  String get healthHelp =>
+      'Health → प्रोफ़ाइल → ऐप्स में Denoti का ऐक्सेस जाँचें। आप अब भी डेटा मैन्युअल रूप से दर्ज कर सकते हैं।';
+
+  @override
+  String get healthError => 'डेटा पढ़ा नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
+  String get healthCancelled => 'अनुरोध रद्द कर दिया गया।';
+
+  @override
+  String get healthSleepWindow =>
+      'चुनी हुई तारीख से एक दिन पहले दोपहर 12 बजे से चुनी हुई तारीख को दोपहर 12 बजे तक की नींद दिखाई जाती है।';
+
+  @override
+  String get healthOverlap =>
+      'जिन वर्कआउट का समय आपस में टकराता है, उन्हें कुल समय में नहीं गिना जाता।';
+
+  @override
+  String get healthRunning => 'दौड़ना';
+
+  @override
+  String get healthCycling => 'साइकिल चलाना';
+
+  @override
+  String get healthSwimming => 'तैरना';
+
+  @override
+  String get healthOtherWorkout => 'अन्य वर्कआउट';
+
+  @override
+  String get healthTotal => 'कुल';
+
+  @override
+  String get healthPreview => 'प्रीव्यू';
+
+  @override
+  String get healthKm => 'किमी';
 }

@@ -7269,6 +7269,120 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Changing the schedule will remove some occurrences along with their timers and subtasks. Save changes?'**
   String get workScheduleConfirm;
+
+  /// No description provided for @healthIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrations'**
+  String get healthIntegrations;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Health'**
+  String get healthTitle;
+
+  /// No description provided for @healthWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get healthWorkouts;
+
+  /// No description provided for @healthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the selected data on this iPhone. Denoti won’t save it to your journal or send it to a server.'**
+  String get healthHint;
+
+  /// No description provided for @healthRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Request access and preview'**
+  String get healthRead;
+
+  /// No description provided for @healthUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Health is unavailable on this device.'**
+  String get healthUnavailable;
+
+  /// No description provided for @healthEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records available'**
+  String get healthEmpty;
+
+  /// No description provided for @healthHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Denoti’s access in Health → Profile → Apps. You can still enter data manually.'**
+  String get healthHelp;
+
+  /// No description provided for @healthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t read data. Try again.'**
+  String get healthError;
+
+  /// No description provided for @healthCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled.'**
+  String get healthCancelled;
+
+  /// No description provided for @healthSleepWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep covers the period from noon the day before to noon on the selected day.'**
+  String get healthSleepWindow;
+
+  /// No description provided for @healthOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlapping workouts are excluded from the total.'**
+  String get healthOverlap;
+
+  /// No description provided for @healthRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get healthRunning;
+
+  /// No description provided for @healthCycling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycling'**
+  String get healthCycling;
+
+  /// No description provided for @healthSwimming.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimming'**
+  String get healthSwimming;
+
+  /// No description provided for @healthOtherWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Other workout'**
+  String get healthOtherWorkout;
+
+  /// No description provided for @healthTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get healthTotal;
+
+  /// No description provided for @healthPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get healthPreview;
+
+  /// No description provided for @healthKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get healthKm;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

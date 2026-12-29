@@ -1451,6 +1451,9 @@
   "healthShowSport": "Show Exercise in My day",
   "healthClear": "Clear workout choices",
   "healthClearHint": "Remove all saved choices for this journal on this iPhone? Health records and manual entries will stay unchanged.",
+  "healthMissing": "Some confirmed workouts are unavailable. Check your records and permissions in Apple Health.",
+  "healthClearDay": "Clear choices for this day",
+  "healthClearDayHint": "Clear workout choices for this day on this iPhone? Manual entries and Health data will stay unchanged.",
   "healthWorkoutHint": "Only confirmed workouts appear in Exercise on this iPhone. Your health data is never sent to the server.",
   "healthFrom": "From Apple Health",
   "healthReview": "Review workouts"

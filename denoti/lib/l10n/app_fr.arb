@@ -1230,6 +1230,9 @@
   "healthShowSport": "Afficher « Exercice » dans « Ma journée »",
   "healthClear": "Effacer les choix d’entraînement",
   "healthClearHint": "Effacer tous les choix enregistrés pour ce journal sur cet iPhone ? Les données de Santé et les saisies manuelles resteront inchangées.",
+  "healthMissing": "Certains entraînements confirmés sont indisponibles. Vérifie tes données et tes autorisations dans l’app Santé.",
+  "healthClearDay": "Effacer les choix de cette journée",
+  "healthClearDayHint": "Effacer les choix d’entraînement de cette journée sur cet iPhone ? Les saisies manuelles et les données de Santé resteront inchangées.",
   "healthWorkoutHint": "Sur cet iPhone, seuls les entraînements confirmés s’affichent dans « Exercice ». Vos données de santé ne sont jamais envoyées au serveur.",
   "healthFrom": "Depuis l’app Santé d’Apple",
   "healthReview": "Vérifier les entraînements"

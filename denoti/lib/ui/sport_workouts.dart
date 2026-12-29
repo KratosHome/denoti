@@ -72,7 +72,8 @@ class _WorkoutDayState extends State<WorkoutDay> with _Measurements {
   @override
   DateTime get _day => widget.day;
   late final AppLifecycleListener _lifecycle;
-  Future<WorkoutResult?>? _selected;
+  Future<WorkoutSelection?>? _selected;
+  int _revision = 0;
   String? _profile;
   bool _hidden = false;
 
@@ -83,6 +84,7 @@ class _WorkoutDayState extends State<WorkoutDay> with _Measurements {
     _lifecycle = AppLifecycleListener(
       onHide: () => setState(() {
         _hidden = true;
+        _revision++;
         _selected = null;
       }),
       onResume: () => setState(() {
@@ -96,7 +98,13 @@ class _WorkoutDayState extends State<WorkoutDay> with _Measurements {
   void _load() {
     final journal = _journalFor(widget.store, widget.account);
     _profile = journal?.profile;
-    _selected = _hidden ? null : journal?.selected(_day);
+    final revision = ++_revision;
+    _selected = _hidden
+        ? null
+        : journal?.selected(
+            _day,
+            isCurrent: () => mounted && revision == _revision && !_hidden,
+          );
   }
 
   void _accountChanged() {
@@ -136,7 +144,8 @@ class _WorkoutDayState extends State<WorkoutDay> with _Measurements {
         future: _selected,
         builder: (context, snapshot) {
           final done = snapshot.connectionState == ConnectionState.done;
-          final result = done ? snapshot.data : null;
+          final selection = done ? snapshot.data : null;
+          final result = selection?.result;
           final entry = widget.readEntry();
           final manual = Duration(
             minutes: entry?.validDuration('sport') == true
@@ -147,7 +156,16 @@ class _WorkoutDayState extends State<WorkoutDay> with _Measurements {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
             children: [
-              if (done && snapshot.hasError) Text(s.healthError),
+              if (done && snapshot.hasError) ...[
+                Semantics(liveRegion: true, child: Text(s.healthError)),
+                TextButton(
+                  key: const ValueKey('sport-health-retry'),
+                  onPressed: () => setState(_load),
+                  child: Text(s.retry),
+                ),
+              ],
+              if (selection?.missing == true)
+                Semantics(liveRegion: true, child: Text(s.healthMissing)),
               if (result != null && result.preview.needsChoice.isNotEmpty)
                 Text(s.healthOverlap),
               if (result != null && result.preview.included.isNotEmpty) ...[
@@ -363,12 +381,18 @@ class _WorkoutReviewState extends State<_WorkoutReview> with _Measurements {
       final choice = choices[id];
       final pending = id == _pending;
       final canChange = !_saving && (_pending == null || pending);
+      final time = DateFormat.jm(s.localeName).format(item.start.toLocal());
+      final description = '${_workoutTitle(widget.result, item)} · $time';
       Widget action(String key, String label, VoidCallback onPressed) =>
           TextButton(
             key: ValueKey('health-$key-${indices[id]}'),
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: canChange ? onPressed : null,
-            child: Text(label, textAlign: TextAlign.center),
+            child: Text(
+              label,
+              semanticsLabel: '$label · $description',
+              textAlign: TextAlign.center,
+            ),
           );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -3827,6 +3827,17 @@ class StringsKo extends Strings {
       '이 iPhone에 저장된 이 일지의 선택 내역을 모두 지울까요? 건강 앱 기록과 직접 입력한 기록은 그대로 유지됩니다.';
 
   @override
+  String get healthMissing =>
+      '확인한 운동 중 일부를 불러올 수 없습니다. 건강 앱에서 기록과 접근 권한을 확인하세요.';
+
+  @override
+  String get healthClearDay => '이날의 선택 내역 지우기';
+
+  @override
+  String get healthClearDayHint =>
+      '이 iPhone에서 이날의 운동 선택 내역을 지울까요? 직접 입력한 기록과 건강 앱 데이터는 그대로 유지됩니다.';
+
+  @override
   String get healthWorkoutHint =>
       '이 iPhone의 ‘운동’에는 확인한 운동만 표시됩니다. 건강 데이터는 서버로 전송되지 않습니다.';
 

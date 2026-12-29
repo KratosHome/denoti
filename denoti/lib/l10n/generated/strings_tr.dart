@@ -3965,6 +3965,17 @@ class StringsTr extends Strings {
       'Bu iPhone’da bu günlük için kaydedilen tüm seçimler silinsin mi? Sağlık kayıtları ve elle girilen kayıtlar değişmez.';
 
   @override
+  String get healthMissing =>
+      'Onaylanan bazı antrenmanlara erişilemiyor. Sağlık uygulamasındaki kayıtlarını ve erişim izinlerini kontrol et.';
+
+  @override
+  String get healthClearDay => 'Seçili günün seçimlerini temizle';
+
+  @override
+  String get healthClearDayHint =>
+      'Bu iPhone’da seçili güne ait antrenman seçimleri temizlensin mi? Elle girilen kayıtlar ve Sağlık verileri değişmez.';
+
+  @override
   String get healthWorkoutHint =>
       'Bu iPhone’da Egzersiz bölümünde yalnızca onaylanan antrenmanlar görünür. Sağlık verileriniz hiçbir zaman sunucuya gönderilmez.';
 

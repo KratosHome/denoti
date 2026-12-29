@@ -201,16 +201,23 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     }
   }
 
-  Future<void> _forget() async {
+  Future<void> _forget({required bool dayOnly}) async {
     final journal = widget.journal;
     if (journal == null) return;
     final s = Strings.of(context);
+    final day = _day;
+    final label = dayOnly ? s.healthClearDay : s.healthClear;
+    final revision = _revision;
     final clear = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
         scrollable: true,
-        title: Text(s.healthClear),
-        content: Text(s.healthClearHint),
+        title: Text(label),
+        content: Text(
+          dayOnly
+              ? '${DateFormat.yMMMd(s.localeName).format(day)}\n\n${s.healthClearDayHint}'
+              : s.healthClearHint,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog),
@@ -219,19 +226,23 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
           TextButton(
             key: const ValueKey('health-clear-confirm'),
             onPressed: () => Navigator.pop(dialog, true),
-            child: Text(s.healthClear),
+            child: Text(label),
           ),
         ],
       ),
     );
-    if (!mounted || clear != true) return;
+    if (!mounted || revision != _revision || clear != true) return;
     setState(() {
       _clear();
       _status = _HealthStatus.checking;
     });
     var message = s.done;
     try {
-      await journal.clear();
+      if (dayOnly) {
+        await journal.save(day, WorkoutChoices());
+      } else {
+        await journal.clear();
+      }
     } on Object {
       message = s.saveError;
     }
@@ -290,14 +301,16 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
         ),
         title: Text(s.healthTitle),
         actions: [
-          if (widget.journal != null && widget.day == null)
+          if (widget.journal != null)
             IconButton(
-              key: const ValueKey('health-clear'),
-              tooltip: s.healthClear,
+              key: ValueKey(
+                widget.day == null ? 'health-clear' : 'health-clear-day',
+              ),
+              tooltip: widget.day == null ? s.healthClear : s.healthClearDay,
               icon: const Icon(Icons.delete_outline_rounded),
               onPressed: loading || _status == _HealthStatus.checking
                   ? null
-                  : _forget,
+                  : () => _forget(dayOnly: widget.day != null),
             ),
         ],
       ),
@@ -437,6 +450,18 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                     if ((showResult && empty) ||
                         _status == _HealthStatus.failed)
                       Text(s.healthHelp, style: hint),
+                    if (widget.journal != null &&
+                        widget.day == null &&
+                        workoutsSelected &&
+                        (showResult || _status == _HealthStatus.failed))
+                      TextButton(
+                        key: const ValueKey('health-clear-day'),
+                        onPressed: () => _forget(dayOnly: true),
+                        child: Text(
+                          s.healthClearDay,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                   ],
                 ],
               ),
@@ -487,7 +512,7 @@ mixin _Measurements<T extends StatefulWidget> on State<T> {
     ].join(' ');
   }
 
-  Widget _workout(WorkoutResult result, ImportedWorkout item) {
+  String _workoutTitle(WorkoutResult result, ImportedWorkout item) {
     final s = Strings.of(context);
     final kind = switch (item.kind) {
       WorkoutKind.walking => s.walk,
@@ -503,14 +528,16 @@ mixin _Measurements<T extends StatefulWidget> on State<T> {
       WorkoutKind.pilates => s.healthPilates,
       WorkoutKind.other => s.healthOtherWorkout,
     };
-    return _measurement(
-      '$kind · ${result.sourceNames[item.source]!}',
-      item.activeDuration,
-      item.start,
-      item.end,
-      item.distanceMeters,
-    );
+    return '$kind · ${result.sourceNames[item.source]!}';
   }
+
+  Widget _workout(WorkoutResult result, ImportedWorkout item) => _measurement(
+    _workoutTitle(result, item),
+    item.activeDuration,
+    item.start,
+    item.end,
+    item.distanceMeters,
+  );
 
   Widget _measurement(
     String title,

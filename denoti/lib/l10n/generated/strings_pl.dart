@@ -3993,6 +3993,17 @@ class StringsPl extends Strings {
       'Usunąć wszystkie wybory zapisane dla tego dziennika na tym iPhonie? Dane w aplikacji Zdrowie i ręczne wpisy pozostaną bez zmian.';
 
   @override
+  String get healthMissing =>
+      'Niektóre potwierdzone treningi są niedostępne. Sprawdź wpisy i uprawnienia w aplikacji Zdrowie.';
+
+  @override
+  String get healthClearDay => 'Wyczyść wybór z tego dnia';
+
+  @override
+  String get healthClearDayHint =>
+      'Wyczyścić wybór treningów z tego dnia na tym iPhonie? Ręczne wpisy i dane w aplikacji Zdrowie pozostaną bez zmian.';
+
+  @override
   String get healthWorkoutHint =>
       'Na tym iPhonie w sekcji „Ćwiczenia” pojawiają się tylko potwierdzone treningi. Twoje dane zdrowotne nigdy nie są wysyłane na serwer.';
 

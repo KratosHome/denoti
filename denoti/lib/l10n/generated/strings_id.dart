@@ -3994,6 +3994,17 @@ class StringsId extends Strings {
       'Hapus semua pilihan yang disimpan untuk jurnal ini di iPhone ini? Catatan Kesehatan dan entri manual tidak akan berubah.';
 
   @override
+  String get healthMissing =>
+      'Beberapa latihan yang sudah dikonfirmasi tidak tersedia. Periksa catatan dan izin akses di Apple Health.';
+
+  @override
+  String get healthClearDay => 'Hapus pilihan untuk hari tersebut';
+
+  @override
+  String get healthClearDayHint =>
+      'Hapus pilihan latihan untuk hari tersebut di iPhone ini? Entri manual dan data Kesehatan tidak akan berubah.';
+
+  @override
   String get healthWorkoutHint =>
       'Hanya latihan yang dikonfirmasi yang muncul di Olahraga di iPhone ini. Data kesehatan Anda tidak pernah dikirim ke server.';
 

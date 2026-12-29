@@ -51,6 +51,32 @@ struct HealthAccessTests {
     #expect(predicate(48) == nil)
   }
 
+  @Test func midnightAndTheFinalFractionOfThePreviousDayStayDistinct() {
+    let midnight = Date(timeIntervalSince1970: 1_800_057_600)
+    #expect(HealthAccess.milliseconds(midnight) == 1_800_057_600_000)
+    #expect(HealthAccess.milliseconds(midnight.addingTimeInterval(-0.0004)) == 1_800_057_599_999)
+    #expect(HealthAccess.milliseconds(midnight.addingTimeInterval(0.0004)) == 1_800_057_600_000)
+  }
+
+  @Test func activeDurationIsNeitherReplacedWithElapsedTimeNorReducedTwice() {
+    #expect(HealthAccess.activeMilliseconds(2400, span: 2_700_000) == 2_400_000)
+    #expect(HealthAccess.activeMilliseconds(2400, span: 2_399_999) == 2_399_999)
+    #expect(HealthAccess.activeMilliseconds(2400, span: 2_399_998) == nil)
+    #expect(HealthAccess.activeMilliseconds(.infinity, span: 2_700_000) == nil)
+    #expect(HealthAccess.activeMilliseconds(0, span: 2_700_000) == nil)
+  }
+
+  @Test func backgroundInvalidatesAllPendingReadsEvenAfterReturning() {
+    var reads = HealthAccess.ForegroundReads()
+    let sleep = reads.begin(), workout = reads.begin()
+    #expect(reads.accepts(sleep))
+    reads.invalidate()
+    let resumed = reads.begin()
+    #expect(!reads.accepts(sleep))
+    #expect(!reads.accepts(workout))
+    #expect(reads.accepts(resumed))
+  }
+
   @Test func savedWorkoutsRequireBothIDsAndABoundedWindow() {
     var args: [String: Any] = ["type": "workouts", "startMs": Int64(0), "endMs": Int64(86_400_000)]
     #expect(HealthAccess.readPredicate(args) == nil)
@@ -104,6 +130,8 @@ struct WorkoutChoiceTests {
       let file = store.directory.appendingPathComponent("WorkoutChoices/\(first)/\(day).plist")
       let flags = try file.resourceValues(forKeys: [.isExcludedFromBackupKey])
       #expect(flags.isExcludedFromBackup == true)
+      #expect(!FileManager.default.fileExists(
+        atPath: file.deletingLastPathComponent().appendingPathComponent(".choices.pending").path))
       #if !targetEnvironment(simulator)
       let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
       #expect(attributes[.protectionKey] as? FileProtectionType == .complete)

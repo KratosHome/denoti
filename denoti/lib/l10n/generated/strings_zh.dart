@@ -3781,6 +3781,15 @@ class StringsZh extends Strings {
       '要清除此 iPhone 上为这本日记保存的所有选择吗？“健康”中的记录和手动记录将保持不变。';
 
   @override
+  String get healthMissing => '部分已确认的训练不可用。请在“健康”中检查记录和访问权限。';
+
+  @override
+  String get healthClearDay => '清除当天的选择';
+
+  @override
+  String get healthClearDayHint => '要清除此 iPhone 上当天的训练选择吗？手动记录和“健康”中的数据将保持不变。';
+
+  @override
   String get healthWorkoutHint => '此 iPhone 上的“运动”中只会显示已确认的训练。你的健康数据绝不会发送到服务器。';
 
   @override

@@ -548,6 +548,151 @@ void main() {
     variant: ios,
   );
 
+  Future<void> addRunToDay(WidgetTester t) async {
+    await open(t);
+    await t.choose(_key('health-workouts'));
+    await t.choose(_key('health-read'));
+    await t.choose(_key('health-add-0'));
+    if (_key('health-confirm-0').evaluate().isNotEmpty) {
+      await t.choose(_key('health-confirm-0'));
+    }
+    expect(decisions, {'a': 'accepted'});
+    await t.choose(find.byTooltip(s.back));
+    await t.choose(_key('tab-0'));
+    expect(find.textContaining('Example Watch'), findsOneWidget);
+  }
+
+  testWidgets(
+    'empty reads remove stale totals without inferring denial or erasing the choice',
+    (t) async {
+      const manual = {'sport': AreaEntry(scale: AreaScale.faces, duration: 20)};
+      store.saveDay(day, (mood: 4, note: 'Keep'), manual);
+      await addRunToDay(t);
+      expect(find.text('Разом · 1 год'), findsOneWidget);
+      initial = [];
+      await backgroundAndResume(t);
+      expect(find.text(s.healthMissing), findsOneWidget);
+      expect(find.textContaining('Example Watch'), findsNothing);
+      expect(find.text('Разом · 1 год'), findsNothing);
+      expect(find.text(s.healthError), findsNothing);
+      expect(decisions, {'a': 'accepted'});
+      initial = [run, run];
+      await backgroundAndResume(t);
+      expect(find.text(s.healthMissing), findsNothing);
+      expect(find.text('Разом · 1 год'), findsOneWidget);
+      expect(find.textContaining('Example Watch'), findsOneWidget);
+      expect(calls.where((c) => c.method == 'requestAccess'), hasLength(1));
+      expect(store.readAreasBetween(day, day)[day], manual);
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'clear just this day works offline and without HealthKit access',
+    (t) async {
+      await addRunToDay(t);
+      final normal = respond;
+      respond = (call) async =>
+          call.method == 'isAvailable' ? false : normal(call);
+      await t.choose(_key('sport-health'));
+      expect(find.text(s.healthUnavailable), findsOneWidget);
+      await t.choose(_key('health-clear-day'));
+      await t.choose(find.text(s.cancel));
+      expect(decisions, {'a': 'accepted'});
+      await t.choose(_key('health-clear-day'));
+      await t.choose(_key('health-clear-confirm'));
+      expect(decisions, isEmpty);
+      expect(
+        calls.where((call) => call.method == 'clearWorkoutChoices'),
+        isEmpty,
+      );
+      expect(
+        calls
+            .lastWhere((call) => call.method == 'writeWorkoutChoices')
+            .arguments['day'],
+        '2026-12-29',
+      );
+      await t.choose(find.byTooltip(s.back));
+      expect(find.textContaining('Example Watch'), findsNothing);
+      expect(find.text(s.healthMissing), findsNothing);
+      expect(store.readDraft(day), isNull);
+      expect(store.readAreasBetween(day, day), isEmpty);
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'reading a selected day can retry without exposing errors or opening authorization',
+    (t) async {
+      await addRunToDay(t);
+      final normal = respond;
+      respond = (call) async {
+        if (call.method == 'readSamples') {
+          throw PlatformException(code: 'failed', message: 'private detail');
+        }
+        return normal(call);
+      };
+      await backgroundAndResume(t);
+      expect(find.textContaining('Example Watch'), findsNothing);
+      expect(find.textContaining('private detail'), findsNothing);
+      expect(find.text(s.healthError), findsOneWidget);
+      respond = normal;
+      await t.choose(_key('sport-health-retry'));
+      expect(find.textContaining('Example Watch'), findsOneWidget);
+      expect(
+        calls.where((call) => call.method == 'requestAccess'),
+        hasLength(1),
+      );
+      expect(decisions, {'a': 'accepted'});
+    },
+    variant: ios,
+  );
+
+  testWidgets('an edit after an import persists just the typed duration', (
+    t,
+  ) async {
+    await addRunToDay(t);
+    final input = _key('area-sport-duration');
+    await Scrollable.ensureVisible(t.element(input), alignment: .5);
+    await t.pumpAndSettle();
+    await t.enterText(input, '15');
+    await t.pumpAndSettle();
+    expect(find.text('Разом · 55 хв'), findsOneWidget);
+    final sport = store.readAreasBetween(day, day)[day]!['sport']!;
+    expect(sport.duration, 15);
+    expect(sport.walk, isFalse);
+    expect(sport.note, isEmpty);
+    expect(sport.allAnswers, isEmpty);
+    expect(store.readDraft(day), isNull);
+  }, variant: ios);
+
+  testWidgets(
+    'large text and assistive actions distinguish overlapping sources',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      addTearDown(semantics.dispose);
+      await open(t, scale: 2);
+      initial = [
+        run,
+        {...run, 'uuid': 'b', 'source': 'second', 'sourceName': 'Second watch'},
+      ];
+      await t.choose(_key('health-workouts'));
+      await t.choose(_key('health-read'));
+      for (final (index, device) in ['Example Watch', 'Second watch'].indexed) {
+        final button = _key('health-add-$index');
+        await Scrollable.ensureVisible(t.element(button), alignment: .5);
+        await t.pumpAndSettle();
+        final label = t.getSemantics(button).label;
+        expect(label, contains(s.healthAdd));
+        expect(label, contains(device));
+        expect(label, contains(s.healthRunning));
+        expect(label, contains('09:00'));
+      }
+      expect(t.takeException(), isNull);
+    },
+    variant: ios,
+  );
+
   testWidgets('backgrounding stops workouts and discards late events', (
     t,
   ) async {

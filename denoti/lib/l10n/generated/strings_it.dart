@@ -4015,6 +4015,17 @@ class StringsIt extends Strings {
       'Cancellare tutte le scelte salvate per questo diario su questo iPhone? I dati di Salute e le voci manuali resteranno invariati.';
 
   @override
+  String get healthMissing =>
+      'Alcuni allenamenti confermati non sono disponibili. Controlla le registrazioni e le autorizzazioni nell’app Salute.';
+
+  @override
+  String get healthClearDay => 'Cancella le scelte del giorno';
+
+  @override
+  String get healthClearDayHint =>
+      'Cancellare le scelte sugli allenamenti di questa giornata su questo iPhone? Le voci manuali e i dati di Salute resteranno invariati.';
+
+  @override
   String get healthWorkoutHint =>
       'Su questo iPhone, in “Esercizio” appaiono solo gli allenamenti confermati. I tuoi dati sanitari non vengono mai inviati al server.';
 

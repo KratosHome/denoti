@@ -4014,6 +4014,17 @@ class StringsNl extends Strings {
       'Alle keuzes wissen die voor dit dagboek op deze iPhone zijn opgeslagen? Gegevens in Gezondheid en handmatige invoer blijven ongewijzigd.';
 
   @override
+  String get healthMissing =>
+      'Sommige bevestigde trainingen zijn niet beschikbaar. Controleer je gegevens en toegangsrechten in de app Gezondheid.';
+
+  @override
+  String get healthClearDay => 'Keuzes voor deze dag wissen';
+
+  @override
+  String get healthClearDayHint =>
+      'De trainingskeuzes voor deze dag op deze iPhone wissen? Handmatige invoer en gegevens in Gezondheid blijven ongewijzigd.';
+
+  @override
   String get healthWorkoutHint =>
       'Op deze iPhone zie je alleen bevestigde trainingen in ‘Beweging’. Je gezondheidsgegevens worden nooit naar de server gestuurd.';
 

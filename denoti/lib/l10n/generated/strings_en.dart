@@ -3968,6 +3968,17 @@ class StringsEn extends Strings {
       'Remove all saved choices for this journal on this iPhone? Health records and manual entries will stay unchanged.';
 
   @override
+  String get healthMissing =>
+      'Some confirmed workouts are unavailable. Check your records and permissions in Apple Health.';
+
+  @override
+  String get healthClearDay => 'Clear choices for this day';
+
+  @override
+  String get healthClearDayHint =>
+      'Clear workout choices for this day on this iPhone? Manual entries and Health data will stay unchanged.';
+
+  @override
   String get healthWorkoutHint =>
       'Only confirmed workouts appear in Exercise on this iPhone. Your health data is never sent to the server.';
 

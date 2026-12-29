@@ -1230,6 +1230,9 @@
   "healthShowSport": "Mostra “Esercizio” in “La mia giornata”",
   "healthClear": "Cancella le scelte sugli allenamenti",
   "healthClearHint": "Cancellare tutte le scelte salvate per questo diario su questo iPhone? I dati di Salute e le voci manuali resteranno invariati.",
+  "healthMissing": "Alcuni allenamenti confermati non sono disponibili. Controlla le registrazioni e le autorizzazioni nell’app Salute.",
+  "healthClearDay": "Cancella le scelte del giorno",
+  "healthClearDayHint": "Cancellare le scelte sugli allenamenti di questa giornata su questo iPhone? Le voci manuali e i dati di Salute resteranno invariati.",
   "healthWorkoutHint": "Su questo iPhone, in “Esercizio” appaiono solo gli allenamenti confermati. I tuoi dati sanitari non vengono mai inviati al server.",
   "healthFrom": "Da Salute di Apple",
   "healthReview": "Rivedi allenamenti"

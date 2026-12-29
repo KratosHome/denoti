@@ -1230,6 +1230,9 @@
   "healthShowSport": "Tampilkan Olahraga di Hari Saya",
   "healthClear": "Hapus pilihan latihan",
   "healthClearHint": "Hapus semua pilihan yang disimpan untuk jurnal ini di iPhone ini? Catatan Kesehatan dan entri manual tidak akan berubah.",
+  "healthMissing": "Beberapa latihan yang sudah dikonfirmasi tidak tersedia. Periksa catatan dan izin akses di Apple Health.",
+  "healthClearDay": "Hapus pilihan untuk hari tersebut",
+  "healthClearDayHint": "Hapus pilihan latihan untuk hari tersebut di iPhone ini? Entri manual dan data Kesehatan tidak akan berubah.",
   "healthWorkoutHint": "Hanya latihan yang dikonfirmasi yang muncul di Olahraga di iPhone ini. Data kesehatan Anda tidak pernah dikirim ke server.",
   "healthFrom": "Dari Apple Health",
   "healthReview": "Tinjau latihan"

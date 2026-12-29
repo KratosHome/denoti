@@ -8,6 +8,8 @@ import 'workout_import.dart';
 
 enum WorkoutChoice { accepted, skipped }
 
+typedef WorkoutSelection = ({WorkoutResult? result, bool missing});
+
 /// Each identifier is for one immutable HealthKit object. An edit in Health
 /// produces a new identifier that must be reviewed independently.
 final class WorkoutChoices {
@@ -56,6 +58,7 @@ final class WorkoutJournal {
 
   final JournalStore store;
   final String profile;
+  static const _readTimeout = Duration(seconds: 15);
 
   Future<String?> _scope({bool create = false}) async {
     final generation = store.localJournalGeneration(create: create);
@@ -73,10 +76,12 @@ final class WorkoutJournal {
   Future<WorkoutChoices> read(DateTime day) async {
     final scope = await _scope();
     if (scope == null) return WorkoutChoices();
-    final raw = await HealthAccess.channel.invokeMapMethod<String, String>(
-      'readWorkoutChoices',
-      {'scope': scope, 'day': _day(day)},
-    );
+    final raw = await HealthAccess.channel
+        .invokeMapMethod<String, String>('readWorkoutChoices', {
+          'scope': scope,
+          'day': _day(day),
+        })
+        .timeout(_readTimeout);
     if (raw == null) throw const FormatException();
     return WorkoutChoices(
       raw.map(
@@ -87,7 +92,8 @@ final class WorkoutJournal {
   }
 
   Future<void> save(DateTime day, WorkoutChoices choices) async {
-    final scope = await _scope(create: true);
+    final scope = await _scope(create: choices.entries.isNotEmpty);
+    if (scope == null && choices.entries.isEmpty) return;
     if (scope == null) throw StateError('Journal unavailable');
     await HealthAccess.channel.invokeMethod<void>('writeWorkoutChoices', {
       'scope': scope,
@@ -104,8 +110,22 @@ final class WorkoutJournal {
     });
   }
 
-  Future<WorkoutResult?> selected(DateTime day) async {
-    final choices = await read(day);
-    return const HealthAccess().readSelectedWorkouts(day, choices.accepted);
+  /// An empty HealthKit reply cannot distinguish revoked access from deletion.
+  /// Keep the choices until the user explicitly clears them.
+  Future<WorkoutSelection?> selected(
+    DateTime day, {
+    bool Function()? isCurrent,
+  }) async {
+    final ids = (await read(day)).accepted;
+    if (ids.isEmpty || isCurrent?.call() == false) return null;
+    final result = await const HealthAccess()
+        .readSelectedWorkouts(day, ids)
+        .timeout(_readTimeout);
+    if (isCurrent?.call() == false) return null;
+    final preview = result?.preview;
+    final count = preview == null
+        ? 0
+        : preview.included.length + preview.needsChoice.length;
+    return (result: result, missing: count < ids.length);
   }
 }

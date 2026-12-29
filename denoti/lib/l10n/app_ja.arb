@@ -1230,6 +1230,9 @@
   "healthShowSport": "「マイデイ」に「運動」を表示",
   "healthClear": "ワークアウトの選択をクリア",
   "healthClearHint": "このiPhoneに保存されたこの日記の選択内容をすべて消去しますか？ヘルスケアの記録と手入力の記録は変更されません。",
+  "healthMissing": "確認済みのワークアウトの一部を利用できません。「ヘルスケア」で記録とアクセス権を確認してください。",
+  "healthClearDay": "この日の選択をクリア",
+  "healthClearDayHint": "このiPhoneでこの日のワークアウトの選択をクリアしますか？手入力の記録と「ヘルスケア」のデータは変更されません。",
   "healthWorkoutHint": "このiPhoneの「運動」には確認済みのワークアウトのみが表示されます。ヘルスケアデータがサーバーに送信されることはありません。",
   "healthFrom": "Appleの「ヘルスケア」から",
   "healthReview": "ワークアウトを確認"

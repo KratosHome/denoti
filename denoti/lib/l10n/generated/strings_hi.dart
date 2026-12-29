@@ -3977,6 +3977,17 @@ class StringsHi extends Strings {
       'इस iPhone पर इस जर्नल के लिए सेव किए गए सभी चुनाव मिटाएँ? हेल्थ के रिकॉर्ड और मैन्युअल एंट्री में कोई बदलाव नहीं होगा।';
 
   @override
+  String get healthMissing =>
+      'कुछ पुष्टि किए गए वर्कआउट उपलब्ध नहीं हैं। Apple Health में अपने रिकॉर्ड और अनुमतियाँ जाँचें।';
+
+  @override
+  String get healthClearDay => 'इस दिन के चुनाव मिटाएँ';
+
+  @override
+  String get healthClearDayHint =>
+      'इस iPhone पर इस दिन के वर्कआउट के चुनाव मिटाएँ? मैन्युअल एंट्री और हेल्थ के डेटा में कोई बदलाव नहीं होगा।';
+
+  @override
   String get healthWorkoutHint =>
       'इस iPhone पर ‘व्यायाम’ में सिर्फ़ वे वर्कआउट दिखते हैं जिनकी आपने पुष्टि की है। आपकी सेहत से जुड़ा डेटा कभी भी सर्वर पर नहीं भेजा जाता।';
 

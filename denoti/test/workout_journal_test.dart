@@ -90,6 +90,7 @@ void main() {
       final journal = WorkoutJournal(store, 'local');
       expect((await journal.read(day)).entries, isEmpty);
       expect(await journal.selected(day), isNull);
+      await journal.save(day, WorkoutChoices());
       await journal.clear();
       expect(await const HealthAccess().readSelectedWorkouts(day, {}), isNull);
       expect(store.localJournalGeneration(), isNull);
@@ -147,6 +148,39 @@ void main() {
   });
 
   test(
+    'clearing one day leaves another day and another profile untouched',
+    () async {
+      final store = memory();
+      final one = WorkoutJournal(store, 'one');
+      final two = WorkoutJournal(store, 'two');
+      await one.save(day, WorkoutChoices({a: accept, b: skip}));
+      await one.save(tomorrow, WorkoutChoices({c: accept}));
+      await two.save(day, WorkoutChoices({a: skip}));
+      await one.save(day, WorkoutChoices());
+      expect((await one.read(day)).entries, isEmpty);
+      expect((await one.read(tomorrow)).entries, {c: accept});
+      expect((await two.read(day)).entries, {a: skip});
+      expect(calls.where((call) => call.method == 'readSamples'), isEmpty);
+    },
+  );
+
+  test(
+    'closing a day before local choices return prevents a HealthKit read',
+    () async {
+      final journal = WorkoutJournal(memory(), 'local');
+      await journal.save(day, WorkoutChoices({a: accept}));
+      var open = true;
+      final pending = journal.selected(day, isCurrent: () => open);
+      open = false;
+      expect(await pending, isNull);
+      expect(calls.map((call) => call.method), [
+        'writeWorkoutChoices',
+        'readWorkoutChoices',
+      ]);
+    },
+  );
+
+  test(
     'only accepted IDs starting within the selected day are hydrated',
     () async {
       final journal = WorkoutJournal(memory(), 'local');
@@ -166,7 +200,9 @@ void main() {
         row(c, start - 1, 'previous'),
         row(c, end, 'next'),
       ]);
-      final result = await journal.selected(day);
+      final selection = await journal.selected(day);
+      expect(selection!.missing, isTrue);
+      final result = selection.result;
       expect(calls.map((call) => call.method), [
         'writeWorkoutChoices',
         'readWorkoutChoices',
@@ -184,7 +220,7 @@ void main() {
       expect(result.preview.needsChoice, isEmpty);
 
       samples.clear();
-      expect(await journal.selected(day), isNull);
+      expect(await journal.selected(day), (result: null, missing: true));
       expect((await journal.read(day)).accepted, {a, c});
     },
   );

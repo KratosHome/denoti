@@ -3967,6 +3967,17 @@ class StringsBn extends Strings {
       'এই iPhone-এ এই ডায়েরির জন্য সংরক্ষিত সব পছন্দ মুছবেন? Health-এর রেকর্ড ও হাতে লেখা এন্ট্রিগুলো অপরিবর্তিত থাকবে।';
 
   @override
+  String get healthMissing =>
+      'নিশ্চিত করা কয়েকটি ব্যায়াম পাওয়া যাচ্ছে না। Apple Health-এ রেকর্ড ও অনুমতি পরীক্ষা করুন।';
+
+  @override
+  String get healthClearDay => 'এই দিনের পছন্দ মুছুন';
+
+  @override
+  String get healthClearDayHint =>
+      'এই iPhone-এ এই দিনের ব্যায়ামের পছন্দ মুছবেন? হাতে লেখা এন্ট্রি ও Health-এর তথ্য অপরিবর্তিত থাকবে।';
+
+  @override
   String get healthWorkoutHint =>
       'এই iPhone-এ ‘ব্যায়াম’ বিভাগে শুধু নিশ্চিত করা ব্যায়ামগুলো দেখা যায়। আপনার স্বাস্থ্য সংক্রান্ত তথ্য কখনোই সার্ভারে পাঠানো হয় না।';
 

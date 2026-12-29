@@ -3979,6 +3979,17 @@ class StringsVi extends Strings {
       'Xóa tất cả lựa chọn đã lưu cho nhật ký này trên iPhone này? Dữ liệu trong ứng dụng Sức khỏe và các mục nhập thủ công sẽ không thay đổi.';
 
   @override
+  String get healthMissing =>
+      'Một số buổi tập đã xác nhận không còn khả dụng. Hãy kiểm tra các bản ghi và quyền truy cập trong ứng dụng Sức khỏe.';
+
+  @override
+  String get healthClearDay => 'Xóa lựa chọn của ngày này';
+
+  @override
+  String get healthClearDayHint =>
+      'Xóa lựa chọn buổi tập của ngày này trên iPhone này? Các mục nhập thủ công và dữ liệu trong ứng dụng Sức khỏe sẽ không thay đổi.';
+
+  @override
   String get healthWorkoutHint =>
       'Trên iPhone này, chỉ các buổi tập đã xác nhận mới xuất hiện trong “Tập thể dục”. Dữ liệu sức khỏe của bạn không bao giờ được gửi đến máy chủ.';
 

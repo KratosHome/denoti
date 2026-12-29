@@ -1230,6 +1230,9 @@
   "healthShowSport": "Hiển thị “Tập thể dục” trong “Ngày của tôi”",
   "healthClear": "Xóa lựa chọn buổi tập",
   "healthClearHint": "Xóa tất cả lựa chọn đã lưu cho nhật ký này trên iPhone này? Dữ liệu trong ứng dụng Sức khỏe và các mục nhập thủ công sẽ không thay đổi.",
+  "healthMissing": "Một số buổi tập đã xác nhận không còn khả dụng. Hãy kiểm tra các bản ghi và quyền truy cập trong ứng dụng Sức khỏe.",
+  "healthClearDay": "Xóa lựa chọn của ngày này",
+  "healthClearDayHint": "Xóa lựa chọn buổi tập của ngày này trên iPhone này? Các mục nhập thủ công và dữ liệu trong ứng dụng Sức khỏe sẽ không thay đổi.",
   "healthWorkoutHint": "Trên iPhone này, chỉ các buổi tập đã xác nhận mới xuất hiện trong “Tập thể dục”. Dữ liệu sức khỏe của bạn không bao giờ được gửi đến máy chủ.",
   "healthFrom": "Từ ứng dụng Sức khỏe của Apple",
   "healthReview": "Xem lại các buổi tập"

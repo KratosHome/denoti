@@ -4018,6 +4018,17 @@ class StringsEs extends Strings {
       '¿Borrar todas las selecciones guardadas para este diario en este iPhone? Los datos de Salud y los registros manuales no cambiarán.';
 
   @override
+  String get healthMissing =>
+      'Algunos entrenamientos confirmados no están disponibles. Revisa tus registros y permisos en la app Salud.';
+
+  @override
+  String get healthClearDay => 'Borrar la selección de este día';
+
+  @override
+  String get healthClearDayHint =>
+      '¿Borrar la selección de entrenamientos de este día en este iPhone? Los registros manuales y los datos de Salud no cambiarán.';
+
+  @override
   String get healthWorkoutHint =>
       'En este iPhone, solo aparecen en «Ejercicio» los entrenamientos confirmados. Tus datos de salud nunca se envían al servidor.';
 

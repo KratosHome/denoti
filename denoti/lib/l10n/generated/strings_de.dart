@@ -4023,6 +4023,17 @@ class StringsDe extends Strings {
       'Alle für dieses Tagebuch auf diesem iPhone gespeicherten Entscheidungen löschen? Health-Daten und manuelle Einträge bleiben unverändert.';
 
   @override
+  String get healthMissing =>
+      'Einige bestätigte Trainings sind nicht verfügbar. Prüfe deine Einträge und Zugriffsrechte in Apple Health.';
+
+  @override
+  String get healthClearDay => 'Auswahl für diesen Tag zurücksetzen';
+
+  @override
+  String get healthClearDayHint =>
+      'Trainingsauswahl für diesen Tag auf diesem iPhone zurücksetzen? Manuelle Einträge und Health-Daten bleiben unverändert.';
+
+  @override
   String get healthWorkoutHint =>
       'Auf diesem iPhone erscheinen unter „Sport“ nur bestätigte Trainings. Deine Gesundheitsdaten werden nie an den Server gesendet.';
 

@@ -1230,6 +1230,9 @@
   "healthShowSport": "Pokaż „Ćwiczenia” w sekcji „Mój dzień”",
   "healthClear": "Wyczyść wybory dotyczące treningów",
   "healthClearHint": "Usunąć wszystkie wybory zapisane dla tego dziennika na tym iPhonie? Dane w aplikacji Zdrowie i ręczne wpisy pozostaną bez zmian.",
+  "healthMissing": "Niektóre potwierdzone treningi są niedostępne. Sprawdź wpisy i uprawnienia w aplikacji Zdrowie.",
+  "healthClearDay": "Wyczyść wybór z tego dnia",
+  "healthClearDayHint": "Wyczyścić wybór treningów z tego dnia na tym iPhonie? Ręczne wpisy i dane w aplikacji Zdrowie pozostaną bez zmian.",
   "healthWorkoutHint": "Na tym iPhonie w sekcji „Ćwiczenia” pojawiają się tylko potwierdzone treningi. Twoje dane zdrowotne nigdy nie są wysyłane na serwer.",
   "healthFrom": "Z aplikacji Zdrowie Apple",
   "healthReview": "Przejrzyj treningi"

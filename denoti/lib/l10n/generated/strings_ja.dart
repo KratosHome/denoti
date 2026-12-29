@@ -3820,6 +3820,17 @@ class StringsJa extends Strings {
       'このiPhoneに保存されたこの日記の選択内容をすべて消去しますか？ヘルスケアの記録と手入力の記録は変更されません。';
 
   @override
+  String get healthMissing =>
+      '確認済みのワークアウトの一部を利用できません。「ヘルスケア」で記録とアクセス権を確認してください。';
+
+  @override
+  String get healthClearDay => 'この日の選択をクリア';
+
+  @override
+  String get healthClearDayHint =>
+      'このiPhoneでこの日のワークアウトの選択をクリアしますか？手入力の記録と「ヘルスケア」のデータは変更されません。';
+
+  @override
   String get healthWorkoutHint =>
       'このiPhoneの「運動」には確認済みのワークアウトのみが表示されます。ヘルスケアデータがサーバーに送信されることはありません。';
 

@@ -5,6 +5,7 @@ import UIKit
 final class HealthAccess: NSObject, FlutterStreamHandler {
   private lazy var store = HKHealthStore()
   private var workoutQuery: HKAnchoredObjectQuery?
+  private var foreground = ForegroundReads()
   private static let choicesQueue = DispatchQueue(label: "app.denoti.journal.health.choices")
 
   private static var available: Bool {
@@ -21,7 +22,7 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
       name: "app.denoti.journal/health/workouts", binaryMessenger: messenger)
     workouts.setStreamHandler(access)
     NotificationCenter.default.addObserver(
-      access, selector: #selector(stopWorkouts),
+      access, selector: #selector(leaveForeground),
       name: UIApplication.didEnterBackgroundNotification, object: nil)
   }
 
@@ -66,6 +67,9 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
       return
     }
     guard Self.available else { return result(Self.error("unavailable")) }
+    guard UIApplication.shared.applicationState != .background else {
+      return result(Self.error("cancelled"))
+    }
     switch call.method {
     case "requestAccess":
       guard let names = args?["types"] as? [String], !names.isEmpty else {
@@ -88,15 +92,19 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
         return result(Self.error("invalidArguments"))
       }
       let order = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
+      let ticket = foreground.begin()
       let query = HKSampleQuery(
         sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [order]
-      ) { _, samples, error in
-        guard let samples, error == nil else {
-          DispatchQueue.main.async { result(Self.failure(error)) }
-          return
+      ) { [weak self] _, samples, error in
+        let rows = error == nil ? samples?.compactMap(Self.row) : nil
+        DispatchQueue.main.async {
+          guard self?.foreground.accepts(ticket) == true,
+                UIApplication.shared.applicationState != .background else {
+            return result(Self.error("cancelled"))
+          }
+          guard let rows else { return result(Self.failure(error)) }
+          result(rows)
         }
-        let rows = samples.compactMap(Self.row)
-        DispatchQueue.main.async { result(rows) }
       }
       store.execute(query)
     default:
@@ -142,7 +150,8 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
     let receive: (HKAnchoredObjectQuery, [HKSample]?, [HKDeletedObject]?, HKQueryAnchor?, Error?) -> Void = {
       [weak self] query, samples, deleted, _, error in
       DispatchQueue.main.async {
-        guard let self, self.workoutQuery === query else { return }
+        guard let self, self.workoutQuery === query,
+              UIApplication.shared.applicationState != .background else { return }
         guard error == nil, let samples, let deleted else {
           self.stopWorkouts()
           events(["id": id, "error": Self.failure(error).code])
@@ -169,7 +178,21 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
     return nil
   }
 
-  @objc private func stopWorkouts() {
+  // A one-shot HKSampleQuery completes itself. Never deliver a result from a
+  // previous foreground session, even if the app has already resumed.
+  struct ForegroundReads {
+    private var generation: UInt = 0
+    func begin() -> UInt { generation }
+    func accepts(_ ticket: UInt) -> Bool { ticket == generation }
+    mutating func invalidate() { generation &+= 1 }
+  }
+
+  @objc private func leaveForeground() {
+    foreground.invalidate()
+    stopWorkouts()
+  }
+
+  private func stopWorkouts() {
     guard let query = workoutQuery else { return }
     workoutQuery = nil
     store.stop(query)
@@ -179,11 +202,24 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
     stopWorkouts()
   }
 
+  static func milliseconds(_ date: Date) -> Int64? {
+    // Nearest rounding would put a 23:59:59.9996 start outside its query day.
+    Int64(exactly: (date.timeIntervalSince1970 * 1000).rounded(.down))
+  }
+
+  static func activeMilliseconds(_ seconds: TimeInterval, span: Int64) -> Int64? {
+    // HKWorkout.duration already accounts for pauses. Timestamp conversion can
+    // shorten the interval by at most one millisecond.
+    guard span > 0, let value = Int64(exactly: (seconds * 1000).rounded()),
+          value > 0, value - 1 <= span else { return nil }
+    return min(value, span)
+  }
+
   static func row(_ sample: HKSample) -> [String: Any]? {
     let source = sample.sourceRevision.source
-    let start = Int64((sample.startDate.timeIntervalSince1970 * 1000).rounded())
-    let end = Int64((sample.endDate.timeIntervalSince1970 * 1000).rounded())
-    guard end > start else { return nil }
+    guard let start = milliseconds(sample.startDate), let end = milliseconds(sample.endDate),
+          start >= -8_640_000_000_000_000, end <= 8_640_000_000_000_000,
+          end > start else { return nil }
     var row: [String: Any] = [
       "uuid": sample.uuid.uuidString, "source": source.bundleIdentifier,
       "sourceName": source.name, "startMs": start, "endMs": end,
@@ -193,10 +229,8 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
        let stage = sleepStage(sleep.value) {
       row["stage"] = stage
     } else if let workout = sample as? HKWorkout {
-      let duration = (workout.duration * 1000).rounded()
-      guard duration.isFinite, duration > 0, duration <= Double(end - start) + 1 else { return nil }
-      // Rounding the two timestamps separately can shorten their span by 1 ms.
-      row["activeMs"] = min(Int64(duration), end - start)
+      guard let active = activeMilliseconds(workout.duration, span: end - start) else { return nil }
+      row["activeMs"] = active
       row["kind"] = workoutKind(workout.workoutActivityType)
       if let distance = workout.totalDistance?.doubleValue(for: .meter()),
          distance.isFinite, distance >= 0 {
@@ -299,8 +333,13 @@ struct WorkoutChoiceStore {
       try excludeFromBackup(url)
     }
     let data = try PropertyListEncoder().encode(choices)
-    try data.write(to: file, options: [.atomic, .completeFileProtection])
-    try excludeFromBackup(file)
+    // Do not replace the previous decision if applying protection fails.
+    let staging = folder.appendingPathComponent(".choices.pending")
+    guard unlink(staging.path) == 0 || errno == ENOENT else { throw Failure.invalidStorage }
+    defer { _ = unlink(staging.path) }
+    try data.write(to: staging, options: [.withoutOverwriting, .completeFileProtection])
+    try excludeFromBackup(staging)
+    guard rename(staging.path, file.path) == 0 else { throw Failure.invalidStorage }
     return nil
   }
 

@@ -112,17 +112,24 @@ class HealthAccess {
       'endMs': end,
       'ids': ids.toList(),
     });
-    final names = <String, String>{};
-    final selected = <ImportedWorkout>[];
+    final selected = <String, ({ImportedWorkout workout, String name})>{};
     for (final row in _samples(data, HealthType.workouts, start, end)) {
-      if (!ids.contains(row.uuid.trim().toLowerCase())) continue;
-      selected.add(_workout(row));
-      names[row.source] = row.name;
+      final id = row.uuid.trim().toLowerCase();
+      if (!ids.contains(id)) continue;
+      selected[id] = (workout: _workout(row), name: row.name);
     }
     if (selected.isEmpty) return null;
+    return _workoutResult(selected.values);
+  }
+
+  WorkoutResult _workoutResult(
+    Iterable<({ImportedWorkout workout, String name})> rows,
+  ) {
     return (
-      preview: previewWorkouts(selected),
-      sourceNames: Map<String, String>.unmodifiable(names),
+      preview: previewWorkouts(rows.map((row) => row.workout)),
+      sourceNames: Map<String, String>.unmodifiable({
+        for (final row in rows) row.workout.source: row.name,
+      }),
     );
   }
 
@@ -167,12 +174,7 @@ class HealthAccess {
           for (final uuid in deleted.cast<String>()) {
             byId.remove(uuid.trim().toLowerCase());
           }
-          return (
-            preview: previewWorkouts(byId.values.map((entry) => entry.workout)),
-            sourceNames: Map<String, String>.unmodifiable({
-              for (final entry in byId.values) entry.workout.source: entry.name,
-            }),
-          );
+          return _workoutResult(byId.values);
         });
   }
 

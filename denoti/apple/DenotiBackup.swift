@@ -369,6 +369,15 @@ private enum JournalImage {
     guard sqlite3_backup_finish(transfer) == SQLITE_OK, result == SQLITE_DONE
     else { throw DenotiBackupError.unavailable }
 
+    // Only the in-memory image is portable. Scrub the device-local namespace
+    // from its page before serialization, without touching the live journal.
+    if try tables(copy).contains("local_journal_generation") {
+      try execute(copy, """
+        PRAGMA trusted_schema=OFF; PRAGMA secure_delete=ON;
+        DELETE FROM local_journal_generation;
+        """)
+    }
+
     var size: Int64 = 0
     guard let bytes = sqlite3_serialize(copy, "main", &size, 0)
     else { throw DenotiBackupError.unavailable }

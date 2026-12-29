@@ -7510,6 +7510,24 @@ abstract class Strings {
   /// **'Remove all saved choices for this journal on this iPhone? Health records and manual entries will stay unchanged.'**
   String get healthClearHint;
 
+  /// No description provided for @healthMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some confirmed workouts are unavailable. Check your records and permissions in Apple Health.'**
+  String get healthMissing;
+
+  /// No description provided for @healthClearDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear choices for this day'**
+  String get healthClearDay;
+
+  /// No description provided for @healthClearDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear workout choices for this day on this iPhone? Manual entries and Health data will stay unchanged.'**
+  String get healthClearDayHint;
+
   /// No description provided for @healthWorkoutHint.
   ///
   /// In en, this message translates to:

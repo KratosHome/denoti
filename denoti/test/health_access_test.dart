@@ -167,6 +167,42 @@ void main() {
   );
 
   test(
+    'a confirmed overnight run keeps active time once, even after reimport',
+    () async {
+      final overnight = {
+        ...run,
+        'startMs': next - 1,
+        'endMs': next + 2700000 - 1,
+        'activeMs': 2400000,
+      };
+      final rows = [
+        {...overnight, 'source': 'old', 'sourceName': 'Old', 'kind': 'walking'},
+        {...overnight, 'uuid': 'UID'},
+        {
+          ...overnight,
+          'uuid': 'other',
+          'source': 'ignored',
+          'sourceName': 'Ignored',
+        },
+      ];
+      mock((_) => rows);
+      for (var i = 0; i < 2; i++) {
+        final result = await health.readSelectedWorkouts(day, {'uid'});
+        expect(result!.preview.included.single.kind, WorkoutKind.running);
+        expect(result.preview.activeDuration, const Duration(minutes: 40));
+        expect(result.preview.walkingDuration, Duration.zero);
+        expect(result.sourceNames, {'app.watch': 'My Watch'});
+        expect(calls.last.arguments['endMs'], next);
+      }
+      expect(
+        await health.readSelectedWorkouts(DateTime(2026, 3, 30), {'uid'}),
+        isNull,
+      );
+      expect(calls.last.arguments['startMs'], next);
+    },
+  );
+
+  test(
     'empty reads do not imply denial, block another type, or reuse old data',
     () async {
       mock((_) => []);

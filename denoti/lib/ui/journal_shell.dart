@@ -9,6 +9,7 @@ import '../app_time/app_time_access.dart';
 import '../app_time/desktop_usage.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
+import '../health/health_access.dart' show HealthType;
 import '../l10n/generated/strings.dart';
 import '../welcome_page.dart';
 import 'account_page.dart';
@@ -594,15 +595,18 @@ class _JournalShellState extends State<JournalShell>
                 children: [
                   DayPage(
                     store: store,
-                    sportWorkouts:
+                    healthRecords:
                         tab == _Tab.day &&
                             current &&
                             !_blocked &&
                             account != null &&
                             hasAppleServices &&
                             defaultTargetPlatform == TargetPlatform.iOS
-                        ? (readEntry) => WorkoutDay(
-                            key: ValueKey((store, selected)),
+                        ? (area, readEntry) => HealthDay(
+                            key: ValueKey((store, selected, area)),
+                            type: area == 'sleep'
+                                ? HealthType.sleep
+                                : HealthType.workouts,
                             day: selected,
                             store: store,
                             account: account,

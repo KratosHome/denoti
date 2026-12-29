@@ -3729,7 +3729,7 @@ class StringsJa extends Strings {
   String get healthCancelled => 'リクエストがキャンセルされました。';
 
   @override
-  String get healthSleepWindow => '選択した日の前日の正午から、選択した日の正午までの睡眠を表示します。';
+  String get healthSleepWindow => '夜の睡眠は目覚めた日に記録されます。昼寝は別に追加できます。';
 
   @override
   String get healthOverlap => '時間帯が重なるワークアウトは合計に含まれません。';
@@ -3839,4 +3839,56 @@ class StringsJa extends Strings {
 
   @override
   String get healthReview => 'ワークアウトを確認';
+
+  @override
+  String get healthNight => '夜の睡眠';
+
+  @override
+  String get healthNap => '昼寝';
+
+  @override
+  String get healthReviewSleep => '睡眠を確認';
+
+  @override
+  String get healthSleepHint =>
+      'このiPhoneの「睡眠」には確認済みの記録だけが表示されます。データはこのデバイス内に保存されます。';
+
+  @override
+  String get healthSleepManual =>
+      '手入力の記録があります。そのまま残すか、「ヘルスケア」の睡眠を別に表示できます。時間は重複して集計されません。';
+
+  @override
+  String get healthSleepSeparate => '別に表示';
+
+  @override
+  String get healthSleepOverlap => '睡眠時間帯ごとにデータソースを1つ選んでください。';
+
+  @override
+  String get healthSleepReplace => 'この睡眠時間帯のデータソースを変更しますか？';
+
+  @override
+  String get healthShowSleep => '「私の一日」に「睡眠」を表示';
+
+  @override
+  String get healthSleepMissing => '一部の睡眠記録を利用できません。「ヘルスケア」で記録とアクセス権を確認してください。';
+
+  @override
+  String get healthClearSleep => '睡眠の選択をクリア';
+
+  @override
+  String get healthClearSleepDay => 'この日の睡眠の選択をクリア';
+
+  @override
+  String get healthClearSleepHint =>
+      'このiPhoneでこの日記の睡眠の選択をクリアしますか？手入力の記録と「ヘルスケア」のデータは変更されません。';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'この日の睡眠の選択をクリアしますか？手入力の記録と「ヘルスケア」のデータは変更されません。';
+
+  @override
+  String get healthAsNap => '昼寝として記録';
+
+  @override
+  String get healthAsNight => '夜の睡眠として記録';
 }

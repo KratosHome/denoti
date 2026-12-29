@@ -96,19 +96,47 @@ struct HealthAccessTests {
     args.removeValue(forKey: "ids")
     #expect(HealthAccess.readPredicate(args) != nil)
   }
+
+  @Test func sleepPreviewAllowsAdjacentDaysAndDaylightSavingOnlyForSleep() {
+    func window(_ hours: Int64) -> NSPredicate? {
+      HealthAccess.readPredicate(["type": "sleep", "startMs": Int64(0), "endMs": hours * 3_600_000])
+    }
+    #expect(window(71) != nil)
+    #expect(window(73) != nil)
+    #expect(window(76) != nil)
+    #expect(window(77) == nil)
+    #expect(window(0) == nil)
+    #expect(window(-1) == nil)
+    #expect(HealthAccess.readPredicate(["type": "sleep", "startMs": Int64(0)]) == nil)
+  }
+
+  @Test func selectedSleepAllowsOnlyAnExplicitSetOfSampleIDs() {
+    let id = UUID().uuidString
+    let args: [String: Any] = ["type": "sleep", "ids": [id, UUID().uuidString]]
+    #expect(HealthAccess.readPredicate(args) != nil)
+    for key in ["startMs", "endMs", "source"] {
+      var mixed = args
+      mixed[key] = Int64(0)
+      #expect(HealthAccess.readPredicate(mixed) == nil)
+    }
+    for ids in [[String](), [id, "bad"], [id, id.lowercased()]] {
+      #expect(HealthAccess.readPredicate(["type": "sleep", "ids": ids]) == nil)
+    }
+    #expect(HealthAccess.readPredicate(["type": "workouts", "ids": [id]]) == nil)
+  }
 }
 
-struct WorkoutChoiceTests {
+struct HealthChoiceTests {
   private let first = String(repeating: "a", count: 64)
   private let second = String(repeating: "b", count: 64)
   private let day = "2026-12-29"
 
-  private func withStore(_ body: (WorkoutChoiceStore) throws -> Void) throws {
+  private func withStore(_ body: (HealthChoiceStore) throws -> Void) throws {
     let files = FileManager.default
     let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try files.createDirectory(at: directory, withIntermediateDirectories: false)
     defer { try? files.removeItem(at: directory) }
-    try body(WorkoutChoiceStore(directory: directory))
+    try body(HealthChoiceStore(directory: directory))
   }
 
   @Test func choicesAreReplacedPerDayAndClearedPerScope() throws {
@@ -116,10 +144,10 @@ struct WorkoutChoiceTests {
       let id = UUID().uuidString
       let next = "2026-12-30"
       func read(_ scope: String, _ date: String) throws -> [String: String]? {
-        try store.perform("readWorkoutChoices", ["scope": scope, "day": date])
+        try store.perform(.readWorkoutChoices, ["scope": scope, "day": date])
       }
       func write(_ scope: String, _ date: String, _ choices: [String: String]) throws {
-        _ = try store.perform("writeWorkoutChoices", ["scope": scope, "day": date, "choices": choices])
+        _ = try store.perform(.writeWorkoutChoices, ["scope": scope, "day": date, "choices": choices])
       }
       #expect(try read(first, day) == [:])
       try write(first, day, [id: "skipped"])
@@ -139,9 +167,62 @@ struct WorkoutChoiceTests {
       try write(first, day, [:])
       #expect(try read(first, day) == [:])
       #expect(try read(first, next) == [id.lowercased(): "skipped"])
-      _ = try store.perform("clearWorkoutChoices", ["scope": first])
+      _ = try store.perform(.clearWorkoutChoices, ["scope": first])
       #expect(try read(first, next) == [:])
       #expect(try read(second, day) == [id.lowercased(): "skipped"])
+    }
+  }
+
+  @Test func sleepChoicesAreProtectedAndIndependentOfWorkoutsAndOtherDays() throws {
+    try withStore { store in
+      let firstID = UUID().uuidString.lowercased()
+      let ids = [firstID, UUID().uuidString.lowercased()].sorted().joined(separator: ",")
+      let choices = [ids: "night", UUID().uuidString.lowercased(): "nap",
+                     UUID().uuidString.lowercased(): "skipped"]
+      let next = "2026-12-30"
+      func read(_ scope: String, _ date: String) throws -> [String: String]? {
+        try store.perform(.readSleepChoices, ["scope": scope, "day": date])
+      }
+      func write(_ scope: String, _ date: String, _ values: [String: String]) throws {
+        _ = try store.perform(.writeSleepChoices, ["scope": scope, "day": date, "choices": values])
+      }
+      let workouts = [firstID: "accepted"]
+      _ = try store.perform(.writeWorkoutChoices, ["scope": first, "day": day, "choices": workouts])
+      #expect(try read(first, day) == [:])
+      try write(first, day, choices)
+      try write(first, next, choices)
+      try write(second, day, choices)
+      #expect(try read(first, day) == choices)
+      let file = store.directory.appendingPathComponent("SleepChoices/\(first)/\(day).plist")
+      let flags = try file.resourceValues(forKeys: [.isExcludedFromBackupKey])
+      #expect(flags.isExcludedFromBackup == true)
+      #if !targetEnvironment(simulator)
+      let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
+      #expect(attributes[.protectionKey] as? FileProtectionType == .complete)
+      #endif
+      try write(first, day, [:])
+      #expect(try read(first, day) == [:])
+      #expect(try read(first, next) == choices)
+      _ = try store.perform(.clearSleepChoices, ["scope": first])
+      #expect(try read(first, next) == [:])
+      #expect(try read(second, day) == choices)
+      #expect(try store.perform(.readWorkoutChoices, ["scope": first, "day": day]) == workouts)
+    }
+  }
+
+  @Test func sleepSessionKeysRejectInvalidComponentsAndNoncanonicalOrder() throws {
+    try withStore { store in
+      let a = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+      let b = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+      func write(_ key: String, _ value: String) throws {
+        _ = try store.perform(.writeSleepChoices, ["scope": first, "day": day, "choices": [key: value]])
+      }
+      try write(a, "night")
+      for key in ["", "invalid", a.uppercased(), a + ",", "," + a, a + ",," + b, a + "," + a, b + "," + a] {
+        #expect(throws: HealthChoiceStore.Failure.self) { try write(key, "night") }
+      }
+      #expect(throws: HealthChoiceStore.Failure.self) { try write(a, "accepted") }
+      #expect(try store.perform(.readSleepChoices, ["scope": first, "day": day]) == [a: "night"])
     }
   }
 
@@ -149,24 +230,24 @@ struct WorkoutChoiceTests {
     try withStore { store in
       let id = UUID().uuidString
       for scope in ["../", first.uppercased(), String(first.dropLast())] {
-        #expect(throws: WorkoutChoiceStore.Failure.self) {
-          try store.perform("clearWorkoutChoices", ["scope": scope])
+        #expect(throws: HealthChoiceStore.Failure.self) {
+          try store.perform(.clearWorkoutChoices, ["scope": scope])
         }
       }
       for invalidDay in ["2026-02-29", "../outside", "2026-12-1"] {
-        #expect(throws: WorkoutChoiceStore.Failure.self) {
-          try store.perform("readWorkoutChoices", ["scope": first, "day": invalidDay])
+        #expect(throws: HealthChoiceStore.Failure.self) {
+          try store.perform(.readWorkoutChoices, ["scope": first, "day": invalidDay])
         }
       }
       for choices in [["not-an-id": "accepted"], [id: "unknown"]] {
-        #expect(throws: WorkoutChoiceStore.Failure.self) {
-          try store.perform("writeWorkoutChoices", ["scope": first, "day": day, "choices": choices])
+        #expect(throws: HealthChoiceStore.Failure.self) {
+          try store.perform(.writeWorkoutChoices, ["scope": first, "day": day, "choices": choices])
         }
       }
       let link = store.directory.appendingPathComponent("WorkoutChoices")
       try FileManager.default.createSymbolicLink(at: link, withDestinationURL: store.directory)
-      #expect(throws: WorkoutChoiceStore.Failure.self) {
-        try store.perform("writeWorkoutChoices", ["scope": first, "day": day, "choices": [id: "accepted"]])
+      #expect(throws: HealthChoiceStore.Failure.self) {
+        try store.perform(.writeWorkoutChoices, ["scope": first, "day": day, "choices": [id: "accepted"]])
       }
     }
   }

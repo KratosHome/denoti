@@ -3909,7 +3909,7 @@ class StringsPt extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'O sono vai do meio-dia da véspera ao meio-dia do dia selecionado.';
+      'O sono noturno conta para o dia em que você acorda. Você pode adicionar os cochilos separadamente.';
 
   @override
   String get healthOverlap =>
@@ -4022,4 +4022,59 @@ class StringsPt extends Strings {
 
   @override
   String get healthReview => 'Revisar treinos';
+
+  @override
+  String get healthNight => 'Sono noturno';
+
+  @override
+  String get healthNap => 'Cochilo';
+
+  @override
+  String get healthReviewSleep => 'Revisar sono';
+
+  @override
+  String get healthSleepHint =>
+      'Neste iPhone, só os registros confirmados aparecem em “Sono”. Os dados ficam no dispositivo.';
+
+  @override
+  String get healthSleepManual =>
+      'Já existe um registro manual. Você pode mantê-lo ou mostrar separadamente o sono do app Saúde. O tempo será contado só uma vez.';
+
+  @override
+  String get healthSleepSeparate => 'Mostrar separadamente';
+
+  @override
+  String get healthSleepOverlap =>
+      'Escolha uma fonte para cada período de sono.';
+
+  @override
+  String get healthSleepReplace =>
+      'Substituir a fonte escolhida para este período de sono?';
+
+  @override
+  String get healthShowSleep => 'Mostrar “Sono” em “Meu dia”';
+
+  @override
+  String get healthSleepMissing =>
+      'Alguns registros de sono estão indisponíveis. Confira os registros e as permissões no app Saúde.';
+
+  @override
+  String get healthClearSleep => 'Limpar seleção de sono';
+
+  @override
+  String get healthClearSleepDay => 'Limpar seleção de sono deste dia';
+
+  @override
+  String get healthClearSleepHint =>
+      'Limpar a seleção de sono deste diário neste iPhone? Os registros manuais e os dados do app Saúde permanecerão inalterados.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Limpar a seleção de sono deste dia? Os registros manuais e os dados do app Saúde permanecerão inalterados.';
+
+  @override
+  String get healthAsNap => 'Marcar como cochilo';
+
+  @override
+  String get healthAsNight => 'Marcar como sono noturno';
 }

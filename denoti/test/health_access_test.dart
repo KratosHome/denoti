@@ -92,46 +92,53 @@ void main() {
     ]);
   });
 
-  test('sleep uses local noon boundaries, clips both ends and ignores unknown stages', () async {
-    final start = DateTime(2026, 3, 28, 12);
-    final end = DateTime(2026, 3, 29, 12);
-    mock(
-      (_) => [
-        {
-          ...watch,
-          'stage': 'asleepCore',
-          'startMs': start.millisecondsSinceEpoch - 120000,
-          'endMs': start.millisecondsSinceEpoch + 60000,
-        },
-        {
-          ...watch,
-          'uuid': 'rem',
-          'stage': 'asleepREM',
-          'startMs': end.millisecondsSinceEpoch - 120000,
-          'endMs': end.millisecondsSinceEpoch + 60000,
-        },
-        {
-          ...watch,
-          'uuid': 'unknown',
-          'stage': 'futureStage',
-          'startMs': midnight,
-          'endMs': midnight + 3600000,
-        },
-      ],
-    );
-    final result = await health.readSleep(day);
-    expect(calls.single.method, 'readSamples');
-    expect(calls.single.arguments, {
-      'type': 'sleep',
-      'startMs': start.millisecondsSinceEpoch,
-      'endMs': end.millisecondsSinceEpoch,
-    });
-    expect(result.sourceNames, {'app.watch': 'My Watch'});
-    final sleep = result.previews['app.watch']!;
-    expect(sleep.intervals.first.start, start.toUtc());
-    expect(sleep.intervals.last.end, end.toUtc());
-    expect(sleep.duration, const Duration(minutes: 3));
-  });
+  test(
+    'sleep reads neighboring days and uses local wake date without clipping',
+    () async {
+      final start = DateTime(2026, 3, 28);
+      final end = DateTime(2026, 3, 31);
+      Map<String, Object> phase(
+        String id,
+        DateTime from,
+        DateTime to, [
+        String stage = 'asleepCore',
+      ]) => {
+        ...watch,
+        'uuid': id,
+        'stage': stage,
+        'startMs': from.millisecondsSinceEpoch,
+        'endMs': to.millisecondsSinceEpoch,
+      };
+      final from = DateTime(2026, 3, 28, 23, 30);
+      final to = DateTime(2026, 3, 29, 12, 20);
+      mock(
+        (_) => [
+          phase('before', start, DateTime(2026, 3, 28, 7)),
+          phase('night', from, to),
+          phase('unknown', from, to, 'futureStage'),
+          phase(
+            'nap',
+            DateTime(2026, 3, 29, 15),
+            DateTime(2026, 3, 29, 15, 20),
+          ),
+          phase('next', DateTime(2026, 3, 29, 22), DateTime(2026, 3, 30, 6)),
+        ],
+      );
+      final result = await health.readSleep(day);
+      expect(calls.single.method, 'readSamples');
+      expect(calls.single.arguments, {
+        'type': 'sleep',
+        'startMs': start.millisecondsSinceEpoch,
+        'endMs': end.millisecondsSinceEpoch,
+      });
+      expect(result.sourceNames, {'app.watch': 'My Watch'});
+      expect(result.sessions.map((item) => item.key), ['night', 'nap']);
+      expect(result.sessions.first.start, from.toUtc());
+      expect(result.sessions.first.end, to.toUtc());
+      expect(result.sessions.first.duration, to.difference(from));
+      expect(result.sessions.last.duration, const Duration(minutes: 20));
+    },
+  );
 
   test(
     'workout starts use a half-open local day with no clipping at midnight',
@@ -208,7 +215,7 @@ void main() {
       mock((_) => []);
       snapshot([run]);
       final sleep = await health.readSleep(day);
-      expect(sleep.previews, isEmpty);
+      expect(sleep.sessions, isEmpty);
       expect(sleep.sourceNames, isEmpty);
       expect(
         (await health.watchWorkouts(day).first).preview.included,

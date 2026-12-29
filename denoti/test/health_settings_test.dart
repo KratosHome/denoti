@@ -53,6 +53,15 @@ void main() {
   late MockStreamHandlerEventSink changes;
   late int watchId;
   late List<Object>? initial;
+  late List<Object> sleepRows;
+  final sleepDecisions = <String, Map<String, String>>{};
+  final nap = {
+    ...sleep,
+    'uuid': 'nap',
+    'startMs': DateTime(2026, 12, 29, 13).millisecondsSinceEpoch,
+    'endMs': DateTime(2026, 12, 29, 13, 25).millisecondsSinceEpoch,
+  };
+  const dateKey = '2026-12-29';
   final decisions = <String, String>{};
   int stopped = 0;
 
@@ -66,6 +75,8 @@ void main() {
   setUp(() {
     calls.clear();
     decisions.clear();
+    sleepDecisions.clear();
+    sleepRows = [sleep];
     stopped = 0;
     initial = [run];
     JournalClock.debugNow = day.add(const Duration(hours: 14));
@@ -79,7 +90,16 @@ void main() {
         case 'requestAccess':
           return null;
         case 'readSamples':
-          return call.arguments['type'] == 'sleep' ? [sleep] : initial;
+          return call.arguments['type'] == 'sleep' ? sleepRows : initial;
+        case 'readSleepChoices':
+          return sleepDecisions[call.arguments['day']] ?? <String, String>{};
+        case 'writeSleepChoices':
+          sleepDecisions[call.arguments['day'] as String] =
+              Map<String, String>.from(call.arguments['choices'] as Map);
+          return null;
+        case 'clearSleepChoices':
+          sleepDecisions.clear();
+          return null;
         case 'readWorkoutChoices':
           return {...decisions};
         case 'writeWorkoutChoices':
@@ -689,6 +709,229 @@ void main() {
         expect(label, contains('09:00'));
       }
       expect(t.takeException(), isNull);
+    },
+    variant: ios,
+  );
+
+  Future<void> openSleep(WidgetTester t) async {
+    store.restoreArea('sleep');
+    await open(t, ios: false);
+    await t.choose(_key('tab-0'));
+    await t.choose(_key('sleep-health'));
+    expect(_key('health-date'), findsNothing);
+    expect(_key('health-workouts'), findsNothing);
+    expect(calls.map((c) => c.method), ['isAvailable']);
+    await t.choose(_key('health-read'));
+    expect(calls.firstWhere((c) => c.method == 'requestAccess').arguments, {
+      'types': ['sleep'],
+    });
+  }
+
+  testWidgets(
+    'a hidden sleep area requires opt-in before a night and a nap can be added independently',
+    (t) async {
+      sleepRows = [sleep, nap];
+      await open(t, scale: 1.5, theme: AppTheme.porcelain);
+      await t.choose(_key('health-sleep'));
+      await t.choose(_key('health-read'));
+      expect(_key('health-sleep-add-0'), findsNothing);
+      expect(find.text(s.healthNight), findsOneWidget);
+      expect(find.text(s.healthNap), findsOneWidget);
+      await t.choose(_key('health-show-sleep'));
+      await t.choose(_key('health-sleep-add-0'));
+      expect(sleepDecisions[dateKey], {'a': 'night'});
+      await t.choose(_key('health-sleep-add-1'));
+      expect(sleepDecisions[dateKey], {'a': 'night', 'nap': 'nap'});
+      await t.choose(find.byTooltip(s.back));
+      await t.choose(_key('tab-0'));
+      expect(find.text('${s.healthNight} · 7 год 40 хв'), findsOneWidget);
+      expect(find.text('${s.healthNap} · 25 хв'), findsOneWidget);
+      expect(find.text('${s.healthTotal} · 8 год 5 хв'), findsOneWidget);
+      expect(store.readAreasBetween(day, day), isEmpty);
+      expect(store.readDraft(day), isNull);
+      expect(t.takeException(), isNull);
+    },
+    variant: ios,
+  );
+
+  testWidgets('choosing another source replaces only the overlapping night', (
+    t,
+  ) async {
+    sleepRows = [
+      sleep,
+      {
+        ...sleep,
+        'uuid': 'g',
+        'source': 'other',
+        'sourceName': 'Other device',
+        'startMs': DateTime(2026, 12, 28, 23, 40).millisecondsSinceEpoch,
+      },
+      nap,
+    ];
+    await openSleep(t);
+    expect(find.text(s.healthSleepOverlap), findsOneWidget);
+    await t.choose(_key('health-sleep-add-2'));
+    await t.choose(_key('health-sleep-add-0'));
+    expect(sleepDecisions[dateKey], {
+      'a': 'night',
+      'g': 'skipped',
+      'nap': 'nap',
+    });
+    await t.choose(_key('health-sleep-skipped'));
+    await t.choose(_key('health-sleep-add-1'));
+    expect(find.text(s.healthSleepReplace), findsOneWidget);
+    expect(sleepDecisions[dateKey]!['a'], 'night');
+    await t.choose(_key('health-sleep-confirm-1'));
+    expect(sleepDecisions[dateKey], {
+      'g': 'night',
+      'a': 'skipped',
+      'nap': 'nap',
+    });
+    await t.choose(find.byTooltip(s.back));
+    expect(find.text('${s.healthNight} · 7 год 30 хв'), findsOneWidget);
+    expect(find.text('${s.healthTotal} · 7 год 55 хв'), findsOneWidget);
+    expect(find.text('Other device'), findsOneWidget);
+  }, variant: ios);
+
+  testWidgets(
+    'manual data stays separate when adding, relabelling and removing sleep',
+    (t) async {
+      const manual = {
+        'sleep': AreaEntry(
+          scale: AreaScale.faces,
+          rating: 4,
+          duration: 6,
+          note: 'Keep my note',
+        ),
+      };
+      store.saveDay(day, (mood: 3, note: 'Keep'), manual);
+      await openSleep(t);
+      await t.choose(_key('health-sleep-add-0'));
+      expect(find.text(s.healthSleepManual), findsOneWidget);
+      expect(find.text('${s.healthManual} · 6 год'), findsOneWidget);
+      expect(sleepDecisions, isEmpty);
+      await t.choose(_key('health-sleep-confirm-0'));
+      await t.choose(_key('health-sleep-kind-0'));
+      await t.choose(find.byTooltip(s.back));
+      expect(find.text('${s.healthNap} · 7 год 40 хв'), findsOneWidget);
+      expect(find.textContaining('13 год 40 хв'), findsNothing);
+      expect(store.readAreasBetween(day, day)[day], manual);
+      await t.choose(_key('sleep-health'));
+      await t.choose(_key('health-read'));
+      expect(_key('health-sleep-add-0'), findsNothing);
+      expect(find.text(s.healthNap), findsOneWidget);
+      await t.choose(_key('health-sleep-undo-0'));
+      expect(sleepDecisions[dateKey], isEmpty);
+      expect(store.readAreasBetween(day, day)[day], manual);
+      expect(store.readDraft(day), isNull);
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'keeping a manual sleep draft suppresses a duplicate without rewriting it',
+    (t) async {
+      store.restoreArea('sleep');
+      const draft = DaySnapshot(
+        areas: {
+          'sleep': AreaEntry(
+            scale: AreaScale.faces,
+            duration: 25,
+            note: 'Draft',
+          ),
+        },
+      );
+      store.writeDraft(day, draft);
+      await open(t);
+      await t.choose(_key('health-sleep'));
+      await t.choose(_key('health-read'));
+      await t.choose(_key('health-sleep-add-0'));
+      await t.choose(_key('health-sleep-keep-0'));
+      await t.choose(_key('health-read'));
+      expect(_key('health-sleep-skipped'), findsOneWidget);
+      expect(find.text('Example Watch'), findsNothing);
+      expect(sleepDecisions[dateKey], {'a': 'skipped'});
+      expect(store.readDraft(day)?.sameJournalAs(draft), isTrue);
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'lost access hides stale sleep and a day reset never touches workouts',
+    (t) async {
+      await openSleep(t);
+      await t.choose(_key('health-sleep-add-0'));
+      await t.choose(find.byTooltip(s.back));
+      expect(find.text('${s.healthNight} · 7 год 40 хв'), findsOneWidget);
+      sleepRows = [];
+      await backgroundAndResume(t);
+      expect(find.text(s.healthSleepMissing), findsOneWidget);
+      expect(find.textContaining('7 год 40 хв'), findsNothing);
+      expect(sleepDecisions[dateKey], {'a': 'night'});
+      expect(calls.where((c) => c.method == 'requestAccess'), hasLength(1));
+      await t.choose(_key('sleep-health'));
+      await t.choose(_key('health-clear-day'));
+      await t.choose(_key('health-clear-confirm'));
+      expect(sleepDecisions[dateKey], isEmpty);
+      expect(
+        calls.where(
+          (c) =>
+              c.method == 'writeWorkoutChoices' ||
+              c.method == 'clearWorkoutChoices',
+        ),
+        isEmpty,
+      );
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'a night already assigned before travelling cannot be added to a second day',
+    (t) async {
+      store.restoreArea('sleep');
+      await open(t);
+      store.localJournalGeneration(create: true);
+      sleepDecisions['2026-12-28'] = {'a': 'night'};
+      await t.choose(_key('health-sleep'));
+      await t.choose(_key('health-read'));
+      expect(find.textContaining(s.healthAdded), findsOneWidget);
+      expect(_key('health-sleep-add-0'), findsNothing);
+      expect(sleepDecisions.containsKey(dateKey), isFalse);
+      expect(calls.where((c) => c.method == 'readSamples'), hasLength(1));
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'failed sleep decisions can retry without exposing details or discarding a workout',
+    (t) async {
+      store.restoreArea('sleep');
+      await open(t);
+      await t.choose(_key('health-sleep'));
+      await t.choose(_key('health-workouts'));
+      await t.choose(_key('health-read'));
+      await t.choose(_key('health-add-0'));
+      final normal = respond;
+      respond = (call) async {
+        if (call.method == 'writeSleepChoices') {
+          throw PlatformException(
+            code: 'failed',
+            message: 'private sleep data',
+          );
+        }
+        return normal(call);
+      };
+      await t.choose(_key('health-sleep-add-0'));
+      expect(find.text(s.saveError), findsOneWidget);
+      expect(find.textContaining('private sleep data'), findsNothing);
+      expect(sleepDecisions, isEmpty);
+      respond = normal;
+      await t.choose(_key('health-sleep-add-0'));
+      expect(sleepDecisions[dateKey], {'a': 'night'});
+      await t.choose(_key('health-clear-sleep-day'));
+      await t.choose(_key('health-clear-confirm'));
+      expect(sleepDecisions[dateKey], isEmpty);
+      expect(decisions, {'a': 'accepted'});
     },
     variant: ios,
   );

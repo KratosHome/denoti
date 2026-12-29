@@ -3886,7 +3886,7 @@ class StringsVi extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Dữ liệu giấc ngủ được tính từ 12 giờ trưa hôm trước đến 12 giờ trưa ngày đã chọn.';
+      'Giấc ngủ ban đêm được tính vào ngày bạn thức dậy. Bạn có thể thêm giấc ngủ ngắn riêng.';
 
   @override
   String get healthOverlap =>
@@ -3998,4 +3998,59 @@ class StringsVi extends Strings {
 
   @override
   String get healthReview => 'Xem lại các buổi tập';
+
+  @override
+  String get healthNight => 'Giấc ngủ ban đêm';
+
+  @override
+  String get healthNap => 'Giấc ngủ ngắn';
+
+  @override
+  String get healthReviewSleep => 'Xem lại giấc ngủ';
+
+  @override
+  String get healthSleepHint =>
+      'Trên iPhone này, mục “Giấc ngủ” chỉ hiển thị các bản ghi đã xác nhận. Dữ liệu được lưu trên thiết bị này.';
+
+  @override
+  String get healthSleepManual =>
+      'Bạn đã có mục nhập thủ công. Bạn có thể giữ lại mục này hoặc hiển thị riêng giấc ngủ từ Apple Health. Thời gian sẽ không bị tính hai lần.';
+
+  @override
+  String get healthSleepSeparate => 'Hiển thị riêng';
+
+  @override
+  String get healthSleepOverlap =>
+      'Chọn một nguồn cho mỗi khoảng thời gian ngủ.';
+
+  @override
+  String get healthSleepReplace =>
+      'Thay nguồn đã chọn cho khoảng thời gian ngủ này?';
+
+  @override
+  String get healthShowSleep => 'Hiển thị “Giấc ngủ” trong “Ngày của tôi”';
+
+  @override
+  String get healthSleepMissing =>
+      'Một số bản ghi giấc ngủ không còn khả dụng. Hãy kiểm tra các bản ghi và quyền truy cập trong ứng dụng Sức khỏe.';
+
+  @override
+  String get healthClearSleep => 'Xóa lựa chọn giấc ngủ';
+
+  @override
+  String get healthClearSleepDay => 'Xóa lựa chọn giấc ngủ của ngày này';
+
+  @override
+  String get healthClearSleepHint =>
+      'Xóa lựa chọn giấc ngủ của nhật ký này trên iPhone này? Các mục nhập thủ công và dữ liệu trong ứng dụng Sức khỏe sẽ không thay đổi.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Xóa lựa chọn giấc ngủ của ngày này? Các mục nhập thủ công và dữ liệu trong ứng dụng Sức khỏe sẽ không thay đổi.';
+
+  @override
+  String get healthAsNap => 'Đánh dấu là giấc ngủ ngắn';
+
+  @override
+  String get healthAsNight => 'Đánh dấu là giấc ngủ ban đêm';
 }

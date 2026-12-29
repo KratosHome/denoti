@@ -3929,7 +3929,7 @@ class StringsDe extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Schlaf vom Vortag um 12 Uhr bis zum gewählten Tag um 12 Uhr.';
+      'Nachtschlaf zählt für den Tag, an dem du aufwachst. Nickerchen kannst du separat hinzufügen.';
 
   @override
   String get healthOverlap =>
@@ -4042,4 +4042,59 @@ class StringsDe extends Strings {
 
   @override
   String get healthReview => 'Trainings prüfen';
+
+  @override
+  String get healthNight => 'Nachtschlaf';
+
+  @override
+  String get healthNap => 'Nickerchen';
+
+  @override
+  String get healthReviewSleep => 'Schlaf prüfen';
+
+  @override
+  String get healthSleepHint =>
+      'Unter „Schlaf“ erscheinen auf diesem iPhone nur bestätigte Einträge. Deine Daten bleiben auf diesem Gerät.';
+
+  @override
+  String get healthSleepManual =>
+      'Es gibt bereits einen manuellen Eintrag. Du kannst ihn behalten oder den Schlaf aus Apple Health separat anzeigen. Die Zeit zählt nur einmal.';
+
+  @override
+  String get healthSleepSeparate => 'Separat anzeigen';
+
+  @override
+  String get healthSleepOverlap =>
+      'Wähle für jeden Schlafzeitraum eine Quelle.';
+
+  @override
+  String get healthSleepReplace =>
+      'Die ausgewählte Quelle für diesen Schlafzeitraum ersetzen?';
+
+  @override
+  String get healthShowSleep => '„Schlaf“ in „Mein Tag“ anzeigen';
+
+  @override
+  String get healthSleepMissing =>
+      'Einige Schlafeinträge sind nicht verfügbar. Prüfe deine Einträge und Zugriffsrechte in Apple Health.';
+
+  @override
+  String get healthClearSleep => 'Schlafauswahl zurücksetzen';
+
+  @override
+  String get healthClearSleepDay => 'Schlafauswahl für diesen Tag zurücksetzen';
+
+  @override
+  String get healthClearSleepHint =>
+      'Schlafauswahl für dieses Tagebuch auf diesem iPhone zurücksetzen? Manuelle Einträge und Health-Daten bleiben unverändert.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Schlafauswahl für diesen Tag zurücksetzen? Manuelle Einträge und Health-Daten bleiben unverändert.';
+
+  @override
+  String get healthAsNap => 'Als Nickerchen markieren';
+
+  @override
+  String get healthAsNight => 'Als Nachtschlaf markieren';
 }

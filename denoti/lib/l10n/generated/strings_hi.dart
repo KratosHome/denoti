@@ -3884,7 +3884,7 @@ class StringsHi extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'चुनी हुई तारीख से एक दिन पहले दोपहर 12 बजे से चुनी हुई तारीख को दोपहर 12 बजे तक की नींद दिखाई जाती है।';
+      'रात की नींद उस दिन में गिनी जाती है जिस दिन आप जागते हैं। दिन की झपकी अलग से जोड़ सकते हैं।';
 
   @override
   String get healthOverlap =>
@@ -3996,4 +3996,58 @@ class StringsHi extends Strings {
 
   @override
   String get healthReview => 'वर्कआउट की समीक्षा करें';
+
+  @override
+  String get healthNight => 'रात की नींद';
+
+  @override
+  String get healthNap => 'दिन की झपकी';
+
+  @override
+  String get healthReviewSleep => 'नींद के रिकॉर्ड देखें';
+
+  @override
+  String get healthSleepHint =>
+      'इस iPhone पर ‘नींद’ में सिर्फ़ पुष्टि किए गए रिकॉर्ड दिखते हैं। डेटा इसी डिवाइस पर रहता है।';
+
+  @override
+  String get healthSleepManual =>
+      'पहले से एक मैन्युअल एंट्री है। आप इसे रख सकते हैं या Apple Health की नींद अलग से देख सकते हैं। समय दो बार नहीं गिना जाएगा।';
+
+  @override
+  String get healthSleepSeparate => 'अलग से दिखाएँ';
+
+  @override
+  String get healthSleepOverlap => 'नींद की हर अवधि के लिए एक ही स्रोत चुनें।';
+
+  @override
+  String get healthSleepReplace =>
+      'नींद की इस अवधि के लिए चुना गया स्रोत बदलें?';
+
+  @override
+  String get healthShowSleep => '‘मेरा दिन’ में ‘नींद’ दिखाएँ';
+
+  @override
+  String get healthSleepMissing =>
+      'नींद के कुछ रिकॉर्ड उपलब्ध नहीं हैं। Apple Health में रिकॉर्ड और अनुमतियाँ जाँचें।';
+
+  @override
+  String get healthClearSleep => 'नींद के चुनाव मिटाएँ';
+
+  @override
+  String get healthClearSleepDay => 'इस दिन के लिए नींद के चुनाव मिटाएँ';
+
+  @override
+  String get healthClearSleepHint =>
+      'इस iPhone पर इस जर्नल के लिए नींद के चुनाव मिटाएँ? मैन्युअल एंट्री और हेल्थ के डेटा में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'इस दिन के लिए नींद के चुनाव मिटाएँ? मैन्युअल एंट्री और हेल्थ के डेटा में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthAsNap => 'झपकी के रूप में चिह्नित करें';
+
+  @override
+  String get healthAsNight => 'रात की नींद के रूप में चिह्नित करें';
 }

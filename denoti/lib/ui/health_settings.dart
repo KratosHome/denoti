@@ -3,13 +3,15 @@ part of 'settings_page.dart';
 class _HealthSettings extends StatefulWidget {
   const _HealthSettings({
     super.key,
-    required this.journal,
+    required this.journals,
+    this.fixedType,
     required this.onAreasChanged,
     this.day,
     this.readEntry,
   });
 
-  final WorkoutJournal? journal;
+  final _HealthJournals? journals;
+  final HealthType? fixedType;
   final VoidCallback onAreasChanged;
   final DateTime? day;
   final AreaEntry? Function()? readEntry;
@@ -46,7 +48,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
   @override
   void initState() {
     super.initState();
-    if (widget.day != null) _selected.add(HealthType.workouts);
+    if (widget.fixedType case final type?) _selected.add(type);
     _lifecycle = AppLifecycleListener(
       onHide: () {
         if (_status == _HealthStatus.loading ||
@@ -201,12 +203,19 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     }
   }
 
-  Future<void> _forget({required bool dayOnly}) async {
-    final journal = widget.journal;
-    if (journal == null) return;
+  Future<void> _forget(HealthType type, {required bool dayOnly}) async {
+    final journals = widget.journals;
+    if (journals == null) return;
+    final sleep = type == HealthType.sleep;
+    final journal = sleep ? journals.sleep : journals.workouts;
     final s = Strings.of(context);
     final day = _day;
-    final label = dayOnly ? s.healthClearDay : s.healthClear;
+    final (label, messageBody) = switch ((sleep, dayOnly)) {
+      (true, true) => (s.healthClearSleepDay, s.healthClearSleepDayHint),
+      (true, false) => (s.healthClearSleep, s.healthClearSleepHint),
+      (false, true) => (s.healthClearDay, s.healthClearDayHint),
+      (false, false) => (s.healthClear, s.healthClearHint),
+    };
     final revision = _revision;
     final clear = await showDialog<bool>(
       context: context,
@@ -215,8 +224,8 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
         title: Text(label),
         content: Text(
           dayOnly
-              ? '${DateFormat.yMMMd(s.localeName).format(day)}\n\n${s.healthClearDayHint}'
-              : s.healthClearHint,
+              ? '${DateFormat.yMMMd(s.localeName).format(day)}\n\n$messageBody'
+              : messageBody,
         ),
         actions: [
           TextButton(
@@ -239,7 +248,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     var message = s.done;
     try {
       if (dayOnly) {
-        await journal.save(day, WorkoutChoices());
+        await journal.clearDay(day);
       } else {
         await journal.clear();
       }
@@ -287,9 +296,11 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     final sleepSelected = _selected.contains(HealthType.sleep);
     final workoutsSelected = _selected.contains(HealthType.workouts);
     final empty =
-        sleepSelected && (sleep?.previews.isEmpty ?? true) ||
+        sleepSelected && (sleep?.sessions.isEmpty ?? true) ||
         workoutsSelected && (workouts?.sourceNames.isEmpty ?? true);
     final unavailable = _status == _HealthStatus.unavailable;
+    final canClear = !loading && _status != _HealthStatus.checking;
+    final fixedDay = widget.day != null;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: p.background,
@@ -301,17 +312,35 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
         ),
         title: Text(s.healthTitle),
         actions: [
-          if (widget.journal != null)
-            IconButton(
-              key: ValueKey(
-                widget.day == null ? 'health-clear' : 'health-clear-day',
+          if (widget.journals != null)
+            if (_selected.length == 1)
+              IconButton(
+                key: ValueKey(fixedDay ? 'health-clear-day' : 'health-clear'),
+                tooltip: sleepSelected
+                    ? (fixedDay ? s.healthClearSleepDay : s.healthClearSleep)
+                    : (fixedDay ? s.healthClearDay : s.healthClear),
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: canClear
+                    ? () => _forget(_selected.single, dayOnly: fixedDay)
+                    : null,
+              )
+            else
+              PopupMenuButton<HealthType>(
+                enabled: canClear,
+                icon: const Icon(Icons.delete_outline_rounded),
+                tooltip: '${s.healthClearSleep} · ${s.healthClear}',
+                onSelected: (type) => _forget(type, dayOnly: false),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: HealthType.sleep,
+                    child: Text(s.healthClearSleep),
+                  ),
+                  PopupMenuItem(
+                    value: HealthType.workouts,
+                    child: Text(s.healthClear),
+                  ),
+                ],
               ),
-              tooltip: widget.day == null ? s.healthClear : s.healthClearDay,
-              icon: const Icon(Icons.delete_outline_rounded),
-              onPressed: loading || _status == _HealthStatus.checking
-                  ? null
-                  : () => _forget(dayOnly: widget.day != null),
-            ),
         ],
       ),
       body: SafeArea(
@@ -326,7 +355,11 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                 spacing: 14,
                 children: [
                   Text(
-                    workoutsSelected ? s.healthWorkoutHint : s.healthHint,
+                    sleepSelected && !workoutsSelected
+                        ? s.healthSleepHint
+                        : workoutsSelected && !sleepSelected
+                        ? s.healthWorkoutHint
+                        : s.healthHint,
                     style: hint,
                   ),
                   if (_status == _HealthStatus.checking)
@@ -345,7 +378,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                   ] else ...[
                     if (widget.day != null)
                       Text(
-                        '${s.healthWorkouts} · ${DateFormat.yMMMd(s.localeName).format(_day)}',
+                        '${sleepSelected ? s.sleep : s.healthWorkouts} · ${DateFormat.yMMMd(s.localeName).format(_day)}',
                         style: _rowTitle(context),
                       )
                     else ...[
@@ -426,14 +459,15 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                       ),
                     if (showResult && sleepSelected)
                       _results(s.sleep, sleep == null, [
-                        if (sleep != null)
-                          for (final entry in sleep.previews.entries)
-                            _measurement(
-                              sleep.sourceNames[entry.key]!,
-                              entry.value.duration,
-                              entry.value.intervals.first.start,
-                              entry.value.intervals.last.end,
-                            ),
+                        if (sleep != null && sleep.sessions.isNotEmpty)
+                          _SleepReview(
+                            key: ValueKey(_revision),
+                            day: _day,
+                            result: sleep,
+                            journal: widget.journals?.sleep,
+                            readEntry: widget.readEntry,
+                            onAreasChanged: widget.onAreasChanged,
+                          ),
                       ]),
                     if (showResult && workoutsSelected)
                       _results(s.healthWorkouts, workouts == null, [
@@ -442,7 +476,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                             key: ValueKey(_revision),
                             day: _day,
                             result: workouts,
-                            journal: widget.journal,
+                            journal: widget.journals?.workouts,
                             readEntry: widget.readEntry,
                             onAreasChanged: widget.onAreasChanged,
                           ),
@@ -450,18 +484,24 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                     if ((showResult && empty) ||
                         _status == _HealthStatus.failed)
                       Text(s.healthHelp, style: hint),
-                    if (widget.journal != null &&
+                    if (widget.journals != null &&
                         widget.day == null &&
-                        workoutsSelected &&
                         (showResult || _status == _HealthStatus.failed))
-                      TextButton(
-                        key: const ValueKey('health-clear-day'),
-                        onPressed: () => _forget(dayOnly: true),
-                        child: Text(
-                          s.healthClearDay,
-                          textAlign: TextAlign.center,
+                      for (final type in _selected)
+                        TextButton(
+                          key: ValueKey(
+                            type == HealthType.sleep
+                                ? 'health-clear-sleep-day'
+                                : 'health-clear-day',
+                          ),
+                          onPressed: () => _forget(type, dayOnly: true),
+                          child: Text(
+                            type == HealthType.sleep
+                                ? s.healthClearSleepDay
+                                : s.healthClearDay,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
-                      ),
                   ],
                 ],
               ),
@@ -500,6 +540,22 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
 
 mixin _Measurements<T extends StatefulWidget> on State<T> {
   DateTime get _day;
+
+  String _sleepLabel(SleepKind kind) {
+    final s = Strings.of(context);
+    return kind == SleepKind.night ? s.healthNight : s.healthNap;
+  }
+
+  Widget _sleepMeasurement(
+    SleepResult result,
+    SleepSession item, {
+    bool showDuration = true,
+  }) => _measurement(
+    result.sourceNames[item.source]!,
+    showDuration ? item.duration : null,
+    item.start,
+    item.end,
+  );
 
   String _duration(Duration duration) {
     final s = Strings.of(context);
@@ -541,7 +597,7 @@ mixin _Measurements<T extends StatefulWidget> on State<T> {
 
   Widget _measurement(
     String title,
-    Duration duration,
+    Duration? duration,
     DateTime start,
     DateTime end, [
     double? distance,
@@ -563,7 +619,7 @@ mixin _Measurements<T extends StatefulWidget> on State<T> {
           Text(
             [
               '${stamp(from)} – ${stamp(to)}',
-              _duration(duration),
+              if (duration != null) _duration(duration),
               if (distance != null)
                 '${NumberFormat('0.##', s.localeName).format(distance / 1000)} ${s.healthKm}',
             ].join(' · '),

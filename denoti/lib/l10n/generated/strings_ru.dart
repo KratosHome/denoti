@@ -3889,7 +3889,7 @@ class StringsRu extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Сон с полудня предыдущего дня до полудня выбранного дня.';
+      'Ночной сон учитывается по дате пробуждения. Дневной сон можно добавить отдельно.';
 
   @override
   String get healthOverlap =>
@@ -4003,4 +4003,59 @@ class StringsRu extends Strings {
 
   @override
   String get healthReview => 'Проверить тренировки';
+
+  @override
+  String get healthNight => 'Ночной сон';
+
+  @override
+  String get healthNap => 'Дневной сон';
+
+  @override
+  String get healthReviewSleep => 'Посмотреть сон';
+
+  @override
+  String get healthSleepHint =>
+      'В разделе «Сон» на этом iPhone появятся только подтверждённые записи. Данные остаются на устройстве.';
+
+  @override
+  String get healthSleepManual =>
+      'Уже есть ручная запись. Можно оставить её или показать сон из Apple Health отдельно. Время не учитывается дважды.';
+
+  @override
+  String get healthSleepSeparate => 'Показать отдельно';
+
+  @override
+  String get healthSleepOverlap =>
+      'Для каждого периода сна выбери один источник.';
+
+  @override
+  String get healthSleepReplace =>
+      'Заменить выбранный источник для этого периода сна?';
+
+  @override
+  String get healthShowSleep => 'Показать «Сон» в разделе «Мой день»';
+
+  @override
+  String get healthSleepMissing =>
+      'Некоторые записи сна недоступны. Проверь записи и доступ в приложении «Здоровье».';
+
+  @override
+  String get healthClearSleep => 'Сбросить выбор сна';
+
+  @override
+  String get healthClearSleepDay => 'Сбросить выбор сна за этот день';
+
+  @override
+  String get healthClearSleepHint =>
+      'Сбросить выбор сна для этого дневника на этом iPhone? Ручные записи и данные приложения «Здоровье» останутся без изменений.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Сбросить выбор сна за этот день? Ручные записи и данные приложения «Здоровье» останутся без изменений.';
+
+  @override
+  String get healthAsNap => 'Отметить как дневной сон';
+
+  @override
+  String get healthAsNight => 'Отметить как ночной сон';
 }

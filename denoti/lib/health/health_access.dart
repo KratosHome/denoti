@@ -6,7 +6,7 @@ import 'workout_import.dart';
 enum HealthType { sleep, workouts }
 
 typedef SleepResult = ({
-  Map<String, SleepPreview> previews,
+  List<SleepSession> sessions,
   Map<String, String> sourceNames,
 });
 
@@ -52,45 +52,85 @@ class HealthAccess {
   }
 
   Future<SleepResult> readSleep(DateTime day) async {
+    // Read complete neighboring dates. Assign each session once, only after
+    // grouping its phases and subtracting wake intervals in absolute time.
     final start = DateTime(
       day.year,
       day.month,
       day.day - 1,
-      12,
     ).millisecondsSinceEpoch;
     final end = DateTime(
       day.year,
       day.month,
-      day.day,
-      12,
+      day.day + 2,
     ).millisecondsSinceEpoch;
     final data = await channel.invokeMethod<Object?>('readSamples', {
       'type': HealthType.sleep.name,
       'startMs': start,
       'endMs': end,
     });
-    final rows = _samples(data, HealthType.sleep, start, end);
-    final samples = <ImportedSleepSample>[];
+    final rows = _sleepRows(_samples(data, HealthType.sleep, start, end));
+    return _sleepResult(sleepSessions(rows.samples.values, day), rows.names);
+  }
+
+  /// Reopen the exact groups approved on this diary date. Missing wake samples
+  /// would inflate the result, so an incomplete group has no displayed duration.
+  Future<SleepResult> readSelectedSleep(Map<String, SleepKind> groups) async {
+    if (groups.isEmpty) return _sleepResult(const [], const {});
+    final ids = {for (final key in groups.keys) ...key.split(',')};
+    final data = await channel.invokeMethod<Object?>('readSamples', {
+      'type': HealthType.sleep.name,
+      'ids': ids.toList(),
+    });
+    final rows = _sleepRows(
+      _samples(data, HealthType.sleep).where((row) => ids.contains(row.uuid)),
+    );
+    final sessions = <SleepSession>[];
+    for (final group in groups.entries) {
+      final samples = group.key
+          .split(',')
+          .map((id) => rows.samples[id])
+          .nonNulls;
+      final session = restoreSleepSession(samples, group.value);
+      if (session != null && session.key == group.key) sessions.add(session);
+    }
+    sessions.sort((a, b) => a.start.compareTo(b.start));
+    // Fail closed if two stored alternatives can no longer be reconciled.
+    final available = sessions.where(
+      (item) => !sessions.any((other) => other != item && item.overlaps(other)),
+    );
+    return _sleepResult(available, rows.names);
+  }
+
+  ({Map<String, ImportedSleepSample> samples, Map<String, String> names})
+  _sleepRows(Iterable<_Sample> rows) {
+    final samples = <String, ImportedSleepSample>{};
     final names = <String, String>{};
     for (final row in rows) {
       final stage = _stages[row.fields['stage']];
-      if (stage == null) continue;
-      samples.add(
-        ImportedSleepSample(
-          uuid: row.uuid,
-          source: row.source,
-          stage: stage,
-          start: row.start,
-          end: row.end,
-        ),
+      if (stage == null || stage == SleepStage.inBed) continue;
+      samples[row.uuid] = ImportedSleepSample(
+        uuid: row.uuid,
+        source: row.source,
+        stage: stage,
+        start: row.start,
+        end: row.end,
       );
       names[row.source] = row.name;
     }
-    final previews = previewSleep(samples);
-    names.removeWhere((source, _) => !previews.containsKey(source));
+    return (samples: samples, names: names);
+  }
+
+  SleepResult _sleepResult(
+    Iterable<SleepSession> sessions,
+    Map<String, String> names,
+  ) {
+    final items = List<SleepSession>.unmodifiable(sessions);
     return (
-      previews: previews,
-      sourceNames: Map<String, String>.unmodifiable(names),
+      sessions: items,
+      sourceNames: Map<String, String>.unmodifiable({
+        for (final item in items) item.source: names[item.source]!,
+      }),
     );
   }
 
@@ -114,7 +154,7 @@ class HealthAccess {
     });
     final selected = <String, ({ImportedWorkout workout, String name})>{};
     for (final row in _samples(data, HealthType.workouts, start, end)) {
-      final id = row.uuid.trim().toLowerCase();
+      final id = row.uuid;
       if (!ids.contains(id)) continue;
       selected[id] = (workout: _workout(row), name: row.name);
     }
@@ -199,7 +239,12 @@ class HealthAccess {
     );
   }
 
-  List<_Sample> _samples(Object? rows, HealthType type, int lower, int upper) {
+  List<_Sample> _samples(
+    Object? rows,
+    HealthType type, [
+    int? lower,
+    int? upper,
+  ]) {
     if (rows is! List<Object?>) throw PlatformException(code: 'failed');
 
     final samples = <_Sample>[];
@@ -220,25 +265,21 @@ class HealthAccess {
           name.trim().isEmpty ||
           start is! int ||
           end is! int ||
+          start < -8640000000000000 ||
           end <= start ||
           end > 8640000000000000) {
         throw PlatformException(code: 'failed');
       }
-      // Clip overlapping sleep samples. Workouts belong to their start date.
+      // A confirmed sleep group is read by UUID even after a time zone change.
       final sleep = type == HealthType.sleep;
-      if (start >= upper || (sleep ? end <= lower : start < lower)) continue;
+      if (upper != null && start >= upper) continue;
+      if (lower != null && (sleep ? end <= lower : start < lower)) continue;
       samples.add((
-        uuid: uuid,
+        uuid: uuid.trim().toLowerCase(),
         source: source.trim(),
         name: name.trim(),
-        start: DateTime.fromMillisecondsSinceEpoch(
-          start < lower ? lower : start,
-          isUtc: true,
-        ),
-        end: DateTime.fromMillisecondsSinceEpoch(
-          sleep && end > upper ? upper : end,
-          isUtc: true,
-        ),
+        start: DateTime.fromMillisecondsSinceEpoch(start, isUtc: true),
+        end: DateTime.fromMillisecondsSinceEpoch(end, isUtc: true),
         fields: row,
       ));
     }

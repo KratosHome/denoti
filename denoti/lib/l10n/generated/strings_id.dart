@@ -3900,7 +3900,7 @@ class StringsId extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Data tidur dimulai pukul 12 siang pada hari sebelumnya hingga pukul 12 siang pada tanggal yang dipilih.';
+      'Tidur malam dihitung pada tanggal Anda bangun. Tidur siang dapat ditambahkan secara terpisah.';
 
   @override
   String get healthOverlap =>
@@ -4013,4 +4013,59 @@ class StringsId extends Strings {
 
   @override
   String get healthReview => 'Tinjau latihan';
+
+  @override
+  String get healthNight => 'Tidur malam';
+
+  @override
+  String get healthNap => 'Tidur siang';
+
+  @override
+  String get healthReviewSleep => 'Tinjau tidur';
+
+  @override
+  String get healthSleepHint =>
+      'Hanya catatan yang sudah dikonfirmasi yang muncul di Tidur pada iPhone ini. Data tetap tersimpan di perangkat ini.';
+
+  @override
+  String get healthSleepManual =>
+      'Sudah ada entri manual. Anda dapat mempertahankannya atau menampilkan data tidur dari Apple Health secara terpisah. Durasi tidak dihitung dua kali.';
+
+  @override
+  String get healthSleepSeparate => 'Tampilkan terpisah';
+
+  @override
+  String get healthSleepOverlap =>
+      'Pilih satu sumber untuk setiap periode tidur.';
+
+  @override
+  String get healthSleepReplace =>
+      'Ganti sumber yang dipilih untuk periode tidur ini?';
+
+  @override
+  String get healthShowSleep => 'Tampilkan Tidur di Hariku';
+
+  @override
+  String get healthSleepMissing =>
+      'Beberapa catatan tidur tidak tersedia. Periksa catatan dan izin akses di Apple Health.';
+
+  @override
+  String get healthClearSleep => 'Hapus pilihan tidur';
+
+  @override
+  String get healthClearSleepDay => 'Hapus pilihan tidur hari yang dipilih';
+
+  @override
+  String get healthClearSleepHint =>
+      'Hapus pilihan tidur untuk jurnal ini di iPhone ini? Entri manual dan data Kesehatan tidak akan berubah.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Hapus pilihan tidur untuk hari yang dipilih? Entri manual dan data Kesehatan tidak akan berubah.';
+
+  @override
+  String get healthAsNap => 'Tandai sebagai tidur siang';
+
+  @override
+  String get healthAsNight => 'Tandai sebagai tidur malam';
 }

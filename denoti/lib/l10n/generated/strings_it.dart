@@ -3921,7 +3921,7 @@ class StringsIt extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Il sonno va da mezzogiorno del giorno precedente a mezzogiorno del giorno scelto.';
+      'Il sonno notturno viene conteggiato nel giorno del risveglio. Puoi aggiungere i sonnellini separatamente.';
 
   @override
   String get healthOverlap =>
@@ -4034,4 +4034,60 @@ class StringsIt extends Strings {
 
   @override
   String get healthReview => 'Rivedi allenamenti';
+
+  @override
+  String get healthNight => 'Sonno notturno';
+
+  @override
+  String get healthNap => 'Sonnellino';
+
+  @override
+  String get healthReviewSleep => 'Rivedi il sonno';
+
+  @override
+  String get healthSleepHint =>
+      'Su questo iPhone, in “Sonno” appaiono solo le registrazioni confermate. I dati restano sul dispositivo.';
+
+  @override
+  String get healthSleepManual =>
+      'C’è già una voce manuale. Puoi mantenerla o mostrare separatamente il sonno registrato dall’app Salute. Il tempo viene conteggiato una sola volta.';
+
+  @override
+  String get healthSleepSeparate => 'Mostra separatamente';
+
+  @override
+  String get healthSleepOverlap =>
+      'Scegli una sola fonte per ogni periodo di sonno.';
+
+  @override
+  String get healthSleepReplace =>
+      'Sostituire la fonte scelta per questo periodo di sonno?';
+
+  @override
+  String get healthShowSleep => 'Mostra “Sonno” in “La mia giornata”';
+
+  @override
+  String get healthSleepMissing =>
+      'Alcune registrazioni del sonno non sono disponibili. Controlla i dati e le autorizzazioni nell’app Salute.';
+
+  @override
+  String get healthClearSleep => 'Cancella le scelte sul sonno';
+
+  @override
+  String get healthClearSleepDay =>
+      'Cancella le scelte sul sonno di questa giornata';
+
+  @override
+  String get healthClearSleepHint =>
+      'Cancellare le scelte sul sonno per questo diario su questo iPhone? Le voci manuali e i dati di Salute resteranno invariati.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Cancellare le scelte sul sonno di questa giornata? Le voci manuali e i dati di Salute resteranno invariati.';
+
+  @override
+  String get healthAsNap => 'Segna come sonnellino';
+
+  @override
+  String get healthAsNight => 'Segna come sonno notturno';
 }

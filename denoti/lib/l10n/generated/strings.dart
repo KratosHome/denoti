@@ -7333,7 +7333,7 @@ abstract class Strings {
   /// No description provided for @healthSleepWindow.
   ///
   /// In en, this message translates to:
-  /// **'Sleep covers the period from noon the day before to noon on the selected day.'**
+  /// **'Nighttime sleep counts toward the day you wake up. You can add naps separately.'**
   String get healthSleepWindow;
 
   /// No description provided for @healthOverlap.
@@ -7545,6 +7545,102 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Review workouts'**
   String get healthReview;
+
+  /// No description provided for @healthNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Nighttime sleep'**
+  String get healthNight;
+
+  /// No description provided for @healthNap.
+  ///
+  /// In en, this message translates to:
+  /// **'Nap'**
+  String get healthNap;
+
+  /// No description provided for @healthReviewSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Review sleep'**
+  String get healthReviewSleep;
+
+  /// No description provided for @healthSleepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirmed records appear in Sleep on this iPhone. Your data stays on this device.'**
+  String get healthSleepHint;
+
+  /// No description provided for @healthSleepManual.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a manual entry. Keep it or show Apple Health sleep separately. The time won’t count twice.'**
+  String get healthSleepManual;
+
+  /// No description provided for @healthSleepSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Show separately'**
+  String get healthSleepSeparate;
+
+  /// No description provided for @healthSleepOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one source for each sleep period.'**
+  String get healthSleepOverlap;
+
+  /// No description provided for @healthSleepReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the selected source for this sleep period?'**
+  String get healthSleepReplace;
+
+  /// No description provided for @healthShowSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Sleep in My day'**
+  String get healthShowSleep;
+
+  /// No description provided for @healthSleepMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some sleep records are unavailable. Check your records and permissions in Apple Health.'**
+  String get healthSleepMissing;
+
+  /// No description provided for @healthClearSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sleep choices'**
+  String get healthClearSleep;
+
+  /// No description provided for @healthClearSleepDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sleep choices for this day'**
+  String get healthClearSleepDay;
+
+  /// No description provided for @healthClearSleepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sleep choices for this journal on this iPhone? Manual entries and Health data will stay unchanged.'**
+  String get healthClearSleepHint;
+
+  /// No description provided for @healthClearSleepDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sleep choices for this day? Manual entries and Health data will stay unchanged.'**
+  String get healthClearSleepDayHint;
+
+  /// No description provided for @healthAsNap.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as nap'**
+  String get healthAsNap;
+
+  /// No description provided for @healthAsNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as nighttime sleep'**
+  String get healthAsNight;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

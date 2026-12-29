@@ -3875,7 +3875,7 @@ class StringsUk extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Сон від полудня попереднього дня до полудня вибраного дня.';
+      'Нічний сон враховуємо за датою пробудження. Денний сон можна додати окремо.';
 
   @override
   String get healthOverlap =>
@@ -3988,4 +3988,59 @@ class StringsUk extends Strings {
 
   @override
   String get healthReview => 'Переглянути тренування';
+
+  @override
+  String get healthNight => 'Нічний сон';
+
+  @override
+  String get healthNap => 'Денний сон';
+
+  @override
+  String get healthReviewSleep => 'Переглянути сон';
+
+  @override
+  String get healthSleepHint =>
+      'У «Сні» на цьому iPhone з’являться лише підтверджені записи. Дані залишаються на пристрої.';
+
+  @override
+  String get healthSleepManual =>
+      'Уже є ручний запис. Можна залишити його або показати сон з Apple Health окремо. Час не додається двічі.';
+
+  @override
+  String get healthSleepSeparate => 'Показати окремо';
+
+  @override
+  String get healthSleepOverlap =>
+      'Для одного періоду сну вибери одне джерело.';
+
+  @override
+  String get healthSleepReplace =>
+      'Замінити вибране джерело для цього періоду сну?';
+
+  @override
+  String get healthShowSleep => 'Показати «Сон» у розділі «Мій день»';
+
+  @override
+  String get healthSleepMissing =>
+      'Деякі записи сну недоступні. Перевір записи та доступ у «Здоров’ї».';
+
+  @override
+  String get healthClearSleep => 'Скинути вибір сну';
+
+  @override
+  String get healthClearSleepDay => 'Скинути вибір сну за цей день';
+
+  @override
+  String get healthClearSleepHint =>
+      'Скинути вибір сну для цього щоденника на цьому iPhone? Ручні записи й дані в «Здоров’ї» залишаться без змін.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Скинути вибір сну за цей день? Ручні записи й дані в «Здоров’ї» залишаться без змін.';
+
+  @override
+  String get healthAsNap => 'Позначити як денний сон';
+
+  @override
+  String get healthAsNight => 'Позначити як нічний сон';
 }

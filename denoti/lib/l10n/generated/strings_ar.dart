@@ -3844,7 +3844,7 @@ class StringsAr extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'تشمل بيانات النوم الفترة من ظهر اليوم السابق للتاريخ المحدد حتى ظهر اليوم المحدد.';
+      'يُحسب النوم الليلي ضمن يوم الاستيقاظ. يمكنك إضافة القيلولة بشكل منفصل.';
 
   @override
   String get healthOverlap => 'تُستبعد التمارين المتداخلة من المجموع.';
@@ -3955,4 +3955,58 @@ class StringsAr extends Strings {
 
   @override
   String get healthReview => 'مراجعة التمارين';
+
+  @override
+  String get healthNight => 'النوم الليلي';
+
+  @override
+  String get healthNap => 'قيلولة';
+
+  @override
+  String get healthReviewSleep => 'مراجعة النوم';
+
+  @override
+  String get healthSleepHint =>
+      'لا تظهر في «النوم» على جهاز iPhone هذا إلا السجلات المؤكدة. تبقى بياناتك على الجهاز.';
+
+  @override
+  String get healthSleepManual =>
+      'لديك إدخال يدوي بالفعل. يمكنك الاحتفاظ به أو عرض بيانات النوم من «صحتي» بشكل منفصل. لن تُحسب المدة مرتين.';
+
+  @override
+  String get healthSleepSeparate => 'عرض بشكل منفصل';
+
+  @override
+  String get healthSleepOverlap => 'اختر مصدرًا واحدًا لكل فترة نوم.';
+
+  @override
+  String get healthSleepReplace =>
+      'هل تريد استبدال المصدر المحدد لفترة النوم هذه؟';
+
+  @override
+  String get healthShowSleep => 'إظهار «النوم» في «يومي»';
+
+  @override
+  String get healthSleepMissing =>
+      'بعض سجلات النوم غير متاحة. تحقق من السجلات والأذونات في تطبيق «صحتي».';
+
+  @override
+  String get healthClearSleep => 'مسح اختيارات النوم';
+
+  @override
+  String get healthClearSleepDay => 'مسح اختيارات النوم لهذا اليوم';
+
+  @override
+  String get healthClearSleepHint =>
+      'هل تريد مسح اختيارات النوم لهذه اليوميات على جهاز iPhone هذا؟ ستبقى الإدخالات اليدوية وبيانات تطبيق «صحتي» دون تغيير.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'هل تريد مسح اختيارات النوم لهذا اليوم؟ ستبقى الإدخالات اليدوية وبيانات تطبيق «صحتي» دون تغيير.';
+
+  @override
+  String get healthAsNap => 'تحديد كقيلولة';
+
+  @override
+  String get healthAsNight => 'تحديد كنوم ليلي';
 }

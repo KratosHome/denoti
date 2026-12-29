@@ -3874,7 +3874,7 @@ class StringsEn extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Sleep covers the period from noon the day before to noon on the selected day.';
+      'Nighttime sleep counts toward the day you wake up. You can add naps separately.';
 
   @override
   String get healthOverlap =>
@@ -3987,4 +3987,58 @@ class StringsEn extends Strings {
 
   @override
   String get healthReview => 'Review workouts';
+
+  @override
+  String get healthNight => 'Nighttime sleep';
+
+  @override
+  String get healthNap => 'Nap';
+
+  @override
+  String get healthReviewSleep => 'Review sleep';
+
+  @override
+  String get healthSleepHint =>
+      'Only confirmed records appear in Sleep on this iPhone. Your data stays on this device.';
+
+  @override
+  String get healthSleepManual =>
+      'You already have a manual entry. Keep it or show Apple Health sleep separately. The time won’t count twice.';
+
+  @override
+  String get healthSleepSeparate => 'Show separately';
+
+  @override
+  String get healthSleepOverlap => 'Choose one source for each sleep period.';
+
+  @override
+  String get healthSleepReplace =>
+      'Replace the selected source for this sleep period?';
+
+  @override
+  String get healthShowSleep => 'Show Sleep in My day';
+
+  @override
+  String get healthSleepMissing =>
+      'Some sleep records are unavailable. Check your records and permissions in Apple Health.';
+
+  @override
+  String get healthClearSleep => 'Clear sleep choices';
+
+  @override
+  String get healthClearSleepDay => 'Clear sleep choices for this day';
+
+  @override
+  String get healthClearSleepHint =>
+      'Clear sleep choices for this journal on this iPhone? Manual entries and Health data will stay unchanged.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Clear sleep choices for this day? Manual entries and Health data will stay unchanged.';
+
+  @override
+  String get healthAsNap => 'Mark as nap';
+
+  @override
+  String get healthAsNight => 'Mark as nighttime sleep';
 }

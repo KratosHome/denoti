@@ -50,15 +50,15 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
     if call.method == "isAvailable" { return result(Self.available) }
     let args = call.arguments as? [String: Any]
     let method = call.method
-    if ["readWorkoutChoices", "writeWorkoutChoices", "clearWorkoutChoices"].contains(method) {
+    if let command = HealthChoiceStore.Command(rawValue: method) {
       // Local choices must also be removable after HealthKit access is lost.
       Self.choicesQueue.async {
         do {
           let root = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-          let response = try WorkoutChoiceStore(directory: root).perform(method, args)
+          let response = try HealthChoiceStore(directory: root).perform(command, args)
           DispatchQueue.main.async { result(response) }
-        } catch WorkoutChoiceStore.Failure.invalidArguments {
+        } catch HealthChoiceStore.Failure.invalidArguments {
           DispatchQueue.main.async { result(Self.error("invalidArguments")) }
         } catch {
           DispatchQueue.main.async { result(Self.error("failed")) }
@@ -114,22 +114,31 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
 
   static func readPredicate(_ args: [String: Any]?) -> NSPredicate? {
     guard let args, let type = args["type"] as? String else { return nil }
-    if type == "sleep", args["ids"] == nil { return predicate(args, options: []) }
-    guard type == "workouts", let ids = args["ids"] as? [String], !ids.isEmpty,
-          let window = predicate(args, options: [.strictStartDate]) else { return nil }
+    if type == "sleep", args["ids"] == nil {
+      // Group complete nights and naps before filtering by local wake date.
+      guard args.count == 3 else { return nil }
+      return predicate(args, options: [], maxHours: 76)
+    }
+    guard let ids = args["ids"] as? [String], !ids.isEmpty else { return nil }
     var uuids = Set<UUID>()
     for id in ids {
-      guard let uuid = WorkoutChoiceStore.uuid(id) else { return nil }
+      guard let uuid = HealthChoiceStore.uuid(id) else { return nil }
       uuids.insert(uuid)
     }
+    if type == "sleep" {
+      // A previously chosen session stays on its original day when travelling.
+      guard args.count == 2, uuids.count == ids.count else { return nil }
+      return HKQuery.predicateForObjects(with: uuids)
+    }
+    guard type == "workouts", let window = predicate(args, options: [.strictStartDate]) else { return nil }
     return NSCompoundPredicate(andPredicateWithSubpredicates: [
       window, HKQuery.predicateForObjects(with: uuids),
     ])
   }
 
-  static func predicate(_ args: [String: Any]?, options: HKQueryOptions) -> NSPredicate? {
+  static func predicate(_ args: [String: Any]?, options: HKQueryOptions, maxHours: Double = 26) -> NSPredicate? {
     guard let start = args?["startMs"] as? Int64, let end = args?["endMs"] as? Int64,
-          start < end, Double(end) - Double(start) <= 26 * 3_600_000 else { return nil }
+          start < end, Double(end) - Double(start) <= maxHours * 3_600_000 else { return nil }
     return HKQuery.predicateForSamples(
       withStart: Date(timeIntervalSince1970: Double(start) / 1000),
       end: Date(timeIntervalSince1970: Double(end) / 1000), options: options)
@@ -276,8 +285,20 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
 }
 
 /// Device-only decisions, serialized on HealthAccess.choicesQueue. No samples or totals.
-struct WorkoutChoiceStore {
+struct HealthChoiceStore {
   enum Failure: Error { case invalidArguments, invalidStorage }
+
+  enum Command: String {
+    case readWorkoutChoices, writeWorkoutChoices, clearWorkoutChoices
+    case readSleepChoices, writeSleepChoices, clearSleepChoices
+
+    var isSleep: Bool {
+      switch self {
+      case .readSleepChoices, .writeSleepChoices, .clearSleepChoices: return true
+      case .readWorkoutChoices, .writeWorkoutChoices, .clearWorkoutChoices: return false
+      }
+    }
+  }
 
   let directory: URL
 
@@ -287,13 +308,14 @@ struct WorkoutChoiceStore {
     return id
   }
 
-  func perform(_ method: String, _ args: [String: Any]?) throws -> [String: String]? {
+  func perform(_ command: Command, _ args: [String: Any]?) throws -> [String: String]? {
     guard let args, let scope = args["scope"] as? String, scope.utf8.count == 64,
           scope.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
     else { throw Failure.invalidArguments }
-    let root = directory.appendingPathComponent("WorkoutChoices", isDirectory: true)
+    let root = directory.appendingPathComponent(
+      command.isSleep ? "SleepChoices" : "WorkoutChoices", isDirectory: true)
     let folder = root.appendingPathComponent(scope, isDirectory: true)
-    if method == "clearWorkoutChoices" {
+    if command == .clearWorkoutChoices || command == .clearSleepChoices {
       guard args.count == 1 else { throw Failure.invalidArguments }
       if try exists(root, .typeDirectory), try exists(folder, .typeDirectory) {
         try FileManager.default.removeItem(at: folder)
@@ -311,14 +333,15 @@ struct WorkoutChoiceStore {
     let file = folder.appendingPathComponent(day + ".plist")
     let present = try exists(root, .typeDirectory) && exists(folder, .typeDirectory)
       && exists(file, .typeRegular)
-    if method == "readWorkoutChoices", args.count == 2 {
+    if command == .readWorkoutChoices || command == .readSleepChoices {
+      guard args.count == 2 else { throw Failure.invalidArguments }
       guard present else { return [:] }
       let stored = try PropertyListDecoder().decode([String: String].self, from: Data(contentsOf: file))
-      guard let choices = validated(stored) else { throw Failure.invalidStorage }
+      guard let choices = validated(stored, sleep: command.isSleep) else { throw Failure.invalidStorage }
       return choices
     }
-    guard method == "writeWorkoutChoices", args.count == 3,
-          let raw = args["choices"] as? [String: String], let choices = validated(raw)
+    guard args.count == 3, let raw = args["choices"] as? [String: String],
+          let choices = validated(raw, sleep: command.isSleep)
     else { throw Failure.invalidArguments }
     if choices.isEmpty {
       if present { try FileManager.default.removeItem(at: file) }
@@ -343,7 +366,21 @@ struct WorkoutChoiceStore {
     return nil
   }
 
-  private func validated(_ choices: [String: String]) -> [String: String]? {
+  private func validated(_ choices: [String: String], sleep: Bool) -> [String: String]? {
+    if sleep {
+      // Exactly one canonical key for a session, independent of sample order.
+      for (key, value) in choices {
+        guard !key.isEmpty, value == "night" || value == "nap" || value == "skipped"
+        else { return nil }
+        var previous = ""
+        for part in key.split(separator: ",", omittingEmptySubsequences: false) {
+          let text = String(part)
+          guard text > previous, Self.uuid(text)?.uuidString.lowercased() == text else { return nil }
+          previous = text
+        }
+      }
+      return choices
+    }
     var normalized = [String: String]()
     for (key, value) in choices {
       guard let id = Self.uuid(key)?.uuidString.lowercased(), normalized[id] == nil,

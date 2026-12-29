@@ -3924,7 +3924,7 @@ class StringsFr extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Le sommeil est affiché de midi la veille à midi le jour choisi.';
+      'Le sommeil nocturne est rattaché au jour du réveil. Vous pouvez ajouter les siestes séparément.';
 
   @override
   String get healthOverlap =>
@@ -4038,4 +4038,60 @@ class StringsFr extends Strings {
 
   @override
   String get healthReview => 'Vérifier les entraînements';
+
+  @override
+  String get healthNight => 'Sommeil nocturne';
+
+  @override
+  String get healthNap => 'Sieste';
+
+  @override
+  String get healthReviewSleep => 'Vérifier le sommeil';
+
+  @override
+  String get healthSleepHint =>
+      'Seuls les relevés confirmés apparaissent dans « Sommeil » sur cet iPhone. Vos données restent sur cet appareil.';
+
+  @override
+  String get healthSleepManual =>
+      'Une saisie manuelle existe déjà. Vous pouvez la conserver ou afficher les données de sommeil de l’app Santé séparément. La durée ne sera comptée qu’une fois.';
+
+  @override
+  String get healthSleepSeparate => 'Afficher séparément';
+
+  @override
+  String get healthSleepOverlap =>
+      'Choisissez une seule source par période de sommeil.';
+
+  @override
+  String get healthSleepReplace =>
+      'Remplacer la source choisie pour cette période de sommeil ?';
+
+  @override
+  String get healthShowSleep => 'Afficher « Sommeil » dans « Ma journée »';
+
+  @override
+  String get healthSleepMissing =>
+      'Certains relevés de sommeil sont indisponibles. Vérifiez vos données et vos autorisations dans l’app Santé.';
+
+  @override
+  String get healthClearSleep => 'Effacer les choix de sommeil';
+
+  @override
+  String get healthClearSleepDay =>
+      'Effacer les choix de sommeil de cette journée';
+
+  @override
+  String get healthClearSleepHint =>
+      'Effacer les choix de sommeil de ce journal sur cet iPhone ? Les saisies manuelles et les données de Santé resteront inchangées.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Effacer les choix de sommeil de cette journée ? Les saisies manuelles et les données de Santé resteront inchangées.';
+
+  @override
+  String get healthAsNap => 'Marquer comme sieste';
+
+  @override
+  String get healthAsNight => 'Marquer comme sommeil nocturne';
 }

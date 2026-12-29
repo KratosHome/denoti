@@ -1,8 +1,5 @@
-import 'dart:convert';
-
-import 'package:cryptography/cryptography.dart' show Sha256;
-
 import '../data/journal_store.dart';
+import 'health_choice_journal.dart';
 import 'health_access.dart';
 import 'workout_import.dart';
 
@@ -53,36 +50,12 @@ final class WorkoutChoices {
   }
 }
 
-final class WorkoutJournal {
-  const WorkoutJournal(this.store, this.profile);
-
-  final JournalStore store;
-  final String profile;
-  static const _readTimeout = Duration(seconds: 15);
-
-  Future<String?> _scope({bool create = false}) async {
-    final generation = store.localJournalGeneration(create: create);
-    if (generation == null) return null;
-    final digest = await Sha256().hash(
-      utf8.encode('denoti.workouts.v1/$generation/$profile'),
-    );
-    return digest.bytes
-        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-        .join();
-  }
-
-  String _day(DateTime day) => day.toIso8601String().split('T').first;
+final class WorkoutJournal extends HealthChoiceJournal {
+  const WorkoutJournal(JournalStore store, String profile)
+    : super(store, profile, HealthType.workouts);
 
   Future<WorkoutChoices> read(DateTime day) async {
-    final scope = await _scope();
-    if (scope == null) return WorkoutChoices();
-    final raw = await HealthAccess.channel
-        .invokeMapMethod<String, String>('readWorkoutChoices', {
-          'scope': scope,
-          'day': _day(day),
-        })
-        .timeout(_readTimeout);
-    if (raw == null) throw const FormatException();
+    final raw = await readValues(day);
     return WorkoutChoices(
       raw.map(
         (id, value) =>
@@ -91,24 +64,10 @@ final class WorkoutJournal {
     );
   }
 
-  Future<void> save(DateTime day, WorkoutChoices choices) async {
-    final scope = await _scope(create: choices.entries.isNotEmpty);
-    if (scope == null && choices.entries.isEmpty) return;
-    if (scope == null) throw StateError('Journal unavailable');
-    await HealthAccess.channel.invokeMethod<void>('writeWorkoutChoices', {
-      'scope': scope,
-      'day': _day(day),
-      'choices': choices.entries.map((id, choice) => MapEntry(id, choice.name)),
-    });
-  }
-
-  Future<void> clear() async {
-    final scope = await _scope();
-    if (scope == null) return;
-    await HealthAccess.channel.invokeMethod<void>('clearWorkoutChoices', {
-      'scope': scope,
-    });
-  }
+  Future<void> save(DateTime day, WorkoutChoices choices) => writeValues(
+    day,
+    choices.entries.map((id, choice) => MapEntry(id, choice.name)),
+  );
 
   /// An empty HealthKit reply cannot distinguish revoked access from deletion.
   /// Keep the choices until the user explicitly clears them.
@@ -120,7 +79,7 @@ final class WorkoutJournal {
     if (ids.isEmpty || isCurrent?.call() == false) return null;
     final result = await const HealthAccess()
         .readSelectedWorkouts(day, ids)
-        .timeout(_readTimeout);
+        .timeout(HealthChoiceJournal.readTimeout);
     if (isCurrent?.call() == false) return null;
     final preview = result?.preview;
     final count = preview == null

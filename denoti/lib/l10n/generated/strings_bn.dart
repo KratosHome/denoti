@@ -3873,7 +3873,7 @@ class StringsBn extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'বেছে নেওয়া তারিখের আগের দিন দুপুর ১২টা থেকে ওই তারিখের দুপুর ১২টা পর্যন্ত ঘুমের তথ্য দেখানো হয়।';
+      'রাতের ঘুমের হিসাব রাখা হয় ঘুম ভাঙার তারিখ অনুযায়ী। দিনের ঘুম আলাদা করে যোগ করতে পারেন।';
 
   @override
   String get healthOverlap =>
@@ -3986,4 +3986,58 @@ class StringsBn extends Strings {
 
   @override
   String get healthReview => 'ব্যায়ামগুলো পর্যালোচনা করুন';
+
+  @override
+  String get healthNight => 'রাতের ঘুম';
+
+  @override
+  String get healthNap => 'দিনের ঘুম';
+
+  @override
+  String get healthReviewSleep => 'ঘুমের রেকর্ড দেখুন';
+
+  @override
+  String get healthSleepHint =>
+      'এই iPhone-এ ‘ঘুম’ বিভাগে শুধু নিশ্চিত করা রেকর্ডগুলো দেখা যায়। তথ্য এই ডিভাইসেই থাকে।';
+
+  @override
+  String get healthSleepManual =>
+      'হাতে লেখা একটি এন্ট্রি আছে। সেটি রাখতে পারেন অথবা Apple Health-এর ঘুমের রেকর্ড আলাদা করে দেখতে পারেন। সময় দুবার গণনা করা হবে না।';
+
+  @override
+  String get healthSleepSeparate => 'আলাদা করে দেখান';
+
+  @override
+  String get healthSleepOverlap =>
+      'প্রতিবারের ঘুমের জন্য একটি মাত্র উৎস বেছে নিন।';
+
+  @override
+  String get healthSleepReplace => 'এই ঘুমের জন্য বেছে নেওয়া উৎসটি বদলাবেন?';
+
+  @override
+  String get healthShowSleep => '‘আমার দিন’-এ ‘ঘুম’ দেখান';
+
+  @override
+  String get healthSleepMissing =>
+      'ঘুমের কিছু রেকর্ড পাওয়া যাচ্ছে না। Apple Health-এ রেকর্ড ও অনুমতি পরীক্ষা করুন।';
+
+  @override
+  String get healthClearSleep => 'ঘুমের পছন্দ মুছুন';
+
+  @override
+  String get healthClearSleepDay => 'এই দিনের ঘুমের পছন্দ মুছুন';
+
+  @override
+  String get healthClearSleepHint =>
+      'এই iPhone-এ এই ডায়েরির জন্য ঘুমের পছন্দ মুছবেন? হাতে লেখা এন্ট্রি ও Health-এর তথ্য অপরিবর্তিত থাকবে।';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'এই দিনের ঘুমের পছন্দ মুছবেন? হাতে লেখা এন্ট্রি ও Health-এর তথ্য অপরিবর্তিত থাকবে।';
+
+  @override
+  String get healthAsNap => 'দিনের ঘুম হিসেবে চিহ্নিত করুন';
+
+  @override
+  String get healthAsNight => 'রাতের ঘুম হিসেবে চিহ্নিত করুন';
 }

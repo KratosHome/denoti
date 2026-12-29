@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
 import '../health/health_access.dart';
+import '../health/sleep_import.dart';
+import '../health/sleep_journal.dart';
 import '../health/workout_import.dart';
 import '../health/workout_journal.dart';
 import '../l10n/generated/strings.dart';
@@ -31,6 +33,8 @@ import 'timer_activity.dart';
 import 'tracker_settings.dart';
 
 part 'health_settings.dart';
+part 'health_day.dart';
+part 'sleep_review.dart';
 part 'sport_workouts.dart';
 
 TextStyle _rowTitle(BuildContext context) => TextStyle(

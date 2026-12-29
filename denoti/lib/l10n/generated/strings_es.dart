@@ -3923,7 +3923,7 @@ class StringsEs extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Se muestra el sueño desde el mediodía anterior hasta el mediodía del día seleccionado.';
+      'El sueño nocturno cuenta para el día en que te despiertas. Puedes añadir las siestas por separado.';
 
   @override
   String get healthOverlap =>
@@ -4037,4 +4037,59 @@ class StringsEs extends Strings {
 
   @override
   String get healthReview => 'Revisar entrenamientos';
+
+  @override
+  String get healthNight => 'Sueño nocturno';
+
+  @override
+  String get healthNap => 'Siesta';
+
+  @override
+  String get healthReviewSleep => 'Revisar sueño';
+
+  @override
+  String get healthSleepHint =>
+      'En «Sueño» solo aparecen los registros confirmados en este iPhone. Los datos se quedan en el dispositivo.';
+
+  @override
+  String get healthSleepManual =>
+      'Ya hay un registro manual. Puedes conservarlo o mostrar el sueño de Apple Health por separado. El tiempo solo se contará una vez.';
+
+  @override
+  String get healthSleepSeparate => 'Mostrar por separado';
+
+  @override
+  String get healthSleepOverlap =>
+      'Elige una fuente para cada periodo de sueño.';
+
+  @override
+  String get healthSleepReplace =>
+      '¿Cambiar la fuente seleccionada para este periodo de sueño?';
+
+  @override
+  String get healthShowSleep => 'Mostrar «Sueño» en «Mi día»';
+
+  @override
+  String get healthSleepMissing =>
+      'Algunos registros de sueño no están disponibles. Revisa los registros y los permisos en la app Salud.';
+
+  @override
+  String get healthClearSleep => 'Borrar selección de sueño';
+
+  @override
+  String get healthClearSleepDay => 'Borrar selección de sueño de este día';
+
+  @override
+  String get healthClearSleepHint =>
+      '¿Borrar la selección de sueño de este diario en este iPhone? Los registros manuales y los datos de Salud no cambiarán.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      '¿Borrar la selección de sueño de este día? Los registros manuales y los datos de Salud no cambiarán.';
+
+  @override
+  String get healthAsNap => 'Marcar como siesta';
+
+  @override
+  String get healthAsNight => 'Marcar como sueño nocturno';
 }

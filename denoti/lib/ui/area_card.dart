@@ -220,14 +220,14 @@ class AreaCard extends StatefulWidget {
     this.notes,
     this.store,
     this.tasks,
-    this.sportWorkouts,
+    this.healthRecords,
     this.initialWork,
   });
 
   final JournalStore? store;
   final DayWorkSnapshot? initialWork;
   final Widget? tasks;
-  final Widget? sportWorkouts;
+  final Widget? healthRecords;
   final Area area;
   final DateTime day;
   final AreaEntry entry;
@@ -509,7 +509,7 @@ class _AreaCardState extends State<AreaCard> {
             notes: widget.notes,
             onChanged: _change,
           ),
-          ?widget.sportWorkouts,
+          ?widget.healthRecords,
           ?widget.tasks,
         ],
       ),

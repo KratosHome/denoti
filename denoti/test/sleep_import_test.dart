@@ -82,6 +82,137 @@ void main() {
     expect(preview.duration, const Duration(hours: 7));
   });
 
+  group('sleep sessions', () {
+    final day = DateTime(2026, 12, 29);
+    DateTime at(int minutes) => DateTime(2026, 12, 29, 0, minutes);
+    ImportedSleepSample local(
+      String id,
+      int start,
+      int end, {
+      SleepStage stage = SleepStage.asleepUnspecified,
+      String source = 'watch',
+    }) => ImportedSleepSample(
+      uuid: id,
+      source: source,
+      stage: stage,
+      start: at(start),
+      end: at(end),
+    );
+
+    test('one night and an afternoon nap belong to the local wake day', () {
+      final rows = [
+        local('bed', -65, 480, stage: SleepStage.inBed),
+        local('all', -30, 450),
+        local('Deep', -30, 150, stage: SleepStage.asleepDeep),
+        local('REM', 150, 450, stage: SleepStage.asleepREM),
+        local('awake', 140, 160, stage: SleepStage.awake),
+        local('nap', 810, 842),
+        local('later', 1380, 1830),
+      ];
+      final sessions = sleepSessions([...rows.reversed, ...rows], day);
+      expect(sessions, hasLength(2));
+      final rest = sessions.first;
+      expect(rest.start, at(-30).toUtc());
+      expect(rest.end, at(450).toUtc());
+      expect(rest.duration, const Duration(hours: 7, minutes: 40));
+      expect(rest.kind, SleepKind.night);
+      expect(rest.ids, {'deep', 'rem', 'all', 'awake'});
+      expect(rest.key, 'all,awake,deep,rem');
+      expect(sessions.last.kind, SleepKind.nap);
+      expect(sessions.last.duration, const Duration(minutes: 32));
+      expect(sleepSessions(rows, at(-1)), isEmpty);
+      expect(sleepSessions(rows, at(1440)).single.key, 'later');
+    });
+
+    test('short wake gaps join phases without inflating duration', () {
+      final sessions = sleepSessions([
+        local('a', 150, 180),
+        local('gap', 180, 240, stage: SleepStage.awake),
+        local('b', 240, 300),
+        local('c', 300, 340),
+        local('long', 340, 401, stage: SleepStage.awake),
+        local('d', 401, 440),
+      ], day);
+      expect(sessions, hasLength(2));
+      expect(sessions.first.kind, SleepKind.night);
+      expect(sessions.first.key, 'a,b,c,gap');
+      expect(sessions.first.duration, const Duration(minutes: 130));
+      expect(sessions.last.key, 'd');
+      expect(sessions.last.kind, SleepKind.nap);
+      expect(sessions.last.duration, const Duration(minutes: 39));
+    });
+
+    test('effective wake date includes an exact midnight boundary', () {
+      final rows = [
+        local('late', -120, 5),
+        local('awake', 0, 5, stage: SleepStage.awake),
+      ];
+      expect(sleepSessions(rows, at(-1)), isEmpty);
+      final midnight = sleepSessions(rows, day).single;
+      expect(midnight.end, day.toUtc());
+      expect(midnight.duration, const Duration(hours: 2));
+      expect(midnight.kind, SleepKind.night);
+      rows.add(local('AWAKE', -1, 5, stage: SleepStage.awake));
+      expect(sleepSessions(rows, day), isEmpty);
+      expect(sleepSessions(rows, at(-1)).single.end, at(-1).toUtc());
+    });
+
+    test('independent sources overlap only on positive time spans', () {
+      final rows = [
+        local('a', -90, 480),
+        local('b', -90, 475, source: 'garmin'),
+        local('c', 480, 540, source: 'third'),
+        local('d', 480, 540, source: 'empty'),
+        local('wake', 470, 600, source: 'empty', stage: SleepStage.awake),
+      ];
+      final sessions = sleepSessions(rows, day);
+      expect(sessions.map((s) => s.source), ['garmin', 'watch', 'third']);
+      expect(sessions.first.overlaps(sessions[1]), isTrue);
+      expect(sessions[1].overlaps(sessions.last), isFalse);
+      expect(sessions.last.overlaps(sessions[1]), isFalse);
+      final changed = sessions.last.withKind(SleepKind.night);
+      expect(changed.key, sessions.last.key);
+      expect(changed.duration, sessions.last.duration);
+      expect(changed.kind, SleepKind.night);
+      expect(sessions.last.kind, SleepKind.nap);
+    });
+
+    test(
+      'restoring across DST keeps elapsed time and saved classification',
+      () {
+        final dst = ImportedSleepSample(
+          uuid: 'dst',
+          source: 'watch',
+          stage: SleepStage.asleepUnspecified,
+          start: DateTime.parse('2026-10-24T23:30:00+03:00'),
+          end: DateTime.parse('2026-10-25T07:30:00+02:00'),
+        );
+        final restored = restoreSleepSession([dst, dst], SleepKind.nap)!;
+        expect(restored.duration, const Duration(hours: 9));
+        expect(restored.kind, SleepKind.nap);
+        expect(restored.key, 'dst');
+      },
+    );
+
+    test('restoring requires exactly one consistent group of records', () {
+      final core = local('core', -60, 420, stage: SleepStage.asleepCore);
+      final wake = local('wake', 30, 45, stage: SleepStage.awake);
+      final session = restoreSleepSession([core, wake], SleepKind.night)!;
+      expect(session.duration, const Duration(minutes: 465));
+      expect(session.key, 'core,wake');
+      expect(restoreSleepSession([], SleepKind.night), isNull);
+      expect(restoreSleepSession([wake], SleepKind.night), isNull);
+      for (final extra in [
+        local('other', 0, 360, source: 'garmin'),
+        local('nap', 720, 750),
+        local('bed', -60, 420, stage: SleepStage.inBed),
+        local('unrelated', 720, 750, stage: SleepStage.awake),
+      ]) {
+        expect(restoreSleepSession([core, extra], SleepKind.night), isNull);
+      }
+    });
+  });
+
   test('invalid samples are rejected', () {
     expect(() => sample('', SleepStage.asleepCore, 0, 1), throwsArgumentError);
     expect(() => sample('a', SleepStage.asleepCore, 1, 1), throwsArgumentError);

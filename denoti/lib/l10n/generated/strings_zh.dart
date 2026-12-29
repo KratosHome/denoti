@@ -3690,7 +3690,7 @@ class StringsZh extends Strings {
   String get healthCancelled => '请求已取消。';
 
   @override
-  String get healthSleepWindow => '睡眠数据涵盖所选日期前一天中午至所选日期中午的时段。';
+  String get healthSleepWindow => '夜间睡眠按醒来的日期记录。午睡可单独添加。';
 
   @override
   String get healthOverlap => '时间重叠的体能训练不计入总时长。';
@@ -3797,4 +3797,53 @@ class StringsZh extends Strings {
 
   @override
   String get healthReview => '查看训练';
+
+  @override
+  String get healthNight => '夜间睡眠';
+
+  @override
+  String get healthNap => '午睡';
+
+  @override
+  String get healthReviewSleep => '查看睡眠';
+
+  @override
+  String get healthSleepHint => '此 iPhone 的“睡眠”中只显示已确认的记录。数据仅保存在此设备上。';
+
+  @override
+  String get healthSleepManual => '已有手动记录。你可以保留它，也可以单独显示“健康”中的睡眠记录。睡眠时长不会重复计算。';
+
+  @override
+  String get healthSleepSeparate => '单独显示';
+
+  @override
+  String get healthSleepOverlap => '每段睡眠请选择一个数据来源。';
+
+  @override
+  String get healthSleepReplace => '要更换这段睡眠的数据来源吗？';
+
+  @override
+  String get healthShowSleep => '在“我的一天”中显示“睡眠”';
+
+  @override
+  String get healthSleepMissing => '部分睡眠记录不可用。请在“健康”中检查记录和访问权限。';
+
+  @override
+  String get healthClearSleep => '清除睡眠选择';
+
+  @override
+  String get healthClearSleepDay => '清除当天的睡眠选择';
+
+  @override
+  String get healthClearSleepHint =>
+      '要清除此 iPhone 上这本日记的睡眠选择吗？手动记录和“健康”中的数据将保持不变。';
+
+  @override
+  String get healthClearSleepDayHint => '要清除当天的睡眠选择吗？手动记录和“健康”中的数据将保持不变。';
+
+  @override
+  String get healthAsNap => '标记为午睡';
+
+  @override
+  String get healthAsNight => '标记为夜间睡眠';
 }

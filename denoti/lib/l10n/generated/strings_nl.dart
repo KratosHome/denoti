@@ -3920,7 +3920,7 @@ class StringsNl extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Slaap van 12.00 uur de vorige dag tot 12.00 uur op de gekozen dag.';
+      'Je nachtrust telt mee voor de dag waarop je wakker wordt. Dutjes kun je apart toevoegen.';
 
   @override
   String get healthOverlap =>
@@ -4033,4 +4033,58 @@ class StringsNl extends Strings {
 
   @override
   String get healthReview => 'Trainingen beoordelen';
+
+  @override
+  String get healthNight => 'Nachtrust';
+
+  @override
+  String get healthNap => 'Dutje';
+
+  @override
+  String get healthReviewSleep => 'Slaap bekijken';
+
+  @override
+  String get healthSleepHint =>
+      'Op deze iPhone zie je in ‘Slaap’ alleen bevestigde registraties. Je gegevens blijven op dit apparaat.';
+
+  @override
+  String get healthSleepManual =>
+      'Er is al een handmatige invoer. Je kunt die behouden of je slaapgegevens uit Apple Health apart tonen. De tijd telt maar één keer mee.';
+
+  @override
+  String get healthSleepSeparate => 'Apart tonen';
+
+  @override
+  String get healthSleepOverlap => 'Kies één bron per slaapperiode.';
+
+  @override
+  String get healthSleepReplace =>
+      'De gekozen bron voor deze slaapperiode vervangen?';
+
+  @override
+  String get healthShowSleep => 'Toon ‘Slaap’ in ‘Mijn dag’';
+
+  @override
+  String get healthSleepMissing =>
+      'Sommige slaapgegevens zijn niet beschikbaar. Controleer je gegevens en toegangsrechten in de app Gezondheid.';
+
+  @override
+  String get healthClearSleep => 'Slaapkeuzes wissen';
+
+  @override
+  String get healthClearSleepDay => 'Slaapkeuzes voor deze dag wissen';
+
+  @override
+  String get healthClearSleepHint =>
+      'De slaapkeuzes voor dit dagboek op deze iPhone wissen? Handmatige invoer en gegevens in Gezondheid blijven ongewijzigd.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'De slaapkeuzes voor deze dag wissen? Handmatige invoer en gegevens in Gezondheid blijven ongewijzigd.';
+
+  @override
+  String get healthAsNap => 'Markeer als dutje';
+
+  @override
+  String get healthAsNight => 'Markeer als nachtrust';
 }

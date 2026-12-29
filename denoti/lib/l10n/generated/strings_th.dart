@@ -3851,7 +3851,7 @@ class StringsTh extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'แสดงข้อมูลการนอนหลับตั้งแต่เที่ยงวันก่อนวันที่เลือกจนถึงเที่ยงของวันที่เลือก';
+      'ระบบนับการนอนตอนกลางคืนตามวันที่ตื่น คุณเพิ่มการงีบระหว่างวันแยกได้';
 
   @override
   String get healthOverlap =>
@@ -3963,4 +3963,58 @@ class StringsTh extends Strings {
 
   @override
   String get healthReview => 'ตรวจสอบการออกกำลังกาย';
+
+  @override
+  String get healthNight => 'การนอนตอนกลางคืน';
+
+  @override
+  String get healthNap => 'การงีบระหว่างวัน';
+
+  @override
+  String get healthReviewSleep => 'ตรวจสอบการนอน';
+
+  @override
+  String get healthSleepHint =>
+      'ใน iPhone เครื่องนี้ “การนอน” จะแสดงเฉพาะรายการที่ยืนยันแล้ว ข้อมูลจะอยู่ในอุปกรณ์เครื่องนี้เท่านั้น';
+
+  @override
+  String get healthSleepManual =>
+      'มีรายการที่ป้อนเองอยู่แล้ว คุณเก็บรายการนั้นไว้หรือแสดงการนอนจากแอปสุขภาพแยกได้ ระบบจะไม่นับเวลาซ้ำ';
+
+  @override
+  String get healthSleepSeparate => 'แสดงแยกกัน';
+
+  @override
+  String get healthSleepOverlap => 'เลือกแหล่งข้อมูลเดียวสำหรับการนอนแต่ละช่วง';
+
+  @override
+  String get healthSleepReplace =>
+      'เปลี่ยนแหล่งข้อมูลที่เลือกไว้สำหรับการนอนช่วงนี้ไหม';
+
+  @override
+  String get healthShowSleep => 'แสดง “การนอน” ใน “วันของฉัน”';
+
+  @override
+  String get healthSleepMissing =>
+      'บันทึกการนอนบางรายการไม่พร้อมใช้งาน ตรวจสอบบันทึกและสิทธิ์การเข้าถึงในแอปสุขภาพ';
+
+  @override
+  String get healthClearSleep => 'ล้างตัวเลือกการนอน';
+
+  @override
+  String get healthClearSleepDay => 'ล้างตัวเลือกการนอนของวันที่เลือก';
+
+  @override
+  String get healthClearSleepHint =>
+      'ล้างตัวเลือกการนอนของบันทึกประจำวันนี้บน iPhone เครื่องนี้ไหม รายการที่ป้อนเองและข้อมูลในแอปสุขภาพจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'ล้างตัวเลือกการนอนของวันที่เลือกไหม รายการที่ป้อนเองและข้อมูลในแอปสุขภาพจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthAsNap => 'ระบุว่าเป็นการงีบระหว่างวัน';
+
+  @override
+  String get healthAsNight => 'ระบุว่าเป็นการนอนตอนกลางคืน';
 }

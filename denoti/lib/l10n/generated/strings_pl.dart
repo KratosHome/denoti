@@ -3899,7 +3899,7 @@ class StringsPl extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Sen od południa poprzedniego dnia do południa wybranego dnia.';
+      'Sen nocny przypisujemy do dnia pobudki. Drzemki możesz dodawać osobno.';
 
   @override
   String get healthOverlap =>
@@ -4012,4 +4012,59 @@ class StringsPl extends Strings {
 
   @override
   String get healthReview => 'Przejrzyj treningi';
+
+  @override
+  String get healthNight => 'Sen nocny';
+
+  @override
+  String get healthNap => 'Drzemka';
+
+  @override
+  String get healthReviewSleep => 'Przejrzyj sen';
+
+  @override
+  String get healthSleepHint =>
+      'W sekcji „Sen” na tym iPhonie widać tylko potwierdzone wpisy. Dane pozostają na urządzeniu.';
+
+  @override
+  String get healthSleepManual =>
+      'Masz już ręczny wpis. Możesz go zachować lub osobno wyświetlić sen z aplikacji Zdrowie. Czas nie będzie liczony podwójnie.';
+
+  @override
+  String get healthSleepSeparate => 'Pokaż osobno';
+
+  @override
+  String get healthSleepOverlap =>
+      'Wybierz jedno źródło dla każdego okresu snu.';
+
+  @override
+  String get healthSleepReplace =>
+      'Zastąpić wybrane źródło dla tego okresu snu?';
+
+  @override
+  String get healthShowSleep => 'Pokaż „Sen” w sekcji „Mój dzień”';
+
+  @override
+  String get healthSleepMissing =>
+      'Niektóre wpisy o śnie są niedostępne. Sprawdź wpisy i uprawnienia w aplikacji Zdrowie.';
+
+  @override
+  String get healthClearSleep => 'Wyczyść wybór snu';
+
+  @override
+  String get healthClearSleepDay => 'Wyczyść wybór snu z tego dnia';
+
+  @override
+  String get healthClearSleepHint =>
+      'Wyczyścić wybór snu dla tego dziennika na tym iPhonie? Ręczne wpisy i dane w aplikacji Zdrowie pozostaną bez zmian.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Wyczyścić wybór snu z tego dnia? Ręczne wpisy i dane w aplikacji Zdrowie pozostaną bez zmian.';
+
+  @override
+  String get healthAsNap => 'Oznacz jako drzemkę';
+
+  @override
+  String get healthAsNight => 'Oznacz jako sen nocny';
 }

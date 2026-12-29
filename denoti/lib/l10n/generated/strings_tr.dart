@@ -3871,7 +3871,7 @@ class StringsTr extends Strings {
 
   @override
   String get healthSleepWindow =>
-      'Uyku, bir önceki günün öğle saatinden seçilen günün öğle saatine kadar gösterilir.';
+      'Gece uykusu uyandığın güne kaydedilir. Gündüz uykusunu ayrı ekleyebilirsin.';
 
   @override
   String get healthOverlap =>
@@ -3984,4 +3984,58 @@ class StringsTr extends Strings {
 
   @override
   String get healthReview => 'Antrenmanları gözden geçir';
+
+  @override
+  String get healthNight => 'Gece uykusu';
+
+  @override
+  String get healthNap => 'Gündüz uykusu';
+
+  @override
+  String get healthReviewSleep => 'Uykuyu gözden geçir';
+
+  @override
+  String get healthSleepHint =>
+      'Bu iPhone’da Uyku bölümünde yalnızca onayladığın kayıtlar görünür. Verilerin bu cihazda kalır.';
+
+  @override
+  String get healthSleepManual =>
+      'Elle girdiğin bir kayıt var. Bu kaydı koruyabilir veya Sağlık uygulamasındaki uyku verilerini ayrı gösterebilirsin. Süre iki kez sayılmaz.';
+
+  @override
+  String get healthSleepSeparate => 'Ayrı göster';
+
+  @override
+  String get healthSleepOverlap => 'Her uyku dönemi için tek bir kaynak seç.';
+
+  @override
+  String get healthSleepReplace =>
+      'Bu uyku dönemi için seçilen kaynak değiştirilsin mi?';
+
+  @override
+  String get healthShowSleep => 'Günüm’de Uyku’yu göster';
+
+  @override
+  String get healthSleepMissing =>
+      'Bazı uyku kayıtlarına erişilemiyor. Sağlık uygulamasındaki kayıtları ve erişim izinlerini kontrol et.';
+
+  @override
+  String get healthClearSleep => 'Uyku seçimlerini temizle';
+
+  @override
+  String get healthClearSleepDay => 'Seçili günün uyku seçimlerini temizle';
+
+  @override
+  String get healthClearSleepHint =>
+      'Bu iPhone’da bu günlüğün uyku seçimleri temizlensin mi? Elle girilen kayıtlar ve Sağlık verileri değişmez.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Seçili günün uyku seçimleri temizlensin mi? Elle girilen kayıtlar ve Sağlık verileri değişmez.';
+
+  @override
+  String get healthAsNap => 'Gündüz uykusu olarak işaretle';
+
+  @override
+  String get healthAsNight => 'Gece uykusu olarak işaretle';
 }

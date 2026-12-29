@@ -3736,7 +3736,7 @@ class StringsKo extends Strings {
   String get healthCancelled => '요청이 취소되었습니다.';
 
   @override
-  String get healthSleepWindow => '선택한 날짜의 전날 정오부터 선택한 날짜의 정오까지 수면 기록을 표시합니다.';
+  String get healthSleepWindow => '야간 수면은 잠에서 깬 날짜에 기록됩니다. 낮잠은 따로 추가할 수 있습니다.';
 
   @override
   String get healthOverlap => '시간이 겹치는 운동은 합계에서 제외됩니다.';
@@ -3846,4 +3846,57 @@ class StringsKo extends Strings {
 
   @override
   String get healthReview => '운동 검토';
+
+  @override
+  String get healthNight => '야간 수면';
+
+  @override
+  String get healthNap => '낮잠';
+
+  @override
+  String get healthReviewSleep => '수면 기록 검토';
+
+  @override
+  String get healthSleepHint =>
+      '이 iPhone의 ‘수면’에는 확인한 기록만 표시됩니다. 데이터는 이 기기에만 저장됩니다.';
+
+  @override
+  String get healthSleepManual =>
+      '직접 입력한 기록이 있습니다. 이 기록을 유지하거나 건강 앱의 수면 기록을 따로 표시할 수 있습니다. 시간은 중복으로 합산되지 않습니다.';
+
+  @override
+  String get healthSleepSeparate => '따로 표시';
+
+  @override
+  String get healthSleepOverlap => '수면 구간마다 출처를 하나만 선택하세요.';
+
+  @override
+  String get healthSleepReplace => '이 수면 구간에 선택한 출처를 변경할까요?';
+
+  @override
+  String get healthShowSleep => '‘나의 하루’에 ‘수면’ 표시';
+
+  @override
+  String get healthSleepMissing =>
+      '일부 수면 기록을 불러올 수 없습니다. 건강 앱에서 기록과 접근 권한을 확인하세요.';
+
+  @override
+  String get healthClearSleep => '수면 선택 내역 지우기';
+
+  @override
+  String get healthClearSleepDay => '이날의 수면 선택 내역 지우기';
+
+  @override
+  String get healthClearSleepHint =>
+      '이 iPhone에서 이 일지의 수면 선택 내역을 지울까요? 직접 입력한 기록과 건강 앱 데이터는 그대로 유지됩니다.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      '이날의 수면 선택 내역을 지울까요? 직접 입력한 기록과 건강 앱 데이터는 그대로 유지됩니다.';
+
+  @override
+  String get healthAsNap => '낮잠으로 표시';
+
+  @override
+  String get healthAsNight => '야간 수면으로 표시';
 }

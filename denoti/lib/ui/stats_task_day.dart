@@ -118,8 +118,15 @@ class _TaskDay extends StatelessWidget {
                         : 'stats-tasks-pending',
                   ),
                   itemCount: items.length,
-                  itemBuilder: (context, i) =>
-                      _taskRow(context, items[i], areas[items[i].plan.areaId]),
+                  itemBuilder: (context, i) {
+                    final item = items[i];
+                    return _TaskDayRow(
+                      key: ValueKey('stats-task-toggle-${item.id}'),
+                      store: store,
+                      item: item,
+                      area: areas[item.plan.areaId],
+                    );
+                  },
                 ),
               ],
             const SliverToBoxAdapter(child: SizedBox(height: 20)),
@@ -128,8 +135,22 @@ class _TaskDay extends StatelessWidget {
       );
     },
   );
+}
 
-  Widget _taskRow(BuildContext context, PlanOccurrence item, Area? area) {
+class _TaskDayRow extends StatelessWidget {
+  const _TaskDayRow({
+    super.key,
+    required this.store,
+    required this.item,
+    required this.area,
+  });
+
+  final JournalStore store;
+  final PlanOccurrence item;
+  final Area? area;
+
+  @override
+  Widget build(BuildContext context) {
     final s = Strings.of(context);
     final p = context.palette;
     final minutes = item.plan.minutes;
@@ -137,36 +158,42 @@ class _TaskDay extends StatelessWidget {
       hour: minutes ~/ 60,
       minute: minutes % 60,
     ).format(context);
-    final label = area == null ? s.planNoArea : areaTitle(s, area);
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              item.done
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              color: item.done ? p.mint : p.muted,
-              size: 22,
-              semanticLabel: item.done ? s.planCompleted : s.statsRemaining,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.plan.title,
-                    style: p.heading.copyWith(fontSize: 16),
-                  ),
-                  const SizedBox(height: 2),
-                  Text('$time · $label', style: p.sub),
-                ],
+    final label = area == null ? s.planNoArea : areaTitle(s, area!);
+    return Semantics(
+      checked: item.done,
+      label: item.done ? s.planUndo : s.planCheck,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () =>
+            togglePlanCompletion(context, store, item, warnAboutTimers: true),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                item.done
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: item.done ? p.mint : p.muted,
+                size: 22,
               ),
-            ),
-          ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.plan.title,
+                      style: p.heading.copyWith(fontSize: 16),
+                    ),
+                    const SizedBox(height: 2),
+                    Text('$time · $label', style: p.sub),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

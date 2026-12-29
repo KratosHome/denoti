@@ -1,5 +1,7 @@
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/sync/change.dart';
+import 'package:denoti/ui/alerts.dart';
 import 'package:denoti/ui/app_theme.dart';
 import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/stats_ai.dart';
@@ -7,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'audit_fixture.dart';
+import 'journal_test_client.dart';
 
 Finder _key(String key) => find.byKey(ValueKey(key));
 
@@ -79,6 +82,7 @@ void main() {
   });
   Future<void> open(
     WidgetTester t, {
+    JournalStore? journal,
     Size size = const Size(390, 844),
     double scale = 1,
     AppTheme theme = AppTheme.orbit,
@@ -88,11 +92,139 @@ void main() {
     t.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(t.view.reset);
-    store.setThemeKey(theme.name);
-    await t.pumpWidget(Denoti(store: store));
+    final source = journal ?? store;
+    source.setThemeKey(theme.name);
+    await t.pumpWidget(Denoti(store: source));
     await t.pumpAndSettle();
     await t.choose('tab-3');
   }
+
+  testWidgets(
+    'Checking and reopening a task updates the chart and both peers',
+    (t) async {
+      final a = SyncChange.uuid(), b = SyncChange.uuid();
+      final phone = JournalTestClient(a, b), mac = JournalTestClient(b, a);
+      final first = DateTime(2026, 12, 26);
+      phone.store
+        ..setLanguage('uk')
+        ..markStarted();
+      final id = phone.store.addPlan(
+        PlanDraft(
+          title: 'Розминка',
+          start: first,
+          minutes: 510,
+          areaId: 'sport',
+          rule: Recurrence(unit: RepeatUnit.day),
+        ),
+      );
+      await phone.sync.enable();
+      await mac.sync.enable();
+      await phone.send(mac);
+      await mac.send(phone);
+      var refreshes = 0;
+      final messenger = t.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(alertsChannel, (call) async {
+        if (call.method == 'sync') refreshes++;
+        return 'ok';
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(alertsChannel, null),
+      );
+
+      await open(t, journal: phone.store);
+      await t.choose('stats-trend-2026-12-26');
+      final toggle = _key('stats-task-toggle-$id');
+      void check(bool done) {
+        final n = done ? 1 : 0;
+        expect(
+          t.getSemantics(toggle),
+          isSemantics(
+            hasTapAction: true,
+            hasCheckedState: true,
+            isChecked: done,
+          ),
+        );
+        expect(find.text('Задачі · $n із 1'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: _key(done ? 'stats-tasks-done' : 'stats-tasks-pending'),
+            matching: find.text('Розминка'),
+          ),
+          findsOneWidget,
+        );
+        for (final (key, text) in [
+          ('stats-trend-2026-12-26', '$n/1'),
+          ('stats-trend-2026-12-27', '0/1'),
+          ('stats-card-tasks', '$n із 2'),
+        ]) {
+          expect(
+            find.descendant(of: _key(key), matching: find.text(text)),
+            findsOneWidget,
+          );
+        }
+      }
+
+      check(false);
+      for (final done in [true, false]) {
+        final revision = phone.sync.revision.value;
+        final before = refreshes;
+        await t.tap(toggle);
+        await t.pump();
+        check(done);
+        await t.pumpAndSettle();
+        expect(phone.sync.revision.value, greaterThan(revision));
+        expect(refreshes, greaterThan(before));
+        await phone.send(mac);
+        expect(mac.store.plansBetween(first, today).map((p) => p.done), [
+          done,
+          false,
+        ]);
+      }
+      for (final done in [true, false]) {
+        mac.store.setPlanDone(
+          mac.store.plansBetween(first, first).single,
+          done,
+        );
+        await mac.send(phone);
+        await t.pumpAndSettle();
+        check(done);
+      }
+      expect(phone.sync.conflicts, isEmpty);
+      expect(mac.sync.conflicts, isEmpty);
+    },
+  );
+
+  testWidgets('Task work is only cleared after confirmation', (t) async {
+    final task = store.plansBetween(today, today)[1];
+    final child = store.addSubtask(task.id, today, title: 'Підготуватись');
+    final toggle = 'stats-task-toggle-${task.id}';
+    await open(t);
+    await t.choose('stats-trend-2026-12-27');
+    await t.choose(toggle);
+    await t.tap(find.text('Скасувати'));
+    await t.pumpAndSettle();
+    expect(store.subtaskById(child), isNotNull);
+    expect(find.text('Задачі · 1 із 3'), findsOneWidget);
+    await t.choose(toggle);
+    await t.choose('subtask-clear-confirm');
+    expect(store.subtaskById(child), isNull);
+    expect(find.text('Задачі · 2 із 3'), findsOneWidget);
+    await t.choose(toggle);
+    expect(find.text('Задачі · 1 із 3'), findsOneWidget);
+    final timer = WorkTarget.plan(task.id, today);
+    store.startWorkTimer(timer, now: today);
+    await t.pumpAndSettle();
+    await t.choose(toggle);
+    expect(find.textContaining('її таймери видаляються'), findsOneWidget);
+    await t.tap(find.text('Скасувати'));
+    await t.pumpAndSettle();
+    expect(store.workTimer(timer), isNotNull);
+    expect(store.plansBetween(today, today)[1].done, isFalse);
+    await t.choose(toggle);
+    await t.choose('subtask-clear-confirm');
+    expect(store.workTimer(timer), isNull);
+    expect(store.plansBetween(today, today)[1].done, isTrue);
+  });
 
   testWidgets('A task bar groups the selected day and follows changes', (
     t,
@@ -164,6 +296,13 @@ void main() {
     expect(find.text('series'), findsNothing);
     expect(find.text('unassigned'), findsNothing);
     expect(_key('stats-tasks-done'), findsNothing);
+    await t.tap(find.text('training'));
+    await t.pumpAndSettle();
+    expect(find.text('Задачі · 1 із 2'), findsOneWidget);
+    expect(
+      store.plansBetween(day, day).singleWhere((p) => p.done).plan.title,
+      'training',
+    );
     await t.choose('stats-tasks-close');
     expect(_key('stats-trend-2026-12-03'), findsOneWidget);
   });

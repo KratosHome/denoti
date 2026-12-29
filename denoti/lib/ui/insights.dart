@@ -12,7 +12,7 @@ import 'journal_clock.dart';
 import 'day_media.dart';
 import 'day_goal.dart' show GoalSummaryCard;
 import 'notes_page.dart' show AreaNotesButton, DayNotesButton;
-import 'plans_page.dart' show editWeeklyGoal;
+import 'plans_page.dart' show editWeeklyGoal, togglePlanCompletion;
 import 'protection.dart' show ProtectionScope;
 import 'segments.dart';
 import 'stats_ai.dart';

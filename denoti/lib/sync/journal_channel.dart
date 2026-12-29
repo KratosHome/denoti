@@ -96,6 +96,8 @@ final class JournalChannel {
 
   RelayConnection? _connection;
   List<RelayClient> get _routes => _connection?.routes ?? const [];
+  bool get _eventDriven =>
+      _connection?.rosterEvents == true && _connection!.connected;
   bool _rosterHint = false;
   SyncHandshake? _handshake;
   Timer? _timer;
@@ -110,7 +112,7 @@ final class JournalChannel {
   bool _wake = false;
   bool _dirty = false;
   bool _refresh = false;
-  DateTime? _refreshAt;
+  DateTime? _legacyRefreshAt;
   DateTime? _retryAt;
 
   bool get _enabled => !_closed && _running && sync.enabled;
@@ -278,6 +280,7 @@ final class JournalChannel {
     _wake = false;
     _publish();
     var reportExchange = false;
+    DateTime? deadline;
     try {
       if (_manual) {
         // Re-open the relay so previously uploaded packets are checked for
@@ -303,6 +306,9 @@ final class JournalChannel {
       reportExchange = _analytics.enabled;
       await _exchange(epoch, reportExchange);
       if (_active(epoch)) {
+        // Read lease deadlines inside the retry boundary. An offline peer
+        // can leave packets in the outbox for days without requiring a poll.
+        if (!_wake && _eventDriven) deadline = _nextDeadline();
         _failures = 0;
         _issue = null;
       }
@@ -342,16 +348,29 @@ final class JournalChannel {
       _busy = _manual = false;
       _publish();
       if (_enabled && !_trust.needsUnlock) {
-        final retry = _retryAt?.difference(DateTime.now());
-        final discovering =
-            _trust.verifiedPeerIds.isEmpty && _discoveryAttempts < 12;
-        _schedule(
-          _wake
-              ? const Duration(milliseconds: 180)
-              : retry ?? Duration(seconds: discovering ? 5 : 20),
-        );
+        if (_wake) {
+          _schedule();
+        } else if ((_retryAt ?? deadline) case final at?) {
+          _schedule(at.difference(DateTime.now()));
+        } else if (!_eventDriven) {
+          // Only older relays require polling. Negotiate again on reconnect.
+          final discovering =
+              _trust.verifiedPeerIds.isEmpty && _discoveryAttempts < 12;
+          _schedule(Duration(seconds: discovering ? 5 : 20));
+        }
       }
     }
+  }
+
+  DateTime? _nextDeadline() {
+    final renewal = _trust.deliveryRenewalAt;
+    final recovery = _trust.awaitingAttachmentRoster
+        ? null
+        : sync.nextRecoveryAt;
+    if (recovery != null && (renewal == null || recovery.isBefore(renewal))) {
+      return recovery;
+    }
+    return renewal;
   }
 
   Future<void> _exchange(int epoch, bool reportExchange) async {
@@ -366,7 +385,7 @@ final class JournalChannel {
     if (_refresh ||
         renewed != null ||
         disconnected ||
-        _refreshAt?.isAfter(DateTime.now()) != true) {
+        (!_eventDriven && _legacyRefreshAt?.isAfter(DateTime.now()) != true)) {
       _refresh = false;
       if (_rosterHint) {
         _rosterHint = false;
@@ -379,13 +398,13 @@ final class JournalChannel {
       if (!_trust.trusted) throw AuthFailure.unauthorized;
       // Only an authoritative refresh can cancel deliveries to removed peers.
       sync.pruneRevokedPeers();
-      // The other device may sign in after this one has opened its journal.
-      // Discover it promptly while both apps are in the foreground.
-      final waiting = _trust.verifiedPeerIds.isEmpty;
-      final delay = waiting
-          ? Duration(seconds: ++_discoveryAttempts < 12 ? 5 : 20)
-          : const Duration(minutes: 2);
-      _refreshAt = DateTime.now().add(delay);
+      if (!_eventDriven) {
+        final waiting = _trust.verifiedPeerIds.isEmpty;
+        final delay = waiting
+            ? Duration(seconds: ++_discoveryAttempts < 12 ? 5 : 20)
+            : const Duration(minutes: 2);
+        _legacyRefreshAt = DateTime.now().add(delay);
+      }
       final grant = _renewed;
       _renewed = null;
       if (grant != null) onSession?.call(grant);
@@ -421,7 +440,8 @@ final class JournalChannel {
         active: () => _active(epoch),
         onRoster: rosterChanged,
         onPresence: () {
-          if (!_active(epoch)) return;
+          // Intentional teardown detaches the connection before closing it.
+          if (!_active(epoch) || _connection == null) return;
           for (final route in _routes) {
             if (route.isOnline) {
               if (online.add(route.deviceId) &&
@@ -447,6 +467,8 @@ final class JournalChannel {
       _connection = connection;
       online.addAll(_routes.where((r) => r.isOnline).map((r) => r.deviceId));
       if (connection.rosterEvents) {
+        _legacyRefreshAt = null;
+        _discoveryAttempts = 0;
         // An event may have happened between the GET and subscription. Do
         // not upload until a snapshot taken after ready has been checked.
         rosterChanged();

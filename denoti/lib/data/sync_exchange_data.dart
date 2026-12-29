@@ -887,15 +887,34 @@ class _ExchangeData {
 
   List<String> _route(String peer) => [owner.profileId, deviceId, peer, scope];
 
-  bool _expired(String peer) => db
-      .select(
-        '''
-    SELECT 1 FROM sync_pending WHERE $_automatic
-    AND COALESCE(queued_until,attempt_until)<=? LIMIT 1
-  ''',
-        [..._route(peer), DateTime.now().millisecondsSinceEpoch],
-      )
-      .isNotEmpty;
+  // Match the sync_pending_expiry index. A server lease takes precedence
+  // over the local deadline kept in case the queued response was lost.
+  int? _deadline(String peer) =>
+      db.select('''
+    SELECT min(COALESCE(queued_until,attempt_until)) AS deadline
+    FROM sync_pending WHERE $_automatic
+  ''', _route(peer)).single['deadline']
+          as int?;
+
+  bool _expired(String peer) {
+    final deadline = _deadline(peer);
+    return deadline != null &&
+        deadline <= DateTime.now().millisecondsSinceEpoch;
+  }
+
+  DateTime? get nextRecoveryAt {
+    if (!enabled || !queuedDelivery) return null;
+    int? earliest;
+    for (final peer in owner._peers()) {
+      final deadline = _deadline(peer);
+      if (deadline != null && (earliest == null || deadline < earliest)) {
+        earliest = deadline;
+      }
+    }
+    return earliest == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(earliest, isUtc: true);
+  }
 
   bool get needsRecovery =>
       enabled && queuedDelivery && owner._peers().any(_expired);

@@ -577,7 +577,9 @@ final class RelayConnection {
     session.http.close(force: true);
     if (!session.ready.isCompleted) {
       session.ready.complete(false);
-    } else if (session.active) {
+    } else if (session.active || session.rosterRevision != null) {
+      // The owner may be asleep until renewal. Wake it on socket loss even
+      // when changing grants or approvals has already invalidated the routes.
       session.onPresence?.call();
     }
     try {

@@ -223,6 +223,7 @@ class JournalSync {
   int get queuedCount => _outbox.queuedCount;
   int get settlementCount => _outbox.settlementCount;
   bool get needsRecovery => _exchange.needsRecovery;
+  DateTime? get nextRecoveryAt => _guarded(() => _exchange.nextRecoveryAt);
   bool needsSettlement(String peerId) =>
       queuedDelivery &&
       (_outbox.nextReplacement(peerId) != null ||

@@ -59,6 +59,7 @@ class _Network {
   final tokens = <String, String>{};
   final sockets = <String, WebSocket>{};
   bool rosterEvents = false;
+  Duration retention = const Duration(days: 30);
   final rosterRevisions = <String, int>{};
   final legacy = <String>{};
   final paths = <String, String>{};
@@ -228,7 +229,7 @@ class _Network {
             expiresAt: DateTime.now()
                 .toUtc()
                 .copyWith(microsecond: 0)
-                .add(const Duration(days: 30))
+                .add(retention)
                 .toIso8601String(),
           ),
         );
@@ -397,7 +398,7 @@ class _Api extends TrustClient {
   Completer<void>? holdSnapshot;
   bool checking = false;
 
-  AuthResult grant() {
+  AuthResult grant({Duration validFor = const Duration(hours: 1)}) {
     final token = base64UrlEncode(
       utf8.encode(SyncChange.uuid().substring(0, 32)),
     ).replaceAll('=', '');
@@ -407,7 +408,7 @@ class _Api extends TrustClient {
       profileId: network.profile,
       deviceId: id,
       sessionId: SyncChange.uuid(),
-      expiresAt: DateTime.now().add(const Duration(hours: 1)),
+      expiresAt: DateTime.now().add(validFor),
     );
   }
 
@@ -2204,6 +2205,202 @@ void main() {
     }),
   );
 
+  for (final count in [1, 2]) {
+    test(
+      'Idle v2 with ${count - 1} peers arms renewal instead of polling',
+      () => _withPeers(count, (net, clients) async {
+        net.rosterEvents = true;
+        final mac = clients.first;
+        // Record the actual one-shot timers without advancing the WebSocket
+        // heartbeat or the server clock. The grant is valid for one hour.
+        final deadlines = <Timer, Duration>{};
+        final before = mac.api.rosterRequests;
+        await runZoned(
+          () => mac.channel.enable(),
+          zoneSpecification: ZoneSpecification(
+            createTimer: (self, parent, zone, duration, callback) {
+              final timer = parent.createTimer(zone, duration, callback);
+              if (duration > const Duration(minutes: 30) ||
+                  duration == const Duration(seconds: 5)) {
+                deadlines[timer] = duration;
+              }
+              return timer;
+            },
+          ),
+        );
+        await _until(
+          () =>
+              mac.api.rosterRequests >= before + 2 &&
+              !mac.channel.status.value.busy &&
+              net.sockets.containsKey(mac.id),
+        );
+        final active = deadlines.entries.where((e) => e.key.isActive);
+        expect(active, hasLength(1));
+        expect(active.single.value.inMinutes, inInclusiveRange(58, 59));
+        final gets = mac.api.rosterRequests;
+        mac.store.putArea(_reading);
+        if (count == 2) {
+          await _until(() => mac.channel.sync.queuedCount == 1);
+          expect(net.queue.keys.single.to, clients.last.id);
+        } else {
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+          expect(net.outbound, isEmpty);
+        }
+        expect(mac.api.rosterRequests, gets);
+        mac.channel.pause();
+        expect(active, isEmpty);
+        await _until(() => net.sockets.isEmpty);
+      }),
+    );
+  }
+
+  test(
+    'First-device discovery falls back only when a reconnect loses event support',
+    () => _withPeers(1, (net, clients) async {
+      final mac = clients.single;
+      net.rosterEvents = true;
+      final before = mac.api.rosterRequests;
+      await mac.channel.enable();
+      await _until(
+        () =>
+            net.rosterRevisions.containsKey(mac.id) &&
+            mac.api.rosterRequests >= before + 2 &&
+            mac.settled,
+      );
+      net.rosterEvents = false;
+      await net.sockets[mac.id]!.close();
+      await _until(
+        () =>
+            net.upgrades == 2 && net.sockets.containsKey(mac.id) && mac.settled,
+        timeout: const Duration(seconds: 3),
+      );
+      expect(net.rosterRevisions, isEmpty);
+      final legacy = mac.api.rosterRequests;
+      await _until(
+        () => mac.api.rosterRequests > legacy,
+        timeout: const Duration(seconds: 7),
+      );
+      expect(net.upgrades, 2);
+      net.rosterEvents = true;
+      final restore = mac.api.rosterRequests;
+      await net.sockets[mac.id]!.close();
+      await _until(
+        () =>
+            net.rosterRevisions.containsKey(mac.id) &&
+            mac.api.rosterRequests >= restore + 2 &&
+            mac.settled,
+        timeout: const Duration(seconds: 3),
+      );
+      expect(net.upgrades, 3);
+      expect(net.outbound, isEmpty);
+    }),
+  );
+
+  test(
+    'Event delivery drains batches and wakes for a late receipt without a roster GET',
+    () => _withPeers(2, (net, clients) async {
+      net.rosterEvents = true;
+      final [mac, phone] = clients;
+      for (final client in clients) {
+        await client.channel.enable();
+      }
+      await _until(
+        () => clients.every(
+          (c) => c.channel.delivery.value == DeliveryState.online && c.settled,
+        ),
+      );
+      final requests = clients.map((c) => c.api.rosterRequests).toList();
+      net.drop = _Drop.receipt;
+      mac.store.putArea(_reading);
+      await _until(
+        () =>
+            net.receipts.length == 1 &&
+            net.drop == null &&
+            mac.channel.sync.queuedCount == 1 &&
+            !mac.channel.status.value.busy &&
+            phone.has('Reading'),
+      );
+      final pending = net.receipts.keys.single;
+      net._ack(pending);
+      await _until(() => net.cleared.contains(pending.id) && mac.settled);
+      for (var i = 0; i < 10; i++) {
+        phone.store.saveNote(
+          title: 'From phone $i',
+          body: 'Body',
+          links: const NoteLinks(),
+        );
+      }
+      await _until(
+        () =>
+            mac.store.notes().length == 10 &&
+            clients.every((c) => c.settled) &&
+            net.receipts.isEmpty,
+      );
+      expect(net.deliveries.toSet(), hasLength(11));
+      expect(net.deliveries, hasLength(11));
+      expect(net.upgrades, 2);
+      expect(clients.map((c) => c.api.rosterRequests), requests);
+    }),
+  );
+
+  test(
+    'A silent v2 peer wakes at packet expiry and replaces it only once',
+    () => _withPeers(2, (net, clients) async {
+      final [mac, phone] = clients;
+      net.rosterEvents = true;
+      net.retention = const Duration(milliseconds: 1200);
+      mac.store.putArea(_reading);
+      await mac.channel.enable();
+      await _until(() => mac.channel.sync.queuedCount == 1);
+      final first = net.queue.keys.single;
+      final gets = mac.api.rosterRequests;
+      net.retention = const Duration(days: 30);
+      await _until(
+        () => net.changes.length == 2 && mac.channel.sync.queuedCount == 1,
+        timeout: const Duration(seconds: 5),
+      );
+      final replacement = net.queue.keys.single;
+      expect(replacement.id, isNot(first.id));
+      expect(net.outbound, [
+        ('change', first),
+        ('supersede', first),
+        ('change', replacement),
+      ]);
+      expect(mac.api.rosterRequests, gets);
+      await phone.channel.enable();
+      await _until(() => phone.has('Reading') && mac.settled && phone.settled);
+      expect(net.deliveries, [replacement.id]);
+    }),
+  );
+
+  test(
+    'An idle first device renews its session before expiry and resubscribes',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      final net = _Network()..rosterEvents = true;
+      await net.start();
+      addTearDown(net.close);
+      final mac = _Peer(net, legacy: false, onDisk: false);
+      addTearDown(mac.store.close);
+      mac.trust.begin(mac.api.grant(validFor: const Duration(seconds: 62)));
+      await mac.trust.registerForAccount();
+      mac.open();
+      addTearDown(mac.channel.close);
+      await mac.channel.enable();
+      await _until(() => net.rosterRevisions.containsKey(mac.id));
+      expect(mac.renewals, 0);
+      await _until(
+        () =>
+            mac.renewals == 1 &&
+            net.upgrades == 2 &&
+            net.rosterRevisions.containsKey(mac.id),
+        timeout: const Duration(seconds: 4),
+      );
+      expect(mac.api.rotations, 1);
+      expect(net.outbound, isEmpty);
+      expect(mac.channel.status.value.issue, isNull);
+    }, _Local()),
+  );
+
   test(
     'A lone account discovers its first peer by event before the peer opens a socket',
     () => HttpOverrides.runWithHttpOverrides(() async {
@@ -2233,6 +2430,9 @@ void main() {
       expect(phone.channel.status.value.hasPeers, isFalse);
       expect(net.changes, isEmpty);
 
+      // No recipient exists yet. The first delivery must use the latest
+      // local version even when the change did not start a network request.
+      phone.store.putArea(_reading.copyWith(name: 'Reading after idle'));
       final mac = await join();
       net.notifyRoster(phone);
       await _until(
@@ -2243,7 +2443,10 @@ void main() {
       expect(net.sockets.keys, [phone.id]);
       expect(net.queue.keys.single.to, mac.id);
       await mac.channel.enable();
-      await _until(() => mac.has('Reading') && phone.settled && mac.settled);
+      await _until(
+        () => mac.has('Reading after idle') && phone.settled && mac.settled,
+      );
+      expect(mac.has('Reading'), isFalse);
       expect(net.deliveries, hasLength(1));
       expect(phone.channel.status.value.hasPeers, isTrue);
     }, _Local()),

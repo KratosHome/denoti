@@ -94,6 +94,52 @@ void main() {
   );
 
   test(
+    'Recovery follows the earliest effective lease among approved peers',
+    () async {
+      final tablet = SyncChange.uuid();
+      final peers = [mac, tablet];
+      final sync = store.openSync(
+        profileId: profile,
+        deviceId: phone,
+        peers: () => peers,
+        seal: (_, _, _) async => Uint8List(40),
+      );
+      addTearDown(sync.close);
+      store.save(DateTime(2026, 12, 20), (mood: 4, note: 'Day'));
+      await sync.enable();
+      expect(sync.pendingCount, 2);
+      expect(sync.nextRecoveryAt, isNull);
+
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final first = now + 60000;
+      final later = now + 120000;
+      // A confirmed lease replaces the local attempt deadline. A lost
+      // response on a different route must still schedule its own recovery.
+      db.execute(
+        'UPDATE sync_pending SET attempt_until=?, queued_until=? WHERE device_id=?',
+        [now - 1, later, mac],
+      );
+      db.execute('UPDATE sync_pending SET attempt_until=? WHERE device_id=?', [
+        first,
+        tablet,
+      ]);
+      expect(sync.needsRecovery, isFalse);
+      expect(
+        sync.nextRecoveryAt,
+        DateTime.fromMillisecondsSinceEpoch(first, isUtc: true),
+      );
+      peers.remove(tablet);
+      expect(sync.nextRecoveryAt?.millisecondsSinceEpoch, later);
+      sync.cancelDelivery(revokedPeer: mac);
+      expect(sync.nextRecoveryAt, isNull);
+      peers.add(tablet);
+      expect(sync.nextRecoveryAt?.millisecondsSinceEpoch, first);
+      await sync.disable();
+      expect(sync.nextRecoveryAt, isNull);
+    },
+  );
+
+  test(
     'Expiry rebuilds a fragmented record and re-reads all local edits',
     () async {
       final packets = <(String, Uint8List)>[];
@@ -137,8 +183,10 @@ void main() {
       final previous = packets.map((p) => p.$1).toSet();
       packets.clear();
       expect(sync.needsRecovery, isTrue);
+      expect(sync.nextRecoveryAt?.millisecondsSinceEpoch, 0);
       await sync.prepare();
       expect(sync.needsRecovery, isFalse);
+      expect(sync.nextRecoveryAt, isNull);
       expect(packets, hasLength(3));
       expect(db.select('SELECT 1 FROM sync_replacements'), hasLength(2));
       for (final (op, data) in packets) {
@@ -172,6 +220,9 @@ void main() {
       expect(legacy.queuedDelivery, isFalse);
       await legacy.prepare();
       expect(legacy.pendingCount, 1);
+      db.execute('UPDATE sync_pending SET attempt_until=0');
+      expect(legacy.nextRecoveryAt, isNull);
+      db.execute('UPDATE sync_pending SET attempt_until=NULL');
       legacy.close();
       store.close();
 

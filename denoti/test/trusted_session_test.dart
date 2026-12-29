@@ -25,13 +25,14 @@ AuthResult _grant({
   String profile = _profile,
   String id = _here,
   bool rotated = false,
+  DateTime? expiresAt,
 }) => AuthResult(
   profileId: profile,
   deviceId: id,
   sessionId: rotated
       ? '4a7bedc1-3f48-4a3a-b2f0-9860ed234a83'
       : '8e856852-ee49-4a44-893c-dcf182b3523d',
-  expiresAt: DateTime.now().toUtc().add(const Duration(hours: 1)),
+  expiresAt: expiresAt ?? DateTime.now().toUtc().add(const Duration(hours: 1)),
   token: _token(rotated ? 2 : 1),
 );
 
@@ -226,6 +227,23 @@ void main() {
     vault = _Vault();
     api = _Api();
     current = session()..begin(_grant());
+  });
+
+  test('Short grants get a single future renewal before hard expiry', () async {
+    final now = DateTime.now().toUtc();
+    final expiry = now.add(const Duration(seconds: 30));
+    current.begin(_grant(expiresAt: expiry));
+    await current.enroll();
+    api.nextGrant = _grant(rotated: true, expiresAt: expiry);
+    expect(await current.renewForDelivery(), same(api.nextGrant));
+    final renewal = current.deliveryRenewalAt!;
+    expect(renewal.isAfter(now), isTrue);
+    expect(renewal.isBefore(expiry), isTrue);
+    expect(await current.renewForDelivery(), isNull);
+    expect(current.deliveryRenewalAt, renewal);
+    expect(api.rotations, 1);
+    await current.forget();
+    expect(current.deliveryRenewalAt, isNull);
   });
 
   Future<DeviceKeys> pair() async {

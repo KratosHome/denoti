@@ -38,6 +38,7 @@ class TrustedSession {
   final Uri origin;
   final DeviceVault vault;
   AuthResult? _grant;
+  DateTime? _deliveryRenewalAt;
   String? _refresh;
   DeviceKeys? _keys;
   Map<String, String> _pins = {};
@@ -146,6 +147,7 @@ class TrustedSession {
     _allowLocalRestore = false;
     _needsSave = false;
     _grant = grant;
+    _deliveryRenewalAt = grant.expiresAt?.subtract(const Duration(minutes: 1));
     _refresh = null;
     _keys = null;
     _enrolling = null;
@@ -443,6 +445,12 @@ class TrustedSession {
     _queue = queue;
     _refresh = fresh;
     if (fresh != null) {
+      // An existing grant inside the safety window is renewed immediately.
+      // If the server itself issues a short grant, avoid rotating on each ready.
+      final now = DateTime.now();
+      if (!_deliveryRenewalAt!.isAfter(now)) {
+        _deliveryRenewalAt = now.add(grant.expiresAt!.difference(now) ~/ 2);
+      }
       _needsSave = true;
       await _persist();
       if (!identical(_grant, grant)) return null;
@@ -777,6 +785,7 @@ class TrustedSession {
     _allowLocalRestore = false;
     _needsSave = false;
     _grant = null;
+    _deliveryRenewalAt = null;
     _refresh = null;
     _keys = null;
     _pins.clear();
@@ -825,13 +834,13 @@ class TrustedSession {
     }
   }
 
+  /// Wake before the account's hard expiry even if the journal is idle.
+  DateTime? get deliveryRenewalAt => _deliveryRenewalAt;
+
   /// Coalesce expiry renewal with an account page opening concurrently. A
   /// restored offline key alone never authorizes a connection.
   Future<AuthResult?> renewForDelivery() async {
-    final expiry = _grant?.expiresAt;
-    if (!_needsSave &&
-        expiry != null &&
-        expiry.isAfter(DateTime.now().add(const Duration(minutes: 1)))) {
+    if (!_needsSave && deliveryRenewalAt?.isAfter(DateTime.now()) == true) {
       return null;
     }
     if (_refresh == null && _queue == null) throw AuthFailure.unauthorized;

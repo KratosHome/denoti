@@ -1217,6 +1217,76 @@ class StringsEs extends Strings {
   String get apps => 'Apps';
 
   @override
+  String get usageDevices => 'Por dispositivo';
+
+  @override
+  String get usagePhone => 'Teléfono';
+
+  @override
+  String get usageComputer => 'Ordenador';
+
+  @override
+  String get usageSum => 'Tiempo total de los dispositivos';
+
+  @override
+  String get usageSumHint =>
+      'Si usas varios dispositivos a la vez, el tiempo se cuenta por separado. Los límites se aplican a cada dispositivo.';
+
+  @override
+  String get usageShare => 'Compartir totales diarios';
+
+  @override
+  String get usageShareHint =>
+      'Solo se comparten el tiempo diario y el tipo de dispositivo, sin nombres de apps. Al desactivar esta opción, los totales se eliminarán en la próxima sincronización.';
+
+  @override
+  String get usageManual => 'Introducir el total diario';
+
+  @override
+  String get usageManualSource => 'Introducido manualmente';
+
+  @override
+  String get usageAppleHint =>
+      'Apple solo muestra el tiempo de uso en el informe del sistema. Para ver el tiempo del iPhone en el ordenador, introduce el total diario a mano.';
+
+  @override
+  String get usageWaiting =>
+      'Activa el uso compartido de totales diarios en ambos dispositivos.';
+
+  @override
+  String get usageNoSource =>
+      'Este dispositivo no ha enviado datos de este periodo.';
+
+  @override
+  String get usageUpdated => 'Actualizado';
+
+  @override
+  String get usageInvalid => 'Introduce una duración de 0 a 24 horas.';
+
+  @override
+  String get usageNotConnected =>
+      'Para compartir los totales, activa la sincronización de Denoti en ambos dispositivos.';
+
+  @override
+  String get usageUpgrade =>
+      'El servidor y ambos dispositivos deben admitir el uso compartido de totales.';
+
+  @override
+  String get usagePartial => 'Solo se cuentan los días con datos.';
+
+  @override
+  String get usageClear => 'Eliminar el total diario';
+
+  @override
+  String get usageDeviceLocal => 'Este dispositivo';
+
+  @override
+  String get usageAutomatic => 'Automático';
+
+  @override
+  String get usageOff => 'El registro de tiempo está desactivado';
+
+  @override
   String get appTimeTitle => 'Tiempo en apps';
 
   @override
@@ -1235,7 +1305,7 @@ class StringsEs extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'En los ajustes de Android, permite que Denoti acceda a las estadísticas de uso. Los datos sobre el tiempo de uso de las apps se quedan en este dispositivo.';
+      'En los ajustes de Android, permite que Denoti acceda a las estadísticas de uso. Los datos de cada app se quedan en este dispositivo. El total diario solo se comparte con tu permiso.';
 
   @override
   String get appTimeAndroidSettings => 'Abrir ajustes';
@@ -1263,11 +1333,11 @@ class StringsEs extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'Al activar esta opción, Denoti registra el tiempo que pasas en la app activa mientras Denoti está en ejecución. Los nombres de las apps y el tiempo de uso solo se guardan en este Mac.';
+      'Al activar esta opción, Denoti registra el tiempo que pasas en la app activa mientras Denoti está en ejecución. Los datos de cada app se quedan en este dispositivo. El total diario solo se comparte con tu permiso.';
 
   @override
   String get appTimeDesktopHint =>
-      'Mientras está en ejecución, Denoti registra el tiempo que pasas en la app activa. Los nombres de las apps y el tiempo de uso solo se guardan en este equipo.';
+      'Mientras está en ejecución, Denoti registra el tiempo que pasas en la app activa. Los datos de cada app se quedan en este dispositivo. El total diario solo se comparte con tu permiso.';
 
   @override
   String get appTimeWayland =>

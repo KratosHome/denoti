@@ -9,6 +9,7 @@ import 'auth_client.dart';
 import 'relay_client.dart';
 import 'sync_analytics.dart';
 import 'sync_api.dart';
+import 'sync_traffic.dart';
 import 'trusted_session.dart';
 
 enum DeliveryState { off, waiting, sending, online, retrying, unauthorized }
@@ -56,6 +57,7 @@ final class JournalChannel {
       supportsPreferences: trust.supportsPreferences,
       supportsHolidayPreferences: trust.supportsHolidayPreferences,
       supportsStatsPreferences: trust.supportsStatsPreferences,
+      supportsScreenTime: trust.supportsScreenTime,
       supportsNoteFolders: trust.supportsNoteFolders,
       supportsNoteSort: trust.supportsNoteSort,
       supportsNoteFolderColors: trust.supportsNoteFolderColors,
@@ -376,6 +378,7 @@ final class JournalChannel {
 
   Future<void> _exchange(int epoch, bool reportExchange) async {
     _checkIdentity();
+    SyncTraffic.exchanges.record();
     final renewed = await _trust.renewForDelivery();
     if (renewed != null && !_closed) _renewed = renewed;
     if (!_active(epoch)) return;

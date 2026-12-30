@@ -1211,6 +1211,76 @@ class StringsId extends Strings {
   String get apps => 'Aplikasi';
 
   @override
+  String get usageDevices => 'Per perangkat';
+
+  @override
+  String get usagePhone => 'Ponsel';
+
+  @override
+  String get usageComputer => 'Komputer';
+
+  @override
+  String get usageSum => 'Total waktu semua perangkat';
+
+  @override
+  String get usageSumHint =>
+      'Saat beberapa perangkat digunakan bersamaan, waktu tiap perangkat dihitung terpisah. Batas berlaku per perangkat.';
+
+  @override
+  String get usageShare => 'Bagikan total harian';
+
+  @override
+  String get usageShareHint =>
+      'Hanya total waktu harian dan jenis perangkat yang dibagikan, tanpa nama aplikasi. Jika berbagi dinonaktifkan, total akan dihapus saat sinkronisasi berikutnya.';
+
+  @override
+  String get usageManual => 'Masukkan total harian';
+
+  @override
+  String get usageManualSource => 'Dimasukkan manual';
+
+  @override
+  String get usageAppleHint =>
+      'Apple hanya menampilkan Durasi Layar di laporan sistem. Untuk melihat waktu penggunaan iPhone di komputer, masukkan total harian secara manual.';
+
+  @override
+  String get usageWaiting =>
+      'Aktifkan berbagi total harian di kedua perangkat.';
+
+  @override
+  String get usageNoSource =>
+      'Perangkat ini belum mengirim data untuk periode ini.';
+
+  @override
+  String get usageUpdated => 'Diperbarui';
+
+  @override
+  String get usageInvalid => 'Masukkan durasi antara 0 dan 24 jam.';
+
+  @override
+  String get usageNotConnected =>
+      'Untuk berbagi total harian, aktifkan sinkronisasi Denoti di kedua perangkat.';
+
+  @override
+  String get usageUpgrade =>
+      'Server dan kedua perangkat harus mendukung berbagi total harian.';
+
+  @override
+  String get usagePartial => 'Hanya hari yang memiliki data yang dihitung.';
+
+  @override
+  String get usageClear => 'Hapus total harian';
+
+  @override
+  String get usageDeviceLocal => 'Perangkat ini';
+
+  @override
+  String get usageAutomatic => 'Otomatis';
+
+  @override
+  String get usageOff => 'Pelacakan waktu nonaktif';
+
+  @override
   String get appTimeTitle => 'Waktu penggunaan aplikasi';
 
   @override
@@ -1229,7 +1299,7 @@ class StringsId extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'Di setelan Android, izinkan Denoti mengakses statistik penggunaan aplikasi. Data waktu penggunaan aplikasi tetap tersimpan di perangkat ini.';
+      'Di setelan Android, izinkan Denoti mengakses statistik penggunaan aplikasi. Data tiap aplikasi tetap di perangkat ini. Total harian hanya dibagikan dengan izinmu.';
 
   @override
   String get appTimeAndroidSettings => 'Buka setelan';
@@ -1257,11 +1327,11 @@ class StringsId extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'Jika fitur ini diaktifkan, Denoti mencatat waktu penggunaan aplikasi yang aktif selama Denoti berjalan. Nama aplikasi dan waktu penggunaan hanya disimpan di Mac ini.';
+      'Jika fitur ini diaktifkan, Denoti mencatat waktu penggunaan aplikasi yang aktif selama Denoti berjalan. Data tiap aplikasi tetap di perangkat ini. Total harian hanya dibagikan dengan izinmu.';
 
   @override
   String get appTimeDesktopHint =>
-      'Selama berjalan, Denoti mencatat waktu penggunaan aplikasi yang aktif. Nama aplikasi dan waktu penggunaan hanya disimpan di komputer ini.';
+      'Selama berjalan, Denoti mencatat waktu penggunaan aplikasi yang aktif. Data tiap aplikasi tetap di perangkat ini. Total harian hanya dibagikan dengan izinmu.';
 
   @override
   String get appTimeWayland =>

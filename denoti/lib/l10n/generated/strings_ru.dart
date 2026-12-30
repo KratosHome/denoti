@@ -1211,6 +1211,74 @@ class StringsRu extends Strings {
   String get apps => 'Приложения';
 
   @override
+  String get usageDevices => 'По устройствам';
+
+  @override
+  String get usagePhone => 'Телефон';
+
+  @override
+  String get usageComputer => 'Компьютер';
+
+  @override
+  String get usageSum => 'Сумма времени на устройствах';
+
+  @override
+  String get usageSumHint =>
+      'При одновременном использовании время на каждом устройстве учитывается отдельно. Лимиты действуют независимо.';
+
+  @override
+  String get usageShare => 'Делиться итогами';
+
+  @override
+  String get usageShareHint =>
+      'Передаются только время за день и тип устройства, без названий приложений. Если отключить обмен, итоги исчезнут после синхронизации.';
+
+  @override
+  String get usageManual => 'Ввести время за день';
+
+  @override
+  String get usageManualSource => 'Введено вручную';
+
+  @override
+  String get usageAppleHint =>
+      'Apple показывает экранное время только в системном отчёте. Чтобы видеть время iPhone на компьютере, введи итог за день вручную.';
+
+  @override
+  String get usageWaiting => 'Включи обмен итогами на обоих устройствах.';
+
+  @override
+  String get usageNoSource => 'Устройство не передало данные за этот период.';
+
+  @override
+  String get usageUpdated => 'Обновлено';
+
+  @override
+  String get usageInvalid => 'Укажи время от 0 до 24 часов.';
+
+  @override
+  String get usageNotConnected =>
+      'Для обмена подключи устройства к синхронизации Denoti.';
+
+  @override
+  String get usageUpgrade =>
+      'Сервер и оба устройства должны поддерживать обмен итогами.';
+
+  @override
+  String get usagePartial => 'Учтены только дни с данными.';
+
+  @override
+  String get usageClear => 'Удалить итог за день';
+
+  @override
+  String get usageDeviceLocal => 'Это устройство';
+
+  @override
+  String get usageAutomatic => 'Автоматически';
+
+  @override
+  String get usageOff => 'Учёт времени выключен';
+
+  @override
   String get appTimeTitle => 'Время в приложениях';
 
   @override
@@ -1229,7 +1297,7 @@ class StringsRu extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'В настройках Android предоставь Denoti доступ к статистике использования. Данные о времени в приложениях остаются на этом устройстве.';
+      'В настройках Android предоставь Denoti доступ к статистике использования. Данные по отдельным приложениям остаются на устройстве. Итоги за день передаются только с твоего согласия.';
 
   @override
   String get appTimeAndroidSettings => 'Открыть настройки';
@@ -1257,11 +1325,11 @@ class StringsRu extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'После включения этой функции Denoti учитывает время в активном приложении, пока работает на Mac. Названия приложений и время их использования хранятся только на этом Mac.';
+      'После включения этой функции Denoti учитывает время в активном приложении, пока работает на Mac. Данные по отдельным приложениям остаются на устройстве. Итоги за день передаются только с твоего согласия.';
 
   @override
   String get appTimeDesktopHint =>
-      'Пока Denoti работает, он учитывает время в активном приложении. Названия приложений и время их использования хранятся только на этом компьютере.';
+      'Пока Denoti работает, он учитывает время в активном приложении. Данные по отдельным приложениям остаются на устройстве. Итоги за день передаются только с твоего согласия.';
 
   @override
   String get appTimeWayland =>

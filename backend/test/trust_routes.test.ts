@@ -1071,6 +1071,41 @@ test('pending relay upgrades fail and revocation, rotation and deletion close on
     assert.equal(otherWs.readyState, WebSocket.OPEN);
   });
 
+test('screen time advertises only format support for the trusted key and wakes peers on change', async t => {
+  const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
+  const { app, queued } = await suite(t, async () => [{ ...peer, appRules: false }]);
+  const watcher = await queued(1, 'v1');
+  const url = '/v1/trust';
+  const header = 'x-denoti-screen-time';
+  const roster = async (n: number, version = 'v1') => {
+    const response = await app.inject({ url, headers: { ...bearer(n), ...(version && { [header]: version }) } });
+    assert.equal(response.statusCode, 200);
+    await setImmediate();
+    return response.json().devices;
+  };
+  assert.equal((await app.inject({ url, headers: { [header]: 'v1' } })).statusCode, 401);
+  assert.deepEqual(await roster(1), [{ ...peer, screenTime: false }]);
+  assert.deepEqual(await roster(2), [{ ...peer, screenTime: true }]);
+  assert.deepEqual(await roster(1, ''), [peer]);
+  assert.deepEqual(await roster(1), [{ ...peer, screenTime: true }]);
+  await roster(2);
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1)]);
+  assert.deepEqual(await roster(2, 'v2'), [peer]);
+  assert.deepEqual(await roster(1), [{ ...peer, screenTime: false }]);
+  assert.deepEqual(rosterFrames(watcher.frames), [hint(1), hint(2)]);
+  await roster(2);
+  peer.publicKey = opaque(8);
+  assert.deepEqual(await roster(1), [{ ...peer, screenTime: false }]);
+  await roster(2);
+  peer.trusted = false;
+  assert.deepEqual(await roster(2), [{ ...peer, screenTime: false }]);
+  peer.trusted = true;
+  assert.deepEqual(await roster(1), [{ ...peer, screenTime: false }]);
+  await roster(2);
+  assert.deepEqual(await roster(2, ''), [peer]);
+  assert.deepEqual(await roster(1), [{ ...peer, screenTime: false }]);
+});
+
 test('statistics layout requires base preferences, peer support and an explicit header', async t => {
   const peer = { id: mac.deviceId, platform: 'macos' as const, publicKey: target.publicKey, trusted: true };
   const { app } = await suite(t, async () => [{ ...peer, appRules: false }]);

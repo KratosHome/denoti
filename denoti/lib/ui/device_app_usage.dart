@@ -543,7 +543,7 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
           if (multi) ...[
             _total(context, shown),
             const SizedBox(height: 8),
-            _DailyBars(
+            UsageDailyBars(
               key: const ValueKey('app-time-days'),
               days: days,
               color: p.accent,
@@ -908,7 +908,7 @@ class _DeviceAppUsageState extends State<DeviceAppUsage> {
         if (expanded)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: _DailyBars(
+            child: UsageDailyBars(
               key: ValueKey('app-time-details-${app.bundleID}'),
               days: _daily([app]),
               color: color,

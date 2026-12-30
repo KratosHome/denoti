@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 
 import 'sync_exchange.dart';
+import 'sync_traffic.dart';
 
 const _maxChange = 64 * 1024;
 const _frameLimit = 96 * 1024;
@@ -161,7 +162,7 @@ final class RelayClient implements TrustedSyncPeer {
           id,
           supersede: replacement != null,
         );
-        session.socket!.add(
+        session.send(
           jsonEncode({
             'type': pending.supersede ? 'supersede' : 'settled',
             'to': deviceId,
@@ -255,7 +256,7 @@ final class RelayClient implements TrustedSyncPeer {
   }
 
   void _send(_Session session, String type, String id, Uint8List bytes) {
-    session.socket!.add(
+    session.send(
       jsonEncode({
         'type': type,
         'to': deviceId,
@@ -385,6 +386,7 @@ final class RelayConnection {
       route._session = session;
     }
     try {
+      SyncTraffic.wsAttempts.record();
       final socket = await WebSocket.connect(
         address.toString(),
         headers: {
@@ -420,6 +422,7 @@ final class RelayConnection {
         if (frame is! String || frame.length > _frameLimit) {
           throw const FormatException();
         }
+        SyncTraffic.framesIn.record();
         await _handle(session, jsonDecode(frame) as Map<String, dynamic>);
       }
     } on Object {
@@ -450,6 +453,8 @@ final class RelayConnection {
         online.cast<String>().where(session.routes.containsKey),
       );
       if (events) session.rosterRevision = 0;
+      SyncTraffic.wsReady.record();
+      if (events) SyncTraffic.eventReady.record();
       session.ready.complete(true);
       return;
     }
@@ -554,7 +559,7 @@ final class RelayConnection {
       if (session.queuedDelivery && type == 'change') {
         await session.pace();
         if (_session == session && connected) {
-          session.socket!.add(
+          session.send(
             jsonEncode({'type': 'defer', 'to': from, 'operationId': id}),
           );
         }
@@ -643,6 +648,11 @@ final class _Session {
 
   bool get active => _active?.call() ?? true;
   bool get automatic => _active != null;
+
+  void send(String frame) {
+    socket!.add(frame);
+    SyncTraffic.framesOut.record();
+  }
 
   Future<void> pace() async {
     final now = _clock.elapsedMilliseconds;

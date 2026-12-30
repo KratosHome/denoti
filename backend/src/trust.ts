@@ -80,6 +80,7 @@ export async function registerTrust(
   // Keep the base capability and its extension on the same key and expiry.
   const preferences = new DeviceFeature<'base' | 'holidays'>();
   const statsPreferences = new DeviceFeature();
+  const screenTime = new DeviceFeature();
   const noteFolders = new DeviceFeature();
   const noteSort = new DeviceFeature();
   const noteFolderColors = new DeviceFeature();
@@ -99,6 +100,7 @@ export async function registerTrust(
     const preferenceSync = req.headers['x-denoti-preferences'] === 'v1';
     const holidaySync = preferenceSync && req.headers['x-denoti-holiday-preferences'] === 'v1';
     const statsSync = preferenceSync && req.headers['x-denoti-stats-preferences'] === 'v1';
+    const screenTimeSync = req.headers['x-denoti-screen-time'] === 'v1';
     const folderSync = req.headers['x-denoti-note-folders'] === 'v1';
     const sortSync = folderSync && req.headers['x-denoti-note-sort'] === 'v1';
     const colorSync = folderSync && req.headers['x-denoti-note-folder-colors'] === 'v1';
@@ -131,6 +133,7 @@ export async function registerTrust(
         advertise(noteFolderColors, colorSync),
         preferences.advertise(...device, here.trusted && preferenceSync ? format : undefined),
         advertise(statsPreferences, statsSync),
+        advertise(screenTime, screenTimeSync),
         categories.advertise(...device, categorySync ? categoryHeader : undefined),
       ];
       if (here.trusted && changed.some(Boolean)) relay.rosterChanged(auth.profileId, auth.deviceId);
@@ -157,6 +160,7 @@ export async function registerTrust(
         ...(attachmentSync && { attachments: trusted && attachments.supports(auth.profileId, id, publicKey) }),
         ...(preferenceSync && { preferences: Boolean(preferenceFormat) }),
         ...(statsSync && { statsPreferences: Boolean(preferenceFormat) && statsPreferences.supports(auth.profileId, id, publicKey) }),
+        ...(screenTimeSync && { screenTime: trusted && screenTime.supports(auth.profileId, id, publicKey) }),
         ...(holidaySync && { holidayPreferences: preferenceFormat === 'holidays' }),
         ...(folderSync && { noteFolders: hasFolders }),
         ...(sortSync && { noteSort: hasFolders && noteSort.supports(auth.profileId, id, publicKey) }),

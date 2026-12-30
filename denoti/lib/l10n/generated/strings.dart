@@ -2332,6 +2332,132 @@ abstract class Strings {
   /// **'Apps'**
   String get apps;
 
+  /// No description provided for @usageDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'By device'**
+  String get usageDevices;
+
+  /// No description provided for @usagePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get usagePhone;
+
+  /// No description provided for @usageComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer'**
+  String get usageComputer;
+
+  /// No description provided for @usageSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Total across devices'**
+  String get usageSum;
+
+  /// No description provided for @usageSumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Time on each device counts separately, even when used at the same time. Limits apply per device.'**
+  String get usageSumHint;
+
+  /// No description provided for @usageShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share daily totals'**
+  String get usageShare;
+
+  /// No description provided for @usageShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only daily usage and device type are shared. App names stay private. Turn sharing off to remove totals at the next sync.'**
+  String get usageShareHint;
+
+  /// No description provided for @usageManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter daily total'**
+  String get usageManual;
+
+  /// No description provided for @usageManualSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered manually'**
+  String get usageManualSource;
+
+  /// No description provided for @usageAppleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple only shows Screen Time in its system report. To see iPhone usage on your computer, enter the daily total manually.'**
+  String get usageAppleHint;
+
+  /// No description provided for @usageWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sharing of daily totals on both devices.'**
+  String get usageWaiting;
+
+  /// No description provided for @usageNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'This device hasn’t shared any data for this period.'**
+  String get usageNoSource;
+
+  /// No description provided for @usageUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get usageUpdated;
+
+  /// No description provided for @usageInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a duration between 0 and 24 hours.'**
+  String get usageInvalid;
+
+  /// No description provided for @usageNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect both devices to Denoti sync to share totals.'**
+  String get usageNotConnected;
+
+  /// No description provided for @usageUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'The server and both devices must support sharing daily totals.'**
+  String get usageUpgrade;
+
+  /// No description provided for @usagePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Only days with data are included.'**
+  String get usagePartial;
+
+  /// No description provided for @usageClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove daily total'**
+  String get usageClear;
+
+  /// No description provided for @usageDeviceLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get usageDeviceLocal;
+
+  /// No description provided for @usageAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get usageAutomatic;
+
+  /// No description provided for @usageOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Time tracking is off'**
+  String get usageOff;
+
   /// No description provided for @appTimeTitle.
   ///
   /// In en, this message translates to:
@@ -2365,7 +2491,7 @@ abstract class Strings {
   /// No description provided for @appTimeAndroidConsent.
   ///
   /// In en, this message translates to:
-  /// **'In Android settings, give Denoti access to app usage statistics. Your app usage data stays on this device.'**
+  /// **'In Android settings, give Denoti access to app usage statistics. Per-app data stays on this device. Daily totals are shared only with your permission.'**
   String get appTimeAndroidConsent;
 
   /// No description provided for @appTimeAndroidSettings.
@@ -2413,13 +2539,13 @@ abstract class Strings {
   /// No description provided for @appTimeTrackingHint.
   ///
   /// In en, this message translates to:
-  /// **'Once enabled, Denoti tracks time in the active app while Denoti is running. App names and time are stored only on this Mac.'**
+  /// **'Once enabled, Denoti tracks time in the active app while Denoti is running. Per-app data stays on this device. Daily totals are shared only with your permission.'**
   String get appTimeTrackingHint;
 
   /// No description provided for @appTimeDesktopHint.
   ///
   /// In en, this message translates to:
-  /// **'While Denoti is running, it tracks time in the active app. App names and usage times are stored only on this computer.'**
+  /// **'While Denoti is running, it tracks time in the active app. Per-app data stays on this device. Daily totals are shared only with your permission.'**
   String get appTimeDesktopHint;
 
   /// No description provided for @appTimeWayland.

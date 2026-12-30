@@ -24,6 +24,9 @@ on:
       - denoti/test/goals_flow_test.dart
       - denoti/test/journal_*_test.dart
       - denoti/test/journal_test_client.dart
+      - denoti/test/note_delivery_resume_test.dart
+      - denoti/test/stats_card_sync_test.dart
+      - denoti/test/stats_dashboard_test.dart
       - denoti/test/plan_flow_test.dart
       - denoti/test/reminder_flow_test.dart
       - denoti/test/private_diagnostics_test.dart
@@ -33,6 +36,8 @@ on:
       - denoti/test/auth_client_test.dart
       - denoti/test/account_page_test.dart
       - denoti/test/app_rule_*_test.dart
+      - denoti/test/screen_time_consent_test.dart
+      - denoti/test/usage_devices_test.dart
       - denoti/test/onboarding_settings_test.dart
       - denoti/test/relay_client_test.dart
       - denoti/test/sync_*_test.dart
@@ -88,6 +93,8 @@ jobs:
           test/sync_coverage_test.dart test/sync_area_entries_test.dart test/sync_goals_test.dart
           test/sync_categories_test.dart test/sync_attachments_test.dart test/sync_preferences_test.dart
           test/sync_queue_consent_test.dart test/sync_status_data_test.dart
+          test/sync_feature_recovery_test.dart test/sync_stats_recovery_test.dart
+          test/stats_card_sync_test.dart test/stats_dashboard_test.dart
           test/sync_reminders_test.dart test/sync_reminder_conflicts_test.dart
           test/sync_counter_values_test.dart test/sync_relationship_links_test.dart
           test/sync_alarms_test.dart test/sync_counter_test.dart test/alarm_store_test.dart test/alarm_schedule_test.dart
@@ -95,14 +102,23 @@ jobs:
           test/alarm_devices_test.dart test/alarm_flow_test.dart
           test/alerts_test.dart test/audit_alerts_test.dart test/private_tracker_flows_test.dart
           test/goals_flow_test.dart test/journal_prompt_flow_test.dart test/reminder_flow_test.dart
-          test/sync_timers_test.dart test/sync_notes_test.dart
+          test/sync_timers_test.dart test/sync_notes_test.dart test/sync_offline_timeline_test.dart
+          test/note_delivery_resume_test.dart test/sync_note_time_test.dart
+          test/sync_note_folders_test.dart test/sync_note_sort_test.dart test/sync_note_folder_colors_test.dart
           test/sync_app_rules_test.dart test/app_rule_editor_test.dart
+          test/screen_time_consent_test.dart test/usage_devices_test.dart
           test/app_rule_delivery_test.dart
           test/sync_plans_test.dart test/plan_flow_test.dart
           test/journal_conflicts_test.dart test/sync_conflicts_test.dart test/day_draft_flow_test.dart
           test/account_page_test.dart test/onboarding_settings_test.dart
           test/trust_client_test.dart test/trusted_session_test.dart
         working-directory: denoti
+      - name: Check opt-in sync counters
+        working-directory: denoti
+        run: >-
+          flutter test --no-pub --dart-define=DENOTI_SYNC_DIAGNOSTICS=true
+          --plain-name 'Traffic diagnostics'
+          test/journal_delivery_test.dart test/trust_client_test.dart
       - name: Check the server, contract and two Flutter clients
         env:
           DENOTI_TEST_DATABASE_URL: postgresql://denoti:local-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/denoti_test

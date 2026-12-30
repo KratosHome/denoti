@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:denoti/sync/auth_client.dart';
+import 'package:denoti/sync/sync_traffic.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +51,7 @@ class _Service {
           String? preferences,
           String? holidayPreferences,
           String? statsPreferences,
+          String? screenTime,
           String? noteFolders,
           String? noteSort,
           String? noteFolderColors,
@@ -75,6 +77,7 @@ class _Service {
       preferences: request.headers.value('X-Denoti-Preferences'),
       holidayPreferences: request.headers.value('X-Denoti-Holiday-Preferences'),
       statsPreferences: request.headers.value('X-Denoti-Stats-Preferences'),
+      screenTime: request.headers.value('X-Denoti-Screen-Time'),
       noteFolders: request.headers.value('X-Denoti-Note-Folders'),
       noteSort: request.headers.value('X-Denoti-Note-Sort'),
       noteFolderColors: request.headers.value('X-Denoti-Note-Folder-Colors'),
@@ -244,6 +247,17 @@ void main() {
     );
   });
 
+  _httpTest('Traffic diagnostics count only roster GET attempts', (s) async {
+    final before = SyncTraffic.rosterGets.count;
+    s.response = {
+      'devices': [_device],
+    };
+    await s.api.devices(_token);
+    s.status = 204;
+    await s.api.enroll(_token, _phoneKey);
+    expect(SyncTraffic.rosterGets.count - before, SyncTraffic.enabled ? 1 : 0);
+  });
+
   _httpTest('Trust API only sends public metadata on enroll and approve', (
     s,
   ) async {
@@ -261,6 +275,7 @@ void main() {
     expect(peer.counter, isFalse);
     expect(peer.relationships, isFalse);
     expect(peer.preferences, isFalse);
+    expect(peer.screenTime, isFalse);
     expect(peer.holidayPreferences, isFalse);
     expect(peer.noteFolders, isFalse);
     expect(peer.noteSort, isFalse);
@@ -283,6 +298,8 @@ void main() {
     expect(s.calls.first.preferences, 'v1');
     expect(s.calls.first.holidayPreferences, 'v1');
     expect(s.calls.first.statsPreferences, 'v1');
+    expect(s.calls.first.screenTime, 'v1');
+    expect(s.calls.skip(1).map((c) => c.screenTime), everyElement(isNull));
     expect(s.calls.first.noteFolders, 'v1');
     expect(s.calls.skip(1).map((c) => c.noteFolders), everyElement(isNull));
     expect(s.calls.first.noteSort, 'v1');
@@ -544,6 +561,35 @@ void main() {
       for (final value in [1, null, 'true'])
         {...peer, 'holidayPreferences': value},
       {...peer, 'holidayPreferences': true, 'holidayRegion': 'UA'},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
+  });
+
+  _httpTest('Screen time negotiates only a trusted format capability', (
+    s,
+  ) async {
+    final peer = {..._device, 'trusted': true};
+    for (final support in [true, false, null]) {
+      s.response = {
+        'devices': [
+          {...peer, 'screenTime': ?support},
+        ],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.screenTime, support == true);
+      expect(device.preferences, isFalse);
+      expect(device.appRules, isFalse);
+      expect(s.calls.last.screenTime, 'v1');
+      expect(s.calls.last.body, isNull);
+    }
+    for (final invalid in [
+      {..._device, 'screenTime': true},
+      for (final value in [1, null, 'true']) {...peer, 'screenTime': value},
+      {...peer, 'screenTime': true, 'seconds': 123},
     ]) {
       s.response = {
         'devices': [invalid],

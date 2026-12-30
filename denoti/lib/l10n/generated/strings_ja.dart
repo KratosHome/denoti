@@ -1160,6 +1160,71 @@ class StringsJa extends Strings {
   String get apps => 'アプリ';
 
   @override
+  String get usageDevices => 'デバイス別';
+
+  @override
+  String get usagePhone => 'スマートフォン';
+
+  @override
+  String get usageComputer => 'コンピュータ';
+
+  @override
+  String get usageSum => '全デバイスの合計時間';
+
+  @override
+  String get usageSumHint => '同時に使った時間はデバイスごとに加算されます。制限はデバイスごとに適用されます。';
+
+  @override
+  String get usageShare => '1日の合計を共有';
+
+  @override
+  String get usageShareHint =>
+      '共有するのは1日の合計時間とデバイスの種類だけです。アプリ名は共有しません。共有をオフにすると、次の同期で合計が削除されます。';
+
+  @override
+  String get usageManual => '1日の合計時間を入力';
+
+  @override
+  String get usageManualSource => '手動入力';
+
+  @override
+  String get usageAppleHint =>
+      'Appleのスクリーンタイムはシステムレポートにのみ表示されます。コンピュータでiPhoneの利用時間を見るには、1日の合計を手入力してください。';
+
+  @override
+  String get usageWaiting => '両方のデバイスで1日の合計の共有をオンにしてください。';
+
+  @override
+  String get usageNoSource => 'このデバイスからこの期間のデータは届いていません。';
+
+  @override
+  String get usageUpdated => '更新日時';
+
+  @override
+  String get usageInvalid => '0〜24時間の範囲で入力してください。';
+
+  @override
+  String get usageNotConnected => '共有するには両方のデバイスでDenotiの同期をオンにしてください。';
+
+  @override
+  String get usageUpgrade => 'サーバーと両方のデバイスが合計時間の共有に対応している必要があります。';
+
+  @override
+  String get usagePartial => 'データがある日だけを集計しています。';
+
+  @override
+  String get usageClear => 'この日の合計を削除';
+
+  @override
+  String get usageDeviceLocal => 'このデバイス';
+
+  @override
+  String get usageAutomatic => '自動';
+
+  @override
+  String get usageOff => '時間の記録はオフです';
+
+  @override
   String get appTimeTitle => 'アプリの使用時間';
 
   @override
@@ -1177,7 +1242,7 @@ class StringsJa extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'Android の設定で、Denoti に使用状況へのアクセスを許可してください。アプリの使用時間のデータはこの端末内にのみ保存されます。';
+      'Android の設定で、Denoti に使用状況へのアクセスを許可してください。アプリ別のデータはこのデバイス内にのみ保存されます。1日の合計は許可した場合のみ共有されます。';
 
   @override
   String get appTimeAndroidSettings => '設定を開く';
@@ -1203,11 +1268,11 @@ class StringsJa extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'オンにすると、Denotiの起動中にアクティブなアプリの利用時間を記録します。アプリ名と利用時間はこのMacにのみ保存されます。';
+      'オンにすると、Denotiの起動中にアクティブなアプリの利用時間を記録します。アプリ別のデータはこのデバイス内にのみ保存されます。1日の合計は許可した場合のみ共有されます。';
 
   @override
   String get appTimeDesktopHint =>
-      'Denotiの起動中は、アクティブなアプリの利用時間を記録します。アプリ名と利用時間はこのコンピューターにのみ保存されます。';
+      'Denotiの起動中は、アクティブなアプリの利用時間を記録します。アプリ別のデータはこのデバイス内にのみ保存されます。1日の合計は許可した場合のみ共有されます。';
 
   @override
   String get appTimeWayland =>

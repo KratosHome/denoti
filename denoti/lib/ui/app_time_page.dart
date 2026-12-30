@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_time/app_time_access.dart';
 import '../app_time/desktop_usage.dart';
 import '../app_time/usage_limit.dart';
+import '../app_time/usage_summary.dart';
 import '../data/journal_store.dart' show JournalStore, JournalSync;
 import '../day_page.dart' show JournalLandscape;
 import '../l10n/generated/strings.dart';
@@ -19,6 +20,9 @@ import 'area_card.dart' show JournalCard;
 import 'device_app_usage.dart';
 import 'segments.dart';
 import 'storage_page.dart' show JournalButton, StorageDevice;
+import 'usage_devices.dart';
+
+enum _ReportScope { local, devices }
 
 class AppTimePage extends StatefulWidget {
   const AppTimePage({
@@ -46,6 +50,7 @@ class AppTimePage extends StatefulWidget {
 
 class _AppTimePageState extends State<AppTimePage> {
   UsagePeriod _period = UsagePeriod.day;
+  _ReportScope _scope = _ReportScope.local;
   DateTime? _anchor;
   AppTimeAccess? _access = AppTimeAccess.unavailable;
   bool _recheckAccess = false;
@@ -321,44 +326,44 @@ class _AppTimePageState extends State<AppTimePage> {
     final filters = targets.taskGroups(_groups.keys);
     final group = filters.containsKey(_group) ? _group : null;
     final tasks = filters[group] ?? const <String>[];
+    Widget nativeReport({bool devices = false}) => SizedBox(
+      height: (MediaQuery.sizeOf(context).height * .56).clamp(260.0, 540.0),
+      child: UiKitView(
+        key: ValueKey((
+          from,
+          to,
+          s.localeName,
+          p.light,
+          _reportRevision,
+          devices,
+          devices ? null : group,
+          devices ? '' : tasks.join(','),
+        )),
+        viewType: 'app.denoti.journal/app-usage-report',
+        creationParamsCodec: const StandardMessageCodec(),
+        creationParams: {
+          'from': from.millisecondsSinceEpoch,
+          'to': to.millisecondsSinceEpoch,
+          'locale': s.localeName,
+          'dark': !p.light,
+          if (devices) 'devices': true,
+          if (!devices && group != null) 'group': group,
+          if (!devices && tasks.isNotEmpty) 'taskGroups': tasks,
+        },
+        gestureRecognizers: {
+          Factory<VerticalDragGestureRecognizer>(
+            VerticalDragGestureRecognizer.new,
+          ),
+        },
+      ),
+    );
     Widget screenTime() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (access == AppTimeAccess.approved) ...[
           _filters(s, targets, filters, group),
           const SizedBox(height: 12),
-          SizedBox(
-            height: (MediaQuery.sizeOf(context).height * .56).clamp(
-              260.0,
-              540.0,
-            ),
-            child: UiKitView(
-              key: ValueKey((
-                from,
-                to,
-                s.localeName,
-                p.light,
-                _reportRevision,
-                group,
-                tasks.join(','),
-              )),
-              viewType: 'app.denoti.journal/app-usage-report',
-              creationParamsCodec: const StandardMessageCodec(),
-              creationParams: {
-                'from': from.millisecondsSinceEpoch,
-                'to': to.millisecondsSinceEpoch,
-                'locale': s.localeName,
-                'dark': !p.light,
-                'group': ?group,
-                if (tasks.isNotEmpty) 'taskGroups': tasks,
-              },
-              gestureRecognizers: {
-                Factory<VerticalDragGestureRecognizer>(
-                  VerticalDragGestureRecognizer.new,
-                ),
-              },
-            ),
-          ),
+          nativeReport(),
         ] else ...[
           const SizedBox(height: 22),
           if (access == null)
@@ -485,31 +490,32 @@ class _AppTimePageState extends State<AppTimePage> {
             header: true,
             child: Text(s.appTimeTitle, style: headerStyle),
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Icon(
-                ios ? Icons.devices_rounded : device.storageIcon,
-                color: p.accent,
-                size: 18,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  switch (device) {
+          const SizedBox(height: 12),
+          if (currentUsageSource != null) ...[
+            JournalSegmentBar<_ReportScope>(
+              selected: _scope,
+              onSelect: (v) => setState(() => _scope = v),
+              options: [
+                (
+                  id: 'app-time-local',
+                  value: _ReportScope.local,
+                  icon: ios ? Icons.phone_iphone_rounded : device.storageIcon,
+                  label: switch (device) {
                     TargetPlatform.windows => '${device.location(s)} · Windows',
                     TargetPlatform.linux => '${device.location(s)} · Linux',
                     _ => ios ? s.settingsDevice : device.location(s),
                   },
-                  style: body.copyWith(
-                    color: p.text,
-                    fontWeight: FontWeight.w700,
-                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
+                (
+                  id: 'app-time-devices',
+                  value: _ReportScope.devices,
+                  icon: Icons.devices_rounded,
+                  label: s.usageDevices,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
           JournalSegments(
             prefix: 'app-time',
             options: {
@@ -521,7 +527,23 @@ class _AppTimePageState extends State<AppTimePage> {
             onChanged: (value) => _goTo(value, _anchor),
           ),
           const SizedBox(height: 14),
-          if (localReport)
+          if (_scope == _ReportScope.devices && currentUsageSource != null)
+            UsageDevices(
+              source: currentUsageSource!,
+              sync: widget.sync,
+              desktop: widget.desktopUsage,
+              navigation: navigation,
+              openDay: (date) => _goTo(UsagePeriod.day, date),
+              from: from,
+              to: to,
+              today: widget.today,
+              nativeReport: ios
+                  ? (access == AppTimeAccess.approved
+                        ? nativeReport(devices: true)
+                        : screenTime())
+                  : null,
+            )
+          else if (localReport)
             DeviceAppUsage(
               store: widget.store,
               sync: widget.sync,
@@ -549,25 +571,27 @@ class _AppTimePageState extends State<AppTimePage> {
                     )
                   : null,
             ),
-          if (widget.sync case final sync? when sync.enabled) ...[
-            const SizedBox(height: 14),
-            AppRulesPanel(sync: sync, store: widget.store),
-          ] else if (widget.syncConfigured case final configured?) ...[
-            const SizedBox(height: 14),
-            panel([
-              Row(
-                children: [
-                  Icon(Icons.sync_disabled_rounded, size: 20, color: p.muted),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(s.appRules, style: title)),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                configured ? s.appRulesOffline : s.authUnavailable,
-                style: body,
-              ),
-            ]),
+          if (_scope == _ReportScope.local) ...[
+            if (widget.sync case final sync? when sync.enabled) ...[
+              const SizedBox(height: 14),
+              AppRulesPanel(sync: sync, store: widget.store),
+            ] else if (widget.syncConfigured case final configured?) ...[
+              const SizedBox(height: 14),
+              panel([
+                Row(
+                  children: [
+                    Icon(Icons.sync_disabled_rounded, size: 20, color: p.muted),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(s.appRules, style: title)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  configured ? s.appRulesOffline : s.authUnavailable,
+                  style: body,
+                ),
+              ]),
+            ],
           ],
           const SizedBox(height: 16),
           Row(

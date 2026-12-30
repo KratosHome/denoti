@@ -28,16 +28,18 @@ class _ShareRing extends CustomPainter {
       !listEquals(old.shares, shares) || !listEquals(old.colors, colors);
 }
 
-class _DailyBars extends StatelessWidget {
-  const _DailyBars({
+class UsageDailyBars extends StatelessWidget {
+  const UsageDailyBars({
     super.key,
     required this.days,
     required this.color,
     this.selected,
     this.onSelect,
+    this.phoneDays,
   });
 
   final Map<DateTime, int> days;
+  final Map<DateTime, int>? phoneDays;
   final Color color;
   final DateTime? selected;
   final ValueChanged<DateTime>? onSelect;
@@ -62,7 +64,17 @@ class _DailyBars extends StatelessWidget {
       final active = selected == day;
       final hasData = milliseconds > 0;
       final clickable = hasData && onSelect != null;
-      final label = hasData ? _elapsed(milliseconds) : s.appTimeEmpty;
+      final phone = phoneDays?[day] ?? 0;
+      final label = !hasData
+          ? s.appTimeEmpty
+          : phoneDays == null
+          ? _elapsed(milliseconds)
+          : [
+              _elapsed(milliseconds),
+              if (phone > 0) '${s.usagePhone} · ${_elapsed(phone)}',
+              if (milliseconds > phone)
+                '${s.usageComputer} · ${_elapsed(milliseconds - phone)}',
+            ].join('\n');
       final tint = selected == null || active
           ? color
           : color.withValues(alpha: .38);
@@ -92,12 +104,23 @@ class _DailyBars extends StatelessWidget {
                             height: hasData
                                 ? math.max(3.0, height * milliseconds / max)
                                 : 2,
+                            clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: hasData ? tint : p.border,
                               borderRadius: BorderRadius.circular(
                                 month ? 3 : 6,
                               ),
                             ),
+                            child: phone > 0
+                                ? Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: FractionallySizedBox(
+                                      widthFactor: 1,
+                                      heightFactor: phone / milliseconds,
+                                      child: ColoredBox(color: p.mint),
+                                    ),
+                                  )
+                                : null,
                           ),
                         ),
                       ),

@@ -229,6 +229,7 @@ class _ExchangeData {
     ''');
     db.execute(_categorySettings);
     db.execute(_categorySchema);
+    db.execute(_screenSchema);
     db.execute(_attachmentSyncSchema);
     db.execute(_appearanceSchema);
     db.execute(_holidayAppearanceSchema);
@@ -454,6 +455,7 @@ class _ExchangeData {
       'sync_jobs',
       'sync_targets',
       'sync_category_routes',
+      'sync_screen_routes',
       if (peer != null) 'sync_parts',
     ]) {
       db.execute(
@@ -1030,6 +1032,7 @@ class _ExchangeData {
       enabled && queuedDelivery && owner._peers().any(_expired);
 
   void _replacePackets(String peer) {
+    resetScreenOffer(peer);
     final route = _route(peer);
     db.execute('''
       INSERT INTO sync_replacements(profile_id,local_device_id,device_id,operation_id)
@@ -1042,6 +1045,7 @@ class _ExchangeData {
   void retireUnsupported(String peer) {
     owner._commit(() {
       reconcileCategories(peer);
+      pauseUnsupportedScreen(peer);
       for (final feature in _PeerFeature.values) {
         if (!feature.supported(owner, peer)) _pauseFeature(feature, peer);
       }
@@ -1300,6 +1304,7 @@ class _ExchangeData {
       final features = <String, Set<_PeerFeature>>{};
       for (final peer in peers) {
         reconcileCategories(peer);
+        pauseUnsupportedScreen(peer);
         final supported = features[peer] = <_PeerFeature>{};
         for (final feature in _PeerFeature.values) {
           if (feature.supported(owner, peer)) {
@@ -1325,6 +1330,7 @@ class _ExchangeData {
       if (_contextFor(peer) != null && await offerCategories(peer, active)) {
         queued = true;
       }
+      if (active() && await offerScreen(peer, active)) queued = true;
       if (!active() || !owner._peers().contains(peer)) return;
       final jobs = db.select(
         '''
@@ -1553,8 +1559,12 @@ class _ExchangeData {
         if (prior['digest'] != digest) throw _badSnapshot;
         return;
       }
-      final control = bytes.first == 0x43;
-      if (control) {
+      final screen = bytes.first == 0x53;
+      final control = bytes.first == 0x43 || screen;
+      if (screen) {
+        reply = receiveScreen(peer, bytes);
+        if (reply) owner._outbox.recordExchange();
+      } else if (control) {
         receiveCategories(peer, bytes);
         reply = true;
       }

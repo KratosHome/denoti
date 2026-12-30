@@ -438,6 +438,15 @@ private final class AppUsageReportView: UIView, FlutterPlatformView {
       start: Date(timeIntervalSince1970: from.doubleValue / 1000),
       end: Date(timeIntervalSince1970: to.doubleValue / 1000)
     )
+    if params["devices"] as? Bool == true {
+      guard params["limitID"] == nil, params["group"] == nil, params["taskGroups"] == nil else { return }
+      // Current user only. Keep the default, device-local filter for limits and app groups.
+      let filter = DeviceActivityFilter(
+        segment: .daily(during: interval), devices: .init([.iPhone, .iPad, .mac])
+      )
+      install(DeviceActivityReport(.init("denoti.devices"), filter: filter), params: params)
+      return
+    }
     var filter = DeviceActivityFilter(segment: .daily(during: interval))
     if let value = params["limitID"] {
       guard let id = value as? String, let app = AppUsageLimits.token(for: id) else { return }

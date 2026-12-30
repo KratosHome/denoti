@@ -12,6 +12,7 @@ import '../l10n/generated/strings.dart';
 import '../sync/auth_client.dart';
 import '../sync/journal_channel.dart';
 import '../sync/sync_api.dart';
+import '../sync/sync_traffic.dart';
 import '../sync/trust_client.dart';
 import '../sync/trusted_session.dart';
 import 'app_theme.dart';
@@ -22,8 +23,7 @@ part 'trusted_devices.dart';
 part 'sync_categories.dart';
 
 const _names = {'apple': 'Apple', 'google': 'Google', 'microsoft': 'Microsoft'};
-const _traceSync =
-    kDebugMode && bool.fromEnvironment('DENOTI_SYNC_DIAGNOSTICS');
+const _traceSync = SyncTraffic.enabled;
 
 /// Owned by the journal shell. The journal database never receives credentials.
 class AccountSession extends ChangeNotifier {
@@ -121,7 +121,7 @@ class AccountSession extends ChangeNotifier {
             'peers=${trust?.verifiedPeerIds.length ?? 0} '
             'pending=${stats.pending} onServer=${stats.queued} '
             'receivedPackets=${counts.received} conflicts=${counts.conflicts} '
-            'live=${counts.live}';
+            'live=${counts.live} ${SyncTraffic.summary}';
         if (_lastTrace != line) debugPrint('[DenotiSync] $line');
         _lastTrace = line;
       } on Object {
@@ -137,6 +137,7 @@ class AccountSession extends ChangeNotifier {
     _activeSync.value = null;
     final channel = _channel;
     if (_traceSync) {
+      SyncTraffic.revision.removeListener(_scheduleTrace);
       channel?.sync.revision.removeListener(_scheduleTrace);
       channel?.status.removeListener(_scheduleTrace);
       channel?.delivery.removeListener(_scheduleTrace);
@@ -230,6 +231,7 @@ class AccountSession extends ChangeNotifier {
     _needsUnlock = trusted.needsUnlock;
     channel.status.addListener(_statusChanged);
     if (_traceSync) {
+      SyncTraffic.revision.addListener(_scheduleTrace);
       channel.sync.revision.addListener(_scheduleTrace);
       channel.status.addListener(_scheduleTrace);
       channel.delivery.addListener(_scheduleTrace);

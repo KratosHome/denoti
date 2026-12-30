@@ -10,6 +10,7 @@ import 'package:denoti/data/notification_schedule.dart';
 import 'package:denoti/sync/auth_client.dart';
 import 'package:denoti/sync/change.dart';
 import 'package:denoti/sync/journal_channel.dart';
+import 'package:denoti/sync/sync_traffic.dart';
 import 'package:denoti/sync/trust_client.dart';
 import 'package:denoti/sync/trusted_session.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -698,6 +699,57 @@ Future<void> _checkIdle(int count) => _withPeers(count, (net, clients) async {
 });
 
 void main() {
+  test(
+    'Traffic diagnostics count event connections and one settled edit only when enabled',
+    () => _withPeers(2, (net, clients) async {
+      const enabled = bool.fromEnvironment('DENOTI_SYNC_DIAGNOSTICS');
+      expect(SyncTraffic.enabled, enabled);
+      final before = {for (final m in SyncTraffic.values) m: m.count};
+      int delta(SyncTraffic m) => m.count - before[m]!;
+      var notifications = 0;
+      void changed() => notifications++;
+      SyncTraffic.revision.addListener(changed);
+      addTearDown(() => SyncTraffic.revision.removeListener(changed));
+      net.rosterEvents = true;
+      for (final client in clients) {
+        await client.channel.enable();
+      }
+      await _until(
+        () =>
+            net.rosterRevisions.length == 2 && clients.every((c) => c.settled),
+      );
+      clients.first.store.putArea(_reading);
+      await _until(
+        () =>
+            net.cleared.length == 1 &&
+            clients.last.has('Reading') &&
+            clients.every((c) => c.settled),
+      );
+      expect(net.changes, hasLength(1));
+      if (enabled) {
+        expect(delta(SyncTraffic.exchanges), greaterThan(0));
+        expect(delta(SyncTraffic.wsAttempts), net.upgrades);
+        expect(delta(SyncTraffic.wsReady), 2);
+        expect(delta(SyncTraffic.eventReady), 2);
+        expect(delta(SyncTraffic.framesOut), 3); // Change, ACK, settlement.
+        expect(delta(SyncTraffic.framesIn), greaterThanOrEqualTo(6));
+        expect(notifications, greaterThan(0));
+        expect(
+          SyncTraffic.summary,
+          matches(
+            RegExp(
+              r'^exchanges=\d+ rosterGets=\d+ wsAttempts=\d+ '
+              r'wsReady=\d+ eventReady=\d+ framesOut=\d+ framesIn=\d+$',
+            ),
+          ),
+        );
+      } else {
+        expect(SyncTraffic.values.map(delta), everyElement(0));
+        expect(notifications, 0);
+      }
+    }),
+  );
+
   if (Platform.environment['DENOTI_SYNC_IDLE_TEST'] == '1') {
     test('Ten minutes idle with and without a peer, then an edit', () async {
       await Future.wait([_checkIdle(1), _checkIdle(2)]);

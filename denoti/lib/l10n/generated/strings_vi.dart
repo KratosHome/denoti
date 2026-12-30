@@ -1209,6 +1209,75 @@ class StringsVi extends Strings {
   String get apps => 'Ứng dụng';
 
   @override
+  String get usageDevices => 'Theo thiết bị';
+
+  @override
+  String get usagePhone => 'Điện thoại';
+
+  @override
+  String get usageComputer => 'Máy tính';
+
+  @override
+  String get usageSum => 'Tổng thời gian trên các thiết bị';
+
+  @override
+  String get usageSumHint =>
+      'Khi bạn dùng nhiều thiết bị cùng lúc, thời gian trên mỗi thiết bị được tính riêng. Giới hạn áp dụng độc lập cho từng thiết bị.';
+
+  @override
+  String get usageShare => 'Chia sẻ tổng thời gian mỗi ngày';
+
+  @override
+  String get usageShareHint =>
+      'Chỉ chia sẻ tổng thời gian mỗi ngày và loại thiết bị, không chia sẻ tên ứng dụng. Khi bạn tắt chia sẻ, số liệu tổng sẽ bị xóa ở lần đồng bộ tiếp theo.';
+
+  @override
+  String get usageManual => 'Nhập tổng thời gian trong ngày';
+
+  @override
+  String get usageManualSource => 'Nhập thủ công';
+
+  @override
+  String get usageAppleHint =>
+      'Apple chỉ hiển thị Thời gian sử dụng trong báo cáo hệ thống. Để xem thời gian dùng iPhone trên máy tính, hãy nhập tổng thời gian trong ngày theo cách thủ công.';
+
+  @override
+  String get usageWaiting => 'Bật chia sẻ tổng thời gian trên cả hai thiết bị.';
+
+  @override
+  String get usageNoSource =>
+      'Thiết bị chưa gửi dữ liệu cho khoảng thời gian này.';
+
+  @override
+  String get usageUpdated => 'Đã cập nhật';
+
+  @override
+  String get usageInvalid => 'Nhập thời lượng từ 0 đến 24 giờ.';
+
+  @override
+  String get usageNotConnected =>
+      'Để chia sẻ tổng thời gian, hãy bật đồng bộ Denoti trên cả hai thiết bị.';
+
+  @override
+  String get usageUpgrade =>
+      'Máy chủ và cả hai thiết bị phải hỗ trợ chia sẻ tổng thời gian.';
+
+  @override
+  String get usagePartial => 'Chỉ tính những ngày có dữ liệu.';
+
+  @override
+  String get usageClear => 'Xóa tổng thời gian trong ngày';
+
+  @override
+  String get usageDeviceLocal => 'Thiết bị này';
+
+  @override
+  String get usageAutomatic => 'Tự động';
+
+  @override
+  String get usageOff => 'Đã tắt theo dõi thời gian';
+
+  @override
   String get appTimeTitle => 'Thời gian dùng ứng dụng';
 
   @override
@@ -1227,7 +1296,7 @@ class StringsVi extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'Trong phần cài đặt Android, hãy cho phép Denoti truy cập số liệu thống kê sử dụng. Dữ liệu về thời gian dùng ứng dụng chỉ được lưu trên thiết bị này.';
+      'Trong phần cài đặt Android, hãy cho phép Denoti truy cập số liệu thống kê sử dụng. Dữ liệu của từng ứng dụng chỉ được lưu trên thiết bị này. Tổng thời gian mỗi ngày chỉ được chia sẻ khi bạn cho phép.';
 
   @override
   String get appTimeAndroidSettings => 'Mở cài đặt';
@@ -1255,11 +1324,11 @@ class StringsVi extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'Khi bạn bật tính năng này, Denoti ghi lại thời gian sử dụng ứng dụng đang hoạt động trong lúc Denoti chạy. Tên ứng dụng và thời gian sử dụng chỉ được lưu trên máy Mac này.';
+      'Khi bạn bật tính năng này, Denoti ghi lại thời gian sử dụng ứng dụng đang hoạt động trong lúc Denoti chạy. Dữ liệu của từng ứng dụng chỉ được lưu trên thiết bị này. Tổng thời gian mỗi ngày chỉ được chia sẻ khi bạn cho phép.';
 
   @override
   String get appTimeDesktopHint =>
-      'Khi đang chạy, Denoti ghi lại thời gian bạn sử dụng ứng dụng đang hoạt động. Tên ứng dụng và thời gian sử dụng chỉ được lưu trên máy tính này.';
+      'Khi đang chạy, Denoti ghi lại thời gian bạn sử dụng ứng dụng đang hoạt động. Dữ liệu của từng ứng dụng chỉ được lưu trên thiết bị này. Tổng thời gian mỗi ngày chỉ được chia sẻ khi bạn cho phép.';
 
   @override
   String get appTimeWayland =>

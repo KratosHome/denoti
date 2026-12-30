@@ -256,6 +256,42 @@ void main() {
     },
   );
 
+  testWidgets('Short timers never round to zero on the daily chart', (t) async {
+    for (final (day, elapsed) in [
+      (21, const Duration(seconds: 62)),
+      (22, const Duration(seconds: 25)),
+      (23, const Duration(minutes: 2)),
+      (24, const Duration(minutes: 90)),
+      (26, const Duration(minutes: 3)),
+      (27, const Duration(milliseconds: 500)),
+    ]) {
+      final start = DateTime(2026, 12, day, 9);
+      final target = WorkTarget.area('work', start);
+      store
+        ..startWorkTimer(target, now: start)
+        ..pauseWorkTimer(target, now: start.add(elapsed));
+    }
+    await open(t, size: const Size(320, 700), scale: 1.3);
+    await t.choose('stats-card-timer');
+    for (final (day, label) in [
+      (21, '1 хв'),
+      (22, '< 1 хв'),
+      (23, '2 хв'),
+      (24, '1,5'),
+      (25, '—'),
+      (26, '3 хв'),
+      (27, '< 1 хв'),
+    ]) {
+      expect(
+        find.descendant(
+          of: _key('stats-trend-2026-12-$day'),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
   testWidgets('A task bar groups the selected day and follows changes', (
     t,
   ) async {

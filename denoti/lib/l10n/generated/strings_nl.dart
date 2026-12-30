@@ -1216,6 +1216,76 @@ class StringsNl extends Strings {
   String get apps => 'Apps';
 
   @override
+  String get usageDevices => 'Per apparaat';
+
+  @override
+  String get usagePhone => 'Telefoon';
+
+  @override
+  String get usageComputer => 'Computer';
+
+  @override
+  String get usageSum => 'Totale tijd op alle apparaten';
+
+  @override
+  String get usageSumHint =>
+      'Als je meerdere apparaten tegelijk gebruikt, telt de tijd per apparaat mee. Limieten gelden voor elk apparaat afzonderlijk.';
+
+  @override
+  String get usageShare => 'Dagtotalen delen';
+
+  @override
+  String get usageShareHint =>
+      'Je deelt alleen het dagtotaal en het soort apparaat, zonder appnamen. Als je delen uitzet, verdwijnen de totalen bij de volgende synchronisatie.';
+
+  @override
+  String get usageManual => 'Dagtotaal invoeren';
+
+  @override
+  String get usageManualSource => 'Handmatig ingevoerd';
+
+  @override
+  String get usageAppleHint =>
+      'Apple toont de schermtijd alleen in het systeemrapport. Voer het dagtotaal handmatig in om de tijd van je iPhone op je computer te zien.';
+
+  @override
+  String get usageWaiting =>
+      'Zet het delen van dagtotalen aan op beide apparaten.';
+
+  @override
+  String get usageNoSource =>
+      'Dit apparaat heeft voor deze periode geen gegevens gedeeld.';
+
+  @override
+  String get usageUpdated => 'Bijgewerkt';
+
+  @override
+  String get usageInvalid => 'Voer een duur in van 0 tot 24 uur.';
+
+  @override
+  String get usageNotConnected =>
+      'Zet Denoti-synchronisatie aan op beide apparaten om dagtotalen te delen.';
+
+  @override
+  String get usageUpgrade =>
+      'De server en beide apparaten moeten het delen van dagtotalen ondersteunen.';
+
+  @override
+  String get usagePartial => 'Alleen dagen met gegevens tellen mee.';
+
+  @override
+  String get usageClear => 'Dagtotaal verwijderen';
+
+  @override
+  String get usageDeviceLocal => 'Dit apparaat';
+
+  @override
+  String get usageAutomatic => 'Automatisch';
+
+  @override
+  String get usageOff => 'Tijdregistratie staat uit';
+
+  @override
   String get appTimeTitle => 'Tijd in apps';
 
   @override
@@ -1234,7 +1304,7 @@ class StringsNl extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'Geef Denoti in de Android-instellingen toegang tot de gebruiksstatistieken. Gegevens over de tijd die je in apps doorbrengt, blijven op dit apparaat.';
+      'Geef Denoti in de Android-instellingen toegang tot de gebruiksstatistieken. Gegevens per app blijven op dit apparaat. Het dagtotaal wordt alleen met jouw toestemming gedeeld.';
 
   @override
   String get appTimeAndroidSettings => 'Instellingen openen';
@@ -1262,11 +1332,11 @@ class StringsNl extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'Als je tijdregistratie inschakelt, houdt Denoti bij hoelang je de actieve app gebruikt zolang Denoti draait. Appnamen en gebruikstijden worden alleen op deze Mac bewaard.';
+      'Als je tijdregistratie inschakelt, houdt Denoti bij hoelang je de actieve app gebruikt zolang Denoti draait. Gegevens per app blijven op dit apparaat. Het dagtotaal wordt alleen met jouw toestemming gedeeld.';
 
   @override
   String get appTimeDesktopHint =>
-      'Zolang Denoti draait, houdt het bij hoelang je de actieve app gebruikt. Appnamen en gebruikstijden worden alleen op deze computer opgeslagen.';
+      'Zolang Denoti draait, houdt het bij hoelang je de actieve app gebruikt. Gegevens per app blijven op dit apparaat. Het dagtotaal wordt alleen met jouw toestemming gedeeld.';
 
   @override
   String get appTimeWayland =>

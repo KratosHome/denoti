@@ -1205,6 +1205,74 @@ class StringsTh extends Strings {
   String get apps => 'แอป';
 
   @override
+  String get usageDevices => 'แยกตามอุปกรณ์';
+
+  @override
+  String get usagePhone => 'โทรศัพท์';
+
+  @override
+  String get usageComputer => 'คอมพิวเตอร์';
+
+  @override
+  String get usageSum => 'เวลารวมทุกอุปกรณ์';
+
+  @override
+  String get usageSumHint =>
+      'หากใช้หลายอุปกรณ์พร้อมกัน ระบบจะนับเวลาแยกกัน ขีดจำกัดมีผลกับแต่ละอุปกรณ์แยกกัน';
+
+  @override
+  String get usageShare => 'แชร์เวลารวมรายวัน';
+
+  @override
+  String get usageShareHint =>
+      'แชร์เฉพาะเวลารวมรายวันและประเภทอุปกรณ์ โดยไม่แชร์ชื่อแอป เมื่อปิดการแชร์ ระบบจะลบยอดรวมในการซิงค์ครั้งถัดไป';
+
+  @override
+  String get usageManual => 'กรอกเวลารวมของวัน';
+
+  @override
+  String get usageManualSource => 'กรอกเอง';
+
+  @override
+  String get usageAppleHint =>
+      'Apple แสดงเวลาหน้าจอในรายงานของระบบเท่านั้น หากต้องการดูเวลาใช้งาน iPhone บนคอมพิวเตอร์ ให้กรอกเวลารวมของวันด้วยตนเอง';
+
+  @override
+  String get usageWaiting => 'เปิดการแชร์เวลารวมรายวันบนอุปกรณ์ทั้งสองเครื่อง';
+
+  @override
+  String get usageNoSource => 'อุปกรณ์นี้ยังไม่ได้ส่งข้อมูลสำหรับช่วงเวลานี้';
+
+  @override
+  String get usageUpdated => 'อัปเดตเมื่อ';
+
+  @override
+  String get usageInvalid => 'ระบุระยะเวลาตั้งแต่ 0 ถึง 24 ชั่วโมง';
+
+  @override
+  String get usageNotConnected =>
+      'หากต้องการแชร์เวลารวม ให้เปิดการซิงค์ Denoti บนอุปกรณ์ทั้งสองเครื่อง';
+
+  @override
+  String get usageUpgrade =>
+      'เซิร์ฟเวอร์และอุปกรณ์ทั้งสองเครื่องต้องรองรับการแชร์เวลารวม';
+
+  @override
+  String get usagePartial => 'นับเฉพาะวันที่มีข้อมูล';
+
+  @override
+  String get usageClear => 'ลบเวลารวมของวัน';
+
+  @override
+  String get usageDeviceLocal => 'อุปกรณ์นี้';
+
+  @override
+  String get usageAutomatic => 'อัตโนมัติ';
+
+  @override
+  String get usageOff => 'ปิดการติดตามเวลาอยู่';
+
+  @override
   String get appTimeTitle => 'เวลาใช้งานแอป';
 
   @override
@@ -1223,7 +1291,7 @@ class StringsTh extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'ไปที่การตั้งค่า Android แล้วอนุญาตให้ Denoti เข้าถึงสถิติการใช้งาน ข้อมูลเวลาที่ใช้ในแอปจะอยู่ในอุปกรณ์นี้เท่านั้น';
+      'ไปที่การตั้งค่า Android แล้วอนุญาตให้ Denoti เข้าถึงสถิติการใช้งาน ข้อมูลของแต่ละแอปจะอยู่ในอุปกรณ์นี้เท่านั้น ระบบจะแชร์เวลารวมรายวันเมื่อคุณอนุญาตเท่านั้น';
 
   @override
   String get appTimeAndroidSettings => 'เปิดการตั้งค่า';
@@ -1251,11 +1319,11 @@ class StringsTh extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'เมื่อเปิดใช้ฟีเจอร์นี้ Denoti จะบันทึกเวลาที่คุณใช้ในแอปที่กำลังใช้งานอยู่ขณะที่ Denoti ทำงาน ชื่อแอปและเวลาใช้งานจะเก็บไว้ใน Mac เครื่องนี้เท่านั้น';
+      'เมื่อเปิดใช้ฟีเจอร์นี้ Denoti จะบันทึกเวลาที่คุณใช้ในแอปที่กำลังใช้งานอยู่ขณะที่ Denoti ทำงาน ข้อมูลของแต่ละแอปจะอยู่ในอุปกรณ์นี้เท่านั้น ระบบจะแชร์เวลารวมรายวันเมื่อคุณอนุญาตเท่านั้น';
 
   @override
   String get appTimeDesktopHint =>
-      'ขณะที่ Denoti ทำงาน ระบบจะบันทึกเวลาที่คุณใช้ในแอปที่กำลังใช้งานอยู่ ชื่อแอปและเวลาใช้งานจะเก็บไว้ในคอมพิวเตอร์เครื่องนี้เท่านั้น';
+      'ขณะที่ Denoti ทำงาน ระบบจะบันทึกเวลาที่คุณใช้ในแอปที่กำลังใช้งานอยู่ ข้อมูลของแต่ละแอปจะอยู่ในอุปกรณ์นี้เท่านั้น ระบบจะแชร์เวลารวมรายวันเมื่อคุณอนุญาตเท่านั้น';
 
   @override
   String get appTimeWayland =>

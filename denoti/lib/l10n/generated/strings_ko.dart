@@ -1159,6 +1159,72 @@ class StringsKo extends Strings {
   String get apps => '앱';
 
   @override
+  String get usageDevices => '기기별';
+
+  @override
+  String get usagePhone => '휴대폰';
+
+  @override
+  String get usageComputer => '컴퓨터';
+
+  @override
+  String get usageSum => '모든 기기의 총 사용 시간';
+
+  @override
+  String get usageSumHint =>
+      '여러 기기를 동시에 사용하면 각 기기의 시간이 따로 합산돼요. 제한은 기기별로 적용돼요.';
+
+  @override
+  String get usageShare => '하루 총 사용 시간 공유';
+
+  @override
+  String get usageShareHint =>
+      '하루 총 사용 시간과 기기 종류만 공유하고 앱 이름은 공유하지 않아요. 공유를 끄면 다음 동기화 때 합계가 삭제돼요.';
+
+  @override
+  String get usageManual => '하루 총 사용 시간 입력';
+
+  @override
+  String get usageManualSource => '직접 입력';
+
+  @override
+  String get usageAppleHint =>
+      'Apple은 시스템 리포트에서만 스크린 타임을 보여 줘요. 컴퓨터에서 iPhone 사용 시간을 보려면 하루 총 사용 시간을 직접 입력하세요.';
+
+  @override
+  String get usageWaiting => '두 기기에서 모두 하루 총 사용 시간 공유를 켜세요.';
+
+  @override
+  String get usageNoSource => '이 기기에서 해당 기간의 데이터를 보내지 않았어요.';
+
+  @override
+  String get usageUpdated => '업데이트됨';
+
+  @override
+  String get usageInvalid => '0시간에서 24시간 사이로 입력하세요.';
+
+  @override
+  String get usageNotConnected => '공유하려면 두 기기에서 모두 Denoti 동기화를 켜세요.';
+
+  @override
+  String get usageUpgrade => '서버와 두 기기가 모두 총 사용 시간 공유를 지원해야 해요.';
+
+  @override
+  String get usagePartial => '데이터가 있는 날만 포함돼요.';
+
+  @override
+  String get usageClear => '하루 총 사용 시간 삭제';
+
+  @override
+  String get usageDeviceLocal => '이 기기';
+
+  @override
+  String get usageAutomatic => '자동';
+
+  @override
+  String get usageOff => '시간 기록이 꺼져 있어요';
+
+  @override
   String get appTimeTitle => '앱 사용 시간';
 
   @override
@@ -1176,7 +1242,7 @@ class StringsKo extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'Android 설정에서 Denoti가 사용 통계에 접근하도록 허용해 주세요. 앱 사용 시간 데이터는 이 기기에만 저장돼요.';
+      'Android 설정에서 Denoti가 사용 통계에 접근하도록 허용해 주세요. 앱별 데이터는 이 기기에만 저장돼요. 하루 총 사용 시간은 동의한 경우에만 공유돼요.';
 
   @override
   String get appTimeAndroidSettings => '설정 열기';
@@ -1203,11 +1269,11 @@ class StringsKo extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      '이 기능을 켜면 Denoti가 실행되는 동안 현재 사용 중인 앱의 사용 시간을 기록해요. 앱 이름과 사용 시간은 이 Mac에만 저장돼요.';
+      '이 기능을 켜면 Denoti가 실행되는 동안 현재 사용 중인 앱의 사용 시간을 기록해요. 앱별 데이터는 이 기기에만 저장돼요. 하루 총 사용 시간은 동의한 경우에만 공유돼요.';
 
   @override
   String get appTimeDesktopHint =>
-      'Denoti가 실행되는 동안 현재 사용 중인 앱의 사용 시간을 기록해요. 앱 이름과 사용 시간은 이 컴퓨터에만 저장돼요.';
+      'Denoti가 실행되는 동안 현재 사용 중인 앱의 사용 시간을 기록해요. 앱별 데이터는 이 기기에만 저장돼요. 하루 총 사용 시간은 동의한 경우에만 공유돼요.';
 
   @override
   String get appTimeWayland =>

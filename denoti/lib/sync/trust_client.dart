@@ -6,6 +6,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/services.dart';
 
 import 'auth_client.dart';
+import 'sync_traffic.dart';
 
 final _uuid = RegExp(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$');
 final _opaque = RegExp(r'^[A-Za-z0-9_-]{43}$');
@@ -59,6 +60,7 @@ class TrustDevice {
     this.preferences = false,
     this.holidayPreferences = false,
     this.statsPreferences = false,
+    this.screenTime = false,
     this.noteFolders = false,
     this.noteSort = false,
     this.noteFolderColors = false,
@@ -81,6 +83,7 @@ class TrustDevice {
   final bool preferences;
   final bool holidayPreferences;
   final bool statsPreferences;
+  final bool screenTime;
   final bool noteFolders;
   final bool noteSort;
   final bool noteFolderColors;
@@ -274,9 +277,11 @@ class TrustClient {
     }
     final client = HttpClient()..findProxy = (_) => 'DIRECT';
     Future<Map<String, dynamic>> run() async {
+      final roster = method == 'GET' && path == '/v1/trust';
+      if (roster) SyncTraffic.rosterGets.record();
       final request = await client.openUrl(method, _origin.resolve(path));
       request.followRedirects = false;
-      if (method == 'GET' && path == '/v1/trust') {
+      if (roster) {
         request.headers.set('X-Denoti-Sync-Features', 'app-rules-v1');
         request.headers.set('X-Denoti-Account-Sync', 'v1');
         request.headers.set('X-Denoti-Area-Entries', 'v1');
@@ -288,6 +293,7 @@ class TrustClient {
         request.headers.set('X-Denoti-Preferences', 'v1');
         request.headers.set('X-Denoti-Holiday-Preferences', 'v1');
         request.headers.set('X-Denoti-Stats-Preferences', 'v1');
+        request.headers.set('X-Denoti-Screen-Time', 'v1');
         request.headers.set('X-Denoti-Note-Folders', 'v1');
         request.headers.set('X-Denoti-Note-Sort', 'v1');
         request.headers.set('X-Denoti-Note-Folder-Colors', 'v1');
@@ -368,6 +374,7 @@ class TrustClient {
       'preferences',
       'holidayPreferences',
       'statsPreferences',
+      'screenTime',
       'noteFolders',
       'noteSort',
       'noteFolderColors',
@@ -399,6 +406,7 @@ class TrustClient {
           (entry.containsKey('statsPreferences') &&
               !entry.containsKey('preferences')) ||
           (entry['statsPreferences'] == true && entry['preferences'] != true) ||
+          (entry['screenTime'] == true && entry['trusted'] != true) ||
           (entry['noteFolders'] == true && entry['trusted'] != true) ||
           (entry['noteSort'] == true && entry['noteFolders'] != true) ||
           (entry['noteFolderColors'] == true && entry['noteFolders'] != true) ||
@@ -435,6 +443,7 @@ class TrustClient {
         preferences: entry['preferences'] == true,
         holidayPreferences: entry['holidayPreferences'] == true,
         statsPreferences: entry['statsPreferences'] == true,
+        screenTime: entry['screenTime'] == true,
         noteFolders: entry['noteFolders'] == true,
         noteSort: entry['noteSort'] == true,
         noteFolderColors: entry['noteFolderColors'] == true,

@@ -9,9 +9,88 @@ import SwiftUI
 struct AppUsageReport: DeviceActivityReportExtension {
     var body: some DeviceActivityReportScene {
         AppUsageScene { report in UsageView(report: report) }
+        DeviceUsageScene { report in DeviceUsageView(report: report) }
         LimitScene { seconds in
             duration(seconds).font(.headline).minimumScaleFactor(0.6)
         }
+    }
+}
+
+private typealias AppleDeviceUsage = DeviceUsage<DeviceActivityData.Device>
+
+private struct DeviceUsageScene: DeviceActivityReportScene {
+    let context = DeviceActivityReport.Context("denoti.devices")
+    let content: (AppleDeviceUsage) -> DeviceUsageView
+
+    func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> AppleDeviceUsage {
+        var report = AppleDeviceUsage()
+        for await result in data {
+            guard case .daily(let period) = result.segmentInterval else { continue }
+            var snapshot = AppleDeviceUsage.Snapshot(period: period, updated: result.lastUpdatedDate)
+            for await segment in result.activitySegments {
+                if Task.isCancelled { return AppleDeviceUsage() }
+                // Screen Time already accounts for apps and websites in the segment total.
+                snapshot.record(segment.dateInterval, seconds: segment.totalActivityDuration)
+            }
+            report.update(result.device, snapshot: snapshot)
+        }
+        return report
+    }
+}
+
+private struct DeviceUsageView: View {
+    let report: AppleDeviceUsage
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                section(.iPhone, title: "iPhone", icon: "iphone")
+                Divider()
+                section(.mac, title: "Mac", icon: "desktopcomputer")
+                if report.devices.keys.contains(where: { $0.model == .iPad }) {
+                    Divider()
+                    section(.iPad, title: "iPad", icon: "ipad")
+                }
+            }
+            .padding(.vertical, 8)
+            .padding(.horizontal, 4)
+        }
+    }
+
+    @ViewBuilder
+    private func section(_ model: DeviceActivityData.Device.Model, title: String, icon: String) -> some View {
+        let rows = report.devices.filter { $0.key.model == model }.sorted {
+            ($0.key.name ?? "").localizedStandardCompare($1.key.name ?? "") == .orderedAscending
+        }
+        VStack(alignment: .leading, spacing: 12) {
+            Label { Text(verbatim: title) } icon: { Image(systemName: icon) }
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            if rows.isEmpty {
+                Text("deviceReportMissing")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(Array(rows.enumerated()), id: \.element.key) { index, row in
+                let name = row.key.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                VStack(alignment: .leading, spacing: 4) {
+                    if rows.count > 1 || (!name.isEmpty && name != title) {
+                        Text(verbatim: name.isEmpty ? "\(title) \(index + 1)" : name)
+                            .font(.body.weight(.medium))
+                    }
+                    if let seconds = row.value.seconds {
+                        duration(seconds).font(.title2.bold()).minimumScaleFactor(0.65)
+                    } else {
+                        Text("appTimeEmpty").font(.subheadline)
+                    }
+                    Text("deviceUpdated \(row.value.updated, format: .dateTime.year().month().day().hour().minute())")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

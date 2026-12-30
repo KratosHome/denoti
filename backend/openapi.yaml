@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.21.0
+  version: 1.22.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
@@ -337,6 +337,11 @@ paths:
         пристрою і пропускає поле у відповіді. Порядок карток передається
         лише в зашифрованих повідомленнях. Діапазон дат, вибрані сфери
         й текст звітів не синхронізуються.
+        X-Denoti-Screen-Time зі значенням v1 додає незалежне поле screenTime.
+        Воно позначає лише підтримку формату підсумків. Згода користувача
+        й тривалість використання залишаються поза списком пристроїв.
+        Без заголовка або за іншого значення сервер скидає оголошення
+        поточного пристрою й пропускає поле у відповіді.
         Для обміну перемикачем і календарем свят потрібні два заголовки
         X-Denoti-Preferences і X-Denoti-Holiday-Preferences зі значенням v1.
         Лише за цієї умови відповідь містить поле holidayPreferences.
@@ -433,6 +438,11 @@ paths:
           example: v1
         - in: header
           name: X-Denoti-Note-Folder-Colors
+          required: false
+          schema: { type: string }
+          example: v1
+        - in: header
+          name: X-Denoti-Screen-Time
           required: false
           schema: { type: string }
           example: v1
@@ -1070,6 +1080,11 @@ components:
                 then:
                   properties: { preferences: { const: true } }
               - if:
+                  properties: { screenTime: { const: true } }
+                  required: [screenTime]
+                then:
+                  properties: { trusted: { const: true } }
+              - if:
                   required: [statsPreferences]
                 then:
                   required: [preferences]
@@ -1139,6 +1154,9 @@ components:
               statsPreferences:
                 type: boolean
                 description: Довірений пристрій підтримує порядок і видимість карток статистики.
+              screenTime:
+                type: boolean
+                description: Довірений пристрій підтримує формат добових підсумків екранного часу для поточного ключа.
               holidayPreferences:
                 type: boolean
                 description: Довірений пристрій оголосив підтримку базових і святкових налаштувань для поточного ключа. Значення перемикача й регіон у списку пристроїв не передаються.

@@ -1207,6 +1207,74 @@ class StringsTr extends Strings {
   String get apps => 'Uygulamalar';
 
   @override
+  String get usageDevices => 'Cihaza göre';
+
+  @override
+  String get usagePhone => 'Telefon';
+
+  @override
+  String get usageComputer => 'Bilgisayar';
+
+  @override
+  String get usageSum => 'Cihazların toplam süresi';
+
+  @override
+  String get usageSumHint =>
+      'Cihazları aynı anda kullandığında her birinin süresi ayrı sayılır. Sınırlar her cihazda bağımsız uygulanır.';
+
+  @override
+  String get usageShare => 'Günlük toplamları paylaş';
+
+  @override
+  String get usageShareHint =>
+      'Yalnızca günlük süre ve cihaz türü paylaşılır. Uygulama adları paylaşılmaz. Paylaşımı kapatırsan toplamlar sonraki eşitlemede kaldırılır.';
+
+  @override
+  String get usageManual => 'Günlük süreyi gir';
+
+  @override
+  String get usageManualSource => 'Elle girildi';
+
+  @override
+  String get usageAppleHint =>
+      'Apple, ekran süresini yalnızca sistem raporunda gösterir. iPhone kullanımını bilgisayarında görmek için günlük toplamı elle gir.';
+
+  @override
+  String get usageWaiting => 'İki cihazda da günlük toplam paylaşımını aç.';
+
+  @override
+  String get usageNoSource => 'Cihaz bu dönem için veri göndermedi.';
+
+  @override
+  String get usageUpdated => 'Güncellendi';
+
+  @override
+  String get usageInvalid => '0 ile 24 saat arasında bir süre gir.';
+
+  @override
+  String get usageNotConnected =>
+      'Toplamları paylaşmak için iki cihazda da Denoti eşitlemesini aç.';
+
+  @override
+  String get usageUpgrade =>
+      'Sunucunun ve iki cihazın da toplam paylaşımını desteklemesi gerekir.';
+
+  @override
+  String get usagePartial => 'Yalnızca veri olan günler hesaba katılır.';
+
+  @override
+  String get usageClear => 'Günlük toplamı kaldır';
+
+  @override
+  String get usageDeviceLocal => 'Bu cihaz';
+
+  @override
+  String get usageAutomatic => 'Otomatik';
+
+  @override
+  String get usageOff => 'Süre takibi kapalı';
+
+  @override
   String get appTimeTitle => 'Uygulama kullanım süresi';
 
   @override
@@ -1224,7 +1292,7 @@ class StringsTr extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'Android ayarlarında Denoti’ye kullanım istatistiklerine erişim izni ver. Uygulamalarda geçirdiğin süreye ilişkin veriler bu cihazda kalır.';
+      'Android ayarlarında Denoti’ye kullanım istatistiklerine erişim izni ver. Uygulama bazındaki veriler bu cihazda kalır. Günlük toplam yalnızca izninle paylaşılır.';
 
   @override
   String get appTimeAndroidSettings => 'Ayarları aç';
@@ -1252,11 +1320,11 @@ class StringsTr extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'Bu özelliği açtığında Denoti çalıştığı sürece etkin uygulamada geçirdiğin süreyi kaydeder. Uygulama adları ve kullanım süreleri yalnızca bu Mac’te saklanır.';
+      'Bu özelliği açtığında Denoti çalıştığı sürece etkin uygulamada geçirdiğin süreyi kaydeder. Uygulama bazındaki veriler bu cihazda kalır. Günlük toplam yalnızca izninle paylaşılır.';
 
   @override
   String get appTimeDesktopHint =>
-      'Denoti çalıştığı sürece etkin uygulamada geçirdiğin süreyi kaydeder. Uygulama adları ve kullanım süreleri yalnızca bu bilgisayarda saklanır.';
+      'Denoti çalıştığı sürece etkin uygulamada geçirdiğin süreyi kaydeder. Uygulama bazındaki veriler bu cihazda kalır. Günlük toplam yalnızca izninle paylaşılır.';
 
   @override
   String get appTimeWayland =>

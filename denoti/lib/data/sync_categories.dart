@@ -239,6 +239,7 @@ extension _CategoryExchange on _ExchangeData {
       WHERE ${_ExchangeData._automatic}
         AND sequence NOT IN (SELECT sequence FROM sync_category_packets)
         AND sequence NOT IN (SELECT sequence FROM sync_attachment_packets)
+        AND sequence NOT IN (SELECT sequence FROM sync_screen_packets)
     ''', _route(peer));
     // Only legacy or expired packets need a full category baseline.
     final seeds = db.select(

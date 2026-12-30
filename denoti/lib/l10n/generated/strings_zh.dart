@@ -1140,6 +1140,70 @@ class StringsZh extends Strings {
   String get apps => '应用';
 
   @override
+  String get usageDevices => '按设备';
+
+  @override
+  String get usagePhone => '手机';
+
+  @override
+  String get usageComputer => '电脑';
+
+  @override
+  String get usageSum => '所有设备的总使用时长';
+
+  @override
+  String get usageSumHint => '同时使用多台设备时，使用时长会分别累计。各设备的限额单独生效。';
+
+  @override
+  String get usageShare => '共享每日总时长';
+
+  @override
+  String get usageShareHint => '仅共享每日总时长和设备类型，不包含 App 名称。关闭共享后，下次同步时将移除这些汇总数据。';
+
+  @override
+  String get usageManual => '输入当日总时长';
+
+  @override
+  String get usageManualSource => '手动输入';
+
+  @override
+  String get usageAppleHint =>
+      'Apple 仅在系统报告中显示屏幕使用时间。如需在电脑上查看 iPhone 使用时长，请手动输入当日总时长。';
+
+  @override
+  String get usageWaiting => '请在两台设备上都开启每日总时长共享。';
+
+  @override
+  String get usageNoSource => '此设备未发送该时段的数据。';
+
+  @override
+  String get usageUpdated => '已更新';
+
+  @override
+  String get usageInvalid => '请输入 0 到 24 小时之间的时长。';
+
+  @override
+  String get usageNotConnected => '如需共享，请在两台设备上都开启 Denoti 同步。';
+
+  @override
+  String get usageUpgrade => '服务器和两台设备都需要支持总时长共享。';
+
+  @override
+  String get usagePartial => '仅统计有数据的日期。';
+
+  @override
+  String get usageClear => '移除当日总时长';
+
+  @override
+  String get usageDeviceLocal => '此设备';
+
+  @override
+  String get usageAutomatic => '自动';
+
+  @override
+  String get usageOff => '已关闭使用时间记录';
+
+  @override
   String get appTimeTitle => '应用使用时间';
 
   @override
@@ -1156,7 +1220,7 @@ class StringsZh extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      '请在 Android 设置中允许 Denoti 访问使用情况统计信息。应用使用时长数据仅保存在此设备上。';
+      '请在 Android 设置中允许 Denoti 访问使用情况统计信息。各 App 的数据仅保存在此设备上。只有经你同意，才会共享每日总时长。';
 
   @override
   String get appTimeAndroidSettings => '打开设置';
@@ -1181,11 +1245,11 @@ class StringsZh extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      '开启后，Denoti 会在运行期间记录当前活跃 App 的使用时间。App 名称和使用时间仅储存在这台 Mac 上。';
+      '开启后，Denoti 会在运行期间记录当前活跃 App 的使用时间。各 App 的数据仅保存在此设备上。只有经你同意，才会共享每日总时长。';
 
   @override
   String get appTimeDesktopHint =>
-      'Denoti 运行时会记录当前活跃 App 的使用时间。App 名称和使用时间仅储存在这台电脑上。';
+      'Denoti 运行时会记录当前活跃 App 的使用时间。各 App 的数据仅保存在此设备上。只有经你同意，才会共享每日总时长。';
 
   @override
   String get appTimeWayland =>

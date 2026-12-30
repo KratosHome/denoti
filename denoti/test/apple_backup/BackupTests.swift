@@ -201,8 +201,9 @@ struct BackupTests {
     exec("""
       UPDATE entries SET note='local';
       UPDATE preferences SET protection_required=0;
+      DELETE FROM sync_screen_packets;
       DELETE FROM sync_pending;
-      INSERT INTO sync_pending VALUES (2);
+      INSERT INTO sync_pending(sequence) VALUES (2);
       UPDATE sync_category_settings SET enabled=0;
       UPDATE sync_schema SET version=5;
       UPDATE note_sort SET mode='name';
@@ -234,7 +235,9 @@ struct BackupTests {
       try expectFailure(.unavailable) { try selection.restore(password: passphrase, into: backup) }
       expect("(SELECT note FROM entries)='local'")
       expect("(SELECT generation FROM local_journal_generation)='device-only-generation-marker'")
-      expect("(SELECT id FROM sync_pending)=2")
+      expect("(SELECT sequence FROM sync_pending)=2")
+      expect("(SELECT count(*) FROM sync_screen_local)=1")
+      expect("(SELECT count(*) FROM sync_screen_routes)=1")
       expect("(SELECT count(*) FROM sync_consent)=1")
       expect("(SELECT count(*) FROM attachment_bytes)=2")
       expect("(SELECT id FROM notes)=15")
@@ -255,6 +258,9 @@ struct BackupTests {
     expect("(SELECT folder_id FROM note_filings WHERE note_id=14 AND position=2 AND order_key='67a4a05c-70e7-4ea7-8aba-4427c7900cd0')='child'")
     expect("(SELECT count(*) FROM sync_consent)=0")
     expect("(SELECT count(*) FROM sync_pending)=0")
+    expect("(SELECT count(*) FROM sync_screen_local)=0")
+    expect("(SELECT count(*) FROM sync_screen_routes)=0")
+    expect("(SELECT count(*) FROM sync_screen_packets)=0")
     expect("(SELECT enabled FROM sync_category_settings)=0")
     expect("(SELECT version FROM sync_schema)=5")
     expect("(SELECT id FROM journal_restore_policy)=1")
@@ -322,9 +328,15 @@ struct BackupTests {
       CREATE TABLE preferences(id INTEGER PRIMARY KEY, protection_required INTEGER);
       INSERT INTO preferences VALUES(1,1);
       CREATE TABLE sync_consent(id INTEGER PRIMARY KEY);
-      CREATE TABLE sync_pending(id INTEGER PRIMARY KEY);
+      CREATE TABLE sync_pending(sequence INTEGER PRIMARY KEY, ciphertext BLOB);
       INSERT INTO sync_consent VALUES(1);
-      INSERT INTO sync_pending VALUES(1);
+      INSERT INTO sync_pending VALUES(1, CAST('screen-packet-marker' AS BLOB));
+      CREATE TABLE sync_screen_packets(
+        sequence INTEGER PRIMARY KEY REFERENCES sync_pending(sequence) ON DELETE CASCADE
+      );
+      INSERT INTO sync_screen_packets VALUES(1);
+      CREATE TABLE sync_screen_local(scope TEXT PRIMARY KEY, days TEXT) WITHOUT ROWID;
+      CREATE TABLE sync_screen_routes(scope TEXT, peer TEXT, days TEXT, PRIMARY KEY(scope,peer)) WITHOUT ROWID;
       CREATE TABLE sync_category_settings(enabled INTEGER);
       CREATE TABLE sync_schema(version INTEGER PRIMARY KEY);
       INSERT INTO sync_category_settings VALUES(1);
@@ -380,6 +392,11 @@ struct BackupTests {
       INSERT INTO note_folder_order VALUES ('child',0);
       INSERT INTO note_folder_colors VALUES ('root',NULL),('child',3);
       INSERT INTO note_filings VALUES(14,'child',2,'67a4a05c-70e7-4ea7-8aba-4427c7900cd0');
+      PRAGMA secure_delete=OFF;
+      INSERT INTO sync_screen_local VALUES('here',
+        hex(zeroblob(10000)) || 'retired-screen-marker' || hex(zeroblob(10000)));
+      UPDATE sync_screen_local SET days='{"20261220":12345678}';
+      INSERT INTO sync_screen_routes VALUES('here','there','{"20261220":76543210}');
       """)
 
     try expectFailure(.invalidPassword) { try backup.create(password: "short") }
@@ -388,6 +405,15 @@ struct BackupTests {
       try backup.create(password: String(repeating: "я", count: 513))
     }
     exec("BEGIN; INSERT INTO entries VALUES ('2026-12-21', 5, 'pending write')")
+    var byteCount: Int64 = 0
+    let original = sqlite3_serialize(db, "main", &byteCount, 0)!
+    let live = Data(bytes: original, count: Int(byteCount))
+    sqlite3_free(original)
+    let privateMarkers = ["retired-screen-marker", "screen-packet-marker",
+      #"{"20261220":12345678}"#, #"{"20261220":76543210}"#]
+    for marker in privateMarkers {
+      precondition(live.range(of: Data(marker.utf8)) != nil, marker)
+    }
     let before = try Data(contentsOf: journal)
     let created = try backup.create(password: passphrase)
     let modified = try backup.lastModified()
@@ -397,6 +423,9 @@ struct BackupTests {
     let archive = try Data(contentsOf: file)
     let first = try checkExport(backup, archive: archive, created: created)
     let restored = try decrypt(archive)
+    for marker in privateMarkers {
+      precondition(restored.range(of: Data(marker.utf8)) == nil, marker)
+    }
     let earlier = try checkImport(root, archive: archive, image: restored)
     let unchangedJournal = try Data(contentsOf: journal)
     let unchangedBackup = try Data(contentsOf: file)
@@ -447,11 +476,20 @@ struct BackupTests {
     precondition(archive == preserved)
     _ = try backup.verify(password: passphrase)
 
-    exec("DELETE FROM attachments; PRAGMA journal_mode=DELETE")
+    // Older and local-only journals have no screen time tables.
+    exec("""
+      DELETE FROM attachments; PRAGMA journal_mode=DELETE;
+      INSERT INTO sync_screen_local VALUES ('here','{"20261220":12345678}');
+      DROP TABLE sync_screen_local; DROP TABLE sync_screen_routes; DROP TABLE sync_screen_packets;
+      """)
     let pending = folder.appendingPathComponent(".Journal.denoti.pending")
     try Data("interrupted".utf8).write(to: pending)
     _ = try backup.create(password: passphrase)
     let second = try Data(contentsOf: file)
+    let legacyImage = try decrypt(second)
+    for marker in privateMarkers {
+      precondition(legacyImage.range(of: Data(marker.utf8)) == nil, marker)
+    }
     let contents = try files.contentsOfDirectory(atPath: folder.path)
     precondition(contents == [file.lastPathComponent])
     precondition(second.prefix(23) != archive.prefix(23))

@@ -1200,6 +1200,74 @@ class StringsAr extends Strings {
   String get apps => 'التطبيقات';
 
   @override
+  String get usageDevices => 'حسب الجهاز';
+
+  @override
+  String get usagePhone => 'الهاتف';
+
+  @override
+  String get usageComputer => 'الكمبيوتر';
+
+  @override
+  String get usageSum => 'إجمالي الوقت على الأجهزة';
+
+  @override
+  String get usageSumHint =>
+      'عند استخدام أكثر من جهاز في الوقت نفسه، يُحسب وقت كل جهاز على حدة. لكل جهاز حدوده الخاصة.';
+
+  @override
+  String get usageShare => 'مشاركة الإجماليات اليومية';
+
+  @override
+  String get usageShareHint =>
+      'تقتصر المشاركة على إجمالي الوقت اليومي ونوع الجهاز دون أسماء التطبيقات. عند إيقاف المشاركة، تُزال الإجماليات في المزامنة التالية.';
+
+  @override
+  String get usageManual => 'إدخال إجمالي وقت اليوم';
+
+  @override
+  String get usageManualSource => 'أُدخل يدويًا';
+
+  @override
+  String get usageAppleHint =>
+      'تعرض Apple مدة استخدام الجهاز في تقرير النظام فقط. لعرض وقت استخدام iPhone على الكمبيوتر، أدخل الإجمالي اليومي يدويًا.';
+
+  @override
+  String get usageWaiting => 'فعّل مشاركة الإجماليات على كلا الجهازين.';
+
+  @override
+  String get usageNoSource => 'لم يرسل الجهاز بيانات لهذه الفترة.';
+
+  @override
+  String get usageUpdated => 'آخر تحديث';
+
+  @override
+  String get usageInvalid => 'أدخل مدة بين 0 و24 ساعة.';
+
+  @override
+  String get usageNotConnected =>
+      'لمشاركة الإجماليات، فعّل مزامنة Denoti على كلا الجهازين.';
+
+  @override
+  String get usageUpgrade =>
+      'يجب أن يدعم الخادم وكلا الجهازين مشاركة الإجماليات.';
+
+  @override
+  String get usagePartial => 'تُحتسب فقط الأيام التي تتوفر لها بيانات.';
+
+  @override
+  String get usageClear => 'إزالة إجمالي اليوم';
+
+  @override
+  String get usageDeviceLocal => 'هذا الجهاز';
+
+  @override
+  String get usageAutomatic => 'تلقائي';
+
+  @override
+  String get usageOff => 'تتبّع الوقت متوقف';
+
+  @override
   String get appTimeTitle => 'وقت استخدام التطبيقات';
 
   @override
@@ -1217,7 +1285,7 @@ class StringsAr extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'اسمح لتطبيق Denoti بالوصول إلى إحصاءات الاستخدام في إعدادات Android. تبقى بيانات مدّة استخدام التطبيقات على هذا الجهاز.';
+      'اسمح لتطبيق Denoti بالوصول إلى إحصاءات الاستخدام في إعدادات Android. تبقى بيانات كل تطبيق على هذا الجهاز. لا يُشارك إجمالي الوقت اليومي إلا بموافقتك.';
 
   @override
   String get appTimeAndroidSettings => 'فتح الإعدادات';
@@ -1245,11 +1313,11 @@ class StringsAr extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'عند تفعيل التتبّع، يحسب Denoti الوقت الذي تقضيه في التطبيق النشط ما دام Denoti قيد التشغيل. تُحفظ أسماء التطبيقات ومدة استخدامها على جهاز Mac هذا فقط.';
+      'عند تفعيل التتبّع، يحسب Denoti الوقت الذي تقضيه في التطبيق النشط ما دام Denoti قيد التشغيل. تبقى بيانات كل تطبيق على هذا الجهاز. لا يُشارك إجمالي الوقت اليومي إلا بموافقتك.';
 
   @override
   String get appTimeDesktopHint =>
-      'يحسب Denoti أثناء تشغيله الوقت الذي تقضيه في التطبيق النشط. تُحفظ أسماء التطبيقات ومدة استخدامها على هذا الكمبيوتر فقط.';
+      'يحسب Denoti أثناء تشغيله الوقت الذي تقضيه في التطبيق النشط. تبقى بيانات كل تطبيق على هذا الجهاز. لا يُشارك إجمالي الوقت اليومي إلا بموافقتك.';
 
   @override
   String get appTimeWayland =>

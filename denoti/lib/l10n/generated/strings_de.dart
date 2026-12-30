@@ -1219,6 +1219,76 @@ class StringsDe extends Strings {
   String get apps => 'Apps';
 
   @override
+  String get usageDevices => 'Nach Gerät';
+
+  @override
+  String get usagePhone => 'Telefon';
+
+  @override
+  String get usageComputer => 'Computer';
+
+  @override
+  String get usageSum => 'Gesamtzeit aller Geräte';
+
+  @override
+  String get usageSumHint =>
+      'Bei gleichzeitiger Nutzung zählt die Zeit für jedes Gerät einzeln. Limits gelten pro Gerät.';
+
+  @override
+  String get usageShare => 'Tageswerte teilen';
+
+  @override
+  String get usageShareHint =>
+      'Nur die Tagesdauer und der Gerätetyp werden geteilt, keine App-Namen. Wenn du die Freigabe beendest, werden die Werte bei der nächsten Synchronisierung entfernt.';
+
+  @override
+  String get usageManual => 'Tagesdauer eingeben';
+
+  @override
+  String get usageManualSource => 'Manuell eingegeben';
+
+  @override
+  String get usageAppleHint =>
+      'Apple zeigt die Bildschirmzeit nur im Systembericht an. Gib die Tagesdauer manuell ein, um die iPhone-Nutzung auf deinem Computer zu sehen.';
+
+  @override
+  String get usageWaiting =>
+      'Aktiviere das Teilen der Tageswerte auf beiden Geräten.';
+
+  @override
+  String get usageNoSource =>
+      'Dieses Gerät hat für den Zeitraum keine Daten geteilt.';
+
+  @override
+  String get usageUpdated => 'Aktualisiert';
+
+  @override
+  String get usageInvalid => 'Gib eine Dauer zwischen 0 und 24 Stunden ein.';
+
+  @override
+  String get usageNotConnected =>
+      'Aktiviere die Denoti-Synchronisierung auf beiden Geräten, um Tageswerte zu teilen.';
+
+  @override
+  String get usageUpgrade =>
+      'Der Server und beide Geräte müssen das Teilen von Tageswerten unterstützen.';
+
+  @override
+  String get usagePartial => 'Nur Tage mit Daten werden berücksichtigt.';
+
+  @override
+  String get usageClear => 'Tageswert entfernen';
+
+  @override
+  String get usageDeviceLocal => 'Dieses Gerät';
+
+  @override
+  String get usageAutomatic => 'Automatisch';
+
+  @override
+  String get usageOff => 'Zeiterfassung ist deaktiviert';
+
+  @override
   String get appTimeTitle => 'App-Nutzung';
 
   @override
@@ -1237,7 +1307,7 @@ class StringsDe extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'Erlaube Denoti in den Android-Einstellungen den Zugriff auf die Nutzungsstatistiken. Die Daten zur App-Nutzungszeit bleiben auf diesem Gerät.';
+      'Erlaube Denoti in den Android-Einstellungen den Zugriff auf die Nutzungsstatistiken. Daten zu einzelnen Apps bleiben auf diesem Gerät. Die Tagesdauer wird nur mit deiner Zustimmung geteilt.';
 
   @override
   String get appTimeAndroidSettings => 'Einstellungen öffnen';
@@ -1265,11 +1335,11 @@ class StringsDe extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'Wenn du die Zeiterfassung aktivierst, erfasst Denoti die Nutzungsdauer der aktiven App, solange Denoti läuft. App-Namen und Nutzungszeiten bleiben auf diesem Mac.';
+      'Wenn du die Zeiterfassung aktivierst, erfasst Denoti die Nutzungsdauer der aktiven App, solange Denoti läuft. Daten zu einzelnen Apps bleiben auf diesem Gerät. Die Tagesdauer wird nur mit deiner Zustimmung geteilt.';
 
   @override
   String get appTimeDesktopHint =>
-      'Solange Denoti läuft, erfasst es die Nutzungsdauer der aktiven App. App-Namen und Nutzungszeiten werden nur auf diesem Computer gespeichert.';
+      'Solange Denoti läuft, erfasst es die Nutzungsdauer der aktiven App. Daten zu einzelnen Apps bleiben auf diesem Gerät. Die Tagesdauer wird nur mit deiner Zustimmung geteilt.';
 
   @override
   String get appTimeWayland =>

@@ -369,19 +369,30 @@ private enum JournalImage {
     guard sqlite3_backup_finish(transfer) == SQLITE_OK, result == SQLITE_DONE
     else { throw DenotiBackupError.unavailable }
 
-    // Only the in-memory image is portable. Scrub the device-local namespace
-    // from its page before serialization, without touching the live journal.
-    if try tables(copy).contains("local_journal_generation") {
+    // Scrub only the in-memory snapshot. Activity sharing is device-local.
+    let schema = try tables(copy)
+    try execute(copy, "PRAGMA trusted_schema=OFF; PRAGMA secure_delete=ON; PRAGMA temp_store=MEMORY;")
+    if schema.contains("local_journal_generation") {
+      try execute(copy, "DELETE FROM local_journal_generation")
+    }
+    if schema.contains("sync_screen_packets") {
       try execute(copy, """
-        PRAGMA trusted_schema=OFF; PRAGMA secure_delete=ON;
-        DELETE FROM local_journal_generation;
+        DELETE FROM sync_pending WHERE sequence IN (SELECT sequence FROM sync_screen_packets);
+        DELETE FROM sync_screen_packets;
         """)
     }
-
+    for table in ["sync_screen_local", "sync_screen_routes"] where schema.contains(table) {
+      try execute(copy, "DELETE FROM \(table)")
+    }
+    // secure_delete cannot clear stale bytes from earlier edits, revocations or dropped tables.
+    try execute(copy, "VACUUM")
+    guard let snapshotPages = try value(copy, "PRAGMA page_count").flatMap(Int.init),
+      snapshotPages > 0, snapshotPages <= maxBytes / pageSize
+    else { throw DenotiBackupError.unavailable }
     var size: Int64 = 0
     guard let bytes = sqlite3_serialize(copy, "main", &size, 0)
     else { throw DenotiBackupError.unavailable }
-    guard size == pages * pageSize else {
+    guard size == snapshotPages * pageSize else {
       sqlite3_free(bytes)
       throw DenotiBackupError.unavailable
     }

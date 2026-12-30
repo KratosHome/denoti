@@ -1209,6 +1209,75 @@ class StringsBn extends Strings {
   String get apps => 'অ্যাপ';
 
   @override
+  String get usageDevices => 'ডিভাইস অনুযায়ী';
+
+  @override
+  String get usagePhone => 'ফোন';
+
+  @override
+  String get usageComputer => 'কম্পিউটার';
+
+  @override
+  String get usageSum => 'সব ডিভাইসের মোট সময়';
+
+  @override
+  String get usageSumHint =>
+      'একসঙ্গে ব্যবহার করলেও প্রতিটি ডিভাইসের সময় আলাদা করে গোনা হয়। প্রতিটি ডিভাইসের সীমা আলাদাভাবে প্রযোজ্য।';
+
+  @override
+  String get usageShare => 'দৈনিক মোট সময় শেয়ার করুন';
+
+  @override
+  String get usageShareHint =>
+      'শুধু দৈনিক মোট সময় ও ডিভাইসের ধরন শেয়ার করা হয়, অ্যাপের নাম নয়। শেয়ার করা বন্ধ করলে পরের সিঙ্কে মোট সময় মুছে যাবে।';
+
+  @override
+  String get usageManual => 'দিনের মোট সময় লিখুন';
+
+  @override
+  String get usageManualSource => 'নিজে লেখা';
+
+  @override
+  String get usageAppleHint =>
+      'Apple শুধু সিস্টেম রিপোর্টে স্ক্রিন টাইম দেখায়। কম্পিউটারে iPhone ব্যবহারের সময় দেখতে দিনের মোট সময় নিজে লিখুন।';
+
+  @override
+  String get usageWaiting =>
+      'দুই ডিভাইসেই মোট সময় শেয়ার করার সুবিধা চালু করুন।';
+
+  @override
+  String get usageNoSource => 'ডিভাইসটি এই সময়ের কোনো তথ্য পাঠায়নি।';
+
+  @override
+  String get usageUpdated => 'আপডেট হয়েছে';
+
+  @override
+  String get usageInvalid => '০ থেকে ২৪ ঘণ্টার মধ্যে সময় লিখুন।';
+
+  @override
+  String get usageNotConnected =>
+      'মোট সময় শেয়ার করতে দুই ডিভাইসেই Denoti সিঙ্ক চালু করুন।';
+
+  @override
+  String get usageUpgrade =>
+      'সার্ভার ও দুই ডিভাইসেই মোট সময় শেয়ার করার সুবিধা থাকতে হবে।';
+
+  @override
+  String get usagePartial => 'শুধু যেসব দিনের তথ্য আছে সেগুলো গোনা হয়েছে।';
+
+  @override
+  String get usageClear => 'দিনের মোট সময় মুছুন';
+
+  @override
+  String get usageDeviceLocal => 'এই ডিভাইস';
+
+  @override
+  String get usageAutomatic => 'স্বয়ংক্রিয়';
+
+  @override
+  String get usageOff => 'সময় গণনা বন্ধ আছে';
+
+  @override
   String get appTimeTitle => 'অ্যাপ ব্যবহারের সময়';
 
   @override
@@ -1227,7 +1296,7 @@ class StringsBn extends Strings {
 
   @override
   String get appTimeAndroidConsent =>
-      'Android সেটিংসে Denoti-কে অ্যাপ ব্যবহারের পরিসংখ্যান দেখার অনুমতি দিন। অ্যাপ ব্যবহারের সময়ের তথ্য এই ডিভাইসেই থাকে।';
+      'Android সেটিংসে Denoti-কে অ্যাপ ব্যবহারের পরিসংখ্যান দেখার অনুমতি দিন। প্রতিটি অ্যাপের তথ্য এই ডিভাইসেই থাকে। শুধু আপনার অনুমতিতে দৈনিক মোট সময় শেয়ার করা হয়।';
 
   @override
   String get appTimeAndroidSettings => 'সেটিংস খুলুন';
@@ -1255,11 +1324,11 @@ class StringsBn extends Strings {
 
   @override
   String get appTimeTrackingHint =>
-      'এই সুবিধা চালু করলে Denoti যতক্ষণ চলবে, ততক্ষণ সক্রিয় অ্যাপে কাটানো সময়ের হিসাব রাখবে। অ্যাপের নাম ও ব্যবহারের সময় শুধু এই Mac-এ সংরক্ষিত থাকবে।';
+      'এই সুবিধা চালু করলে Denoti যতক্ষণ চলবে, ততক্ষণ সক্রিয় অ্যাপে কাটানো সময়ের হিসাব রাখবে। প্রতিটি অ্যাপের তথ্য এই ডিভাইসেই থাকে। শুধু আপনার অনুমতিতে দৈনিক মোট সময় শেয়ার করা হয়।';
 
   @override
   String get appTimeDesktopHint =>
-      'Denoti চালু থাকলে সক্রিয় অ্যাপে কাটানো সময়ের হিসাব রাখে। অ্যাপের নাম ও ব্যবহারের সময় শুধু এই কম্পিউটারে সংরক্ষিত থাকে।';
+      'Denoti চালু থাকলে সক্রিয় অ্যাপে কাটানো সময়ের হিসাব রাখে। প্রতিটি অ্যাপের তথ্য এই ডিভাইসেই থাকে। শুধু আপনার অনুমতিতে দৈনিক মোট সময় শেয়ার করা হয়।';
 
   @override
   String get appTimeWayland =>

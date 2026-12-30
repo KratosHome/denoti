@@ -38,7 +38,9 @@ extension _DisplayMetric on StatsMetric {
     return switch (this) {
       StatsMetric.tasks => v.tasks == 0 ? null : v.done,
       StatsMetric.timer =>
-        v.timerSessions == 0 ? null : v.timer.inSeconds / 3600,
+        v.timerSessions == 0
+            ? null
+            : v.timer.inMicroseconds / Duration.microsecondsPerHour,
       StatsMetric.goals => v.goals == 0 ? null : v.achieved,
       StatsMetric.mood => v.rating,
       StatsMetric.focus => v.focus,
@@ -429,11 +431,12 @@ class _TrendState extends State<_Trend> {
       final item = data.days[day];
       final n = m.value(item);
       final total = tasks ? item?.tasks : n;
-      final label = n == null
-          ? '—'
-          : tasks
-          ? '${item!.done}/${item.tasks}'
-          : _amount(s, n);
+      final label = switch (n) {
+        null => '—',
+        _ when tasks => '${item!.done}/${item.tasks}',
+        > 0 && < 1 when m == StatsMetric.timer => m.unit(s, n),
+        _ => _amount(s, n),
+      };
       final name = DateFormat.E(s.localeName).format(day);
       final fullDate = DateFormat.yMMMMEEEEd(s.localeName).format(day);
       final future = day.isAfter(data.last);

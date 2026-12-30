@@ -41,6 +41,9 @@
 		34C38B36D4F9B6483D1B6677 /* TimerWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 422395F9424CE9E21928AE79 /* TimerWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A2640000F0F0D0D0C0C0E00A /* AppUsageReport.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = A2640000F0F0D0D0C0C0E000 /* AppUsageReport.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A2640000F0F0D0D0C0C0E00B /* AppUsageReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2640000F0F0D0D0C0C0E001 /* AppUsageReport.swift */; };
+		A2650000F0F0D0D0C0C0E00A /* DeviceUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2650000F0F0D0D0C0C0E001 /* DeviceUsage.swift */; };
+		A2650000F0F0D0D0C0C0E00B /* DeviceUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2650000F0F0D0D0C0C0E001 /* DeviceUsage.swift */; };
+		A2650000F0F0D0D0C0C0E00C /* DeviceUsageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2650000F0F0D0D0C0C0E002 /* DeviceUsageTests.swift */; };
 		A2640000F0F0D0D0C0C0E00C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A2640000F0F0D0D0C0C0E002 /* Localizable.xcstrings */; };
 		A2680000F0F0D0D0C0C0E00A /* AppLimitMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A2680000F0F0D0D0C0C0E000 /* AppLimitMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A2680000F0F0D0D0C0C0E00B /* AppLimitMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2680000F0F0D0D0C0C0E001 /* AppLimitMonitor.swift */; };
@@ -177,6 +180,8 @@
 		422395F9424CE9E21928AE79 /* TimerWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TimerWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2640000F0F0D0D0C0C0E000 /* AppUsageReport.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AppUsageReport.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2640000F0F0D0D0C0C0E001 /* AppUsageReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppUsageReport.swift; sourceTree = "<group>"; };
+		A2650000F0F0D0D0C0C0E001 /* DeviceUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceUsage.swift; sourceTree = "<group>"; };
+		A2650000F0F0D0D0C0C0E002 /* DeviceUsageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceUsageTests.swift; sourceTree = "<group>"; };
 		A2640000F0F0D0D0C0C0E002 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A2640000F0F0D0D0C0C0E003 /* Report.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Report.xcconfig; sourceTree = "<group>"; };
 		A2640000F0F0D0D0C0C0E004 /* Report.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Report.entitlements; sourceTree = "<group>"; };
@@ -204,6 +209,7 @@
 			isa = PBXGroup;
 			children = (
 				331C807B294A618700263BE5 /* RunnerTests.swift */,
+				A2650000F0F0D0D0C0C0E002 /* DeviceUsageTests.swift */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -294,6 +300,7 @@
 			isa = PBXGroup;
 			children = (
 				A2640000F0F0D0D0C0C0E001 /* AppUsageReport.swift */,
+				A2650000F0F0D0D0C0C0E001 /* DeviceUsage.swift */,
 				A2640000F0F0D0D0C0C0E002 /* Localizable.xcstrings */,
 				A2640000F0F0D0D0C0C0E003 /* Report.xcconfig */,
 				A2640000F0F0D0D0C0C0E004 /* Report.entitlements */,
@@ -553,6 +560,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */,
+				A2650000F0F0D0D0C0C0E00B /* DeviceUsage.swift in Sources */,
+				A2650000F0F0D0D0C0C0E00C /* DeviceUsageTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -596,6 +605,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A2640000F0F0D0D0C0C0E00B /* AppUsageReport.swift in Sources */,
+				A2650000F0F0D0D0C0C0E00A /* DeviceUsage.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_time/app_rule_delivery.dart';
 import '../app_time/app_time_access.dart';
 import '../app_time/desktop_usage.dart';
+import '../app_time/usage_summary.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../health/health_access.dart' show HealthType;
@@ -73,6 +74,7 @@ class _JournalShellState extends State<JournalShell>
   Timer? _ruleTimer;
   int _ruleRevision = 0;
   bool _applyingRules = false;
+  final _screenPublisher = ScreenTimePublisher();
   MacUsageTimers? _usageTimers;
   DesktopUsage? _desktopUsage;
   bool? _canDeliver;
@@ -167,6 +169,7 @@ class _JournalShellState extends State<JournalShell>
   void dispose() {
     _account?.syncChanges.removeListener(_accountChanged);
     _ruleTimer?.cancel();
+    _screenPublisher.dispose();
     _usageTimers?.dispose();
     _desktopUsage?.dispose();
     timerActivityFor(widget.store).detach();
@@ -242,6 +245,7 @@ class _JournalShellState extends State<JournalShell>
     } else {
       account.pause();
     }
+    _attachPublisher();
     if (firstAccount &&
         hasAppleServices &&
         defaultTargetPlatform == TargetPlatform.iOS) {
@@ -249,7 +253,13 @@ class _JournalShellState extends State<JournalShell>
     }
   }
 
+  void _attachPublisher() => _screenPublisher.attach(
+    mounted && _canDeliver == true ? _account?.syncChannel?.sync : null,
+    _desktopUsage,
+  );
+
   void _accountChanged() {
+    _attachPublisher();
     if (mounted &&
         (tab == _Tab.apps || tab == _Tab.plans || tab == _Tab.stats)) {
       setState(() {});

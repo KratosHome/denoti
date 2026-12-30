@@ -119,7 +119,7 @@ final class StatsTotals {
   int get meetingDays => _meetings?.count ?? 0;
   Map<AreaField, StatsField> get fields => UnmodifiableMapView(_fields);
 
-  void _duration(String id, int duration) {
+  void _duration(String id, num duration) {
     if (id == 'sport') {
       (_activity ??= StatsField._())._add(duration);
     } else if (id == 'sleep') {
@@ -188,12 +188,17 @@ extension JournalStatistics on JournalStore {
   }
 
   /// Both intervals and all metrics use the same database revision and clock.
+  /// Health maps contain confirmed, local measurements keyed by civil day.
+  /// Walks are a subset of sport. Reports only use the original journal.
   StatsSnapshot statsSnapshot(
     DateTime first,
     DateTime last, {
     Set<String> areaIds = const {},
     bool compare = false,
     bool forExport = false,
+    Map<DateTime, Duration> healthSleep = const {},
+    Map<DateTime, Duration> healthSport = const {},
+    Map<DateTime, Duration> healthWalks = const {},
     DateTime? now,
   }) {
     first = _planDay(first);
@@ -210,6 +215,17 @@ extension JournalStatistics on JournalStore {
       final available = List<Area>.unmodifiable(
         forExport ? areas.map((a) => Area(id: a.id, scale: a.scale)) : areas,
       );
+      // Archived definitions can retain their old visibility in historyAreas.
+      final visible = <String>{
+        if (!forExport && (healthSleep.isNotEmpty || healthSport.isNotEmpty))
+          for (final area in listAreas())
+            if (area.visible && _inStatsArea(selected, area.id)) area.id,
+      };
+      final _HealthMeasurements health = (
+        sleep: visible.contains('sleep') ? healthSleep : const {},
+        sport: visible.contains('sport') ? healthSport : const {},
+        walks: visible.contains('sport') ? healthWalks : const {},
+      );
       StatsSnapshot period(
         DateTime start,
         DateTime end, [
@@ -221,6 +237,7 @@ extension JournalStatistics on JournalStore {
         selected,
         clock,
         forExport,
+        health,
       ).read(available, previous);
       final prior = _planDay(first, -dayDistance(first, last) - 1);
       return period(
@@ -234,6 +251,12 @@ extension JournalStatistics on JournalStore {
   }
 }
 
+typedef _HealthMeasurements = ({
+  Map<DateTime, Duration> sleep,
+  Map<DateTime, Duration> sport,
+  Map<DateTime, Duration> walks,
+});
+
 typedef _StatsPair = ({StatsTotals day, StatsTotals period, bool area});
 
 /// Each accepted event updates its day and range, both overall and per area.
@@ -246,12 +269,14 @@ final class _StatsReader {
     this.ids,
     this.now,
     this.forExport,
+    this.health,
   );
 
   final JournalStore store;
   final DateTime first, last, now;
   final Set<String> ids;
   final bool forExport;
+  final _HealthMeasurements health;
   final totals = StatsTotals._();
   final days = SplayTreeMap<DateTime, StatsTotals>();
   final byArea = <String, StatsTotals>{};
@@ -286,7 +311,9 @@ final class _StatsReader {
     if (!forExport) _linkedNotes();
     void count(StatsTotals day, StatsTotals total) {
       total._entries += day.entries;
-      if (day.entries + day.tasks + day.timerSessions + day.notes > 0) {
+      if (day.entries + day.tasks + day.timerSessions + day.notes > 0 ||
+          day.sleep != null ||
+          day.activity != null) {
         day._activeDays = 1;
         total._activeDays++;
       }
@@ -386,10 +413,6 @@ final class _StatsReader {
             }
             if (private) continue;
             if (!forExport && entry.note.trim().isNotEmpty) target._notes++;
-            if (entry.walk) target._walks++;
-            if (entry.duration case final duration?) {
-              target._duration(id, duration);
-            }
             values.forEach(
               (field, value) =>
                   target._measurement(id, field, value, forExport),
@@ -399,6 +422,40 @@ final class _StatsReader {
       }
     }
     _goalEntries = entries;
+    _durations('sleep', health.sleep);
+    _durations('sport', health.sport);
+  }
+
+  // Combine once per day before aggregation. Goals keep the original entries.
+  void _durations(String id, Map<DateTime, Duration> imported) {
+    if (!_accept(id)) return;
+    final dates = imported.isEmpty
+        ? _goalEntries.keys
+        : {..._goalEntries.keys, ...imported.keys};
+    for (final date in dates) {
+      if (date.isBefore(first) || date.isAfter(last)) continue;
+      final entry = _goalEntries[date]?[id];
+      num? duration = entry?.duration;
+      var walk = entry?.walk ?? false;
+      final sample = imported[date];
+      if (sample != null && sample > Duration.zero) {
+        if (id == 'sleep') {
+          duration = sample.inMicroseconds / Duration.microsecondsPerHour;
+        } else {
+          duration =
+              (duration ?? 0) +
+              sample.inMicroseconds / Duration.microsecondsPerMinute;
+          walk |= (health.walks[date] ?? Duration.zero) > Duration.zero;
+        }
+      }
+      if (duration == null && !walk) continue;
+      for (final bucket in _buckets(date, id)) {
+        for (final target in [bucket.day, bucket.period]) {
+          if (duration != null) target._duration(id, duration);
+          if (walk) target._walks++;
+        }
+      }
+    }
   }
 
   late final Map<DateTime, Map<String, AreaEntry>> _goalEntries;

@@ -3967,4 +3967,258 @@ class StringsVi extends Strings {
   @override
   String get workScheduleConfirm =>
       'Thay đổi lịch sẽ xóa một số lần lặp cùng với bộ hẹn giờ và việc phụ tương ứng. Lưu thay đổi?';
+
+  @override
+  String get healthIntegrations => 'Tích hợp';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Buổi tập';
+
+  @override
+  String get healthHint =>
+      'Xem trước dữ liệu đã chọn trên iPhone này. Denoti sẽ không lưu dữ liệu vào nhật ký của bạn hoặc gửi đến máy chủ.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Trong ứng dụng Sức khỏe, mở hồ sơ → Ứng dụng và dịch vụ → Connect. Cho phép Connect ghi dữ liệu giấc ngủ và buổi tập. Giữ Garmin Connect mở khi đồng bộ đồng hồ. Trong Denoti, cho phép đọc dữ liệu bạn chọn.';
+
+  @override
+  String get healthSourceReview =>
+      'Quay lại Denoti. Bản xem trước đang mở sẽ tự động cập nhật. Nếu hai nguồn hiển thị cùng một buổi tập, chỉ thêm buổi tập đó một lần.';
+
+  @override
+  String get healthSources => 'Nguồn dữ liệu';
+
+  @override
+  String get healthSourceSetup => 'Cách kết nối ứng dụng';
+
+  @override
+  String get healthStravaGuide =>
+      'Trong Strava, mở Bạn → Cài đặt → Quản lý ứng dụng và thiết bị → Health. Chạm vào “+” → “Connect”, cho phép ghi dữ liệu buổi tập rồi bật “Send to Health”.';
+
+  @override
+  String get healthPolarGuide =>
+      'Trong Polar Flow, mở Thêm → Cài đặt chung rồi bật Apple Health. Cho phép ghi dữ liệu giấc ngủ và buổi tập. Nếu không thấy dữ liệu, hãy chạm vào “Đồng bộ hóa ngay”.';
+
+  @override
+  String get healthOuraGuide =>
+      'Trong menu Oura, mở Cài đặt → Chia sẻ dữ liệu → Apple Health rồi bật “Connect to Health”. Cho phép ghi dữ liệu buổi tập và giấc ngủ, bao gồm các giai đoạn ngủ. Gen3 và các mẫu mới hơn cần có gói thành viên Oura còn hiệu lực.';
+
+  @override
+  String get healthSleepStages => 'Các giai đoạn ngủ';
+
+  @override
+  String get healthSleepCore => 'Ngủ nông';
+
+  @override
+  String get healthSleepDeep => 'Ngủ sâu';
+
+  @override
+  String get healthSleepREM => 'Ngủ REM';
+
+  @override
+  String get healthSleepUnspecified => 'Chưa rõ giai đoạn';
+
+  @override
+  String get healthAllSources => 'Tất cả các nguồn';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Nhiều nguồn có thể đã ghi lại cùng một buổi tập. Hãy chọn bản ghi bạn muốn thêm.';
+
+  @override
+  String get healthRead => 'Yêu cầu quyền truy cập và xem trước';
+
+  @override
+  String get healthUnavailable =>
+      'Apple Health không khả dụng trên thiết bị này.';
+
+  @override
+  String get healthEmpty => 'Không có bản ghi nào để hiển thị';
+
+  @override
+  String get healthHelp =>
+      'Kiểm tra quyền truy cập của Denoti trong Sức khỏe → Hồ sơ → Ứng dụng. Bạn vẫn có thể nhập dữ liệu thủ công.';
+
+  @override
+  String get healthError => 'Không đọc được dữ liệu. Hãy thử lại.';
+
+  @override
+  String get healthCancelled => 'Đã hủy yêu cầu.';
+
+  @override
+  String get healthSleepWindow =>
+      'Giấc ngủ ban đêm được tính vào ngày bạn thức dậy. Bạn có thể thêm giấc ngủ ngắn riêng.';
+
+  @override
+  String get healthOverlap =>
+      'Các buổi tập trùng thời gian không được tính vào tổng thời lượng.';
+
+  @override
+  String get healthRunning => 'Chạy bộ';
+
+  @override
+  String get healthCycling => 'Đạp xe';
+
+  @override
+  String get healthSwimming => 'Bơi lội';
+
+  @override
+  String get healthOtherWorkout => 'Bài tập khác';
+
+  @override
+  String get healthTotal => 'Tổng cộng';
+
+  @override
+  String get healthPreview => 'Xem trước';
+
+  @override
+  String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Tập sức mạnh';
+
+  @override
+  String get healthHiking => 'Đi bộ đường dài';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Tập ngắt quãng cường độ cao';
+
+  @override
+  String get healthElliptical => 'Máy tập elip';
+
+  @override
+  String get healthRowing => 'Chèo thuyền';
+
+  @override
+  String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Thêm vào ngày';
+
+  @override
+  String get healthSkip => 'Bỏ qua';
+
+  @override
+  String get healthAdded => 'Đã thêm vào ngày';
+
+  @override
+  String get healthSkipped => 'Đã bỏ qua';
+
+  @override
+  String get healthKeep => 'Giữ mục nhập thủ công';
+
+  @override
+  String get healthSeparate => 'Tính riêng';
+
+  @override
+  String get healthConflict => 'Đã tính rồi?';
+
+  @override
+  String get healthConflictHint =>
+      'Nếu đây là buổi tập khác, hãy tính riêng. Mục bạn đã nhập và bộ hẹn giờ sẽ không thay đổi.';
+
+  @override
+  String get healthManual => 'Mục nhập thủ công';
+
+  @override
+  String get healthReplace => 'Thay thế buổi tập trùng giờ?';
+
+  @override
+  String get healthReplaceHint => 'Chỉ buổi tập đã chọn được tính vào tổng.';
+
+  @override
+  String get healthShowSport => 'Hiển thị “Tập thể dục” trong “Ngày của tôi”';
+
+  @override
+  String get healthClear => 'Xóa lựa chọn buổi tập';
+
+  @override
+  String get healthClearHint =>
+      'Xóa tất cả lựa chọn đã lưu cho nhật ký này trên iPhone này? Dữ liệu trong ứng dụng Sức khỏe và các mục nhập thủ công sẽ không thay đổi.';
+
+  @override
+  String get healthMissing =>
+      'Một số buổi tập đã xác nhận không còn khả dụng. Hãy kiểm tra các bản ghi và quyền truy cập trong ứng dụng Sức khỏe.';
+
+  @override
+  String get healthClearDay => 'Xóa lựa chọn của ngày này';
+
+  @override
+  String get healthClearDayHint =>
+      'Xóa lựa chọn buổi tập của ngày này trên iPhone này? Các mục nhập thủ công và dữ liệu trong ứng dụng Sức khỏe sẽ không thay đổi.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Trên iPhone này, chỉ các buổi tập đã xác nhận mới xuất hiện trong “Tập thể dục”. Dữ liệu sức khỏe của bạn không bao giờ được gửi đến máy chủ.';
+
+  @override
+  String get healthFrom => 'Từ ứng dụng Sức khỏe của Apple';
+
+  @override
+  String get healthReview => 'Xem lại các buổi tập';
+
+  @override
+  String get healthNight => 'Giấc ngủ ban đêm';
+
+  @override
+  String get healthNap => 'Giấc ngủ ngắn';
+
+  @override
+  String get healthReviewSleep => 'Xem lại giấc ngủ';
+
+  @override
+  String get healthSleepHint =>
+      'Trên iPhone này, mục “Giấc ngủ” chỉ hiển thị các bản ghi đã xác nhận. Dữ liệu được lưu trên thiết bị này.';
+
+  @override
+  String get healthSleepManual =>
+      'Bạn đã có mục nhập thủ công. Bạn có thể giữ lại mục này hoặc hiển thị riêng giấc ngủ từ Apple Health. Thời gian sẽ không bị tính hai lần.';
+
+  @override
+  String get healthSleepSeparate => 'Hiển thị riêng';
+
+  @override
+  String get healthSleepOverlap =>
+      'Chọn một nguồn cho mỗi khoảng thời gian ngủ.';
+
+  @override
+  String get healthSleepReplace =>
+      'Thay nguồn đã chọn cho khoảng thời gian ngủ này?';
+
+  @override
+  String get healthShowSleep => 'Hiển thị “Giấc ngủ” trong “Ngày của tôi”';
+
+  @override
+  String get healthSleepMissing =>
+      'Một số bản ghi giấc ngủ không còn khả dụng. Hãy kiểm tra các bản ghi và quyền truy cập trong ứng dụng Sức khỏe.';
+
+  @override
+  String get healthClearSleep => 'Xóa lựa chọn giấc ngủ';
+
+  @override
+  String get healthClearSleepDay => 'Xóa lựa chọn giấc ngủ của ngày này';
+
+  @override
+  String get healthClearSleepHint =>
+      'Xóa lựa chọn giấc ngủ của nhật ký này trên iPhone này? Các mục nhập thủ công và dữ liệu trong ứng dụng Sức khỏe sẽ không thay đổi.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Xóa lựa chọn giấc ngủ của ngày này? Các mục nhập thủ công và dữ liệu trong ứng dụng Sức khỏe sẽ không thay đổi.';
+
+  @override
+  String get healthAsNap => 'Đánh dấu là giấc ngủ ngắn';
+
+  @override
+  String get healthAsNight => 'Đánh dấu là giấc ngủ ban đêm';
 }

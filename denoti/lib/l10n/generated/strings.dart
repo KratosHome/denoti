@@ -7497,6 +7497,468 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Changing the schedule will remove some occurrences along with their timers and subtasks. Save changes?'**
   String get workScheduleConfirm;
+
+  /// No description provided for @healthIntegrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrations'**
+  String get healthIntegrations;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Health'**
+  String get healthTitle;
+
+  /// No description provided for @healthWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get healthWorkouts;
+
+  /// No description provided for @healthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the selected data on this iPhone. Denoti won’t save it to your journal or send it to a server.'**
+  String get healthHint;
+
+  /// No description provided for @healthGarminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin Connect → Apple Health'**
+  String get healthGarminTitle;
+
+  /// No description provided for @healthGarminGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Health, go to your profile → Apps and Services → Connect. Allow Connect to write sleep and workout data. Keep Garmin Connect open while you sync your watch. In Denoti, allow access to read the data you select.'**
+  String get healthGarminGuide;
+
+  /// No description provided for @healthSourceReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Denoti. The open preview refreshes automatically. If two sources show the same workout, add it only once.'**
+  String get healthSourceReview;
+
+  /// No description provided for @healthSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources'**
+  String get healthSources;
+
+  /// No description provided for @healthSourceSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'How to connect apps'**
+  String get healthSourceSetup;
+
+  /// No description provided for @healthStravaGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Strava, go to You → Settings → Manage Apps and Devices → Health. Tap + → Connect, allow Strava to write workout data and turn on Send to Health.'**
+  String get healthStravaGuide;
+
+  /// No description provided for @healthPolarGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Polar Flow, go to More → General Settings and turn on Apple Health. Allow Polar Flow to write sleep and workout data. If no data appears, tap Sync Now.'**
+  String get healthPolarGuide;
+
+  /// No description provided for @healthOuraGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Oura menu, go to Settings → Data Sharing → Apple Health and turn on Connect to Health. Allow Oura to write workouts and sleep data, including sleep stages. Gen3 and newer rings require an active Oura membership.'**
+  String get healthOuraGuide;
+
+  /// No description provided for @healthSleepStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep stages'**
+  String get healthSleepStages;
+
+  /// No description provided for @healthSleepCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Light sleep'**
+  String get healthSleepCore;
+
+  /// No description provided for @healthSleepDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep sleep'**
+  String get healthSleepDeep;
+
+  /// No description provided for @healthSleepREM.
+  ///
+  /// In en, this message translates to:
+  /// **'REM sleep'**
+  String get healthSleepREM;
+
+  /// No description provided for @healthSleepUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage unspecified'**
+  String get healthSleepUnspecified;
+
+  /// No description provided for @healthAllSources.
+  ///
+  /// In en, this message translates to:
+  /// **'All sources'**
+  String get healthAllSources;
+
+  /// No description provided for @healthWorkoutDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Different sources may have recorded the same workout. Choose which record to add.'**
+  String get healthWorkoutDuplicate;
+
+  /// No description provided for @healthRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Request access and preview'**
+  String get healthRead;
+
+  /// No description provided for @healthUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Health is unavailable on this device.'**
+  String get healthUnavailable;
+
+  /// No description provided for @healthEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No records available'**
+  String get healthEmpty;
+
+  /// No description provided for @healthHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Denoti’s access in Health → Profile → Apps. You can still enter data manually.'**
+  String get healthHelp;
+
+  /// No description provided for @healthError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t read data. Try again.'**
+  String get healthError;
+
+  /// No description provided for @healthCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Request cancelled.'**
+  String get healthCancelled;
+
+  /// No description provided for @healthSleepWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nighttime sleep counts toward the day you wake up. You can add naps separately.'**
+  String get healthSleepWindow;
+
+  /// No description provided for @healthOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlapping workouts are excluded from the total.'**
+  String get healthOverlap;
+
+  /// No description provided for @healthRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get healthRunning;
+
+  /// No description provided for @healthCycling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycling'**
+  String get healthCycling;
+
+  /// No description provided for @healthSwimming.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimming'**
+  String get healthSwimming;
+
+  /// No description provided for @healthOtherWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Other workout'**
+  String get healthOtherWorkout;
+
+  /// No description provided for @healthTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get healthTotal;
+
+  /// No description provided for @healthPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get healthPreview;
+
+  /// No description provided for @healthKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get healthKm;
+
+  /// No description provided for @healthStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength training'**
+  String get healthStrength;
+
+  /// No description provided for @healthHiking.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiking'**
+  String get healthHiking;
+
+  /// No description provided for @healthYoga.
+  ///
+  /// In en, this message translates to:
+  /// **'Yoga'**
+  String get healthYoga;
+
+  /// No description provided for @healthHiit.
+  ///
+  /// In en, this message translates to:
+  /// **'High-intensity intervals'**
+  String get healthHiit;
+
+  /// No description provided for @healthElliptical.
+  ///
+  /// In en, this message translates to:
+  /// **'Elliptical'**
+  String get healthElliptical;
+
+  /// No description provided for @healthRowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Rowing'**
+  String get healthRowing;
+
+  /// No description provided for @healthPilates.
+  ///
+  /// In en, this message translates to:
+  /// **'Pilates'**
+  String get healthPilates;
+
+  /// No description provided for @healthAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to day'**
+  String get healthAdd;
+
+  /// No description provided for @healthSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get healthSkip;
+
+  /// No description provided for @healthAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to day'**
+  String get healthAdded;
+
+  /// No description provided for @healthSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get healthSkipped;
+
+  /// No description provided for @healthKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep manual entry'**
+  String get healthKeep;
+
+  /// No description provided for @healthSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Count separately'**
+  String get healthSeparate;
+
+  /// No description provided for @healthConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Already counted?'**
+  String get healthConflict;
+
+  /// No description provided for @healthConflictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If this is a different workout, count it separately. Your entry and timer will stay unchanged.'**
+  String get healthConflictHint;
+
+  /// No description provided for @healthManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual entry'**
+  String get healthManual;
+
+  /// No description provided for @healthReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the overlapping workout?'**
+  String get healthReplace;
+
+  /// No description provided for @healthReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the selected workout will count in the total.'**
+  String get healthReplaceHint;
+
+  /// No description provided for @healthShowSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Exercise in My day'**
+  String get healthShowSport;
+
+  /// No description provided for @healthClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear workout choices'**
+  String get healthClear;
+
+  /// No description provided for @healthClearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all saved choices for this journal on this iPhone? Health records and manual entries will stay unchanged.'**
+  String get healthClearHint;
+
+  /// No description provided for @healthMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some confirmed workouts are unavailable. Check your records and permissions in Apple Health.'**
+  String get healthMissing;
+
+  /// No description provided for @healthClearDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear choices for this day'**
+  String get healthClearDay;
+
+  /// No description provided for @healthClearDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear workout choices for this day on this iPhone? Manual entries and Health data will stay unchanged.'**
+  String get healthClearDayHint;
+
+  /// No description provided for @healthWorkoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirmed workouts appear in Exercise on this iPhone. Your health data is never sent to the server.'**
+  String get healthWorkoutHint;
+
+  /// No description provided for @healthFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From Apple Health'**
+  String get healthFrom;
+
+  /// No description provided for @healthReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review workouts'**
+  String get healthReview;
+
+  /// No description provided for @healthNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Nighttime sleep'**
+  String get healthNight;
+
+  /// No description provided for @healthNap.
+  ///
+  /// In en, this message translates to:
+  /// **'Nap'**
+  String get healthNap;
+
+  /// No description provided for @healthReviewSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Review sleep'**
+  String get healthReviewSleep;
+
+  /// No description provided for @healthSleepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only confirmed records appear in Sleep on this iPhone. Your data stays on this device.'**
+  String get healthSleepHint;
+
+  /// No description provided for @healthSleepManual.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a manual entry. Keep it or show Apple Health sleep separately. The time won’t count twice.'**
+  String get healthSleepManual;
+
+  /// No description provided for @healthSleepSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Show separately'**
+  String get healthSleepSeparate;
+
+  /// No description provided for @healthSleepOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one source for each sleep period.'**
+  String get healthSleepOverlap;
+
+  /// No description provided for @healthSleepReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the selected source for this sleep period?'**
+  String get healthSleepReplace;
+
+  /// No description provided for @healthShowSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Sleep in My day'**
+  String get healthShowSleep;
+
+  /// No description provided for @healthSleepMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some sleep records are unavailable. Check your records and permissions in Apple Health.'**
+  String get healthSleepMissing;
+
+  /// No description provided for @healthClearSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sleep choices'**
+  String get healthClearSleep;
+
+  /// No description provided for @healthClearSleepDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sleep choices for this day'**
+  String get healthClearSleepDay;
+
+  /// No description provided for @healthClearSleepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sleep choices for this journal on this iPhone? Manual entries and Health data will stay unchanged.'**
+  String get healthClearSleepHint;
+
+  /// No description provided for @healthClearSleepDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sleep choices for this day? Manual entries and Health data will stay unchanged.'**
+  String get healthClearSleepDayHint;
+
+  /// No description provided for @healthAsNap.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as nap'**
+  String get healthAsNap;
+
+  /// No description provided for @healthAsNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as nighttime sleep'**
+  String get healthAsNight;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

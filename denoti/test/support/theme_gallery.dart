@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme_screen_inventory.dart';
+import 'theme_stats_health_scenes.dart';
 
 /// Keep only the checksums in Git. Full-resolution images stay in .local/audit.
 class ThemeGallery {
@@ -59,10 +60,12 @@ class ThemeGallery {
         ]),
       );
       // The platform-specific usage controls have different native hosts.
-      final otherPlatform = platform == 'macOS' ? 'app-filter' : 'app-devices';
+      final otherPlatform = platform == 'macOS'
+          ? {'app-filter', ...healthSceneIds}
+          : {'app-devices'};
       expect(
         reference!.map((file) => file.split('--').first).toSet(),
-        equals(ids.difference({otherPlatform})),
+        equals(ids.difference(otherPlatform)),
         reason: platform,
       );
       for (final theme in themes) {

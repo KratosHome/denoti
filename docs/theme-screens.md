@@ -2,7 +2,7 @@
 
 [Еталони та інструкція запуску](holiday-themes.md#2541-спільна-основа) · [Сценарії A0–A7](skills-audit.md) · [Контроль карти](../denoti/test/theme_screen_inventory_test.dart)
 
-Карта описує місця, у яких користувач бачить тему, на основі `0.1.0+87`. Один ID означає окрему ціль знімка. Той самий екран може відкриватися кількома шляхами або змінювати стан без навігації. **Наявність рядка чи тестового файла не підтверджує візуальної перевірки.** Для приймання теми потрібні самі кадри та результати перегляду.
+Карта описує місця, у яких користувач бачить тему, на основі `0.1.0+87`. У `0.1.0+106` додано вибір дати й діапазону, запитання для ШІ та чотири екрани Apple Health, доступні тільки в інтерфейсі iOS. Для семи нових сценаріїв збережено 50 контрольних сум у п’яти базових темах. Один ID означає окрему ціль знімка. Той самий екран може відкриватися кількома шляхами або змінювати стан без навігації. **Наявність рядка чи тестового файла не підтверджує візуальної перевірки.** Для приймання теми потрібні самі кадри та результати перегляду.
 
 ## Як користуватися картою
 
@@ -167,8 +167,15 @@
 | --- | --- | --- | --- | --- |
 | `stats-calendar` | `ui/stats_calendar:#_Calendar` | Перемкнути огляд на календар | Крапки, числа, обличчя, день без оцінки, сьогодні, вибраний день | `stats_calendar` |
 | `stats-date` | `ui/insights:showDatePicker` | Перейти до обраної дати | Інший рік і місяць, межі даних | `stats_period_flow` |
-| `stats-period` | `ui/insights:showModalBottomSheet+_choose` | Відкрити вибір періоду | Тиждень, місяць, рік та активна позначка | `stats_period_flow` |
-| `stats-filter` | `ui/insights:_choose` | Відкрити фільтр сфер | Усі, одна сфера, довгий перелік | `stats_calendar` |
+| `stats-period` | `ui/stats_filters:showModalBottomSheet` | Відкрити вибір періоду | Тиждень, місяць, рік та активна позначка | `stats_period_flow` |
+| `stats-filter` | `ui/stats_filters:#_AreaFilter` | Відкрити фільтр сфер | Усі, одна сфера, довгий перелік | `stats_calendar` |
+| `stats-range` | `ui/stats_filters:showDateRangePicker` | Вибрати довільний діапазон | Початок, кінець, скасування, межа сьогодні | `stats_dashboard` |
+| `stats-single-day` | `ui/stats_filters:showDatePicker` | Вибрати один день | Поточний день, попередній рік, скасування | `stats_dashboard` |
+| `stats-ai-question` | `ui/stats_ai:PopupMenuButton` | Вибрати запитання для ШІ | З порівнянням і без нього, власне запитання | `stats_ai` |
+| `health-preview` | `ui/health_day:page` | Переглянути імпорт за день | Сон, тренування, накладання, повторне відкриття | `health_settings` |
+| `health-date` | `ui/health_settings:showDatePicker` | Обрати дату в Apple Health | Поточний день, ніч через північ і межа діапазону | `health_settings` |
+| `health-options` | `ui/health_settings:PopupMenuButton` | Вибрати категорію для очищення | Сон і тренування, скасування | `health_settings` |
+| `health-clear` | `ui/health_settings:showDialog` | Підтвердити очищення рішень | Назва категорії, скасування, підтвердження | `health_settings` |
 | `stats-week` | `ui/stats_week:#_WeekChart` | Огляд тижня | Сім колонок, пропущені оцінки, обраний день | `stats_overview` |
 | `stats-month` | `ui/stats_month:#_MonthOverview` | Огляд місяця | Короткий і довгий місяць, пропуски, підписи днів | `stats_period_flow` |
 | `stats-year` | `ui/stats_year:#_YearOverview` | Огляд року | Дванадцять місяців, без оцінки, серія днів, найкращий місяць | `stats_year` |

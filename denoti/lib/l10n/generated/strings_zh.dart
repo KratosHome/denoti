@@ -3771,4 +3771,243 @@ class StringsZh extends Strings {
 
   @override
   String get workScheduleConfirm => '更改日程将删除部分重复项及其计时器和子任务。要保存更改吗？';
+
+  @override
+  String get healthIntegrations => '应用集成';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => '体能训练';
+
+  @override
+  String get healthHint =>
+      '在此 iPhone 上预览所选数据。Denoti 不会将数据保存到你的日记中，也不会将其发送到服务器。';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      '在“健康”App 中，打开个人资料 → App 与服务 → Connect，允许写入睡眠和训练数据。同步手表时，请保持 Garmin Connect 打开。在 Denoti 中，允许读取你选择的数据。';
+
+  @override
+  String get healthSourceReview =>
+      '返回 Denoti，已打开的预览会自动更新。如果两个来源都记录了同一次训练，只添加一次即可。';
+
+  @override
+  String get healthSources => '数据来源';
+
+  @override
+  String get healthSourceSetup => '如何连接 App';
+
+  @override
+  String get healthStravaGuide =>
+      '在 Strava 中，打开“你”→“设置”→“管理 App 和设备”→“Health”。轻点“+”→“Connect”，允许写入训练数据，然后打开“Send to Health”。';
+
+  @override
+  String get healthPolarGuide =>
+      '在 Polar Flow 中，打开“更多”→“通用设置”，然后开启 Apple Health。允许写入睡眠和训练数据。如果没有显示数据，请轻点“立即同步”。';
+
+  @override
+  String get healthOuraGuide =>
+      '在 Oura 菜单中，打开“设置”→“数据共享”→“Apple Health”，然后开启“Connect to Health”。允许写入训练数据和包含睡眠阶段的睡眠数据。Gen3 及更新型号需要有效的 Oura 会员资格。';
+
+  @override
+  String get healthSleepStages => '睡眠阶段';
+
+  @override
+  String get healthSleepCore => '浅睡';
+
+  @override
+  String get healthSleepDeep => '深睡';
+
+  @override
+  String get healthSleepREM => '快速眼动睡眠';
+
+  @override
+  String get healthSleepUnspecified => '未指定阶段';
+
+  @override
+  String get healthAllSources => '所有来源';
+
+  @override
+  String get healthWorkoutDuplicate => '不同来源可能记录了同一次训练。请选择要添加的记录。';
+
+  @override
+  String get healthRead => '请求访问并预览';
+
+  @override
+  String get healthUnavailable => '此设备无法使用 Apple 健康。';
+
+  @override
+  String get healthEmpty => '没有可用记录';
+
+  @override
+  String get healthHelp => '请在健康 → 个人资料 → App 中检查 Denoti 的访问权限。你仍可手动输入数据。';
+
+  @override
+  String get healthError => '无法读取数据，请重试。';
+
+  @override
+  String get healthCancelled => '请求已取消。';
+
+  @override
+  String get healthSleepWindow => '夜间睡眠按醒来的日期记录。午睡可单独添加。';
+
+  @override
+  String get healthOverlap => '时间重叠的体能训练不计入总时长。';
+
+  @override
+  String get healthRunning => '跑步';
+
+  @override
+  String get healthCycling => '骑行';
+
+  @override
+  String get healthSwimming => '游泳';
+
+  @override
+  String get healthOtherWorkout => '其他体能训练';
+
+  @override
+  String get healthTotal => '总计';
+
+  @override
+  String get healthPreview => '预览';
+
+  @override
+  String get healthKm => '公里';
+
+  @override
+  String get healthStrength => '力量训练';
+
+  @override
+  String get healthHiking => '徒步';
+
+  @override
+  String get healthYoga => '瑜伽';
+
+  @override
+  String get healthHiit => '高强度间歇训练';
+
+  @override
+  String get healthElliptical => '椭圆机';
+
+  @override
+  String get healthRowing => '划船';
+
+  @override
+  String get healthPilates => '普拉提';
+
+  @override
+  String get healthAdd => '添加到当天';
+
+  @override
+  String get healthSkip => '跳过';
+
+  @override
+  String get healthAdded => '已添加到当天';
+
+  @override
+  String get healthSkipped => '已跳过';
+
+  @override
+  String get healthKeep => '保留手动记录';
+
+  @override
+  String get healthSeparate => '单独计入';
+
+  @override
+  String get healthConflict => '已计入？';
+
+  @override
+  String get healthConflictHint => '如果这是另一次训练，请单独计入。你的记录和计时器将保持不变。';
+
+  @override
+  String get healthManual => '手动记录';
+
+  @override
+  String get healthReplace => '替换时间重叠的训练？';
+
+  @override
+  String get healthReplaceHint => '只有所选训练会计入总数。';
+
+  @override
+  String get healthShowSport => '在“我的一天”中显示“运动”';
+
+  @override
+  String get healthClear => '清除训练选择';
+
+  @override
+  String get healthClearHint =>
+      '要清除此 iPhone 上为这本日记保存的所有选择吗？“健康”中的记录和手动记录将保持不变。';
+
+  @override
+  String get healthMissing => '部分已确认的训练不可用。请在“健康”中检查记录和访问权限。';
+
+  @override
+  String get healthClearDay => '清除当天的选择';
+
+  @override
+  String get healthClearDayHint => '要清除此 iPhone 上当天的训练选择吗？手动记录和“健康”中的数据将保持不变。';
+
+  @override
+  String get healthWorkoutHint => '此 iPhone 上的“运动”中只会显示已确认的训练。你的健康数据绝不会发送到服务器。';
+
+  @override
+  String get healthFrom => '来自 Apple“健康”';
+
+  @override
+  String get healthReview => '查看训练';
+
+  @override
+  String get healthNight => '夜间睡眠';
+
+  @override
+  String get healthNap => '午睡';
+
+  @override
+  String get healthReviewSleep => '查看睡眠';
+
+  @override
+  String get healthSleepHint => '此 iPhone 的“睡眠”中只显示已确认的记录。数据仅保存在此设备上。';
+
+  @override
+  String get healthSleepManual => '已有手动记录。你可以保留它，也可以单独显示“健康”中的睡眠记录。睡眠时长不会重复计算。';
+
+  @override
+  String get healthSleepSeparate => '单独显示';
+
+  @override
+  String get healthSleepOverlap => '每段睡眠请选择一个数据来源。';
+
+  @override
+  String get healthSleepReplace => '要更换这段睡眠的数据来源吗？';
+
+  @override
+  String get healthShowSleep => '在“我的一天”中显示“睡眠”';
+
+  @override
+  String get healthSleepMissing => '部分睡眠记录不可用。请在“健康”中检查记录和访问权限。';
+
+  @override
+  String get healthClearSleep => '清除睡眠选择';
+
+  @override
+  String get healthClearSleepDay => '清除当天的睡眠选择';
+
+  @override
+  String get healthClearSleepHint =>
+      '要清除此 iPhone 上这本日记的睡眠选择吗？手动记录和“健康”中的数据将保持不变。';
+
+  @override
+  String get healthClearSleepDayHint => '要清除当天的睡眠选择吗？手动记录和“健康”中的数据将保持不变。';
+
+  @override
+  String get healthAsNap => '标记为午睡';
+
+  @override
+  String get healthAsNight => '标记为夜间睡眠';
 }

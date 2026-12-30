@@ -369,6 +369,15 @@ private enum JournalImage {
     guard sqlite3_backup_finish(transfer) == SQLITE_OK, result == SQLITE_DONE
     else { throw DenotiBackupError.unavailable }
 
+    // Only the in-memory image is portable. Scrub the device-local namespace
+    // from its page before serialization, without touching the live journal.
+    if try tables(copy).contains("local_journal_generation") {
+      try execute(copy, """
+        PRAGMA trusted_schema=OFF; PRAGMA secure_delete=ON;
+        DELETE FROM local_journal_generation;
+        """)
+    }
+
     var size: Int64 = 0
     guard let bytes = sqlite3_serialize(copy, "main", &size, 0)
     else { throw DenotiBackupError.unavailable }
@@ -636,6 +645,10 @@ private enum JournalImage {
       try execute(db, "DELETE FROM \(name)")
     }
     if local.contains("alarm_routes") { try execute(db, "DELETE FROM alarm_routes") }
+    // Invalidate local sidecars in the same transaction as the journal replacement.
+    if local.contains("local_journal_generation") {
+      try execute(db, "DELETE FROM local_journal_generation")
+    }
     // The destination's own alarm_reset_on_delete trigger journals OS cancellation requests.
     for table in (journalTables + optionalTables).reversed() where local.contains(table) {
       try execute(db, "DELETE FROM \(table)")

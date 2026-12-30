@@ -49,6 +49,7 @@ void main() {
       final store = JournalStore.open(dir);
       addTearDown(store.close);
       final day = DateTime(2026, 12, 26);
+      store.localJournalGeneration(create: true);
       store.setThemeKey('moon');
       store.setHolidayThemesEnabled(true);
       store.setNoteSort('all', NoteSort.name);

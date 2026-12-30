@@ -3932,4 +3932,256 @@ class StringsTh extends Strings {
   @override
   String get workScheduleConfirm =>
       'การเปลี่ยนกำหนดการจะลบงานที่ทำซ้ำบางครั้งพร้อมตัวจับเวลาและงานย่อยที่เกี่ยวข้อง ต้องการบันทึกการเปลี่ยนแปลงไหม';
+
+  @override
+  String get healthIntegrations => 'การเชื่อมต่อ';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'การออกกำลังกาย';
+
+  @override
+  String get healthHint =>
+      'ดูตัวอย่างข้อมูลที่เลือกบน iPhone เครื่องนี้ Denoti จะไม่บันทึกข้อมูลลงในบันทึกประจำวันของคุณหรือส่งไปยังเซิร์ฟเวอร์';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'ในแอปสุขภาพ ไปที่โปรไฟล์ → แอปและบริการ → Connect แล้วอนุญาตให้บันทึกข้อมูลการนอนและการออกกำลังกาย เปิด Garmin Connect ค้างไว้ขณะซิงค์นาฬิกา ใน Denoti ให้อนุญาตให้อ่านข้อมูลที่เลือก';
+
+  @override
+  String get healthSourceReview =>
+      'กลับไปที่ Denoti หน้าตัวอย่างที่เปิดไว้จะอัปเดตโดยอัตโนมัติ หากมีการออกกำลังกายเดียวกันจากสองแหล่ง ให้เพิ่มเพียงครั้งเดียว';
+
+  @override
+  String get healthSources => 'แหล่งข้อมูล';
+
+  @override
+  String get healthSourceSetup => 'วิธีเชื่อมต่อแอป';
+
+  @override
+  String get healthStravaGuide =>
+      'ใน Strava ไปที่ คุณ → การตั้งค่า → จัดการแอปและอุปกรณ์ → Health แตะ “+” → “Connect” แล้วอนุญาตให้บันทึกข้อมูลการออกกำลังกายและเปิด “Send to Health”';
+
+  @override
+  String get healthPolarGuide =>
+      'ใน Polar Flow ไปที่ เพิ่มเติม → การตั้งค่าทั่วไป แล้วเปิด Apple Health อนุญาตให้บันทึกข้อมูลการนอนและการออกกำลังกาย หากไม่เห็นข้อมูล ให้แตะ “ซิงค์ตอนนี้”';
+
+  @override
+  String get healthOuraGuide =>
+      'ในเมนู Oura ไปที่ การตั้งค่า → การแชร์ข้อมูล → Apple Health แล้วเปิด “Connect to Health” อนุญาตให้บันทึกข้อมูลการออกกำลังกายและการนอน รวมถึงระยะการนอนหลับ Gen3 และรุ่นใหม่กว่าต้องมีสมาชิกภาพ Oura ที่ยังใช้งานอยู่';
+
+  @override
+  String get healthSleepStages => 'ระยะการนอนหลับ';
+
+  @override
+  String get healthSleepCore => 'หลับตื้น';
+
+  @override
+  String get healthSleepDeep => 'หลับลึก';
+
+  @override
+  String get healthSleepREM => 'หลับระยะ REM';
+
+  @override
+  String get healthSleepUnspecified => 'ไม่ระบุระยะ';
+
+  @override
+  String get healthAllSources => 'ทุกแหล่งข้อมูล';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'หลายแหล่งอาจบันทึกการออกกำลังกายครั้งเดียวกัน เลือกรายการที่ต้องการเพิ่ม';
+
+  @override
+  String get healthRead => 'ขอสิทธิ์เข้าถึงและดูตัวอย่าง';
+
+  @override
+  String get healthUnavailable => 'Apple Health ไม่พร้อมใช้งานบนอุปกรณ์นี้';
+
+  @override
+  String get healthEmpty => 'ไม่มีบันทึกที่แสดงได้';
+
+  @override
+  String get healthHelp =>
+      'ตรวจสอบสิทธิ์การเข้าถึงของ Denoti ในแอปสุขภาพ → โปรไฟล์ → แอป คุณยังป้อนข้อมูลด้วยตนเองได้';
+
+  @override
+  String get healthError => 'อ่านข้อมูลไม่ได้ โปรดลองอีกครั้ง';
+
+  @override
+  String get healthCancelled => 'ยกเลิกคำขอแล้ว';
+
+  @override
+  String get healthSleepWindow =>
+      'ระบบนับการนอนตอนกลางคืนตามวันที่ตื่น คุณเพิ่มการงีบระหว่างวันแยกได้';
+
+  @override
+  String get healthOverlap =>
+      'การออกกำลังกายที่มีช่วงเวลาทับซ้อนกันจะไม่นับรวมในยอดรวม';
+
+  @override
+  String get healthRunning => 'วิ่ง';
+
+  @override
+  String get healthCycling => 'ปั่นจักรยาน';
+
+  @override
+  String get healthSwimming => 'ว่ายน้ำ';
+
+  @override
+  String get healthOtherWorkout => 'การออกกำลังกายอื่นๆ';
+
+  @override
+  String get healthTotal => 'รวม';
+
+  @override
+  String get healthPreview => 'ดูตัวอย่าง';
+
+  @override
+  String get healthKm => 'กม.';
+
+  @override
+  String get healthStrength => 'ฝึกความแข็งแรง';
+
+  @override
+  String get healthHiking => 'เดินป่า';
+
+  @override
+  String get healthYoga => 'โยคะ';
+
+  @override
+  String get healthHiit => 'ออกกำลังกายแบบหนักสลับพัก';
+
+  @override
+  String get healthElliptical => 'เครื่องเดินวงรี';
+
+  @override
+  String get healthRowing => 'พายเรือ';
+
+  @override
+  String get healthPilates => 'พิลาทิส';
+
+  @override
+  String get healthAdd => 'เพิ่มในวันที่เลือก';
+
+  @override
+  String get healthSkip => 'ข้าม';
+
+  @override
+  String get healthAdded => 'เพิ่มในวันที่เลือกแล้ว';
+
+  @override
+  String get healthSkipped => 'ข้ามแล้ว';
+
+  @override
+  String get healthKeep => 'เก็บรายการที่ป้อนเอง';
+
+  @override
+  String get healthSeparate => 'นับแยก';
+
+  @override
+  String get healthConflict => 'นับไปแล้วใช่ไหม';
+
+  @override
+  String get healthConflictHint =>
+      'หากเป็นการออกกำลังกายคนละครั้ง ให้นับแยกกัน รายการและตัวจับเวลาของคุณจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthManual => 'รายการที่ป้อนเอง';
+
+  @override
+  String get healthReplace => 'แทนที่การออกกำลังกายที่มีเวลาซ้อนกันไหม';
+
+  @override
+  String get healthReplaceHint => 'จะนับเฉพาะการออกกำลังกายที่เลือกในยอดรวม';
+
+  @override
+  String get healthShowSport => 'แสดง “การออกกำลังกาย” ใน “วันของฉัน”';
+
+  @override
+  String get healthClear => 'ล้างตัวเลือกการออกกำลังกาย';
+
+  @override
+  String get healthClearHint =>
+      'ลบตัวเลือกทั้งหมดที่บันทึกไว้สำหรับบันทึกประจำวันนี้บน iPhone เครื่องนี้ไหม ข้อมูลในแอปสุขภาพและรายการที่ป้อนเองจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthMissing =>
+      'การออกกำลังกายบางรายการที่ยืนยันแล้วไม่พร้อมใช้งาน ตรวจสอบบันทึกและสิทธิ์การเข้าถึงในแอปสุขภาพ';
+
+  @override
+  String get healthClearDay => 'ล้างตัวเลือกของวันที่เลือก';
+
+  @override
+  String get healthClearDayHint =>
+      'ล้างตัวเลือกการออกกำลังกายของวันที่เลือกบน iPhone เครื่องนี้ไหม รายการที่ป้อนเองและข้อมูลในแอปสุขภาพจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthWorkoutHint =>
+      'ใน iPhone เครื่องนี้ เฉพาะรายการที่ยืนยันแล้วจะแสดงใน “การออกกำลังกาย” ระบบจะไม่ส่งข้อมูลสุขภาพของคุณไปยังเซิร์ฟเวอร์โดยเด็ดขาด';
+
+  @override
+  String get healthFrom => 'จากแอปสุขภาพของ Apple';
+
+  @override
+  String get healthReview => 'ตรวจสอบการออกกำลังกาย';
+
+  @override
+  String get healthNight => 'การนอนตอนกลางคืน';
+
+  @override
+  String get healthNap => 'การงีบระหว่างวัน';
+
+  @override
+  String get healthReviewSleep => 'ตรวจสอบการนอน';
+
+  @override
+  String get healthSleepHint =>
+      'ใน iPhone เครื่องนี้ “การนอน” จะแสดงเฉพาะรายการที่ยืนยันแล้ว ข้อมูลจะอยู่ในอุปกรณ์เครื่องนี้เท่านั้น';
+
+  @override
+  String get healthSleepManual =>
+      'มีรายการที่ป้อนเองอยู่แล้ว คุณเก็บรายการนั้นไว้หรือแสดงการนอนจากแอปสุขภาพแยกได้ ระบบจะไม่นับเวลาซ้ำ';
+
+  @override
+  String get healthSleepSeparate => 'แสดงแยกกัน';
+
+  @override
+  String get healthSleepOverlap => 'เลือกแหล่งข้อมูลเดียวสำหรับการนอนแต่ละช่วง';
+
+  @override
+  String get healthSleepReplace =>
+      'เปลี่ยนแหล่งข้อมูลที่เลือกไว้สำหรับการนอนช่วงนี้ไหม';
+
+  @override
+  String get healthShowSleep => 'แสดง “การนอน” ใน “วันของฉัน”';
+
+  @override
+  String get healthSleepMissing =>
+      'บันทึกการนอนบางรายการไม่พร้อมใช้งาน ตรวจสอบบันทึกและสิทธิ์การเข้าถึงในแอปสุขภาพ';
+
+  @override
+  String get healthClearSleep => 'ล้างตัวเลือกการนอน';
+
+  @override
+  String get healthClearSleepDay => 'ล้างตัวเลือกการนอนของวันที่เลือก';
+
+  @override
+  String get healthClearSleepHint =>
+      'ล้างตัวเลือกการนอนของบันทึกประจำวันนี้บน iPhone เครื่องนี้ไหม รายการที่ป้อนเองและข้อมูลในแอปสุขภาพจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'ล้างตัวเลือกการนอนของวันที่เลือกไหม รายการที่ป้อนเองและข้อมูลในแอปสุขภาพจะไม่เปลี่ยนแปลง';
+
+  @override
+  String get healthAsNap => 'ระบุว่าเป็นการงีบระหว่างวัน';
+
+  @override
+  String get healthAsNight => 'ระบุว่าเป็นการนอนตอนกลางคืน';
 }

@@ -4,7 +4,7 @@ class _FieldSummary extends StatelessWidget {
   const _FieldSummary({required this.area, required this.values});
 
   final Area area;
-  final Iterable<AreaEntry> values;
+  final Iterable<_AreaRecord> values;
 
   @override
   Widget build(BuildContext context) {
@@ -13,16 +13,17 @@ class _FieldSummary extends StatelessWidget {
     final number = NumberFormat.decimalPattern(s.localeName);
     // AreaField equality includes the original name, type and unit as well as ID.
     final fields = <AreaField, List<String>>{};
-    final sleepHours = <int>[];
+    final hasImport = values.any((value) => value.imported != null);
+    final times = <Duration>[];
     for (final value in values) {
-      if (area.id == 'sleep' && value.duration != null) {
-        sleepHours.add(value.duration!);
+      if ((area.id == 'sleep' || hasImport) && value.duration != null) {
+        times.add(value.duration!);
       }
       for (final answer in value.allAnswers) {
         if (answer.valid) (fields[answer.field] ??= []).add(answer.value);
       }
     }
-    if (fields.isEmpty && sleepHours.isEmpty) return const SizedBox.shrink();
+    if (fields.isEmpty && times.isEmpty) return const SizedBox.shrink();
 
     List<String> measurements(Iterable<num> readings, String unit) {
       final total = readings.fold<num>(0, (a, b) => a + b);
@@ -31,6 +32,18 @@ class _FieldSummary extends StatelessWidget {
       return [
         '${s.totalCount} · ${format(total)}',
         '${s.statsAverage} · ${format(total / readings.length)}',
+      ];
+    }
+
+    List<String> timeSummary() {
+      if (!hasImport) {
+        return measurements(times.map((time) => time.inHours), s.hours);
+      }
+      final total = times.reduce((a, b) => a + b);
+      return [
+        '${s.totalCount} · ${_statsTime(s, number, area.id, total)}',
+        '${s.statsAverage} · ${_statsTime(s, number, area.id, total ~/ times.length)}',
+        '${s.healthTitle} · ${s.localOnly}',
       ];
     }
 
@@ -93,12 +106,7 @@ class _FieldSummary extends StatelessWidget {
               s.statsFieldSummary,
               style: palette.heading.copyWith(fontSize: 16),
             ),
-            if (sleepHours.isNotEmpty)
-              row(
-                s.duration,
-                sleepHours.length,
-                measurements(sleepHours, s.hours),
-              ),
+            if (times.isNotEmpty) row(s.duration, times.length, timeSummary()),
             for (final entry in fields.entries)
               row(
                 fieldTitle(s, entry.key),

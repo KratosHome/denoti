@@ -171,6 +171,7 @@ class _Summary extends StatelessWidget {
 class _StatsAreas extends StatelessWidget {
   const _StatsAreas({
     required this.snapshot,
+    required this.reportSnapshot,
     required this.data,
     required this.period,
     required this.today,
@@ -179,6 +180,7 @@ class _StatsAreas extends StatelessWidget {
     required this.onFilters,
   });
   final StatsSnapshot snapshot;
+  final StatsSnapshot? Function() reportSnapshot;
   final _RangeData data;
   final _Period period;
   final DateTime today;
@@ -270,7 +272,7 @@ class _StatsAreas extends StatelessWidget {
         today,
         onEdit,
         allowWeek: true,
-        snapshot: snapshot,
+        reportSnapshot: reportSnapshot,
       ),
     );
   }

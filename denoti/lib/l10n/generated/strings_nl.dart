@@ -4002,4 +4002,258 @@ class StringsNl extends Strings {
   @override
   String get workScheduleConfirm =>
       'Als je het schema wijzigt, worden sommige herhalingen met hun timers en subtaken verwijderd. Wijzigingen opslaan?';
+
+  @override
+  String get healthIntegrations => 'Integraties';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Trainingen';
+
+  @override
+  String get healthHint =>
+      'Bekijk de geselecteerde gegevens op deze iPhone. Denoti slaat ze niet op in je dagboek en stuurt ze niet naar een server.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Ga in Gezondheid naar je profiel → Apps en voorzieningen → Connect. Geef Connect toestemming om slaap en trainingen vast te leggen. Houd Garmin Connect open terwijl je je horloge synchroniseert. Geef Denoti toestemming om de gekozen gegevens te lezen.';
+
+  @override
+  String get healthSourceReview =>
+      'Ga terug naar Denoti. De geopende voorvertoning wordt automatisch bijgewerkt. Als twee bronnen dezelfde training tonen, voeg je die maar één keer toe.';
+
+  @override
+  String get healthSources => 'Gegevensbronnen';
+
+  @override
+  String get healthSourceSetup => 'Zo koppel je apps';
+
+  @override
+  String get healthStravaGuide =>
+      'Ga in Strava naar Jij → Instellingen → Apps en apparaten beheren → Health. Tik op ‘+’ → ‘Connect’, geef toestemming om trainingen vast te leggen en schakel ‘Send to Health’ in.';
+
+  @override
+  String get healthPolarGuide =>
+      'Ga in Polar Flow naar Meer → Algemene instellingen en schakel Apple Health in. Geef toestemming om slaap en trainingen vast te leggen. Zie je geen gegevens? Tik dan op ‘Nu synchroniseren’.';
+
+  @override
+  String get healthOuraGuide =>
+      'Ga in het Oura-menu naar Instellingen → Gegevens delen → Apple Health en schakel ‘Connect to Health’ in. Geef toestemming om trainingen en slaap, inclusief slaapfasen, vast te leggen. Voor Gen3 en nieuwere ringen heb je een actief Oura-lidmaatschap nodig.';
+
+  @override
+  String get healthSleepStages => 'Slaapfasen';
+
+  @override
+  String get healthSleepCore => 'Lichte slaap';
+
+  @override
+  String get healthSleepDeep => 'Diepe slaap';
+
+  @override
+  String get healthSleepREM => 'Remslaap';
+
+  @override
+  String get healthSleepUnspecified => 'Fase niet opgegeven';
+
+  @override
+  String get healthAllSources => 'Alle bronnen';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Verschillende bronnen hebben mogelijk dezelfde training vastgelegd. Kies welke registratie je wilt toevoegen.';
+
+  @override
+  String get healthRead => 'Vraag toegang en bekijk';
+
+  @override
+  String get healthUnavailable =>
+      'Apple Gezondheid is niet beschikbaar op dit apparaat.';
+
+  @override
+  String get healthEmpty => 'Geen gegevens beschikbaar';
+
+  @override
+  String get healthHelp =>
+      'Controleer de toegang van Denoti via Gezondheid → Profiel → Apps. Je kunt nog steeds handmatig gegevens invoeren.';
+
+  @override
+  String get healthError => 'Lezen van gegevens mislukt. Probeer het opnieuw.';
+
+  @override
+  String get healthCancelled => 'Verzoek geannuleerd.';
+
+  @override
+  String get healthSleepWindow =>
+      'Je nachtrust telt mee voor de dag waarop je wakker wordt. Dutjes kun je apart toevoegen.';
+
+  @override
+  String get healthOverlap =>
+      'Overlappende trainingen tellen niet mee voor het totaal.';
+
+  @override
+  String get healthRunning => 'Hardlopen';
+
+  @override
+  String get healthCycling => 'Fietsen';
+
+  @override
+  String get healthSwimming => 'Zwemmen';
+
+  @override
+  String get healthOtherWorkout => 'Andere training';
+
+  @override
+  String get healthTotal => 'Totaal';
+
+  @override
+  String get healthPreview => 'Voorbeeld';
+
+  @override
+  String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Krachttraining';
+
+  @override
+  String get healthHiking => 'Hiken';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Intensieve intervaltraining';
+
+  @override
+  String get healthElliptical => 'Crosstrainer';
+
+  @override
+  String get healthRowing => 'Roeien';
+
+  @override
+  String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Aan dag toevoegen';
+
+  @override
+  String get healthSkip => 'Overslaan';
+
+  @override
+  String get healthAdded => 'Aan dag toegevoegd';
+
+  @override
+  String get healthSkipped => 'Overgeslagen';
+
+  @override
+  String get healthKeep => 'Handmatige invoer behouden';
+
+  @override
+  String get healthSeparate => 'Apart meetellen';
+
+  @override
+  String get healthConflict => 'Al meegeteld?';
+
+  @override
+  String get healthConflictHint =>
+      'Als dit een andere training is, tel die dan apart mee. Je invoer en timer blijven ongewijzigd.';
+
+  @override
+  String get healthManual => 'Handmatige invoer';
+
+  @override
+  String get healthReplace => 'Overlappende training vervangen?';
+
+  @override
+  String get healthReplaceHint =>
+      'Alleen de geselecteerde training telt mee voor het totaal.';
+
+  @override
+  String get healthShowSport => 'Toon ‘Beweging’ in ‘Mijn dag’';
+
+  @override
+  String get healthClear => 'Trainingskeuzes wissen';
+
+  @override
+  String get healthClearHint =>
+      'Alle keuzes wissen die voor dit dagboek op deze iPhone zijn opgeslagen? Gegevens in Gezondheid en handmatige invoer blijven ongewijzigd.';
+
+  @override
+  String get healthMissing =>
+      'Sommige bevestigde trainingen zijn niet beschikbaar. Controleer je gegevens en toegangsrechten in de app Gezondheid.';
+
+  @override
+  String get healthClearDay => 'Keuzes voor deze dag wissen';
+
+  @override
+  String get healthClearDayHint =>
+      'De trainingskeuzes voor deze dag op deze iPhone wissen? Handmatige invoer en gegevens in Gezondheid blijven ongewijzigd.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Op deze iPhone zie je alleen bevestigde trainingen in ‘Beweging’. Je gezondheidsgegevens worden nooit naar de server gestuurd.';
+
+  @override
+  String get healthFrom => 'Uit Apple Gezondheid';
+
+  @override
+  String get healthReview => 'Trainingen beoordelen';
+
+  @override
+  String get healthNight => 'Nachtrust';
+
+  @override
+  String get healthNap => 'Dutje';
+
+  @override
+  String get healthReviewSleep => 'Slaap bekijken';
+
+  @override
+  String get healthSleepHint =>
+      'Op deze iPhone zie je in ‘Slaap’ alleen bevestigde registraties. Je gegevens blijven op dit apparaat.';
+
+  @override
+  String get healthSleepManual =>
+      'Er is al een handmatige invoer. Je kunt die behouden of je slaapgegevens uit Apple Health apart tonen. De tijd telt maar één keer mee.';
+
+  @override
+  String get healthSleepSeparate => 'Apart tonen';
+
+  @override
+  String get healthSleepOverlap => 'Kies één bron per slaapperiode.';
+
+  @override
+  String get healthSleepReplace =>
+      'De gekozen bron voor deze slaapperiode vervangen?';
+
+  @override
+  String get healthShowSleep => 'Toon ‘Slaap’ in ‘Mijn dag’';
+
+  @override
+  String get healthSleepMissing =>
+      'Sommige slaapgegevens zijn niet beschikbaar. Controleer je gegevens en toegangsrechten in de app Gezondheid.';
+
+  @override
+  String get healthClearSleep => 'Slaapkeuzes wissen';
+
+  @override
+  String get healthClearSleepDay => 'Slaapkeuzes voor deze dag wissen';
+
+  @override
+  String get healthClearSleepHint =>
+      'De slaapkeuzes voor dit dagboek op deze iPhone wissen? Handmatige invoer en gegevens in Gezondheid blijven ongewijzigd.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'De slaapkeuzes voor deze dag wissen? Handmatige invoer en gegevens in Gezondheid blijven ongewijzigd.';
+
+  @override
+  String get healthAsNap => 'Markeer als dutje';
+
+  @override
+  String get healthAsNight => 'Markeer als nachtrust';
 }

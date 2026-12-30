@@ -1,8 +1,12 @@
+import 'dart:async' show scheduleMicrotask, unawaited;
+
 import 'package:intl/intl.dart'
     show DateFormat, NumberFormat, toBeginningOfSentenceCase;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
+import '../health/health_access.dart';
+import '../health/health_journals.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'tabs.dart';
@@ -23,6 +27,7 @@ part 'archive_day.dart';
 part 'archive_week.dart';
 part 'older_drafts.dart';
 part 'stats_calendar.dart';
+part 'stats_health.dart';
 part 'stats_private.dart';
 part 'stats_filters.dart';
 part 'stats_dashboard.dart';
@@ -71,14 +76,6 @@ Widget _panel(
     ),
   );
 }
-
-typedef _RangeData = ({
-  JournalStore store,
-  Map<DateTime, List<DayAttachment>> attachments,
-  Map<DateTime, Entry> entries,
-  List<Area> areas,
-  Map<DateTime, Map<String, AreaEntry>> byDay,
-});
 
 enum _Period {
   day,
@@ -136,12 +133,14 @@ class StatsPage extends StatefulWidget {
     required this.showCalendar,
     required this.active,
     required this.onViewChanged,
+    this.health,
     this.onGoals,
     this.onGoalsChanged,
     this.onGoal,
   });
 
   final JournalStore store;
+  final HealthJournals? Function()? health;
   final DateTime today;
   final ValueChanged<DateTime> onEdit;
   final int revision;
@@ -157,6 +156,7 @@ class StatsPage extends StatefulWidget {
 enum _StatsView { overview, calendar, areas, ai }
 
 class _StatsPageState extends State<StatsPage> {
+  late final _health = _StatsHealth(() => widget.health?.call());
   late DateTime _selected = widget.today;
   _Period _period = _Period.week;
   _MarkMode _mode = _MarkMode.dots;
@@ -251,6 +251,7 @@ class _StatsPageState extends State<StatsPage> {
   @override
   void dispose() {
     _listen(widget.store, false);
+    _health.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -298,11 +299,50 @@ class _StatsPageState extends State<StatsPage> {
           _period == _Period.custom &&
               dayDistance(_custom!.start, _custom!.end) < 7);
 
+  StatsSnapshot _makeSnapshot(DateTime first, DateTime last) =>
+      widget.store.statsSnapshot(
+        first,
+        last,
+        areaIds: _ids,
+        compare: _compare && _period != _Period.all,
+        forExport: _view == _StatsView.ai,
+        now: JournalClock.now(),
+        healthSleep: _health.sleep,
+        healthSport: _health.sport,
+        healthWalks: _health.walks,
+      );
+
+  void _refreshHealth() {
+    final current = _snapshot;
+    final data = _data;
+    if (!mounted ||
+        !widget.active ||
+        _view == _StatsView.ai ||
+        current == null ||
+        data == null) {
+      return;
+    }
+    setState(() {
+      try {
+        _snapshot = _makeSnapshot(
+          data.allTime ? data.localFirst : current.first,
+          current.last,
+        );
+      } on Object {
+        _snapshot = null;
+        _health.stop();
+      }
+    });
+  }
+
   void _read() {
     _data = null;
     _snapshot = null;
     _week = null;
-    if (!widget.active) return;
+    if (!widget.active) {
+      _health.stop();
+      return;
+    }
     try {
       final store = widget.store;
       final first = _first;
@@ -323,33 +363,34 @@ class _StatsPageState extends State<StatsPage> {
                   _period == _Period.all ||
                   _period == _Period.custom ||
                   _period == _Period.day));
-      final data = lightweight
-          ? (
-              store: store,
-              areas: store.historyAreas(),
-              entries: const <DateTime, Entry>{},
-              byDay: const <DateTime, Map<String, AreaEntry>>{},
-              attachments: const <DateTime, List<DayAttachment>>{},
-            )
-          : _readRange(
-              store,
-              calendar && !_shortRange ? month : first,
-              calendar && !_shortRange
-                  ? (monthEnd.isAfter(widget.today) ? widget.today : monthEnd)
-                  : last,
-            );
+      final data = _RangeData(
+        store,
+        calendar && !_shortRange ? month : first,
+        calendar && !_shortRange
+            ? (monthEnd.isAfter(widget.today) ? widget.today : monthEnd)
+            : last,
+        _view == _StatsView.ai ? null : _health,
+        lightweight: lightweight,
+        allTime: !calendar && _period == _Period.all && _view != _StatsView.ai,
+      );
       final available = data.areas.map((a) => a.id).toSet();
       // A remote deletion must not widen the user's selection to every area.
       final remaining = _ids.intersection(available);
       if (remaining.isNotEmpty) _ids = remaining;
-      final snapshot = store.statsSnapshot(
-        first,
-        last,
-        areaIds: _ids,
-        compare: _compare && _period != _Period.all,
-        forExport: _view == _StatsView.ai,
-        now: JournalClock.now(),
-      );
+      final prior = _offset(first, -dayDistance(first, last) - 1);
+      if (_view == _StatsView.ai) {
+        _health.stop();
+      } else {
+        _health.configure(
+          data,
+          areaIds: _ids,
+          compareFrom:
+              !calendar && _compare && _period != _Period.all && prior.year >= 1
+              ? prior
+              : null,
+        );
+      }
+      final snapshot = _makeSnapshot(first, last);
       _cards = store.statsMetrics;
       _privateEnabled = store.trackerSettings.counter;
       if (_period == _Period.week &&
@@ -366,6 +407,7 @@ class _StatsPageState extends State<StatsPage> {
       _data = data;
     } on Object {
       _data = null;
+      _health.stop();
     }
   }
 
@@ -373,6 +415,7 @@ class _StatsPageState extends State<StatsPage> {
   void initState() {
     super.initState();
     _listen(widget.store, true);
+    _health.addListener(_refreshHealth);
     _read();
   }
 
@@ -407,6 +450,9 @@ class _StatsPageState extends State<StatsPage> {
         oldWidget.showCalendar != widget.showCalendar ||
         oldWidget.revision != widget.revision ||
         oldWidget.today != widget.today ||
+        (widget.active &&
+            _view != _StatsView.ai &&
+            _health.profile != widget.health?.call()?.profile) ||
         oldWidget.store != widget.store) {
       _read();
     }
@@ -557,7 +603,8 @@ class _StatsPageState extends State<StatsPage> {
         ? data.areas.where((a) => a.id == _ids.single).firstOrNull
         : null;
     final calendar = widget.showCalendar;
-    final emptyCalendar = calendar && _firstEntry && !_calendarOpened;
+    final emptyCalendar =
+        calendar && _firstEntry && !_health.hasHistory && !_calendarOpened;
     final first = snapshot.first;
     final empty = snapshot.totals.activeDays == 0 && snapshot.totals.goals == 0;
     final standard =
@@ -620,11 +667,15 @@ class _StatsPageState extends State<StatsPage> {
                       onCards: _personalize,
                     ),
                     const SizedBox(height: 14),
+                    if (_view != _StatsView.ai && _health.hasIssue)
+                      _health.status(context),
                     if (_view == _StatsView.ai)
                       StatsAiView(snapshot: snapshot, onFilters: _pickPeriod)
                     else if (_view == _StatsView.areas)
                       _StatsAreas(
                         snapshot: snapshot,
+                        reportSnapshot: () =>
+                            identical(_data, data) ? _snapshot : null,
                         data: data,
                         period: _period,
                         today: widget.today,
@@ -665,6 +716,7 @@ class _StatsPageState extends State<StatsPage> {
                         onEdit: widget.onEdit,
                       )
                     else if (_firstEntry &&
+                        !_health.hasHistory &&
                         _ids.isEmpty &&
                         _anchor == null &&
                         standard)
@@ -804,13 +856,12 @@ Widget _fit(
   ),
 );
 
-_RangeData _readRange(JournalStore store, DateTime first, DateTime last) => (
-  store: store,
-  attachments: store.readAttachments(first, last),
-  entries: store.readBetween(first, last),
-  areas: store.historyAreas(),
-  byDay: store.readAreasBetween(first, last),
-);
+_RangeData _readRange(
+  JournalStore store,
+  DateTime first,
+  DateTime last, {
+  _StatsHealth? health,
+}) => _RangeData(store, first, last, health);
 
 Future<void> showArchiveDay(
   BuildContext context,
@@ -859,7 +910,8 @@ Widget _preview(
   final entry = hasMatch ? data.entries[day] : null;
   final compact = empty == null;
   final color = palette.mood(entry?.mood ?? 0);
-  final open = entry == null ? null : onDetails;
+  final hasDay = hasMatch && (entry != null || values?.isNotEmpty == true);
+  final open = hasDay ? onDetails : null;
   return _panel(
     context,
     Column(
@@ -888,10 +940,11 @@ Widget _preview(
           const SizedBox(height: 6)
         else
           Divider(color: palette.border, height: 20),
-        if (entry == null)
+        if (!hasDay)
           Text(empty ?? s.noEntry, style: palette.sub)
         else ...[
           if (!filtered &&
+              entry != null &&
               (entry.mood != null || values == null || values.isEmpty))
             Row(
               children: [
@@ -907,7 +960,7 @@ Widget _preview(
                 ),
               ],
             ),
-          if (!filtered && entry.note.trim().isNotEmpty) ...[
+          if (!filtered && entry != null && entry.note.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
               entry.note,
@@ -978,10 +1031,17 @@ List<String> _areaDetails(
   Strings s,
   NumberFormat number,
   Area area,
-  AreaEntry value,
+  _AreaRecord value,
 ) => [
-  if (value.duration case final minutesOrHours?)
-    '${number.format(minutesOrHours)} ${area.id == 'sleep' ? s.hours : s.minutes}',
+  if (value.imported case final imported?) ...[
+    if (value.manual case final manual?) ...[
+      if (area.id == 'sport')
+        '${s.healthTotal} · ${_statsTime(s, number, area.id, value.duration!)}',
+      '${s.healthManual} · ${_statsTime(s, number, area.id, manual)}',
+    ],
+    '${s.healthFrom} · ${_statsTime(s, number, area.id, imported)}',
+  ] else if (value.duration case final duration?)
+    _statsTime(s, number, area.id, duration),
   if (value.walk) s.walk,
   for (final answer in value.allAnswers) _answerSummary(s, number, answer),
 ];
@@ -991,7 +1051,7 @@ Widget _areaPreview(
   Strings s,
   NumberFormat number,
   Area area,
-  AreaEntry value, {
+  _AreaRecord value, {
   required bool compact,
   required bool full,
   double top = 12,

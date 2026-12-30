@@ -155,8 +155,8 @@ class _MonthOverview extends StatelessWidget {
   ) {
     final palette = context.palette;
     final future = day.isAfter(today);
-    final entry = data.entries[day];
-    final mood = entry?.mood;
+    final hasDay = data.hasDay(day);
+    final mood = data.entries[day]?.mood;
     final color = mood == null ? null : palette.mood(mood);
     final iso = day.toIso8601String().split('T').first;
     final radius = BorderRadius.circular(10);
@@ -164,15 +164,15 @@ class _MonthOverview extends StatelessWidget {
       label: date.format(day),
       value: future
           ? null
-          : entry == null
+          : !hasDay
           ? s.noEntry
           : mood == null
           ? s.calendarUnrated
           : '${_mood(s, mood)} · ${number.format(mood)}',
-      button: entry != null,
+      button: hasDay,
       child: InkWell(
         key: ValueKey('stats-month-$iso'),
-        onTap: entry == null ? null : () => onDay(day),
+        onTap: hasDay ? () => onDay(day) : null,
         borderRadius: radius,
         child: ExcludeSemantics(
           child: Padding(
@@ -183,7 +183,7 @@ class _MonthOverview extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: radius,
                 color: future ? null : color ?? palette.raised,
-                border: entry != null && mood == null
+                border: hasDay && mood == null
                     ? Border.all(color: palette.muted)
                     : null,
               ),

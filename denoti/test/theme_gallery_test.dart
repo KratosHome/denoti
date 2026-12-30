@@ -24,6 +24,7 @@ import 'support/theme_gallery.dart';
 import 'support/theme_note_scenes.dart';
 import 'support/theme_plan_scenes.dart';
 import 'support/theme_settings_scenes.dart';
+import 'support/theme_stats_health_scenes.dart';
 import 'support/theme_system_scenes.dart';
 import 'support/theme_usage_scenes.dart';
 
@@ -264,6 +265,7 @@ void main() {
             capturePlanScenes,
             captureNoteScenes,
             captureUsageScenes,
+            captureStatsHealthScenes,
           ]) {
             final store = AuditFixture().store..setThemeKey(theme.name);
             await mount(store);

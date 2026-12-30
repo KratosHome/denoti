@@ -3981,4 +3981,259 @@ class StringsId extends Strings {
   @override
   String get workScheduleConfirm =>
       'Mengubah jadwal akan menghapus beberapa pengulangan beserta timer dan subtugasnya. Simpan perubahan?';
+
+  @override
+  String get healthIntegrations => 'Integrasi';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Latihan';
+
+  @override
+  String get healthHint =>
+      'Lihat pratinjau data yang dipilih di iPhone ini. Denoti tidak menyimpannya di jurnal atau mengirimkannya ke server.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Di Kesehatan, buka profil → App dan Layanan → Connect. Izinkan Connect mencatat tidur dan latihan. Biarkan Garmin Connect terbuka saat menyinkronkan jam tangan. Di Denoti, izinkan akses baca untuk data yang kamu pilih.';
+
+  @override
+  String get healthSourceReview =>
+      'Kembali ke Denoti. Pratinjau yang terbuka akan diperbarui otomatis. Jika dua sumber menampilkan latihan yang sama, tambahkan sekali saja.';
+
+  @override
+  String get healthSources => 'Sumber data';
+
+  @override
+  String get healthSourceSetup => 'Cara menghubungkan aplikasi';
+
+  @override
+  String get healthStravaGuide =>
+      'Di Strava, buka Anda → Pengaturan → Kelola aplikasi dan perangkat → Health. Ketuk “+” → “Connect”, izinkan Strava mencatat latihan, lalu aktifkan “Send to Health”.';
+
+  @override
+  String get healthPolarGuide =>
+      'Di Polar Flow, buka Lainnya → Pengaturan umum, lalu aktifkan Apple Health. Izinkan Polar Flow mencatat tidur dan latihan. Jika data tidak muncul, ketuk “Sinkronkan sekarang”.';
+
+  @override
+  String get healthOuraGuide =>
+      'Di menu Oura, buka Pengaturan → Berbagi data → Apple Health, lalu aktifkan “Connect to Health”. Izinkan Oura mencatat latihan dan tidur beserta tahapannya. Gen3 dan model yang lebih baru memerlukan keanggotaan Oura aktif.';
+
+  @override
+  String get healthSleepStages => 'Tahapan tidur';
+
+  @override
+  String get healthSleepCore => 'Tidur ringan';
+
+  @override
+  String get healthSleepDeep => 'Tidur lelap';
+
+  @override
+  String get healthSleepREM => 'Tidur REM';
+
+  @override
+  String get healthSleepUnspecified => 'Tahap tidak ditentukan';
+
+  @override
+  String get healthAllSources => 'Semua sumber';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Beberapa sumber mungkin mencatat latihan yang sama. Pilih catatan yang ingin kamu tambahkan.';
+
+  @override
+  String get healthRead => 'Minta akses dan lihat pratinjau';
+
+  @override
+  String get healthUnavailable =>
+      'Apple Health tidak tersedia di perangkat ini.';
+
+  @override
+  String get healthEmpty => 'Tidak ada catatan yang tersedia';
+
+  @override
+  String get healthHelp =>
+      'Periksa akses Denoti di Kesehatan → Profil → App. Kamu tetap bisa memasukkan data secara manual.';
+
+  @override
+  String get healthError => 'Data tidak dapat dibaca. Coba lagi.';
+
+  @override
+  String get healthCancelled => 'Permintaan dibatalkan.';
+
+  @override
+  String get healthSleepWindow =>
+      'Tidur malam dihitung pada tanggal Anda bangun. Tidur siang dapat ditambahkan secara terpisah.';
+
+  @override
+  String get healthOverlap =>
+      'Latihan yang waktunya tumpang tindih tidak masuk dalam total.';
+
+  @override
+  String get healthRunning => 'Lari';
+
+  @override
+  String get healthCycling => 'Bersepeda';
+
+  @override
+  String get healthSwimming => 'Berenang';
+
+  @override
+  String get healthOtherWorkout => 'Latihan lain';
+
+  @override
+  String get healthTotal => 'Total';
+
+  @override
+  String get healthPreview => 'Pratinjau';
+
+  @override
+  String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Latihan kekuatan';
+
+  @override
+  String get healthHiking => 'Mendaki';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Interval intensitas tinggi';
+
+  @override
+  String get healthElliptical => 'Eliptikal';
+
+  @override
+  String get healthRowing => 'Mendayung';
+
+  @override
+  String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Tambahkan ke hari tersebut';
+
+  @override
+  String get healthSkip => 'Lewati';
+
+  @override
+  String get healthAdded => 'Ditambahkan ke hari tersebut';
+
+  @override
+  String get healthSkipped => 'Dilewati';
+
+  @override
+  String get healthKeep => 'Pertahankan entri manual';
+
+  @override
+  String get healthSeparate => 'Hitung terpisah';
+
+  @override
+  String get healthConflict => 'Sudah dihitung?';
+
+  @override
+  String get healthConflictHint =>
+      'Jika ini latihan yang berbeda, hitung secara terpisah. Entri dan pengatur waktu Anda tidak akan berubah.';
+
+  @override
+  String get healthManual => 'Entri manual';
+
+  @override
+  String get healthReplace => 'Ganti latihan yang waktunya tumpang tindih?';
+
+  @override
+  String get healthReplaceHint =>
+      'Hanya latihan yang dipilih yang akan dihitung dalam total.';
+
+  @override
+  String get healthShowSport => 'Tampilkan Olahraga di Hari Saya';
+
+  @override
+  String get healthClear => 'Hapus pilihan latihan';
+
+  @override
+  String get healthClearHint =>
+      'Hapus semua pilihan yang disimpan untuk jurnal ini di iPhone ini? Catatan Kesehatan dan entri manual tidak akan berubah.';
+
+  @override
+  String get healthMissing =>
+      'Beberapa latihan yang sudah dikonfirmasi tidak tersedia. Periksa catatan dan izin akses di Apple Health.';
+
+  @override
+  String get healthClearDay => 'Hapus pilihan untuk hari tersebut';
+
+  @override
+  String get healthClearDayHint =>
+      'Hapus pilihan latihan untuk hari tersebut di iPhone ini? Entri manual dan data Kesehatan tidak akan berubah.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Hanya latihan yang dikonfirmasi yang muncul di Olahraga di iPhone ini. Data kesehatan Anda tidak pernah dikirim ke server.';
+
+  @override
+  String get healthFrom => 'Dari Apple Health';
+
+  @override
+  String get healthReview => 'Tinjau latihan';
+
+  @override
+  String get healthNight => 'Tidur malam';
+
+  @override
+  String get healthNap => 'Tidur siang';
+
+  @override
+  String get healthReviewSleep => 'Tinjau tidur';
+
+  @override
+  String get healthSleepHint =>
+      'Hanya catatan yang sudah dikonfirmasi yang muncul di Tidur pada iPhone ini. Data tetap tersimpan di perangkat ini.';
+
+  @override
+  String get healthSleepManual =>
+      'Sudah ada entri manual. Anda dapat mempertahankannya atau menampilkan data tidur dari Apple Health secara terpisah. Durasi tidak dihitung dua kali.';
+
+  @override
+  String get healthSleepSeparate => 'Tampilkan terpisah';
+
+  @override
+  String get healthSleepOverlap =>
+      'Pilih satu sumber untuk setiap periode tidur.';
+
+  @override
+  String get healthSleepReplace =>
+      'Ganti sumber yang dipilih untuk periode tidur ini?';
+
+  @override
+  String get healthShowSleep => 'Tampilkan Tidur di Hariku';
+
+  @override
+  String get healthSleepMissing =>
+      'Beberapa catatan tidur tidak tersedia. Periksa catatan dan izin akses di Apple Health.';
+
+  @override
+  String get healthClearSleep => 'Hapus pilihan tidur';
+
+  @override
+  String get healthClearSleepDay => 'Hapus pilihan tidur hari yang dipilih';
+
+  @override
+  String get healthClearSleepHint =>
+      'Hapus pilihan tidur untuk jurnal ini di iPhone ini? Entri manual dan data Kesehatan tidak akan berubah.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Hapus pilihan tidur untuk hari yang dipilih? Entri manual dan data Kesehatan tidak akan berubah.';
+
+  @override
+  String get healthAsNap => 'Tandai sebagai tidur siang';
+
+  @override
+  String get healthAsNight => 'Tandai sebagai tidur malam';
 }

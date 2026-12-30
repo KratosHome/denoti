@@ -3926,4 +3926,256 @@ class StringsAr extends Strings {
   @override
   String get workScheduleConfirm =>
       'سيؤدي تغيير الجدول إلى حذف بعض التكرارات مع مؤقّتاتها ومهامها الفرعية. هل تريد حفظ التغييرات؟';
+
+  @override
+  String get healthIntegrations => 'عمليات التكامل';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'التمارين';
+
+  @override
+  String get healthHint =>
+      'عاين البيانات المحددة على هذا الـ iPhone. لن يحفظها Denoti في يومياتك أو يرسلها إلى أي خادم.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'في «صحتي»، افتح ملفك الشخصي ← «التطبيقات والخدمات» ← Connect. اسمح بتسجيل النوم والتمارين. أبقِ Garmin Connect مفتوحًا أثناء مزامنة ساعتك. في Denoti، اسمح بقراءة البيانات التي تختارها.';
+
+  @override
+  String get healthSourceReview =>
+      'عُد إلى Denoti. ستتحدّث المعاينة المفتوحة تلقائيًا. إذا ظهر التمرين نفسه من مصدرين، فأضفه مرة واحدة فقط.';
+
+  @override
+  String get healthSources => 'مصادر البيانات';
+
+  @override
+  String get healthSourceSetup => 'كيفية ربط التطبيقات';
+
+  @override
+  String get healthStravaGuide =>
+      'في Strava، انتقل إلى «أنت» ← «الإعدادات» ← «إدارة التطبيقات والأجهزة» ← Health. اضغط على «+» ثم «Connect»، واسمح بتسجيل التمارين وفعّل «Send to Health».';
+
+  @override
+  String get healthPolarGuide =>
+      'في Polar Flow، انتقل إلى «المزيد» ← «الإعدادات العامة» وفعّل Apple Health. اسمح بتسجيل النوم والتمارين. إذا لم تظهر أي بيانات، فاضغط على «المزامنة الآن».';
+
+  @override
+  String get healthOuraGuide =>
+      'في قائمة Oura، انتقل إلى «الإعدادات» ← «مشاركة البيانات» ← Apple Health وفعّل «Connect to Health». اسمح بتسجيل التمارين والنوم بما في ذلك مراحله. تتطلب حلقات Oura من الجيل الثالث والإصدارات الأحدث عضوية Oura سارية.';
+
+  @override
+  String get healthSleepStages => 'مراحل النوم';
+
+  @override
+  String get healthSleepCore => 'النوم الخفيف';
+
+  @override
+  String get healthSleepDeep => 'النوم العميق';
+
+  @override
+  String get healthSleepREM => 'نوم حركة العين السريعة';
+
+  @override
+  String get healthSleepUnspecified => 'مرحلة غير محددة';
+
+  @override
+  String get healthAllSources => 'كل المصادر';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'ربما سجّل أكثر من مصدر التمرين نفسه. اختر السجل الذي تريد إضافته.';
+
+  @override
+  String get healthRead => 'طلب الوصول والمعاينة';
+
+  @override
+  String get healthUnavailable =>
+      'تطبيق صحتي من Apple غير متاح على هذا الجهاز.';
+
+  @override
+  String get healthEmpty => 'لا توجد سجلات متاحة';
+
+  @override
+  String get healthHelp =>
+      'تحقق من صلاحيات وصول Denoti في صحتي ← الملف الشخصي ← التطبيقات. لا يزال بإمكانك إدخال البيانات يدويًا.';
+
+  @override
+  String get healthError => 'تعذرت قراءة البيانات. حاول مرة أخرى.';
+
+  @override
+  String get healthCancelled => 'أُلغي الطلب.';
+
+  @override
+  String get healthSleepWindow =>
+      'يُحسب النوم الليلي ضمن يوم الاستيقاظ. يمكنك إضافة القيلولة بشكل منفصل.';
+
+  @override
+  String get healthOverlap => 'تُستبعد التمارين المتداخلة من المجموع.';
+
+  @override
+  String get healthRunning => 'الجري';
+
+  @override
+  String get healthCycling => 'ركوب الدراجات';
+
+  @override
+  String get healthSwimming => 'السباحة';
+
+  @override
+  String get healthOtherWorkout => 'تمرين آخر';
+
+  @override
+  String get healthTotal => 'المجموع';
+
+  @override
+  String get healthPreview => 'معاينة';
+
+  @override
+  String get healthKm => 'كم';
+
+  @override
+  String get healthStrength => 'تمارين القوة';
+
+  @override
+  String get healthHiking => 'المشي الجبلي';
+
+  @override
+  String get healthYoga => 'اليوغا';
+
+  @override
+  String get healthHiit => 'تمارين متقطعة عالية الشدة';
+
+  @override
+  String get healthElliptical => 'الجهاز البيضاوي';
+
+  @override
+  String get healthRowing => 'التجديف';
+
+  @override
+  String get healthPilates => 'البيلاتس';
+
+  @override
+  String get healthAdd => 'إضافة إلى اليوم';
+
+  @override
+  String get healthSkip => 'تخطي';
+
+  @override
+  String get healthAdded => 'تمت الإضافة إلى اليوم';
+
+  @override
+  String get healthSkipped => 'تم التخطي';
+
+  @override
+  String get healthKeep => 'الاحتفاظ بالإدخال اليدوي';
+
+  @override
+  String get healthSeparate => 'احتساب التمرين بشكل منفصل';
+
+  @override
+  String get healthConflict => 'هل احتُسب هذا التمرين من قبل؟';
+
+  @override
+  String get healthConflictHint =>
+      'إذا كان هذا تمرينًا آخر، فاحتسبه بشكل منفصل. سيبقى إدخالك والمؤقت دون تغيير.';
+
+  @override
+  String get healthManual => 'إدخال يدوي';
+
+  @override
+  String get healthReplace => 'استبدال التمرين المتداخل؟';
+
+  @override
+  String get healthReplaceHint => 'سيُحتسب التمرين المحدد فقط ضمن المجموع.';
+
+  @override
+  String get healthShowSport => 'إظهار «التمارين» في «يومي»';
+
+  @override
+  String get healthClear => 'مسح اختيارات التمارين';
+
+  @override
+  String get healthClearHint =>
+      'هل تريد إزالة جميع الاختيارات المحفوظة لهذه اليوميات على جهاز iPhone هذا؟ ستبقى سجلات تطبيق «صحتي» والإدخالات اليدوية دون تغيير.';
+
+  @override
+  String get healthMissing =>
+      'بعض التمارين المؤكدة غير متاحة. تحقق من السجلات والأذونات في تطبيق «صحتي».';
+
+  @override
+  String get healthClearDay => 'مسح اختيارات هذا اليوم';
+
+  @override
+  String get healthClearDayHint =>
+      'هل تريد مسح اختيارات التمارين لهذا اليوم على جهاز iPhone هذا؟ ستبقى الإدخالات اليدوية وبيانات تطبيق «صحتي» دون تغيير.';
+
+  @override
+  String get healthWorkoutHint =>
+      'تظهر التمارين المؤكدة فقط ضمن «التمارين» على جهاز iPhone هذا. لا تُرسل بياناتك الصحية إلى الخادم أبدًا.';
+
+  @override
+  String get healthFrom => 'من تطبيق «صحتي» من Apple';
+
+  @override
+  String get healthReview => 'مراجعة التمارين';
+
+  @override
+  String get healthNight => 'النوم الليلي';
+
+  @override
+  String get healthNap => 'قيلولة';
+
+  @override
+  String get healthReviewSleep => 'مراجعة النوم';
+
+  @override
+  String get healthSleepHint =>
+      'لا تظهر في «النوم» على جهاز iPhone هذا إلا السجلات المؤكدة. تبقى بياناتك على الجهاز.';
+
+  @override
+  String get healthSleepManual =>
+      'لديك إدخال يدوي بالفعل. يمكنك الاحتفاظ به أو عرض بيانات النوم من «صحتي» بشكل منفصل. لن تُحسب المدة مرتين.';
+
+  @override
+  String get healthSleepSeparate => 'عرض بشكل منفصل';
+
+  @override
+  String get healthSleepOverlap => 'اختر مصدرًا واحدًا لكل فترة نوم.';
+
+  @override
+  String get healthSleepReplace =>
+      'هل تريد استبدال المصدر المحدد لفترة النوم هذه؟';
+
+  @override
+  String get healthShowSleep => 'إظهار «النوم» في «يومي»';
+
+  @override
+  String get healthSleepMissing =>
+      'بعض سجلات النوم غير متاحة. تحقق من السجلات والأذونات في تطبيق «صحتي».';
+
+  @override
+  String get healthClearSleep => 'مسح اختيارات النوم';
+
+  @override
+  String get healthClearSleepDay => 'مسح اختيارات النوم لهذا اليوم';
+
+  @override
+  String get healthClearSleepHint =>
+      'هل تريد مسح اختيارات النوم لهذه اليوميات على جهاز iPhone هذا؟ ستبقى الإدخالات اليدوية وبيانات تطبيق «صحتي» دون تغيير.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'هل تريد مسح اختيارات النوم لهذا اليوم؟ ستبقى الإدخالات اليدوية وبيانات تطبيق «صحتي» دون تغيير.';
+
+  @override
+  String get healthAsNap => 'تحديد كقيلولة';
+
+  @override
+  String get healthAsNight => 'تحديد كنوم ليلي';
 }

@@ -3953,4 +3953,257 @@ class StringsTr extends Strings {
   @override
   String get workScheduleConfirm =>
       'Programı değiştirdiğinde bazı tekrarlar, zamanlayıcıları ve alt görevleriyle birlikte silinecek. Değişiklikler kaydedilsin mi?';
+
+  @override
+  String get healthIntegrations => 'Entegrasyonlar';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Antrenmanlar';
+
+  @override
+  String get healthHint =>
+      'Seçtiğin verileri bu iPhone’da önizle. Denoti bu verileri günlüğüne kaydetmez veya sunucuya göndermez.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Sağlık’ta profilini aç ve Uygulamalar ve Servisler → Connect’e git. Uyku ve antrenman verilerinin kaydedilmesine izin ver. Saatini eşzamanlarken Garmin Connect’i açık tut. Denoti’de seçtiğin verilerin okunmasına izin ver.';
+
+  @override
+  String get healthSourceReview =>
+      'Denoti’ye dön. Açık önizleme otomatik olarak güncellenir. Aynı antrenman iki kaynakta görünüyorsa yalnızca bir kez ekle.';
+
+  @override
+  String get healthSources => 'Veri kaynakları';
+
+  @override
+  String get healthSourceSetup => 'Uygulamalar nasıl bağlanır?';
+
+  @override
+  String get healthStravaGuide =>
+      'Strava’da Sen → Ayarlar → Uygulamaları ve cihazları yönet → Health yolunu izle. Önce “+” simgesine, ardından “Connect” seçeneğine dokun. Antrenmanların kaydedilmesine izin ver ve “Send to Health” seçeneğini aç.';
+
+  @override
+  String get healthPolarGuide =>
+      'Polar Flow’da Daha fazla → Genel ayarlar bölümüne git ve Apple Health’i aç. Uyku ve antrenman verilerinin kaydedilmesine izin ver. Veri görünmüyorsa “Şimdi eşzamanla” seçeneğine dokun.';
+
+  @override
+  String get healthOuraGuide =>
+      'Oura menüsünde Ayarlar → Veri paylaşımı → Apple Health yolunu izle ve “Connect to Health” seçeneğini aç. Antrenmanların ve uyku evreleri dâhil uyku verilerinin kaydedilmesine izin ver. Gen3 ve daha yeni modeller için etkin bir Oura üyeliği gerekir.';
+
+  @override
+  String get healthSleepStages => 'Uyku evreleri';
+
+  @override
+  String get healthSleepCore => 'Hafif uyku';
+
+  @override
+  String get healthSleepDeep => 'Derin uyku';
+
+  @override
+  String get healthSleepREM => 'REM uykusu';
+
+  @override
+  String get healthSleepUnspecified => 'Evre belirtilmemiş';
+
+  @override
+  String get healthAllSources => 'Tüm kaynaklar';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Farklı kaynaklar aynı antrenmanı kaydetmiş olabilir. Eklemek istediğin kaydı seç.';
+
+  @override
+  String get healthRead => 'Erişim iste ve önizle';
+
+  @override
+  String get healthUnavailable => 'Apple Sağlık bu aygıtta kullanılamıyor.';
+
+  @override
+  String get healthEmpty => 'Kullanılabilir kayıt yok';
+
+  @override
+  String get healthHelp =>
+      'Sağlık → Profil → Uygulamalar bölümünden Denoti’nin erişimini kontrol et. Verileri elle girmeye devam edebilirsin.';
+
+  @override
+  String get healthError => 'Veriler okunamadı. Yeniden dene.';
+
+  @override
+  String get healthCancelled => 'İstek iptal edildi.';
+
+  @override
+  String get healthSleepWindow =>
+      'Gece uykusu uyandığın güne kaydedilir. Gündüz uykusunu ayrı ekleyebilirsin.';
+
+  @override
+  String get healthOverlap =>
+      'Zamanları çakışan antrenmanlar toplama dahil edilmez.';
+
+  @override
+  String get healthRunning => 'Koşu';
+
+  @override
+  String get healthCycling => 'Bisiklet';
+
+  @override
+  String get healthSwimming => 'Yüzme';
+
+  @override
+  String get healthOtherWorkout => 'Diğer antrenman';
+
+  @override
+  String get healthTotal => 'Toplam';
+
+  @override
+  String get healthPreview => 'Önizle';
+
+  @override
+  String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Kuvvet antrenmanı';
+
+  @override
+  String get healthHiking => 'Doğa yürüyüşü';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Yüksek yoğunluklu aralıklı antrenman';
+
+  @override
+  String get healthElliptical => 'Eliptik bisiklet';
+
+  @override
+  String get healthRowing => 'Kürek';
+
+  @override
+  String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Güne ekle';
+
+  @override
+  String get healthSkip => 'Atla';
+
+  @override
+  String get healthAdded => 'Güne eklendi';
+
+  @override
+  String get healthSkipped => 'Atlandı';
+
+  @override
+  String get healthKeep => 'Elle girilen kaydı koru';
+
+  @override
+  String get healthSeparate => 'Ayrı say';
+
+  @override
+  String get healthConflict => 'Zaten sayıldı mı?';
+
+  @override
+  String get healthConflictHint =>
+      'Bu farklı bir antrenmansa ayrı sayın. Kaydınız ve zamanlayıcınız değişmez.';
+
+  @override
+  String get healthManual => 'Elle girilen kayıt';
+
+  @override
+  String get healthReplace => 'Zamanı çakışan antrenman değiştirilsin mi?';
+
+  @override
+  String get healthReplaceHint =>
+      'Yalnızca seçilen antrenman toplama dahil edilir.';
+
+  @override
+  String get healthShowSport => 'Günüm’de Egzersiz’i göster';
+
+  @override
+  String get healthClear => 'Antrenman seçimlerini temizle';
+
+  @override
+  String get healthClearHint =>
+      'Bu iPhone’da bu günlük için kaydedilen tüm seçimler silinsin mi? Sağlık kayıtları ve elle girilen kayıtlar değişmez.';
+
+  @override
+  String get healthMissing =>
+      'Onaylanan bazı antrenmanlara erişilemiyor. Sağlık uygulamasındaki kayıtlarını ve erişim izinlerini kontrol et.';
+
+  @override
+  String get healthClearDay => 'Seçili günün seçimlerini temizle';
+
+  @override
+  String get healthClearDayHint =>
+      'Bu iPhone’da seçili güne ait antrenman seçimleri temizlensin mi? Elle girilen kayıtlar ve Sağlık verileri değişmez.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Bu iPhone’da Egzersiz bölümünde yalnızca onaylanan antrenmanlar görünür. Sağlık verileriniz hiçbir zaman sunucuya gönderilmez.';
+
+  @override
+  String get healthFrom => 'Apple Sağlık’tan';
+
+  @override
+  String get healthReview => 'Antrenmanları gözden geçir';
+
+  @override
+  String get healthNight => 'Gece uykusu';
+
+  @override
+  String get healthNap => 'Gündüz uykusu';
+
+  @override
+  String get healthReviewSleep => 'Uykuyu gözden geçir';
+
+  @override
+  String get healthSleepHint =>
+      'Bu iPhone’da Uyku bölümünde yalnızca onayladığın kayıtlar görünür. Verilerin bu cihazda kalır.';
+
+  @override
+  String get healthSleepManual =>
+      'Elle girdiğin bir kayıt var. Bu kaydı koruyabilir veya Sağlık uygulamasındaki uyku verilerini ayrı gösterebilirsin. Süre iki kez sayılmaz.';
+
+  @override
+  String get healthSleepSeparate => 'Ayrı göster';
+
+  @override
+  String get healthSleepOverlap => 'Her uyku dönemi için tek bir kaynak seç.';
+
+  @override
+  String get healthSleepReplace =>
+      'Bu uyku dönemi için seçilen kaynak değiştirilsin mi?';
+
+  @override
+  String get healthShowSleep => 'Günüm’de Uyku’yu göster';
+
+  @override
+  String get healthSleepMissing =>
+      'Bazı uyku kayıtlarına erişilemiyor. Sağlık uygulamasındaki kayıtları ve erişim izinlerini kontrol et.';
+
+  @override
+  String get healthClearSleep => 'Uyku seçimlerini temizle';
+
+  @override
+  String get healthClearSleepDay => 'Seçili günün uyku seçimlerini temizle';
+
+  @override
+  String get healthClearSleepHint =>
+      'Bu iPhone’da bu günlüğün uyku seçimleri temizlensin mi? Elle girilen kayıtlar ve Sağlık verileri değişmez.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Seçili günün uyku seçimleri temizlensin mi? Elle girilen kayıtlar ve Sağlık verileri değişmez.';
+
+  @override
+  String get healthAsNap => 'Gündüz uykusu olarak işaretle';
+
+  @override
+  String get healthAsNight => 'Gece uykusu olarak işaretle';
 }

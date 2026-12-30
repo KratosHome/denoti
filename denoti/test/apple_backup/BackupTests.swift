@@ -233,6 +233,7 @@ struct BackupTests {
       exec("PRAGMA journal_mode=\(mode)")
       try expectFailure(.unavailable) { try selection.restore(password: passphrase, into: backup) }
       expect("(SELECT note FROM entries)='local'")
+      expect("(SELECT generation FROM local_journal_generation)='device-only-generation-marker'")
       expect("(SELECT id FROM sync_pending)=2")
       expect("(SELECT count(*) FROM sync_consent)=1")
       expect("(SELECT count(*) FROM attachment_bytes)=2")
@@ -244,6 +245,7 @@ struct BackupTests {
     exec("DROP TRIGGER reject_restore")
     try selection.restore(password: passphrase, into: backup)
     expect("(SELECT note FROM entries)='synthetic journal marker'")
+    expect("(SELECT count(*) FROM local_journal_generation)=0")
     expect("(SELECT id FROM notes)=14")
     expect("(SELECT count(*) FROM note_folders)=2")
     expect("(SELECT name FROM note_folders WHERE parent_id='root')='Project'")
@@ -315,6 +317,8 @@ struct BackupTests {
       PRAGMA page_size=8192;
       PRAGMA journal_mode=WAL;
       PRAGMA user_version=16;
+      CREATE TABLE local_journal_generation(id INTEGER PRIMARY KEY, generation TEXT NOT NULL);
+      INSERT INTO local_journal_generation VALUES (1, 'device-only-generation-marker');
       CREATE TABLE preferences(id INTEGER PRIMARY KEY, protection_required INTEGER);
       INSERT INTO preferences VALUES(1,1);
       CREATE TABLE sync_consent(id INTEGER PRIMARY KEY);
@@ -403,6 +407,7 @@ struct BackupTests {
     }
     precondition(archive.range(of: Data(passphrase.utf8)) == nil)
     precondition(restored.range(of: Data("pending write".utf8)) == nil)
+    precondition(restored.range(of: Data("device-only-generation-marker".utf8)) == nil)
     let values = try folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
     // macOS can report false inside temporary directories despite setting the Time Machine marker.
     let marker = getxattr(folder.path, "com.apple.metadata:com_apple_backup_excludeItem", nil, 0, 0, 0)

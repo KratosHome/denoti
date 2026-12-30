@@ -1,3 +1,4 @@
 "NSAlarmKitUsageDescription" = "Denoti menggunakan alarm untuk memberi tahu Anda pada waktu yang dipilih, meskipun layar terkunci.";
 "NSFaceIDUsageDescription" = "Denoti menggunakan Face ID untuk membuka kunci jurnal dan mengonfirmasi perubahan pengaturan keamanan.";
 "NSMicrophoneUsageDescription" = "Denoti perlu mikrofon untuk merekam catatan suara yang dilampirkan ke entri harianmu. Sinkronisasi audio memerlukan persetujuan terpisah.";
+"NSHealthShareUsageDescription" = "Denoti membaca data tidur atau latihan yang kamu pilih untuk menampilkan ringkasan harian. Catatan yang kamu konfirmasi hanya disertakan dalam statistik di iPhone ini.";

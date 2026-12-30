@@ -3980,4 +3980,259 @@ class StringsPl extends Strings {
   @override
   String get workScheduleConfirm =>
       'Zmiana harmonogramu usunie niektóre powtórzenia wraz z ich minutnikami i podzadaniami. Zapisać zmiany?';
+
+  @override
+  String get healthIntegrations => 'Integracje';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Treningi';
+
+  @override
+  String get healthHint =>
+      'Zobacz wybrane dane na tym iPhonie. Denoti nie zapisuje ich w dzienniku ani nie wysyła na serwer.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'W aplikacji Zdrowie otwórz profil → Aplikacje i usługi → Connect. Zezwól na zapisywanie snu i treningów. Podczas synchronizacji zegarka pozostaw aplikację Garmin Connect otwartą. W Denoti zezwól na odczyt wybranych danych.';
+
+  @override
+  String get healthSourceReview =>
+      'Wróć do Denoti. Otwarty podgląd odświeży się automatycznie. Jeśli ten sam trening pochodzi z dwóch źródeł, dodaj go tylko raz.';
+
+  @override
+  String get healthSources => 'Źródła danych';
+
+  @override
+  String get healthSourceSetup => 'Jak połączyć aplikacje';
+
+  @override
+  String get healthStravaGuide =>
+      'W aplikacji Strava wybierz „Ty” → „Ustawienia” → „Zarządzaj aplikacjami i urządzeniami” → Health. Stuknij „+” → „Connect”, zezwól na zapisywanie treningów i włącz „Send to Health”.';
+
+  @override
+  String get healthPolarGuide =>
+      'W Polar Flow wybierz „Więcej” → „Ustawienia ogólne” i włącz Apple Health. Zezwól na zapisywanie snu i treningów. Jeśli nie widzisz danych, stuknij „Synchronizuj teraz”.';
+
+  @override
+  String get healthOuraGuide =>
+      'W menu Oura wybierz „Ustawienia” → „Udostępnianie danych” → Apple Health i włącz „Connect to Health”. Zezwól na zapisywanie treningów oraz snu wraz z jego fazami. Modele Gen3 i nowsze wymagają aktywnego członkostwa Oura.';
+
+  @override
+  String get healthSleepStages => 'Fazy snu';
+
+  @override
+  String get healthSleepCore => 'Sen lekki';
+
+  @override
+  String get healthSleepDeep => 'Sen głęboki';
+
+  @override
+  String get healthSleepREM => 'Sen REM';
+
+  @override
+  String get healthSleepUnspecified => 'Faza nieokreślona';
+
+  @override
+  String get healthAllSources => 'Wszystkie źródła';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Różne źródła mogły zarejestrować ten sam trening. Wybierz wpis, który chcesz dodać.';
+
+  @override
+  String get healthRead => 'Poproś o dostęp i zobacz dane';
+
+  @override
+  String get healthUnavailable =>
+      'Aplikacja Zdrowie nie jest dostępna na tym urządzeniu.';
+
+  @override
+  String get healthEmpty => 'Brak dostępnych wpisów';
+
+  @override
+  String get healthHelp =>
+      'Sprawdź dostęp Denoti w Zdrowie → Profil → Aplikacje. Nadal możesz wpisywać dane ręcznie.';
+
+  @override
+  String get healthError => 'Nie udało się odczytać danych. Spróbuj ponownie.';
+
+  @override
+  String get healthCancelled => 'Prośba anulowana.';
+
+  @override
+  String get healthSleepWindow =>
+      'Sen nocny przypisujemy do dnia pobudki. Drzemki możesz dodawać osobno.';
+
+  @override
+  String get healthOverlap =>
+      'Treningi nakładające się w czasie są pomijane w sumie.';
+
+  @override
+  String get healthRunning => 'Bieganie';
+
+  @override
+  String get healthCycling => 'Jazda na rowerze';
+
+  @override
+  String get healthSwimming => 'Pływanie';
+
+  @override
+  String get healthOtherWorkout => 'Inny trening';
+
+  @override
+  String get healthTotal => 'Łącznie';
+
+  @override
+  String get healthPreview => 'Podgląd';
+
+  @override
+  String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Trening siłowy';
+
+  @override
+  String get healthHiking => 'Wędrówka';
+
+  @override
+  String get healthYoga => 'Joga';
+
+  @override
+  String get healthHiit => 'Interwały o wysokiej intensywności';
+
+  @override
+  String get healthElliptical => 'Orbitrek';
+
+  @override
+  String get healthRowing => 'Wioślarstwo';
+
+  @override
+  String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Dodaj do dnia';
+
+  @override
+  String get healthSkip => 'Pomiń';
+
+  @override
+  String get healthAdded => 'Dodano do dnia';
+
+  @override
+  String get healthSkipped => 'Pominięto';
+
+  @override
+  String get healthKeep => 'Zachowaj ręczny wpis';
+
+  @override
+  String get healthSeparate => 'Policz osobno';
+
+  @override
+  String get healthConflict => 'Już uwzględniono?';
+
+  @override
+  String get healthConflictHint =>
+      'Jeśli to inny trening, policz go osobno. Twój wpis i minutnik pozostaną bez zmian.';
+
+  @override
+  String get healthManual => 'Ręczny wpis';
+
+  @override
+  String get healthReplace => 'Zastąpić trening, który pokrywa się w czasie?';
+
+  @override
+  String get healthReplaceHint =>
+      'Do sumy zostanie wliczony tylko wybrany trening.';
+
+  @override
+  String get healthShowSport => 'Pokaż „Ćwiczenia” w sekcji „Mój dzień”';
+
+  @override
+  String get healthClear => 'Wyczyść wybory dotyczące treningów';
+
+  @override
+  String get healthClearHint =>
+      'Usunąć wszystkie wybory zapisane dla tego dziennika na tym iPhonie? Dane w aplikacji Zdrowie i ręczne wpisy pozostaną bez zmian.';
+
+  @override
+  String get healthMissing =>
+      'Niektóre potwierdzone treningi są niedostępne. Sprawdź wpisy i uprawnienia w aplikacji Zdrowie.';
+
+  @override
+  String get healthClearDay => 'Wyczyść wybór z tego dnia';
+
+  @override
+  String get healthClearDayHint =>
+      'Wyczyścić wybór treningów z tego dnia na tym iPhonie? Ręczne wpisy i dane w aplikacji Zdrowie pozostaną bez zmian.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Na tym iPhonie w sekcji „Ćwiczenia” pojawiają się tylko potwierdzone treningi. Twoje dane zdrowotne nigdy nie są wysyłane na serwer.';
+
+  @override
+  String get healthFrom => 'Z aplikacji Zdrowie Apple';
+
+  @override
+  String get healthReview => 'Przejrzyj treningi';
+
+  @override
+  String get healthNight => 'Sen nocny';
+
+  @override
+  String get healthNap => 'Drzemka';
+
+  @override
+  String get healthReviewSleep => 'Przejrzyj sen';
+
+  @override
+  String get healthSleepHint =>
+      'W sekcji „Sen” na tym iPhonie widać tylko potwierdzone wpisy. Dane pozostają na urządzeniu.';
+
+  @override
+  String get healthSleepManual =>
+      'Masz już ręczny wpis. Możesz go zachować lub osobno wyświetlić sen z aplikacji Zdrowie. Czas nie będzie liczony podwójnie.';
+
+  @override
+  String get healthSleepSeparate => 'Pokaż osobno';
+
+  @override
+  String get healthSleepOverlap =>
+      'Wybierz jedno źródło dla każdego okresu snu.';
+
+  @override
+  String get healthSleepReplace =>
+      'Zastąpić wybrane źródło dla tego okresu snu?';
+
+  @override
+  String get healthShowSleep => 'Pokaż „Sen” w sekcji „Mój dzień”';
+
+  @override
+  String get healthSleepMissing =>
+      'Niektóre wpisy o śnie są niedostępne. Sprawdź wpisy i uprawnienia w aplikacji Zdrowie.';
+
+  @override
+  String get healthClearSleep => 'Wyczyść wybór snu';
+
+  @override
+  String get healthClearSleepDay => 'Wyczyść wybór snu z tego dnia';
+
+  @override
+  String get healthClearSleepHint =>
+      'Wyczyścić wybór snu dla tego dziennika na tym iPhonie? Ręczne wpisy i dane w aplikacji Zdrowie pozostaną bez zmian.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Wyczyścić wybór snu z tego dnia? Ręczne wpisy i dane w aplikacji Zdrowie pozostaną bez zmian.';
+
+  @override
+  String get healthAsNap => 'Oznacz jako drzemkę';
+
+  @override
+  String get healthAsNight => 'Oznacz jako sen nocny';
 }

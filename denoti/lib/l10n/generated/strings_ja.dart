@@ -3810,4 +3810,251 @@ class StringsJa extends Strings {
   @override
   String get workScheduleConfirm =>
       'スケジュールを変更すると、一部の繰り返しとそれに関連するタイマーやサブタスクが削除されます。変更を保存しますか？';
+
+  @override
+  String get healthIntegrations => '連携';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'ワークアウト';
+
+  @override
+  String get healthHint =>
+      'このiPhoneで選択したデータをプレビューします。Denotiがデータを日記に保存したり、サーバーに送信したりすることはありません。';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      '「ヘルスケア」でプロフィール →「アプリとサービス」→ Connectを開き、睡眠とワークアウトの書き込みを許可します。Garmin Connectを開いたまま時計を同期してください。Denotiで選択したデータの読み取りを許可します。';
+
+  @override
+  String get healthSourceReview =>
+      'Denotiに戻ると、開いているプレビューが自動で更新されます。2つのソースに同じワークアウトがある場合は、片方だけを追加してください。';
+
+  @override
+  String get healthSources => 'データソース';
+
+  @override
+  String get healthSourceSetup => 'アプリの連携方法';
+
+  @override
+  String get healthStravaGuide =>
+      'Stravaで「あなた」→「設定」→「アプリとデバイスの管理」→「Health」を開きます。「+」→「Connect」をタップし、ワークアウトの書き込みを許可して「Send to Health」をオンにします。';
+
+  @override
+  String get healthPolarGuide =>
+      'Polar Flowで「その他」→「一般設定」を開き、Apple Healthをオンにします。睡眠とワークアウトの書き込みを許可します。データが表示されない場合は「今すぐ同期」をタップしてください。';
+
+  @override
+  String get healthOuraGuide =>
+      'Ouraのメニューから「設定」→「データ共有」→「Apple Health」を開き、「Connect to Health」をオンにします。睡眠ステージを含む睡眠データとワークアウトの書き込みを許可してください。Gen3以降は有効なOuraメンバーシップが必要です。';
+
+  @override
+  String get healthSleepStages => '睡眠ステージ';
+
+  @override
+  String get healthSleepCore => '浅い睡眠';
+
+  @override
+  String get healthSleepDeep => '深い睡眠';
+
+  @override
+  String get healthSleepREM => 'レム睡眠';
+
+  @override
+  String get healthSleepUnspecified => 'ステージ未指定';
+
+  @override
+  String get healthAllSources => 'すべてのソース';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      '複数のソースに同じワークアウトが記録されている可能性があります。追加する記録を選んでください。';
+
+  @override
+  String get healthRead => 'アクセスをリクエストしてプレビュー';
+
+  @override
+  String get healthUnavailable => 'このデバイスではAppleのヘルスケアを利用できません。';
+
+  @override
+  String get healthEmpty => '表示できる記録がありません';
+
+  @override
+  String get healthHelp =>
+      'ヘルスケア → プロフィール → アプリでDenotiのアクセス権を確認してください。手動でも引き続き入力できます。';
+
+  @override
+  String get healthError => 'データを読み取れませんでした。もう一度お試しください。';
+
+  @override
+  String get healthCancelled => 'リクエストがキャンセルされました。';
+
+  @override
+  String get healthSleepWindow => '夜の睡眠は目覚めた日に記録されます。昼寝は別に追加できます。';
+
+  @override
+  String get healthOverlap => '時間帯が重なるワークアウトは合計に含まれません。';
+
+  @override
+  String get healthRunning => 'ランニング';
+
+  @override
+  String get healthCycling => 'サイクリング';
+
+  @override
+  String get healthSwimming => '水泳';
+
+  @override
+  String get healthOtherWorkout => 'その他のワークアウト';
+
+  @override
+  String get healthTotal => '合計';
+
+  @override
+  String get healthPreview => 'プレビュー';
+
+  @override
+  String get healthKm => 'km';
+
+  @override
+  String get healthStrength => '筋力トレーニング';
+
+  @override
+  String get healthHiking => 'ハイキング';
+
+  @override
+  String get healthYoga => 'ヨガ';
+
+  @override
+  String get healthHiit => '高強度インターバルトレーニング';
+
+  @override
+  String get healthElliptical => 'エリプティカル';
+
+  @override
+  String get healthRowing => 'ローイング';
+
+  @override
+  String get healthPilates => 'ピラティス';
+
+  @override
+  String get healthAdd => 'この日に追加';
+
+  @override
+  String get healthSkip => 'スキップ';
+
+  @override
+  String get healthAdded => 'この日に追加済み';
+
+  @override
+  String get healthSkipped => 'スキップ済み';
+
+  @override
+  String get healthKeep => '手入力の記録を残す';
+
+  @override
+  String get healthSeparate => '別々に集計';
+
+  @override
+  String get healthConflict => 'すでに集計済みですか？';
+
+  @override
+  String get healthConflictHint => '別のワークアウトの場合は、別々に集計してください。記録とタイマーは変更されません。';
+
+  @override
+  String get healthManual => '手入力の記録';
+
+  @override
+  String get healthReplace => '時間が重なるワークアウトを置き換えますか？';
+
+  @override
+  String get healthReplaceHint => '選択したワークアウトのみが合計に含まれます。';
+
+  @override
+  String get healthShowSport => '「マイデイ」に「運動」を表示';
+
+  @override
+  String get healthClear => 'ワークアウトの選択をクリア';
+
+  @override
+  String get healthClearHint =>
+      'このiPhoneに保存されたこの日記の選択内容をすべて消去しますか？ヘルスケアの記録と手入力の記録は変更されません。';
+
+  @override
+  String get healthMissing =>
+      '確認済みのワークアウトの一部を利用できません。「ヘルスケア」で記録とアクセス権を確認してください。';
+
+  @override
+  String get healthClearDay => 'この日の選択をクリア';
+
+  @override
+  String get healthClearDayHint =>
+      'このiPhoneでこの日のワークアウトの選択をクリアしますか？手入力の記録と「ヘルスケア」のデータは変更されません。';
+
+  @override
+  String get healthWorkoutHint =>
+      'このiPhoneの「運動」には確認済みのワークアウトのみが表示されます。ヘルスケアデータがサーバーに送信されることはありません。';
+
+  @override
+  String get healthFrom => 'Appleの「ヘルスケア」から';
+
+  @override
+  String get healthReview => 'ワークアウトを確認';
+
+  @override
+  String get healthNight => '夜の睡眠';
+
+  @override
+  String get healthNap => '昼寝';
+
+  @override
+  String get healthReviewSleep => '睡眠を確認';
+
+  @override
+  String get healthSleepHint =>
+      'このiPhoneの「睡眠」には確認済みの記録だけが表示されます。データはこのデバイス内に保存されます。';
+
+  @override
+  String get healthSleepManual =>
+      '手入力の記録があります。そのまま残すか、「ヘルスケア」の睡眠を別に表示できます。時間は重複して集計されません。';
+
+  @override
+  String get healthSleepSeparate => '別に表示';
+
+  @override
+  String get healthSleepOverlap => '睡眠時間帯ごとにデータソースを1つ選んでください。';
+
+  @override
+  String get healthSleepReplace => 'この睡眠時間帯のデータソースを変更しますか？';
+
+  @override
+  String get healthShowSleep => '「私の一日」に「睡眠」を表示';
+
+  @override
+  String get healthSleepMissing => '一部の睡眠記録を利用できません。「ヘルスケア」で記録とアクセス権を確認してください。';
+
+  @override
+  String get healthClearSleep => '睡眠の選択をクリア';
+
+  @override
+  String get healthClearSleepDay => 'この日の睡眠の選択をクリア';
+
+  @override
+  String get healthClearSleepHint =>
+      'このiPhoneでこの日記の睡眠の選択をクリアしますか？手入力の記録と「ヘルスケア」のデータは変更されません。';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'この日の睡眠の選択をクリアしますか？手入力の記録と「ヘルスケア」のデータは変更されません。';
+
+  @override
+  String get healthAsNap => '昼寝として記録';
+
+  @override
+  String get healthAsNight => '夜の睡眠として記録';
 }

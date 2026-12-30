@@ -1,7 +1,18 @@
-import 'package:intl/intl.dart' show NumberFormat;
+import 'dart:async' show TimeoutException, Timer, unawaited;
+
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/services.dart'
+    show MissingPluginException, PlatformException;
+import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
+import '../health/health_access.dart';
+import '../health/health_journals.dart';
+import '../health/sleep_import.dart';
+import '../health/sleep_journal.dart';
+import '../health/workout_import.dart';
+import '../health/workout_journal.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'tabs.dart';
@@ -10,6 +21,7 @@ import 'account_page.dart';
 import 'analytics_settings.dart';
 import 'area_settings.dart';
 import 'area_card.dart' show JournalCard;
+import 'journal_clock.dart';
 import 'languages.dart';
 import 'native_services.dart';
 import 'plans_page.dart';
@@ -20,6 +32,12 @@ import 'storage_page.dart';
 import 'sync_status.dart';
 import 'timer_activity.dart';
 import 'tracker_settings.dart';
+
+part 'health_settings.dart';
+part 'health_sources.dart';
+part 'health_day.dart';
+part 'sleep_review.dart';
+part 'sport_workouts.dart';
 
 TextStyle _rowTitle(BuildContext context) => TextStyle(
   fontSize: 16,
@@ -299,6 +317,26 @@ class _SettingsPageState extends State<SettingsPage> {
                     );
                   },
                 ),
+                if (hasAppleServices &&
+                    defaultTargetPlatform == TargetPlatform.iOS)
+                  _Group(
+                    title: s.healthIntegrations,
+                    rows: [
+                      _Row(
+                        key: const ValueKey('settings-health'),
+                        icon: Icons.favorite_outline_rounded,
+                        color: context.palette.pink,
+                        title: s.healthTitle,
+                        detail: Text('${s.sleep} · ${s.healthWorkouts}'),
+                        onTap: () => _openHealth(
+                          context,
+                          widget.store,
+                          widget.account,
+                          widget.onAreasChanged,
+                        ),
+                      ),
+                    ],
+                  ),
                 _Group(
                   title: s.settingsData,
                   rows: [

@@ -9,6 +9,8 @@ import '../app_time/app_time_access.dart';
 import '../app_time/desktop_usage.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
+import '../health/health_access.dart' show HealthType;
+import '../health/health_journals.dart';
 import '../l10n/generated/strings.dart';
 import '../welcome_page.dart';
 import 'account_page.dart';
@@ -80,6 +82,14 @@ class _JournalShellState extends State<JournalShell>
   );
   ProtectionController? _protection;
   bool get _blocked => _protection?.blocked ?? true;
+  HealthJournals? _statsJournals() {
+    final account = _account;
+    if (!mounted || _blocked || account == null || tab != _Tab.stats) {
+      return null;
+    }
+    return healthJournalsFor(widget.store, account);
+  }
+
   ModalRoute<dynamic>? _route;
   bool get _supportsTaps =>
       hasAppleServices ||
@@ -224,6 +234,7 @@ class _JournalShellState extends State<JournalShell>
         _canRun && !_blocked && syncEditors(widget.store).value == 0;
     if (_canDeliver == allowed) return;
     _canDeliver = allowed;
+    final firstAccount = _account == null;
     final account = _account ??= _createAccount();
     if (allowed) {
       account.resume(widget.store);
@@ -231,10 +242,18 @@ class _JournalShellState extends State<JournalShell>
     } else {
       account.pause();
     }
+    if (firstAccount &&
+        hasAppleServices &&
+        defaultTargetPlatform == TargetPlatform.iOS) {
+      setState(() {});
+    }
   }
 
   void _accountChanged() {
-    if (mounted && (tab == _Tab.apps || tab == _Tab.plans)) setState(() {});
+    if (mounted &&
+        (tab == _Tab.apps || tab == _Tab.plans || tab == _Tab.stats)) {
+      setState(() {});
+    }
     _scheduleRules();
   }
 
@@ -588,6 +607,25 @@ class _JournalShellState extends State<JournalShell>
                 children: [
                   DayPage(
                     store: store,
+                    healthRecords:
+                        tab == _Tab.day &&
+                            current &&
+                            !_blocked &&
+                            account != null &&
+                            hasAppleServices &&
+                            defaultTargetPlatform == TargetPlatform.iOS
+                        ? (area, readEntry) => HealthDay(
+                            key: ValueKey((store, selected, area)),
+                            type: area == 'sleep'
+                                ? HealthType.sleep
+                                : HealthType.workouts,
+                            day: selected,
+                            store: store,
+                            account: account,
+                            readEntry: readEntry,
+                            onAreasChanged: _areasChanged,
+                          )
+                        : null,
                     active: tab == _Tab.day,
                     keyboardVisible: keyboard,
                     scrollController: _dayScroll,
@@ -630,6 +668,11 @@ class _JournalShellState extends State<JournalShell>
                   if (_visited.contains(_Tab.stats))
                     StatsPage(
                       active: tab == _Tab.stats,
+                      health:
+                          hasAppleServices &&
+                              defaultTargetPlatform == TargetPlatform.iOS
+                          ? _statsJournals
+                          : null,
                       showCalendar: showCalendar,
                       onViewChanged: (calendar) =>
                           setState(() => showCalendar = calendar),

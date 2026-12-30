@@ -60,6 +60,57 @@ void main() {
     addTearDown(store.close);
   });
 
+  test(
+    'Local durations respect civil dates, visibility and export boundaries',
+    () {
+      store
+        ..restoreArea('sleep')
+        ..saveDay(monday, empty, {
+          'sleep': const AreaEntry(scale: AreaScale.faces, duration: 6),
+          'sport': sport,
+        });
+      StatsSnapshot snapshot({
+        bool export = false,
+        Set<String> ids = const {},
+      }) => store.statsSnapshot(
+        monday,
+        day(6),
+        areaIds: ids,
+        compare: true,
+        forExport: export,
+        healthSleep: {
+          day(-1): const Duration(hours: 7),
+          monday: const Duration(hours: 7, minutes: 40),
+        },
+        healthSport: {
+          monday: const Duration(minutes: 60),
+          day(6): const Duration(minutes: 15),
+          day(7): const Duration(minutes: 1),
+        },
+        healthWalks: {monday: const Duration(minutes: 20)},
+      );
+      final local = snapshot();
+      expect(local.totals.activity, 105);
+      expect(local.totals.walks, 1);
+      expect(local.totals.sleep, closeTo(7 + 40 / 60, 0.00001));
+      expect(local.totals.sleepDays, 1);
+      expect(local.totals.activeDays, 2);
+      expect(local.days[day(6)]!.entries, 0);
+      expect(local.days[day(6)]!.rating, isNull);
+      expect(local.byArea['sport']!.activity, 105);
+      expect(local.previous!.totals.sleep, 7);
+      expect(snapshot(ids: {'sport'}).totals.sleep, isNull);
+      expect(snapshot(ids: {'sleep'}).totals.activity, isNull);
+      final external = snapshot(export: true);
+      expect(external.totals.sleep, 6);
+      expect(external.totals.activity, 30);
+      expect(external.totals.activeDays, 1);
+      expect(external.previous!.totals.sleep, isNull);
+      expect(external.days.containsKey(day(6)), isFalse);
+      expect(store.readBetween(day(6), day(6)), isEmpty);
+    },
+  );
+
   test('Civil day boundaries, sparse history, zeroes and area filters', () {
     store
       ..saveDay(day(-1), (mood: 2, note: ''), {'work': work})

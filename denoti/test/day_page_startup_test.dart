@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/day_page.dart';
+import 'package:denoti/health/health_access.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/notes_page.dart' show AreaNotesButton;
@@ -159,8 +160,18 @@ void main() {
         addTearDown(() => dir.deleteSync(recursive: true));
         store = JournalStore.open(dir)
           ..markStarted()
+          ..localJournalGeneration(create: true)
           ..setLanguage('uk');
         addTearDown(store.close);
+        final messenger = t.binding.defaultBinaryMessenger;
+        var reads = 0;
+        messenger.setMockMethodCallHandler(HealthAccess.channel, (call) async {
+          if (call.method == 'readWorkoutChoices') reads++;
+          return <String, String>{};
+        });
+        addTearDown(
+          () => messenger.setMockMethodCallHandler(HealthAccess.channel, null),
+        );
         final now = DateTime.now();
         final plan = store.addPlan(
           PlanDraft(title: 'Рух', start: now, minutes: 540, areaId: 'sport'),
@@ -194,6 +205,8 @@ void main() {
         );
         // A caught SQLITE_BUSY still blocks for the store's 1500 ms timeout.
         expect(frame.elapsed, lessThan(const Duration(seconds: 1)));
+        expect(reads, 0);
+        expect(_key('sport-health-retry'), findsNothing);
         expect(_key('area-sport-expand'), findsOneWidget);
         expect(_key('area-task-$plan'), findsOneWidget);
         expect(find.text('Розминка'), findsOneWidget);
@@ -206,6 +219,10 @@ void main() {
         await t.pump();
         expect(find.text('Планка'), findsOneWidget);
         expect(find.text('Розминка'), findsNothing);
+        if (closed) await t.pumpWidget(const SizedBox.shrink());
+        await t.pump(const Duration(milliseconds: 100));
+        expect(reads, closed ? 0 : 1);
+        expect(_key('sport-health-retry'), findsNothing);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );

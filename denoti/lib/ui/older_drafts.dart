@@ -139,7 +139,7 @@ class _DraftContent extends StatelessWidget {
                   s,
                   number,
                   area,
-                  value,
+                  _AreaRecord(area.id, value),
                   compact: false,
                   full: true,
                 ),

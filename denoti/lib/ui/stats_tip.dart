@@ -37,7 +37,7 @@ class _WeekInsight extends StatelessWidget {
   final ValueChanged<DateTime> onDay, onEdit;
   final ValueChanged<int?>? onWalkPlan;
 
-  Future<void> _details(BuildContext context, _WalkMood mood) async {
+  Future<void> _details(BuildContext context) async {
     WeeklyGoal? goal;
     bool enabled;
     try {
@@ -56,19 +56,21 @@ class _WeekInsight extends StatelessWidget {
     final edit = await Navigator.push<DateTime>(
       context,
       MaterialPageRoute(
-        builder: (page) => _TipPage(
-          data: data,
-          first: first,
-          today: today,
-          mood: mood,
-          goal: goal,
-          enabled: enabled,
-          onPlan: onWalkPlan == null
-              ? null
-              : () {
-                  Navigator.pop(page);
-                  onWalkPlan!(goal?.id);
-                },
+        builder: (page) => data.live(
+          (_) => _TipPage(
+            data: data,
+            first: first,
+            today: today,
+            mood: _WalkMood(data),
+            goal: goal,
+            enabled: enabled,
+            onPlan: onWalkPlan == null
+                ? null
+                : () {
+                    Navigator.pop(page);
+                    onWalkPlan!(goal?.id);
+                  },
+          ),
         ),
       ),
     );
@@ -124,7 +126,7 @@ class _WeekInsight extends StatelessWidget {
           InkWell(
             key: const ValueKey('stats-tip'),
             borderRadius: BorderRadius.circular(12),
-            onTap: () => _details(context, mood),
+            onTap: () => _details(context),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(

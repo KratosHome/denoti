@@ -3957,4 +3957,258 @@ class StringsUk extends Strings {
   @override
   String get workScheduleConfirm =>
       'Після зміни розкладу частина повторів зникне разом із таймерами й підзадачами. Зберегти зміни?';
+
+  @override
+  String get healthIntegrations => 'Інтеграції';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Тренування';
+
+  @override
+  String get healthHint =>
+      'Переглянь вибрані дані на цьому iPhone. Denoti не зберігає їх у щоденнику й не надсилає на сервер.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'У «Здоров’ї» відкрий профіль → «Програми та служби» → Connect. Дозволь запис сну й тренувань. Під час синхронізації годинника тримай Garmin Connect відкритим. У Denoti дозволь читання вибраних даних.';
+
+  @override
+  String get healthSourceReview =>
+      'Повернися до Denoti. Відкритий список оновиться автоматично. Якщо одне тренування є у двох джерелах, додай його лише раз.';
+
+  @override
+  String get healthSources => 'Джерела даних';
+
+  @override
+  String get healthSourceSetup => 'Як підключити застосунки';
+
+  @override
+  String get healthStravaGuide =>
+      'У Strava відкрий «Ви» → налаштування → «Керування застосунками та пристроями» → Health. Натисни «+» → «Connect», дозволь запис тренувань і ввімкни «Send to Health».';
+
+  @override
+  String get healthPolarGuide =>
+      'У Polar Flow відкрий «Більше» → «Загальні налаштування» й увімкни Apple Health. Дозволь запис сну й тренувань. Якщо даних немає, натисни «Синхронізувати зараз».';
+
+  @override
+  String get healthOuraGuide =>
+      'У меню Oura відкрий «Налаштування» → «Обмін даними» → Apple Health і ввімкни «Connect to Health». Дозволь запис сну з фазами й тренувань. Для Gen3 і новіших моделей потрібна активна підписка Oura.';
+
+  @override
+  String get healthSleepStages => 'Фази сну';
+
+  @override
+  String get healthSleepCore => 'Легкий сон';
+
+  @override
+  String get healthSleepDeep => 'Глибокий сон';
+
+  @override
+  String get healthSleepREM => 'REM-сон';
+
+  @override
+  String get healthSleepUnspecified => 'Без уточнення фази';
+
+  @override
+  String get healthAllSources => 'Усі джерела';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Різні джерела могли записати одне тренування. Вибери запис, який хочеш додати.';
+
+  @override
+  String get healthRead => 'Запитати доступ і переглянути';
+
+  @override
+  String get healthUnavailable => 'Apple Health недоступний на цьому пристрої.';
+
+  @override
+  String get healthEmpty => 'Немає доступних записів';
+
+  @override
+  String get healthHelp =>
+      'Перевір доступ Denoti у «Здоров’я» → профіль → «Програми». Дані й далі можна вводити вручну.';
+
+  @override
+  String get healthError => 'Не вдалося прочитати дані. Спробуй ще раз.';
+
+  @override
+  String get healthCancelled => 'Запит скасовано.';
+
+  @override
+  String get healthSleepWindow =>
+      'Нічний сон враховуємо за датою пробудження. Денний сон можна додати окремо.';
+
+  @override
+  String get healthOverlap =>
+      'Тренування, що перетинаються в часі, не враховано в підсумку.';
+
+  @override
+  String get healthRunning => 'Біг';
+
+  @override
+  String get healthCycling => 'Велоспорт';
+
+  @override
+  String get healthSwimming => 'Плавання';
+
+  @override
+  String get healthOtherWorkout => 'Інше тренування';
+
+  @override
+  String get healthTotal => 'Разом';
+
+  @override
+  String get healthPreview => 'Переглянути';
+
+  @override
+  String get healthKm => 'км';
+
+  @override
+  String get healthStrength => 'Силове тренування';
+
+  @override
+  String get healthHiking => 'Піший похід';
+
+  @override
+  String get healthYoga => 'Йога';
+
+  @override
+  String get healthHiit => 'Високоінтенсивні інтервали';
+
+  @override
+  String get healthElliptical => 'Еліптичний тренажер';
+
+  @override
+  String get healthRowing => 'Веслування';
+
+  @override
+  String get healthPilates => 'Пілатес';
+
+  @override
+  String get healthAdd => 'Додати до дня';
+
+  @override
+  String get healthSkip => 'Пропустити';
+
+  @override
+  String get healthAdded => 'Додано до дня';
+
+  @override
+  String get healthSkipped => 'Пропущено';
+
+  @override
+  String get healthKeep => 'Залишити ручний запис';
+
+  @override
+  String get healthSeparate => 'Врахувати окремо';
+
+  @override
+  String get healthConflict => 'Уже враховано?';
+
+  @override
+  String get healthConflictHint =>
+      'Якщо це інше тренування, врахуй його окремо. Запис і таймер залишаться без змін.';
+
+  @override
+  String get healthManual => 'Ручний запис';
+
+  @override
+  String get healthReplace => 'Замінити тренування, що збігається в часі?';
+
+  @override
+  String get healthReplaceHint =>
+      'У підсумку буде враховано лише вибране тренування.';
+
+  @override
+  String get healthShowSport => 'Показати «Спорт» у розділі «Мій день»';
+
+  @override
+  String get healthClear => 'Скинути вибір тренувань';
+
+  @override
+  String get healthClearHint =>
+      'Скинути всі рішення, збережені для цього щоденника на цьому iPhone? Дані програми «Здоров’я» та ручні записи залишаться без змін.';
+
+  @override
+  String get healthMissing =>
+      'Деякі підтверджені тренування недоступні. Перевір записи та доступ у «Здоров’ї».';
+
+  @override
+  String get healthClearDay => 'Скинути вибір за цей день';
+
+  @override
+  String get healthClearDayHint =>
+      'Скинути вибір тренувань за цей день на цьому iPhone? Ручні записи й дані в «Здоров’ї» залишаться без змін.';
+
+  @override
+  String get healthWorkoutHint =>
+      'У «Спорті» на цьому iPhone з’являться лише підтверджені тренування. Denoti не надсилає дані про здоров’я на сервер.';
+
+  @override
+  String get healthFrom => 'З Apple Health';
+
+  @override
+  String get healthReview => 'Переглянути тренування';
+
+  @override
+  String get healthNight => 'Нічний сон';
+
+  @override
+  String get healthNap => 'Денний сон';
+
+  @override
+  String get healthReviewSleep => 'Переглянути сон';
+
+  @override
+  String get healthSleepHint =>
+      'У «Сні» на цьому iPhone з’являться лише підтверджені записи. Дані залишаються на пристрої.';
+
+  @override
+  String get healthSleepManual =>
+      'Уже є ручний запис. Можна залишити його або показати сон з Apple Health окремо. Час не додається двічі.';
+
+  @override
+  String get healthSleepSeparate => 'Показати окремо';
+
+  @override
+  String get healthSleepOverlap =>
+      'Для одного періоду сну вибери одне джерело.';
+
+  @override
+  String get healthSleepReplace =>
+      'Замінити вибране джерело для цього періоду сну?';
+
+  @override
+  String get healthShowSleep => 'Показати «Сон» у розділі «Мій день»';
+
+  @override
+  String get healthSleepMissing =>
+      'Деякі записи сну недоступні. Перевір записи та доступ у «Здоров’ї».';
+
+  @override
+  String get healthClearSleep => 'Скинути вибір сну';
+
+  @override
+  String get healthClearSleepDay => 'Скинути вибір сну за цей день';
+
+  @override
+  String get healthClearSleepHint =>
+      'Скинути вибір сну для цього щоденника на цьому iPhone? Ручні записи й дані в «Здоров’ї» залишаться без змін.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Скинути вибір сну за цей день? Ручні записи й дані в «Здоров’ї» залишаться без змін.';
+
+  @override
+  String get healthAsNap => 'Позначити як денний сон';
+
+  @override
+  String get healthAsNight => 'Позначити як нічний сон';
 }

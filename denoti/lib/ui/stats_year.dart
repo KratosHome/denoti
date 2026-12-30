@@ -35,6 +35,8 @@ class _YearOverview extends StatelessWidget {
     ) {
       final entry = data.entries[day];
       if (entry == null) {
+        // A local measurement opens its month but never advances a diary streak.
+        if (data.hasDay(day)) months[day.month - 1].entries++;
         streak = 0;
         continue;
       }

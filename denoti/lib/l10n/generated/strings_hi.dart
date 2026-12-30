@@ -3965,4 +3965,256 @@ class StringsHi extends Strings {
   @override
   String get workScheduleConfirm =>
       'शेड्यूल बदलने पर कुछ दोहराव और उनसे जुड़े टाइमर और उपकार्य मिट जाएँगे। बदलाव सहेजें?';
+
+  @override
+  String get healthIntegrations => 'इंटीग्रेशन';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'वर्कआउट';
+
+  @override
+  String get healthHint =>
+      'इस iPhone पर चुने हुए डेटा का प्रीव्यू देखें। Denoti इसे आपकी डायरी में सेव नहीं करेगा या किसी सर्वर पर नहीं भेजेगा।';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Health में प्रोफ़ाइल → ऐप्स और सेवाएँ → Connect खोलें। नींद और वर्कआउट का डेटा रिकॉर्ड करने की अनुमति दें। घड़ी सिंक करते समय Garmin Connect खुला रखें। Denoti में चुना हुआ डेटा पढ़ने की अनुमति दें।';
+
+  @override
+  String get healthSourceReview =>
+      'Denoti पर लौटें। खुला हुआ प्रीव्यू अपने आप अपडेट हो जाएगा। अगर दो स्रोतों में एक ही वर्कआउट दिखे, तो उसे सिर्फ़ एक बार जोड़ें।';
+
+  @override
+  String get healthSources => 'डेटा स्रोत';
+
+  @override
+  String get healthSourceSetup => 'ऐप्स कैसे कनेक्ट करें';
+
+  @override
+  String get healthStravaGuide =>
+      'Strava में आप → सेटिंग्स → ऐप्स और डिवाइस मैनेज करें → Health खोलें। पहले “+” और फिर “Connect” पर टैप करें। वर्कआउट रिकॉर्ड करने की अनुमति दें और “Send to Health” चालू करें।';
+
+  @override
+  String get healthPolarGuide =>
+      'Polar Flow में और → सामान्य सेटिंग्स खोलें और Apple Health चालू करें। नींद और वर्कआउट का डेटा रिकॉर्ड करने की अनुमति दें। अगर डेटा न दिखे, तो “अभी सिंक करें” पर टैप करें।';
+
+  @override
+  String get healthOuraGuide =>
+      'Oura के मेन्यू में सेटिंग्स → डेटा शेयर करना → Apple Health खोलें और “Connect to Health” चालू करें। वर्कआउट और नींद का डेटा रिकॉर्ड करने की अनुमति दें, जिसमें नींद के चरण भी शामिल हैं। Gen3 और उसके बाद के मॉडल के लिए सक्रिय Oura सदस्यता ज़रूरी है।';
+
+  @override
+  String get healthSleepStages => 'नींद के चरण';
+
+  @override
+  String get healthSleepCore => 'हल्की नींद';
+
+  @override
+  String get healthSleepDeep => 'गहरी नींद';
+
+  @override
+  String get healthSleepREM => 'REM नींद';
+
+  @override
+  String get healthSleepUnspecified => 'चरण दर्ज नहीं है';
+
+  @override
+  String get healthAllSources => 'सभी स्रोत';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'हो सकता है कि अलग-अलग स्रोतों ने एक ही वर्कआउट रिकॉर्ड किया हो। वह रिकॉर्ड चुनें जिसे आप जोड़ना चाहते हैं।';
+
+  @override
+  String get healthRead => 'ऐक्सेस माँगें और प्रीव्यू देखें';
+
+  @override
+  String get healthUnavailable => 'इस डिवाइस पर Apple Health उपलब्ध नहीं है।';
+
+  @override
+  String get healthEmpty => 'कोई रिकॉर्ड उपलब्ध नहीं है';
+
+  @override
+  String get healthHelp =>
+      'Health → प्रोफ़ाइल → ऐप्स में Denoti का ऐक्सेस जाँचें। आप अब भी डेटा मैन्युअल रूप से दर्ज कर सकते हैं।';
+
+  @override
+  String get healthError => 'डेटा पढ़ा नहीं जा सका। फिर से कोशिश करें।';
+
+  @override
+  String get healthCancelled => 'अनुरोध रद्द कर दिया गया।';
+
+  @override
+  String get healthSleepWindow =>
+      'रात की नींद उस दिन में गिनी जाती है जिस दिन आप जागते हैं। दिन की झपकी अलग से जोड़ सकते हैं।';
+
+  @override
+  String get healthOverlap =>
+      'जिन वर्कआउट का समय आपस में टकराता है, उन्हें कुल समय में नहीं गिना जाता।';
+
+  @override
+  String get healthRunning => 'दौड़ना';
+
+  @override
+  String get healthCycling => 'साइकिल चलाना';
+
+  @override
+  String get healthSwimming => 'तैरना';
+
+  @override
+  String get healthOtherWorkout => 'अन्य वर्कआउट';
+
+  @override
+  String get healthTotal => 'कुल';
+
+  @override
+  String get healthPreview => 'प्रीव्यू';
+
+  @override
+  String get healthKm => 'किमी';
+
+  @override
+  String get healthStrength => 'स्ट्रेंथ ट्रेनिंग';
+
+  @override
+  String get healthHiking => 'हाइकिंग';
+
+  @override
+  String get healthYoga => 'योग';
+
+  @override
+  String get healthHiit => 'उच्च तीव्रता वाली इंटरवल ट्रेनिंग';
+
+  @override
+  String get healthElliptical => 'एलिप्टिकल';
+
+  @override
+  String get healthRowing => 'रोइंग';
+
+  @override
+  String get healthPilates => 'पिलाटेस';
+
+  @override
+  String get healthAdd => 'दिन में जोड़ें';
+
+  @override
+  String get healthSkip => 'छोड़ें';
+
+  @override
+  String get healthAdded => 'दिन में जोड़ा गया';
+
+  @override
+  String get healthSkipped => 'छोड़ा गया';
+
+  @override
+  String get healthKeep => 'मैन्युअल एंट्री रखें';
+
+  @override
+  String get healthSeparate => 'अलग से गिनें';
+
+  @override
+  String get healthConflict => 'पहले ही गिना जा चुका है?';
+
+  @override
+  String get healthConflictHint =>
+      'अगर यह कोई दूसरा वर्कआउट है, तो इसे अलग से गिनें। आपकी एंट्री और टाइमर में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthManual => 'मैन्युअल एंट्री';
+
+  @override
+  String get healthReplace => 'एक ही समय पर दर्ज वर्कआउट को बदलें?';
+
+  @override
+  String get healthReplaceHint => 'कुल में सिर्फ़ चुना गया वर्कआउट गिना जाएगा।';
+
+  @override
+  String get healthShowSport => '‘मेरा दिन’ में ‘व्यायाम’ दिखाएँ';
+
+  @override
+  String get healthClear => 'वर्कआउट के चुनाव मिटाएँ';
+
+  @override
+  String get healthClearHint =>
+      'इस iPhone पर इस जर्नल के लिए सेव किए गए सभी चुनाव मिटाएँ? हेल्थ के रिकॉर्ड और मैन्युअल एंट्री में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthMissing =>
+      'कुछ पुष्टि किए गए वर्कआउट उपलब्ध नहीं हैं। Apple Health में अपने रिकॉर्ड और अनुमतियाँ जाँचें।';
+
+  @override
+  String get healthClearDay => 'इस दिन के चुनाव मिटाएँ';
+
+  @override
+  String get healthClearDayHint =>
+      'इस iPhone पर इस दिन के वर्कआउट के चुनाव मिटाएँ? मैन्युअल एंट्री और हेल्थ के डेटा में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthWorkoutHint =>
+      'इस iPhone पर ‘व्यायाम’ में सिर्फ़ वे वर्कआउट दिखते हैं जिनकी आपने पुष्टि की है। आपकी सेहत से जुड़ा डेटा कभी भी सर्वर पर नहीं भेजा जाता।';
+
+  @override
+  String get healthFrom => 'Apple Health से';
+
+  @override
+  String get healthReview => 'वर्कआउट की समीक्षा करें';
+
+  @override
+  String get healthNight => 'रात की नींद';
+
+  @override
+  String get healthNap => 'दिन की झपकी';
+
+  @override
+  String get healthReviewSleep => 'नींद के रिकॉर्ड देखें';
+
+  @override
+  String get healthSleepHint =>
+      'इस iPhone पर ‘नींद’ में सिर्फ़ पुष्टि किए गए रिकॉर्ड दिखते हैं। डेटा इसी डिवाइस पर रहता है।';
+
+  @override
+  String get healthSleepManual =>
+      'पहले से एक मैन्युअल एंट्री है। आप इसे रख सकते हैं या Apple Health की नींद अलग से देख सकते हैं। समय दो बार नहीं गिना जाएगा।';
+
+  @override
+  String get healthSleepSeparate => 'अलग से दिखाएँ';
+
+  @override
+  String get healthSleepOverlap => 'नींद की हर अवधि के लिए एक ही स्रोत चुनें।';
+
+  @override
+  String get healthSleepReplace =>
+      'नींद की इस अवधि के लिए चुना गया स्रोत बदलें?';
+
+  @override
+  String get healthShowSleep => '‘मेरा दिन’ में ‘नींद’ दिखाएँ';
+
+  @override
+  String get healthSleepMissing =>
+      'नींद के कुछ रिकॉर्ड उपलब्ध नहीं हैं। Apple Health में रिकॉर्ड और अनुमतियाँ जाँचें।';
+
+  @override
+  String get healthClearSleep => 'नींद के चुनाव मिटाएँ';
+
+  @override
+  String get healthClearSleepDay => 'इस दिन के लिए नींद के चुनाव मिटाएँ';
+
+  @override
+  String get healthClearSleepHint =>
+      'इस iPhone पर इस जर्नल के लिए नींद के चुनाव मिटाएँ? मैन्युअल एंट्री और हेल्थ के डेटा में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'इस दिन के लिए नींद के चुनाव मिटाएँ? मैन्युअल एंट्री और हेल्थ के डेटा में कोई बदलाव नहीं होगा।';
+
+  @override
+  String get healthAsNap => 'झपकी के रूप में चिह्नित करें';
+
+  @override
+  String get healthAsNight => 'रात की नींद के रूप में चिह्नित करें';
 }

@@ -3955,4 +3955,257 @@ class StringsEn extends Strings {
   @override
   String get workScheduleConfirm =>
       'Changing the schedule will remove some occurrences along with their timers and subtasks. Save changes?';
+
+  @override
+  String get healthIntegrations => 'Integrations';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Workouts';
+
+  @override
+  String get healthHint =>
+      'Preview the selected data on this iPhone. Denoti won’t save it to your journal or send it to a server.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'In Health, go to your profile → Apps and Services → Connect. Allow Connect to write sleep and workout data. Keep Garmin Connect open while you sync your watch. In Denoti, allow access to read the data you select.';
+
+  @override
+  String get healthSourceReview =>
+      'Return to Denoti. The open preview refreshes automatically. If two sources show the same workout, add it only once.';
+
+  @override
+  String get healthSources => 'Data sources';
+
+  @override
+  String get healthSourceSetup => 'How to connect apps';
+
+  @override
+  String get healthStravaGuide =>
+      'In Strava, go to You → Settings → Manage Apps and Devices → Health. Tap + → Connect, allow Strava to write workout data and turn on Send to Health.';
+
+  @override
+  String get healthPolarGuide =>
+      'In Polar Flow, go to More → General Settings and turn on Apple Health. Allow Polar Flow to write sleep and workout data. If no data appears, tap Sync Now.';
+
+  @override
+  String get healthOuraGuide =>
+      'In the Oura menu, go to Settings → Data Sharing → Apple Health and turn on Connect to Health. Allow Oura to write workouts and sleep data, including sleep stages. Gen3 and newer rings require an active Oura membership.';
+
+  @override
+  String get healthSleepStages => 'Sleep stages';
+
+  @override
+  String get healthSleepCore => 'Light sleep';
+
+  @override
+  String get healthSleepDeep => 'Deep sleep';
+
+  @override
+  String get healthSleepREM => 'REM sleep';
+
+  @override
+  String get healthSleepUnspecified => 'Stage unspecified';
+
+  @override
+  String get healthAllSources => 'All sources';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Different sources may have recorded the same workout. Choose which record to add.';
+
+  @override
+  String get healthRead => 'Request access and preview';
+
+  @override
+  String get healthUnavailable => 'Apple Health is unavailable on this device.';
+
+  @override
+  String get healthEmpty => 'No records available';
+
+  @override
+  String get healthHelp =>
+      'Check Denoti’s access in Health → Profile → Apps. You can still enter data manually.';
+
+  @override
+  String get healthError => 'Couldn’t read data. Try again.';
+
+  @override
+  String get healthCancelled => 'Request cancelled.';
+
+  @override
+  String get healthSleepWindow =>
+      'Nighttime sleep counts toward the day you wake up. You can add naps separately.';
+
+  @override
+  String get healthOverlap =>
+      'Overlapping workouts are excluded from the total.';
+
+  @override
+  String get healthRunning => 'Running';
+
+  @override
+  String get healthCycling => 'Cycling';
+
+  @override
+  String get healthSwimming => 'Swimming';
+
+  @override
+  String get healthOtherWorkout => 'Other workout';
+
+  @override
+  String get healthTotal => 'Total';
+
+  @override
+  String get healthPreview => 'Preview';
+
+  @override
+  String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Strength training';
+
+  @override
+  String get healthHiking => 'Hiking';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'High-intensity intervals';
+
+  @override
+  String get healthElliptical => 'Elliptical';
+
+  @override
+  String get healthRowing => 'Rowing';
+
+  @override
+  String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Add to day';
+
+  @override
+  String get healthSkip => 'Skip';
+
+  @override
+  String get healthAdded => 'Added to day';
+
+  @override
+  String get healthSkipped => 'Skipped';
+
+  @override
+  String get healthKeep => 'Keep manual entry';
+
+  @override
+  String get healthSeparate => 'Count separately';
+
+  @override
+  String get healthConflict => 'Already counted?';
+
+  @override
+  String get healthConflictHint =>
+      'If this is a different workout, count it separately. Your entry and timer will stay unchanged.';
+
+  @override
+  String get healthManual => 'Manual entry';
+
+  @override
+  String get healthReplace => 'Replace the overlapping workout?';
+
+  @override
+  String get healthReplaceHint =>
+      'Only the selected workout will count in the total.';
+
+  @override
+  String get healthShowSport => 'Show Exercise in My day';
+
+  @override
+  String get healthClear => 'Clear workout choices';
+
+  @override
+  String get healthClearHint =>
+      'Remove all saved choices for this journal on this iPhone? Health records and manual entries will stay unchanged.';
+
+  @override
+  String get healthMissing =>
+      'Some confirmed workouts are unavailable. Check your records and permissions in Apple Health.';
+
+  @override
+  String get healthClearDay => 'Clear choices for this day';
+
+  @override
+  String get healthClearDayHint =>
+      'Clear workout choices for this day on this iPhone? Manual entries and Health data will stay unchanged.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Only confirmed workouts appear in Exercise on this iPhone. Your health data is never sent to the server.';
+
+  @override
+  String get healthFrom => 'From Apple Health';
+
+  @override
+  String get healthReview => 'Review workouts';
+
+  @override
+  String get healthNight => 'Nighttime sleep';
+
+  @override
+  String get healthNap => 'Nap';
+
+  @override
+  String get healthReviewSleep => 'Review sleep';
+
+  @override
+  String get healthSleepHint =>
+      'Only confirmed records appear in Sleep on this iPhone. Your data stays on this device.';
+
+  @override
+  String get healthSleepManual =>
+      'You already have a manual entry. Keep it or show Apple Health sleep separately. The time won’t count twice.';
+
+  @override
+  String get healthSleepSeparate => 'Show separately';
+
+  @override
+  String get healthSleepOverlap => 'Choose one source for each sleep period.';
+
+  @override
+  String get healthSleepReplace =>
+      'Replace the selected source for this sleep period?';
+
+  @override
+  String get healthShowSleep => 'Show Sleep in My day';
+
+  @override
+  String get healthSleepMissing =>
+      'Some sleep records are unavailable. Check your records and permissions in Apple Health.';
+
+  @override
+  String get healthClearSleep => 'Clear sleep choices';
+
+  @override
+  String get healthClearSleepDay => 'Clear sleep choices for this day';
+
+  @override
+  String get healthClearSleepHint =>
+      'Clear sleep choices for this journal on this iPhone? Manual entries and Health data will stay unchanged.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Clear sleep choices for this day? Manual entries and Health data will stay unchanged.';
+
+  @override
+  String get healthAsNap => 'Mark as nap';
+
+  @override
+  String get healthAsNight => 'Mark as nighttime sleep';
 }

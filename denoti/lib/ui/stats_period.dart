@@ -192,11 +192,11 @@ Future<void> _showMonthEntries(
   DateTime today,
   ValueChanged<DateTime> onEdit,
 ) async {
-  final days = data.entries.keys.toList()..sort((a, b) => b.compareTo(a));
   final result = await Navigator.push<DateTime>(
     context,
     MaterialPageRoute(
-      builder: (context) {
+      builder: (_) => data.live((context) {
+        final days = data.days.toList()..sort((a, b) => b.compareTo(a));
         final s = Strings.of(context);
         final number = NumberFormat.decimalPattern(s.localeName);
         void edit(DateTime day) => Navigator.pop(context, day);
@@ -239,7 +239,7 @@ Future<void> _showMonthEntries(
             ),
           ),
         );
-      },
+      }),
     ),
   );
   if (result != null && context.mounted) onEdit(result);

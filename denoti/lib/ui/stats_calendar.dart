@@ -175,7 +175,7 @@ class _Calendar extends StatelessWidget {
   final ValueChanged<int>? onStep;
   final VoidCallback? onPrivate;
   Set<String> get ids => snapshot.areaIds;
-  bool _matches(Map<String, AreaEntry> values) => values.entries.any(
+  bool _matches(Map<String, _AreaRecord> values) => values.entries.any(
     (e) => !e.value.isEmpty && (ids.isEmpty || ids.contains(e.key)),
   );
   bool _inRange(DateTime date) =>
@@ -415,7 +415,7 @@ class _Calendar extends StatelessWidget {
             onPressed: onToday,
             child: Text(s.calendarToday),
           ),
-        ] else if (data.entries.isEmpty) ...[
+        ] else if (data.days.isEmpty) ...[
           const SizedBox(height: 16),
           _EmptyPeriod(
             key: const ValueKey('calendar-month-empty'),
@@ -611,7 +611,9 @@ class _Calendar extends StatelessWidget {
     final enabled = !future || count > 0 || selected.isAfter(today);
     final hasRecord =
         !future &&
-        (ids.isEmpty ? entry != null : _matches(data.byDay[day] ?? const {}));
+        (ids.isEmpty
+            ? data.hasDay(day)
+            : _matches(data.byDay[day] ?? const {}));
     final rating = ids.isEmpty ? entry?.mood : value?.rating;
     final scale = value?.scale ?? AreaScale.faces;
     final iso = day.toIso8601String().split('T').first;
@@ -730,7 +732,7 @@ class _Calendar extends StatelessWidget {
     Color color,
   ) {
     if (area == null && (mode == _MarkMode.dots || ids.length > 1)) {
-      final points = (data.byDay[day] ?? const <String, AreaEntry>{}).entries
+      final points = (data.byDay[day] ?? const <String, _AreaRecord>{}).entries
           .where(
             (e) => !e.value.isEmpty && (ids.isEmpty || ids.contains(e.key)),
           )

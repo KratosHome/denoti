@@ -4004,4 +4004,260 @@ class StringsIt extends Strings {
   @override
   String get workScheduleConfirm =>
       'La modifica della pianificazione eliminerà alcune occorrenze insieme ai relativi timer e alle sottoattività. Salvare le modifiche?';
+
+  @override
+  String get healthIntegrations => 'Integrazioni';
+
+  @override
+  String get healthTitle => 'Apple Health';
+
+  @override
+  String get healthWorkouts => 'Allenamenti';
+
+  @override
+  String get healthHint =>
+      'Visualizza i dati selezionati su questo iPhone. Denoti non li salva nel diario e non li invia a un server.';
+
+  @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'In Salute, vai al tuo profilo → App e servizi → Connect. Consenti a Connect di registrare sonno e allenamenti. Tieni Garmin Connect aperto mentre sincronizzi l’orologio. In Denoti, consenti la lettura dei dati che scegli.';
+
+  @override
+  String get healthSourceReview =>
+      'Torna a Denoti. L’anteprima aperta si aggiorna automaticamente. Se due fonti mostrano lo stesso allenamento, aggiungilo una sola volta.';
+
+  @override
+  String get healthSources => 'Fonti dei dati';
+
+  @override
+  String get healthSourceSetup => 'Come collegare le app';
+
+  @override
+  String get healthStravaGuide =>
+      'In Strava, vai su Tu → Impostazioni → Gestisci app e dispositivi → Health. Tocca «+» → «Connect», consenti la registrazione degli allenamenti e attiva «Send to Health».';
+
+  @override
+  String get healthPolarGuide =>
+      'In Polar Flow, vai su Altro → Impostazioni generali e attiva Apple Health. Consenti la registrazione del sonno e degli allenamenti. Se non vedi dati, tocca «Sincronizza ora».';
+
+  @override
+  String get healthOuraGuide =>
+      'Nel menu di Oura, vai su Impostazioni → Condivisione dati → Apple Health e attiva «Connect to Health». Consenti la registrazione degli allenamenti e del sonno, incluse le fasi del sonno. Per Gen3 e modelli successivi serve un abbonamento Oura attivo.';
+
+  @override
+  String get healthSleepStages => 'Fasi del sonno';
+
+  @override
+  String get healthSleepCore => 'Sonno leggero';
+
+  @override
+  String get healthSleepDeep => 'Sonno profondo';
+
+  @override
+  String get healthSleepREM => 'Sonno REM';
+
+  @override
+  String get healthSleepUnspecified => 'Fase non specificata';
+
+  @override
+  String get healthAllSources => 'Tutte le fonti';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Più fonti potrebbero aver registrato lo stesso allenamento. Scegli quale registrazione aggiungere.';
+
+  @override
+  String get healthRead => 'Richiedi accesso e visualizza';
+
+  @override
+  String get healthUnavailable =>
+      'Salute di Apple non è disponibile su questo dispositivo.';
+
+  @override
+  String get healthEmpty => 'Nessun dato disponibile';
+
+  @override
+  String get healthHelp =>
+      'Verifica l’accesso di Denoti in Salute → Profilo → App. Puoi sempre inserire i dati manualmente.';
+
+  @override
+  String get healthError => 'Lettura dei dati non riuscita. Riprova.';
+
+  @override
+  String get healthCancelled => 'Richiesta annullata.';
+
+  @override
+  String get healthSleepWindow =>
+      'Il sonno notturno viene conteggiato nel giorno del risveglio. Puoi aggiungere i sonnellini separatamente.';
+
+  @override
+  String get healthOverlap =>
+      'Gli allenamenti sovrapposti sono esclusi dal totale.';
+
+  @override
+  String get healthRunning => 'Corsa';
+
+  @override
+  String get healthCycling => 'Ciclismo';
+
+  @override
+  String get healthSwimming => 'Nuoto';
+
+  @override
+  String get healthOtherWorkout => 'Altro allenamento';
+
+  @override
+  String get healthTotal => 'Totale';
+
+  @override
+  String get healthPreview => 'Anteprima';
+
+  @override
+  String get healthKm => 'km';
+
+  @override
+  String get healthStrength => 'Allenamento della forza';
+
+  @override
+  String get healthHiking => 'Escursionismo';
+
+  @override
+  String get healthYoga => 'Yoga';
+
+  @override
+  String get healthHiit => 'Intervalli ad alta intensità';
+
+  @override
+  String get healthElliptical => 'Ellittica';
+
+  @override
+  String get healthRowing => 'Canottaggio';
+
+  @override
+  String get healthPilates => 'Pilates';
+
+  @override
+  String get healthAdd => 'Aggiungi alla giornata';
+
+  @override
+  String get healthSkip => 'Ignora';
+
+  @override
+  String get healthAdded => 'Aggiunto alla giornata';
+
+  @override
+  String get healthSkipped => 'Ignorato';
+
+  @override
+  String get healthKeep => 'Mantieni la voce manuale';
+
+  @override
+  String get healthSeparate => 'Conta separatamente';
+
+  @override
+  String get healthConflict => 'Già conteggiato?';
+
+  @override
+  String get healthConflictHint =>
+      'Se si tratta di un altro allenamento, contalo separatamente. La voce e il timer resteranno invariati.';
+
+  @override
+  String get healthManual => 'Voce manuale';
+
+  @override
+  String get healthReplace => 'Sostituire l’allenamento che si sovrappone?';
+
+  @override
+  String get healthReplaceHint =>
+      'Solo l’allenamento selezionato verrà incluso nel totale.';
+
+  @override
+  String get healthShowSport => 'Mostra “Esercizio” in “La mia giornata”';
+
+  @override
+  String get healthClear => 'Cancella le scelte sugli allenamenti';
+
+  @override
+  String get healthClearHint =>
+      'Cancellare tutte le scelte salvate per questo diario su questo iPhone? I dati di Salute e le voci manuali resteranno invariati.';
+
+  @override
+  String get healthMissing =>
+      'Alcuni allenamenti confermati non sono disponibili. Controlla le registrazioni e le autorizzazioni nell’app Salute.';
+
+  @override
+  String get healthClearDay => 'Cancella le scelte del giorno';
+
+  @override
+  String get healthClearDayHint =>
+      'Cancellare le scelte sugli allenamenti di questa giornata su questo iPhone? Le voci manuali e i dati di Salute resteranno invariati.';
+
+  @override
+  String get healthWorkoutHint =>
+      'Su questo iPhone, in “Esercizio” appaiono solo gli allenamenti confermati. I tuoi dati sanitari non vengono mai inviati al server.';
+
+  @override
+  String get healthFrom => 'Da Salute di Apple';
+
+  @override
+  String get healthReview => 'Rivedi allenamenti';
+
+  @override
+  String get healthNight => 'Sonno notturno';
+
+  @override
+  String get healthNap => 'Sonnellino';
+
+  @override
+  String get healthReviewSleep => 'Rivedi il sonno';
+
+  @override
+  String get healthSleepHint =>
+      'Su questo iPhone, in “Sonno” appaiono solo le registrazioni confermate. I dati restano sul dispositivo.';
+
+  @override
+  String get healthSleepManual =>
+      'C’è già una voce manuale. Puoi mantenerla o mostrare separatamente il sonno registrato dall’app Salute. Il tempo viene conteggiato una sola volta.';
+
+  @override
+  String get healthSleepSeparate => 'Mostra separatamente';
+
+  @override
+  String get healthSleepOverlap =>
+      'Scegli una sola fonte per ogni periodo di sonno.';
+
+  @override
+  String get healthSleepReplace =>
+      'Sostituire la fonte scelta per questo periodo di sonno?';
+
+  @override
+  String get healthShowSleep => 'Mostra “Sonno” in “La mia giornata”';
+
+  @override
+  String get healthSleepMissing =>
+      'Alcune registrazioni del sonno non sono disponibili. Controlla i dati e le autorizzazioni nell’app Salute.';
+
+  @override
+  String get healthClearSleep => 'Cancella le scelte sul sonno';
+
+  @override
+  String get healthClearSleepDay =>
+      'Cancella le scelte sul sonno di questa giornata';
+
+  @override
+  String get healthClearSleepHint =>
+      'Cancellare le scelte sul sonno per questo diario su questo iPhone? Le voci manuali e i dati di Salute resteranno invariati.';
+
+  @override
+  String get healthClearSleepDayHint =>
+      'Cancellare le scelte sul sonno di questa giornata? Le voci manuali e i dati di Salute resteranno invariati.';
+
+  @override
+  String get healthAsNap => 'Segna come sonnellino';
+
+  @override
+  String get healthAsNight => 'Segna come sonno notturno';
 }

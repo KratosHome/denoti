@@ -78,7 +78,7 @@ class _WeekChart extends StatelessWidget {
   const _WeekChart({
     required this.days,
     required this.today,
-    required this.entries,
+    required this.data,
     required this.week,
     required this.selected,
     required this.onDay,
@@ -87,7 +87,7 @@ class _WeekChart extends StatelessWidget {
   final List<DateTime> days;
   final DateTime today;
   final DateTime? selected;
-  final Map<DateTime, Entry> entries;
+  final _RangeData data;
   final _WeekData week;
   final ValueChanged<DateTime> onDay;
 
@@ -99,25 +99,26 @@ class _WeekChart extends StatelessWidget {
     final change = week.change;
 
     Widget bar(DateTime day) {
-      final entry = entries[day];
+      final entry = data.entries[day];
+      final hasDay = data.hasDay(day);
       final future = day.isAfter(today);
-      final description = entry == null ? s.noEntry : _mood(s, entry.mood);
+      final description = !hasDay ? s.noEntry : _mood(s, entry?.mood);
       final current = day == (selected ?? today);
       return Semantics(
         label: future ? date.format(day) : '${date.format(day)} · $description',
         selected: current,
-        button: entry != null,
+        button: hasDay,
         child: InkWell(
           key: ValueKey('stats-day-${day.toIso8601String().split('T').first}'),
           borderRadius: BorderRadius.circular(10),
-          onTap: entry == null ? null : () => onDay(day),
+          onTap: hasDay ? () => onDay(day) : null,
           child: ExcludeSemantics(
             child: Column(
               children: [
                 _MoodBar(
                   score: entry?.mood,
                   number: number,
-                  hasEntry: entry != null,
+                  hasEntry: hasDay,
                   highlighted: current,
                 ),
                 const SizedBox(height: 5),

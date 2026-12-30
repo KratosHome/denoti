@@ -3901,6 +3901,57 @@ class StringsEs extends Strings {
       'Consulta los datos seleccionados en este iPhone. Denoti no los guarda en tu diario ni los envía a ningún servidor.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'En Salud, ve a tu perfil → Apps y servicios → Connect. Permite que Connect registre el sueño y los entrenamientos. Mantén Garmin Connect abierto mientras sincronizas el reloj. En Denoti, permite la lectura de los datos que elijas.';
+
+  @override
+  String get healthSourceReview =>
+      'Vuelve a Denoti. La vista previa abierta se actualizará automáticamente. Si dos fuentes muestran el mismo entrenamiento, añádelo solo una vez.';
+
+  @override
+  String get healthSources => 'Fuentes de datos';
+
+  @override
+  String get healthSourceSetup => 'Cómo conectar apps';
+
+  @override
+  String get healthStravaGuide =>
+      'En Strava, ve a Tú → Ajustes → Gestionar apps y dispositivos → Health. Toca «+» → «Connect», permite que Strava registre los entrenamientos y activa «Send to Health».';
+
+  @override
+  String get healthPolarGuide =>
+      'En Polar Flow, ve a Más → Ajustes generales y activa Apple Health. Permite que Polar Flow registre el sueño y los entrenamientos. Si no aparecen datos, toca «Sincronizar ahora».';
+
+  @override
+  String get healthOuraGuide =>
+      'En el menú de Oura, ve a Ajustes → Compartir datos → Apple Health y activa «Connect to Health». Permite que Oura registre los entrenamientos y el sueño con sus fases. Los anillos Gen3 y posteriores requieren una suscripción activa a Oura.';
+
+  @override
+  String get healthSleepStages => 'Fases del sueño';
+
+  @override
+  String get healthSleepCore => 'Sueño ligero';
+
+  @override
+  String get healthSleepDeep => 'Sueño profundo';
+
+  @override
+  String get healthSleepREM => 'Sueño REM';
+
+  @override
+  String get healthSleepUnspecified => 'Fase sin especificar';
+
+  @override
+  String get healthAllSources => 'Todas las fuentes';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Es posible que varias fuentes hayan registrado el mismo entrenamiento. Elige el registro que quieres añadir.';
+
+  @override
   String get healthRead => 'Solicitar acceso y ver datos';
 
   @override

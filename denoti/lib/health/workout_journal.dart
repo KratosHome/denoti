@@ -7,6 +7,14 @@ enum WorkoutChoice { accepted, skipped }
 
 typedef WorkoutSelection = ({WorkoutResult? result, bool missing});
 
+WorkoutSelection _selection(WorkoutResult? result, int expected) {
+  final preview = result?.preview;
+  final count = preview == null
+      ? 0
+      : preview.included.length + preview.needsChoice.length;
+  return (result: result, missing: count < expected);
+}
+
 /// Each identifier is for one immutable HealthKit object. An edit in Health
 /// produces a new identifier that must be reviewed independently.
 final class WorkoutChoices {
@@ -81,10 +89,11 @@ final class WorkoutJournal extends HealthChoiceJournal {
         .readSelectedWorkouts(day, ids)
         .timeout(HealthChoiceJournal.readTimeout);
     if (isCurrent?.call() == false) return null;
-    final preview = result?.preview;
-    final count = preview == null
-        ? 0
-        : preview.included.length + preview.needsChoice.length;
-    return (result: result, missing: count < ids.length);
+    return _selection(result, ids.length);
   }
+
+  Stream<WorkoutSelection> watchSelected(DateTime day, Set<String> ids) =>
+      const HealthAccess()
+          .watchSelectedWorkouts(day, ids)
+          .map((result) => _selection(result, ids.length));
 }

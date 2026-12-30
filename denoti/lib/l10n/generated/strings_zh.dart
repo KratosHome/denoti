@@ -3672,6 +3672,56 @@ class StringsZh extends Strings {
       '在此 iPhone 上预览所选数据。Denoti 不会将数据保存到你的日记中，也不会将其发送到服务器。';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      '在“健康”App 中，打开个人资料 → App 与服务 → Connect，允许写入睡眠和训练数据。同步手表时，请保持 Garmin Connect 打开。在 Denoti 中，允许读取你选择的数据。';
+
+  @override
+  String get healthSourceReview =>
+      '返回 Denoti，已打开的预览会自动更新。如果两个来源都记录了同一次训练，只添加一次即可。';
+
+  @override
+  String get healthSources => '数据来源';
+
+  @override
+  String get healthSourceSetup => '如何连接 App';
+
+  @override
+  String get healthStravaGuide =>
+      '在 Strava 中，打开“你”→“设置”→“管理 App 和设备”→“Health”。轻点“+”→“Connect”，允许写入训练数据，然后打开“Send to Health”。';
+
+  @override
+  String get healthPolarGuide =>
+      '在 Polar Flow 中，打开“更多”→“通用设置”，然后开启 Apple Health。允许写入睡眠和训练数据。如果没有显示数据，请轻点“立即同步”。';
+
+  @override
+  String get healthOuraGuide =>
+      '在 Oura 菜单中，打开“设置”→“数据共享”→“Apple Health”，然后开启“Connect to Health”。允许写入训练数据和包含睡眠阶段的睡眠数据。Gen3 及更新型号需要有效的 Oura 会员资格。';
+
+  @override
+  String get healthSleepStages => '睡眠阶段';
+
+  @override
+  String get healthSleepCore => '浅睡';
+
+  @override
+  String get healthSleepDeep => '深睡';
+
+  @override
+  String get healthSleepREM => '快速眼动睡眠';
+
+  @override
+  String get healthSleepUnspecified => '未指定阶段';
+
+  @override
+  String get healthAllSources => '所有来源';
+
+  @override
+  String get healthWorkoutDuplicate => '不同来源可能记录了同一次训练。请选择要添加的记录。';
+
+  @override
   String get healthRead => '请求访问并预览';
 
   @override

@@ -3823,6 +3823,57 @@ class StringsAr extends Strings {
       'عاين البيانات المحددة على هذا الـ iPhone. لن يحفظها Denoti في يومياتك أو يرسلها إلى أي خادم.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'في «صحتي»، افتح ملفك الشخصي ← «التطبيقات والخدمات» ← Connect. اسمح بتسجيل النوم والتمارين. أبقِ Garmin Connect مفتوحًا أثناء مزامنة ساعتك. في Denoti، اسمح بقراءة البيانات التي تختارها.';
+
+  @override
+  String get healthSourceReview =>
+      'عُد إلى Denoti. ستتحدّث المعاينة المفتوحة تلقائيًا. إذا ظهر التمرين نفسه من مصدرين، فأضفه مرة واحدة فقط.';
+
+  @override
+  String get healthSources => 'مصادر البيانات';
+
+  @override
+  String get healthSourceSetup => 'كيفية ربط التطبيقات';
+
+  @override
+  String get healthStravaGuide =>
+      'في Strava، انتقل إلى «أنت» ← «الإعدادات» ← «إدارة التطبيقات والأجهزة» ← Health. اضغط على «+» ثم «Connect»، واسمح بتسجيل التمارين وفعّل «Send to Health».';
+
+  @override
+  String get healthPolarGuide =>
+      'في Polar Flow، انتقل إلى «المزيد» ← «الإعدادات العامة» وفعّل Apple Health. اسمح بتسجيل النوم والتمارين. إذا لم تظهر أي بيانات، فاضغط على «المزامنة الآن».';
+
+  @override
+  String get healthOuraGuide =>
+      'في قائمة Oura، انتقل إلى «الإعدادات» ← «مشاركة البيانات» ← Apple Health وفعّل «Connect to Health». اسمح بتسجيل التمارين والنوم بما في ذلك مراحله. تتطلب حلقات Oura من الجيل الثالث والإصدارات الأحدث عضوية Oura سارية.';
+
+  @override
+  String get healthSleepStages => 'مراحل النوم';
+
+  @override
+  String get healthSleepCore => 'النوم الخفيف';
+
+  @override
+  String get healthSleepDeep => 'النوم العميق';
+
+  @override
+  String get healthSleepREM => 'نوم حركة العين السريعة';
+
+  @override
+  String get healthSleepUnspecified => 'مرحلة غير محددة';
+
+  @override
+  String get healthAllSources => 'كل المصادر';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'ربما سجّل أكثر من مصدر التمرين نفسه. اختر السجل الذي تريد إضافته.';
+
+  @override
   String get healthRead => 'طلب الوصول والمعاينة';
 
   @override

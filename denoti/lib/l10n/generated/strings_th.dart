@@ -3831,6 +3831,57 @@ class StringsTh extends Strings {
       'ดูตัวอย่างข้อมูลที่เลือกบน iPhone เครื่องนี้ Denoti จะไม่บันทึกข้อมูลลงในบันทึกประจำวันของคุณหรือส่งไปยังเซิร์ฟเวอร์';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'ในแอปสุขภาพ ไปที่โปรไฟล์ → แอปและบริการ → Connect แล้วอนุญาตให้บันทึกข้อมูลการนอนและการออกกำลังกาย เปิด Garmin Connect ค้างไว้ขณะซิงค์นาฬิกา ใน Denoti ให้อนุญาตให้อ่านข้อมูลที่เลือก';
+
+  @override
+  String get healthSourceReview =>
+      'กลับไปที่ Denoti หน้าตัวอย่างที่เปิดไว้จะอัปเดตโดยอัตโนมัติ หากมีการออกกำลังกายเดียวกันจากสองแหล่ง ให้เพิ่มเพียงครั้งเดียว';
+
+  @override
+  String get healthSources => 'แหล่งข้อมูล';
+
+  @override
+  String get healthSourceSetup => 'วิธีเชื่อมต่อแอป';
+
+  @override
+  String get healthStravaGuide =>
+      'ใน Strava ไปที่ คุณ → การตั้งค่า → จัดการแอปและอุปกรณ์ → Health แตะ “+” → “Connect” แล้วอนุญาตให้บันทึกข้อมูลการออกกำลังกายและเปิด “Send to Health”';
+
+  @override
+  String get healthPolarGuide =>
+      'ใน Polar Flow ไปที่ เพิ่มเติม → การตั้งค่าทั่วไป แล้วเปิด Apple Health อนุญาตให้บันทึกข้อมูลการนอนและการออกกำลังกาย หากไม่เห็นข้อมูล ให้แตะ “ซิงค์ตอนนี้”';
+
+  @override
+  String get healthOuraGuide =>
+      'ในเมนู Oura ไปที่ การตั้งค่า → การแชร์ข้อมูล → Apple Health แล้วเปิด “Connect to Health” อนุญาตให้บันทึกข้อมูลการออกกำลังกายและการนอน รวมถึงระยะการนอนหลับ Gen3 และรุ่นใหม่กว่าต้องมีสมาชิกภาพ Oura ที่ยังใช้งานอยู่';
+
+  @override
+  String get healthSleepStages => 'ระยะการนอนหลับ';
+
+  @override
+  String get healthSleepCore => 'หลับตื้น';
+
+  @override
+  String get healthSleepDeep => 'หลับลึก';
+
+  @override
+  String get healthSleepREM => 'หลับระยะ REM';
+
+  @override
+  String get healthSleepUnspecified => 'ไม่ระบุระยะ';
+
+  @override
+  String get healthAllSources => 'ทุกแหล่งข้อมูล';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'หลายแหล่งอาจบันทึกการออกกำลังกายครั้งเดียวกัน เลือกรายการที่ต้องการเพิ่ม';
+
+  @override
   String get healthRead => 'ขอสิทธิ์เข้าถึงและดูตัวอย่าง';
 
   @override

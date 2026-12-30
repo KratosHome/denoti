@@ -25,14 +25,17 @@ final class SleepChoices {
     Iterable<SleepSession> sessions,
   ) sync* {
     final visible = <String>{item.key};
+    final phaseIds = {...item.phaseIds};
     for (final other in sessions) {
       visible.add(other.key);
-      if (other.key != item.key && item.overlaps(other)) yield other.key;
+      if (other.key == item.key || !item.overlaps(other)) continue;
+      phaseIds.addAll(other.phaseIds);
+      yield other.key;
     }
-    // A new or removed phase changes the key of the whole session. Supersede
-    // the earlier decision only after the changed session is confirmed.
+    // A late phase can change the key of the selected session or a competing
+    // source. Retire either previous decision only on explicit confirmation.
     for (final key in entries.keys) {
-      if (!visible.contains(key) && key.split(',').any(item.ids.contains)) {
+      if (!visible.contains(key) && key.split(',').any(phaseIds.contains)) {
         yield key;
       }
     }
@@ -105,4 +108,14 @@ final class SleepJournal extends HealthChoiceJournal {
     if (isCurrent?.call() == false) return null;
     return (result: result, missing: result.sessions.length < accepted.length);
   }
+
+  Stream<SleepSelection> watchSelected(Map<String, SleepKind> accepted) =>
+      const HealthAccess()
+          .watchSelectedSleep(accepted)
+          .map(
+            (result) => (
+              result: result,
+              missing: result.sessions.length < accepted.length,
+            ),
+          );
 }

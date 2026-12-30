@@ -29,6 +29,11 @@ void main() {
     ];
     final preview = previewSleep([...samples.reversed, ...samples])['watch']!;
     expect(preview.duration, const Duration(hours: 7, minutes: 40));
+    expect(preview.stageDurations, {
+      SleepStage.asleepCore: const Duration(minutes: 180),
+      SleepStage.asleepDeep: const Duration(minutes: 100),
+      SleepStage.asleepREM: const Duration(minutes: 180),
+    });
     expect(preview.intervals, [
       (start: night, end: DateTime.utc(2026, 12, 29, 2, 50)),
       (
@@ -56,6 +61,34 @@ void main() {
     ]);
     expect(previews['watch']!.duration, const Duration(minutes: 455));
     expect(previews['garmin']!.duration, const Duration(minutes: 470));
+    expect(previews['watch']!.stageDurations, {
+      SleepStage.asleepCore: const Duration(minutes: 455),
+    });
+    expect(previews['garmin']!.stageDurations, {
+      SleepStage.asleepUnspecified: const Duration(minutes: 470),
+    });
+  });
+
+  test('conflicting phases count once and keep sub-minute precision', () {
+    final preview = previewSleep([
+      sample('core', SleepStage.asleepCore, 0, 60),
+      sample('deep', SleepStage.asleepDeep, 40, 90),
+      sample('rem', SleepStage.asleepREM, 50, 55),
+      ImportedSleepSample(
+        uuid: 'wake',
+        source: 'watch',
+        stage: SleepStage.awake,
+        start: night.add(const Duration(minutes: 51)),
+        end: night.add(const Duration(minutes: 51, seconds: 20)),
+      ),
+    ])['watch']!;
+    expect(preview.stageDurations, {
+      SleepStage.asleepCore: const Duration(minutes: 40),
+      SleepStage.asleepUnspecified: const Duration(minutes: 19, seconds: 40),
+      SleepStage.asleepDeep: const Duration(minutes: 30),
+    });
+    expect(preview.duration, const Duration(minutes: 89, seconds: 40));
+    expect(preview.intervals, hasLength(2));
   });
 
   test('no readable sleep never produces a zero-hour suggestion', () {
@@ -122,6 +155,41 @@ void main() {
       expect(sessions.last.duration, const Duration(minutes: 32));
       expect(sleepSessions(rows, at(-1)), isEmpty);
       expect(sleepSessions(rows, at(1440)).single.key, 'later');
+    });
+
+    test('Oura phases survive replay, reclassification and restore', () {
+      final rows = [
+        local('summary', 0, 480, source: 'Oura'),
+        local('core', 10, 120, stage: SleepStage.asleepCore, source: 'Oura'),
+        local('more', 90, 180, stage: SleepStage.asleepCore, source: 'Oura'),
+        local('deep', 180, 300, stage: SleepStage.asleepDeep, source: 'Oura'),
+        local('REM', 300, 470, stage: SleepStage.asleepREM, source: 'Oura'),
+        local('wake', 295, 305, stage: SleepStage.awake, source: 'Oura'),
+      ];
+      final session = sleepSessions([
+        local('bed', -15, 495, stage: SleepStage.inBed, source: 'Oura'),
+        local('rem', 120, 350, stage: SleepStage.asleepREM, source: 'Oura'),
+        ...rows,
+      ], day).single;
+      expect(session.ids, {'summary', 'core', 'more', 'deep', 'rem', 'wake'});
+      expect(session.duration, const Duration(minutes: 470));
+      expect(session.stageDurations, {
+        SleepStage.asleepUnspecified: const Duration(minutes: 20),
+        SleepStage.asleepCore: const Duration(minutes: 170),
+        SleepStage.asleepDeep: const Duration(minutes: 115),
+        SleepStage.asleepREM: const Duration(minutes: 165),
+      });
+      expect(
+        session.stageDurations.values.reduce((a, b) => a + b),
+        session.duration,
+      );
+      expect(session.stageDurations.clear, throwsUnsupportedError);
+      final changed = session.withKind(SleepKind.nap);
+      final restored = restoreSleepSession(rows.reversed, changed.kind)!;
+      expect(changed.stageDurations, session.stageDurations);
+      expect(restored.kind, SleepKind.nap);
+      expect(restored.key, session.key);
+      expect(restored.stageDurations, session.stageDurations);
     });
 
     test('short wake gaps join phases without inflating duration', () {

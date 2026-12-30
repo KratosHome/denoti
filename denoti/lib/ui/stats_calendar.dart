@@ -340,7 +340,7 @@ class _Calendar extends StatelessWidget {
             onPressed: onToday,
             child: Text(s.calendarToday),
           ),
-        ] else if (data.entries.isEmpty) ...[
+        ] else if (data.days.isEmpty) ...[
           const SizedBox(height: 16),
           _EmptyPeriod(
             key: const ValueKey('calendar-month-empty'),
@@ -480,7 +480,8 @@ class _Calendar extends StatelessWidget {
     final future = day.isAfter(today);
     final enabled = !future || count > 0 || selected.isAfter(today);
     final hasRecord =
-        !future && (filter == null ? entry != null : value?.isEmpty == false);
+        !future &&
+        (filter == null ? data.hasDay(day) : value?.isEmpty == false);
     final rating = filter == null ? entry?.mood : value?.rating;
     final scale = value?.scale ?? AreaScale.faces;
     final iso = day.toIso8601String().split('T').first;

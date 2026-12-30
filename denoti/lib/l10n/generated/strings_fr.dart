@@ -3903,6 +3903,57 @@ class StringsFr extends Strings {
       'Consulte les données sélectionnées sur cet iPhone. Denoti ne les enregistre pas dans ton journal et ne les envoie à aucun serveur.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Dans Santé, ouvre ton profil → Apps et services → Connect. Autorise l’enregistrement de ton sommeil et de tes entraînements. Laisse Garmin Connect ouvert pendant la synchronisation de ta montre. Dans Denoti, autorise la lecture des données de ton choix.';
+
+  @override
+  String get healthSourceReview =>
+      'Reviens dans Denoti. L’aperçu ouvert se met à jour automatiquement. Si deux sources affichent le même entraînement, ajoute-le une seule fois.';
+
+  @override
+  String get healthSources => 'Sources de données';
+
+  @override
+  String get healthSourceSetup => 'Comment connecter les apps';
+
+  @override
+  String get healthStravaGuide =>
+      'Dans Strava, va dans Vous → Paramètres → Gérer les applications et les appareils → Health. Touche « + » puis « Connect », autorise l’enregistrement de tes entraînements et active « Send to Health ».';
+
+  @override
+  String get healthPolarGuide =>
+      'Dans Polar Flow, va dans Plus → Réglages généraux et active Apple Health. Autorise l’enregistrement de ton sommeil et de tes entraînements. Si aucune donnée ne s’affiche, touche « Synchroniser maintenant ».';
+
+  @override
+  String get healthOuraGuide =>
+      'Dans le menu Oura, va dans Paramètres → Partage de données → Apple Health et active « Connect to Health ». Autorise l’enregistrement de tes entraînements et de ton sommeil, y compris les phases de sommeil. À partir de la Gen3, un abonnement Oura actif est nécessaire.';
+
+  @override
+  String get healthSleepStages => 'Phases de sommeil';
+
+  @override
+  String get healthSleepCore => 'Sommeil léger';
+
+  @override
+  String get healthSleepDeep => 'Sommeil profond';
+
+  @override
+  String get healthSleepREM => 'Sommeil paradoxal';
+
+  @override
+  String get healthSleepUnspecified => 'Phase non précisée';
+
+  @override
+  String get healthAllSources => 'Toutes les sources';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Plusieurs sources ont peut-être enregistré le même entraînement. Choisis l’entrée que tu veux ajouter.';
+
+  @override
   String get healthRead => 'Demander l’accès et afficher';
 
   @override

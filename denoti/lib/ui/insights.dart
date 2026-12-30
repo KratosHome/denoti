@@ -1,8 +1,12 @@
+import 'dart:async' show scheduleMicrotask, unawaited;
+
 import 'package:intl/intl.dart'
     show DateFormat, NumberFormat, toBeginningOfSentenceCase;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
+import '../health/health_access.dart';
+import '../health/health_journals.dart';
 import '../l10n/generated/strings.dart';
 import 'app_theme.dart';
 import 'tabs.dart';
@@ -20,6 +24,7 @@ part 'archive_day.dart';
 part 'archive_week.dart';
 part 'older_drafts.dart';
 part 'stats_calendar.dart';
+part 'stats_health.dart';
 part 'stats_overview.dart';
 part 'stats_period.dart';
 part 'stats_week.dart';
@@ -63,14 +68,6 @@ Widget _panel(
     ),
   );
 }
-
-typedef _RangeData = ({
-  JournalStore store,
-  Map<DateTime, List<DayAttachment>> attachments,
-  Map<DateTime, Entry> entries,
-  List<Area> areas,
-  Map<DateTime, Map<String, AreaEntry>> byDay,
-});
 
 enum _Period {
   week,
@@ -119,12 +116,14 @@ class StatsPage extends StatefulWidget {
     required this.showCalendar,
     required this.active,
     required this.onViewChanged,
+    this.health,
     this.onGoals,
     this.onGoalsChanged,
     this.onGoal,
   });
 
   final JournalStore store;
+  final HealthJournals? Function()? health;
   final DateTime today;
   final ValueChanged<DateTime> onEdit;
   final int revision;
@@ -138,6 +137,7 @@ class StatsPage extends StatefulWidget {
 }
 
 class _StatsPageState extends State<StatsPage> {
+  late final _health = _StatsHealth(() => widget.health?.call());
   late DateTime _selected = widget.today;
   _Period _period = _Period.week;
   _MarkMode _mode = _MarkMode.dots;
@@ -168,6 +168,7 @@ class _StatsPageState extends State<StatsPage> {
 
   @override
   void dispose() {
+    _health.dispose();
     widget.store.noteDaysRevision.removeListener(_notesChanged);
     _overviewScroll.dispose();
     super.dispose();
@@ -215,6 +216,7 @@ class _StatsPageState extends State<StatsPage> {
 
   void _read() {
     if (!widget.active) {
+      _health.stop();
       _data = null;
       _week = null;
       return;
@@ -228,6 +230,7 @@ class _StatsPageState extends State<StatsPage> {
         store,
         first,
         last.isAfter(widget.today) ? widget.today : last,
+        health: _health,
       );
       _week = period == _Period.week
           ? _readWeek(data, first, widget.today)
@@ -236,9 +239,11 @@ class _StatsPageState extends State<StatsPage> {
           data.entries.isEmpty && !store.hasEntriesThrough(widget.today);
       if (widget.showCalendar) _readNoteDates();
       _data = data;
+      _health.configure(data);
       if (!data.areas.any((a) => a.id == _areaId)) _areaId = null;
     } on Object {
       _data = null;
+      _health.stop();
     }
   }
 
@@ -266,6 +271,7 @@ class _StatsPageState extends State<StatsPage> {
         oldWidget.showCalendar != widget.showCalendar ||
         oldWidget.revision != widget.revision ||
         oldWidget.today != widget.today ||
+        _health.profile != widget.health?.call()?.profile ||
         oldWidget.store != widget.store) {
       _read();
     }
@@ -350,13 +356,20 @@ class _StatsPageState extends State<StatsPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _health,
+    builder: (context, _) => _content(context),
+  );
+
+  Widget _content(BuildContext context) {
     final palette = context.palette;
     if (!widget.active) return const SizedBox.shrink();
     final s = Strings.of(context);
     final data = _data;
     final area = data?.areas.where((a) => a.id == _areaId).firstOrNull;
     final calendar = widget.showCalendar;
+    final firstEntry =
+        _firstEntry && !_health.hasHistory && (calendar || _anchor == null);
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
@@ -382,7 +395,7 @@ class _StatsPageState extends State<StatsPage> {
                   runSpacing: 8,
                   children: [
                     Text(s.stats, style: palette.pageTitle(29)),
-                    if (!calendar || !_firstEntry || data == null)
+                    if (!calendar || !firstEntry || data == null)
                       _Picker(
                         key: ValueKey(
                           calendar ? 'calendar-filter' : 'stats-period',
@@ -426,6 +439,7 @@ class _StatsPageState extends State<StatsPage> {
                   onSelect: widget.onViewChanged,
                 ),
                 const SizedBox(height: 14),
+                if (data != null && _health.hasIssue) _health.status(context),
                 if (data == null)
                   _panel(
                     context,
@@ -439,7 +453,7 @@ class _StatsPageState extends State<StatsPage> {
                       ],
                     ),
                   )
-                else if (calendar && _firstEntry && !_calendarOpened)
+                else if (calendar && firstEntry && !_calendarOpened)
                   _FirstEntry(
                     onStart: () => widget.onEdit(widget.today),
                     onPickDate: _pickDate,
@@ -461,37 +475,40 @@ class _StatsPageState extends State<StatsPage> {
                     onMode: (m) => setState(() => _mode = m),
                     onEdit: widget.onEdit,
                   )
-                else if (_firstEntry)
-                  _FirstOverview(
-                    period: _period,
-                    goals: _week?.goals ?? const [],
-                    onStart: () => widget.onEdit(widget.today),
-                    onGoals: widget.onGoals,
-                    onAddGoal: _addGoal,
-                  )
                 else ...[
-                  _PeriodNavigator(
-                    period: _period,
-                    first: _first,
-                    today: widget.today,
-                    onDate: (date) => _navigate(_period, date),
-                  ),
-                  const SizedBox(height: 12),
-                  _Overview(
-                    data: data,
-                    today: widget.today,
-                    onEdit: widget.onEdit,
-                    period: _period,
-                    first: _first,
-                    week: _week,
-                    onWalkPlan: _walkPlan,
-                    onGoals: _anchor != null || widget.onGoals == null
-                        ? null
-                        : _week?.goals.isEmpty == true
-                        ? _addGoal
-                        : widget.onGoals,
-                    onMonth: (date) => _navigate(_Period.month, date),
-                  ),
+                  if (!firstEntry || _health.available) ...[
+                    _PeriodNavigator(
+                      period: _period,
+                      first: _first,
+                      today: widget.today,
+                      onDate: (date) => _navigate(_period, date),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  if (firstEntry)
+                    _FirstOverview(
+                      period: _period,
+                      goals: _week?.goals ?? const [],
+                      onStart: () => widget.onEdit(widget.today),
+                      onGoals: widget.onGoals,
+                      onAddGoal: _addGoal,
+                    )
+                  else
+                    _Overview(
+                      data: data,
+                      today: widget.today,
+                      onEdit: widget.onEdit,
+                      period: _period,
+                      first: _first,
+                      week: _week,
+                      onWalkPlan: _walkPlan,
+                      onGoals: _anchor != null || widget.onGoals == null
+                          ? null
+                          : _week?.goals.isEmpty == true
+                          ? _addGoal
+                          : widget.onGoals,
+                      onMonth: (date) => _navigate(_Period.month, date),
+                    ),
                 ],
               ],
             ),
@@ -679,13 +696,12 @@ Widget _fit(
   ),
 );
 
-_RangeData _readRange(JournalStore store, DateTime first, DateTime last) => (
-  store: store,
-  attachments: store.readAttachments(first, last),
-  entries: store.readBetween(first, last),
-  areas: store.historyAreas(),
-  byDay: store.readAreasBetween(first, last),
-);
+_RangeData _readRange(
+  JournalStore store,
+  DateTime first,
+  DateTime last, {
+  _StatsHealth? health,
+}) => _RangeData(store, first, last, health);
 
 Future<void> showArchiveDay(
   BuildContext context,
@@ -725,7 +741,8 @@ Widget _preview(
   final entry = hasMatch ? data.entries[day] : null;
   final compact = empty == null;
   final color = palette.mood(entry?.mood ?? 0);
-  final open = entry == null ? null : onDetails;
+  final hasDay = hasMatch && (entry != null || values?.isNotEmpty == true);
+  final open = hasDay ? onDetails : null;
   return _panel(
     context,
     Column(
@@ -754,10 +771,11 @@ Widget _preview(
           const SizedBox(height: 6)
         else
           Divider(color: palette.border, height: 20),
-        if (entry == null)
+        if (!hasDay)
           Text(empty ?? s.noEntry, style: palette.sub)
         else ...[
           if (filter == null &&
+              entry != null &&
               (entry.mood != null || values == null || values.isEmpty))
             Row(
               children: [
@@ -773,7 +791,9 @@ Widget _preview(
                 ),
               ],
             ),
-          if (filter == null && entry.note.trim().isNotEmpty) ...[
+          if (filter == null &&
+              entry != null &&
+              entry.note.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
               entry.note,
@@ -842,10 +862,17 @@ List<String> _areaDetails(
   Strings s,
   NumberFormat number,
   Area area,
-  AreaEntry value,
+  _AreaRecord value,
 ) => [
-  if (value.duration case final minutesOrHours?)
-    '${number.format(minutesOrHours)} ${area.id == 'sleep' ? s.hours : s.minutes}',
+  if (value.imported case final imported?) ...[
+    if (value.manual case final manual?) ...[
+      if (area.id == 'sport')
+        '${s.healthTotal} · ${_statsTime(s, number, area.id, value.duration!)}',
+      '${s.healthManual} · ${_statsTime(s, number, area.id, manual)}',
+    ],
+    '${s.healthFrom} · ${_statsTime(s, number, area.id, imported)}',
+  ] else if (value.duration case final duration?)
+    _statsTime(s, number, area.id, duration),
   if (value.walk) s.walk,
   for (final answer in value.allAnswers) _answerSummary(s, number, answer),
 ];
@@ -855,7 +882,7 @@ Widget _areaPreview(
   Strings s,
   NumberFormat number,
   Area area,
-  AreaEntry value, {
+  _AreaRecord value, {
   required bool compact,
   required bool full,
   double top = 12,

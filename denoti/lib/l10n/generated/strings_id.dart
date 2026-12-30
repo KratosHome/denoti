@@ -3879,6 +3879,57 @@ class StringsId extends Strings {
       'Lihat pratinjau data yang dipilih di iPhone ini. Denoti tidak menyimpannya di jurnal atau mengirimkannya ke server.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Di Kesehatan, buka profil → App dan Layanan → Connect. Izinkan Connect mencatat tidur dan latihan. Biarkan Garmin Connect terbuka saat menyinkronkan jam tangan. Di Denoti, izinkan akses baca untuk data yang kamu pilih.';
+
+  @override
+  String get healthSourceReview =>
+      'Kembali ke Denoti. Pratinjau yang terbuka akan diperbarui otomatis. Jika dua sumber menampilkan latihan yang sama, tambahkan sekali saja.';
+
+  @override
+  String get healthSources => 'Sumber data';
+
+  @override
+  String get healthSourceSetup => 'Cara menghubungkan aplikasi';
+
+  @override
+  String get healthStravaGuide =>
+      'Di Strava, buka Anda → Pengaturan → Kelola aplikasi dan perangkat → Health. Ketuk “+” → “Connect”, izinkan Strava mencatat latihan, lalu aktifkan “Send to Health”.';
+
+  @override
+  String get healthPolarGuide =>
+      'Di Polar Flow, buka Lainnya → Pengaturan umum, lalu aktifkan Apple Health. Izinkan Polar Flow mencatat tidur dan latihan. Jika data tidak muncul, ketuk “Sinkronkan sekarang”.';
+
+  @override
+  String get healthOuraGuide =>
+      'Di menu Oura, buka Pengaturan → Berbagi data → Apple Health, lalu aktifkan “Connect to Health”. Izinkan Oura mencatat latihan dan tidur beserta tahapannya. Gen3 dan model yang lebih baru memerlukan keanggotaan Oura aktif.';
+
+  @override
+  String get healthSleepStages => 'Tahapan tidur';
+
+  @override
+  String get healthSleepCore => 'Tidur ringan';
+
+  @override
+  String get healthSleepDeep => 'Tidur lelap';
+
+  @override
+  String get healthSleepREM => 'Tidur REM';
+
+  @override
+  String get healthSleepUnspecified => 'Tahap tidak ditentukan';
+
+  @override
+  String get healthAllSources => 'Semua sumber';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Beberapa sumber mungkin mencatat latihan yang sama. Pilih catatan yang ingin kamu tambahkan.';
+
+  @override
   String get healthRead => 'Minta akses dan lihat pratinjau';
 
   @override

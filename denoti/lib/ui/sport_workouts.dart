@@ -26,6 +26,7 @@ class _WorkoutReviewState extends State<_WorkoutReview> with _Measurements {
   WorkoutChoices? _choices;
   bool _visible = false, _saving = false, _failed = false, _showSkipped = false;
   String? _pending;
+  String? _source;
   List<String> _manual = const [];
   bool _replaces = false;
 
@@ -39,6 +40,7 @@ class _WorkoutReviewState extends State<_WorkoutReview> with _Measurements {
   void didUpdateWidget(_WorkoutReview oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.result != widget.result) _pending = null;
+    if (!widget.result.sourceNames.containsKey(_source)) _source = null;
   }
 
   Future<void> _load() async {
@@ -152,13 +154,18 @@ class _WorkoutReviewState extends State<_WorkoutReview> with _Measurements {
     // Widget diagnostics must never contain a HealthKit identifier.
     final indices = {for (final (i, item) in all.indexed) item.uuid: i};
     final choices = _choices?.entries ?? const <String, WorkoutChoice>{};
+    bool matches(ImportedWorkout item) =>
+        _source == null || item.source == _source;
     final skipped = all
-        .where((item) => choices[item.uuid] == WorkoutChoice.skipped)
+        .where(
+          (item) =>
+              matches(item) && choices[item.uuid] == WorkoutChoice.skipped,
+        )
         .toList();
     final active = all
         .where((item) => choices[item.uuid] != WorkoutChoice.skipped)
         .toList();
-    final remaining = previewWorkouts(active);
+    final remaining = previewWorkouts(active, source: _source);
 
     Widget row(ImportedWorkout item) {
       final id = item.uuid;
@@ -259,8 +266,18 @@ class _WorkoutReviewState extends State<_WorkoutReview> with _Measurements {
               onPressed: _showSport,
               child: Text(s.healthShowSport, textAlign: TextAlign.center),
             ),
+          if (widget.result.sourceNames.length > 1)
+            _sourceFilter(
+              context,
+              names: widget.result.sourceNames,
+              selected: _source,
+              onSelect: _saving || _pending != null
+                  ? null
+                  : (value) => setState(() => _source = value),
+            ),
           if (remaining.needsChoice.isNotEmpty) Text(s.healthOverlap),
-          for (final item in active) row(item),
+          if (remaining.hasPossibleDuplicate) Text(s.healthWorkoutDuplicate),
+          for (final item in active.where(matches)) row(item),
           if (remaining.included.length > 1)
             Text(
               '${s.healthTotal} · ${_duration(remaining.activeDuration)}',

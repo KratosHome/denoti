@@ -5,11 +5,16 @@ Future<DateTime?> _showArchiveWeek(
   JournalStore store,
   DateTime selected,
   DateTime today,
+  _StatsHealth? health,
 ) => Navigator.push<DateTime>(
   context,
   MaterialPageRoute(
-    builder: (_) =>
-        _ArchiveWeek(store: store, selected: selected, today: today),
+    builder: (_) => _ArchiveWeek(
+      store: store,
+      selected: selected,
+      today: today,
+      health: health,
+    ),
   ),
 );
 
@@ -18,9 +23,11 @@ class _ArchiveWeek extends StatefulWidget {
     required this.store,
     required this.selected,
     required this.today,
+    required this.health,
   });
 
   final JournalStore store;
+  final _StatsHealth? health;
   final DateTime selected;
   final DateTime today;
 
@@ -54,7 +61,12 @@ class _ArchiveWeekState extends State<_ArchiveWeek> {
     final sunday = _offset(_monday, 6);
     final last = sunday.isAfter(widget.today) ? widget.today : sunday;
     try {
-      final data = _readRange(widget.store, _monday, last);
+      final data = _readRange(
+        widget.store,
+        _monday,
+        last,
+        health: widget.health,
+      );
       _week = _readWeek(data, _monday, widget.today);
       _data = data;
     } on Object {
@@ -108,14 +120,16 @@ class _ArchiveWeekState extends State<_ArchiveWeek> {
                               ],
                             ),
                           )
-                        : _Overview(
-                            data: data,
-                            first: _monday,
-                            today: widget.today,
-                            period: _Period.week,
-                            archiveDate: widget.selected,
-                            week: _week,
-                            onEdit: (day) => Navigator.pop(context, day),
+                        : data.live(
+                            (context) => _Overview(
+                              data: data,
+                              first: _monday,
+                              today: widget.today,
+                              period: _Period.week,
+                              archiveDate: widget.selected,
+                              week: _week,
+                              onEdit: (day) => Navigator.pop(context, day),
+                            ),
                           ),
                   ),
                 ),

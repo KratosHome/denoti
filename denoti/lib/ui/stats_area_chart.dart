@@ -11,7 +11,7 @@ class _AreaChart extends StatelessWidget {
 
   final Area area;
   final DateTime first, today;
-  final Map<DateTime, AreaEntry> records;
+  final Map<DateTime, _AreaRecord> records;
   final ValueChanged<DateTime> onDay;
 
   @override
@@ -24,7 +24,7 @@ class _AreaChart extends StatelessWidget {
     final values = days
         .where((day) => !day.isAfter(today))
         .map((day) => records[day])
-        .whereType<AreaEntry>();
+        .whereType<_AreaRecord>();
     final bars = values.any(
       (v) => v.scale == AreaScale.points && v.rating != null,
     );
@@ -47,7 +47,7 @@ class _AreaChart extends StatelessWidget {
             ratingLabel(s, value.scale, rating, areaId: area.id),
         if (walk) s.walk,
         if (value?.duration case final duration?)
-          '${number.format(duration)} ${area.id == 'sleep' ? s.hours : s.minutes}',
+          _statsTime(s, number, area.id, duration),
       ].join(' · ');
       return Tooltip(
         message: hint,
@@ -93,7 +93,7 @@ class _AreaChart extends StatelessWidget {
 
   Widget _mark(
     BuildContext context,
-    AreaEntry? value,
+    _AreaRecord? value,
     NumberFormat number,
     Color color,
     bool bars,
@@ -135,17 +135,17 @@ class _AreaChart extends StatelessWidget {
     }
     final mark = switch (value) {
       null => Text('–', style: context.palette.sub),
-      AreaEntry(rating: null) => Icon(
+      _AreaRecord(rating: null) => Icon(
         Icons.edit_note_rounded,
         color: color,
         size: 21,
       ),
-      AreaEntry(scale: AreaScale.hearts) => Icon(
+      _AreaRecord(scale: AreaScale.hearts) => Icon(
         rating == 2 ? Icons.favorite_rounded : Icons.heart_broken_outlined,
         color: color,
         size: 23,
       ),
-      AreaEntry(rating: final score?) => FaceIcon(
+      _AreaRecord(rating: final score?) => FaceIcon(
         score,
         color: color,
         size: 24,

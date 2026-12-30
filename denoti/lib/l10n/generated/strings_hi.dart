@@ -3864,6 +3864,57 @@ class StringsHi extends Strings {
       'इस iPhone पर चुने हुए डेटा का प्रीव्यू देखें। Denoti इसे आपकी डायरी में सेव नहीं करेगा या किसी सर्वर पर नहीं भेजेगा।';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Health में प्रोफ़ाइल → ऐप्स और सेवाएँ → Connect खोलें। नींद और वर्कआउट का डेटा रिकॉर्ड करने की अनुमति दें। घड़ी सिंक करते समय Garmin Connect खुला रखें। Denoti में चुना हुआ डेटा पढ़ने की अनुमति दें।';
+
+  @override
+  String get healthSourceReview =>
+      'Denoti पर लौटें। खुला हुआ प्रीव्यू अपने आप अपडेट हो जाएगा। अगर दो स्रोतों में एक ही वर्कआउट दिखे, तो उसे सिर्फ़ एक बार जोड़ें।';
+
+  @override
+  String get healthSources => 'डेटा स्रोत';
+
+  @override
+  String get healthSourceSetup => 'ऐप्स कैसे कनेक्ट करें';
+
+  @override
+  String get healthStravaGuide =>
+      'Strava में आप → सेटिंग्स → ऐप्स और डिवाइस मैनेज करें → Health खोलें। पहले “+” और फिर “Connect” पर टैप करें। वर्कआउट रिकॉर्ड करने की अनुमति दें और “Send to Health” चालू करें।';
+
+  @override
+  String get healthPolarGuide =>
+      'Polar Flow में और → सामान्य सेटिंग्स खोलें और Apple Health चालू करें। नींद और वर्कआउट का डेटा रिकॉर्ड करने की अनुमति दें। अगर डेटा न दिखे, तो “अभी सिंक करें” पर टैप करें।';
+
+  @override
+  String get healthOuraGuide =>
+      'Oura के मेन्यू में सेटिंग्स → डेटा शेयर करना → Apple Health खोलें और “Connect to Health” चालू करें। वर्कआउट और नींद का डेटा रिकॉर्ड करने की अनुमति दें, जिसमें नींद के चरण भी शामिल हैं। Gen3 और उसके बाद के मॉडल के लिए सक्रिय Oura सदस्यता ज़रूरी है।';
+
+  @override
+  String get healthSleepStages => 'नींद के चरण';
+
+  @override
+  String get healthSleepCore => 'हल्की नींद';
+
+  @override
+  String get healthSleepDeep => 'गहरी नींद';
+
+  @override
+  String get healthSleepREM => 'REM नींद';
+
+  @override
+  String get healthSleepUnspecified => 'चरण दर्ज नहीं है';
+
+  @override
+  String get healthAllSources => 'सभी स्रोत';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'हो सकता है कि अलग-अलग स्रोतों ने एक ही वर्कआउट रिकॉर्ड किया हो। वह रिकॉर्ड चुनें जिसे आप जोड़ना चाहते हैं।';
+
+  @override
   String get healthRead => 'ऐक्सेस माँगें और प्रीव्यू देखें';
 
   @override

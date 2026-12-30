@@ -3899,6 +3899,57 @@ class StringsNl extends Strings {
       'Bekijk de geselecteerde gegevens op deze iPhone. Denoti slaat ze niet op in je dagboek en stuurt ze niet naar een server.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Ga in Gezondheid naar je profiel → Apps en voorzieningen → Connect. Geef Connect toestemming om slaap en trainingen vast te leggen. Houd Garmin Connect open terwijl je je horloge synchroniseert. Geef Denoti toestemming om de gekozen gegevens te lezen.';
+
+  @override
+  String get healthSourceReview =>
+      'Ga terug naar Denoti. De geopende voorvertoning wordt automatisch bijgewerkt. Als twee bronnen dezelfde training tonen, voeg je die maar één keer toe.';
+
+  @override
+  String get healthSources => 'Gegevensbronnen';
+
+  @override
+  String get healthSourceSetup => 'Zo koppel je apps';
+
+  @override
+  String get healthStravaGuide =>
+      'Ga in Strava naar Jij → Instellingen → Apps en apparaten beheren → Health. Tik op ‘+’ → ‘Connect’, geef toestemming om trainingen vast te leggen en schakel ‘Send to Health’ in.';
+
+  @override
+  String get healthPolarGuide =>
+      'Ga in Polar Flow naar Meer → Algemene instellingen en schakel Apple Health in. Geef toestemming om slaap en trainingen vast te leggen. Zie je geen gegevens? Tik dan op ‘Nu synchroniseren’.';
+
+  @override
+  String get healthOuraGuide =>
+      'Ga in het Oura-menu naar Instellingen → Gegevens delen → Apple Health en schakel ‘Connect to Health’ in. Geef toestemming om trainingen en slaap, inclusief slaapfasen, vast te leggen. Voor Gen3 en nieuwere ringen heb je een actief Oura-lidmaatschap nodig.';
+
+  @override
+  String get healthSleepStages => 'Slaapfasen';
+
+  @override
+  String get healthSleepCore => 'Lichte slaap';
+
+  @override
+  String get healthSleepDeep => 'Diepe slaap';
+
+  @override
+  String get healthSleepREM => 'Remslaap';
+
+  @override
+  String get healthSleepUnspecified => 'Fase niet opgegeven';
+
+  @override
+  String get healthAllSources => 'Alle bronnen';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Verschillende bronnen hebben mogelijk dezelfde training vastgelegd. Kies welke registratie je wilt toevoegen.';
+
+  @override
   String get healthRead => 'Vraag toegang en bekijk';
 
   @override

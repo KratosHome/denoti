@@ -2,9 +2,9 @@ import Flutter
 import HealthKit
 import UIKit
 
-final class HealthAccess: NSObject, FlutterStreamHandler {
+final class HealthAccess: NSObject {
   private lazy var store = HKHealthStore()
-  private var workoutQuery: HKAnchoredObjectQuery?
+  private var watches: [WatchScope: (id: Int64, query: HKAnchoredObjectQuery)] = [:]
   private var foreground = ForegroundReads()
   private static let choicesQueue = DispatchQueue(label: "app.denoti.journal.health.choices")
 
@@ -18,9 +18,11 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
     channel.setMethodCallHandler { call, result in
       access.handle(call, result)
     }
-    let workouts = FlutterEventChannel(
-      name: "app.denoti.journal/health/workouts", binaryMessenger: messenger)
-    workouts.setStreamHandler(access)
+    for scope in WatchScope.allCases {
+      let changes = FlutterEventChannel(
+        name: "app.denoti.journal/health/\(scope.rawValue)", binaryMessenger: messenger)
+      changes.setStreamHandler(ChangeHandler(access, scope))
+    }
     NotificationCenter.default.addObserver(
       access, selector: #selector(leaveForeground),
       name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -56,7 +58,13 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
         do {
           let root = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-          let response = try HealthChoiceStore(directory: root).perform(command, args)
+          let store = HealthChoiceStore(directory: root)
+          let response: Any?
+          if command.isRange {
+            response = try store.readRange(command, args)
+          } else {
+            response = try store.perform(command, args)
+          }
           DispatchQueue.main.async { result(response) }
         } catch HealthChoiceStore.Failure.invalidArguments {
           DispatchQueue.main.async { result(Self.error("invalidArguments")) }
@@ -119,21 +127,24 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
       guard args.count == 3 else { return nil }
       return predicate(args, options: [], maxHours: 76)
     }
-    guard let ids = args["ids"] as? [String], !ids.isEmpty else { return nil }
-    var uuids = Set<UUID>()
-    for id in ids {
-      guard let uuid = HealthChoiceStore.uuid(id) else { return nil }
-      uuids.insert(uuid)
-    }
+    guard let selected = idPredicate(args["ids"]) else { return nil }
     if type == "sleep" {
       // A previously chosen session stays on its original day when travelling.
-      guard args.count == 2, uuids.count == ids.count else { return nil }
-      return HKQuery.predicateForObjects(with: uuids)
+      guard args.count == 2 else { return nil }
+      return selected
     }
-    guard type == "workouts", let window = predicate(args, options: [.strictStartDate]) else { return nil }
-    return NSCompoundPredicate(andPredicateWithSubpredicates: [
-      window, HKQuery.predicateForObjects(with: uuids),
-    ])
+    guard type == "workouts", args.count == 4,
+          let window = predicate(args, options: [.strictStartDate]) else { return nil }
+    return NSCompoundPredicate(andPredicateWithSubpredicates: [window, selected])
+  }
+
+  private static func idPredicate(_ value: Any?) -> NSPredicate? {
+    guard let ids = value as? [String], !ids.isEmpty else { return nil }
+    var uuids = Set<UUID>()
+    for id in ids {
+      guard let uuid = HealthChoiceStore.uuid(id), uuids.insert(uuid).inserted else { return nil }
+    }
+    return HKQuery.predicateForObjects(with: uuids)
   }
 
   static func predicate(_ args: [String: Any]?, options: HKQueryOptions, maxHours: Double = 26) -> NSPredicate? {
@@ -144,25 +155,86 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
       end: Date(timeIntervalSince1970: Double(end) / 1000), options: options)
   }
 
-  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
-    stopWorkouts()
-    guard let args = arguments as? [String: Any], let id = args["id"] as? Int64,
-          let predicate = Self.predicate(args, options: [.strictStartDate]) else {
-      events(Self.error("invalidArguments"))
+  enum WatchScope: String, CaseIterable {
+    case workouts, sleep, selectedWorkouts, selectedSleep, statsWorkouts, statsSleep
+
+    private var sampleName: String {
+      switch self {
+      case .sleep, .selectedSleep, .statsSleep: return "sleep"
+      case .workouts, .selectedWorkouts, .statsWorkouts: return "workouts"
+      }
+    }
+
+    // A channel for confirmed records must never fall back to reading a whole day.
+    func request(_ arguments: Any?) -> (id: Int64, type: HKSampleType, predicate: NSPredicate)? {
+      guard var args = arguments as? [String: Any], let listener = args.removeValue(forKey: "id"),
+            let id = listener as? Int64, id > 0,
+            let type = HealthAccess.sampleType(sampleName) else { return nil }
+      let keys: Set<String>
+      switch self {
+      case .workouts, .sleep: keys = ["startMs", "endMs"]
+      case .selectedWorkouts: keys = ["startMs", "endMs", "ids"]
+      case .selectedSleep: keys = ["ids"]
+      case .statsSleep, .statsWorkouts:
+        // Flutter numbers can bridge a boolean or an integral double to Int64.
+        guard let number = listener as? NSNumber, CFGetTypeID(number) == CFNumberGetTypeID(),
+              !CFNumberIsFloatType(number), args.count == 1,
+              let predicate = HealthAccess.idPredicate(args["ids"]) else { return nil }
+        return (id, type, predicate)
+      }
+      guard Set(args.keys) == keys else { return nil }
+      args["type"] = sampleName
+      let predicate = self == .workouts
+        ? HealthAccess.predicate(args, options: [.strictStartDate])
+        : HealthAccess.readPredicate(args)
+      guard let predicate else { return nil }
+      return (id, type, predicate)
+    }
+  }
+
+  private final class ChangeHandler: NSObject, FlutterStreamHandler {
+    let access: HealthAccess
+    let scope: WatchScope
+
+    init(_ access: HealthAccess, _ scope: WatchScope) {
+      self.access = access
+      self.scope = scope
+    }
+
+    func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+      access.listen(scope, arguments, events)
       return nil
+    }
+
+    func onCancel(withArguments arguments: Any?) -> FlutterError? {
+      // Flutter passes nil on a hot restart, otherwise cancel only the matching subscription.
+      if let arguments {
+        guard let args = arguments as? [String: Any], let id = args["id"] as? Int64,
+              access.watches[scope]?.id == id else { return nil }
+      }
+      access.stop(scope)
+      return nil
+    }
+  }
+
+  private func listen(_ scope: WatchScope, _ arguments: Any?, _ events: @escaping FlutterEventSink) {
+    stop(scope)
+    guard let (id, type, predicate) = scope.request(arguments) else {
+      events(Self.error("invalidArguments"))
+      return
     }
     guard Self.available, UIApplication.shared.applicationState != .background else {
       events(["id": id, "error": "unavailable"])
-      return nil
+      return
     }
-    // HealthKit owns the cursor for this date only. Reopening starts with a fresh day.
+    // The cursor belongs to this query only. Reopening starts with a fresh snapshot.
     let receive: (HKAnchoredObjectQuery, [HKSample]?, [HKDeletedObject]?, HKQueryAnchor?, Error?) -> Void = {
       [weak self] query, samples, deleted, _, error in
       DispatchQueue.main.async {
-        guard let self, self.workoutQuery === query,
+        guard let self, self.watches[scope]?.query === query,
               UIApplication.shared.applicationState != .background else { return }
         guard error == nil, let samples, let deleted else {
-          self.stopWorkouts()
+          self.stop(scope)
           events(["id": id, "error": Self.failure(error).code])
           return
         }
@@ -174,17 +246,11 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
       }
     }
     let query = HKAnchoredObjectQuery(
-      type: HKObjectType.workoutType(), predicate: predicate, anchor: nil,
+      type: type, predicate: predicate, anchor: nil,
       limit: HKObjectQueryNoLimit, resultsHandler: receive)
     query.updateHandler = receive
-    workoutQuery = query
+    watches[scope] = (id, query)
     store.execute(query)
-    return nil
-  }
-
-  func onCancel(withArguments arguments: Any?) -> FlutterError? {
-    stopWorkouts()
-    return nil
   }
 
   // A one-shot HKSampleQuery completes itself. Never deliver a result from a
@@ -198,17 +264,20 @@ final class HealthAccess: NSObject, FlutterStreamHandler {
 
   @objc private func leaveForeground() {
     foreground.invalidate()
-    stopWorkouts()
+    stopAll()
   }
 
-  private func stopWorkouts() {
-    guard let query = workoutQuery else { return }
-    workoutQuery = nil
-    store.stop(query)
+  private func stop(_ scope: WatchScope) {
+    guard let watch = watches.removeValue(forKey: scope) else { return }
+    store.stop(watch.query)
+  }
+
+  private func stopAll() {
+    for scope in WatchScope.allCases { stop(scope) }
   }
 
   deinit {
-    stopWorkouts()
+    stopAll()
   }
 
   static func milliseconds(_ date: Date) -> Int64? {
@@ -291,11 +360,18 @@ struct HealthChoiceStore {
   enum Command: String {
     case readWorkoutChoices, writeWorkoutChoices, clearWorkoutChoices
     case readSleepChoices, writeSleepChoices, clearSleepChoices
+    case readWorkoutChoicesRange, readSleepChoicesRange
+
+    var isRange: Bool {
+      self == .readWorkoutChoicesRange || self == .readSleepChoicesRange
+    }
 
     var isSleep: Bool {
       switch self {
-      case .readSleepChoices, .writeSleepChoices, .clearSleepChoices: return true
-      case .readWorkoutChoices, .writeWorkoutChoices, .clearWorkoutChoices: return false
+      case .readSleepChoices, .writeSleepChoices, .clearSleepChoices, .readSleepChoicesRange:
+        return true
+      case .readWorkoutChoices, .writeWorkoutChoices, .clearWorkoutChoices, .readWorkoutChoicesRange:
+        return false
       }
     }
   }
@@ -308,13 +384,61 @@ struct HealthChoiceStore {
     return id
   }
 
-  func perform(_ command: Command, _ args: [String: Any]?) throws -> [String: String]? {
-    guard let args, let scope = args["scope"] as? String, scope.utf8.count == 64,
+  private static let dayFormatter: DateFormatter = {
+    let date = DateFormatter()
+    date.locale = Locale(identifier: "en_US_POSIX")
+    date.timeZone = TimeZone(secondsFromGMT: 0)
+    date.dateFormat = "yyyy-MM-dd"
+    return date
+  }()
+
+  private static func date(_ day: String) -> Date? {
+    guard day.utf8.count == 10, let parsed = dayFormatter.date(from: day),
+          dayFormatter.string(from: parsed) == day else { return nil }
+    return parsed
+  }
+
+  private func paths(_ command: Command, _ args: [String: Any]) throws -> (URL, URL) {
+    guard let scope = args["scope"] as? String, scope.utf8.count == 64,
           scope.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
     else { throw Failure.invalidArguments }
     let root = directory.appendingPathComponent(
       command.isSleep ? "SleepChoices" : "WorkoutChoices", isDirectory: true)
-    let folder = root.appendingPathComponent(scope, isDirectory: true)
+    return (root, root.appendingPathComponent(scope, isDirectory: true))
+  }
+
+  private func read(_ file: URL, sleep: Bool) throws -> [String: String] {
+    let stored = try PropertyListDecoder().decode([String: String].self, from: Data(contentsOf: file))
+    guard let choices = validated(stored, sleep: sleep) else { throw Failure.invalidStorage }
+    return choices
+  }
+
+  func readRange(_ command: Command, _ args: [String: Any]?) throws -> [String: [String: String]] {
+    guard command.isRange, let args, args.count == 3,
+          let first = args["first"] as? String, let start = Self.date(first),
+          let last = args["last"] as? String, let end = Self.date(last),
+          start <= end, end.timeIntervalSince(start) < 366 * 86_400
+    else { throw Failure.invalidArguments }
+    let (root, folder) = try paths(command, args)
+    guard try exists(root, .typeDirectory), try exists(folder, .typeDirectory) else { return [:] }
+
+    var result = [String: [String: String]]()
+    // List once so a sparse year doesn't need a filesystem lookup for every missing day.
+    for name in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
+      guard name.hasSuffix(".plist") else { continue }
+      let day = String(name.dropLast(".plist".count))
+      guard first <= day, day <= last, Self.date(day) != nil else { continue }
+      let file = folder.appendingPathComponent(name)
+      guard try exists(file, .typeRegular) else { continue }
+      let accepted = try read(file, sleep: command.isSleep).filter { $0.value != "skipped" }
+      if !accepted.isEmpty { result[day] = accepted }
+    }
+    return result
+  }
+
+  func perform(_ command: Command, _ args: [String: Any]?) throws -> [String: String]? {
+    guard !command.isRange, let args else { throw Failure.invalidArguments }
+    let (root, folder) = try paths(command, args)
     if command == .clearWorkoutChoices || command == .clearSleepChoices {
       guard args.count == 1 else { throw Failure.invalidArguments }
       if try exists(root, .typeDirectory), try exists(folder, .typeDirectory) {
@@ -323,12 +447,7 @@ struct HealthChoiceStore {
       return nil
     }
 
-    guard let day = args["day"] as? String, day.utf8.count == 10 else { throw Failure.invalidArguments }
-    let date = DateFormatter()
-    date.locale = Locale(identifier: "en_US_POSIX")
-    date.timeZone = TimeZone(secondsFromGMT: 0)
-    date.dateFormat = "yyyy-MM-dd"
-    guard let parsed = date.date(from: day), date.string(from: parsed) == day
+    guard let day = args["day"] as? String, Self.date(day) != nil
     else { throw Failure.invalidArguments }
     let file = folder.appendingPathComponent(day + ".plist")
     let present = try exists(root, .typeDirectory) && exists(folder, .typeDirectory)
@@ -336,9 +455,7 @@ struct HealthChoiceStore {
     if command == .readWorkoutChoices || command == .readSleepChoices {
       guard args.count == 2 else { throw Failure.invalidArguments }
       guard present else { return [:] }
-      let stored = try PropertyListDecoder().decode([String: String].self, from: Data(contentsOf: file))
-      guard let choices = validated(stored, sleep: command.isSleep) else { throw Failure.invalidStorage }
-      return choices
+      return try read(file, sleep: command.isSleep)
     }
     guard args.count == 3, let raw = args["choices"] as? [String: String],
           let choices = validated(raw, sleep: command.isSleep)

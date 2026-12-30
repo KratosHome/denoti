@@ -10,6 +10,7 @@ import '../app_time/desktop_usage.dart';
 import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../health/health_access.dart' show HealthType;
+import '../health/health_journals.dart';
 import '../l10n/generated/strings.dart';
 import '../welcome_page.dart';
 import 'account_page.dart';
@@ -81,6 +82,14 @@ class _JournalShellState extends State<JournalShell>
   );
   ProtectionController? _protection;
   bool get _blocked => _protection?.blocked ?? true;
+  HealthJournals? _statsJournals() {
+    final account = _account;
+    if (!mounted || _blocked || account == null || tab != _Tab.stats) {
+      return null;
+    }
+    return healthJournalsFor(widget.store, account);
+  }
+
   ModalRoute<dynamic>? _route;
   bool get _supportsTaps =>
       hasAppleServices ||
@@ -241,7 +250,10 @@ class _JournalShellState extends State<JournalShell>
   }
 
   void _accountChanged() {
-    if (mounted && (tab == _Tab.apps || tab == _Tab.plans)) setState(() {});
+    if (mounted &&
+        (tab == _Tab.apps || tab == _Tab.plans || tab == _Tab.stats)) {
+      setState(() {});
+    }
     _scheduleRules();
   }
 
@@ -656,6 +668,11 @@ class _JournalShellState extends State<JournalShell>
                   if (_visited.contains(_Tab.stats))
                     StatsPage(
                       active: tab == _Tab.stats,
+                      health:
+                          hasAppleServices &&
+                              defaultTargetPlatform == TargetPlatform.iOS
+                          ? _statsJournals
+                          : null,
                       showCalendar: showCalendar,
                       onViewChanged: (calendar) =>
                           setState(() => showCalendar = calendar),

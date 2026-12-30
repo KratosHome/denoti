@@ -3853,6 +3853,57 @@ class StringsBn extends Strings {
       'এই iPhone-এ বেছে নেওয়া ডেটার প্রিভিউ দেখুন। Denoti এই ডেটা আপনার জার্নালে সংরক্ষণ করবে না বা কোনো সার্ভারে পাঠাবে না।';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Health-এ প্রোফাইল → অ্যাপ ও পরিষেবা → Connect খুলুন। ঘুম ও ব্যায়ামের তথ্য রেকর্ড করার অনুমতি দিন। Garmin Connect খোলা রেখে ঘড়ি সিঙ্ক করুন। Denoti-তে বেছে নেওয়া ডেটা পড়ার অনুমতি দিন।';
+
+  @override
+  String get healthSourceReview =>
+      'Denoti-তে ফিরে আসুন। খোলা প্রিভিউ নিজে থেকেই আপডেট হবে। দুটি উৎসে একই ব্যায়াম দেখালে সেটি একবারই যোগ করুন।';
+
+  @override
+  String get healthSources => 'ডেটার উৎস';
+
+  @override
+  String get healthSourceSetup => 'অ্যাপ কীভাবে সংযুক্ত করবেন';
+
+  @override
+  String get healthStravaGuide =>
+      'Strava-তে আপনি → সেটিংস → অ্যাপ ও ডিভাইস পরিচালনা → Health খুলুন। প্রথমে “+” এবং তারপর “Connect”-এ ট্যাপ করুন। ব্যায়ামের তথ্য রেকর্ড করার অনুমতি দিন এবং “Send to Health” চালু করুন।';
+
+  @override
+  String get healthPolarGuide =>
+      'Polar Flow-তে আরও → সাধারণ সেটিংস খুলুন এবং Apple Health চালু করুন। ঘুম ও ব্যায়ামের তথ্য রেকর্ড করার অনুমতি দিন। ডেটা দেখা না গেলে “এখনই সিঙ্ক করুন”-এ ট্যাপ করুন।';
+
+  @override
+  String get healthOuraGuide =>
+      'Oura মেনুতে সেটিংস → ডেটা শেয়ারিং → Apple Health খুলুন এবং “Connect to Health” চালু করুন। ব্যায়ামের তথ্য এবং ঘুমের বিভিন্ন পর্যায়সহ ঘুমের তথ্য রেকর্ড করার অনুমতি দিন। Gen3 ও পরবর্তী মডেলের জন্য সক্রিয় Oura সদস্যতা প্রয়োজন।';
+
+  @override
+  String get healthSleepStages => 'ঘুমের পর্যায়';
+
+  @override
+  String get healthSleepCore => 'হালকা ঘুম';
+
+  @override
+  String get healthSleepDeep => 'গভীর ঘুম';
+
+  @override
+  String get healthSleepREM => 'REM ঘুম';
+
+  @override
+  String get healthSleepUnspecified => 'পর্যায় উল্লেখ করা হয়নি';
+
+  @override
+  String get healthAllSources => 'সব উৎস';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'একই ব্যায়াম একাধিক উৎসে রেকর্ড হয়ে থাকতে পারে। যে রেকর্ডটি যোগ করতে চান, সেটি বেছে নিন।';
+
+  @override
   String get healthRead => 'অ্যাক্সেস চেয়ে প্রিভিউ দেখুন';
 
   @override

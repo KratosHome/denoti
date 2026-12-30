@@ -10,7 +10,7 @@ class _HealthSettings extends StatefulWidget {
     this.readEntry,
   });
 
-  final _HealthJournals? journals;
+  final HealthJournals? journals;
   final HealthType? fixedType;
   final VoidCallback onAreasChanged;
   final DateTime? day;
@@ -40,8 +40,9 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
   var _status = _HealthStatus.checking;
   SleepResult? _sleep;
   WorkoutResult? _workouts;
-  StreamSubscription<WorkoutResult>? _workoutSubscription;
-  Timer? _firstWorkoutTimeout;
+  final _stops = <VoidCallback>[];
+  late ProtectionController _protection;
+  bool _hidden = false, _resumePreview = false;
   late final AppLifecycleListener _lifecycle;
   int _revision = 0;
 
@@ -50,14 +51,49 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     super.initState();
     if (widget.fixedType case final type?) _selected.add(type);
     _lifecycle = AppLifecycleListener(
-      onHide: () {
-        if (_status == _HealthStatus.loading ||
-            _status == _HealthStatus.preview) {
-          setState(_clear);
-        }
+      onHide: () => setState(() {
+        _hidden = true;
+        _pause();
+      }),
+      onResume: () {
+        _hidden = false;
+        _resumeIfVisible();
       },
     );
-    _check();
+    if (widget.journals != null) _check();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _protection = ProtectionScope.of(context);
+    if (_protection.blocked) {
+      // The system authorization sheet can briefly obscure the app.
+      if (_status == _HealthStatus.preview || _stops.isNotEmpty) _pause();
+    } else {
+      _resumeIfVisible();
+    }
+  }
+
+  void _pause() {
+    if (_status != _HealthStatus.preview && _status != _HealthStatus.loading) {
+      return;
+    }
+    final resume = _status == _HealthStatus.preview;
+    _clear();
+    _resumePreview = resume;
+  }
+
+  void _resumeIfVisible() {
+    if (!_resumePreview ||
+        _hidden ||
+        _protection.blocked ||
+        ModalRoute.isCurrentOf(context) != true) {
+      return;
+    }
+    // Restore only a previously opened preview. Never trigger authorization here.
+    _resumePreview = false;
+    if (_requested.containsAll(_selected)) unawaited(_preview());
   }
 
   @override
@@ -67,16 +103,13 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     super.dispose();
   }
 
-  void _stopWorkouts() {
-    _firstWorkoutTimeout?.cancel();
-    _firstWorkoutTimeout = null;
-    unawaited(_workoutSubscription?.cancel());
-    _workoutSubscription = null;
-  }
-
   void _clear() {
     _revision++;
-    _stopWorkouts();
+    _resumePreview = false;
+    for (final stop in _stops) {
+      stop();
+    }
+    _stops.clear();
     _sleep = null;
     _workouts = null;
     _status = _HealthStatus.ready;
@@ -97,7 +130,6 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     );
   }
 
-  // Keep the other category usable if one HealthKit query fails.
   Future<T?> _read<T>(Future<T> query) async {
     try {
       return await query.timeout(const Duration(seconds: 15));
@@ -111,7 +143,11 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
   }
 
   Future<void> _preview() async {
-    if (_selected.isEmpty || _status == _HealthStatus.loading) return;
+    if (widget.journals == null ||
+        _selected.isEmpty ||
+        _status == _HealthStatus.loading) {
+      return;
+    }
     setState(() {
       _clear();
       _status = _HealthStatus.loading;
@@ -145,40 +181,47 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
       // The prompt finished. HealthKit does not disclose read permission.
       _requested.addAll(pending);
     }
-    final waiting = {..._selected};
-    void received(HealthType type, VoidCallback update) {
-      if (!current()) return;
+    if (_hidden || _protection.blocked) {
       setState(() {
-        update();
-        waiting.remove(type);
-        if (waiting.isEmpty) _status = _HealthStatus.preview;
+        _clear();
+        _resumePreview = true;
       });
+      return;
+    }
+    // Keep the other category usable if one HealthKit query fails.
+    final waiting = {..._selected};
+    void watch<T>(HealthType type, Stream<T> stream, void Function(T?) assign) {
+      void received(T? value) {
+        if (!current()) return;
+        setState(() {
+          assign(value);
+          waiting.remove(type);
+          if (waiting.isEmpty) _status = _HealthStatus.preview;
+        });
+      }
+
+      _stops.add(
+        listenHealth<T>(
+          stream,
+          onData: received,
+          onFailure: () => received(null),
+        ),
+      );
     }
 
     if (_selected.contains(HealthType.workouts)) {
-      void failed() {
-        if (!current()) return;
-        _stopWorkouts();
-        received(HealthType.workouts, () => _workouts = null);
-      }
-
-      // A quiet stream is expected after the first batch, even on an empty day.
-      _firstWorkoutTimeout = Timer(const Duration(seconds: 15), failed);
-      _workoutSubscription = _access
-          .watchWorkouts(_day)
-          .listen(
-            (result) => received(HealthType.workouts, () {
-              _firstWorkoutTimeout?.cancel();
-              _firstWorkoutTimeout = null;
-              _workouts = result;
-            }),
-            onError: (Object _) => failed(),
-            onDone: failed,
-          );
+      watch(
+        HealthType.workouts,
+        _access.watchWorkouts(_day),
+        (value) => _workouts = value,
+      );
     }
     if (_selected.contains(HealthType.sleep)) {
-      final sleep = await _read(_access.readSleep(_day));
-      received(HealthType.sleep, () => _sleep = sleep);
+      watch(
+        HealthType.sleep,
+        _access.watchSleep(_day),
+        (value) => _sleep = value,
+      );
     }
   }
 
@@ -362,7 +405,9 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                         : s.healthHint,
                     style: hint,
                   ),
-                  if (_status == _HealthStatus.checking)
+                  if (widget.journals == null)
+                    Text(s.protectLocked, style: _rowTitle(context))
+                  else if (_status == _HealthStatus.checking)
                     const Center(child: CircularProgressIndicator.adaptive())
                   else if (unavailable ||
                       _status == _HealthStatus.checkFailed) ...[
@@ -457,6 +502,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                           style: hint.copyWith(color: p.text),
                         ),
                       ),
+                    if (!fixedDay) _HealthSetup(hint: hint),
                     if (showResult && sleepSelected)
                       _results(s.sleep, sleep == null, [
                         if (sleep != null && sleep.sessions.isNotEmpty)
@@ -550,12 +596,41 @@ mixin _Measurements<T extends StatefulWidget> on State<T> {
     SleepResult result,
     SleepSession item, {
     bool showDuration = true,
-  }) => _measurement(
-    result.sourceNames[item.source]!,
-    showDuration ? item.duration : null,
-    item.start,
-    item.end,
-  );
+    bool showStages = true,
+  }) {
+    final summary = _measurement(
+      result.sourceNames[item.source]!,
+      showDuration ? item.duration : null,
+      item.start,
+      item.end,
+    );
+    final stages = item.stageDurations;
+    if (!showStages ||
+        !stages.keys.any((stage) => stage != SleepStage.asleepUnspecified)) {
+      return summary;
+    }
+    final s = Strings.of(context);
+    final labels = {
+      SleepStage.asleepCore: s.healthSleepCore,
+      SleepStage.asleepDeep: s.healthSleepDeep,
+      SleepStage.asleepREM: s.healthSleepREM,
+      SleepStage.asleepUnspecified: s.healthSleepUnspecified,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        summary,
+        Text(s.healthSleepStages, style: _rowTitle(context)),
+        for (final entry in labels.entries)
+          if (stages[entry.key] case final duration?)
+            Text(
+              '${entry.value} · ${_duration(duration)}',
+              style: TextStyle(color: context.palette.muted, height: 1.4),
+            ),
+      ],
+    );
+  }
 
   String _duration(Duration duration) {
     final s = Strings.of(context);
@@ -587,12 +662,16 @@ mixin _Measurements<T extends StatefulWidget> on State<T> {
     return '$kind · ${result.sourceNames[item.source]!}';
   }
 
-  Widget _workout(WorkoutResult result, ImportedWorkout item) => _measurement(
+  Widget _workout(
+    WorkoutResult result,
+    ImportedWorkout item, {
+    bool showDistance = true,
+  }) => _measurement(
     _workoutTitle(result, item),
     item.activeDuration,
     item.start,
     item.end,
-    item.distanceMeters,
+    showDistance ? item.distanceMeters : null,
   );
 
   Widget _measurement(

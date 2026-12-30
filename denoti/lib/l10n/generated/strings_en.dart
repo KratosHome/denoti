@@ -3854,6 +3854,57 @@ class StringsEn extends Strings {
       'Preview the selected data on this iPhone. Denoti won’t save it to your journal or send it to a server.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'In Health, go to your profile → Apps and Services → Connect. Allow Connect to write sleep and workout data. Keep Garmin Connect open while you sync your watch. In Denoti, allow access to read the data you select.';
+
+  @override
+  String get healthSourceReview =>
+      'Return to Denoti. The open preview refreshes automatically. If two sources show the same workout, add it only once.';
+
+  @override
+  String get healthSources => 'Data sources';
+
+  @override
+  String get healthSourceSetup => 'How to connect apps';
+
+  @override
+  String get healthStravaGuide =>
+      'In Strava, go to You → Settings → Manage Apps and Devices → Health. Tap + → Connect, allow Strava to write workout data and turn on Send to Health.';
+
+  @override
+  String get healthPolarGuide =>
+      'In Polar Flow, go to More → General Settings and turn on Apple Health. Allow Polar Flow to write sleep and workout data. If no data appears, tap Sync Now.';
+
+  @override
+  String get healthOuraGuide =>
+      'In the Oura menu, go to Settings → Data Sharing → Apple Health and turn on Connect to Health. Allow Oura to write workouts and sleep data, including sleep stages. Gen3 and newer rings require an active Oura membership.';
+
+  @override
+  String get healthSleepStages => 'Sleep stages';
+
+  @override
+  String get healthSleepCore => 'Light sleep';
+
+  @override
+  String get healthSleepDeep => 'Deep sleep';
+
+  @override
+  String get healthSleepREM => 'REM sleep';
+
+  @override
+  String get healthSleepUnspecified => 'Stage unspecified';
+
+  @override
+  String get healthAllSources => 'All sources';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Different sources may have recorded the same workout. Choose which record to add.';
+
+  @override
   String get healthRead => 'Request access and preview';
 
   @override

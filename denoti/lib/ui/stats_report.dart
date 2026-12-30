@@ -10,11 +10,12 @@ Future<void> _openAreaReport(
   ValueChanged<DateTime> onEdit, {
   required bool allowWeek,
 }) async {
-  final records = {
-    for (final day in data.entries.keys)
+  Map<DateTime, _AreaRecord> currentRecords() => {
+    for (final day in data.days)
       if (data.byDay[day]?[area.id] case final value? when !value.isEmpty)
         day: value,
   };
+  final records = currentRecords();
   if (records.isEmpty || area.id == 'cycle') return;
   final ratings = <AreaScale, List<int>>{};
   for (final value in records.values) {
@@ -46,11 +47,12 @@ Future<void> _openAreaReport(
     }
   }
 
-  final days = records.keys.toList()..sort((a, b) => b.compareTo(a));
   final edit = await Navigator.push<DateTime>(
     context,
     MaterialPageRoute(
-      builder: (page) {
+      builder: (_) => data.live((page) {
+        final records = currentRecords();
+        final days = records.keys.toList()..sort((a, b) => b.compareTo(a));
         final s = Strings.of(page);
         final number = NumberFormat.decimalPattern(s.localeName);
         void open(DateTime day) => _showDayDetails(
@@ -69,39 +71,45 @@ Future<void> _openAreaReport(
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _panel(
-                context,
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      period.range(s, first),
-                      style: context.palette.heading.copyWith(fontSize: 17),
-                    ),
-                    const SizedBox(height: 12),
-                    _AreaRatings(
-                      area: area,
-                      records: records,
-                      ratings: ratings,
-                    ),
-                    if (period == _Period.week) ...[
-                      const SizedBox(height: 16),
-                      _AreaChart(
-                        area: area,
-                        first: first,
-                        today: today,
-                        records: records,
-                        onDay: open,
+              if ((area.id == 'sleep' || area.id == 'sport') &&
+                  data.health?.hasIssue == true)
+                data.health!.status(page),
+              if (records.isEmpty)
+                Text(s.noEntry, style: page.palette.sub)
+              else
+                _panel(
+                  page,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        period.range(s, first),
+                        style: context.palette.heading.copyWith(fontSize: 17),
                       ),
+                      const SizedBox(height: 12),
+                      _AreaRatings(
+                        area: area,
+                        records: records,
+                        ratings: ratings,
+                      ),
+                      if (period == _Period.week) ...[
+                        const SizedBox(height: 16),
+                        _AreaChart(
+                          area: area,
+                          first: first,
+                          today: today,
+                          records: records,
+                          onDay: open,
+                        ),
+                      ],
+                      if (change case final delta?) ...[
+                        Divider(height: 26, color: context.palette.border),
+                        _changeRow(context, s, delta, 'report-change'),
+                      ],
                     ],
-                    if (change case final delta?) ...[
-                      Divider(height: 26, color: context.palette.border),
-                      _changeRow(context, s, delta, 'report-change'),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-              if (area.id == 'sport') ...[
+              if (records.isNotEmpty && area.id == 'sport') ...[
                 const SizedBox(height: 12),
                 _WalkSummary(records: records.values),
               ],
@@ -116,15 +124,22 @@ Future<void> _openAreaReport(
           itemCount: days.length,
           itemBuilder: (context, i) {
             final day = days[i];
+            final otherId = area.id == 'sleep' ? 'sport' : 'sleep';
+            final other = data.byDay[day]?[otherId];
+            final compare =
+                (area.id == 'sleep' || area.id == 'sport') &&
+                (records[day]!.imported != null || other?.imported != null);
             return _ReportEntry(
               day: day,
               area: area,
               entry: records[day]!,
+              related: compare ? other : null,
+              mood: compare ? data.entries[day]?.mood : null,
               onTap: () => open(day),
             );
           },
         );
-      },
+      }),
     ),
   );
   if (context.mounted && edit != null) onEdit(edit);
@@ -201,7 +216,7 @@ class _AreaRatings extends StatelessWidget {
     required this.ratings,
   });
   final Area area;
-  final Map<DateTime, AreaEntry> records;
+  final Map<DateTime, _AreaRecord> records;
   final Map<AreaScale, List<int>> ratings;
 
   @override
@@ -294,7 +309,7 @@ class _AreaRatings extends StatelessWidget {
 
 class _WalkSummary extends StatelessWidget {
   const _WalkSummary({required this.records});
-  final Iterable<AreaEntry> records;
+  final Iterable<_AreaRecord> records;
 
   @override
   Widget build(BuildContext context) {
@@ -302,9 +317,10 @@ class _WalkSummary extends StatelessWidget {
     final s = Strings.of(context);
     final number = NumberFormat.decimalPattern(s.localeName);
     final walks = records.where((value) => value.walk).toList();
-    final times = walks.map((v) => v.duration).whereType<int>().toList();
-    final total = times.fold(0, (a, b) => a + b);
-    String duration(num n) => '${number.format(n)} ${s.minutes}';
+    final times = walks.map((v) => v.walkTime).nonNulls.toList();
+    final total = times.fold(Duration.zero, (a, b) => a + b);
+    String duration(Duration time) =>
+        '${number.format(time.inMicroseconds / Duration.microsecondsPerMinute)} ${s.minutes}';
     Widget line(String key, String label, String value) => Wrap(
       alignment: WrapAlignment.spaceBetween,
       spacing: 12,
@@ -326,7 +342,13 @@ class _WalkSummary extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          line('count', s.statsWalks, number.format(walks.length)),
+          line(
+            'count',
+            walks.any((item) => item.importedWalk != null)
+                ? s.statsWalkDays
+                : s.statsWalks,
+            number.format(walks.length),
+          ),
           if (walks.length != times.length) ...[
             const SizedBox(height: 8),
             line('timed', s.statsTimedWalks, number.format(times.length)),
@@ -335,7 +357,7 @@ class _WalkSummary extends StatelessWidget {
             Divider(height: 20, color: palette.border),
             line('total', s.statsWalkTime, duration(total)),
             const SizedBox(height: 8),
-            line('average', s.statsAverage, duration(total / times.length)),
+            line('average', s.statsAverage, duration(total ~/ times.length)),
           ],
         ],
       ),
@@ -348,11 +370,15 @@ class _ReportEntry extends StatelessWidget {
     required this.day,
     required this.area,
     required this.entry,
+    required this.related,
+    required this.mood,
     required this.onTap,
   });
   final DateTime day;
   final Area area;
-  final AreaEntry entry;
+  final _AreaRecord entry;
+  final _AreaRecord? related;
+  final int? mood;
   final VoidCallback onTap;
 
   @override
@@ -363,6 +389,12 @@ class _ReportEntry extends StatelessWidget {
     final color = areaColor(area.id, palette);
     final label = _dateLabel(DateFormat.MMMMEEEEd(s.localeName).format(day), s);
     final details = _areaDetails(s, number, area, entry);
+    final comparison = [
+      if (related case _AreaRecord(:final id, duration: final time?))
+        '${id == 'sport' ? s.sport : s.sleep} · ${_statsTime(s, number, id, time)}',
+      if (mood case final score?)
+        '${s.mood} · ${number.format(score)} / ${number.format(5)}',
+    ];
     return _panel(
       context,
       Column(
@@ -394,6 +426,15 @@ class _ReportEntry extends StatelessWidget {
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
           ),
+          if (comparison.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 16,
+              children: [
+                for (final line in comparison) Text(line, style: palette.sub),
+              ],
+            ),
+          ],
           if (entry.note.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(

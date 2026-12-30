@@ -39,7 +39,7 @@ class _Overview extends StatelessWidget {
         ? List.generate(7, (i) => _offset(first, i))
         : const <DateTime>[];
     final goals = week?.goals ?? const <WeeklyGoal>[];
-    final active = <String, List<AreaEntry>>{};
+    final active = <String, List<_AreaRecord>>{};
     for (final values in data.byDay.values) {
       for (final item in values.entries) {
         if (!item.value.isEmpty) (active[item.key] ??= []).add(item.value);
@@ -48,7 +48,7 @@ class _Overview extends StatelessWidget {
     final areas = data.areas
         .where((area) => active.containsKey(area.id))
         .toList();
-    final recent = entries.keys.toList()..sort((a, b) => b.compareTo(a));
+    final recent = data.days.toList()..sort((a, b) => b.compareTo(a));
     void open(DateTime day) =>
         _showDayDetails(context, day, data, today, onEdit, allowWeek: !archive);
 
@@ -74,7 +74,7 @@ class _Overview extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        if (entries.isEmpty)
+        if (recent.isEmpty)
           _panel(
             context,
             Column(
@@ -104,7 +104,7 @@ class _Overview extends StatelessWidget {
               ],
             ),
           )
-        else ...[
+        else if (entries.isNotEmpty) ...[
           _panel(
             context,
             Column(
@@ -158,7 +158,7 @@ class _Overview extends StatelessWidget {
                   _WeekChart(
                     days: days,
                     today: today,
-                    entries: entries,
+                    data: data,
                     week: review,
                     selected: archiveDate,
                     onDay: open,
@@ -167,26 +167,26 @@ class _Overview extends StatelessWidget {
               ],
             ),
           ),
-          if (period == _Period.month) ...[
-            const SizedBox(height: 12),
-            _MonthOverview(
-              first: first,
-              today: today,
-              data: data,
-              onDay: open,
-              onEntries: () =>
-                  _showMonthEntries(context, data, first, today, onEdit),
-            ),
-          ],
-          if (period == _Period.year) ...[
-            const SizedBox(height: 12),
-            _YearOverview(
-              first: first,
-              today: today,
-              data: data,
-              onMonth: onMonth!,
-            ),
-          ],
+        ],
+        if (recent.isNotEmpty && period == _Period.month) ...[
+          const SizedBox(height: 12),
+          _MonthOverview(
+            first: first,
+            today: today,
+            data: data,
+            onDay: open,
+            onEntries: () =>
+                _showMonthEntries(context, data, first, today, onEdit),
+          ),
+        ],
+        if (recent.isNotEmpty && period == _Period.year) ...[
+          const SizedBox(height: 12),
+          _YearOverview(
+            first: first,
+            today: today,
+            data: data,
+            onMonth: onMonth!,
+          ),
         ],
         if (goals.isNotEmpty || onGoals != null && period == _Period.week) ...[
           const SizedBox(height: 12),
@@ -241,7 +241,7 @@ class _Overview extends StatelessWidget {
             onWalkPlan: onWalkPlan,
           ),
         ],
-        if (entries.isNotEmpty) ...[
+        if (recent.isNotEmpty) ...[
           const SizedBox(height: 22),
           Text(archive ? s.entries : s.recentEntries, style: palette.heading),
           for (final day in recent.take(7)) ...[
@@ -273,7 +273,7 @@ class _Overview extends StatelessWidget {
 
   String? _score(
     Strings s,
-    List<AreaEntry> values,
+    List<_AreaRecord> values,
     NumberFormat number,
     NumberFormat decimal,
   ) {
@@ -292,17 +292,19 @@ class _Overview extends StatelessWidget {
   String _weekDetails(
     Strings s,
     Area area,
-    List<AreaEntry> values,
+    List<_AreaRecord> values,
     NumberFormat number,
     NumberFormat decimal,
   ) {
-    final minutes = values.fold(0, (sum, value) => sum + (value.duration ?? 0));
+    final duration = values.fold(
+      Duration.zero,
+      (sum, value) => sum + (value.duration ?? Duration.zero),
+    );
     return [
-      if (minutes > 0)
-        '${number.format(minutes)} ${area.id == 'sleep' ? s.hours : s.minutes}',
+      if (duration > Duration.zero) _statsTime(s, number, area.id, duration),
       if (_score(s, values, number, decimal) case final score?)
         score
-      else if (minutes == 0)
+      else if (duration == Duration.zero)
         '${number.format(values.length)} ${s.daysUnit}',
     ].join(' · ');
   }
@@ -311,7 +313,7 @@ class _Overview extends StatelessWidget {
     BuildContext context,
     Strings s,
     Area area,
-    List<AreaEntry> values,
+    List<_AreaRecord> values,
     NumberFormat number,
     NumberFormat decimal,
     VoidCallback onTap,
@@ -319,6 +321,16 @@ class _Overview extends StatelessWidget {
     final palette = context.palette;
     final details = [
       '${s.activeDays} · ${number.format(values.length)}',
+      if (values.any((value) => value.imported != null))
+        _statsTime(
+          s,
+          number,
+          area.id,
+          values.fold(
+            Duration.zero,
+            (sum, value) => sum + (value.duration ?? Duration.zero),
+          ),
+        ),
       ?_score(s, values, number, decimal),
     ];
     return InkWell(
@@ -364,10 +376,10 @@ class _Overview extends StatelessWidget {
     Strings s,
     List<Area> areas,
     List<DateTime> days,
-    Map<DateTime, Map<String, AreaEntry>> byDay,
+    Map<DateTime, Map<String, _AreaRecord>> byDay,
     DateFormat weekday,
     NumberFormat number,
-    Map<String, List<AreaEntry>> active,
+    Map<String, List<_AreaRecord>> active,
     NumberFormat decimal,
     ValueChanged<Area> onReport,
   ) {
@@ -478,7 +490,7 @@ class _Overview extends StatelessWidget {
     BuildContext context,
     Strings s,
     Area area,
-    AreaEntry? value,
+    _AreaRecord? value,
     String date,
     NumberFormat number, {
     required bool highlighted,
@@ -517,7 +529,13 @@ class _Overview extends StatelessWidget {
             ),
           };
     return Tooltip(
-      message: '${areaTitle(s, area)} · $date · $summary',
+      message: [
+        areaTitle(s, area),
+        date,
+        summary,
+        if (value.imported != null)
+          _statsTime(s, number, area.id, value.duration!),
+      ].join(' · '),
       child: ExcludeSemantics(
         child: Center(
           child: FittedBox(fit: BoxFit.scaleDown, child: mark),

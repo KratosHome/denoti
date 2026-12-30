@@ -1,24 +1,16 @@
 part of 'settings_page.dart';
 
-class _HealthJournals {
-  const _HealthJournals(this.store, this.profile);
-  final JournalStore store;
-  final String profile;
-  WorkoutJournal get workouts => WorkoutJournal(store, profile);
-  SleepJournal get sleep => SleepJournal(store, profile);
-}
-
-_HealthJournals? _journalFor(JournalStore store, AccountSession account) {
+HealthJournals? healthJournalsFor(JournalStore store, AccountSession account) {
   final trust = account.trust;
   if (account.restoring || trust?.needsUnlock == true) return null;
   if (trust != null && trust.hasProfile) {
-    return _HealthJournals(
+    return HealthJournals(
       store,
       '${account.client?.origin}/${trust.profileId}',
     );
   }
   if (account.connected || account.restoreIssue != null) return null;
-  return _HealthJournals(store, 'local');
+  return HealthJournals(store, 'local');
 }
 
 // Reset the review on profile changes without exposing identity in diagnostics.
@@ -43,7 +35,7 @@ Future<void> _openHealth(
       builder: (_) => ListenableBuilder(
         listenable: account.syncChanges,
         builder: (_, _) {
-          final journal = _journalFor(store, account);
+          final journal = healthJournalsFor(store, account);
           return _HealthSettings(
             key: _ProfileKey(journal?.profile),
             journals: journal,
@@ -84,7 +76,11 @@ class _HealthDayState extends State<HealthDay> with _Measurements {
   @override
   DateTime get _day => widget.day;
   late final AppLifecycleListener _lifecycle;
-  Future<({SleepSelection? sleep, WorkoutSelection? sport})>? _selected;
+  late ProtectionController _protection;
+  SleepSelection? _sleep;
+  WorkoutSelection? _sport;
+  VoidCallback? _stop;
+  bool _failed = false;
   int _revision = 0;
   String? _profile;
   bool _hidden = false;
@@ -96,40 +92,94 @@ class _HealthDayState extends State<HealthDay> with _Measurements {
     _lifecycle = AppLifecycleListener(
       onHide: () => setState(() {
         _hidden = true;
-        _revision++;
-        _selected = null;
+        _reset();
       }),
-      onResume: () => setState(() {
-        _hidden = false;
-        _load();
-      }),
+      onResume: () {
+        if (!_hidden) return;
+        setState(() {
+          _hidden = false;
+          _load();
+        });
+      },
     );
-    _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _protection = ProtectionScope.of(context);
+    if (_protection.blocked) {
+      _reset();
+      _profile = null;
+    } else if (_profile == null) {
+      _load();
+    }
+  }
+
+  void _reset() {
+    _revision++;
+    _stop?.call();
+    _stop = null;
+    _sleep = null;
+    _sport = null;
+    _failed = false;
   }
 
   void _load() {
-    final journal = _journalFor(widget.store, widget.account);
-    _profile = journal?.profile;
-    final revision = ++_revision;
-    bool current() => mounted && revision == _revision && !_hidden;
-    if (journal == null || _hidden) {
-      _selected = null;
+    _reset();
+    if (_hidden || _protection.blocked) {
+      _profile = null;
       return;
     }
-    _selected = switch (widget.type) {
-      HealthType.sleep =>
-        journal.sleep
-            .selected(_day, isCurrent: current)
-            .then((value) => (sleep: value, sport: null)),
-      HealthType.workouts =>
-        journal.workouts
-            .selected(_day, isCurrent: current)
-            .then((value) => (sleep: null, sport: value)),
-    };
+    final journal = healthJournalsFor(widget.store, widget.account);
+    _profile = journal?.profile;
+    if (journal != null) unawaited(_watch(journal));
+  }
+
+  Future<void> _watch(HealthJournals journal) async {
+    final revision = _revision;
+    bool current() =>
+        mounted && revision == _revision && !_hidden && !_protection.blocked;
+    void failed() {
+      if (!current()) return;
+      setState(() {
+        _sleep = null;
+        _sport = null;
+        _failed = true;
+      });
+    }
+
+    // Never broaden a day card into a preview. No choices means no HealthKit query.
+    try {
+      switch (widget.type) {
+        case HealthType.sleep:
+          final accepted = (await journal.sleep.read(_day)).accepted;
+          if (!current() || accepted.isEmpty) return;
+          _stop = listenHealth(
+            journal.sleep.watchSelected(accepted),
+            onData: (selection) {
+              if (current()) setState(() => _sleep = selection);
+            },
+            onFailure: failed,
+          );
+        case HealthType.workouts:
+          final ids = (await journal.workouts.read(_day)).accepted;
+          if (!current() || ids.isEmpty) return;
+          _stop = listenHealth(
+            journal.workouts.watchSelected(_day, ids),
+            onData: (selection) {
+              if (current()) setState(() => _sport = selection);
+            },
+            onFailure: failed,
+          );
+      }
+    } on Object {
+      failed();
+    }
   }
 
   void _accountChanged() {
-    if (_journalFor(widget.store, widget.account)?.profile != _profile) {
+    if (healthJournalsFor(widget.store, widget.account)?.profile != _profile) {
       setState(_load);
     }
   }
@@ -153,6 +203,7 @@ class _HealthDayState extends State<HealthDay> with _Measurements {
   void dispose() {
     widget.account.syncChanges.removeListener(_accountChanged);
     _lifecycle.dispose();
+    _reset();
     super.dispose();
   }
 
@@ -162,90 +213,74 @@ class _HealthDayState extends State<HealthDay> with _Measurements {
     final s = Strings.of(context);
     final isSleep = widget.type == HealthType.sleep;
     final action = isSleep ? 'sleep-health' : 'sport-health';
+    final result = _sport?.result;
+    final sleep = _sleep?.result;
+    final entry = result == null ? null : widget.readEntry();
+    final manual = Duration(
+      minutes: entry?.validDuration('sport') == true ? entry?.duration ?? 0 : 0,
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: FutureBuilder(
-        future: _selected,
-        builder: (context, snapshot) {
-          final done = snapshot.connectionState == ConnectionState.done;
-          final selection = done ? snapshot.data : null;
-          final result = selection?.sport?.result;
-          final sleep = selection?.sleep?.result;
-          final entry = result == null ? null : widget.readEntry();
-          final manual = Duration(
-            minutes: entry?.validDuration('sport') == true
-                ? entry?.duration ?? 0
-                : 0,
-          );
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              if (done && snapshot.hasError) ...[
-                Semantics(liveRegion: true, child: Text(s.healthError)),
-                TextButton(
-                  key: ValueKey('$action-retry'),
-                  onPressed: () => setState(_load),
-                  child: Text(s.retry),
-                ),
-              ],
-              if (selection?.sleep?.missing == true)
-                Semantics(liveRegion: true, child: Text(s.healthSleepMissing)),
-              if (sleep != null && sleep.sessions.isNotEmpty)
-                ..._sleepSummary(sleep),
-              if (selection?.sport?.missing == true)
-                Semantics(liveRegion: true, child: Text(s.healthMissing)),
-              if (result != null && result.preview.needsChoice.isNotEmpty)
-                Text(s.healthOverlap),
-              if (result != null && result.preview.included.isNotEmpty) ...[
-                Text(
-                  '${s.healthFrom} · ${_duration(result.preview.activeDuration)}',
-                  style: _rowTitle(context),
-                ),
-                for (final item in result.preview.included)
-                  _workout(result, item),
-                if (result.preview.walkingDuration > Duration.zero)
-                  Text(
-                    '${s.walk} · ${_duration(result.preview.walkingDuration)}',
-                  ),
-                if (manual > Duration.zero) ...[
-                  Text('${s.healthManual} · ${_duration(manual)}'),
-                  Text(
-                    '${s.healthTotal} · ${_duration(manual + result.preview.activeDuration)}',
-                    style: _rowTitle(context),
-                  ),
-                ],
-                Text(
-                  s.localOnly,
-                  style: TextStyle(color: context.palette.muted),
-                ),
-              ],
-              OutlinedButton.icon(
-                key: ValueKey(action),
-                icon: Icon(
-                  isSleep
-                      ? Icons.bedtime_outlined
-                      : Icons.favorite_border_rounded,
-                  size: 20,
-                ),
-                label: Text(
-                  '${s.healthTitle} · ${isSleep ? s.healthReviewSleep : s.healthReview}',
-                  textAlign: TextAlign.center,
-                ),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: () => _openHealth(
-                  context,
-                  widget.store,
-                  widget.account,
-                  widget.onAreasChanged,
-                  day: _day,
-                  fixedType: widget.type,
-                  readEntry: widget.readEntry,
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          if (_failed) ...[
+            Semantics(liveRegion: true, child: Text(s.healthError)),
+            TextButton(
+              key: ValueKey('$action-retry'),
+              onPressed: () => setState(_load),
+              child: Text(s.retry),
+            ),
+          ],
+          if (_sleep?.missing == true)
+            Semantics(liveRegion: true, child: Text(s.healthSleepMissing)),
+          if (sleep != null && sleep.sessions.isNotEmpty)
+            ..._sleepSummary(sleep),
+          if (_sport?.missing == true)
+            Semantics(liveRegion: true, child: Text(s.healthMissing)),
+          if (result != null && result.preview.needsChoice.isNotEmpty)
+            Text(s.healthOverlap),
+          if (result != null && result.preview.included.isNotEmpty) ...[
+            Text(
+              '${s.healthFrom} · ${_duration(result.preview.activeDuration)}',
+              style: _rowTitle(context),
+            ),
+            for (final item in result.preview.included)
+              _workout(result, item, showDistance: false),
+            if (result.preview.walkingDuration > Duration.zero)
+              Text('${s.walk} · ${_duration(result.preview.walkingDuration)}'),
+            if (manual > Duration.zero) ...[
+              Text('${s.healthManual} · ${_duration(manual)}'),
+              Text(
+                '${s.healthTotal} · ${_duration(manual + result.preview.activeDuration)}',
+                style: _rowTitle(context),
               ),
             ],
-          );
-        },
+            Text(s.localOnly, style: TextStyle(color: context.palette.muted)),
+          ],
+          OutlinedButton.icon(
+            key: ValueKey(action),
+            icon: Icon(
+              isSleep ? Icons.bedtime_outlined : Icons.favorite_border_rounded,
+              size: 20,
+            ),
+            label: Text(
+              '${s.healthTitle} · ${isSleep ? s.healthReviewSleep : s.healthReview}',
+              textAlign: TextAlign.center,
+            ),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+            onPressed: () => _openHealth(
+              context,
+              widget.store,
+              widget.account,
+              widget.onAreasChanged,
+              day: _day,
+              fixedType: widget.type,
+              readEntry: widget.readEntry,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -269,7 +304,12 @@ class _HealthDayState extends State<HealthDay> with _Measurements {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           for (final item in items)
-            _sleepMeasurement(sleep, item, showDuration: items.length > 1),
+            _sleepMeasurement(
+              sleep,
+              item,
+              showDuration: items.length > 1,
+              showStages: false,
+            ),
         ],
       if (groups.length > 1)
         Text(

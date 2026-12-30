@@ -3710,6 +3710,57 @@ class StringsJa extends Strings {
       'このiPhoneで選択したデータをプレビューします。Denotiがデータを日記に保存したり、サーバーに送信したりすることはありません。';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      '「ヘルスケア」でプロフィール →「アプリとサービス」→ Connectを開き、睡眠とワークアウトの書き込みを許可します。Garmin Connectを開いたまま時計を同期してください。Denotiで選択したデータの読み取りを許可します。';
+
+  @override
+  String get healthSourceReview =>
+      'Denotiに戻ると、開いているプレビューが自動で更新されます。2つのソースに同じワークアウトがある場合は、片方だけを追加してください。';
+
+  @override
+  String get healthSources => 'データソース';
+
+  @override
+  String get healthSourceSetup => 'アプリの連携方法';
+
+  @override
+  String get healthStravaGuide =>
+      'Stravaで「あなた」→「設定」→「アプリとデバイスの管理」→「Health」を開きます。「+」→「Connect」をタップし、ワークアウトの書き込みを許可して「Send to Health」をオンにします。';
+
+  @override
+  String get healthPolarGuide =>
+      'Polar Flowで「その他」→「一般設定」を開き、Apple Healthをオンにします。睡眠とワークアウトの書き込みを許可します。データが表示されない場合は「今すぐ同期」をタップしてください。';
+
+  @override
+  String get healthOuraGuide =>
+      'Ouraのメニューから「設定」→「データ共有」→「Apple Health」を開き、「Connect to Health」をオンにします。睡眠ステージを含む睡眠データとワークアウトの書き込みを許可してください。Gen3以降は有効なOuraメンバーシップが必要です。';
+
+  @override
+  String get healthSleepStages => '睡眠ステージ';
+
+  @override
+  String get healthSleepCore => '浅い睡眠';
+
+  @override
+  String get healthSleepDeep => '深い睡眠';
+
+  @override
+  String get healthSleepREM => 'レム睡眠';
+
+  @override
+  String get healthSleepUnspecified => 'ステージ未指定';
+
+  @override
+  String get healthAllSources => 'すべてのソース';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      '複数のソースに同じワークアウトが記録されている可能性があります。追加する記録を選んでください。';
+
+  @override
   String get healthRead => 'アクセスをリクエストしてプレビュー';
 
   @override

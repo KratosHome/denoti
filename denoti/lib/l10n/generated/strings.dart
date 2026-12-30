@@ -7294,6 +7294,96 @@ abstract class Strings {
   /// **'Preview the selected data on this iPhone. Denoti won’t save it to your journal or send it to a server.'**
   String get healthHint;
 
+  /// No description provided for @healthGarminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin Connect → Apple Health'**
+  String get healthGarminTitle;
+
+  /// No description provided for @healthGarminGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Health, go to your profile → Apps and Services → Connect. Allow Connect to write sleep and workout data. Keep Garmin Connect open while you sync your watch. In Denoti, allow access to read the data you select.'**
+  String get healthGarminGuide;
+
+  /// No description provided for @healthSourceReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Denoti. The open preview refreshes automatically. If two sources show the same workout, add it only once.'**
+  String get healthSourceReview;
+
+  /// No description provided for @healthSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources'**
+  String get healthSources;
+
+  /// No description provided for @healthSourceSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'How to connect apps'**
+  String get healthSourceSetup;
+
+  /// No description provided for @healthStravaGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Strava, go to You → Settings → Manage Apps and Devices → Health. Tap + → Connect, allow Strava to write workout data and turn on Send to Health.'**
+  String get healthStravaGuide;
+
+  /// No description provided for @healthPolarGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In Polar Flow, go to More → General Settings and turn on Apple Health. Allow Polar Flow to write sleep and workout data. If no data appears, tap Sync Now.'**
+  String get healthPolarGuide;
+
+  /// No description provided for @healthOuraGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Oura menu, go to Settings → Data Sharing → Apple Health and turn on Connect to Health. Allow Oura to write workouts and sleep data, including sleep stages. Gen3 and newer rings require an active Oura membership.'**
+  String get healthOuraGuide;
+
+  /// No description provided for @healthSleepStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep stages'**
+  String get healthSleepStages;
+
+  /// No description provided for @healthSleepCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Light sleep'**
+  String get healthSleepCore;
+
+  /// No description provided for @healthSleepDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep sleep'**
+  String get healthSleepDeep;
+
+  /// No description provided for @healthSleepREM.
+  ///
+  /// In en, this message translates to:
+  /// **'REM sleep'**
+  String get healthSleepREM;
+
+  /// No description provided for @healthSleepUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage unspecified'**
+  String get healthSleepUnspecified;
+
+  /// No description provided for @healthAllSources.
+  ///
+  /// In en, this message translates to:
+  /// **'All sources'**
+  String get healthAllSources;
+
+  /// No description provided for @healthWorkoutDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Different sources may have recorded the same workout. Choose which record to add.'**
+  String get healthWorkoutDuplicate;
+
   /// No description provided for @healthRead.
   ///
   /// In en, this message translates to:

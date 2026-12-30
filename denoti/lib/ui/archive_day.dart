@@ -10,7 +10,7 @@ Future<void> _showDayDetails(
 }) async {
   final local = data.store.noteSourcesRevision;
   final remote = syncUpdates(data.store);
-  final changes = Listenable.merge([local, remote]);
+  final changes = Listenable.merge([local, remote, data.health]);
   var revision = (local.value, remote.value);
   final edit = await Navigator.push<DateTime>(
     context,
@@ -21,7 +21,12 @@ Future<void> _showDayDetails(
           final current = (local.value, remote.value);
           if (revision != current) {
             try {
-              data = _readRange(data.store, selected, selected);
+              data = _readRange(
+                data.store,
+                selected,
+                selected,
+                health: data.health,
+              );
               revision = current;
             } on Object {
               return Scaffold(
@@ -60,8 +65,19 @@ class _ArchiveDay extends StatelessWidget {
   final bool allowWeek;
 
   Future<void> _week(BuildContext context) async {
-    final edit = await _showArchiveWeek(context, data.store, day, today);
-    if (context.mounted && edit != null) Navigator.pop(context, edit);
+    data.health?.archiveWeek(day, today);
+    try {
+      final edit = await _showArchiveWeek(
+        context,
+        data.store,
+        day,
+        today,
+        data.health,
+      );
+      if (context.mounted && edit != null) Navigator.pop(context, edit);
+    } finally {
+      data.health?.archiveWeek(null, today);
+    }
   }
 
   @override
@@ -218,7 +234,7 @@ class _ArchiveDay extends StatelessWidget {
     BuildContext context,
     Strings s,
     NumberFormat number,
-    List<(Area, AreaEntry)> areas,
+    List<(Area, _AreaRecord)> areas,
   ) {
     Map<String, int> counts;
     try {

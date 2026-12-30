@@ -3869,6 +3869,57 @@ class StringsRu extends Strings {
       'Посмотри выбранные данные на этом iPhone. Denoti не сохраняет их в дневнике и не отправляет на сервер.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'В приложении «Здоровье» открой профиль → «Приложения и службы» → Connect. Разреши запись сна и тренировок. Синхронизируй часы, оставив Garmin Connect открытым. В Denoti разреши чтение выбранных данных.';
+
+  @override
+  String get healthSourceReview =>
+      'Вернись в Denoti. Открытый список обновится автоматически. Если одна тренировка есть в двух источниках, добавь её только один раз.';
+
+  @override
+  String get healthSources => 'Источники данных';
+
+  @override
+  String get healthSourceSetup => 'Как подключить приложения';
+
+  @override
+  String get healthStravaGuide =>
+      'В Strava открой «Вы» → настройки → «Управление приложениями и устройствами» → Health. Нажми «+» → «Connect», разреши запись тренировок и включи «Send to Health».';
+
+  @override
+  String get healthPolarGuide =>
+      'В Polar Flow открой «Ещё» → «Общие настройки» и включи Apple Health. Разреши запись сна и тренировок. Если данных нет, нажми «Синхронизировать сейчас».';
+
+  @override
+  String get healthOuraGuide =>
+      'В меню Oura открой «Настройки» → «Обмен данными» → Apple Health и включи «Connect to Health». Разреши запись тренировок и сна с указанием фаз. Для Gen3 и более новых моделей нужна активная подписка Oura.';
+
+  @override
+  String get healthSleepStages => 'Фазы сна';
+
+  @override
+  String get healthSleepCore => 'Лёгкий сон';
+
+  @override
+  String get healthSleepDeep => 'Глубокий сон';
+
+  @override
+  String get healthSleepREM => 'REM-сон';
+
+  @override
+  String get healthSleepUnspecified => 'Фаза не указана';
+
+  @override
+  String get healthAllSources => 'Все источники';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Разные источники могли записать одну и ту же тренировку. Выбери запись, которую хочешь добавить.';
+
+  @override
   String get healthRead => 'Запросить доступ и посмотреть';
 
   @override

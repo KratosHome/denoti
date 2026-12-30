@@ -126,6 +126,100 @@ struct HealthAccessTests {
   }
 }
 
+struct HealthWatchTests {
+  typealias Scope = HealthAccess.WatchScope
+  private let day: [String: Any] = ["id": Int64(9), "startMs": Int64(0), "endMs": Int64(86_400_000)]
+
+  @Test func previewsUseTheChannelTypeAndTheirOwnDateLimits() throws {
+    let workout = try #require(Scope.workouts.request(day))
+    #expect(workout.id == 9)
+    #expect(workout.type == HKObjectType.workoutType())
+    var days = day
+    days["endMs"] = Int64(73 * 3_600_000)
+    let sleep = try #require(Scope.sleep.request(days))
+    #expect(sleep.type == HKObjectType.categoryType(forIdentifier: .sleepAnalysis))
+    #expect(Scope.workouts.request(days) == nil)
+    days["endMs"] = Int64(77 * 3_600_000)
+    #expect(Scope.sleep.request(days) == nil)
+  }
+
+  @Test func selectedWatchesCannotWidenTheirScope() throws {
+    let ids = [UUID().uuidString]
+    var workouts = day
+    workouts["ids"] = ids
+    let sleep: [String: Any] = ["id": Int64(7), "ids": ids]
+    let activity = try #require(Scope.selectedWorkouts.request(workouts))
+    #expect(activity.type == HKObjectType.workoutType())
+    let predicate = try #require(activity.predicate as? NSCompoundPredicate)
+    #expect(predicate.compoundPredicateType == .and)
+    #expect(predicate.subpredicates.count == 2)
+    let night = try #require(Scope.selectedSleep.request(sleep))
+    #expect(night.type == HKObjectType.categoryType(forIdentifier: .sleepAnalysis))
+    #expect(Scope.selectedSleep.request(workouts) == nil)
+    #expect(Scope.selectedWorkouts.request(sleep) == nil)
+    #expect(Scope.selectedSleep.request(day) == nil)
+    #expect(Scope.selectedWorkouts.request(day) == nil)
+    #expect(Scope.sleep.request(sleep) == nil)
+    #expect(Scope.workouts.request(workouts) == nil)
+  }
+
+  @Test func selectedWatchesRejectEmptyInvalidOrRepeatedIDs() {
+    let id = UUID().uuidString
+    for ids in [[String](), ["bad", id], [id, id.lowercased()]] {
+      var workouts = day
+      workouts["ids"] = ids
+      #expect(Scope.selectedWorkouts.request(workouts) == nil)
+      for scope in [Scope.selectedSleep, .statsSleep, .statsWorkouts] {
+        #expect(scope.request(["id": Int64(1), "ids": ids]) == nil)
+      }
+    }
+  }
+
+  @Test func statisticsWatchOnlyExplicitIDsOfTheirOwnType() throws {
+    let sample = UUID()
+    let args: [String: Any] = ["id": NSNumber(value: Int32(7)), "ids": [sample.uuidString]]
+    let expected = HKQuery.predicateForObjects(with: [sample]).predicateFormat
+    for scope in [Scope.statsSleep, .statsWorkouts] {
+      let request = try #require(scope.request(args))
+      #expect(request.id == 7)
+      #expect(request.type == HealthAccess.sampleType(scope == .statsSleep ? "sleep" : "workouts"))
+      #expect(request.predicate.predicateFormat == expected)
+      #expect(scope.request(day) == nil)
+      #expect(scope.request(["id": Int64(1)]) == nil)
+      for key in ["startMs", "endMs", "source"] {
+        var mixed = args
+        mixed[key] = Int64(0)
+        #expect(scope.request(mixed) == nil)
+      }
+      for invalid in [NSNumber(value: true), NSNumber(value: 1.0), NSNumber(value: -1)] {
+        var badID = args
+        badID["id"] = invalid
+        #expect(scope.request(badID) == nil)
+      }
+    }
+  }
+
+  @Test func watchesRequireAListenerIDAndRejectTypeOverrides() {
+    for scope in Scope.allCases {
+      var args = day
+      let ids = [UUID().uuidString]
+      switch scope {
+      case .workouts, .sleep: break
+      case .selectedWorkouts: args["ids"] = ids
+      case .selectedSleep, .statsSleep, .statsWorkouts: args = ["ids": ids]
+      }
+      args.removeValue(forKey: "id")
+      #expect(scope.request(args) == nil)
+      args["id"] = Int64(0)
+      #expect(scope.request(args) == nil)
+      args["id"] = Int64(1)
+      #expect(scope.request(args) != nil)
+      args["type"] = "sleep"
+      #expect(scope.request(args) == nil)
+    }
+  }
+}
+
 struct HealthChoiceTests {
   private let first = String(repeating: "a", count: 64)
   private let second = String(repeating: "b", count: 64)
@@ -223,6 +317,82 @@ struct HealthChoiceTests {
       }
       #expect(throws: HealthChoiceStore.Failure.self) { try write(a, "accepted") }
       #expect(try store.perform(.readSleepChoices, ["scope": first, "day": day]) == [a: "night"])
+    }
+  }
+
+  @Test func rangesIncludeOnlyConfirmedDecisionsForTheRequestedProfileAndType() throws {
+    try withStore { store in
+      let start = "2024-01-01", end = "2024-12-31"
+      let args = ["scope": first, "first": start, "last": end]
+      #expect(try store.readRange(.readSleepChoicesRange, args) == [:])
+      let night = [UUID(), UUID()].map { $0.uuidString.lowercased() }.sorted().joined(separator: ",")
+      let nap = UUID().uuidString.lowercased()
+      let workout = UUID().uuidString
+      let skipped = UUID().uuidString.lowercased()
+      func write(_ command: HealthChoiceStore.Command, _ scope: String, _ date: String,
+                 _ choices: [String: String]) throws {
+        _ = try store.perform(command, ["scope": scope, "day": date, "choices": choices])
+      }
+      try write(.writeSleepChoices, first, start, [night: "night", skipped: "skipped"])
+      try write(.writeSleepChoices, first, end, [nap: "nap"])
+      try write(.writeSleepChoices, first, "2024-02-29", [skipped: "skipped"])
+      try write(.writeSleepChoices, first, "2025-01-01", [night: "night"])
+      try write(.writeSleepChoices, second, start, [nap: "nap"])
+      try write(.writeWorkoutChoices, first, "2024-02-29", [workout: "accepted", skipped: "skipped"])
+      try write(.writeWorkoutChoices, first, end, [skipped: "skipped"])
+      #expect(try store.readRange(.readSleepChoicesRange, args) == [start: [night: "night"], end: [nap: "nap"]])
+      #expect(try store.readRange(.readWorkoutChoicesRange, args) == [
+        "2024-02-29": [workout.lowercased(): "accepted"],
+      ])
+      let single = ["scope": first, "first": start, "last": start]
+      #expect(try store.readRange(.readSleepChoicesRange, single) == [start: [night: "night"]])
+      #expect(try store.perform(.readSleepChoices, ["scope": first, "day": start]) == [
+        night: "night", skipped: "skipped",
+      ])
+    }
+  }
+
+  @Test func rangesRejectInvalidScopeDatesBoundsAndExtraArguments() throws {
+    try withStore { store in
+      for args in [
+        ["scope": "../", "first": day, "last": day],
+        ["scope": first, "first": day],
+        ["scope": first, "first": "2026-02-29", "last": day],
+        ["scope": first, "first": day, "last": "2026-12-3"],
+        ["scope": first, "first": day, "last": "2026-12-28"],
+        ["scope": first, "first": "2024-01-01", "last": "2025-01-01"],
+        ["scope": first, "first": day, "last": day, "day": day],
+      ] {
+        #expect(throws: HealthChoiceStore.Failure.self) {
+          try store.readRange(.readWorkoutChoicesRange, args)
+        }
+      }
+    }
+  }
+
+  @Test func rangesIgnoreUnrelatedFilesAndRejectInvalidDecisionsOrLinks() throws {
+    try withStore { store in
+      let files = FileManager.default
+      let folder = store.directory.appendingPathComponent("WorkoutChoices/\(first)")
+      try files.createDirectory(at: folder, withIntermediateDirectories: true)
+      let args = ["scope": first, "first": "2026-12-01", "last": day]
+      for name in [".choices.pending", "2026-12-10.txt", "2026-12-30.plist", "2026-12-0X.plist"] {
+        try Data().write(to: folder.appendingPathComponent(name))
+      }
+      let file = folder.appendingPathComponent(day + ".plist")
+      try PropertyListEncoder().encode([String: String]()).write(to: file)
+      #expect(try store.readRange(.readWorkoutChoicesRange, args) == [:])
+      try PropertyListEncoder().encode(["invalid": "skipped"]).write(to: file)
+      #expect(throws: HealthChoiceStore.Failure.self) {
+        try store.readRange(.readWorkoutChoicesRange, args)
+      }
+      try files.removeItem(at: file)
+      let other = store.directory.appendingPathComponent("other.plist")
+      try PropertyListEncoder().encode([UUID().uuidString: "accepted"]).write(to: other)
+      try files.createSymbolicLink(at: file, withDestinationURL: other)
+      #expect(throws: HealthChoiceStore.Failure.self) {
+        try store.readRange(.readWorkoutChoicesRange, args)
+      }
     }
   }
 

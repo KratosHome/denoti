@@ -231,6 +231,35 @@ void main() {
   );
 
   test(
+    'switching to Polar after a late Oura stage retires the old night only',
+    () async {
+      samples.addAll([
+        row(watch, -30, 450, source: 'oura'),
+        row(nap, 840, 865, source: 'oura'),
+      ]);
+      final original = (await health.readSleep(day)).sessions;
+      final saved = SleepChoices()
+          .accept(original.first, original)
+          .accept(original.last, original);
+      samples.addAll([
+        row('deep', 0, 90, source: 'oura', stage: 'asleepDeep'),
+        row('polar', -15, 450, source: 'polar'),
+      ]);
+      final updated = (await health.readSleep(day)).sessions;
+      final polar = updated.singleWhere((item) => item.source == 'polar');
+      expect(saved.replaces(polar, updated), isTrue);
+      expect(saved.accepted, {watch: SleepKind.night, nap: SleepKind.nap});
+      final chosen = saved.accept(polar, updated);
+      expect(chosen.skipped(original.first), isTrue);
+      expect(chosen.skipped(updated.first), isTrue);
+      await journal.save(day, chosen);
+      final reopened = (await journal.selected(day))!;
+      expect(reopened.missing, isFalse);
+      expect(reopened.result.sessions.map((s) => s.key), ['polar', nap]);
+    },
+  );
+
+  test(
     'stored overlaps fail closed without discarding unrelated sleep',
     () async {
       samples.addAll([

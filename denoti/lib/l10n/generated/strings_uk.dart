@@ -3855,6 +3855,57 @@ class StringsUk extends Strings {
       'Переглянь вибрані дані на цьому iPhone. Denoti не зберігає їх у щоденнику й не надсилає на сервер.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'У «Здоров’ї» відкрий профіль → «Програми та служби» → Connect. Дозволь запис сну й тренувань. Під час синхронізації годинника тримай Garmin Connect відкритим. У Denoti дозволь читання вибраних даних.';
+
+  @override
+  String get healthSourceReview =>
+      'Повернися до Denoti. Відкритий список оновиться автоматично. Якщо одне тренування є у двох джерелах, додай його лише раз.';
+
+  @override
+  String get healthSources => 'Джерела даних';
+
+  @override
+  String get healthSourceSetup => 'Як підключити застосунки';
+
+  @override
+  String get healthStravaGuide =>
+      'У Strava відкрий «Ви» → налаштування → «Керування застосунками та пристроями» → Health. Натисни «+» → «Connect», дозволь запис тренувань і ввімкни «Send to Health».';
+
+  @override
+  String get healthPolarGuide =>
+      'У Polar Flow відкрий «Більше» → «Загальні налаштування» й увімкни Apple Health. Дозволь запис сну й тренувань. Якщо даних немає, натисни «Синхронізувати зараз».';
+
+  @override
+  String get healthOuraGuide =>
+      'У меню Oura відкрий «Налаштування» → «Обмін даними» → Apple Health і ввімкни «Connect to Health». Дозволь запис сну з фазами й тренувань. Для Gen3 і новіших моделей потрібна активна підписка Oura.';
+
+  @override
+  String get healthSleepStages => 'Фази сну';
+
+  @override
+  String get healthSleepCore => 'Легкий сон';
+
+  @override
+  String get healthSleepDeep => 'Глибокий сон';
+
+  @override
+  String get healthSleepREM => 'REM-сон';
+
+  @override
+  String get healthSleepUnspecified => 'Без уточнення фази';
+
+  @override
+  String get healthAllSources => 'Усі джерела';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Різні джерела могли записати одне тренування. Вибери запис, який хочеш додати.';
+
+  @override
   String get healthRead => 'Запитати доступ і переглянути';
 
   @override

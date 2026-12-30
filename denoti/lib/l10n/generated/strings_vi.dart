@@ -3865,6 +3865,57 @@ class StringsVi extends Strings {
       'Xem trước dữ liệu đã chọn trên iPhone này. Denoti sẽ không lưu dữ liệu vào nhật ký của bạn hoặc gửi đến máy chủ.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Trong ứng dụng Sức khỏe, mở hồ sơ → Ứng dụng và dịch vụ → Connect. Cho phép Connect ghi dữ liệu giấc ngủ và buổi tập. Giữ Garmin Connect mở khi đồng bộ đồng hồ. Trong Denoti, cho phép đọc dữ liệu bạn chọn.';
+
+  @override
+  String get healthSourceReview =>
+      'Quay lại Denoti. Bản xem trước đang mở sẽ tự động cập nhật. Nếu hai nguồn hiển thị cùng một buổi tập, chỉ thêm buổi tập đó một lần.';
+
+  @override
+  String get healthSources => 'Nguồn dữ liệu';
+
+  @override
+  String get healthSourceSetup => 'Cách kết nối ứng dụng';
+
+  @override
+  String get healthStravaGuide =>
+      'Trong Strava, mở Bạn → Cài đặt → Quản lý ứng dụng và thiết bị → Health. Chạm vào “+” → “Connect”, cho phép ghi dữ liệu buổi tập rồi bật “Send to Health”.';
+
+  @override
+  String get healthPolarGuide =>
+      'Trong Polar Flow, mở Thêm → Cài đặt chung rồi bật Apple Health. Cho phép ghi dữ liệu giấc ngủ và buổi tập. Nếu không thấy dữ liệu, hãy chạm vào “Đồng bộ hóa ngay”.';
+
+  @override
+  String get healthOuraGuide =>
+      'Trong menu Oura, mở Cài đặt → Chia sẻ dữ liệu → Apple Health rồi bật “Connect to Health”. Cho phép ghi dữ liệu buổi tập và giấc ngủ, bao gồm các giai đoạn ngủ. Gen3 và các mẫu mới hơn cần có gói thành viên Oura còn hiệu lực.';
+
+  @override
+  String get healthSleepStages => 'Các giai đoạn ngủ';
+
+  @override
+  String get healthSleepCore => 'Ngủ nông';
+
+  @override
+  String get healthSleepDeep => 'Ngủ sâu';
+
+  @override
+  String get healthSleepREM => 'Ngủ REM';
+
+  @override
+  String get healthSleepUnspecified => 'Chưa rõ giai đoạn';
+
+  @override
+  String get healthAllSources => 'Tất cả các nguồn';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Nhiều nguồn có thể đã ghi lại cùng một buổi tập. Hãy chọn bản ghi bạn muốn thêm.';
+
+  @override
   String get healthRead => 'Yêu cầu quyền truy cập và xem trước';
 
   @override

@@ -46,6 +46,71 @@ abstract base class HealthChoiceJournal {
     return raw;
   }
 
+  Future<Map<DateTime, Map<String, String>>> readAcceptedBetween(
+    DateTime first,
+    DateTime last,
+  ) async {
+    // Count calendar dates, including a leap year or a clock change.
+    final start = DateTime.utc(first.year, first.month, first.day);
+    final end = DateTime.utc(last.year, last.month, last.day);
+    if (first.year < 1 ||
+        last.year > 9999 ||
+        end.isBefore(start) ||
+        end.difference(start).inDays >= 366) {
+      throw ArgumentError('Invalid date range');
+    }
+    final scope = await _scope();
+    if (scope == null) return const {};
+    final from = _day(first);
+    final through = _day(last);
+    final raw = await HealthAccess.channel
+        .invokeMethod<Object?>('read${_suffix}Range', {
+          'scope': scope,
+          'first': from,
+          'last': through,
+        })
+        .timeout(readTimeout);
+    if (raw is! Map<Object?, Object?>) throw const FormatException();
+    final result = <DateTime, Map<String, String>>{};
+    for (final entry in raw.entries) {
+      final key = entry.key;
+      final choices = entry.value;
+      if (key is! String ||
+          key.compareTo(from) < 0 ||
+          key.compareTo(through) > 0 ||
+          choices is! Map<Object?, Object?>) {
+        throw const FormatException();
+      }
+      final day = DateTime.tryParse(key);
+      if (day == null || _day(day) != key) throw const FormatException();
+      final accepted = <String, String>{};
+      for (final choice in choices.entries) {
+        final id = choice.key;
+        final value = choice.value;
+        if (value == 'skipped') continue;
+        if (id is! String || value is! String || !_validChoice(id, value)) {
+          throw const FormatException();
+        }
+        accepted[id] = value;
+      }
+      if (accepted.isNotEmpty) result[day] = Map.unmodifiable(accepted);
+    }
+    return Map.unmodifiable(result);
+  }
+
+  bool _validChoice(String key, String value) {
+    if (_type == HealthType.workouts) {
+      return value == 'accepted' && key.trim().isNotEmpty && !key.contains(',');
+    }
+    if (value != 'night' && value != 'nap') return false;
+    var previous = '';
+    for (final id in key.split(',')) {
+      if (id.trim() != id || id.compareTo(previous) <= 0) return false;
+      previous = id;
+    }
+    return true;
+  }
+
   Future<void> writeValues(DateTime day, Map<String, String> entries) async {
     final scope = await _scope(create: entries.isNotEmpty);
     if (scope == null && entries.isEmpty) return;

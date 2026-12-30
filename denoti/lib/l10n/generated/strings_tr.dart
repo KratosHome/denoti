@@ -3851,6 +3851,57 @@ class StringsTr extends Strings {
       'Seçtiğin verileri bu iPhone’da önizle. Denoti bu verileri günlüğüne kaydetmez veya sunucuya göndermez.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      'Sağlık’ta profilini aç ve Uygulamalar ve Servisler → Connect’e git. Uyku ve antrenman verilerinin kaydedilmesine izin ver. Saatini eşzamanlarken Garmin Connect’i açık tut. Denoti’de seçtiğin verilerin okunmasına izin ver.';
+
+  @override
+  String get healthSourceReview =>
+      'Denoti’ye dön. Açık önizleme otomatik olarak güncellenir. Aynı antrenman iki kaynakta görünüyorsa yalnızca bir kez ekle.';
+
+  @override
+  String get healthSources => 'Veri kaynakları';
+
+  @override
+  String get healthSourceSetup => 'Uygulamalar nasıl bağlanır?';
+
+  @override
+  String get healthStravaGuide =>
+      'Strava’da Sen → Ayarlar → Uygulamaları ve cihazları yönet → Health yolunu izle. Önce “+” simgesine, ardından “Connect” seçeneğine dokun. Antrenmanların kaydedilmesine izin ver ve “Send to Health” seçeneğini aç.';
+
+  @override
+  String get healthPolarGuide =>
+      'Polar Flow’da Daha fazla → Genel ayarlar bölümüne git ve Apple Health’i aç. Uyku ve antrenman verilerinin kaydedilmesine izin ver. Veri görünmüyorsa “Şimdi eşzamanla” seçeneğine dokun.';
+
+  @override
+  String get healthOuraGuide =>
+      'Oura menüsünde Ayarlar → Veri paylaşımı → Apple Health yolunu izle ve “Connect to Health” seçeneğini aç. Antrenmanların ve uyku evreleri dâhil uyku verilerinin kaydedilmesine izin ver. Gen3 ve daha yeni modeller için etkin bir Oura üyeliği gerekir.';
+
+  @override
+  String get healthSleepStages => 'Uyku evreleri';
+
+  @override
+  String get healthSleepCore => 'Hafif uyku';
+
+  @override
+  String get healthSleepDeep => 'Derin uyku';
+
+  @override
+  String get healthSleepREM => 'REM uykusu';
+
+  @override
+  String get healthSleepUnspecified => 'Evre belirtilmemiş';
+
+  @override
+  String get healthAllSources => 'Tüm kaynaklar';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      'Farklı kaynaklar aynı antrenmanı kaydetmiş olabilir. Eklemek istediğin kaydı seç.';
+
+  @override
   String get healthRead => 'Erişim iste ve önizle';
 
   @override

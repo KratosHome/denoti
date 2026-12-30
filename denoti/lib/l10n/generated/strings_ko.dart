@@ -3717,6 +3717,57 @@ class StringsKo extends Strings {
       '이 iPhone에서 선택한 데이터를 미리 봅니다. Denoti는 이 데이터를 일기에 저장하거나 서버로 전송하지 않습니다.';
 
   @override
+  String get healthGarminTitle => 'Garmin Connect → Apple Health';
+
+  @override
+  String get healthGarminGuide =>
+      '건강 앱에서 프로필 → 앱 및 서비스 → Connect를 열고 수면 및 운동 데이터 쓰기를 허용하세요. Garmin Connect를 열어 둔 채 시계를 동기화하세요. Denoti에서 선택한 데이터 읽기를 허용하세요.';
+
+  @override
+  String get healthSourceReview =>
+      'Denoti로 돌아오면 열어 둔 미리보기가 자동으로 업데이트됩니다. 두 출처에 같은 운동이 표시되면 한 번만 추가하세요.';
+
+  @override
+  String get healthSources => '데이터 출처';
+
+  @override
+  String get healthSourceSetup => '앱 연결 방법';
+
+  @override
+  String get healthStravaGuide =>
+      'Strava에서 나 → 설정 → 앱 및 기기 관리 → Health로 이동하세요. ‘+’ → ‘Connect’를 누르고 운동 데이터 쓰기를 허용한 다음 ‘Send to Health’를 켜세요.';
+
+  @override
+  String get healthPolarGuide =>
+      'Polar Flow에서 더 보기 → 일반 설정으로 이동해 Apple Health를 켜세요. 수면 및 운동 데이터 쓰기를 허용하세요. 데이터가 표시되지 않으면 ‘지금 동기화’를 누르세요.';
+
+  @override
+  String get healthOuraGuide =>
+      'Oura 메뉴에서 설정 → 데이터 공유 → Apple Health로 이동해 ‘Connect to Health’를 켜세요. 수면 단계가 포함된 수면 데이터와 운동 데이터 쓰기를 허용하세요. Gen3 이상은 활성 Oura 멤버십이 필요합니다.';
+
+  @override
+  String get healthSleepStages => '수면 단계';
+
+  @override
+  String get healthSleepCore => '얕은 수면';
+
+  @override
+  String get healthSleepDeep => '깊은 수면';
+
+  @override
+  String get healthSleepREM => '렘수면';
+
+  @override
+  String get healthSleepUnspecified => '단계 미지정';
+
+  @override
+  String get healthAllSources => '모든 출처';
+
+  @override
+  String get healthWorkoutDuplicate =>
+      '여러 출처에서 같은 운동을 기록했을 수 있습니다. 추가할 기록을 선택하세요.';
+
+  @override
   String get healthRead => '접근 권한 요청 및 미리보기';
 
   @override

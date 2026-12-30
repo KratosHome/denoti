@@ -48,6 +48,7 @@ void main() {
     final watch = run(uuid: 'watch', source: 'Apple Watch', from: 21);
     final preview = previewWorkouts([watch, walk, garmin]);
     expect(preview.needsChoice, [garmin, watch]);
+    expect(preview.hasPossibleDuplicate, isTrue);
     expect(preview.included, [walk]);
     expect(preview.activeDuration, const Duration(minutes: 20));
     final chosen = previewWorkouts([...preview.included, garmin]);
@@ -56,6 +57,30 @@ void main() {
     expect(chosen.walkingDuration, const Duration(minutes: 20));
   });
 
+  test(
+    'source totals exclude duplicates even when the other app is hidden',
+    () {
+      final strava = run(uuid: 's', source: 'Strava');
+      final polar = run(uuid: 'p', source: 'Polar Flow', from: 21);
+      final other = run(uuid: 'o', source: 'Oura', from: 70, until: 110);
+      final rows = [polar, strava, walk, other];
+      for (final selected in [strava, polar]) {
+        final result = previewWorkouts(rows, source: selected.source);
+        expect(result.included, isEmpty);
+        expect(result.needsChoice, [selected]);
+        expect(result.hasPossibleDuplicate, isTrue);
+        expect(result.activeDuration, Duration.zero);
+        expect(result.walkingDuration, Duration.zero);
+      }
+      final unrelated = previewWorkouts(rows, source: other.source);
+      expect(unrelated.needsChoice, isEmpty);
+      expect(unrelated.hasPossibleDuplicate, isFalse);
+      expect(unrelated.included, [other]);
+      expect(unrelated.activeDuration, other.activeDuration);
+      expect(unrelated.walkingDuration, Duration.zero);
+    },
+  );
+
   test('nested and chained overlaps remain pending in any input order', () {
     final outer = run();
     final nested = run(uuid: 'nested', from: 25, until: 30, active: 5);
@@ -63,8 +88,18 @@ void main() {
     final last = run(uuid: 'last', from: 99, until: 139);
     final preview = previewWorkouts([last, nested, tail, outer]);
     expect(preview.needsChoice, [outer, nested, tail, last]);
+    expect(preview.hasPossibleDuplicate, isFalse);
     expect(preview.included, isEmpty);
     expect(preview.activeDuration, Duration.zero);
+  });
+
+  test('different sports or adjacent intervals do not imply a duplicate', () {
+    final other = run(from: 0, until: 40);
+    final later = run(uuid: 'other', source: 'Strava', from: 40, until: 80);
+    final preview = previewWorkouts([walk, other, later]);
+    expect(preview.needsChoice, [walk, other]);
+    expect(preview.hasPossibleDuplicate, isFalse);
+    expect(preview.included, [later]);
   });
 
   test('invalid workout values cannot enter a preview', () {

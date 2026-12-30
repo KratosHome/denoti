@@ -52,17 +52,44 @@ final class WorkoutPreview {
     this.needsChoice,
     this.activeDuration,
     this.walkingDuration,
+    this.hasPossibleDuplicate,
   );
 
   final List<ImportedWorkout> included;
   final List<ImportedWorkout> needsChoice;
   final Duration activeDuration;
   final Duration walkingDuration;
+  final bool hasPossibleDuplicate;
+}
+
+// Check both sides of a possible duplicate even if one source is hidden.
+bool _hasPossibleDuplicate(List<ImportedWorkout> needsChoice, String? source) {
+  final latest = <WorkoutKind, ImportedWorkout>{};
+  for (final item in needsChoice) {
+    if (item.kind == WorkoutKind.other) continue;
+    final previous = latest[item.kind];
+    if (previous != null &&
+        previous.source != item.source &&
+        (source == null ||
+            previous.source == source ||
+            item.source == source) &&
+        item.start.isBefore(previous.end)) {
+      return true;
+    }
+    if (previous == null || item.end.isAfter(previous.end)) {
+      latest[item.kind] = item;
+    }
+  }
+  return false;
 }
 
 /// Only unambiguous workouts contribute to the totals. After a source choice,
 /// run the preview again with the rejected UUIDs removed.
-WorkoutPreview previewWorkouts(Iterable<ImportedWorkout> samples) {
+/// Apply the source filter only after classifying overlaps across all sources.
+WorkoutPreview previewWorkouts(
+  Iterable<ImportedWorkout> samples, {
+  String? source,
+}) {
   final byId = {for (final sample in samples) sample.uuid: sample};
   final sorted = byId.values.toList()
     ..sort((a, b) {
@@ -87,14 +114,18 @@ WorkoutPreview previewWorkouts(Iterable<ImportedWorkout> samples) {
       needsChoice.addAll(sorted.getRange(first, i));
       continue;
     }
+    if (source != null && workout.source != source) continue;
     included.add(workout);
     active += workout.activeDuration;
     if (workout.kind == WorkoutKind.walking) walking += workout.activeDuration;
   }
+  final duplicate = _hasPossibleDuplicate(needsChoice, source);
+  if (source != null) needsChoice.removeWhere((item) => item.source != source);
   return WorkoutPreview._(
     List.unmodifiable(included),
     List.unmodifiable(needsChoice),
     active,
     walking,
+    duplicate,
   );
 }

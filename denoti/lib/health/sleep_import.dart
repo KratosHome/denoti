@@ -32,9 +32,10 @@ final class ImportedSleepSample {
 typedef SleepInterval = ({DateTime start, DateTime end});
 
 final class SleepPreview {
-  SleepPreview._(this.intervals);
+  SleepPreview._(this.intervals, this.stageDurations);
 
   final List<SleepInterval> intervals;
+  final Map<SleepStage, Duration> stageDurations;
 
   Duration get duration => intervals.fold(
     Duration.zero,
@@ -45,22 +46,32 @@ final class SleepPreview {
 enum SleepKind { night, nap }
 
 final class SleepSession {
-  SleepSession._(this.source, this.kind, this.ids, this._preview);
+  SleepSession._(
+    this.source,
+    this.kind,
+    this.ids,
+    this.phaseIds,
+    this._preview,
+  );
 
   final String source;
   final SleepKind kind;
   final Set<String> ids;
+  // A long awakening may belong to two otherwise independent sessions.
+  final Set<String> phaseIds;
   final SleepPreview _preview;
   late final String key = (ids.toList()..sort()).join(',');
   late final Duration duration = _preview.duration;
+  Map<SleepStage, Duration> get stageDurations => _preview.stageDurations;
   DateTime get start => _preview.intervals.first.start;
   DateTime get end => _preview.intervals.last.end;
 
   bool overlaps(SleepSession other) =>
       start.isBefore(other.end) && other.start.isBefore(end);
 
-  SleepSession withKind(SleepKind value) =>
-      value == kind ? this : SleepSession._(source, value, ids, _preview);
+  SleepSession withKind(SleepKind value) => value == kind
+      ? this
+      : SleepSession._(source, value, ids, phaseIds, _preview);
 }
 
 Map<String, List<ImportedSleepSample>> _bySource(
@@ -80,9 +91,7 @@ Map<String, SleepPreview> previewSleep(Iterable<ImportedSleepSample> samples) {
   final byId = {for (final sample in samples) sample.uuid: sample};
   return Map.unmodifiable({
     for (final entry in _bySource(byId.values).entries)
-      if (_sleepIntervals(entry.value) case final intervals
-          when intervals.isNotEmpty)
-        entry.key: SleepPreview._(List.unmodifiable(intervals)),
+      entry.key: ?_sleepPreview(entry.value),
   });
 }
 
@@ -140,61 +149,84 @@ Iterable<SleepSession> _sessions(Iterable<ImportedSleepSample> samples) sync* {
         final next = phases[i++];
         if (next.end.isAfter(end)) end = next.end;
       }
+      final sleep = phases.getRange(first, i);
       final group = [
-        ...phases.getRange(first, i),
+        ...sleep,
         for (final wake in wakes)
           if (wake.start.isBefore(end) && wake.end.isAfter(start)) wake,
       ];
-      final intervals = _sleepIntervals(group);
-      if (intervals.isEmpty) continue;
-      final from = intervals.first.start.toLocal();
-      final to = intervals.last.end.toLocal();
+      final preview = _sleepPreview(group);
+      if (preview == null) continue;
+      final from = preview.intervals.first.start.toLocal();
+      final to = preview.intervals.last.end.toLocal();
       final kind = from.hour < 6 || !_sameDate(from, to)
           ? SleepKind.night
           : SleepKind.nap;
+      final ids = Set<String>.unmodifiable(group.map((sample) => sample.uuid));
       yield SleepSession._(
         source.key,
         kind,
-        Set.unmodifiable(group.map((sample) => sample.uuid)),
-        SleepPreview._(intervals),
+        ids,
+        group.length == sleep.length
+            ? ids
+            : Set.unmodifiable(sleep.map((sample) => sample.uuid)),
+        preview,
       );
     }
   }
 }
 
-List<SleepInterval> _sleepIntervals(List<ImportedSleepSample> samples) {
-  final events = <DateTime, ({int asleep, int awake})>{};
-  void add(DateTime time, bool awake, int delta) {
-    final instant = time.toUtc();
-    final counts = events[instant] ?? (asleep: 0, awake: 0);
-    events[instant] = (
-      asleep: counts.asleep + (awake ? 0 : delta),
-      awake: counts.awake + (awake ? delta : 0),
-    );
+SleepPreview? _sleepPreview(List<ImportedSleepSample> samples) {
+  final events = <DateTime, Map<SleepStage, int>>{};
+  void add(DateTime time, SleepStage stage, int delta) {
+    final counts = events[time.toUtc()] ??= {};
+    counts[stage] = (counts[stage] ?? 0) + delta;
   }
 
   for (final sample in samples) {
-    final awake = sample.stage == SleepStage.awake;
-    add(sample.start, awake, 1);
-    add(sample.end, awake, -1);
+    add(sample.start, sample.stage, 1);
+    add(sample.end, sample.stage, -1);
   }
 
-  // Apply simultaneous boundaries together. Explicit wake periods override
-  // overlapping sleep summaries, including a single all-night sample.
-  final result = <SleepInterval>[];
-  var asleep = 0;
-  var awake = 0;
+  final intervals = <SleepInterval>[];
+  final totals = <SleepStage, Duration>{};
+  final active = <SleepStage, int>{};
   DateTime? start;
-  for (final time in events.keys.toList()..sort()) {
-    final event = events[time]!;
-    asleep += event.asleep;
-    awake += event.awake;
-    if (asleep > 0 && awake == 0) {
+  final times = events.keys.toList()..sort();
+  for (var i = 0; i < times.length; i++) {
+    final time = times[i];
+    for (final event in events[time]!.entries) {
+      final count = (active[event.key] ?? 0) + event.value;
+      if (count == 0) {
+        active.remove(event.key);
+      } else {
+        active[event.key] = count;
+      }
+    }
+    if (i + 1 < times.length &&
+        active.isNotEmpty &&
+        !active.containsKey(SleepStage.awake)) {
       start ??= time;
+      final stage = _sleepStage(active.keys);
+      final elapsed = times[i + 1].difference(time);
+      totals[stage] = (totals[stage] ?? Duration.zero) + elapsed;
     } else if (start != null) {
-      result.add((start: start, end: time));
+      intervals.add((start: start, end: time));
       start = null;
     }
   }
-  return result;
+  if (intervals.isEmpty) return null;
+  return SleepPreview._(List.unmodifiable(intervals), Map.unmodifiable(totals));
+}
+
+// Prefer a specific phase over the all-night summary. Conflicting phases
+// still count as sleep, but we cannot assign them to a particular stage.
+SleepStage _sleepStage(Iterable<SleepStage> active) {
+  SleepStage? phase;
+  for (final stage in active) {
+    if (stage == SleepStage.asleepUnspecified) continue;
+    if (phase != null) return SleepStage.asleepUnspecified;
+    phase = stage;
+  }
+  return phase ?? SleepStage.asleepUnspecified;
 }

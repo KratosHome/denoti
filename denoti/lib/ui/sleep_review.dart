@@ -25,16 +25,29 @@ class _SleepReviewState extends State<_SleepReview> with _Measurements {
   DateTime get _day => widget.day;
   List<SleepSession> get _sessions => widget.result.sessions;
   final _kinds = <String, SleepKind>{};
-  Map<String, DateTime> _otherDates = const {};
+  Map<String, DateTime> _dateBySample = const {};
   SleepChoices? _choices;
   bool _visible = false, _saving = false, _failed = false, _showSkipped = false;
   String? _pending;
+  String? _source;
   AreaEntry? _manual;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(_SleepReview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.result == widget.result) return;
+    if (!widget.result.sourceNames.containsKey(_source)) _source = null;
+    // A late phase can change the session, its duration and its alternatives.
+    _pending = null;
+    _manual = null;
+    final visible = {for (final item in _sessions) item.key};
+    _kinds.removeWhere((key, _) => !visible.contains(key));
   }
 
   Future<void> _load() async {
@@ -51,7 +64,11 @@ class _SleepReviewState extends State<_SleepReview> with _Measurements {
       setState(() {
         _visible = visible;
         _choices = choices;
-        _otherDates = otherDates;
+        // A late phase changes the session key without changing its original day.
+        _dateBySample = {
+          for (final entry in otherDates.entries)
+            for (final id in entry.key.split(',')) id: entry.value,
+        };
         _failed = false;
       });
     } on Object {
@@ -102,8 +119,11 @@ class _SleepReviewState extends State<_SleepReview> with _Measurements {
     }
   }
 
+  DateTime? _assignedDate(SleepSession item) =>
+      item.phaseIds.map((id) => _dateBySample[id]).nonNulls.firstOrNull;
+
   void _add(SleepSession item) {
-    if (_saving || _choices == null || _otherDates.containsKey(item.key)) {
+    if (_saving || _choices == null || _assignedDate(item) != null) {
       return;
     }
     try {
@@ -152,7 +172,7 @@ class _SleepReviewState extends State<_SleepReview> with _Measurements {
       children: [
         Text(_sleepLabel(kind), style: _rowTitle(context)),
         _sleepMeasurement(widget.result, item),
-        if (_otherDates[id] case final date?)
+        if (_assignedDate(item) case final date?)
           Text(
             '${s.healthAdded} · ${DateFormat.yMMMd(s.localeName).format(date)}',
           )
@@ -231,10 +251,13 @@ class _SleepReviewState extends State<_SleepReview> with _Measurements {
     final choices = _choices;
     bool skipped(SleepSession item) => choices?.skipped(item) == true;
     final active = _sessions.where((item) => !skipped(item)).toList();
-    final count = _sessions.length - active.length;
-    final conflict = active.any(
-      (a) => active.any((b) => a != b && a.overlaps(b)),
-    );
+    bool matches(SleepSession item) =>
+        _source == null || item.source == _source;
+    final visible = _sessions.indexed.where((row) => matches(row.$2));
+    final count = visible.where((row) => skipped(row.$2)).length;
+    final conflict = active
+        .where(matches)
+        .any((a) => active.any((b) => a != b && a.overlaps(b)));
     return PopScope(
       canPop: !_saving,
       child: Column(
@@ -250,8 +273,17 @@ class _SleepReviewState extends State<_SleepReview> with _Measurements {
               onPressed: _showSleep,
               child: Text(s.healthShowSleep, textAlign: TextAlign.center),
             ),
+          if (widget.result.sourceNames.length > 1)
+            _sourceFilter(
+              context,
+              names: widget.result.sourceNames,
+              selected: _source,
+              onSelect: _saving || _pending != null
+                  ? null
+                  : (value) => setState(() => _source = value),
+            ),
           if (conflict) Text(s.healthSleepOverlap),
-          for (final (index, item) in _sessions.indexed)
+          for (final (index, item) in visible)
             if (!skipped(item)) _row(index, item),
           if (count > 0) ...[
             TextButton(
@@ -262,7 +294,7 @@ class _SleepReviewState extends State<_SleepReview> with _Measurements {
               child: Text('${s.healthSkipped} ($count)'),
             ),
             if (_showSkipped)
-              for (final (index, item) in _sessions.indexed)
+              for (final (index, item) in visible)
                 if (skipped(item)) _row(index, item),
           ],
         ],

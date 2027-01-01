@@ -450,8 +450,28 @@ class StringsKo extends Strings {
   String get supportPrivacyTitle => '전송되는 정보';
 
   @override
+  String get supportScreenshotAdd => '스크린샷 추가';
+
+  @override
+  String get supportScreenshot => '스크린샷';
+
+  @override
+  String get supportScreenshotPreview => '스크린샷 보기';
+
+  @override
+  String get supportScreenshotRemove => '스크린샷 삭제';
+
+  @override
+  String get supportScreenshotError => '이미지를 열 수 없어요. 다른 이미지를 선택해 주세요.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return '스크린샷을 첨부하면 최대 $limit자까지 보낼 수 있어요. 글을 줄이거나 스크린샷을 삭제해 주세요.';
+  }
+
+  @override
   String get supportPrivacy =>
-      '일기, 스크린샷, 오류 로그는 첨부되지 않아요. 비밀번호나 액세스 코드를 보내지 마세요.';
+      '직접 선택한 스크린샷만 첨부돼요. 비밀번호와 접근 코드를 가려 주세요. 일기와 오류 로그는 자동으로 추가되지 않아요.';
 
   @override
   String get supportSend => '보내기';
@@ -489,6 +509,10 @@ class StringsKo extends Strings {
 
   @override
   String get supportLimited => '요청이 너무 많아요. 1분 후 다시 시도하세요.';
+
+  @override
+  String get supportDailyLimit =>
+      '이 네트워크에서는 24시간 동안 문의를 최대 5건까지 보낼 수 있어요. 나중에 다시 시도해 주세요.';
 
   @override
   String get supportUnavailable => '전송하지 못했어요. 나중에 다시 시도하세요.';

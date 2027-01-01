@@ -1,5 +1,6 @@
 type Delivery = 'sent' | 'unknown' | 'limited' | 'unavailable';
-type Sender = (text: string) => Promise<Delivery>;
+type Sender = (text: string, screenshot?: Buffer<ArrayBuffer>) => Promise<Delivery>;
+export type SupportMessage = { id: string; text: string; screenshot?: Buffer<ArrayBuffer> };
 
 const topics = { bug: 'Помилка', idea: 'Ідея', question: 'Питання' };
 const platforms = new Set(['ios', 'macos', 'android', 'windows', 'linux', 'fuchsia']);
@@ -9,7 +10,7 @@ const contact = /^(?:@[a-zA-Z][a-zA-Z0-9_]{3,30}[a-zA-Z0-9]|[^\s@]+@[^\s@]+\.[^\
 const invalidText = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]/u;
 
 export interface SupportReceipts {
-  claim(id: string): Promise<'new' | 'sent' | 'unknown'>;
+  claim(id: string, network: string): Promise<'new' | 'sent' | 'unknown' | 'daily_limit'>;
   status(id: string): Promise<'sent' | 'unknown'>;
   confirm(id: string): Promise<void>;
   release(id: string): Promise<void>;
@@ -25,7 +26,7 @@ export function statusId(body: unknown) {
 }
 
 // Check the original values before any coercion or removal of unknown properties.
-export function supportMessage(body: unknown) {
+export function supportMessage(body: unknown): SupportMessage | null {
   if (!record(body) || Object.keys(body).some(k => !['id', 'topic', 'message', 'contact', 'device'].includes(k))) {
     return null;
   }
@@ -54,11 +55,13 @@ function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
-export async function deliver({ receipts, send }: Support, id: string, text: string): Promise<Delivery> {
-  const state = await receipts.claim(id);
+export async function deliver(
+  { receipts, send }: Support, { id, text, screenshot }: SupportMessage, network: string,
+): Promise<Delivery | 'daily_limit'> {
+  const state = await receipts.claim(id, network);
   if (state !== 'new') return state;
   try {
-    const result = await send(text);
+    const result = await send(text, screenshot);
     if (result === 'sent') await receipts.confirm(id);
     if (result === 'unavailable' || result === 'limited') await receipts.release(id);
     return result;
@@ -68,17 +71,28 @@ export async function deliver({ receipts, send }: Support, id: string, text: str
   }
 }
 
+function photoForm(chat: string, caption: string, screenshot: Buffer<ArrayBuffer>) {
+  const form = new FormData();
+  form.set('chat_id', chat);
+  form.set('caption', caption);
+  form.set('photo', new Blob([screenshot], { type: 'image/jpeg' }), 'screenshot.jpg');
+  return form;
+}
+
 export function telegramSender(env: NodeJS.ProcessEnv, request = fetch): Sender | undefined {
   const token = env.TELEGRAM_BOT_TOKEN?.trim();
   const chat = env.TELEGRAM_BOT_CHAT_ID?.trim();
   if (!token || !/^[0-9]+:[A-Za-z0-9_-]{30,64}$/.test(token) ||
       !chat || !/^(?:-?[1-9][0-9]{0,18}|@[A-Za-z0-9_]{5,32})$/.test(chat)) return;
-  return async text => {
+  return async (text, screenshot) => {
     try {
-      const response = await request('https://api.telegram.org/bot' + token + '/sendMessage', {
+      const method = screenshot ? 'sendPhoto' : 'sendMessage';
+      const response = await request('https://api.telegram.org/bot' + token + '/' + method, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(7000),
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ chat_id: chat, text, link_preview_options: { is_disabled: true } }),
+        ...(screenshot ? { body: photoForm(chat, text, screenshot) } : {
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ chat_id: chat, text, link_preview_options: { is_disabled: true } }),
+        }),
       });
       const body: unknown = await response.json();
       if (!record(body)) return 'unknown';
@@ -89,6 +103,10 @@ export function telegramSender(env: NodeJS.ProcessEnv, request = fetch): Sender 
       if (!response.ok || body.ok !== true || !record(result) || !record(result.chat) ||
           typeof result.message_id !== 'number' || !Number.isSafeInteger(result.message_id) ||
           result.message_id <= 0) return 'unknown';
+      if (screenshot && (!Array.isArray(result.photo) ||
+          !result.photo.some(size => record(size) && typeof size.file_id === 'string' && size.file_id.length > 0))) {
+        return 'unknown';
+      }
       const destination = chat.startsWith('@')
         ? '@' + String(result.chat.username).toLowerCase() : String(result.chat.id);
       return destination === chat.toLowerCase() ? 'sent' : 'unknown';

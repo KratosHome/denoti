@@ -469,8 +469,29 @@ class StringsRu extends Strings {
   String get supportPrivacyTitle => 'Что отправляем';
 
   @override
+  String get supportScreenshotAdd => 'Добавить скриншот';
+
+  @override
+  String get supportScreenshot => 'Скриншот';
+
+  @override
+  String get supportScreenshotPreview => 'Посмотреть скриншот';
+
+  @override
+  String get supportScreenshotRemove => 'Убрать скриншот';
+
+  @override
+  String get supportScreenshotError =>
+      'Не удалось открыть изображение. Выбери другое.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Со скриншотом можно отправить до $limit символов. Сократи текст или убери скриншот.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Записи дневника, скриншоты и журналы ошибок не прикрепляются. Не отправляй пароли и коды доступа.';
+      'Прикрепляется только выбранный скриншот. Скрой пароли и коды доступа. Записи дневника и журналы ошибок автоматически не добавляются.';
 
   @override
   String get supportSend => 'Отправить';
@@ -510,6 +531,10 @@ class StringsRu extends Strings {
   @override
   String get supportLimited =>
       'Слишком много обращений. Попробуй через минуту.';
+
+  @override
+  String get supportDailyLimit =>
+      'Из этой сети можно отправить до 5 обращений за 24 часа. Попробуй позже.';
 
   @override
   String get supportUnavailable => 'Не удалось отправить. Попробуй позже.';

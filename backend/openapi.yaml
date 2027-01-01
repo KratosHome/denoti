@@ -1,12 +1,12 @@
 openapi: 3.1.0
 info:
   title: Denoti Sync
-  version: 1.24.0
+  version: 1.25.0
   description: |
     Службові дані профілю та обмін між довіреними пристроями.
     /v1/sync пересилає повідомлення між пристроями, які одночасно онлайн.
     /v2/sync за окремою згодою ставить зашифровані зміни в чергу до 30 днів.
-    Розшифровані записи, вкладення, резервні копії, приватні ключі та ключі
+    Розшифровані записи, вкладення щоденника, резервні копії, приватні ключі та ключі
     пар залишаються на пристроях. Для звірки сервер зберігає відкриті ключі пристроїв.
     Для застосунків використовувати HTTPS і WSS. Незашифроване з’єднання
     дозволене лише під час локальної розробки через loopback.
@@ -72,10 +72,12 @@ paths:
       description: |
         Без входу, підписки, cookie та токенів. Лише текст і вибрані користувачем
         додаткові поля передаються у фіксований чат Telegram. Запит до 16 КіБ,
-        до 5 запитів за хвилину з IP та до 20 валідних запитів за хвилину загалом.
+        до 5 запитів на надсилання за хвилину з однієї мережі та до 20 валідних
+        запитів підтримки за хвилину на процес. Текст і фото мають спільний ліміт
+        у 5 нових звернень за останні 24 години з однієї адреси IPv4 або мережі IPv6 /64.
         Кожне нове звернення має власний UUID v4. Для повтору без редагування
-        використовуйте попередній UUID. Протягом 24 годин сервер пам’ятає лише
-        номер, час і стан доставки. За невідомого результату повтор із тим самим
+        використовуйте попередній UUID. Протягом 24 годин сервер зберігає номер,
+        час, стан доставки та мітку мережі (HMAC). За невідомого результату повтор із тим самим
         номером перевіряє стан без повторного надсилання.
       security: []
       requestBody:
@@ -92,6 +94,32 @@ paths:
         '415': { $ref: '#/components/responses/InvalidSupport' }
         '429': { $ref: '#/components/responses/SupportRateLimited' }
         '503': { $ref: '#/components/responses/SupportDisabled' }
+  /v1/support/messages/screenshot:
+    post:
+      operationId: submitSupportScreenshot
+      summary: Надіслати звернення з одним вибраним скриншотом
+      description: |
+        Застосунок додає лише вибране зображення без вихідних метаданих. Без входу,
+        підписки, cookie та токенів. Максимальний розмір JSON становить 2 812 588 байтів.
+        Сервер приймає один JPEG до 2 МіБ і 2560 пікселів на сторону, декодує його,
+        заново кодує без метаданих і надсилає з підписом одним повідомленням у Telegram.
+        Ліміти та облік UUID протягом 24 годин спільні з /v1/support/messages.
+        Для перевірки доставки передавайте лише номер до /v1/support/messages/status.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupportScreenshot' }
+      responses:
+        '200': { $ref: '#/components/responses/SupportDelivered' }
+        '202': { $ref: '#/components/responses/SupportPending' }
+        '400': { $ref: '#/components/responses/InvalidSupport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413': { $ref: '#/components/responses/InvalidSupport' }
+        '415': { $ref: '#/components/responses/InvalidSupport' }
+        '429': { $ref: '#/components/responses/SupportRateLimited' }
+        '503': { $ref: '#/components/responses/SupportDisabled' }
   /v1/support/messages/status:
     post:
       operationId: checkSupportMessage
@@ -99,7 +127,8 @@ paths:
       description: |
         Лише номер у JSON до 128 байтів. Запит не створює звернення й нічого не надсилає
         до Telegram. Якщо номер невідомий, минуло 24 години або доставка ще не підтверджена,
-        відповідь однакова. Ліміти спільні з надсиланням звернень.
+        відповідь однакова. До 5 перевірок за хвилину з однієї мережі.
+        Перевірки не витрачають добовий ліміт звернень.
       security: []
       requestBody:
         required: true
@@ -858,7 +887,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/SupportUnknown' }
     SupportRateLimited:
-      description: Тимчасово перевищено ліміт звернень
+      description: Короткочасне обмеження (limited) або 5 нових звернень за 24 години (daily_limit, лише при надсиланні)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/SupportLimited' }
@@ -957,6 +986,29 @@ components:
             version:
               type: string
               pattern: '^(?:0|[1-9][0-9]{0,3})(?:\.(?:0|[1-9][0-9]{0,3})){2}\+(?:0|[1-9][0-9]{0,9})$'
+    SupportScreenshot:
+      type: object
+      additionalProperties: false
+      required: [id, topic, message, screenshot]
+      properties:
+        id: { $ref: '#/components/schemas/SupportId' }
+        topic: { $ref: '#/components/schemas/SupportMessage/properties/topic' }
+        message:
+          type: string
+          description: Текст для підпису, максимум 700 кодових одиниць UTF-16.
+          minLength: 1
+          maxLength: 700
+          pattern: '^(?=[\s\S]*\S)[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ud800-\udfff]+$'
+        contact: { $ref: '#/components/schemas/SupportMessage/properties/contact' }
+        device: { $ref: '#/components/schemas/SupportMessage/properties/device' }
+        screenshot:
+          type: string
+          description: Один JPEG до 2 МіБ у канонічному Base64 без префікса, кожна сторона до 2560 пікселів, співвідношення сторін до 20:1.
+          contentEncoding: base64
+          contentMediaType: image/jpeg
+          minLength: 16
+          maxLength: 2796204
+          pattern: '^/9j/[A-Za-z0-9+/]*={0,2}$'
     SupportSent:
       type: object
       additionalProperties: false
@@ -980,7 +1032,7 @@ components:
       additionalProperties: false
       required: [status]
       properties:
-        status: { const: limited }
+        status: { type: string, enum: [limited, daily_limit] }
     SupportUnavailable:
       type: object
       additionalProperties: false

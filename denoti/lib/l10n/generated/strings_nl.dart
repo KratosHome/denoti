@@ -472,8 +472,29 @@ class StringsNl extends Strings {
   String get supportPrivacyTitle => 'Wat we versturen';
 
   @override
+  String get supportScreenshotAdd => 'Schermafbeelding toevoegen';
+
+  @override
+  String get supportScreenshot => 'Schermafbeelding';
+
+  @override
+  String get supportScreenshotPreview => 'Schermafbeelding bekijken';
+
+  @override
+  String get supportScreenshotRemove => 'Schermafbeelding verwijderen';
+
+  @override
+  String get supportScreenshotError =>
+      'Deze afbeelding kan niet worden geopend. Kies een andere.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Met een schermafbeelding kun je tot $limit tekens sturen. Kort de tekst in of verwijder de schermafbeelding.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Dagboeknotities, schermafbeeldingen en foutlogboeken worden niet meegestuurd. Stuur geen wachtwoorden of toegangscodes.';
+      'Alleen de gekozen schermafbeelding wordt bijgevoegd. Verberg wachtwoorden en toegangscodes. Dagboeknotities en foutlogboeken worden niet automatisch toegevoegd.';
 
   @override
   String get supportSend => 'Versturen';
@@ -513,6 +534,10 @@ class StringsNl extends Strings {
   @override
   String get supportLimited =>
       'Te veel verzoeken. Probeer het over een minuut opnieuw.';
+
+  @override
+  String get supportDailyLimit =>
+      'Via dit netwerk kun je maximaal 5 verzoeken per 24 uur versturen. Probeer het later opnieuw.';
 
   @override
   String get supportUnavailable =>

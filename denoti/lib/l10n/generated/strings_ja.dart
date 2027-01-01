@@ -452,8 +452,28 @@ class StringsJa extends Strings {
   String get supportPrivacyTitle => '送信内容';
 
   @override
+  String get supportScreenshotAdd => 'スクリーンショットを追加';
+
+  @override
+  String get supportScreenshot => 'スクリーンショット';
+
+  @override
+  String get supportScreenshotPreview => 'スクリーンショットを表示';
+
+  @override
+  String get supportScreenshotRemove => 'スクリーンショットを削除';
+
+  @override
+  String get supportScreenshotError => '画像を開けません。別の画像を選んでください。';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'スクリーンショット付きのメッセージは$limit文字までです。文章を短くするか、画像を削除してください。';
+  }
+
+  @override
   String get supportPrivacy =>
-      '日記、スクリーンショット、エラーログは添付されません。パスワードやアクセスコードは送らないでください。';
+      '選択したスクリーンショットのみが添付されます。パスワードやアクセスコードは隠してください。日記の内容やエラーログは自動で追加されません。';
 
   @override
   String get supportSend => '送信';
@@ -491,6 +511,10 @@ class StringsJa extends Strings {
 
   @override
   String get supportLimited => '送信回数が多すぎます。1分後にもう一度お試しください。';
+
+  @override
+  String get supportDailyLimit =>
+      'このネットワークからのお問い合わせは24時間に5件までです。時間をおいてもう一度お試しください。';
 
   @override
   String get supportUnavailable => '送信できませんでした。後でもう一度お試しください。';

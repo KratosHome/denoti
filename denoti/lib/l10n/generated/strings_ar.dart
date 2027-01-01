@@ -466,8 +466,28 @@ class StringsAr extends Strings {
   String get supportPrivacyTitle => 'ما نرسله';
 
   @override
+  String get supportScreenshotAdd => 'إضافة لقطة شاشة';
+
+  @override
+  String get supportScreenshot => 'لقطة الشاشة';
+
+  @override
+  String get supportScreenshotPreview => 'عرض لقطة الشاشة';
+
+  @override
+  String get supportScreenshotRemove => 'إزالة لقطة الشاشة';
+
+  @override
+  String get supportScreenshotError => 'تعذّر فتح الصورة. اختر صورة أخرى.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'الحد الأقصى للرسالة مع لقطة شاشة هو $limit حرفًا. اختصر النص أو أزل اللقطة.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'لا نرفق اليوميات أو لقطات الشاشة أو سجلات الأخطاء. لا ترسل كلمات مرور أو رموز دخول.';
+      'نرفق لقطة الشاشة التي تختارها فقط. أخفِ كلمات المرور ورموز الدخول. لا تُضاف تدويناتك وسجلات الأخطاء تلقائيًا.';
 
   @override
   String get supportSend => 'إرسال';
@@ -505,6 +525,10 @@ class StringsAr extends Strings {
 
   @override
   String get supportLimited => 'طلبات كثيرة جدًا. حاول مجددًا بعد دقيقة.';
+
+  @override
+  String get supportDailyLimit =>
+      'يمكنك إرسال 5 طلبات كحد أقصى من هذه الشبكة خلال 24 ساعة. حاول مجددًا لاحقًا.';
 
   @override
   String get supportUnavailable => 'تعذّر الإرسال. حاول لاحقًا.';

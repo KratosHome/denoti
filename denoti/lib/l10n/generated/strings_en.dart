@@ -469,8 +469,29 @@ class StringsEn extends Strings {
   String get supportPrivacyTitle => 'What we send';
 
   @override
+  String get supportScreenshotAdd => 'Add screenshot';
+
+  @override
+  String get supportScreenshot => 'Screenshot';
+
+  @override
+  String get supportScreenshotPreview => 'View screenshot';
+
+  @override
+  String get supportScreenshotRemove => 'Remove screenshot';
+
+  @override
+  String get supportScreenshotError =>
+      'Couldn’t open this image. Choose another one.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Messages with a screenshot can have up to $limit characters. Shorten the text or remove the screenshot.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Journal entries, screenshots and error logs aren’t attached. Don’t send passwords or access codes.';
+      'Only the screenshot you select is attached. Hide passwords and access codes. Journal entries and error logs aren’t added automatically.';
 
   @override
   String get supportSend => 'Send';
@@ -508,6 +529,10 @@ class StringsEn extends Strings {
 
   @override
   String get supportLimited => 'Too many requests. Try again in a minute.';
+
+  @override
+  String get supportDailyLimit =>
+      'You can send up to 5 requests from this network in 24 hours. Try again later.';
 
   @override
   String get supportUnavailable => 'Couldn’t send. Try again later.';

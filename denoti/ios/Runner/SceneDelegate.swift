@@ -4,6 +4,7 @@ import UIKit
 class SceneDelegate: FlutterSceneDelegate {
   private let backup = DenotiBackupChannel()
   private let markdown = DenotiMarkdownFiles()
+  private let supportScreenshot = DenotiSupportScreenshot()
   private let webAuth = DenotiWebAuth()
   private var flutterUIObservation: NSKeyValueObservation?
   private var cover: UIImageView?
@@ -41,6 +42,7 @@ class SceneDelegate: FlutterSceneDelegate {
     StartupTrace.measure("registerMarkdown") {
       markdown.register(controller.binaryMessenger, host: controller)
     }
+    supportScreenshot.register(controller.binaryMessenger, host: controller)
     if #available(iOS 17.0, *) {
       StartupTrace.measure("registerTimerActivity") {
         TimerActivityController.shared.register(controller.binaryMessenger)
@@ -69,6 +71,7 @@ class SceneDelegate: FlutterSceneDelegate {
     webAuth.disconnect()
     if #available(iOS 17.0, *) { TimerActivityController.shared.disconnect() }
     markdown.disconnect()
+    supportScreenshot.disconnect()
     super.sceneDidDisconnect(scene)
   }
 

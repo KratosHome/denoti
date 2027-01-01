@@ -469,8 +469,29 @@ class StringsHi extends Strings {
   String get supportPrivacyTitle => 'क्या भेजा जाएगा';
 
   @override
+  String get supportScreenshotAdd => 'स्क्रीनशॉट जोड़ें';
+
+  @override
+  String get supportScreenshot => 'स्क्रीनशॉट';
+
+  @override
+  String get supportScreenshotPreview => 'स्क्रीनशॉट देखें';
+
+  @override
+  String get supportScreenshotRemove => 'स्क्रीनशॉट हटाएँ';
+
+  @override
+  String get supportScreenshotError =>
+      'यह इमेज नहीं खुल सकी। दूसरी इमेज चुनें।';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'स्क्रीनशॉट के साथ अधिकतम $limit अक्षर भेज सकते हैं। संदेश छोटा करें या स्क्रीनशॉट हटाएँ।';
+  }
+
+  @override
   String get supportPrivacy =>
-      'डायरी की प्रविष्टियाँ, स्क्रीनशॉट और गड़बड़ी के लॉग अटैच नहीं होते। पासवर्ड या ऐक्सेस कोड न भेजें।';
+      'सिर्फ़ आपके चुने हुए स्क्रीनशॉट को जोड़ा जाएगा। पासवर्ड और ऐक्सेस कोड छिपाएँ। डायरी की एंट्री और गड़बड़ी के लॉग अपने आप नहीं जोड़े जाते।';
 
   @override
   String get supportSend => 'भेजें';
@@ -509,6 +530,10 @@ class StringsHi extends Strings {
   @override
   String get supportLimited =>
       'बहुत ज़्यादा अनुरोध हैं। एक मिनट बाद फिर कोशिश करें।';
+
+  @override
+  String get supportDailyLimit =>
+      'इस नेटवर्क से 24 घंटे में ज़्यादा से ज़्यादा 5 अनुरोध भेज सकते हैं। बाद में फिर कोशिश करें।';
 
   @override
   String get supportUnavailable => 'भेज नहीं पाए। बाद में फिर कोशिश करें।';

@@ -5,6 +5,7 @@
 #include "app_usage.h"
 #include "device_vault.h"
 #include "flutter/generated_plugin_registrant.h"
+#include "support_screenshot.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -55,6 +56,7 @@ static void my_application_activate(GApplication* application) {
   FlBinaryMessenger* messenger =
       fl_engine_get_binary_messenger(fl_view_get_engine(view));
   register_device_vault(messenger);
+  register_support_screenshot(messenger, window);
   register_app_usage(messenger, window);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));

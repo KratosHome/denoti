@@ -471,8 +471,29 @@ class StringsPl extends Strings {
   String get supportPrivacyTitle => 'Co wysyłamy';
 
   @override
+  String get supportScreenshotAdd => 'Dodaj zrzut ekranu';
+
+  @override
+  String get supportScreenshot => 'Zrzut ekranu';
+
+  @override
+  String get supportScreenshotPreview => 'Zobacz zrzut ekranu';
+
+  @override
+  String get supportScreenshotRemove => 'Usuń zrzut ekranu';
+
+  @override
+  String get supportScreenshotError =>
+      'Nie udało się otworzyć obrazu. Wybierz inny.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Ze zrzutem ekranu możesz wysłać do $limit znaków. Skróć tekst lub usuń zrzut.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Nie dołączamy wpisów z dziennika, zrzutów ekranu ani dzienników błędów. Nie wysyłaj haseł ani kodów dostępu.';
+      'Dołączamy tylko wybrany zrzut ekranu. Ukryj hasła i kody dostępu. Wpisy z dziennika i rejestry błędów nie są dodawane automatycznie.';
 
   @override
   String get supportSend => 'Wyślij';
@@ -512,6 +533,10 @@ class StringsPl extends Strings {
   @override
   String get supportLimited =>
       'Zbyt wiele zgłoszeń. Spróbuj ponownie za minutę.';
+
+  @override
+  String get supportDailyLimit =>
+      'Z tej sieci można wysłać do 5 zgłoszeń w ciągu 24 godzin. Spróbuj ponownie później.';
 
   @override
   String get supportUnavailable => 'Nie udało się wysłać. Spróbuj później.';

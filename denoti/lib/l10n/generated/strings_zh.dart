@@ -446,7 +446,27 @@ class StringsZh extends Strings {
   String get supportPrivacyTitle => '发送内容';
 
   @override
-  String get supportPrivacy => '不会附上日记内容、屏幕截图或错误日志。请勿发送密码或访问码。';
+  String get supportScreenshotAdd => '添加截图';
+
+  @override
+  String get supportScreenshot => '截图';
+
+  @override
+  String get supportScreenshotPreview => '查看截图';
+
+  @override
+  String get supportScreenshotRemove => '移除截图';
+
+  @override
+  String get supportScreenshotError => '无法打开这张图片，请选择其他图片。';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return '附带截图的消息最多可输入 $limit 个字符。请缩短内容或移除截图。';
+  }
+
+  @override
+  String get supportPrivacy => '仅附上你选择的截图。请遮住密码和访问码。日记内容和错误日志不会自动添加。';
 
   @override
   String get supportSend => '发送';
@@ -483,6 +503,9 @@ class StringsZh extends Strings {
 
   @override
   String get supportLimited => '请求过多，请在一分钟后重试。';
+
+  @override
+  String get supportDailyLimit => '此网络在 24 小时内最多可发送 5 条请求。请稍后再试。';
 
   @override
   String get supportUnavailable => '发送失败，请稍后重试。';

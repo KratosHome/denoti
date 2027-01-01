@@ -1,14 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/support/support_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/screenshot_fixture.dart';
+
 SupportDraft _draft({
   String contact = '',
   String message = 'Питання 🙌',
   bool pending = false,
+  SupportScreenshot? screenshot,
 }) => SupportDraft(
   id: SupportDraft.newId(),
   topic: SupportTopic.idea,
@@ -16,6 +20,7 @@ SupportDraft _draft({
   contact: contact,
   includeDevice: true,
   pending: pending,
+  screenshot: screenshot,
 );
 
 Directory _directory() {
@@ -25,6 +30,75 @@ Directory _directory() {
 }
 
 void main() {
+  test('Rejects non-JPEG data, oversized files and excess caption units', () {
+    for (final bytes in [
+      Uint8List(0),
+      Uint8List.fromList([5, 8, 7, 6, 4]),
+      Uint8List(SupportScreenshot.maxBytes + 1),
+    ]) {
+      expect(() => SupportScreenshot.fromJpeg(bytes), throwsFormatException);
+    }
+    final image = SupportScreenshot.fromJpeg(supportJpeg());
+    expect(_draft(screenshot: image, message: '🙌' * 350).valid, isTrue);
+    expect(_draft(screenshot: image, message: '🙌' * 351).valid, isFalse);
+    expect(_draft(message: '🙌' * 351).valid, isTrue);
+  });
+
+  test('Only the chosen profile restores its image and clears it on removal or delivery', () {
+    final root = _directory();
+    final store = JournalStore.open(root);
+    final draft = _draft(screenshot: SupportScreenshot.fromJpeg(supportJpeg()));
+    draft.save(store);
+    draft.save(store);
+    store.close();
+    final reopened = JournalStore.open(root);
+    addTearDown(reopened.close);
+    expect(SupportDraft.load(reopened)!.screenshot!.bytes, supportJpeg());
+    expect(SupportDraft.load(reopened, profile: 'second'), isNull);
+    final dir = Directory('${root.path}/support-drafts');
+    List<File> images() => dir
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.jpg'))
+        .toList();
+    final original = images().single;
+    _draft(screenshot: SupportScreenshot.fromJpeg(supportJpeg()))
+        .save(reopened);
+    expect(original.existsSync(), isFalse);
+    draft.save(reopened, profile: 'second');
+    expect(images(), hasLength(2));
+    _draft().save(reopened);
+    expect(images(), hasLength(1));
+    expect(SupportDraft.load(reopened)!.screenshot, isNull);
+    expect(
+      SupportDraft.load(reopened, profile: 'second')!.screenshot!.bytes,
+      supportJpeg(),
+    );
+    SupportDraft.clear(reopened, profile: 'second');
+    expect(images(), isEmpty);
+  });
+
+  test('A missing image cannot silently become a text-only submission', () {
+    final root = _directory();
+    final store = JournalStore.open(root);
+    addTearDown(store.close);
+    final draft = _draft(
+      screenshot: SupportScreenshot.fromJpeg(supportJpeg()),
+      pending: true,
+    );
+    draft.save(store);
+    Directory('${root.path}/support-drafts')
+        .listSync()
+        .singleWhere((f) => f.path.endsWith('.jpg'))
+        .deleteSync();
+    final restored = SupportDraft.load(store)!;
+    expect(restored.message, draft.message);
+    expect(restored.pending, isTrue);
+    expect(restored.id, draft.id);
+    expect(restored.valid, isFalse);
+    expect(restored.screenshot!.bytes, isNull);
+  });
+
   test('Message and contact use the same UTF-16 bounds as the API', () {
     expect(_draft(message: ' \t \n ').validMessage, isFalse);
     expect(_draft(message: '😀' * 1000).validMessage, isTrue);

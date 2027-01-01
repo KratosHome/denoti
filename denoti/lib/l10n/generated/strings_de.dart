@@ -473,8 +473,29 @@ class StringsDe extends Strings {
   String get supportPrivacyTitle => 'Was wir senden';
 
   @override
+  String get supportScreenshotAdd => 'Screenshot hinzufügen';
+
+  @override
+  String get supportScreenshot => 'Screenshot';
+
+  @override
+  String get supportScreenshotPreview => 'Screenshot ansehen';
+
+  @override
+  String get supportScreenshotRemove => 'Screenshot entfernen';
+
+  @override
+  String get supportScreenshotError =>
+      'Dieses Bild lässt sich nicht öffnen. Wähle ein anderes.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Mit Screenshot sind bis zu $limit Zeichen möglich. Kürze den Text oder entferne den Screenshot.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Tagebucheinträge, Screenshots und Fehlerprotokolle werden nicht angehängt. Sende keine Passwörter oder Zugangscodes.';
+      'Nur der ausgewählte Screenshot wird angehängt. Verbirg Passwörter und Zugangscodes. Tagebucheinträge und Fehlerprotokolle werden nicht automatisch hinzugefügt.';
 
   @override
   String get supportSend => 'Senden';
@@ -515,6 +536,10 @@ class StringsDe extends Strings {
   @override
   String get supportLimited =>
       'Zu viele Anfragen. Versuche es in einer Minute erneut.';
+
+  @override
+  String get supportDailyLimit =>
+      'Aus diesem Netzwerk sind bis zu 5 Anfragen in 24 Stunden möglich. Versuche es später erneut.';
 
   @override
   String get supportUnavailable =>

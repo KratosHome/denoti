@@ -472,8 +472,29 @@ class StringsVi extends Strings {
   String get supportPrivacyTitle => 'Nội dung gửi đi';
 
   @override
+  String get supportScreenshotAdd => 'Thêm ảnh chụp màn hình';
+
+  @override
+  String get supportScreenshot => 'Ảnh chụp màn hình';
+
+  @override
+  String get supportScreenshotPreview => 'Xem ảnh chụp màn hình';
+
+  @override
+  String get supportScreenshotRemove => 'Gỡ ảnh chụp màn hình';
+
+  @override
+  String get supportScreenshotError =>
+      'Không mở được ảnh này. Hãy chọn ảnh khác.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Tin nhắn có ảnh chụp màn hình được dài tối đa $limit ký tự. Hãy rút ngắn nội dung hoặc gỡ ảnh.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Không đính kèm mục nhật ký, ảnh chụp màn hình hay nhật ký lỗi. Đừng gửi mật khẩu hoặc mã truy cập.';
+      'Chỉ ảnh chụp màn hình bạn chọn mới được đính kèm. Hãy che mật khẩu và mã truy cập. Nội dung nhật ký và nhật ký lỗi không được tự động thêm vào.';
 
   @override
   String get supportSend => 'Gửi';
@@ -511,6 +532,10 @@ class StringsVi extends Strings {
 
   @override
   String get supportLimited => 'Quá nhiều yêu cầu. Hãy thử lại sau một phút.';
+
+  @override
+  String get supportDailyLimit =>
+      'Bạn có thể gửi tối đa 5 yêu cầu từ mạng này trong 24 giờ. Hãy thử lại sau.';
 
   @override
   String get supportUnavailable => 'Không thể gửi. Hãy thử lại sau.';

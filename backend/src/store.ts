@@ -537,7 +537,7 @@ export class PostgresStore implements TrustStore {
   }
 }
 
-async function transaction<T>(pool: Pool, run: (client: PoolClient) => Promise<T>): Promise<T> {
+export async function transaction<T>(pool: Pool, run: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await pool.connect();
   let discard = false;
   try {

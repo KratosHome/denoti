@@ -467,8 +467,29 @@ class StringsTr extends Strings {
   String get supportPrivacyTitle => 'Gönderilen bilgiler';
 
   @override
+  String get supportScreenshotAdd => 'Ekran görüntüsü ekle';
+
+  @override
+  String get supportScreenshot => 'Ekran görüntüsü';
+
+  @override
+  String get supportScreenshotPreview => 'Ekran görüntüsünü gör';
+
+  @override
+  String get supportScreenshotRemove => 'Ekran görüntüsünü kaldır';
+
+  @override
+  String get supportScreenshotError =>
+      'Bu görsel açılamadı. Başka bir görsel seç.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Ekran görüntüsüyle en fazla $limit karakter gönderebilirsin. Metni kısalt veya ekran görüntüsünü kaldır.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Günlük kayıtları, ekran görüntüleri ve hata günlükleri eklenmez. Şifre veya erişim kodu gönderme.';
+      'Yalnızca seçtiğin ekran görüntüsü eklenir. Parolaları ve erişim kodlarını gizle. Günlük kayıtların ve hata günlükleri otomatik olarak eklenmez.';
 
   @override
   String get supportSend => 'Gönder';
@@ -508,6 +529,10 @@ class StringsTr extends Strings {
   @override
   String get supportLimited =>
       'Çok fazla istek gönderildi. Bir dakika sonra tekrar dene.';
+
+  @override
+  String get supportDailyLimit =>
+      'Bu ağdan 24 saat içinde en fazla 5 istek gönderebilirsin. Daha sonra tekrar dene.';
 
   @override
   String get supportUnavailable => 'Gönderilemedi. Daha sonra tekrar dene.';

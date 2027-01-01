@@ -471,8 +471,29 @@ class StringsPt extends Strings {
   String get supportPrivacyTitle => 'O que enviamos';
 
   @override
+  String get supportScreenshotAdd => 'Adicionar captura de tela';
+
+  @override
+  String get supportScreenshot => 'Captura de tela';
+
+  @override
+  String get supportScreenshotPreview => 'Ver captura de tela';
+
+  @override
+  String get supportScreenshotRemove => 'Remover captura de tela';
+
+  @override
+  String get supportScreenshotError =>
+      'Não foi possível abrir esta imagem. Escolha outra.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Com uma captura de tela, você pode enviar até $limit caracteres. Encurte o texto ou remova a captura.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Registros do diário, capturas de tela e logs de erros não são anexados. Não envie senhas nem códigos de acesso.';
+      'Apenas a captura de tela que você escolher será anexada. Oculte senhas e códigos de acesso. As entradas do diário e os registros de erros não são adicionados automaticamente.';
 
   @override
   String get supportSend => 'Enviar';
@@ -512,6 +533,10 @@ class StringsPt extends Strings {
   @override
   String get supportLimited =>
       'Muitas solicitações. Tente de novo em um minuto.';
+
+  @override
+  String get supportDailyLimit =>
+      'Você pode enviar até 5 solicitações desta rede em 24 horas. Tente novamente mais tarde.';
 
   @override
   String get supportUnavailable => 'Falha no envio. Tente mais tarde.';

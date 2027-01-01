@@ -1,7 +1,8 @@
 import { Pool } from 'pg';
 import { buildApp } from './app.js';
 import { configureProviders } from './oidc.js';
-import { PostgresSupportReceipts, telegramSender } from './support.js';
+import { PostgresSupportReceipts } from './support_receipts.js';
+import { telegramSender } from './support.js';
 import { PostgresStore } from './store.js';
 
 async function main() {
@@ -14,7 +15,7 @@ async function main() {
   pool.on('error', () => console.error('Database connection unavailable.'));
   const store = new PostgresStore(pool);
   const send = telegramSender(process.env);
-  const receipts = new PostgresSupportReceipts(pool);
+  const receipts = new PostgresSupportReceipts(pool, process.env.TELEGRAM_BOT_TOKEN?.trim() ?? '');
   const app = await buildApp(store, configureProviders(process.env), {
     support: send ? { send, receipts } : undefined,
     trustLoopbackProxy: process.env.DENOTI_TRUST_LOOPBACK_PROXY === 'true',
@@ -22,6 +23,7 @@ async function main() {
   app.addHook('onClose', async () => pool.end());
   try {
     await pool.query('SELECT 1 FROM denoti.sessions LIMIT 0');
+    if (send) await receipts.prepare();
     await store.purgeQueue();
     // Keep expiring old receipts even after the bot is switched off.
     const cleanReceipts = !!send || (await pool.query(

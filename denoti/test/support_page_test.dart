@@ -6,8 +6,11 @@ import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/support/support_client.dart';
 import 'package:denoti/ui/app_theme.dart';
 import 'package:denoti/ui/support_page.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/screenshot_fixture.dart';
 
 Finder _key(String key) => find.byKey(ValueKey(key));
 
@@ -68,6 +71,175 @@ Future<void> _show(
 }
 
 void main() {
+  const picker = MethodChannel('app.denoti.journal/support_screenshot');
+  testWidgets(
+    'Daily network limit preserves the screenshot and allows a later manual retry',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 700);
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final client = _Client()
+        ..attempts.addAll([
+          Completer<SupportResult>()..complete(SupportResult.dailyLimit),
+          Completer<SupportResult>()..complete(SupportResult.limited),
+          Completer<SupportResult>()..complete(SupportResult.sent),
+        ]);
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        picker,
+        (_) async => supportJpeg(),
+      );
+      await _show(t, store, client, scale: 1.6);
+      await t.enterText(_key('support-message'), 'Зверніть увагу на дату');
+      await t.pump();
+      await t.choose('support-screenshot-add');
+      await t.choose('support-submit');
+      expect(find.textContaining('5 звернень за 24 години'), findsOneWidget);
+      expect(find.textContaining('за хвилину'), findsNothing);
+      expect(find.textContaining('Чернетку збережено'), findsOneWidget);
+      expect(SupportDraft.load(store)!.pending, isFalse);
+      await t.pumpWidget(const SizedBox());
+      await _show(t, store, client);
+      expect(find.text('Зверніть увагу на дату'), findsOneWidget);
+      expect(_key('support-screenshot-preview'), findsOneWidget);
+      expect(client.sent, hasLength(1));
+      await t.choose('support-submit');
+      expect(find.textContaining('за хвилину'), findsOneWidget);
+      await t.choose('support-submit');
+      expect(client.sent.last.id, client.sent.first.id);
+      expect(client.sent.last.screenshot!.bytes, supportJpeg());
+      expect(client.checked, isEmpty);
+      expect(SupportDraft.load(store), isNull);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Cancel, rejected selection and long captions keep the original draft',
+    (t) async {
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final client = _Client();
+      var calls = 0;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(picker, (
+        call,
+      ) async {
+        expect(call.method, 'pick');
+        expect(call.arguments, isNull);
+        return switch (++calls) {
+          1 => null,
+          2 => throw PlatformException(code: 'invalid'),
+          _ => supportJpeg(),
+        };
+      });
+      await _show(t, store, client);
+      final message = 'а' * 701;
+      await t.enterText(_key('support-message'), message);
+      await t.pump(const Duration(milliseconds: 400));
+      await t.choose('support-screenshot-add');
+      expect(_key('support-screenshot-preview'), findsNothing);
+      expect(SupportDraft.load(store)!.screenshot, isNull);
+      await t.choose('support-screenshot-add');
+      expect(find.textContaining('Не вдалося відкрити'), findsOneWidget);
+      await t.choose('support-screenshot-add');
+      expect(find.textContaining('Скороти текст'), findsOneWidget);
+      expect(t.widget<FilledButton>(_key('support-submit')).onPressed, isNull);
+      expect(SupportDraft.load(store)!.message, message);
+      await t.choose('support-screenshot-remove');
+      expect(find.text('701 / 2000'), findsOneWidget);
+      expect(
+        t.widget<FilledButton>(_key('support-submit')).onPressed,
+        isNotNull,
+      );
+      expect(SupportDraft.load(store)!.screenshot, isNull);
+      expect(client.sent, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'Preview, zoom, offline retry and receipt use one chosen screenshot',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 700);
+      addTearDown(t.view.reset);
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final client = _Client()
+        ..attempts.addAll([
+          Completer<SupportResult>()..complete(SupportResult.offline),
+          Completer<SupportResult>()..complete(SupportResult.unknown),
+        ]);
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        picker,
+        (_) async => supportJpeg(),
+      );
+      await _show(t, store, client, scale: 1.6);
+      await t.choose('support-screenshot-add');
+      expect(t.widget<FilledButton>(_key('support-submit')).onPressed, isNull);
+      expect(SupportDraft.load(store)!.screenshot!.bytes, supportJpeg());
+      expect(client.sent, isEmpty);
+      await t.choose('support-screenshot-preview');
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      await t.tap(_key('support-screenshot-close'));
+      await t.pumpAndSettle();
+      await t.enterText(_key('support-message'), 'Зверніть увагу на дату');
+      await t.pump();
+      await t.choose('support-submit');
+      expect(client.sent.single.screenshot!.bytes, supportJpeg());
+      await t.pumpWidget(const SizedBox());
+      await _show(t, store, client);
+      expect(_key('support-screenshot-preview'), findsOneWidget);
+      await t.choose('support-submit');
+      expect(client.sent.last.id, client.sent.first.id);
+      expect(client.sent.last.screenshot!.bytes, supportJpeg());
+      expect(_key('support-screenshot-remove'), findsNothing);
+      await t.choose('support-submit');
+      expect(client.checked, [client.sent.first.id]);
+      expect(client.sent, hasLength(2));
+      expect(SupportDraft.load(store), isNull);
+      expect(find.text('Звернення доставлено'), findsOneWidget);
+      await t.choose('support-submit');
+      expect(_key('support-screenshot-preview'), findsNothing);
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'The system picker blocks concurrent picks and premature sending',
+    (t) async {
+      final store = JournalStore.memory();
+      addTearDown(store.close);
+      final client = _Client();
+      final selected = Completer<Uint8List?>();
+      var calls = 0;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(picker, (
+        _,
+      ) async {
+        calls++;
+        return selected.future;
+      });
+      await _show(t, store, client);
+      await t.enterText(_key('support-message'), 'Текст');
+      await t.pump();
+      final add = _key('support-screenshot-add');
+      await Scrollable.ensureVisible(t.element(add), alignment: .5);
+      await t.pumpAndSettle();
+      await t.tap(add);
+      await t.tap(add);
+      await t.pump();
+      expect(t.widget<FilledButton>(_key('support-submit')).onPressed, isNull);
+      expect(calls, 1);
+      selected.complete(null);
+      await t.pumpAndSettle();
+      expect(
+        t.widget<FilledButton>(_key('support-submit')).onPressed,
+        isNotNull,
+      );
+      expect(client.sent, isEmpty);
+    },
+  );
+
   testWidgets('Settings opens support without login and preserves the draft', (
     t,
   ) async {

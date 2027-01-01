@@ -6,6 +6,8 @@ import 'package:denoti/build_info.dart';
 import 'package:denoti/support/support_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/screenshot_fixture.dart';
+
 final _origin = Uri.parse('https://denoti.invalid');
 
 SupportDraft _draft({String contact = '  ', bool includeDevice = false}) =>
@@ -18,6 +20,36 @@ SupportDraft _draft({String contact = '  ', bool includeDevice = false}) =>
     );
 
 void main() {
+  test(
+    'A screenshot and caption use one request and status only sends the ID',
+    () async {
+      final draft = SupportDraft(
+        id: SupportDraft.newId(),
+        topic: SupportTopic.idea,
+        message: '  На скриншоті видно помилку. ',
+        contact: '',
+        includeDevice: false,
+        screenshot: SupportScreenshot.fromJpeg(supportJpeg()),
+      );
+      final http = _Http()
+        ..request.reply = () async => _Response(202, '{"status":"unknown"}');
+      expect(await http.run(draft), SupportResult.unknown);
+      expect(http.uri, _origin.resolve('/v1/support/messages/screenshot'));
+      expect(http.posts, 1);
+      expect(http.request.followRedirects, isFalse);
+      expect(jsonDecode(utf8.decode(http.request.bytes)), {
+        'id': draft.id,
+        'topic': 'idea',
+        'message': 'На скриншоті видно помилку.',
+        'screenshot': base64Encode(supportJpeg()),
+      });
+      final status = _Http();
+      expect(await status.check(draft.id), SupportResult.sent);
+      expect(status.uri, _origin.resolve('/v1/support/messages/status'));
+      expect(jsonDecode(utf8.decode(status.request.bytes)), {'id': draft.id});
+    },
+  );
+
   test(
     'Sends only explicitly selected fields and never follows redirects',
     () async {
@@ -106,6 +138,9 @@ void main() {
         (413, '', SupportResult.invalid),
         (415, '', SupportResult.invalid),
         (429, '', SupportResult.limited),
+        (429, '{"status":"limited"}', SupportResult.limited),
+        (429, '{"status":"daily_limit"}', SupportResult.dailyLimit),
+        (429, '{"status":"daily_limit"}${' ' * 1024}', SupportResult.limited),
         (503, '', SupportResult.unavailable),
         (504, '', SupportResult.unknown),
       ]) {

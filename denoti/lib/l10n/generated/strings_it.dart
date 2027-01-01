@@ -472,8 +472,29 @@ class StringsIt extends Strings {
   String get supportPrivacyTitle => 'Cosa inviamo';
 
   @override
+  String get supportScreenshotAdd => 'Aggiungi screenshot';
+
+  @override
+  String get supportScreenshot => 'Screenshot';
+
+  @override
+  String get supportScreenshotPreview => 'Vedi screenshot';
+
+  @override
+  String get supportScreenshotRemove => 'Rimuovi screenshot';
+
+  @override
+  String get supportScreenshotError =>
+      'Impossibile aprire l’immagine. Scegline un’altra.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Con uno screenshot puoi inviare fino a $limit caratteri. Accorcia il testo o rimuovi lo screenshot.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Non alleghiamo voci del diario, screenshot o registri degli errori. Non inviare password o codici di accesso.';
+      'Viene allegato solo lo screenshot che scegli. Nascondi password e codici di accesso. Le voci del diario e i registri degli errori non vengono aggiunti automaticamente.';
 
   @override
   String get supportSend => 'Invia';
@@ -512,6 +533,10 @@ class StringsIt extends Strings {
 
   @override
   String get supportLimited => 'Troppe richieste. Riprova tra un minuto.';
+
+  @override
+  String get supportDailyLimit =>
+      'Da questa rete puoi inviare fino a 5 richieste in 24 ore. Riprova più tardi.';
 
   @override
   String get supportUnavailable => 'Invio non riuscito. Riprova più tardi.';

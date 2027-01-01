@@ -472,8 +472,29 @@ class StringsFr extends Strings {
   String get supportPrivacyTitle => 'Ce que nous envoyons';
 
   @override
+  String get supportScreenshotAdd => 'Ajouter une capture';
+
+  @override
+  String get supportScreenshot => 'Capture d’écran';
+
+  @override
+  String get supportScreenshotPreview => 'Voir la capture';
+
+  @override
+  String get supportScreenshotRemove => 'Retirer la capture';
+
+  @override
+  String get supportScreenshotError =>
+      'Impossible d’ouvrir cette image. Choisis-en une autre.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Avec une capture, le message est limité à $limit caractères. Raccourcis le texte ou retire la capture.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Les entrées du journal, captures d’écran et journaux d’erreurs ne sont pas joints. N’envoie pas de mot de passe ni de code d’accès.';
+      'Seule la capture sélectionnée est jointe. Masque les mots de passe et les codes d’accès. Les entrées du journal et les rapports d’erreur ne sont pas ajoutés automatiquement.';
 
   @override
   String get supportSend => 'Envoyer';
@@ -512,6 +533,10 @@ class StringsFr extends Strings {
 
   @override
   String get supportLimited => 'Trop de demandes. Réessaie dans une minute.';
+
+  @override
+  String get supportDailyLimit =>
+      'Tu peux envoyer jusqu’à 5 demandes en 24 heures depuis ce réseau. Réessaie plus tard.';
 
   @override
   String get supportUnavailable => 'Échec de l’envoi. Réessaie plus tard.';

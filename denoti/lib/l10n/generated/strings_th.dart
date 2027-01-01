@@ -469,8 +469,28 @@ class StringsTh extends Strings {
   String get supportPrivacyTitle => 'ข้อมูลที่ส่ง';
 
   @override
+  String get supportScreenshotAdd => 'เพิ่มภาพหน้าจอ';
+
+  @override
+  String get supportScreenshot => 'ภาพหน้าจอ';
+
+  @override
+  String get supportScreenshotPreview => 'ดูภาพหน้าจอ';
+
+  @override
+  String get supportScreenshotRemove => 'นำภาพหน้าจอออก';
+
+  @override
+  String get supportScreenshotError => 'เปิดรูปภาพนี้ไม่ได้ โปรดเลือกรูปอื่น';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'ข้อความที่แนบภาพหน้าจอมีได้ไม่เกิน $limit ตัวอักษร โปรดย่อข้อความหรือนำภาพหน้าจอออก';
+  }
+
+  @override
   String get supportPrivacy =>
-      'ไม่แนบบันทึกในไดอารี ภาพหน้าจอ หรือบันทึกข้อผิดพลาด อย่าส่งรหัสผ่านหรือรหัสเข้าใช้';
+      'ระบบจะแนบเฉพาะภาพหน้าจอที่คุณเลือก โปรดซ่อนรหัสผ่านและรหัสเข้าใช้ ระบบจะไม่แนบรายการบันทึกประจำวันหรือบันทึกข้อผิดพลาดโดยอัตโนมัติ';
 
   @override
   String get supportSend => 'ส่ง';
@@ -508,6 +528,10 @@ class StringsTh extends Strings {
 
   @override
   String get supportLimited => 'คำขอมากเกินไป โปรดลองใหม่ในอีกหนึ่งนาที';
+
+  @override
+  String get supportDailyLimit =>
+      'เครือข่ายนี้ส่งคำขอได้สูงสุด 5 รายการใน 24 ชั่วโมง โปรดลองอีกครั้งภายหลัง';
 
   @override
   String get supportUnavailable => 'ส่งไม่ได้ โปรดลองอีกครั้งภายหลัง';

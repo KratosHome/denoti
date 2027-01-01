@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:material_ui/material_ui.dart';
 
 import '../build_info.dart';
@@ -9,6 +11,8 @@ import '../l10n/generated/strings.dart';
 import '../support/support_client.dart';
 import 'app_theme.dart';
 import 'area_card.dart' show JournalCard;
+
+part 'support_screenshot.dart';
 
 class SupportPage extends StatefulWidget {
   const SupportPage({
@@ -40,6 +44,9 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
   bool _saveFailed = false;
   bool _pending = false;
   bool _editing = false;
+  bool _picking = false;
+  bool _pickFailed = false;
+  SupportScreenshot? _screenshot;
   SupportResult? _result;
   Timer? _debounce;
 
@@ -49,11 +56,12 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
     message: _message.text,
     contact: _contact.text,
     includeDevice: _device,
+    screenshot: _screenshot,
     pending: _pending || _sending,
   );
 
   bool get _sent => _result == SupportResult.sent;
-  bool get _busy => _sending || _checking;
+  bool get _busy => _sending || _checking || _picking;
 
   @override
   void initState() {
@@ -67,6 +75,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
         _message.text = saved.message;
         _contact.text = saved.contact;
         _device = saved.includeDevice;
+        _screenshot = saved.screenshot;
         _pending = saved.pending;
       }
     } catch (_) {
@@ -96,7 +105,10 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
   void _persist() {
     _debounce?.cancel();
     try {
-      if (_sent || (_message.text.isEmpty && _contact.text.isEmpty)) {
+      if (_sent ||
+          (_message.text.isEmpty &&
+              _contact.text.isEmpty &&
+              _screenshot == null)) {
         SupportDraft.clear(widget.store, profile: widget.profile);
       } else {
         _draft.save(widget.store, profile: widget.profile);
@@ -105,6 +117,33 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
     } catch (_) {
       _dirty = _saveFailed = true;
     }
+  }
+
+  Future<void> _pickScreenshot() async {
+    if (_busy || _sent) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _picking = true;
+      _pickFailed = false;
+    });
+    try {
+      final bytes = await const MethodChannel(
+        'app.denoti.journal/support_screenshot',
+      ).invokeMethod<Uint8List>('pick');
+      if (!mounted || bytes == null) return;
+      _setScreenshot(SupportScreenshot.fromJpeg(bytes));
+    } on Object {
+      if (mounted) setState(() => _pickFailed = true);
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
+  void _setScreenshot(SupportScreenshot? image) {
+    _screenshot = image;
+    _pickFailed = false;
+    _changed();
+    _persist();
   }
 
   void _changed() {
@@ -163,6 +202,8 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
       _id = SupportDraft.newId();
       _result = null;
       _topic = SupportTopic.bug;
+      _screenshot = null;
+      _pickFailed = false;
       _pending = _editing = _device = false;
       _persist();
     });
@@ -178,6 +219,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
       SupportResult.offline => s.supportOffline,
       SupportResult.unavailable => s.supportUnavailable,
       SupportResult.limited => s.supportLimited,
+      SupportResult.dailyLimit => s.supportDailyLimit,
       SupportResult.invalid => s.supportInvalid,
       _ => null,
     };
@@ -271,7 +313,7 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
                         borderRadius: BorderRadius.circular(15),
                       ),
                     ),
-                    icon: _busy
+                    icon: _sending || _checking
                         ? const SizedBox.square(
                             dimension: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
@@ -394,6 +436,8 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
   }
 
   Widget _fields(Strings s, AppPalette p) {
+    final limit = _draft.messageLimit;
+    final tooLong = _message.text.trim().length > limit;
     InputDecoration decoration(String hint) => InputDecoration(
       hintText: hint,
       hintMaxLines: 3,
@@ -421,17 +465,64 @@ class _SupportPageState extends State<SupportPage> with WidgetsBindingObserver {
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.newline,
           maxLength: SupportDraft.maxMessage,
-          decoration: decoration(s.supportHint).copyWith(
-            counterText: '${_message.text.length} / ${SupportDraft.maxMessage}',
-            counterStyle: _small(p).copyWith(
-              color: _message.text.length > SupportDraft.maxMessage
-                  ? p.danger
-                  : p.muted,
-            ),
-          ),
+          decoration: decoration(s.supportHint).copyWith(counterText: ''),
           onChanged: (_) => _changed(),
         ),
-        const SizedBox(height: 9),
+        Wrap(
+          alignment: _screenshot == null
+              ? WrapAlignment.spaceBetween
+              : WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [
+            if (_screenshot == null &&
+                defaultTargetPlatform != TargetPlatform.fuchsia)
+              TextButton.icon(
+                key: const ValueKey('support-screenshot-add'),
+                style: TextButton.styleFrom(
+                  foregroundColor: p.accent,
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                onPressed: _busy ? null : _pickScreenshot,
+                icon: _picking
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.add_photo_alternate_outlined, size: 20),
+                label: Text(s.supportScreenshotAdd),
+              ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4, top: 4),
+              child: Text(
+                '${_message.text.length} / $limit',
+                textDirection: TextDirection.ltr,
+                style: _small(p).copyWith(color: tooLong ? p.danger : p.muted),
+              ),
+            ),
+          ],
+        ),
+        if (_pickFailed || (tooLong && _screenshot != null))
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _pickFailed
+                  ? s.supportScreenshotError
+                  : s.supportScreenshotLimit(SupportDraft.maxCaption),
+              style: _small(p).copyWith(color: p.danger),
+            ),
+          ),
+        if (_screenshot case final screenshot?)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 6),
+            child: _ScreenshotPreview(
+              screenshot: screenshot,
+              onRemove: _busy ? null : () => _setScreenshot(null),
+              editable: true,
+            ),
+          ),
+        const SizedBox(height: 6),
         _labelRow(s.supportContact, s.optional, p),
         TextField(
           key: const ValueKey('support-contact'),
@@ -834,6 +925,8 @@ class _Receipt extends StatelessWidget {
                   ],
                 ),
                 SelectableText(draft.message.trim()),
+                if (draft.screenshot case final image?)
+                  _ScreenshotPreview(screenshot: image),
                 Divider(color: p.border),
                 Text(s.supportContact, style: _small(p)),
                 SelectableText(

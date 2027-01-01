@@ -8,6 +8,7 @@ class MainFlutterWindow: NSWindow {
   private let voice = DenotiVoice()
   private let appUsage = AppUsageTracker()
   private let markdown = DenotiMarkdownFiles()
+  private let supportScreenshot = DenotiSupportScreenshot()
   private let webAuth = DenotiWebAuth()
   private var privacy: FlutterMethodChannel?
   private var cover: NSView?
@@ -34,6 +35,7 @@ class MainFlutterWindow: NSWindow {
     backup.register(messenger, host: self)
     voice.register(messenger)
     markdown.register(messenger, host: self)
+    supportScreenshot.register(messenger, host: self)
     webAuth.register(messenger, host: self)
     privacy = FlutterMethodChannel(name: "app.denoti.journal/privacy", binaryMessenger: messenger)
     privacy?.setMethodCallHandler { [weak self] call, result in
@@ -110,6 +112,7 @@ class MainFlutterWindow: NSWindow {
 
   @objc private func closing(_ notification: Notification) {
     backup.disconnect()
+    supportScreenshot.disconnect()
     webAuth.disconnect()
     coverTimer?.invalidate()
     epoch += 1

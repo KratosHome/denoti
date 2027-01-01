@@ -471,8 +471,29 @@ class StringsId extends Strings {
   String get supportPrivacyTitle => 'Apa yang dikirim';
 
   @override
+  String get supportScreenshotAdd => 'Tambah tangkapan layar';
+
+  @override
+  String get supportScreenshot => 'Tangkapan layar';
+
+  @override
+  String get supportScreenshotPreview => 'Lihat tangkapan layar';
+
+  @override
+  String get supportScreenshotRemove => 'Hapus tangkapan layar';
+
+  @override
+  String get supportScreenshotError =>
+      'Gambar tidak dapat dibuka. Pilih gambar lain.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Pesan dengan tangkapan layar dibatasi hingga $limit karakter. Persingkat teks atau hapus tangkapan layar.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Entri jurnal, tangkapan layar, dan log kesalahan tidak dilampirkan. Jangan kirim kata sandi atau kode akses.';
+      'Hanya tangkapan layar yang kamu pilih yang dilampirkan. Sembunyikan kata sandi dan kode akses. Entri jurnal dan log kesalahan tidak ditambahkan otomatis.';
 
   @override
   String get supportSend => 'Kirim';
@@ -512,6 +533,10 @@ class StringsId extends Strings {
   @override
   String get supportLimited =>
       'Terlalu banyak permintaan. Coba lagi dalam satu menit.';
+
+  @override
+  String get supportDailyLimit =>
+      'Dari jaringan ini, kamu bisa mengirim hingga 5 permintaan dalam 24 jam. Coba lagi nanti.';
 
   @override
   String get supportUnavailable => 'Gagal mengirim. Coba lagi nanti.';

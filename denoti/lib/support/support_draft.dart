@@ -1,11 +1,55 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../data/journal_store.dart';
 import '../sync/change.dart';
 import '../sync/journal_record.dart' show journalId;
 
 enum SupportTopic { bug, idea, question }
+
+/// Only the JPEG prepared by the system picker, never a path to the original.
+final class SupportScreenshot {
+  SupportScreenshot._(this._id, this.bytes);
+
+  static const maxBytes = 2 * 1024 * 1024;
+  final String _id;
+  final Uint8List? bytes;
+
+  static SupportScreenshot fromJpeg(Uint8List bytes) {
+    if (!_valid(bytes)) throw const FormatException('Invalid screenshot');
+    return SupportScreenshot._(
+      SupportDraft.newId(),
+      bytes.asUnmodifiableView(),
+    );
+  }
+
+  static bool _valid(Uint8List data) =>
+      data.length >= 5 &&
+      data.length <= maxBytes &&
+      data[0] == 0xff &&
+      data[1] == 0xd8 &&
+      data[2] == 0xff &&
+      data[data.length - 2] == 0xff &&
+      data.last == 0xd9;
+
+  static SupportScreenshot _restore(File json, String id) {
+    final file = File('${json.path}.$id.jpg');
+    try {
+      if (FileSystemEntity.isFileSync(file.path) &&
+          !FileSystemEntity.isLinkSync(file.path) &&
+          file.lengthSync() <= maxBytes) {
+        final data = file.readAsBytesSync();
+        if (_valid(data)) {
+          return SupportScreenshot._(id, data.asUnmodifiableView());
+        }
+      }
+    } on FileSystemException {
+      // Preserve the text and receipt even if the attachment was lost.
+    }
+    return SupportScreenshot._(id, null);
+  }
+}
 
 final class SupportDraft {
   const SupportDraft({
@@ -14,6 +58,7 @@ final class SupportDraft {
     required this.message,
     required this.contact,
     required this.includeDevice,
+    this.screenshot,
     this.pending = false,
   });
 
@@ -22,8 +67,12 @@ final class SupportDraft {
   final String message, contact;
   final bool includeDevice;
   final bool pending;
+  final SupportScreenshot? screenshot;
 
   static const maxMessage = 2000;
+  // Telegram includes the request number, topic, contact and device in the caption.
+  static const maxCaption = 700;
+  int get messageLimit => screenshot == null ? maxMessage : maxCaption;
   static const maxContact = 160;
   static final _id = RegExp(
     r'^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$',
@@ -49,11 +98,15 @@ final class SupportDraft {
   bool get validMessage {
     final text = message.trim();
     return text.isNotEmpty &&
-        text.length <= maxMessage &&
+        text.length <= messageLimit &&
         !_invalid.hasMatch(text);
   }
 
-  bool get valid => validId(id) && validContact && validMessage;
+  bool get valid =>
+      validId(id) &&
+      validContact &&
+      validMessage &&
+      (screenshot == null || screenshot!.bytes != null);
 
   // Keep unfinished text outside the journal, its exports and its sync queues.
   // A restored journal and a different account each get a separate namespace.
@@ -99,6 +152,10 @@ final class SupportDraft {
       }) {
         final topic = SupportTopic.values.asNameMap()[name];
         final pending = data['pending'] ?? false;
+        final imageId = data['screenshot'];
+        if (imageId != null && (imageId is! String || !validId(imageId))) {
+          return null;
+        }
         if (topic != null && validId(id) && pending is bool) {
           return SupportDraft(
             id: id,
@@ -106,6 +163,9 @@ final class SupportDraft {
             message: message,
             contact: contact,
             includeDevice: includeDevice,
+            screenshot: imageId is String
+                ? SupportScreenshot._restore(file, imageId)
+                : null,
             pending: pending,
           );
         }
@@ -133,6 +193,7 @@ final class SupportDraft {
         'message': message,
         'contact': contact,
         'includeDevice': includeDevice,
+        if (screenshot != null) 'screenshot': screenshot!._id,
         'pending': pending,
       }),
     );
@@ -150,12 +211,39 @@ final class SupportDraft {
         if (staging.existsSync()) staging.deleteSync();
       }
     }
+    // Never rewrite the JPEG on each keystroke. Publish the new reference
+    // only after its file is complete, then retire the previous image.
+    final image = screenshot;
+    final path = image == null ? null : '${file.path}.${image._id}.jpg';
+    if (path != null && image?.bytes != null && !File(path).existsSync()) {
+      _write(File(path), image!.bytes!);
+    }
+    _write(file, bytes);
+    _removeImages(file, keep: image?._id);
+  }
+
+  static void _write(File file, Uint8List bytes) {
     final staging = File('${file.path}.pending');
     try {
       staging.writeAsBytesSync(bytes, flush: true);
       staging.renameSync(file.path);
     } finally {
       if (staging.existsSync()) staging.deleteSync();
+    }
+  }
+
+  static void _removeImages(File file, {String? keep}) {
+    if (!file.parent.existsSync()) return;
+    final prefix = '${file.uri.pathSegments.last}.';
+    for (final entry in file.parent.listSync(followLinks: false)) {
+      if (entry is! File) continue;
+      final name = entry.uri.pathSegments.last;
+      if (!name.startsWith(prefix) || name == '$prefix$keep.jpg') continue;
+      final suffix = name.substring(prefix.length);
+      final id = suffix.split('.').first;
+      if (validId(id) && (suffix == '$id.jpg' || suffix == '$id.jpg.pending')) {
+        entry.deleteSync();
+      }
     }
   }
 
@@ -175,5 +263,6 @@ final class SupportDraft {
         // Nothing left to remove.
       }
     }
+    _removeImages(file);
   }
 }

@@ -468,8 +468,29 @@ class StringsUk extends Strings {
   String get supportPrivacyTitle => 'Що ми отримаємо';
 
   @override
+  String get supportScreenshotAdd => 'Додати скриншот';
+
+  @override
+  String get supportScreenshot => 'Скриншот';
+
+  @override
+  String get supportScreenshotPreview => 'Переглянути скриншот';
+
+  @override
+  String get supportScreenshotRemove => 'Прибрати скриншот';
+
+  @override
+  String get supportScreenshotError =>
+      'Не вдалося відкрити зображення. Вибери інше.';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'Зі скриншотом можна надіслати до $limit символів. Скороти текст або прибери скриншот.';
+  }
+
+  @override
   String get supportPrivacy =>
-      'Записи щоденника, скриншоти та журнали помилок не додаються. Не надсилай паролів чи кодів доступу.';
+      'Приховай на скриншоті паролі й коди доступу. Записи щоденника та журнали помилок не додаються.';
 
   @override
   String get supportSend => 'Надіслати';
@@ -508,6 +529,10 @@ class StringsUk extends Strings {
 
   @override
   String get supportLimited => 'Забагато звернень. Спробуй за хвилину.';
+
+  @override
+  String get supportDailyLimit =>
+      'З цієї мережі можна надіслати до 5 звернень за 24 години. Спробуй пізніше.';
 
   @override
   String get supportUnavailable => 'Не вдалося надіслати. Спробуй пізніше.';

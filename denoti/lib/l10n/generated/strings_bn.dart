@@ -468,8 +468,28 @@ class StringsBn extends Strings {
   String get supportPrivacyTitle => 'যা পাঠানো হবে';
 
   @override
+  String get supportScreenshotAdd => 'স্ক্রিনশট যোগ করুন';
+
+  @override
+  String get supportScreenshot => 'স্ক্রিনশট';
+
+  @override
+  String get supportScreenshotPreview => 'স্ক্রিনশট দেখুন';
+
+  @override
+  String get supportScreenshotRemove => 'স্ক্রিনশট সরান';
+
+  @override
+  String get supportScreenshotError => 'ছবিটি খোলা যায়নি। অন্য ছবি বেছে নিন।';
+
+  @override
+  String supportScreenshotLimit(int limit) {
+    return 'স্ক্রিনশটসহ বার্তায় সর্বোচ্চ $limitটি অক্ষর থাকতে পারে। লেখা ছোট করুন অথবা স্ক্রিনশট সরান।';
+  }
+
+  @override
   String get supportPrivacy =>
-      'ডায়েরির লেখা, স্ক্রিনশট বা ত্রুটির লগ সংযুক্ত করা হয় না। পাসওয়ার্ড বা অ্যাক্সেস কোড পাঠাবেন না।';
+      'শুধু আপনার বেছে নেওয়া স্ক্রিনশট যুক্ত হবে। পাসওয়ার্ড ও অ্যাক্সেস কোড ঢেকে দিন। ডায়েরির লেখা বা ত্রুটির লগ স্বয়ংক্রিয়ভাবে যুক্ত হয় না।';
 
   @override
   String get supportSend => 'পাঠান';
@@ -508,6 +528,10 @@ class StringsBn extends Strings {
   @override
   String get supportLimited =>
       'অনেক বেশি অনুরোধ এসেছে। এক মিনিট পর আবার চেষ্টা করুন।';
+
+  @override
+  String get supportDailyLimit =>
+      'এই নেটওয়ার্ক থেকে ২৪ ঘণ্টায় সর্বোচ্চ ৫টি অনুরোধ পাঠানো যায়। পরে আবার চেষ্টা করুন।';
 
   @override
   String get supportUnavailable => 'পাঠানো যায়নি। পরে আবার চেষ্টা করুন।';

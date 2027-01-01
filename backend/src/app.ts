@@ -6,7 +6,7 @@ import type { Principal, TrustStore } from './store.js';
 import type { Providers } from './oidc.js';
 import { registerRotation, registerTrust } from './trust.js';
 import { registerLogin, callbackRoute } from './login.js';
-import { registerSupport, supportRoute, supportStatusRoute, type Support } from './support.js';
+import { isSupportRoute, registerSupport, type Support } from './support.js';
 import { analyticsRoute, registerAnalytics } from './analytics.js';
 
 const syncRoutes = ['/v1/sync', '/v2/sync'];
@@ -44,7 +44,7 @@ export async function buildApp(
     if (headers.origin !== undefined || headers['sec-fetch-site'] !== undefined) {
       return reply.code(403).send({ error: 'forbidden' });
     }
-    const isSupport = route === supportRoute || route === supportStatusRoute;
+    const isSupport = isSupportRoute(route);
     const acceptsBody = request.method === 'POST' && (route === analyticsRoute || isSupport ||
       route?.startsWith('/v1/auth/') || route === '/v1/trust' || route === '/v1/trust/account' ||
       route === '/v1/trust/approve' || route === '/v1/session/rotate');

@@ -976,10 +976,46 @@ abstract class Strings {
   /// **'What we send'**
   String get supportPrivacyTitle;
 
+  /// No description provided for @supportScreenshotAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add screenshot'**
+  String get supportScreenshotAdd;
+
+  /// No description provided for @supportScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get supportScreenshot;
+
+  /// No description provided for @supportScreenshotPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'View screenshot'**
+  String get supportScreenshotPreview;
+
+  /// No description provided for @supportScreenshotRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove screenshot'**
+  String get supportScreenshotRemove;
+
+  /// No description provided for @supportScreenshotError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open this image. Choose another one.'**
+  String get supportScreenshotError;
+
+  /// No description provided for @supportScreenshotLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages with a screenshot can have up to {limit} characters. Shorten the text or remove the screenshot.'**
+  String supportScreenshotLimit(int limit);
+
   /// No description provided for @supportPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'Journal entries, screenshots and error logs aren’t attached. Don’t send passwords or access codes.'**
+  /// **'Only the screenshot you select is attached. Hide passwords and access codes. Journal entries and error logs aren’t added automatically.'**
   String get supportPrivacy;
 
   /// No description provided for @supportSend.
@@ -1053,6 +1089,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Too many requests. Try again in a minute.'**
   String get supportLimited;
+
+  /// No description provided for @supportDailyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can send up to 5 requests from this network in 24 hours. Try again later.'**
+  String get supportDailyLimit;
 
   /// No description provided for @supportUnavailable.
   ///

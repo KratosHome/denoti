@@ -5,6 +5,7 @@
 #include "app_usage.h"
 #include "device_vault.h"
 #include "flutter/generated_plugin_registrant.h"
+#include "support_screenshot.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -28,6 +29,8 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   RegisterDeviceVault(flutter_controller_->engine()->messenger());
+  support_screenshot_ = std::make_unique<SupportScreenshot>(
+      GetHandle(), flutter_controller_->engine()->messenger());
   app_usage_ = std::make_unique<AppUsage>(
       GetHandle(), flutter_controller_->engine()->messenger());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
@@ -45,6 +48,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  support_screenshot_.reset();
   app_usage_.reset();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -57,6 +61,9 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (support_screenshot_ && support_screenshot_->HandleMessage(message)) {
+    return 0;
+  }
   if (app_usage_ && app_usage_->HandleMessage(message, wparam, lparam)) {
     return 0;
   }

@@ -155,7 +155,20 @@
   "supportInvalidContact": "Enter a valid email or Telegram username in the format @username.",
   "supportDevice": "Include platform and app version",
   "supportPrivacyTitle": "What we send",
-  "supportPrivacy": "Journal entries, screenshots and error logs aren’t attached. Don’t send passwords or access codes.",
+  "supportScreenshotAdd": "Add screenshot",
+  "supportScreenshot": "Screenshot",
+  "supportScreenshotPreview": "View screenshot",
+  "supportScreenshotRemove": "Remove screenshot",
+  "supportScreenshotError": "Couldn’t open this image. Choose another one.",
+  "supportScreenshotLimit": "Messages with a screenshot can have up to {limit} characters. Shorten the text or remove the screenshot.",
+  "supportPrivacy": "Only the screenshot you select is attached. Hide passwords and access codes. Journal entries and error logs aren’t added automatically.",
+  "@supportScreenshotLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "supportSend": "Send",
   "supportSending": "Sending…",
   "supportSent": "Message delivered",
@@ -168,6 +181,7 @@
   "supportUnknownDetail": "We don’t know yet if your message arrived. Check its status to avoid sending it twice.",
   "supportCheck": "Check status",
   "supportLimited": "Too many requests. Try again in a minute.",
+  "supportDailyLimit": "You can send up to 5 requests from this network in 24 hours. Try again later.",
   "supportUnavailable": "Couldn’t send. Try again later.",
   "supportInvalid": "Check your message and contact details.",
   "supportRetry": "Retry sending",

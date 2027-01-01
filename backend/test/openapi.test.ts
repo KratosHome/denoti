@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import SwaggerParser from '@apidevtools/swagger-parser';
 import { Ajv2020, type SchemaObject } from 'ajv/dist/2020.js';
+import { jpeg } from './support_screenshot_fixture.js';
 
 const api = await SwaggerParser.validate('openapi.yaml', { resolve: { external: false } });
 if (!('openapi' in api) || !api.components?.schemas) throw new Error('Missing Denoti API schemas');
@@ -15,12 +16,13 @@ function schema(name: string) {
 
 test('OpenAPI limits the surface to status, login, device trust, account metadata, relay, support and sync counts', () => {
   assert.equal(api.openapi, '3.1.0');
-  assert.equal(api.info.version, '1.24.0');
+  assert.equal(api.info.version, '1.25.0');
   assert.deepEqual(api.security, [{ session: [] }]);
   assert.deepEqual(Object.keys(api.paths ?? {}).sort(), [
     '/healthz', '/v1/analytics/sync', '/v1/auth/callback/{provider}', '/v1/auth/finish', '/v1/auth/link',
     '/v1/auth/providers', '/v1/auth/start', '/v1/devices', '/v1/me', '/v1/session',
-    '/v1/session/refresh-token', '/v1/session/rotate', '/v1/support/messages', '/v1/support/messages/status',
+    '/v1/session/refresh-token', '/v1/session/rotate', '/v1/support/messages',
+    '/v1/support/messages/screenshot', '/v1/support/messages/status',
     '/v1/sync', '/v1/trust',
     '/v1/trust/account', '/v1/trust/approve', '/v1/trust/{deviceId}', '/v2/sync',
   ]);
@@ -212,6 +214,20 @@ test('public support accepts only the composed text, selected topic and optional
   assert.equal(checkId(sample), false);
   assert.ok(!checkId({ id: 'invalid' }));
   assert.deepEqual(statusRoute?.post?.responses, route?.post?.responses);
+  const photoRoute = api.paths?.['/v1/support/messages/screenshot'];
+  assert.deepEqual(Object.keys(photoRoute ?? {}), ['post']);
+  assert.deepEqual(photoRoute?.post?.responses, route?.post?.responses);
+  const photoBody = photoRoute?.post?.requestBody;
+  assert.ok(photoBody && 'content' in photoBody);
+  const validatePhoto = ajv.compile(photoBody.content['application/json']?.schema as SchemaObject);
+  const photo = { ...sample, device, contact: '@example', screenshot: jpeg.toString('base64') };
+  assert.ok(validatePhoto(photo));
+  assert.equal(validate(photo), false);
+  assert.equal(validatePhoto(sample), false);
+  for (const patch of [{ screenshot: 'https://example.org' }, { screenshot: [photo.screenshot] },
+    { message: 'x'.repeat(701) }, { filename: 'private' }, { contact: 'bad' }, { device: { ...device, id: 1 } }]) {
+    assert.ok(!validatePhoto({ ...photo, ...patch }));
+  }
   assert.ok(validate({ ...sample, topic: 'bug', contact: '@example', device }));
   assert.ok(validate({ ...sample, topic: 'idea', contact: 'test@example.org' }));
   for (const patch of [{ id: 'test' }, { topic: 'x' }, { message: '  ' }, { message: 'x'.repeat(2001) },
@@ -225,6 +241,7 @@ test('public support accepts only the composed text, selected topic and optional
     assert.ok(response && 'content' in response);
     const check = ajv.compile(response.content?.['application/json']?.schema as SchemaObject);
     assert.ok(check({ status }));
+    assert.equal(check({ status: 'daily_limit' }), code === '429');
     assert.ok(!check({ status: 'fake' }));
     assert.ok(!check({ status, text: 'private' }));
   }

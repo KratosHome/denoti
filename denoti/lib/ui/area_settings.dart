@@ -172,8 +172,17 @@ class _AreaPickerState extends State<_AreaPicker> {
   @override
   void initState() {
     super.initState();
+    syncUpdates(widget.store).addListener(_incoming);
     _load();
   }
+
+  @override
+  void dispose() {
+    syncUpdates(widget.store).removeListener(_incoming);
+    super.dispose();
+  }
+
+  void _incoming() => setState(_load);
 
   void _load() {
     try {
@@ -306,38 +315,62 @@ Future<bool> _confirmRemove(
 ) async {
   final s = Strings.of(context);
   final settings = store.trackerSettings;
+  String? checkTarget() {
+    try {
+      if (!store.listAreas().contains(area) ||
+          area.id == 'cycle' &&
+              settings.reminders != store.trackerSettings.reminders ||
+          area.id == 'love' &&
+              settings.counter != store.trackerSettings.counter) {
+        return s.syncStale;
+      }
+      return null;
+    } on Object {
+      return s.readError;
+    }
+  }
+
+  final hint = [
+    s.removeAreaHint,
+    if (area.id == 'cycle' && settings.reminders) s.removeCycleHint,
+    if (area.id == 'love' && settings.counter) s.removeLoveHint,
+  ].join(' ');
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialog) => AlertDialog(
-      scrollable: true,
-      backgroundColor: dialog.palette.surface,
-      title: Text('${s.removeArea} · ${areaTitle(s, area)}'),
-      content: Text(
-        [
-          s.removeAreaHint,
-          if (area.id == 'cycle' && settings.reminders) s.removeCycleHint,
-          if (area.id == 'love' && settings.counter) s.removeLoveHint,
-        ].join(' '),
-      ),
-      actions: [
-        TextButton(
-          key: const ValueKey('remove-cancel'),
-          onPressed: () => Navigator.pop(dialog, false),
-          child: Text(s.cancel),
-        ),
-        FilledButton(
-          key: const ValueKey('remove-confirm'),
-          onPressed: () => Navigator.pop(dialog, true),
-          style: FilledButton.styleFrom(
-            backgroundColor: dialog.palette.danger,
-            foregroundColor: dialog.palette.onAccent,
-          ),
-          child: Text(s.removeArea),
-        ),
-      ],
+    builder: (dialog) => ListenableBuilder(
+      listenable: syncUpdates(store),
+      builder: (_, _) {
+        final issue = checkTarget();
+        return AlertDialog(
+          scrollable: true,
+          backgroundColor: dialog.palette.surface,
+          title: Text('${s.removeArea} · ${areaTitle(s, area)}'),
+          content: Text(issue ?? hint),
+          actions: [
+            TextButton(
+              key: const ValueKey('remove-cancel'),
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(s.cancel),
+            ),
+            if (issue == null)
+              FilledButton(
+                key: const ValueKey('remove-confirm'),
+                onPressed: () => Navigator.pop(dialog, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: dialog.palette.danger,
+                  foregroundColor: dialog.palette.onAccent,
+                ),
+                child: Text(s.removeArea),
+              ),
+          ],
+        );
+      },
     ),
   );
-  if (confirmed != true || !context.mounted) return false;
+  // The write may precede the next batched UI notification.
+  if (confirmed != true || !context.mounted || checkTarget() != null) {
+    return false;
+  }
   store.removeArea(area.id);
   if (area.id == 'cycle') refreshTrackReminder(context, store);
   return true;
@@ -360,8 +393,20 @@ class _AreaManagerState extends State<_AreaManager> {
   @override
   void initState() {
     super.initState();
+    syncUpdates(widget.store).addListener(_incoming);
     _load();
   }
+
+  @override
+  void dispose() {
+    syncUpdates(widget.store).removeListener(_incoming);
+    super.dispose();
+  }
+
+  void _incoming() => setState(() {
+    _load();
+    if (_areas?.contains(_added) != true) _added = null;
+  });
 
   void _load() {
     _saveError = false;

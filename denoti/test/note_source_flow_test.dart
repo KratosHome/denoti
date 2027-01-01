@@ -62,7 +62,7 @@ void main() {
       await t.launch(store);
       await t.write('day-note', 'Та сама думка');
       await t.write('area-work-note', 'Та сама думка');
-      badge('area-notes-count-work', 1);
+      expect(_key('area-notes-work'), findsNothing);
       badge('day-notes-count-$iso', 2);
       await t.choose('day-notes-$iso');
       expect(_key(workSource), findsOneWidget);
@@ -73,12 +73,16 @@ void main() {
       expect(find.text('Оновлено в нотатках'), findsOneWidget);
       await t.choose('day-notes-back');
       expect(find.text('Оновлено в нотатках'), findsOneWidget);
-      await t.choose('area-notes-work');
+      await t.choose('tab-2');
+      await t.choose('notes-tab-all');
+      await t.choose('notes-areas');
+      await t.choose('notes-area-work');
       expect(_key(daySource), findsNothing);
       await t.choose(workSource);
       await t.write('note-source-body', 'Підсумки роботи');
       await t.choose('note-source-save');
       await t.choose('area-notes-back');
+      await t.choose('tab-0');
       expect(find.text('Підсумки роботи'), findsOneWidget);
       await t.choose('tab-2');
       await t.choose('notes-tab-all');
@@ -89,7 +93,7 @@ void main() {
       await t.choose('note-source-save');
       expect(_key(workSource), findsNothing);
       await t.choose('tab-0');
-      badge('area-notes-count-work', 0);
+      expect(store.noteCountsByArea()['work'], isNull);
       badge('day-notes-count-$iso', 1);
       expect(find.text('Підсумки роботи'), findsNothing);
       expect(store.notes(), isEmpty);
@@ -98,7 +102,7 @@ void main() {
     },
   );
 
-  testWidgets('Nested area picker cannot overwrite an expanded edit', (
+  testWidgets('Expanded edit updates Notes without a nested area picker', (
     t,
   ) async {
     store.saveDay(
@@ -109,21 +113,12 @@ void main() {
     await t.launch(store, size: const Size(320, 568));
     await t.choose('area-work-expand');
     await t.write('area-work-full-note', 'Наступна версія');
-    final open = find.descendant(
-      of: find.byType(BottomSheet),
-      matching: _key('area-notes-work'),
-    );
-    await Scrollable.ensureVisible(t.element(open), alignment: .5);
-    await t.pumpAndSettle();
-    await t.tap(open);
-    await t.pumpAndSettle();
-    await t.choose(workSource);
-    expect(t.widget<TextField>(_key('note-source-body')).readOnly, isTrue);
-    expect(_key('note-source-save'), findsNothing);
-    await t.tap(find.text('Закрити'));
-    await t.pumpAndSettle();
-    await t.choose('area-notes-back');
+    expect(_key('area-notes-work'), findsNothing);
     await t.choose('area-work-apply');
+    await t.choose('day-notes-$iso');
+    expect(_key(workSource), findsOneWidget);
+    expect(find.text('Наступна версія'), findsOneWidget);
+    expect(find.text('Перша версія'), findsNothing);
     expect(store.noteSources().single.body, 'Наступна версія');
     expect(store.notes(), isEmpty);
   });

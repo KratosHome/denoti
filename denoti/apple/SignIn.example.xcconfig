@@ -1,0 +1,7 @@
+// Runner only. Use the same Apple Developer team on iOS and macOS.
+DENOTI_SIGN_IN_PATH[sdk=iphoneos*] = SignIn/
+
+// Enable these together for an isolated, team-signed Mac build.
+// DEVELOPMENT_TEAM[sdk=macosx*] = YOUR_TEAM_ID
+// CODE_SIGN_IDENTITY[sdk=macosx*] = Apple Development
+// DENOTI_SIGN_IN_PATH[sdk=macosx*] = SignIn/

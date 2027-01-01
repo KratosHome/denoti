@@ -65,6 +65,29 @@ test('provider configuration fails closed and never contacts an IdP at startup',
   assert.equal(mock.requests.length, 0);
 });
 
+test('native Apple configuration validates signing credentials without enabling browser login', t => {
+  const mock = mockIssuer(t);
+  const native = {
+    APPLE_NATIVE_CLIENT_ID: 'app.denoti.journal',
+    APPLE_TEAM_ID: env.APPLE_TEAM_ID, APPLE_KEY_ID: env.APPLE_KEY_ID,
+    APPLE_PRIVATE_KEY: env.APPLE_PRIVATE_KEY,
+  };
+  assert.deepEqual(configureProviders(native), {});
+  assert.deepEqual(configureProviders({ ...native, APPLE_CLIENT_ID: '' }), {});
+  for (const invalid of [
+    { APPLE_NATIVE_CLIENT_ID: '' }, { APPLE_NATIVE_CLIENT_ID: ' ' },
+    { APPLE_NATIVE_CLIENT_ID: 'app.denoti.journal.RunnerTests' },
+    { APPLE_CLIENT_ID: native.APPLE_NATIVE_CLIENT_ID },
+    { APPLE_TEAM_ID: '' }, { APPLE_KEY_ID: '' }, { APPLE_PRIVATE_KEY: '' },
+    { APPLE_PRIVATE_KEY: 'invalid' },
+  ]) assert.throws(() => configureProviders({ ...native, ...invalid }));
+
+  const both = configureProviders({ ...env, ...native });
+  const url = new URL(both.apple!.authorization(credentials));
+  assert.equal(url.searchParams.get('client_id'), env.APPLE_CLIENT_ID);
+  assert.equal(mock.requests.length, 0);
+});
+
 test('authorization URLs pin clients, state, nonce, redirect, response mode and S256', () => {
   const clients = configureProviders(env);
   for (const provider of ['google', 'apple', 'microsoft'] as const) {

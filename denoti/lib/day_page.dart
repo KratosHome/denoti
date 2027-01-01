@@ -26,7 +26,7 @@ import 'ui/emoji_counter.dart';
 import 'ui/insights.dart' show showOlderDrafts;
 import 'ui/journal_loading.dart';
 import 'ui/keyboard_dismiss.dart';
-import 'ui/notes_page.dart' show AreaNotesButton, DayNotesButton;
+import 'ui/notes_page.dart' show DayNotesButton;
 import 'ui/period_history.dart';
 import 'ui/plans_page.dart' show AreaTasks;
 import 'ui/tracker_settings.dart';
@@ -94,7 +94,6 @@ class _DayPageState extends State<DayPage> {
   bool _counterVisible = false;
   late List<DateTime> _dates;
   Map<DateTime, int> _noteCounts = const {};
-  final _areaNoteCounts = ValueNotifier<Map<String, int>>(const {});
   Timer? _retry;
   bool _waitingForRead = false;
   final _deferredDrafts = <DateTime>{};
@@ -111,7 +110,6 @@ class _DayPageState extends State<DayPage> {
     super.initState();
     widget.store.noteDaysRevision.addListener(_refreshNotes);
     widget.store.noteSourcesRevision.addListener(_sourceChanged);
-    widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
     _load();
   }
 
@@ -120,9 +118,7 @@ class _DayPageState extends State<DayPage> {
     _retry?.cancel();
     widget.store.noteDaysRevision.removeListener(_refreshNotes);
     widget.store.noteSourcesRevision.removeListener(_sourceChanged);
-    widget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
     _fullDay.dispose();
-    _areaNoteCounts.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -135,8 +131,6 @@ class _DayPageState extends State<DayPage> {
       widget.store.noteSourcesRevision.addListener(_sourceChanged);
       oldWidget.store.noteDaysRevision.removeListener(_refreshNotes);
       widget.store.noteDaysRevision.addListener(_refreshNotes);
-      oldWidget.store.noteAreasRevision.removeListener(_readAreaNoteCounts);
-      widget.store.noteAreasRevision.addListener(_readAreaNoteCounts);
       _drafts.clear();
       _failedWrites.clear();
       _deferredDrafts.clear();
@@ -149,7 +143,7 @@ class _DayPageState extends State<DayPage> {
     if (widget.today != oldWidget.today ||
         widget.store != oldWidget.store ||
         widget.areaRevision != oldWidget.areaRevision) {
-      _load(refreshAreas: widget.store != oldWidget.store);
+      _load();
     } else if (widget.selected != oldWidget.selected) {
       _note.text = _entry.note;
     }
@@ -170,18 +164,9 @@ class _DayPageState extends State<DayPage> {
               (before.areas[id]?.note.trim().isNotEmpty ?? false) !=
               (after.areas[id]?.note.trim().isNotEmpty ?? false),
         );
-    if (areasChanged) _readAreaNoteCounts();
     if (areasChanged ||
         before.entry.note.trim().isEmpty != after.entry.note.trim().isEmpty) {
       _readNoteCounts();
-    }
-  }
-
-  void _readAreaNoteCounts() {
-    try {
-      _areaNoteCounts.value = widget.store.noteCountsByArea();
-    } on Object {
-      _areaNoteCounts.value = const {};
     }
   }
 
@@ -193,11 +178,10 @@ class _DayPageState extends State<DayPage> {
     }
   }
 
-  Map<DateTime, DaySnapshot> _readDay(bool refreshAreas) {
+  Map<DateTime, DaySnapshot> _readDay() {
     final store = widget.store;
     final now = widget.today;
     _areas = store.listAreas();
-    if (refreshAreas) _readAreaNoteCounts();
     _readNoteCounts();
     if (!_fullDay.value) {
       // The next layout mounts offscreen cards. Reuse the reads made here
@@ -238,7 +222,7 @@ class _DayPageState extends State<DayPage> {
     return store.readDrafts(_dates.first, now, forEditing: true);
   }
 
-  void _load({bool refreshAreas = false, int attempt = 0}) {
+  void _load({int attempt = 0}) {
     _retry?.cancel();
     _waitingForRead = false;
     final now = widget.today;
@@ -248,16 +232,14 @@ class _DayPageState extends State<DayPage> {
     );
     void retry() {
       _retry = Timer(Duration(milliseconds: 50 << attempt), () {
-        setState(() => _load(refreshAreas: true, attempt: attempt + 1));
+        setState(() => _load(attempt: attempt + 1));
       });
     }
 
     try {
       final store = widget.store;
       final previous = _saved;
-      final stored = store.readSnapshot(
-        () => _readDay(refreshAreas || !_fullDay.value || _error),
-      );
+      final stored = store.readSnapshot(_readDay);
       _entryRevisions.clear();
       _deferredDrafts.clear();
       // A failed write is still editable. Never overwrite the user's current
@@ -989,18 +971,6 @@ class _DayPageState extends State<DayPage> {
     );
   }
 
-  // The expanded editor is a separate route. Share the page's single query
-  // with its button and keep the date it opened on, including at midnight.
-  Widget _areaNotes(Area area, DateTime day) => ValueListenableBuilder(
-    valueListenable: _areaNoteCounts,
-    builder: (_, counts, _) => AreaNotesButton(
-      store: widget.store,
-      area: area,
-      day: day,
-      count: counts[area.id] ?? 0,
-    ),
-  );
-
   (JournalStore, DateTime, int)? _tasksFor;
   Map<String, List<PlanOccurrence>> _areaTasks = {};
 
@@ -1116,7 +1086,6 @@ class _DayPageState extends State<DayPage> {
                       },
                     ),
                     area: area,
-                    notes: _areaNotes(area, _day),
                     entry:
                         _current.areas[area.id] ?? AreaEntry(scale: area.scale),
                     counter: area.id == 'love' && _counterVisible

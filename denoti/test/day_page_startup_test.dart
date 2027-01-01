@@ -5,7 +5,7 @@ import 'package:denoti/day_page.dart';
 import 'package:denoti/health/health_access.dart';
 import 'package:denoti/l10n/generated/strings.dart';
 import 'package:denoti/main.dart';
-import 'package:denoti/ui/notes_page.dart' show AreaNotesButton;
+import 'package:denoti/ui/notes_page.dart' show DayNotesButton;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,11 +137,7 @@ void main() {
         await t.pump(const Duration(milliseconds: 100));
         await t.pumpAndSettle();
         expect(_key('card-work'), findsOneWidget);
-        final badge = t.widget<AreaNotesButton>(
-          find.byWidgetPredicate(
-            (w) => w is AreaNotesButton && w.area.id == 'work',
-          ),
-        );
+        final badge = t.widget<DayNotesButton>(find.byType(DayNotesButton));
         expect(badge.count, 1);
         expect(store.readDraft(DateTime.now()), isNull);
         final editor = t.widget<TextFormField>(_key('day-note'));

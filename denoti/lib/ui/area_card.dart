@@ -219,7 +219,6 @@ class AreaCard extends StatefulWidget {
     required this.onEdit,
     this.onCheckpoint,
     this.counter,
-    this.notes,
     this.store,
     this.tasks,
     this.healthRecords,
@@ -238,14 +237,13 @@ class AreaCard extends StatefulWidget {
   final ValueChanged<AreaEntry> onChanged;
   final VoidCallback onEdit;
   final ValueChanged<AreaEntry>? onCheckpoint;
-  final Widget? counter, notes;
+  final Widget? counter;
 
   @override
   State<AreaCard> createState() => _AreaCardState();
 }
 
-// A nested Notes route can browse the saved text, but cannot replace an
-// area while its expanded form still owns an unapplied edit.
+// Protect unapplied edits if the same entry is opened through Notes.
 final _expandedArea = Expando<(DateTime, String)>();
 
 bool isAreaBeingEdited(JournalStore store, DateTime day, String? areaId) =>
@@ -307,7 +305,6 @@ class _AreaCardState extends State<AreaCard> {
             day: card.day,
             initial: original,
             healthSummary: summary,
-            notes: card.notes,
             onChanged: (value) => draft = value,
             onBackground: () {
               if (draft == checkpoint) return;
@@ -525,7 +522,6 @@ class _AreaCardState extends State<AreaCard> {
             readEntry: () => _entry,
             healthSummary: widget.healthSummary,
             counter: widget.counter,
-            notes: widget.notes,
             onChanged: _change,
           ),
           ?widget.healthRecords,
@@ -544,7 +540,6 @@ class _AreaEditor extends StatefulWidget {
     required this.healthSummary,
     required this.onChanged,
     required this.onBackground,
-    this.notes,
   });
 
   final Area area;
@@ -553,7 +548,6 @@ class _AreaEditor extends StatefulWidget {
   final ValueNotifier<HealthDaySummary?> healthSummary;
   final ValueChanged<AreaEntry> onChanged;
   final VoidCallback onBackground;
-  final Widget? notes;
 
   @override
   State<_AreaEditor> createState() => _AreaEditorState();
@@ -641,7 +635,6 @@ class _AreaEditorState extends State<_AreaEditor> {
                   readEntry: () => _draft,
                   healthSummary: summary,
                   expanded: true,
-                  notes: widget.notes,
                   onChanged: (v) {
                     setState(() => _draft = v);
                     widget.onChanged(v);
@@ -681,7 +674,6 @@ class _AreaFields extends StatelessWidget {
     required this.healthSummary,
     this.expanded = false,
     this.counter,
-    this.notes,
   });
 
   final Area area;
@@ -689,7 +681,7 @@ class _AreaFields extends StatelessWidget {
   final HealthDaySummary? healthSummary;
   final bool expanded;
   final ValueChanged<AreaEntry> onChanged;
-  final Widget? counter, notes;
+  final Widget? counter;
 
   void _answer(AreaField field, String value) {
     final entry = readEntry();
@@ -874,7 +866,6 @@ class _AreaFields extends StatelessWidget {
             color: color,
             onChanged: (text) => _answer(field, text),
           ),
-        if (notes != null) ...[const SizedBox(height: 12), notes!],
         ?counter,
       ],
     );

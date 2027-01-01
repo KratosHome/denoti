@@ -91,13 +91,9 @@ void main() {
       await t.choose('area-work-reopen');
       expect(find.text('Презентація на п’ятницю'), findsOneWidget);
       expect(_key('area-task-$task'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: _key('area-notes-count-work'),
-          matching: find.text('2'),
-        ),
-        findsOneWidget,
-      );
+      expect(_key('area-notes-work'), findsNothing);
+      expect(store.noteCountsByArea()['work'], 2);
+      expect(store.notes(areaId: 'work').single.title, 'Ідея');
       expect(t.takeException(), isNull);
     },
   );

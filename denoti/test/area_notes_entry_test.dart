@@ -1,13 +1,10 @@
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/main.dart';
+import 'package:denoti/ui/notes_page.dart' show AreaNotesButton, DayNotesButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Finder _control(String id, {bool inSheet = false}) {
-  final target = find.byKey(ValueKey(id));
-  if (!inSheet) return target;
-  return find.descendant(of: find.byType(BottomSheet), matching: target);
-}
+Finder _control(String id) => find.byKey(ValueKey(id));
 
 extension on WidgetTester {
   Future<void> launch(
@@ -21,8 +18,8 @@ extension on WidgetTester {
     await pumpAndSettle();
   }
 
-  Future<void> choose(String id, {bool inSheet = false}) async {
-    final target = _control(id, inSheet: inSheet);
+  Future<void> choose(String id) async {
+    final target = _control(id);
     expect(target, findsOneWidget, reason: id);
     await Scrollable.ensureVisible(element(target), alignment: .5);
     await pumpAndSettle();
@@ -31,10 +28,10 @@ extension on WidgetTester {
     await pumpAndSettle();
   }
 
-  void expectCount(String id, int count, {bool inSheet = false}) {
+  void expectCount(String id, int count) {
     expect(
       find.descendant(
-        of: _control('area-notes-count-$id', inSheet: inSheet),
+        of: _control('area-notes-count-$id'),
         matching: find.text('$count'),
       ),
       findsOneWidget,
@@ -60,55 +57,58 @@ void main() {
     links: NoteLinks(areas: [area], days: [day]),
   );
 
-  testWidgets('Day card counts all area notes but opens the selected day', (
-    t,
-  ) async {
-    final other = add('sport', today);
-    final selected = add('sport', yesterday);
-    final work = add('work', yesterday);
-    await t.launch(store, size: const Size(940, 680));
-    await t.choose('day-1');
-    t.expectCount('sport', 2);
-    t.expectCount('work', 1);
-    await t.choose('area-notes-sport');
-    expect(_control('area-notes-page'), findsOneWidget);
-    expect(_control('note-open-${selected.id}'), findsOneWidget);
-    expect(_control('note-open-${other.id}'), findsNothing);
-    expect(_control('note-open-${work.id}'), findsNothing);
-    await t.choose('area-notes-all');
-    expect(_control('note-open-${other.id}'), findsOneWidget);
-    expect(_control('note-open-${work.id}'), findsNothing);
-    await t.choose('area-notes-back');
-    store.setNoteArea(selected.id, 'sport', linked: false);
-    await t.pumpAndSettle();
-    t.expectCount('sport', 1);
-    t.expectCount('work', 1);
-    expect(store.readDraft(yesterday), isNull);
-    expect(store.hasEntriesThrough(today), isFalse);
-  });
+  testWidgets(
+    'My Day keeps the selected day notes and tasks without area links',
+    (t) async {
+      final other = add('sport', today);
+      final selected = add('sport', yesterday);
+      final work = add('work', yesterday);
+      final task = store.addPlan(
+        PlanDraft(
+          title: 'Ранкова розминка на 10 хвилин',
+          areaId: 'sport',
+          start: yesterday,
+          minutes: 450,
+        ),
+      );
+      await t.launch(store, size: const Size(940, 680));
+      await t.choose('day-1');
+      expect(find.byType(AreaNotesButton), findsNothing);
+      expect(_control('area-sport-note'), findsOneWidget);
+      expect(_control('area-task-$task'), findsOneWidget);
+      expect(t.widget<DayNotesButton>(find.byType(DayNotesButton)).count, 2);
+      final iso = yesterday.toIso8601String().split('T').first;
+      await t.choose('day-notes-$iso');
+      expect(_control('note-open-${selected.id}'), findsOneWidget);
+      expect(_control('note-open-${work.id}'), findsOneWidget);
+      expect(_control('note-open-${other.id}'), findsNothing);
+      await t.choose('day-notes-back');
+      expect(store.readDraft(yesterday), isNull);
+      expect(store.noteCountsByArea()['sport'], 2);
+    },
+  );
 
   testWidgets(
-    'Expanded editor retains unapplied text while creating an area note',
+    'Cancelling an expanded edit preserves the original and linked notes',
     (t) async {
+      store.saveDay(
+        today,
+        (mood: null, note: ''),
+        const {
+          'work': AreaEntry(scale: AreaScale.faces, note: 'Початковий текст'),
+        },
+      );
+      final linked = add('work', today);
       await t.launch(store, size: const Size(320, 568));
       await t.choose('area-work-expand');
-      const draft = 'Розклад на тиждень';
-      await t.enterText(_control('area-work-full-note'), draft);
+      await t.enterText(_control('area-work-full-note'), 'Розклад на тиждень');
       await t.pumpAndSettle();
-      await t.choose('area-notes-work', inSheet: true);
-      await t.choose('note-create');
-      await t.enterText(_control('note-body'), 'Нова ідея');
-      await t.choose('note-back');
-      await t.choose('area-notes-back');
-      expect(find.text(draft), findsOneWidget);
-      t.expectCount('work', 1, inSheet: true);
+      expect(find.byType(AreaNotesButton, skipOffstage: false), findsNothing);
+      await t.choose('area-work-cancel');
+      expect(find.text('Початковий текст'), findsOneWidget);
       expect(store.readDraft(today), isNull);
-      expect(store.hasEntriesThrough(today), isFalse);
-      expect(store.notes(areaId: 'work', day: today).single.body, 'Нова ідея');
-      await t.choose('area-work-apply');
-      expect(store.readAreasBetween(today, today)[today]?['work']?.note, draft);
-      expect(store.readDraft(today), isNull);
-      t.expectCount('work', 2);
+      expect(store.notes(areaId: 'work').single.id, linked.id);
+      expect(store.noteCountsByArea()['work'], 2);
     },
   );
 
@@ -147,7 +147,8 @@ void main() {
       );
       await t.choose('archive-close');
       await t.choose('tab-0');
-      t.expectCount('books', 3);
+      expect(_control('area-notes-books'), findsNothing);
+      expect(store.noteCountsByArea()['books'], 3);
     },
   );
 
@@ -172,20 +173,25 @@ void main() {
     expect(_control('area-notes-existing'), findsNothing);
   });
 
-  testWidgets('Only visible public areas offer note navigation on My Day', (
-    t,
-  ) async {
-    store.setTrackerSettings(const TrackerSettings(counter: true, cycle: true));
-    await t.launch(store);
-    expect(_control('cycle-card'), findsOneWidget);
-    expect(_control('area-notes-cycle'), findsNothing);
-    expect(_control('area-notes-sleep'), findsNothing);
-    expect(_control('area-notes-love'), findsOneWidget);
-    expect(
-      t.getBottomLeft(_control('area-notes-love')).dy,
-      lessThan(t.getTopLeft(_control('counter-history')).dy),
-    );
-    expect(_control('area-notes-sport'), findsOneWidget);
-    expect(_control('area-notes-work'), findsOneWidget);
-  });
+  testWidgets(
+    'My Day keeps inline notes and trackers without area navigation',
+    (t) async {
+      store
+        ..restoreArea('sleep')
+        ..setTrackerSettings(const TrackerSettings(counter: true, cycle: true));
+      await t.launch(store);
+      expect(_control('cycle-card'), findsOneWidget);
+      expect(_control('counter-history'), findsOneWidget);
+      expect(find.byType(AreaNotesButton), findsNothing);
+      expect(find.byType(DayNotesButton), findsOneWidget);
+      for (final id in ['sport', 'love', 'work', 'sleep']) {
+        expect(_control('area-$id-note'), findsOneWidget);
+      }
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
+  );
 }

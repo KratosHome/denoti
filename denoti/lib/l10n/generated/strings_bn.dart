@@ -4030,6 +4030,17 @@ class StringsBn extends Strings {
   String get healthIntegrations => 'ইন্টিগ্রেশন';
 
   @override
+  String get healthAutoImport => 'ডায়েরিতে স্বয়ংক্রিয়ভাবে যোগ করুন';
+
+  @override
+  String get healthAutoHint =>
+      'আগের দিনগুলোসহ প্রতিদিনের ঘুমের সময়কাল ও ব্যায়ামের ধরন অনুযায়ী মোট সময় স্বয়ংক্রিয়ভাবে আপডেট হবে। সিঙ্ক চালু থাকলে এই সারাংশগুলো আপনার বিশ্বস্ত ডিভাইসে পাঠানো হবে।';
+
+  @override
+  String get healthAutoRemove =>
+      'বন্ধ করা বিভাগগুলোর স্বয়ংক্রিয় সারাংশ ডায়েরি ও সিঙ্ক করা ডিভাইস থেকে মুছে ফেলবেন? হাতে যোগ করা তথ্য থেকে যাবে।';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

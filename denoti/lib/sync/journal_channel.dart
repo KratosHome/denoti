@@ -58,6 +58,8 @@ final class JournalChannel {
       supportsHolidayPreferences: trust.supportsHolidayPreferences,
       supportsStatsPreferences: trust.supportsStatsPreferences,
       supportsScreenTime: trust.supportsScreenTime,
+      supportsHealthDays: trust.supportsHealthDays,
+      origin: auth.origin,
       supportsNoteFolders: trust.supportsNoteFolders,
       supportsNoteSort: trust.supportsNoteSort,
       supportsNoteFolderColors: trust.supportsNoteFolderColors,

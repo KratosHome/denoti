@@ -4026,6 +4026,17 @@ class StringsTr extends Strings {
   String get healthIntegrations => 'Entegrasyonlar';
 
   @override
+  String get healthAutoImport => 'Günlüğe otomatik ekle';
+
+  @override
+  String get healthAutoHint =>
+      'Uyku süresi ve aktivite türüne göre antrenman süreleri, önceki günler için de otomatik olarak güncellenir. Eşzamanlama açıksa bu toplamlar güvenilir aygıtlarına gönderilir.';
+
+  @override
+  String get healthAutoRemove =>
+      'Kapattığın kategorilerin otomatik toplamları günlükten ve eşzamanlanan aygıtlardan silinsin mi? Elle girdiğin kayıtlar korunur.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

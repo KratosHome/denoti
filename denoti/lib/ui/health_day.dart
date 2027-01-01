@@ -24,11 +24,9 @@ Future<void> _openHealth(
   BuildContext context,
   JournalStore store,
   AccountSession account,
-  VoidCallback onAreasChanged, {
-  DateTime? day,
-  HealthType? fixedType,
-  AreaEntry? Function()? readEntry,
-}) async {
+  VoidCallback onAreasChanged,
+  HealthImporter importer,
+) async {
   FocusScope.of(context).unfocus();
   await Navigator.of(context).push<void>(
     MaterialPageRoute(
@@ -39,10 +37,8 @@ Future<void> _openHealth(
           return _HealthSettings(
             key: _ProfileKey(journal?.profile),
             journals: journal,
-            fixedType: fixedType,
+            importer: importer,
             onAreasChanged: onAreasChanged,
-            day: day,
-            readEntry: readEntry,
           );
         },
       ),
@@ -50,6 +46,7 @@ Future<void> _openHealth(
   );
 }
 
+// Previously selected records stay local until automatic import is enabled.
 class HealthDay extends StatefulWidget {
   const HealthDay({
     super.key,
@@ -58,7 +55,6 @@ class HealthDay extends StatefulWidget {
     required this.store,
     required this.account,
     required this.readEntry,
-    required this.onAreasChanged,
   });
 
   final DateTime day;
@@ -66,7 +62,6 @@ class HealthDay extends StatefulWidget {
   final JournalStore store;
   final AccountSession account;
   final AreaEntry? Function() readEntry;
-  final VoidCallback onAreasChanged;
 
   @override
   State<HealthDay> createState() => _HealthDayState();
@@ -230,6 +225,9 @@ class _HealthDayState extends State<HealthDay> with _Measurements {
     final manual = Duration(
       minutes: entry?.validDuration('sport') == true ? entry?.duration ?? 0 : 0,
     );
+    if (!_failed && _sleep == null && _sport == null) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Column(
@@ -270,27 +268,6 @@ class _HealthDayState extends State<HealthDay> with _Measurements {
             ],
             Text(s.localOnly, style: TextStyle(color: context.palette.muted)),
           ],
-          OutlinedButton.icon(
-            key: ValueKey(action),
-            icon: Icon(
-              isSleep ? Icons.bedtime_outlined : Icons.favorite_border_rounded,
-              size: 20,
-            ),
-            label: Text(
-              '${s.healthTitle} · ${isSleep ? s.healthReviewSleep : s.healthReview}',
-              textAlign: TextAlign.center,
-            ),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-            onPressed: () => _openHealth(
-              context,
-              widget.store,
-              widget.account,
-              widget.onAreasChanged,
-              day: _day,
-              fixedType: widget.type,
-              readEntry: widget.readEntry,
-            ),
-          ),
         ],
       ),
     );

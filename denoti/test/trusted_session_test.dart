@@ -52,6 +52,7 @@ TrustDevice _peer(
   bool noteSort = false,
   bool noteFolderColors = false,
   bool screenTime = false,
+  bool healthDays = false,
   String? categories,
   bool attachments = false,
   bool accountSync = false,
@@ -73,6 +74,7 @@ TrustDevice _peer(
   noteSort: noteSort,
   noteFolderColors: noteFolderColors,
   screenTime: screenTime,
+  healthDays: healthDays,
   categories: categories,
   attachments: attachments,
   accountSync: accountSync,
@@ -668,6 +670,7 @@ void main() {
         bool noteSort = true,
         bool noteFolderColors = true,
         bool screenTime = true,
+        bool healthDays = true,
       }) => _peer(
         key,
         areaEntries: true,
@@ -682,6 +685,7 @@ void main() {
         noteSort: noteSort,
         noteFolderColors: noteFolderColors,
         screenTime: screenTime,
+        healthDays: healthDays,
       );
       final peer = api.peer = device();
       await current.enroll();
@@ -693,6 +697,7 @@ void main() {
       expect(current.supportsNoteSort(_there), isFalse);
       expect(current.supportsNoteFolderColors(_there), isFalse);
       expect(current.supportsScreenTime(_there), isFalse);
+      expect(current.supportsHealthDays(_there), isFalse);
       await current.confirm(peer, await current.comparison(peer));
       expect(current.supportsAlarms(_here), isFalse);
       expect(current.supportsCounter(_here), isFalse);
@@ -702,8 +707,11 @@ void main() {
       expect(current.supportsNoteSort(_here), isFalse);
       expect(current.supportsNoteFolderColors(_here), isFalse);
       expect(current.supportsScreenTime(_here), isFalse);
+      expect(current.supportsHealthDays(_here), isFalse);
       for (final next in [
         device(screenTime: false),
+        device(),
+        device(healthDays: false),
         device(),
         device(noteFolderColors: false),
         device(),
@@ -731,6 +739,7 @@ void main() {
         for (final client in [current, offline]) {
           expect(client.supportsReminders(_there), next.reminders);
           expect(client.supportsScreenTime(_there), next.screenTime);
+          expect(client.supportsHealthDays(_there), next.healthDays);
           expect(client.supportsPreferences(_there), next.preferences);
           expect(
             client.supportsHolidayPreferences(_there),
@@ -765,6 +774,7 @@ void main() {
       expect(current.supportsNoteSort(_there), isFalse);
       expect(current.supportsNoteFolderColors(_there), isFalse);
       expect(current.supportsScreenTime(_there), isFalse);
+      expect(current.supportsHealthDays(_there), isFalse);
       expect(await session().restoreForQueue(), isFalse);
     },
   );

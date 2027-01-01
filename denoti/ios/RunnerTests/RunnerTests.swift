@@ -183,7 +183,7 @@ struct HealthWatchTests {
       let request = try #require(scope.request(args))
       #expect(request.id == 7)
       #expect(request.type == HealthAccess.sampleType(scope == .statsSleep ? "sleep" : "workouts"))
-      #expect(request.predicate.predicateFormat == expected)
+      #expect(request.predicate?.predicateFormat == expected)
       #expect(scope.request(day) == nil)
       #expect(scope.request(["id": Int64(1)]) == nil)
       for key in ["startMs", "endMs", "source"] {
@@ -199,6 +199,31 @@ struct HealthWatchTests {
     }
   }
 
+  @Test func historyChannelsCannotRedirectOrExpandOtherWatches() throws {
+    for scope in [Scope.historySleep, .historyWorkouts] {
+      let args = ["id": NSNumber(value: 5)]
+      let request = try #require(scope.request(args))
+      #expect(request.type == HealthAccess.sampleType(scope == .historySleep ? "sleep" : "workouts"))
+      #expect(request.predicate == nil)
+      #expect(scope.request(day) == nil)
+      #expect(scope.request(["id": Int64(5), "ids": [UUID().uuidString]]) == nil)
+      for invalid in [NSNumber(value: true), NSNumber(value: 1.0), NSNumber(value: -1)] {
+        #expect(scope.request(["id": invalid]) == nil)
+      }
+      for other in Scope.allCases where !other.isHistory {
+        #expect(other.request(args) == nil)
+      }
+    }
+  }
+
+  @Test func historySkipsTimeInBedAndKeepsAwakenings() {
+    let bed = HKCategoryValueSleepAnalysis.inBed.rawValue
+    let awake = HKCategoryValueSleepAnalysis.awake.rawValue
+    #expect(HealthAccess.sleepStage(bed, history: true) == nil)
+    #expect(HealthAccess.sleepStage(awake, history: true) == "awake")
+    #expect(HealthAccess.sleepStage(1, history: true) == "asleepUnspecified")
+  }
+
   @Test func watchesRequireAListenerIDAndRejectTypeOverrides() {
     for scope in Scope.allCases {
       var args = day
@@ -207,6 +232,7 @@ struct HealthWatchTests {
       case .workouts, .sleep: break
       case .selectedWorkouts: args["ids"] = ids
       case .selectedSleep, .statsSleep, .statsWorkouts: args = ["ids": ids]
+      case .historySleep, .historyWorkouts: args = [:]
       }
       args.removeValue(forKey: "id")
       #expect(scope.request(args) == nil)

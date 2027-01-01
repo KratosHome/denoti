@@ -13,6 +13,10 @@ import 'tabs.dart';
 import 'area_card.dart' show JournalCard;
 import 'area_style.dart';
 import 'journal_clock.dart';
+import 'native_services.dart';
+
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+
 import 'day_media.dart';
 import 'day_goal.dart' show GoalSummaryCard;
 import 'notes_page.dart' show AreaNotesButton, DayNotesButton;

@@ -3880,6 +3880,17 @@ class StringsJa extends Strings {
   String get healthIntegrations => '連携';
 
   @override
+  String get healthAutoImport => '日記に自動で追加';
+
+  @override
+  String get healthAutoHint =>
+      '過去の日付も含め、睡眠時間と種目別のワークアウト時間が自動で更新されます。同期がオンの場合、合計時間が信頼できるデバイスに送信されます。';
+
+  @override
+  String get healthAutoRemove =>
+      'オフにしたカテゴリの自動集計を日記と同期済みのデバイスから削除しますか？手入力した記録は残ります。';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

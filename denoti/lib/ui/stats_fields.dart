@@ -43,7 +43,7 @@ class _FieldSummary extends StatelessWidget {
       return [
         '${s.totalCount} · ${_statsTime(s, number, area.id, total)}',
         '${s.statsAverage} · ${_statsTime(s, number, area.id, total ~/ times.length)}',
-        '${s.healthTitle} · ${s.localOnly}',
+        s.healthTitle,
       ];
     }
 

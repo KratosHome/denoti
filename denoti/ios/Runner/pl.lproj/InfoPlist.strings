@@ -1,4 +1,4 @@
 "NSAlarmKitUsageDescription" = "Denoti używa alarmów, by dać Ci znać o wybranej godzinie, nawet gdy ekran jest zablokowany.";
 "NSFaceIDUsageDescription" = "Denoti używa Face ID, aby odblokować dziennik i potwierdzić zmiany w ustawieniach ochrony.";
 "NSMicrophoneUsageDescription" = "Denoti używa mikrofonu do nagrywania notatek głosowych do wpisów w dzienniku. Synchronizacja nagrań wymaga osobnej zgody.";
-"NSHealthShareUsageDescription" = "Denoti odczytuje wybrane dane o śnie lub treningach, aby wyświetlać podgląd dnia. Potwierdzone wpisy są uwzględniane w statystykach tylko na tym iPhonie.";
+"NSHealthShareUsageDescription" = "Denoti automatycznie zapisuje w dzienniku czas snu i czas treningu według rodzaju aktywności. Gdy synchronizacja jest włączona, te podsumowania są dostępne na Twoich zaufanych urządzeniach.";

@@ -4065,6 +4065,17 @@ class StringsPt extends Strings {
   String get healthIntegrations => 'Integrações';
 
   @override
+  String get healthAutoImport => 'Adicionar automaticamente ao diário';
+
+  @override
+  String get healthAutoHint =>
+      'A duração do sono e o tempo de treino por atividade serão atualizados automaticamente, inclusive nos dias anteriores. Com a sincronização ativada, esses totais serão enviados aos seus dispositivos de confiança.';
+
+  @override
+  String get healthAutoRemove =>
+      'Remover do diário e dos dispositivos sincronizados os totais automáticos das categorias desativadas? Os registros manuais serão mantidos.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

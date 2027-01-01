@@ -4056,6 +4056,17 @@ class StringsId extends Strings {
   String get healthIntegrations => 'Integrasi';
 
   @override
+  String get healthAutoImport => 'Tambahkan ke jurnal secara otomatis';
+
+  @override
+  String get healthAutoHint =>
+      'Durasi tidur dan waktu latihan per jenis aktivitas diperbarui secara otomatis, termasuk untuk hari-hari sebelumnya. Jika sinkronisasi aktif, total ini dikirim ke perangkat tepercaya kamu.';
+
+  @override
+  String get healthAutoRemove =>
+      'Hapus total otomatis kategori yang dinonaktifkan dari jurnal dan perangkat yang disinkronkan? Catatan manual akan tetap ada.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

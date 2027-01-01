@@ -1,4 +1,4 @@
 "NSAlarmKitUsageDescription" = "Denoti は画面がロックされているときでも、設定した時刻にアラームを鳴らします。";
 "NSFaceIDUsageDescription" = "Denotiは日記のロック解除と保護設定の変更確認にFace IDを使用します。";
 "NSMicrophoneUsageDescription" = "日記に添付する音声メモの録音にマイクを使用します。音声の同期には別途同意が必要です。";
-"NSHealthShareUsageDescription" = "Denotiは選択した睡眠またはワークアウトのデータを読み取り、日ごとに表示します。確認した記録は、このiPhoneの統計にのみ反映されます。";
+"NSHealthShareUsageDescription" = "Denotiは睡眠時間と種目別のワークアウト時間を日記に自動で追加します。同期がオンの場合、信頼できるデバイスで合計時間を確認できます。";

@@ -1,4 +1,4 @@
 "NSAlarmKitUsageDescription" = "Denoti gebruikt wekkers om je op de gekozen tijd te waarschuwen, ook als je scherm is vergrendeld.";
 "NSFaceIDUsageDescription" = "Denoti gebruikt Face ID om je dagboek te ontgrendelen en wijzigingen in de beveiligingsinstellingen te bevestigen.";
 "NSMicrophoneUsageDescription" = "Denoti gebruikt de microfoon om spraaknotities op te nemen en aan je dag toe te voegen. Audio wordt alleen met aparte toestemming gesynchroniseerd.";
-"NSHealthShareUsageDescription" = "Denoti leest de geselecteerde slaap- of trainingsgegevens voor het dagoverzicht. Bevestigde gegevens tellen alleen mee voor de statistieken op deze iPhone.";
+"NSHealthShareUsageDescription" = "Denoti voegt je slaapduur en trainingstijd per sport automatisch toe aan je dagboek. Als synchronisatie aanstaat, zijn deze totalen beschikbaar op je vertrouwde apparaten.";

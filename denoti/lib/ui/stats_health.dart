@@ -21,7 +21,7 @@ class _AreaRecord {
   }
 
   // An accepted sleep session replaces the estimate for this day's statistics.
-  // A workout coexists with manual time only after a separate confirmation.
+  // Workouts and manual exercise remain separate contributions.
   Duration? get duration => imported == null
       ? manual
       : id == 'sleep'
@@ -200,10 +200,7 @@ class _StatsHealth extends ChangeNotifier {
   }) {
     final journals = _currentJournals();
     profile = journals?.profile;
-    if (journals == null ||
-        journals.store.withoutBusyWait(journals.store.localJournalGeneration) ==
-            null ||
-        data.last.isBefore(data.first)) {
+    if (journals == null || data.last.isBefore(data.first)) {
       _period = null;
       _reset();
       return;
@@ -259,12 +256,59 @@ class _StatsHealth extends ChangeNotifier {
   }
 
   void _load() {
+    final hadData = hasHistory;
     _reset();
     final period = _period;
     if (period == null || _hidden) return;
     // On resume the lock and account may have changed before the next frame.
     if (!_canRead(period)) {
       stop();
+      return;
+    }
+    final journal = period.journals;
+    try {
+      final first =
+          _archive?.first ?? (period.allTime ? DateTime(1900) : period.first);
+      final last = _archive?.last ?? period.last;
+      final days = journal.store.healthDays(journal.profile, first, last);
+      if (days.isNotEmpty) {
+        sleep = {
+          if (period.sleep)
+            for (final e in days.entries)
+              if (e.value.sleep > Duration.zero) e.key: e.value.sleep,
+        };
+        sport = {
+          if (period.sport)
+            for (final e in days.entries)
+              if (e.value.sport > Duration.zero) e.key: e.value.sport,
+        };
+        walks = {
+          if (period.sport)
+            for (final e in days.entries)
+              if (e.value.walk > Duration.zero) e.key: e.value.walk,
+        };
+        revision++;
+        if (!hadData && hasHistory) {
+          scheduleMicrotask(() {
+            if (!_disposed) notifyListeners();
+          });
+        }
+        return;
+      }
+      // Manual selections made prior to automatic import are local to iOS.
+      if (!hasAppleServices ||
+          defaultTargetPlatform != TargetPlatform.iOS ||
+          journal.store.withoutBusyWait(journal.store.localJournalGeneration) ==
+              null) {
+        return;
+      }
+      final config = journal.store.healthImportSettings();
+      if (config?.profile == journal.profile &&
+          (config!.sleep || config.workouts)) {
+        return;
+      }
+    } on Object {
+      _failed.addAll(HealthType.values);
       return;
     }
     if (period.sleep) unawaited(_watch(period, HealthType.sleep));

@@ -1,4 +1,4 @@
 "NSAlarmKitUsageDescription" = "Denoti, ekran kilitliyken bile seçtiğin saatte seni uyarmak için alarmları kullanır.";
 "NSFaceIDUsageDescription" = "Denoti, günlüğünün kilidini açmak ve güvenlik ayarlarındaki değişiklikleri onaylamak için Face ID’yi kullanır.";
 "NSMicrophoneUsageDescription" = "Denoti, gününe ekleyeceğin sesli notları kaydetmek için mikrofonu kullanır. Ses kayıtlarını eşzamanlamak için ayrı onay gerekir.";
-"NSHealthShareUsageDescription" = "Denoti, günlük özeti göstermek için seçtiğin uyku veya antrenman verilerini okur. Onayladığın kayıtlar yalnızca bu iPhone’daki istatistiklere dahil edilir.";
+"NSHealthShareUsageDescription" = "Denoti, uyku süresini ve aktivite türüne göre antrenman sürelerini günlüğe otomatik olarak ekler. Eşzamanlama açıksa bu toplamları güvenilir aygıtlarında görebilirsin.";

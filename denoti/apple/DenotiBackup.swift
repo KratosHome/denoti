@@ -375,6 +375,28 @@ private enum JournalImage {
     if schema.contains("local_journal_generation") {
       try execute(copy, "DELETE FROM local_journal_generation")
     }
+    for table in ["health_days", "health_import_settings"] where schema.contains(table) {
+      try execute(copy, "DELETE FROM \(table)")
+    }
+    if schema.contains("sync_health_packets") {
+      try execute(copy, """
+        DELETE FROM sync_pending WHERE sequence IN (SELECT sequence FROM sync_health_packets);
+        DELETE FROM sync_health_packets;
+        """)
+    }
+    if schema.contains("sync_items") {
+      if schema.contains("sync_jobs") {
+        try execute(copy, """
+          DELETE FROM sync_jobs WHERE EXISTS(
+            SELECT 1 FROM sync_items i WHERE i.kind='healthDay'
+              AND i.scope=sync_jobs.scope AND i.record_id=sync_jobs.record_id
+          );
+          """)
+      }
+      try execute(copy, "DELETE FROM sync_items WHERE kind='healthDay'")
+    }
+    // Incomplete incoming records are unclassified until all fragments arrive.
+    if schema.contains("sync_parts") { try execute(copy, "DELETE FROM sync_parts") }
     if schema.contains("sync_screen_packets") {
       try execute(copy, """
         DELETE FROM sync_pending WHERE sequence IN (SELECT sequence FROM sync_screen_packets);
@@ -657,6 +679,9 @@ private enum JournalImage {
     }
     if local.contains("alarm_routes") { try execute(db, "DELETE FROM alarm_routes") }
     // Invalidate local sidecars in the same transaction as the journal replacement.
+    for table in ["health_days", "health_import_settings"] where local.contains(table) {
+      try execute(db, "DELETE FROM \(table)")
+    }
     if local.contains("local_journal_generation") {
       try execute(db, "DELETE FROM local_journal_generation")
     }

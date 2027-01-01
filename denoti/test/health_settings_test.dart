@@ -60,6 +60,9 @@ void main() {
   const nights = HealthAccess.sleepEvents;
   const dayWorkouts = HealthAccess.selectedWorkoutEvents;
   const daySleep = HealthAccess.selectedSleepEvents;
+  const historyWorkouts = HealthAccess.historyWorkoutEvents;
+  const historySleep = HealthAccess.historySleepEvents;
+  final previousAccess = <String>[];
   final sinks = <EventChannel, MockStreamHandlerEventSink>{};
   final ids = <EventChannel, int>{};
   final failing = <EventChannel>{};
@@ -91,6 +94,7 @@ void main() {
 
   setUp(() {
     calls.clear();
+    previousAccess.clear();
     decisions.clear();
     sleepDecisions.clear();
     sleepRows = [sleep];
@@ -108,6 +112,10 @@ void main() {
       switch (call.method) {
         case 'isAvailable':
           return true;
+        case 'requestedTypes':
+          return previousAccess;
+        case 'historyStart':
+          return null;
         case 'requestAccess':
           return null;
         case 'readSleepChoices':
@@ -178,11 +186,14 @@ void main() {
     mockWatch(nights, 'listenSleep', () => sleepRows);
     mockWatch(dayWorkouts, 'selectedWorkouts', () => initial);
     mockWatch(daySleep, 'selectedSleep', () => sleepRows);
+    mockWatch(historyWorkouts, 'historyWorkouts', () => initial);
+    mockWatch(historySleep, 'historySleep', () => sleepRows);
   }
 
   Future<void> open(
     WidgetTester t, {
     bool ios = true,
+    bool manual = true,
     double scale = 1,
     AppTheme theme = AppTheme.orbit,
   }) async {
@@ -200,10 +211,26 @@ void main() {
     if (ios) {
       expect(find.text('${s.sleep} · ${s.healthWorkouts}'), findsOneWidget);
       await t.choose(_key('settings-health'));
+      if (manual) await t.choose(_key('health-manual'));
     }
   }
 
-  testWidgets('iOS checks availability only and reads the explicit selection', (
+  Future<void> returnToDay(WidgetTester t) async {
+    await t.choose(find.byTooltip(s.back));
+    await t.choose(_key('tab-0'));
+    expect(_key('sleep-health'), findsNothing);
+    expect(_key('sport-health'), findsNothing);
+  }
+
+  Future<void> reopenPreview(WidgetTester t, HealthType type) async {
+    await t.choose(_key('tab-4'));
+    await t.choose(_key('settings-health'));
+    await t.choose(_key('health-manual'));
+    await t.choose(_key('health-${type.name}'));
+    await t.choose(_key('health-read'));
+  }
+
+  testWidgets('iOS checks prior requests and reads the explicit selection', (
     t,
   ) async {
     const manual = {
@@ -212,17 +239,18 @@ void main() {
     };
     store.saveDay(day, (mood: 4, note: 'Manual'), manual);
     await open(t);
-    expect(calls.single.method, 'isAvailable');
+    expect(calls.map((c) => c.method), ['isAvailable', 'requestedTypes']);
     expect(t.widget<FilledButton>(_key('health-read')).onPressed, isNull);
     await t.choose(_key('health-sleep'));
-    expect(calls, hasLength(1));
+    expect(calls, hasLength(2));
     await t.choose(_key('health-read'));
     expect(calls.map((e) => e.method), [
       'isAvailable',
+      'requestedTypes',
       'requestAccess',
       'listenSleep',
     ]);
-    expect(calls[1].arguments, {
+    expect(calls[2].arguments, {
       'types': ['sleep'],
     });
     expect(
@@ -234,13 +262,14 @@ void main() {
     await t.choose(_key('health-workouts'));
     expect(find.text('Example Watch'), findsNothing);
     await t.choose(_key('health-read'));
-    expect(calls[3].arguments, {
+    expect(calls[4].arguments, {
       'types': ['workouts'],
     });
     expect(find.textContaining('40 хв · 7,5 км'), findsOneWidget);
     expect(find.textContaining('7 год 40 хв'), findsOneWidget);
     await t.choose(find.byTooltip(s.back));
     await t.choose(_key('settings-health'));
+    await t.choose(_key('health-manual'));
     expect(find.text('Example Watch'), findsNothing);
     expect(t.widget<FilledButton>(_key('health-read')).onPressed, isNull);
     expect(store.readAreasBetween(day, day)[day], manual);
@@ -314,12 +343,16 @@ void main() {
   ) async {
     final normal = respond;
     respond = (_) async => false;
-    await open(t);
+    await open(t, manual: false);
     expect(find.text(s.healthUnavailable), findsOneWidget);
     expect(_key('health-read'), findsNothing);
     respond = normal;
     await t.choose(find.text(s.retry));
-    expect(calls.map((e) => e.method), ['isAvailable', 'isAvailable']);
+    expect(calls.map((e) => e.method), [
+      'isAvailable',
+      'isAvailable',
+      'requestedTypes',
+    ]);
     expect(_key('health-sleep'), findsOneWidget);
   }, variant: ios);
 
@@ -332,7 +365,7 @@ void main() {
     await t.choose(_key('health-workouts'));
     await t.choose(_key('health-read'));
     expect(find.text(s.healthCancelled), findsOneWidget);
-    expect(calls.length, 2);
+    expect(calls.length, 3);
     respond = normal;
     await t.choose(_key('health-read'));
     expect(find.textContaining('7,5 км'), findsOneWidget);
@@ -357,7 +390,11 @@ void main() {
     await t.pumpAndSettle();
     response.complete();
     await t.pumpAndSettle();
-    expect(calls.map((e) => e.method), ['isAvailable', 'requestAccess']);
+    expect(calls.map((e) => e.method), [
+      'isAvailable',
+      'requestedTypes',
+      'requestAccess',
+    ]);
     expect(t.takeException(), isNull);
   }, variant: ios);
 
@@ -371,6 +408,116 @@ void main() {
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.pumpAndSettle();
   }
+
+  testWidgets(
+    'automatic import fills previous days and refreshes the selected day',
+    (t) async {
+      previousAccess.addAll(['sleep', 'workouts']);
+      final yesterday = DateTime(2026, 12, 28);
+      final previousRun = {
+        ...run,
+        'uuid': 'earlier-run',
+        'startMs': DateTime(2026, 12, 28, 9).millisecondsSinceEpoch,
+        'endMs': DateTime(2026, 12, 28, 9, 45).millisecondsSinceEpoch,
+      };
+      final previousNight = {
+        ...sleep,
+        'uuid': 'earlier-night',
+        'startMs': DateTime(2026, 12, 27, 23).millisecondsSinceEpoch,
+        'endMs': DateTime(2026, 12, 28, 7, 15).millisecondsSinceEpoch,
+      };
+      initial = [previousRun];
+      sleepRows = [previousNight, sleep];
+      await open(t, manual: false, scale: 1.5);
+      expect(sinks, isEmpty);
+      expect(store.healthImportSettings(), isNull);
+      expect(_key('health-read'), findsNothing);
+      await t.choose(_key('health-connect'));
+      expect(store.healthImportSettings(), (
+        profile: 'local',
+        sleep: true,
+        workouts: true,
+      ));
+      expect(sinks.keys, unorderedEquals([historyWorkouts, historySleep]));
+      expect(_key('health-manual'), findsNothing);
+      await returnToDay(t);
+      expect(find.text('${s.healthNight} · 7 год 40 хв'), findsOneWidget);
+      expect(_key('area-sport-health-summary'), findsNothing);
+      await t.choose(_key('day-1'));
+      expect(find.text('${s.healthRunning} · 40 хв'), findsOneWidget);
+      expect(find.text('${s.healthNight} · 8 год 15 хв'), findsOneWidget);
+      expect(find.textContaining('Example Watch'), findsNothing);
+      expect(_key('area-sport-duration'), findsNothing);
+      expect(_key('area-sleep-duration'), findsNothing);
+      update(
+        channel: historyWorkouts,
+        added: [
+          {...previousRun, 'kind': 'swimming', 'activeMs': 1800000},
+        ],
+      );
+      update(channel: historySleep, deleted: ['earlier-night']);
+      await t.pumpAndSettle();
+      expect(find.text('${s.healthSwimming} · 30 хв'), findsOneWidget);
+      expect(find.text('${s.healthRunning} · 40 хв'), findsNothing);
+      expect(_key('area-sleep-duration'), findsOneWidget);
+      expect(_key('area-sleep-health-summary'), findsNothing);
+      expect(store.readAreasBetween(yesterday, day), isEmpty);
+      expect(store.readDrafts(yesterday, day), isEmpty);
+      expect(calls.where((c) => c.method == 'requestAccess'), hasLength(1));
+      expect(calls.where((c) => c.method == 'historySleep'), hasLength(1));
+      expect(calls.where((c) => c.method == 'historyWorkouts'), hasLength(1));
+      expect(t.takeException(), isNull);
+    },
+    variant: ios,
+  );
+
+  testWidgets(
+    'workout import resumes automatically and disconnect keeps manual time',
+    (t) async {
+      const manual = {
+        'sport': AreaEntry(scale: AreaScale.faces, duration: 20, note: 'Keep'),
+      };
+      store.saveDay(day, (mood: 4, note: 'Journal'), manual);
+      await open(t, manual: false);
+      expect(t.widget<FilledButton>(_key('health-connect')).onPressed, isNull);
+      await t.choose(_key('health-workouts'));
+      await t.choose(_key('health-connect'));
+      expect(sinks.keys, [historyWorkouts]);
+      await returnToDay(t);
+      expect(find.text('${s.healthRunning} · 40 хв'), findsOneWidget);
+      expect(find.text('${s.healthTotal} · 1 год'), findsOneWidget);
+      initial = [
+        {...run, 'activeMs': 1200000},
+      ];
+      await backgroundAndResume(t);
+      expect(cancelled, [historyWorkouts]);
+      expect(find.text('${s.healthRunning} · 20 хв'), findsOneWidget);
+      expect(find.text('${s.healthTotal} · 40 хв'), findsOneWidget);
+
+      await t.pumpWidget(const SizedBox.shrink());
+      initial = [];
+      await t.pumpWidget(Denoti(store: store));
+      await t.pumpAndSettle();
+      expect(find.text('${s.healthRunning} · 20 хв'), findsOneWidget);
+      expect(calls.where((c) => c.method == 'historyWorkouts'), hasLength(3));
+      expect(calls.where((c) => c.method == 'requestAccess'), hasLength(1));
+      await t.choose(_key('tab-4'));
+      await t.choose(_key('settings-health'));
+      await t.choose(_key('health-workouts'));
+      await t.choose(_key('health-connect'));
+      await t.choose(find.text(s.cancel));
+      expect(store.healthDays('local', day, day), isNotEmpty);
+      await t.choose(_key('health-connect'));
+      await t.choose(_key('health-auto-confirm'));
+      await returnToDay(t);
+      expect(store.healthDays('local', day, day), isEmpty);
+      expect(_key('area-sport-health-summary'), findsNothing);
+      expect(store.readAreasBetween(day, day)[day], manual);
+      expect(store.readBetween(day, day)[day]?.note, 'Journal');
+      expect(t.takeException(), isNull);
+    },
+    variant: ios,
+  );
 
   testWidgets('setup guides and an unsubmitted selection never start a query', (
     t,
@@ -391,7 +538,7 @@ void main() {
     }
     await t.choose(_key('health-sleep'));
     await backgroundAndResume(t);
-    expect(calls.map((c) => c.method), ['isAvailable']);
+    expect(calls.map((c) => c.method), ['isAvailable', 'requestedTypes']);
     expect(sinks, isEmpty);
     expect(t.takeException(), isNull);
   }, variant: ios);
@@ -430,6 +577,7 @@ void main() {
       await unlock();
       await t.choose(_key('tab-4'));
       await t.choose(_key('settings-health'));
+      await t.choose(_key('health-manual'));
       await t.choose(_key('health-sleep'));
       await t.choose(_key('health-read'));
       expect(find.text('Example Watch'), findsOneWidget);
@@ -464,6 +612,7 @@ void main() {
       expect(cancelled, [nights]);
       expect(calls.map((c) => c.method), [
         'isAvailable',
+        'requestedTypes',
         'requestAccess',
         'listenSleep',
         'listenSleep',
@@ -490,7 +639,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Example Watch'), findsNothing);
     expect(t.widget<FilledButton>(_key('health-read')).onPressed, isNotNull);
-    expect(calls, hasLength(3));
+    expect(calls, hasLength(4));
   }, variant: ios);
 
   testWidgets('workouts change without polling or duplicating walking time', (
@@ -502,7 +651,7 @@ void main() {
     await t.choose(_key('health-read'));
     expect(find.text(s.healthEmpty), findsOneWidget);
     await t.pump(const Duration(minutes: 5));
-    expect(calls, hasLength(3));
+    expect(calls, hasLength(4));
     expect(cancelled, isEmpty);
     final walk = {
       ...source,
@@ -528,7 +677,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text(s.healthEmpty), findsOneWidget);
     expect(find.textContaining(s.healthTotal), findsNothing);
-    expect(calls, hasLength(3));
+    expect(calls, hasLength(4));
     await t.choose(find.byTooltip(s.back));
     expect(cancelled, [workouts]);
     expect(store.readDraft(day), isNull);
@@ -653,8 +802,8 @@ void main() {
       'strava': 'skipped',
     });
     expect(find.text(s.healthWorkoutDuplicate), findsNothing);
-    await t.choose(find.byTooltip(s.back));
-    await t.choose(_key('tab-0'));
+    await returnToDay(t);
+
     void expectDay() {
       expect(find.text('${s.healthFrom} · 1 год'), findsOneWidget);
       expect(find.text('${s.walk} · 20 хв'), findsOneWidget);
@@ -689,11 +838,7 @@ void main() {
           now: day.add(const Duration(hours: 8, minutes: 10)),
         );
       await open(t, scale: 1.5, theme: AppTheme.porcelain);
-      await t.choose(find.byTooltip(s.back));
-      await t.choose(_key('tab-0'));
-      await t.choose(_key('sport-health'));
-      expect(_key('health-date'), findsNothing);
-      expect(_key('health-sleep'), findsNothing);
+      await t.choose(_key('health-workouts'));
       expect(calls.where((c) => c.method == 'requestAccess'), isEmpty);
       await t.choose(_key('health-read'));
       await t.choose(_key('health-add-0'));
@@ -704,18 +849,17 @@ void main() {
       await t.choose(_key('health-confirm-0'));
       expect(decisions, {'a': 'accepted'});
       expect(find.text(s.healthAdded), findsOneWidget);
-      await t.choose(find.byTooltip(s.back));
+      await returnToDay(t);
       expect(find.text('${s.healthFrom} · 40 хв'), findsOneWidget);
       expect(find.text('Разом · 1 год'), findsOneWidget);
       expect(calls.last.arguments['ids'], ['a']);
       expect(store.readAreasBetween(day, day)[day], manual);
       expect(store.workTimer(target)?.accumulated, const Duration(minutes: 10));
       expect(store.readDraft(day), isNull);
-      await t.choose(_key('sport-health'));
-      await t.choose(_key('health-read'));
+      await reopenPreview(t, HealthType.workouts);
       expect(_key('health-add-0'), findsNothing);
       await t.choose(_key('health-undo-0'));
-      await t.choose(find.byTooltip(s.back));
+      await returnToDay(t);
       expect(find.textContaining('Example Watch'), findsNothing);
       expect(decisions, isEmpty);
       expect(store.readAreasBetween(day, day)[day], manual);
@@ -837,8 +981,7 @@ void main() {
       await t.choose(_key('health-confirm-0'));
     }
     expect(decisions, {'a': 'accepted'});
-    await t.choose(find.byTooltip(s.back));
-    await t.choose(_key('tab-0'));
+    await returnToDay(t);
     expect(find.textContaining('Example Watch'), findsOneWidget);
   }
 
@@ -874,7 +1017,8 @@ void main() {
       final normal = respond;
       respond = (call) async =>
           call.method == 'isAvailable' ? false : normal(call);
-      await t.choose(_key('sport-health'));
+      await t.choose(_key('tab-4'));
+      await t.choose(_key('settings-health'));
       expect(find.text(s.healthUnavailable), findsOneWidget);
       await t.choose(_key('health-clear-day'));
       await t.choose(find.text(s.cancel));
@@ -892,7 +1036,7 @@ void main() {
             .arguments['day'],
         '2026-12-29',
       );
-      await t.choose(find.byTooltip(s.back));
+      await returnToDay(t);
       expect(find.textContaining('Example Watch'), findsNothing);
       expect(find.text(s.healthMissing), findsNothing);
       expect(store.readDraft(day), isNull);
@@ -967,12 +1111,9 @@ void main() {
 
   Future<void> openSleep(WidgetTester t) async {
     store.restoreArea('sleep');
-    await open(t, ios: false);
-    await t.choose(_key('tab-0'));
-    await t.choose(_key('sleep-health'));
-    expect(_key('health-date'), findsNothing);
-    expect(_key('health-workouts'), findsNothing);
-    expect(calls.map((c) => c.method), ['isAvailable']);
+    await open(t);
+    await t.choose(_key('health-sleep'));
+    expect(calls.map((c) => c.method), ['isAvailable', 'requestedTypes']);
     await t.choose(_key('health-read'));
     expect(calls.firstWhere((c) => c.method == 'requestAccess').arguments, {
       'types': ['sleep'],
@@ -1029,7 +1170,7 @@ void main() {
       });
       await t.choose(find.widgetWithText(ChoiceChip, s.healthAllSources));
       expect(_key('health-sleep-skipped'), findsOneWidget);
-      await t.choose(find.byTooltip(s.back));
+      await returnToDay(t);
       expect(find.textContaining('7 год 40 хв'), findsOneWidget);
       expect(find.text(s.healthSleepStages), findsNothing);
       expect(find.text('Polar Flow'), findsNothing);
@@ -1083,8 +1224,7 @@ void main() {
       await t.choose(_key('health-read'));
       await t.choose(_key('health-sleep-add-0'));
       await t.choose(_key('health-add-0'));
-      await t.choose(find.byTooltip(s.back));
-      await t.choose(_key('tab-0'));
+      await returnToDay(t);
       expect(cancelled, unorderedEquals([workouts, nights]));
       expect(find.text('${s.healthNight} · 7 год 40 хв'), findsOneWidget);
       expect(find.text('${s.healthFrom} · 40 хв'), findsOneWidget);
@@ -1160,8 +1300,7 @@ void main() {
       expect(sleepDecisions[dateKey], {'a': 'night'});
       await t.choose(_key('health-sleep-add-1'));
       expect(sleepDecisions[dateKey], {'a': 'night', 'nap': 'nap'});
-      await t.choose(find.byTooltip(s.back));
-      await t.choose(_key('tab-0'));
+      await returnToDay(t);
       expect(find.text('${s.healthNight} · 7 год 40 хв'), findsOneWidget);
       expect(find.text('${s.healthNap} · 25 хв'), findsOneWidget);
       expect(find.text('${s.healthTotal} · 8 год 5 хв'), findsOneWidget);
@@ -1205,7 +1344,7 @@ void main() {
       'a': 'skipped',
       'nap': 'nap',
     });
-    await t.choose(find.byTooltip(s.back));
+    await returnToDay(t);
     expect(find.text('${s.healthNight} · 7 год 30 хв'), findsOneWidget);
     expect(find.text('${s.healthTotal} · 7 год 55 хв'), findsOneWidget);
     expect(find.text('Other device'), findsOneWidget);
@@ -1230,12 +1369,11 @@ void main() {
       expect(sleepDecisions, isEmpty);
       await t.choose(_key('health-sleep-confirm-0'));
       await t.choose(_key('health-sleep-kind-0'));
-      await t.choose(find.byTooltip(s.back));
+      await returnToDay(t);
       expect(find.text('${s.healthNap} · 7 год 40 хв'), findsOneWidget);
       expect(find.textContaining('13 год 40 хв'), findsNothing);
       expect(store.readAreasBetween(day, day)[day], manual);
-      await t.choose(_key('sleep-health'));
-      await t.choose(_key('health-read'));
+      await reopenPreview(t, HealthType.sleep);
       expect(_key('health-sleep-add-0'), findsNothing);
       expect(find.text(s.healthNap), findsOneWidget);
       await t.choose(_key('health-sleep-undo-0'));
@@ -1279,7 +1417,7 @@ void main() {
     (t) async {
       await openSleep(t);
       await t.choose(_key('health-sleep-add-0'));
-      await t.choose(find.byTooltip(s.back));
+      await returnToDay(t);
       expect(find.text('${s.healthNight} · 7 год 40 хв'), findsOneWidget);
       sleepRows = [];
       await backgroundAndResume(t);
@@ -1287,10 +1425,15 @@ void main() {
       expect(find.textContaining('7 год 40 хв'), findsNothing);
       expect(sleepDecisions[dateKey], {'a': 'night'});
       expect(calls.where((c) => c.method == 'requestAccess'), hasLength(1));
-      await t.choose(_key('sleep-health'));
-      await t.choose(_key('health-clear-day'));
+      final normal = respond;
+      respond = (call) async =>
+          call.method == 'isAvailable' ? false : normal(call);
+      await t.choose(_key('tab-4'));
+      await t.choose(_key('settings-health'));
+      await t.choose(_key('health-clear-sleep-day'));
       await t.choose(_key('health-clear-confirm'));
       expect(sleepDecisions[dateKey], isEmpty);
+      expect(calls.where((c) => c.method == 'requestAccess'), hasLength(1));
       expect(
         calls.where(
           (c) =>
@@ -1377,6 +1520,7 @@ void main() {
     expect(cancelled, [workouts]);
     expect(calls.map((c) => c.method), [
       'isAvailable',
+      'requestedTypes',
       'requestAccess',
       'listen',
       'listen',
@@ -1435,7 +1579,7 @@ void main() {
       await t.tap(find.text(s.done).last);
       await t.pumpAndSettle();
       expect(find.textContaining('7,5 км'), findsNothing);
-      expect(calls, hasLength(3));
+      expect(calls, hasLength(4));
       expect(cancelled, [workouts]);
       await t.choose(_key('health-read'));
       expect(

@@ -11,6 +11,7 @@ import 'package:cryptography/cryptography.dart' show Sha256;
 import 'package:listen/listen.dart' show ValueListenable, ValueNotifier;
 import 'package:sqlite3/sqlite3.dart';
 
+import '../health/health_summary.dart';
 import '../sync/change.dart';
 import '../sync/journal_record.dart';
 import '../sync/relay_client.dart';
@@ -46,6 +47,7 @@ part 'sync_area_entries.dart';
 part 'sync_area_layout.dart';
 part 'sync_exchange_data.dart';
 part 'sync_goals.dart';
+part 'sync_health_days.dart';
 part 'sync_notes.dart';
 part 'sync_note_folders.dart';
 part 'sync_plans.dart';
@@ -126,6 +128,7 @@ class JournalStore {
   final _noteTasksRevision = ValueNotifier<int>(0);
   final _preferencesRevision = ValueNotifier<int>(0);
   final _workRevision = ValueNotifier<int>(0);
+  final _healthRevision = ValueNotifier<int>(0);
 
   ValueListenable<int> get noteSourcesRevision => _noteSourcesRevision;
   ValueListenable<int> get noteDaysRevision => _noteDaysRevision;
@@ -133,6 +136,7 @@ class JournalStore {
   ValueListenable<int> get noteTasksRevision => _noteTasksRevision;
   ValueListenable<int> get preferencesRevision => _preferencesRevision;
   ValueListenable<int> get workRevision => _workRevision;
+  ValueListenable<int> get healthChanges => _healthRevision;
 
   static JournalStore open(Directory directory) {
     directory.createSync(recursive: true);
@@ -166,6 +170,7 @@ class JournalStore {
   void journalRestored() {
     _alarmRevision++;
     _preferencesRevision.value++;
+    _healthRevision.value++;
   }
 
   static JournalStore _initialize(Database db, Directory? directory) {
@@ -361,6 +366,7 @@ class JournalStore {
     _noteTasksRevision.dispose();
     _preferencesRevision.dispose();
     _workRevision.dispose();
+    _healthRevision.dispose();
     _db.close();
   }
 

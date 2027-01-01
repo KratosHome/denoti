@@ -52,6 +52,7 @@ class _Service {
           String? holidayPreferences,
           String? statsPreferences,
           String? screenTime,
+          String? healthDays,
           String? noteFolders,
           String? noteSort,
           String? noteFolderColors,
@@ -78,6 +79,7 @@ class _Service {
       holidayPreferences: request.headers.value('X-Denoti-Holiday-Preferences'),
       statsPreferences: request.headers.value('X-Denoti-Stats-Preferences'),
       screenTime: request.headers.value('X-Denoti-Screen-Time'),
+      healthDays: request.headers.value('X-Denoti-Health-Days'),
       noteFolders: request.headers.value('X-Denoti-Note-Folders'),
       noteSort: request.headers.value('X-Denoti-Note-Sort'),
       noteFolderColors: request.headers.value('X-Denoti-Note-Folder-Colors'),
@@ -276,6 +278,7 @@ void main() {
     expect(peer.relationships, isFalse);
     expect(peer.preferences, isFalse);
     expect(peer.screenTime, isFalse);
+    expect(peer.healthDays, isFalse);
     expect(peer.holidayPreferences, isFalse);
     expect(peer.noteFolders, isFalse);
     expect(peer.noteSort, isFalse);
@@ -299,6 +302,8 @@ void main() {
     expect(s.calls.first.holidayPreferences, 'v1');
     expect(s.calls.first.statsPreferences, 'v1');
     expect(s.calls.first.screenTime, 'v1');
+    expect(s.calls.first.healthDays, 'v1');
+    expect(s.calls.skip(1).map((c) => c.healthDays), everyElement(isNull));
     expect(s.calls.skip(1).map((c) => c.screenTime), everyElement(isNull));
     expect(s.calls.first.noteFolders, 'v1');
     expect(s.calls.skip(1).map((c) => c.noteFolders), everyElement(isNull));
@@ -590,6 +595,34 @@ void main() {
       {..._device, 'screenTime': true},
       for (final value in [1, null, 'true']) {...peer, 'screenTime': value},
       {...peer, 'screenTime': true, 'seconds': 123},
+    ]) {
+      s.response = {
+        'devices': [invalid],
+      };
+      await expectLater(s.api.devices(_token), throwsA(AuthFailure.invalid));
+    }
+  });
+
+  _httpTest('Health summaries require a trusted area entries peer', (s) async {
+    final peer = {..._device, 'trusted': true, 'areaEntries': true};
+    for (final support in [true, false, null]) {
+      s.response = {
+        'devices': [
+          {...peer, 'healthDays': ?support},
+        ],
+      };
+      final device = (await s.api.devices(_token)).single;
+      expect(device.healthDays, support == true);
+      expect(s.calls.last.areaEntries, 'v1');
+      expect(s.calls.last.healthDays, 'v1');
+      expect(s.calls.last.body, isNull);
+    }
+    for (final invalid in [
+      {..._device, 'areaEntries': true, 'healthDays': true},
+      {..._device, 'trusted': true, 'healthDays': false},
+      {...peer, 'areaEntries': false, 'healthDays': true},
+      for (final value in [1, null, 'true']) {...peer, 'healthDays': value},
+      {...peer, 'healthDays': true, 'sleep': 420},
     ]) {
       s.response = {
         'devices': [invalid],

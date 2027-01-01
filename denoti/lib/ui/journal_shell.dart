@@ -12,6 +12,8 @@ import '../data/journal_store.dart';
 import '../day_page.dart';
 import '../health/health_access.dart' show HealthType;
 import '../health/health_journals.dart';
+import '../health/health_importer.dart';
+import '../health/health_summary.dart';
 import '../l10n/generated/strings.dart';
 import '../welcome_page.dart';
 import 'account_page.dart';
@@ -71,10 +73,38 @@ class _JournalShellState extends State<JournalShell>
   Timer? _alarmRetry;
   int _alarmRetrySeconds = 5;
   Timer? _incoming;
+  Timer? _incomingHealthRetry;
   Timer? _ruleTimer;
   int _ruleRevision = 0;
   bool _applyingRules = false;
   final _screenPublisher = ScreenTimePublisher();
+  late final _healthImporter = HealthImporter(widget.store);
+  bool get _isPhone =>
+      hasAppleServices && defaultTargetPlatform == TargetPlatform.iOS;
+  String? _healthProfile;
+
+  void _attachHealth() {
+    final account = _account;
+    final profile = _blocked || account == null
+        ? null
+        : healthJournalsFor(widget.store, account)?.profile;
+    if (_healthProfile != profile) {
+      _healthProfile = profile;
+      _healthChanged();
+    }
+    _healthImporter.attach(_isPhone && _canRun ? profile : null);
+  }
+
+  bool _refreshScheduled = false;
+  void _healthChanged() {
+    if (!mounted || _refreshScheduled) return;
+    _refreshScheduled = true;
+    scheduleMicrotask(() {
+      _refreshScheduled = false;
+      if (mounted) setState(() => revision++);
+    });
+  }
+
   MacUsageTimers? _usageTimers;
   DesktopUsage? _desktopUsage;
   bool? _canDeliver;
@@ -127,6 +157,7 @@ class _JournalShellState extends State<JournalShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.store.healthChanges.addListener(_healthChanged);
     unawaited(_startDelivery());
     syncEditors(widget.store).addListener(_checkDelivery);
     _updateDay();
@@ -170,6 +201,8 @@ class _JournalShellState extends State<JournalShell>
     _account?.syncChanges.removeListener(_accountChanged);
     _ruleTimer?.cancel();
     _screenPublisher.dispose();
+    widget.store.healthChanges.removeListener(_healthChanged);
+    _healthImporter.dispose();
     _usageTimers?.dispose();
     _desktopUsage?.dispose();
     timerActivityFor(widget.store).detach();
@@ -182,6 +215,7 @@ class _JournalShellState extends State<JournalShell>
     alertsFor(widget.store).state.removeListener(_alertStateChanged);
     alarmsFor(widget.store).state.removeListener(_alarmStateChanged);
     _incoming?.cancel();
+    _incomingHealthRetry?.cancel();
     _protection?.removeListener(_checkDelivery);
     syncEditors(widget.store).removeListener(_checkDelivery);
     _account?.dispose();
@@ -235,7 +269,10 @@ class _JournalShellState extends State<JournalShell>
     if (!_firstFrameDone || (_account == null && _blocked)) return;
     final allowed =
         _canRun && !_blocked && syncEditors(widget.store).value == 0;
-    if (_canDeliver == allowed) return;
+    if (_canDeliver == allowed) {
+      _attachHealth();
+      return;
+    }
     _canDeliver = allowed;
     final firstAccount = _account == null;
     final account = _account ??= _createAccount();
@@ -246,6 +283,7 @@ class _JournalShellState extends State<JournalShell>
       account.pause();
     }
     _attachPublisher();
+    _attachHealth();
     if (firstAccount &&
         hasAppleServices &&
         defaultTargetPlatform == TargetPlatform.iOS) {
@@ -260,6 +298,7 @@ class _JournalShellState extends State<JournalShell>
 
   void _accountChanged() {
     _attachPublisher();
+    _attachHealth();
     if (mounted &&
         (tab == _Tab.apps || tab == _Tab.plans || tab == _Tab.stats)) {
       setState(() {});
@@ -605,6 +644,29 @@ class _JournalShellState extends State<JournalShell>
     // once here and leave the journal in place behind a sheet or editor.
     final current = ModalRoute.isCurrentOf(context) ?? true;
     final keyboard = current && MediaQuery.viewInsetsOf(context).bottom > 0;
+    HealthDaySummary? summary;
+    var legacy = false;
+    final profile = _healthProfile;
+    if (!_blocked && profile != null && tab == _Tab.day) {
+      try {
+        store.withoutBusyWait(() {
+          summary = store.healthDays(profile, selected, selected)[selected];
+          if (_isPhone) {
+            final config = store.healthImportSettings();
+            legacy =
+                config == null ||
+                config.profile != profile ||
+                (!config.sleep && !config.workouts);
+          }
+        });
+      } on Object catch (error) {
+        if (!JournalStore.isBusy(error)) rethrow;
+        _incomingHealthRetry ??= Timer(const Duration(milliseconds: 100), () {
+          _incomingHealthRetry = null;
+          _healthChanged();
+        });
+      }
+    }
     return Scaffold(
       resizeToAvoidBottomInset: current,
       body: Stack(
@@ -617,13 +679,9 @@ class _JournalShellState extends State<JournalShell>
                 children: [
                   DayPage(
                     store: store,
+                    healthSummary: summary,
                     healthRecords:
-                        tab == _Tab.day &&
-                            current &&
-                            !_blocked &&
-                            account != null &&
-                            hasAppleServices &&
-                            defaultTargetPlatform == TargetPlatform.iOS
+                        legacy && current && account != null && summary == null
                         ? (area, readEntry) => HealthDay(
                             key: ValueKey((store, selected, area)),
                             type: area == 'sleep'
@@ -633,7 +691,6 @@ class _JournalShellState extends State<JournalShell>
                             store: store,
                             account: account,
                             readEntry: readEntry,
-                            onAreasChanged: _areasChanged,
                           )
                         : null,
                     active: tab == _Tab.day,
@@ -678,11 +735,7 @@ class _JournalShellState extends State<JournalShell>
                   if (_visited.contains(_Tab.stats))
                     StatsPage(
                       active: tab == _Tab.stats,
-                      health:
-                          hasAppleServices &&
-                              defaultTargetPlatform == TargetPlatform.iOS
-                          ? _statsJournals
-                          : null,
+                      health: _statsJournals,
                       showCalendar: showCalendar,
                       onViewChanged: (calendar) =>
                           setState(() => showCalendar = calendar),
@@ -710,6 +763,7 @@ class _JournalShellState extends State<JournalShell>
                     const SizedBox.shrink(),
                   if (tab == _Tab.settings && account != null)
                     SettingsPage(
+                      healthImporter: _healthImporter,
                       account: account,
                       store: store,
                       onAreasChanged: _areasChanged,

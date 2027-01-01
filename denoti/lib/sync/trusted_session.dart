@@ -101,6 +101,9 @@ class TrustedSession {
       _readyQueue?.approved[peer]?.statsPreferences == true;
   bool supportsScreenTime(String peer) =>
       _readyQueue?.approved[peer]?.screenTime == true;
+  bool supportsHealthDays(String peer) =>
+      supportsAreaEntries(peer) &&
+      _readyQueue?.approved[peer]?.healthDays == true;
   String? categoriesFor(String peer) => _readyQueue?.categories[peer];
 
   void setCategories(String token) {
@@ -237,6 +240,7 @@ class TrustedSession {
                 if (peer.holidayPreferences) 'holidayPreferences': true,
                 if (peer.statsPreferences) 'statsPreferences': true,
                 if (peer.screenTime) 'screenTime': true,
+                if (peer.healthDays) 'healthDays': true,
                 if (peer.noteFolders) 'noteFolders': true,
                 if (peer.noteSort) 'noteSort': true,
                 if (peer.noteFolderColors) 'noteFolderColors': true,
@@ -325,6 +329,7 @@ class TrustedSession {
             holidayPreferences: entry['holidayPreferences'] as bool? ?? false,
             statsPreferences: entry['statsPreferences'] as bool? ?? false,
             screenTime: entry['screenTime'] as bool? ?? false,
+            healthDays: entry['healthDays'] as bool? ?? false,
             noteFolders: entry['noteFolders'] as bool? ?? false,
             noteSort: entry['noteSort'] as bool? ?? false,
             noteFolderColors: entry['noteFolderColors'] as bool? ?? false,
@@ -680,6 +685,7 @@ class TrustedSession {
               previous[d.id]?.holidayPreferences == d.holidayPreferences &&
               previous[d.id]?.statsPreferences == d.statsPreferences &&
               previous[d.id]?.screenTime == d.screenTime &&
+              previous[d.id]?.healthDays == d.healthDays &&
               previous[d.id]?.noteFolders == d.noteFolders &&
               previous[d.id]?.noteSort == d.noteSort &&
               previous[d.id]?.noteFolderColors == d.noteFolderColors &&

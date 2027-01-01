@@ -72,6 +72,8 @@ extension JournalExchange on JournalStore {
     bool Function(String peer)? supportsHolidayPreferences,
     bool Function(String peer)? supportsStatsPreferences,
     bool Function(String peer)? supportsScreenTime,
+    bool Function(String peer)? supportsHealthDays,
+    Uri? origin,
     bool Function(String peer)? supportsNoteFolders,
     bool Function(String peer)? supportsNoteSort,
     bool Function(String peer)? supportsNoteFolderColors,
@@ -94,6 +96,8 @@ extension JournalExchange on JournalStore {
     supportsHolidayPreferences,
     supportsStatsPreferences,
     supportsScreenTime,
+    supportsHealthDays,
+    origin == null ? profileId : '$origin/$profileId',
     supportsNoteFolders,
     supportsNoteSort,
     supportsNoteFolderColors,
@@ -122,6 +126,8 @@ class JournalSync {
     this._holidayPreferenceSupport,
     this._statsPreferenceSupport,
     this._screenTimeSupport,
+    this._healthSupport,
+    this._healthProfile,
     this._noteFolderSupport,
     this._noteSortSupport,
     this._noteFolderColorSupport,
@@ -213,6 +219,8 @@ class JournalSync {
   final bool Function(String peer)? _holidayPreferenceSupport;
   final bool Function(String peer)? _statsPreferenceSupport;
   final bool Function(String peer)? _screenTimeSupport;
+  final bool Function(String peer)? _healthSupport;
+  final String _healthProfile;
   final bool Function(String peer)? _noteFolderSupport;
   final bool Function(String peer)? _noteSortSupport;
   final bool Function(String peer)? _noteFolderColorSupport;

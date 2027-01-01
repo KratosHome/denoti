@@ -3888,6 +3888,17 @@ class StringsKo extends Strings {
   String get healthIntegrations => '연동';
 
   @override
+  String get healthAutoImport => '일기에 자동으로 추가';
+
+  @override
+  String get healthAutoHint =>
+      '이전 날짜를 포함해 수면 시간과 운동 종류별 시간이 자동으로 업데이트됩니다. 동기화가 켜져 있으면 이 합계가 신뢰하는 기기로 전송됩니다.';
+
+  @override
+  String get healthAutoRemove =>
+      '해제한 카테고리의 자동 집계 결과를 일기와 동기화된 기기에서 삭제할까요? 직접 입력한 기록은 유지됩니다.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

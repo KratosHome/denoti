@@ -1,5 +1,7 @@
 import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/health/health_access.dart';
+import 'package:denoti/health/health_summary.dart';
+import 'package:denoti/health/workout_import.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/journal_clock.dart';
 import 'package:denoti/ui/stats_ai.dart';
@@ -174,6 +176,47 @@ void main() {
     await t.choose('tab-3');
     await t.choose('stats-overview');
   }
+
+  testWidgets(
+    'Mac refreshes synced cards and an open report without reading HealthKit',
+    (t) async {
+      void receive(int minutes) => store.updateHealthDays(
+        'local',
+        day,
+        day,
+        {
+          day: HealthDaySummary(
+            night: const Duration(hours: 7, minutes: 40),
+            workouts: {WorkoutKind.running: Duration(minutes: minutes)},
+          ),
+        },
+        sleep: true,
+        workouts: true,
+      );
+      await open(t);
+      receive(40);
+      await t.pumpAndSettle();
+      _duration('weekly-area-sport', '40 хв');
+      _duration('weekly-area-sleep', '7 год 40 хв');
+      await t.choose('weekly-area-sport');
+      await t.choose('report-day-$date');
+      _duration('archive-area-sport', '40 хв');
+      receive(35);
+      await t.pumpAndSettle();
+      _duration('archive-area-sport', '35 хв');
+      await t.choose('archive-close');
+      await t.choose('report-back');
+      await t.choose('tab-0');
+      expect(find.text('Біг · 35 хв'), findsOneWidget);
+      expect(find.text('Нічний сон · 7 год 40 хв'), findsOneWidget);
+      expect(_key('sport-health'), findsNothing);
+      expect(_key('sleep-health'), findsNothing);
+      expect(calls, isEmpty);
+      expect(watches, isEmpty);
+      expect(store.readAreasBetween(day, day), isEmpty);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 
   testWidgets(
     'confirmed days appear in empty history without requesting or saving data',

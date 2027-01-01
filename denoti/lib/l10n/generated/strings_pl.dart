@@ -4054,6 +4054,17 @@ class StringsPl extends Strings {
   String get healthIntegrations => 'Integracje';
 
   @override
+  String get healthAutoImport => 'Automatycznie dodawaj do dziennika';
+
+  @override
+  String get healthAutoHint =>
+      'Czas snu i czas treningu według rodzaju aktywności będą aktualizowane automatycznie, także za poprzednie dni. Przy włączonej synchronizacji podsumowania trafią na Twoje zaufane urządzenia.';
+
+  @override
+  String get healthAutoRemove =>
+      'Usunąć automatyczne podsumowania wyłączonych kategorii z dziennika i zsynchronizowanych urządzeń? Ręczne wpisy zostaną zachowane.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

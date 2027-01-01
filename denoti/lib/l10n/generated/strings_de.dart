@@ -4085,6 +4085,17 @@ class StringsDe extends Strings {
   String get healthIntegrations => 'Integrationen';
 
   @override
+  String get healthAutoImport => 'Automatisch ins Tagebuch eintragen';
+
+  @override
+  String get healthAutoHint =>
+      'Schlafdauer und Trainingszeit je Sportart werden auch für frühere Tage automatisch aktualisiert. Bei aktivierter Synchronisierung werden diese Summen an deine vertrauenswürdigen Geräte übertragen.';
+
+  @override
+  String get healthAutoRemove =>
+      'Automatische Summen für deaktivierte Kategorien aus dem Tagebuch und von synchronisierten Geräten entfernen? Manuelle Einträge bleiben erhalten.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

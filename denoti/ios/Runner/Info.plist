@@ -72,7 +72,7 @@
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Denoti reads the sleep or workout data you select for daily previews. Confirmed entries count toward statistics only on this iPhone.</string>
+	<string>Denoti automatically adds sleep duration and workout time by activity type to your journal. When sync is on, these totals are available on your trusted devices.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Record a voice note to attach to your day. Audio sync requires separate consent.</string>
 	<key>NSFaceIDUsageDescription</key>

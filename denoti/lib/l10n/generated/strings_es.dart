@@ -4080,6 +4080,17 @@ class StringsEs extends Strings {
   String get healthIntegrations => 'Integraciones';
 
   @override
+  String get healthAutoImport => 'Añadir al diario automáticamente';
+
+  @override
+  String get healthAutoHint =>
+      'La duración del sueño y el tiempo de entrenamiento por actividad se actualizarán automáticamente, incluso para días anteriores. Si activas la sincronización, se enviarán estos totales a tus dispositivos de confianza.';
+
+  @override
+  String get healthAutoRemove =>
+      '¿Eliminar del diario y de los dispositivos sincronizados los totales automáticos de las categorías desactivadas? Se conservarán las entradas manuales.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

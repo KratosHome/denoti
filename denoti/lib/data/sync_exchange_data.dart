@@ -33,6 +33,7 @@ const _watchedTables = {
   'noteFolderColor': ['note_folder_colors'],
   'holidayPreference': ['holiday_appearance'],
   'statsPreference': ['stats_layout'],
+  'healthDay': ['health_days'],
 };
 int _bit(String kind) => 1 << _watchedTables.keys.toList().indexOf(kind);
 const _chunkSize = 60 * 1024;
@@ -59,7 +60,8 @@ enum _PeerFeature {
   statsPreferences('stats_preference', {'statsPreference'}),
   noteFolders('folder', {'noteFolder', 'noteFiling'}),
   noteSort('noteSort', {'noteSort'}),
-  noteFolderColors('folderColor', {'noteFolderColor'});
+  noteFolderColors('folderColor', {'noteFolderColor'}),
+  health('health', {'healthDay'});
 
   const _PeerFeature(this.table, this.kinds);
   final String table;
@@ -71,6 +73,8 @@ enum _PeerFeature {
   bool supported(JournalSync sync, String peer) => switch (this) {
     rules => sync._supportsAppRules(peer),
     areas => sync._areaSupport?.call(peer) ?? false,
+    health =>
+      areas.supported(sync, peer) && sync._healthSupport?.call(peer) == true,
     goals =>
       sync._areaSupport?.call(peer) == true &&
           sync._goalSupport?.call(peer) == true,
@@ -230,6 +234,7 @@ class _ExchangeData {
     db.execute(_categorySettings);
     db.execute(_categorySchema);
     db.execute(_screenSchema);
+    db.execute(_healthSchema);
     db.execute(_attachmentSyncSchema);
     db.execute(_appearanceSchema);
     db.execute(_holidayAppearanceSchema);
@@ -789,6 +794,7 @@ class _ExchangeData {
         'preference' => readPreferences(previous),
         'holidayPreference' => readHolidayPreferences(),
         'statsPreference' => readStatsPreferences(),
+        'healthDay' => readHealthDays(),
         'noteFolder' => readNoteFolders(),
         'noteFiling' => readNoteFilings(),
         'noteSort' => readNoteSorts(),
@@ -881,6 +887,11 @@ class _ExchangeData {
           if (old?.values['media'] == null) continue;
           patch['media'] = null;
         }
+        if (kind == 'healthDay' && removed) {
+          // Tombstones must not carry an earlier day's measurements.
+          patch['summary'] = null;
+          old!.values['summary'] = null;
+        }
         if (inheritedAlertSlot(kind, old, patch) case final slot?) {
           inheritedAlerts.add(slot);
         }
@@ -918,6 +929,7 @@ class _ExchangeData {
             kind == 'goalVersion' ||
             kind == 'goalReward' ||
             kind == 'counterSettings' ||
+            kind == 'healthDay' ||
             kind == 'attachment' ||
             SyncCategory.preferences.kinds.contains(kind) ||
             _folderDependent(kind) ||
@@ -1548,6 +1560,7 @@ class _ExchangeData {
     final digest = journalDigest(bytes);
     var applied = false;
     var preference = false;
+    var health = false;
     var reply = false;
     owner._commit(() {
       if (!_consented()) throw StateError('Sync disabled');
@@ -1585,7 +1598,11 @@ class _ExchangeData {
           incoming = unpackAttachment(incoming, files);
         }
         _capture();
-        if (incoming.kind == 'areaEntry' || incoming.kind == 'areaFields') {
+        if (incoming.kind == 'healthDay') {
+          if (!_PeerFeature.health.supported(owner, peer)) throw _badSnapshot;
+          validateHealthDay(incoming);
+        } else if (incoming.kind == 'areaEntry' ||
+            incoming.kind == 'areaFields') {
           validateAreaChange(incoming);
         } else if (incoming.kind == 'areaOrder' ||
             incoming.kind == 'areaClosure') {
@@ -1647,6 +1664,7 @@ class _ExchangeData {
         if (old == null || old.record.encode() != result) {
           _apply(merged, old, except: peer, files: files);
           preference = SyncCategory.preferences.kinds.contains(incoming.kind);
+          health = incoming.kind == 'healthDay';
           owner._outbox.recordExchange();
           applied = true;
         }
@@ -1660,6 +1678,7 @@ class _ExchangeData {
     });
     if (applied) {
       if (preference) store._preferencesRevision.value++;
+      if (health) store._healthRevision.value++;
       _notify();
     } else if (reply) {
       owner._revision.value++;
@@ -1701,6 +1720,18 @@ class _ExchangeData {
       state = state.edit(deviceId, {'award': first}, resolving: true);
       except = null;
     }
+    if (kind == 'healthDay' && state.conflicts.isNotEmpty) {
+      // Multiple phones can observe the same day. A summary is a replacement,
+      // never a delta. The latest timed revision wins on every replica.
+      final latest = state.heads['summary']!.last.value;
+      state = state.edit(
+        deviceId,
+        {'summary': latest},
+        resolving: true,
+        deleted: latest == null,
+      );
+      except = null;
+    }
     final joinedPlan = kind == 'plan' ? mergedPlanDays(state) : null;
     if (joinedPlan != null) state = joinedPlan;
     if (kind == 'plan' && old != null) rememberPlanBase(old.record, state);
@@ -1718,6 +1749,7 @@ class _ExchangeData {
       'areaFields' => areaFieldsKey(values),
       'areaOrder' => _areaOrderKey,
       'areaEntry' => areaEntryKey(values),
+      'healthDay' => healthKey(values),
       'areaClosure' => areaClosureKey(values),
       'area' => values['builtin'],
       'timer' => timerKey(values),
@@ -1796,6 +1828,7 @@ class _ExchangeData {
       'areaFields' => applyAreaFields(key, values, removed),
       'areaOrder' => applyAreaOrder(values),
       'areaEntry' => applyAreaEntry(key, values, removed),
+      'healthDay' => applyHealthDay(values, removed),
       'areaClosure' => applyAreaClosure(values, removed),
       'goal' => applyGoal(key, values),
       'goalVersion' => applyGoalVersion(

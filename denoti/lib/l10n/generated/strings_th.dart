@@ -4005,6 +4005,17 @@ class StringsTh extends Strings {
   String get healthIntegrations => 'การเชื่อมต่อ';
 
   @override
+  String get healthAutoImport => 'เพิ่มลงในบันทึกโดยอัตโนมัติ';
+
+  @override
+  String get healthAutoHint =>
+      'ระยะเวลานอนหลับและเวลาออกกำลังกายแยกตามประเภทจะอัปเดตโดยอัตโนมัติ รวมถึงข้อมูลของวันก่อนหน้า เมื่อเปิดการซิงค์ ระบบจะส่งยอดรวมเหล่านี้ไปยังอุปกรณ์ที่เชื่อถือได้ของคุณ';
+
+  @override
+  String get healthAutoRemove =>
+      'ลบยอดรวมอัตโนมัติของหมวดหมู่ที่ปิดออกจากบันทึกและอุปกรณ์ที่ซิงค์ไว้หรือไม่ รายการที่กรอกเองจะยังคงอยู่';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

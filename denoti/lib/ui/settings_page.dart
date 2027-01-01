@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_store.dart';
 import '../health/health_access.dart';
 import '../health/health_journals.dart';
+import '../health/health_importer.dart';
+import 'health_labels.dart';
 import '../health/sleep_import.dart';
 import '../health/sleep_journal.dart';
 import '../health/workout_import.dart';
@@ -55,9 +57,11 @@ class SettingsPage extends StatefulWidget {
     required this.onReminders,
     required this.onGoals,
     required this.onDay,
+    required this.healthImporter,
   });
 
   final JournalStore store;
+  final HealthImporter healthImporter;
   final AccountSession account;
   final VoidCallback onAreasChanged, onReminders, onDay, onGoals;
 
@@ -333,6 +337,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           widget.store,
                           widget.account,
                           widget.onAreasChanged,
+                          widget.healthImporter,
                         ),
                       ),
                     ],

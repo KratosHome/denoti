@@ -3999,6 +3999,17 @@ class StringsAr extends Strings {
   String get healthIntegrations => 'عمليات التكامل';
 
   @override
+  String get healthAutoImport => 'الإضافة تلقائيًا إلى اليوميات';
+
+  @override
+  String get healthAutoHint =>
+      'تُحدَّث مدة النوم ومدة التمارين حسب نوع النشاط تلقائيًا، بما في ذلك الأيام السابقة. عند تفعيل المزامنة، تُرسَل هذه الإجماليات إلى أجهزتك الموثوقة.';
+
+  @override
+  String get healthAutoRemove =>
+      'هل تريد حذف الإجماليات التلقائية للفئات التي أوقفتها من اليوميات والأجهزة المتزامنة؟ ستبقى الإدخالات اليدوية.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

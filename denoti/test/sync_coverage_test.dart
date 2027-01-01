@@ -102,7 +102,9 @@ void main() {
     final fieldCount = journalFields.values.expand((fields) => fields).length;
     expect(
       summary,
-      contains('визначає ${journalFields.length} типів і $fieldCount '),
+      contains(
+        RegExp('визначає ${journalFields.length} тип(?:и|ів)? і $fieldCount '),
+      ),
     );
     expect(inventory.keys, unorderedEquals(journalFields.keys));
     for (final entry in journalFields.entries) {

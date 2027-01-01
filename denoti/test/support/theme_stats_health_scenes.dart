@@ -38,6 +38,7 @@ Future<void> captureStatsHealthScenes(
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(HealthAccess.channel, (call) async {
+    if (call.method == 'requestedTypes') return <String>[];
     expect(call.method, 'isAvailable');
     return true;
   });
@@ -46,6 +47,7 @@ Future<void> captureStatsHealthScenes(
   );
   await t.openScene('tab-4');
   await t.openScene('settings-health');
+  await t.openScene('health-manual');
   await t.openScene('health-date');
   await capture('health-date', 'choose');
   await t.closeScene();
@@ -58,8 +60,6 @@ Future<void> captureStatsHealthScenes(
   expect(sceneKey('health-clear-confirm'), findsOneWidget);
   await capture('health-clear', 'sleep');
   await t.closeScene();
-  await t.closeScene();
-  await t.openScene('tab-0');
-  await t.openScene('sport-health');
+  await t.openScene('health-workouts');
   await capture('health-preview', 'workouts');
 }

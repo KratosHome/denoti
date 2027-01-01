@@ -249,6 +249,8 @@ struct BackupTests {
     try selection.restore(password: passphrase, into: backup)
     expect("(SELECT note FROM entries)='synthetic journal marker'")
     expect("(SELECT count(*) FROM local_journal_generation)=0")
+    expect("(SELECT count(*) FROM health_days)=0")
+    expect("(SELECT count(*) FROM health_import_settings)=0")
     expect("(SELECT id FROM notes)=14")
     expect("(SELECT count(*) FROM note_folders)=2")
     expect("(SELECT name FROM note_folders WHERE parent_id='root')='Project'")
@@ -335,6 +337,19 @@ struct BackupTests {
         sequence INTEGER PRIMARY KEY REFERENCES sync_pending(sequence) ON DELETE CASCADE
       );
       INSERT INTO sync_screen_packets VALUES(1);
+      CREATE TABLE health_days(profile TEXT, summary TEXT);
+      INSERT INTO health_days VALUES('local','private-health-marker');
+      CREATE TABLE health_import_settings(profile TEXT);
+      INSERT INTO health_import_settings VALUES('private-health-settings');
+      CREATE TABLE sync_health_packets(sequence INTEGER PRIMARY KEY);
+      INSERT INTO sync_pending VALUES(8, CAST('private-health-packet' AS BLOB));
+      INSERT INTO sync_health_packets VALUES(8);
+      CREATE TABLE sync_items(scope TEXT, record_id TEXT, kind TEXT, payload TEXT);
+      INSERT INTO sync_items VALUES ('x','1','healthDay','private-health-sync');
+      CREATE TABLE sync_jobs(scope TEXT, record_id TEXT, payload TEXT);
+      INSERT INTO sync_jobs VALUES('x','1','private-health-job');
+      CREATE TABLE sync_parts(bytes TEXT);
+      INSERT INTO sync_parts VALUES('private-health-part');
       CREATE TABLE sync_screen_local(scope TEXT PRIMARY KEY, days TEXT) WITHOUT ROWID;
       CREATE TABLE sync_screen_routes(scope TEXT, peer TEXT, days TEXT, PRIMARY KEY(scope,peer)) WITHOUT ROWID;
       CREATE TABLE sync_category_settings(enabled INTEGER);
@@ -437,6 +452,7 @@ struct BackupTests {
     precondition(archive.range(of: Data(passphrase.utf8)) == nil)
     precondition(restored.range(of: Data("pending write".utf8)) == nil)
     precondition(restored.range(of: Data("device-only-generation-marker".utf8)) == nil)
+    precondition(restored.range(of: Data("private-health-".utf8)) == nil)
     let values = try folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
     // macOS can report false inside temporary directories despite setting the Time Machine marker.
     let marker = getxattr(folder.path, "com.apple.metadata:com_apple_backup_excludeItem", nil, 0, 0, 0)

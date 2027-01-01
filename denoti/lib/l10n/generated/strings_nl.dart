@@ -4077,6 +4077,17 @@ class StringsNl extends Strings {
   String get healthIntegrations => 'Integraties';
 
   @override
+  String get healthAutoImport => 'Automatisch toevoegen aan dagboek';
+
+  @override
+  String get healthAutoHint =>
+      'De slaapduur en trainingstijd per sport worden automatisch bijgewerkt, ook voor eerdere dagen. Als synchronisatie aanstaat, worden deze totalen naar je vertrouwde apparaten gestuurd.';
+
+  @override
+  String get healthAutoRemove =>
+      'Automatische totalen van uitgeschakelde categorieën uit je dagboek en van je gesynchroniseerde apparaten verwijderen? Handmatige invoer blijft behouden.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

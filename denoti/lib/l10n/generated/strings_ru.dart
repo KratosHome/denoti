@@ -4045,6 +4045,17 @@ class StringsRu extends Strings {
   String get healthIntegrations => 'Интеграции';
 
   @override
+  String get healthAutoImport => 'Автоматически добавлять в дневник';
+
+  @override
+  String get healthAutoHint =>
+      'Время сна и длительность тренировок по видам спорта будут обновляться автоматически, в том числе за прошлые дни. Если синхронизация включена, эти итоги будут передаваться на доверенные устройства.';
+
+  @override
+  String get healthAutoRemove =>
+      'Удалить автоматические итоги отключённых категорий из дневника и с синхронизированных устройств? Записи, добавленные вручную, сохранятся.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

@@ -4029,6 +4029,17 @@ class StringsEn extends Strings {
   String get healthIntegrations => 'Integrations';
 
   @override
+  String get healthAutoImport => 'Automatically add to journal';
+
+  @override
+  String get healthAutoHint =>
+      'Sleep duration and workout time by activity type update automatically, including for previous days. When sync is on, these totals are shared with your trusted devices.';
+
+  @override
+  String get healthAutoRemove =>
+      'Remove automatic totals for the categories you turned off from your journal and synced devices? Manual entries will remain.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

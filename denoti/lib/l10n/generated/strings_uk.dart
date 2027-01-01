@@ -4030,6 +4030,17 @@ class StringsUk extends Strings {
   String get healthIntegrations => 'Інтеграції';
 
   @override
+  String get healthAutoImport => 'Автоматично додавати до щоденника';
+
+  @override
+  String get healthAutoHint =>
+      'Час сну й тривалість тренувань за видами, зокрема за попередні дні, оновлюватимуться автоматично. Якщо синхронізацію ввімкнено, ці підсумки передаватимуться на довірені пристрої.';
+
+  @override
+  String get healthAutoRemove =>
+      'Видалити автоматичні підсумки вимкнених категорій зі щоденника й синхронізованих пристроїв? Ручні записи залишаться.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

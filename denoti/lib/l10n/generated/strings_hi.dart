@@ -4039,6 +4039,17 @@ class StringsHi extends Strings {
   String get healthIntegrations => 'इंटीग्रेशन';
 
   @override
+  String get healthAutoImport => 'डायरी में अपने आप जोड़ें';
+
+  @override
+  String get healthAutoHint =>
+      'नींद की अवधि और हर तरह के वर्कआउट का समय अपने आप अपडेट होगा, पिछले दिनों के लिए भी। सिंक चालू होने पर ये सारांश आपके भरोसेमंद डिवाइसों पर भेजे जाएँगे।';
+
+  @override
+  String get healthAutoRemove =>
+      'बंद की गई श्रेणियों के अपने आप बने सारांश डायरी और सिंक किए गए डिवाइसों से हटाएँ? मैन्युअल एंट्री बनी रहेंगी।';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

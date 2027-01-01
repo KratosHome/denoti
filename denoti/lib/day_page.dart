@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'build_info.dart';
 import 'data/journal_store.dart';
+import 'health/health_summary.dart';
 import 'l10n/generated/strings.dart';
 import 'startup_trace.dart';
 import 'ui/app_theme.dart';
@@ -41,6 +42,7 @@ class DayPage extends StatefulWidget {
     this.onGoalsChanged,
     this.onOpenTask,
     this.healthRecords,
+    this.healthSummary,
     required this.store,
     required this.today,
     required this.selected,
@@ -58,6 +60,7 @@ class DayPage extends StatefulWidget {
   final ValueChanged<PlanOccurrence>? onOpenTask;
   final Widget Function(String area, AreaEntry? Function() readEntry)?
   healthRecords;
+  final HealthDaySummary? healthSummary;
   final VoidCallback onProgressChanged, onAreasChanged;
   final int areaRevision, goalRevision;
   final VoidCallback? onGoals, onGoalsChanged;
@@ -1089,6 +1092,9 @@ class _DayPageState extends State<DayPage> {
                 : AreaCard(
                     day: _day,
                     store: widget.store,
+                    healthSummary: area.id == 'sport' || area.id == 'sleep'
+                        ? widget.healthSummary
+                        : null,
                     healthRecords: area.id == 'sport' || area.id == 'sleep'
                         ? widget.healthRecords?.call(
                             area.id,

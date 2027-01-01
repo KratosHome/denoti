@@ -4041,6 +4041,17 @@ class StringsVi extends Strings {
   String get healthIntegrations => 'Tích hợp';
 
   @override
+  String get healthAutoImport => 'Tự động thêm vào nhật ký';
+
+  @override
+  String get healthAutoHint =>
+      'Thời lượng ngủ và thời gian tập luyện theo từng loại hoạt động sẽ tự động cập nhật, kể cả cho những ngày trước. Nếu bật đồng bộ hóa, các tổng thời gian này sẽ được gửi đến thiết bị đáng tin cậy của bạn.';
+
+  @override
+  String get healthAutoRemove =>
+      'Xóa số liệu tổng hợp tự động của các danh mục đã tắt khỏi nhật ký và các thiết bị đã đồng bộ hóa? Các mục nhập thủ công sẽ được giữ lại.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

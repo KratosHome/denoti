@@ -103,9 +103,8 @@ List<SleepSession> sleepSessions(
   Iterable<ImportedSleepSample> samples,
   DateTime day,
 ) {
-  final byId = {for (final sample in samples) sample.uuid: sample};
   final sessions =
-      _sessions(byId.values)
+      groupedSleepSessions(samples)
           .where((session) => _sameDate(session.end.toLocal(), day))
           .toList()
         ..sort((a, b) {
@@ -113,6 +112,14 @@ List<SleepSession> sleepSessions(
           return order == 0 ? a.source.compareTo(b.source) : order;
         });
   return List.unmodifiable(sessions);
+}
+
+/// Group the whole history once. A session belongs to its local wake date.
+Iterable<SleepSession> groupedSleepSessions(
+  Iterable<ImportedSleepSample> samples,
+) {
+  final byId = {for (final sample in samples) sample.uuid: sample};
+  return _sessions(byId.values);
 }
 
 /// The caller supplies the complete set of confirmed IDs. A change of time zone
@@ -138,6 +145,10 @@ Iterable<SleepSession> _sessions(Iterable<ImportedSleepSample> samples) sync* {
       (sample.stage == SleepStage.awake ? wakes : phases).add(sample);
     }
     phases.sort((a, b) => a.start.compareTo(b.start));
+    wakes.sort((a, b) => a.start.compareTo(b.start));
+    // Scan each wake once. A long awakening may affect consecutive sessions.
+    final activeWakes = <ImportedSleepSample>[];
+    var wakeIndex = 0;
     var i = 0;
     while (i < phases.length) {
       final first = i;
@@ -150,11 +161,11 @@ Iterable<SleepSession> _sessions(Iterable<ImportedSleepSample> samples) sync* {
         if (next.end.isAfter(end)) end = next.end;
       }
       final sleep = phases.getRange(first, i);
-      final group = [
-        ...sleep,
-        for (final wake in wakes)
-          if (wake.start.isBefore(end) && wake.end.isAfter(start)) wake,
-      ];
+      while (wakeIndex < wakes.length && wakes[wakeIndex].start.isBefore(end)) {
+        activeWakes.add(wakes[wakeIndex++]);
+      }
+      activeWakes.removeWhere((wake) => !wake.end.isAfter(start));
+      final group = [...sleep, ...activeWakes];
       final preview = _sleepPreview(group);
       if (preview == null) continue;
       final from = preview.intervals.first.start.toLocal();

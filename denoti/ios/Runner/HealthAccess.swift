@@ -4,7 +4,7 @@ import UIKit
 
 final class HealthAccess: NSObject {
   private lazy var store = HKHealthStore()
-  private var watches: [WatchScope: (id: Int64, query: HKAnchoredObjectQuery)] = [:]
+  private var watches: [WatchScope: (id: Int64, query: HKAnchoredObjectQuery?)] = [:]
   private var foreground = ForegroundReads()
   private static let choicesQueue = DispatchQueue(label: "app.denoti.journal.health.choices")
 
@@ -48,6 +48,15 @@ final class HealthAccess: NSObject {
     }
   }
 
+  @MainActor private func historyStart(for type: HKSampleType) async throws -> Date? {
+    #if compiler(>=6.4)
+    if #available(iOS 27.0, *) {
+      return try await store.earliestAuthorizedSampleDate(for: [type])[type]
+    }
+    #endif
+    return nil
+  }
+
   private func handle(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     if call.method == "isAvailable" { return result(Self.available) }
     let args = call.arguments as? [String: Any]
@@ -79,6 +88,35 @@ final class HealthAccess: NSObject {
       return result(Self.error("cancelled"))
     }
     switch call.method {
+    case "requestedTypes", "historyStart":
+      let ticket = foreground.begin()
+      Task { @MainActor in
+        do {
+          let response: Any?
+          if method == "requestedTypes" {
+            // No prompt needed can mean either granted or declined.
+            var requested = [String]()
+            for name in ["sleep", "workouts"] {
+              guard let type = Self.sampleType(name) else { continue }
+              if try await store.statusForAuthorizationRequest(toShare: [], read: [type]) == .unnecessary {
+                requested.append(name)
+              }
+            }
+            response = requested
+          } else {
+            guard let name = args?["type"] as? String, let type = Self.sampleType(name) else {
+              return result(Self.error("invalidArguments"))
+            }
+            response = try await historyStart(for: type).flatMap(Self.milliseconds)
+          }
+          guard foreground.accepts(ticket), UIApplication.shared.applicationState != .background else {
+            return result(Self.error("cancelled"))
+          }
+          result(response)
+        } catch {
+          result(Self.failure(error))
+        }
+      }
     case "requestAccess":
       guard let names = args?["types"] as? [String], !names.isEmpty else {
         return result(Self.error("invalidArguments"))
@@ -104,7 +142,7 @@ final class HealthAccess: NSObject {
       let query = HKSampleQuery(
         sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [order]
       ) { [weak self] _, samples, error in
-        let rows = error == nil ? samples?.compactMap(Self.row) : nil
+        let rows = error == nil ? samples?.compactMap { Self.row($0) } : nil
         DispatchQueue.main.async {
           guard self?.foreground.accepts(ticket) == true,
                 UIApplication.shared.applicationState != .background else {
@@ -157,17 +195,22 @@ final class HealthAccess: NSObject {
 
   enum WatchScope: String, CaseIterable {
     case workouts, sleep, selectedWorkouts, selectedSleep, statsWorkouts, statsSleep
+    case historySleep, historyWorkouts
+
+    var isHistory: Bool { self == .historySleep || self == .historyWorkouts }
 
     private var sampleName: String {
       switch self {
-      case .sleep, .selectedSleep, .statsSleep: return "sleep"
-      case .workouts, .selectedWorkouts, .statsWorkouts: return "workouts"
+      case .sleep, .selectedSleep, .statsSleep, .historySleep: return "sleep"
+      case .workouts, .selectedWorkouts, .statsWorkouts, .historyWorkouts: return "workouts"
       }
     }
 
     // A channel for confirmed records must never fall back to reading a whole day.
-    func request(_ arguments: Any?) -> (id: Int64, type: HKSampleType, predicate: NSPredicate)? {
+    func request(_ arguments: Any?) -> (id: Int64, type: HKSampleType, predicate: NSPredicate?)? {
       guard var args = arguments as? [String: Any], let listener = args.removeValue(forKey: "id"),
+            let number = listener as? NSNumber, CFGetTypeID(number) == CFNumberGetTypeID(),
+            !CFNumberIsFloatType(number),
             let id = listener as? Int64, id > 0,
             let type = HealthAccess.sampleType(sampleName) else { return nil }
       let keys: Set<String>
@@ -175,10 +218,11 @@ final class HealthAccess: NSObject {
       case .workouts, .sleep: keys = ["startMs", "endMs"]
       case .selectedWorkouts: keys = ["startMs", "endMs", "ids"]
       case .selectedSleep: keys = ["ids"]
+      case .historySleep, .historyWorkouts:
+        guard args.isEmpty else { return nil }
+        return (id, type, nil)
       case .statsSleep, .statsWorkouts:
-        // Flutter numbers can bridge a boolean or an integral double to Int64.
-        guard let number = listener as? NSNumber, CFGetTypeID(number) == CFNumberGetTypeID(),
-              !CFNumberIsFloatType(number), args.count == 1,
+        guard args.count == 1,
               let predicate = HealthAccess.idPredicate(args["ids"]) else { return nil }
         return (id, type, predicate)
       }
@@ -227,28 +271,58 @@ final class HealthAccess: NSObject {
       events(["id": id, "error": "unavailable"])
       return
     }
-    // The cursor belongs to this query only. Reopening starts with a fresh snapshot.
+    if scope.isHistory {
+      watches[scope] = (id, nil)
+      Task { @MainActor in
+        do {
+          let first = try await historyStart(for: type)
+          guard watches[scope]?.id == id, UIApplication.shared.applicationState != .background else { return }
+          let allowed = first.map {
+            HKQuery.predicateForSamples(withStart: $0, end: nil, options: [.strictStartDate])
+          }
+          execute(scope, id, type, allowed, events, paging: true)
+        } catch {
+          guard watches[scope]?.id == id else { return }
+          stop(scope)
+          events(["id": id, "error": Self.failure(error).code])
+        }
+      }
+    } else {
+      execute(scope, id, type, predicate, events)
+    }
+  }
+
+  // Initial history can span years of sleep phases. Only the last, unlimited
+  // query may install an update handler. Its anchor closes the handoff gap.
+  private func execute(
+    _ scope: WatchScope, _ id: Int64, _ type: HKSampleType, _ predicate: NSPredicate?,
+    _ events: @escaping FlutterEventSink, anchor: HKQueryAnchor? = nil, paging: Bool = false
+  ) {
+    let pageSize = 1024
     let receive: (HKAnchoredObjectQuery, [HKSample]?, [HKDeletedObject]?, HKQueryAnchor?, Error?) -> Void = {
-      [weak self] query, samples, deleted, _, error in
+      [weak self] query, samples, deleted, next, error in
+      let added = samples?.compactMap { Self.row($0, history: scope.isHistory) }
+      let removed = deleted?.map { $0.uuid.uuidString }
       DispatchQueue.main.async {
         guard let self, self.watches[scope]?.query === query,
               UIApplication.shared.applicationState != .background else { return }
-        guard error == nil, let samples, let deleted else {
+        guard error == nil, let added, let removed, let samples,
+              !paging || next != nil || (samples.isEmpty && removed.isEmpty) else {
           self.stop(scope)
           events(["id": id, "error": Self.failure(error).code])
           return
         }
-        events([
-          "id": id,
-          "added": samples.compactMap(Self.row),
-          "deleted": deleted.map { $0.uuid.uuidString },
-        ])
+        events(["id": id, "added": added, "deleted": removed, "partial": paging])
+        if paging {
+          self.execute(scope, id, type, predicate, events, anchor: next,
+                       paging: samples.count + removed.count >= pageSize)
+        }
       }
     }
     let query = HKAnchoredObjectQuery(
-      type: type, predicate: predicate, anchor: nil,
-      limit: HKObjectQueryNoLimit, resultsHandler: receive)
-    query.updateHandler = receive
+      type: type, predicate: predicate, anchor: anchor,
+      limit: paging ? pageSize : HKObjectQueryNoLimit, resultsHandler: receive)
+    if !paging { query.updateHandler = receive }
     watches[scope] = (id, query)
     store.execute(query)
   }
@@ -268,8 +342,7 @@ final class HealthAccess: NSObject {
   }
 
   private func stop(_ scope: WatchScope) {
-    guard let watch = watches.removeValue(forKey: scope) else { return }
-    store.stop(watch.query)
+    if let query = watches.removeValue(forKey: scope)?.query { store.stop(query) }
   }
 
   private func stopAll() {
@@ -293,24 +366,25 @@ final class HealthAccess: NSObject {
     return min(value, span)
   }
 
-  static func row(_ sample: HKSample) -> [String: Any]? {
+  static func row(_ sample: HKSample, history: Bool = false) -> [String: Any]? {
     let source = sample.sourceRevision.source
     guard let start = milliseconds(sample.startDate), let end = milliseconds(sample.endDate),
           start >= -8_640_000_000_000_000, end <= 8_640_000_000_000_000,
           end > start else { return nil }
     var row: [String: Any] = [
       "uuid": sample.uuid.uuidString, "source": source.bundleIdentifier,
-      "sourceName": source.name, "startMs": start, "endMs": end,
+      "startMs": start, "endMs": end,
     ]
+    if !history { row["sourceName"] = source.name }
     if let sleep = sample as? HKCategorySample,
        sleep.categoryType.identifier == HKCategoryTypeIdentifier.sleepAnalysis.rawValue,
-       let stage = sleepStage(sleep.value) {
+       let stage = sleepStage(sleep.value, history: history) {
       row["stage"] = stage
     } else if let workout = sample as? HKWorkout {
       guard let active = activeMilliseconds(workout.duration, span: end - start) else { return nil }
       row["activeMs"] = active
       row["kind"] = workoutKind(workout.workoutActivityType)
-      if let distance = workout.totalDistance?.doubleValue(for: .meter()),
+      if !history, let distance = workout.totalDistance?.doubleValue(for: .meter()),
          distance.isFinite, distance >= 0 {
         row["distanceMeters"] = distance
       }
@@ -320,8 +394,8 @@ final class HealthAccess: NSObject {
     return row
   }
 
-  static func sleepStage(_ raw: Int) -> String? {
-    if raw == HKCategoryValueSleepAnalysis.inBed.rawValue { return "inBed" }
+  static func sleepStage(_ raw: Int, history: Bool = false) -> String? {
+    if raw == HKCategoryValueSleepAnalysis.inBed.rawValue { return history ? nil : "inBed" }
     if raw == HKCategoryValueSleepAnalysis.awake.rawValue { return "awake" }
     if #available(iOS 16.0, *) {
       switch HKCategoryValueSleepAnalysis(rawValue: raw) {

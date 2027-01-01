@@ -58,6 +58,7 @@ const journalFields = <String, Set<String>>{
   'noteFolderColor': {'folder', 'color'},
   'holidayPreference': {'key', 'value'},
   'statsPreference': {'key', 'value'},
+  'healthDay': {'day', 'area', 'summary'},
 };
 
 const _invalid = FormatException('Invalid journal record');
@@ -286,7 +287,10 @@ final class JournalRecord {
     // an upgraded peer can distinguish them from that automatic cleanup.
     final workRemoval = deleted && (kind == 'timer' || kind == 'subtask');
     final operation =
-        noteEdit || workRemoval || (kind == 'timer' && derivedTimerPause)
+        kind == 'healthDay' ||
+            noteEdit ||
+            workRemoval ||
+            (kind == 'timer' && derivedTimerPause)
         ? _timedRevisionId(
             noteEditMicros ?? DateTime.now().microsecondsSinceEpoch,
           )

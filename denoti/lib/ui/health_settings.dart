@@ -4,17 +4,13 @@ class _HealthSettings extends StatefulWidget {
   const _HealthSettings({
     super.key,
     required this.journals,
-    this.fixedType,
+    required this.importer,
     required this.onAreasChanged,
-    this.day,
-    this.readEntry,
   });
 
   final HealthJournals? journals;
-  final HealthType? fixedType;
+  final HealthImporter importer;
   final VoidCallback onAreasChanged;
-  final DateTime? day;
-  final AreaEntry? Function()? readEntry;
 
   @override
   State<_HealthSettings> createState() => _HealthSettingsState();
@@ -36,7 +32,9 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
   final _selected = <HealthType>{};
   final _requested = <HealthType>{};
   @override
-  late var _day = widget.day ?? DateUtils.dateOnly(JournalClock.now());
+  late var _day = DateUtils.dateOnly(JournalClock.now());
+  final _connected = <HealthType>{};
+  bool _manual = false;
   var _status = _HealthStatus.checking;
   SleepResult? _sleep;
   WorkoutResult? _workouts;
@@ -49,7 +47,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
   @override
   void initState() {
     super.initState();
-    if (widget.fixedType case final type?) _selected.add(type);
+
     _lifecycle = AppLifecycleListener(
       onHide: () => setState(() {
         _hidden = true;
@@ -121,6 +119,25 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     }
     final available = await _read(_access.isAvailable());
     if (!mounted) return;
+    final journals = widget.journals!;
+    try {
+      final config = journals.store.healthImportSettings();
+      if (config?.profile == journals.profile) {
+        _connected.clear();
+        if (config!.sleep) _connected.add(HealthType.sleep);
+        if (config.workouts) _connected.add(HealthType.workouts);
+        _selected.addAll(_connected);
+      } else if (available == true && config == null && _selected.isEmpty) {
+        // Older releases requested local preview access only. Reuse that
+        // selection, but wait for the user's first automatic import action.
+        final previous = await _read(_access.requestedTypes());
+        if (!mounted) return;
+        _selected.addAll(previous ?? const {});
+      }
+    } on Object {
+      if (mounted) setState(() => _status = _HealthStatus.checkFailed);
+      return;
+    }
     setState(
       () => _status = switch (available) {
         true => _HealthStatus.ready,
@@ -142,9 +159,37 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
     }
   }
 
-  Future<void> _preview() async {
+  Future<void> _connect() async {
+    final journal = widget.journals;
+    if (journal == null || _status == _HealthStatus.loading) return;
+    final s = Strings.of(context);
+    if (_connected.difference(_selected).isNotEmpty) {
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          scrollable: true,
+          content: Text(s.healthAutoRemove),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog),
+              child: Text(s.cancel),
+            ),
+            TextButton(
+              key: const ValueKey('health-auto-confirm'),
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(s.save),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || accepted != true) return;
+    }
+    await _preview(automatic: true);
+  }
+
+  Future<void> _preview({bool automatic = false}) async {
     if (widget.journals == null ||
-        _selected.isEmpty ||
+        (!automatic && _selected.isEmpty) ||
         _status == _HealthStatus.loading) {
       return;
     }
@@ -180,6 +225,39 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
       }
       // The prompt finished. HealthKit does not disclose read permission.
       _requested.addAll(pending);
+    }
+    if (automatic) {
+      final journal = widget.journals!;
+      if (_hidden || _protection.blocked) {
+        setState(_clear);
+        return;
+      }
+      try {
+        final visible = {
+          for (final a in journal.store.listAreas())
+            if (a.visible) a.id,
+        };
+        for (final type in _selected.difference(_connected)) {
+          final area = type == HealthType.sleep ? 'sleep' : 'sport';
+          if (!visible.contains(area)) journal.store.restoreArea(area);
+        }
+        widget.importer.configure(journal.profile, _selected);
+        setState(() {
+          _connected
+            ..clear()
+            ..addAll(_selected);
+          _clear();
+          _manual = false;
+        });
+        widget.onAreasChanged();
+        if (_selected.isEmpty) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(Strings.of(context).done)));
+        }
+      } on Object {
+        if (mounted) setState(() => _status = _HealthStatus.failed);
+      }
+      return;
     }
     if (_hidden || _protection.blocked) {
       setState(() {
@@ -343,7 +421,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
         workoutsSelected && (workouts?.sourceNames.isEmpty ?? true);
     final unavailable = _status == _HealthStatus.unavailable;
     final canClear = !loading && _status != _HealthStatus.checking;
-    final fixedDay = widget.day != null;
+    final configured = _connected.isNotEmpty;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: p.background,
@@ -355,16 +433,16 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
         ),
         title: Text(s.healthTitle),
         actions: [
-          if (widget.journals != null)
+          if (widget.journals != null &&
+              !configured &&
+              (_manual || unavailable))
             if (_selected.length == 1)
               IconButton(
-                key: ValueKey(fixedDay ? 'health-clear-day' : 'health-clear'),
-                tooltip: sleepSelected
-                    ? (fixedDay ? s.healthClearSleepDay : s.healthClearSleep)
-                    : (fixedDay ? s.healthClearDay : s.healthClear),
+                key: const ValueKey('health-clear'),
+                tooltip: sleepSelected ? s.healthClearSleep : s.healthClear,
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: canClear
-                    ? () => _forget(_selected.single, dayOnly: fixedDay)
+                    ? () => _forget(_selected.single, dayOnly: false)
                     : null,
               )
             else
@@ -397,14 +475,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  Text(
-                    sleepSelected && !workoutsSelected
-                        ? s.healthSleepHint
-                        : workoutsSelected && !sleepSelected
-                        ? s.healthWorkoutHint
-                        : s.healthHint,
-                    style: hint,
-                  ),
+                  Text(s.healthAutoHint, style: hint),
                   if (widget.journals == null)
                     Text(s.protectLocked, style: _rowTitle(context))
                   else if (_status == _HealthStatus.checking)
@@ -421,36 +492,84 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                     Text(s.healthHelp, style: hint),
                     OutlinedButton(onPressed: _check, child: Text(s.retry)),
                   ] else ...[
-                    if (widget.day != null)
+                    JournalCard(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          _choice(
+                            HealthType.sleep,
+                            s.sleep,
+                            Icons.bedtime_outlined,
+                            p.blue,
+                          ),
+                          Divider(
+                            height: 1,
+                            indent: 70,
+                            endIndent: 16,
+                            color: p.border,
+                          ),
+                          _choice(
+                            HealthType.workouts,
+                            s.healthWorkouts,
+                            Icons.directions_run_rounded,
+                            p.mint,
+                          ),
+                        ],
+                      ),
+                    ),
+                    FilledButton(
+                      key: const ValueKey('health-connect'),
+                      onPressed: loading || (!configured && _selected.isEmpty)
+                          ? null
+                          : _connect,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 50),
+                      ),
+                      child: Text(
+                        configured ? s.save : s.healthAutoImport,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    if (configured)
+                      ListenableBuilder(
+                        listenable: widget.importer,
+                        builder: (context, _) {
+                          final importer = widget.importer;
+                          if (importer.loading) {
+                            return const LinearProgressIndicator();
+                          }
+                          return Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              importer.failed
+                                  ? s.healthError
+                                  : importer.empty
+                                  ? '${s.healthEmpty}. ${s.healthHelp}'
+                                  : '${s.healthAutoImport} · ${s.savedState}',
+                              style: hint,
+                            ),
+                          );
+                        },
+                      ),
+                    if (!configured)
+                      TextButton(
+                        key: const ValueKey('health-manual'),
+                        onPressed: loading
+                            ? null
+                            : () => setState(() {
+                                _manual = !_manual;
+                                _clear();
+                              }),
+                        child: Text('${s.healthPreview} · ${s.localOnly}'),
+                      ),
+                    if (_manual && !configured) ...[
                       Text(
-                        '${sleepSelected ? s.sleep : s.healthWorkouts} · ${DateFormat.yMMMd(s.localeName).format(_day)}',
-                        style: _rowTitle(context),
-                      )
-                    else ...[
-                      JournalCard(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          children: [
-                            _choice(
-                              HealthType.sleep,
-                              s.sleep,
-                              Icons.bedtime_outlined,
-                              p.blue,
-                            ),
-                            Divider(
-                              height: 1,
-                              indent: 70,
-                              endIndent: 16,
-                              color: p.border,
-                            ),
-                            _choice(
-                              HealthType.workouts,
-                              s.healthWorkouts,
-                              Icons.directions_run_rounded,
-                              p.mint,
-                            ),
-                          ],
-                        ),
+                        sleepSelected && !workoutsSelected
+                            ? s.healthSleepHint
+                            : workoutsSelected && !sleepSelected
+                            ? s.healthWorkoutHint
+                            : s.healthHint,
+                        style: hint,
                       ),
                       OutlinedButton.icon(
                         key: const ValueKey('health-date'),
@@ -466,31 +585,33 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                           minimumSize: const Size(0, 48),
                         ),
                       ),
-                    ],
-                    if (sleepSelected) Text(s.healthSleepWindow, style: hint),
-                    FilledButton(
-                      key: const ValueKey('health-read'),
-                      onPressed: loading || _selected.isEmpty ? null : _preview,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 50),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 13,
+                      if (sleepSelected) Text(s.healthSleepWindow, style: hint),
+                      FilledButton(
+                        key: const ValueKey('health-read'),
+                        onPressed: loading || _selected.isEmpty
+                            ? null
+                            : _preview,
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 50),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 13,
+                          ),
                         ),
+                        child: loading
+                            ? const SizedBox.square(
+                                dimension: 22,
+                                child: CircularProgressIndicator.adaptive(),
+                              )
+                            : Text(
+                                _selected.isNotEmpty &&
+                                        _requested.containsAll(_selected)
+                                    ? s.healthPreview
+                                    : s.healthRead,
+                                textAlign: TextAlign.center,
+                              ),
                       ),
-                      child: loading
-                          ? const SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator.adaptive(),
-                            )
-                          : Text(
-                              _selected.isNotEmpty &&
-                                      _requested.containsAll(_selected)
-                                  ? s.healthPreview
-                                  : s.healthRead,
-                              textAlign: TextAlign.center,
-                            ),
-                    ),
+                    ],
                     if (_status == _HealthStatus.cancelled ||
                         _status == _HealthStatus.failed)
                       Semantics(
@@ -502,7 +623,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                           style: hint.copyWith(color: p.text),
                         ),
                       ),
-                    if (!fixedDay) _HealthSetup(hint: hint),
+                    _HealthSetup(hint: hint),
                     if (showResult && sleepSelected)
                       _results(s.sleep, sleep == null, [
                         if (sleep != null && sleep.sessions.isNotEmpty)
@@ -511,7 +632,7 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                             day: _day,
                             result: sleep,
                             journal: widget.journals?.sleep,
-                            readEntry: widget.readEntry,
+                            readEntry: null,
                             onAreasChanged: widget.onAreasChanged,
                           ),
                       ]),
@@ -523,32 +644,35 @@ class _HealthSettingsState extends State<_HealthSettings> with _Measurements {
                             day: _day,
                             result: workouts,
                             journal: widget.journals?.workouts,
-                            readEntry: widget.readEntry,
+                            readEntry: null,
                             onAreasChanged: widget.onAreasChanged,
                           ),
                       ]),
                     if ((showResult && empty) ||
                         _status == _HealthStatus.failed)
                       Text(s.healthHelp, style: hint),
-                    if (widget.journals != null &&
-                        widget.day == null &&
-                        (showResult || _status == _HealthStatus.failed))
-                      for (final type in _selected)
-                        TextButton(
-                          key: ValueKey(
-                            type == HealthType.sleep
-                                ? 'health-clear-sleep-day'
-                                : 'health-clear-day',
-                          ),
-                          onPressed: () => _forget(type, dayOnly: true),
-                          child: Text(
-                            type == HealthType.sleep
-                                ? s.healthClearSleepDay
-                                : s.healthClearDay,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
                   ],
+                  if (widget.journals != null &&
+                      !configured &&
+                      (unavailable ||
+                          (_manual &&
+                              (showResult || _status == _HealthStatus.failed))))
+                    for (final type
+                        in unavailable ? HealthType.values : _selected)
+                      TextButton(
+                        key: ValueKey(
+                          type == HealthType.sleep
+                              ? 'health-clear-sleep-day'
+                              : 'health-clear-day',
+                        ),
+                        onPressed: () => _forget(type, dayOnly: true),
+                        child: Text(
+                          type == HealthType.sleep
+                              ? s.healthClearSleepDay
+                              : s.healthClearDay,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                 ],
               ),
             ),
@@ -632,33 +756,11 @@ mixin _Measurements<T extends StatefulWidget> on State<T> {
     );
   }
 
-  String _duration(Duration duration) {
-    final s = Strings.of(context);
-    final format = NumberFormat.decimalPattern(s.localeName).format;
-    final minutes = duration.inMinutes.remainder(60);
-    return [
-      if (duration.inHours > 0) '${format(duration.inHours)} ${s.hours}',
-      if (minutes > 0) '${format(minutes)} ${s.minutes}',
-      if (duration.inMinutes == 0) '<${format(1)} ${s.minutes}',
-    ].join(' ');
-  }
+  String _duration(Duration duration) =>
+      healthDuration(Strings.of(context), duration);
 
   String _workoutTitle(WorkoutResult result, ImportedWorkout item) {
-    final s = Strings.of(context);
-    final kind = switch (item.kind) {
-      WorkoutKind.walking => s.walk,
-      WorkoutKind.running => s.healthRunning,
-      WorkoutKind.cycling => s.healthCycling,
-      WorkoutKind.swimming => s.healthSwimming,
-      WorkoutKind.strength => s.healthStrength,
-      WorkoutKind.hiking => s.healthHiking,
-      WorkoutKind.yoga => s.healthYoga,
-      WorkoutKind.hiit => s.healthHiit,
-      WorkoutKind.elliptical => s.healthElliptical,
-      WorkoutKind.rowing => s.healthRowing,
-      WorkoutKind.pilates => s.healthPilates,
-      WorkoutKind.other => s.healthOtherWorkout,
-    };
+    final kind = workoutLabel(Strings.of(context), item.kind);
     return '$kind · ${result.sourceNames[item.source]!}';
   }
 

@@ -5,11 +5,13 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_store.dart';
+import '../health/health_summary.dart';
 import '../l10n/generated/strings.dart';
 import 'alerts.dart';
 import 'app_theme.dart';
 import 'journal_clock.dart';
 import 'area_style.dart';
+import 'health_labels.dart';
 import 'journal_integer.dart';
 import 'native_services.dart';
 import 'sync_editor.dart';
@@ -221,6 +223,7 @@ class AreaCard extends StatefulWidget {
     this.store,
     this.tasks,
     this.healthRecords,
+    this.healthSummary,
     this.initialWork,
   });
 
@@ -228,6 +231,7 @@ class AreaCard extends StatefulWidget {
   final DayWorkSnapshot? initialWork;
   final Widget? tasks;
   final Widget? healthRecords;
+  final HealthDaySummary? healthSummary;
   final Area area;
   final DateTime day;
   final AreaEntry entry;
@@ -250,6 +254,7 @@ bool isAreaBeingEdited(JournalStore store, DateTime day, String? areaId) =>
 class _AreaCardState extends State<AreaCard> {
   int _revision = 0;
   late AreaEntry _entry = widget.entry;
+  ValueNotifier<HealthDaySummary?>? _editorSummary;
 
   @override
   void didUpdateWidget(AreaCard oldWidget) {
@@ -259,6 +264,15 @@ class _AreaCardState extends State<AreaCard> {
     if (_entry != widget.entry) {
       _entry = widget.entry;
       _revision++;
+    }
+    final editor = _editorSummary;
+    if (editor != null && oldWidget.healthSummary != widget.healthSummary) {
+      // The editor is in a separate overlay, outside this build subtree.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _editorSummary == editor) {
+          editor.value = widget.healthSummary;
+        }
+      });
     }
   }
 
@@ -279,6 +293,7 @@ class _AreaCardState extends State<AreaCard> {
     var checkpoint = original;
     Future<void> edit() async {
       if (store != null) _expandedArea[store] = (card.day, card.area.id);
+      final summary = _editorSummary = ValueNotifier(card.healthSummary);
       try {
         final result = await showModalBottomSheet<AreaEntry>(
           context: context,
@@ -291,6 +306,7 @@ class _AreaCardState extends State<AreaCard> {
             area: card.area,
             day: card.day,
             initial: original,
+            healthSummary: summary,
             notes: card.notes,
             onChanged: (value) => draft = value,
             onBackground: () {
@@ -309,6 +325,8 @@ class _AreaCardState extends State<AreaCard> {
         }
         card.onChanged(value);
       } finally {
+        _editorSummary = null;
+        summary.dispose();
         if (store != null) _expandedArea[store] = null;
       }
     }
@@ -505,6 +523,7 @@ class _AreaCardState extends State<AreaCard> {
             key: ValueKey((id, widget.day, _revision)),
             area: area,
             readEntry: () => _entry,
+            healthSummary: widget.healthSummary,
             counter: widget.counter,
             notes: widget.notes,
             onChanged: _change,
@@ -522,6 +541,7 @@ class _AreaEditor extends StatefulWidget {
     required this.area,
     required this.day,
     required this.initial,
+    required this.healthSummary,
     required this.onChanged,
     required this.onBackground,
     this.notes,
@@ -530,6 +550,7 @@ class _AreaEditor extends StatefulWidget {
   final Area area;
   final DateTime day;
   final AreaEntry initial;
+  final ValueNotifier<HealthDaySummary?> healthSummary;
   final ValueChanged<AreaEntry> onChanged;
   final VoidCallback onBackground;
   final Widget? notes;
@@ -613,15 +634,19 @@ class _AreaEditorState extends State<_AreaEditor> {
                 ],
               ),
               const SizedBox(height: 20),
-              _AreaFields(
-                area: area,
-                readEntry: () => _draft,
-                expanded: true,
-                notes: widget.notes,
-                onChanged: (v) {
-                  setState(() => _draft = v);
-                  widget.onChanged(v);
-                },
+              ValueListenableBuilder(
+                valueListenable: widget.healthSummary,
+                builder: (_, summary, _) => _AreaFields(
+                  area: area,
+                  readEntry: () => _draft,
+                  healthSummary: summary,
+                  expanded: true,
+                  notes: widget.notes,
+                  onChanged: (v) {
+                    setState(() => _draft = v);
+                    widget.onChanged(v);
+                  },
+                ),
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -653,6 +678,7 @@ class _AreaFields extends StatelessWidget {
     required this.area,
     required this.readEntry,
     required this.onChanged,
+    required this.healthSummary,
     this.expanded = false,
     this.counter,
     this.notes,
@@ -660,6 +686,7 @@ class _AreaFields extends StatelessWidget {
 
   final Area area;
   final ValueGetter<AreaEntry> readEntry;
+  final HealthDaySummary? healthSummary;
   final bool expanded;
   final ValueChanged<AreaEntry> onChanged;
   final Widget? counter, notes;
@@ -693,12 +720,73 @@ class _AreaFields extends StatelessWidget {
     final color = areaColor(id, context.palette);
     final scale = entry.rating == null ? area.scale : entry.scale;
     final isSport = id == 'sport';
+    final duration = isSport ? healthSummary?.sport : healthSummary?.sleep;
+    final imported = duration != null && duration > Duration.zero;
     final configured = {for (final f in area.allFields) f.id: f};
     final answers = {for (final a in entry.allAnswers) a.field.id: a};
     final fields = {
       ...configured,
       for (final a in answers.values) a.field.id: a.field,
     };
+
+    Widget manualDuration(BuildContext context) {
+      if (imported &&
+          !expanded &&
+          entry.duration == null &&
+          !entry.walk &&
+          !Focus.of(context).hasFocus) {
+        return const SizedBox.shrink();
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Measure(
+            key: ValueKey('$prefix-duration'),
+            title: imported ? s.healthManual : s.duration,
+            icon: Icons.timer_outlined,
+            unit: isSport ? s.minutes : s.hours,
+            maximum: AreaEntry.maxDuration(id),
+            integer: true,
+            valid: entry.validDuration(id),
+            color: color,
+            value: entry.duration == null
+                ? ''
+                : NumberFormat('0', s.localeName).format(entry.duration),
+            onChanged: (text) =>
+                onChanged(readEntry().copyWith(duration: int.tryParse(text))),
+          ),
+          if (isSport)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilterChip(
+                key: ValueKey('$prefix-walk'),
+                selected: entry.walk,
+                onSelected: (v) => onChanged(readEntry().copyWith(walk: v)),
+                visualDensity: VisualDensity.compact,
+                backgroundColor: context.palette.field,
+                selectedColor: color.withValues(alpha: .15),
+                checkmarkColor: color,
+                avatar: entry.walk
+                    ? null
+                    : Icon(
+                        Icons.directions_walk_rounded,
+                        size: 18,
+                        color: color,
+                      ),
+                label: Text(s.walk),
+                labelStyle: TextStyle(
+                  color: entry.walk ? color : context.palette.muted,
+                  fontWeight: FontWeight.w600,
+                ),
+                side: BorderSide(
+                  color: entry.walk ? color : context.palette.border,
+                ),
+              ),
+            ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -756,46 +844,24 @@ class _AreaFields extends StatelessWidget {
           note: entry.note,
           onChanged: (note) => onChanged(readEntry().copyWith(note: note)),
         ),
-        if (isSport || id == 'sleep')
-          _Measure(
-            key: ValueKey('$prefix-duration'),
-            title: s.duration,
-            icon: Icons.timer_outlined,
-            unit: isSport ? s.minutes : s.hours,
-            maximum: AreaEntry.maxDuration(id),
-            integer: true,
-            valid: entry.validDuration(id),
-            color: color,
-            value: entry.duration == null
-                ? ''
-                : NumberFormat('0', s.localeName).format(entry.duration),
-            onChanged: (text) =>
-                onChanged(readEntry().copyWith(duration: int.tryParse(text))),
-          ),
-        if (isSport)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilterChip(
-              key: ValueKey('$prefix-walk'),
-              selected: entry.walk,
-              onSelected: (v) => onChanged(readEntry().copyWith(walk: v)),
-              visualDensity: VisualDensity.compact,
-              backgroundColor: context.palette.field,
-              selectedColor: color.withValues(alpha: .15),
-              checkmarkColor: color,
-              avatar: entry.walk
-                  ? null
-                  : Icon(Icons.directions_walk_rounded, size: 18, color: color),
-              label: Text(s.walk),
-              labelStyle: TextStyle(
-                color: entry.walk ? color : context.palette.muted,
-                fontWeight: FontWeight.w600,
-              ),
-              side: BorderSide(
-                color: entry.walk ? color : context.palette.border,
-              ),
+        if (isSport || id == 'sleep') ...[
+          if (imported)
+            _ImportedDuration(
+              key: ValueKey('$prefix-health-summary'),
+              summary: healthSummary!,
+              sport: isSport,
+              manualMinutes: isSport && entry.validDuration(id)
+                  ? entry.duration ?? 0
+                  : 0,
             ),
+          // A measurement can arrive while the user is typing. Never replace
+          // their focused field or prefill it with a second copy of the time.
+          Focus(
+            key: ValueKey('$prefix-manual'),
+            canRequestFocus: false,
+            child: Builder(builder: manualDuration),
           ),
+        ],
         for (final field in fields.values)
           _AnswerInput(
             key: ValueKey(field),
@@ -811,6 +877,82 @@ class _AreaFields extends StatelessWidget {
         if (notes != null) ...[const SizedBox(height: 12), notes!],
         ?counter,
       ],
+    );
+  }
+}
+
+class _ImportedDuration extends StatelessWidget {
+  const _ImportedDuration({
+    required super.key,
+    required this.summary,
+    required this.sport,
+    required this.manualMinutes,
+  });
+
+  final HealthDaySummary summary;
+  final bool sport;
+  final int manualMinutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    String line(String name, Duration value) =>
+        '$name · ${healthDuration(s, value)}';
+    final parts = [
+      if (sport)
+        for (final item in summary.workouts.entries)
+          line(workoutLabel(s, item.key), item.value)
+      else ...[
+        if (summary.night > Duration.zero) line(s.healthNight, summary.night),
+        if (summary.nap > Duration.zero) line(s.healthNap, summary.nap),
+      ],
+    ];
+    final combined = parts.length > 1 || manualMinutes > 0;
+    final total = sport
+        ? summary.sport + Duration(minutes: manualMinutes)
+        : summary.sleep;
+    final palette = context.palette;
+    final title = TextStyle(
+      color: palette.text,
+      fontSize: 15,
+      fontWeight: FontWeight.w700,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.timer_outlined,
+              size: 18,
+              color: areaColor(sport ? 'sport' : 'sleep', palette),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                if (combined) Text(line(s.healthTotal, total), style: title),
+                for (final part in parts)
+                  Text(
+                    part,
+                    semanticsLabel: '${s.healthFrom} · $part',
+                    style: combined
+                        ? TextStyle(
+                            color: palette.muted,
+                            fontWeight: FontWeight.w600,
+                          )
+                        : title,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

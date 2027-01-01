@@ -3840,6 +3840,16 @@ class StringsZh extends Strings {
   String get healthIntegrations => '应用集成';
 
   @override
+  String get healthAutoImport => '自动添加到日记';
+
+  @override
+  String get healthAutoHint =>
+      '睡眠时长和各类运动的训练时长会自动更新，包括之前几天的数据。开启同步后，这些汇总数据会发送到你的受信任设备。';
+
+  @override
+  String get healthAutoRemove => '要从日记和已同步的设备中移除已关闭类别的自动汇总数据吗？手动记录会保留。';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

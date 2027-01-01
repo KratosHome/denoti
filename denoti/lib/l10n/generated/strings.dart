@@ -7630,6 +7630,24 @@ abstract class Strings {
   /// **'Integrations'**
   String get healthIntegrations;
 
+  /// No description provided for @healthAutoImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically add to journal'**
+  String get healthAutoImport;
+
+  /// No description provided for @healthAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep duration and workout time by activity type update automatically, including for previous days. When sync is on, these totals are shared with your trusted devices.'**
+  String get healthAutoHint;
+
+  /// No description provided for @healthAutoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove automatic totals for the categories you turned off from your journal and synced devices? Manual entries will remain.'**
+  String get healthAutoRemove;
+
   /// No description provided for @healthTitle.
   ///
   /// In en, this message translates to:

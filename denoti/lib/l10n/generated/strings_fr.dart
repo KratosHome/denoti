@@ -4082,6 +4082,17 @@ class StringsFr extends Strings {
   String get healthIntegrations => 'Intégrations';
 
   @override
+  String get healthAutoImport => 'Ajouter automatiquement au journal';
+
+  @override
+  String get healthAutoHint =>
+      'La durée du sommeil et le temps d’entraînement par activité se mettent à jour automatiquement, y compris pour les jours précédents. Si la synchronisation est activée, ces totaux sont transmis à vos appareils de confiance.';
+
+  @override
+  String get healthAutoRemove =>
+      'Supprimer les totaux automatiques des catégories désactivées du journal et des appareils synchronisés ? Les entrées manuelles seront conservées.';
+
+  @override
   String get healthTitle => 'Apple Health';
 
   @override

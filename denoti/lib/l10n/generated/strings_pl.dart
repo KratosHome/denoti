@@ -1849,6 +1849,21 @@ class StringsPl extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'Teraz · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '$date wróci motyw „$name”';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'Do $date włącznie';
+  }
+
+  @override
   String get holidayEnabled => 'Zmieniaj motyw na święta';
 
   @override
@@ -1937,6 +1952,9 @@ class StringsPl extends Strings {
   @override
   String get holidaySharedHint =>
       'Motywy i kalendarz świąt synchronizują się między zgodnymi urządzeniami';
+
+  @override
+  String get holidayNewYear => 'Nowy Rok';
 
   @override
   String get holidayChristmas => 'Boże Narodzenie';

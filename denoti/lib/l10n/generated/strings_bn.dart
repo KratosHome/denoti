@@ -1842,6 +1842,21 @@ class StringsBn extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'এখন · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '$date থেকে আবার “$name” থিম দেখা যাবে';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return '$date পর্যন্ত';
+  }
+
+  @override
   String get holidayEnabled => 'উৎসবের সময় থিম বদলান';
 
   @override
@@ -1930,6 +1945,9 @@ class StringsBn extends Strings {
   @override
   String get holidaySharedHint =>
       'থিম ও ছুটির ক্যালেন্ডার সামঞ্জস্যপূর্ণ ডিভাইসগুলোর মধ্যে সিঙ্ক হয়';
+
+  @override
+  String get holidayNewYear => 'ইংরেজি নববর্ষ';
 
   @override
   String get holidayChristmas => 'বড়দিন';

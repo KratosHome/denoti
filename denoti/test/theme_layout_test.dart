@@ -243,24 +243,22 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
+  for (final theme in [...AppTheme.standard, ...holidayPalettes.values]) {
     testWidgets(
       '${theme.headerAsset} supports six tabs, a narrow phone and a wide window',
       (t) async {
         final profile = AuditFixture();
-        if (theme is AppTheme) profile.store.setThemeKey(theme.name);
+        final standard = theme is AppTheme && AppTheme.standard.contains(theme);
+        if (standard) profile.store.setThemeKey(theme.name);
         t.view.devicePixelRatio = 1;
         addTearDown(t.view.reset);
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         await t.pumpWidget(
-          Denoti(
-            store: profile.store,
-            activePalette: theme is AppTheme ? null : theme,
-          ),
+          Denoti(store: profile.store, activePalette: standard ? null : theme),
         );
         for (final (size, scale) in [
           (const Size(320, 568), 2.0),
-          if (theme is! AppTheme) (const Size(844, 390), 1.0),
+          if (!standard) (const Size(844, 390), 1.0),
           (const Size(1040, 780), 1.0),
         ]) {
           t.view.physicalSize = size;

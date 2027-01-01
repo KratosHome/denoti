@@ -121,6 +121,14 @@ enum AppTheme implements AppPalette {
     sky: Color(0xfff5f0cc),
   );
 
+  static const standard = [orbit, porcelain, afterglow, matcha];
+
+  // Keep legacy sync keys readable without rewriting another device's choice.
+  static AppTheme baseFromKey(String? key) {
+    final theme = fromKey(key);
+    return standard.contains(theme) ? theme : orbit;
+  }
+
   const AppTheme({
     this.titleFont = 'Manrope',
     required this.sky,

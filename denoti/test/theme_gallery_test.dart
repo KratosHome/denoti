@@ -49,7 +49,7 @@ void main() {
           in holidayPalettes.entries)
         holiday.name: (palette: palette, title: holiday.label(uk))
     else
-      for (final theme in AppTheme.values)
+      for (final theme in AppTheme.standard)
         theme.name: (palette: theme, title: theme.label(uk)),
   };
   final gallery = ThemeGallery(
@@ -77,7 +77,7 @@ void main() {
 
   for (final MapEntry(key: name, value: choice) in choices.entries) {
     final palette = choice.palette;
-    final theme = palette is AppTheme ? palette : AppTheme.orbit;
+    final theme = holidays ? AppTheme.orbit : palette as AppTheme;
     for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
       testWidgets(
         '$name ${platform.name} visual references',

@@ -66,4 +66,5 @@ final holidayExamples = <Holiday, ({String region, DateTime date})>{
   Holiday.saintGeorge: (region: 'GB-ENG', date: DateTime(2027, 4, 23)),
   Holiday.womensDay: (region: 'UA', date: DateTime(2027, 3, 8)),
   Holiday.labourDay: (region: 'UA', date: DateTime(2027, 5, 1)),
+  Holiday.newYear: (region: 'UA', date: DateTime(2027, 1, 1)),
 };

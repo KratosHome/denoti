@@ -444,10 +444,17 @@ void main() {
       DateTime(2027, 11, 19),
     ),
     (
-      'ES',
+      'UA',
       Holiday.christmas,
+      Holiday.newYear,
+      DateTime(2026, 12, 29),
+      DateTime(2027, 1, 9),
+    ),
+    (
+      'ES',
+      Holiday.newYear,
       Holiday.threeKings,
-      DateTime(2026, 12, 31),
+      DateTime(2027, 1, 4),
       DateTime(2027, 1, 14),
     ),
     (
@@ -706,6 +713,36 @@ void main() {
   );
 
   testWidgets(
+    'A legacy Shchedryk preference stays intact while only New Year uses its art',
+    (t) async {
+      final (phone, mac) = await _syncedJournals();
+      mac.store
+        ..setThemeKey('shchedryk')
+        ..setHolidayCalendarRegion('UA')
+        ..setHolidayThemesEnabled(false);
+      await mac.send(phone);
+      JournalClock.debugNow = DateTime(2027, 1, 1);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      expect(_scope(t).selected, AppTheme.orbit);
+      expect(_scope(t).activePalette, AppTheme.orbit);
+
+      mac.store.setHolidayThemesEnabled(true);
+      await mac.send(phone);
+      await t.pumpAndSettle();
+      expect(_scope(t).holidaySchedule?.active, Holiday.newYear);
+      expect(_scope(t).activePalette, AppTheme.shchedryk);
+      expect(_scope(t).selected, AppTheme.orbit);
+      await _changeClock(t, DateTime(2027, 1, 9));
+      expect(_scope(t).activePalette, AppTheme.orbit);
+      expect(phone.store.themeKey, 'shchedryk');
+      await phone.sync.prepare();
+      expect(phone.records, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
     'The latest synced base returns with no calendar changes in the outbox',
     (t) async {
       final (phone, mac) = await _syncedJournals();
@@ -713,17 +750,17 @@ void main() {
         ..setThemeKey('matcha')
         ..setHolidayThemesEnabled(true);
       await mac.send(phone);
-      JournalClock.debugNow = DateTime(2027, 1, 1, 23, 59, 50);
+      JournalClock.debugNow = DateTime(2027, 1, 8, 23, 59, 50);
       await t.pumpWidget(Denoti(store: phone.store));
       await t.pumpAndSettle();
-      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.christmas]));
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.newYear]));
       expect(_scope(t).selected, AppTheme.matcha);
       mac.store.setThemeKey('porcelain');
       await mac.send(phone);
       await t.pumpAndSettle();
       expect(_scope(t).selected, AppTheme.porcelain);
-      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.christmas]));
-      JournalClock.debugNow = DateTime(2027, 1, 2);
+      expect(_scope(t).activePalette, same(holidayPalettes[Holiday.newYear]));
+      JournalClock.debugNow = DateTime(2027, 1, 9);
       await t.pump(const Duration(seconds: 10));
       await t.pumpAndSettle();
       expect(_scope(t).activePalette, AppTheme.porcelain);

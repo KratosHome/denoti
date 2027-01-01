@@ -162,7 +162,7 @@ void main() {
       paths.single.complete(root);
       await t.pump();
       _expectHidden();
-      expect(artwork(t).theme, theme);
+      expect(artwork(t).theme, AppTheme.baseFromKey(theme.name));
       expect(artwork(t).progress, same(animation));
       await draw(t, 600);
       expect(animation.isCompleted, isTrue);

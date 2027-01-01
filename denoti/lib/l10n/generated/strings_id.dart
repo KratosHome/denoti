@@ -1850,6 +1850,21 @@ class StringsId extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'Sekarang · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return 'Tema “$name” kembali pada $date';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'Sampai akhir $date';
+  }
+
+  @override
   String get holidayEnabled => 'Ganti tema saat hari raya';
 
   @override
@@ -1938,6 +1953,9 @@ class StringsId extends Strings {
   @override
   String get holidaySharedHint =>
       'Tema dan kalender hari libur disinkronkan antarperangkat yang kompatibel';
+
+  @override
+  String get holidayNewYear => 'Tahun Baru';
 
   @override
   String get holidayChristmas => 'Natal';

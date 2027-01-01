@@ -34,7 +34,7 @@ void main() {
     expect(AppTheme.fromKey(store.themeKey), AppTheme.orbit);
   });
 
-  test('Legacy preferences resolve to one of the five current themes', () {
+  test('Legacy sync keys remain readable but only standard themes can be permanent', () {
     const saved = {
       'moon': AppTheme.orbit,
       'aurora': AppTheme.orbit,
@@ -44,7 +44,9 @@ void main() {
       'carpathians': AppTheme.matcha,
       'newYear': AppTheme.shchedryk,
     };
-    expect(AppTheme.values, hasLength(5));
+    expect(AppTheme.standard, hasLength(4));
+    expect(AppTheme.baseFromKey('shchedryk'), AppTheme.orbit);
+    expect(AppTheme.baseFromKey('newYear'), AppTheme.orbit);
     for (final theme in AppTheme.values) {
       expect(AppTheme.fromKey(theme.name), theme);
     }
@@ -54,7 +56,7 @@ void main() {
   });
 
   test('New themes keep normal text and control labels readable', () {
-    for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
+    for (final theme in [...AppTheme.standard, ...holidayPalettes.values]) {
       void check(Color foreground, Color background) {
         final a = foreground.computeLuminance() + .05;
         final b = background.computeLuminance() + .05;
@@ -83,7 +85,7 @@ void main() {
 
   for (final (day, dayLabel, settings, settingsLabel) in const [
     (AppTheme.afterglow, 'Післясвітло', AppTheme.matcha, 'Матча'),
-    (AppTheme.shchedryk, 'Щедрик', AppTheme.porcelain, 'Порцеляна'),
+    (AppTheme.matcha, 'Матча', AppTheme.porcelain, 'Порцеляна'),
   ]) {
     testWidgets(
       '${day.name} to ${settings.name} preserves drafts and restores the theme',

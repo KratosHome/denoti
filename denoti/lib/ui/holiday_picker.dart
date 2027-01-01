@@ -1,12 +1,57 @@
 part of 'theme_picker.dart';
 
-String _nextChange(Strings s, ThemeScope scope, HolidaySchedule schedule) {
-  final date = schedule.nextChange;
-  if (date == null) return s.holidayNoUpcoming;
-  return s.holidayFrom(
-    DateFormat.MMMMd(s.localeName).format(date),
-    schedule.next?.label(s) ?? scope.selected.label(s),
-  );
+class _HolidayDates extends StatelessWidget {
+  const _HolidayDates({
+    required this.calendar,
+    required this.schedule,
+    required this.palette,
+  });
+
+  final HolidayCalendar calendar;
+  final HolidaySchedule schedule;
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Strings.of(context);
+    final date = DateFormat.MMMMd(s.localeName);
+    final change = schedule.nextChange;
+    final back = calendar.baseReturnDate(schedule);
+    final next = schedule.next;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 3,
+      children: [
+        if (change != null)
+          Text(
+            next == null
+                ? s.themeUntil(
+                    date.format(change.subtract(const Duration(days: 1))),
+                  )
+                : s.holidayFrom(date.format(change), next.label(s)),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: palette.text,
+            ),
+          ),
+        Text(
+          back == null
+              ? s.holidayNoUpcoming
+              : s.themeReturn(
+                  date.format(back),
+                  context.selectedTheme.label(s),
+                ),
+          key: const ValueKey('theme-return'),
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: palette.text,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 String _region(Strings s, String? code) =>
@@ -44,9 +89,8 @@ class _Holidays extends StatelessWidget {
     final schedule = scope.holidaySchedule ?? calendar.resolve(today);
     final featured = schedule.active ?? schedule.next;
     final date = DateFormat.MMMMd(s.localeName);
-    String detail() {
+    String upcomingDetail() {
       if (!themes.enabled) return s.holidayPreviewAction;
-      if (schedule.active != null) return _nextChange(s, scope, schedule);
       final start = schedule.nextChange!;
       final after = calendar.resolve(start).nextChange;
       if (after == null) return date.format(start);
@@ -133,7 +177,20 @@ class _Holidays extends StatelessWidget {
                   : schedule.active == null
                   ? s.holidayUpNext
                   : s.holidayNow,
-              detail: detail(),
+              detail: themes.enabled && schedule.active != null
+                  ? _HolidayDates(
+                      calendar: calendar,
+                      schedule: schedule,
+                      palette: themes.palettes[featured]!,
+                    )
+                  : Text(
+                      upcomingDetail(),
+                      style: TextStyle(
+                        color: themes.palettes[featured]!.text,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
               onTap: () => onPreview(featured),
             )
           else
@@ -270,7 +327,8 @@ class _Feature extends StatelessWidget {
   });
   final Holiday holiday;
   final AppPalette palette;
-  final String tag, detail;
+  final String tag;
+  final Widget detail;
   final VoidCallback onTap;
 
   @override
@@ -326,14 +384,7 @@ class _Feature extends StatelessWidget {
                       holiday.label(Strings.of(context)),
                       style: palette.pageTitle(25, height: 1.35),
                     ),
-                    Text(
-                      detail,
-                      style: TextStyle(
-                        color: p.text,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    detail,
                   ],
                 ),
               ),

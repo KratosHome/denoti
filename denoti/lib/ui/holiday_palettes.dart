@@ -4,6 +4,7 @@ import '../data/holiday_catalog.dart';
 import 'app_theme.dart';
 
 const holidayPalettes = <Holiday, AppPalette>{
+  Holiday.newYear: AppTheme.shchedryk,
   Holiday.valentinesDay: AppPalette(
     headerAsset: 'assets/themes/valentine_header.webp',
     welcomeAsset: 'assets/themes/valentine_welcome.webp',

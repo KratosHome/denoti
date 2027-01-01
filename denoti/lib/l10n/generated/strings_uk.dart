@@ -1839,6 +1839,21 @@ class StringsUk extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'Зараз · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '$date повернеться «$name»';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'До $date включно';
+  }
+
+  @override
   String get holidayEnabled => 'Змінювати тему у свята';
 
   @override
@@ -1927,6 +1942,9 @@ class StringsUk extends Strings {
   @override
   String get holidaySharedHint =>
       'Теми й календар свят синхронізуються між сумісними пристроями';
+
+  @override
+  String get holidayNewYear => 'Новий рік';
 
   @override
   String get holidayChristmas => 'Різдво';

@@ -114,12 +114,13 @@ void main() {
       expect(palette(), AppTheme.matcha);
       expect(store.holidayThemesEnabled, isNull);
       await tap('day-theme');
-      expect(_tile(AppTheme.shchedryk), findsOneWidget);
+      expect(_tile(AppTheme.shchedryk), findsNothing);
       await tap('theme-tab-holidays');
       expect(_key('holiday-feature-christmas'), findsOneWidget);
       await tap('holiday-enabled');
       expect(palette(), same(holidayPalettes[Holiday.christmas]));
       for (final (holiday, title) in const [
+        (Holiday.newYear, 'Щедрик · Новий рік'),
         (Holiday.valentinesDay, 'День закоханих'),
         (Holiday.easter, 'Великдень'),
         (Holiday.halloween, 'Гелловін'),
@@ -381,7 +382,7 @@ void main() {
     },
   );
 
-  testWidgets('Shchedryk leads a grid of five selectable previews', (
+  testWidgets('Only the four permanent themes appear in the base grid', (
     tester,
   ) async {
     final selected = <AppTheme>[];
@@ -389,8 +390,9 @@ void main() {
     expect(_key('theme-local-only'), findsNothing);
     expect(find.text('Тема оформлення'), findsOneWidget);
     final s = Strings.of(tester.element(_key('theme-picker')));
-    expect(AppTheme.values, hasLength(5));
-    for (final theme in AppTheme.values) {
+    expect(AppTheme.standard, hasLength(4));
+    expect(_tile(AppTheme.shchedryk), findsNothing);
+    for (final theme in AppTheme.standard) {
       expect(find.text(theme.label(s)), findsOneWidget);
       final tile = _tile(theme);
       expect(tile.hitTestable(), findsOneWidget);
@@ -400,16 +402,12 @@ void main() {
       );
     }
     Rect preview(AppTheme theme) => tester.getRect(_tile(theme));
-    final banner = preview(AppTheme.shchedryk);
     for (final (left, right) in const [
       (AppTheme.orbit, AppTheme.porcelain),
       (AppTheme.afterglow, AppTheme.matcha),
     ]) {
       final first = preview(left);
       final second = preview(right);
-      expect(banner.bottom, lessThan(first.top));
-      expect(banner.left, first.left);
-      expect(banner.right, second.right);
       expect(first.top, second.top);
       expect(first.size, second.size);
     }
@@ -417,11 +415,14 @@ void main() {
       preview(AppTheme.orbit).bottom,
       lessThan(preview(AppTheme.matcha).top),
     );
-    for (final theme in AppTheme.values) {
+    for (final theme in AppTheme.standard) {
       await tester.chooseTheme(theme);
-      if (theme != AppTheme.values.last) await tester.openPicker();
+      if (theme != AppTheme.standard.last) await tester.openPicker();
     }
-    expect(selected, AppTheme.values.where((theme) => theme != AppTheme.orbit));
+    expect(
+      selected,
+      AppTheme.standard.where((theme) => theme != AppTheme.orbit),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -456,11 +457,11 @@ void main() {
       selected.add,
       size: const Size(320, 568),
       scale: 2,
-      selected: AppTheme.shchedryk,
+      selected: AppTheme.porcelain,
     );
     expect(
       find.descendant(
-        of: _tile(AppTheme.shchedryk),
+        of: _tile(AppTheme.porcelain),
         matching: find.byIcon(Icons.check_rounded),
       ),
       findsOneWidget,
@@ -530,7 +531,7 @@ void main() {
       language: 'ar',
       size: const Size(568, 320),
       scale: 2,
-      selected: AppTheme.shchedryk,
+      selected: AppTheme.porcelain,
     );
     expect(
       Directionality.of(tester.element(_key('theme-picker'))),

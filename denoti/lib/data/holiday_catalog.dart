@@ -67,6 +67,7 @@ enum Holiday {
   saintGeorge,
   womensDay,
   labourDay,
+  newYear,
 }
 
 /// Civil dates use UTC midnight as a storage convention, never as an instant.
@@ -133,6 +134,7 @@ final holidayCatalog = List<HolidayRule>.unmodifiable([
     },
   ),
   _fixed(Holiday.christmas, null, 12, 25),
+  _fixed(Holiday.newYear, null, 1, 1),
   _fixed(Holiday.valentinesDay, null, 2, 14),
   _fixed(Holiday.halloween, null, 10, 31),
 

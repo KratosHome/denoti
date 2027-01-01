@@ -1837,6 +1837,21 @@ class StringsTr extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'Şimdi · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '$date tarihinde “$name” geri dönecek';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'Son gün · $date';
+  }
+
+  @override
   String get holidayEnabled => 'Bayramlarda temayı değiştir';
 
   @override
@@ -1925,6 +1940,9 @@ class StringsTr extends Strings {
   @override
   String get holidaySharedHint =>
       'Temalar ve tatil takvimi uyumlu cihazlar arasında eşitlenir';
+
+  @override
+  String get holidayNewYear => 'Yılbaşı';
 
   @override
   String get holidayChristmas => 'Noel';

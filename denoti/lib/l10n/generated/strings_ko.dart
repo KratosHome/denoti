@@ -1766,6 +1766,21 @@ class StringsKo extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return '현재 · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '$date부터 ‘$name’ 테마로 돌아가요';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return '$date까지';
+  }
+
+  @override
   String get holidayEnabled => '기념일에 테마 변경';
 
   @override
@@ -1852,6 +1867,9 @@ class StringsKo extends Strings {
 
   @override
   String get holidaySharedHint => '호환되는 기기 간에 테마와 공휴일 캘린더가 동기화됩니다';
+
+  @override
+  String get holidayNewYear => '새해';
 
   @override
   String get holidayChristmas => '크리스마스';

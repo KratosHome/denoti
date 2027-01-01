@@ -416,7 +416,8 @@ void main() {
       await t.pumpAndSettle();
       expect(t.element(key('theme-picker')).palette, AppTheme.matcha);
       await tap('theme-local-only');
-      expect(t.element(key('theme-picker')).palette, AppTheme.shchedryk);
+      expect(phone.store.themeKey, 'shchedryk');
+      expect(t.element(key('theme-picker')).palette, AppTheme.orbit);
       await tap('theme-matcha');
       await phone.send(mac);
       expect(mac.store.themeKey, 'matcha');

@@ -403,7 +403,7 @@ class _DenotiState extends State<Denoti> {
     _syncPreferences =
         store.hasSyncEnabled &&
         store.syncCategories.contains(SyncCategory.preferences);
-    _theme = AppTheme.fromKey(appearance.key);
+    _theme = AppTheme.baseFromKey(appearance.key);
     final saved = store.holidayPreferences;
     _holidaysEnabled = saved.enabled;
     _region = saved.region;

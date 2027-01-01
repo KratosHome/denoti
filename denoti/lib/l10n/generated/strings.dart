@@ -3484,6 +3484,24 @@ abstract class Strings {
   /// **'Base theme · {name}'**
   String themeBase(String name);
 
+  /// No description provided for @themeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Now · {name}'**
+  String themeActive(String name);
+
+  /// No description provided for @themeReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” returns on {date}'**
+  String themeReturn(String date, String name);
+
+  /// No description provided for @themeUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Through {date}'**
+  String themeUntil(String date);
+
   /// No description provided for @holidayEnabled.
   ///
   /// In en, this message translates to:
@@ -3651,6 +3669,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Themes and the holiday calendar sync across compatible devices'**
   String get holidaySharedHint;
+
+  /// No description provided for @holidayNewYear.
+  ///
+  /// In en, this message translates to:
+  /// **'New Year'**
+  String get holidayNewYear;
 
   /// No description provided for @holidayChristmas.
   ///

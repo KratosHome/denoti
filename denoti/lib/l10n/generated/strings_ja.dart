@@ -1764,6 +1764,21 @@ class StringsJa extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return '現在 · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '$dateに「$name」に戻ります';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return '$dateまで';
+  }
+
+  @override
   String get holidayEnabled => '祝祭日にテーマを変更';
 
   @override
@@ -1850,6 +1865,9 @@ class StringsJa extends Strings {
 
   @override
   String get holidaySharedHint => '対応デバイス間でテーマと祝日カレンダーが同期されます';
+
+  @override
+  String get holidayNewYear => 'お正月';
 
   @override
   String get holidayChristmas => 'クリスマス';

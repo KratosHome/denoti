@@ -1856,6 +1856,21 @@ class StringsNl extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'Nu · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '‘$name’ komt terug op $date';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'Tot en met $date';
+  }
+
+  @override
   String get holidayEnabled => 'Thema wisselen op feestdagen';
 
   @override
@@ -1944,6 +1959,9 @@ class StringsNl extends Strings {
   @override
   String get holidaySharedHint =>
       'Thema’s en de feestdagenkalender worden gesynchroniseerd tussen compatibele apparaten';
+
+  @override
+  String get holidayNewYear => 'Nieuwjaar';
 
   @override
   String get holidayChristmas => 'Kerstmis';

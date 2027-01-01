@@ -1825,6 +1825,21 @@ class StringsAr extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'الآن · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return 'تعود سمة «$name» في $date';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'حتى نهاية $date';
+  }
+
+  @override
   String get holidayEnabled => 'تغيير السمة في الأعياد';
 
   @override
@@ -1913,6 +1928,9 @@ class StringsAr extends Strings {
   @override
   String get holidaySharedHint =>
       'تتم مزامنة السمات وتقويم العطلات بين الأجهزة المتوافقة';
+
+  @override
+  String get holidayNewYear => 'رأس السنة الميلادية';
 
   @override
   String get holidayChristmas => 'عيد الميلاد';

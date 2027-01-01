@@ -1851,6 +1851,21 @@ class StringsPt extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'Agora · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return 'O tema “$name” volta em $date';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'Até o fim de $date';
+  }
+
+  @override
   String get holidayEnabled => 'Mudar o tema nos feriados';
 
   @override
@@ -1939,6 +1954,9 @@ class StringsPt extends Strings {
   @override
   String get holidaySharedHint =>
       'Os temas e o calendário de feriados são sincronizados entre dispositivos compatíveis';
+
+  @override
+  String get holidayNewYear => 'Ano Novo';
 
   @override
   String get holidayChristmas => 'Natal';

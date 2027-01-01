@@ -1843,6 +1843,21 @@ class StringsVi extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'Hiện tại · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return 'Chủ đề “$name” sẽ trở lại vào $date';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'Đến hết $date';
+  }
+
+  @override
   String get holidayEnabled => 'Đổi chủ đề vào ngày lễ';
 
   @override
@@ -1931,6 +1946,9 @@ class StringsVi extends Strings {
   @override
   String get holidaySharedHint =>
       'Chủ đề và lịch ngày lễ được đồng bộ hóa giữa các thiết bị tương thích';
+
+  @override
+  String get holidayNewYear => 'Tết Dương lịch';
 
   @override
   String get holidayChristmas => 'Giáng sinh';

@@ -71,9 +71,7 @@ class HolidayCalendar {
     return earliest;
   }
 
-  HolidaySchedule resolve(DateTime local) {
-    // Count calendar days, not elapsed hours between local midnights.
-    final today = DateTime.utc(local.year, local.month, local.day);
+  List<_Event> _events(DateTime today) {
     final events = <_Event>[];
     for (final rule in _rules) {
       for (var year = today.year - 1; year <= today.year + 1; year++) {
@@ -84,7 +82,31 @@ class HolidayCalendar {
         if (end >= -_margin) events.add(_Event(rule, offset, end));
       }
     }
+    return events;
+  }
 
+  /// The first day back on the base theme, including any holiday handovers.
+  DateTime? baseReturnDate(HolidaySchedule schedule) {
+    if (schedule.active == null) return null;
+    final change = schedule.nextChange;
+    if (change == null || schedule.next == null) return change;
+
+    // Merge touching windows. Their winners can change within the interval
+    // but the base theme cannot appear until the first uncovered civil day.
+    final events = _events(change)..sort((a, b) => a.start.compareTo(b.start));
+    var firstFree = 0;
+    for (final event in events) {
+      if (event.start - _margin > firstFree) break;
+      final last = event.end + _margin;
+      if (last >= firstFree) firstFree = last + 1;
+    }
+    return change.add(Duration(days: firstFree));
+  }
+
+  HolidaySchedule resolve(DateTime local) {
+    // Count calendar days, not elapsed hours between local midnights.
+    final today = DateTime.utc(local.year, local.month, local.day);
+    final events = _events(today);
     final current = _winner(events, 0);
     int? change;
     Holiday? next;

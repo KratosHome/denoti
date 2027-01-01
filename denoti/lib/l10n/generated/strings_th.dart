@@ -1828,6 +1828,21 @@ class StringsTh extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'ตอนนี้ · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return 'กลับไปใช้ธีม “$name” ในวันที่ $date';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'ถึงสิ้นวันที่ $date';
+  }
+
+  @override
   String get holidayEnabled => 'เปลี่ยนธีมตามเทศกาล';
 
   @override
@@ -1916,6 +1931,9 @@ class StringsTh extends Strings {
   @override
   String get holidaySharedHint =>
       'ธีมและปฏิทินวันหยุดจะซิงค์กันระหว่างอุปกรณ์ที่รองรับ';
+
+  @override
+  String get holidayNewYear => 'วันขึ้นปีใหม่';
 
   @override
   String get holidayChristmas => 'วันคริสต์มาส';

@@ -27,11 +27,18 @@ class ThemeGallery {
     '../.local/audit/$buildVersion/themes/$mode',
   );
 
-  static Map<String, String> _expected() =>
-      (jsonDecode(_baseline.readAsStringSync()) as Map).cast<String, String>();
+  static Map<String, String> _expected() {
+    final hashes = (jsonDecode(_baseline.readAsStringSync()) as Map)
+        .cast<String, String>();
+    // Older snapshots included Shchedryk in the standard gallery.
+    hashes.removeWhere(
+      (path, _) => path.split('/')[1] == AppTheme.shchedryk.name,
+    );
+    return hashes;
+  }
 
   static void checkBaseline() =>
-      _validate(_expected(), AppTheme.values.map((theme) => theme.name));
+      _validate(_expected(), AppTheme.standard.map((theme) => theme.name));
 
   static void _validate(Map<String, String> hashes, Iterable<String> themes) {
     expect(themes, isNotEmpty);

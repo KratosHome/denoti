@@ -55,6 +55,8 @@ void main() {
     () async {
       expect(holidayPalettes.keys, unorderedEquals(Holiday.values));
       expect(holidayExamples.keys, unorderedEquals(holidayPalettes.keys));
+      expect(holidayPalettes[Holiday.newYear], same(AppTheme.shchedryk));
+      expect(AppTheme.standard, isNot(contains(AppTheme.shchedryk)));
       final all = <String>{};
       final portraitsTwoByThree = {
         holidayPalettes[Holiday.uaeUnion]!,
@@ -84,7 +86,7 @@ void main() {
         holidayPalettes[Holiday.indonesiaIndependence]!: 511,
         holidayPalettes[Holiday.bangladeshIndependence]!: 511,
       };
-      for (final theme in [...AppTheme.values, ...holidayPalettes.values]) {
+      for (final theme in [...AppTheme.standard, ...holidayPalettes.values]) {
         for (final path in [theme.welcomeAsset, theme.headerAsset]) {
           expect(all.add(path), isTrue, reason: path);
           final asset = await rootBundle.load(path);
@@ -128,7 +130,7 @@ void main() {
       addTearDown(t.view.reset);
       final store = JournalStore.memory()..setLanguage('uk');
       addTearDown(store.close);
-      for (final theme in AppTheme.values) {
+      for (final theme in AppTheme.standard) {
         store.setThemeKey(theme.name);
         t.view.physicalSize = const Size(940, 650);
         await t.pumpWidget(Denoti(store: store));

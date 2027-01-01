@@ -1736,6 +1736,21 @@ class StringsZh extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return '当前 · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '$date恢复为“$name”';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return '截至$date（含当天）';
+  }
+
+  @override
   String get holidayEnabled => '节日期间更换主题';
 
   @override
@@ -1822,6 +1837,9 @@ class StringsZh extends Strings {
 
   @override
   String get holidaySharedHint => '主题和节假日日历会在兼容设备之间同步';
+
+  @override
+  String get holidayNewYear => '元旦';
 
   @override
   String get holidayChristmas => '圣诞节';

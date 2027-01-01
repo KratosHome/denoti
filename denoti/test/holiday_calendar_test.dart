@@ -739,8 +739,8 @@ void main() {
     );
   });
 
-  test('All 64 IDs have dates, no Russian national calendar is registered', () {
-    expect(Holiday.values.length, 64);
+  test('All 65 IDs have dates, no Russian national calendar is registered', () {
+    expect(Holiday.values.length, 65);
     expect(
       holidayCatalog.map((r) => r.holiday).toSet(),
       Holiday.values.toSet(),
@@ -824,37 +824,72 @@ void main() {
     );
   });
 
-  test(
-    'Cross-year Christmas ends on Jan 2, or yields directly to Epiphany',
-    () {
-      final christmas = calendar('UA', {Holiday.christmas});
-      expect(
-        christmas.resolve(DateTime(2026, 12, 17)).nextChange,
-        DateTime.utc(2026, 12, 18),
-      );
-      for (final day in [DateTime(2026, 12, 18), DateTime(2027, 1, 1)]) {
-        expect(christmas.resolve(day), (
-          active: Holiday.christmas,
-          nextChange: DateTime.utc(2027, 1, 2),
-          next: null,
-        ));
-      }
-      expect(christmas.resolve(DateTime(2027, 1, 2)).active, isNull);
-      final spain = calendar('ES', holidayExamples.keys.toSet());
-      expect(spain.resolve(DateTime(2026, 12, 30)), (
+  test('Christmas still ends on Jan 2 without the New Year palette', () {
+    final christmas = calendar('UA', {Holiday.christmas});
+    expect(
+      christmas.resolve(DateTime(2026, 12, 17)).nextChange,
+      DateTime.utc(2026, 12, 18),
+    );
+    for (final day in [DateTime(2026, 12, 18), DateTime(2027, 1, 1)]) {
+      expect(christmas.resolve(day), (
         active: Holiday.christmas,
-        nextChange: DateTime.utc(2026, 12, 31),
-        next: Holiday.threeKings,
+        nextChange: DateTime.utc(2027, 1, 2),
+        next: null,
       ));
-      for (final day in [DateTime(2026, 12, 31), DateTime(2027, 1, 13)]) {
-        expect(spain.resolve(day), (
-          active: Holiday.threeKings,
-          nextChange: DateTime.utc(2027, 1, 14),
-          next: null,
-        ));
+    }
+    expect(christmas.resolve(DateTime(2027, 1, 2)).active, isNull);
+  });
+
+  test('Christmas hands over to New Year before the base returns on Jan 9', () {
+    for (final region in [null, 'UA', 'US']) {
+      final local = calendar(region);
+      final before = local.resolve(DateTime(2026, 12, 17));
+      expect(local.baseReturnDate(before), isNull);
+      final christmas = local.resolve(DateTime(2026, 12, 28, 23, 59));
+      expect(christmas, (
+        active: Holiday.christmas,
+        next: Holiday.newYear,
+        nextChange: DateTime.utc(2026, 12, 29),
+      ));
+      final back = DateTime.utc(2027, 1, 9);
+      expect(local.baseReturnDate(christmas), back);
+      for (final day in [
+        DateTime(2026, 12, 29),
+        DateTime(2027, 1, 1),
+        DateTime(2027, 1, 8, 23, 59),
+      ]) {
+        final now = local.resolve(day);
+        expect(now, (active: Holiday.newYear, next: null, nextChange: back));
+        expect(local.baseReturnDate(now), back);
+        expect(local.celebration(Holiday.newYear, day), DateTime.utc(2027));
       }
-    },
-  );
+      expect(local.resolve(back).active, isNull);
+      expect(local.celebration(Holiday.newYear, back), DateTime.utc(2028));
+    }
+  });
+
+  test('The return date includes Epiphany after New Year in Spain', () {
+    final spain = calendar('ES');
+    final back = DateTime.utc(2027, 1, 14);
+    final christmas = spain.resolve(DateTime(2026, 12, 25));
+    expect(christmas.next, Holiday.newYear);
+    expect(spain.baseReturnDate(christmas), back);
+    final newYear = spain.resolve(DateTime(2027, 1, 3, 23, 59));
+    expect(newYear, (
+      active: Holiday.newYear,
+      nextChange: DateTime.utc(2027, 1, 4),
+      next: Holiday.threeKings,
+    ));
+    expect(spain.baseReturnDate(newYear), back);
+    for (final day in [DateTime(2027, 1, 4), DateTime(2027, 1, 13)]) {
+      expect(spain.resolve(day), (
+        active: Holiday.threeKings,
+        nextChange: back,
+        next: null,
+      ));
+    }
+    expect(spain.resolve(back).active, isNull);
+  });
 
   test(
     'Actual holiday wins, then future, region and fixed catalogue order',
@@ -990,6 +1025,7 @@ void main() {
       for (final region in regions) {
         final all = calendar(region);
         var previous = all.resolve(first);
+        var baseDate = all.baseReturnDate(previous);
         for (
           var date = first.add(day);
           !date.isAfter(last);
@@ -1000,6 +1036,16 @@ void main() {
           if (previous.active != today.active) {
             expect(previous.nextChange, date, reason: '$region $date');
             expect(previous.next, today.active, reason: '$region $date');
+            if (today.active == null) {
+              expect(baseDate, date, reason: '$region $date');
+            } else if (previous.active != null) {
+              expect(
+                all.baseReturnDate(today),
+                baseDate,
+                reason: '$region $date',
+              );
+            }
+            baseDate = all.baseReturnDate(today);
           } else if (previous != today ||
               previous.nextChange == null ||
               !previous.nextChange!.isAfter(date)) {

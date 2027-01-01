@@ -1860,6 +1860,21 @@ class StringsDe extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'Aktuell · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return 'Am $date kehrt „$name“ zurück';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return 'Bis einschließlich $date';
+  }
+
+  @override
   String get holidayEnabled => 'Design an Feiertagen wechseln';
 
   @override
@@ -1949,6 +1964,9 @@ class StringsDe extends Strings {
   @override
   String get holidaySharedHint =>
       'Designs und Feiertagskalender werden zwischen kompatiblen Geräten synchronisiert';
+
+  @override
+  String get holidayNewYear => 'Neujahr';
 
   @override
   String get holidayChristmas => 'Weihnachten';

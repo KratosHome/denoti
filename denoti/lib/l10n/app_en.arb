@@ -664,6 +664,33 @@
       }
     }
   },
+  "themeActive": "Now · {name}",
+  "@themeActive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeReturn": "“{name}” returns on {date}",
+  "@themeReturn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "themeUntil": "Through {date}",
+  "@themeUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "holidayEnabled": "Change theme for holidays",
   "holidayHint": "7 days before and 7 days after each holiday",
   "holidayCalendar": "Holiday calendar",
@@ -709,6 +736,7 @@
   "holidayNoUpcoming": "No upcoming changes",
   "holidayLocalHint": "Themes and calendar saved on this device",
   "holidaySharedHint": "Themes and the holiday calendar sync across compatible devices",
+  "holidayNewYear": "New Year",
   "holidayChristmas": "Christmas",
   "holidayEaster": "Easter",
   "holidayValentinesDay": "Valentine’s Day",

@@ -21,6 +21,18 @@ extension ThemeLabel on AppTheme {
   };
 }
 
+String currentThemeLabel(BuildContext context, {bool showStatus = false}) {
+  final s = Strings.of(context);
+  final scope = ThemeScope.of(context);
+  final preview = HolidayControls.maybeOf(context)?.preview;
+  final active = preview ?? scope.holidaySchedule?.active;
+  final name = active == Holiday.newYear
+      ? s.themeShchedryk
+      : active?.label(s) ?? scope.selected.label(s);
+  if (preview != null) return '${s.holidayPreview} · $name';
+  return showStatus ? s.themeActive(name) : name;
+}
+
 Future<void> showThemePicker(BuildContext context) async {
   final selected = await showModalBottomSheet<AppTheme>(
     context: context,
@@ -135,7 +147,7 @@ class _ThemePickerState extends State<_ThemePicker> {
     final (title, hint) = switch (_page) {
       _Page.calendar => (s.holidayCalendar, s.holidayLanguageHint),
       _Page.catalog => (s.holidayCatalog, s.holidayPreviewHint),
-      _ => (s.themeTitle, s.themeBase(scope.selected.label(s))),
+      _ => (s.themeTitle, currentThemeLabel(context, showStatus: true)),
     };
     return SafeArea(
       top: false,
@@ -182,10 +194,11 @@ class _ThemePickerState extends State<_ThemePicker> {
                       ),
                       Text(
                         hint,
+                        key: subpage ? null : const ValueKey('theme-active'),
                         style: TextStyle(
-                          color: p.muted,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                          color: subpage ? p.muted : p.accent,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
                         ),
                       ),
                     ],
@@ -412,14 +425,12 @@ class _StandardThemes extends StatelessWidget {
     final scope = ThemeScope.of(context);
     final schedule = scope.holidaySchedule;
     final p = context.palette;
-    Widget tile(AppTheme theme) =>
-        _Preview(theme, onTap: () => onChoose(theme));
+    final controls = HolidayControls.maybeOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        if (schedule?.active != null &&
-            HolidayControls.maybeOf(context) != null)
+        if (schedule?.active != null && controls != null)
           Material(
             color: p.surface,
             borderRadius: BorderRadius.circular(16),
@@ -428,13 +439,10 @@ class _StandardThemes extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _nextChange(s, scope, schedule!),
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: p.text,
-                    ),
+                  _HolidayDates(
+                    calendar: _calendar(controls),
+                    schedule: schedule!,
+                    palette: p,
                   ),
                   InkWell(
                     key: const ValueKey('holiday-disable'),
@@ -466,11 +474,10 @@ class _StandardThemes extends StatelessWidget {
               ),
             ),
           ),
-        tile(AppTheme.shchedryk),
         _ThemeGrid(
           children: [
-            for (final theme in AppTheme.values)
-              if (theme != AppTheme.shchedryk) tile(theme),
+            for (final theme in AppTheme.standard)
+              _Preview(theme, onTap: () => onChoose(theme)),
           ],
         ),
       ],
@@ -522,7 +529,6 @@ class _Preview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = theme == context.selectedTheme;
-    final featured = theme == AppTheme.shchedryk;
     final name = theme.label(Strings.of(context));
     final badge = selected
         ? DecoratedBox(
@@ -542,7 +548,7 @@ class _Preview extends StatelessWidget {
       children: [
         for (final color in [
           theme.accent,
-          featured ? theme.pink : theme.softAccent,
+          theme.softAccent,
           theme.muted,
           theme.text,
         ])
@@ -555,32 +561,27 @@ class _Preview extends StatelessWidget {
     final caption = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: featured ? 13 : 3,
+      spacing: 3,
       children: [
         Text(
           name,
-          style: featured
-              ? theme.pageTitle(22, height: 32 / 22)
-              : TextStyle(
-                  color: theme.text,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  height: 24 / 15,
-                ),
-        ),
-        if (featured)
-          swatches
-        else
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 26),
-            child: Row(
-              spacing: 4,
-              children: [
-                Expanded(child: swatches),
-                ?badge,
-              ],
-            ),
+          style: TextStyle(
+            color: theme.text,
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            height: 24 / 15,
           ),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 26),
+          child: Row(
+            spacing: 4,
+            children: [
+              Expanded(child: swatches),
+              ?badge,
+            ],
+          ),
+        ),
       ],
     );
 
@@ -601,101 +602,25 @@ class _Preview extends StatelessWidget {
           key: ValueKey('theme-${theme.name}'),
           onTap: onTap,
           child: ExcludeSemantics(
-            child: featured
-                ? _ShchedrykBanner(caption: caption, badge: badge)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Ink.image(
-                        image: AssetImage(theme.headerAsset),
-                        onImageError: (_, _) {},
-                        height:
-                            ThemeScope.of(context).holidaySchedule?.active ==
-                                null
-                            ? 73
-                            : 56,
-                        fit: BoxFit.cover,
-                      ),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          12,
-                          9,
-                          10,
-                          10,
-                        ),
-                        child: caption,
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ShchedrykBanner extends StatelessWidget {
-  const _ShchedrykBanner({required this.caption, required this.badge});
-
-  final Widget caption;
-  final Widget? badge;
-
-  @override
-  Widget build(BuildContext context) {
-    const theme = AppTheme.shchedryk;
-    final sky = theme.sky;
-    final largeText = MediaQuery.textScalerOf(context).scale(22) > 30;
-    return Ink(
-      decoration: BoxDecoration(
-        image: theme.headerDecoration(
-          alignment: AlignmentDirectional.centerEnd,
-          matchTextDirection: true,
-        ),
-      ),
-      child: Ink(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.centerStart,
-            end: AlignmentDirectional.centerEnd,
-            colors: [
-              sky,
-              sky.withValues(alpha: .96),
-              sky.withValues(alpha: largeText ? .75 : 0),
-            ],
-            stops: largeText ? const [0, .27, 1] : const [0, .27, .59],
-          ),
-        ),
-        child: Stack(
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight:
-                    ThemeScope.of(context).holidaySchedule?.active == null
-                    ? 130
-                    : 94,
-              ),
-              child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  16,
-                  16,
-                  largeText ? 46 : 16,
-                  16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Ink.image(
+                  image: AssetImage(theme.headerAsset),
+                  onImageError: (_, _) {},
+                  height: ThemeScope.of(context).holidaySchedule?.active == null
+                      ? 73
+                      : 56,
+                  fit: BoxFit.cover,
                 ),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  heightFactor: 1,
-                  child: FractionallySizedBox(
-                    widthFactor: largeText ? 1 : .48,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: caption,
-                  ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 10, 10),
+                  child: caption,
                 ),
-              ),
+              ],
             ),
-            if (badge != null)
-              PositionedDirectional(top: 9, end: 10, child: badge!),
-          ],
+          ),
         ),
       ),
     );

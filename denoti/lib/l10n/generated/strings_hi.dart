@@ -1844,6 +1844,21 @@ class StringsHi extends Strings {
   }
 
   @override
+  String themeActive(String name) {
+    return 'अभी · $name';
+  }
+
+  @override
+  String themeReturn(String date, String name) {
+    return '$date को “$name” थीम वापस आएगी';
+  }
+
+  @override
+  String themeUntil(String date) {
+    return '$date के अंत तक';
+  }
+
+  @override
   String get holidayEnabled => 'त्योहारों पर थीम बदलें';
 
   @override
@@ -1932,6 +1947,9 @@ class StringsHi extends Strings {
   @override
   String get holidaySharedHint =>
       'थीम और छुट्टियों का कैलेंडर संगत डिवाइसों के बीच सिंक होते हैं';
+
+  @override
+  String get holidayNewYear => 'नव वर्ष';
 
   @override
   String get holidayChristmas => 'क्रिसमस';

@@ -12,6 +12,7 @@ import 'journal_clock.dart';
 
 extension HolidayLabel on Holiday {
   String label(Strings s) => switch (this) {
+    Holiday.newYear => '${s.themeShchedryk} · ${s.holidayNewYear}',
     Holiday.christmas => s.holidayChristmas,
     Holiday.easter => s.holidayEaster,
     Holiday.valentinesDay => s.holidayValentinesDay,

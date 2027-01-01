@@ -68,6 +68,49 @@ extension on WidgetTester {
 void main() {
   tearDown(() => JournalClock.debugNow = null);
 
+  for (final size in [const Size(390, 844), const Size(1040, 780)]) {
+    testWidgets('New Year shows the live theme and actual return on $size', (
+      t,
+    ) async {
+      final store = await t.launch(
+        DateTime(2027, 1, 1),
+        themes: const HolidayThemes(palettes: holidayPalettes),
+      );
+      t.view.physicalSize = size;
+      store
+        ..setHolidayCalendarRegion('UA')
+        ..setHolidayThemesEnabled(true);
+      await t.pumpAndSettle();
+      await t.tapKey('day-theme');
+      expect(_key('theme-shchedryk'), findsNothing);
+      expect(find.text('Зараз · Щедрик'), findsOneWidget);
+      expect(find.text('До 8 січня включно'), findsOneWidget);
+      expect(find.text('9 січня повернеться «Орбіта»'), findsOneWidget);
+      await t.tapKey('theme-matcha');
+      expect(t.scope.activePalette, AppTheme.shchedryk);
+      expect(find.text('9 січня повернеться «Матча»'), findsOneWidget);
+      await t.tapKey('theme-tab-holidays');
+      expect(_key('holiday-feature-newYear'), findsOneWidget);
+      expect(find.text('9 січня повернеться «Матча»'), findsOneWidget);
+      await t.tapKey('holiday-browse');
+      for (final term in ['щедр', 'новий рік']) {
+        await t.search('holiday-search', term);
+        expect(_key('holiday-preview-newYear'), findsOneWidget);
+      }
+      await t.tapKey('holiday-preview-newYear');
+      await t.tapKey('holiday-end-preview');
+      JournalClock.debugNow = DateTime(2027, 1, 9);
+      await t.pump(const Duration(days: 1));
+      await t.pumpAndSettle();
+      expect(t.scope.activePalette, AppTheme.matcha);
+      expect(store.themeKey, 'matcha');
+      await t.tapKey('day-theme');
+      expect(find.text('Зараз · Матча'), findsOneWidget);
+      expect(_key('holiday-disable'), findsNothing);
+      await t.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
   testWidgets('Leaving the device override restores all three shared choices', (
     t,
   ) async {
@@ -221,7 +264,7 @@ void main() {
       await t.pump(const Duration(seconds: 30));
       await t.pumpAndSettle();
       expect(t.scope.activePalette, AppTheme.matcha);
-      expect(find.text('З 11 травня — Орбіта'), findsOneWidget);
+      expect(find.text('11 травня повернеться «Орбіта»'), findsOneWidget);
       expect(store.preferencesRevision.value, revision);
       await t.tapKey('holiday-calendar');
       await t.tapKey('holiday-region-auto');
@@ -244,7 +287,7 @@ void main() {
       await t.tapKey('theme-tab-standard');
       await t.tapKey('theme-matcha');
       expect(_key('theme-picker'), findsOneWidget);
-      expect(find.text('З 2 січня — Матча'), findsOneWidget);
+      expect(find.text('2 січня повернеться «Матча»'), findsOneWidget);
       expect(store.themeKey, 'matcha');
       expect(t.scope.selected, AppTheme.matcha);
       expect(t.scope.activePalette, AppTheme.shchedryk);
@@ -255,7 +298,7 @@ void main() {
       await t.tapKey('theme-close');
       await t.tapKey('tab-0');
       await t.tapKey('day-theme');
-      expect(find.text('Основна тема · Матча'), findsOneWidget);
+      expect(find.text('Зараз · Матча'), findsOneWidget);
       await t.pumpWidget(const SizedBox.shrink());
     },
   );

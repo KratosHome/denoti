@@ -119,6 +119,7 @@ class _Summary extends StatelessWidget {
             StatsMetric.walks,
             StatsMetric.distance,
             StatsMetric.sleep,
+            StatsMetric.counter,
             StatsMetric.notes,
             StatsMetric.entries,
           ])
@@ -176,7 +177,7 @@ class _StatsAreas extends StatelessWidget {
     required this.period,
     required this.today,
     required this.onEdit,
-    required this.onPrivate,
+    required this.onCounter,
     required this.onFilters,
   });
   final StatsSnapshot snapshot;
@@ -185,7 +186,7 @@ class _StatsAreas extends StatelessWidget {
   final _Period period;
   final DateTime today;
   final ValueChanged<DateTime> onEdit;
-  final VoidCallback? onPrivate;
+  final VoidCallback? onCounter;
   final VoidCallback onFilters;
 
   Widget _area(BuildContext context, Area area) {
@@ -210,6 +211,7 @@ class _StatsAreas extends StatelessWidget {
       _ => '${_amount(s, t.activeDays)} ${s.daysUnit}',
     };
     final details = [
+      if (t.counter != null) '${s.emojiCounter} · ${_amount(s, t.counter!)}',
       if (t.focus != null) statsLabel(s, StatsMetric.focus),
       if (t.meetings != null)
         '${statsLabel(s, StatsMetric.meetings)} · ${t.meetings}',
@@ -306,11 +308,11 @@ class _StatsAreas extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_hasStats(snapshot.totals)) _Summary(snapshot: snapshot),
-        if (onPrivate != null)
+        if (onCounter != null)
           TextButton.icon(
-            onPressed: onPrivate,
-            icon: const Icon(Icons.lock_outline_rounded),
-            label: Text(s.privateHistory),
+            onPressed: onCounter,
+            icon: const Icon(Icons.numbers_rounded),
+            label: Text(s.counterStats),
           ),
       ],
     );

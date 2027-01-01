@@ -9,13 +9,13 @@ class EmojiCounter extends StatelessWidget {
     super.key,
     required this.emoji,
     required this.value,
-    required this.onChanged,
+    required this.onDelta,
     required this.onHistory,
   });
 
   final String emoji;
   final int value;
-  final ValueChanged<int> onChanged;
+  final ValueChanged<int> onDelta;
   final VoidCallback onHistory;
 
   @override
@@ -28,26 +28,13 @@ class EmojiCounter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Divider(height: 30, color: context.palette.border),
-        Row(
-          children: [
-            Icon(Icons.lock_outline_rounded, size: 16, color: tint),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                s.privateHistory,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: tint,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
         Text(
-          s.relationshipPrivacy,
-          style: TextStyle(fontSize: 13, height: 1.4, color: muted),
+          s.emojiCounter,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: tint,
+          ),
         ),
         Container(
           margin: const EdgeInsets.only(top: 10),
@@ -79,7 +66,7 @@ class EmojiCounter extends StatelessWidget {
                     IconButton(
                       key: const ValueKey('counter-minus'),
                       tooltip: s.counterDown,
-                      onPressed: value > 0 ? () => onChanged(value - 1) : null,
+                      onPressed: value > 0 ? () => onDelta(-1) : null,
                       icon: const Icon(Icons.remove_rounded),
                       color: tint,
                     ),
@@ -108,9 +95,7 @@ class EmojiCounter extends StatelessWidget {
                     IconButton.filledTonal(
                       key: const ValueKey('counter-plus'),
                       tooltip: s.counterUp,
-                      onPressed: value < 999
-                          ? () => onChanged(value + 1)
-                          : null,
+                      onPressed: value < 999 ? () => onDelta(1) : null,
                       style: IconButton.styleFrom(
                         foregroundColor: tint,
                         backgroundColor: context.palette.pink.withValues(

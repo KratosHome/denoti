@@ -231,7 +231,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       key: const ValueKey('settings-trackers'),
-                      icon: Icons.visibility_off_outlined,
+                      icon: Icons.tune_rounded,
                       color: context.palette.pink,
                       title: s.privateTrackers,
                       detail: Text(

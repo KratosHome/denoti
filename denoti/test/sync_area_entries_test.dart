@@ -663,6 +663,33 @@ void main() {
     },
   );
 
+  test(
+    'A previous day closure pauses only the matching remote timer',
+    () async {
+      final now = DateTime.now();
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
+      final prior = WorkTarget.area('work', yesterday);
+      final current = WorkTarget.area('work', now);
+      await enable();
+      phone.store.setAreaClosed('work', yesterday, true, now: yesterday);
+      for (final target in [prior, current]) {
+        mac.store.startWorkTimer(
+          target,
+          now: now.subtract(const Duration(minutes: 2)),
+          notify: true,
+          endsAt: now.add(const Duration(hours: 1)),
+        );
+      }
+      await phone.send(mac, replay: true);
+      expect(mac.store.isAreaClosed('work', yesterday), isTrue);
+      expect(mac.store.isAreaClosed('work', now), isFalse);
+      expect(mac.store.workTimer(prior)!.runningAt(now), isFalse);
+      expect(mac.store.workTimer(prior)!.notify, isFalse);
+      expect(mac.store.workTimer(current)!.runningAt(now), isTrue);
+      expect(mac.store.workTimer(current)!.notify, isTrue);
+    },
+  );
+
   test('An offline start cannot reactivate a closed area', () async {
     final now = DateTime.now();
     final target = WorkTarget.area('work', now);

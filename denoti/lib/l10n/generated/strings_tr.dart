@@ -73,7 +73,7 @@ class StringsTr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Oturum açtığınızda Denoti, aynı hesaptaki iki cihazda da seçilen kategorilerin geçmişini, değişikliklerini ve silme işlemlerini otomatik olarak eşitler. İlgili kategorileri açarsanız özel sayacın günlük değerleri ve görevlerin “İlişkiler” alanıyla bağlantıları da eşitlenir.';
+      'Oturum açtığınızda Denoti, aynı hesaptaki iki cihazda da seçilen kategorilerin geçmişini, değişikliklerini ve silme işlemlerini otomatik olarak eşitler. İlgili kategorileri açarsanız sayacın günlük değerleri ve görevlerin “İlişkiler” alanıyla bağlantıları da eşitlenir.';
 
   @override
   String get authUnavailable =>
@@ -290,7 +290,7 @@ class StringsTr extends Strings {
 
   @override
   String get syncScope =>
-      'Doğrulanmış cihazlar yalnızca her iki cihazda da açık olan kategorilerin kayıtlı geçmişini, yeni kayıtlarını, değişikliklerini ve silme işlemlerini eşitler. Seçiminize göre özel sayacın ayarları ve günlük değerleri ile görevlerin “İlişkiler” alanıyla bağlantıları da buna dahildir.';
+      'Doğrulanmış cihazlar yalnızca her iki cihazda da açık olan kategorilerin kayıtlı geçmişini, yeni kayıtlarını, değişikliklerini ve silme işlemlerini eşitler. Seçiminize göre sayacın ayarları ve günlük değerleri ile görevlerin “İlişkiler” alanıyla bağlantıları da buna dahildir.';
 
   @override
   String get syncCategories => 'Eşitleme kategorileri';
@@ -332,7 +332,7 @@ class StringsTr extends Strings {
   String get syncCatAlarms => 'Alarmlar';
 
   @override
-  String get syncCatCounter => 'Özel sayaç ve günlük değerleri';
+  String get syncCatCounter => 'Sayaç ve günlük değerleri';
 
   @override
   String get syncCatRelationships => 'Görevlerin “İlişkiler” ile bağlantıları';
@@ -2474,7 +2474,7 @@ class StringsTr extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'O güne ait ruh hâli, günlük metni, alan puanları ve yorumları ile taslak silinecek. Bağlı notlar ve özel geçmişin korunacak. Bu işlem geri alınamaz.';
+      'O güne ait ruh hâli, günlük metni, alan puanları ve yorumları ile taslak silinecek. Bağlı notlar ve takip geçmişin korunacak. Bu işlem geri alınamaz.';
 
   @override
   String get dayDeleted => 'Kayıt silindi';
@@ -2589,14 +2589,14 @@ class StringsTr extends Strings {
   String get enableArea => 'Günlüğe ekle';
 
   @override
-  String get privateTrackers => 'Özel takipler';
+  String get privateTrackers => 'Takip araçları';
 
   @override
   String get privacyHint =>
       'Eşzamanlama açıkken sayacın ayarları ve günlük değerleri doğrulanmış cihazlar arasında paylaşılır. Adet döngüsü verileri bu cihazda kalır.';
 
   @override
-  String get emojiCounter => 'Emojili sayaç';
+  String get emojiCounter => 'Sayaç';
 
   @override
   String get counterHint =>
@@ -2764,9 +2764,6 @@ class StringsTr extends Strings {
       'Gün sayısını tam sayı olarak gir. Adet süresi döngü süresini aşamaz.';
 
   @override
-  String get privateHistory => 'Özel geçmiş';
-
-  @override
   String get cycleDetails => 'Günlük kayıtlar';
 
   @override
@@ -2886,14 +2883,6 @@ class StringsTr extends Strings {
   String get areaGood => 'İyi';
 
   @override
-  String get relationshipPrivacy =>
-      '“İlişkiler” notu yalnızca bu cihazdaki günlük raporda görünür. Eşzamanlama açıkken günlük sayaç değerlerini doğrulanmış diğer cihazlarında da görebilirsin.';
-
-  @override
-  String get privateBoundary =>
-      'Eşzamanlama açıkken sayacın ayarları ve günlük değerleri doğrulanmış cihazlar arasında paylaşılır. Adet döngüsü verileri bu cihazda kalır. Özel kayıtlar ana takvimde, istatistiklerde, raporlarda ve önerilerde görünmez. Takibi kapattığında geçmişin korunur.';
-
-  @override
   String get cycleNoEstimate =>
       'Tahmin için başlangıç tarihini ve normal döngü süreni gir veya dört başlangıç tarihi kaydet.';
 
@@ -2932,9 +2921,6 @@ class StringsTr extends Strings {
   @override
   String get privateCounterHidden =>
       'Sayacı “Günüm” bölümünde görmek için “İlişkiler” alanını görünür yap.';
-
-  @override
-  String get privateSave => 'Özel olarak kaydet';
 
   @override
   String get voiceTitle => 'Sesli not';
@@ -3953,13 +3939,13 @@ class StringsTr extends Strings {
   String get subtaskRemoved => 'Alt görev tamamlandı';
 
   @override
-  String get areaCloseToday => 'Alanı bugünlük kapat';
+  String get areaCloseToday => 'Bu gün için tamamlandı olarak işaretle';
 
   @override
-  String get areaReopenToday => 'Alanı yeniden aç';
+  String get areaReopenToday => 'Tamamlandı işaretini kaldır';
 
   @override
-  String get areaClosedToday => 'Alan bugünlük kapatıldı';
+  String get areaClosedToday => 'Alan bu gün için tamamlandı';
 
   @override
   String get areaUndo => 'Geri al';

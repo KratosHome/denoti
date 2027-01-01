@@ -232,6 +232,19 @@ systemd. На сервері зберігаються сім календарн�
 | Google | `https://sync.example.org/v1/auth/callback/google` | `GOOGLE_CLIENT_ID` (Web), `GOOGLE_CLIENT_SECRET`, для Android також `GOOGLE_ANDROID_CLIENT_ID` |
 | Microsoft | `https://sync.example.org/v1/auth/callback/microsoft` | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, за потреби `MICROSOFT_TENANT` (типово `consumers` для особистих акаунтів або UUID однієї організації) |
 
+**Підготовка нативного входу Apple (28.1.2.1).** Для iOS і macOS окремо
+зарезервовано `APPLE_NATIVE_CLIENT_ID=app.denoti.journal`. Разом із ним потрібні
+`APPLE_TEAM_ID`, `APPLE_KEY_ID` та `APPLE_PRIVATE_KEY`. Під час запуску API
+перевіряє комплектність і формат ключа. Без вебідентифікатора `APPLE_CLIENT_ID`
+браузерний вхід Apple залишається вимкненим. Перевірка конфігурації не
+підтверджує чинність ключа в Apple. Обмін нативного коду входить до 28.1.2.2.
+
+Перед активацією на VPS окремо узгодьте передачу `APPLE_NATIVE_CLIENT_ID`
+в оточення сервісу `api` у [закріпленому Compose](deploy/release.md).
+Спочатку розгорніть сумісну версію API, потім задайте весь комплект у
+серверному оточенні. Перед поверненням на попередню версію відновіть
+попередню конфігурацію Apple.
+
 Для Google на Android зареєструйте `app.denoti.journal` і SHA-1 сертифіката
 підпису в тому самому проєкті Google, що й вебклієнт. Credential Manager
 використовує Web client ID як аудиторію та одноразовий серверний `nonce`.

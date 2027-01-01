@@ -247,7 +247,7 @@ abstract class Strings {
   /// No description provided for @authLocalInfo.
   ///
   /// In en, this message translates to:
-  /// **'When you sign in, Denoti automatically syncs saved history, edits and deletions across devices on the same account for categories selected on both. This includes private daily counts and task links to Relationships if you enable those categories.'**
+  /// **'When you sign in, Denoti automatically syncs saved history, edits and deletions across devices on the same account for categories selected on both. This includes daily counts and task links to Relationships if you enable those categories.'**
   String get authLocalInfo;
 
   /// No description provided for @authUnavailable.
@@ -643,7 +643,7 @@ abstract class Strings {
   /// No description provided for @syncScope.
   ///
   /// In en, this message translates to:
-  /// **'Verified devices will sync saved history, new entries, edits and deletions only for categories enabled on both devices. These can include your private counter settings, daily counts and task links to Relationships.'**
+  /// **'Verified devices will sync saved history, new entries, edits and deletions only for categories enabled on both devices. These can include your counter settings, daily counts and task links to Relationships.'**
   String get syncScope;
 
   /// No description provided for @syncCategories.
@@ -721,7 +721,7 @@ abstract class Strings {
   /// No description provided for @syncCatCounter.
   ///
   /// In en, this message translates to:
-  /// **'Private counter and daily counts'**
+  /// **'Counter and daily counts'**
   String get syncCatCounter;
 
   /// No description provided for @syncCatRelationships.
@@ -4303,7 +4303,7 @@ abstract class Strings {
   /// No description provided for @statsAiPrivate.
   ///
   /// In en, this message translates to:
-  /// **'Journal text, attachments, task and custom area names, private trackers, Health data, screen time and calendar events.'**
+  /// **'Journal text, attachments, task and custom area names, tracker data, Health data, screen time and calendar events.'**
   String get statsAiPrivate;
 
   /// No description provided for @statsAiOpen.
@@ -4729,7 +4729,7 @@ abstract class Strings {
   /// No description provided for @dayDeleteHint.
   ///
   /// In en, this message translates to:
-  /// **'This removes the mood, journal text, area ratings and comments, and draft for this day. Linked notes and your private history stay intact. You can’t undo this action.'**
+  /// **'This removes the mood, journal text, area ratings and comments, and draft for this day. Linked notes and tracker history stay intact. You can’t undo this action.'**
   String get dayDeleteHint;
 
   /// No description provided for @dayDeleted.
@@ -4897,7 +4897,7 @@ abstract class Strings {
   /// No description provided for @removeLoveHint.
   ///
   /// In en, this message translates to:
-  /// **'The emoji counter will be turned off.'**
+  /// **'The counter will turn off.'**
   String get removeLoveHint;
 
   /// No description provided for @dragArea.
@@ -4945,7 +4945,7 @@ abstract class Strings {
   /// No description provided for @privateTrackers.
   ///
   /// In en, this message translates to:
-  /// **'Private trackers'**
+  /// **'Trackers'**
   String get privateTrackers;
 
   /// No description provided for @privacyHint.
@@ -4957,13 +4957,13 @@ abstract class Strings {
   /// No description provided for @emojiCounter.
   ///
   /// In en, this message translates to:
-  /// **'Emoji counter'**
+  /// **'Counter'**
   String get emojiCounter;
 
   /// No description provided for @counterHint.
   ///
   /// In en, this message translates to:
-  /// **'Appears in Relationships. Choose a symbol that only you understand.'**
+  /// **'Choose an emoji for the counter in Relationships.'**
   String get counterHint;
 
   /// No description provided for @counterStats.
@@ -5272,12 +5272,6 @@ abstract class Strings {
   /// **'Use whole days. Period length cannot exceed cycle length.'**
   String get lengthError;
 
-  /// No description provided for @privateHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Private history'**
-  String get privateHistory;
-
   /// No description provided for @cycleDetails.
   ///
   /// In en, this message translates to:
@@ -5512,18 +5506,6 @@ abstract class Strings {
   /// **'Good'**
   String get areaGood;
 
-  /// No description provided for @relationshipPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Relationships note appears in the day report on this device only. With sync on, you can see daily counts on your other verified devices.'**
-  String get relationshipPrivacy;
-
-  /// No description provided for @privateBoundary.
-  ///
-  /// In en, this message translates to:
-  /// **'When sync is on, verified devices share counter settings and daily counts. Cycle data stays on this device. Private marks stay out of the main calendar, stats, reports and suggestions. Turning a tracker off keeps its history.'**
-  String get privateBoundary;
-
   /// No description provided for @cycleNoEstimate.
   ///
   /// In en, this message translates to:
@@ -5589,12 +5571,6 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'To see the counter in your day, show the Relationships area.'**
   String get privateCounterHidden;
-
-  /// No description provided for @privateSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save privately'**
-  String get privateSave;
 
   /// No description provided for @voiceTitle.
   ///
@@ -7495,19 +7471,19 @@ abstract class Strings {
   /// No description provided for @areaCloseToday.
   ///
   /// In en, this message translates to:
-  /// **'Close area for today'**
+  /// **'Mark complete for this day'**
   String get areaCloseToday;
 
   /// No description provided for @areaReopenToday.
   ///
   /// In en, this message translates to:
-  /// **'Reopen area'**
+  /// **'Mark incomplete'**
   String get areaReopenToday;
 
   /// No description provided for @areaClosedToday.
   ///
   /// In en, this message translates to:
-  /// **'Area closed for today'**
+  /// **'Area completed for this day'**
   String get areaClosedToday;
 
   /// No description provided for @areaUndo.

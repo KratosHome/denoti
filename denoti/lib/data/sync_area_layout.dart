@@ -116,7 +116,7 @@ extension _SyncAreaLayout on _ExchangeData {
         [key, id],
       );
       final now = DateTime.now();
-      if (db.updatedRows != 0 && key == JournalStore._key(now)) {
+      if (db.updatedRows != 0 && key.compareTo(JournalStore._key(now)) <= 0) {
         final target = WorkTarget.area(id, day);
         final timer = store.workTimer(target);
         if (timer != null && timer.runningAt(now)) {

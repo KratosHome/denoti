@@ -73,7 +73,7 @@ class StringsAr extends Strings {
 
   @override
   String get authLocalInfo =>
-      'عند تسجيل الدخول، يزامن Denoti السجل والتعديلات وعمليات الحذف تلقائيًا بين أجهزة الحساب نفسه للفئات المحددة على كلا الجهازين فقط. عند تفعيل الفئات المعنية، يشمل ذلك قيم العدّاد الخاص اليومية وروابط المهام بمجال «العلاقات».';
+      'عند تسجيل الدخول، يزامن Denoti السجل والتعديلات وعمليات الحذف تلقائيًا بين أجهزة الحساب نفسه للفئات المحددة على كلا الجهازين فقط. عند تفعيل الفئات المعنية، يشمل ذلك قيم العدّاد اليومية وروابط المهام بمجال «العلاقات».';
 
   @override
   String get authUnavailable => 'لم يُضبط تسجيل الدخول بعد في هذا الإصدار.';
@@ -288,7 +288,7 @@ class StringsAr extends Strings {
 
   @override
   String get syncScope =>
-      'تتزامن السجلات المحفوظة والتدوينات الجديدة والتعديلات وعمليات الحذف بين الجهازين اللذين تم التحقق منهما للفئات المفعّلة على كليهما فقط. قد يشمل ذلك إعدادات العدّاد الخاص وقيمه اليومية وروابط المهام بمجال «العلاقات».';
+      'تتزامن السجلات المحفوظة والتدوينات الجديدة والتعديلات وعمليات الحذف بين الجهازين اللذين تم التحقق منهما للفئات المفعّلة على كليهما فقط. قد يشمل ذلك إعدادات العدّاد وقيمه اليومية وروابط المهام بمجال «العلاقات».';
 
   @override
   String get syncCategories => 'فئات المزامنة';
@@ -330,7 +330,7 @@ class StringsAr extends Strings {
   String get syncCatAlarms => 'المنبّهات';
 
   @override
-  String get syncCatCounter => 'العدّاد الخاص وقيمه اليومية';
+  String get syncCatCounter => 'العدّاد وقيمه اليومية';
 
   @override
   String get syncCatRelationships => 'روابط المهام بمجال «العلاقات»';
@@ -2461,7 +2461,7 @@ class StringsAr extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'سيُحذف المزاج ونص التدوينة وتقييمات جوانب الحياة وتعليقاتها ومسودة هذا اليوم. ستبقى الملاحظات المرتبطة وسجلك الخاص محفوظة. لا يمكن التراجع عن هذا الإجراء.';
+      'سيُحذف المزاج ونص التدوينة وتقييمات جوانب الحياة وتعليقاتها ومسودة هذا اليوم. ستبقى الملاحظات المرتبطة وسجل التتبع محفوظة. لا يمكن التراجع عن هذا الإجراء.';
 
   @override
   String get dayDeleted => 'تم حذف التدوينة';
@@ -2574,14 +2574,14 @@ class StringsAr extends Strings {
   String get enableArea => 'إضافة إلى اليوميات';
 
   @override
-  String get privateTrackers => 'المتتبّعات الخاصة';
+  String get privateTrackers => 'أدوات التتبع';
 
   @override
   String get privacyHint =>
       'عند تشغيل المزامنة، تتشارك الأجهزة التي تم التحقق منها إعدادات العدّاد وقيمه اليومية. تبقى بيانات الدورة على هذا الجهاز.';
 
   @override
-  String get emojiCounter => 'عدّاد الرموز التعبيرية';
+  String get emojiCounter => 'العدّاد';
 
   @override
   String get counterHint =>
@@ -2746,9 +2746,6 @@ class StringsAr extends Strings {
       'أدخلي عدد الأيام بالأعداد الصحيحة. لا يمكن أن تتجاوز مدة الحيض طول الدورة.';
 
   @override
-  String get privateHistory => 'السجل الخاص';
-
-  @override
   String get cycleDetails => 'المتابعة اليومية';
 
   @override
@@ -2868,14 +2865,6 @@ class StringsAr extends Strings {
   String get areaGood => 'جيد';
 
   @override
-  String get relationshipPrivacy =>
-      'تظهر ملاحظة «العلاقات» في تقرير اليوم على هذا الجهاز فقط. عند تشغيل المزامنة، يمكنك رؤية قيم العدّاد اليومية على أجهزتك الأخرى التي تم التحقق منها.';
-
-  @override
-  String get privateBoundary =>
-      'عند تشغيل المزامنة، تتشارك الأجهزة التي تم التحقق منها إعدادات العدّاد وقيمه اليومية. تبقى بيانات الدورة على هذا الجهاز. لا تظهر العلامات الخاصة في التقويم الرئيسي أو الإحصاءات أو التقارير أو الاقتراحات. يبقى السجل محفوظًا عند إيقاف المتتبّع.';
-
-  @override
   String get cycleNoEstimate =>
       'لتقدير الموعد، أدخلي تاريخ بداية الحيض ومدة دورتك المعتادة، أو سجّلي تواريخ بداية الحيض أربع مرات.';
 
@@ -2913,9 +2902,6 @@ class StringsAr extends Strings {
   @override
   String get privateCounterHidden =>
       'أظهر قسم «العلاقات» ليظهر العدّاد في «يومي».';
-
-  @override
-  String get privateSave => 'حفظ بشكل خاص';
 
   @override
   String get voiceTitle => 'ملاحظة صوتية';
@@ -3926,13 +3912,13 @@ class StringsAr extends Strings {
   String get subtaskRemoved => 'اكتملت المهمة الفرعية';
 
   @override
-  String get areaCloseToday => 'إغلاق الجانب لليوم';
+  String get areaCloseToday => 'وضع علامة اكتمال لهذا اليوم';
 
   @override
-  String get areaReopenToday => 'إعادة فتح الجانب';
+  String get areaReopenToday => 'إزالة علامة الاكتمال';
 
   @override
-  String get areaClosedToday => 'تم إغلاق الجانب لليوم';
+  String get areaClosedToday => 'تم إكمال المجال لهذا اليوم';
 
   @override
   String get areaUndo => 'تراجع';

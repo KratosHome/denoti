@@ -73,6 +73,7 @@ final class StatsTotals {
   int _tasks = 0, _done = 0, _goals = 0, _achieved = 0;
   int _entries = 0, _activeDays = 0, _notes = 0, _walks = 0;
   int _togetherDays = 0, _difficultDays = 0, _timerSessions = 0;
+  int? _counter;
   Duration _timer = Duration.zero;
   double? _minSleep, _maxSleep;
   StatsField? _ratings,
@@ -84,6 +85,7 @@ final class StatsTotals {
       _together;
   final _fields = <AreaField, StatsField>{};
 
+  int? get counter => _counter;
   int get tasks => _tasks;
   int get done => _done;
   int get goals => _goals;
@@ -166,8 +168,9 @@ extension JournalStatistics on JournalStore {
     day,
   ).where((item) => _inStatsArea(areaIds, item.plan.areaId));
 
-  /// Trackers and drafts never extend the visible or exportable history.
-  DateTime firstStatsDay(DateTime today) {
+  /// Only an explicit counter selection can extend the period to counter-only dates.
+  DateTime firstStatsDay(DateTime today, {bool includeCounter = false}) {
+    final counts = includeCounter && trackerSettings.counter;
     final day =
         _db
                 .select(
@@ -178,6 +181,7 @@ extension JournalStatistics on JournalStore {
         UNION ALL SELECT MIN(day) FROM note_days
         UNION ALL SELECT MIN(day) FROM work_timers
         UNION ALL SELECT MIN(monday) FROM goal_versions
+        ${counts ? 'UNION ALL SELECT MIN(day) FROM tracking WHERE count>0' : ''}
       ) WHERE day <= ?
     ''',
                   [JournalStore._key(today)],
@@ -196,6 +200,7 @@ extension JournalStatistics on JournalStore {
     Set<String> areaIds = const {},
     bool compare = false,
     bool forExport = false,
+    bool includeCounter = false,
     Map<DateTime, Duration> healthSleep = const {},
     Map<DateTime, Duration> healthSport = const {},
     Map<DateTime, Duration> healthWalks = const {},
@@ -209,6 +214,11 @@ extension JournalStatistics on JournalStore {
     final clock = now ?? DateTime.now();
     final selected = Set<String>.unmodifiable(areaIds);
     StatsSnapshot read() {
+      final counter =
+          !forExport &&
+          includeCounter &&
+          _inStatsArea(selected, 'love') &&
+          trackerSettings.counter;
       final areas = historyAreas().where(
         (a) => selected.isEmpty || selected.contains(a.id),
       );
@@ -237,6 +247,7 @@ extension JournalStatistics on JournalStore {
         selected,
         clock,
         forExport,
+        counter,
         health,
       ).read(available, previous);
       final prior = _planDay(first, -dayDistance(first, last) - 1);
@@ -260,7 +271,7 @@ typedef _HealthMeasurements = ({
 typedef _StatsPair = ({StatsTotals day, StatsTotals period, bool area});
 
 /// Each accepted event updates its day and range, both overall and per area.
-/// The private tracker, attachments, drafts and application usage are never read.
+/// Cycle, attachments, drafts and application usage are never read.
 final class _StatsReader {
   _StatsReader(
     this.store,
@@ -269,13 +280,14 @@ final class _StatsReader {
     this.ids,
     this.now,
     this.forExport,
+    this.includeCounter,
     this.health,
   );
 
   final JournalStore store;
   final DateTime first, last, now;
   final Set<String> ids;
-  final bool forExport;
+  final bool forExport, includeCounter;
   final _HealthMeasurements health;
   final totals = StatsTotals._();
   final days = SplayTreeMap<DateTime, StatsTotals>();
@@ -306,6 +318,20 @@ final class _StatsReader {
       byArea[area.id] = StatsTotals._();
     }
     _journal();
+    if (includeCounter) {
+      totals._counter = 0;
+      for (final row in store._db.select(
+        'SELECT day, count FROM tracking WHERE day BETWEEN ? AND ? AND count>0',
+        bounds,
+      )) {
+        final date = DateTime.parse(row['day'] as String);
+        final amount = row['count'] as int;
+        for (final bucket in _buckets(date, 'love')) {
+          bucket.day._counter = amount;
+          bucket.period._counter = (bucket.period._counter ?? 0) + amount;
+        }
+      }
+    }
     _plansAndTimers();
     _weeklyGoals();
     if (!forExport) _linkedNotes();
@@ -313,7 +339,8 @@ final class _StatsReader {
       total._entries += day.entries;
       if (day.entries + day.tasks + day.timerSessions + day.notes > 0 ||
           day.sleep != null ||
-          day.activity != null) {
+          day.activity != null ||
+          day.counter != null) {
         day._activeDays = 1;
         total._activeDays++;
       }

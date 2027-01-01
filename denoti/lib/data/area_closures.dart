@@ -33,11 +33,20 @@ extension AreaClosureStore on JournalStore {
     DateTime day,
     bool closed, {
     required DateTime now,
+    DateTime? journalToday,
   }) {
-    final date = JournalStore._key(day);
-    if (areaId == 'cycle' || date != JournalStore._key(now.toLocal())) {
+    // Only the current My Day window may change earlier dates. A callback
+    // captured before midnight must not act on a different window.
+    final today = _planDay(now.toLocal());
+    final selected = _planDay(day);
+    final first = journalToday == null ? today : _planDay(today, -5);
+    if (areaId == 'cycle' ||
+        (journalToday != null && _planDay(journalToday) != today) ||
+        selected.isBefore(first) ||
+        selected.isAfter(today)) {
       return false;
     }
+    final date = JournalStore._key(day);
     if (!closed && !_hasAreaClosures) return false;
     var changed = false;
     _transaction(() {

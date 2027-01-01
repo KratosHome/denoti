@@ -217,6 +217,7 @@ class AreaCard extends StatefulWidget {
     required this.entry,
     required this.onChanged,
     required this.onEdit,
+    this.journalToday,
     this.onCheckpoint,
     this.counter,
     this.store,
@@ -233,6 +234,7 @@ class AreaCard extends StatefulWidget {
   final HealthDaySummary? healthSummary;
   final Area area;
   final DateTime day;
+  final DateTime? journalToday;
   final AreaEntry entry;
   final ValueChanged<AreaEntry> onChanged;
   final VoidCallback onEdit;
@@ -335,8 +337,11 @@ class _AreaCardState extends State<AreaCard> {
     }
   }
 
-  void _setClosed(JournalStore store, String id, DateTime day, bool closed) {
-    if (!mounted || store != widget.store) return;
+  void _setClosed(bool closed) {
+    final store = widget.store!;
+    final id = widget.area.id;
+    final day = widget.day;
+    final journalToday = widget.journalToday;
     final s = Strings.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -344,7 +349,13 @@ class _AreaCardState extends State<AreaCard> {
           closed &&
           hasAppleServices &&
           store.workTimer(WorkTarget.area(id, day))?.notify == true;
-      if (!store.setAreaClosed(id, day, closed, now: JournalClock.now())) {
+      if (!store.setAreaClosed(
+        id,
+        day,
+        closed,
+        now: JournalClock.now(),
+        journalToday: journalToday,
+      )) {
         return;
       }
       FocusScope.of(context).unfocus();
@@ -359,7 +370,15 @@ class _AreaCardState extends State<AreaCard> {
             persist: false,
             action: SnackBarAction(
               label: s.areaUndo,
-              onPressed: () => _setClosed(store, id, day, false),
+              onPressed: () {
+                if (mounted &&
+                    widget.store == store &&
+                    widget.area.id == id &&
+                    widget.day == day &&
+                    widget.journalToday == journalToday) {
+                  _setClosed(false);
+                }
+              },
             ),
           ),
         );
@@ -381,64 +400,46 @@ class _AreaCardState extends State<AreaCard> {
   Widget build(BuildContext context) {
     final store = widget.store;
     final day = widget.day;
-    if (store == null || !DateUtils.isSameDay(day, JournalClock.now())) {
-      return _openCard(context);
-    }
+    if (store == null) return _card(context);
     final id = widget.area.id;
     return ValueListenableBuilder(
       valueListenable: store.workRevision,
-      child: _openCard(
-        context,
-        onClose: () => _setClosed(store, id, day, true),
-      ),
+      child: _card(context),
       builder: (context, _, open) {
         final initial = widget.initialWork;
         final closed = initial != null && initial.matches(store, day)
             ? initial.isClosed(id)
             : store.isAreaClosed(id, day);
-        if (!closed) return open!;
-        final s = Strings.of(context);
-        return JournalCard(
-          child: Tooltip(
-            message: s.areaReopenToday,
-            child: InkWell(
-              key: ValueKey('area-$id-reopen'),
-              onTap: () => _setClosed(store, id, day, false),
-              borderRadius: BorderRadius.circular(12),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Row(
-                  children: [
-                    Expanded(child: _heading(areaTitle(s, widget.area))),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.check_circle_rounded,
-                      color: context.palette.mint,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        return closed ? _card(context, closed: true) : open!;
+      },
+    );
+  }
+
+  Widget _heading(String title, {Key? labelKey}) {
+    final label = Text(
+      title,
+      key: labelKey,
+      style: _title.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
+    );
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        // Leave room for the title when the chevron and checkbox share a line.
+        if (bounds.maxWidth <
+            42 + MediaQuery.textScalerOf(context).scale(100)) {
+          return label;
+        }
+        return Row(
+          children: [
+            AreaBadge(widget.area.id, icon: widget.area.icon),
+            const SizedBox(width: 10),
+            Flexible(child: label),
+          ],
         );
       },
     );
   }
 
-  Widget _heading(String title) => Row(
-    children: [
-      AreaBadge(widget.area.id, icon: widget.area.icon),
-      const SizedBox(width: 10),
-      Flexible(
-        child: Text(
-          title,
-          style: _title.copyWith(fontSize: 15, fontWeight: FontWeight.w800),
-        ),
-      ),
-    ],
-  );
-
-  Widget _openCard(BuildContext context, {VoidCallback? onClose}) {
+  Widget _card(BuildContext context, {bool closed = false}) {
     final s = Strings.of(context);
     final area = widget.area;
     final id = area.id;
@@ -450,6 +451,7 @@ class _AreaCardState extends State<AreaCard> {
             store: store,
             initialWork: widget.initialWork,
             target: WorkTarget.area(id, widget.day),
+            readOnly: closed,
             title: title,
             areaId: id,
           );
@@ -469,15 +471,79 @@ class _AreaCardState extends State<AreaCard> {
         icon: const Icon(Icons.tune_rounded, size: 20),
       ),
     ];
-    final close = onClose == null
+    final check = store == null
         ? null
-        : IconButton(
-            key: ValueKey('area-$id-close'),
-            onPressed: onClose,
-            tooltip: s.areaCloseToday,
-            color: context.palette.mint,
-            icon: const Icon(Icons.check_circle_outline_rounded, size: 23),
+        : Tooltip(
+            message: closed ? s.areaReopenToday : s.areaCloseToday,
+            child: Checkbox(
+              key: ValueKey('area-$id-${closed ? 'reopen' : 'close'}'),
+              value: closed,
+              semanticLabel: title,
+              side: BorderSide(color: context.palette.mint, width: 1.9),
+              activeColor: context.palette.mint,
+              checkColor: context.palette.surface,
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              visualDensity: VisualDensity.standard,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
+              ),
+              onChanged: (_) => _setClosed(!closed),
+            ),
           );
+    final controls = Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: timer,
+          ),
+        ),
+        ...actions,
+      ],
+    );
+    final details = [
+      const SizedBox(height: 14),
+      _AreaFields(
+        key: ValueKey((id, widget.day, _revision)),
+        area: area,
+        readEntry: () => _entry,
+        healthSummary: widget.healthSummary,
+        counter: widget.counter,
+        onChanged: _change,
+      ),
+      ?widget.healthRecords,
+      ?widget.tasks,
+    ];
+    if (closed) {
+      return JournalCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: ListTileTheme.merge(
+          horizontalTitleGap: 4,
+          child: ExpansionTile(
+            key: ValueKey((store, id, widget.day)),
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            shape: const Border(),
+            collapsedShape: const Border(),
+            expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: _heading(title, labelKey: ValueKey('area-$id-details')),
+            trailing: check,
+            iconColor: context.palette.muted,
+            collapsedIconColor: context.palette.muted,
+            textColor: context.palette.text,
+            collapsedTextColor: context.palette.text,
+            expansionAnimationStyle: MediaQuery.disableAnimationsOf(context)
+                ? AnimationStyle.noAnimation
+                : null,
+            onExpansionChanged: (expanded) {
+              if (!expanded) FocusScope.of(context).unfocus();
+            },
+            children: [controls, ...details],
+          ),
+        ),
+      );
+    }
     return JournalCard(
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
       child: Column(
@@ -485,47 +551,21 @@ class _AreaCardState extends State<AreaCard> {
         children: [
           LayoutBuilder(
             builder: (context, bounds) {
-              final narrow =
-                  timer != null &&
-                  bounds.maxWidth < (close == null ? 398 : 446);
+              final narrow = timer != null && bounds.maxWidth < 446;
               final heading = Row(
                 children: [
                   Expanded(child: _heading(title)),
                   if (!narrow) ...[?timer, ...actions],
-                  ?close,
+                  ?check,
                 ],
               );
               if (!narrow) return heading;
               return Column(
-                children: [
-                  heading,
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: timer,
-                        ),
-                      ),
-                      ...actions,
-                    ],
-                  ),
-                ],
+                children: [heading, const SizedBox(height: 2), controls],
               );
             },
           ),
-          const SizedBox(height: 14),
-          _AreaFields(
-            key: ValueKey((id, widget.day, _revision)),
-            area: area,
-            readEntry: () => _entry,
-            healthSummary: widget.healthSummary,
-            counter: widget.counter,
-            onChanged: _change,
-          ),
-          ?widget.healthRecords,
-          ?widget.tasks,
+          ...details,
         ],
       ),
     );

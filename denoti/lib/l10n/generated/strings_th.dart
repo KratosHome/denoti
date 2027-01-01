@@ -73,7 +73,7 @@ class StringsTh extends Strings {
 
   @override
   String get authLocalInfo =>
-      'เมื่อเข้าสู่ระบบ Denoti จะซิงค์ประวัติ การแก้ไข และการลบโดยอัตโนมัติเฉพาะหมวดที่เลือกไว้บนอุปกรณ์ทั้งสองเครื่องในบัญชีเดียวกัน หากเปิดหมวดที่เกี่ยวข้อง ระบบจะซิงค์ค่าตัวนับส่วนตัวรายวันและการเชื่อมโยงงานกับ “ความสัมพันธ์” ด้วย';
+      'เมื่อเข้าสู่ระบบ Denoti จะซิงค์ประวัติ การแก้ไข และการลบโดยอัตโนมัติเฉพาะหมวดที่เลือกไว้บนอุปกรณ์ทั้งสองเครื่องในบัญชีเดียวกัน หากเปิดหมวดที่เกี่ยวข้อง ระบบจะซิงค์ค่าตัวนับรายวันและการเชื่อมโยงงานกับ “ความสัมพันธ์” ด้วย';
 
   @override
   String get authUnavailable => 'เวอร์ชันนี้ยังไม่ได้ตั้งค่าการลงชื่อเข้าใช้';
@@ -290,7 +290,7 @@ class StringsTh extends Strings {
 
   @override
   String get syncScope =>
-      'อุปกรณ์ที่ยืนยันแล้วจะซิงค์ประวัติที่บันทึกไว้ รายการใหม่ การแก้ไข และการลบเฉพาะหมวดที่เปิดไว้ทั้งสองเครื่อง ซึ่งอาจรวมถึงการตั้งค่าและค่ารายวันของตัวนับส่วนตัว รวมถึงการเชื่อมโยงงานกับ “ความสัมพันธ์”';
+      'อุปกรณ์ที่ยืนยันแล้วจะซิงค์ประวัติที่บันทึกไว้ รายการใหม่ การแก้ไข และการลบเฉพาะหมวดที่เปิดไว้ทั้งสองเครื่อง ซึ่งอาจรวมถึงการตั้งค่าและค่ารายวันของตัวนับ รวมถึงการเชื่อมโยงงานกับ “ความสัมพันธ์”';
 
   @override
   String get syncCategories => 'หมวดที่ซิงค์';
@@ -332,7 +332,7 @@ class StringsTh extends Strings {
   String get syncCatAlarms => 'นาฬิกาปลุก';
 
   @override
-  String get syncCatCounter => 'ตัวนับส่วนตัวและค่ารายวัน';
+  String get syncCatCounter => 'ตัวนับและค่ารายวัน';
 
   @override
   String get syncCatRelationships => 'การเชื่อมโยงงานกับ “ความสัมพันธ์”';
@@ -2463,7 +2463,7 @@ class StringsTh extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'อารมณ์ ข้อความในบันทึก คะแนนและความคิดเห็นของแต่ละด้าน รวมถึงฉบับร่างของวันนั้นจะถูกลบ โน้ตที่เชื่อมโยงและประวัติส่วนตัวจะยังอยู่ การดำเนินการนี้ไม่สามารถย้อนกลับได้';
+      'อารมณ์ ข้อความในบันทึก คะแนนและความคิดเห็นของแต่ละด้าน รวมถึงฉบับร่างของวันนั้นจะถูกลบ โน้ตที่เชื่อมโยงและประวัติการติดตามจะยังอยู่ การดำเนินการนี้ไม่สามารถย้อนกลับได้';
 
   @override
   String get dayDeleted => 'ลบรายการแล้ว';
@@ -2574,14 +2574,14 @@ class StringsTh extends Strings {
   String get enableArea => 'เพิ่มในไดอารี';
 
   @override
-  String get privateTrackers => 'ตัวติดตามส่วนตัว';
+  String get privateTrackers => 'ตัวติดตาม';
 
   @override
   String get privacyHint =>
       'เมื่อเปิดการซิงค์ การตั้งค่าและค่ารายวันของตัวนับจะซิงค์ระหว่างอุปกรณ์ที่ยืนยันแล้ว ข้อมูลรอบเดือนจะอยู่ในอุปกรณ์นี้เท่านั้น';
 
   @override
-  String get emojiCounter => 'ตัวนับอีโมจิ';
+  String get emojiCounter => 'ตัวนับ';
 
   @override
   String get counterHint =>
@@ -2748,9 +2748,6 @@ class StringsTh extends Strings {
       'กรอกจำนวนวันเป็นจำนวนเต็ม ระยะเวลาที่มีประจำเดือนต้องไม่ยาวกว่ารอบเดือน';
 
   @override
-  String get privateHistory => 'ประวัติส่วนตัว';
-
-  @override
   String get cycleDetails => 'บันทึกประจำวัน';
 
   @override
@@ -2870,14 +2867,6 @@ class StringsTh extends Strings {
   String get areaGood => 'ดี';
 
   @override
-  String get relationshipPrivacy =>
-      'โน้ตเรื่องความสัมพันธ์จะแสดงในรายงานประจำวันบนอุปกรณ์นี้เท่านั้น เมื่อเปิดการซิงค์ คุณจะดูค่าตัวนับรายวันบนอุปกรณ์อื่นที่ยืนยันแล้วได้ด้วย';
-
-  @override
-  String get privateBoundary =>
-      'เมื่อเปิดการซิงค์ การตั้งค่าและค่ารายวันของตัวนับจะซิงค์ระหว่างอุปกรณ์ที่ยืนยันแล้ว ข้อมูลรอบเดือนจะอยู่ในอุปกรณ์นี้เท่านั้น เครื่องหมายส่วนตัวจะไม่แสดงในปฏิทินหลัก สถิติ รายงาน หรือคำแนะนำ ประวัติจะยังอยู่แม้ปิดตัวติดตาม';
-
-  @override
   String get cycleNoEstimate =>
       'หากต้องการดูวันที่คาดการณ์ ให้กรอกวันเริ่มมีประจำเดือนและความยาวรอบเดือนตามปกติ หรือบันทึกวันเริ่มมีประจำเดือน 4 ครั้ง';
 
@@ -2916,9 +2905,6 @@ class StringsTh extends Strings {
   @override
   String get privateCounterHidden =>
       'เปิดการแสดงผลด้าน “ความสัมพันธ์” เพื่อดูตัวนับใน “วันของฉัน”';
-
-  @override
-  String get privateSave => 'บันทึกแบบส่วนตัว';
 
   @override
   String get voiceTitle => 'โน้ตเสียง';
@@ -3933,13 +3919,13 @@ class StringsTh extends Strings {
   String get subtaskRemoved => 'งานย่อยเสร็จแล้ว';
 
   @override
-  String get areaCloseToday => 'ปิดด้านนี้สำหรับวันนี้';
+  String get areaCloseToday => 'ทำเครื่องหมายว่าเสร็จในวันนี้';
 
   @override
-  String get areaReopenToday => 'เปิดด้านนี้อีกครั้ง';
+  String get areaReopenToday => 'นำเครื่องหมายเสร็จออก';
 
   @override
-  String get areaClosedToday => 'ปิดด้านนี้สำหรับวันนี้แล้ว';
+  String get areaClosedToday => 'ทำเครื่องหมายว่าเสร็จแล้ว';
 
   @override
   String get areaUndo => 'เลิกทำ';

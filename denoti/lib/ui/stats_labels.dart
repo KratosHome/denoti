@@ -14,5 +14,6 @@ String statsLabel(Strings s, StatsMetric metric) => switch (metric) {
   StatsMetric.sleep => s.sleep,
   StatsMetric.entries => s.entries,
   StatsMetric.notes => s.notes,
+  StatsMetric.counter => s.emojiCounter,
   StatsMetric.fields => s.statsFieldSummary,
 };

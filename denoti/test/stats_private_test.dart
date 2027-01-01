@@ -93,13 +93,88 @@ void main() {
   }
 
   testWidgets(
-    'Closed by default, weekly counts ignore drafts, lock and re-entry hide private history',
+    'The counter is selectable, follows the period and respects area filters',
+    (t) async {
+      Finder item(String name) => find.byKey(ValueKey(name));
+      Future<void> choose(String name) => t.selectItem(item(name));
+      final card = item('stats-card-counter');
+      await open(t, width: 390);
+      expect(card, findsNothing);
+      await choose('stats-customize');
+      await choose('stats-add-counter');
+      await choose('stats-apply-cards');
+      expect(store.statsMetrics.last, StatsMetric.counter);
+      expect(
+        find.descendant(of: card, matching: find.text('Лічильник')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card, matching: find.text('3')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: item('stats-trend-2026-12-21'),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+      await choose('stats-period');
+      await choose('stats-period-month');
+      expect(
+        find.descendant(of: card, matching: find.text('8')),
+        findsOneWidget,
+      );
+      await choose('calendar-filter');
+      await choose('calendar-filter-work');
+      expect(card, findsNothing);
+      await choose('calendar-filter');
+      await choose('calendar-filter-love');
+      expect(
+        find.descendant(of: card, matching: find.text('8')),
+        findsOneWidget,
+      );
+      await choose('calendar-filter');
+      await choose('calendar-filter-all');
+      await choose('stats-customize');
+      await choose('stats-hide-counter');
+      await choose('stats-apply-cards');
+      expect(card, findsNothing);
+      await choose('calendar-filter');
+      await choose('calendar-filter-love');
+      expect(
+        find.descendant(of: card, matching: find.text('8')),
+        findsOneWidget,
+      );
+      await choose('stats-ai');
+      expect(card, findsNothing);
+      expect(_key(''), findsNothing);
+    },
+  );
+
+  testWidgets('The card picker is available with only counter data', (t) async {
+    store.deleteDay(monday);
+    store.deleteDay(DateTime(2026, 12, 22));
+    await open(t, width: 320);
+    for (final key in [
+      'stats-customize',
+      'stats-add-counter',
+      'stats-apply-cards',
+    ]) {
+      await t.selectItem(find.byKey(ValueKey(key)));
+    }
+    expect(find.byKey(const ValueKey('stats-card-counter')), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets(
+    'Selecting counter history immediately shows saved counts and respects app lock',
     (t) async {
       await open(t);
       await t.selectItem(_key(''));
-      expect(_key('-total'), findsNothing);
-      expect(find.text('🔥'), findsNothing);
-      await t.selectItem(_key('-reveal'));
+      expect(_key('-reveal'), findsNothing);
+      expect(find.text('Історія лічильника'), findsOneWidget);
+      expect(find.text('Приватна історія'), findsNothing);
       expect(t.amount('-total'), '3');
       expect(t.amount('-active'), '2');
       expect(_key('-day-2026-12-20'), findsNothing);
@@ -114,13 +189,9 @@ void main() {
       await t.selectItem(_key('-day-2026-12-21'));
       expect(t.amount('-selected'), contains('🔥'));
       expect(t.amount('-selected'), contains('2'));
-      await t.selectItem(_key('-hide'));
-      expect(_key('-total'), findsNothing);
-      await t.selectItem(_key('-reveal'));
       await t.selectItem(_key('-close'));
       await t.selectItem(_key(''));
-      expect(_key('-total'), findsNothing);
-      await t.selectItem(_key('-reveal'));
+      expect(t.amount('-total'), '3');
       access.lock();
       await t.pumpAndSettle();
       expect(_key('-total'), findsNothing);
@@ -133,7 +204,6 @@ void main() {
       await t.selectItem(find.byKey(const ValueKey('stats-period')));
       await t.selectItem(find.byKey(const ValueKey('stats-period-year')));
       await t.selectItem(_key(''));
-      await t.selectItem(_key('-reveal'));
       expect(t.amount('-total'), '15');
       expect(t.amount('-active'), '4');
       await t.selectItem(_key('-prev'));
@@ -154,20 +224,19 @@ void main() {
       expect(_key('-reveal'), findsNothing);
     },
   );
-  testWidgets('Background resets the narrow private sheet with enlarged text', (
+  testWidgets('Counter resumes on a narrow screen with enlarged text', (
     t,
   ) async {
     store.saveCounter(monday, 999);
     await open(t, width: 320, scale: 2);
     await t.selectItem(_key(''));
-    await t.selectItem(_key('-reveal'));
     expect(_key('-total'), findsOneWidget);
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await t.pumpAndSettle();
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.pumpAndSettle();
-    expect(_key('-total'), findsNothing);
-    expect(_key('-reveal'), findsOneWidget);
+    expect(_key('-total'), findsOneWidget);
+    expect(_key('-reveal'), findsNothing);
   });
 
   testWidgets(
@@ -183,8 +252,6 @@ void main() {
       await t.selectItem(find.byKey(const ValueKey('stats-period')));
       await t.selectItem(find.byKey(const ValueKey('stats-period-all')));
       await t.selectItem(_key(''));
-      expect(_key('-total'), findsNothing);
-      await t.selectItem(_key('-reveal'));
       expect(t.amount('-total'), '15');
       await t.selectItem(_key('-prev'));
       expect(_key('-day-2026-11-30'), findsOneWidget);

@@ -72,7 +72,7 @@ class StringsPl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Po zalogowaniu Denoti automatycznie synchronizuje historię, zmiany i usunięcia między urządzeniami na tym samym koncie tylko w kategoriach wybranych na obu. Po włączeniu odpowiednich kategorii obejmuje to też dzienne wartości prywatnego licznika i powiązania zadań z obszarem „Relacje”.';
+      'Po zalogowaniu Denoti automatycznie synchronizuje historię, zmiany i usunięcia między urządzeniami na tym samym koncie tylko w kategoriach wybranych na obu. Po włączeniu odpowiednich kategorii obejmuje to też dzienne wartości licznika i powiązania zadań z obszarem „Relacje”.';
 
   @override
   String get authUnavailable =>
@@ -290,7 +290,7 @@ class StringsPl extends Strings {
 
   @override
   String get syncScope =>
-      'Zweryfikowane urządzenia będą synchronizować zapisaną historię, nowe wpisy, zmiany i usunięcia tylko w kategoriach włączonych na obu urządzeniach. Mogą one obejmować ustawienia i dzienne wartości prywatnego licznika oraz powiązania zadań z obszarem „Relacje”.';
+      'Zweryfikowane urządzenia będą synchronizować zapisaną historię, nowe wpisy, zmiany i usunięcia tylko w kategoriach włączonych na obu urządzeniach. Mogą one obejmować ustawienia i dzienne wartości licznika oraz powiązania zadań z obszarem „Relacje”.';
 
   @override
   String get syncCategories => 'Kategorie synchronizacji';
@@ -332,7 +332,7 @@ class StringsPl extends Strings {
   String get syncCatAlarms => 'Budziki';
 
   @override
-  String get syncCatCounter => 'Prywatny licznik i jego wartości';
+  String get syncCatCounter => 'Licznik i jego wartości';
 
   @override
   String get syncCatRelationships => 'Powiązania zadań z obszarem „Relacje”';
@@ -2487,7 +2487,7 @@ class StringsPl extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Nastrój, treść wpisu, oceny i komentarze do sfer życia oraz szkic z tego dnia zostaną usunięte. Powiązane notatki i prywatna historia pozostaną bez zmian. Tej czynności nie można cofnąć.';
+      'Nastrój, treść wpisu, oceny i komentarze do sfer życia oraz szkic z tego dnia zostaną usunięte. Powiązane notatki i historia pomiarów pozostaną bez zmian. Tej czynności nie można cofnąć.';
 
   @override
   String get dayDeleted => 'Wpis usunięty';
@@ -2602,14 +2602,14 @@ class StringsPl extends Strings {
   String get enableArea => 'Dodaj do dziennika';
 
   @override
-  String get privateTrackers => 'Prywatne rejestry';
+  String get privateTrackers => 'Trackery';
 
   @override
   String get privacyHint =>
       'Gdy synchronizacja jest włączona, zweryfikowane urządzenia wymieniają ustawienia i dzienne wartości licznika. Dane cyklu pozostają na tym urządzeniu.';
 
   @override
-  String get emojiCounter => 'Licznik z emoji';
+  String get emojiCounter => 'Licznik';
 
   @override
   String get counterHint =>
@@ -2778,9 +2778,6 @@ class StringsPl extends Strings {
       'Podaj pełne dni. Miesiączka nie może trwać dłużej niż cykl.';
 
   @override
-  String get privateHistory => 'Prywatna historia';
-
-  @override
   String get cycleDetails => 'Codzienne wpisy';
 
   @override
@@ -2900,14 +2897,6 @@ class StringsPl extends Strings {
   String get areaGood => 'Dobrze';
 
   @override
-  String get relationshipPrivacy =>
-      'Notatka z obszaru „Relacje” pojawia się w podsumowaniu dnia tylko na tym urządzeniu. Po włączeniu synchronizacji dzienne wartości licznika zobaczysz też na pozostałych zweryfikowanych urządzeniach.';
-
-  @override
-  String get privateBoundary =>
-      'Gdy synchronizacja jest włączona, zweryfikowane urządzenia wymieniają ustawienia i dzienne wartości licznika. Dane cyklu pozostają na tym urządzeniu. Prywatne wpisy nie trafiają do głównego kalendarza, statystyk, podsumowań ani sugestii. Wyłączenie rejestru nie usuwa historii.';
-
-  @override
   String get cycleNoEstimate =>
       'Aby uzyskać prognozę, podaj datę początku miesiączki i typową długość cyklu albo wpisz cztery daty rozpoczęcia miesiączki.';
 
@@ -2946,9 +2935,6 @@ class StringsPl extends Strings {
   @override
   String get privateCounterHidden =>
       'Aby zobaczyć licznik w widoku „Mój dzień”, włącz wyświetlanie sfery „Relacje”.';
-
-  @override
-  String get privateSave => 'Zapisz prywatnie';
 
   @override
   String get voiceTitle => 'Notatka głosowa';
@@ -3981,13 +3967,13 @@ class StringsPl extends Strings {
   String get subtaskRemoved => 'Podzadanie ukończone';
 
   @override
-  String get areaCloseToday => 'Zamknij sferę na dziś';
+  String get areaCloseToday => 'Oznacz jako ukończone w tym dniu';
 
   @override
-  String get areaReopenToday => 'Otwórz sferę ponownie';
+  String get areaReopenToday => 'Usuń oznaczenie ukończenia';
 
   @override
-  String get areaClosedToday => 'Sfera zamknięta na dziś';
+  String get areaClosedToday => 'Obszar ukończony w tym dniu';
 
   @override
   String get areaUndo => 'Cofnij';

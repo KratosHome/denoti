@@ -153,7 +153,7 @@ class _Calendar extends StatelessWidget {
     required this.compact,
     required this.wide,
     required this.onStep,
-    required this.onPrivate,
+    required this.onCounter,
     required this.noteCounts,
     required this.lastNoteDay,
     required this.area,
@@ -173,7 +173,7 @@ class _Calendar extends StatelessWidget {
   final StatsSnapshot snapshot;
   final bool compact, wide;
   final ValueChanged<int>? onStep;
-  final VoidCallback? onPrivate;
+  final VoidCallback? onCounter;
   Set<String> get ids => snapshot.areaIds;
   bool _matches(Map<String, _AreaRecord> values) => values.entries.any(
     (e) => !e.value.isEmpty && (ids.isEmpty || ids.contains(e.key)),
@@ -219,7 +219,8 @@ class _Calendar extends StatelessWidget {
         ids.isNotEmpty &&
         !data.byDay.values.any(_matches) &&
         snapshot.totals.tasks == 0 &&
-        snapshot.totals.timerSessions == 0;
+        snapshot.totals.timerSessions == 0 &&
+        (snapshot.totals.counter ?? 0) == 0;
     final selectedTotals = snapshot.days[selected];
     final selectedHearts = hearts && mode != _MarkMode.dots;
     final showHearts = hearts || (area == null && ids.isEmpty && _hasHeartArea);
@@ -415,7 +416,7 @@ class _Calendar extends StatelessWidget {
             onPressed: onToday,
             child: Text(s.calendarToday),
           ),
-        ] else if (data.days.isEmpty) ...[
+        ] else if (data.days.isEmpty && selectedTotals?.counter == null) ...[
           const SizedBox(height: 16),
           _EmptyPeriod(
             key: const ValueKey('calendar-month-empty'),
@@ -453,12 +454,12 @@ class _Calendar extends StatelessWidget {
                 _showDayDetails(context, selected, data, today, onEdit),
           ),
         ],
-        if (area?.id == 'love' && onPrivate != null)
+        if (area?.id == 'love' && onCounter != null)
           TextButton.icon(
             key: const ValueKey('calendar-private'),
-            onPressed: onPrivate,
-            icon: const Icon(Icons.lock_outline_rounded),
-            label: Text(s.privateHistory),
+            onPressed: onCounter,
+            icon: const Icon(Icons.numbers_rounded),
+            label: Text(s.counterStats),
           ),
       ],
     );
@@ -487,6 +488,7 @@ class _Calendar extends StatelessWidget {
         StatsMetric.activity,
         StatsMetric.distance,
         StatsMetric.sleep,
+        StatsMetric.counter,
       ])
         if (m.value(totals) != null) m,
     ];

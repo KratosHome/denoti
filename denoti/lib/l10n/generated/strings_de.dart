@@ -72,7 +72,7 @@ class StringsDe extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Nach der Anmeldung synchronisiert Denoti den Verlauf, Änderungen und Löschungen automatisch zwischen Geräten desselben Kontos. Das gilt nur für beidseitig ausgewählte Kategorien. Je nach Auswahl gehören auch die Tageswerte des privaten Zählers und Aufgabenverknüpfungen mit „Beziehungen“ dazu.';
+      'Nach der Anmeldung synchronisiert Denoti den Verlauf, Änderungen und Löschungen automatisch zwischen Geräten desselben Kontos. Das gilt nur für beidseitig ausgewählte Kategorien. Je nach Auswahl gehören auch die Tageswerte des Zählers und Aufgabenverknüpfungen mit „Beziehungen“ dazu.';
 
   @override
   String get authUnavailable =>
@@ -292,7 +292,7 @@ class StringsDe extends Strings {
 
   @override
   String get syncScope =>
-      'Verifizierte Geräte synchronisieren den gespeicherten Verlauf, neue Einträge, Änderungen und Löschungen nur für Kategorien, die auf beiden Geräten aktiviert sind. Dazu können die Einstellungen und Tageswerte des privaten Zählers sowie Aufgabenverknüpfungen mit „Beziehungen“ gehören.';
+      'Verifizierte Geräte synchronisieren den gespeicherten Verlauf, neue Einträge, Änderungen und Löschungen nur für Kategorien, die auf beiden Geräten aktiviert sind. Dazu können die Einstellungen und Tageswerte des Zählers sowie Aufgabenverknüpfungen mit „Beziehungen“ gehören.';
 
   @override
   String get syncCategories => 'Synchronisierung nach Kategorien';
@@ -334,7 +334,7 @@ class StringsDe extends Strings {
   String get syncCatAlarms => 'Wecker';
 
   @override
-  String get syncCatCounter => 'Privater Zähler und Tageswerte';
+  String get syncCatCounter => 'Zähler und Tageswerte';
 
   @override
   String get syncCatRelationships => 'Aufgabenverknüpfungen mit „Beziehungen“';
@@ -2502,7 +2502,7 @@ class StringsDe extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Stimmung, Eintragstext, Bewertungen und Kommentare zu Lebensbereichen sowie der Entwurf für diesen Tag werden gelöscht. Verknüpfte Notizen und dein privater Verlauf bleiben erhalten. Das lässt sich nicht rückgängig machen.';
+      'Stimmung, Eintragstext, Bewertungen und Kommentare zu Lebensbereichen sowie der Entwurf für diesen Tag werden gelöscht. Verknüpfte Notizen und der Tracker-Verlauf bleiben erhalten. Das lässt sich nicht rückgängig machen.';
 
   @override
   String get dayDeleted => 'Eintrag gelöscht';
@@ -2620,14 +2620,14 @@ class StringsDe extends Strings {
   String get enableArea => 'Zum Tagebuch hinzufügen';
 
   @override
-  String get privateTrackers => 'Private Tracker';
+  String get privateTrackers => 'Tracker';
 
   @override
   String get privacyHint =>
       'Bei aktivierter Synchronisierung werden die Einstellungen und Tageswerte des Zählers zwischen verifizierten Geräten abgeglichen. Zyklusdaten bleiben auf diesem Gerät.';
 
   @override
-  String get emojiCounter => 'Emoji-Zähler';
+  String get emojiCounter => 'Zähler';
 
   @override
   String get counterHint =>
@@ -2796,9 +2796,6 @@ class StringsDe extends Strings {
       'Gib ganze Tage an. Die Periode darf nicht länger als der Zyklus sein.';
 
   @override
-  String get privateHistory => 'Privater Verlauf';
-
-  @override
   String get cycleDetails => 'Tägliche Einträge';
 
   @override
@@ -2918,14 +2915,6 @@ class StringsDe extends Strings {
   String get areaGood => 'Gut';
 
   @override
-  String get relationshipPrivacy =>
-      'Deine Notiz zu „Beziehungen“ erscheint nur auf diesem Gerät im Tagesbericht. Bei aktivierter Synchronisierung siehst du die Tageswerte des Zählers auch auf deinen anderen verifizierten Geräten.';
-
-  @override
-  String get privateBoundary =>
-      'Bei aktivierter Synchronisierung werden die Einstellungen und Tageswerte des Zählers zwischen verifizierten Geräten abgeglichen. Zyklusdaten bleiben auf diesem Gerät. Private Einträge erscheinen weder im Hauptkalender noch in Statistiken, Berichten oder Vorschlägen. Beim Ausschalten des Trackers bleibt der Verlauf erhalten.';
-
-  @override
   String get cycleNoEstimate =>
       'Für eine Schätzung gib den Beginn deiner Periode und deine übliche Zykluslänge an oder trage vier Startdaten ein.';
 
@@ -2965,9 +2954,6 @@ class StringsDe extends Strings {
   @override
   String get privateCounterHidden =>
       'Blende den Bereich „Beziehungen“ ein, damit der Zähler unter „Mein Tag“ erscheint.';
-
-  @override
-  String get privateSave => 'Privat speichern';
 
   @override
   String get voiceTitle => 'Sprachnotiz';
@@ -4010,13 +3996,13 @@ class StringsDe extends Strings {
   String get subtaskRemoved => 'Unteraufgabe abgeschlossen';
 
   @override
-  String get areaCloseToday => 'Bereich für heute abschließen';
+  String get areaCloseToday => 'Für diesen Tag abhaken';
 
   @override
-  String get areaReopenToday => 'Bereich wieder öffnen';
+  String get areaReopenToday => 'Häkchen entfernen';
 
   @override
-  String get areaClosedToday => 'Bereich für heute abgeschlossen';
+  String get areaClosedToday => 'Bereich für diesen Tag abgehakt';
 
   @override
   String get areaUndo => 'Rückgängig';

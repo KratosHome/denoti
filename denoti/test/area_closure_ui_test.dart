@@ -2,6 +2,7 @@ import 'package:denoti/data/journal_store.dart';
 import 'package:denoti/l10n/generated/strings_uk.dart';
 import 'package:denoti/main.dart';
 import 'package:denoti/ui/alerts.dart';
+import 'package:denoti/ui/journal_clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,7 +100,43 @@ void main() {
   );
 
   testWidgets(
-    'Work revision collapses only today and updates without navigation',
+    'Checkbox and details are independent, including while editing',
+    (t) async {
+      await open(t, const Size(320, 568), scale: 1.5);
+      final note = _key('area-work-note');
+      final close = _key('area-work-close');
+      final reopen = _key('area-work-reopen');
+      expect(t.widget<Checkbox>(close).value, isFalse);
+      expect(t.getSize(close).shortestSide, greaterThanOrEqualTo(48));
+      await t.choose('area-work-close');
+      expect(t.widget<Checkbox>(reopen).value, isTrue);
+      expect(note, findsNothing);
+      final revision = store.workRevision.value;
+      await t.choose('area-work-details');
+      expect(t.widget<Checkbox>(reopen).value, isTrue);
+      await t.enterText(note, 'Підсумки зустрічі');
+      await t.pumpAndSettle();
+      await t.choose('area-work-details');
+      expect(note, findsNothing);
+      expect(store.isAreaClosed('work', today), isTrue);
+      expect(store.workRevision.value, revision);
+      await t.choose('area-work-details');
+      expect(find.text('Підсумки зустрічі'), findsOneWidget);
+      await t.choose('area-work-reopen');
+      expect(store.isAreaClosed('work', today), isFalse);
+      expect(t.widget<Checkbox>(close).value, isFalse);
+      expect(find.text('Підсумки зустрічі'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+      TargetPlatform.macOS,
+    }),
+  );
+
+  testWidgets(
+    'The selected day has its own checkbox and reacts to incoming changes',
     (t) async {
       await open(t, const Size(940, 650));
       expect(find.byTooltip(s.areaCloseToday), findsWidgets);
@@ -108,19 +145,49 @@ void main() {
       expect(find.byTooltip(s.areaReopenToday), findsOneWidget);
       expect(_key('area-sport-reopen'), findsOneWidget);
       expect(_key('area-work-note'), findsOneWidget);
-      await t.choose('day-1');
-      expect(_key('area-sport-reopen'), findsNothing);
-      expect(_key('area-sport-close'), findsNothing);
+      await t.choose('area-sport-details');
       expect(_key('area-sport-note'), findsOneWidget);
+      await t.choose('day-1');
+      expect(_key('area-sport-close'), findsOneWidget);
+      expect(_key('area-sport-note'), findsOneWidget);
+      final yesterday = DateUtils.addDaysToDate(today, -1);
+      await t.choose('area-sport-close');
+      expect(store.isAreaClosed('sport', yesterday), isTrue);
+      await t.choose('area-sport-details');
       await t.choose('day-0');
       expect(_key('area-sport-reopen'), findsOneWidget);
+      expect(_key('area-sport-note'), findsNothing);
       store.setAreaClosed('sport', today, false, now: DateTime.now());
       await t.pumpAndSettle();
       expect(_key('area-sport-close'), findsOneWidget);
       expect(_key('area-sport-note'), findsOneWidget);
+      await t.choose('day-1');
+      expect(_key('area-sport-reopen'), findsOneWidget);
+      await t.choose('area-sport-reopen');
+      expect(store.isAreaClosed('sport', yesterday), isFalse);
+      await t.choose('day-5');
+      await t.choose('area-sport-close');
+      expect(
+        store.isAreaClosed('sport', DateUtils.addDaysToDate(today, -5)),
+        isTrue,
+      );
       expect(t.takeException(), isNull);
     },
   );
+
+  testWidgets('An old undo cannot reopen the wrong day after midnight', (
+    t,
+  ) async {
+    JournalClock.debugNow = today;
+    addTearDown(() => JournalClock.debugNow = null);
+    await open(t, const Size(940, 650));
+    await t.choose('area-work-close');
+    JournalClock.debugNow = DateUtils.addDaysToDate(today, 1);
+    await t.tap(find.text(s.areaUndo));
+    await t.pumpAndSettle();
+    expect(store.isAreaClosed('work', today), isTrue);
+    expect(store.isAreaClosed('work', JournalClock.now()), isFalse);
+  });
 
   testWidgets(
     'Closing pauses a timed area and syncs its cancelled notification',
@@ -148,6 +215,10 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text(s.areaClosedToday), findsNothing);
       expect(_key('area-work-reopen'), findsOneWidget);
+      await t.choose('area-work-details');
+      expect(_key('work-toggle-${target.key}'), findsNothing);
+      expect(_key('work-status-${target.key}'), findsOneWidget);
+      expect(store.workTimer(target)!.runningAt(DateTime.now()), isFalse);
     },
   );
 }

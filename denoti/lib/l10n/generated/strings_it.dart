@@ -72,7 +72,7 @@ class StringsIt extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Quando accedi, Denoti sincronizza automaticamente la cronologia, le modifiche e le eliminazioni tra dispositivi dello stesso account per le categorie selezionate su entrambi. Se attivi le relative categorie, sono inclusi anche i valori giornalieri del contatore privato e i collegamenti delle attività a «Relazioni».';
+      'Quando accedi, Denoti sincronizza automaticamente la cronologia, le modifiche e le eliminazioni tra dispositivi dello stesso account per le categorie selezionate su entrambi. Se attivi le relative categorie, sono inclusi anche i valori giornalieri del contatore e i collegamenti delle attività a «Relazioni».';
 
   @override
   String get authUnavailable =>
@@ -291,7 +291,7 @@ class StringsIt extends Strings {
 
   @override
   String get syncScope =>
-      'I dispositivi verificati sincronizzeranno la cronologia salvata, le nuove voci, le modifiche e le eliminazioni solo per le categorie attive su entrambi. Possono essere inclusi anche le impostazioni e i valori giornalieri del contatore privato e i collegamenti delle attività a «Relazioni».';
+      'I dispositivi verificati sincronizzeranno la cronologia salvata, le nuove voci, le modifiche e le eliminazioni solo per le categorie attive su entrambi. Possono essere inclusi anche le impostazioni e i valori giornalieri del contatore e i collegamenti delle attività a «Relazioni».';
 
   @override
   String get syncCategories => 'Categorie da sincronizzare';
@@ -333,7 +333,7 @@ class StringsIt extends Strings {
   String get syncCatAlarms => 'Sveglie';
 
   @override
-  String get syncCatCounter => 'Contatore privato e valori giornalieri';
+  String get syncCatCounter => 'Contatore e valori giornalieri';
 
   @override
   String get syncCatRelationships =>
@@ -2504,7 +2504,7 @@ class StringsIt extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'L’umore, il testo della voce, le valutazioni e i commenti per ambito e la bozza di questa giornata verranno eliminati. Le note collegate e la cronologia privata resteranno intatte. L’azione è irreversibile.';
+      'L’umore, il testo della voce, le valutazioni e i commenti per ambito e la bozza di questa giornata verranno eliminati. Le note collegate e la cronologia di monitoraggio resteranno intatte. L’azione è irreversibile.';
 
   @override
   String get dayDeleted => 'Pagina eliminata';
@@ -2620,14 +2620,14 @@ class StringsIt extends Strings {
   String get enableArea => 'Aggiungi al diario';
 
   @override
-  String get privateTrackers => 'Monitoraggi privati';
+  String get privateTrackers => 'Monitoraggio';
 
   @override
   String get privacyHint =>
       'Con la sincronizzazione attiva, i dispositivi verificati condividono le impostazioni e i valori giornalieri del contatore. I dati del ciclo restano su questo dispositivo.';
 
   @override
-  String get emojiCounter => 'Contatore con emoji';
+  String get emojiCounter => 'Contatore';
 
   @override
   String get counterHint =>
@@ -2796,9 +2796,6 @@ class StringsIt extends Strings {
       'Inserisci giorni interi. Le mestruazioni non possono durare più del ciclo.';
 
   @override
-  String get privateHistory => 'Cronologia privata';
-
-  @override
   String get cycleDetails => 'Registrazioni giornaliere';
 
   @override
@@ -2918,14 +2915,6 @@ class StringsIt extends Strings {
   String get areaGood => 'Bene';
 
   @override
-  String get relationshipPrivacy =>
-      'La nota di «Relazioni» compare nel riepilogo del giorno solo su questo dispositivo. Con la sincronizzazione attiva, puoi vedere i valori giornalieri del contatore sugli altri dispositivi verificati.';
-
-  @override
-  String get privateBoundary =>
-      'Con la sincronizzazione attiva, i dispositivi verificati condividono le impostazioni e i valori giornalieri del contatore. I dati del ciclo restano su questo dispositivo. I dati privati non compaiono nel calendario principale, nelle statistiche, nei riepiloghi o nei suggerimenti. Se disattivi il monitoraggio, la cronologia viene conservata.';
-
-  @override
   String get cycleNoEstimate =>
       'Per ottenere una stima, indica la data di inizio e la durata abituale del ciclo oppure registra quattro date di inizio.';
 
@@ -2965,9 +2954,6 @@ class StringsIt extends Strings {
   @override
   String get privateCounterHidden =>
       'Per vedere il contatore in «La mia giornata», mostra l’ambito «Relazioni».';
-
-  @override
-  String get privateSave => 'Salva in privato';
 
   @override
   String get voiceTitle => 'Nota vocale';
@@ -4005,13 +3991,13 @@ class StringsIt extends Strings {
   String get subtaskRemoved => 'Sottoattività completata';
 
   @override
-  String get areaCloseToday => 'Chiudi l’ambito per oggi';
+  String get areaCloseToday => 'Segna come completato per questo giorno';
 
   @override
-  String get areaReopenToday => 'Riapri l’ambito';
+  String get areaReopenToday => 'Rimuovi il segno di spunta';
 
   @override
-  String get areaClosedToday => 'Ambito chiuso per oggi';
+  String get areaClosedToday => 'Ambito completato per questo giorno';
 
   @override
   String get areaUndo => 'Annulla';

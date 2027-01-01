@@ -72,7 +72,7 @@ class StringsEn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'When you sign in, Denoti automatically syncs saved history, edits and deletions across devices on the same account for categories selected on both. This includes private daily counts and task links to Relationships if you enable those categories.';
+      'When you sign in, Denoti automatically syncs saved history, edits and deletions across devices on the same account for categories selected on both. This includes daily counts and task links to Relationships if you enable those categories.';
 
   @override
   String get authUnavailable =>
@@ -289,7 +289,7 @@ class StringsEn extends Strings {
 
   @override
   String get syncScope =>
-      'Verified devices will sync saved history, new entries, edits and deletions only for categories enabled on both devices. These can include your private counter settings, daily counts and task links to Relationships.';
+      'Verified devices will sync saved history, new entries, edits and deletions only for categories enabled on both devices. These can include your counter settings, daily counts and task links to Relationships.';
 
   @override
   String get syncCategories => 'Sync categories';
@@ -331,7 +331,7 @@ class StringsEn extends Strings {
   String get syncCatAlarms => 'Alarms';
 
   @override
-  String get syncCatCounter => 'Private counter and daily counts';
+  String get syncCatCounter => 'Counter and daily counts';
 
   @override
   String get syncCatRelationships => 'Task links to Relationships';
@@ -2258,7 +2258,7 @@ class StringsEn extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Journal text, attachments, task and custom area names, private trackers, Health data, screen time and calendar events.';
+      'Journal text, attachments, task and custom area names, tracker data, Health data, screen time and calendar events.';
 
   @override
   String get statsAiOpen => 'Preview report';
@@ -2477,7 +2477,7 @@ class StringsEn extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'This removes the mood, journal text, area ratings and comments, and draft for this day. Linked notes and your private history stay intact. You can’t undo this action.';
+      'This removes the mood, journal text, area ratings and comments, and draft for this day. Linked notes and tracker history stay intact. You can’t undo this action.';
 
   @override
   String get dayDeleted => 'Entry deleted';
@@ -2566,7 +2566,7 @@ class StringsEn extends Strings {
   String get removeCycleHint => 'Cycle reminders will also be turned off.';
 
   @override
-  String get removeLoveHint => 'The emoji counter will be turned off.';
+  String get removeLoveHint => 'The counter will turn off.';
 
   @override
   String get dragArea => 'Drag to reorder';
@@ -2590,18 +2590,17 @@ class StringsEn extends Strings {
   String get enableArea => 'Add to journal';
 
   @override
-  String get privateTrackers => 'Private trackers';
+  String get privateTrackers => 'Trackers';
 
   @override
   String get privacyHint =>
       'When sync is on, verified devices share counter settings and daily counts. Cycle data stays on this device.';
 
   @override
-  String get emojiCounter => 'Emoji counter';
+  String get emojiCounter => 'Counter';
 
   @override
-  String get counterHint =>
-      'Appears in Relationships. Choose a symbol that only you understand.';
+  String get counterHint => 'Choose an emoji for the counter in Relationships.';
 
   @override
   String get counterStats => 'Counter history';
@@ -2766,9 +2765,6 @@ class StringsEn extends Strings {
       'Use whole days. Period length cannot exceed cycle length.';
 
   @override
-  String get privateHistory => 'Private history';
-
-  @override
   String get cycleDetails => 'Daily check-ins';
 
   @override
@@ -2888,14 +2884,6 @@ class StringsEn extends Strings {
   String get areaGood => 'Good';
 
   @override
-  String get relationshipPrivacy =>
-      'Your Relationships note appears in the day report on this device only. With sync on, you can see daily counts on your other verified devices.';
-
-  @override
-  String get privateBoundary =>
-      'When sync is on, verified devices share counter settings and daily counts. Cycle data stays on this device. Private marks stay out of the main calendar, stats, reports and suggestions. Turning a tracker off keeps its history.';
-
-  @override
   String get cycleNoEstimate =>
       'Add a start date and your usual cycle length, or log four start dates for an estimate.';
 
@@ -2933,9 +2921,6 @@ class StringsEn extends Strings {
   @override
   String get privateCounterHidden =>
       'To see the counter in your day, show the Relationships area.';
-
-  @override
-  String get privateSave => 'Save privately';
 
   @override
   String get voiceTitle => 'Voice note';
@@ -3957,13 +3942,13 @@ class StringsEn extends Strings {
   String get subtaskRemoved => 'Subtask completed';
 
   @override
-  String get areaCloseToday => 'Close area for today';
+  String get areaCloseToday => 'Mark complete for this day';
 
   @override
-  String get areaReopenToday => 'Reopen area';
+  String get areaReopenToday => 'Mark incomplete';
 
   @override
-  String get areaClosedToday => 'Area closed for today';
+  String get areaClosedToday => 'Area completed for this day';
 
   @override
   String get areaUndo => 'Undo';

@@ -628,6 +628,21 @@ class JournalStore {
     update: (current) => current.copyWith(count: count),
   );
 
+  /// Apply taps to the latest committed count, including arrivals that have
+  /// not been rendered yet. Patch the same value into any pending day draft.
+  int adjustCounter(DateTime day, int delta) {
+    int? count;
+    _editTracking(
+      day,
+      enabled: (settings) => settings.counter,
+      update: (current) {
+        count ??= (current.count + delta).clamp(0, 999);
+        return current.copyWith(count: count);
+      },
+    );
+    return count!;
+  }
+
   /// A cycle edit never writes the counter, even if [value] includes one.
   void saveCycleDay(DateTime day, TrackDay value) => _editTracking(
     day,

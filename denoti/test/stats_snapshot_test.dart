@@ -60,6 +60,55 @@ void main() {
     addTearDown(store.close);
   });
 
+  test('Only explicitly selected counter data extends totals, never cycle or exports', () {
+    final journal = JournalStore.memory()
+      ..setTrackerSettings(const TrackerSettings(counter: true, cycle: true))
+      ..saveCycleDay(day(-9), const TrackDay(flow: 2))
+      ..saveCounter(day(-7), 1)
+      ..saveCounter(monday, 4)
+      ..saveCounter(day(1), 2)
+      ..writeDraft(day(2), const DaySnapshot(tracking: TrackDay(count: 50)));
+    addTearDown(journal.close);
+    expect(journal.firstStatsDay(day(6)), day(6));
+    expect(journal.firstStatsDay(day(6), includeCounter: true), day(-7));
+    final counts = journal.statsSnapshot(
+      monday,
+      day(6),
+      includeCounter: true,
+      compare: true,
+    );
+    expect(counts.totals.counter, 6);
+    expect(counts.totals.entries, 0);
+    expect(counts.totals.activeDays, 2);
+    expect(counts.byArea['love']?.counter, 6);
+    expect(counts.previous?.totals.counter, 1);
+    expect(counts.days.keys, [monday, day(1)]);
+    expect(counts.dailyAreas[monday]?['love']?.counter, 4);
+    for (final snapshot in [
+      journal.statsSnapshot(monday, day(6)),
+      journal.statsSnapshot(
+        monday,
+        day(6),
+        areaIds: {'sport'},
+        includeCounter: true,
+      ),
+      journal.statsSnapshot(
+        monday,
+        day(6),
+        forExport: true,
+        includeCounter: true,
+      ),
+    ]) {
+      expect(snapshot.totals.counter, isNull);
+      expect(snapshot.days, isEmpty);
+    }
+    journal.setTrackerSettings(const TrackerSettings());
+    expect(
+      journal.statsSnapshot(monday, day(6), includeCounter: true).days,
+      isEmpty,
+    );
+  });
+
   test(
     'Local durations respect civil dates, visibility and export boundaries',
     () {

@@ -34,17 +34,14 @@ Future<void> showTrackerSettings(
   VoidCallback onChanged,
 ) async {
   FocusManager.instance.primaryFocus?.unfocus();
-  final setup = await withSyncEditor(
-    store,
-    () => showModalBottomSheet<bool>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      constraints: const BoxConstraints(maxWidth: 540),
-      backgroundColor: context.palette.background,
-      builder: (_) => _TrackerEditor(store, onChanged),
-    ),
+  final setup = await showModalBottomSheet<bool>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    constraints: const BoxConstraints(maxWidth: 540),
+    backgroundColor: context.palette.background,
+    builder: (_) => _TrackerEditor(store, onChanged),
   );
   if (setup == true && context.mounted) {
     await showPeriodHistory(context, store, () {
@@ -64,16 +61,61 @@ class _TrackerEditor extends StatefulWidget {
 }
 
 class _TrackerEditorState extends State<_TrackerEditor> {
-  late final _initial = widget.store.trackerSettings;
+  late TrackerSettings _initial = widget.store.trackerSettings;
   late final _relationship = widget.store
       .listAreas()
       .where((a) => a.id == 'love')
       .firstOrNull;
   late TrackerSettings _settings = _initial;
+  bool _holdingSync = false;
   bool _saving = false;
   String? _error;
 
   Strings get s => Strings.of(context);
+
+  @override
+  void initState() {
+    super.initState();
+    _holdSync(true);
+  }
+
+  @override
+  void dispose() {
+    _holdSync(false);
+    super.dispose();
+  }
+
+  void _holdSync(bool hold) {
+    if (_holdingSync == hold) return;
+    _holdingSync = hold;
+    syncEditors(widget.store).value += hold ? 1 : -1;
+  }
+
+  // Only the counter switch and emoji can change on another device.
+  void _refreshCounter() {
+    final latest = widget.store.trackerSettings;
+    _settings = _settings.copyWith(
+      counter: _settings.counter == _initial.counter ? latest.counter : null,
+      emoji: _settings.emoji == _initial.emoji ? latest.emoji : null,
+    );
+    _initial = latest;
+  }
+
+  Future<void> _openCounterHistory() async {
+    if (!_holdingSync || _saving) return;
+    _holdSync(false);
+    try {
+      await showCounterHistory(context, widget.store, widget.onChanged);
+    } finally {
+      if (mounted) _holdSync(true);
+    }
+    if (!mounted) return;
+    try {
+      setState(_refreshCounter);
+    } on Object {
+      setState(() => _error = s.readError);
+    }
+  }
 
   void _set(TrackerSettings value) => setState(() {
     _settings = value;
@@ -85,6 +127,12 @@ class _TrackerEditorState extends State<_TrackerEditor> {
     FocusScope.of(context).unfocus();
     final strings = s;
     final store = widget.store;
+    try {
+      _refreshCounter();
+    } on Object {
+      setState(() => _error = strings.readError);
+      return;
+    }
     final cycle = _settings.cycleLength;
     final period = _settings.periodLength;
     if (_settings.cycle &&
@@ -269,8 +317,7 @@ class _TrackerEditorState extends State<_TrackerEditor> {
               _history(
                 'tracker-counter-history',
                 s.counterStats,
-                () =>
-                    showCounterHistory(context, widget.store, widget.onChanged),
+                _openCounterHistory,
               ),
           ] else if (_initial.counter) ...[
             const SizedBox(height: 8),
@@ -452,16 +499,13 @@ class _TrackerEditorState extends State<_TrackerEditor> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.lock_outline_rounded,
+                        Icons.info_outline_rounded,
                         color: context.palette.muted,
                         size: 19,
                       ),
                       const SizedBox(width: 9),
                       Expanded(
-                        child: Text(
-                          s.privateBoundary,
-                          style: _caption(context),
-                        ),
+                        child: Text(s.privacyHint, style: _caption(context)),
                       ),
                     ],
                   ),

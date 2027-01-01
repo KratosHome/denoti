@@ -123,6 +123,28 @@ void main() {
     expect(hasTable(), isFalse);
   });
 
+  test('Journal edits allow six dates and reject stale or future windows', () {
+    bool close(int offset, {DateTime? anchor}) => store.setAreaClosed(
+      'work',
+      DateTime(today.year, today.month, today.day + offset),
+      true,
+      now: now,
+      journalToday: anchor ?? today,
+    );
+    expect(close(-6), isFalse);
+    expect(close(1), isFalse);
+    expect(close(-1, anchor: tomorrow), isFalse);
+    expect(
+      close(-1, anchor: DateTime(today.year, today.month, today.day - 1)),
+      isFalse,
+    );
+    expect(hasTable(), isFalse);
+    for (var offset = -5; offset <= 0; offset++) {
+      expect(close(offset), isTrue);
+    }
+    expect(store.workRevision.value, 6);
+  });
+
   test('a failed timer pause also rolls back the closure and revision', () {
     store.startWorkTimer(area, now: now);
     final revision = store.workRevision.value;

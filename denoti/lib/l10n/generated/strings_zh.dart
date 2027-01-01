@@ -69,7 +69,7 @@ class StringsZh extends Strings {
 
   @override
   String get authLocalInfo =>
-      '登录后，Denoti 会在同一账号的设备之间自动同步双方都选中的类别，包括历史记录、修改和删除操作。启用相应类别后，还会同步私密计数器的每日计数以及任务与“人际关系”的关联。';
+      '登录后，Denoti 会在同一账号的设备之间自动同步双方都选中的类别，包括历史记录、修改和删除操作。启用相应类别后，还会同步计数器的每日计数以及任务与“人际关系”的关联。';
 
   @override
   String get authUnavailable => '此版本尚未配置登录功能。';
@@ -272,7 +272,7 @@ class StringsZh extends Strings {
 
   @override
   String get syncScope =>
-      '已验证的设备只会同步双方都启用的类别，包括已保存的历史记录、新增记录、修改和删除操作。根据你的选择，还可能同步私密计数器的设置、每日计数以及任务与“人际关系”的关联。';
+      '已验证的设备只会同步双方都启用的类别，包括已保存的历史记录、新增记录、修改和删除操作。根据你的选择，还可能同步计数器的设置、每日计数以及任务与“人际关系”的关联。';
 
   @override
   String get syncCategories => '同步类别';
@@ -314,7 +314,7 @@ class StringsZh extends Strings {
   String get syncCatAlarms => '闹钟';
 
   @override
-  String get syncCatCounter => '私密计数器和每日计数';
+  String get syncCatCounter => '计数器和每日计数';
 
   @override
   String get syncCatRelationships => '任务与“人际关系”的关联';
@@ -2363,7 +2363,7 @@ class StringsZh extends Strings {
 
   @override
   String get dayDeleteHint =>
-      '当天的心情、日记正文、各方面的评分和评论以及草稿都会被删除。已关联的随记和私密记录会保留。此操作无法撤销。';
+      '当天的心情、日记正文、各方面的评分和评论以及草稿都会被删除。已关联的随记和追踪记录会保留。此操作无法撤销。';
 
   @override
   String get dayDeleted => '已删除日记';
@@ -2473,13 +2473,13 @@ class StringsZh extends Strings {
   String get enableArea => '添加到日记';
 
   @override
-  String get privateTrackers => '私密记录';
+  String get privateTrackers => '追踪器';
 
   @override
   String get privacyHint => '开启同步后，计数器设置和每日计数会在已验证的设备间同步。生理周期数据仅保留在此设备上。';
 
   @override
-  String get emojiCounter => '表情计数器';
+  String get emojiCounter => '计数器';
 
   @override
   String get counterHint => '显示在“人际关系”中。请选择一个只有自己知道含义的表情。';
@@ -2638,9 +2638,6 @@ class StringsZh extends Strings {
   String get lengthError => '天数请填写整数。经期不能长于月经周期。';
 
   @override
-  String get privateHistory => '私密历史记录';
-
-  @override
   String get cycleDetails => '每日记录';
 
   @override
@@ -2758,14 +2755,6 @@ class StringsZh extends Strings {
   String get areaGood => '不错';
 
   @override
-  String get relationshipPrivacy =>
-      '“人际关系”中的笔记仅在此设备的当日报告中显示。开启同步后，你也能在其他已验证的设备上查看每日计数。';
-
-  @override
-  String get privateBoundary =>
-      '开启同步后，计数器设置和每日计数会在已验证的设备间同步。生理周期数据仅保留在此设备上。私密标记不会出现在主日历、统计、报告或建议中。关闭记录功能后，历史记录仍会保留。';
-
-  @override
   String get cycleNoEstimate => '请输入月经开始日期和平时的周期天数，或记录四次月经开始日期，即可查看预测。';
 
   @override
@@ -2797,9 +2786,6 @@ class StringsZh extends Strings {
 
   @override
   String get privateCounterHidden => '请显示“人际关系”板块，即可在“我的一天”中查看计数器。';
-
-  @override
-  String get privateSave => '私密保存';
 
   @override
   String get voiceTitle => '语音笔记';
@@ -3771,13 +3757,13 @@ class StringsZh extends Strings {
   String get subtaskRemoved => '子任务已完成';
 
   @override
-  String get areaCloseToday => '今天关闭此分类';
+  String get areaCloseToday => '标记为当天已完成';
 
   @override
-  String get areaReopenToday => '重新打开分类';
+  String get areaReopenToday => '取消完成标记';
 
   @override
-  String get areaClosedToday => '今天已关闭此分类';
+  String get areaClosedToday => '已将此方面标记为当天完成';
 
   @override
   String get areaUndo => '撤销';

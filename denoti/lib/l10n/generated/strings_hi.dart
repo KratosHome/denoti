@@ -73,7 +73,7 @@ class StringsHi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'साइन इन करने पर Denoti एक ही खाते वाले दोनों डिवाइसों पर चुनी गई श्रेणियों का इतिहास, बदलाव और हटाई गई प्रविष्टियों की जानकारी अपने आप सिंक करता है। संबंधित श्रेणियाँ चालू करने पर निजी काउंटर की हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी सिंक होते हैं।';
+      'साइन इन करने पर Denoti एक ही खाते वाले दोनों डिवाइसों पर चुनी गई श्रेणियों का इतिहास, बदलाव और हटाई गई प्रविष्टियों की जानकारी अपने आप सिंक करता है। संबंधित श्रेणियाँ चालू करने पर काउंटर की हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी सिंक होते हैं।';
 
   @override
   String get authUnavailable =>
@@ -291,7 +291,7 @@ class StringsHi extends Strings {
 
   @override
   String get syncScope =>
-      'सत्यापित डिवाइसों पर सिर्फ़ उन श्रेणियों का सहेजा गया इतिहास, नई प्रविष्टियाँ, बदलाव और हटाने की जानकारी सिंक होगी जो दोनों पर चालू हैं। इनमें निजी काउंटर की सेटिंग, हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी शामिल हो सकते हैं।';
+      'सत्यापित डिवाइसों पर सिर्फ़ उन श्रेणियों का सहेजा गया इतिहास, नई प्रविष्टियाँ, बदलाव और हटाने की जानकारी सिंक होगी जो दोनों पर चालू हैं। इनमें काउंटर की सेटिंग, हर दिन की गिनती और “रिश्ते” क्षेत्र से कामों के लिंक भी शामिल हो सकते हैं।';
 
   @override
   String get syncCategories => 'सिंक की श्रेणियाँ';
@@ -333,7 +333,7 @@ class StringsHi extends Strings {
   String get syncCatAlarms => 'अलार्म';
 
   @override
-  String get syncCatCounter => 'निजी काउंटर और हर दिन की गिनती';
+  String get syncCatCounter => 'काउंटर और हर दिन की गिनती';
 
   @override
   String get syncCatRelationships => '“रिश्ते” क्षेत्र से कामों के लिंक';
@@ -2480,7 +2480,7 @@ class StringsHi extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'इस दिन का मूड, डायरी का टेक्स्ट, अलग-अलग पहलुओं की रेटिंग और टिप्पणियाँ और ड्राफ़्ट मिट जाएँगे। जुड़े हुए नोट्स और निजी इतिहास बने रहेंगे। इस कार्रवाई को वापस नहीं लिया जा सकता।';
+      'इस दिन का मूड, डायरी का टेक्स्ट, अलग-अलग पहलुओं की रेटिंग और टिप्पणियाँ और ड्राफ़्ट मिट जाएँगे। जुड़े हुए नोट्स और ट्रैकर का इतिहास बने रहेंगे। इस कार्रवाई को वापस नहीं लिया जा सकता।';
 
   @override
   String get dayDeleted => 'प्रविष्टि मिटा दी गई';
@@ -2596,14 +2596,14 @@ class StringsHi extends Strings {
   String get enableArea => 'डायरी में जोड़ें';
 
   @override
-  String get privateTrackers => 'निजी ट्रैकर';
+  String get privateTrackers => 'ट्रैकर';
 
   @override
   String get privacyHint =>
       'सिंक चालू होने पर काउंटर की सेटिंग और हर दिन की गिनती आपके सत्यापित डिवाइसों के बीच सिंक होती हैं। मासिक चक्र का डेटा इसी डिवाइस पर रहता है।';
 
   @override
-  String get emojiCounter => 'इमोजी काउंटर';
+  String get emojiCounter => 'काउंटर';
 
   @override
   String get counterHint =>
@@ -2772,9 +2772,6 @@ class StringsHi extends Strings {
       'दिनों की संख्या पूर्णांक में लिखें। पीरियड की अवधि चक्र से ज़्यादा नहीं हो सकती।';
 
   @override
-  String get privateHistory => 'निजी इतिहास';
-
-  @override
   String get cycleDetails => 'रोज़ की जानकारी';
 
   @override
@@ -2894,14 +2891,6 @@ class StringsHi extends Strings {
   String get areaGood => 'अच्छा';
 
   @override
-  String get relationshipPrivacy =>
-      '“रिश्ते” का नोट सिर्फ़ इस डिवाइस पर दिन की रिपोर्ट में दिखता है। सिंक चालू होने पर आप अपने दूसरे सत्यापित डिवाइसों पर भी हर दिन की गिनती देख सकते हैं।';
-
-  @override
-  String get privateBoundary =>
-      'सिंक चालू होने पर काउंटर की सेटिंग और हर दिन की गिनती आपके सत्यापित डिवाइसों के बीच सिंक होती हैं। मासिक चक्र का डेटा इसी डिवाइस पर रहता है। निजी निशान मुख्य कैलेंडर, आँकड़ों, रिपोर्ट या सुझावों में नहीं दिखते। ट्रैकर बंद करने पर भी पुराना रिकॉर्ड बना रहता है।';
-
-  @override
   String get cycleNoEstimate =>
       'अनुमान के लिए पीरियड शुरू होने की तारीख और चक्र की सामान्य अवधि दर्ज करें या पिछले चार पीरियड की शुरुआत की तारीखें दर्ज करें।';
 
@@ -2940,9 +2929,6 @@ class StringsHi extends Strings {
   @override
   String get privateCounterHidden =>
       '‘मेरा दिन’ में काउंटर देखने के लिए ‘रिश्ते’ दिखाने का विकल्प चालू करें।';
-
-  @override
-  String get privateSave => 'निजी तौर पर सेव करें';
 
   @override
   String get voiceTitle => 'वॉइस नोट';
@@ -3967,13 +3953,13 @@ class StringsHi extends Strings {
   String get subtaskRemoved => 'उपकार्य पूरा हुआ';
 
   @override
-  String get areaCloseToday => 'आज के लिए पहलू बंद करें';
+  String get areaCloseToday => 'इस दिन के लिए पूरा हुआ चिह्नित करें';
 
   @override
-  String get areaReopenToday => 'पहलू फिर से खोलें';
+  String get areaReopenToday => 'पूरा होने का निशान हटाएँ';
 
   @override
-  String get areaClosedToday => 'आज के लिए पहलू बंद कर दिया गया है';
+  String get areaClosedToday => 'इस दिन के लिए क्षेत्र पूरा हुआ';
 
   @override
   String get areaUndo => 'पहले जैसा करें';

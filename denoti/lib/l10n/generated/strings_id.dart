@@ -72,7 +72,7 @@ class StringsId extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Saat Anda masuk, Denoti otomatis menyinkronkan riwayat, perubahan, dan penghapusan antarperangkat dengan akun yang sama untuk kategori yang dipilih di keduanya. Jika kategori terkait diaktifkan, nilai harian penghitung pribadi dan tautan tugas ke “Hubungan” juga disinkronkan.';
+      'Saat Anda masuk, Denoti otomatis menyinkronkan riwayat, perubahan, dan penghapusan antarperangkat dengan akun yang sama untuk kategori yang dipilih di keduanya. Jika kategori terkait diaktifkan, nilai harian penghitung dan tautan tugas ke “Hubungan” juga disinkronkan.';
 
   @override
   String get authUnavailable => 'Fitur masuk belum dikonfigurasi di versi ini.';
@@ -289,7 +289,7 @@ class StringsId extends Strings {
 
   @override
   String get syncScope =>
-      'Perangkat terverifikasi hanya akan menyinkronkan riwayat tersimpan, entri baru, perubahan, dan penghapusan untuk kategori yang aktif di kedua perangkat. Ini dapat mencakup pengaturan dan nilai harian penghitung pribadi serta tautan tugas ke “Hubungan”.';
+      'Perangkat terverifikasi hanya akan menyinkronkan riwayat tersimpan, entri baru, perubahan, dan penghapusan untuk kategori yang aktif di kedua perangkat. Ini dapat mencakup pengaturan dan nilai harian penghitung serta tautan tugas ke “Hubungan”.';
 
   @override
   String get syncCategories => 'Kategori sinkronisasi';
@@ -331,7 +331,7 @@ class StringsId extends Strings {
   String get syncCatAlarms => 'Alarm';
 
   @override
-  String get syncCatCounter => 'Penghitung pribadi dan nilai harian';
+  String get syncCatCounter => 'Penghitung dan nilai harian';
 
   @override
   String get syncCatRelationships => 'Tautan tugas ke “Hubungan”';
@@ -2488,7 +2488,7 @@ class StringsId extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Suasana hati, isi jurnal, penilaian dan komentar tiap aspek, serta draf untuk hari itu akan dihapus. Catatan tertaut dan riwayat pribadi tetap ada. Tindakan ini tidak bisa dibatalkan.';
+      'Suasana hati, isi jurnal, penilaian dan komentar tiap aspek, serta draf untuk hari itu akan dihapus. Catatan tertaut dan riwayat pelacak tetap ada. Tindakan ini tidak bisa dibatalkan.';
 
   @override
   String get dayDeleted => 'Entri dihapus';
@@ -2604,14 +2604,14 @@ class StringsId extends Strings {
   String get enableArea => 'Tambahkan ke jurnal';
 
   @override
-  String get privateTrackers => 'Pelacak pribadi';
+  String get privateTrackers => 'Pelacak';
 
   @override
   String get privacyHint =>
       'Saat sinkronisasi aktif, pengaturan dan nilai harian penghitung disinkronkan antarperangkat terverifikasi. Data siklus tetap di perangkat ini.';
 
   @override
-  String get emojiCounter => 'Penghitung emoji';
+  String get emojiCounter => 'Penghitung';
 
   @override
   String get counterHint =>
@@ -2778,9 +2778,6 @@ class StringsId extends Strings {
       'Masukkan jumlah hari dalam bilangan bulat. Durasi haid tidak boleh melebihi panjang siklus.';
 
   @override
-  String get privateHistory => 'Riwayat pribadi';
-
-  @override
   String get cycleDetails => 'Catatan harian';
 
   @override
@@ -2900,14 +2897,6 @@ class StringsId extends Strings {
   String get areaGood => 'Baik';
 
   @override
-  String get relationshipPrivacy =>
-      'Catatan “Hubungan” hanya muncul di laporan harian pada perangkat ini. Saat sinkronisasi aktif, Anda juga bisa melihat nilai harian penghitung di perangkat terverifikasi lainnya.';
-
-  @override
-  String get privateBoundary =>
-      'Saat sinkronisasi aktif, pengaturan dan nilai harian penghitung disinkronkan antarperangkat terverifikasi. Data siklus tetap di perangkat ini. Tanda pribadi tidak muncul di kalender utama, statistik, laporan, atau saran. Riwayat tetap tersimpan saat pelacak dimatikan.';
-
-  @override
   String get cycleNoEstimate =>
       'Untuk mendapatkan perkiraan, masukkan tanggal mulai haid dan panjang siklus normalmu, atau catat tanggal mulai haid selama empat siklus.';
 
@@ -2946,9 +2935,6 @@ class StringsId extends Strings {
   @override
   String get privateCounterHidden =>
       'Tampilkan aspek Hubungan agar penghitung muncul di Hariku.';
-
-  @override
-  String get privateSave => 'Simpan secara pribadi';
 
   @override
   String get voiceTitle => 'Catatan suara';
@@ -3982,13 +3968,13 @@ class StringsId extends Strings {
   String get subtaskRemoved => 'Subtugas selesai';
 
   @override
-  String get areaCloseToday => 'Tutup aspek untuk hari ini';
+  String get areaCloseToday => 'Tandai selesai untuk hari ini';
 
   @override
-  String get areaReopenToday => 'Buka kembali aspek';
+  String get areaReopenToday => 'Hapus tanda selesai';
 
   @override
-  String get areaClosedToday => 'Aspek ditutup untuk hari ini';
+  String get areaClosedToday => 'Aspek ditandai selesai';
 
   @override
   String get areaUndo => 'Urungkan';

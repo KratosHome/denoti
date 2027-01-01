@@ -72,7 +72,7 @@ class StringsUk extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Після входу Denoti автоматично синхронізує історію, зміни й видалення у вибраних категоріях між пристроями одного акаунта. Якщо ввімкнути відповідні категорії, передаватимуться й щоденні значення приватного лічильника та прив’язки задач до «Стосунків».';
+      'Після входу Denoti автоматично синхронізує історію, зміни й видалення у вибраних категоріях між пристроями одного акаунта. Якщо ввімкнути відповідні категорії, передаватимуться й щоденні значення лічильника та прив’язки задач до «Стосунків».';
 
   @override
   String get authUnavailable => 'У цій збірці вхід ще не налаштовано.';
@@ -288,7 +288,7 @@ class StringsUk extends Strings {
 
   @override
   String get syncScope =>
-      'Перевірені пристрої синхронізуватимуть збережену історію, нові записи, зміни й видалення лише в категоріях, увімкнених на обох пристроях. Залежно від вибору це також стосується налаштувань і щоденних значень приватного лічильника та прив’язок задач до «Стосунків».';
+      'Перевірені пристрої синхронізуватимуть збережену історію, нові записи, зміни й видалення лише в категоріях, увімкнених на обох пристроях. Залежно від вибору це також стосується налаштувань і щоденних значень лічильника та прив’язок задач до «Стосунків».';
 
   @override
   String get syncCategories => 'Категорії синхронізації';
@@ -330,7 +330,7 @@ class StringsUk extends Strings {
   String get syncCatAlarms => 'Будильники';
 
   @override
-  String get syncCatCounter => 'Приватний лічильник і його значення';
+  String get syncCatCounter => 'Лічильник і його значення';
 
   @override
   String get syncCatRelationships => 'Прив’язки задач до «Стосунків»';
@@ -2256,7 +2256,7 @@ class StringsUk extends Strings {
 
   @override
   String get statsAiPrivate =>
-      'Тексти записів, вкладення, назви задач і власних сфер, приватні трекери, дані Здоров’я, екранний час і події календаря.';
+      'Тексти записів, вкладення, назви задач і власних сфер, дані трекерів, дані Здоров’я, екранний час і події календаря.';
 
   @override
   String get statsAiOpen => 'Переглянути звіт';
@@ -2475,7 +2475,7 @@ class StringsUk extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Настрій, текст запису, оцінки й нотатки сфер та чернетку за цей день буде видалено. Прив’язані нотатки й приватна історія збережуться. Цю дію не можна скасувати.';
+      'Настрій, текст запису, оцінки й нотатки сфер та чернетку за цей день буде видалено. Прив’язані нотатки й історія трекерів збережуться. Цю дію не можна скасувати.';
 
   @override
   String get dayDeleted => 'Запис видалено';
@@ -2565,7 +2565,7 @@ class StringsUk extends Strings {
   String get removeCycleHint => 'Нагадування про цикл також вимкнуться.';
 
   @override
-  String get removeLoveHint => 'Лічильник з емоджі вимкнеться.';
+  String get removeLoveHint => 'Лічильник вимкнеться.';
 
   @override
   String get dragArea => 'Перетягни, щоб змінити порядок';
@@ -2589,18 +2589,17 @@ class StringsUk extends Strings {
   String get enableArea => 'Додати в щоденник';
 
   @override
-  String get privateTrackers => 'Приватні трекери';
+  String get privateTrackers => 'Трекери';
 
   @override
   String get privacyHint =>
       'За увімкненої синхронізації налаштування й щоденні значення лічильника передаються між перевіреними пристроями. Дані циклу залишаються на цьому пристрої.';
 
   @override
-  String get emojiCounter => 'Лічильник з емоджі';
+  String get emojiCounter => 'Лічильник';
 
   @override
-  String get counterHint =>
-      'З’явиться у сфері «Стосунки». Вибери символ, значення якого знаєш лише ти.';
+  String get counterHint => 'Вибери емоджі для позначок у сфері «Стосунки».';
 
   @override
   String get counterStats => 'Історія лічильника';
@@ -2765,9 +2764,6 @@ class StringsUk extends Strings {
       'Вкажи цілі дні. Менструація не може бути довшою за цикл.';
 
   @override
-  String get privateHistory => 'Приватна історія';
-
-  @override
   String get cycleDetails => 'Щоденні відмітки';
 
   @override
@@ -2887,14 +2883,6 @@ class StringsUk extends Strings {
   String get areaGood => 'Добре';
 
   @override
-  String get relationshipPrivacy =>
-      'Нотатка про стосунки потрапляє до звіту за день лише на цьому пристрої. Якщо ввімкнено синхронізацію, щоденні значення лічильника бачиш і на інших перевірених пристроях.';
-
-  @override
-  String get privateBoundary =>
-      'За увімкненої синхронізації налаштування й щоденні значення лічильника передаються між перевіреними пристроями. Дані циклу залишаються на цьому пристрої. Приватні позначки не потрапляють у загальний календар, статистику, звіти й підказки. Вимкнення трекера зберігає історію.';
-
-  @override
   String get cycleNoEstimate =>
       'Для прогнозу додай дату початку й звичну тривалість циклу або вкажи чотири дати початку.';
 
@@ -2932,9 +2920,6 @@ class StringsUk extends Strings {
   @override
   String get privateCounterHidden =>
       'Щоб бачити лічильник у дні, увімкни показ сфери «Стосунки».';
-
-  @override
-  String get privateSave => 'Зберегти приватно';
 
   @override
   String get voiceTitle => 'Голосова нотатка';
@@ -3958,13 +3943,13 @@ class StringsUk extends Strings {
   String get subtaskRemoved => 'Підзадачу завершено';
 
   @override
-  String get areaCloseToday => 'Закрити сферу на сьогодні';
+  String get areaCloseToday => 'Позначити виконаною за цей день';
 
   @override
-  String get areaReopenToday => 'Відкрити сферу знову';
+  String get areaReopenToday => 'Зняти позначку виконання';
 
   @override
-  String get areaClosedToday => 'Сферу закрито на сьогодні';
+  String get areaClosedToday => 'Сферу позначено як виконану';
 
   @override
   String get areaUndo => 'Скасувати';

@@ -171,7 +171,7 @@ class _StatsPageState extends State<StatsPage> {
   _RangeData? _data;
   StatsSnapshot? _snapshot;
   bool _firstEntry = false, _calendarOpened = false, _compare = true;
-  bool _privateEnabled = false, _rangePicked = false;
+  bool _counterEnabled = false, _rangePicked = false;
   Map<DateTime, int> _noteCounts = const {};
   DateTime? _lastNoteDay, _anchor;
   DateTimeRange? _custom;
@@ -180,9 +180,27 @@ class _StatsPageState extends State<StatsPage> {
   List<StatsMetric> _cards = StatsMetric.defaults;
   StatsMetric? _selectedMetric;
 
+  bool get _showCounter =>
+      _counterEnabled &&
+      _view != _StatsView.ai &&
+      (_ids.isEmpty
+          ? _cards.contains(StatsMetric.counter)
+          : _ids.contains('love'));
+
+  List<StatsMetric> get _visibleCards {
+    final pinned = _cards.contains(StatsMetric.counter);
+    if (pinned == _showCounter) return _cards;
+    if (_showCounter) return [StatsMetric.counter, ..._cards];
+    if (_cards.length == 1) return StatsMetric.defaults;
+    return _cards.where((m) => m != StatsMetric.counter).toList();
+  }
+
   DateTime get _first => switch (_period) {
     _Period.custom => _custom!.start,
-    _Period.all => widget.store.firstStatsDay(widget.today),
+    _Period.all => widget.store.firstStatsDay(
+      widget.today,
+      includeCounter: _showCounter,
+    ),
     _ => _period.start(_anchor ?? widget.today),
   };
 
@@ -310,6 +328,7 @@ class _StatsPageState extends State<StatsPage> {
         areaIds: _ids,
         compare: _compare && _period != _Period.all,
         forExport: _view == _StatsView.ai,
+        includeCounter: _showCounter,
         now: JournalClock.now(),
         healthSleep: _health.sleep,
         healthSport: _health.sport,
@@ -349,6 +368,8 @@ class _StatsPageState extends State<StatsPage> {
     }
     try {
       final store = widget.store;
+      _cards = store.statsMetrics;
+      _counterEnabled = store.trackerSettings.counter;
       final first = _first;
       final end = switch (_period) {
         _Period.custom => _custom!.end,
@@ -395,8 +416,6 @@ class _StatsPageState extends State<StatsPage> {
         );
       }
       final snapshot = _makeSnapshot(first, last);
-      _cards = store.statsMetrics;
-      _privateEnabled = store.trackerSettings.counter;
       if (_period == _Period.week &&
           _view == _StatsView.overview &&
           _ids.isEmpty) {
@@ -559,20 +578,26 @@ class _StatsPageState extends State<StatsPage> {
   Future<void> _personalize() async {
     final selected = await _statsSheet<List<StatsMetric>>(
       context,
-      _CardPicker(cards: _cards),
+      _CardPicker(cards: _cards, counterEnabled: _counterEnabled),
     );
     if (!mounted || selected == null) return;
     try {
+      final added =
+          selected.contains(StatsMetric.counter) &&
+          !_cards.contains(StatsMetric.counter);
       widget.store.setStatsMetrics(selected);
+      if (added && _showCounter) {
+        setState(() => _selectedMetric = StatsMetric.counter);
+      }
     } on Object {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(Strings.of(context).saveError)));
     }
   }
 
-  void _private() {
+  void _counterStats() {
     final data = _snapshot!;
-    _openStatsPrivate(
+    _openCounterStats(
       context,
       widget.store,
       data.first,
@@ -610,7 +635,10 @@ class _StatsPageState extends State<StatsPage> {
     final emptyCalendar =
         calendar && _firstEntry && !_health.hasHistory && !_calendarOpened;
     final first = snapshot.first;
-    final empty = snapshot.totals.activeDays == 0 && snapshot.totals.goals == 0;
+    final empty =
+        !_showCounter &&
+        snapshot.totals.activeDays == 0 &&
+        snapshot.totals.goals == 0;
     final standard =
         _period == _Period.week ||
         _period == _Period.month ||
@@ -665,11 +693,24 @@ class _StatsPageState extends State<StatsPage> {
                       onPeriod: _pickPeriod,
                       onAreas: emptyCalendar ? null : _pickArea,
                       onView: _switch,
-                      onPrivate: _privateEnabled && _view != _StatsView.ai
-                          ? _private
+                      onCounter: _counterEnabled && _view != _StatsView.ai
+                          ? _counterStats
                           : null,
                       onCards: _personalize,
                     ),
+                    if (empty &&
+                        !wide &&
+                        _counterEnabled &&
+                        _view == _StatsView.overview)
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          key: const ValueKey('stats-customize'),
+                          onPressed: _personalize,
+                          icon: const Icon(Icons.tune_rounded, size: 18),
+                          label: Text(s.statsCards),
+                        ),
+                      ),
                     const SizedBox(height: 14),
                     if (_view != _StatsView.ai && _health.hasIssue)
                       _health.status(context),
@@ -684,7 +725,7 @@ class _StatsPageState extends State<StatsPage> {
                         period: _period,
                         today: widget.today,
                         onEdit: widget.onEdit,
-                        onPrivate: _privateEnabled ? _private : null,
+                        onCounter: _counterEnabled ? _counterStats : null,
                         onFilters: _pickArea,
                       )
                     else if (emptyCalendar)
@@ -704,7 +745,7 @@ class _StatsPageState extends State<StatsPage> {
                                 _period,
                                 _period.shift(first, step),
                               ),
-                        onPrivate: _privateEnabled ? _private : null,
+                        onCounter: _counterEnabled ? _counterStats : null,
                         noteCounts: _noteCounts,
                         lastNoteDay: _lastNoteDay,
                         area: area,
@@ -720,6 +761,7 @@ class _StatsPageState extends State<StatsPage> {
                         onEdit: widget.onEdit,
                       )
                     else if (_firstEntry &&
+                        !_showCounter &&
                         !_health.hasHistory &&
                         _ids.isEmpty &&
                         _anchor == null &&
@@ -737,7 +779,7 @@ class _StatsPageState extends State<StatsPage> {
                           snapshot: snapshot,
                           wide: wide,
                           period: _period,
-                          cards: _cards,
+                          cards: _visibleCards,
                           selected: _selectedMetric,
                           onMetric: (m) => setState(() => _selectedMetric = m),
                           onCards: _personalize,

@@ -37,16 +37,20 @@ enum StatsMetric {
   walks,
   entries,
   notes,
-  fields;
+  fields,
+  counter;
 
   static const defaults = [tasks, timer, goals, mood];
 
+  // The shared layout must remain readable on devices without a counter card.
   static List<StatsMetric>? parse(String? raw) {
     if (raw == null || raw.isEmpty || raw.length > 160) return null;
     final result = <StatsMetric>{};
     for (final key in raw.split(',')) {
       final metric = values.where((m) => m.name == key).firstOrNull;
-      if (metric == null || !result.add(metric)) return null;
+      if (metric == null || metric == counter || !result.add(metric)) {
+        return null;
+      }
     }
     return List.unmodifiable(result);
   }
@@ -61,8 +65,25 @@ extension StatsLayout on JournalStore {
                 .firstOrNull?['metrics']
             as String?)
       : null;
-  List<StatsMetric> get statsMetrics =>
-      StatsMetric.parse(_statsLayout) ?? StatsMetric.defaults;
+
+  // Only the position is local. Counter values travel via the counter category.
+  // A negative position represents a dashboard with just this one card.
+  int? get _counterPosition => _hasTable('stats_counter_card')
+      ? (_db
+                .select('SELECT position FROM stats_counter_card WHERE id=1')
+                .firstOrNull?['position']
+            as int?)
+      : null;
+
+  List<StatsMetric> get statsMetrics {
+    final shared = StatsMetric.parse(_statsLayout) ?? StatsMetric.defaults;
+    final position = _counterPosition;
+    if (position == null || !trackerSettings.counter) return shared;
+    if (position < 0) return const [StatsMetric.counter];
+    final cards = [...shared]
+      ..insert(position.clamp(0, shared.length), StatsMetric.counter);
+    return List.unmodifiable(cards);
+  }
 
   void _writeStatsLayout(String raw) => _db.execute(
     'INSERT OR REPLACE INTO stats_layout(id,metrics) VALUES(1,?)',
@@ -70,12 +91,42 @@ extension StatsLayout on JournalStore {
   );
 
   void setStatsMetrics(List<StatsMetric> metrics) {
-    final raw = metrics.map((m) => m.name).join(',');
-    if (StatsMetric.parse(raw) == null) throw ArgumentError.value(metrics);
-    if (_statsLayout == raw) return;
+    if (metrics.isEmpty || metrics.toSet().length != metrics.length) {
+      throw ArgumentError.value(metrics);
+    }
+    final index = metrics.indexOf(StatsMetric.counter);
+    final position = index < 0
+        ? null
+        : metrics.length == 1
+        ? -1
+        : index;
+    final shared = metrics.where((m) => m != StatsMetric.counter);
+    final raw = shared.map((m) => m.name).join(',');
+    final previous = _statsLayout;
+    final previousPosition = _counterPosition;
+    final writeShared =
+        raw.isNotEmpty &&
+        raw != previous &&
+        !(previous == null &&
+            position != previousPosition &&
+            raw == StatsMetric.defaults.map((m) => m.name).join(','));
+    if (!writeShared && position == previousPosition) return;
     _transaction(() {
-      _db.execute(_statsLayoutSchema);
-      _writeStatsLayout(raw);
+      if (writeShared) {
+        _db.execute(_statsLayoutSchema);
+        _writeStatsLayout(raw);
+      }
+      if (position == previousPosition) return;
+      if (position == null) {
+        _db.execute('DELETE FROM stats_counter_card');
+      } else {
+        _db.execute(
+          'CREATE TABLE IF NOT EXISTS stats_counter_card(id INTEGER PRIMARY KEY CHECK(id=1), position INTEGER NOT NULL)',
+        );
+        _db.execute('INSERT OR REPLACE INTO stats_counter_card VALUES(1,?)', [
+          position,
+        ]);
+      }
     });
     _preferencesRevision.value++;
   }

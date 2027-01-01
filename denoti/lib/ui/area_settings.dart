@@ -579,11 +579,7 @@ Widget _privateSettings(JournalStore store, VoidCallback onChanged) => Builder(
   builder: (context) => ListTile(
     key: const ValueKey('area-trackers'),
     contentPadding: EdgeInsets.zero,
-    leading: Icon(
-      Icons.visibility_off_outlined,
-      color: context.palette.accent,
-      size: 22,
-    ),
+    leading: Icon(Icons.tune_rounded, color: context.palette.accent, size: 22),
     title: Text(Strings.of(context).privateTrackers),
     trailing: const Icon(Icons.chevron_right_rounded),
     onTap: () => showTrackerSettings(context, store, onChanged),

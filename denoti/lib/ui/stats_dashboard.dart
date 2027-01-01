@@ -30,6 +30,7 @@ extension _DisplayMetric on StatsMetric {
     StatsMetric.sleep => Icons.bedtime_outlined,
     StatsMetric.notes => Icons.edit_note_rounded,
     StatsMetric.entries => Icons.menu_book_rounded,
+    StatsMetric.counter => Icons.numbers_rounded,
     StatsMetric.fields => Icons.bar_chart_rounded,
   };
 
@@ -51,6 +52,7 @@ extension _DisplayMetric on StatsMetric {
       StatsMetric.sleep => v.sleep,
       StatsMetric.notes => v.notes == 0 ? null : v.notes,
       StatsMetric.entries => v.entries == 0 ? null : v.entries,
+      StatsMetric.counter => v.counter,
       StatsMetric.fields =>
         v.fields.isEmpty
             ? null

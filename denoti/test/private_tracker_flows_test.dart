@@ -81,8 +81,8 @@ void _expectNoPrivateDetails({Finder? within}) {
     find.textContaining(_emoji),
     find.textContaining(_s.pain),
     find.textContaining(_s.flow),
-    find.text(_s.relationshipPrivacy),
-    find.byTooltip(_s.counterStats),
+    find.text(_s.emojiCounter),
+    _key('counter-history'),
     find.byTooltip(_s.periodHistory),
     _key('counter-value'),
     _key('cycle-card'),
@@ -118,6 +118,98 @@ void main() {
     await t.pumpWidget(Denoti(store: store));
     await t.pumpAndSettle();
   }
+
+  testWidgets(
+    'Open statistics follow counter changes and resets on a second device',
+    (t) async {
+      final left = SyncChange.uuid(), right = SyncChange.uuid();
+      final mac = JournalTestClient(left, right);
+      final phone = JournalTestClient(right, left);
+      for (final client in [mac, phone]) {
+        client
+          ..reminders = true
+          ..counter = true
+          ..relationships = true;
+        client.store
+          ..markStarted()
+          ..setLanguage('uk');
+        await client.sync.enable();
+      }
+      phone.store.setTrackerSettings(const TrackerSettings(counter: true));
+      await phone.send(mac);
+      mac.store.setStatsMetrics([StatsMetric.counter]);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(1040, 780);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(Denoti(store: mac.store));
+      await t.pumpAndSettle();
+      await t.choose('tab-4');
+      final account = t.widget<SettingsPage>(find.byType(SettingsPage)).account;
+      mac.sync.incomingRevision.addListener(account.onIncoming!);
+      await t.choose('tab-3');
+      expect(_inside('stats-card-counter', '0'), findsOneWidget);
+      for (final count in [5, 3, 0]) {
+        phone.store.saveCounter(today, count);
+        await phone.send(mac);
+        await t.pump(const Duration(milliseconds: 150));
+        await t.pumpAndSettle();
+        expect(_inside('stats-card-counter', '$count'), findsOneWidget);
+        if (count != 0) {
+          expect(_inside('stats-trend-$iso', '$count'), findsOneWidget);
+        }
+      }
+      expect(mac.store.readBetween(today, today), isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Daily counter syncs both ways while a different field is invalid',
+    (t) async {
+      final left = SyncChange.uuid(), right = SyncChange.uuid();
+      final mac = JournalTestClient(left, right);
+      final phone = JournalTestClient(right, left);
+      for (final client in [mac, phone]) {
+        client
+          ..reminders = true
+          ..counter = true
+          ..relationships = true;
+        client.store
+          ..markStarted()
+          ..setLanguage('uk');
+        await client.sync.enable();
+      }
+      mac.store.setTrackerSettings(
+        const TrackerSettings(counter: true, emoji: _emoji),
+      );
+      await mac.send(phone);
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(390, 844);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(Denoti(store: phone.store));
+      await t.pumpAndSettle();
+      await t.fillSportDuration('1500');
+      await t.choose('counter-plus');
+      await phone.send(mac);
+      expect(mac.store.readTracking(today, today)[today]?.count, 1);
+      expect(mac.store.readDraft(today), isNull);
+      expect(mac.store.readAreasBetween(today, today), isEmpty);
+      expect(phone.store.readDraft(today)?.areas['sport']?.duration, 1500);
+      mac.store.saveCounter(today, 3);
+      await mac.send(phone);
+      await t.choose('counter-minus');
+      await phone.send(mac);
+      expect(mac.store.readTracking(today, today)[today]?.count, 2);
+      expect(phone.store.readDraft(today)?.tracking.count, 2);
+      expect(_inside('card-love', 'Приватна історія'), findsNothing);
+      expect(_inside('card-love', 'Лічильник'), findsOneWidget);
+      expect(find.textContaining('лише на цьому пристрої'), findsNothing);
+      await t.fillSportDuration('35');
+      expect(phone.store.readDraft(today), isNull);
+      expect(phone.store.readTracking(today, today)[today]?.count, 2);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     'A legacy iPhone keeps the counter and relationship task link local',
@@ -163,7 +255,7 @@ void main() {
       await t.pumpWidget(Denoti(store: phone.store));
       await t.pumpAndSettle();
       expect(_key('card-love'), findsOneWidget);
-      expect(find.text(_s.privateHistory), findsNothing);
+      expect(find.text(_s.emojiCounter), findsNothing);
       expect(_key('area-task-${task.id}'), findsNothing);
       await t.choose('tab-1');
       expect(find.text('Замовити квитки'), findsOneWidget);
@@ -175,13 +267,13 @@ void main() {
       await t.choose('plan-save');
       await t.choose('tab-0');
       await t.reveal('area-task-${task.id}');
-      expect(find.text(_s.privateHistory), findsNothing);
+      expect(find.text(_s.emojiCounter), findsNothing);
       await t.choose('tab-4');
       await t.choose('settings-trackers');
       await t.choose('tracker-counter');
       await t.choose('tracker-save');
       await t.choose('tab-0');
-      expect(find.text(_s.privateHistory), findsOneWidget);
+      expect(find.text(_s.emojiCounter), findsOneWidget);
       expect(t.widget<Text>(_key('counter-value')).data, '0');
       await t.choose('counter-plus');
       await t.reveal('work-toggle-${target.key}');
@@ -263,7 +355,7 @@ void main() {
       await showPhone();
       expect(_key('counter-plus'), findsNothing);
       await receive();
-      expect(find.text(_s.privateHistory), findsOneWidget);
+      expect(find.text(_s.emojiCounter), findsOneWidget);
       expect(_inside('card-love', _emoji), findsOneWidget);
       expect(_key('cycle-card'), findsNothing);
       expect(phone.store.trackerSettings.cycle, isFalse);
@@ -289,7 +381,7 @@ void main() {
       );
       await receive();
       expect(_key('counter-plus'), findsNothing);
-      expect(find.text(_s.privateHistory), findsNothing);
+      expect(find.text(_s.emojiCounter), findsNothing);
       expect(phone.store.readTracking(today, today)[today]?.count, 1);
       mac.store.setTrackerSettings(
         mac.store.trackerSettings.copyWith(counter: true, emoji: '✨'),
@@ -475,9 +567,9 @@ void main() {
       await t.toggleTrackers();
       expect(_key('counter-history'), findsNothing);
       expect(_key('cycle-history'), findsNothing);
-      expect(find.text(_s.relationshipPrivacy), findsNothing);
+      expect(find.text(_s.emojiCounter), findsNothing);
       await t.toggleTrackers();
-      expect(find.text(_s.relationshipPrivacy), findsOneWidget);
+      expect(find.text(_s.emojiCounter), findsOneWidget);
       await t.choose('counter-history');
       expect(find.text('$_emoji 2'), findsOneWidget);
       expect(_inside('counter-day-${today.day}', '×2'), findsOneWidget);
@@ -512,48 +604,42 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Editing a private counter leaves an invalid day pending until corrected',
-    (t) async {
-      const note = 'План на завтра';
-      await open(t);
-      await t.fillSportDuration('1500');
-      await t.enterText(await t.reveal('day-note'), note);
-      await t.pumpAndSettle();
-      await t.choose('counter-plus');
-      await t.choose('counter-plus');
-      await t.choose('symptom-pain');
-      await t.choose('counter-history');
-      expect(
-        _inside('counter-edit', '${_s.draft} · $_emoji ×2'),
-        findsOneWidget,
-      );
-      await t.choose('counter-edit');
-      expect(find.text(_s.privateDraft), findsOneWidget);
-      expect(
-        t.widget<TextField>(_key('private-counter-value')).controller!.text,
-        '2',
-      );
-      await t.choose('private-counter-minus');
-      await t.choose('private-counter-save');
-      expect(_inside('counter-day-${today.day}', '×1'), findsOneWidget);
-      await t.choose('counter-close');
-      expect(store.readBetween(today, today), isEmpty);
-      expect(store.readTracking(today, today)[today], const TrackDay(count: 1));
-      final draft = store.readDraft(today)!;
-      expect(draft.entry.note, note);
-      expect(draft.tracking, const TrackDay(count: 1, pain: true));
-      expect(draft.areas['sport']?.duration, 1500);
-      await t.fillSportDuration('35');
-      expect(
-        store.readAreasBetween(today, today)[today]?['sport']?.duration,
-        35,
-      );
-      expect(store.readBetween(today, today)[today]?.note, note);
-      expect(store.readTracking(today, today)[today], draft.tracking);
-      expect(store.readDraft(today), isNull);
-    },
-  );
+  testWidgets('Counter changes commit independently of an invalid day draft', (
+    t,
+  ) async {
+    const note = 'План на завтра';
+    await open(t);
+    await t.fillSportDuration('1500');
+    await t.enterText(await t.reveal('day-note'), note);
+    await t.pumpAndSettle();
+    await t.choose('counter-plus');
+    await t.choose('counter-plus');
+    await t.choose('symptom-pain');
+    await t.choose('counter-history');
+    expect(_inside('counter-edit', '$_emoji ×2'), findsOneWidget);
+    expect(store.readTracking(today, today)[today], const TrackDay(count: 2));
+    await t.choose('counter-edit');
+    expect(find.text(_s.privateDraft), findsNothing);
+    expect(
+      t.widget<TextField>(_key('private-counter-value')).controller!.text,
+      '2',
+    );
+    await t.choose('private-counter-minus');
+    await t.choose('private-counter-save');
+    expect(_inside('counter-day-${today.day}', '×1'), findsOneWidget);
+    await t.choose('counter-close');
+    expect(store.readBetween(today, today), isEmpty);
+    expect(store.readTracking(today, today)[today], const TrackDay(count: 1));
+    final draft = store.readDraft(today)!;
+    expect(draft.entry.note, note);
+    expect(draft.tracking, const TrackDay(count: 1, pain: true));
+    expect(draft.areas['sport']?.duration, 1500);
+    await t.fillSportDuration('35');
+    expect(store.readAreasBetween(today, today)[today]?['sport']?.duration, 35);
+    expect(store.readBetween(today, today)[today]?.note, note);
+    expect(store.readTracking(today, today)[today], draft.tracking);
+    expect(store.readDraft(today), isNull);
+  });
 
   testWidgets(
     'Settings can add and clear a past count without publishing a day',

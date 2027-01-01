@@ -1,6 +1,6 @@
 part of 'insights.dart';
 
-Future<void> _openStatsPrivate(
+Future<void> _openCounterStats(
   BuildContext context,
   JournalStore store,
   DateTime first,
@@ -9,11 +9,11 @@ Future<void> _openStatsPrivate(
   bool allTime = false,
 }) => _statsSheet<void>(
   context,
-  _PrivateHistory(store, first, last, selected, allTime),
+  _CounterStats(store, first, last, selected, allTime),
 );
 
-class _PrivateHistory extends StatefulWidget {
-  const _PrivateHistory(
+class _CounterStats extends StatefulWidget {
+  const _CounterStats(
     this.store,
     this.first,
     this.last,
@@ -25,10 +25,10 @@ class _PrivateHistory extends StatefulWidget {
   final DateTime first, last, selected;
 
   @override
-  State<_PrivateHistory> createState() => _PrivateHistoryState();
+  State<_CounterStats> createState() => _CounterStatsState();
 }
 
-class _PrivateHistoryState extends State<_PrivateHistory>
+class _CounterStatsState extends State<_CounterStats>
     with WidgetsBindingObserver {
   late DateTime _first = widget.first;
   late DateTime _day =
@@ -38,7 +38,8 @@ class _PrivateHistoryState extends State<_PrivateHistory>
       : widget.selected;
   Map<DateTime, int>? _counts;
   String _emoji = '';
-  bool _failed = false, _disabled = false;
+  bool _blocked = false, _disabled = false;
+  bool _active = true;
   final _with = <int>[], _without = <int>[];
 
   @override
@@ -61,74 +62,77 @@ class _PrivateHistoryState extends State<_PrivateHistory>
     _emoji = '';
     _with.clear();
     _without.clear();
-    _failed = false;
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (context
+    _blocked =
+        context
             .dependOnInheritedWidgetOfExactType<ProtectionScope>()
             ?.notifier
             ?.blocked ==
-        true) {
-      _hide();
-    }
+        true;
+    _read();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed && _counts != null) setState(_hide);
+    final active = state == AppLifecycleState.resumed;
+    if (active == _active) return;
+    _active = active;
+    setState(_read);
   }
 
-  void _sync() => _read(reveal: _counts != null);
-
-  void _read({required bool reveal}) {
-    setState(() {
-      _hide();
-      try {
-        final store = widget.store;
-        final settings = store.trackerSettings;
-        _disabled = !settings.counter;
-        if (_disabled || !reveal) return;
-        _emoji = settings.emoji;
-        final counts = {
-          for (final e
-              in store
-                  .readTracking(
-                    widget.allTime ? DateTime(1) : widget.first,
-                    widget.last,
-                  )
-                  .entries)
-            if (e.value.count > 0) e.key: e.value.count,
-        };
-        if (widget.allTime &&
-            counts.isNotEmpty &&
-            counts.keys.first.isBefore(_first)) {
-          _first = counts.keys.first;
-        }
-        if (_day.isBefore(_first)) _day = _first;
-        _counts = counts;
-        if (dayDistance(_first, widget.last) < 7) {
-          for (final e in store.readBetween(_first, widget.last).entries) {
-            if (e.value.mood case final mood?) {
-              (counts.containsKey(e.key) ? _with : _without).add(mood);
-            }
-          }
-        }
-      } on Object {
-        _hide();
-        _failed = true;
-      }
-    });
+  void _sync() {
+    setState(_read);
     if (_disabled && ModalRoute.of(context)?.isCurrent == true) {
       Navigator.pop(context);
+    }
+  }
+
+  void _read() {
+    _hide();
+    if (!_active || _blocked) return;
+    try {
+      final store = widget.store;
+      final settings = store.trackerSettings;
+      _disabled = !settings.counter;
+      if (_disabled) return;
+      _emoji = settings.emoji;
+      final counts = {
+        for (final e
+            in store
+                .readTracking(
+                  widget.allTime ? DateTime(1) : widget.first,
+                  widget.last,
+                )
+                .entries)
+          if (e.value.count > 0) e.key: e.value.count,
+      };
+      if (widget.allTime &&
+          counts.isNotEmpty &&
+          counts.keys.first.isBefore(_first)) {
+        _first = counts.keys.first;
+      }
+      if (_day.isBefore(_first)) _day = _first;
+      _counts = counts;
+      if (dayDistance(_first, widget.last) < 7) {
+        for (final e in store.readBetween(_first, widget.last).entries) {
+          if (e.value.mood case final mood?) {
+            (counts.containsKey(e.key) ? _with : _without).add(mood);
+          }
+        }
+      }
+    } on Object {
+      _hide();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context), p = context.palette;
+    if (_blocked || !_active) return const SizedBox.shrink();
     final counts = _counts;
     final number = NumberFormat.decimalPattern(s.localeName);
     final range = widget.allTime && counts == null
@@ -165,14 +169,7 @@ class _PrivateHistoryState extends State<_PrivateHistory>
       children: [
         Row(
           children: [
-            Expanded(child: Text(s.privateHistory, style: p.pageTitle(22))),
-            if (counts != null)
-              IconButton(
-                key: const ValueKey('stats-private-hide'),
-                tooltip: s.hidden,
-                onPressed: () => setState(_hide),
-                icon: Icon(Icons.visibility_off_outlined, color: p.accent),
-              ),
+            Expanded(child: Text(s.counterStats, style: p.pageTitle(22))),
             IconButton(
               key: const ValueKey('stats-private-close'),
               tooltip: s.close,
@@ -186,27 +183,8 @@ class _PrivateHistoryState extends State<_PrivateHistory>
         if (_disabled)
           Text(s.privateRestore, style: p.sub)
         else if (counts == null) ...[
-          Icon(Icons.lock_outline_rounded, size: 38, color: p.accent),
-          const SizedBox(height: 12),
-          Text(
-            _failed ? s.readError : s.privateBoundary,
-            style: p.sub,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 18),
-          FilledButton(
-            key: const ValueKey('stats-private-reveal'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 48),
-              backgroundColor: p.accent,
-              foregroundColor: p.onAccent,
-            ),
-            onPressed: () => _read(reveal: true),
-            child: Text(
-              _failed ? s.retry : s.inkPreview,
-              textAlign: TextAlign.center,
-            ),
-          ),
+          Text(s.readError, style: p.sub, textAlign: TextAlign.center),
+          TextButton(onPressed: _sync, child: Text(s.retry)),
         ] else ...[
           JournalCard(
             child: Row(
@@ -257,8 +235,6 @@ class _PrivateHistoryState extends State<_PrivateHistory>
             average(s.withEvents, _with),
             average(s.withoutEvents, _without),
           ],
-          const SizedBox(height: 12),
-          Text(s.privateBoundary, style: p.sub),
         ],
       ],
     );

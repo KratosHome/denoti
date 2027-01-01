@@ -5,6 +5,44 @@ import 'package:flutter_test/flutter_test.dart';
 import 'journal_test_client.dart';
 
 void main() {
+  test(
+    'A counter card stays local without breaking shared card order',
+    () async {
+      final a = SyncChange.uuid(), b = SyncChange.uuid();
+      final mac = JournalTestClient(a, b);
+      final phone = JournalTestClient(b, a);
+      for (final device in [mac, phone]) {
+        device
+          ..preferences = true
+          ..statsPreferences = true;
+        device.store.setTrackerSettings(const TrackerSettings(counter: true));
+        await device.sync.enable();
+      }
+      mac.store.setStatsMetrics([...StatsMetric.defaults, StatsMetric.counter]);
+      await mac.sync.prepare();
+      expect(mac.records, isEmpty);
+      mac.store.setStatsMetrics([
+        StatsMetric.timer,
+        StatsMetric.counter,
+        StatsMetric.tasks,
+      ]);
+      await mac.send(phone);
+      expect(phone.store.statsMetrics, [StatsMetric.timer, StatsMetric.tasks]);
+      phone.store.setStatsMetrics([StatsMetric.notes]);
+      await phone.send(mac);
+      expect(mac.store.statsMetrics, [StatsMetric.notes, StatsMetric.counter]);
+      mac.store.setStatsMetrics([StatsMetric.counter]);
+      expect(mac.store.statsMetrics, [StatsMetric.counter]);
+      mac.store.setTrackerSettings(const TrackerSettings());
+      expect(mac.store.statsMetrics, [StatsMetric.notes]);
+      mac.store.setTrackerSettings(const TrackerSettings(counter: true));
+      expect(mac.store.statsMetrics, [StatsMetric.counter]);
+      mac.store.setStatsMetrics([StatsMetric.notes]);
+      expect(mac.store.statsMetrics, [StatsMetric.notes]);
+      expect(mac.sync.conflicts, isEmpty);
+    },
+  );
+
   test('Only explicit card order reaches compatible peers, without filters or journal data', () async {
     final a = SyncChange.uuid(), b = SyncChange.uuid();
     final mac = JournalTestClient(a, b)..preferences = true;

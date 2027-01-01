@@ -55,8 +55,10 @@ class WorkTimerButton extends StatelessWidget {
     required this.title,
     this.areaId,
     this.initialWork,
+    this.readOnly = false,
   });
 
+  final bool readOnly;
   final JournalStore store;
   final DayWorkSnapshot? initialWork;
   final WorkTarget target;
@@ -133,6 +135,29 @@ class WorkTimerButton extends StatelessWidget {
           ? s.start
           : s.resumeReminder;
       final value = formatElapsed(timer?.elapsed(now) ?? Duration.zero);
+      if (readOnly) {
+        if (timer == null) return const SizedBox.shrink();
+        return Semantics(
+          key: ValueKey('work-status-${target.key}'),
+          label: '${s.workTimer} · $title · ${status.label}',
+          value: value,
+          excludeSemantics: true,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [
+                Icon(Icons.timer_outlined, color: status.color, size: 18),
+                const SizedBox(width: 6),
+                Text(
+                  value,
+                  textDirection: TextDirection.ltr,
+                  style: _digits.copyWith(color: status.color, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
       final style = IconButton.styleFrom(
         minimumSize: const Size.square(44),
         padding: EdgeInsets.zero,

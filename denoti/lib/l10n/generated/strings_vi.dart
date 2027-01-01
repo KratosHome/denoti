@@ -73,7 +73,7 @@ class StringsVi extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Khi bạn đăng nhập, Denoti tự động đồng bộ lịch sử, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản đối với các danh mục đã chọn trên cả hai thiết bị. Nếu bạn bật các danh mục tương ứng, giá trị hằng ngày của bộ đếm riêng tư và liên kết giữa nhiệm vụ với “Mối quan hệ” cũng được đồng bộ.';
+      'Khi bạn đăng nhập, Denoti tự động đồng bộ lịch sử, thay đổi và thao tác xóa giữa các thiết bị dùng chung tài khoản đối với các danh mục đã chọn trên cả hai thiết bị. Nếu bạn bật các danh mục tương ứng, giá trị hằng ngày của bộ đếm và liên kết giữa nhiệm vụ với “Mối quan hệ” cũng được đồng bộ.';
 
   @override
   String get authUnavailable =>
@@ -290,7 +290,7 @@ class StringsVi extends Strings {
 
   @override
   String get syncScope =>
-      'Các thiết bị đã xác minh sẽ chỉ đồng bộ lịch sử đã lưu, mục mới, thay đổi và thao tác xóa trong các danh mục được bật trên cả hai thiết bị. Tùy lựa chọn, dữ liệu có thể bao gồm cài đặt và giá trị hằng ngày của bộ đếm riêng tư cùng liên kết giữa nhiệm vụ với “Mối quan hệ”.';
+      'Các thiết bị đã xác minh sẽ chỉ đồng bộ lịch sử đã lưu, mục mới, thay đổi và thao tác xóa trong các danh mục được bật trên cả hai thiết bị. Tùy lựa chọn, dữ liệu có thể bao gồm cài đặt và giá trị hằng ngày của bộ đếm cùng liên kết giữa nhiệm vụ với “Mối quan hệ”.';
 
   @override
   String get syncCategories => 'Danh mục đồng bộ';
@@ -332,7 +332,7 @@ class StringsVi extends Strings {
   String get syncCatAlarms => 'Báo thức';
 
   @override
-  String get syncCatCounter => 'Bộ đếm riêng tư và giá trị hằng ngày';
+  String get syncCatCounter => 'Bộ đếm và giá trị hằng ngày';
 
   @override
   String get syncCatRelationships => 'Liên kết nhiệm vụ với “Mối quan hệ”';
@@ -2479,7 +2479,7 @@ class StringsVi extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Tâm trạng, nội dung nhật ký, điểm đánh giá và nhận xét từng mặt cùng bản nháp của ngày này sẽ bị xóa. Các ghi chú đã liên kết và lịch sử riêng tư vẫn được giữ lại. Bạn không thể hoàn tác thao tác này.';
+      'Tâm trạng, nội dung nhật ký, điểm đánh giá và nhận xét từng mặt cùng bản nháp của ngày này sẽ bị xóa. Các ghi chú đã liên kết và lịch sử theo dõi vẫn được giữ lại. Bạn không thể hoàn tác thao tác này.';
 
   @override
   String get dayDeleted => 'Đã xóa mục nhật ký';
@@ -2593,14 +2593,14 @@ class StringsVi extends Strings {
   String get enableArea => 'Thêm vào nhật ký';
 
   @override
-  String get privateTrackers => 'Theo dõi riêng tư';
+  String get privateTrackers => 'Công cụ theo dõi';
 
   @override
   String get privacyHint =>
       'Khi bật đồng bộ, các thiết bị đã xác minh sẽ chia sẻ cài đặt và giá trị hằng ngày của bộ đếm. Dữ liệu chu kỳ vẫn ở trên thiết bị này.';
 
   @override
-  String get emojiCounter => 'Bộ đếm emoji';
+  String get emojiCounter => 'Bộ đếm';
 
   @override
   String get counterHint =>
@@ -2768,9 +2768,6 @@ class StringsVi extends Strings {
       'Nhập số ngày dưới dạng số nguyên. Kỳ kinh không thể kéo dài hơn chu kỳ.';
 
   @override
-  String get privateHistory => 'Lịch sử riêng tư';
-
-  @override
   String get cycleDetails => 'Ghi chép hằng ngày';
 
   @override
@@ -2890,14 +2887,6 @@ class StringsVi extends Strings {
   String get areaGood => 'Tốt';
 
   @override
-  String get relationshipPrivacy =>
-      'Ghi chú về mối quan hệ chỉ xuất hiện trong báo cáo ngày trên thiết bị này. Khi bật đồng bộ, bạn có thể xem giá trị bộ đếm theo ngày trên các thiết bị đã xác minh khác.';
-
-  @override
-  String get privateBoundary =>
-      'Khi bật đồng bộ, các thiết bị đã xác minh sẽ chia sẻ cài đặt và giá trị hằng ngày của bộ đếm. Dữ liệu chu kỳ vẫn ở trên thiết bị này. Các dấu riêng tư không xuất hiện trong lịch chung, số liệu thống kê, báo cáo hay gợi ý. Khi tắt theo dõi, lịch sử vẫn được giữ lại.';
-
-  @override
   String get cycleNoEstimate =>
       'Để xem dự đoán, hãy nhập ngày bắt đầu kỳ kinh và độ dài chu kỳ thông thường hoặc ghi lại ngày bắt đầu của bốn kỳ kinh.';
 
@@ -2936,9 +2925,6 @@ class StringsVi extends Strings {
   @override
   String get privateCounterHidden =>
       'Hiển thị mục Mối quan hệ để xem bộ đếm trong Ngày của tôi.';
-
-  @override
-  String get privateSave => 'Lưu riêng tư';
 
   @override
   String get voiceTitle => 'Ghi chú thoại';
@@ -3967,13 +3953,13 @@ class StringsVi extends Strings {
   String get subtaskRemoved => 'Đã hoàn thành việc phụ';
 
   @override
-  String get areaCloseToday => 'Đóng mục cho hôm nay';
+  String get areaCloseToday => 'Đánh dấu hoàn thành cho ngày này';
 
   @override
-  String get areaReopenToday => 'Mở lại mục';
+  String get areaReopenToday => 'Bỏ dấu hoàn thành';
 
   @override
-  String get areaClosedToday => 'Đã đóng mục cho hôm nay';
+  String get areaClosedToday => 'Đã hoàn thành lĩnh vực cho ngày này';
 
   @override
   String get areaUndo => 'Hoàn tác';

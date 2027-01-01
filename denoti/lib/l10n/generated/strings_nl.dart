@@ -72,7 +72,7 @@ class StringsNl extends Strings {
 
   @override
   String get authLocalInfo =>
-      'Na het inloggen synchroniseert Denoti automatisch de geschiedenis, wijzigingen en verwijderingen tussen apparaten met hetzelfde account voor de categorieën die op beide zijn gekozen. Als je de bijbehorende categorieën inschakelt, geldt dit ook voor de dagstanden van de privételler en de koppelingen van taken met ‘Relaties’.';
+      'Na het inloggen synchroniseert Denoti automatisch de geschiedenis, wijzigingen en verwijderingen tussen apparaten met hetzelfde account voor de categorieën die op beide zijn gekozen. Als je de bijbehorende categorieën inschakelt, geldt dit ook voor de dagstanden van de teller en de koppelingen van taken met ‘Relaties’.';
 
   @override
   String get authUnavailable =>
@@ -291,7 +291,7 @@ class StringsNl extends Strings {
 
   @override
   String get syncScope =>
-      'Geverifieerde apparaten synchroniseren de opgeslagen geschiedenis, nieuwe gegevens, wijzigingen en verwijderingen alleen voor categorieën die op beide apparaten aanstaan. Dit kan ook de instellingen en dagstanden van de privételler en de koppelingen van taken met ‘Relaties’ omvatten.';
+      'Geverifieerde apparaten synchroniseren de opgeslagen geschiedenis, nieuwe gegevens, wijzigingen en verwijderingen alleen voor categorieën die op beide apparaten aanstaan. Dit kan ook de instellingen en dagstanden van de teller en de koppelingen van taken met ‘Relaties’ omvatten.';
 
   @override
   String get syncCategories => 'Synchronisatiecategorieën';
@@ -333,7 +333,7 @@ class StringsNl extends Strings {
   String get syncCatAlarms => 'Wekkers';
 
   @override
-  String get syncCatCounter => 'Privételler en dagstanden';
+  String get syncCatCounter => 'Teller en dagstanden';
 
   @override
   String get syncCatRelationships => 'Koppelingen van taken met ‘Relaties’';
@@ -2497,7 +2497,7 @@ class StringsNl extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'De stemming, dagboektekst, beoordelingen en opmerkingen per levensgebied en het concept van deze dag worden verwijderd. Gekoppelde notities en je privégeschiedenis blijven behouden. Je kunt dit niet ongedaan maken.';
+      'De stemming, dagboektekst, beoordelingen en opmerkingen per levensgebied en het concept van deze dag worden verwijderd. Gekoppelde notities en de trackergeschiedenis blijven behouden. Je kunt dit niet ongedaan maken.';
 
   @override
   String get dayDeleted => 'Pagina verwijderd';
@@ -2616,14 +2616,14 @@ class StringsNl extends Strings {
   String get enableArea => 'Voeg toe aan dagboek';
 
   @override
-  String get privateTrackers => 'Privétrackers';
+  String get privateTrackers => 'Trackers';
 
   @override
   String get privacyHint =>
       'Als synchronisatie aanstaat, delen je geverifieerde apparaten de instellingen en dagstanden van de teller. Cyclusgegevens blijven op dit apparaat.';
 
   @override
-  String get emojiCounter => 'Teller met emoji';
+  String get emojiCounter => 'Teller';
 
   @override
   String get counterHint =>
@@ -2792,9 +2792,6 @@ class StringsNl extends Strings {
       'Vul hele dagen in. De menstruatie kan niet langer duren dan de cyclus.';
 
   @override
-  String get privateHistory => 'Privégeschiedenis';
-
-  @override
   String get cycleDetails => 'Dagelijkse registraties';
 
   @override
@@ -2914,14 +2911,6 @@ class StringsNl extends Strings {
   String get areaGood => 'Goed';
 
   @override
-  String get relationshipPrivacy =>
-      'Je notitie bij ‘Relaties’ staat alleen op dit apparaat in je dagoverzicht. Als synchronisatie aanstaat, zie je de dagstanden van de teller ook op je andere geverifieerde apparaten.';
-
-  @override
-  String get privateBoundary =>
-      'Als synchronisatie aanstaat, delen je geverifieerde apparaten de instellingen en dagstanden van de teller. Cyclusgegevens blijven op dit apparaat. Privéregistraties verschijnen niet in de hoofdkalender, statistieken, overzichten of suggesties. Als je een tracker uitschakelt, blijft de geschiedenis bewaard.';
-
-  @override
   String get cycleNoEstimate =>
       'Vul voor een schatting een begindatum en je gebruikelijke cyclusduur in, of registreer vier begindatums.';
 
@@ -2961,9 +2950,6 @@ class StringsNl extends Strings {
   @override
   String get privateCounterHidden =>
       'Toon het levensgebied ‘Relaties’ om de teller bij ‘Mijn dag’ te zien.';
-
-  @override
-  String get privateSave => 'Bewaar privé';
 
   @override
   String get voiceTitle => 'Spraaknotitie';
@@ -4003,13 +3989,13 @@ class StringsNl extends Strings {
   String get subtaskRemoved => 'Subtaak afgerond';
 
   @override
-  String get areaCloseToday => 'Gebied voor vandaag afsluiten';
+  String get areaCloseToday => 'Afvinken voor deze dag';
 
   @override
-  String get areaReopenToday => 'Gebied heropenen';
+  String get areaReopenToday => 'Vinkje verwijderen';
 
   @override
-  String get areaClosedToday => 'Gebied voor vandaag afgesloten';
+  String get areaClosedToday => 'Levensgebied afgevinkt voor deze dag';
 
   @override
   String get areaUndo => 'Ongedaan maken';

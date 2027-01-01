@@ -22,7 +22,7 @@ class _StatsHeader extends StatelessWidget {
     required this.onPeriod,
     required this.onAreas,
     required this.onView,
-    required this.onPrivate,
+    required this.onCounter,
     required this.onCards,
   });
   final _StatsView view;
@@ -32,7 +32,7 @@ class _StatsHeader extends StatelessWidget {
   final Area? area;
   final List<Area> allAreas;
   final VoidCallback onPeriod, onCards;
-  final VoidCallback? onAreas, onPrivate;
+  final VoidCallback? onAreas, onCounter;
   final ValueChanged<_StatsView> onView;
 
   @override
@@ -114,11 +114,11 @@ class _StatsHeader extends StatelessWidget {
       ai ? s.statsMyAi : s.stats,
       style: p.pageTitle(wide ? 31 : 29),
     );
-    final lock = IconButton(
+    final counter = IconButton(
       key: const ValueKey('stats-private'),
-      tooltip: s.privateHistory,
-      onPressed: onPrivate,
-      icon: Icon(Icons.lock_outline_rounded, color: p.muted, size: 21),
+      tooltip: s.counterStats,
+      onPressed: onCounter,
+      icon: Icon(Icons.numbers_rounded, color: p.muted, size: 21),
     );
     final prev = snapshot.previous;
     return Column(
@@ -133,7 +133,7 @@ class _StatsHeader extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    if (onPrivate != null) lock,
+                    if (onCounter != null) counter,
                     const SizedBox(width: 6),
                     Flexible(child: action),
                   ],
@@ -150,7 +150,7 @@ class _StatsHeader extends StatelessWidget {
               heading,
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [if (onPrivate != null) lock, action],
+                children: [if (onCounter != null) counter, action],
               ),
             ],
           ),
@@ -487,7 +487,8 @@ class _AreaFilterState extends State<_AreaFilter> {
 }
 
 class _CardPicker extends StatefulWidget {
-  const _CardPicker({required this.cards});
+  const _CardPicker({required this.cards, required this.counterEnabled});
+  final bool counterEnabled;
   final List<StatsMetric> cards;
   @override
   State<_CardPicker> createState() => _CardPickerState();
@@ -548,7 +549,9 @@ class _CardPickerState extends State<_CardPicker> {
           runSpacing: 4,
           children: [
             for (final m in StatsMetric.values.where(
-              (m) => !selected.contains(m),
+              (m) =>
+                  !selected.contains(m) &&
+                  (widget.counterEnabled || m != StatsMetric.counter),
             ))
               ActionChip(
                 key: ValueKey('stats-add-${m.name}'),

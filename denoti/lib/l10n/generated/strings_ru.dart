@@ -73,7 +73,7 @@ class StringsRu extends Strings {
 
   @override
   String get authLocalInfo =>
-      'После входа Denoti автоматически синхронизирует историю, изменения и удаления между устройствами одного аккаунта только для категорий, выбранных на обоих. Если включить соответствующие категории, это касается и ежедневных значений личного счётчика и привязок задач к «Отношениям».';
+      'После входа Denoti автоматически синхронизирует историю, изменения и удаления между устройствами одного аккаунта только для категорий, выбранных на обоих. Если включить соответствующие категории, это касается и ежедневных значений счётчика и привязок задач к «Отношениям».';
 
   @override
   String get authUnavailable => 'В этой сборке вход ещё не настроен.';
@@ -289,7 +289,7 @@ class StringsRu extends Strings {
 
   @override
   String get syncScope =>
-      'Проверенные устройства будут обмениваться сохранённой историей, новыми записями, изменениями и удалениями только для категорий, включённых на обоих устройствах. Сюда могут входить настройки и ежедневные значения личного счётчика и привязки задач к «Отношениям».';
+      'Проверенные устройства будут обмениваться сохранённой историей, новыми записями, изменениями и удалениями только для категорий, включённых на обоих устройствах. Сюда могут входить настройки и ежедневные значения счётчика и привязки задач к «Отношениям».';
 
   @override
   String get syncCategories => 'Категории синхронизации';
@@ -331,7 +331,7 @@ class StringsRu extends Strings {
   String get syncCatAlarms => 'Будильники';
 
   @override
-  String get syncCatCounter => 'Личный счётчик и его значения';
+  String get syncCatCounter => 'Счётчик и его значения';
 
   @override
   String get syncCatRelationships => 'Привязки задач к «Отношениям»';
@@ -2483,7 +2483,7 @@ class StringsRu extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'Настроение, текст записи, оценки и комментарии по сферам и черновик за этот день будут удалены. Привязанные заметки и личная история сохранятся. Это действие нельзя отменить.';
+      'Настроение, текст записи, оценки и комментарии по сферам и черновик за этот день будут удалены. Привязанные заметки и история трекеров сохранятся. Это действие нельзя отменить.';
 
   @override
   String get dayDeleted => 'Запись удалена';
@@ -2597,14 +2597,14 @@ class StringsRu extends Strings {
   String get enableArea => 'Добавить в дневник';
 
   @override
-  String get privateTrackers => 'Личные трекеры';
+  String get privateTrackers => 'Трекеры';
 
   @override
   String get privacyHint =>
       'При включённой синхронизации настройки и ежедневные значения счётчика передаются между проверенными устройствами. Данные цикла остаются на этом устройстве.';
 
   @override
-  String get emojiCounter => 'Счётчик с эмодзи';
+  String get emojiCounter => 'Счётчик';
 
   @override
   String get counterHint =>
@@ -2773,9 +2773,6 @@ class StringsRu extends Strings {
       'Укажи целое число дней. Менструация не может быть длиннее цикла.';
 
   @override
-  String get privateHistory => 'Личная история';
-
-  @override
   String get cycleDetails => 'Ежедневные отметки';
 
   @override
@@ -2895,14 +2892,6 @@ class StringsRu extends Strings {
   String get areaGood => 'Хорошо';
 
   @override
-  String get relationshipPrivacy =>
-      'Заметка об отношениях попадает в отчёт за день только на этом устройстве. При включённой синхронизации ежедневные значения счётчика видны и на других проверенных устройствах.';
-
-  @override
-  String get privateBoundary =>
-      'При включённой синхронизации настройки и ежедневные значения счётчика передаются между проверенными устройствами. Данные цикла остаются на этом устройстве. Личные отметки не попадают в общий календарь, статистику, отчёты и подсказки. При отключении трекера история сохраняется.';
-
-  @override
   String get cycleNoEstimate =>
       'Для прогноза укажи дату начала и обычную длительность цикла или добавь четыре даты начала.';
 
@@ -2941,9 +2930,6 @@ class StringsRu extends Strings {
   @override
   String get privateCounterHidden =>
       'Чтобы видеть счётчик в разделе «Мой день», включи показ сферы «Отношения».';
-
-  @override
-  String get privateSave => 'Сохранить в личной истории';
 
   @override
   String get voiceTitle => 'Голосовая заметка';
@@ -3973,13 +3959,13 @@ class StringsRu extends Strings {
   String get subtaskRemoved => 'Подзадача завершена';
 
   @override
-  String get areaCloseToday => 'Закрыть сферу на сегодня';
+  String get areaCloseToday => 'Отметить выполненной за этот день';
 
   @override
-  String get areaReopenToday => 'Открыть сферу снова';
+  String get areaReopenToday => 'Снять отметку о выполнении';
 
   @override
-  String get areaClosedToday => 'Сфера закрыта на сегодня';
+  String get areaClosedToday => 'Сфера отмечена выполненной за этот день';
 
   @override
   String get areaUndo => 'Отменить';

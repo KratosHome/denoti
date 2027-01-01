@@ -40,6 +40,36 @@ Application Support, а дані захисту зберігаються в Keyc
 Збирайте застосунок у складі репозиторію. Flutter додає до збірки
 `LICENSE` і `ASSETS.md` з кореня та ліцензію Manrope з `assets/OFL.txt`.
 
+### Підпис для Sign in with Apple
+
+У [плані 28.1.2](../docs/server-rollout.md#план-підключення-apple-та-microsoft)
+підпис і сам вхід мають окремі перевірки. За замовчуванням локальна збірка
+зберігає попередні права. Для підпису командою Apple Developer Program
+увімкніть [Sign in with Apple](https://developer.apple.com/help/account/capabilities/about-sign-in-with-apple/)
+для основного App ID `app.denoti.journal` і оновіть профілі iOS та macOS.
+Звірте команду з `ios/Flutter/Signing.local.xcconfig` та префікс App ID з наявною інсталяцією.
+
+З каталогу `denoti/` підготуйте локальну конфігурацію для iPhone.
+
+```zsh
+cp -n apple/SignIn.example.xcconfig apple/SignIn.local.xcconfig
+python3 -IB test/apple_sign_in/check.py
+```
+
+На Mac для окремої тестової збірки розкоментуйте три параметри `macosx`
+у локальному файлі та вкажіть ту саму команду. Перехід з підпису ad hoc на
+командний змінює вибір сховища у [DenotiProtection.swift](apple/DenotiProtection.swift).
+Перед оновленням робочої інсталяції перевірте доступ до блокування та сеансу
+на ізольованому профілі macOS. Приватний ключ сервера у застосунок не додавайте.
+
+Перевірте обидва підписані пакети до встановлення. Для iPhone без App Groups
+додайте `--ios-variant Health`, з Family Controls — `--ios-variant ScreenTime`.
+Для Debug або Profile на Mac додайте `--macos-variant DebugProfile`.
+
+```zsh
+python3 -IB test/apple_sign_in/check.py --ios "$IOS_APP" --macos "$MAC_APP"
+```
+
 ## Застосунки
 
 На Mac відкрийте вкладку з таймером між «Статистикою» й «Налаштуваннями».

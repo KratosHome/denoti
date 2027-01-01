@@ -149,7 +149,6 @@ class _CounterEditorState extends State<_CounterEditor> {
               ),
               const SizedBox(height: 6),
             ],
-            Text(s.privateOnly, style: _caption(context)),
             if (_failed)
               Text(
                 s.saveError,
@@ -163,7 +162,7 @@ class _CounterEditorState extends State<_CounterEditor> {
                       (_value == widget.initial && !widget.hasDraft)
                   ? null
                   : _save,
-              icon: const Icon(Icons.lock_outline_rounded, size: 18),
+              icon: const Icon(Icons.check_rounded, size: 18),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 foregroundColor: context.palette.onAccent,
@@ -172,7 +171,7 @@ class _CounterEditorState extends State<_CounterEditor> {
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              label: Text(s.privateSave, textAlign: TextAlign.center),
+              label: Text(s.save, textAlign: TextAlign.center),
             ),
           ],
         ),

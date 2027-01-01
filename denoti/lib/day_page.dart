@@ -596,6 +596,33 @@ class _DayPageState extends State<DayPage> {
     });
   }
 
+  void _adjustCounter(int delta) {
+    final date = _day;
+    final saved = _saved[date] ?? const DaySnapshot();
+    final draft = _drafts[date];
+    final pending = _current.tracking.count - saved.tracking.count;
+    try {
+      final count = widget.store.adjustCounter(date, delta + pending);
+      setState(() {
+        final updated = saved.copyWith(
+          tracking: saved.tracking.copyWith(count: count),
+        );
+        _saved[date] = updated;
+        if (draft == null) return;
+        final next = draft.copyWith(
+          tracking: draft.tracking.copyWith(count: count),
+        );
+        if (next.sameAs(updated)) {
+          _drafts.remove(date);
+        } else {
+          _drafts[date] = next;
+        }
+      });
+    } on Object catch (error) {
+      _notify(JournalStore.isStorageFull(error) ? s.mediaNoSpace : s.saveError);
+    }
+  }
+
   void _updateTracking(TrackDay value) =>
       _update(_current.copyWith(tracking: value));
 
@@ -1061,6 +1088,7 @@ class _DayPageState extends State<DayPage> {
                   )
                 : AreaCard(
                     day: _day,
+                    journalToday: widget.today,
                     store: widget.store,
                     healthSummary: area.id == 'sport' || area.id == 'sleep'
                         ? widget.healthSummary
@@ -1092,9 +1120,7 @@ class _DayPageState extends State<DayPage> {
                         ? EmojiCounter(
                             emoji: _settings.emoji,
                             value: _current.tracking.count,
-                            onChanged: (value) => _updateTracking(
-                              _current.tracking.copyWith(count: value),
-                            ),
+                            onDelta: _adjustCounter,
                             onHistory: () => showCounterHistory(
                               context,
                               widget.store,

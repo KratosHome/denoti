@@ -72,7 +72,7 @@ class StringsBn extends Strings {
 
   @override
   String get authLocalInfo =>
-      'সাইন ইন করলে Denoti একই অ্যাকাউন্টের দুই ডিভাইসে বেছে নেওয়া বিভাগগুলোর ইতিহাস, পরিবর্তন ও মুছে ফেলার তথ্য স্বয়ংক্রিয়ভাবে সিঙ্ক করে। সংশ্লিষ্ট বিভাগ চালু করলে ব্যক্তিগত কাউন্টারের দৈনিক মান ও “সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্কও সিঙ্ক হয়।';
+      'সাইন ইন করলে Denoti একই অ্যাকাউন্টের দুই ডিভাইসে বেছে নেওয়া বিভাগগুলোর ইতিহাস, পরিবর্তন ও মুছে ফেলার তথ্য স্বয়ংক্রিয়ভাবে সিঙ্ক করে। সংশ্লিষ্ট বিভাগ চালু করলে কাউন্টারের দৈনিক মান ও “সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্কও সিঙ্ক হয়।';
 
   @override
   String get authUnavailable =>
@@ -289,7 +289,7 @@ class StringsBn extends Strings {
 
   @override
   String get syncScope =>
-      'যাচাই করা দুই ডিভাইসেই চালু থাকা বিভাগগুলোর সংরক্ষিত ইতিহাস, নতুন এন্ট্রি, পরিবর্তন ও মুছে ফেলার তথ্য সিঙ্ক হবে। এর মধ্যে ব্যক্তিগত কাউন্টারের সেটিংস, দৈনিক মান ও “সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্কও থাকতে পারে।';
+      'যাচাই করা দুই ডিভাইসেই চালু থাকা বিভাগগুলোর সংরক্ষিত ইতিহাস, নতুন এন্ট্রি, পরিবর্তন ও মুছে ফেলার তথ্য সিঙ্ক হবে। এর মধ্যে কাউন্টারের সেটিংস, দৈনিক মান ও “সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্কও থাকতে পারে।';
 
   @override
   String get syncCategories => 'সিঙ্কের বিভাগ';
@@ -331,7 +331,7 @@ class StringsBn extends Strings {
   String get syncCatAlarms => 'অ্যালার্ম';
 
   @override
-  String get syncCatCounter => 'ব্যক্তিগত কাউন্টার ও দৈনিক মান';
+  String get syncCatCounter => 'কাউন্টার ও দৈনিক মান';
 
   @override
   String get syncCatRelationships => '“সম্পর্ক” ক্ষেত্রের সঙ্গে কাজের লিঙ্ক';
@@ -2480,7 +2480,7 @@ class StringsBn extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'এই দিনের মনের অবস্থা, ডায়েরির লেখা, জীবনের বিভিন্ন দিকের মূল্যায়ন ও মন্তব্য এবং খসড়া মুছে যাবে। যুক্ত নোট ও ব্যক্তিগত ইতিহাস থেকে যাবে। এই কাজটি আর ফিরিয়ে নেওয়া যাবে না।';
+      'এই দিনের মনের অবস্থা, ডায়েরির লেখা, জীবনের বিভিন্ন দিকের মূল্যায়ন ও মন্তব্য এবং খসড়া মুছে যাবে। যুক্ত নোট ও ট্র্যাকারের ইতিহাস থেকে যাবে। এই কাজটি আর ফিরিয়ে নেওয়া যাবে না।';
 
   @override
   String get dayDeleted => 'লেখাটি মুছে ফেলা হয়েছে';
@@ -2594,14 +2594,14 @@ class StringsBn extends Strings {
   String get enableArea => 'ডায়েরিতে যোগ করুন';
 
   @override
-  String get privateTrackers => 'ব্যক্তিগত ট্র্যাকার';
+  String get privateTrackers => 'ট্র্যাকার';
 
   @override
   String get privacyHint =>
       'সিঙ্ক চালু থাকলে যাচাই করা ডিভাইসগুলোর মধ্যে কাউন্টারের সেটিংস ও প্রতিদিনের মান সিঙ্ক হয়। মাসিক চক্রের তথ্য এই ডিভাইসেই থাকে।';
 
   @override
-  String get emojiCounter => 'ইমোজি কাউন্টার';
+  String get emojiCounter => 'কাউন্টার';
 
   @override
   String get counterHint =>
@@ -2768,9 +2768,6 @@ class StringsBn extends Strings {
       'দিন পূর্ণসংখ্যায় লিখুন। মাসিকের সময়কাল চক্রের দৈর্ঘ্যের চেয়ে বেশি হতে পারে না।';
 
   @override
-  String get privateHistory => 'ব্যক্তিগত ইতিহাস';
-
-  @override
   String get cycleDetails => 'দৈনিক তথ্য';
 
   @override
@@ -2890,14 +2887,6 @@ class StringsBn extends Strings {
   String get areaGood => 'ভালো';
 
   @override
-  String get relationshipPrivacy =>
-      '“সম্পর্ক” ক্ষেত্রের নোটটি শুধু এই ডিভাইসে দিনের রিপোর্টে দেখা যায়। সিঙ্ক চালু থাকলে অন্য যাচাই করা ডিভাইসগুলোতেও কাউন্টারের প্রতিদিনের মান দেখতে পাবেন।';
-
-  @override
-  String get privateBoundary =>
-      'সিঙ্ক চালু থাকলে যাচাই করা ডিভাইসগুলোর মধ্যে কাউন্টারের সেটিংস ও প্রতিদিনের মান সিঙ্ক হয়। মাসিক চক্রের তথ্য এই ডিভাইসেই থাকে। ব্যক্তিগত চিহ্নগুলো মূল ক্যালেন্ডার, পরিসংখ্যান, রিপোর্ট বা পরামর্শে দেখা যায় না। ট্র্যাকার বন্ধ করলেও ইতিহাস থেকে যায়।';
-
-  @override
   String get cycleNoEstimate =>
       'সম্ভাব্য তারিখ জানতে মাসিক শুরুর তারিখ ও চক্রের স্বাভাবিক দৈর্ঘ্য লিখুন অথবা চারবার মাসিক শুরুর তারিখ লিখুন।';
 
@@ -2936,9 +2925,6 @@ class StringsBn extends Strings {
   @override
   String get privateCounterHidden =>
       '‘আমার দিন’-এ কাউন্টার দেখতে ‘সম্পর্ক’ বিভাগটি দেখানোর বিকল্প চালু করুন।';
-
-  @override
-  String get privateSave => 'ব্যক্তিগতভাবে সংরক্ষণ করুন';
 
   @override
   String get voiceTitle => 'ভয়েস নোট';
@@ -3958,13 +3944,13 @@ class StringsBn extends Strings {
   String get subtaskRemoved => 'উপকাজ শেষ হয়েছে';
 
   @override
-  String get areaCloseToday => 'আজকের জন্য বিষয়টি বন্ধ করুন';
+  String get areaCloseToday => 'এই দিনের জন্য সম্পন্ন করুন';
 
   @override
-  String get areaReopenToday => 'বিষয়টি আবার খুলুন';
+  String get areaReopenToday => 'সম্পন্ন চিহ্ন সরান';
 
   @override
-  String get areaClosedToday => 'আজকের জন্য বিষয়টি বন্ধ করা হয়েছে';
+  String get areaClosedToday => 'এই দিনের কাজ সম্পন্ন';
 
   @override
   String get areaUndo => 'আগের অবস্থায় ফিরুন';

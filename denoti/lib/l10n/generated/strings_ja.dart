@@ -70,7 +70,7 @@ class StringsJa extends Strings {
 
   @override
   String get authLocalInfo =>
-      'サインインすると、同じアカウントの両方の端末で選んだカテゴリの履歴、編集、削除が自動的に同期されます。該当するカテゴリをオンにすると、プライベートカウンターの日ごとの値や、タスクと「人間関係」の関連付けも同期されます。';
+      'サインインすると、同じアカウントの両方の端末で選んだカテゴリの履歴、編集、削除が自動的に同期されます。該当するカテゴリをオンにすると、カウンターの日ごとの値や、タスクと「人間関係」の関連付けも同期されます。';
 
   @override
   String get authUnavailable => 'このバージョンでは、ログイン機能はまだ設定されていません。';
@@ -278,7 +278,7 @@ class StringsJa extends Strings {
 
   @override
   String get syncScope =>
-      '確認済みの両方の端末でオンにしたカテゴリに限り、保存済みの履歴、新しい記録、編集、削除が同期されます。選択に応じて、プライベートカウンターの設定と日ごとの値、タスクと「人間関係」の関連付けも同期されます。';
+      '確認済みの両方の端末でオンにしたカテゴリに限り、保存済みの履歴、新しい記録、編集、削除が同期されます。選択に応じて、カウンターの設定と日ごとの値、タスクと「人間関係」の関連付けも同期されます。';
 
   @override
   String get syncCategories => '同期するカテゴリ';
@@ -320,7 +320,7 @@ class StringsJa extends Strings {
   String get syncCatAlarms => 'アラーム';
 
   @override
-  String get syncCatCounter => 'プライベートカウンターと日ごとの値';
+  String get syncCatCounter => 'カウンターと日ごとの値';
 
   @override
   String get syncCatRelationships => 'タスクと「人間関係」の関連付け';
@@ -2393,7 +2393,7 @@ class StringsJa extends Strings {
 
   @override
   String get dayDeleteHint =>
-      'この日の気分、日記の本文、項目ごとの評価とコメント、下書きが削除されます。関連付けたメモと非公開の履歴は残ります。この操作は取り消せません。';
+      'この日の気分、日記の本文、項目ごとの評価とコメント、下書きが削除されます。関連付けたメモとトラッカーの履歴は残ります。この操作は取り消せません。';
 
   @override
   String get dayDeleted => '日記を削除しました';
@@ -2503,14 +2503,14 @@ class StringsJa extends Strings {
   String get enableArea => '日記に追加';
 
   @override
-  String get privateTrackers => 'プライベート記録';
+  String get privateTrackers => 'トラッカー';
 
   @override
   String get privacyHint =>
       '同期をオンにすると、カウンターの設定と日ごとのカウントが確認済みのデバイス間で同期されます。月経周期のデータはこのデバイスにのみ保存されます。';
 
   @override
-  String get emojiCounter => '絵文字カウンター';
+  String get emojiCounter => 'カウンター';
 
   @override
   String get counterHint => '「人間関係」に表示されます。自分だけが意味を知っている絵文字を選びましょう。';
@@ -2669,9 +2669,6 @@ class StringsJa extends Strings {
   String get lengthError => '日数は整数で入力してください。生理の日数は周期の日数を超えられません。';
 
   @override
-  String get privateHistory => 'プライベート履歴';
-
-  @override
   String get cycleDetails => '日々の体調記録';
 
   @override
@@ -2789,14 +2786,6 @@ class StringsJa extends Strings {
   String get areaGood => 'いい';
 
   @override
-  String get relationshipPrivacy =>
-      '「人間関係」のメモはこのデバイスの日別レポートにのみ表示されます。同期をオンにすると、他の確認済みデバイスでも日ごとのカウントを確認できます。';
-
-  @override
-  String get privateBoundary =>
-      '同期をオンにすると、カウンターの設定と日ごとのカウントが確認済みのデバイス間で同期されます。月経周期のデータはこのデバイスにのみ保存されます。プライベート記録は通常のカレンダー、統計、レポート、提案には反映されません。記録機能をオフにしても履歴は残ります。';
-
-  @override
   String get cycleNoEstimate =>
       '予測するには、生理開始日と普段の周期の日数を入力するか、生理開始日を4回分記録してください。';
 
@@ -2829,9 +2818,6 @@ class StringsJa extends Strings {
 
   @override
   String get privateCounterHidden => '「私の一日」にカウンターを表示するには、「人間関係」を表示してください。';
-
-  @override
-  String get privateSave => '非公開で保存';
 
   @override
   String get voiceTitle => '音声メモ';
@@ -3810,13 +3796,13 @@ class StringsJa extends Strings {
   String get subtaskRemoved => 'サブタスクを完了しました';
 
   @override
-  String get areaCloseToday => '今日はこの項目を閉じる';
+  String get areaCloseToday => 'この日の項目を完了にする';
 
   @override
-  String get areaReopenToday => '項目を再開';
+  String get areaReopenToday => '完了を取り消す';
 
   @override
-  String get areaClosedToday => '今日はこの項目を閉じました';
+  String get areaClosedToday => 'この日の項目を完了にしました';
 
   @override
   String get areaUndo => '元に戻す';

@@ -70,7 +70,7 @@ class StringsKo extends Strings {
 
   @override
   String get authLocalInfo =>
-      '로그인하면 같은 계정의 두 기기에서 모두 선택한 카테고리의 기록과 수정 및 삭제 사항이 자동으로 동기화됩니다. 해당 카테고리를 켜면 비공개 카운터의 날짜별 값과 작업을 ‘인간관계’에 연결한 정보도 동기화됩니다.';
+      '로그인하면 같은 계정의 두 기기에서 모두 선택한 카테고리의 기록과 수정 및 삭제 사항이 자동으로 동기화됩니다. 해당 카테고리를 켜면 카운터의 날짜별 값과 작업을 ‘인간관계’에 연결한 정보도 동기화됩니다.';
 
   @override
   String get authUnavailable => '이 버전에는 아직 로그인이 설정되어 있지 않아요.';
@@ -276,7 +276,7 @@ class StringsKo extends Strings {
 
   @override
   String get syncScope =>
-      '인증된 두 기기에서 모두 켠 카테고리의 기존 기록과 새 기록, 수정 및 삭제 사항만 동기화됩니다. 선택에 따라 비공개 카운터 설정과 날짜별 값, 작업과 ‘인간관계’의 연결 정보도 포함됩니다.';
+      '인증된 두 기기에서 모두 켠 카테고리의 기존 기록과 새 기록, 수정 및 삭제 사항만 동기화됩니다. 선택에 따라 카운터 설정과 날짜별 값, 작업과 ‘인간관계’의 연결 정보도 포함됩니다.';
 
   @override
   String get syncCategories => '동기화할 카테고리';
@@ -318,7 +318,7 @@ class StringsKo extends Strings {
   String get syncCatAlarms => '알람';
 
   @override
-  String get syncCatCounter => '비공개 카운터와 날짜별 값';
+  String get syncCatCounter => '카운터와 날짜별 값';
 
   @override
   String get syncCatRelationships => '작업과 ‘인간관계’ 연결';
@@ -2395,7 +2395,7 @@ class StringsKo extends Strings {
 
   @override
   String get dayDeleteHint =>
-      '이날의 기분, 일기 내용, 영역별 평가와 의견, 임시 저장본이 삭제돼요. 연결된 메모와 비공개 기록은 그대로 남아요. 이 작업은 되돌릴 수 없어요.';
+      '이날의 기분, 일기 내용, 영역별 평가와 의견, 임시 저장본이 삭제돼요. 연결된 메모와 트래커 기록은 그대로 남아요. 이 작업은 되돌릴 수 없어요.';
 
   @override
   String get dayDeleted => '일기를 삭제했어요';
@@ -2505,14 +2505,14 @@ class StringsKo extends Strings {
   String get enableArea => '일기에 추가';
 
   @override
-  String get privateTrackers => '비공개 기록';
+  String get privateTrackers => '트래커';
 
   @override
   String get privacyHint =>
       '동기화를 켜면 인증된 기기 간에 카운터 설정과 날짜별 값이 동기화돼요. 생리 주기 데이터는 이 기기에만 남아요.';
 
   @override
-  String get emojiCounter => '이모지 카운터';
+  String get emojiCounter => '카운터';
 
   @override
   String get counterHint => '‘인간관계’에 표시돼요. 나만 의미를 아는 이모지를 골라 보세요.';
@@ -2672,9 +2672,6 @@ class StringsKo extends Strings {
   String get lengthError => '일수는 정수로 입력해 주세요. 생리 기간은 주기보다 길 수 없어요.';
 
   @override
-  String get privateHistory => '비공개 기록 내역';
-
-  @override
   String get cycleDetails => '매일의 몸 상태';
 
   @override
@@ -2792,14 +2789,6 @@ class StringsKo extends Strings {
   String get areaGood => '좋음';
 
   @override
-  String get relationshipPrivacy =>
-      '‘인간관계’ 메모는 이 기기의 일일 보고서에만 표시돼요. 동기화를 켜면 다른 인증된 기기에서도 날짜별 카운터 값을 볼 수 있어요.';
-
-  @override
-  String get privateBoundary =>
-      '동기화를 켜면 인증된 기기 간에 카운터 설정과 날짜별 값이 동기화돼요. 생리 주기 데이터는 이 기기에만 남아요. 비공개 표시는 기본 달력, 통계, 보고서, 추천에 반영되지 않아요. 기록 기능을 꺼도 내역은 남아요.';
-
-  @override
   String get cycleNoEstimate =>
       '예상일을 확인하려면 생리 시작일과 평소 주기를 입력하거나 생리 시작일을 네 번 기록해 주세요.';
 
@@ -2833,9 +2822,6 @@ class StringsKo extends Strings {
 
   @override
   String get privateCounterHidden => '‘나의 하루’에서 카운터를 보려면 ‘인간관계’ 영역을 표시해 주세요.';
-
-  @override
-  String get privateSave => '비공개로 저장';
 
   @override
   String get voiceTitle => '음성 메모';
@@ -3818,13 +3804,13 @@ class StringsKo extends Strings {
   String get subtaskRemoved => '하위 할 일을 완료했어요';
 
   @override
-  String get areaCloseToday => '오늘은 이 영역 닫기';
+  String get areaCloseToday => '이 날짜의 영역을 완료로 표시';
 
   @override
-  String get areaReopenToday => '영역 다시 열기';
+  String get areaReopenToday => '완료 표시 해제';
 
   @override
-  String get areaClosedToday => '오늘은 이 영역을 닫았어요';
+  String get areaClosedToday => '이 날짜의 영역을 완료로 표시했어요';
 
   @override
   String get areaUndo => '실행 취소';

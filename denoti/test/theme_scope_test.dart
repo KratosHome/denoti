@@ -156,7 +156,7 @@ void main() {
         final scene = find.image(ResizeImage(portrait, width: 1080));
         expect(scene, findsOneWidget);
         final focus = t.getCenter(scene);
-        for (final label in ['welcome-language', 'welcome-build']) {
+        for (final label in ['welcome-language', 'welcome-brand']) {
           final control = find.byKey(ValueKey(label));
           expect(control.hitTestable(), findsOneWidget);
           expect(t.getRect(control).right, lessThan(focus.dx - 34));

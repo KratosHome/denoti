@@ -144,10 +144,10 @@ void main() {
       );
       pending = _taskTap(day, id);
       await t.open(store, launch: true);
-      expect(_key('welcome-build'), findsNothing);
+      expect(_key('welcome-brand'), findsNothing);
       expect(_key('plan-action-edit'), findsNothing);
       await t.unlock();
-      expect(_key('welcome-build'), findsNothing);
+      expect(_key('welcome-brand'), findsNothing);
       expect(_key('plan-action-edit'), findsOneWidget);
       expect(pending, isNull);
     },

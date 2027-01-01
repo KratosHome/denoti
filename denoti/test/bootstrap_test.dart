@@ -145,7 +145,7 @@ void main() {
       await t.tap(find.text(strings.start));
       await t.pump();
       expect(find.byType(JournalLoading), findsNothing);
-      expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+      expect(find.byKey(const ValueKey('day-theme')), findsOneWidget);
       await t.pumpWidget(const SizedBox());
     }, variant: apple);
   }
@@ -292,7 +292,7 @@ void main() {
     expect(find.byType(WelcomePage), findsOneWidget);
     await t.tap(find.text(strings.start));
     await t.pump();
-    expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+    expect(find.byKey(const ValueKey('day-theme')), findsOneWidget);
     expect(find.byType(JournalLoading), findsNothing);
     await t.pumpWidget(const SizedBox());
   });

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart'
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../build_info.dart';
 import '../data/journal_store.dart';
 import '../health/health_access.dart';
 import '../health/health_journals.dart';
@@ -425,6 +426,17 @@ class _SettingsPageState extends State<SettingsPage> {
                       style: TextStyle(color: context.palette.gold),
                     ),
                   ),
+                const SizedBox(height: 20),
+                Text(
+                  '${s.buildLabel} ${displayBuildVersion(context)}',
+                  key: const ValueKey('settings-build'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: context.palette.muted,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           ),

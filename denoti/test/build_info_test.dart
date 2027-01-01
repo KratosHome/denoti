@@ -29,38 +29,38 @@ void main() {
     expect(fallbackBuildVersion, version);
   });
 
-  testWidgets(
-    'Arabic keeps the build number in reading order on both screens',
-    (t) async {
-      final store = JournalStore.memory()..setLanguage('ar');
-      addTearDown(store.close);
-      t.view.devicePixelRatio = 1;
-      t.view.physicalSize = const Size(390, 844);
-      addTearDown(t.view.reset);
-      await t.pumpWidget(Denoti.launch(store: store));
-      await t.pumpAndSettle();
-      void checkVersion(String key) {
-        final label = _key(key);
-        expect(Directionality.of(t.element(label)), TextDirection.rtl);
-        final paragraph = t.renderObject<RenderParagraph>(label);
-        final start = paragraph.text.toPlainText().indexOf(buildVersion);
-        expect(start, greaterThanOrEqualTo(0));
-        double left(int offset) => paragraph
-            .getBoxesForSelection(
-              TextSelection(baseOffset: offset, extentOffset: offset + 1),
-            )
-            .single
-            .left;
-        expect(left(start), lessThan(left(start + buildVersion.length - 1)));
-      }
-
-      checkVersion('welcome-build');
-      await t.tap(find.byType(FilledButton));
-      await t.pumpAndSettle();
-      checkVersion('day-build');
-      await t.pumpWidget(const SizedBox.shrink());
-    },
-  );
+  testWidgets('Arabic keeps the build number in reading order in Settings', (
+    t,
+  ) async {
+    final store = JournalStore.memory()..setLanguage('ar');
+    addTearDown(store.close);
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    addTearDown(t.view.reset);
+    await t.pumpWidget(Denoti.launch(store: store));
+    await t.pumpAndSettle();
+    expect(find.textContaining(buildVersion), findsNothing);
+    await t.tap(find.byType(FilledButton));
+    await t.pumpAndSettle();
+    expect(find.textContaining(buildVersion), findsNothing);
+    await t.tap(_key('tab-4'));
+    await t.pumpAndSettle();
+    final label = _key('settings-build');
+    await t.ensureVisible(label);
+    await t.pumpAndSettle();
+    expect(Directionality.of(t.element(label)), TextDirection.rtl);
+    final paragraph = t.renderObject<RenderParagraph>(label);
+    final start = paragraph.text.toPlainText().indexOf(buildVersion);
+    expect(start, greaterThanOrEqualTo(0));
+    double left(int offset) => paragraph
+        .getBoxesForSelection(
+          TextSelection(baseOffset: offset, extentOffset: offset + 1),
+        )
+        .single
+        .left;
+    expect(left(start), lessThan(left(start + buildVersion.length - 1)));
+    await t.pumpWidget(const SizedBox.shrink());
+  });
 
   Future<JournalStore> launch(WidgetTester t) async {
     const navigation = MethodChannel('app.denoti.journal/navigation');
@@ -86,20 +86,37 @@ void main() {
     await reload;
   }
 
-  testWidgets('Build stays visible on a narrow screen with a draft', (t) async {
+  testWidgets('Only Settings shows the build on narrow and wide screens', (
+    t,
+  ) async {
     await launch(t);
-    final label = find.text('Збірка $buildVersion');
-    expect(label.hitTestable(), findsOneWidget);
     await t.enterText(_key('day-note'), 'Чернетка дня');
-    t.view.physicalSize = const Size(320, 568);
     t.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-    await t.pumpAndSettle();
-    await t.ensureVisible(find.text('Мій день'));
-    await t.pumpAndSettle();
-    expect(label.hitTestable(), findsOneWidget);
-    expect(t.getRect(label).right, lessThanOrEqualTo(320));
-    expect(t.takeException(), isNull);
+    for (final size in [const Size(320, 568), const Size(940, 650)]) {
+      t.view.physicalSize = size;
+      await t.pumpAndSettle();
+      expect(find.textContaining(buildVersion), findsNothing);
+      await t.tap(_key('tab-4'));
+      await t.pumpAndSettle();
+      final label = find.text('Збірка $buildVersion');
+      await t.ensureVisible(label);
+      await t.pumpAndSettle();
+      expect(label.hitTestable(), findsOneWidget);
+      expect(t.getRect(label).right, lessThanOrEqualTo(size.width));
+      expect(
+        t.getBottomLeft(label).dy,
+        lessThan(t.getTopLeft(_key('tab-4')).dy),
+      );
+      expect(
+        t.getTopLeft(label).dy,
+        greaterThan(t.getBottomLeft(_key('settings-analytics')).dy),
+      );
+      await t.tap(_key('tab-0'));
+      await t.pumpAndSettle();
+      expect(find.text('Чернетка дня'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    }
   });
 
   for (final size in [const Size(390, 844), const Size(940, 650)]) {
@@ -120,14 +137,15 @@ void main() {
       for (var i = 0; i < 3; i++) {
         await t.pumpWidget(Denoti.launch(store: store));
         await t.pumpAndSettle();
-        expect(_key('welcome-build').hitTestable(), findsOneWidget);
-        expect(find.text('Збірка $buildVersion'), findsOneWidget);
-        expect(_key('day-build'), findsNothing);
+        expect(_key('welcome-brand').hitTestable(), findsOneWidget);
+        expect(find.textContaining(buildVersion), findsNothing);
+        expect(_key('day-theme'), findsNothing);
         expect(store.started, i != 0);
         await t.tap(find.text('Почати'));
         await t.pumpAndSettle();
-        expect(_key('welcome-build'), findsNothing);
-        expect(_key('day-build').hitTestable(), findsOneWidget);
+        expect(_key('welcome-brand'), findsNothing);
+        expect(_key('day-theme').hitTestable(), findsOneWidget);
+        expect(find.textContaining(buildVersion), findsNothing);
         await Scrollable.ensureVisible(t.element(toggle), alignment: .5);
         await t.pumpAndSettle();
         expect(toggle.hitTestable(), findsOneWidget);
@@ -162,7 +180,7 @@ void main() {
         t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
         await t.pumpAndSettle();
         expect(_key('plan-add'), findsOneWidget);
-        expect(_key('welcome-build'), findsNothing);
+        expect(_key('welcome-brand'), findsNothing);
         await t.pumpWidget(const SizedBox.shrink());
       }
     });
@@ -180,20 +198,20 @@ void main() {
       await t.pump();
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await t.pumpAndSettle();
-      expect(_key('day-build'), findsNothing);
+      expect(_key('day-theme'), findsNothing);
 
       await hotReload(t);
-      expect(_key('day-build').hitTestable(), findsOneWidget);
+      expect(_key('day-theme').hitTestable(), findsOneWidget);
       final day = t.widget<DayPage>(find.byType(DayPage));
       expect(day.selected, day.today);
 
       await t.tap(_key('tab-1'));
       await t.pumpAndSettle();
-      expect(_key('day-build'), findsNothing);
+      expect(_key('day-theme'), findsNothing);
       await t.pumpWidget(const SizedBox.shrink());
       await t.pumpWidget(Denoti(store: store));
       await t.pumpAndSettle();
-      expect(_key('day-build').hitTestable(), findsOneWidget);
+      expect(_key('day-theme').hitTestable(), findsOneWidget);
     },
   );
 
@@ -206,6 +224,6 @@ void main() {
     await t.enterText(_key('plan-title'), 'Підготувати звіт');
     await hotReload(t);
     expect(find.text('Підготувати звіт'), findsOneWidget);
-    expect(_key('day-build'), findsNothing);
+    expect(_key('day-theme'), findsNothing);
   });
 }

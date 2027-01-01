@@ -178,7 +178,7 @@ void main() {
     ('ar', const Size(780, 520), Holiday.canadaDay),
     ('en', const Size(900, 510), Holiday.usIndependence),
   ]) {
-    testWidgets('Build label contrasts with cropped ${holiday.name} artwork', (
+    testWidgets('Denoti title contrasts with cropped ${holiday.name} artwork', (
       t,
     ) async {
       t.view.devicePixelRatio = 1;
@@ -197,7 +197,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      final label = find.byKey(const ValueKey('welcome-build'));
+      final label = find.byKey(const ValueKey('welcome-brand'));
       final context = t.element(label);
       final artwork = WelcomePage.artwork(
         context.palette,

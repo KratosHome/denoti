@@ -182,7 +182,7 @@ void main() {
           final strings = Strings.of(context());
           for (final item in [
             _key('welcome-language'),
-            _key('welcome-build'),
+            _key('welcome-brand'),
             find.text(strings.start),
           ]) {
             expect(item.hitTestable(), findsOneWidget);

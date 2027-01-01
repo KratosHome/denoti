@@ -166,7 +166,7 @@ void main() {
           await t.tap(find.text(strings.start));
         }
         await t.pumpAndSettle();
-        expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+        expect(find.byKey(const ValueKey('day-theme')), findsOneWidget);
         await t.pumpWidget(const SizedBox.shrink());
         syncEditors(store).value++;
         syncEditors(store).value--;

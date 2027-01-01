@@ -235,7 +235,7 @@ void main() {
       expect(packet(), isEmpty);
       await t.tap(find.text('Почати'));
       await t.pump(Duration.zero);
-      expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+      expect(find.byKey(const ValueKey('day-theme')), findsOneWidget);
       expect(find.text('Entry 0'), findsOneWidget);
       expect(packet(), isEmpty);
       session.renewal.complete();
@@ -371,7 +371,7 @@ void main() {
           if (!delayed) session.renewal.complete();
           await t.tap(find.text('Почати'));
           await t.pump(Duration.zero);
-          expect(find.byKey(const ValueKey('day-build')), findsOneWidget);
+          expect(find.byKey(const ValueKey('day-theme')), findsOneWidget);
           expect(find.text('Entry 0'), findsOneWidget);
           expect(session.attempts, 1);
           expect(account.connected, !offline && !delayed);

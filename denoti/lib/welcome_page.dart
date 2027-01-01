@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'build_info.dart';
 import 'l10n/generated/strings.dart';
 import 'startup_trace.dart';
 import 'ui/app_theme.dart';
@@ -213,34 +212,17 @@ class _Scene extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Flexible(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Denoti',
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(
-                  fontSize: wide ? 31 : 27,
-                  height: 36 / 27,
-                  fontWeight: FontWeight.w800,
-                  color: context.palette.text,
-                  letterSpacing: -.54,
-                ),
-              ),
-              Text(
-                '${Strings.of(context).buildLabel} ${displayBuildVersion(context)}',
-                key: const ValueKey('welcome-build'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: wide ? context.palette.muted : context.palette.text,
-                ),
-              ),
-            ],
+          child: Text(
+            'Denoti',
+            key: const ValueKey('welcome-brand'),
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(
+              fontSize: wide ? 31 : 27,
+              height: 36 / 27,
+              fontWeight: FontWeight.w800,
+              color: context.palette.text,
+              letterSpacing: -.54,
+            ),
           ),
         ),
       ],

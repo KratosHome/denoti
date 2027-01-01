@@ -168,7 +168,7 @@ void main() {
         store = JournalStore.open(dir);
         await tester.pumpWidget(Denoti.launch(store: store));
         await tester.pumpAndSettle();
-        expect(tester.element(_key('welcome-build')).palette, settings);
+        expect(tester.element(_key('welcome-brand')).palette, settings);
         expect(
           find.image(
             ResizeImage(AssetImage(settings.welcomeAsset), width: 540),

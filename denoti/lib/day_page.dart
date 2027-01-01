@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
-import 'build_info.dart';
 import 'data/journal_store.dart';
 import 'health/health_summary.dart';
 import 'l10n/generated/strings.dart';
@@ -754,17 +753,6 @@ class _DayPageState extends State<DayPage> {
     );
     final palette = context.palette;
 
-    final buildLabel = Text(
-      '${s.buildLabel} ${displayBuildVersion(context)}',
-      key: const ValueKey('day-build'),
-      style: TextStyle(
-        color: MediaQuery.sizeOf(context).width < 370
-            ? palette.text
-            : palette.muted,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-      ),
-    );
     final actions = <Widget>[
       IconButton(
         key: const ValueKey('day-theme'),
@@ -850,8 +838,6 @@ class _DayPageState extends State<DayPage> {
                         _day == _dates[4] ? '${s.yesterday} · $date' : date,
                         style: dateStyle,
                       ),
-                    const SizedBox(height: 4),
-                    buildLabel,
                   ],
                 ),
               ),

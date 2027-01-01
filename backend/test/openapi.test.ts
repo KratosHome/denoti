@@ -209,7 +209,7 @@ test('public support accepts only the composed text, selected topic and optional
   assert.ok(checkBody && 'content' in checkBody);
   const checkId = ajv.compile(checkBody.content['application/json']?.schema as SchemaObject);
   assert.ok(checkId({ id: sample.id }));
-  assert.ok(!checkId(sample));
+  assert.equal(checkId(sample), false);
   assert.ok(!checkId({ id: 'invalid' }));
   assert.deepEqual(statusRoute?.post?.responses, route?.post?.responses);
   assert.ok(validate({ ...sample, topic: 'bug', contact: '@example', device }));
